@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Privacy;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPrivacy;
+use CreativeBranding\SkateboardBuilder\Support\Cast;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -54,11 +55,15 @@ final class GraphicPrivacyAnswers {
 	 * @return array{items_removed: bool, items_retained: bool, messages: list<string>, done: bool}
 	 */
 	public static function erased( Closure $graphics, ?int $user, int $page ): array {
-		$count    = null !== $user && $page < 2 ? $graphics()->erase( $user ) : array(
-			'removed' => 0,
-			'kept'    => 0,
-			'failed'  => 0,
-		);
+		if ( null === $user || $page > 1 ) {
+			return array(
+				'items_removed'  => false,
+				'items_retained' => false,
+				'messages'       => array(),
+				'done'           => true,
+			);
+		}
+		$count    = $graphics()->erase( $user );
 		$messages = array();
 		if ( $count['kept'] > 0 ) {
 			$messages[] = __( 'A graphic that is part of an order is kept with the order, and deleted on the shop\'s retention once the order is completed.', 'creative-skateboard-builder' );
@@ -111,7 +116,7 @@ final class GraphicPrivacyAnswers {
 				),
 				array(
 					'name'  => __( 'File size', 'creative-skateboard-builder' ),
-					'value' => (string) size_format( $graphic->bytes ),
+					'value' => Cast::str( size_format( $graphic->bytes ) ),
 				),
 				array(
 					'name'  => __( 'Uploaded', 'creative-skateboard-builder' ),

@@ -38,17 +38,16 @@ final class GraphicArchive {
 	 *
 	 * @param string                $archive The archive's path.
 	 * @param array<string, string> $files   Each image's path, by its name in the folder.
-	 * @return int How many were put in.
+	 * @return bool Whether images were put in: not where there are none or the archive could not be written.
 	 */
-	public static function fill( string $archive, array $files ): int {
+	public static function fill( string $archive, array $files ): bool {
 		$zip = new ZipArchive();
 		if ( array() === $files || true !== $zip->open( $archive ) ) {
-			return 0;
+			return false;
 		}
 		foreach ( $files as $name => $path ) {
 			$zip->addFile( $path, self::FOLDER . '/' . $name );
 		}
-		$zip->close();
-		return count( $files );
+		return $zip->close();
 	}
 }

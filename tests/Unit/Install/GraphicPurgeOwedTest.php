@@ -39,6 +39,7 @@ final class GraphicPurgeOwedTest extends TestCase {
 		$queue                          = new FakeQueue();
 		( new GraphicPurgeOwed( $graphics, $queue, new FakeClock( self::NOW ) ) )->ensure();
 		self::assertSame( array( GraphicJobs::PURGE => array( self::NOW + 86400, 86400 ) ), $queue->recurring );
+		self::assertSame( array( array( 0, 1 ) ), $graphics->pageAsks, 'one record read is enough to know' );
 	}
 
 	public function test_a_record_that_cant_be_read_is_one_kept_too(): void {

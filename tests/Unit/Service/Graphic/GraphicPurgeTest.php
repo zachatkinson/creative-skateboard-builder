@@ -146,12 +146,24 @@ final class GraphicPurgeTest extends TestCase {
 		}
 		$this->graphics->orders[2] = $this->clock->now()->setTimestamp( $this->clock->timestamp() - 91 * self::DAY );
 		$this->keep( 'gone', -100 * self::DAY, 7 );
+		$this->keep( 'again', -1, 5 );
 		$this->keep( 'none', -100 * self::DAY );
 		self::assertSame( 3, $this->purge->run( 0 ), 'the completed order\'s, the missing order\'s and the unordered one' );
 		self::assertCount( 1, $this->graphics->orderReads, 'one ask for the page' );
 		$asked = $this->graphics->orderReads[0];
+		self::assertTrue( array_is_list( $asked ), 'a list, as the port takes' );
 		sort( $asked );
 		self::assertSame( array( 1, 2, 3, 4, 5, 7 ), $asked, 'each order once, and no 0' );
+	}
+
+	// D-2273: a record that can't be read and isn't due is kept, and the next page reads past it as past a graphic kept.
+	public function test_the_next_page_starts_past_every_record_kept_unreadable_ones_too(): void {
+		for ( $i = 0; $i < 199; ++$i ) {
+			$this->keep( sprintf( 'g%03d', $i ), -1 );
+		}
+		$this->graphics->unread[3] = new UnreadGraphic( 3, $this->clock->now(), 0 );
+		self::assertSame( 0, $this->purge->run( 0 ) );
+		self::assertSame( array( array( 0, 200 ), array( 200, 200 ) ), $this->graphics->pageAsks );
 	}
 
 	public function test_a_full_last_page_is_followed_by_an_empty_one(): void {

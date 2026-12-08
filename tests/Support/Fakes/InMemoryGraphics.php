@@ -135,6 +135,13 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 	public array $orderReads = array();
 
 	/**
+	 * Each page asked for, from where and how many.
+	 *
+	 * @var list<array{int, int}>
+	 */
+	public array $pageAsks = array();
+
+	/**
 	 * The settings.
 	 *
 	 * @var array<string, mixed>
@@ -199,6 +206,11 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 		if ( null !== $this->pageFails ) {
 			throw $this->pageFails;
 		}
+		// As the database would take them: an offset from 0, and a page of one or more.
+		if ( $from < 0 || $size < 1 ) {
+			throw new \InvalidArgumentException( 'page( ' . $from . ', ' . $size . ' )' );
+		}
+		$this->pageAsks[] = array( $from, $size );
 		$all        = array_merge( $this->sorted(), array_values( $this->unread ) );
 		$read       = array_slice( $all, $from, $size );
 		$graphics   = array_values( array_filter( $read, static fn( Graphic|UnreadGraphic $record ): bool => $record instanceof Graphic ) );
@@ -211,6 +223,9 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 	}
 
 	public function recorded( array $tokens ): array {
+		if ( ! array_is_list( $tokens ) ) {
+			throw new \InvalidArgumentException( 'the port takes a list' );
+		}
 		return array_values( array_intersect( $tokens, array_keys( $this->records ) ) );
 	}
 

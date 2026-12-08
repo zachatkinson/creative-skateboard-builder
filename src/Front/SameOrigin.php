@@ -41,20 +41,21 @@ final class SameOrigin {
 		$origin = self::header( 'HTTP_ORIGIN' );
 		$from   = '' === $origin || 'null' === $origin ? self::header( 'HTTP_REFERER' ) : $origin;
 		$home   = self::host( home_url( '/' ) );
-		return '' !== $home && self::host( $from ) === $home;
+		return null !== $home && self::host( $from ) === $home;
 	}
 
 	/**
-	 * An address's host and port, lower case, or '' where it names no host.
+	 * An address's host, lower case, and port, or null where it names no host.
 	 *
 	 * @param string $address The address.
+	 * @return array{string, int}|null
 	 */
-	private static function host( string $address ): string {
+	private static function host( string $address ): ?array {
 		$parts = wp_parse_url( $address );
 		if ( ! is_array( $parts ) || ! isset( $parts['host'] ) ) {
-			return '';
+			return null;
 		}
-		return strtolower( $parts['host'] ) . ':' . Cast::int( $parts['port'] ?? null );
+		return array( strtolower( $parts['host'] ), Cast::int( $parts['port'] ?? null ) );
 	}
 
 	/**

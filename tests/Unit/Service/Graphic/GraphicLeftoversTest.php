@@ -52,12 +52,13 @@ final class GraphicLeftoversTest extends TestCase {
 			$token . '.jpg'                 => 'bytes',
 			str_repeat( 'b2', 16 ) . '.png' => 'bytes',
 			'index.php'                     => 'rules',
+			'index.png'                     => 'a file of the shop\'s',
 		);
 		$this->leftovers->forget( $token );
-		self::assertSame( array( str_repeat( 'b2', 16 ) . '.png', 'index.php' ), array_keys( $this->graphics->files ) );
+		self::assertSame( array( str_repeat( 'b2', 16 ) . '.png', 'index.php', 'index.png' ), array_keys( $this->graphics->files ) );
 		$this->leftovers->forget( 'index' );
 		$this->leftovers->forget( '../' . str_repeat( 'b', 29 ) );
-		self::assertCount( 2, $this->graphics->files, 'a name that is no token is never a path' );
+		self::assertCount( 3, $this->graphics->files, 'a name that is no token is never a path' );
 		self::assertSame( array(), $this->logger->lines );
 	}
 

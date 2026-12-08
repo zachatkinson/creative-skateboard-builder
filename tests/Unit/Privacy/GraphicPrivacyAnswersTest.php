@@ -47,6 +47,7 @@ final class GraphicPrivacyAnswersTest extends TestCase {
 		$item = $answer['data'][0];
 		self::assertSame( 'cbuild-graphics', $item['group_id'] );
 		self::assertSame( 'Uploaded graphics', $item['group_label'] );
+		self::assertSame( 'Uploaded graphics', GraphicPrivacyAnswers::name(), 'the tools\' name, the hooks\' too' );
 		self::assertSame( 'Images you uploaded to put on a skateboard deck.', $item['group_description'] );
 		self::assertSame( 'cbuild-graphic-a', $item['item_id'] );
 		self::assertSame(
@@ -120,9 +121,9 @@ final class GraphicPrivacyAnswersTest extends TestCase {
 		$zip->addFromString( 'index.html', 'report' );
 		$zip->close();
 		try {
-			self::assertSame( 0, GraphicArchive::fill( $archive, array() ), 'none' );
-			self::assertSame( 0, GraphicArchive::fill( $dir . '/none.zip', array( 'a.png' => $dir . '/a.png' ) ), 'an archive that is not there' );
-			self::assertSame( 1, GraphicArchive::fill( $archive, array( 'a.png' => $dir . '/a.png' ) ) );
+			self::assertFalse( GraphicArchive::fill( $archive, array() ), 'none' );
+			self::assertFalse( GraphicArchive::fill( $dir . '/none.zip', array( 'a.png' => $dir . '/a.png' ) ), 'an archive that is not there' );
+			self::assertTrue( GraphicArchive::fill( $archive, array( 'a.png' => $dir . '/a.png' ) ) );
 			self::assertTrue( $zip->open( $archive ) );
 			self::assertSame( 'bytes', $zip->getFromName( 'uploaded-graphics/a.png' ) );
 			self::assertSame( 'report', $zip->getFromName( 'index.html' ), 'WordPress\'s report kept' );

@@ -71,7 +71,11 @@ final class GraphicLeftovers {
 		$names  = $this->files->older( $before, GraphicJobs::BATCH * GraphicJobs::PAGES );
 		$tokens = array();
 		foreach ( $names as $name ) {
-			$tokens[ $name ] = (string) GraphicToken::ofFile( $name );
+			// The port lists graphics' files alone; a name that is none is never deleted here.
+			$token = GraphicToken::ofFile( $name );
+			if ( null !== $token ) {
+				$tokens[ $name ] = $token;
+			}
 		}
 		$recorded = $this->store->recorded( array_values( $tokens ) );
 		$deleted  = 0;

@@ -355,11 +355,18 @@ final class BuilderShelfTest extends TestCase {
 			$_GET[ GraphicView::SAID ] = GraphicForm::LIMITED;
 			$said                      = $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'deck' ) ), null, null, $view )['view']['graphic']['said'];
 			self::assertSame( BuildArguments::tooMany( MINUTE_IN_SECONDS ), $said, 'or that it came too often' );
+			// The wait the address carries, an hour at most (COH-B-7, D-2275).
+			foreach ( array( '120' => 120, '99999' => HOUR_IN_SECONDS, 'x' => MINUTE_IN_SECONDS ) as $carried => $wait ) {
+				$_GET[ GraphicView::WAIT ] = (string) $carried;
+				$said                      = $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'deck' ) ), null, null, $view )['view']['graphic']['said'];
+				self::assertSame( BuildArguments::tooMany( $wait ), $said, 'the wait carried: ' . $carried );
+			}
+			unset( $_GET[ GraphicView::WAIT ] );
 			$_GET[ GraphicView::SAID ] = GraphicAnswers::STALE;
 			$said                      = $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'deck' ) ), null, null, $view )['view']['graphic']['said'];
 			self::assertSame( GraphicWords::stale(), $said, 'or that the page was open too long, not to allow cookies (audit #11, D-2229)' );
 		} finally {
-			unset( $_GET[ GraphicView::SAID ] );
+			unset( $_GET[ GraphicView::SAID ], $_GET[ GraphicView::WAIT ] );
 		}
 		$read   = 0;
 		$editor = $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'trucks' ) ), null, null, $view )['view']['graphic'];
