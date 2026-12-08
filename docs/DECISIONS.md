@@ -963,6 +963,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2323 · The variants' database servers are named for the lane's integration port · 2026-12-08](#d-2323--the-variants-database-servers-are-named-for-the-lanes-integration-port--2026-12-08)
 - [D-2324 · Infection names each hook class it leaves out, and CardHooks' and InstallHooks' rules move where it reaches them · 2026-12-08](#d-2324--infection-names-each-hook-class-it-leaves-out-and-cardhooks-and-installhooks-rules-move-where-it-reaches-them--2026-12-08)
 - [D-2325 · The canary takes WooCommerce's release over its release candidate once it ships · 2026-12-08](#d-2325--the-canary-takes-woocommerces-release-over-its-release-candidate-once-it-ships--2026-12-08)
+- [D-2326 · The phones' proxy serves the shop's front end alone · 2026-12-08](#d-2326--the-phones-proxy-serves-the-shops-front-end-alone--2026-12-08)
 
 ### Releases and the repository
 
@@ -19765,5 +19766,13 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 audit's second pass (ALL-H2-8): `tools/wp-env-canary.sh` picked WooCommerce's newest pre-release when it ranked above the newest release, by an inline comparison that split `11.4.0-rc.2` into five parts and read the release's missing fourth as `Number( '' )`, 0, against `'rc'`, so the release candidate ranked above `11.4.0`. Once a release shipped, the weekly canary kept testing its candidate, while the demo auto-updates to the release (D-145).
 
 **Decision.** The pick is `tools/wc-pick.mjs`, which the canary pipes WordPress.org's answer through, with SemVer's order for the versions WooCommerce publishes: major, minor and patch as numbers, a release above its own pre-releases, then pre-releases by name and number (`rc.10` above `rc.2`). `tests/js/wc-pick.test.ts` holds it in Vitest, with the cases the old comparison got wrong.
+
+**Status:** Accepted.
+
+### D-2326 · The phones' proxy serves the shop's front end alone · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H2-4, dev-only): during a device pass `tools/phone.sh` binds the proxy to the Mac's LAN address (D-915), and `tools/phone-proxy.mjs` added the lane's token to every request it forwarded. Anyone on the same Wi-Fi reached wp-login.php with wp-env's admin and password, and through a plugin's editor could write to the checkout wp-env mounts. Nothing of it ships in the zip.
+
+**Decision.** The proxy answers 403 to wp-admin (admin-ajax.php with it: the shopper's pages use wc-ajax and REST), wp-login.php and xmlrpc.php, read after decoding, lower-casing and folding doubled slashes (a leading `//` is folded before parsing, since the URL parser reads `//wp-admin/` as a host). It refuses a REST write, by `/wp-json/` or `?rest_route=`, whose method, `_method` parameter or `X-HTTP-Method-Override` header is not GET, HEAD or OPTIONS, outside the shopper's namespaces, `wc/store` and `cbuild/v1`, whose routes check their own nonces and capabilities. It forwards the path it checked, not the raw one. A session cookie from a one-time URL was the finding's other option; the refusal keeps a device pass to one address with nothing new to carry. `tools/phone-selftest.sh` holds each refusal and spelling, and that REST reads and the shopper's writes still reach the site.
 
 **Status:** Accepted.
