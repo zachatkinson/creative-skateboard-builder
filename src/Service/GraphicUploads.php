@@ -42,8 +42,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * - **Counted by the hour** against the address that sent it, before a session is started for it, so a request with
  *   no cookie, which a session can't count, is held all the same (D-2220).
  * - **Held to the limits before it is decoded:** its size, the type its content is and the pixels its header claims.
- * - **Room in the session:** a session past the shop's count replaces its oldest graphic no order holds, once the new
- *   one is kept; where an order holds each, the upload is refused.
+ * - **Room for it:** a shopper (an account, or a visitor's session) past the shop's count replaces their oldest
+ *   graphic no order holds, once the new one is kept; where an order holds each, the upload is refused.
  * - **Room on the site:** where the site keeps as many graphics no order holds as the shop allows, one that replaces
  *   none is refused, so the uploads folder can't fill the disk (D-2220).
  * - **Re-encoded** by the image editor at full size into the private folder, under a random token, with a display copy

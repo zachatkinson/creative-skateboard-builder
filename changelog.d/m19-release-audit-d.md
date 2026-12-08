@@ -10,5 +10,6 @@
 
 ### Fixed
 
+- SETTINGS.md says `cbuild_graphic_limits` may widen the file and pixel limits within their range as well as narrow them, and HOOKS.md that the filter is asked each time the limits are read, not only on an upload (DOCS-13).
 - PRIVACY.md lists the graphics' retention job with the other upkeep, each log line and once-an-hour key 1.9.0 writes, and the suggested policy text's two paragraphs on shoppers' graphics (D-2444, D-2445).
 - The graphic editor's file field has a 44 px target on a phone, as every other control of the builder has; it was 21 px tall (ALL-H5-3).
