@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Cart;
 
 use CreativeBranding\SkateboardBuilder\Cart\HeldSentences;
+use CreativeBranding\SkateboardBuilder\Cart\HeldWords;
 use CreativeBranding\SkateboardBuilder\Cart\Refusals;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildProblem;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
@@ -22,6 +23,7 @@ use CreativeBranding\SkateboardBuilder\Service\Verdict;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartNames;
+use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -97,5 +99,22 @@ final class HeldSentencesTest extends TestCase {
 			),
 			$said[1]
 		);
+	}
+
+	/**
+	 * The 1.9.0 release audit's COH-B4-3 (D-2343): the Store API says what the classic cart's notices say, the
+	 * sentences `HeldWords` gives both, and the classic cart asks it.
+	 */
+	public function test_the_store_api_and_the_classic_carts_notices_say_the_same_sentences(): void {
+		$kits = new InMemoryKits();
+		$kits->add( self::KIT, Shop::kit(), Shop::parts() );
+		$names    = new InMemoryPartNames();
+		$refusals = new Refusals( fn(): Kits => $kits, fn(): PartNames => $names );
+		$refused  = array( array( self::soldOut( array( 'trucks' => 149 ) ), self::KIT, 'Complete' ) );
+		$words    = HeldWords::sentences( $refusals, 1, $refused );
+		self::assertSame( self::GONE, $words[0] );
+		self::assertCount( 3, $words, 'the one that came apart, the build\'s lead and its part' );
+		self::assertSame( ListWords::sentencesOf( $words ), $this->said->said( 1, $refused )[0] );
+		self::assertStringContainsString( 'HeldWords::sentences(', (string) file_get_contents( dirname( __DIR__, 3 ) . '/src/Cart/LineHooks.php' ) );
 	}
 }

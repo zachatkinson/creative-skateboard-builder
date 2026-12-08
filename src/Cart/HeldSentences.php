@@ -17,7 +17,6 @@ use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Service\BuildLines;
 use CreativeBranding\SkateboardBuilder\Service\Tidied;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
-use CreativeBranding\SkateboardBuilder\Words\RefusalWords;
 use CreativeBranding\SkateboardBuilder\Service\CartRefusal;
 use CreativeBranding\SkateboardBuilder\Service\Verdict;
 
@@ -97,13 +96,12 @@ final class HeldSentences {
 	 * @return array{string, list<array{code: string, slot: string, part: int|null}>}
 	 */
 	public function said( int $dropped, array $refused ): array {
-		$sentences = 0 < $dropped ? array( RefusalWords::refusal( CartRefusal::BuildIncomplete ) ) : array();
-		$problems  = array();
-		foreach ( $refused as [ $verdict, $kit, $name ] ) {
-			$sentences = array( ...$sentences, ...$this->refusals->held( $kit, $name, $verdict ) );
-			$problems  = array( ...$problems, ...Refusals::problems( $verdict ) );
+		$problems = array();
+		foreach ( $refused as [ $verdict ] ) {
+			$problems = array( ...$problems, ...Refusals::problems( $verdict ) );
 		}
-		return array( ListWords::sentencesOf( $sentences ), $problems );
+		// The words the classic cart's notices say too (COH-B4-3, D-2343).
+		return array( ListWords::sentencesOf( HeldWords::sentences( $this->refusals, $dropped, $refused ) ), $problems );
 	}
 
 	/**

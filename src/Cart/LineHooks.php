@@ -10,11 +10,9 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Cart;
 
 use Closure;
-use CreativeBranding\SkateboardBuilder\Words\RefusalWords;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Service\BuildLines;
-use CreativeBranding\SkateboardBuilder\Service\CartRefusal;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\ShopCart;
 use WC_Product;
@@ -210,15 +208,15 @@ final class LineHooks implements Hookable {
 		if ( ! $any ) {
 			return;
 		}
-		$tidied = ( $this->lines )()->tidy();
-		if ( $tidied->dropped > 0 ) {
-			wc_add_notice( esc_html( RefusalWords::refusal( CartRefusal::BuildIncomplete ) ), 'error' );
-		}
+		$tidied  = ( $this->lines )()->tidy();
+		$refused = array();
 		foreach ( $tidied->refused as $key => $verdict ) {
-			$product = $cart[ $key ]['data'] ?? null;
-			foreach ( $this->refusals->held( self::kit( $cart[ $key ] ?? null ), $product instanceof WC_Product ? $product->get_name() : '', $verdict ) as $sentence ) {
-				wc_add_notice( esc_html( $sentence ), 'error' );
-			}
+			$product   = $cart[ $key ]['data'] ?? null;
+			$refused[] = array( $verdict, self::kit( $cart[ $key ] ?? null ), $product instanceof WC_Product ? $product->get_name() : '' );
+		}
+		// The words the Store API's answer says too (COH-B4-3, D-2343).
+		foreach ( HeldWords::sentences( $this->refusals, $tidied->dropped, $refused ) as $sentence ) {
+			wc_add_notice( esc_html( $sentence ), 'error' );
 		}
 	}
 
