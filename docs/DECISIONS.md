@@ -19743,3 +19743,13 @@ Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interp
 **Tests.** `admin-form-list.test.ts` › "refuses a row whose kept-apart columns are another row's, and says why", red on the code before: "expected undefined to deeply equal { name: { custom: { …(2) } } }" (admin-form-list.test.ts:1044); break: the kept-apart validity taken out, the same failure at :1065. StrykerJS: list-modal.ts 11 of 11 killed on the changed lines.
 
 **Status:** Accepted.
+
+### D-2424 · A moved row's place is said in the page's numbers · 2026-12-08
+
+**Context.** The 1.9.0 release audit's second pass, ALL-F2-4. `placed()` put the place and the count into "%1$s is now slot %2$d of %3$d." with `String()`, so an Arabic admin heard Western digits where every table writes its own (`written()`, the page's language through `Intl.NumberFormat`).
+
+**Decision.** `placed()` writes both through `written()` from `table.ts`.
+
+**Tests.** `admin-form-rows.test.ts` › "writes the place and the count as the page's language writes numbers", red on the code before: "expected 'Deck is now slot 2 of 12.' to be 'Deck is now slot ٢ of ١٢.'" (admin-form-rows.test.ts:124); break: the place back to `String()`, "expected 'Deck is now slot 2 of ١٢.'". StrykerJS made no mutant on the changed lines, which are calls alone.
+
+**Status:** Accepted.
