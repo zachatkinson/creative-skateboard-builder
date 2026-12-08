@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit;
 
+use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Adapter\WpLayerRenditions;
@@ -140,6 +141,15 @@ final class CountsInWordsTest extends TestCase {
 		self::assertIsString( $pattern );
 		self::assertSame( 1, preg_match( '/\(\?<' . $group . '>\\\\d\{1,(\d+)\}\)/', $pattern, $run ), 'The discount\'s pattern has no ' . $group . ' run' );
 		return (int) $run[1];
+	}
+
+	/**
+	 * The 1.9.0 release audit's COH-B2-3 (D-2339): the Settings tab's discount and proxy header fields take as many
+	 * characters as `BuildTerms`' patterns read, its whole digits, a point and its places, and the header's run.
+	 */
+	public function test_the_settings_fields_lengths_are_what_the_terms_read(): void {
+		self::assertSame( self::percentRun( 'whole' ) + 1 + self::percentPlaces(), self::held( Terms::class, 'DISCOUNT_LENGTH' ), 'the discount, "99.99"' );
+		self::assertSame( self::headerLength(), self::held( Terms::class, 'HEADER_LENGTH' ), 'the proxy header' );
 	}
 
 	#[DataProvider( 'written' )]
