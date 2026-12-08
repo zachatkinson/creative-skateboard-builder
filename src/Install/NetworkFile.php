@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Install;
 
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\StoredNames;
@@ -111,14 +110,14 @@ final class NetworkFile {
 			. "\t'before_delete_post',\n"
 			. "\tstatic function ( \$post_id, \$post = null ) {\n"
 			. "\t\t// A shopper's graphic's post, deleted by any path, the network's deletion of its author among them: its file goes too.\n"
-			. "\t\tif ( ! \$post instanceof WP_Post || '" . GraphicKeys::POST_TYPE . "' !== \$post->post_type || 1 !== preg_match( '/\\A" . GraphicToken::ROUTE . "\\z/', \$post->post_name ) ) {\n"
+			. "\t\tif ( ! \$post instanceof WP_Post || '" . GraphicKeys::POST_TYPE . "' !== \$post->post_type || 1 !== preg_match( '/\\A" . GraphicKeys::TOKEN . "\\z/', \$post->post_name ) ) {\n"
 			. "\t\t\treturn;\n"
 			. "\t\t}\n"
 			. "\t\t\$uploads = wp_get_upload_dir();\n"
 			. "\t\tif ( empty( \$uploads['basedir'] ) ) {\n"
 			. "\t\t\treturn;\n"
 			. "\t\t}\n"
-			. "\t\tforeach ( array( '" . implode( "', '", GraphicToken::files( '' ) ) . "' ) as \$ending ) {\n"
+			. "\t\tforeach ( array( '" . implode( "', '", GraphicKeys::ENDINGS ) . "' ) as \$ending ) {\n"
 			. "\t\t\twp_delete_file( \$uploads['basedir'] . '/" . Options::UPLOADS_FOLDER . '/' . GraphicKeys::FOLDER . "/' . \$post->post_name . \$ending );\n"
 			. "\t\t}\n"
 			. "\t},\n"
