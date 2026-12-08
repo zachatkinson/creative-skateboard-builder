@@ -977,6 +977,14 @@ export interface CbuildState {
 			 */
 			items?: {
 				key: string;
+				/**
+				 * From 1.9.0 (D-2250): on the deck's photo alone, where a deck with no layer image is drawn by its photo, the shopper's graphic in the photo's place: its image (empty until one is placed), the cut line's box as `ArtView`'s `shape`, and the graphic's place in it as the board's graphic layer's `inner`.
+				 */
+				art?: {
+					src: string;
+					shape: string;
+					inner: string;
+				};
 				classes: string;
 				drawn: boolean;
 				hasImage: boolean;
@@ -991,7 +999,14 @@ export interface CbuildState {
 				[k: string]: unknown;
 			}[];
 			captioned: boolean;
+			/**
+			 * The build in a sentence, the caption's and the 3D canvas's name; from 1.9.0 it says the shopper's graphic where one is placed (the 1.9.0 audit's UX-11, D-2265).
+			 */
 			description: string;
+			/**
+			 * From 1.9.0 (D-2265): the description with the shopper's graphic said, where one is placed or the editor is shown, for the editor's script to take as the description once a graphic is placed.
+			 */
+			graphic?: string;
 			empty: string;
 			heading: string;
 			hero: boolean;
@@ -1152,6 +1167,18 @@ export interface CbuildState {
 			 */
 			failed: string;
 			/**
+			 * From 1.9.0 (D-2253): what the script says where a placement or Remove graphic got no answer it can read; empty where the editor is not shown.
+			 */
+			unsaved: string;
+			/**
+			 * From 1.9.0 (D-2254): what the script shows and says politely while an upload is on its way, past a moment; empty where the editor is not shown.
+			 */
+			uploading: string;
+			/**
+			 * From 1.9.0 (D-2254): the line the editor shows while an upload is on its way: empty from the server, `uploading` once the script has waited a moment.
+			 */
+			sending: string;
+			/**
 			 * From 1.9.0 (D-2232): the editor's lead, naming the image types the shop takes; empty where the editor is not shown.
 			 */
 			lead: string;
@@ -1175,6 +1202,21 @@ export interface CbuildState {
 			 * From 1.9.0 (D-2150): said once as a saved build opens without the graphic it was saved with, which the shop no longer keeps; empty otherwise.
 			 */
 			gone: string;
+			/**
+			 * From 1.9.0 (the walkthrough's D-9, D-2268): with `gone`, a link to the deck step, where the graphic can be uploaded again: its `url` and `text`, both empty otherwise.
+			 */
+			again: {
+				url: string;
+				text: string;
+			};
+			/**
+			 * From 1.9.0 (the 1.9.0 audit's D-6, D-2267): on the deck step, where the deck picked takes no graphic and the shopper's is kept for one that does, the sentence that says so; empty otherwise.
+			 */
+			kept: string;
+			/**
+			 * From 1.9.0 (the 1.9.0 audit's UX-7, D-2258): why the build waits out of the cart, on every step where a graphic is placed on its deck, the review's above all; empty where none is.
+			 */
+			held: string;
 			/**
 			 * From 1.9.0 (D-2226): said once by the script as Remove graphic takes the graphic off the deck, focus moved to the file field; empty where the editor is not shown.
 			 */
@@ -1277,6 +1319,7 @@ export interface CbuildState {
 					cut: string;
 					safe: string;
 					deck: string;
+					shape: string;
 					holes: {
 						key: number;
 						style: string;
@@ -2547,6 +2590,10 @@ export interface Width {
  * A part's card in the step's list (templates/builder/step.php and card-head.php): its radio, photo, words, price against the pick, fit, stock and swaps.
  */
 export interface StepCard {
+	/**
+	 * From 1.9.0 (the 1.9.0 audit's D-16, D-2267): on the deck step, where the kit offers the shopper's own graphic and the card's deck takes one, the words that say so; empty otherwise.
+	 */
+	graphic?: string;
 	/**
 	 * The part's ID.
 	 */

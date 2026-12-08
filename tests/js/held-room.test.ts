@@ -2,7 +2,7 @@
  * The room a pick's answer may need, kept from the press until the shopper's next press (#228, D-2213): the picked
  * card's line for its smart swaps, and the step's height where the answer moves the builder on to another step.
  */
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, expectTypeOf, it } from 'vitest';
 import {
 	carry,
 	keep,
@@ -66,12 +66,35 @@ describe( 'the room a pick’s answer may need (#228)', () => {
 		] );
 	} );
 
+	// The 1.9.0 audit's JS-3 (D-2261): the room's fields are the state route's, typed by its schema, not cast.
+	it( 'reads the cards as the state types them', () => {
+		type Option = Shown[ 'step' ][ 'options' ][ number ];
+		expectTypeOf< Option[ 'swapsHeld' ] >().toEqualTypeOf<
+			boolean | undefined
+		>();
+		// The server sends both on every card (COH-C-1, D-2350); the store alone sets swapsHeld.
+		expectTypeOf< Option[ 'hasSwaps' ] >().toEqualTypeOf< boolean >();
+		expectTypeOf< Option[ 'value' ] >().toEqualTypeOf< string >();
+		// And the room writes them on the view's own cards, as the state has them.
+		const view = viewOf( 'deck', [ { value: '8', hasSwaps: true } ] );
+		reserve( view, '8' );
+		const [ held ] = view.step.options as Option[];
+		expect( [ held?.value, held?.hasSwaps, held?.swapsHeld ] ).toEqual( [
+			'8',
+			false,
+			false,
+		] );
+	} );
+
 	it( 'leaves a view with no cards as it is', () => {
-		const view = { step: { slot: 'review' } } as unknown as Shown;
+		// The review's step lists none, as the state route gives it (StepView::none(); JS-3, D-2261).
+		const view = {
+			step: { slot: 'review', options: [] },
+		} as unknown as Shown;
 		reserve( view, '8' );
 		keep( view, view, true );
 		roomGone( view );
-		expect( view ).toEqual( { step: { slot: 'review' } } );
+		expect( view ).toEqual( { step: { slot: 'review', options: [] } } );
 	} );
 
 	it( 'keeps the line through an answer that brings no swaps, and lets the answer’s swaps fill it', () => {

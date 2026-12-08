@@ -83,6 +83,10 @@ use CreativeBranding\SkateboardBuilder\Service\UndoStore;
 					<?php echo wp_kses_post( $cbuild_row['photo'] ); ?>
 				<?php endif; ?>
 				<span class="cbuild-my-builds__name" id="<?php echo esc_attr( $cbuild_id ); ?>"><?php echo esc_html( $cbuild_row['name'] ); ?></span>
+				<?php if ( '' !== $cbuild_row['graphic'] ) : ?>
+					<?php // The shopper's own graphic, kept with the build (D-2268). ?>
+					<span class="cbuild-my-builds__graphic"><?php echo esc_html( $cbuild_row['graphic'] ); ?></span>
+				<?php endif; ?>
 			</th>
 			<td data-title="<?php esc_attr_e( 'Total today', 'creative-skateboard-builder' ); ?>">
 				<?php if ( $cbuild_row['ready'] ) : ?>

@@ -222,6 +222,44 @@
 	block-size: 100%;
 }
 
+/*
+ * The shopper's own graphic in the deck's photo's place (1.9.0, D-2250): a deck with no layer image has no outline to
+ * cut it by, so it is cut by the cut line's box, its ends rounded, at the photo's height, the maple where it does not
+ * reach, and placed in that box as the server placed it. The photo goes while it shows. On the deck step it waits with
+ * no image, hidden, for the editor's script to fill.
+ */
+:where(.cbuild-picture__art:not([hidden])) {
+	position: relative;
+	display: block;
+	overflow: hidden;
+	min-block-size: 0;
+	max-inline-size: 100%;
+	background: $maple;
+}
+
+:where(
+	.cbuild-picture__item:has(> .cbuild-picture__art:not([hidden]))
+		> .cbuild-picture__photo
+) {
+	display: none;
+}
+
+/* Two classes, over a theme's or WooCommerce's rule for every image, as the photo's height is. */
+.cbuild.cbuild :where(.cbuild-picture__art:not([hidden])) {
+	block-size: 100%;
+}
+
+.cbuild.cbuild :where(.cbuild-picture__art > img) {
+	position: absolute;
+	inset-block-start: var(--cbuild-layer-y);
+	left: var(--cbuild-layer-x);
+	inline-size: var(--cbuild-layer-width);
+	max-inline-size: none;
+	block-size: var(--cbuild-layer-height);
+	max-block-size: none;
+	object-fit: fill;
+}
+
 @include cbuild-at(stacked) {
 	:where(
 		.cbuild__stage

@@ -42,6 +42,7 @@ interface Defined {
 		folded: boolean;
 		live: boolean;
 		limited: string;
+		graphicSaid: string;
 		drawing: boolean;
 		missing: string;
 		readonly dimmed: boolean;
@@ -2125,6 +2126,23 @@ describe( 'the store', () => {
 		await settle();
 		expect( state.view ).toEqual( NEXT );
 		expect( state.limited ).toBe( '' );
+	} );
+
+	// The 1.9.0 audit's D-6 (D-2267): the editor's polite words go once a view comes where it is not shown, so a deck
+	// that takes no graphic is not left with the last placement's resolution.
+	it( "forgets the graphic editor's words once a view comes where the editor is not shown", async () => {
+		state.graphicSaid = '206 DPI at print size. It may print soft.';
+		reply = () =>
+			answer( { ...NEXT, graphic: { shown: true } } as typeof NEXT );
+		actions.back();
+		await settle();
+		expect( state.graphicSaid ).toBe(
+			'206 DPI at print size. It may print soft.'
+		);
+		reply = () => answer( NEXT );
+		actions.back();
+		await settle();
+		expect( state.graphicSaid ).toBe( '' );
 	} );
 
 	// D-364: past the store's limit the request is given up, and the step says so in the page's words, as past the rate limit.

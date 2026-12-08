@@ -335,6 +335,7 @@ final class BuilderShelfTest extends TestCase {
 		self::assertSame( GraphicWords::failed( $graphics->limits() ), $editor['failed'] );
 		self::assertSame( 'nonce-cbuild_graphic', $editor['nonce'] );
 		self::assertSame( GraphicWords::removed(), $editor['removed'], 'said once as Remove graphic takes it off (D-2226)' );
+		self::assertSame( array( GraphicWords::unsaved(), GraphicWords::uploading(), '' ), array( $editor['unsaved'], $editor['uploading'], $editor['sending'] ), 'a change lost, and an upload on its way (D-2253, D-2254)' );
 		self::assertSame( GraphicWords::lead( $graphics->limits() ), $editor['lead'], 'the types the shop takes (D-2232)' );
 		self::assertSame( 'image/jpeg,image/png', $editor['accept'] );
 		self::assertSame( array( GraphicWords::bleed(), GraphicWords::safe() ), array( $editor['bleed'], $editor['safe'] ) );
@@ -348,9 +349,12 @@ final class BuilderShelfTest extends TestCase {
 			$editor['routes']
 		);
 		self::assertSame( '', $editor['said'] );
+		self::assertStringStartsWith( 'Step 1 of ', $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'deck' ) ), null, null, $view )['view']['title'], 'nothing refused, no error' );
 		try {
 			$_GET[ GraphicView::SAID ] = UploadRefusal::Hourly->value;
-			$said                      = $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'deck' ) ), null, null, $view )['view']['graphic']['said'];
+			$refused                   = $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'deck' ) ), null, null, $view )['view'];
+			$said                      = $refused['graphic']['said'];
+			self::assertStringStartsWith( 'Error: Step 1 of ', $refused['title'], 'a refusal is an error in the title, as without the script it is announced by the new page alone (UX-5, D-2257)' );
 			self::assertSame( GraphicWords::refused( UploadRefusal::Hourly, $graphics->limits() ), $said, 'what the plain form was refused for' );
 			$_GET[ GraphicView::SAID ] = GraphicForm::LIMITED;
 			$said                      = $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'deck' ) ), null, null, $view )['view']['graphic']['said'];
@@ -370,7 +374,7 @@ final class BuilderShelfTest extends TestCase {
 		}
 		$read   = 0;
 		$editor = $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'trucks' ) ), null, null, $view )['view']['graphic'];
-		self::assertSame( array( false, '', '', '', '', '', '', '' ), array( $editor['shown'], $editor['action'], $editor['failed'], $editor['removed'], $editor['lead'], $editor['accept'], $editor['bleed'], $editor['safe'] ) );
+		self::assertSame( array( false, '', '', '', '', '', '', '', '', '', '' ), array( $editor['shown'], $editor['action'], $editor['failed'], $editor['removed'], $editor['lead'], $editor['accept'], $editor['bleed'], $editor['safe'], $editor['unsaved'], $editor['uploading'], $editor['sending'] ) );
 		self::assertSame( 0, $editor['deck'] );
 		self::assertSame(
 			array(
@@ -414,6 +418,15 @@ final class BuilderShelfTest extends TestCase {
 			unset( $graphics->records[ $token ] );
 			$shown = $this->shown( $link( $same ), null, $saved, $view );
 			self::assertSame( GraphicWords::gone(), $shown['view']['graphic']['gone'] ?? null );
+			// The walkthrough's D-9 (the 1.9.0 audit, D-2268): with a link to the deck step, where it can be uploaded again.
+			self::assertSame(
+				array(
+					'url'  => $shown['view']['progress'][0]['url'],
+					'text' => GraphicWords::again(),
+				),
+				$shown['view']['graphic']['again'] ?? null
+			);
+			self::assertStringContainsString( 'cbuild%5Bstep%5D=deck', $shown['view']['graphic']['again']['url'] );
 			self::assertFalse( $shown['view']['graphic']['shown'] ?? null, 'the rest of the editor\'s view as it was: not on the review' );
 			self::assertArrayHasKey( 'art', $shown['view']['graphic'] );
 			self::assertNull( $placed->of( self::KIT ) );

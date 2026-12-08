@@ -177,6 +177,7 @@ final class ArtView {
 				'cut'     => '',
 				'safe'    => '',
 				'deck'    => '',
+				'shape'   => '',
 				'holes'   => array(),
 			),
 			'guides'     => array(
@@ -216,14 +217,15 @@ final class ArtView {
 	 * @param int             $width  Its printed width.
 	 * @param int             $height Its printed height.
 	 * @param int             $turn   Its turn, in degrees.
-	 * @return array{frame: string, outside: string, bleed: string, art: string, cut: string, safe: string, deck: string, holes: list<array{key: int, style: string}>}
+	 * @return array{frame: string, outside: string, bleed: string, art: string, cut: string, safe: string, deck: string, shape: string, holes: list<array{key: int, style: string}>}
 	 */
 	private static function styles( array $frame, DeckSize $size, int $x, int $y, int $width, int $height, int $turn ): array {
 		$bleed  = $size->bleed();
 		$art    = array( $x - intdiv( $width, 2 ), $y - intdiv( $height, 2 ), $width, $height );
 		$turned = sprintf( 'rotate:%ddeg', $turn );
 		return array(
-			'frame'   => sprintf( 'aspect-ratio:%1$d/%2$d;inline-size:min(100%%,calc(70vh*%1$d/%2$d))', $frame[0], $frame[1] ),
+			// As tall as the room the stylesheet gives the editor beside its controls (D-2251).
+			'frame'   => sprintf( 'aspect-ratio:%1$d/%2$d;inline-size:calc(var(--cbuild-graphic-room,70vh)*%1$d/%2$d)', $frame[0], $frame[1] ),
 			'outside' => self::box( $frame, $art ) . ';' . $turned,
 			'bleed'   => self::outline( $frame, $bleed ),
 			'art'     => self::box( array( $bleed->width, $bleed->length ), $art ) . ';' . $turned,
@@ -231,6 +233,9 @@ final class ArtView {
 			'safe'    => self::outline( $frame, $size->safe() ),
 			// The graphic on the deck's own box, which the picture's deck layer fills: the cut line, cropped to it.
 			'deck'    => self::box( array( $size->cut()->width, $size->cut()->length ), $art ) . ';' . $turned,
+			// The cut line's box, its ends rounded, where the picture shows the deck's photo: a deck with no layer image
+			// has no outline of its own to cut the graphic by (D-2250).
+			'shape'   => self::shape( $size->cut() ),
 			'holes'   => array_map(
 				static fn( array $hole, int $key ): array => array(
 					'key'   => $key,
@@ -251,6 +256,15 @@ final class ArtView {
 	private static function outline( array $frame, Outline $outline ): string {
 		$box = self::box( $frame, array( -intdiv( $outline->width, 2 ), -intdiv( $outline->length, 2 ), $outline->width, $outline->length ) );
 		return sprintf( '%s;border-radius:50%%/%s%%', $box, self::share( $outline->round(), $outline->length ) );
+	}
+
+	/**
+	 * An outline on its own: its ratio, its ends rounded by half its width.
+	 *
+	 * @param Outline $outline The outline.
+	 */
+	private static function shape( Outline $outline ): string {
+		return sprintf( 'aspect-ratio:%d/%d;border-radius:50%%/%s%%', $outline->width, $outline->length, self::share( $outline->round(), $outline->length ) );
 	}
 
 	/**

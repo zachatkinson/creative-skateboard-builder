@@ -454,6 +454,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2065 · The Mixed pack's search is laid out as its card's fields, and each wheel's moves wrap as one · 2026-12-05](#d-2065--the-mixed-packs-search-is-laid-out-as-its-cards-fields-and-each-wheels-moves-wrap-as-one--2026-12-05)
 - [D-2066 · A pack's Catalogue check finding names each kit and slot that offers the pack · 2026-12-05](#d-2066--a-packs-catalogue-check-finding-names-each-kit-and-slot-that-offers-the-pack--2026-12-05)
 - [D-2072 · The dimmed width's axe pass brings the widths into view clear of the bar, as the builder's own pass does · 2026-12-05](#d-2072--the-dimmed-widths-axe-pass-brings-the-widths-into-view-clear-of-the-bar-as-the-builders-own-pass-does--2026-12-05)
+- [D-2446 · A11Y.md draws 1.9.0's editor, step 21 walks it, and gate 43 holds each release's section, results row and benchmarks · 2026-12-08](#d-2446--a11ymd-draws-190s-editor-step-21-walks-it-and-gate-43-holds-each-releases-section-results-row-and-benchmarks--2026-12-08)
 
 ### Motion
 
@@ -19699,6 +19700,192 @@ No rule is left out and the plugin is unchanged.
 
 **Status:** Accepted.
 
+### D-2250 · Where a deck has no layer image, the shopper's graphic takes its photo's place in the 2D picture · 2026-12-08
+
+**What happened.** The 1.9.0 release audit's walkthrough (D-1) found the 2D picture kept the stock deck's photo after a graphic was placed on a kit whose deck has no layer image, the sample shop's case. D-2162 adds the `graphic-1` layer only after a `deck-1` layer, and such a deck is drawn by its photo (#82), which has no layer. The spec says the art "replaces the deck's own picture in the 2D picture".
+
+**Decision.** Where the picture shows the deck's photo and a graphic is placed (or the editor is shown, to be filled by its script), the photo's item carries `art`: the graphic's address, the cut line's box as a style (its ratio and ends rounded by half its width, `ArtView`'s new `styles.shape`), and the graphic's place in that box (`styles.deck`, as the layer's `inner`). The template draws it in `span.cbuild-picture__art` in the photo's item, at the photo's height, and the photo is hidden while it shows. The photo has no outline to cut the graphic by, so the cut line's rounded box stands in, as the editor draws it. The editor's script fills it from each answer as it fills the layer.
+
+**Why not a board with a made-up deck layer:** the board's layers are placed from the kit's layout and layer images; a deck with none has no layout box to place, and the photo's place already has the board's size on every step and on the phone's sticky stage.
+
+**Status:** Accepted.
+
+### D-2251 · The graphic editor's deck stands beside its controls, as tall as the room the stage and bar leave, clipped at its frame and never mirrored · 2026-12-08
+
+**What happened.** The 1.9.0 release audit found four faults in the editor's layout:
+
+- D-5: the deck was `min(100%, 70vh·w/l)` wide, about 590 px tall on a phone under a 287 px sticky stage and a 103 px bar, with its controls below it, so no press was seen as it was made.
+- D-4: a turned graphic's faint part past the bleed (`.cbuild-graphic__outside`) was not clipped, and at 390 px the page scrolled 76 px sideways (WCAG 1.4.10).
+- COH-D-3: `direction: ltr` and a physical `left` in the stylesheet, which rtlcss turns into `rtl` and `right` (D-203), so a right-to-left page drew the graphic mirrored from the board, the 3D view and the print.
+- COH-D-4: the heading and the legend were reset at no weight, under the builder's own `.cbuild.cbuild :where(h3)` and a theme's bare list (D-321, D-419).
+
+**Decision.**
+
+- The deck is tall and narrow, so it stands in a column of its own with everything else beside it: the controls first, then the resolution and safe-area lines, the legend, Remove graphic and the held line (`.cbuild-graphic__side`). Its height is `--cbuild-graphic-room`: the window less the sticky stage's foot and the bar (`--cbuild-stage-size`, `--cbuild-bar-size`, which `clearance.ts` keeps) and two gaps, at most 70vh and at least 12rem; the frame's style gives the width from it. On a 390 by 844 phone the deck and the first controls fit together in the 450 px left.
+- The deck clips what lies past its frame (`overflow: clip`).
+- The deck's template gives it `dir="ltr"`, as the board's does, and its pieces are placed by `inset-inline-start`.
+- The heading's reset is at the builder's weight, the legend joins `_base.scss`'s list of the builder's lists, and the partial uses the tokens.
+
+**Tests.** graphic-editor.spec.ts "keeps a turned graphic inside the deck, the deck beside its controls on one screen…" on a tall fixture (`tests/Fixtures/graphics/tall.png`, 30 by 110), in every project; "keeps its heading and legend against a theme's rules…", with the hostile fixture given Storefront's bare list and heading size.
+
+**Status:** Accepted.
+
+### D-2252 · The graphic editor leaves a key with Command, Ctrl or Alt and an arrow to the browser, and a chunk that fails to load is tried again, the forms sent plain · 2026-12-08
+
+**What happened.** The 1.9.0 release audit found two faults in `graphic-actions.ts`:
+
+- UX-2: `graphicKey` held `+ = - [ ]` and the arrows from the page whatever the modifier, so Ctrl or Command and plus or minus no longer zoomed the page on an editor button (WCAG 1.4.4), and Alt and an arrow, or Command and `[`, no longer went back.
+- JS-2: `chunk()` kept the first `import()`'s promise, so a chunk that failed to load once failed every later press with an unhandled rejection; and the upload's handler had already held the form, so the plain form's fallback was lost.
+
+**Decision.**
+
+- A key with Command, with Ctrl but not Alt, or an arrow with Alt but not Ctrl, is the browser's, as the 3D view's keys are (D-493). Ctrl and Alt together is AltGr, which types `[` and `]` on many keyboards, so the editor keeps it.
+- A chunk that fails to load is forgotten, so the next press loads it again. The upload and Remove graphic are then sent as their plain forms (`form.submit()`), as without the script, which the server answers as it always has (D-481's approach for the 3D view). A move, a framing or a pointer is lost, and the next press tries again.
+
+**Status:** Accepted.
+
+### D-2253 · A placement or Remove graphic the server refused, or that got no answer, says why, and the graphic goes back to where it was kept · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (UX-3, JS-1) found that `placed()` and `remove()` said nothing on a refusal (403 nonce, 429 rate, 404) or a lost request, and a move stayed drawn though the server had not kept it; Vitest cases held the silence.
+
+**Decision.** On a refusal the editor shows the route's own words (its `message`) in its alert line, `view.graphic.said`; where no answer can be read it shows the view's new `unsaved` sentence, "Your change didn't reach the shop. Check your connection, then try again." A refused placement draws the graphic back where the server last kept it (the place held before the first move drawn since), so the editor shows what the picture, the 3D view and the cart hold. A placement kept clears the line. An answer to an ask made before a later move is still not drawn (D-2159), refused or not.
+
+**Status:** Accepted.
+
+### D-2254 · An upload on its way is busy, says so after 300 ms, and a second press sends nothing · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (UX-4) found no sign that an upload was on its way: a 10 MB file on a slow uplink took over a minute with no change, and a second press sent a second file against the hourly, count and site caps.
+
+**Decision.** While an upload is on its way the store's `graphicSending` is true, the form is `aria-busy`, and a second submit sends nothing. Past 300 ms (`BUSY`), so a quick upload says nothing, the editor shows the view's `uploading` words, "Uploading your image.", in a line under the form (`view.graphic.sending`, empty from the server) and says them in its polite region. Both go when the answer comes, kept or refused.
+
+**Status:** Accepted.
+
+### D-2255 · The editor's plain forms name their fields by GraphicForm's constants, and Remove graphic drops an unstyled class · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (COH-D-2, minor) found `graphic.php` naming the forms' fields in its own words, and `GraphicForm` reading three of them by literals, with constants for two (`ASK`, `FILE`). Today they agree; a rename on one side would break the form without the script silently. COH-D-17 found `cbuild-button--quiet` on Remove graphic, a modifier no stylesheet defines.
+
+**Decision.** `GraphicForm` gains `BACK`, `KIT`, `DECK` and `NONCE` (WordPress's `_wpnonce`), the template names every field by the six constants, and the handler reads every field by them; `GraphicFormFieldsTest` holds both files to it. `carry.php` draws its fields from a list in the state; the editor's are fixed names bound to the view's values, so the constants serve and the view's shape is unchanged. Remove graphic is a plain `cbuild-button`, as it was drawn.
+
+**Status:** Accepted.
+
+### D-2256 · The editor's move buttons are "Move graphic up", "down", "left" and "right" · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (UX-6, with the walkthrough's D-17) found the editor's Move up, down, left and right named as the 3D view's pan buttons on the same page, so a screen reader's list of buttons held each name twice (AUDIT §5, P11, W8); the walkthrough's own script pressed the wrong one.
+
+**Decision.** The editor's are "Move graphic up" and so on (« Déplacer l’image vers le haut » and so on, « image » as UX-8's glossary has it), with no context, as the words now say what moves. The 3D view's keep theirs. graphic-editor.spec.ts "names its move buttons apart from the 3D view's" opens the 3D view beside the editor and finds no move button's name on two buttons.
+
+**Status:** Accepted.
+
+### D-2257 · The plain form comes back at the editor, and a refusal starts the title with "Error:" · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (UX-5) found that the editor's plain form, without the script, came back to the page's top with no fragment, its refusal a `role="alert"` paragraph far below (an alert present at load is not announced), and no "Error:" in the title, which `RailView` gives the rail's errors.
+
+**Decision.** `GraphicForm` sends the shopper back to `#cbuild-graphic` (`GraphicForm::AT`), on a refusal and a success alike, so the page lands on the editor and the browser's sequential focus starts there. Where the view says what the plain form was refused for (`view.graphic.said`), `Builder` starts the title with "Error:" (`RailView::erred()`, which the rail's errors now use too, and which adds it once), so the new page's title, which a screen reader reads on load, says it.
+
+**Status:** Accepted.
+
+### D-2258 · A build with the shopper's graphic says it waits out of the cart, at the review and in the admin · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (UX-7, with the walkthrough's D-7 and D-12) found the switch's note and help, and the graphics card, silent on a build with a graphic being held out of the cart until the shop takes orders for one (A3, M20), and the review keeping Add to cart with no word of it: the shopper learnt it only from the cart's refusal.
+
+**Decision.** `GraphicWords::held()` is the one sentence; the editor shows it as before, and the view's new `view.graphic.held` carries it on every step where a graphic is placed (the art `placedOn()` gives, which is what `ArtPlacing::holds()` reads), so the review shows it before Add to cart. Add to cart stays pressable: the cart's refusal says the same in words, and a button disabled with no focus would hide its reason. The switch's note and help, and the graphics card's description, say a build that holds one can't be added to the cart yet; the help stays under 140 characters in English and French.
+
+**Status:** Accepted.
+
+### D-2259 · A whole number's help in the admin kit says its range and its unit · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (D-10, with the range half of the walkthrough's D-11) found the Settings tab's whole numbers drawn by DataForm's `integer` control, which leaves out `config.suffix` (`@wordpress/dataviews` 22.0.0, `dataform-controls/utils/validated-number.mjs`: `ValidatedNumberControl` takes no prefix or suffix), so "Largest file" showed a bare 10 with no MB; and the help, unlike the no-script note, gave no range.
+
+**Decision.** `Terms::field()` gives a whole number (a term with `most`) the help "… From 1 to 50 MB." through one translatable pattern (with and without a unit), and no suffix that the control would drop; a text field such as the build discount keeps its `%` after it. A control of our own in place of DataForm's integer one would give back the suffix, but lose DataForm's clamping on commit (D-571) and its validity messages, so the words carry the unit instead. Every other field with a unit across the admin is a text field, whose suffix DataForm draws. `TermsTest` holds every whole number's help.
+
+**Status:** Accepted.
+
+### D-2260 · The browser suites fail on the plugin's own script errors · 2026-12-08
+
+**What happened.** The 1.9.0 audit's TEST-2 found that no browser test failed on an exception thrown from one of the plugin's scripts, or an error one of them logged, unless a test looked for it (AUDIT.md, Testing).
+
+**Decision.** An automatic fixture in `tests/e2e/support/test.ts` watches every page of each test: an uncaught exception whose stack names the plugin's files, and a `console.error()` called from them, fail the test at its end, with the message and the stack. A console error is told by the stack that logs it, read by a wrapper the fixture adds to each page before its scripts run, as the browser gives a module script's console message no address. The browser's own "Failed to load resource" lines are not script errors, so the tests that block a file on purpose need no exception, and there is no allowlist: an error the plugin's scripts throw is fixed at its cause.
+
+The fixture's first run found one: without WebGL 2, three's renderer logged "Error creating WebGL context" before the view fell back to the board. The view now asks the canvas for a WebGL 2 context first, and gives three the context it got, so no renderer is made where there is none.
+
+Every browser test uploads from one address, and the shop takes 30 graphics an hour from one (`graphic_hourly`, D-2220). One project's run of the editor's specs uploads some 12, so a lane that runs several projects on one site met the cap in its third project, and those uploads were refused for the suite's pace. The cap stays as it is: `tests/e2e/support/uploads.ts` empties the hour's counts as each project starts the editor's file and the French one, which uploads too. CI runs each project's shards on a site of their own, so it never met the cap.
+
+The graphics no order holds build up the same way on a lane's site, which lives for days: lane 1 had 264, past the 200 the site takes (`graphic_site_count`), and every upload was refused as full. The limit stays as it is too: the same setup deletes them with `wp post delete --force`, whose deletion takes each graphic's files (`GraphicHooks`, D-2272).
+
+**Status:** Accepted.
+
+### D-2261 · The held room reads the step's cards as the state route types them · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (JS-3) found `held-room.ts` casting the step's cards to a type of its own, with `swapsHeld`, which the store sets, outside the state's schema.
+
+**Decision.** `schema/state.json` describes the step card's `value`, `hasSwaps` and `swapsHeld` (the last the store's alone, left out by the server), and `held-room.ts` reads `view.step.options` as the generated type gives it, with no cast. Its Vitest case that fed it a review step with no `options` now gives the empty list `StepView::none()` sends, and a type case holds the three fields' types.
+
+**Status:** Accepted.
+
+### D-2262 · The bolt's nut and the baseplate's holes are tested at their exact boundaries · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (TEST-4) found two StrykerJS disables in the 3D view marking killable boundary mutants as chance: a bolt exactly as long as what it holds and its nut (`parts.ts`), and a hole exactly at the baseplate's edge room (`truck.ts`). Both can be set up to the micrometre.
+
+**Decision.** The disables are gone. `three-parts.test.ts` gives a 21.8 mm bolt through the fixture's 11 mm deck and 6 mm plate (17 + 3.2 + 1.6), which holds its nuts; `three-truck.test.ts` keeps holes exactly 5.2 mm short of the 70 by 55 mm baseplate's end and side, and drops one a micrometre further. The values were checked to land exactly in floating point.
+
+**Status:** Accepted.
+
+### D-2263 · In French the shopper's graphic is « image » throughout · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (UX-8, with the walkthrough's D-18) found the French calling the shopper's graphic « graphique » in six strings and « image » in some thirty, one thing with two names (as 1.8.0's UX-5, D-2025).
+
+**Decision.** « image » throughout, feminine, the six strings rewritten (« Retirer l’image », « Image retirée de la planche. Vous pouvez en téléverser une autre. », « Les flèches la déplacent »), and `cbuild_typography()`'s glossary refuses « graphique ». A deck's printed design, the brand-or-graphic look and the 3D view's note, stays « graphisme », a word the rule leaves alone.
+
+**Status:** Accepted.
+
+### D-2264 · A full site says "Try again in a few days", and a switched-off kit says to reload · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (UX-13, with the walkthrough's D-14) found the site-full refusal saying "Try again tomorrow", untrue where a graphic no order holds is kept 7 days by default, so a place may free only days later; and (UX-14) the refusal for a kit whose switch went off since the page loaded naming no way on.
+
+**Decision.** "This shop can't take more graphics right now. Try again in a few days." and "This build doesn't take your own graphic. Reload the page to see what this build offers.", in English and French. The days aren't counted out: when the oldest graphic goes depends on when it came, which the refusal does not know.
+
+**Status:** Accepted.
+
+### D-2265 · The picture's description says the shopper's graphic · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (UX-11) found the picture's description, read as the caption and as the 3D canvas's name, the same with or without the shopper's art on the deck.
+
+**Decision.** Where a graphic is placed, `ArtDrawn` ends the description with "Your own graphic is on the deck." (`GraphicWords::described()`, one translatable pattern), on every step. Where the editor is shown, `view.picture.graphic` carries that sentence, and the script takes it as the description once a graphic is placed; Remove graphic asks for the view again, which says the deck as it is. The status line keeps its own words: it says what changed, and an upload says itself in the editor's live region.
+
+**Status:** Accepted.
+
+### D-2266 · The graphic editor says a phone's gestures, states the limits before a file is chosen, and stays inside its column on any theme · 2026-12-08
+
+**What happened.** The 1.9.0 audit found the editor's hint named only keys on a phone (UX-12). The walkthrough found that the lead named the types but not the size or the pixels a file may have, the file field took a dark theme's field colour and Upload looked like no other control of the editor (D-13), and on Kadence at 320 and 360 px the file field's own width, about 350 px, pushed the editor past the sticky stage's edge, so its words showed beside the stage (D-15).
+
+**Decision.** The hint has two wordings and shows one: the keys where the pointer is fine, "Drag it to move it, pinch it to scale it, and turn it with the buttons" where it is coarse, as the 3D view's (D-589). The lead says "Upload a JPEG or PNG of up to 10 MB and 30 megapixels", each figure as the refusals word it, the megapixels the most this host can open (`UploadLimits::most()`). The file field's words are the builder's text colour, its button and Upload are drawn as the step's chips, and the field takes its row's width, so it never sets the column's.
+
+**Status:** Accepted.
+
+### D-2267 · A deck that takes no graphic says the shopper's is kept, and a deck card says it takes one · 2026-12-08
+
+**What happened.** The 1.9.0 walkthrough found that picking a deck that takes no graphic hid the editor without a word, leaving the last resolution line said (D-6), and that no deck card said it takes the shopper's own graphic, so it was found only after a pick, under every card (D-16).
+
+**Decision.** Where the kit offers a graphic, one is kept and the deck the build counts takes none, the deck step says, in a status line outside the hidden editor, "This deck doesn't take your own graphic. Your graphic is kept: choose a deck that takes one to put it back." (`view.graphic.kept`, `ArtPlacing::waiting()`); the store forgets the editor's polite words once a view hides the editor. On the deck step, each card whose deck takes a graphic says "Takes your own graphic" beside its other marks (`options[].graphic`, `ArtPlacing::takes()`, `GraphicView::marked()`). Both are said by the server, as every word on the page is.
+
+**Status:** Accepted.
+
+### D-2268 · My builds says which build keeps a graphic; a build opened without its graphic says so at the top, once, with a link · 2026-12-08
+
+**What happened.** The 1.9.0 walkthrough found that My builds gave no sign of which saved build keeps the shopper's own graphic, so two saves of the same parts looked alike (D-8), and that the sentence a saved build opens with where the shop no longer keeps its graphic sat at the foot of the review, out of view, and twice on the change panel, with "on the deck step" in words but no way there (D-9).
+
+**Decision.** My builds' row says "With your own graphic" under the build's name where the build keeps one (`entry()['graphic']`). The `gone` sentence is drawn once, above the step's content, where both the review and the change panel open, and ends with a link, "Upload it again on the deck step", to the rail's own address for the deck step (`view.graphic.again`); the review's and the change panel's copies are gone.
+
+**Status:** Accepted.
+
+### D-2269 · Back at an earlier step, a later step picked says so and is a link where every step up to it has a pick · 2026-12-08
+
+**What happened.** The 1.9.0 walkthrough (D-19, older than M19) found that going back from Grip tape to Wheels by the rail made Bearings, Hardware and Grip tape, all picked, read "…, to come", with no links: the shopper pressed Next through each to reach the review again.
+
+**Decision.** A step after the one shown that has a pick reads "Bearings, picked: …" (fr « choisi »), and the rail links each later step while every step before it, from the one shown, has a pick, the review too where all have; past a step with none, only that one is linked, one tap away, as before. A step done stays "done", as it was.
+
+**Status:** Accepted.
+
 ### D-2270 · The editor's plain form is taken only from the shop's own pages · 2026-12-08
 
 **Context.** The 1.9.0 release audit's SEC-1. The plain form checks the nonce of `cbuild_graphic`, which for a visitor is made with user 0 and no session token: WooCommerce binds a visitor's nonce to the session only for actions that start `woocommerce` (WooCommerce 11.3.1, includes/class-wc-session-handler.php:653-656), so every visitor holds the same value while the tick lasts, and anyone can read it from the builder page. The form is a simple multipart POST, which needs no CORS preflight, and WooCommerce's session cookie has no SameSite attribute, so Firefox and Safari send it with another site's form. That site could upload an image onto a visitor's deck, replace their uploads and take their placement off. The REST routes are safe: their custom header needs a preflight WordPress refuses.
@@ -20140,16 +20327,6 @@ D-2293 says a limit in whole megapixels where it is whole, so a limit of one meg
 
 **Status:** Accepted.
 
-### D-2317 · SECURITY.md's v1.9.0 walk names every route and the plain form with their tests, and a unit test holds A01 to the routes · 2026-12-08
-
-**Context.** The 1.9.0 release audit (DOCS-2, DOCS-3, SEC-5): v1.9.0's A01 line said "One route is added" and walked `cbuild/v1/graphics` alone. 1.9.0 adds four routes, two of them the placement's with `__return_true` and ownership in `ArtPlacing::place()`, and the editor's plain form, a POST handler on `template_redirect`. Neither the kit switch's 404 nor the hourly and site caps were walked, A07 said nothing of the placement or the form, no v1.9.0 line named a test, and A09 said "No log line is added" though 1.9.0 logs ten kinds of failure (D-2224). v1.7.0's A01 line had missed `cbuild/v1/site-health/composed-pictures` the same way, which 22bb8119 fixed.
-
-**Decision.** A01 walks the four routes and the plain form, each check with the test that proves it: the nonce, the 404s (not the asker's, a deck not the kit's, a switch off, a kit a visitor can't see, D-2282), the form's same-origin check (D-2270) and rate limit (D-2275). A04 adds `graphic_hourly` and `graphic_site_count` (D-2220). A07 says why a visitor's nonce, the same for every visitor, is enough for the routes: they take it only in `X-CBuild-Nonce`, a header WordPress's CORS answer does not allow (`WP_REST_Server::serve_request()` in 7.1.5), while the form checks its page. A09 lists each line logged, with its tests. `SecurityWalkTest` reads each route in the API snapshot that HOOKS.md dates to 1.7.0 or later and fails unless that release's A01 line names it. It does not read `template_redirect` handlers, which the snapshot does not list; the plain form is walked by hand.
-
-**Tests.** Red: `SecurityWalkTest`, `+ 0 => '1.9.0 cbuild/v1/graphics/<token>/placement'` and `+ 1 => '1.9.0 cbuild/v1/graphics/placement'` (and, on the tree before 22bb8119, v1.7.0's composed pictures route). Break, the PUT route taken out of the line: `+ 0 => '1.9.0 cbuild/v1/graphics/<token>/placement'`.
-
-**Status:** Accepted.
-
 ### D-2318 · The decisions' merge driver leaves a conflict for a person where a side changes text above its new entries · 2026-12-08
 
 **Context.** The 1.9.0 audit's second pass (ALL-H2-1): `tools/merge-decisions.php` cut each side of a conflict into entries, and where a side had text before its first `### D-` (it added to the last entry both sides shared, then added its own), it gave back no blocks for that side. The conflict was then settled from the other side alone, and the driver exited 0: that side's text and its new entries were dropped with no conflict shown. The coordinator compared every merge on `m19-module-a` since `main`, and none had lost a heading; every landing tonight goes through the driver.
@@ -20568,6 +20745,16 @@ D-2293 says a limit in whole megapixels where it is whole, so a limit of one meg
 
 **Status:** Accepted.
 
+### D-2317 · SECURITY.md's v1.9.0 walk names every route and the plain form with their tests, and a unit test holds A01 to the routes · 2026-12-08
+
+**Context.** The 1.9.0 release audit (DOCS-2, DOCS-3, SEC-5): v1.9.0's A01 line said "One route is added" and walked `cbuild/v1/graphics` alone. 1.9.0 adds four routes, two of them the placement's with `__return_true` and ownership in `ArtPlacing::place()`, and the editor's plain form, a POST handler on `template_redirect`. Neither the kit switch's 404 nor the hourly and site caps were walked, A07 said nothing of the placement or the form, no v1.9.0 line named a test, and A09 said "No log line is added" though 1.9.0 logs ten kinds of failure (D-2224). v1.7.0's A01 line had missed `cbuild/v1/site-health/composed-pictures` the same way, which 22bb8119 fixed.
+
+**Decision.** A01 walks the four routes and the plain form, each check with the test that proves it: the nonce, the 404s (not the asker's, a deck not the kit's, a switch off, a kit a visitor can't see, D-2282), the form's same-origin check (D-2270) and rate limit (D-2275). A04 adds `graphic_hourly` and `graphic_site_count` (D-2220). A07 says why a visitor's nonce, the same for every visitor, is enough for the routes: they take it only in `X-CBuild-Nonce`, a header WordPress's CORS answer does not allow (`WP_REST_Server::serve_request()` in 7.1.5), while the form checks its page. A09 lists each line logged, with its tests. `SecurityWalkTest` reads each route in the API snapshot that HOOKS.md dates to 1.7.0 or later and fails unless that release's A01 line names it. It does not read `template_redirect` handlers, which the snapshot does not list; the plain form is walked by hand.
+
+**Tests.** Red: `SecurityWalkTest`, `+ 0 => '1.9.0 cbuild/v1/graphics/<token>/placement'` and `+ 1 => '1.9.0 cbuild/v1/graphics/placement'` (and, on the tree before 22bb8119, v1.7.0's composed pictures route). Break, the PUT route taken out of the line: `+ 0 => '1.9.0 cbuild/v1/graphics/<token>/placement'`.
+
+**Status:** Accepted.
+
 ### D-2444 · PRIVACY.md has a row for the graphics' retention job, and a unit test holds the Action Scheduler rows to the scheduled actions · 2026-12-08
 
 **Context.** The 1.9.0 release audit (UPD-11): PRIVACY.md's inventory had an Action Scheduler row for each upkeep job, `cbuild_import_expiry`, `cbuild_refill_parts` and `cbuild_purge_parts`, but none for `cbuild_purge_graphics` and its `from` argument, which only the graphics' narrative named. The inventory is what a shop builds its records of processing from.
@@ -20585,5 +20772,15 @@ D-2293 says a limit in whole megapixels where it is whole, so a limit of one meg
 **Decision.** The row names each key with the decision that added it, the log row each line, and the policy line the two paragraphs. `LogKeysDocsTest` reads every key passed to a logger's `hourly()` in `src/`, and every mark passed to `RouteGuard`, and fails for one the row does not name: a whole literal as itself, a literal with more joined to it by its start, and a variable by the literal union its `@param` declares. RouteGuard's own call is left out, since it joins its callers' marks, which the test reads from the callers.
 
 **Tests.** Red: `LogKeysDocsTest`, ten keys missing, from "+ 0 => '`graphic_editor_'" to "+ 9 => '`graphic_route_'". Break, `graphic_no_editor` taken out of the row: "+ 0 => '`graphic_no_editor`'".
+
+**Status:** Accepted.
+
+### D-2446 · A11Y.md draws 1.9.0's editor, step 21 walks it, and gate 43 holds each release's section, results row and benchmarks · 2026-12-08
+
+**Context.** The 1.9.0 release audit (UX-1, with DOCS-5): 1.9.0 reached its audit with no "What 1.9.0 draws", no script step and no results row for the shopper's graphic editor, the release's one new screen, and no `## v1.9.0` in BENCHMARK.md; 1.8.0's audit had found the same (DOCS-2). Nothing held these documents to the releases.
+
+**Decision.** A11Y.md's "What 1.9.0 draws" lists what a keyboard, a screen reader or a phone reaches in the editor, with F's fixes (D-2252 to D-2258, D-2265 to D-2269, UX-15), each with the test that proves it. Step 21 of the manual script walks the editor, and the 1.9.0 results row is owed, as 1.7.0's and 1.8.0's are. Gate 43 fails a release CHANGELOG.md has from 1.0.0 on, or the plugin's version, without `## What <version> draws` and a `| <version> |` row in A11Y.md and `## v<version>` in BENCHMARK.md. Patch releases may draw nothing new and are not held; nor are the 0.x releases, which kept these documents unevenly before 1.0.0 made the pass a release's (D-236).
+
+**Tests.** The gates' self-test gains six snippets (a release not drawn, one from the changelog not drawn, one with no results row, one not measured, and a clean tree of each). Red on the tree before this change: "docs/A11Y.md: no section "What 1.9.0 draws"" and "docs/A11Y.md: no results row for 1.9.0". Break, the 1.9.0 row taken out: "docs/A11Y.md: no results row for 1.9.0".
 
 **Status:** Accepted.

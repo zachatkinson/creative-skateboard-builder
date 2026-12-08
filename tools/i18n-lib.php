@@ -146,6 +146,8 @@ function cbuild_typography( string $locale, string $text ): array {
 		'/\\bskateparks?\\b/iu'       => 'says « skatepark » (the glossary says « planchodrome », D-2025)',
 		'/\\bskates? complets?\\b/iu' => 'says « skate complet » (the glossary says « planche complète », D-2025)',
 		'/\\bGlissez\\b/u'            => 'says « Glissez » (the glossary says « Faites glisser », D-2025)',
+		// The shopper's own graphic is « image » throughout; a deck's printed design stays « graphisme » (D-2263).
+		'/\\bgraphiques?\\b/iu'      => 'says « graphique » for the shopper\'s graphic (the glossary says « image », D-2263)',
 	);
 	foreach ( $glossary as $refused => $problem ) {
 		if ( 1 === preg_match( $refused, $text ) ) {
