@@ -227,6 +227,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2171 · #256: a size takes its product's pack, the check asks the sizes, and the import refuses a pack on a size's row · 2026-12-07](#d-2171--256-a-size-takes-its-products-pack-the-check-asks-the-sizes-and-the-import-refuses-a-pack-on-a-sizes-row--2026-12-07)
 - [D-2172 · #258: a kept view shows each value it didn't know about, where the table opens showing it · 2026-12-07](#d-2172--258-a-kept-view-shows-each-value-it-didnt-know-about-where-the-table-opens-showing-it--2026-12-07)
 - [D-2174 · #261: the Mixed pack tick and the check's sentence name the product photo the 3D view splits · 2026-12-07](#d-2174--261-the-mixed-pack-tick-and-the-checks-sentence-name-the-product-photo-the-3d-view-splits--2026-12-07)
+- [D-2372 · A grip sheet sized with a 0 is a value that does not read, not a throw · 2026-12-08](#d-2372--a-grip-sheet-sized-with-a-0-is-a-value-that-does-not-read-not-a-throw--2026-12-08)
 
 ### Kits and their settings
 
@@ -19667,5 +19668,13 @@ No rule is left out and the plugin is unchanged.
 - **The bundled bearings.** R5's `bearings_included` finding reads the Bearings and the Wheels slots, as every pair that does not fit is found on both of its slots. The wheels step hides such wheels beside bearings picked before them; in the usual order the bearings come after and are not read, as before. The validator now finds the pair on both slots, so a cart line's problems name the wheels and the bearings, and Edit build opens on the earlier of the two, as it does for R5's bore.
 - **The change list.** `ChangePlanner::plan()` asks about each pick before the change too, for the blocking findings that read the slot changed alone, so a fault between two earlier picks is still not the change's to raise (`test_only_the_slots_after_the_change_are_asked_about`). The closest part for such a pick is chosen among those the change leaves fitting.
 - **Not done.** No new refusal in `Slots::fromDocument()` and no Build-tab warning: the order now gives the same answers, so neither is needed.
+
+**Status:** Accepted.
+
+### D-2372 · A grip sheet sized with a 0 is a value that does not read, not a throw · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-A3-3: `SheetSize::readings()` passed a grip sheet's two sizes to `Reading::of()`, which throws `InvalidSpec` (`spec_not_positive`) for a size of 0, or one that rounds to 0: "0 x 33", "9 x 0", "0.00001 x 33". Nothing caught it on the way through `AttributeSpecSource`, so one typo'd sheet stopped the reindex's batch (retried, then left after five failures), and the Catalogue check and the Part specs panel threw.
+
+**Decision.** A pair with a size that is not positive is one value that does not read: an `Unread` of the spec the attribute is mapped to, with the attribute's text and the reason `spec_not_positive`, as a single size of 0 already was. The Catalogue check lists it as it lists any value that does not read, and the reindex goes on. Catching the domain's own typed exception at the one place that builds the pair keeps `Reading::of()` strict for every other caller.
 
 **Status:** Accepted.

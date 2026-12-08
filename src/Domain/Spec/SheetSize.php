@@ -21,7 +21,8 @@ use function preg_match;
  * in", "9x33\"" or "9 by 33 in": where the attribute is mapped to the sheet's width or its length, such a value gives
  * both, the smaller size the width and the larger the length, whichever order the shop wrote them in. A unit written
  * once is both sizes'. A single size stays one reading of the spec the attribute is mapped to, and every other spec,
- * or a value whose two sizes do not both read, is read as before: one reading, or why it can't be one.
+ * or a value whose two sizes do not both read, is read as before: one reading, or why it can't be one. A pair with a
+ * size of 0 is one value that does not read, `spec_not_positive`.
  *
  * @since 1.8.0
  */
@@ -54,10 +55,16 @@ final class SheetSize {
 			return array( Reading::typed( $map->spec, $text, Origin::Attribute, $ref, $separator, $map->unit ) );
 		}
 		[ $width, $length ] = $sizes[0]->moreThan( $sizes[1] ) ? array( $sizes[1], $sizes[0] ) : $sizes;
-		return array(
-			Reading::of( SpecKey::GripWidth, $width, Origin::Attribute, $ref ),
-			Reading::of( SpecKey::GripLength, $length, Origin::Attribute, $ref ),
-		);
+		try {
+			return array(
+				Reading::of( SpecKey::GripWidth, $width, Origin::Attribute, $ref ),
+				Reading::of( SpecKey::GripLength, $length, Origin::Attribute, $ref ),
+			);
+		} catch ( InvalidSpec $refused ) {
+			// A size of 0, or one that rounds to 0, is a typo the Catalogue check lists, never a throw that stops the
+			// reindex (the 1.9.0 audit's ALL-A3-3): the value is one that does not read, as it would be alone.
+			return array( new Unread( $map->spec->value, $text, Origin::Attribute, $ref, $refused->reason->value ) );
+		}
 	}
 
 	/**
