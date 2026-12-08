@@ -11,3 +11,4 @@
 - The Catalogue check, and any table that keeps a view, opens with a filter that was added but given no value, where it showed no table at all; a kept view that can't be read opens the table's own view (D-2415).
 - A fixed set's row moved to the first or the last place by its arrow keeps focus on its other arrow, where focus fell to the page (D-2416).
 - The import's progress screen asks again when the server answers with an error, where it reloaded onto the error page (D-2422).
+- A row refused for repeating another's kept-apart value marks the field to change as invalid, with the reason, so a screen reader hears it there (D-2423).

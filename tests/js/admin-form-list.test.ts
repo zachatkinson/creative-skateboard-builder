@@ -1060,6 +1060,15 @@ describe( 'rows kept apart', () => {
 		expect( clash.type ).toBe( 'p' );
 		expect( clash.props.role ).toBe( 'alert' );
 		expect( clash.children ).toEqual( [ 'Two rules share a name.' ] );
+		// ALL-F2-3 (D-2423): tied to the first kept-apart column's control too, as a range's message is to its first
+		// end, so a screen reader hears it on the field to change.
+		expect( list.form()!.validity ).toEqual( {
+			name: {
+				custom: { type: 'invalid', message: 'Two rules share a name.' },
+			},
+		} );
+		list.edit( { name: 'Third' } );
+		expect( list.form()!.validity ).toBeUndefined();
 	} );
 
 	it( 'takes the message away on the next edit, and on Done once the row is its own', () => {

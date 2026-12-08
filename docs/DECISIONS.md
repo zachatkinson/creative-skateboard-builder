@@ -19733,3 +19733,13 @@ Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interp
 **Tests.** `import-progress.test.ts` › "an answer that is not the page" › "asks again, and does not reload, after a 503", red on the code before: "expected vi.fn() to not be called at all, but actually been called 1 times" (import-progress.test.ts:108); break: `answer.ok` read as true, the same failure. StrykerJS: progress.ts 1 of 1 killed on the changed lines.
 
 **Status:** Accepted.
+
+### D-2423 · Done's refusal of a row kept apart holds the first kept-apart column invalid · 2026-12-08
+
+**Context.** The 1.9.0 release audit's second pass, ALL-F2-3. Done refuses a row whose kept-apart columns (`distinct`) are another row's, and said why only in the alert under the form: the field to change carried no error, so a screen reader on it heard nothing (WCAG 3.3.1).
+
+**Decision.** While that refusal stands, the modal's validity holds `distinct.columns[0]`'s control invalid with the refusal's message, as a range's first end is (D-640). The next edit clears the refusal, and the validity with it; a range's own validity is used where there is no such refusal.
+
+**Tests.** `admin-form-list.test.ts` › "refuses a row whose kept-apart columns are another row's, and says why", red on the code before: "expected undefined to deeply equal { name: { custom: { …(2) } } }" (admin-form-list.test.ts:1044); break: the kept-apart validity taken out, the same failure at :1065. StrykerJS: list-modal.ts 11 of 11 killed on the changed lines.
+
+**Status:** Accepted.

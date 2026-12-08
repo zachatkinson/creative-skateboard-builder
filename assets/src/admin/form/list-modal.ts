@@ -77,6 +77,25 @@ function backwards( list: ListDescription, row: Row ) {
 }
 
 /**
+ * The modal's validity while Done's refusal of a row kept apart from another stands: its first kept-apart column's
+ * control held invalid with the refusal's message, as a range's first end is (D-640), so a screen reader hears why
+ * on the field to change, not only in the alert under the form (ALL-F2-3, D-2423). The next edit takes it away.
+ *
+ * @param list  The list.
+ * @param clash Why Done refused the row, while it says.
+ */
+function apart( list: ListDescription, clash: string | null ) {
+	const { distinct } = list;
+	return undefined !== distinct && clash === distinct.message
+		? {
+				[ distinct.columns[ 0 ] as string ]: {
+					custom: { type: 'invalid' as const, message: clash },
+				},
+			}
+		: undefined;
+}
+
+/**
  * The modal for a row.
  *
  * @param list          The list.
@@ -109,7 +128,8 @@ export function listModal(
 				data: editing.row,
 				fields: drawn.columns as never,
 				form: drawn.form,
-				validity: backwards( list, editing.row ) as never,
+				validity: ( apart( list, clash ) ??
+					backwards( list, editing.row ) ) as never,
 				onChange: told.edited,
 			} ),
 			null !== clash &&
