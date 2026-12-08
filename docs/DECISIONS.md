@@ -119,6 +119,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-261 · How the build picks a look's size, where the spec leaves a tie](#d-261--how-the-build-picks-a-looks-size-where-the-spec-leaves-a-tie--2026-11-18)
 - [D-1957 · The recommender and the size picker keep their own rules; the engine already keeps bearings out · 2026-12-04](#d-1957--the-recommender-and-the-size-picker-keep-their-own-rules-the-engine-already-keeps-bearings-out--2026-12-04)
 - [D-2370 · A swap's own slot has no problem after it, so a sold-out pick is never swapped for another sold-out part · 2026-12-08](#d-2370--a-swaps-own-slot-has-no-problem-after-it-so-a-sold-out-pick-is-never-swapped-for-another-sold-out-part--2026-12-08)
+- [D-2371 · A kit's slot order changes no answer: the riser is judged with the wheels, and the bundled bearings are found on both slots · 2026-12-08](#d-2371--a-kits-slot-order-changes-no-answer-the-riser-is-judged-with-the-wheels-and-the-bundled-bearings-are-found-on-both-slots--2026-12-08)
 
 ### Specs, the index and the Catalogue check
 
@@ -19653,5 +19654,18 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 release audit's ALL-A3-1: `Swapper::first()` took a part where the build after the swap had no problem the build before lacked, by code and slot. With the pick sold out, a cheaper part also sold out had only the problem the pick had, in the same slot, so it was offered as For less, as Better and in the same board for less, though the cart refuses it as it refuses the pick. A shared link or a saved build reaches such a pick (`BuildState`, `BuildSwaps`).
 
 **Decision.** A swap's own slot has no problem at all after it, whatever the pick had (`Swapper::clear()`); the rest of the build still keeps the problems it had and takes on no other. `SwapperTest::test_a_sold_out_pick_is_never_swapped_for_another_sold_out_part` holds For less, Better and the board.
+
+**Status:** Accepted.
+
+### D-2371 · A kit's slot order changes no answer: the riser is judged with the wheels, and the bundled bearings are found on both slots · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-A3-2. `Slots::fromDocument()` holds only two orders: the deck first, and the risers before the hardware. A kit that asks for the slots in another order the schema allows met two faults. (a) `RiserClearance::blocked()` judged each riser through `FitEngine::options()`, which reads only the picks before the risers; with the risers before the wheels it had no wheels to read, so R3 asked for no riser and any riser "cleared" wheels that no riser in stock clears, the W2 trap D-245 closed. (b) R5's `bearings_included` finding read the Bearings slot alone, so with the bearings before the wheels the wheels step offered wheels sold with their bearings beside bearings already picked, and the cart refused the build; `ChangePlanner` walked only the slots after a change, so nothing took those bearings out. The verifier's conditions: one engine, with InvariantTest's one D-245 exception kept; the riser judged whatever the order; the bundled bearings seen at the wheels step and the planner walking the earlier slots a change affects; both orders tested with deliberate breaks; no new public `DocumentError`, which would refuse kits already stored.
+
+**Decision.**
+
+- **The riser.** At the wheels step each riser in stock is judged by `FitEngine::judge()` against the picks before the wheels with the wheels in, in place of any riser picked before them. The bolts are left out of that judgement: `bolted()` already asks whether any bolt in stock reaches through the riser, and judging it against bolts picked before the wheels would hide a riser a re-pick of the bolts allows (W2). In the usual order the picks before the wheels are all before the risers, so the answer is the one `options()` gave.
+- **The bundled bearings.** R5's `bearings_included` finding reads the Bearings and the Wheels slots, as every pair that does not fit is found on both of its slots. The wheels step hides such wheels beside bearings picked before them; in the usual order the bearings come after and are not read, as before. The validator now finds the pair on both slots, so a cart line's problems name the wheels and the bearings, and Edit build opens on the earlier of the two, as it does for R5's bore.
+- **The change list.** `ChangePlanner::plan()` asks about each pick before the change too, for the blocking findings that read the slot changed alone, so a fault between two earlier picks is still not the change's to raise (`test_only_the_slots_after_the_change_are_asked_about`). The closest part for such a pick is chosen among those the change leaves fitting.
+- **Not done.** No new refusal in `Slots::fromDocument()` and no Build-tab warning: the order now gives the same answers, so neither is needed.
 
 **Status:** Accepted.

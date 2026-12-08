@@ -221,6 +221,49 @@ final class RiserClearanceTest extends TestCase {
 	}
 
 	/**
+	 * The test kit with its slots in the order given.
+	 *
+	 * @param list<string> $order The slots' keys.
+	 */
+	private static function ordered( array $order ): Kit {
+		$document          = KitDocuments::slots();
+		$rows              = array_column( $document['slots'], null, 'key' );
+		$document['slots'] = array_map( static fn( string $key ): array => $rows[ $key ], $order );
+		return KitDocuments::kit( $document );
+	}
+
+	// The 1.9.0 audit's ALL-A3-2: in a kit that asks for the risers before the wheels, each riser was judged against the
+	// picks before the risers, which have no wheels, so R3 asked for none and any riser "cleared" wheels no riser in
+	// stock clears (the W2 trap D-245 closed). Every riser in stock is now judged with the wheels, the one picked too.
+	public function test_risers_before_the_wheels_clear_only_the_wheels_a_riser_in_stock_clears(): void {
+		$first  = self::ordered( array( 'deck', 'trucks', 'risers', 'wheels', 'bearings', 'hardware', 'grip' ) );
+		$usual  = KitDocuments::kit();
+		$thin   = Builds::riser( '0.125', 401 );
+		$thick  = Builds::riser( '0.5', 402 );
+		$bolts  = array( Builds::bolts( '1.5', 601 ) );
+		$answer = static function ( Kit $kit, Picks $build, array $risers ) use ( $bolts ): array {
+			$options = FitEngine::standard()->options( $kit, SlotKey::WHEELS, $build, array( Builds::wheel( '54', 354 ), Builds::wheel( '57', 357 ), Builds::wheel( '60', 360 ) ) );
+			$cleared = ( new RiserClearance( FitEngine::standard() ) )->wheels( $kit, $build, $options, $risers, $bolts );
+			$hidden  = array();
+			foreach ( $cleared->hidden as $option ) {
+				$hidden[ $option->part->id ] = $option->reason()?->code->value ?? '';
+			}
+			return array( array_map( static fn( Option $option ): int => $option->part->id, $cleared->offered ), $hidden );
+		};
+		$none = array( array( 354 ), array( 357 => 'riser_not_in_stock', 360 => 'riser_not_in_stock' ) );
+		self::assertSame( $none, $answer( $usual, self::build(), array( $thin ) ), 'the usual order: ⅛ in clears none' );
+		self::assertSame( $none, $answer( $first, self::build(), array( $thin ) ), 'risers first, none picked' );
+		self::assertSame( $none, $answer( $first, self::build()->with( SlotKey::RISERS, $thin ), array( $thin ) ), 'risers first, the ⅛ in picked' );
+		$all = array( array( 354, 357, 360 ), array() );
+		self::assertSame( $all, $answer( $usual, self::build(), array( $thin, $thick ) ), 'the usual order: ½ in clears both' );
+		self::assertSame( $all, $answer( $first, self::build()->with( SlotKey::RISERS, $thin ), array( $thin, $thick ) ), 'risers first: the ½ in in stock clears them, though the ⅛ in is picked' );
+		// The bolts picked before the wheels do not hide a riser: 1½ in bolts in stock reach through the ½ in (W2).
+		$bolted = self::ordered( array( 'deck', 'trucks', 'risers', 'hardware', 'wheels', 'bearings', 'grip' ) );
+		$short  = self::build()->with( SlotKey::RISERS, $thin )->with( SlotKey::HARDWARE, Builds::bolts( '1', 602 ) );
+		self::assertSame( $all, $answer( $bolted, $short, array( $thin, $thick ) ), 'the 1 in bolts picked are too short for the ½ in, and others in stock are not' );
+	}
+
+	/**
 	 * The risers offered, and the hidden ones with their reason's code, after clearance.
 	 *
 	 * @param list<Part> $bolts The kit's bolts.

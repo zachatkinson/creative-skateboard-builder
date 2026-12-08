@@ -105,6 +105,42 @@ final class ChangePlannerTest extends TestCase {
 		self::assertNull( $list->proposed->part( SlotKey::BEARINGS ) );
 	}
 
+	// The 1.9.0 audit's ALL-A3-2: the planner walked only the slots after the change, so in a kit that asks for the
+	// bearings before the wheels, wheels sold with bearings left the bearings picked before them, which the cart
+	// refuses. It walks the picks before the change too.
+	public function test_wheels_that_come_with_their_bearings_take_out_the_bearings_picked_before_them(): void {
+		$document          = KitDocuments::slots();
+		$rows              = array_column( $document['slots'], null, 'key' );
+		$document['slots'] = array( $rows['deck'], $rows['trucks'], $rows['bearings'], $rows['wheels'], $rows['risers'], $rows['hardware'], $rows['grip'] );
+		$kit               = KitDocuments::kit( $document );
+		$included          = Parts::of( array( 'wheel_diameter' => '54', 'set_size' => 4, 'bearings_included' => true ), 301 );
+		$list              = ( new ChangePlanner( FitEngine::standard() ) )->plan( $kit, Builds::complete(), SlotKey::WHEELS, $included, array( SlotKey::BEARINGS => array( Builds::bearings( '8', 501 ) ) ) );
+		self::assertSame( array( SlotKey::BEARINGS ), array_column( $list->changes, 'slot' ) );
+		self::assertSame( array( MessageCode::BearingsIncluded ), array_column( $list->changes[0]->findings, 'code' ) );
+		self::assertNull( $list->changes[0]->closest, 'no bearing goes with them' );
+		self::assertNull( $list->proposed->part( SlotKey::BEARINGS ) );
+		self::assertSame( array( SlotKey::DECK, SlotKey::TRUCKS, SlotKey::HARDWARE, SlotKey::GRIP ), $list->kept, 'in step order, the bearings out' );
+		self::assertSame( 301, $list->proposed->part( SlotKey::WHEELS )?->id );
+	}
+
+	public function test_a_pick_before_the_change_that_no_longer_fits_gets_the_closest_part_that_fits_the_whole_build(): void {
+		// A kit that asks for the bearings before the trucks: trucks with a 10 mm axle take 10 mm bearings out of the
+		// 8 mm ones picked first, and an 8 mm bearing in stock is no swap.
+		$document          = KitDocuments::slots();
+		$rows              = array_column( $document['slots'], null, 'key' );
+		$document['slots'] = array( $rows['deck'], $rows['bearings'], $rows['trucks'], $rows['wheels'], $rows['risers'], $rows['hardware'], $rows['grip'] );
+		$kit               = KitDocuments::kit( $document );
+		$ten               = Parts::indy( '149', array( 'baseplate' => 'new_school', 'axle_diameter' => '10', 'set_size' => 2 ) );
+		$list              = ( new ChangePlanner( FitEngine::standard() ) )->plan( $kit, Builds::complete(), SlotKey::TRUCKS, $ten, array( SlotKey::BEARINGS => array( Builds::bearings( '8', 502 ), Builds::bearings( '10', 503 ) ) ) );
+		self::assertSame( array( SlotKey::BEARINGS ), array_column( $list->changes, 'slot' ) );
+		self::assertSame( array( MessageCode::BoreMismatch ), array_column( $list->changes[0]->findings, 'code' ) );
+		self::assertSame( 503, $list->changes[0]->closest?->part->id, 'the 10 mm bearings, not the 8 mm ones nearer the pick' );
+		self::assertSame( 503, $list->proposed->part( SlotKey::BEARINGS )?->id );
+		foreach ( FitEngine::standard()->build( $kit, $list->proposed ) as $slot => $option ) {
+			self::assertNotSame( Severity::Block, $option->severity, $slot . ' fits in the proposed build' );
+		}
+	}
+
 	public function test_a_changes_findings_are_a_list_when_a_note_comes_before_the_block(): void {
 		// A kit that asks for trucks after wheels and bearings: the truck's note about its wheel limit comes first, and
 		// its 10 mm axle, which the bearings do not fit, second.
