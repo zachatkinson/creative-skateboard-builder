@@ -291,10 +291,11 @@ final class Terms {
 	 * @param string $unit  Its unit, such as MB, or empty for none.
 	 */
 	private static function ranged( string $help, int $least, int $most, string $unit ): string {
-		return '' === $unit
+		if ( '' === $unit ) {
 			/* translators: 1: a field's help, a sentence. 2: the least the setting may be, such as 1. 3: the most, such as 50. */
-			? sprintf( __( '%1$s From %2$s to %3$s.', 'creative-skateboard-builder' ), $help, number_format_i18n( $least ), number_format_i18n( $most ) )
-			/* translators: 1: a field's help, a sentence. 2: the least the setting may be, such as 1. 3: the most, such as 50. 4: its unit, such as MB or days. */
-			: sprintf( __( '%1$s From %2$s to %3$s %4$s.', 'creative-skateboard-builder' ), $help, number_format_i18n( $least ), number_format_i18n( $most ), $unit );
+			return sprintf( __( '%1$s From %2$s to %3$s.', 'creative-skateboard-builder' ), $help, number_format_i18n( $least ), number_format_i18n( $most ) );
+		}
+		/* translators: 1: a field's help, a sentence. 2: the least the setting may be, such as 1. 3: the most, such as 50. 4: its unit, such as MB or days. */
+		return sprintf( __( '%1$s From %2$s to %3$s %4$s.', 'creative-skateboard-builder' ), $help, number_format_i18n( $least ), number_format_i18n( $most ), $unit );
 	}
 }
