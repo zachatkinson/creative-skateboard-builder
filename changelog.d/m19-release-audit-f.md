@@ -14,3 +14,4 @@
 - The state's schema describes a step card's `value`, `hasSwaps` and the store's own `swapsHeld` (1.9.0 audit JS-3, D-2261).
 - The 3D view's bolt and baseplate boundaries are tested to the micrometre, with no StrykerJS disable left on them (1.9.0 audit TEST-4, D-2262).
 - In French, the shopper's graphic is « image » throughout, and the translations' check refuses « graphique » (1.9.0 audit UX-8, D-2263).
+- A full site's refusal says to try again in a few days, not tomorrow, and a kit switched off since the page loaded says to reload it (1.9.0 audit UX-13, UX-14, D-2264).

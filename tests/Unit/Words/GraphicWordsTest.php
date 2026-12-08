@@ -20,6 +20,9 @@ use PHPUnit\Framework\TestCase;
  */
 final class GraphicWordsTest extends TestCase {
 
+	// The 1.9.0 audit's UX-13 (with the walkthrough's D-14) and UX-14 (D-2264): a full site frees a place as the oldest
+	// graphic no order holds is deleted, days away, not tomorrow; a kit switched off since the page loaded is seen by
+	// reloading it.
 	public function test_each_refusal_says_why_and_what_to_do_with_the_shops_limits(): void {
 		$limits = UploadLimits::read( array( 'graphic_megabytes' => 12, 'graphic_megapixels' => 25, 'graphic_count' => 3, 'graphic_hourly' => 4 ) );
 		self::assertSame(
@@ -31,9 +34,9 @@ final class GraphicWordsTest extends TestCase {
 				'This image couldn\'t be read or saved. Save it again as a JPEG or PNG and upload it, or try another.',
 				'You can keep 3 graphics at a time, and each of yours is part of an order, so no other can be added.',
 				'Your visit to the shop couldn\'t be kept. Allow cookies for this site and try again.',
-				'This build doesn\'t take your own graphic.',
+				'This build doesn\'t take your own graphic. Reload the page to see what this build offers.',
 				'You can upload 4 graphics an hour. Try again later.',
-				'This shop can\'t take more graphics right now. Try again tomorrow.',
+				'This shop can\'t take more graphics right now. Try again in a few days.',
 				'This shop takes images of up to 25.0 megapixels. Save a smaller copy and upload that.',
 			),
 			array_map( static fn( UploadRefusal $reason ): string => GraphicWords::refused( $reason, $limits ), UploadRefusal::cases() )

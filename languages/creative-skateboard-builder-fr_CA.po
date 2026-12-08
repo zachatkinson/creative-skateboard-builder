@@ -5888,8 +5888,8 @@ msgid "Your visit to the shop couldn't be kept. Allow cookies for this site and 
 msgstr "Votre visite de la boutique n’a pas pu être conservée. Autorisez les témoins pour ce site et réessayez."
 
 #: src/Words/GraphicWords.php:71
-msgid "This build doesn't take your own graphic."
-msgstr "Ce montage ne prend pas votre propre image."
+msgid "This build doesn't take your own graphic. Reload the page to see what this build offers."
+msgstr "Ce montage ne prend pas votre propre image. Rechargez la page pour voir ce que ce montage propose."
 
 #. translators: %s: how many graphics one visitor can upload in an hour, such as 30.
 #: src/Words/GraphicWords.php:74
@@ -5900,8 +5900,8 @@ msgstr[0] "Vous pouvez téléverser %s image par heure. Réessayez plus tard."
 msgstr[1] "Vous pouvez téléverser %s images par heure. Réessayez plus tard."
 
 #: src/Words/GraphicWords.php:77
-msgid "This shop can't take more graphics right now. Try again tomorrow."
-msgstr "Cette boutique ne peut pas prendre plus d’images pour le moment. Réessayez demain."
+msgid "This shop can't take more graphics right now. Try again in a few days."
+msgstr "Cette boutique ne peut pas prendre plus d’images pour le moment. Réessayez dans quelques jours."
 
 #. translators: %s: the most megapixels an image may have here, such as 19.5.
 #: src/Words/GraphicWords.php:80
