@@ -49,6 +49,12 @@
 	gap: var(--cbuild-gap-small);
 }
 
+/* The file field is a control the shopper presses: its target is the builder's (spec: Targets, 44 px on a phone;
+ * the 1.9.0 audit's ALL-H5-3). Chromium drew it 21 px tall. */
+:where(.cbuild-graphic__file) {
+	min-block-size: var(--cbuild-target);
+}
+
 :where(.cbuild-graphic__editor:not([hidden])) {
 	display: grid;
 	gap: var(--cbuild-gap-small);

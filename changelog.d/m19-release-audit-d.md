@@ -5,3 +5,7 @@
 ### Changed
 
 - For developers: `templates/admin/check.php` keeps 1.6.0's count and null in its `$offered` `@var` until 1.10.0, with 1.9.0's other removals (D-2110, D-2311).
+
+### Fixed
+
+- The graphic editor's file field has a 44 px target on a phone, as every other control of the builder has; it was 21 px tall (ALL-H5-3).
