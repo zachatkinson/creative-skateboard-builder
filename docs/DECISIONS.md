@@ -283,6 +283,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2104 · The graphics' route: a nonce to upload and delete, none to read, and 404 to anyone but the owner and staff · 2026-12-06](#d-2104--the-graphics-route-a-nonce-to-upload-and-delete-none-to-read-and-404-to-anyone-but-the-owner-and-staff--2026-12-06)
 - [D-2150 · The editor's placement is kept with the shopper's session, a kit each, not in the build link · 2026-12-07](#d-2150--the-editors-placement-is-kept-with-the-shoppers-session-a-kit-each-not-in-the-build-link--2026-12-07)
 - [D-2151 · The placement route takes the graphics' nonce and is not rate limited · 2026-12-07](#d-2151--the-placement-route-takes-the-graphics-nonce-and-is-not-rate-limited--2026-12-07)
+- [D-2312 · The placement route's documented answer names `styles`, and a unit test holds the row to the editor's view · 2026-12-08](#d-2312--the-placement-routes-documented-answer-names-styles-and-a-unit-test-holds-the-row-to-the-editors-view--2026-12-08)
 
 ### The builder page
 
@@ -19653,5 +19654,13 @@ No rule is left out and the plugin is unchanged.
 
 - The note waits for 1.10.0, as D-2110's list does: the `is_string()` guard costs nothing, and narrowing a template's declared type is one of the removals D-2110 holds back until 1.8.0 is no longer the release a shop updates from. It joins D-2110's list, and the release audit's changelog fragment names it.
 - `RemovalNotesTest` reads "until 1.10.0 narrows", with any version, as a release in which something goes, due once that release is out, with a case for each side.
+
+**Status:** Accepted.
+
+### D-2312 · The placement route's documented answer names `styles`, and a unit test holds the row to the editor's view · 2026-12-08
+
+**Context.** The 1.9.0 release audit (JS-5): HOOKS.md's row for `PUT cbuild/v1/graphics/<token>/placement` listed the editor's view as `{shown, …, image, guides}`, without `styles`, which the editor's script reads (`styles.outside`, `styles.art`, `styles.deck`). A script reading the documented answer would not know the field was there, and a change to it would not show against the document.
+
+**Decision.** The row lists `styles` in its place and says what it holds. `PlacementAnswerDocTest` reads the row's field list and holds it, in order, to the keys of `ArtView::none()`, which `BuilderGraphicTest` already holds to a placed graphic's. The route's answer is not added to `composer api:check`'s snapshot: its fields are documented as the route's answer, and the test catches the drift the finding names.
 
 **Status:** Accepted.
