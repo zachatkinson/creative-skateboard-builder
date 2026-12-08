@@ -19350,7 +19350,7 @@ Purple Gel's and Grey Gel's faces are unchanged: box 625, 781, 8593 and treads `
 - **Not chosen.** Changing the card so no box follows the price: any word after the price in the theme's font moves when that font arrives, and the font, and how it is shown, are the theme's. A rating at the row's end still moves by its own width's change.
 - **Not explained here.** The one chromium-desktop failure on 3 December (run 47043805092, a card's photo 75 pixels lower, D-1829) is another shift, after the release. It has not recurred in the 22 failed CI runs since 4 December, whose logs were read for it.
 
-**Test.** `builder.spec.ts`, "moves nothing as the pictures load". Owed on a lane: chromium-phone, red before (the `goto` timeout) and green after, `--repeat-each=5 --retries=0`, with chromium-desktop beside it. Owed on CI, where alone the tablet's shift showed: the chromium-tablet job passes with the quarantine lifted.
+**Test.** `builder.spec.ts`, "moves nothing as the pictures load". On lane 3 (after merging m19-module-a at 413b21d7), `--repeat-each=5 --retries=0 --workers=1`: the test as it was before both changes, with the tablet asserting rather than quarantined, passed 10 of 10 on chromium-phone and chromium-tablet, so neither cause showed off CI here, the phone's `goto` included; with both changes, 15 of 15 on chromium-phone, chromium-tablet and chromium-desktop. The red stays CI's. Owed on CI, where alone the tablet's shift showed: the chromium-tablet job passes with the quarantine lifted.
 
 **Status:** Accepted.
 
