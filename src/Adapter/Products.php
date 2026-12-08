@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeTaxonomy;
 use Closure;
 use WC_Product;
 use WP_Term;
@@ -120,7 +121,7 @@ final class Products {
 		}
 		$parents = self::parents( $ids );
 		// Every attribute taxonomy a product has, by WooCommerce's prefix: a variation names its attributes by them.
-		$taxonomies = array_values( array_filter( get_object_taxonomies( 'product' ), static fn( string $name ): bool => str_starts_with( $name, 'pa_' ) ) );
+		$taxonomies = array_values( array_filter( get_object_taxonomies( 'product' ), static fn( string $name ): bool => AttributeTaxonomy::is( $name ) ) );
 		if ( array() === $parents || array() === $taxonomies ) {
 			return null;
 		}

@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Support\BrandTaxonomy;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeTaxonomy;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slot;
@@ -24,7 +26,6 @@ use CreativeBranding\SkateboardBuilder\Port\PriceContext;
 use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
 use CreativeBranding\SkateboardBuilder\Port\SpecIndex;
-use CreativeBranding\SkateboardBuilder\Support\BrandTaxonomy;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\KitType;
 
@@ -356,7 +357,7 @@ final class WooKits implements Kits, KitCache, PartSlots {
 	 * @param string $taxonomy The term's taxonomy.
 	 */
 	public function termMoved( string $taxonomy ): void {
-		if ( BrandTaxonomy::NAME === $taxonomy || str_starts_with( $taxonomy, 'pa_' ) ) {
+		if ( AttributeTaxonomy::inRows( $taxonomy, BrandTaxonomy::NAME ) ) {
 			$this->offers->drop();
 			$this->kept->ageAll();
 		}

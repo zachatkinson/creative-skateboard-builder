@@ -9,12 +9,13 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Hooks;
 
+use CreativeBranding\SkateboardBuilder\Support\BrandTaxonomy;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeTaxonomy;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\CheckRuns;
 use CreativeBranding\SkateboardBuilder\Port\KitCache;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
-use CreativeBranding\SkateboardBuilder\Support\BrandTaxonomy;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Product;
@@ -199,7 +200,7 @@ final class CardHooks implements Hookable {
 		$taxonomy = Cast::str( $taxonomy );
 		// A brand's slug and an attribute's values are in each part's row; a slot reads its categories. No other
 		// taxonomy is a part's: a blog category, a tag or a menu moves nothing (PERF-2, D-1772).
-		$inRows = BrandTaxonomy::NAME === $taxonomy || str_starts_with( $taxonomy, 'pa_' );
+		$inRows = AttributeTaxonomy::inRows( $taxonomy, BrandTaxonomy::NAME );
 		if ( ! $inRows && 'product_cat' !== $taxonomy ) {
 			return;
 		}
