@@ -11,3 +11,4 @@
 - Without the script, past the builder's rate limit, the editor says how long to wait as the route does, not always 60 seconds; and Remove graphic counts against that limit by the route too, as it does by the plain form, answered `cbuild_rate_limited` (429) past it (COH-B-7, D-2275).
 - A failed run of the graphics' daily retention is logged, by what it threw, and counted by Site Health's background jobs test, which counted the builder's own group alone (UPD-2, D-2276).
 - An upload the site itself can't keep (no uploads folder, no image editor for the type, no record kept) is refused as `cbuild_graphic_unavailable` (503), "This shop can't take graphics right now. Try again later.", not as an image the shopper should save again (UPD-6, D-2277).
+- The suggested privacy policy text says the shop's own retention periods for shoppers' images, not 7 and 90 days whatever the settings (NEW-1, D-2278).

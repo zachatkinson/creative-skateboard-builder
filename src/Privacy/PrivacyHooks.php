@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Privacy;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
 use CreativeBranding\SkateboardBuilder\Service\ErasedBuilds;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
@@ -185,13 +186,25 @@ final class PrivacyHooks implements Hookable {
 			_n( 'When you delete a saved build, a copy of it stays in your session on this site, so you can undo the delete for %s minute. After that the copy cannot be brought back, and it goes when your session ends, at most a week after your last visit.', 'When you delete a saved build, a copy of it stays in your session on this site, so you can undo the delete for %s minutes. After that the copy cannot be brought back, and it goes when your session ends, at most a week after your last visit.', UndoStore::MINUTES, 'creative-skateboard-builder' ),
 			number_format_i18n( UndoStore::MINUTES ) 
 		);
+		// The shop's own retention periods, not the defaults (audit NEW-1, D-2278).
+		$retention = GraphicRetention::read( get_option( Options::SETTINGS, array() ) );
+		$unordered = sprintf(
+			/* translators: %s: how many days an uploaded image no order holds is kept, such as 7. */
+			_n( 'An image no order holds is deleted %s day after you upload it.', 'An image no order holds is deleted %s days after you upload it.', $retention->unorderedDays, 'creative-skateboard-builder' ),
+			number_format_i18n( $retention->unorderedDays )
+		);
+		$ordered = sprintf(
+			/* translators: %s: how many days an image that is part of an order is kept after the order is completed, such as 90. */
+			_n( 'An image that is part of an order is kept with the order, and deleted %s day after the order is completed.', 'An image that is part of an order is kept with the order, and deleted %s days after the order is completed.', $retention->orderedDays, 'creative-skateboard-builder' ),
+			number_format_i18n( $retention->orderedDays )
+		);
 		$text = '<p>' . esc_html__( 'When you are signed in, you can save a skateboard build from the builder. We keep each saved build with your account: the parts you picked, whether you asked for assembly, the name you gave it, when you saved it, and what the parts and the build cost then. You find them under My builds in your account, where you can rename or delete them.', 'creative-skateboard-builder' ) . '</p>'
 			. '<p>' . esc_html__( 'Saved builds are kept until you delete them or your account is deleted. They are included when you ask us for a copy of your personal data, and deleted when you ask us to erase it.', 'creative-skateboard-builder' ) . '</p>'
 			. '<p>' . esc_html( $undo ) . '</p>'
 			. '<p>' . esc_html__( 'When we erase your saved builds at your request, we keep the time of that erasure with your account, so a build deleted before it cannot be brought back.', 'creative-skateboard-builder' ) . '</p>'
 			. '<p>' . esc_html__( 'A link to a build holds only the parts picked, and nothing about you. A picture of a build holds only the parts\' images.', 'creative-skateboard-builder' ) . '</p>'
 			. '<p>' . esc_html__( 'Where the shop lets you put a graphic of your own on a deck, we keep each image you upload, saved again without its metadata, with the time you uploaded it and its size. It is not in the site\'s Media Library, and the shop shows it only to you and its staff. Its file is named by a long random code that is never published. If you are not signed in, it is kept with your visit to the shop, through the shop\'s cart cookie.', 'creative-skateboard-builder' ) . '</p>'
-			. '<p>' . esc_html__( 'An image no order holds is deleted 7 days after you upload it. An image that is part of an order is kept with the order, and deleted 90 days after the order is completed. The shop may set other periods. Your images are included when you ask us for a copy of your personal data; those no order holds are deleted when you ask us to erase it or when your account is deleted.', 'creative-skateboard-builder' ) . '</p>'
+			. '<p>' . esc_html( $unordered ) . ' ' . esc_html( $ordered ) . ' ' . esc_html__( 'Your images are included when you ask us for a copy of your personal data; those no order holds are deleted when you ask us to erase it or when your account is deleted.', 'creative-skateboard-builder' ) . '</p>'
 			. '<p>' . esc_html__( 'When you use See it at real size, your phone shows the board through its camera. The camera\'s picture stays on your phone: this site doesn\'t receive, keep or send it.', 'creative-skateboard-builder' ) . '</p>';
 		wp_add_privacy_policy_content( __( 'Creative Skateboard Builder', 'creative-skateboard-builder' ), wp_kses_post( $text ) );
 	}

@@ -19718,3 +19718,13 @@ No rule is left out and the plugin is unchanged.
 **Tests.** `GraphicUploadsTest::test_a_site_with_no_image_editor_for_the_type_is_refused_before_it_is_decoded`, `…no_uploads_folder…`, `…record_that_fails…`, `GraphicWordsTest` (words and 503), `GraphicRouteTest::test_a_site_with_no_image_editor_leaves_no_file_and_no_record_and_says_it_is_the_shops` and `GraphicKeepingTest::test_a_record_whose_details_were_not_written_is_refused_and_removed`. Red: "Error: Undefined constant …UploadRefusal::Unavailable" (`GraphicUploadsTest.php:166`). Break: the editor check taken out, `GraphicUploadsTest.php:281` and `:174` fail.
 
 **Status:** Accepted.
+
+### D-2278 · The privacy policy text says the shop's own retention periods · 2026-12-08
+
+**Context.** The 1.9.0 release audit's NEW-1. The suggested policy text (`PrivacyHooks::policy()`) said an image no order holds is deleted 7 days after upload and an ordered one 90 days after the order completes, then "The shop may set other periods." A shop that set `graphic_unordered_days` or `graphic_ordered_days` published a policy that was untrue for it.
+
+**Decision.** The two sentences are written from `GraphicRetention::read()` of the settings, each with `_n()` for its count, and "The shop may set other periods." goes. `PrivacyHooks` shipped in 1.8.0, so it takes no collaborator (D-1351): it reads the setting through `get_option()` and the domain's reader, as `OptionGraphicTerms` does. The suggestion is read again on each load of the Privacy screen's guide, so a changed setting shows there.
+
+**Tests.** `PolicyTextTest::test_the_policy_says_the_shops_own_retention_periods` (1 day and 400 days) and `PrivacyTest::test_the_policy_text_says_what_is_kept_and_for_how_long`. Red: "Failed asserting that '…deleted 7 days … The shop may set other periods. …' contains '…deleted 1 day …'" (`PolicyTextTest.php:58`). Break: the unordered count written back as 7, the same line fails.
+
+**Status:** Accepted.
