@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
-use CreativeBranding\SkateboardBuilder\Admin\Check\Owners;
+use CreativeBranding\SkateboardBuilder\Admin\Check\PartEditing;
 use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Assets;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Chart;
@@ -286,7 +286,7 @@ final class PartSpecsPanel {
 	 * @param Inputs     $inputs  Where its fields were posted.
 	 */
 	private function store( WC_Product $product, Inputs $inputs ): void {
-		if ( ! current_user_can( 'edit_post', Owners::of( $product ) ) ) {
+		if ( ! PartEditing::allowed( $product ) ) {
 			return;
 		}
 		$this->part->forget();
