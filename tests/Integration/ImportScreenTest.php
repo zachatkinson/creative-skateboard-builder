@@ -617,7 +617,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 		self::assertNull( $next );
 		self::assertNull( $this->service( ImportStore::class )->load() );
 		$page = self::drawn( $screen );
-		self::assertStringContainsString( '<div class="notice notice-error"><p>The file was not read. Nothing has changed.</p></div>', $page );
+		self::assertStringContainsString( '<div class="notice notice-error" role="status"><p>The file was not read. Nothing has changed.</p></div>', $page );
 		self::assertStringContainsString( 'id="cbuild-file-problem"', $page );
 		self::assertStringContainsString( 'The file has no column for what parts are matched by.', $page );
 		self::assertStringContainsString( 'The file has no spec columns, so there is nothing to import.', $page );
@@ -745,7 +745,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 		$state = new ImportState( ImportState::FAILED, 't', 'id', '.', 1, array( 'id' => 0 ), array(), 300, 100, 90, 10 );
 		$this->service( ImportStore::class )->save( $state->toArray() );
 		$page = self::drawn( $this->screen() );
-		self::assertStringContainsString( '<div class="notice notice-error"><p>The import stopped: a batch failed four times.', $page );
+		self::assertStringContainsString( '<div class="notice notice-error" role="status"><p>The import stopped: a batch failed four times.', $page );
 		self::assertStringContainsString( '90 parts were changed.', $page );
 		self::assertStringContainsString( '10 rows were the same as the shop had.', $page );
 		self::assertStringContainsString( 'type="file"', $page );

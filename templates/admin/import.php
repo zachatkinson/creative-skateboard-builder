@@ -43,9 +43,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	);
 	require __DIR__ . '/builder-header.php';
 	?>
-	<?php if ( '' !== $notice ) : ?>
-		<div class="notice <?php echo $failed ? 'notice-error' : 'notice-success'; ?>"><p><?php echo esc_html( $notice ); ?></p></div>
-	<?php endif; ?>
+	<?php require __DIR__ . '/outcome.php'; ?>
 	<ol class="cbuild-steps" aria-label="<?php esc_attr_e( 'Steps of an import', 'creative-skateboard-builder' ); ?>">
 		<?php foreach ( $steps as $cbuild_step => $cbuild_name ) : ?>
 			<li<?php echo $cbuild_step === $step ? ' aria-current="step"' : ''; ?>><?php echo esc_html( $cbuild_name ); ?></li>

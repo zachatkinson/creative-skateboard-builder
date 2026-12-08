@@ -19806,3 +19806,13 @@ No rule is left out and the plugin is unchanged.
 **Runs.** Red: `admin-invalid-style.test.ts` "is marked by the kit's stylesheet, once", "expected '/*\n* The admin kit's styles (docs/…' to match /\[aria-invalid="true"\]:not\(:focus\)…/". Break: the kit's stylesheet as it was fails the same line.
 
 **Status:** Accepted.
+
+### D-2366 · A screen's outcome notice is one partial, said as a status · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-D-14: the import, Spec tables and a chart's page each wrote their own copy of the notice that says what the last form did, and none had the `role="status"` the Catalogue check's notices carry.
+
+**Decision.** `templates/admin/outcome.php` draws it from `$notice` and `$failed`, with `role="status"`; the three screens include it. The field problems beside a control (`settings-mapping.php` and the rest) are tied to their control through field.php and stay where they are. `OutcomeNoticeTest` holds it; the integration tests' expected markup gains the role.
+
+**Runs.** Red: `OutcomeNoticeTest`, `+ 0 => 'import.php', 1 => 'spec-table.php', 2 => 'spec-tables.php'`. Break: `import.php`'s copy put back fails with `+ 0 => 'import.php'`.
+
+**Status:** Accepted.
