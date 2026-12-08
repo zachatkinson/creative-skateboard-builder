@@ -255,6 +255,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2106 · The graphics' limits are in MiB and megapixels, and the filter may only narrow the types · 2026-12-06](#d-2106--the-graphics-limits-are-in-mib-and-megapixels-and-the-filter-may-only-narrow-the-types--2026-12-06)
 - [D-2173 · #260: where the 3D view opens follows the view buttons as they change, and goes back to the build as a place's button goes off · 2026-12-07](#d-2173--260-where-the-3d-view-opens-follows-the-view-buttons-as-they-change-and-goes-back-to-the-build-as-a-places-button-goes-off--2026-12-07)
 - [D-2294 · The graphics' limits and retention read their settings through the screen's one table of ranges · 2026-12-08](#d-2294--the-graphics-limits-and-retention-read-their-settings-through-the-screens-one-table-of-ranges--2026-12-08)
+- [D-2313 · Every kit setting is named in the three lists of the kit's settings, and a unit test holds them to the schema · 2026-12-08](#d-2313--every-kit-setting-is-named-in-the-three-lists-of-the-kits-settings-and-a-unit-test-holds-them-to-the-schema--2026-12-08)
 
 ### The state route and the public API
 
@@ -284,6 +285,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2104 · The graphics' route: a nonce to upload and delete, none to read, and 404 to anyone but the owner and staff · 2026-12-06](#d-2104--the-graphics-route-a-nonce-to-upload-and-delete-none-to-read-and-404-to-anyone-but-the-owner-and-staff--2026-12-06)
 - [D-2150 · The editor's placement is kept with the shopper's session, a kit each, not in the build link · 2026-12-07](#d-2150--the-editors-placement-is-kept-with-the-shoppers-session-a-kit-each-not-in-the-build-link--2026-12-07)
 - [D-2151 · The placement route takes the graphics' nonce and is not rate limited · 2026-12-07](#d-2151--the-placement-route-takes-the-graphics-nonce-and-is-not-rate-limited--2026-12-07)
+- [D-2312 · The placement route's documented answer names `styles`, and a unit test holds the row to the editor's view · 2026-12-08](#d-2312--the-placement-routes-documented-answer-names-styles-and-a-unit-test-holds-the-row-to-the-editors-view--2026-12-08)
+- [D-2316 · The API snapshot reads the upload's refusals, the graphics' privacy tools, the check's wheel-face codes and the builder address's graphic parameters · 2026-12-08](#d-2316--the-api-snapshot-reads-the-uploads-refusals-the-graphics-privacy-tools-the-checks-wheel-face-codes-and-the-builder-addresss-graphic-parameters--2026-12-08)
 
 ### The builder page
 
@@ -627,6 +630,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2108 · A visitor owns a graphic through WooCommerce's session, which the route starts · 2026-12-06](#d-2108--a-visitor-owns-a-graphic-through-woocommerces-session-which-the-route-starts--2026-12-06)
 - [D-2192 · #208: My builds' address is a field in WooCommerce's Account endpoints, my-builds until saved · 2026-12-07](#d-2192--208-my-builds-address-is-a-field-in-woocommerces-account-endpoints-my-builds-until-saved--2026-12-07)
 - [D-2298 · The bytes the site's graphics take are bounded · 2026-12-08](#d-2298--the-bytes-the-sites-graphics-take-are-bounded--2026-12-08)
+- [D-2314 · PRIVACY.md says a visitor's upload starts WooCommerce's session cookie, and names each class that sets a cookie · 2026-12-08](#d-2314--privacymd-says-a-visitors-upload-starts-woocommerces-session-cookie-and-names-each-class-that-sets-a-cookie--2026-12-08)
 
 ### SEO and sharing
 
@@ -676,6 +680,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2025 · French: one word each for a kit, a skatepark, a complete, Part specs and a drag, and the i18n check refuses the rivals · 2026-12-04](#d-2025--french-one-word-each-for-a-kit-a-skatepark-a-complete-part-specs-and-a-drag-and-the-i18n-check-refuses-the-rivals--2026-12-04)
 - [D-2293 · A graphic's limits are said in megabytes and megapixels one way, and the wheel face's pixel cap is held to its constant · 2026-12-08](#d-2293--a-graphics-limits-are-said-in-megabytes-and-megapixels-one-way-and-the-wheel-faces-pixel-cap-is-held-to-its-constant--2026-12-08)
 - [D-2306 · One megapixel is said in the singular · 2026-12-08](#d-2306--one-megapixel-is-said-in-the-singular--2026-12-08)
+- [D-2319 · The .po merge driver keys an obsolete entry apart from the header · 2026-12-08](#d-2319--the-po-merge-driver-keys-an-obsolete-entry-apart-from-the-header--2026-12-08)
+- [D-2328 · The strict translation check holds each script's strings to its JSON · 2026-12-08](#d-2328--the-strict-translation-check-holds-each-scripts-strings-to-its-json--2026-12-08)
 
 ### Performance
 
@@ -773,6 +779,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2188 · The unit suite under coverage writes its events as they happen, and a run PHP ends names the tests it was in · 2026-12-07](#d-2188--the-unit-suite-under-coverage-writes-its-events-as-they-happen-and-a-run-php-ends-names-the-tests-it-was-in--2026-12-07)
 - [D-2189 · /verify holds a lane's translations to the code's own strings, and leaves the committed POT and compiled files to the landing and CI · 2026-12-07](#d-2189--verify-holds-a-lanes-translations-to-the-codes-own-strings-and-leaves-the-committed-pot-and-compiled-files-to-the-landing-and-ci--2026-12-07)
 - [D-2191 · #259: a photo reading names the version of its reader, and one by an older reader is read again · 2026-12-07](#d-2191--259-a-photo-reading-names-the-version-of-its-reader-and-one-by-an-older-reader-is-read-again--2026-12-07)
+- [D-2311 · The check template's `$offered` waits for 1.10.0 with 1.9.0's other removals, and a note that a release "narrows" a type is read as due · 2026-12-08](#d-2311--the-check-templates-offered-waits-for-1100-with-190s-other-removals-and-a-note-that-a-release-narrows-a-type-is-read-as-due--2026-12-08)
 
 ### Tooling, CI and tests
 
@@ -968,6 +975,26 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2183 · A browser test's command that a signal ended says which signal, and is not tried again (#248) · 2026-12-07](#d-2183--a-browser-tests-command-that-a-signal-ended-says-which-signal-and-is-not-tried-again-248--2026-12-07)
 - [D-2184 · A test's theme header is drawn before the shift watcher starts (#246) · 2026-12-07](#d-2184--a-tests-theme-header-is-drawn-before-the-shift-watcher-starts-246--2026-12-07)
 - [D-2185 · The 3D view's first-paint test names what moved, and its 0.027 is left open with what was ruled out (#253) · 2026-12-07](#d-2185--the-3d-views-first-paint-test-names-what-moved-and-its-0027-is-left-open-with-what-was-ruled-out-253--2026-12-07)
+- [D-2310 · Gate 32 reads a PHPUnit skip called on `self::` as well as on `$this->` · 2026-12-08](#d-2310--gate-32-reads-a-phpunit-skip-called-on-self-as-well-as-on-this---2026-12-08)
+- [D-2318 · The decisions' merge driver leaves a conflict for a person where a side changes text above its new entries · 2026-12-08](#d-2318--the-decisions-merge-driver-leaves-a-conflict-for-a-person-where-a-side-changes-text-above-its-new-entries--2026-12-08)
+- [D-2322 · The update's harness runs and checks the upkeep group's jobs with the plugin's own · 2026-12-08](#d-2322--the-updates-harness-runs-and-checks-the-upkeep-groups-jobs-with-the-plugins-own--2026-12-08)
+- [D-2323 · The variants' database servers are named for the lane's integration port · 2026-12-08](#d-2323--the-variants-database-servers-are-named-for-the-lanes-integration-port--2026-12-08)
+- [D-2324 · Infection names each hook class it leaves out, and CardHooks' and InstallHooks' rules move where it reaches them · 2026-12-08](#d-2324--infection-names-each-hook-class-it-leaves-out-and-cardhooks-and-installhooks-rules-move-where-it-reaches-them--2026-12-08)
+- [D-2325 · The canary takes WooCommerce's release over its release candidate once it ships · 2026-12-08](#d-2325--the-canary-takes-woocommerces-release-over-its-release-candidate-once-it-ships--2026-12-08)
+- [D-2326 · The phones' proxy serves the shop's front end alone · 2026-12-08](#d-2326--the-phones-proxy-serves-the-shops-front-end-alone--2026-12-08)
+- [D-2327 · The dead-code cache's selftest fails when PHPStan cannot run · 2026-12-08](#d-2327--the-dead-code-caches-selftest-fails-when-phpstan-cannot-run--2026-12-08)
+- [D-2329 · The lane and /verify locks live in /tmp, whatever TMPDIR says · 2026-12-08](#d-2329--the-lane-and-verify-locks-live-in-tmp-whatever-tmpdir-says--2026-12-08)
+- [D-2430 · The previous release's members rule stops on a fixture it cannot read · 2026-12-08](#d-2430--the-previous-releases-members-rule-stops-on-a-fixture-it-cannot-read--2026-12-08)
+- [D-2431 · Gates 14 and 15 leave out the block editor's script alone · 2026-12-08](#d-2431--gates-14-and-15-leave-out-the-block-editors-script-alone--2026-12-08)
+- [D-2433 · Gates 5, 7 and 18 read the templates · 2026-12-08](#d-2433--gates-5-7-and-18-read-the-templates--2026-12-08)
+- [D-2434 · HOOKS.md's motion table names every moment's Animation id, held by a test · 2026-12-08](#d-2434--hooksmds-motion-table-names-every-moments-animation-id-held-by-a-test--2026-12-08)
+- [D-2436 · Every Infection ignore names code that is there, held by a test · 2026-12-08](#d-2436--every-infection-ignore-names-code-that-is-there-held-by-a-test--2026-12-08)
+- [D-2438 · A template that drops an old variable's @var is reported · 2026-12-08](#d-2438--a-template-that-drops-an-old-variables-var-is-reported--2026-12-08)
+- [D-2439 · PHPStan refuses every post meta call, by name or by meta type · 2026-12-08](#d-2439--phpstan-refuses-every-post-meta-call-by-name-or-by-meta-type--2026-12-08)
+- [D-2440 · The unit suite's slug and address shims answer as WordPress 7.1.5's own, held by the integration suite · 2026-12-08](#d-2440--the-unit-suites-slug-and-address-shims-answer-as-wordpress-715s-own-held-by-the-integration-suite--2026-12-08)
+- [D-2442 · AUDIT.md's core-tables exception names every file gate 22 allows · 2026-12-08](#d-2442--auditmds-core-tables-exception-names-every-file-gate-22-allows--2026-12-08)
+- [D-2437 · Each integration test starts with every queue group of the plugin's empty · 2026-12-08](#d-2437--each-integration-test-starts-with-every-queue-group-of-the-plugins-empty--2026-12-08)
+- [D-2443 · GraphicRouteTest builds its own REST server, so the memory test's 36 MB is the upload's alone · 2026-12-08](#d-2443--graphicroutetest-builds-its-own-rest-server-so-the-memory-tests-36-mb-is-the-uploads-alone--2026-12-08)
 
 ### Releases and the repository
 
@@ -1341,6 +1368,11 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1828 · The rest of S4-10: a part's owner, WordPress's disk and the schemas are each read in one place, which PHPStan holds](#d-1828--the-rest-of-s4-10-a-parts-owner-wordpresss-disk-and-the-schemas-are-each-read-in-one-place-which-phpstan-holds--2026-12-03)
 - [D-2014 · SECURITY.md walks 1.8.0, and gate 40 refuses a version with fewer than ten walk lines · 2026-12-04](#d-2014--securitymd-walks-180-and-gate-40-refuses-a-version-with-fewer-than-ten-walk-lines--2026-12-04)
 - [D-2015 · What stays until 1.9.0 is said where it is, in D-1838's list and in a Deprecated entry, and a unit test refuses a note that names a release already out · 2026-12-04](#d-2015--what-stays-until-190-is-said-where-it-is-in-d-1838s-list-and-in-a-deprecated-entry-and-a-unit-test-refuses-a-note-that-names-a-release-already-out--2026-12-04)
+- [D-2320 · A release's zip is refused until the changelog is assembled for its version · 2026-12-08](#d-2320--a-releases-zip-is-refused-until-the-changelog-is-assembled-for-its-version--2026-12-08)
+- [D-2321 · The release's zip is hashed before the SBOM tools run and checked after them · 2026-12-08](#d-2321--the-releases-zip-is-hashed-before-the-sbom-tools-run-and-checked-after-them--2026-12-08)
+- [D-2432 · Gates 9 and 10 read release.yml's block scripts line by line · 2026-12-08](#d-2432--gates-9-and-10-read-releaseymls-block-scripts-line-by-line--2026-12-08)
+- [D-2435 · The members 1.8.0 kept for older releases are named in 1.9.0's removals and wait for 1.10.0 · 2026-12-08](#d-2435--the-members-180-kept-for-older-releases-are-named-in-190s-removals-and-wait-for-1100--2026-12-08)
+- [D-2441 · The API surface reads the spec import's codes · 2026-12-08](#d-2441--the-api-surface-reads-the-spec-imports-codes--2026-12-08)
 
 ## The decisions
 
@@ -20235,3 +20267,266 @@ The graphics no order holds build up the same way on a lane's site, which lives 
 ### D-2306 · One megapixel is said in the singular · 2026-12-08
 
 D-2293 says a limit in whole megapixels where it is whole, so a limit of one megapixel read "1 megapixels" in the Health label, the Health note and the two refusals that name megapixels. They go through `_n()` now, as D-1798 has a counted maximum. `_n()` reads its number as a whole one (WordPress's `NOOP_Translations::translate_plural()` casts it to int, wp-includes/pomo/translations.php:533), so 1.5 passed as a float would pick the singular. `GraphicWords::megapixelForm()` gives `_n()` the whole number where the amount is whole, so one megapixel is singular; for a decimal it gives the next whole number, and never less than two, since 0.5 and 1.5 take the plural in English and in French (whose `plural=(n > 1)` reads two as plural). A size in megabytes is said by its symbol, MB (Mo in French), which has no plural, so those sentences keep `__()`. fr_CA has both forms of each sentence.
+
+### D-2310 · Gate 32 reads a PHPUnit skip called on `self::` as well as on `$this->` · 2026-12-08
+
+**Context.** The 1.9.0 release audit (TEST-1): gate 32's scanner (`tools/gate-exempts.php`, D-1253) matched only `->markTestSkipped(` and `->markTestIncomplete(`, but every PHP skip in `tests/` is written `self::markTestSkipped(`, as PHPUnit's static assertions are. A PHP test quarantined for an issue that later closed would never have been asked about, and its quarantine would have stayed on.
+
+**Decision.** The scanner reads the call after `->` or `::`. A `.test.php` snippet in `tests/Fixtures/gates` puts a `self::markTestSkipped()` quarantined for a closed issue in `tests/Unit/`, and the self-test fails unless gate 32 rejects it. No PHP test in the tree is quarantined today, so the gate's answer on the tree is unchanged.
+
+**Status:** Accepted.
+
+### D-2311 · The check template's `$offered` waits for 1.10.0 with 1.9.0's other removals, and a note that a release "narrows" a type is read as due · 2026-12-08
+
+**Context.** The 1.9.0 release audit (JS-4, DOCS-12): `templates/admin/check.php` said its `@var` for `$offered` keeps 1.6.0's count and null "until 1.9.0 narrows it" (D-2057). 1.9.0 did not narrow it, D-2110 moved every 1.9.0 removal to 1.10.0 without naming this one, and `RemovalNotesTest` read "goes in", "removes" and "moves" but not "narrows", so nothing flagged the note once 1.9.0 was the version.
+
+**Decision.**
+
+- The note waits for 1.10.0, as D-2110's list does: the `is_string()` guard costs nothing, and narrowing a template's declared type is one of the removals D-2110 holds back until 1.8.0 is no longer the release a shop updates from. It joins D-2110's list, and the release audit's changelog fragment names it.
+- `RemovalNotesTest` reads "until 1.10.0 narrows", with any version, as a release in which something goes, due once that release is out, with a case for each side.
+
+**Status:** Accepted.
+
+### D-2312 · The placement route's documented answer names `styles`, and a unit test holds the row to the editor's view · 2026-12-08
+
+**Context.** The 1.9.0 release audit (JS-5): HOOKS.md's row for `PUT cbuild/v1/graphics/<token>/placement` listed the editor's view as `{shown, …, image, guides}`, without `styles`, which the editor's script reads (`styles.outside`, `styles.art`, `styles.deck`). A script reading the documented answer would not know the field was there, and a change to it would not show against the document.
+
+**Decision.** The row lists `styles` in its place and says what it holds. `PlacementAnswerDocTest` reads the row's field list and holds it, in order, to the keys of `ArtView::none()`, which `BuilderGraphicTest` already holds to a placed graphic's. The route's answer is not added to `composer api:check`'s snapshot: its fields are documented as the route's answer, and the test catches the drift the finding names.
+
+**Status:** Accepted.
+
+### D-2313 · Every kit setting is named in the three lists of the kit's settings, and a unit test holds them to the schema · 2026-12-08
+
+**Context.** The 1.9.0 release audit (DOCS-8): HOOKS.md's `schema/kit-settings.json` and `_cbuild_settings` rows and PRIVACY.md's product meta row list the kit's settings by version, and all three stopped at 1.8.0, without `own_graphic` (D-2076). Checking them against the schema found two older gaps: the `_cbuild_settings` row never named 1.6.0's `ar` (D-909), and PRIVACY.md never named 1.2.0's `lead_days` (#142).
+
+**Decision.** The three rows name each setting with its version, `own_graphic` as false where it is left out. `KitSettingsDocsTest` reads every property of `schema/kit-settings.json` but `schema_version`, which HOOKS.md documents once for every kit document, and fails while any of the three rows leaves one out.
+
+**Status:** Accepted.
+
+### D-2314 · PRIVACY.md says a visitor's upload starts WooCommerce's session cookie, and names each class that sets a cookie · 2026-12-08
+
+**Context.** The 1.9.0 release audit (DOCS-7, and SEC-7's PRIVACY.md half): PRIVACY.md said the plugin sets no cookie of its own and that a visitor is given no session by asking, both still true, but not that from 1.9.0 a visitor's first upload starts WooCommerce's session and sets its cookie (`WooGraphicOwners::current()`, D-2108), and a placement saves it again (`WooPlacedArts`). A shop building its cookie notice from the inventory would miss it. The `cbuild_graphic` row also left out the post's `post_author` and `post_parent`, which hold the account and the order.
+
+**Decision.** PRIVACY.md says it at the top, under "No session by asking" and as a bullet of the graphics' personal data, naming the cookie and both classes; the row names both columns. `SessionCookieDocsTest` finds each class in `src/` that calls `set_customer_session_cookie()`, `setcookie()` or `setrawcookie()` and fails while PRIVACY.md does not name it, so the next class that sets one is written into the inventory with it.
+
+**Status:** Accepted.
+
+### D-2316 · The API snapshot reads the upload's refusals, the graphics' privacy tools, the check's wheel-face codes and the builder address's graphic parameters · 2026-12-08
+
+**Context.** The 1.9.0 release audit (DOCS-1): `tools/api-surface.php` read REST error codes only from `new WP_Error( 'cbuild_…' )` and `'code' => 'cbuild_…'`, query parameters only from My builds and Compare, privacy tools only from `PrivacyHooks::ID`, and check codes only from `CatalogueCheck`. So the eleven `UploadRefusal` codes, `cbuild_graphic_nonce`, the graphics' exporter and eraser, `wheel_face_refused`, 1.8.0's `pack_faces_fall_back` and the parameters `cbuild_graphic_said` and `cbuild_graphic_sent`, all documented or meant as public, could be renamed with `composer api:check` still green. `cbuild_graphic_said` was in HOOKS.md nowhere.
+
+**Decision.**
+
+- The tool reads `UploadRefusal`'s cases, `GraphicAnswers::STALE`, `GraphicPrivacyHooks::ID`, `GraphicView::SAID`, `OverflowedUpload::SENT`, and the public string constants of `PackFaces` and each `src/Service/*Findings.php` beside `CatalogueCheck`'s. A later refusal case or findings class joins the snapshot without a change to the tool.
+- HOOKS.md gains a row for the two query parameters. The changelog check skips `pack_faces_fall_back`'s 1.8.0 entry, which never named it, through a per-item join version beside the per-group one (`$cbuild_joined_items`), as `check_codes` joined at 1.7.0; the release audit's fragment names every item new to the snapshot.
+- `ApiSurfaceTest` holds each of these names in the committed snapshot.
+
+**Status:** Accepted.
+
+### D-2318 · The decisions' merge driver leaves a conflict for a person where a side changes text above its new entries · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H2-1): `tools/merge-decisions.php` cut each side of a conflict into entries, and where a side had text before its first `### D-` (it added to the last entry both sides shared, then added its own), it gave back no blocks for that side. The conflict was then settled from the other side alone, and the driver exited 0: that side's text and its new entries were dropped with no conflict shown. The coordinator compared every merge on `m19-module-a` since `main`, and none had lost a heading; every landing tonight goes through the driver.
+
+**Decision.** A side with text before its first entry is not an addition alone: `cbuild_decision_blocks()` gives null, and the conflict is left marked for a person, as a change to a line the base had already is (D-462). `tools/landing-selftest.sh` holds it: one lane adds a line to the shared entry and D-470, another adds D-490, and the merge must stop with both entries and the line in the file.
+
+**Status:** Accepted.
+
+### D-2319 · The .po merge driver keys an obsolete entry apart from the header · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H2-2): `tools/merge-po.php` keyed each entry by its msgctxt and msgid, read only from lines that start with them. An obsolete entry's lines start with `#~`, so its key was empty, the header's key: in a merge the last obsolete entry took the header's place, and the header, Plural-Forms with it, was lost, with every other obsolete entry.
+
+**Decision.** An obsolete entry's key is read from its lines with the `#~` taken off, and marked `#~`, so it is apart from the header and from a live entry of the same msgid; the header is only the live entry with an empty msgid. `tools/landing-selftest.sh` merges two lanes' additions beside an obsolete entry and checks the header comes first with its Plural-Forms, the obsolete entry is kept once, and both lanes' entries are there.
+
+**Status:** Accepted.
+
+### D-2320 · A release's zip is refused until the changelog is assembled for its version · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H-5): `tools/build-zip.sh` held the version to agree across the header, the constant, readme.txt and package.json, but nothing checked before a tag that CHANGELOG.md had the version's entry and that `changelog.d/` held no fragment left unassembled (D-464). 1.2.0 shipped with its entry still `[Unreleased]`, and a tag made before `--assemble` would ship a release whose changelog leaves its own entries out.
+
+**Decision.** Under `CBUILD_RELEASE=1`, which release.yml's build job sets on the step that runs `tools/release-dry-run.sh`, `build-zip.sh` refuses the zip while CHANGELOG.md has no `## [<version>]` or any `changelog.d/*.md` is left, naming each. Every other build, /verify's and CI's dry run among them, runs while fragments wait and is not held to it, so the check is the release's alone. `tools/site-tools-selftest.sh` holds both sides and the assembled case.
+
+**Status:** Accepted.
+
+### D-2321 · The release's zip is hashed before the SBOM tools run and checked after them · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H-4): `tools/release-dry-run.sh` builds the zip, then runs `tools/sbom.sh`, which fetches cyclonedx-php-composer through `composer global require` and cyclonedx-npm through `npx` at pinned versions but with their own dependencies unlocked (D-1635), and only then hashes the zip into the manifest, which release.yml attests and publishes. A compromised dependency of either tool could change the zip, and the hash, the attestation and the published file would all be of the changed one.
+
+**Decision.** The script takes the zip's SHA-256 before `sbom.sh` and stops, naming the zip, if it differs after. The hash is held in the script's own shell, which the tools, run as another process, cannot reach. D-1635's unpinned transitive dependencies stand; this orders the steps so they can't touch what ships. `tools/site-tools-selftest.sh` runs the script with a stand-in `sbom.sh` that appends to the zip, and with one that doesn't.
+
+**Status:** Accepted.
+
+### D-2322 · The update's harness runs and checks the upkeep group's jobs with the plugin's own · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H-1): from 1.7.0 the plugin files its upkeep jobs (the import's expiry, the parts' refill and purge, and from 1.9.0 the graphics' purge) in a group of their own, `creative-skateboard-builder-upkeep` (D-1767, D-1773), and `Install\QueueGroups::all()` names both groups for the uninstall and `tools/zip-lifecycle.sh`. `tools/upgrade.sh` listed, ran and counted the failed jobs of the plugin's own group alone, and `tools/upgrade/seed.php` queued none of the upkeep jobs, so an update that broke one passed.
+
+**Decision.** `upgrade.sh` holds the groups in one list, `groups=(…)`, and its job runs, its last queue run and its failed-job check loop over it. The seed queues each job the old release's `Port\Upkeep::jobs()` names, with no arguments, in `Upkeep::GROUP`, where the class exists (1.7.0 on). `tools/site-tools-selftest.sh` holds the list to `QueueGroups::all()`, refuses a job listing or queue run of one group alone, and checks the seed reads `Upkeep::jobs()`. The harness itself runs only on a site (`npm run upgrade`), which CI's full run takes.
+
+**Status:** Accepted.
+
+### D-2323 · The variants' database servers are named for the lane's integration port · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H2-3): `tools/integration-variants.sh` started its MySQL 8.4 and MariaDB 10.11 servers as `cbuild-mysql84` and `cbuild-mariadb1011` and removed them by those names after, and `tools/matrix-db.sh` reused any running container of the name. Two lanes running the database variants at once shared one server, on the first lane's network, and the first to finish removed it under the other. B4 (D-1527) named the Redis server per lane and left these.
+
+**Decision.** Each server is `cbuild-<variant>-<CBUILD_TESTS_PORT>`, the script reading the port from `tools/ports.sh` (8899 unset, as in CI), and only that name is removed. `matrix-db.sh` reuses a running server of the name only where it is on this site's network, and otherwise replaces it. `tools/site-tools-selftest.sh` runs both scripts with a stand-in `docker`: lane 2's runs and removals name `-8901`, and a server by the name on another network is replaced.
+
+**Status:** Accepted.
+
+### D-2324 · Infection names each hook class it leaves out, and CardHooks' and InstallHooks' rules move where it reaches them · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H4-1): `infection.json5` left out all of `src/Hooks/` as "the classes that only add hooks". Two held rules of their own: `CardHooks::term()` decided which taxonomies move the parts (PERF-2, D-1772) and `status()` which status moves do, and `InstallHooks` decided when a request queues the migrations, runs them itself, and reads every part again after. CardHooksTermTest's assertions were never mutated, and a new hook class with logic would be left out unseen.
+
+**Decision.** As D-2141 has it for the rest of the plugin, the rules move into classes that take plain values: `Support\PartTerms` (which post types are a part's, which taxonomies are in each part's row or move the parts, and which status moves change one) and `Install\Migrations\MigrationTurns` (on a request, on an admin page, and as the job, given whether the request may run them, which `InlineRule` reads from WordPress). Both are mutated, with `PartTermsTest` and `MigrationTurnsTest`; all 42 mutants are killed. `CardHooks` and `InstallHooks` keep their hooks and constructors and hand WordPress's arguments on. `infection.json5` names each of the twelve hook classes in place of `Hooks/`, so a new one is mutated until it is listed with a reason.
+
+**Status:** Accepted.
+
+### D-2325 · The canary takes WooCommerce's release over its release candidate once it ships · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H2-8): `tools/wp-env-canary.sh` picked WooCommerce's newest pre-release when it ranked above the newest release, by an inline comparison that split `11.4.0-rc.2` into five parts and read the release's missing fourth as `Number( '' )`, 0, against `'rc'`, so the release candidate ranked above `11.4.0`. Once a release shipped, the weekly canary kept testing its candidate, while the demo auto-updates to the release (D-145).
+
+**Decision.** The pick is `tools/wc-pick.mjs`, which the canary pipes WordPress.org's answer through, with SemVer's order for the versions WooCommerce publishes: major, minor and patch as numbers, a release above its own pre-releases, then pre-releases by name and number (`rc.10` above `rc.2`). `tests/js/wc-pick.test.ts` holds it in Vitest, with the cases the old comparison got wrong.
+
+**Status:** Accepted.
+
+### D-2326 · The phones' proxy serves the shop's front end alone · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H2-4, dev-only): during a device pass `tools/phone.sh` binds the proxy to the Mac's LAN address (D-915), and `tools/phone-proxy.mjs` added the lane's token to every request it forwarded. Anyone on the same Wi-Fi reached wp-login.php with wp-env's admin and password, and through a plugin's editor could write to the checkout wp-env mounts. Nothing of it ships in the zip.
+
+**Decision.** The proxy answers 403 to wp-admin (admin-ajax.php with it: the shopper's pages use wc-ajax and REST), wp-login.php and xmlrpc.php, read after decoding, lower-casing and folding doubled slashes (a leading `//` is folded before parsing, since the URL parser reads `//wp-admin/` as a host). It refuses a REST write, by `/wp-json/` or `?rest_route=`, whose method, `_method` parameter or `X-HTTP-Method-Override` header is not GET, HEAD or OPTIONS, outside the shopper's namespaces, `wc/store` and `cbuild/v1`, whose routes check their own nonces and capabilities. It forwards the path it checked, not the raw one. A session cookie from a one-time URL was the finding's other option; the refusal keeps a device pass to one address with nothing new to carry. `tools/phone-selftest.sh` holds each refusal and spelling, and that REST reads and the shopper's writes still reach the site.
+
+**Status:** Accepted.
+
+### D-2327 · The dead-code cache's selftest fails when PHPStan cannot run · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H2-5): `tools/dcd-cache-selftest.sh` ran each analysis with `|| true` and looked only for "DCD cache file not found" in the last one's output. A PHPStan that could not run at all (a config it could not read, a crash) printed no such line, and the case passed.
+
+**Decision.** Each run's exit is kept. The tree's first and last analyses must exit 0; the mutant's may exit 1, finding the mutant, but not more, which is a crash. A failure prints the exit and the start of PHPStan's output. Run with a config that doesn't exist, the selftest now fails.
+
+**Status:** Accepted.
+
+### D-2328 · The strict translation check holds each script's strings to its JSON · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H2-6): `tools/i18n-check.php` held every translated string to the compiled `.l10n.php`, and left out the strings only the scripts use, which are compiled into one JSON a script instead (D-1096), and never compared those with anything. A stale JSON would ship a script's old translation, or none, and pass.
+
+**Decision.** Outside the sources-only check (D-2189), each non-fuzzy script-only entry is looked up, by context and msgid, in the JSON of every script its references name: the file whose `source` is that script, else the name WordPress reads, `<po>-<md5 of the path>.json`. A missing file, a missing key or a different translation is a problem naming the JSON, the string and the script. `tools/verify-selftest.sh` holds a JSON that translates otherwise, none at all, and one that agrees. The tree's own files pass.
+
+**Status:** Accepted.
+
+### D-2329 · The lane and /verify locks live in /tmp, whatever TMPDIR says · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H2-7): `tools/lane.sh` and `tools/verify.sh` made their locks under `${TMPDIR:-/tmp}`. On macOS each login session has a TMPDIR of its own, and a sandboxed agent's shell gets another, so a lane one shell held was free to the next, and two checkouts could run on one lane's sites at once.
+
+**Decision.** `tools/lock.sh` sets `lock_dir` to `CBUILD_LOCK_DIR`, else `/tmp`, and both scripts make their locks there. The override is for the selftests, which keep their locks in their throwaway folders (lane-, verify-, linux-lane- and site-tools-selftest). `tools/lane-selftest.sh` holds lane 2 and runs a second command under another TMPDIR, which must be refused. A lock an older checkout makes under its own TMPDIR is not seen until it updates; a lane in use when this lands should be let finish before another checkout takes it.
+
+**Status:** Accepted.
+
+### D-2430 · The previous release's members rule stops on a fixture it cannot read · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H2-9): `tools/phpstan/PreviousMethodsRule.php` read its fixtures (the previous release's members, its boot-only and never-loaded classes) with a `json()` that gave an empty array for a file missing, unreadable or not JSON. With no members, the rule had nothing to hold a call to, and passed every one.
+
+**Decision.** `json()` throws a `RuntimeException` naming the file and how to rebuild it (`php tools/upgrade/calls.php`, D-1450), which stops the analysis. The never-loaded list stays optional by its empty argument, as before. `PreviousMethodsRuleTest` holds a missing file and one that is not a JSON object.
+
+**Status:** Accepted.
+
+### D-2431 · Gates 14 and 15 leave out the block editor's script alone · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H-2): gates 14 (no markup built in the builder's script) and 15 (no words in the store) read the shopper's front scripts but `! -name 'index.ts'`, meant for the block editor's `assets/src/builder/index.ts`, whose words go through `__()`. It also left out every other `index.ts`: the graphic editor's (`builder/graphic/index.ts`, 410 lines) and the 3D view's (`builder/three/index.ts`), both shopper-facing.
+
+**Decision.** The gates leave out the one path, `assets/src/builder/index.ts`. Both other index files pass as they are. Fixtures: `15-a-sentence-in-a-modules-index` (a sentence in `builder/graphic/index.ts`, rejected) and `0-clean-the-block-editors-words` (the block's `__()` words, passed).
+
+**Status:** Accepted.
+
+### D-2432 · Gates 9 and 10 read release.yml's block scripts line by line · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H-3): `tools/gate-release.awk` scanned each line of a block script (`run: |`) for the commands it runs, then went to the next line, so the rules that note a secret (gate 9) and the dry run (gate 10) never saw a block's lines. A token exported inside a block, beside a script of the repository's, and the dry run run from a block in a job with no installs, both passed. The rule written to catch the dry run in a block sat after that `next`, and never ran.
+
+**Decision.** A block's line is read for `secrets.`, for `npm ci` and for `tools/release-dry-run.sh` as well as scanned, and the dead rule goes. Fixtures: `9-secret-inside-a-block-script` and `10-dry-run-in-a-block-script`, both rejected; release.yml passes as it is.
+
+**Status:** Accepted.
+
+### D-2433 · Gates 5, 7 and 18 read the templates · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H-6): gates 1 to 4 read `src/`, the templates, the main file and uninstall.php (`gate_files`, S8-4), but gate 5 (no outbound request), gate 7 (nothing of WooCommerce's Internal namespace) and gate 18 (no unguarded mbstring case change) read `php_files`, without `templates/`. A template runs PHP as a class does, and PHPStan does not analyse the templates, so a remote read or an unguarded `mb_strtoupper()` there passed every check.
+
+**Decision.** The three gates read `gate_files`, and leave out comments by the same pattern as gates 1 to 4, which allows a comment after `<?php`. Fixtures `5-remote-read-in-a-template` and `18-case-change-in-a-template` put each in `templates/admin/`, and are rejected; the tree's templates pass.
+
+**Status:** Accepted.
+
+### D-2434 · HOOKS.md's motion table names every moment's Animation id, held by a test · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H3-7): `docs/HOOKS.md`'s motion table lists the `Animation` ids a theme or a test can wait on, and left out `cbuild-outline`, the outline a part new to the board has had since 1.3.0 (#138, D-413). Nothing held the table to `motion.ts`'s moments.
+
+**Decision.** The table gains the outline's row. `tests/js/motion-names-doc.test.ts` reads `TIMES` from `assets/src/builder/motion.ts` and asks that HOOKS.md names `cbuild-<moment>` for each, but `step`, which is the page's view transition, named for its panel.
+
+**Status:** Accepted.
+
+### D-2435 · The members 1.8.0 kept for older releases are named in 1.9.0's removals and wait for 1.10.0 · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H3-8): `changelog.d/m19-removals-wait.md` names what D-2110 keeps until 1.10.0, and left out the members whose notes, written by 1.8.0 or before, keep them for an older release's code: `Front\StateAnswer::size()`, `::label()` and `::text()`, `Front\BuilderPage::sent()`, `Front\SignInReturn::field()`, `Front\Words::measure()` and `::span()`, and the optional last arguments of `withLayers()` on `Service\SpecImport` (`$named`), `Service\ImportPlan` (`$needs`, `$named`) and `Service\ComposedPictures` (`$failure`). A developer reading the changelog saw no word of them.
+
+**Decision.** The fragment names them, beside D-2110's list. Each waits for 1.10.0, as D-2110's do: 1.8.0's `members.json` has every one of the methods, and `reaches.json` has 1.8.0's `Wiring\Additions` and `SpecImport` calling `withLayers()`. 1.8.0's own code reaches none of the other methods, but an update from an older release within the update floor (1.0.0, D-2046) runs that release's code in the request it began, so they are sorted again against 1.9.0's fixture when 1.10.0 is made, as D-1838 sets out. Nothing is removed or renamed here.
+
+**Status:** Accepted.
+
+### D-2436 · Every Infection ignore names code that is there, held by a test · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H4-2): `infection.json5`'s DecrementInteger ignores held `\$blurred = imagescale\(.+`, an equivalence on the blurred layer's `max( 1, … )` sizes (D-2140). Since #265 (D-2181) the scale is handed in, and the line reads `$blurred = $scale( … )`, so the pattern matched nothing and the ignore was dead text no one could check. Nothing held an ignore to the code it named.
+
+**Decision.** The pattern is retargeted to `\$blurred = \$scale\(.+`, the same equivalence on the line as it now stands. `tests/Unit/Tools/InfectionIgnoresTest.php` reads both configs with the JSON5 reader Infection itself brings, and asks that each method an `ignore` names exists and each `ignoreSourceCodeByRegex` matches a line of `src/`. Infection run on `PictureRaster.php` lists the line's mutants among those configured to be ignored.
+
+**Status:** Accepted.
+
+### D-2437 · Each integration test starts with every queue group of the plugin's empty · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H4-3): `IntegrationTestCase::set_up()` cleared the plugin's Action Scheduler group, which WordPress's test suite never reinstalls (Creative Search, `reviews/M1.md`), but not the upkeep group (`Upkeep::GROUP`, D-1773). A test's own transaction rolls its actions back, but one committed, as a table's DDL commits, outlived it and reached the next test.
+
+**Decision.** `clearQueues()` deletes the actions of each group `QueueGroups::all()` names, outside the transaction, before every test. `QueueClearingTest` leaves a committed action in each group and finds both empty in the test after.
+
+**Status:** Accepted.
+
+### D-2438 · A template that drops an old variable's @var is reported · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H4-6): `TemplateTypes::narrowed()` (D-1762) held a template's `@var` types to the previous release's, but skipped a variable the new docblock no longer named: the type a previous caller passes was then held to nothing.
+
+**Decision.** Where the template is still in the release and its `@var` for an old variable is gone, `narrowed()` reports `template: $name is no longer declared (@var), where the previous release took <type>`. A template that is gone is left to D-1611's scope test. The release's templates pass as they are.
+
+**Status:** Accepted.
+
+### D-2439 · PHPStan refuses every post meta call, by name or by meta type · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H4-7): CLAUDE.md says products and orders go only through WooCommerce's CRUD, and `phpstan.neon` refused only `get_post_meta()` and `update_post_meta()`. `add_post_meta()`, `delete_post_meta()`, `get_post_custom()` and the `*_metadata( 'post', … )` family reached the same rows unrefused.
+
+**Decision.** The ban takes `add_post_meta()`, `delete_post_meta()`, `get_post_custom()`, `get_post_custom_keys()` and `get_post_custom_values()` by name, and `get_metadata()`, `get_metadata_raw()`, `update_metadata()`, `add_metadata()`, `delete_metadata()` and `metadata_exists()` where their `meta_type` is `post` (disallowed-calls' `allowExceptCaseInsensitiveParams`), so a user's meta, as `ErasedTimes` clears, stays open. No code in `src/` calls them today. A probe class calling each of the eight was refused on none before, on all eight after, and on three with the type's value broken.
+
+**Status:** Accepted.
+
+### D-2440 · The unit suite's slug and address shims answer as WordPress 7.1.5's own, held by the integration suite · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H4-8): `tests/Support/wp-shims.php` defined `rest_url()` and `wp_create_nonce()` twice, and its `sanitize_title()`, `esc_url()`, `add_query_arg()` and `wp_validate_redirect()` were held by nothing. Run against WordPress 7.1.5's source, four answers differed: "Mes créations" made `mes-cr-ations` (WordPress: `mes-creations`), `esc_url()` kept `javascript:` and a space, `add_query_arg()` with one key dropped the fragment, and `wp_validate_redirect()` refused `//shop.test/x` (WordPress: `http://shop.test/x`). Two more showed once the shims were exact: WordPress drops a quote from a redirect and `esc_url()` writes an address's brackets as `%5B` and `%5D`, which `SignInReturnTest` had expected the shim's way.
+
+**Decision.** The duplicates go. The four functions answer through `tests/Support/WordPressAddress`, ported from WordPress 7.1.5 (`sanitize_title_with_dashes`, `esc_url`, `add_query_arg`, `_http_build_query`, `wp_validate_redirect`, `wp_sanitize_redirect`), as `WordPressText` does for the text functions (S13-13). The unit `TextShimsTest` pins WordPress's answers, run from its own source; the integration `TextShimsTest` holds each method to WordPress's function over the same addresses. `SignInReturnTest` expects WordPress's answer. Left: accents by Unicode decomposition, not WordPress's table; no 200-octet cut; no `clean_url` or `allowed_redirect_hosts` filters. No string the plugin passes meets them.
+
+**Status:** Accepted.
+
+### D-2441 · The API surface reads the spec import's codes · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-A2-5): HOOKS.md lists the import's codes as public, but nothing read them, and four were missing: `deck_range_reversed` (`SpecWriter::RANGE`, 0.3.0) and the mixed pack's `pack_not_wheel`, `pack_itself` and `pack_too_many` (`PackWheels`, 1.8.0).
+
+**Decision.** `tools/api-surface.php` gains `import_codes`: each literal string constant of `UploadRefused`, `SpecImport`, `SpecWriter`, `StoredSpecs` and `PackWheels`, read from source as the Catalogue check's codes are (D-2316), but the import's job name (`JOB`) and the writer's key for a table's problem (`TABLE`). api:check then holds each to HOOKS.md. The group joins at 1.9.0, so codes shipped before keep their released changelog entries. HOOKS.md names the four, with the versions they shipped in, and dates its lists of file and row codes.
+
+**Status:** Accepted.
+
+### D-2442 · AUDIT.md's core-tables exception names every file gate 22 allows · 2026-12-08
+
+**Context.** The 1.9.0 audit's COH-D-12, merged with ALL-H5-1: AUDIT.md lists "the exceptions, and only these", and its SQL on WordPress's tables named `ProductMetaRepository` alone, while `tools/core-tables-allowed.txt` lets gate 22 pass `Uninstaller` too (D-2036). The same finding's `!important` count is R2's (7a06438f, D-2361), on its own branch, and is left to it.
+
+**Decision.** The exception names `Uninstaller` and why. `AuditCoreTablesTest` holds the line to each file the allowlist names, and its decision, so a file added to the list without the audit's word fails.
+
+**Status:** Accepted.
+
+### D-2443 · GraphicRouteTest builds its own REST server, so the memory test's 36 MB is the upload's alone · 2026-12-08
+
+**Context.** After S2 landed, /verify's coverage step ran out of memory in `GraphicRouteTest::test_under_gd_with_the_memory_nearly_used_up_an_image_is_refused_naming_no_size` (D-2240), which sets PHP's limit to the memory in use plus 36 MB. Replayed with the run's seed (1796721498), the request died building WordPress's route table. WordPress's test case keeps one REST server for the run, and each test that fires `rest_api_init` registers every route on it again: at that point it held 80,589 handlers (3,366 with the class run alone), and one `get_routes()` took 96 MB. A fresh server for every test in `IntegrationTestCase` was tried. It took the replay's peak from about 760 MB to 283 MB, but five cart tests then answered 404. They reach the state route only because an earlier test registered it on the shared server, and the plugin hands out its REST hookables once a process.
+
+**Decision.** `GraphicRouteTest::set_up()` builds a fresh REST server before it registers its own route, so its requests read a table of one copy whatever ran before. The suite-wide pile-up and the cart tests that lean on it are left for their own change: they are reported, not fixed here. With the same seed the suite passes, 1,262 tests.
+
+**Status:** Accepted.

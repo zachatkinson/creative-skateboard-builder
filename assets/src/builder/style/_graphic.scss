@@ -63,6 +63,12 @@
 	gap: var(--cbuild-gap-small);
 }
 
+/* The file field is a control the shopper presses: its target is the builder's (spec: Targets, 44 px on a phone;
+ * the 1.9.0 audit's ALL-H5-3). Chromium drew it 21 px tall. */
+:where(.cbuild-graphic__file) {
+	min-block-size: var(--cbuild-target);
+}
+
 /*
  * The deck beside what is said of it and its controls (D-2251): the deck is tall and narrow, so the two fit on one
  * screen together, and each press is seen as it is made. The deck is as tall as the room left between the stage that

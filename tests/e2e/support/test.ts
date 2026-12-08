@@ -127,8 +127,9 @@ const PLUGIN = '/plugins/creative-skateboard-builder/';
 
 /**
  * Waits for the builder's ready mark, set once its last region is hydrated (D-296). A page with no builder has nothing
- * to wait for, nor one whose scripts don't run: the test site's pages load jQuery as a classic script in the head, so
- * it is missing exactly where JavaScript is off, and the mark never comes.
+ * to wait for, nor one whose scripts don't run: the page fixture's init script (countStart) sets `cbuildStart` before
+ * any of the page's scripts, so it is missing exactly where JavaScript is off, and the mark never comes. jQuery was the
+ * sign before, which a theme or a page that loads none would read as JavaScript off (the 1.9.0 audit's ALL-H4-4).
  *
  * @param page The page.
  */
@@ -137,7 +138,7 @@ export async function builderReady( page: Page ): Promise< void > {
 		await page.waitForFunction(
 			() =>
 				! document.querySelector( '.cbuild' ) ||
-				! ( 'jQuery' in window ) ||
+				! ( 'cbuildStart' in window ) ||
 				null !== document.querySelector( '.cbuild[data-ready]' ),
 			undefined,
 			{ timeout: 15000 }

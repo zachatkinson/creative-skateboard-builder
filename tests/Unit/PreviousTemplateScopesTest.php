@@ -72,6 +72,32 @@ final class PreviousTemplateScopesTest extends TestCase {
 		);
 	}
 
+	public function test_a_template_that_drops_an_old_variables_var_is_reported(): void {
+		$root = sys_get_temp_dir() . '/cbuild-types-' . getmypid();
+		mkdir( $root . '/templates', 0777, true );
+		file_put_contents( $root . '/templates/page.php', "<?php\n/**\n * Page.\n *\n * @var string \$back Its address.\n */\n" );
+		try {
+			self::assertSame(
+				array( 'templates/page.php: $kit is no longer declared (@var), where the previous release took int' ),
+				TemplateTypes::narrowed(
+					$root,
+					array(
+						'templates/page.php' => array(
+							'$back' => 'string',
+							'$kit'  => 'int',
+						),
+						'templates/gone.php' => array( '$row' => 'int' ),
+					)
+				),
+				'a dropped @var is said (ALL-H4-6, D-2438); a template that is gone is D-1611\'s to say'
+			);
+		} finally {
+			unlink( $root . '/templates/page.php' );
+			rmdir( $root . '/templates' );
+			rmdir( $root );
+		}
+	}
+
 	public function test_an_include_carries_its_functions_variables_and_its_parent_templates(): void {
 		$root = sys_get_temp_dir() . '/cbuild-scopes-' . getmypid();
 		mkdir( $root . '/src', 0777, true );

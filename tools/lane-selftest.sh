@@ -17,6 +17,9 @@ check() {
 }
 work="$(mktemp -d)"
 export TMPDIR="$work"
+# The locks' own folder, fixed whatever TMPDIR is, so a sandboxed shell's and a terminal's see each other's (the 1.9.0
+# audit's ALL-H2-7, D-2329); here it is the throwaway one, never beside the real lanes'.
+export CBUILD_LOCK_DIR="$work"
 # Run from inside a held lane, as /verify runs it, its own commands would take that lane as theirs already.
 unset CBUILD_LANES_HELD
 holders=()
@@ -41,6 +44,15 @@ refused=$?
 set -e
 check "--no-wait on a held lane refuses (exit 75)" '[ "$refused" = 75 ]'
 check "the refusal names the holder's pid and command" 'grep -q "$(cat "$work/cbuild-lane-2.lock/pid")" "$work/refused.log" && grep -q "sleep 4" "$work/refused.log"'
+
+# A shell with a TMPDIR of its own, as a sandboxed agent's, still sees the lane held (ALL-H2-7).
+mkdir -p "$work/other-tmp"
+set +e
+TMPDIR="$work/other-tmp" bash tools/lane.sh 2 --no-wait true > "$work/other.log" 2>&1
+# shellcheck disable=SC2034 # read by check's eval.
+other=$?
+set -e
+check "a shell with another TMPDIR sees the lane held (ALL-H2-7)" '[ "$other" = 75 ]'
 
 # Lane 3 is not held by lane 2's holder.
 # shellcheck disable=SC2034 # read by check's eval.

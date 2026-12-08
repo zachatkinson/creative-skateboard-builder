@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Cart\ShipHooks;
 use CreativeBranding\SkateboardBuilder\Cart\ShowHooks;
 use CreativeBranding\SkateboardBuilder\Hooks\CardHooks;
 use CreativeBranding\SkateboardBuilder\Order\OrderHooks;
+use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
 use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -69,6 +70,9 @@ abstract class CartTestCase extends IntegrationTestCase {
 		$this->service( AgainHooks::class )->register();
 		add_filter( 'woocommerce_store_api_disable_nonce_check', '__return_true' );
 		rest_get_server();
+		// The state route the tests ask, registered here: the plugin adds its own once a process, and a server an earlier
+		// test left is not this one's to lean on (D-2443).
+		$this->service( StateRoute::class )->register();
 		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, to build the routes.
 		do_action( 'rest_api_init', rest_get_server() );
 

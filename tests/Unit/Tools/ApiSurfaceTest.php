@@ -9,8 +9,15 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Tools;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
+use CreativeBranding\SkateboardBuilder\Front\OverflowedUpload;
 use CreativeBranding\SkateboardBuilder\Order\LineKeys;
 use CreativeBranding\SkateboardBuilder\Port\ImportExpiry;
+use CreativeBranding\SkateboardBuilder\Privacy\GraphicPrivacyHooks;
+use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
+use CreativeBranding\SkateboardBuilder\Service\PackFaces;
+use CreativeBranding\SkateboardBuilder\Service\WheelFaceFindings;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -69,5 +76,33 @@ final class ApiSurfaceTest extends TestCase {
 			self::assertContains( $key, $shown );
 			self::assertNotContains( $key, (array) $snapshot['order_item_keys'] );
 		}
+	}
+
+	/**
+	 * The 1.9.0 release audit's DOCS-1 (D-2316): names HOOKS.md documents as public that the tool read from no source, so
+	 * renaming one left `composer api:check` green.
+	 *
+	 * @return array<string, array{string, list<string>}>
+	 */
+	public static function held(): array {
+		return array(
+			'the upload\'s refusals'         => array( 'rest_error_codes', array_column( UploadRefusal::cases(), 'value' ) ),
+			'the graphics\' stale nonce'     => array( 'rest_error_codes', array( GraphicAnswers::STALE ) ),
+			'the graphics\' privacy tools'   => array( 'privacy_tools', array( GraphicPrivacyHooks::ID ) ),
+			'the check\'s wheel faces'       => array( 'check_codes', array( WheelFaceFindings::REFUSED, PackFaces::FALLS_BACK ) ),
+			'the builder address\'s words'   => array( 'query_params', array( GraphicView::SAID, OverflowedUpload::SENT ) ),
+		);
+	}
+
+	/**
+	 * @param string       $group The snapshot's group.
+	 * @param list<string> $names The names it holds.
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider( 'held' )]
+	public function test_each_public_name_of_the_graphics_and_the_wheel_faces_is_in_the_snapshot( string $group, array $names ): void {
+		$held = self::snapshot()[ $group ] ?? null;
+		self::assertIsArray( $held );
+		self::assertNotSame( array(), $names );
+		self::assertSame( array(), array_values( array_diff( $names, $held ) ) );
 	}
 }

@@ -162,13 +162,20 @@ final class PreviousMethodsRule implements Rule {
 	}
 
 	/**
-	 * A JSON file's object.
+	 * A JSON file's object. A file missing, unreadable or not a JSON object stops the analysis: an empty map passed
+	 * every call (the 1.9.0 audit's ALL-H2-9, D-2430).
 	 *
 	 * @param string $path The file.
 	 * @return array<array-key, mixed>
+	 *
+	 * @throws \RuntimeException When the file cannot be read as a JSON object.
 	 */
 	private static function json( string $path ): array {
-		$read = json_decode( (string) file_get_contents( $path ), true ); // phpcs:ignore WordPressVIPMinimum.Performance.FetchingRemoteData.FileGetContentsUnknown -- A local file the analysis reads once.
-		return is_array( $read ) ? $read : array();
+		$text = is_readable( $path ) ? file_get_contents( $path ) : false; // phpcs:ignore WordPressVIPMinimum.Performance.FetchingRemoteData.FileGetContentsUnknown -- A local file the analysis reads once.
+		$read = false === $text ? null : json_decode( $text, true );
+		if ( ! is_array( $read ) ) {
+			throw new \RuntimeException( sprintf( 'PreviousMethodsRule cannot read %s as a JSON object: rebuild it with php tools/upgrade/calls.php (D-1450), or restore it.', $path ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- A message for the analysis's console.
+		}
+		return $read;
 	}
 }

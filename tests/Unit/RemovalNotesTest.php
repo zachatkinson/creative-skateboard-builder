@@ -25,9 +25,10 @@ final class RemovalNotesTest extends TestCase {
 	/**
 	 * A release named as the one in which something goes: "goes in 1.8.0", "go in 1.8.0", "1.8.0 removes it" or "1.8.0
 	 * moves them"; or the release after which it goes: "goes once the previous release is 1.7.0", due in any release
-	 * after 1.7.0 (the 1.8.0 release audit's COH-6).
+	 * after 1.7.0 (the 1.8.0 release audit's COH-6); or the release that narrows a type: "until 1.9.0 narrows it" (the
+	 * 1.9.0 release audit's JS-4 and DOCS-12, D-2311).
 	 */
-	private const PATTERN = '/\bgo(?:es)?\s+in\s+(\d+\.\d+\.\d+)\b|\b(\d+\.\d+\.\d+)\s+(?:removes|moves)\s+(?:it|this|these|them)\b|\bgo(?:es)?\s+once\s+the\s+previous\s+release\s+is\s+(\d+\.\d+\.\d+)\b/i';
+	private const PATTERN = '/\bgo(?:es)?\s+in\s+(\d+\.\d+\.\d+)\b|\b(\d+\.\d+\.\d+)\s+(?:removes|moves)\s+(?:it|this|these|them)\b|\bgo(?:es)?\s+once\s+the\s+previous\s+release\s+is\s+(\d+\.\d+\.\d+)\b|\buntil\s+(\d+\.\d+\.\d+)\s+narrows\b/i';
 
 	/**
 	 * The releases a text names as ones in which something goes, at or below the version.
@@ -49,7 +50,10 @@ final class RemovalNotesTest extends TestCase {
 				}
 				continue;
 			}
-			$release = '' !== $match[1] ? $match[1] : (string) ( $match[2] ?? '' );
+			$release = (string) ( $match[4] ?? '' );
+			if ( '' === $release ) {
+				$release = '' !== $match[1] ? $match[1] : (string) ( $match[2] ?? '' );
+			}
 			if ( version_compare( $release, $version, '<=' ) ) {
 				$due[] = $release;
 			}
@@ -74,6 +78,8 @@ final class RemovalNotesTest extends TestCase {
 			'a past name'                  => array( '`Front\Words\` until 1.8.0 (D-2001).', '1.8.0', array() ),
 			'goes after a release that is out' => array( "the class goes once the previous\n\t *      release is 1.7.0.", '1.8.0', array( '1.7.0' ) ),
 			'goes after this release'      => array( 'It goes once the previous release is 1.8.0.', '1.8.0', array() ),
+			'narrowed in this release'     => array( "1.6.0's count and null, as 1.7.0's template declared them, until\n\t// 1.9.0 narrows it: either says nothing.", '1.9.0', array( '1.9.0' ) ),
+			'narrowed in a later release'  => array( 'until 1.10.0 narrows it.', '1.9.0', array() ),
 		);
 	}
 

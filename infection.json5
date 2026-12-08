@@ -296,9 +296,24 @@
 			// Start building on a deck's page: is_singular(), wc_get_product() and WC_Product_Variable; the choice is
 			// StartChoice's, mutated. StartButtonTest (TEST-1, D-2140, D-2141).
 			"Front/StartButton.php",
-			// SQL through $wpdb, and the classes that only add hooks.
+			// SQL through $wpdb.
 			"Repository",
-			"Hooks/",
+			// The classes that add hooks and hand WordPress's arguments on, each named: a rule of their own goes in a class
+			// Infection reaches, as CardHooks' taxonomies (Support/PartTerms.php) and InstallHooks' migrations
+			// (Install/Migrations/MigrationTurns.php) are; it excluded all of Hooks/ before (ALL-H4-1, D-2324).
+			// HooksRegisteredOnceTest and the integration suite prove each hook.
+			"Hooks/CardHooks.php",
+			"Hooks/CliCommands.php",
+			"Hooks/CliHooks.php",
+			"Hooks/GraphicHooks.php",
+			"Hooks/ImportExpiryJob.php",
+			"Hooks/ImportHooks.php",
+			"Hooks/IndexHooks.php",
+			"Hooks/InstallHooks.php",
+			"Hooks/KitHooks.php",
+			"Hooks/PartsUpkeepHooks.php",
+			"Hooks/PictureHooks.php",
+			"Hooks/SpecTableHooks.php",
 			"Plugin.php",
 			"Hookable.php",
 			// Activation, the schema and uninstall: dbDelta, $wpdb and the request WordPress is serving.
@@ -482,7 +497,8 @@
 				// Equivalent (D-2140): a canvas, a drawn layer and its cells are a pixel at least (Canvas refuses less); max()
 				// is for static analysis.
 				"\\$canvas = imagecreatetruecolor\\(.+",
-				"\\$blurred = imagescale\\(.+",
+				// The blurred layer's scale, GD's imagescale() handed in since #265 (D-2181, D-2436).
+				"\\$blurred = \\$scale\\(.+",
 				"return array\\( max\\( 1, \\$across \\), max\\( 1, \\$down \\) \\);"
 			]
 		},
