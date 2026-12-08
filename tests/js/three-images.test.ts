@@ -48,15 +48,27 @@ describe( 'images', () => {
 		for ( const one of made ) {
 			expect( one?.image ).toBe( image );
 		}
-		const late = texture( '/pack.jpg', arrived, '#555555' );
-		expect( loads ).toHaveLength( 1 );
-		expect( late?.image ).toBe( image );
-		expect( arrived ).toHaveBeenCalledTimes( 5 );
 		texture( '/other.jpg', arrived, '#555555' );
 		expect( loads.map( ( { url } ) => url ) ).toEqual( [
 			window.location.origin + '/pack.jpg',
 			window.location.origin + '/other.jpg',
 		] );
+	} );
+
+	it( 'hands an address already loaded over once the call has returned, as a fresh load is, so a caller may read its own texture as it arrives (#269)', async () => {
+		const texture = images( window, () => null );
+		texture( '/pack.jpg', vi.fn(), '#111111' );
+		const image = document.createElement( 'img' );
+		loads[ 0 ]!.done( image );
+		// As the assembly asks: the texture is named inside its own arrival, so an arrival inside the call would
+		// read it before it is made (1.8.0 on the demo: "Cannot access 'i' before initialization").
+		const seen: unknown[] = [];
+		const late = texture( '/pack.jpg', () => seen.push( late ), '#555555' );
+		expect( loads ).toHaveLength( 1 );
+		expect( seen ).toEqual( [] );
+		await Promise.resolve();
+		expect( seen ).toEqual( [ late ] );
+		expect( late?.image ).toBe( image );
 	} );
 
 	it( 'tells each texture of a failure, and asks again for the next', () => {

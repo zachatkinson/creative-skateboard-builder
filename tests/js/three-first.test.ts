@@ -270,6 +270,98 @@ describe( 'the board opening in 3D', () => {
 		expect( opened.open ).toHaveBeenCalledTimes( 1 );
 	} );
 
+	it( 'opens again on the next view with a scene where it stopped on an error while drawing, there being no View in 3D (#269)', async () => {
+		vi.spyOn( console, 'warn' ).mockImplementation( () => undefined );
+		page();
+		drawn.show.mockImplementationOnce( () => {
+			throw new ReferenceError(
+				"Cannot access 'i' before initialization"
+			);
+		} );
+		callbacks.scene();
+		idle.mock.calls[ 0 ]![ 0 ]();
+		await settled();
+		expect( state.three.failed ).toBe( true );
+		state.view = { ...state.view, scene: scene() };
+		callbacks.scene();
+		idle.mock.calls.at( -1 )![ 0 ]();
+		await settled();
+		expect( opened.open ).toHaveBeenCalledTimes( 2 );
+		expect( state.three ).toMatchObject( { open: true, failed: false } );
+	} );
+
+	it( 'opens again once the browser restores a lost context, as a lost canvas can draw nothing till then (#269)', async () => {
+		vi.spyOn( console, 'warn' ).mockImplementation( () => undefined );
+		const canvas = page();
+		callbacks.scene();
+		idle.mock.calls[ 0 ]![ 0 ]();
+		await settled();
+		const { failed } = opened.open.mock.calls[ 0 ]![ 0 ] as {
+			failed: ( why: unknown ) => void;
+		};
+		failed( new Event( 'webglcontextlost' ) );
+		expect( state.three ).toMatchObject( { open: false, failed: true } );
+		// Not on the next view while the canvas is still lost: that open would fail as no WebGL, and stay.
+		callbacks.scene();
+		for ( const [ go ] of idle.mock.calls.slice( 1 ) ) {
+			go();
+		}
+		await settled();
+		expect( opened.open ).toHaveBeenCalledTimes( 1 );
+		idle.mockClear();
+		canvas.dispatchEvent( new Event( 'webglcontextrestored' ) );
+		idle.mock.calls[ 0 ]![ 0 ]();
+		await settled();
+		expect( opened.open ).toHaveBeenCalledTimes( 2 );
+		expect( state.three ).toMatchObject( { open: true, failed: false } );
+		// The listener went with the restore it waited for: another asks nothing.
+		idle.mockClear();
+		canvas.dispatchEvent( new Event( 'webglcontextrestored' ) );
+		expect( idle ).not.toHaveBeenCalled();
+	} );
+
+	it( 'keeps the board on a restored context where it fell back for want of WebGL, which a restore does not give (#269)', async () => {
+		vi.spyOn( console, 'warn' ).mockImplementation( () => undefined );
+		const canvas = page();
+		opened.open.mockImplementationOnce( () => {
+			throw new Error( 'no WebGL' );
+		} );
+		callbacks.scene();
+		idle.mock.calls[ 0 ]![ 0 ]();
+		await settled();
+		expect( state.three.failed ).toBe( true );
+		idle.mockClear();
+		canvas.dispatchEvent( new Event( 'webglcontextrestored' ) );
+		expect( idle ).not.toHaveBeenCalled();
+		callbacks.scene();
+		idle.mock.calls.at( -1 )![ 0 ]();
+		await settled();
+		expect( opened.open ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	it( 'opens nothing on a restored context where the view is shown with both views, or a scene is gone (#269)', async () => {
+		vi.spyOn( console, 'warn' ).mockImplementation( () => undefined );
+		const canvas = page();
+		callbacks.scene();
+		idle.mock.calls[ 0 ]![ 0 ]();
+		await settled();
+		const { failed } = opened.open.mock.calls[ 0 ]![ 0 ] as {
+			failed: ( why: unknown ) => void;
+		};
+		failed( new Event( 'webglcontextlost' ) );
+		state.view = { ...state.view, scene: null };
+		idle.mockClear();
+		canvas.dispatchEvent( new Event( 'webglcontextrestored' ) );
+		expect( idle ).not.toHaveBeenCalled();
+		state.view = {
+			...state.view,
+			scene: scene(),
+			three: { shown: true, first: false, opens: 'reset' },
+		};
+		canvas.dispatchEvent( new Event( 'webglcontextrestored' ) );
+		expect( idle ).not.toHaveBeenCalled();
+	} );
+
 	it( 'gives focus in the view to the picture once it fails, there being no View in 3D', async () => {
 		vi.useFakeTimers( { toFake: [ 'requestAnimationFrame' ] } );
 		vi.spyOn( console, 'warn' ).mockImplementation( () => undefined );

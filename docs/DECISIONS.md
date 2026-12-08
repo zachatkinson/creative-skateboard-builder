@@ -942,6 +942,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2175 · #229: the update test's WP-CLI answers drop the lines WP-CLI's own deprecation leaves blank · 2026-12-07](#d-2175--229-the-update-tests-wp-cli-answers-drop-the-lines-wp-clis-own-deprecation-leaves-blank--2026-12-07)
 - [D-2176 · GD is asked for bicubic only where it is PHP's bundled GD: a system libgd 2.3.3's bicubic reads past its buffers · 2026-12-07](#d-2176--gd-is-asked-for-bicubic-only-where-it-is-phps-bundled-gd-a-system-libgd-233s-bicubic-reads-past-its-buffers--2026-12-07)
 - [D-2177 · The update asks the old release's state route only of the kits that release reads, not of every kit product · 2026-12-07](#d-2177--the-update-asks-the-old-releases-state-route-only-of-the-kits-that-release-reads-not-of-every-kit-product--2026-12-07)
+- [D-2178 · Where the board opens in 3D, a view that stopped on an error or a lost context opens again on the next view; a loaded image is handed over after the call · 2026-12-07](#d-2178--where-the-board-opens-in-3d-a-view-that-stopped-on-an-error-or-a-lost-context-opens-again-on-the-next-view-a-loaded-image-is-handed-over-after-the-call--2026-12-07)
 - [D-2182 · The zip lifecycle tries a PHP 7.4 run again where Docker itself failed, with exit code 125 (#263) · 2026-12-07](#d-2182--the-zip-lifecycle-tries-a-php-74-run-again-where-docker-itself-failed-with-exit-code-125-263--2026-12-07)
 - [D-2183 · A browser test's command that a signal ended says which signal, and is not tried again (#248) · 2026-12-07](#d-2183--a-browser-tests-command-that-a-signal-ended-says-which-signal-and-is-not-tried-again-248--2026-12-07)
 - [D-2184 · A test's theme header is drawn before the shift watcher starts (#246) · 2026-12-07](#d-2184--a-tests-theme-header-is-drawn-before-the-shift-watcher-starts-246--2026-12-07)
@@ -19052,6 +19053,22 @@ On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. T
 **Decision.** The loop asks the state route of the published kits the old release reads, listed by `tools/upgrade/seed.php kit-ids` through the release's own `Kits::kit()`, as its `kits` count already reads them. A kit the old release reads and cannot answer for still fails the run, and so does a list that can't be made or is empty.
 
 **Tests.** ShellCheck and `php -l`; the #266 lane's run on lane 3 with kit 180 in place, red before and green after.
+
+**Status:** Accepted.
+
+### D-2178 · Where the board opens in 3D, a view that stopped on an error or a lost context opens again on the next view; a loaded image is handed over after the call · 2026-12-07
+
+**Context.** Zach, on the demo (1.8.0), with Board view on the 3D view: swapping wheels back and forth, and once at the grip step, left the 2D picture with no way back (#269). Reproduced: back to a wheel already shown, the view stopped with "ReferenceError: Cannot access 'i' before initialization". PERF-4's shared loader (D-2012) called `arrived` inside `needs.texture()` when the address was already loaded, and the assembly's callback reads the `texture` that call returns, still uninitialised. `fell()` then set `failed`, which `soon()` never opens again, and a kit that opens in 3D has no View in 3D. Zach: "this behavior is probably smart for 2d and 3d mode, but if an admin wants 3d only it shouldnt fall back".
+
+**Decision.**
+
+- **The loader** hands an image already loaded over in a microtask, once the call has returned, as a fresh load is.
+- **Where the board opens in 3D,** a view that fell back on an error opens again on the next view with a scene, through `soon()`. The next view asks, not the fall, so a view that fails each time does so once a shopper's change, never in a loop.
+- **A lost context** opens again once the browser gives it back (`webglcontextrestored`, which the stage asks for), by itself, with no pick to wait for. Until then the canvas draws nothing, and an open on it fails as no WebGL: the browser run showed it, where the first version, opening on the next view, left the board flat.
+- **The board stays** where the browser has no WebGL 2, or its script didn't load: browsers keep a failed module load, so asking again fails again.
+- **A kit with both views** is unchanged: View in 3D is its way back.
+
+**Tests.** Vitest: three-images.test.ts (red: "Cannot access 'late' before initialization"), and four cases in three-first.test.ts (an error reopens on the next view; a lost context waits for its restore, then reopens; a second restore and a no-WebGL fall ask nothing). Browser: board-view.spec.ts loses the context on purpose, restores it, then picks wheels and goes back, on Chromium, WebKit and Firefox at desktop and Chromium at phone width; red with the restore handling out ("open again once the context is back": hidden). StrykerJS: 100 % on three-view.ts (158 mutants, two optional chains marked equivalent with their reason) and images.ts. The test shop's pinned scene asks for no image twice, so the loader's crash is held by its Vitest case, which throws the demo's own error.
 
 **Status:** Accepted.
 
