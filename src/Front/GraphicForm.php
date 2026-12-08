@@ -51,6 +51,34 @@ final class GraphicForm implements Hookable {
 	public const string FILE = 'cbuild_graphic_file';
 
 	/**
+	 * The field naming the address the form comes back to.
+	 *
+	 * @since 1.9.0
+	 */
+	public const string BACK = 'cbuild_graphic_back';
+
+	/**
+	 * The kit's field.
+	 *
+	 * @since 1.9.0
+	 */
+	public const string KIT = 'cbuild_graphic_kit';
+
+	/**
+	 * The deck's field, on the upload.
+	 *
+	 * @since 1.9.0
+	 */
+	public const string DECK = 'cbuild_graphic_deck';
+
+	/**
+	 * The nonce's field, WordPress's own.
+	 *
+	 * @since 1.9.0
+	 */
+	public const string NONCE = '_wpnonce';
+
+	/**
 	 * The code a form past the rate limit comes back with.
 	 *
 	 * @since 1.9.0
@@ -100,9 +128,9 @@ final class GraphicForm implements Hookable {
 		}
 		$back = wp_validate_redirect( self::address(), home_url( '/' ) );
 		$ask  = sanitize_key( self::posted( self::ASK ) );
-		$kit  = absint( self::posted( 'cbuild_graphic_kit' ) );
-		$deck = absint( self::posted( 'cbuild_graphic_deck' ) );
-		$sent = self::posted( '_wpnonce' );
+		$kit  = absint( self::posted( self::KIT ) );
+		$deck = absint( self::posted( self::DECK ) );
+		$sent = self::posted( self::NONCE );
 		if ( false === wp_verify_nonce( $sent, GraphicAnswers::NONCE ) ) {
 			// Stale, not a lost session: the page was open too long, or the shopper signed in or out (audit #11, D-2229).
 			return add_query_arg( GraphicView::SAID, GraphicAnswers::STALE, $back );
@@ -154,6 +182,6 @@ final class GraphicForm implements Hookable {
 	 */
 	private static function address(): string {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- the nonce is checked in taken(), before anything is done.
-		return isset( $_POST['cbuild_graphic_back'] ) && is_string( $_POST['cbuild_graphic_back'] ) ? esc_url_raw( wp_unslash( $_POST['cbuild_graphic_back'] ) ) : '';
+		return isset( $_POST[ self::BACK ] ) && is_string( $_POST[ self::BACK ] ) ? esc_url_raw( wp_unslash( $_POST[ self::BACK ] ) ) : '';
 	}
 }

@@ -205,7 +205,8 @@ final class ArtView {
 		$art    = array( $x - intdiv( $width, 2 ), $y - intdiv( $height, 2 ), $width, $height );
 		$turned = sprintf( 'rotate:%ddeg', $turn );
 		return array(
-			'frame'   => sprintf( 'aspect-ratio:%1$d/%2$d;inline-size:min(100%%,calc(70vh*%1$d/%2$d))', $frame[0], $frame[1] ),
+			// As tall as the room the stylesheet gives the editor beside its controls (D-2251).
+			'frame'   => sprintf( 'aspect-ratio:%1$d/%2$d;inline-size:calc(var(--cbuild-graphic-room,70vh)*%1$d/%2$d)', $frame[0], $frame[1] ),
 			'outside' => self::box( $frame, $art ) . ';' . $turned,
 			'bleed'   => self::outline( $frame, $bleed ),
 			'art'     => self::box( array( $bleed->width, $bleed->length ), $art ) . ';' . $turned,

@@ -139,7 +139,7 @@ final class PlacementRouteTest extends CartTestCase {
 		// The same numbers the editor's script draws a move with (tests/js/graphic-place.test.ts), in shares of the frame.
 		self::assertSame( '--cbuild-layer-x:6.4103%;--cbuild-layer-y:1.8797%;--cbuild-layer-width:87.1795%;--cbuild-layer-height:96.2406%;rotate:0deg', $view['styles']['outside'] );
 		self::assertSame( '--cbuild-layer-x:1.4286%;--cbuild-layer-y:0.3876%;--cbuild-layer-width:97.1429%;--cbuild-layer-height:99.2248%;rotate:0deg', $view['styles']['art'] );
-		self::assertSame( 'aspect-ratio:247650/844550;inline-size:min(100%,calc(70vh*247650/844550))', $view['styles']['frame'] );
+		self::assertSame( 'aspect-ratio:247650/844550;inline-size:calc(var(--cbuild-graphic-room,70vh)*247650/844550)', $view['styles']['frame'] );
 		self::assertStringEndsWith( ';border-radius:50%/13.2812%', $view['styles']['cut'], 'the ends rounded by half the width' );
 		self::assertCount( 8, $view['styles']['holes'] );
 		self::assertSame( rest_url( 'cbuild/v1/graphics/' . self::TOKEN ), rawurldecode( (string) remove_query_arg( '_wpnonce', $view['src'] ) ) );

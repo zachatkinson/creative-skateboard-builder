@@ -7003,24 +7003,20 @@ msgid "Place your graphic. Arrow keys move it, plus and minus scale it, and [ an
 msgstr "Placez votre graphique. Les flèches le déplacent, plus et moins changent sa taille, et [ et ] le tournent de 1°."
 
 #: templates/builder/graphic.php:71
-msgctxt "move the graphic on the deck"
-msgid "Move up"
-msgstr "Déplacer vers le haut"
+msgid "Move graphic up"
+msgstr "Déplacer l’image vers le haut"
 
 #: templates/builder/graphic.php:72
-msgctxt "move the graphic on the deck"
-msgid "Move down"
-msgstr "Déplacer vers le bas"
+msgid "Move graphic down"
+msgstr "Déplacer l’image vers le bas"
 
 #: templates/builder/graphic.php:73
-msgctxt "move the graphic on the deck"
-msgid "Move left"
-msgstr "Déplacer à gauche"
+msgid "Move graphic left"
+msgstr "Déplacer l’image à gauche"
 
 #: templates/builder/graphic.php:74
-msgctxt "move the graphic on the deck"
-msgid "Move right"
-msgstr "Déplacer à droite"
+msgid "Move graphic right"
+msgstr "Déplacer l’image à droite"
 
 #: templates/builder/graphic.php:77
 msgid "Larger"

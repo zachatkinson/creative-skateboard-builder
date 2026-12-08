@@ -309,6 +309,7 @@
         "--cbuild-focus-ring",
         "--cbuild-gap",
         "--cbuild-gap-small",
+        "--cbuild-graphic-room",
         "--cbuild-grip-size",
         "--cbuild-ground",
         "--cbuild-gutter-end",

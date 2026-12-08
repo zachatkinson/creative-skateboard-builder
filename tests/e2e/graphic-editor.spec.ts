@@ -31,6 +31,15 @@ const IMAGE = path.join(
 	'plain.png'
 );
 
+/** A tall image, 30 by 110: turned 90°, it is wider than the deck. */
+const TALL = path.join(
+	process.cwd(),
+	'tests',
+	'Fixtures',
+	'graphics',
+	'tall.png'
+);
+
 /**
  * The kit's page on the deck step, the 8.0 in deck picked, which takes a graphic.
  */
@@ -50,10 +59,11 @@ const deckStep = (): string => {
  *
  * @param page     The page.
  * @param scripted Whether the page runs the script, which places the upload by Fit to deck through the route.
+ * @param image    The image's file.
  */
-async function upload( page: Page, scripted = true ) {
+async function upload( page: Page, scripted = true, image = IMAGE ) {
 	const editor = page.locator( '#cbuild-graphic' );
-	await editor.locator( 'input[type=file]' ).setInputFiles( IMAGE );
+	await editor.locator( 'input[type=file]' ).setInputFiles( image );
 	// With the script, the upload is placed by Fit to deck: the editor is the new graphic's once that is answered.
 	const fitted = scripted
 		? page.waitForResponse(
@@ -122,7 +132,7 @@ test.describe( 'the graphic editor', () => {
 				'PUT' === answer.request().method()
 		);
 		const up = page.getByRole( 'button', {
-			name: /^(Move up|Déplacer vers le haut)$/,
+			name: /^(Move graphic up|Déplacer l’image vers le haut)$/,
 		} );
 		await up.click();
 		// WebKit leaves a clicked button unfocused, as Safari does; a keyboard user is on one by Tab.
@@ -165,7 +175,7 @@ test.describe( 'the graphic editor', () => {
 		// Reset was scrolled into view to be clicked, which can leave the top row under the stage that sticks on a
 		// phone. Focus moved there is kept clear of the stage by the page's scroll padding (WCAG 2.4.11, D-2239).
 		const down = page.getByRole( 'button', {
-			name: /^(Move down|Déplacer vers le bas)$/,
+			name: /^(Move graphic down|Déplacer l’image vers le bas)$/,
 		} );
 		await down.focus();
 		const clear = await down.evaluate( ( button ) => {
@@ -195,6 +205,162 @@ test.describe( 'the graphic editor', () => {
 			'the editor with the graphic filled',
 			'#cbuild-graphic'
 		);
+	} );
+
+	test( 'keeps a turned graphic inside the deck, the deck beside its controls on one screen, and moves it as the board does on every page (D-4, D-5)', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip(
+			false === javaScriptEnabled,
+			'The controls need the script; the no-js test covers the form.'
+		);
+		await upload( page, true, TALL );
+		const answered = () =>
+			page.waitForResponse(
+				( answer ) =>
+					answer.url().includes( '/placement' ) &&
+					'PUT' === answer.request().method()
+			);
+		let kept = answered();
+		await page
+			.getByRole( 'button', {
+				name: /^(Turn right 90°|Tourner à droite de 90°)$/,
+			} )
+			.click();
+		expect( ( await kept ).status() ).toBe( 200 );
+		await expect( page.locator( '.cbuild-graphic__art' ) ).toHaveAttribute(
+			'style',
+			/rotate: ?90deg/
+		);
+		// What lies past the deck's frame is not drawn: the page never scrolls sideways (WCAG 1.4.10).
+		expect(
+			await page.evaluate(
+				() =>
+					document.documentElement.scrollWidth -
+					document.documentElement.clientWidth
+			),
+			'the page scrolls sideways'
+		).toBeLessThanOrEqual( 0 );
+		// Nor beside the deck: the turned graphic, wider than the deck's frame, is cut at the frame's edges.
+		const beside = await page.evaluate( () => {
+			document
+				.querySelector( '.cbuild-graphic__deck' )
+				?.scrollIntoView( { block: 'center' } );
+			const deck = document
+				.querySelector( '.cbuild-graphic__deck' )
+				?.getBoundingClientRect();
+			const ghost = document
+				.querySelector( '.cbuild-graphic__outside' )
+				?.getBoundingClientRect();
+			const y = ( ghost?.top ?? 0 ) + ( ghost?.height ?? 0 ) / 2;
+			return [ ( deck?.left ?? 0 ) - 4, ( deck?.right ?? 0 ) + 4 ].map(
+				( x ) =>
+					!! document
+						.elementFromPoint( x, y )
+						?.closest( '.cbuild-graphic__deck' )
+			);
+		} );
+		expect( beside, 'the graphic drawn beside the deck' ).toEqual( [
+			false,
+			false,
+		] );
+		// Moved left, the graphic is left of the deck's middle, on a right-to-left page too: the editor is a picture of
+		// the deck, as the board, the 3D view and the print are, and never mirrored (D-203).
+		kept = answered();
+		const left = page.getByRole( 'button', {
+			name: /^(Move graphic left|Déplacer l’image à gauche)$/,
+		} );
+		for ( let press = 0; press < 4; press++ ) {
+			await left.click();
+		}
+		expect( ( await kept ).status() ).toBe( 200 );
+		const sides = await page.evaluate( () => {
+			const middle = ( selector: string ) => {
+				const box = document
+					.querySelector( selector )
+					?.getBoundingClientRect();
+				return ( box?.left ?? 0 ) + ( box?.width ?? 0 ) / 2;
+			};
+			return {
+				art: middle( '.cbuild-graphic__art' ),
+				deck: middle( '.cbuild-graphic__bleed' ),
+			};
+		} );
+		expect( sides.art, 'the graphic, moved left' ).toBeLessThan(
+			sides.deck
+		);
+		// The deck and its first controls fit together in the room between the stage that sticks on a phone and the
+		// bar: each press is seen as it is made.
+		const room = await page.evaluate( () => {
+			const box = ( selector: string ) =>
+				document.querySelector( selector )?.getBoundingClientRect();
+			const fixed = ( selector: string ) => {
+				const element = document.querySelector( selector );
+				return (
+					null !== element &&
+					'sticky' === getComputedStyle( element ).position
+				);
+			};
+			const deck = box( '.cbuild-graphic__deck' );
+			const row = box( '.cbuild-graphic__row' );
+			const stage = fixed( '.cbuild__stage' )
+				? ( box( '.cbuild__stage' )?.height ?? 0 )
+				: 0;
+			const bar = fixed( '.cbuild-bar' )
+				? ( box( '.cbuild-bar' )?.height ?? 0 )
+				: 0;
+			const top = Math.min( deck?.top ?? 0, row?.top ?? 0 );
+			const bottom = Math.max( deck?.bottom ?? 0, row?.bottom ?? 0 );
+			return {
+				needed: bottom - top,
+				left: window.innerHeight - stage - bar,
+			};
+		} );
+		expect(
+			room.needed,
+			'the deck and its first controls, together'
+		).toBeLessThanOrEqual( room.left );
+	} );
+
+	// The 1.9.0 audit's UX-6 (D-2256): with the 3D view open beside the editor, its pan buttons and the editor's move
+	// buttons are told apart by their names, so a screen reader's list of buttons holds each once.
+	test( "names its move buttons apart from the 3D view's", async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip(
+			false === javaScriptEnabled,
+			'The 3D view needs the script.'
+		);
+		await upload( page );
+		const open = page.getByRole( 'button', {
+			name: /^(View in 3D|Voir en 3D)$/,
+		} );
+		if ( await open.isVisible() ) {
+			await open.click();
+		}
+		await expect( page.locator( '.cbuild-3d__canvas' ) ).toBeVisible();
+		// Each move button's name, against every button the builder shows.
+		const twice = await page.evaluate( () => {
+			const named = ( button: Element ) =>
+				button.textContent?.replace( /\s+/g, ' ' ).trim() ?? '';
+			const shown = [
+				...document.querySelectorAll( '.cbuild button' ),
+			].filter( ( button ) => ( button as HTMLElement ).offsetParent );
+			return [
+				...document.querySelectorAll(
+					'.cbuild-graphic__controls button[data-move]'
+				),
+			]
+				.map( named )
+				.filter(
+					( name ) =>
+						shown.filter( ( button ) => named( button ) === name )
+							.length > 1
+				);
+		} );
+		expect( twice, 'names two buttons share' ).toEqual( [] );
 	} );
 
 	test( 'drags the graphic with a pointer, after the keys', async ( {
@@ -365,6 +531,42 @@ test.describe( 'the graphic editor', () => {
 		await expect( page.locator( '#cbuild-graphic' ) ).toContainText(
 			/can't take orders for your own graphic yet|ne peut pas encore/
 		);
+	} );
+
+	// The 1.9.0 audit's COH-D-4: a theme's rules for a bare heading's margins and a bare list, after every stylesheet,
+	// at a class and an element (the hostile theme fixture, D-416), leave the editor's heading and legend unspaced.
+	test( "keeps its heading's margins and its legend against a theme's rules for a bare heading and list", async ( {
+		page,
+		context,
+		baseURL,
+	} ) => {
+		await context.addCookies( [
+			{ name: 'cbuild_e2e_hostile', value: '1', url: baseURL ?? '' },
+		] );
+		await page.goto( deckStep() );
+		await expect( page.locator( 'body.cbuild-e2e-hostile' ) ).toHaveCount(
+			1
+		);
+		const heading = await page
+			.locator( '.cbuild-graphic__heading' )
+			.evaluate( ( shown ) => {
+				const own = getComputedStyle( shown );
+				return [ own.marginTop, own.marginBottom ];
+			} );
+		expect( heading ).toEqual( [ '0px', '0px' ] );
+		const legend = await page
+			.locator( '.cbuild-graphic__legend' )
+			.evaluate( ( shown ) => {
+				const own = getComputedStyle( shown );
+				return [
+					own.marginTop,
+					own.marginBottom,
+					own.paddingInlineStart,
+					own.marginInlineStart,
+					own.listStyleType,
+				];
+			} );
+		expect( legend ).toEqual( [ '0px', '0px', '0px', '0px', 'none' ] );
 	} );
 
 	// Spec review B1 (D-2227): the rights line stands beside the upload button, read with the file field.

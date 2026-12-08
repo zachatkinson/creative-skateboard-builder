@@ -19644,3 +19644,39 @@ No rule is left out and the plugin is unchanged.
 **Why not a board with a made-up deck layer:** the board's layers are placed from the kit's layout and layer images; a deck with none has no layout box to place, and the photo's place already has the board's size on every step and on the phone's sticky stage.
 
 **Status:** Accepted.
+
+### D-2251 · The graphic editor's deck stands beside its controls, as tall as the room the stage and bar leave, clipped at its frame and never mirrored · 2026-12-08
+
+**What happened.** The 1.9.0 release audit found four faults in the editor's layout:
+
+- D-5: the deck was `min(100%, 70vh·w/l)` wide, about 590 px tall on a phone under a 287 px sticky stage and a 103 px bar, with its controls below it, so no press was seen as it was made.
+- D-4: a turned graphic's faint part past the bleed (`.cbuild-graphic__outside`) was not clipped, and at 390 px the page scrolled 76 px sideways (WCAG 1.4.10).
+- COH-D-3: `direction: ltr` and a physical `left` in the stylesheet, which rtlcss turns into `rtl` and `right` (D-203), so a right-to-left page drew the graphic mirrored from the board, the 3D view and the print.
+- COH-D-4: the heading and the legend were reset at no weight, under the builder's own `.cbuild.cbuild :where(h3)` and a theme's bare list (D-321, D-419).
+
+**Decision.**
+
+- The deck is tall and narrow, so it stands in a column of its own with everything else beside it: the controls first, then the resolution and safe-area lines, the legend, Remove graphic and the held line (`.cbuild-graphic__side`). Its height is `--cbuild-graphic-room`: the window less the sticky stage's foot and the bar (`--cbuild-stage-size`, `--cbuild-bar-size`, which `clearance.ts` keeps) and two gaps, at most 70vh and at least 12rem; the frame's style gives the width from it. On a 390 by 844 phone the deck and the first controls fit together in the 450 px left.
+- The deck clips what lies past its frame (`overflow: clip`).
+- The deck's template gives it `dir="ltr"`, as the board's does, and its pieces are placed by `inset-inline-start`.
+- The heading's reset is at the builder's weight, the legend joins `_base.scss`'s list of the builder's lists, and the partial uses the tokens.
+
+**Tests.** graphic-editor.spec.ts "keeps a turned graphic inside the deck, the deck beside its controls on one screen…" on a tall fixture (`tests/Fixtures/graphics/tall.png`, 30 by 110), in every project; "keeps its heading and legend against a theme's rules…", with the hostile fixture given Storefront's bare list and heading size.
+
+**Status:** Accepted.
+
+### D-2255 · The editor's plain forms name their fields by GraphicForm's constants, and Remove graphic drops an unstyled class · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (COH-D-2, minor) found `graphic.php` naming the forms' fields in its own words, and `GraphicForm` reading three of them by literals, with constants for two (`ASK`, `FILE`). Today they agree; a rename on one side would break the form without the script silently. COH-D-17 found `cbuild-button--quiet` on Remove graphic, a modifier no stylesheet defines.
+
+**Decision.** `GraphicForm` gains `BACK`, `KIT`, `DECK` and `NONCE` (WordPress's `_wpnonce`), the template names every field by the six constants, and the handler reads every field by them; `GraphicFormFieldsTest` holds both files to it. `carry.php` draws its fields from a list in the state; the editor's are fixed names bound to the view's values, so the constants serve and the view's shape is unchanged. Remove graphic is a plain `cbuild-button`, as it was drawn.
+
+**Status:** Accepted.
+
+### D-2256 · The editor's move buttons are "Move graphic up", "down", "left" and "right" · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (UX-6, with the walkthrough's D-17) found the editor's Move up, down, left and right named as the 3D view's pan buttons on the same page, so a screen reader's list of buttons held each name twice (AUDIT §5, P11, W8); the walkthrough's own script pressed the wrong one.
+
+**Decision.** The editor's are "Move graphic up" and so on (« Déplacer l’image vers le haut » and so on, « image » as UX-8's glossary has it), with no context, as the words now say what moves. The 3D view's keep theirs. graphic-editor.spec.ts "names its move buttons apart from the 3D view's" opens the 3D view beside the editor and finds no move button's name on two buttons.
+
+**Status:** Accepted.
