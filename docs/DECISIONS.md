@@ -19728,3 +19728,13 @@ No rule is left out and the plugin is unchanged.
 **Tests.** `PolicyTextTest::test_the_policy_says_the_shops_own_retention_periods` (1 day and 400 days) and `PrivacyTest::test_the_policy_text_says_what_is_kept_and_for_how_long`. Red: "Failed asserting that '…deleted 7 days … The shop may set other periods. …' contains '…deleted 1 day …'" (`PolicyTextTest.php:58`). Break: the unordered count written back as 7, the same line fails.
 
 **Status:** Accepted.
+
+### D-2279 · Site Health's Info tab lists the graphics' settings and My builds' address · 2026-12-08
+
+**Context.** The 1.9.0 release audit's UPD-10. The Info tab listed the 0.4.0 settings and nothing of 1.9.0: not the seven `graphic_*` limits and periods nor `cbuild_my_builds_endpoint`, so a support request's copied report said nothing of why an upload was refused or where My builds went.
+
+**Decision.** `SiteInfo` adds, after the build settings, the seven `graphic_*` settings as saved (read through `UploadLimits::read()` and `GraphicRetention::read()`, so a value out of range shows as the plugin uses it; bytes and pixels in MB and megapixels) and My builds' endpoint (`MyBuildsAddress::slug()`), each under its own key. The values are the saved settings, not what `cbuild_graphic_limits` or the memory's room narrow them to: the tab says what the shop set. `SiteInfo` shipped in 1.7.0, so it reads the option itself and takes no collaborator (D-1351). None is about a person.
+
+**Tests.** `SiteHealthTest::test_the_info_tab_lists_the_versions_and_settings_and_nothing_private` (keys, defaults, labels, and the shop's own values). Red: "Failed asserting that two arrays are identical." (`SiteHealthTest.php:576`); break: the fields left out, the same line fails.
+
+**Status:** Accepted.

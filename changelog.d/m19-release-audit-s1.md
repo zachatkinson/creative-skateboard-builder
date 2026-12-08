@@ -12,3 +12,4 @@
 - A failed run of the graphics' daily retention is logged, by what it threw, and counted by Site Health's background jobs test, which counted the builder's own group alone (UPD-2, D-2276).
 - An upload the site itself can't keep (no uploads folder, no image editor for the type, no record kept) is refused as `cbuild_graphic_unavailable` (503), "This shop can't take graphics right now. Try again later.", not as an image the shopper should save again (UPD-6, D-2277).
 - The suggested privacy policy text says the shop's own retention periods for shoppers' images, not 7 and 90 days whatever the settings (NEW-1, D-2278).
+- Site Health's Info tab lists the seven graphics settings and the My builds endpoint, so a copied report says what the shop set (UPD-10, D-2279).

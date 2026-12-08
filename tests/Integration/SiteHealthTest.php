@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Support\MyBuildsAddress;
 use CreativeBranding\SkateboardBuilder\Port\Upkeep;
 use CreativeBranding\SkateboardBuilder\Port\ImportExpiry;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
@@ -572,7 +573,18 @@ final class SiteHealthTest extends IntegrationTestCase {
 		$section = $info['creative-skateboard-builder'];
 		self::assertSame( 'Creative Skateboard Builder', $section['label'] );
 		self::assertArrayNotHasKey( 'private', $section );
-		self::assertSame( array( 'version', 'schema', 'order', 'mapping', 'discount', 'coupons', 'rate', 'proxy', 'assembly', 'index', 'failedJobs' ), array_keys( $section['fields'] ) );
+		self::assertSame( array( 'version', 'schema', 'order', 'mapping', 'discount', 'coupons', 'rate', 'proxy', 'assembly', 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_hourly', 'graphic_site_count', 'graphic_unordered_days', 'graphic_ordered_days', 'myBuilds', 'index', 'failedJobs' ), array_keys( $section['fields'] ) );
+		// The release audit's UPD-10 (D-2279): the graphics' seven settings and My builds' address, at their defaults.
+		self::assertSame(
+			array( 10, 30, 5, 30, 200, 7, 90, 'my-builds' ),
+			array_map( static fn( string $key ): mixed => $section['fields'][ $key ]['value'], array( 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_hourly', 'graphic_site_count', 'graphic_unordered_days', 'graphic_ordered_days', 'myBuilds' ) )
+		);
+		self::assertSame( 'Largest file (MB)', $section['fields']['graphic_megabytes']['label'] );
+		self::assertSame( 'My builds endpoint', $section['fields']['myBuilds']['label'] );
+		update_option( Options::SETTINGS, array( 'graphic_megabytes' => 12, 'graphic_ordered_days' => 400 ) );
+		update_option( MyBuildsAddress::OPTION, 'Saved Boards' );
+		$fields = ( (array) apply_filters( 'debug_information', array() ) )['creative-skateboard-builder']['fields'];
+		self::assertSame( array( 12, 400, 'saved-boards' ), array( $fields['graphic_megabytes']['value'], $fields['graphic_ordered_days']['value'], $fields['myBuilds']['value'] ), 'the shop\'s own' );
 		// Issue #29: the five settings of 0.4.0, at their defaults.
 		self::assertSame( '0', $section['fields']['discount']['value'] );
 		self::assertSame( array( 'The kit alone', 'kit' ), array( $section['fields']['coupons']['value'], $section['fields']['coupons']['debug'] ) );

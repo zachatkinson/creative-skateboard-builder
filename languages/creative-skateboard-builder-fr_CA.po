@@ -7323,3 +7323,15 @@ msgstr[1] "Une image qui fait partie d’une commande est conservée avec la com
 #: src/Privacy/PrivacyHooks.php
 msgid "Your images are included when you ask us for a copy of your personal data; those no order holds are deleted when you ask us to erase it or when your account is deleted."
 msgstr "Vos images sont incluses lorsque vous nous demandez une copie de vos données personnelles ; celles qui ne font partie d’aucune commande sont supprimées lorsque vous nous demandez de les effacer ou lorsque votre compte est supprimé."
+
+#: src/Health/SiteInfo.php
+msgid "Largest file (MB)"
+msgstr "Fichier le plus lourd (Mo)"
+
+#: src/Health/SiteInfo.php
+msgid "Most pixels (megapixels)"
+msgstr "Nombre maximal de pixels (mégapixels)"
+
+#: src/Health/SiteInfo.php
+msgid "My builds endpoint"
+msgstr "Point de terminaison de Mes montages"
