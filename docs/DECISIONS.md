@@ -19793,3 +19793,13 @@ Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interp
 **Tests.** focus.spec's "The step's heading, given focus by Next" › "is ringed after Enter on Next, and not after a click on it", Chromium and Firefox at a desktop width. Owed to a lane; its break is the `:focus` rule raised over the ring.
 
 **Status:** Accepted.
+
+### D-2420 · The filters' open drawer and its hidden heading sit under one feature query; D-170 corrected · 2026-12-08
+
+**Context.** The 1.9.0 release audit's second pass, ALL-G-9. D-170 says "a browser without `::details-content` shows the closed drawer, which still works". It doesn't: wider than a phone the drawer's heading, its only handle, is hidden by a rule of its own, so in such a browser the drawer stayed shut and the filters could not be reached.
+
+**Decision.** Both rules, the open content and the hidden heading, sit under `@supports selector(::details-content)` inside the tablet-screen query. A browser without the pseudo-element keeps the drawer, handle and all, at every width; Chromium 131+, Firefox 143+ and Safari 18.4+ have it (MDN, `::details-content`, <https://developer.mozilla.org/en-US/docs/Web/CSS/::details-content>), and an unknown pseudo-element makes `selector()` false (CSS Conditional 4, <https://drafts.csswg.org/css-conditional-4/#support-definition-ext>). D-170's sentence is wrong; this entry stands in its place for that point.
+
+**Tests.** `style-details-content.test.ts` › "opens and loses its heading only where the browser has ::details-content" compiles the stylesheet and finds every drawer rule under the query. Red on the code before: `[":where(.cbuild-filters)::details-content", ".cbuild .cbuild-filters__heading"]` outside it (style-details-content.test.ts:69). The browser tests of the drawer at 390 and 1280 px are unchanged, as every engine in Playwright has the pseudo-element.
+
+**Status:** Accepted.

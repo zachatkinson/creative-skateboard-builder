@@ -15,3 +15,4 @@
 - A moved row's new place is announced in the page's own digits (D-2424).
 - In forced colours a part's rating star shows in the system's text colour, where it was gone (D-2417).
 - While an answer is slow, the total dims to the muted text colour, which stays readable, where it faded to a contrast too low to read (D-2418).
+- In a browser without `::details-content`, the filters' drawer keeps its handle at every width, so the filters can be opened (D-2420).
