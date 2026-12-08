@@ -498,7 +498,7 @@ The board as it's built (P6). It heads every step and the review, and is redrawn
 - the part slides into place in the picture;
 - steps cross over with a view transition where the browser has one.
 
-Each animation lasts 150 to 250 ms, eases out, and moves only `transform` and `opacity`. None blocks a tap or loops. Under reduced motion, nothing moves.
+Each animation takes its time from milestone 11's table, as `motion.ts` has it (280 ms for the deck's settle, 300 for the grip and the total's count, 400 for the turn and the cart, 600 for a changed part's outline, 180 to 240 for the rest), and anything the table doesn't name 150 to 250 ms; each eases out and moves only `transform` and `opacity` (D-305, D-306, D-329). None blocks a tap or loops. Under reduced motion nothing moves: each moment is a fade of opacity alone, 150 ms or less (D-256).
 
 **Keyboard and screen readers**, after WAI's multi-page form pattern:
 

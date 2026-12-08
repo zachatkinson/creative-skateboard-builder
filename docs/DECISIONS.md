@@ -5475,7 +5475,7 @@ M11's interim audit, two of its should-fixes.
 
 AUDIT.md (Motion) and SPEC.md (Quality bar) still give 150 to 250 ms for the builder's motion, from before milestone 11. SPEC-CONFIGURATOR's table for M11, which this milestone builds to, gives 280 ms for the deck's settle, 300 ms for the grip and 400 ms for the turn (D-305, D-306). The later, specific table wins, as AUDIT.md's own rule says where two documents differ; D-220's range is read as the default for anything the table doesn't name. Found by M11's interim audit.
 
-**Status:** Accepted; the two documents are Zach's to bring into line, listed in M11's review.
+**Status:** Accepted; the two documents were Zach's to bring into line, listed in M11's review. Zach, 8 Dec: the documents follow the code. AUDIT.md (Motion) and SPEC.md (Quality bar) now give M11's times as `motion.ts` has them, with 150 to 250 ms for anything the table doesn't name, and under reduced motion a fade of 150 ms or less, not nothing (D-256; the 1.9.0 release audit's ALL-H5-5).
 
 ### D-330 · On a phone the rail shows every step in one row: the step shown named, the others numbered · 2026-11-23
 
