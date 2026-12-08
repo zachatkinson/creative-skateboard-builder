@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
+use CreativeBranding\SkateboardBuilder\Domain\Spec\ChartSize;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
@@ -49,10 +50,10 @@ final class InUseWords {
 			return sprintf( __( 'In use: %1$s, from the %2$s attribute.', 'creative-skateboard-builder' ), $value, $label( $reading->ref ) );
 		}
 		if ( Origin::Table === $reading->origin ) {
-			$parts = explode( ':', $reading->ref, 2 );
-			$chart = $tables()[ (int) $parts[0] ]['name'] ?? $parts[0];
+			$named = ChartSize::read( $reading->ref );
+			$chart = $tables()[ $named['table'] ]['name'] ?? (string) $named['table'];
 			/* translators: 1: a spec's value with its unit, such as 8.5 in. 2: a truck maker's name, such as Independent. 3: a size in the maker's chart, such as 149. */
-			return sprintf( __( 'In use: %1$s, from %2$s\'s chart, size %3$s.', 'creative-skateboard-builder' ), $value, $chart, $parts[1] ?? '' );
+			return sprintf( __( 'In use: %1$s, from %2$s\'s chart, size %3$s.', 'creative-skateboard-builder' ), $value, $chart, $named['size'] );
 		}
 		/* translators: %s: a spec's value with its unit, such as 8.25 in. */
 		return sprintf( __( 'In use: %s, from the parent product.', 'creative-skateboard-builder' ), $value );

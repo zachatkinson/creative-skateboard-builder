@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Domain\Spec\ChartSize;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Reading;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
@@ -105,7 +106,7 @@ final class TableSpecSource implements SpecSource {
 	 * @return list<Reading|Unread>
 	 */
 	private static function readings( ?SpecTable $chart, int $table, string $size ): array {
-		$ref = $table . ':' . $size;
+		$ref = ChartSize::of( $table, $size );
 		if ( null === $chart ) {
 			return array( new Unread( '', (string) $table, Origin::Table, $ref, self::TABLE_MISSING ) );
 		}
