@@ -60,6 +60,18 @@ interface GraphicFiles {
 	public function send( string $file ): bool;
 
 	/**
+	 * The names of the graphics' files last written before a moment, at most so many, in no order: each a token and
+	 * its type's ending, nothing else of the folder's (audit SEC-3, D-2272).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $before The moment, as a UTC timestamp.
+	 * @param int $most   How many at most.
+	 * @return list<string>
+	 */
+	public function older( int $before, int $most ): array;
+
+	/**
 	 * Delete a file, where it is there. Whether it is gone: true where it was not there, false where it is there still,
 	 * as when the host refused to delete it (audit UPD-4, D-2271).
 	 *

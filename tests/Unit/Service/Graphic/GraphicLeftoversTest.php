@@ -1,0 +1,147 @@
+<?php
+/**
+ * GraphicLeftovers, and the retention's sweep of files with no record.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service\Graphic;
+
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
+use CreativeBranding\SkateboardBuilder\Service\GraphicLeftovers;
+use CreativeBranding\SkateboardBuilder\Service\GraphicPurge;
+use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
+use DateTimeImmutable;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Audit SEC-3 and UPD-4 (D-2272): a graphic's file goes whenever its record is deleted, by any path, and the day's
+ * retention deletes the files with no record older than the retention for a graphic no order holds.
+ */
+final class GraphicLeftoversTest extends TestCase {
+
+	private const int DAY = 86400;
+
+	private InMemoryGraphics $graphics;
+
+	private FakeLogger $logger;
+
+	private GraphicLeftovers $leftovers;
+
+	private FakeClock $clock;
+
+	protected function setUp(): void {
+		$this->graphics  = new InMemoryGraphics();
+		$this->logger    = new FakeLogger();
+		$this->leftovers = new GraphicLeftovers( $this->graphics, $this->graphics, $this->logger );
+		$this->clock     = new FakeClock();
+	}
+
+	public function test_a_records_files_of_either_type_go_with_it_and_nothing_else(): void {
+		$token                    = str_repeat( 'a1', 16 );
+		$this->graphics->files    = array(
+			$token . '.png'                 => 'bytes',
+			$token . '.jpg'                 => 'bytes',
+			str_repeat( 'b2', 16 ) . '.png' => 'bytes',
+			'index.php'                     => 'rules',
+		);
+		$this->leftovers->forget( $token );
+		self::assertSame( array( str_repeat( 'b2', 16 ) . '.png', 'index.php' ), array_keys( $this->graphics->files ) );
+		$this->leftovers->forget( 'index' );
+		$this->leftovers->forget( '../' . str_repeat( 'b', 29 ) );
+		self::assertCount( 2, $this->graphics->files, 'a name that is no token is never a path' );
+		self::assertSame( array(), $this->logger->lines );
+	}
+
+	public function test_a_file_that_stays_is_said_once_an_hour(): void {
+		$token                       = str_repeat( 'a1', 16 );
+		$this->graphics->files       = array( $token . '.png' => 'bytes' );
+		$this->graphics->undeletable = array( $token . '.png', $token . '.jpg' );
+		$this->leftovers->forget( $token );
+		self::assertSame(
+			array(
+				array(
+					'level'   => 'error',
+					'message' => 'A shopper\'s graphic\'s file whose record is gone could not be deleted.',
+					'context' => array(),
+				),
+			),
+			$this->logger->lines
+		);
+		self::assertSame( array( 'graphic_file_not_deleted' => true ), $this->logger->keys );
+	}
+
+	public function test_the_sweep_deletes_old_files_with_no_record_alone(): void {
+		$now = $this->clock->timestamp();
+		$this->file( 'aa', $now - 8 * self::DAY );
+		$this->file( 'bb', $now - 8 * self::DAY, true );
+		$this->file( 'cc', $now - 7 * self::DAY );
+		$this->file( 'dd', $now - 6 * self::DAY );
+		$this->graphics->files['index.php'] = 'rules';
+		self::assertSame( 1, $this->leftovers->sweep( $now - 7 * self::DAY ) );
+		self::assertSame( array( $this->fileOf( 'bb' ), $this->fileOf( 'cc' ), $this->fileOf( 'dd' ), 'index.php' ), array_keys( $this->graphics->files ) );
+	}
+
+	public function test_the_sweep_counts_only_the_files_it_deleted(): void {
+		$now = $this->clock->timestamp();
+		$this->file( 'aa', $now - 8 * self::DAY );
+		$this->file( 'bb', $now - 8 * self::DAY );
+		$this->graphics->undeletable = array( $this->fileOf( 'aa' ) );
+		self::assertSame( 1, $this->leftovers->sweep( $now ) );
+		self::assertSame( array( $this->fileOf( 'aa' ) ), array_keys( $this->graphics->files ) );
+		self::assertCount( 1, $this->logger->lines );
+	}
+
+	public function test_the_sweep_reads_as_many_files_as_a_run_reads_graphics(): void {
+		for ( $i = 0; $i < GraphicJobs::BATCH * GraphicJobs::PAGES + 5; ++$i ) {
+			$this->graphics->files[ sprintf( '%032x', $i ) . '.png' ] = 'bytes';
+		}
+		self::assertSame( GraphicJobs::BATCH * GraphicJobs::PAGES, $this->leftovers->sweep( $this->clock->timestamp() ) );
+		self::assertCount( 5, $this->graphics->files, 'the rest the next day' );
+	}
+
+	public function test_the_days_run_sweeps_from_the_shops_retention_and_a_later_run_does_not(): void {
+		$purge                    = new GraphicPurge( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, $this->logger ), $this->clock, new FakeQueue(), $this->leftovers );
+		$this->graphics->settings = array( 'graphic_unordered_days' => 2 );
+		$now                      = $this->clock->timestamp();
+		$this->file( 'aa', $now - 2 * self::DAY - 1 );
+		$this->file( 'bb', $now - 2 * self::DAY );
+		self::assertSame( 0, $purge->run( 5 ), 'a run that goes on from another sweeps nothing' );
+		self::assertCount( 2, $this->graphics->files );
+		self::assertSame( 0, $purge->run( 0 ), 'no graphic deleted: the sweep counts apart' );
+		self::assertSame( array( $this->fileOf( 'bb' ) ), array_keys( $this->graphics->files ) );
+	}
+
+	/**
+	 * A file of the folder, written at a moment, and its record where asked.
+	 *
+	 * @param string $mark   Two hex digits its token repeats.
+	 * @param int    $at     When it was written.
+	 * @param bool   $record Whether it has a record.
+	 */
+	private function file( string $mark, int $at, bool $record = false ): void {
+		$this->graphics->files[ $this->fileOf( $mark ) ]   = 'bytes';
+		$this->graphics->written[ $this->fileOf( $mark ) ] = $at;
+		if ( $record ) {
+			$token                              = str_repeat( $mark, 16 );
+			$this->graphics->records[ $token ] = new Graphic( $token, 'user:1', GraphicType::Png, 10, 10, 5, new DateTimeImmutable( '@' . $at ), 0 );
+		}
+	}
+
+	/**
+	 * The file's name for a mark.
+	 *
+	 * @param string $mark Two hex digits its token repeats.
+	 */
+	private function fileOf( string $mark ): string {
+		return str_repeat( $mark, 16 ) . '.png';
+	}
+}

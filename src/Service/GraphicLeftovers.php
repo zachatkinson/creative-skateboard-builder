@@ -1,0 +1,98 @@
+<?php
+/**
+ * The files of graphics whose records went by another path.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Service;
+
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
+use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
+use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
+use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * A graphic's record can be deleted by a path that is not `GraphicRemoval`'s: WordPress deletes every post an account
+ * wrote when a network's admin deletes it, on each of its sites, whatever the post type says
+ * (wp-admin/includes/ms.php:183-186 in WordPress 7.1.5), where the plugin may not be loaded; and a shop's own code may
+ * call `wp_delete_post()`. So whenever a graphic's post is deleted its file goes with it, by the token, whatever its
+ * type (`forget()`, on `before_delete_post`; the network's must-use file does the same where the plugin is not loaded),
+ * and the daily retention deletes any file of the folder that has no record and is older than the retention for a
+ * graphic no order holds (`sweep()`), for a delete that failed or came before either was there (audit SEC-3, UPD-4,
+ * D-2272).
+ *
+ * @since 1.9.0
+ */
+final class GraphicLeftovers {
+
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param GraphicStore $store  The records.
+	 * @param GraphicFiles $files  The private folder.
+	 * @param Logger       $logger Where a file that could not be deleted is said, once an hour.
+	 */
+	public function __construct( private GraphicStore $store, private GraphicFiles $files, private Logger $logger ) {}
+
+	/**
+	 * Delete a graphic's file, whatever its type, as its record is deleted.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string $token The graphic's token, its post's name.
+	 */
+	public function forget( string $token ): void {
+		if ( ! GraphicToken::is( $token ) ) {
+			return;
+		}
+		foreach ( GraphicToken::files( $token ) as $file ) {
+			$this->deleted( $file );
+		}
+	}
+
+	/**
+	 * Delete the files of the folder last written before a moment that have no record. How many were deleted.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $before The moment, as a UTC timestamp.
+	 */
+	public function sweep( int $before ): int {
+		$names  = $this->files->older( $before, GraphicJobs::BATCH * GraphicJobs::PAGES );
+		$tokens = array();
+		foreach ( $names as $name ) {
+			$tokens[ $name ] = (string) GraphicToken::ofFile( $name );
+		}
+		$recorded = $this->store->recorded( array_values( $tokens ) );
+		$deleted  = 0;
+		foreach ( $tokens as $name => $token ) {
+			if ( ! in_array( $token, $recorded, true ) && $this->deleted( $name ) ) {
+				++$deleted;
+			}
+		}
+		return $deleted;
+	}
+
+	/**
+	 * Delete a file, and say so once an hour where it stays. Whether it is gone.
+	 *
+	 * @param string $file The file's name.
+	 */
+	private function deleted( string $file ): bool {
+		if ( $this->files->delete( $file ) ) {
+			return true;
+		}
+		$this->logger->hourly( 'graphic_file_not_deleted', Logger::ERROR, 'A shopper\'s graphic\'s file whose record is gone could not be deleted.' );
+		return false;
+	}
+}

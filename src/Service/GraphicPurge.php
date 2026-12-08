@@ -26,7 +26,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * holds ends its days after that order is completed, and is kept while it is not. A batch is read, its due graphics
  * deleted, and the next read past the ones it kept, so a delete never moves a page under the read and nothing due waits
  * in memory. A run reads at most `GraphicJobs::PAGES` batches and queues the next run from where it stopped, so a site
- * with many graphics is worked through in steps that each fit a request (audit #5, D-2223).
+ * with many graphics is worked through in steps that each fit a request (audit #5, D-2223). The day's run first deletes
+ * the files with no record older than the retention for a graphic no order holds (`GraphicLeftovers`, D-2272).
  *
  * @since 1.9.0
  */
@@ -37,14 +38,15 @@ final class GraphicPurge {
 	 *
 	 * @since 1.9.0
 	 *
-	 * @param GraphicStore   $store   The records.
-	 * @param GraphicOrders  $orders  The orders that hold them.
-	 * @param GraphicTerms   $terms   The shop's retention.
-	 * @param GraphicRemoval $removal Deletes one.
-	 * @param Clock          $clock   Now.
-	 * @param Queue          $queue   Where the next run goes, where one run did not read them all.
+	 * @param GraphicStore     $store   The records.
+	 * @param GraphicOrders    $orders  The orders that hold them.
+	 * @param GraphicTerms     $terms   The shop's retention.
+	 * @param GraphicRemoval   $removal Deletes one.
+	 * @param Clock            $clock   Now.
+	 * @param Queue            $queue     Where the next run goes, where one run did not read them all.
+	 * @param GraphicLeftovers $leftovers The files whose records went by another path.
 	 */
-	public function __construct( private GraphicStore $store, private GraphicOrders $orders, private GraphicTerms $terms, private GraphicRemoval $removal, private Clock $clock, private Queue $queue ) {}
+	public function __construct( private GraphicStore $store, private GraphicOrders $orders, private GraphicTerms $terms, private GraphicRemoval $removal, private Clock $clock, private Queue $queue, private GraphicLeftovers $leftovers ) {}
 
 	/**
 	 * Delete the graphics that are due, from the one a run stopped at. How many were deleted.
@@ -58,8 +60,11 @@ final class GraphicPurge {
 		$retention = $this->terms->retention();
 		$now       = $this->clock->now();
 		$from      = max( 0, $from );
-		$deleted   = 0;
-		$pages     = 0;
+		if ( 0 === $from ) {
+			$this->leftovers->sweep( $now->getTimestamp() - $retention->unorderedDays * DAY_IN_SECONDS );
+		}
+		$deleted = 0;
+		$pages   = 0;
 		do {
 			$page = $this->store->page( $from, GraphicJobs::BATCH );
 			foreach ( $page as $graphic ) {

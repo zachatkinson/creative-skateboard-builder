@@ -99,6 +99,21 @@ final class GraphicRoomTest extends TestCase {
 		self::assertSame( '[0-9a-f]{32}', GraphicToken::ROUTE );
 	}
 
+	// Audit SEC-3 (D-2272): a token's files by every type's ending, and the token a folder's file is named by.
+	public function test_a_tokens_files_are_named_by_each_types_ending_and_read_back_from_them(): void {
+		$token = str_repeat( 'ab', 16 );
+		self::assertSame( array( $token . '.jpg', $token . '.png' ), GraphicToken::files( $token ) );
+		self::assertSame( $token, GraphicToken::ofFile( $token . '.png' ) );
+		self::assertSame( $token, GraphicToken::ofFile( $token . '.jpg' ) );
+		self::assertNull( GraphicToken::ofFile( $token . '.gif' ), 'no type of the plugin\'s' );
+		self::assertNull( GraphicToken::ofFile( $token . '.png.php' ) );
+		self::assertNull( GraphicToken::ofFile( $token . 'png' ), 'no dot' );
+		self::assertNull( GraphicToken::ofFile( $token ) );
+		self::assertNull( GraphicToken::ofFile( strtoupper( $token ) . '.png' ) );
+		self::assertNull( GraphicToken::ofFile( 'index.php' ) );
+		self::assertNull( GraphicToken::ofFile( '.htaccess' ) );
+	}
+
 	/**
 	 * @return list<Graphic>
 	 */

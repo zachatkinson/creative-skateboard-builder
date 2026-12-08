@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicHeader;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Port\GraphicDecks;
@@ -60,6 +61,13 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 	 * What a re-encode saves, or null where the editor can't.
 	 */
 	public ?GraphicHeader $saved;
+
+	/**
+	 * When each file was last written, by name, as a UTC timestamp; a file not listed was written at 0.
+	 *
+	 * @var array<string, int>
+	 */
+	public array $written = array();
 
 	/**
 	 * The files the host refuses to delete, by name.
@@ -165,6 +173,10 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 		return array_slice( $this->sorted(), $from, $size );
 	}
 
+	public function recorded( array $tokens ): array {
+		return array_values( array_intersect( $tokens, array_keys( $this->records ) ) );
+	}
+
 	public function remove( string $token ): void {
 		unset( $this->records[ $token ] );
 	}
@@ -187,6 +199,11 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 		}
 		echo $this->files[ $file ]; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fake file's bytes, as readfile() writes them.
 		return true;
+	}
+
+	public function older( int $before, int $most ): array {
+		$names = array_keys( array_filter( $this->files, fn( string $bytes, string $name ): bool => null !== GraphicToken::ofFile( $name ) && ( $this->written[ $name ] ?? 0 ) < $before, ARRAY_FILTER_USE_BOTH ) );
+		return array_slice( $names, 0, $most );
 	}
 
 	public function delete( string $file ): bool {

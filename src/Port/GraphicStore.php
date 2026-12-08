@@ -71,6 +71,16 @@ interface GraphicStore {
 	public function page( int $from, int $size ): array;
 
 	/**
+	 * Which of these tokens have a record, readable or not (audit SEC-3, D-2272).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param list<string> $tokens The tokens.
+	 * @return list<string>
+	 */
+	public function recorded( array $tokens ): array;
+
+	/**
 	 * Forget a graphic's record. Its file is the caller's.
 	 *
 	 * @since 1.9.0

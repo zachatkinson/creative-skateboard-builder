@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPrivacy;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
+use CreativeBranding\SkateboardBuilder\Service\GraphicLeftovers;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPurge;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
@@ -45,7 +46,7 @@ final class GraphicPurgeTest extends TestCase {
 		$this->clock    = new FakeClock();
 		$this->queue    = new FakeQueue();
 		$this->logger   = new FakeLogger();
-		$this->purge    = new GraphicPurge( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, $this->logger ), $this->clock, $this->queue );
+		$this->purge    = new GraphicPurge( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, $this->logger ), $this->clock, $this->queue, new GraphicLeftovers( $this->graphics, $this->graphics, $this->logger ) );
 	}
 
 	public function test_an_unordered_graphic_goes_seven_days_after_it_came(): void {

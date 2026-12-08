@@ -158,6 +158,33 @@ final class PostGraphics implements GraphicStore {
 	}
 
 	/**
+	 * {@inheritDoc} One query, which reads the names alone.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param list<string> $tokens The tokens.
+	 * @return list<string>
+	 */
+	public function recorded( array $tokens ): array {
+		$tokens = array_values( array_filter( $tokens, array( GraphicToken::class, 'is' ) ) );
+		if ( array() === $tokens ) {
+			return array();
+		}
+		$posts = $this->posts(
+			array(
+				'post_name__in'          => $tokens,
+				'posts_per_page'         => count( $tokens ),
+				'update_post_meta_cache' => false,
+			)
+		);
+		$found = array();
+		foreach ( $posts as $post ) {
+			$found[] = $post->post_name;
+		}
+		return $found;
+	}
+
+	/**
 	 * {@inheritDoc}
 	 *
 	 * @since 1.9.0

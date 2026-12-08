@@ -12,6 +12,8 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Hooks\GraphicHooks;
+use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOrders;
@@ -19,6 +21,7 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
 use CreativeBranding\SkateboardBuilder\Privacy\GraphicPrivacyHooks;
+use CreativeBranding\SkateboardBuilder\Service\GraphicLeftovers;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPurge;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
@@ -207,6 +210,93 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		self::assertFileDoesNotExist( self::folder() . '/' . $graphic->fileName() );
 	}
 
+	// Audit SEC-3 and D-20 (D-2272): a graphic's post deleted by any path, here WordPress's own, takes its file.
+	public function test_a_graphics_file_goes_with_its_post_whatever_deletes_it(): void {
+		$graphic = $this->upload( $this->ana );
+		self::assertFileExists( self::folder() . '/' . $graphic->fileName() );
+		wp_delete_post( $this->postOf( $graphic ), true );
+		self::assertFileDoesNotExist( self::folder() . '/' . $graphic->fileName() );
+	}
+
+	// Audit SEC-3, UPD-4 (D-2272): a file whose record went where nothing deleted it (here the plugin's listener taken
+	// off) is deleted by the day's run once it is older than the retention for a graphic no order holds; a newer one, and
+	// one with a record, stay.
+	public function test_the_days_run_deletes_a_file_with_no_record_once_past_the_retention(): void {
+		$orphan = $this->upload( $this->ana );
+		$young  = $this->upload( $this->ana );
+		$order  = wc_create_order();
+		$order->save();
+		$held = $this->kept( (int) $order->get_id(), $this->ana );
+		remove_action( 'before_delete_post', array( $this->service( GraphicHooks::class ), 'deleted' ), 10 );
+		try {
+			wp_delete_post( $this->postOf( $orphan ), true );
+			wp_delete_post( $this->postOf( $young ), true );
+		} finally {
+			add_action( 'before_delete_post', array( $this->service( GraphicHooks::class ), 'deleted' ), 10, 2 );
+		}
+		$now = time();
+		touch( self::folder() . '/' . $orphan->fileName(), $now - 7 * DAY_IN_SECONDS - 1 );
+		touch( self::folder() . '/' . $young->fileName(), $now - 7 * DAY_IN_SECONDS + 60 );
+		touch( self::folder() . '/' . $held->fileName(), $now - 400 * DAY_IN_SECONDS );
+		self::assertSame( 0, $this->purge( $now ), 'no graphic is due' );
+		self::assertFileDoesNotExist( self::folder() . '/' . $orphan->fileName() );
+		self::assertFileExists( self::folder() . '/' . $young->fileName(), 'not yet past the retention' );
+		self::assertFileExists( self::folder() . '/' . $held->fileName(), 'an order holds it' );
+		foreach ( array( 'index.php', '.htaccess', 'web.config' ) as $rules ) {
+			self::assertFileExists( self::folder() . '/' . $rules );
+		}
+	}
+
+	/**
+	 * Audit SEC-3 (D-2272): on a network with the plugin active on a site alone, the network's admin deletes an account
+	 * where the plugin is not loaded. WordPress deletes the account's posts on that site, its graphics' records among
+	 * them; the must-use file deletes their files.
+	 */
+	public function test_a_network_deleting_an_account_takes_its_graphics_files_where_the_plugin_is_not_loaded(): void {
+		if ( ! is_multisite() ) {
+			self::markTestSkipped( 'The multisite leg (composer test:integration:multisite).' );
+		}
+		require_once ABSPATH . 'wp-admin/includes/ms.php';
+		$site = (int) self::factory()->blog->create();
+		add_user_to_blog( $site, $this->ana, 'customer' );
+		self::assertTrue( NetworkFile::ensure(), 'the must-use folder is writable here' );
+		$hooks = $this->service( GraphicHooks::class );
+		switch_to_blog( $site );
+		try {
+			$graphic = $this->kept( 0, $this->ana );
+			$file    = self::folder() . '/' . $graphic->fileName();
+			self::assertFileExists( $file );
+			self::assertStringContainsString( '/sites/' . $site . '/', $file );
+		} finally {
+			restore_current_blog();
+		}
+		try {
+			// The network's admin, where the plugin is not loaded: its own hooks are gone, the must-use file's stay.
+			remove_all_actions( 'wpmu_delete_user' );
+			remove_action( 'before_delete_post', array( $hooks, 'deleted' ), 10 );
+			require NetworkFile::path();
+			wpmu_delete_user( $this->ana );
+			self::assertFileDoesNotExist( $file );
+		} finally {
+			// The suite puts every hook back after the test.
+			NetworkFile::remove();
+			switch_to_blog( $site );
+			self::empty();
+			restore_current_blog();
+		}
+	}
+
+	/**
+	 * The post a graphic is recorded as.
+	 *
+	 * @param Graphic $graphic The graphic.
+	 */
+	private function postOf( Graphic $graphic ): int {
+		$posts = get_posts( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'private', 'name' => $graphic->token, 'fields' => 'ids' ) );
+		self::assertCount( 1, $posts );
+		return (int) $posts[0];
+	}
+
 	/**
 	 * Upload the plain PNG as a signed-in user.
 	 *
@@ -251,7 +341,8 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 			$this->service( GraphicTerms::class ),
 			$this->service( GraphicRemoval::class ),
 			new FakeClock( $at ),
-			$this->service( Queue::class )
+			$this->service( Queue::class ),
+			$this->service( GraphicLeftovers::class )
 		) )->run( 0 );
 	}
 

@@ -247,6 +247,10 @@ final class GraphicUploadsTest extends TestCase {
 				return $this->graphics->page( $from, $size );
 			}
 
+			public function recorded( array $tokens ): array {
+				return $this->graphics->recorded( $tokens );
+			}
+
 			public function remove( string $token ): void {
 				throw new \LogicException( 'Nothing gone is removed.' );
 			}

@@ -12,9 +12,11 @@ namespace CreativeBranding\SkateboardBuilder\Hooks;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
+use CreativeBranding\SkateboardBuilder\Service\GraphicLeftovers;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPurge;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
+use WP_Post;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -35,9 +37,10 @@ final class GraphicHooks implements Hookable {
 	 *
 	 * @since 1.9.0
 	 *
-	 * @param Closure(): GraphicPurge $purge The retention, built when its job runs.
+	 * @param Closure(): GraphicPurge     $purge     The retention, built when its job runs.
+	 * @param Closure(): GraphicLeftovers $leftovers Deletes a graphic's file as its post is deleted, built when one is.
 	 */
-	public function __construct( private Closure $purge ) {}
+	public function __construct( private Closure $purge, private Closure $leftovers ) {}
 
 	/**
 	 * Attach hooks.
@@ -47,6 +50,7 @@ final class GraphicHooks implements Hookable {
 	public function register(): void {
 		add_action( 'init', array( $this, 'registerType' ), 10, 0 );
 		add_action( GraphicJobs::PURGE, array( $this, 'purge' ), 10, 1 );
+		add_action( 'before_delete_post', array( $this, 'deleted' ), 10, 2 );
 	}
 
 	/**
@@ -83,6 +87,21 @@ final class GraphicHooks implements Hookable {
 				'map_meta_cap'        => false,
 			)
 		);
+	}
+
+	/**
+	 * A post is about to be deleted: where it is a graphic's, by any path, its file goes with it (audit SEC-3, D-2272).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param mixed $id   The post's ID.
+	 * @param mixed $post The post.
+	 */
+	public function deleted( mixed $id, mixed $post = null ): void {
+		unset( $id );
+		if ( $post instanceof WP_Post && GraphicKeys::POST_TYPE === $post->post_type ) {
+			( $this->leftovers )()->forget( $post->post_name );
+		}
 	}
 
 	/**
