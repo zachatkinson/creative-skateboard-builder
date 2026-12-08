@@ -553,6 +553,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2196 · #266: a wheel with no face is drawn plain, not with the wheels' layer image wrapped round it · 2026-12-07](#d-2196--266-a-wheel-with-no-face-is-drawn-plain-not-with-the-wheels-layer-image-wrapped-round-it--2026-12-07)
 - [D-2197 · #266: the Catalogue check names each wheel whose photo gives the 3D view no face, and why · 2026-12-07](#d-2197--266-the-catalogue-check-names-each-wheel-whose-photo-gives-the-3d-view-no-face-and-why--2026-12-07)
 - [D-2198 · #266: the update test reads again a pale wheel the old release refused · 2026-12-07](#d-2198--266-the-update-test-reads-again-a-pale-wheel-the-old-release-refused--2026-12-07)
+- [D-2295 · The scene's deck carries its middle, which the 3D view and the editor both place from · 2026-12-08](#d-2295--the-scenes-deck-carries-its-middle-which-the-3d-view-and-the-editor-both-place-from--2026-12-08)
 
 ### Cart, checkout and orders
 
@@ -19679,5 +19680,15 @@ No rule is left out and the plugin is unchanged.
 **Decision.** `UploadLimits::read()` and `GraphicRetention::read()` take their values from `GraphicSettings::read( $stored )->values`, the one table. `UploadLimits`' constants stay, as `RANGES` names them.
 
 **Tests.** `GraphicSettingsTest::test_the_limits_and_the_retention_read_every_setting_as_the_screen_does` feeds each key its least less one, least, middle, most, most plus one, the most as a string, and nothing, and holds the three readings equal. A refactor's test passes on the code before it, which agreed; to show it holds, the old `UploadLimits::read()` was given `COUNT_MAX` for the hourly count's most, and it failed "graphic_hourly at 250" (`GraphicSettingsTest.php`). After the change no second pairing is left to drift; the same break has nowhere to go.
+
+**Status:** Accepted.
+
+### D-2295 · The scene's deck carries its middle, which the 3D view and the editor both place from · 2026-12-08
+
+**Context.** The 1.9.0 release audit (COH-13, minor): the deck's middle, the outermost nose hole plus the nose less half the length, was worked out in PHP for the editor's frame (`DeckSize::ofScene()`) and again in TypeScript (`ends()` in `three/shapes.ts`) for the 3D deck the graphic is laid on, drawn from its sheet's middle. AUDIT.md's dimension 1 asks for one layout both renderers share: a change to `ends()` would have drawn the graphic away from where the editor placed it, with no test across the two.
+
+**Decision.** The scene's deck carries `middle`, worked out once in `Scene` where the nose is: the middle of the deck's length along x from the trucks' midpoint. `DeckSize::ofScene()` places the editor's holes from it, and `ends()` puts the nose and tail half the length either side of it. `schema/state.json`, the generated types, `view.scene` and `cbuild_scene` in HOOKS.md and the API snapshot say so. A plugin answering `cbuild_scene` that moves the deck's holes or nose moves `middle` with them.
+
+**Tests.** `three-shapes.test.ts` "takes the deck's middle from the scene, and puts the ends half its length either side": red, "expected 412.75 to be close to 364.489". `DeckGuidesTest::test_the_holes_are_placed_from_the_middle_the_scene_gives`: red at `DeckGuidesTest.php:110`. `SceneTest::test_the_usual_deck_is_measured_to_the_micrometre` holds the middle, 6,350: red at `SceneTest.php:158`. Deliberate breaks: `ends()` back on its own arithmetic fails the Vitest case the same way; `ofScene()` back on its own fails `DeckGuidesTest.php:110`.
 
 **Status:** Accepted.
