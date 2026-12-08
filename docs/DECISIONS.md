@@ -1375,6 +1375,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2432 · Gates 9 and 10 read release.yml's block scripts line by line · 2026-12-08](#d-2432--gates-9-and-10-read-releaseymls-block-scripts-line-by-line--2026-12-08)
 - [D-2435 · The members 1.8.0 kept for older releases are named in 1.9.0's removals and wait for 1.10.0 · 2026-12-08](#d-2435--the-members-180-kept-for-older-releases-are-named-in-190s-removals-and-wait-for-1100--2026-12-08)
 - [D-2441 · The API surface reads the spec import's codes · 2026-12-08](#d-2441--the-api-surface-reads-the-spec-imports-codes--2026-12-08)
+- [D-2317 · SECURITY.md's v1.9.0 walk names every route and the plain form with their tests, and a unit test holds A01 to the routes · 2026-12-08](#d-2317--securitymds-v190-walk-names-every-route-and-the-plain-form-with-their-tests-and-a-unit-test-holds-a01-to-the-routes--2026-12-08)
 
 ## The decisions
 
@@ -20364,5 +20365,15 @@ D-2293 says a limit in whole megapixels where it is whole, so a limit of one meg
 **Decision.** The row names each key with the decision that added it, the log row each line, and the policy line the two paragraphs. `LogKeysDocsTest` reads every key passed to a logger's `hourly()` in `src/`, and every mark passed to `RouteGuard`, and fails for one the row does not name: a whole literal as itself, a literal with more joined to it by its start, and a variable by the literal union its `@param` declares. RouteGuard's own call is left out, since it joins its callers' marks, which the test reads from the callers.
 
 **Tests.** Red: `LogKeysDocsTest`, ten keys missing, from "+ 0 => '`graphic_editor_'" to "+ 9 => '`graphic_route_'". Break, `graphic_no_editor` taken out of the row: "+ 0 => '`graphic_no_editor`'".
+
+**Status:** Accepted.
+
+### D-2317 · SECURITY.md's v1.9.0 walk names every route and the plain form with their tests, and a unit test holds A01 to the routes · 2026-12-08
+
+**Context.** The 1.9.0 release audit (DOCS-2, DOCS-3, SEC-5): v1.9.0's A01 line said "One route is added" and walked `cbuild/v1/graphics` alone. 1.9.0 adds four routes, two of them the placement's with `__return_true` and ownership in `ArtPlacing::place()`, and the editor's plain form, a POST handler on `template_redirect`. Neither the kit switch's 404 nor the hourly and site caps were walked, A07 said nothing of the placement or the form, no v1.9.0 line named a test, and A09 said "No log line is added" though 1.9.0 logs ten kinds of failure (D-2224). v1.7.0's A01 line had missed `cbuild/v1/site-health/composed-pictures` the same way, which 22bb8119 fixed.
+
+**Decision.** A01 walks the four routes and the plain form, each check with the test that proves it: the nonce, the 404s (not the asker's, a deck not the kit's, a switch off, a kit a visitor can't see, D-2282), the form's same-origin check (D-2270) and rate limit (D-2275). A04 adds `graphic_hourly` and `graphic_site_count` (D-2220). A07 says why a visitor's nonce, the same for every visitor, is enough for the routes: they take it only in `X-CBuild-Nonce`, a header WordPress's CORS answer does not allow (`WP_REST_Server::serve_request()` in 7.1.5), while the form checks its page. A09 lists each line logged, with its tests. `SecurityWalkTest` reads each route in the API snapshot that HOOKS.md dates to 1.7.0 or later and fails unless that release's A01 line names it. It does not read `template_redirect` handlers, which the snapshot does not list; the plain form is walked by hand.
+
+**Tests.** Red: `SecurityWalkTest`, `+ 0 => '1.9.0 cbuild/v1/graphics/<token>/placement'` and `+ 1 => '1.9.0 cbuild/v1/graphics/placement'` (and, on the tree before 22bb8119, v1.7.0's composed pictures route). Break, the PUT route taken out of the line: `+ 0 => '1.9.0 cbuild/v1/graphics/<token>/placement'`.
 
 **Status:** Accepted.
