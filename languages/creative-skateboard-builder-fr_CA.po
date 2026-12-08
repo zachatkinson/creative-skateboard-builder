@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-08T19:35:42+00:00\n"
+"PO-Revision-Date: 2026-12-08T22:22:27+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.9.0\n"
@@ -158,7 +158,7 @@ msgstr "Vérification du catalogue"
 #: src/Admin/BuilderHooks.php:127
 #: src/Admin/SettingsPage.php:88
 #: templates/admin/builder-header.php:56
-#: templates/admin/check.php:44
+#: templates/admin/check.php:38
 #: templates/admin/import.php:38
 #: templates/admin/spec-tables.php:28
 msgid "Builder"
@@ -1540,6 +1540,14 @@ msgstr "« Non proposé dans le configurateur » est coché dans les caractér
 msgid "Not offered in the builder is ticked on its Part specs, so no kit offers it. Untick it there to offer it."
 msgstr "« Non proposé dans le configurateur » est coché dans ses caractéristiques, donc aucun ensemble ne la propose. Décochez-le à cet endroit pour la proposer."
 
+#. translators: %s: one or more attributes' names, such as "Size" or "Size and Colour".
+#: src/Admin/Check/FindingSentence.php:173
+#, php-format
+msgid "%s is set to Any on its product's Variations tab, and the cart needs a value of its own, so no kit offers it. Choose its value there to offer it."
+msgid_plural "%s are set to Any on its product's Variations tab, and the cart needs a value of its own, so no kit offers it. Choose its values there to offer it."
+msgstr[0] "%s est réglé sur « N’importe lequel » dans l’onglet Variations de son produit, et le panier a besoin d’une valeur propre, donc aucun ensemble ne la propose. Choisissez sa valeur à cet endroit pour la proposer."
+msgstr[1] "%s sont réglés sur « N’importe lequel » dans l’onglet Variations de son produit, et le panier a besoin d’une valeur propre, donc aucun ensemble ne la propose. Choisissez ses valeurs à cet endroit pour la proposer."
+
 #. translators: 1: a preset's name. 2: a slot's label.
 #: src/Admin/Check/FindingSentence.php:192
 #, php-format
@@ -1575,7 +1583,7 @@ msgid "No layer image"
 msgstr "Sans image de calque"
 
 #: src/Admin/Check/FindingsTable.php:87
-#: templates/admin/check.php:138
+#: templates/admin/check.php:132
 msgid "Sizes the 3D view assumes"
 msgstr "Tailles que la vue 3D suppose"
 
@@ -1588,12 +1596,12 @@ msgid "Kept out on purpose"
 msgstr "Écartée volontairement"
 
 #: src/Admin/Check/FindingsTable.php:90
-#: templates/admin/check.php:162
+#: templates/admin/check.php:156
 msgid "Plain wheel faces in 3D"
 msgstr "Faces de roue unies en 3D"
 
 #: src/Admin/Check/FindingsTable.php:143
-#: templates/admin/check.php:126
+#: templates/admin/check.php:120
 msgid "What it found"
 msgstr "Ce qu’elle a trouvé"
 
@@ -1615,7 +1623,7 @@ msgstr "UGS"
 
 #: src/Admin/Check/FindingsTable.php:147
 #: src/Privacy/BuildExport.php:56
-#: templates/admin/check.php:200
+#: templates/admin/check.php:194
 #: build/builder/index.js:1
 msgid "Kit"
 msgstr "Ensemble"
@@ -1625,7 +1633,7 @@ msgid "Kind"
 msgstr "Type"
 
 #: src/Admin/Check/FindingsTable.php:150
-#: templates/admin/check.php:124
+#: templates/admin/check.php:118
 msgid "What to fix"
 msgstr "Quoi corriger"
 
@@ -1644,7 +1652,7 @@ msgid "Search by name or SKU"
 msgstr "Chercher par nom ou UGS"
 
 #: src/Admin/Check/FindingsTable.php:183
-#: templates/admin/check.php:238
+#: templates/admin/check.php:232
 msgid "Offer in the builder again"
 msgstr "Offrir de nouveau dans le configurateur"
 
@@ -1664,7 +1672,7 @@ msgstr "Les offrir de nouveau"
 
 #: src/Admin/Check/FindingsTable.php:188
 #: src/Admin/Form/KitWords.php:45
-#: templates/admin/spec-tables.php:89
+#: templates/admin/spec-tables.php:88
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -3042,7 +3050,7 @@ msgstr "Une ligne par taille, d’après le tableau du fabricant. Laissez vide u
 
 #: src/Admin/SpecTables/ChartForms.php:75
 #: templates/admin/spec-table.php:60
-#: templates/admin/spec-tables.php:99
+#: templates/admin/spec-tables.php:98
 msgid "Maker's name"
 msgstr "Nom du fabricant"
 
@@ -3122,7 +3130,7 @@ msgstr "Le garder"
 
 #: src/Admin/SpecTables/ChartTable.php:102
 #: templates/admin/spec-tables.php:33
-#: templates/admin/spec-tables.php:90
+#: templates/admin/spec-tables.php:89
 msgid "Add a chart"
 msgstr "Ajouter un tableau"
 
@@ -3186,6 +3194,10 @@ msgid "A chart holds %s size at most. Clear some rows."
 msgid_plural "A chart holds %s sizes at most. Clear some rows."
 msgstr[0] "Un tableau contient %s taille au plus. Effacez des lignes."
 msgstr[1] "Un tableau contient %s tailles au plus. Effacez des lignes."
+
+#: src/Admin/SpecTables/ChartWords.php:72
+msgid "WordPress did not save the chart. The rows are still here to save again. If it happens again, WooCommerce > Status > Logs says why."
+msgstr "WordPress n’a pas enregistré le tableau. Les lignes sont toujours là pour l’enregistrer de nouveau. Si cela se reproduit, la raison se trouve dans WooCommerce > État > Journaux."
 
 #: src/Admin/SpecTables/ChartWords.php:88
 msgid "The narrowest deck is wider than the widest deck. Check the two figures on this row."
@@ -3388,13 +3400,13 @@ msgid "%s cannot be bought as it is now. Use Edit build to change it, or remove 
 msgstr "%s : cet article ne peut pas être acheté dans son état actuel. Utilisez Modifier le montage pour le changer, ou retirez-le pour passer la commande."
 
 #: src/Cli/CheckCommand.php:96
-#: templates/admin/check.php:93
+#: templates/admin/check.php:87
 msgid "The check found nothing to fix."
 msgstr "La vérification n’a rien trouvé à corriger."
 
 #. translators: %s: a number of findings.
 #: src/Cli/CheckCommand.php:101
-#: templates/admin/check.php:100
+#: templates/admin/check.php:94
 #, php-format
 msgid "The check found %s thing to fix."
 msgid_plural "The check found %s things to fix."
@@ -4920,7 +4932,7 @@ msgstr[1] "Les pièces sans copies : %s."
 
 #. translators: %s: a number of parts.
 #: src/Health/SiteHealth.php:356
-#: templates/admin/check.php:131
+#: templates/admin/check.php:125
 #, php-format
 msgid "%s part the picture draws has no layer image. It is still offered, and the picture shows its labelled photo beside the board until one is chosen on its product page."
 msgid_plural "%s parts the picture draws have no layer image. Each is still offered, and the picture shows its labelled photo beside the board until one is chosen on its product page."
@@ -5230,6 +5242,10 @@ msgstr "Les images que vous avez téléversées pour une planche."
 #: src/Privacy/GraphicPrivacyAnswers.php:119
 msgid "File in this export"
 msgstr "Fichier dans cette exportation"
+
+#: src/Privacy/GraphicPrivacyAnswers.php:120
+msgid "Missing from the site, so it is not in this export"
+msgstr "Absent du site, donc il n’est pas dans cette exportation"
 
 #: src/Privacy/GraphicPrivacyAnswers.php:123
 msgid "Type"
@@ -6668,97 +6684,97 @@ msgstr "« Utiliser les lignes du configurateur » est maintenant décoché, d
 msgid "Breadcrumbs"
 msgstr "Fil d’Ariane"
 
-#: templates/admin/check.php:45
+#: templates/admin/check.php:39
 msgid "Finds what keeps a part out of the builder: sources that disagree about a part, values that cannot be read, and background work that failed. It reads every part and changes nothing. It also lists, apart, the parts the picture draws that have no layer image."
 msgstr "Trouve ce qui exclut une pièce du configurateur : des sources qui ne concordent pas sur une pièce, des valeurs illisibles et des tâches en arrière-plan qui ont échoué. Elle lit chaque pièce et ne change rien. Elle liste aussi, à part, les pièces que l’illustration dessine qui n’ont pas d’image de calque."
 
-#: templates/admin/check.php:49
+#: templates/admin/check.php:43
 msgid "Run the check again"
 msgstr "Relancer la vérification"
 
-#: templates/admin/check.php:49
+#: templates/admin/check.php:43
 msgid "Run the check"
 msgstr "Lancer la vérification"
 
-#: templates/admin/check.php:58
+#: templates/admin/check.php:52
 msgid "The shop has no kit yet. Once it has one, the check also lists each kit's parts that lack a spec, presets that no longer fit and slots with nothing in stock."
 msgstr "La boutique n’a pas encore d’ensemble. Dès qu’elle en aura un, la vérification listera aussi les pièces de chaque ensemble auxquelles il manque une caractéristique, les modèles prêts qui ne sont plus compatibles et les emplacements sans rien en stock."
 
 #. translators: %s: a host name, such as cdn.example.com.
-#: templates/admin/check.php:66
+#: templates/admin/check.php:60
 #, php-format
 msgid "The 3D view's images are on another host, %s. The view draws them, on the page and at real size, only where that host allows this shop to, and draws each part in its colour where it does not."
 msgstr "Les images de la vue 3D sont sur un autre hôte, %s. La vue ne les dessine, sur la page et en vraie grandeur, que si cet hôte le permet à cette boutique, et dessine sinon chaque pièce dans sa couleur."
 
-#: templates/admin/check.php:82
+#: templates/admin/check.php:76
 msgid "Every part is being read again in the background, 100 at a time. Tools > Site Health shows how far it is."
 msgstr "Toutes les pièces sont relues en arrière-plan, 100 à la fois. Outils > Santé du site montre où elle en est."
 
-#: templates/admin/check.php:96
+#: templates/admin/check.php:90
 msgid "Nothing the check found keeps a part out of the builder."
 msgstr "Rien de ce que la vérification a trouvé n’exclut une pièce du configurateur."
 
 #. translators: %s: a number of findings.
-#: templates/admin/check.php:106
+#: templates/admin/check.php:100
 #, php-format
 msgid "It also found %s note that keeps no part out, such as a part with no layer image."
 msgid_plural "It also found %s notes that keep no part out, such as parts with no layer image."
 msgstr[0] "Elle a aussi trouvé %s remarque qui ne tient aucune pièce à l’écart, comme une pièce sans image de calque."
 msgstr[1] "Elle a aussi trouvé %s remarques qui ne tiennent aucune pièce à l’écart, comme des pièces sans image de calque."
 
-#: templates/admin/check.php:114
+#: templates/admin/check.php:108
 msgid "The catalogue has changed since this run, so some of what it found may be fixed, or new. Run the check again to see it as it is now."
 msgstr "Le catalogue a changé depuis cette vérification : certains points trouvés sont peut-être corrigés, ou nouveaux. Relancez la vérification pour voir où il en est."
 
-#: templates/admin/check.php:129
+#: templates/admin/check.php:123
 msgid "Parts with no layer image"
 msgstr "Pièces sans image de calque"
 
-#: templates/admin/check.php:139
+#: templates/admin/check.php:133
 msgid "These parts leave out a size the 3D view draws, so it draws the usual one. Each is still offered, and needs no fix. Fill the size in on its Part specs to draw the part as it is."
 msgstr "Ces pièces n’indiquent pas une taille que la vue 3D dessine, donc elle dessine la valeur habituelle. Chacune est toujours offerte et n’a rien à corriger. Remplissez la taille dans ses caractéristiques pour dessiner la pièce telle qu’elle est."
 
-#: templates/admin/check.php:142
-#: templates/admin/check.php:150
-#: templates/admin/check.php:158
-#: templates/admin/check.php:166
+#: templates/admin/check.php:136
+#: templates/admin/check.php:144
+#: templates/admin/check.php:152
+#: templates/admin/check.php:160
 msgid "What it says"
 msgstr "Ce qu’il indique"
 
-#: templates/admin/check.php:146
+#: templates/admin/check.php:140
 msgid "Variations that share a card"
 msgstr "Variations qui partagent une carte"
 
-#: templates/admin/check.php:147
+#: templates/admin/check.php:141
 msgid "The builder shows a product's variations that share a photo and a layer image as one card, and asks for what tells them apart after the pick. Give a variation a photo of its own to give it a card of its own."
 msgstr "Le configurateur montre en une seule carte les variations d’un produit qui ont la même photo et la même image de calque, et demande ce qui les distingue après le choix. Donnez à une variation sa propre photo pour lui donner sa propre carte."
 
-#: templates/admin/check.php:154
+#: templates/admin/check.php:148
 msgid "Parts kept out of the builder"
 msgstr "Pièces tenues hors du configurateur"
 
-#: templates/admin/check.php:155
+#: templates/admin/check.php:149
 msgid "Not offered in the builder is ticked on these parts, or on their product, so no kit offers them. They stay in the shop. Untick it on the part's Part specs to offer it again."
 msgstr "« Non proposé dans le configurateur » est coché sur ces pièces, ou sur leur produit, donc aucun ensemble ne les propose. Elles restent en boutique. Décochez-le dans les caractéristiques de la pièce pour la proposer de nouveau."
 
-#: templates/admin/check.php:163
+#: templates/admin/check.php:157
 msgid "The 3D view draws these wheels with plain faces: the mixed packs, because nothing they hold gives it a face for each wheel, and the wheels, because their photos give none. Each is still offered."
 msgstr "La vue 3D dessine ces roues avec des faces unies : les lots mixtes, parce que rien de ce qu’ils contiennent ne lui donne une face pour chaque roue, et les roues, parce que leurs photos n’en donnent aucune. Chacune est toujours proposée."
 
-#: templates/admin/check.php:196
+#: templates/admin/check.php:190
 msgid "Pick"
 msgstr "Choisir"
 
-#: templates/admin/check.php:198
+#: templates/admin/check.php:192
 msgid "Where"
 msgstr "Où"
 
+#: templates/admin/check.php:239
 #: templates/admin/check.php:245
-#: templates/admin/check.php:251
 msgid "Read every part again"
 msgstr "Relire toutes les pièces"
 
-#: templates/admin/check.php:246
+#: templates/admin/check.php:240
 msgid "The builder keeps an index of each part's specs and updates a part whenever it is saved. Use this when the index was not rebuilt, or stopped part way. It runs in the background, and parts keep what they held until they are reached."
 msgstr "Le configurateur garde un index des caractéristiques de chaque pièce et met une pièce à jour chaque fois qu’elle est enregistrée. Utilisez ceci lorsque l’index n’a pas été reconstruit, ou s’est arrêté en cours de route. La relecture s’exécute en arrière-plan, et les pièces gardent ce qu’elles contenaient jusqu’à ce que leur tour vienne."
 
@@ -6975,12 +6991,12 @@ msgid "There are no charts yet."
 msgstr "Il n’y a pas encore de tableau."
 
 #. translators: %s: a truck maker's name, such as Independent.
-#: templates/admin/spec-tables.php:72
+#: templates/admin/spec-tables.php:71
 #, php-format
 msgid "Delete the chart %s"
 msgstr "Supprimer le tableau %s"
 
-#: templates/admin/spec-tables.php:115
+#: templates/admin/spec-tables.php:114
 msgid "Add chart"
 msgstr "Ajouter le tableau"
 
@@ -7387,19 +7403,3 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
-
-#. translators: %s: one or more attributes' names, such as "Size" or "Size and Colour".
-#: src/Admin/Check/FindingSentence.php:173
-#, php-format
-msgid "%s is set to Any on its product's Variations tab, and the cart needs a value of its own, so no kit offers it. Choose its value there to offer it."
-msgid_plural "%s are set to Any on its product's Variations tab, and the cart needs a value of its own, so no kit offers it. Choose its values there to offer it."
-msgstr[0] "%s est réglé sur « N’importe lequel » dans l’onglet Variations de son produit, et le panier a besoin d’une valeur propre, donc aucun ensemble ne la propose. Choisissez sa valeur à cet endroit pour la proposer."
-msgstr[1] "%s sont réglés sur « N’importe lequel » dans l’onglet Variations de son produit, et le panier a besoin d’une valeur propre, donc aucun ensemble ne la propose. Choisissez ses valeurs à cet endroit pour la proposer."
-
-#: src/Admin/SpecTables/ChartWords.php:72
-msgid "WordPress did not save the chart. The rows are still here to save again. If it happens again, WooCommerce > Status > Logs says why."
-msgstr "WordPress n’a pas enregistré le tableau. Les lignes sont toujours là pour l’enregistrer de nouveau. Si cela se reproduit, la raison se trouve dans WooCommerce > État > Journaux."
-
-#: src/Privacy/GraphicPrivacyAnswers.php:120
-msgid "Missing from the site, so it is not in this export"
-msgstr "Absent du site, donc il n’est pas dans cette exportation"
