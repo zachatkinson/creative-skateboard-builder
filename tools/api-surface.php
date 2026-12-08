@@ -343,10 +343,11 @@ $cbuild_surface = array(
 	'admin_styles'          => cbuild_api_matches( cbuild_api_files( $cbuild_root . '/src/Admin', '.php' ), "/const (?:string\\s+)?STYLE\\s*=\\s*'(cbuild-[a-z0-9-]+)'/" ),
 	// The Catalogue check's "Offer in the builder again" (D-633): its button's id, the action it posts, the parts' field
 	// and the form's nonce action. The form's other actions, Run the check and Read every part again, are its own.
+	// From 1.9.0 the action is read by `PostedAction::of()` under `cbuild_action` and compared as `$action` (D-2346).
 	'admin_fields'          => cbuild_api_sorted(
 		array_merge(
 			cbuild_api_matches( $cbuild_check, "/const (?:string\\s+)?(?:OFFER|NONCE)\\s*=\\s*'([^']+)'/" ),
-			array_map( static fn( string $action ): string => 'cbuild_action=' . $action, cbuild_api_matches( $cbuild_check, "/'(offer)' === \\\$_POST\\['cbuild_action'\\]/" ) ),
+			array_map( static fn( string $action ): string => implode( ',', cbuild_api_matches( array( $cbuild_root . '/src/Admin/PostedAction.php' ), "/isset\\( \\\$_POST\\['([a-z_]+)'\\] \\)/" ) ) . '=' . $action, cbuild_api_matches( $cbuild_check, "/'(offer)' === \\\$action\\b/" ) ),
 			cbuild_api_matches( $cbuild_check, "/'(cbuild_parts\\[\\])'/" )
 		)
 	),
