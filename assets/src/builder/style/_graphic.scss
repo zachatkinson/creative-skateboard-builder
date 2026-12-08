@@ -4,6 +4,8 @@
  * @see ../style.scss
  */
 
+@use "tokens" as *;
+
 /*
  * The guides are told apart by their line, never by colour alone (spec: Guides): the cut line solid, the bleed dashed,
  * the safe area dotted, the holes rings. Each legend item draws its own line before its words. The strokes keep their
@@ -69,6 +71,13 @@
 	min-block-size: var(--cbuild-target);
 }
 
+/* Its words ("No file chosen") in the builder's text: a classic theme colours inputs for its light fields, as
+   Storefront's #43454b, which read at 1.8:1 on its dark scheme's ground (WCAG 1.4.3; ALL-G-3, D-2428). Two classes,
+   over a theme's rule for an input by its type. */
+.cbuild .cbuild-graphic__file {
+	color: inherit;
+}
+
 /*
  * The deck beside what is said of it and its controls (D-2251): the deck is tall and narrow, so the two fit on one
  * screen together, and each press is seen as it is made. The deck is as tall as the room left between the stage that
@@ -122,17 +131,24 @@
 	opacity: 0.3;
 }
 
+/* Each guide is two lines in one style, a dark one and a light one outside it, as the focus ring is (D-229): over the
+   shopper's own art, black or white or anything between, one of the two stands out by 3:1 or better (WCAG 1.4.11;
+   ALL-G-4, D-2413). In the text's colour alone they were lost on dark art. */
 :where(.cbuild-graphic__guide) {
-	border: 2px solid var(--cbuild-text);
+	border: 2px solid var(--cbuild-guide);
+	outline: 2px solid var(--cbuild-guide-halo);
+	outline-offset: 0;
 	pointer-events: none;
 }
 
 :where(.cbuild-graphic__guide--bleed) {
 	border-style: dashed;
+	outline-style: dashed;
 }
 
 :where(.cbuild-graphic__guide--safe) {
 	border-style: dotted;
+	outline-style: dotted;
 }
 
 :where(.cbuild-graphic__guide--hole) {
@@ -173,8 +189,13 @@
 	border-radius: 50%;
 }
 
+/* A refusal and a resolution too low to print are words in the text's colour, marked by a stripe in the colour of
+   what is wrong at their start, as a part that does not fit is at the review: in that colour they read about 3.3:1 on
+   a dark theme (WCAG 1.4.3; ALL-G-3, D-2412), and `--cbuild-wrong` is never text (HOOKS.md). */
 :where(.cbuild-graphic__resolution[data-band="low"], .cbuild-graphic__refused) {
-	color: var(--cbuild-wrong);
+	padding-inline-start: var(--cbuild-gap-small);
+	border-inline-start: $stripe solid var(--cbuild-wrong);
+	color: var(--cbuild-text);
 }
 
 /* One wording of the hint: a phone's gestures where the pointer is coarse, the keys where it is fine (UX-12, D-2266),

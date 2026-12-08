@@ -26,5 +26,32 @@
 		"no-descending-specificity": true,
 		"max-nesting-depth": 3,
 		"selector-max-specificity": "0,6,0"
-	}
+	},
+	"overrides": [
+		{
+			"files": [ "assets/src/builder/**/*.scss" ],
+			"rules": {
+				"property-disallowed-list": [
+					[
+						"/^(margin|padding|scroll-margin|scroll-padding)-(left|right|top|bottom)$/",
+						"/^border-(left|right|top|bottom)(-|$)/"
+					],
+					{
+						"message": "Logical properties throughout (docs/STANDARDS.md: CSS; ALL-G-10, D-2421)"
+					}
+				],
+				"declaration-property-value-disallowed-list": [
+					{
+						"/^(margin|padding|inset|scroll-margin|scroll-padding)$/": [
+							"/^\\S+\\s+\\S+\\s+\\S+\\s+\\S+$/"
+						],
+						"/^(text-align|float|clear)$/": [ "/^(left|right)$/" ]
+					},
+					{
+						"message": "Logical properties throughout: a box's four sides are its block and inline ends (docs/STANDARDS.md: CSS; ALL-G-10, D-2421)"
+					}
+				]
+			}
+		}
+	]
 }

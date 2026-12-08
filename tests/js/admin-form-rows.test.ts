@@ -115,6 +115,18 @@ describe( 'where a moved row now is (#203)', () => {
 		).toBe( 'Place 1 of 3: Deck. Deck.' );
 	} );
 
+	// ALL-F2-4 (D-2424): the place and the count in the page's language, as the tables write their numbers.
+	it( "writes the place and the count as the page's language writes numbers", () => {
+		document.documentElement.lang = 'ar-EG';
+		try {
+			expect(
+				placed( '%1$s is now slot %2$d of %3$d.', 'Deck', 2, 12 )
+			).toBe( 'Deck is now slot ٢ of ١٢.' );
+		} finally {
+			document.documentElement.lang = '';
+		}
+	} );
+
 	it( 'puts the words in as they are, and leaves any other mark alone', () => {
 		expect( placed( '%1$s is now %2$d of %3$d.', "$& $1 $'", 1, 2 ) ).toBe(
 			"$& $1 $' is now 1 of 2."

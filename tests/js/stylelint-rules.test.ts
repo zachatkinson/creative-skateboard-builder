@@ -47,6 +47,36 @@ describe( "the stylesheet's Stylelint rules", () => {
 		).toEqual( [ 'no-descending-specificity' ] );
 	} );
 
+	// ALL-G-10 (D-2421): logical properties throughout (docs/STANDARDS.md: CSS). A side named left or right, top or
+	// bottom, and a shorthand that gives all four sides, are physical; two or three values give each side its pair.
+	it( 'refuses a physical side, and a shorthand of four sides, and passes the logical ones', async () => {
+		expect(
+			await broken(
+				'.cbuild-a {\n\tpadding-block: 0.25rem;\n\tpadding-inline: 0 1rem;\n\tmargin: 0 auto;\n\tpadding: 1px 2px 3px;\n\ttext-align: start;\n}\n'
+			)
+		).toEqual( [] );
+		expect(
+			await broken(
+				'.cbuild-a {\n\tpadding: 0.25rem 1rem 0.25rem 0;\n}\n'
+			)
+		).toEqual( [ 'declaration-property-value-disallowed-list' ] );
+		expect(
+			await broken( '.cbuild-a {\n\ttext-align: left;\n}\n' )
+		).toEqual( [ 'declaration-property-value-disallowed-list' ] );
+		const sides = [
+			'margin-left: 0',
+			'padding-right: 0',
+			'border-left: 1px solid',
+			'border-top-color: #000',
+		];
+		const refused = await Promise.all(
+			sides.map( ( side ) => broken( `.cbuild-a {\n\t${ side };\n}\n` ) )
+		);
+		expect( refused ).toEqual(
+			sides.map( () => [ 'property-disallowed-list' ] )
+		);
+	} );
+
 	it( 'passes nesting three deep, and refuses four', async () => {
 		const nest = ( depth: number ): string =>
 			0 === depth

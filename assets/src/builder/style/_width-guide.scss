@@ -24,7 +24,9 @@
 	border-collapse: collapse;
 
 	:where(th, td) {
-		padding: $gap-tight 1rem $gap-tight 0;
+		// Its words' end kept from the next column's, at the end in either direction (ALL-G-10, D-2421).
+		padding-block: $gap-tight;
+		padding-inline: 0 1rem;
 		border-block-end: 1px solid var(--cbuild-line);
 		text-align: start;
 	}

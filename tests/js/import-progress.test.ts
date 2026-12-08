@@ -78,6 +78,48 @@ describe( 'a running import', () => {
 	} );
 } );
 
+describe( 'an answer that is not the page', () => {
+	beforeEach( () => {
+		vi.useFakeTimers();
+		document.body.innerHTML = running( 0, 300 );
+	} );
+
+	afterEach( () => {
+		vi.useRealTimers();
+		vi.unstubAllGlobals();
+		document.body.innerHTML = '';
+	} );
+
+	// ALL-F-1 (D-2422): a 502, 503 or 504 from the host, or a login page, has no bar, and was read as the import's end:
+	// the page was loaded again mid-import, where the comment promised a retry.
+	it( 'is asked again at the next turn, and does not load the page again', async () => {
+		const fetched = vi
+			.fn()
+			.mockResolvedValueOnce(
+				new Response( '<h1>Service unavailable</h1>', { status: 503 } )
+			)
+			.mockResolvedValue(
+				new Response( running( 200, 300 ), { status: 200 } )
+			);
+		vi.stubGlobal( 'fetch', fetched );
+		const reload = vi.fn();
+		follow( document, undefined, reload );
+		await vi.advanceTimersByTimeAsync( EVERY );
+		expect( reload ).not.toHaveBeenCalled();
+		await vi.advanceTimersByTimeAsync( EVERY );
+		expect( fetched ).toHaveBeenCalledTimes( 2 );
+		expect( fetched ).toHaveBeenLastCalledWith( expect.any( String ), {
+			credentials: 'same-origin',
+		} );
+		expect(
+			document
+				.getElementById( 'cbuild-progress' )
+				?.getAttribute( 'value' )
+		).toBe( '200' );
+		expect( reload ).not.toHaveBeenCalled();
+	} );
+} );
+
 describe( 'a page with no import running', () => {
 	it( 'asks nothing, and has nothing to stop', async () => {
 		vi.useFakeTimers();
@@ -204,7 +246,9 @@ describe( 'what the server says of a running import', () => {
 	} );
 
 	it( "asks with the browser's own fetch, the shop's cookies sent, and loads the page again itself", async () => {
+		// An answer as fetch gives one, ok as a 200 is (ALL-F-1).
 		const fetch = vi.fn( async () => ( {
+			ok: true,
 			text: async () => running( 30, 300 ),
 		} ) );
 		const reload = vi.fn();
@@ -223,6 +267,7 @@ describe( 'what the server says of a running import', () => {
 		).toBe( '30' );
 		expect( reload ).not.toHaveBeenCalled();
 		fetch.mockResolvedValue( {
+			ok: true,
 			text: async () => '<h2>The last import</h2>',
 		} );
 		vi.stubGlobal( 'fetch', fetch );

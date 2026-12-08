@@ -956,10 +956,12 @@ A theme restyles it most simply by setting these on `.cbuild` (D-159 to D-162):
 | `--cbuild-muted` | 0.6.0 | Secondary text: help, counts, notes | the text at 72 % |
 | `--cbuild-line` | 0.6.0 | Borders and rules | the text at 28 % |
 | `--cbuild-surface` | 0.6.0 | A card's and the summary's ground | the text at 5 % |
-| `--cbuild-accent` | 0.6.0 | The chosen card, a pressed filter, the primary button | `--wp--preset--color--contrast`, then the text |
+| `--cbuild-accent` | 0.6.0 | The chosen card, a pressed filter, the primary button | `--wp--preset--color--contrast`, then the text. From 1.9.0 the text too where the preset stands on the ground's side of the middle, as a dark theme's dark contrast preset does (D-2411) |
 | `--cbuild-on-accent` | 0.6.0 | Text on the accent | `--wp--preset--color--base`, then `Canvas` |
 | `--cbuild-focus` | 0.6.0 | The focus ring's outline. From 0.9.0 it no longer takes the theme's colours, since a dark theme's contrast preset can be dark too (D-229) | `#000` |
 | `--cbuild-focus-contrast` | 0.9.0 | The band on each side of the focus ring, so the ring reads on a dark page and a light one | `#fff` |
+| `--cbuild-guide` | 1.9.0 | **@since 1.9.0** (ALL-G-4, D-2413). The dark line of each guide over the shopper's own graphic: the cut line, the bleed, the safe area and the holes | `#000` |
+| `--cbuild-guide-halo` | 1.9.0 | **@since 1.9.0** (ALL-G-4, D-2413). The light line outside it, so a guide reads on dark art and on light | `#fff` |
 | `--cbuild-wrong` | 0.6.0 | The edge of the error summary and of a part that does not fit; never text | `--wp--preset--color--vivid-red`, then `#b32d2e` |
 | `--cbuild-radius` | 0.6.0 | Corners | `0.5rem` |
 | `--cbuild-gap` | 0.6.0 | Space between the builder's pieces | `--wp--preset--spacing--40`, then `1.5rem` |
@@ -969,7 +971,7 @@ A theme restyles it most simply by setting these on `.cbuild` (D-159 to D-162):
 | `--cbuild-small` | 0.6.0 | Small text | `--wp--preset--font-size--small`, then `0.875rem` |
 | `--cbuild-card-width` | 0.6.0 | The narrowest a part's card is before the cards wrap. From 1.0.0 the default is `13.5rem`, for the card's photo beside its words | `13.5rem` |
 | `--cbuild-ground` | 0.6.0 | The phone bar's ground, and its parts list's | `--wp--preset--color--base`, then the colour that contrasts with the builder's text (`contrast-color()`), else `Canvas` |
-| `--cbuild-on-ground` | 0.6.0 | Words on the phone bar's ground | `--wp--preset--color--contrast`, then the builder's text where the browser can pick a ground that contrasts with it, else `CanvasText` |
+| `--cbuild-on-ground` | 0.6.0 | Words on the phone bar's ground | `--wp--preset--color--contrast`, then the builder's text where the browser can pick a ground that contrasts with it, else `CanvasText`. From 1.9.0 the text too where the preset stands on the ground's side of the middle, as for the accent (D-2427) |
 | `--cbuild-bar-height` | 0.6.0 | The phone bar's least height, which focus is kept clear of | `4.25rem` |
 | `--cbuild-duration` | 0.6.0 | How long each movement lasts: the chosen card settling, a part arriving in the picture, a step crossing over. The step's crossing is the page's view transition, which reads it on `:root`, so set it there too. From 1.1.0 the board's moments have the spec's own times (below), and this times the card and the step | `200ms` |
 | `--cbuild-bar-offset` | 0.6.0 | How far above the foot of the screen the phone bar sits, set on the page's root (below) | `0px` |
@@ -977,7 +979,7 @@ A theme restyles it most simply by setting these on `.cbuild` (D-159 to D-162):
 | `--cbuild-panel-shift` | 1.1.0 | How far, and which way, the panel slides as a step crosses over, read on `:root` as the view transition is. The builder sets it to `-16px` going back and in a right-to-left page; a theme sets the distance for going on | `16px` |
 | `--cbuild-panel-away` | 1.7.0 | Where the old panel goes as a step crosses over: the opposite of `--cbuild-panel-shift`, which the builder works out from it on `:root`, so the two panels slide the same way in either direction (D-1801). A theme sets `--cbuild-panel-shift` instead | `calc(-1 * var(--cbuild-panel-shift, 16px))` |
 | `--cbuild-top` | 1.0.0 | The height of anything the theme keeps at the top of the screen, such as a sticky header: the stage sticks below it on a phone, and the stage and the panel fit under it on a desktop | `0px` |
-| `--cbuild-stage-height` | 1.0.0 | The stage's height on a phone and a tablet, where it stays at the top above the step | `34svh` (D-284) |
+| `--cbuild-stage-height` | 1.0.0 | The stage's height on a phone and a tablet, where it stays at the top above the step. From 1.9.0, on a screen narrower than 320 px or lower than 20rem, as at 400 % zoom, the stage and the phone bar scroll with the page instead (D-2410) | `34svh` (D-284) |
 | `--cbuild-stage-size` | 1.0.0 | Set by the builder's script, not by a theme: how far down the screen the stage reaches while it stays at the top, so the page scrolls a control in focus clear of it (WCAG 2.4.11). A theme can read it for its own sticky elements | `0px` |
 | `--cbuild-graphic-room` | 1.9.0 | **@since 1.9.0** (D-2251). The graphic editor's deck's height, set on the editor: the room left between the stage that sticks on a phone and the bar, so the deck stands beside its controls on one screen. The deck's width follows from it | `max(12rem, min(70vh, 100svh - var(--cbuild-stage-size, 0px) - var(--cbuild-bar-size, 0px) - 2 * var(--cbuild-gap)))` |
 | `--cbuild-board-size` | 0.7.0 | The board's height in the picture. The layers' `sizes` assume the default, so a board drawn much larger may fetch a smaller rendition than the screen could use | `min(60vh, 36rem)` |

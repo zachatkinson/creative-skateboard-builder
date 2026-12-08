@@ -899,6 +899,55 @@ test.describe( 'The Build tab', () => {
 		] );
 	} );
 
+	// ALL-F2-2 (D-2416; WCAG 2.4.3): a layer moved to either end loses the arrow pressed, and focus fell to the page's
+	// body. It goes to the row's other arrow. At a phone's width the arrows are in the row's menu, which keeps focus.
+	test( 'a layer moved to either end by the keyboard keeps focus on its other arrow', async ( {
+		page,
+	} ) => {
+		test.skip(
+			( page.viewportSize()?.width ?? 0 ) < 768,
+			"At a phone's width the moves are in the row's menu."
+		);
+		const LAYERS = 'Layers, from the bottom';
+		await login( page );
+		await edit( page );
+		await tab( page );
+		await card( page, 'Picture' );
+		const layers = kit( page ).getByRole( 'group', { name: LAYERS } );
+		await layers
+			.getByRole( 'button', { name: 'Move up Grip tape', exact: true } )
+			.focus();
+		await page.keyboard.press( 'Enter' );
+		await expect( cells( page, LAYERS ) ).toHaveText( [
+			'Grip tape',
+			'Deck',
+			'Trucks',
+			'Wheels',
+		] );
+		await expect(
+			layers.getByRole( 'button', {
+				name: 'Move down Grip tape',
+				exact: true,
+			} )
+		).toBeFocused();
+		await layers
+			.getByRole( 'button', { name: 'Move down Trucks', exact: true } )
+			.focus();
+		await page.keyboard.press( 'Enter' );
+		await expect( cells( page, LAYERS ) ).toHaveText( [
+			'Grip tape',
+			'Deck',
+			'Wheels',
+			'Trucks',
+		] );
+		await expect(
+			layers.getByRole( 'button', {
+				name: 'Move up Trucks',
+				exact: true,
+			} )
+		).toBeFocused();
+	} );
+
 	// F53 (#192): the trick buttons shown the moment the 3D view is chosen, not after a save. From 1.5.0 Board view, a
 	// radio group of three, in place of the 3D view's switch (#156, D-690), kept as saved.
 	test( 'the trick buttons show as Board view takes in 3D, and go with the 2D picture; the choice is kept as saved', async ( {
