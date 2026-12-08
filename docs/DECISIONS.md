@@ -756,6 +756,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2188 · The unit suite under coverage writes its events as they happen, and a run PHP ends names the tests it was in · 2026-12-07](#d-2188--the-unit-suite-under-coverage-writes-its-events-as-they-happen-and-a-run-php-ends-names-the-tests-it-was-in--2026-12-07)
 - [D-2189 · /verify holds a lane's translations to the code's own strings, and leaves the committed POT and compiled files to the landing and CI · 2026-12-07](#d-2189--verify-holds-a-lanes-translations-to-the-codes-own-strings-and-leaves-the-committed-pot-and-compiled-files-to-the-landing-and-ci--2026-12-07)
 - [D-2191 · #259: a photo reading names the version of its reader, and one by an older reader is read again · 2026-12-07](#d-2191--259-a-photo-reading-names-the-version-of-its-reader-and-one-by-an-older-reader-is-read-again--2026-12-07)
+- [D-2311 · The check template's `$offered` waits for 1.10.0 with 1.9.0's other removals, and a note that a release "narrows" a type is read as due · 2026-12-08](#d-2311--the-check-templates-offered-waits-for-1100-with-190s-other-removals-and-a-note-that-a-release-narrows-a-type-is-read-as-due--2026-12-08)
 
 ### Tooling, CI and tests
 
@@ -19641,5 +19642,16 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 release audit (TEST-1): gate 32's scanner (`tools/gate-exempts.php`, D-1253) matched only `->markTestSkipped(` and `->markTestIncomplete(`, but every PHP skip in `tests/` is written `self::markTestSkipped(`, as PHPUnit's static assertions are. A PHP test quarantined for an issue that later closed would never have been asked about, and its quarantine would have stayed on.
 
 **Decision.** The scanner reads the call after `->` or `::`. A `.test.php` snippet in `tests/Fixtures/gates` puts a `self::markTestSkipped()` quarantined for a closed issue in `tests/Unit/`, and the self-test fails unless gate 32 rejects it. No PHP test in the tree is quarantined today, so the gate's answer on the tree is unchanged.
+
+**Status:** Accepted.
+
+### D-2311 · The check template's `$offered` waits for 1.10.0 with 1.9.0's other removals, and a note that a release "narrows" a type is read as due · 2026-12-08
+
+**Context.** The 1.9.0 release audit (JS-4, DOCS-12): `templates/admin/check.php` said its `@var` for `$offered` keeps 1.6.0's count and null "until 1.9.0 narrows it" (D-2057). 1.9.0 did not narrow it, D-2110 moved every 1.9.0 removal to 1.10.0 without naming this one, and `RemovalNotesTest` read "goes in", "removes" and "moves" but not "narrows", so nothing flagged the note once 1.9.0 was the version.
+
+**Decision.**
+
+- The note waits for 1.10.0, as D-2110's list does: the `is_string()` guard costs nothing, and narrowing a template's declared type is one of the removals D-2110 holds back until 1.8.0 is no longer the release a shop updates from. It joins D-2110's list, and the release audit's changelog fragment names it.
+- `RemovalNotesTest` reads "until 1.10.0 narrows", with any version, as a release in which something goes, due once that release is out, with a case for each side.
 
 **Status:** Accepted.
