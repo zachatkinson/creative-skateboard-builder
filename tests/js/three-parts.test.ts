@@ -980,6 +980,9 @@ describe( 'bolts', () => {
 		const exact = scene();
 		exact.bolts!.length = 21810;
 		expect( nuts( exact ) ).toHaveLength( 8 );
+		// Exactly as long as what it holds and its nut: it holds one (the 1.9.0 audit's TEST-4, D-2262).
+		exact.bolts!.length = 21800;
+		expect( nuts( exact ) ).toHaveLength( 8 );
 		exact.bolts!.length = 21790;
 		expect( nuts( exact ) ).toHaveLength( 0 );
 		expect( meshes( bolts( exact ) ) ).toHaveLength( 16 );

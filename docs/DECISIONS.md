@@ -19742,3 +19742,11 @@ No rule is left out and the plugin is unchanged.
 **Decision.** `schema/state.json` describes the step card's `value`, `hasSwaps` and `swapsHeld` (the last the store's alone, left out by the server), and `held-room.ts` reads `view.step.options` as the generated type gives it, with no cast. Its Vitest case that fed it a review step with no `options` now gives the empty list `StepView::none()` sends, and a type case holds the three fields' types.
 
 **Status:** Accepted.
+
+### D-2262 · The bolt's nut and the baseplate's holes are tested at their exact boundaries · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (TEST-4) found two StrykerJS disables in the 3D view marking killable boundary mutants as chance: a bolt exactly as long as what it holds and its nut (`parts.ts`), and a hole exactly at the baseplate's edge room (`truck.ts`). Both can be set up to the micrometre.
+
+**Decision.** The disables are gone. `three-parts.test.ts` gives a 21.8 mm bolt through the fixture's 11 mm deck and 6 mm plate (17 + 3.2 + 1.6), which holds its nuts; `three-truck.test.ts` keeps holes exactly 5.2 mm short of the 70 by 55 mm baseplate's end and side, and drops one a micrometre further. The values were checked to land exactly in floating point.
+
+**Status:** Accepted.
