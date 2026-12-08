@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-08T15:10:51+00:00\n"
+"PO-Revision-Date: 2026-12-08T15:39:39+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.9.0\n"
@@ -212,29 +212,6 @@ msgstr "Sous la question de l’étape de la planche, « Quelle largeur roulez-
 msgid "Before the first step, \"Help me choose\" asks where the shopper skates and recommends wheels in these sizes, and its suggested builds have them. Leave a style empty for the builder's sizes, from published wheel guides."
 msgstr "Avant la première étape, « Aidez-moi à choisir » demande où le client patine et recommande des roues de ces tailles, que ses montages suggérés ont aussi. Laissez un style vide pour les tailles du configurateur, tirées de guides de roues publiés."
 
-#: src/Admin/BuildTab/AssemblyFields.php:135
-#: src/Admin/BuildTab/AssemblyShown.php:84
-msgid "Never assembled"
-msgstr "Jamais assemblé"
-
-#. translators: %s: the assembly fee, such as $15.00.
-#: src/Admin/BuildTab/AssemblyShown.php:86
-#, php-format
-msgid "Always assembled, %s fee"
-msgstr "Toujours assemblé, frais de %s"
-
-#. translators: %s: the assembly fee, such as $15.00.
-#: src/Admin/BuildTab/AssemblyShown.php:88
-#, php-format
-msgid "Chosen at the start, %s fee"
-msgstr "Choisi au départ, frais de %s"
-
-#. translators: %s: the assembly fee, such as $15.00.
-#: src/Admin/BuildTab/AssemblyShown.php:90
-#, php-format
-msgid "%s fee"
-msgstr "Frais de %s"
-
 #: src/Admin/BuildTab/AssemblyFields.php:43
 msgid "Who chooses assembly"
 msgstr "Qui choisit l’assemblage"
@@ -303,6 +280,29 @@ msgstr "Le client choisit"
 #: src/Admin/BuildTab/AssemblyFields.php:134
 msgid "Always assembled"
 msgstr "Toujours assemblé"
+
+#: src/Admin/BuildTab/AssemblyFields.php:135
+#: src/Admin/BuildTab/AssemblyShown.php:84
+msgid "Never assembled"
+msgstr "Jamais assemblé"
+
+#. translators: %s: the assembly fee, such as $15.00.
+#: src/Admin/BuildTab/AssemblyShown.php:86
+#, php-format
+msgid "Always assembled, %s fee"
+msgstr "Toujours assemblé, frais de %s"
+
+#. translators: %s: the assembly fee, such as $15.00.
+#: src/Admin/BuildTab/AssemblyShown.php:88
+#, php-format
+msgid "Chosen at the start, %s fee"
+msgstr "Choisi au départ, frais de %s"
+
+#. translators: %s: the assembly fee, such as $15.00.
+#: src/Admin/BuildTab/AssemblyShown.php:90
+#, php-format
+msgid "%s fee"
+msgstr "Frais de %s"
 
 #: src/Admin/BuildTab/Cards.php:181
 #: src/Admin/PartSpecs/Groups.php:182
@@ -1785,7 +1785,7 @@ msgid "Size in the chart"
 msgstr "Taille dans le tableau"
 
 #: src/Admin/Import/Cells.php:40
-#: src/Admin/PartSpecs/Layer.php:85
+#: src/Admin/PartSpecs/Layer.php:88
 #: templates/admin/part-specs.php:120
 msgid "Layer image"
 msgstr "Image de calque"
@@ -1877,27 +1877,27 @@ msgstr "Choisir le fichier"
 msgid "Check what changes"
 msgstr "Vérifier ce qui change"
 
-#: src/Admin/ImportScreen.php:229
+#: src/Admin/ImportScreen.php:228
 #: templates/admin/import.php:182
 msgid "Import"
 msgstr "Importation"
 
-#: src/Admin/ImportScreen.php:250
+#: src/Admin/ImportScreen.php:249
 #: templates/admin/import.php:190
 msgid "CSV file, 2 MB and 5,000 rows at most"
 msgstr "Fichier CSV, 2 Mo et 5 000 lignes au plus"
 
-#: src/Admin/ImportScreen.php:251
+#: src/Admin/ImportScreen.php:250
 #: templates/admin/import.php:213
 msgid "Match parts by"
 msgstr "Associer les pièces par"
 
-#: src/Admin/ImportScreen.php:255
+#: src/Admin/ImportScreen.php:254
 #: templates/admin/import.php:215
 msgid "Product ID, the id column"
 msgstr "ID du produit, la colonne id"
 
-#: src/Admin/ImportScreen.php:256
+#: src/Admin/ImportScreen.php:255
 #: templates/admin/import.php:216
 msgid "SKU, the sku column"
 msgstr "UGS, la colonne sku"
@@ -1989,6 +1989,14 @@ msgstr "%s°"
 msgctxt "inches"
 msgid "%s in"
 msgstr "%s po"
+
+#. translators: %s: a number of millimetres. The space before mm is a no-break space, written as itself: make-pot copies an escape as written, and the msgid would never match (D-228).
+#: src/Admin/Labels.php:189
+#: src/Words/MeasureWords.php:67
+#, php-format
+msgctxt "millimetres"
+msgid "%s mm"
+msgstr "%s mm"
 
 #. translators: %s: a product's name or SKU.
 #: src/Admin/PackWords.php:37
@@ -2160,7 +2168,7 @@ msgid "%1$s is now wheel %2$d of %3$d."
 msgstr "%1$s est maintenant la roue %2$d sur %3$d."
 
 #: src/Admin/PartSpecs/PackCard.php:70
-#: src/Admin/PartSpecs/PackForm.php:106
+#: src/Admin/PartSpecs/PackForm.php:105
 #: templates/admin/part-specs.php:174
 msgid "Mixed pack"
 msgstr "Lot mixte"
@@ -2184,6 +2192,12 @@ msgstr "Le tableau du fabricant n’a pas été enregistré : ce tableau n’ex
 msgid "The maker's chart was not saved. Choose again."
 msgstr "Le tableau du fabricant n’a pas été enregistré. Choisissez de nouveau."
 
+#. translators: 1: the name of the narrowest deck a truck takes. 2: of the widest. 3: a deck's width with its unit, such as 8.6 in. 4: another, such as 8.375 in.
+#: src/Admin/PartSpecs/ProblemWords.php:52
+#, php-format
+msgid "%1$s and %2$s were not saved: the narrowest, %3$s, is wider than the widest, %4$s."
+msgstr "%1$s et %2$s n’ont pas été enregistrées : la plus étroite, %3$s, est plus large que la plus large, %4$s."
+
 #. translators: 1: a spec's name. 2: why what was sent was refused, a sentence.
 #: src/Admin/PartSpecs/ProblemWords.php:57
 #, php-format
@@ -2197,7 +2211,7 @@ msgid "Variation #%1$d: %2$s"
 msgstr "Variation #%1$d : %2$s"
 
 #: src/Admin/PartSpecs/SpecsFields.php:124
-#: src/Admin/SpecTables/SizesField.php:126
+#: src/Admin/SpecTables/SizesField.php:127
 #: templates/admin/part-specs.php:92
 #: templates/admin/spec-table.php:151
 msgid "Not set"
@@ -2852,7 +2866,7 @@ msgid "Read a spec from a product attribute the shop already fills in. A variati
 msgstr "Lire une caractéristique dans un attribut que la boutique remplit déjà. Une variante sans valeur propre prend celle de son produit parent."
 
 #: src/Admin/Settings/TabForm.php:118
-#: src/Admin/SpecTables/SizesField.php:130
+#: src/Admin/SpecTables/SizesField.php:131
 #: templates/admin/spec-table.php:160
 msgid "Source"
 msgstr "Source"
@@ -3016,7 +3030,7 @@ msgstr "Tableau"
 
 #: src/Admin/SpecTables/ChartForms.php:63
 #: src/Admin/SpecTables/ChartTable.php:72
-#: src/Admin/SpecTables/SizesField.php:101
+#: src/Admin/SpecTables/SizesField.php:102
 #: templates/admin/spec-table.php:77
 #: templates/admin/spec-tables.php:54
 msgid "Sizes"
@@ -3068,7 +3082,7 @@ msgstr "Pièces qui l’utilisent"
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/SpecTables/ChartTable.php:74
-#: src/Admin/SpecTables/SizesField.php:133
+#: src/Admin/SpecTables/SizesField.php:134
 #: templates/admin/spec-table.php:177
 #: templates/admin/spec-tables.php:56
 msgid "Read on"
@@ -3204,7 +3218,7 @@ msgstr "À partir de %s"
 msgid "Up to %s"
 msgstr "Jusqu’à %s"
 
-#: src/Admin/SpecTables/SizesField.php:116
+#: src/Admin/SpecTables/SizesField.php:117
 #: src/Front/StateAnswer/SizeWords.php:47
 #: templates/admin/spec-table.php:107
 msgid "Size"
@@ -3219,13 +3233,6 @@ msgstr "Comme le fabricant la nomme, par exemple 149 ou 5.2."
 #: src/Admin/SpecTables/SizesField.php:133
 msgid "Where the figures were read, such as the maker's page."
 msgstr "Où les valeurs ont été lues, par exemple la page du fabricant."
-
-#. translators: 1: a spec's name, such as Deck width. 2: its unit, such as in or mm.
-#: src/Admin/UnitLabel.php:35
-#, php-format
-msgctxt "the label of a field, with its unit"
-msgid "%1$s (%2$s)"
-msgstr "%1$s (%2$s)"
 
 #: src/Admin/SpecTables/SizesField.php:191
 msgid "Add a size"
@@ -3275,6 +3282,13 @@ msgstr "Roue"
 msgctxt "a short column heading for a truck's baseplate hole pattern"
 msgid "Baseplate"
 msgstr "Base"
+
+#. translators: 1: a spec's name, such as Deck width. 2: its unit, such as in or mm.
+#: src/Admin/UnitLabel.php:35
+#, php-format
+msgctxt "the label of a field, with its unit"
+msgid "%1$s (%2$s)"
+msgstr "%1$s (%2$s)"
 
 #: src/Cart/AgainHooks.php:228
 msgid "A build from that order cannot be bought as it was, so none of it was added. Build it again to order it."
@@ -4526,12 +4540,12 @@ msgstr "Point de terminaison de la page « Mon compte → Mes montages ». Lai
 msgid "A saved build"
 msgstr "Un montage enregistré"
 
-#: src/Front/PageHooks.php:336
-#: src/Hooks/KitHooks.php:83
+#: src/Front/PageHooks.php:338
+#: src/Hooks/KitHooks.php:82
 msgid "Builder kit"
 msgstr "Ensemble du configurateur"
 
-#: src/Front/PageHooks.php:337
+#: src/Front/PageHooks.php:339
 msgid "A kit product: its builder at the page's width, then its description, specs and reviews."
 msgstr "Un produit de type ensemble : son configurateur sur toute la largeur de la page, puis sa description, ses caractéristiques et ses avis."
 
@@ -6153,14 +6167,6 @@ msgctxt "inches"
 msgid "%s″"
 msgstr "%s po"
 
-#. translators: %s: a number of millimetres. The space before mm is a no-break space, written as itself: make-pot copies an escape as written, and the msgid would never match (D-228).
-#: src/Admin/Labels.php:189
-#: src/Words/MeasureWords.php:67
-#, php-format
-msgctxt "millimetres"
-msgid "%s mm"
-msgstr "%s mm"
-
 #. translators: 1: a slot's label, such as Wheels. 2: a brand's name. 3: a size, such as 54 mm.
 #: src/Words/NameWords.php:36
 #, php-format
@@ -7378,9 +7384,3 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
-
-#. translators: 1: the name of the narrowest deck a truck takes. 2: of the widest. 3: a deck's width with its unit, such as 8.6 in. 4: another, such as 8.375 in.
-#: src/Admin/PartSpecs/ProblemWords.php:52
-#, php-format
-msgid "%1$s and %2$s were not saved: the narrowest, %3$s, is wider than the widest, %4$s."
-msgstr "%1$s et %2$s n’ont pas été enregistrées : la plus étroite, %3$s, est plus large que la plus large, %4$s."
