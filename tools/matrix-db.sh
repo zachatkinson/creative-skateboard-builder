@@ -1,14 +1,21 @@
 #!/usr/bin/env bash
 # Starts a database server for one leg of the compatibility matrix on wp-env's Docker network, empty, with the test
 # suite's credentials, and waits until it answers (docs/AUDIT.md: The platform). wp-env itself runs MariaDB's LTS image
-# and cannot change it. Usage: tools/matrix-db.sh mysql:8.4 cbuild-mysql84, then
-# CBUILD_DB_HOST=cbuild-mysql84 composer test:integration. Remove with `docker rm -f <name>`.
+# and cannot change it. Usage: tools/matrix-db.sh mysql:8.4 cbuild-mysql84-8899, then
+# CBUILD_DB_HOST=cbuild-mysql84-8899 composer test:integration; integration-variants.sh names each for its lane's
+# integration port. Remove with `docker rm -f <name>`.
 set -euo pipefail
 image="$1"
 name="$2"
 # shellcheck source=tools/wp-env-site.sh
 source "$(dirname "$0")/wp-env-site.sh"
-if ! docker ps --format '{{.Names}}' | grep -x "$name" > /dev/null; then
+# A server running by that name is reused only on this site's network: one on another's is replaced, not handed to
+# this lane's suite (the 1.9.0 audit's ALL-H2-3, D-2323).
+running=""
+if docker ps --format '{{.Names}}' | grep -x "$name" > /dev/null; then
+	running="$(docker inspect "$name" --format '{{range $net, $_ := .NetworkSettings.Networks}}{{println $net}}{{end}}' | grep -x "$network" || true)"
+fi
+if [ -z "$running" ]; then
 	docker rm -f "$name" >/dev/null 2>&1 || true
 	docker run -d --name "$name" --network "$network" --network-alias "$name" \
 		-e MYSQL_ROOT_PASSWORD=password -e MARIADB_ROOT_PASSWORD=password \

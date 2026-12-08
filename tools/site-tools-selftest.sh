@@ -187,6 +187,33 @@ rm "$bz/changelog.d/lane-thing.md"
 printf '# Changelog\n\n## [Unreleased]\n\n## [1.0.0] - 2026-12-08\n\n### Fixed\n\n- A thing.\n' > "$bz/CHANGELOG.md"
 check "a release's zip is made once the changelog is assembled (ALL-H-5)" "CBUILD_RELEASE=1 CBUILD_BUILT=1 bz_run"
 
+# The 1.9.0 audit's ALL-H2-3 (D-2323): the variants' database servers are named for the lane's integration site, so two
+# lanes' runs never share or remove each other's; matrix-db.sh reuses a running server only on this lane's network.
+iv="$work/iv"
+mkdir -p "$iv/tools" "$iv/bin"
+cp tools/integration-variants.sh tools/matrix-db.sh tools/ports.sh "$iv/tools/"
+printf '#!/usr/bin/env bash\necho "integration $CBUILD_DB_HOST" >> "$IV_LOG"\n' > "$iv/tools/integration.sh"
+printf '#!/usr/bin/env bash\nnetwork=lane-net\ndatabase=tests\n' > "$iv/tools/wp-env-site.sh"
+cat > "$iv/bin/docker" << 'STUB'
+#!/usr/bin/env bash
+echo "docker $*" >> "$IV_LOG"
+case "$1" in
+	ps) printf '%s\n' ${IV_PS:-} ;;
+	inspect) echo "${IV_NET:-lane-net}" ;;
+esac
+exit 0
+STUB
+chmod +x "$iv/bin/docker"
+( cd "$iv" && PATH="$iv/bin:$PATH" IV_LOG="$work/iv.log" IV_PS='cbuild-mysql84 cbuild-mariadb1011' CBUILD_TESTS_PORT=8901 bash tools/integration-variants.sh databases ) > /dev/null 2>&1 || true
+check "lane 2's database variants run on servers named for its port (ALL-H2-3)" "grep -qx 'integration cbuild-mysql84-8901' '$work/iv.log' && grep -qx 'integration cbuild-mariadb1011-8901' '$work/iv.log'"
+check "and remove only those, not another lane's (ALL-H2-3)" "grep -q '^docker rm' '$work/iv.log' && ! grep '^docker rm' '$work/iv.log' | grep -qv -- '-8901\$'"
+: > "$work/iv.log"
+( cd "$iv" && PATH="$iv/bin:$PATH" IV_LOG="$work/iv.log" IV_PS=cbuild-x-8901 IV_NET=other-net bash tools/matrix-db.sh mysql:8.4 cbuild-x-8901 ) > /dev/null 2>&1 || true
+check "matrix-db.sh starts its own server where the one running by that name is on another network (ALL-H2-3)" "grep -q '^docker run -d --name cbuild-x-8901 --network lane-net' '$work/iv.log'"
+: > "$work/iv.log"
+( cd "$iv" && PATH="$iv/bin:$PATH" IV_LOG="$work/iv.log" IV_PS=cbuild-x-8901 bash tools/matrix-db.sh mysql:8.4 cbuild-x-8901 ) > /dev/null 2>&1 || true
+check "and reuses one on its own network (ALL-H2-3)" "! grep -q '^docker run' '$work/iv.log'"
+
 # The 1.9.0 audit's ALL-H-1 (D-2322): the update runs and checks every queue group the plugin files jobs in
 # (Install\QueueGroups::all()), the upkeep group's with the plugin's own, and the seed queues each upkeep job.
 groups="$(php -r 'define( "ABSPATH", "/" ); require "vendor/autoload.php"; echo implode( " ", \CreativeBranding\SkateboardBuilder\Install\QueueGroups::all() );')"

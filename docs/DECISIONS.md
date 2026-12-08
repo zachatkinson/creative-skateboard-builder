@@ -960,6 +960,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2310 · Gate 32 reads a PHPUnit skip called on `self::` as well as on `$this->` · 2026-12-08](#d-2310--gate-32-reads-a-phpunit-skip-called-on-self-as-well-as-on-this---2026-12-08)
 - [D-2318 · The decisions' merge driver leaves a conflict for a person where a side changes text above its new entries · 2026-12-08](#d-2318--the-decisions-merge-driver-leaves-a-conflict-for-a-person-where-a-side-changes-text-above-its-new-entries--2026-12-08)
 - [D-2322 · The update's harness runs and checks the upkeep group's jobs with the plugin's own · 2026-12-08](#d-2322--the-updates-harness-runs-and-checks-the-upkeep-groups-jobs-with-the-plugins-own--2026-12-08)
+- [D-2323 · The variants' database servers are named for the lane's integration port · 2026-12-08](#d-2323--the-variants-database-servers-are-named-for-the-lanes-integration-port--2026-12-08)
 
 ### Releases and the repository
 
@@ -19738,5 +19739,13 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 audit's second pass (ALL-H-1): from 1.7.0 the plugin files its upkeep jobs (the import's expiry, the parts' refill and purge, and from 1.9.0 the graphics' purge) in a group of their own, `creative-skateboard-builder-upkeep` (D-1767, D-1773), and `Install\QueueGroups::all()` names both groups for the uninstall and `tools/zip-lifecycle.sh`. `tools/upgrade.sh` listed, ran and counted the failed jobs of the plugin's own group alone, and `tools/upgrade/seed.php` queued none of the upkeep jobs, so an update that broke one passed.
 
 **Decision.** `upgrade.sh` holds the groups in one list, `groups=(…)`, and its job runs, its last queue run and its failed-job check loop over it. The seed queues each job the old release's `Port\Upkeep::jobs()` names, with no arguments, in `Upkeep::GROUP`, where the class exists (1.7.0 on). `tools/site-tools-selftest.sh` holds the list to `QueueGroups::all()`, refuses a job listing or queue run of one group alone, and checks the seed reads `Upkeep::jobs()`. The harness itself runs only on a site (`npm run upgrade`), which CI's full run takes.
+
+**Status:** Accepted.
+
+### D-2323 · The variants' database servers are named for the lane's integration port · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H2-3): `tools/integration-variants.sh` started its MySQL 8.4 and MariaDB 10.11 servers as `cbuild-mysql84` and `cbuild-mariadb1011` and removed them by those names after, and `tools/matrix-db.sh` reused any running container of the name. Two lanes running the database variants at once shared one server, on the first lane's network, and the first to finish removed it under the other. B4 (D-1527) named the Redis server per lane and left these.
+
+**Decision.** Each server is `cbuild-<variant>-<CBUILD_TESTS_PORT>`, the script reading the port from `tools/ports.sh` (8899 unset, as in CI), and only that name is removed. `matrix-db.sh` reuses a running server of the name only where it is on this site's network, and otherwise replaces it. `tools/site-tools-selftest.sh` runs both scripts with a stand-in `docker`: lane 2's runs and removals name `-8901`, and a server by the name on another network is replaced.
 
 **Status:** Accepted.
