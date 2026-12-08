@@ -325,11 +325,15 @@
 	scroll-padding-block-start: calc(var(--cbuild-stage-size, 0px) + 0.5rem);
 }
 
-/* Without it, on a screen narrower than 64rem and wider than 320 px, the stage's own height under a theme's header. */
+/* Without it, on a screen narrower than 64rem and wider than 320 px, the stage's own height under a theme's header.
+   A theme sets those on the builder or above (HOOKS.md), and the page's root can't read what is set on the builder,
+   so each control of the builder keeps its own margin from the stage, read where it is: the scroll padding above
+   stays the 0.5rem it is without the script (COH-D-8, D-2355). */
 @include cbuild-at(stacked-screen) {
-	:root:has(.cbuild .cbuild__stage) {
-		// prettier-ignore
-		scroll-padding-block-start: calc(var(--cbuild-stage-size, calc(var(--cbuild-top, 0px) + var(--cbuild-stage-height, 34svh))) + 0.5rem);
+	.cbuild:not([data-ready]):has(.cbuild__stage) #{$focusable} {
+		scroll-margin-block-start: calc(
+			var(--cbuild-top, 0px) + var(--cbuild-stage-height, 34svh)
+		);
 	}
 }
 
@@ -342,21 +346,21 @@
 		min-block-size: var(--cbuild-target);
 	}
 
-	:root:has(.cbuild .cbuild-bar:not([hidden])) {
-		// The bar, and any bar of the theme's own below it (D-163).
-		@include -clear-of-bar(
-			var(
-				--cbuild-bar-size,
-				calc(var(--cbuild-bar-height, 4.25rem) + 3.25rem)
-			)
+	/* The bar, and any bar of the theme's own below it (D-163), kept clear of by each control's margin, read where a
+	   theme sets the bar's height, as the stage's is above (COH-D-8, D-2355). The bar's own controls are in it. */
+	.cbuild:not([data-ready]):has(.cbuild-bar:not([hidden]))
+		#{$focusable}:not(.cbuild-bar *) {
+		scroll-margin-block-end: calc(
+			var(--cbuild-bar-height, 4.25rem) + 3.25rem
 		);
 	}
 
 	/* While the bar gives the estimate (D-230) it is taller: room for the estimate over three lines, as French on the
 	   narrowest phone can need, so focus stays clear of it with or without the script. */
-	:root:has(
-		.cbuild .cbuild-bar:not([hidden]) .cbuild-bar__estimate:not([hidden])
-	) {
-		@include -clear-of-bar(var(--cbuild-bar-size, 10rem));
+	.cbuild:not([data-ready]):has(
+			.cbuild-bar:not([hidden]) .cbuild-bar__estimate:not([hidden])
+		)
+		#{$focusable}:not(.cbuild-bar *) {
+		scroll-margin-block-end: 10rem;
 	}
 }

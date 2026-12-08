@@ -14,4 +14,5 @@
 - A theme's `--cbuild-dim`, `--cbuild-control` and `--cbuild-focus-ring` now reach a sold-out part's photo, a radio that can't be picked, the total while the server answers, a smart swap's link and Undo, and a chosen card in focus, which keeps its 2px line under the ring (COH-D-6, COH-D-7, D-2352).
 - In the admin's lists, a column shown by two others is emptied once either stops holding, as the modal hides it, rather than kept by the first alone (COH-C-6, D-2358).
 - The 3D view no longer falls to the flat board when a part's texture is ready before its loader returns, as at the grip step on the demo (D-2364).
+- In forced colours a pressed filter is drawn with the thick border a chosen card has, and without the script a theme's taller stage or bar no longer covers the control in focus on a phone (COH-D-5, COH-D-8, D-2355).
 - A field the server refused on the import, the settings and Spec tables is marked by a thick red border, as on the Build tab (COH-D-23, D-2365).

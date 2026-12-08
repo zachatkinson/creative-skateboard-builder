@@ -19846,3 +19846,13 @@ No rule is left out and the plugin is unchanged.
 **Runs.** Red: that test, `file_get_contents(.../assets/src/inline/board-layer.css): Failed to open stream` and `Failed asserting that '' matches PCRE pattern "/:where\(\s*\.cbuild-board__layer,\s*\.cbuild-order__layer\s*\)…/"`. Break: `_board.scss` as it was fails with `Failed asserting that '/**\n…' contains "@use "../../inline/board-layer""`.
 
 **Status:** Accepted.
+
+### D-2355 · A pressed filter's forced-colours border outweighs its own, and without the script each control keeps clear of a theme's stage and bar · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-D-5 and COH-D-8. D-5: in forced colours a pressed filter's 3px Highlight border sat in a `:where()` rule, so the filter's own 1px border, set at three classes' weight with its hover and focus (`_filters.scss`), won; a pressed filter looked like the rest. D-8: without the script the page's `:root` scroll padding kept focus clear of the stage and the bar by `--cbuild-stage-height` and `--cbuild-bar-height`, which a theme sets on the builder (HOOKS.md); the root can't read them, so it always used the defaults, and a theme's taller stage covered the control in focus (WCAG 2.4.11).
+
+**Decision.** D-5: the pressed filter joins the chips' forced-colours rule, `.cbuild .cbuild-filters__option[aria-pressed="true"]`, at three classes. D-8: on a stacked screen without the script (`.cbuild:not([data-ready])`), each control that takes focus (`$focusable`, said once in `_tokens.scss`) has a `scroll-margin-block-start` of the theme's `--cbuild-top` plus its stage height, and outside the bar a `scroll-margin-block-end` of its bar height plus the room under it (10rem while the bar gives the estimate), read on the control, where the builder's custom properties reach. With the script, the measured `--cbuild-stage-size` and `--cbuild-bar-size` on the root stay as they were. The D-6 browser case (D-2352) is corrected in the same commit: Chromium writes a shadow's colour first and `inset` last, which its pattern did not allow, and it adds its style by hand for the no-JS project.
+
+**Runs.** Red: `builder.spec.ts` "draws a pressed filter's thick border in forced colours" [chromium-desktop], `Expected: >= 3, Received: 1`; "keeps the control in focus clear of a theme's taller stage without the script" [no-js], `after 1 Shift+Tab, Expected: "clear", Received: "behind the stage"`. Break: `_bar.scss` as it was fails the second with the same line; `_focus.scss` from before D-2352 fails the D-6 case with `"shadow": "rgb(17, 17, 17) 0px 0px 0px 1px inset, rgb(255, 255, 255) 0px 0px 0px 6px"`.
+
+**Status:** Accepted.

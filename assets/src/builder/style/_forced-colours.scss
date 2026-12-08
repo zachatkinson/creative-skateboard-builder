@@ -12,13 +12,15 @@
  */
 @media (forced-colors: active) {
 	/* Chosen: a border, not a colour. */
-	:where(#{$chosen}, .cbuild-filters__option[aria-pressed="true"]) {
+	:where(#{$chosen}) {
 		border: 3px solid Highlight;
 	}
 
-	/* A chip's own border is set as a theme's button's is, so its pressed one must outweigh it. */
+	/* A chip's own border, and a filter's, is set as a theme's button's is, at three classes' weight with its hover and
+	   focus (_filters.scss), so the pressed one must outweigh it (COH-D-5, D-2355). */
 	.cbuild .cbuild-chip[aria-pressed="true"],
-	.cbuild .cbuild-chips__control:checked + .cbuild-chip {
+	.cbuild .cbuild-chips__control:checked + .cbuild-chip,
+	.cbuild .cbuild-filters__option[aria-pressed="true"] {
 		border: 3px solid Highlight;
 	}
 

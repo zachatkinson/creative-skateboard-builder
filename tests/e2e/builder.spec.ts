@@ -4584,8 +4584,11 @@ test.describe( "The builder's styles", () => {
 		page,
 	} ) => {
 		await page.goto( linkTo( { step: 'deck', _width: '8in' } ) );
-		await page.addStyleTag( {
-			content: '.cbuild { --cbuild-focus-ring: 9px; }',
+		// Added by hand: addStyleTag waits for a load event that a page without JavaScript never sends.
+		await page.evaluate( () => {
+			const style = document.createElement( 'style' );
+			style.textContent = '.cbuild { --cbuild-focus-ring: 9px; }';
+			document.head.append( style );
 		} );
 		const radio = page.locator( '.cbuild-card__control' ).first();
 		await radio.check();
@@ -4604,9 +4607,52 @@ test.describe( "The builder's styles", () => {
 			.toEqual( {
 				ring: true,
 				shadow: expect.stringMatching(
-					/inset 0px 0px 0px 2px.*0px 0px 0px 9px|0px 0px 0px 9px.*inset 0px 0px 0px 2px/
+					// The browser writes each shadow's colour first and its inset last.
+					/0px 0px 0px 2px inset, .*0px 0px 0px 9px$|0px 0px 0px 9px, .*0px 0px 0px 2px inset$/
 				),
 			} );
+	} );
+
+	// COH-D-5 (the 1.9.0 release audit; D-2355): in forced colours a pressed filter's border is 3px in the system's
+	// Highlight, over the 1px its own rule sets at three classes' weight, hovered or not.
+	test( "draws a pressed filter's thick border in forced colours", async ( {
+		page,
+		browserName,
+	} ) => {
+		test.skip(
+			'chromium' !== browserName,
+			'Only Chromium lets a test turn forced colours on.'
+		);
+		await page.emulateMedia( { forcedColors: 'active' } );
+		await page.goto( linkTo( { step: 'deck' } ) );
+		const pressed = page.locator(
+			'.cbuild-filters__option[aria-pressed="true"]'
+		);
+		// A filter as the step's template draws it, pressed, added again until the store's hydration leaves it.
+		await expect( async () => {
+			await page.evaluate( () => {
+				if (
+					document.querySelector(
+						'.cbuild-filters__option[aria-pressed="true"]'
+					)
+				) {
+					return;
+				}
+				const option = document.createElement( 'button' );
+				option.className = 'cbuild-filters__option';
+				option.setAttribute( 'aria-pressed', 'true' );
+				option.textContent = 'Pressed';
+				document.querySelector( '.cbuild' )?.append( option );
+			} );
+			await expect( pressed ).toBeAttached( { timeout: 1000 } );
+		} ).toPass();
+		const border = () =>
+			pressed.evaluate( ( option ) =>
+				parseFloat( getComputedStyle( option ).borderTopWidth )
+			);
+		expect( await border() ).toBeGreaterThanOrEqual( 3 );
+		await pressed.hover();
+		expect( await border() ).toBeGreaterThanOrEqual( 3 );
 	} );
 
 	test( 'says the chosen card and the focus by a border and an outline in forced colours', async ( {
@@ -8682,6 +8728,67 @@ test.describe( 'The phone bar', () => {
 			expect( await seen(), "the next step's heading" ).toBe( 'clear' );
 		} );
 	}
+
+	// COH-D-8 (the 1.9.0 release audit; D-2355): without the script, a theme's taller stage, set on the builder as
+	// HOOKS.md says, keeps focus clear of it too. The page's root can't read what is set on the builder, so each control
+	// keeps its own margin from the stage (WCAG 2.4.11).
+	test( "keeps the control in focus clear of a theme's taller stage without the script", async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip(
+			false !== javaScriptEnabled,
+			'With the script the stage is measured where it is drawn.'
+		);
+		await page.setViewportSize( { width: 390, height: 700 } );
+		// A deck picked, so the stage holds a picture and sticks on top (a bare stage scrolls with the page).
+		await page.goto(
+			linkTo( {
+				deck: id( 'builder-test-deck-8-0' ),
+				step: 'trucks',
+				_width: '8in',
+			} )
+		);
+		// Added by hand: addStyleTag waits for a load event that a page without JavaScript never sends.
+		await page.evaluate( () => {
+			const style = document.createElement( 'style' );
+			style.textContent = '.cbuild { --cbuild-stage-height: 55svh; }';
+			document.head.append( style );
+		} );
+		await expect( page.locator( '.cbuild-card' ).first() ).toBeVisible();
+		await expect( page.locator( '.cbuild__stage' ) ).toHaveCSS(
+			'position',
+			'sticky'
+		);
+		await page.evaluate( () =>
+			window.scrollTo( 0, document.documentElement.scrollHeight )
+		);
+		await page
+			.locator( '.cbuild-cards input[type="radio"]' )
+			.last()
+			.focus();
+		for ( let back = 0; back < 6; back++ ) {
+			await page.keyboard.press( 'Shift+Tab' );
+			const behind = await page.evaluate( () => {
+				const focused = document.body.ownerDocument.activeElement;
+				if ( ! ( focused instanceof HTMLElement ) ) {
+					return 'nothing in focus';
+				}
+				if ( focused.closest( '.cbuild__stage' ) ) {
+					return 'clear';
+				}
+				const box = focused.getBoundingClientRect();
+				const at = document.elementFromPoint(
+					box.left + Math.min( box.width / 2, 20 ),
+					box.top + Math.min( box.height / 2, 10 )
+				);
+				return at?.closest( '.cbuild__stage' )
+					? 'behind the stage'
+					: 'clear';
+			} );
+			expect( behind, `after ${ back + 1 } Shift+Tab` ).toBe( 'clear' );
+		}
+	} );
 
 	test( 'opens the parts list above itself, and its button moves the build on', async ( {
 		page,
