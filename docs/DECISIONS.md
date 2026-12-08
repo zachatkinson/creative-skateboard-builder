@@ -560,6 +560,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2197 · #266: the Catalogue check names each wheel whose photo gives the 3D view no face, and why · 2026-12-07](#d-2197--266-the-catalogue-check-names-each-wheel-whose-photo-gives-the-3d-view-no-face-and-why--2026-12-07)
 - [D-2198 · #266: the update test reads again a pale wheel the old release refused · 2026-12-07](#d-2198--266-the-update-test-reads-again-a-pale-wheel-the-old-release-refused--2026-12-07)
 - [D-2380 · Fill to edges stops at the widest a graphic prints at · 2026-12-08](#d-2380--fill-to-edges-stops-at-the-widest-a-graphic-prints-at--2026-12-08)
+- [D-2379 · An order email's picture keeps the pictures' 30 days, recorded · 2026-12-08](#d-2379--an-order-emails-picture-keeps-the-pictures-30-days-recorded--2026-12-08)
 
 ### Cart, checkout and orders
 
@@ -19741,5 +19742,15 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 release audit's ALL-A4-1: Fill to edges (`Framing::fill()`) gives the printed width that covers the bleed's box, uncapped, and `Placement::within()` then holds every placement to `WIDEST` (4) deck lengths. A graphic wider than about 3.97 to 1, such as 6000 by 1000 pixels, needs more than that to reach the deck's ends, so after Fill its top and bottom edges leave the bleed short and the check (`PlacedArt::check()`) names them, where `Framing`'s docblock and D-2153 said Fill always covers.
 
 **Decision.** Keep the cap and say what Fill does at it: the widest the cap allows, centred, with the check naming the edges it leaves bare, as it names them for any other placement. The cap bounds the print file the shop is sent, and a graphic that wide would print less than a quarter of itself on the deck. `Framing`'s docblock says so, and `FramingTest` holds a 6:1 graphic to the cap with the check naming the deck's ends.
+
+**Status:** Accepted.
+
+### D-2379 · An order email's picture keeps the pictures' 30 days, recorded · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-D-4: an order email shows the build's picture by its address in the uploads folder (`Order\EmailPicture`, the `email` canvas). `ComposedPictures::prune()` deletes each picture not shown for `KEPT_DAYS` (30) and then the oldest until the folder is under `MOST_BYTES` (D-198). An email's picture is fetched by the shopper's mail client straight from the folder, which runs no PHP and so marks no use, so after 30 days the picture in an old email no longer loads.
+
+**Options.** Exempt the email's pictures from the 30 days, kept under the folder's cap alone. A picture's file name is the hash of what it draws and its canvas (`Composition::name()`); it does not say what it is for, and the email's 600 px JPEG can be the same file as another use's. Telling them apart needs a name or a record per use, a change to how every picture is stored and found across an update, for an email the shopper has already read. Or keep the rule and say so.
+
+**Decision.** Keep the 30 days for every use, and record it: an order email's picture loads for at least 30 days after it was last drawn, and after that the email shows its alt text, "The build, as drawn", with the parts listed under the kit's line as before. The order itself keeps its picture: its own page, in My Account or the admin, is drawn by the same `EmailPicture` with no email, which asks for the picture again (`wanted()`): the background job draws it again, at the same address, so the old email's picture loads again too. `EmailPicture`'s docblock says so.
 
 **Status:** Accepted.
