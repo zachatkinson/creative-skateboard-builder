@@ -36,8 +36,10 @@ export function watch(
 			}
 			try {
 				mounted.set( kit, mountOne( kit ) );
-			} catch {
-				// Left as the server drew it, which works alone (principle 1).
+			} catch ( error ) {
+				// Left as the server drew it, which works alone (principle 1), and why reported, not dropped (ALL-F2-5,
+				// D-2425).
+				reportError( error );
 			}
 		}
 	};

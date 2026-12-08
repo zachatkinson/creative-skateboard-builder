@@ -4,7 +4,7 @@
  * (meta-boxes-product-variation.js:798 in WooCommerce 11.3.1). The watcher mounts each kit the panel gains and gives
  * back each one it loses, so no React root or window listener outlives its markup.
  */
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { watch } from '../../assets/src/admin/form/variations';
 import { mountAll, watchVariations } from '../../assets/src/admin/form/draw';
 
@@ -59,10 +59,14 @@ describe( 'watching a panel', () => {
 		expect( mounted ).toEqual( [ 'a' ] );
 	} );
 
-	it( 'leaves the others mounted where one kit cannot be', async () => {
+	it( 'leaves the others mounted where one kit cannot be, and reports why', async () => {
+		// ALL-F2-5 (D-2425): the kit left as the server drew it, and the error reported, not dropped.
+		const reported = vi.fn();
+		vi.stubGlobal( 'reportError', reported );
+		const broken = new Error( 'No description.' );
 		const failing = ( one: HTMLElement ) => {
 			if ( 'b' === one.id ) {
-				throw new Error( 'No description.' );
+				throw broken;
 			}
 			return mountOne( one );
 		};
@@ -70,7 +74,9 @@ describe( 'watching a panel', () => {
 		panel.insertAdjacentHTML( 'beforeend', kit( 'b' ) + kit( 'e' ) );
 		await settled();
 		expect( mounted ).toEqual( [ 'a', 'e' ] );
+		expect( reported ).toHaveBeenCalledWith( broken );
 		stop();
+		vi.unstubAllGlobals();
 	} );
 } );
 

@@ -19753,3 +19753,13 @@ Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interp
 **Tests.** `admin-form-rows.test.ts` › "writes the place and the count as the page's language writes numbers", red on the code before: "expected 'Deck is now slot 2 of 12.' to be 'Deck is now slot ٢ of ١٢.'" (admin-form-rows.test.ts:124); break: the place back to `String()`, "expected 'Deck is now slot 2 of ١٢.'". StrykerJS made no mutant on the changed lines, which are calls alone.
 
 **Status:** Accepted.
+
+### D-2425 · A variation's kit that cannot mount reports why · 2026-12-08
+
+**Context.** The 1.9.0 release audit's second pass, ALL-F2-5. The variations' watcher leaves a kit that throws as it mounts as the server drew it, which works alone, but its empty `catch` dropped the error, so nothing in the console said why the kit was not drawn.
+
+**Decision.** The `catch` passes the error to `reportError()`, as the kept view does (D-2415): the page goes on, and the error reaches the console and any error reporter.
+
+**Tests.** `admin-form-variations.test.ts` › "leaves the others mounted where one kit cannot be, and reports why", red on the code before: "expected \"vi.fn()\" to be called with arguments: [ Error: No description. ]" (admin-form-variations.test.ts:77); break: the call taken out, the same failure. StrykerJS: variations.ts 1 of 1 killed on the changed lines.
+
+**Status:** Accepted.
