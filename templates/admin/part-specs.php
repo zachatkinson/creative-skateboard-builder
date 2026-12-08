@@ -146,8 +146,8 @@ $cbuild_close = static function ( ?\CreativeBranding\SkateboardBuilder\Admin\For
 		</details>
 	<?php endif; ?>
 	<?php $cbuild_close( $kit['specs'] ); ?>
-	<?php // The Mixed pack card (D-1901): WooCommerce's own product search, as its Linked Products tab draws it, sorted by dragging, and the tick. A request that began on 1.7.0 sets no $pack. ?>
-	<?php $cbuild_pack = $pack ?? null; ?>
+	<?php // The Mixed pack card (D-1901): WooCommerce's own product search, as its Linked Products tab draws it, sorted by dragging, and the tick; null for a part that takes none. ?>
+	<?php $cbuild_pack = $pack; ?>
 	<?php if ( null !== $cbuild_pack ) : ?>
 		<?php $cbuild_open( $kit['pack'] ?? null ); ?>
 		<details class="cbuild-pack"<?php echo $cbuild_pack['open'] ? ' open' : ''; ?>>

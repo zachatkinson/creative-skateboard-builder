@@ -16,8 +16,8 @@
  * @var string                                                               $when  When the findings shown were made, as a sentence, or ''.
  * @var bool                                                                 $stale Whether they are the last run's and the catalogue changed since (D-790).
  * @var int                                                                  $others How many of the table's rows its Kind filter leaves out as it opens.
- * @var string|null                                                          $result What the run found, as `Check\RunResult::of()` says it; 1.7.0's CheckScreen sets none (D-2057).
- * @var string|int|null                                                      $offered What this request's press of "Offer in the builder again" did, or ''; the count and null are 1.6.0's, which 1.7.0's template declared, and say nothing (D-1762, D-2057).
+ * @var string|null                                                          $result What the run found, as `Check\RunResult::of()` says it; null as 1.8.0's template declared it, until the fixture moves to 1.9.0 (D-2057, D-2311).
+ * @var string|int|null                                                      $offered What this request's press of "Offer in the builder again" did, in words, or ''; the count and null as 1.8.0's template declared them, until the fixture moves to 1.9.0 (D-2057, D-2311).
  * @var string                                                               $elsewhere The other host the 3D view's images are on, or ''.
  * @var string                                                               $offer The id of the button that offers the parts picked again.
  * @var \CreativeBranding\SkateboardBuilder\Admin\Form\Table|null             $table The kit's table of every finding, or null with none.
@@ -29,12 +29,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$cbuild_found = $lists;
-// A request that began on 1.7.0, whose Findings has no packs, lists none (D-1903, D-1611).
-$cbuild_found['packs'] ??= array(
-	'rows' => array(),
-	'more' => 0,
-);
 ?>
 <div class="wrap">
 	<?php
@@ -69,9 +63,9 @@ $cbuild_found['packs'] ??= array(
 		</div>
 	<?php endif; ?>
 	<?php
-	// 1.7.0's CheckScreen gives `$offered` as its words too (COH-12, D-2057). The `@var` keeps 1.6.0's count and null,
-	// as 1.7.0's template declared them, until 1.10.0 narrows it with 1.9.0's other removals (D-2110, D-2311): either
-	// says nothing.
+	// The `@var` keeps the count and null 1.8.0's template declared (`PreviousTemplateScopesTest`), until the fixture
+	// moves to 1.9.0, in 1.10.0 (D-2110, D-2311); 1.8.0's CheckScreen and this release's give words, and either of the
+	// others says nothing.
 	$cbuild_offered = is_string( $offered ) ? $offered : '';
 	?>
 	<?php if ( '' !== $cbuild_offered ) : ?>
@@ -85,9 +79,9 @@ $cbuild_found['packs'] ??= array(
 	// The admin styling research's Should 1 (D-1063): one notice, the result with when it ran and, where the catalogue
 	// changed since, the stale run's sentence, not a notice each.
 	if ( $ran ) {
-		// What the run found is RunResult::of()'s to say. 1.7.0's CheckScreen passes no $result, and its $others counts
-		// the parts kept out on purpose, which its list here leaves out of the notes.
-		$cbuild_ran = $result ?? \CreativeBranding\SkateboardBuilder\Admin\Check\RunResult::of( $count, $others - count( $cbuild_found['out']['rows'] ?? array() ) );
+		// What the run found is RunResult::of()'s to say, the screen's own; null, which 1.8.0's template declared, is
+		// worked out here as the screen would, the parts kept out on purpose left out of the notes (D-2311).
+		$cbuild_ran = $result ?? \CreativeBranding\SkateboardBuilder\Admin\Check\RunResult::of( $count, $others - count( $lists['out']['rows'] ?? array() ) );
 		if ( \CreativeBranding\SkateboardBuilder\Admin\Check\RunResult::NOTHING === $cbuild_ran ) {
 			$cbuild_kind   = 'success';
 			$cbuild_result = __( 'The check found nothing to fix.', 'creative-skateboard-builder' );
@@ -123,46 +117,46 @@ $cbuild_found['packs'] ??= array(
 	<?php
 	$cbuild_fix   = __( 'What to fix', 'creative-skateboard-builder' );
 	$cbuild_lists = array(
-		array( 'cbuild-found', __( 'What it found', 'creative-skateboard-builder' ), '', $cbuild_found['fixes']['rows'], $cbuild_found['fixes']['more'], $cbuild_fix ),
+		array( 'cbuild-found', __( 'What it found', 'creative-skateboard-builder' ), '', $lists['fixes']['rows'], $lists['fixes']['more'], $cbuild_fix ),
 		array(
 			'cbuild-unlaid',
 			__( 'Parts with no layer image', 'creative-skateboard-builder' ),
 			/* translators: %s: a number of parts. */
 			sprintf( _n( '%s part the picture draws has no layer image. It is still offered, and the picture shows its labelled photo beside the board until one is chosen on its product page.', '%s parts the picture draws have no layer image. Each is still offered, and the picture shows its labelled photo beside the board until one is chosen on its product page.', $unlaid, 'creative-skateboard-builder' ), number_format_i18n( $unlaid ) ),
-			$cbuild_found['layers']['rows'],
-			$cbuild_found['layers']['more'],
+			$lists['layers']['rows'],
+			$lists['layers']['more'],
 			$cbuild_fix,
 		),
 		array(
 			'cbuild-scene',
 			__( 'Sizes the 3D view assumes', 'creative-skateboard-builder' ),
 			__( 'These parts leave out a size the 3D view draws, so it draws the usual one. Each is still offered, and needs no fix. Fill the size in on its Part specs to draw the part as it is.', 'creative-skateboard-builder' ),
-			$cbuild_found['scenes']['rows'],
-			$cbuild_found['scenes']['more'],
+			$lists['scenes']['rows'],
+			$lists['scenes']['more'],
 			__( 'What it says', 'creative-skateboard-builder' ),
 		),
 		array(
 			'cbuild-shared',
 			__( 'Variations that share a card', 'creative-skateboard-builder' ),
 			__( 'The builder shows a product\'s variations that share a photo and a layer image as one card, and asks for what tells them apart after the pick. Give a variation a photo of its own to give it a card of its own.', 'creative-skateboard-builder' ),
-			$cbuild_found['looks']['rows'],
-			$cbuild_found['looks']['more'],
+			$lists['looks']['rows'],
+			$lists['looks']['more'],
 			__( 'What it says', 'creative-skateboard-builder' ),
 		),
 		array(
 			'cbuild-kept',
 			__( 'Parts kept out of the builder', 'creative-skateboard-builder' ),
 			__( 'Not offered in the builder is ticked on these parts, or on their product, so no kit offers them. They stay in the shop. Untick it on the part\'s Part specs to offer it again.', 'creative-skateboard-builder' ),
-			$cbuild_found['out']['rows'],
-			$cbuild_found['out']['more'],
+			$lists['out']['rows'],
+			$lists['out']['more'],
 			__( 'What it says', 'creative-skateboard-builder' ),
 		),
 		array(
 			'cbuild-packs',
 			__( 'Plain wheel faces in 3D', 'creative-skateboard-builder' ),
 			__( 'The 3D view draws these wheels with plain faces: the mixed packs, because nothing they hold gives it a face for each wheel, and the wheels, because their photos give none. Each is still offered.', 'creative-skateboard-builder' ),
-			$cbuild_found['packs']['rows'],
-			$cbuild_found['packs']['more'],
+			$lists['packs']['rows'],
+			$lists['packs']['more'],
 			__( 'What it says', 'creative-skateboard-builder' ),
 		),
 	);

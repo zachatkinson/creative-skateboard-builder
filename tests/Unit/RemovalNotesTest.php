@@ -96,6 +96,31 @@ final class RemovalNotesTest extends TestCase {
 		self::assertSame( $due, self::due( $text, $version ) );
 	}
 
+	/**
+	 * The 1.9.0 release audit's COH-D-11, with JS-4 (D-2311): the admin templates kept fallbacks for 1.6.0's and 1.7.0's
+	 * screens ("a request that began on 1.7.0 sets no $pack", "1.6.0's SpecTablesScreen gives `read_on` alone") while
+	 * the previous release, the only one whose code can include this release's templates (D-208), is 1.8.0. A template's
+	 * note that keeps a fallback for a request begun on, or a class of, a release before the fixture's is due: the
+	 * fallback goes with it.
+	 */
+	public function test_no_template_keeps_a_fallback_for_a_release_before_the_previous_one(): void {
+		$reaches = json_decode( (string) file_get_contents( self::ROOT . 'tests/Fixtures/previous-release/reaches.json' ), true );
+		self::assertIsArray( $reaches );
+		self::assertIsString( $reaches['release'] );
+		$stale = array();
+		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::ROOT . 'templates', \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
+			$text = (string) preg_replace( '/\n\s*(?:\*|\/\/)\s*/', ' ', (string) file_get_contents( (string) $file ) );
+			preg_match_all( "/\\b(?:began|begun) on (\\d+\\.\\d+\\.\\d+)\\b|\\b(\\d+\\.\\d+\\.\\d+)'s (?:[A-Z]\\w+|classes) (?:gives|passes|sets|drew)\\b/", $text, $found, PREG_SET_ORDER );
+			foreach ( $found as $match ) {
+				$release = '' !== $match[1] ? $match[1] : (string) ( $match[2] ?? '' );
+				if ( version_compare( $release, $reaches['release'], '<' ) ) {
+					$stale[] = substr( (string) $file, strlen( self::ROOT ) ) . ': ' . $release;
+				}
+			}
+		}
+		self::assertSame( array(), $stale, 'A template keeps a fallback for a release no update starts from: remove it with its note.' );
+	}
+
 	public function test_no_note_in_the_code_names_a_release_that_is_out_as_one_in_which_something_goes(): void {
 		self::assertSame( 1, preg_match( "/define\\( 'CBUILD_VERSION', '([0-9.]+)' \\);/", (string) file_get_contents( self::ROOT . 'creative-skateboard-builder.php' ), $version ) );
 		$files = array( 'creative-skateboard-builder.php', 'uninstall.php' );

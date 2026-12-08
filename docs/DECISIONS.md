@@ -20311,6 +20311,12 @@ D-2293 says a limit in whole megapixels where it is whole, so a limit of one meg
 - The note waits for 1.10.0, as D-2110's list does: the `is_string()` guard costs nothing, and narrowing a template's declared type is one of the removals D-2110 holds back until 1.8.0 is no longer the release a shop updates from. It joins D-2110's list, and the release audit's changelog fragment names it.
 - `RemovalNotesTest` reads "until 1.10.0 narrows", with any version, as a release in which something goes, due once that release is out, with a case for each side.
 
+**Widened (the 1.9.0 release audit's ALL-C-2 and COH-D-11, 8 Dec).** The rule is D-1838's: a member or a template's fallback stays while the previous release, 1.8.0 (`tests/Fixtures/previous-release/`), reaches it, and goes once it does not.
+
+- `BuildLink::isClean()`'s note said it goes "when the fixture moves to 1.7.0". 1.8.0's `services.json` lists it among the members 1.8.0's code reaches, so it stays, and the note names the fixture and release it waits for, 1.9.0 and 1.10.0. `RemovalNotesTest` reads "goes when the fixture moves to" a release as "goes once the previous release is" one (red: "src/Front/BuildLink.php: 1.7.0").
+- The admin templates' fallbacks for 1.6.0's and 1.7.0's screens go, since 1.8.0's pass what each guarded: the Catalogue check's `packs` list (1.8.0's `Findings` has it), Spec tables' `read` (1.8.0's `ChartList`), the width guide's `removeNamed` (1.8.0's `WidthGuideCard`, so the concatenated name goes) and Part specs' `$pack` (in 1.8.0's scope in `reaches.json`). `test_no_template_keeps_a_fallback_for_a_release_before_the_previous_one` fails a template note that keeps a fallback for a request begun on, or a class of, a release before the fixture's (red: seven notes, in check.php, build-tab.php, spec-tables.php and part-specs.php; break, part-specs.php's 1.7.0 note and `?? null` put back: "templates/admin/part-specs.php: 1.7.0").
+- `$result` and `$offered` keep their wide `@var` and their handling: 1.8.0's template declared `string|null` and `string|int|null`, and `PreviousTemplateScopesTest` holds each template to the types the previous release's declared ("$result takes string, not string|null" when narrowed). Their notes now cite 1.8.0's contract and wait for the fixture's move to 1.9.0, in 1.10.0, as this decision first said.
+
 **Status:** Accepted.
 
 ### D-2312 · The placement route's documented answer names `styles`, and a unit test holds the row to the editor's view · 2026-12-08
