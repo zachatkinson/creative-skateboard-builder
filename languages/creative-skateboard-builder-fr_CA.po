@@ -6212,21 +6212,21 @@ msgstr "Votre image ne peut pas être imprimée"
 msgid "A graphic to approve"
 msgstr "Une image à approuver"
 
-#. translators: %d: the days printing the shopper's graphic adds to the order's lead time.
-#: src/Words/GraphicEmailWords.php:93
+#. translators: %s: the days printing the shopper's graphic adds to the order's lead time, such as 21.
+#: src/Words/GraphicEmailWords.php:98
 #, php-format
-msgid "It adds %d day to your order's lead time."
-msgid_plural "It adds %d days to your order's lead time."
-msgstr[0] "Elle ajoute %d jour au délai de votre commande."
-msgstr[1] "Elle ajoute %d jours au délai de votre commande."
+msgid "It adds %s day to your order's lead time."
+msgid_plural "It adds %s days to your order's lead time."
+msgstr[0] "Elle ajoute %s jour au délai de votre commande."
+msgstr[1] "Elle ajoute %s jours au délai de votre commande."
 
 #. translators: 1: the order's number. 2: how many graphics it has.
 #: src/Words/GraphicEmailWords.php:107
 #, php-format
-msgid "Order #%1$s has %2$d graphic to approve or refuse before it prints."
-msgid_plural "Order #%1$s has %2$d graphics to approve or refuse before they print."
-msgstr[0] "La commande #%1$s a %2$d image à approuver ou à refuser avant l’impression."
-msgstr[1] "La commande #%1$s a %2$d images à approuver ou à refuser avant l’impression."
+msgid "Order #%1$s has %2$s graphic to approve or refuse before it prints."
+msgid_plural "Order #%1$s has %2$s graphics to approve or refuse before they print."
+msgstr[0] "La commande #%1$s a %2$s image à approuver ou à refuser avant l’impression."
+msgstr[1] "La commande #%1$s a %2$s images à approuver ou à refuser avant l’impression."
 
 #: src/Words/GraphicEmailWords.php:119
 msgid "Recipients"

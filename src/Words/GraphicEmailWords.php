@@ -89,8 +89,12 @@ final class GraphicEmailWords {
 	 * @param int $days The shop's days.
 	 */
 	public static function lead( int $days ): string {
-		/* translators: %d: the days printing the shopper's graphic adds to the order's lead time. */
-		return sprintf( _n( 'It adds %d day to your order\'s lead time.', 'It adds %d days to your order\'s lead time.', $days, 'creative-skateboard-builder' ), $days );
+		// None where the shop's one-off decks add no days, as the proof says none (A4's audit, F7, D-2687).
+		if ( $days < 1 ) {
+			return '';
+		}
+		/* translators: %s: the days printing the shopper's graphic adds to the order's lead time, such as 21. */
+		return sprintf( _n( 'It adds %s day to your order\'s lead time.', 'It adds %s days to your order\'s lead time.', $days, 'creative-skateboard-builder' ), number_format_i18n( $days ) );
 	}
 
 	/**
@@ -104,9 +108,9 @@ final class GraphicEmailWords {
 	public static function waiting( string $order, int $count ): string {
 		return sprintf(
 			/* translators: 1: the order's number. 2: how many graphics it has. */
-			_n( 'Order #%1$s has %2$d graphic to approve or refuse before it prints.', 'Order #%1$s has %2$d graphics to approve or refuse before they print.', $count, 'creative-skateboard-builder' ),
+			_n( 'Order #%1$s has %2$s graphic to approve or refuse before it prints.', 'Order #%1$s has %2$s graphics to approve or refuse before they print.', $count, 'creative-skateboard-builder' ),
 			$order,
-			$count
+			number_format_i18n( $count )
 		);
 	}
 
