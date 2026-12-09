@@ -60,15 +60,11 @@ final readonly class DeckSize {
 	 *        deck, or the part of it read here.
 	 */
 	public static function ofScene( array $deck ): self {
-		$points = $deck['holes']['points'];
-		if ( array() === $points ) {
-			return new self( $deck['width'], $deck['length'], array() );
-		}
 		$middle = $deck['middle'];
 		return new self(
 			$deck['width'],
 			$deck['length'],
-			array_map( static fn( array $point ): array => array( $point[1], $middle - $point[0] ), $points )
+			array_map( static fn( array $point ): array => array( $point[1], $middle - $point[0] ), $deck['holes']['points'] )
 		);
 	}
 

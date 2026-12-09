@@ -21608,3 +21608,13 @@ Break, with `Mount::summary()`'s `hidden` taken out: `PartSpecsFormTest` and `Bu
 **Tests.** The cost is counted, not timed. `GraphicMarksTest` asks the state route for the deck step with 12 cards, then 24: WooCommerce's product queries are the same number for both, and the products it makes, against the same step on a kit that offers none, are one more per deck at most, with the editor's own deck; the marks are those D-2267 set. `BuilderGraphicTest` holds the one batch.
 
 **Status:** Accepted.
+
+### D-2455 · `DeckSize::ofScene()` reads a deck with no holes as it reads one with holes: its early return was dead · 2026-12-08
+
+**What happened.** CI's diff-lines Infection run on the 1.9.0 release (PR #264) left one mutant of the domain escaped, at 99.9 % against its 100 % floor: ReturnRemoval at `src/Domain/Graphic/DeckSize.php:65`, the early return for a deck whose scene gives no hole points. Without it, `array_map()` over an empty list gives the same empty list of holes, and the width and length are the same. The middle it then reads is always there: the scene's deck type requires it, and the only caller, `ArtPlacing::sizeOf()`, passes `Scene::of()`'s deck, built in the same request with its middle (`Scene::deck()`, since D-2295), never read from storage. No input could tell the two paths apart.
+
+**Decision.** The early return is removed, so there is one path and nothing to mark equivalent. `ofScene()`'s answer is unchanged.
+
+**Tests.** `DeckGuidesTest::test_a_deck_with_no_holes_is_centred_on_the_trucks_midpoint` now pins the whole `DeckSize`, its width, length and empty holes, from a scene with a nose and a middle that are not nought. It passed before the removal and after it (6 tests, 28 assertions). There is no red run: the change removes dead code and changes no behaviour.
+
+**Status:** Accepted.

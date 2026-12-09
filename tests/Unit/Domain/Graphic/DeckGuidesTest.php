@@ -88,12 +88,13 @@ final class DeckGuidesTest extends TestCase {
 			array(
 				'width'  => self::WIDTH,
 				'length' => self::LENGTH,
-				'nose'   => 0,
-				'middle' => 0,
+				'nose'   => 177800,
+				'middle' => -41911,
 				'holes'  => array( 'points' => array() ),
 			)
 		);
-		self::assertSame( array(), $deck->holes );
+		// Its sizes as the scene gives them, and no holes for the middle to place (D-2455).
+		self::assertEquals( new DeckSize( self::WIDTH, self::LENGTH, array() ), $deck );
 	}
 
 	// COH-13 (D-2295): the editor's holes are placed from the middle the scene gives, the one the 3D view draws from.
