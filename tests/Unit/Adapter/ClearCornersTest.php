@@ -96,6 +96,13 @@ final class ClearCornersTest extends TestCase {
 		}
 	}
 
+	// A library is named by WordPress's image editors, which a shop's own may add to: one this does not know reads
+	// nothing, though GD and Imagick could both read the type.
+	public function test_a_library_it_does_not_know_reads_nothing(): void {
+		self::assertNull( ClearCorners::of( array( 'vips' ), $this->png( array() ), 'image/png' ) );
+		self::assertTrue( ClearCorners::of( array( 'vips', 'gd' ), $this->png( array() ), 'image/png' ), 'the next library that reads it' );
+	}
+
 	public function test_with_no_library_that_reads_it_or_no_file_it_reads_it_is_not_known(): void {
 		$file = $this->png( array() );
 

@@ -1043,6 +1043,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2437 · Each integration test starts with every queue group of the plugin's empty · 2026-12-08](#d-2437--each-integration-test-starts-with-every-queue-group-of-the-plugins-empty--2026-12-08)
 - [D-2443 · GraphicRouteTest builds its own REST server, so the memory test's 36 MB is the upload's alone · 2026-12-08](#d-2443--graphicroutetest-builds-its-own-rest-server-so-the-memory-tests-36-mb-is-the-uploads-alone--2026-12-08)
 - [D-2447 · The update's upload script waits for the failed page's picture on a wait of its own, and says when it is not kept · 2026-12-08](#d-2447--the-updates-upload-script-waits-for-the-failed-pages-picture-on-a-wait-of-its-own-and-says-when-it-is-not-kept--2026-12-08)
+- [D-2460 · Imagick's corner reads one pixel past the edge are equivalent mutants, as ImageMagick reads the edge there · 2026-12-08](#d-2460--imagicks-corner-reads-one-pixel-past-the-edge-are-equivalent-mutants-as-imagemagick-reads-the-edge-there--2026-12-08)
+- [D-2461 · ShopSession is left to the integration suite with the other WooCommerce session adapters · 2026-12-08](#d-2461--shopsession-is-left-to-the-integration-suite-with-the-other-woocommerce-session-adapters--2026-12-08)
 
 ### Releases and the repository
 
@@ -21616,5 +21618,26 @@ Break, with `Mount::summary()`'s `hidden` taken out: `PartSpecsFormTest` and `Bu
 **Decision.** The early return is removed, so there is one path and nothing to mark equivalent. `ofScene()`'s answer is unchanged.
 
 **Tests.** `DeckGuidesTest::test_a_deck_with_no_holes_is_centred_on_the_trucks_midpoint` now pins the whole `DeckSize`, its width, length and empty holes, from a scene with a nose and a middle that are not nought. It passed before the removal and after it (6 tests, 28 assertions). There is no red run: the change removes dead code and changes no behaviour.
+
+**Status:** Accepted.
+
+### D-2460 · Imagick's corner reads one pixel past the edge are equivalent mutants, as ImageMagick reads the edge there · 2026-12-08
+
+**Context.** CI's mutation run on PR #264 (m19-module-a into main) scored 95.77 % on the changed lines against the 98 % floor (D-750). Ten mutants lived in `Adapter\ClearCorners`. Two were the library guards in `of()`: no test named a library other than `gd` or `imagick`, so `'gd' === $library || …` read a PNG with GD for any name. Eight were in `imagick()`'s corners: `getImageWidth() - 1` as `- 0` or `+ 1`, the same for the height, and each `0` of a corner as `-1`.
+
+**Decision.**
+
+- `ClearCornersTest::test_a_library_it_does_not_know_reads_nothing` asks with `vips`, a name WordPress's image editors can carry, and gets null; with `vips` then `gd`, GD's answer. It kills both guards (the `imagick` one where Imagick reads PNG, as in CI's job).
+- The eight coordinate mutants are equivalent. Imagick reads a pixel outside the image by its virtual pixel method, and ImageMagick's default, which a PNG cannot change, is the edge: one pixel past a side, or any number past it, reads the pixel on the side. Measured with Imagick 3.8.1 on ImageMagick 7.1.2: on a 4 by 3 image clear but for (3, 2), (4, 2), (3, 3), (5, 2) and (100, 100) read opaque, and (-1, 0) and (0, -1) clear, as (3, 2) and (0, 0) do. `infection.json5` ignores `DecrementInteger` and `Minus` in `ClearCorners::imagick` with that reason; `IncrementInteger` there stays mutated, and a corner read one pixel in is caught.
+
+**Tests.** In a throwaway container from the wp-env tests cli image (PHP 8.5.13, Imagick with its PNG coder, as CI's job has it): `ClearCorners.php` 71 mutants, 71 killed. On this Mac, without Imagick, `imagick()`'s lines are not run, as D-2140 records.
+
+**Status:** Accepted.
+
+### D-2461 · ShopSession is left to the integration suite with the other WooCommerce session adapters · 2026-12-08
+
+**Context.** The same run listed `Adapter\ShopSession`'s eight mutants as uncovered. `started()` calls `WC()`, reads its `session` and calls `WC()->initialize_session()`: the unit suite has no `WC()`, and a shim would change every other class that asks `function_exists( 'WC' )`. Its callers, `Shopper`, `WooCart`, `WooPlacedArts` and `WooGraphicOwners`, are already on the exclude list for the same reason.
+
+**Decision.** `infection.json5` excludes `Adapter/ShopSession.php`, beside `WooPlacedArts`. `ShopperTest` starts a session where WooCommerce has none through it, and `GraphicRouteTest` and `PlacementRouteTest` own and place a graphic through the session it gives (D-2108). No code changes.
 
 **Status:** Accepted.

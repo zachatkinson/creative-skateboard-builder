@@ -9,9 +9,11 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service\Graphic;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Frame;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
@@ -42,6 +44,10 @@ final class ArtPlacingTest extends TestCase {
 
 	private const int PLAIN = 102;
 
+	private const int UNMEASURED = 103;
+
+	private const string OTHER = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+
 	private const string TOKEN = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 
 	private InMemoryGraphics $graphics;
@@ -69,6 +75,7 @@ final class ArtPlacingTest extends TestCase {
 				'deck' => array(
 					Parts::of( array( 'deck_width' => '8.5', 'deck_length' => '32' ), self::DECK ),
 					Parts::of( array( 'deck_width' => '8.5', 'deck_length' => '32' ), self::PLAIN ),
+					Parts::of( array( 'deck_length' => '32' ), self::UNMEASURED ),
 				),
 			)
 		);
@@ -160,6 +167,72 @@ final class ArtPlacingTest extends TestCase {
 	public function test_a_build_saved_with_no_graphic_opens_with_none_and_says_nothing(): void {
 		self::assertFalse( $this->placing->reopen( self::KIT, null ) );
 		self::assertNull( $this->placed->of( self::KIT ) );
+	}
+
+	public function test_a_placement_sent_by_numbers_is_checked_on_the_deck_and_kept(): void {
+		$placed = $this->placing->place( self::KIT, self::DECK, self::TOKEN, new Placement( 99999999, -20, 100000, 450 ) );
+		self::assertNotNull( $placed );
+		self::assertSame( array( self::KIT, self::DECK, self::TOKEN ), array( $placed->kit, $placed->deck, $placed->graphic->token ) );
+		// Held to the bleed and to one circle, as Placement::within() keeps it.
+		$bleed = $placed->size->bleed();
+		self::assertSame( intdiv( $bleed->width, 2 ) . ',-20,100000,90', $placed->placed->placement->written() );
+		self::assertSame(
+			array(
+				'token' => self::TOKEN,
+				'at'    => $placed->placed->placement->written(),
+			),
+			$this->placed->of( self::KIT ),
+			'what is kept is what was checked'
+		);
+	}
+
+	public function test_a_framing_keeps_the_turn_of_the_graphic_placed_and_resets_another(): void {
+		$this->placed->keep( self::KIT, self::TOKEN, '0,0,215900,90' );
+		$fit = $this->placing->place( self::KIT, self::DECK, self::TOKEN, Frame::Fit );
+		self::assertSame( 90, $fit?->placed->placement->turn, 'Fit keeps the turn of the graphic as it was placed' );
+		$this->graphics->records[ self::OTHER ] = new Graphic( self::OTHER, GraphicOwner::session( 'mine' )->key, GraphicType::Png, 2550, 9600, 1000, new DateTimeImmutable( '2026-12-06', new DateTimeZone( 'UTC' ) ), 0 );
+		$this->placed->keep( self::KIT, self::TOKEN, '0,0,215900,90' );
+		$other = $this->placing->place( self::KIT, self::DECK, self::OTHER, Frame::Fit );
+		self::assertSame( 0, $other?->placed->placement->turn, 'another graphic is placed as it is first placed, unturned' );
+		self::assertSame( self::OTHER, $this->placed->of( self::KIT )['token'] ?? null );
+		$this->placed->kept = array();
+		self::assertSame( 0, $this->placing->place( self::KIT, self::DECK, self::TOKEN, Frame::Fit )?->placed->placement->turn, 'nothing placed yet' );
+	}
+
+	public function test_a_graphic_not_the_shoppers_is_not_placed_and_reads_no_kit(): void {
+		$this->placed->kept     = array();
+		$this->graphics->asking = GraphicOwner::signedIn( 5 );
+		self::assertNull( $this->placing->place( self::KIT, self::DECK, self::TOKEN, Frame::Fit ) );
+		self::assertSame( 0, $this->kits->read, 'no deck is measured for a graphic the shopper may not see' );
+		self::assertSame( array(), $this->placed->kept );
+	}
+
+	public function test_a_deck_that_cannot_take_the_graphic_places_nothing(): void {
+		$this->graphics->takers = array( self::DECK, self::UNMEASURED );
+		foreach ( array( self::PLAIN, self::UNMEASURED ) as $deck ) {
+			self::assertNull( $this->placing->place( self::KIT, $deck, self::TOKEN, Frame::Fit ), (string) $deck );
+		}
+		self::assertSame( '0,0,215900,0', $this->placed->of( self::KIT )['at'] ?? null, 'what was kept stays' );
+	}
+
+	public function test_a_deck_with_no_width_shows_no_graphic(): void {
+		$this->graphics->takers = array( self::DECK, self::UNMEASURED );
+		self::assertNull( $this->placing->placedOn( $this->state( self::UNMEASURED ) ) );
+	}
+
+	public function test_a_deck_the_kits_deck_step_does_not_count_or_a_kit_gone_is_refused(): void {
+		$this->graphics->takers = array( self::DECK, 999 );
+		self::assertTrue( $this->placing->refusesDeck( self::KIT, 999 ), 'a deck the kit does not offer, though it takes one' );
+		$this->graphics->offering = array( self::KIT, 8 );
+		self::assertTrue( $this->placing->refusesDeck( 8, self::DECK ), 'a kit the shop no longer has' );
+	}
+
+	public function test_removing_takes_the_graphic_off_its_kits_deck_alone(): void {
+		$this->placed->keep( 8, self::TOKEN, '0,0,215900,0' );
+		$this->placing->remove( self::KIT );
+		self::assertNull( $this->placed->of( self::KIT ) );
+		self::assertNotNull( $this->placed->of( 8 ) );
+		self::assertTrue( isset( $this->graphics->records[ self::TOKEN ] ), 'the graphic stays uploaded' );
 	}
 
 	private function state( int $deck ): State {
