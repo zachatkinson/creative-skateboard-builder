@@ -228,7 +228,8 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		}
 		self::assertSame( 'cbuild_graphic_unreadable', $refused->get_data()['code'] ?? null );
 		self::assertSame( 0, self::records() );
-		self::assertSame( array( '.htaccess', 'index.php', 'web.config' ), self::files() );
+		// The folder's own files, with its key's mark from 1.10.0 (D-2705), and no graphic's.
+		self::assertSame( array( '.htaccess', 'index.php', 'name-key.txt', 'web.config' ), self::files() );
 	}
 
 	public function test_a_name_sent_is_never_the_files_name(): void {
@@ -238,7 +239,7 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		self::assertMatchesRegularExpression( '/\A[0-9a-f]{32}\z/', $token );
 		self::assertFileExists( self::stored( $token . '.png' ) );
 		$stem  = substr( basename( self::stored( $token . '.png' ) ), 0, 32 );
-		$files = array( '.htaccess', $stem . '-view.webp', $stem . '.png', 'index.php', 'web.config' );
+		$files = array( '.htaccess', $stem . '-view.webp', $stem . '.png', 'index.php', 'name-key.txt', 'web.config' );
 		sort( $files );
 		self::assertSame( $files, self::files() );
 	}
@@ -329,7 +330,8 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		self::assertSame( 'This shop can\'t save uploaded images, so it can\'t take your own graphic. Choose another deck, or contact the shop.', $refused->get_data()['message'] ?? null );
 		self::assertArrayNotHasKey( 'Retry-After', $refused->get_headers() );
 		self::assertSame( 0, self::records() );
-		self::assertSame( array( '.htaccess', 'index.php', 'web.config' ), self::files() );
+		// The folder's own files, with its key's mark from 1.10.0 (D-2705), and no graphic's.
+		self::assertSame( array( '.htaccess', 'index.php', 'name-key.txt', 'web.config' ), self::files() );
 	}
 
 	// Audit #6 (D-2224): the editor's failure is said in the shop's log, by its code alone, never the file or who sent it.

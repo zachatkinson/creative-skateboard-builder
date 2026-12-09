@@ -40,6 +40,22 @@ final class GraphicNameKey {
 	public const PATTERN = '[0-9a-f]{64}';
 
 	/**
+	 * The stem's HMAC algorithm and length, `GraphicStem::ALGO` and `::DIGITS`, for the network's must-use file, which
+	 * uninstall.php loads below the floor, where the domain's typed constants can't be (gate 39). `NetworkFileTest` holds
+	 * them to the domain's, as `GraphicKeys::TOKEN` is held to `GraphicToken::ROUTE` (D-2272, D-2703).
+	 *
+	 * @since 1.10.0
+	 */
+	public const ALGO = 'sha256';
+
+	/**
+	 * See `ALGO`.
+	 *
+	 * @since 1.10.0
+	 */
+	public const DIGITS = 32;
+
+	/**
 	 * The file in the graphics' folder that keeps the mark of the key its files are stored under (D-2705). Untyped, as
 	 * `PATTERN` is.
 	 *

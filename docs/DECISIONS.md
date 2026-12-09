@@ -23120,6 +23120,8 @@ This amends D-2102: on nginx a file is found only by its stored name, which is m
 
 **Decision.** `GraphicToken`'s private `LENGTH` (32; private, since 1.9.0 shipped the class, D-1612), `GraphicStem::ALGO` ('sha256') and `GraphicStem::DIGITS` (a token's length, written out: a release reaches no new constant on a class the previous one shipped, D-1351, and 1.9.0 shipped `GraphicToken`; `GraphicStemTest` holds it to a token's length) and `GraphicNameKey::PATTERN` (untyped, since uninstall.php loads it below the floor, gate 39) are the one source; `GraphicToken::ROUTE`, `GraphicStem::of()`, `GraphicNameKey::current()` and the must-use file's generated code are built from them. `GraphicStem::named()` turns a stored name back into its token's, and `prints()` uses it.
 
+**Amended the same day.** `GraphicStem` has typed constants, so uninstall.php can't load it below the floor (gate 39), and `UninstallTest` refused the must-use file's reach into it. The file reads `GraphicNameKey::ALGO` and `::DIGITS`, untyped Support mirrors, which `NetworkFileTest` holds to `GraphicStem`'s, as `GraphicKeys::TOKEN` is held to `GraphicToken::ROUTE` (D-2272). uninstall.php also loads `OptionCache`, which D-2704's `made()` calls.
+
 **Tests.** `NetworkFileTest::test_the_file_names_a_graphic_by_the_stem_the_plugin_stores_it_under` (the must-use code carries the constants), `GraphicStemTest`'s constant and `named()` cases. The fixture `network-file.php.txt` is unchanged byte for byte, so no network's file is rewritten.
 
 **Status:** Accepted.

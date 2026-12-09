@@ -22,6 +22,7 @@ use CreativeBranding\SkateboardBuilder\Rest\PlacementRoute;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
+use CreativeBranding\SkateboardBuilder\Support\GraphicNameKey;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
@@ -332,12 +333,12 @@ final class GraphicDisplayTest extends CartTestCase {
 
 
 	/**
-	 * The graphics' files in the folder, by name, its rules left out.
+	 * The graphics' files in the folder, by name, its rules and its key's mark (D-2705) left out.
 	 *
 	 * @return list<string>
 	 */
 	private static function kept(): array {
-		$files = is_dir( self::folder() ) ? array_values( array_diff( (array) scandir( self::folder() ), array( '.', '..', '.htaccess', 'index.php', 'web.config' ) ) ) : array();
+		$files = is_dir( self::folder() ) ? array_values( array_diff( (array) scandir( self::folder() ), array( '.', '..', '.htaccess', 'index.php', 'web.config', GraphicNameKey::MARK ) ) ) : array();
 		sort( $files );
 		return array_map( 'strval', $files );
 	}
