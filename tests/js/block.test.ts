@@ -275,6 +275,42 @@ describe( "the chosen kit's features", () => {
 		] );
 	} );
 
+	it( 'draws the two links in one paragraph, a line apart, and asks again when another kit is chosen', async () => {
+		answers.next = ( options ) =>
+			Promise.resolve(
+				options.path.startsWith( '/wc/store/v1/products/' )
+					? {
+							id: 0,
+							name: options.path.endsWith( '/9' )
+								? 'Cruiser'
+								: 'Complete',
+						}
+					: []
+			);
+		const props: Props = {
+			attributes: { kit: 7, title: false },
+			setAttributes: () => undefined,
+		};
+		const block = mount( settings.edit, props );
+		block.render();
+		await settle();
+		const [ paragraph ] = find( block.render(), 'p' );
+		expect(
+			( paragraph?.children ?? [] ).map( ( child ) =>
+				typeof child === 'object' && child !== null && 'type' in child
+					? ( child as Element ).type
+					: child
+			)
+		).toEqual( [ 'a', 'br', 'a' ] );
+		props.attributes = { kit: 9, title: false };
+		block.render();
+		await settle();
+		expect( asked ).toContainEqual( { path: '/wc/store/v1/products/9' } );
+		expect( links( block.render() )[ 0 ]?.[ 1 ] ).toBe(
+			"Edit Cruiser's features"
+		);
+	} );
+
 	it( 'shows no links and asks for no name while no kit is chosen', () => {
 		expect( find( edit( 0 ).render(), 'a' ) ).toHaveLength( 0 );
 		expect( asked.map( ( one ) => one.path ) ).not.toContain(
