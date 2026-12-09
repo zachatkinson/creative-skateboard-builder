@@ -115,13 +115,41 @@ describe( 'No risers’ press', () => {
 	it( 'changes nothing, and holds nothing to undo, where the stage has no risers and the step stays', () => {
 		const made = risers( false );
 		made.picture = { items: [ { key: 'wheels' } ] };
+		const items = made.picture.items;
 		const was = structuredClone( made );
 		leave( shown( made ) );
 		expect( made ).toEqual( was );
+		expect( made.picture.items, 'the same photos' ).toBe( items );
 		// A limit then puts back nothing of this press's.
 		made.step.more!.count = 'changed';
+		made.picture.items = [];
 		undoPress();
 		expect( made.step.more?.count ).toBe( 'changed' );
+		expect( made.picture.items ).toEqual( [] );
+	} );
+
+	it( 'gives a stage with no photos an empty list back at a limit', () => {
+		const made = risers( true );
+		made.picture = {} as { items: { key: string }[] };
+		leave( shown( made ) );
+		undoPress();
+		expect( made.picture ).toEqual( { items: [] } );
+		expect( made.step.more?.count ).toBe( 'Showing 2 of 2' );
+	} );
+
+	it( 'moves on and leaves the stage as it is where it has no risers', () => {
+		document.body.innerHTML =
+			'<div class="cbuild"><figure class="cbuild-picture"><ul><li class="cbuild-picture__item"></li></ul></figure></div>';
+		rooted( document.querySelector< HTMLElement >( '.cbuild' ) );
+		const made = risers( true );
+		made.picture = { items: [ { key: 'wheels' } ] };
+		const items = made.picture.items;
+		leave( shown( made ) );
+		expect( made.step.more?.count ).toBe( '' );
+		expect( made.picture.items, 'the same photos' ).toBe( items );
+		vi.runAllTimers();
+		expect( measured ).not.toHaveBeenCalled();
+		expect( close ).not.toHaveBeenCalled();
 	} );
 
 	it( 'moves on without a stage, a count or a next step’s Next', () => {

@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\BarView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\StepRoom;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\ShopFit;
@@ -96,6 +97,30 @@ final class HeldAnswerViewTest extends TestCase {
 		self::assertSame( '', $this->next( State::REVIEW )['ahead'], 'the review' );
 	}
 
+	// D-2615: the bar's Next says the next step's at a press on a step alone: the review and the change panel have none.
+	public function test_the_bars_next_gives_the_next_steps_words_on_a_step_alone(): void {
+		$step = array(
+			'next' => array(
+				'text'  => 'Next: Truck set',
+				'ahead' => 'Next: Wheels',
+			),
+		);
+		$back = array(
+			'shown' => false,
+			'url'   => '',
+			'text'  => '',
+			'label' => '',
+			'ahead' => array(
+				'url'   => '',
+				'label' => '',
+			),
+		);
+		$ahead = static fn( bool $review, bool $panel ): string => BarView::bar( array(), $step, array(), $review, $panel, $back )['next']['ahead'];
+		self::assertSame( 'Next: Wheels', $ahead( false, false ), 'a step' );
+		self::assertSame( '', $ahead( true, false ), 'the review' );
+		self::assertSame( '', $ahead( false, true ), 'the change panel' );
+	}
+
 	// D-2616: the room the cards keep is a change and a swap at the step's dearest price, naming its longest name.
 	public function test_the_cards_room_is_the_longest_words_an_answer_can_bring(): void {
 		$room = StepRoom::of(
@@ -126,6 +151,19 @@ final class HeldAnswerViewTest extends TestCase {
 			'down' => '',
 			'up'   => '',
 		);
+		// Characters, not bytes: "Évé" is 3 letters in 5 bytes, "Abcd" 4 in 4, whichever comes first.
+		foreach ( array( array( 'Abcd', 'Évé' ), array( 'Évé', 'Abcd' ) ) as $names ) {
+			$words = StepRoom::of(
+				array_map(
+					static fn( string $name ): array => array(
+						'name'  => $name,
+						'price' => '$1.00',
+					),
+					$names
+				)
+			);
+			self::assertSame( 'Step up: Abcd, $1.00 more', $words['up'], implode( ', ', $names ) );
+		}
 		self::assertSame( $none, StepRoom::of( array() ), 'a step that lists nothing' );
 		self::assertSame( $none, StepRoom::none() );
 		$step = $this->view( SlotKey::WHEELS, array(), array( 'options' => array() ) )['step'];

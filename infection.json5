@@ -549,7 +549,9 @@
 				"\\$canvas = imagecreatetruecolor\\(.+",
 				// The blurred layer's scale, GD's imagescale() handed in since #265 (D-2181, D-2436).
 				"\\$blurred = \\$scale\\(.+",
-				"return array\\( max\\( 1, \\$across \\), max\\( 1, \\$down \\) \\);"
+				"return array\\( max\\( 1, \\$across \\), max\\( 1, \\$down \\) \\);",
+				// Equivalent (D-2616): a swap down's words take no change, so StepRoom's -1 for it says nothing.
+				"'down' => SwapWords::swap\\( 'less', \\$name, -1, \\$price \\),"
 			]
 		},
 		"IncrementInteger": {
@@ -561,7 +563,11 @@
 				// Equivalent (D-2043), as for DecrementInteger.
 				"\\$image->resizeImage\\(.+",
 				// Equivalent (D-2140): each side is CELLS (6) cells at least.
-				"return array\\( max\\( 1, \\$across \\), max\\( 1, \\$down \\) \\);"
+				"return array\\( max\\( 1, \\$across \\), max\\( 1, \\$down \\) \\);",
+				// Equivalent (D-2616): a swap down's words take no change, and a swap up's only its sign, so StepRoom's -1
+				// as -0 and its 1 as 2 say the same words.
+				"'down' => SwapWords::swap\\( 'less', \\$name, -1, \\$price \\),",
+				"'up'   => SwapWords::swap\\( 'better', \\$name, 1, \\$price \\),"
 			]
 		},
 		"Minus": {

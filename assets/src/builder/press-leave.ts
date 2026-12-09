@@ -22,29 +22,30 @@ import type { Shown } from './shape';
 export function leave( view: Shown ): void {
 	const slot = view.step.slot;
 	const picture = view.picture;
-	const items = picture?.items ?? [];
+	// The stage's photos and the count as they were, for the undo.
+	const stage = picture && { picture, items: picture.items ?? [] };
 	const onward = true === view.step.leave?.onward;
 	const more = onward ? view.step.more : undefined;
+	const counted = more && { more, count: more.count };
 	const renamed = onward ? renaming( view ) : null;
-	const removed = items.some( ( item ) => item.key === slot );
+	const removed = true === stage?.items.some( ( item ) => item.key === slot );
 	if ( ! removed && ! more && ! renamed ) {
 		return;
 	}
-	const counted = more?.count ?? '';
 	const named = renamed?.();
 	holdUndo( () => {
-		if ( picture ) {
-			picture.items = items;
+		if ( stage ) {
+			stage.picture.items = stage.items;
 		}
-		if ( more ) {
-			more.count = counted;
+		if ( counted ) {
+			counted.more.count = counted.count;
 		}
 		named?.();
 	} );
 	if ( more ) {
 		more.count = '';
 	}
-	if ( ! removed || ! picture ) {
+	if ( ! removed || ! stage ) {
 		return;
 	}
 	const was = root
@@ -54,7 +55,7 @@ export function leave( view: Shown ): void {
 				),
 			] )
 		: undefined;
-	picture.items = items.filter( ( item ) => item.key !== slot );
+	stage.picture.items = stage.items.filter( ( item ) => item.key !== slot );
 	// The Interactivity API draws the change on a microtask, so the next frame finds the photos in their new places.
 	window.requestAnimationFrame( () => {
 		if ( was ) {

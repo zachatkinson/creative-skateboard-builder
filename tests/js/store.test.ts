@@ -1189,6 +1189,34 @@ describe( 'the store', () => {
 		expect( step.leave.checked, 'No risers picked' ).toBe( true );
 	} );
 
+	// D-2617: No risers' press takes the risers off the stage at once; a part's press leaves the stage to its answer.
+	it( 'takes the risers off the stage at No risers’ press, and not at a part’s', () => {
+		const { radio } = form();
+		const stage = () => ( {
+			items: [ { key: 'wheels' }, { key: 'risers' } ],
+		} );
+		state.view = {
+			...START,
+			picture: stage(),
+			step: {
+				slot: 'risers',
+				options: [ { value: '31', checked: false } ],
+				leave: { checked: false, onward: false },
+			},
+		};
+		radio.value = '31';
+		actions.pick( { target: radio } as unknown as Event );
+		const keys = () =>
+			( state.view.picture as { items: { key: string }[] } ).items.map(
+				( item ) => item.key
+			);
+		expect( keys(), 'a part’s press' ).toEqual( [ 'wheels', 'risers' ] );
+
+		radio.value = '0';
+		actions.pick( { target: radio } as unknown as Event );
+		expect( keys(), 'No risers’ press' ).toEqual( [ 'wheels' ] );
+	} );
+
 	// D-279: a size picked after the card is a pick of the step, so its card stays picked and the size is marked.
 	it( 'marks a size picked after its card in the store, and keeps the card picked', () => {
 		const { radio } = form();
