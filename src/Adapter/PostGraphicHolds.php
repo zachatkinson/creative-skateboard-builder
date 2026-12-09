@@ -69,7 +69,9 @@ final class PostGraphicHolds implements GraphicHolds {
 				continue;
 			}
 			$orders = array_values( array_diff( $held, array( $order ) ) );
-			self::keep( $id, $meta, $orders, array() === $orders ? Moment::write( $at ) : '' );
+			// Each let-go is kept, so the unordered clock runs from the last to let go even while a completed order holds it
+			// (A4's audit, A-4, D-2689).
+			self::keep( $id, $meta, $orders, Moment::write( $at ) );
 		}
 	}
 

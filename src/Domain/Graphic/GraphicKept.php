@@ -26,6 +26,11 @@ use function max;
 final readonly class GraphicKept {
 
 	/**
+	 * Seconds in a day.
+	 */
+	private const int DAY = 86400;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 1.10.0
@@ -58,11 +63,12 @@ final readonly class GraphicKept {
 			$any  = true;
 			$last = null === $last ? $completed : max( $last, $completed );
 		}
-		if ( $any ) {
-			return $this->retention->endsAt( $this->uploaded, true, $last );
-		}
-		$from = null === $this->released ? $this->uploaded : max( $this->uploaded, $this->released );
-		return $this->retention->endsAt( $from, false, null );
+		$from     = null === $this->released ? $this->uploaded : max( $this->uploaded, $this->released );
+		$unheld   = $from->setTimestamp( $from->getTimestamp() + $this->retention->unorderedDays * self::DAY );
+		$finished = $any ? $this->retention->endsAt( $this->uploaded, true, $last ) : null;
+		// The later of the ordered clock and the unordered one from the last to let go (A4's audit, A-4, D-2689): an
+		// order that let go since another was completed may be paid on a second try, and holds it again.
+		return null === $finished || $unheld > $finished ? $unheld : $finished;
 	}
 
 	/**
