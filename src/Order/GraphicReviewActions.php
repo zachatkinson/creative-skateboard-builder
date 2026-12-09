@@ -181,7 +181,7 @@ final class GraphicReviewActions {
 		$approval = ( $this->approval )();
 		return match ( $decision ) {
 			'approve' => $approval->approve( $order, $item, get_current_user_id() ),
-			'refuse'  => $approval->refuse( $order, $item, $reason, $reasons, get_current_user_id() ),
+			'refuse'  => $approval->refuse( $order, $item, $reason, $reasons, get_current_user_id(), ReviewWords::byHand() ),
 			'again'   => $approval->again( $order, $item ),
 			default   => ReviewRefusal::Missing,
 		};

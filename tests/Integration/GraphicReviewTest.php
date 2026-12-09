@@ -26,7 +26,9 @@ use DateTimeImmutable;
 use DomainException;
 use WC_Order;
 use WC_Order_Item_Product;
+use WC_Order_Item_Shipping;
 use WC_Product_Simple;
+use WC_Tax;
 use WP_Post;
 use WPDieException;
 
@@ -39,6 +41,8 @@ use WPDieException;
 final class GraphicReviewTest extends IntegrationTestCase {
 
 	private const TOKEN = 'cccccccccccccccccccccccccccccccc';
+
+	private const BY_HAND = 'The deck\'s refund is recorded, but the payment method can\'t send it. Pay it back to the shopper yourself.';
 
 	private WC_Order $order;
 
@@ -77,6 +81,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		remove_all_actions( 'cbuild_graphic_approved' );
 		remove_all_actions( 'cbuild_graphic_refused' );
 		delete_option( 'woocommerce_cheque_settings' );
+		update_option( 'woocommerce_calc_taxes', 'no' );
 		WC()->payment_gateways()->init();
 		wp_dequeue_style( GraphicReviewBox::STYLE );
 		wp_deregister_style( GraphicReviewBox::STYLE );
@@ -155,6 +160,8 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertSame( 'cbuild_graphic_refused', $this->fired[0][0] ?? null );
 		self::assertSame( array(), RefundingGateway::$refunds );
 		self::assertFalse( as_has_scheduled_action( GraphicApproval::PRINT_JOB ), 'nothing prints' );
+		self::assertContains( self::BY_HAND, $this->notes( false ), 'staff are told to pay it back' );
+		self::assertNotContains( self::BY_HAND, $this->notes( true ), 'the shopper is not' );
 	}
 
 	public function test_a_refusal_refunds_through_a_gateway_that_refunds(): void {
@@ -162,6 +169,56 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		$this->sent( 'refuse', 0 );
 		self::assertSame( array( array( $this->order->get_id(), '80.00', 'The graphic uses art you don\'t own or have permission to print.' ) ), RefundingGateway::$refunds );
 		self::assertSame( 'refused', $this->review()['state'] );
+		self::assertNotContains( self::BY_HAND, $this->notes( false ), 'the gateway sent it' );
+	}
+
+	// D-2497: the deck's line alone, at its total and its tax; the other parts and the shipping are not refunded.
+	public function test_a_refusal_refunds_the_decks_line_and_its_tax_and_nothing_else(): void {
+		$rate = $this->taxed();
+		$this->ordered( 'cheque', true );
+		self::assertSame( '143.00', wc_format_decimal( $this->order->get_total(), 2 ), '80 and 40 and 10 shipping, each with 10 % tax' );
+		$this->sent( 'refuse', 1 );
+		$order = wc_get_order( $this->order->get_id() );
+		self::assertInstanceOf( WC_Order::class, $order );
+		self::assertSame( '88.00', wc_format_decimal( $order->get_total_refunded(), 2 ), 'the deck and its tax' );
+		self::assertSame( '80.00', wc_format_decimal( $order->get_total_refunded_for_item( $this->item ), 2 ) );
+		self::assertSame( '8.00', wc_format_decimal( $order->get_tax_refunded_for_item( $this->item, $rate ), 2 ) );
+		foreach ( $order->get_items( array( 'line_item', 'shipping' ) ) as $id => $line ) {
+			if ( $id !== $this->item ) {
+				self::assertSame( 0.0, (float) $order->get_total_refunded_for_item( $id, $line->get_type() ), $line->get_name() . ' is not refunded' );
+			}
+		}
+		self::assertNotSame( 'refunded', $order->get_status(), 'the order goes on' );
+	}
+
+	// D-2497: a deck partly refunded before, with some of its tax and marked returned, is refunded the rest of its
+	// total and of its tax, and counted returned once.
+	public function test_a_refusal_after_a_part_refund_refunds_the_rest_of_the_line(): void {
+		$rate = $this->taxed();
+		$this->ordered( 'cheque', true );
+		wc_create_refund(
+			array(
+				'amount'     => '22.00',
+				'order_id'   => $this->order->get_id(),
+				'line_items' => array(
+					$this->item => array(
+						'qty'          => 1,
+						'refund_total' => 20,
+						'refund_tax'   => array( $rate => 2 ),
+					),
+				),
+			)
+		);
+		$this->sent( 'refuse', 1 );
+		$order = wc_get_order( $this->order->get_id() );
+		self::assertInstanceOf( WC_Order::class, $order );
+		$amounts = array_map( static fn( object $refund ): string => wc_format_decimal( $refund->get_amount(), 2 ), $order->get_refunds() );
+		sort( $amounts );
+		self::assertSame( array( '22.00', '66.00' ), $amounts, 'the deck\'s 60 left and its 6 of tax' );
+		self::assertSame( '80.00', wc_format_decimal( $order->get_total_refunded_for_item( $this->item ), 2 ), 'the line refunded once in all' );
+		self::assertSame( '8.00', wc_format_decimal( $order->get_tax_refunded_for_item( $this->item, $rate ), 2 ) );
+		self::assertSame( '88.00', wc_format_decimal( $order->get_total_refunded(), 2 ) );
+		self::assertSame( 1, abs( $order->get_qty_refunded_for_item( $this->item ) ), 'one deck, returned once' );
 	}
 
 	public function test_a_refund_woocommerce_does_not_make_leaves_the_graphic_waiting(): void {
@@ -234,7 +291,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 	 *
 	 * @param string $gateway The gateway's ID.
 	 */
-	private function ordered( string $gateway ): void {
+	private function ordered( string $gateway, bool $whole = false ): void {
 		$deck = new WC_Product_Simple();
 		$deck->set_name( 'Deck to print' );
 		$deck->set_status( 'publish' );
@@ -242,6 +299,21 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		$deck->save();
 		$order      = wc_create_order();
 		$this->item = (int) $order->add_product( $deck, 1 );
+		if ( $whole ) {
+			$wheels = new WC_Product_Simple();
+			$wheels->set_name( 'Wheels' );
+			$wheels->set_status( 'publish' );
+			$wheels->set_regular_price( '40' );
+			$wheels->save();
+			$order->add_product( $wheels, 1 );
+			$shipping = new WC_Order_Item_Shipping();
+			$shipping->set_method_title( 'Flat rate' );
+			$shipping->set_method_id( 'flat_rate' );
+			$shipping->set_total( '10' );
+			$order->add_item( $shipping );
+			$order->set_billing_country( WC()->countries->get_base_country() );
+			$order->set_shipping_country( WC()->countries->get_base_country() );
+		}
 		$order->set_billing_email( 'shopper+1@example.com' );
 		$order->set_payment_method( $gateway );
 		$order->calculate_totals();
@@ -266,6 +338,23 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		if ( null === $this->service( GraphicStore::class )->find( self::TOKEN ) ) {
 			$this->service( GraphicStore::class )->add( new Graphic( self::TOKEN, GraphicOwner::signedIn( 1 )->key, GraphicType::Png, 2400, 9600, 1000, new DateTimeImmutable( '2026-12-06 12:00:00' ), $order->get_id() ) );
 		}
+	}
+
+	/**
+	 * Taxes on, at 10 % in the shop's country, for this test alone: the rate's ID.
+	 */
+	private function taxed(): int {
+		update_option( 'woocommerce_calc_taxes', 'yes' );
+		update_option( 'woocommerce_prices_include_tax', 'no' );
+		return (int) WC_Tax::_insert_tax_rate(
+			array(
+				'tax_rate_country' => WC()->countries->get_base_country(),
+				'tax_rate'         => '10.0000',
+				'tax_rate_name'    => 'Tax',
+				'tax_rate_class'   => '',
+				'tax_rate_shipping' => '1',
+			)
+		);
 	}
 
 	/**

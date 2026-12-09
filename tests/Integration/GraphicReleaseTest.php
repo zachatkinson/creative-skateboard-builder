@@ -129,7 +129,7 @@ final class GraphicReleaseTest extends IntegrationTestCase {
 		$item    = array_key_first( $order->get_items() );
 		$reasons = array( 'It is too soft.' );
 		$before  = time();
-		self::assertNull( $this->service( GraphicApproval::class )->refuse( $order->get_id(), (int) $item, $reasons[0], $reasons, 1 ) );
+		self::assertNull( $this->service( GraphicApproval::class )->refuse( $order->get_id(), (int) $item, $reasons[0], $reasons, 1, 'Pay it back.' ) );
 		$graphic = $this->service( GraphicStore::class )->find( self::TOKEN );
 		self::assertNotNull( $graphic?->released );
 		self::assertGreaterThanOrEqual( $before, $graphic->released->getTimestamp() );

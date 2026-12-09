@@ -113,8 +113,9 @@ final class GraphicApproval {
 	 * @param string       $reason  The reason chosen.
 	 * @param list<string> $reasons The shop's reasons, as offered.
 	 * @param int          $by      Who refuses it.
+	 * @param string       $byHand  The note for staff where the payment's gateway can't send the refund (D-2509).
 	 */
-	public function refuse( int $order, int $item, string $reason, array $reasons, int $by ): ?ReviewRefusal {
+	public function refuse( int $order, int $item, string $reason, array $reasons, int $by, string $byHand ): ?ReviewRefusal {
 		$found = $this->reviews->lines( $order )[ $item ] ?? null;
 		if ( null === $found ) {
 			return ReviewRefusal::Missing;
@@ -123,7 +124,7 @@ final class GraphicApproval {
 		if ( null === $refused ) {
 			return $found['review']->decided() ? ReviewRefusal::Decided : ReviewRefusal::NoReason;
 		}
-		if ( ! $this->reviews->refund( $order, $item, $reason ) ) {
+		if ( ! $this->reviews->refund( $order, $item, $reason, $byHand ) ) {
 			return ReviewRefusal::NotRefunded;
 		}
 		$this->reviews->decide( $order, $item, $refused );

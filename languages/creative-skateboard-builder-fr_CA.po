@@ -6649,6 +6649,10 @@ msgstr "WooCommerce n’a pas pu rembourser la planche, donc l’image est toujo
 msgid "Your own graphic on %s is approved and goes to print."
 msgstr "Votre propre image sur %s est approuvée et part à l’impression."
 
+#: src/Words/ReviewWords.php:109
+msgid "The deck's refund is recorded, but the payment method can't send it. Pay it back to the shopper yourself."
+msgstr "Le remboursement de la planche est enregistré, mais le mode de paiement ne peut pas l’envoyer. Remboursez vous-même le client."
+
 #. translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence.
 #: src/Words/ReviewWords.php:100
 #, php-format

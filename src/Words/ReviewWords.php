@@ -101,6 +101,15 @@ final class ReviewWords {
 	}
 
 	/**
+	 * The order's note for staff where a refusal's refund is recorded but the payment's gateway can't send it.
+	 *
+	 * @since 1.10.0
+	 */
+	public static function byHand(): string {
+		return __( 'The deck\'s refund is recorded, but the payment method can\'t send it. Pay it back to the shopper yourself.', 'creative-skateboard-builder' );
+	}
+
+	/**
 	 * The order's note for staff once the print file's job has run.
 	 *
 	 * @since 1.10.0

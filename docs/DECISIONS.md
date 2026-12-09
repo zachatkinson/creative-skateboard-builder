@@ -1073,6 +1073,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2506 · One rights line: the merge onto 1.9.0 keeps D-2227's and drops A3's · 2026-12-09](#d-2506--one-rights-line-the-merge-onto-190-keeps-d-2227s-and-drops-a3s--2026-12-09)
 - [D-2507 · An order's end and a refusal let a graphic go, and the unordered days run from then; a graphic keeps every order that holds it · 2026-12-09](#d-2507--an-orders-end-and-a-refusal-let-a-graphic-go-and-the-unordered-days-run-from-then-a-graphic-keeps-every-order-that-holds-it--2026-12-09)
 - [D-2508 · The day's run reads a graphic's own orders: an order query takes `post__in`, not `include` · 2026-12-09](#d-2508--the-days-run-reads-a-graphics-own-orders-an-order-query-takes-post__in-not-include--2026-12-09)
+- [D-2509 · A refusal refunds what is left of the deck's line, its total and tax at each rate, and a refund the gateway can't send leaves staff a note · 2026-12-09](#d-2509--a-refusal-refunds-what-is-left-of-the-decks-line-its-total-and-tax-at-each-rate-and-a-refund-the-gateway-cant-send-leaves-staff-a-note--2026-12-09)
 - [D-2580 · The previous release's fixture is 1.9.0's, made from the v1.9.0 tag and its published zip · 2026-12-09](#d-2580--the-previous-releases-fixture-is-190s-made-from-the-v190-tag-and-its-published-zip--2026-12-09)
 - [D-2581 · The 1.7.0 names of the words and `Form\Assets` are `class_alias()`es of their moved classes; their files go once an alias leaves the services list · 2026-12-09](#d-2581--the-170-names-of-the-words-and-formassets-are-class_aliases-of-their-moved-classes-their-files-go-once-an-alias-leaves-the-services-list--2026-12-09)
 - [D-2582 · `OrderBoard::STYLES` and `PartSpecsLayout`'s constants go: 1.9.0's code reads neither · 2026-12-09](#d-2582--orderboardstyles-and-partspecslayouts-constants-go-190s-code-reads-neither--2026-12-09)
@@ -22119,6 +22120,20 @@ Held by `PrintMemoryTest` (each image GD holds, turned boxes, the megabytes), `P
 **Decision.** The orders are asked for by `post__in`, which both stores read as the orders' IDs. An empty list reads nothing without a query, since WooCommerce drops an empty value and would read any orders; the run already asks for none only when it has some. Held by `GraphicKeepingTest::test_the_orders_read_are_those_asked_for_and_no_others` (the second of four orders read alone, two of four read together, none asked none read) and `GraphicReleaseTest::test_a_graphic_two_orders_hold_is_kept_while_either_goes_on`, which failed on it.
 
 **Status:** Accepted. Shipped in 1.9.0: the demo's ordered graphics older than seven days may already be gone. A shop's own orders are not touched.
+
+### D-2509 · A refusal refunds what is left of the deck's line, its total and tax at each rate, and a refund the gateway can't send leaves staff a note · 2026-12-09
+
+**Context.** M20's plan, A3's step 6, for D-2497: a refusal refunds the deck's line alone, at its total and its tax, through the gateway where it can refund and by hand, with an order note saying so, where it can't. A3's `WooGraphicReviews::refund()` subtracted a refund made before from the amount, but still recorded the line's whole total, tax and quantity as refunded, so a deck partly refunded first showed more refunded than it cost; and it wrote no note where the gateway couldn't send the money, so staff saw a refund WooCommerce had only recorded.
+
+**Decision.**
+
+- The refund is what is left of the deck's line: its total less `get_total_refunded_for_item()`, its tax at each rate less `get_tax_refunded_for_item()`, keyed by the rate's ID, and its quantity less `get_qty_refunded_for_item()` (`includes/class-wc-order.php:2394`, `:2436`, `:2456`, WooCommerce 11.3.1). No other line and no shipping is refunded. Nothing left, nothing is refunded.
+- It goes through the gateway where the order's gateway `can_refund_order()` (`abstracts/abstract-wc-payment-gateway.php:540`); otherwise WooCommerce records it, and a private order note tells staff: "The deck's refund is recorded, but the payment method can't send it. Pay it back to the shopper yourself." The shopper's note (D-2206) is unchanged.
+- The note's words are the Order layer's (`ReviewWords::byHand()`), passed through `GraphicApproval::refuse()` to `Port\GraphicReviews::refund()`, since only the adapter knows whether the gateway sends it and neither a service nor an adapter may reach `Words` (deptrac). Both signatures are 1.10.0's own, so no previous release calls them.
+
+**Tests.** `GraphicReviewTest`, HPOS on and off: `test_a_refusal_refunds_the_decks_line_and_its_tax_and_nothing_else` (a 143.00 order of a deck, wheels and shipping at 10 %: 88.00 refunded, 80.00 and 8.00 on the deck, nothing on the wheels or the shipping, the order not refunded), `test_a_refusal_after_a_part_refund_refunds_the_rest_of_the_line` (22.00 refunded before with 2.00 of tax and the deck returned: 66.00 more, the line 80.00 and 8.00 in all, returned once), the by-hand case's staff note and not the shopper's, and none where the gateway sends it.
+
+**Status:** Accepted. Carries out D-2497.
 
 ### D-2580 · The previous release's fixture is 1.9.0's, made from the v1.9.0 tag and its published zip · 2026-12-09
 

@@ -45,16 +45,18 @@ interface GraphicReviews {
 	public function decide( int $order, int $item, Review $review ): void;
 
 	/**
-	 * Refund a line in full, its tax with it, through the payment's gateway where it refunds and by hand where it
-	 * doesn't. Whether WooCommerce made the refund.
+	 * Refund what is left of a line, its total and its tax at each rate, and nothing else of the order: through the
+	 * payment's gateway where it refunds, and by hand where it doesn't, with a note for staff saying so (D-2497).
+	 * Whether WooCommerce made the refund.
 	 *
 	 * @since 1.10.0
 	 *
 	 * @param int    $order  The order's ID.
 	 * @param int    $item   The line's ID.
 	 * @param string $reason Why, as the refund keeps it.
+	 * @param string $byHand The note for staff where the gateway can't send it.
 	 */
-	public function refund( int $order, int $item, string $reason ): bool;
+	public function refund( int $order, int $item, string $reason, string $byHand ): bool;
 
 	/**
 	 * Keep the name of the print file made for a line.
