@@ -11,7 +11,9 @@ namespace CreativeBranding\SkateboardBuilder\Service;
 
 use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\SpecTables;
+use RuntimeException;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -60,9 +62,12 @@ final class SpecTableEditor {
 	 *
 	 * @since 0.3.0
 	 *
-	 * @param SpecTables $tables The charts.
+	 * @since 1.9.0 Takes the log, where the container gives it (D-2378).
+	 *
+	 * @param SpecTables  $tables The charts.
+	 * @param Logger|null $log    Says why WordPress refused to save a chart.
 	 */
-	public function __construct( private SpecTables $tables ) {}
+	public function __construct( private SpecTables $tables, private ?Logger $log = null ) {}
 
 	/**
 	 * Add a chart with no rows yet.
@@ -76,7 +81,11 @@ final class SpecTableEditor {
 		if ( null !== $problem ) {
 			return new TableDraft( 0, array( $problem ) );
 		}
-		return new TableDraft( $this->tables->create( trim( $name ), SpecTable::read( array() ) ), array() );
+		try {
+			return new TableDraft( $this->tables->create( trim( $name ), SpecTable::read( array() ) ), array() );
+		} catch ( RuntimeException $refused ) {
+			return $this->notSaved( 0, $refused );
+		}
 	}
 
 	/**
@@ -98,7 +107,11 @@ final class SpecTableEditor {
 		$problem  = $this->nameRefused( trim( $name ), $id );
 		$problems = null === $problem ? $typed->problems : array( $problem, ...$typed->problems );
 		if ( array() === $problems ) {
-			$this->tables->update( $id, trim( $name ), SpecTable::read( $typed->rows ) );
+			try {
+				$this->tables->update( $id, trim( $name ), SpecTable::read( $typed->rows ) );
+			} catch ( RuntimeException $refused ) {
+				return $this->notSaved( $id, $refused );
+			}
 		}
 		return new TableDraft( $id, $problems );
 	}
@@ -135,7 +148,7 @@ final class SpecTableEditor {
 		}
 		foreach ( $this->tables->all() as $other => $chart ) {
 			// Whatever its case: an import names a chart as a person typed it into a sheet.
-			if ( $other !== $id && self::folded( $chart['name'] ) === self::folded( $name ) ) {
+			if ( $other !== $id && ChartNames::same( $chart['name'], $name ) ) {
 				return self::problem( 0, self::NAME, self::NAME_TAKEN );
 			}
 		}
@@ -143,12 +156,15 @@ final class SpecTableEditor {
 	}
 
 	/**
-	 * A name in one case, with mbstring where the server has it: WordPress does not ask for it.
+	 * The draft of a chart WordPress refused to save, as a plugin's filter can, with why in the log (D-2378). The
+	 * rows stay as typed on the screen, as with any other problem.
 	 *
-	 * @param string $name The name.
+	 * @param int              $id      The chart's ID, 0 for a new one.
+	 * @param RuntimeException $refused Why: the charts' `PluginException`.
 	 */
-	private static function folded( string $name ): string {
-		return function_exists( 'mb_strtolower' ) ? mb_strtolower( $name ) : strtolower( $name );
+	private function notSaved( int $id, RuntimeException $refused ): TableDraft {
+		$this->log?->log( 'error', $refused->getMessage() );
+		return new TableDraft( $id, array( self::problem( 0, self::NAME, ChartNotSaved::CODE ) ) );
 	}
 
 	/**

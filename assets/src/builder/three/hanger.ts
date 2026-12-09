@@ -6,6 +6,7 @@
  * the seat's foot and the housing's radius, and stays inside them.
  */
 import { BufferGeometry, Float32BufferAttribute } from 'three';
+import { smooth } from './shapes';
 
 /**
  * The hanger's shape, as shares: where the round housing begins from the middle out, how far the section squares off
@@ -43,16 +44,6 @@ export interface Section {
 	along: number;
 	up: number;
 	power: number;
-}
-
-/**
- * Smoothstep: 0 to 1, flat at both ends.
- *
- * @param t From 0 to 1.
- */
-export function smooth( t: number ): number {
-	const clamped = Math.min( Math.max( t, 0 ), 1 );
-	return clamped * clamped * ( 3 - 2 * clamped );
 }
 
 /**

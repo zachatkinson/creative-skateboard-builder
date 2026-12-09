@@ -12,6 +12,7 @@
  */
 import { Vector3, type Object3D } from 'three';
 import type { Trick, TrickName } from '../picture';
+import { smooth } from './shapes';
 
 /** A pose of the board from its rest: its rise in millimetres, and its turns in radians. */
 export interface Pose {
@@ -37,16 +38,6 @@ interface Moves {
 
 /** How far below the deck's top the board turns, in millimetres: about halfway down to its wheels' axles. */
 export const PIVOT = 45;
-
-/**
- * A smooth step from 0 to 1, held outside.
- *
- * @param t The time, from 0 to 1.
- */
-export function smooth( t: number ): number {
-	const k = Math.min( Math.max( t, 0 ), 1 );
-	return k * k * ( 3 - 2 * k );
-}
 
 /**
  * One value at a moment: each key's at its time, eased between two, and the first or last held past the ends. Every

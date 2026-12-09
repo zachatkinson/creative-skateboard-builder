@@ -55,6 +55,17 @@ export function ends( deck: Deck ): { nose: number; tail: number } {
 }
 
 /**
+ * Smoothstep: 0 to 1, flat at both ends and held outside, the one the tricks, the hanger and the floor's shadow ease
+ * by (COH-C-3, D-2356).
+ *
+ * @param t From 0 to 1.
+ */
+export function smooth( t: number ): number {
+	const clamped = Math.min( Math.max( t, 0 ), 1 );
+	return clamped * clamped * ( 3 - 2 * clamped );
+}
+
+/**
  * Half the deck's width at a point along its length: the full half-width between the ends' curves, and a quarter
  * ellipse to nothing at each tip, its length along the deck no more than the half-width, so a round nose is round.
  *

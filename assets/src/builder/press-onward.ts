@@ -22,7 +22,7 @@ export function onward(
 	view: Shown,
 	button: HTMLElement | null | undefined
 ): ( () => void ) | null {
-	const step = ( view as Onward ).step;
+	const { step } = view;
 	const to = step.next?.value;
 	if (
 		! button ||
@@ -33,7 +33,7 @@ export function onward(
 	) {
 		return null;
 	}
-	const width = true === step.shelf?.width?.shown ? step.shelf.width : null;
+	const width = step.shelf?.width?.shown ? step.shelf.width : null;
 	const back = view.bar?.back;
 	const ahead = back && ! back.shown && '' !== back.ahead.url ? back : null;
 	if ( ! width && ! ahead ) {
@@ -55,17 +55,6 @@ export function onward(
 	};
 }
 
-/** What Next's press reads and changes of the view's step. */
-interface Onward {
-	step: {
-		slot?: string;
-		stepName?: string;
-		next?: { value?: string };
-		more?: { count?: string };
-		shelf?: { width?: { shown?: boolean } };
-	};
-}
-
 /**
  * What leaves the step as it was before Next's press, where the rate limit or the store's limit stops it (D-364).
  *
@@ -74,8 +63,8 @@ interface Onward {
  * @param ahead The bar's Back Next's press brings, if it does.
  */
 function backward(
-	step: Onward[ 'step' ],
-	width: { shown?: boolean } | null,
+	step: Shown[ 'step' ],
+	width: Shown[ 'step' ][ 'shelf' ][ 'width' ] | null,
 	ahead: NonNullable< Shown[ 'bar' ] >[ 'back' ] | null
 ): () => void {
 	const more = step.more;

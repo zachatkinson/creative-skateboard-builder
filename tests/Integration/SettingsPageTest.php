@@ -558,7 +558,7 @@ final class SettingsPageTest extends IntegrationTestCase {
 		self::assertSame( 4, substr_count( $drawn, 'aria-invalid="true"' ) );
 		$wrong = array(
 			'discount' => array( '100', 'Type a percentage below 100 with up to two decimals, or 0 for none.' ),
-			'rate'     => array( '5', 'Type a whole number from 10 to 6000.' ),
+			'rate'     => array( '5', 'Type a whole number from 10 to 6,000.' ),
 			'header'   => array( '&quot;&gt;', 'Type the header&#039;s name alone, such as X-Forwarded-For: letters, digits and hyphens, starting with a letter, 64 characters at most.' ),
 			'fee'      => array( 'free', 'Type an amount with up to four decimals, or 0 for none.' ),
 		);

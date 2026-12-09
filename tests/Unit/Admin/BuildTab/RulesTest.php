@@ -216,7 +216,9 @@ final class RulesTest extends TestCase {
 		self::assertSame( array( 'cbuild_kit[rules][r1][enabled]', 'cbuild_kit[rules][r1][range_tolerance]', 'cbuild_kit[rules][r1][axle_fit]', 'cbuild_kit[rules][r1][axle_warn]' ), array_column( $r1, 'name' ) );
 		self::assertSame( array( '1', '0.125', '0.25', '0.5' ), array_column( $r1, 'value' ) );
 		self::assertSame( array( 'checkbox', 'text', 'text', 'text' ), array_column( $r1, 'type' ) );
-		self::assertSame( 'Check this rule', $r1[0]['label'] );
+		// ALL-B-1 (D-2393): each rule's switch is named by what the rule checks, as the admin kit's toggle is, not
+		// "Check this rule" six times over.
+		self::assertSame( array_slice( array_column( $groups, 'legend' ), 0, 6 ), array_map( static fn( array $group ): string => $group['fields'][0]['label'], array_slice( $groups, 0, 6 ) ) );
 		self::assertSame( 'Allowed outside the maker\'s deck range (in)', $r1[1]['label'] );
 		self::assertSame( 'A truck fits a deck inside the range its maker publishes. 0 holds to the range.', $r1[1]['note'] );
 		self::assertSame( 'Wrong.', $r1[2]['error'] );

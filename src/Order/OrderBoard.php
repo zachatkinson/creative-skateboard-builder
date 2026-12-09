@@ -29,7 +29,12 @@ final class OrderBoard {
 	 * of a fixed height whose width follows the build's own shape. It is drawn left to right in any language, so the
 	 * wheels stay where they are on a right-to-left screen (D-203).
 	 *
+	 * @api 1.8.0's Build box and ticket page read it (tests/Fixtures/previous-release/reaches.json), in a request begun
+	 *      before the update; from 1.9.0 the plugin prints `Support\Sheets::BOARD_LAYER` and `ORDER_BOARD`, from the stylesheets (COH-D-10,
+	 *      D-2368). Remove it in 1.10.0.
+	 *
 	 * @since 0.8.0
+	 * @deprecated 1.9.0 Use the stylesheets `Support\Sheets::BOARD_LAYER` and `ORDER_BOARD` name.
 	 */
 	public const string STYLES = '.cbuild-order__board{position:relative;display:block;block-size:16rem;aspect-ratio:var(--cbuild-board-ratio,1 / 4)}.cbuild-order__layer{position:absolute;inset-block-start:var(--cbuild-layer-y);inset-inline-start:var(--cbuild-layer-x);inline-size:var(--cbuild-layer-width);block-size:var(--cbuild-layer-height)}.cbuild-order__image{display:block;inline-size:100%;block-size:100%;object-fit:contain}';
 

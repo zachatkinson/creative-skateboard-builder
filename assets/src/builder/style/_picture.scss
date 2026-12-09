@@ -234,7 +234,7 @@
 	overflow: hidden;
 	min-block-size: 0;
 	max-inline-size: 100%;
-	background: var(--cbuild-maple, #dcbf8f);
+	background: $maple;
 }
 
 :where(

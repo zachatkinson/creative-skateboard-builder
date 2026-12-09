@@ -1372,6 +1372,29 @@ describe( 'stage', () => {
 		shown.close();
 	} );
 
+	// D-2364 (D-2178's cause): a loader that has the image already, and says so before it returns, puts it on the part
+	// as one that answers later does. Read inside its own callback, the texture threw "Cannot access 'texture' before
+	// initialization", and the view fell to 2D at the grip.
+	it( 'puts a texture on its part when the loader says it arrived before it returns', () => {
+		const ready = new Texture();
+		const { shown, board, frames } = open( {
+			texture: ( _url: string, done: () => void ) => {
+				done();
+				return ready;
+			},
+		} );
+		const textured = scene();
+		textured.deck.texture = { top: null, bottom: '/ready.png' };
+		expect( () => shown.show( textured, false ) ).not.toThrow();
+		frame();
+		// Drawn: the view did not stop.
+		expect( frames() ).toBe( 1 );
+		const bottom = ( board().getObjectByName( 'deck' ) as Group )
+			.children[ 1 ] as Mesh;
+		expect( ( bottom.material as MeshStandardMaterial ).map ).toBe( ready );
+		shown.close();
+	} );
+
 	it( 'puts no texture on a part once the view has closed', () => {
 		let arrived: ( () => void ) | undefined;
 		const pending = new Texture();

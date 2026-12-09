@@ -101,7 +101,7 @@ The discount and the fee are typed with the shop's decimal separator or a point,
 | --- | --- |
 | A discount that is not a percentage from 0 to 99.99 with up to two decimals | Enter a percentage below 100 with up to two decimals, or 0 for none. |
 | A coupon choice that is not in the list | Choose where the coupon applies from the list. |
-| A rate that is not a whole number from 10 to 6000 | Enter a whole number from 10 to 6000. |
+| A rate that is not a whole number from 10 to 6000 | Type a whole number from 10 to 6,000. |
 | A header that is not a header's name | Enter the header's name alone, such as X-Forwarded-For: letters, digits and hyphens, starting with a letter, 64 characters at most. |
 | A fee that is not an amount with up to four decimals | Enter an amount with up to four decimals, or 0 for none. |
 | An assembly time over 200 characters | The assembly time is too long. Use 200 characters or fewer. |
@@ -285,7 +285,7 @@ One more key of `cbuild_settings`, on WooCommerce > Settings > Builder, in the *
 
 ### Mixed pack (L2-3)
 
-On a wheel product's Part specs tab, in a card of its own, **Mixed pack**, after the specs and before "In the builder", kept as `_cbuild_pack` product meta, `array{ wheels: list<int>, mixed: bool }` (D-1901). The card shows where a kit's wheels slot takes the product, or where it holds a pack, so one can be taken off a part no kit takes now. It is not on a variation. It is shut unless the product holds a pack. A product saved before 1.8.0 has none.
+On a wheel product's Part specs tab, in a card of its own, **Wheel pack** (Mixed pack before 1.9.0, as the tick in it is still named; D-2395), after the specs and before "In the builder", kept as `_cbuild_pack` product meta, `array{ wheels: list<int>, mixed: bool }` (D-1901). The card shows where a kit's wheels slot takes the product, or where it holds a pack, so one can be taken off a part no kit takes now. It is not on a variation. It is shut unless the product holds a pack. A product saved before 1.8.0 has none.
 
 | Setting | Key | Choices | Default | What it does |
 | --- | --- | --- | --- | --- |

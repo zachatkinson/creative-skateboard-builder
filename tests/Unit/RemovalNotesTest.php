@@ -25,10 +25,11 @@ final class RemovalNotesTest extends TestCase {
 	/**
 	 * A release named as the one in which something goes: "goes in 1.8.0", "go in 1.8.0", "1.8.0 removes it" or "1.8.0
 	 * moves them"; or the release after which it goes: "goes once the previous release is 1.7.0", due in any release
-	 * after 1.7.0 (the 1.8.0 release audit's COH-6); or the release that narrows a type: "until 1.9.0 narrows it" (the
-	 * 1.9.0 release audit's JS-4 and DOCS-12, D-2311).
+	 * after 1.7.0 (the 1.8.0 release audit's COH-6), or "goes when the fixture moves to 1.7.0", the previous release's
+	 * fixture, which is the same (the 1.9.0 release audit's ALL-C-2, with JS-4); or the release that narrows a type:
+	 * "until 1.9.0 narrows it" (the 1.9.0 release audit's JS-4 and DOCS-12, D-2311).
 	 */
-	private const PATTERN = '/\bgo(?:es)?\s+in\s+(\d+\.\d+\.\d+)\b|\b(\d+\.\d+\.\d+)\s+(?:removes|moves)\s+(?:it|this|these|them)\b|\bgo(?:es)?\s+once\s+the\s+previous\s+release\s+is\s+(\d+\.\d+\.\d+)\b|\buntil\s+(\d+\.\d+\.\d+)\s+narrows\b/i';
+	private const PATTERN = '/\bgo(?:es)?\s+in\s+(\d+\.\d+\.\d+)\b|\b(\d+\.\d+\.\d+)\s+(?:removes|moves)\s+(?:it|this|these|them)\b|\bgo(?:es)?\s+(?:once\s+the\s+previous\s+release\s+is|when\s+the\s+fixture\s+moves\s+to)\s+(\d+\.\d+\.\d+)\b|\buntil\s+(\d+\.\d+\.\d+)\s+narrows\b/i';
 
 	/**
 	 * The releases a text names as ones in which something goes, at or below the version.
@@ -78,6 +79,8 @@ final class RemovalNotesTest extends TestCase {
 			'a past name'                  => array( '`Front\Words\` until 1.8.0 (D-2001).', '1.8.0', array() ),
 			'goes after a release that is out' => array( "the class goes once the previous\n\t *      release is 1.7.0.", '1.8.0', array( '1.7.0' ) ),
 			'goes after this release'      => array( 'It goes once the previous release is 1.8.0.', '1.8.0', array() ),
+			'goes with a fixture out'      => array( "It goes when the fixture moves to 1.7.0\n\t *      (C-85).", '1.9.0', array( '1.7.0' ) ),
+			'goes with the next fixture'   => array( 'It goes when the fixture moves to 1.9.0, in 1.10.0.', '1.9.0', array() ),
 			'narrowed in this release'     => array( "1.6.0's count and null, as 1.7.0's template declared them, until\n\t// 1.9.0 narrows it: either says nothing.", '1.9.0', array( '1.9.0' ) ),
 			'narrowed in a later release'  => array( 'until 1.10.0 narrows it.', '1.9.0', array() ),
 		);
@@ -91,6 +94,31 @@ final class RemovalNotesTest extends TestCase {
 	#[DataProvider( 'notes' )]
 	public function test_a_note_is_due_when_its_release_is_out( string $text, string $version, array $due ): void {
 		self::assertSame( $due, self::due( $text, $version ) );
+	}
+
+	/**
+	 * The 1.9.0 release audit's COH-D-11, with JS-4 (D-2311): the admin templates kept fallbacks for 1.6.0's and 1.7.0's
+	 * screens ("a request that began on 1.7.0 sets no $pack", "1.6.0's SpecTablesScreen gives `read_on` alone") while
+	 * the previous release, the only one whose code can include this release's templates (D-208), is 1.8.0. A template's
+	 * note that keeps a fallback for a request begun on, or a class of, a release before the fixture's is due: the
+	 * fallback goes with it.
+	 */
+	public function test_no_template_keeps_a_fallback_for_a_release_before_the_previous_one(): void {
+		$reaches = json_decode( (string) file_get_contents( self::ROOT . 'tests/Fixtures/previous-release/reaches.json' ), true );
+		self::assertIsArray( $reaches );
+		self::assertIsString( $reaches['release'] );
+		$stale = array();
+		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::ROOT . 'templates', \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
+			$text = (string) preg_replace( '/\n\s*(?:\*|\/\/)\s*/', ' ', (string) file_get_contents( (string) $file ) );
+			preg_match_all( "/\\b(?:began|begun) on (\\d+\\.\\d+\\.\\d+)\\b|\\b(\\d+\\.\\d+\\.\\d+)'s (?:[A-Z]\\w+|classes) (?:gives|passes|sets|drew)\\b/", $text, $found, PREG_SET_ORDER );
+			foreach ( $found as $match ) {
+				$release = '' !== $match[1] ? $match[1] : (string) ( $match[2] ?? '' );
+				if ( version_compare( $release, $reaches['release'], '<' ) ) {
+					$stale[] = substr( (string) $file, strlen( self::ROOT ) ) . ': ' . $release;
+				}
+			}
+		}
+		self::assertSame( array(), $stale, 'A template keeps a fallback for a release no update starts from: remove it with its note.' );
 	}
 
 	public function test_no_note_in_the_code_names_a_release_that_is_out_as_one_in_which_something_goes(): void {

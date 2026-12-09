@@ -127,12 +127,14 @@ describe( 'where a moved row now is (#203)', () => {
 		}
 	} );
 
-	it( 'puts the words in as they are, and leaves any other mark alone', () => {
+	// From 1.9.0 the words are filled as every caller fills the server's words, filled() (COH-C-7, D-2359): a mark
+	// reads the word its number or its turn gives, as sprintf() reads it, and one with none is left alone.
+	it( 'puts the words in as they are, by the mark that asks, and leaves a mark with none alone', () => {
 		expect( placed( '%1$s is now %2$d of %3$d.', "$& $1 $'", 1, 2 ) ).toBe(
 			"$& $1 $' is now 1 of 2."
 		);
-		expect( placed( '%s %1$d %2$s %4$d 100%', 'Deck', 1, 2 ) ).toBe(
-			'%s %1$d %2$s %4$d 100%'
+		expect( placed( '%s %2$s %3$d %4$d 100%', 'Deck', 1, 2 ) ).toBe(
+			'Deck 1 2 %4$d 100%'
 		);
 	} );
 
@@ -290,6 +292,30 @@ describe( "a row's columns shown by another, and rows kept apart (D-608)", () =>
 		expect( shown( { spec: 'shape', on: true }, check as never ) ).toEqual(
 			{ spec: 'shape', on: false }
 		);
+	} );
+
+	// COH-C-6 (the 1.9.0 release audit; D-2358): a column shown by two others is kept while both hold, as DataForm
+	// shows it (describe.ts), and emptied once either does not.
+	it( 'empties a column once any of its conditions stops holding, not the first alone', () => {
+		const both = [
+			{
+				...columns[ 0 ],
+				id: 'unit',
+				visibleWhen: { spec: [ 'width' ], attribute: [ 'pa_width' ] },
+			},
+		];
+		expect(
+			shown(
+				{ attribute: 'pa_width', spec: 'width', unit: 'mm' },
+				both as never
+			)
+		).toEqual( { attribute: 'pa_width', spec: 'width', unit: 'mm' } );
+		expect(
+			shown(
+				{ attribute: 'pa_length', spec: 'width', unit: 'mm' },
+				both as never
+			)
+		).toEqual( { attribute: 'pa_length', spec: 'width', unit: '' } );
 	} );
 
 	it( "finds a row whose kept-apart columns are another row's, never the row being edited", () => {

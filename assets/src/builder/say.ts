@@ -104,10 +104,8 @@ function guide( state: State, view: Shown, guided: 'show' | 'skip' ): void {
 	if ( 'skip' === guided ) {
 		root?.querySelector( '.cbuild-guide__ask' )?.removeAttribute( 'open' );
 	}
-	const asked =
-		true === ( view as { guide?: { asked?: boolean } } ).guide?.asked;
 	const target =
-		'show' === guided && asked && ! view.errors.shown
+		'show' === guided && true === view.guide?.asked && ! view.errors.shown
 			? '.cbuild-guide__heading'
 			: first( view );
 	window.requestAnimationFrame( () => {
@@ -156,11 +154,8 @@ function stay( state: State, view: Shown, before: Shown ): void {
 	const more =
 		shown > 0 &&
 		now.length > shown &&
-		was.every(
-			( option, at ) =>
-				( option as { id?: unknown } ).id ===
-				( now[ at ] as { id?: unknown } ).id
-		);
+		// Stryker disable next-line OptionalChaining: now is the longer list, so it has a card at each of was's places.
+		was.every( ( option, at ) => option.id === now[ at ]?.id );
 	// After Show more the region says how many it added, and the card focus goes to is read with it.
 	state.status = more ? ( view.step.more?.added ?? '' ) : view.status;
 	if ( more ) {

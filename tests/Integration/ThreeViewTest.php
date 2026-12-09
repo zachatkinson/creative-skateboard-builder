@@ -441,6 +441,34 @@ final class ThreeViewTest extends IntegrationTestCase {
 	}
 
 	/**
+	 * COH-D-1 (the 1.9.0 release audit; D-2351): the template draws the view and trick buttons the view gives, in its
+	 * order and with its words, so a control `ViewControls` gains is drawn with no list of the template's own to drop it.
+	 */
+	public function test_the_template_draws_the_view_and_trick_buttons_the_view_gives_with_their_words(): void {
+		$view                       = $this->view( array( 'view_3d' => true ) );
+		$view['three']['buttons'] = array(
+			'views'  => array(
+				array(
+					'value' => 'side',
+					'text'  => 'Side on',
+				),
+			),
+			'tricks' => array(
+				array(
+					'value' => 'nollie',
+					'text'  => 'Nollie',
+				),
+			),
+		);
+		$html    = self::rendered( $view );
+		$offered = self::offered( $html );
+		self::assertSame( array( 'reset', 'side' ), $offered['places'] );
+		self::assertSame( array( 'nollie' ), $offered['tricks'] );
+		self::assertStringContainsString( 'value="side" data-wp-on--click="actions.look">Side on</button>', $html );
+		self::assertStringContainsString( 'value="nollie" data-wp-bind--aria-disabled="state.three.playing" data-wp-on--click="actions.trick">Nollie</button>', $html );
+	}
+
+	/**
 	 * The auditor's M14 review, F13: the note said "Sizes true to scale" where a usual value stood in for a size. The
 	 * server picks the words by whether anything was assumed, and the store's path for them reads the same in PHP as
 	 * in the browser (D-484).

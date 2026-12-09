@@ -87,8 +87,8 @@ $-settle: 4s;
 }
 
 .cbuild .cbuild-filters__option[aria-pressed="true"] {
-	border-color: var(--cbuild-accent);
-	box-shadow: inset 0 0 0 1px var(--cbuild-accent);
+	border-color: $accent;
+	box-shadow: inset 0 0 0 1px $accent;
 	font-weight: 600;
 }
 
@@ -133,7 +133,7 @@ $-settle: 4s;
 }
 
 :where(.cbuild-width__change) {
-	color: var(--cbuild-accent);
+	color: $accent;
 	text-decoration: underline;
 }
 
@@ -228,8 +228,8 @@ $-settle: 4s;
 
 .cbuild .cbuild-chip[aria-pressed="true"],
 .cbuild .cbuild-chips__control:checked + .cbuild-chip {
-	border-color: var(--cbuild-accent);
-	background: var(--cbuild-accent);
+	border-color: $accent;
+	background: $accent;
 }
 
 .cbuild .cbuild-chip[aria-pressed="true"] .cbuild-chip__count,
@@ -261,7 +261,7 @@ $-settle: 4s;
 	align-items: center;
 	min-block-size: var(--cbuild-target);
 	margin: 0;
-	@include -pill(var(--cbuild-accent));
+	@include -pill($accent);
 	line-height: 1.2;
 	white-space: nowrap;
 	cursor: pointer;

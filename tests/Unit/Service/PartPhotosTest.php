@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakePartColours;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeWheelFaces;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeWheelPacks;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartSlotKits;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -53,5 +54,25 @@ final class PartPhotosTest extends TestCase {
 		$packs   = new FakeWheelPacks();
 		( new PartPhotos( new InMemoryKits(), $colours, $faces, $packs ) )->warm();
 		self::assertSame( array(), array( ...$colours->asked, ...$faces->asked, ...$packs->asked ) );
+	}
+
+	// The 1.9.0 audit's ALL-A2-3: each part's slots were asked a part at a time, a product read each, through every
+	// index batch. Kits that answer for many are asked once for the batch (D-1774).
+	public function test_a_batch_asks_the_kits_for_its_parts_slots_once(): void {
+		$own = new InMemoryKits();
+		$own->add( 77, Shop::kit(), Shop::parts() );
+		$kits        = new InMemoryPartSlotKits( $own );
+		$kits->slots = array(
+			1 => array( SlotKey::WHEELS ),
+			2 => array( SlotKey::TRUCKS ),
+		);
+		$colours = new FakePartColours();
+		$faces   = new FakeWheelFaces();
+		$packs   = new FakeWheelPacks();
+		( new PartPhotos( $kits, $colours, $faces, $packs ) )->warm( 1, 2, 3 );
+		self::assertSame( array( array( 'slotsOfEach', array( array( 1, 2, 3 ), 1 ) ) ), $kits->calls, 'once, for the three' );
+		self::assertSame( array(), $own->slotsAsked, 'never a part at a time' );
+		self::assertSame( array( 1 ), $faces->asked );
+		self::assertSame( array( 2 ), $colours->asked );
 	}
 }

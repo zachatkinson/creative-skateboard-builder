@@ -38,16 +38,18 @@ final class GraphicArchive {
 	 *
 	 * @param string                $archive The archive's path.
 	 * @param array<string, string> $files   Each image's path, by its name in the folder.
-	 * @return bool Whether images were put in: not where there are none or the archive could not be written.
+	 * @return bool Whether images were put in: not where there are none, or where the archive or any one of them could
+	 *              not be written (D-2381).
 	 */
 	public static function fill( string $archive, array $files ): bool {
 		$zip = new ZipArchive();
 		if ( array() === $files || true !== $zip->open( $archive ) ) {
 			return false;
 		}
+		$added = true;
 		foreach ( $files as $name => $path ) {
-			$zip->addFile( $path, self::FOLDER . '/' . $name );
+			$added = $zip->addFile( $path, self::FOLDER . '/' . $name ) && $added;
 		}
-		return $zip->close();
+		return $zip->close() && $added;
 	}
 }

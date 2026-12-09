@@ -43,7 +43,8 @@ interface PartLayers {
 	public function named( string $file ): array;
 
 	/**
-	 * An image's file name as it was uploaded, or an empty string when it is no image in the Media Library.
+	 * An image's file name as it was uploaded, or an empty string when it is no image in the Media Library. An image
+	 * `owned()` named is read already, so its name asks no query (D-2374).
 	 *
 	 * @since 1.0.0
 	 *

@@ -1,0 +1,49 @@
+/*
+ * A kit's own page (Front\PageHooks, D-174), printed inline after the builder's stylesheet on that page alone: they
+ * are the theme's and WooCommerce's classes, so they are not in the builder's stylesheet. The server leaves out a
+ * classic template's gallery, and these widen its summary column; a block template's gallery column is hidden and the
+ * builder's widened. Each rule outweighs the theme's own column rule.
+ */
+/* stylelint-disable selector-class-pattern -- the theme's, WordPress's and WooCommerce's own classes, around the builder. */
+body.cbuild-kit-page div.product div.summary.entry-summary {
+	float: none;
+	clear: both;
+	inline-size: auto;
+	max-inline-size: none;
+	margin-inline: 0;
+}
+
+.cbuild-kit-page
+	.wp-block-columns:has(.cbuild)
+	> .wp-block-column:has(.wp-block-woocommerce-product-image-gallery) {
+	display: none;
+}
+
+.cbuild-kit-page
+	.wp-block-columns:has(.cbuild)
+	> .wp-block-column:has(.cbuild) {
+	/* `!important`: a block column's width is an inline style, which only `!important` outweighs. */
+	flex-basis: 100% !important;
+}
+
+/*
+ * Kadence Shop Kit's product template: a Kadence Blocks row, by its blocks' classes and never the row's own ID, which
+ * is the template's (Cowork's recheck, finding 2; D-184). The template centres the buy box with auto margins, which
+ * shrink a grid item to its content, so they go too (Cowork's check of 0.6.0, item 2).
+ */
+.cbuild-kit-page
+	.kt-row-column-wrap:has(.cbuild)
+	> .wp-block-kadence-column:has(
+		.wp-block-kadence-wootemplate-blocks-gallery
+	) {
+	display: none;
+}
+
+.cbuild-kit-page
+	.kt-row-column-wrap:has(.cbuild)
+	> .wp-block-kadence-column:has(.cbuild) {
+	grid-column: 1 / -1;
+	flex-basis: 100%;
+	max-inline-size: none;
+	margin-inline: 0;
+}

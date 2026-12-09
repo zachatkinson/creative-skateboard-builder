@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Port\LookFact;
+use CreativeBranding\SkateboardBuilder\Port\AnyValues;
 use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Reading;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
@@ -712,6 +713,61 @@ final class CatalogueCheckTest extends TestCase {
 		$kept->asked = array();
 		self::assertSame( array(), $this->check->run(), 'the check it was called on' );
 		self::assertSame( array(), $kept->asked );
+	}
+
+	// The 1.9.0 audit's ALL-E3 (D-2377): a variation set to "Any" of an attribute is named with each attribute, one a
+	// line, read with the page's other parts; parts kept out that can't say, as 1.8.0's, name none.
+	public function test_a_variation_that_takes_any_value_is_listed_with_its_attributes(): void {
+		$this->catalogue->products = array(
+			7 => array( 7 ),
+			8 => array( 8 ),
+			9 => array( 9 ),
+		);
+		$kept  = new class() implements PartsKeptOut, AnyValues {
+			/**
+			 * The parts asked about, a list a call.
+			 *
+			 * @var list<list<int>>
+			 */
+			public array $asked = array();
+
+			public function keptOut( int ...$parts ): array {
+				return array();
+			}
+
+			public function offer( int ...$parts ): array {
+				return array();
+			}
+
+			public function takingAny( int ...$parts ): array {
+				$this->asked[] = $parts;
+				return array_intersect_key(
+					array(
+						8 => array( 'Size', 'Colour' ),
+						9 => array( 'Size' ),
+					),
+					array_flip( $parts )
+				);
+			}
+		};
+		$check = $this->check->withKeptOut( $kept );
+		self::assertSame( array( 'variation_takes_any part=8 kit=0 attributes=Size%0AColour', 'variation_takes_any part=9 kit=0 attributes=Size' ), self::lines( $check->run() ) );
+		self::assertSame( array( array( 7, 8, 9 ) ), $kept->asked, 'read together' );
+		self::assertSame(
+			array(),
+			$this->check->withKeptOut(
+				new class() implements PartsKeptOut {
+					public function keptOut( int ...$parts ): array {
+						return array();
+					}
+
+					public function offer( int ...$parts ): array {
+						return array();
+					}
+				}
+			)->run(),
+			'parts kept out that can\'t say'
+		);
 	}
 
 	/**

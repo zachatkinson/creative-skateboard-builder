@@ -27,10 +27,20 @@ describe( "the server's words, filled", () => {
 		expect( filled( '%s to %s', '%s', 'x' ) ).toBe( '%s to x' );
 	} );
 
+	// COH-C-7 (the 1.9.0 release audit; D-2359): a count's mark, `%d` or `%2$d`, as a row's place and a picked count
+	// say it, is filled as `%s` is, so every caller fills through this one function.
+	it( "fills a count's mark, in turn or by its number", () => {
+		expect( filled( '%d rows picked', '3' ) ).toBe( '3 rows picked' );
+		expect(
+			filled( '%1$s is now slot %2$d of %3$d.', 'Deck', '2', '7' )
+		).toBe( 'Deck is now slot 2 of 7.' );
+		expect( filled( '%s, %d', '$&', '1' ) ).toBe( '$&, 1' );
+	} );
+
 	it( 'leaves a mark with no words for it, and anything else, as it is', () => {
 		expect( filled( '%s and %s', 'Deck' ) ).toBe( 'Deck and %s' );
-		expect( filled( '%3$s %0$s %d %1$d 100%', 'a' ) ).toBe(
-			'%3$s %0$s %d %1$d 100%'
+		expect( filled( '%3$s %0$s %3$d %x 100%', 'a' ) ).toBe(
+			'%3$s %0$s %3$d %x 100%'
 		);
 		expect( filled( 'No marks', 'a' ) ).toBe( 'No marks' );
 		expect( filled( 'a%sb' ) ).toBe( 'a%sb' );

@@ -327,4 +327,34 @@ final class FitEngineTest extends TestCase {
 		self::assertArrayNotHasKey( SlotKey::SPACERS, $build );
 		self::assertSame( Severity::Fits, $build[ SlotKey::BEARINGS ]->severity, 'spacers the kit has no slot for block nothing' );
 	}
+
+	// The 1.9.0 audit's ALL-A3-2: R5's "the wheels come with their bearings" read the bearings alone, so in a kit that
+	// asks for the bearings before the wheels the wheels step offered wheels sold with bearings beside bearings already
+	// picked, and the cart refused the build. The finding reads both slots, as a pair that does not fit does.
+	public function test_wheels_sold_with_bearings_are_hidden_beside_bearings_picked_before_them_and_the_cart_agrees(): void {
+		$document          = KitDocuments::slots();
+		$rows              = array_column( $document['slots'], null, 'key' );
+		$document['slots'] = array( $rows['deck'], $rows['trucks'], $rows['bearings'], $rows['wheels'], $rows['risers'], $rows['hardware'], $rows['grip'] );
+		$first             = KitDocuments::kit( $document );
+		$bundled           = Parts::of( array( 'wheel_diameter' => '54', 'set_size' => 4, 'bearings_included' => true ), 301 );
+		$plain             = Builds::wheel( '54', 300 );
+		$engine            = FitEngine::standard();
+		$before            = Parts::picks(
+			array(
+				SlotKey::DECK     => Builds::deck(),
+				SlotKey::TRUCKS   => Builds::truck( '149' ),
+				SlotKey::BEARINGS => Builds::bearings(),
+			)
+		);
+		$wheels = $engine->options( $first, SlotKey::WHEELS, $before, array( $bundled, $plain ) );
+		self::assertSame( array( 300 ), array_map( static fn( Option $option ): int => $option->part->id, $wheels->offered ), 'bearings first: the bundled wheels hidden' );
+		self::assertSame( array( MessageCode::BearingsIncluded ), array_map( static fn( Option $option ): ?MessageCode => $option->reason()?->code, $wheels->hidden ) );
+		$usual = $engine->options( KitDocuments::kit(), SlotKey::WHEELS, $before, array( $bundled, $plain ) );
+		self::assertCount( 2, $usual->offered, 'the usual order: the bearings come after the wheels and are not read' );
+		foreach ( array( $first, KitDocuments::kit() ) as $kit ) {
+			$build = $engine->build( $kit, Builds::complete( array( SlotKey::WHEELS => $bundled ) ) );
+			self::assertSame( Severity::Block, $build[ SlotKey::WHEELS ]->severity, 'the pair is found on the wheels' );
+			self::assertSame( Severity::Block, $build[ SlotKey::BEARINGS ]->severity, 'and on the bearings' );
+		}
+	}
 }

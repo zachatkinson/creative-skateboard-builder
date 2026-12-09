@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Privacy;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPrivacy;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use WP_User;
@@ -42,8 +43,9 @@ final class GraphicPrivacyHooks implements Hookable {
 	 * @since 1.9.0
 	 *
 	 * @param Closure(): GraphicPrivacy $graphics A user's graphics, built when a tool or a deletion asks.
+	 * @param (Closure(): Logger)|null  $log      The log, built when an export's archive can't take the images (D-2381).
 	 */
-	public function __construct( private Closure $graphics ) {}
+	public function __construct( private Closure $graphics, private ?Closure $log = null ) {}
 
 	/**
 	 * Attach hooks.
@@ -74,8 +76,11 @@ final class GraphicPrivacyHooks implements Hookable {
 		unset( $url, $report );
 		$asked = wp_get_user_request( Cast::int( $request ) );
 		$user  = $asked instanceof WP_User_Request && 'export_personal_data' === $asked->action_name ? get_user_by( 'email', $asked->email ) : false;
-		if ( $user instanceof WP_User ) {
-			GraphicArchive::fill( Cast::str( $archive ), ( $this->graphics )()->files( $user->ID ) );
+		$files = $user instanceof WP_User ? ( $this->graphics )()->files( $user->ID ) : array();
+		if ( array() !== $files && ! GraphicArchive::fill( Cast::str( $archive ), $files ) && null !== $this->log ) {
+			// WordPress sends the archive anyway, so the owner is told here, with the request's ID alone (the 1.9.0
+			// audit's ALL-D-1, D-2381).
+			( $this->log )()->log( 'warning', sprintf( 'The uploaded graphics could not all be put in the archive of personal data export request %d.', Cast::int( $request ) ) );
 		}
 	}
 

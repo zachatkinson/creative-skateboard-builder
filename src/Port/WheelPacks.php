@@ -50,7 +50,7 @@ interface WheelPacks {
 	public function held( int ...$packs ): array;
 
 	/**
-	 * Every product, in the bin or not, that holds a pack.
+	 * Every product that holds a pack, whatever its status but in the bin or an auto-draft.
 	 *
 	 * @since 1.8.0
 	 *

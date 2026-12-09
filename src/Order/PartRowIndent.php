@@ -9,6 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Order;
 
+use CreativeBranding\SkateboardBuilder\Support\Inline;
+use CreativeBranding\SkateboardBuilder\Support\Sheets;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -70,11 +73,11 @@ final class PartRowIndent {
 	}
 
 	/**
-	 * The one rule, for the page and the emails.
+	 * The one rule, for the page and the emails, from part-row.css (COH-D-10, D-2368).
 	 *
 	 * @param string $side The side the indent is on: `inline-start` on a page, `left` or `right` in an email.
 	 */
 	private static function rule( string $side ): string {
-		return '.cbuild-order-part td:first-child, .cbuild-order-part th:first-child { padding-' . $side . ': 24px; }';
+		return str_replace( 'padding-inline-start', 'padding-' . $side, Inline::text( Sheets::PART_ROW ) );
 	}
 }

@@ -110,8 +110,9 @@ final readonly class BearingRule implements Rule {
 			$findings[] = new Finding( RuleId::R5, Severity::Block, MessageCode::SpacersBuiltIn, Source::Maker, array( SlotKey::BEARINGS, SlotKey::SPACERS ), array() );
 		}
 		if ( $read->picked( SlotKey::BEARINGS ) && self::included( $picks ) ) {
-			// Wheels sold with their bearings take no others, so the bearings step leaves the rail (D-246).
-			$findings[] = new Finding( RuleId::R5, Severity::Block, MessageCode::BearingsIncluded, Source::Maker, array( SlotKey::BEARINGS ), array() );
+			// Wheels sold with their bearings take no others, so the bearings step leaves the rail (D-246). The pair is
+			// found on both slots, so a kit that asks for the bearings first hides such wheels beside them (D-2371).
+			$findings[] = new Finding( RuleId::R5, Severity::Block, MessageCode::BearingsIncluded, Source::Maker, array( SlotKey::BEARINGS, SlotKey::WHEELS ), array() );
 		}
 		return $findings;
 	}

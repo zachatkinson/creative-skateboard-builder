@@ -72,12 +72,9 @@ describe( 'the room a pick’s answer may need (#228)', () => {
 		expectTypeOf< Option[ 'swapsHeld' ] >().toEqualTypeOf<
 			boolean | undefined
 		>();
-		expectTypeOf< Option[ 'hasSwaps' ] >().toEqualTypeOf<
-			boolean | undefined
-		>();
-		expectTypeOf< Option[ 'value' ] >().toEqualTypeOf<
-			string | undefined
-		>();
+		// The server sends both on every card (COH-C-1, D-2350); the store alone sets swapsHeld.
+		expectTypeOf< Option[ 'hasSwaps' ] >().toEqualTypeOf< boolean >();
+		expectTypeOf< Option[ 'value' ] >().toEqualTypeOf< string >();
 		// And the room writes them on the view's own cards, as the state has them.
 		const view = viewOf( 'deck', [ { value: '8', hasSwaps: true } ] );
 		reserve( view, '8' );

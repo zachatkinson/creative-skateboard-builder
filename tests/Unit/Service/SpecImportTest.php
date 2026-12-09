@@ -410,6 +410,18 @@ final class SpecImportTest extends TestCase {
 		self::assertSame( 0, $this->parts->held[7]['table'] );
 	}
 
+	// The 1.9.0 audit's ALL-A2-4: a chart's name is unique whatever its case (SpecTableEditor), and a sheet typed by
+	// hand names it as a person writes it, but the import matched its case exactly and refused "independent".
+	public function test_a_chart_is_named_whatever_its_case(): void {
+		$this->tables->create( 'Indépendant', SpecTable::read( array( array( 'size' => '149' ) ) ) );
+		$this->import->read( "id,spec_table,spec_size\n9,independent,149\n7,INDÉPENDANT,149\n" );
+		$plan = $this->plan();
+		self::assertSame( array(), $plan[0]['problems'], 'independent is Independent' );
+		self::assertSame( array(), $plan[1]['problems'], 'INDÉPENDANT is Indépendant, with mbstring' );
+		$this->confirmAndRun();
+		self::assertSame( $this->chart, $this->parts->held[9]['table'] );
+	}
+
 	public function test_a_chart_no_shop_has_or_two_share_is_refused_and_a_blank_one_is_removed(): void {
 		$this->tables->create( 'Thunder', SpecTable::read( array() ) );
 		$this->tables->create( 'Thunder', SpecTable::read( array() ) );

@@ -50,7 +50,7 @@ final class SavedBuildForms {
 			return null;
 		}
 		$uuid = self::uuid();
-		if ( false === wp_verify_nonce( self::posted( SavedBuildHooks::NONCE ), SavedBuildHooks::SAVE === $sent ? SavedBuildHooks::SAVE : $sent . '_' . $uuid ) ) {
+		if ( false === wp_verify_nonce( self::posted( SavedBuildHooks::NONCE ), SavedBuildNonce::action( $sent, $uuid ) ) ) {
 			wc_add_notice( __( 'That form has expired. Try again.', 'creative-skateboard-builder' ), 'error' );
 			return SavedBuildHooks::url();
 		}

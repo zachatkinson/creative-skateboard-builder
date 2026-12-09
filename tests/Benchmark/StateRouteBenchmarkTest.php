@@ -317,6 +317,9 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 			'colours' => array( $picked, 'review' ),
 			'packs'   => array( array( 'wheels' => $ids['wheels'][31] ), 'wheels' ),
 			'split'   => array( array( 'wheels' => $ids['wheels'][36] ), 'wheels' ),
+			// The deck step of the base kit, with the page, as the graphic's below asks it: its baseline, logged beside it
+			// with no limit of its own (D-2451).
+			'base_deck' => array( array(), 'deck' ),
 			// The deck step of the kit that offers a graphic, with the page, so the view carries the editor.
 			'graphic' => array( array(), 'deck' ),
 			// PERF-4 (D-2302): the shopper's graphic placed, on the deck step and on the trucks step after it.
@@ -354,7 +357,7 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 			if ( '' !== $swap ) {
 				// As a swap's link or the review's own reaches the route: the build's own fields, every pick and the step.
 				// The wheels with their photo ask as a move does, with the page, so the answer carries the view and its scene.
-				$request->set_query_params( array( 'cbuild' => array_map( 'strval', array( 'deck' => $deck ) + $more ) + array( 'step' => $step ) ) + ( in_array( $swap, array( 'graphic', ...self::SCENES, ...self::PLACED ), true ) ? array( 'page' => $on ) : array() ) );
+				$request->set_query_params( array( 'cbuild' => array_map( 'strval', array( 'deck' => $deck ) + $more ) + array( 'step' => $step ) ) + ( in_array( $swap, array( 'base_deck', 'graphic', ...self::SCENES, ...self::PLACED ), true ) ? array( 'page' => $on ) : array() ) );
 			} else {
 				$request->set_query_params(
 					( $move ? array(
@@ -439,6 +442,7 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 			'colours'  => array( false, false, 'colours' ),
 			'packs'    => array( false, false, 'packs' ),
 			'split'    => array( false, false, 'split' ),
+			'base_deck'    => array( false, false, 'base_deck' ),
 			'graphic'  => array( false, false, 'graphic' ),
 			'placed'       => array( false, false, 'placed' ),
 			'placed_later' => array( false, false, 'placed_later' ),
@@ -467,6 +471,7 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 				'colours'  => '203.0.113.23',
 				'packs'    => '203.0.113.25',
 				'split'    => '203.0.113.27',
+				'base_deck'    => '203.0.113.35',
 				'graphic'  => '203.0.113.29',
 				'placed'       => '203.0.113.31',
 				'placed_later' => '203.0.113.33',
@@ -502,11 +507,16 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 					'colours'  => 'the review with the 3D view on and the trucks, bolts and bearings coloured from their photos, ',
 					'packs'    => 'the wheels step with the 3D view on and a pack of four listed wheels picked, ',
 					'split'    => 'the wheels step with the 3D view on and a pack whose photo is split picked, ',
+					'base_deck'    => 'the deck step of the base kit, the graphic\'s baseline, ',
 					'graphic'  => 'the deck step of a kit that offers a graphic, its deck taking one, ',
 					'placed'       => 'the deck step with the shopper\'s graphic placed, ',
 					'placed_later' => 'the trucks step after the deck with the shopper\'s graphic placed, ',
 				)[ $shape ] . $run;
 				self::say( sprintf( 'state route, %s, 500 candidates in the step, 2,000 parts in the kit: p95 %.1f ms, median %.1f ms, slowest %.1f ms, %d queries at most', $name, $p95, $times[ (int) ( count( $times ) / 2 ) ], max( $times ), max( $queries ) ) );
+				if ( 'base_deck' === $shape ) {
+					// Logged alone, to read the graphic's deck step against: the base kit's shapes above hold the limits.
+					continue;
+				}
 				self::assertLessThanOrEqual( self::PLACED_QUERIES[ $shape ][ $run ] ?? ( 'cold' === $run && isset( self::SCENE_QUERIES[ $shape ] ) ? self::SCENE_QUERIES[ $shape ] : self::QUERIES[ $run ] + ( in_array( $shape, array( 'review', 'colours' ), true ) ? self::REVIEW_QUERIES : 0 ) ), max( $queries ), "The state route's queries, {$name}." );
 				self::assertLessThan( self::limit(), $p95, "The state route, {$name}." );
 			}

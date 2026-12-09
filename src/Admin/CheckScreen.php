@@ -123,7 +123,7 @@ final class CheckScreen {
 	 * @since 0.3.0
 	 */
 	public function styles(): void {
-		InlineStyles::add( self::STYLE, array(), InlineStyles::SCROLL, InlineStyles::CHECK );
+		InlineStyles::add( self::STYLE, array(), InlineStyles::SCROLL );
 		// The admin kit draws every finding in one table in front of the server's lists (D-633).
 		KitAssets::enqueue( 'check', CBUILD_PATH, CBUILD_URL );
 	}

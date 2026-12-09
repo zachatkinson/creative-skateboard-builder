@@ -82,7 +82,7 @@ $-dot: 0.625rem;
 }
 
 :where(.cbuild) :where(input[type="radio"]:disabled) {
-	opacity: 0.5;
+	opacity: var(--cbuild-dim);
 	cursor: not-allowed;
 }
 

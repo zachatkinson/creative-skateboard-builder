@@ -288,6 +288,44 @@ final class MigrationTest extends IntegrationTestCase {
 		);
 	}
 
+	// The 1.9.0 audit's ALL-A-4: 1.8.0's drop of the source columns throws where a column is still there after it, so
+	// the runner fails the step, keeps the version behind and tries again later. Nothing ran that path.
+	public function test_a_source_column_the_drop_leaves_fails_the_step_and_it_is_tried_again(): void {
+		global $wpdb;
+		$specs = Tables::specs();
+		$this->withRealTables(
+			function () use ( $wpdb, $specs ): void {
+				delete_option( Options::DB_VERSION );
+				delete_option( Options::MIGRATIONS );
+				self::assertSame( RunResult::Finished, $this->service( MigrationRunner::class )->run() );
+				$wpdb->query( 'ALTER TABLE ' . $specs . " ADD COLUMN source varchar(16) NOT NULL DEFAULT '', ADD COLUMN source_ref varchar(191) NOT NULL DEFAULT ''" ); // phpcs:ignore
+				$states = get_option( Options::MIGRATIONS );
+				self::assertIsArray( $states );
+				unset( $states['schema_5'] );
+				update_option( Options::MIGRATIONS, $states, false );
+				update_option( Options::DB_VERSION, '10', true );
+				// The database takes the statement and changes nothing, as a server that ignores it would.
+				$ignore = static fn( string $query ): string => str_starts_with( $query, 'ALTER TABLE `' . $specs . '` DROP COLUMN' ) ? 'SELECT 1' : $query;
+				add_filter( 'query', $ignore );
+				$result = $this->service( MigrationRunner::class )->run();
+				remove_filter( 'query', $ignore );
+
+				self::assertSame( RunResult::Failed, $result );
+				self::assertSame( '10', get_option( Options::DB_VERSION ), 'the version is left behind' );
+				$state = MigrationState::fromArray( 'schema_5', $this->store->state( 'schema_5' ) );
+				self::assertSame( MigrationStatus::Failed, $state->status );
+				self::assertSame( 'The specs index still has source, source_ref.', $state->error );
+				self::assertNotNull( $state->toArray()['retry_at'], 'it is tried again later' );
+				self::assertCount( 1, self::pendingJobs( Options::JOB_MIGRATE ), 'the next attempt is scheduled' );
+
+				delete_option( Options::MIGRATIONS );
+				update_option( Options::MIGRATIONS, $states, false );
+				self::assertSame( RunResult::Finished, $this->service( MigrationRunner::class )->run(), 'once the database takes it, the step finishes' );
+				self::assertSame( array( 'part_id', 'spec', 'number', 'text', 'indexed_at' ), $wpdb->get_col( 'SHOW COLUMNS FROM ' . $specs ) ); // phpcs:ignore
+			}
+		);
+	}
+
 	// The 1.6.0 audit's S13-12: the shop keeps working while a migration waits (AUDIT.md, Upgrades). An update swaps the
 	// files and queues the migrations; until the job runs, the code meets the schema it left behind. Here the parts
 	// table lacks the look and card columns, as 0.9.0 left it, and the state route is asked before the runner.

@@ -146,11 +146,13 @@ final class GraphicView {
 		if ( SlotKey::DECK !== $state->step ) {
 			return $step;
 		}
-		$placing = ( $this->placing )();
+		$cards = Cast::items( $step['options'] ?? null );
+		$ids   = array_map( static fn( mixed $card ): int => Cast::int( Cast::map( $card )['id'] ?? null ), $cards );
+		// The kit asked once for the step's decks, not once for each card (D-2451).
+		$taking  = array_flip( ( $this->placing )()->taking( $state->id, ...$ids ) );
 		$options = array();
-		foreach ( Cast::items( $step['options'] ?? null ) as $option ) {
-			$option    = Cast::map( $option );
-			$options[] = array( 'graphic' => $placing->takes( $state->id, Cast::int( $option['id'] ?? null ) ) ? GraphicWords::takes() : '' ) + $option;
+		foreach ( $cards as $at => $option ) {
+			$options[] = array( 'graphic' => isset( $taking[ $ids[ $at ] ] ) ? GraphicWords::takes() : '' ) + Cast::map( $option );
 		}
 		$step['options'] = $options;
 		return $step;
@@ -206,6 +208,7 @@ final class GraphicView {
 			null !== $refused              => GraphicWords::refused( $refused, $limits ),
 			GraphicForm::LIMITED === $said => BuildArguments::tooMany( self::wait() ),
 			GraphicAnswers::STALE === $said => GraphicWords::stale(),
+			GraphicForm::NO_DECK === $said => GraphicWords::noDeck(),
 			default                        => '',
 		};
 	}

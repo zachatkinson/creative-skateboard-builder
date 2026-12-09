@@ -1,0 +1,33 @@
+/*
+ * An order's Build box (Order\BuildBox), printed inline after the board's rules.
+ */
+.cbuild-order__build {
+	margin: 0 0 16px;
+}
+
+.cbuild-order__parts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+	align-items: flex-start;
+}
+
+.cbuild-order__parts .cbuild-order__scroll {
+	flex: 1 1 32rem;
+	overflow-x: auto;
+}
+
+.cbuild-order__specs {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.cbuild-order__picture {
+	margin: 0;
+	flex: 0 0 auto;
+}
+
+.cbuild-order__picture figcaption {
+	max-inline-size: 16rem;
+}

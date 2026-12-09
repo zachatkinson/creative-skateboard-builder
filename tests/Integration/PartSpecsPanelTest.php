@@ -548,6 +548,38 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		);
 	}
 
+	// ALL-B-4 (D-2398): the panel's fields with no script say what the save refused, as field.php has every admin form's
+	// controls say it: the refused field is aria-invalid, tied to its problem, and the problem is printed beside it.
+	// The refusals are read once, for both the admin kit's form and these fields.
+	public function test_a_refused_field_with_no_script_is_marked_invalid_and_tied_to_its_problem(): void {
+		$this->as( 'administrator' );
+		$product = self::simple( array( 'deck_width' => '8.2500' ) );
+		$this->send( $product, array( 'deck_width' => 'wide' ) );
+		$html = $this->panel( $product );
+		$tag  = self::input( $html, 'cbuild-spec-deck-width' );
+		self::assertSame( 'true', $tag->get_attribute( 'aria-invalid' ) );
+		self::assertContains( 'cbuild-spec-deck-width-problem', explode( ' ', (string) $tag->get_attribute( 'aria-describedby' ) ) );
+		self::assertMatchesRegularExpression( '#<span class="cbuild-part-problem" id="cbuild-spec-deck-width-problem">[^<]*&quot;wide&quot; is not a measurement\.[^<]*</span>#', $html );
+		self::assertNull( self::input( $html, 'cbuild-spec-deck-length' )->get_attribute( 'aria-invalid' ), 'a field the save took' );
+		self::assertStringNotContainsString( 'cbuild-spec-deck-width-problem', $this->panel( $product ), 'said once: the next drawing says nothing' );
+	}
+
+	/**
+	 * The panel's input of this ID, found in its markup.
+	 *
+	 * @param string $html The panel.
+	 * @param string $id   The input's ID.
+	 */
+	private static function input( string $html, string $id ): \WP_HTML_Tag_Processor {
+		$tag = new \WP_HTML_Tag_Processor( $html );
+		while ( $tag->next_tag( 'input' ) ) {
+			if ( $id === $tag->get_attribute( 'id' ) ) {
+				return $tag;
+			}
+		}
+		self::fail( 'No input ' . $id );
+	}
+
 	// Claude in Cowork's review of milestone 3, minor 1.
 	public function test_a_narrowest_deck_wider_than_the_widest_is_not_saved_and_the_notice_names_both(): void {
 		$this->as( 'administrator' );

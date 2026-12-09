@@ -22,9 +22,9 @@ final readonly class KitLayout {
 	/**
 	 * Constructor.
 	 *
-	 * @param string $stageSide   One of SIDES.
-	 * @param string $boardSize   One of SIZES.
-	 * @param string $search      One of SEARCHES.
+	 * @param string $stageSide   A `StageSide` case's value.
+	 * @param string $boardSize   A `BoardSize` case's value.
+	 * @param string $search      A `ShelfSearch` case's value.
 	 * @param string $motion      A `Motion` case's value (1.1.0).
 	 * @param bool   $showPresets Whether a shopper is shown the kit's ready builds (1.1.0, #104). The ready builds are
 	 *                            kept either way.

@@ -617,11 +617,11 @@ final class ImportScreenTest extends IntegrationTestCase {
 		self::assertNull( $next );
 		self::assertNull( $this->service( ImportStore::class )->load() );
 		$page = self::drawn( $screen );
-		self::assertStringContainsString( '<div class="notice notice-error"><p>The file was not read. Nothing has changed.</p></div>', $page );
+		self::assertStringContainsString( '<div class="notice notice-error" role="status"><p>The file was not read. Nothing has changed.</p></div>', $page );
 		self::assertStringContainsString( 'id="cbuild-file-problem"', $page );
 		self::assertStringContainsString( 'The file has no column for what parts are matched by.', $page );
 		self::assertStringContainsString( 'The file has no spec columns, so there is nothing to import.', $page );
-		self::assertMatchesRegularExpression( '#<input\s+type="file"\s+id="cbuild-file"\s+name="cbuild_file"\s+accept="\.csv,text/csv"\s+aria-describedby="cbuild-file-problem"\s+aria-invalid="true"#', $page );
+		self::assertMatchesRegularExpression( '#<input\s+type="file"\s+class="cbuild-import__file"\s+id="cbuild-file"\s+name="cbuild_file"\s+accept="\.csv,text/csv"\s+aria-describedby="cbuild-file-problem"\s+aria-invalid="true"#', $page );
 		self::assertStringContainsString( '<label for="cbuild-file">', $page );
 		self::assertStringContainsString( '<label for="cbuild-key">', $page );
 		self::assertStringContainsString( 'enctype="multipart/form-data"', $page );
@@ -663,7 +663,10 @@ final class ImportScreenTest extends IntegrationTestCase {
 		$page = self::drawn( $screen );
 
 		// The kit's summary, first in the mount, which takes focus as the page loads (#202).
-		self::assertMatchesRegularExpression( '#<div class="cbuild-form" data-cbuild-form="cbuild-import"><div class="[^"]*cbuild-form__summary[^"]*" tabindex="-1">.*?<a href="\#cbuild-file" data-cbuild-field="file">CSV file, 2 MB and 5,000 rows at most: Choose a CSV file first\.</a>#s', $page );
+		self::assertMatchesRegularExpression( '#<div class="cbuild-form" data-cbuild-form="cbuild-import"><div [^>]*cbuild-form__summary[^>]*>.*?<a href="\#cbuild-file" data-cbuild-field="file">CSV file, 2 MB and 5,000 rows at most: Choose a CSV file first\.</a>#s', $page );
+		$summary = self::summary( $page );
+		self::assertSame( '-1', $summary->get_attribute( 'tabindex' ) );
+		self::assertNull( $summary->get_attribute( 'hidden' ), 'shown: no notice of WordPress names the refusal' );
 		$form   = self::described( $page )['cbuild-import'] ?? array();
 		$fields = array_column( is_array( $form['fields'] ?? null ) ? $form['fields'] : array(), null, 'id' );
 		self::assertSame( array( 'file' => 'Choose a CSV file first.' ), $form['errors'] ?? null );
@@ -745,7 +748,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 		$state = new ImportState( ImportState::FAILED, 't', 'id', '.', 1, array( 'id' => 0 ), array(), 300, 100, 90, 10 );
 		$this->service( ImportStore::class )->save( $state->toArray() );
 		$page = self::drawn( $this->screen() );
-		self::assertStringContainsString( '<div class="notice notice-error"><p>The import stopped: a batch failed four times.', $page );
+		self::assertStringContainsString( '<div class="notice notice-error" role="status"><p>The import stopped: a batch failed four times.', $page );
 		self::assertStringContainsString( '90 parts were changed.', $page );
 		self::assertStringContainsString( '10 rows were the same as the shop had.', $page );
 		self::assertStringContainsString( 'type="file"', $page );

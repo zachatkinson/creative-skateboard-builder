@@ -28,7 +28,7 @@ use WP_REST_Response;
  * M19's audit, #1 and #9: the route tests set the current user by hand, so they skipped the path a signed-in browser
  * takes. Here each request starts as WordPress starts one: no user, the browser's logged-in cookie, WordPress's
  * `determine_current_user` and then `rest_authentication_errors`, whose `rest_cookie_check_errors()` keeps the user
- * only with a `wp_rest` nonce (wp-includes/rest-api.php:1134, WordPress 7.1.5). The store sends the nonce in
+ * only with a `wp_rest` nonce (wp-includes/rest-api.php:1250 in WordPress 7.2, :1134 in 7.1.5; D-2399). The store sends the nonce in
  * `X-WP-Nonce` (D-2158); the placed image's address carries one in `_wpnonce` (ArtView.php:61), which must be the
  * shopper's, or the browser loading it signed in is refused.
  */

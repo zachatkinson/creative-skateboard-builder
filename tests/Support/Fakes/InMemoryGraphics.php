@@ -330,6 +330,10 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 		return null === $this->takers || in_array( $part, $this->takers, true );
 	}
 
+	public function taking( int ...$decks ): array {
+		return array_values( array_filter( $decks, $this->takes( ... ) ) );
+	}
+
 	public function limits(): UploadLimits {
 		++$this->roomReads;
 		return $this->shown()->inMemory( $this->room );

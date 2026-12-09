@@ -306,7 +306,7 @@ final class StateRouteTest extends IntegrationTestCase {
 				if ( isset( $node['properties'] ) && is_array( $node['properties'] ) && isset( $node['type'] ) ) {
 					self::assertNotFalse( $node['additionalProperties'] ?? null, 'The published schema closes no object.' );
 					// Closed here, so an answer with a field the schema does not describe fails; but for the view, which
-					// says it is open: only the fields the store reads are described, the rest are the templates' (S9).
+					// says it is open: what the store reads and the templates bind is described (S9, D-2350), and more may come.
 					if ( true !== ( $node['additionalProperties'] ?? null ) ) {
 						$node['additionalProperties'] = false;
 					}

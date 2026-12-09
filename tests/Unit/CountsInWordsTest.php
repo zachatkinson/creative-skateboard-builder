@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit;
 
+use CreativeBranding\SkateboardBuilder\Abilities\CatalogueCheckAbility;
 use CreativeBranding\SkateboardBuilder\Adapter\PixelCap;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
@@ -24,6 +25,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Service\ImportState;
+use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
 use CreativeBranding\SkateboardBuilder\Service\PackWheels;
 use CreativeBranding\SkateboardBuilder\Service\ReindexState;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
@@ -108,6 +110,11 @@ final class CountsInWordsTest extends TestCase {
 		yield 'the graphics\' settings keys (COH-B-13, D-2339)' => array( 'src/Support/Options.php', '@since 1.9.0 The graphics\' seven', 7, count( GraphicSettings::RANGES ) );
 		yield 'the graphics\' settings keys listed' => array( 'src/Support/Options.php', '@since 1.9.0 The graphics\' seven', 7, count( GraphicKeys::SETTINGS ) );
 		yield 'the sources\' order refused' => array( 'src/Admin/Settings/ProblemWords.php', 'Put each source in one place: first, second and third.', 3, count( Origin::cases() ) );
+		// COH-B-3, with ALL-B-6 and ALL-D-3 (D-2449): the reindex's batch and the check ability's cut.
+		yield 'a reindex running, in Site Health' => array( 'src/Health/SiteHealth.php', 'in the background, 100 at a time: %s so far.', 100, IndexJobs::BATCH );
+		yield 'a reindex asked for, on the check' => array( 'templates/admin/check.php', 'in the background, 100 at a time. Tools > Site Health', 100, IndexJobs::BATCH );
+		yield 'a reindex queued, in WP-CLI' => array( 'src/Cli/ReindexCommand.php', 'in the background, 100 parts at a time.', 100, IndexJobs::BATCH );
+		yield 'the check ability\'s findings' => array( 'src/Abilities/CatalogueCheckAbility.php', 'The findings, the first 500 where there are more.', 500, CatalogueCheckAbility::MOST );
 	}
 
 	/**
@@ -159,6 +166,39 @@ final class CountsInWordsTest extends TestCase {
 	public function test_each_limit_written_in_words_is_the_one_the_code_holds( string $file, string $words, int $says, int $holds ): void {
 		self::assertStringContainsString( $words, (string) file_get_contents( __DIR__ . '/../../' . $file ), $file . ' no longer says it: move the case with the words' );
 		self::assertSame( $holds, $says, $file . ': "' . $words . '" says ' . $says . ', and the code holds ' . $holds );
+	}
+
+	/**
+	 * The 1.9.0 release audit's COH-B-3, with ALL-B-6 and ALL-D-3 (D-2449): the reindex's "100 at a time" in Site
+	 * Health, the Catalogue check and WP-CLI, and the check ability's "the first 500", were limits in words no case held.
+	 * Each translatable sentence in `src/` and `templates/` that writes a batch ("N at a time") or a cut ("the first N")
+	 * is held by a case above, so the next one cannot be missed.
+	 */
+	public function test_each_batch_or_cut_written_in_words_has_its_case(): void {
+		$root     = __DIR__ . '/../../';
+		$cases    = iterator_to_array( self::written() );
+		$unheld   = array();
+		$sentence = "/\\b(?:__|_e|_n|_x|esc_html__|esc_html_e|esc_attr__|esc_attr_e)\\(\\s*'((?:[^'\\\\]|\\\\.)*)'/";
+		foreach ( array( 'src', 'templates' ) as $folder ) {
+			foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root . $folder, \FilesystemIterator::SKIP_DOTS ) ) as $found ) {
+				$path = (string) $found;
+				if ( ! str_ends_with( $path, '.php' ) ) {
+					continue;
+				}
+				$file = substr( $path, strlen( $root ) );
+				preg_match_all( $sentence, (string) file_get_contents( $path ), $said );
+				foreach ( $said[1] as $words ) {
+					if ( 1 !== preg_match( '/\\b\\d[\\d,]* (?:[a-z]+ )?at a time\\b|\\bthe first \\d/', $words ) ) {
+						continue;
+					}
+					$held = array_filter( $cases, static fn ( array $held ): bool => $held[0] === $file && str_contains( $words, $held[1] ) );
+					if ( array() === $held ) {
+						$unheld[] = $file . ': ' . $words;
+					}
+				}
+			}
+		}
+		self::assertSame( array(), $unheld );
 	}
 
 	/**

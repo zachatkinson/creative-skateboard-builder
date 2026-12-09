@@ -101,7 +101,7 @@ final class BuildValidatorTest extends TestCase {
 		$included = Parts::of( array( 'wheel_diameter' => '54', 'set_size' => 4, 'bearings_included' => true ), 300 );
 		self::assertTrue( self::validate( Builds::without( Builds::complete( array( SlotKey::WHEELS => $included ) ), SlotKey::BEARINGS ) )->isValid(), 'no bearing is needed' );
 		self::assertSame( array( array( 'slot_empty', SlotKey::BEARINGS, null ) ), self::rows( self::validate( Builds::without( Builds::complete(), SlotKey::BEARINGS ) ) ), 'plain wheels still need them' );
-		self::assertSame( array( array( 'part_blocked', SlotKey::BEARINGS, 500 ) ), self::rows( self::validate( Builds::complete( array( SlotKey::WHEELS => $included ) ) ) ), 'and take none besides' );
+		self::assertSame( array( array( 'part_blocked', SlotKey::WHEELS, 300 ), array( 'part_blocked', SlotKey::BEARINGS, 500 ) ), self::rows( self::validate( Builds::complete( array( SlotKey::WHEELS => $included ) ) ) ), 'and take none besides: the pair is found on both slots, whatever order the kit asks for them in (D-2371)' );
 	}
 
 	public function test_a_pick_for_a_slot_the_kit_lacks_is_refused(): void {
