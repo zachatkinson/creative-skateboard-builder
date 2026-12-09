@@ -870,6 +870,8 @@ final class BuilderTest extends TestCase {
 					'onStep'   => true,
 					'onReview' => false,
 					'text'     => 'Next: Wheels',
+					// What the wheels step's Next will say, shown at this one's press (#228, D-2615).
+					'ahead'    => 'Next: Bearings',
 					'form'     => 'cbuild-step-form',
 					'name'     => 'cbuild[step]',
 					'value'    => 'wheels',
@@ -891,6 +893,7 @@ final class BuilderTest extends TestCase {
 				'onStep'   => false,
 				'onReview' => true,
 				'text'     => 'Add to cart',
+					'ahead'    => '',
 				'form'     => 'cbuild-review-form',
 				'name'     => '',
 				'value'    => '',
@@ -991,6 +994,7 @@ final class BuilderTest extends TestCase {
 			array(
 				'value'   => 'trucks',
 				'text'    => 'Next: Trucks',
+				'ahead'   => 'Next: Wheels',
 				'ready'   => false,
 				'missing' => 'Choose your deck first.',
 			),
@@ -1331,10 +1335,17 @@ final class BuilderTest extends TestCase {
 				),
 				'leave'     => array(
 					'shown'   => false,
+					'onward'  => false,
 					'id'      => '',
 					'label'   => '',
 					'checked' => false,
 					'delta'   => '',
+				),
+				'room'      => array(
+					'more' => '',
+					'less' => '',
+					'down' => '',
+					'up'   => '',
 				),
 				'back'      => array(
 					'shown' => false,
@@ -1344,6 +1355,7 @@ final class BuilderTest extends TestCase {
 				'next'      => array(
 					'value'   => '',
 					'text'    => '',
+					'ahead'   => '',
 					'ready'   => true,
 					'missing' => '',
 				),

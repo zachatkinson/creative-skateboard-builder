@@ -774,7 +774,7 @@
 				},
 				"step": {
 					"type": "object",
-					"required": ["slot", "options", "after", "back", "before", "empty", "emptyText", "filters", "found", "hasHelp", "hasLead", "help", "hidden", "lead", "leave", "name", "next", "shelf", "stepName", "tail"],
+					"required": ["slot", "options", "after", "back", "before", "empty", "emptyText", "filters", "found", "hasHelp", "hasLead", "help", "hidden", "lead", "leave", "name", "next", "room", "shelf", "stepName", "tail"],
 					"properties": {
 						"slot": { "description": "The step's slot, or empty at the review.", "type": "string" },
 						"options": {
@@ -914,9 +914,10 @@
 						"leave": {
 							"description": "The step's No risers, where the slot may be left empty.",
 							"type": "object",
-							"required": ["shown", "id", "label", "checked", "delta"],
+							"required": ["shown", "onward", "id", "label", "checked", "delta"],
 							"properties": {
 								"shown": { "type": "boolean" },
+								"onward": { "description": "Whether leaving the slot empty moves the builder on to the next step, as risers the wheels don't need are a step only while the build holds some (1.10.0, D-2617).", "type": "boolean" },
 								"id": { "type": "string" },
 								"label": { "type": "string" },
 								"checked": { "description": "Whether it is picked. The store marks it at its press (#47).", "type": "boolean" },
@@ -925,11 +926,18 @@
 							"additionalProperties": true
 						},
 						"name": { "type": "string" },
+						"room": {
+							"description": "The longest words a pick's answer can bring to the step's cards, kept unseen under them from a pick's press to the shopper's next press (1.10.0, D-2616): a change up and one down at the step's dearest price, and the picked card's swap down and up naming its longest name. Empty at the review.",
+							"type": "object",
+							"required": ["more", "less", "down", "up"],
+							"properties": { "more": { "type": "string" }, "less": { "type": "string" }, "down": { "type": "string" }, "up": { "type": "string" } },
+							"additionalProperties": true
+						},
 						"next": {
 							"description": "The step's own Next, in the form.",
 							"type": "object",
-							"required": ["value", "text"],
-							"properties": { "value": { "description": "The step it goes to, which the store compares with the press.", "type": "string" }, "text": { "type": "string" } },
+							"required": ["value", "text", "ahead"],
+							"properties": { "value": { "description": "The step it goes to, which the store compares with the press.", "type": "string" }, "text": { "type": "string" }, "ahead": { "description": "What the next step's own Next says, or empty where this Next goes to the review (1.10.0, D-2615).", "type": "string" } },
 							"additionalProperties": true
 						},
 						"shelf": {
@@ -1247,8 +1255,9 @@
 						},
 						"next": {
 							"type": "object",
-							"required": ["ready", "missing", "disabled", "name", "onReview", "onStep", "text", "value"],
+							"required": ["ready", "missing", "disabled", "name", "onReview", "onStep", "text", "value", "ahead"],
 							"properties": {
+								"ahead": { "description": "The words the next step's own Next will say, which the store shows at Next's press, and at No risers' where it moves the builder on, so the answer, a second late, renames nothing; empty where Next goes to the review, and at the review (1.10.0, D-2615).", "type": "string" },
 								"ready": { "description": "Whether the step's Next goes on: the step has a pick, or needs none; true at the review and on the change panel. Until then the store dims Next (1.1.0).", "type": "boolean" },
 								"missing": { "description": "What a press of the dimmed Next says is missing, such as Choose your deck first., or empty where Next is ready (1.1.0).", "type": "string" },
 								"disabled": { "type": "boolean" },
@@ -2838,6 +2847,7 @@
 				"hasAlso": { "type": "boolean" },
 				"hasBrand": { "type": "boolean" },
 				"hasDelta": { "description": "Whether the card says its price against the pick. The store sets it at a pick's press (D-356).", "type": "boolean" },
+				"deltaHeld": { "description": "The store's, never the server's: whether the card keeps the room of the step's longest change under its price, from a pick's press to the next press (1.10.0, #228, D-2616).", "type": "boolean" },
 				"hasImage": { "type": "boolean" },
 				"hasLook": { "type": "boolean" },
 				"hasPickedFor": { "type": "boolean" },
@@ -2889,7 +2899,7 @@
 				"stock": { "type": "string" },
 				"stockClass": { "type": "string" },
 				"swaps": { "type": "array", "items": { "$ref": "#/definitions/swap" } },
-				"swapsHeld": { "description": "The store's, never the server's: whether the card keeps a line for its swaps from a pick's press to the next press (#228, D-2213).", "type": "boolean" },
+				"swapsHeld": { "description": "The store's, never the server's: whether the card keeps a line for its swaps from a pick's press to the next press (#228, D-2213), at least as tall as the step's `room` says from 1.10.0 (D-2616).", "type": "boolean" },
 				"url": { "type": "string" },
 				"value": { "description": "The radio's value: the part's ID.", "type": "string" },
 				"width": { "type": "integer" }

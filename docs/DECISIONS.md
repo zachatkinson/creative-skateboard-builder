@@ -1486,6 +1486,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2612 · AR's banner test waits for the model to be made before it looks for See it at real size · 2026-12-09](#d-2612--ars-banner-test-waits-for-the-model-to-be-made-before-it-looks-for-see-it-at-real-size--2026-12-09)
 - [D-2613 · A Choose button is focused before WordPress's media modal opens, so Escape gives the focus back to it in Safari on a Mac · 2026-12-09](#d-2613--a-choose-button-is-focused-before-wordpresss-media-modal-opens-so-escape-gives-the-focus-back-to-it-in-safari-on-a-mac--2026-12-09)
 - [D-2614 · The 3D swap test and the motion test at 4x wait for each answer drawn; the motion test names what each shift moved · 2026-12-09](#d-2614--the-3d-swap-test-and-the-motion-test-at-4x-wait-for-each-answer-drawn-the-motion-test-names-what-each-shift-moved--2026-12-09)
+- [D-2615 · Next's press says the next step's Next at once, from the view's `next.ahead` · 2026-12-09](#d-2615--nexts-press-says-the-next-steps-next-at-once-from-the-views-nextahead--2026-12-09)
+- [D-2616 · A step's cards keep the room of its longest change and smart swap from a pick's press to the next · 2026-12-09](#d-2616--a-steps-cards-keep-the-room-of-its-longest-change-and-smart-swap-from-a-picks-press-to-the-next--2026-12-09)
+- [D-2617 · No risers' press shows what its answer will: the risers off the stage, and where it moves on, the count line gone and Next renamed · 2026-12-09](#d-2617--no-risers-press-shows-what-its-answer-will-the-risers-off-the-stage-and-where-it-moves-on-the-count-line-gone-and-next-renamed--2026-12-09)
 
 ## The decisions
 
@@ -22442,3 +22445,39 @@ Each moved class has every public method of the copy, static as it was, with the
 **Tests.** #273 red with `CBUILD_STATE_DELAY=6000`, the test as it was: "expect(received).not.toBe(expected) / Expected: not "f6eab32f-…"" (3d.spec.ts:383); green with the wait on chromium-desktop and chromium-phone; the break is the same file without the wait, the same failure. #278 red with `CBUILD_STATE_DELAY=1000` before the wait: "step's trace has its animations / Expected: > 0 / Received: 0" (builder.spec.ts:6622) on both projects; with the wait that line holds on both, and the shifts above are what fails; quiet, the test passes on both. The break is the test without the wait, which is the red run above. Covers the two tests' waits and the shift's message; the shifts themselves are not fixed here.
 
 **Status:** Accepted. #273 closes with it; #278's trace half closes with it, its shift half is #228's.
+
+### D-2615 · Next's press says the next step's Next at once, from the view's `next.ahead` · 2026-12-09
+
+**Context.** #228, as D-2614's test now names it: with the state route's answers a second late, past the 500 ms CLS leaves out (D-406), Next's answer renamed Next ("Next: Trucks" to "Next: Wheels"). The bar's actions grew 6 px wider on desktop and phone, and on a phone a name that takes two lines where the last took one moved Next's words.
+
+**Decision.** The view gives each step's Next `ahead`, what the next step's own Next will say, empty where Next goes to the review and at the review (`step.next.ahead`, `bar.next.ahead`). Next's press shows it at once (`renaming()` in `press-onward.ts`), inside the 500 ms the press's own input leaves out, as the press already shows the next step's Back and hides the width line (D-406, D-512); a limit puts the words back (`holdUndo`). web.dev's Optimize CLS: content that changes after an input should change within the 500 ms it leaves out, or have its space set aside ("reserving the space for them in the initial layout", <https://web.dev/articles/optimize-cls>).
+
+**Tried and left out.** A Next button holding the room of every Next the kit can say, unseen in one grid cell: with `ahead` it held nothing the motion test could show (its break passed on both projects), so it went, and with it the class that listed the labels.
+
+**Tests.** Red: the motion test (builder.spec.ts:6424), answers held a second, on e29ffe9b: "step's layout shift: 0.0001 … div.cbuild-bar__actions 1050,623,202,48 to 1044,623,208,48" (builder.spec.ts:6641), desktop and phone. Green on chromium-desktop and chromium-phone. Break, `renaming()` giving nothing: "step's layout shift: 0.0001 … div.cbuild-bar__actions 1050,623,202,48 to 1044,623,208,48" on desktop, 0.0002 on a phone, and No risers' "div.cbuild-bar__actions 166,528,216,44 to 160,512,222,60" on a phone. The unit tests hold `ahead` on each step, the last and the review (`HeldAnswerViewTest`); the store test holds the rename at the press and its undo at a limit.
+
+**Status:** Accepted. #228's first shift.
+
+### D-2616 · A step's cards keep the room of its longest change and smart swap from a pick's press to the next · 2026-12-09
+
+**Context.** #228: at a pick the store keeps one line, empty, for the change under each price and one control's height for the picked card's swaps (D-356, D-2213). The answer's words were longer: "+$2.00 over your pick" took two lines in a desktop card, and a swap took two lines where one was kept, so a warned card grew and shrank 15 px a second after the press ("li.cbuild-card.cbuild-card--warn 799,619,221,98 to 799,634,221,83").
+
+**Decision.** The view gives each step `room`: the change up and down at the step's dearest price, and a swap down and up naming its longest name at that price (`StepRoom`). No change is more than the dearest part, and a swap names one of the step's parts, so these bound what an answer can bring. From the press to the next press each card but a deck's compact one keeps the change's room, and the picked card's swaps line is as tall as the longest swap, both unseen: the change as two floats as wide as its line, the swaps as a grid cell under the links. No risers keeps no change room, as its answer says none. web.dev: "For content that may not have a fixed height … choose the most likely size", and "Removing the space set aside for elements can cause just as much CLS as inserting content", so the room goes only at the next press, whose own input window leaves its shift out (<https://web.dev/articles/optimize-cls>).
+
+**The estimate.** The bar's estimate keeps the height it had at the press until the next press: the last part's answer changed it, and a phone's bar moved its actions and the parts line ("grip's layout shift: 0.0008 … div.cbuild-bar__actions 179,803,203,37 to 179,785,203,44").
+
+**Tried and left out.** The swaps line kept through an answer that brings swaps: its break did not fail the motion test, so it went.
+
+**Tests.** Red as D-2614 names it (wheels and swapped, 0.0005), and on chromium-phone the grip line above, 0.0008, on e29ffe9b. Green on both projects, twice over (`--repeat-each 2`). Breaks: no estimate hold (`reserve` setting no height), on chromium-phone in each of four runs (`--repeat-each 4`), "grip's layout shift: 0.0008 … div.cbuild-bar__actions 179,803,203,37 to 179,785,203,44": the shift does not come in every run, so the break is counted over four; no change room (`changed = false` in `reserve`), "swapped's layout shift: 0.0002 … span.cbuild-card__fit.cbuild-card__fit--fits 900,540,109,20 to 900,560,109,20"; no swaps room (the template's `data-down`/`data-up` left out, re-run alone), "wheels's layout shift: 0.0002 … li.cbuild-card.cbuild-card--warn 799,638,221,78 to 799,654,221,63" and "swapped's layout shift: 0.0002 … li.cbuild-card.cbuild-card--warn 799,658,221,57 to 799,673,221,41" on chromium-desktop. `HeldAnswerViewTest` holds the room's words; `held-room.test.ts` holds where it is kept and given back.
+
+**Status:** Accepted.
+
+### D-2617 · No risers' press shows what its answer will: the risers off the stage, and where it moves on, the count line gone and Next renamed · 2026-12-09
+
+**Context.** #228: No risers' answer, a second late, took the risers off the picture, moved the side labels after them, and where the wheels need no riser moved the builder on to the next step, whose count line and cards moved under the heading: 0.0055 on desktop, 0.0527 on a phone.
+
+**Decision.** The view says whether leaving the slot moves the builder on (`step.leave.onward`, by the rule that shows the risers step, now its own class `Service\RiserNeed`, as `Builder` shipped in 1.9.0, D-1351). No risers' press (`press-leave.ts`) takes the risers off the stage and closes the other photos over them in the next frame, and where it moves on empties the count line and gives Next the next step's words (D-2615), each put back by a limit. The press contract holds the foretelling to the server's answer: its 'no risers' answer is now asked as the step's form asks it, with `_on`, which the fixture had left out, so it read as a link asking for the risers step and stayed on it.
+
+**Tests.** Red as D-2614 names it ("removed's layout shift: 0.0055 … p.cbuild-step__more 799,147,451,30 to 799,191,451,30"). Green on both projects. Break, the press without `leave()`: "removed's layout shift: 0.0043 … p.cbuild-step__more 799,147,451,30 to 799,191,451,30" on desktop and 0.0475 on a phone. `press-leave.test.ts` holds each part and its undo; the press contract with renaming broken: "expected { next: 'Next: Bearings', … } to deeply equal { next: 'Next: Hardware', … }".
+
+**Status:** Accepted. #228 closes with D-2615 to D-2617, and #278's shift half with it.

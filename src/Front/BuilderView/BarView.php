@@ -70,7 +70,7 @@ final class BarView {
 	 * @param bool                                                                                                   $review  Whether the review is shown.
 	 * @param bool                                                                                                   $panel   Whether the change panel is shown.
 	 * @param array{shown: bool, url: string, text: string, label: string, ahead: array{url: string, label: string}} $back The footer's Back.
-	 * @return array{shown: bool, total: string, amount: string, parts: string, hide: string, started: bool, back: array{shown: bool, url: string, text: string, label: string, ahead: array{url: string, label: string}}, next: array{shown: bool, onStep: bool, onReview: bool, text: string, form: string, name: string, value: string, disabled: bool, ready: bool, missing: string}}
+	 * @return array{shown: bool, total: string, amount: string, parts: string, hide: string, started: bool, back: array{shown: bool, url: string, text: string, label: string, ahead: array{url: string, label: string}}, next: array{shown: bool, onStep: bool, onReview: bool, text: string, ahead: string, form: string, name: string, value: string, disabled: bool, ready: bool, missing: string}}
 	 */
 	public static function bar( array $summary, array $step, array $shown, bool $review, bool $panel, array $back ): array {
 		$next = Cast::map( $step['next'] ?? null );
@@ -101,6 +101,8 @@ final class BarView {
 				'onStep'   => ! $panel && ! $review,
 				'onReview' => ! $panel && $review,
 				'text'     => $review ? Cast::str( $shown['add'] ?? null ) : Cast::str( $next['text'] ?? null ),
+				// What the next step's Next says, shown at this one's press (#228, D-2615).
+				'ahead'    => $review || $panel ? '' : Cast::str( $next['ahead'] ?? null ),
 				'form'     => $review ? FormFields::REVIEW_FORM : FormFields::STEP_FORM,
 				'name'     => $review ? '' : Cast::str( $step['stepName'] ?? null ),
 				'value'    => $review ? '' : Cast::str( $next['value'] ?? null ),

@@ -17,7 +17,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\BearingRule;
-use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GuideView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangesView;
@@ -32,6 +31,7 @@ use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Service\StepStop;
+use CreativeBranding\SkateboardBuilder\Service\RiserNeed;
 use CreativeBranding\SkateboardBuilder\Service\StateStep;
 use CreativeBranding\SkateboardBuilder\Service\StepShelf;
 
@@ -375,7 +375,7 @@ final class Builder {
 		if ( State::REVIEW !== $step && ! in_array( $step, $steps, true ) ) {
 			$step = array_values( array_intersect( $state->kit->slots->after( $step ), $steps ) )[0] ?? State::REVIEW;
 		}
-		$unseen = self::risersNeeded( $state ) && ! isset( $link->picks[ SlotKey::RISERS ] ) && ! in_array( SlotKey::RISERS, $link->none, true );
+		$unseen = RiserNeed::of( $state ) && ! isset( $link->picks[ SlotKey::RISERS ] ) && ! in_array( SlotKey::RISERS, $link->none, true );
 		foreach ( $state->steps as $about ) {
 			if ( $about->slot->key === $step ) {
 				break;
@@ -465,7 +465,7 @@ final class Builder {
 	 */
 	private static function steps( State $state ): array {
 		$steps    = array();
-		$needed   = self::risersNeeded( $state );
+		$needed   = RiserNeed::of( $state );
 		$included = self::bearingsIncluded( $state );
 		foreach ( $state->steps as $step ) {
 			if ( ( $needed || ! self::skipped( $step ) ) && ! ( $included && SlotKey::BEARINGS === $step->slot->key && null === $step->counted() ) ) {
@@ -485,22 +485,6 @@ final class Builder {
 	 */
 	public static function bearingsIncluded( State $state ): bool {
 		return BearingRule::comesWith( $state->counted()[ SlotKey::WHEELS ] ?? null );
-	}
-
-	/**
-	 * Whether a part the build counts says the wheels need a riser under its trucks.
-	 *
-	 * @param State $state The build's state.
-	 */
-	private static function risersNeeded( State $state ): bool {
-		foreach ( $state->steps as $step ) {
-			foreach ( $step->counted()->findings ?? array() as $finding ) {
-				if ( MessageCode::WheelNeedsRiser === $finding->code ) {
-					return true;
-				}
-			}
-		}
-		return false;
 	}
 
 	/**

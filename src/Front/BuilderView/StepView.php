@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Service\RiserNeed;
 use CreativeBranding\SkateboardBuilder\Words\OwnerWords;
 use CreativeBranding\SkateboardBuilder\Words\FindingWords;
 use CreativeBranding\SkateboardBuilder\Words\PriceWords;
@@ -76,6 +77,8 @@ final class StepView {
 			'emptyText' => StepWords::nothing( $link, SlotKey::DECK === $slot ? WidthQuestion::shown( $shelf ?? array(), 'text' ) : '' ),
 			'found'     => $found,
 			'leave'     => self::leave( $state, Cast::bool( $step['required'] ?? null ), $counted, Cast::map( $lines[ $slot ] ?? null ) ),
+			// The words a pick's answer can bring to the cards, kept unseen from the press to the next (#228, D-2616).
+			'room'      => StepRoom::of( $options ),
 		) + self::moves( $state, $link, $url, $steps, $about, isset( $counted[ $slot ] ) ) + array(
 			'stepName' => BuildLink::PARAM . '[step]',
 		);
@@ -109,11 +112,13 @@ final class StepView {
 			'found'     => EmptySearch::found( array(), '', array() ),
 			'leave'     => array(
 				'shown'   => false,
+				'onward'  => false,
 				'id'      => '',
 				'label'   => '',
 				'checked' => false,
 				'delta'   => '',
 			),
+			'room'      => StepRoom::none(),
 			'back'      => array(
 				'shown' => false,
 				'url'   => '',
@@ -122,6 +127,7 @@ final class StepView {
 			'next'      => array(
 				'value'   => '',
 				'text'    => '',
+				'ahead'   => '',
 				'ready'   => true,
 				'missing' => '',
 			),
@@ -180,12 +186,15 @@ final class StepView {
 	 * @param bool                 $required Whether the step needs a pick.
 	 * @param array<string, int>   $counted  The part the total counts in each slot.
 	 * @param array<string, mixed> $line     The step's line of the total.
-	 * @return array{shown: bool, id: string, label: string, checked: bool, delta: string}
+	 * @return array{shown: bool, onward: bool, id: string, label: string, checked: bool, delta: string}
 	 */
 	private static function leave( State $state, bool $required, array $counted, array $line ): array {
 		$slot = $state->step;
 		return array(
 			'shown'   => ! $required,
+			// Risers the wheels don't need are a step only while the build holds some: left out, the step goes, and the
+			// answer moves the builder on to the next, as Next would (#228, D-2617).
+			'onward'  => ! $required && SlotKey::RISERS === $slot && ! RiserNeed::of( $state ),
 			'id'      => 'cbuild-' . $state->id . '-' . $slot . '-none',
 			'label'   => SlotKey::RISERS === $slot ? __( 'No risers', 'creative-skateboard-builder' ) : __( 'None', 'creative-skateboard-builder' ),
 			'checked' => ! $required && ! isset( $counted[ $slot ] ),
@@ -202,26 +211,49 @@ final class StepView {
 	 * @param list<string>                        $steps  The slots that are steps.
 	 * @param array<string, array<string, mixed>> $about  The answer's steps, by slot.
 	 * @param bool                                $picked Whether the step has a pick the total counts.
-	 * @return array{back: array{shown: bool, url: string, text: string}, next: array{value: string, text: string, ready: bool, missing: string}}
+	 * @return array{back: array{shown: bool, url: string, text: string}, next: array{value: string, text: string, ahead: string, ready: bool, missing: string}}
 	 */
 	private static function moves( State $state, BuildLink $link, callable $url, array $steps, array $about, bool $picked ): array {
 		$slot  = $state->step;
 		$step  = $about[ $slot ] ?? array();
 		$place = array_flip( $steps )[ $slot ];
 		$next  = $steps[ $place + 1 ] ?? State::REVIEW;
+		$after = State::REVIEW === $next ? null : ( $steps[ $place + 2 ] ?? State::REVIEW );
 		$back  = $place > 0 ? $steps[ $place - 1 ] : null;
 		return array(
 			'back' => self::backTo( $back, $link, $url, null === $back ? '' : Cast::str( $about[ $back ]['label'] ?? $back ) ),
 			'next' => array(
 				'value'   => $next,
-				/* translators: %s: the next step's name, such as Wheels. */
-				'text'    => sprintf( __( 'Next: %s', 'creative-skateboard-builder' ), State::REVIEW === $next ? __( 'Review', 'creative-skateboard-builder' ) : Cast::str( $about[ $next ]['label'] ?? $next ) ),
+				'text'    => self::nextTo( self::named( $next, $about ) ),
+				// The next step's own Next, which the store shows at this one's press, so its answer renames nothing (#228,
+				// D-2615). The review has none: it adds to the cart.
+				'ahead'   => null === $after ? '' : self::nextTo( self::named( $after, $about ) ),
 				// Next goes on once the step has a pick, or where the step needs none: the rule the server stops a step
 				// on, a required slot with nothing counted (#100). Until then the store dims it, and a press says this.
 				'ready'   => ! StepStop::stops( Cast::bool( $step['required'] ?? null ), $picked ),
 				'missing' => StepWords::missing( $slot, Cast::str( $step['label'] ?? $slot ) ),
 			),
 		);
+	}
+
+	/**
+	 * Next, to a step by its name, such as "Next: Wheels", or to the review.
+	 *
+	 * @param string $name The step's name, such as Wheels, or Review.
+	 */
+	private static function nextTo( string $name ): string {
+		/* translators: %s: the next step's name, such as Wheels. */
+		return sprintf( __( 'Next: %s', 'creative-skateboard-builder' ), $name );
+	}
+
+	/**
+	 * A step's name, as Next says it: its label, or Review.
+	 *
+	 * @param string                              $slot  The step's slot, or the review.
+	 * @param array<string, array<string, mixed>> $about The answer's steps, by slot.
+	 */
+	private static function named( string $slot, array $about ): string {
+		return State::REVIEW === $slot ? __( 'Review', 'creative-skateboard-builder' ) : Cast::str( $about[ $slot ]['label'] ?? $slot );
 	}
 
 	/**

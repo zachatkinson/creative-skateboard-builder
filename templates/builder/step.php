@@ -155,7 +155,8 @@ defined( 'ABSPATH' ) || exit;
 								<span class="cbuild-card__price" data-wp-text="context.option.price"></span>
 								<span class="cbuild-card__rating" data-wp-bind--hidden="!context.option.hasRating"><span class="cbuild-card__star" aria-hidden="true"></span><span class="cbuild-card__score" aria-hidden="true" data-wp-text="context.option.score"></span><span class="cbuild-card__rated screen-reader-text" data-wp-text="context.option.rated"></span></span>
 							</span>
-							<span class="cbuild-card__delta" data-wp-bind--hidden="!context.option.hasDelta" data-wp-text="context.option.delta"></span>
+							<?php // From a pick's press to the next press, the room of the step's longest change, unseen (#228, D-2616). ?>
+							<span class="cbuild-card__delta" data-wp-bind--hidden="!context.option.hasDelta" data-wp-class--cbuild-card__delta--held="context.option.deltaHeld" data-wp-bind--data-more="state.view.step.room.more" data-wp-bind--data-less="state.view.step.room.less" data-wp-text="context.option.delta"></span>
 							<?php // The stock before a deck's other widths: on a deck's compact card it sits beside the price where there is room, and the widths take a line of their own (F31, D-399). ?>
 							<span data-wp-bind--class="context.option.stockClass" data-wp-text="context.option.stock"></span>
 							<span class="cbuild-card__also" data-wp-bind--hidden="!context.option.hasAlso" data-wp-text="context.option.also"></span>
@@ -185,8 +186,8 @@ defined( 'ABSPATH' ) || exit;
 							</template>
 						</div>
 					</fieldset>
-					<?php // The pick's smart swaps, on its card alone (#135, D-397): links, so they work without the script. From a pick's press until the next press the line keeps its place for them (#228, D-2213). ?>
-					<p class="cbuild-card__swaps" data-wp-bind--hidden="!context.option.hasSwaps" data-wp-class--cbuild-card__swaps--held="context.option.swapsHeld">
+					<?php // The pick's smart swaps, on its card alone (#135, D-397): links, so they work without the script. From a pick's press until the next press the line keeps its place for them (#228, D-2213), as tall as the step's longest swap (D-2616). ?>
+					<p class="cbuild-card__swaps" data-wp-bind--hidden="!context.option.hasSwaps" data-wp-class--cbuild-card__swaps--held="context.option.swapsHeld" data-wp-bind--data-down="state.view.step.room.down" data-wp-bind--data-up="state.view.step.room.up">
 						<template data-wp-each--swap="context.option.swaps" data-wp-each-key="context.swap.id">
 							<a class="cbuild-swap" rel="nofollow" data-wp-on--click="actions.follow" data-wp-bind--id="context.swap.id" data-wp-bind--href="context.swap.url" data-wp-text="context.swap.text"></a>
 						</template>

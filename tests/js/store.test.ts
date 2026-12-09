@@ -4316,6 +4316,41 @@ describe( 'what a press foretells', () => {
 		expect( state.limited ).toBe( 'Later.' );
 	} );
 
+	// #228 (D-2615): Next named the step after the next a second late, with the answer; on a phone, where some names
+	// take two lines, its words moved. The view gives the next step's Next, which the press shows; a limit puts it back.
+	it( 'says the next step’s Next at the press of Next, and its own again at a limit', async () => {
+		const { next } = builder();
+		const named = structuredClone( FIRST ) as unknown as {
+			bar: { next: { text?: string; ahead?: string } };
+		};
+		named.bar.next.text = 'Next: Trucks';
+		named.bar.next.ahead = 'Next: Wheels';
+		state.view = named as unknown as typeof state.view;
+		reply = () =>
+			new Response( JSON.stringify( { message: 'Later.' } ), {
+				status: 429,
+				headers: { 'Content-Type': 'application/json' },
+			} );
+		const words = (): string | undefined =>
+			( state.view as unknown as typeof named ).bar.next.text;
+		actions.submit(
+			new SubmitEvent( 'submit', { submitter: next, cancelable: true } )
+		);
+		expect( words() ).toBe( 'Next: Wheels' );
+		await settle();
+		await vi.advanceTimersByTimeAsync( 50 );
+		expect( words() ).toBe( 'Next: Trucks' );
+		// The last step's Next goes to the review, which has no Next of its own: its words stay.
+		const { next: last } = builder();
+		named.bar.next.ahead = '';
+		state.view = structuredClone( named ) as unknown as typeof state.view;
+		reply = () => new Promise< Response >( () => undefined );
+		actions.submit(
+			new SubmitEvent( 'submit', { submitter: last, cancelable: true } )
+		);
+		expect( words() ).toBe( 'Next: Trucks' );
+	} );
+
 	it( 'leaves Back as it is where the step has its own, the view gives none, or the press is no Next', () => {
 		const cases: [ string, ( view: typeof FIRST ) => void, string? ][] = [
 			[
@@ -4584,6 +4619,7 @@ describe( 'what a press foretells', () => {
 			step: {
 				slot: 'deck',
 				hasLead: true,
+				compact: true,
 				options: [
 					{ value: '11', hasDelta: false, recommended: true },
 					{ value: '12', hasDelta: false, recommended: false },
@@ -4601,7 +4637,8 @@ describe( 'what a press foretells', () => {
 			( state.view as { presets: { shown: boolean } } ).presets.shown
 		).toBe( false );
 		expect( step.hasLead ).toBe( false );
-		// No card has swaps, and as a deck is never swapped none keeps a line for them (#228, D-2213).
+		// No card has swaps, and as a deck is never swapped none keeps a line for them (#228, D-2213); a deck's
+		// compact card keeps no room for its change either (D-2616).
 		expect( step.options ).toEqual( [
 			{
 				value: '11',
@@ -4610,6 +4647,7 @@ describe( 'what a press foretells', () => {
 				checked: false,
 				hasSwaps: false,
 				swapsHeld: false,
+				deltaHeld: false,
 			},
 			{
 				value: '12',
@@ -4618,6 +4656,7 @@ describe( 'what a press foretells', () => {
 				checked: true,
 				hasSwaps: false,
 				swapsHeld: false,
+				deltaHeld: false,
 			},
 			null,
 		] );

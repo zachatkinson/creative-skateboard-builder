@@ -380,10 +380,17 @@
             },
             "leave": {
                 "shown": true,
+                "onward": true,
                 "id": "cbuild-77-risers-none",
                 "label": "No risers",
                 "checked": false,
                 "delta": "−$5.00"
+            },
+            "room": {
+                "more": "+$401 over your pick",
+                "less": "$401 less",
+                "down": "For less: Part 401, $401 less",
+                "up": "Step up: Part 401, $401 more"
             },
             "back": {
                 "shown": true,
@@ -393,6 +400,7 @@
             "next": {
                 "value": "bearings",
                 "text": "Next: Bearings",
+                "ahead": "Next: Hardware",
                 "ready": true,
                 "missing": "Choose your risers first."
             },
@@ -430,6 +438,7 @@
                 "onStep": true,
                 "onReview": false,
                 "text": "Next: Bearings",
+                "ahead": "Next: Hardware",
                 "form": "cbuild-step-form",
                 "name": "cbuild[step]",
                 "value": "bearings",
@@ -437,6 +446,100 @@
                 "ready": true,
                 "missing": "Choose your risers first."
             }
+        },
+        "picture": {
+            "heading": "Your board",
+            "description": "The build so far: Deck: Part 102; Trucks: Part 144; Wheels: Part 301; Risers: Part 401.",
+            "captioned": true,
+            "empty": "Pick a deck to start",
+            "hero": false,
+            "board": {
+                "shown": false,
+                "style": "",
+                "layers": []
+            },
+            "top": {
+                "shown": false,
+                "style": "",
+                "layers": []
+            },
+            "turnable": false,
+            "turned": false,
+            "sides": {
+                "under": "Underside",
+                "top": "Top"
+            },
+            "sided": false,
+            "seen": {
+                "under": "Seen from underneath.",
+                "top": "Seen from the top."
+            },
+            "side": {
+                "under": "Seen from underneath",
+                "top": "Seen from the top"
+            },
+            "items": [
+                {
+                    "key": "deck",
+                    "classes": "cbuild-picture__item",
+                    "label": "Deck: 8.25″",
+                    "name": "Part 102",
+                    "drawn": false,
+                    "loading": "eager",
+                    "priority": "high",
+                    "hasImage": false,
+                    "src": "",
+                    "srcset": "",
+                    "sizes": "",
+                    "width": 0,
+                    "height": 0
+                },
+                {
+                    "key": "trucks",
+                    "classes": "cbuild-picture__item",
+                    "label": "Trucks: Independent, 8.25″",
+                    "name": "Part 144",
+                    "drawn": false,
+                    "loading": "lazy",
+                    "priority": "auto",
+                    "hasImage": false,
+                    "src": "",
+                    "srcset": "",
+                    "sizes": "",
+                    "width": 0,
+                    "height": 0
+                },
+                {
+                    "key": "wheels",
+                    "classes": "cbuild-picture__item",
+                    "label": "Wheels: 52 mm",
+                    "name": "Part 301",
+                    "drawn": false,
+                    "loading": "lazy",
+                    "priority": "auto",
+                    "hasImage": true,
+                    "src": "https://shop.test/301.jpg",
+                    "srcset": "",
+                    "sizes": "",
+                    "width": 300,
+                    "height": 300
+                },
+                {
+                    "key": "risers",
+                    "classes": "cbuild-picture__item",
+                    "label": "Risers: ⅛″",
+                    "name": "Part 401",
+                    "drawn": false,
+                    "loading": "lazy",
+                    "priority": "auto",
+                    "hasImage": true,
+                    "src": "https://shop.test/401.jpg",
+                    "srcset": "",
+                    "sizes": "",
+                    "width": 300,
+                    "height": 300
+                }
+            ]
         }
     },
     "answer": {
@@ -541,13 +644,13 @@
             }
         },
         "step": {
-            "slot": "risers",
-            "legend": "Risers",
+            "slot": "bearings",
+            "legend": "Bearings",
             "help": "",
             "hasHelp": false,
             "lead": "Start with a width. Every later step offers only what fits the deck you choose.",
             "hasLead": false,
-            "name": "cbuild[risers]",
+            "name": "cbuild[bearings]",
             "before": [
                 {
                     "name": "cbuild[deck]",
@@ -560,13 +663,17 @@
                 {
                     "name": "cbuild[wheels]",
                     "value": "301"
+                },
+                {
+                    "name": "cbuild[risers]",
+                    "value": "0"
                 }
             ],
             "after": [],
             "tail": [
                 {
                     "name": "cbuild[_on]",
-                    "value": "risers"
+                    "value": "bearings"
                 },
                 {
                     "name": "cbuild[_was][deck]",
@@ -584,33 +691,33 @@
             "compact": false,
             "options": [
                 {
-                    "id": 401,
-                    "input": "cbuild-77-401",
-                    "about": "cbuild-77-401-about",
-                    "notesId": "cbuild-77-401-notes",
-                    "brandId": "cbuild-77-401-brand",
-                    "describedby": "cbuild-77-401-about cbuild-77-401-notes",
-                    "value": "401",
+                    "id": 501,
+                    "input": "cbuild-77-501",
+                    "about": "cbuild-77-501-about",
+                    "notesId": "cbuild-77-501-notes",
+                    "brandId": "cbuild-77-501-brand",
+                    "describedby": "cbuild-77-501-about cbuild-77-501-notes",
+                    "value": "501",
                     "brand": "",
                     "hasBrand": false,
-                    "name": "Part 401",
+                    "name": "Part 501",
                     "look": "",
                     "hasLook": false,
-                    "price": "$401",
-                    "choose": "Choose Part 401",
+                    "price": "$501",
+                    "choose": "Choose Part 501",
                     "checked": false,
-                    "field": "cbuild[risers]",
+                    "field": "cbuild[bearings]",
                     "hasSizes": false,
                     "sizeGroup": {
-                        "legend": "Size for Part 401",
+                        "legend": "Size for Part 501",
                         "inputs": []
                     },
                     "swaps": [],
                     "hasSwaps": false,
                     "disabled": false,
                     "soldOut": false,
-                    "url": "https://shop.test/?p=401",
-                    "page": "See the page for Part 401",
+                    "url": "https://shop.test/?p=501",
+                    "page": "See the page for Part 501",
                     "delta": "",
                     "hasDelta": false,
                     "also": "",
@@ -620,10 +727,10 @@
                     "fit": "Fits your trucks and wheels",
                     "fitClass": "cbuild-card__fit cbuild-card__fit--fits",
                     "notes": [],
-                    "recommended": false,
+                    "recommended": true,
                     "recommendedAs": "Recommended for your trucks and wheels",
-                    "pickedFor": "",
-                    "hasPickedFor": false,
+                    "pickedFor": "Picked for Street",
+                    "hasPickedFor": true,
                     "graphic": "",
                     "rated": "",
                     "score": "",
@@ -638,72 +745,11 @@
                     },
                     "drawn": false,
                     "hasImage": true,
-                    "src": "https://shop.test/401.jpg",
+                    "src": "https://shop.test/501.jpg",
                     "srcset": "",
                     "sizes": "",
                     "width": 300,
                     "height": 300
-                },
-                {
-                    "id": 402,
-                    "input": "cbuild-77-402",
-                    "about": "cbuild-77-402-about",
-                    "notesId": "cbuild-77-402-notes",
-                    "brandId": "cbuild-77-402-brand",
-                    "describedby": "cbuild-77-402-about cbuild-77-402-notes",
-                    "value": "402",
-                    "brand": "",
-                    "hasBrand": false,
-                    "name": "Part 402",
-                    "look": "",
-                    "hasLook": false,
-                    "price": "$402",
-                    "choose": "Choose Part 402",
-                    "checked": false,
-                    "field": "cbuild[risers]",
-                    "hasSizes": false,
-                    "sizeGroup": {
-                        "legend": "Size for Part 402",
-                        "inputs": []
-                    },
-                    "swaps": [],
-                    "hasSwaps": false,
-                    "disabled": false,
-                    "soldOut": false,
-                    "url": "https://shop.test/?p=402",
-                    "page": "See the page for Part 402",
-                    "delta": "",
-                    "hasDelta": false,
-                    "also": "",
-                    "hasAlso": false,
-                    "stock": "In stock",
-                    "stockClass": "cbuild-card__stock cbuild-card__stock--in-stock",
-                    "fit": "Fits your trucks and wheels",
-                    "fitClass": "cbuild-card__fit cbuild-card__fit--fits",
-                    "notes": [],
-                    "recommended": false,
-                    "recommendedAs": "Recommended for your trucks and wheels",
-                    "pickedFor": "",
-                    "hasPickedFor": false,
-                    "graphic": "",
-                    "rated": "",
-                    "score": "",
-                    "hasRating": false,
-                    "classes": "cbuild-card cbuild-card--fits",
-                    "preload": {
-                        "shown": false,
-                        "src": "",
-                        "avif": "",
-                        "webp": "",
-                        "sizes": ""
-                    },
-                    "drawn": false,
-                    "hasImage": false,
-                    "src": "",
-                    "srcset": "",
-                    "sizes": "",
-                    "width": 0,
-                    "height": 0
                 }
             ],
             "hidden": {
@@ -723,7 +769,7 @@
                 "name": "cbuild[_shown]",
                 "value": "",
                 "text": "",
-                "count": "Showing 2 of 2",
+                "count": "Showing 1 of 1",
                 "added": ""
             },
             "shelf": {
@@ -748,7 +794,7 @@
                 },
                 "search": {
                     "shown": false,
-                    "label": "Search risers",
+                    "label": "Search bearings",
                     "hint": "Brand or name",
                     "name": "cbuild[_q]",
                     "value": "",
@@ -812,11 +858,18 @@
                 }
             },
             "leave": {
-                "shown": true,
-                "id": "cbuild-77-risers-none",
-                "label": "No risers",
-                "checked": true,
+                "shown": false,
+                "onward": false,
+                "id": "cbuild-77-bearings-none",
+                "label": "None",
+                "checked": false,
                 "delta": "Included"
+            },
+            "room": {
+                "more": "+$501 over your pick",
+                "less": "$501 less",
+                "down": "For less: Part 501, $501 less",
+                "up": "Step up: Part 501, $501 more"
             },
             "back": {
                 "shown": true,
@@ -824,10 +877,11 @@
                 "text": "Back: Wheels"
             },
             "next": {
-                "value": "bearings",
-                "text": "Next: Bearings",
-                "ready": true,
-                "missing": "Choose your risers first."
+                "value": "hardware",
+                "text": "Next: Hardware",
+                "ahead": "Next: Grip",
+                "ready": false,
+                "missing": "Choose your bearings first."
             },
             "stepName": "cbuild[step]"
         },
@@ -862,14 +916,94 @@
                 "shown": true,
                 "onStep": true,
                 "onReview": false,
-                "text": "Next: Bearings",
+                "text": "Next: Hardware",
+                "ahead": "Next: Grip",
                 "form": "cbuild-step-form",
                 "name": "cbuild[step]",
-                "value": "bearings",
+                "value": "hardware",
                 "disabled": false,
-                "ready": true,
-                "missing": "Choose your risers first."
+                "ready": false,
+                "missing": "Choose your bearings first."
             }
+        },
+        "picture": {
+            "heading": "Your board",
+            "description": "The build so far: Deck: Part 102; Trucks: Part 144; Wheels: Part 301.",
+            "captioned": true,
+            "empty": "Pick a deck to start",
+            "hero": false,
+            "board": {
+                "shown": false,
+                "style": "",
+                "layers": []
+            },
+            "top": {
+                "shown": false,
+                "style": "",
+                "layers": []
+            },
+            "turnable": false,
+            "turned": false,
+            "sides": {
+                "under": "Underside",
+                "top": "Top"
+            },
+            "sided": false,
+            "seen": {
+                "under": "Seen from underneath.",
+                "top": "Seen from the top."
+            },
+            "side": {
+                "under": "Seen from underneath",
+                "top": "Seen from the top"
+            },
+            "items": [
+                {
+                    "key": "deck",
+                    "classes": "cbuild-picture__item",
+                    "label": "Deck: 8.25″",
+                    "name": "Part 102",
+                    "drawn": false,
+                    "loading": "eager",
+                    "priority": "high",
+                    "hasImage": false,
+                    "src": "",
+                    "srcset": "",
+                    "sizes": "",
+                    "width": 0,
+                    "height": 0
+                },
+                {
+                    "key": "trucks",
+                    "classes": "cbuild-picture__item",
+                    "label": "Trucks: Independent, 8.25″",
+                    "name": "Part 144",
+                    "drawn": false,
+                    "loading": "lazy",
+                    "priority": "auto",
+                    "hasImage": false,
+                    "src": "",
+                    "srcset": "",
+                    "sizes": "",
+                    "width": 0,
+                    "height": 0
+                },
+                {
+                    "key": "wheels",
+                    "classes": "cbuild-picture__item",
+                    "label": "Wheels: 52 mm",
+                    "name": "Part 301",
+                    "drawn": false,
+                    "loading": "lazy",
+                    "priority": "auto",
+                    "hasImage": true,
+                    "src": "https://shop.test/301.jpg",
+                    "srcset": "",
+                    "sizes": "",
+                    "width": 300,
+                    "height": 300
+                }
+            ]
         }
     }
 }

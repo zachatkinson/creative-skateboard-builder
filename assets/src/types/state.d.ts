@@ -724,6 +724,10 @@ export interface CbuildState {
 			 */
 			leave: {
 				shown: boolean;
+				/**
+				 * Whether leaving the slot empty moves the builder on to the next step, as risers the wheels don't need are a step only while the build holds some (1.10.0, D-2617).
+				 */
+				onward: boolean;
 				id: string;
 				label: string;
 				/**
@@ -735,6 +739,16 @@ export interface CbuildState {
 			};
 			name: string;
 			/**
+			 * The longest words a pick's answer can bring to the step's cards, kept unseen under them from a pick's press to the shopper's next press (1.10.0, D-2616): a change up and one down at the step's dearest price, and the picked card's swap down and up naming its longest name. Empty at the review.
+			 */
+			room: {
+				more: string;
+				less: string;
+				down: string;
+				up: string;
+				[k: string]: unknown;
+			};
+			/**
 			 * The step's own Next, in the form.
 			 */
 			next: {
@@ -743,6 +757,10 @@ export interface CbuildState {
 				 */
 				value: string;
 				text: string;
+				/**
+				 * What the next step's own Next says, or empty where this Next goes to the review (1.10.0, D-2615).
+				 */
+				ahead: string;
 				[k: string]: unknown;
 			};
 			/**
@@ -1079,6 +1097,10 @@ export interface CbuildState {
 				[k: string]: unknown;
 			};
 			next: {
+				/**
+				 * The words the next step's own Next will say, which the store shows at Next's press, and at No risers' where it moves the builder on, so the answer, a second late, renames nothing; empty where Next goes to the review, and at the review (1.10.0, D-2615).
+				 */
+				ahead: string;
 				/**
 				 * Whether the step's Next goes on: the step has a pick, or needs none; true at the review and on the change panel. Until then the store dims Next (1.1.0).
 				 */
@@ -2707,6 +2729,10 @@ export interface StepCard {
 	 * Whether the card says its price against the pick. The store sets it at a pick's press (D-356).
 	 */
 	hasDelta: boolean;
+	/**
+	 * The store's, never the server's: whether the card keeps the room of the step's longest change under its price, from a pick's press to the next press (1.10.0, #228, D-2616).
+	 */
+	deltaHeld?: boolean;
 	hasImage: boolean;
 	hasLook: boolean;
 	hasPickedFor: boolean;
@@ -2759,7 +2785,7 @@ export interface StepCard {
 	stockClass: string;
 	swaps: Swap[];
 	/**
-	 * The store's, never the server's: whether the card keeps a line for its swaps from a pick's press to the next press (#228, D-2213).
+	 * The store's, never the server's: whether the card keeps a line for its swaps from a pick's press to the next press (#228, D-2213), at least as tall as the step's `room` says from 1.10.0 (D-2616).
 	 */
 	swapsHeld?: boolean;
 	url: string;

@@ -7,17 +7,26 @@
  * inserting content": so the room is given back only at the next press, whose own 500 ms leave its shift out.
  *
  * - **The swaps' line:** at the press, the picked card keeps one line for its swaps, unseen, and every other card's go,
- *   as they are the picked card's alone. An answer with swaps fills the line; one without keeps it empty.
+ *   as they are the picked card's alone. An answer with swaps fills the line; one without keeps it empty. From 1.10.0
+ *   the line is as tall as the step's longest swap (D-2616).
+ * - **The change under each price:** from 1.10.0, at a part's press, every card but a deck's keeps the room of the
+ *   step's longest change, which the answer's own words take (D-2616): "+$2.00 over your pick" took two lines where
+ *   one was kept.
+ * - **The estimate:** from 1.10.0, the bar's estimate keeps the height it had at the press, so an answer that changes
+ *   it, as the last part's does, moves nothing in a phone's bar (D-2616).
  * - **The step's height:** where a pick's answer moves the builder on to another step, the step stays at least as tall
  *   as it was, so what follows the builder stays where it was.
  */
 import { root } from './root';
+import type { StepCard } from '../types/state';
 import type { Shown } from './shape';
 import { cards } from './step-cards';
 
 /**
  * At a pick's press: the card picked keeps a line for its swaps, and every other card's swaps go. A slot left empty,
- * by No risers, keeps none, as no card has its value, and nor does the deck step's.
+ * by No risers, keeps none, as no card has its value, and nor does the deck step's. Each card keeps the room of the
+ * step's longest change, but where the slot is left empty, whose answer says no change, and on the deck step, whose
+ * compact cards keep their own; and the bar's estimate keeps its height.
  *
  * @param view  The view shown.
  * @param value The radio's value: a part's ID, or "0" for leaving the slot empty.
@@ -25,14 +34,24 @@ import { cards } from './step-cards';
 export function reserve( view: Shown, value: string ): void {
 	// A deck is never swapped (#135, D-394).
 	const swapped = 'deck' !== view.step.slot;
+	const changed = '0' !== value && true !== view.step.compact;
 	for ( const card of cards( view ) ) {
 		card.swapsHeld = swapped && card.value === value;
 		card.hasSwaps = false;
+		card.deltaHeld = changed;
+	}
+	const estimate = estimateOf();
+	if ( estimate ) {
+		estimate.style.minBlockSize = `${
+			estimate.getBoundingClientRect().height
+		}px`;
 	}
 }
 
 /**
- * At the answer: a card that kept its line at the press keeps it where the answer, on the same step, brings no swaps.
+ * At the answer, on the same step: a card that kept its line for swaps keeps it where the answer brings none, and a
+ * card that kept the room of its change keeps it whatever the answer says, so words shorter than the room take nothing
+ * back before the next press.
  *
  * @param before The view the press was made on.
  * @param after  The answer's view, before it is shown.
@@ -41,16 +60,34 @@ export function carry( before: Shown, after: Shown ): void {
 	if ( before.step.slot !== after.step.slot ) {
 		return;
 	}
-	const held = new Set(
-		cards( before )
-			.filter( ( card ) => true === card.swapsHeld )
-			.map( ( card ) => card.value )
-	);
+	const kept = cards( before );
+	const swaps = held( kept, ( card ) => card.swapsHeld );
+	const changes = held( kept, ( card ) => card.deltaHeld );
 	for ( const card of cards( after ) ) {
-		if ( held.has( card.value ) && true !== card.hasSwaps ) {
+		if ( swaps.has( card.value ) && true !== card.hasSwaps ) {
 			card.swapsHeld = true;
 		}
+		if ( changes.has( card.value ) ) {
+			card.deltaHeld = true;
+		}
 	}
+}
+
+/**
+ * The values of the cards that keep a room.
+ *
+ * @param kept  The cards.
+ * @param keeps Whether a card keeps the room.
+ */
+function held(
+	kept: StepCard[],
+	keeps: ( card: StepCard ) => boolean | undefined
+): Set< string > {
+	return new Set(
+		kept
+			.filter( ( card ) => true === keeps( card ) )
+			.map( ( card ) => card.value )
+	);
 }
 
 /**
@@ -58,6 +95,15 @@ export function carry( before: Shown, after: Shown ): void {
  */
 function stepOf(): HTMLElement | null {
 	return root ? root.querySelector< HTMLElement >( '.cbuild-step' ) : null;
+}
+
+/**
+ * The bar's estimate, where the builder has one.
+ */
+function estimateOf(): HTMLElement | null {
+	return root
+		? root.querySelector< HTMLElement >( '.cbuild-bar__estimate' )
+		: null;
 }
 
 /**
@@ -86,6 +132,10 @@ export function roomGone( view: Shown ): void {
 		if ( true === card.swapsHeld ) {
 			card.swapsHeld = false;
 		}
+		if ( true === card.deltaHeld ) {
+			card.deltaHeld = false;
+		}
 	}
 	stepOf()?.style.removeProperty( 'min-block-size' );
+	estimateOf()?.style.removeProperty( 'min-block-size' );
 }

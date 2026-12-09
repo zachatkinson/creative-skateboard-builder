@@ -11,7 +11,9 @@ import type { Shown } from './shape';
  *   next step's own. It otherwise stayed until the answer, a second late on a real host, took it and moved the cards up
  *   under the heading;
  * - on the first step, which has no Back, the bar's Back comes, as the next step's: the view gives its words. It
- *   otherwise came in with the answer, narrowed the total and moved Next.
+ *   otherwise came in with the answer, narrowed the total and moved Next;
+ * - Next says what the next step's Next will (`next.ahead`, #228, D-2615). The answer otherwise renamed it a second
+ *   late, and on a phone a name that takes two lines where the last took one moved its words.
  *
  * Null where the press is no Next to another step, or there is nothing to show.
  *
@@ -36,11 +38,12 @@ export function onward(
 	const width = step.shelf?.width?.shown ? step.shelf.width : null;
 	const back = view.bar?.back;
 	const ahead = back && ! back.shown && '' !== back.ahead.url ? back : null;
-	if ( ! width && ! ahead ) {
+	const renamed = renaming( view );
+	if ( ! width && ! ahead && ! renamed ) {
 		return null;
 	}
 	return () => {
-		holdUndo( backward( step, width, ahead ) );
+		holdUndo( backward( step, width, ahead, renamed?.() ) );
 		if ( width ) {
 			width.shown = false;
 			if ( step.more ) {
@@ -56,16 +59,38 @@ export function onward(
 }
 
 /**
+ * What gives the bar's Next the words the next step's Next will say, and returns what puts its own back; null where the
+ * view has none to give, as on the last step, whose Next goes to the review (#228, D-2615).
+ *
+ * @param view The view shown.
+ */
+export function renaming( view: Shown ): ( () => () => void ) | null {
+	const next = view.bar?.next;
+	if ( ! next?.ahead ) {
+		return null;
+	}
+	return () => {
+		const was = next.text;
+		next.text = next.ahead;
+		return () => {
+			next.text = was;
+		};
+	};
+}
+
+/**
  * What leaves the step as it was before Next's press, where the rate limit or the store's limit stops it (D-364).
  *
- * @param step  The view's step.
- * @param width The width line Next's press hides, if it does.
- * @param ahead The bar's Back Next's press brings, if it does.
+ * @param step    The view's step.
+ * @param width   The width line Next's press hides, if it does.
+ * @param ahead   The bar's Back Next's press brings, if it does.
+ * @param renamed What puts back Next's own words, where the press gave it the next step's.
  */
 function backward(
 	step: Shown[ 'step' ],
 	width: Shown[ 'step' ][ 'shelf' ][ 'width' ] | null,
-	ahead: NonNullable< Shown[ 'bar' ] >[ 'back' ] | null
+	ahead: NonNullable< Shown[ 'bar' ] >[ 'back' ] | null,
+	renamed?: () => void
 ): () => void {
 	const more = step.more;
 	const counted = more?.count ?? '';
@@ -84,5 +109,6 @@ function backward(
 			was.back.url = was.url;
 			was.back.label = was.label;
 		}
+		renamed?.();
 	};
 }

@@ -217,11 +217,33 @@ $-deck-block: 7rem;
 
 /* From a pick's press until the shopper's next press, the picked card keeps a line for the swaps its answer may bring,
    out of sight where it brings none: on a host that answers past the 500 ms CLS leaves out, the line came in and moved
-   the cards under it (#228, D-2213). */
-.cbuild .cbuild-card__swaps--held[hidden] {
-	display: flex;
-	visibility: hidden;
+   the cards under it (#228, D-2213). The line is as tall as the step's longest swap, a swap down and one up naming its
+   longest name at its dearest price, unseen, until the answer's own swaps fill it or the next press: a line of one
+   control's height was 15 px short of a swap that took two lines in a desktop's card (D-2616). web.dev:
+   reserve "the most likely size", and "Removing the space set aside for elements can cause just as much CLS as
+   inserting content" (https://web.dev/articles/optimize-cls). */
+.cbuild .cbuild-card__swaps--held {
+	display: grid;
 	min-block-size: var(--cbuild-control);
+}
+
+.cbuild .cbuild-card__swaps--held[hidden] {
+	visibility: hidden;
+}
+
+.cbuild .cbuild-card__swaps--held::before,
+.cbuild .cbuild-card__swaps--held::after {
+	grid-area: 1 / 1;
+	visibility: hidden;
+	font-size: var(--cbuild-small);
+}
+
+.cbuild .cbuild-card__swaps--held::before {
+	content: attr(data-down);
+}
+
+.cbuild .cbuild-card__swaps--held::after {
+	content: attr(data-up);
 }
 
 @include cbuild-at(phone) {
@@ -414,4 +436,30 @@ $-deck-block: 7rem;
 :where(.cbuild-hidden__reasons) {
 	color: var(--cbuild-muted);
 	font-size: var(--cbuild-small);
+}
+
+/* From a pick's press until the shopper's next press, the change keeps the room of the step's longest, a change up and
+   one down at its dearest price, unseen: two floats as wide as the line, each with no width of its own to take from
+   the words beside them. A list of decks keeps its own (#228, D-2616). The line kept above was one line, and "+$2.00
+   over your pick" took two in a desktop's card. */
+.cbuild
+	:where(.cbuild-cards:not(.cbuild-cards--compact))
+	.cbuild-card__delta--held:not([hidden]) {
+	display: flow-root;
+
+	&::before,
+	&::after {
+		float: inline-start;
+		inline-size: 100%;
+		margin-inline-end: -100%;
+		visibility: hidden;
+	}
+
+	&::before {
+		content: attr(data-more);
+	}
+
+	&::after {
+		content: attr(data-less);
+	}
 }

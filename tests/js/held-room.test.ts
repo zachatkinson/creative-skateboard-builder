@@ -1,6 +1,7 @@
 /**
- * The room a pick's answer may need, kept from the press until the shopper's next press (#228, D-2213): the picked
- * card's line for its smart swaps, and the step's height where the answer moves the builder on to another step.
+ * The room a pick's answer may need, kept from the press until the shopper's next press (#228, D-2213, D-2616): the
+ * picked card's line for its smart swaps, each card's room for its change, the bar's estimate's height, and the
+ * step's height where the answer moves the builder on to another step.
  */
 import { afterEach, describe, expect, expectTypeOf, it } from 'vitest';
 import {
@@ -16,16 +17,18 @@ interface Card {
 	value: string;
 	hasSwaps?: boolean;
 	swapsHeld?: boolean;
+	deltaHeld?: boolean;
 }
 
 /**
  * A view of a step with these cards.
  *
- * @param slot  The step's slot.
- * @param cards The cards.
+ * @param slot    The step's slot.
+ * @param cards   The cards.
+ * @param compact Whether its cards are compact, as the deck step's are.
  */
-const viewOf = ( slot: string, cards: Card[] ): Shown =>
-	( { step: { slot, options: cards } } ) as unknown as Shown;
+const viewOf = ( slot: string, cards: Card[], compact = false ): Shown =>
+	( { step: { slot, compact, options: cards } } ) as unknown as Shown;
 
 const cardsOf = ( view: Shown ): Card[] =>
 	( view.step as unknown as { options: Card[] } ).options;
@@ -43,27 +46,53 @@ describe( 'the room a pick’s answer may need (#228)', () => {
 			{ value: '9' },
 		] );
 		reserve( view, '8' );
+		// And every card keeps the room of the step's longest change, which the answer's words take (D-2616).
 		expect( cardsOf( view ) ).toEqual( [
-			{ value: '7', hasSwaps: false, swapsHeld: false },
-			{ value: '8', hasSwaps: false, swapsHeld: true },
-			{ value: '9', hasSwaps: false, swapsHeld: false },
+			{ value: '7', hasSwaps: false, swapsHeld: false, deltaHeld: true },
+			{ value: '8', hasSwaps: false, swapsHeld: true, deltaHeld: true },
+			{ value: '9', hasSwaps: false, swapsHeld: false, deltaHeld: true },
 		] );
 	} );
 
-	it( 'keeps no line where the slot is left empty, as No risers leaves it', () => {
+	it( 'keeps no line and no change where the slot is left empty, as No risers leaves it', () => {
 		const view = viewOf( 'risers', [ { value: '3', hasSwaps: true } ] );
 		reserve( view, '0' );
 		expect( cardsOf( view ) ).toEqual( [
-			{ value: '3', hasSwaps: false, swapsHeld: false },
+			{ value: '3', hasSwaps: false, swapsHeld: false, deltaHeld: false },
 		] );
 	} );
 
-	it( 'keeps no line on the deck step, as a deck is never swapped (#135)', () => {
-		const view = viewOf( 'deck', [ { value: '8', hasSwaps: true } ] );
+	it( 'keeps no line on the deck step, as a deck is never swapped (#135), and no change on its compact cards', () => {
+		const view = viewOf( 'deck', [ { value: '8', hasSwaps: true } ], true );
 		reserve( view, '8' );
 		expect( cardsOf( view ) ).toEqual( [
-			{ value: '8', hasSwaps: false, swapsHeld: false },
+			{ value: '8', hasSwaps: false, swapsHeld: false, deltaHeld: false },
 		] );
+	} );
+
+	it( 'keeps the change on cards that are not compact, whatever their step', () => {
+		const view = viewOf( 'deck', [ { value: '8' } ] );
+		reserve( view, '8' );
+		expect( cardsOf( view )[ 0 ]?.deltaHeld ).toBe( true );
+	} );
+
+	it( 'keeps the bar’s estimate at its height from the press until the next', () => {
+		document.body.innerHTML =
+			'<div class="cbuild"><p class="cbuild-bar__estimate"></p></div>';
+		rooted( document.querySelector< HTMLElement >( '.cbuild' ) );
+		const estimate = document.querySelector< HTMLElement >(
+			'.cbuild-bar__estimate'
+		)!;
+		estimate.getBoundingClientRect = () => ( { height: 35.5 } ) as DOMRect;
+		const view = viewOf( 'grip', [] );
+		reserve( view, '8' );
+		expect( estimate.style.minBlockSize ).toBe( '35.5px' );
+		roomGone( view );
+		expect( estimate.style.minBlockSize ).toBe( '' );
+		// A builder with no bar keeps nothing.
+		estimate.remove();
+		reserve( view, '8' );
+		roomGone( view );
 	} );
 
 	// The 1.9.0 audit's JS-3 (D-2261): the room's fields are the state route's, typed by its schema, not cast.
@@ -97,27 +126,35 @@ describe( 'the room a pick’s answer may need (#228)', () => {
 		expect( view ).toEqual( { step: { slot: 'review', options: [] } } );
 	} );
 
-	it( 'keeps the line through an answer that brings no swaps, and lets the answer’s swaps fill it', () => {
+	it( 'keeps the line through an answer that brings no swaps, lets the answer’s swaps fill it, and keeps the change through either', () => {
 		const before = viewOf( 'wheels', [
-			{ value: '7', swapsHeld: false },
-			{ value: '8', swapsHeld: true },
+			{ value: '7', swapsHeld: false, deltaHeld: true },
+			{ value: '8', swapsHeld: true, deltaHeld: true },
+			{ value: '9', swapsHeld: false, deltaHeld: false },
 		] );
 		const none = viewOf( 'wheels', [
 			{ value: '7', hasSwaps: false },
 			{ value: '8', hasSwaps: false },
+			{ value: '9', hasSwaps: false },
 		] );
 		carry( before, none );
 		expect( cardsOf( none ) ).toEqual( [
-			{ value: '7', hasSwaps: false },
-			{ value: '8', hasSwaps: false, swapsHeld: true },
+			{ value: '7', hasSwaps: false, deltaHeld: true },
+			{ value: '8', hasSwaps: false, swapsHeld: true, deltaHeld: true },
+			{ value: '9', hasSwaps: false },
 		] );
+		// A change shorter than the room takes none of it back before the next press (D-2616).
 		const some = viewOf( 'wheels', [ { value: '8', hasSwaps: true } ] );
 		carry( before, some );
-		expect( cardsOf( some ) ).toEqual( [ { value: '8', hasSwaps: true } ] );
+		expect( cardsOf( some ) ).toEqual( [
+			{ value: '8', hasSwaps: true, deltaHeld: true },
+		] );
 	} );
 
 	it( 'keeps no line on another step’s cards', () => {
-		const before = viewOf( 'risers', [ { value: '8', swapsHeld: true } ] );
+		const before = viewOf( 'risers', [
+			{ value: '8', swapsHeld: true, deltaHeld: true },
+		] );
 		const after = viewOf( 'hardware', [ { value: '8', hasSwaps: false } ] );
 		carry( before, after );
 		expect( cardsOf( after ) ).toEqual( [
@@ -125,15 +162,17 @@ describe( 'the room a pick’s answer may need (#228)', () => {
 		] );
 	} );
 
-	it( 'gives the line back at the next press', () => {
+	it( 'gives the line and the change back at the next press', () => {
 		const view = viewOf( 'wheels', [
-			{ value: '7' },
+			{ value: '7', deltaHeld: true },
 			{ value: '8', swapsHeld: true },
+			{ value: '9' },
 		] );
 		roomGone( view );
 		expect( cardsOf( view ) ).toEqual( [
-			{ value: '7' },
+			{ value: '7', deltaHeld: false },
 			{ value: '8', swapsHeld: false },
+			{ value: '9' },
 		] );
 	} );
 
