@@ -1526,6 +1526,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2698 · The editor's choice, the graphics routes' guard and the graphics' query are each written once · 2026-12-09](#d-2698--the-editors-choice-the-graphics-routes-guard-and-the-graphics-query-are-each-written-once--2026-12-09)
 - [D-2699 · GraphicReviewTest builds WooCommerce's mailer once, before its paid order · 2026-12-09](#d-2699--graphicreviewtest-builds-woocommerces-mailer-once-before-its-paid-order--2026-12-09)
 - [D-2700 · New uploads are stored under a name keyed by the site's secret, and older files keep their token's name until they expire (amends D-2102) · 2026-12-09](#d-2700--new-uploads-are-stored-under-a-name-keyed-by-the-sites-secret-and-older-files-keep-their-tokens-name-until-they-expire-amends-d-2102--2026-12-09)
+- [D-2701 · Approve for print is a light request; the proof test waits for the order screen the click loads, not for 5 seconds (#311) · 2026-12-09](#d-2701--approve-for-print-is-a-light-request-the-proof-test-waits-for-the-order-screen-the-click-loads-not-for-5-seconds-311--2026-12-09)
+- [D-2702 · The deck's edges in the safe area warning are translated in that sentence's context · 2026-12-09](#d-2702--the-decks-edges-in-the-safe-area-warning-are-translated-in-that-sentences-context--2026-12-09)
 - [D-2720 · The landing's last step removes each lane's worktree once its work is on the pushed milestone branch · 2026-12-09](#d-2720--the-landings-last-step-removes-each-lanes-worktree-once-its-work-is-on-the-pushed-milestone-branch--2026-12-09)
 - [D-2721 · After the tag, tools/release-tidy.sh puts the main checkout on main and removes the worktrees the tag holds · 2026-12-09](#d-2721--after-the-tag-toolsrelease-tidysh-puts-the-main-checkout-on-main-and-removes-the-worktrees-the-tag-holds--2026-12-09)
 - [D-2722 · tools/tidy.sh --report lists what has built up, and deletes nothing · 2026-12-09](#d-2722--toolstidysh---report-lists-what-has-built-up-and-deletes-nothing--2026-12-09)
@@ -1537,8 +1539,6 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2776 · A PreToolUse hook refuses a loop that waits on pgrep -f · 2026-12-09](#d-2776--a-pretooluse-hook-refuses-a-loop-that-waits-on-pgrep--f--2026-12-09)
 - [D-2777 · tools/tidy.sh --report lists this user's shells sleeping in a loop for over an hour · 2026-12-09](#d-2777--toolstidysh---report-lists-this-users-shells-sleeping-in-a-loop-for-over-an-hour--2026-12-09)
 - [D-2778 · A map of the codebase's units, and a lane audit that says what already does each new unit's job · 2026-12-09](#d-2778--a-map-of-the-codebases-units-and-a-lane-audit-that-says-what-already-does-each-new-units-job--2026-12-09)
-- [D-2701 · Approve for print is a light request; the proof test waits for the order screen the click loads, not for 5 seconds (#311) · 2026-12-09](#d-2701--approve-for-print-is-a-light-request-the-proof-test-waits-for-the-order-screen-the-click-loads-not-for-5-seconds-311--2026-12-09)
-- [D-2702 · The deck's edges in the safe area warning are translated in that sentence's context · 2026-12-09](#d-2702--the-decks-edges-in-the-safe-area-warning-are-translated-in-that-sentences-context--2026-12-09)
 
 ## The decisions
 
