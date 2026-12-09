@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
-use Generator;
+use CreativeBranding\SkateboardBuilder\Support\GraphicNameKey;
 use WP_Post;
 use WP_Query;
 
@@ -60,44 +60,31 @@ final class GraphicPosts {
 	}
 
 	/**
-	 * Every graphic post's name, readable or not, the oldest first, a page at a time. Each page starts at the last
-	 * page's date and leaves out the posts of that date already read, so a post deleted meanwhile moves no other past
-	 * the next page's start, as an offset would (A4's audit, Routes F7, D-2700).
+	 * The graphics whose records keep one of the stems given, their meta cache primed: one query for the posts and one for
+	 * their meta, however many graphics the shop keeps (A4's lane audit, F4, D-2706).
 	 *
 	 * @since 1.10.0
 	 *
-	 * @param int $page How many a page.
-	 * @return Generator<int, string>
+	 * @param list<string> $stems The stems.
+	 * @return list<WP_Post>
 	 */
-	public static function names( int $page = 500 ): Generator {
-		$date = null;
-		$seen = array();
-		do {
-			$query = array(
-				'posts_per_page'         => $page,
-				'update_post_meta_cache' => false,
-			);
-			if ( null !== $date ) {
-				$query['date_query'] = array(
+	public static function stemmed( array $stems ): array {
+		if ( array() === $stems ) {
+			return array();
+		}
+		return self::found(
+			array(
+				'posts_per_page'         => count( $stems ),
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- One indexed meta_key, a list of values: the sweep's one lookup, past the retention alone.
+				'meta_query'             => array(
 					array(
-						'column'    => 'post_date',
-						'after'     => $date,
-						'inclusive' => true,
+						'key'     => GraphicNameKey::STEM,
+						'value'   => $stems,
+						'compare' => 'IN',
 					),
-				);
-				// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- The posts of one date already read: one, but for uploads in the same second.
-				$query['post__not_in'] = $seen;
-			}
-			$posts = self::found( $query );
-			$full  = count( $posts ) === $page;
-			foreach ( $posts as $post ) {
-				if ( $post->post_date !== $date ) {
-					$date = $post->post_date;
-					$seen = array();
-				}
-				$seen[] = $post->ID;
-				yield $post->post_name;
-			}
-		} while ( $full );
+				),
+				'update_post_meta_cache' => true,
+			)
+		);
 	}
 }

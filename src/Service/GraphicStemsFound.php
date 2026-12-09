@@ -31,47 +31,32 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class GraphicStemsFound {
 
 	/**
-	 * Of the names' 32-digit prefixes that no record has as its token, those that are a record's stem.
+	 * Of the names' 32-digit prefixes that no record has as its token, those that are a record's stem, asked of the
+	 * records in one query (D-2706). Every prefix is kept where the records can't say, as 1.9.0's loaded in the request
+	 * that updates the plugin (D-1351).
 	 *
 	 * @since 1.10.0
 	 *
 	 * @param GraphicStore $store    The records.
-	 * @param GraphicFiles $files    The private folder.
-	 * @param list<string> $prefixes The prefixes.
+	 * @param list<string> $prefixes The names' prefixes.
 	 * @return list<string>
 	 */
-	public static function of( GraphicStore $store, GraphicFiles $files, array $prefixes ): array {
-		if ( array() === $prefixes || ! $store instanceof GraphicRecordNames || ! $files instanceof GraphicStems ) {
-			return $prefixes;
+	public static function of( GraphicStore $store, array $prefixes ): array {
+		if ( array() === $prefixes ) {
+			return array();
 		}
-		return self::matched( $store, $files, $prefixes );
+		return $store instanceof GraphicRecordNames ? self::stemmed( $store, $prefixes ) : $prefixes;
 	}
 
 	/**
-	 * The prefixes that are a record's stem, from records and a folder that can say.
+	 * Asked through the port that has it (D-1351).
 	 *
 	 * @param GraphicRecordNames $records  The records.
-	 * @param GraphicStems       $stems    The folder.
-	 * @param list<string>       $prefixes The prefixes.
+	 * @param list<string>       $prefixes The names' prefixes.
 	 * @return list<string>
 	 */
-	private static function matched( GraphicRecordNames $records, GraphicStems $stems, array $prefixes ): array {
-		$left  = array_fill_keys( $prefixes, true );
-		$found = array();
-		foreach ( $records->tokens() as $token ) {
-			$stem = $stems->stem( $token );
-			if ( null === $stem ) {
-				return $prefixes;
-			}
-			if ( isset( $left[ $stem ] ) ) {
-				unset( $left[ $stem ] );
-				$found[] = $stem;
-			}
-			if ( array() === $left ) {
-				break;
-			}
-		}
-		return $found;
+	private static function stemmed( GraphicRecordNames $records, array $prefixes ): array {
+		return $records->stemmed( $prefixes );
 	}
 
 	/**

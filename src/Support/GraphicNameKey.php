@@ -64,6 +64,14 @@ final class GraphicNameKey {
 	public const MARK = 'name-key.txt';
 
 	/**
+	 * The post meta a graphic's record keeps its stem in, so the sweep finds the records of stored names in one query
+	 * (A4's lane audit, F4, D-2706). Untyped, as `PATTERN` is.
+	 *
+	 * @since 1.10.0
+	 */
+	public const STEM = '_cbuild_graphic_stem';
+
+	/**
 	 * The key, or null where there is none, or the option holds something that is not a key.
 	 *
 	 * @since 1.10.0

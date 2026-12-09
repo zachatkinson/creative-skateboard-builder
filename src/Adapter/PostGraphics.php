@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicStem;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Time\Moment;
@@ -21,6 +22,7 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\UnreadGraphic;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
+use CreativeBranding\SkateboardBuilder\Support\GraphicNameKey;
 use WP_Post;
 use WP_Query;
 
@@ -67,7 +69,8 @@ final class PostGraphics implements GraphicStore, GraphicRecordNames {
 					'post_parent'   => $graphic->order,
 					'post_date_gmt' => $gmt,
 					'post_date'     => get_date_from_gmt( $gmt ),
-					'meta_input'    => array(
+					// From 1.10.0 the stem its files are stored under, so the sweep finds its record in one query (D-2706).
+					'meta_input'    => self::stemMeta( $graphic->token ) + array(
 						GraphicKeys::META => array(
 							'type'     => $graphic->type->value,
 							'width'    => $graphic->width,
@@ -239,10 +242,18 @@ final class PostGraphics implements GraphicStore, GraphicRecordNames {
 	 *
 	 * @since 1.10.0
 	 *
-	 * @return iterable<string>
+	 * @param list<string> $stems The stems.
+	 * @return list<string>
 	 */
-	public function tokens(): iterable {
-		return GraphicPosts::names();
+	public function stemmed( array $stems ): array {
+		$found = array();
+		foreach ( GraphicPosts::stemmed( $stems ) as $post ) {
+			$stem = get_post_meta( $post->ID, GraphicNameKey::STEM, true );
+			if ( is_string( $stem ) && in_array( $stem, $stems, true ) ) {
+				$found[] = $stem;
+			}
+		}
+		return array_values( array_unique( $found ) );
 	}
 
 	/**
@@ -291,5 +302,17 @@ final class PostGraphics implements GraphicStore, GraphicRecordNames {
 		// before has its one order alone.
 		$orders = array_values( array_filter( Cast::ints( $meta['orders'] ?? null ), static fn( int $order ): bool => $order > 0 ) );
 		return new Graphic( $post->post_name, $post->post_title, $type, Cast::int( $meta['width'] ?? null ), Cast::int( $meta['height'] ?? null ), Cast::int( $meta['bytes'] ?? null ), $uploaded, Cast::int( $meta['order'] ?? null ), $orders, Moment::read( $meta['released'] ?? null ) );
+	}
+
+	/**
+	 * The stem a graphic's files are stored under, as its record keeps it, the key made where it is missing (D-2704,
+	 * D-2706); nothing where the table takes no key.
+	 *
+	 * @param string $token The graphic's token.
+	 * @return array<string, string>
+	 */
+	private static function stemMeta( string $token ): array {
+		$key = GraphicNameKey::made();
+		return null === $key ? array() : array( GraphicNameKey::STEM => GraphicStem::of( $token, $key ) );
 	}
 }

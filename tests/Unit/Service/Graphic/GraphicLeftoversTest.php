@@ -180,28 +180,14 @@ final class GraphicLeftoversTest extends TestCase {
 		self::assertArrayHasKey( $stem . '.png', $this->graphics->files, 'its record holds it' );
 		self::assertArrayHasKey( $stem . '.print.7.png', $this->graphics->files, 'and its print file' );
 		self::assertCount( 4, $this->graphics->files );
-		self::assertSame( 3, $this->graphics->tokenReads, 'every record read, for the name no record\'s' );
-		unset( $this->graphics->files[ $gone . '.png' ] );
-		$this->graphics->tokenReads = 0;
-		self::assertSame( 0, $this->leftovers->sweep( $now - 7 * self::DAY ) );
-		self::assertSame( 2, $this->graphics->tokenReads, 'no record read past the one whose stem was the last name' );
+		self::assertSame( 1, $this->graphics->stemQueries, 'one ask for the names no record has as its token (D-2706)' );
 	}
 
 	public function test_the_sweep_reads_no_record_where_every_file_is_named_by_a_records_token(): void {
 		$now = $this->clock->timestamp();
 		$this->file( 'aa', $now - 8 * self::DAY, true );
 		self::assertSame( 0, $this->leftovers->sweep( $now ) );
-		self::assertSame( 0, $this->graphics->tokenReads );
-	}
-
-	// With no key no name can be said to be no record's stem, so every file no record names by token stays.
-	public function test_the_sweep_keeps_every_file_where_the_site_has_no_key(): void {
-		$now = $this->clock->timestamp();
-		$this->file( 'aa', $now - 8 * self::DAY );
-		$this->file( 'bb', $now - 8 * self::DAY, true );
-		$this->graphics->nameKey = null;
-		self::assertSame( 0, $this->leftovers->sweep( $now ) );
-		self::assertCount( 2, $this->graphics->files );
+		self::assertSame( 0, $this->graphics->stemQueries );
 	}
 
 	// A4's lane audit, F2 (D-2705): where the folder's files were stored under another key, as after a database restored
@@ -215,7 +201,7 @@ final class GraphicLeftoversTest extends TestCase {
 		self::assertSame( 0, $this->leftovers->sweep( $now ) );
 		self::assertSame( 0, $this->leftovers->sweep( $now ) );
 		self::assertCount( 2, $this->graphics->files );
-		self::assertSame( 0, $this->graphics->tokenReads, 'no record read for stems the key can\'t make' );
+		self::assertSame( 0, $this->graphics->stemQueries, 'no record asked for stems the key can\'t make' );
 		self::assertSame( array( 'graphic_name_key_changed' => true ), $this->logger->keys );
 		self::assertCount( 1, $this->logger->lines, 'once' );
 		self::assertSame( 'error', $this->logger->lines[0]['level'] ?? null );

@@ -1531,6 +1531,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2703 · The stem's algorithm, its length, the key's pattern and a token's length are each named once · 2026-12-09](#d-2703--the-stems-algorithm-its-length-the-keys-pattern-and-a-tokens-length-are-each-named-once--2026-12-09)
 - [D-2704 · The graphics' name key is made on first need, and read back from the table · 2026-12-09](#d-2704--the-graphics-name-key-is-made-on-first-need-and-read-back-from-the-table--2026-12-09)
 - [D-2705 · The graphics' folder keeps its key's mark, and under another key the sweep deletes nothing and says why · 2026-12-09](#d-2705--the-graphics-folder-keeps-its-keys-mark-and-under-another-key-the-sweep-deletes-nothing-and-says-why--2026-12-09)
+- [D-2706 · Each graphic's record keeps its stem, and the sweep finds the records of stored names in one query · 2026-12-09](#d-2706--each-graphics-record-keeps-its-stem-and-the-sweep-finds-the-records-of-stored-names-in-one-query--2026-12-09)
 - [D-2720 · The landing's last step removes each lane's worktree once its work is on the pushed milestone branch · 2026-12-09](#d-2720--the-landings-last-step-removes-each-lanes-worktree-once-its-work-is-on-the-pushed-milestone-branch--2026-12-09)
 - [D-2721 · After the tag, tools/release-tidy.sh puts the main checkout on main and removes the worktrees the tag holds · 2026-12-09](#d-2721--after-the-tag-toolsrelease-tidysh-puts-the-main-checkout-on-main-and-removes-the-worktrees-the-tag-holds--2026-12-09)
 - [D-2722 · tools/tidy.sh --report lists what has built up, and deletes nothing · 2026-12-09](#d-2722--toolstidysh---report-lists-what-has-built-up-and-deletes-nothing--2026-12-09)
@@ -23155,5 +23156,22 @@ This amends D-2102: on nginx a file is found only by its stored name, which is m
 - **Not done here.** No way in wp-admin to accept a new key and drop the old files. A shop that lost the old key for good would have its sweep paused until someone deletes `name-key.txt`. That is an owner call, raised in the handback.
 
 **Tests.** `GraphicNamesTest::test_a_changed_key_keeps_every_file_the_sweep_cannot_match_and_says_so`: the real folder and sweep, an ordered graphic and an orphan past the retention, the key replaced. It checks both stay over two sweeps, one log line, Site Health critical, and critical again with the key deleted. With the key put back, good, and the orphan alone is swept. Also `GraphicLeftoversTest`'s two key cases, `NameKeyHealthTest`, `GraphicStemTest`'s mark case and `SiteHealthTest`'s list. Red at 714dafb5: `GraphicLeftoversTest.php:215`, "Failed asserting that 1 is identical to 0", and the integration case erred on the missing `GraphicStem::mark()`. Breaks, each red at GraphicNamesTest.php:239 with "Failed asserting that 2 is identical to 0" (both files deleted, the ordered one among them): the sweep's keep switched off, and `keyHolds()` always true.
+
+**Status:** Accepted.
+
+### D-2706 · Each graphic's record keeps its stem, and the sweep finds the records of stored names in one query · 2026-12-09
+
+**Context.** A4's lane audit, F4: `GraphicStemsFound` matched stem-named files to records by reading every record's token, 500 a page, and hashing each. So the day's sweep cost grew with every graphic the shop ever kept, though it only asked about the few files past the retention.
+
+**Decision.**
+
+- `PostGraphics::add()` keeps the stem in post meta `_cbuild_graphic_stem` (`GraphicNameKey::STEM`) as the record is made, the key made where it is missing (D-2704). The graphic's files are stored under that stem.
+- `GraphicRecordNames::stemmed( $stems )` replaces `tokens()`. `GraphicPosts::stemmed()` is one `WP_Query` on the meta key with `IN` and the meta cache primed, so two queries however many graphics there are. `GraphicPosts::names()`, the paged walk, is gone.
+- `GraphicStems` keeps `keyHolds()` alone. `GraphicFolder::stem()` is private, for `prints()`.
+- A record keeps the stem of the key it was made under. Under a changed key, D-2705 pauses the sweep, so a stem is never matched against another key's files.
+- 1.9.0's records carry no stem. Their files keep their tokens' names and are matched by token, as before (D-2700). A 1.9.0 graphic renamed when an order takes it gains its stem then (D-2707).
+- `_cbuild_graphic_stem` is the key's HMAC of the token: nothing about a person, and it goes with its post.
+
+**Tests.** `GraphicNamesTest::test_the_sweeps_queries_do_not_grow_with_the_graphics_kept`: a sweep that finds one held stem-named file and one orphan runs as many queries with 520 more graphics kept, and the record keeps its stem. Also `GraphicStemsFoundTest` (one ask each) and `GraphicLeftoversTest` (one ask a sweep). Red at the commit before: "Failed asserting that 3 is identical to 2" at GraphicNamesTest.php:273 (a second page of 500 records), with the meta assertion set aside; with it, the missing `GraphicNameKey::STEM` erred.
 
 **Status:** Accepted.

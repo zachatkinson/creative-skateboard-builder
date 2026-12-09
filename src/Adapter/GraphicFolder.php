@@ -232,13 +232,11 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 	}
 
 	/**
-	 * {@inheritDoc}
-	 *
-	 * @since 1.10.0
+	 * The stem a token's files are stored under, or null where the site has no key.
 	 *
 	 * @param string $token The graphic's token.
 	 */
-	public function stem( string $token ): ?string {
+	private function stem( string $token ): ?string {
 		$key = GraphicNameKey::current();
 		return null === $key || ! GraphicToken::is( $token ) ? null : GraphicStem::of( $token, $key );
 	}

@@ -33,30 +33,30 @@ final class GraphicStemsFoundTest extends TestCase {
 		}
 	}
 
-	public function test_the_names_that_are_a_records_stem_are_found_and_no_others(): void {
+	public function test_the_names_that_are_a_records_stem_are_found_and_no_others_in_one_ask(): void {
 		$stem = (string) $this->graphics->stem( str_repeat( 'b2', 16 ) );
 		$none = str_repeat( 'c3', 16 );
-		self::assertSame( array( $stem ), GraphicStemsFound::of( $this->graphics, $this->graphics, array( $none, $stem ) ) );
-		self::assertSame( array(), GraphicStemsFound::of( $this->graphics, $this->graphics, array( $none ) ) );
-		self::assertSame( 4, $this->graphics->tokenReads, 'a name that is no record\'s reads every record, each time' );
+		self::assertSame( array( $stem ), GraphicStemsFound::of( $this->graphics, array( $none, $stem ) ) );
+		self::assertSame( array(), GraphicStemsFound::of( $this->graphics, array( $none ) ) );
+		self::assertSame( 2, $this->graphics->stemQueries, 'one ask each, however many records (D-2706)' );
 	}
 
 	public function test_no_name_asks_nothing(): void {
-		self::assertSame( array(), GraphicStemsFound::of( $this->graphics, $this->graphics, array() ) );
-		self::assertSame( 0, $this->graphics->tokenReads );
+		self::assertSame( array(), GraphicStemsFound::of( $this->graphics, array() ) );
+		self::assertSame( 0, $this->graphics->stemQueries );
 	}
 
-	public function test_every_name_is_kept_where_the_site_has_no_key(): void {
-		$this->graphics->nameKey = null;
-		$names                   = array( str_repeat( 'c3', 16 ), str_repeat( 'd4', 16 ) );
-		self::assertSame( $names, GraphicStemsFound::of( $this->graphics, $this->graphics, $names ) );
-	}
-
-	// As 1.9.0's records or folder loaded in the request that updates the plugin (D-1351).
-	public function test_every_name_is_kept_where_the_records_or_the_folder_cant_say(): void {
+	// As 1.9.0's records loaded in the request that updates the plugin (D-1351).
+	public function test_every_name_is_kept_where_the_records_cant_say(): void {
 		$names = array( str_repeat( 'c3', 16 ) );
-		self::assertSame( $names, GraphicStemsFound::of( $this->createStub( GraphicStore::class ), $this->graphics, $names ) );
-		self::assertSame( $names, GraphicStemsFound::of( $this->graphics, $this->createStub( GraphicFiles::class ), $names ) );
-		self::assertSame( 0, $this->graphics->tokenReads );
+		self::assertSame( $names, GraphicStemsFound::of( $this->createStub( GraphicStore::class ), $names ) );
+		self::assertSame( 0, $this->graphics->stemQueries );
+	}
+
+	public function test_the_key_holds_where_the_folder_cant_say_and_as_the_folder_says(): void {
+		self::assertTrue( GraphicStemsFound::keyHolds( $this->createStub( GraphicFiles::class ) ), 'a folder of 1.9.0\'s' );
+		self::assertTrue( GraphicStemsFound::keyHolds( $this->graphics ) );
+		$this->graphics->keyHeld = false;
+		self::assertFalse( GraphicStemsFound::keyHolds( $this->graphics ) );
 	}
 }

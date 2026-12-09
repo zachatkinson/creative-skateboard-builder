@@ -56,9 +56,9 @@ final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, Graphi
 	public ?string $nameKey = 'abababababababababababababababababababababababababababababababab';
 
 	/**
-	 * How many records' tokens were read.
+	 * How many times the records were asked for stems.
 	 */
-	public int $tokenReads = 0;
+	public int $stemQueries = 0;
 
 	/**
 	 * How many times the limits were read with GD's room, which works the memory out (PERF-5).
@@ -282,11 +282,16 @@ final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, Graphi
 		unset( $this->records[ $token ] );
 	}
 
-	public function tokens(): iterable {
+	public function stemmed( array $stems ): array {
+		++$this->stemQueries;
+		$found = array();
 		foreach ( array_keys( $this->records ) as $token ) {
-			++$this->tokenReads;
-			yield (string) $token;
+			$stem = $this->stem( (string) $token );
+			if ( null !== $stem && in_array( $stem, $stems, true ) ) {
+				$found[] = $stem;
+			}
 		}
+		return $found;
 	}
 
 	public function keyHolds(): bool {

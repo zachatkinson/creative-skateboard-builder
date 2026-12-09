@@ -24,6 +24,7 @@ use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOrders;
 use CreativeBranding\SkateboardBuilder\Port\GraphicPrints;
+use CreativeBranding\SkateboardBuilder\Port\GraphicRecordNames;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
@@ -257,6 +258,53 @@ final class GraphicNamesTest extends IntegrationTestCase {
 			remove_all_filters( 'site_status_tests' );
 			update_option( GraphicNameKey::OPTION, $was, true );
 		}
+	}
+
+	// A4's lane audit, F4 (D-2706): the sweep found which stem-named files are a record's by hashing every record's
+	// token, a page of 500 at a time, so its cost grew with every graphic the shop ever kept. The stem is kept with its
+	// record, and the sweep asks for the names it holds in one query, as many records as there are.
+	public function test_the_sweeps_queries_do_not_grow_with_the_graphics_kept(): void {
+		$order = wc_create_order();
+		$order->save();
+		$held = $this->kept( (int) $order->get_id() );
+		self::assertSame( GraphicStem::of( $held->token, (string) GraphicNameKey::current() ), get_post_meta( $this->postOf( $held ), GraphicNameKey::STEM, true ), 'the stem kept with its record' );
+		$few = $this->sweptQueries( $held );
+		for ( $i = 0; $i < 520; ++$i ) {
+			$this->graphic( 0, (int) $order->get_id() );
+		}
+		self::assertSame( $few, $this->sweptQueries( $held ), 'as many queries with 520 more graphics kept' );
+		$key    = (string) GraphicNameKey::current();
+		$stems  = array_map( fn( Graphic $graphic ): string => GraphicStem::of( $graphic->token, $key ), array( $held, $this->graphic( 0, 0 ), $this->graphic( 0, 0 ) ) );
+		$store  = $this->service( GraphicStore::class );
+		self::assertInstanceOf( GraphicRecordNames::class, $store );
+		self::assertEqualsCanonicalizing( $stems, $store->stemmed( array( ...$stems, str_repeat( 'f6', 16 ) ) ), 'every stem a record keeps, at once, and no other' );
+	}
+
+	/**
+	 * How many queries a sweep runs that finds one file a record holds and one no record does, both past the retention.
+	 *
+	 * @param Graphic $held The graphic whose record holds its file.
+	 */
+	private function sweptQueries( Graphic $held ): int {
+		global $wpdb;
+		$orphan = $this->kept( 0 );
+		$hooks  = $this->service( GraphicHooks::class );
+		remove_action( 'before_delete_post', array( $hooks, 'deleted' ), 10 );
+		try {
+			wp_delete_post( $this->postOf( $orphan ), true );
+		} finally {
+			add_action( 'before_delete_post', array( $hooks, 'deleted' ), 10, 2 );
+		}
+		foreach ( array( self::stored( $held->fileName() ), self::stored( $orphan->fileName() ) ) as $file ) {
+			touch( $file, time() - 400 * DAY_IN_SECONDS );
+		}
+		$leftovers = $this->service( GraphicLeftovers::class );
+		$before    = $wpdb->num_queries;
+		self::assertSame( 1, $leftovers->sweep( time() ) );
+		$queries = $wpdb->num_queries - $before;
+		self::assertFileExists( self::stored( $held->fileName() ) );
+		self::assertFileDoesNotExist( self::stored( $orphan->fileName() ) );
+		return $queries;
 	}
 
 	/**
