@@ -1,0 +1,310 @@
+<?php
+/**
+ * The names shoppers' graphics are stored under.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
+
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Hooks\GraphicHooks;
+use CreativeBranding\SkateboardBuilder\Install\Migrations\Cursor;
+use CreativeBranding\SkateboardBuilder\Install\Migrations\GraphicNameKeyMigration;
+use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationRegistry;
+use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
+use CreativeBranding\SkateboardBuilder\Port\Clock;
+use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
+use CreativeBranding\SkateboardBuilder\Port\GraphicOrders;
+use CreativeBranding\SkateboardBuilder\Port\GraphicPrints;
+use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
+use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
+use CreativeBranding\SkateboardBuilder\Port\Queue;
+use CreativeBranding\SkateboardBuilder\Service\GraphicLeftovers;
+use CreativeBranding\SkateboardBuilder\Service\GraphicPurge;
+use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
+use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
+use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
+use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
+use CreativeBranding\SkateboardBuilder\Support\GraphicNameKey;
+use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
+use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicKit;
+use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\ServesGraphics;
+use CreativeBranding\SkateboardBuilder\Tests\Support\StoredGraphics;
+
+/**
+ * A4's audit, Routes F7 (D-2700, amending D-2102; Zach, 9 Dec): a graphic uploaded from 1.10.0 is stored under the
+ * first 32 hex digits of its token's HMAC-SHA256 under the site's key, `cbuild_graphic_name_key`, so its token, which
+ * its address and a log carry, names no file on a server that reads none of the folder's rules. Files uploaded before
+ * keep their token's name: they are read, served and deleted by it, and expire on the retention. Covers the folder's
+ * every reader and deleter through the services; the network's must-use file runs in the multisite leg.
+ */
+final class GraphicNamesTest extends IntegrationTestCase {
+
+	use GraphicKit;
+	use ServesGraphics;
+	use StoredGraphics;
+
+	private const FIXTURE = __DIR__ . '/../Fixtures/graphics/plain.png';
+
+	private int $ana = 0;
+
+	public function set_up(): void {
+		parent::set_up();
+		add_filter( 'woocommerce_set_cookie_enabled', '__return_false' );
+		$this->ana = self::factory()->user->create( array( 'user_email' => 'shopper+192@example.com' ) );
+	}
+
+	public function tear_down(): void {
+		wp_set_current_user( 0 );
+		parent::tear_down();
+	}
+
+	public function test_the_key_is_made_by_the_update_and_activation_once_and_kept(): void {
+		self::assertContains( GraphicNameKeyMigration::class, MigrationRegistry::CLASSES, 'a step of the update and of activation' );
+		$key = GraphicNameKey::current();
+		self::assertIsString( $key, 'the suite\'s site was activated' );
+		self::assertMatchesRegularExpression( '/\A[0-9a-f]{64}\z/', $key, '32 random bytes' );
+		$autoload = wp_load_alloptions();
+		self::assertArrayHasKey( GraphicNameKey::OPTION, $autoload, 'every graphic read needs it, so it costs no query' );
+		self::assertContains( GraphicNameKey::OPTION, Options::names(), 'uninstall deletes it' );
+		$migration = new GraphicNameKeyMigration();
+		self::assertSame( 'graphic_name_key_1', $migration->key() );
+		self::assertTrue( $migration->run( Cursor::start() )->toArray() === Cursor::done()->toArray(), 'it runs whole' );
+		$migration->run( Cursor::start() );
+		self::assertSame( $key, GraphicNameKey::current(), 'run twice, the key is the one files were named by' );
+	}
+
+	public function test_a_key_that_is_missing_or_not_a_key_is_made_and_one_that_is_kept(): void {
+		$was = get_option( GraphicNameKey::OPTION );
+		try {
+			delete_option( GraphicNameKey::OPTION );
+			self::assertNull( GraphicNameKey::current() );
+			( new GraphicNameKeyMigration() )->run( Cursor::start() );
+			$made = GraphicNameKey::current();
+			self::assertIsString( $made );
+			self::assertNotSame( $was, $made, 'random' );
+			update_option( GraphicNameKey::OPTION, 'not a key' );
+			self::assertNull( GraphicNameKey::current(), 'a value that is no key names nothing' );
+			( new GraphicNameKeyMigration() )->run( Cursor::start() );
+			self::assertMatchesRegularExpression( '/\A[0-9a-f]{64}\z/', (string) GraphicNameKey::current() );
+		} finally {
+			update_option( GraphicNameKey::OPTION, $was, true );
+		}
+	}
+
+	public function test_an_upload_is_stored_under_its_keyed_name_and_no_file_is_named_by_its_token(): void {
+		$graphic = $this->upload();
+		$stem    = substr( hash_hmac( 'sha256', $graphic->token, (string) get_option( GraphicNameKey::OPTION ) ), 0, 32 );
+		self::assertFileExists( self::folder() . '/' . $stem . '.png' );
+		self::assertFileExists( self::folder() . '/' . $stem . '-view.webp', 'its display copy too' );
+		self::assertSame( array(), glob( self::folder() . '/' . $graphic->token . '*' ), 'no file carries the token' );
+		$files = $this->service( GraphicFiles::class );
+		self::assertSame( self::folder() . '/' . $stem . '.png', $files->found( $graphic->fileName() ), 'found by its token' );
+		self::assertSame( (int) filesize( self::folder() . '/' . $stem . '.png' ), $files->size( $graphic->fileName() ) );
+		self::assertSame( (string) file_get_contents( self::folder() . '/' . $stem . '.png' ), $this->sent( $graphic ), 'served by its token' );
+	}
+
+	public function test_a_file_uploaded_before_1_10_0_is_found_served_and_deleted_by_its_tokens_name(): void {
+		$graphic = $this->old( 0 );
+		$files   = $this->service( GraphicFiles::class );
+		self::assertSame( self::folder() . '/' . $graphic->fileName(), $files->found( $graphic->fileName() ) );
+		self::assertSame( (int) filesize( self::FIXTURE ), $files->size( $graphic->fileName() ) );
+		self::assertSame( (string) file_get_contents( self::FIXTURE ), $this->sent( $graphic ), 'served' );
+		self::assertSame( self::folder() . '/' . $graphic->fileName(), $files->path( $graphic->fileName() ), 'a file there is written in place' );
+		wp_set_current_user( $this->ana );
+		self::assertTrue( $this->service( OwnGraphics::class )->delete( $graphic->token ), 'the shopper deletes it' );
+		self::assertFileDoesNotExist( self::folder() . '/' . $graphic->fileName() );
+	}
+
+	public function test_a_print_file_made_now_for_a_graphic_uploaded_before_is_keyed_and_both_are_found_by_the_token(): void {
+		$graphic = $this->old( 0 );
+		$files   = $this->service( GraphicFiles::class );
+		self::assertInstanceOf( GraphicPrints::class, $files );
+		$printed = (string) $files->path( $graphic->token . '.print.7.png' );
+		self::assertSame( self::stored( $graphic->token . '.print.7.png' ), $printed, 'a new file is keyed' );
+		copy( self::FIXTURE, $printed );
+		copy( self::FIXTURE, self::folder() . '/' . $graphic->token . '.print.8.png' );
+		$names = $files->prints( $graphic->token );
+		sort( $names );
+		self::assertSame( array( $graphic->token . '.print.7.png', $graphic->token . '.print.8.png' ), $names, 'by the token, whichever name each is stored under' );
+		$this->service( GraphicRemoval::class )->remove( $graphic );
+		self::assertFileDoesNotExist( $printed );
+		self::assertFileDoesNotExist( self::folder() . '/' . $graphic->token . '.print.8.png' );
+		self::assertFileDoesNotExist( self::folder() . '/' . $graphic->fileName() );
+	}
+
+	// Zach, 9 Dec: every 1.9.0 graphic is unordered, so it goes on the retention for one no order holds.
+	public function test_a_graphic_uploaded_before_1_10_0_expires_with_its_file_on_the_retention(): void {
+		$graphic = $this->old( 8 * DAY_IN_SECONDS );
+		self::assertSame( 1, $this->purge( time() ) );
+		self::assertNull( $this->service( GraphicStore::class )->find( $graphic->token ) );
+		self::assertFileDoesNotExist( self::folder() . '/' . $graphic->fileName() );
+	}
+
+	// The day's sweep deletes a file with no record once past the retention, by either name, and keeps one a record holds
+	// by either name (audit SEC-3, D-2272).
+	public function test_the_days_sweep_matches_files_to_records_by_either_name(): void {
+		$order = wc_create_order();
+		$order->save();
+		$heldNew    = $this->kept( (int) $order->get_id() );
+		$heldOld    = $this->old( 0, (int) $order->get_id() );
+		$orphanNew  = $this->kept( 0 );
+		$orphanOld  = $this->old( 0 );
+		$hooks      = $this->service( GraphicHooks::class );
+		remove_action( 'before_delete_post', array( $hooks, 'deleted' ), 10 );
+		try {
+			wp_delete_post( $this->postOf( $orphanNew ), true );
+			wp_delete_post( $this->postOf( $orphanOld ), true );
+		} finally {
+			add_action( 'before_delete_post', array( $hooks, 'deleted' ), 10, 2 );
+		}
+		$old = time() - 400 * DAY_IN_SECONDS;
+		foreach ( array( self::stored( $heldNew->fileName() ), self::folder() . '/' . $heldOld->fileName(), self::stored( $orphanNew->fileName() ), self::folder() . '/' . $orphanOld->fileName() ) as $file ) {
+			self::assertFileExists( $file );
+			touch( $file, $old );
+		}
+		self::assertSame( 0, $this->purge( time() ), 'no record is due' );
+		self::assertFileExists( self::stored( $heldNew->fileName() ), 'its record holds it' );
+		self::assertFileExists( self::folder() . '/' . $heldOld->fileName(), 'its record holds it' );
+		self::assertFileDoesNotExist( self::stored( $orphanNew->fileName() ), 'no record' );
+		self::assertFileDoesNotExist( self::folder() . '/' . $orphanOld->fileName(), 'no record' );
+	}
+
+	/**
+	 * The network's must-use file deletes a graphic's files by both names where the plugin is not loaded (SEC-3, D-2272).
+	 */
+	public function test_the_network_file_deletes_a_graphics_files_by_both_names(): void {
+		self::assertStringContainsString( "get_option( '" . GraphicNameKey::OPTION . "' )", NetworkFile::content() );
+		if ( ! is_multisite() ) {
+			self::markTestSkipped( 'The multisite leg (composer test:integration:multisite).' );
+		}
+		self::assertTrue( NetworkFile::ensure(), 'the must-use folder is writable here' );
+		$graphic = $this->kept( 0 );
+		$keyed   = self::stored( $graphic->fileName() );
+		$printed = self::stored( $graphic->token . '.print.7.jpg' );
+		$named   = self::folder() . '/' . $graphic->token . '-view.webp';
+		copy( $keyed, $printed );
+		copy( $keyed, $named );
+		$hooks = $this->service( GraphicHooks::class );
+		try {
+			remove_action( 'before_delete_post', array( $hooks, 'deleted' ), 10 );
+			require NetworkFile::path();
+			wp_delete_post( $this->postOf( $graphic ), true );
+			self::assertFileDoesNotExist( $keyed );
+			self::assertFileDoesNotExist( $printed, 'its keyed print file' );
+			self::assertFileDoesNotExist( $named, 'and a file by its token' );
+		} finally {
+			NetworkFile::remove();
+		}
+	}
+
+	/**
+	 * Upload the plain PNG as Ana.
+	 */
+	private function upload(): Graphic {
+		wp_set_current_user( $this->ana );
+		$copy = (string) wp_tempnam( 'plain.png' );
+		copy( self::FIXTURE, $copy );
+		try {
+			return $this->service( GraphicUploads::class )->upload( $copy, (int) filesize( $copy ), self::graphicKit(), 'cb007109' );
+		} finally {
+			wp_delete_file( $copy );
+			wp_set_current_user( 0 );
+		}
+	}
+
+	/**
+	 * A graphic of Ana's recorded now, its file written through the folder, as from 1.10.0.
+	 *
+	 * @param int $order The order that holds it, or 0.
+	 */
+	private function kept( int $order ): Graphic {
+		$graphic = $this->graphic( 0, $order );
+		copy( self::FIXTURE, (string) $this->service( GraphicFiles::class )->path( $graphic->fileName() ) );
+		return $graphic;
+	}
+
+	/**
+	 * A graphic of Ana's whose file is named by its token, as 1.9.0 wrote it.
+	 *
+	 * @param int $age   How long ago it was uploaded, in seconds.
+	 * @param int $order The order that holds it, or 0.
+	 */
+	private function old( int $age, int $order = 0 ): Graphic {
+		$graphic = $this->graphic( $age, $order );
+		$this->service( GraphicFiles::class )->path( 'index.php' );
+		copy( self::FIXTURE, self::folder() . '/' . $graphic->fileName() );
+		return $graphic;
+	}
+
+	/**
+	 * A graphic of Ana's, recorded.
+	 *
+	 * @param int $age   How long ago it was uploaded, in seconds.
+	 * @param int $order The order that holds it, or 0.
+	 */
+	private function graphic( int $age, int $order ): Graphic {
+		$now     = $this->service( Clock::class )->now();
+		$graphic = new Graphic( bin2hex( random_bytes( 16 ) ), GraphicOwner::signedIn( $this->ana )->key, GraphicType::Png, 40, 30, (int) filesize( self::FIXTURE ), $now->modify( '-' . $age . ' seconds' ), $order );
+		$this->service( GraphicStore::class )->add( $graphic );
+		return $graphic;
+	}
+
+	/**
+	 * What serving a graphic as staff writes out.
+	 *
+	 * @param Graphic $graphic The graphic.
+	 */
+	private function sent( Graphic $graphic ): string {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		ob_start();
+		$this->keepBuffers();
+		try {
+			$own    = $this->service( OwnGraphics::class );
+			$served = $own->served( $graphic->token );
+			self::assertNotNull( $served );
+			self::assertTrue( $own->send( $served['graphic'], $served['file'] ) );
+		} finally {
+			$this->releaseBuffers();
+			wp_set_current_user( 0 );
+		}
+		return (string) ob_get_clean();
+	}
+
+	/**
+	 * The post a graphic is recorded as.
+	 *
+	 * @param Graphic $graphic The graphic.
+	 */
+	private function postOf( Graphic $graphic ): int {
+		$posts = get_posts( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'private', 'name' => $graphic->token, 'fields' => 'ids' ) );
+		self::assertCount( 1, $posts );
+		return (int) $posts[0];
+	}
+
+	/**
+	 * Run the retention at a moment. How many were deleted.
+	 *
+	 * @param int $at The moment, as a timestamp.
+	 */
+	private function purge( int $at ): int {
+		return ( new GraphicPurge(
+			$this->service( GraphicStore::class ),
+			$this->service( GraphicOrders::class ),
+			$this->service( GraphicTerms::class ),
+			$this->service( GraphicRemoval::class ),
+			new FakeClock( $at ),
+			$this->service( Queue::class ),
+			$this->service( GraphicLeftovers::class ),
+			$this->service( Logger::class )
+		) )->run( 0 );
+	}
+}

@@ -49,6 +49,7 @@
         "cbuild_check_run",
         "cbuild_db_version",
         "cbuild_endpoints",
+        "cbuild_graphic_name_key",
         "cbuild_import_rows",
         "cbuild_import_state",
         "cbuild_migration_lock",

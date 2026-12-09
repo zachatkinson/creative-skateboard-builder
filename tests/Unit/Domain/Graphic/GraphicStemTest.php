@@ -1,0 +1,45 @@
+<?php
+/**
+ * GraphicStem.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Graphic;
+
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicStem;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * A4's audit, Routes F7 (D-2700): a graphic uploaded from 1.10.0 is stored under a name keyed by a secret of the
+ * site's, so a token seen in a log or an address names no file on a server that reads no rules, as nginx.
+ */
+final class GraphicStemTest extends TestCase {
+
+	private const string TOKEN = '0123456789abcdef0123456789abcdef';
+
+	private const string KEY = 'fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210';
+
+	public function test_the_stem_is_the_first_32_hex_digits_of_the_tokens_hmac_under_the_key(): void {
+		$stem = GraphicStem::of( self::TOKEN, self::KEY );
+		self::assertSame( substr( hash_hmac( 'sha256', self::TOKEN, self::KEY ), 0, 32 ), $stem );
+		self::assertMatchesRegularExpression( '/\A[0-9a-f]{32}\z/', $stem, 'the shape of a token, so every pattern on stored names holds' );
+		self::assertNotSame( self::TOKEN, $stem );
+		self::assertNotSame( $stem, GraphicStem::of( self::TOKEN, str_repeat( 'a', 64 ) ), 'another key, another name' );
+	}
+
+	public function test_a_file_of_the_token_is_named_by_the_stem_with_its_ending_kept(): void {
+		$stem = GraphicStem::of( self::TOKEN, self::KEY );
+		self::assertSame( $stem . '.png', GraphicStem::name( self::TOKEN . '.png', self::KEY ) );
+		self::assertSame( $stem . '-view.webp', GraphicStem::name( self::TOKEN . '-view.webp', self::KEY ) );
+		self::assertSame( $stem . '.print.7.jpg', GraphicStem::name( self::TOKEN . '.print.7.jpg', self::KEY ) );
+	}
+
+	public function test_a_name_that_is_no_graphics_file_is_kept_as_it_is(): void {
+		foreach ( array( 'index.php', '.htaccess', 'web.config', self::TOKEN . '.gif', self::TOKEN . '.png.php', 'x' . self::TOKEN . '.png', '' ) as $name ) {
+			self::assertSame( $name, GraphicStem::name( $name, self::KEY ), $name );
+		}
+	}
+}

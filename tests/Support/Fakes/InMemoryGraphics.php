@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicHeader;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicStem;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
@@ -26,6 +27,8 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicOrderEnds;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOrders;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOwners;
 use CreativeBranding\SkateboardBuilder\Port\GraphicPage;
+use CreativeBranding\SkateboardBuilder\Port\GraphicRecordNames;
+use CreativeBranding\SkateboardBuilder\Port\GraphicStems;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\UnreadGraphic;
@@ -35,12 +38,22 @@ use DateTimeImmutable;
  * Every graphic port in one object, so a test reads one state: the records by token, the files by name, the header
  * and the saved size the image editor answers, who is asking, the orders' completion and the settings.
  */
-final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicPrints, GraphicImages, GraphicOwners, GraphicOrders, GraphicOrderEnds, GraphicTerms, GraphicDecks {
+final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, GraphicFiles, GraphicPrints, GraphicStems, GraphicImages, GraphicOwners, GraphicOrders, GraphicOrderEnds, GraphicTerms, GraphicDecks {
 
 	/**
 	 * The pixels GD's memory has room for, or null for none held (D-2238).
 	 */
 	public ?int $room = null;
+
+	/**
+	 * The site's key that stored names are made with, or null for none (D-2700).
+	 */
+	public ?string $nameKey = 'abababababababababababababababababababababababababababababababab';
+
+	/**
+	 * How many records' tokens were read.
+	 */
+	public int $tokenReads = 0;
 
 	/**
 	 * How many times the limits were read with GD's room, which works the memory out (PERF-5).
@@ -255,6 +268,17 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicPrint
 
 	public function remove( string $token ): void {
 		unset( $this->records[ $token ] );
+	}
+
+	public function tokens(): iterable {
+		foreach ( array_keys( $this->records ) as $token ) {
+			++$this->tokenReads;
+			yield (string) $token;
+		}
+	}
+
+	public function stem( string $token ): ?string {
+		return null === $this->nameKey ? null : GraphicStem::of( $token, $this->nameKey );
 	}
 
 	public function path( string $file ): ?string {

@@ -1,0 +1,55 @@
+<?php
+/**
+ * The site's key that graphics' stored names are made with.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Support;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * `cbuild_graphic_name_key`: 32 random bytes, as 64 hexadecimal digits, made once by the update or activation, under the
+ * migrations' lock, and autoloaded, as every read of a graphic's file needs it (A4's audit, Routes F7, D-2700). Stored
+ * rather than taken from WordPress's salts: a salt is changed by security plugins and after a breach, and a change
+ * would leave every file under a name nothing finds; this key changes only when it is not there. It is a secret, never
+ * shown or sent, and holds nothing of anyone's; uninstall deletes it with the plugin's other options.
+ *
+ * @since 1.10.0
+ */
+final class GraphicNameKey {
+
+	/**
+	 * The option.
+	 *
+	 * @since 1.10.0
+	 */
+	public const OPTION = 'cbuild_graphic_name_key';
+
+	/**
+	 * The key, or null where there is none, or the option holds something that is not a key.
+	 *
+	 * @since 1.10.0
+	 */
+	public static function current(): ?string {
+		$key = get_option( self::OPTION );
+		return is_string( $key ) && 1 === preg_match( '/\A[0-9a-f]{64}\z/', $key ) ? $key : null;
+	}
+
+	/**
+	 * Make the key where there is none. One that is there is kept, since files are named by it; a value that is no key
+	 * named none, and is replaced.
+	 *
+	 * @since 1.10.0
+	 */
+	public static function ensure(): void {
+		if ( null === self::current() ) {
+			update_option( self::OPTION, bin2hex( random_bytes( 32 ) ), true );
+		}
+	}
+}

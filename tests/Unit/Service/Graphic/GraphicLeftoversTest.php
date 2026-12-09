@@ -157,6 +157,53 @@ final class GraphicLeftoversTest extends TestCase {
 		self::assertCount( 5, $this->graphics->files, 'the rest the next day' );
 	}
 
+	// A4's audit, Routes F7 (D-2700): from 1.10.0 a file is stored under its token's stem, which no record names. The
+	// sweep keeps a stem-named file whose stem is a record's, deletes one whose is no record's, and stops reading the
+	// records once every name is found.
+	public function test_the_sweep_matches_a_stored_name_to_its_records_stem(): void {
+		$now  = $this->clock->timestamp();
+		$held = str_repeat( 'b1', 16 );
+		$this->file( 'aa', $now, true );
+		$this->file( 'b1', $now, true );
+		$this->file( 'cc', $now, true );
+		$stem = (string) $this->graphics->stem( $held );
+		$gone = (string) $this->graphics->stem( str_repeat( 'd1', 16 ) );
+		unset( $this->graphics->files[ $this->fileOf( 'b1' ) ] );
+		$this->graphics->files[ $stem . '.png' ]         = 'bytes';
+		$this->graphics->files[ $stem . '.print.7.png' ] = 'print';
+		$this->graphics->files[ $gone . '.png' ]         = 'bytes';
+		foreach ( array_keys( $this->graphics->files ) as $name ) {
+			$this->graphics->written[ $name ] = $now - 8 * self::DAY;
+		}
+		self::assertSame( 1, $this->leftovers->sweep( $now - 7 * self::DAY ) );
+		self::assertArrayNotHasKey( $gone . '.png', $this->graphics->files, 'no record\'s' );
+		self::assertArrayHasKey( $stem . '.png', $this->graphics->files, 'its record holds it' );
+		self::assertArrayHasKey( $stem . '.print.7.png', $this->graphics->files, 'and its print file' );
+		self::assertCount( 4, $this->graphics->files );
+		self::assertSame( 3, $this->graphics->tokenReads, 'every record read, for the name no record\'s' );
+		unset( $this->graphics->files[ $gone . '.png' ] );
+		$this->graphics->tokenReads = 0;
+		self::assertSame( 0, $this->leftovers->sweep( $now - 7 * self::DAY ) );
+		self::assertSame( 2, $this->graphics->tokenReads, 'no record read past the one whose stem was the last name' );
+	}
+
+	public function test_the_sweep_reads_no_record_where_every_file_is_named_by_a_records_token(): void {
+		$now = $this->clock->timestamp();
+		$this->file( 'aa', $now - 8 * self::DAY, true );
+		self::assertSame( 0, $this->leftovers->sweep( $now ) );
+		self::assertSame( 0, $this->graphics->tokenReads );
+	}
+
+	// With no key no name can be said to be no record's stem, so every file no record names by token stays.
+	public function test_the_sweep_keeps_every_file_where_the_site_has_no_key(): void {
+		$now = $this->clock->timestamp();
+		$this->file( 'aa', $now - 8 * self::DAY );
+		$this->file( 'bb', $now - 8 * self::DAY, true );
+		$this->graphics->nameKey = null;
+		self::assertSame( 0, $this->leftovers->sweep( $now ) );
+		self::assertCount( 2, $this->graphics->files );
+	}
+
 	public function test_the_days_run_sweeps_from_the_shops_retention_and_a_later_run_does_not(): void {
 		$purge                    = new GraphicPurge( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, $this->logger ), $this->clock, new FakeQueue(), $this->leftovers, $this->logger );
 		$this->graphics->settings = array( 'graphic_unordered_days' => 2 );

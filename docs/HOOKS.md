@@ -378,6 +378,7 @@ In the option `cbuild_settings`. [SETTINGS.md](SETTINGS.md) has each key's defau
 | `cbuild_picture_failed` | 1.7.0 | Why the last composed picture could not be drawn, one of `PictureFiles`' reasons (`draw_failed`, `layer_unreadable` and the others), until a job draws its pictures; Site Health's pictures test reports it meanwhile (S12-2, D-1108). Not autoloaded. Read it, never write it. |
 | `cbuild_picture_bytes` | 1.7.0 | How many bytes the composed pictures' folder holds, as the last prune counted it and each picture drawn since added to it. A job that draws a build's pictures prunes the folder first only when this is at the 200 MB cap, or not yet counted (S12-11, D-1777). Not autoloaded. Read it, never write it. |
 | `cbuild_check_fresh` | 1.5.0 | `1` while nothing a finding reads changed since the Catalogue check's last run, `0` after: the screen then says its findings may be out of date (D-790). Autoloaded. Read it, never write it. |
+| `cbuild_graphic_name_key` | 1.10.0 | The site's secret key shoppers' graphics' stored names are made with: 64 hexadecimal digits, made once by the update or activation. A graphic uploaded from 1.10.0 is stored under the first 32 hexadecimal digits of its token's HMAC-SHA256 under it, so the token names no file (D-2700). Autoloaded. Read it, never write it: a changed or deleted key leaves every graphic uploaded under the old one where nothing finds it. |
 
 ### User options
 

@@ -9,12 +9,15 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicStem;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintFile;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicPrints;
+use CreativeBranding\SkateboardBuilder\Port\GraphicStems;
 use DirectoryIterator;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
+use CreativeBranding\SkateboardBuilder\Support\GraphicNameKey;
 use CreativeBranding\SkateboardBuilder\Support\LocalDisk;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 
@@ -26,12 +29,15 @@ if ( ! defined( 'ABSPATH' ) ) {
  * `wp-content/uploads/creative-skateboard-builder/graphics/` (spec: Your own graphic, Storage). Before a file is
  * written there, the folder gets an empty `index.php`, so it is never listed, and the rules that refuse every direct
  * request: `.htaccess` for Apache (2.4's `Require` and 2.2's `Deny`) and `web.config` for IIS. A server that reads
- * neither, as nginx, still never lists the folder, and each name is 128 random bits (D-2102). WordPress's direct
+ * neither, as nginx, still never lists the folder, and each name is 128 bits no one outside the site can make (D-2102).
+ * From 1.10.0 a file is written under its token's stem, keyed by the site's secret, not its token, which the graphic's
+ * address and a log carry; a file written before keeps its token's name until it expires, and every read and delete
+ * finds either (A4's audit, Routes F7, D-2700; Zach, 9 Dec). Callers name files by token alone. WordPress's direct
  * filesystem is used, whatever the site's method: the folder is the web server's own uploads, as the pictures' are.
  *
  * @since 1.9.0
  */
-final class GraphicFolder implements GraphicFiles, GraphicPrints {
+final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 
 	/**
 	 * The rules each server reads, by file.
@@ -70,7 +76,8 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints {
 				return null;
 			}
 		}
-		return $folder . '/' . $file;
+		// A file that is there is written in place, by whichever name; a new one goes under its stem.
+		return self::at( $file ) ?? $folder . '/' . self::stored( $file );
 	}
 
 	/**
@@ -128,15 +135,20 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints {
 	 * @param string $file The file's name.
 	 */
 	public function delete( string $file ): bool {
-		$path = self::at( $file );
-		if ( null === $path ) {
-			return true;
+		$gone = true;
+		// By both names: a file written before 1.10.0 has its token's (D-2700).
+		foreach ( self::names( $file ) as $name ) {
+			$path = self::one( $name );
+			if ( null === $path ) {
+				continue;
+			}
+			// wp_delete_file() says whether it deleted only from WordPress 6.7, and a filter may stop it, so the file is
+			// looked for again, past PHP's record of what was there.
+			wp_delete_file( $path );
+			clearstatcache( true, $path );
+			$gone = ! is_file( $path ) && $gone;
 		}
-		// wp_delete_file() says whether it deleted only from WordPress 6.7, and a filter may stop it, so the file is looked
-		// for again, past PHP's record of what was there.
-		wp_delete_file( $path );
-		clearstatcache( true, $path );
-		return ! is_file( $path );
+		return $gone;
 	}
 
 	/**
@@ -177,23 +189,79 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints {
 		if ( null === $folder || ! GraphicToken::is( $token ) ) {
 			return array();
 		}
-		// The token is 32 hexadecimal characters, so the pattern has nothing glob() reads but its own `*`.
-		$found = glob( $folder . '/' . $token . '.print.*' );
-		$names = array_map( 'basename', false === $found ? array() : $found );
-		return array_values( array_filter( $names, static fn( string $name ): bool => PrintFile::of( $name ) === $token ) );
+		$names = array();
+		// Under the stem, or the token where the graphic was uploaded before 1.10.0 (D-2700); named by the token either way.
+		foreach ( array_unique( array( $this->stem( $token ) ?? $token, $token ) ) as $prefix ) {
+			// The prefix is 32 hexadecimal characters, so the pattern has nothing glob() reads but its own `*`.
+			$found = glob( $folder . '/' . $prefix . '.print.*' );
+			foreach ( array_map( 'basename', false === $found ? array() : $found ) as $name ) {
+				if ( PrintFile::of( $name ) === $prefix ) {
+					$names[] = $token . substr( $name, 32 );
+				}
+			}
+		}
+		return array_values( array_unique( $names ) );
 	}
 
 	/**
-	 * A file of the folder that is there, or null. A name with a path in it is no file of the folder's.
+	 * {@inheritDoc}
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param string $token The graphic's token.
+	 */
+	public function stem( string $token ): ?string {
+		$key = GraphicNameKey::current();
+		return null === $key || ! GraphicToken::is( $token ) ? null : GraphicStem::of( $token, $key );
+	}
+
+	/**
+	 * A file of the folder that is there, under its stem or its own name, or null.
 	 *
 	 * @param string $file The file's name.
 	 */
 	private static function at( string $file ): ?string {
+		foreach ( self::names( $file ) as $name ) {
+			$path = self::one( $name );
+			if ( null !== $path ) {
+				return $path;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * A file of the folder by exactly this name that is there, or null. A name with a path in it is no file of the
+	 * folder's.
+	 *
+	 * @param string $name The name.
+	 */
+	private static function one( string $name ): ?string {
 		$folder = self::folder();
-		if ( null === $folder || basename( $file ) !== $file || ! is_file( $folder . '/' . $file ) ) {
+		if ( null === $folder || basename( $name ) !== $name || ! is_file( $folder . '/' . $name ) ) {
 			return null;
 		}
-		return $folder . '/' . $file;
+		return $folder . '/' . $name;
+	}
+
+	/**
+	 * The names a file may be stored under: its stem's first, then its own.
+	 *
+	 * @param string $file The file's name.
+	 * @return list<string>
+	 */
+	private static function names( string $file ): array {
+		return array_values( array_unique( array( self::stored( $file ), $file ) ) );
+	}
+
+	/**
+	 * The name a file is written under from 1.10.0: by its token's stem, where the site has its key.
+	 *
+	 * @param string $file The file's name.
+	 */
+	private static function stored( string $file ): string {
+		$key = GraphicNameKey::current();
+		return null === $key ? $file : GraphicStem::name( $file, $key );
 	}
 
 	/**

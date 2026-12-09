@@ -26,6 +26,7 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\ServesGraphics;
+use CreativeBranding\SkateboardBuilder\Tests\Support\StoredGraphics;
 use WP_Image_Editor_GD;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -37,6 +38,7 @@ use WP_REST_Response;
 final class GraphicDisplayTest extends CartTestCase {
 
 	use PlacesGraphics;
+	use StoredGraphics;
 	use ServesGraphics;
 
 	/** The visitor's session token. */
@@ -89,7 +91,7 @@ final class GraphicDisplayTest extends CartTestCase {
 	// 1,600 px on its longest side, whose bytes are a small part of the print file's.
 	public function test_the_builder_shows_a_small_webp_copy_and_keeps_the_full_file_for_print(): void {
 		$graphic = $this->uploaded( $this->photo( 5000, 4000 ) );
-		$copy    = self::folder() . '/' . $graphic->token . '-view.webp';
+		$copy    = self::stored( $graphic->token . '-view.webp' );
 		self::assertFileExists( $copy );
 		$size = wp_getimagesize( $copy );
 		self::assertIsArray( $size );
@@ -110,7 +112,7 @@ final class GraphicDisplayTest extends CartTestCase {
 	// PERF-3 (D-2297): the copy goes with the print file, however the graphic is deleted.
 	public function test_the_copy_is_deleted_with_the_graphic(): void {
 		$graphic = $this->uploaded( $this->photo( 400, 300 ) );
-		self::assertSame( array( $graphic->token . '-view.webp', $graphic->fileName() ), self::kept() );
+		self::assertSame( array( basename( self::stored( $graphic->token . '-view.webp' ) ), basename( self::stored( $graphic->fileName() ) ) ), self::kept() );
 		$this->service( GraphicRemoval::class )->remove( $graphic );
 		self::assertSame( array(), self::kept() );
 	}
@@ -187,14 +189,14 @@ final class GraphicDisplayTest extends CartTestCase {
 	// COH-B5-7 (D-2299): an upload leaves no file in the folder but its print file and its copy.
 	public function test_an_upload_leaves_only_its_two_files(): void {
 		$graphic = $this->uploaded( $this->photo( 600, 400 ) );
-		self::assertSame( array( $graphic->token . '-view.webp', $graphic->fileName() ), self::kept() );
+		self::assertSame( array( basename( self::stored( $graphic->token . '-view.webp' ) ), basename( self::stored( $graphic->fileName() ) ) ), self::kept() );
 	}
 
 	// PERF-9 (D-2301): a graphic is sent past any output buffer a host or a plugin opened, so it is never held whole
 	// in PHP's memory on its way out.
 	public function test_a_graphic_is_sent_past_an_open_output_buffer(): void {
 		$graphic = $this->uploaded( $this->noise( 2600, 2000, 100 ) );
-		$size    = (int) filesize( self::folder() . '/' . $graphic->fileName() );
+		$size    = (int) filesize( self::stored( $graphic->fileName() ) );
 		self::assertGreaterThan( 4000000, $size );
 		$read = $this->read( $graphic->token, false );
 		// The test's capture, and above it a plugin's buffer opened around the answer, with no limit.
@@ -328,12 +330,6 @@ final class GraphicDisplayTest extends CartTestCase {
 		return $response;
 	}
 
-	/**
-	 * The graphics' folder.
-	 */
-	private static function folder(): string {
-		return wp_get_upload_dir()['basedir'] . '/' . Options::UPLOADS_FOLDER . '/' . GraphicKeys::FOLDER;
-	}
 
 	/**
 	 * The graphics' files in the folder, by name, its rules left out.

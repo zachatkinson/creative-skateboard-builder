@@ -32,6 +32,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicKit;
 use CreativeBranding\SkateboardBuilder\Tests\Support\InOneWindow;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\ServesGraphics;
+use CreativeBranding\SkateboardBuilder\Tests\Support\StoredGraphics;
 use WP_REST_Request;
 use WP_REST_Response;
 
@@ -43,6 +44,7 @@ use WP_REST_Response;
 final class GraphicRouteTest extends IntegrationTestCase {
 
 	use GraphicKit;
+	use StoredGraphics;
 	use ServesGraphics;
 	use InOneWindow;
 
@@ -148,13 +150,13 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		foreach ( array( 'payload.png' => 'cbuild-payload', 'polyglot.jpg' => 'cbuild-polyglot', 'exif.jpg' => 'cbuild-camera-secret' ) as $file => $hidden ) {
 			$taken = $this->upload( $this->copy( $file ) );
 			self::assertSame( 201, $taken->get_status(), $file );
-			$saved = (string) file_get_contents( self::folder() . '/' . $taken->get_data()['token'] . '.' . pathinfo( $file, PATHINFO_EXTENSION ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- The saved file, read back.
+			$saved = (string) file_get_contents( self::stored( $taken->get_data()['token'] . '.' . pathinfo( $file, PATHINFO_EXTENSION ) ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- The saved file, read back.
 			self::assertStringNotContainsString( $hidden, $saved, $file . ' kept what it hid' );
 			self::assertStringNotContainsString( '<?php', $saved, $file );
 			self::assertSame( array( 40, 30 ), array( $taken->get_data()['width'], $taken->get_data()['height'] ), $file );
 		}
 		$exif = $this->upload( $this->copy( 'exif.jpg' ) )->get_data();
-		self::assertStringNotContainsString( 'Exif', (string) file_get_contents( self::folder() . '/' . $exif['token'] . '.jpg' ), 'no Exif segment is left' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- The saved file, read back.
+		self::assertStringNotContainsString( 'Exif', (string) file_get_contents( self::stored( $exif['token'] . '.jpg' ) ), 'no Exif segment is left' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- The saved file, read back.
 	}
 
 	// Spec review S4 (D-2237): a Display P3 photo of rgb(180, 120, 80) is turned to sRGB through its profile under
@@ -171,7 +173,7 @@ final class GraphicRouteTest extends IntegrationTestCase {
 			$taken = $this->upload( $this->copy( 'p3.png' ) );
 			remove_filter( 'wp_image_editors', $only );
 			self::assertSame( 201, $taken->get_status(), $editor );
-			$saved = self::folder() . '/' . $taken->get_data()['token'] . '.png';
+			$saved = self::stored( $taken->get_data()['token'] . '.png' );
 			self::assertStringNotContainsString( 'iCCP', (string) file_get_contents( $saved ), $editor . ' kept a profile' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- The saved file, read back.
 			$image = imagecreatefrompng( $saved );
 			self::assertNotFalse( $image );
@@ -192,7 +194,7 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		$taken = $this->upload( $this->copy( 'cmyk.jpg' ) );
 		remove_filter( 'wp_image_editors', $only );
 		self::assertSame( 201, $taken->get_status() );
-		$saved = self::folder() . '/' . $taken->get_data()['token'] . '.jpg';
+		$saved = self::stored( $taken->get_data()['token'] . '.jpg' );
 		$size  = getimagesize( $saved );
 		self::assertIsArray( $size );
 		self::assertSame( 3, $size['channels'] ?? null, 'sRGB, not CMYK' );
@@ -229,8 +231,11 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		self::assertSame( 201, $taken->get_status() );
 		$token = (string) $taken->get_data()['token'];
 		self::assertMatchesRegularExpression( '/\A[0-9a-f]{32}\z/', $token );
-		self::assertFileExists( self::folder() . '/' . $token . '.png' );
-		self::assertSame( array( '.htaccess', $token . '-view.webp', $token . '.png', 'index.php', 'web.config' ), self::files() );
+		self::assertFileExists( self::stored( $token . '.png' ) );
+		$stem  = substr( basename( self::stored( $token . '.png' ) ), 0, 32 );
+		$files = array( '.htaccess', $stem . '-view.webp', $stem . '.png', 'index.php', 'web.config' );
+		sort( $files );
+		self::assertSame( $files, self::files() );
 	}
 
 	public function test_the_folder_refuses_the_web_on_apache_and_iis(): void {
@@ -274,7 +279,7 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		self::assertSame( 403, $this->ask( 'DELETE', $token, '' )->get_status(), 'no nonce' );
 		self::assertSame( 204, $this->ask( 'DELETE', $token )->get_status() );
 		self::assertSame( 404, $this->ask( 'GET', $token )->get_status() );
-		self::assertFileDoesNotExist( self::folder() . '/' . $token . '.png' );
+		self::assertFileDoesNotExist( self::stored( $token . '.png' ) );
 		self::assertSame( 0, self::records() );
 	}
 
@@ -296,7 +301,7 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		foreach ( array_slice( $tokens, 1 ) as $kept ) {
 			self::assertSame( 200, $this->ask( 'GET', $kept )->get_status() );
 		}
-		self::assertFileDoesNotExist( self::folder() . '/' . $tokens[0] . '.png' );
+		self::assertFileDoesNotExist( self::stored( $tokens[0] . '.png' ) );
 	}
 
 	// Audit #12 (D-2230): with PHP's own record, a file the request's record names that PHP did not receive is no file.
@@ -649,12 +654,6 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		return $response;
 	}
 
-	/**
-	 * The graphics' folder.
-	 */
-	private static function folder(): string {
-		return wp_get_upload_dir()['basedir'] . '/' . Options::UPLOADS_FOLDER . '/' . GraphicKeys::FOLDER;
-	}
 
 	/**
 	 * The folder's files, by name.

@@ -27,7 +27,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * type (`forget()`, on `before_delete_post`; the network's must-use file does the same where the plugin is not loaded),
  * and the daily retention deletes any file of the folder that has no record and is older than the retention for a
  * graphic no order holds (`sweep()`), for a delete that failed or came before either was there (audit SEC-3, UPD-4,
- * D-2272).
+ * D-2272). A file is named by its token, or from 1.10.0 by its token's stem, and either is matched to its record
+ * (D-2700).
  *
  * @since 1.9.0
  */
@@ -79,9 +80,12 @@ final class GraphicLeftovers {
 			}
 		}
 		$recorded = $this->store->recorded( array_values( $tokens ) );
-		$deleted  = 0;
-		foreach ( $tokens as $name => $token ) {
-			if ( ! in_array( $token, $recorded, true ) && $this->deleted( $name ) ) {
+		$left     = array_filter( $tokens, static fn( string $token ): bool => ! in_array( $token, $recorded, true ) );
+		// From 1.10.0 a file is named by its token's stem, which no record names: those that are a record's stay (D-2700).
+		$stems   = GraphicStemsFound::of( $this->store, $this->files, array_values( array_unique( $left ) ) );
+		$deleted = 0;
+		foreach ( $left as $name => $prefix ) {
+			if ( ! in_array( $prefix, $stems, true ) && $this->deleted( $name ) ) {
 				++$deleted;
 			}
 		}

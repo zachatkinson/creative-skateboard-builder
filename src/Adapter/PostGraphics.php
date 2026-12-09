@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Time\Moment;
 use CreativeBranding\SkateboardBuilder\Port\GraphicNotKept;
 use CreativeBranding\SkateboardBuilder\Port\GraphicPage;
+use CreativeBranding\SkateboardBuilder\Port\GraphicRecordNames;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\UnreadGraphic;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -36,7 +37,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.9.0
  */
-final class PostGraphics implements GraphicStore {
+final class PostGraphics implements GraphicStore, GraphicRecordNames {
 
 	/**
 	 * The most graphics one owner's list reads.
@@ -231,6 +232,17 @@ final class PostGraphics implements GraphicStore {
 		foreach ( $this->posts( array( 'name' => $token ) ) as $post ) {
 			wp_delete_post( $post->ID, true );
 		}
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.10.0
+	 *
+	 * @return iterable<string>
+	 */
+	public function tokens(): iterable {
+		return GraphicPosts::names();
 	}
 
 	/**

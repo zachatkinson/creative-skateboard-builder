@@ -59,13 +59,21 @@ add_action(
 			return;
 		}
 		$folder = $uploads['basedir'] . '/creative-skateboard-builder/graphics/';
-		foreach ( array( '.jpg', '-view.webp', '-view.jpg', '.png', '-view.png' ) as $ending ) {
-			wp_delete_file( $folder . $post->post_name . $ending );
+		// By its token, as before 1.10.0, and by its stem under the site's key, as from 1.10.0.
+		$names = array( $post->post_name );
+		$key   = get_option( 'cbuild_graphic_name_key' );
+		if ( is_string( $key ) && 1 === preg_match( '/\A[0-9a-f]{64}\z/', $key ) ) {
+			$names[] = substr( hash_hmac( 'sha256', $post->post_name, $key ), 0, 32 );
 		}
-		// Each order line's print file, named by its line as well.
-		foreach ( (array) glob( $folder . $post->post_name . '.print.*' ) as $printed ) {
-			if ( is_string( $printed ) && 1 === preg_match( '/\A[0-9a-f]{32}\.print\.[1-9][0-9]{0,19}\.(?:png|jpg)\z/', basename( $printed ) ) ) {
-				wp_delete_file( $printed );
+		foreach ( $names as $name ) {
+			foreach ( array( '.jpg', '-view.webp', '-view.jpg', '.png', '-view.png' ) as $ending ) {
+				wp_delete_file( $folder . $name . $ending );
+			}
+			// Each order line's print file, named by its line as well.
+			foreach ( (array) glob( $folder . $name . '.print.*' ) as $printed ) {
+				if ( is_string( $printed ) && 1 === preg_match( '/\A[0-9a-f]{32}\.print\.[1-9][0-9]{0,19}\.(?:png|jpg)\z/', basename( $printed ) ) ) {
+					wp_delete_file( $printed );
+				}
 			}
 		}
 	},
