@@ -317,6 +317,14 @@ export interface CbuildState {
 	 */
 	more: number | null;
 	/**
+	 * From 1.10.0: the price of the current step's dearest part, offered or hidden, listed or not, as the shop writes it; empty on the review. It bounds the room a pick's answer may need (D-2781).
+	 */
+	dearest: string;
+	/**
+	 * From 1.10.0: how many parts the current step holds, offered and hidden, listed or not; 0 on the review. A step that holds one part keeps no room for swaps (D-2781).
+	 */
+	step_parts: number;
+	/**
 	 * The picks sent that were not taken.
 	 */
 	refused: Problem[];

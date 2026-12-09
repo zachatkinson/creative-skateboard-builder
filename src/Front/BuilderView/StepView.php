@@ -79,7 +79,7 @@ final class StepView {
 			'leave'     => self::leave( $state, Cast::bool( $step['required'] ?? null ), $counted, Cast::map( $lines[ $slot ] ?? null ) ),
 			// The words a pick's answer can bring to the cards, kept unseen from the press to the next (#228, D-2616), as
 			// custom properties the lists hold once (D-2781).
-			'room'      => array( 'style' => StepRoom::of( $options, Cast::str( $answer['dearest'] ?? null ), Cast::int( $answer['parts'] ?? null ) ) ),
+			'room'      => array( 'style' => StepRoom::of( $options, Cast::str( $answer['dearest'] ?? null ), Cast::int( $answer['step_parts'] ?? null ) ) ),
 		) + self::moves( $state, $link, $url, $steps, $about, isset( $counted[ $slot ] ) ) + array(
 			'stepName' => BuildLink::PARAM . '[step]',
 		);
