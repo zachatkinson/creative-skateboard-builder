@@ -106,11 +106,12 @@ export const cardActions = {
  * matches. Chromium restyles an element whose CSS animation still matches, though it has ended, as its own each time
  * the cards are restyled, which a press's focus and its pick both do (#268, D-2472). The next pick marks it again.
  *
- * @param event The animation's end or cancel, from anywhere in the builder.
+ * @param event The animation's end or cancel, from anywhere in the builder, heard on the builder's own element.
  */
 export function settled( event: AnimationEvent ): void {
 	if ( 'cbuild-settle' === event.animationName ) {
-		root?.removeAttribute( 'data-picked' );
+		// Heard only on the builder's own element (builder-callbacks.ts).
+		( event.currentTarget as Element ).removeAttribute( 'data-picked' );
 	}
 }
 
