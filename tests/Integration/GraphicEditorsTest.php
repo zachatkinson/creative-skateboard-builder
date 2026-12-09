@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 use CreativeBranding\SkateboardBuilder\Adapter\WpGdRoom;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\OwnGdEditor;
 use WP_Image_Editor_GD;
 
 /**
@@ -39,6 +40,27 @@ final class GraphicEditorsTest extends IntegrationTestCase {
 			self::assertLessThan( 8000000, $room );
 			// The same room the deck step's limits hold, read a moment later: PHP's memory may have taken one more 2 MB chunk.
 			self::assertEqualsWithDelta( $room, $this->service( GraphicTerms::class )->limits()->memory, intdiv( 2097152, 9 ) );
+		} finally {
+			ini_set( 'memory_limit', $before ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- Restored.
+			remove_filter( 'image_memory_limit', $given );
+			remove_filter( 'wp_image_editors', $editors );
+		}
+	}
+
+	// #294 (D-2730): a plugin's own GD editor in the place of WordPress's, as Interim Fixes for WP Core's is on the demo,
+	// saves as WordPress's GD, so the room is still GD's and the deck step and Site Health's note still hold it.
+	public function test_a_plugins_gd_editor_in_the_place_of_wordpresss_keeps_gds_room(): void {
+		$editors = static fn(): array => array( OwnGdEditor::class );
+		$given   = static fn(): string => '64M';
+		$before  = (string) ini_get( 'memory_limit' );
+		add_filter( 'wp_image_editors', $editors );
+		add_filter( 'image_memory_limit', $given );
+		ini_set( 'memory_limit', (string) ( memory_get_usage( true ) + 64 * 1048576 ) ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- The request's memory, held for the test.
+		try {
+			self::assertSame( OwnGdEditor::class, _wp_image_editor_choose( array( 'mime_type' => 'image/png' ) ), 'the plugin\'s editor alone' );
+			$room = WpGdRoom::pixels();
+			self::assertNotNull( $room, 'it saves as GD, so GD\'s room holds' );
+			self::assertLessThan( 8000000, $room );
 		} finally {
 			ini_set( 'memory_limit', $before ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- Restored.
 			remove_filter( 'image_memory_limit', $given );

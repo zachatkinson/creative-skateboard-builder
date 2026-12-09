@@ -41,6 +41,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
 use DomainException;
 use CreativeBranding\SkateboardBuilder\Adapter\FolderDiskSpace;
 use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
+use CreativeBranding\SkateboardBuilder\Words\EditorWords;
 use CreativeBranding\SkateboardBuilder\Words\SpaceWords;
 
 /**
@@ -278,6 +279,18 @@ final class GraphicEditorTest extends CartTestCase {
 		self::assertCount( 1, get_posts( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ), 'the set-up graphic alone' );
 		$_GET[ GraphicView::SAID ] = 'cbuild_graphic_space';
 		self::assertSame( SpaceWords::refused(), $this->editor( $this->parts['deck'] )['said'] );
+	}
+
+	// #294 (D-2731): without the script too, a site with no editor that saves the type sends the shopper back told the
+	// shop can't take the graphic, not to try again later.
+	public function test_a_plain_upload_no_editor_can_save_comes_back_saying_the_shop_cant_take_it(): void {
+		add_filter( 'wp_image_editors', '__return_empty_array' );
+		$back = home_url( '/build/' );
+		$this->send( $back, array( 'cbuild_graphic_ask' => 'upload' ), LayerFiles::draw( 255, 960, false ) );
+		self::assertSame( add_query_arg( GraphicView::SAID, 'cbuild_graphic_no_editor', $back ) . '#cbuild-graphic', $this->sent() );
+		self::assertNull( WC()->session->get( GraphicKeys::PLACED ) );
+		$_GET[ GraphicView::SAID ] = 'cbuild_graphic_no_editor';
+		self::assertSame( EditorWords::refused(), $this->editor( $this->parts['deck'] )['said'] );
 	}
 
 	public function test_a_plain_upload_for_a_kit_whose_switch_is_off_is_refused_and_keeps_nothing(): void {

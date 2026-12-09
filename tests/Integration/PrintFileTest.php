@@ -19,6 +19,8 @@ use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\OwnGdEditor;
+use CreativeBranding\SkateboardBuilder\Tests\Support\OwnImagickEditor;
 use DateTimeImmutable;
 use Imagick;
 use WC_Order;
@@ -194,6 +196,34 @@ final class PrintFileTest extends IntegrationTestCase {
 		self::assertNull( $this->service( GraphicApproval::class )->again( $this->order->get_id(), $this->item ) );
 		$this->make_due_files();
 		self::assertSame( self::TOKEN . '.print.' . $this->item . '.png', $this->line()->get_meta( GraphicLineKeys::PRINT, true ), 'GD drew it' );
+	}
+
+	// #294 (D-2730): an image plugin's own editor in the place of WordPress's is the library it extends, for the print
+	// file as for the upload: ImageMagick held to a width too small fails under the plugin's Imagick, and GD draws under
+	// the plugin's GD.
+	public function test_a_plugins_editor_in_the_place_of_wordpresss_draws_with_the_library_it_extends(): void {
+		$width           = Imagick::getResourceLimit( Imagick::RESOURCETYPE_WIDTH );
+		$this->restore[] = static fn(): bool => Imagick::setResourceLimit( Imagick::RESOURCETYPE_WIDTH, $width );
+		Imagick::setResourceLimit( Imagick::RESOURCETYPE_WIDTH, 10 );
+		$this->only( OwnImagickEditor::class );
+		$this->approve();
+		$this->make_due_files();
+		self::assertSame( '', $this->line()->get_meta( GraphicLineKeys::PRINT, true ), 'the plugin\'s Imagick is ImageMagick' );
+		$this->only( OwnGdEditor::class );
+		self::assertNull( $this->service( GraphicApproval::class )->again( $this->order->get_id(), $this->item ) );
+		$this->make_due_files();
+		self::assertSame( self::TOKEN . '.print.' . $this->item . '.png', $this->line()->get_meta( GraphicLineKeys::PRINT, true ), 'the plugin\'s GD drew it' );
+	}
+
+	/**
+	 * Offer one editor alone, in place of any offered before, till the test ends.
+	 *
+	 * @param string $editor The editor's class.
+	 */
+	private function only( string $editor ): void {
+		$offered         = static fn(): array => array( $editor );
+		$this->restore[] = static fn(): bool => remove_filter( 'wp_image_editors', $offered );
+		add_filter( 'wp_image_editors', $offered );
 	}
 
 	public function test_a_waiting_line_or_a_graphic_gone_makes_no_file_and_says_so(): void {
