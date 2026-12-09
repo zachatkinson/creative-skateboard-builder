@@ -1064,6 +1064,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2495 · Your own graphic is on for new kits and in the shop default once A3 ships; existing kits stay off · 2026-12-09](#d-2495--your-own-graphic-is-on-for-new-kits-and-in-the-shop-default-once-a3-ships-existing-kits-stay-off--2026-12-09)
 - [D-2496 · A graphic staff refuse is deleted on the unordered clock, from the refusal · 2026-12-09](#d-2496--a-graphic-staff-refuse-is-deleted-on-the-unordered-clock-from-the-refusal--2026-12-09)
 - [D-2497 · A refusal refunds the deck's line alone, at its total and tax · 2026-12-09](#d-2497--a-refusal-refunds-the-decks-line-alone-at-its-total-and-tax--2026-12-09)
+- [D-2498 · The boot ceiling is 56 hookables built at boot · 2026-12-09](#d-2498--the-boot-ceiling-is-56-hookables-built-at-boot--2026-12-09)
+- [D-2499 · CLAUDE.md names fast-check among the TypeScript checks · 2026-12-09](#d-2499--claudemd-names-fast-check-among-the-typescript-checks--2026-12-09)
+- [D-2770 · A shop that sells no shopper's graphic sees its settings folded and no graphics checks in Site Health · 2026-12-09](#d-2770--a-shop-that-sells-no-shoppers-graphic-sees-its-settings-folded-and-no-graphics-checks-in-site-health--2026-12-09)
+- [D-2771 · A custom deck sold alone is a kit, walked and fixed in M20 · 2026-12-09](#d-2771--a-custom-deck-sold-alone-is-a-kit-walked-and-fixed-in-m20--2026-12-09)
 - [D-2500 · A3 merged onto 1.9.0: the members fixture from v1.9.0, the printing's keys on a list of their own, and 1.10.0's accessibility and benchmark sections opened · 2026-12-09](#d-2500--a3-merged-onto-190-the-members-fixture-from-v190-the-printings-keys-on-a-list-of-their-own-and-1100s-accessibility-and-benchmark-sections-opened--2026-12-09)
 - [D-2501 · A build sent with a deck that takes no graphic goes to the cart without one, as 1.9.0 holds nothing there · 2026-12-09](#d-2501--a-build-sent-with-a-deck-that-takes-no-graphic-goes-to-the-cart-without-one-as-190-holds-nothing-there--2026-12-09)
 - [D-2502 · The review's deck line and My builds show the shopper's graphic, not the deck's photo · 2026-12-09](#d-2502--the-reviews-deck-line-and-my-builds-show-the-shoppers-graphic-not-the-decks-photo--2026-12-09)
@@ -1514,8 +1518,15 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2693 · What WooCommerce said of a refund it did not make is noted for staff · 2026-12-09](#d-2693--what-woocommerce-said-of-a-refund-it-did-not-make-is-noted-for-staff--2026-12-09)
 - [D-2694 · A refusal's reason is chosen by a key and kept as the shop wrote it, or in English, and each reader translates it · 2026-12-09](#d-2694--a-refusals-reason-is-chosen-by-a-key-and-kept-as-the-shop-wrote-it-or-in-english-and-each-reader-translates-it--2026-12-09)
 - [D-2695 · The review box's checks, notices and download, as A4's audit asked · 2026-12-09](#d-2695--the-review-boxs-checks-notices-and-download-as-a4s-audit-asked--2026-12-09)
+- [D-2696 · The upload benchmark starts from a site as activation leaves it, so a one-off Action Scheduler group isn't counted as an upload's · 2026-12-09](#d-2696--the-upload-benchmark-starts-from-a-site-as-activation-leaves-it-so-a-one-off-action-scheduler-group-isnt-counted-as-an-uploads--2026-12-09)
+- [D-2720 · The landing's last step removes each lane's worktree once its work is on the pushed milestone branch · 2026-12-09](#d-2720--the-landings-last-step-removes-each-lanes-worktree-once-its-work-is-on-the-pushed-milestone-branch--2026-12-09)
+- [D-2721 · After the tag, tools/release-tidy.sh puts the main checkout on main and removes the worktrees the tag holds · 2026-12-09](#d-2721--after-the-tag-toolsrelease-tidysh-puts-the-main-checkout-on-main-and-removes-the-worktrees-the-tag-holds--2026-12-09)
+- [D-2722 · tools/tidy.sh --report lists what has built up, and deletes nothing · 2026-12-09](#d-2722--toolstidysh---report-lists-what-has-built-up-and-deletes-nothing--2026-12-09)
+- [D-2723 · Firefox's scratch homes go when the run ends, their macOS ACLs cleared, and worktree-done.sh clears a worktree's ACLs first · 2026-12-09](#d-2723--firefoxs-scratch-homes-go-when-the-run-ends-their-macos-acls-cleared-and-worktree-donesh-clears-a-worktrees-acls-first--2026-12-09)
+- [D-2724 · worktree-done.sh never deletes main or a detached worktree's missing branch, and release-tidy.sh removes the worktrees before it moves the main checkout · 2026-12-09](#d-2724--worktree-donesh-never-deletes-main-or-a-detached-worktrees-missing-branch-and-release-tidysh-removes-the-worktrees-before-it-moves-the-main-checkout--2026-12-09)
 - [D-2730 · An image editor that extends WordPress's GD or Imagick editor stands for it, for the upload, GD's room and the print file (#294) · 2026-12-09](#d-2730--an-image-editor-that-extends-wordpresss-gd-or-imagick-editor-stands-for-it-for-the-upload-gds-room-and-the-print-file-294--2026-12-09)
 - [D-2731 · Where no image editor saves a type, the shopper is told the shop can't take the graphic, and Site Health and the Build tab say so (#294) · 2026-12-09](#d-2731--where-no-image-editor-saves-a-type-the-shopper-is-told-the-shop-cant-take-the-graphic-and-site-health-and-the-build-tab-say-so-294--2026-12-09)
+- [D-2772 · With no source naming Ubuntu's archive, apt-mirror.sh writes Ubuntu's own sources · 2026-12-09](#d-2772--with-no-source-naming-ubuntus-archive-apt-mirrorsh-writes-ubuntus-own-sources--2026-12-09)
 
 ## The decisions
 
@@ -22086,6 +22097,38 @@ Zach chose on 9 December 2026 (AskUserQuestion): "Scale by runner (Recommended)"
 
 **Status:** Accepted.
 
+### D-2498 · The boot ceiling is 56 hookables built at boot · 2026-12-09
+
+**Context.** ContainerTest holds the number of hookables every scope builds at boot to a ceiling. 1.9.0 shipped it at 52. 1.10.0 raised it to 56 for four hookables: the deck's order line, the review box's hooks, the print file's job and the emails' hooks (D-2205, D-2207, D-2510). Their services are still built only on their first ask. Moving a ceiling is an owner's call.
+
+**Decision.** The ceiling is 56. Zach approved it on 9 December 2026. Services that run only on some screens, such as the disk's free space note in Site Health (D-2547), are still built lazily and don't count against it.
+
+**Status:** Accepted.
+
+### D-2499 · CLAUDE.md names fast-check among the TypeScript checks · 2026-12-09
+
+**Context.** fast-check was approved as a dev tool on 5 December 2026 and is used in Vitest's property tests on each TypeScript decoder of input the page doesn't control (D-2643). CLAUDE.md says to ask before adding a dev tool "these docs don't already name", and it didn't name fast-check.
+
+**Decision.** CLAUDE.md's `npm run check` line names fast-check's property tests as part of Vitest. Zach approved it on 9 December 2026.
+
+**Status:** Accepted.
+
+### D-2770 · A shop that sells no shopper's graphic sees its settings folded and no graphics checks in Site Health · 2026-12-09
+
+**Context.** A shopper's own graphic is optional in three layers, all opt-in: a deck takes one only when its "Takes your own graphic" box is ticked (D-2111), each kit has its switch, and the shop has a default (D-2492, D-2495). A shop that sells no custom decks still saw the "Shoppers' own graphics" and printing settings, and Site Health's graphics checks (memory, the disk's free space, and from #297 the site's count). To that shop they're clutter, and a warning about a feature it doesn't use is worse. Zach asked whether shops that don't offer custom decks are handled, 9 December 2026, and approved this as best practice.
+
+**Decision.** While no deck takes a graphic and no graphic is stored, those settings cards stay folded with one line saying no deck takes a shopper's graphic yet, and Site Health leaves out the graphics checks. Everything returns once a deck is ticked or a graphic exists. The settings are still saved and still reachable. This is progressive disclosure: show a feature's settings and checks when the shop uses it, as WooCommerce does with settings that depend on another feature. Built in M20's Cowork lane beside #297, which touches the same card and Site Health.
+
+**Status:** Accepted.
+
+### D-2771 · A custom deck sold alone is a kit, walked and fixed in M20 · 2026-12-09
+
+**Context.** Zach asked how a shopper who wants only a custom deck, not a complete board, is served, 9 December 2026. A kit already says which slots are required (SPEC "Adds a kit product type"). A kit with a deck slot alone, or with the deck required and the rest optional, sells a deck by itself, and a deck-alone build is covered in the picture, the state, the workshop's words and the fit engine. Nothing had taken the custom-deck flow through such a kit end to end.
+
+**Decision.** M20's walkthrough and its fixture take both kit shapes through upload, proof, cart, order, the emails, the workshop's notes, the 3D view and AR. Anything that assumes a complete board (assembly offered or charged, words such as "complete" or "your board" where only a deck is sold, a view drawn for a board) is a finding, fixed in M20 with a test. The readme and the settings' help get a short recipe for selling custom decks alone. Zach approved it as best practice.
+
+**Status:** Accepted.
+
 ### D-2500 · A3 merged onto 1.9.0: the members fixture from v1.9.0, the printing's keys on a list of their own, and 1.10.0's accessibility and benchmark sections opened · 2026-12-09
 
 **Context.** `m20-a3` (A3, D-2200 to D-2209) was built on 341f5329, before 1.9.0's release audit, and M20's plan lands it by merging `m20-graphic-orders` (v1.9.0 and the plan) into it. Three things the merge met were not conflicts in a file:
@@ -22830,6 +22873,66 @@ Nothing shipped names print files the old way: 1.9.0 made none.
 
 **Status:** Accepted.
 
+### D-2696 · The upload benchmark starts from a site as activation leaves it, so a one-off Action Scheduler group isn't counted as an upload's · 2026-12-09
+
+**Context.** CI run 48361921786 on 394f297a, job "The benchmarks at 2,000 parts (newest)": `GraphicUploadBenchmarkTest`'s two Imagick cases counted 25 queries against D-2681's 24. No change of A4's second round is on the upload's path (`git diff 2fd5c5e9 394f297a -- src` touches the review, the purge and the print layout alone). The upload's queries, logged on lane 2 through the `query` filter, show the difference: the upload queues the graphics' retention (`GraphicUploads`, UPD-1, D-2274) in the upkeep's Action Scheduler group, and on a site where that group's row is missing it reads the table's columns and inserts the row, two more. D-2681's figures were measured on lane 2, whose site had the row from earlier runs; CI's site is new, and the suite's site is never activated. A shop's always has the row: activation runs `UpkeepOwed::ensure()`, which queues the parts table's purge in the same group (`Upkeep::jobs()`).
+
+**Decision.** `GraphicUploadBenchmarkTest::set_up()` runs `UpkeepOwed::ensure()`, as activation does. The budget stays 24; nothing on the upload's path changes, and the retention's queueing is still counted. Measured from that state: 20 under GD, 23 under Imagick and for the rotated P3 photo.
+
+**Tests.** Red on lane 2 with the group's row deleted, as on CI: "an upload's queries: Failed asserting that 25 is equal to 24 or is less than 24" at GraphicUploadBenchmarkTest.php:180 and :219, as CI. Green after: 20, 23 and 23. Break (the `ensure()` call removed, the row deleted again): 26 at :225.
+
+**Status:** Accepted.
+
+### D-2720 · The landing's last step removes each lane's worktree once its work is on the pushed milestone branch · 2026-12-09
+
+**Context.** On 9 December the lead removed 27 stale worktrees (about 55 GB), 68 Docker volumes, 88 merged branches and a 44 GB build cache, all built up over milestones 16 to 20. `tools/worktree-done.sh` had existed since 1 December (D-1047), but nothing in the landing ran it, and the landing itself was written down nowhere in one place: `land-i18n.sh`, `focused.sh --landing` and the push lived in separate headers and briefs. Zach approved making the cleanup automatic on 9 December 2026.
+
+**Decision.** `tools/land-done.sh <milestone branch> <worktree>...` is the landing's last step. It fetches the branch from origin, refuses while the local branch has a commit origin's lacks (the landing isn't pushed yet), then runs `worktree-done.sh --into origin/<branch> --into origin/main` on each worktree: a lane whose commits are all on the pushed branch goes with its branch and its own sites, and one with changes or a commit that never landed is named and kept, the others still going, with exit 1. `docs/STANDARDS.md` (Git) now writes the landing down in order (the lanes' commits, `land-i18n.sh`, `focused.sh --landing`, the push, `land-done.sh`) and says every lane brief tells the lane the lead removes its worktree after landing.
+
+**Tests.** `tools/tidy-selftest.sh`, in `composer gates`, with its own bare origin, a second clone that lands and pushes, and a stub for Docker: land-done fetches and removes two landed lanes and a site of one, keeps and names a lane that never landed, refuses while the branch holds an unpushed commit, refuses a branch origin lacks, and removes the lane once the branch is pushed. Red: the self-test before the script, "FAILED: land-done fetches, and removes a lane whose commits are on the pushed branch, with its sites", with every land-done case failing. Break, the unpushed check turned off: "FAILED: land-done refuses while the milestone branch has commits origin lacks".
+
+**Status:** Accepted.
+
+### D-2721 · After the tag, tools/release-tidy.sh puts the main checkout on main and removes the worktrees the tag holds · 2026-12-09
+
+**Context.** The main checkout sat on `m15-admin` from milestone 15 to milestone 20, so every tool run there read a five-milestone-old tree, and a release left every worktree it had used behind.
+
+**Decision.** `tools/release-tidy.sh <tag>`, run once the tag is pushed (the audit-milestone skill's step 8), fetches origin's main and tags, then: switches the main checkout to `main` and pulls with `--ff-only`, refusing with exit 1 when it has changes, though the other steps still run; runs `worktree-done.sh --into <tag>` on every other worktree, so each whose commits are all in the tag goes with its branch and sites, and the rest are named and kept, the checkout it runs from always kept; and lists each local branch with commits the tag lacks, by subject, deleting none, since a branch with unlanded work is the owner's to judge (D-1047's `m15-walkthrough-shots`).
+
+**Tests.** `tools/tidy-selftest.sh`: an unknown tag refused; a main checkout with changes refused and left on its branch while a landed worktree still goes; a clean one put on `main` at the tag's commit; a worktree the tag lacks kept and named; an unlanded branch listed and kept, a landed one not listed. Red: before the script, "FAILED: release-tidy puts the main checkout on main, fast-forwarded to the tag", with every release-tidy case failing. Break, the switch to main left out: "FAILED: release-tidy puts the main checkout on main, fast-forwarded to the tag".
+
+**Status:** Accepted.
+
+### D-2722 · tools/tidy.sh --report lists what has built up, and deletes nothing · 2026-12-09
+
+**Context.** What built up over five milestones was found by hand: worktrees, branches, wp-env sites of checkouts long gone, and the disk. A sweep that deletes on a guess loses work, and the Docker on this Mac also holds the agency's other plugins' sites (Stockroom, Search, Reviews and the rest), whose names this project must never act on.
+
+**Decision.** `tools/tidy.sh --report [--milestone <ref>]` lists, and refuses to run without `--report`: each worktree, landed or not by `worktree-done.sh --dry-run`'s own check against origin/main and the milestone's branch (by default origin's newest `m<n>-*` when there is one alone), with the command that removes a landed one; each local branch with commits on neither; this project's wp-env sites whose checkout is gone, with their containers and volumes and the command that removes them; the main checkout's branch when it isn't main; and the free disk. A site counts as this project's only when its `docker-compose.yml` in wp-env's home mounts a folder at `/var/www/html/wp-content/plugins/creative-skateboard-builder` and its name is `wp-env-<that folder's name>-`. Another project's sites, a site named for another folder, and volumes with no such site, wp-env's older hash-named ones among them, are never listed. Docker is only asked `ps -a` and `volume ls`. The plan-milestone skill's first step runs it. Its first real run listed 36 such sites of 18 checkouts that are gone.
+
+**Tests.** `tools/tidy-selftest.sh`: anything but `--report` refused; the unlanded worktree, the branch in neither ref, the main checkout on another branch and the gone checkout's sites, containers and volumes listed; a live checkout's site, another project's, one named for another folder and two hash-named volumes left out; the free disk said; and the stub's log holding only `ps -a` and `volume ls`, with the site and the worktree still there. Red: before the script, "FAILED: tidy names the worktree that has not landed", with every tidy case but the leave-out one failing. Break, the name check against the mounted folder left out: "FAILED: tidy leaves out a live checkout, another project, a name not its checkout and hash-named volumes".
+
+**Status:** Accepted.
+
+### D-2723 · Firefox's scratch homes go when the run ends, their macOS ACLs cleared, and worktree-done.sh clears a worktree's ACLs first · 2026-12-09
+
+**Context.** Six worktree folders refused to delete on 9 December. Firefox under Playwright on macOS runs with `CFFIXED_USER_HOME` pointed at `tmp/firefox-home-<port>-<worker>` (D-1527), kept and used again, and makes `Library` and `Downloads` there with the ACL "group:everyone deny delete", which refuses `rm -rf` and `git worktree remove` alike until `chmod -RN` clears it.
+
+**Decision.** The scratch home moves to `tests/e2e/support/firefox-home.ts`, and Playwright's new global teardown (`tests/e2e/support/global-teardown.ts`) runs `removeFirefoxHomes()` when the run ends: this lane's `tmp/firefox-home-<CBUILD_PORT>-*` in this checkout are deleted, another lane's left, after `chmod -RN` on macOS only; Linux's chmod has no `-N`, and Firefox sets no ACL there. A folder is still one per lane and worker during a run, as D-1527 set, and is no longer kept between runs. `tools/worktree-done.sh` also runs `chmod -RN` on the worktree on macOS before removing it, so a home a killed run left behind can't stop it. The ACL check and the subject check live in `tools/landed.sh`, which the four cleanup tools source, so "landed" is read one way. The Firefox part is TypeScript, so Vitest (`npm run check`) holds it, not a shell self-test in `composer gates`.
+
+**Tests.** `tests/js/e2e-firefox-home.test.ts`: the folder is the lane's and worker's own; this lane's homes, the runner's among them, go and another lane's stays; `chmod -RN` is called on macOS and never on Linux; no `tmp/` is no error; on macOS a home whose `Library` carries the real deny-delete ACL goes; and the config names the teardown, which calls the removal. `tools/worktree-done-selftest.sh` adds a landed worktree with an ignored `tmp/firefox-home-8898-0/Library` carrying the ACL on macOS (on Linux, the ignored folder alone, said as skipped). Red: Vitest before the module, "Error: Cannot find module '../e2e/support/firefox-home'"; the worktree self-test before the fix, "FAILED: a deny-delete ACL in an ignored folder does not stop it". Breaks: the teardown's macOS branch turned off, "Error: ENOTEMPTY, Directory not empty: '…/tmp/firefox-home-8898-0'" and the `chmod -RN` call expected; worktree-done's `clear_acls` left out, "FAILED: a deny-delete ACL in an ignored folder does not stop it".
+
+**Status:** Accepted.
+
+### D-2724 · worktree-done.sh never deletes main or a detached worktree's missing branch, and release-tidy.sh removes the worktrees before it moves the main checkout · 2026-12-09
+
+**Context.** Reviewing D-2721 found three gaps. `tools/worktree-done.sh` deleted whatever branch the worktree was on: on a worktree that had `main` checked out it ran `git branch -D main`, and on a detached worktree it ran `git branch -D HEAD`, which failed after the worktree was already gone. `tools/release-tidy.sh` moved the main checkout first, so a worktree holding `main` made `git switch main` fail, and under `set -e` that ended the run before any worktree went.
+
+**Decision.** worktree-done.sh says "Kept: the branch main" and never deletes it, and says a detached worktree has no branch to delete. release-tidy.sh removes the landed worktrees first, a worktree on `main` among them, then moves the main checkout, and a switch or fast-forward git refuses is reported with exit 1 while the branch listing still runs.
+
+**Tests.** `tools/worktree-done-selftest.sh`: a landed detached worktree goes; a landed worktree on `main`, with the main checkout on another branch, goes and `main` stays. `tools/tidy-selftest.sh`: with a landed worktree holding `main`, one release-tidy run removes it and leaves the main checkout on `main`. Red, on 15488825: "FAILED: a landed worktree with no branch (detached) goes", "FAILED: a landed worktree on main goes, and the branch main stays", "FAILED: release-tidy removes a landed worktree on main first, then puts the main checkout on main in the same run". Breaks: `main` back among the branches deleted, "FAILED: a landed worktree on main goes, and the branch main stays"; the detached case deleted, "FAILED: a landed worktree with no branch (detached) goes"; the main checkout moved before the worktrees, "FAILED: release-tidy removes a landed worktree on main first, then puts the main checkout on main in the same run".
+
+**Status:** Accepted.
+
 ### D-2730 · An image editor that extends WordPress's GD or Imagick editor stands for it, for the upload, GD's room and the print file (#294) · 2026-12-09
 
 **Context.** Cowork's 1.9.0 review, F1, a blocker: the demo runs Interim Fixes for WP Core, whose `IFWC_GD_Editor` extends `WP_Image_Editor_GD` and takes its place in `wp_image_editors`. `GraphicEditorList::kept()` kept only WordPress's two exact class names, so on the demo no editor that can save was left and every upload was refused. `WpGdRoom` compared the chosen editor with `WP_Image_Editor_GD` and so skipped GD's room, and with it Site Health's memory note. Any image plugin that swaps in a subclass did the same.
@@ -22849,5 +22952,15 @@ Nothing shipped names print files the old way: 1.9.0 made none.
 **Decision.** The refusal has a code of its own, `cbuild_graphic_no_editor` (`EditorRefused`, a 1.10.0 class, as `SpaceRefused` is, since a 1.9.0 enum gains no case another class reaches, D-1351): "This shop can't save uploaded images, so it can't take your own graphic. Choose another deck, or contact the shop." The route answers 503 with no `Retry-After`; the plain form comes back with the code and the editor says the same. `cbuild_graphic_unavailable` stays for a folder or a record that fails, which may pass. Site Health has a direct test, `cbuild_graphic_editor` (`GraphicHealth`, hooked by `SiteHealth::withGraphics()` and built only when Site Health asks for its tests, as `SpaceHealth` is, so the boot ceiling of D-2498 holds): good where each type a shopper may upload is saved, critical where one isn't, naming the types and saying what to ask the host for. It is always shown, as `cbuild_graphic_space` is: a site with no editor can't save the media library's images either, so it is worth the shop's attention whether a kit offers graphics or not. The kit's Build tab says the same under Your own graphic, in the form with no script (the switch's note) and in the admin kit (a read-only line, "Image editor", in the Layout card; `EditorLine`), through `BuildTab::withImages()` (D-208). `UnsavedTypes` gives both the types no editor saves.
 
 **Tests.** `GraphicUploadsTest::test_a_site_with_no_image_editor_for_the_type_is_refused_before_it_is_decoded`, `GraphicRouteTest::test_a_site_with_no_image_editor_leaves_no_file_and_no_record_and_says_it_is_the_shops`, `GraphicEditorTest::test_a_plain_upload_no_editor_can_save_comes_back_saying_the_shop_cant_take_it`, `BuilderShelfTest`'s refusals, `GraphicHealthTest`, `EditorWordsTest` and `LayoutTest::test_where_no_editor_saves_a_type_the_card_says_so_under_your_own_graphic`.
+
+**Status:** Accepted.
+
+### D-2772 · With no source naming Ubuntu's archive, apt-mirror.sh writes Ubuntu's own sources · 2026-12-09
+
+**Context.** #306. Run 48366558784's job "Plugin Check, the zip and the update (oldest)" ran on image ubuntu-26.04 20261207.23.1 on EC2 in us-west-2, and each of its three `apt-get update`s read only `packages.microsoft.com`: no `file:/etc/apt/apt-mirrors.txt Mirrorlist` line, no Ubuntu archive, no `Err:` or `Ign:`, so Playwright's system packages were not found ("E: Unable to locate package fonts-unifont"). `tools/apt-mirror.sh` found `us-west-2.ec2.archive.ubuntu.com` under `/etc/apt` and switched it, which changed nothing: no enabled source pointed at it. Across that run and runs 48331554912 and 48348419051, 50 jobs' logs: every other job, the same image on Azure (eastus, southcentralus, westus3) and image 20261129.15.1 on EC2 (us-east-1, us-west-2) among them, read `mirror+file:/etc/apt/apt-mirrors.txt` and its regional mirror. The image's apt setup did not change between 20261129 and 20261207 (`images/ubuntu/scripts/build/configure-apt-sources.sh` at tag `ubuntu26/20261207.23`: a deb822 `ubuntu.sources` whose URIs are `mirror+file:/etc/apt/apt-mirrors.txt`), so the source was lost on that runner at boot, outside the image's scripts. No runner-images issue, GitHub changelog entry or githubstatus incident names it as of 9 Dec; the nearest is runner-images #15494, a slow us-west-2 EC2 mirror on 20261129.
+
+**Decision.** `tools/apt-mirror.sh`, which the Playwright action runs after a failed try, first reads the sources apt reads: `deb` lines in `sources.list` and `sources.list.d/*.list`, and deb822 stanzas of type deb not marked `Enabled: no` in `sources.list.d/*.sources`. A source names Ubuntu's archive when its URI's host is `archive.ubuntu.com` or `ports.ubuntu.com` or a regional one of either, or it is a `mirror+file:` list holding one; a remote mirror list is taken on trust, and `security.ubuntu.com` alone does not count, having no release pocket. When none does, it writes `sources.list.d/ubuntu.sources` as Ubuntu ships it, for the release in `/etc/os-release` and dpkg's arch, signed by `/usr/share/keyrings/ubuntu-archive-keyring.gpg`, with main, universe, restricted and multiverse: on amd64 and i386, `archive.ubuntu.com` for the release, -updates and -backports and `security.ubuntu.com` for -security; on any other arch `ports.ubuntu.com` for all four. Ubuntu 26.04's own arm64 file names `archive.ubuntu.com`, which now carries arm64 too, but `ports.ubuntu.com` serves 26.04's arm64 the same and is the only archive with arm64 for 22.04 and 24.04, so one rule holds for every release. A file it replaces is kept as `ubuntu.sources.orig`, which apt ignores. It names the files it read, so the next such runner's layout is in the log. With no release named it fails and writes nothing. Sources that name Ubuntu's archive are never touched, and the regional switch (D-2604) runs after as before. It works on both images and both clouds, whatever GitHub changes on its side; no retry is added.
+
+**Tests.** `tools/apt-mirror-selftest.sh`, in `composer gates`, adds a layout each: no `ubuntu.sources` beside a regional `apt-mirrors.txt` (the 20261207 EC2 case), an empty one, every stanza `Enabled: no` (kept as `.orig`), a `mirror+file:` list missing and one empty, the security archive alone, and arm64, each written as Ubuntu's file in full; a working one-line list and the image's working `mirror+file:` layout left byte for byte; a second run writing nothing; no release named failing with nothing written. Red, before the fix: "FAILED: with no ubuntu.sources, as image 20261207 on EC2, it writes one for the release (#306)" with every writing case. Green, and in an `ubuntu:26.04` container on real apt: the stock layout left as it is; with `ubuntu.sources` removed `apt-cache policy fonts-unifont` had no candidate, and after the script `apt-get update` read archive.ubuntu.com and security.ubuntu.com and found 1:16.0.04-1build1; on arm64 it read ports.ubuntu.com and found the same. Break, `names_ubuntu` taking any URI at all: "FAILED: with no ubuntu.sources, as image 20261207 on EC2, it writes one for the release (#306)" and the other eight writing cases.
 
 **Status:** Accepted.

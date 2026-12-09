@@ -75,6 +75,7 @@
 			"bash tools/phone-selftest.sh",
 			"bash tools/sbom-selftest.sh",
 			"bash tools/worktree-done-selftest.sh",
+			"bash tools/tidy-selftest.sh",
 			"bash tools/hook-env-selftest.sh",
 			"bash tools/no-git-stash-selftest.sh",
 			"bash tools/phpstan/analyse-selftest.sh",
