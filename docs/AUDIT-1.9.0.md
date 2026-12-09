@@ -97,7 +97,7 @@ The rubric (Zach, 8 December): **10** no finding; **9** minors only; **7 to 8** 
 
 Dimension 11 stays at 6 though it has ten should-fixes: the rubric's band is 5 to 6, and 6 is the coordinator's call within it.
 
-**After fixes.** Scored at 8aefa2b6 from what is still open: every finding not fixed counts against its dimension, deferred or not, and so does an issue filed for M20 that is a real defect. The release's CI run on 8aefa2b6 was in progress when this was written; a red result there would be a finding of its own.
+**After fixes.** Scored at 8aefa2b6 from what is still open: every finding not fixed counts against its dimension, deferred or not, and so does an issue filed for M20 that is a real defect. The draft pull request's CI run on 8aefa2b6 passed (run 48191325603, two browser projects). The full set runs once the pull request is marked ready, and gates the merge; a red result there would be a finding of its own.
 
 | # | Dimension | After fixes | The evidence |
 | --- | --- | --- | --- |
@@ -110,7 +110,7 @@ Dimension 11 stays at 6 though it has ten should-fixes: the rubric's band is 5 t
 | 7 | SEO | 10 | No finding, as found |
 | 8 | Performance | 10 | No finding open: the four should-fixes and the benchmark gap fixed (f6a0fb69, 0a4344df, bbc9284e, 9121d598). D-2451's slow deck step, found while landing, is fixed |
 | 9 | Testing | 7 | Every finding fixed, D-2429's gap in the axe helper closed. Open for M20 and real: #280 and #284, tests that depend on what other tests left behind, against CLAUDE.md's rule; flakes #268, #272, #273, #276 to #279, #281 and #285; and #283, lanes that start on a database WordPress hasn't upgraded. Two should-fix-sized defects and many minors, none systemic |
-| 10 | Upgrades and compatibility | 9 | All five should-fixes fixed, JS-4's widened part last (72d5023d, 939cd57d, db7218e2), and the newest leg on WordPress 7.2 (D-2399, D-2400). One minor: from 1.9.0 the builder no longer sets the public `--cbuild-accent` (D-2429), so a theme rule that reads it with no fallback gets nothing, and the changelog lists that under Added, not Changed. Zach's call |
+| 10 | Upgrades and compatibility | 9 | All five should-fixes fixed, JS-4's widened part last (72d5023d, 939cd57d, db7218e2), and the newest leg on WordPress 7.2 (D-2399, D-2400). One minor: from 1.9.0 the builder no longer sets the public `--cbuild-accent` (D-2429), so a theme rule that reads it with no fallback gets nothing. The changelog lists it under Changed, with the fallback a theme reads (60f2630c) |
 | 11 | Resilience and error handling | 9 | All ten should-fixes fixed. One minor open: ALL-F-1's rest, a login page answering 200 still reloads the import's screen onto it (D-2426), for M20 |
 | 12 | UX and content | 10 | All nine should-fixes fixed. ALL-A4-1 and ALL-D-4 are closed by record, as their findings allowed (D-2380, D-2379); each stands unless Zach says otherwise, and either reopened would make this 9 |
 
@@ -527,7 +527,7 @@ Issue #275 was fixed on Zach's word (D-2447). Issues #271 and #282 are fixed (64
 | #274 | REST routes pile up on WordPress's one shared REST server across the integration suite, about 1.5 GB at peak | M20 | 1.10.0 |
 | COH-B5-5 | `PartPhoto` reads the raw thumbnail meta, kept by Zach's call (D-2338) | Zach | Closed by his call unless he reopens it |
 | #268, #271 to #273, #276 to #286 | Open flakes, two order-dependent tests (#280, #284), the lanes' start on a new WordPress (#283) and the macOS WebKit case (#286); #271 and #282 are fixed and close on the merge to `main` | M20 | 1.10.0 |
-| `--cbuild-accent` no longer set by the builder | From 1.9.0 a theme rule that reads it with no fallback gets nothing (D-2429). HOOKS.md says so; the changelog lists it under Added, not Changed | Zach | Before the tag |
+| `--cbuild-accent` no longer set by the builder | From 1.9.0 a theme rule that reads it with no fallback gets nothing (D-2429). HOOKS.md says so, and the changelog lists it under Changed with the fallback (60f2630c) | Done | Before the tag |
 | The 1.10.0 removals | D-1838's list as D-2110 and D-2435 move it | M20 | 1.10.0 |
 | A3 and the M20 items | A3 (proof, rights, approval and the print file) on the defaults, without the profileless CMYK; the shop defaults for the kit switches and the uploads' free-space check, both approved 7 December; the pipeline items in M20's plan | M20 | 1.10.0 |
 
@@ -538,5 +538,5 @@ Issue #275 was fixed on Zach's word (D-2447). Issues #271 and #282 are fixed (64
 3. **`--cbuild-accent`**: D-2429 stops the builder setting it and adds `--cbuild-accent-own`, both public. A theme that reads `--cbuild-accent` with no fallback loses its colour. Keep it, and move the changelog line under Changed?
 4. **Two records to confirm**: ALL-A4-1 (D-2380) and ALL-D-4 (D-2379).
 5. **#268**, the paint-timing flake, was to be fixed before the tag and hasn't been.
-6. **The release's CI run** on 8aefa2b6 was in progress when this was written.
+6. **The release's CI run.** The draft run on 8aefa2b6 passed (48191325603). The full set runs when the pull request is marked ready, before the merge.
 7. **The screen reader passes** and the signed manifest, as before.
