@@ -1,5 +1,7 @@
 ### Changed
 
+- For developers: the zip is reproducible, every entry at the commit's time with fixed modes and order, and CI builds it twice and compares the bytes (D-2645).
+- For developers: `docs/ASSURANCE.md`, the security assurance case, and `GOVERNANCE.md`, the project's roles and how it decides; a contributed commit carries a Developer Certificate of Origin sign-off (D-2645).
 - For developers: property tests with fast-check on each TypeScript decoder of input the page does not control, the state route's answer, the build's links, the graphic editor's answers and numbers, AR's Quick Look fragment, the 3D view's image addresses and the admin's addresses, descriptions and import page (D-2643).
 
 ### Fixed
