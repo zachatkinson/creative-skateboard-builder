@@ -118,6 +118,38 @@ describe( 'an answer that is not the page', () => {
 		).toBe( '200' );
 		expect( reload ).not.toHaveBeenCalled();
 	} );
+
+	// ALL-F-1's rest (D-2426, D-2640): a lapsed session's ask is sent on to wp-login.php (auth_redirect(),
+	// wp-includes/pluggable.php:1345-1348), and fetch follows it to a login page that answers 200 with no bar. It was
+	// read as the import's end, and the screen was loaded again onto the login page mid-import.
+	it( 'is asked again after a lapsed session sent it on to the login page, and does not load the page again', async () => {
+		const login = {
+			ok: true,
+			status: 200,
+			redirected: true,
+			url: 'http://localhost:3000/wp-login.php?redirect_to=x&reauth=1',
+			text: async () => '<form id="loginform"></form>',
+		};
+		const fetched = vi
+			.fn()
+			.mockResolvedValueOnce( login )
+			.mockResolvedValue(
+				new Response( running( 250, 300 ), { status: 200 } )
+			);
+		vi.stubGlobal( 'fetch', fetched );
+		const reload = vi.fn();
+		follow( document, undefined, reload );
+		await vi.advanceTimersByTimeAsync( EVERY );
+		expect( reload ).not.toHaveBeenCalled();
+		await vi.advanceTimersByTimeAsync( EVERY );
+		expect( fetched ).toHaveBeenCalledTimes( 2 );
+		expect(
+			document
+				.getElementById( 'cbuild-progress' )
+				?.getAttribute( 'value' )
+		).toBe( '250' );
+		expect( reload ).not.toHaveBeenCalled();
+	} );
 } );
 
 describe( 'a page with no import running', () => {
