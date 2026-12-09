@@ -19,9 +19,10 @@
 #   bash tools/lane.sh 2 composer test:integration -- --filter PictureFilesTest
 #   bash tools/lane.sh 2 npx playwright test --project=chromium-desktop
 #   bash tools/lane.sh 2 npm run env:stop
+#   bash tools/lane.sh 2 reset          (the sites' leftover graphics and rate counts emptied, tools/lane-reset.sh)
 set -euo pipefail
 usage() {
-	echo "Usage: bash tools/lane.sh <1|2|3> [--no-wait] <command…>" >&2
+	echo "Usage: bash tools/lane.sh <1|2|3> [--no-wait] <command…|reset>" >&2
 	exit 2
 }
 [ $# -ge 2 ] || usage
@@ -54,6 +55,11 @@ if [ "${1:-}" = --no-wait ]; then
 	shift
 fi
 [ $# -ge 1 ] || usage
+# `lane.sh <n> reset`: the lane's sites emptied of the graphics and rate counts the suites pile up (D-2601), in the lane
+# like any command.
+if [ $# -eq 1 ] && [ "$1" = reset ]; then
+	set -- bash "$(dirname "$0")/lane-reset.sh"
+fi
 
 case " ${CBUILD_LANES_HELD:-} " in
 	*" $lane "*) exec "$@" ;; # already ours: the caller's lock covers it
