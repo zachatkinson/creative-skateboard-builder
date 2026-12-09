@@ -4,7 +4,8 @@
 	"plugins": [],
 	"mappings": {
 		"wp-content/plugins/woocommerce": "https://downloads.wordpress.org/plugin/woocommerce.11.3.1.zip",
-		"wp-content/plugins/creative-skateboard-builder": "."
+		"wp-content/plugins/creative-skateboard-builder": ".",
+		"wp-cli.yml": "./tools/wp-cli/wp-cli.yml"
 	},
 	"port": 8899,
 	"testsEnvironment": false,

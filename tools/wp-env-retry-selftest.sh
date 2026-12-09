@@ -41,6 +41,16 @@ if [ "run" = "$1" ]; then
 	# FAKE_ERR: WP-CLI fails to boot, saying why on stderr only.
 	if [ -n "${FAKE_ERR:-}" ]; then echo "$FAKE_ERR" >&2; exit 1; fi
 	case "$*" in
+		*"core update-db"*)
+			echo "$*" >> "$FAKE_DIR/updates"
+			[ -n "${FAKE_DB_STUCK:-}" ] || touch "$FAKE_DIR/updated"
+			;;
+		# The database's version and the one WordPress's files want: FAKE_DB_OLD's site is behind until updated. Printed
+		# as `wp eval` prints an echo: a line end only where the PHP writes one, or wp-env's next line meets it.
+		*"wp_db_version"*)
+			if [ -n "${FAKE_DB_OLD:-}" ] && [ ! -e "$FAKE_DIR/updated" ]; then printf 61833.64486; else printf 64486.64486; fi
+			case "$*" in *'\n'*) echo ;; esac
+			;;
 		*"core version"*) echo "$FAKE_CORE" ;;
 		*"plugin get woocommerce"*)
 			# FAKE_WOO_LATE: the first ask prints no version, as on a site started fresh (D-1088).
@@ -65,7 +75,7 @@ chmod +x "$work/fake.sh"
 run() {
 	local name="$1" ci="$2"
 	shift 2
-	rm -f "$work/runs" "$work/asks"
+	rm -f "$work/runs" "$work/asks" "$work/updates" "$work/updated"
 	printf '%s\n' "$@" > "$work/script"
 	set +e
 	# shellcheck disable=SC2086 # START_ARGS is words.
@@ -104,6 +114,27 @@ check "the log says why it tries again" 'grep -q "download failed; trying again"
 
 run pinned '' '0 Done!'
 check "a start on the pins succeeds" '[ "$code" = 0 ]'
+
+check "a start brings the site's database up to its WordPress (#283)" 'grep -q "^run cli wp core update-db$" "$work/updates" 2> /dev/null && [ "$(wc -l < "$work/updates" | tr -d " ")" = 1 ]'
+
+FAKE_DB_OLD=1 run behind '' '0 Done!'
+check "a site whose database is behind its WordPress is updated, and the start succeeds (#283)" '[ "$code" = 0 ] && [ -e "$work/updated" ]'
+
+FAKE_DB_OLD=1 FAKE_DB_STUCK=1 run stuck '' '0 Done!'
+check "a database the update leaves behind fails the start, naming both versions (#283)" '[ "$code" != 0 ] && grep -q "database is at 61833, and WordPress wants 64486" "$work/stuck.log"'
+
+FAKE_DB_OLD=1 START_ARGS=--config=.wp-env.tests.json run testsdb '' '0 Done!'
+check "the integration site's start updates its own database (#283)" '[ "$code" = 0 ] && grep -q "^run cli --config=.wp-env.tests.json wp core update-db$" "$work/updates"'
+
+# #270: WP-CLI's own PHP runs under the site's memory limit from its first line, before WordPress or wp-config.php is
+# read: wp-env's configure step loads WordPress, with WooCommerce active, before it writes WP_MEMORY_LIMIT.
+# shellcheck disable=SC2034 # read by check's eval.
+limit="$(jq -r '.config.WP_MEMORY_LIMIT' .wp-env.json)"
+check "both sites set one memory limit (#270)" '[ -n "$limit" ] && [ "$limit" != null ] && [ "$(jq -r ".config.WP_MEMORY_LIMIT" .wp-env.tests.json)" = "$limit" ]'
+check "both sites put the project's wp-cli.yml at WordPress's root (#270)" '[ "$(jq -r ".mappings[\"wp-cli.yml\"]" .wp-env.json)" = ./tools/wp-cli/wp-cli.yml ] && [ "$(jq -r ".mappings[\"wp-cli.yml\"]" .wp-env.tests.json)" = ./tools/wp-cli/wp-cli.yml ]'
+check "which keeps wp-env's own mod_rewrite and loads the memory file first (#270)" 'grep -q "^  - mod_rewrite$" tools/wp-cli/wp-cli.yml 2> /dev/null && grep -q "^  - wp-content/plugins/creative-skateboard-builder/tools/wp-cli/memory.php$" tools/wp-cli/wp-cli.yml'
+check "a WP-CLI at PHP's 128M runs at the site's limit (#270)" '[ "$(php -n -d memory_limit=128M -r "require \"tools/wp-cli/memory.php\"; echo ini_get(\"memory_limit\");" 2> /dev/null)" = "$limit" ]'
+check "one given more is never lowered (#270)" '[ "$(php -n -d memory_limit=512M -r "require \"tools/wp-cli/memory.php\"; echo ini_get(\"memory_limit\");" 2> /dev/null)" = 512M ] && [ "$(php -n -d memory_limit=-1 -r "require \"tools/wp-cli/memory.php\"; echo ini_get(\"memory_limit\");" 2> /dev/null)" = -1 ]'
 
 FAKE_CORE=7.0.8 run core '' '0 Done!'
 check "a WordPress off its pin fails the start" '[ "$code" != 0 ] && grep -q "WordPress 7.0.8, not $core" "$work/core.log"'

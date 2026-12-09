@@ -94,6 +94,31 @@ versions() {
 	fi
 	return "$fail"
 }
+# After a start, the site's database is brought up to its WordPress, and a start whose database is still behind fails
+# (#283, D-2602). wp-env's start never runs `wp core update-db`: lanes cleaned and started on WordPress 7.2 came up at
+# its db version 61833 against 64486, every wp-admin page stopped at "Database Update Required", and the admin's browser
+# tests waited out their timeouts while the front end worked. The check reads the database's version and the one
+# WordPress's files want, as `upgrade.php` compares them.
+database() {
+	"${wp_env[@]}" run cli ${site[@]+"${site[@]}"} wp core update-db > /dev/null 2>&1 || true
+	local said have want
+	# shellcheck disable=SC2016 # PHP's variable, for WP-CLI. The line end is the answer's own: without it, wp-env's next
+	# line ("✔ Ran …") joins it and no version is read.
+	said="$(running wp eval 'global $wp_db_version; echo (int) get_option( "db_version" ) . "." . (int) $wp_db_version . "\n";')"
+	have="${said%%.*}"
+	want="${said#*.}"
+	if [ -z "$said" ] || [ "$have" != "$want" ]; then
+		echo "The site's database is at ${have:-no version}, and WordPress wants ${want:-a version WP-CLI did not say}: wp core update-db did not bring it up. Run it in the site and read what it says." >&2
+		return 1
+	fi
+}
+# Both checks, each saying what it found.
+started() {
+	local fail=0
+	database || fail=1
+	versions || fail=1
+	return "$fail"
+}
 # Under CI, a start that fails on a download is tried again: wp-env fetches WordPress and the pinned plugins from
 # wordpress.org on each job's first start, and twenty jobs at once from GitHub's addresses meet its rate limit and
 # timeouts (#179, D-565). Since the browser shards (D-1479) some forty jobs start a site at once, and each pulls its
@@ -110,7 +135,7 @@ if [ "start" = "${1:-}" ] && [ -n "${CI:-}" ]; then
 		code="${PIPESTATUS[0]}"
 		set -e
 		if [ "$code" = 0 ]; then
-			versions
+			started
 			exit $?
 		fi
 		if [ "$try" -ge 3 ] || ! grep -Eq 'RequestError|HTTPError: Response code (429|5[0-9][0-9])|ETIMEDOUT|ECONNRESET|EAI_AGAIN|TLS handshake timeout|toomanyrequests|i/o timeout' "$log"; then
@@ -124,7 +149,7 @@ if [ "start" = "${1:-}" ] && [ -n "${CI:-}" ]; then
 fi
 if [ "start" = "${1:-}" ]; then
 	WP_ENV_PORT="$port" "${wp_env[@]}" "$@"
-	versions
+	started
 	exit $?
 fi
 WP_ENV_PORT="$port" exec "${wp_env[@]}" "$@"
