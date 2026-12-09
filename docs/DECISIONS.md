@@ -1544,6 +1544,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2737 · Remove graphic deletes an upload nothing else holds (#300) · 2026-12-09](#d-2737--remove-graphic-deletes-an-upload-nothing-else-holds-300--2026-12-09)
 - [D-2738 · A saved build says until when its graphic is kept, and that it is gone once it is (#299) · 2026-12-09](#d-2738--a-saved-build-says-until-when-its-graphic-is-kept-and-that-it-is-gone-once-it-is-299--2026-12-09)
 - [D-2739 · A visitor's graphics come into their account as they sign in (#296; amends D-2108) · 2026-12-09](#d-2739--a-visitors-graphics-come-into-their-account-as-they-sign-in-296-amends-d-2108--2026-12-09)
+- [D-2740 · Remove graphic reads the shopper's cart from the session where the request has none (the lane audit's blocker) · 2026-12-09](#d-2740--remove-graphic-reads-the-shoppers-cart-from-the-session-where-the-request-has-none-the-lane-audits-blocker--2026-12-09)
 
 ## The decisions
 
@@ -23151,5 +23152,15 @@ In #294's lane audit, finding 6: the builder never asked whether any type is sav
 **Tests.** `GraphicSignInTest` (red: `GraphicSignIn` not found, GraphicSignInTest.php:41; breaks: the hook left unwired in the additions, red at :66; the handover not called, red at :66; the author not written, red at :69, "found by the account").
 
 **Not covered.** The hook's firing itself is WooCommerce's: the test fires the action as the session handler does, not the cookie round trip that leads to it.
+
+**Status:** Accepted.
+
+### D-2740 · Remove graphic reads the shopper's cart from the session where the request has none (the lane audit's blocker) · 2026-12-09
+
+**Context.** The lane audit of eb8f02de..73275249 found that the editor's Remove graphic, `DELETE cbuild/v1/graphics/placement`, deleted a graphic a cart line held. WooCommerce loads the cart only on a front-end request (class-woocommerce.php:1033, `is_request( 'frontend' )`, which excludes REST at :734, in 11.3.1), so `WC()->cart` is null on the route and D-2737's check read no lines. The integration suite's `wc_load_cart()` (CartTestCase) hid it.
+
+**Decision.** `WooGraphicsCarted` reads the request's cart through `ShopCart`, the one way in (D-1216), and where the request has none, the cart WooCommerce keeps in the shopper's session between requests (`cart`, as `WC_Cart_Session::set_session()` writes it, each line with its item data). Where neither can be read, the cart is taken to hold the graphic and it is kept: it fails safe. That last case can't be reached through the route, which needs the session to read the placement it removes (`WooPlacedArts`), so no test reaches it.
+
+**Tests.** `PlacementRouteTest::test_remove_on_a_request_with_no_cart_keeps_a_graphic_the_sessions_cart_holds`, with `WC()->cart` unset after carting, as on the REST request (red: deleted, PlacementRouteTest.php:227; break: the session's cart left unread, red at :227); once the cart is emptied, the same request deletes it.
 
 **Status:** Accepted.

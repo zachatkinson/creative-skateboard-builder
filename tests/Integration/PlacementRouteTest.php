@@ -211,6 +211,29 @@ final class PlacementRouteTest extends CartTestCase {
 		wp_set_current_user( 0 );
 	}
 
+	// The lane audit's blocker (D-2740): WooCommerce loads no cart on a REST request (class-woocommerce.php:1033, 734),
+	// so the route's Remove must read the shopper's cart from their session: a deleted graphic would stop the carted
+	// line at checkout.
+	public function test_remove_on_a_request_with_no_cart_keeps_a_graphic_the_sessions_cart_holds(): void {
+		$shopper = self::factory()->user->create( array( 'role' => 'customer', 'user_email' => 'shopper+6@example.com' ) );
+		wp_set_current_user( $shopper );
+		$token = 'adadadadadadadadadadadadadadadad';
+		$this->graphic( $token, GraphicOwner::signedIn( $shopper )->key, 2550, 9600 );
+		WC()->cart->add_to_cart( $this->parts['deck'], 1, 0, array(), array( \CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys::CART => array( 'token' => $token ) ) );
+		WC()->cart->calculate_totals();
+		$cart      = WC()->cart;
+		WC()->cart = null;
+		$this->removed( $token );
+		WC()->cart = $cart;
+		self::assertNotNull( $this->service( GraphicStore::class )->find( $token ), 'the session\'s cart holds it' );
+		WC()->cart->empty_cart();
+		WC()->cart = null;
+		$this->removed( $token );
+		WC()->cart = $cart;
+		self::assertNull( $this->service( GraphicStore::class )->find( $token ), 'once the session\'s cart lets it go, deleted' );
+		wp_set_current_user( 0 );
+	}
+
 	/**
 	 * Place a graphic on the kit's deck, then take it off with Remove graphic.
 	 *
