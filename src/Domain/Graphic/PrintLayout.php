@@ -13,7 +13,8 @@ namespace CreativeBranding\SkateboardBuilder\Domain\Graphic;
  * The print file is the deck's cut line and the bleed past it on every side, at the shop's resolution, nose up (spec:
  * Proof, rights, approval and the print file (A3); D-2207). The graphic is scaled to its placed width, turned
  * clockwise by its placed turn round its middle, and set with its middle where it was placed from the deck's middle;
- * what falls outside the file is cropped. A file over `MOST` pixels is refused, as no host makes it in memory.
+ * what falls outside the file is cropped. A file, or a graphic resized, over `MOST` pixels is refused, as no host makes
+ * it in memory (D-2688).
  *
  * @since 1.10.0
  */
@@ -48,7 +49,7 @@ final readonly class PrintLayout {
 	private function __construct( public int $width, public int $height, public int $artWidth, public int $artHeight, public int $x, public int $y, public int $turn, public int $dpi ) {}
 
 	/**
-	 * The layout of a deck's line's graphic, or null where the file would be over `MOST` pixels.
+	 * The layout of a deck's line's graphic, or null where the file, or the graphic resized, would be over `MOST` pixels.
 	 *
 	 * @since 1.10.0
 	 *
@@ -64,13 +65,19 @@ final readonly class PrintLayout {
 		if ( $width * $height > self::MOST ) {
 			return null;
 		}
-		$at        = $line->placement;
-		$art_width = \max( 1, self::pixels( $at->width, $dpi ) );
+		$at         = $line->placement;
+		$art_width  = \max( 1, self::pixels( $at->width, $dpi ) );
+		$art_height = \max( 1, intdiv( 2 * $art_width * $art->height + $art->width, 2 * $art->width ) );
+		// The graphic is resized whole before what falls outside is cropped, so it is held to the same pixels (A4's
+		// audit, A-3, D-2688): one placed four decks wide is no file a host makes.
+		if ( $art_width * $art_height > self::MOST ) {
+			return null;
+		}
 		return new self(
 			$width,
 			$height,
 			$art_width,
-			\max( 1, intdiv( 2 * $art_width * $art->height + $art->width, 2 * $art->width ) ),
+			$art_height,
 			intdiv( $width, 2 ) + self::pixels( $at->x, $dpi ),
 			intdiv( $height, 2 ) + self::pixels( $at->y, $dpi ),
 			$at->turn,
