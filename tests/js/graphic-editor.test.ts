@@ -1013,6 +1013,131 @@ describe( 'any answer from the graphics routes', () => {
 		);
 	} );
 
+	// Each field the editor draws from, of the wrong type or missing with what holds it, refuses the answer (D-2644).
+	it( 'takes an answer as lost where any field it draws from is not of its type', async () => {
+		const wrong: [ string, ( drawn: ReturnType< typeof art > ) => void ][] =
+			[
+				...( [ 'src', 'at', 'box', 'token' ] as const ).map(
+					(
+						key
+					): [
+						string,
+						( drawn: ReturnType< typeof art > ) => void,
+					] => [
+						key,
+						( drawn ) => {
+							( drawn as Record< string, unknown > )[ key ] = 7;
+						},
+					]
+				),
+				...( [ 'deck', 'shape' ] as const ).map(
+					(
+						key
+					): [
+						string,
+						( drawn: ReturnType< typeof art > ) => void,
+					] => [
+						`styles.${ key }`,
+						( drawn ) => {
+							( drawn.styles as Record< string, unknown > )[
+								key
+							] = 7;
+						},
+					]
+				),
+				...( [ 'x', 'y', 'width', 'height', 'turn' ] as const ).map(
+					(
+						key
+					): [
+						string,
+						( drawn: ReturnType< typeof art > ) => void,
+					] => [
+						`place.${ key }`,
+						( drawn ) => {
+							( drawn.place as Record< string, unknown > )[
+								key
+							] = '7';
+						},
+					]
+				),
+				...( [ 'width', 'height' ] as const ).flatMap(
+					(
+						key
+					): [
+						string,
+						( drawn: ReturnType< typeof art > ) => void,
+					][] => [
+						[
+							`pixels.${ key }`,
+							( drawn ) => {
+								( drawn.pixels as Record< string, unknown > )[
+									key
+								] = '7';
+							},
+						],
+						[
+							`guides.bleed.${ key }`,
+							( drawn ) => {
+								(
+									drawn.guides.bleed as Record<
+										string,
+										unknown
+									>
+								 )[ key ] = '7';
+							},
+						],
+					]
+				),
+				...( [ 'styles', 'place', 'pixels', 'guides' ] as const ).map(
+					(
+						key
+					): [
+						string,
+						( drawn: ReturnType< typeof art > ) => void,
+					] => [
+						`${ key } missing`,
+						( drawn ) => {
+							delete (
+								drawn as Partial< Record< string, unknown > >
+							 )[ key ];
+						},
+					]
+				),
+				[
+					'guides.bleed missing',
+					( drawn ) => {
+						delete (
+							drawn.guides as Partial< Record< string, unknown > >
+						 ).bleed;
+					},
+				],
+			];
+		const refused: string[] = [];
+		for ( const [ name, spoil ] of wrong ) {
+			const shop = state();
+			const before = editor( shop ).art;
+			const drawn = art( '0,3175,215900,0' );
+			spoil( drawn );
+			sent.mockResolvedValue( answer( 200, drawn ) );
+			await frame( shop, 'fit' );
+			if (
+				UNSAVED === editor( shop ).said &&
+				before === editor( shop ).art
+			) {
+				refused.push( name );
+			}
+		}
+		expect( refused ).toEqual( wrong.map( ( [ name ] ) => name ) );
+		const said: string[] = [];
+		for ( const text of [ 'null', '7', '"art"' ] ) {
+			const shop = state();
+			sent.mockResolvedValue( new Response( text, { status: 200 } ) );
+			await frame( shop, 'fit' );
+			said.push( editor( shop ).said );
+		}
+		expect( said ).toEqual( [ UNSAVED, UNSAVED, UNSAVED ] );
+	} );
+
 	it( 'leaves Remove graphic with words, the graphic kept where it was refused', async () => {
 		await fc.assert(
 			fc.asyncProperty( status, body, async ( code, text ) => {

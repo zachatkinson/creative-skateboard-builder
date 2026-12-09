@@ -67,4 +67,21 @@ describe( 'the link to share, from any review', () => {
 			} )
 		);
 	} );
+
+	it( "is a web link's own origin and path where the kit offers no link and the review has no page", () => {
+		fc.assert(
+			fc.property(
+				fc.webUrl( { withQueryParameters: true, withFragments: true } ),
+				( link ) => {
+					const state = {
+						view: { review: { link, shares: false } },
+					} as unknown as State;
+					const at = new URL( link );
+					expect( shareable( state ) ).toBe(
+						at.origin + at.pathname
+					);
+				}
+			)
+		);
+	} );
 } );

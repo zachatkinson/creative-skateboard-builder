@@ -38,6 +38,7 @@ export function shareable( state: State ): string {
  *
  * @param link The text.
  */
+// Stryker disable BlockStatement: equivalent, as an empty catch's undefined address falls to the page's as null does.
 function web( link: string ): string | null {
 	try {
 		const at = new URL( link, window.location.href );
@@ -48,3 +49,4 @@ function web( link: string ): string | null {
 		return null;
 	}
 }
+// Stryker restore BlockStatement

@@ -147,9 +147,9 @@ export async function placed(
 		return;
 	}
 	// An answer that says ok but holds no graphic the editor can draw is a lost one (D-2644).
-	const art = answer?.ok
-		? artOf( await answer.json().catch( () => null ) )
-		: null;
+	// Stryker disable next-line ArrowFunction: equivalent, as an unread body of undefined is no graphic, as null is.
+	const body = answer?.ok ? await answer.json().catch( () => null ) : null;
+	const art = artOf( body );
 	if ( null === art ) {
 		// Refused or lost, the placement is not kept: the editor says why, and the graphic goes back to where the server
 		// last kept it, which the picture, the 3D view and the cart still hold (D-2253).
@@ -177,23 +177,26 @@ export async function placed(
  * @param body The answer, parsed.
  */
 function artOf( body: unknown ): Art | null {
-	const art = body as Partial< Record< keyof Art, unknown > > | null;
-	const text = ( value: unknown ) => 'string' === typeof value;
-	const number = ( value: unknown ) => 'number' === typeof value;
+	// A value that is not an object reads as no field of any type; null is the one that can't be read at all.
+	if ( null === body ) {
+		return null;
+	}
+	const art = body as Record< string, unknown >;
 	const read = ( value: unknown, key: string ) =>
 		( value as Record< string, unknown > | null | undefined )?.[ key ];
-	const bleed = read( art?.guides, 'bleed' );
-	return [ art?.src, art?.at, art?.box, art?.token ].every( text ) &&
-		[ 'deck', 'shape' ].every( ( key ) =>
-			text( read( art?.styles, key ) )
-		) &&
-		[ 'x', 'y', 'width', 'height', 'turn' ].every( ( key ) =>
-			number( read( art?.place, key ) )
-		) &&
-		[ read( art?.pixels, 'width' ), read( art?.pixels, 'height' ) ]
-			.concat( [ read( bleed, 'width' ), read( bleed, 'height' ) ] )
-			.every( number )
-		? ( art as Art )
+	const bleed = read( art.guides, 'bleed' );
+	const texts = [ art.src, art.at, art.box, art.token ].concat(
+		[ 'deck', 'shape' ].map( ( key ) => read( art.styles, key ) )
+	);
+	const numbers = [ 'x', 'y', 'width', 'height', 'turn' ]
+		.map( ( key ) => read( art.place, key ) )
+		.concat(
+			[ 'width', 'height' ].map( ( key ) => read( art.pixels, key ) )
+		)
+		.concat( [ 'width', 'height' ].map( ( key ) => read( bleed, key ) ) );
+	return texts.every( ( value ) => 'string' === typeof value ) &&
+		numbers.every( ( value ) => 'number' === typeof value )
+		? ( body as Art )
 		: null;
 }
 
