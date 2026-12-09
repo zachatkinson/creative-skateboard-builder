@@ -1071,6 +1071,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2504 · The print job asks GD's memory first, and ImageMagick draws the file where it is the image library · 2026-12-09](#d-2504--the-print-job-asks-gds-memory-first-and-imagemagick-draws-the-file-where-it-is-the-image-library--2026-12-09)
 - [D-2505 · The cart hold's held line goes with the hold · 2026-12-09](#d-2505--the-cart-holds-held-line-goes-with-the-hold--2026-12-09)
 - [D-2506 · One rights line: the merge onto 1.9.0 keeps D-2227's and drops A3's · 2026-12-09](#d-2506--one-rights-line-the-merge-onto-190-keeps-d-2227s-and-drops-a3s--2026-12-09)
+- [D-2507 · An order's end and a refusal let a graphic go, and the unordered days run from then; a graphic keeps every order that holds it · 2026-12-09](#d-2507--an-orders-end-and-a-refusal-let-a-graphic-go-and-the-unordered-days-run-from-then-a-graphic-keeps-every-order-that-holds-it--2026-12-09)
 - [D-2508 · The day's run reads a graphic's own orders: an order query takes `post__in`, not `include` · 2026-12-09](#d-2508--the-days-run-reads-a-graphics-own-orders-an-order-query-takes-post__in-not-include--2026-12-09)
 - [D-2580 · The previous release's fixture is 1.9.0's, made from the v1.9.0 tag and its published zip · 2026-12-09](#d-2580--the-previous-releases-fixture-is-190s-made-from-the-v190-tag-and-its-published-zip--2026-12-09)
 - [D-2581 · The 1.7.0 names of the words and `Form\Assets` are `class_alias()`es of their moved classes; their files go once an alias leaves the services list · 2026-12-09](#d-2581--the-170-names-of-the-words-and-formassets-are-class_aliases-of-their-moved-classes-their-files-go-once-an-alias-leaves-the-services-list--2026-12-09)
@@ -22094,6 +22095,22 @@ Held by `PrintMemoryTest` (each image GD holds, turned boxes, the megabytes), `P
 **Decision.** One line, the one 1.9.0 shipped. It is where the spec puts it, beside the upload button and before the picker opens. The file field reads it, and its string is already translated. A3's line and its string go. D-2202 still holds for the returns notice; for the rights statement, D-2227's line is the one. Held by `GraphicEditorTest::test_the_rights_line_stands_beside_the_upload_button_and_is_read_with_the_file_field` (one `.cbuild-graphic__rights`) and `graphic-editor.spec.ts`, "says beside the upload whose image may be printed, and that the proof comes at the review".
 
 **Status:** Accepted.
+
+### D-2507 · An order's end and a refusal let a graphic go, and the unordered days run from then; a graphic keeps every order that holds it · 2026-12-09
+
+**Context.** M20's plan, A3's step 5, for D-2448 (the unordered clock from an order's end) and D-2496 (from a refusal). 1.9.0 holds a graphic by one order, kept in `_cbuild_graphic`'s `order` and in `post_parent` (D-2220), set at checkout and never let go: a cancelled or refunded order kept its graphic until the order was gone, and a second order with the same graphic replaced the first. The checks that hold this release to 1.9.0 allow no new member on a 1.9.0 class that other classes call (D-1351, D-1352), and a request begun on 1.9.0 still runs 1.9.0's purge, eraser and count (D-208).
+
+**Decision.**
+
+- A graphic keeps every order that holds it, `orders` in its meta, beside `order` and `post_parent`, which are the first of them or 0. 1.9.0's code, reading `order` and `post_parent` alone, sees a graphic every order has let go as one no order holds, which it now is. `Port\GraphicHolds::hold()` adds an order to the list, and its new `release()` takes one off; when the last goes, `released` is stamped with the Clock's time. A graphic from 1.9.0, with `order` alone, reads as held by that order.
+- A cancelled, failed or refunded order lets each graphic its lines carry go, at the change. An order that comes back from one of those, a failed one paid after all, holds again each graphic staff have not refused. A change between two of those statuses, or between two others, does neither. The plugin hears every change through `woocommerce_order_status_changed` (`includes/class-wc-order.php:480`, WooCommerce 11.3.1, fired from `status_transition()` with the ID and both statuses without `wc-`), in `Order\GraphicOrderHooks::changed()`, which calls the new `Service\GraphicRelease`.
+- Staff's refusal lets the refused line's graphic go, once the deck's line is refunded (`GraphicApproval::refuse()`), unless another line of the order, not refused, still carries it.
+- The day's run decides by the new `Domain\Graphic\GraphicKept`: a graphic no order there holds goes the unordered days after its upload or after it was let go, whichever is later; one that orders hold is kept while any of them is not completed, then the ordered days after the last of them was; an order that is gone holds nothing, as before. `GraphicRetention::due()` stays, marked `@api`, for 1.9.0's purge (`reaches.json`), and goes in 1.11.0.
+- A refund WooCommerce makes for the whole order ends it as refunded, so refusing an order's only line lets its graphic go by both routes, at the same moment.
+
+**Tests.** `GraphicKeptTest` (eight cases: the days from the upload, from the release, a release before or at the upload, a live open order, completed orders' later date, gone orders, the shop's days), `GraphicReleaseTest` in the unit suite (twelve: each end, a revival skipping the refused, the changes that do nothing, a refused line carried or not by another), `GraphicPurgeTest`'s two new cases, `GraphicApprovalTest`'s release on a refusal and none on a refusal refused, and `GraphicReleaseTest` on the integration site with WooCommerce's orders, HPOS on and off: each end lets go and the graphic goes seven days later to the second, a failed order paid holds again, two orders keep it while either goes on, a refusal lets go while the order goes on, and the indexed count follows. That run found D-2508.
+
+**Status:** Accepted. Amends D-2205: the order holds the graphic until it ends or the line is refused.
 
 ### D-2508 · The day's run reads a graphic's own orders: an order query takes `post__in`, not `include` · 2026-12-09
 

@@ -87,6 +87,29 @@ final class GraphicPurgeTest extends TestCase {
 		self::assertSame( 1, $this->purge->run( 0 ) );
 	}
 
+	// D-2448, D-2496 (D-2507): a graphic its orders let go, by an order's end or a refusal, goes the unordered days after
+	// it was let go, not after it came.
+	public function test_a_graphic_let_go_goes_the_unordered_days_after_it_was_let_go(): void {
+		$this->keep( 'a', -400 * self::DAY, 0, 'user:1', array(), -7 * self::DAY );
+		$this->keep( 'b', -400 * self::DAY, 0, 'user:1', array(), -7 * self::DAY + 1 );
+		self::assertSame( 1, $this->purge->run( 0 ) );
+		self::assertSame( array( 'b' ), array_keys( $this->graphics->records ) );
+	}
+
+	// Many orders to one graphic (D-2507): it is kept while any order holding it is open, and goes the ordered days after
+	// the last of them is completed.
+	public function test_a_graphic_two_orders_hold_waits_for_both(): void {
+		$this->graphics->orders[9] = $this->clock->now()->setTimestamp( $this->clock->timestamp() - 400 * self::DAY );
+		$this->graphics->orders[8] = null;
+		$this->keep( 'a', -400 * self::DAY, 9, 'user:1', array( 9, 8 ) );
+		self::assertSame( 0, $this->purge->run( 0 ), 'the second order is open' );
+		$this->graphics->orders[8] = $this->clock->now()->setTimestamp( $this->clock->timestamp() - 90 * self::DAY + 1 );
+		self::assertSame( 0, $this->purge->run( 0 ), 'ninety days after the later, less a second' );
+		$this->clock->advance( 1 );
+		self::assertSame( 1, $this->purge->run( 0 ) );
+		self::assertSame( array( 9, 8 ), $this->graphics->orderReads[ count( $this->graphics->orderReads ) - 1 ] ?? null, 'both orders asked for' );
+	}
+
 	public function test_deleting_as_it_reads_passes_over_none(): void {
 		for ( $i = 0; $i < 450; ++$i ) {
 			$this->keep( sprintf( 'g%03d', $i ), -10 * self::DAY + $i );
@@ -346,8 +369,15 @@ final class GraphicPurgeTest extends TestCase {
 		return new DateTimeImmutable( '@' . ( $this->clock->timestamp() + $age ) );
 	}
 
-	private function keep( string $token, int $age, int $order = 0, string $owner = 'user:1' ): void {
-		$graphic                                    = new Graphic( $token, $owner, GraphicType::Png, 10, 10, 5, new DateTimeImmutable( '@' . ( $this->clock->timestamp() + $age ) ), $order );
+	/**
+	 * A graphic kept.
+	 *
+	 * @param list<int> $orders   The orders that hold it, from 1.10.0.
+	 * @param int|null  $released Seconds from now it was let go, or null.
+	 */
+	private function keep( string $token, int $age, int $order = 0, string $owner = 'user:1', array $orders = array(), ?int $released = null ): void {
+		$let                                        = null === $released ? null : new DateTimeImmutable( '@' . ( $this->clock->timestamp() + $released ) );
+		$graphic                                    = new Graphic( $token, $owner, GraphicType::Png, 10, 10, 5, new DateTimeImmutable( '@' . ( $this->clock->timestamp() + $age ) ), $order, $orders, $let );
 		$this->graphics->records[ $graphic->token ] = $graphic;
 		$this->graphics->files[ $graphic->fileName() ]  = 'bytes';
 	}

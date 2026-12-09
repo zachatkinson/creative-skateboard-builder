@@ -14,7 +14,9 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
 use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
+use CreativeBranding\SkateboardBuilder\Service\GraphicRelease;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeGraphicHolds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphicReviews;
 use PHPUnit\Framework\TestCase;
@@ -38,6 +40,8 @@ final class GraphicApprovalTest extends TestCase {
 
 	private GraphicApproval $approval;
 
+	private FakeGraphicHolds $holds;
+
 	protected function setUp(): void {
 		$this->reviews                                   = new InMemoryGraphicReviews();
 		$this->reviews->orders[ self::ORDER ][ self::ITEM ] = array(
@@ -46,7 +50,8 @@ final class GraphicApprovalTest extends TestCase {
 			'print'  => '',
 		);
 		$this->queue    = new FakeQueue();
-		$this->approval = new GraphicApproval( $this->reviews, new FakeClock(), $this->queue );
+		$this->holds    = new FakeGraphicHolds();
+		$this->approval = new GraphicApproval( $this->reviews, new FakeClock(), $this->queue, new GraphicRelease( $this->reviews, $this->holds, new FakeClock() ) );
 	}
 
 	public function test_approval_is_kept_with_who_and_when_and_queues_the_print_file_once(): void {
@@ -93,6 +98,7 @@ final class GraphicApprovalTest extends TestCase {
 		self::assertSame( self::REASONS[1], $this->review()->reason );
 		self::assertSame( 4, $this->review()->by );
 		self::assertSame( array(), $this->queue->distinct, 'nothing prints' );
+		self::assertSame( array( array( 'release', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', self::ORDER, ( new FakeClock() )->timestamp() ) ), $this->holds->calls, 'its graphic let go at the refusal (D-2496)' );
 		self::assertSame( ReviewRefusal::Decided, $this->approval->approve( self::ORDER, self::ITEM, 3 ) );
 		self::assertSame( ReviewRefusal::NotApproved, $this->approval->again( self::ORDER, self::ITEM ) );
 	}
@@ -103,12 +109,14 @@ final class GraphicApprovalTest extends TestCase {
 		}
 		self::assertSame( array(), $this->reviews->refunds );
 		self::assertFalse( $this->review()->decided() );
+		self::assertSame( array(), $this->holds->calls, 'nothing let go' );
 	}
 
 	public function test_a_line_woocommerce_does_not_refund_stays_waiting(): void {
 		$this->reviews->refunding = false;
 		self::assertSame( ReviewRefusal::NotRefunded, $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 4 ) );
 		self::assertFalse( $this->review()->decided() );
+		self::assertSame( array(), $this->holds->calls, 'still held while it waits' );
 		$this->reviews->refunding = true;
 		self::assertNull( $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 4 ), 'and may be refused again' );
 	}

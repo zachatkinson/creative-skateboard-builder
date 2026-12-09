@@ -1,0 +1,97 @@
+<?php
+/**
+ * When a graphic held by orders, or let go by them, is deleted.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Graphic;
+
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicKept;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
+use DateTimeImmutable;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The unordered clock from an order's end and from a refusal (D-2448, D-2496, D-2507): a graphic no live order holds
+ * is deleted the unordered days after it came or after it was let go, whichever is later; one live orders hold is kept
+ * while any of them is not completed, then for the ordered days after the last of them was; an order that is gone
+ * holds nothing.
+ */
+final class GraphicKeptTest extends TestCase {
+
+	private const int DAY = 86400;
+
+	private const int NOW = 1800000000;
+
+	private static function at( int $days, int $seconds = 0 ): DateTimeImmutable {
+		return new DateTimeImmutable( '@' . ( self::NOW + $days * self::DAY + $seconds ) );
+	}
+
+	private static function retention(): GraphicRetention {
+		return GraphicRetention::read( array() );
+	}
+
+	public function test_one_no_order_holds_goes_the_unordered_days_after_it_came(): void {
+		$kept = new GraphicKept( self::retention(), self::at( 0 ), null, array() );
+		self::assertSame( self::at( 7 )->getTimestamp(), $kept->endsAt( array() )?->getTimestamp() );
+		self::assertFalse( $kept->due( array(), self::at( 7, -1 ) ) );
+		self::assertTrue( $kept->due( array(), self::at( 7 ) ) );
+	}
+
+	public function test_one_let_go_goes_the_unordered_days_after_it_was_let_go(): void {
+		$kept = new GraphicKept( self::retention(), self::at( 0 ), self::at( 30 ), array() );
+		self::assertSame( self::at( 37 )->getTimestamp(), $kept->endsAt( array() )?->getTimestamp(), 'from the order\'s end or the refusal' );
+		self::assertFalse( $kept->due( array(), self::at( 37, -1 ) ) );
+		self::assertTrue( $kept->due( array(), self::at( 37 ) ) );
+	}
+
+	public function test_one_let_go_before_it_came_counts_from_its_upload(): void {
+		$kept = new GraphicKept( self::retention(), self::at( 10 ), self::at( 3 ), array() );
+		self::assertSame( self::at( 17 )->getTimestamp(), $kept->endsAt( array() )?->getTimestamp() );
+	}
+
+	public function test_one_let_go_the_moment_it_came_counts_from_then(): void {
+		$kept = new GraphicKept( self::retention(), self::at( 10 ), self::at( 10 ), array() );
+		self::assertSame( self::at( 17 )->getTimestamp(), $kept->endsAt( array() )?->getTimestamp() );
+	}
+
+	public function test_a_live_order_not_completed_keeps_it_whatever_the_others(): void {
+		$kept = new GraphicKept( self::retention(), self::at( 0 ), self::at( 5 ), array( 4, 9 ) );
+		self::assertNull( $kept->endsAt( array( 4 => self::at( 1 ), 9 => null ) ), 'one of two still open' );
+		self::assertFalse( $kept->due( array( 4 => self::at( 1 ), 9 => null ), self::at( 4000 ) ) );
+		self::assertNull( $kept->endsAt( array( 4 => null, 9 => self::at( 1 ) ) ), 'whichever comes first' );
+	}
+
+	public function test_completed_orders_keep_it_the_ordered_days_after_the_last_of_them(): void {
+		$kept = new GraphicKept( self::retention(), self::at( 0 ), null, array( 4, 9 ) );
+		$held = array(
+			4 => self::at( 20 ),
+			9 => self::at( 2 ),
+		);
+		self::assertSame( self::at( 110 )->getTimestamp(), $kept->endsAt( $held )?->getTimestamp(), 'ninety days after the later' );
+		self::assertSame( self::at( 110 )->getTimestamp(), $kept->endsAt( array_reverse( $held, true ) )?->getTimestamp(), 'in either order' );
+		self::assertFalse( $kept->due( $held, self::at( 110, -1 ) ) );
+		self::assertTrue( $kept->due( $held, self::at( 110 ) ) );
+	}
+
+	public function test_orders_that_are_gone_hold_nothing(): void {
+		$kept = new GraphicKept( self::retention(), self::at( 0 ), null, array( 4, 9 ) );
+		self::assertSame( self::at( 7 )->getTimestamp(), $kept->endsAt( array() )?->getTimestamp(), 'neither there' );
+		self::assertSame( self::at( 7 )->getTimestamp(), $kept->endsAt( array( 5 => null ) )?->getTimestamp(), 'another order there, not one of its' );
+		self::assertSame( self::at( 92 )->getTimestamp(), $kept->endsAt( array( 9 => self::at( 2 ) ) )?->getTimestamp(), 'the one there counts' );
+	}
+
+	public function test_the_shops_days_are_used(): void {
+		$retention = GraphicRetention::read(
+			array(
+				GraphicRetention::UNORDERED_KEY => 2,
+				GraphicRetention::ORDERED_KEY   => 30,
+			)
+		);
+		self::assertSame( self::at( 7 )->getTimestamp(), ( new GraphicKept( $retention, self::at( 0 ), self::at( 5 ), array() ) )->endsAt( array() )?->getTimestamp() );
+		self::assertSame( self::at( 31 )->getTimestamp(), ( new GraphicKept( $retention, self::at( 0 ), null, array( 3 ) ) )->endsAt( array( 3 => self::at( 1 ) ) )?->getTimestamp() );
+	}
+}
