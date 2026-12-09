@@ -84,7 +84,17 @@ $-deck-block: 7rem;
 	grid-template-columns: minmax(0, 1fr);
 }
 
-:where(.cbuild-card__body:not(:has(> .cbuild-card__photo:not([hidden]))) > *) {
+/* Its words by their classes, not `> *`: a compound after a `:has()` that names nothing makes Chromium restyle the whole
+   list of cards at each focus and pick (#268, D-2471). */
+:where(
+	.cbuild-card__body:not(:has(> .cbuild-card__photo:not([hidden])))
+		> :is(
+			.cbuild-card__brand,
+			.cbuild-card__name,
+			.cbuild-card__look,
+			.cbuild-card__about
+		)
+) {
 	grid-column: 1;
 }
 

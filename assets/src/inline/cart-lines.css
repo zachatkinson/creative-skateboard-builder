@@ -9,10 +9,12 @@
  * A build's parts, indented under its kit's line, on whichever side the language starts. The Cart and Checkout blocks
  * and a classic cart give a part's row the class; the Mini-Cart runs no line filter, so there the class is on the
  * part's item data. The indent is a clear border, which adds to whatever padding the theme gives the cell where a
- * padding of the plugin's would replace it.
+ * padding of the plugin's would replace it. After the `:has()` the cell is named, as a `td`: a compound there that names
+ * nothing would have Chromium restyle every element under each row, or under the builder's list of cards on its page,
+ * at each change inside them (#268, D-2471).
  */
 .wc-block-cart-items__row.cbuild-part > :first-child,
-.wc-block-cart-items__row:has(.cbuild-part) > :first-child,
+.wc-block-cart-items__row:has(.cbuild-part) > td:first-child,
 .woocommerce-cart-form__cart-item.cbuild-part > .product-name,
 .woocommerce-checkout-review-order-table .cbuild-part > .product-name,
 .woocommerce-mini-cart-item.cbuild-part {
