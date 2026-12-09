@@ -16,7 +16,6 @@ declare( strict_types=1 );
 defined( 'ABSPATH' ) || exit;
 
 use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
-use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 
 // The forms' fields are named as GraphicForm reads them (the 1.9.0 audit's COH-D-2, D-2255).
 // Outside the editor, which a deck that takes no graphic hides: the shopper's graphic waits for one that does (D-2267).
@@ -111,7 +110,6 @@ use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 				<input type="hidden" name="<?php echo esc_attr( GraphicForm::NONCE ); ?>" data-wp-bind--value="state.view.graphic.nonce">
 				<button class="cbuild-button" type="submit"><?php esc_html_e( 'Remove graphic', 'creative-skateboard-builder' ); ?></button>
 			</form>
-			<p class="cbuild-graphic__held"><?php echo esc_html( GraphicWords::held() ); ?></p>
 			<p class="cbuild-graphic__next"><?php esc_html_e( 'You check the proof and confirm it at the review, before you add the build to your cart.', 'creative-skateboard-builder' ); ?></p>
 		</div>
 	</div>

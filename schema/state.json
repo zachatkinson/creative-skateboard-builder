@@ -1293,7 +1293,7 @@
 				"graphic": {
 					"description": "From 1.9.0 (Module A, A2, D-2154): the editor of the shopper's own graphic. Shown on the deck step where the kit's `own_graphic` is on and the deck it counts takes a graphic.",
 					"type": "object",
-					"required": [ "shown", "kit", "deck", "back", "action", "failed", "unsaved", "uploading", "sending", "lead", "accept", "bleed", "safe", "nonce", "gone", "again", "removed", "kept", "held", "said", "art", "routes" ],
+					"required": [ "shown", "kit", "deck", "back", "action", "failed", "unsaved", "uploading", "sending", "lead", "accept", "bleed", "safe", "nonce", "gone", "again", "removed", "kept", "said", "art", "routes" ],
 					"properties": {
 						"shown": { "description": "Whether the editor shows.", "type": "boolean" },
 						"kit": { "description": "The kit product's ID.", "type": "integer" },
@@ -1312,7 +1312,6 @@
 						"gone": { "description": "From 1.9.0 (D-2150): said once as a saved build opens without the graphic it was saved with, which the shop no longer keeps; empty otherwise.", "type": "string" },
 						"again": { "description": "From 1.9.0 (the walkthrough's D-9, D-2268): with `gone`, a link to the deck step, where the graphic can be uploaded again: its `url` and `text`, both empty otherwise.", "type": "object", "required": [ "url", "text" ], "properties": { "url": { "type": "string" }, "text": { "type": "string" } } },
 						"kept": { "description": "From 1.9.0 (the 1.9.0 audit's D-6, D-2267): on the deck step, where the deck picked takes no graphic and the shopper's is kept for one that does, the sentence that says so; empty otherwise.", "type": "string" },
-						"held": { "description": "From 1.9.0 (the 1.9.0 audit's UX-7, D-2258): why the build waits out of the cart, on every step where a graphic is placed on its deck, the review's above all; empty where none is.", "type": "string" },
 						"removed": { "description": "From 1.9.0 (D-2226): said once by the script as Remove graphic takes the graphic off the deck, focus moved to the file field; empty where the editor is not shown.", "type": "string" },
 						"said": { "description": "Why the last upload without the script was refused, in words, or empty.", "type": "string" },
 						"art": {

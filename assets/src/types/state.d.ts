@@ -1214,10 +1214,6 @@ export interface CbuildState {
 			 */
 			kept: string;
 			/**
-			 * From 1.9.0 (the 1.9.0 audit's UX-7, D-2258): why the build waits out of the cart, on every step where a graphic is placed on its deck, the review's above all; empty where none is.
-			 */
-			held: string;
-			/**
 			 * From 1.9.0 (D-2226): said once by the script as Remove graphic takes the graphic off the deck, focus moved to the file field; empty where the editor is not shown.
 			 */
 			removed: string;

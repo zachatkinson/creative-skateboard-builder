@@ -331,6 +331,20 @@ final class GraphicEditorTest extends CartTestCase {
 		self::assertNull( $this->redirected(), 'no form, no redirect' );
 	}
 
+	// A3 lifts A2's cart hold (D-2156), and the held line goes with it (D-2258, D-2505): with a graphic placed, neither
+	// the deck step's editor nor the review says the shop can't take the order.
+	public function test_with_a_graphic_placed_no_page_says_the_build_is_held_out_of_the_cart(): void {
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		foreach ( array( 'deck', 'review' ) as $step ) {
+			$link = BuildLink::read( array_map( 'strval', $this->picks() ) + array( 'step' => $step ) );
+			$html = ( new BuilderPage( $this->service( Builder::class ), $this->service( Kits::class ), $this->service( Logger::class ) ) )->render( $this->kit, $link, (string) get_permalink( $this->kit ) );
+			self::assertStringContainsString( 'deck' === $step ? 'cbuild-graphic__rights' : 'cbuild-proof__confirm', $html, "the {$step} step is drawn, with the graphic placed" );
+			self::assertStringNotContainsString( 'cbuild-graphic__held', $html, "no held line in the editor on the {$step} step" );
+			self::assertStringNotContainsString( 'cbuild-review__held', $html, "no held line at the review on the {$step} step" );
+			self::assertStringNotContainsString( "can't take orders for your own graphic", html_entity_decode( $html, ENT_QUOTES ), "the {$step} step" );
+		}
+	}
+
 	public function test_a_build_with_a_graphic_placed_is_held_out_of_the_cart_in_words_until_it_is_confirmed(): void {
 		$this->service( GraphicCartHooks::class )->register();
 		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
