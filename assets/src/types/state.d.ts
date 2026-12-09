@@ -758,9 +758,12 @@ export interface CbuildState {
 				value: string;
 				text: string;
 				/**
-				 * What the next step's own Next says, or empty where this Next goes to the review (1.10.0, D-2615).
+				 * The next step's own Next, its words and the step it goes to, or both empty where this Next goes to the review (1.10.0, D-2615, D-2780).
 				 */
-				ahead: string;
+				ahead: {
+					text: string;
+					value: string;
+				};
 				[k: string]: unknown;
 			};
 			/**
@@ -1098,9 +1101,12 @@ export interface CbuildState {
 			};
 			next: {
 				/**
-				 * The words the next step's own Next will say, which the store shows at Next's press, and at No risers' where it moves the builder on, so the answer, a second late, renames nothing; empty where Next goes to the review, and at the review (1.10.0, D-2615).
+				 * The words the next step's own Next will say and the step it will go to, which the store shows at Next's press, and at No risers' where it moves the builder on, so the answer, a second late, renames nothing and a press goes where it says; both empty where Next goes to the review, and at the review (1.10.0, D-2615, D-2780).
 				 */
-				ahead: string;
+				ahead: {
+					text: string;
+					value: string;
+				};
 				/**
 				 * Whether the step's Next goes on: the step has a pick, or needs none; true at the review and on the change panel. Until then the store dims Next (1.1.0).
 				 */

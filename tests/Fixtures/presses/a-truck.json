@@ -357,7 +357,10 @@
             "next": {
                 "value": "wheels",
                 "text": "Next: Wheels",
-                "ahead": "Next: Bearings",
+                "ahead": {
+                    "text": "Next: Bearings",
+                    "value": "bearings"
+                },
                 "ready": false,
                 "missing": "Choose your trucks first."
             },
@@ -395,7 +398,10 @@
                 "onStep": true,
                 "onReview": false,
                 "text": "Next: Wheels",
-                "ahead": "Next: Bearings",
+                "ahead": {
+                    "text": "Next: Bearings",
+                    "value": "bearings"
+                },
                 "form": "cbuild-step-form",
                 "name": "cbuild[step]",
                 "value": "wheels",
@@ -813,7 +819,10 @@
             "next": {
                 "value": "wheels",
                 "text": "Next: Wheels",
-                "ahead": "Next: Bearings",
+                "ahead": {
+                    "text": "Next: Bearings",
+                    "value": "bearings"
+                },
                 "ready": true,
                 "missing": "Choose your trucks first."
             },
@@ -851,7 +860,10 @@
                 "onStep": true,
                 "onReview": false,
                 "text": "Next: Wheels",
-                "ahead": "Next: Bearings",
+                "ahead": {
+                    "text": "Next: Bearings",
+                    "value": "bearings"
+                },
                 "form": "cbuild-step-form",
                 "name": "cbuild[step]",
                 "value": "wheels",

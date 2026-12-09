@@ -360,7 +360,10 @@
             "next": {
                 "value": "trucks",
                 "text": "Next: Trucks",
-                "ahead": "Next: Wheels",
+                "ahead": {
+                    "text": "Next: Wheels",
+                    "value": "wheels"
+                },
                 "ready": true,
                 "missing": "Choose your deck first."
             },
@@ -398,7 +401,10 @@
                 "onStep": true,
                 "onReview": false,
                 "text": "Next: Trucks",
-                "ahead": "Next: Wheels",
+                "ahead": {
+                    "text": "Next: Wheels",
+                    "value": "wheels"
+                },
                 "form": "cbuild-step-form",
                 "name": "cbuild[step]",
                 "value": "trucks",
@@ -812,7 +818,10 @@
             "next": {
                 "value": "wheels",
                 "text": "Next: Wheels",
-                "ahead": "Next: Bearings",
+                "ahead": {
+                    "text": "Next: Bearings",
+                    "value": "bearings"
+                },
                 "ready": false,
                 "missing": "Choose your trucks first."
             },
@@ -850,7 +859,10 @@
                 "onStep": true,
                 "onReview": false,
                 "text": "Next: Wheels",
-                "ahead": "Next: Bearings",
+                "ahead": {
+                    "text": "Next: Bearings",
+                    "value": "bearings"
+                },
                 "form": "cbuild-step-form",
                 "name": "cbuild[step]",
                 "value": "wheels",

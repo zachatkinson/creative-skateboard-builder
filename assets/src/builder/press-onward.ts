@@ -12,8 +12,9 @@ import type { Shown } from './shape';
  *   under the heading;
  * - on the first step, which has no Back, the bar's Back comes, as the next step's: the view gives its words. It
  *   otherwise came in with the answer, narrowed the total and moved Next;
- * - Next says what the next step's Next will (`next.ahead`, #228, D-2615). The answer otherwise renamed it a second
- *   late, and on a phone a name that takes two lines where the last took one moved its words.
+ * - Next says what the next step's Next will, and goes where it will (`next.ahead`, #228, D-2615, D-2780). The answer
+ *   otherwise renamed it a second late, and on a phone a name that takes two lines where the last took one moved its
+ *   words.
  *
  * Null where the press is no Next to another step, or there is nothing to show.
  *
@@ -59,21 +60,24 @@ export function onward(
 }
 
 /**
- * What gives the bar's Next the words the next step's Next will say, and returns what puts its own back; null where the
- * view has none to give, as on the last step, whose Next goes to the review (#228, D-2615).
+ * What gives the bar's Next the words and the step the next step's Next will have, and returns what puts its own back;
+ * null where the view has none to give, as on the last step, whose Next goes to the review (#228, D-2615). Words alone
+ * said one step while a press went to another (D-2780).
  *
  * @param view The view shown.
  */
 export function renaming( view: Shown ): ( () => () => void ) | null {
 	const next = view.bar?.next;
-	if ( ! next?.ahead ) {
+	if ( ! next?.ahead.text ) {
 		return null;
 	}
 	return () => {
-		const was = next.text;
-		next.text = next.ahead;
+		const { text, value } = next;
+		next.text = next.ahead.text;
+		next.value = next.ahead.value;
 		return () => {
-			next.text = was;
+			next.text = text;
+			next.value = value;
 		};
 	};
 }

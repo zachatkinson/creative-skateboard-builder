@@ -12,6 +12,7 @@ import { reset } from '../../assets/src/builder/reset';
 import { reveal } from '../../assets/src/builder/clearance';
 import '../../assets/src/builder/view';
 import { HOLD, SLOW, WAIT } from '../../assets/src/builder/navigate';
+import { undoPress } from '../../assets/src/builder/press-undo';
 
 interface Actions {
 	submit: ( event: SubmitEvent ) => void;
@@ -1215,6 +1216,43 @@ describe( 'the store', () => {
 		radio.value = '0';
 		actions.pick( { target: radio } as unknown as Event );
 		expect( keys(), 'No risers’ press' ).toEqual( [ 'wheels' ] );
+	} );
+
+	// The lane audit (D-2780): No risers that moves the builder on said the next step's Next, "Next: Hardware", while the
+	// button still went to Bearings, the step the answer shows; a press of it before the answer went where it did not say.
+	it( 'gives Next the next step’s words and step at No risers’ press, and both back at a limit', () => {
+		const { radio } = form();
+		type Next = {
+			text: string;
+			value: string;
+			ahead: { text: string; value: string };
+		};
+		const own: Next = {
+			text: 'Next: Bearings',
+			value: 'bearings',
+			ahead: { text: 'Next: Hardware', value: 'hardware' },
+		};
+		state.view = {
+			...START,
+			step: {
+				slot: 'risers',
+				options: [ { value: '31', checked: false } ],
+				leave: { checked: false, onward: true },
+			},
+			bar: { next: structuredClone( own ) },
+		};
+		const next = (): Next =>
+			( state.view as unknown as { bar: { next: Next } } ).bar.next;
+		radio.value = '0';
+		actions.pick( { target: radio } as unknown as Event );
+		// The pick readies Next too, which is its own test's.
+		expect( next() ).toMatchObject( {
+			...own,
+			text: 'Next: Hardware',
+			value: 'hardware',
+		} );
+		undoPress();
+		expect( next() ).toMatchObject( own );
 	} );
 
 	// D-279: a size picked after the card is a pick of the step, so its card stays picked and the size is marked.
@@ -4309,7 +4347,7 @@ describe( 'what a press foretells', () => {
 			next: { value: 'trucks' },
 		},
 		bar: {
-			next: { ready: true, missing: '' },
+			next: { ready: true, missing: '', ahead: { text: '', value: '' } },
 			back: {
 				shown: false,
 				url: '',
@@ -4349,10 +4387,17 @@ describe( 'what a press foretells', () => {
 	it( 'says the next step’s Next at the press of Next, and its own again at a limit', async () => {
 		const { next } = builder();
 		const named = structuredClone( FIRST ) as unknown as {
-			bar: { next: { text?: string; ahead?: string } };
+			bar: {
+				next: {
+					text?: string;
+					value?: string;
+					ahead?: { text: string; value: string };
+				};
+			};
 		};
 		named.bar.next.text = 'Next: Trucks';
-		named.bar.next.ahead = 'Next: Wheels';
+		named.bar.next.value = 'trucks';
+		named.bar.next.ahead = { text: 'Next: Wheels', value: 'wheels' };
 		state.view = named as unknown as typeof state.view;
 		reply = () =>
 			new Response( JSON.stringify( { message: 'Later.' } ), {
@@ -4361,16 +4406,20 @@ describe( 'what a press foretells', () => {
 			} );
 		const words = (): string | undefined =>
 			( state.view as unknown as typeof named ).bar.next.text;
+		const to = (): string | undefined =>
+			( state.view as unknown as typeof named ).bar.next.value;
 		actions.submit(
 			new SubmitEvent( 'submit', { submitter: next, cancelable: true } )
 		);
 		expect( words() ).toBe( 'Next: Wheels' );
+		expect( to(), 'where it says' ).toBe( 'wheels' );
 		await settle();
 		await vi.advanceTimersByTimeAsync( 50 );
 		expect( words() ).toBe( 'Next: Trucks' );
+		expect( to() ).toBe( 'trucks' );
 		// The last step's Next goes to the review, which has no Next of its own: its words stay.
 		const { next: last } = builder();
-		named.bar.next.ahead = '';
+		named.bar.next.ahead = { text: '', value: '' };
 		state.view = structuredClone( named ) as unknown as typeof state.view;
 		reply = () => new Promise< Response >( () => undefined );
 		actions.submit(

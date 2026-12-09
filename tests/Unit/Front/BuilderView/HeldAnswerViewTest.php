@@ -85,16 +85,34 @@ final class HeldAnswerViewTest extends TestCase {
 		return $bar['next'];
 	}
 
-	// D-2615: each step gives the Next the next step will say, which the store shows at Next's press; the step whose
-	// Next goes to the review gives none, as the review adds to the cart, and the review gives none.
+	// D-2615, D-2780: each step gives the Next the next step will have, its words and its step, which the store shows
+	// at Next's press; the step whose Next goes to the review gives none, as the review adds to the cart, and the review
+	// gives none.
 	public function test_each_step_gives_the_next_steps_next_for_its_press(): void {
+		$none = array(
+			'text'  => '',
+			'value' => '',
+		);
 		$deck = $this->next( SlotKey::DECK );
 		self::assertSame( 'Next: Truck set', $deck['text'] );
-		self::assertSame( 'Next: Wheels', $deck['ahead'] );
-		self::assertSame( 'Next: Review', $this->next( SlotKey::HARDWARE )['ahead'], 'the step before the last' );
-		self::assertSame( '', $this->next( SlotKey::GRIP )['ahead'], 'the last step, whose Next goes to the review' );
+		self::assertSame(
+			array(
+				'text'  => 'Next: Wheels',
+				'value' => SlotKey::WHEELS,
+			),
+			$deck['ahead']
+		);
+		self::assertSame(
+			array(
+				'text'  => 'Next: Review',
+				'value' => State::REVIEW,
+			),
+			$this->next( SlotKey::HARDWARE )['ahead'],
+			'the step before the last'
+		);
+		self::assertSame( $none, $this->next( SlotKey::GRIP )['ahead'], 'the last step, whose Next goes to the review' );
 		self::assertSame( 'Next: Review', $this->next( SlotKey::GRIP )['text'] );
-		self::assertSame( '', $this->next( State::REVIEW )['ahead'], 'the review' );
+		self::assertSame( $none, $this->next( State::REVIEW )['ahead'], 'the review' );
 	}
 
 	// D-2615: the bar's Next says the next step's at a press on a step alone: the review and the change panel have none.
@@ -102,7 +120,10 @@ final class HeldAnswerViewTest extends TestCase {
 		$step = array(
 			'next' => array(
 				'text'  => 'Next: Truck set',
-				'ahead' => 'Next: Wheels',
+				'ahead' => array(
+					'text'  => 'Next: Wheels',
+					'value' => 'wheels',
+				),
 			),
 		);
 		$back = array(
@@ -115,10 +136,16 @@ final class HeldAnswerViewTest extends TestCase {
 				'label' => '',
 			),
 		);
-		$ahead = static fn( bool $review, bool $panel ): string => BarView::bar( array(), $step, array(), $review, $panel, $back )['next']['ahead'];
-		self::assertSame( 'Next: Wheels', $ahead( false, false ), 'a step' );
-		self::assertSame( '', $ahead( true, false ), 'the review' );
-		self::assertSame( '', $ahead( false, true ), 'the change panel' );
+		$none  = array(
+			'text'  => '',
+			'value' => '',
+		);
+		$ahead = static fn( bool $review, bool $panel ): array => BarView::bar( array(), $step, array(), $review, $panel, $back )['next']['ahead'];
+		self::assertSame( $step['next']['ahead'], $ahead( false, false ), 'a step' );
+		self::assertSame( $none, $ahead( true, false ), 'the review' );
+		self::assertSame( $none, $ahead( false, true ), 'the change panel' );
+		$step['next']['ahead'] = 'Next: Wheels';
+		self::assertSame( $none, BarView::bar( array(), $step, array(), false, false, $back )['next']['ahead'], 'a step that gives no words and step' );
 	}
 
 	// D-2616: the room the cards keep is a change and a swap at the step's dearest price, naming its longest name.

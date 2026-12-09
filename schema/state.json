@@ -937,7 +937,7 @@
 							"description": "The step's own Next, in the form.",
 							"type": "object",
 							"required": ["value", "text", "ahead"],
-							"properties": { "value": { "description": "The step it goes to, which the store compares with the press.", "type": "string" }, "text": { "type": "string" }, "ahead": { "description": "What the next step's own Next says, or empty where this Next goes to the review (1.10.0, D-2615).", "type": "string" } },
+							"properties": { "value": { "description": "The step it goes to, which the store compares with the press.", "type": "string" }, "text": { "type": "string" }, "ahead": { "description": "The next step's own Next, its words and the step it goes to, or both empty where this Next goes to the review (1.10.0, D-2615, D-2780).", "type": "object", "required": ["text", "value"], "properties": { "text": { "type": "string" }, "value": { "type": "string" } } } },
 							"additionalProperties": true
 						},
 						"shelf": {
@@ -1257,7 +1257,7 @@
 							"type": "object",
 							"required": ["ready", "missing", "disabled", "name", "onReview", "onStep", "text", "value", "ahead"],
 							"properties": {
-								"ahead": { "description": "The words the next step's own Next will say, which the store shows at Next's press, and at No risers' where it moves the builder on, so the answer, a second late, renames nothing; empty where Next goes to the review, and at the review (1.10.0, D-2615).", "type": "string" },
+								"ahead": { "description": "The words the next step's own Next will say and the step it will go to, which the store shows at Next's press, and at No risers' where it moves the builder on, so the answer, a second late, renames nothing and a press goes where it says; both empty where Next goes to the review, and at the review (1.10.0, D-2615, D-2780).", "type": "object", "required": ["text", "value"], "properties": { "text": { "type": "string" }, "value": { "type": "string" } } },
 								"ready": { "description": "Whether the step's Next goes on: the step has a pick, or needs none; true at the review and on the change panel. Until then the store dims Next (1.1.0).", "type": "boolean" },
 								"missing": { "description": "What a press of the dimmed Next says is missing, such as Choose your deck first., or empty where Next is ready (1.1.0).", "type": "string" },
 								"disabled": { "type": "boolean" },

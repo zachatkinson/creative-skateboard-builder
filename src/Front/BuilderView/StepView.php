@@ -127,7 +127,10 @@ final class StepView {
 			'next'      => array(
 				'value'   => '',
 				'text'    => '',
-				'ahead'   => '',
+				'ahead'   => array(
+					'text'  => '',
+					'value' => '',
+				),
 				'ready'   => true,
 				'missing' => '',
 			),
@@ -211,7 +214,7 @@ final class StepView {
 	 * @param list<string>                        $steps  The slots that are steps.
 	 * @param array<string, array<string, mixed>> $about  The answer's steps, by slot.
 	 * @param bool                                $picked Whether the step has a pick the total counts.
-	 * @return array{back: array{shown: bool, url: string, text: string}, next: array{value: string, text: string, ahead: string, ready: bool, missing: string}}
+	 * @return array{back: array{shown: bool, url: string, text: string}, next: array{value: string, text: string, ahead: array{text: string, value: string}, ready: bool, missing: string}}
 	 */
 	private static function moves( State $state, BuildLink $link, callable $url, array $steps, array $about, bool $picked ): array {
 		$slot  = $state->step;
@@ -225,9 +228,12 @@ final class StepView {
 			'next' => array(
 				'value'   => $next,
 				'text'    => self::nextTo( self::named( $next, $about ) ),
-				// The next step's own Next, which the store shows at this one's press, so its answer renames nothing (#228,
-				// D-2615). The review has none: it adds to the cart.
-				'ahead'   => null === $after ? '' : self::nextTo( self::named( $after, $about ) ),
+				// The next step's own Next, its words and its step, which the store shows at this one's press, so its answer
+				// renames nothing and a press goes where it says (#228, D-2615, D-2780). The review has none: it adds to the cart.
+				'ahead'   => array(
+					'text'  => null === $after ? '' : self::nextTo( self::named( $after, $about ) ),
+					'value' => $after ?? '',
+				),
 				// Next goes on once the step has a pick, or where the step needs none: the rule the server stops a step
 				// on, a required slot with nothing counted (#100). Until then the store dims it, and a press says this.
 				'ready'   => ! StepStop::stops( Cast::bool( $step['required'] ?? null ), $picked ),

@@ -400,7 +400,10 @@
             "next": {
                 "value": "bearings",
                 "text": "Next: Bearings",
-                "ahead": "Next: Hardware",
+                "ahead": {
+                    "text": "Next: Hardware",
+                    "value": "hardware"
+                },
                 "ready": true,
                 "missing": "Choose your risers first."
             },
@@ -438,7 +441,10 @@
                 "onStep": true,
                 "onReview": false,
                 "text": "Next: Bearings",
-                "ahead": "Next: Hardware",
+                "ahead": {
+                    "text": "Next: Hardware",
+                    "value": "hardware"
+                },
                 "form": "cbuild-step-form",
                 "name": "cbuild[step]",
                 "value": "bearings",
@@ -879,7 +885,10 @@
             "next": {
                 "value": "hardware",
                 "text": "Next: Hardware",
-                "ahead": "Next: Grip",
+                "ahead": {
+                    "text": "Next: Grip",
+                    "value": "grip"
+                },
                 "ready": false,
                 "missing": "Choose your bearings first."
             },
@@ -917,7 +926,10 @@
                 "onStep": true,
                 "onReview": false,
                 "text": "Next: Hardware",
-                "ahead": "Next: Grip",
+                "ahead": {
+                    "text": "Next: Grip",
+                    "value": "grip"
+                },
                 "form": "cbuild-step-form",
                 "name": "cbuild[step]",
                 "value": "hardware",

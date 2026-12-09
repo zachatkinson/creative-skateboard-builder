@@ -24,7 +24,13 @@ interface Made {
 		more?: { count: string };
 	};
 	picture?: { items: { key: string }[] };
-	bar?: { next: { text: string; ahead: string } };
+	bar?: {
+		next: {
+			text: string;
+			value: string;
+			ahead: { text: string; value: string };
+		};
+	};
 }
 
 /**
@@ -41,7 +47,13 @@ const risers = ( onward: boolean ): Made => ( {
 	picture: {
 		items: [ { key: 'wheels' }, { key: 'risers' }, { key: 'hardware' } ],
 	},
-	bar: { next: { text: 'Next: Bearings', ahead: 'Next: Hardware' } },
+	bar: {
+		next: {
+			text: 'Next: Bearings',
+			value: 'bearings',
+			ahead: { text: 'Next: Hardware', value: 'hardware' },
+		},
+	},
 } );
 
 const shown = ( made: Made ): Shown => made as unknown as Shown;
@@ -70,6 +82,7 @@ describe( 'No risers’ press', () => {
 		] );
 		expect( made.step.more?.count ).toBe( '' );
 		expect( made.bar?.next.text ).toBe( 'Next: Hardware' );
+		expect( made.bar?.next.value ).toBe( 'hardware' );
 		undoPress();
 		expect( made ).toEqual( was );
 	} );
@@ -83,6 +96,7 @@ describe( 'No risers’ press', () => {
 		] );
 		expect( made.step.more?.count ).toBe( 'Showing 2 of 2' );
 		expect( made.bar?.next.text ).toBe( 'Next: Bearings' );
+		expect( made.bar?.next.value ).toBe( 'bearings' );
 		undoPress();
 		expect( made.picture?.items ).toHaveLength( 3 );
 	} );
@@ -155,12 +169,24 @@ describe( 'No risers’ press', () => {
 	it( 'moves on without a stage, a count or a next step’s Next', () => {
 		const made: Made = {
 			step: { slot: 'risers', leave: { onward: true } },
-			bar: { next: { text: 'Next: Review', ahead: '' } },
+			bar: {
+				next: {
+					text: 'Next: Review',
+					value: 'review',
+					ahead: { text: '', value: '' },
+				},
+			},
 		};
 		leave( shown( made ) );
 		expect( made ).toEqual( {
 			step: { slot: 'risers', leave: { onward: true } },
-			bar: { next: { text: 'Next: Review', ahead: '' } },
+			bar: {
+				next: {
+					text: 'Next: Review',
+					value: 'review',
+					ahead: { text: '', value: '' },
+				},
+			},
 		} );
 		const counted: Made = {
 			step: {
