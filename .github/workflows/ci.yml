@@ -783,10 +783,13 @@ jobs:
       - uses: ./.github/actions/playwright
         with:
           engines: ${{ matrix.engines }}
+      # A shared runner's speed moves from run to run, so the Quality bar's 100 ms pick is scaled by how much slower than
+      # the Mac the runner's browser does a fixed piece of work, at most 1.5 times; locally it holds as it is (D-2489).
       - name: The shard's spec files
         env:
           PROJECT: ${{ matrix.project }}
           SHARD: ${{ matrix.shard }}
+          CBUILD_BENCHMARK_SHARED: '1'
         run: |
           mkdir -p tmp/e2e-unit
           mapfile -t filters < <(node tools/e2e-shards.mjs filters "$PROJECT" "$SHARD")

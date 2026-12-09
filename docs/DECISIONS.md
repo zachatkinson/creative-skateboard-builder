@@ -1046,6 +1046,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2460 · Imagick's corner reads one pixel past the edge are equivalent mutants, as ImageMagick reads the edge there · 2026-12-08](#d-2460--imagicks-corner-reads-one-pixel-past-the-edge-are-equivalent-mutants-as-imagemagick-reads-the-edge-there--2026-12-08)
 - [D-2461 · ShopSession is left to the integration suite with the other WooCommerce session adapters · 2026-12-08](#d-2461--shopsession-is-left-to-the-integration-suite-with-the-other-woocommerce-session-adapters--2026-12-08)
 - [D-2488 · UploadCap's cast of the field's digits is an equivalent mutant · 2026-12-09](#d-2488--uploadcaps-cast-of-the-fields-digits-is-an-equivalent-mutant--2026-12-09)
+- [D-2489 · CI holds a pick's 100 ms scaled by the runner's measured speed, at most 1.5 times (#268) · 2026-12-09](#d-2489--ci-holds-a-picks-100-ms-scaled-by-the-runners-measured-speed-at-most-15-times-268--2026-12-09)
 - [D-2475 · The graphic editor's axe checks bring a control the sticky bar cuts into view first, as the axe states test does · 2026-12-08](#d-2475--the-graphic-editors-axe-checks-bring-a-control-the-sticky-bar-cuts-into-view-first-as-the-axe-states-test-does--2026-12-08)
 - [D-2476 · The graphic editor's 3D names test needs WebGL 2, as every 3D view test does · 2026-12-08](#d-2476--the-graphic-editors-3d-names-test-needs-webgl-2-as-every-3d-view-test-does--2026-12-08)
 - [D-2477 · The browser tests sign a shopper in by wp-login.php's own post, never by typing into its form · 2026-12-08](#d-2477--the-browser-tests-sign-a-shopper-in-by-wp-loginphps-own-post-never-by-typing-into-its-form--2026-12-08)
@@ -21765,5 +21766,25 @@ Break, with `Mount::summary()`'s `hidden` taken out: `PartSpecsFormTest` and `Bu
 **Decision.** The mutant is equivalent. `holds()` reaches the product only after `preg_match( '/\A\d{1,5}\z/', $shown )` has matched, so `$shown` is one to five ASCII digits. PHP multiplies a numeric string of digits as the integer it reads, with no float and no overflow at five digits, so the product, and every comparison with it, is the same with the cast or without. The cast stays for static analysis, as `PhotoGrid::gd`'s does (D-2003). `infection.json5` ignores CastInt in `UploadCap::holds` with that reason; every other mutator there stays on.
 
 **Tests.** None can tell the two apart. `UploadCapTest` and `SettingsPageTest`'s two cases (D-2486) kill the method's other mutants.
+
+**Status:** Accepted.
+
+### D-2489 · CI holds a pick's 100 ms scaled by the runner's measured speed, at most 1.5 times (#268) · 2026-12-09
+
+**Context.** CI's full run 48230824769 on PR #264 (ab27350f) failed `builder.spec.ts:2352`, "paints a pick within 100 ms on a CPU slowed four times (Quality bar)", on chromium-tablet: "Expected <= 100, Received 112." The other 56 of 58 jobs passed. Earlier failures were 104 ms (run 47875098688, the oldest leg's chromium-desktop) and 112 ms. D-2471 and D-2472 cut each pick by about 16 ms, and D-2473 left a first pick's idle frame of about 28 ms that traced to nothing of the plugin's. On this Mac the test's largest interaction is 72 to 88 ms; Chromium's throttle multiplies the host's own speed, so a runner slower than the Mac is slower again by four, and GitHub's shared runners vary from run to run (D-171, D-1029).
+
+Zach chose on 9 December 2026 (AskUserQuestion): "Scale by runner (Recommended)".
+
+**Decision.** As D-171 does for the server's benchmarks:
+
+- **The runner is timed first,** in the test's page, with the CPU throttle off, before `Emulation.setCPUThrottlingRate`. `tests/e2e/support/runner-speed.ts` times a fixed piece of browser work of the pick's kind, 20 passes over a list of 24 cards, each built, styled, laid out (forced), picked and laid out again, 21 times after two that warm it, and takes the median.
+- **The reference** is the same work in Chromium on this Mac, lane 1, the machine the lanes and the 100 ms bar were measured on: 14.9 ms, five runs of the test on chromium-desktop at 14.8, 14.9, 14.9, 15.1 and 15.2 ms (`REFERENCE`). Forty runs since, desktop and tablet, read 14.7 to 15.6 ms.
+- **The limit is 100 ms times the scale,** the runner's median over the Mac's, kept between 1 and 1.5 (`MOST`).
+- **Why 1.5, not D-171's 2.5.** At the cap the limit is 150 ms, still under the 200 ms Interaction to Next Paint calls good, on a CPU already slowed four times. CI's misses, 104 and 112 ms, needed a scale of 1.04 and 1.12, inside it with room. A runner slower than 1.5 times, or a pick that slows by half on a slow runner, still fails, and locally the 100 ms never moves. At 2.5 the limit would be 250 ms, past INP's good line, which is no longer the Quality bar.
+- **Only where `CBUILD_BENCHMARK_SHARED=1`,** which CI's browser shards now set on their Playwright step (`ci.yml`, the e2e job's "The shard's spec files"). Locally the 100 ms holds as it is.
+- **Said.** The test's annotations print the runner's figure, the Mac's, the scale, the limit and the durations.
+- **Nothing else moves.** The throttle stays at 4, every pick is timed, the first included, and there are no retries and no longer timeouts. The 100 ms reference is the Quality bar's and is unchanged (`docs/AUDIT.md`, `docs/BENCHMARK.md`).
+
+**Tests.** Red: CI as above. `tests/js/e2e-runner-speed.test.ts` holds the arithmetic. Break, the cap left out of `scale()`: "scales by the runner over the Mac, between 1 and the cap", "AssertionError: expected 3 to be 1.5" (e2e-runner-speed.test.ts:41), and "holds a shared runner to the budget times its scale, and says so", "expected 900 to be 150" (:51). Green on lane 1: chromium-desktop and chromium-tablet, `--repeat-each 10`, 20 passed, each at scale 1.00 and 100.0 ms without the flag, the first pick 72 to 88 ms; with `CBUILD_BENCHMARK_SHARED=1`, `--repeat-each 3`, 6 passed, the runner 14.7 to 15.6 ms, scale 1.00 to 1.05. A slow runner, the CPU slowed for the timing alone on chromium-tablet with the flag: at 1.3 times the work took 20.1 and 20.5 ms, scale 1.35 and 1.38, limits 134.9 and 137.6 ms; at 3 times 47.8 and 48.2 ms, scale 1.50 and 150.0 ms, the cap.
 
 **Status:** Accepted.

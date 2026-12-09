@@ -209,7 +209,7 @@ The exceptions, and only these (the 1.6.0 audit's S14-6, O15):
 | The builder's own script module | Under 15 kB compressed with Brotli at quality 11, as a shop's server sends it (the Interactivity API's runtime is shared and not counted) | `npm run budget` |
 | The builder's styles | Under 10 kB compressed, measured the same way | `npm run budget` |
 | Builder page, lab | LCP 2.5 s or less, CLS under 0.1 (0 is the target), TBT under 200 ms, on Lighthouse's mobile profile, median of five runs (D-344) | `npm run lhci` |
-| A pick | The pick's own selected state painted within 100 ms on a 4× slowed CPU; the total follows when the route answers | Playwright, Chromium with CPU throttling |
+| A pick | The pick's own selected state painted within 100 ms on a 4× slowed CPU, every pick timed, the first too; the total follows when the route answers. On CI's shared runners the 100 ms is scaled by the runner's measured speed against the Mac's, at most 1.5 times (D-2489) | Playwright, Chromium with CPU throttling |
 | Composed picture | Made off the request, in Action Scheduler; a page never waits on it | Integration test |
 
 - The picture's deck layer is the page's largest paint: explicit width and height, `fetchpriority="high"`, AVIF or WebP at the size shown, never lazy-loaded. Layers below the first screen load lazily.

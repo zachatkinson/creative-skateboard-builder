@@ -22,6 +22,7 @@ import {
 	watchShifts,
 } from './support/held';
 import { addedToCart } from './support/cart';
+import * as runnerSpeed from './support/runner-speed';
 import { uncovered } from './support/covers';
 import { stateAnswered } from './support/state';
 import { wp } from './support/cli';
@@ -2368,6 +2369,14 @@ test.describe( 'The builder with JavaScript', () => {
 		);
 		// The pick is timed, not core's emoji polyfill reading the page after its load (#49).
 		await emojiDone( page );
+		// On a shared runner the 100 ms is scaled by how much slower than the Mac its browser does a fixed piece of
+		// work of the pick's kind, timed here before the CPU is slowed, at most 1.5 times; locally it holds as it is
+		// (D-2489, as D-171 for the server's benchmarks).
+		const runner = runnerSpeed.held(
+			100,
+			await runnerSpeed.timeRunner( page ),
+			runnerSpeed.shared()
+		);
 		const devtools = await page.context().newCDPSession( page );
 		await devtools.send( 'Emulation.setCPUThrottlingRate', { rate: 4 } );
 		// From the input to the next paint, as the browser measures an interaction (Event Timing): the handlers, the
@@ -2411,11 +2420,16 @@ test.describe( 'The builder with JavaScript', () => {
 				( window as unknown as { interactions: number[] } ).interactions
 		);
 		await devtools.send( 'Emulation.setCPUThrottlingRate', { rate: 1 } );
-		test.info().annotations.push( {
-			type: 'interactions (ms)',
-			description: durations.join( ', ' ) || 'all under 16',
-		} );
-		expect( Math.max( 0, ...durations ) ).toBeLessThanOrEqual( 100 );
+		test.info().annotations.push(
+			{ type: 'runner', description: runner.line },
+			{
+				type: 'interactions (ms)',
+				description: durations.join( ', ' ) || 'all under 16',
+			}
+		);
+		expect( Math.max( 0, ...durations ) ).toBeLessThanOrEqual(
+			runner.limit
+		);
 	} );
 
 	// Audit, spec review S5. The Quality bar's Privacy: "no cookie of the plugin's own; no request to another host",

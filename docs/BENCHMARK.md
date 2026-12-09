@@ -68,7 +68,7 @@ The spec's budgets are tests: a build fails when one is missed. The numbers from
 | TBT, the same run | Under 200 ms | `npm run lhci` | Milestone 1 |
 | LCP, CLS and TBT on a build link's review, its deck, trucks and wheels drawn as layers, on Kadence | The same limits; its SEO score is not asserted, as the page says noindex (D-147) | `npm run lhci` | Milestone 7 |
 | LCP, CLS and TBT on a kit that opens in 3D, its 3D script loaded with the page, on Kadence | The same limits (PERF-2, D-2038) | `npm run lhci` | Milestone 18 |
-| A pick's own selected state painted, on a 4× slowed CPU | Within 100 ms | Playwright | Milestone 6 |
+| A pick's own selected state painted, on a 4× slowed CPU | Within 100 ms on this Mac; in CI, 100 ms scaled by how much slower than this Mac the runner's browser does a fixed piece of work of the pick's kind (14.9 ms here), between 1 and 1.5 times, so at most 150 ms (D-2489) | Playwright (`builder.spec.ts`, `tests/e2e/support/runner-speed.ts`) | Milestone 6 |
 | Queries the plugin adds to a request with the schema current | 0 | The integration suite (`InstallHooksTest`) | Milestone 1 |
 | Requests for a file of the plugin's on a page without a builder | 0 | Playwright (`smoke.spec.ts`) | Milestone 1 |
 
