@@ -1130,6 +1130,28 @@ test.describe( 'the graphic editor', () => {
 		);
 	} );
 
+	// #295 (D-2736): the picked deck that takes a graphic links to its upload under the list; with the script the link
+	// moves focus to the file field, without it the browser follows it to the editor.
+	test( 'links the picked deck to its upload, under the list, and takes focus there', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		const link = page.locator( '.cbuild-card__upload:visible' );
+		await expect( link ).toHaveCount( 1 );
+		await expect( link ).toHaveText(
+			/^(Upload your graphic|Téléverser votre image)$/
+		);
+		await link.click();
+		if ( false === javaScriptEnabled ) {
+			await expect( page ).toHaveURL( /#cbuild-graphic$/ );
+			await expect( page.locator( '#cbuild-graphic' ) ).toBeInViewport();
+			return;
+		}
+		const file = page.locator( '#cbuild-graphic-file' );
+		await expect( file ).toBeFocused();
+		await expect( file ).toBeInViewport();
+	} );
+
 	// #298 (WCAG 2.4.11): without the script, on a screen wide enough for the bar to stick under the step, the file
 	// field and Upload, each reached by Tab from the control before it, as the browser scrolls it up from below, are
 	// clear of the bar.

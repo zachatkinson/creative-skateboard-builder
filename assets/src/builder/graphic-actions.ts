@@ -130,6 +130,19 @@ export const graphicActions = {
 		}
 	} ),
 	/**
+	 * The picked deck's link to its upload, under the list: focus goes to the file field, which the browser brings into
+	 * view clear of the bar (#295, D-2736). Without a field the browser follows the link.
+	 *
+	 * @param event The link's click.
+	 */
+	graphicOpen: withSyncEvent( ( event: MouseEvent ): void => {
+		const field = document.getElementById( 'cbuild-graphic-file' );
+		if ( null !== field ) {
+			event.preventDefault();
+			field.focus();
+		}
+	} ),
+	/**
 	 * Remove graphic, through the route; focus then goes to the upload's file field (D-2226).
 	 *
 	 * @param event The form's submit.

@@ -8158,3 +8158,11 @@ msgstr "Conservées maintenant"
 #: src/Words/NoGraphicDeckWords.php
 msgid "No deck takes a shopper's own graphic yet. Tick Takes your own graphic in a blank deck's Part specs to offer one."
 msgstr "Aucune planche n’accepte encore l’image d’un client. Cochez Accepte votre propre image dans les Caractéristiques de la pièce d’une planche vierge pour l’offrir."
+
+#: src/Words/UploadWords.php
+msgid "Upload your graphic"
+msgstr "Téléverser votre image"
+
+#: src/Words/UploadWords.php
+msgid "This deck takes your own graphic: upload it under the list of decks."
+msgstr "Cette planche accepte votre propre image : téléversez-la sous la liste des planches."

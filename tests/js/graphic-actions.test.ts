@@ -341,3 +341,26 @@ describe( 'a chunk that fails to load', () => {
 		vi.doUnmock( '../../assets/src/builder/graphic/index' );
 	} );
 } );
+
+// #295 (D-2736): the picked deck's link to its upload moves focus to the file field, under the list, which the browser
+// brings into view clear of the bar; without a field it is left to the browser, which follows the link.
+describe( 'the way to the upload', () => {
+	it( 'focuses the file field and keeps the link from the address', () => {
+		document.body.innerHTML =
+			'<a href="#cbuild-graphic">Upload your graphic</a><section id="cbuild-graphic"><input type="file" id="cbuild-graphic-file"></section>';
+		const event = new MouseEvent( 'click', { cancelable: true } );
+		graphicActions.graphicOpen( event );
+		expect( document.body.ownerDocument.activeElement?.id ).toBe(
+			'cbuild-graphic-file'
+		);
+		expect( event.defaultPrevented ).toBe( true );
+	} );
+
+	it( 'leaves the link to the browser where there is no file field', () => {
+		document.body.innerHTML =
+			'<a href="#cbuild-graphic">Upload your graphic</a>';
+		const event = new MouseEvent( 'click', { cancelable: true } );
+		graphicActions.graphicOpen( event );
+		expect( event.defaultPrevented ).toBe( false );
+	} );
+} );

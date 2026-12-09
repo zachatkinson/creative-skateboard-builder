@@ -143,6 +143,34 @@ final class GraphicEditorTest extends CartTestCase {
 		self::assertStringContainsString( 'the bleed, ⅛″ past the cut line', $html );
 	}
 
+	// #295 (D-2736): once a deck that takes a graphic is picked, its card links to the upload under the list, and the
+	// status says where it is; with no script too. No other card has the link.
+	public function test_the_picked_deck_that_takes_a_graphic_links_to_its_upload_and_the_status_says_where(): void {
+		$link = BuildLink::read( array( 'deck' => (string) $this->parts['deck'], 'step' => 'deck' ) );
+		$html = ( new BuilderPage( $this->service( Builder::class ), $this->service( Kits::class ), $this->service( Logger::class ) ) )->render( $this->kit, $link, (string) get_permalink( $this->kit ) );
+		$dom  = new \DOMDocument();
+		libxml_use_internal_errors( true );
+		$dom->loadHTML( '<?xml encoding="utf-8"?>' . $html );
+		libxml_clear_errors();
+		$path  = new \DOMXPath( $dom );
+		$shown = $path->query( '//a[contains(@class, "cbuild-card__upload")][not(@hidden)][not(ancestor::template)]' );
+		self::assertNotFalse( $shown );
+		self::assertSame( 1, $shown->length, 'on the picked card alone' );
+		$upload = $shown->item( 0 );
+		self::assertInstanceOf( \DOMElement::class, $upload );
+		self::assertSame( array( 'Upload your graphic', '#cbuild-graphic' ), array( trim( $upload->textContent ), $upload->getAttribute( 'href' ) ) );
+		$card = $path->query( '//li[not(ancestor::template)][.//a[contains(@class, "cbuild-card__upload")][not(@hidden)]]//input[@type="radio"][@checked]' );
+		self::assertNotFalse( $card );
+		self::assertSame( 1, $card->length, 'the picked card\'s' );
+		$line = $path->query( '//p[not(ancestor::template)][contains(@class, "cbuild-card__swaps")][.//a[contains(@class, "cbuild-card__upload")][not(@hidden)]][not(@hidden)]' );
+		self::assertNotFalse( $line );
+		self::assertSame( 1, $line->length, 'its line of links shown' );
+		// The status the store says after the press, from the view (the page's own is empty until then).
+		$view = $this->service( Builder::class )->show( $this->kit, $link, (string) get_permalink( $this->kit ) );
+		self::assertNotNull( $view );
+		self::assertStringEndsWith( ' This deck takes your own graphic: upload it under the list of decks.', (string) $view['view']['status'], 'the status says where' );
+	}
+
 	// #304: the editor's markup is in the page only for a kit whose Your own graphic switch is on, on any step, with no
 	// script too; the page the container builds asks the kit, and one an earlier release's container builds keeps it.
 	public function test_the_editors_markup_is_drawn_only_for_a_kit_that_offers_a_graphic(): void {
