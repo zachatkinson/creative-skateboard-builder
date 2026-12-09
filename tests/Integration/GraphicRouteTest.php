@@ -35,6 +35,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\OwnGdEditor;
 use CreativeBranding\SkateboardBuilder\Tests\Support\OwnImagickEditor;
 use CreativeBranding\SkateboardBuilder\Tests\Support\ServesGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\StoredGraphics;
+use RuntimeException;
 use WP_REST_Request;
 use WP_REST_Response;
 
@@ -268,6 +269,15 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		self::assertSame( 'nosniff', $headers['X-Content-Type-Options'] ?? null );
 		self::assertSame( 'inline; filename="' . $token . '.png"', $headers['Content-Disposition'] ?? null );
 		self::assertSame( 'private, no-store', $headers['Cache-Control'] ?? null );
+		// A4's routes audit, F5 (D-2711): the file is the shopper's, so it is sent sandboxed with nothing it may load,
+		// whichever size is asked for: an SVG or an HTML file passed off as an image runs nothing at the shop's origin.
+		self::assertSame( "default-src 'none'; sandbox", $headers['Content-Security-Policy'] ?? null );
+		$view = new WP_REST_Request( 'GET', '/cbuild/v1/graphics/' . $token );
+		$view->set_param( 'size', 'view' );
+		$viewed = self::dispatch( $view );
+		self::assertSame( 200, $viewed->get_status(), 'its display copy' );
+		self::assertSame( "default-src 'none'; sandbox", $viewed->get_headers()['Content-Security-Policy'] ?? null, 'its display copy' );
+		self::assertSame( 'nosniff', $viewed->get_headers()['X-Content-Type-Options'] ?? null, 'its display copy' );
 
 		self::visitor( null );
 		self::assertSame( 404, $this->ask( 'GET', $token )->get_status(), 'another visitor' );
@@ -354,6 +364,27 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		);
 		self::assertSame( array( 'graphic_editor_image_no_editor' => true ), $logger->keys );
 		remove_filter( 'wp_image_editors', '__return_empty_array' );
+		// A4's routes audit, F3 (D-2709): an editor that throws as it saves is logged by the class it threw, never by what
+		// it said, which may name a path, and once an hour however its message changes. GD's save asks this filter; it
+		// throws only while `EditorSave` holds the quality, so from inside the save, as the graphics' list keeps no editor
+		// but WordPress's own (D-2100) and the editor's load asks the filter too.
+		$said   = '';
+		$throws = static function ( mixed $formats ) use ( &$said ): mixed {
+			if ( has_filter( 'wp_editor_set_quality' ) ) {
+				throw new RuntimeException( $said ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- a test's message, never shown.
+			}
+			return $formats;
+		};
+		add_filter( 'image_editor_output_format', $throws );
+		$logger = new FakeLogger();
+		foreach ( array( '/tmp/x-secret', '/tmp/x-secret-2' ) as $said ) {
+			self::assertNull( ( new WpGraphicImages( $logger ) )->encode( $this->copy( 'plain.png' ), $to, GraphicType::Png, array() ) );
+			self::assertFileDoesNotExist( $to );
+		}
+		remove_filter( 'image_editor_output_format', $throws );
+		self::assertCount( 1, $logger->lines, 'one line, however the message changes' );
+		self::assertStringNotContainsString( 'x-secret', (string) wp_json_encode( $logger->lines ) . implode( ' ', array_keys( $logger->keys ) ) );
+		self::assertSame( array( 'why' => 'threw_RuntimeException' ), $logger->lines[0]['context'] );
 	}
 
 	public function test_an_upload_for_a_kit_whose_switch_is_off_or_no_kit_is_not_there(): void {

@@ -159,7 +159,7 @@ final class GraphicDisplayTest extends CartTestCase {
 		};
 		self::assertTrue( $editor->load() );
 		$to = get_temp_dir() . 'cbuild-asked.png';
-		self::assertSame( array( 'type', '' ), EditorSave::to( $editor, $to, 'image/png', 90, static fn(): bool => false ) );
+		self::assertSame( array( 'type', '', '' ), EditorSave::to( $editor, $to, 'image/png', 90, static fn(): bool => false ) );
 		self::assertFileDoesNotExist( $stray, 'the other file is deleted' );
 		self::assertFileDoesNotExist( $to );
 		$kept = $stray . '.kept.png';

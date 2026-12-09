@@ -67,7 +67,9 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 	 */
 	public function path( string $file ): ?string {
 		$folder = self::folder();
-		if ( null === $folder || ! wp_mkdir_p( $folder ) ) {
+		// A name with a path in it, or one that names a folder, is no file of the folder's, as `one()` says for a read
+		// (A4's routes audit, F4, D-2710).
+		if ( null === $folder || basename( $file ) !== $file || in_array( $file, array( '', '.', '..' ), true ) || ! wp_mkdir_p( $folder ) ) {
 			return null;
 		}
 		$disk = LocalDisk::open();

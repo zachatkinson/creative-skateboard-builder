@@ -1534,6 +1534,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2706 · Each graphic's record keeps its stem, and the sweep finds the records of stored names in one query · 2026-12-09](#d-2706--each-graphics-record-keeps-its-stem-and-the-sweep-finds-the-records-of-stored-names-in-one-query--2026-12-09)
 - [D-2707 · A graphic uploaded before 1.10.0 is renamed to its stem when an order takes it · 2026-12-09](#d-2707--a-graphic-uploaded-before-1100-is-renamed-to-its-stem-when-an-order-takes-it--2026-12-09)
 - [D-2708 · Rolling back to 1.9.0 deletes ordered graphics' files past the retention: an exception to the rollback rule, documented (Zach, 9 Dec) · 2026-12-09](#d-2708--rolling-back-to-190-deletes-ordered-graphics-files-past-the-retention-an-exception-to-the-rollback-rule-documented-zach-9-dec--2026-12-09)
+- [D-2709 · An image editor's throw is said by its class, never its message, in a shopper's graphic's log line · 2026-12-09](#d-2709--an-image-editors-throw-is-said-by-its-class-never-its-message-in-a-shoppers-graphics-log-line--2026-12-09)
+- [D-2710 · The graphics' folder refuses to write a name with a path in it · 2026-12-09](#d-2710--the-graphics-folder-refuses-to-write-a-name-with-a-path-in-it--2026-12-09)
+- [D-2711 · A graphic's read is held to its sandboxing Content-Security-Policy, at either size · 2026-12-09](#d-2711--a-graphics-read-is-held-to-its-sandboxing-content-security-policy-at-either-size--2026-12-09)
 - [D-2720 · The landing's last step removes each lane's worktree once its work is on the pushed milestone branch · 2026-12-09](#d-2720--the-landings-last-step-removes-each-lanes-worktree-once-its-work-is-on-the-pushed-milestone-branch--2026-12-09)
 - [D-2721 · After the tag, tools/release-tidy.sh puts the main checkout on main and removes the worktrees the tag holds · 2026-12-09](#d-2721--after-the-tag-toolsrelease-tidysh-puts-the-main-checkout-on-main-and-removes-the-worktrees-the-tag-holds--2026-12-09)
 - [D-2722 · tools/tidy.sh --report lists what has built up, and deletes nothing · 2026-12-09](#d-2722--toolstidysh---report-lists-what-has-built-up-and-deletes-nothing--2026-12-09)
@@ -23210,5 +23213,40 @@ This amends D-2102: on nginx a file is found only by its stored name, which is m
 - `npm run upgrade` has no rollback check (tools/upgrade.sh updates forward only; `RollbackTest` covers kit documents), so there is no check to make assert this. The behaviour is 1.9.0's own code, which this release can't run in a test without installing 1.9.0 over 1.10.0's data.
 
 **Tests.** None: a documented exception. The docs carry the same sentence, and markdownlint and gates 36 to 38 read them.
+
+**Status:** Accepted.
+
+### D-2709 · An image editor's throw is said by its class, never its message, in a shopper's graphic's log line · 2026-12-09
+
+**Context.** A4's routes audit, F3. `EditorSave::to()` returned a throwable's message as the failure's code. `WpGraphicImages::encode()` logged that code as `why` and keyed its hourly line by it, so a message naming a path went to the shop's log, and each new message made a new line.
+
+**Decision.**
+
+- `EditorSave::to()` returns `threw_` and the short name of the class thrown as its code. What the throw said moves to a third slot.
+- A shopper's graphic is logged by the code alone: one line an hour, whatever the message (audit #6, D-2224).
+- `WpLayerRenditions` still logs what the throw said, as `error`, for the shop's own layer images. Cowork's 1.0.0 report asked for it (`imageavif()` names the missing support), it is no key, and the file is the shop's, not a shopper's.
+- `EditorSave` shipped in 1.9.0. 1.9.0's callers read the first two slots alone, so the third does them no harm in the update's request.
+
+**Tests.** `GraphicRouteTest::test_the_editors_failure_is_logged_by_its_code_alone`. GD's save throws `RuntimeException('/tmp/x-secret')`, then `('/tmp/x-secret-2')`, from `image_editor_output_format` while `EditorSave` holds the quality. The graphics' list keeps no editor but WordPress's own, so a test editor class can't be used. The result: one line, no `x-secret` in it or its key, and `why` is `threw_RuntimeException`. Red at 1e885442: "Failed asserting that actual size 2 matches expected size 1" at GraphicRouteTest.php:385. Break: the message as the code went red at :385. `LayerRenditionsTest::test_a_save_that_throws_is_logged_and_the_other_renditions_are_still_made` still holds `imageavif()`.
+
+**Status:** Accepted.
+
+### D-2710 · The graphics' folder refuses to write a name with a path in it · 2026-12-09
+
+**Context.** A4's routes audit, F4. `GraphicFolder::one()` already refused a name with a path in it for every read, but `path()`, which gives where a file is written, passed `../a.png` through to `<folder>/../a.png`. Every caller names files of its own making, but the folder is the boundary.
+
+**Decision.** `path()` answers null for a name that is not its own basename, and for `''`, `.` and `..`, which `basename()` leaves as they are. It refuses rather than stripping the path, so a caller that sent one writes nothing.
+
+**Tests.** New `GraphicFolderTest::test_a_name_with_a_path_in_it_is_no_file_of_the_folders`: `../a.png`, `../../wp-config.php`, `..`, `sub/a.png` and `/etc/passwd` are each null from `path()` and `found()`, and false from `send()`; a token's name is written. Red at 1e885442: "Failed asserting that '…/graphics/../a.png' is null" at GraphicFolderTest.php:24. Breaks: without the basename check, red at :24 on `../a.png`; without the dot names, red at :24 on `..`.
+
+**Status:** Accepted.
+
+### D-2711 · A graphic's read is held to its sandboxing Content-Security-Policy, at either size · 2026-12-09
+
+**Context.** A4's routes audit, F5. `GraphicRoute::read()` sends `Content-Security-Policy: default-src 'none'; sandbox` with a shopper's file, but no test held it, at full size or at `size=view`.
+
+**Decision.** No code change. The header is asserted beside the others in the owner and staff read test, and on the display copy's read with `nosniff`.
+
+**Tests.** `GraphicRouteTest::test_its_owner_and_staff_read_it_and_anyone_else_is_told_it_is_not_there`. The header was there, so there is no red before. Break: the header taken out went red at GraphicRouteTest.php:274, "Failed asserting that null is identical to 'default-src 'none'; sandbox'".
 
 **Status:** Accepted.
