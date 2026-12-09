@@ -222,10 +222,13 @@ final class PrintFilesTest extends TestCase {
 	public function test_made_again_in_another_type_the_lines_old_file_goes(): void {
 		$this->graphics->files[ self::TOKEN . '.print.7.png' ] = 'old';
 		$this->graphics->files[ self::TOKEN . '.print.9.png' ] = 'another line\'s';
+		// The file the image library writes, which the fake's folder holds as the real one would once it is made.
+		$this->graphics->files[ self::TOKEN . '.print.7.jpg' ] = 'made';
 		$this->terms->settings                                 = array( 'graphic_print_type' => 'jpeg' );
 		self::assertSame( PrintOutcome::Made, $this->files()->make( 40, 7 ) );
 		self::assertArrayNotHasKey( self::TOKEN . '.print.7.png', $this->graphics->files );
 		self::assertArrayHasKey( self::TOKEN . '.print.9.png', $this->graphics->files );
+		self::assertArrayHasKey( self::TOKEN . '.print.7.jpg', $this->graphics->files, 'the file just made stays' );
 	}
 
 	/**
