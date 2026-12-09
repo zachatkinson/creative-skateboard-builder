@@ -5,3 +5,4 @@
 ### Removed
 
 - For developers: `Order\OrderBoard::STYLES` and `Admin\PartSpecsLayout`'s `STYLES` and `PAIRS`, which 1.9.0's code does not read. The order board's rules are in its stylesheet (`Support\Sheets::BOARD_LAYER` and `ORDER_BOARD`), the Part specs panel's in `admin-part-specs.css`, and the pairs are `SpecsForm::PAIRS` (D-2582).
+- For developers: twenty of `Front\Words`' delegates, which 1.9.0's code does not call: `riserLead()`, `finding()`, `problem()`, `delta()`, `change()`, `also()`, `pickedFor()`, `rating()`, `score()`, `boxed()`, `branded()`, `joined()`, `complete()`, `built()`, `swap()`, `swapped()`, `inSentence()`, `wheelsFor()`, `tier()` and `tierLine()`. Each is a method of a `Words\` class (D-2583).

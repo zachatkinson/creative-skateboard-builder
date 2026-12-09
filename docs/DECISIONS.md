@@ -1058,6 +1058,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2580 · The previous release's fixture is 1.9.0's, made from the v1.9.0 tag and its published zip · 2026-12-09](#d-2580--the-previous-releases-fixture-is-190s-made-from-the-v190-tag-and-its-published-zip--2026-12-09)
 - [D-2581 · The 1.7.0 names of the words and `Form\Assets` are `class_alias()`es of their moved classes; their files go once an alias leaves the services list · 2026-12-09](#d-2581--the-170-names-of-the-words-and-formassets-are-class_aliases-of-their-moved-classes-their-files-go-once-an-alias-leaves-the-services-list--2026-12-09)
 - [D-2582 · `OrderBoard::STYLES` and `PartSpecsLayout`'s constants go: 1.9.0's code reads neither · 2026-12-09](#d-2582--orderboardstyles-and-partspecslayouts-constants-go-190s-code-reads-neither--2026-12-09)
+- [D-2583 · `Front\Words` keeps the nine delegates 1.9.0's container lists, and the other twenty go · 2026-12-09](#d-2583--frontwords-keeps-the-nine-delegates-190s-container-lists-and-the-other-twenty-go--2026-12-09)
 - [D-2475 · The graphic editor's axe checks bring a control the sticky bar cuts into view first, as the axe states test does · 2026-12-08](#d-2475--the-graphic-editors-axe-checks-bring-a-control-the-sticky-bar-cuts-into-view-first-as-the-axe-states-test-does--2026-12-08)
 - [D-2476 · The graphic editor's 3D names test needs WebGL 2, as every 3D view test does · 2026-12-08](#d-2476--the-graphic-editors-3d-names-test-needs-webgl-2-as-every-3d-view-test-does--2026-12-08)
 - [D-2477 · The browser tests sign a shopper in by wp-login.php's own post, never by typing into its form · 2026-12-08](#d-2477--the-browser-tests-sign-a-shopper-in-by-wp-loginphps-own-post-never-by-typing-into-its-form--2026-12-08)
@@ -21897,7 +21898,7 @@ Each moved class has every public method of the copy, static as it was, with the
 
 **Found, for 1.11.0.** An alias leaves the next release's services list only if its container cannot build it. 1.7.0's list left out `Order\EmailHooks` because its container keyed `CustomerOrderHooks`' factory by the real name, so the alias's build failed on the factory's closure, not because `graph.php` skips an alias. These fourteen are static classes with no constructor, which any container builds by any name, so 1.10.0's list will name them, and deleting them in 1.11.0 would fail the same test. `tools/upgrade/graph.php`'s `services` pass should list a file's name only where its class is declared under that name (`ReflectionClass::getName()`), which is what D-2110 assumed. `tools/upgrade/` is the pipeline's, so this is listed for the lead with a test of its own, not changed here. Each alias's note says it goes in 1.11.0 once that holds, so `RemovalNotesTest` raises it then.
 
-**What does not alias.** `Front\Words` delegates to several classes, and `Admin\PartSpecsLayout`, `Support\LayerMeta`, `Support\PartRank`, `Support\NotOffered` and `Support\StoredKit` keep methods or constants under names their new homes do not have (`PartMeta::rank()` for `PartRank::own()`, `KitDocuments` without `named()`, `PartSpecsLayout::STYLES` in a stylesheet). They stay, with D-2583's notes.
+**What does not alias.** `Front\Words` delegates to several classes, and `Admin\PartSpecsLayout`, `Support\LayerMeta`, `Support\PartRank`, `Support\NotOffered` and `Support\StoredKit` keep methods or constants under names their new homes do not have (`PartMeta::rank()` for `PartRank::own()`, `KitDocuments` without `named()`, `PartSpecsLayout::STYLES` in a stylesheet). They stay, with D-2584's notes.
 
 **Tests.** `DeprecatedWordsTest::test_each_1_7_0_name_is_its_moved_class` and `KitAssetsTest::test_the_old_name_is_kit_assets_itself` replace the copies' member-by-member tests, which an alias makes the same class: the unit test's copies test and the integration `DeprecatedCopiesTest`'s thirteen words tests go. `DeprecatedCopiesTest` keeps the Support copies' tests and `Front\Words`' delegates.
 
@@ -21910,5 +21911,15 @@ Each moved class has every public method of the copy, static as it was, with the
 **Decision.** Sorted against 1.9.0's fixture (D-2580): `reaches.json` has no 1.9.0 class reading any of the three constants, and `services.json` lists `OrderBoard` with `placed()` alone and `PartSpecsLayout` with no member. The three constants go, and with them both tests' exemptions. `OrderBoard` keeps `placed()`. `PartSpecsLayout` stays, empty, because 1.9.0's container lists the class and `PreviousContainerTest` builds it; it has no moved class to alias (D-2581), and its note says it goes in 1.11.0 only if the previous release's list no longer names it.
 
 **Tests.** `PhpStylesheetsTest::test_no_class_writes_a_rule_in_a_php_string` with no exemption, `InlineStylesTest::test_no_admin_class_writes_its_styles_in_php` with none, and `PartSpecsLayoutTest::test_the_class_keeps_no_member`.
+
+**Status:** Accepted.
+
+### D-2583 · `Front\Words` keeps the nine delegates 1.9.0's container lists, and the other twenty go · 2026-12-09
+
+**Context.** `Front\Words` kept a delegate for every method that moved to `Words\` (D-2001), 29 in all, "for 1.7.0's callers", and its note said 1.10.0 removes the class. It cannot alias (D-2581): its methods moved to nine classes.
+
+**Decision.** Sorted against 1.9.0's fixture (D-2580). No 1.9.0 class reaches `Front\Words` (`reaches.json`). 1.9.0's container lists it (`services.json`) with the methods `tools/upgrade/calls.php` keeps: those whose names 1.9.0's code calls on any object, or on this class by name. Nine are listed, `either()`, `hidden()`, `measure()`, `named()`, `only()`, `refusal()`, `short()`, `span()` and `style()`, because 1.9.0 calls methods of those names on other classes; `PreviousContainerTest` holds each. The other twenty, from `riserLead()` to `tierLine()`, are neither listed nor reached, so they go. The class stays, with the nine, and its note says it goes in 1.11.0 if the previous release's list no longer names it. PHPStan's message for `wp_sprintf()` names `Words\ListWords::joined()`.
+
+**Tests.** `WordsDelegatesTest::test_the_delegates_are_the_ones_the_previous_releases_container_lists` reads the nine from `services.json`; `DeprecatedWordsTest`'s delegates test calls the nine.
 
 **Status:** Accepted.
