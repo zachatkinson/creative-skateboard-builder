@@ -1484,6 +1484,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2640 · The import's progress refuses an answer that was sent on elsewhere, so a lapsed session's login page is asked again, not reloaded onto · 2026-12-09](#d-2640--the-imports-progress-refuses-an-answer-that-was-sent-on-elsewhere-so-a-lapsed-sessions-login-page-is-asked-again-not-reloaded-onto--2026-12-09)
 - [D-2641 · A fix's commit message names what its test covers and what it doesn't · 2026-12-09](#d-2641--a-fixs-commit-message-names-what-its-test-covers-and-what-it-doesnt--2026-12-09)
 - [D-2642 · D-2429's case is the pipeline's contrast case on the bar's primary button: a run without the visual project fails on the defect · 2026-12-09](#d-2642--d-2429s-case-is-the-pipelines-contrast-case-on-the-bars-primary-button-a-run-without-the-visual-project-fails-on-the-defect--2026-12-09)
+- [D-2643 · fast-check property tests on each TypeScript decoder of input the page does not control · 2026-12-09](#d-2643--fast-check-property-tests-on-each-typescript-decoder-of-input-the-page-does-not-control--2026-12-09)
+- [D-2644 · What the property tests found: five decoders that threw or let a wrong type through now refuse · 2026-12-09](#d-2644--what-the-property-tests-found-five-decoders-that-threw-or-let-a-wrong-type-through-now-refuse--2026-12-09)
 
 ## The decisions
 
@@ -22406,3 +22408,38 @@ Each moved class has every public method of the copy, static as it was, with the
 **Why.** The case already holds both schemes on the block theme in the projects /verify and CI run; a second case would test the same pixels twice.
 
 **Status:** Accepted. Closes pipeline item 6.
+
+### D-2643 · fast-check property tests on each TypeScript decoder of input the page does not control · 2026-12-09
+
+**Context.** M20's item 4 (D-2120, Zach's approval of fast-check as a dev tool on 5 December): Vitest property tests on the TypeScript that decodes untrusted input, so Scorecard's Fuzzing check reads the project as fuzzed. Scorecard (`checks/raw/fuzzing.go`) finds a TypeScript property test by a line in a `*.ts` file matching `from 'fast-check'` (or `@fast-check/vitest`), for each language whose share of the repository's bytes is at least a quarter of the languages' average; GitHub counts 3.1 MB of TypeScript here against an average of 1.8 MB, so TypeScript qualifies.
+
+**Decision.** `fast-check` 4.11.0 is a dev dependency, pinned exactly. Each property says what a decoder may return for any input: a known shape or a refusal, never a throw that escapes. Decoder by decoder:
+
+- **The state route's answer** (`route-client.ts`, `property-route-client.test.ts`): `viewOf()` and `limited()` for any value, and `ask()` for any status and body, the shapes it looks into reached on purpose: a view only on success with an address, a refusal only at 429 in words, else nothing; a failed request is nothing.
+- **The build's links** (`share-link.ts`, `link-actions.ts`; `property-share-link.test.ts`, `property-link-actions.test.ts`): the link Share and the QR dialog send for any review, and a press on a link of any address.
+- **The graphic editor** (`graphic/index.ts`, `place.ts`, `keys.ts`): the upload, placement and Remove graphic routes' answers for any status and body (a block in `graphic-editor.test.ts`), and the editor's numbers, keys and box of any text (`property-graphic-place.test.ts`).
+- **AR and the 3D view** (`ar-view.ts`'s offer through `three/ar/fragment.ts`, `three/images.ts`): Quick Look's fragment for any link and banner, a lone surrogate among them, and a texture's address of any scheme or text.
+- **The admin**: `build-link.ts` and `part-link.ts`, the addresses `build-tab.ts` and `part-specs.ts` follow, and the Build tab's `open()` for any fragment; `form/printed.ts`'s descriptions of any text; `progress.ts`'s page of any text (a block in `import-progress.test.ts`).
+
+Each property was shown to fail with its decoder broken (a check taken out or loosened) before it was kept; the five that failed on the code as it was are D-2644. The tests use oracles rather than branches, as `vitest/no-conditional-expect` asks.
+
+**Not covered.** `part-link.ts`'s `open()` (its decoders are; the jQuery double it needs is `part-specs.test.ts`'s), and the builder's own state as the server prints it into the page, which the Interactivity API reads before any of this code. fast-check runs 100 cases a property with a new seed each run, printed on a failure with the shrunk counterexample.
+
+**Status:** Accepted. The item is done when Scorecard's Fuzzing check reads it on `main`, after 1.10.0 merges. `CLAUDE.md`'s commands do not name it yet: the lead adds it, as lanes do not edit that file.
+
+### D-2644 · What the property tests found: five decoders that threw or let a wrong type through now refuse · 2026-12-09
+
+**Context.** D-2643's properties, run on 1.10.0's tree, failed on five decoders. Each failure is a counterexample fast-check shrank.
+
+**Decision.** Each refuses what it cannot read, as the decoder beside it already did:
+
+- **The link to share** (`share-link.ts`): a review with no page, from a page a cache kept from 1.6.0 (D-1764), worked the builder page out from its link, and `new URL()` threw on a link the parser refuses (`https://`), taking Share and the QR dialog down; a link of another scheme (`a:`) gave "null". It now falls to the page's own origin and path where the link is no `http:` or `https:` address.
+- **The editor's placement** (`graphic/index.ts`): an answer that said ok and held no graphic the editor can draw threw from `answer.json()` (an empty body) or from `pictured()` (`{}`), as an unhandled rejection with the placement half drawn. It is now a lost answer: the editor says its unsaved words and draws the placement the server last kept (D-2253). `artOf()` checks the fields a move, the picture and the 3D view read, each of its type.
+- **The editor's upload refusal**: a refusal whose `message` was not text (`{"message":{}}`) was put in the editor's words as an object. Words alone are said; otherwise the view's own.
+- **The editor's box** (`place.ts` `framed()`): a part that was no number (`0 0 :`) gave `NaN`, drawn as `NaN%`. It is 0.
+- **Quick Look's fragment** (`three/ar/fragment.ts`): a lone half of a surrogate pair in the link or the banner, which JSON can carry (`"\ud800"`), made `encodeURIComponent()` throw a URIError. Each is written as U+FFFD, as UTF-8 writes it.
+- **A press on a builder link** (`link-actions.ts`): an address the parser refuses threw from the click handler; it is now left to the browser, as another site's link is.
+
+**Tests.** Red on the code before, each with its counterexample: `property-share-link.test.ts` "is an address where the kit offers no link and the review has no page, whatever its link", `["https://"]`, TypeError: Invalid URL (property-share-link.test.ts:56); `graphic-editor.test.ts` "leaves a placement or a framing with words and a graphic to draw", `[200,""]`, SyntaxError: Unexpected end of JSON input, and "leaves an upload with words, and a token only where the server gave one", `[200,"{\"message\":{}}"]`, "expected 'object' to be 'string'" (graphic-editor.test.ts:1005); `property-graphic-place.test.ts` "reads a width and a length that are numbers from a box of any text", `["0 0 :"]` (property-graphic-place.test.ts:92); `property-ar-fragment.test.ts`, `["",{"action":"\ud800","title":"\ud800","price":""}]`, URIError: URI malformed (property-ar-fragment.test.ts:38); `property-link-actions.test.ts`, `["https://"]`, TypeError: Invalid URL (property-link-actions.test.ts:51). Breaks: the share link's scheme check taken out, `["A:"]` red; `artOf()` returning any body, `[200,"{}"]` red with "Cannot read properties of undefined (reading 'width')" (graphic-editor.test.ts:979); the message's type check taken out, `[200,"{\"message\":[]}"]` red; `framed()`'s finite check taken out, `["0  !"]` red; the link's `catch` taken out, `["https://"]` red. Covers each decoder's refusal for the inputs the generators reach; doesn't cover these answers in a browser, nor a server that sends them (none of the plugin's routes does).
+
+**Status:** Accepted. The changelog lists the shopper-facing four under Fixed.
