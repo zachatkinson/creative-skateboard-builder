@@ -1538,6 +1538,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2710 · The graphics' folder refuses to write a name with a path in it · 2026-12-09](#d-2710--the-graphics-folder-refuses-to-write-a-name-with-a-path-in-it--2026-12-09)
 - [D-2711 · A graphic's read is held to its sandboxing Content-Security-Policy, at either size · 2026-12-09](#d-2711--a-graphics-read-is-held-to-its-sandboxing-content-security-policy-at-either-size--2026-12-09)
 - [D-2712 · SECURITY.md's 1.10.0 walk names a test for each claim, and its stale lines are corrected · 2026-12-09](#d-2712--securitymds-1100-walk-names-a-test-for-each-claim-and-its-stale-lines-are-corrected--2026-12-09)
+- [D-2713 · A11Y.md's 1.10.0 section and script step 22 are completed, and Site Health's key check gets its own axe case · 2026-12-09](#d-2713--a11ymds-1100-section-and-script-step-22-are-completed-and-site-healths-key-check-gets-its-own-axe-case--2026-12-09)
 - [D-2720 · The landing's last step removes each lane's worktree once its work is on the pushed milestone branch · 2026-12-09](#d-2720--the-landings-last-step-removes-each-lanes-worktree-once-its-work-is-on-the-pushed-milestone-branch--2026-12-09)
 - [D-2721 · After the tag, tools/release-tidy.sh puts the main checkout on main and removes the worktrees the tag holds · 2026-12-09](#d-2721--after-the-tag-toolsrelease-tidysh-puts-the-main-checkout-on-main-and-removes-the-worktrees-the-tag-holds--2026-12-09)
 - [D-2722 · tools/tidy.sh --report lists what has built up, and deletes nothing · 2026-12-09](#d-2722--toolstidysh---report-lists-what-has-built-up-and-deletes-nothing--2026-12-09)
@@ -23265,5 +23266,26 @@ This amends D-2102: on nginx a file is found only by its stored name, which is m
 - The download's 403 for a customer and for another line's nonce, and its headers, were already tested (D-2695). The walk names those tests rather than adding new ones.
 
 **Tests.** `GraphicReviewTest::test_a_decision_on_a_line_another_order_holds_is_not_taken`. The check is already there, so there is no red before. The line is guarded twice: `GraphicApproval` looks a line up only among `lines( $order )`, and `WooGraphicReviews::item()` checks `get_order_id()` on a write. Breaks: the lookup made by the item's own order (`wc_get_order_id_by_order_item_id()`), as one by ID alone would be, went red at GraphicReviewTest.php:460 ("one approval, on the order's own line", 2 against 1). With `item()`'s check also gone, it went red at :459 ("the other order's line waits"). `item()`'s check alone taken out stays green, as the lookup still holds.
+
+**Status:** Accepted.
+
+### D-2713 · A11Y.md's 1.10.0 section and script step 22 are completed, and Site Health's key check gets its own axe case · 2026-12-09
+
+**Context.** A4's item 4. A11Y.md's 1.10.0 section was written as A3 landed, and left its completion and the manual script's step to A4 (D-2500). Script step 21 still had the shopper hear Add to cart refused at the review, which 1.10.0 removed with the cart hold (D-2505). No browser spec reached Site Health, where A4's key check (D-2705) is the one screen this lane adds.
+
+**Decision.**
+
+- The section names the order box's deck-named buttons and focused notice (D-2695), the print file's link, and the key check, each with its WCAG criteria and tests.
+- Step 21 says the refusal is 1.9.0's.
+- Step 22 is the 1.10.0 pass:
+  - the rights line;
+  - the proof and both confirmations, with and without the script;
+  - the order box's decisions and download;
+  - Site Health's critical key check;
+  - the review's proof in fr_CA.
+- `tests/e2e/name-key-health.spec.ts` writes another key's mark through its own fixture (`tests/e2e/fixtures/name-key-mark.php`) and opens Site Health. It finds the check under the critical issues, in English or French, opens it from the keyboard, reads its action, and runs axe on the critical list. Then it puts the folder's mark back as it was.
+- The no-js project skips it, as WordPress draws Site Health with its script.
+
+**Tests.** `name-key-health.spec.ts`, "says a changed key is critical, with what to do, passing axe": green on chromium-desktop and fr-ca, skipped on no-js, on lane 2. It is new, so there is no red before. Break: `NameKeyHealth::key()` always good went red at name-key-health.spec.ts:31 (`toBeVisible`), as the result moved to the passed tests.
 
 **Status:** Accepted.
