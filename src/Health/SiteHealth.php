@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Health;
 
+use CreativeBranding\SkateboardBuilder\Port\GraphicsUsed;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Admin\CheckScreen;
 use CreativeBranding\SkateboardBuilder\Admin\ImportScreen;
@@ -126,6 +127,27 @@ final class SiteHealth implements Hookable {
 	}
 
 	/**
+	 * Whether the shop offers a shopper's graphic, asked when Site Health runs (D-2770).
+	 *
+	 * @var (Closure(): GraphicsUsed)|null
+	 */
+	private ?Closure $used = null;
+
+	/**
+	 * A copy that leaves out the free space's and the graphics' tests while no deck takes a shopper's graphic and none
+	 * is stored, from 1.10.0 (D-2770). Called only from the container's additions (D-208).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param Closure(): GraphicsUsed $used Whether the shop offers one, built when Site Health runs.
+	 */
+	public function withUsed( Closure $used ): self {
+		$copy       = clone $this;
+		$copy->used = $used;
+		return $copy;
+	}
+
+	/**
 	 * Attach hooks.
 	 *
 	 * @since 0.3.0
@@ -134,15 +156,17 @@ final class SiteHealth implements Hookable {
 		add_filter( 'site_status_tests', array( $this, 'tests' ) );
 		add_filter( 'debug_information', array( $this, 'info' ) );
 		add_action( 'rest_api_init', array( $this, 'routes' ) );
+		$used  = $this->used;
+		$on    = static fn(): bool => null === $used || $used()->inUse();
 		$space = $this->space;
 		if ( null !== $space ) {
-			add_filter( 'site_status_tests', static fn( mixed $tests ): mixed => $space()->tests( $tests ) );
+			add_filter( 'site_status_tests', static fn( mixed $tests ): mixed => $on() ? $space()->tests( $tests ) : $tests );
 			// After this class's section, at 10.
 			add_filter( 'debug_information', static fn( mixed $info ): mixed => $space()->info( $info ), 11 );
 		}
 		$graphics = $this->graphics;
 		if ( null !== $graphics ) {
-			add_filter( 'site_status_tests', static fn( mixed $tests ): mixed => $graphics()->tests( $tests ) );
+			add_filter( 'site_status_tests', static fn( mixed $tests ): mixed => $on() ? $graphics()->tests( $tests ) : $tests );
 		}
 	}
 

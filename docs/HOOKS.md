@@ -487,7 +487,7 @@ It is annotated read-only and idempotent and shown in REST, so WordPress serves 
 
 ### Site Health
 
-Two direct tests, three on a network, a fourth where GD's memory holds shoppers' graphics below the setting, and two asynchronous tests on Tools > Site Health, and a section on its Info tab. Until 1.7.0 `cbuild_pictures` was direct; it reads every drawn part, so from 1.7.0 the page asks for it over REST once it has drawn, under the same ID, and WordPress's weekly check calls it (D-1775). A direct test of the image editor shoppers' graphics are saved with, and from the same release one of how many graphics no order holds the site keeps against its limit, are always added.
+Two direct tests, three on a network, a fourth where GD's memory holds shoppers' graphics below the setting, and two asynchronous tests on Tools > Site Health, and a section on its Info tab. Until 1.7.0 `cbuild_pictures` was direct; it reads every drawn part, so from 1.7.0 the page asks for it over REST once it has drawn, under the same ID, and WordPress's weekly check calls it (D-1775). From 1.10.0 a direct test of the free space for shoppers' graphics, one of the image editor they are saved with and one of how many graphics no order holds the site keeps against its limit are added, with the memory test, once a deck takes a shopper's graphic or one is stored (D-2770).
 
 | Test | Since | Good | Recommended | Critical |
 | --- | --- | --- | --- | --- |

@@ -9,6 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
+use CreativeBranding\SkateboardBuilder\Admin\Settings\PrintTermFields;
+use CreativeBranding\SkateboardBuilder\Words\NoGraphicDeckWords;
+use CreativeBranding\SkateboardBuilder\Port\GraphicsUsed;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\GraphicTermFields;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\SiteCount;
 use CreativeBranding\SkateboardBuilder\Service\GraphicCount;
@@ -101,6 +104,20 @@ final class SettingsPage extends WC_Settings_Page {
 	private ?GraphicCount $count = null;
 
 	/**
+	 * Whether the shop offers a shopper's graphic (1.10.0, D-2770); null where the page was built without it.
+	 *
+	 * @var GraphicsUsed|null
+	 */
+	private ?GraphicsUsed $used = null;
+
+	/**
+	 * Whether no deck takes a graphic and none is stored, read once a request.
+	 *
+	 * @var bool|null
+	 */
+	private ?bool $unused = null;
+
+	/**
 	 * The count, read once a request where the page shows it.
 	 *
 	 * @var SiteCount|null
@@ -143,7 +160,7 @@ final class SettingsPage extends WC_Settings_Page {
 				array(
 					'title' => $about['title'],
 					'type'  => 'title',
-					'desc'  => $about['desc'],
+					'desc'  => in_array( $card, array( GraphicTermFields::CARD, PrintTermFields::CARD ), true ) && $this->unused() ? NoGraphicDeckWords::line() : $about['desc'],
 					'id'    => $id,
 				),
 				...( Cards::SPECS === $card ? array(
@@ -214,7 +231,7 @@ final class SettingsPage extends WC_Settings_Page {
 	 */
 	public function form(): Form {
 		$lines = array_values( array_filter( $this->lines(), static fn( array $line ): bool => '' !== $line['attribute'] . $line['spec'] . $line['unit'] ) );
-		return TabForm::of( $this->terms(), $lines, $this->order(), $this->refused?->errors() ?? Errors::none(), self::uploadCap(), $this->counted() );
+		return TabForm::of( $this->terms(), $lines, $this->order(), $this->refused?->errors() ?? Errors::none(), self::uploadCap(), $this->counted(), $this->unused() );
 	}
 
 	/**
@@ -375,6 +392,27 @@ final class SettingsPage extends WC_Settings_Page {
 	public function withCount( GraphicCount $count ): self {
 		$this->count = $count;
 		return $this;
+	}
+
+	/**
+	 * This page, its graphics' cards saying no deck takes a shopper's graphic yet while none does and none is stored
+	 * (1.10.0, D-2770). Called only from the container's additions (D-208), as `withGraphics()`.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param GraphicsUsed $used Whether the shop offers one.
+	 */
+	public function withUsed( GraphicsUsed $used ): self {
+		$this->used = $used;
+		return $this;
+	}
+
+	/**
+	 * Whether no deck takes a graphic and none is stored; false where the page was built without the answer.
+	 */
+	private function unused(): bool {
+		$this->unused ??= null !== $this->used && ! $this->used->inUse();
+		return $this->unused;
 	}
 
 	/**

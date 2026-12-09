@@ -8154,3 +8154,7 @@ msgstr "Cette boutique ne peut pas accepter votre propre image pour le moment, d
 #: src/Admin/Settings/TabForm.php
 msgid "Kept now"
 msgstr "Conservées maintenant"
+
+#: src/Words/NoGraphicDeckWords.php
+msgid "No deck takes a shopper's own graphic yet. Tick Takes your own graphic in a blank deck's Part specs to offer one."
+msgstr "Aucune planche n’accepte encore l’image d’un client. Cochez Accepte votre propre image dans les Caractéristiques de la pièce d’une planche vierge pour l’offrir."

@@ -59,4 +59,17 @@ final class GraphicMemoryHealthTest extends TestCase {
 		self::assertSame( '<p>This site saves images with GD, which holds a whole image in PHP&#039;s memory. With the memory WordPress gives image work, a shopper&#039;s graphic can have up to 19.5 megapixels, fewer than the 30 the shop&#039;s setting allows. Larger ones are refused before they are read, with the size the shop takes.</p>', $result['description'] );
 		self::assertSame( '<p>To take the setting&#039;s full size, ask your host for the Imagick PHP extension, or for more memory for image work (WP_MAX_MEMORY_LIMIT).</p>', $result['actions'] );
 	}
+
+	// D-2770: while no deck takes a graphic and none is stored, the test is left out, whatever the memory holds; it
+	// comes back once one does.
+	public function test_a_shop_that_offers_no_graphic_is_not_told_of_its_memory(): void {
+		$graphics       = new InMemoryGraphics();
+		$graphics->room = 0;
+		$graphics->used = false;
+		$health         = ( new GraphicMemoryHealth( static fn(): InMemoryGraphics => $graphics ) )->withUsed( static fn(): InMemoryGraphics => $graphics );
+		$tests          = array( 'direct' => array( 'theirs' => array() ) );
+		self::assertSame( $tests, $health->tests( $tests ) );
+		$graphics->used = true;
+		self::assertArrayHasKey( GraphicMemoryHealth::TEST_MEMORY, (array) ( (array) $health->tests( $tests ) )['direct'] );
+	}
 }

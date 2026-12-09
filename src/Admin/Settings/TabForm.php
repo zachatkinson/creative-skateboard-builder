@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
+use CreativeBranding\SkateboardBuilder\Words\NoGraphicDeckWords;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\SiteCount;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Words\CountWords;
@@ -53,8 +54,9 @@ final class TabForm {
 	 * @param Errors                                                     $errors What was refused, by field.
 	 * @param UploadCap|null                                             $cap    The site's upload limit, said on the Largest file where it holds it (D-2486); null for none.
 	 * @param SiteCount|null                                             $kept   From 1.10.0, how many graphics no order holds the site keeps, said after Graphics the site keeps (#297, D-2732); null for none.
+	 * @param bool                                                       $unused From 1.10.0, whether no deck takes a shopper's graphic and none is stored: the graphics' cards then say so in their summaries (D-2770).
 	 */
-	public static function of( array $terms, array $lines, array $order, Errors $errors, ?UploadCap $cap = null, ?SiteCount $kept = null ): Form {
+	public static function of( array $terms, array $lines, array $order, Errors $errors, ?UploadCap $cap = null, ?SiteCount $kept = null, bool $unused = false ): Form {
 		$cards  = Cards::all();
 		$fields = array( self::mapping( $lines ), self::order( $order ) );
 		foreach ( $cards as $card ) {
@@ -65,8 +67,8 @@ final class TabForm {
 		// What a shut card says it holds, in words with their units (the walkthrough of M15, finding 10).
 		$fields[] = Field::says( 'kits_said', $cards[ Cards::KITS ]['title'], CardSummaries::kits( $terms['fee'] ?? '', $terms['default_on'] ?? '' ) );
 		$fields[] = Field::says( 'switches_said', $cards[ SwitchTermFields::CARD ]['title'], SwitchTermFields::summary( $terms ) );
-		$fields[] = Field::says( 'graphics_said', $cards[ GraphicTermFields::CARD ]['title'], GraphicTermFields::summary( $terms ) );
-		$fields[] = Field::says( 'printing_said', $cards[ PrintTermFields::CARD ]['title'], PrintTermFields::summary( $terms ) );
+		$fields[] = Field::says( 'graphics_said', $cards[ GraphicTermFields::CARD ]['title'], $unused ? NoGraphicDeckWords::line() : GraphicTermFields::summary( $terms ) );
+		$fields[] = Field::says( 'printing_said', $cards[ PrintTermFields::CARD ]['title'], $unused ? NoGraphicDeckWords::line() : PrintTermFields::summary( $terms ) );
 		$fields[] = Field::says( 'requests_said', $cards[ Cards::REQUESTS ]['title'], CardSummaries::requests( $terms['rate'] ?? '' ) );
 		$graphics = $cards[ GraphicTermFields::CARD ]['terms'];
 		if ( null !== $kept ) {

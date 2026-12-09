@@ -71,7 +71,7 @@ final class Additions {
 			// 1.7.0: the parts table's look and card columns left alone while their migration waits (S13-12, D-1126).
 			self::adds( Repository\PartFactsRepository::class, static fn( Repository\PartFactsRepository $repository, Container $c ): object => $repository->withSchema( $c->get( Port\MigrationStore::class ) ) ),
 			self::adds( Rest\StateRoute::class, static fn( Rest\StateRoute $route, Container $c ): object => $route->withAddress( $c->get( Front\BuilderAddress::class ) )->withPhases( $c->get( Service\Phases::class ) )->withLogger( $c->lazy( Port\Logger::class ) ) ),
-			self::adds( Admin\SettingsPage::class, static fn( Admin\SettingsPage $page, Container $c ): object => $page->withGraphics( $c->get( Port\GraphicTerms::class ) )->withSwitches( $c->get( Port\ShopDefaults::class ) )->withCount( $c->get( Service\GraphicCount::class ) ) ),
+			self::adds( Admin\SettingsPage::class, static fn( Admin\SettingsPage $page, Container $c ): object => $page->withGraphics( $c->get( Port\GraphicTerms::class ) )->withSwitches( $c->get( Port\ShopDefaults::class ) )->withCount( $c->get( Service\GraphicCount::class ) )->withUsed( $c->get( Port\GraphicsUsed::class ) ) ),
 			// 1.10.0: beside Your own graphic, where no image editor of the site saves a type (#294, D-2731).
 			self::adds( Admin\BuildTab::class, static fn( Admin\BuildTab $tab, Container $c ): object => $tab->withPlace( $c->get( Front\BuilderPlace::class ) )->withEditors( $c->get( Service\UnsavedTypes::class ) ) ),
 			// 1.3.0: My builds' compare (#136, D-411).
@@ -89,7 +89,9 @@ final class Additions {
 			self::adds( Service\SavedBuilds::class, static fn( Service\SavedBuilds $saved, Container $c ): object => $saved->withArt( $c->get( Service\ArtPlacing::class ) ) ),
 			// 1.10.0: the free space's test and Info tab line (D-2549), and the graphics' tests (#294, D-2731), built when
 			// Site Health runs.
-			self::adds( Health\SiteHealth::class, static fn( Health\SiteHealth $health, Container $c ): object => $health->withSpace( $c->lazy( Health\SpaceHealth::class ) )->withGraphics( $c->lazy( Health\GraphicHealth::class ) ) ),
+			self::adds( Health\SiteHealth::class, static fn( Health\SiteHealth $health, Container $c ): object => $health->withSpace( $c->lazy( Health\SpaceHealth::class ) )->withGraphics( $c->lazy( Health\GraphicHealth::class ) )->withUsed( $c->lazy( Port\GraphicsUsed::class ) ) ),
+			// 1.10.0: no graphics' checks while the shop offers no graphic (D-2770).
+			self::adds( Health\GraphicMemoryHealth::class, static fn( Health\GraphicMemoryHealth $health, Container $c ): object => $health->withUsed( $c->lazy( Port\GraphicsUsed::class ) ) ),
 			// 1.10.0: the disk's free space, checked before a graphic is written (D-2493, D-2547).
 			self::adds( Service\GraphicUploads::class, static fn( Service\GraphicUploads $uploads, Container $c ): object => $uploads->withSpace( $c->get( Port\DiskSpace::class ) ) ),
 			self::adds( Abilities\BuildAbility::class, static fn( Abilities\BuildAbility $ability, Container $c ): object => $ability->withLimit( $c->lazy( Service\UserRateLimit::class ) ), Abilities\CheckBuildAbility::class, Abilities\PriceBuildAbility::class ),
