@@ -1016,6 +1016,10 @@ From 0.7.0 the builder sets these on the board and its layers, for a theme's rul
 | `--cbuild-bar-size` | 1.0.0 | On the page's root, with JavaScript: the bar's height while it sticks over the page, which the page's scroll padding reads so focus stays clear of it (D-272) |
 | `--cbuild-start-words` | 1.7.0 | On "Build a complete with this deck" (`.cbuild-start__link`), with JavaScript: the words it takes where the theme's own do not read on its fill (#149, D-416). Set from 1.3.0, listed from 1.7.0, when its script came under the API's scan (L1-15) |
 | `--cbuild-start-ink` | 1.7.0 | On the same button: the colour of the outline it takes where the theme draws it as Add to cart's twin (#149, D-416). Set from 1.3.0, listed from 1.7.0 |
+| `--cbuild-room-more` | 1.10.0 | **@since 1.10.0** (D-2781). On a step's lists (`.cbuild-cards`): the longest change a card can say, as a CSS string, which a card keeps unseen from a pick's press to the next so a late answer moves nothing (#228, D-2616) |
+| `--cbuild-room-less` | 1.10.0 | **@since 1.10.0** (D-2781). The same for a change down |
+| `--cbuild-room-down` | 1.10.0 | **@since 1.10.0** (D-2781). The longest swap for less the picked card can be offered, kept on its own row |
+| `--cbuild-room-up` | 1.10.0 | **@since 1.10.0** (D-2781). The longest step up, on the row under it |
 
 From 1.1.0 the builder's motion (spec: Milestone 11; D-256, D-305). Each moment moves `transform` and `opacity` alone, and is cut short by the shopper's next press or pick:
 

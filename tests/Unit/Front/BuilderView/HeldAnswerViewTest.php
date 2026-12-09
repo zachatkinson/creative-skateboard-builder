@@ -149,39 +149,28 @@ final class HeldAnswerViewTest extends TestCase {
 		self::assertSame( $none, BarView::bar( array(), $step, array(), false, false, $back )['next']['ahead'], 'a step that gives no words and step' );
 	}
 
-	// D-2616: the room the cards keep is a change and a swap at the step's dearest price, naming its longest name.
+	// D-2616, D-2781: the room the cards keep is every change and swap at the step's dearest price, naming its longest
+	// name, as custom properties the lists hold once.
 	public function test_the_cards_room_is_the_longest_words_an_answer_can_bring(): void {
-		$room = StepRoom::of(
+		$cards = array(
 			array(
-				array(
-					'name'  => 'Builder test wheels 52',
-					'price' => '$30.00',
-				),
-				array(
-					'name'  => 'Wheels',
-					'price' => '$134.00',
-				),
-				array( 'name' => 'Builder test wheels 54' ),
-			)
-		);
-		self::assertSame(
-			array(
-				'more' => '+$134.00 over your pick',
-				'less' => '$134.00 less',
-				'down' => 'For less: Builder test wheels 52, $134.00 less',
-				'up'   => 'Step up: Builder test wheels 52, $134.00 more',
+				'name'  => 'Builder test wheels 52',
+				'price' => '$30.00',
 			),
-			$room
+			array(
+				'name'  => 'Wheels',
+				'price' => '$134.00',
+			),
+			array( 'name' => 'Builder test wheels 54' ),
 		);
-		$none = array(
-			'more' => '',
-			'less' => '',
-			'down' => '',
-			'up'   => '',
-		);
+		$room  = static fn( string $price, string $name ): string => sprintf( '--cbuild-room-more:"+%1$s over your pick";--cbuild-room-less:"%1$s less";--cbuild-room-down:"For less: %2$s, %1$s less";--cbuild-room-up:"Step up: %2$s, %1$s more"', $price, $name );
+		self::assertSame( $room( '$134.00', 'Builder test wheels 52' ), StepRoom::of( $cards ) );
+		// The step's dearest part, listed or not, bounds the price; a cheaper one than the cards' does not.
+		self::assertSame( $room( '$1,234.00', 'Builder test wheels 52' ), StepRoom::of( $cards, '$1,234.00' ), 'a dearer part past the page' );
+		self::assertSame( $room( '$134.00', 'Builder test wheels 52' ), StepRoom::of( $cards, '$9.00' ), 'a cheaper one' );
 		// Characters, not bytes: "Évé" is 3 letters in 5 bytes, "Abcd" 4 in 4, whichever comes first.
 		foreach ( array( array( 'Abcd', 'Évé' ), array( 'Évé', 'Abcd' ) ) as $names ) {
-			$words = StepRoom::of(
+			$style = StepRoom::of(
 				array_map(
 					static fn( string $name ): array => array(
 						'name'  => $name,
@@ -190,16 +179,39 @@ final class HeldAnswerViewTest extends TestCase {
 					$names
 				)
 			);
-			self::assertSame( 'Step up: Abcd, $1.00 more', $words['up'], implode( ', ', $names ) );
+			self::assertSame( $room( '$1.00', 'Abcd' ), $style, implode( ', ', $names ) );
 		}
-		self::assertSame( $none, StepRoom::of( array() ), 'a step that lists nothing' );
-		self::assertSame( $none, StepRoom::none() );
+		// A name ends no declaration: its quote and backslash are escaped, and a line break is a space.
+		self::assertStringContainsString(
+			'--cbuild-room-down:"For less: A \\\\ \\"B\\" C, $1.00 less";',
+			StepRoom::of(
+				array(
+					array(
+						'name'  => "A \\ \"B\"\nC",
+						'price' => '$1.00',
+					),
+				),
+				'',
+				2
+			)
+		);
+		// A step that holds one part is swapped for none: the change's room alone.
+		$one = array(
+			array(
+				'name'  => 'Builder test grip',
+				'price' => '$8.00',
+			),
+		);
+		self::assertSame( '--cbuild-room-more:"+$8.00 over your pick";--cbuild-room-less:"$8.00 less"', StepRoom::of( $one, '', 1 ), 'one part' );
+		self::assertSame( $room( '$8.00', 'Builder test grip' ), StepRoom::of( $one, '', 2 ), 'one listed of two' );
+		self::assertSame( '', StepRoom::of( array() ), 'a step that lists nothing' );
+		self::assertSame( '', StepRoom::of( array(), '$5.00' ), 'a step that lists nothing, though it holds parts' );
 		$step = $this->view( SlotKey::WHEELS, array(), array( 'options' => array() ) )['step'];
 		self::assertIsArray( $step );
-		self::assertSame( $none, $step['room'], 'a step with no cards' );
+		self::assertSame( array( 'style' => '' ), $step['room'], 'a step with no cards' );
 		$review = $this->view( State::REVIEW )['step'];
 		self::assertIsArray( $review );
-		self::assertSame( $none, $review['room'] );
+		self::assertSame( array( 'style' => '' ), $review['room'] );
 	}
 
 	// D-2783: a step's name, as the rail and Next say it, is Review for the review and the step's label otherwise.

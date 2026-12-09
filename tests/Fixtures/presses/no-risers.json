@@ -387,10 +387,7 @@
                 "delta": "−$5.00"
             },
             "room": {
-                "more": "+$401 over your pick",
-                "less": "$401 less",
-                "down": "For less: Part 401, $401 less",
-                "up": "Step up: Part 401, $401 more"
+                "style": "--cbuild-room-more:\"+$6.00 over your pick\";--cbuild-room-less:\"$6.00 less\";--cbuild-room-down:\"For less: Part 401, $6.00 less\";--cbuild-room-up:\"Step up: Part 401, $6.00 more\""
             },
             "back": {
                 "shown": true,
@@ -872,10 +869,7 @@
                 "delta": "Included"
             },
             "room": {
-                "more": "+$501 over your pick",
-                "less": "$501 less",
-                "down": "For less: Part 501, $501 less",
-                "up": "Step up: Part 501, $501 more"
+                "style": "--cbuild-room-more:\"+$15.00 over your pick\";--cbuild-room-less:\"$15.00 less\""
             },
             "back": {
                 "shown": true,

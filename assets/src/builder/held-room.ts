@@ -8,7 +8,8 @@
  *
  * - **The swaps' line:** at the press, the picked card keeps one line for its swaps, unseen, and every other card's go,
  *   as they are the picked card's alone. An answer with swaps fills the line; one without keeps it empty. From 1.10.0
- *   the line is as tall as the step's longest swap (D-2616).
+ *   the line is as tall as the step's longest swap (D-2616), in two rows, a swap down's and a swap up's, which an
+ *   answer's swaps fill and keep until the next press, one swap or two (D-2781).
  * - **The change under each price:** from 1.10.0, at a part's press, every card but a deck's keeps the room of the
  *   step's longest change, which the answer's own words take (D-2616): "+$2.00 over your pick" took two lines where
  *   one was kept.
@@ -77,9 +78,8 @@ export function forgetEstimate(): void {
 }
 
 /**
- * At the answer, on the same step: a card that kept its line for swaps keeps it where the answer brings none, and a
- * card that kept the room of its change keeps it whatever the answer says, so words shorter than the room take nothing
- * back before the next press.
+ * At the answer, on the same step: a card that kept its line for swaps or the room of its change keeps it whatever
+ * the answer brings, so swaps or words shorter than the room take nothing back before the next press (D-2781).
  *
  * @param before The view the press was made on.
  * @param after  The answer's view, before it is shown.
@@ -92,7 +92,7 @@ export function carry( before: Shown, after: Shown ): void {
 	const swaps = held( kept, ( card ) => card.swapsHeld );
 	const changes = held( kept, ( card ) => card.deltaHeld );
 	for ( const card of cards( after ) ) {
-		if ( swaps.has( card.value ) && true !== card.hasSwaps ) {
+		if ( swaps.has( card.value ) ) {
 			card.swapsHeld = true;
 		}
 		if ( changes.has( card.value ) ) {

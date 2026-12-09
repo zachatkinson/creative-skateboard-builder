@@ -77,8 +77,9 @@ final class StepView {
 			'emptyText' => StepWords::nothing( $link, SlotKey::DECK === $slot ? WidthQuestion::shown( $shelf ?? array(), 'text' ) : '' ),
 			'found'     => $found,
 			'leave'     => self::leave( $state, Cast::bool( $step['required'] ?? null ), $counted, Cast::map( $lines[ $slot ] ?? null ) ),
-			// The words a pick's answer can bring to the cards, kept unseen from the press to the next (#228, D-2616).
-			'room'      => StepRoom::of( $options ),
+			// The words a pick's answer can bring to the cards, kept unseen from the press to the next (#228, D-2616), as
+			// custom properties the lists hold once (D-2781).
+			'room'      => array( 'style' => StepRoom::of( $options, Cast::str( $answer['dearest'] ?? null ), Cast::int( $answer['parts'] ?? null ) ) ),
 		) + self::moves( $state, $link, $url, $steps, $about, isset( $counted[ $slot ] ) ) + array(
 			'stepName' => BuildLink::PARAM . '[step]',
 		);
@@ -118,7 +119,7 @@ final class StepView {
 				'checked' => false,
 				'delta'   => '',
 			),
-			'room'      => StepRoom::none(),
+			'room'      => array( 'style' => '' ),
 			'back'      => array(
 				'shown' => false,
 				'url'   => '',

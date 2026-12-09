@@ -739,13 +739,13 @@ export interface CbuildState {
 			};
 			name: string;
 			/**
-			 * The longest words a pick's answer can bring to the step's cards, kept unseen under them from a pick's press to the shopper's next press (1.10.0, D-2616): a change up and one down at the step's dearest price, and the picked card's swap down and up naming its longest name. Empty at the review.
+			 * The longest words a pick's answer can bring to the step's cards, kept unseen under them from a pick's press to the shopper's next press (1.10.0, D-2616): every change at the step's dearest price, and the picked card's swap down and up naming its longest name. Empty at the review.
 			 */
 			room: {
-				more: string;
-				less: string;
-				down: string;
-				up: string;
+				/**
+				 * The words as the custom properties --cbuild-room-more, -less, -down and -up, each a CSS string, which the step's lists hold once for every card (D-2781); empty where the step lists nothing.
+				 */
+				style: string;
 				[k: string]: unknown;
 			};
 			/**

@@ -161,7 +161,7 @@ describe( 'the room a pick’s answer may need (#228)', () => {
 		expect( view ).toEqual( { step: { slot: 'review', options: [] } } );
 	} );
 
-	it( 'keeps the line through an answer that brings no swaps, lets the answer’s swaps fill it, and keeps the change through either', () => {
+	it( 'keeps the line through an answer, with swaps or without, and the change through either', () => {
 		const before = viewOf( 'wheels', [
 			{ value: '7', swapsHeld: false, deltaHeld: true },
 			{ value: '8', swapsHeld: true, deltaHeld: true },
@@ -178,11 +178,12 @@ describe( 'the room a pick’s answer may need (#228)', () => {
 			{ value: '8', hasSwaps: false, swapsHeld: true, deltaHeld: true },
 			{ value: '9', hasSwaps: false },
 		] );
-		// A change shorter than the room takes none of it back before the next press (D-2616).
+		// A change or a swap shorter than the room takes none of it back before the next press (D-2616): the answer's
+		// swaps fill the line's two rows, one swap the first, and the second row stays (D-2781).
 		const some = viewOf( 'wheels', [ { value: '8', hasSwaps: true } ] );
 		carry( before, some );
 		expect( cardsOf( some ) ).toEqual( [
-			{ value: '8', hasSwaps: true, deltaHeld: true },
+			{ value: '8', hasSwaps: true, swapsHeld: true, deltaHeld: true },
 		] );
 	} );
 

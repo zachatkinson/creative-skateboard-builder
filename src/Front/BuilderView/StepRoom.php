@@ -31,59 +31,64 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class StepRoom {
 
 	/**
-	 * The room's words, from the step's cards: a change up and one down at the dearest price, and a swap down and one up
-	 * naming the longest name at that price.
+	 * The room's words, from the step's cards, as custom properties for the step's lists to hold once, not each card
+	 * (D-2781): every change a part can say at the dearest price, and every swap naming the longest name at that price.
+	 * The dearest price is the step's over every part it holds, listed or not; the longest name is the listed cards'
+	 * alone, as a name past the page is not read (D-2616). A step that holds one part offers no swap, so keeps no room
+	 * for one (D-2781).
 	 *
 	 * @since 1.10.0
 	 *
-	 * @param list<array<string, mixed>> $cards The step's cards, as the view lists them.
-	 * @return array{more: string, less: string, down: string, up: string}
+	 * @param list<array<string, mixed>> $cards   The step's cards, as the view lists them.
+	 * @param string                     $dearest The price of the step's dearest part, listed or not, as the shop writes it.
+	 * @param int                        $parts   How many parts the step holds, listed or not; the cards listed at least.
 	 */
-	public static function of( array $cards ): array {
-		$price = self::longest( $cards, 'price' );
-		$name  = self::longest( $cards, 'name' );
-		if ( '' === $price ) {
-			return self::none();
+	public static function of( array $cards, string $dearest = '', int $parts = 0 ): string {
+		$price = self::widest( array( $dearest, ...array_map( static fn( array $card ): string => Cast::str( $card['price'] ?? null ), $cards ) ) );
+		// A step that lists nothing has no card to keep room on, and a step whose cards say no price no change.
+		if ( array() === $cards || '' === $price ) {
+			return '';
 		}
-		return array(
-			'more' => PriceWords::change( 'more', $price ),
+		$name  = self::widest( array_map( static fn( array $card ): string => Cast::str( $card['name'] ?? null ), $cards ) );
+		$words = array(
+			'more' => self::widest( array( PriceWords::change( 'more', $price ), PriceWords::change( 'free', $price ), PriceWords::change( 'included', $price ) ) ),
 			'less' => PriceWords::change( 'less', $price ),
 			'down' => SwapWords::swap( 'less', $name, -1, $price ),
-			'up'   => SwapWords::swap( 'better', $name, 1, $price ),
+			'up'   => self::widest( array( SwapWords::swap( 'better', $name, 1, $price ), SwapWords::swap( 'better', $name, -1, $price ), SwapWords::swap( 'better', $name, 0, $price ) ) ),
 		);
+		if ( max( count( $cards ), $parts ) < 2 ) {
+			unset( $words['down'], $words['up'] );
+		}
+		$style = array();
+		foreach ( $words as $key => $said ) {
+			$style[] = '--cbuild-room-' . $key . ':' . self::quoted( $said );
+		}
+		return implode( ';', $style );
 	}
 
 	/**
-	 * No room: the review's, and a step that lists nothing.
+	 * The longest words, by their characters: the amounts are in tabular figures, so the longest is the widest; a
+	 * name's characters only near its width, as no width is measured on the server (D-2616).
 	 *
-	 * @since 1.10.0
-	 *
-	 * @return array{more: string, less: string, down: string, up: string}
+	 * @param list<string> $all The words.
 	 */
-	public static function none(): array {
-		return array(
-			'more' => '',
-			'less' => '',
-			'down' => '',
-			'up'   => '',
-		);
-	}
-
-	/**
-	 * The longest of a field's words over the cards, by its characters: the amounts are in tabular figures, so the
-	 * longest is the widest.
-	 *
-	 * @param list<array<string, mixed>> $cards The cards.
-	 * @param string                     $field The field, such as price.
-	 */
-	private static function longest( array $cards, string $field ): string {
+	private static function widest( array $all ): string {
 		$longest = '';
-		foreach ( $cards as $card ) {
-			$words = Cast::str( $card[ $field ] ?? null );
+		foreach ( $all as $words ) {
 			if ( mb_strlen( $words ) > mb_strlen( $longest ) ) {
 				$longest = $words;
 			}
 		}
 		return $longest;
+	}
+
+	/**
+	 * Words as a CSS string: in quotes, a backslash and a quote escaped, and a control character a space, so a part's
+	 * name ends no declaration.
+	 *
+	 * @param string $words The words.
+	 */
+	private static function quoted( string $words ): string {
+		return '"' . addcslashes( (string) preg_replace( '/[\x00-\x1F\x7F]/', ' ', $words ), '\\"' ) . '"';
 	}
 }

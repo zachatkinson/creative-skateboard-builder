@@ -1350,12 +1350,7 @@ final class BuilderTest extends TestCase {
 					'checked' => false,
 					'delta'   => '',
 				),
-				'room'      => array(
-					'more' => '',
-					'less' => '',
-					'down' => '',
-					'up'   => '',
-				),
+				'room'      => array( 'style' => '' ),
 				'back'      => array(
 					'shown' => false,
 					'url'   => '',

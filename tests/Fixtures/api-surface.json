@@ -366,6 +366,10 @@
         "--cbuild-panel-away",
         "--cbuild-panel-shift",
         "--cbuild-radius",
+        "--cbuild-room-down",
+        "--cbuild-room-less",
+        "--cbuild-room-more",
+        "--cbuild-room-up",
         "--cbuild-small",
         "--cbuild-stage-height",
         "--cbuild-stage-size",
@@ -457,7 +461,7 @@
         "schema/kit-slots.json": "7c383e3f551b517328d9d195c01e15f9f5dad1a1263a20fa4ff2188592bb820c",
         "schema/order-snapshot.json": "32ab5fe4e61cdc0914f53481967a2535f1f40e72d938ea9850a73c2d4058b744",
         "schema/settings.json": "097c287065808f761889976c43a769bcc40ca9ab84e21224b36f66dbac7859b7",
-        "schema/state.json": "8bce7ffbd815f44ddd907a204aaf1cbb1d1369f53079674860d89e06708cc24d"
+        "schema/state.json": "53d9e2a2583782f882bf76a25a8e72c9b7cfdd68920d3ea7a2587b94cd03f439"
     },
     "spec_keys": [
         "deck_width",

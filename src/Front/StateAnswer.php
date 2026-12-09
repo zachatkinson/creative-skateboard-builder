@@ -271,7 +271,23 @@ final class StateAnswer {
 			'filters'  => StepFilters::of( $state->step, $all, $brands, $link ),
 			'matching' => count( $matching ),
 			'more'     => OptionPage::more( count( $matching ), $page ),
+			// The step's dearest part, listed or not, which bounds the room its cards keep for a pick's answer, and how many
+			// parts it holds, as one part is swapped for none (D-2781).
+			'dearest'  => self::dearest( $current, $amounts ),
+			'parts'    => null === $current ? 0 : count( $current->options->offered ) + count( $current->options->hidden ),
 		) + $this->rest( $state, $link, compact( 'view', 'current', 'counted', 'labels', 'cards', 'brands', 'amounts', 'swaps', 'listed', 'options' ) );
+	}
+
+	/**
+	 * The price of the step's dearest part, offered or hidden, listed or not, as the shop writes it; empty on the review
+	 * and where the step holds none (D-2781).
+	 *
+	 * @param StateStep|null $step    The step shown.
+	 * @param Amounts        $amounts Writes an amount as the shop does.
+	 */
+	private static function dearest( ?StateStep $step, Amounts $amounts ): string {
+		$prices = array_map( static fn( Option $option ): int => $option->part->price, null === $step ? array() : array( ...$step->options->offered, ...$step->options->hidden ) );
+		return array() === $prices ? '' : $amounts->text( max( $prices ) );
 	}
 
 	/**

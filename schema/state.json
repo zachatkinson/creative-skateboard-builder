@@ -927,10 +927,10 @@
 						},
 						"name": { "type": "string" },
 						"room": {
-							"description": "The longest words a pick's answer can bring to the step's cards, kept unseen under them from a pick's press to the shopper's next press (1.10.0, D-2616): a change up and one down at the step's dearest price, and the picked card's swap down and up naming its longest name. Empty at the review.",
+							"description": "The longest words a pick's answer can bring to the step's cards, kept unseen under them from a pick's press to the shopper's next press (1.10.0, D-2616): every change at the step's dearest price, and the picked card's swap down and up naming its longest name. Empty at the review.",
 							"type": "object",
-							"required": ["more", "less", "down", "up"],
-							"properties": { "more": { "type": "string" }, "less": { "type": "string" }, "down": { "type": "string" }, "up": { "type": "string" } },
+							"required": ["style"],
+							"properties": { "style": { "description": "The words as the custom properties --cbuild-room-more, -less, -down and -up, each a CSS string, which the step's lists hold once for every card (D-2781); empty where the step lists nothing.", "type": "string" } },
 							"additionalProperties": true
 						},
 						"next": {

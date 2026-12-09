@@ -551,7 +551,10 @@
 				"\\$blurred = \\$scale\\(.+",
 				"return array\\( max\\( 1, \\$across \\), max\\( 1, \\$down \\) \\);",
 				// Equivalent (D-2616): a swap down's words take no change, so StepRoom's -1 for it says nothing.
-				"'down' => SwapWords::swap\\( 'less', \\$name, -1, \\$price \\),"
+				"'down' => SwapWords::swap\\( 'less', \\$name, -1, \\$price \\),",
+				// Equivalent in English, the suite's language (D-2781): a step up's words take only its change's sign, and
+				// "same price" is shorter than "$1.00 more" or "less", so any change the mutant gives keeps the longest.
+				"'up'   => self::widest\\( array\\( SwapWords::swap\\( 'better', \\$name, 1, \\$price \\),.+"
 			]
 		},
 		"IncrementInteger": {
@@ -564,10 +567,11 @@
 				"\\$image->resizeImage\\(.+",
 				// Equivalent (D-2140): each side is CELLS (6) cells at least.
 				"return array\\( max\\( 1, \\$across \\), max\\( 1, \\$down \\) \\);",
-				// Equivalent (D-2616): a swap down's words take no change, and a swap up's only its sign, so StepRoom's -1
-				// as -0 and its 1 as 2 say the same words.
+				// Equivalent (D-2616): a swap down's words take no change, so StepRoom's -1 as -0 says the same words.
 				"'down' => SwapWords::swap\\( 'less', \\$name, -1, \\$price \\),",
-				"'up'   => SwapWords::swap\\( 'better', \\$name, 1, \\$price \\),"
+				// Equivalent in English, the suite's language (D-2781): a step up's words take only its change's sign, and
+				// "same price" is shorter than "$1.00 more" or "less", so any change the mutant gives keeps the longest.
+				"'up'   => self::widest\\( array\\( SwapWords::swap\\( 'better', \\$name, 1, \\$price \\),.+"
 			]
 		},
 		"Minus": {
