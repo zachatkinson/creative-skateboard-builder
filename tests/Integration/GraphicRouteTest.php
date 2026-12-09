@@ -212,17 +212,29 @@ final class GraphicRouteTest extends IntegrationTestCase {
 
 	// A4's audit, Routes F6 (D-2696, D-2224): a graphic with a profile, where the plugin's own sRGB profile is missing
 	// from the install, is refused: its colours can't be turned, and nothing is left of it.
+	// #294's lane audit, 4 (D-2733): the profile is missing by its filtered path, not by moving the tracked file in the
+	// mounted checkout, which a killed run left moved.
 	public function test_a_graphic_with_a_profile_is_refused_where_the_shipped_srgb_profile_is_missing(): void {
 		$profile = CBUILD_PATH . SrgbProfile::FILE;
-		$aside   = $profile . '.aside';
-		self::assertTrue( rename( $profile, $aside ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- Put back in finally.
-		$only = static fn(): array => array( 'WP_Image_Editor_Imagick' );
+		$missing = static fn(): string => CBUILD_PATH . 'data/no-such-profile.icc';
+		$only    = static fn(): array => array( 'WP_Image_Editor_Imagick' );
 		add_filter( 'wp_image_editors', $only );
+		add_filter( 'cbuild_srgb_profile', $missing );
 		try {
+			self::assertNull( SrgbProfile::bytes(), 'read from the filtered path' );
 			$refused = $this->upload( $this->copy( 'p3.png' ) );
 		} finally {
 			remove_filter( 'wp_image_editors', $only );
-			rename( $aside, $profile ); // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- The test's own move, undone.
+			remove_filter( 'cbuild_srgb_profile', $missing );
+		}
+		self::assertFileExists( $profile, 'the shipped profile was not touched' );
+		self::assertNotNull( SrgbProfile::bytes(), 'and is read again once the filter is gone' );
+		$odd = static fn(): array => array( 'not a path' );
+		add_filter( 'cbuild_srgb_profile', $odd );
+		try {
+			self::assertNotNull( SrgbProfile::bytes(), 'an answer that is not a path keeps the shipped profile' );
+		} finally {
+			remove_filter( 'cbuild_srgb_profile', $odd );
 		}
 		self::assertSame( 'cbuild_graphic_unreadable', $refused->get_data()['code'] ?? null );
 		self::assertSame( 0, self::records() );
@@ -321,7 +333,7 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		$refused = $this->upload( $this->copy( 'plain.png' ) );
 		self::assertSame( 503, $refused->get_status() );
 		self::assertSame( 'cbuild_graphic_no_editor', $refused->get_data()['code'] ?? null );
-		self::assertSame( 'This shop can\'t save uploaded images, so it can\'t take your own graphic. Choose another deck, or contact the shop.', $refused->get_data()['message'] ?? null );
+		self::assertSame( 'This shop can\'t save this type of image right now. Try another type of image, or contact the shop.', $refused->get_data()['message'] ?? null );
 		self::assertArrayNotHasKey( 'Retry-After', $refused->get_headers() );
 		self::assertSame( 0, self::records() );
 		self::assertSame( array( '.htaccess', 'index.php', 'web.config' ), self::files() );

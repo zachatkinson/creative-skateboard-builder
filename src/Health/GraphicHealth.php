@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Health;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\SiteCountState;
-use CreativeBranding\SkateboardBuilder\Port\GraphicImages;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Service\GraphicCount;
 use CreativeBranding\SkateboardBuilder\Service\Health;
@@ -55,11 +54,11 @@ final class GraphicHealth {
 	 *
 	 * @since 1.10.0
 	 *
-	 * @param Closure(): GraphicImages $images Whether the editors save a type, built when a test runs.
-	 * @param Closure(): GraphicCount  $count  How many graphics no order holds the site keeps, of how many it may.
-	 * @param Closure(): GraphicTerms  $terms  How long a graphic no order holds is kept.
+	 * @param Closure(): UnsavedTypes $types  The types the shop takes no editor saves, built when a test runs.
+	 * @param Closure(): GraphicCount $count  How many graphics no order holds the site keeps, of how many it may.
+	 * @param Closure(): GraphicTerms $terms  How long a graphic no order holds is kept.
 	 */
-	public function __construct( private Closure $images, private Closure $count, private Closure $terms ) {}
+	public function __construct( private Closure $types, private Closure $count, private Closure $terms ) {}
 
 	/**
 	 * Add the tests.
@@ -70,20 +69,8 @@ final class GraphicHealth {
 	 * @return mixed
 	 */
 	public function tests( mixed $tests ): mixed {
-		if ( ! is_array( $tests ) ) {
-			return $tests;
-		}
-		$direct                      = is_array( $tests['direct'] ?? null ) ? $tests['direct'] : array();
-		$direct[ self::TEST_EDITOR ] = array(
-			'label' => __( 'An image editor for shoppers\' graphics', 'creative-skateboard-builder' ),
-			'test'  => array( $this, 'editor' ),
-		);
-		$direct[ self::TEST_COUNT ]  = array(
-			'label' => __( 'How many shoppers\' graphics the site keeps', 'creative-skateboard-builder' ),
-			'test'  => array( $this, 'count' ),
-		);
-		$tests['direct']             = $direct;
-		return $tests;
+		$tests = DirectTests::add( $tests, self::TEST_EDITOR, __( 'An image editor for shoppers\' graphics', 'creative-skateboard-builder' ), array( $this, 'editor' ) );
+		return DirectTests::add( $tests, self::TEST_COUNT, __( 'How many shoppers\' graphics the site keeps', 'creative-skateboard-builder' ), array( $this, 'count' ) );
 	}
 
 	/**
@@ -94,9 +81,10 @@ final class GraphicHealth {
 	 * @return array{label: string, status: string, badge: array{label: string, color: string}, description: string, actions: string, test: string}
 	 */
 	public function editor(): array {
-		$unsaved = UnsavedTypes::of( ( $this->images )() );
+		$types   = ( $this->types )();
+		$unsaved = $types->unsaved();
 		if ( array() === $unsaved ) {
-			return HealthResult::of( self::TEST_EDITOR, Health::GOOD, __( 'Shoppers\' graphics can be saved', 'creative-skateboard-builder' ), __( 'This site\'s image editor saves JPEG and PNG images, so a shopper\'s own graphic can be taken.', 'creative-skateboard-builder' ), '' );
+			return HealthResult::of( self::TEST_EDITOR, Health::GOOD, __( 'Shoppers\' graphics can be saved', 'creative-skateboard-builder' ), EditorWords::saved( $types->taken() ), '' );
 		}
 		return HealthResult::of(
 			self::TEST_EDITOR,

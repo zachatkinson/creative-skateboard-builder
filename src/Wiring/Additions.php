@@ -73,7 +73,7 @@ final class Additions {
 			self::adds( Rest\StateRoute::class, static fn( Rest\StateRoute $route, Container $c ): object => $route->withAddress( $c->get( Front\BuilderAddress::class ) )->withPhases( $c->get( Service\Phases::class ) )->withLogger( $c->lazy( Port\Logger::class ) ) ),
 			self::adds( Admin\SettingsPage::class, static fn( Admin\SettingsPage $page, Container $c ): object => $page->withGraphics( $c->get( Port\GraphicTerms::class ) )->withSwitches( $c->get( Port\ShopDefaults::class ) ) ),
 			// 1.10.0: beside Your own graphic, where no image editor of the site saves a type (#294, D-2731).
-			self::adds( Admin\BuildTab::class, static fn( Admin\BuildTab $tab, Container $c ): object => $tab->withPlace( $c->get( Front\BuilderPlace::class ) )->withImages( $c->get( Port\GraphicImages::class ) ) ),
+			self::adds( Admin\BuildTab::class, static fn( Admin\BuildTab $tab, Container $c ): object => $tab->withPlace( $c->get( Front\BuilderPlace::class ) )->withEditors( $c->get( Service\UnsavedTypes::class ) ) ),
 			// 1.3.0: My builds' compare (#136, D-411).
 			self::adds( Front\SavedBuildHooks::class, static fn( Front\SavedBuildHooks $hooks, Container $c ): object => $hooks->withCompare( $c->lazy( Front\CompareView::class ) )->withSession( $c->lazy( Port\ShopperSession::class ) ) ),
 			// 1.5.0: how many parts name each chart, said before one is deleted (D-654, D-710).

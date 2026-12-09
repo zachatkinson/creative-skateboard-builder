@@ -82,16 +82,7 @@ final class SpaceHealth {
 	 * @return mixed
 	 */
 	public function tests( mixed $tests ): mixed {
-		if ( ! is_array( $tests ) ) {
-			return $tests;
-		}
-		$direct               = is_array( $tests['direct'] ?? null ) ? $tests['direct'] : array();
-		$direct[ self::TEST ] = array(
-			'label' => __( 'Free space for shoppers\' graphics', 'creative-skateboard-builder' ),
-			'test'  => array( $this, 'space' ),
-		);
-		$tests['direct']      = $direct;
-		return $tests;
+		return DirectTests::add( $tests, self::TEST, __( 'Free space for shoppers\' graphics', 'creative-skateboard-builder' ), array( $this, 'space' ) );
 	}
 
 	/**

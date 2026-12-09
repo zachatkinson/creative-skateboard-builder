@@ -43,7 +43,7 @@ final class GraphicHealthTest extends TestCase {
 
 	private function health(): GraphicHealth {
 		$graphics = $this->graphics;
-		return new GraphicHealth( static fn(): InMemoryGraphics => $graphics, static fn(): GraphicCount => new GraphicCount( $graphics, $graphics ), static fn(): InMemoryGraphics => $graphics );
+		return new GraphicHealth( static fn(): UnsavedTypes => new UnsavedTypes( $graphics, $graphics ), static fn(): GraphicCount => new GraphicCount( $graphics, $graphics ), static fn(): InMemoryGraphics => $graphics );
 	}
 
 	public function test_the_test_is_added_to_the_direct_ones(): void {
@@ -81,7 +81,31 @@ final class GraphicHealthTest extends TestCase {
 		$result                     = $this->health()->editor();
 		self::assertSame( 'critical', $result['status'] );
 		self::assertSame( '<p>No image editor on this site can save a PNG image, so a shopper who uploads one as their own graphic is refused every time.</p>', $result['description'] );
-		self::assertSame( array( GraphicType::Png ), UnsavedTypes::of( $this->graphics ) );
+		self::assertSame( array( GraphicType::Png ), ( new UnsavedTypes( $this->graphics, $this->graphics ) )->unsaved() );
+	}
+
+	// #294's lane audit, 1 (D-2733): only the types the shop takes are asked of the editors, and the good result names
+	// them. A shop that takes PNG alone, on a host that can't save JPEG, is not warned.
+	public function test_a_type_the_shop_does_not_take_is_not_asked_of_the_editors_and_the_good_result_names_those_it_does(): void {
+		$this->graphics->answered   = array( 'types' => array( 'image/png' ) );
+		$this->graphics->uneditable = array( GraphicType::Jpeg );
+		$result                     = $this->health()->editor();
+		self::assertSame( 'good', $result['status'] );
+		self::assertSame( '<p>This site&#039;s image editor saves PNG images, so a shopper&#039;s own graphic can be taken.</p>', $result['description'] );
+		$unsaved = new UnsavedTypes( $this->graphics, $this->graphics );
+		self::assertSame( array( array(), false ), array( $unsaved->unsaved(), $unsaved->none() ) );
+		$this->graphics->uneditable = array( GraphicType::Png );
+		self::assertSame( array( array( GraphicType::Png ), true ), array( $unsaved->unsaved(), $unsaved->none() ), 'none of the types it takes' );
+		self::assertSame( 'critical', $this->health()->editor()['status'] );
+	}
+
+	public function test_none_is_true_only_where_every_type_the_shop_takes_is_unsaved(): void {
+		$unsaved = new UnsavedTypes( $this->graphics, $this->graphics );
+		self::assertFalse( $unsaved->none() );
+		$this->graphics->uneditable = array( GraphicType::Png );
+		self::assertFalse( $unsaved->none(), 'JPEG is still saved' );
+		$this->graphics->uneditable = array( GraphicType::Png, GraphicType::Jpeg );
+		self::assertTrue( $unsaved->none() );
 	}
 
 	/**

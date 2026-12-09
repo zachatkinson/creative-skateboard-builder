@@ -120,6 +120,11 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicPrint
 	public array $uneditable = array();
 
 	/**
+	 * How many times the editors were asked whether they save a type (#294's lane audit, 5, D-2733).
+	 */
+	public int $editableAsks = 0;
+
+	/**
 	 * The size a print file saved has, where it is not its bytes' (SEC-4).
 	 */
 	public ?int $savedSize = null;
@@ -178,6 +183,14 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicPrint
 	 * @var array<string, mixed>
 	 */
 	public array $settings = array();
+
+	/**
+	 * What `cbuild_graphic_limits` answers, as `UploadLimits::filtered()` reads it, or null for no answer (#294's audit,
+	 * D-2733).
+	 *
+	 * @var array<string, mixed>|null
+	 */
+	public ?array $answered = null;
 
 	/**
 	 * The kits whose Your own graphic switch is on, by ID.
@@ -310,6 +323,7 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicPrint
 	}
 
 	public function editable( GraphicType $type ): bool {
+		++$this->editableAsks;
 		return $this->editable && ! in_array( $type, $this->uneditable, true );
 	}
 
@@ -364,7 +378,8 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicPrint
 	}
 
 	public function shown(): UploadLimits {
-		return UploadLimits::read( $this->settings );
+		$limits = UploadLimits::read( $this->settings );
+		return null === $this->answered ? $limits : $limits->filtered( $this->answered );
 	}
 
 	public function retention(): GraphicRetention {

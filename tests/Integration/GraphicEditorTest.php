@@ -293,6 +293,37 @@ final class GraphicEditorTest extends CartTestCase {
 		self::assertSame( EditorWords::refused(), $this->editor( $this->parts['deck'] )['said'] );
 	}
 
+	// #294's lane audit, 6 (D-2734): where no editor of the site saves any type the shop takes, the page the server
+	// draws, which works without the script, offers no upload and says so before it, with the lead that names the types
+	// hidden; with an editor back, the upload is offered again.
+	public function test_where_no_editor_saves_a_type_the_page_offers_no_upload_and_says_the_deck_keeps_its_own(): void {
+		$link = BuildLink::read( array( 'deck' => (string) $this->parts['deck'], 'step' => 'deck' ) );
+		$draw = function () use ( $link ): \DOMXPath {
+			$html = ( new BuilderPage( $this->service( Builder::class ), $this->service( Kits::class ), $this->service( Logger::class ) ) )->render( $this->kit, $link, (string) get_permalink( $this->kit ) );
+			$dom  = new \DOMDocument();
+			libxml_use_internal_errors( true );
+			$dom->loadHTML( '<?xml encoding="utf-8"?>' . $html );
+			libxml_clear_errors();
+			return new \DOMXPath( $dom );
+		};
+		add_filter( 'wp_image_editors', '__return_empty_array' );
+		try {
+			$path = $draw();
+		} finally {
+			remove_filter( 'wp_image_editors', '__return_empty_array' );
+		}
+		$closed = $path->query( '//p[contains(@class, "cbuild-graphic__closed")][not(@hidden)]' );
+		self::assertNotFalse( $closed );
+		self::assertSame( 'This shop can\'t take your own graphic right now, so your deck comes with its own graphic.', trim( (string) $closed->item( 0 )?->textContent ) );
+		$hidden = $path->query( '//form[contains(@class, "cbuild-graphic__upload")][@hidden] | //p[contains(@class, "cbuild-graphic__lead")][@hidden]' );
+		self::assertNotFalse( $hidden );
+		self::assertSame( 2, $hidden->length, 'the upload and the lead, hidden' );
+		$again = $draw();
+		$shown = $again->query( '//form[contains(@class, "cbuild-graphic__upload")][not(@hidden)] | //p[contains(@class, "cbuild-graphic__closed")][@hidden]' );
+		self::assertNotFalse( $shown );
+		self::assertSame( 2, $shown->length, 'with an editor, the upload offered and the line hidden' );
+	}
+
 	public function test_a_plain_upload_for_a_kit_whose_switch_is_off_is_refused_and_keeps_nothing(): void {
 		$this->offer( false );
 		$back = home_url( '/build/' );

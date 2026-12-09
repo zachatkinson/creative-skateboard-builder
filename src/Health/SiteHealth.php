@@ -190,22 +190,11 @@ final class SiteHealth implements Hookable {
 		if ( ! is_array( $tests ) ) {
 			return $tests;
 		}
-		$direct                     = is_array( $tests['direct'] ?? null ) ? $tests['direct'] : array();
-		$direct[ self::TEST_INDEX ] = array(
-			'label' => __( 'The skateboard builder\'s specs index', 'creative-skateboard-builder' ),
-			'test'  => array( $this, 'index' ),
-		);
-		$direct[ self::TEST_JOBS ]  = array(
-			'label' => __( 'The skateboard builder\'s background jobs', 'creative-skateboard-builder' ),
-			'test'  => array( $this, 'jobs' ),
-		);
+		$tests = DirectTests::add( $tests, self::TEST_INDEX, __( 'The skateboard builder\'s specs index', 'creative-skateboard-builder' ), array( $this, 'index' ) );
+		$tests = DirectTests::add( $tests, self::TEST_JOBS, __( 'The skateboard builder\'s background jobs', 'creative-skateboard-builder' ), array( $this, 'jobs' ) );
 		if ( is_multisite() ) {
-			$direct[ self::TEST_NETWORK ] = array(
-				'label' => __( 'The skateboard builder on a network', 'creative-skateboard-builder' ),
-				'test'  => array( $this, 'network' ),
-			);
+			$tests = DirectTests::add( $tests, self::TEST_NETWORK, __( 'The skateboard builder on a network', 'creative-skateboard-builder' ), array( $this, 'network' ) );
 		}
-		$tests['direct']               = $direct;
 		$async                         = is_array( $tests['async'] ?? null ) ? $tests['async'] : array();
 		$async[ self::TEST_CATALOGUE ] = array(
 			'label'             => __( 'The skateboard builder\'s Catalogue check', 'creative-skateboard-builder' ),

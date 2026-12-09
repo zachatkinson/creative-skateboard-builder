@@ -65,13 +65,7 @@ final class GraphicMemoryHealth implements Hookable {
 		if ( ! is_array( $tests ) || null === ( $this->terms )()->limits()->memory ) {
 			return $tests;
 		}
-		$direct                      = is_array( $tests['direct'] ?? null ) ? $tests['direct'] : array();
-		$direct[ self::TEST_MEMORY ] = array(
-			'label' => __( 'The skateboard builder\'s graphics and PHP\'s memory', 'creative-skateboard-builder' ),
-			'test'  => array( $this, 'memory' ),
-		);
-		$tests['direct']             = $direct;
-		return $tests;
+		return DirectTests::add( $tests, self::TEST_MEMORY, __( 'The skateboard builder\'s graphics and PHP\'s memory', 'creative-skateboard-builder' ), array( $this, 'memory' ) );
 	}
 
 	/**

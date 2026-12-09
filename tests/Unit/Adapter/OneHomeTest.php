@@ -29,6 +29,11 @@ final class OneHomeTest extends TestCase {
 		yield 'the editor WordPress would save with' => array( '_wp_image_editor_choose', 'src/Adapter/ChosenEditor.php' );
 		yield 'the graphics routes\' guard' => array( "'graphic_route_'", 'src/Rest/GraphicGuard.php' );
 		yield 'the graphics\' query' => array( 'WP_Query', 'src/Adapter/GraphicPosts.php|src/Adapter/PostGraphics.php' );
+		// #294's lane audit, 2 and 3 (D-2733): a type's format name, beside the two adapters that ask Imagick for its own
+		// format names and the print file's type, a translated choice of the setting's; and the adding of a direct Site
+		// Health test.
+		yield 'a type\'s format name' => array( "'JPEG'", 'src/Domain/Graphic/TypeName.php|src/Adapter/PictureRaster.php|src/Adapter/PhotoGrid.php|src/Admin/Settings/PrintTermFields.php' );
+		yield 'a direct Site Health test, added' => array( "'direct'", 'src/Health/DirectTests.php' );
 	}
 
 	#[DataProvider( 'homes' )]

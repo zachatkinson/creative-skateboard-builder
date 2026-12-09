@@ -4920,8 +4920,9 @@ msgid "Shoppers' graphics can be saved"
 msgstr "Les images des clients peuvent être enregistrées"
 
 #: src/Health/GraphicHealth.php:80
-msgid "This site's image editor saves JPEG and PNG images, so a shopper's own graphic can be taken."
-msgstr "L’éditeur d’images de ce site enregistre les images JPEG et PNG, donc la propre image d’un client peut être prise."
+#. translators: %s: the image types the shop takes, such as JPEG and PNG.
+msgid "This site's image editor saves %s images, so a shopper's own graphic can be taken."
+msgstr "L’éditeur d’images de ce site enregistre les images %s, donc la propre image d’un client peut être prise."
 
 #: src/Health/GraphicHealth.php:85
 msgid "Shoppers' graphics are refused: no image editor can save them"
@@ -5912,8 +5913,8 @@ msgid "Close up"
 msgstr "Gros plan"
 
 #: src/Words/EditorWords.php:33
-msgid "This shop can't save uploaded images, so it can't take your own graphic. Choose another deck, or contact the shop."
-msgstr "Cette boutique ne peut pas enregistrer les images téléversées, elle ne peut donc pas prendre votre propre image. Choisissez une autre planche ou communiquez avec la boutique."
+msgid "This shop can't save this type of image right now. Try another type of image, or contact the shop."
+msgstr "Cette boutique ne peut pas enregistrer ce type d’image pour le moment. Essayez un autre type d’image ou communiquez avec la boutique."
 
 #. translators: %s: the image types no editor saves, such as JPEG or PNG.
 #: src/Words/EditorWords.php:46
@@ -8145,3 +8146,7 @@ msgstr[1] "Un nouveau téléversement qui ne remplace aucune image du client est
 #: src/Words/CountWords.php
 msgid "Raise Graphics the site keeps, or lower Days a graphic is kept, in WooCommerce > Settings > Builder, Shoppers' own graphics."
 msgstr "Augmentez Images conservées par le site, ou baissez Jours de conservation d’une image, dans WooCommerce > Réglages > Configurateur, Images des clients."
+
+#: templates/builder/graphic.php
+msgid "This shop can't take your own graphic right now, so your deck comes with its own graphic."
+msgstr "Cette boutique ne peut pas accepter votre propre image pour le moment, donc votre planche garde sa propre image."

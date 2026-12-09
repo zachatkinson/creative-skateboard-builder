@@ -28,6 +28,7 @@ use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
 use CreativeBranding\SkateboardBuilder\Rest\RestNamespace;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\State;
+use CreativeBranding\SkateboardBuilder\Service\UnsavedTypes;
 use CreativeBranding\SkateboardBuilder\Words\EditorWords;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 use CreativeBranding\SkateboardBuilder\Words\SpaceWords;
@@ -71,12 +72,14 @@ final class GraphicView {
 	 *
 	 * @since 1.9.0
 	 *
-	 * @param Closure(): ArtPlacing        $placing Places graphics on decks.
-	 * @param Closure(): GraphicTerms      $terms   The shop's limits, for the words.
-	 * @param (Closure(): PrintTerms)|null $printing From 1.10.0, the shop's printing settings, whose bleed the legend
-	 *                                      names (D-2511); none, 1/8 in.
+	 * @param Closure(): ArtPlacing          $placing Places graphics on decks.
+	 * @param Closure(): GraphicTerms        $terms   The shop's limits, for the words.
+	 * @param (Closure(): PrintTerms)|null   $printing From 1.10.0, the shop's printing settings, whose bleed the legend
+	 *                                        names (D-2511); none, 1/8 in.
+	 * @param (Closure(): UnsavedTypes)|null $editors From 1.10.0, the types the shop takes that no editor saves: where
+	 *                                      none is saved, no upload is offered (D-2734); none, it is offered.
 	 */
-	public function __construct( private Closure $placing, private Closure $terms, private ?Closure $printing = null ) {}
+	public function __construct( private Closure $placing, private Closure $terms, private ?Closure $printing = null, private ?Closure $editors = null ) {}
 
 	/**
 	 * The editor's part of the view.
@@ -128,6 +131,10 @@ final class GraphicView {
 			// On the deck step, where the deck picked takes no graphic and the shopper's waits for one that does (D-2267).
 			'kept'      => null !== $placing && ! $shown && $placing->waiting( $state ) ? GraphicWords::kept() : '',
 			'said'      => null === $limits ? '' : $this->spoken( $said, $limits ),
+			// From 1.10.0, where no editor saves any type the shop takes: no upload is offered, which every deck would
+			// refuse, and the template says why (#294's lane audit, 6, D-2734). Asked only where the editor is shown. A
+			// boolean, as a bound `hidden` takes an empty string as present.
+			'closed'    => $shown && null !== $this->editors && ( $this->editors )()->none(),
 			'art'       => $shown && null !== $art ? $art : ArtView::none(),
 			// The editor's addresses, only where it is shown.
 			'routes'    => $shown ? self::routes() : array(
