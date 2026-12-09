@@ -8,6 +8,9 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { axe } from './support/axe';
 import { wp } from './support/cli';
+import { uncovered } from './support/covers';
+import { signedIn } from './support/login';
+import { drawsWebGL } from './support/webgl';
 import { uploadsCleared } from './support/uploads';
 import { expect, test, Page, SITE } from './support/test';
 
@@ -89,6 +92,20 @@ async function upload( page: Page, scripted = true, image = IMAGE ) {
 }
 
 /**
+ * axe on a region of the editor, each control cut by the sticky bar or stage first brought into view as a shopper
+ * scrolls to it (D-527). On a phone the editor is taller than the screen, so its move buttons fell under the bar
+ * wherever the upload left the page, and axe counted them too small (D-2475).
+ *
+ * @param page    The page.
+ * @param name    What is being checked, for the message.
+ * @param include The CSS selector of the region.
+ */
+async function axeInView( page: Page, name: string, include: string ) {
+	await uncovered( page );
+	await axe( page, name, include );
+}
+
+/**
  * The placement the page holds: the deck's art layer's style.
  *
  * @param page The page.
@@ -122,9 +139,13 @@ test.describe( 'the graphic editor', () => {
 			false === javaScriptEnabled,
 			'The controls need the script; the no-js test covers the form.'
 		);
-		await axe( page, 'the editor before an upload', '#cbuild-graphic' );
+		await axeInView(
+			page,
+			'the editor before an upload',
+			'#cbuild-graphic'
+		);
 		await upload( page );
-		await axe(
+		await axeInView(
 			page,
 			'the editor with a graphic placed',
 			'#cbuild-graphic'
@@ -137,10 +158,14 @@ test.describe( 'the graphic editor', () => {
 			( below?.y ?? 0 ) - ( ( above?.y ?? 0 ) + ( above?.height ?? 0 ) )
 		).toBeGreaterThanOrEqual( 4 );
 		const first = await placed( page );
+		// The turn's own request: the editor sends once the shopper pauses (150 ms), so on a slower engine the press of
+		// Move graphic up is sent on its own before the keys, and the page reloaded after its answer lost the turn
+		// (D-2478).
 		const kept = page.waitForResponse(
 			( answer ) =>
 				answer.url().includes( '/placement' ) &&
-				'PUT' === answer.request().method()
+				'PUT' === answer.request().method() &&
+				/,1"/.test( answer.request().postData() ?? '' )
 		);
 		const up = page.getByRole( 'button', {
 			name: /^(Move graphic up|Déplacer l’image vers le haut)$/,
@@ -211,7 +236,7 @@ test.describe( 'the graphic editor', () => {
 			.evaluate( ( editor ) =>
 				editor.scrollIntoView( { block: 'start' } )
 			);
-		await axe(
+		await axeInView(
 			page,
 			'the editor with the graphic filled',
 			'#cbuild-graphic'
@@ -343,6 +368,10 @@ test.describe( 'the graphic editor', () => {
 		test.skip(
 			false === javaScriptEnabled,
 			'The 3D view needs the script.'
+		);
+		test.skip(
+			! ( await drawsWebGL( page ) ),
+			'This browser has no WebGL 2 here (D-538, D-2476); the 3D view, and so its pan buttons, never shows.'
 		);
 		await upload( page );
 		const open = page.getByRole( 'button', {
@@ -559,13 +588,10 @@ test.describe( 'the graphic editor', () => {
 		wp(
 			`eval '$u = get_user_by( "login", "${ user }" ); if ( ! $u ) { wp_insert_user( array( "user_login" => "${ user }", "user_email" => "shopper+42@example.com", "user_pass" => "${ pass }", "role" => "customer" ) ); } else { wp_set_password( "${ pass }", $u->ID ); }'`
 		);
-		await page.goto( '/wp-login.php' );
-		await page.locator( '#user_login' ).fill( user );
-		await page.locator( '#user_pass' ).fill( pass );
-		await page.locator( '#wp-submit' ).click();
-		await page.waitForURL(
-			( url ) => ! url.pathname.endsWith( 'wp-login.php' )
-		);
+		expect(
+			await signedIn( page, user, pass ),
+			'the shopper is signed in'
+		).toContain( '/my-account/' );
 		await page.goto( deckStep() );
 		await upload( page );
 		// The turn's own request: the upload's Fit to deck may still be on its way.
@@ -704,7 +730,7 @@ test.describe( 'the graphic editor', () => {
 			await file.evaluate( ( shown ) => getComputedStyle( shown ).color ),
 			"the field's own words, as the builder's text"
 		).toBe( chip[ 0 ] );
-		await axe(
+		await axeInView(
 			page,
 			'the upload form on a dark theme',
 			'.cbuild-graphic__upload'
@@ -780,7 +806,7 @@ test.describe( 'the graphic editor', () => {
 			await editor.evaluate( ( element ) =>
 				element.scrollIntoView( { block: 'start' } )
 			);
-			await axe(
+			await axeInView(
 				page,
 				`the editor's low resolution on ${ theme }, dark`,
 				'#cbuild-graphic'
@@ -794,7 +820,7 @@ test.describe( 'the graphic editor', () => {
 			await expect(
 				editor.locator( '.cbuild-graphic__refused' )
 			).toBeVisible();
-			await axe(
+			await axeInView(
 				page,
 				`the editor's refusal on ${ theme }, dark`,
 				'#cbuild-graphic'
@@ -975,7 +1001,11 @@ test.describe( 'the graphic editor', () => {
 			// axe runs in the page's own script, which this project turns off.
 			return;
 		}
-		await axe( page, 'the editor refusing a file', '#cbuild-graphic' );
+		await axeInView(
+			page,
+			'the editor refusing a file',
+			'#cbuild-graphic'
+		);
 	} );
 
 	test( 'uploads through the plain form without the script, placed with Fit to deck', async ( {

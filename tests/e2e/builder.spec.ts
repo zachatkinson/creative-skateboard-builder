@@ -22,9 +22,10 @@ import {
 	watchShifts,
 } from './support/held';
 import { addedToCart } from './support/cart';
+import { uncovered } from './support/covers';
 import { stateAnswered } from './support/state';
 import { wp } from './support/cli';
-import { login } from './support/login';
+import { login, signedIn } from './support/login';
 
 /**
  * Milestone 6, without JavaScript (spec: The builder, Without JavaScript and Ways in): each step is a GET form whose
@@ -2516,54 +2517,8 @@ test.describe( 'The builder with JavaScript', () => {
 		// width?" on a tablet (D-288, and at the blank start since D-519's shorter header, D-527). Before each state, a
 		// control cut by either edge is brought into view as a shopper scrolls to it, clear of both by the page's scroll
 		// padding, until none is. One that stays cut, as one the bar covers wherever the page stands would, still fails.
-		const clear = () =>
-			page.evaluate( () => {
-				const covers = [ '.cbuild-bar', '.cbuild__stage' ]
-					.map( ( selector ) =>
-						document.querySelector< HTMLElement >( selector )
-					)
-					.filter(
-						( cover ): cover is HTMLElement =>
-							null !== cover &&
-							cover.checkVisibility() &&
-							'sticky' === getComputedStyle( cover ).position
-					);
-				const cut = () =>
-					Array.from(
-						document.querySelectorAll< HTMLElement >(
-							'.cbuild :is(a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"]))'
-						)
-					).find( ( target ) => {
-						if (
-							! target.checkVisibility() ||
-							covers.some( ( cover ) => cover.contains( target ) )
-						) {
-							return false;
-						}
-						const box = target.getBoundingClientRect();
-						return covers.some( ( cover ) => {
-							const edge = cover.getBoundingClientRect();
-							const across =
-								box.left < edge.right && box.right > edge.left;
-							return (
-								across &&
-								( ( box.top < edge.top &&
-									box.bottom > edge.top ) ||
-									( box.top < edge.bottom &&
-										box.bottom > edge.bottom ) )
-							);
-						} );
-					} );
-				for ( let tries = 0; tries < 8; tries++ ) {
-					const target = cut();
-					if ( ! target ) {
-						return;
-					}
-					target.scrollIntoView( { block: 'nearest' } );
-				}
-			} );
 		const check = async ( state: string ) => {
-			await clear();
+			await uncovered( page );
 			await axe( page, `${ info.project.name }: ${ state }`, region );
 		};
 
@@ -10938,20 +10893,10 @@ async function customer( page: Page ): Promise< void > {
 	runPhp(
 		`$u = get_user_by( 'login', '${ user }' ); if ( ! $u ) { wp_insert_user( array( 'user_login' => '${ user }', 'user_email' => 'shopper+40@example.com', 'user_pass' => '${ pass }', 'role' => 'customer' ) ); } else { wp_set_password( '${ pass }', $u->ID ); }`
 	);
-	// WordPress refuses a login from a client that did not take its test cookie, which the form's own page sets.
-	await page.request.get( '/wp-login.php' );
-	const answer = await page.request.post( '/wp-login.php', {
-		form: {
-			log: user,
-			pwd: pass,
-			'wp-submit': 'Log In',
-			redirect_to: '/my-account/',
-			testcookie: '1',
-		},
-	} );
-	expect( answer.url(), 'the customer is signed in' ).toContain(
-		'/my-account/'
-	);
+	expect(
+		await signedIn( page, user, pass ),
+		'the customer is signed in'
+	).toContain( '/my-account/' );
 }
 
 /**
