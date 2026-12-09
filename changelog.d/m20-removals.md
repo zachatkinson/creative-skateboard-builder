@@ -1,5 +1,6 @@
 ### Changed
 
+- For developers: the update checks start from 1.9.0, and what 1.9.0's code still reaches or its container lists stays until 1.11.0, each with a note naming the file that holds it (D-2580, D-2584).
 - For developers: the 1.7.0 names `Front\Words\AssemblyWords`, `CardWords`, `FindingWords`, `GuideWords`, `LineWords`, `ListWords`, `NameWords`, `PriceWords`, `RefusalWords`, `SpecWords` and `SwapWords`, `Front\RangeWords` and `Front\StateAnswer\OwnerWords` are aliases of their `Words\` classes, and `Admin\Form\Assets` of `Admin\Form\KitAssets`, each with the same members. Their files go in 1.11.0 (D-2581).
 
 ### Removed

@@ -1059,6 +1059,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2581 · The 1.7.0 names of the words and `Form\Assets` are `class_alias()`es of their moved classes; their files go once an alias leaves the services list · 2026-12-09](#d-2581--the-170-names-of-the-words-and-formassets-are-class_aliases-of-their-moved-classes-their-files-go-once-an-alias-leaves-the-services-list--2026-12-09)
 - [D-2582 · `OrderBoard::STYLES` and `PartSpecsLayout`'s constants go: 1.9.0's code reads neither · 2026-12-09](#d-2582--orderboardstyles-and-partspecslayouts-constants-go-190s-code-reads-neither--2026-12-09)
 - [D-2583 · `Front\Words` keeps the nine delegates 1.9.0's container lists, and the other twenty go · 2026-12-09](#d-2583--frontwords-keeps-the-nine-delegates-190s-container-lists-and-the-other-twenty-go--2026-12-09)
+- [D-2584 · What 1.9.0 still reaches or lists keeps a note naming 1.11.0; the version moves with A3's release documents · 2026-12-09](#d-2584--what-190-still-reaches-or-lists-keeps-a-note-naming-1110-the-version-moves-with-a3s-release-documents--2026-12-09)
 - [D-2475 · The graphic editor's axe checks bring a control the sticky bar cuts into view first, as the axe states test does · 2026-12-08](#d-2475--the-graphic-editors-axe-checks-bring-a-control-the-sticky-bar-cuts-into-view-first-as-the-axe-states-test-does--2026-12-08)
 - [D-2476 · The graphic editor's 3D names test needs WebGL 2, as every 3D view test does · 2026-12-08](#d-2476--the-graphic-editors-3d-names-test-needs-webgl-2-as-every-3d-view-test-does--2026-12-08)
 - [D-2477 · The browser tests sign a shopper in by wp-login.php's own post, never by typing into its form · 2026-12-08](#d-2477--the-browser-tests-sign-a-shopper-in-by-wp-loginphps-own-post-never-by-typing-into-its-form--2026-12-08)
@@ -21923,3 +21924,17 @@ Each moved class has every public method of the copy, static as it was, with the
 **Tests.** `WordsDelegatesTest::test_the_delegates_are_the_ones_the_previous_releases_container_lists` reads the nine from `services.json`; `DeprecatedWordsTest`'s delegates test calls the nine.
 
 **Status:** Accepted.
+
+### D-2584 · What 1.9.0 still reaches or lists keeps a note naming 1.11.0; the version moves with A3's release documents · 2026-12-09
+
+**Context.** With the fixture at 1.9.0 (D-2580), the plugin moves to 1.10.0 as 1.9.0's bump did, and `RemovalNotesTest` then holds every note that names 1.10.0 or "the fixture moves to 1.9.0" as due. D-2110, D-2435 and D-2311 listed the 1.10.0 removals; D-2581 to D-2583 made the ones 1.9.0 allows.
+
+**Decision.** The move to 1.10.0 (the header, `CBUILD_VERSION`, `package.json`, `package-lock.json`, `block.json`, `readme.txt`'s Stable tag, "This is version", changelog entry and upgrade notice, the French `.po`'s header, and 1.9.0's schema, 11, in `tools/upgrade-releases.sh`) was made and its notes sorted, but it is not committed here: gates 21, 40 and 43 refuse a version whose readme Features, `SECURITY.md` walk, `A11Y.md` section and results row and `BENCHMARK.md` section are not written, and those are the release's, which `m20-a3` already holds with the same move, as 1.9.0's moved with A1 (cf97aa1b). With the version at 1.10.0, `RemovalNotesTest` named eighteen notes as due; each now names 1.11.0, true at either version. What 1.9.0 still reaches or its container still lists keeps a note naming 1.11.0, with the fixture file that holds it:
+
+- `Domain\Kit\BuildTerms`' route members and `Service\RouteTerms`' move: 1.9.0's `RouteTerms` reads them (`reaches.json`).
+- `Service\Mismatch::$item` and `Service\OrderedPick::$slot` and `$item`: 1.9.0's `OrderReading` builds both with every argument (`constructions.json`).
+- `Port\Kits::forget()` and `warm()`, `Front\PageTitle::asking()` and `base()`, `Front\BuildLink::isClean()`, `Front\BuilderPage::sent()`, `Front\Words`' nine delegates, `Admin\PartSpecsLayout` and `Support\LayerMeta`, `PartRank`, `StoredKit` and `NotOffered`: 1.9.0's container lists them (`services.json`). Each goes in 1.11.0 if 1.10.0's list no longer names it.
+- `templates/admin/check.php`' `$result` and `$offered` keep their null and count: `PreviousTemplateScopesTest` takes the previous template's `@var` for its caller's types, so a type declared once can never narrow. D-2311's premise, that the fixture's move narrows them, was wrong; they narrow only once the fixture reads the caller's own types. This is for the lead, with D-2581's finding on graph.php.
+- The optional arguments of `ComposedPictures::withLayers()`, `ImportPlan::withLayers()` and `SpecImport::withLayers()` stay optional: `PreviousContainerTest`'s needs check refuses a required argument 1.9.0 does not pass.
+
+**Status:** Accepted. Replaces D-2201's removal notes on `m20-a3`; its version move stays.
