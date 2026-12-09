@@ -251,7 +251,7 @@ tools/                    gates.sh, integration/ (PHPUnit 9.6), build, release, 
   5. the push;
   6. `bash tools/land-done.sh <milestone branch> <worktree>...`, which fetches the branch, refuses while the landing isn't pushed, and removes each lane's worktree, branch and sites whose commits are all on it, naming and keeping any that aren't.
 
-  Every lane brief says the lead removes the lane's worktree after landing, so a lane leaves nothing there it hasn't committed. After the release's tag, `bash tools/release-tidy.sh <tag>` closes out (D-2721), and each milestone's plan starts with `bash tools/tidy.sh --report` (D-2722).
+  A landing never stops a lane (D-2779). Steps 3 and 4 run in the lane's checkout and on its sites. So when the lead lands from there, the lane moves at once to a fresh worktree at the same commit and keeps working on whatever needs no site, then takes its lane's sites back once step 4 is done. Every lane brief says the lead removes the lane's worktree after landing, so a lane leaves nothing there it hasn't committed. After the release's tag, `bash tools/release-tidy.sh <tag>` closes out (D-2721), and each milestone's plan starts with `bash tools/tidy.sh --report` (D-2722).
 - **Commits:** an area and an imperative summary (`Cart: keep a build's parts with their parent`), with D-numbers where a decision is involved, as the family's repositories do. Small, each green.
 - **A fix's commit message** carries its test's red run and the deliberate break (D-065), and names what the test covers and what it doesn't: the case it holds, and the inputs, paths, engines or widths it leaves out. A sentence that says more than the test shows overstates the fix, as 12e35d2a's did (D-2426, D-2641).
 - **Versions:**
