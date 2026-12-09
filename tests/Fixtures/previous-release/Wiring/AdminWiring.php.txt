@@ -20,7 +20,9 @@ use CreativeBranding\SkateboardBuilder\Admin\SettingsHooks;
 use CreativeBranding\SkateboardBuilder\Admin\SettingsPage;
 use CreativeBranding\SkateboardBuilder\Admin\SpecTablesScreen;
 use CreativeBranding\SkateboardBuilder\Container;
+use CreativeBranding\SkateboardBuilder\Health\GraphicMemoryHealth;
 use CreativeBranding\SkateboardBuilder\Health\SiteHealth;
+use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\MigrationStore;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
@@ -49,13 +51,15 @@ final class AdminWiring {
 	public static function of(): array {
 		return array(
 			// The settings tab extends a class WooCommerce loads on its settings screen alone, so it is built when asked for.
-			SettingsHooks::class  => static fn( Container $c ): object => new SettingsHooks( $c->lazy( SettingsPage::class ) ),
-			BuilderHooks::class   => static fn( Container $c ): object => new BuilderHooks( $c->lazy( SpecTablesScreen::class ), $c->lazy( ImportScreen::class ), $c->lazy( CheckScreen::class ) ),
+			SettingsHooks::class       => static fn( Container $c ): object => new SettingsHooks( $c->lazy( SettingsPage::class ) ),
+			BuilderHooks::class        => static fn( Container $c ): object => new BuilderHooks( $c->lazy( SpecTablesScreen::class ), $c->lazy( ImportScreen::class ), $c->lazy( CheckScreen::class ) ),
 			// Nothing is built until a test runs or the Info tab is drawn.
-			SiteHealth::class     => static fn( Container $c ): object => new SiteHealth( $c->lazy( Health::class ), $c->lazy( ShopSettings::class ), $c->lazy( MigrationStore::class ), $c->lazy( CatalogueCheck::class ), $c->lazy( ComposedPictures::class ), $c->lazy( PartRenditions::class ) ),
+			SiteHealth::class          => static fn( Container $c ): object => new SiteHealth( $c->lazy( Health::class ), $c->lazy( ShopSettings::class ), $c->lazy( MigrationStore::class ), $c->lazy( CatalogueCheck::class ), $c->lazy( ComposedPictures::class ), $c->lazy( PartRenditions::class ) ),
+			// Nothing is built until Site Health runs its tests (D-2238).
+			GraphicMemoryHealth::class => static fn( Container $c ): object => new GraphicMemoryHealth( $c->lazy( GraphicTerms::class ) ),
 			// The panel reads the sources, and the tab the kit and its parts, so each is built when one of its hooks fires.
-			PartSpecsHooks::class => static fn( Container $c ): object => new PartSpecsHooks( $c->lazy( PartSpecsPanel::class ) ),
-			BuildTabHooks::class  => static fn( Container $c ): object => new BuildTabHooks( $c->lazy( BuildTab::class ) ),
+			PartSpecsHooks::class      => static fn( Container $c ): object => new PartSpecsHooks( $c->lazy( PartSpecsPanel::class ) ),
+			BuildTabHooks::class       => static fn( Container $c ): object => new BuildTabHooks( $c->lazy( BuildTab::class ) ),
 		);
 	}
 }

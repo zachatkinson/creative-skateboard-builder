@@ -1055,6 +1055,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2495 · Your own graphic is on for new kits and in the shop default once A3 ships; existing kits stay off · 2026-12-09](#d-2495--your-own-graphic-is-on-for-new-kits-and-in-the-shop-default-once-a3-ships-existing-kits-stay-off--2026-12-09)
 - [D-2496 · A graphic staff refuse is deleted on the unordered clock, from the refusal · 2026-12-09](#d-2496--a-graphic-staff-refuse-is-deleted-on-the-unordered-clock-from-the-refusal--2026-12-09)
 - [D-2497 · A refusal refunds the deck's line alone, at its total and tax · 2026-12-09](#d-2497--a-refusal-refunds-the-decks-line-alone-at-its-total-and-tax--2026-12-09)
+- [D-2580 · The previous release's fixture is 1.9.0's, made from the v1.9.0 tag and its published zip · 2026-12-09](#d-2580--the-previous-releases-fixture-is-190s-made-from-the-v190-tag-and-its-published-zip--2026-12-09)
 - [D-2475 · The graphic editor's axe checks bring a control the sticky bar cuts into view first, as the axe states test does · 2026-12-08](#d-2475--the-graphic-editors-axe-checks-bring-a-control-the-sticky-bar-cuts-into-view-first-as-the-axe-states-test-does--2026-12-08)
 - [D-2476 · The graphic editor's 3D names test needs WebGL 2, as every 3D view test does · 2026-12-08](#d-2476--the-graphic-editors-3d-names-test-needs-webgl-2-as-every-3d-view-test-does--2026-12-08)
 - [D-2477 · The browser tests sign a shopper in by wp-login.php's own post, never by typing into its form · 2026-12-08](#d-2477--the-browser-tests-sign-a-shopper-in-by-wp-loginphps-own-post-never-by-typing-into-its-form--2026-12-08)
@@ -21860,5 +21861,23 @@ Zach chose on 9 December 2026 (AskUserQuestion): "Scale by runner (Recommended)"
 **Context.** D-2206 on `m20-a3` refunds the deck's line when staff refuse its graphic. What the refund holds was an owner's call: money. Zach, 8 December 2026 (M20's plan, question 4).
 
 **Decision.** A refusal refunds the deck's line alone, at its line total and its tax, through the payment gateway where the gateway can refund, and by hand, with an order note saying so, where it can't. The other parts' lines and the shipping are not refunded. This confirms D-2206.
+
+**Status:** Accepted.
+
+### D-2580 · The previous release's fixture is 1.9.0's, made from the v1.9.0 tag and its published zip · 2026-12-09
+
+**Context.** M20's plan, wave 0, step 3. 1.9.0 is tagged and published, so the release a shop updates from to 1.10.0 is 1.9.0, and the checks that hold this release to the previous one (`PreviousContainerTest`, `PreviousMembersTest`, `PreviousReachesTest`, `PreviousTemplateScopesTest`, `PreviousSchemasTest`, `ClassSinceTest`, PHPStan's `PreviousMethodsRule` and `npm run upgrade`) still read 1.8.0's. D-2201, on `m20-a3`, made `members.json` alone from the untagged 1.9.0 tree, provisionally; this replaces it.
+
+**Decision.** `tests/Fixtures/previous-release/` is remade from 1.9.0 by D-2110's method:
+
+- `services.json` (758 services) from `npm run upgrade` on lane 1, given 1.9.0's zip from the releases repository, whose `src/` is the tag's byte for byte; `loaded.json` from the same run's loaded classes (554), with 1.8.0's list's `Service\PackFaces`, a 1.9.0 class CI's runs load, kept, as D-1352 tops the list up.
+- `Wiring/*.php.txt` from 1.9.0's `src/Wiring/`, `GraphicWiring.php.txt` new; `Container.php.txt` is unchanged, 1.9.0's being 1.8.0's.
+- `constructions.json` (247 classes) and `members.json` (1,007) from `php tools/upgrade/calls.php`, and `reaches.json` (2,465 reaches, 67 template includes) from `php tests/Support/write-previous-reaches.php`, each on `git archive v1.9.0`.
+- `boot-only.json`'s proofs at v1.9.0's lines (`Hookables.php:45`, `:61` and `:68`), with `Wiring\GraphicWiring`, which 1.9.0's `Hookables` and `Bindings` read at boot.
+- `tests/Fixtures/previous-schemas/kit-settings.json` and `settings.json` are v1.9.0's, as `PreviousSchemasTest` asks.
+
+With 1.9.0 the fixture's release, `RemovalNotesTest::test_no_template_keeps_a_fallback_for_a_release_before_the_previous_one` found the Part specs template's two fallbacks for a request begun on 1.8.0: `$problems ?? array()` and `$graphic ?? null`. 1.9.0's `PartSpecsPanel` sets both (`reaches.json`, `src/Admin/PartSpecsPanel.php:281`), so both go with their notes. `PreviousTemplatesTest` renders the Catalogue check and Spec tables with the scope 1.8.0 gave them, which 1.9.0's `CheckScreen` and `ChartList` give unchanged; its notes name 1.9.0.
+
+**Tests.** Red: `npm run upgrade` with 1.8.0's fixture, "tests/Fixtures/previous-release/ is not 1.9.0's"; with the fixture, `RemovalNotesTest.php:121`, "templates/admin/part-specs.php: 1.8.0" twice. Green: the update from 1.9.0 on lane 1, "1.9.0 updates to 1.10.0 through the upload screen, and its container fits 1.10.0's files" (admin, cron and CLI requests, 758 services each), and the unit suite at 1.9.0.
 
 **Status:** Accepted.

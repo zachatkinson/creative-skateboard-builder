@@ -14,18 +14,18 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 /**
  * D-1611: a request that began on the previous release runs its screen and, once the files are replaced, includes this
  * release's template. `PreviousTemplateScopesTest` holds the variables by their names and types; the Catalogue check
- * and the Spec tables render here with what 1.8.0's `CheckScreen` and `ChartList` set, the fixture's release, and no
+ * and the Spec tables render here with what 1.9.0's `CheckScreen` and `ChartList` set, the fixture's release, and no
  * default for an earlier one's (D-2110, D-2311).
  */
 final class PreviousTemplatesTest extends IntegrationTestCase {
 
 	public function test_the_check_from_the_previous_releases_screen_says_what_it_offered_and_nothing_when_none(): void {
 		$none = self::render( 'templates/admin/check.php', self::checkScope( '' ) );
-		self::assertStringNotContainsString( 'notice-success', $none, '1.8.0 gives an empty sentence when nothing was offered: no empty notice' );
+		self::assertStringNotContainsString( 'notice-success', $none, '1.9.0 gives an empty sentence when nothing was offered: no empty notice' );
 
 		$said = \CreativeBranding\SkateboardBuilder\Admin\Check\OfferedWords::said( 3, 2, 100 );
 		$some = self::render( 'templates/admin/check.php', self::checkScope( $said ) );
-		self::assertStringContainsString( '3 parts are offered in the builder again.', $some, 'the sentence 1.8.0 made' );
+		self::assertStringContainsString( '3 parts are offered in the builder again.', $some, 'the sentence 1.9.0 made' );
 		self::assertStringContainsString( '2 more parts picked were left for the next press: one press offers 100 at most.', $some );
 	}
 
@@ -61,11 +61,11 @@ final class PreviousTemplatesTest extends IntegrationTestCase {
 				'asking'  => false,
 			)
 		);
-		self::assertStringContainsString( '<td>December 1, 2026</td>', $html, 'the day as 1.8.0 wrote it for the site (S6-24)' );
+		self::assertStringContainsString( '<td>December 1, 2026</td>', $html, 'the day as 1.9.0 wrote it for the site (S6-24)' );
 	}
 
 	/**
-	 * What 1.8.0's `CheckScreen::render()` gives the template, the previous release's: its lists from
+	 * What 1.9.0's `CheckScreen::render()` gives the template, the previous release's: its lists from
 	 * `Findings::listed()`, the packs among them (D-1903), what the run found as `RunResult::of()` said it, and what
 	 * was offered as its sentence.
 	 *
