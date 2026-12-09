@@ -779,6 +779,80 @@ test.describe( 'the graphic editor', () => {
 		}
 	} );
 
+	// #287: at 390 px, on a deck with no layer image, whose photo takes the board's place, View in 3D's lower edge sat
+	// about 7 px over the photo once the panel was scrolled down to the editor under the stage stuck at the top. The
+	// button's box and the picture's place, the photo's at its widest or the drawn board's, must not meet, on either
+	// deck, before the scroll or after it.
+	test( "keeps View in 3D clear of the deck's photo and of the drawn board on a phone, scrolled or not (#287)", async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip(
+			( page.viewportSize()?.width ?? 1280 ) >= 640,
+			"A phone's stacked stage."
+		);
+		test.skip(
+			false === javaScriptEnabled,
+			'View in 3D shows once the store runs.'
+		);
+		const boxes = () =>
+			page.evaluate( () =>
+				[
+					'.cbuild-3d__open',
+					'.cbuild__stage :is(.cbuild-picture--hero .cbuild-picture__item:first-child, .cbuild-picture:not(.cbuild-picture--hero) .cbuild-board)',
+				].map( ( selector ) => {
+					const r = document
+						.querySelector( selector )!
+						.getBoundingClientRect();
+					return [ r.left, r.top, r.right, r.bottom ];
+				} )
+			);
+		const meet = ( [ a, b ]: number[][] ) =>
+			a![ 0 ]! < b![ 2 ]! - 0.5 &&
+			b![ 0 ]! < a![ 2 ]! - 0.5 &&
+			a![ 1 ]! < b![ 3 ]! - 0.5 &&
+			b![ 1 ]! < a![ 3 ]! - 0.5;
+		const { graphic, parts } = fixture();
+		// The 8.25 in deck has no layer image, so its photo is the picture; the 8.0 in deck is drawn.
+		for ( const deck of [
+			'builder-test-deck-8-25',
+			'builder-test-deck-8-0',
+		] ) {
+			const url = new URL( graphic.page );
+			url.searchParams.set( 'cbuild[deck]', String( parts[ deck ] ) );
+			url.searchParams.set( 'cbuild[step]', 'deck' );
+			for ( const width of [ 320, 390 ] ) {
+				await page.setViewportSize( { width, height: 844 } );
+				await page.goto( url.toString() );
+				await expect(
+					page.locator( '.cbuild[data-ready]' )
+				).toBeVisible();
+				await expect(
+					page.locator( '.cbuild-3d__open' )
+				).toBeVisible();
+				const before = await boxes();
+				expect(
+					meet( before ),
+					`${ deck } at ${ width } px, unscrolled: ${ JSON.stringify( before ) }`
+				).toBe( false );
+				await page.locator( '.cbuild-bar' ).scrollIntoViewIfNeeded();
+				await page.evaluate(
+					() =>
+						new Promise( ( done ) =>
+							requestAnimationFrame( () =>
+								requestAnimationFrame( done )
+							)
+						)
+				);
+				const after = await boxes();
+				expect(
+					meet( after ),
+					`${ deck } at ${ width } px, scrolled down: ${ JSON.stringify( after ) }`
+				).toBe( false );
+			}
+		}
+	} );
+
 	// ALL-G-3 (D-2412): the refusal and the low resolution's words were in the colour of what is wrong, about 3.3:1 on a
 	// dark theme. They are the text's colour, with a stripe in that colour at their start.
 	for ( const theme of [ 'storefront', 'kadence' ] ) {

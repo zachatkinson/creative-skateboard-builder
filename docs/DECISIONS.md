@@ -1055,6 +1055,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2495 · Your own graphic is on for new kits and in the shop default once A3 ships; existing kits stay off · 2026-12-09](#d-2495--your-own-graphic-is-on-for-new-kits-and-in-the-shop-default-once-a3-ships-existing-kits-stay-off--2026-12-09)
 - [D-2496 · A graphic staff refuse is deleted on the unordered clock, from the refusal · 2026-12-09](#d-2496--a-graphic-staff-refuse-is-deleted-on-the-unordered-clock-from-the-refusal--2026-12-09)
 - [D-2497 · A refusal refunds the deck's line alone, at its total and tax · 2026-12-09](#d-2497--a-refusal-refunds-the-decks-line-alone-at-its-total-and-tax--2026-12-09)
+- [D-2540 · View in 3D keeps clear of a deck's photo on a phone (#287) · 2026-12-09](#d-2540--view-in-3d-keeps-clear-of-a-decks-photo-on-a-phone-287--2026-12-09)
 - [D-2475 · The graphic editor's axe checks bring a control the sticky bar cuts into view first, as the axe states test does · 2026-12-08](#d-2475--the-graphic-editors-axe-checks-bring-a-control-the-sticky-bar-cuts-into-view-first-as-the-axe-states-test-does--2026-12-08)
 - [D-2476 · The graphic editor's 3D names test needs WebGL 2, as every 3D view test does · 2026-12-08](#d-2476--the-graphic-editors-3d-names-test-needs-webgl-2-as-every-3d-view-test-does--2026-12-08)
 - [D-2477 · The browser tests sign a shopper in by wp-login.php's own post, never by typing into its form · 2026-12-08](#d-2477--the-browser-tests-sign-a-shopper-in-by-wp-loginphps-own-post-never-by-typing-into-its-form--2026-12-08)
@@ -21860,5 +21861,13 @@ Zach chose on 9 December 2026 (AskUserQuestion): "Scale by runner (Recommended)"
 **Context.** D-2206 on `m20-a3` refunds the deck's line when staff refuse its graphic. What the refund holds was an owner's call: money. Zach, 8 December 2026 (M20's plan, question 4).
 
 **Decision.** A refusal refunds the deck's line alone, at its line total and its tax, through the payment gateway where the gateway can refund, and by hand, with an order note saying so, where it can't. The other parts' lines and the shipping are not refunded. This confirms D-2206.
+
+**Status:** Accepted.
+
+### D-2540 · View in 3D keeps clear of a deck's photo on a phone (#287) · 2026-12-09
+
+**Context.** On a phone the stacked stage pulls **View in 3D** up 8 px over the picture's last row, leaning on the slack a drawn board leaves there. A deck whose picture is its photo (the hero picture) has no slack: the photo fills its row from the top, as wide as it is, and the button lay over its top-right corner at 320 and 390 px (#287).
+
+**Decision.** Over a hero picture the button's negative margin is 0, inside the stacked, tall-screen query that sets it, so it sits whole in its own row; the drawn board keeps its overhang. The browser test measures the button's box against the photo's and the board's at 320 and 390 px, scrolled to the bar and not, on chromium-phone and webkit-phone.
 
 **Status:** Accepted.
