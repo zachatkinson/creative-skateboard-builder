@@ -1,6 +1,6 @@
 <?php
 /**
- * `Words\ListWords`, kept at its 1.7.0 name.
+ * `Words\ListWords`, under the name 1.7.0 gave it.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -15,63 +15,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/**
- * `Words\ListWords` at the name 1.7.0 gave it.
- *
- * @since 1.7.0
- *
- * @deprecated 1.8.0 Use `Words\ListWords` (SPEC-12, D-2001). It stays, each method asking the moved class,
- *             for 1.7.0's callers (`tests/Fixtures/previous-release/reaches.json`): a request that began on
- *             1.7.0 can still reach it while the files are replaced (D-208). 1.10.0 removes it.
+/*
+ * The words have been `Words\ListWords` since 1.8.0 (SPEC-12, D-2001), and this name is that class, with every public
+ * member it had here, each taking what it took. No code of this release or of 1.9.0 reaches it
+ * (`tests/Fixtures/previous-release/reaches.json`), but 1.9.0's container lists it (`services.json`), so the update
+ * checks, PreviousContainerTest and `tools/upgrade/graph.php`, build it from this release's files, as they built
+ * `Order\EmailHooks` (D-1613). It goes in 1.11.0, once the previous release's services list leaves out a name that only
+ * aliases a class (D-2581).
  */
-final class ListWords {
-
-	/**
-	 * `Words\ListWords::either()`.
-	 *
-	 * @since 1.0.0
-	 * @api 1.7.0's classes reach it (reaches.json, D-2001).
-	 *
-	 * @param list<string> $values The values, in order.
-	 */
-	public static function either( array $values ): string {
-		return Moved::either( $values );
-	}
-
-	/**
-	 * `Words\ListWords::joined()`.
-	 *
-	 * @since 1.3.0
-	 * @api 1.7.0's classes reach it (reaches.json, D-2001).
-	 *
-	 * @param list<string> $items The items, in order.
-	 */
-	public static function joined( array $items ): string {
-		return Moved::joined( $items );
-	}
-
-	/**
-	 * `Words\ListWords::sentences()`.
-	 *
-	 * @since 1.7.0
-	 * @api 1.7.0's classes reach it (reaches.json, D-2001).
-	 *
-	 * @param string $first  The first sentence, translated.
-	 * @param string $second The sentence after it, translated.
-	 */
-	public static function sentences( string $first, string $second ): string {
-		return Moved::sentences( $first, $second );
-	}
-
-	/**
-	 * `Words\ListWords::sentencesOf()`.
-	 *
-	 * @since 1.7.0
-	 * @api 1.7.0's classes reach it (reaches.json, D-2001).
-	 *
-	 * @param list<string> $sentences The sentences, translated, in order.
-	 */
-	public static function sentencesOf( array $sentences ): string {
-		return Moved::sentencesOf( $sentences );
-	}
-}
+class_alias( Moved::class, __NAMESPACE__ . '\\ListWords' );

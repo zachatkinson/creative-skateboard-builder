@@ -1056,6 +1056,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2496 · A graphic staff refuse is deleted on the unordered clock, from the refusal · 2026-12-09](#d-2496--a-graphic-staff-refuse-is-deleted-on-the-unordered-clock-from-the-refusal--2026-12-09)
 - [D-2497 · A refusal refunds the deck's line alone, at its total and tax · 2026-12-09](#d-2497--a-refusal-refunds-the-decks-line-alone-at-its-total-and-tax--2026-12-09)
 - [D-2580 · The previous release's fixture is 1.9.0's, made from the v1.9.0 tag and its published zip · 2026-12-09](#d-2580--the-previous-releases-fixture-is-190s-made-from-the-v190-tag-and-its-published-zip--2026-12-09)
+- [D-2581 · The 1.7.0 names of the words and `Form\Assets` are `class_alias()`es of their moved classes; their files go once an alias leaves the services list · 2026-12-09](#d-2581--the-170-names-of-the-words-and-formassets-are-class_aliases-of-their-moved-classes-their-files-go-once-an-alias-leaves-the-services-list--2026-12-09)
 - [D-2475 · The graphic editor's axe checks bring a control the sticky bar cuts into view first, as the axe states test does · 2026-12-08](#d-2475--the-graphic-editors-axe-checks-bring-a-control-the-sticky-bar-cuts-into-view-first-as-the-axe-states-test-does--2026-12-08)
 - [D-2476 · The graphic editor's 3D names test needs WebGL 2, as every 3D view test does · 2026-12-08](#d-2476--the-graphic-editors-3d-names-test-needs-webgl-2-as-every-3d-view-test-does--2026-12-08)
 - [D-2477 · The browser tests sign a shopper in by wp-login.php's own post, never by typing into its form · 2026-12-08](#d-2477--the-browser-tests-sign-a-shopper-in-by-wp-loginphps-own-post-never-by-typing-into-its-form--2026-12-08)
@@ -21879,5 +21880,24 @@ Zach chose on 9 December 2026 (AskUserQuestion): "Scale by runner (Recommended)"
 With 1.9.0 the fixture's release, `RemovalNotesTest::test_no_template_keeps_a_fallback_for_a_release_before_the_previous_one` found the Part specs template's two fallbacks for a request begun on 1.8.0: `$problems ?? array()` and `$graphic ?? null`. 1.9.0's `PartSpecsPanel` sets both (`reaches.json`, `src/Admin/PartSpecsPanel.php:281`), so both go with their notes. `PreviousTemplatesTest` renders the Catalogue check and Spec tables with the scope 1.8.0 gave them, which 1.9.0's `CheckScreen` and `ChartList` give unchanged; its notes name 1.9.0.
 
 **Tests.** Red: `npm run upgrade` with 1.8.0's fixture, "tests/Fixtures/previous-release/ is not 1.9.0's"; with the fixture, `RemovalNotesTest.php:121`, "templates/admin/part-specs.php: 1.8.0" twice. Green: the update from 1.9.0 on lane 1, "1.9.0 updates to 1.10.0 through the upload screen, and its container fits 1.10.0's files" (admin, cron and CLI requests, 758 services each), and the unit suite at 1.9.0.
+
+**Status:** Accepted.
+
+### D-2581 · The 1.7.0 names of the words and `Form\Assets` are `class_alias()`es of their moved classes; their files go once an alias leaves the services list · 2026-12-09
+
+**Context.** M20's item 7 and wave 0, step 4: the 1.10.0 removals (D-2110, D-2311, D-2435), sorted against 1.9.0's fixture (D-2580). 1.9.0's container lists every class of D-2110's list (`services.json`), so none can be deleted: `PreviousContainerTest` would fail "is not built". D-2110's route for a class 1.9.0 still builds is a `class_alias()` of its moved class where the signatures match, as `Order\EmailHooks` went (D-1613).
+
+**Decision.** Fourteen names become aliases, each file declaring no class:
+
+- `Front\Words\AssemblyWords`, `CardWords`, `FindingWords`, `GuideWords`, `LineWords`, `ListWords`, `NameWords`, `PriceWords`, `RefusalWords`, `SpecWords` and `SwapWords`, `Front\RangeWords` and `Front\StateAnswer\OwnerWords`, each of its `Words\` class (D-2001, D-2055);
+- `Admin\Form\Assets`, of `Admin\Form\KitAssets` (C-61), its `STYLE` and `SCRIPT` the same values.
+
+Each moved class has every public method of the copy, static as it was, with the same parameters, names, types and defaults, and the same return type, checked by reflection before the change. No code of 1.9.0 or of this release reaches any of the fourteen (`reaches.json`), and `PreviousContainerTest` builds each from its alias.
+
+**Found, for 1.11.0.** An alias leaves the next release's services list only if its container cannot build it. 1.7.0's list left out `Order\EmailHooks` because its container keyed `CustomerOrderHooks`' factory by the real name, so the alias's build failed on the factory's closure, not because `graph.php` skips an alias. These fourteen are static classes with no constructor, which any container builds by any name, so 1.10.0's list will name them, and deleting them in 1.11.0 would fail the same test. `tools/upgrade/graph.php`'s `services` pass should list a file's name only where its class is declared under that name (`ReflectionClass::getName()`), which is what D-2110 assumed. `tools/upgrade/` is the pipeline's, so this is listed for the lead with a test of its own, not changed here. Each alias's note says it goes in 1.11.0 once that holds, so `RemovalNotesTest` raises it then.
+
+**What does not alias.** `Front\Words` delegates to several classes, and `Admin\PartSpecsLayout`, `Support\LayerMeta`, `Support\PartRank`, `Support\NotOffered` and `Support\StoredKit` keep methods or constants under names their new homes do not have (`PartMeta::rank()` for `PartRank::own()`, `KitDocuments` without `named()`, `PartSpecsLayout::STYLES` in a stylesheet). They stay, with D-2582's notes.
+
+**Tests.** `DeprecatedWordsTest::test_each_1_7_0_name_is_its_moved_class` and `KitAssetsTest::test_the_old_name_is_kit_assets_itself` replace the copies' member-by-member tests, which an alias makes the same class: the unit test's copies test and the integration `DeprecatedCopiesTest`'s thirteen words tests go. `DeprecatedCopiesTest` keeps the Support copies' tests and `Front\Words`' delegates.
 
 **Status:** Accepted.
