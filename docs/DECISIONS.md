@@ -1076,6 +1076,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2509 · A refusal refunds what is left of the deck's line, its total and tax at each rate, and a refund the gateway can't send leaves staff a note · 2026-12-09](#d-2509--a-refusal-refunds-what-is-left-of-the-decks-line-its-total-and-tax-at-each-rate-and-a-refund-the-gateway-cant-send-leaves-staff-a-note--2026-12-09)
 - [D-2510 · The graphic's emails are three `WC_Email`s, WooCommerce's mailer alone sends them, and the decision's notes are staff's · 2026-12-09](#d-2510--the-graphics-emails-are-three-wc_emails-woocommerces-mailer-alone-sends-them-and-the-decisions-notes-are-staffs--2026-12-09)
 - [D-2511 · The editor's, the proof's and staff's guides draw the shop's bleed, as the print file is made with it · 2026-12-09](#d-2511--the-editors-the-proofs-and-staffs-guides-draw-the-shops-bleed-as-the-print-file-is-made-with-it--2026-12-09)
+- [D-2512 · D-2200, D-2201 and D-2207 are amended for what shipped, and the spec and roadmap say what 1.10.0 does · 2026-12-09](#d-2512--d-2200-d-2201-and-d-2207-are-amended-for-what-shipped-and-the-spec-and-roadmap-say-what-1100-does--2026-12-09)
 - [D-2580 · The previous release's fixture is 1.9.0's, made from the v1.9.0 tag and its published zip · 2026-12-09](#d-2580--the-previous-releases-fixture-is-190s-made-from-the-v190-tag-and-its-published-zip--2026-12-09)
 - [D-2581 · The 1.7.0 names of the words and `Form\Assets` are `class_alias()`es of their moved classes; their files go once an alias leaves the services list · 2026-12-09](#d-2581--the-170-names-of-the-words-and-formassets-are-class_aliases-of-their-moved-classes-their-files-go-once-an-alias-leaves-the-services-list--2026-12-09)
 - [D-2582 · `OrderBoard::STYLES` and `PartSpecsLayout`'s constants go: 1.9.0's code reads neither · 2026-12-09](#d-2582--orderboardstyles-and-partspecslayouts-constants-go-190s-code-reads-neither--2026-12-09)
@@ -19539,6 +19540,8 @@ Purple Gel's and Grey Gel's faces are unchanged: box 625, 781, 8593 and treads `
 
 **Status:** Accepted (the lane's call on D-2194's defaults, flagged to Zach).
 
+**Amended by D-2512.** The bleed of the guides follows the setting from D-2511, which closes the flag above; `graphic_print_colour` came out with D-2491 and D-2503, so the print file is sRGB alone.
+
 ### D-2201 · The plugin moves to 1.10.0 on A3's branch: 1.9.0's members are the fixture's, and the removals wait for 1.11.0 · 2026-12-07
 
 **Context.** M20's version move. `ClassSinceTest` holds a new class's `@since` to `CBUILD_VERSION`, and A3's classes are 1.10.0's. Moving the version to 1.10.0 on this branch made two tests fail: `ClassSinceTest::test_each_class_the_previous_release_lacks_is_since_this_release` listed the 108 classes 1.9.0 adds, which `members.json`, 1.8.0's, does not hold; and `RemovalNotesTest::test_no_note_in_the_code_names_a_release_that_is_out_as_one_in_which_something_goes` listed the 34 notes D-2110 dated 1.10.0. 1.9.0 is not tagged yet, so its fixture cannot be remade from its release (`tools/upgrade.sh`).
@@ -19550,6 +19553,8 @@ Purple Gel's and Grey Gel's faces are unchanged: box 625, 781, 8593 and treads `
 - **The removals wait for 1.11.0.** D-2110's rule: a member stays while the previous release's container builds it or its code reaches it, and "1.9.0's removal work should turn each class above into an alias of its moved class where the signatures match, or the notes move again". 1.9.0 did no removal work and still ships every one, so for 1.10.0, whose previous release is 1.9.0, none is safe to remove. Each note names 1.11.0 (34 notes in `src/`, and the 1.8.0 `@since` lines that said "kept deprecated until 1.10.0"). An M20 lane that does the removal work removes the notes with the members.
 
 **Status:** Accepted (the lane's call, flagged to Zach: the fixture must be remade at 1.9.0's tag).
+
+**Amended by D-2512.** The fixture was remade at 1.9.0's tag (D-2580), which closes the flag; D-2580 replaces its removal notes.
 
 ### D-2202 · The rights statement shows above the upload, and the returns notice at the review and on the deck's cart line · 2026-12-07
 
@@ -19638,6 +19643,8 @@ Purple Gel's and Grey Gel's faces are unchanged: box 625, 781, 8593 and treads `
 **Test.** `PrintLayoutTest`; `PrintFilesTest`; `GraphicPurgeTest::test_a_graphics_print_file_goes_with_it_in_either_type`; `PrintFileTest` in wp-env (a real PNG and JPEG, their size and resolution, the colour at the placed middle, CMYK where Imagick is).
 
 **Status:** Accepted (the lane's call; CMYK and the supplier's profile are Zach's question for the print supplier).
+
+**Amended by D-2512.** The CMYK path and `PrintOutcome::MadeInSrgb` came out with D-2491 and D-2503: the print file is sRGB with the sRGB profile embedded, and the printer converts it with its own press profile. The bleed past the graphic is the shop's, as the guides draw it (D-2511).
 
 ### D-2208 · The review box's controls submit forms printed after the order's own form · 2026-12-07
 
@@ -22168,6 +22175,21 @@ Held by `PrintMemoryTest` (each image GD holds, turned boxes, the megabytes), `P
 **Reason:** the guides exist to show the shopper and staff where the print is trimmed; drawn at a length the printer doesn't use, they mislead. Every other change is an optional trailing argument, so 1.9.0's code, which builds these classes with fewer, keeps working in a request that began on it (D-208, D-1614), and no member is new on a class 1.9.0 shipped (D-1351, D-1352). A placement saved under one bleed is read under another as it is; `Placement::within()` keeps its middle on the new bleed.
 
 **Status:** Accepted. Closes D-2200's flag on the bleed of the guides.
+
+### D-2512 · D-2200, D-2201 and D-2207 are amended for what shipped, and the spec and roadmap say what 1.10.0 does · 2026-12-09
+
+**Context.** A3's first decisions (7 Dec) carried three flags and a colour path that later decisions settled: the guides' bleed (D-2511), the previous release's fixture (D-2580) and CMYK (D-2491, D-2503). The spec and the roadmap still said what milestone 20 would build, the guides' fixed 1/8 in, the retention without the 1.10.0 end states, and the print file "in the supplier's format".
+
+**Decision.**
+
+- D-2200, D-2201 and D-2207 each gain an "Amended by D-2512" line naming the decision that settled their flag or replaced their part. Their text stays as the record of what was decided then.
+- `docs/SPEC.md`, Your own graphic: milestone 20 builds A3 and A4 for 1.10.0; the switch is on for new kits from 1.10.0 (D-2495); the retention names the end states, the refusal and the many orders (D-2448, D-2496, D-2507); the guides and the A3 settings name the shop's bleed (D-2511).
+- `docs/ROADMAP.md`, Module A: A3 and A4 ship in 1.10.0, and the print file is "sRGB with its profile embedded, PNG or JPEG at the shop's resolution, with the bleed". The milestones' table already holds milestone 20's row.
+- `docs/PRIVACY.md` already says the 1.10.0 retention (D-2507) and the emails (D-2510); nothing in it changes. `docs/UX-RESEARCH.md` keeps "the supplier's format": it is the research as written.
+
+**Reason.** The spec is what the code is held to; an amended decision with no pointer sends a reader to a path that is gone.
+
+**Status:** Accepted.
 
 ### D-2580 · The previous release's fixture is 1.9.0's, made from the v1.9.0 tag and its published zip · 2026-12-09
 
