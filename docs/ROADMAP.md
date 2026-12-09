@@ -546,6 +546,7 @@ Each has its plan and review in `docs/reviews/M<n>.md`, with no entry of its own
 | 17 | 1.7.0 | The 1.6.0 release audit's should-fixes and minors (`AUDIT-1.6.0.md`), and nothing else; it ends with another whole-codebase audit (D-1091) |
 | 18 | 1.8.0 | 3D realism: the detailed truck, colours from photos, mixed wheel packs; Cowork's 1.6.0 and 1.7.0 reviews |
 | 19 | 1.9.0 | Module A's A1 and A2, the shopper's own graphic on settings with defaults (D-2074), and Cowork's 1.8.0 review |
+| 20 | 1.10.0 | A3, ordering a deck with the shopper's own graphic; shop-wide defaults for the kit switches; A4 and the 1.10.0 removals; Cowork's 1.9.0 review (D-2491 to D-2497) |
 
 ### Companion releases
 

@@ -1048,6 +1048,13 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2488 · UploadCap's cast of the field's digits is an equivalent mutant · 2026-12-09](#d-2488--uploadcaps-cast-of-the-fields-digits-is-an-equivalent-mutant--2026-12-09)
 - [D-2489 · CI holds a pick's 100 ms scaled by the runner's measured speed, at most 1.5 times (#268) · 2026-12-09](#d-2489--ci-holds-a-picks-100-ms-scaled-by-the-runners-measured-speed-at-most-15-times-268--2026-12-09)
 - [D-2490 · A PreToolUse hook refuses git stash in any form · 2026-12-09](#d-2490--a-pretooluse-hook-refuses-git-stash-in-any-form--2026-12-09)
+- [D-2491 · Print files are sRGB only; A3's profileless CMYK option comes out · 2026-12-09](#d-2491--print-files-are-srgb-only-a3s-profileless-cmyk-option-comes-out--2026-12-09)
+- [D-2492 · Shop-wide defaults for every kit switch, a Shop default on each kit, and the block's sidebar naming its kit · 2026-12-09](#d-2492--shop-wide-defaults-for-every-kit-switch-a-shop-default-on-each-kit-and-the-blocks-sidebar-naming-its-kit--2026-12-09)
+- [D-2493 · Graphic uploads check the disk's free space, and Site Health warns when it is low · 2026-12-09](#d-2493--graphic-uploads-check-the-disks-free-space-and-site-health-warns-when-it-is-low--2026-12-09)
+- [D-2494 · A4, Module A's hardening, and the 1.10.0 removals are in milestone 20 · 2026-12-09](#d-2494--a4-module-as-hardening-and-the-1100-removals-are-in-milestone-20--2026-12-09)
+- [D-2495 · Your own graphic is on for new kits and in the shop default once A3 ships; existing kits stay off · 2026-12-09](#d-2495--your-own-graphic-is-on-for-new-kits-and-in-the-shop-default-once-a3-ships-existing-kits-stay-off--2026-12-09)
+- [D-2496 · A graphic staff refuse is deleted on the unordered clock, from the refusal · 2026-12-09](#d-2496--a-graphic-staff-refuse-is-deleted-on-the-unordered-clock-from-the-refusal--2026-12-09)
+- [D-2497 · A refusal refunds the deck's line alone, at its total and tax · 2026-12-09](#d-2497--a-refusal-refunds-the-decks-line-alone-at-its-total-and-tax--2026-12-09)
 - [D-2475 · The graphic editor's axe checks bring a control the sticky bar cuts into view first, as the axe states test does · 2026-12-08](#d-2475--the-graphic-editors-axe-checks-bring-a-control-the-sticky-bar-cuts-into-view-first-as-the-axe-states-test-does--2026-12-08)
 - [D-2476 · The graphic editor's 3D names test needs WebGL 2, as every 3D view test does · 2026-12-08](#d-2476--the-graphic-editors-3d-names-test-needs-webgl-2-as-every-3d-view-test-does--2026-12-08)
 - [D-2477 · The browser tests sign a shopper in by wp-login.php's own post, never by typing into its form · 2026-12-08](#d-2477--the-browser-tests-sign-a-shopper-in-by-wp-loginphps-own-post-never-by-typing-into-its-form--2026-12-08)
@@ -21797,5 +21804,61 @@ Zach chose on 9 December 2026 (AskUserQuestion): "Scale by runner (Recommended)"
 **Decision.** `.claude/settings.json` runs `tools/no-git-stash.sh` before each Bash tool call. The hook reads the call's JSON, and exits 2, which blocks it, when the command runs git in a command position (a line's start, or after `;`, `&`, `|`, `(`, `{`, `$(`, a backquote, `then`, `do` or `else`) with any assignments, `env`, `sudo`, `command` or `exec` before it and any of git's options after it (`-C`, `-c`, `--no-pager` and the like), then `stash`. Its message says why and names what to do instead: a commit on its own branch, a patch, or `git worktree add`. `git stash` named inside a commit message, a grep pattern or an echo is let through, so the hook does not block work that only mentions it. A command that hides git behind a variable or `eval` gets past it; the rule still holds there, and the hook catches every form agents have used.
 
 **Tests.** `tools/no-git-stash-selftest.sh`, in `composer gates`: 18 forms refused, among them `git -C "<dir with a space>" stash list`, after `&&`, `;`, `||`, a pipe, inside `$( )` and a subshell, after an assignment or `env -u`, inside an `if`, and on a second line; 5 mentions allowed; a call with no command allowed; the message names the worktree; and the settings run the hook on Bash. Red: the self-test before the hook, "FAILED: .claude/settings.json runs the hook before each Bash call", with every refusal failing. Break, git's lone options (`--no-pager`) left out of the pattern: "FAILED: refuses (exit 0): git --no-pager stash list".
+
+**Status:** Accepted.
+
+### D-2491 · Print files are sRGB only; A3's profileless CMYK option comes out · 2026-12-09
+
+**Context.** A3, built on `m20-a3` before the 1.9.0 tag, made the print file in sRGB or, where Imagick is, a CMYK JPEG converted without the printer's profile (`graphic_print_colour`, D-2207). A conversion to CMYK without the press's own ICC profile shifts colour, and print services such as Printful take sRGB with the profile embedded and convert it themselves. Zach, 7 December 2026: "sRGB is good for now".
+
+**Decision.** The print file is sRGB with the profile embedded (`data/sRGB-v4.icc`, D-2237). `graphic_print_colour` and the CMYK path come out of A3 before 1.10.0 ships, so the setting never reaches a shop. CMYK is added only if the shop's printer sends its ICC profile and asks for it. This amends D-2207.
+
+**Status:** Accepted.
+
+### D-2492 · Shop-wide defaults for every kit switch, a Shop default on each kit, and the block's sidebar naming its kit · 2026-12-09
+
+**Context.** Each optional shopper feature has a Build-tab switch per kit (D-476). A shop with several kits sets each switch on each kit, and an admin looking on the builder block finds only the kit, title and alignment there. Zach approved on 7 December 2026.
+
+**Decision.** In M20, the Builder settings screen holds a shop-wide default for each kit switch, and each kit's switch reads "Shop default" or its own value, as WooCommerce's "use the global setting" does. The cascade is decided in the domain. A kit saved before 1.10.0 keeps what it has: the migration writes its current values as its own, so no shop's builder changes on update. The settings screen lists the kits that override a default, and the block's sidebar names the kit whose settings it uses, with links to edit it and the shop defaults. Kit rules never become block attributes.
+
+**Status:** Accepted.
+
+### D-2493 · Graphic uploads check the disk's free space, and Site Health warns when it is low · 2026-12-09
+
+**Context.** Uploads and print files are written to the site's disk. The 200-graphic site ceiling bounds how many there are, not the space left. Zach approved on 7 December 2026, for M20, not held for 1.9.0.
+
+**Decision.** Before a graphic or a print file is written, the free space on the graphics folder's disk is read through a port over `disk_free_space()`, and below a margin (a setting with a researched default, in `docs/SETTINGS.md`) the upload is refused with its own code and words and the print job with an order note. Site Health warns when free space is under the margin. Where a host disables `disk_free_space()` or it answers false, nothing is refused and Site Health says the space could not be read.
+
+**Status:** Accepted.
+
+### D-2494 · A4, Module A's hardening, and the 1.10.0 removals are in milestone 20 · 2026-12-09
+
+**Context.** The roadmap put A4, the hardening of Module A as milestone 9 hardened 1.0, after A3, and D-2201 on `m20-a3` moved the 1.10.0 removals (D-2110, D-2435, D-2311) to 1.11.0. Zach, 8 December 2026 (M20's plan, question 1): both fold into milestone 20, which aims to be the last feature milestone.
+
+**Decision.** Milestone 20 builds A4 (the module's security and privacy walk-throughs, its benchmarks under GD and Imagick, the manual accessibility script, French, the update with graphics placed, saved and ordered, and a whole-module audit) and makes the 1.10.0 removals, sorted against v1.9.0's own fixture. This replaces D-2201's move of the removals to 1.11.0; any member 1.9.0 still reaches keeps a note naming 1.11.0.
+
+**Status:** Accepted.
+
+### D-2495 · Your own graphic is on for new kits and in the shop default once A3 ships; existing kits stay off · 2026-12-09
+
+**Context.** "Your own graphic" was off on every kit until shoppers could order what they placed (D-2076). A3 lets them. Zach, 8 December 2026 (M20's plan, question 2).
+
+**Decision.** From 1.10.0 the switch is on for a kit made after the update and in the shop-wide default (D-2492). Every kit saved before 1.10.0 keeps it off, as D-476 did for the switches before it, and the migration writes that as the kit's own value. This amends D-2076.
+
+**Status:** Accepted.
+
+### D-2496 · A graphic staff refuse is deleted on the unordered clock, from the refusal · 2026-12-09
+
+**Context.** D-2448 lets a cancelled, failed or refunded order's graphic go on the unordered clock from that status change. A graphic staff refuse leaves the order going on, with the deck's line refunded. Zach, 8 December 2026 (M20's plan, question 3).
+
+**Decision.** A refused graphic is let go at the refusal and deleted `graphic_unordered_days` after it, unless another order still holds it. This extends D-2448 from an order to a line.
+
+**Status:** Accepted.
+
+### D-2497 · A refusal refunds the deck's line alone, at its total and tax · 2026-12-09
+
+**Context.** D-2206 on `m20-a3` refunds the deck's line when staff refuse its graphic. What the refund holds was an owner's call: money. Zach, 8 December 2026 (M20's plan, question 4).
+
+**Decision.** A refusal refunds the deck's line alone, at its line total and its tax, through the payment gateway where the gateway can refund, and by hand, with an order note saying so, where it can't. The other parts' lines and the shipping are not refunded. This confirms D-2206.
 
 **Status:** Accepted.
