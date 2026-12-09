@@ -76,4 +76,16 @@ final class GraphicStem {
 	public static function named( string $stored, string $token ): string {
 		return $token . substr( $stored, self::DIGITS );
 	}
+
+	/**
+	 * The mark the graphics' folder keeps of the key its files are stored under: the key's HMAC of a fixed word, which
+	 * says whether a key is that one and names no file (A4's lane audit, F2, D-2705).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param string $key The site's key.
+	 */
+	public static function mark( string $key ): string {
+		return hash_hmac( self::ALGO, 'folder', $key );
+	}
 }

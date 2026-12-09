@@ -30,4 +30,12 @@ interface GraphicStems {
 	 * @param string $token The graphic's token.
 	 */
 	public function stem( string $token ): ?string;
+
+	/**
+	 * Whether the site's key is the one the folder's files were stored under: true where the folder keeps no mark yet,
+	 * false where the key is missing or another (A4's lane audit, F2, D-2705).
+	 *
+	 * @since 1.10.0
+	 */
+	public function keyHolds(): bool;
 }

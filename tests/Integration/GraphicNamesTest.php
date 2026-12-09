@@ -13,6 +13,8 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicStem;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Health\NameKeyHealth;
+use CreativeBranding\SkateboardBuilder\Health\SiteHealth;
 use CreativeBranding\SkateboardBuilder\Hooks\GraphicHooks;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\Cursor;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\GraphicNameKeyMigration;
@@ -35,6 +37,7 @@ use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicNameKey;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicKit;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\ServesGraphics;
@@ -205,6 +208,55 @@ final class GraphicNamesTest extends IntegrationTestCase {
 		self::assertFileExists( self::folder() . '/' . $heldOld->fileName(), 'its record holds it' );
 		self::assertFileDoesNotExist( self::stored( $orphanNew->fileName() ), 'no record' );
 		self::assertFileDoesNotExist( self::folder() . '/' . $orphanOld->fileName(), 'no record' );
+	}
+
+	// A4's lane audit, F2 (D-2705): a database restored from elsewhere brings another key. The folder's mark tells it,
+	// so the sweep keeps every file it can't match, ordered ones among them, says why once, and Site Health says it too.
+	public function test_a_changed_key_keeps_every_file_the_sweep_cannot_match_and_says_so(): void {
+		$was   = (string) get_option( GraphicNameKey::OPTION );
+		$order = wc_create_order();
+		$order->save();
+		$held   = $this->kept( (int) $order->get_id() );
+		$orphan = $this->kept( 0 );
+		self::assertSame( GraphicStem::mark( $was ), (string) file_get_contents( self::folder() . '/' . GraphicNameKey::MARK ), 'the folder keeps its key\'s mark' );
+		$hooks = $this->service( GraphicHooks::class );
+		remove_action( 'before_delete_post', array( $hooks, 'deleted' ), 10 );
+		try {
+			wp_delete_post( $this->postOf( $orphan ), true );
+		} finally {
+			add_action( 'before_delete_post', array( $hooks, 'deleted' ), 10, 2 );
+		}
+		$heldFile   = self::stored( $held->fileName() );
+		$orphanFile = self::stored( $orphan->fileName() );
+		foreach ( array( $heldFile, $orphanFile ) as $file ) {
+			touch( $file, time() - 400 * DAY_IN_SECONDS );
+		}
+		$logger    = new FakeLogger();
+		$leftovers = new GraphicLeftovers( $this->service( GraphicStore::class ), $this->service( GraphicFiles::class ), $logger );
+		$health    = $this->service( NameKeyHealth::class );
+		try {
+			update_option( GraphicNameKey::OPTION, str_repeat( 'e5', 32 ), true );
+			self::assertSame( 0, $leftovers->sweep( time() ) );
+			self::assertSame( 0, $leftovers->sweep( time() ) );
+			self::assertFileExists( $heldFile, 'the ordered graphic\'s file stays' );
+			self::assertFileExists( $orphanFile, 'and every file the key can\'t match' );
+			self::assertSame( array( 'graphic_name_key_changed' => true ), $logger->keys );
+			self::assertCount( 1, $logger->lines, 'one log line' );
+			self::assertSame( 'critical', $health->key()['status'] );
+			delete_option( GraphicNameKey::OPTION );
+			self::assertSame( 'critical', $health->key()['status'], 'a missing key is told as well' );
+			$this->service( SiteHealth::class )->register();
+			$tests = (array) apply_filters( 'site_status_tests', array( 'direct' => array() ) );
+			self::assertSame( array( $health, 'key' ), $tests['direct'][ NameKeyHealth::TEST ]['test'] ?? null, 'on Site Health\'s page, built when it runs' );
+			update_option( GraphicNameKey::OPTION, $was, true );
+			self::assertSame( 'good', $health->key()['status'], 'the key put back' );
+			self::assertSame( 1, $leftovers->sweep( time() ), 'and the sweep matches again' );
+			self::assertFileExists( $heldFile );
+			self::assertFileDoesNotExist( $orphanFile );
+		} finally {
+			remove_all_filters( 'site_status_tests' );
+			update_option( GraphicNameKey::OPTION, $was, true );
+		}
 	}
 
 	/**

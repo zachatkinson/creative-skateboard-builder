@@ -8112,3 +8112,27 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#: src/Health/NameKeyHealth.php
+msgid "The key shoppers' graphics are named by"
+msgstr "La clé qui nomme les images des clients"
+
+#: src/Health/NameKeyHealth.php
+msgid "Shoppers' graphics are named by the site's key"
+msgstr "Les images des clients sont nommées par la clé du site"
+
+#: src/Health/NameKeyHealth.php
+msgid "The files of shoppers' graphics are stored under names made with this site's own key, the one they were stored with."
+msgstr "Les fichiers des images des clients sont enregistrés sous des noms faits avec la clé propre à ce site, celle avec laquelle ils ont été enregistrés."
+
+#: src/Health/NameKeyHealth.php
+msgid "The key shoppers' graphics are named by is missing or has changed"
+msgstr "La clé qui nomme les images des clients manque ou a changé"
+
+#: src/Health/NameKeyHealth.php
+msgid "Files of shoppers' graphics stored before the change can't be read, so an order's print file can't be made from them, and the clean-up keeps every file it can't match to a graphic."
+msgstr "Les fichiers d’images des clients enregistrés avant le changement ne peuvent pas être lus : le fichier d’impression d’une commande ne peut donc pas en être fait, et le nettoyage garde chaque fichier qu’il ne peut associer à aucune image."
+
+#: src/Health/NameKeyHealth.php
+msgid "Put back the cbuild_graphic_name_key option from the backup these files came with."
+msgstr "Remettez l’option cbuild_graphic_name_key à partir de la sauvegarde d’où viennent ces fichiers."

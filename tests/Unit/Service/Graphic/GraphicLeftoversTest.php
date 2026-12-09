@@ -204,6 +204,30 @@ final class GraphicLeftoversTest extends TestCase {
 		self::assertCount( 2, $this->graphics->files );
 	}
 
+	// A4's lane audit, F2 (D-2705): where the folder's files were stored under another key, as after a database restored
+	// from elsewhere, no name can be matched to a record's stem, so every file no record names by token stays, and the
+	// sweep says why once an hour.
+	public function test_the_sweep_keeps_every_file_where_the_key_changed_and_says_so_once(): void {
+		$now = $this->clock->timestamp();
+		$this->file( 'aa', $now - 8 * self::DAY );
+		$this->file( 'bb', $now - 8 * self::DAY, true );
+		$this->graphics->keyHeld = false;
+		self::assertSame( 0, $this->leftovers->sweep( $now ) );
+		self::assertSame( 0, $this->leftovers->sweep( $now ) );
+		self::assertCount( 2, $this->graphics->files );
+		self::assertSame( 0, $this->graphics->tokenReads, 'no record read for stems the key can\'t make' );
+		self::assertSame( array( 'graphic_name_key_changed' => true ), $this->logger->keys );
+		self::assertCount( 1, $this->logger->lines, 'once' );
+		self::assertSame( 'error', $this->logger->lines[0]['level'] ?? null );
+	}
+
+	public function test_the_sweep_says_nothing_of_the_key_where_it_holds(): void {
+		$now = $this->clock->timestamp();
+		$this->file( 'aa', $now - 8 * self::DAY );
+		self::assertSame( 1, $this->leftovers->sweep( $now ) );
+		self::assertSame( array(), $this->logger->keys );
+	}
+
 	public function test_the_days_run_sweeps_from_the_shops_retention_and_a_later_run_does_not(): void {
 		$purge                    = new GraphicPurge( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, $this->logger ), $this->clock, new FakeQueue(), $this->leftovers, $this->logger );
 		$this->graphics->settings = array( 'graphic_unordered_days' => 2 );

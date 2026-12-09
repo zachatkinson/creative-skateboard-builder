@@ -22,9 +22,11 @@ use CreativeBranding\SkateboardBuilder\Admin\SpecTablesScreen;
 use CreativeBranding\SkateboardBuilder\Container;
 use CreativeBranding\SkateboardBuilder\Health\GraphicHealth;
 use CreativeBranding\SkateboardBuilder\Health\GraphicMemoryHealth;
+use CreativeBranding\SkateboardBuilder\Health\NameKeyHealth;
 use CreativeBranding\SkateboardBuilder\Health\SpaceHealth;
 use CreativeBranding\SkateboardBuilder\Health\SiteHealth;
 use CreativeBranding\SkateboardBuilder\Port\DiskSpace;
+use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicImages;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\MigrationStore;
@@ -62,6 +64,7 @@ final class AdminWiring {
 			// Nothing is built until Site Health runs its tests (D-2238).
 			GraphicMemoryHealth::class => static fn( Container $c ): object => new GraphicMemoryHealth( $c->lazy( GraphicTerms::class ) ),
 			GraphicHealth::class       => static fn( Container $c ): object => new GraphicHealth( $c->lazy( GraphicImages::class ) ),
+			NameKeyHealth::class       => static fn( Container $c ): object => new NameKeyHealth( $c->lazy( GraphicFiles::class ) ),
 			SpaceHealth::class         => static fn( Container $c ): object => new SpaceHealth( $c->lazy( DiskSpace::class ), $c->lazy( GraphicTerms::class ) ),
 			// The panel reads the sources, and the tab the kit and its parts, so each is built when one of its hooks fires.
 			PartSpecsHooks::class      => static fn( Container $c ): object => new PartSpecsHooks( $c->lazy( PartSpecsPanel::class ) ),

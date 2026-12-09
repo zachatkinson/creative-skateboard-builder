@@ -1530,6 +1530,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2702 · The deck's edges in the safe area warning are translated in that sentence's context · 2026-12-09](#d-2702--the-decks-edges-in-the-safe-area-warning-are-translated-in-that-sentences-context--2026-12-09)
 - [D-2703 · The stem's algorithm, its length, the key's pattern and a token's length are each named once · 2026-12-09](#d-2703--the-stems-algorithm-its-length-the-keys-pattern-and-a-tokens-length-are-each-named-once--2026-12-09)
 - [D-2704 · The graphics' name key is made on first need, and read back from the table · 2026-12-09](#d-2704--the-graphics-name-key-is-made-on-first-need-and-read-back-from-the-table--2026-12-09)
+- [D-2705 · The graphics' folder keeps its key's mark, and under another key the sweep deletes nothing and says why · 2026-12-09](#d-2705--the-graphics-folder-keeps-its-keys-mark-and-under-another-key-the-sweep-deletes-nothing-and-says-why--2026-12-09)
 - [D-2720 · The landing's last step removes each lane's worktree once its work is on the pushed milestone branch · 2026-12-09](#d-2720--the-landings-last-step-removes-each-lanes-worktree-once-its-work-is-on-the-pushed-milestone-branch--2026-12-09)
 - [D-2721 · After the tag, tools/release-tidy.sh puts the main checkout on main and removes the worktrees the tag holds · 2026-12-09](#d-2721--after-the-tag-toolsrelease-tidysh-puts-the-main-checkout-on-main-and-removes-the-worktrees-the-tag-holds--2026-12-09)
 - [D-2722 · tools/tidy.sh --report lists what has built up, and deletes nothing · 2026-12-09](#d-2722--toolstidysh---report-lists-what-has-built-up-and-deletes-nothing--2026-12-09)
@@ -23137,5 +23138,20 @@ This amends D-2102: on nginx a file is found only by its stored name, which is m
 - Reporting a missing or changed key, in Site Health and the hourly log, is D-2705's: the folder's fingerprint is what tells files named by an earlier key.
 
 **Tests.** `GraphicNamesTest::test_a_key_that_is_missing_or_not_a_key_is_made_by_the_first_upload_and_one_that_is_kept`, through `GraphicUploads::upload()`, the path a live site takes. `test_a_key_another_request_stored_in_the_same_instant_is_the_one_files_are_named_by` overwrites the row from `add_option_cbuild_graphic_name_key`, as a racing request's upsert would. Red at 0d5b66ba: "made on first need / Failed asserting that null is of type \"string\"" at GraphicNamesTest.php:94, and "Failed asserting that null is identical to 'c3c3…'" at :123. Break: without the cache drop, the race test went red at :123 alone.
+
+**Status:** Accepted.
+
+### D-2705 · The graphics' folder keeps its key's mark, and under another key the sweep deletes nothing and says why · 2026-12-09
+
+**Context.** A4's lane audit, F2: where the key changes, as with a database restored from another environment, the sweep (`GraphicLeftovers::sweep()`, GraphicLeftovers.php:85-88 at 515536de) matched no stem-named file to a record, and deleted every one past the retention, ordered graphics and their print files included. F3 asked for a missing or changed key to be reported in Site Health and the hourly log.
+
+**Decision.**
+
+- **The mark.** `GraphicFolder::path()` writes `name-key.txt` (`GraphicNameKey::MARK`) in the folder with the first file stored under a key: `GraphicStem::mark()`, the key's HMAC-SHA256 of the word `folder`. It says whether a key is the files' one, and names no file: 64 digits, not a stem's 32. `GraphicStems::keyHolds()` is true where there is no mark yet. It is false where the key is missing, is another key, or the mark can't be read.
+- **The sweep.** Where the key doesn't hold, a stem and a token look alike and none can be matched. So `sweep()` deletes nothing and reads no record. It logs once an hour through the existing logger (`graphic_name_key_changed`, error, no context), and every file stays until the key is put back. Records still expire, and their files go by name as before. The old key's files are not found by name, so they stay too.
+- **Site Health.** `Health\NameKeyHealth` is a class of its own, one job: `cbuild_graphic_name_key`, good where the key holds and critical where it doesn't, with "Put back the cbuild_graphic_name_key option from the backup these files came with." It is built only when Site Health asks for its tests, through `SiteHealth::withNameKey()` and the container's additions, as `SpaceHealth` is, so the boot ceiling of 56 (D-2498) holds. When the Cowork lane's `Health\DirectTests::add()` lands, its registration moves there in the merge (coordinator, 9 Dec). `GraphicHealth.php` is not touched.
+- **Not done here.** No way in wp-admin to accept a new key and drop the old files. A shop that lost the old key for good would have its sweep paused until someone deletes `name-key.txt`. That is an owner call, raised in the handback.
+
+**Tests.** `GraphicNamesTest::test_a_changed_key_keeps_every_file_the_sweep_cannot_match_and_says_so`: the real folder and sweep, an ordered graphic and an orphan past the retention, the key replaced. It checks both stay over two sweeps, one log line, Site Health critical, and critical again with the key deleted. With the key put back, good, and the orphan alone is swept. Also `GraphicLeftoversTest`'s two key cases, `NameKeyHealthTest`, `GraphicStemTest`'s mark case and `SiteHealthTest`'s list. Red at 714dafb5: `GraphicLeftoversTest.php:215`, "Failed asserting that 1 is identical to 0", and the integration case erred on the missing `GraphicStem::mark()`. Breaks, each red at GraphicNamesTest.php:239 with "Failed asserting that 2 is identical to 0" (both files deleted, the ordered one among them): the sweep's keep switched off, and `keyHolds()` always true.
 
 **Status:** Accepted.

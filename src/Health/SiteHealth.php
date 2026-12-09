@@ -126,6 +126,27 @@ final class SiteHealth implements Hookable {
 	}
 
 	/**
+	 * The test of the key shoppers' graphics are named by, built only when Site Health asks for its tests (D-2705).
+	 *
+	 * @var (Closure(): NameKeyHealth)|null
+	 */
+	private ?Closure $nameKey = null;
+
+	/**
+	 * A copy that adds the test of the key shoppers' graphics are named by, from 1.10.0 (A4's lane audit, F2 and F3,
+	 * D-2705). Called only from the container's additions (D-208).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param Closure(): NameKeyHealth $nameKey Builds the test, when Site Health runs.
+	 */
+	public function withNameKey( Closure $nameKey ): self {
+		$copy          = clone $this;
+		$copy->nameKey = $nameKey;
+		return $copy;
+	}
+
+	/**
 	 * Attach hooks.
 	 *
 	 * @since 0.3.0
@@ -143,6 +164,10 @@ final class SiteHealth implements Hookable {
 		$graphics = $this->graphics;
 		if ( null !== $graphics ) {
 			add_filter( 'site_status_tests', static fn( mixed $tests ): mixed => $graphics()->tests( $tests ) );
+		}
+		$nameKey = $this->nameKey;
+		if ( null !== $nameKey ) {
+			add_filter( 'site_status_tests', static fn( mixed $tests ): mixed => $nameKey()->tests( $tests ) );
 		}
 	}
 

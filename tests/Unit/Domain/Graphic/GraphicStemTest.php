@@ -59,4 +59,12 @@ final class GraphicStemTest extends TestCase {
 		}
 		self::assertSame( self::TOKEN, GraphicStem::named( GraphicStem::of( self::TOKEN, self::KEY ), self::TOKEN ) );
 	}
+
+	public function test_the_folders_mark_is_the_keys_hmac_of_a_fixed_word_and_names_no_file(): void {
+		// A4's lane audit, F2 (D-2705): the folder keeps it, so a key other than its files' is told.
+		$mark = GraphicStem::mark( self::KEY );
+		self::assertSame( hash_hmac( 'sha256', 'folder', self::KEY ), $mark );
+		self::assertNotSame( $mark, GraphicStem::mark( str_repeat( 'a', 64 ) ) );
+		self::assertSame( 64, strlen( $mark ), 'not a stem\'s length, so no graphic\'s name' );
+	}
 }

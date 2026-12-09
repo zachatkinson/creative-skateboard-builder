@@ -40,6 +40,14 @@ final class GraphicNameKey {
 	public const PATTERN = '[0-9a-f]{64}';
 
 	/**
+	 * The file in the graphics' folder that keeps the mark of the key its files are stored under (D-2705). Untyped, as
+	 * `PATTERN` is.
+	 *
+	 * @since 1.10.0
+	 */
+	public const MARK = 'name-key.txt';
+
+	/**
 	 * The key, or null where there is none, or the option holds something that is not a key.
 	 *
 	 * @since 1.10.0

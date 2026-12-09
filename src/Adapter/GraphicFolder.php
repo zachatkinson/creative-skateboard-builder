@@ -78,7 +78,16 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 		}
 		// A file that is there is written in place, by whichever name; a new one goes under its stem, the key made where
 		// it is missing (A4's lane audit, F3, D-2704).
-		return self::at( $file ) ?? $folder . '/' . self::stored( $file, GraphicNameKey::made() );
+		$found = self::at( $file );
+		if ( null !== $found ) {
+			return $found;
+		}
+		$key = GraphicNameKey::made();
+		// The folder keeps the mark of the key its first file is stored under, so another key is told (F2, D-2705).
+		if ( null !== $key && ! is_file( $folder . '/' . GraphicNameKey::MARK ) && ! $disk->put_contents( $folder . '/' . GraphicNameKey::MARK, GraphicStem::mark( $key ), 0644 ) ) {
+			return null;
+		}
+		return $folder . '/' . self::stored( $file, $key );
 	}
 
 	/**
@@ -202,6 +211,24 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 			}
 		}
 		return array_values( array_unique( $names ) );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.10.0
+	 */
+	public function keyHolds(): bool {
+		$folder = self::folder();
+		$file   = null === $folder ? null : $folder . '/' . GraphicNameKey::MARK;
+		if ( null === $file || ! is_file( $file ) ) {
+			// No file was stored under a key yet.
+			return true;
+		}
+		// A mark that can't be read can't say the key is the files', so they are kept.
+		$mark = LocalDisk::open()->get_contents( $file );
+		$key  = GraphicNameKey::current();
+		return false !== $mark && null !== $key && hash_equals( GraphicStem::mark( $key ), trim( $mark ) );
 	}
 
 	/**

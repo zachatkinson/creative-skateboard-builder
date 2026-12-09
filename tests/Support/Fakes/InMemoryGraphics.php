@@ -46,6 +46,11 @@ final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, Graphi
 	public ?int $room = null;
 
 	/**
+	 * Whether the site's key is the one the folder's files were stored under (D-2705).
+	 */
+	public bool $keyHeld = true;
+
+	/**
 	 * The site's key that stored names are made with, or null for none (D-2700).
 	 */
 	public ?string $nameKey = 'abababababababababababababababababababababababababababababababab';
@@ -282,6 +287,10 @@ final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, Graphi
 			++$this->tokenReads;
 			yield (string) $token;
 		}
+	}
+
+	public function keyHolds(): bool {
+		return $this->keyHeld;
 	}
 
 	public function stem( string $token ): ?string {
