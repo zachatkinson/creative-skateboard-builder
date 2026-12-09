@@ -1397,7 +1397,7 @@ export interface CbuildState {
 			 */
 			src: string;
 			/**
-			 * Each box's place, as the editor's `art.styles`.
+			 * Each box's place, as the editor's `art.styles`, with 1.9.0's `deck` and `shape` (D-2250).
 			 */
 			styles: {
 				frame: string;
@@ -1406,6 +1406,8 @@ export interface CbuildState {
 				art: string;
 				cut: string;
 				safe: string;
+				deck: string;
+				shape: string;
 				holes: {
 					key: number;
 					style: string;

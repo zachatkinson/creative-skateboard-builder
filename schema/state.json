@@ -1458,9 +1458,9 @@
 						"white": { "description": "Whether white in the graphic prints white; false where it shows the wood, as the proof then draws it.", "type": "boolean" },
 						"src": { "description": "Where the graphic's image is read, by its owner alone.", "type": "string" },
 						"styles": {
-							"description": "Each box's place, as the editor's `art.styles`.",
+							"description": "Each box's place, as the editor's `art.styles`, with 1.9.0's `deck` and `shape` (D-2250).",
 							"type": "object",
-							"required": [ "frame", "outside", "bleed", "art", "cut", "safe", "holes" ],
+							"required": [ "frame", "outside", "bleed", "art", "cut", "safe", "deck", "shape", "holes" ],
 							"properties": {
 								"frame": { "type": "string" },
 								"outside": { "type": "string" },
@@ -1468,6 +1468,8 @@
 								"art": { "type": "string" },
 								"cut": { "type": "string" },
 								"safe": { "type": "string" },
+								"deck": { "type": "string" },
+								"shape": { "type": "string" },
 								"holes": { "type": "array", "items": { "type": "object", "required": [ "key", "style" ], "properties": { "key": { "type": "integer" }, "style": { "type": "string" } } } }
 							}
 						},
