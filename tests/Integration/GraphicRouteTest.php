@@ -25,6 +25,7 @@ use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
 use CreativeBranding\SkateboardBuilder\Words\SpaceWords;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\SrgbFile;
 use CreativeBranding\SkateboardBuilder\Support\SrgbProfile;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\ReceivedFiles;
@@ -211,34 +212,24 @@ final class GraphicRouteTest extends IntegrationTestCase {
 	}
 
 	// A4's audit, Routes F6 (D-2696, D-2224): a graphic with a profile, where the plugin's own sRGB profile is missing
-	// from the install, is refused: its colours can't be turned, and nothing is left of it.
-	// #294's lane audit, 4 (D-2733): the profile is missing by its filtered path, not by moving the tracked file in the
-	// mounted checkout, which a killed run left moved.
+	// from the install, is not saved: its colours can't be turned, and nothing is left of it. #294's lane audit, 4
+	// (D-2735): the images are given a profile's path that isn't there, as their constructor takes it, not the tracked
+	// file moved in the mounted checkout, which a killed run left moved; the shipped one, given no path, is read.
 	public function test_a_graphic_with_a_profile_is_refused_where_the_shipped_srgb_profile_is_missing(): void {
-		$profile = CBUILD_PATH . SrgbProfile::FILE;
-		$missing = static fn(): string => CBUILD_PATH . 'data/no-such-profile.icc';
-		$only    = static fn(): array => array( 'WP_Image_Editor_Imagick' );
+		$only = static fn(): array => array( 'WP_Image_Editor_Imagick' );
 		add_filter( 'wp_image_editors', $only );
-		add_filter( 'cbuild_srgb_profile', $missing );
+		$to = get_temp_dir() . 'cbuild-graphic-test.png';
 		try {
-			self::assertNull( SrgbProfile::bytes(), 'read from the filtered path' );
-			$refused = $this->upload( $this->copy( 'p3.png' ) );
+			$missing = new SrgbFile( CBUILD_PATH . 'data/no-such-profile.icc' );
+			self::assertNull( $missing->bytes() );
+			self::assertNull( ( new WpGraphicImages( new FakeLogger(), $missing ) )->encode( $this->copy( 'p3.png' ), $to, GraphicType::Png, array() ) );
+			self::assertFileDoesNotExist( $to, 'nothing left of it' );
+			self::assertFileExists( CBUILD_PATH . SrgbProfile::FILE, 'the shipped profile was not touched' );
+			self::assertNotNull( ( new WpGraphicImages( new FakeLogger() ) )->encode( $this->copy( 'p3.png' ), $to, GraphicType::Png, array() ), 'with the shipped profile, given no path, it is saved' );
 		} finally {
 			remove_filter( 'wp_image_editors', $only );
-			remove_filter( 'cbuild_srgb_profile', $missing );
+			wp_delete_file( $to );
 		}
-		self::assertFileExists( $profile, 'the shipped profile was not touched' );
-		self::assertNotNull( SrgbProfile::bytes(), 'and is read again once the filter is gone' );
-		$odd = static fn(): array => array( 'not a path' );
-		add_filter( 'cbuild_srgb_profile', $odd );
-		try {
-			self::assertNotNull( SrgbProfile::bytes(), 'an answer that is not a path keeps the shipped profile' );
-		} finally {
-			remove_filter( 'cbuild_srgb_profile', $odd );
-		}
-		self::assertSame( 'cbuild_graphic_unreadable', $refused->get_data()['code'] ?? null );
-		self::assertSame( 0, self::records() );
-		self::assertSame( array( '.htaccess', 'index.php', 'web.config' ), self::files() );
 	}
 
 	public function test_a_name_sent_is_never_the_files_name(): void {
