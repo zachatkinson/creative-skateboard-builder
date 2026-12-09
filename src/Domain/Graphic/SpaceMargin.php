@@ -76,7 +76,8 @@ final readonly class SpaceMargin {
 	 * @param GraphicSettings $settings The settings.
 	 */
 	public static function of( GraphicSettings $settings ): self {
-		return new self( ( $settings->values[ self::KEY ] ?? self::DEFAULT ) * UploadLimits::MEGABYTE );
+		// GraphicSettings::read() gives every key in RANGES its value, this one among them.
+		return new self( $settings->values[ self::KEY ] * UploadLimits::MEGABYTE );
 	}
 
 	/**
