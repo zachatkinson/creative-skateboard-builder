@@ -19,8 +19,10 @@ use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SourceOrder;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
+use CreativeBranding\SkateboardBuilder\Port\ShopDefaults;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -75,6 +77,19 @@ final class SettingsEditor {
 	private ?PrintTerms $printing = null;
 
 	/**
+	 * The shop's defaults for the kits' switches, from 1.10.0; none in a copy the previous release's container built.
+	 *
+	 * @var ShopDefaults|null
+	 */
+	private ?ShopDefaults $switches = null;
+
+	/**
+	 * Each switch's field among the terms: `switch_` and the switch's key, as `Admin\Settings\SwitchTermFields::PREFIX`
+	 * names it (D-2492). Private, as a release adds no constant to a class the previous one shipped (D-1351).
+	 */
+	private const SWITCH_PREFIX = 'switch_';
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 0.3.0
@@ -108,6 +123,20 @@ final class SettingsEditor {
 	public function withPrinting( PrintTerms $printing ): self {
 		$copy           = clone $this;
 		$copy->printing = $printing;
+		return $copy;
+	}
+
+	/**
+	 * A copy that saves the shop's defaults for the kits' switches too, which the screen sends with the terms (1.10.0,
+	 * D-2492). Called only from the container's additions (D-208).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param ShopDefaults $switches The shop's defaults for the kits' switches.
+	 */
+	public function withSwitches( ShopDefaults $switches ): self {
+		$copy           = clone $this;
+		$copy->switches = $switches;
 		return $copy;
 	}
 
@@ -148,10 +177,11 @@ final class SettingsEditor {
 		$built    = null === $terms ? null : $this->built( $terms, $separator, $problems );
 		$graphics = null === $terms ? null : $this->graphics( $terms, $problems );
 		$printing = null === $terms ? null : $this->printing( $terms, $problems );
+		$switches = null === $terms ? null : $this->switches( $terms );
 		$draft    = new SettingsDraft( $mapping, $sources, $problems, $built );
 		if ( null !== $sources && $draft->saved() ) {
 			$this->settings->save( $mapping, $sources, $built );
-			foreach ( array( $graphics, $printing ) as $save ) {
+			foreach ( array( $graphics, $printing, $switches ) as $save ) {
 				if ( null !== $save ) {
 					$save();
 				}
@@ -284,6 +314,48 @@ final class SettingsEditor {
 		$settings = $read['settings'];
 		return null === $settings ? null : static function () use ( $save, $settings ): void {
 			$save( $settings );
+		};
+	}
+
+	/**
+	 * The shop's defaults for the kits' switches as sent (1.10.0, D-2492): each switch's `1` on and `0` off, the board's
+	 * view one of its views; anything else, or a switch not sent, keeps the shop's. None where nothing stores them or
+	 * none was sent, as from a form drawn before 1.10.0.
+	 *
+	 * @param array<mixed> $terms The terms as typed.
+	 * @return (callable(): void)|null What saves them, or none.
+	 */
+	private function switches( array $terms ): ?callable {
+		$port = $this->switches;
+		if ( null === $port ) {
+			return null;
+		}
+		$switches = $port->switches();
+		$sent     = false;
+		foreach ( ShopSwitches::SWITCHES as $key ) {
+			$name = self::SWITCH_PREFIX . $key;
+			if ( ! array_key_exists( $name, $terms ) ) {
+				continue;
+			}
+			$sent     = true;
+			$value    = SentFields::text( $terms, $name );
+			$switches = $switches->with( $key, ShopSwitches::BOARD === $key ? $value : self::flag( $value ) );
+		}
+		return $sent ? static function () use ( $port, $switches ): void {
+			$port->save( $switches );
+		} : null;
+	}
+
+	/**
+	 * A switch's default as sent: `1` on, `0` off, anything else as it is, which `ShopSwitches::with()` passes over.
+	 *
+	 * @param string $value The value sent.
+	 */
+	private static function flag( string $value ): bool|string {
+		return match ( $value ) {
+			'1'     => true,
+			'0'     => false,
+			default => $value,
 		};
 	}
 

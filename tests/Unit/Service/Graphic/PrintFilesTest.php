@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintMemory;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Service\PrintFiles;
 use CreativeBranding\SkateboardBuilder\Service\PrintOutcome;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeDiskSpace;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakePrintImages;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphicReviews;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
@@ -43,6 +44,8 @@ final class PrintFilesTest extends TestCase {
 
 	private InMemoryPrintTerms $terms;
 
+	private FakeDiskSpace $space;
+
 	protected function setUp(): void {
 		$this->reviews                 = new InMemoryGraphicReviews();
 		$this->reviews->orders[40][7]  = array(
@@ -55,6 +58,7 @@ final class PrintFilesTest extends TestCase {
 		$this->graphics->files[ self::TOKEN . '.png' ] = 'bytes';
 		$this->images                  = new FakePrintImages();
 		$this->terms                   = new InMemoryPrintTerms();
+		$this->space                   = new FakeDiskSpace( null );
 	}
 
 	public function test_the_file_is_made_at_the_shops_settings_beside_the_original_and_kept_on_the_line(): void {
@@ -150,6 +154,36 @@ final class PrintFilesTest extends TestCase {
 		self::assertSame( PrintOutcome::Made, $this->files()->make( 40, 7 ), 'ImageMagick, or no memory limit, is not asked' );
 	}
 
+	// The free space (D-2493, D-2550): before it draws, the job asks whether the disk keeps the shop's margin after the
+	// largest the print file may be, four bytes a pixel and 64 KiB, and where it would not, makes nothing.
+	public function test_where_the_disk_would_keep_less_than_the_margin_nothing_is_made(): void {
+		$this->graphics->settings = array( 'graphic_space_margin' => 100 );
+		$most                     = 2625 * 9675 * 4 + 65536;
+		$this->space->free        = 100 * 1048576 + $most - 1;
+		self::assertSame( PrintOutcome::NoSpace, $this->files()->make( 40, 7 ) );
+		self::assertSame( array(), $this->images->made, 'nothing drawn' );
+		self::assertSame( '', $this->reviews->orders[40][7]['print'] );
+		self::assertSame( 1, $this->space->reads );
+		$this->space->free = 100 * 1048576 + $most;
+		self::assertSame( PrintOutcome::Made, $this->files()->make( 40, 7 ), 'the margin kept to the byte is enough' );
+		$this->images->made = array();
+		$this->space->free  = null;
+		self::assertSame( PrintOutcome::Made, $this->files()->make( 40, 7 ), 'a disk that can\'t be read doesn\'t stop the job, as Site Health says it' );
+	}
+
+	public function test_the_largest_a_print_file_may_be(): void {
+		$layout = PrintLayout::of( GraphicApprovalTest::line(), new ArtSize( 2550, 9600 ), 300, 125 );
+		self::assertNotNull( $layout );
+		self::assertSame( 2625 * 9675 * 4 + 65536, PrintFile::most( $layout ) );
+	}
+
+	public function test_where_the_memory_has_no_room_the_disk_is_not_asked(): void {
+		$this->images->room = 1;
+		$this->space->free  = 0;
+		self::assertSame( PrintOutcome::NoMemory, $this->files()->make( 40, 7 ) );
+		self::assertSame( 0, $this->space->reads );
+	}
+
 	public function test_a_line_that_makes_no_layout_needs_nothing_said(): void {
 		self::assertNull( $this->files()->needs( 40, 8 ), 'no line' );
 		$this->reviews->orders[40][7]['review'] = Review::pending();
@@ -171,6 +205,6 @@ final class PrintFilesTest extends TestCase {
 	 * The service over the fakes.
 	 */
 	private function files(): PrintFiles {
-		return new PrintFiles( $this->reviews, $this->graphics, $this->graphics, $this->images, $this->terms );
+		return new PrintFiles( $this->reviews, $this->graphics, $this->graphics, $this->images, $this->terms, $this->space, $this->graphics );
 	}
 }

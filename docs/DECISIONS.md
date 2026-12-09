@@ -1077,6 +1077,17 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2510 · The graphic's emails are three `WC_Email`s, WooCommerce's mailer alone sends them, and the decision's notes are staff's · 2026-12-09](#d-2510--the-graphics-emails-are-three-wc_emails-woocommerces-mailer-alone-sends-them-and-the-decisions-notes-are-staffs--2026-12-09)
 - [D-2511 · The editor's, the proof's and staff's guides draw the shop's bleed, as the print file is made with it · 2026-12-09](#d-2511--the-editors-the-proofs-and-staffs-guides-draw-the-shops-bleed-as-the-print-file-is-made-with-it--2026-12-09)
 - [D-2512 · D-2200, D-2201 and D-2207 are amended for what shipped, and the spec and roadmap say what 1.10.0 does · 2026-12-09](#d-2512--d-2200-d-2201-and-d-2207-are-amended-for-what-shipped-and-the-spec-and-roadmap-say-what-1100-does--2026-12-09)
+- [D-2540 · View in 3D keeps clear of a deck's photo on a phone (#287) · 2026-12-09](#d-2540--view-in-3d-keeps-clear-of-a-decks-photo-on-a-phone-287--2026-12-09)
+- [D-2541 · A kit's switch that follows the shop is read and written with the shop's value; its own value is kept beside it · 2026-12-09](#d-2541--a-kits-switch-that-follows-the-shop-is-read-and-written-with-the-shops-value-its-own-value-is-kept-beside-it--2026-12-09)
+- [D-2542 · The update writes each set-up kit's switches as its own; a kit with no slots is new · 2026-12-09](#d-2542--the-update-writes-each-set-up-kits-switches-as-its-own-a-kit-with-no-slots-is-new--2026-12-09)
+- [D-2543 · Each switch on the Build tab is a list: Shop default, naming the shop's value, then On and Off · 2026-12-09](#d-2543--each-switch-on-the-build-tab-is-a-list-shop-default-naming-the-shops-value-then-on-and-off--2026-12-09)
+- [D-2544 · The shop's defaults are a Kit features card; kits that set their own are listed under the form · 2026-12-09](#d-2544--the-shops-defaults-are-a-kit-features-card-kits-that-set-their-own-are-listed-under-the-form--2026-12-09)
+- [D-2545 · The Builder block's sidebar names its kit and links to its features and the shop's defaults · 2026-12-09](#d-2545--the-builder-blocks-sidebar-names-its-kit-and-links-to-its-features-and-the-shops-defaults--2026-12-09)
+- [D-2546 · The free space to keep is a graphic setting, 500 MB by default · 2026-12-09](#d-2546--the-free-space-to-keep-is-a-graphic-setting-500-mb-by-default--2026-12-09)
+- [D-2547 · An upload under the margin is refused with its own code, 507, before anything is written · 2026-12-09](#d-2547--an-upload-under-the-margin-is-refused-with-its-own-code-507-before-anything-is-written--2026-12-09)
+- [D-2548 · The free space is read on the uploads folder, as WordPress reads it for updates · 2026-12-09](#d-2548--the-free-space-is-read-on-the-uploads-folder-as-wordpress-reads-it-for-updates--2026-12-09)
+- [D-2549 · Site Health's free space test and the Info tab's figure · 2026-12-09](#d-2549--site-healths-free-space-test-and-the-info-tabs-figure--2026-12-09)
+- [D-2550 · The print file's job keeps the margin too, for the largest the file may be, four bytes a pixel and 64 KiB · 2026-12-09](#d-2550--the-print-files-job-keeps-the-margin-too-for-the-largest-the-file-may-be-four-bytes-a-pixel-and-64-kib--2026-12-09)
 - [D-2580 · The previous release's fixture is 1.9.0's, made from the v1.9.0 tag and its published zip · 2026-12-09](#d-2580--the-previous-releases-fixture-is-190s-made-from-the-v190-tag-and-its-published-zip--2026-12-09)
 - [D-2581 · The 1.7.0 names of the words and `Form\Assets` are `class_alias()`es of their moved classes; their files go once an alias leaves the services list · 2026-12-09](#d-2581--the-170-names-of-the-words-and-formassets-are-class_aliases-of-their-moved-classes-their-files-go-once-an-alias-leaves-the-services-list--2026-12-09)
 - [D-2582 · `OrderBoard::STYLES` and `PartSpecsLayout`'s constants go: 1.9.0's code reads neither · 2026-12-09](#d-2582--orderboardstyles-and-partspecslayouts-constants-go-190s-code-reads-neither--2026-12-09)
@@ -1466,6 +1477,16 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2432 · Gates 9 and 10 read release.yml's block scripts line by line · 2026-12-08](#d-2432--gates-9-and-10-read-releaseymls-block-scripts-line-by-line--2026-12-08)
 - [D-2435 · The members 1.8.0 kept for older releases are named in 1.9.0's removals and wait for 1.10.0 · 2026-12-08](#d-2435--the-members-180-kept-for-older-releases-are-named-in-190s-removals-and-wait-for-1100--2026-12-08)
 - [D-2441 · The API surface reads the spec import's codes · 2026-12-08](#d-2441--the-api-surface-reads-the-spec-imports-codes--2026-12-08)
+- [D-2600 · `lane.sh` refuses a lane whose ports another checkout's containers hold, lock or no lock · 2026-12-09](#d-2600--lanesh-refuses-a-lane-whose-ports-another-checkouts-containers-hold-lock-or-no-lock--2026-12-09)
+- [D-2601 · `lane.sh <n> reset` empties a lane's leftover graphics and its rate transients · 2026-12-09](#d-2601--lanesh-n-reset-empties-a-lanes-leftover-graphics-and-its-rate-transients--2026-12-09)
+- [D-2602 · A lane's start brings its database up to its WordPress, and WP-CLI runs at the site's memory limit from its first line · 2026-12-09](#d-2602--a-lanes-start-brings-its-database-up-to-its-wordpress-and-wp-cli-runs-at-the-sites-memory-limit-from-its-first-line--2026-12-09)
+- [D-2604 · After a failed try, the Playwright install switches any regional Ubuntu mirror to Ubuntu's own · 2026-12-09](#d-2604--after-a-failed-try-the-playwright-install-switches-any-regional-ubuntu-mirror-to-ubuntus-own--2026-12-09)
+- [D-2605 · The phone self-test's site and proxy take ports the system gives them · 2026-12-09](#d-2605--the-phone-self-tests-site-and-proxy-take-ports-the-system-gives-them--2026-12-09)
+- [D-2606 · The site-tools self-test's F8 site takes a free port and is waited for until it answers · 2026-12-09](#d-2606--the-site-tools-self-tests-f8-site-takes-a-free-port-and-is-waited-for-until-it-answers--2026-12-09)
+- [D-2607 · The canary checks readme.txt's "Tested up to" against WordPress's newest release and its betas and candidates · 2026-12-09](#d-2607--the-canary-checks-readmetxts-tested-up-to-against-wordpresss-newest-release-and-its-betas-and-candidates--2026-12-09)
+- [D-2608 · graph.php's services pass skips a file that only aliases a class · 2026-12-09](#d-2608--graphphps-services-pass-skips-a-file-that-only-aliases-a-class--2026-12-09)
+- [D-2603 · Each integration test starts with no REST server, gives its own back, and registers the routes it reaches · 2026-12-09](#d-2603--each-integration-test-starts-with-no-rest-server-gives-its-own-back-and-registers-the-routes-it-reaches--2026-12-09)
+- [D-2609 · What a test makes on disk goes after it: the network's must-use file and the shoppers' graphics' files; the purge's benchmark counts its own files alone · 2026-12-09](#d-2609--what-a-test-makes-on-disk-goes-after-it-the-networks-must-use-file-and-the-shoppers-graphics-files-the-purges-benchmark-counts-its-own-files-alone--2026-12-09)
 
 ## The decisions
 
@@ -22191,6 +22212,94 @@ Held by `PrintMemoryTest` (each image GD holds, turned boxes, the megabytes), `P
 
 **Status:** Accepted.
 
+### D-2540 · View in 3D keeps clear of a deck's photo on a phone (#287) · 2026-12-09
+
+**Context.** On a phone the stacked stage pulls **View in 3D** up 8 px over the picture's last row, leaning on the slack a drawn board leaves there. A deck whose picture is its photo (the hero picture) has no slack: the photo fills its row from the top, as wide as it is, and the button lay over its top-right corner at 320 and 390 px (#287).
+
+**Decision.** Over a hero picture the button's negative margin is 0, inside the stacked, tall-screen query that sets it, so it sits whole in its own row; the drawn board keeps its overhang. The browser test measures the button's box against the photo's and the board's at 320 and 390 px, scrolled to the bar and not, on chromium-phone and webkit-phone.
+
+**Status:** Accepted.
+
+### D-2541 · A kit's switch that follows the shop is read and written with the shop's value; its own value is kept beside it · 2026-12-09
+
+**Context.** D-2492 asks for a cascade decided in the domain and an update that changes no shop's builder. `KitSettings` is a 1.9.0 class, which gains no member (D-1351), and a rollback to 1.9.0 must read every kit as the shop last saw it.
+
+**Decision.** The kit's `_cbuild_settings` names the switches that follow the shop under `shop_switches`, and `Domain\Kit\ShopSwitches` decides the cascade: the kit's own value, or for a switch on the list the shop's default from `cbuild_settings['switch_defaults']`, or where the shop has set none the plugin's (on, the board's view both). `Adapter\KitDocuments::read()` and `::write()` put the shop's values in for the listed switches, so every reader, the builder, the Build tab and the kits' cache, reads the cascade without a change, and the stored document holds the values 1.9.0 reads. Saving the shop's defaults writes them into each kit that follows one, at once and through the product's save, so its cached kit is cleared too: a shop has at most `WooKits::MAX_KITS` (200) kits, and the write only serves a rollback, since every read already applies the shop's values. The twelve switches are the Layout's two (the start button and smart swaps), the seven of Shown in the builder, the Trick buttons, the Close up button and See it at real size; of the 3D view's other controls none follows the shop (M20's plan, item 2). Choosing the board's view writes `view_3d` beside it, as a save always has (D-690).
+
+**Status:** Accepted.
+
+### D-2542 · The update writes each set-up kit's switches as its own; a kit with no slots is new · 2026-12-09
+
+**Context.** D-2492: a kit saved before 1.10.0 keeps what it has. M20's plan also floated marking a switch Shop default where the kit's value equals the default; that would change a kit's builder the moment the shop changes a default, which D-2492 rules out.
+
+**Decision.** Migration `kit_switches_1` (registry version 12) writes, for each kit with slots stored and no `shop_switches` yet, each switch's value as 1.9.0 reads it (`ShopSwitches::owned()`), **Your own graphic** off where the kit left it out (D-2495), and an empty list. A kit with no slots has never been set up, so its Build tab starts it on the shop's defaults (D-476); a document 1.9.0 refuses is left as it is; a kit already listing switches was saved by 1.10.0. Run again, it writes nothing. The plan's "Shop default where equal" variant is not built.
+
+**Status:** Accepted.
+
+### D-2543 · Each switch on the Build tab is a list: Shop default, naming the shop's value, then On and Off · 2026-12-09
+
+**Context.** D-2492 asks for a "Shop default" choice on each switch. A toggle has two states; WooCommerce's product screen says "Store-wide threshold (2)" for a value that follows the store.
+
+**Decision.** Each of the twelve switches is a select in the admin kit and without the script: **Shop default (On)** or **Shop default (Off)**, naming what the shop's default is now, then the kit's own **On** and **Off**; the board's view is radio buttons with **Shop default** and the view's name first. Choosing Shop default sends `shop`; the save puts the switch on the kit's list and keeps its value for the write to fill. A field shown while a switch is on (the Trick buttons' tricks, the 3D view's card, where the view opens) shows for On, and for Shop default while the shop's default is on. A select always sends a value, so the 0-unticked boxes of these switches go; the 3D view's other controls stay boxes.
+
+**Status:** Accepted.
+
+### D-2544 · The shop's defaults are a Kit features card; kits that set their own are listed under the form · 2026-12-09
+
+**Context.** D-2492 puts the defaults on the Builder settings screen and asks for the kits that override one.
+
+**Decision.** A **Kit features** card, between New kits and Shoppers' own graphics, holds a term `switch_<key>` for each switch, named as the Build tab names it, On and Off as radio buttons (D-870), shut with "N of 11 features on" (the board's view is not counted). A form that sends none keeps the stored defaults. Under the form, with the script and without, **Kits that set their own features** lists each set-up kit with at least one switch of its own, the features it sets, and a link to its Build tab at the first (`#cbuild-kit-settings-<key>`, which `build-link.ts` opens). It is drawn outside the admin kit's mount, so its links need no script. The board's views' names moved to `Admin\BuildTab\BoardViews`, a new class, for the card to name them as the Build tab does (D-1351).
+
+**Status:** Accepted.
+
+### D-2545 · The Builder block's sidebar names its kit and links to its features and the shop's defaults · 2026-12-09
+
+**Context.** D-2492: the block's sidebar names the kit whose settings it uses, with links to edit it and the shop's defaults; kit rules never become block attributes.
+
+**Decision.** Under the kit chooser, once a kit is chosen, the sidebar links "Edit (the kit's name)'s features" to the kit's Build tab at its first switch and "Edit the shop's default features" to the settings tab's card. The name is asked from the Store API's product route, the one the chooser searches; until it answers, or where it fails, the link reads "Edit the kit's features". An answer for a kit the owner has left is dropped.
+
+**Status:** Accepted.
+
+### D-2546 · The free space to keep is a graphic setting, 500 MB by default · 2026-12-09
+
+**Context.** D-2493 asks for a margin of free space, a setting with a researched default. WordPress's own test for updates calls under 20 MB critical and under 100 MB low (`wp-admin/includes/class-wp-site-health.php:1873` and `:1880` in wp-env's WordPress 7.1.5; the plan's `:1874-1890` were 7.0's). The largest graphic the settings allow is 50 MiB, and the file saved again for print is held to the same limit (D-2298). A3's print file, on m20-a3, is not on this branch to measure.
+
+**Decision.** `graphic_space_margin`, in MiB, in `cbuild_settings`, read and checked with the other graphic settings by `GraphicSettings::RANGES`, in the Shoppers' own graphics card as **Free space to keep**. It goes from 20, WordPress's critical line, to 50,000. Its default is 500: WordPress's 100 MB low line, so the shop's own updates are never what the graphics squeeze out, and room for eight of the largest graphics the settings allow (8 × 50 MB). The domain's `SpaceMargin` holds it, decides whether a file fits (`fits()`: always, where the space is unknown) and what Site Health says (`state()`). When A3 lands, its print job asks `fits()` with the most a print file may take before it draws, and says a refusal in an order note; if a measured print file is larger than 50 MB, the default is checked against it then.
+
+**Status:** Accepted.
+
+### D-2547 · An upload under the margin is refused with its own code, 507, before anything is written · 2026-12-09
+
+**Context.** D-2493: the upload is refused with its own code and words. `UploadRefusal` and `GraphicWords` are 1.9.0 classes, so a new case or static method reached from another class fails D-1351's rule; `GraphicUploads`' constructor is the one 1.9.0's container builds (D-208).
+
+**Decision.** After the site's count and before the file is re-encoded, `GraphicUploads` reads the free space through the `DiskSpace` port, given by `withSpace()` from the container's additions, and asks `SpaceMargin::fits()` with the shop's byte limit, the most a kept graphic's file may take. Under the margin it logs `graphic_no_space` once an hour, as an error with no context, and throws the domain's `SpaceRefused`, code `cbuild_graphic_space`. The route answers it 507 Insufficient Storage (RFC 4918, section 11.5) with "This shop has no room to keep your graphic right now. Try again later." (`Words\SpaceWords`); the plain form comes back with the code and the editor says the same. A service built without the port, as 1.9.0's container builds it, checks nothing. A file refused for itself (missing, too big, the wrong type) is refused for that first, before the disk is read.
+
+**Status:** Accepted.
+
+### D-2548 · The free space is read on the uploads folder, as WordPress reads it for updates · 2026-12-09
+
+**Context.** The graphics' folder may not exist before the first upload, and `disk_free_space()` answers false for a path that isn't there. Since PHP 8 a function `disable_functions` names does not exist.
+
+**Decision.** `Adapter\FolderDiskSpace` reads `function_exists( 'disk_free_space' ) ? @disk_free_space( … ) : false` as `class-wp-site-health.php:1852` does, on the uploads folder (`wp_get_upload_dir()['basedir']`), which holds the graphics' folder and is on the same disk. False, a missing function or no uploads folder reads as null: not known. The `@` is kept as core keeps it, so an open_basedir warning doesn't reach the page, with an inline reason for PHPCS. The function's name is a constructor argument with `disk_free_space` as its default, so the integration suite proves it missing and answering false with real functions (`cbuild_no_such_reader`, `is_file`) rather than a shim.
+
+**Status:** Accepted.
+
+### D-2549 · Site Health's free space test and the Info tab's figure · 2026-12-09
+
+**Context.** D-2493: Site Health warns when free space is under the margin, and says when it can't be read.
+
+**Decision.** `Health\SpaceHealth`, a direct test through `site_status_tests` (`class-wp-site-health.php:3045`), `cbuild_graphic_space`: good from twice the margin, recommended under that, critical under the margin, when uploads are refused, each with the free space and the margin as `size_format()` writes them and, when low or critical, what to do. Where the space can't be read it is recommended, saying graphics are taken without the check, as core's "Could not determine available disk space for updates." (`:1871`) is. The Info tab's section gains the margin (with the other settings, in `SiteInfo`) and **Free space for graphics** (from `SpaceHealth`, at priority 11, after the section is drawn), as a size, with the bytes as its debug value, or "Could not be read". It is not a hookable: `SiteHealth`, given it lazily by the container's additions (`withSpace()`, D-208), hooks two closures that build it only when Site Health asks for its tests or its Info tab, so no request builds it at boot and the boot's ceiling in `ContainerTest` stays at 52 services; `ContainerTest` holds that the boot builds no `SpaceHealth`. Like `SiteHealth` and `SiteInfo`, it is left out of Infection's run: its hooks and the Info tab's line are WordPress's and are proven by `SiteHealthTest` in wp-env; what it decides is `SpaceMargin::state()` and `SpaceWords`, which are mutated (the domain's at 100 %), and its states are pinned by `SpaceHealthTest` in the unit suite.
+
+**Status:** Accepted.
+
+### D-2550 · The print file's job keeps the margin too, for the largest the file may be, four bytes a pixel and 64 KiB · 2026-12-09
+
+**Context.** D-2493: the print job checks the free space before it draws. A3's job (`Service\PrintFiles`, D-2207) writes the file beside the original in the private folder, and its size is known only once it is written.
+
+**Decision.** `PrintFiles::make()` asks `SpaceMargin::fits()` with `PrintFile::most()` after the memory's check (D-2504) and before it draws: the layout's pixels at four bytes each, plus 64 KiB. The file is 8-bit RGB, three bytes a pixel raw. A PNG that deflate can't shrink stores it in blocks, which adds a filter byte a row and five bytes a 64 KiB block, and a JPEG at quality 95 stays well under three. The 64 KiB covers the headers and the embedded sRGB profile, about 3 KB (D-2503). So the bound is never under the file, and at 300 DPI a deck's is about 100 MB, a fifth of the default margin. Where the disk would keep less, nothing is drawn, and the outcome is `PrintOutcome::NoSpace`. The order's note tells staff to free some space, ask the host for more or lower Free space to keep, then make it again from the Your own graphic box. Where the space can't be read, the job goes on, as the upload does (D-2548). The memory is asked first, so a job GD can't make reads no disk. `PrintFiles` is new in 1.10.0, so the port comes through its constructor, not an addition (D-208).
+
+**Status:** Accepted.
+
 ### D-2580 · The previous release's fixture is 1.9.0's, made from the v1.9.0 tag and its published zip · 2026-12-09
 
 **Context.** M20's plan, wave 0, step 3. 1.9.0 is tagged and published, so the release a shop updates from to 1.10.0 is 1.9.0, and the checks that hold this release to the previous one (`PreviousContainerTest`, `PreviousMembersTest`, `PreviousReachesTest`, `PreviousTemplateScopesTest`, `PreviousSchemasTest`, `ClassSinceTest`, PHPStan's `PreviousMethodsRule` and `npm run upgrade`) still read 1.8.0's. D-2201, on `m20-a3`, made `members.json` alone from the untagged 1.9.0 tree, provisionally; this replaces it.
@@ -22261,3 +22370,103 @@ Each moved class has every public method of the copy, static as it was, with the
 - The optional arguments of `ComposedPictures::withLayers()`, `ImportPlan::withLayers()` and `SpecImport::withLayers()` stay optional: `PreviousContainerTest`'s needs check refuses a required argument 1.9.0 does not pass.
 
 **Status:** Accepted. Replaces D-2201's removal notes on `m20-a3`; its version move stays.
+
+### D-2600 · `lane.sh` refuses a lane whose ports another checkout's containers hold, lock or no lock · 2026-12-09
+
+**Context.** Pipeline item 1 (M20's plan, item 9). In the 1.9.0 landing a group's sites, left up after it landed, twice blocked the next group: lane 3's sites in `csb-r` failed R1's start with "port is already allocated", and lane 1's in `csb-g` were stopped by R2 with a bare `docker stop`. Since the lane's lock moved to `/tmp` (D-2329) sites left up hold no lock, so `lane.sh` saw a free lane.
+
+**Decision.** Before it waits on the lane's lock, and again once it holds it, `tools/lane.sh` asks Docker which containers publish the lane's ports: its two sites' and, on lanes 2 and 3, their MySQL's. A container whose compose project mounts another checkout at the plugin's folder refuses the command with exit 69, naming that checkout and its own stop, `(cd <checkout> && bash tools/lane.sh <n> npm run env:stop)`. A checkout that is gone is named with `docker stop` on its compose project's containers, and a container that is no checkout's site is named. This checkout's own sites, and Docker not answering, let the command run. Asking before the lock means a command never queues behind another checkout's sites; asking after it catches sites started while it waited. The refusal never stops anything itself: the sites' own checkout does. `CBUILD_DOCKER` lets the self-tests answer for Docker; `tools/lane-selftest.sh` sets an empty Docker, since the real lanes' ports may be held while it runs.
+
+**Tests.** `tools/lane-ports-selftest.sh`, in `composer gates`, with a fake Docker: another checkout's sites on lane 2's ports refuse the command, which never runs, naming the checkout and its stop; with that checkout's command holding the lock it refuses at once and leaves the lock alone; the integration port alone, and MySQL's alone, refuse it; a gone checkout is named with its project's stop; a container that is no site is named; this checkout's own sites, another lane's ports, a port that only ends in the lane's (18900) and no Docker let it run. Red, before the check: "FAILED: another checkout's sites on the lane's ports refuse the command (exit 69)" and every refusal case with it. Break, the check before the lock left out: "FAILED: with the lane's lock held, it refuses at once rather than wait". Checked against the real Docker: `lane.sh 2` from this checkout, with `csb-k`'s sites up on lane 2, printed ":8900 is held by the sites of another checkout, /Users/zach/web-projects/csb-k" and exited 69.
+
+**Status:** Accepted.
+
+### D-2601 · `lane.sh <n> reset` empties a lane's leftover graphics and its rate transients · 2026-12-09
+
+**Context.** Pipeline item 3. A lane's sites live for days, and what the suites leave on them builds up: S1 found 264 shoppers' graphics on lane 1 against the site's 200 no order holds (`graphic_site_count`), so every upload was refused as full, and a lane that ran several projects on one site met the hour's upload cap (D-2260). The editor's specs clear both for themselves (`uploadsCleared()`), but a spec should not have to know a lane's age.
+
+**Decision.** `bash tools/lane.sh <n> reset` runs `tools/lane-reset.sh` in the lane, inside its lock and with its ports. On each of the lane's two sites it runs `tools/lane-reset.php` with `wp eval-file`, which deletes the shoppers' graphics no order holds (each with its post, whose deletion takes its files, D-2272), every `CacheTally` row (the upload, placement and minute counts; its object cache group too where the site has one), the log lines held to once an hour (`cbuild_logged_*`) and the renditions' wait after a failure. An order's graphic, a kit's draft, a part's refusals and the photo readings stay: they are no count. A site that fails fails the reset, named, after the other site is tried. The reset is run between groups, by hand or by a landing; no spec depends on it.
+
+**Tests.** `LaneResetTest` (integration) runs the tool's function on a site with three unordered graphics, one an order holds, upload, placement and minute counts, a held log line, the renditions' wait and a kit's draft: the three graphics, every count row, the log line and the wait go, the order's graphic and the draft stay, and an address's count starts again at one. `tools/lane-reset-selftest.sh`, in `composer gates`, with a fake wp-env: the reset runs the tool on both sites inside the lane's lock, a failing site fails it by name while the other is still reset, and a command that is not the bare word runs as it is. Red: `LaneResetTest` before the tool, "Failed asserting that file … tools/lane-reset.php exists" (LaneResetTest.php:59); the self-test before the hook, "FAILED: it runs the reset on the browser site". Breaks: the log lines left, "the hour's once-only log lines go / Failed asserting that 1 is false"; the reset stopping at the first failed site, "FAILED: and the other site is still reset". On lane 1, four generated unordered graphics: "Deleted 4 graphics no order holds", then 0 left.
+
+**Status:** Accepted.
+
+### D-2602 · A lane's start brings its database up to its WordPress, and WP-CLI runs at the site's memory limit from its first line · 2026-12-09
+
+**Context.** #283 and #270, found moving the lanes to WordPress 7.2 (D-2399). Lanes cleaned and started on 7.2 came up at db version 61833 against 7.2's 64486: every wp-admin page stopped at "Database Update Required" while the front end worked, and the start's check (D-548) read only the core version, so the admin's browser tests waited out their timeouts (59 invalid failures in one focused run). And a restart ran out of WP-CLI's 128 MB: wp-env's configure step runs `wp rewrite structure --hard`, which loads WordPress with WooCommerce active from the site's last run, before it writes `WP_MEMORY_LIMIT`, and writing the constant first does not help, as `wp-config.php` is rewritten. The workaround was to deactivate the plugins before the start and run `wp core update-db` after.
+
+**Decision.** `tools/wp-env.sh`'s start, after wp-env's own, runs `wp core update-db` on the site it started and then reads the database's version beside the one WordPress's files want (`$wp_db_version`), as `upgrade.php` compares them; a database still behind fails the start, naming both, beside the pins' check, which still runs. Both sites mount `tools/wp-cli/wp-cli.yml` at WordPress's root (their configs' `mappings`). wp-env writes that file only where there is none, so ours keeps its `mod_rewrite` line, and adds a `require` of `tools/wp-cli/memory.php`, which WP-CLI loads before WordPress: it raises PHP's limit to `.wp-env.json`'s `WP_MEMORY_LIMIT` (256M), never lowering one that is higher or none. Every WP-CLI call on the sites, wp-env's configure step among them, then runs at the site's limit, with no plugin deactivated first. The language install's `php -d memory_limit=512M` stays above it.
+
+**Tests.** `tools/wp-env-retry-selftest.sh`, in `composer gates`: a start runs `wp core update-db` once on the site it started (the integration site's with its own config); a site behind its WordPress is updated and the start succeeds; a database the update leaves behind fails the start, "database is at 61833, and WordPress wants 64486"; both configs set one memory limit and mount the project's `wp-cli.yml`, which keeps `mod_rewrite` and requires the memory file; PHP started at 128M runs at the site's limit after the file, and one at 512M or -1 keeps its own. The stand-in prints `wp eval`'s answer as PHP does, with a line end only where the PHP writes one. Red: the self-test before the change, "FAILED: a start brings the site's database up to its WordPress (#283)" and the seven cases after it. On lane 1, the first real restart failed "The site's database is at no version": the answer had no line end and wp-env's "✔ Ran" line joined it, which the stand-in then modelled ("FAILED: a start on the pins succeeds" and every start case), and the fix ends the answer's line. Break, that line end taken out: "FAILED: a 429 is tried again, and the start then succeeds". On lane 1, with `db_version` set to 61833: the restart exited 0 at "64486.64486", WP-CLI read 128M before the mapping and 256M after on both sites, and the permalinks stayed `/%year%/%monthnum%/%day%/%postname%/`.
+
+**Status:** Accepted. The restart's out-of-memory itself was not reproduced on purpose; the test holds the limit WP-CLI starts at.
+
+### D-2604 · After a failed try, the Playwright install switches any regional Ubuntu mirror to Ubuntu's own · 2026-12-09
+
+**Context.** #290. Run 48241061130's WebKit shard failed twice before any test ran: its runner's apt sources pointed at `us-west-2.ec2.archive.ubuntu.com`, which fetched some 28 packages in each try's 180 s, while the same run's other shards fetched the same 173 MB in 3 to 4 s. `.github/actions/playwright/action.yml` switched only Azure's mirror to `archive.ubuntu.com` after a failed try (D-126), so all three tries met the same slow mirror.
+
+**Decision.** The switch moves to `tools/apt-mirror.sh`, which the action runs after a failed try. Every `<region>.archive.ubuntu.com` in any file under `/etc/apt` becomes `archive.ubuntu.com`, and every `<region>.ports.ubuntu.com` becomes `ports.ubuntu.com`: the one-line lists, the deb822 `.sources` files and the mirror list a runner's sources name (`apt-mirrors.txt`). Ubuntu's own archive, its security archive and any other source stay. It names what it switched, and says so when there was nothing.
+
+**Tests.** `tools/apt-mirror-selftest.sh`, in `composer gates`, on a copy of apt's folder: Azure's mirror in `sources.list`, EC2's in a `.sources` file and in `apt-mirrors.txt`, and a regional ports mirror are switched, none is left, `archive.ubuntu.com`, `security.ubuntu.com` and a PPA stay, a second run finds nothing, and the action runs the script. Red: before the script, "FAILED: an EC2 regional mirror in a .sources file is switched (#290)" with every switching case. Break, the pattern back to Azure's alone: "FAILED: an EC2 regional mirror in a .sources file is switched (#290)" and "FAILED: no regional mirror is left".
+
+**Status:** Accepted.
+
+### D-2605 · The phone self-test's site and proxy take ports the system gives them · 2026-12-09
+
+**Context.** #281. `tools/phone-selftest.sh` served its stand-in site on 18922 and its proxy on 18921, fixed, and two checkouts running `composer check` at once met there with EADDRINUSE.
+
+**Decision.** The stand-in site listens on port 0 and writes the port it was given to a file; the proxy is started with `--port 0` and the test reads its port from the proxy's "listening on" line. Each request is held to 10 s, so a proxy that forwards to nothing fails a case instead of hanging the gates. The phone's origin in the headers stays `phone-selftest.local:18921`: it is the address the phone is told, not a port bound.
+
+**Tests.** A new case: the site and the proxy each listen on a port the system gave them. Red: with 18922 held by another listener, the site died with "EADDRINUSE … port: 18922" and the run hung forwarding to the holder. Green: with both 18921 and 18922 held, every case passes. Break, the proxy back on 18921 with it held: "FAILED: the site and the proxy each listen on a port the system gave them (#281)".
+
+**Status:** Accepted.
+
+### D-2606 · The site-tools self-test's F8 site takes a free port and is waited for until it answers · 2026-12-09
+
+**Context.** #285. The F8 case ("upload.mjs keeps the failed page's picture and HTML, and still fails") failed once in `composer gates` under load and passed alone. Its stand-in site was `python3 -m http.server` on a fixed 9989, waited for 5 s at most. Two checkouts running the gates at once both use 9989: the second's server cannot bind, its wait meets the first's server, which then stops under it, and `upload.mjs` reaches nothing, so the page kept is Chromium's error page and not "File not found". A server slower than 5 s to start under load fails the same way.
+
+**Decision.** The site is a small Python server on port 0 that writes its port to a file once bound (renamed into place, so it is never read half written); the case waits up to 30 s for the port and an answer from it, and a site that never answers fails the case saying so, apart from `upload.mjs`'s own failure. The busy page's server below (#275), already on port 0, gets the same 30 s wait.
+
+**Tests.** Red: the self-test with another server holding 9989 for 1.5 s, as a second checkout's would, "FAILED: upload.mjs keeps the failed page's picture and HTML, and still fails (F8)". Green: the same, every case passes; then three runs of the whole self-test at once, each "ok" on F8. The break is the red run: the fixed port under the same condition.
+
+**Status:** Accepted.
+
+### D-2607 · The canary checks readme.txt's "Tested up to" against WordPress's newest release and its betas and candidates · 2026-12-09
+
+**Context.** Pipeline item 8. WordPress 7.2 shipped on 8 December mid-landing and Plugin Check failed every head on "Tested up to". The weekly canary (`tools/wp-env-canary.sh`) runs WordPress trunk, which tests the code but not that line, so the pin move (D-145) was not planned before CI turned red.
+
+**Decision.** `tools/tested-up-to.sh` reads readme.txt's "Tested up to" and api.wordpress.org's public version check, its stable answer and its beta channel's, and takes every version either offers. A newer release than the line's major and minor fails, naming it and what to move; a newer beta or release candidate fails too, so the move is planned before its release; a point release of the same major and minor passes; an answer that cannot be read fails with exit 2, never passes. The canary runs it as its own step, whatever the steps before it did, so a red one opens the canary's issue; no other workflow runs it, so no pull request waits on WordPress's calendar. The request is a tool's in CI: the plugin's rule of no outbound requests covers the plugin's code. The beta channel's answer for a candidate was not fetched while building this (the brief keeps the request to CI and the canary); the script takes any `-beta` or `-RC` version from either answer and prints what it read, so the first canary run shows the shape.
+
+**Tests.** `tools/tested-up-to-selftest.sh`, in `composer gates`, on stand-in answers and readmes: the newest release and a newer point release pass; a newer release, release candidate or beta fails, named; a candidate of the release already tested, or the one the readme is on, passes; an unreadable answer and a readme with no line fail with exit 2; the canary runs it and no other workflow does. Red: before the script, every case, "FAILED: a readme on the newest release passes" first. Break, betas left out of the pattern: "FAILED: a newer beta fails the same way".
+
+**Status:** Accepted.
+
+### D-2608 · graph.php's services pass skips a file that only aliases a class · 2026-12-09
+
+**Context.** M20's fixture lane (D-2580, D-2581) made 14 1.7.0 names `class_alias()`es of their moved classes. graph.php's `services` pass builds every file's name from the previous release's container and lists each it can build; an alias builds its target, so it was listed under the alias's name, and once 1.10.0 is the previous release its list would keep the 14 aliases, and their files, alive into 1.11.0 and on.
+
+**Decision.** `tools/upgrade/calls.php` gains `cbuild_calls_alias_only()`, read with PHP's tokenizer: a file that calls `class_alias()` and declares no class, interface, trait or enum (a `::class` is a name, not a declaration) only aliases a class. graph.php's services pass skips such a file before it builds anything. The class it aliases is listed under its own name from its own file. On this tree it finds the 14 aliases and nothing else.
+
+**Tests.** `PreviousCallsTest::test_a_file_that_only_aliases_a_class_is_told_from_one_that_declares_one` (an alias, written with its namespace too; a class, interface, trait and enum; a class that also aliases itself; a file with a `::class` and no alias) and `test_graph_php_leaves_an_alias_off_the_services_list` (the services loop calls it). Red: "calls.php tells an alias's file / Failed asserting that false is true" (PreviousCallsTest.php:218) and "the services pass skips a file that only aliases a class" (:233). Break, `::class` taken as a declaration: "Failed asserting that false is true" on the alias.
+
+**Status:** Accepted. The services pass runs only under `npm run upgrade`; it was not run here, as the previous release, 1.9.0, has no alias.
+
+### D-2603 · Each integration test starts with no REST server, gives its own back, and registers the routes it reaches · 2026-12-09
+
+**Context.** #274, pipeline item 4. WordPress's test case keeps one REST server for the run, and the plugin adds its REST hookables once a process while WordPress takes the hooks back after each test, so each test that registered a route registered it on that one server again: at one point a route held 80,589 handlers, one `get_routes()` took 96 MB and the suite peaked at about 1.5 GB (D-2443). D-2443 gave `GraphicRouteTest` its own server and made the cart tests register the state route themselves; a fresh server for every test then broke five cart tests that leaned on an earlier test's routes.
+
+**Decision.** `IntegrationTestCase::set_up()` sets `$GLOBALS['wp_rest_server']` to null before anything else, and `tear_down()` sets it to null again, so each test builds its own server and gives it back with its routes. A test registers the routes it reaches; `restRoutes( ...$hookables )` registers them and builds the server, firing `rest_api_init` once (or again, on a server the test already built). The cart tests already register theirs (D-2443), and with the same seed the whole suite passes.
+
+**Tests.** `RestServerTest`: the second test, which depends on the first, finds no server left and the state route's handlers the same in number as the first test's. Red: "no server is left from the test before" (RestServerTest.php:56). Break, the null in `set_up()` taken out: the same line, "Failed asserting that false is true". The whole suite with seed 1796721498 on lane 1: before, 1,288 tests, peak 1.56 GB, 13:15 (the one failure the new red test); after, 1,290 tests, all passing, peak 303 MB, 11:07. Covers the server per test and the table holding one copy; the peak is measured, not asserted, as a memory bound in a test would move with WordPress and WooCommerce.
+
+**Status:** Accepted. #274 closes with it.
+
+### D-2609 · What a test makes on disk goes after it: the network's must-use file and the shoppers' graphics' files; the purge's benchmark counts its own files alone · 2026-12-09
+
+**Context.** #284, #289 and #280. A lane's integration site lives for days, and files a test leaves are met by later tests, in that run and the next. `Activator::activate()` writes the network's must-use file on a multisite network (`NetworkFile::ensure()`), and the tests that activate left it, so a later process loaded it twice and `PrivacyTest`'s single-site case found it (#289). `GraphicPurgeBenchmarkTest` asserted that the graphics' folder held no `png` or `webp` at all, and failed on two files the integration suite had left there (#284). #280, `GraphicEditorTest` failing alone on a deck with no size, did not come back: run alone on this tree it passes (20 tests), D-2455's fix to `DeckSize::ofScene()` being the likely end of it.
+
+**Decision.** `IntegrationTestCase::set_up()` notes whether the network's must-use file is there and which files the shoppers' graphics' folder holds; `tear_down()` removes the must-use file if the test made it and every file the test added to the folder. So each test cleans what it makes, whichever test it is, without each having to know. `GraphicPurgeBenchmarkTest` keeps the paths of the 4,000 files it writes and asserts that none of those is left, not that the folder is empty.
+
+**Tests.** `LeftoversTest`: the first test writes the must-use file and a graphic's file; the second, which depends on it, finds neither. Red: "a graphic file a test wrote goes with it / Failed asserting that file … leftovers-test-2209a539.png does not exist" (LeftoversTest.php:49). Break, the removal taken out of `tear_down()`: the same failure. The benchmark's red: a stray `png` put in the tests site's folder, then `composer test:benchmark:integration --filter GraphicPurgeBenchmarkTest`, "with their files / Failed asserting that two arrays are identical" (GraphicPurgeBenchmarkTest.php:70); green with the stray file still there; break, one of its own files written back before the assertion: "with their files" fails. The multisite leg runs `LeftoversTest` with the activation, privacy, install and uninstall tests. Covers the main site's folder and the must-use file; a file a test leaves in another site's uploads on the network is not covered.
+
+**Status:** Accepted. #280 did not reproduce on 1.10.0's tree; left open for the owner to close.

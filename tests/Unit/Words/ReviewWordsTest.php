@@ -74,6 +74,7 @@ final class ReviewWordsTest extends TestCase {
 				'too_large'    => 'No print file was made for Deck 8.5: at this resolution it is too large to make. Lower the print resolution in the settings, then make it again from the Your own graphic box.',
 				'failed'       => 'No print file was made for Deck 8.5: the server couldn\'t read the graphic or write the file. Make it again from the Your own graphic box.',
 				'no_memory'    => 'No print file was made for Deck 8.5: the server hasn\'t the memory to make it. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box.',
+				'no_space'     => 'No print file was made for Deck 8.5: the server hasn\'t the free space to keep it. Free some space on the host, ask the host for more, or lower Free space to keep in the settings, then make it again from the Your own graphic box.',
 			),
 			$said
 		);

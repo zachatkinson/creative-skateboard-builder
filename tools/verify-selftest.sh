@@ -10,6 +10,9 @@ set -euo pipefail
 # A hook's git variables would point its worktree commands at the index of the commit being made (D-1048, D-1553).
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
 cd "$(dirname "$0")/.."
+# Docker answering with no containers: lane.sh's check of its ports (D-2600) would otherwise read the real lanes'
+# sites, which this test has nothing to do with.
+export CBUILD_DOCKER=true
 fail=0
 check() {
 	if eval "$2"; then echo "ok: $1"; else echo "FAILED: $1"; fail=1; fi

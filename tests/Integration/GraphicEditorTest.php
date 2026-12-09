@@ -39,6 +39,9 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\ReceivedFiles;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
 use DomainException;
+use CreativeBranding\SkateboardBuilder\Adapter\FolderDiskSpace;
+use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
+use CreativeBranding\SkateboardBuilder\Words\SpaceWords;
 
 /**
  * Spec: The editor (A2): the editor shows on the deck step where the kit offers a graphic and the deck takes one; a new
@@ -257,6 +260,24 @@ final class GraphicEditorTest extends CartTestCase {
 		self::assertSame( BuildArguments::tooMany( HOUR_IN_SECONDS ), $this->editor( $this->parts['deck'] )['said'], 'an hour at most, whatever the address says' );
 		unset( $_GET[ GraphicView::WAIT ] );
 		$_SERVER['REMOTE_ADDR'] = $address;
+	}
+
+	// D-2493, D-2547: the plain form comes back with the free space's own code, and the editor says it.
+	public function test_a_plain_upload_the_disk_has_no_room_for_comes_back_saying_so_and_keeps_nothing(): void {
+		$uploads = $this->service( GraphicUploads::class );
+		$back    = home_url( '/build/' );
+		try {
+			$this->container()->set( GraphicUploads::class, $uploads->withSpace( new FolderDiskSpace( 'strlen' ) ) );
+			$this->send( $back, array( 'cbuild_graphic_ask' => 'upload' ), LayerFiles::draw( 255, 960, false ) );
+			$sent = $this->sent();
+		} finally {
+			$this->container()->set( GraphicUploads::class, $uploads );
+		}
+		self::assertSame( add_query_arg( GraphicView::SAID, 'cbuild_graphic_space', $back ) . '#cbuild-graphic', $sent );
+		self::assertNull( WC()->session->get( GraphicKeys::PLACED ) );
+		self::assertCount( 1, get_posts( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ), 'the set-up graphic alone' );
+		$_GET[ GraphicView::SAID ] = 'cbuild_graphic_space';
+		self::assertSame( SpaceWords::refused(), $this->editor( $this->parts['deck'] )['said'] );
 	}
 
 	public function test_a_plain_upload_for_a_kit_whose_switch_is_off_is_refused_and_keeps_nothing(): void {

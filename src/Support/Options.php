@@ -449,6 +449,7 @@ final class Options {
 	 * @since 0.1.0
 	 * @since 1.9.0 The graphics' seven (D-2112).
 	 * @since 1.10.0 Their printing's six (D-2200, D-2503).
+	 * @since 1.10.0 The graphics' eight: the free space to keep (D-2546).
 	 * @api tools/api-surface.php:275 calls it by name for the API snapshot.
 	 *
 	 * @return string[]

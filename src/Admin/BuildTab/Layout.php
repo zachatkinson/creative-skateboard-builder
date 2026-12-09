@@ -67,25 +67,29 @@ final class Layout {
 				array( 'options' => $choices[ $key ] ) + ( '' === $note ? array() : array( 'note' => $note ) )
 			);
 		}
-		$found   = null === $this->page ? array() : array( $this->page->field( $settings, $kit ) );
+		$found = null === $this->page ? array() : array( $this->page->field( $settings, $kit ) );
+		// From 1.10.0 each is the shop's default or the kit's own (D-2492), a list that always sends one.
 		$found[] = $this->fields->field(
 			Cards::IDS . '-settings-start_button',
 			Cards::FIELD . '[settings][start_button]',
 			self::label( 'start_button' ),
-			'checkbox',
-			SwitchBox::value( $settings, 'start_button' ),
-			array( 'note' => __( 'Puts "Build a complete with this deck" on the page of each part the kit\'s first slot offers. Where several kits offer a part, the one with the lowest menu order shows it, and the Products screen\'s Sorting sets that order. Off, the next of them shows it.', 'creative-skateboard-builder' ) )
+			'select',
+			ShopChoice::value( $settings, 'start_button' ),
+			array(
+				'options' => ShopChoice::choices( 'start_button' ),
+				'note'    => __( 'Puts "Build a complete with this deck" on the page of each part the kit\'s first slot offers. Where several kits offer a part, the one with the lowest menu order shows it, and the Products screen\'s Sorting sets that order. Off, the next of them shows it.', 'creative-skateboard-builder' ),
+			)
 		);
-		// Smart swaps (#135, D-397): an unticked box sends 0, so a form that sends nothing keeps the kit's.
+		// Smart swaps (#135, D-397): a form that sends nothing keeps the kit's.
 		$found[] = $this->fields->field(
 			Cards::IDS . '-settings-swaps',
 			Cards::FIELD . '[settings][swaps]',
 			self::label( 'swaps' ),
-			'checkbox',
-			SwitchBox::value( $settings, 'swaps' ),
+			'select',
+			ShopChoice::value( $settings, 'swaps' ),
 			array(
-				'note'     => __( 'On the review and on the chosen card, offers the same board for less and a part for less or a better one in each slot, each checked to fit the build. Off, the builder offers none.', 'creative-skateboard-builder' ),
-				'unticked' => '0',
+				'options' => ShopChoice::choices( 'swaps' ),
+				'note'    => __( 'On the review and on the chosen card, offers the same board for less and a part for less or a better one in each slot, each checked to fit the build. Off, the builder offers none.', 'creative-skateboard-builder' ),
 			)
 		);
 		return array(
@@ -124,9 +128,9 @@ final class Layout {
 			$fields[] = $this->page->form( $settings, $kit );
 			$ids[]    = 'builder_page';
 		}
-		$fields[] = Cards::toggle( 'start_button', 'settings.start_button', self::label( 'start_button' ), SwitchBox::value( $settings, 'start_button' ) )
+		$fields[] = ShopChoice::field( 'start_button', self::label( 'start_button' ), $settings )
 			->help( /* translators: A field's help, 140 characters at most. */ __( 'On the page of each part the kit\'s first slot offers.', 'creative-skateboard-builder' ) );
-		$fields[] = Cards::toggle( 'swaps', 'settings.swaps', self::label( 'swaps' ), SwitchBox::value( $settings, 'swaps' ) )
+		$fields[] = ShopChoice::field( 'swaps', self::label( 'swaps' ), $settings )
 			->help( /* translators: A field's help, 140 characters at most. */ __( 'Offers the same board for less, and a part for less or a better one, each checked to fit the build.', 'creative-skateboard-builder' ) );
 		$fields   = array( ...$fields, ...Switches::form( $settings ) );
 		$fields[] = Field::says(

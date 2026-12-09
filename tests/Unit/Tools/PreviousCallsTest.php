@@ -211,6 +211,28 @@ final class PreviousCallsTest extends TestCase {
 		self::assertStringContainsString( "2 of the release's own classes are built with new from outside themselves", $said );
 	}
 
+	// A name that only aliases a class (D-2581) is that class: graph.php's services pass would build it and list it under
+	// its own name, so the list kept the alias, and with it the alias's file, alive into the next release (D-2608).
+	public function test_a_file_that_only_aliases_a_class_is_told_from_one_that_declares_one(): void {
+		require_once dirname( __DIR__, 3 ) . '/tools/upgrade/calls.php';
+		self::assertTrue( function_exists( 'cbuild_calls_alias_only' ), 'calls.php tells an alias\'s file' );
+		$alias = "<?php\nnamespace Plug\\Old;\n\nuse Plug\\New\\Words as Moved;\n\n// A class, once.\nclass_alias( Moved::class, __NAMESPACE__ . '\\\\Words' );\n";
+		self::assertTrue( cbuild_calls_alias_only( $alias ) );
+		self::assertTrue( cbuild_calls_alias_only( str_replace( 'class_alias(', '\\class_alias (', $alias ) ), 'written with its namespace and a space' );
+		self::assertFalse( cbuild_calls_alias_only( "<?php\nnamespace Plug;\nfinal class Words {}\n" ), 'a class' );
+		foreach ( array( 'interface', 'trait', 'enum' ) as $kind ) {
+			self::assertFalse( cbuild_calls_alias_only( "<?php\nnamespace Plug;\n{$kind} Words {}\n" ), "an {$kind}" );
+		}
+		self::assertFalse( cbuild_calls_alias_only( "<?php\nnamespace Plug;\nfinal class Words {}\nclass_alias( Words::class, 'Plug\\\\Old' );\n" ), 'a class that also aliases itself is listed as itself' );
+		self::assertFalse( cbuild_calls_alias_only( "<?php\nnamespace Plug;\n\$x = Words::class;\n" ), 'no alias, no class: nothing to skip on that count' );
+	}
+
+	public function test_graph_php_leaves_an_alias_off_the_services_list(): void {
+		$graph = (string) file_get_contents( dirname( __DIR__, 3 ) . '/tools/upgrade/graph.php' );
+		$loop  = (string) strstr( (string) strstr( $graph, "if ( 'services' === \$cbuild_mode )" ), 'cbuild_calls_narrow', true );
+		self::assertStringContainsString( 'cbuild_calls_alias_only(', $loop, 'the services pass skips a file that only aliases a class' );
+	}
+
 	public function test_a_missing_source_or_list_is_refused(): void {
 		$command = 'php ' . escapeshellarg( dirname( __DIR__, 3 ) . '/tools/upgrade/calls.php' ) . ' ' . escapeshellarg( sys_get_temp_dir() . '/cbuild-no-such-release' ) . ' 2>&1';
 		exec( $command, $lines, $code );

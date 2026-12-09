@@ -16,9 +16,12 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRoom;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\SpaceMargin;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\SpaceRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
+use CreativeBranding\SkateboardBuilder\Port\DiskSpace;
 use CreativeBranding\SkateboardBuilder\Port\GraphicDecks;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicImages;
@@ -46,6 +49,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   graphic no order holds, once the new one is kept; where an order holds each, the upload is refused.
  * - **Room on the site:** where the site keeps as many graphics no order holds as the shop allows, one that replaces
  *   none is refused, so the uploads folder can't fill the disk (D-2220).
+ * - **Room on the disk:** where the disk would keep less free space than the shop's margin after the most a graphic may
+ *   take, the upload is refused before anything is written, and the shop told once an hour (D-2493, D-2547).
  * - **Re-encoded** by the image editor at full size into the private folder, under a random token, with a display copy
  *   beside it (D-2297). The uploaded bytes are never kept, and nothing the request sent, its file's name least of all,
  *   reaches a path. A saved file past the shop's byte limit is refused, so the site's count bounds the folder (D-2298).
@@ -57,6 +62,13 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 1.9.0
  */
 final class GraphicUploads {
+
+	/**
+	 * The disk's free space, where the container gives it (D-2547).
+	 *
+	 * @var DiskSpace|null
+	 */
+	private ?DiskSpace $space = null;
 
 	/**
 	 * Constructor.
@@ -78,6 +90,20 @@ final class GraphicUploads {
 	public function __construct( private GraphicStore $store, private GraphicFiles $files, private GraphicImages $images, private GraphicOwners $owners, private GraphicTerms $terms, private GraphicRemoval $removal, private Clock $clock, private Queue $queue, private GraphicDecks $decks, private UploadRate $rate, private Logger $logger ) {}
 
 	/**
+	 * A copy that checks the disk's free space before it writes (1.10.0, D-2493). Called only from the container's
+	 * additions (D-208); one built as 1.9.0 built it checks none (D-2547).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param DiskSpace $space The disk's free space.
+	 */
+	public function withSpace( DiskSpace $space ): self {
+		$copy        = clone $this;
+		$copy->space = $space;
+		return $copy;
+	}
+
+	/**
 	 * Take an uploaded file.
 	 *
 	 * @since 1.9.0
@@ -87,6 +113,7 @@ final class GraphicUploads {
 	 * @param int    $kit   The kit product's ID the shopper is building.
 	 * @param string $who   What the sender is counted as (`RateLimit::who()`).
 	 * @throws GraphicRefused Where it is refused, with the reason's code.
+	 * @throws SpaceRefused Where the disk would keep less than the shop's margin free after it (D-2493).
 	 */
 	public function upload( string $path, int $bytes, int $kit, string $who ): Graphic {
 		if ( ! $this->decks->offered( $kit ) ) {
@@ -114,6 +141,7 @@ final class GraphicUploads {
 			$refused = GraphicRefused::because( UploadRefusal::SiteFull );
 			throw $refused;
 		}
+		$this->roomOnDisk( $limits->bytes );
 		$graphic = $this->kept( $path, $owner->key, $type, $limits->bytes );
 		if ( null === $replaced ) {
 			$this->counted( $graphic, $limits );
@@ -125,6 +153,23 @@ final class GraphicUploads {
 		}
 		$this->purgeQueued();
 		return $graphic;
+	}
+
+	/**
+	 * Whether the disk keeps the shop's margin free after the most a kept graphic's files may take, the byte limit
+	 * (D-2298): where it would not, the shop is told once an hour and the upload refused before anything is written
+	 * (D-2493, D-2547).
+	 *
+	 * @param int $most The most bytes the saved file may have.
+	 * @throws SpaceRefused Where it would not.
+	 */
+	private function roomOnDisk( int $most ): void {
+		if ( null === $this->space || SpaceMargin::of( $this->terms->settings() )->fits( $this->space->free(), $most ) ) {
+			return;
+		}
+		$this->logger->hourly( 'graphic_no_space', Logger::ERROR, 'A shopper\'s graphic was refused: the disk has less free space than the shop keeps.' );
+		$refused = SpaceRefused::now();
+		throw $refused;
 	}
 
 	/**

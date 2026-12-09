@@ -18,18 +18,22 @@ use CreativeBranding\SkateboardBuilder\Admin\Settings\Choices;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Controls;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Refused;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Submission;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\SwitchTermFields;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\TabForm;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\UploadCap;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use CreativeBranding\SkateboardBuilder\Port\ShopDefaults;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use WC_Admin_Settings;
 use WC_Settings_Page;
 
@@ -76,6 +80,14 @@ final class SettingsPage extends WC_Settings_Page {
 	 * @var GraphicTerms|null
 	 */
 	private ?GraphicTerms $graphics = null;
+
+	/**
+	 * Where the shop's defaults for the kits' switches are read (1.10.0, D-2492); null where the page was built without
+	 * it, by the previous release's container during an update.
+	 *
+	 * @var ShopDefaults|null
+	 */
+	private ?ShopDefaults $switches = null;
 
 	/**
 	 * Constructor.
@@ -150,6 +162,30 @@ final class SettingsPage extends WC_Settings_Page {
 		echo Mount::open( $this->form() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Mount escapes the form's description and its summary.
 		parent::output();
 		echo Mount::close(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Two closing tags.
+		$this->kitsOwn();
+	}
+
+	/**
+	 * The kits that set a feature of their own, each linked to its Build tab at the first, under the form with a script
+	 * and without (1.10.0, D-2492): the shop's defaults do not reach those features.
+	 *
+	 * @since 1.10.0
+	 */
+	private function kitsOwn(): void {
+		$kits = $this->switches?->overriding() ?? array();
+		if ( array() === $kits ) {
+			return;
+		}
+		$names = Terms::described();
+		$rows  = array();
+		foreach ( $kits as $kit ) {
+			$rows[] = array(
+				'name' => $kit['name'],
+				'edit' => $kit['edit'] . '#cbuild-kit-settings-' . $kit['own'][0],
+				'own'  => ListWords::joined( array_map( static fn( string $key ): string => $names[ SwitchTermFields::PREFIX . $key ]['label'], $kit['own'] ) ),
+			);
+		}
+		require CBUILD_PATH . 'templates/admin/settings-kits-own.php';
 	}
 
 	/**
@@ -280,7 +316,7 @@ final class SettingsPage extends WC_Settings_Page {
 	 * @return array<string, string>
 	 */
 	private function terms(): array {
-		return ( $this->refused->terms ?? $this->shown( $this->settings->terms() ) ) + $this->graphicsShown();
+		return ( $this->refused->terms ?? $this->shown( $this->settings->terms() ) ) + $this->graphicsShown() + SwitchTermFields::shown( $this->switches?->switches() ?? ShopSwitches::read( get_option( Options::SETTINGS, array() ) ) );
 	}
 
 	/**
@@ -294,6 +330,19 @@ final class SettingsPage extends WC_Settings_Page {
 	 */
 	public function withGraphics( GraphicTerms $graphics ): self {
 		$this->graphics = $graphics;
+		return $this;
+	}
+
+	/**
+	 * This page, reading the shop's defaults for the kits' switches and the kits that set their own (1.10.0, D-2492).
+	 * Called only from the container's additions (D-208), as `withGraphics()`.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param ShopDefaults $switches Where the shop's defaults are read.
+	 */
+	public function withSwitches( ShopDefaults $switches ): self {
+		$this->switches = $switches;
 		return $this;
 	}
 

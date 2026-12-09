@@ -77,11 +77,12 @@ final class Switches {
 			$field = match ( $key ) {
 				// From 1.5.0 the board's view in place of the 3D view's switch (#156, D-690): the 2D picture, the 3D view or
 				// both.
+				// both, or from 1.10.0 the shop's default (D-2492).
 				'board_view'    => Field::of( 'board_view', Cards::name( 'settings.board_view' ), self::boardLabel(), 'text' )
 					->control( 'radio' )
-					->choices( self::boards() )
+					->choices( ShopChoice::choices( 'board_view', self::boards() ) )
 					->help( self::boardHelp() )
-					->value( self::board( $settings )->value )
+					->value( ShopChoice::value( $settings, 'board_view' ) )
 					->at( Cards::IDS . '-settings-board_view' ),
 				default         => self::toggle( $key, $settings ),
 			};
@@ -139,7 +140,8 @@ final class Switches {
 	}
 
 	/**
-	 * A switch's box with no script, which sends 0 unticked, so a form that sends none keeps the kit's.
+	 * A switch with no script: from 1.10.0 a list of the shop's default and the kit's On and Off, which always sends one
+	 * (D-2492).
 	 *
 	 * @param string       $key      The switch's key in the settings.
 	 * @param string       $label    Its label.
@@ -152,11 +154,11 @@ final class Switches {
 			Cards::IDS . '-settings-' . $key,
 			Cards::FIELD . '[settings][' . $key . ']',
 			$label,
-			'checkbox',
-			self::value( $settings, $key ),
+			'select',
+			ShopChoice::value( $settings, $key ),
 			array(
-				'note'     => $note,
-				'unticked' => '0',
+				'options' => ShopChoice::choices( $key ),
+				'note'    => $note,
 			)
 		);
 	}
@@ -174,36 +176,22 @@ final class Switches {
 			Cards::FIELD . '[settings][board_view]',
 			self::boardLabel(),
 			'select',
-			self::board( $settings )->value,
+			ShopChoice::value( $settings, 'board_view' ),
 			array(
-				'options' => self::boards(),
+				'options' => ShopChoice::choices( 'board_view', self::boards() ),
 				'note'    => ListWords::sentences( self::boardHelp(), __( 'To choose its trick buttons and where it opens, choose 3D view or Both under Board view, then save.', 'creative-skateboard-builder' ) ),
 			)
 		);
 	}
 
 	/**
-	 * A switch in the admin kit's form.
+	 * A switch in the admin kit's form: from 1.10.0 the shop's default or the kit's own (D-2492).
 	 *
 	 * @param string       $key      The switch's key in the settings.
 	 * @param array<mixed> $settings The settings document to show.
 	 */
 	private static function toggle( string $key, array $settings ): Field {
-		return Cards::toggle( $key, 'settings.' . $key, self::label( $key ), self::value( $settings, $key ) )->help( self::help( $key ) );
-	}
-
-	/**
-	 * A switch's box: ticked unless the kit turned it off, but for Your own graphic, unticked unless the kit turned it on
-	 * (D-2076).
-	 *
-	 * @param array<mixed> $settings The kit's settings document.
-	 * @param string       $key      The switch.
-	 */
-	private static function value( array $settings, string $key ): string {
-		if ( GraphicSwitch::KEY === $key ) {
-			return GraphicSwitch::on( $settings ) ? '1' : '';
-		}
-		return SwitchBox::value( $settings, $key );
+		return ShopChoice::field( $key, self::label( $key ), $settings )->help( self::help( $key ) );
 	}
 
 	/**
@@ -216,7 +204,7 @@ final class Switches {
 			'guide'      => __( 'At the builder\'s start, offers a few optional questions that lead to suggested builds. Off, the builder starts at its first step with no questions.', 'creative-skateboard-builder' ),
 			'picks'      => __( 'A card whose part a suggested build uses says which, such as "Picked for Street". Off, no card says it.', 'creative-skateboard-builder' ),
 			'ratings'    => __( 'A card whose part has reviews shows its star and score. Off, no card shows them. They are never shown while WooCommerce\'s star ratings are off.', 'creative-skateboard-builder' ),
-			GraphicSwitch::KEY => __( 'A deck whose Part specs take your own graphic lets the shopper upload a JPEG or PNG of their own. A build that holds one can\'t be added to the cart yet. Off until you turn it on.', 'creative-skateboard-builder' ),
+			GraphicSwitch::KEY => __( 'A deck whose Part specs take your own graphic lets the shopper upload a JPEG or PNG of their own. A build that holds one can\'t be added to the cart yet.', 'creative-skateboard-builder' ),
 			default      => self::help( $key ),
 		};
 	}
@@ -231,7 +219,7 @@ final class Switches {
 			'guide'      => /* translators: A field's help, 140 characters at most. */ __( 'A few optional questions at the builder\'s start that lead to suggested builds.', 'creative-skateboard-builder' ),
 			'picks'      => /* translators: A field's help, 140 characters at most. */ __( 'A card whose part a suggested build uses says which, such as "Picked for Street".', 'creative-skateboard-builder' ),
 			'ratings'    => /* translators: A field's help, 140 characters at most. */ __( 'A card whose part has reviews shows its star and score, while WooCommerce\'s star ratings are on.', 'creative-skateboard-builder' ),
-			GraphicSwitch::KEY => /* translators: A field's help, 140 characters at most. */ __( 'A deck that takes one lets the shopper upload a JPEG or PNG of their own. A build with one can\'t be ordered yet. Off by default.', 'creative-skateboard-builder' ),
+			GraphicSwitch::KEY => /* translators: A field's help, 140 characters at most. */ __( 'A deck that takes one lets the shopper upload a JPEG or PNG of their own. A build with one can\'t be ordered yet.', 'creative-skateboard-builder' ),
 			'save_build' => /* translators: A field's help, 140 characters at most. */ __( 'At the review, saves the build to the shopper\'s My builds, or offers a way to sign in. Off, builds saved before stay.', 'creative-skateboard-builder' ),
 			default      => /* translators: A field's help, 140 characters at most. */ __( 'At the review, the build\'s link with Copy link, to share it. Off, a link shared before still opens, and the QR code opens the builder.', 'creative-skateboard-builder' ),
 		};
@@ -257,10 +245,6 @@ final class Switches {
 	 * @return array<string, string>
 	 */
 	private static function boards(): array {
-		return array(
-			BoardView::Flat->value  => __( '2D picture', 'creative-skateboard-builder' ),
-			BoardView::Solid->value => __( '3D view: the board opens in 3D', 'creative-skateboard-builder' ),
-			BoardView::Both->value  => __( 'Both: the 2D picture with View in 3D', 'creative-skateboard-builder' ),
-		);
+		return BoardViews::named();
 	}
 }

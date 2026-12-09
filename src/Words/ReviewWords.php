@@ -131,6 +131,8 @@ final class ReviewWords {
 			PrintOutcome::Failed      => sprintf( __( 'No print file was made for %s: the server couldn\'t read the graphic or write the file. Make it again from the Your own graphic box.', 'creative-skateboard-builder' ), $deck ),
 			/* translators: %s: the deck's name. */
 			PrintOutcome::NoMemory    => sprintf( __( 'No print file was made for %s: the server hasn\'t the memory to make it. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box.', 'creative-skateboard-builder' ), $deck ),
+			/* translators: %s: the deck's name. */
+			PrintOutcome::NoSpace     => sprintf( __( 'No print file was made for %s: the server hasn\'t the free space to keep it. Free some space on the host, ask the host for more, or lower Free space to keep in the settings, then make it again from the Your own graphic box.', 'creative-skateboard-builder' ), $deck ),
 		};
 	}
 

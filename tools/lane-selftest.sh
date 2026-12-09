@@ -22,6 +22,9 @@ export TMPDIR="$work"
 export CBUILD_LOCK_DIR="$work"
 # Run from inside a held lane, as /verify runs it, its own commands would take that lane as theirs already.
 unset CBUILD_LANES_HELD
+# Docker answering with no containers: the real lanes' ports may be held by sites this test has nothing to do with,
+# and the ports' own check is tools/lane-ports-selftest.sh's (D-2600).
+export CBUILD_DOCKER=true
 holders=()
 cleanup() {
 	local p

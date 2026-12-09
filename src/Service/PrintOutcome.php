@@ -49,4 +49,9 @@ enum PrintOutcome: string {
 	 * Not made: GD is the image library and the memory has no room for the file (D-2504).
 	 */
 	case NoMemory = 'no_memory';
+
+	/**
+	 * Not made: the disk would keep less free space than the shop's margin after it (D-2493, D-2550).
+	 */
+	case NoSpace = 'no_space';
 }

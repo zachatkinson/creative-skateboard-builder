@@ -10,8 +10,10 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
+use CreativeBranding\SkateboardBuilder\Support\Options;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -20,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Gives the documents a kit's tab shows where the kit has none stored: the seven parts of a complete, the rules as
  * seeded, no presets, assembly as the shop's settings have it for a new kit, and the 3D view on where the kit is new
- * (D-476; the cohesion review's C-91, D-1227).
+ * (D-476; the cohesion review's C-91, D-1227); from 1.10.0 every switch following the shop's defaults (D-2492).
  *
  * @since 1.7.0 From 0.4.0 to 1.6.0, in `BuildTab` and `Slots`.
  */
@@ -40,11 +42,9 @@ final class Fresh {
 		return match ( true ) {
 			Codes::RULES === $name    => RuleSettings::DEFAULTS,
 			Codes::ASSEMBLY === $name => $assembly,
-			// On for new kits, Zach said on 26 Nov (D-476).
-			Codes::SETTINGS === $name && $unsaved => array(
-				'schema_version' => 1,
-				'view_3d'        => true,
-			),
+			// On for new kits, Zach said on 26 Nov (D-476); from 1.10.0 every switch follows the shop's defaults, the 3D
+			// view's both and Your own graphic on unless the shop sets them otherwise (D-2492, D-2495).
+			Codes::SETTINGS === $name && $unsaved => ShopSwitches::read( get_option( Options::SETTINGS, array() ) )->fresh(),
 			in_array( $name, array( Codes::PICTURE, Codes::LAYOUT, Codes::SETTINGS ), true ) => array( 'schema_version' => 1 ),
 			Codes::SLOTS === $name    => self::slots(),
 			default                   => array(),

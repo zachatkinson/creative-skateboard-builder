@@ -93,8 +93,8 @@ final class Submission {
 		$terms = array();
 		foreach ( Terms::described() as $name => $term ) {
 			// A graphics' setting not sent keeps the shop's (1.9.0, D-2112): a form drawn before it, as 1.8.0's, has none.
-			// Their printing's settings too (1.10.0, D-2200).
-			if ( ( isset( GraphicSettings::RANGES[ $name ] ) || in_array( $name, PrintSettings::keys(), true ) ) && ! array_key_exists( $name, $typed ) ) {
+			// So does a kit switch's default (1.10.0, D-2492), and their printing's settings (1.10.0, D-2200).
+			if ( ( isset( GraphicSettings::RANGES[ $name ] ) || str_starts_with( $name, SwitchTermFields::PREFIX ) || in_array( $name, PrintSettings::keys(), true ) ) && ! array_key_exists( $name, $typed ) ) {
 				continue;
 			}
 			$value          = $typed[ $name ] ?? '';

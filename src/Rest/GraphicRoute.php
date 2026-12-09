@@ -13,6 +13,7 @@ use Closure;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\SpaceRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Time\Moment;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
@@ -23,6 +24,7 @@ use CreativeBranding\SkateboardBuilder\Service\RateLimit;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\SentFile;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
+use CreativeBranding\SkateboardBuilder\Words\SpaceWords;
 use WP_Error;
 use WP_HTTP_Response;
 use WP_REST_Request;
@@ -158,6 +160,10 @@ final class GraphicRoute implements Hookable {
 			$graphic = ( $this->uploads )()->upload( $path, $bytes, Cast::int( $request['kit'] ), Sender::who( $limit->header(), Cast::str( $request->get_header( $limit->header() ) ) ) );
 		} catch ( GraphicRefused $refused ) {
 			return self::refusal( $refused, ( $this->terms )() );
+		} catch ( SpaceRefused ) {
+			// The disk would keep less than the shop's margin: HTTP's 507 Insufficient Storage (RFC 4918, 11.5;
+			// D-2493, D-2547).
+			return LimitAnswer::refusal( SpaceRefused::CODE, SpaceWords::refused(), 507, 0 );
 		}
 		return new WP_REST_Response( self::details( $graphic ), 201 );
 	}

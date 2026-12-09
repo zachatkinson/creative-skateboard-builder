@@ -177,7 +177,7 @@ final class ContainerTest extends TestCase {
 		foreach ( $ids as $id ) {
 			self::assertInstanceOf( $lists['bindings'][ $id ] ?? $id, ( new Container() )->get( $id ), $id );
 		}
-		self::assertSame( array( 66, 56, 47 ), array( count( $lists['bindings'] ), count( $lists['factories'] ), count( $lists['hookableClasses'] ) ), 'the lists as 1.6.0 had them, the abilities\' limit, the commands, the price context (D-1119), the shopper\'s session (D-1128) and the images by many names, the erasure marks, the picture failure, the renditions\' batches (D-1352), the stored sessions (D-1769) and the parts\' rows by their age (D-1773), the parts\' names (D-1736), the kits\' cache (D-1823), the parts\' colours (D-1953), the wheel packs\' faces (D-1954), the Store API cart\'s check (D-2007), the bushings\' colours (D-2011) and the shoppers\' graphics\' six ports, route, post type and privacy tools (D-2105), and the editor\'s two ports, placement route, view, plain form and cart hold (D-2150, D-2154 to D-2156) and PHP\'s record of uploads (D-2230), and the graphics\' memory note in Site Health (D-2238), and the routes\' one no-store filter (D-2287), A3\'s printing settings (D-2200), and A3\'s graphic holds, reviews and print images, proof view, order line hooks, review box, actions and hooks and print job (D-2203 to D-2207), and the graphic\'s emails\' hooks (D-2510) aside' );
+		self::assertSame( array( 68, 57, 47 ), array( count( $lists['bindings'] ), count( $lists['factories'] ), count( $lists['hookableClasses'] ) ), 'the lists as 1.6.0 had them, the abilities\' limit, the commands, the price context (D-1119), the shopper\'s session (D-1128) and the images by many names, the erasure marks, the picture failure, the renditions\' batches (D-1352), the stored sessions (D-1769) and the parts\' rows by their age (D-1773), the parts\' names (D-1736), the kits\' cache (D-1823), the parts\' colours (D-1953), the wheel packs\' faces (D-1954), the Store API cart\'s check (D-2007), the bushings\' colours (D-2011) and the shoppers\' graphics\' six ports, route, post type and privacy tools (D-2105), and the editor\'s two ports, placement route, view, plain form and cart hold (D-2150, D-2154 to D-2156) and PHP\'s record of uploads (D-2230), and the graphics\' memory note in Site Health (D-2238), and the routes\' one no-store filter (D-2287), A3\'s printing settings (D-2200), and A3\'s graphic holds, reviews and print images, proof view, order line hooks, review box, actions and hooks and print job (D-2203 to D-2207), the shop\'s defaults for the kits\' switches (D-2492), and the disk\'s free space and its note in Site Health, built when Site Health runs (D-2547, D-2549), and the graphic\'s emails\' hooks (D-2510) aside' );
 	}
 
 	// S12-8, D-1113: every request built the migration runner, its registry and the nine migrations to learn that the
@@ -196,6 +196,8 @@ final class ContainerTest extends TestCase {
 		$built = count( (array) ( new \ReflectionProperty( Container::class, 'instances' ) )->getValue( $container ) );
 		$container->get( \CreativeBranding\SkateboardBuilder\Port\Kits::class );
 		self::assertSame( $kept, $lists->getValue( $container ), 'the same closures, kept' );
+		// D-2549: the free space's note is built only when Site Health asks for its tests or its Info tab.
+		self::assertFalse( $container->has( \CreativeBranding\SkateboardBuilder\Health\SpaceHealth::class ), 'no SpaceHealth at boot' );
 		self::assertLessThanOrEqual( 56, $built, 'what every scope\'s hookables build at boot: one more in 1.8.0, the Store API cart\'s check (D-2007), eight in 1.9.0, the shoppers\' graphics\' hookables, the editor\'s placement route, plain form and cart hold, the graphics\' memory note in Site Health and the routes\' one no-store filter, and four in 1.10.0, the deck\'s order line, the review box\'s hooks, the print file\'s job and the emails\' hooks, whose services wait for their first ask (D-2105, D-2150, D-2155, D-2156, D-2238, D-2287, D-2205 to D-2207, D-2510)' );
 	}
 
@@ -222,7 +224,7 @@ final class ContainerTest extends TestCase {
 	public function test_the_registry_is_built_from_its_classes(): void {
 		$registry = ( new Container() )->get( MigrationRegistry::class );
 		$keys     = $registry->keys();
-		self::assertSame( array( 'schema_1', 'noop_1', 'spec_tables_1', 'schema_2', 'reserved_slot_keys_1', 'spec_tables_2', 'layer_renditions_1', 'schema_3', 'layer_renditions_2', 'schema_4', 'upkeep_1', 'schema_5' ), $keys );
+		self::assertSame( array( 'schema_1', 'noop_1', 'spec_tables_1', 'schema_2', 'reserved_slot_keys_1', 'spec_tables_2', 'layer_renditions_1', 'schema_3', 'layer_renditions_2', 'schema_4', 'upkeep_1', 'schema_5', 'kit_switches_1' ), $keys );
 	}
 
 	public function test_an_unknown_service_throws(): void {
