@@ -32,6 +32,7 @@ You audit Creative Skateboard Builder against the twelve dimensions in `docs/AUD
      - a job that can't resume;
      - a missing changelog entry for an API change;
      - a deprecated WordPress or WooCommerce function in use.
+     - a check on an exact class name, a list of known class names or `get_class() ===` where another plugin may put a subclass or replacement in its place (an image editor, a mailer, a gateway), and a test that adds a replacement beside the original instead of in its place (#294, D-2773).
    - **Accessibility:** a control without a distinct name, focus lost after a change, an announcement missing or repeated, motion without a reduced-motion path, a target under 24 px, the phone bar over the focused control.
    - **Internationalisation:** English in the domain, a concatenated sentence, a number or unit not formatted for the locale.
    - **SEO:** a builder state reachable by a link without `rel="nofollow"`; a state page without `noindex` or the canonical; the kit in a sitemap or carrying product markup.

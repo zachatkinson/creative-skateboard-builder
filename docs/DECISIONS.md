@@ -1068,6 +1068,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2499 · CLAUDE.md names fast-check among the TypeScript checks · 2026-12-09](#d-2499--claudemd-names-fast-check-among-the-typescript-checks--2026-12-09)
 - [D-2770 · A shop that sells no shopper's graphic sees its settings folded and no graphics checks in Site Health · 2026-12-09](#d-2770--a-shop-that-sells-no-shoppers-graphic-sees-its-settings-folded-and-no-graphics-checks-in-site-health--2026-12-09)
 - [D-2771 · A custom deck sold alone is a kit, walked and fixed in M20 · 2026-12-09](#d-2771--a-custom-deck-sold-alone-is-a-kit-walked-and-fixed-in-m20--2026-12-09)
+- [D-2773 · The audit checks the plugin against replacements of what WordPress and WooCommerce provide · 2026-12-09](#d-2773--the-audit-checks-the-plugin-against-replacements-of-what-wordpress-and-woocommerce-provide--2026-12-09)
 - [D-2500 · A3 merged onto 1.9.0: the members fixture from v1.9.0, the printing's keys on a list of their own, and 1.10.0's accessibility and benchmark sections opened · 2026-12-09](#d-2500--a3-merged-onto-190-the-members-fixture-from-v190-the-printings-keys-on-a-list-of-their-own-and-1100s-accessibility-and-benchmark-sections-opened--2026-12-09)
 - [D-2501 · A build sent with a deck that takes no graphic goes to the cart without one, as 1.9.0 holds nothing there · 2026-12-09](#d-2501--a-build-sent-with-a-deck-that-takes-no-graphic-goes-to-the-cart-without-one-as-190-holds-nothing-there--2026-12-09)
 - [D-2502 · The review's deck line and My builds show the shopper's graphic, not the deck's photo · 2026-12-09](#d-2502--the-reviews-deck-line-and-my-builds-show-the-shoppers-graphic-not-the-decks-photo--2026-12-09)
@@ -22124,6 +22125,14 @@ Zach chose on 9 December 2026 (AskUserQuestion): "Scale by runner (Recommended)"
 **Context.** Zach asked how a shopper who wants only a custom deck, not a complete board, is served, 9 December 2026. A kit already says which slots are required (SPEC "Adds a kit product type"). A kit with a deck slot alone, or with the deck required and the rest optional, sells a deck by itself, and a deck-alone build is covered in the picture, the state, the workshop's words and the fit engine. Nothing had taken the custom-deck flow through such a kit end to end.
 
 **Decision.** M20's walkthrough and its fixture take both kit shapes through upload, proof, cart, order, the emails, the workshop's notes, the 3D view and AR. Anything that assumes a complete board (assembly offered or charged, words such as "complete" or "your board" where only a deck is sold, a view drawn for a board) is a finding, fixed in M20 with a test. The readme and the settings' help get a short recipe for selling custom decks alone. Zach approved it as best practice.
+
+**Status:** Accepted.
+
+### D-2773 · The audit checks the plugin against replacements of what WordPress and WooCommerce provide · 2026-12-09
+
+**Context.** Cowork's 1.9.0 review found #294: every upload was refused on the demo, because its Interim Fixes for WP Core plugin puts a subclass of `WP_Image_Editor_GD` in `wp_image_editors`, and `GraphicEditorList::kept()` kept only WordPress's exact class names. 1.9.0's release audit scored Upgrades and compatibility 9 after fixes and missed it: AUDIT.md's platform list named themes, caches and the agency's plugins, but not a plugin that replaces a core class, and `GraphicEditorsTest` put an editor beside WordPress's, never in its place.
+
+**Decision.** AUDIT.md's dimension 10 lists plugins that swap in their own image editor, mailer, gateway, `wp_mail`, object cache or page cache. Wherever the plugin checks a class, it accepts the subclass or maps it, and a test puts the replacement in the original's place. The auditor's brief hunts for exact class-name checks and for replacement tests that only add beside the original. 1.10.0's release audit is the first to apply it.
 
 **Status:** Accepted.
 
