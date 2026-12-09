@@ -128,8 +128,10 @@ final class GraphicPurge {
 		$deleted = 0;
 		$kept    = 0;
 		$held    = $this->held( $page );
+		// An order that ended where its status change never reached the plugin lets go all the same (A-5, D-2690).
+		$ended = EndedOrders::of( $this->orders, array_keys( $held ) );
 		foreach ( $page->graphics as $graphic ) {
-			if ( ( new GraphicKept( $retention, $graphic->uploaded, $graphic->released, self::orders( $graphic ) ) )->due( $held, $now ) && $this->removal->remove( $graphic ) ) {
+			if ( self::kept( $retention, $graphic, $ended )->due( $held, $now ) && $this->removal->remove( $graphic ) ) {
 				++$deleted;
 				continue;
 			}
@@ -143,6 +145,27 @@ final class GraphicPurge {
 			++$kept;
 		}
 		return array( $deleted, $kept );
+	}
+
+	/**
+	 * When a graphic goes, its orders that ended let go of it from when each was last changed (A4's audit, A-5,
+	 * D-2690).
+	 *
+	 * @param GraphicRetention              $retention The shop's retention.
+	 * @param Graphic                       $graphic   The graphic.
+	 * @param array<int, DateTimeImmutable> $ended     The page's orders that ended, each with when it was last changed.
+	 */
+	private static function kept( GraphicRetention $retention, Graphic $graphic, array $ended ): GraphicKept {
+		$orders   = array();
+		$released = $graphic->released;
+		foreach ( self::orders( $graphic ) as $order ) {
+			if ( ! isset( $ended[ $order ] ) ) {
+				$orders[] = $order;
+				continue;
+			}
+			$released = null === $released ? $ended[ $order ] : max( $released, $ended[ $order ] );
+		}
+		return new GraphicKept( $retention, $graphic->uploaded, $released, $orders );
 	}
 
 	/**

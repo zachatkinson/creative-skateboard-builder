@@ -22,6 +22,7 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicPrints;
 use CreativeBranding\SkateboardBuilder\Port\GraphicImages;
 use CreativeBranding\SkateboardBuilder\Port\GraphicNotKept;
+use CreativeBranding\SkateboardBuilder\Port\GraphicOrderEnds;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOrders;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOwners;
 use CreativeBranding\SkateboardBuilder\Port\GraphicPage;
@@ -34,7 +35,7 @@ use DateTimeImmutable;
  * Every graphic port in one object, so a test reads one state: the records by token, the files by name, the header
  * and the saved size the image editor answers, who is asking, the orders' completion and the settings.
  */
-final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicPrints, GraphicImages, GraphicOwners, GraphicOrders, GraphicTerms, GraphicDecks {
+final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicPrints, GraphicImages, GraphicOwners, GraphicOrders, GraphicOrderEnds, GraphicTerms, GraphicDecks {
 
 	/**
 	 * The pixels GD's memory has room for, or null for none held (D-2238).
@@ -142,6 +143,13 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicPrint
 	 * @var array<int, DateTimeImmutable|null>
 	 */
 	public array $orders = array();
+
+	/**
+	 * The orders that ended, cancelled, failed or refunded, with when each was last changed (D-2690).
+	 *
+	 * @var array<int, DateTimeImmutable>
+	 */
+	public array $ended = array();
 
 	/**
 	 * Each ask for orders, by the IDs asked (COH-14, D-2289).
@@ -320,6 +328,10 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicPrint
 
 	public function isStaff(): bool {
 		return $this->staff;
+	}
+
+	public function ended( array $orders ): array {
+		return array_intersect_key( $this->ended, array_flip( $orders ) );
 	}
 
 	public function held( array $orders ): array {
