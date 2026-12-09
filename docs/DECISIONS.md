@@ -1537,6 +1537,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2709 · An image editor's throw is said by its class, never its message, in a shopper's graphic's log line · 2026-12-09](#d-2709--an-image-editors-throw-is-said-by-its-class-never-its-message-in-a-shoppers-graphics-log-line--2026-12-09)
 - [D-2710 · The graphics' folder refuses to write a name with a path in it · 2026-12-09](#d-2710--the-graphics-folder-refuses-to-write-a-name-with-a-path-in-it--2026-12-09)
 - [D-2711 · A graphic's read is held to its sandboxing Content-Security-Policy, at either size · 2026-12-09](#d-2711--a-graphics-read-is-held-to-its-sandboxing-content-security-policy-at-either-size--2026-12-09)
+- [D-2712 · SECURITY.md's 1.10.0 walk names a test for each claim, and its stale lines are corrected · 2026-12-09](#d-2712--securitymds-1100-walk-names-a-test-for-each-claim-and-its-stale-lines-are-corrected--2026-12-09)
 - [D-2720 · The landing's last step removes each lane's worktree once its work is on the pushed milestone branch · 2026-12-09](#d-2720--the-landings-last-step-removes-each-lanes-worktree-once-its-work-is-on-the-pushed-milestone-branch--2026-12-09)
 - [D-2721 · After the tag, tools/release-tidy.sh puts the main checkout on main and removes the worktrees the tag holds · 2026-12-09](#d-2721--after-the-tag-toolsrelease-tidysh-puts-the-main-checkout-on-main-and-removes-the-worktrees-the-tag-holds--2026-12-09)
 - [D-2722 · tools/tidy.sh --report lists what has built up, and deletes nothing · 2026-12-09](#d-2722--toolstidysh---report-lists-what-has-built-up-and-deletes-nothing--2026-12-09)
@@ -23248,5 +23249,21 @@ This amends D-2102: on nginx a file is found only by its stored name, which is m
 **Decision.** No code change. The header is asserted beside the others in the owner and staff read test, and on the display copy's read with `nosniff`.
 
 **Tests.** `GraphicRouteTest::test_its_owner_and_staff_read_it_and_anyone_else_is_told_it_is_not_there`. The header was there, so there is no red before. Break: the header taken out went red at GraphicRouteTest.php:274, "Failed asserting that null is identical to 'default-src 'none'; sandbox'".
+
+**Status:** Accepted.
+
+### D-2712 · SECURITY.md's 1.10.0 walk names a test for each claim, and its stale lines are corrected · 2026-12-09
+
+**Context.** A4's item 1. The coordinator asked for a walk through SECURITY.md that names a test for every 1.10.0 claim. Several 1.10.0 lines no longer held after this lane's changes: A02 said no key was added, but `cbuild_graphic_name_key` (D-2700) and its mark (D-2705) are. A09 said no log line was added, but `graphic_name_key_changed` and `graphic_no_space` are. A06 said no development dependency was added, but fast-check 4.11.0 is. A05 said CMYK stays off, but the print file is sRGB alone (D-2503). A01's claim that a decision is taken only on a line the order holds had no test, and WooCommerce's `WC_Abstract_Order::get_item()` loads a line by its ID alone (includes/abstracts/abstract-wc-order.php:1463 to 1466 in WooCommerce 11.3.1), so only `WooGraphicReviews::item()`'s `get_order_id()` check holds it.
+
+**Decision.**
+
+- Each 1.10.0 line names its tests, or the gate that holds it (gates 1, 5 and 17).
+- A02, A05, A06 and A09 are rewritten to say what 1.10.0 adds.
+- A08 is A4's F1 and F7 (D-2708).
+- A new test holds the line check: staff post a decision for their order naming another order's line, with the nonce made for that pair. The other order's line stays pending, and no approval fires for it.
+- The download's 403 for a customer and for another line's nonce, and its headers, were already tested (D-2695). The walk names those tests rather than adding new ones.
+
+**Tests.** `GraphicReviewTest::test_a_decision_on_a_line_another_order_holds_is_not_taken`. The check is already there, so there is no red before. The line is guarded twice: `GraphicApproval` looks a line up only among `lines( $order )`, and `WooGraphicReviews::item()` checks `get_order_id()` on a write. Breaks: the lookup made by the item's own order (`wc_get_order_id_by_order_item_id()`), as one by ID alone would be, went red at GraphicReviewTest.php:460 ("one approval, on the order's own line", 2 against 1). With `item()`'s check also gone, it went red at :459 ("the other order's line waits"). `item()`'s check alone taken out stays green, as the lookup still holds.
 
 **Status:** Accepted.
