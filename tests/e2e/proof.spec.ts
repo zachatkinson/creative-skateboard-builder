@@ -168,12 +168,19 @@ test.describe( 'the approval on the order', () => {
 		await box.scrollIntoViewIfNeeded();
 		await shot( page, 'approval', info.project.name );
 		await axe( page, 'the Your own graphic box', '#cbuild-graphic-review' );
-		// Each line's buttons are named with its deck (A4's audit, F11, D-2695).
-		await box
-			.getByRole( 'button', {
-				name: /^(Approve for print|Approuver pour l’impression) \S.*$/,
-			} )
-			.click();
+		// Each line's buttons are named with its deck (A4's audit, F11, D-2695). The click posts the form and the
+		// order's screen comes back with the notice: the test waits for that page to load, however slowly a runner
+		// draws it, not for a fixed time (#311, D-2701).
+		await Promise.all( [
+			page.waitForURL( /cbuild_graphic_said=approve/, {
+				waitUntil: 'load',
+			} ),
+			box
+				.getByRole( 'button', {
+					name: /^(Approve for print|Approuver pour l’impression) \S.*$/,
+				} )
+				.click(),
+		] );
 		const said = page.locator( '#cbuild-graphic-said' );
 		await expect( said ).toContainText(
 			/Approved\. The print file is being made|Approuvée\. Le fichier/
