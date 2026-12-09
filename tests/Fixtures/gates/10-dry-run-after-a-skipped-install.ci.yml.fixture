@@ -1,0 +1,18 @@
+name: CI
+on:
+  pull_request:
+jobs:
+  mutation:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+      - name: Infection
+        run: composer infection
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - name: Release dry run (zip, SBOMs, manifest)
+        if: ${{ !cancelled() }}
+        run: bash tools/release-dry-run.sh

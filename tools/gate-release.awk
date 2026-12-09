@@ -1,4 +1,5 @@
-# Gates 9 and 10 on .github/workflows/release.yml (tools/gates.sh; D-043, D-048).
+# Gate 9 on .github/workflows/release.yml, gate 10 on it and on ci.yml (tools/gates.sh; D-043, D-048, D-2465). The
+# workflow's file name comes in as `workflow`.
 #
 # Gate 9. A job that holds a secret runs gh and nothing of the repository's or of any package. It is an allow-list:
 # such a job may use actions/download-artifact and no other action, may not name a shell, and every command its
@@ -6,7 +7,11 @@
 # workflow-level env) reaches every job, so it fails too.
 #
 # Gate 10. The job that runs tools/release-dry-run.sh installs Composer's and npm's packages first, as the CI job
-# that runs the same script does: the script loads the plugin's autoloader.
+# that runs the same script does: the script loads the plugin's autoloader. And where the dry run runs whatever an
+# earlier step did (`!cancelled()` or `always()`), every install runs then too: it comes before any step that can fail,
+# or carries such a condition of its own. CI's mutation job set up Node and ran `npm ci` after Infection, so Infection's
+# failure skipped them and the dry run met no wp-scripts ("could not determine executable to run"; CI run
+# 48201528527, D-2465).
 #
 # Portable awk (BWK awk on macOS, mawk and gawk on Linux): no gawk extensions.
 
@@ -108,9 +113,12 @@ function start_script() {
 }
 
 /^  [A-Za-z0-9_-]+:[[:space:]]*(#.*)?$/ {
+	finish_step()
 	job = $1
 	sub( /:.*$/, "", job )
-	inrun = 0
+	inrun     = 0
+	insteps   = 0
+	stepindent = -1
 	next
 }
 
@@ -126,11 +134,34 @@ job == "" { next }
 	if ( inrun && indent_of( $0 ) > runindent ) {
 		scan( $0 )
 		if ( $0 ~ /secrets[.\[]/ ) secret[job] = 1
-		if ( $0 ~ /^[[:space:]]*npm ci[[:space:]]*$/ ) npm[job] = 1
-		if ( $0 ~ /release-dry-run\.sh/ ) dryrun( job )
+		if ( $0 ~ /^[[:space:]]*npm ci[[:space:]]*$/ ) { npm[job] = 1; kind( "install" ) }
+		if ( $0 ~ /release-dry-run\.sh/ ) { dryrun( job ); kind( "dry" ) }
 		next
 	}
 	inrun = 0
+
+	# The job's steps, one at a time, for gate 10's order.
+	if ( $0 ~ /^[[:space:]]*steps:[[:space:]]*(#.*)?$/ ) { insteps = 1; stepindent = -1; next }
+	if ( insteps && $0 ~ /^[[:space:]]*-[[:space:]]/ && ( stepindent < 0 || indent_of( $0 ) == stepindent ) ) {
+		finish_step()
+		stepindent = indent_of( $0 )
+		instep  = 1
+		stepkind = ""
+		stepif   = ""
+		stepline = FNR
+		steptext = $0
+		sub( /^[[:space:]]*-[[:space:]]*/, "", steptext )
+	}
+	if ( instep && $0 ~ /^[[:space:]]*(-[[:space:]]+)?if:/ && indent_of( $0 ) <= stepindent + 2 ) stepif = $0
+	if ( instep && $0 ~ /^[[:space:]]*(-[[:space:]]+)?name:/ && indent_of( $0 ) <= stepindent + 2 ) {
+		steptext = $0
+		sub( /^[[:space:]]*(-[[:space:]]+)?/, "", steptext )
+	}
+	if ( $0 ~ /uses:[[:space:]]*(actions\/checkout|shivammathur\/setup-php)@/ ) kind( "setup" )
+	else if ( $0 ~ /uses:[[:space:]]*(ramsey\/composer-install|actions\/setup-node)@/ ) kind( "install" )
+	else if ( $0 ~ /run:[[:space:]]*npm ci[[:space:]]*$/ ) kind( "install" )
+	else if ( $0 ~ /release-dry-run\.sh/ ) kind( "dry" )
+	else if ( $0 ~ /^[[:space:]]*(-[[:space:]]+)?(uses|run):/ ) kind( "work" )
 
 	if ( $0 ~ /secrets[.\[]/ ) secret[job] = 1
 	if ( $0 ~ /uses:/ && $0 !~ /uses:[[:space:]]*actions\/download-artifact@/ ) bad[job] = bad[job] "\n  " $0
@@ -158,8 +189,30 @@ function dryrun( j ) {
 	if ( ! composer[j] || ! npm[j] ) ten = ten "\n  job " j
 }
 
+# What the step at hand does: the dry run over an install, an install over anything else, and anything but the
+# checkout and PHP's setup is a step that can fail.
+function kind( k ) {
+	if ( ! instep || stepkind == "dry" ) return
+	if ( k == "dry" || k == "install" ) { if ( stepkind != "dry" ) stepkind = k; return }
+	if ( stepkind == "" ) stepkind = k
+}
+
+function finish_step(    always ) {
+	if ( ! instep ) return
+	instep = 0
+	always = stepif ~ /(cancelled|always|failure)\(\)/
+	if ( stepkind == "install" && failing[job] && ! always ) late[job] = late[job] "\n  job " job ", line " stepline ": " steptext
+	if ( stepkind == "dry" && always && late[job] != "" ) unguarded = unguarded late[job]
+	if ( stepkind == "work" || stepkind == "dry" ) failing[job] = 1
+}
+
 END {
-	if ( outside != "" ) print "Gate 9: a secret is named outside a job of release.yml, where every job can read it:" outside
-	for ( j in secret ) if ( bad[j] != "" ) print "Gate 9: job " j " of release.yml holds a secret and runs more than gh:" bad[j]
-	if ( ten != "" ) print "Gate 10: release.yml runs tools/release-dry-run.sh without installing Composer's and npm's packages first:" ten
+	finish_step()
+	if ( workflow == "" ) workflow = "release.yml"
+	if ( workflow == "release.yml" ) {
+		if ( outside != "" ) print "Gate 9: a secret is named outside a job of release.yml, where every job can read it:" outside
+		for ( j in secret ) if ( bad[j] != "" ) print "Gate 9: job " j " of release.yml holds a secret and runs more than gh:" bad[j]
+	}
+	if ( ten != "" ) print "Gate 10: " workflow " runs tools/release-dry-run.sh without installing Composer's and npm's packages first:" ten
+	if ( unguarded != "" ) print "Gate 10: " workflow " runs tools/release-dry-run.sh whatever an earlier step did, but installs after a step that can fail without the same condition, so a failure skips the install and the dry run meets a missing tool:" unguarded
 }
