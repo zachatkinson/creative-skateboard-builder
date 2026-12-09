@@ -136,12 +136,8 @@ final class GraphicUploads {
 		// No header to read where no file came, empty or refused by PHP for its size (D-2222).
 		$type     = $limits->accepted( $bytes, '' !== $path && $bytes > 0 ? $this->images->header( $path ) : GraphicHeader::none() );
 		$replaced = GraphicRoom::replaced( $this->store->ofOwner( $owner->key ), $limits->count );
-		if ( null === $replaced && $limits->siteFull( $this->store->unordered() ) ) {
-			// The job that empties a full site, in case a deactivation cancelled it, so it is never held full for good
-			// (UPD-1, D-2274).
-			$this->purgeQueued();
-			$refused = GraphicRefused::because( UploadRefusal::SiteFull );
-			throw $refused;
+		if ( null === $replaced ) {
+			$this->roomOnSite( $limits );
 		}
 		$this->roomOnDisk( $limits->bytes );
 		$graphic = $this->kept( $path, $owner->key, $type, $limits->bytes );
@@ -247,11 +243,50 @@ final class GraphicUploads {
 	 * @throws GraphicRefused Where the site is past its count.
 	 */
 	private function counted( Graphic $graphic, UploadLimits $limits ): void {
-		if ( $limits->pastSite( $this->store->unordered() ) ) {
+		$held = $this->store->unordered();
+		if ( $limits->pastSite( $held ) ) {
 			$this->removal->remove( $graphic );
-			$refused = GraphicRefused::because( UploadRefusal::SiteFull );
-			throw $refused;
+			$this->siteFull( $held, $limits );
 		}
+	}
+
+	/**
+	 * Whether the site has room for a graphic that replaces none of the shopper's own: where it keeps as many as it may,
+	 * the upload is refused before anything is decoded.
+	 *
+	 * @param UploadLimits $limits The shop's limits.
+	 * @throws GraphicRefused Where the site is full.
+	 */
+	private function roomOnSite( UploadLimits $limits ): void {
+		$held = $this->store->unordered();
+		if ( $limits->siteFull( $held ) ) {
+			// The job that empties a full site, in case a deactivation cancelled it, so it is never held full for good
+			// (UPD-1, D-2274).
+			$this->purgeQueued();
+			$this->siteFull( $held, $limits );
+		}
+	}
+
+	/**
+	 * A full site's refusal, said for the shop once an hour with the count and the limit, so it isn't only the shopper
+	 * who learns of it (Cowork's 1.9.0 review, #297, D-2732).
+	 *
+	 * @param int          $held   How many graphics no order holds the site keeps.
+	 * @param UploadLimits $limits The shop's limits.
+	 * @throws GraphicRefused Always.
+	 */
+	private function siteFull( int $held, UploadLimits $limits ): never {
+		$this->logger->hourly(
+			'graphic_site_full',
+			Logger::ERROR,
+			'A shopper\'s graphic was refused: the site keeps as many graphics no order holds as Graphics the site keeps allows.',
+			array(
+				'held'  => $held,
+				'limit' => $limits->site,
+			)
+		);
+		$refused = GraphicRefused::because( UploadRefusal::SiteFull );
+		throw $refused;
 	}
 
 	/**

@@ -373,6 +373,7 @@ final class GraphicUploadsTest extends TestCase {
 			self::assertSame( UploadRefusal::SiteFull, $refused->reason );
 		}
 		self::assertSame( 10, $this->graphics->unordered(), 'the other request\'s is kept, and this one is not' );
+		self::assertSame( array( array( 'level' => Logger::ERROR, 'message' => 'A shopper\'s graphic was refused: the site keeps as many graphics no order holds as Graphics the site keeps allows.', 'context' => array( 'held' => 11, 'limit' => 10 ) ) ), $this->logger->lines, 'said where the count passes it as the upload is counted again (#297, D-2732)' );
 		self::assertSame( array(), $this->graphics->files, 'with its files' );
 	}
 
@@ -439,7 +440,19 @@ final class GraphicUploadsTest extends TestCase {
 		// A deactivation cancelled the job.
 		$this->queue->recurring = array();
 		$this->queue->pending   = array();
+		$this->logger->lines = array();
 		$this->refused( UploadRefusal::SiteFull, 10, self::KIT, 'who10' );
+		// Cowork's 1.9.0 review, #297 (D-2732): the shop is told, once an hour, with the count and the limit.
+		$full = array(
+			'level'   => Logger::ERROR,
+			'message' => 'A shopper\'s graphic was refused: the site keeps as many graphics no order holds as Graphics the site keeps allows.',
+			'context' => array(
+				'held'  => 10,
+				'limit' => 10,
+			),
+		);
+		self::assertSame( array( $full ), $this->logger->lines );
+		self::assertTrue( $this->logger->keys['graphic_site_full'] ?? false, 'once an hour' );
 		self::assertSame( array( GraphicJobs::PURGE => array( $this->clock->timestamp() + 86400, 86400 ) ), $this->queue->recurring, 'the job that empties it, which a deactivation may have cancelled (UPD-1, D-2274)' );
 		self::assertCount( 11, $this->graphics->records );
 		self::assertCount( 10, $this->graphics->encoded, 'nothing more is decoded' );

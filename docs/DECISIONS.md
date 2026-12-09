@@ -1527,6 +1527,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2730 · An image editor that extends WordPress's GD or Imagick editor stands for it, for the upload, GD's room and the print file (#294) · 2026-12-09](#d-2730--an-image-editor-that-extends-wordpresss-gd-or-imagick-editor-stands-for-it-for-the-upload-gds-room-and-the-print-file-294--2026-12-09)
 - [D-2731 · Where no image editor saves a type, the shopper is told the shop can't take the graphic, and Site Health and the Build tab say so (#294) · 2026-12-09](#d-2731--where-no-image-editor-saves-a-type-the-shopper-is-told-the-shop-cant-take-the-graphic-and-site-health-and-the-build-tab-say-so-294--2026-12-09)
 - [D-2772 · With no source naming Ubuntu's archive, apt-mirror.sh writes Ubuntu's own sources · 2026-12-09](#d-2772--with-no-source-naming-ubuntus-archive-apt-mirrorsh-writes-ubuntus-own-sources--2026-12-09)
+- [D-2732 · A full site of shoppers' graphics is told to the shop in the log, in Site Health before and at the limit, and on the settings card (#297) · 2026-12-09](#d-2732--a-full-site-of-shoppers-graphics-is-told-to-the-shop-in-the-log-in-site-health-before-and-at-the-limit-and-on-the-settings-card-297--2026-12-09)
 
 ## The decisions
 
@@ -22964,3 +22965,11 @@ Nothing shipped names print files the old way: 1.9.0 made none.
 **Tests.** `tools/apt-mirror-selftest.sh`, in `composer gates`, adds a layout each: no `ubuntu.sources` beside a regional `apt-mirrors.txt` (the 20261207 EC2 case), an empty one, every stanza `Enabled: no` (kept as `.orig`), a `mirror+file:` list missing and one empty, the security archive alone, and arm64, each written as Ubuntu's file in full; a working one-line list and the image's working `mirror+file:` layout left byte for byte; a second run writing nothing; no release named failing with nothing written. Red, before the fix: "FAILED: with no ubuntu.sources, as image 20261207 on EC2, it writes one for the release (#306)" with every writing case. Green, and in an `ubuntu:26.04` container on real apt: the stock layout left as it is; with `ubuntu.sources` removed `apt-cache policy fonts-unifont` had no candidate, and after the script `apt-get update` read archive.ubuntu.com and security.ubuntu.com and found 1:16.0.04-1build1; on arm64 it read ports.ubuntu.com and found the same. Break, `names_ubuntu` taking any URI at all: "FAILED: with no ubuntu.sources, as image 20261207 on EC2, it writes one for the release (#306)" and the other eight writing cases.
 
 **Status:** Accepted.
+
+### D-2732 · A full site of shoppers' graphics is told to the shop in the log, in Site Health before and at the limit, and on the settings card (#297) · 2026-12-09
+
+Cowork's 1.9.0 review, #297: once the site kept as many graphics no order holds as Graphics the site keeps (`graphic_site_count`) allows, every upload that replaced none was refused, and only the shopper learned of it. Zach, through Cowork, asked for three things, each built here:
+
+1. **The log.** Each refusal at the limit, in both places it is made (before the file is decoded, and where uploads sent together pass the count, SEC-4, D-2298), writes `graphic_site_full` at error level, once an hour, with the count and the limit and nothing about the shopper (`docs/PRIVACY.md`).
+
+The Site Health test and the settings card's line follow in the commits after.
