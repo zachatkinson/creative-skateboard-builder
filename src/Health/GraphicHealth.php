@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Health;
 
 use Closure;
-use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\GraphicImages;
 use CreativeBranding\SkateboardBuilder\Service\Health;
 use CreativeBranding\SkateboardBuilder\Service\UnsavedTypes;
@@ -24,11 +23,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  * A direct test through `site_status_tests` (wp-admin/includes/class-wp-site-health.php:3045 in WordPress 7.1.5): whether
  * an image editor the graphics are saved with can save each type a shopper may upload. Where one can't, every upload of
  * that type is refused, whatever the shopper does, so the test is critical (Cowork's 1.9.0 review, #294, D-2731).
- * Nothing is built until Site Health runs its tests.
+ * `SiteHealth` hooks it, and the container builds it only when Site Health asks for its tests, so no request builds
+ * it at boot (D-2498, D-2549).
  *
  * @since 1.10.0
  */
-final class GraphicHealth implements Hookable {
+final class GraphicHealth {
 
 	/**
 	 * The editor's test's identifier.
@@ -45,15 +45,6 @@ final class GraphicHealth implements Hookable {
 	 * @param Closure(): GraphicImages $images Whether the editors save a type, built when a test runs.
 	 */
 	public function __construct( private Closure $images ) {}
-
-	/**
-	 * Add the hooks.
-	 *
-	 * @since 1.10.0
-	 */
-	public function register(): void {
-		add_filter( 'site_status_tests', array( $this, 'tests' ) );
-	}
 
 	/**
 	 * Add the tests.
