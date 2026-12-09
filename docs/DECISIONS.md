@@ -1533,6 +1533,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2705 · The graphics' folder keeps its key's mark, and under another key the sweep deletes nothing and says why · 2026-12-09](#d-2705--the-graphics-folder-keeps-its-keys-mark-and-under-another-key-the-sweep-deletes-nothing-and-says-why--2026-12-09)
 - [D-2706 · Each graphic's record keeps its stem, and the sweep finds the records of stored names in one query · 2026-12-09](#d-2706--each-graphics-record-keeps-its-stem-and-the-sweep-finds-the-records-of-stored-names-in-one-query--2026-12-09)
 - [D-2707 · A graphic uploaded before 1.10.0 is renamed to its stem when an order takes it · 2026-12-09](#d-2707--a-graphic-uploaded-before-1100-is-renamed-to-its-stem-when-an-order-takes-it--2026-12-09)
+- [D-2708 · Rolling back to 1.9.0 deletes ordered graphics' files past the retention: an exception to the rollback rule, documented (Zach, 9 Dec) · 2026-12-09](#d-2708--rolling-back-to-190-deletes-ordered-graphics-files-past-the-retention-an-exception-to-the-rollback-rule-documented-zach-9-dec--2026-12-09)
 - [D-2720 · The landing's last step removes each lane's worktree once its work is on the pushed milestone branch · 2026-12-09](#d-2720--the-landings-last-step-removes-each-lanes-worktree-once-its-work-is-on-the-pushed-milestone-branch--2026-12-09)
 - [D-2721 · After the tag, tools/release-tidy.sh puts the main checkout on main and removes the worktrees the tag holds · 2026-12-09](#d-2721--after-the-tag-toolsrelease-tidysh-puts-the-main-checkout-on-main-and-removes-the-worktrees-the-tag-holds--2026-12-09)
 - [D-2722 · tools/tidy.sh --report lists what has built up, and deletes nothing · 2026-12-09](#d-2722--toolstidysh---report-lists-what-has-built-up-and-deletes-nothing--2026-12-09)
@@ -22965,7 +22966,7 @@ Nothing shipped names print files the old way: 1.9.0 made none.
 - No file is renamed (Zach, 9 Dec). A file written before 1.10.0 keeps its token's name: `GraphicFolder` maps names at the storage boundary alone, so callers still name files by token, and every read (found, size, send, the print download, the export) looks under the stem first and then the token; `delete()` deletes both; `prints()` lists both, named by the token. A file already there is written in place under its name. Every 1.9.0 graphic is unordered, so it is gone within the shop's unordered days.
 - The day's sweep (`GraphicLeftovers::sweep()`) keeps a file whose 32-digit prefix is a record's token, as before, or a record's stem. A stem can't be turned back into its token, so `Service\GraphicStemsFound` reads the records' tokens (`Port\GraphicRecordNames`, `GraphicPosts::names()`), unreadable records' included, a page of 500 at a time, and makes each stem (`Port\GraphicStems`) until every name is found or the records end. Each page starts at the last page's date and leaves out that date's posts already read, so a record deleted meanwhile moves no other past a page's start, as an offset would. Where the records or the folder can't answer, as 1.9.0's in the request that updates, or the site has no key, every name is kept. The ports are new: `GraphicStore` and `GraphicFiles`, which 1.9.0 shipped, gain no member (D-1351).
 - The network's must-use file deletes a graphic's files by its token and by its stem under the key of the site its post is on.
-- A rollback to 1.9.0 reads files by token alone, so it answers a graphic uploaded on 1.10.0 as gone, as it answers any graphic whose file is missing, and keeps its record until the retention; its own uploads are found by 1.10.0 again.
+- A rollback to 1.9.0 reads files by token alone, so it answers a graphic uploaded on 1.10.0 as gone, as it answers any graphic whose file is missing; its own uploads are found by 1.10.0 again. **Corrected (A4's lane audit, F1, D-2708):** it does not keep them. 1.9.0's day's sweep deletes every file whose prefix is no record's token once past the retention, so it deletes every keyed file, ordered graphics' and their print files included. That is an exception to the rollback rule, documented by Zach's call: "Before rolling back to 1.9.0, download or print every ordered graphic: 1.9.0 deletes their files once they pass the retention."
 
 This amends D-2102: on nginx a file is found only by its stored name, which is made with the site's secret and never published; the token names no file. It replaces the rename Zach approved first.
 
@@ -23189,5 +23190,25 @@ This amends D-2102: on nginx a file is found only by its stored name, which is m
 - `OrderedNames` asks through ports typed to the new interfaces (D-1351). Where 1.9.0's record store or folder is loaded in the update's request, it does nothing.
 
 **Tests.** `GraphicNamesTest::test_a_graphic_uploaded_before_1_10_0_is_renamed_to_its_stem_when_an_order_takes_it`, through `GraphicOrderHooks::hold()` with an order whose line carries the graphic: the file and its print file are named by the stem and none by the token, the record keeps the stem, it is found, listed and served by its token, and a second hold changes nothing. `OrderedNamesTest` covers the key not the folder's and 1.9.0's ports. Red at 71705d9c: "no file keeps the token's name / Failed asserting that two arrays are identical" at GraphicNamesTest.php:324. Breaks, each red at :324: the hook not calling `taken()`, and `keyed()` renaming only `GraphicToken::files()` and not the print files.
+
+**Status:** Accepted.
+
+### D-2708 · Rolling back to 1.9.0 deletes ordered graphics' files past the retention: an exception to the rollback rule, documented (Zach, 9 Dec) · 2026-12-09
+
+**Context.** A4's lane audit, F1, which the coordinator confirmed against v1.9.0's `GraphicLeftovers::sweep()`. 1.9.0's day's sweep deletes every file in the graphics' folder past the shop's unordered days whose 32-digit prefix is no record's token. From 1.10.0 a graphic's files are named by its stem (D-2700), and a graphic uploaded earlier is renamed to its stem when ordered (D-2707). So after a rollback, 1.9.0 deletes every 1.10.0 file once it passes the retention: ordered graphics and their print files among them. D-2700 said a rollback answered such a graphic as gone and kept its record, which is true of reads but not of the sweep. The rule in docs/AUDIT.md, "rolling back one minor release leaves a working shop", does not hold for these files.
+
+**Decision.**
+
+- **Zach's call (9 Dec): document it.** No code in 1.10.0 shields the files from 1.9.0's sweep. 1.9.0 can't be changed, and a name 1.9.0 would keep is the token the key exists to hide.
+- The exception is written where the rule is (docs/AUDIT.md, Migrations and data), and in:
+  - readme.txt's upgrade notice for 1.10.0;
+  - the changelog's 1.10.0 entry (`changelog.d/m20-a4.md`);
+  - docs/PRIVACY.md's row for the graphics' files;
+  - docs/SECURITY.md's update-path note for v1.10.0.
+- The words, the same in each: "Before rolling back to 1.9.0, download or print every ordered graphic: 1.9.0 deletes their files once they pass the retention."
+- D-2700's rollback bullet is corrected in place, and points here.
+- `npm run upgrade` has no rollback check (tools/upgrade.sh updates forward only; `RollbackTest` covers kit documents), so there is no check to make assert this. The behaviour is 1.9.0's own code, which this release can't run in a test without installing 1.9.0 over 1.10.0's data.
+
+**Tests.** None: a documented exception. The docs carry the same sentence, and markdownlint and gates 36 to 38 read them.
 
 **Status:** Accepted.

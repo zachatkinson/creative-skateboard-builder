@@ -251,7 +251,7 @@ The repository is public. These hold what reaches `main` and what a release publ
 - **v1.7.0:** The update path is unchanged since v1.6.0 (`src/Updates/` and `release.yml` have no diff): the manifest over https with its size cap, the package under the release prefix, its SHA-256 checked with `hash_equals`. The manifest's signature moved to milestone 18 (D-1700). L3-13's three updater minors are fixed in milestone 17 (S8-2, S3-21, S11-16).
 - **v1.8.0:** The update path is unchanged since v1.7.0 (`src/Updates/` and `release.yml` have no diff): the manifest over https with its size cap, the package under the release prefix, its SHA-256 checked with `hash_equals`. The manifest is still unsigned: Zach is not ready for a signing key, so milestone 18 does not build the signature, and D-1100's design waits for the milestone that does (D-1831).
 - **v1.9.0:** The update path is unchanged. The manifest is still unsigned (D-1831). The previous release in the update checks is 1.8.0 (D-2110).
-- **v1.10.0:** The update path is unchanged. The previous release in the update checks is still 1.8.0 until 1.9.0 is published; the members fixture is 1.9.0's, made from its branch (D-2201).
+- **v1.10.0:** The update path is unchanged. The previous release in the update checks is still 1.8.0 until 1.9.0 is published; the members fixture is 1.9.0's, made from its branch (D-2201). A rollback is not clean for shoppers' graphics: 1.9.0's sweep deletes the keyed files past the retention, ordered ones included (D-2708). Before rolling back to 1.9.0, download or print every ordered graphic: 1.9.0 deletes their files once they pass the retention.
 
 ### A09: Logging and monitoring failures
 

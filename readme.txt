@@ -360,7 +360,7 @@ Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, C
 == Upgrade Notice ==
 
 = 1.10.0 =
-Update from the updater or by uploading the zip; from 1.9.0 no step is needed. From a release before 1.9.0, deactivate the plugin before updating, then activate it again. Updates are supported from 1.0.0 and later releases.
+From 1.9.0 no step is needed. From a release before 1.9.0, deactivate the plugin before updating, then activate it again. Before rolling back to 1.9.0, download or print every ordered graphic: 1.9.0 deletes their files once they pass the retention.
 
 = 1.9.0 =
 Update from the updater or by uploading the zip; from 1.8.0 no step is needed. From a release before 1.8.0, deactivate the plugin before updating, then activate it again. Updates are supported from 1.0.0 and later releases.
