@@ -13,7 +13,8 @@
  *   step's longest change, which the answer's own words take (D-2616): "+$2.00 over your pick" took two lines where
  *   one was kept.
  * - **The estimate:** from 1.10.0, the bar's estimate keeps the height it had at the press, so an answer that changes
- *   it, as the last part's does, moves nothing in a phone's bar (D-2616).
+ *   it, as the last part's does, moves nothing in a phone's bar (D-2616). The height is read once a view is drawn, so
+ *   the press itself lays nothing out (D-2782).
  * - **The step's height:** where a pick's answer moves the builder on to another step, the step stays at least as tall
  *   as it was, so what follows the builder stays where it was.
  */
@@ -21,6 +22,11 @@ import { estimateOf, root } from './root';
 import type { StepCard } from '../types/state';
 import type { Shown } from './shape';
 import { cards } from './step-cards';
+
+/** The estimate's own height, without the room kept, as the last view drawn has it, in px; none until one is read. */
+// Stryker disable next-line StringLiteral: any word but a length is a value the browser, as jsdom, refuses, so the
+// estimate keeps no height before the first read whatever this holds (D-2782).
+let estimateRoom = '';
 
 /**
  * At a pick's press: the card picked keeps a line for its swaps, and every other card's swaps go. A slot left empty,
@@ -42,10 +48,32 @@ export function reserve( view: Shown, value: string ): void {
 	}
 	const estimate = estimateOf();
 	if ( estimate ) {
-		estimate.style.minBlockSize = `${
-			estimate.getBoundingClientRect().height
-		}px`;
+		estimate.style.minBlockSize = estimateRoom;
 	}
+}
+
+/**
+ * Read the estimate's own height in the frame after a view is drawn, the room it keeps set aside for the read, so a
+ * press keeps it without a layout of its own inside the interaction (D-2782). Nothing outside a builder.
+ */
+export function measureEstimate(): void {
+	window.requestAnimationFrame( () => {
+		const estimate = estimateOf();
+		if ( ! estimate ) {
+			return;
+		}
+		const kept = estimate.style.minBlockSize;
+		estimate.style.removeProperty( 'min-block-size' );
+		estimateRoom = `${ estimate.getBoundingClientRect().height }px`;
+		estimate.style.minBlockSize = kept;
+	} );
+}
+
+/**
+ * Forget the estimate's height: for a test, which gives each its own page.
+ */
+export function forgetEstimate(): void {
+	estimateRoom = '';
 }
 
 /**

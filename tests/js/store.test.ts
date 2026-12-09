@@ -13,6 +13,8 @@ import { reveal } from '../../assets/src/builder/clearance';
 import '../../assets/src/builder/view';
 import { HOLD, SLOW, WAIT } from '../../assets/src/builder/navigate';
 import { undoPress } from '../../assets/src/builder/press-undo';
+import { reserve, roomGone } from '../../assets/src/builder/held-room';
+import { rooted } from '../../assets/src/builder/root';
 
 interface Actions {
 	submit: ( event: SubmitEvent ) => void;
@@ -1735,6 +1737,49 @@ describe( 'the store', () => {
 		);
 		await settle();
 	}
+
+	// D-2782: a press keeps the estimate at the height last drawn, read in a frame once the builder starts and once each
+	// answer is drawn, so the press itself lays nothing out.
+	it( 'reads the estimate’s height once the builder starts and once an answer is drawn, for a press to keep', async () => {
+		document.body.innerHTML = `
+			<div class="cbuild">
+				<p class="cbuild-bar__estimate"></p>
+				<a href="/?cbuild%5Bstep%5D=trucks">Next</a>
+			</div>`;
+		const div = document.querySelector< HTMLElement >( '.cbuild' )!;
+		const estimate = div.querySelector< HTMLElement >(
+			'.cbuild-bar__estimate'
+		)!;
+		let height = 20;
+		estimate.getBoundingClientRect = () => ( { height } ) as DOMRect;
+		setElement( div );
+		(
+			defined.definition as { callbacks: { init: () => void } }
+		 ).callbacks.init();
+		setElement( document.querySelector( 'a' ) );
+		const shown = (): Parameters< typeof reserve >[ 0 ] =>
+			state.view as unknown as Parameters< typeof reserve >[ 0 ];
+		vi.advanceTimersToNextFrame();
+		height = 40;
+		reserve( shown(), '0' );
+		expect( estimate.style.minBlockSize, 'as the builder started' ).toBe(
+			'20px'
+		);
+		roomGone( shown() );
+		await move();
+		vi.advanceTimersToNextFrame();
+		height = 60;
+		reserve( shown(), '0' );
+		expect( estimate.style.minBlockSize, 'as the answer drew it' ).toBe(
+			'40px'
+		);
+		roomGone( shown() );
+		// A test's reset forgets it, as a new page has read none.
+		reset();
+		rooted( div );
+		reserve( shown(), '0' );
+		expect( estimate.style.minBlockSize, 'after a reset' ).toBe( '' );
+	} );
 
 	it( "puts focus on the new step's heading once the page shows it, and says the step in the title", async () => {
 		const div = builder();

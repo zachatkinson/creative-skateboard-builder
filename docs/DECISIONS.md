@@ -1503,6 +1503,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2645 · The OpenSSF silver practices met internally: a reproducible zip checked in CI, the assurance case, GOVERNANCE.md and the DCO sign-off; access continuity stays unmet · 2026-12-09](#d-2645--the-openssf-silver-practices-met-internally-a-reproducible-zip-checked-in-ci-the-assurance-case-governancemd-and-the-dco-sign-off-access-continuity-stays-unmet--2026-12-09)
 - [D-2780 · Next's press gives Next the next step's words and its step, so a press before the answer goes where it says · 2026-12-09](#d-2780--nexts-press-gives-next-the-next-steps-words-and-its-step-so-a-press-before-the-answer-goes-where-it-says--2026-12-09)
 - [D-2783 · What the presses share has one home each: hush, photoBoxes, estimateOf and StepName · 2026-12-09](#d-2783--what-the-presses-share-has-one-home-each-hush-photoboxes-estimateof-and-stepname--2026-12-09)
+- [D-2782 · The estimate's height is read once a view is drawn, not at the press · 2026-12-09](#d-2782--the-estimates-height-is-read-once-a-view-is-drawn-not-at-the-press--2026-12-09)
 
 ## The decisions
 
@@ -22685,5 +22686,15 @@ Each property was shown to fail with its decoder broken (a check taken out or lo
 **Decision.** `hush()` in `press-undo.ts` empties the line and gives what puts it back, a line sent with no count put back empty as before; `photoBoxes()` in `boxes.ts` and `estimateOf()` in `root.ts` find what they did; `StepName::of()`, a class of its own as a release adds no static method to a class the previous release shipped (D-1351), names a step; `card-actions.ts` imports `leave` as `leaveSlot`.
 
 **Tests.** `press-helpers.test.ts` and `HeldAnswerViewTest` hold the helpers. Break, `hush()` putting back an empty line: six tests, among them "takes the deck step’s width line and its count away at the press of Next, and puts them back at a limit" and "asks the width question again … when the press hits a limit". Every press test green as before.
+
+**Status:** Accepted.
+
+### D-2782 · The estimate's height is read once a view is drawn, not at the press · 2026-12-09
+
+**Context.** The lane audit (D-2778), minor 6: the builder's click listener gave back the estimate's room (`roomGone()`), and `reserve()` then read the estimate's height in the same task, a forced layout inside every pick's interaction.
+
+**Decision.** The estimate's own height is read in the frame after a view is drawn (`measureEstimate()`, from `show.ts` and at the store's start), with the room it keeps set aside for the read and put back; a press sets the height read and lays nothing out. A press before any height is read keeps none, as no answer has yet changed the estimate.
+
+**Tests.** Red, `held-room.test.ts` "keeps the bar’s estimate at its height as drawn from the press until the next, reading no layout at the press": "read in the frame after, not at once: expected "vi.fn()" to not be called at all, but actually been called 1 times". Green. `store.test.ts` "reads the estimate’s height once the builder starts and once an answer is drawn, for a press to keep" holds both reads and a test's reset; StrykerJS on the changed lines killed each, the start's read, the answer's and the reset's. The empty height a page starts with is marked equivalent: any word but a length is a value the browser refuses. The motion test with answers a second late green on both Chromium projects, the grip's estimate hold among them. "paints a pick within 100 ms on a CPU slowed four times" failed once at 104 ms on chromium-phone in the focused run under its load, and passed alone three times after.
 
 **Status:** Accepted.

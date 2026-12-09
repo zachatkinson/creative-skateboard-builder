@@ -6,7 +6,7 @@ import { fit } from './bar';
 import { getElement } from '@wordpress/interactivity';
 import { measure, reveal } from './clearance';
 import { press, release } from './held-control';
-import { roomGone } from './held-room';
+import { measureEstimate, roomGone } from './held-room';
 import { settled } from './card-actions';
 import { steadyPress } from './steady';
 import { scrollReady } from './early-scroll';
@@ -53,6 +53,8 @@ export const builderCallbacks = {
 			root.addEventListener( 'pointerdown', press );
 			// The room a pick kept for its answer goes at the next press, inside the 500 ms CLS leaves out (#228, D-2213):
 			// at its click, not as the pointer goes down, or the page would move under the pointer and the click land elsewhere.
+			// The estimate's height, for the first press to keep without a layout of its own (D-2782).
+			measureEstimate();
 			const gone = (): void => roomGone( state.view );
 			root.addEventListener( 'click', gone );
 			root.addEventListener( 'keydown', gone );

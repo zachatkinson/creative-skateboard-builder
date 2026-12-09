@@ -3,10 +3,12 @@
  * picked card's line for its smart swaps, each card's room for its change, the bar's estimate's height, and the
  * step's height where the answer moves the builder on to another step.
  */
-import { afterEach, describe, expect, expectTypeOf, it } from 'vitest';
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 import {
 	carry,
+	forgetEstimate,
 	keep,
+	measureEstimate,
 	reserve,
 	roomGone,
 } from '../../assets/src/builder/held-room';
@@ -34,6 +36,8 @@ const cardsOf = ( view: Shown ): Card[] =>
 	( view.step as unknown as { options: Card[] } ).options;
 
 afterEach( () => {
+	forgetEstimate();
+	vi.useRealTimers();
 	rooted( null );
 	document.body.innerHTML = '';
 } );
@@ -76,23 +80,54 @@ describe( 'the room a pick’s answer may need (#228)', () => {
 		expect( cardsOf( view )[ 0 ]?.deltaHeld ).toBe( true );
 	} );
 
-	it( 'keeps the bar’s estimate at its height from the press until the next', () => {
+	it( 'keeps the bar’s estimate at its height as drawn from the press until the next, reading no layout at the press', () => {
+		vi.useFakeTimers();
 		document.body.innerHTML =
-			'<div class="cbuild"><p class="cbuild-bar__estimate"></p></div>';
+			'<div class="cbuild"><p class="cbuild-bar__estimate" style="min-block-size: 50px"></p></div>';
 		rooted( document.querySelector< HTMLElement >( '.cbuild' ) );
 		const estimate = document.querySelector< HTMLElement >(
 			'.cbuild-bar__estimate'
 		)!;
-		estimate.getBoundingClientRect = () => ( { height: 35.5 } ) as DOMRect;
+		// Its own height, as laid out without the room kept.
+		const read = vi.fn(
+			() =>
+				( {
+					height: '' === estimate.style.minBlockSize ? 35.5 : 50,
+				} ) as DOMRect
+		);
+		estimate.getBoundingClientRect = read;
 		const view = viewOf( 'grip', [] );
+		// Nothing read yet: the press keeps nothing, and gives back what the page had.
 		reserve( view, '8' );
-		expect( estimate.style.minBlockSize ).toBe( '35.5px' );
+		expect( estimate.style.minBlockSize ).toBe( '' );
+		estimate.style.minBlockSize = '50px';
+		measureEstimate();
+		expect(
+			read,
+			'read in the frame after, not at once'
+		).not.toHaveBeenCalled();
+		vi.runAllTimers();
+		expect( read ).toHaveBeenCalledTimes( 1 );
+		expect( estimate.style.minBlockSize, 'the room kept put back' ).toBe(
+			'50px'
+		);
 		roomGone( view );
 		expect( estimate.style.minBlockSize ).toBe( '' );
-		// A builder with no bar keeps nothing.
+		reserve( view, '8' );
+		expect( estimate.style.minBlockSize ).toBe( '35.5px' );
+		expect( read, 'the press reads no layout' ).toHaveBeenCalledTimes( 1 );
+		roomGone( view );
+		// A new page has read nothing yet, and keeps nothing.
+		forgetEstimate();
+		reserve( view, '8' );
+		expect( estimate.style.minBlockSize ).toBe( '' );
+		// A builder with no bar keeps nothing, and reads nothing.
 		estimate.remove();
+		measureEstimate();
+		vi.runAllTimers();
 		reserve( view, '8' );
 		roomGone( view );
+		expect( read ).toHaveBeenCalledTimes( 1 );
 	} );
 
 	// The 1.9.0 audit's JS-3 (D-2261): the room's fields are the state route's, typed by its schema, not cast.

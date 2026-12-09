@@ -7,7 +7,7 @@ import { crossOver, moments, priced, removes } from './moments';
 import { photoBoxes } from './boxes';
 import { cut } from './cut';
 import type { Move } from './navigate';
-import { keep } from './held-room';
+import { keep, measureEstimate } from './held-room';
 import { forgetUndo } from './press-undo';
 import { root } from './root';
 import { say } from './say';
@@ -166,7 +166,11 @@ function changing(
 		// it, where it would move the cards (F39, D-517).
 		void Promise.resolve()
 			.then( () => undefined )
-			.then( () => rendered( root, shown ) );
+			.then( () => {
+				rendered( root, shown );
+				// The estimate as drawn, for the next press to keep without a layout of its own (D-2782).
+				measureEstimate();
+			} );
 		window.requestAnimationFrame( () => {
 			moments( state, before, shown, was );
 			ahead?.();
