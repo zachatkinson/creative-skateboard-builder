@@ -40,8 +40,8 @@ use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 		<input type="hidden" name="<?php echo esc_attr( GraphicForm::KIT ); ?>" data-wp-bind--value="state.view.graphic.kit">
 		<input type="hidden" name="<?php echo esc_attr( GraphicForm::DECK ); ?>" data-wp-bind--value="state.view.graphic.deck">
 		<input type="hidden" name="<?php echo esc_attr( GraphicForm::NONCE ); ?>" data-wp-bind--value="state.view.graphic.nonce">
-		<label class="cbuild-graphic__label" for="cbuild-graphic-file" data-wp-bind--hidden="state.view.graphic.art.shown"><?php esc_html_e( 'Your image', 'creative-skateboard-builder' ); ?></label>
-		<label class="cbuild-graphic__label" for="cbuild-graphic-file" data-wp-bind--hidden="!state.view.graphic.art.shown"><?php esc_html_e( 'Use another image', 'creative-skateboard-builder' ); ?></label>
+		<?php // One label, its words the ones shown: a hidden span is no part of the field's name (#301). ?>
+		<label class="cbuild-graphic__label" for="cbuild-graphic-file"><span data-wp-bind--hidden="state.view.graphic.art.shown"><?php esc_html_e( 'Your image', 'creative-skateboard-builder' ); ?></span><span data-wp-bind--hidden="!state.view.graphic.art.shown"><?php esc_html_e( 'Use another image', 'creative-skateboard-builder' ); ?></span></label>
 		<?php // Before the picker opens, beside the button, and read with the field (spec: Rights, before the picker opens; D-2227). ?>
 		<p class="cbuild-graphic__rights" id="cbuild-graphic-rights"><?php esc_html_e( 'Upload only an image you own or have permission to print. The shop can refuse any graphic.', 'creative-skateboard-builder' ); ?></p>
 		<input class="cbuild-graphic__file" id="cbuild-graphic-file" type="file" name="<?php echo esc_attr( GraphicForm::FILE ); ?>" data-wp-bind--accept="state.view.graphic.accept" aria-describedby="cbuild-graphic-rights" required>

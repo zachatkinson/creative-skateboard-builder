@@ -146,7 +146,15 @@ test.describe( 'the graphic editor', () => {
 			'the editor before an upload',
 			'#cbuild-graphic'
 		);
+		// #301: one name at a time, the one shown.
+		const file = page.locator( '#cbuild-graphic-file' );
+		await expect( file ).toHaveAccessibleName(
+			/^(Your image|Votre image)$/
+		);
 		await upload( page );
+		await expect( file ).toHaveAccessibleName(
+			/^(Use another image|Utiliser une autre image)$/
+		);
 		await axeInView(
 			page,
 			'the editor with a graphic placed',
@@ -1127,7 +1135,15 @@ test.describe( 'the graphic editor', () => {
 		javaScriptEnabled,
 	} ) => {
 		test.skip( false !== javaScriptEnabled, 'The no-js project alone.' );
+		// #301: one name at a time, the one shown.
+		const file = page.locator( '#cbuild-graphic-file' );
+		await expect( file ).toHaveAccessibleName(
+			/^(Your image|Votre image)$/
+		);
 		await upload( page, false );
+		await expect( file ).toHaveAccessibleName(
+			/^(Use another image|Utiliser une autre image)$/
+		);
 		await expect(
 			page.locator( '.cbuild-graphic__controls' )
 		).toBeHidden();

@@ -143,6 +143,27 @@ final class GraphicEditorTest extends CartTestCase {
 		self::assertStringContainsString( 'the bleed, ⅛″ past the cut line', $html );
 	}
 
+	// #301: the file field has one label, whose words are the one shown: "Your image" before an upload, "Use another
+	// image" after; the other's words are hidden, so they are no part of its name, with no script too.
+	public function test_the_file_field_has_one_label_and_one_name_at_a_time(): void {
+		$link = BuildLink::read( array( 'deck' => (string) $this->parts['deck'], 'step' => 'deck' ) );
+		$html = ( new BuilderPage( $this->service( Builder::class ), $this->service( Kits::class ), $this->service( Logger::class ) ) )->render( $this->kit, $link, (string) get_permalink( $this->kit ) );
+		$dom  = new \DOMDocument();
+		libxml_use_internal_errors( true );
+		$dom->loadHTML( '<?xml encoding="utf-8"?>' . $html );
+		libxml_clear_errors();
+		$path   = new \DOMXPath( $dom );
+		$labels = $path->query( '//label[@for="cbuild-graphic-file"]' );
+		self::assertNotFalse( $labels );
+		self::assertSame( 1, $labels->length, 'one label' );
+		$shown = $path->query( '//label[@for="cbuild-graphic-file"]/span[not(@hidden)]' );
+		$kept  = $path->query( '//label[@for="cbuild-graphic-file"]/span[@hidden]' );
+		self::assertNotFalse( $shown );
+		self::assertNotFalse( $kept );
+		self::assertSame( array( 'Your image' ), array_map( static fn( \DOMNode $node ): string => trim( (string) $node->textContent ), iterator_to_array( $shown ) ) );
+		self::assertSame( array( 'Use another image' ), array_map( static fn( \DOMNode $node ): string => trim( (string) $node->textContent ), iterator_to_array( $kept ) ), 'hidden until a graphic is placed' );
+	}
+
 	// D-2511: the legend names the shop's bleed, as the guides draw it and the print file is made with it.
 	public function test_the_legend_names_the_shops_bleed(): void {
 		self::assertStringContainsString( 'the bleed, ⅛″ past the cut line', $this->editor( $this->parts['deck'] )['bleed'] );
