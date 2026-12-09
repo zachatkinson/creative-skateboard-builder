@@ -43,7 +43,7 @@ final class StepRoom {
 	 * @param string                     $dearest The price of the step's dearest part, listed or not, as the shop writes it.
 	 * @param int                        $parts   How many parts the step holds, listed or not; the cards listed at least.
 	 */
-	public static function of( array $cards, string $dearest = '', int $parts = 0 ): string {
+	public static function of( array $cards, string $dearest, int $parts ): string {
 		$price = self::widest( array( $dearest, ...array_map( static fn( array $card ): string => Cast::str( $card['price'] ?? null ), $cards ) ) );
 		// A step that lists nothing has no card to keep room on, and a step whose cards say no price no change.
 		if ( array() === $cards || '' === $price ) {

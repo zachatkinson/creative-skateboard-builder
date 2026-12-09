@@ -164,10 +164,10 @@ final class HeldAnswerViewTest extends TestCase {
 			array( 'name' => 'Builder test wheels 54' ),
 		);
 		$room  = static fn( string $price, string $name ): string => sprintf( '--cbuild-room-more:"+%1$s over your pick";--cbuild-room-less:"%1$s less";--cbuild-room-down:"For less: %2$s, %1$s less";--cbuild-room-up:"Step up: %2$s, %1$s more"', $price, $name );
-		self::assertSame( $room( '$134.00', 'Builder test wheels 52' ), StepRoom::of( $cards ) );
+		self::assertSame( $room( '$134.00', 'Builder test wheels 52' ), StepRoom::of( $cards, '', 3 ) );
 		// The step's dearest part, listed or not, bounds the price; a cheaper one than the cards' does not.
-		self::assertSame( $room( '$1,234.00', 'Builder test wheels 52' ), StepRoom::of( $cards, '$1,234.00' ), 'a dearer part past the page' );
-		self::assertSame( $room( '$134.00', 'Builder test wheels 52' ), StepRoom::of( $cards, '$9.00' ), 'a cheaper one' );
+		self::assertSame( $room( '$1,234.00', 'Builder test wheels 52' ), StepRoom::of( $cards, '$1,234.00', 4 ), 'a dearer part past the page' );
+		self::assertSame( $room( '$134.00', 'Builder test wheels 52' ), StepRoom::of( $cards, '$9.00', 3 ), 'a cheaper one' );
 		// Characters, not bytes: "Évé" is 3 letters in 5 bytes, "Abcd" 4 in 4, whichever comes first.
 		foreach ( array( array( 'Abcd', 'Évé' ), array( 'Évé', 'Abcd' ) ) as $names ) {
 			$style = StepRoom::of(
@@ -177,7 +177,9 @@ final class HeldAnswerViewTest extends TestCase {
 						'price' => '$1.00',
 					),
 					$names
-				)
+				),
+				'',
+				2
 			);
 			self::assertSame( $room( '$1.00', 'Abcd' ), $style, implode( ', ', $names ) );
 		}
@@ -204,8 +206,8 @@ final class HeldAnswerViewTest extends TestCase {
 		);
 		self::assertSame( '--cbuild-room-more:"+$8.00 over your pick";--cbuild-room-less:"$8.00 less"', StepRoom::of( $one, '', 1 ), 'one part' );
 		self::assertSame( $room( '$8.00', 'Builder test grip' ), StepRoom::of( $one, '', 2 ), 'one listed of two' );
-		self::assertSame( '', StepRoom::of( array() ), 'a step that lists nothing' );
-		self::assertSame( '', StepRoom::of( array(), '$5.00' ), 'a step that lists nothing, though it holds parts' );
+		self::assertSame( '', StepRoom::of( array(), '', 0 ), 'a step that lists nothing' );
+		self::assertSame( '', StepRoom::of( array(), '$5.00', 3 ), 'a step that lists nothing, though it holds parts' );
 		$step = $this->view( SlotKey::WHEELS, array(), array( 'options' => array() ) )['step'];
 		self::assertIsArray( $step );
 		self::assertSame( array( 'style' => '' ), $step['room'], 'a step with no cards' );
