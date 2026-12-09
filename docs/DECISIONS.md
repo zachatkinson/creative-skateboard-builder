@@ -1066,6 +1066,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2497 · A refusal refunds the deck's line alone, at its total and tax · 2026-12-09](#d-2497--a-refusal-refunds-the-decks-line-alone-at-its-total-and-tax--2026-12-09)
 - [D-2498 · The boot ceiling is 56 hookables built at boot · 2026-12-09](#d-2498--the-boot-ceiling-is-56-hookables-built-at-boot--2026-12-09)
 - [D-2499 · CLAUDE.md names fast-check among the TypeScript checks · 2026-12-09](#d-2499--claudemd-names-fast-check-among-the-typescript-checks--2026-12-09)
+- [D-2770 · A shop that sells no shopper's graphic sees its settings folded and no graphics checks in Site Health · 2026-12-09](#d-2770--a-shop-that-sells-no-shoppers-graphic-sees-its-settings-folded-and-no-graphics-checks-in-site-health--2026-12-09)
+- [D-2771 · A custom deck sold alone is a kit, walked and fixed in M20 · 2026-12-09](#d-2771--a-custom-deck-sold-alone-is-a-kit-walked-and-fixed-in-m20--2026-12-09)
 - [D-2500 · A3 merged onto 1.9.0: the members fixture from v1.9.0, the printing's keys on a list of their own, and 1.10.0's accessibility and benchmark sections opened · 2026-12-09](#d-2500--a3-merged-onto-190-the-members-fixture-from-v190-the-printings-keys-on-a-list-of-their-own-and-1100s-accessibility-and-benchmark-sections-opened--2026-12-09)
 - [D-2501 · A build sent with a deck that takes no graphic goes to the cart without one, as 1.9.0 holds nothing there · 2026-12-09](#d-2501--a-build-sent-with-a-deck-that-takes-no-graphic-goes-to-the-cart-without-one-as-190-holds-nothing-there--2026-12-09)
 - [D-2502 · The review's deck line and My builds show the shopper's graphic, not the deck's photo · 2026-12-09](#d-2502--the-reviews-deck-line-and-my-builds-show-the-shoppers-graphic-not-the-decks-photo--2026-12-09)
@@ -22099,6 +22101,22 @@ Zach chose on 9 December 2026 (AskUserQuestion): "Scale by runner (Recommended)"
 **Context.** fast-check was approved as a dev tool on 5 December 2026 and is used in Vitest's property tests on each TypeScript decoder of input the page doesn't control (D-2643). CLAUDE.md says to ask before adding a dev tool "these docs don't already name", and it didn't name fast-check.
 
 **Decision.** CLAUDE.md's `npm run check` line names fast-check's property tests as part of Vitest. Zach approved it on 9 December 2026.
+
+**Status:** Accepted.
+
+### D-2770 · A shop that sells no shopper's graphic sees its settings folded and no graphics checks in Site Health · 2026-12-09
+
+**Context.** A shopper's own graphic is optional in three layers, all opt-in: a deck takes one only when its "Takes your own graphic" box is ticked (D-2111), each kit has its switch, and the shop has a default (D-2492, D-2495). A shop that sells no custom decks still saw the "Shoppers' own graphics" and printing settings, and Site Health's graphics checks (memory, the disk's free space, and from #297 the site's count). To that shop they're clutter, and a warning about a feature it doesn't use is worse. Zach asked whether shops that don't offer custom decks are handled, 9 December 2026, and approved this as best practice.
+
+**Decision.** While no deck takes a graphic and no graphic is stored, those settings cards stay folded with one line saying no deck takes a shopper's graphic yet, and Site Health leaves out the graphics checks. Everything returns once a deck is ticked or a graphic exists. The settings are still saved and still reachable. This is progressive disclosure: show a feature's settings and checks when the shop uses it, as WooCommerce does with settings that depend on another feature. Built in M20's Cowork lane beside #297, which touches the same card and Site Health.
+
+**Status:** Accepted.
+
+### D-2771 · A custom deck sold alone is a kit, walked and fixed in M20 · 2026-12-09
+
+**Context.** Zach asked how a shopper who wants only a custom deck, not a complete board, is served, 9 December 2026. A kit already says which slots are required (SPEC "Adds a kit product type"). A kit with a deck slot alone, or with the deck required and the rest optional, sells a deck by itself, and a deck-alone build is covered in the picture, the state, the workshop's words and the fit engine. Nothing had taken the custom-deck flow through such a kit end to end.
+
+**Decision.** M20's walkthrough and its fixture take both kit shapes through upload, proof, cart, order, the emails, the workshop's notes, the 3D view and AR. Anything that assumes a complete board (assembly offered or charged, words such as "complete" or "your board" where only a deck is sold, a view drawn for a board) is a finding, fixed in M20 with a test. The readme and the settings' help get a short recipe for selling custom decks alone. Zach approved it as best practice.
 
 **Status:** Accepted.
 
