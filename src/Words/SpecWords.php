@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * the shopper's words read the admin's; `Labels::spec()` and `::choice()` ask here now (the 1.6.0 audit's S3-14, the
  * 1.7.0 release audit's SPEC-12, D-1743).
  *
- * @since 1.8.0 Replaces `Front\Words\SpecWords`, its 1.7.0 name, kept deprecated until 1.11.0 (D-2001).
+ * @since 1.8.0 Replaces `Front\Words\SpecWords`, its 1.7.0 name, an alias of this class from 1.10.0 (D-2001, D-2581).
  */
 final class SpecWords {
 

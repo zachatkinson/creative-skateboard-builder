@@ -1071,6 +1071,11 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2504 · The print job asks GD's memory first, and ImageMagick draws the file where it is the image library · 2026-12-09](#d-2504--the-print-job-asks-gds-memory-first-and-imagemagick-draws-the-file-where-it-is-the-image-library--2026-12-09)
 - [D-2505 · The cart hold's held line goes with the hold · 2026-12-09](#d-2505--the-cart-holds-held-line-goes-with-the-hold--2026-12-09)
 - [D-2506 · One rights line: the merge onto 1.9.0 keeps D-2227's and drops A3's · 2026-12-09](#d-2506--one-rights-line-the-merge-onto-190-keeps-d-2227s-and-drops-a3s--2026-12-09)
+- [D-2580 · The previous release's fixture is 1.9.0's, made from the v1.9.0 tag and its published zip · 2026-12-09](#d-2580--the-previous-releases-fixture-is-190s-made-from-the-v190-tag-and-its-published-zip--2026-12-09)
+- [D-2581 · The 1.7.0 names of the words and `Form\Assets` are `class_alias()`es of their moved classes; their files go once an alias leaves the services list · 2026-12-09](#d-2581--the-170-names-of-the-words-and-formassets-are-class_aliases-of-their-moved-classes-their-files-go-once-an-alias-leaves-the-services-list--2026-12-09)
+- [D-2582 · `OrderBoard::STYLES` and `PartSpecsLayout`'s constants go: 1.9.0's code reads neither · 2026-12-09](#d-2582--orderboardstyles-and-partspecslayouts-constants-go-190s-code-reads-neither--2026-12-09)
+- [D-2583 · `Front\Words` keeps the nine delegates 1.9.0's container lists, and the other twenty go · 2026-12-09](#d-2583--frontwords-keeps-the-nine-delegates-190s-container-lists-and-the-other-twenty-go--2026-12-09)
+- [D-2584 · What 1.9.0 still reaches or lists keeps a note naming 1.11.0; the version moves with A3's release documents · 2026-12-09](#d-2584--what-190-still-reaches-or-lists-keeps-a-note-naming-1110-the-version-moves-with-a3s-release-documents--2026-12-09)
 - [D-2475 · The graphic editor's axe checks bring a control the sticky bar cuts into view first, as the axe states test does · 2026-12-08](#d-2475--the-graphic-editors-axe-checks-bring-a-control-the-sticky-bar-cuts-into-view-first-as-the-axe-states-test-does--2026-12-08)
 - [D-2476 · The graphic editor's 3D names test needs WebGL 2, as every 3D view test does · 2026-12-08](#d-2476--the-graphic-editors-3d-names-test-needs-webgl-2-as-every-3d-view-test-does--2026-12-08)
 - [D-2477 · The browser tests sign a shopper in by wp-login.php's own post, never by typing into its form · 2026-12-08](#d-2477--the-browser-tests-sign-a-shopper-in-by-wp-loginphps-own-post-never-by-typing-into-its-form--2026-12-08)
@@ -22088,3 +22093,74 @@ Held by `PrintMemoryTest` (each image GD holds, turned boxes, the megabytes), `P
 **Decision.** One line, the one 1.9.0 shipped. It is where the spec puts it, beside the upload button and before the picker opens. The file field reads it, and its string is already translated. A3's line and its string go. D-2202 still holds for the returns notice; for the rights statement, D-2227's line is the one. Held by `GraphicEditorTest::test_the_rights_line_stands_beside_the_upload_button_and_is_read_with_the_file_field` (one `.cbuild-graphic__rights`) and `graphic-editor.spec.ts`, "says beside the upload whose image may be printed, and that the proof comes at the review".
 
 **Status:** Accepted.
+
+### D-2580 · The previous release's fixture is 1.9.0's, made from the v1.9.0 tag and its published zip · 2026-12-09
+
+**Context.** M20's plan, wave 0, step 3. 1.9.0 is tagged and published, so the release a shop updates from to 1.10.0 is 1.9.0, and the checks that hold this release to the previous one (`PreviousContainerTest`, `PreviousMembersTest`, `PreviousReachesTest`, `PreviousTemplateScopesTest`, `PreviousSchemasTest`, `ClassSinceTest`, PHPStan's `PreviousMethodsRule` and `npm run upgrade`) still read 1.8.0's. D-2201, on `m20-a3`, made `members.json` alone from the untagged 1.9.0 tree, provisionally; this replaces it.
+
+**Decision.** `tests/Fixtures/previous-release/` is remade from 1.9.0 by D-2110's method:
+
+- `services.json` (758 services) from `npm run upgrade` on lane 1, given 1.9.0's zip from the releases repository, whose `src/` is the tag's byte for byte; `loaded.json` from the same run's loaded classes (554), with 1.8.0's list's `Service\PackFaces`, a 1.9.0 class CI's runs load, kept, as D-1352 tops the list up.
+- `Wiring/*.php.txt` from 1.9.0's `src/Wiring/`, `GraphicWiring.php.txt` new; `Container.php.txt` is unchanged, 1.9.0's being 1.8.0's.
+- `constructions.json` (247 classes) and `members.json` (1,007) from `php tools/upgrade/calls.php`, and `reaches.json` (2,465 reaches, 67 template includes) from `php tests/Support/write-previous-reaches.php`, each on `git archive v1.9.0`.
+- `boot-only.json`'s proofs at v1.9.0's lines (`Hookables.php:45`, `:61` and `:68`), with `Wiring\GraphicWiring`, which 1.9.0's `Hookables` and `Bindings` read at boot.
+- `tests/Fixtures/previous-schemas/kit-settings.json` and `settings.json` are v1.9.0's, as `PreviousSchemasTest` asks.
+
+With 1.9.0 the fixture's release, `RemovalNotesTest::test_no_template_keeps_a_fallback_for_a_release_before_the_previous_one` found the Part specs template's two fallbacks for a request begun on 1.8.0: `$problems ?? array()` and `$graphic ?? null`. 1.9.0's `PartSpecsPanel` sets both (`reaches.json`, `src/Admin/PartSpecsPanel.php:281`), so both go with their notes. `PreviousTemplatesTest` renders the Catalogue check and Spec tables with the scope 1.8.0 gave them, which 1.9.0's `CheckScreen` and `ChartList` give unchanged; its notes name 1.9.0.
+
+**Tests.** Red: `npm run upgrade` with 1.8.0's fixture, "tests/Fixtures/previous-release/ is not 1.9.0's"; with the fixture, `RemovalNotesTest.php:121`, "templates/admin/part-specs.php: 1.8.0" twice. Green: the update from 1.9.0 on lane 1, "1.9.0 updates to 1.10.0 through the upload screen, and its container fits 1.10.0's files" (admin, cron and CLI requests, 758 services each), and the unit suite at 1.9.0.
+
+**Status:** Accepted.
+
+### D-2581 · The 1.7.0 names of the words and `Form\Assets` are `class_alias()`es of their moved classes; their files go once an alias leaves the services list · 2026-12-09
+
+**Context.** M20's item 7 and wave 0, step 4: the 1.10.0 removals (D-2110, D-2311, D-2435), sorted against 1.9.0's fixture (D-2580). 1.9.0's container lists every class of D-2110's list (`services.json`), so none can be deleted: `PreviousContainerTest` would fail "is not built". D-2110's route for a class 1.9.0 still builds is a `class_alias()` of its moved class where the signatures match, as `Order\EmailHooks` went (D-1613).
+
+**Decision.** Fourteen names become aliases, each file declaring no class:
+
+- `Front\Words\AssemblyWords`, `CardWords`, `FindingWords`, `GuideWords`, `LineWords`, `ListWords`, `NameWords`, `PriceWords`, `RefusalWords`, `SpecWords` and `SwapWords`, `Front\RangeWords` and `Front\StateAnswer\OwnerWords`, each of its `Words\` class (D-2001, D-2055);
+- `Admin\Form\Assets`, of `Admin\Form\KitAssets` (C-61), its `STYLE` and `SCRIPT` the same values.
+
+Each moved class has every public method of the copy, static as it was, with the same parameters, names, types and defaults, and the same return type, checked by reflection before the change. No code of 1.9.0 or of this release reaches any of the fourteen (`reaches.json`), and `PreviousContainerTest` builds each from its alias.
+
+**Found, for 1.11.0.** An alias leaves the next release's services list only if its container cannot build it. 1.7.0's list left out `Order\EmailHooks` because its container keyed `CustomerOrderHooks`' factory by the real name, so the alias's build failed on the factory's closure, not because `graph.php` skips an alias. These fourteen are static classes with no constructor, which any container builds by any name, so 1.10.0's list will name them, and deleting them in 1.11.0 would fail the same test. `tools/upgrade/graph.php`'s `services` pass should list a file's name only where its class is declared under that name (`ReflectionClass::getName()`), which is what D-2110 assumed. `tools/upgrade/` is the pipeline's, so this is listed for the lead with a test of its own, not changed here. Each alias's note says it goes in 1.11.0 once that holds, so `RemovalNotesTest` raises it then.
+
+**What does not alias.** `Front\Words` delegates to several classes, and `Admin\PartSpecsLayout`, `Support\LayerMeta`, `Support\PartRank`, `Support\NotOffered` and `Support\StoredKit` keep methods or constants under names their new homes do not have (`PartMeta::rank()` for `PartRank::own()`, `KitDocuments` without `named()`, `PartSpecsLayout::STYLES` in a stylesheet). They stay, with D-2584's notes.
+
+**Tests.** `DeprecatedWordsTest::test_each_1_7_0_name_is_its_moved_class` and `KitAssetsTest::test_the_old_name_is_kit_assets_itself` replace the copies' member-by-member tests, which an alias makes the same class: the unit test's copies test and the integration `DeprecatedCopiesTest`'s thirteen words tests go. `DeprecatedCopiesTest` keeps the Support copies' tests and `Front\Words`' delegates.
+
+**Status:** Accepted.
+
+### D-2582 · `OrderBoard::STYLES` and `PartSpecsLayout`'s constants go: 1.9.0's code reads neither · 2026-12-09
+
+**Context.** The last two rules the plugin wrote in PHP strings were kept for the previous release's code: `Order\OrderBoard::STYLES`, which 1.8.0's Build box and ticket page read in a request begun before the update (D-2368, "Remove it in 1.10.0"), and `Admin\PartSpecsLayout::STYLES` and `::PAIRS`, which 1.6.0's Part specs panel read (C-37, D-2015). `PhpStylesheetsTest` and `InlineStylesTest` exempted both files.
+
+**Decision.** Sorted against 1.9.0's fixture (D-2580): `reaches.json` has no 1.9.0 class reading any of the three constants, and `services.json` lists `OrderBoard` with `placed()` alone and `PartSpecsLayout` with no member. The three constants go, and with them both tests' exemptions. `OrderBoard` keeps `placed()`. `PartSpecsLayout` stays, empty, because 1.9.0's container lists the class and `PreviousContainerTest` builds it; it has no moved class to alias (D-2581), and its note says it goes in 1.11.0 only if the previous release's list no longer names it.
+
+**Tests.** `PhpStylesheetsTest::test_no_class_writes_a_rule_in_a_php_string` with no exemption, `InlineStylesTest::test_no_admin_class_writes_its_styles_in_php` with none, and `PartSpecsLayoutTest::test_the_class_keeps_no_member`.
+
+**Status:** Accepted.
+
+### D-2583 · `Front\Words` keeps the nine delegates 1.9.0's container lists, and the other twenty go · 2026-12-09
+
+**Context.** `Front\Words` kept a delegate for every method that moved to `Words\` (D-2001), 29 in all, "for 1.7.0's callers", and its note said 1.10.0 removes the class. It cannot alias (D-2581): its methods moved to nine classes.
+
+**Decision.** Sorted against 1.9.0's fixture (D-2580). No 1.9.0 class reaches `Front\Words` (`reaches.json`). 1.9.0's container lists it (`services.json`) with the methods `tools/upgrade/calls.php` keeps: those whose names 1.9.0's code calls on any object, or on this class by name. Nine are listed, `either()`, `hidden()`, `measure()`, `named()`, `only()`, `refusal()`, `short()`, `span()` and `style()`, because 1.9.0 calls methods of those names on other classes; `PreviousContainerTest` holds each. The other twenty, from `riserLead()` to `tierLine()`, are neither listed nor reached, so they go. The class stays, with the nine, and its note says it goes in 1.11.0 if the previous release's list no longer names it. PHPStan's message for `wp_sprintf()` names `Words\ListWords::joined()`.
+
+**Tests.** `WordsDelegatesTest::test_the_delegates_are_the_ones_the_previous_releases_container_lists` reads the nine from `services.json`; `DeprecatedWordsTest`'s delegates test calls the nine.
+
+**Status:** Accepted.
+
+### D-2584 · What 1.9.0 still reaches or lists keeps a note naming 1.11.0; the version moves with A3's release documents · 2026-12-09
+
+**Context.** With the fixture at 1.9.0 (D-2580), the plugin moves to 1.10.0 as 1.9.0's bump did, and `RemovalNotesTest` then holds every note that names 1.10.0 or "the fixture moves to 1.9.0" as due. D-2110, D-2435 and D-2311 listed the 1.10.0 removals; D-2581 to D-2583 made the ones 1.9.0 allows.
+
+**Decision.** The move to 1.10.0 (the header, `CBUILD_VERSION`, `package.json`, `package-lock.json`, `block.json`, `readme.txt`'s Stable tag, "This is version", changelog entry and upgrade notice, the French `.po`'s header, and 1.9.0's schema, 11, in `tools/upgrade-releases.sh`) was made and its notes sorted, but it is not committed here: gates 21, 40 and 43 refuse a version whose readme Features, `SECURITY.md` walk, `A11Y.md` section and results row and `BENCHMARK.md` section are not written, and those are the release's, which `m20-a3` already holds with the same move, as 1.9.0's moved with A1 (cf97aa1b). With the version at 1.10.0, `RemovalNotesTest` named eighteen notes as due; each now names 1.11.0, true at either version. What 1.9.0 still reaches or its container still lists keeps a note naming 1.11.0, with the fixture file that holds it:
+
+- `Domain\Kit\BuildTerms`' route members and `Service\RouteTerms`' move: 1.9.0's `RouteTerms` reads them (`reaches.json`).
+- `Service\Mismatch::$item` and `Service\OrderedPick::$slot` and `$item`: 1.9.0's `OrderReading` builds both with every argument (`constructions.json`).
+- `Port\Kits::forget()` and `warm()`, `Front\PageTitle::asking()` and `base()`, `Front\BuildLink::isClean()`, `Front\BuilderPage::sent()`, `Front\Words`' nine delegates, `Admin\PartSpecsLayout` and `Support\LayerMeta`, `PartRank`, `StoredKit` and `NotOffered`: 1.9.0's container lists them (`services.json`). Each goes in 1.11.0 if 1.10.0's list no longer names it.
+- `templates/admin/check.php`' `$result` and `$offered` keep their null and count: `PreviousTemplateScopesTest` takes the previous template's `@var` for its caller's types, so a type declared once can never narrow. D-2311's premise, that the fixture's move narrows them, was wrong; they narrow only once the fixture reads the caller's own types. This is for the lead, with D-2581's finding on graph.php.
+- The optional arguments of `ComposedPictures::withLayers()`, `ImportPlan::withLayers()` and `SpecImport::withLayers()` stay optional: `PreviousContainerTest`'s needs check refuses a required argument 1.9.0 does not pass.
+
+**Status:** Accepted. Replaces D-2201's removal notes on `m20-a3`; its version move stays.

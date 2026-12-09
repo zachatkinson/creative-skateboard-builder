@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * A range of two sizes or numbers, the one pattern for every range the builder writes (S3-19, D-1295). In
  * `Front\` until 1.8.0 (D-2001).
  *
- * @since 1.8.0 Replaces `Front\RangeWords`, its 1.7.0 name, kept deprecated until 1.11.0 (D-2001).
+ * @since 1.8.0 Replaces `Front\RangeWords`, its 1.7.0 name, an alias of this class from 1.10.0 (D-2001, D-2581).
  */
 final class RangeWords {
 

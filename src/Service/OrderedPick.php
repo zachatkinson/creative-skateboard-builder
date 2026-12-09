@@ -40,7 +40,7 @@ final readonly class OrderedPick {
 		 *
 		 * @api 1.6.0's OrderReading builds a pick with it as its first argument, and its code may run on this class in the
 		 *      update's request (D-208, D-1450).
-		 * @deprecated 1.7.0 Kept as a public property that nothing reads: 1.7.0's `OrderReading` builds this with 8 arguments (D-1450); goes in 1.11.0 (D-1956).
+		 * @deprecated 1.7.0 Kept as a public property that nothing reads: 1.9.0's `OrderReading` still builds this with 8 arguments (`constructions.json`, D-1450); goes in 1.11.0 if 1.10.0's does not (D-1956, D-2584).
 		 */
 		public string $slot,
 		public string $label,
@@ -54,7 +54,7 @@ final readonly class OrderedPick {
 		 *
 		 * @api 1.6.0's OrderReading builds a pick with it as its eighth argument, and its code may run on this class in the
 		 *      update's request (D-208, D-1450).
-		 * @deprecated 1.7.0 Kept as a public property that nothing reads: 1.7.0's `OrderReading` builds this with 8 arguments (D-1450); goes in 1.11.0 (D-1956).
+		 * @deprecated 1.7.0 Kept as a public property that nothing reads: 1.9.0's `OrderReading` still builds this with 8 arguments (`constructions.json`, D-1450); goes in 1.11.0 if 1.10.0's does not (D-1956, D-2584).
 		 */
 		public int $item
 	) {}

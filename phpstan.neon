@@ -290,7 +290,7 @@ parameters:
             function:
                 - 'wp_sprintf()'
                 - 'wp_sprintf_l()'
-            message: 'join a list with Front\Words::joined(), in the plugin''s own words (D-460)'
+            message: 'join a list with Words\ListWords::joined(), in the plugin''s own words (D-460)'
 
 # A method this release calls on an object of a class the previous release shipped, which that release's class lacks
 # (D-1352, the instance half of D-1351's PreviousMembersTest).

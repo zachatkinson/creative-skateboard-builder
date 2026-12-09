@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * Its control, and what it changed, said after it.
  *
- * @since 1.8.0 Replaces `Front\Words\SwapWords`, its 1.7.0 name, kept deprecated until 1.11.0 (D-2001).
+ * @since 1.8.0 Replaces `Front\Words\SwapWords`, its 1.7.0 name, an alias of this class from 1.10.0 (D-2001, D-2581).
  */
 final class SwapWords {
 
