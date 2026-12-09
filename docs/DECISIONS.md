@@ -1070,6 +1070,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2771 · A custom deck sold alone is a kit, walked and fixed in M20 · 2026-12-09](#d-2771--a-custom-deck-sold-alone-is-a-kit-walked-and-fixed-in-m20--2026-12-09)
 - [D-2773 · The audit checks the plugin against replacements of what WordPress and WooCommerce provide · 2026-12-09](#d-2773--the-audit-checks-the-plugin-against-replacements-of-what-wordpress-and-woocommerce-provide--2026-12-09)
 - [D-2774 · 1.10.0 stays a minor release; 2.0.0 is the milestone before the first outside shop · 2026-12-09](#d-2774--1100-stays-a-minor-release-200-is-the-milestone-before-the-first-outside-shop--2026-12-09)
+- [D-2775 · What's left before the first outside shop is one list in the roadmap · 2026-12-09](#d-2775--whats-left-before-the-first-outside-shop-is-one-list-in-the-roadmap--2026-12-09)
 - [D-2500 · A3 merged onto 1.9.0: the members fixture from v1.9.0, the printing's keys on a list of their own, and 1.10.0's accessibility and benchmark sections opened · 2026-12-09](#d-2500--a3-merged-onto-190-the-members-fixture-from-v190-the-printings-keys-on-a-list-of-their-own-and-1100s-accessibility-and-benchmark-sections-opened--2026-12-09)
 - [D-2501 · A build sent with a deck that takes no graphic goes to the cart without one, as 1.9.0 holds nothing there · 2026-12-09](#d-2501--a-build-sent-with-a-deck-that-takes-no-graphic-goes-to-the-cart-without-one-as-190-holds-nothing-there--2026-12-09)
 - [D-2502 · The review's deck line and My builds show the shopper's graphic, not the deck's photo · 2026-12-09](#d-2502--the-reviews-deck-line-and-my-builds-show-the-shoppers-graphic-not-the-decks-photo--2026-12-09)
@@ -22142,6 +22143,14 @@ Zach chose on 9 December 2026 (AskUserQuestion): "Scale by runner (Recommended)"
 **Context.** Zach asked on 9 December 2026 whether it was time for version 2. AUDIT.md's dimension 10 holds 1.x to Semantic Versioning: a major release is one that breaks the public API, and every deprecated item is kept "until the next major release". M20 adds and fixes, and breaks nothing public, so it's a minor release. Only the demo runs the plugin (D-2046), and Zach expects a milestone or two of UX edits before the plugin is done.
 
 **Decision.** M20 ships as 1.10.0. One or two milestones of UX edits follow as 1.11.0 and on. The milestone before the first outside shop installs the plugin is 2.0.0. It removes everything deprecated in 1.x, drops migrations older than its new update floor, and publishes an upgrade guide for code built on 1.x, so the first shop starts from a release with no 1.x compatibility layers. Approved by Zach, 9 December 2026.
+
+**Status:** Accepted.
+
+### D-2775 · What's left before the first outside shop is one list in the roadmap · 2026-12-09
+
+**Context.** Zach asked on 9 December 2026 what work was outstanding beyond his UX edits, and said to knock out as much of it as possible. It was spread across the roadmap (Skatehouse's setup, the companion releases, the siblings' admins), the decisions (the owner's answers, D-2074; the signing key, D-1831) and older flake issues in milestone 20.
+
+**Decision.** ROADMAP.md gets one table, "Before the first outside shop", naming each item, what it needs and who does it, with 2.0.0 last (D-2774). Milestone 20 takes the older flakes. Items that wait on someone else (the shop, the owner, Zach's key, Cowork, a sibling release Zach authorises) are named as waiting on them, not started without them.
 
 **Status:** Accepted.
 

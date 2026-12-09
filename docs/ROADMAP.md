@@ -550,6 +550,21 @@ Each has its plan and review in `docs/reviews/M<n>.md`, with no entry of its own
 | 21 and on | 1.11.0 and on | UX edits, a milestone or two, from Zach's own list and Cowork's reviews (D-2774) |
 | Last before the first outside shop | 2.0.0 | Every item deprecated in 1.x removed (hooks, settings and meta keys, CSS custom properties, aliases); migrations older than the new update floor dropped, and the floor set to 2.0.0's predecessor; an upgrade guide for code built on 1.x, the agency's plugins first (D-2774) |
 
+### Before the first outside shop
+
+Gathered on 9 December 2026, with Zach's word to knock out as much as can be done (D-2775). 2.0.0 closes the list.
+
+| Item | What it needs | Who |
+| --- | --- | --- |
+| Skatehouse's setup | The list under "Skatehouse's setup" below: the kit, the specs and a clean Catalogue check, the block on its page, the presets, the photos to `PICTURE.md`, Skatehouse's own build-and-checkout test, one build paid in Stripe's test mode | The shop and Zach; the plugin's part is already built |
+| The owner's seven answers for custom decks | A3 was built on defaults as settings (D-2074); the answers may change settings or copy | The owner, through Zach |
+| The signed update manifest | An Ed25519 key pair and its backup, then D-1100's signature, `release.yml`'s signing job and the updater's checks, still reading an unsigned manifest for one release | Zach decides when to make the key (D-1831) |
+| The older flakes still open | #93, #177, #197, #249, #253, #267 and #308: each found fixed with its run, or fixed | Milestone 20 |
+| Mature Content's companion release | Blur a flagged part through `cbuild_part_classes` and `mcw_image_selectors` | Claude in Cowork |
+| Creative Loyalty | Points per part line, and a points line through `cbuild_summary_notes` | Its own brief, Phase 3 |
+| The siblings' admins | Search, then Shipment Tracking, then Reviews, on DataForm and DataViews, as below | Each a sibling release Zach authorises |
+| 2.0.0 | As in the table above | Last |
+
 ### Companion releases
 
 Each is a small release of its own, once the hooks it needs are in a tagged build:
