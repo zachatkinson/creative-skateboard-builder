@@ -46,10 +46,6 @@ final class WpGdRoom {
 	 * higher of PHP's and WordPress's for images, -1 where either has none, or PHP's own where it can't be changed.
 	 */
 	private static function limit(): int {
-		$current = wp_convert_hr_to_bytes( (string) ini_get( 'memory_limit' ) );
-		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own filter, read as wp_raise_memory_limit() reads it.
-		$image = wp_convert_hr_to_bytes( (string) apply_filters( 'image_memory_limit', defined( 'WP_MAX_MEMORY_LIMIT' ) ? constant( 'WP_MAX_MEMORY_LIMIT' ) : '256M' ) );
-		// WordPress raises nothing where PHP's limit is pinned (wp-includes/functions.php:7972-7974; PERF-1, D-2290).
-		return GdMemory::limit( $current, $image, wp_is_ini_value_changeable( 'memory_limit' ) );
+		return WpImageMemory::limit();
 	}
 }

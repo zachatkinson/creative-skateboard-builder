@@ -20,15 +20,17 @@ use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use DateTimeImmutable;
+use Imagick;
 use WC_Order;
 use WC_Order_Item_Product;
 use WC_Product_Simple;
+use WP_Image_Editor_GD;
 
 /**
  * Spec: Proof, rights, approval and the print file (A3): the job an approval queues makes the file from the original at
- * the shop's resolution, with the bleed, the graphic where it was placed, as a PNG or a JPEG, and CMYK only where it can
- * be made; it is kept beside the graphic, named on the line, noted on the order for staff, and goes with the graphic
- * (D-2207).
+ * the shop's resolution, with the bleed, the graphic where it was placed, as a PNG or a JPEG in sRGB (D-2503), with
+ * ImageMagick where it is the image library and with GD where its memory has room (D-2504); it is kept beside the
+ * graphic, named on the line, noted on the order for staff, and goes with the graphic (D-2207).
  */
 final class PrintFileTest extends IntegrationTestCase {
 
@@ -37,6 +39,13 @@ final class PrintFileTest extends IntegrationTestCase {
 	private WC_Order $order;
 
 	private int $item;
+
+	/**
+	 * What to put back after the test.
+	 *
+	 * @var list<\Closure(): bool>
+	 */
+	private array $restore = array();
 
 	public function set_up(): void {
 		parent::set_up();
@@ -54,6 +63,7 @@ final class PrintFileTest extends IntegrationTestCase {
 	}
 
 	public function tear_down(): void {
+		$this->restored();
 		$this->service( GraphicRemoval::class )->remove( $this->stored() );
 		parent::tear_down();
 	}
@@ -120,6 +130,72 @@ final class PrintFileTest extends IntegrationTestCase {
 		return (string) file_get_contents( CBUILD_PATH . 'data/sRGB-v4.icc' );
 	}
 
+	// The print file and memory (D-2504): where GD is the image library, the job asks first how many pixels the memory
+	// leaves room for. At 300 DPI with the 1/8 in bleed the sheet is 2625 by 9675 pixels, about 222 MB under GD; with
+	// 64 MB left above what the request has taken, nothing is made and the note says why and how big.
+	public function test_where_gd_has_no_room_nothing_is_made_and_the_note_says_the_size(): void {
+		update_option( 'cbuild_settings', array() );
+		$this->under_gd();
+		$this->with_memory( 64 );
+		$this->approve();
+		$this->make_due_files();
+		self::assertSame( '', $this->line()->get_meta( GraphicLineKeys::PRINT, true ) );
+		self::assertFileDoesNotExist( (string) $this->service( GraphicFiles::class )->path( self::TOKEN . '.print.png' ) );
+		self::assertContains( 'No print file was made for Deck to print: at 2,625 by 9,675 pixels it needs about 222 MB of memory, more than the server leaves for images. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box.', $this->notes() );
+	}
+
+	public function test_where_gd_has_room_it_makes_the_file(): void {
+		$this->under_gd();
+		$this->with_memory( 256 );
+		$this->approve();
+		$this->make_due_files();
+		$image = imagecreatefrompng( (string) $this->service( GraphicFiles::class )->path( self::TOKEN . '.print.png' ) );
+		self::assertNotFalse( $image );
+		self::assertSame( array( 255, 0, 0 ), self::rgb( $image, 637 + 150, 2400 + 300 ), 'the graphic where it was placed' );
+		self::assertSame( array( 255, 255, 255 ), self::rgb( $image, 10, 10 ) );
+	}
+
+	// Where ImageMagick is the image library it makes the file instead, its own memory held to what PHP's leaves, the
+	// rest of its pixels on disk, and its limits put back after: the 222 MB file GD has no room for above is made.
+	public function test_imagemagick_makes_the_file_gd_has_no_room_for_and_puts_its_limits_back(): void {
+		self::assertTrue( class_exists( Imagick::class ), 'the integration site has ImageMagick' );
+		update_option( 'cbuild_settings', array() );
+		$this->with_memory( 64 );
+		$memory = Imagick::getResourceLimit( Imagick::RESOURCETYPE_MEMORY );
+		$map    = Imagick::getResourceLimit( Imagick::RESOURCETYPE_MAP );
+		$this->approve();
+		$this->make_due_files();
+		$this->restored();
+		self::assertSame( array( $memory, $map ), array( Imagick::getResourceLimit( Imagick::RESOURCETYPE_MEMORY ), Imagick::getResourceLimit( Imagick::RESOURCETYPE_MAP ) ) );
+		$path = (string) $this->service( GraphicFiles::class )->path( self::TOKEN . '.print.png' );
+		$size = getimagesize( $path );
+		self::assertIsArray( $size );
+		self::assertSame( array( 2625, 9675 ), array( $size[0], $size[1] ) );
+		self::assertContains( 'The print file for Deck to print is made. Download it from the Your own graphic box.', $this->notes() );
+		$image = imagecreatefrompng( $path );
+		self::assertNotFalse( $image );
+		// The middle is (1312, 4837); the graphic's is 300 right and 600 down, 600 pixels square.
+		self::assertSame( array( 255, 0, 0 ), self::rgb( $image, 1312 + 300 + 280, 4837 + 600 - 280 ) );
+		self::assertSame( array( 255, 255, 255 ), self::rgb( $image, 1312 + 300 - 320, 4837 + 600 ) );
+		self::assertSame( array( 300, 300 ), imageresolution( $image ) );
+	}
+
+	// Which library draws the file shows where ImageMagick is held to a width too small to draw it in: where it is the
+	// image library, the job fails and says so; where GD is, GD draws it whatever ImageMagick's limits.
+	public function test_the_library_wordpress_saves_with_draws_the_file(): void {
+		$width           = Imagick::getResourceLimit( Imagick::RESOURCETYPE_WIDTH );
+		$this->restore[] = static fn(): bool => Imagick::setResourceLimit( Imagick::RESOURCETYPE_WIDTH, $width );
+		Imagick::setResourceLimit( Imagick::RESOURCETYPE_WIDTH, 10 );
+		$this->approve();
+		$this->make_due_files();
+		self::assertSame( '', $this->line()->get_meta( GraphicLineKeys::PRINT, true ), 'ImageMagick, the library here, drew nothing' );
+		self::assertContains( 'No print file was made for Deck to print: the server couldn\'t read the graphic or write the file. Make it again from the Your own graphic box.', $this->notes() );
+		$this->under_gd();
+		self::assertNull( $this->service( GraphicApproval::class )->again( $this->order->get_id(), $this->item ) );
+		$this->make_due_files();
+		self::assertSame( self::TOKEN . '.print.png', $this->line()->get_meta( GraphicLineKeys::PRINT, true ), 'GD drew it' );
+	}
+
 	public function test_a_waiting_line_or_a_graphic_gone_makes_no_file_and_says_so(): void {
 		$this->make_due_files();
 		self::assertSame( '', $this->line()->get_meta( GraphicLineKeys::PRINT, true ) );
@@ -138,6 +214,37 @@ final class PrintFileTest extends IntegrationTestCase {
 		$this->service( GraphicRemoval::class )->remove( $this->stored() );
 		self::assertSame( 0, $files->size( self::TOKEN . '.print.png' ) );
 		$this->graphic( 100, 100 );
+	}
+
+	/**
+	 * Put back what the test changed, so reading a large file back has PHP's memory again.
+	 */
+	private function restored(): void {
+		foreach ( $this->restore as $restore ) {
+			$restore();
+		}
+		$this->restore = array();
+	}
+
+	/**
+	 * Save graphics with GD alone, as a host without ImageMagick does.
+	 */
+	private function under_gd(): void {
+		add_filter( 'wp_image_editors', static fn(): array => array( WP_Image_Editor_GD::class ) );
+	}
+
+	/**
+	 * Leave image work this many megabytes above what the request has taken, PHP's limit and WordPress's for images
+	 * alike, until the test ends.
+	 *
+	 * @param int $megabytes The megabytes.
+	 */
+	private function with_memory( int $megabytes ): void {
+		$was   = (string) ini_get( 'memory_limit' );
+		$limit = (string) ( memory_get_usage( true ) + $megabytes * 1048576 );
+		ini_set( 'memory_limit', $limit ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- the test's own limit, put back after.
+		add_filter( 'image_memory_limit', static fn(): string => $limit );
+		$this->restore[] = static fn(): bool => false !== ini_set( 'memory_limit', $was ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- put back.
 	}
 
 	/**

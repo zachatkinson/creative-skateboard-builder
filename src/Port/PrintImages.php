@@ -23,6 +23,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 interface PrintImages {
 
 	/**
+	 * The most pixels the image library holds at once, where it is held to PHP's memory, as GD is; null where it is not,
+	 * as ImageMagick, whose own memory is set from it and spills to disk, or where PHP's memory has no limit (D-2504).
+	 *
+	 * @since 1.10.0
+	 */
+	public function room(): ?int;
+
+	/**
 	 * Make the print file, in sRGB with the sRGB profile embedded (D-2503). Whether it was made.
 	 *
 	 * @since 1.10.0

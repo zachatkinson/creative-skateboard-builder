@@ -23,11 +23,20 @@ final class FakePrintImages implements PrintImages {
 	public bool $makes = true;
 
 	/**
+	 * The pixels it says the memory has room for, or null for no limit.
+	 */
+	public ?int $room = null;
+
+	/**
 	 * Each file asked for: from, the layout, to and the type.
 	 *
 	 * @var list<array{string, PrintLayout, string, string}>
 	 */
 	public array $made = array();
+
+	public function room(): ?int {
+		return $this->room;
+	}
 
 	public function make( string $from, PrintLayout $layout, string $to, string $type ): bool {
 		$this->made[] = array( $from, $layout, $to, $type );

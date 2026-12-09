@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
 use CreativeBranding\SkateboardBuilder\Service\PrintFiles;
+use CreativeBranding\SkateboardBuilder\Service\PrintOutcome;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
 use WC_Order;
@@ -60,9 +61,14 @@ final class PrintFileHooks implements Hookable {
 	public function make( mixed $order, mixed $item = 0 ): void {
 		$order   = Cast::int( $order );
 		$item    = Cast::int( $item );
-		$outcome = ( $this->files )()->make( $order, $item );
+		$files   = ( $this->files )();
+		$outcome = $files->make( $order, $item );
 		$found   = wc_get_order( $order );
 		$line    = $found instanceof WC_Order ? $found->get_item( $item ) : false;
-		( $this->reviews )()->note( $order, ReviewWords::printed( $outcome, false === $line ? '' : $line->get_name() ), false );
+		$deck    = false === $line ? '' : $line->get_name();
+		// Where GD has no room, the note says the file's size and the memory it needs (D-2504).
+		$needs = PrintOutcome::NoMemory === $outcome ? $files->needs( $order, $item ) : null;
+		$said  = null === $needs ? ReviewWords::printed( $outcome, $deck ) : ReviewWords::noMemory( $deck, $needs['width'], $needs['height'], $needs['megabytes'] );
+		( $this->reviews )()->note( $order, $said, false );
 	}
 }

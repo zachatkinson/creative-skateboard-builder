@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Service;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintFile;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLayout;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintMemory;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
@@ -47,7 +48,8 @@ final class PrintFiles {
 	public function __construct( private GraphicReviews $reviews, private GraphicStore $store, private GraphicFiles $files, private PrintImages $images, private PrintTerms $terms ) {}
 
 	/**
-	 * Make a line's print file, and say how it went.
+	 * Make a line's print file, and say how it went. Where GD makes it, the memory is asked first, and where it has no
+	 * room for every image GD holds at once, nothing is made (D-2504).
 	 *
 	 * @since 1.10.0
 	 *
@@ -55,6 +57,55 @@ final class PrintFiles {
 	 * @param int $item  The line's ID.
 	 */
 	public function make( int $order, int $item ): PrintOutcome {
+		$planned = $this->planned( $order, $item );
+		if ( $planned instanceof PrintOutcome ) {
+			return $planned;
+		}
+		[ $from, $layout, $pixels, $type, $token ] = $planned;
+		$room                                      = $this->images->room();
+		if ( null !== $room && $room < $pixels ) {
+			return PrintOutcome::NoMemory;
+		}
+		$name = PrintFile::name( $token, $type );
+		$to   = $this->files->path( $name );
+		if ( null === $to || ! $this->images->make( $from, $layout, $to, $type ) ) {
+			return PrintOutcome::Failed;
+		}
+		$this->reviews->printed( $order, $item, $name );
+		return PrintOutcome::Made;
+	}
+
+	/**
+	 * The file a line's job would make, and the memory GD needs to make it, for the note where it has no room; null
+	 * where the job would make none (D-2504).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param int $order The order's ID.
+	 * @param int $item  The line's ID.
+	 * @return array{width: int, height: int, megabytes: int}|null
+	 */
+	public function needs( int $order, int $item ): ?array {
+		$planned = $this->planned( $order, $item );
+		if ( $planned instanceof PrintOutcome ) {
+			return null;
+		}
+		return array(
+			'width'     => $planned[1]->width,
+			'height'    => $planned[1]->height,
+			'megabytes' => PrintMemory::megabytes( $planned[2] ),
+		);
+	}
+
+	/**
+	 * What the job makes the file from, or why it makes none: the original's path, the layout, the pixels GD holds to
+	 * make it, the file's type and the graphic's token.
+	 *
+	 * @param int $order The order's ID.
+	 * @param int $item  The line's ID.
+	 * @return PrintOutcome|array{0: string, 1: PrintLayout, 2: int, 3: string, 4: string}
+	 */
+	private function planned( int $order, int $item ): PrintOutcome|array {
 		$found = $this->reviews->lines( $order )[ $item ] ?? null;
 		if ( null === $found || ReviewState::Approved !== $found['review']->state ) {
 			return PrintOutcome::NotApproved;
@@ -66,16 +117,11 @@ final class PrintFiles {
 			return PrintOutcome::Missing;
 		}
 		$settings = $this->terms->settings();
-		$layout   = PrintLayout::of( $line, new ArtSize( $graphic->width, $graphic->height ), $settings->dpi(), $settings->bleed() );
+		$art      = new ArtSize( $graphic->width, $graphic->height );
+		$layout   = PrintLayout::of( $line, $art, $settings->dpi(), $settings->bleed() );
 		if ( null === $layout ) {
 			return PrintOutcome::TooLarge;
 		}
-		$name = PrintFile::name( $line->token, $settings->type() );
-		$to   = $this->files->path( $name );
-		if ( null === $to || ! $this->images->make( $from, $layout, $to, $settings->type() ) ) {
-			return PrintOutcome::Failed;
-		}
-		$this->reviews->printed( $order, $item, $name );
-		return PrintOutcome::Made;
+		return array( $from, $layout, PrintMemory::pixels( $layout, $art ), $settings->type(), $line->token );
 	}
 }

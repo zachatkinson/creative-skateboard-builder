@@ -1,6 +1,6 @@
 <?php
 /**
- * Makes a graphic's print file with GD.
+ * A graphic's print file, drawn with GD.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -10,9 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLayout;
-use CreativeBranding\SkateboardBuilder\Port\PrintImages;
 use CreativeBranding\SkateboardBuilder\Support\LocalDisk;
-use CreativeBranding\SkateboardBuilder\Support\SrgbProfile;
 use GdImage;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -20,16 +18,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * GD, which WordPress's own image editor needs and every host has, draws the file: a white sheet the layout's size,
- * the original resampled to its placed size, turned and set on it, cropped by the sheet's edges; a PNG, or a JPEG at
- * quality 95, with the resolution written in (D-2207). WordPress's image editors scale and crop one image, but none
- * lays one on another, so GD's own functions draw it, as `PictureRaster` draws the build's picture. The file is sRGB,
- * as the upload was kept, with the sRGB profile 1.9.0 ships embedded, as print services take it (D-2237, D-2503); without
- * the profile to embed, no file is made, as no upload is saved without it (D-2224).
+ * GD, which WordPress's own image editor needs and every host has, draws the file where it is the image library: a
+ * white sheet the layout's size, the original resampled to its placed size, turned and set on it, cropped by the
+ * sheet's edges; a PNG, or a JPEG at quality 95, with the resolution written in (D-2207). WordPress's image editors
+ * scale and crop one image, but none lays one on another, so GD's own functions draw it, as `PictureRaster` draws the
+ * build's picture. The sRGB profile is embedded after (D-2503), and the memory was asked first (D-2504).
  *
  * @since 1.10.0
  */
-final class GdPrintImages implements PrintImages {
+final class GdPrintSheet {
 
 	/**
 	 * A JPEG's quality.
@@ -37,32 +34,30 @@ final class GdPrintImages implements PrintImages {
 	private const int QUALITY = 95;
 
 	/**
-	 * {@inheritDoc}
+	 * The file's bytes with the profile embedded, or null where GD can't read the original or draw the file.
 	 *
 	 * @since 1.10.0
 	 *
-	 * @param string      $from   The original's path.
-	 * @param PrintLayout $layout Where the graphic sits.
-	 * @param string      $to     The file's path.
-	 * @param string      $type   `png` or `jpeg`.
+	 * @param string      $from    The original's path.
+	 * @param PrintLayout $layout  Where the graphic sits.
+	 * @param string      $type    `png` or `jpeg`.
+	 * @param string      $profile The sRGB profile's bytes.
 	 */
-	public function make( string $from, PrintLayout $layout, string $to, string $type ): bool {
-		$profile = SrgbProfile::bytes();
-		if ( null === $profile ) {
-			return false;
-		}
+	public static function bytes( string $from, PrintLayout $layout, string $type, string $profile ): ?string {
 		wp_raise_memory_limit( 'image' );
-		$disk  = LocalDisk::open();
-		$bytes = $disk->get_contents( $from );
+		$bytes = LocalDisk::open()->get_contents( $from );
 		$art   = is_string( $bytes ) && '' !== $bytes ? imagecreatefromstring( $bytes ) : false;
 		if ( false === $art ) {
-			return false;
+			return null;
 		}
 		$sheet = self::sheet( $art, $layout );
 		$made  = null === $sheet ? null : self::saved( $sheet, $type, $layout->dpi );
-		$made  = null === $made ? null : ( 'jpeg' === $type ? EmbeddedProfile::jpeg( $made, $profile ) : EmbeddedProfile::png( $made, $profile ) );
-		return null !== $made && $disk->put_contents( $to, $made, 0644 );
+		if ( null === $made ) {
+			return null;
+		}
+		return 'jpeg' === $type ? EmbeddedProfile::jpeg( $made, $profile ) : EmbeddedProfile::png( $made, $profile );
 	}
+
 	/**
 	 * The sheet with the graphic set on it, or null where GD can't make it.
 	 *

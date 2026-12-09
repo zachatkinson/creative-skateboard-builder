@@ -44,4 +44,9 @@ enum PrintOutcome: string {
 	 * Not made: the image could not be read or written.
 	 */
 	case Failed = 'failed';
+
+	/**
+	 * Not made: GD is the image library and the memory has no room for the file (D-2504).
+	 */
+	case NoMemory = 'no_memory';
 }

@@ -68,8 +68,17 @@ final class ReviewWordsTest extends TestCase {
 				'missing'      => 'No print file was made for Deck 8.5: the shopper\'s graphic is gone from the server.',
 				'too_large'    => 'No print file was made for Deck 8.5: at this resolution it is too large to make. Lower the print resolution in the settings, then make it again from the Your own graphic box.',
 				'failed'       => 'No print file was made for Deck 8.5: the server couldn\'t read the graphic or write the file. Make it again from the Your own graphic box.',
+				'no_memory'    => 'No print file was made for Deck 8.5: the server hasn\'t the memory to make it. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box.',
 			),
 			$said
+		);
+	}
+
+	// The print file and memory (D-2504): the note says why, the file's size and the memory it needs.
+	public function test_a_file_the_memory_has_no_room_for_is_said_with_its_size(): void {
+		self::assertSame(
+			'No print file was made for Deck 8.5: at 2,625 by 9,825 pixels it needs about 479 MB of memory, more than the server leaves for images. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box.',
+			ReviewWords::noMemory( 'Deck 8.5', 2625, 9825, 479 )
 		);
 	}
 }

@@ -120,6 +120,30 @@ final class ReviewWords {
 			PrintOutcome::TooLarge    => sprintf( __( 'No print file was made for %s: at this resolution it is too large to make. Lower the print resolution in the settings, then make it again from the Your own graphic box.', 'creative-skateboard-builder' ), $deck ),
 			/* translators: %s: the deck's name. */
 			PrintOutcome::Failed      => sprintf( __( 'No print file was made for %s: the server couldn\'t read the graphic or write the file. Make it again from the Your own graphic box.', 'creative-skateboard-builder' ), $deck ),
+			/* translators: %s: the deck's name. */
+			PrintOutcome::NoMemory    => sprintf( __( 'No print file was made for %s: the server hasn\'t the memory to make it. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box.', 'creative-skateboard-builder' ), $deck ),
 		};
+	}
+
+	/**
+	 * The order's note for staff where GD has no room for the print file: why, the file's size and the memory it needs
+	 * (D-2504).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param string $deck      The deck's name.
+	 * @param int    $width     The file's width in pixels.
+	 * @param int    $height    Its height.
+	 * @param int    $megabytes The memory it needs, in megabytes.
+	 */
+	public static function noMemory( string $deck, int $width, int $height, int $megabytes ): string {
+		return sprintf(
+			/* translators: 1: the deck's name. 2: the print file's width in pixels. 3: its height. 4: the memory it needs, in megabytes. */
+			__( 'No print file was made for %1$s: at %2$s by %3$s pixels it needs about %4$s MB of memory, more than the server leaves for images. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box.', 'creative-skateboard-builder' ),
+			$deck,
+			number_format_i18n( $width ),
+			number_format_i18n( $height ),
+			number_format_i18n( $megabytes )
+		);
 	}
 }

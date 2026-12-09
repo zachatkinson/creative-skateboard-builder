@@ -53,7 +53,7 @@ final class GraphicWiring {
 			Port\PrintTerms::class     => Adapter\OptionPrintTerms::class,
 			Port\GraphicHolds::class   => Adapter\PostGraphicHolds::class,
 			Port\GraphicReviews::class => Adapter\WooGraphicReviews::class,
-			Port\PrintImages::class    => Adapter\GdPrintImages::class,
+			Port\PrintImages::class    => Adapter\WpPrintImages::class,
 		);
 	}
 

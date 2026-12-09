@@ -9,10 +9,13 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service\Graphic;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintFile;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLayout;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintMemory;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Service\PrintFiles;
 use CreativeBranding\SkateboardBuilder\Service\PrintOutcome;
@@ -25,8 +28,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Spec: Proof, rights, approval and the print file (A3): an approved line's print file is made from the original at
- * the shop's resolution, bleed and type, beside it in the private folder, and the outcome says where CMYK was asked
- * and not made, or where nothing was (D-2207).
+ * the shop's resolution, bleed and type, beside it in the private folder, and the outcome says where nothing was made
+ * (D-2207), the memory too small among the reasons (D-2504).
  */
 final class PrintFilesTest extends TestCase {
 
@@ -120,6 +123,40 @@ final class PrintFilesTest extends TestCase {
 		$this->reviews->orders[40][7]['print'] = '';
 		self::assertSame( PrintOutcome::Failed, $this->files()->make( 40, 7 ) );
 		self::assertSame( '', $this->reviews->orders[40][7]['print'] );
+	}
+
+	// The print file and memory (D-2504): where GD makes the file, the job asks first how many pixels the memory leaves
+	// room for, and where they are fewer than it needs, makes nothing and says the file's size and the memory it needs.
+	public function test_where_gd_has_no_room_for_the_file_nothing_is_made_and_its_size_is_said(): void {
+		$layout = PrintLayout::of( GraphicApprovalTest::line(), new ArtSize( 2550, 9600 ), 300, 125 );
+		self::assertNotNull( $layout );
+		$needed = PrintMemory::pixels( $layout, new ArtSize( 2550, 9600 ) );
+		$this->images->room = $needed - 1;
+		self::assertSame( PrintOutcome::NoMemory, $this->files()->make( 40, 7 ) );
+		self::assertSame( array(), $this->images->made, 'nothing made' );
+		self::assertSame( '', $this->reviews->orders[40][7]['print'] );
+		self::assertSame(
+			array(
+				'width'     => 2625,
+				'height'    => 9675,
+				'megabytes' => PrintMemory::megabytes( $needed ),
+			),
+			$this->files()->needs( 40, 7 )
+		);
+		$this->images->room = $needed;
+		self::assertSame( PrintOutcome::Made, $this->files()->make( 40, 7 ), 'room for every pixel is enough' );
+		$this->images->made = array();
+		$this->images->room = null;
+		self::assertSame( PrintOutcome::Made, $this->files()->make( 40, 7 ), 'ImageMagick, or no memory limit, is not asked' );
+	}
+
+	public function test_a_line_that_makes_no_layout_needs_nothing_said(): void {
+		self::assertNull( $this->files()->needs( 40, 8 ), 'no line' );
+		$this->reviews->orders[40][7]['review'] = Review::pending();
+		self::assertNull( $this->files()->needs( 40, 7 ), 'not approved' );
+		$this->reviews->orders[40][7]['review'] = Review::pending()->approve( 3, new DateTimeImmutable( '@1800000000' ) ) ?? Review::pending();
+		unset( $this->graphics->records[ self::TOKEN ] );
+		self::assertNull( $this->files()->needs( 40, 7 ), 'the graphic gone' );
 	}
 
 	public function test_the_print_files_names(): void {
