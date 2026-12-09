@@ -1542,6 +1542,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2735 · The sRGB profile's path is a constructor's, not a filter (#294) · 2026-12-09](#d-2735--the-srgb-profiles-path-is-a-constructors-not-a-filter-294--2026-12-09)
 - [D-2736 · The picked deck that takes a graphic links to its upload, and the status says where it is (#295) · 2026-12-09](#d-2736--the-picked-deck-that-takes-a-graphic-links-to-its-upload-and-the-status-says-where-it-is-295--2026-12-09)
 - [D-2737 · Remove graphic deletes an upload nothing else holds (#300) · 2026-12-09](#d-2737--remove-graphic-deletes-an-upload-nothing-else-holds-300--2026-12-09)
+- [D-2738 · A saved build says until when its graphic is kept, and that it is gone once it is (#299) · 2026-12-09](#d-2738--a-saved-build-says-until-when-its-graphic-is-kept-and-that-it-is-gone-once-it-is-299--2026-12-09)
 
 ## The decisions
 
@@ -23125,5 +23126,17 @@ In #294's lane audit, finding 6: the builder never asked whether any type is sav
 **Not covered.** The same upload placed on a second kit's deck in the same visit: the session keeps a placement a kit each, and Remove on one kit deletes it from under the other, which then shows no graphic, as one the retention deleted does (D-2150). The editor uploads for one kit at a time, so this needs a saved build reopened on another kit; a saved build holds it, so it is kept.
 
 **Tests.** `ArtPlacingTest::test_removing_deletes_the_graphic_nothing_else_holds` and `PlacementRouteTest::test_remove_keeps_a_graphic_a_saved_build_the_cart_or_an_order_holds` (red: deleted once none holds it, PlacementRouteTest.php:210), with `test_the_placement_is_kept_with_the_visit_and_taken_off_by_delete` now holding the deletion (red at :184). Breaks: the cart's hold dropped (red at ArtPlacingTest.php:249 and PlacementRouteTest.php:203); the saved build's dropped (red at ArtPlacingTest.php:258 and PlacementRouteTest.php:199).
+
+**Status:** Accepted.
+
+### D-2738 · A saved build says until when its graphic is kept, and that it is gone once it is (#299) · 2026-12-09
+
+**Context.** Cowork's 1.9.0 review, #299: saving a build with the shopper's own graphic said nothing of the graphic being deleted on the unordered clock, and My builds went on saying "With your own graphic" after the purge had deleted it.
+
+**Decision.** `GraphicUntil::of()` works out when the shop deletes the graphic by the purge's own rule (`GraphicKept`, the orders read in one ask, D-2289, D-2507): a day, null while an order not completed holds it, or false where the shop no longer keeps it, or it is not the shopper's. `SavedGraphicLine` says it in words, the day in the site's time zone and date format (`wc_format_datetime()`, as My builds dates the build beside it), "Your graphic is kept until 13 December 2026 unless you order this build."; once it is gone, "The shop no longer keeps this build's graphic. Open the build to upload it again."; while an order holds it, "With your own graphic", as before. My builds says it in the row's `graphic` field, where 1.9.0's words were (`MyBuildsView::withKept()`), and a build saved or updated with a graphic says the day in a second notice after the save's own (`SavedBuildHooks::withKept()`, lazily, through `SavedBuildForms` and `SavedBuildActs`' new last optional parameter). Both through the container's additions (D-208). A second notice rather than one longer sentence: each stays a whole sentence of its own to translate.
+
+**Not covered.** An order that ended where its status change never reached the plugin: the purge lets it go (A-5, D-2690); this line counts it as holding the graphic, and says "With your own graphic" until the purge runs.
+
+**Tests.** `SavedBuildsPageTest::test_saving_a_build_with_a_graphic_says_until_when_it_is_kept_and_my_builds_says_once_it_is_gone` (red: the second notice missing, SavedBuildsPageTest.php:112), `SavedGraphicLineTest`, `SavedBuildActsTest::test_saving_says_until_when_the_graphic_is_kept_after_its_own_words`. Breaks: a gone graphic said as kept (red at SavedBuildsPageTest.php:116 and SavedGraphicLineTest.php:86); the save's line dropped (red at SavedBuildsPageTest.php:112 and SavedBuildActsTest.php:153).
 
 **Status:** Accepted.

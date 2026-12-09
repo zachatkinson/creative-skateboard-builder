@@ -66,7 +66,7 @@ final class Additions {
 			// 1.2.0: the Builder page each kit's Build tab chose (#113, D-348).
 			self::adds( Front\PageHooks::class, static fn( Front\PageHooks $hooks, Container $c ): object => $hooks->withAddress( $c->get( Front\BuilderAddress::class ) ) ),
 			self::adds( Front\StartButton::class, static fn( Front\StartButton $button, Container $c ): object => $button->withAddress( $c->get( Front\BuilderAddress::class ) ) ),
-			self::adds( Front\MyBuildsView::class, static fn( Front\MyBuildsView $view, Container $c ): object => $view->withAddress( $c->get( Front\BuilderAddress::class ) )->withMeta( $c->get( Port\ProductMeta::class ) )->withGraphics( $c->get( Service\OwnGraphics::class ) ) ),
+			self::adds( Front\MyBuildsView::class, static fn( Front\MyBuildsView $view, Container $c ): object => $view->withAddress( $c->get( Front\BuilderAddress::class ) )->withMeta( $c->get( Port\ProductMeta::class ) )->withGraphics( $c->get( Service\OwnGraphics::class ) )->withKept( $c->get( Front\SavedGraphicLine::class ) ) ),
 			self::adds( Cart\ShowHooks::class, static fn( Cart\ShowHooks $hooks, Container $c ): object => $hooks->withAddress( $c->get( Front\BuilderAddress::class ) ) ),
 			// 1.7.0: the parts table's look and card columns left alone while their migration waits (S13-12, D-1126).
 			self::adds( Repository\PartFactsRepository::class, static fn( Repository\PartFactsRepository $repository, Container $c ): object => $repository->withSchema( $c->get( Port\MigrationStore::class ) ) ),
@@ -75,7 +75,7 @@ final class Additions {
 			// 1.10.0: beside Your own graphic, where no image editor of the site saves a type (#294, D-2731).
 			self::adds( Admin\BuildTab::class, static fn( Admin\BuildTab $tab, Container $c ): object => $tab->withPlace( $c->get( Front\BuilderPlace::class ) )->withEditors( $c->get( Service\UnsavedTypes::class ) ) ),
 			// 1.3.0: My builds' compare (#136, D-411).
-			self::adds( Front\SavedBuildHooks::class, static fn( Front\SavedBuildHooks $hooks, Container $c ): object => $hooks->withCompare( $c->lazy( Front\CompareView::class ) )->withSession( $c->lazy( Port\ShopperSession::class ) ) ),
+			self::adds( Front\SavedBuildHooks::class, static fn( Front\SavedBuildHooks $hooks, Container $c ): object => $hooks->withCompare( $c->lazy( Front\CompareView::class ) )->withSession( $c->lazy( Port\ShopperSession::class ) )->withKept( $c->lazy( Front\SavedGraphicLine::class ) ) ),
 			// 1.5.0: how many parts name each chart, said before one is deleted (D-654, D-710).
 			self::adds( Admin\SpecTablesScreen::class, static fn( Admin\SpecTablesScreen $screen, Container $c ): object => $screen->withNames( $c->get( Port\ChartNames::class ) ) ),
 			// 1.5.0: the Catalogue check's last run, kept until the next (D-790, D-880).

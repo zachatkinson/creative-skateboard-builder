@@ -8166,3 +8166,13 @@ msgstr "Téléverser votre image"
 #: src/Words/UploadWords.php
 msgid "This deck takes your own graphic: upload it under the list of decks."
 msgstr "Cette planche accepte votre propre image : téléversez-la sous la liste des planches."
+
+#. translators: %s: the day the shop deletes the shopper's graphic, as the shop writes dates, such as 16 December 2026.
+#: src/Words/KeptWords.php
+#, php-format
+msgid "Your graphic is kept until %s unless you order this build."
+msgstr "Votre image est conservée jusqu’au %s, à moins que vous commandiez cet ensemble."
+
+#: src/Words/KeptWords.php
+msgid "The shop no longer keeps this build's graphic. Open the build to upload it again."
+msgstr "La boutique ne conserve plus l’image de cet ensemble. Ouvrez l’ensemble pour la téléverser de nouveau."

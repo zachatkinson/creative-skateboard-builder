@@ -34,6 +34,8 @@ use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments;
  */
 final class SavedBuildsPageTest extends CartTestCase {
 
+	use \CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
+
 	private int $ana;
 
 	private int $ben;
@@ -93,6 +95,28 @@ final class SavedBuildsPageTest extends CartTestCase {
 	 */
 	private static function notices( string $type = 'success' ): array {
 		return array_map( static fn( array $notice ): string => wp_strip_all_tags( (string) $notice['notice'] ), wc_get_notices( $type ) );
+	}
+
+	// #299 (D-2738): saving a build with the shopper's own graphic says until when the shop keeps the graphic, My builds
+	// gives the same date beside the build, and once the graphic is gone says so in place of "With your own graphic".
+	public function test_saving_a_build_with_a_graphic_says_until_when_it_is_kept_and_my_builds_says_once_it_is_gone(): void {
+		update_option( 'date_format', 'j F Y' );
+		$token = 'cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd';
+		wp_set_current_user( $this->ana );
+		$this->offer( true );
+		$this->takes( $this->parts['deck'] );
+		// Uploaded 6 December 2026 at noon, UTC: on the unordered clock's 7 days, kept until the 13th.
+		$this->graphic( $token, \CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner::signedIn( $this->ana )->key, 2550, 9600 );
+		WC()->session->set( \CreativeBranding\SkateboardBuilder\Support\GraphicKeys::PLACED, array( $this->kit => array( 'token' => $token, 'at' => '0,0,150000,0' ) ) );
+		$this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ), 'Mine' ) );
+		self::assertSame( array( 'The build is saved. It is listed below.', 'Your graphic is kept until 13 December 2026 unless you order this build.' ), self::notices(), implode( ' | ', self::notices( 'error' ) ) );
+		$view = $this->service( \CreativeBranding\SkateboardBuilder\Front\MyBuildsView::class );
+		self::assertSame( array( 'Your graphic is kept until 13 December 2026 unless you order this build.' ), array_column( $view->rows( $this->ana ), 'graphic' ), 'beside the build' );
+		$this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicStore::class )->remove( $token );
+		self::assertSame( array( 'The shop no longer keeps this build\'s graphic. Open the build to upload it again.' ), array_column( $view->rows( $this->ana ), 'graphic' ), 'once it is gone' );
+		WC()->session->set( \CreativeBranding\SkateboardBuilder\Support\GraphicKeys::PLACED, null );
+		$this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ), 'Plain' ) );
+		self::assertSame( array( 'The build is saved. It is listed below.' ), self::notices(), 'a build with no graphic says nothing of one' );
 	}
 
 	public function test_my_builds_is_an_account_endpoint_with_its_menu_item_before_log_out(): void {
