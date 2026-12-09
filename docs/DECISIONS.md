@@ -1482,6 +1482,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2603 · Each integration test starts with no REST server, gives its own back, and registers the routes it reaches · 2026-12-09](#d-2603--each-integration-test-starts-with-no-rest-server-gives-its-own-back-and-registers-the-routes-it-reaches--2026-12-09)
 - [D-2609 · What a test makes on disk goes after it: the network's must-use file and the shoppers' graphics' files; the purge's benchmark counts its own files alone · 2026-12-09](#d-2609--what-a-test-makes-on-disk-goes-after-it-the-networks-must-use-file-and-the-shoppers-graphics-files-the-purges-benchmark-counts-its-own-files-alone--2026-12-09)
 - [D-2610 · The fit engine's growth is counted in the unit suite, and its wall time held against the machine's measured speed · 2026-12-09](#d-2610--the-fit-engines-growth-is-counted-in-the-unit-suite-and-its-wall-time-held-against-the-machines-measured-speed--2026-12-09)
+- [D-2611 · A browser run can hold the state route's answers or slow Chromium's CPU on purpose; the shelf's search waits for each answer · 2026-12-09](#d-2611--a-browser-run-can-hold-the-state-routes-answers-or-slow-chromiums-cpu-on-purpose-the-shelfs-search-waits-for-each-answer--2026-12-09)
 
 ## The decisions
 
@@ -22389,3 +22390,16 @@ Each moved class has every public method of the copy, static as it was, with the
 **Tests.** Red as above. Green on the efficiency cores, three runs: the slowest slot 41.8 to 58.9 ms against a limit of 100 ms (work 27.5 to 28.8 ms, scale 2.5); and under 24 busy loops beside the other lanes, six runs, where the wall growth read up to 7.4 and the CPU growth 4.0. Break, the scale taken out of `MachineSpeed::limit()`: on the efficiency cores "Failed asserting that 55.306458 is less than 40.0" (FitEngineBenchmarkTest.php:115), twice. `FitEngineOperationsTest`'s break, each candidate judged twice in `FitEngine::options()`: "Failed asserting that 6000 is identical to 3000" (FitEngineOperationsTest.php:108). `MachineSpeedTest` holds the scale's ends, the slower timing after the series, and the cap. Covers the engine's benchmark; the integration benchmarks keep D-171's RunnerSpeed, scaled on CI alone.
 
 **Status:** Accepted. #272 closes with it.
+
+### D-2611 · A browser run can hold the state route's answers or slow Chromium's CPU on purpose; the shelf's search waits for each answer · 2026-12-09
+
+**Context.** #279. "says which width a search finds its deck in" (`shelf.spec.ts:116`) found 0 of 30 cards in a full run while StrykerJS and Infection loaded the Mac, and passed alone. It did not fail in 30 runs at six workers under a load average above 100: a load flake fails when load lands on one moment, so repeating it proves little either way. Under three lanes' load a lane's site answered the state route in up to 10 s (#226, #227), past an expect's 5 s, and each of the test's presses (the search, Show 8″ decks, Clear search) was followed by a look at what its answer draws.
+
+**Decision.**
+
+- **Two knobs in the test fixture,** for any browser run: `CBUILD_STATE_DELAY=<ms>` holds each state route request that long before it goes (`tests/e2e/support/test.ts`, the context's route), and `CBUILD_CPU_SLOW=<rate>` slows each page's CPU that many times in Chromium (`Emulation.setCPUThrottlingRate`; a test that sets its own rate sets it over this). Unset, nothing changes. A load flake then fails the same way on a quiet machine, every time, so it has a red run and a break.
+- **The shelf's test waits for each press's answer** with `stateAnswered()` (#227), then reads what it drew; without a script the press loads a page and is waited for as before. No timeout moves: the wait is for the answer, for as long as the test runs.
+
+**Tests.** Red with `CBUILD_STATE_DELAY=6000` on chromium-desktop: "expect(locator).toHaveText(expected) failed / Expected: "No 8.25″ decks match Ponies. Ponies comes in 8″." / Received: """ (shelf.spec.ts:127). Green with the same delay on chromium-desktop and no-js. Break, `asked()` pressing without waiting: the same failure (shelf.spec.ts:133). Covers the test's three presses; the shelf's other tests were not swept with the delay.
+
+**Status:** Accepted. #279 closes with it.

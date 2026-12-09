@@ -2,6 +2,7 @@ import { test as base } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { SITE } from './site';
 import { recordCoverage, recording } from './coverage';
+import { STATE } from './state';
 
 export { expect } from '@playwright/test';
 export type { Locator, Page } from '@playwright/test';
@@ -82,22 +83,45 @@ export const test = base.extend< {
 	],
 	context: async ( { context, baseURL }, provide ) => {
 		const origin = new URL( baseURL || SITE ).origin;
+		// CBUILD_STATE_DELAY=<ms> holds each state route answer that long, as a lane's site answered under three lanes'
+		// load (#226, #279): a flake that waits on time and not on the answer fails the same way on a quiet machine
+		// (D-2611). Unset, nothing is held.
+		const delay = Number( process.env.CBUILD_STATE_DELAY ?? 0 );
 		await context.route(
 			( url ) => url.origin === origin,
-			( route ) =>
-				route.continue( {
-					headers: {
-						...route.request().headers(),
-						'x-creative-test': '1',
-					},
-				} )
+			async ( route ) => {
+				const request = route.request();
+				const go = () =>
+					route.continue( {
+						headers: {
+							...request.headers(),
+							'x-creative-test': '1',
+						},
+					} );
+				if ( delay > 0 && STATE.test( request.url() ) ) {
+					await new Promise( ( done ) => setTimeout( done, delay ) );
+					// A request the page aborted while it was held is gone.
+					await go().catch( () => undefined );
+					return;
+				}
+				await go();
+			}
 		);
 		await provide( context );
 	},
 	// The builder's pieces are hydrated one region at a time (D-296), and in WebKit, which has no scheduler.yield,
 	// that takes some 100 ms past the load: a press before then is sent as the page would send it without the script.
 	// A page the store runs on waits for the builder's ready mark, set by its last region, as a shopper sees it settle.
-	page: async ( { page, javaScriptEnabled }, provide ) => {
+	page: async ( { page, javaScriptEnabled, browserName }, provide ) => {
+		// CBUILD_CPU_SLOW=<rate> slows the page's CPU that many times in Chromium, as a loaded machine slows it, so a
+		// test that waits on time and not on the state it needs fails on a quiet machine too (D-2611). A test that sets
+		// its own rate sets it over this one. Unset, nothing is slowed.
+		const slow = Number( process.env.CBUILD_CPU_SLOW ?? 0 );
+		if ( slow > 1 && 'chromium' === browserName ) {
+			await (
+				await page.context().newCDPSession( page )
+			).send( 'Emulation.setCPUThrottlingRate', { rate: slow } );
+		}
 		if ( false !== javaScriptEnabled ) {
 			await page.addInitScript( countStart );
 			const ready = () => builderReady( page );
