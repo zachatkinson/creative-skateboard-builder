@@ -208,6 +208,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - The width guide's words keep their gap on the right side in a right-to-left language (D-2421).
 - On a dark theme whose contrast colour is dark too, the words on the picture's and the bar's ground, the total and the side buttons among them, are the text's colour, so they read (D-2427).
 - The graphic editor's file field reads on a classic theme's dark colours, and after a refused upload on a phone the Upload button is brought clear of the bar (D-2428).
+- A pick paints sooner: a press's focus and its pick no longer restyle the whole list of cards, nor the card that settled at the last pick, so a pick's restyling takes less than half the time it did (#268, D-2471, D-2472).
 
 ### Security
 
