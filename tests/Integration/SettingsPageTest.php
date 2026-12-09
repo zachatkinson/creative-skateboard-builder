@@ -411,6 +411,8 @@ final class SettingsPageTest extends IntegrationTestCase {
 			'graphic_unordered_days' => '14',
 			'graphic_ordered_days'   => '120',
 		);
+		// The shop's own 20 MB, not a network's 1,500 KB on the multisite leg (D-2487).
+		self::networkTakes();
 		$this->terms( 'shop_manager', $graphics );
 		$stored = get_option( Options::SETTINGS );
 		self::assertSame( array( 20, 40, 8, 14, 120 ), array_values( array_intersect_key( $stored, $graphics ) ) );
@@ -432,6 +434,74 @@ final class SettingsPageTest extends IntegrationTestCase {
 		ob_start();
 		$this->page()->termsField( array( 'group' => 'graphics' ) );
 		self::assertMatchesRegularExpression( '/id="cbuild-terms-graphic_megabytes"[^>]*value="20"/', (string) ob_get_clean(), 'drawn as stored' );
+	}
+
+	/**
+	 * The 1.9.0 release's multisite leg (D-2485, D-2486): a network holds uploads to its Max upload file size, 1,500 KB
+	 * by default, so the shop's 20 MB is kept as typed and a shopper's file is held to the network's. The Largest file
+	 * says so, beside the field on the page and in the admin kit's help, and says nothing once the network takes more.
+	 */
+	public function test_on_a_network_the_largest_file_says_the_network_holds_it_to_its_upload_limit(): void {
+		if ( ! is_multisite() ) {
+			self::markTestSkipped( 'The multisite leg (composer test:integration:multisite): a single site has no network.' );
+		}
+		self::networkTakes( 1500 );
+		$this->terms( 'shop_manager', array( 'graphic_megabytes' => '20' ) );
+		$graphics = $this->service( GraphicTerms::class );
+		self::assertSame( 20, get_option( Options::SETTINGS )['graphic_megabytes'] ?? null, 'kept as typed' );
+		self::assertSame( 1500 * KB_IN_BYTES, $graphics->limits()->bytes, 'a shopper\'s file is held to the network\'s' );
+		$said = 'This network takes uploads of up to 1.4 MB, so a shopper\'s file is held to that, not to the size set here. A network admin can raise the network\'s Max upload file size.';
+		$page = $this->page()->withGraphics( $graphics );
+		ob_start();
+		$page->termsField( array( 'group' => 'graphics' ) );
+		$drawn = (string) ob_get_clean();
+		self::assertStringContainsString( '<div class="notice notice-warning inline" id="cbuild-terms-graphic_megabytes-capped"><p>' . esc_html( $said ) . '</p></div>', $drawn );
+		self::assertMatchesRegularExpression( '/<input[^>]*id="cbuild-terms-graphic_megabytes"[^>]*aria-describedby="cbuild-terms-graphic_megabytes-note cbuild-terms-graphic_megabytes-capped"/', $drawn, 'read with the field' );
+		self::assertSame( 1, substr_count( $drawn, 'notice-warning' ), 'on the Largest file alone' );
+		self::assertSame( 'Shoppers\' files are held to 1.4 MB, the most this network takes in one upload. From 1 to 50 MB.', self::help( $page, 'graphic_megabytes' ) );
+
+		self::networkTakes( 25 * 1024 );
+		ob_start();
+		$page->termsField( array( 'group' => 'graphics' ) );
+		self::assertStringNotContainsString( 'notice-warning', (string) ob_get_clean(), 'a network that takes the size says nothing' );
+		self::assertSame( 'A JPEG or PNG larger than this is refused before it is read. From 1 to 50 MB.', self::help( $page, 'graphic_megabytes' ) );
+		self::assertSame( 20 * 1048576, $graphics->limits()->bytes );
+	}
+
+	/**
+	 * D-2486: where the host's own limit holds the Largest file, on a single site or a network that takes more, the
+	 * field names the site, not a network.
+	 */
+	public function test_the_largest_file_says_the_sites_upload_limit_holds_it(): void {
+		self::networkTakes();
+		$host = static fn(): int => 2 * 1048576;
+		// After the network's own filter, at 10, as a host's limit is read before it.
+		add_filter( 'upload_size_limit', $host, 20 );
+		try {
+			$this->terms( 'shop_manager', array( 'graphic_megabytes' => '20' ) );
+			$page = $this->page()->withGraphics( $this->service( GraphicTerms::class ) );
+			ob_start();
+			$page->termsField( array( 'group' => 'graphics' ) );
+			self::assertStringContainsString( '<div class="notice notice-warning inline" id="cbuild-terms-graphic_megabytes-capped"><p>This site takes uploads of up to 2 MB, so a shopper&#039;s file is held to that, not to the size set here. The host can raise it.</p></div>', (string) ob_get_clean() );
+			self::assertSame( 'Shoppers\' files are held to 2 MB, the most this site takes in one upload. From 1 to 50 MB.', self::help( $page, 'graphic_megabytes' ) );
+		} finally {
+			remove_filter( 'upload_size_limit', $host, 20 );
+		}
+	}
+
+	/**
+	 * A field's help in the admin kit.
+	 *
+	 * @param SettingsPage $page The tab.
+	 * @param string       $id   The field.
+	 */
+	private static function help( SettingsPage $page, string $id ): ?string {
+		foreach ( $page->form()->toArray()['fields'] as $field ) {
+			if ( $id === $field['id'] ) {
+				return $field['description'] ?? null;
+			}
+		}
+		return null;
 	}
 
 	/**

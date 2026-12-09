@@ -58,6 +58,8 @@ final class GraphicEditorTest extends CartTestCase {
 
 	public function set_up(): void {
 		parent::set_up();
+		// The shop's own sizes, not a network's 1,500 KB on the multisite leg (D-2487).
+		self::networkTakes();
 		// A test's copy of a fixture is never in PHP's record of the request's uploads: it is counted as sent (D-2230).
 		$this->container()->set( SentFiles::class, new ReceivedFiles() );
 		add_filter( 'woocommerce_set_cookie_enabled', '__return_false' );

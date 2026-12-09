@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Settings\Refused;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Submission;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\TabForm;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\UploadCap;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
@@ -158,7 +159,7 @@ final class SettingsPage extends WC_Settings_Page {
 	 */
 	public function form(): Form {
 		$lines = array_values( array_filter( $this->lines(), static fn( array $line ): bool => '' !== $line['attribute'] . $line['spec'] . $line['unit'] ) );
-		return TabForm::of( $this->terms(), $lines, $this->order(), $this->refused?->errors() ?? Errors::none() );
+		return TabForm::of( $this->terms(), $lines, $this->order(), $this->refused?->errors() ?? Errors::none(), self::uploadCap() );
 	}
 
 	/**
@@ -171,7 +172,7 @@ final class SettingsPage extends WC_Settings_Page {
 	public function termsField( mixed $field ): void {
 		$card  = is_array( $field ) && is_string( $field['group'] ?? null ) ? $field['group'] : '';
 		$wrong = $this->refused?->terms() ?? array();
-		$all   = Terms::rows( $this->terms() );
+		$all   = Terms::rows( $this->terms(), self::uploadCap() );
 		$rows  = array();
 		foreach ( Cards::terms( $card ) as $name ) {
 			$rows[] = $all[ $name ] + array(
@@ -304,6 +305,17 @@ final class SettingsPage extends WC_Settings_Page {
 	 */
 	private function graphicsShown(): array {
 		return array_map( 'strval', ( $this->graphics?->settings() ?? GraphicSettings::read( get_option( Options::SETTINGS, array() ) ) )->values );
+	}
+
+	/**
+	 * The most bytes the site takes in one upload, which holds a shopper's graphic below the Largest file where it is
+	 * lower (D-2222), and whether the network's limit is the one that holds it: on a network, WordPress's
+	 * `upload_size_limit_filter()` holds `wp_max_upload_size()` to the network's Max upload file size and the site's
+	 * space left (WordPress 7.2, wp-includes/ms-functions.php:2706, hooked at ms-default-filters.php:103; D-2485, D-2486).
+	 */
+	private static function uploadCap(): UploadCap {
+		$host = wp_max_upload_size();
+		return new UploadCap( $host, is_multisite() && upload_size_limit_filter( PHP_INT_MAX ) <= $host );
 	}
 
 	/**

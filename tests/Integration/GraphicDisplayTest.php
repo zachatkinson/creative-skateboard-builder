@@ -54,6 +54,8 @@ final class GraphicDisplayTest extends CartTestCase {
 
 	public function set_up(): void {
 		parent::set_up();
+		// The shop's own sizes, not a network's 1,500 KB on the multisite leg (D-2487).
+		self::networkTakes();
 		$_SERVER['REMOTE_ADDR'] = '203.0.113.21';
 		rest_get_server();
 		$this->service( GraphicRoute::class )->register();

@@ -21695,3 +21695,34 @@ Break, with `Mount::summary()`'s `hidden` taken out: `PartSpecsFormTest` and `Bu
 **Tests.** Red: lane 2, firefox-phone, `graphic-editor.spec.ts:182`, "Expected pattern: /rotate: ?1deg/ Received string: … rotate: 0deg;". Green: the file on the six projects. Break: a 400 ms pause, longer than `PAUSE`, put between the press and the keys, as a slow runner makes it: with the first answer's wait the test failed the same way on firefox-phone, `rotate: 0deg`, and with the turn's own it passed. Without the pause the old wait passed on that run, which is the race.
 
 **Status:** Accepted.
+
+### D-2485 · On a network, a shopper's graphic is held to the network's upload limit · 2026-12-08
+
+**What happened.** CI's full run 48201528527 on the 1.9.0 release (PR #264, head a96e9331) failed the multisite leg of "Integration (variants: HPOS syncing, object cache, Yoast, multisite)" in four tests: `GraphicDisplayTest`'s two uploads were refused `cbuild_graphic_bytes`, `GraphicEditorTest`'s lead said "up to 1.4 MB" for 10, and `SettingsPageTest` read 1536000 bytes for the 20 MB it saved. Every other leg passed.
+
+**Cause.** D-2222 holds the Largest file to `wp_max_upload_size()`. On a network WordPress hooks `upload_size_limit_filter()` to that function's `upload_size_limit` filter (WordPress 7.2, wp-includes/ms-default-filters.php:103), which returns the least of the host's size, the network's Max upload file size (`fileupload_maxk`, 1,500 KB by default, so 1,536,000 bytes) and, unless `upload_space_check_disabled` is set, the site's space left (wp-includes/ms-functions.php:2706 to 2715; `wp_max_upload_size()` at wp-includes/media.php:4331). The tests assumed a single site's host limit, which in wp-env is above 50 MB.
+
+**Decision.** The limit holds on a network, as it does now: a network admin's upload size and space quota are the network's policy for each of its sites, and a site's plugin should not take larger files past them. The plugin reads the file from PHP's temporary file and keeps it outside the uploads folder (`RequestUploads`), so WordPress would not enforce the cap itself: `wp_max_upload_size()` is the one place it is applied, and the shopper is told the size the network takes (D-2222's words). No code changes here; D-2486 tells the admin.
+
+**Status:** Accepted.
+
+### D-2486 · The Largest file says when the site's or the network's upload limit holds it · 2026-12-08
+
+**Context.** With D-2485 a shop that typed 20 MB on a network kept 20 in its settings, and a shopper's file was held to 1.4 MB, with nothing on the Settings tab to say so. The same was true of a single site whose PHP takes less than the setting.
+
+**Decision.**
+
+- **The value is kept.** The setting stores what was typed, as D-2222 decided: a network or host that takes more later gives the shop its own size again. Lowering it on save would lose that and would refuse nothing the admin could fix on this screen.
+- **The field says it.** Where `wp_max_upload_size()` is below the whole number of megabytes the field shows, the page with no script draws a warning beside it, `notice notice-warning inline` with the id `cbuild-terms-graphic_megabytes-capped`, read with the field through its `aria-describedby` after the note, as a refusal is drawn beside its field. On a network whose limit is the one that holds it: "This network takes uploads of up to 1.4 MB, so a shopper's file is held to that, not to the size set here. A network admin can raise the network's Max upload file size." Otherwise: "This site takes uploads of up to 2 MB, so a shopper's file is held to that, not to the size set here. The host can raise it."
+- **The admin kit's help says it**, in place of the field's own sentence and before its range, so it stays within 140 characters (M15's principle 4): "Shoppers' files are held to 1.4 MB, the most this network takes in one upload. From 1 to 50 MB." The kit has no warning of its own for a field, and a refusal would stop the save, which is not wanted.
+- The size is `GraphicWords::megabytes()`'s, cut down to one decimal, so it is the size the shopper is told. Which limit holds is read as WordPress applies it: the network's where `upload_size_limit_filter( PHP_INT_MAX )` is no more than `wp_max_upload_size()`. `Admin\Settings\UploadCap` holds the two plain values and the words; `SettingsPage` reads them from WordPress.
+
+**Status:** Accepted.
+
+### D-2487 · A test of the shop's own sizes gives the network room on the multisite leg · 2026-12-08
+
+**Decision.** `IntegrationTestCase::networkTakes( $kilobytes = 50 MB )` sets the network's Max upload file size and turns its space check off on the multisite leg, and does nothing on a single site; the test's rollback takes it back. `GraphicDisplayTest`, `GraphicEditorTest` and `SettingsPageTest`'s graphics case call it before they rely on the shop's 10 or 20 MB, so each holds on both legs with its assertions unchanged. The network's own case, `SettingsPageTest::test_on_a_network_the_largest_file_says_the_network_holds_it_to_its_upload_limit`, sets 1,500 KB and runs on the multisite leg alone (a single site has no network); `test_the_largest_file_says_the_sites_upload_limit_holds_it` runs on both, the host's limit set through `upload_size_limit` after the network's filter. `UploadCapTest` holds the words and their edges.
+
+**Tests.** Red, the multisite leg before `networkTakes()`: `GraphicDisplayTest::test_the_builder_shows_a_small_webp_copy_and_keeps_the_full_file_for_print` and `test_a_graphic_is_sent_past_an_open_output_buffer` with "GraphicRefused: cbuild_graphic_bytes" (UploadLimits.php:245, from GraphicDisplayTest.php:89 and :194), `GraphicEditorTest::test_the_rights_line_stands_beside_the_upload_button_and_is_read_with_the_file_field` with "up to 1.4 MB" for "up to 10 MB" (GraphicEditorTest.php:129), and `SettingsPageTest::test_the_graphics_settings_are_drawn_saved_and_refused_on_their_fields` with "Failed asserting that 1536000 is identical to 20971520." (SettingsPageTest.php:417). Green, both legs whole: multisite 1,298 tests, 8 skipped; single site 1,298 tests, 18 skipped. Break, with the template's warning taken out: the two new `SettingsPageTest` cases fail on the multisite leg, "Failed asserting that … contains" the warning `notice notice-warning inline` with the id `cbuild-terms-graphic_megabytes-capped` (SettingsPageTest.php:458 and :485).
+
+**Status:** Accepted.
