@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\DeckSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\EditorRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\SpaceRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
@@ -27,6 +28,7 @@ use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
 use CreativeBranding\SkateboardBuilder\Rest\RestNamespace;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\State;
+use CreativeBranding\SkateboardBuilder\Words\EditorWords;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 use CreativeBranding\SkateboardBuilder\Words\SpaceWords;
 
@@ -215,6 +217,7 @@ final class GraphicView {
 			GraphicAnswers::STALE === $said => GraphicWords::stale(),
 			GraphicForm::NO_DECK === $said => GraphicWords::noDeck(),
 			SpaceRefused::CODE === $said   => SpaceWords::refused(),
+			EditorRefused::CODE === $said  => EditorWords::refused(),
 			default                        => '',
 		};
 	}

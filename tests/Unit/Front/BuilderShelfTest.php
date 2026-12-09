@@ -57,6 +57,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPlacedArts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySavedBuilds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\VanishingKits;
+use CreativeBranding\SkateboardBuilder\Words\EditorWords;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Words\SpaceWords;
@@ -376,6 +377,9 @@ final class BuilderShelfTest extends TestCase {
 			$_GET[ GraphicView::SAID ] = 'cbuild_graphic_space';
 			$said                      = $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'deck' ) ), null, null, $view )['view']['graphic']['said'];
 			self::assertSame( SpaceWords::refused(), $said, 'or that the disk has no room for it (D-2547)' );
+			$_GET[ GraphicView::SAID ] = 'cbuild_graphic_no_editor';
+			$said                      = $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'deck' ) ), null, null, $view )['view']['graphic']['said'];
+			self::assertSame( EditorWords::refused(), $said, 'or that no editor of the site saves it, not to try again (#294, D-2731)' );
 		} finally {
 			unset( $_GET[ GraphicView::SAID ], $_GET[ GraphicView::WAIT ] );
 		}

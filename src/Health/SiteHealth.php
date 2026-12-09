@@ -105,6 +105,27 @@ final class SiteHealth implements Hookable {
 	}
 
 	/**
+	 * The graphics' tests, built only when Site Health asks for its tests (#294, D-2731), as the free space's note is.
+	 *
+	 * @var (Closure(): GraphicHealth)|null
+	 */
+	private ?Closure $graphics = null;
+
+	/**
+	 * A copy that adds the graphics' tests, from 1.10.0 (#294, D-2731). Called only from the container's additions
+	 * (D-208).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param Closure(): GraphicHealth $graphics Builds the graphics' tests, when Site Health runs.
+	 */
+	public function withGraphics( Closure $graphics ): self {
+		$copy           = clone $this;
+		$copy->graphics = $graphics;
+		return $copy;
+	}
+
+	/**
 	 * Attach hooks.
 	 *
 	 * @since 0.3.0
@@ -118,6 +139,10 @@ final class SiteHealth implements Hookable {
 			add_filter( 'site_status_tests', static fn( mixed $tests ): mixed => $space()->tests( $tests ) );
 			// After this class's section, at 10.
 			add_filter( 'debug_information', static fn( mixed $info ): mixed => $space()->info( $info ), 11 );
+		}
+		$graphics = $this->graphics;
+		if ( null !== $graphics ) {
+			add_filter( 'site_status_tests', static fn( mixed $tests ): mixed => $graphics()->tests( $tests ) );
 		}
 	}
 

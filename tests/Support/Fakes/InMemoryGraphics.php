@@ -126,6 +126,13 @@ final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, Graphi
 	public bool $editable = true;
 
 	/**
+	 * The types no editor saves, where the others are saved.
+	 *
+	 * @var list<GraphicType>
+	 */
+	public array $uneditable = array();
+
+	/**
 	 * The size a print file saved has, where it is not its bytes' (SEC-4).
 	 */
 	public ?int $savedSize = null;
@@ -327,7 +334,7 @@ final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, Graphi
 	}
 
 	public function editable( GraphicType $type ): bool {
-		return $this->editable;
+		return $this->editable && ! in_array( $type, $this->uneditable, true );
 	}
 
 	public function encode( string $from, string $to, GraphicType $type, array $views ): ?GraphicHeader {
