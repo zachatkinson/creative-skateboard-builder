@@ -94,6 +94,7 @@
 			"Abilities",
 			"Health/SiteHealth.php",
 			"Health/SiteInfo.php",
+			"Health/SpaceHealth.php",
 			// The state route: WordPress's REST request and response, and its locale switcher.
 			"Rest/StateRoute.php",
 			// Shoppers' graphics (1.9.0, Module A): the graphics' route and the rate limit's answer are WordPress's REST
@@ -132,6 +133,7 @@
 			"Adapter/KitSchemas.php",
 			"Adapter/OptionImportStore.php",
 			"Adapter/OptionReindexStore.php",
+			"Adapter/FolderDiskSpace.php",
 			"Adapter/OptionShopDefaults.php",
 			"Adapter/OptionShopSettings.php",
 			"Adapter/PostSpecTables.php",

@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Admin;
 use CreativeBranding\SkateboardBuilder\Cart;
 use CreativeBranding\SkateboardBuilder\Container;
 use CreativeBranding\SkateboardBuilder\Front;
+use CreativeBranding\SkateboardBuilder\Health;
 use CreativeBranding\SkateboardBuilder\Port;
 use CreativeBranding\SkateboardBuilder\Repository;
 use CreativeBranding\SkateboardBuilder\Rest;
@@ -83,6 +84,10 @@ final class Additions {
 			self::adds( Service\SettingsEditor::class, static fn( Service\SettingsEditor $editor, Container $c ): object => $editor->withGraphics( $c->get( Port\GraphicTerms::class ) )->withSwitches( $c->get( Port\ShopDefaults::class ) ) ),
 			// 1.9.0: a saved build keeps the shopper's own graphic placed on its deck (Zach's answer to S6, D-2150).
 			self::adds( Service\SavedBuilds::class, static fn( Service\SavedBuilds $saved, Container $c ): object => $saved->withArt( $c->get( Service\ArtPlacing::class ) ) ),
+			// 1.10.0: the free space's test and Info tab line, built when Site Health runs (D-2549).
+			self::adds( Health\SiteHealth::class, static fn( Health\SiteHealth $health, Container $c ): object => $health->withSpace( $c->lazy( Health\SpaceHealth::class ) ) ),
+			// 1.10.0: the disk's free space, checked before a graphic is written (D-2493, D-2547).
+			self::adds( Service\GraphicUploads::class, static fn( Service\GraphicUploads $uploads, Container $c ): object => $uploads->withSpace( $c->get( Port\DiskSpace::class ) ) ),
 			self::adds( Abilities\BuildAbility::class, static fn( Abilities\BuildAbility $ability, Container $c ): object => $ability->withLimit( $c->lazy( Service\UserRateLimit::class ) ), Abilities\CheckBuildAbility::class, Abilities\PriceBuildAbility::class ),
 		);
 	}

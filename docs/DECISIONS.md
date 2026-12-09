@@ -1061,6 +1061,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2543 · Each switch on the Build tab is a list: Shop default, naming the shop's value, then On and Off · 2026-12-09](#d-2543--each-switch-on-the-build-tab-is-a-list-shop-default-naming-the-shops-value-then-on-and-off--2026-12-09)
 - [D-2544 · The shop's defaults are a Kit features card; kits that set their own are listed under the form · 2026-12-09](#d-2544--the-shops-defaults-are-a-kit-features-card-kits-that-set-their-own-are-listed-under-the-form--2026-12-09)
 - [D-2545 · The Builder block's sidebar names its kit and links to its features and the shop's defaults · 2026-12-09](#d-2545--the-builder-blocks-sidebar-names-its-kit-and-links-to-its-features-and-the-shops-defaults--2026-12-09)
+- [D-2546 · The free space to keep is a graphic setting, 500 MB by default · 2026-12-09](#d-2546--the-free-space-to-keep-is-a-graphic-setting-500-mb-by-default--2026-12-09)
+- [D-2547 · An upload under the margin is refused with its own code, 507, before anything is written · 2026-12-09](#d-2547--an-upload-under-the-margin-is-refused-with-its-own-code-507-before-anything-is-written--2026-12-09)
+- [D-2548 · The free space is read on the uploads folder, as WordPress reads it for updates · 2026-12-09](#d-2548--the-free-space-is-read-on-the-uploads-folder-as-wordpress-reads-it-for-updates--2026-12-09)
+- [D-2549 · Site Health's free space test and the Info tab's figure · 2026-12-09](#d-2549--site-healths-free-space-test-and-the-info-tabs-figure--2026-12-09)
 - [D-2475 · The graphic editor's axe checks bring a control the sticky bar cuts into view first, as the axe states test does · 2026-12-08](#d-2475--the-graphic-editors-axe-checks-bring-a-control-the-sticky-bar-cuts-into-view-first-as-the-axe-states-test-does--2026-12-08)
 - [D-2476 · The graphic editor's 3D names test needs WebGL 2, as every 3D view test does · 2026-12-08](#d-2476--the-graphic-editors-3d-names-test-needs-webgl-2-as-every-3d-view-test-does--2026-12-08)
 - [D-2477 · The browser tests sign a shopper in by wp-login.php's own post, never by typing into its form · 2026-12-08](#d-2477--the-browser-tests-sign-a-shopper-in-by-wp-loginphps-own-post-never-by-typing-into-its-form--2026-12-08)
@@ -21914,5 +21918,37 @@ Zach chose on 9 December 2026 (AskUserQuestion): "Scale by runner (Recommended)"
 **Context.** D-2492: the block's sidebar names the kit whose settings it uses, with links to edit it and the shop's defaults; kit rules never become block attributes.
 
 **Decision.** Under the kit chooser, once a kit is chosen, the sidebar links "Edit (the kit's name)'s features" to the kit's Build tab at its first switch and "Edit the shop's default features" to the settings tab's card. The name is asked from the Store API's product route, the one the chooser searches; until it answers, or where it fails, the link reads "Edit the kit's features". An answer for a kit the owner has left is dropped.
+
+**Status:** Accepted.
+
+### D-2546 · The free space to keep is a graphic setting, 500 MB by default · 2026-12-09
+
+**Context.** D-2493 asks for a margin of free space, a setting with a researched default. WordPress's own test for updates calls under 20 MB critical and under 100 MB low (`wp-admin/includes/class-wp-site-health.php:1873` and `:1880` in wp-env's WordPress 7.1.5; the plan's `:1874-1890` were 7.0's). The largest graphic the settings allow is 50 MiB, and the file saved again for print is held to the same limit (D-2298). A3's print file, on m20-a3, is not on this branch to measure.
+
+**Decision.** `graphic_space_margin`, in MiB, in `cbuild_settings`, read and checked with the other graphic settings by `GraphicSettings::RANGES`, in the Shoppers' own graphics card as **Free space to keep**. It goes from 20, WordPress's critical line, to 50,000. Its default is 500: WordPress's 100 MB low line, so the shop's own updates are never what the graphics squeeze out, and room for eight of the largest graphics the settings allow (8 × 50 MB). The domain's `SpaceMargin` holds it, decides whether a file fits (`fits()`: always, where the space is unknown) and what Site Health says (`state()`). When A3 lands, its print job asks `fits()` with the most a print file may take before it draws, and says a refusal in an order note; if a measured print file is larger than 50 MB, the default is checked against it then.
+
+**Status:** Accepted.
+
+### D-2547 · An upload under the margin is refused with its own code, 507, before anything is written · 2026-12-09
+
+**Context.** D-2493: the upload is refused with its own code and words. `UploadRefusal` and `GraphicWords` are 1.9.0 classes, so a new case or static method reached from another class fails D-1351's rule; `GraphicUploads`' constructor is the one 1.9.0's container builds (D-208).
+
+**Decision.** After the site's count and before the file is re-encoded, `GraphicUploads` reads the free space through the `DiskSpace` port, given by `withSpace()` from the container's additions, and asks `SpaceMargin::fits()` with the shop's byte limit, the most a kept graphic's file may take. Under the margin it logs `graphic_no_space` once an hour, as an error with no context, and throws the domain's `SpaceRefused`, code `cbuild_graphic_space`. The route answers it 507 Insufficient Storage (RFC 4918, section 11.5) with "This shop has no room to keep your graphic right now. Try again later." (`Words\SpaceWords`); the plain form comes back with the code and the editor says the same. A service built without the port, as 1.9.0's container builds it, checks nothing. A file refused for itself (missing, too big, the wrong type) is refused for that first, before the disk is read.
+
+**Status:** Accepted.
+
+### D-2548 · The free space is read on the uploads folder, as WordPress reads it for updates · 2026-12-09
+
+**Context.** The graphics' folder may not exist before the first upload, and `disk_free_space()` answers false for a path that isn't there. Since PHP 8 a function `disable_functions` names does not exist.
+
+**Decision.** `Adapter\FolderDiskSpace` reads `function_exists( 'disk_free_space' ) ? @disk_free_space( … ) : false` as `class-wp-site-health.php:1852` does, on the uploads folder (`wp_get_upload_dir()['basedir']`), which holds the graphics' folder and is on the same disk. False, a missing function or no uploads folder reads as null: not known. The `@` is kept as core keeps it, so an open_basedir warning doesn't reach the page, with an inline reason for PHPCS. The function's name is a constructor argument with `disk_free_space` as its default, so the integration suite proves it missing and answering false with real functions (`cbuild_no_such_reader`, `is_file`) rather than a shim.
+
+**Status:** Accepted.
+
+### D-2549 · Site Health's free space test and the Info tab's figure · 2026-12-09
+
+**Context.** D-2493: Site Health warns when free space is under the margin, and says when it can't be read.
+
+**Decision.** `Health\SpaceHealth`, a direct test through `site_status_tests` (`class-wp-site-health.php:3045`), `cbuild_graphic_space`: good from twice the margin, recommended under that, critical under the margin, when uploads are refused, each with the free space and the margin as `size_format()` writes them and, when low or critical, what to do. Where the space can't be read it is recommended, saying graphics are taken without the check, as core's "Could not determine available disk space for updates." (`:1871`) is. The Info tab's section gains the margin (with the other settings, in `SiteInfo`) and **Free space for graphics** (from `SpaceHealth`, at priority 11, after the section is drawn), as a size, with the bytes as its debug value, or "Could not be read". It is not a hookable: `SiteHealth`, given it lazily by the container's additions (`withSpace()`, D-208), hooks two closures that build it only when Site Health asks for its tests or its Info tab, so no request builds it at boot and the boot's ceiling in `ContainerTest` stays at 52 services; `ContainerTest` holds that the boot builds no `SpaceHealth`. Like `SiteHealth` and `SiteInfo`, it is left out of Infection's run: its hooks and the Info tab's line are WordPress's and are proven by `SiteHealthTest` in wp-env; what it decides is `SpaceMargin::state()` and `SpaceWords`, which are mutated (the domain's at 100 %), and its states are pinned by `SpaceHealthTest` in the unit suite.
 
 **Status:** Accepted.

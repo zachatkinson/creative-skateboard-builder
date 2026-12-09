@@ -223,6 +223,7 @@ final class SettingsEditorTest extends TestCase {
 				'graphic_site_count'     => 200,
 				'graphic_unordered_days' => 14,
 				'graphic_ordered_days'   => 90,
+				'graphic_space_margin'   => 500,
 			),
 			$graphics->settings,
 			'one not sent keeps the stored'

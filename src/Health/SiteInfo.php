@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Health;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\SpaceMargin;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Port\MigrationStore;
@@ -74,7 +75,7 @@ final class SiteInfo {
 	}
 
 	/**
-	 * The graphics' seven settings as they are saved, and My builds' address (audit UPD-10, D-2279). Read from the
+	 * The graphics' eight settings as they are saved, and My builds' address (audit UPD-10, D-2279). Read from the
 	 * option, as the class shipped in 1.7.0 takes no new collaborator (D-1351).
 	 *
 	 * @return array<string, array{label: string, value: int|string}>
@@ -91,6 +92,7 @@ final class SiteInfo {
 			UploadLimits::SITE_KEY          => array( __( 'Graphics the site keeps', 'creative-skateboard-builder' ), $limits->site ),
 			GraphicRetention::UNORDERED_KEY => array( __( 'Days a graphic is kept', 'creative-skateboard-builder' ), $retention->unorderedDays ),
 			GraphicRetention::ORDERED_KEY   => array( __( 'Days an ordered graphic is kept', 'creative-skateboard-builder' ), $retention->orderedDays ),
+			SpaceMargin::KEY                => array( __( 'Free space to keep (MB)', 'creative-skateboard-builder' ), intdiv( SpaceMargin::read( $saved )->margin, UploadLimits::MEGABYTE ) ),
 			'myBuilds'                      => array( __( 'My builds endpoint', 'creative-skateboard-builder' ), MyBuildsAddress::slug() ),
 		);
 		return array_map(

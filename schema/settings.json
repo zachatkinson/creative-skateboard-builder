@@ -144,6 +144,12 @@
 			"minimum": 1,
 			"maximum": 3650
 		},
+		"graphic_space_margin": {
+			"description": "The free space, in MiB, the disk must keep after a shopper's graphic or a print file is written, from 1.10.0; under it the upload is refused (D-2493, D-2546). Left out, 500.",
+			"type": "integer",
+			"minimum": 20,
+			"maximum": 50000
+		},
 		"trusted_proxy_header": {
 			"description": "The request header a proxy the shop trusts names the visitor's address in, such as X-Forwarded-For. Empty reads REMOTE_ADDR.",
 			"type": "string",

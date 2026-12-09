@@ -39,7 +39,7 @@ final class CardsTest extends TestCase {
 		self::assertSame( array( 'mapping', 'order' ), $cards[0]['fields'] );
 		self::assertSame( array( 'kits_said', 'switches_said', 'graphics_said', 'requests_said' ), array( $cards[2]['summary'], $cards[3]['summary'], $cards[4]['summary'], $cards[5]['summary'] ) );
 		self::assertSame( array( 'switch_start_button', 'switch_swaps', 'switch_guide', 'switch_picks', 'switch_ratings', 'switch_board_view', 'switch_tricks', 'switch_view_graphic', 'switch_ar', 'switch_save_build', 'switch_build_link', 'switch_own_graphic' ), $cards[3]['fields'], 'the kits\' features\' card, shut, from 1.10.0 (D-2492)' );
-		self::assertSame( array( 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_hourly', 'graphic_site_count', 'graphic_unordered_days', 'graphic_ordered_days' ), $cards[4]['fields'], 'the graphics\' card, shut, from 1.9.0 (D-2112)' );
+		self::assertSame( array( 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_hourly', 'graphic_site_count', 'graphic_unordered_days', 'graphic_ordered_days', 'graphic_space_margin' ), $cards[4]['fields'], 'the graphics\' card, shut, from 1.9.0 (D-2112), with the free space to keep from 1.10.0 (D-2546)' );
 	}
 
 	public function test_a_card_holds_its_terms_and_one_that_is_not_a_card_holds_none(): void {

@@ -308,7 +308,7 @@ On a deck product's Part specs tab, in the "In the builder" card, between Not of
 
 ### Shoppers' own graphics (A1)
 
-Seven more keys of `cbuild_settings`, at WooCommerce > Settings > Builder in a card of their own, **Shoppers' own graphics**, shut with a summary such as "10 MB a file, kept 7 days", between New kits and Advanced: visitor requests (D-2112). They are saved with the rest: one wrong field and nothing is stored. Each is a whole number in its range, and reads as its default when it is missing or out of range. A form drawn without them, as 1.8.0's, keeps them as they are. `Domain\Graphic\GraphicSettings` checks them; `UploadLimits` and `GraphicRetention` read them.
+Seven more keys of `cbuild_settings` (eight from 1.10.0), at WooCommerce > Settings > Builder in a card of their own, **Shoppers' own graphics**, shut with a summary such as "10 MB a file, kept 7 days", between New kits and Advanced: visitor requests (D-2112). They are saved with the rest: one wrong field and nothing is stored. Each is a whole number in its range, and reads as its default when it is missing or out of range. A form drawn without them, as 1.8.0's, keeps them as they are. `Domain\Graphic\GraphicSettings` checks them; `UploadLimits` and `GraphicRetention` read them.
 
 | Key | Default | Who can change it | What it does |
 | --- | --- | --- | --- |
@@ -319,6 +319,7 @@ Seven more keys of `cbuild_settings`, at WooCommerce > Settings > Builder in a c
 | `graphic_site_count` | `200` | `manage_woocommerce` | Graphics the site keeps: once this many graphics no order holds are kept, an upload that replaces none of the shopper's own is refused, `cbuild_graphic_site_full` (503), until the retention deletes the oldest. Times the largest file it bounds the folder: 2,000 MB at the defaults. From 10 to 10000 (D-2220). `cbuild_graphic_limits` may set it. |
 | `graphic_unordered_days` | `7` | `manage_woocommerce` | Days a graphic is kept: one no order holds is deleted this many days after its upload, by the daily `cbuild_purge_graphics`. From 1 to 365. |
 | `graphic_ordered_days` | `90` | `manage_woocommerce` | Days an ordered graphic is kept: one an order holds is deleted this many days after the order is completed; it is kept while the order is not. From 1 to 3650. |
+| `graphic_space_margin` | `500` | `manage_woocommerce` | Free space to keep, from 1.10.0: before a shopper's graphic is written, the free space on the disk that holds the uploads folder is read as WordPress reads it for updates (`disk_free_space()`), and where less than this many MiB would be left after the largest file the shop takes, the upload is refused, `cbuild_graphic_space` (507), and the shop's log says so once an hour (D-2493, D-2547). A3's print file checks the same before it is drawn. Site Health warns under twice this and is critical under it; where the host disables `disk_free_space()` or it answers false, nothing is refused and Site Health says the space could not be read (D-2549). From 20, WordPress's own critical line for updates, to 50000. The default is WordPress's 100 MB low line for its updates and room for eight of the largest graphics the settings allow, 50 MB each (D-2546). |
 
 ### My builds' address (#208)
 
