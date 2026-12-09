@@ -1485,6 +1485,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2611 · A browser run can hold the state route's answers or slow Chromium's CPU on purpose; the shelf's search waits for each answer · 2026-12-09](#d-2611--a-browser-run-can-hold-the-state-routes-answers-or-slow-chromiums-cpu-on-purpose-the-shelfs-search-waits-for-each-answer--2026-12-09)
 - [D-2612 · AR's banner test waits for the model to be made before it looks for See it at real size · 2026-12-09](#d-2612--ars-banner-test-waits-for-the-model-to-be-made-before-it-looks-for-see-it-at-real-size--2026-12-09)
 - [D-2613 · A Choose button is focused before WordPress's media modal opens, so Escape gives the focus back to it in Safari on a Mac · 2026-12-09](#d-2613--a-choose-button-is-focused-before-wordpresss-media-modal-opens-so-escape-gives-the-focus-back-to-it-in-safari-on-a-mac--2026-12-09)
+- [D-2614 · The 3D swap test and the motion test at 4x wait for each answer drawn; the motion test names what each shift moved · 2026-12-09](#d-2614--the-3d-swap-test-and-the-motion-test-at-4x-wait-for-each-answer-drawn-the-motion-test-names-what-each-shift-moved--2026-12-09)
 
 ## The decisions
 
@@ -22425,3 +22426,19 @@ Each moved class has every public method of the copy, static as it was, with the
 **Tests.** Vitest, part-specs.test.ts: a click that doesn't focus its button, as Safari's, and the modal's `open()` finds the button focused. Red: "expected [ `<body>`… ] to deeply equal [ Array(1) ]" (part-specs.test.ts:973). Break, the focus taken out: the same line. Browser: the case on webkit-desktop, webkit-phone, chromium-desktop and chromium-phone, three each: 12 passed. Its break on webkit-desktop and webkit-phone: "expect(locator).toBeFocused() failed / Received: inactive" (build-tab.spec.ts:379). Covers Choose on the Build tab and on Part specs, which share the module; WordPress's own media buttons are WordPress's.
 
 **Status:** Accepted. #286 closes with it.
+
+### D-2614 · The 3D swap test and the motion test at 4x wait for each answer drawn; the motion test names what each shift moved · 2026-12-09
+
+**Context.** #273: "a part changed swaps that part's group alone" (`3d.spec.ts:368`) failed once under parallel load; it polled the scene for the new wheels within an expect's 5 s, a wait that also held the state route's answer. #278 and #228: "each moment answers within 200 ms on a CPU slowed four times" failed under load with a layout shift (0.0527) and, in another run, "step's trace has its animations: 0". With the state route's answers held a second (`CBUILD_STATE_DELAY=1000`, D-2611) the second failure came every time, on chromium-desktop and chromium-phone: Next's answer is asked ahead (D-355), so the press waits for it before the builder says it is busy, the test's `aria-busy` check passed at once, and the trace stopped 600 ms later, before the step crossed over.
+
+**Decision.**
+
+- **The 3D test** waits for the pick's answer with `stateAnswered()` (#227), then polls the scene.
+- **The motion test** waits, for each moment the route answers (all but the turn and the cart), for the builder's own `cbuild:rendered` (D-376), listened for before the press, so the trace holds the answer drawn however late it comes.
+- **Its shift's failure names what moved,** each source's element and its box before and after, as #253's does.
+
+**What that shows.** With the answers held a second the test now reaches the shifts #228 named and D-2213 did not reach, small but not nothing, each named: the bar's actions 6 px wider as Next's label changes (step, 0.0001 desktop, 0.0002 phone); a warned card 15 px shorter as its answer's notes change (wheels and swapped, 0.0005); and No risers' answer moving the step's count line, the bar's actions and the picture's side labels (0.0055). They are the product's, met only where an answer comes past the 500 ms CLS leaves out; #228 stays open for them. On a quiet machine the test passes as before.
+
+**Tests.** #273 red with `CBUILD_STATE_DELAY=6000`, the test as it was: "expect(received).not.toBe(expected) / Expected: not "f6eab32f-…"" (3d.spec.ts:383); green with the wait on chromium-desktop and chromium-phone; the break is the same file without the wait, the same failure. #278 red with `CBUILD_STATE_DELAY=1000` before the wait: "step's trace has its animations / Expected: > 0 / Received: 0" (builder.spec.ts:6622) on both projects; with the wait that line holds on both, and the shifts above are what fails; quiet, the test passes on both. The break is the test without the wait, which is the red run above. Covers the two tests' waits and the shift's message; the shifts themselves are not fixed here.
+
+**Status:** Accepted. #273 closes with it; #278's trace half closes with it, its shift half is #228's.
