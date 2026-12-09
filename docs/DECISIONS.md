@@ -1071,6 +1071,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2504 · The print job asks GD's memory first, and ImageMagick draws the file where it is the image library · 2026-12-09](#d-2504--the-print-job-asks-gds-memory-first-and-imagemagick-draws-the-file-where-it-is-the-image-library--2026-12-09)
 - [D-2505 · The cart hold's held line goes with the hold · 2026-12-09](#d-2505--the-cart-holds-held-line-goes-with-the-hold--2026-12-09)
 - [D-2506 · One rights line: the merge onto 1.9.0 keeps D-2227's and drops A3's · 2026-12-09](#d-2506--one-rights-line-the-merge-onto-190-keeps-d-2227s-and-drops-a3s--2026-12-09)
+- [D-2508 · The day's run reads a graphic's own orders: an order query takes `post__in`, not `include` · 2026-12-09](#d-2508--the-days-run-reads-a-graphics-own-orders-an-order-query-takes-post__in-not-include--2026-12-09)
 - [D-2580 · The previous release's fixture is 1.9.0's, made from the v1.9.0 tag and its published zip · 2026-12-09](#d-2580--the-previous-releases-fixture-is-190s-made-from-the-v190-tag-and-its-published-zip--2026-12-09)
 - [D-2581 · The 1.7.0 names of the words and `Form\Assets` are `class_alias()`es of their moved classes; their files go once an alias leaves the services list · 2026-12-09](#d-2581--the-170-names-of-the-words-and-formassets-are-class_aliases-of-their-moved-classes-their-files-go-once-an-alias-leaves-the-services-list--2026-12-09)
 - [D-2582 · `OrderBoard::STYLES` and `PartSpecsLayout`'s constants go: 1.9.0's code reads neither · 2026-12-09](#d-2582--orderboardstyles-and-partspecslayouts-constants-go-190s-code-reads-neither--2026-12-09)
@@ -22093,6 +22094,14 @@ Held by `PrintMemoryTest` (each image GD holds, turned boxes, the megabytes), `P
 **Decision.** One line, the one 1.9.0 shipped. It is where the spec puts it, beside the upload button and before the picker opens. The file field reads it, and its string is already translated. A3's line and its string go. D-2202 still holds for the returns notice; for the rights statement, D-2227's line is the one. Held by `GraphicEditorTest::test_the_rights_line_stands_beside_the_upload_button_and_is_read_with_the_file_field` (one `.cbuild-graphic__rights`) and `graphic-editor.spec.ts`, "says beside the upload whose image may be printed, and that the proof comes at the review".
 
 **Status:** Accepted.
+
+### D-2508 · The day's run reads a graphic's own orders: an order query takes `post__in`, not `include` · 2026-12-09
+
+**Context.** Found while testing D-2507 on WooCommerce's orders. 1.9.0's `Adapter\WooGraphicOrders::held()` reads the orders that hold graphics, for the day's run (`Service\GraphicPurge`), with `wc_get_orders( array( 'include' => $orders, 'limit' => count( $orders ), ... ) )`. An order query has no `include`: HPOS's `OrdersTableQuery` maps `post__in` and `p` to its `id` (`src/Internal/DataStores/Orders/OrdersTableQuery.php:277` and `:278`, WooCommerce 11.3.1) and drops other keys, and the posts table's store passes unknown keys to `WP_Query`, which knows `post__in` but not `include` (`includes/data-stores/class-wc-order-data-store-cpt.php:987`). So the run read the newest orders of the site, as many as it asked for. A graphic whose order was not among them counted as held by no order, and went seven days after its upload, though its order was open and its deck not yet printed; one whose order was among the newest was judged by the right order only by chance. Product queries do map `include` (`class-wc-product-data-store-cpt.php:2308`), so `Adapter\Products` is right.
+
+**Decision.** The orders are asked for by `post__in`, which both stores read as the orders' IDs. An empty list reads nothing without a query, since WooCommerce drops an empty value and would read any orders; the run already asks for none only when it has some. Held by `GraphicKeepingTest::test_the_orders_read_are_those_asked_for_and_no_others` (the second of four orders read alone, two of four read together, none asked none read) and `GraphicReleaseTest::test_a_graphic_two_orders_hold_is_kept_while_either_goes_on`, which failed on it.
+
+**Status:** Accepted. Shipped in 1.9.0: the demo's ordered graphics older than seven days may already be gone. A shop's own orders are not touched.
 
 ### D-2580 · The previous release's fixture is 1.9.0's, made from the v1.9.0 tag and its published zip · 2026-12-09
 
