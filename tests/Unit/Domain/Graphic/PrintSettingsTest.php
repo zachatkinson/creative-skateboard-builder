@@ -34,6 +34,7 @@ final class PrintSettingsTest extends TestCase {
 		self::assertSame( 6350, PrintSettings::read( array( 'graphic_print_bleed' => '0.25' ) )->bleedMicrometres() );
 		self::assertSame( 2540, PrintSettings::read( array( 'graphic_print_bleed' => '0.1' ) )->bleedMicrometres() );
 		self::assertSame( 51, PrintSettings::read( array( 'graphic_print_bleed' => '0.002' ) )->bleedMicrometres(), 'two thousandths, 50.8, rounded up' );
+		self::assertSame( 25, PrintSettings::read( array( 'graphic_print_bleed' => '0.001' ) )->bleedMicrometres(), 'a thousandth, 25.4, rounded down' );
 		self::assertSame( 0, PrintSettings::read( array( 'graphic_print_bleed' => '0' ) )->bleedMicrometres() );
 	}
 

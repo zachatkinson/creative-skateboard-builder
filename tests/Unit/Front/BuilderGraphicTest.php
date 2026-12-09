@@ -50,6 +50,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerImages;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerRenditions;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPrintTerms;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
@@ -66,6 +67,13 @@ final class BuilderGraphicTest extends TestCase {
 	private const TOKEN = 'abcdefabcdefabcdefabcdefabcdef12';
 
 	private InMemoryKits $kits;
+
+	/**
+	 * The shop's printing settings, where a test gives them (D-2511).
+	 *
+	 * @var InMemoryPrintTerms|null
+	 */
+	private ?InMemoryPrintTerms $printing = null;
 
 	private InMemoryLayerImages $layers;
 
@@ -211,6 +219,21 @@ final class BuilderGraphicTest extends TestCase {
 		}
 		self::assertSame( 1, $this->graphics->roomReads );
 		self::assertStringContainsString( '2.5 megapixels', $view['graphic']['said'] );
+	}
+
+	// D-2511: the legend names the shop's bleed, and the guides draw it, on the deck step; off it, the legend is empty.
+	public function test_the_legend_and_the_guides_take_the_shops_bleed(): void {
+		$this->kept[ self::KIT ] = array(
+			'token' => self::TOKEN,
+			'at'    => '0,0,203200,0',
+		);
+		self::assertStringContainsString( 'the bleed, ⅛″ past', $this->view( SlotKey::DECK )['graphic']['bleed'], 'without the settings, 1/8 in' );
+		$this->printing           = new InMemoryPrintTerms();
+		$this->printing->settings = array( 'graphic_print_bleed' => '0.25' );
+		$graphic                  = $this->view( SlotKey::DECK )['graphic'];
+		self::assertStringContainsString( 'the bleed, ¼″ past', $graphic['bleed'] );
+		self::assertSame( $graphic['art']['guides']['cut']['width'] + 12700, $graphic['art']['guides']['bleed']['width'] );
+		self::assertSame( '', $this->view( SlotKey::TRUCKS )['graphic']['bleed'], 'off the deck step, no legend' );
 	}
 
 	public function test_a_placed_graphic_is_drawn_over_the_deck_and_on_the_3d_underside_on_every_step(): void {
@@ -365,13 +388,15 @@ final class BuilderGraphicTest extends TestCase {
 			public function forget( int $kit ): void {}
 		};
 		$own     = new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ) );
-		$placing = new ArtPlacing( $states, $own, $decks, $placed );
+		$placing  = new ArtPlacing( $states, $own, $decks, $placed );
+		$printing = $this->printing;
+		$placing  = null === $printing ? $placing : $placing->withPrinting( $printing );
 		$artwork = new LayerArtwork( $this->layers, $this->renditions );
 		return ( new Builder(
 			$states,
 			( new StateAnswer( new InMemoryPartCards(), new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )->withArtwork( $artwork ),
 			new BuilderView()
-		) )->withScene( new SceneView( $artwork, new FakeComposedLayers() ) )->withGraphic( new GraphicView( static fn(): ArtPlacing => $placing, fn(): InMemoryGraphics => $this->graphics ) );
+		) )->withScene( new SceneView( $artwork, new FakeComposedLayers() ) )->withGraphic( new GraphicView( static fn(): ArtPlacing => $placing, fn(): InMemoryGraphics => $this->graphics, null === $printing ? null : static fn(): InMemoryPrintTerms => $printing ) );
 	}
 
 	/**

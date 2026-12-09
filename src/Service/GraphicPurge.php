@@ -146,13 +146,14 @@ final class GraphicPurge {
 	}
 
 	/**
-	 * The orders that hold a graphic: from 1.10.0 its list, else the one order 1.9.0 kept (D-2507).
+	 * The orders that hold a graphic: from 1.10.0 its list, else the one order 1.9.0 kept (D-2507). A graphic 1.9.0 kept
+	 * with no order gives 0, which is no order: `held()` reads none for it, so its clock is the unordered one.
 	 *
 	 * @param Graphic $graphic The graphic.
 	 * @return list<int>
 	 */
 	private static function orders( Graphic $graphic ): array {
-		return array() === $graphic->orders && $graphic->order > 0 ? array( $graphic->order ) : $graphic->orders;
+		return array() === $graphic->orders ? array( $graphic->order ) : $graphic->orders;
 	}
 
 	/**

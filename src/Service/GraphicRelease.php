@@ -62,15 +62,17 @@ final class GraphicRelease {
 		if ( $ended === $was ) {
 			return;
 		}
-		$lines = $this->reviews->lines( $order );
+		// A refused line's graphic was let go at the refusal, and the order comes back without it: only the lines not
+		// refused are let go or held again.
+		$tokens = self::tokens( $this->reviews->lines( $order ) );
 		if ( $ended ) {
 			$now = $this->clock->now();
-			foreach ( self::tokens( $lines, false ) as $token ) {
+			foreach ( $tokens as $token ) {
 				$this->holds->release( $token, $order, $now );
 			}
 			return;
 		}
-		foreach ( self::tokens( $lines, true ) as $token ) {
+		foreach ( $tokens as $token ) {
 			$this->holds->hold( $token, $order );
 		}
 	}
@@ -86,25 +88,24 @@ final class GraphicRelease {
 	public function refused( int $order, int $item ): void {
 		$lines = $this->reviews->lines( $order );
 		$token = isset( $lines[ $item ] ) ? $lines[ $item ]['line']->token : null;
-		if ( null !== $token && ! in_array( $token, self::tokens( $lines, true ), true ) ) {
+		if ( null !== $token && ! in_array( $token, self::tokens( $lines ), true ) ) {
 			$this->holds->release( $token, $order, $this->clock->now() );
 		}
 	}
 
 	/**
-	 * The graphics the lines carry, each once; only those not refused, where asked.
+	 * The graphics the lines not refused carry, each once.
 	 *
 	 * @param array<int, array{line: GraphicLine, review: Review, print: string}> $lines The lines.
-	 * @param bool                                                                $kept  Whether to leave out the refused.
 	 * @return list<string>
 	 */
-	private static function tokens( array $lines, bool $kept ): array {
+	private static function tokens( array $lines ): array {
 		$tokens = array();
 		foreach ( $lines as $line ) {
-			if ( ! $kept || ReviewState::Refused !== $line['review']->state ) {
+			if ( ReviewState::Refused !== $line['review']->state ) {
 				$tokens[] = $line['line']->token;
 			}
 		}
-		return array_values( array_unique( $tokens ) );
+		return array_keys( array_flip( $tokens ) );
 	}
 }
