@@ -181,6 +181,9 @@ function choose(
 			fill( doc, input, chosen );
 		}
 	} );
+	// WordPress's modal gives the focus back on close to what had it as it opened (media-views.js, Modal). Safari on a
+	// Mac doesn't focus a button on a click, so the focus went to the page instead of Choose (#286, D-2613).
+	button.focus();
 	frame.open();
 }
 

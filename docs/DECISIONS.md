@@ -1484,6 +1484,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2610 · The fit engine's growth is counted in the unit suite, and its wall time held against the machine's measured speed · 2026-12-09](#d-2610--the-fit-engines-growth-is-counted-in-the-unit-suite-and-its-wall-time-held-against-the-machines-measured-speed--2026-12-09)
 - [D-2611 · A browser run can hold the state route's answers or slow Chromium's CPU on purpose; the shelf's search waits for each answer · 2026-12-09](#d-2611--a-browser-run-can-hold-the-state-routes-answers-or-slow-chromiums-cpu-on-purpose-the-shelfs-search-waits-for-each-answer--2026-12-09)
 - [D-2612 · AR's banner test waits for the model to be made before it looks for See it at real size · 2026-12-09](#d-2612--ars-banner-test-waits-for-the-model-to-be-made-before-it-looks-for-see-it-at-real-size--2026-12-09)
+- [D-2613 · A Choose button is focused before WordPress's media modal opens, so Escape gives the focus back to it in Safari on a Mac · 2026-12-09](#d-2613--a-choose-button-is-focused-before-wordpresss-media-modal-opens-so-escape-gives-the-focus-back-to-it-in-safari-on-a-mac--2026-12-09)
 
 ## The decisions
 
@@ -22414,3 +22415,13 @@ Each moved class has every public method of the copy, static as it was, with the
 **Tests.** Red with `CBUILD_CPU_SLOW=6` (D-2611), chromium-desktop and chromium-phone, two each: three of four "expect(locator).toBeVisible() failed / element(s) not found" (ar.spec.ts:435). Green with the same slowing, three each: 6 passed. Break, the wait taken out: the same failure (ar.spec.ts:451). The whole of ar.spec.ts at the same slowing on both projects: 46 passed, 12 skipped, so no other AR test leaned on time. Covers the banner test; WebKit can't slow its CPU, so it was run quiet.
 
 **Status:** Accepted. #276 closes with it.
+
+### D-2613 · A Choose button is focused before WordPress's media modal opens, so Escape gives the focus back to it in Safari on a Mac · 2026-12-09
+
+**Context.** #286. `build-tab.spec.ts:358`, "a preset's Choose opens one media modal, and Escape closes it back to the button", failed every time in macOS WebKit with the focus "inactive", and passed in Linux WebKit, Chromium and Firefox. WordPress's modal keeps what had the focus as it opens (`this.clickedOpenerEl = document.activeElement`, wp-includes/js/media-views.js:8764, WordPress 7.1.5) and gives it back on close (:8824 to :8826). Safari on a Mac, as WebKit there, doesn't focus a button on a mouse click, so the modal kept the page's body and gave the focus to it. That is what a shop's staff in Safari met too, not the test's alone: so it is ours to fix, not an engine difference to record.
+
+**Decision.** `choose()` in `assets/src/admin/media.ts` focuses its Choose button before `frame.open()`, on every browser. A keyboard press had focused it already; a click now does too.
+
+**Tests.** Vitest, part-specs.test.ts: a click that doesn't focus its button, as Safari's, and the modal's `open()` finds the button focused. Red: "expected [ `<body>`… ] to deeply equal [ Array(1) ]" (part-specs.test.ts:973). Break, the focus taken out: the same line. Browser: the case on webkit-desktop, webkit-phone, chromium-desktop and chromium-phone, three each: 12 passed. Its break on webkit-desktop and webkit-phone: "expect(locator).toBeFocused() failed / Received: inactive" (build-tab.spec.ts:379). Covers Choose on the Build tab and on Part specs, which share the module; WordPress's own media buttons are WordPress's.
+
+**Status:** Accepted. #286 closes with it.
