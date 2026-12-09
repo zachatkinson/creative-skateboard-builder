@@ -21608,3 +21608,13 @@ Break, with `Mount::summary()`'s `hidden` taken out: `PartSpecsFormTest` and `Bu
 **Tests.** The cost is counted, not timed. `GraphicMarksTest` asks the state route for the deck step with 12 cards, then 24: WooCommerce's product queries are the same number for both, and the products it makes, against the same step on a kit that offers none, are one more per deck at most, with the editor's own deck; the marks are those D-2267 set. `BuilderGraphicTest` holds the one batch.
 
 **Status:** Accepted.
+
+### D-2465 · CI's mutation job installs Node's packages before Infection, and gate 10 holds ci.yml's dry run to installs that run whenever it does · 2026-12-08
+
+**What happened.** On #264 (CI run 48201528527, a96e9331) the mutation job's "Release dry run (zip, SBOMs, manifest)" failed with `npm error could not determine executable to run` at `npm run build`. Infection had failed first, at 95.77 % MSI against its 98 % floor. The job set up Node and ran `npm ci` after Infection with the default `success()` condition, so both were skipped, while the dry run runs on `!cancelled()` ("whatever mutation testing found") and so ran with no `node_modules`: `tools/build-assets.sh` calls `npx wp-scripts`, and npx had nothing to run. 1.8.0's passing runs (47711320750) had Infection pass, so the order never showed. The dry run's own failure was a consequence, not a second defect in the release: release.yml's build job sets up PHP, Composer, Node and `npm ci` under the same condition as its dry run, with no step between that can fail and skip them, so a tag does not meet this.
+
+**Decision.** The mutation job sets up Node and runs `npm ci` straight after Composer's install, before Infection, so every step the dry run needs runs whenever the dry run does. Moving them was chosen over giving each `!cancelled()`: it keeps the installs in one place with the job's other setup and costs nothing, as Infection runs either way. Gate 10 (`tools/gate-release.awk`) now reads ci.yml as well as release.yml, and adds a rule: where the dry run's step runs whatever an earlier step did (`!cancelled()`, `always()` or `failure()` in its `if:`), each install (Composer's, setup-node, `npm ci`) comes before any step that can fail, or carries such a condition itself. Gate 9 stays on release.yml alone.
+
+**Tests.** `tests/Fixtures/gates/10-dry-run-after-a-skipped-install.ci.yml.fixture` is the job as it was, and gate 10 rejects it. Gate 10 on the tree before the move failed on ci.yml's lines 437 and 441 (`actions/setup-node`, `npm ci`); after it, clean.
+
+**Status:** Accepted.

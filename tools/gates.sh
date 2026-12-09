@@ -11,7 +11,8 @@
 #   8. An em dash, an exclamation mark, a space before a per cent sign or a word from tools/copy-words.txt in the POT file
 #      (docs/STANDARDS.md: Copy).
 #   9. A job of release.yml that holds a secret and runs anything but gh and a few shell built-ins (D-043, D-048).
-#  10. release.yml running the release dry run without installing Composer's and npm's packages first (D-048).
+#  10. release.yml or ci.yml running the release dry run without installing Composer's and npm's packages first, or
+#      on a failure that skips them (D-048, D-2465).
 #  11. A string literal with words in it in src/Domain: the domain answers in codes (D-062).
 #  12. An exception of PHP's own made in src/Domain: its refusals are typed, with a reason code (D-062).
 #  14. Markup built in the builder's front scripts: every piece is a server template (CLAUDE.md: Markup).
@@ -263,15 +264,16 @@ fi
 # 9 and 10. The release workflow (tools/gate-release.awk). 9: a job that holds a secret runs gh and nothing of the
 # repository's or of any package, so nothing installed can reach the token that publishes to the repository every
 # shop's updater trusts (D-043); an allow-list of commands, not a list of tools to refuse (D-048). 10: the job that
-# runs the release dry run installs what the script needs first.
+# runs the release dry run installs what the script needs first, in release.yml and in ci.yml, whose mutation job runs
+# the same script; and where the dry run runs whatever an earlier step did, its installs run then too (D-2465).
 if gate 9 || gate 10; then
-	release=.github/workflows/release.yml
-	if [ -f "$release" ]; then
-		hits="$(awk -f "$tools/gate-release.awk" "$release")"
+	for workflow in .github/workflows/release.yml .github/workflows/ci.yml; do
+		[ -f "$workflow" ] || continue
+		hits="$(awk -v workflow="$(basename "$workflow")" -f "$tools/gate-release.awk" "$workflow")"
 		if [ -n "$hits" ]; then
 			echo "$hits"; status=1
 		fi
-	fi
+	done
 fi
 
 # 16. The builder block's version is the plugin's. WordPress writes block.json's version on the block's stylesheet
