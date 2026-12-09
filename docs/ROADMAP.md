@@ -547,6 +547,8 @@ Each has its plan and review in `docs/reviews/M<n>.md`, with no entry of its own
 | 18 | 1.8.0 | 3D realism: the detailed truck, colours from photos, mixed wheel packs; Cowork's 1.6.0 and 1.7.0 reviews |
 | 19 | 1.9.0 | Module A's A1 and A2, the shopper's own graphic on settings with defaults (D-2074), and Cowork's 1.8.0 review |
 | 20 | 1.10.0 | A3, ordering a deck with the shopper's own graphic; shop-wide defaults for the kit switches; A4 and the 1.10.0 removals; Cowork's 1.9.0 review (D-2491 to D-2497) |
+| 21 and on | 1.11.0 and on | UX edits, a milestone or two, from Zach's own list and Cowork's reviews (D-2774) |
+| Last before the first outside shop | 2.0.0 | Every item deprecated in 1.x removed (hooks, settings and meta keys, CSS custom properties, aliases); migrations older than the new update floor dropped, and the floor set to 2.0.0's predecessor; an upgrade guide for code built on 1.x, the agency's plugins first (D-2774) |
 
 ### Companion releases
 

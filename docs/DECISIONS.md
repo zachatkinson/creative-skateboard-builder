@@ -1069,6 +1069,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2770 · A shop that sells no shopper's graphic sees its settings folded and no graphics checks in Site Health · 2026-12-09](#d-2770--a-shop-that-sells-no-shoppers-graphic-sees-its-settings-folded-and-no-graphics-checks-in-site-health--2026-12-09)
 - [D-2771 · A custom deck sold alone is a kit, walked and fixed in M20 · 2026-12-09](#d-2771--a-custom-deck-sold-alone-is-a-kit-walked-and-fixed-in-m20--2026-12-09)
 - [D-2773 · The audit checks the plugin against replacements of what WordPress and WooCommerce provide · 2026-12-09](#d-2773--the-audit-checks-the-plugin-against-replacements-of-what-wordpress-and-woocommerce-provide--2026-12-09)
+- [D-2774 · 1.10.0 stays a minor release; 2.0.0 is the milestone before the first outside shop · 2026-12-09](#d-2774--1100-stays-a-minor-release-200-is-the-milestone-before-the-first-outside-shop--2026-12-09)
 - [D-2500 · A3 merged onto 1.9.0: the members fixture from v1.9.0, the printing's keys on a list of their own, and 1.10.0's accessibility and benchmark sections opened · 2026-12-09](#d-2500--a3-merged-onto-190-the-members-fixture-from-v190-the-printings-keys-on-a-list-of-their-own-and-1100s-accessibility-and-benchmark-sections-opened--2026-12-09)
 - [D-2501 · A build sent with a deck that takes no graphic goes to the cart without one, as 1.9.0 holds nothing there · 2026-12-09](#d-2501--a-build-sent-with-a-deck-that-takes-no-graphic-goes-to-the-cart-without-one-as-190-holds-nothing-there--2026-12-09)
 - [D-2502 · The review's deck line and My builds show the shopper's graphic, not the deck's photo · 2026-12-09](#d-2502--the-reviews-deck-line-and-my-builds-show-the-shoppers-graphic-not-the-decks-photo--2026-12-09)
@@ -22133,6 +22134,14 @@ Zach chose on 9 December 2026 (AskUserQuestion): "Scale by runner (Recommended)"
 **Context.** Cowork's 1.9.0 review found #294: every upload was refused on the demo, because its Interim Fixes for WP Core plugin puts a subclass of `WP_Image_Editor_GD` in `wp_image_editors`, and `GraphicEditorList::kept()` kept only WordPress's exact class names. 1.9.0's release audit scored Upgrades and compatibility 9 after fixes and missed it: AUDIT.md's platform list named themes, caches and the agency's plugins, but not a plugin that replaces a core class, and `GraphicEditorsTest` put an editor beside WordPress's, never in its place.
 
 **Decision.** AUDIT.md's dimension 10 lists plugins that swap in their own image editor, mailer, gateway, `wp_mail`, object cache or page cache. Wherever the plugin checks a class, it accepts the subclass or maps it, and a test puts the replacement in the original's place. The auditor's brief hunts for exact class-name checks and for replacement tests that only add beside the original. 1.10.0's release audit is the first to apply it.
+
+**Status:** Accepted.
+
+### D-2774 · 1.10.0 stays a minor release; 2.0.0 is the milestone before the first outside shop · 2026-12-09
+
+**Context.** Zach asked on 9 December 2026 whether it was time for version 2. AUDIT.md's dimension 10 holds 1.x to Semantic Versioning: a major release is one that breaks the public API, and every deprecated item is kept "until the next major release". M20 adds and fixes, and breaks nothing public, so it's a minor release. Only the demo runs the plugin (D-2046), and Zach expects a milestone or two of UX edits before the plugin is done.
+
+**Decision.** M20 ships as 1.10.0. One or two milestones of UX edits follow as 1.11.0 and on. The milestone before the first outside shop installs the plugin is 2.0.0. It removes everything deprecated in 1.x, drops migrations older than its new update floor, and publishes an upgrade guide for code built on 1.x, so the first shop starts from a release with no 1.x compatibility layers. Approved by Zach, 9 December 2026.
 
 **Status:** Accepted.
 
