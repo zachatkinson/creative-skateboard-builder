@@ -7,6 +7,7 @@ import { getElement } from '@wordpress/interactivity';
 import { measure, reveal } from './clearance';
 import { press, release } from './held-control';
 import { roomGone } from './held-room';
+import { settled } from './card-actions';
 import { steadyPress } from './steady';
 import { scrollReady } from './early-scroll';
 import { rendered } from './show';
@@ -56,6 +57,9 @@ export const builderCallbacks = {
 			root.addEventListener( 'click', gone );
 			root.addEventListener( 'keydown', gone );
 			root.addEventListener( 'mousedown', steadyPress );
+			// The card picked has settled: its mark goes, so the ended settle is not restyled at each press (#268, D-2472).
+			root.addEventListener( 'animationend', settled );
+			root.addEventListener( 'animationcancel', settled );
 			root.ownerDocument.addEventListener( 'pointerup', release );
 			root.ownerDocument.addEventListener( 'pointercancel', release );
 		}

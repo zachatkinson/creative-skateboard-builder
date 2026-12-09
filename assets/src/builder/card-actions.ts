@@ -102,6 +102,19 @@ export const cardActions = {
 };
 
 /**
+ * The picked card has settled, or its settle was cancelled: the builder's mark goes, so the card's settle no longer
+ * matches. Chromium restyles an element whose CSS animation still matches, though it has ended, as its own each time
+ * the cards are restyled, which a press's focus and its pick both do (#268, D-2472). The next pick marks it again.
+ *
+ * @param event The animation's end or cancel, from anywhere in the builder.
+ */
+export function settled( event: AnimationEvent ): void {
+	if ( 'cbuild-settle' === event.animationName ) {
+		root?.removeAttribute( 'data-picked' );
+	}
+}
+
+/**
  * Forget the card pressed and the pointer resting: for tests, which give each its own page.
  */
 export function resetCards(): void {
