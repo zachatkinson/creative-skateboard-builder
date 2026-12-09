@@ -143,6 +143,22 @@ final class GraphicEditorTest extends CartTestCase {
 		self::assertStringContainsString( 'the bleed, ⅛″ past the cut line', $html );
 	}
 
+	// #304: the editor's markup is in the page only for a kit whose Your own graphic switch is on, on any step, with no
+	// script too; the page the container builds asks the kit, and one an earlier release's container builds keeps it.
+	public function test_the_editors_markup_is_drawn_only_for_a_kit_that_offers_a_graphic(): void {
+		$link = BuildLink::read( array( 'deck' => (string) $this->parts['deck'], 'step' => 'deck' ) );
+		// A page renders once: each from a new container, as each request builds one.
+		$page = fn(): string => ( new \CreativeBranding\SkateboardBuilder\Container() )->get( BuilderPage::class )->render( $this->kit, $link, (string) get_permalink( $this->kit ) );
+		self::assertStringContainsString( 'id="cbuild-graphic"', $page() );
+		$this->offer( false );
+		$off = $page();
+		self::assertStringContainsString( 'cbuild-step', $off, 'the builder is drawn' );
+		self::assertStringNotContainsString( 'id="cbuild-graphic"', $off );
+		self::assertStringNotContainsString( 'cbuild-graphic-kept', $off );
+		self::assertStringNotContainsString( 'cbuild-graphic__upload', $off );
+		self::assertStringContainsString( 'id="cbuild-graphic"', ( new BuilderPage( $this->service( Builder::class ), $this->service( Kits::class ), $this->service( Logger::class ) ) )->render( $this->kit, $link, (string) get_permalink( $this->kit ) ), 'a page built without the answer draws it, as 1.9.0\'s did' );
+	}
+
 	// #301: the file field has one label, whose words are the one shown: "Your image" before an upload, "Use another
 	// image" after; the other's words are hidden, so they are no part of its name, with no script too.
 	public function test_the_file_field_has_one_label_and_one_name_at_a_time(): void {
