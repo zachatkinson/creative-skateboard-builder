@@ -153,6 +153,8 @@ final class ContainerTest extends TestCase {
 				array( \CreativeBranding\SkateboardBuilder\Admin\PartSpecsPanel::class, 'packs', static fn( object $earlier ): object => $earlier->withPacks( $container->get( \CreativeBranding\SkateboardBuilder\Port\WheelPacks::class ) ) ),
 				array( \CreativeBranding\SkateboardBuilder\Service\CatalogueCheck::class, 'packs', static fn( object $earlier ): object => $earlier->withPacks( $container->get( \CreativeBranding\SkateboardBuilder\Port\WheelPacks::class ), $container->get( \CreativeBranding\SkateboardBuilder\Port\WheelPackFaces::class ) ) ),
 				array( \CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks::class, 'compare', static fn( object $earlier ): object => $earlier->withCompare( static fn(): object => $container->get( \CreativeBranding\SkateboardBuilder\Front\CompareView::class ) ) ),
+				// 1.9.0's: the editor of the shopper's own graphic (D-208).
+				array( \CreativeBranding\SkateboardBuilder\Front\Builder::class, 'graphic', static fn( object $earlier ): object => $earlier->withGraphic( $container->get( \CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView::class ) ) ),
 			) as [ $class, $property, $with ]
 		) {
 			$earlier = ( new \ReflectionClass( $class ) )->newInstanceWithoutConstructor();
