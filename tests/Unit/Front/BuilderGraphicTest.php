@@ -38,6 +38,7 @@ use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
 use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
 use CreativeBranding\SkateboardBuilder\Service\ShopFit;
 use CreativeBranding\SkateboardBuilder\Support\LayerPlace;
+use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeComposedLayers;
@@ -248,6 +249,26 @@ final class BuilderGraphicTest extends TestCase {
 		}
 	}
 
+	// #288: the review's deck line showed the deck's own picture while the review's large picture showed the graphic.
+	// Its thumbnail is the placed graphic's display copy (D-2297), as the picture's layer is; nothing placed, the deck's.
+	public function test_the_reviews_deck_line_shows_the_placed_graphic_not_the_decks_own_picture(): void {
+		$plain = self::row( $this->view( BuildLink::REVIEW ), SlotKey::DECK );
+		self::assertTrue( $plain['hasImage'] );
+		self::assertStringNotContainsString( '/graphics/', $plain['src'], 'nothing placed, the deck\'s own' );
+		$this->kept[ self::KIT ] = array(
+			'token' => self::TOKEN,
+			'at'    => '1000,-2000,203200,90',
+		);
+		$view = $this->view( BuildLink::REVIEW );
+		$deck = self::row( $view, SlotKey::DECK );
+		self::assertSame(
+			array( true, 'https://shop.test/wp-json/cbuild/v1/graphics/' . self::TOKEN . '?size=view&_wpnonce=nonce-wp_rest', '', '', 2400, 9600 ),
+			array( $deck['hasImage'], $deck['src'], $deck['srcset'], $deck['sizes'], $deck['width'], $deck['height'] )
+		);
+		self::assertStringContainsString( ThemeClasses::CLASS_REVIEW_PHOTO, $deck['photoClasses'] );
+		self::assertStringNotContainsString( ThemeClasses::CLASS_REVIEW_DRAWN, $deck['photoClasses'], 'the graphic, not a layer drawn small' );
+	}
+
 	public function test_a_deck_with_no_layer_image_shows_the_placed_graphic_in_its_photo_s_place(): void {
 		$this->layers->attachments = array();
 		$waiting                   = $this->view( SlotKey::DECK );
@@ -301,6 +322,22 @@ final class BuilderGraphicTest extends TestCase {
 		$shown         = $this->builder()->show( self::KIT, new BuildLink( array( SlotKey::DECK => $deck ), null, $step ), self::BASE );
 		self::assertNotNull( $shown );
 		return $shown['view'];
+	}
+
+	/**
+	 * A slot's row of the review.
+	 *
+	 * @param array<string, mixed> $view The builder's view at the review.
+	 * @param string               $slot The slot.
+	 * @return array<string, mixed>
+	 */
+	private static function row( array $view, string $slot ): array {
+		foreach ( $view['review']['items'] as $item ) {
+			if ( $slot === $item['key'] ) {
+				return $item;
+			}
+		}
+		self::fail( "No {$slot} row." );
 	}
 
 	private function builder(): Builder {
