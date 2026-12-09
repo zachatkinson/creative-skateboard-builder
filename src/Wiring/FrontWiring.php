@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderAddress;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPage;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ProofView;
 use CreativeBranding\SkateboardBuilder\Front\Delivery;
 use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 use CreativeBranding\SkateboardBuilder\Front\MyBuildsView;
@@ -30,6 +31,7 @@ use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Money;
+use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Port\SentFiles;
 use CreativeBranding\SkateboardBuilder\Port\ShippingZones;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
@@ -68,6 +70,7 @@ final class FrontWiring {
 			ShareHooks::class      => static fn( Container $c ): object => new ShareHooks( $c->get( BuilderPlace::class ), $c->lazy( BuilderPage::class ), $c->lazy( ShareCard::class ) ),
 			// 1.9.0: the editor of a shopper's own graphic (Module A, A2), and its plain form.
 			GraphicView::class     => static fn( Container $c ): object => new GraphicView( $c->lazy( ArtPlacing::class ), $c->lazy( GraphicTerms::class ) ),
+			ProofView::class       => static fn( Container $c ): object => new ProofView( $c->lazy( ArtPlacing::class ), $c->lazy( PrintTerms::class ) ),
 			GraphicForm::class     => static fn( Container $c ): object => new GraphicForm( $c->lazy( GraphicUploads::class ), $c->lazy( ArtPlacing::class ), $c->lazy( RateLimit::class ), $c->lazy( SentFiles::class ) ),
 		);
 	}

@@ -655,6 +655,6 @@ final class OrderTest extends CartTestCase {
 	public function test_the_order_screen_neither_lists_nor_edits_the_plugins_keys(): void {
 		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own, as its order screen applies it.
 		$hidden = apply_filters( 'woocommerce_hidden_order_itemmeta', array( '_qty' ) );
-		self::assertSame( array( '_qty', '_cbuild_id', '_cbuild_role', '_cbuild_parent', '_cbuild_children', '_cbuild_slot', '_cbuild_snapshot' ), $hidden );
+		self::assertSame( array( '_qty', '_cbuild_id', '_cbuild_role', '_cbuild_parent', '_cbuild_children', '_cbuild_slot', '_cbuild_snapshot', '_cbuild_graphic_line', '_cbuild_graphic_review', '_cbuild_graphic_print' ), $hidden );
 	}
 }

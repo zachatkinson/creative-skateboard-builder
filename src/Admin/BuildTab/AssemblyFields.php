@@ -33,7 +33,7 @@ final class AssemblyFields {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @return array<string, array{path: string, label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, class?: string}>
+	 * @return array<string, array{path: string, label: string, type: string, note: string, help: string, options?: array<array-key, string>, max?: int, class?: string}>
 	 */
 	public static function all(): array {
 		return array(

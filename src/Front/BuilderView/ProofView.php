@@ -1,0 +1,107 @@
+<?php
+/**
+ * The review's proof of the shopper's own graphic, and what is said of a one-off deck.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
+
+use Closure;
+use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
+use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
+use CreativeBranding\SkateboardBuilder\Service\State;
+use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
+use CreativeBranding\SkateboardBuilder\Words\ProofWords;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * On the review, where the shopper's own graphic is placed on the deck (spec: Proof, rights, approval and the print
+ * file (A3); D-2203): the proof, the server's own drawing of the graphic on the chosen deck with its guides as A2's
+ * editor draws them, white printed or showing the wood as the shop's setting says; the days a one-off deck adds; its
+ * returns notice; and the two confirmations, fields of the review's own form, which the server checks.
+ *
+ * @since 1.10.0
+ */
+final class ProofView {
+
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param Closure(): ArtPlacing $placing Knows what is placed on a kit's deck.
+	 * @param Closure(): PrintTerms $terms   The shop's printing settings.
+	 */
+	public function __construct( private Closure $placing, private Closure $terms ) {}
+
+	/**
+	 * The proof's part of the view: shown at the review where a graphic is placed on the build's deck.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param State $state The build's state, at its step.
+	 * @return array<string, mixed>
+	 */
+	public function of( State $state ): array {
+		$placed = State::REVIEW === $state->step ? ( $this->placing )()->placedOn( $state ) : null;
+		if ( null === $placed ) {
+			return self::none();
+		}
+		$settings = ( $this->terms )()->settings();
+		$art      = ArtView::of( $placed );
+		$lead     = ProofWords::lead( $settings->leadDays() );
+		return array(
+			'shown'      => true,
+			'white'      => $settings->whitePrints(),
+			'src'        => $art['src'],
+			'styles'     => $art['styles'],
+			'resolution' => $art['resolution'],
+			'band'       => $art['band'],
+			'prints'     => ProofWords::white( $settings->whitePrints() ),
+			'hasLead'    => '' !== $lead,
+			'lead'       => $lead,
+			'returns'    => ProofWords::returns(),
+			'fields'     => self::fields(),
+		);
+	}
+
+	/**
+	 * The proof's part with no graphic placed: the same fields, empty, so the template binds the same paths.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function none(): array {
+		return array(
+			'shown'      => false,
+			'white'      => false,
+			'src'        => '',
+			'styles'     => ArtView::none()['styles'],
+			'resolution' => '',
+			'band'       => '',
+			'prints'     => '',
+			'hasLead'    => false,
+			'lead'       => '',
+			'returns'    => '',
+			'fields'     => self::fields(),
+		);
+	}
+
+	/**
+	 * The confirmations' field names, under the build's own `cbuild`.
+	 *
+	 * @return array{proof: string, rights: string}
+	 */
+	private static function fields(): array {
+		return array(
+			'proof'  => BuildLink::PARAM . '[' . GraphicLineKeys::PROOF . ']',
+			'rights' => BuildLink::PARAM . '[' . GraphicLineKeys::RIGHTS . ']',
+		);
+	}
+}

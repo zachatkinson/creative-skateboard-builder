@@ -128,10 +128,13 @@ final class GraphicWords {
 	}
 
 	/**
-	 * Why a build whose deck holds the shopper's graphic waits out of the cart, said in the editor and at the review
-	 * (spec: Module A, A3; the 1.9.0 audit's UX-7, D-2258).
+	 * Why a build whose deck holds the shopper's graphic waited out of the cart, which 1.9.0 said in the editor and at
+	 * the review (spec: Module A, A3; the 1.9.0 audit's UX-7, D-2258).
 	 *
 	 * @since 1.9.0
+	 * @api Nothing of this release calls it: A3 lifts the cart hold and the line goes with it (D-2505). 1.9.0's
+	 *      `Front\BuilderView\GraphicView` and its editor's template do, and a request that began on 1.9.0 still runs
+	 *      them (D-208). It goes in 1.11.0, with 1.9.0's other removals (D-2201).
 	 */
 	public static function held(): string {
 		return __( 'This shop can\'t take orders for your own graphic yet. Remove the graphic from the deck to add this build to your cart.', 'creative-skateboard-builder' );

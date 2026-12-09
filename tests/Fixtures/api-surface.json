@@ -28,6 +28,8 @@
         "cbuild_width_guide"
     ],
     "actions": [
+        "cbuild_graphic_approved",
+        "cbuild_graphic_refused",
         "cbuild_parts_changed"
     ],
     "listened_actions": [
@@ -69,6 +71,7 @@
         "cbuild_import",
         "cbuild_import_expiry",
         "cbuild_index_part",
+        "cbuild_make_print_file",
         "cbuild_migrate",
         "cbuild_prune_pictures",
         "cbuild_purge_graphics",
@@ -108,11 +111,15 @@
     "cart_item_keys": [
         "cbuild",
         "cbuild_children",
+        "cbuild_graphic",
         "cbuild_parent",
         "cbuild_slot"
     ],
     "order_item_keys": [
         "_cbuild_children",
+        "_cbuild_graphic_line",
+        "_cbuild_graphic_print",
+        "_cbuild_graphic_review",
         "_cbuild_id",
         "_cbuild_parent",
         "_cbuild_role",
@@ -137,11 +144,18 @@
         "fixed_coupons",
         "graphic_count",
         "graphic_hourly",
+        "graphic_lead_days",
         "graphic_megabytes",
         "graphic_megapixels",
         "graphic_ordered_days",
+        "graphic_print_bleed",
+        "graphic_print_dpi",
+        "graphic_print_type",
+        "graphic_refusals",
         "graphic_site_count",
+        "graphic_space_margin",
         "graphic_unordered_days",
+        "graphic_white",
         "kit_defaults",
         "rate_limit",
         "recommended_order",
@@ -437,11 +451,11 @@
         "schema/kit-picture.json": "f5a644b1f0082bd93867dbc8ac74342730c47a8008128c32380a80485f9ef939",
         "schema/kit-presets.json": "fa1447fe7d550c544db2236d898f02ca63e5966023a875f73bbbd90dba4f66c3",
         "schema/kit-rules.json": "79f9a5c998a63c1ceee8ec7877096515dabd9e75c6116257874e1d4418242c45",
-        "schema/kit-settings.json": "da5cf514b4e41c95c5899012c2f9a77336dad6c312cea39e6a73779fec5e750b",
+        "schema/kit-settings.json": "49e731738aba36a4932b7a31dffa232b4f28c438e840ead852e3c7b98774e5a7",
         "schema/kit-slots.json": "7c383e3f551b517328d9d195c01e15f9f5dad1a1263a20fa4ff2188592bb820c",
         "schema/order-snapshot.json": "32ab5fe4e61cdc0914f53481967a2535f1f40e72d938ea9850a73c2d4058b744",
-        "schema/settings.json": "0dfd13dbeb248306cd988f7c4a64a5f223dbf7b5bb741583043c410f37ce9b6d",
-        "schema/state.json": "9a2b7fb46861d5312986e1d771abe4fbf695e7dedba4d0277bc7a250180e559b"
+        "schema/settings.json": "097c287065808f761889976c43a769bcc40ca9ab84e21224b36f66dbac7859b7",
+        "schema/state.json": "318654189266f5aa0505b65e59939e9e0def57e60f6cafd869655fd884d36dd1"
     },
     "spec_keys": [
         "deck_width",

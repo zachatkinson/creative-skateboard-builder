@@ -12,12 +12,14 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicShown;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\Amounts;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
 use CreativeBranding\SkateboardBuilder\Port\Money;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
+use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuildCheck;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\State;
@@ -115,6 +117,28 @@ final class MyBuildsView {
 	public function withMeta( ProductMeta $meta ): self {
 		$copy       = clone $this;
 		$copy->meta = $meta;
+		return $copy;
+	}
+
+	/**
+	 * The shopper's graphics, to show a build's kept graphic as its picture; null in a container of an earlier release
+	 * (D-208).
+	 *
+	 * @var OwnGraphics|null
+	 */
+	private ?OwnGraphics $graphics = null;
+
+	/**
+	 * A copy that shows a build's own graphic, where the shop still keeps it, as the build's picture (#288, D-2502).
+	 * Called only from the container's additions.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param OwnGraphics $graphics The shopper's graphics.
+	 */
+	public function withGraphics( OwnGraphics $graphics ): self {
+		$copy           = clone $this;
+		$copy->graphics = $graphics;
 		return $copy;
 	}
 
@@ -226,8 +250,10 @@ final class MyBuildsView {
 	 */
 	public function entry( SavedBuild $build, ?State $state, string $saved, Closure $photo ): array {
 		$ready = null !== $state && $state->ready();
-		// A picture not made yet is asked for as a page asks, once a request, for the next visit (D-205; C-104).
-		$picture = $ready ? $this->pictures->wanted( $build->kit, $build->picks, ComposedPictures::CART ) : null;
+		// The shopper's own graphic, where the shop still keeps it, is the build's picture, as the builder draws it
+		// (#288, D-2502). Else a picture not made yet is asked for as a page asks, once a request, for the next visit
+		// (D-205; C-104).
+		$picture = GraphicShown::saved( $this->graphics, $build->art ) ?? ( $ready ? $this->pictures->wanted( $build->kit, $build->picks, ComposedPictures::CART ) : null );
 		// The deck's photo stands in only where another plugin draws it as it is in the cart's picture (D-309).
 		$deck = $build->picks[ SlotKey::DECK ] ?? null;
 		return array(

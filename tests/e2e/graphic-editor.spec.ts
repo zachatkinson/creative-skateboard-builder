@@ -111,7 +111,9 @@ async function axeInView( page: Page, name: string, include: string ) {
  * @param page The page.
  */
 const placed = ( page: Page ) =>
-	page.locator( '.cbuild-graphic__art' ).getAttribute( 'style' );
+	page
+		.locator( '.cbuild-graphic .cbuild-graphic__art' )
+		.getAttribute( 'style' );
 
 // The hour's upload counts start empty in each project's run of the file, so a lane's projects on one site never meet
 // the shop's hourly cap for the suite's pace (D-2260).
@@ -177,37 +179,36 @@ test.describe( 'the graphic editor', () => {
 		await page.keyboard.press( ']' );
 		expect( ( await kept ).status() ).toBe( 200 );
 		await expect.poll( () => placed( page ) ).not.toBe( first );
-		await expect( page.locator( '.cbuild-graphic__art' ) ).toHaveAttribute(
-			'style',
-			/rotate: ?1deg/
-		);
+		await expect(
+			page.locator( '.cbuild-graphic .cbuild-graphic__art' )
+		).toHaveAttribute( 'style', /rotate: ?1deg/ );
 		// What the server kept is drawn again on the next page.
 		await page.reload();
-		await expect( page.locator( '.cbuild-graphic__art' ) ).toHaveAttribute(
-			'style',
-			/rotate: ?1deg/
-		);
+		await expect(
+			page.locator( '.cbuild-graphic .cbuild-graphic__art' )
+		).toHaveAttribute( 'style', /rotate: ?1deg/ );
 		await page
 			.getByRole( 'button', {
 				name: /^(Fill to edges|Remplir jusqu’aux bords)$/,
 			} )
 			.click();
 		// Fill keeps the turn and covers the bleed: wider than the deck.
-		await expect( page.locator( '.cbuild-graphic__art' ) ).toHaveAttribute(
+		await expect(
+			page.locator( '.cbuild-graphic .cbuild-graphic__art' )
+		).toHaveAttribute(
 			'style',
 			/--cbuild-layer-width: ?[1-9]\d{2,}(\.\d+)?%.*rotate: ?1deg/
 		);
 		// A 40 by 30 image, far under 150 DPI at print size: it can't be ordered.
 		await expect(
-			page.locator( '.cbuild-graphic__resolution' )
+			page.locator( '.cbuild-graphic .cbuild-graphic__resolution' )
 		).toHaveAttribute( 'data-band', 'low' );
 		await page
 			.getByRole( 'button', { name: /^(Reset|Réinitialiser)$/ } )
 			.click();
-		await expect( page.locator( '.cbuild-graphic__art' ) ).toHaveAttribute(
-			'style',
-			/rotate: ?0deg/
-		);
+		await expect(
+			page.locator( '.cbuild-graphic .cbuild-graphic__art' )
+		).toHaveAttribute( 'style', /rotate: ?0deg/ );
 		// Reset was scrolled into view to be clicked, which can leave the top row under the stage that sticks on a
 		// phone. Focus moved there is kept clear of the stage by the page's scroll padding (WCAG 2.4.11, D-2239).
 		const down = page.getByRole( 'button', {
@@ -265,10 +266,9 @@ test.describe( 'the graphic editor', () => {
 			} )
 			.click();
 		expect( ( await kept ).status() ).toBe( 200 );
-		await expect( page.locator( '.cbuild-graphic__art' ) ).toHaveAttribute(
-			'style',
-			/rotate: ?90deg/
-		);
+		await expect(
+			page.locator( '.cbuild-graphic .cbuild-graphic__art' )
+		).toHaveAttribute( 'style', /rotate: ?90deg/ );
 		// What lies past the deck's frame is not drawn: the page never scrolls sideways (WCAG 1.4.10).
 		expect(
 			await page.evaluate(
@@ -474,7 +474,7 @@ test.describe( 'the graphic editor', () => {
 		test.skip( false === javaScriptEnabled, 'Drag needs the script.' );
 		await upload( page );
 		const first = await placed( page );
-		const deck = page.locator( '.cbuild-graphic__deck' );
+		const deck = page.locator( '.cbuild-graphic .cbuild-graphic__deck' );
 		await deck.scrollIntoViewIfNeeded();
 		const box = await deck.boundingBox();
 		expect( box ).not.toBeNull();
@@ -613,14 +613,33 @@ test.describe( 'the graphic editor', () => {
 		);
 		// The page is drawn for the shopper as they are signed in: the graphic the routes kept is theirs.
 		await page.reload();
-		await expect( page.locator( '.cbuild-graphic__deck' ) ).toBeVisible();
-		await expect( page.locator( '.cbuild-graphic__art' ) ).toHaveAttribute(
-			'style',
-			/rotate: ?90deg/
-		);
+		await expect(
+			page.locator( '.cbuild-graphic .cbuild-graphic__deck' )
+		).toBeVisible();
+		await expect(
+			page.locator( '.cbuild-graphic .cbuild-graphic__art' )
+		).toHaveAttribute( 'style', /rotate: ?90deg/ );
 	} );
 
-	test( 'refuses Add to cart in words while a graphic is placed', async ( {
+	test( 'says beside the upload whose image may be printed, and that the proof comes at the review', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip(
+			false === javaScriptEnabled,
+			'The no-js test sends the form.'
+		);
+		await expect( page.locator( '.cbuild-graphic__rights' ) ).toContainText(
+			/permission to print|permission de l’imprimer/
+		);
+		await upload( page );
+		await expect( page.locator( '.cbuild-graphic__next' ) ).toBeVisible();
+	} );
+
+	// A3 lifts A2's cart hold (D-2156), and the held line goes with it (D-2258, D-2505): with a graphic placed, the
+	// editor says nothing of a hold, nor does the review. The proof and its two boxes at a whole build's review are
+	// proof.spec.ts's.
+	test( 'says no hold while a graphic is placed, in the editor or at the review', async ( {
 		page,
 		javaScriptEnabled,
 	} ) => {
@@ -629,15 +648,34 @@ test.describe( 'the graphic editor', () => {
 			'The no-js test sends the form.'
 		);
 		await upload( page );
-		await expect( page.locator( '#cbuild-graphic' ) ).toContainText(
-			/can't take orders for your own graphic yet|ne peut pas encore/
+		await expect( page.locator( '#cbuild-graphic' ) ).not.toContainText(
+			/can't take orders for your own graphic|ne peut pas encore/
 		);
-		// The 1.9.0 audit's UX-7 (D-2258): the review says it before Add to cart, too.
+		await expect( page.locator( '.cbuild-graphic__held' ) ).toHaveCount(
+			0
+		);
+		// A whole build on the same deck, so the review shows.
 		const review = new URL( deckStep() );
+		const { parts } = fixture();
+		for ( const [ slot, sku ] of Object.entries( {
+			trucks: 'builder-test-trucks-139',
+			wheels: 'builder-test-wheels-52',
+			bearings: 'builder-test-bearings',
+			hardware: 'builder-test-bolts-1',
+			grip: 'builder-test-grip',
+		} ) ) {
+			review.searchParams.set(
+				`cbuild[${ slot }]`,
+				String( parts[ sku ] )
+			);
+		}
 		review.searchParams.set( 'cbuild[step]', 'review' );
 		await page.goto( review.toString() );
-		await expect( page.locator( '.cbuild-review__held' ) ).toHaveText(
-			/can't take orders for your own graphic yet|ne peut pas encore/
+		await expect( page.locator( '.cbuild-review' ) ).toBeVisible();
+		await expect( page.locator( '.cbuild-proof__confirm' ) ).toBeVisible();
+		await expect( page.locator( '.cbuild-review__held' ) ).toHaveCount( 0 );
+		await expect( page.locator( '.cbuild' ) ).not.toContainText(
+			/can't take orders for your own graphic|ne peut pas encore/
 		);
 	} );
 
@@ -752,7 +790,9 @@ test.describe( 'the graphic editor', () => {
 			await page.setViewportSize( { width, height: 800 } );
 			await page.goto( deckStep() );
 			if (
-				! ( await page.locator( '.cbuild-graphic__deck' ).isVisible() )
+				! ( await page
+					.locator( '.cbuild-graphic .cbuild-graphic__deck' )
+					.isVisible() )
 			) {
 				await upload( page, javaScriptEnabled );
 			}
@@ -776,6 +816,80 @@ test.describe( 'the graphic editor', () => {
 					.map( ( shown ) => shown.className );
 			} );
 			expect( past, `at ${ width } px` ).toEqual( [] );
+		}
+	} );
+
+	// #287: at 390 px, on a deck with no layer image, whose photo takes the board's place, View in 3D's lower edge sat
+	// about 7 px over the photo once the panel was scrolled down to the editor under the stage stuck at the top. The
+	// button's box and the picture's place, the photo's at its widest or the drawn board's, must not meet, on either
+	// deck, before the scroll or after it.
+	test( "keeps View in 3D clear of the deck's photo and of the drawn board on a phone, scrolled or not (#287)", async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip(
+			( page.viewportSize()?.width ?? 1280 ) >= 640,
+			"A phone's stacked stage."
+		);
+		test.skip(
+			false === javaScriptEnabled,
+			'View in 3D shows once the store runs.'
+		);
+		const boxes = () =>
+			page.evaluate( () =>
+				[
+					'.cbuild-3d__open',
+					'.cbuild__stage :is(.cbuild-picture--hero .cbuild-picture__item:first-child, .cbuild-picture:not(.cbuild-picture--hero) .cbuild-board)',
+				].map( ( selector ) => {
+					const r = document
+						.querySelector( selector )!
+						.getBoundingClientRect();
+					return [ r.left, r.top, r.right, r.bottom ];
+				} )
+			);
+		const meet = ( [ a, b ]: number[][] ) =>
+			a![ 0 ]! < b![ 2 ]! - 0.5 &&
+			b![ 0 ]! < a![ 2 ]! - 0.5 &&
+			a![ 1 ]! < b![ 3 ]! - 0.5 &&
+			b![ 1 ]! < a![ 3 ]! - 0.5;
+		const { graphic, parts } = fixture();
+		// The 8.25 in deck has no layer image, so its photo is the picture; the 8.0 in deck is drawn.
+		for ( const deck of [
+			'builder-test-deck-8-25',
+			'builder-test-deck-8-0',
+		] ) {
+			const url = new URL( graphic.page );
+			url.searchParams.set( 'cbuild[deck]', String( parts[ deck ] ) );
+			url.searchParams.set( 'cbuild[step]', 'deck' );
+			for ( const width of [ 320, 390 ] ) {
+				await page.setViewportSize( { width, height: 844 } );
+				await page.goto( url.toString() );
+				await expect(
+					page.locator( '.cbuild[data-ready]' )
+				).toBeVisible();
+				await expect(
+					page.locator( '.cbuild-3d__open' )
+				).toBeVisible();
+				const before = await boxes();
+				expect(
+					meet( before ),
+					`${ deck } at ${ width } px, unscrolled: ${ JSON.stringify( before ) }`
+				).toBe( false );
+				await page.locator( '.cbuild-bar' ).scrollIntoViewIfNeeded();
+				await page.evaluate(
+					() =>
+						new Promise( ( done ) =>
+							requestAnimationFrame( () =>
+								requestAnimationFrame( done )
+							)
+						)
+				);
+				const after = await boxes();
+				expect(
+					meet( after ),
+					`${ deck } at ${ width } px, scrolled down: ${ JSON.stringify( after ) }`
+				).toBe( false );
+			}
 		}
 	} );
 
@@ -1018,7 +1132,7 @@ test.describe( 'the graphic editor', () => {
 			page.locator( '.cbuild-graphic__controls' )
 		).toBeHidden();
 		await expect(
-			page.locator( '.cbuild-graphic__resolution' )
+			page.locator( '.cbuild-graphic .cbuild-graphic__resolution' )
 		).not.toBeEmpty();
 	} );
 } );

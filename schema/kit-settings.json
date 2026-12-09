@@ -66,8 +66,31 @@
 			"description": "Whether the builder's review offers Save build, from 1.5.0 (the options audit's S1): to a signed-in customer the form to My builds, and to anyone else \"Sign in to save this build\". Off, the review shows neither and the save is refused for the kit; the builds already in My builds are kept. The default is true.",
 			"type": "boolean"
 		},
+		"shop_switches": {
+			"description": "From 1.10.0, the switches that follow the shop's defaults (switch_defaults in cbuild_settings, D-2492): each reads the shop's value wherever the kit is read, and is written with it, so 1.9.0, which passes this list over, reads what the shop set. A kit made from 1.10.0 lists every switch; one saved before lists none. Left out, none.",
+			"type": "array",
+			"maxItems": 12,
+			"uniqueItems": true,
+			"items": {
+				"type": "string",
+				"enum": [
+					"start_button",
+					"swaps",
+					"guide",
+					"picks",
+					"ratings",
+					"board_view",
+					"tricks",
+					"view_graphic",
+					"ar",
+					"save_build",
+					"build_link",
+					"own_graphic"
+				]
+			}
+		},
 		"own_graphic": {
-			"description": "Whether the builder offers a shopper's own graphic on a deck whose Part specs take one, from 1.9.0 (Module A, D-2076). Unlike the other switches the default is false, the key left out too, until the shop can approve and print one.",
+			"description": "Whether the builder offers a shopper's own graphic on a deck whose Part specs take one, from 1.9.0 (Module A, D-2076). Unlike the other switches the default is false, the key left out too, until the shop can approve and print one; from 1.10.0 a new kit follows the shop's default, which is on (D-2495).",
 			"type": "boolean"
 		},
 		"build_link": {

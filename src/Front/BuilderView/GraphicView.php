@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\SpaceRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
@@ -25,6 +26,7 @@ use CreativeBranding\SkateboardBuilder\Rest\RestNamespace;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
+use CreativeBranding\SkateboardBuilder\Words\SpaceWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -119,8 +121,6 @@ final class GraphicView {
 			'removed'   => $words['removed'],
 			// On the deck step, where the deck picked takes no graphic and the shopper's waits for one that does (D-2267).
 			'kept'      => null !== $placing && ! $shown && $placing->waiting( $state ) ? GraphicWords::kept() : '',
-			// On every step, the review's above all: a graphic placed holds the build out of the cart (UX-7, D-2258).
-			'held'      => null === $art ? '' : GraphicWords::held(),
 			'said'      => null === $limits ? '' : $this->spoken( $said, $limits ),
 			'art'       => $shown && null !== $art ? $art : ArtView::none(),
 			// The editor's addresses, only where it is shown.
@@ -209,6 +209,7 @@ final class GraphicView {
 			GraphicForm::LIMITED === $said => BuildArguments::tooMany( self::wait() ),
 			GraphicAnswers::STALE === $said => GraphicWords::stale(),
 			GraphicForm::NO_DECK === $said => GraphicWords::noDeck(),
+			SpaceRefused::CODE === $said   => SpaceWords::refused(),
 			default                        => '',
 		};
 	}

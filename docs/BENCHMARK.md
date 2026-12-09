@@ -820,3 +820,7 @@ CI's Lighthouse job (newest) in the same run, 47969981602, mobile profile, five 
 - The check: 1.14 s, 134 queries, peak memory 263 MB.
 
 Every query count is the same as v1.8.0's but the deck step with the editor, new, and the add, 52 queries where 1.8.0's lane counted 57.
+
+## v1.10.0
+
+Milestone 20 adds A3's print file, made in the background from the original at the shop's resolution with the bleed (D-2207). A4 (M20's item 6) measures an upload at the pixel cap, a placement, and a print file at 300 and 600 DPI under GD and Imagick, and writes the budgets' runs here before the tag (D-2500). Nothing is measured here yet.

@@ -93,9 +93,37 @@ export interface CbuildSettings {
 	 */
 	graphic_unordered_days?: number;
 	/**
+	 * The print file's pixels an inch, from 1.10.0 (D-2200). Left out, 300.
+	 */
+	graphic_print_dpi?: number;
+	/**
+	 * The days a deck with the shopper's own graphic adds to the build's lead time, from 1.10.0. Left out, 21.
+	 */
+	graphic_lead_days?: number;
+	/**
+	 * Whether white in a shopper's graphic prints white or shows the wood, from 1.10.0; the proof follows it. Left out, wood.
+	 */
+	graphic_white?: 'wood' | 'white';
+	/**
+	 * The print file's type, from 1.10.0. Left out, png.
+	 */
+	graphic_print_type?: 'png' | 'jpeg';
+	/**
+	 * How far the print file runs past the cut line, in inches as typed, from 1.10.0. Left out, 0.125.
+	 */
+	graphic_print_bleed?: string;
+	/**
+	 * The reasons staff may refuse a graphic for, one a line, from 1.10.0. Left out or empty, the plugin's own.
+	 */
+	graphic_refusals?: string;
+	/**
 	 * How many days a graphic an order holds is kept after the order is completed, from 1.9.0. Left out, 90.
 	 */
 	graphic_ordered_days?: number;
+	/**
+	 * The free space, in MiB, the disk must keep after a shopper's graphic or a print file is written, from 1.10.0; under it the upload is refused (D-2493, D-2546). Left out, 500.
+	 */
+	graphic_space_margin?: number;
 	/**
 	 * The request header a proxy the shop trusts names the visitor's address in, such as X-Forwarded-For. Empty reads REMOTE_ADDR.
 	 */
@@ -104,6 +132,24 @@ export interface CbuildSettings {
 	 * How each step of the builder lists its parts until a shopper sorts them, from 1.5.0 (the options audit's B1, D-661): best_selling, the step's recommended part, then the shop's featured products, then the best sellers, then by name, as before; or menu_order, the step's recommended part, then the menu order the Products screen's Sorting sets, then by name. Left out, best_selling. Any other string, such as an order a later release adds, reads as best_selling; it has no enum for that reason.
 	 */
 	recommended_order?: string;
+	/**
+	 * From 1.10.0, the shop's default for each kit switch a kit's Build tab sets to Shop default, and what a new kit starts on (D-2492). A key left out, or not of its switch's kind, is the plugin's: on, and the board's view both.
+	 */
+	switch_defaults?: {
+		start_button?: boolean;
+		swaps?: boolean;
+		guide?: boolean;
+		picks?: boolean;
+		ratings?: boolean;
+		board_view?: '2d' | '3d' | 'both';
+		tricks?: boolean;
+		view_graphic?: boolean;
+		ar?: boolean;
+		save_build?: boolean;
+		build_link?: boolean;
+		own_graphic?: boolean;
+		[k: string]: unknown;
+	};
 	/**
 	 * What a new kit starts from.
 	 */

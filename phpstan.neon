@@ -244,10 +244,11 @@ parameters:
             function: 'get_post_meta()'
             message: 'products and orders only through WooCommerce CRUD'
             # A spec table and a shopper's graphic are posts of the plugin's own types, neither a product nor an order
-            # (D-072, D-2101).
+            # (D-072, D-2101); from 1.10.0 the order that holds a graphic is written on its post too (D-2205).
             allowIn:
                 - src/Adapter/PostSpecTables.php
                 - src/Adapter/PostGraphics.php
+                - src/Adapter/PostGraphicHolds.php
         -
             function:
                 - 'update_post_meta()'

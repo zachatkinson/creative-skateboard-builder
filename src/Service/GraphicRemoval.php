@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintFile;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
@@ -38,8 +39,8 @@ final class GraphicRemoval {
 	public function __construct( private GraphicStore $store, private GraphicFiles $files, private Logger $logger ) {}
 
 	/**
-	 * Delete a graphic. Its files go first, the print file and its display copy (D-2297), so a record is never left
-	 * pointing at nothing but for a moment. Where a file can't be deleted, as when the host refuses, the record is kept,
+	 * Delete a graphic. Its files go first, the original, its display copy (D-2297) and from 1.10.0 the print file made
+	 * for its order (D-2207), so a record is never left pointing at nothing but for a moment. Where a file can't be deleted, as when the host refuses, the record is kept,
 	 * so the retention, the eraser and the export still find it and the next run tries again, and the shop is told in
 	 * the log by the type alone (audit UPD-4, D-2271). Whether it was deleted.
 	 *
@@ -49,7 +50,8 @@ final class GraphicRemoval {
 	 */
 	public function remove( Graphic $graphic ): bool {
 		$kept = false;
-		foreach ( $graphic->files() as $file ) {
+		// The print file in whichever type it was made.
+		foreach ( array( ...$graphic->files(), ...PrintFile::names( $graphic->token ) ) as $file ) {
 			$kept = ! $this->files->delete( $file ) || $kept;
 		}
 		if ( $kept ) {

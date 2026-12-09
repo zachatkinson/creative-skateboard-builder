@@ -84,6 +84,27 @@ final class SiteHealth implements Hookable {
 	public function __construct( private Closure $health, private Closure $settings, private Closure $migrations, private Closure $check, private Closure $pictures, private ?Closure $renditions = null ) {}
 
 	/**
+	 * The free space's note, built only when Site Health asks for its tests or its Info tab (D-2549).
+	 *
+	 * @var (Closure(): SpaceHealth)|null
+	 */
+	private ?Closure $space = null;
+
+	/**
+	 * A copy that adds the free space's test and its Info tab line, from 1.10.0 (D-2549). Called only from the
+	 * container's additions (D-208).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param Closure(): SpaceHealth $space Builds the free space's note, when Site Health runs.
+	 */
+	public function withSpace( Closure $space ): self {
+		$copy        = clone $this;
+		$copy->space = $space;
+		return $copy;
+	}
+
+	/**
 	 * Attach hooks.
 	 *
 	 * @since 0.3.0
@@ -92,6 +113,12 @@ final class SiteHealth implements Hookable {
 		add_filter( 'site_status_tests', array( $this, 'tests' ) );
 		add_filter( 'debug_information', array( $this, 'info' ) );
 		add_action( 'rest_api_init', array( $this, 'routes' ) );
+		$space = $this->space;
+		if ( null !== $space ) {
+			add_filter( 'site_status_tests', static fn( mixed $tests ): mixed => $space()->tests( $tests ) );
+			// After this class's section, at 10.
+			add_filter( 'debug_information', static fn( mixed $info ): mixed => $space()->info( $info ), 11 );
+		}
 	}
 
 	/**

@@ -275,6 +275,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1951 · Each of the 3D view's controls is a switch of the kit's, read by one domain value · 2026-12-04](#d-1951--each-of-the-3d-views-controls-is-a-switch-of-the-kits-read-by-one-domain-value--2026-12-04)
 - [D-2106 · The graphics' limits are in MiB and megapixels, and the filter may only narrow the types · 2026-12-06](#d-2106--the-graphics-limits-are-in-mib-and-megapixels-and-the-filter-may-only-narrow-the-types--2026-12-06)
 - [D-2173 · #260: where the 3D view opens follows the view buttons as they change, and goes back to the build as a place's button goes off · 2026-12-07](#d-2173--260-where-the-3d-view-opens-follows-the-view-buttons-as-they-change-and-goes-back-to-the-build-as-a-places-button-goes-off--2026-12-07)
+- [D-2200 · A3's owner-dependent values are seven settings, each default from a custom deck printer's published spec · 2026-12-07](#d-2200--a3s-owner-dependent-values-are-seven-settings-each-default-from-a-custom-deck-printers-published-spec--2026-12-07)
 - [D-2294 · The graphics' limits and retention read their settings through the screen's one table of ranges · 2026-12-08](#d-2294--the-graphics-limits-and-retention-read-their-settings-through-the-screens-one-table-of-ranges--2026-12-08)
 - [D-2313 · Every kit setting is named in the three lists of the kit's settings, and a unit test holds them to the schema · 2026-12-08](#d-2313--every-kit-setting-is-named-in-the-three-lists-of-the-kits-settings-and-a-unit-test-holds-them-to-the-schema--2026-12-08)
 - [D-2335 · A kit document's keys are named once for its reader and its writer, and an enum's choices are read from its cases · 2026-12-08](#d-2335--a-kit-documents-keys-are-named-once-for-its-reader-and-its-writer-and-an-enums-choices-are-read-from-its-cases--2026-12-08)
@@ -436,6 +437,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2161 · A placed graphic is kept with the session, a kit each, until A3 carries it to the order line · 2026-12-07](#d-2161--a-placed-graphic-is-kept-with-the-session-a-kit-each-until-a3-carries-it-to-the-order-line--2026-12-07)
 - [D-2162 · The placed graphic over the picture's deck and on the 3D deck's underside · 2026-12-07](#d-2162--the-placed-graphic-over-the-pictures-deck-and-on-the-3d-decks-underside--2026-12-07)
 - [D-2180 · A press that stays put while a pick's answer moves its control is given its click, and the tests press Next without waiting (#251) · 2026-12-07](#d-2180--a-press-that-stays-put-while-a-picks-answer-moves-its-control-is-given-its-click-and-the-tests-press-next-without-waiting-251--2026-12-07)
+- [D-2202 · The rights statement shows above the upload, and the returns notice at the review and on the deck's cart line · 2026-12-07](#d-2202--the-rights-statement-shows-above-the-upload-and-the-returns-notice-at-the-review-and-on-the-decks-cart-line--2026-12-07)
+- [D-2203 · The proof is the editor's deck drawn again at the review by the server, with white shown as the shop prints it · 2026-12-07](#d-2203--the-proof-is-the-editors-deck-drawn-again-at-the-review-by-the-server-with-white-shown-as-the-shop-prints-it--2026-12-07)
 - [D-2391 · The editor's plain form checks the deck before it keeps an upload · 2026-12-08](#d-2391--the-editors-plain-form-checks-the-deck-before-it-keeps-an-upload--2026-12-08)
 - [D-2392 · A part's attribute names go through `woocommerce_attribute_label` · 2026-12-08](#d-2392--a-parts-attribute-names-go-through-woocommerce_attribute_label--2026-12-08)
 - [D-2397 · The builder's template declares what it reads, and the findings' shape names `short` · 2026-12-08](#d-2397--the-builders-template-declares-what-it-reads-and-the-findings-shape-names-short--2026-12-08)
@@ -587,6 +590,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2196 · #266: a wheel with no face is drawn plain, not with the wheels' layer image wrapped round it · 2026-12-07](#d-2196--266-a-wheel-with-no-face-is-drawn-plain-not-with-the-wheels-layer-image-wrapped-round-it--2026-12-07)
 - [D-2197 · #266: the Catalogue check names each wheel whose photo gives the 3D view no face, and why · 2026-12-07](#d-2197--266-the-catalogue-check-names-each-wheel-whose-photo-gives-the-3d-view-no-face-and-why--2026-12-07)
 - [D-2198 · #266: the update test reads again a pale wheel the old release refused · 2026-12-07](#d-2198--266-the-update-test-reads-again-a-pale-wheel-the-old-release-refused--2026-12-07)
+- [D-2207 · The print file is made in the background with GD from the original at full size, sRGB unless ImageMagick can make a CMYK JPEG · 2026-12-07](#d-2207--the-print-file-is-made-in-the-background-with-gd-from-the-original-at-full-size-srgb-unless-imagemagick-can-make-a-cmyk-jpeg--2026-12-07)
+- [D-2208 · The review box's controls submit forms printed after the order's own form · 2026-12-07](#d-2208--the-review-boxs-controls-submit-forms-printed-after-the-orders-own-form--2026-12-07)
+- [D-2209 · The order of the Settings page's two range lookups is an equivalent mutant · 2026-12-07](#d-2209--the-order-of-the-settings-pages-two-range-lookups-is-an-equivalent-mutant--2026-12-07)
 - [D-2295 · The scene's deck carries its middle, which the 3D view and the editor both place from · 2026-12-08](#d-2295--the-scenes-deck-carries-its-middle-which-the-3d-view-and-the-editor-both-place-from--2026-12-08)
 - [D-2296 · A graphic's file names have one owner · 2026-12-08](#d-2296--a-graphics-file-names-have-one-owner--2026-12-08)
 - [D-2297 · A display copy of each shopper's graphic · 2026-12-08](#d-2297--a-display-copy-of-each-shoppers-graphic--2026-12-08)
@@ -631,6 +637,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2006 · A part that no longer fits is named where a sold-out one is, and French says sold out one way](#d-2006--a-part-that-no-longer-fits-is-named-where-a-sold-out-one-is-and-french-says-sold-out-one-way--2026-12-04)
 - [D-2007 · The Cart block says a changed build in the builder's words, through the Store API's per-line check, and the sign-in form keeps WooCommerce's redirect field alone · 2026-12-04](#d-2007--the-cart-block-says-a-changed-build-in-the-builders-words-through-the-store-apis-per-line-check-and-the-sign-in-form-keeps-woocommerces-redirect-field-alone--2026-12-04)
 - [D-2156 · A build with a graphic placed is refused at `woocommerce_add_to_cart_validation`, before the build's own check · 2026-12-07](#d-2156--a-build-with-a-graphic-placed-is-refused-at-woocommerce_add_to_cart_validation-before-the-builds-own-check--2026-12-07)
+- [D-2204 · A build with a placed graphic goes to the cart only with both confirmations, a deck that takes it and a resolution that prints, checked by the server · 2026-12-07](#d-2204--a-build-with-a-placed-graphic-goes-to-the-cart-only-with-both-confirmations-a-deck-that-takes-it-and-a-resolution-that-prints-checked-by-the-server--2026-12-07)
+- [D-2205 · The deck's own cart line and order line carry the graphic, under keys of their own, and the order holds it · 2026-12-07](#d-2205--the-decks-own-cart-line-and-order-line-carry-the-graphic-under-keys-of-their-own-and-the-order-holds-it--2026-12-07)
+- [D-2206 · Staff approve or refuse a graphic on the order, a refusal refunding the deck's line through WooCommerce · 2026-12-07](#d-2206--staff-approve-or-refuse-a-graphic-on-the-order-a-refusal-refunding-the-decks-line-through-woocommerce--2026-12-07)
 - [D-2334 · The Store API refuses an add and a change of a build's quantity alike: every sentence, the refusal's code, 404 for a kit not found · 2026-12-08](#d-2334--the-store-api-refuses-an-add-and-a-change-of-a-builds-quantity-alike-every-sentence-the-refusals-code-404-for-a-kit-not-found--2026-12-08)
 
 ### Saved builds and privacy
@@ -1055,6 +1064,24 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2495 · Your own graphic is on for new kits and in the shop default once A3 ships; existing kits stay off · 2026-12-09](#d-2495--your-own-graphic-is-on-for-new-kits-and-in-the-shop-default-once-a3-ships-existing-kits-stay-off--2026-12-09)
 - [D-2496 · A graphic staff refuse is deleted on the unordered clock, from the refusal · 2026-12-09](#d-2496--a-graphic-staff-refuse-is-deleted-on-the-unordered-clock-from-the-refusal--2026-12-09)
 - [D-2497 · A refusal refunds the deck's line alone, at its total and tax · 2026-12-09](#d-2497--a-refusal-refunds-the-decks-line-alone-at-its-total-and-tax--2026-12-09)
+- [D-2500 · A3 merged onto 1.9.0: the members fixture from v1.9.0, the printing's keys on a list of their own, and 1.10.0's accessibility and benchmark sections opened · 2026-12-09](#d-2500--a3-merged-onto-190-the-members-fixture-from-v190-the-printings-keys-on-a-list-of-their-own-and-1100s-accessibility-and-benchmark-sections-opened--2026-12-09)
+- [D-2501 · A build sent with a deck that takes no graphic goes to the cart without one, as 1.9.0 holds nothing there · 2026-12-09](#d-2501--a-build-sent-with-a-deck-that-takes-no-graphic-goes-to-the-cart-without-one-as-190-holds-nothing-there--2026-12-09)
+- [D-2502 · The review's deck line and My builds show the shopper's graphic, not the deck's photo · 2026-12-09](#d-2502--the-reviews-deck-line-and-my-builds-show-the-shoppers-graphic-not-the-decks-photo--2026-12-09)
+- [D-2503 · sRGB only: the colour setting and the CMYK path come out, and the print file embeds the sRGB profile · 2026-12-09](#d-2503--srgb-only-the-colour-setting-and-the-cmyk-path-come-out-and-the-print-file-embeds-the-srgb-profile--2026-12-09)
+- [D-2504 · The print job asks GD's memory first, and ImageMagick draws the file where it is the image library · 2026-12-09](#d-2504--the-print-job-asks-gds-memory-first-and-imagemagick-draws-the-file-where-it-is-the-image-library--2026-12-09)
+- [D-2505 · The cart hold's held line goes with the hold · 2026-12-09](#d-2505--the-cart-holds-held-line-goes-with-the-hold--2026-12-09)
+- [D-2506 · One rights line: the merge onto 1.9.0 keeps D-2227's and drops A3's · 2026-12-09](#d-2506--one-rights-line-the-merge-onto-190-keeps-d-2227s-and-drops-a3s--2026-12-09)
+- [D-2540 · View in 3D keeps clear of a deck's photo on a phone (#287) · 2026-12-09](#d-2540--view-in-3d-keeps-clear-of-a-decks-photo-on-a-phone-287--2026-12-09)
+- [D-2541 · A kit's switch that follows the shop is read and written with the shop's value; its own value is kept beside it · 2026-12-09](#d-2541--a-kits-switch-that-follows-the-shop-is-read-and-written-with-the-shops-value-its-own-value-is-kept-beside-it--2026-12-09)
+- [D-2542 · The update writes each set-up kit's switches as its own; a kit with no slots is new · 2026-12-09](#d-2542--the-update-writes-each-set-up-kits-switches-as-its-own-a-kit-with-no-slots-is-new--2026-12-09)
+- [D-2543 · Each switch on the Build tab is a list: Shop default, naming the shop's value, then On and Off · 2026-12-09](#d-2543--each-switch-on-the-build-tab-is-a-list-shop-default-naming-the-shops-value-then-on-and-off--2026-12-09)
+- [D-2544 · The shop's defaults are a Kit features card; kits that set their own are listed under the form · 2026-12-09](#d-2544--the-shops-defaults-are-a-kit-features-card-kits-that-set-their-own-are-listed-under-the-form--2026-12-09)
+- [D-2545 · The Builder block's sidebar names its kit and links to its features and the shop's defaults · 2026-12-09](#d-2545--the-builder-blocks-sidebar-names-its-kit-and-links-to-its-features-and-the-shops-defaults--2026-12-09)
+- [D-2546 · The free space to keep is a graphic setting, 500 MB by default · 2026-12-09](#d-2546--the-free-space-to-keep-is-a-graphic-setting-500-mb-by-default--2026-12-09)
+- [D-2547 · An upload under the margin is refused with its own code, 507, before anything is written · 2026-12-09](#d-2547--an-upload-under-the-margin-is-refused-with-its-own-code-507-before-anything-is-written--2026-12-09)
+- [D-2548 · The free space is read on the uploads folder, as WordPress reads it for updates · 2026-12-09](#d-2548--the-free-space-is-read-on-the-uploads-folder-as-wordpress-reads-it-for-updates--2026-12-09)
+- [D-2549 · Site Health's free space test and the Info tab's figure · 2026-12-09](#d-2549--site-healths-free-space-test-and-the-info-tabs-figure--2026-12-09)
+- [D-2550 · The print file's job keeps the margin too, for the largest the file may be, four bytes a pixel and 64 KiB · 2026-12-09](#d-2550--the-print-files-job-keeps-the-margin-too-for-the-largest-the-file-may-be-four-bytes-a-pixel-and-64-kib--2026-12-09)
 - [D-2580 · The previous release's fixture is 1.9.0's, made from the v1.9.0 tag and its published zip · 2026-12-09](#d-2580--the-previous-releases-fixture-is-190s-made-from-the-v190-tag-and-its-published-zip--2026-12-09)
 - [D-2581 · The 1.7.0 names of the words and `Form\Assets` are `class_alias()`es of their moved classes; their files go once an alias leaves the services list · 2026-12-09](#d-2581--the-170-names-of-the-words-and-formassets-are-class_aliases-of-their-moved-classes-their-files-go-once-an-alias-leaves-the-services-list--2026-12-09)
 - [D-2582 · `OrderBoard::STYLES` and `PartSpecsLayout`'s constants go: 1.9.0's code reads neither · 2026-12-09](#d-2582--orderboardstyles-and-partspecslayouts-constants-go-190s-code-reads-neither--2026-12-09)
@@ -1437,12 +1464,13 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1828 · The rest of S4-10: a part's owner, WordPress's disk and the schemas are each read in one place, which PHPStan holds](#d-1828--the-rest-of-s4-10-a-parts-owner-wordpresss-disk-and-the-schemas-are-each-read-in-one-place-which-phpstan-holds--2026-12-03)
 - [D-2014 · SECURITY.md walks 1.8.0, and gate 40 refuses a version with fewer than ten walk lines · 2026-12-04](#d-2014--securitymd-walks-180-and-gate-40-refuses-a-version-with-fewer-than-ten-walk-lines--2026-12-04)
 - [D-2015 · What stays until 1.9.0 is said where it is, in D-1838's list and in a Deprecated entry, and a unit test refuses a note that names a release already out · 2026-12-04](#d-2015--what-stays-until-190-is-said-where-it-is-in-d-1838s-list-and-in-a-deprecated-entry-and-a-unit-test-refuses-a-note-that-names-a-release-already-out--2026-12-04)
+- [D-2201 · The plugin moves to 1.10.0 on A3's branch: 1.9.0's members are the fixture's, and the removals wait for 1.11.0 · 2026-12-07](#d-2201--the-plugin-moves-to-1100-on-a3s-branch-190s-members-are-the-fixtures-and-the-removals-wait-for-1110--2026-12-07)
+- [D-2317 · SECURITY.md's v1.9.0 walk names every route and the plain form with their tests, and a unit test holds A01 to the routes · 2026-12-08](#d-2317--securitymds-v190-walk-names-every-route-and-the-plain-form-with-their-tests-and-a-unit-test-holds-a01-to-the-routes--2026-12-08)
 - [D-2320 · A release's zip is refused until the changelog is assembled for its version · 2026-12-08](#d-2320--a-releases-zip-is-refused-until-the-changelog-is-assembled-for-its-version--2026-12-08)
 - [D-2321 · The release's zip is hashed before the SBOM tools run and checked after them · 2026-12-08](#d-2321--the-releases-zip-is-hashed-before-the-sbom-tools-run-and-checked-after-them--2026-12-08)
 - [D-2432 · Gates 9 and 10 read release.yml's block scripts line by line · 2026-12-08](#d-2432--gates-9-and-10-read-releaseymls-block-scripts-line-by-line--2026-12-08)
 - [D-2435 · The members 1.8.0 kept for older releases are named in 1.9.0's removals and wait for 1.10.0 · 2026-12-08](#d-2435--the-members-180-kept-for-older-releases-are-named-in-190s-removals-and-wait-for-1100--2026-12-08)
 - [D-2441 · The API surface reads the spec import's codes · 2026-12-08](#d-2441--the-api-surface-reads-the-spec-imports-codes--2026-12-08)
-- [D-2317 · SECURITY.md's v1.9.0 walk names every route and the plain form with their tests, and a unit test holds A01 to the routes · 2026-12-08](#d-2317--securitymds-v190-walk-names-every-route-and-the-plain-form-with-their-tests-and-a-unit-test-holds-a01-to-the-routes--2026-12-08)
 - [D-2600 · `lane.sh` refuses a lane whose ports another checkout's containers hold, lock or no lock · 2026-12-09](#d-2600--lanesh-refuses-a-lane-whose-ports-another-checkouts-containers-hold-lock-or-no-lock--2026-12-09)
 - [D-2601 · `lane.sh <n> reset` empties a lane's leftover graphics and its rate transients · 2026-12-09](#d-2601--lanesh-n-reset-empties-a-lanes-leftover-graphics-and-its-rate-transients--2026-12-09)
 - [D-2602 · A lane's start brings its database up to its WordPress, and WP-CLI runs at the site's memory limit from its first line · 2026-12-09](#d-2602--a-lanes-start-brings-its-database-up-to-its-wordpress-and-wp-cli-runs-at-the-sites-memory-limit-from-its-first-line--2026-12-09)
@@ -19506,6 +19534,145 @@ Purple Gel's and Grey Gel's faces are unchanged: box 625, 781, 8593 and treads `
 
 **Status:** Accepted.
 
+### D-2200 · A3's owner-dependent values are seven settings, each default from a custom deck printer's published spec · 2026-12-07
+
+**Context.** D-2194: A3 is built now, each value that depends on the owner or the print supplier a setting with a safe default, the defaults taken from the two custom deck printers' published specs `docs/UX-RESEARCH.md` cites. Read on 7 December 2026.
+
+**Decision.** Seven keys of `cbuild_settings`, checked and read by `Domain\Graphic\PrintSettings`, in a card of their own, **Proofs, approval and printing**, after Shoppers' own graphics (`Admin\Settings\PrintTermFields`), saved by `SettingsEditor::withPrinting()` through `Port\PrintTerms` (`Adapter\OptionPrintTerms`, which writes through `SettingsOption::write()`, D-2113). A new class, port and editor method each, as `GraphicSettings`, `GraphicTerms` and `GraphicTermFields` ship in 1.9.0 (docs/STANDARDS.md, Members across an update); `withPrinting()` is called only from the container's additions, which are boot-only (D-208).
+
+| Key | Default | Source |
+| --- | --- | --- |
+| `graphic_print_dpi` | 300, from 150 to 600 | Boardpusher, [Templates & design tips](https://www.boardpusher.com/help/design-tips-templates): "Minimum resolution allowed is 150 DPI, suggested resolution is 300 DPI." The editor's floor stays A2's 150. The ceiling is 600: an 8.5 by 32 in deck with its bleed is about 100 megapixels at 600 DPI and 400 at 1200, which no shared host makes in memory. |
+| `graphic_lead_days` | 21, from 0 to 120 | CustomSkateboards.com, [Delivery information](https://www.customskateboards.com/delivery-information): "1–9 decks: Estimated 3–4 weeks + shipping time". Boardpusher prints in 1 to 3 days ([Shipping & returns](https://www.boardpusher.com/help/shipping-returns)), but prints its own decks; a shop sending a film to a supplier is the slower case, so the safe default promises the start of the longer range. |
+| `graphic_white` | `wood` | Boardpusher, Templates & design tips: "White shows natural wood" and "Semi-transparent, wood grain shows through lighter colors". The safe side: a proof that shows the wood where the print may leave it surprises no one. |
+| `graphic_print_type` | `png` | Both printers take JPEG and PNG from a shopper; CustomSkateboards.com prints from "a 200 dpi jpeg" ([Printing requirements](https://www.customskateboards.com/printing-requirements)). PNG is the default because it loses nothing and both of WordPress's image editors write it; JPEG is offered, at quality 95. No PDF: it would need a library, which is Zach's call (no new run-time dependency). |
+| `graphic_print_colour` | `srgb` | `docs/UX-RESEARCH.md`, Print rules: "Uploaded as sRGB, converted to the supplier's print profile in production". CMYK is offered honestly: only where ImageMagick is WordPress's image editor and the file is a JPEG, as a plain conversion without the supplier's ICC profile, which neither printer publishes. Where it can't be made, the file is sRGB and the order's note says so. |
+| `graphic_print_bleed` | `0.125` in, from 0 to 0.5 with three decimals | `docs/UX-RESEARCH.md`, Print rules: "1/8 in is the usual figure", as A2's guides draw it (D-2152). Inches, as the guides and the shop's decks are measured; a comma is read as a point. |
+| `graphic_refusals` | empty: the plugin's own three | The spec's "logos and characters the shopper doesn't own" (Rights, returns and files), A2's resolution bands, and the owner's question 6. Empty keeps the plugin's own reasons, in words, so a translation follows the shopper's language. Up to 10 of 200 characters. |
+
+- **The bleed of the guides.** The editor's guides stay at 1/8 in (A2's `Outline`, D-2152); the print file uses the setting. A bleed set wider than the guides is filled with white past the graphic, as a print supplier pads one (D-2207). A2's files are not changed while A2 lands in parallel; making the guides follow the setting is left for after, flagged to Zach.
+- **Price.** The owner's question 5 (the price of a custom deck) is the deck product's own price: a deck that takes a graphic is a blank the shop prices as it likes. No surcharge setting is added.
+
+**Status:** Accepted (the lane's call on D-2194's defaults, flagged to Zach).
+
+### D-2201 · The plugin moves to 1.10.0 on A3's branch: 1.9.0's members are the fixture's, and the removals wait for 1.11.0 · 2026-12-07
+
+**Context.** M20's version move. `ClassSinceTest` holds a new class's `@since` to `CBUILD_VERSION`, and A3's classes are 1.10.0's. Moving the version to 1.10.0 on this branch made two tests fail: `ClassSinceTest::test_each_class_the_previous_release_lacks_is_since_this_release` listed the 108 classes 1.9.0 adds, which `members.json`, 1.8.0's, does not hold; and `RemovalNotesTest::test_no_note_in_the_code_names_a_release_that_is_out_as_one_in_which_something_goes` listed the 34 notes D-2110 dated 1.10.0. 1.9.0 is not tagged yet, so its fixture cannot be remade from its release (`tools/upgrade.sh`).
+
+**Decision.**
+
+- **`members.json` is 1.9.0's, provisionally.** Made with `php tools/upgrade/calls.php` from `git archive 0c11aba7` (the base, at 1.9.0): 926 classes, 818 before, none dropped. From now on `PreviousMembersTest` and PHPStan's `PreviousMethodsRule` hold A3 to 1.9.0's classes, so A3's new members go on new classes. The other fixtures (`services.json`, `constructions.json`, `reaches.json`, `loaded.json`, the container and its wiring) stay 1.8.0's. When 1.9.0 tags, M20's plan remakes the whole fixture from the release, which replaces this file; until then `npm run upgrade`'s loaded-check notes, and does not fail on, 1.9.0's classes it finds loaded.
+- **The upgrade notice names 1.8.0, the newest release published.** `tools/upgrade-releases-selftest.sh` holds the notice to the newest published release, which is still 1.8.0, so 1.10.0's says that from 1.8.0 or 1.9.0 no step is needed and that an update from before 1.8.0 is made deactivated. When 1.9.0 is published the notice moves to it.
+- **The removals wait for 1.11.0.** D-2110's rule: a member stays while the previous release's container builds it or its code reaches it, and "1.9.0's removal work should turn each class above into an alias of its moved class where the signatures match, or the notes move again". 1.9.0 did no removal work and still ships every one, so for 1.10.0, whose previous release is 1.9.0, none is safe to remove. Each note names 1.11.0 (34 notes in `src/`, and the 1.8.0 `@since` lines that said "kept deprecated until 1.10.0"). An M20 lane that does the removal work removes the notes with the members.
+
+**Status:** Accepted (the lane's call, flagged to Zach: the fixture must be remade at 1.9.0's tag).
+
+### D-2202 · The rights statement shows above the upload, and the returns notice at the review and on the deck's cart line · 2026-12-07
+
+**Context.** The spec's Rights, returns and files: the shopper is told before they upload that the graphic must be theirs to print, and before they pay that a one-off deck can't be returned unless it arrives faulty. A2 left a line under the editor saying the graphic was held until A3.
+
+**Decision.**
+
+- **Rights.** `templates/builder/graphic.php` says above the upload form, in `.cbuild-graphic__rights`, that the shopper must own the graphic or have permission to print it, and that the shop may refuse one that isn't. A2's `.cbuild-graphic__held` line becomes `.cbuild-graphic__next`: the shopper checks the proof and confirms it at the review, before the build goes to the cart. Only those two paragraphs of A2's template change.
+- **Returns.** `Words\ProofWords::returns()`, "A one-off deck can't be returned unless it arrives faulty.", is said in the proof at the review and on the deck's cart line ("Your own graphic", through `woocommerce_get_item_data`), so it is read in the cart, the mini cart and the checkout's summary before the order is placed. It is the plugin's words, not a setting: the shop's own returns policy for its other parts is the kit's returns notice, which stays as it is. A shop that wants other words translates the string.
+
+**Test.** `GraphicEditorTest`'s rights test and `tests/e2e/graphic-editor.spec.ts`'s rights statement; `GraphicCheckoutTest::test_the_store_api_refuses_the_build_in_words_until_both_are_confirmed` reads the notice on the deck's line; `ProofWordsTest`.
+
+**Status:** Accepted.
+
+### D-2203 · The proof is the editor's deck drawn again at the review by the server, with white shown as the shop prints it · 2026-12-07
+
+**Context.** The spec's Proof: before the order the shopper sees the graphic as it prints, with the cut line, the bleed and the safe area, and confirms it. A2's editor already draws the deck from the server's `ArtView` styles.
+
+**Decision.**
+
+- `Front\BuilderView\ProofView` adds `view.proof` to the state route's answer at the review step, where `ArtPlacing::placedOn()` finds a graphic placed on the build's deck: A2's `ArtView` styles, `src`, resolution and band, and, from the settings, how white prints (D-2200), the days added to the lead time and the returns notice. Elsewhere the same fields are empty, so the template binds the same paths. It reaches the builder through `Builder::withProof()` (`Wiring\Additions`, as A2's `withGraphic()`), since `Builder` is a 1.9.0 class whose constructor an update's request may still call.
+- `templates/builder/proof.php`, included by the review before its total, reuses the editor's deck, layer and guide classes, and adds only `.cbuild-proof` and its parts (`_proof.scss`). It is a picture (`role="img"` with a label naming each guide), and every line of words under it is text.
+- **White.** Where the shop leaves white unprinted (`graphic_white` `wood`), the print area is maple (`#e3c79a`) and the image multiplies with it (`mix-blend-mode: multiply`), so white shows the wood and dark colours keep their own, as on a natural deck. It is a picture's colour, not the theme's. Where white prints white, the image is drawn as it is.
+- **Screen and print.** A plain line under the proof says print comes out a little darker than a screen, the usual proofing note (`docs/UX-RESEARCH.md`, Print rules).
+
+**Test.** `GraphicCheckoutTest::test_the_review_shows_the_proof_where_a_graphic_is_placed_and_nothing_where_none_is`; the A3 browser spec's proof at desktop and phone, with axe.
+
+**Status:** Accepted.
+
+### D-2204 · A build with a placed graphic goes to the cart only with both confirmations, a deck that takes it and a resolution that prints, checked by the server · 2026-12-07
+
+**Context.** The spec: the shopper confirms the proof and that the graphic is theirs to print, and nothing from the browser is trusted. D-2156 refused any build with a graphic placed until A3.
+
+**Decision.**
+
+- **Two checkboxes**, required, in a fieldset inside the review's form, named from `view.proof.fields` (`cbuild[proof]`, `cbuild[rights]`), so the plain form posts them and the script sends them in the Store API's `cbuild` (`cart.ts`: `true` only for a box ticked). The fieldset is hidden and disabled with no proof, so a build without a graphic sends neither.
+- **The server decides** (`Service\GraphicCheckout`): the kit's placed graphic is read again through the kit's own state at the deck the add names, its placement is the server's, and it is refused as `Domain\Graphic\OrderRefusal`: `NotOnDeck` where the deck added is not the one the graphic is placed on or takes none, `TooSoft` where its band is not orderable (under 150 DPI, A2's), `Unconfirmed` where either box is not ticked. Each code has a sentence in `ProofWords::refused()`.
+- **Where.** In the Store API, `woocommerce_store_api_add_to_cart_data` at priority 20 throws `RouteException( code, words, 400 )` before any line is added; in the plain form, `woocommerce_add_to_cart_validation` at priority 4 adds a notice and refuses. Each runs once for the kit's add: BuildAttach adds the parts' lines through `WC_Cart::add_to_cart()` after, and those adds are let through by the kit and deck already confirmed in the request. D-2156's blanket refusal goes.
+
+**Test.** `GraphicCheckoutTest`'s Store API, too-soft, other-deck and plain-form tests; `GraphicCheckoutTest` (unit); `OrderRefusalTest`; `cart.test.ts`.
+
+**Status:** Accepted.
+
+### D-2205 · The deck's own cart line and order line carry the graphic, under keys of their own, and the order holds it · 2026-12-07
+
+**Context.** The spec: each part has its own cart and order line, and the print file needs the graphic, its placement and the deck's size as sold. No new table after milestone 1.
+
+**Decision.**
+
+- **Cart.** `woocommerce_add_cart_item_data` at priority 20 puts `cbuild_graphic` on the deck slot's line alone, where its product or variation is the deck confirmed: `Domain\Graphic\GraphicLine::toArray()`, `{token, kit, deck, at, dpi, width, length}`, all the server's. The kit's line and the other parts' lines carry none. It is a cart key (`Options::cartKeys()`), so the plugin's own cart readers know it.
+- **Order.** `woocommerce_checkout_create_order_line_item` at priority 20 copies it to `_cbuild_graphic_line` and adds `_cbuild_graphic_review`, pending. A later `_cbuild_graphic_print` names the print file. Each key starts with an underscore, so WooCommerce shows none to the shopper or in the order's items; staff see them in the Your own graphic box (D-2206). They are order item keys (`Options::orderItemKeys()`), so uninstall removes them as it removes the others, and `Support\GraphicLineKeys` holds their names, untyped, as `uninstall.php` loads it.
+- **The hold.** On `woocommerce_checkout_order_created` and the Store API's two checkout hooks, `Port\GraphicHolds` (`Adapter\PostGraphicHolds`) writes the order into the graphic's `_cbuild_graphic` meta, so A1's retention keeps it until 90 days after the order completes. A graphic already held keeps its first order: a second order of the same graphic leans on the first's retention, a known limit while a graphic is one record.
+- `get_post_meta()` is allowed in `PostGraphicHolds` beside `PostGraphics` (phpstan.neon), the graphic's post being A1's.
+
+**Test.** `GraphicCheckoutTest::test_the_order_keeps_the_graphic_on_the_decks_line_with_a_review_waiting_and_holds_it`; `GraphicLineTest`; `OptionsTest`.
+
+**Status:** Accepted.
+
+### D-2206 · Staff approve or refuse a graphic on the order, a refusal refunding the deck's line through WooCommerce · 2026-12-07
+
+**Context.** The spec: nothing prints until the shop approves it, and a refused graphic is refunded. The owner's questions on refunds are open, so the lane decides on WooCommerce's own refund and flags it.
+
+**Decision.**
+
+- **The box.** "Your own graphic", on the order screen (HPOS on or off, `add_meta_boxes` at priority 30) for `edit_shop_orders`, on an order with a deck line that carries a graphic. Each line shows the proof as the shopper confirmed it, drawn by the server from the line's own placement and the graphic's record through `ArtView`, the original to open, its resolution, and where its review stands. Its forms post to `admin-post.php` (`cbuild_graphic_review`) with a nonce for the order's line, and work by keyboard and with no script.
+- **Approve** (`Service\GraphicApproval::approve()`) keeps the review with who and when (the Clock), queues the print file (D-2207) and adds an order note the shopper is told. **Refuse** needs one of the shop's reasons (`graphic_refusals`, or the plugin's three in words), refunds first and keeps the review only once the refund is made, then notes it for the shopper. A line WooCommerce does not refund stays waiting and staff are told why. Each line is decided once.
+- **The refund** (`Adapter\WooGraphicReviews::refund()`): `wc_create_refund()` for the deck's line at its total and its tax, by rate, as the order screen's Refund does, through the payment's gateway where `can_refund_order()` says it can and recorded by hand where it can't, never restocking the blank deck. The rest of the build and the assembly stay as sold; the shop refunds more by hand if it chooses.
+- **Announced** to other plugins as `cbuild_graphic_approved` and `cbuild_graphic_refused`.
+
+**Test.** `GraphicApprovalTest`; `ReviewTest`; `ReviewWordsTest`; `GraphicReviewTest` in wp-env (the box, approve, refuse with a refund by hand and through a gateway that refunds, a stale nonce, a user without the capability); the A3 browser spec's approval screen.
+
+**Status:** Accepted (the lane's call on the refund, flagged to Zach: the owner's refund answer may change what is refunded).
+
+### D-2207 · The print file is made in the background with GD from the original at full size, sRGB unless ImageMagick can make a CMYK JPEG · 2026-12-07
+
+**Context.** The spec: the print file at the supplier's resolution, with the bleed, made from the original, never the screen's copy. No PDF or new run-time dependency without Zach.
+
+**Decision.**
+
+- **The layout** (`Domain\Graphic\PrintLayout`): the deck's width and length as sold plus the bleed on every side, at the shop's DPI, nose up; the graphic scaled to its placed width, its height following its own shape, its middle where it was placed, turned clockwise by its turn; whatever falls outside is cropped. Every length is whole pixels, a half rounded away from zero. A file over 120 megapixels is refused: an 8.5 by 32 in deck at 600 DPI with a 1/2 in bleed is 113, a 10 by 42 in longboard's 163. That and memory are why the resolution's ceiling is 600 (D-2200).
+- **Drawn** by `Adapter\GdPrintImages` with GD, which every WordPress host has: a white sheet, the original resampled to size, turned (GD turns counter-clockwise, so by minus the turn), and laid on it, with the resolution written in. A PNG at level 6, or a JPEG at quality 95. `wp_raise_memory_limit( 'image' )` first. WordPress's image editors scale and crop one image but lay none on another.
+- **CMYK honesty.** Only a JPEG, and only where the Imagick class is here, is converted to CMYK after, as a plain conversion with no print supplier's profile. Otherwise the file is sRGB, and the order's note says so (`PrintOutcome::MadeInSrgb`).
+- **In the background**: `cbuild_make_print_file` through Action Scheduler (`enqueueDistinct`, with the order and the line), so a large file never holds staff's request. The job notes how it went on the order for staff alone. "Make the print file again" queues it once more, for after a change to the settings or a failure. Deactivation cancels it with the other jobs.
+- **Kept** in A1's private graphics folder as `<token>.print.png` or `.jpg` (`Domain\Graphic\PrintFile`), its name on the line, downloaded through `admin-post.php` (`cbuild_graphic_print`) with the line's nonce and `edit_shop_orders`, never a public address. `GraphicRemoval` deletes it with the graphic, so the retention and an erasure take it too. A known limit: the same graphic on two orders' decks shares one print file, the last made.
+
+**Test.** `PrintLayoutTest`; `PrintFilesTest`; `GraphicPurgeTest::test_a_graphics_print_file_goes_with_it_in_either_type`; `PrintFileTest` in wp-env (a real PNG and JPEG, their size and resolution, the colour at the placed middle, CMYK where Imagick is).
+
+**Status:** Accepted (the lane's call; CMYK and the supplier's profile are Zach's question for the print supplier).
+
+### D-2208 · The review box's controls submit forms printed after the order's own form · 2026-12-07
+
+**Context.** WooCommerce draws an order's meta boxes inside its own `<form>` (HPOS's edit screen and the post screen alike). A form cannot nest in another: the parser drops the inner `<form>` tag, so the box's Approve submitted the order's form, and nothing was decided. The browser test of the approval found it; the integration test, which read the box's markup alone, had not.
+
+**Decision.** The box holds no form. Each of its buttons, and the refusal's reason, names its form with HTML's `form` attribute, and `GraphicReviewBox::forms()`, on `admin_footer` (wp-admin/admin-footer.php:78, after the order's form has closed), prints those forms for the box it drew, once: approve, refuse and make again, each with the action, the order, the line and the line's nonce. Approve and refuse stay two forms, so the reason's `required` never stops an approval. It works by keyboard and with no script, as before.
+
+**Test.** `GraphicReviewTest::test_the_box_shows_the_proof_and_the_forms_to_staff_on_an_order_with_a_graphic_alone` (no `<form` in the box, each control's form printed in the footer once, with its nonce); `proof.spec.ts`'s approval, which clicks Approve on the order screen.
+
+**Status:** Accepted (the lane's call).
+
+### D-2209 · The order of the Settings page's two range lookups is an equivalent mutant · 2026-12-07
+
+**Context.** `ProblemWords::of()` puts a refused setting in words: its own list, then the graphics' ranges (1.9.0), then the print's (`PrintTermFields::problem()`, A3). Infection's Coalesce mutant asks the print's first, and no test can tell.
+
+**Decision.** Marked equivalent in `infection.json5` for `ProblemWords::of`: each code is a setting's key and `_invalid`, and the graphics' keys (`GraphicSettings`) and the print's (`PrintSettings`) never share one, so at most one lookup answers. `PrintTermFieldsTest` and the settings' integration tests cover each lookup's words.
+
+**Status:** Accepted (the lane's call).
+
 ### D-2210 · #267: Quick Look makes nothing from an answer until the 3D view has drawn it · 2026-12-07
 
 **Context.** #267: `ar.spec.ts:347`, "opens nothing old between a pick and its answer, and opens the board after it once made", counted three USDZ made where two were expected, once, on webkit-phone in CI run 47854989698, and locally only after `build-tab.spec.ts` in the same run. Every other step of the test held, and the press opened the new board.
@@ -21156,6 +21323,56 @@ COH-A16 changes what the 3D view shows: a hardware part with no bolt length over
 
 **Status:** Accepted.
 
+### D-2399 · The newest leg runs WordPress 7.2, and what the plugin relies on in core is read again in its source · 2026-12-08
+
+**Context.** WordPress 7.2 came out on 8 December 2026, and api.wordpress.org offers it. Plugin Check failed /verify with `outdated_tested_upto_header` ("Tested up to: 7.1 < 7.2"). The demo updates itself (D-145), so the newest leg follows the newest release. WooCommerce 11.3.1 is still the newest, and Plugin Check stays 2.2.0. The oldest leg stays WordPress 7.0 with WooCommerce 11.2.0.
+
+**Decision.**
+
+- `.wp-env.json` and `.wp-env.tests.json` pin `wordpress-7.2.zip`, which CI reads too, and `tools/wp-env.sh`'s pin check (D-548) reads the pin from them.
+- readme.txt says "Tested up to: 7.2". README.md and AUDIT.md name 7.2 as the newest pair.
+- Every WordPress function, hook and event the spec relies on that 7.2 touches was read again in 7.2's source, beside 7.1.5's:
+  - **The REST server's CORS answer** (D-2317). Its allow-list is unchanged: `Authorization`, `X-WP-Nonce`, `Content-Disposition`, `Content-MD5` and `Content-Type`, through `rest_allowed_cors_headers`. It is at `wp-includes/rest-api/class-wp-rest-server.php:460` to `:484` in 7.2 (`:412` to `:436` in 7.1.5). `X-CBuild-Nonce` is still not in it.
+  - **`rest_cookie_check_errors()`** is unchanged. It is at `wp-includes/rest-api.php:1250` in 7.2 (`:1134` in 7.1.5), and `GraphicSignedInTest`'s note names both.
+  - **`wp_is_ini_value_changeable()`** is unchanged, at `wp-includes/load.php:1753`.
+  - **`wp_image_editors`** is unchanged. `_wp_image_editor_choose()` is the same function, at `wp-includes/media.php:4421`, and the filter is at `:4434`.
+  - **Script modules.** The order modules print in is unchanged (`get_sorted_dependencies( $this->queue )` at `wp-includes/class-wp-script-modules.php:537` and `:564`, `:506` and `:533` in 7.1.5), so `PageHooks::storeFirst()` holds, and its note names 7.2's lines. 7.2 also counts the import map's modules when it decides whether `@wordpress/a11y` is there, and warns once a classic script for a missing module dependency. The plugin uses neither.
+  - **Interactivity API.**
+    - `wp_interactivity_process_directives()` now keeps its caller's stacks and puts them back (`class-wp-interactivity-api.php:517`). A nested call, as `BuilderPage` makes, no longer empties the outer one's.
+    - New in 7.2, none of which the templates use:
+      - the `data-wp-html` directive, with `wp_interactivity_as_dangerous_html()`;
+      - island namespaces for `data-wp-interactive` with no value (`:1133`);
+      - the server's refusal of `data-wp-bind--on…` (`:1248`).
+    - A directive that sets an element's content stops the server from processing directives inside it. In the templates, `data-wp-text` sits on elements with no directives inside them.
+- **Tests.** /verify on 7.2 in lane 3, Plugin Check included, and the whole chromium-desktop and chromium-phone step. A break 7.2 brings is fixed test-first under a decision of its own.
+
+**Status:** Accepted.
+
+### D-2400 · A form summary's attributes are read in the tests, not matched in WordPress 7.1's order · 2026-12-08
+
+**Context.** On WordPress 7.2, three integration tests failed:
+
+- `ImportScreenTest::test_a_refused_file_is_named_in_the_kits_summary_and_keeps_what_parts_are_matched_by`;
+- `BuildTabTest::test_a_refused_fee_is_named_once_its_sections_link_leads_to_it_and_the_update_is_said_to_be_partial`;
+- `PartSpecsFormTest::test_a_refusal_is_shown_on_its_field_when_the_panel_is_next_drawn_for_who_sent_it_once`.
+
+7.2 writes `wp_get_admin_notice()` through `WP_HTML_Tag_Processor` (`wp-includes/functions.php:9403`), not by joining strings. The summary that `Mount` asks it for now comes out as `<div hidden tabindex="-1" class="notice notice-error inline cbuild-form__summary">`. 7.1.5 printed `class="…" tabindex="-1" hidden`, and the tests matched that text. The markup means the same, so the page, its script and its focus are unchanged.
+
+**Decision.**
+
+- `IntegrationTestCase::summary()` finds the summary by its class with the tag processor. The three tests assert its `tabindex` and `hidden` as attributes, on 7.0 and 7.2 alike.
+- The import screen's summary is also held to have no `hidden`, which its old pattern held by ending at `tabindex="-1">`.
+- No plugin code changes.
+
+**Tests.** Red, on 7.2: the three tests above. Two of their lines:
+
+- `matches PCRE pattern "/<div class="[^"]*cbuild-form__summary[^"]*" tabindex="-1" hidden>/"` (BuildTabTest.php:411);
+- `"#…<div class="[^"]*cbuild-form__summary[^"]*" tabindex="-1">…#s"` (ImportScreenTest.php:666).
+
+Break, with `Mount::summary()`'s `hidden` taken out: `PartSpecsFormTest` and `BuildTabTest` fail with "Failed asserting that null is true."
+
+**Status:** Accepted.
+
 ### D-2410 · On a cramped screen the stage and the bar scroll with the page · 2026-12-08
 
 **Context.** The 1.9.0 release audit's second pass, ALL-G-1 (WCAG 1.4.10, 2.4.11). At 400 % zoom on a laptop's 1280 by 720 the screen is 320 by 180 CSS pixels. The stage stuck on top at 34svh (61 px) and the bar at the foot at 4.25rem or more, so under 51 px was left for the panel: no card in focus could be wholly seen. The stage stopped sticking only below 320 px wide.
@@ -21351,6 +21568,28 @@ Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interp
 
 **Status:** Accepted.
 
+### D-2429 · The primary button works its accent out from its own words, a theme's accent comes first, and axe's equal ratio fails a test · 2026-12-08
+
+**Context.** Group R2's visual run after V's landing (0de7d050): on Twenty Twenty-Five the bar's Next and Add to cart were a white fill with white words on the light scheme, and near black on near black on the dark one, 1:1 (WCAG 1.4.3). D-2411's guard reads which side of the middle the text stands on from `currentcolor`, which a custom property resolves on the element that uses it (Chromium, Firefox and WebKit alike, a registered `<color>` property too: checked on lane 1). The primary button sets its own `color` to `--cbuild-on-accent`, the base preset, so the guard compared the base with the contrast preset, found them on opposite sides, and filled the button in its own words' colour. The chips, the current step and the skip link escaped, as D-2411 moved them to the fills' rule: `color` the text, the words in `-webkit-text-fill-color`.
+
+**Why nothing caught it.** axe measured 1:1 and put the button in its `incomplete` list with the message key `equalRatio`, which it reads as words hidden on purpose, and `support/axe.ts` failed on `violations` alone. D-2411's cases for the fills ran on Storefront and Kadence, whose rule for a `button` sets the button's fill and words over the builder's (D-321), not on a block theme. And the blank start, where those cases run axe on the bar, shows Next dimmed (#100), not filled. The colour is computable before paint (`getComputedStyle` gives `color(srgb 1 1 1)` for the fill). The visual suite saw it; it was not in V's focused run.
+
+**The fix as asked, and why it isn't the fix.** The primary button and `.cbuild-step__next` in the fills' rule mended Twenty Twenty-Five, but the rule's `-webkit-text-fill-color` outweighs a theme's words while the theme's fill still wins (D-321 keeps colours at no weight): on Storefront the words turned white on its #eee button, 1.16:1, and on its dark scheme 1.66:1. The visual run caught it in the six Storefront shots. Raising the button's fill to the rule's weight would mend that by dropping D-321's theme fill, which changes the demo's Kadence button, so it was turned down.
+
+**Decision.**
+
+- The builder no longer sets `--cbuild-accent` on `.cbuild`. Its own accent, guarded as D-2411 sets out, is `--cbuild-accent-own`, and every rule reads `var(--cbuild-accent, var(--cbuild-accent-own))` (Sass `$accent`), as `$maple` reads `--cbuild-maple`. A theme's `--cbuild-accent` wins everywhere, as before.
+- The primary button and the step's Next keep the 1.8.0 pairing, their words in their own `color`, so a theme's `button` rule sets words and fill together. They work `--cbuild-accent-own` out again with the guard's text taken as `contrast-color(currentcolor)`, the colour that contrasts with their words and so stands on the text's side. The guard is one Sass function, `-guarded($text)`, for both. Where the browser has no `contrast-color()` or relative colours, their own accent is the contrast preset, then `CanvasText`, on their `Canvas` words.
+- The sweep of every fill in the accent: the chips, the current step and the skip link are in the fills' rule; the picture's pressed buttons (`cbuild-pressed`: the board's sides and the 3D view's Open) paint their words the same way in the mixin; the chosen card's disc and the board's side tick are shapes with no words, their tick a background in `--cbuild-on-accent` on an element whose `color` is the text's. The waiting ring and tint, a filter pill's words and the width's change link use the accent as a line or as words on the ground, not as a fill. The primary button and Next were the only fills whose `color` was not the text's.
+- The suite's gap is closed in `support/axe.ts`: a `color-contrast` node that axe leaves incomplete with `equalRatio` fails as a violation does, since the builder hides no words that way.
+- `docs/HOOKS.md` dates `--cbuild-accent-own` to 1.9.0 and says `--cbuild-accent` is a theme's alone from 1.9.0; the changelog's Added says so. Public, so it is flagged for Zach.
+
+**Tests.** builder.spec's "The primary button on its own fill (D-2429)" › "Next and Add to cart read on their own fill on …", on Twenty Twenty-Five light, dark, the prototype's accent (the fill held at the shop's #f2e600), Storefront light and dark, Kadence demo-dark, and Twenty Twenty-Five dark with a dark contrast preset added by hand. It reads each shown primary button's painted words and fill on the deck step and the review, then runs axe on the bar. Red on the code before in chromium-desktop, chromium-phone and no-js (lane 1): `"Next: Trucks" on its fill, deck`, "Expected: >= 4.5, Received: 1" (light), "1.000000946615381" (dark) and "1.2000210486169125" (the dark preset), at builder.spec.ts:3831. Breaks: the button's own accent taken out, the same three red; its `contrast-color()` line alone taken out, the dark preset red at 1.200020560505113; the fills' rule in its place, Storefront light and dark red at 1.1602304710270739 and 1.6620953314177012. With the contrast expectation set aside and the fault back, axe's helper fails on the deck, light and dark, with `color-contrast`, `"messageKey": "equalRatio"`.
+
+**Visual baselines.** With the fix, the eleven shots in which V's landing had changed the button alone (Twenty Twenty-Five's start and review, light and dark, at three widths, and its moments) and the six Storefront shots the fills' rule had broken pass unremade. "swapped" and "removed" are remade for D-2269's step links. "cart" is not remade and is listed for the coordinator: Add to cart's words sit 1 px higher than its baseline (202 pixels, the same glyphs moved, the box unmoved). Bisected on lane 1, it comes with D-2418's busy amount alone: the styles before V's landing pass, and the same styles with only `_waiting.scss`'s busy rule from V fail, whether the button's fill is the guard's or a plain preset; putting the 0.6 opacity back beside the new rule does not mend it. No recorded decision names that shift.
+
+**Status:** Accepted. Completes D-2411 and D-2427. The changelog has no Fixed line: the fault came with D-2411 and never shipped.
+
 ### D-2430 · The previous release's members rule stops on a fixture it cannot read · 2026-12-08
 
 **Context.** The 1.9.0 audit's second pass (ALL-H2-9): `tools/phpstan/PreviousMethodsRule.php` read its fixtures (the previous release's members, its boot-only and never-loaded classes) with a `json()` that gave an empty array for a file missing, unreadable or not JSON. With no members, the rule had nothing to hold a call to, and passed every one.
@@ -21463,28 +21702,6 @@ Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interp
 
 **Status:** Accepted.
 
-### D-2429 · The primary button works its accent out from its own words, a theme's accent comes first, and axe's equal ratio fails a test · 2026-12-08
-
-**Context.** Group R2's visual run after V's landing (0de7d050): on Twenty Twenty-Five the bar's Next and Add to cart were a white fill with white words on the light scheme, and near black on near black on the dark one, 1:1 (WCAG 1.4.3). D-2411's guard reads which side of the middle the text stands on from `currentcolor`, which a custom property resolves on the element that uses it (Chromium, Firefox and WebKit alike, a registered `<color>` property too: checked on lane 1). The primary button sets its own `color` to `--cbuild-on-accent`, the base preset, so the guard compared the base with the contrast preset, found them on opposite sides, and filled the button in its own words' colour. The chips, the current step and the skip link escaped, as D-2411 moved them to the fills' rule: `color` the text, the words in `-webkit-text-fill-color`.
-
-**Why nothing caught it.** axe measured 1:1 and put the button in its `incomplete` list with the message key `equalRatio`, which it reads as words hidden on purpose, and `support/axe.ts` failed on `violations` alone. D-2411's cases for the fills ran on Storefront and Kadence, whose rule for a `button` sets the button's fill and words over the builder's (D-321), not on a block theme. And the blank start, where those cases run axe on the bar, shows Next dimmed (#100), not filled. The colour is computable before paint (`getComputedStyle` gives `color(srgb 1 1 1)` for the fill). The visual suite saw it; it was not in V's focused run.
-
-**The fix as asked, and why it isn't the fix.** The primary button and `.cbuild-step__next` in the fills' rule mended Twenty Twenty-Five, but the rule's `-webkit-text-fill-color` outweighs a theme's words while the theme's fill still wins (D-321 keeps colours at no weight): on Storefront the words turned white on its #eee button, 1.16:1, and on its dark scheme 1.66:1. The visual run caught it in the six Storefront shots. Raising the button's fill to the rule's weight would mend that by dropping D-321's theme fill, which changes the demo's Kadence button, so it was turned down.
-
-**Decision.**
-
-- The builder no longer sets `--cbuild-accent` on `.cbuild`. Its own accent, guarded as D-2411 sets out, is `--cbuild-accent-own`, and every rule reads `var(--cbuild-accent, var(--cbuild-accent-own))` (Sass `$accent`), as `$maple` reads `--cbuild-maple`. A theme's `--cbuild-accent` wins everywhere, as before.
-- The primary button and the step's Next keep the 1.8.0 pairing, their words in their own `color`, so a theme's `button` rule sets words and fill together. They work `--cbuild-accent-own` out again with the guard's text taken as `contrast-color(currentcolor)`, the colour that contrasts with their words and so stands on the text's side. The guard is one Sass function, `-guarded($text)`, for both. Where the browser has no `contrast-color()` or relative colours, their own accent is the contrast preset, then `CanvasText`, on their `Canvas` words.
-- The sweep of every fill in the accent: the chips, the current step and the skip link are in the fills' rule; the picture's pressed buttons (`cbuild-pressed`: the board's sides and the 3D view's Open) paint their words the same way in the mixin; the chosen card's disc and the board's side tick are shapes with no words, their tick a background in `--cbuild-on-accent` on an element whose `color` is the text's. The waiting ring and tint, a filter pill's words and the width's change link use the accent as a line or as words on the ground, not as a fill. The primary button and Next were the only fills whose `color` was not the text's.
-- The suite's gap is closed in `support/axe.ts`: a `color-contrast` node that axe leaves incomplete with `equalRatio` fails as a violation does, since the builder hides no words that way.
-- `docs/HOOKS.md` dates `--cbuild-accent-own` to 1.9.0 and says `--cbuild-accent` is a theme's alone from 1.9.0; the changelog's Added says so. Public, so it is flagged for Zach.
-
-**Tests.** builder.spec's "The primary button on its own fill (D-2429)" › "Next and Add to cart read on their own fill on …", on Twenty Twenty-Five light, dark, the prototype's accent (the fill held at the shop's #f2e600), Storefront light and dark, Kadence demo-dark, and Twenty Twenty-Five dark with a dark contrast preset added by hand. It reads each shown primary button's painted words and fill on the deck step and the review, then runs axe on the bar. Red on the code before in chromium-desktop, chromium-phone and no-js (lane 1): `"Next: Trucks" on its fill, deck`, "Expected: >= 4.5, Received: 1" (light), "1.000000946615381" (dark) and "1.2000210486169125" (the dark preset), at builder.spec.ts:3831. Breaks: the button's own accent taken out, the same three red; its `contrast-color()` line alone taken out, the dark preset red at 1.200020560505113; the fills' rule in its place, Storefront light and dark red at 1.1602304710270739 and 1.6620953314177012. With the contrast expectation set aside and the fault back, axe's helper fails on the deck, light and dark, with `color-contrast`, `"messageKey": "equalRatio"`.
-
-**Visual baselines.** With the fix, the eleven shots in which V's landing had changed the button alone (Twenty Twenty-Five's start and review, light and dark, at three widths, and its moments) and the six Storefront shots the fills' rule had broken pass unremade. "swapped" and "removed" are remade for D-2269's step links. "cart" is not remade and is listed for the coordinator: Add to cart's words sit 1 px higher than its baseline (202 pixels, the same glyphs moved, the box unmoved). Bisected on lane 1, it comes with D-2418's busy amount alone: the styles before V's landing pass, and the same styles with only `_waiting.scss`'s busy rule from V fail, whether the button's fill is the guard's or a plain preset; putting the 0.6 opacity back beside the new rule does not mend it. No recorded decision names that shift.
-
-**Status:** Accepted. Completes D-2411 and D-2427. The changelog has no Fixed line: the fault came with D-2411 and never shipped.
-
 ### D-2444 · PRIVACY.md has a row for the graphics' retention job, and a unit test holds the Action Scheduler rows to the scheduled actions · 2026-12-08
 
 **Context.** The 1.9.0 release audit (UPD-11): PRIVACY.md's inventory had an Action Scheduler row for each upkeep job, `cbuild_import_expiry`, `cbuild_refill_parts` and `cbuild_purge_parts`, but none for `cbuild_purge_graphics` and its `from` argument, which only the graphics' narrative named. The inventory is what a shop builds its records of processing from.
@@ -21533,6 +21750,26 @@ Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interp
 
 **Status:** Accepted, for M20 (A3).
 
+### D-2449 · The reindex's "100 at a time" and the check ability's "the first 500" are held to their constants, and every batch or cut written in words has its case · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-B-3, with the places ALL-B-6 and ALL-D-3 added to it: four sentences wrote a limit no `CountsInWordsTest` case held (D-2024). "100 at a time" in Site Health's rebuilding note and in the Catalogue check's notice, and "100 parts at a time" in `wp cbuild reindex --background`, are `IndexJobs::BATCH`. "The first 500" in the check ability's schema is `CatalogueCheckAbility::MOST`. D-2330 had held the other admin counts.
+
+**Decision.** A case for each, in D-2024's form, so a batch or cut that moves fails until its words move with it. The words are unchanged, so nothing is translated again. `test_each_batch_or_cut_written_in_words_has_its_case` reads each translatable sentence in `src/` and `templates/` that writes "N at a time" or "the first N", and fails for one no case holds.
+
+**Tests.** Red, the sweep before the cases: the four sentences, from "+ 0 => 'src/Health/SiteHealth.php: Every part is being read again in the background, 100 at a time: …'" to "+ 3 => 'templates/admin/check.php: …'". Break, `IndexJobs::BATCH` at 50: "src/Health/SiteHealth.php: "in the background, 100 at a time: %s so far." says 100, and the code holds 50", and the same for the check's notice and WP-CLI.
+
+**Status:** Accepted.
+
+### D-2451 · The deck step's cards are marked for the shopper's graphic with the kit asked once and the decks read in one batch · 2026-12-08
+
+**What happened.** CI's benchmark "The benchmarks at 2,000 parts (newest)" failed twice on the 1.9.0 release: the deck step of a kit offering the shopper's graphic took 203 ms against 200, its cold median against the base step up from about 1.2 to 1.5 times at D-2267's card marks (2f1880a9). `GraphicView::marked()` asked `ArtPlacing::takes()` for each of the step's 24 cards, and each asked `GraphicDecks::offered()` again, through `Kits::isPublic()`, a product query and the kit's settings document, then read its own deck. All of it came from cache after the first card, so no query cap caught it: some 40 ms of PHP on a slow runner.
+
+**Decision.** `marked()` asks the new `ArtPlacing::taking( $kit, ...$decks )`: the kit is asked once, and where it offers no graphic the cards are left unmarked without a deck read. Where it does, the new `GraphicDecks::taking( ...$decks )` reads each deck once through `takes()`. The step's cards are the shelf's, so their products are already in the object cache and a read for each makes no query. One `Products::load()` was tried first: it asked for the decks again, one query more, and took the deck step with the shopper's graphic placed to 47 queries cold against its cap of 46, which stays where it is. `ArtPlacing::takes()`, which only the marks used, is removed: it was new in 1.9.0. No memo in the adapter, as the suites run many requests in one process.
+
+**Tests.** The cost is counted, not timed. `GraphicMarksTest` asks the state route for the deck step with 12 cards, then 24: WooCommerce's product queries are the same number for both, and the products it makes, against the same step on a kit that offers none, are one more per deck at most, with the editor's own deck; the marks are those D-2267 set. `BuilderGraphicTest` holds the one batch.
+
+**Status:** Accepted.
+
 ### D-2452 · The cart moment's shot is remade: D-2418's muted amount repaints the bar, which moves Add to cart's words 1 px · 2026-12-08
 
 **Context.** From V's landing the visual case "The end state of each moment: cart" (Twenty Twenty-Five, light, desktop) failed by 202 pixels: Add to cart's words 1 px higher than the baseline, the same glyphs, the button's box unmoved (D-2429 bisected it to `_waiting.scss`). On lane 1, a declaration at a time: D-2418's rule has one declaration, `color: var(--cbuild-muted)` on `.cbuild-bar__amount > :first-child` while the builder is busy. Without it the shot matches; with it alone it moves; 1.8.0's `opacity` on the amount and the picture's description passes.
@@ -21567,76 +21804,6 @@ Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interp
 - Red, the old helpers: build-tab's "the 3D view card shows each trick…" times out in `tab()` (build-tab.spec.ts:44), as in CI.
 - Green, the fix: that case and check.spec's "the check lists a part that names a missing chart…" pass (4 passed); part-specs' "a part is filled in by keyboard…" passes (2 passed).
 - Break, the reset taken out: part-specs' case, whose own `tab()` does not open the box, times out at part-specs.spec.ts:107 in both projects. In that run build-tab's case and check.spec's still passed: `tab()` opened the box, which WordPress then keeps open for the user, so part-specs' case is the break that shows the reset's work.
-
-**Status:** Accepted.
-
-### D-2399 · The newest leg runs WordPress 7.2, and what the plugin relies on in core is read again in its source · 2026-12-08
-
-**Context.** WordPress 7.2 came out on 8 December 2026, and api.wordpress.org offers it. Plugin Check failed /verify with `outdated_tested_upto_header` ("Tested up to: 7.1 < 7.2"). The demo updates itself (D-145), so the newest leg follows the newest release. WooCommerce 11.3.1 is still the newest, and Plugin Check stays 2.2.0. The oldest leg stays WordPress 7.0 with WooCommerce 11.2.0.
-
-**Decision.**
-
-- `.wp-env.json` and `.wp-env.tests.json` pin `wordpress-7.2.zip`, which CI reads too, and `tools/wp-env.sh`'s pin check (D-548) reads the pin from them.
-- readme.txt says "Tested up to: 7.2". README.md and AUDIT.md name 7.2 as the newest pair.
-- Every WordPress function, hook and event the spec relies on that 7.2 touches was read again in 7.2's source, beside 7.1.5's:
-  - **The REST server's CORS answer** (D-2317). Its allow-list is unchanged: `Authorization`, `X-WP-Nonce`, `Content-Disposition`, `Content-MD5` and `Content-Type`, through `rest_allowed_cors_headers`. It is at `wp-includes/rest-api/class-wp-rest-server.php:460` to `:484` in 7.2 (`:412` to `:436` in 7.1.5). `X-CBuild-Nonce` is still not in it.
-  - **`rest_cookie_check_errors()`** is unchanged. It is at `wp-includes/rest-api.php:1250` in 7.2 (`:1134` in 7.1.5), and `GraphicSignedInTest`'s note names both.
-  - **`wp_is_ini_value_changeable()`** is unchanged, at `wp-includes/load.php:1753`.
-  - **`wp_image_editors`** is unchanged. `_wp_image_editor_choose()` is the same function, at `wp-includes/media.php:4421`, and the filter is at `:4434`.
-  - **Script modules.** The order modules print in is unchanged (`get_sorted_dependencies( $this->queue )` at `wp-includes/class-wp-script-modules.php:537` and `:564`, `:506` and `:533` in 7.1.5), so `PageHooks::storeFirst()` holds, and its note names 7.2's lines. 7.2 also counts the import map's modules when it decides whether `@wordpress/a11y` is there, and warns once a classic script for a missing module dependency. The plugin uses neither.
-  - **Interactivity API.**
-    - `wp_interactivity_process_directives()` now keeps its caller's stacks and puts them back (`class-wp-interactivity-api.php:517`). A nested call, as `BuilderPage` makes, no longer empties the outer one's.
-    - New in 7.2, none of which the templates use:
-      - the `data-wp-html` directive, with `wp_interactivity_as_dangerous_html()`;
-      - island namespaces for `data-wp-interactive` with no value (`:1133`);
-      - the server's refusal of `data-wp-bind--on…` (`:1248`).
-    - A directive that sets an element's content stops the server from processing directives inside it. In the templates, `data-wp-text` sits on elements with no directives inside them.
-- **Tests.** /verify on 7.2 in lane 3, Plugin Check included, and the whole chromium-desktop and chromium-phone step. A break 7.2 brings is fixed test-first under a decision of its own.
-
-**Status:** Accepted.
-
-### D-2400 · A form summary's attributes are read in the tests, not matched in WordPress 7.1's order · 2026-12-08
-
-**Context.** On WordPress 7.2, three integration tests failed:
-
-- `ImportScreenTest::test_a_refused_file_is_named_in_the_kits_summary_and_keeps_what_parts_are_matched_by`;
-- `BuildTabTest::test_a_refused_fee_is_named_once_its_sections_link_leads_to_it_and_the_update_is_said_to_be_partial`;
-- `PartSpecsFormTest::test_a_refusal_is_shown_on_its_field_when_the_panel_is_next_drawn_for_who_sent_it_once`.
-
-7.2 writes `wp_get_admin_notice()` through `WP_HTML_Tag_Processor` (`wp-includes/functions.php:9403`), not by joining strings. The summary that `Mount` asks it for now comes out as `<div hidden tabindex="-1" class="notice notice-error inline cbuild-form__summary">`. 7.1.5 printed `class="…" tabindex="-1" hidden`, and the tests matched that text. The markup means the same, so the page, its script and its focus are unchanged.
-
-**Decision.**
-
-- `IntegrationTestCase::summary()` finds the summary by its class with the tag processor. The three tests assert its `tabindex` and `hidden` as attributes, on 7.0 and 7.2 alike.
-- The import screen's summary is also held to have no `hidden`, which its old pattern held by ending at `tabindex="-1">`.
-- No plugin code changes.
-
-**Tests.** Red, on 7.2: the three tests above. Two of their lines:
-
-- `matches PCRE pattern "/<div class="[^"]*cbuild-form__summary[^"]*" tabindex="-1" hidden>/"` (BuildTabTest.php:411);
-- `"#…<div class="[^"]*cbuild-form__summary[^"]*" tabindex="-1">…#s"` (ImportScreenTest.php:666).
-
-Break, with `Mount::summary()`'s `hidden` taken out: `PartSpecsFormTest` and `BuildTabTest` fail with "Failed asserting that null is true."
-
-**Status:** Accepted.
-
-### D-2449 · The reindex's "100 at a time" and the check ability's "the first 500" are held to their constants, and every batch or cut written in words has its case · 2026-12-08
-
-**Context.** The 1.9.0 release audit's COH-B-3, with the places ALL-B-6 and ALL-D-3 added to it: four sentences wrote a limit no `CountsInWordsTest` case held (D-2024). "100 at a time" in Site Health's rebuilding note and in the Catalogue check's notice, and "100 parts at a time" in `wp cbuild reindex --background`, are `IndexJobs::BATCH`. "The first 500" in the check ability's schema is `CatalogueCheckAbility::MOST`. D-2330 had held the other admin counts.
-
-**Decision.** A case for each, in D-2024's form, so a batch or cut that moves fails until its words move with it. The words are unchanged, so nothing is translated again. `test_each_batch_or_cut_written_in_words_has_its_case` reads each translatable sentence in `src/` and `templates/` that writes "N at a time" or "the first N", and fails for one no case holds.
-
-**Tests.** Red, the sweep before the cases: the four sentences, from "+ 0 => 'src/Health/SiteHealth.php: Every part is being read again in the background, 100 at a time: …'" to "+ 3 => 'templates/admin/check.php: …'". Break, `IndexJobs::BATCH` at 50: "src/Health/SiteHealth.php: "in the background, 100 at a time: %s so far." says 100, and the code holds 50", and the same for the check's notice and WP-CLI.
-
-**Status:** Accepted.
-
-### D-2451 · The deck step's cards are marked for the shopper's graphic with the kit asked once and the decks read in one batch · 2026-12-08
-
-**What happened.** CI's benchmark "The benchmarks at 2,000 parts (newest)" failed twice on the 1.9.0 release: the deck step of a kit offering the shopper's graphic took 203 ms against 200, its cold median against the base step up from about 1.2 to 1.5 times at D-2267's card marks (2f1880a9). `GraphicView::marked()` asked `ArtPlacing::takes()` for each of the step's 24 cards, and each asked `GraphicDecks::offered()` again, through `Kits::isPublic()`, a product query and the kit's settings document, then read its own deck. All of it came from cache after the first card, so no query cap caught it: some 40 ms of PHP on a slow runner.
-
-**Decision.** `marked()` asks the new `ArtPlacing::taking( $kit, ...$decks )`: the kit is asked once, and where it offers no graphic the cards are left unmarked without a deck read. Where it does, the new `GraphicDecks::taking( ...$decks )` reads each deck once through `takes()`. The step's cards are the shelf's, so their products are already in the object cache and a read for each makes no query. One `Products::load()` was tried first: it asked for the decks again, one query more, and took the deck step with the shopper's graphic placed to 47 queries cold against its cap of 46, which stays where it is. `ArtPlacing::takes()`, which only the marks used, is removed: it was new in 1.9.0. No memo in the adapter, as the suites run many requests in one process.
-
-**Tests.** The cost is counted, not timed. `GraphicMarksTest` asks the state route for the deck step with 12 cards, then 24: WooCommerce's product queries are the same number for both, and the products it makes, against the same step on a kit that offers none, are one more per deck at most, with the editor's own deck; the marks are those D-2267 set. `BuilderGraphicTest` holds the one batch.
 
 **Status:** Accepted.
 
@@ -21875,6 +22042,164 @@ Zach chose on 9 December 2026 (AskUserQuestion): "Scale by runner (Recommended)"
 **Context.** D-2206 on `m20-a3` refunds the deck's line when staff refuse its graphic. What the refund holds was an owner's call: money. Zach, 8 December 2026 (M20's plan, question 4).
 
 **Decision.** A refusal refunds the deck's line alone, at its line total and its tax, through the payment gateway where the gateway can refund, and by hand, with an order note saying so, where it can't. The other parts' lines and the shipping are not refunded. This confirms D-2206.
+
+**Status:** Accepted.
+
+### D-2500 · A3 merged onto 1.9.0: the members fixture from v1.9.0, the printing's keys on a list of their own, and 1.10.0's accessibility and benchmark sections opened · 2026-12-09
+
+**Context.** `m20-a3` (A3, D-2200 to D-2209) was built on 341f5329, before 1.9.0's release audit, and M20's plan lands it by merging `m20-graphic-orders` (v1.9.0 and the plan) into it. Three things the merge met were not conflicts in a file:
+
+- D-2201's provisional `members.json` was made from 1.9.0's code at 0c11aba7, before the release audit added members to 1.9.0's classes (`UploadLimits::most()`, `GraphicFiles::send()`, `ArtPlacing::saved()` and others), so PHPStan's `PreviousMethodsRule` read 40 of 1.9.0's own calls as new. 1.8.0's file, the branch's, fails `ClassSinceTest` on 1.9.0's classes once the version is 1.10.0, as D-2201 found.
+- 1.9.0 added `CountsInWordsTest`'s case that `GraphicKeys::SETTINGS` holds the graphics' seven, and A3 had put the printing's seven on the same list.
+- 1.9.0 added gate 43 (D-2446): the version the main file defines needs `## What <version> draws` and a results row in `docs/A11Y.md`, and `## v<version>` in `docs/BENCHMARK.md`.
+
+**Decision.**
+
+- **`members.json` is v1.9.0's.** Remade with `php tools/upgrade/calls.php` from `git archive v1.9.0` (9107e9f6), the way D-2201 made it, with the services and constructions written to a scratch copy so they stay 1.8.0's: 1,007 classes. Wave 0's remake of the whole fixture from v1.9.0 (M20's plan, step 3) replaces it, and owns the version, the update notice and the removals (D-2494). The version stays 1.10.0 and the notes D-2201 moved to 1.11.0 stay there, two of them (`Mismatch::$item`, `OrderedPick`'s two) where the merge met 1.9.0's rewording, until that lane sorts them.
+- **The printing's keys are `Support\GraphicLineKeys::PRINTING`,** A3's own 1.10.0 class, which `uninstall.php` already loads. `GraphicKeys::SETTINGS` is 1.9.0's seven again, and `Options::settingsKeys()` lists both, in the same order as before.
+- **1.10.0's sections are opened, saying what is owed.** "What 1.10.0 draws" names the pieces A3 draws that have tests, the results row says the pass is owed, as 1.8.0's and 1.9.0's do, and `## v1.10.0` says nothing is measured yet. A4 (M20's item 6) fills them before the tag. Nothing in them claims a run that was not made.
+- **The update notice moves to 1.9.0,** the newest release published, as `tools/upgrade-releases-selftest.sh` holds it (D-2046): from 1.9.0 no step is needed, and an update from before it is made deactivated. `tools/upgrade-releases.sh` lists 1.9.0's schema version, 11, as its tag has it. This replaces D-2201's notice, which named 1.8.0 while 1.9.0 was untagged.
+- **The print file is sent as a graphic is.** `GraphicReviewActions::deliver()` read the print file whole through `GraphicFiles::read()`, which 1.9.0 replaced with `send()` (audit #18, D-2235); it now gives the size from `size()` and writes the file out through `send()`.
+
+**Status:** Accepted.
+
+### D-2501 · A build sent with a deck that takes no graphic goes to the cart without one, as 1.9.0 holds nothing there · 2026-12-09
+
+**Context.** A3 (D-2204) refused, with `cbuild_graphic_not_on_deck`, a build whose deck sent is not the one the graphic is placed on, and `GraphicCartHooks` asked only whether the kit held a graphic at all. 1.9.0's release audit (#3, D-2221) settled what holds a build: only what the editor would show, a graphic still there and the shopper's, on the deck the build counts, which takes one; and COH-9 (D-2288) gave `ArtPlacing::holds()` the build's picks, read from the Store API line's build or the form's. On the merge, `GraphicCheckout::holds()` takes the same picks.
+
+**Decision.** A build sent with a deck the graphic is not on, such as one that takes none, holds no graphic: it is judged by the build's own check alone and goes to the cart as any build does, its deck's line carrying no graphic. Only a build that holds the graphic on its deck is asked for the two confirmations and a resolution that prints. `OrderRefusal::NotOnDeck` stays, for a deck sent that the server can't place the graphic on once it holds one. `GraphicCheckoutTest::test_a_graphic_too_soft_to_print_is_refused_and_a_deck_that_takes_none_goes_without_it` holds it.
+
+**Status:** Accepted.
+
+### D-2502 · The review's deck line and My builds show the shopper's graphic, not the deck's photo · 2026-12-09
+
+**Context.** #288 (Zach): with a graphic placed, the review's large picture drew it on the deck (D-2162), but the review's deck line beside it showed the deck's own picture; and My builds' row of a saved build that keeps the graphic (D-2150) showed the build's composed picture or the deck's photo, neither of which draws it.
+
+**Decision.** Both show the graphic's display copy, the copy the builder shows everywhere (PERF-3, D-2297), from the same address. The review's deck line takes it at its own pixels, as a photo, not as a layer drawn small (`Front\BuilderView\GraphicShown::reviewed()`, from `ArtDrawn::onto()` wherever a graphic is placed). My builds' row takes it as the build's picture where the shop still keeps the graphic and the shopper may see it (`OwnGraphics::find()`); a graphic deleted since, or another shopper's, leaves the build's picture or its deck's photo, as before. My builds' square shows it whole (`object-fit: contain`). `MyBuildsView::withGraphics()` is added through `Wiring\Additions` (D-208), and the address moves from `ArtView::shown()` to the new class, as a release adds no static method to a class the previous one shipped (D-1351). Held by `BuilderGraphicTest::test_the_reviews_deck_line_shows_the_placed_graphic_not_the_decks_own_picture` and `MyBuildsViewEntryTest::test_a_build_that_keeps_a_graphic_shows_it_in_place_of_its_picture`.
+
+**Status:** Accepted.
+
+### D-2503 · sRGB only: the colour setting and the CMYK path come out, and the print file embeds the sRGB profile · 2026-12-09
+
+**Context.** D-2491 (Zach, 7 Dec, "sRGB is good for now") takes A3's profileless CMYK option out before it ships: D-2200's `graphic_print_colour` and D-2207's ImageMagick conversion of a JPEG. The plan asks that the print file embed the sRGB profile 1.9.0 ships (`data/sRGB-v4.icc`, D-2237), as print services such as Printful take it, so the printer reads the colours as sRGB and turns them with its own press profile. GD, which draws the file, writes no profile and has no call to add one.
+
+**Decision.** `graphic_print_colour` is removed from `PrintSettings`, the printing card, `GraphicLineKeys::PRINTING` (now six keys), `schema/settings.json`, the settings types, SETTINGS.md and HOOKS.md; `PrintSettings::cmyk()`, `PrintOutcome::MadeInSrgb` and its note, and `GdPrintImages::cmyk()` go with it. None shipped, so nothing is migrated: a value stored on a development site is not read and is not saved again. The port's `make()` drops its `$cmyk` argument and says only whether the file was made. The profile is written into the file's bytes by the new `Adapter\EmbeddedProfile`: a PNG's in an `iCCP` chunk (named `sRGB`, zlib) right after `IHDR`, any `iCCP`, `sRGB`, `gAMA` or `cHRM` chunk left out, as a PNG holds one colour space (PNG specification 11.3.3); a JPEG's in one `APP2` segment, `ICC_PROFILE` 1 of 1, after the start and the JFIF header (ICC.1:2022 annex B.4). GD now writes the file to memory, the profile is added, and the file is written once. Where the shipped profile can't be read, no file is made and the order says it failed, as 1.9.0 saves no upload without it (D-2224). This amends D-2200 (six settings) and D-2207 (no CMYK). CMYK comes back only with the printer's own ICC profile.
+
+Held by `EmbeddedProfileTest` (the chunk and segment, their order and CRC, colour chunks replaced, files that still decode, what is refused), `PrintSettingsTest` (no colour key, no `cmyk()`), `PrintFilesTest`, and `PrintFileTest::test_a_png_carries_the_srgb_profile` and `test_a_jpeg_is_srgb_with_the_profile_embedded_whatever_colour_was_stored` on the integration site, which has ImageMagick.
+
+**Status:** Accepted.
+
+### D-2504 · The print job asks GD's memory first, and ImageMagick draws the file where it is the image library · 2026-12-09
+
+**Context.** M20's plan, "The print file and memory": an 8.5 by 32.5 in deck with its 1/8 in bleed at 300 DPI is about 25.8 megapixels, and at GD's measured 9 bytes a pixel (`GdMemory::BYTES_PER_PIXEL`, D-2238) the sheet and a 30-megapixel original need about 500 million bytes, past a 256 MB `WP_MAX_MEMORY_LIMIT`. A3's job (D-2207) drew every file with GD and asked nothing first, so on such a host it would die mid-job with PHP's fatal error and no note.
+
+**Decision.** The job draws with the library WordPress would save an image with, chosen as the upload's save chooses it (`_wp_image_editor_choose()` under `GraphicEditors`, D-2291), by `Adapter\WpPrintImages`. Where it is ImageMagick, `ImagickPrintSheet` draws the same file (truecolour, the same placement, turn and resolution), with ImageMagick's memory and memory-map limits set to what PHP's limit leaves image work (`WpImageMemory::free()`, the limit `wp_raise_memory_limit( 'image' )` gives, less what the request has taken and `GdMemory::MARGIN`), so a large file's pixels go to its disk cache. The limits are put back after, as they hold for the whole process. Where it is GD, the port's `room()` gives the pixels the memory has room for (`WpGdRoom`, D-2238), and `PrintFiles` compares it with every image GD holds at once (`Domain\Graphic\PrintMemory::pixels()`: the original, the placed graphic, its turned copy where it is turned, and the sheet). Where there are too few, nothing is made, the line keeps no file, and the order's note gives the file's size in pixels and the megabytes it needs (`PrintOutcome::NoMemory`, `ReviewWords::noMemory()`). Both draw through `EmbeddedProfile` (D-2503). `GdPrintImages` becomes `WpPrintImages`, with `GdPrintSheet` and `ImagickPrintSheet`; it never shipped. The free-space check before the job is item 3's (lane 2).
+
+Held by `PrintMemoryTest` (each image GD holds, turned boxes, the megabytes), `PrintFilesTest::test_where_gd_has_no_room_for_the_file_nothing_is_made_and_its_size_is_said`, `ReviewWordsTest`, and on the integration site, which has ImageMagick: `PrintFileTest::test_where_gd_has_no_room_nothing_is_made_and_the_note_says_the_size`, `test_where_gd_has_room_it_makes_the_file`, `test_imagemagick_makes_the_file_gd_has_no_room_for_and_puts_its_limits_back` and `test_the_library_wordpress_saves_with_draws_the_file`.
+
+**Status:** Accepted.
+
+### D-2505 · The cart hold's held line goes with the hold · 2026-12-09
+
+**Context.** A2 held every build with a placed graphic out of the cart (D-2156), and the 1.9.0 audit's UX-7 (D-2258) said so on every step: `view.graphic.held` (`GraphicWords::held()`), drawn in the editor (`.cbuild-graphic__held`) and at the review (`#cbuild-review-held`). A3 lifts the hold for D-2204's checks: both boxes ticked, the deck the graphic is placed on, a resolution that prints. The merge onto 1.9.0 (D-2500, D-2501) already judges the cart that way, but the line still said the shop couldn't take the order. M20's plan removes it with the hold.
+
+**Decision.** `view.graphic.held` is removed from the state route and its schema, and both templates' held lines go. HOOKS.md records it under "Removed in 1.10.0", as public removals need no ask while only the demo runs the plugin (Zach, 2 Dec), and the changelog says it. `GraphicWords::held()` stays, marked `@api`, because 1.9.0's `GraphicView` and editor template call it in a request begun before the update (D-208); it goes in 1.11.0 with 1.9.0's other removals (D-2201). Held by `BuilderGraphicTest` (no `held` on any step, placed or not), `GraphicEditorTest::test_with_a_graphic_placed_no_page_says_the_build_is_held_out_of_the_cart` (the deck step's and the review's markup), and `graphic-editor.spec.ts`, "says no hold while a graphic is placed, in the editor or at the review", which replaces "refuses Add to cart in words while a graphic is placed".
+
+**Status:** Accepted.
+
+### D-2506 · One rights line: the merge onto 1.9.0 keeps D-2227's and drops A3's · 2026-12-09
+
+**Context.** A3 put its rights statement at the top of the editor (D-2202): "Upload only an image you made or have permission to print. The shop checks each graphic before printing it and refuses one that isn't yours to print." 1.9.0 shipped its own after M19's spec review B1 (D-2227): "Upload only an image you own or have permission to print. The shop can refuse any graphic." It is in the upload's form, above the field, and read with the file field. The merge (D-2500) kept both, so the editor said it twice, and Playwright's strict locator in `graphic-editor.spec.ts` found two lines.
+
+**Decision.** One line, the one 1.9.0 shipped. It is where the spec puts it, beside the upload button and before the picker opens. The file field reads it, and its string is already translated. A3's line and its string go. D-2202 still holds for the returns notice; for the rights statement, D-2227's line is the one. Held by `GraphicEditorTest::test_the_rights_line_stands_beside_the_upload_button_and_is_read_with_the_file_field` (one `.cbuild-graphic__rights`) and `graphic-editor.spec.ts`, "says beside the upload whose image may be printed, and that the proof comes at the review".
+
+**Status:** Accepted.
+
+### D-2540 · View in 3D keeps clear of a deck's photo on a phone (#287) · 2026-12-09
+
+**Context.** On a phone the stacked stage pulls **View in 3D** up 8 px over the picture's last row, leaning on the slack a drawn board leaves there. A deck whose picture is its photo (the hero picture) has no slack: the photo fills its row from the top, as wide as it is, and the button lay over its top-right corner at 320 and 390 px (#287).
+
+**Decision.** Over a hero picture the button's negative margin is 0, inside the stacked, tall-screen query that sets it, so it sits whole in its own row; the drawn board keeps its overhang. The browser test measures the button's box against the photo's and the board's at 320 and 390 px, scrolled to the bar and not, on chromium-phone and webkit-phone.
+
+**Status:** Accepted.
+
+### D-2541 · A kit's switch that follows the shop is read and written with the shop's value; its own value is kept beside it · 2026-12-09
+
+**Context.** D-2492 asks for a cascade decided in the domain and an update that changes no shop's builder. `KitSettings` is a 1.9.0 class, which gains no member (D-1351), and a rollback to 1.9.0 must read every kit as the shop last saw it.
+
+**Decision.** The kit's `_cbuild_settings` names the switches that follow the shop under `shop_switches`, and `Domain\Kit\ShopSwitches` decides the cascade: the kit's own value, or for a switch on the list the shop's default from `cbuild_settings['switch_defaults']`, or where the shop has set none the plugin's (on, the board's view both). `Adapter\KitDocuments::read()` and `::write()` put the shop's values in for the listed switches, so every reader, the builder, the Build tab and the kits' cache, reads the cascade without a change, and the stored document holds the values 1.9.0 reads. Saving the shop's defaults writes them into each kit that follows one, at once and through the product's save, so its cached kit is cleared too: a shop has at most `WooKits::MAX_KITS` (200) kits, and the write only serves a rollback, since every read already applies the shop's values. The twelve switches are the Layout's two (the start button and smart swaps), the seven of Shown in the builder, the Trick buttons, the Close up button and See it at real size; of the 3D view's other controls none follows the shop (M20's plan, item 2). Choosing the board's view writes `view_3d` beside it, as a save always has (D-690).
+
+**Status:** Accepted.
+
+### D-2542 · The update writes each set-up kit's switches as its own; a kit with no slots is new · 2026-12-09
+
+**Context.** D-2492: a kit saved before 1.10.0 keeps what it has. M20's plan also floated marking a switch Shop default where the kit's value equals the default; that would change a kit's builder the moment the shop changes a default, which D-2492 rules out.
+
+**Decision.** Migration `kit_switches_1` (registry version 12) writes, for each kit with slots stored and no `shop_switches` yet, each switch's value as 1.9.0 reads it (`ShopSwitches::owned()`), **Your own graphic** off where the kit left it out (D-2495), and an empty list. A kit with no slots has never been set up, so its Build tab starts it on the shop's defaults (D-476); a document 1.9.0 refuses is left as it is; a kit already listing switches was saved by 1.10.0. Run again, it writes nothing. The plan's "Shop default where equal" variant is not built.
+
+**Status:** Accepted.
+
+### D-2543 · Each switch on the Build tab is a list: Shop default, naming the shop's value, then On and Off · 2026-12-09
+
+**Context.** D-2492 asks for a "Shop default" choice on each switch. A toggle has two states; WooCommerce's product screen says "Store-wide threshold (2)" for a value that follows the store.
+
+**Decision.** Each of the twelve switches is a select in the admin kit and without the script: **Shop default (On)** or **Shop default (Off)**, naming what the shop's default is now, then the kit's own **On** and **Off**; the board's view is radio buttons with **Shop default** and the view's name first. Choosing Shop default sends `shop`; the save puts the switch on the kit's list and keeps its value for the write to fill. A field shown while a switch is on (the Trick buttons' tricks, the 3D view's card, where the view opens) shows for On, and for Shop default while the shop's default is on. A select always sends a value, so the 0-unticked boxes of these switches go; the 3D view's other controls stay boxes.
+
+**Status:** Accepted.
+
+### D-2544 · The shop's defaults are a Kit features card; kits that set their own are listed under the form · 2026-12-09
+
+**Context.** D-2492 puts the defaults on the Builder settings screen and asks for the kits that override one.
+
+**Decision.** A **Kit features** card, between New kits and Shoppers' own graphics, holds a term `switch_<key>` for each switch, named as the Build tab names it, On and Off as radio buttons (D-870), shut with "N of 11 features on" (the board's view is not counted). A form that sends none keeps the stored defaults. Under the form, with the script and without, **Kits that set their own features** lists each set-up kit with at least one switch of its own, the features it sets, and a link to its Build tab at the first (`#cbuild-kit-settings-<key>`, which `build-link.ts` opens). It is drawn outside the admin kit's mount, so its links need no script. The board's views' names moved to `Admin\BuildTab\BoardViews`, a new class, for the card to name them as the Build tab does (D-1351).
+
+**Status:** Accepted.
+
+### D-2545 · The Builder block's sidebar names its kit and links to its features and the shop's defaults · 2026-12-09
+
+**Context.** D-2492: the block's sidebar names the kit whose settings it uses, with links to edit it and the shop's defaults; kit rules never become block attributes.
+
+**Decision.** Under the kit chooser, once a kit is chosen, the sidebar links "Edit (the kit's name)'s features" to the kit's Build tab at its first switch and "Edit the shop's default features" to the settings tab's card. The name is asked from the Store API's product route, the one the chooser searches; until it answers, or where it fails, the link reads "Edit the kit's features". An answer for a kit the owner has left is dropped.
+
+**Status:** Accepted.
+
+### D-2546 · The free space to keep is a graphic setting, 500 MB by default · 2026-12-09
+
+**Context.** D-2493 asks for a margin of free space, a setting with a researched default. WordPress's own test for updates calls under 20 MB critical and under 100 MB low (`wp-admin/includes/class-wp-site-health.php:1873` and `:1880` in wp-env's WordPress 7.1.5; the plan's `:1874-1890` were 7.0's). The largest graphic the settings allow is 50 MiB, and the file saved again for print is held to the same limit (D-2298). A3's print file, on m20-a3, is not on this branch to measure.
+
+**Decision.** `graphic_space_margin`, in MiB, in `cbuild_settings`, read and checked with the other graphic settings by `GraphicSettings::RANGES`, in the Shoppers' own graphics card as **Free space to keep**. It goes from 20, WordPress's critical line, to 50,000. Its default is 500: WordPress's 100 MB low line, so the shop's own updates are never what the graphics squeeze out, and room for eight of the largest graphics the settings allow (8 × 50 MB). The domain's `SpaceMargin` holds it, decides whether a file fits (`fits()`: always, where the space is unknown) and what Site Health says (`state()`). When A3 lands, its print job asks `fits()` with the most a print file may take before it draws, and says a refusal in an order note; if a measured print file is larger than 50 MB, the default is checked against it then.
+
+**Status:** Accepted.
+
+### D-2547 · An upload under the margin is refused with its own code, 507, before anything is written · 2026-12-09
+
+**Context.** D-2493: the upload is refused with its own code and words. `UploadRefusal` and `GraphicWords` are 1.9.0 classes, so a new case or static method reached from another class fails D-1351's rule; `GraphicUploads`' constructor is the one 1.9.0's container builds (D-208).
+
+**Decision.** After the site's count and before the file is re-encoded, `GraphicUploads` reads the free space through the `DiskSpace` port, given by `withSpace()` from the container's additions, and asks `SpaceMargin::fits()` with the shop's byte limit, the most a kept graphic's file may take. Under the margin it logs `graphic_no_space` once an hour, as an error with no context, and throws the domain's `SpaceRefused`, code `cbuild_graphic_space`. The route answers it 507 Insufficient Storage (RFC 4918, section 11.5) with "This shop has no room to keep your graphic right now. Try again later." (`Words\SpaceWords`); the plain form comes back with the code and the editor says the same. A service built without the port, as 1.9.0's container builds it, checks nothing. A file refused for itself (missing, too big, the wrong type) is refused for that first, before the disk is read.
+
+**Status:** Accepted.
+
+### D-2548 · The free space is read on the uploads folder, as WordPress reads it for updates · 2026-12-09
+
+**Context.** The graphics' folder may not exist before the first upload, and `disk_free_space()` answers false for a path that isn't there. Since PHP 8 a function `disable_functions` names does not exist.
+
+**Decision.** `Adapter\FolderDiskSpace` reads `function_exists( 'disk_free_space' ) ? @disk_free_space( … ) : false` as `class-wp-site-health.php:1852` does, on the uploads folder (`wp_get_upload_dir()['basedir']`), which holds the graphics' folder and is on the same disk. False, a missing function or no uploads folder reads as null: not known. The `@` is kept as core keeps it, so an open_basedir warning doesn't reach the page, with an inline reason for PHPCS. The function's name is a constructor argument with `disk_free_space` as its default, so the integration suite proves it missing and answering false with real functions (`cbuild_no_such_reader`, `is_file`) rather than a shim.
+
+**Status:** Accepted.
+
+### D-2549 · Site Health's free space test and the Info tab's figure · 2026-12-09
+
+**Context.** D-2493: Site Health warns when free space is under the margin, and says when it can't be read.
+
+**Decision.** `Health\SpaceHealth`, a direct test through `site_status_tests` (`class-wp-site-health.php:3045`), `cbuild_graphic_space`: good from twice the margin, recommended under that, critical under the margin, when uploads are refused, each with the free space and the margin as `size_format()` writes them and, when low or critical, what to do. Where the space can't be read it is recommended, saying graphics are taken without the check, as core's "Could not determine available disk space for updates." (`:1871`) is. The Info tab's section gains the margin (with the other settings, in `SiteInfo`) and **Free space for graphics** (from `SpaceHealth`, at priority 11, after the section is drawn), as a size, with the bytes as its debug value, or "Could not be read". It is not a hookable: `SiteHealth`, given it lazily by the container's additions (`withSpace()`, D-208), hooks two closures that build it only when Site Health asks for its tests or its Info tab, so no request builds it at boot and the boot's ceiling in `ContainerTest` stays at 52 services; `ContainerTest` holds that the boot builds no `SpaceHealth`. Like `SiteHealth` and `SiteInfo`, it is left out of Infection's run: its hooks and the Info tab's line are WordPress's and are proven by `SiteHealthTest` in wp-env; what it decides is `SpaceMargin::state()` and `SpaceWords`, which are mutated (the domain's at 100 %), and its states are pinned by `SpaceHealthTest` in the unit suite.
+
+**Status:** Accepted.
+
+### D-2550 · The print file's job keeps the margin too, for the largest the file may be, four bytes a pixel and 64 KiB · 2026-12-09
+
+**Context.** D-2493: the print job checks the free space before it draws. A3's job (`Service\PrintFiles`, D-2207) writes the file beside the original in the private folder, and its size is known only once it is written.
+
+**Decision.** `PrintFiles::make()` asks `SpaceMargin::fits()` with `PrintFile::most()` after the memory's check (D-2504) and before it draws: the layout's pixels at four bytes each, plus 64 KiB. The file is 8-bit RGB, three bytes a pixel raw. A PNG that deflate can't shrink stores it in blocks, which adds a filter byte a row and five bytes a 64 KiB block, and a JPEG at quality 95 stays well under three. The 64 KiB covers the headers and the embedded sRGB profile, about 3 KB (D-2503). So the bound is never under the file, and at 300 DPI a deck's is about 100 MB, a fifth of the default margin. Where the disk would keep less, nothing is drawn, and the outcome is `PrintOutcome::NoSpace`. The order's note tells staff to free some space, ask the host for more or lower Free space to keep, then make it again from the Your own graphic box. Where the space can't be read, the job goes on, as the upload does (D-2548). The memory is asked first, so a job GD can't make reads no disk. `PrintFiles` is new in 1.10.0, so the port comes through its constructor, not an addition (D-208).
 
 **Status:** Accepted.
 

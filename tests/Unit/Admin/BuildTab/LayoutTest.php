@@ -105,7 +105,10 @@ final class LayoutTest extends TestCase {
 				'swaps'        => false,
 			)
 		)['fields'];
-		self::assertSame( array( '', '' ), array( $off['start_button']['value'], $off['swaps']['value'] ) );
+		self::assertSame( array( '0', '0' ), array( $off['start_button']['value'], $off['swaps']['value'] ) );
+		$follows = self::form( array(), array( 'shop_switches' => array( 'start_button', 'swaps' ) ) )['fields'];
+		self::assertSame( array( 'shop', 'shop' ), array( $follows['start_button']['value'], $follows['swaps']['value'] ), 'each following the shop (D-2492)' );
+		self::assertSame( array( 'select', 'select' ), array( $follows['start_button']['control'] ?? null, $follows['swaps']['control'] ?? null ) );
 	}
 
 	public function test_the_summary_says_how_the_board_is_shown(): void {
@@ -140,16 +143,18 @@ final class LayoutTest extends TestCase {
 		$found = $groups[1]['fields'];
 		self::assertSame( array( 'cbuild-kit-settings-start_button', 'cbuild-kit-settings-swaps' ), array_column( $found, 'id' ), 'no builder page where none is known' );
 		self::assertSame( array( 'cbuild_kit[settings][start_button]', 'cbuild_kit[settings][swaps]' ), array_column( $found, 'name' ) );
-		self::assertSame( array( '', '1' ), array_column( $found, 'value' ) );
-		self::assertSame( array( 'checkbox', 'checkbox' ), array_column( $found, 'type' ) );
+		self::assertSame( array( '0', '1' ), array_column( $found, 'value' ) );
+		self::assertSame( array( 'select', 'select' ), array_column( $found, 'type' ), 'from 1.10.0 the shop\'s default or the kit\'s own (D-2492)' );
+		self::assertSame( array( 'shop' => 'Shop default (On)', '1' => 'On', '0' => 'Off' ), $found[0]['options'] );
+		self::assertSame( $found[0]['options'], $found[1]['options'] );
 		self::assertSame( array( Layout::label( 'start_button' ), Layout::label( 'swaps' ) ), array_column( $found, 'label' ) );
 		self::assertStringStartsWith( 'Puts "Build a complete with this deck" on the page', $found[0]['note'] );
 		self::assertStringStartsWith( 'On the review and on the chosen card', $found[1]['note'] );
-		self::assertSame( '0', $found[1]['unticked'] ?? null, 'an unticked swaps box sends 0' );
+		self::assertSame( array(), array_column( $found, 'unticked' ), 'a list always sends one' );
 
 		self::assertSame( ( new Switches( new Fields() ) )->groups( array( 'start_button' => false, 'board_view' => 'both' ) ), $groups[2]['fields'] );
 		self::assertSame( ( new ThreeCard( new Fields() ) )->group( array( 'start_button' => false, 'board_view' => 'both' ) ), $groups[3], 'the 3D view\'s controls in a group of their own, as the admin kit\'s card (D-1904)' );
-		self::assertSame( array( '1', '' ), array_column( ( new Layout( new Fields(), null ) )->groups( array(), array( 'swaps' => false ), 7 )[1]['fields'], 'value' ), 'swaps off' );
+		self::assertSame( array( '1', '0' ), array_column( ( new Layout( new Fields(), null ) )->groups( array(), array( 'swaps' => false ), 7 )[1]['fields'], 'value' ), 'swaps off' );
 	}
 
 	public function test_the_builders_page_comes_first_where_shoppers_find_the_builder(): void {

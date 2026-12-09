@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Adapter\FolderDiskSpace;
 use CreativeBranding\SkateboardBuilder\Adapter\PhpSentFiles;
 use CreativeBranding\SkateboardBuilder\Adapter\WpGraphicImages;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
@@ -20,6 +21,8 @@ use CreativeBranding\SkateboardBuilder\Port\Upkeep;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicBody;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicRoute;
+use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
+use CreativeBranding\SkateboardBuilder\Words\SpaceWords;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
@@ -479,6 +482,28 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		$held = get_posts( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'any', 'numberposts' => 1, 'fields' => 'ids' ) );
 		wp_update_post( array( 'ID' => (int) $held[0], 'post_parent' => 42 ) );
 		self::assertSame( 201, $this->upload( $this->copy( 'plain.png' ) )->get_status(), 'one an order holds takes no room' );
+	}
+
+	// D-2493, D-2547: under the shop's margin the upload is refused with its own code, words and 507, before anything
+	// is written; where the free space can't be read, it is taken. The service is given the disk as the container's
+	// additions give it.
+	public function test_an_upload_the_disk_has_no_room_for_is_refused_and_one_it_cant_read_is_taken(): void {
+		$uploads = $this->service( GraphicUploads::class );
+		try {
+			$this->container()->set( GraphicUploads::class, $uploads->withSpace( new FolderDiskSpace( 'strlen' ) ) );
+			$refused = $this->upload( $this->copy( 'plain.png' ) );
+			self::assertSame( 507, $refused->get_status() );
+			self::assertSame( array( 'cbuild_graphic_space', SpaceWords::refused(), array( 'status' => 507 ) ), array( $refused->get_data()['code'] ?? null, $refused->get_data()['message'] ?? null, $refused->get_data()['data'] ?? null ) );
+			self::assertSame( 0, self::records() );
+			self::assertSame( array(), glob( self::folder() . '/*' ) ?: array(), 'nothing written' );
+			$this->container()->set( GraphicUploads::class, $uploads->withSpace( new FolderDiskSpace( 'cbuild_no_such_reader' ) ) );
+			self::assertSame( 201, $this->upload( $this->copy( 'plain.png' ) )->get_status(), 'disk_free_space() disabled' );
+			$this->container()->set( GraphicUploads::class, $uploads->withSpace( new FolderDiskSpace( 'is_file' ) ) );
+			self::assertSame( 201, $this->upload( $this->copy( 'plain.png' ) )->get_status(), 'disk_free_space() answering false' );
+		} finally {
+			$this->container()->set( GraphicUploads::class, $uploads );
+		}
+		self::assertSame( 201, $this->upload( $this->copy( 'plain.png' ) )->get_status(), 'the disk as it is' );
 	}
 
 	/**

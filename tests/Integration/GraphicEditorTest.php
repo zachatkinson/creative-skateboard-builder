@@ -39,12 +39,15 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\ReceivedFiles;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
 use DomainException;
+use CreativeBranding\SkateboardBuilder\Adapter\FolderDiskSpace;
+use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
+use CreativeBranding\SkateboardBuilder\Words\SpaceWords;
 
 /**
  * Spec: The editor (A2): the editor shows on the deck step where the kit offers a graphic and the deck takes one; a new
  * width keeps the art's centre and scale and checks again; without JavaScript the upload is a plain form and the
- * graphic is placed with Fit to deck; and until A3 a build with a graphic placed is held out of the cart, with the
- * reason in words (D-2154 to D-2156).
+ * graphic is placed with Fit to deck; and a build with a graphic placed is held out of the cart, with the reason in
+ * words, until the shopper confirms it at the review (D-2154 to D-2156, from 1.10.0 D-2204).
  */
 final class GraphicEditorTest extends CartTestCase {
 
@@ -124,6 +127,10 @@ final class GraphicEditorTest extends CartTestCase {
 		$before = $path->query( '//p[@id="cbuild-graphic-rights"]/following-sibling::input[@id="cbuild-graphic-file"]' );
 		self::assertNotFalse( $before );
 		self::assertSame( 1, $before->length, 'before the picker' );
+		// One rights line: the merge onto 1.9.0 kept A3's own line above the editor beside this one (D-2506).
+		$every = $path->query( '//*[contains(concat(" ", normalize-space(@class), " "), " cbuild-graphic__rights ")]' );
+		self::assertNotFalse( $every );
+		self::assertSame( 1, $every->length, 'one rights line, the form\'s' );
 		// Audit #14 (D-2232): the lead and the field name the types the shop takes, rendered by the server, and the
 		// legend's lengths are the inch's pattern.
 		$lead = $path->query( '//p[contains(@class, "cbuild-graphic__lead")]' );
@@ -248,6 +255,24 @@ final class GraphicEditorTest extends CartTestCase {
 		$_SERVER['REMOTE_ADDR'] = $address;
 	}
 
+	// D-2493, D-2547: the plain form comes back with the free space's own code, and the editor says it.
+	public function test_a_plain_upload_the_disk_has_no_room_for_comes_back_saying_so_and_keeps_nothing(): void {
+		$uploads = $this->service( GraphicUploads::class );
+		$back    = home_url( '/build/' );
+		try {
+			$this->container()->set( GraphicUploads::class, $uploads->withSpace( new FolderDiskSpace( 'strlen' ) ) );
+			$this->send( $back, array( 'cbuild_graphic_ask' => 'upload' ), LayerFiles::draw( 255, 960, false ) );
+			$sent = $this->sent();
+		} finally {
+			$this->container()->set( GraphicUploads::class, $uploads );
+		}
+		self::assertSame( add_query_arg( GraphicView::SAID, 'cbuild_graphic_space', $back ) . '#cbuild-graphic', $sent );
+		self::assertNull( WC()->session->get( GraphicKeys::PLACED ) );
+		self::assertCount( 1, get_posts( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ), 'the set-up graphic alone' );
+		$_GET[ GraphicView::SAID ] = 'cbuild_graphic_space';
+		self::assertSame( SpaceWords::refused(), $this->editor( $this->parts['deck'] )['said'] );
+	}
+
 	public function test_a_plain_upload_for_a_kit_whose_switch_is_off_is_refused_and_keeps_nothing(): void {
 		$this->offer( false );
 		$back = home_url( '/build/' );
@@ -331,7 +356,21 @@ final class GraphicEditorTest extends CartTestCase {
 		self::assertNull( $this->redirected(), 'no form, no redirect' );
 	}
 
-	public function test_a_build_with_a_graphic_placed_is_held_out_of_the_cart_in_words(): void {
+	// A3 lifts A2's cart hold (D-2156), and the held line goes with it (D-2258, D-2505): with a graphic placed, neither
+	// the deck step's editor nor the review says the shop can't take the order.
+	public function test_with_a_graphic_placed_no_page_says_the_build_is_held_out_of_the_cart(): void {
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		foreach ( array( 'deck', 'review' ) as $step ) {
+			$link = BuildLink::read( array_map( 'strval', $this->picks() ) + array( 'step' => $step ) );
+			$html = ( new BuilderPage( $this->service( Builder::class ), $this->service( Kits::class ), $this->service( Logger::class ) ) )->render( $this->kit, $link, (string) get_permalink( $this->kit ) );
+			self::assertStringContainsString( 'deck' === $step ? 'cbuild-graphic__rights' : 'cbuild-proof__confirm', $html, "the {$step} step is drawn, with the graphic placed" );
+			self::assertStringNotContainsString( 'cbuild-graphic__held', $html, "no held line in the editor on the {$step} step" );
+			self::assertStringNotContainsString( 'cbuild-review__held', $html, "no held line at the review on the {$step} step" );
+			self::assertStringNotContainsString( "can't take orders for your own graphic", html_entity_decode( $html, ENT_QUOTES ), "the {$step} step" );
+		}
+	}
+
+	public function test_a_build_with_a_graphic_placed_is_held_out_of_the_cart_in_words_until_it_is_confirmed(): void {
 		$this->service( GraphicCartHooks::class )->register();
 		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
 		$answer = $this->store(
@@ -341,7 +380,7 @@ final class GraphicEditorTest extends CartTestCase {
 			)
 		);
 		self::assertGreaterThanOrEqual( 400, $answer->get_status() );
-		self::assertStringContainsString( 'This shop can\'t take orders for your own graphic yet.', html_entity_decode( (string) wp_json_encode( $answer->get_data() ), ENT_QUOTES ) );
+		self::assertStringContainsString( 'tick both boxes under it', html_entity_decode( (string) wp_json_encode( $answer->get_data() ), ENT_QUOTES ) );
 		self::assertSame( array(), self::builds() );
 		$this->service( ArtPlacing::class )->remove( $this->kit );
 		$added = $this->store(

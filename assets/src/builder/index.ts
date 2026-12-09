@@ -12,8 +12,9 @@ import {
 	ToggleControl,
 } from '@wordpress/components';
 import ServerSideRender from '@wordpress/server-side-render';
-import { __ } from '@wordpress/i18n';
-import { useKits, type Found } from './kit-search';
+import { __, sprintf } from '@wordpress/i18n';
+import { addQueryArgs } from '@wordpress/url';
+import { useKitName, useKits, type Found } from './kit-search';
 // The builder's styles, built to style-index.css: block.json's `style`, on the page and in the editor's preview.
 import './style.scss';
 
@@ -86,6 +87,57 @@ function heading( { attributes, setAttributes }: EditProps ) {
 }
 
 /**
+ * Where the chosen kit's features are set (D-2492): the kit's Build tab, named, and the shop's defaults its Shop
+ * default features follow. Nothing while no kit is chosen.
+ *
+ * @param kit  The chosen kit's ID, or 0 for none.
+ * @param name Its name as the Store API gives it, or empty while it is not known.
+ */
+function features( kit: number, name: string ) {
+	if ( kit <= 0 ) {
+		return null;
+	}
+	const named = plain( name );
+	return el(
+		'p',
+		null,
+		el(
+			'a',
+			{
+				href:
+					addQueryArgs( 'post.php', { post: kit, action: 'edit' } ) +
+					'#cbuild-kit-settings-start_button',
+			},
+			'' === named
+				? __( "Edit the kit's features", 'creative-skateboard-builder' )
+				: sprintf(
+						/* translators: %s: the kit's name. */
+						__(
+							"Edit %s's features",
+							'creative-skateboard-builder'
+						),
+						named
+					)
+		),
+		el( 'br' ),
+		el(
+			'a',
+			{
+				href:
+					addQueryArgs( 'admin.php', {
+						page: 'wc-settings',
+						tab: 'cbuild',
+					} ) + '#cbuild-terms-switch_start_button',
+			},
+			__(
+				"Edit the shop's default features",
+				'creative-skateboard-builder'
+			)
+		)
+	);
+}
+
+/**
  * The block's body: the server's render of the chosen kit, or a placeholder that asks for one with the chooser.
  *
  * @param attributes The block's attributes.
@@ -121,6 +173,7 @@ function preview(
 function Edit( props: EditProps ) {
 	const [ search, setSearch ] = useState( '' );
 	const choose = chooser( props, useKits( search ), setSearch );
+	const name = useKitName( props.attributes.kit );
 	return el(
 		Fragment,
 		null,
@@ -131,7 +184,8 @@ function Edit( props: EditProps ) {
 				PanelBody,
 				{ title: __( 'Kit', 'creative-skateboard-builder' ) },
 				choose,
-				heading( props )
+				heading( props ),
+				features( props.attributes.kit, name )
 			)
 		),
 		el( 'div', useBlockProps(), preview( props.attributes, choose ) )

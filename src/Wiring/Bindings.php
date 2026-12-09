@@ -41,6 +41,8 @@ final class Bindings {
 			Port\MigrationStore::class   => Repository\MigrationRepository::class,
 			Port\SpecIndex::class        => Repository\SpecIndexRepository::class,
 			Port\ShopSettings::class     => Adapter\OptionShopSettings::class,
+			Port\ShopDefaults::class     => Adapter\OptionShopDefaults::class,
+			Port\DiskSpace::class        => Adapter\FolderDiskSpace::class,
 			Port\PartCatalogue::class    => Adapter\WooPartCatalogue::class,
 			Port\ReindexStore::class     => Adapter\OptionReindexStore::class,
 			Port\CheckRuns::class        => Adapter\OptionCheckRuns::class,

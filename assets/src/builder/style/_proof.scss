@@ -1,0 +1,74 @@
+/**
+ * The proof of the shopper's own graphic at the review, and its two confirmations (1.10.0, Module A, A3, D-2203).
+ *
+ * @see ../style.scss
+ */
+
+/*
+ * The proof reuses the editor's deck, layers and guides (_graphic.scss), smaller, as nothing on it moves. Where the shop
+ * leaves white unprinted, the print sits on maple and multiplies with it, so white shows the wood and dark colours keep
+ * their own, as a print on a natural deck does. The wood is a picture's colour, not the theme's.
+ */
+:where(.cbuild-proof) {
+	display: grid;
+	gap: var(--cbuild-gap-small);
+	justify-items: start;
+}
+
+:where(.cbuild-proof__heading) {
+	margin: 0;
+	font-size: inherit;
+}
+
+:where(.cbuild-proof__deck) {
+	max-inline-size: min(12rem, 100%);
+	margin-inline: 0;
+}
+
+:where(.cbuild-proof--wood .cbuild-proof__print) {
+	background: #e3c79a;
+}
+
+:where(.cbuild-proof--wood .cbuild-proof__art) {
+	mix-blend-mode: multiply;
+}
+
+:where(.cbuild-proof__note, .cbuild-proof__confirm) {
+	margin: 0;
+}
+
+:where(.cbuild-proof__note) {
+	max-inline-size: var(--cbuild-measure);
+	font-size: var(--cbuild-small);
+}
+
+:where(.cbuild-proof__returns) {
+	font-weight: 600;
+}
+
+:where(.cbuild-proof__confirm:not([hidden])) {
+	display: grid;
+	gap: var(--cbuild-gap-small);
+	padding: 0;
+	border: 0;
+}
+
+:where(.cbuild-proof__legend) {
+	padding: 0;
+	font-weight: 600;
+}
+
+/* Each box is a target the size of the builder's controls, its words wrapping beside it. */
+:where(.cbuild-proof__check) {
+	display: flex;
+	gap: var(--cbuild-gap-small);
+	align-items: flex-start;
+	min-block-size: var(--cbuild-target);
+}
+
+:where(.cbuild-proof__check input) {
+	flex: none;
+	inline-size: var(--cbuild-control);
+	block-size: var(--cbuild-control);
+	margin: 0;
+}

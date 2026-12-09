@@ -1,0 +1,151 @@
+<?php
+/**
+ * What staff and the shopper are told of a graphic's review and its print file.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Words;
+
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewRefusal;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
+use CreativeBranding\SkateboardBuilder\Service\PrintOutcome;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * The refusal reasons staff choose from, where they stand, why a decision was not taken, and the order's notes
+ * (spec: Proof, rights, approval and the print file (A3); D-2206, D-2207).
+ *
+ * @since 1.10.0
+ */
+final class ReviewWords {
+
+	/**
+	 * The reasons staff choose from: the shop's own, or the plugin's three.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param PrintSettings $settings The shop's printing settings.
+	 * @return list<string>
+	 */
+	public static function reasons( PrintSettings $settings ): array {
+		$own = $settings->reasons();
+		return array() !== $own ? $own : array(
+			__( 'The graphic uses art you don\'t own or have permission to print.', 'creative-skateboard-builder' ),
+			__( 'The graphic is too low in resolution to print well on the deck.', 'creative-skateboard-builder' ),
+			__( 'The graphic shows something the shop doesn\'t print.', 'creative-skateboard-builder' ),
+		);
+	}
+
+	/**
+	 * Where a review stands.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param ReviewState $state The state.
+	 */
+	public static function state( ReviewState $state ): string {
+		return match ( $state ) {
+			ReviewState::Pending  => __( 'Waiting for approval. Nothing prints until you approve it.', 'creative-skateboard-builder' ),
+			ReviewState::Approved => __( 'Approved for print.', 'creative-skateboard-builder' ),
+			ReviewState::Refused  => __( 'Refused, and the deck refunded.', 'creative-skateboard-builder' ),
+		};
+	}
+
+	/**
+	 * Why staff's decision was not taken.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param ReviewRefusal $refusal Why.
+	 */
+	public static function refused( ReviewRefusal $refusal ): string {
+		return match ( $refusal ) {
+			ReviewRefusal::Missing     => __( 'This order has no such deck with a graphic. Reload the order and try again.', 'creative-skateboard-builder' ),
+			ReviewRefusal::Decided     => __( 'This graphic was decided already. Reload the order to see how.', 'creative-skateboard-builder' ),
+			ReviewRefusal::NotApproved => __( 'Approve the graphic before its print file is made.', 'creative-skateboard-builder' ),
+			ReviewRefusal::NoReason    => __( 'Choose a reason to refuse the graphic.', 'creative-skateboard-builder' ),
+			ReviewRefusal::NotRefunded => __( 'WooCommerce couldn\'t refund the deck, so the graphic is still waiting. Check the order\'s notes, then try again.', 'creative-skateboard-builder' ),
+		};
+	}
+
+	/**
+	 * The order's note, which the shopper is told, once the graphic is approved.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param string $deck The deck's name.
+	 */
+	public static function approved( string $deck ): string {
+		/* translators: %s: the deck's name. */
+		return sprintf( __( 'Your own graphic on %s is approved and goes to print.', 'creative-skateboard-builder' ), $deck );
+	}
+
+	/**
+	 * The order's note, which the shopper is told, once the graphic is refused.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param string $deck   The deck's name.
+	 * @param string $reason Why.
+	 */
+	public static function refusedNote( string $deck, string $reason ): string {
+		/* translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence. */
+		return sprintf( __( 'The shop can\'t print your own graphic on %1$s, and has refunded the deck. %2$s', 'creative-skateboard-builder' ), $deck, $reason );
+	}
+
+	/**
+	 * The order's note for staff once the print file's job has run.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param PrintOutcome $outcome How it went.
+	 * @param string       $deck    The deck's name.
+	 */
+	public static function printed( PrintOutcome $outcome, string $deck ): string {
+		return match ( $outcome ) {
+			/* translators: %s: the deck's name. */
+			PrintOutcome::Made        => sprintf( __( 'The print file for %s is made. Download it from the Your own graphic box.', 'creative-skateboard-builder' ), $deck ),
+			/* translators: %s: the deck's name. */
+			PrintOutcome::NotApproved => sprintf( __( 'No print file was made for %s, as its graphic isn\'t approved.', 'creative-skateboard-builder' ), $deck ),
+			/* translators: %s: the deck's name. */
+			PrintOutcome::Missing     => sprintf( __( 'No print file was made for %s: the shopper\'s graphic is gone from the server.', 'creative-skateboard-builder' ), $deck ),
+			/* translators: %s: the deck's name. */
+			PrintOutcome::TooLarge    => sprintf( __( 'No print file was made for %s: at this resolution it is too large to make. Lower the print resolution in the settings, then make it again from the Your own graphic box.', 'creative-skateboard-builder' ), $deck ),
+			/* translators: %s: the deck's name. */
+			PrintOutcome::Failed      => sprintf( __( 'No print file was made for %s: the server couldn\'t read the graphic or write the file. Make it again from the Your own graphic box.', 'creative-skateboard-builder' ), $deck ),
+			/* translators: %s: the deck's name. */
+			PrintOutcome::NoMemory    => sprintf( __( 'No print file was made for %s: the server hasn\'t the memory to make it. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box.', 'creative-skateboard-builder' ), $deck ),
+			/* translators: %s: the deck's name. */
+			PrintOutcome::NoSpace     => sprintf( __( 'No print file was made for %s: the server hasn\'t the free space to keep it. Free some space on the host, ask the host for more, or lower Free space to keep in the settings, then make it again from the Your own graphic box.', 'creative-skateboard-builder' ), $deck ),
+		};
+	}
+
+	/**
+	 * The order's note for staff where GD has no room for the print file: why, the file's size and the memory it needs
+	 * (D-2504).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param string $deck      The deck's name.
+	 * @param int    $width     The file's width in pixels.
+	 * @param int    $height    Its height.
+	 * @param int    $megabytes The memory it needs, in megabytes.
+	 */
+	public static function noMemory( string $deck, int $width, int $height, int $megabytes ): string {
+		return sprintf(
+			/* translators: 1: the deck's name. 2: the print file's width in pixels. 3: its height. 4: the memory it needs, in megabytes. */
+			__( 'No print file was made for %1$s: at %2$s by %3$s pixels it needs about %4$s MB of memory, more than the server leaves for images. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box.', 'creative-skateboard-builder' ),
+			$deck,
+			number_format_i18n( $width ),
+			number_format_i18n( $height ),
+			number_format_i18n( $megabytes )
+		);
+	}
+}

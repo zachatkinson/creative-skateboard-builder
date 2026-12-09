@@ -59,6 +59,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\VanishingKits;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
+use CreativeBranding\SkateboardBuilder\Words\SpaceWords;
 use DateTimeImmutable;
 use DateTimeZone;
 use PHPUnit\Framework\TestCase;
@@ -372,6 +373,9 @@ final class BuilderShelfTest extends TestCase {
 			$_GET[ GraphicView::SAID ] = GraphicForm::NO_DECK;
 			$said                      = $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'deck' ) ), null, null, $view )['view']['graphic']['said'];
 			self::assertSame( GraphicWords::noDeck(), $said, 'or that the deck it named takes no graphic (ALL-C-1, D-2391)' );
+			$_GET[ GraphicView::SAID ] = 'cbuild_graphic_space';
+			$said                      = $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'deck' ) ), null, null, $view )['view']['graphic']['said'];
+			self::assertSame( SpaceWords::refused(), $said, 'or that the disk has no room for it (D-2547)' );
 		} finally {
 			unset( $_GET[ GraphicView::SAID ], $_GET[ GraphicView::WAIT ] );
 		}

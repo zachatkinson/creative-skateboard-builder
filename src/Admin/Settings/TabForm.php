@@ -24,9 +24,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * WooCommerce > Settings > Builder in the admin kit's five cards (D-608, D-2396): Where specs come from and Builds
- * open, New kits, Shoppers' own graphics and Advanced: visitor requests shut with a summary. Each field is at the
- * control the page with no script drew for it, by the IDs the page's own helpers give (S3-1, S6-6, D-1175), its cards
+ * WooCommerce > Settings > Builder in the admin kit's seven cards (D-608, D-2396): Where specs come from and Builds
+ * open, New kits, Kit features (1.10.0, D-2492), Shoppers' own graphics, Proofs, approval and printing (1.10.0,
+ * D-2200) and Advanced: visitor requests shut with a summary. Each field is at the control the page with no script drew for it, by the IDs the page's own helpers give (S3-1, S6-6, D-1175), its cards
  * as `Cards` describes them (D-1181).
  *
  * @since 1.7.0
@@ -55,7 +55,9 @@ final class TabForm {
 		}
 		// What a shut card says it holds, in words with their units (the walkthrough of M15, finding 10).
 		$fields[] = Field::says( 'kits_said', $cards[ Cards::KITS ]['title'], CardSummaries::kits( $terms['fee'] ?? '', $terms['default_on'] ?? '' ) );
+		$fields[] = Field::says( 'switches_said', $cards[ SwitchTermFields::CARD ]['title'], SwitchTermFields::summary( $terms ) );
 		$fields[] = Field::says( 'graphics_said', $cards[ GraphicTermFields::CARD ]['title'], GraphicTermFields::summary( $terms ) );
+		$fields[] = Field::says( 'printing_said', $cards[ PrintTermFields::CARD ]['title'], PrintTermFields::summary( $terms ) );
 		$fields[] = Field::says( 'requests_said', $cards[ Cards::REQUESTS ]['title'], CardSummaries::requests( $terms['rate'] ?? '' ) );
 		return Form::of(
 			'cbuild-settings',
@@ -64,7 +66,9 @@ final class TabForm {
 				Card::of( Cards::SPECS, $cards[ Cards::SPECS ]['title'], array( 'mapping', 'order' ) )->alwaysOpen(),
 				Card::of( Cards::PRICING, $cards[ Cards::PRICING ]['title'], $cards[ Cards::PRICING ]['terms'] )->alwaysOpen(),
 				Card::of( Cards::KITS, $cards[ Cards::KITS ]['title'], $cards[ Cards::KITS ]['terms'] )->closed( 'kits_said' ),
+				Card::of( SwitchTermFields::CARD, $cards[ SwitchTermFields::CARD ]['title'], $cards[ SwitchTermFields::CARD ]['terms'] )->closed( 'switches_said' ),
 				Card::of( GraphicTermFields::CARD, $cards[ GraphicTermFields::CARD ]['title'], $cards[ GraphicTermFields::CARD ]['terms'] )->closed( 'graphics_said' ),
+				Card::of( PrintTermFields::CARD, $cards[ PrintTermFields::CARD ]['title'], $cards[ PrintTermFields::CARD ]['terms'] )->closed( 'printing_said' ),
 				Card::of( Cards::REQUESTS, $cards[ Cards::REQUESTS ]['title'], $cards[ Cards::REQUESTS ]['terms'] )->closed( 'requests_said' ),
 			)
 		)->failed( $errors )->leftToHost();

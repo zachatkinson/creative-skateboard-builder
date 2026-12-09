@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Cart;
 use CreativeBranding\SkateboardBuilder\Front;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Hooks;
+use CreativeBranding\SkateboardBuilder\Order;
 use CreativeBranding\SkateboardBuilder\Port;
 use CreativeBranding\SkateboardBuilder\Privacy;
 use CreativeBranding\SkateboardBuilder\Rest;
@@ -40,15 +41,19 @@ final class GraphicWiring {
 	 */
 	public static function bindings(): array {
 		return array(
-			Port\GraphicStore::class  => Adapter\PostGraphics::class,
-			Port\GraphicFiles::class  => Adapter\GraphicFolder::class,
-			Port\GraphicImages::class => Adapter\WpGraphicImages::class,
-			Port\SentFiles::class     => Adapter\PhpSentFiles::class,
-			Port\GraphicOwners::class => Adapter\WooGraphicOwners::class,
-			Port\GraphicOrders::class => Adapter\WooGraphicOrders::class,
-			Port\GraphicTerms::class  => Adapter\OptionGraphicTerms::class,
-			Port\GraphicDecks::class  => Adapter\WooGraphicDecks::class,
-			Port\PlacedArts::class    => Adapter\WooPlacedArts::class,
+			Port\GraphicStore::class   => Adapter\PostGraphics::class,
+			Port\GraphicFiles::class   => Adapter\GraphicFolder::class,
+			Port\GraphicImages::class  => Adapter\WpGraphicImages::class,
+			Port\SentFiles::class      => Adapter\PhpSentFiles::class,
+			Port\GraphicOwners::class  => Adapter\WooGraphicOwners::class,
+			Port\GraphicOrders::class  => Adapter\WooGraphicOrders::class,
+			Port\GraphicTerms::class   => Adapter\OptionGraphicTerms::class,
+			Port\GraphicDecks::class   => Adapter\WooGraphicDecks::class,
+			Port\PlacedArts::class     => Adapter\WooPlacedArts::class,
+			Port\PrintTerms::class     => Adapter\OptionPrintTerms::class,
+			Port\GraphicHolds::class   => Adapter\PostGraphicHolds::class,
+			Port\GraphicReviews::class => Adapter\WooGraphicReviews::class,
+			Port\PrintImages::class    => Adapter\WpPrintImages::class,
 		);
 	}
 
@@ -73,6 +78,12 @@ final class GraphicWiring {
 			Cart\GraphicCartHooks::class       => array( Scope::Everywhere ),
 			// The editor's plain form is sent to the builder's page (A2).
 			Front\GraphicForm::class           => array( Scope::Storefront ),
+			// A deck's order line keeps its graphic, by the classic checkout and the Store API's (A3).
+			Order\GraphicOrderHooks::class     => array( Scope::Everywhere ),
+			// Staff review a graphic on the order screen and through admin-post.php (A3).
+			Order\GraphicReviewHooks::class    => array( Scope::Admin ),
+			// The print file's job runs wherever the queue does (A3).
+			Order\PrintFileHooks::class        => array( Scope::Everywhere ),
 		);
 	}
 }
