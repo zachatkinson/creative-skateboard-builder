@@ -27,20 +27,88 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class ReviewWords {
 
 	/**
-	 * The reasons staff choose from: the shop's own, or the plugin's three.
+	 * The plugin's own reasons, as kept on a refused line: in English, so each reader puts them in its own language
+	 * (`told()`, A4's audit, F4, D-2694).
+	 */
+	private const string OWN_ART  = 'The graphic uses art you don\'t own or have permission to print.';
+	private const string SOFT     = 'The graphic is too low in resolution to print well on the deck.';
+	private const string NOT_OURS = 'The graphic shows something the shop doesn\'t print.';
+
+	/**
+	 * The reasons staff choose from, as a refused line keeps them: the shop's own, in its own words, or the plugin's
+	 * three, in English (D-2694).
 	 *
 	 * @since 1.10.0
 	 *
 	 * @param PrintSettings $settings The shop's printing settings.
 	 * @return list<string>
 	 */
-	public static function reasons( PrintSettings $settings ): array {
+	public static function kept( PrintSettings $settings ): array {
 		$own = $settings->reasons();
-		return array() !== $own ? $own : array(
-			__( 'The graphic uses art you don\'t own or have permission to print.', 'creative-skateboard-builder' ),
-			__( 'The graphic is too low in resolution to print well on the deck.', 'creative-skateboard-builder' ),
-			__( 'The graphic shows something the shop doesn\'t print.', 'creative-skateboard-builder' ),
-		);
+		return array() !== $own ? $own : array( self::OWN_ART, self::SOFT, self::NOT_OURS );
+	}
+
+	/**
+	 * A reason as kept, in the language of the request or the email that shows it: the plugin's own translated, the
+	 * shop's own as the shop wrote it (D-2694).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param string $kept The reason as kept.
+	 */
+	public static function told( string $kept ): string {
+		return match ( $kept ) {
+			self::OWN_ART  => __( 'The graphic uses art you don\'t own or have permission to print.', 'creative-skateboard-builder' ),
+			self::SOFT     => __( 'The graphic is too low in resolution to print well on the deck.', 'creative-skateboard-builder' ),
+			self::NOT_OURS => __( 'The graphic shows something the shop doesn\'t print.', 'creative-skateboard-builder' ),
+			default        => $kept,
+		};
+	}
+
+	/**
+	 * The reasons staff choose from, in their language, each by the key the form sends: a hash of the reason as kept, so
+	 * a form drawn before the shop changed its reasons sends one that no longer matches, and is refused (A4's audit, F9,
+	 * D-2694).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param PrintSettings $settings The shop's printing settings.
+	 * @return array<string, string>
+	 */
+	public static function reasons( PrintSettings $settings ): array {
+		$reasons = array();
+		foreach ( self::kept( $settings ) as $kept ) {
+			$reasons[ self::key( $kept ) ] = self::told( $kept );
+		}
+		return $reasons;
+	}
+
+	/**
+	 * The reason as kept that a form's key names, or empty where none does now.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param PrintSettings $settings The shop's printing settings.
+	 * @param string        $key      The key sent.
+	 */
+	public static function chosen( PrintSettings $settings, string $key ): string {
+		foreach ( self::kept( $settings ) as $kept ) {
+			if ( self::key( $kept ) === $key ) {
+				return $kept;
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * The key a form sends for a reason: 16 hex digits of its SHA-256.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param string $kept The reason as kept.
+	 */
+	public static function key( string $kept ): string {
+		return substr( hash( 'sha256', $kept ), 0, 16 );
 	}
 
 	/**
@@ -48,13 +116,15 @@ final class ReviewWords {
 	 *
 	 * @since 1.10.0
 	 *
-	 * @param ReviewState $state The state.
+	 * @param ReviewState $state    The state.
+	 * @param bool        $refunded Whether a refusal refunded the deck (D-2692).
 	 */
-	public static function state( ReviewState $state ): string {
-		return match ( $state ) {
-			ReviewState::Pending  => __( 'Waiting for approval. Nothing prints until you approve it.', 'creative-skateboard-builder' ),
-			ReviewState::Approved => __( 'Approved for print.', 'creative-skateboard-builder' ),
-			ReviewState::Refused  => __( 'Refused, and the deck refunded.', 'creative-skateboard-builder' ),
+	public static function state( ReviewState $state, bool $refunded = true ): string {
+		return match ( true ) {
+			ReviewState::Pending === $state  => __( 'Waiting for approval. Nothing prints until you approve it.', 'creative-skateboard-builder' ),
+			ReviewState::Approved === $state => __( 'Approved for print.', 'creative-skateboard-builder' ),
+			$refunded                        => __( 'Refused, and the deck refunded.', 'creative-skateboard-builder' ),
+			default                          => __( 'Refused. Nothing was refunded, as the order isn\'t paid.', 'creative-skateboard-builder' ),
 		};
 	}
 
@@ -72,6 +142,8 @@ final class ReviewWords {
 			ReviewRefusal::NotApproved => __( 'Approve the graphic before its print file is made.', 'creative-skateboard-builder' ),
 			ReviewRefusal::NoReason    => __( 'Choose a reason to refuse the graphic.', 'creative-skateboard-builder' ),
 			ReviewRefusal::NotRefunded => __( 'WooCommerce couldn\'t refund the deck, so the graphic is still waiting. Check the order\'s notes, then try again.', 'creative-skateboard-builder' ),
+			ReviewRefusal::Busy        => __( 'This graphic is being refused in another window. Reload the order in a moment to see how it went.', 'creative-skateboard-builder' ),
+			ReviewRefusal::Ended       => __( 'This order is cancelled, failed or refunded, so its graphic isn\'t printed.', 'creative-skateboard-builder' ),
 		};
 	}
 
@@ -93,11 +165,35 @@ final class ReviewWords {
 	 * @since 1.10.0
 	 *
 	 * @param string $deck   The deck's name.
-	 * @param string $reason Why.
+	 * @param string $reason   Why, as told in the note's or the email's language.
+	 * @param bool   $refunded Whether the deck was refunded: not on an order not paid (D-2692).
 	 */
-	public static function refusedNote( string $deck, string $reason ): string {
+	public static function refusedNote( string $deck, string $reason, bool $refunded = true ): string {
+		if ( ! $refunded ) {
+			/* translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence. */
+			return sprintf( __( 'The shop can\'t print your own graphic on %1$s. Nothing was taken for the deck, so there is nothing to refund. %2$s', 'creative-skateboard-builder' ), $deck, $reason );
+		}
 		/* translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence. */
 		return sprintf( __( 'The shop can\'t print your own graphic on %1$s, and has refunded the deck. %2$s', 'creative-skateboard-builder' ), $deck, $reason );
+	}
+
+	/**
+	 * The order's note for staff where a refusal refunded nothing, as the order isn't paid (D-2692).
+	 *
+	 * @since 1.10.0
+	 */
+	public static function unpaid(): string {
+		return __( 'Nothing was refunded, as the order isn\'t paid. Take the deck off the order before it is paid.', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * The order's note for staff where WooCommerce didn't refund the deck (D-2693).
+	 *
+	 * @since 1.10.0
+	 */
+	public static function notRefunded(): string {
+		/* translators: %s: what WooCommerce or the payment method said, which may be empty. */
+		return __( 'WooCommerce couldn\'t refund the deck, so the graphic is still waiting. It said: %s', 'creative-skateboard-builder' );
 	}
 
 	/**

@@ -1501,6 +1501,14 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2685 · Each order line has a print file of its own, and every path that deletes a graphic finds its print files · 2026-12-09](#d-2685--each-order-line-has-a-print-file-of-its-own-and-every-path-that-deletes-a-graphic-finds-its-print-files--2026-12-09)
 - [D-2686 · ImageMagick draws the print file under its own limits, which the host sets · 2026-12-09](#d-2686--imagemagick-draws-the-print-file-under-its-own-limits-which-the-host-sets--2026-12-09)
 - [D-2687 · The approved email says no lead time where the shop's decks add none, and counts in the language's figures · 2026-12-09](#d-2687--the-approved-email-says-no-lead-time-where-the-shops-decks-add-none-and-counts-in-the-languages-figures--2026-12-09)
+- [D-2688 · A print file whose graphic, resized, passes the most pixels is refused · 2026-12-09](#d-2688--a-print-file-whose-graphic-resized-passes-the-most-pixels-is-refused--2026-12-09)
+- [D-2689 · A graphic is kept the unordered days from its last order's release, not from its first · 2026-12-09](#d-2689--a-graphic-is-kept-the-unordered-days-from-its-last-orders-release-not-from-its-first--2026-12-09)
+- [D-2690 · An order that ended where the plugin never heard lets its graphic go · 2026-12-09](#d-2690--an-order-that-ended-where-the-plugin-never-heard-lets-its-graphic-go--2026-12-09)
+- [D-2691 · A refusal holds its line while it refunds, so a second refuses nothing more · 2026-12-09](#d-2691--a-refusal-holds-its-line-while-it-refunds-so-a-second-refuses-nothing-more--2026-12-09)
+- [D-2692 · A refusal refunds only a paid order, and a graphic on an ended order is not approved · 2026-12-09](#d-2692--a-refusal-refunds-only-a-paid-order-and-a-graphic-on-an-ended-order-is-not-approved--2026-12-09)
+- [D-2693 · What WooCommerce said of a refund it did not make is noted for staff · 2026-12-09](#d-2693--what-woocommerce-said-of-a-refund-it-did-not-make-is-noted-for-staff--2026-12-09)
+- [D-2694 · A refusal's reason is chosen by a key and kept as the shop wrote it, or in English, and each reader translates it · 2026-12-09](#d-2694--a-refusals-reason-is-chosen-by-a-key-and-kept-as-the-shop-wrote-it-or-in-english-and-each-reader-translates-it--2026-12-09)
+- [D-2695 · The review box's checks, notices and download, as A4's audit asked · 2026-12-09](#d-2695--the-review-boxs-checks-notices-and-download-as-a4s-audit-asked--2026-12-09)
 
 ## The decisions
 
@@ -22661,5 +22669,92 @@ Nothing shipped names print files the old way: 1.9.0 made none.
 **Decision.** `GraphicEmailWords::lead()` is empty under a day, and the approved email leaves an empty line out. Both counts go through `number_format_i18n()` as `%s`; the French entries move with them.
 
 **Tests.** `GraphicEmailWordsTest::test_the_lines_count_days_and_graphics`. Red: "Failed asserting that two strings are identical", `'It adds 0 days to your order's lead time.'`, at GraphicEmailWordsTest.php:61. Break, the guard taken out: the same line fails. It does not cover the email's sending, which `GraphicEmailsTest` covers.
+
+**Status:** Accepted.
+
+### D-2688 · A print file whose graphic, resized, passes the most pixels is refused · 2026-12-09
+
+**Context.** A4's whole-module audit, A-3. `PrintLayout::of()` refused a print sheet over `PrintLayout::MOST` (120 megapixels), but not the graphic resized onto it: a small sheet at 600 DPI with a graphic placed far past the deck's edges could ask the editor for a resized image many times the cap, which no host's memory holds.
+
+**Decision.** `PrintLayout::of()` returns null where the graphic's resized width times height is over `MOST`, as for the sheet. The print job then fails as for any file too large, and staff see why.
+
+**Tests.** `PrintLayoutTest::test_a_graphic_resized_past_the_most_pixels_is_refused`. Red: "Failed asserting that an object is null" at PrintLayoutTest.php:74. Break (the check removed): red at :74 again.
+
+**Status:** Accepted.
+
+### D-2689 · A graphic is kept the unordered days from its last order's release, not from its first · 2026-12-09
+
+**Context.** A4's whole-module audit, A-4. `GraphicKept::endsAt()` counted the unordered days from the first release where two orders held one graphic: an order let go after another was completed cut the graphic's time short, and the day's sweep could delete it while the last order was days old.
+
+**Decision.** `PostGraphicHolds::release()` stamps the release's time on every release, and `GraphicKept::endsAt()` is the later of the ordered end and the last release (or the upload) plus the unordered days.
+
+**Tests.** `GraphicKeptTest` (red at GraphicKeptTest.php:103) and `GraphicReleaseTest::test_an_order_let_go_after_another_was_completed_keeps_it_the_unordered_days_from_then` (red at GraphicReleaseTest.php:138). Break (`return $finished ?? $unheld;`): red at GraphicKeptTest.php:103.
+
+**Status:** Accepted.
+
+### D-2690 · An order that ended where the plugin never heard lets its graphic go · 2026-12-09
+
+**Context.** A4's whole-module audit, A-5. A graphic is let go when its order is cancelled, failed or refunded, on WooCommerce's status hooks. An order changed where no hook runs (a direct status write, an import, another plugin's bulk tool) kept its graphic held for good.
+
+**Decision.** A new port, `GraphicOrderEnds::ended()`, lists which held orders are cancelled, failed or refunded, with their last change; `WooGraphicOrders` answers it through `wc_get_orders()`. `GraphicPurge` asks it through `EndedOrders::of()`, an instanceof helper, as `GraphicOrders` shipped in 1.9.0 and gains no member (D-1351), and treats each such order as released at its last change.
+
+**Tests.** `GraphicPurgeTest::test_an_order_that_ended_unseen_lets_its_graphic_go_from_its_last_change` (red and break at GraphicPurgeTest.php:100) and `GraphicReleaseTest::test_an_order_that_ended_where_the_plugin_never_heard_lets_its_graphic_go` (red at GraphicReleaseTest.php:149).
+
+**Status:** Accepted.
+
+### D-2691 · A refusal holds its line while it refunds, so a second refuses nothing more · 2026-12-09
+
+**Context.** A4's whole-module audit, F2. Two Refuse and refund the deck requests on one line, a double click or two windows, both read the review as pending before either saved it, and both refunded: the deck paid back twice.
+
+**Decision.** `GraphicApproval::refuse()` takes a lock on the line before it reads the review: `GraphicReviews::lock()`, in `WooGraphicReviews` an `add_option()` of `cbuild_refusing_<order>_<line>`, atomic in MySQL by the options table's unique name, unlocked in a `finally`. A lock older than five minutes, from a request that died, is taken over. A second request while the first holds it is refused with `cbuild_graphic_review_busy`; after, it finds the line decided. The option begins with `cbuild_`, so uninstall removes any left behind.
+
+**Tests.** `GraphicApprovalTest::test_a_refusal_already_under_way_on_the_line_refunds_nothing_more` (unit) and `GraphicReviewTest::test_a_second_refusal_while_the_first_refunds_refunds_nothing`, which refuses again from inside `woocommerce_create_refund` (wc-order-functions.php:685). Red: "Failed asserting that two strings are identical" at GraphicReviewTest.php:330, one refund too many. Breaks: the service's lock check off, red at GraphicApprovalTest.php:135; the adapter's lock always taken, red at GraphicReviewTest.php:331.
+
+**Status:** Accepted.
+
+### D-2692 · A refusal refunds only a paid order, and a graphic on an ended order is not approved · 2026-12-09
+
+**Context.** A4's whole-module audit, F3. A refusal on an order not yet paid (on hold for a cheque or a bank transfer) made a WooCommerce refund of money never taken, and told the shopper the deck was refunded. Approving a graphic on a cancelled, failed or refunded order made a print file for an order that will never ship.
+
+**Decision.** `GraphicApproval::refuse()` asks `GraphicReviews::paid()` (`WC_Order::is_paid()`) and refunds only a paid order. The review keeps `refunded`, true where it was (and where a review stored before 1.10.0 says nothing). The note, the email and the box say nothing was refunded where nothing was, and the order note tells staff to take the deck off the order before it is paid. `approve()` refuses an ended order (`GraphicReviews::ended()`) with `cbuild_graphic_review_ended`.
+
+**Tests.** `ReviewTest`, `GraphicApprovalTest::test_a_refusal_on_an_order_not_paid_refunds_nothing` and `::test_an_order_that_ended_is_not_approved_for_print`, `GraphicReviewTest::test_a_refusal_on_an_order_not_paid_refunds_nothing_and_says_so` (red at GraphicReviewTest.php:346) and `::test_a_cancelled_orders_graphic_is_not_approved_for_print` (red at :362). Breaks: `$paid = true`, red at GraphicApprovalTest.php:148; the ended check off, red at :157.
+
+**Status:** Accepted.
+
+### D-2693 · What WooCommerce said of a refund it did not make is noted for staff · 2026-12-09
+
+**Context.** A4's whole-module audit, F5. A refund WooCommerce refused left the graphic waiting and told staff to look in the order's notes, which said nothing of why.
+
+**Decision.** `GraphicReviews::refund()` returns null once refunded, or WooCommerce's message; `GraphicApproval` notes it for staff, in their words (`ReviewWords::notRefunded()`), before it returns `NotRefunded`.
+
+**Tests.** `GraphicApprovalTest` (the note's assertion) and `GraphicReviewTest::test_what_woocommerce_said_of_a_refund_it_did_not_make_is_noted_for_staff` (red at GraphicReviewTest.php:417). Break (the note removed): red at GraphicApprovalTest.php:124.
+
+**Status:** Accepted.
+
+### D-2694 · A refusal's reason is chosen by a key and kept as the shop wrote it, or in English, and each reader translates it · 2026-12-09
+
+**Context.** A4's whole-module audit, F4 and F9. The reason was posted as its place in the list, and kept as staff read it: in French for staff in French, so a shop in English emailed the shopper in French. And a form drawn before the shop changed its reasons sent a place that now named another reason.
+
+**Decision.** `ReviewWords::kept()` lists the reasons as kept: the shop's own words, or the plugin's own in English. The form sends each one's key, the first 16 hex digits of its SHA-256 (`ReviewWords::key()`), and `ReviewWords::chosen()` finds it, or nothing, which is refused as no reason. `ReviewWords::told()` puts a plugin reason in the reader's language: the box in the staff member's, the email in the one WooCommerce switched to. `cbuild_graphic_refused` passes the reason as kept.
+
+**Tests.** `ReviewWordsTest`, `GraphicReviewTest::test_the_plugins_reason_is_kept_in_english_and_told_in_each_readers_language` (red at GraphicReviewTest.php:380) and `::test_a_reason_from_a_form_drawn_before_the_shop_changed_its_reasons_is_refused`.
+
+**Status:** Accepted.
+
+### D-2695 · The review box's checks, notices and download, as A4's audit asked · 2026-12-09
+
+**Context.** A4's whole-module audit, F6, F8, F10, F11, F12, F13 and F15.
+
+**Decision.**
+
+- **F8.** The decisions, the download and the box ask `edit_shop_order` for the order as well as `edit_shop_orders`, so a plugin that gives staff some orders alone is heard.
+- **F10.** The notices say the shopper is emailed only where that email is on, and say nothing was refunded where the order wasn't paid (`refuse_unpaid`).
+- **F11.** Each line's Approve, Refuse and Download controls are named with the deck's heading (`aria-labelledby`), and the redirect names the notice (`GraphicReviewBox::SAID_ID`), which takes focus (`tabindex="-1"`) in place of a `role="status"` present at load, which says nothing.
+- **F12.** The proof draws the display copy (`size=view`, `GraphicShown::address()`), not the original of up to 30 megapixels; Open the original still links it.
+- **F13.** The download's headers come from `PrintDownload::headers()`, the type by `PrintFile::ENDINGS`; `GraphicReviewActions::SAID` is `GraphicView::SAID`.
+- **F6 and F15.** Tests of the download's refusals and of the shopper's two emails turned off.
+
+**Tests.** `PrintDownloadTest`, `GraphicEmailsTest::test_the_shoppers_two_emails_turned_off_are_not_sent`, and in `GraphicReviewTest`: `::test_the_print_file_goes_to_staff_who_may_edit_the_order_alone_with_its_lines_own_nonce` (red at :434), `::test_the_notices_say_the_shopper_is_emailed_only_where_the_email_is_sent` (red at :445), `::test_each_lines_buttons_are_named_by_its_deck_and_the_notice_takes_focus` (red at :460) and `::test_the_proof_draws_the_display_copy_and_links_the_original` (red at :459). Break (the per-order capability off): red at GraphicReviewTest.php:434.
 
 **Status:** Accepted.

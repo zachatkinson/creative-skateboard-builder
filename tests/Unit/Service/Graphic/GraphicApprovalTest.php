@@ -36,6 +36,8 @@ final class GraphicApprovalTest extends TestCase {
 
 	private const BY_HAND = 'Pay it back by hand.';
 
+	private const FAILED = 'Not refunded: %s';
+
 	private InMemoryGraphicReviews $reviews;
 
 	private FakeQueue $queue;
@@ -61,10 +63,11 @@ final class GraphicApprovalTest extends TestCase {
 		self::assertNull( $this->approval->approve( self::ORDER, self::ITEM, 3 ) );
 		self::assertSame(
 			array(
-				'state'  => 'approved',
-				'reason' => '',
-				'by'     => 3,
-				'at'     => '2027-01-15 08:00:00',
+				'state'    => 'approved',
+				'reason'   => '',
+				'by'       => 3,
+				'at'       => '2027-01-15 08:00:00',
+				'refunded' => true,
 			),
 			$this->review()->toArray()
 		);
@@ -81,20 +84,20 @@ final class GraphicApprovalTest extends TestCase {
 			$this->queue->distinct
 		);
 		self::assertSame( ReviewRefusal::Decided, $this->approval->approve( self::ORDER, self::ITEM, 3 ), 'once' );
-		self::assertSame( ReviewRefusal::Decided, $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 3, self::BY_HAND ) );
+		self::assertSame( ReviewRefusal::Decided, $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 3, self::BY_HAND, self::FAILED ) );
 		self::assertSame( array(), $this->reviews->refunds );
 	}
 
 	public function test_a_line_the_order_has_not_is_missing(): void {
 		self::assertSame( ReviewRefusal::Missing, $this->approval->approve( self::ORDER, 8, 3 ) );
 		self::assertSame( ReviewRefusal::Missing, $this->approval->approve( 41, self::ITEM, 3 ) );
-		self::assertSame( ReviewRefusal::Missing, $this->approval->refuse( self::ORDER, 8, self::REASONS[0], self::REASONS, 3, self::BY_HAND ) );
+		self::assertSame( ReviewRefusal::Missing, $this->approval->refuse( self::ORDER, 8, self::REASONS[0], self::REASONS, 3, self::BY_HAND, self::FAILED ) );
 		self::assertSame( ReviewRefusal::Missing, $this->approval->again( self::ORDER, 8 ) );
 		self::assertSame( array(), $this->queue->distinct );
 	}
 
 	public function test_refusal_refunds_the_line_then_keeps_the_reason(): void {
-		self::assertNull( $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[1], self::REASONS, 4, self::BY_HAND ) );
+		self::assertNull( $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[1], self::REASONS, 4, self::BY_HAND, self::FAILED ) );
 		self::assertSame( array( array( self::ORDER, self::ITEM, self::REASONS[1], self::BY_HAND ) ), $this->reviews->refunds, 'with the note for staff where it goes by hand' );
 		self::assertSame( ReviewState::Refused, $this->review()->state );
 		self::assertSame( self::REASONS[1], $this->review()->reason );
@@ -107,7 +110,7 @@ final class GraphicApprovalTest extends TestCase {
 
 	public function test_a_refusal_needs_one_of_the_shops_reasons(): void {
 		foreach ( array( '', 'Another reason', 'it is too soft.' ) as $reason ) {
-			self::assertSame( ReviewRefusal::NoReason, $this->approval->refuse( self::ORDER, self::ITEM, $reason, self::REASONS, 4, self::BY_HAND ) );
+			self::assertSame( ReviewRefusal::NoReason, $this->approval->refuse( self::ORDER, self::ITEM, $reason, self::REASONS, 4, self::BY_HAND, self::FAILED ) );
 		}
 		self::assertSame( array(), $this->reviews->refunds );
 		self::assertFalse( $this->review()->decided() );
@@ -116,11 +119,45 @@ final class GraphicApprovalTest extends TestCase {
 
 	public function test_a_line_woocommerce_does_not_refund_stays_waiting(): void {
 		$this->reviews->refunding = false;
-		self::assertSame( ReviewRefusal::NotRefunded, $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 4, self::BY_HAND ) );
+		self::assertSame( ReviewRefusal::NotRefunded, $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 4, self::BY_HAND, self::FAILED ) );
+		// A4's audit, F5 (D-2693): what the gateway said is noted for staff, as the refusal's words send them there.
+		self::assertSame( array( array( self::ORDER, 'Not refunded: The gateway refused.', false ) ), $this->reviews->notes );
+		self::assertSame( array(), $this->reviews->locked, 'the line let go' );
 		self::assertFalse( $this->review()->decided() );
 		self::assertSame( array(), $this->holds->calls, 'still held while it waits' );
 		$this->reviews->refunding = true;
-		self::assertNull( $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 4, self::BY_HAND ), 'and may be refused again' );
+		self::assertNull( $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 4, self::BY_HAND, self::FAILED ), 'and may be refused again' );
+	}
+
+	public function test_a_refusal_already_under_way_on_the_line_refunds_nothing_more(): void {
+		// A4's audit, F2 (D-2691): a second request while the first refunds, as a double click sends.
+		$this->reviews->locked[ self::ORDER . ':' . self::ITEM ] = true;
+		self::assertSame( ReviewRefusal::Busy, $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 4, self::BY_HAND, self::FAILED ) );
+		self::assertSame( array(), $this->reviews->refunds );
+		self::assertFalse( $this->review()->decided() );
+		unset( $this->reviews->locked[ self::ORDER . ':' . self::ITEM ] );
+		self::assertNull( $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 4, self::BY_HAND, self::FAILED ) );
+		self::assertSame( array(), $this->reviews->locked, 'let go after' );
+		self::assertSame( array( 'lock', 'lock', 'unlock' ), $this->reviews->locks, 'the busy one let nothing go' );
+	}
+
+	public function test_a_refusal_on_an_order_not_paid_refunds_nothing(): void {
+		// A4's audit, F3 (D-2692): nothing was taken, so nothing is refunded; the refusal is kept and says so.
+		$this->reviews->paid = false;
+		self::assertNull( $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 4, self::BY_HAND, self::FAILED ) );
+		self::assertSame( array(), $this->reviews->refunds );
+		self::assertSame( ReviewState::Refused, $this->review()->state );
+		self::assertFalse( $this->review()->refunded );
+		self::assertCount( 1, $this->holds->calls, 'let go as any refusal' );
+	}
+
+	public function test_an_order_that_ended_is_not_approved_for_print(): void {
+		// A4's audit, F3 (D-2692): a cancelled, failed or refunded order let go of its graphic; nothing prints.
+		$this->reviews->ended = true;
+		self::assertSame( ReviewRefusal::Ended, $this->approval->approve( self::ORDER, self::ITEM, 3 ) );
+		self::assertSame( array(), $this->queue->distinct );
+		self::assertFalse( $this->review()->decided() );
+		self::assertSame( array( 'cbuild_graphic_review_busy', 'cbuild_graphic_review_ended' ), array( ReviewRefusal::Busy->value, ReviewRefusal::Ended->value ) );
 	}
 
 	public function test_an_approved_lines_print_file_may_be_made_again_and_a_waiting_ones_not(): void {

@@ -40,4 +40,14 @@ enum ReviewRefusal: string {
 	 * WooCommerce did not refund the line, so it stays waiting.
 	 */
 	case NotRefunded = 'cbuild_graphic_review_not_refunded';
+
+	/**
+	 * A refusal of the line is under way in another request, as a double click sends (D-2691).
+	 */
+	case Busy = 'cbuild_graphic_review_busy';
+
+	/**
+	 * The order ended, cancelled, failed or refunded, so nothing prints (D-2692).
+	 */
+	case Ended = 'cbuild_graphic_review_ended';
 }
