@@ -1,0 +1,226 @@
+<?php
+/**
+ * The editor's view of a placed graphic, field by field, as its template binds it.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front\BuilderView;
+
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\DeckSize;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PlacedArt;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtView;
+use CreativeBranding\SkateboardBuilder\Service\PlacedGraphic;
+use CreativeBranding\SkateboardBuilder\Support\LayerPlace;
+use CreativeBranding\SkateboardBuilder\Words\ArtWords;
+use DateTimeImmutable;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Spec: The editor (A2). The deck, 8.25 by 32 in, seen nose up in micrometres round its middle, in a frame of its bleed
+ * and half an inch each way; a 1 by 4 graphic 8 in wide, turned a quarter, so it crosses both rails of the safe area;
+ * two truck holes, neither on the deck's diagonal, so across and along can't be mistaken for each other.
+ */
+final class ArtViewTest extends TestCase {
+
+	private const TOKEN = 'abcdefabcdefabcdefabcdefabcdef12';
+
+	/**
+	 * The frame: the bleed, 215900 by 819150, and 12700 each way.
+	 */
+	private const FRAME = array( 241300, 844550 );
+
+	public function test_a_placed_graphic_gives_the_editor_every_field_its_template_binds(): void {
+		$holes  = array( array( -21000, 160000 ), array( 21000, -150000 ) );
+		$placed = $this->placed( new DeckSize( 209550, 812800, $holes ), new Placement( 1000, -2000, 203200, 90 ) );
+		$view   = ArtView::of( $placed );
+		self::assertSame(
+			array(
+				'shown'      => true,
+				'kit'        => 7,
+				'deck'       => 101,
+				'token'      => self::TOKEN,
+				'src'        => 'https://shop.test/wp-json/cbuild/v1/graphics/' . self::TOKEN . '?size=view&_wpnonce=nonce-wp_rest',
+				'at'         => '1000,-2000,203200,90',
+				'place'      => array(
+					'x'      => 1000,
+					'y'      => -2000,
+					'width'  => 203200,
+					'height' => 812800,
+					'turn'   => 90,
+				),
+				'pixels'     => array(
+					'width'  => 2400,
+					'height' => 9600,
+				),
+				'dpi'        => 300,
+				'band'       => 'sharp',
+				'orderable'  => true,
+				'resolution' => ArtWords::resolution( $placed->placed ),
+				'edges'      => array( 'left', 'right' ),
+				'safe'       => ArtWords::safe( $placed->placed ),
+				'box'        => '-120650 -422275 241300 844550',
+				'image'      => array(
+					'x'         => -101600,
+					'y'         => -406400,
+					'width'     => 203200,
+					'height'    => 812800,
+					'transform' => 'translate(1000 -2000) rotate(90)',
+				),
+				'styles'     => array(
+					'frame'   => 'aspect-ratio:241300/844550;inline-size:calc(var(--cbuild-graphic-room,70vh)*241300/844550)',
+					// The graphic's box, -100600 across and -408400 along from the middle, from the frame's corner.
+					'outside' => LayerPlace::of( 20050, 13875, 203200, 812800, ...self::FRAME ) . ';rotate:90deg',
+					'bleed'   => LayerPlace::of( 12700, 12700, 215900, 819150, ...self::FRAME ) . ';border-radius:50%/13.1783%',
+					'art'     => LayerPlace::of( 7350, 1175, 203200, 812800, 215900, 819150 ) . ';rotate:90deg',
+					'cut'     => LayerPlace::of( 15875, 15875, 209550, 812800, ...self::FRAME ) . ';border-radius:50%/12.8906%',
+					'safe'    => LayerPlace::of( 22225, 22225, 196850, 800100, ...self::FRAME ) . ';border-radius:50%/12.3016%',
+					'deck'    => LayerPlace::of( 4175, -2000, 203200, 812800, 209550, 812800 ) . ';rotate:90deg',
+					'shape'   => 'aspect-ratio:209550/812800;border-radius:50%/12.8906%',
+					'holes'   => array(
+						array(
+							'key'   => 0,
+							'style' => LayerPlace::of( 99650, 582275, 0, 0, ...self::FRAME ),
+						),
+						array(
+							'key'   => 1,
+							'style' => LayerPlace::of( 141650, 272275, 0, 0, ...self::FRAME ),
+						),
+					),
+				),
+				'guides'     => array(
+					'cut'   => array(
+						'x'      => -104775,
+						'y'      => -406400,
+						'width'  => 209550,
+						'height' => 812800,
+						'rx'     => 104775,
+					),
+					'bleed' => array(
+						'x'      => -107950,
+						'y'      => -409575,
+						'width'  => 215900,
+						'height' => 819150,
+						'rx'     => 107950,
+					),
+					'safe'  => array(
+						'x'      => -98425,
+						'y'      => -400050,
+						'width'  => 196850,
+						'height' => 800100,
+						'rx'     => 98425,
+					),
+					'holes' => array(
+						array(
+							'key' => 0,
+							'cx'  => -21000,
+							'cy'  => 160000,
+						),
+						array(
+							'key' => 1,
+							'cx'  => 21000,
+							'cy'  => -150000,
+						),
+					),
+				),
+			),
+			$view
+		);
+		self::assertSame( 'left', $view['edges'][0], 'the safe area\'s edges as their codes, not the cases' );
+		self::assertNotSame( '', $view['resolution'] );
+		self::assertNotSame( '', $view['safe'] );
+	}
+
+	// A frame or an outline with no size is drawn against one of a micrometre, and its ends' share of nought, so a deck
+	// whose size the scene doesn't know yet draws its graphic and guides rather than dividing by nought.
+	public function test_a_deck_with_no_size_draws_without_dividing_by_nought(): void {
+		$styles = ArtView::of( $this->placed( new DeckSize( 0, 0, array() ), new Placement( 0, 0, 6350, 0 ) ) )['styles'];
+		// The graphic, 6350 by 25400, on the deck's own box of nought by nought, measured against one by one.
+		self::assertSame( LayerPlace::of( -3175, -12700, 6350, 25400, 1, 1 ) . ';rotate:0deg', $styles['deck'] );
+		self::assertSame( 'aspect-ratio:0/0;border-radius:50%/0%', $styles['shape'] );
+		self::assertSame( LayerPlace::of( 15875, 15875, 0, 0, 31750, 31750 ) . ';border-radius:50%/0%', $styles['cut'] );
+		// The safe area of a deck with no size is the margins' inside out, 12700 short each way: its ends' share is of one.
+		self::assertSame( LayerPlace::of( 22225, 22225, -12700, -12700, 31750, 31750 ) . ';border-radius:50%/-635000%', $styles['safe'] );
+	}
+
+	public function test_with_nothing_placed_the_editor_binds_the_same_fields_empty(): void {
+		$rect = array(
+			'x'      => 0,
+			'y'      => 0,
+			'width'  => 0,
+			'height' => 0,
+			'rx'     => 0,
+		);
+		self::assertSame(
+			array(
+				'shown'      => false,
+				'kit'        => 0,
+				'deck'       => 0,
+				'token'      => '',
+				'src'        => '',
+				'at'         => '',
+				'place'      => array(
+					'x'      => 0,
+					'y'      => 0,
+					'width'  => 0,
+					'height' => 0,
+					'turn'   => 0,
+				),
+				'pixels'     => array(
+					'width'  => 0,
+					'height' => 0,
+				),
+				'dpi'        => 0,
+				'band'       => '',
+				'orderable'  => false,
+				'resolution' => '',
+				'edges'      => array(),
+				'safe'       => '',
+				'box'        => '0 0 0 0',
+				'image'      => array(
+					'x'         => 0,
+					'y'         => 0,
+					'width'     => 0,
+					'height'    => 0,
+					'transform' => '',
+				),
+				'styles'     => array(
+					'frame'   => '',
+					'outside' => '',
+					'bleed'   => '',
+					'art'     => '',
+					'cut'     => '',
+					'safe'    => '',
+					'deck'    => '',
+					'shape'   => '',
+					'holes'   => array(),
+				),
+				'guides'     => array(
+					'cut'   => $rect,
+					'bleed' => $rect,
+					'safe'  => $rect,
+					'holes' => array(),
+				),
+			),
+			ArtView::none()
+		);
+	}
+
+	/**
+	 * A 1 by 4 graphic placed on a deck, as the server checks it.
+	 *
+	 * @param DeckSize  $deck The deck.
+	 * @param Placement $sent Where the shopper put it.
+	 */
+	private function placed( DeckSize $deck, Placement $sent ): PlacedGraphic {
+		$graphic = new Graphic( self::TOKEN, GraphicOwner::signedIn( 1 )->key, GraphicType::Png, 2400, 9600, 5, new DateTimeImmutable( '@1800000000' ), 0 );
+		return new PlacedGraphic( 7, 101, $graphic, $deck, PlacedArt::check( $deck, new ArtSize( 2400, 9600 ), $sent ) );
+	}
+}
