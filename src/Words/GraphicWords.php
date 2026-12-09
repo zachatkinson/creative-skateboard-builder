@@ -282,12 +282,14 @@ final class GraphicWords {
 	 * The legend's bleed: how far past the cut line, through the length's pattern (audit #14, D-2232).
 	 *
 	 * @since 1.9.0
+	 *
+	 * @param int $reach How far past, in micrometres: the shop's bleed from 1.10.0 (D-2511), 1/8 in where not given.
 	 */
-	public static function bleed(): string {
+	public static function bleed( int $reach = DeckSize::BLEED ): string {
 		return sprintf(
 			/* translators: %s: a length, such as ⅛″. */
 			__( 'Dashed line: the bleed, %s past the cut line. Fill to it so no edge is left blank.', 'creative-skateboard-builder' ),
-			self::inches( DeckSize::BLEED )
+			self::inches( $reach )
 		);
 	}
 

@@ -84,9 +84,12 @@ final readonly class GraphicLine {
 	 * The deck, as the line keeps it: no holes, which the print file has no need of.
 	 *
 	 * @since 1.10.0
+	 *
+	 * @param int $reach How far the bleed reaches past the cut line, in micrometres: the shop's, for staff's proof
+	 *                   (D-2511); 1/8 in where not given.
 	 */
-	public function size(): DeckSize {
-		return new DeckSize( $this->width, $this->length, array() );
+	public function size( int $reach = DeckSize::BLEED ): DeckSize {
+		return new DeckSize( $this->width, $this->length, array(), $reach );
 	}
 
 	/**

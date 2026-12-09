@@ -102,6 +102,15 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		return $gateways;
 	}
 
+	// D-2511: staff's proof draws the shop's bleed, as the print file is made with it: at 1/4 in, the frame is 1/8 in
+	// wider and longer on each side than at the default 1/8 in.
+	public function test_the_proof_draws_the_shops_bleed(): void {
+		self::assertSame( 1, preg_match( '/aspect-ratio:(\d+)\/(\d+)/', $this->box(), $eighth ) );
+		update_option( 'cbuild_settings', array( 'graphic_print_bleed' => '0.25' ) + (array) get_option( 'cbuild_settings', array() ) );
+		self::assertSame( 1, preg_match( '/aspect-ratio:(\d+)\/(\d+)/', $this->box(), $quarter ) );
+		self::assertSame( array( 6350, 6350 ), array( (int) $quarter[1] - (int) $eighth[1], (int) $quarter[2] - (int) $eighth[2] ) );
+	}
+
 	public function test_the_box_shows_the_proof_and_the_forms_to_staff_on_an_order_with_a_graphic_alone(): void {
 		$box = $this->box();
 		self::assertStringContainsString( 'Waiting for approval. Nothing prints until you approve it.', $box );

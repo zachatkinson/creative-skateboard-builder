@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\DeckSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
@@ -19,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 use CreativeBranding\SkateboardBuilder\Front\OverflowedUpload;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Rest\BuildArguments;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
 use CreativeBranding\SkateboardBuilder\Rest\RestNamespace;
@@ -65,10 +67,12 @@ final class GraphicView {
 	 *
 	 * @since 1.9.0
 	 *
-	 * @param Closure(): ArtPlacing   $placing Places graphics on decks.
-	 * @param Closure(): GraphicTerms $terms   The shop's limits, for the words.
+	 * @param Closure(): ArtPlacing        $placing Places graphics on decks.
+	 * @param Closure(): GraphicTerms      $terms   The shop's limits, for the words.
+	 * @param (Closure(): PrintTerms)|null $printing From 1.10.0, the shop's printing settings, whose bleed the legend
+	 *                                      names (D-2511); none, 1/8 in.
 	 */
-	public function __construct( private Closure $placing, private Closure $terms ) {}
+	public function __construct( private Closure $placing, private Closure $terms, private ?Closure $printing = null ) {}
 
 	/**
 	 * The editor's part of the view.
@@ -90,7 +94,7 @@ final class GraphicView {
 		$said    = $shown ? self::said() : '';
 		// The limits the words name, without GD's room, which only the memory refusal names (PERF-5, D-2292).
 		$limits = $shown ? ( $this->terms )()->shown() : null;
-		$words  = self::words( $limits );
+		$words  = self::words( $limits, $shown && null !== $this->printing ? ( $this->printing )()->settings()->bleedMicrometres() : DeckSize::BLEED );
 		return array(
 			'shown'     => $shown,
 			'kit'       => $state->id,
@@ -160,9 +164,10 @@ final class GraphicView {
 	 * The editor's fixed words, from the shop's limits, or none where it is not shown and the limits are not read.
 	 *
 	 * @param UploadLimits|null $limits The shop's limits, where the editor is shown.
+	 * @param int               $bleed  The bleed the legend names, in micrometres (D-2511).
 	 * @return array{failed: string, unsaved: string, uploading: string, lead: string, accept: string, bleed: string, safe: string, removed: string}
 	 */
-	private static function words( ?UploadLimits $limits ): array {
+	private static function words( ?UploadLimits $limits, int $bleed ): array {
 		if ( null === $limits ) {
 			return array(
 				'failed'    => '',
@@ -185,7 +190,7 @@ final class GraphicView {
 			'lead'      => GraphicWords::lead( $limits ),
 			'accept'    => implode( ',', array_map( static fn( GraphicType $type ): string => $type->value, $limits->types ) ),
 			// The legend's bleed and safe area, their lengths through the inch's pattern (D-2232).
-			'bleed'     => GraphicWords::bleed(),
+			'bleed'     => GraphicWords::bleed( $bleed ),
 			'safe'      => GraphicWords::safe(),
 			// Said once as Remove graphic takes it off the deck, the file field focused (D-2226).
 			'removed'   => GraphicWords::removed(),

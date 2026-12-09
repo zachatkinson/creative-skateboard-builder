@@ -69,7 +69,7 @@ final class FrontWiring {
 			// The card's services are built on a page with a build in its address, when its head is printed.
 			ShareHooks::class      => static fn( Container $c ): object => new ShareHooks( $c->get( BuilderPlace::class ), $c->lazy( BuilderPage::class ), $c->lazy( ShareCard::class ) ),
 			// 1.9.0: the editor of a shopper's own graphic (Module A, A2), and its plain form.
-			GraphicView::class     => static fn( Container $c ): object => new GraphicView( $c->lazy( ArtPlacing::class ), $c->lazy( GraphicTerms::class ) ),
+			GraphicView::class     => static fn( Container $c ): object => new GraphicView( $c->lazy( ArtPlacing::class ), $c->lazy( GraphicTerms::class ), $c->lazy( PrintTerms::class ) ),
 			ProofView::class       => static fn( Container $c ): object => new ProofView( $c->lazy( ArtPlacing::class ), $c->lazy( PrintTerms::class ) ),
 			GraphicForm::class     => static fn( Container $c ): object => new GraphicForm( $c->lazy( GraphicUploads::class ), $c->lazy( ArtPlacing::class ), $c->lazy( RateLimit::class ), $c->lazy( SentFiles::class ) ),
 		);

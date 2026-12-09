@@ -1075,6 +1075,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2508 · The day's run reads a graphic's own orders: an order query takes `post__in`, not `include` · 2026-12-09](#d-2508--the-days-run-reads-a-graphics-own-orders-an-order-query-takes-post__in-not-include--2026-12-09)
 - [D-2509 · A refusal refunds what is left of the deck's line, its total and tax at each rate, and a refund the gateway can't send leaves staff a note · 2026-12-09](#d-2509--a-refusal-refunds-what-is-left-of-the-decks-line-its-total-and-tax-at-each-rate-and-a-refund-the-gateway-cant-send-leaves-staff-a-note--2026-12-09)
 - [D-2510 · The graphic's emails are three `WC_Email`s, WooCommerce's mailer alone sends them, and the decision's notes are staff's · 2026-12-09](#d-2510--the-graphics-emails-are-three-wc_emails-woocommerces-mailer-alone-sends-them-and-the-decisions-notes-are-staffs--2026-12-09)
+- [D-2511 · The editor's, the proof's and staff's guides draw the shop's bleed, as the print file is made with it · 2026-12-09](#d-2511--the-editors-the-proofs-and-staffs-guides-draw-the-shops-bleed-as-the-print-file-is-made-with-it--2026-12-09)
 - [D-2580 · The previous release's fixture is 1.9.0's, made from the v1.9.0 tag and its published zip · 2026-12-09](#d-2580--the-previous-releases-fixture-is-190s-made-from-the-v190-tag-and-its-published-zip--2026-12-09)
 - [D-2581 · The 1.7.0 names of the words and `Form\Assets` are `class_alias()`es of their moved classes; their files go once an alias leaves the services list · 2026-12-09](#d-2581--the-170-names-of-the-words-and-formassets-are-class_aliases-of-their-moved-classes-their-files-go-once-an-alias-leaves-the-services-list--2026-12-09)
 - [D-2582 · `OrderBoard::STYLES` and `PartSpecsLayout`'s constants go: 1.9.0's code reads neither · 2026-12-09](#d-2582--orderboardstyles-and-partspecslayouts-constants-go-190s-code-reads-neither--2026-12-09)
@@ -22151,6 +22152,22 @@ Held by `PrintMemoryTest` (each image GD holds, turned boxes, the megabytes), `P
 **Tests.** `GraphicEmailsTest`: the three among WooCommerce's emails with their names, whom they go to, on by default and each with its settings, the shop's with Recipients; the shop told once when an order with a graphic is placed, with the order's link and details, not again after a failed payment and a second one, not for an order without a graphic, and not when turned off. `GraphicReviewTest`: an approval sends the shopper one email, with the lead days and the order's details, and no customer note; a refusal sends ours and WooCommerce's refund email, and no customer note. The tests build WooCommerce's mailer again in each test (`IntegrationTestCase::freshMailer()`), since it is built once a process and each test puts back the hooks it began with.
 
 **Status:** Accepted. Amends D-2206: the shopper is told by these emails, not by the order's notes.
+
+### D-2511 · The editor's, the proof's and staff's guides draw the shop's bleed, as the print file is made with it · 2026-12-09
+
+**Context:** D-2200 left the guides at A2's fixed 1/8 in while the print file took `graphic_print_bleed`, flagged for after A2 landed. A shop that sets 1/4 in got a print file with 1/8 in of white padding past a graphic the shopper had filled only to the 1/8 in guide, and the shopper was never shown the edge the printer trims to.
+
+**Decision:**
+
+- `Domain\Graphic\DeckSize` takes how far its bleed reaches past the cut line, in micrometres, as an optional last argument of its constructor and of `ofScene()`; `bleed()` draws it. Left out, it is 1/8 in, `DeckSize::BLEED`, as 1.9.0 drew it.
+- `Domain\Graphic\PrintSettings::bleedMicrometres()` gives the setting's thousandths of an inch in micrometres, rounded (25.4 each).
+- `Service\ArtPlacing::withPrinting()` gives it `Port\PrintTerms`, from the container's additions alone (D-208), and it measures each deck with the shop's bleed. An argument of its constructor would not do: 1.9.0's container builds `ArtPlacing` by its constructor's types and has no binding for `PrintTerms` (`PreviousContainerTest`). The editor's guides, the placement route's guides, Fill's cover, a placement's reach and the shopper's proof follow it.
+- `Front\BuilderView\GraphicView` takes the printing settings as an optional third closure, and the legend names the shop's bleed through the inch's pattern. `GraphicWords::bleed()` takes the length, 1/8 in where none is given.
+- `Domain\Graphic\GraphicLine::size()` takes the reach, and `Order\GraphicReviewView` gives it the shop's, so staff's proof draws what the print file holds.
+
+**Reason:** the guides exist to show the shopper and staff where the print is trimmed; drawn at a length the printer doesn't use, they mislead. Every other change is an optional trailing argument, so 1.9.0's code, which builds these classes with fewer, keeps working in a request that began on it (D-208, D-1614), and no member is new on a class 1.9.0 shipped (D-1351, D-1352). A placement saved under one bleed is read under another as it is; `Placement::within()` keeps its middle on the new bleed.
+
+**Status:** Accepted. Closes D-2200's flag on the bleed of the guides.
 
 ### D-2580 · The previous release's fixture is 1.9.0's, made from the v1.9.0 tag and its published zip · 2026-12-09
 

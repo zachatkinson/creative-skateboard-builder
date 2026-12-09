@@ -57,10 +57,11 @@ final class GraphicReviewView {
 	 * @return list<array<string, mixed>>
 	 */
 	public function of( WC_Order $order ): array {
-		$reasons = ReviewWords::reasons( ( $this->terms )()->settings() );
-		$lines   = array();
+		$settings = ( $this->terms )()->settings();
+		$reasons  = ReviewWords::reasons( $settings );
+		$lines    = array();
 		foreach ( ( $this->reviews )()->lines( $order->get_id() ) as $item => $found ) {
-			$lines[] = $this->line( $order, $item, $found['line'], $found['review'], $found['print'], $reasons );
+			$lines[] = $this->line( $order, $item, $found, $reasons, $settings->bleedMicrometres() );
 		}
 		return $lines;
 	}
@@ -68,20 +69,22 @@ final class GraphicReviewView {
 	/**
 	 * One line's part.
 	 *
-	 * @param WC_Order     $order   The order.
-	 * @param int          $item    The line's ID.
-	 * @param GraphicLine  $line    Its graphic.
-	 * @param Review       $review  Its review.
-	 * @param string       $file    Its print file's name, or empty.
-	 * @param list<string> $reasons The reasons to refuse it for.
+	 * @param WC_Order                                                $order   The order.
+	 * @param int                                                     $item    The line's ID.
+	 * @param array{line: GraphicLine, review: Review, print: string} $found   Its graphic, its review and its print
+	 *                                                                         file's name, or empty.
+	 * @param list<string>                                            $reasons The reasons to refuse it for.
+	 * @param int                                                     $bleed   The shop's bleed, in micrometres, which
+	 *                                                                         the proof draws (D-2511).
 	 * @return array<string, mixed>
 	 */
-	private function line( WC_Order $order, int $item, GraphicLine $line, Review $review, string $file, array $reasons ): array {
+	private function line( WC_Order $order, int $item, array $found, array $reasons, int $bleed ): array {
+		[ 'line' => $line, 'review' => $review, 'print' => $file ] = $found;
 		$product = $order->get_item( $item );
 		$graphic = ( $this->store )()->find( $line->token );
 		$art     = null;
 		if ( null !== $graphic ) {
-			$size = $line->size();
+			$size = $line->size( $bleed );
 			$art  = ArtView::of( new PlacedGraphic( $line->kit, $line->deck, $graphic, $size, PlacedArt::check( $size, new ArtSize( $graphic->width, $graphic->height ), $line->placement ) ) );
 		}
 		$approved = ReviewState::Approved === $review->state;
