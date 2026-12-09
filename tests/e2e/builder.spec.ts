@@ -6451,10 +6451,12 @@ test.describe( 'Motion', () => {
 				const recorded = window as unknown as {
 					interactions: number[];
 					shifts: number[];
+					moved: string[];
 					frames: number[];
 				};
 				recorded.interactions = [];
 				recorded.shifts = [];
+				recorded.moved = [];
 				recorded.frames = [];
 				new PerformanceObserver( ( list ) => {
 					for ( const entry of list.getEntries() as PerformanceEventTiming[] ) {
@@ -6470,9 +6472,36 @@ test.describe( 'Motion', () => {
 					for ( const entry of list.getEntries() as unknown as {
 						value: number;
 						hadRecentInput: boolean;
+						startTime: number;
+						sources?: {
+							node?: Node | null;
+							previousRect: DOMRectReadOnly;
+							currentRect: DOMRectReadOnly;
+						}[];
 					}[] ) {
 						if ( ! entry.hadRecentInput ) {
 							recorded.shifts.push( entry.value );
+							// What moved, from where to where, for the failure's message (#278, #228, as #253's).
+							const rect = ( r: DOMRectReadOnly ) =>
+								[ r.x, r.y, r.width, r.height ]
+									.map( Math.round )
+									.join( ',' );
+							for ( const source of entry.sources ?? [] ) {
+								const node = source.node;
+								recorded.moved.push(
+									`${ entry.value.toFixed( 4 ) } at ${ Math.round(
+										entry.startTime
+									) } ms: ${
+										node instanceof Element
+											? `${ node.tagName.toLowerCase() }.${ String(
+													node.className
+												).replace( / /g, '.' ) }`
+											: String( node?.nodeName )
+									} ${ rect( source.previousRect ) } to ${ rect(
+										source.currentRect
+									) }`
+								);
+							}
 						}
 					}
 				} ).observe( { type: 'layout-shift' } );
@@ -6487,8 +6516,32 @@ test.describe( 'Motion', () => {
 				traces,
 				`${ info.project.name }-${ name }.json`
 			);
+			// The moment's answer, drawn, is what the trace must hold: Next's answer is asked ahead, so the press waits for
+			// it with the builder not yet busy, and under load it came after the trace had stopped (#278, D-2614). A
+			// moment the route answers is waited for until its view is drawn, however long the site takes; the turn
+			// and the cart ask it nothing.
+			const routed = ! [ 'turn', 'cart' ].includes( name );
+			if ( routed ) {
+				await page.evaluate( () => {
+					( window as unknown as { drawn: Promise< void > } ).drawn =
+						new Promise( ( done ) =>
+							document.addEventListener(
+								'cbuild:rendered',
+								() => done(),
+								{ once: true }
+							)
+						);
+				} );
+			}
 			await browser.startTracing( page, { path: trace } );
 			await act();
+			if ( routed ) {
+				await page.evaluate(
+					() =>
+						( window as unknown as { drawn: Promise< void > } )
+							.drawn
+				);
+			}
 			await expect( builder ).toHaveAttribute( 'aria-busy', 'false' );
 			// The longest moment is the cart's 400 ms; then two frames for the observers to report.
 			await page.waitForTimeout( 600 );
@@ -6501,16 +6554,18 @@ test.describe( 'Motion', () => {
 					)
 			);
 			await browser.stopTracing();
-			const { interactions, shifts, frames } = await page.evaluate(
+			const { interactions, shifts, moved, frames } = await page.evaluate(
 				() => {
 					const recorded = window as unknown as {
 						interactions: number[];
 						shifts: number[];
+						moved: string[];
 						frames: number[];
 					};
 					return {
 						interactions: recorded.interactions,
 						shifts: recorded.shifts,
+						moved: recorded.moved,
 						frames: recorded.frames,
 					};
 				}
@@ -6578,7 +6633,12 @@ test.describe( 'Motion', () => {
 			expect
 				.soft( longest, `${ name }'s interaction` )
 				.toBeLessThan( 200 );
-			expect.soft( shifted, `${ name }'s layout shift` ).toBe( 0 );
+			expect
+				.soft(
+					shifted,
+					`${ name }'s layout shift: ${ moved.join( '; ' ) || 'none named' }`
+				)
+				.toBe( 0 );
 			expect
 				.soft( stuck, `${ name }'s animations off the compositor` )
 				.toEqual( [] );

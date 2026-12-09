@@ -4,6 +4,7 @@ import type { BrowserContext } from '@playwright/test';
 import { axe } from './support/axe';
 import { addedToCart } from './support/cart';
 import { wp } from './support/cli';
+import { stateAnswered } from './support/state';
 import { drawsWebGL } from './support/webgl';
 import { expect, test, Page, SITE } from './support/test';
 
@@ -374,10 +375,13 @@ test.describe( '3D view (milestone 14)', () => {
 		expect( Object.keys( was ).sort() ).toEqual(
 			[ 'deck', 'trucks', 'wheels' ].sort()
 		);
-		// Other wheels picked: the next answer's scene has their sizes, and the same deck and trucks.
-		await page
-			.getByRole( 'radio', { name: 'Choose Builder test wheels 54' } )
-			.check();
+		// Other wheels picked: the next answer's scene has their sizes, and the same deck and trucks. The answer is waited
+		// for however long the site takes to give it, then the scene it brings (#273, D-2614).
+		await stateAnswered( page, () =>
+			page
+				.getByRole( 'radio', { name: 'Choose Builder test wheels 54' } )
+				.check()
+		);
 		await expect
 			.poll( async () => ( await probe( page ) )?.groups.wheels )
 			.not.toBe( was.wheels );

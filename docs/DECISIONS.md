@@ -1487,6 +1487,11 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2608 · graph.php's services pass skips a file that only aliases a class · 2026-12-09](#d-2608--graphphps-services-pass-skips-a-file-that-only-aliases-a-class--2026-12-09)
 - [D-2603 · Each integration test starts with no REST server, gives its own back, and registers the routes it reaches · 2026-12-09](#d-2603--each-integration-test-starts-with-no-rest-server-gives-its-own-back-and-registers-the-routes-it-reaches--2026-12-09)
 - [D-2609 · What a test makes on disk goes after it: the network's must-use file and the shoppers' graphics' files; the purge's benchmark counts its own files alone · 2026-12-09](#d-2609--what-a-test-makes-on-disk-goes-after-it-the-networks-must-use-file-and-the-shoppers-graphics-files-the-purges-benchmark-counts-its-own-files-alone--2026-12-09)
+- [D-2610 · The fit engine's growth is counted in the unit suite, and its wall time held against the machine's measured speed · 2026-12-09](#d-2610--the-fit-engines-growth-is-counted-in-the-unit-suite-and-its-wall-time-held-against-the-machines-measured-speed--2026-12-09)
+- [D-2611 · A browser run can hold the state route's answers or slow Chromium's CPU on purpose; the shelf's search waits for each answer · 2026-12-09](#d-2611--a-browser-run-can-hold-the-state-routes-answers-or-slow-chromiums-cpu-on-purpose-the-shelfs-search-waits-for-each-answer--2026-12-09)
+- [D-2612 · AR's banner test waits for the model to be made before it looks for See it at real size · 2026-12-09](#d-2612--ars-banner-test-waits-for-the-model-to-be-made-before-it-looks-for-see-it-at-real-size--2026-12-09)
+- [D-2613 · A Choose button is focused before WordPress's media modal opens, so Escape gives the focus back to it in Safari on a Mac · 2026-12-09](#d-2613--a-choose-button-is-focused-before-wordpresss-media-modal-opens-so-escape-gives-the-focus-back-to-it-in-safari-on-a-mac--2026-12-09)
+- [D-2614 · The 3D swap test and the motion test at 4x wait for each answer drawn; the motion test names what each shift moved · 2026-12-09](#d-2614--the-3d-swap-test-and-the-motion-test-at-4x-wait-for-each-answer-drawn-the-motion-test-names-what-each-shift-moved--2026-12-09)
 - [D-2640 · The import's progress refuses an answer that was sent on elsewhere, so a lapsed session's login page is asked again, not reloaded onto · 2026-12-09](#d-2640--the-imports-progress-refuses-an-answer-that-was-sent-on-elsewhere-so-a-lapsed-sessions-login-page-is-asked-again-not-reloaded-onto--2026-12-09)
 - [D-2641 · A fix's commit message names what its test covers and what it doesn't · 2026-12-09](#d-2641--a-fixs-commit-message-names-what-its-test-covers-and-what-it-doesnt--2026-12-09)
 - [D-2642 · D-2429's case is the pipeline's contrast case on the bar's primary button: a run without the visual project fails on the defect · 2026-12-09](#d-2642--d-2429s-case-is-the-pipelines-contrast-case-on-the-bars-primary-button-a-run-without-the-visual-project-fails-on-the-defect--2026-12-09)
@@ -22492,6 +22497,70 @@ Each moved class has every public method of the copy, static as it was, with the
 **Tests.** `LeftoversTest`: the first test writes the must-use file and a graphic's file; the second, which depends on it, finds neither. Red: "a graphic file a test wrote goes with it / Failed asserting that file … leftovers-test-2209a539.png does not exist" (LeftoversTest.php:49). Break, the removal taken out of `tear_down()`: the same failure. The benchmark's red: a stray `png` put in the tests site's folder, then `composer test:benchmark:integration --filter GraphicPurgeBenchmarkTest`, "with their files / Failed asserting that two arrays are identical" (GraphicPurgeBenchmarkTest.php:70); green with the stray file still there; break, one of its own files written back before the assertion: "with their files" fails. The multisite leg runs `LeftoversTest` with the activation, privacy, install and uninstall tests. Covers the main site's folder and the must-use file; a file a test leaves in another site's uploads on the network is not covered.
 
 **Status:** Accepted. #280 did not reproduce on 1.10.0's tree; left open for the owner to close.
+
+### D-2610 · The fit engine's growth is counted in the unit suite, and its wall time held against the machine's measured speed · 2026-12-09
+
+**Context.** #272. `FitEngineBenchmarkTest` (`composer test:benchmark`, which /verify and the handback run when `src/` changes) failed twice on 8 December with "81 ms < 40" and once with "76 ms < 40" while other lanes loaded the Mac, and passed on quiet reruns. A wall-clock budget measures the machine as well as the code. Reproduced on lane 1 with the Mac already loaded by two other lanes: under 30 busy PHP loops, "Failed asserting that 56.317459 is less than 40.0" and the growth check "Failed asserting that 11.085245630494153 is less than 6.0"; on the efficiency cores alone (`taskpolicy -c background`), "Failed asserting that 43.662209 is less than 40.0" (FitEngineBenchmarkTest.php:74) on both runs. D-171 scales a budget by the runner's speed only on a shared runner, and its work reads the database, which the unit suite has none of.
+
+**Decision.**
+
+- **The unit suite holds an operation count.** `FitEngineOperationsTest` wraps each of the six standard rules in a counter: each rule reads each candidate once, so a slot of 500 is read 3,000 times and a slot of 2,000 exactly four times as often. No load changes a count.
+- **The benchmark keeps its wall time,** scaled by `Tests\Support\MachineSpeed`: RunnerSpeed's PHP half (2,000 rows built, sorted and encoded, no database), its median of 21 timed before the series and again after it, the slower kept (D-187), over the Mac's 5.2 ms, between 1 and 2.5 (RunnerSpeed's cap). It scales everywhere, not only on a shared runner: the lanes (D-311) make the Mac a shared machine. The 5.2 ms was measured beside the engine's own 9.9 ms for its slowest slot, the figure docs/BENCHMARK.md gives as 9.3 ms.
+- **The growth is CPU time.** On a loaded machine a long run is cut into more often than a short one, so the quickest of five wall times read 7.5 times as long for four times the candidates where the process's own CPU time (`getrusage`) read 4.06. The sizes are also timed in turn within each run.
+- **Nothing raised.** The 40 ms, the 6 and the cap are as they were; a machine more than 2.5 times slower, or code slower by more than the machine, still fails.
+
+**Tests.** Red as above. Green on the efficiency cores, three runs: the slowest slot 41.8 to 58.9 ms against a limit of 100 ms (work 27.5 to 28.8 ms, scale 2.5); and under 24 busy loops beside the other lanes, six runs, where the wall growth read up to 7.4 and the CPU growth 4.0. Break, the scale taken out of `MachineSpeed::limit()`: on the efficiency cores "Failed asserting that 55.306458 is less than 40.0" (FitEngineBenchmarkTest.php:115), twice. `FitEngineOperationsTest`'s break, each candidate judged twice in `FitEngine::options()`: "Failed asserting that 6000 is identical to 3000" (FitEngineOperationsTest.php:108). `MachineSpeedTest` holds the scale's ends, the slower timing after the series, and the cap. Covers the engine's benchmark; the integration benchmarks keep D-171's RunnerSpeed, scaled on CI alone.
+
+**Status:** Accepted. #272 closes with it.
+
+### D-2611 · A browser run can hold the state route's answers or slow Chromium's CPU on purpose; the shelf's search waits for each answer · 2026-12-09
+
+**Context.** #279. "says which width a search finds its deck in" (`shelf.spec.ts:116`) found 0 of 30 cards in a full run while StrykerJS and Infection loaded the Mac, and passed alone. It did not fail in 30 runs at six workers under a load average above 100: a load flake fails when load lands on one moment, so repeating it proves little either way. Under three lanes' load a lane's site answered the state route in up to 10 s (#226, #227), past an expect's 5 s, and each of the test's presses (the search, Show 8″ decks, Clear search) was followed by a look at what its answer draws.
+
+**Decision.**
+
+- **Two knobs in the test fixture,** for any browser run: `CBUILD_STATE_DELAY=<ms>` holds each state route request that long before it goes (`tests/e2e/support/test.ts`, the context's route), and `CBUILD_CPU_SLOW=<rate>` slows each page's CPU that many times in Chromium (`Emulation.setCPUThrottlingRate`; a test that sets its own rate sets it over this). Unset, nothing changes. A load flake then fails the same way on a quiet machine, every time, so it has a red run and a break.
+- **The shelf's test waits for each press's answer** with `stateAnswered()` (#227), then reads what it drew; without a script the press loads a page and is waited for as before. No timeout moves: the wait is for the answer, for as long as the test runs.
+
+**Tests.** Red with `CBUILD_STATE_DELAY=6000` on chromium-desktop: "expect(locator).toHaveText(expected) failed / Expected: "No 8.25″ decks match Ponies. Ponies comes in 8″." / Received: """ (shelf.spec.ts:127). Green with the same delay on chromium-desktop and no-js. Break, `asked()` pressing without waiting: the same failure (shelf.spec.ts:133). Covers the test's three presses; the shelf's other tests were not swept with the delay.
+
+**Status:** Accepted. #279 closes with it.
+
+### D-2612 · AR's banner test waits for the model to be made before it looks for See it at real size · 2026-12-09
+
+**Context.** #276. "leaves Quick Look's banner off once its tap has put the build in the cart" (`ar.spec.ts:407`) did not find See it at real size under load. The button keeps its place unseen until the device has said yes and the first model is made (D-903), and three's exporter makes the USDZ on the page's main thread: on a loaded machine it took longer than the expect's 5 s.
+
+**Decision.** The test waits for the model it needs, `madeModels( page, 1 )`, which reads the count `quickLooks()` keeps as each USDZ's address is made, with `waitForFunction` and no limit of its own, so the test's limit holds; then it looks for the button. The product is right: a button shown before its model would open nothing (D-2011).
+
+**Tests.** Red with `CBUILD_CPU_SLOW=6` (D-2611), chromium-desktop and chromium-phone, two each: three of four "expect(locator).toBeVisible() failed / element(s) not found" (ar.spec.ts:435). Green with the same slowing, three each: 6 passed. Break, the wait taken out: the same failure (ar.spec.ts:451). The whole of ar.spec.ts at the same slowing on both projects: 46 passed, 12 skipped, so no other AR test leaned on time. Covers the banner test; WebKit can't slow its CPU, so it was run quiet.
+
+**Status:** Accepted. #276 closes with it.
+
+### D-2613 · A Choose button is focused before WordPress's media modal opens, so Escape gives the focus back to it in Safari on a Mac · 2026-12-09
+
+**Context.** #286. `build-tab.spec.ts:358`, "a preset's Choose opens one media modal, and Escape closes it back to the button", failed every time in macOS WebKit with the focus "inactive", and passed in Linux WebKit, Chromium and Firefox. WordPress's modal keeps what had the focus as it opens (`this.clickedOpenerEl = document.activeElement`, wp-includes/js/media-views.js:8764, WordPress 7.1.5) and gives it back on close (:8824 to :8826). Safari on a Mac, as WebKit there, doesn't focus a button on a mouse click, so the modal kept the page's body and gave the focus to it. That is what a shop's staff in Safari met too, not the test's alone: so it is ours to fix, not an engine difference to record.
+
+**Decision.** `choose()` in `assets/src/admin/media.ts` focuses its Choose button before `frame.open()`, on every browser. A keyboard press had focused it already; a click now does too.
+
+**Tests.** Vitest, part-specs.test.ts: a click that doesn't focus its button, as Safari's, and the modal's `open()` finds the button focused. Red: "expected [ `<body>`… ] to deeply equal [ Array(1) ]" (part-specs.test.ts:973). Break, the focus taken out: the same line. Browser: the case on webkit-desktop, webkit-phone, chromium-desktop and chromium-phone, three each: 12 passed. Its break on webkit-desktop and webkit-phone: "expect(locator).toBeFocused() failed / Received: inactive" (build-tab.spec.ts:379). Covers Choose on the Build tab and on Part specs, which share the module; WordPress's own media buttons are WordPress's.
+
+**Status:** Accepted. #286 closes with it.
+
+### D-2614 · The 3D swap test and the motion test at 4x wait for each answer drawn; the motion test names what each shift moved · 2026-12-09
+
+**Context.** #273: "a part changed swaps that part's group alone" (`3d.spec.ts:368`) failed once under parallel load; it polled the scene for the new wheels within an expect's 5 s, a wait that also held the state route's answer. #278 and #228: "each moment answers within 200 ms on a CPU slowed four times" failed under load with a layout shift (0.0527) and, in another run, "step's trace has its animations: 0". With the state route's answers held a second (`CBUILD_STATE_DELAY=1000`, D-2611) the second failure came every time, on chromium-desktop and chromium-phone: Next's answer is asked ahead (D-355), so the press waits for it before the builder says it is busy, the test's `aria-busy` check passed at once, and the trace stopped 600 ms later, before the step crossed over.
+
+**Decision.**
+
+- **The 3D test** waits for the pick's answer with `stateAnswered()` (#227), then polls the scene.
+- **The motion test** waits, for each moment the route answers (all but the turn and the cart), for the builder's own `cbuild:rendered` (D-376), listened for before the press, so the trace holds the answer drawn however late it comes.
+- **Its shift's failure names what moved,** each source's element and its box before and after, as #253's does.
+
+**What that shows.** With the answers held a second the test now reaches the shifts #228 named and D-2213 did not reach, small but not nothing, each named: the bar's actions 6 px wider as Next's label changes (step, 0.0001 desktop, 0.0002 phone); a warned card 15 px shorter as its answer's notes change (wheels and swapped, 0.0005); and No risers' answer moving the step's count line, the bar's actions and the picture's side labels (0.0055). They are the product's, met only where an answer comes past the 500 ms CLS leaves out; #228 stays open for them. On a quiet machine the test passes as before.
+
+**Tests.** #273 red with `CBUILD_STATE_DELAY=6000`, the test as it was: "expect(received).not.toBe(expected) / Expected: not "f6eab32f-…"" (3d.spec.ts:383); green with the wait on chromium-desktop and chromium-phone; the break is the same file without the wait, the same failure. #278 red with `CBUILD_STATE_DELAY=1000` before the wait: "step's trace has its animations / Expected: > 0 / Received: 0" (builder.spec.ts:6622) on both projects; with the wait that line holds on both, and the shifts above are what fails; quiet, the test passes on both. The break is the test without the wait, which is the red run above. Covers the two tests' waits and the shift's message; the shifts themselves are not fixed here.
+
+**Status:** Accepted. #273 closes with it; #278's trace half closes with it, its shift half is #228's.
 
 ### D-2640 · The import's progress refuses an answer that was sent on elsewhere, so a lapsed session's login page is asked again, not reloaded onto · 2026-12-09
 

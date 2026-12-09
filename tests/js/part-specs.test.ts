@@ -956,6 +956,25 @@ describe( 'the Layer image field', () => {
 		expect( opened ).toHaveBeenCalledOnce();
 	} );
 
+	// #286 (D-2613): WordPress's modal gives the focus back, on Escape or Close, to what had it when it opened
+	// (media-views.js, Modal's open and close). Safari on a Mac doesn't focus a button on a click, so the modal found
+	// nothing to give it back to; the press focuses its button first, on every browser.
+	it( 'has its Choose button focused as the modal opens, so the modal gives the focus back to it', () => {
+		document.body.innerHTML = markup();
+		const { media, opened } = modal( undefined );
+		const focused: ( Element | null )[] = [];
+		opened.mockImplementation( () =>
+			focused.push( document.body.ownerDocument.activeElement )
+		);
+		layers( document, media );
+		const button = document.querySelector< HTMLButtonElement >(
+			'.cbuild-layer__choose'
+		);
+		// A click that doesn't focus its button, as Safari's on a Mac.
+		button?.dispatchEvent( new MouseEvent( 'click', { bubbles: true } ) );
+		expect( focused ).toEqual( [ button ] );
+	} );
+
 	it( 'fills the field and the preview with the image chosen, and says the field changed', () => {
 		document.body.innerHTML = markup();
 		const { media, select } = modal( {
