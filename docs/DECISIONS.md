@@ -1056,6 +1056,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2496 · A graphic staff refuse is deleted on the unordered clock, from the refusal · 2026-12-09](#d-2496--a-graphic-staff-refuse-is-deleted-on-the-unordered-clock-from-the-refusal--2026-12-09)
 - [D-2497 · A refusal refunds the deck's line alone, at its total and tax · 2026-12-09](#d-2497--a-refusal-refunds-the-decks-line-alone-at-its-total-and-tax--2026-12-09)
 - [D-2540 · View in 3D keeps clear of a deck's photo on a phone (#287) · 2026-12-09](#d-2540--view-in-3d-keeps-clear-of-a-decks-photo-on-a-phone-287--2026-12-09)
+- [D-2541 · A kit's switch that follows the shop is read and written with the shop's value; its own value is kept beside it · 2026-12-09](#d-2541--a-kits-switch-that-follows-the-shop-is-read-and-written-with-the-shops-value-its-own-value-is-kept-beside-it--2026-12-09)
+- [D-2542 · The update writes each set-up kit's switches as its own; a kit with no slots is new · 2026-12-09](#d-2542--the-update-writes-each-set-up-kits-switches-as-its-own-a-kit-with-no-slots-is-new--2026-12-09)
+- [D-2543 · Each switch on the Build tab is a list: Shop default, naming the shop's value, then On and Off · 2026-12-09](#d-2543--each-switch-on-the-build-tab-is-a-list-shop-default-naming-the-shops-value-then-on-and-off--2026-12-09)
+- [D-2544 · The shop's defaults are a Kit features card; kits that set their own are listed under the form · 2026-12-09](#d-2544--the-shops-defaults-are-a-kit-features-card-kits-that-set-their-own-are-listed-under-the-form--2026-12-09)
 - [D-2475 · The graphic editor's axe checks bring a control the sticky bar cuts into view first, as the axe states test does · 2026-12-08](#d-2475--the-graphic-editors-axe-checks-bring-a-control-the-sticky-bar-cuts-into-view-first-as-the-axe-states-test-does--2026-12-08)
 - [D-2476 · The graphic editor's 3D names test needs WebGL 2, as every 3D view test does · 2026-12-08](#d-2476--the-graphic-editors-3d-names-test-needs-webgl-2-as-every-3d-view-test-does--2026-12-08)
 - [D-2477 · The browser tests sign a shopper in by wp-login.php's own post, never by typing into its form · 2026-12-08](#d-2477--the-browser-tests-sign-a-shopper-in-by-wp-loginphps-own-post-never-by-typing-into-its-form--2026-12-08)
@@ -21869,5 +21873,37 @@ Zach chose on 9 December 2026 (AskUserQuestion): "Scale by runner (Recommended)"
 **Context.** On a phone the stacked stage pulls **View in 3D** up 8 px over the picture's last row, leaning on the slack a drawn board leaves there. A deck whose picture is its photo (the hero picture) has no slack: the photo fills its row from the top, as wide as it is, and the button lay over its top-right corner at 320 and 390 px (#287).
 
 **Decision.** Over a hero picture the button's negative margin is 0, inside the stacked, tall-screen query that sets it, so it sits whole in its own row; the drawn board keeps its overhang. The browser test measures the button's box against the photo's and the board's at 320 and 390 px, scrolled to the bar and not, on chromium-phone and webkit-phone.
+
+**Status:** Accepted.
+
+### D-2541 · A kit's switch that follows the shop is read and written with the shop's value; its own value is kept beside it · 2026-12-09
+
+**Context.** D-2492 asks for a cascade decided in the domain and an update that changes no shop's builder. `KitSettings` is a 1.9.0 class, which gains no member (D-1351), and a rollback to 1.9.0 must read every kit as the shop last saw it.
+
+**Decision.** The kit's `_cbuild_settings` names the switches that follow the shop under `shop_switches`, and `Domain\Kit\ShopSwitches` decides the cascade: the kit's own value, or for a switch on the list the shop's default from `cbuild_settings['switch_defaults']`, or where the shop has set none the plugin's (on, the board's view both). `Adapter\KitDocuments::read()` and `::write()` put the shop's values in for the listed switches, so every reader, the builder, the Build tab and the kits' cache, reads the cascade without a change, and the stored document holds the values 1.9.0 reads. Saving the shop's defaults writes them into each kit that follows one, at once and through the product's save, so its cached kit is cleared too: a shop has at most `WooKits::MAX_KITS` (200) kits, and the write only serves a rollback, since every read already applies the shop's values. The twelve switches are the Layout's two (the start button and smart swaps), the seven of Shown in the builder, the Trick buttons, the Close up button and See it at real size; of the 3D view's other controls none follows the shop (M20's plan, item 2). Choosing the board's view writes `view_3d` beside it, as a save always has (D-690).
+
+**Status:** Accepted.
+
+### D-2542 · The update writes each set-up kit's switches as its own; a kit with no slots is new · 2026-12-09
+
+**Context.** D-2492: a kit saved before 1.10.0 keeps what it has. M20's plan also floated marking a switch Shop default where the kit's value equals the default; that would change a kit's builder the moment the shop changes a default, which D-2492 rules out.
+
+**Decision.** Migration `kit_switches_1` (registry version 12) writes, for each kit with slots stored and no `shop_switches` yet, each switch's value as 1.9.0 reads it (`ShopSwitches::owned()`), **Your own graphic** off where the kit left it out (D-2495), and an empty list. A kit with no slots has never been set up, so its Build tab starts it on the shop's defaults (D-476); a document 1.9.0 refuses is left as it is; a kit already listing switches was saved by 1.10.0. Run again, it writes nothing. The plan's "Shop default where equal" variant is not built.
+
+**Status:** Accepted.
+
+### D-2543 · Each switch on the Build tab is a list: Shop default, naming the shop's value, then On and Off · 2026-12-09
+
+**Context.** D-2492 asks for a "Shop default" choice on each switch. A toggle has two states; WooCommerce's product screen says "Store-wide threshold (2)" for a value that follows the store.
+
+**Decision.** Each of the twelve switches is a select in the admin kit and without the script: **Shop default (On)** or **Shop default (Off)**, naming what the shop's default is now, then the kit's own **On** and **Off**; the board's view is radio buttons with **Shop default** and the view's name first. Choosing Shop default sends `shop`; the save puts the switch on the kit's list and keeps its value for the write to fill. A field shown while a switch is on (the Trick buttons' tricks, the 3D view's card, where the view opens) shows for On, and for Shop default while the shop's default is on. A select always sends a value, so the 0-unticked boxes of these switches go; the 3D view's other controls stay boxes.
+
+**Status:** Accepted.
+
+### D-2544 · The shop's defaults are a Kit features card; kits that set their own are listed under the form · 2026-12-09
+
+**Context.** D-2492 puts the defaults on the Builder settings screen and asks for the kits that override one.
+
+**Decision.** A **Kit features** card, between New kits and Shoppers' own graphics, holds a term `switch_<key>` for each switch, named as the Build tab names it, On and Off as radio buttons (D-870), shut with "N of 11 features on" (the board's view is not counted). A form that sends none keeps the stored defaults. Under the form, with the script and without, **Kits that set their own features** lists each set-up kit with at least one switch of its own, the features it sets, and a link to its Build tab at the first (`#cbuild-kit-settings-<key>`, which `build-link.ts` opens). It is drawn outside the admin kit's mount, so its links need no script. The board's views' names moved to `Admin\BuildTab\BoardViews`, a new class, for the card to name them as the Build tab does (D-1351).
 
 **Status:** Accepted.

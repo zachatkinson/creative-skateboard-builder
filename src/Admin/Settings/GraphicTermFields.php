@@ -37,7 +37,7 @@ final class GraphicTermFields {
 	 *
 	 * @since 1.9.0
 	 *
-	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}>
+	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<array-key, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}>
 	 */
 	public static function described(): array {
 		$words     = self::words();

@@ -437,10 +437,10 @@
         "schema/kit-picture.json": "f5a644b1f0082bd93867dbc8ac74342730c47a8008128c32380a80485f9ef939",
         "schema/kit-presets.json": "fa1447fe7d550c544db2236d898f02ca63e5966023a875f73bbbd90dba4f66c3",
         "schema/kit-rules.json": "79f9a5c998a63c1ceee8ec7877096515dabd9e75c6116257874e1d4418242c45",
-        "schema/kit-settings.json": "da5cf514b4e41c95c5899012c2f9a77336dad6c312cea39e6a73779fec5e750b",
+        "schema/kit-settings.json": "49e731738aba36a4932b7a31dffa232b4f28c438e840ead852e3c7b98774e5a7",
         "schema/kit-slots.json": "7c383e3f551b517328d9d195c01e15f9f5dad1a1263a20fa4ff2188592bb820c",
         "schema/order-snapshot.json": "32ab5fe4e61cdc0914f53481967a2535f1f40e72d938ea9850a73c2d4058b744",
-        "schema/settings.json": "0dfd13dbeb248306cd988f7c4a64a5f223dbf7b5bb741583043c410f37ce9b6d",
+        "schema/settings.json": "33a9b8d9b9cbb05e365df5e0c080debfec3151645556c8d6d16d4e18d61884a4",
         "schema/state.json": "9a2b7fb46861d5312986e1d771abe4fbf695e7dedba4d0277bc7a250180e559b"
     },
     "spec_keys": [

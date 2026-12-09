@@ -24,6 +24,8 @@ Everything a shop owner can set, with its default and its range. A setting is ad
   - [Takes your own graphic (A1)](#takes-your-own-graphic-a1)
   - [Shoppers' own graphics (A1)](#shoppers-own-graphics-a1)
   - [My builds' address (#208)](#my-builds-address-208)
+- [Milestone 20 (1.10.0)](#milestone-20-1100)
+  - [Kit features (D-2492)](#kit-features-d-2492)
 - [Options beside the settings](#options-beside-the-settings)
 
 ## Milestone 1 (0.1.0)
@@ -193,7 +195,7 @@ From 1.3.0 the Build tab's **Layout** section gains a group, **Shown in the buil
 | See it at real size | `ar` | `true`, `false` (a checkbox) | `true` (the key left out), for a new kit and for a kit saved before 1.6.0 | **From 1.6.0** (D-909). Whether the 3D view offers a button that shows the board in the room at its real size, on phones that can: Quick Look on an iPhone or iPad, WebXR on Android. It matters only where **Board view** is the 3D view or both, and the Build tab shows it only then; without a script it is drawn hidden until the kit is saved with 3D, and posts what the kit has. On by default even for a kit saved before, unlike the 3D view itself (D-476): a kit must already have chosen 3D, and the button shows only on a device whose browser says it can. Only a boolean is stored; anything else sent is unticked, and a form without it keeps the kit's. The state route says it as `view.three.ar` (D-910). |
 | Save build | `save_build` | `true`, `false` (a checkbox) | `true` (the key left out) | **From 1.5.0** (the options audit's S1, D-650). Whether the review offers Save build: to a signed-in customer the form that saves the build to My builds, and to anyone else "Sign in to save this build". Off, the review shows neither, with JavaScript or without, and a save sent for the kit all the same is refused with "Builds of this kit are not saved." The builds already in My builds are kept, and open as before. |
 | Link to this build | `build_link` | `true`, `false` (a checkbox) | `true` (the key left out) | **From 1.5.0** (S2, D-650). Whether the review offers "Link to this build", the build's link to copy, with its Copy link button. Off, the review shows neither. A build link shared before still opens the build, for anyone, since the builder itself works through its links without JavaScript. |
-| Your own graphic | `own_graphic` | `true`, `false` (a checkbox) | `false` (the key left out), unlike every other switch | **From 1.9.0** (Module A, D-2076). Whether the builder offers a shopper's own graphic on a deck whose Part specs take one. Off until the shop can approve and print one (A3). `GraphicSwitch::on()` reads it: only `true` is on. |
+| Your own graphic | `own_graphic` | `true`, `false` (a checkbox; from 1.10.0 Shop default, On or Off) | `false` (the key left out), unlike every other switch; from 1.10.0 a new kit follows the shop's default, which is on (D-2495) | **From 1.9.0** (Module A, D-2076). Whether the builder offers a shopper's own graphic on a deck whose Part specs take one. Off until the shop can approve and print one (A3); from 1.10.0 on for a new kit, and a kit saved before keeps what it had. `GraphicSwitch::on()` reads it: only `true` is on. |
 
 **Where See it at real size shows** (D-903, D-1046). The button asks the browser, never reads its name. WebXR's `immersive-ar` is asked first, then Quick Look's `rel="ar"`. Where both say no, a desktop with a mouse shows a QR code for the build's link instead, and a phone shows nothing. Some browsers answer wrongly, and the shop sees the result:
 
@@ -325,6 +327,21 @@ In WooCommerce > Settings > Advanced > Account endpoints, last, after Logout, as
 | Setting | Key | Default | Who can change it | What it does |
 | --- | --- | --- | --- | --- |
 | My builds | `cbuild_my_builds_endpoint` (option) | `my-builds` | `manage_woocommerce` | The address of My builds under My account: `/my-account/my-builds/` by default. Saved as WooCommerce saves its endpoints, a slug (`sanitize_title()`); left blank, or with nothing a slug is made of, it is `my-builds`. A shop that never saves it keeps `my-builds`, the address before 1.9.0. The rewrite rules are made again once when it changes (`cbuild_endpoints`). The menu item, its title and the hooks named by the endpoint keep the key `my-builds`. Uninstall removes it. |
+
+## Milestone 20 (1.10.0)
+
+### Kit features (D-2492)
+
+From 1.10.0 twelve of a kit's switches follow a shop-wide default until the kit sets its own, as a WooCommerce product's stock threshold follows the store's. The defaults are a card of their own at WooCommerce > Settings > Builder, **Kit features**, shut with a summary such as "11 of 11 features on", between New kits and Shoppers' own graphics. They are saved with the rest of the tab: one wrong field elsewhere and none is saved. A form that sends none of them, as one drawn before 1.10.0, keeps them as they are.
+
+| Setting | Key | Choices | Default | Who can change it | What it does |
+| --- | --- | --- | --- | --- | --- |
+| The shop's defaults | `switch_defaults` in `cbuild_settings` | an object: `start_button`, `swaps`, `guide`, `picks`, `ratings`, `tricks`, `view_graphic`, `ar`, `save_build`, `build_link` and `own_graphic` each `true` or `false` (On or Off, radio buttons; a select without the script), and `board_view` one of `2d`, `3d` and `both` | every switch on and `board_view` `both`, **Your own graphic** among them (D-2495); a key left out, or not of its switch's kind, reads as its default | `manage_woocommerce` | What each kit shows where its Build tab says **Shop default**, and what a new kit starts on. Each is named as the Build tab names the switch (see [Shown in the builder](#shown-in-the-builder-d-409) and the Layout's **Show "Build a complete with this deck"** and **Offer smart swaps**). Saving writes the new values into each kit that follows them, so a rollback to 1.9.0 reads what the shop set (D-2541). `ShopSwitches::read()` reads them. |
+| Shop default, a kit's | `shop_switches` in the kit's `_cbuild_settings` | a list of the switches' keys | every switch for a kit made from 1.10.0; none for a kit saved before it, which keeps its own values (D-2542) | who may edit the product | Each switch on the Build tab reads **Shop default (On)**, **Shop default (Off)** or, for the board's view, **Shop default** and the view's name, then the kit's own **On** and **Off** or views (D-2543). A switch on the list reads the shop's default wherever the kit is read, and is written with it; the kit's own value, beside it, is what 1.9.0 reads after a rollback. Choosing a value of the kit's own takes it off the list. A form that does not send a switch keeps the kit's. |
+
+Under the form, with the script and without, **Kits that set their own features** lists each kit that has set up its slots and sets at least one of the twelve itself, with the features it sets, each kit linked to its Build tab at the first of them (D-2544). A kit with no slots yet is left out: its Build tab starts it on the shop's defaults. The Builder block's sidebar names the kit it sells, with links to its features on its Build tab and to the shop's defaults (D-2545).
+
+Uninstall removes `switch_defaults` with the rest of `cbuild_settings`, and `shop_switches` with each kit's `_cbuild_settings`.
 
 ## Options beside the settings
 

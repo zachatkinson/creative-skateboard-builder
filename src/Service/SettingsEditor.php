@@ -18,7 +18,9 @@ use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SourceOrder;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use CreativeBranding\SkateboardBuilder\Port\ShopDefaults;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -65,6 +67,19 @@ final class SettingsEditor {
 	private ?GraphicTerms $graphics = null;
 
 	/**
+	 * The shop's defaults for the kits' switches, from 1.10.0; none in a copy the previous release's container built.
+	 *
+	 * @var ShopDefaults|null
+	 */
+	private ?ShopDefaults $switches = null;
+
+	/**
+	 * Each switch's field among the terms: `switch_` and the switch's key, as `Admin\Settings\SwitchTermFields::PREFIX`
+	 * names it (D-2492). Private, as a release adds no constant to a class the previous one shipped (D-1351).
+	 */
+	private const SWITCH_PREFIX = 'switch_';
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 0.3.0
@@ -84,6 +99,20 @@ final class SettingsEditor {
 	public function withGraphics( GraphicTerms $graphics ): self {
 		$copy           = clone $this;
 		$copy->graphics = $graphics;
+		return $copy;
+	}
+
+	/**
+	 * A copy that saves the shop's defaults for the kits' switches too, which the screen sends with the terms (1.10.0,
+	 * D-2492). Called only from the container's additions (D-208).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param ShopDefaults $switches The shop's defaults for the kits' switches.
+	 */
+	public function withSwitches( ShopDefaults $switches ): self {
+		$copy           = clone $this;
+		$copy->switches = $switches;
 		return $copy;
 	}
 
@@ -123,11 +152,15 @@ final class SettingsEditor {
 		}
 		$built    = null === $terms ? null : $this->built( $terms, $separator, $problems );
 		$graphics = null === $terms ? null : $this->graphics( $terms, $problems );
+		$switches = null === $terms ? null : $this->switches( $terms );
 		$draft    = new SettingsDraft( $mapping, $sources, $problems, $built );
 		if ( null !== $sources && $draft->saved() ) {
 			$this->settings->save( $mapping, $sources, $built );
 			if ( null !== $graphics ) {
 				$graphics();
+			}
+			if ( null !== $switches ) {
+				$this->switches?->save( $switches );
 			}
 		}
 		return $draft;
@@ -217,6 +250,44 @@ final class SettingsEditor {
 		$settings = $sent['settings'];
 		return null === $settings ? null : static function () use ( $port, $settings ): void {
 			$port->save( $settings );
+		};
+	}
+
+	/**
+	 * The shop's defaults for the kits' switches as sent (1.10.0, D-2492): each switch's `1` on and `0` off, the board's
+	 * view one of its views; anything else, or a switch not sent, keeps the shop's. None where nothing stores them or
+	 * none was sent, as from a form drawn before 1.10.0.
+	 *
+	 * @param array<mixed> $terms The terms as typed.
+	 */
+	private function switches( array $terms ): ?ShopSwitches {
+		if ( null === $this->switches ) {
+			return null;
+		}
+		$switches = $this->switches->switches();
+		$sent     = false;
+		foreach ( ShopSwitches::SWITCHES as $key ) {
+			$name = self::SWITCH_PREFIX . $key;
+			if ( ! array_key_exists( $name, $terms ) ) {
+				continue;
+			}
+			$sent     = true;
+			$value    = SentFields::text( $terms, $name );
+			$switches = $switches->with( $key, ShopSwitches::BOARD === $key ? $value : self::flag( $value ) );
+		}
+		return $sent ? $switches : null;
+	}
+
+	/**
+	 * A switch's default as sent: `1` on, `0` off, anything else as it is, which `ShopSwitches::with()` passes over.
+	 *
+	 * @param string $value The value sent.
+	 */
+	private static function flag( string $value ): bool|string {
+		return match ( $value ) {
+			'1'     => true,
+			'0'     => false,
+			default => $value,
 		};
 	}
 

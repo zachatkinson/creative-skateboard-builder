@@ -77,6 +77,11 @@ final class Cards {
 				'desc'  => __( 'What the assembly settings of a new kit start from. A kit that is already set up keeps its own.', 'creative-skateboard-builder' ),
 				'terms' => array( 'default_on', 'fee', 'lead_time', 'returns_notice' ),
 			),
+			SwitchTermFields::CARD  => array(
+				'title' => __( 'Kit features', 'creative-skateboard-builder' ),
+				'desc'  => __( 'What each kit shows where its Build tab says Shop default. A new kit starts on these. A kit that sets a feature of its own keeps it.', 'creative-skateboard-builder' ),
+				'terms' => SwitchTermFields::names(),
+			),
 			GraphicTermFields::CARD => array(
 				'title' => __( 'Shoppers\' own graphics', 'creative-skateboard-builder' ),
 				'desc'  => __( 'How big a graphic a shopper may upload, how many one shopper keeps, and how long each is kept. Only a kit whose Your own graphic switch is on offers an upload, on a deck that takes one. A build that holds a shopper\'s graphic can\'t be added to the cart yet.', 'creative-skateboard-builder' ),

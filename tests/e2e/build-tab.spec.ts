@@ -998,7 +998,11 @@ test.describe( 'The Build tab', () => {
 		const both = board.getByRole( 'radio', {
 			name: 'Both: the 2D picture with View in 3D',
 		} );
-		await expect( board.getByRole( 'radio' ) ).toHaveCount( 3 );
+		// From 1.10.0 Shop default first, naming the shop's view (D-2543).
+		await expect( board.getByRole( 'radio' ) ).toHaveCount( 4 );
+		await expect( board.getByRole( 'radio' ).first() ).toHaveAccessibleName(
+			'Shop default (Both: the 2D picture with View in 3D)'
+		);
 		await expect( flat ).toBeChecked();
 		await expect(
 			kit( page ).getByLabel( '3D view', { exact: true } )
@@ -1010,7 +1014,10 @@ test.describe( 'The Build tab', () => {
 		await expect( opens ).toHaveCount( 0 );
 		await solid.check();
 		await expect( tricks ).toBeVisible();
-		await expect( tricks ).toBeChecked();
+		await expect(
+			tricks,
+			"the kit's own On, as the update wrote it (D-2542)"
+		).toHaveValue( '1' );
 		await expect( opens ).toBeVisible();
 		await expect( opens ).toHaveValue( 'build' );
 		await expect( opens.locator( 'option' ) ).toHaveText( [
@@ -1074,22 +1081,24 @@ test.describe( 'The Build tab', () => {
 		await expect( ar ).toHaveCount( 0 );
 		await solid.check();
 		await expect( ar ).toBeVisible();
-		await expect( ar ).toBeChecked();
-		await ar.click();
-		await expect( ar ).not.toBeChecked();
+		// From 1.10.0 the shop's default or the kit's own On or Off (D-2543).
+		await expect( ar ).toHaveValue( '1' );
+		await ar.selectOption( '0' );
+		await expect( ar ).toHaveValue( '0' );
 		await update( page );
 		await expect( page.locator( '#woocommerce_errors' ) ).toHaveCount( 0 );
 		await tab( page );
 		await card( page, 'Layout' );
 		await card( page, '3D view' );
 		await expect( solid ).toBeChecked();
-		await expect( ar ).not.toBeChecked();
-		await ar.click();
+		await expect( ar ).toHaveValue( '0' );
+		await ar.selectOption( 'shop' );
 		await update( page );
 		await tab( page );
 		await card( page, 'Layout' );
 		await card( page, '3D view' );
-		await expect( ar ).toBeChecked();
+		await expect( ar, 'Shop default, kept as saved' ).toHaveValue( 'shop' );
+		await ar.selectOption( '1' );
 		// Back as the kit's other tests find it: the 2D picture.
 		await flat.check();
 		await update( page );
@@ -1136,15 +1145,23 @@ test.describe( 'The Build tab', () => {
 			'Top',
 			'Underside',
 			'Side',
-			'Close up',
 		] ) {
 			await expect(
 				kit( page ).getByLabel( name, { exact: true } )
 			).toBeChecked();
 		}
-		await tricks.click();
+		// From 1.10.0 Close up and the Trick buttons are the shop's default or the kit's own (D-2543).
+		await expect(
+			kit( page ).getByLabel( 'Close up', { exact: true } )
+		).toHaveValue( '1' );
+		await tricks.selectOption( '0' );
 		await expect( ollie ).toHaveCount( 0 );
-		await tricks.click();
+		await tricks.selectOption( 'shop' );
+		await expect(
+			ollie,
+			"the shop's default is on, so the tricks show"
+		).toBeVisible();
+		await tricks.selectOption( '1' );
 		await expect( ollie ).toBeVisible();
 		await axe( page, 'the Build tab, the 3D view card', PANEL );
 		await top.click();
@@ -1200,7 +1217,7 @@ test.describe( 'The Build tab', () => {
 			'build'
 		);
 		await expect( posted ).toHaveValue( 'build' );
-		await graphic.click();
+		await graphic.selectOption( '0' );
 		await expect( opens.locator( 'option' ) ).toHaveText( [
 			'The build, as Reset view shows it',
 		] );
@@ -1229,26 +1246,27 @@ test.describe( 'The Build tab', () => {
 		const share = kit( page ).getByLabel( 'Link to this build', {
 			exact: true,
 		} );
-		await expect( save ).toBeChecked();
-		await expect( share ).toBeChecked();
+		// From 1.10.0 the shop's default or the kit's own On or Off (D-2543).
+		await expect( save ).toHaveValue( '1' );
+		await expect( share ).toHaveValue( '1' );
 		await expect( save ).toHaveAccessibleDescription(
 			/My builds, or offers a way to sign in/
 		);
 		await expect( share ).toHaveAccessibleDescription(
 			/a link shared before still opens/
 		);
-		await save.click();
+		await save.selectOption( '0' );
 		await update( page );
 		await expect( page.locator( '#woocommerce_errors' ) ).toHaveCount( 0 );
 		await tab( page );
 		await card( page, 'Layout' );
-		await expect( save ).not.toBeChecked();
-		await expect( share ).toBeChecked();
-		await save.click();
+		await expect( save ).toHaveValue( '0' );
+		await expect( share ).toHaveValue( '1' );
+		await save.selectOption( '1' );
 		await update( page );
 		await tab( page );
 		await card( page, 'Layout' );
-		await expect( save ).toBeChecked();
+		await expect( save ).toHaveValue( '1' );
 	} );
 
 	// The options audit's B6 (D-651): who chooses assembly, first in the Assembly card, the shopper's for a kit saved

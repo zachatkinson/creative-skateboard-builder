@@ -44,7 +44,7 @@ final class Terms {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}>
+	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<array-key, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}>
 	 */
 	public static function described(): array {
 		$each      = array(
@@ -58,10 +58,10 @@ final class Terms {
 			'rate'           => self::rate( ... ),
 			'header'         => self::header( ... ),
 		);
-		$graphics  = GraphicTermFields::described();
+		$graphics  = GraphicTermFields::described() + SwitchTermFields::described();
 		$described = array();
 		// In the cards' order: which card holds a term is said in Cards alone (C-39). The graphics' are described apart
-		// (1.9.0, D-2112).
+		// (1.9.0, D-2112), and the kits' switches' (1.10.0, D-2492).
 		foreach ( Cards::all() as $card ) {
 			foreach ( $card['terms'] as $name ) {
 				$described[ $name ] = isset( $each[ $name ] ) ? $each[ $name ]() : $graphics[ $name ];
@@ -73,7 +73,7 @@ final class Terms {
 	/**
 	 * The build discount, a percentage off each part.
 	 *
-	 * @return array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}
+	 * @return array{label: string, type: string, note: string, help: string, options?: array<array-key, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}
 	 */
 	private static function discount(): array {
 		return array(
@@ -89,7 +89,7 @@ final class Terms {
 	/**
 	 * Where a fixed product discount coupon comes off.
 	 *
-	 * @return array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}
+	 * @return array{label: string, type: string, note: string, help: string, options?: array<array-key, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}
 	 */
 	private static function coupons(): array {
 		return array(
@@ -104,7 +104,7 @@ final class Terms {
 	/**
 	 * The order a step lists its parts in until a shopper sorts them.
 	 *
-	 * @return array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}
+	 * @return array{label: string, type: string, note: string, help: string, options?: array<array-key, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}
 	 */
 	private static function recommended(): array {
 		return array(
@@ -119,7 +119,7 @@ final class Terms {
 	/**
 	 * How many requests a minute one address may send.
 	 *
-	 * @return array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}
+	 * @return array{label: string, type: string, note: string, help: string, options?: array<array-key, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}
 	 */
 	private static function rate(): array {
 		return array(
@@ -142,7 +142,7 @@ final class Terms {
 	/**
 	 * The proxy header that names a visitor's address.
 	 *
-	 * @return array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}
+	 * @return array{label: string, type: string, note: string, help: string, options?: array<array-key, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}
 	 */
 	private static function header(): array {
 		return array(
@@ -159,7 +159,7 @@ final class Terms {
 	 * audit's COH-B2-1, D-2331): its label, control, note, help and longest value.
 	 *
 	 * @param string $name The field, in `AssemblyFields::all()`.
-	 * @return array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}
+	 * @return array{label: string, type: string, note: string, help: string, options?: array<array-key, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}
 	 */
 	private static function assembly( string $name ): array {
 		$field = AssemblyFields::all()[ $name ];
