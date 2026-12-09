@@ -69,6 +69,12 @@ jobs:
       - name: The dev toolchain has no high or critical advisory
         if: ${{ !cancelled() }}
         run: npm audit --audit-level=high
+      # readme.txt's "Tested up to" against WordPress's newest release and its betas and candidates (D-2607): a newer
+      # one fails the canary, so the pin move is planned before the release turns Plugin Check red. Run whatever the
+      # steps above did, as the audit is.
+      - name: readme.txt is tested up to WordPress's newest release
+        if: ${{ !cancelled() }}
+        run: bash tools/tested-up-to.sh
       - name: Open or update the issue when red
         if: failure()
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0

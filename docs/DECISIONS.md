@@ -1449,6 +1449,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2604 · After a failed try, the Playwright install switches any regional Ubuntu mirror to Ubuntu's own · 2026-12-09](#d-2604--after-a-failed-try-the-playwright-install-switches-any-regional-ubuntu-mirror-to-ubuntus-own--2026-12-09)
 - [D-2605 · The phone self-test's site and proxy take ports the system gives them · 2026-12-09](#d-2605--the-phone-self-tests-site-and-proxy-take-ports-the-system-gives-them--2026-12-09)
 - [D-2606 · The site-tools self-test's F8 site takes a free port and is waited for until it answers · 2026-12-09](#d-2606--the-site-tools-self-tests-f8-site-takes-a-free-port-and-is-waited-for-until-it-answers--2026-12-09)
+- [D-2607 · The canary checks readme.txt's "Tested up to" against WordPress's newest release and its betas and candidates · 2026-12-09](#d-2607--the-canary-checks-readmetxts-tested-up-to-against-wordpresss-newest-release-and-its-betas-and-candidates--2026-12-09)
+- [D-2608 · graph.php's services pass skips a file that only aliases a class · 2026-12-09](#d-2608--graphphps-services-pass-skips-a-file-that-only-aliases-a-class--2026-12-09)
 
 ## The decisions
 
@@ -22004,3 +22006,23 @@ Each moved class has every public method of the copy, static as it was, with the
 **Tests.** Red: the self-test with another server holding 9989 for 1.5 s, as a second checkout's would, "FAILED: upload.mjs keeps the failed page's picture and HTML, and still fails (F8)". Green: the same, every case passes; then three runs of the whole self-test at once, each "ok" on F8. The break is the red run: the fixed port under the same condition.
 
 **Status:** Accepted.
+
+### D-2607 · The canary checks readme.txt's "Tested up to" against WordPress's newest release and its betas and candidates · 2026-12-09
+
+**Context.** Pipeline item 8. WordPress 7.2 shipped on 8 December mid-landing and Plugin Check failed every head on "Tested up to". The weekly canary (`tools/wp-env-canary.sh`) runs WordPress trunk, which tests the code but not that line, so the pin move (D-145) was not planned before CI turned red.
+
+**Decision.** `tools/tested-up-to.sh` reads readme.txt's "Tested up to" and api.wordpress.org's public version check, its stable answer and its beta channel's, and takes every version either offers. A newer release than the line's major and minor fails, naming it and what to move; a newer beta or release candidate fails too, so the move is planned before its release; a point release of the same major and minor passes; an answer that cannot be read fails with exit 2, never passes. The canary runs it as its own step, whatever the steps before it did, so a red one opens the canary's issue; no other workflow runs it, so no pull request waits on WordPress's calendar. The request is a tool's in CI: the plugin's rule of no outbound requests covers the plugin's code. The beta channel's answer for a candidate was not fetched while building this (the brief keeps the request to CI and the canary); the script takes any `-beta` or `-RC` version from either answer and prints what it read, so the first canary run shows the shape.
+
+**Tests.** `tools/tested-up-to-selftest.sh`, in `composer gates`, on stand-in answers and readmes: the newest release and a newer point release pass; a newer release, release candidate or beta fails, named; a candidate of the release already tested, or the one the readme is on, passes; an unreadable answer and a readme with no line fail with exit 2; the canary runs it and no other workflow does. Red: before the script, every case, "FAILED: a readme on the newest release passes" first. Break, betas left out of the pattern: "FAILED: a newer beta fails the same way".
+
+**Status:** Accepted.
+
+### D-2608 · graph.php's services pass skips a file that only aliases a class · 2026-12-09
+
+**Context.** M20's fixture lane (D-2580, D-2581) made 14 1.7.0 names `class_alias()`es of their moved classes. graph.php's `services` pass builds every file's name from the previous release's container and lists each it can build; an alias builds its target, so it was listed under the alias's name, and once 1.10.0 is the previous release its list would keep the 14 aliases, and their files, alive into 1.11.0 and on.
+
+**Decision.** `tools/upgrade/calls.php` gains `cbuild_calls_alias_only()`, read with PHP's tokenizer: a file that calls `class_alias()` and declares no class, interface, trait or enum (a `::class` is a name, not a declaration) only aliases a class. graph.php's services pass skips such a file before it builds anything. The class it aliases is listed under its own name from its own file. On this tree it finds the 14 aliases and nothing else.
+
+**Tests.** `PreviousCallsTest::test_a_file_that_only_aliases_a_class_is_told_from_one_that_declares_one` (an alias, written with its namespace too; a class, interface, trait and enum; a class that also aliases itself; a file with a `::class` and no alias) and `test_graph_php_leaves_an_alias_off_the_services_list` (the services loop calls it). Red: "calls.php tells an alias's file / Failed asserting that false is true" (PreviousCallsTest.php:218) and "the services pass skips a file that only aliases a class" (:233). Break, `::class` taken as a declaration: "Failed asserting that false is true" on the alias.
+
+**Status:** Accepted. The services pass runs only under `npm run upgrade`; it was not run here, as the previous release, 1.9.0, has no alias.
