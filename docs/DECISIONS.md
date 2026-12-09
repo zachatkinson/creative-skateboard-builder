@@ -1483,6 +1483,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2609 · What a test makes on disk goes after it: the network's must-use file and the shoppers' graphics' files; the purge's benchmark counts its own files alone · 2026-12-09](#d-2609--what-a-test-makes-on-disk-goes-after-it-the-networks-must-use-file-and-the-shoppers-graphics-files-the-purges-benchmark-counts-its-own-files-alone--2026-12-09)
 - [D-2610 · The fit engine's growth is counted in the unit suite, and its wall time held against the machine's measured speed · 2026-12-09](#d-2610--the-fit-engines-growth-is-counted-in-the-unit-suite-and-its-wall-time-held-against-the-machines-measured-speed--2026-12-09)
 - [D-2611 · A browser run can hold the state route's answers or slow Chromium's CPU on purpose; the shelf's search waits for each answer · 2026-12-09](#d-2611--a-browser-run-can-hold-the-state-routes-answers-or-slow-chromiums-cpu-on-purpose-the-shelfs-search-waits-for-each-answer--2026-12-09)
+- [D-2612 · AR's banner test waits for the model to be made before it looks for See it at real size · 2026-12-09](#d-2612--ars-banner-test-waits-for-the-model-to-be-made-before-it-looks-for-see-it-at-real-size--2026-12-09)
 
 ## The decisions
 
@@ -22403,3 +22404,13 @@ Each moved class has every public method of the copy, static as it was, with the
 **Tests.** Red with `CBUILD_STATE_DELAY=6000` on chromium-desktop: "expect(locator).toHaveText(expected) failed / Expected: "No 8.25″ decks match Ponies. Ponies comes in 8″." / Received: """ (shelf.spec.ts:127). Green with the same delay on chromium-desktop and no-js. Break, `asked()` pressing without waiting: the same failure (shelf.spec.ts:133). Covers the test's three presses; the shelf's other tests were not swept with the delay.
 
 **Status:** Accepted. #279 closes with it.
+
+### D-2612 · AR's banner test waits for the model to be made before it looks for See it at real size · 2026-12-09
+
+**Context.** #276. "leaves Quick Look's banner off once its tap has put the build in the cart" (`ar.spec.ts:407`) did not find See it at real size under load. The button keeps its place unseen until the device has said yes and the first model is made (D-903), and three's exporter makes the USDZ on the page's main thread: on a loaded machine it took longer than the expect's 5 s.
+
+**Decision.** The test waits for the model it needs, `madeModels( page, 1 )`, which reads the count `quickLooks()` keeps as each USDZ's address is made, with `waitForFunction` and no limit of its own, so the test's limit holds; then it looks for the button. The product is right: a button shown before its model would open nothing (D-2011).
+
+**Tests.** Red with `CBUILD_CPU_SLOW=6` (D-2611), chromium-desktop and chromium-phone, two each: three of four "expect(locator).toBeVisible() failed / element(s) not found" (ar.spec.ts:435). Green with the same slowing, three each: 6 passed. Break, the wait taken out: the same failure (ar.spec.ts:451). The whole of ar.spec.ts at the same slowing on both projects: 46 passed, 12 skipped, so no other AR test leaned on time. Covers the banner test; WebKit can't slow its CPU, so it was run quiet.
+
+**Status:** Accepted. #276 closes with it.
