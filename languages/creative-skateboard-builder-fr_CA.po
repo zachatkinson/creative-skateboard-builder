@@ -2067,8 +2067,8 @@ msgstr "Accepte votre propre image"
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/PartSpecs/GraphicBox.php:57
-msgid "Ticked, a shopper may upload a graphic of their own for this deck, where the kit's Your own graphic switch is on."
-msgstr "Cochée, un client peut téléverser sa propre image pour cette planche, si l’option Votre propre image de l’ensemble est activée."
+msgid "Tick for a blank deck. Where a kit's Your own graphic switch is on, a shopper's graphic is printed on it in place of this deck's picture."
+msgstr "Pour une planche vierge. Si un ensemble offre Votre propre image, l’image du client y est imprimée à la place de celle de la planche."
 
 #: src/Admin/PartSpecs/Groups.php:189
 msgid "Sold in sets"
