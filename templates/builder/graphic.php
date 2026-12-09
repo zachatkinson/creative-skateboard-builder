@@ -26,8 +26,6 @@ use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 	<?php // The types the shop takes, from its limits (D-2232). ?>
 	<p class="cbuild-graphic__lead" data-wp-text="state.view.graphic.lead"></p>
 	<p class="cbuild-graphic__refused" role="alert" data-wp-bind--hidden="!state.view.graphic.said" data-wp-text="state.view.graphic.said"></p>
-	<?php // The rights statement, beside the upload and before it (A3, D-2202). ?>
-	<p class="cbuild-graphic__rights"><?php esc_html_e( 'Upload only an image you made or have permission to print. The shop checks each graphic before printing it and refuses one that isn\'t yours to print.', 'creative-skateboard-builder' ); ?></p>
 	<?php
 	// Said politely, at most once a second, by the editor's script as the shopper moves the graphic, and once as Remove
 	// graphic takes it off the deck: outside the editor, which is hidden then (D-2226).

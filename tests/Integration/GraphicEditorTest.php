@@ -124,6 +124,10 @@ final class GraphicEditorTest extends CartTestCase {
 		$before = $path->query( '//p[@id="cbuild-graphic-rights"]/following-sibling::input[@id="cbuild-graphic-file"]' );
 		self::assertNotFalse( $before );
 		self::assertSame( 1, $before->length, 'before the picker' );
+		// One rights line: the merge onto 1.9.0 kept A3's own line above the editor beside this one (D-2506).
+		$every = $path->query( '//*[contains(concat(" ", normalize-space(@class), " "), " cbuild-graphic__rights ")]' );
+		self::assertNotFalse( $every );
+		self::assertSame( 1, $every->length, 'one rights line, the form\'s' );
 		// Audit #14 (D-2232): the lead and the field name the types the shop takes, rendered by the server, and the
 		// legend's lengths are the inch's pattern.
 		$lead = $path->query( '//p[contains(@class, "cbuild-graphic__lead")]' );
