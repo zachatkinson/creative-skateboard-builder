@@ -1071,6 +1071,12 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2504 · The print job asks GD's memory first, and ImageMagick draws the file where it is the image library · 2026-12-09](#d-2504--the-print-job-asks-gds-memory-first-and-imagemagick-draws-the-file-where-it-is-the-image-library--2026-12-09)
 - [D-2505 · The cart hold's held line goes with the hold · 2026-12-09](#d-2505--the-cart-holds-held-line-goes-with-the-hold--2026-12-09)
 - [D-2506 · One rights line: the merge onto 1.9.0 keeps D-2227's and drops A3's · 2026-12-09](#d-2506--one-rights-line-the-merge-onto-190-keeps-d-2227s-and-drops-a3s--2026-12-09)
+- [D-2507 · An order's end and a refusal let a graphic go, and the unordered days run from then; a graphic keeps every order that holds it · 2026-12-09](#d-2507--an-orders-end-and-a-refusal-let-a-graphic-go-and-the-unordered-days-run-from-then-a-graphic-keeps-every-order-that-holds-it--2026-12-09)
+- [D-2508 · The day's run reads a graphic's own orders: an order query takes `post__in`, not `include` · 2026-12-09](#d-2508--the-days-run-reads-a-graphics-own-orders-an-order-query-takes-post__in-not-include--2026-12-09)
+- [D-2509 · A refusal refunds what is left of the deck's line, its total and tax at each rate, and a refund the gateway can't send leaves staff a note · 2026-12-09](#d-2509--a-refusal-refunds-what-is-left-of-the-decks-line-its-total-and-tax-at-each-rate-and-a-refund-the-gateway-cant-send-leaves-staff-a-note--2026-12-09)
+- [D-2510 · The graphic's emails are three `WC_Email`s, WooCommerce's mailer alone sends them, and the decision's notes are staff's · 2026-12-09](#d-2510--the-graphics-emails-are-three-wc_emails-woocommerces-mailer-alone-sends-them-and-the-decisions-notes-are-staffs--2026-12-09)
+- [D-2511 · The editor's, the proof's and staff's guides draw the shop's bleed, as the print file is made with it · 2026-12-09](#d-2511--the-editors-the-proofs-and-staffs-guides-draw-the-shops-bleed-as-the-print-file-is-made-with-it--2026-12-09)
+- [D-2512 · D-2200, D-2201 and D-2207 are amended for what shipped, and the spec and roadmap say what 1.10.0 does · 2026-12-09](#d-2512--d-2200-d-2201-and-d-2207-are-amended-for-what-shipped-and-the-spec-and-roadmap-say-what-1100-does--2026-12-09)
 - [D-2540 · View in 3D keeps clear of a deck's photo on a phone (#287) · 2026-12-09](#d-2540--view-in-3d-keeps-clear-of-a-decks-photo-on-a-phone-287--2026-12-09)
 - [D-2541 · A kit's switch that follows the shop is read and written with the shop's value; its own value is kept beside it · 2026-12-09](#d-2541--a-kits-switch-that-follows-the-shop-is-read-and-written-with-the-shops-value-its-own-value-is-kept-beside-it--2026-12-09)
 - [D-2542 · The update writes each set-up kit's switches as its own; a kit with no slots is new · 2026-12-09](#d-2542--the-update-writes-each-set-up-kits-switches-as-its-own-a-kit-with-no-slots-is-new--2026-12-09)
@@ -1489,6 +1495,12 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2615 · Next's press says the next step's Next at once, from the view's `next.ahead` · 2026-12-09](#d-2615--nexts-press-says-the-next-steps-next-at-once-from-the-views-nextahead--2026-12-09)
 - [D-2616 · A step's cards keep the room of its longest change and smart swap from a pick's press to the next · 2026-12-09](#d-2616--a-steps-cards-keep-the-room-of-its-longest-change-and-smart-swap-from-a-picks-press-to-the-next--2026-12-09)
 - [D-2617 · No risers' press shows what its answer will: the risers off the stage, and where it moves on, the count line gone and Next renamed · 2026-12-09](#d-2617--no-risers-press-shows-what-its-answer-will-the-risers-off-the-stage-and-where-it-moves-on-the-count-line-gone-and-next-renamed--2026-12-09)
+- [D-2640 · The import's progress refuses an answer that was sent on elsewhere, so a lapsed session's login page is asked again, not reloaded onto · 2026-12-09](#d-2640--the-imports-progress-refuses-an-answer-that-was-sent-on-elsewhere-so-a-lapsed-sessions-login-page-is-asked-again-not-reloaded-onto--2026-12-09)
+- [D-2641 · A fix's commit message names what its test covers and what it doesn't · 2026-12-09](#d-2641--a-fixs-commit-message-names-what-its-test-covers-and-what-it-doesnt--2026-12-09)
+- [D-2642 · D-2429's case is the pipeline's contrast case on the bar's primary button: a run without the visual project fails on the defect · 2026-12-09](#d-2642--d-2429s-case-is-the-pipelines-contrast-case-on-the-bars-primary-button-a-run-without-the-visual-project-fails-on-the-defect--2026-12-09)
+- [D-2643 · fast-check property tests on each TypeScript decoder of input the page does not control · 2026-12-09](#d-2643--fast-check-property-tests-on-each-typescript-decoder-of-input-the-page-does-not-control--2026-12-09)
+- [D-2644 · What the property tests found: five decoders that threw or let a wrong type through now refuse · 2026-12-09](#d-2644--what-the-property-tests-found-five-decoders-that-threw-or-let-a-wrong-type-through-now-refuse--2026-12-09)
+- [D-2645 · The OpenSSF silver practices met internally: a reproducible zip checked in CI, the assurance case, GOVERNANCE.md and the DCO sign-off; access continuity stays unmet · 2026-12-09](#d-2645--the-openssf-silver-practices-met-internally-a-reproducible-zip-checked-in-ci-the-assurance-case-governancemd-and-the-dco-sign-off-access-continuity-stays-unmet--2026-12-09)
 
 ## The decisions
 
@@ -19563,6 +19575,8 @@ Purple Gel's and Grey Gel's faces are unchanged: box 625, 781, 8593 and treads `
 
 **Status:** Accepted (the lane's call on D-2194's defaults, flagged to Zach).
 
+**Amended by D-2512.** The bleed of the guides follows the setting from D-2511, which closes the flag above; `graphic_print_colour` came out with D-2491 and D-2503, so the print file is sRGB alone.
+
 ### D-2201 · The plugin moves to 1.10.0 on A3's branch: 1.9.0's members are the fixture's, and the removals wait for 1.11.0 · 2026-12-07
 
 **Context.** M20's version move. `ClassSinceTest` holds a new class's `@since` to `CBUILD_VERSION`, and A3's classes are 1.10.0's. Moving the version to 1.10.0 on this branch made two tests fail: `ClassSinceTest::test_each_class_the_previous_release_lacks_is_since_this_release` listed the 108 classes 1.9.0 adds, which `members.json`, 1.8.0's, does not hold; and `RemovalNotesTest::test_no_note_in_the_code_names_a_release_that_is_out_as_one_in_which_something_goes` listed the 34 notes D-2110 dated 1.10.0. 1.9.0 is not tagged yet, so its fixture cannot be remade from its release (`tools/upgrade.sh`).
@@ -19574,6 +19588,8 @@ Purple Gel's and Grey Gel's faces are unchanged: box 625, 781, 8593 and treads `
 - **The removals wait for 1.11.0.** D-2110's rule: a member stays while the previous release's container builds it or its code reaches it, and "1.9.0's removal work should turn each class above into an alias of its moved class where the signatures match, or the notes move again". 1.9.0 did no removal work and still ships every one, so for 1.10.0, whose previous release is 1.9.0, none is safe to remove. Each note names 1.11.0 (34 notes in `src/`, and the 1.8.0 `@since` lines that said "kept deprecated until 1.10.0"). An M20 lane that does the removal work removes the notes with the members.
 
 **Status:** Accepted (the lane's call, flagged to Zach: the fixture must be remade at 1.9.0's tag).
+
+**Amended by D-2512.** The fixture was remade at 1.9.0's tag (D-2580), which closes the flag; D-2580 replaces its removal notes.
 
 ### D-2202 · The rights statement shows above the upload, and the returns notice at the review and on the deck's cart line · 2026-12-07
 
@@ -19662,6 +19678,8 @@ Purple Gel's and Grey Gel's faces are unchanged: box 625, 781, 8593 and treads `
 **Test.** `PrintLayoutTest`; `PrintFilesTest`; `GraphicPurgeTest::test_a_graphics_print_file_goes_with_it_in_either_type`; `PrintFileTest` in wp-env (a real PNG and JPEG, their size and resolution, the colour at the placed middle, CMYK where Imagick is).
 
 **Status:** Accepted (the lane's call; CMYK and the supplier's profile are Zach's question for the print supplier).
+
+**Amended by D-2512.** The CMYK path and `PrintOutcome::MadeInSrgb` came out with D-2491 and D-2503: the print file is sRGB with the sRGB profile embedded, and the printer converts it with its own press profile. The bleed past the graphic is the shop's, as the guides draw it (D-2511).
 
 ### D-2208 · The review box's controls submit forms printed after the order's own form · 2026-12-07
 
@@ -22123,6 +22141,91 @@ Held by `PrintMemoryTest` (each image GD holds, turned boxes, the megabytes), `P
 
 **Status:** Accepted.
 
+### D-2507 · An order's end and a refusal let a graphic go, and the unordered days run from then; a graphic keeps every order that holds it · 2026-12-09
+
+**Context.** M20's plan, A3's step 5, for D-2448 (the unordered clock from an order's end) and D-2496 (from a refusal). 1.9.0 holds a graphic by one order, kept in `_cbuild_graphic`'s `order` and in `post_parent` (D-2220), set at checkout and never let go: a cancelled or refunded order kept its graphic until the order was gone, and a second order with the same graphic replaced the first. The checks that hold this release to 1.9.0 allow no new member on a 1.9.0 class that other classes call (D-1351, D-1352), and a request begun on 1.9.0 still runs 1.9.0's purge, eraser and count (D-208).
+
+**Decision.**
+
+- A graphic keeps every order that holds it, `orders` in its meta, beside `order` and `post_parent`, which are the first of them or 0. 1.9.0's code, reading `order` and `post_parent` alone, sees a graphic every order has let go as one no order holds, which it now is. `Port\GraphicHolds::hold()` adds an order to the list, and its new `release()` takes one off; when the last goes, `released` is stamped with the Clock's time. A graphic from 1.9.0, with `order` alone, reads as held by that order.
+- A cancelled, failed or refunded order lets each graphic its lines carry go, at the change. An order that comes back from one of those, a failed one paid after all, holds again each graphic staff have not refused. A change between two of those statuses, or between two others, does neither. The plugin hears every change through `woocommerce_order_status_changed` (`includes/class-wc-order.php:480`, WooCommerce 11.3.1, fired from `status_transition()` with the ID and both statuses without `wc-`), in `Order\GraphicOrderHooks::changed()`, which calls the new `Service\GraphicRelease`.
+- Staff's refusal lets the refused line's graphic go, once the deck's line is refunded (`GraphicApproval::refuse()`), unless another line of the order, not refused, still carries it.
+- The day's run decides by the new `Domain\Graphic\GraphicKept`: a graphic no order there holds goes the unordered days after its upload or after it was let go, whichever is later; one that orders hold is kept while any of them is not completed, then the ordered days after the last of them was; an order that is gone holds nothing, as before. `GraphicRetention::due()` stays, marked `@api`, for 1.9.0's purge (`reaches.json`), and goes in 1.11.0.
+- A refund WooCommerce makes for the whole order ends it as refunded, so refusing an order's only line lets its graphic go by both routes, at the same moment.
+
+**Tests.** `GraphicKeptTest` (eight cases: the days from the upload, from the release, a release before or at the upload, a live open order, completed orders' later date, gone orders, the shop's days), `GraphicReleaseTest` in the unit suite (twelve: each end, a revival skipping the refused, the changes that do nothing, a refused line carried or not by another), `GraphicPurgeTest`'s two new cases, `GraphicApprovalTest`'s release on a refusal and none on a refusal refused, and `GraphicReleaseTest` on the integration site with WooCommerce's orders, HPOS on and off: each end lets go and the graphic goes seven days later to the second, a failed order paid holds again, two orders keep it while either goes on, a refusal lets go while the order goes on, and the indexed count follows. That run found D-2508.
+
+**Status:** Accepted. Amends D-2205: the order holds the graphic until it ends or the line is refused.
+
+### D-2508 · The day's run reads a graphic's own orders: an order query takes `post__in`, not `include` · 2026-12-09
+
+**Context.** Found while testing D-2507 on WooCommerce's orders. 1.9.0's `Adapter\WooGraphicOrders::held()` reads the orders that hold graphics, for the day's run (`Service\GraphicPurge`), with `wc_get_orders( array( 'include' => $orders, 'limit' => count( $orders ), ... ) )`. An order query has no `include`: HPOS's `OrdersTableQuery` maps `post__in` and `p` to its `id` (`src/Internal/DataStores/Orders/OrdersTableQuery.php:277` and `:278`, WooCommerce 11.3.1) and drops other keys, and the posts table's store passes unknown keys to `WP_Query`, which knows `post__in` but not `include` (`includes/data-stores/class-wc-order-data-store-cpt.php:987`). So the run read the newest orders of the site, as many as it asked for. A graphic whose order was not among them counted as held by no order, and went seven days after its upload, though its order was open and its deck not yet printed; one whose order was among the newest was judged by the right order only by chance. Product queries do map `include` (`class-wc-product-data-store-cpt.php:2308`), so `Adapter\Products` is right.
+
+**Decision.** The orders are asked for by `post__in`, which both stores read as the orders' IDs. An empty list reads nothing without a query, since WooCommerce drops an empty value and would read any orders; the run already asks for none only when it has some. Held by `GraphicKeepingTest::test_the_orders_read_are_those_asked_for_and_no_others` (the second of four orders read alone, two of four read together, none asked none read) and `GraphicReleaseTest::test_a_graphic_two_orders_hold_is_kept_while_either_goes_on`, which failed on it.
+
+**Status:** Accepted. Shipped in 1.9.0: the demo's ordered graphics older than seven days may already be gone. A shop's own orders are not touched.
+
+### D-2509 · A refusal refunds what is left of the deck's line, its total and tax at each rate, and a refund the gateway can't send leaves staff a note · 2026-12-09
+
+**Context.** M20's plan, A3's step 6, for D-2497: a refusal refunds the deck's line alone, at its total and its tax, through the gateway where it can refund and by hand, with an order note saying so, where it can't. A3's `WooGraphicReviews::refund()` subtracted a refund made before from the amount, but still recorded the line's whole total, tax and quantity as refunded, so a deck partly refunded first showed more refunded than it cost; and it wrote no note where the gateway couldn't send the money, so staff saw a refund WooCommerce had only recorded.
+
+**Decision.**
+
+- The refund is what is left of the deck's line: its total less `get_total_refunded_for_item()`, its tax at each rate less `get_tax_refunded_for_item()`, keyed by the rate's ID, and its quantity less `get_qty_refunded_for_item()` (`includes/class-wc-order.php:2394`, `:2436`, `:2456`, WooCommerce 11.3.1). No other line and no shipping is refunded. Nothing left, nothing is refunded.
+- It goes through the gateway where the order's gateway `can_refund_order()` (`abstracts/abstract-wc-payment-gateway.php:540`); otherwise WooCommerce records it, and a private order note tells staff: "The deck's refund is recorded, but the payment method can't send it. Pay it back to the shopper yourself." The shopper's note (D-2206) is unchanged.
+- The note's words are the Order layer's (`ReviewWords::byHand()`), passed through `GraphicApproval::refuse()` to `Port\GraphicReviews::refund()`, since only the adapter knows whether the gateway sends it and neither a service nor an adapter may reach `Words` (deptrac). Both signatures are 1.10.0's own, so no previous release calls them.
+
+**Tests.** `GraphicReviewTest`, HPOS on and off: `test_a_refusal_refunds_the_decks_line_and_its_tax_and_nothing_else` (a 143.00 order of a deck, wheels and shipping at 10 %: 88.00 refunded, 80.00 and 8.00 on the deck, nothing on the wheels or the shipping, the order not refunded), `test_a_refusal_after_a_part_refund_refunds_the_rest_of_the_line` (22.00 refunded before with 2.00 of tax and the deck returned: 66.00 more, the line 80.00 and 8.00 in all, returned once), the by-hand case's staff note and not the shopper's, and none where the gateway sends it.
+
+**Status:** Accepted. Carries out D-2497.
+
+### D-2510 · The graphic's emails are three `WC_Email`s, WooCommerce's mailer alone sends them, and the decision's notes are staff's · 2026-12-09
+
+**Context.** M20's plan, A3's step 7. `m20-a3` told the shopper of a decision by an order note marked for the customer, which WooCommerce's "Customer note" email sends (`includes/emails/class-wc-email-customer-note.php:24`, `:49`): its subject and words were WooCommerce's, the shop could not turn it off for graphics alone, and nothing told the shop an order with a graphic was waiting. The plan asks for three `WC_Email`s through `woocommerce_email_classes`, each on and off and worded at WooCommerce > Settings > Emails, in WooCommerce's header and footer, nothing else sending mail and the notes private to staff, and to confirm whether WooCommerce 11.3's block email editor takes a plugin's email.
+
+**Decision.**
+
+- `Order\Email\GraphicApprovedEmail` (`cbuild_graphic_approved`, "Graphic approved": the deck's graphic goes to print, and the days `graphic_lead_days` adds), `GraphicRefusedEmail` (`cbuild_graphic_refused`, "Graphic refused": `ReviewWords::refusedNote()`, the deck refunded and why) and `GraphicWaitingEmail` (`cbuild_graphic_waiting`, "Graphic waiting for approval", to the shop: how many lines carry a graphic, and a link to the order), on a shared `GraphicEmail extends WC_Email`. `Order\GraphicEmailHooks` adds them on `woocommerce_email_classes` (`includes/class-wc-emails.php:339`, WooCommerce 11.3.1). Each is on by default, with WooCommerce's fields for its subject, heading, closing words and type, and the shop's adds Recipients, the site's admin address when empty.
+- WooCommerce builds its mailer only when an email action fires, so the approval's and refusal's actions join `woocommerce_email_actions` (`:98`), and the two emails hear `cbuild_graphic_approved_notification` and `cbuild_graphic_refused_notification`. The shop's email hears the same status changes as WooCommerce's New order (`includes/emails/class-wc-email-new-order.php:43-51`), so it goes when an order is placed and paid or put on hold, not at checkout's first save, and goes once: the order keeps `_cbuild_graphic_waiting_sent`.
+- Both are drawn from one template, `templates/emails/graphic.php` and its plain twin, in WooCommerce's header and footer with the order's details, given the email's lines as plain text. A theme overrides them under `creative-skateboard-builder/emails/`.
+- The decision's notes stay on the order for staff alone (`customer_note` 0), so WooCommerce's "Customer note" email does not go too. WooCommerce's own refund email still goes with a refusal (`woocommerce_order_partially_refunded`, `includes/wc-order-functions.php:735`), as the plan says.
+- WooCommerce's block email editor lists a plugin's email only where the plugin adds its ID to `woocommerce_transactional_emails_for_block_editor` (`src/Internal/EmailEditor/WCTransactionalEmails/WCTransactionalEmails.php:92`); otherwise the email keeps the classic pipeline (`BlockEmailRenderer.php:93-99`). The plugin does not add them: the editor is a feature WooCommerce keeps off by default, and its content would replace the template's lines with blocks the plugin would have to write. With the editor on, the three still send in the classic templates, which the shop's email settings style.
+
+**Tests.** `GraphicEmailsTest`: the three among WooCommerce's emails with their names, whom they go to, on by default and each with its settings, the shop's with Recipients; the shop told once when an order with a graphic is placed, with the order's link and details, not again after a failed payment and a second one, not for an order without a graphic, and not when turned off. `GraphicReviewTest`: an approval sends the shopper one email, with the lead days and the order's details, and no customer note; a refusal sends ours and WooCommerce's refund email, and no customer note. The tests build WooCommerce's mailer again in each test (`IntegrationTestCase::freshMailer()`), since it is built once a process and each test puts back the hooks it began with. Infection leaves out `Order\Email` and `GraphicEmailHooks`: the unit suite has no `WC_Email` to load them by, so they are proven in wp-env alone, as A3's other WooCommerce-bound classes are; `GraphicEmailWords` is mutated.
+
+**Status:** Accepted. Amends D-2206: the shopper is told by these emails, not by the order's notes.
+
+### D-2511 · The editor's, the proof's and staff's guides draw the shop's bleed, as the print file is made with it · 2026-12-09
+
+**Context:** D-2200 left the guides at A2's fixed 1/8 in while the print file took `graphic_print_bleed`, flagged for after A2 landed. A shop that sets 1/4 in got a print file with 1/8 in of white padding past a graphic the shopper had filled only to the 1/8 in guide, and the shopper was never shown the edge the printer trims to.
+
+**Decision:**
+
+- `Domain\Graphic\DeckSize` takes how far its bleed reaches past the cut line, in micrometres, as an optional last argument of its constructor and of `ofScene()`; `bleed()` draws it. Left out, it is 1/8 in, `DeckSize::BLEED`, as 1.9.0 drew it.
+- `Domain\Graphic\PrintSettings::bleedMicrometres()` gives the setting's thousandths of an inch in micrometres, rounded (25.4 each).
+- `Service\ArtPlacing::withPrinting()` gives it `Port\PrintTerms`, from the container's additions alone (D-208), and it measures each deck with the shop's bleed. An argument of its constructor would not do: 1.9.0's container builds `ArtPlacing` by its constructor's types and has no binding for `PrintTerms` (`PreviousContainerTest`). The editor's guides, the placement route's guides, Fill's cover, a placement's reach and the shopper's proof follow it.
+- `Front\BuilderView\GraphicView` takes the printing settings as an optional third closure, and the legend names the shop's bleed through the inch's pattern. `GraphicWords::bleed()` takes the length, 1/8 in where none is given.
+- `Domain\Graphic\GraphicLine::size()` takes the reach, and `Order\GraphicReviewView` gives it the shop's, so staff's proof draws what the print file holds.
+
+**Reason:** the guides exist to show the shopper and staff where the print is trimmed; drawn at a length the printer doesn't use, they mislead. Every other change is an optional trailing argument, so 1.9.0's code, which builds these classes with fewer, keeps working in a request that began on it (D-208, D-1614), and no member is new on a class 1.9.0 shipped (D-1351, D-1352). A placement saved under one bleed is read under another as it is; `Placement::within()` keeps its middle on the new bleed.
+
+**Status:** Accepted. Closes D-2200's flag on the bleed of the guides.
+
+### D-2512 · D-2200, D-2201 and D-2207 are amended for what shipped, and the spec and roadmap say what 1.10.0 does · 2026-12-09
+
+**Context.** A3's first decisions (7 Dec) carried three flags and a colour path that later decisions settled: the guides' bleed (D-2511), the previous release's fixture (D-2580) and CMYK (D-2491, D-2503). The spec and the roadmap still said what milestone 20 would build, the guides' fixed 1/8 in, the retention without the 1.10.0 end states, and the print file "in the supplier's format".
+
+**Decision.**
+
+- D-2200, D-2201 and D-2207 each gain an "Amended by D-2512" line naming the decision that settled their flag or replaced their part. Their text stays as the record of what was decided then.
+- `docs/SPEC.md`, Your own graphic: milestone 20 builds A3 and A4 for 1.10.0; the switch is on for new kits from 1.10.0 (D-2495); the retention names the end states, the refusal and the many orders (D-2448, D-2496, D-2507); the guides and the A3 settings name the shop's bleed (D-2511).
+- `docs/ROADMAP.md`, Module A: A3 and A4 ship in 1.10.0, and the print file is "sRGB with its profile embedded, PNG or JPEG at the shop's resolution, with the bleed". The milestones' table already holds milestone 20's row.
+- `docs/PRIVACY.md` already says the 1.10.0 retention (D-2507) and the emails (D-2510); nothing in it changes. `docs/UX-RESEARCH.md` keeps "the supplier's format": it is the research as written.
+
+**Reason.** The spec is what the code is held to; an amended decision with no pointer sends a reader to a path that is gone.
+
+**Status:** Accepted.
+
 ### D-2540 · View in 3D keeps clear of a deck's photo on a phone (#287) · 2026-12-09
 
 **Context.** On a phone the stacked stage pulls **View in 3D** up 8 px over the picture's last row, leaning on the slack a drawn board leaves there. A deck whose picture is its photo (the hero picture) has no slack: the photo fills its row from the top, as wide as it is, and the button lay over its top-right corner at 320 and 390 px (#287).
@@ -22481,3 +22584,84 @@ Each moved class has every public method of the copy, static as it was, with the
 **Tests.** Red as D-2614 names it ("removed's layout shift: 0.0055 … p.cbuild-step__more 799,147,451,30 to 799,191,451,30"). Green on both projects. Break, the press without `leave()`: "removed's layout shift: 0.0043 … p.cbuild-step__more 799,147,451,30 to 799,191,451,30" on desktop and 0.0475 on a phone. `press-leave.test.ts` holds each part and its undo; the press contract with renaming broken: "expected { next: 'Next: Bearings', … } to deeply equal { next: 'Next: Hardware', … }".
 
 **Status:** Accepted. #228 closes with D-2615 to D-2617, and #278's shift half with it.
+
+### D-2640 · The import's progress refuses an answer that was sent on elsewhere, so a lapsed session's login page is asked again, not reloaded onto · 2026-12-09
+
+**Context.** ALL-F-1's rest, open after 1.9.0 (D-2426, `docs/AUDIT-1.9.0.md`, Open after the tag). D-2422 refuses an answer whose `ok` is false. A session that lapses during an import is sent on by `auth_redirect()` to `wp-login.php?reauth=1` with a 302 (`wp-includes/pluggable.php:1345-1348`, WordPress 7.1.5), and `fetch()` follows it to the login page, which answers 200. That page has no bar, so the screen read the run as finished and reloaded onto the login page mid-import. D-2426 called that sound; M20's plan (item 8) asks that it no longer happen.
+
+**Decision.** `askPage()` refuses an answer whose `redirected` is true, as it refuses one that is not ok, so the screen asks again on its next beat. The import screen's own page never redirects a GET (`ImportScreen::handle()` acts only on a sent form), so any redirected answer is not the page. WordPress's login check (`wp_auth_check_load` on `admin_enqueue_scripts`, `wp-includes/default-filters.php:511`) shows its own sign-in dialog on the screen once the session lapses; after the admin signs in, the next ask gets the page and the bar moves on. A login page served at the page's own address with no redirect, as some security plugins draw, is not caught: it has no bar and still reads as the end.
+
+**Tests.** `import-progress.test.ts` › "an answer that is not the page" › "is asked again after a lapsed session sent it on to the login page, and does not load the page again": the fetch double answers once with a followed redirect to the login page (200), then with the page. Red on the code before: "expected "vi.fn()" to not be called at all, but actually been called 1 times" (import-progress.test.ts:143). Break: `! answer.redirected` taken out, the same failure at :143. Covers the default ask's refusal of a redirected answer; does not cover a real lapsed session in a browser, nor a login page drawn without a redirect.
+
+**Status:** Accepted. Closes ALL-F-1, and supersedes D-2426's "that outcome is sound, so it stays".
+
+### D-2641 · A fix's commit message names what its test covers and what it doesn't · 2026-12-09
+
+**Context.** M20's pipeline item 7. Commit 12e35d2a said "A 503 or a login page was read as the progress page", and its test held the 503 alone; the login page, which answers 200, still reloaded the screen (D-2426). D-065 asks a fix's message for the red run and the break, and nothing asked it to say where the test stops, so a sentence could claim more than the test showed.
+
+**Decision.** `docs/STANDARDS.md`, under Git, says a fix's commit message carries its test's red run and the break, and names what the test covers and what it doesn't: the case it holds, and the inputs, paths, engines or widths it leaves out. The fix step of `.claude/skills/audit-milestone/SKILL.md`, the brief every milestone's fixes are taken under, says the same, and that every brief handing fixes to agents carries it. A decision's Tests paragraph says it the same way, as D-2640's does.
+
+**Why.** The line costs a sentence per fix, and it is the only place a reviewer reading the history learns what a fix left out before an audit finds it again.
+
+**Status:** Accepted.
+
+### D-2642 · D-2429's case is the pipeline's contrast case on the bar's primary button: a run without the visual project fails on the defect · 2026-12-09
+
+**Context.** M20's pipeline item 6 asks for an axe or contrast case on the bar's primary button on Twenty Twenty-Five, light and dark, so that a run without the visual project fails on D-2429's defect (white words on a white fill, near black on near black). D-2429 added builder.spec's "The primary button on its own fill (D-2429)", which reads each shown primary button's painted words and fill on the deck step and the review and runs axe on the bar, and made `support/axe.ts` fail on axe's `equalRatio`. Its red run was taken on the code before the fix, not with the fix in place and the defect put back.
+
+**Decision.** That case is the item's case; no second one is added. It runs in every project but `visual` (`playwright.config.ts`: the engines at phone and desktop width, `no-js`, `fr-ca` and `rtl`), and a change to a stylesheet runs every browser test in a focused run (D-567). Shown with the defect put back on 1.10.0's tree, lane 3: both `:where(.cbuild-button--primary, .cbuild-step__next)` rules that give the button its own accent taken out of `_tokens.scss` and the assets built, `npx playwright test tests/e2e/builder.spec.ts --project=chromium-desktop --project=chromium-phone -g "D-2429.*twentytwentyfive, (light|dark)$"`: 4 failed, "Expected: >= 4.5, Received: 1" on the light scheme and "Received: 1.000000946615381" on the dark, at builder.spec.ts:3800, in both projects. Restored and built, the seven cases pass in chromium-desktop (7 passed).
+
+**Why.** The case already holds both schemes on the block theme in the projects /verify and CI run; a second case would test the same pixels twice.
+
+**Status:** Accepted. Closes pipeline item 6.
+
+### D-2643 · fast-check property tests on each TypeScript decoder of input the page does not control · 2026-12-09
+
+**Context.** M20's item 4 (D-2120, Zach's approval of fast-check as a dev tool on 5 December): Vitest property tests on the TypeScript that decodes untrusted input, so Scorecard's Fuzzing check reads the project as fuzzed. Scorecard (`checks/raw/fuzzing.go`) finds a TypeScript property test by a line in a `*.ts` file matching `from 'fast-check'` (or `@fast-check/vitest`), for each language whose share of the repository's bytes is at least a quarter of the languages' average; GitHub counts 3.1 MB of TypeScript here against an average of 1.8 MB, so TypeScript qualifies.
+
+**Decision.** `fast-check` 4.11.0 is a dev dependency, pinned exactly. Each property says what a decoder may return for any input: a known shape or a refusal, never a throw that escapes. Decoder by decoder:
+
+- **The state route's answer** (`route-client.ts`, `property-route-client.test.ts`): `viewOf()` and `limited()` for any value, and `ask()` for any status and body, the shapes it looks into reached on purpose: a view only on success with an address, a refusal only at 429 in words, else nothing; a failed request is nothing.
+- **The build's links** (`share-link.ts`, `link-actions.ts`; `property-share-link.test.ts`, `property-link-actions.test.ts`): the link Share and the QR dialog send for any review, and a press on a link of any address.
+- **The graphic editor** (`graphic/index.ts`, `place.ts`, `keys.ts`): the upload, placement and Remove graphic routes' answers for any status and body (a block in `graphic-editor.test.ts`), and the editor's numbers, keys and box of any text (`property-graphic-place.test.ts`).
+- **AR and the 3D view** (`ar-view.ts`'s offer through `three/ar/fragment.ts`, `three/images.ts`): Quick Look's fragment for any link and banner, a lone surrogate among them, and a texture's address of any scheme or text.
+- **The admin**: `build-link.ts` and `part-link.ts`, the addresses `build-tab.ts` and `part-specs.ts` follow, and the Build tab's `open()` for any fragment; `form/printed.ts`'s descriptions of any text; `progress.ts`'s page of any text (a block in `import-progress.test.ts`).
+
+Each property was shown to fail with its decoder broken (a check taken out or loosened) before it was kept; the five that failed on the code as it was are D-2644. The tests use oracles rather than branches, as `vitest/no-conditional-expect` asks.
+
+**Not covered.** `part-link.ts`'s `open()` (its decoders are; the jQuery double it needs is `part-specs.test.ts`'s), and the builder's own state as the server prints it into the page, which the Interactivity API reads before any of this code. fast-check runs 100 cases a property with a new seed each run, printed on a failure with the shrunk counterexample.
+
+**Status:** Accepted. The item is done when Scorecard's Fuzzing check reads it on `main`, after 1.10.0 merges. `CLAUDE.md`'s commands do not name it yet: the lead adds it, as lanes do not edit that file.
+
+### D-2644 · What the property tests found: five decoders that threw or let a wrong type through now refuse · 2026-12-09
+
+**Context.** D-2643's properties, run on 1.10.0's tree, failed on five decoders. Each failure is a counterexample fast-check shrank.
+
+**Decision.** Each refuses what it cannot read, as the decoder beside it already did:
+
+- **The link to share** (`share-link.ts`): a review with no page, from a page a cache kept from 1.6.0 (D-1764), worked the builder page out from its link, and `new URL()` threw on a link the parser refuses (`https://`), taking Share and the QR dialog down; a link of another scheme (`a:`) gave "null". It now falls to the page's own origin and path where the link is no `http:` or `https:` address.
+- **The editor's placement** (`graphic/index.ts`): an answer that said ok and held no graphic the editor can draw threw from `answer.json()` (an empty body) or from `pictured()` (`{}`), as an unhandled rejection with the placement half drawn. It is now a lost answer: the editor says its unsaved words and draws the placement the server last kept (D-2253). `artOf()` checks the fields a move, the picture and the 3D view read, each of its type.
+- **The editor's upload refusal**: a refusal whose `message` was not text (`{"message":{}}`) was put in the editor's words as an object. Words alone are said; otherwise the view's own.
+- **The editor's box** (`place.ts` `framed()`): a part that was no number (`0 0 :`) gave `NaN`, drawn as `NaN%`. It is 0.
+- **Quick Look's fragment** (`three/ar/fragment.ts`): a lone half of a surrogate pair in the link or the banner, which JSON can carry (`"\ud800"`), made `encodeURIComponent()` throw a URIError. Each is written as U+FFFD, as UTF-8 writes it.
+- **A press on a builder link** (`link-actions.ts`): an address the parser refuses threw from the click handler; it is now left to the browser, as another site's link is.
+
+**Tests.** Red on the code before, each with its counterexample: `property-share-link.test.ts` "is an address where the kit offers no link and the review has no page, whatever its link", `["https://"]`, TypeError: Invalid URL (property-share-link.test.ts:56); `graphic-editor.test.ts` "leaves a placement or a framing with words and a graphic to draw", `[200,""]`, SyntaxError: Unexpected end of JSON input, and "leaves an upload with words, and a token only where the server gave one", `[200,"{\"message\":{}}"]`, "expected 'object' to be 'string'" (graphic-editor.test.ts:1005); `property-graphic-place.test.ts` "reads a width and a length that are numbers from a box of any text", `["0 0 :"]` (property-graphic-place.test.ts:92); `property-ar-fragment.test.ts`, `["",{"action":"\ud800","title":"\ud800","price":""}]`, URIError: URI malformed (property-ar-fragment.test.ts:38); `property-link-actions.test.ts`, `["https://"]`, TypeError: Invalid URL (property-link-actions.test.ts:51). Breaks: the share link's scheme check taken out, `["A:"]` red; `artOf()` returning any body, `[200,"{}"]` red with "Cannot read properties of undefined (reading 'width')" (graphic-editor.test.ts:979); the message's type check taken out, `[200,"{\"message\":[]}"]` red; `framed()`'s finite check taken out, `["0  !"]` red; the link's `catch` taken out, `["https://"]` red. Covers each decoder's refusal for the inputs the generators reach; doesn't cover these answers in a browser, nor a server that sends them (none of the plugin's routes does).
+
+**Status:** Accepted. The changelog lists the shopper-facing four under Fixed.
+
+### D-2645 · The OpenSSF silver practices met internally: a reproducible zip checked in CI, the assurance case, GOVERNANCE.md and the DCO sign-off; access continuity stays unmet · 2026-12-09
+
+**Context.** M20's item 5 (D-2047, D-2120): the silver practices the project can meet on its own, with no silver claim, and access continuity unmet until Zach names a successor.
+
+**Decision.**
+
+- **A reproducible `composer build`.** `tools/build-zip.sh` sets every staged entry's time to the commit's in UTC (`git log -1 --format=%cd --date=format-local:…` under `TZ=UTC0`, zip's 1980 outside a checkout), files to 0644 and folders to 0755, lists the entries in byte order (`LC_ALL=C sort`) and writes no extra field (`zip -X`: no owner, no second clock), under `TZ=UTC0` since a zip's time is local. `tools/zip-reproducible.sh` builds the zip twice from nothing, the assets built again and the reused zip removed, and fails on a difference, listing what differs. CI's mutation job runs it beside the release dry run, as "The zip builds the same twice". A lane's handback names it among what it does not run, with the release dry run (`tools/handback.sh`). Its first run after the fix found `GOVERNANCE.md`, written between the two builds, going into the zip: it is in `.distignore` and `.gitattributes`' export-ignore lines, as `CONTRIBUTING.md` is.
+- **The assurance case,** `docs/ASSURANCE.md`: the claim, the threat model, the six trust boundaries, Saltzer and Schroeder's principles as applied, each common weakness class against the CWE Top 25 with what counters it and what holds it, the evidence, and what is not claimed.
+- **`GOVERNANCE.md`:** the model (one maintainer, who decides), the roles (maintainer, coding agent, release reviewer, auditors, contributors, security reporters), how a decision is made and recorded, how a change reaches a release, and continuity.
+- **The DCO,** in `CONTRIBUTING.md`: each commit of a pull request carries `Signed-off-by:` (`git commit -s`), certifying the Developer Certificate of Origin 1.1. Contributions are by invitation, so no bot enforces it; a commit without one is not merged.
+- **Access continuity** stays unmet (`access_continuity`): one maintainer and one account with write access. Naming a second person is Zach's call, recorded in GOVERNANCE.md and the assurance case as open.
+
+**Tests.** Red, `bash tools/zip-reproducible.sh` on the build before: "FAILED: the zip is not reproducible: two builds of this tree differ", each entry's "file last modified on (DOS date/time)" and UT extra field apart by the seconds between builds. Green with the fix: "The zip is reproducible: two builds of this tree are the same bytes". Break: the `touch` line taken out, red again on the entries' times. Covers two builds on one machine; doesn't cover two machines or zip versions, which a shop's check against the published zip would need.
+
+**Status:** Accepted. No silver claim is made on bestpractices.dev.

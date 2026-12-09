@@ -22,6 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Nothing prints before staff approve it (spec: Proof, rights, approval and the print file (A3); D-2206). Approval
  * queues the print file; refusal refunds the deck's line first, and a line WooCommerce does not refund stays waiting.
+ * A refused line lets its graphic go, on the unordered clock from the refusal (D-2496).
  * Each line is decided once.
  *
  * @since 1.10.0
@@ -43,8 +44,9 @@ final class GraphicApproval {
 	 * @param GraphicReviews $reviews The orders' graphics.
 	 * @param Clock          $clock   The time.
 	 * @param Queue          $queue   The background jobs.
+	 * @param GraphicRelease $release Lets a refused line's graphic go (D-2496, D-2507).
 	 */
-	public function __construct( private GraphicReviews $reviews, private Clock $clock, private Queue $queue ) {}
+	public function __construct( private GraphicReviews $reviews, private Clock $clock, private Queue $queue, private GraphicRelease $release ) {}
 
 	/**
 	 * Approve a line's graphic, and queue its print file; or say why not.
@@ -111,8 +113,9 @@ final class GraphicApproval {
 	 * @param string       $reason  The reason chosen.
 	 * @param list<string> $reasons The shop's reasons, as offered.
 	 * @param int          $by      Who refuses it.
+	 * @param string       $byHand  The note for staff where the payment's gateway can't send the refund (D-2509).
 	 */
-	public function refuse( int $order, int $item, string $reason, array $reasons, int $by ): ?ReviewRefusal {
+	public function refuse( int $order, int $item, string $reason, array $reasons, int $by, string $byHand ): ?ReviewRefusal {
 		$found = $this->reviews->lines( $order )[ $item ] ?? null;
 		if ( null === $found ) {
 			return ReviewRefusal::Missing;
@@ -121,10 +124,12 @@ final class GraphicApproval {
 		if ( null === $refused ) {
 			return $found['review']->decided() ? ReviewRefusal::Decided : ReviewRefusal::NoReason;
 		}
-		if ( ! $this->reviews->refund( $order, $item, $reason ) ) {
+		if ( ! $this->reviews->refund( $order, $item, $reason, $byHand ) ) {
 			return ReviewRefusal::NotRefunded;
 		}
 		$this->reviews->decide( $order, $item, $refused );
+		// The graphic goes on the unordered clock from the refusal, unless the order still holds it by another line.
+		$this->release->refused( $order, $item );
 		return null;
 	}
 }

@@ -83,6 +83,8 @@ final class Additions {
 			// defaults for the kits' switches (D-2492).
 			self::adds( Service\SettingsEditor::class, static fn( Service\SettingsEditor $editor, Container $c ): object => $editor->withGraphics( $c->get( Port\GraphicTerms::class ) )->withPrinting( $c->get( Port\PrintTerms::class ) )->withSwitches( $c->get( Port\ShopDefaults::class ) ) ),
 			// 1.9.0: a saved build keeps the shopper's own graphic placed on its deck (Zach's answer to S6, D-2150).
+			// From 1.10.0, the decks measured with the shop's bleed (D-2511).
+			self::adds( Service\ArtPlacing::class, static fn( Service\ArtPlacing $placing, Container $c ): object => $placing->withPrinting( $c->get( Port\PrintTerms::class ) ) ),
 			self::adds( Service\SavedBuilds::class, static fn( Service\SavedBuilds $saved, Container $c ): object => $saved->withArt( $c->get( Service\ArtPlacing::class ) ) ),
 			// 1.10.0: the free space's test and Info tab line, built when Site Health runs (D-2549).
 			self::adds( Health\SiteHealth::class, static fn( Health\SiteHealth $health, Container $c ): object => $health->withSpace( $c->lazy( Health\SpaceHealth::class ) ) ),

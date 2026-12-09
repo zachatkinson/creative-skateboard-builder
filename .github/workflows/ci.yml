@@ -458,6 +458,11 @@ jobs:
       - name: Release dry run (zip, SBOMs, manifest)
         if: ${{ !cancelled() }}
         run: bash tools/release-dry-run.sh
+      # The zip is reproducible: built twice from nothing, the assets included, it is the same bytes both times
+      # (OpenSSF Best Practices' build_reproducible, D-2645).
+      - name: The zip builds the same twice
+        if: ${{ !cancelled() }}
+        run: bash tools/zip-reproducible.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:

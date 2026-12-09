@@ -25,6 +25,21 @@ function pressed( link: HTMLAnchorElement ): Pick< Move, 'press' > {
 		: {};
 }
 
+/**
+ * A link's address where it is on the page's own origin, or null: another site's, or text that is no address, which a
+ * theme or a plugin may write and the parser refuses (`https://`), is the browser's to follow (D-2644).
+ *
+ * @param href The link's address.
+ */
+function own( href: string ): URL | null {
+	try {
+		const url = new URL( href );
+		return url.origin === window.location.origin ? url : null;
+	} catch {
+		return null;
+	}
+}
+
 export const linkActions = {
 	follow: withSyncEvent( ( event: MouseEvent ): void => {
 		const link = getElement().ref;
@@ -38,8 +53,8 @@ export const linkActions = {
 		) {
 			return;
 		}
-		const url = new URL( link.href );
-		if ( url.origin !== window.location.origin ) {
+		const url = own( link.href );
+		if ( null === url ) {
 			return;
 		}
 		event.preventDefault();

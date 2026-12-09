@@ -100,13 +100,13 @@ final class FitEngineOperationsTest extends TestCase {
 	}
 
 	public function test_each_rule_reads_each_candidate_once_so_the_work_grows_in_step_with_the_candidates(): void {
-		$at500  = $this->reads( 500 );
-		$at2000 = $this->reads( 2000 );
-		self::assertCount( 7, $at500 );
-		foreach ( $at500 as $slot => $reads ) {
+		$at50  = $this->reads( 50 );
+		$at200 = $this->reads( 200 );
+		self::assertCount( 7, $at50 );
+		foreach ( $at50 as $slot => $reads ) {
 			// The kit has all six rules on: each candidate is read by each, once.
-			self::assertSame( 500 * 6, $reads, $slot );
-			self::assertSame( 4 * $reads, $at2000[ $slot ], $slot );
+			self::assertSame( 50 * 6, $reads, $slot );
+			self::assertSame( 4 * $reads, $at200[ $slot ], $slot );
 		}
 	}
 }

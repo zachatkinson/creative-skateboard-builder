@@ -24,6 +24,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\Scene;
 use CreativeBranding\SkateboardBuilder\Port\GraphicDecks;
 use CreativeBranding\SkateboardBuilder\Port\PlacedArts;
+use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -40,6 +41,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class ArtPlacing {
 
 	/**
+	 * The shop's printing settings, from 1.10.0, or none (D-2511).
+	 *
+	 * @var PrintTerms|null
+	 */
+	private ?PrintTerms $printing = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 1.9.0
@@ -50,6 +58,21 @@ final class ArtPlacing {
 	 * @param PlacedArts   $placed Where each is placed, with the visit.
 	 */
 	public function __construct( private BuildState $states, private OwnGraphics $own, private GraphicDecks $decks, private PlacedArts $placed ) {}
+
+	/**
+	 * The same, measuring each deck with the shop's bleed, whose guides the editor and the proof draw and whose edge
+	 * a placement reaches, as the print file has it (D-2511); without, 1/8 in. Called only from the container's
+	 * additions (D-208).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param PrintTerms $printing The shop's printing settings.
+	 */
+	public function withPrinting( PrintTerms $printing ): self {
+		$placing           = clone $this;
+		$placing->printing = $printing;
+		return $placing;
+	}
 
 	/**
 	 * Place a graphic on a kit's deck, by the numbers the editor sent or by a framing, and keep it. Null where the
@@ -149,7 +172,7 @@ final class ArtPlacing {
 			return null;
 		}
 		$graphic = $this->own->find( $kept['token'] );
-		$size    = null === $graphic ? null : self::sizeOf( $part, $state->kit->picture );
+		$size    = null === $graphic ? null : $this->sizeOf( $part, $state->kit->picture );
 		if ( null === $graphic || null === $size ) {
 			return null;
 		}
@@ -244,17 +267,18 @@ final class ArtPlacing {
 			return null;
 		}
 		$part = $state?->counted()[ SlotKey::DECK ] ?? null;
-		return null === $state || null === $part || $part->id !== $deck ? null : self::sizeOf( $part, $state->kit->picture );
+		return null === $state || null === $part || $part->id !== $deck ? null : $this->sizeOf( $part, $state->kit->picture );
 	}
 
 	/**
-	 * A deck's sizes, as the 3D view measures them, or null where it has no width to measure.
+	 * A deck's sizes, as the 3D view measures them, with the shop's bleed (D-2511), or null where it has no width to
+	 * measure.
 	 *
 	 * @param Part            $deck     The deck.
 	 * @param PictureSettings $settings The kit's picture settings.
 	 */
-	private static function sizeOf( Part $deck, PictureSettings $settings ): ?DeckSize {
+	private function sizeOf( Part $deck, PictureSettings $settings ): ?DeckSize {
 		$scene = Scene::of( Picks::none()->with( SlotKey::DECK, $deck ), $settings );
-		return null === $scene ? null : DeckSize::ofScene( $scene->deck );
+		return null === $scene ? null : DeckSize::ofScene( $scene->deck, $this->printing?->settings()->bleedMicrometres() ?? DeckSize::BLEED );
 	}
 }

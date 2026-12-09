@@ -57,6 +57,7 @@ not_run() {
 		php -l	CI parses the main file and what it loads on PHP 7.4, the oldest WordPress runs; a lane has PHP 8.5 alone, and the lint's PHPCompatibility run covers the rest.
 		composer infection	Main's push mutates everything; a lane runs the pull request's run, composer infection:diff, on its own lines.
 		bash tools/release-dry-run.sh	The zip, the SBOMs and the manifest are the release's: CI's mutation job runs them on the landing's pull request.
+		bash tools/zip-reproducible.sh	Two builds of the zip from nothing, minutes long: CI's mutation job runs it on the landing's pull request, and a change to the build runs it by hand (D-2645).
 	EOF
 }
 

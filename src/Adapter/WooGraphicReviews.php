@@ -84,39 +84,52 @@ final class WooGraphicReviews implements GraphicReviews {
 	 * @param int    $order  The order's ID.
 	 * @param int    $item   The line's ID.
 	 * @param string $reason Why.
+	 * @param string $byHand The note for staff where the gateway can't send it.
 	 */
-	public function refund( int $order, int $item, string $reason ): bool {
+	public function refund( int $order, int $item, string $reason, string $byHand ): bool {
 		$found = wc_get_order( $order );
 		$line  = self::item( $order, $item );
 		if ( ! $found instanceof WC_Order || null === $line ) {
 			return false;
 		}
-		// Keyed by the tax rate's ID, as wc_create_refund() takes them.
+		// What is left of the line after any refund made before: its total, and its tax keyed by the rate's ID, as
+		// wc_create_refund() takes them, so the line is refunded once in all (D-2497).
+		$total = (float) $line->get_total() - abs( (float) $found->get_total_refunded_for_item( $item ) );
 		$taxes = $line->get_taxes()['total'] ?? null;
-		$taxes = array_map( static fn( mixed $tax ): float => is_numeric( $tax ) ? (float) $tax : 0.0, is_array( $taxes ) ? $taxes : array() );
-		$total = (float) $line->get_total() + array_sum( $taxes ) - abs( (float) $found->get_total_refunded_for_item( $item ) );
-		if ( $total <= 0 ) {
+		$left  = array();
+		foreach ( is_array( $taxes ) ? $taxes : array() as $rate => $tax ) {
+			$left[ $rate ] = ( is_numeric( $tax ) ? (float) $tax : 0.0 ) - abs( (float) $found->get_tax_refunded_for_item( $item, (int) $rate ) );
+		}
+		$amount = $total + array_sum( $left );
+		if ( $amount <= 0 ) {
 			// Nothing to give back: a free deck, or one refunded already.
 			return true;
 		}
 		$gateway = WC()->payment_gateways()->payment_gateways()[ $found->get_payment_method() ] ?? null;
+		$sends   = $gateway instanceof WC_Payment_Gateway && $gateway->can_refund_order( $found );
 		$refund  = wc_create_refund(
 			array(
-				'amount'         => wc_format_decimal( $total, wc_get_price_decimals() ),
+				'amount'         => wc_format_decimal( $amount, wc_get_price_decimals() ),
 				'reason'         => $reason,
 				'order_id'       => $order,
 				'line_items'     => array(
 					$item => array(
-						'qty'          => $line->get_quantity(),
-						'refund_total' => (float) $line->get_total(),
-						'refund_tax'   => $taxes,
+						'qty'          => max( 0, $line->get_quantity() - abs( $found->get_qty_refunded_for_item( $item ) ) ),
+						'refund_total' => $total,
+						'refund_tax'   => $left,
 					),
 				),
-				'refund_payment' => $gateway instanceof WC_Payment_Gateway && $gateway->can_refund_order( $found ),
+				'refund_payment' => $sends,
 				'restock_items'  => false,
 			)
 		);
-		return ! is_wp_error( $refund );
+		if ( is_wp_error( $refund ) ) {
+			return false;
+		}
+		if ( ! $sends ) {
+			$found->add_order_note( $byHand );
+		}
+		return true;
 	}
 
 	/**

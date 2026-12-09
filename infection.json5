@@ -186,8 +186,9 @@
 			// as WordPress chooses its image editor, with ImageMagick's resource limits and PHP's memory limit (WpPrintImages,
 			// GdPrintSheet, ImagickPrintSheet, WpImageMemory; D-2504), rest_url() for the proof's picture (ProofView,
 			// GraphicReviewView), and add_meta_box(), admin-post.php, nonces and capabilities (GraphicReviewBox,
-			// GraphicReviewActions, GraphicReviewHooks, PrintFileHooks). GraphicCheckoutTest, GraphicEditorTest,
-			// GraphicReviewTest and PrintFileTest prove them in wp-env; what they decide is Service\GraphicCheckout's,
+			// GraphicReviewActions, GraphicReviewHooks, PrintFileHooks), and WooCommerce's WC_Email, its mailer and its email
+			// filters (Order/Email, GraphicEmailHooks; D-2510), whose classes the unit suite can't load. GraphicCheckoutTest,
+			// GraphicEditorTest, GraphicEmailsTest, GraphicReviewTest and PrintFileTest prove them in wp-env; what they decide is Service\GraphicCheckout's,
 			// GraphicApproval's and PrintFiles', Domain\Graphic's, and Words\ProofWords' and ReviewWords', which are mutated.
 			"Cart/GraphicCartHooks.php",
 			"Front/BuilderView/ProofView.php",
@@ -203,6 +204,8 @@
 			"Order/GraphicReviewActions.php",
 			"Order/GraphicReviewHooks.php",
 			"Order/PrintFileHooks.php",
+			"Order/Email",
+			"Order/GraphicEmailHooks.php",
 			// TEST-1 (D-2140): WordPress's options, posts, terms, uploads, image editors and object cache, and WooCommerce's
 			// products, sessions, shipping zones and taxes, which the unit suite has no class for. OptionCacheTest,
 			// WooPartCardsTest, KitSchemasTest, CheckScreenTest, OwnedPartsTest, PartSpecsPanelTest, PartPhotoTest,

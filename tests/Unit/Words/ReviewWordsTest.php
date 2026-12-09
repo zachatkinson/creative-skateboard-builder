@@ -34,6 +34,11 @@ final class ReviewWordsTest extends TestCase {
 		self::assertSame( array( 'One', 'Two' ), ReviewWords::reasons( PrintSettings::read( array( 'graphic_refusals' => "One\nTwo" ) ) ) );
 	}
 
+	// D-2509: the order's note where the refund is recorded but the gateway can't send it.
+	public function test_a_refund_paid_by_hand_is_said_to_staff(): void {
+		self::assertSame( 'The deck\'s refund is recorded, but the payment method can\'t send it. Pay it back to the shopper yourself.', ReviewWords::byHand() );
+	}
+
 	public function test_where_a_review_stands_and_why_a_decision_was_not_taken(): void {
 		self::assertSame( 'Waiting for approval. Nothing prints until you approve it.', ReviewWords::state( ReviewState::Pending ) );
 		self::assertSame( 'Approved for print.', ReviewWords::state( ReviewState::Approved ) );

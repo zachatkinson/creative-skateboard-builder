@@ -8,8 +8,10 @@
 export const EVERY = 5000;
 
 /**
- * Asks the server for the page. An answer that is not the page, as a host's 502, 503 or 504, has no bar either: it is
- * refused, a failure asked again, not the import's end (ALL-F-1, D-2422).
+ * Asks the server for the page. An answer that is not the page has no bar either: it is refused, a failure asked again,
+ * not the import's end. That is a host's 502, 503 or 504 (ALL-F-1, D-2422), and an answer sent on elsewhere: the page
+ * itself is never redirected, so one that was is a lapsed session's login page, which answers 200 (D-2640). WordPress's
+ * own login check on the screen asks the admin to sign in again, and the next ask gets the page.
  *
  * @param url The page's address.
  */
@@ -17,7 +19,7 @@ function askPage( url: string ): Promise< string > {
 	return window
 		.fetch( url, { credentials: 'same-origin' } )
 		.then( ( answer ) =>
-			answer.ok
+			answer.ok && ! answer.redirected
 				? answer.text()
 				: Promise.reject( new Error( String( answer.status ) ) )
 		);

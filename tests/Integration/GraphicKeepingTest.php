@@ -95,6 +95,20 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		}
 	}
 
+	// D-2508: `include` is no argument of an order query, in HPOS's table or the posts', so the read took the newest
+	// orders of any kind, as many as were asked for. Only the orders asked for are read, among others newer and older.
+	public function test_the_orders_read_are_those_asked_for_and_no_others(): void {
+		$ids = array();
+		foreach ( range( 1, 4 ) as $made ) {
+			$ids[] = (int) wc_create_order()->get_id();
+		}
+		$held = $this->service( GraphicOrders::class )->held( array( $ids[1] ) );
+		self::assertSame( array( $ids[1] ), array_keys( $held ), 'the second of four, not the newest' );
+		$held = $this->service( GraphicOrders::class )->held( array( $ids[0], $ids[2] ) );
+		self::assertEqualsCanonicalizing( array( $ids[0], $ids[2] ), array_keys( $held ) );
+		self::assertSame( array(), $this->service( GraphicOrders::class )->held( array() ), 'none asked, none read' );
+	}
+
 	public function test_a_graphic_no_order_holds_goes_seven_days_after_its_upload_on_the_clock(): void {
 		$graphic  = $this->upload( $this->ana );
 		$uploaded = $graphic->uploaded->getTimestamp();

@@ -84,6 +84,8 @@ final class GraphicWiring {
 			Order\GraphicReviewHooks::class    => array( Scope::Admin ),
 			// The print file's job runs wherever the queue does (A3).
 			Order\PrintFileHooks::class        => array( Scope::Everywhere ),
+			// WooCommerce's mailer loads wherever an order changes or staff decide (D-2510).
+			Order\GraphicEmailHooks::class     => array( Scope::Everywhere ),
 		);
 	}
 }

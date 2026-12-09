@@ -216,6 +216,15 @@ final readonly class PrintSettings {
 	}
 
 	/**
+	 * The bleed in micrometres, as a deck is measured, for the editor's and the proof's guides (D-2511).
+	 *
+	 * @since 1.10.0
+	 */
+	public function bleedMicrometres(): int {
+		return (int) round( $this->bleed() * 25.4 );
+	}
+
+	/**
 	 * The print file's type: `png` or `jpeg`.
 	 *
 	 * @since 1.10.0

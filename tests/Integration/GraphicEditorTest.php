@@ -142,6 +142,13 @@ final class GraphicEditorTest extends CartTestCase {
 		self::assertStringContainsString( 'the bleed, ⅛″ past the cut line', $html );
 	}
 
+	// D-2511: the legend names the shop's bleed, as the guides draw it and the print file is made with it.
+	public function test_the_legend_names_the_shops_bleed(): void {
+		self::assertStringContainsString( 'the bleed, ⅛″ past the cut line', $this->editor( $this->parts['deck'] )['bleed'] );
+		update_option( 'cbuild_settings', array( 'graphic_print_bleed' => '0.25' ) + (array) get_option( 'cbuild_settings', array() ) );
+		self::assertStringContainsString( 'the bleed, ¼″ past the cut line', $this->editor( $this->parts['deck'] )['bleed'] );
+	}
+
 	public function test_a_placed_graphic_shows_checked_again_and_a_new_width_keeps_its_centre_and_scale(): void {
 		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Placement::read( '1000,-2000,215900,0' ) ?? self::fail( 'reads' ) );
 		$art = $this->editor( $this->parts['deck'] )['art'];

@@ -47,8 +47,11 @@ final readonly class DeckSize {
 	 * @param int                   $width  Rail to rail.
 	 * @param int                   $length Nose to tail.
 	 * @param list<array{int, int}> $holes  Each truck hole, across and along from the middle.
+	 * @param int                   $reach  How far the bleed reaches past the cut line: from 1.10.0 the shop's
+	 *                                      `graphic_print_bleed`, as the print file has it, where it is given (D-2511),
+	 *                                      and 1/8 in where not, as 1.9.0 drew it.
 	 */
-	public function __construct( public int $width, public int $length, public array $holes ) {}
+	public function __construct( public int $width, public int $length, public array $holes, public int $reach = self::BLEED ) {}
 
 	/**
 	 * The deck of a 3D scene. Its holes are measured from the trucks' midpoint, toward the nose; the scene gives the
@@ -58,13 +61,15 @@ final readonly class DeckSize {
 	 *
 	 * @param array{width: int, length: int, middle: int, holes: array{points: list<array{int, int}>}} $deck The scene's
 	 *        deck, or the part of it read here.
+	 * @param int                                                                                      $reach How far the bleed reaches past the cut line; 1/8 in where not given (D-2511).
 	 */
-	public static function ofScene( array $deck ): self {
+	public static function ofScene( array $deck, int $reach = self::BLEED ): self {
 		$middle = $deck['middle'];
 		return new self(
 			$deck['width'],
 			$deck['length'],
-			array_map( static fn( array $point ): array => array( $point[1], $middle - $point[0] ), $deck['holes']['points'] )
+			array_map( static fn( array $point ): array => array( $point[1], $middle - $point[0] ), $deck['holes']['points'] ),
+			$reach
 		);
 	}
 
@@ -83,7 +88,7 @@ final readonly class DeckSize {
 	 * @since 1.9.0
 	 */
 	public function bleed(): Outline {
-		return new Outline( $this->width + 2 * self::BLEED, $this->length + 2 * self::BLEED );
+		return new Outline( $this->width + 2 * $this->reach, $this->length + 2 * $this->reach );
 	}
 
 	/**

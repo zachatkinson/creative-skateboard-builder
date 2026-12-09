@@ -26,7 +26,9 @@ use DateTimeImmutable;
 use DomainException;
 use WC_Order;
 use WC_Order_Item_Product;
+use WC_Order_Item_Shipping;
 use WC_Product_Simple;
+use WC_Tax;
 use WP_Post;
 use WPDieException;
 
@@ -39,6 +41,8 @@ use WPDieException;
 final class GraphicReviewTest extends IntegrationTestCase {
 
 	private const TOKEN = 'cccccccccccccccccccccccccccccccc';
+
+	private const BY_HAND = 'The deck\'s refund is recorded, but the payment method can\'t send it. Pay it back to the shopper yourself.';
 
 	private WC_Order $order;
 
@@ -68,6 +72,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		}
 		$this->ordered( 'cheque' );
 		$this->as( 'shop_manager' );
+		self::freshMailer();
 	}
 
 	public function tear_down(): void {
@@ -77,6 +82,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		remove_all_actions( 'cbuild_graphic_approved' );
 		remove_all_actions( 'cbuild_graphic_refused' );
 		delete_option( 'woocommerce_cheque_settings' );
+		update_option( 'woocommerce_calc_taxes', 'no' );
 		WC()->payment_gateways()->init();
 		wp_dequeue_style( GraphicReviewBox::STYLE );
 		wp_deregister_style( GraphicReviewBox::STYLE );
@@ -94,6 +100,15 @@ final class GraphicReviewTest extends IntegrationTestCase {
 	public static function gateways( array $gateways ): array {
 		$gateways[] = RefundingGateway::class;
 		return $gateways;
+	}
+
+	// D-2511: staff's proof draws the shop's bleed, as the print file is made with it: at 1/4 in, the frame is 1/8 in
+	// wider and longer on each side than at the default 1/8 in.
+	public function test_the_proof_draws_the_shops_bleed(): void {
+		self::assertSame( 1, preg_match( '/aspect-ratio:(\d+)\/(\d+)/', $this->box(), $eighth ) );
+		update_option( 'cbuild_settings', array( 'graphic_print_bleed' => '0.25' ) + (array) get_option( 'cbuild_settings', array() ) );
+		self::assertSame( 1, preg_match( '/aspect-ratio:(\d+)\/(\d+)/', $this->box(), $quarter ) );
+		self::assertSame( array( 6350, 6350 ), array( (int) $quarter[1] - (int) $eighth[1], (int) $quarter[2] - (int) $eighth[2] ) );
 	}
 
 	public function test_the_box_shows_the_proof_and_the_forms_to_staff_on_an_order_with_a_graphic_alone(): void {
@@ -133,7 +148,14 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		$review = $this->review();
 		self::assertSame( array( 'approved', '', get_current_user_id() ), array( $review['state'], $review['reason'], $review['by'] ) );
 		self::assertTrue( as_has_scheduled_action( GraphicApproval::PRINT_JOB, array( 'order' => $this->order->get_id(), 'item' => $this->item ), 'creative-skateboard-builder' ) );
-		self::assertContains( 'Your own graphic on Deck to print is approved and goes to print.', $this->notes( true ) );
+		self::assertContains( 'Your own graphic on Deck to print is approved and goes to print.', $this->notes( false ) );
+		self::assertSame( array(), $this->notes( true ), 'the note is staff\'s: the email tells the shopper (D-2510)' );
+		$mails = $this->mails();
+		self::assertCount( 1, $mails, 'one email, not WooCommerce\'s customer note too' );
+		self::assertSame( 'Your graphic on order #' . $this->order->get_order_number() . ' is approved', $mails[0]['subject'] );
+		self::assertStringContainsString( 'Your own graphic on Deck to print is approved and goes to print.', $mails[0]['body'] );
+		self::assertStringContainsString( 'It adds 21 days to your order\'s lead time.', html_entity_decode( $mails[0]['body'], ENT_QUOTES ), 'the shop\'s lead days' );
+		self::assertStringContainsString( 'Deck to print', $mails[0]['body'], 'with the order\'s details' );
 		self::assertSame( array( array( 'cbuild_graphic_approved', array( $this->order->get_id(), $this->item ) ) ), $this->fired );
 		self::assertStringContainsString( 'Approved for print.', $this->box() );
 		self::assertStringNotContainsString( 'value="approve"', $this->box(), 'decided once' );
@@ -151,10 +173,18 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertSame( 'The graphic is too low in resolution to print well on the deck.', $refund->get_reason() );
 		self::assertFalse( $refund->get_refunded_payment(), 'the cheque gateway refunds nothing itself' );
 		self::assertSame( 'refused', $this->review()['state'] );
-		self::assertContains( 'The shop can\'t print your own graphic on Deck to print, and has refunded the deck. The graphic is too low in resolution to print well on the deck.', $this->notes( true ) );
+		self::assertContains( 'The shop can\'t print your own graphic on Deck to print, and has refunded the deck. The graphic is too low in resolution to print well on the deck.', $this->notes( false ) );
+		self::assertSame( array(), $this->notes( true ), 'the note is staff\'s: the email tells the shopper (D-2510)' );
+		$ours = array_values( array_filter( $this->mails(), fn( array $mail ): bool => str_contains( $mail['subject'], 'can\'t print your graphic' ) ) );
+		self::assertCount( 1, $ours );
+		self::assertSame( 'The shop can\'t print your graphic on order #' . $this->order->get_order_number(), $ours[0]['subject'] );
+		self::assertStringContainsString( 'and has refunded the deck. The graphic is too low in resolution to print well on the deck.', $ours[0]['body'] );
+		self::assertCount( 2, $this->mails(), 'and WooCommerce\'s own refund email' );
 		self::assertSame( 'cbuild_graphic_refused', $this->fired[0][0] ?? null );
 		self::assertSame( array(), RefundingGateway::$refunds );
 		self::assertFalse( as_has_scheduled_action( GraphicApproval::PRINT_JOB ), 'nothing prints' );
+		self::assertContains( self::BY_HAND, $this->notes( false ), 'staff are told to pay it back' );
+		self::assertNotContains( self::BY_HAND, $this->notes( true ), 'the shopper is not' );
 	}
 
 	public function test_a_refusal_refunds_through_a_gateway_that_refunds(): void {
@@ -162,6 +192,56 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		$this->sent( 'refuse', 0 );
 		self::assertSame( array( array( $this->order->get_id(), '80.00', 'The graphic uses art you don\'t own or have permission to print.' ) ), RefundingGateway::$refunds );
 		self::assertSame( 'refused', $this->review()['state'] );
+		self::assertNotContains( self::BY_HAND, $this->notes( false ), 'the gateway sent it' );
+	}
+
+	// D-2497: the deck's line alone, at its total and its tax; the other parts and the shipping are not refunded.
+	public function test_a_refusal_refunds_the_decks_line_and_its_tax_and_nothing_else(): void {
+		$rate = $this->taxed();
+		$this->ordered( 'cheque', true );
+		self::assertSame( '143.00', wc_format_decimal( $this->order->get_total(), 2 ), '80 and 40 and 10 shipping, each with 10 % tax' );
+		$this->sent( 'refuse', 1 );
+		$order = wc_get_order( $this->order->get_id() );
+		self::assertInstanceOf( WC_Order::class, $order );
+		self::assertSame( '88.00', wc_format_decimal( $order->get_total_refunded(), 2 ), 'the deck and its tax' );
+		self::assertSame( '80.00', wc_format_decimal( $order->get_total_refunded_for_item( $this->item ), 2 ) );
+		self::assertSame( '8.00', wc_format_decimal( $order->get_tax_refunded_for_item( $this->item, $rate ), 2 ) );
+		foreach ( $order->get_items( array( 'line_item', 'shipping' ) ) as $id => $line ) {
+			if ( $id !== $this->item ) {
+				self::assertSame( 0.0, (float) $order->get_total_refunded_for_item( $id, $line->get_type() ), $line->get_name() . ' is not refunded' );
+			}
+		}
+		self::assertNotSame( 'refunded', $order->get_status(), 'the order goes on' );
+	}
+
+	// D-2497: a deck partly refunded before, with some of its tax and marked returned, is refunded the rest of its
+	// total and of its tax, and counted returned once.
+	public function test_a_refusal_after_a_part_refund_refunds_the_rest_of_the_line(): void {
+		$rate = $this->taxed();
+		$this->ordered( 'cheque', true );
+		wc_create_refund(
+			array(
+				'amount'     => '22.00',
+				'order_id'   => $this->order->get_id(),
+				'line_items' => array(
+					$this->item => array(
+						'qty'          => 1,
+						'refund_total' => 20,
+						'refund_tax'   => array( $rate => 2 ),
+					),
+				),
+			)
+		);
+		$this->sent( 'refuse', 1 );
+		$order = wc_get_order( $this->order->get_id() );
+		self::assertInstanceOf( WC_Order::class, $order );
+		$amounts = array_map( static fn( object $refund ): string => wc_format_decimal( $refund->get_amount(), 2 ), $order->get_refunds() );
+		sort( $amounts );
+		self::assertSame( array( '22.00', '66.00' ), $amounts, 'the deck\'s 60 left and its 6 of tax' );
+		self::assertSame( '80.00', wc_format_decimal( $order->get_total_refunded_for_item( $this->item ), 2 ), 'the line refunded once in all' );
+		self::assertSame( '8.00', wc_format_decimal( $order->get_tax_refunded_for_item( $this->item, $rate ), 2 ) );
+		self::assertSame( '88.00', wc_format_decimal( $order->get_total_refunded(), 2 ) );
+		self::assertSame( 1, abs( $order->get_qty_refunded_for_item( $this->item ) ), 'one deck, returned once' );
 	}
 
 	public function test_a_refund_woocommerce_does_not_make_leaves_the_graphic_waiting(): void {
@@ -234,7 +314,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 	 *
 	 * @param string $gateway The gateway's ID.
 	 */
-	private function ordered( string $gateway ): void {
+	private function ordered( string $gateway, bool $whole = false ): void {
 		$deck = new WC_Product_Simple();
 		$deck->set_name( 'Deck to print' );
 		$deck->set_status( 'publish' );
@@ -242,6 +322,21 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		$deck->save();
 		$order      = wc_create_order();
 		$this->item = (int) $order->add_product( $deck, 1 );
+		if ( $whole ) {
+			$wheels = new WC_Product_Simple();
+			$wheels->set_name( 'Wheels' );
+			$wheels->set_status( 'publish' );
+			$wheels->set_regular_price( '40' );
+			$wheels->save();
+			$order->add_product( $wheels, 1 );
+			$shipping = new WC_Order_Item_Shipping();
+			$shipping->set_method_title( 'Flat rate' );
+			$shipping->set_method_id( 'flat_rate' );
+			$shipping->set_total( '10' );
+			$order->add_item( $shipping );
+			$order->set_billing_country( WC()->countries->get_base_country() );
+			$order->set_shipping_country( WC()->countries->get_base_country() );
+		}
 		$order->set_billing_email( 'shopper+1@example.com' );
 		$order->set_payment_method( $gateway );
 		$order->calculate_totals();
@@ -266,6 +361,41 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		if ( null === $this->service( GraphicStore::class )->find( self::TOKEN ) ) {
 			$this->service( GraphicStore::class )->add( new Graphic( self::TOKEN, GraphicOwner::signedIn( 1 )->key, GraphicType::Png, 2400, 9600, 1000, new DateTimeImmutable( '2026-12-06 12:00:00' ), $order->get_id() ) );
 		}
+	}
+
+	/**
+	 * Taxes on, at 10 % in the shop's country, for this test alone: the rate's ID.
+	 */
+	private function taxed(): int {
+		update_option( 'woocommerce_calc_taxes', 'yes' );
+		update_option( 'woocommerce_prices_include_tax', 'no' );
+		return (int) WC_Tax::_insert_tax_rate(
+			array(
+				'tax_rate_country' => WC()->countries->get_base_country(),
+				'tax_rate'         => '10.0000',
+				'tax_rate_name'    => 'Tax',
+				'tax_rate_class'   => '',
+				'tax_rate_shipping' => '1',
+			)
+		);
+	}
+
+	/**
+	 * The emails sent to the shopper in this test: each one's subject and body.
+	 *
+	 * @return list<array{subject: string, body: string}>
+	 */
+	private function mails(): array {
+		$mails = array();
+		foreach ( tests_retrieve_phpmailer_instance()->mock_sent as $sent ) {
+			if ( 'shopper+1@example.com' === ( $sent['to'][0][0] ?? '' ) ) {
+				$mails[] = array(
+					'subject' => (string) $sent['subject'],
+					'body'    => (string) $sent['body'],
+				);
+			}
+		}
+		return $mails;
 	}
 
 	/**

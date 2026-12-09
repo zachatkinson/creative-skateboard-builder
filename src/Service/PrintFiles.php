@@ -30,8 +30,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * The print file of an approved line (spec: Proof, rights, approval and the print file (A3); D-2207): made in the
  * background from the original at full resolution and the line's own placement and deck, at the shop's resolution,
- * bleed and type, into the private graphics folder beside the original. CMYK is made only where it can be, and the
- * outcome says where it was not.
+ * bleed and type, in sRGB with its profile (D-2503), into the private graphics folder beside the original, where
+ * the disk has room for it (D-2550).
  *
  * @since 1.10.0
  */

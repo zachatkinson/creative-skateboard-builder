@@ -68,11 +68,14 @@ final class PostGraphics implements GraphicStore {
 					'post_date'     => get_date_from_gmt( $gmt ),
 					'meta_input'    => array(
 						GraphicKeys::META => array(
-							'type'   => $graphic->type->value,
-							'width'  => $graphic->width,
-							'height' => $graphic->height,
-							'bytes'  => $graphic->bytes,
-							'order'  => $graphic->order,
+							'type'     => $graphic->type->value,
+							'width'    => $graphic->width,
+							'height'   => $graphic->height,
+							'bytes'    => $graphic->bytes,
+							'order'    => $graphic->order,
+							// From 1.10.0: every order holding it, and when the last let it go (D-2507).
+							'orders'   => $graphic->orders,
+							'released' => null === $graphic->released ? '' : Moment::write( $graphic->released ),
 						),
 					),
 				)
@@ -293,6 +296,9 @@ final class PostGraphics implements GraphicStore {
 		if ( null === $type || null === $uploaded || ! GraphicToken::is( $post->post_name ) ) {
 			return null;
 		}
-		return new Graphic( $post->post_name, $post->post_title, $type, Cast::int( $meta['width'] ?? null ), Cast::int( $meta['height'] ?? null ), Cast::int( $meta['bytes'] ?? null ), $uploaded, Cast::int( $meta['order'] ?? null ) );
+		// From 1.10.0 the orders holding it and when they let it go, written by `PostGraphicHolds` (D-2507); a graphic kept
+		// before has its one order alone.
+		$orders = array_values( array_filter( Cast::ints( $meta['orders'] ?? null ), static fn( int $order ): bool => $order > 0 ) );
+		return new Graphic( $post->post_name, $post->post_title, $type, Cast::int( $meta['width'] ?? null ), Cast::int( $meta['height'] ?? null ), Cast::int( $meta['bytes'] ?? null ), $uploaded, Cast::int( $meta['order'] ?? null ), $orders, Moment::read( $meta['released'] ?? null ) );
 	}
 }

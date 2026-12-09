@@ -24,6 +24,7 @@ use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPrintTerms;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
@@ -233,6 +234,19 @@ final class ArtPlacingTest extends TestCase {
 		self::assertNull( $this->placed->of( self::KIT ) );
 		self::assertNotNull( $this->placed->of( 8 ) );
 		self::assertTrue( isset( $this->graphics->records[ self::TOKEN ] ), 'the graphic stays uploaded' );
+	}
+
+	// D-2511: given the shop's printing settings, the deck is measured with its bleed, 1/4 in here; the placing it was
+	// made from keeps 1/8 in.
+	public function test_the_deck_is_measured_with_the_shops_bleed_where_given(): void {
+		$terms           = new InMemoryPrintTerms();
+		$terms->settings = array( 'graphic_print_bleed' => '0.25' );
+		$wider           = $this->placing->withPrinting( $terms )->placedOn( $this->state( self::DECK ) );
+		$eighth          = $this->placing->placedOn( $this->state( self::DECK ) );
+		self::assertNotNull( $wider );
+		self::assertNotNull( $eighth );
+		self::assertSame( 215900 + 12700, $wider->size->bleed()->width );
+		self::assertSame( 215900 + 6350, $eighth->size->bleed()->width, 'the placing it came from, as it was' );
 	}
 
 	private function state( int $deck ): State {

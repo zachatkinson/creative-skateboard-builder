@@ -14,7 +14,9 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
 use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
+use CreativeBranding\SkateboardBuilder\Service\GraphicRelease;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeGraphicHolds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphicReviews;
 use PHPUnit\Framework\TestCase;
@@ -32,11 +34,15 @@ final class GraphicApprovalTest extends TestCase {
 
 	private const REASONS = array( 'It uses art you don\'t own.', 'It is too soft.' );
 
+	private const BY_HAND = 'Pay it back by hand.';
+
 	private InMemoryGraphicReviews $reviews;
 
 	private FakeQueue $queue;
 
 	private GraphicApproval $approval;
+
+	private FakeGraphicHolds $holds;
 
 	protected function setUp(): void {
 		$this->reviews                                   = new InMemoryGraphicReviews();
@@ -46,7 +52,8 @@ final class GraphicApprovalTest extends TestCase {
 			'print'  => '',
 		);
 		$this->queue    = new FakeQueue();
-		$this->approval = new GraphicApproval( $this->reviews, new FakeClock(), $this->queue );
+		$this->holds    = new FakeGraphicHolds();
+		$this->approval = new GraphicApproval( $this->reviews, new FakeClock(), $this->queue, new GraphicRelease( $this->reviews, $this->holds, new FakeClock() ) );
 	}
 
 	public function test_approval_is_kept_with_who_and_when_and_queues_the_print_file_once(): void {
@@ -74,43 +81,46 @@ final class GraphicApprovalTest extends TestCase {
 			$this->queue->distinct
 		);
 		self::assertSame( ReviewRefusal::Decided, $this->approval->approve( self::ORDER, self::ITEM, 3 ), 'once' );
-		self::assertSame( ReviewRefusal::Decided, $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 3 ) );
+		self::assertSame( ReviewRefusal::Decided, $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 3, self::BY_HAND ) );
 		self::assertSame( array(), $this->reviews->refunds );
 	}
 
 	public function test_a_line_the_order_has_not_is_missing(): void {
 		self::assertSame( ReviewRefusal::Missing, $this->approval->approve( self::ORDER, 8, 3 ) );
 		self::assertSame( ReviewRefusal::Missing, $this->approval->approve( 41, self::ITEM, 3 ) );
-		self::assertSame( ReviewRefusal::Missing, $this->approval->refuse( self::ORDER, 8, self::REASONS[0], self::REASONS, 3 ) );
+		self::assertSame( ReviewRefusal::Missing, $this->approval->refuse( self::ORDER, 8, self::REASONS[0], self::REASONS, 3, self::BY_HAND ) );
 		self::assertSame( ReviewRefusal::Missing, $this->approval->again( self::ORDER, 8 ) );
 		self::assertSame( array(), $this->queue->distinct );
 	}
 
 	public function test_refusal_refunds_the_line_then_keeps_the_reason(): void {
-		self::assertNull( $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[1], self::REASONS, 4 ) );
-		self::assertSame( array( array( self::ORDER, self::ITEM, self::REASONS[1] ) ), $this->reviews->refunds );
+		self::assertNull( $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[1], self::REASONS, 4, self::BY_HAND ) );
+		self::assertSame( array( array( self::ORDER, self::ITEM, self::REASONS[1], self::BY_HAND ) ), $this->reviews->refunds, 'with the note for staff where it goes by hand' );
 		self::assertSame( ReviewState::Refused, $this->review()->state );
 		self::assertSame( self::REASONS[1], $this->review()->reason );
 		self::assertSame( 4, $this->review()->by );
 		self::assertSame( array(), $this->queue->distinct, 'nothing prints' );
+		self::assertSame( array( array( 'release', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', self::ORDER, ( new FakeClock() )->timestamp() ) ), $this->holds->calls, 'its graphic let go at the refusal (D-2496)' );
 		self::assertSame( ReviewRefusal::Decided, $this->approval->approve( self::ORDER, self::ITEM, 3 ) );
 		self::assertSame( ReviewRefusal::NotApproved, $this->approval->again( self::ORDER, self::ITEM ) );
 	}
 
 	public function test_a_refusal_needs_one_of_the_shops_reasons(): void {
 		foreach ( array( '', 'Another reason', 'it is too soft.' ) as $reason ) {
-			self::assertSame( ReviewRefusal::NoReason, $this->approval->refuse( self::ORDER, self::ITEM, $reason, self::REASONS, 4 ) );
+			self::assertSame( ReviewRefusal::NoReason, $this->approval->refuse( self::ORDER, self::ITEM, $reason, self::REASONS, 4, self::BY_HAND ) );
 		}
 		self::assertSame( array(), $this->reviews->refunds );
 		self::assertFalse( $this->review()->decided() );
+		self::assertSame( array(), $this->holds->calls, 'nothing let go' );
 	}
 
 	public function test_a_line_woocommerce_does_not_refund_stays_waiting(): void {
 		$this->reviews->refunding = false;
-		self::assertSame( ReviewRefusal::NotRefunded, $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 4 ) );
+		self::assertSame( ReviewRefusal::NotRefunded, $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 4, self::BY_HAND ) );
 		self::assertFalse( $this->review()->decided() );
+		self::assertSame( array(), $this->holds->calls, 'still held while it waits' );
 		$this->reviews->refunding = true;
-		self::assertNull( $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 4 ), 'and may be refused again' );
+		self::assertNull( $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 4, self::BY_HAND ), 'and may be refused again' );
 	}
 
 	public function test_an_approved_lines_print_file_may_be_made_again_and_a_waiting_ones_not(): void {

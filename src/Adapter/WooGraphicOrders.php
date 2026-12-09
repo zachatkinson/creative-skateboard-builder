@@ -29,7 +29,9 @@ final class WooGraphicOrders implements GraphicOrders {
 	 * {@inheritDoc}
 	 *
 	 * One query for all through `wc_get_orders()`, every status a shop's order may hold, the bin's among them, as
-	 * `wc_get_order()` finds one there (COH-14, D-2289).
+	 * `wc_get_order()` finds one there (COH-14, D-2289). The orders asked for by `post__in`, which HPOS's query maps
+	 * to its `id` (`OrdersTableQuery.php:278`) and the posts table's passes to `WP_Query`: an order query has no
+	 * `include`, and with it read the newest orders instead (D-2508).
 	 *
 	 * @since 1.9.0
 	 *
@@ -37,12 +39,15 @@ final class WooGraphicOrders implements GraphicOrders {
 	 * @return array<int, DateTimeImmutable|null>
 	 */
 	public function held( array $orders ): array {
+		if ( array() === $orders ) {
+			return array(); // WooCommerce drops an empty `post__in`, and would read any orders.
+		}
 		$found = wc_get_orders(
 			array(
-				'include' => $orders,
-				'type'    => 'shop_order',
-				'status'  => array_merge( array_keys( wc_get_order_statuses() ), array( 'trash' ) ),
-				'limit'   => count( $orders ),
+				'post__in' => $orders,
+				'type'     => 'shop_order',
+				'status'   => array_merge( array_keys( wc_get_order_statuses() ), array( 'trash' ) ),
+				'limit'    => count( $orders ),
 			)
 		);
 		$held  = array();

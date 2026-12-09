@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicKept;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
@@ -27,8 +29,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * The daily job (`GraphicJobs::PURGE`): every graphic whose retention has run out, on the Clock, is deleted (spec:
- * Your own graphic, Retention). One no order holds, or whose order is gone, ends its days after it came; one an order
- * holds ends its days after that order is completed, and is kept while it is not. A batch is read, its due graphics
+ * Your own graphic, Retention). One no order holds, or whose orders are gone, ends its days after it came, or from
+ * 1.10.0 after its orders let it go, where that is later; one orders hold ends its days after the last of them is
+ * completed, and is kept while any is not (`GraphicKept`, D-2448, D-2496, D-2507). A batch is read, its due graphics
  * deleted, and the next read past the ones it kept, so a delete never moves a page under the read and nothing due waits
  * in memory. A run reads at most `GraphicJobs::PAGES` batches and queues the next run from where it stopped, so a site
  * with many graphics is worked through in steps that each fit a request (audit #5, D-2223). The day's run first deletes
@@ -126,14 +129,14 @@ final class GraphicPurge {
 		$kept    = 0;
 		$held    = $this->held( $page );
 		foreach ( $page->graphics as $graphic ) {
-			if ( $this->due( $retention, $graphic->uploaded, $graphic->order, $held, $now ) && $this->removal->remove( $graphic ) ) {
+			if ( ( new GraphicKept( $retention, $graphic->uploaded, $graphic->released, self::orders( $graphic ) ) )->due( $held, $now ) && $this->removal->remove( $graphic ) ) {
 				++$deleted;
 				continue;
 			}
 			++$kept;
 		}
 		foreach ( $page->unreadable as $record ) {
-			if ( null === $record->uploaded || $this->due( $retention, $record->uploaded, $record->order, $held, $now ) ) {
+			if ( null === $record->uploaded || ( new GraphicKept( $retention, $record->uploaded, null, array( $record->order ) ) )->due( $held, $now ) ) {
 				$this->store->discard( $record->id );
 				continue;
 			}
@@ -143,18 +146,14 @@ final class GraphicPurge {
 	}
 
 	/**
-	 * Whether a graphic's retention has run out: from its upload where no order there holds it, else from its order's
-	 * completion.
+	 * The orders that hold a graphic: from 1.10.0 its list, else the one order 1.9.0 kept (D-2507). A graphic 1.9.0 kept
+	 * with no order gives 0, which is no order: `held()` reads none for it, so its clock is the unordered one.
 	 *
-	 * @param GraphicRetention                   $retention The shop's retention.
-	 * @param DateTimeImmutable                  $uploaded  When it came.
-	 * @param int                                $order     The order that holds it, or 0.
-	 * @param array<int, DateTimeImmutable|null> $held      The page's orders there, with when each was completed.
-	 * @param DateTimeImmutable                  $now       Now.
+	 * @param Graphic $graphic The graphic.
+	 * @return list<int>
 	 */
-	private function due( GraphicRetention $retention, DateTimeImmutable $uploaded, int $order, array $held, DateTimeImmutable $now ): bool {
-		$there = array_key_exists( $order, $held );
-		return $retention->due( $uploaded, $there, $there ? $held[ $order ] : null, $now );
+	private static function orders( Graphic $graphic ): array {
+		return array() === $graphic->orders ? array( $graphic->order ) : $graphic->orders;
 	}
 
 	/**
@@ -166,7 +165,7 @@ final class GraphicPurge {
 	private function held( GraphicPage $page ): array {
 		$orders = array();
 		foreach ( $page->graphics as $graphic ) {
-			$orders[] = $graphic->order;
+			array_push( $orders, ...self::orders( $graphic ) );
 		}
 		foreach ( $page->unreadable as $record ) {
 			$orders[] = $record->order;

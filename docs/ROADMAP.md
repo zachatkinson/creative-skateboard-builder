@@ -594,7 +594,7 @@ One build is then paid for on the demo through Stripe's test mode, by card and b
 
 ### Module A: your own graphic
 
-A1 and A2 shipped in 1.9.0 (milestone 19), built on settings with defaults while the owner's seven answers (`UX-RESEARCH.md`) were out (D-2074); the kit's switch stays off by default until A3 ships (D-2076). A3 no longer waits on the answers either: it is built on defaults as settings, for milestone 20 (D-2194). The parts:
+A1 and A2 shipped in 1.9.0 (milestone 19), built on settings with defaults while the owner's seven answers (`UX-RESEARCH.md`) were out (D-2074); the kit's switch stayed off by default until A3 (D-2076). A3 and A4 ship in 1.10.0 (milestone 20), built on defaults as settings too (D-2194), and the switch is on for new kits from then (D-2495). The parts:
 
 - **A1. Uploads.** Private storage, re-encoding, limits, retention and the privacy tools.
 - **A2. The editor and its checks.**
@@ -605,7 +605,7 @@ A1 and A2 shipped in 1.9.0 (milestone 19), built on settings with defaults while
 - **A3. Proof, rights and approval.**
   - The proof, and the shopper's two confirmations.
   - The owner's approval or refusal (with a refund) in the admin.
-  - The print file at full resolution with bleed, in the supplier's format.
+  - The print file at full resolution: sRGB with its profile embedded, PNG or JPEG at the shop's resolution, with the bleed (D-2503).
 - **A4. Hardening.** As milestone 9, for the module.
 
 The deck layer of the picture took any image, so the graphic needed no new layer; the picture gained `ArtDrawn`, which draws it on the deck's underside in the 2D picture and the 3D view (D-2228).

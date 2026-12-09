@@ -26,9 +26,9 @@ final class InMemoryGraphicReviews implements GraphicReviews {
 	public array $orders = array();
 
 	/**
-	 * Each refund asked for: the order, the line and the reason.
+	 * Each refund asked for: the order, the line, the reason and the note for staff where it goes by hand.
 	 *
-	 * @var list<array{int, int, string}>
+	 * @var list<array{int, int, string, string}>
 	 */
 	public array $refunds = array();
 
@@ -52,8 +52,8 @@ final class InMemoryGraphicReviews implements GraphicReviews {
 		$this->orders[ $order ][ $item ]['review'] = $review;
 	}
 
-	public function refund( int $order, int $item, string $reason ): bool {
-		$this->refunds[] = array( $order, $item, $reason );
+	public function refund( int $order, int $item, string $reason, string $byHand ): bool {
+		$this->refunds[] = array( $order, $item, $reason, $byHand );
 		return $this->refunding;
 	}
 
