@@ -49,7 +49,7 @@ The spec's budgets are tests: a build fails when one is missed. The numbers from
 | The state route's server time, p95, 500 candidate parts in a slot | Under 80 ms | `composer test:benchmark:integration` (`StateRouteBenchmarkTest`) | Milestone 4 |
 | Adding a 7-part build to the cart, p95, by the Store API | Under 300 ms, and 58 queries from 0.7.0, 54 before (D-202) | `composer test:benchmark:integration` (`CartBenchmarkTest`) | Milestone 5 |
 | A Store API cart read with a 7-part build in it | Recorded; 30 queries, and the add's 300 ms | `composer test:benchmark:integration` (`CartBenchmarkTest`) | Milestone 5 |
-| The fit engine with 500 candidates | The slowest slot under 40 ms, half the state route's budget; four times the candidates in under six times the time | `composer test:benchmark` (`FitEngineBenchmarkTest`) | Milestone 2 |
+| The fit engine with 500 candidates | The slowest slot under 40 ms, half the state route's budget, scaled by the machine's measured speed (D-2610); four times the candidates in under six times the CPU time, and in exactly four times the rules' reads | `composer test:benchmark` (`FitEngineBenchmarkTest`); the reads in the unit suite (`FitEngineOperationsTest`) | Milestone 2 |
 | A build's three composed pictures, with GD, layers shot at 6.5 pixels to the millimetre | Under 4 s and 64 MB above the job's start; the files measured against the 200 MB cap | `composer test:benchmark:integration` (`ComposerBenchmarkTest`) | Milestone 7 |
 | Rebuilding the specs index for 2,000 parts | Recorded; in jobs of 100, each under 10 s and 400 queries | `composer test:benchmark:integration` (`SpecsBenchmarkTest`) | Milestone 3 |
 | The specs export, the Catalogue check, a 5,000-row import read and shown, and each job of 100 import writes, at 2,000 parts | Each under 10 s, a third of PHP's usual limit for a request. The export, the check and the import's read at one query a product, asserted; each job of 100 writes' queries recorded, since each product is saved through WooCommerce's CRUD (8,222 at the most at v1.8.0 and v1.9.0, below) | `composer test:benchmark:integration` | Milestone 3 |
@@ -105,7 +105,7 @@ The fit engine alone, with no WordPress: every slot of a generated catalogue jud
 | 1,000 | 17.8 ms | 109.3 ms |
 | 2,000 | 36.3 ms | 224.9 ms |
 
-Four times the candidates took 4.05 times as long, so the time grows in step with them. The state route judges one slot a request, so at 500 candidates the engine takes about 9 ms of the route's 80 ms here. With Xdebug loaded the same run takes 23 ms for that slot, which is why the benchmark turns it off.
+Four times the candidates took 4.05 times as long, so the time grows in step with them. The state route judges one slot a request, so at 500 candidates the engine takes about 9 ms of the route's 80 ms here. With Xdebug loaded the same run takes 23 ms for that slot, which is why the benchmark turns it off. Since 1.10.0 (#272, D-2610) the 40 ms is held against the machine's speed, timed on a fixed piece of PHP work before and after the series (5.2 ms on this Mac), so three lanes' load no longer fails it, and the growth is read from the process's CPU time, which another process's load does not stretch.
 
 The test's two limits were each broken on purpose and seen to fail: the growth limit set to 3.5 ("4.04 is less than 3.5"), and the slot's budget set to 4 ms.
 
