@@ -25,6 +25,7 @@ use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
 use CreativeBranding\SkateboardBuilder\Words\SpaceWords;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\SrgbProfile;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\ReceivedFiles;
 use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicKit;
@@ -186,6 +187,46 @@ final class GraphicRouteTest extends IntegrationTestCase {
 				self::assertEqualsWithDelta( $value, $read[ $channel ], 1, $editor . ': ' . implode( ', ', $read ) );
 			}
 		}
+	}
+
+	// A4's audit, Routes F6 (D-2696): a CMYK JPEG with no profile, as print shops are often sent, is turned to sRGB under
+	// Imagick by its numbers, (180, 120, 80) from cmyk(0, 33.3, 55.6, 29.4) %, and saved with three channels.
+	public function test_a_cmyk_jpeg_with_no_profile_is_saved_as_srgb_under_imagick(): void {
+		$only = static fn(): array => array( 'WP_Image_Editor_Imagick' );
+		add_filter( 'wp_image_editors', $only );
+		$taken = $this->upload( $this->copy( 'cmyk.jpg' ) );
+		remove_filter( 'wp_image_editors', $only );
+		self::assertSame( 201, $taken->get_status() );
+		$saved = self::folder() . '/' . $taken->get_data()['token'] . '.jpg';
+		$size  = getimagesize( $saved );
+		self::assertIsArray( $size );
+		self::assertSame( 3, $size['channels'] ?? null, 'sRGB, not CMYK' );
+		$image = imagecreatefromjpeg( $saved );
+		self::assertNotFalse( $image );
+		$pixel = imagecolorsforindex( $image, (int) imagecolorat( $image, 20, 15 ) );
+		$read  = array( $pixel['red'], $pixel['green'], $pixel['blue'] );
+		foreach ( array( 180, 120, 80 ) as $channel => $value ) {
+			self::assertEqualsWithDelta( $value, $read[ $channel ], 3, implode( ', ', $read ) );
+		}
+	}
+
+	// A4's audit, Routes F6 (D-2696, D-2224): a graphic with a profile, where the plugin's own sRGB profile is missing
+	// from the install, is refused: its colours can't be turned, and nothing is left of it.
+	public function test_a_graphic_with_a_profile_is_refused_where_the_shipped_srgb_profile_is_missing(): void {
+		$profile = CBUILD_PATH . SrgbProfile::FILE;
+		$aside   = $profile . '.aside';
+		self::assertTrue( rename( $profile, $aside ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- Put back in finally.
+		$only = static fn(): array => array( 'WP_Image_Editor_Imagick' );
+		add_filter( 'wp_image_editors', $only );
+		try {
+			$refused = $this->upload( $this->copy( 'p3.png' ) );
+		} finally {
+			remove_filter( 'wp_image_editors', $only );
+			rename( $aside, $profile ); // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- The test's own move, undone.
+		}
+		self::assertSame( 'cbuild_graphic_unreadable', $refused->get_data()['code'] ?? null );
+		self::assertSame( 0, self::records() );
+		self::assertSame( array( '.htaccess', 'index.php', 'web.config' ), self::files() );
 	}
 
 	public function test_a_name_sent_is_never_the_files_name(): void {

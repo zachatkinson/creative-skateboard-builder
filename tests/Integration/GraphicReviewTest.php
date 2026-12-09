@@ -72,9 +72,12 @@ final class GraphicReviewTest extends IntegrationTestCase {
 				3
 			);
 		}
+		// The mailer built once in the test, before the order: a paid order's status change sends WooCommerce's own email,
+		// which builds the mailer where none is, and a second built after would hear each graphic action twice (D-2699).
+		self::freshMailer();
 		$this->ordered( 'cheque' );
 		$this->as( 'shop_manager' );
-		self::freshMailer();
+		reset_phpmailer_instance();
 	}
 
 	public function tear_down(): void {
@@ -153,7 +156,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertContains( 'Your own graphic on Deck to print is approved and goes to print.', $this->notes( false ) );
 		self::assertSame( array(), $this->notes( true ), 'the note is staff\'s: the email tells the shopper (D-2510)' );
 		$mails = $this->mails();
-		self::assertCount( 1, $mails, 'one email, not WooCommerce\'s customer note too' );
+		self::assertCount( 1, $mails, 'one email, not WooCommerce\'s customer note too: ' . implode( ' | ', array_column( $mails, 'subject' ) ) );
 		self::assertSame( 'Your graphic on order #' . $this->order->get_order_number() . ' is approved', $mails[0]['subject'] );
 		self::assertStringContainsString( 'Your own graphic on Deck to print is approved and goes to print.', $mails[0]['body'] );
 		self::assertStringContainsString( 'It adds 21 days to your order\'s lead time.', html_entity_decode( $mails[0]['body'], ENT_QUOTES ), 'the shop\'s lead days' );

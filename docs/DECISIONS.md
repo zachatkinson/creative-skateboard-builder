@@ -1068,6 +1068,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2499 · CLAUDE.md names fast-check among the TypeScript checks · 2026-12-09](#d-2499--claudemd-names-fast-check-among-the-typescript-checks--2026-12-09)
 - [D-2770 · A shop that sells no shopper's graphic sees its settings folded and no graphics checks in Site Health · 2026-12-09](#d-2770--a-shop-that-sells-no-shoppers-graphic-sees-its-settings-folded-and-no-graphics-checks-in-site-health--2026-12-09)
 - [D-2771 · A custom deck sold alone is a kit, walked and fixed in M20 · 2026-12-09](#d-2771--a-custom-deck-sold-alone-is-a-kit-walked-and-fixed-in-m20--2026-12-09)
+- [D-2773 · The audit checks the plugin against replacements of what WordPress and WooCommerce provide · 2026-12-09](#d-2773--the-audit-checks-the-plugin-against-replacements-of-what-wordpress-and-woocommerce-provide--2026-12-09)
+- [D-2774 · 1.10.0 stays a minor release; 2.0.0 is the milestone before the first outside shop · 2026-12-09](#d-2774--1100-stays-a-minor-release-200-is-the-milestone-before-the-first-outside-shop--2026-12-09)
+- [D-2775 · What's left before the first outside shop is one list in the roadmap · 2026-12-09](#d-2775--whats-left-before-the-first-outside-shop-is-one-list-in-the-roadmap--2026-12-09)
 - [D-2500 · A3 merged onto 1.9.0: the members fixture from v1.9.0, the printing's keys on a list of their own, and 1.10.0's accessibility and benchmark sections opened · 2026-12-09](#d-2500--a3-merged-onto-190-the-members-fixture-from-v190-the-printings-keys-on-a-list-of-their-own-and-1100s-accessibility-and-benchmark-sections-opened--2026-12-09)
 - [D-2501 · A build sent with a deck that takes no graphic goes to the cart without one, as 1.9.0 holds nothing there · 2026-12-09](#d-2501--a-build-sent-with-a-deck-that-takes-no-graphic-goes-to-the-cart-without-one-as-190-holds-nothing-there--2026-12-09)
 - [D-2502 · The review's deck line and My builds show the shopper's graphic, not the deck's photo · 2026-12-09](#d-2502--the-reviews-deck-line-and-my-builds-show-the-shoppers-graphic-not-the-decks-photo--2026-12-09)
@@ -1519,6 +1522,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2694 · A refusal's reason is chosen by a key and kept as the shop wrote it, or in English, and each reader translates it · 2026-12-09](#d-2694--a-refusals-reason-is-chosen-by-a-key-and-kept-as-the-shop-wrote-it-or-in-english-and-each-reader-translates-it--2026-12-09)
 - [D-2695 · The review box's checks, notices and download, as A4's audit asked · 2026-12-09](#d-2695--the-review-boxs-checks-notices-and-download-as-a4s-audit-asked--2026-12-09)
 - [D-2696 · The upload benchmark starts from a site as activation leaves it, so a one-off Action Scheduler group isn't counted as an upload's · 2026-12-09](#d-2696--the-upload-benchmark-starts-from-a-site-as-activation-leaves-it-so-a-one-off-action-scheduler-group-isnt-counted-as-an-uploads--2026-12-09)
+- [D-2697 · Imagick's two colour branches are tested: a CMYK JPEG with no profile, and a profile with the shipped sRGB one missing · 2026-12-09](#d-2697--imagicks-two-colour-branches-are-tested-a-cmyk-jpeg-with-no-profile-and-a-profile-with-the-shipped-srgb-one-missing--2026-12-09)
+- [D-2698 · The editor's choice, the graphics routes' guard and the graphics' query are each written once · 2026-12-09](#d-2698--the-editors-choice-the-graphics-routes-guard-and-the-graphics-query-are-each-written-once--2026-12-09)
+- [D-2699 · GraphicReviewTest builds WooCommerce's mailer once, before its paid order · 2026-12-09](#d-2699--graphicreviewtest-builds-woocommerces-mailer-once-before-its-paid-order--2026-12-09)
 - [D-2720 · The landing's last step removes each lane's worktree once its work is on the pushed milestone branch · 2026-12-09](#d-2720--the-landings-last-step-removes-each-lanes-worktree-once-its-work-is-on-the-pushed-milestone-branch--2026-12-09)
 - [D-2721 · After the tag, tools/release-tidy.sh puts the main checkout on main and removes the worktrees the tag holds · 2026-12-09](#d-2721--after-the-tag-toolsrelease-tidysh-puts-the-main-checkout-on-main-and-removes-the-worktrees-the-tag-holds--2026-12-09)
 - [D-2722 · tools/tidy.sh --report lists what has built up, and deletes nothing · 2026-12-09](#d-2722--toolstidysh---report-lists-what-has-built-up-and-deletes-nothing--2026-12-09)
@@ -1528,6 +1534,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2731 · Where no image editor saves a type, the shopper is told the shop can't take the graphic, and Site Health and the Build tab say so (#294) · 2026-12-09](#d-2731--where-no-image-editor-saves-a-type-the-shopper-is-told-the-shop-cant-take-the-graphic-and-site-health-and-the-build-tab-say-so-294--2026-12-09)
 - [D-2772 · With no source naming Ubuntu's archive, apt-mirror.sh writes Ubuntu's own sources · 2026-12-09](#d-2772--with-no-source-naming-ubuntus-archive-apt-mirrorsh-writes-ubuntus-own-sources--2026-12-09)
 - [D-2732 · A full site of shoppers' graphics is told to the shop in the log, in Site Health before and at the limit, and on the settings card (#297) · 2026-12-09](#d-2732--a-full-site-of-shoppers-graphics-is-told-to-the-shop-in-the-log-in-site-health-before-and-at-the-limit-and-on-the-settings-card-297--2026-12-09)
+- [D-2776 · A PreToolUse hook refuses a loop that waits on pgrep -f · 2026-12-09](#d-2776--a-pretooluse-hook-refuses-a-loop-that-waits-on-pgrep--f--2026-12-09)
+- [D-2777 · tools/tidy.sh --report lists this user's shells sleeping in a loop for over an hour · 2026-12-09](#d-2777--toolstidysh---report-lists-this-users-shells-sleeping-in-a-loop-for-over-an-hour--2026-12-09)
+- [D-2778 · A map of the codebase's units, and a lane audit that says what already does each new unit's job · 2026-12-09](#d-2778--a-map-of-the-codebases-units-and-a-lane-audit-that-says-what-already-does-each-new-units-job--2026-12-09)
 
 ## The decisions
 
@@ -22130,6 +22139,30 @@ Zach chose on 9 December 2026 (AskUserQuestion): "Scale by runner (Recommended)"
 
 **Status:** Accepted.
 
+### D-2773 · The audit checks the plugin against replacements of what WordPress and WooCommerce provide · 2026-12-09
+
+**Context.** Cowork's 1.9.0 review found #294: every upload was refused on the demo, because its Interim Fixes for WP Core plugin puts a subclass of `WP_Image_Editor_GD` in `wp_image_editors`, and `GraphicEditorList::kept()` kept only WordPress's exact class names. 1.9.0's release audit scored Upgrades and compatibility 9 after fixes and missed it: AUDIT.md's platform list named themes, caches and the agency's plugins, but not a plugin that replaces a core class, and `GraphicEditorsTest` put an editor beside WordPress's, never in its place.
+
+**Decision.** AUDIT.md's dimension 10 lists plugins that swap in their own image editor, mailer, gateway, `wp_mail`, object cache or page cache. Wherever the plugin checks a class, it accepts the subclass or maps it, and a test puts the replacement in the original's place. The auditor's brief hunts for exact class-name checks and for replacement tests that only add beside the original. 1.10.0's release audit is the first to apply it.
+
+**Status:** Accepted.
+
+### D-2774 · 1.10.0 stays a minor release; 2.0.0 is the milestone before the first outside shop · 2026-12-09
+
+**Context.** Zach asked on 9 December 2026 whether it was time for version 2. AUDIT.md's dimension 10 holds 1.x to Semantic Versioning: a major release is one that breaks the public API, and every deprecated item is kept "until the next major release". M20 adds and fixes, and breaks nothing public, so it's a minor release. Only the demo runs the plugin (D-2046), and Zach expects a milestone or two of UX edits before the plugin is done.
+
+**Decision.** M20 ships as 1.10.0. One or two milestones of UX edits follow as 1.11.0 and on. The milestone before the first outside shop installs the plugin is 2.0.0. It removes everything deprecated in 1.x, drops migrations older than its new update floor, and publishes an upgrade guide for code built on 1.x, so the first shop starts from a release with no 1.x compatibility layers. Approved by Zach, 9 December 2026.
+
+**Status:** Accepted.
+
+### D-2775 · What's left before the first outside shop is one list in the roadmap · 2026-12-09
+
+**Context.** Zach asked on 9 December 2026 what work was outstanding beyond his UX edits, and said to knock out as much of it as possible. It was spread across the roadmap (Skatehouse's setup, the companion releases, the siblings' admins), the decisions (the owner's answers, D-2074; the signing key, D-1831) and older flake issues in milestone 20.
+
+**Decision.** ROADMAP.md gets one table, "Before the first outside shop", naming each item, what it needs and who does it, with 2.0.0 last (D-2774). Milestone 20 takes the older flakes. Items that wait on someone else (the shop, the owner, Zach's key, Cowork, a sibling release Zach authorises) are named as waiting on them, not started without them.
+
+**Status:** Accepted.
+
 ### D-2500 · A3 merged onto 1.9.0: the members fixture from v1.9.0, the printing's keys on a list of their own, and 1.10.0's accessibility and benchmark sections opened · 2026-12-09
 
 **Context.** `m20-a3` (A3, D-2200 to D-2209) was built on 341f5329, before 1.9.0's release audit, and M20's plan lands it by merging `m20-graphic-orders` (v1.9.0 and the plan) into it. Three things the merge met were not conflicts in a file:
@@ -22884,6 +22917,36 @@ Nothing shipped names print files the old way: 1.9.0 made none.
 
 **Status:** Accepted.
 
+### D-2697 · Imagick's two colour branches are tested: a CMYK JPEG with no profile, and a profile with the shipped sRGB one missing · 2026-12-09
+
+**Context.** A4's whole-module audit, Routes F6. `GraphicImagickEditor::forget()` turns a CMYK image with no profile to sRGB by its numbers, and refuses an image with a profile where `SrgbProfile::bytes()` finds no shipped profile. Neither branch had a test, and the fixtures had no CMYK file, the kind print shops are most often sent.
+
+**Decision.** `tests/Fixtures/graphics/cmyk.jpg`, 40 by 30 pixels of cmyk(0, 33.3, 55.6, 29.4) % with no profile, made with Imagick, joins the fixtures. No code changes: both branches behave as D-2224 and D-2237 say.
+
+**Tests.** `GraphicRouteTest::test_a_cmyk_jpeg_with_no_profile_is_saved_as_srgb_under_imagick` (three channels, (180, 120, 80) within 3 levels) and `::test_a_graphic_with_a_profile_is_refused_where_the_shipped_srgb_profile_is_missing` (the profile moved aside and put back in `finally`; `cbuild_graphic_unreadable`, no record, no file). Both green on the code as it stands. Breaks: the colourspace turn removed, red "Failed asserting that 4 is identical to 3" at GraphicRouteTest.php:198; the missing-profile check off, red at :222.
+
+**Status:** Accepted.
+
+### D-2698 · The editor's choice, the graphics routes' guard and the graphics' query are each written once · 2026-12-09
+
+**Context.** A4's whole-module audit, Routes F8. Duplication is a should-fix by default (AUDIT.md). Which editor WordPress would save with was worked out twice (`WpGdRoom::pixels()` and `WpPrintImages::imagick()`). `WpGdRoom::limit()` only passed `WpImageMemory::limit()` through. `PostGraphicHolds::found()` rebuilt `PostGraphics::posts()`'s query by token. The graphics routes' `RouteGuard::around( …, 'graphic_route_', 'The graphics route could not answer.' )` was written out five times. None is big enough for jscpd.
+
+**Decision.** Three classes new in 1.10.0, as `GraphicEditors`, `PostGraphics` and `RouteGuard` shipped in 1.9.0 and gain no member (D-1351): `ChosenEditor::of( $mime )` alone calls `_wp_image_editor_choose()`; `GraphicPosts::found( $query )` holds the graphics' query, which `PostGraphics::posts()` and `PostGraphicHolds::found()` both use; `GraphicGuard::around( $callback, $logger )` holds the graphics routes' mark and line. `WpGdRoom::limit()` is gone.
+
+**Tests.** `OneHomeTest` reads `src/`'s tokens, so a comment is not counted, and holds `_wp_image_editor_choose` to `ChosenEditor.php`, `'graphic_route_'` to `GraphicGuard.php`, and a `WP_Query` beside `GraphicKeys::POST_TYPE` to `GraphicPosts.php` and `PostGraphics.php` (whose count and page queries differ). Red before: WpGdRoom.php and WpPrintImages.php, GraphicRoute.php and PlacementRoute.php, and PostGraphicHolds.php named. The graphics' integration tests are unchanged and green.
+
+**Status:** Accepted.
+
+### D-2699 · GraphicReviewTest builds WooCommerce's mailer once, before its paid order · 2026-12-09
+
+**Context.** An integration run on lane 2 (filter `Graphic|Placement|Print`, seed 1796838164) failed `GraphicReviewTest::test_approval_is_kept_queues_the_print_file_tells_the_shopper_and_is_announced`: the approved email went twice. D-2692 made the test's order paid, so its save moves it to processing, and WooCommerce's `send_transactional_email` builds the mailer where none is (class-wc-emails.php:208). `set_up()` then built a fresh one (`freshMailer()`), and both instances' "Graphic approved" emails heard `cbuild_graphic_approved_notification`, each object traced to its constructor. It happened only where no earlier test in the process had left a mailer, so in some orders alone. No shop builds two mailers in a request.
+
+**Decision.** `set_up()` builds the fresh mailer first, then the order, then clears the mail its status change sent.
+
+**Tests.** Red with the seed: "one email, not WooCommerce's customer note too: Your graphic on order #14 is approved | Your graphic on order #14 is approved" at GraphicReviewTest.php:156. Green with the same seed, 175 tests. Break (the old order of the three lines): the same red.
+
+**Status:** Accepted.
+
 ### D-2720 · The landing's last step removes each lane's worktree once its work is on the pushed milestone branch · 2026-12-09
 
 **Context.** On 9 December the lead removed 27 stale worktrees (about 55 GB), 68 Docker volumes, 88 merged branches and a 44 GB build cache, all built up over milestones 16 to 20. `tools/worktree-done.sh` had existed since 1 December (D-1047), but nothing in the landing ran it, and the landing itself was written down nowhere in one place: `land-i18n.sh`, `focused.sh --landing` and the push lived in separate headers and briefs. Zach approved making the cleanup automatic on 9 December 2026.
@@ -22975,3 +23038,33 @@ Cowork's 1.9.0 review, #297: once the site kept as many graphics no order holds 
 2. **Site Health, before and at the limit.** A direct test, `cbuild_graphic_count`, reads the count against the limit (`SiteCount`, through `GraphicCount`): good below four fifths, recommended from four fifths, critical at the limit. Four fifths, 80 %, is where AWS Trusted Advisor's service limit checks turn yellow, red at 100 % (<https://docs.aws.amazon.com/awssupport/latest/user/service-limits.html>), and the threshold Google Cloud's quota guides set their alerts at (<https://docs.cloud.google.com/docs/quotas/implement-common-use-cases>, <https://cloud.google.com/blog/products/gcp/google-cloud-introduces-quota-monitoring-solution>). As a share it scales with the limit: two graphics left at the least, 10, and 40 at the default, 200, which at the default hourly cap is time to act. The test is built when Site Health runs, as the editor's is (D-2731, D-2498).
 
 The settings card's line follows in the commit after.
+
+### D-2776 · A PreToolUse hook refuses a loop that waits on pgrep -f · 2026-12-09
+
+**Context.** On 9 December about 40 wait loops were found, some running for six days. Each was `until ! pgrep -f "<name>"; do sleep N; done`. `pgrep -f` matches every process's whole command line, and the waiting shell's own line holds the name it waits for, so pgrep always finds the wait itself and the loop never ends. The rule written into the lanes' brief that day is not a gate, and an agent can forget it. Zach approved a hook on 9 December 2026, as D-2490's for git stash.
+
+**Decision.** `.claude/settings.json` runs `tools/no-self-wait.sh` before each Bash tool call, beside `tools/no-git-stash.sh`. It reads the call's JSON with jq, and exits 2, which blocks the call, when pgrep is run in a command position with `-f` among its flags (`-f`, `-fl`, `-lf`, `--full`, before or after other options) anywhere inside an `until` or `while` loop: its condition, its body, a subshell or `$( )` in either, after `!`, `&&` or `||`, or a loop nested in a `for`. A `for` loop alone is bounded and is not refused. Before it looks, it drops what never runs: here-document bodies, comments, single-quoted text, and double-quoted text but for the `$( )` and backquotes in it. So a one-off `pgrep -f`, `pgrep -x`, a `kill -0` loop and the words in an echo, a grep or a commit message, `-m` or here-document, are let through. The message names the cause and the two fixes: the Bash tool's `run_in_background` and its notice, or `while kill -0 "$pid"`. The parse is awk, POSIX alone, so it reads the same under macOS's awk and Ubuntu's mawk. A pgrep hidden behind a variable or `eval` gets past it, as git does past D-2490's hook; the rule still holds there. A broken parse lets the call through rather than block every Bash call, and the self-test in `composer gates` is what catches it.
+
+**Tests.** `tools/no-self-wait-selftest.sh`, in `composer gates`: 16 forms refused (`until` and `while`, `! pgrep -f`, `-fl`, `-lf`, `-u … -f`, `--full`, double- and single-quoted patterns, `&&` chains, a subshell, `[ -z "$(pgrep -f …)" ]`, a pgrep in a `while true` body, a while inside a for, a loop over several lines and `/usr/bin/pgrep`); 13 allowed (a lone `pgrep -f`, `pgrep -fl … || echo`, a `while read` loop then a one-off `pgrep -f`, `pgrep -x` and `pgrep -u` loops, a `kill -0` loop, a for loop of one-off checks, an unquoted and a quoted echo, a commit message by `-m` and by here-document, a grep and a comment); a call with no command allowed; the message naming the own command line, `run_in_background` and `kill -0`; and the settings running the hook on Bash. All 34 pass under macOS's awk and, in an `ubuntu:26.04` container, mawk. Red, before the hook: every case "FAILED: refuses (exit 127)", and "FAILED: .claude/settings.json runs the hook before each Bash call". Breaks: the flag test narrowed to `-f` alone, "FAILED: refuses (exit 0): while pgrep -fl infection; do sleep 5; done" and the `-lf` case; the loop check left out, "FAILED: allows (exit 2): pgrep -f \"wp-env start\"" with the other four one-off cases.
+
+**Status:** Accepted.
+
+### D-2777 · tools/tidy.sh --report lists this user's shells sleeping in a loop for over an hour · 2026-12-09
+
+**Context.** The 40 waits of D-2776 were found by hand, days late, and agents had stacked more on each wake-up (`until grep -q done <file>`, `for i in $(seq 1 58); do grep -q …`). A wait that sleeps for over an hour is most likely one that will never end, whatever it waits on, and the hook catches only the pgrep form. Zach approved, 9 December 2026: the report lists them and stops none, since a long wait may be another agent's on purpose.
+
+**Decision.** `tools/tidy.sh --report` adds a section: this user's processes from `ps -U <uid> -o pid=,etime=,command=` (`$CBUILD_PS` stands in for ps), kept when the command's program is a shell (bash, zsh, sh, dash or ksh, a login shell's `-zsh` among them) and its line holds an `until`, `while` or `for` loop with `do` and a `sleep` in it, and ps's elapsed time is an hour or more. Each line gives the PID, the age (`6d 3h`, or `5h 0m` under a day) and the line from the loop's keyword on, cut to 100 characters. Nothing is killed: the report says, the reader decides. `etime` is read rather than `etimes`, which macOS's ps lacks.
+
+**Tests.** `tools/tidy-selftest.sh`, with a stub ps: a zsh from Claude Code's Bash tool six days in `until ! pgrep -f "wp-env start"` listed as `6d 3h` with its loop; a five-hour `for … seq 1 58` loop listed; a long line cut to exactly 100 characters; a 59-minute loop, a lone `sleep 7200` and a node process whose arguments hold `--sleep` and `--while` left out; and ps asked for this user's processes alone, nothing else run. Red, before the change: "FAILED: tidy lists a shell sleeping in a loop for six days, with its age and what it waits on", with the for loop, the cut and the ps cases. Breaks: the cut left out, "FAILED: what it waits on is cut to 100 characters"; the hour's floor left out, "FAILED: a loop under an hour, a lone sleep and a program that is no shell are left out".
+
+**Status:** Accepted.
+
+### D-2778 · A map of the codebase's units, and a lane audit that says what already does each new unit's job · 2026-12-09
+
+**Context.** The milestone and release audits read the whole diff or the whole codebase, late. A big lane that adds a class doing a job another class already does is cheaper to send back before it lands, but a reviewer given the lane's diff alone cannot see what else the codebase holds, and reading 1,071 PHP files and 172 TypeScript modules to find out is not cheap. Zach approved, 9 December 2026: a cheap map of the codebase, a lane mode for the auditor that searches it, and a step in the landing routine.
+
+**Decision.** `php tools/unit-map.php [--root <dir>] [--out <file>]` prints one line per unit, `path:line Kind Name: first sentence of its docblock`. PHP is read with the tokenizer (`PhpToken`), as `tools/api-surface.php` reads the code: each class, interface, trait and enum in `src/`, and their public and protected methods as `Class::method`, a method with no visibility counted public; anonymous classes, closures, private methods and properties are left out. TypeScript is read by line, since every export in `assets/src` is a top-level `export function`, `export async function`, `export class` or `export const`: those, with the JSDoc right above, past line comments; types, interfaces, tests and `.d.ts` files are left out. PHP alone, rather than a `.mjs` with TypeScript's compiler, keeps it one script and one self-test, and the line reading covers every export form the code uses. The first sentence runs to the first full stop before a space or the end, up to a blank line or a tag, so "e.g." cuts a sentence short; it is a pointer to read the unit, not its description. "(no docblock)" is said, never gated. Lines sort by path, then line. It runs in about a second and printed 4,660 units on 9 December, 24 without a docblock. The auditor's brief gains a lane audit: given a lane's diff and the map made on the tree it lands on, for each new unit, rule, key, constant, message or pattern it searches the map, then greps the code for the same words and literals, and says what already does that job; "nothing does" lists its searches, and "X already does" is a should-fix: reuse X, or say why not. `docs/STANDARDS.md`'s landing routine starts with it for a big lane, and the lane fixes its findings before it lands. The whole-codebase and milestone modes are unchanged.
+
+**Tests.** `tools/unit-map-selftest.sh`, in `composer gates`, on a tree it builds: a final readonly class behind an attribute, a constructor, a sentence over two lines, a protected method and a method with no visibility with no docblock, an interface and its method, an enum and its method, a trait; private methods, a property, a closure, an anonymous class's method and `::class` left out; a TypeScript function, an async function under a line comment, a const and a default class; unexported code, a type, an interface, a test file, a `.d.ts` and a file outside `src/` left out; 14 lines in all, sorted; `--out` writing the same map and nothing to stdout; a second run the same; an unknown argument refused; and the repository's own map holding `Plugin` and a TypeScript function. Red, before the script: "FAILED: it refuses an unknown argument", "FAILED: it runs" and every case after. Breaks: the private check left out, "FAILED: private members, properties, closures, an anonymous class and ::class are left out" and "FAILED: one line per unit: 14 in all"; the JSDoc lookup stopping at a line comment, "FAILED: a TypeScript function, async function after a line comment, const and default class".
+
+**Status:** Accepted.

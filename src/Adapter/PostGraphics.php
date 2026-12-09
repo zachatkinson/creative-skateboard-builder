@@ -257,28 +257,7 @@ final class PostGraphics implements GraphicStore {
 	 * @return list<WP_Post>
 	 */
 	private function posts( array $query ): array {
-		$found = new WP_Query(
-			$query + array(
-				'post_type'              => GraphicKeys::POST_TYPE,
-				// Named, so the query finds them whoever asks: the type's capabilities are staff's alone.
-				'post_status'            => 'private',
-				'posts_per_page'         => 1,
-				'orderby'                => array(
-					'date' => 'ASC',
-					'ID'   => 'ASC',
-				),
-				'no_found_rows'          => true,
-				'ignore_sticky_posts'    => true,
-				'update_post_term_cache' => false,
-			)
-		);
-		$posts = array();
-		foreach ( is_array( $found->posts ) ? $found->posts : array() as $post ) {
-			if ( $post instanceof WP_Post ) {
-				$posts[] = $post;
-			}
-		}
-		return $posts;
+		return GraphicPosts::found( $query );
 	}
 
 	/**
