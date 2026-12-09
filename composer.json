@@ -66,6 +66,7 @@
 			"bash tools/wp-env-retry-selftest.sh",
 			"bash tools/verify-selftest.sh",
 			"bash tools/lane-selftest.sh",
+			"bash tools/lane-ports-selftest.sh",
 			"bash tools/sort-failures-selftest.sh",
 			"bash tools/pre-commit-selftest.sh",
 			"bash tools/phone-selftest.sh",

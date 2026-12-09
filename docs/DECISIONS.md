@@ -1443,6 +1443,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2435 · The members 1.8.0 kept for older releases are named in 1.9.0's removals and wait for 1.10.0 · 2026-12-08](#d-2435--the-members-180-kept-for-older-releases-are-named-in-190s-removals-and-wait-for-1100--2026-12-08)
 - [D-2441 · The API surface reads the spec import's codes · 2026-12-08](#d-2441--the-api-surface-reads-the-spec-imports-codes--2026-12-08)
 - [D-2317 · SECURITY.md's v1.9.0 walk names every route and the plain form with their tests, and a unit test holds A01 to the routes · 2026-12-08](#d-2317--securitymds-v190-walk-names-every-route-and-the-plain-form-with-their-tests-and-a-unit-test-holds-a01-to-the-routes--2026-12-08)
+- [D-2600 · `lane.sh` refuses a lane whose ports another checkout's containers hold, lock or no lock · 2026-12-09](#d-2600--lanesh-refuses-a-lane-whose-ports-another-checkouts-containers-hold-lock-or-no-lock--2026-12-09)
 
 ## The decisions
 
@@ -21938,3 +21939,13 @@ Each moved class has every public method of the copy, static as it was, with the
 - The optional arguments of `ComposedPictures::withLayers()`, `ImportPlan::withLayers()` and `SpecImport::withLayers()` stay optional: `PreviousContainerTest`'s needs check refuses a required argument 1.9.0 does not pass.
 
 **Status:** Accepted. Replaces D-2201's removal notes on `m20-a3`; its version move stays.
+
+### D-2600 · `lane.sh` refuses a lane whose ports another checkout's containers hold, lock or no lock · 2026-12-09
+
+**Context.** Pipeline item 1 (M20's plan, item 9). In the 1.9.0 landing a group's sites, left up after it landed, twice blocked the next group: lane 3's sites in `csb-r` failed R1's start with "port is already allocated", and lane 1's in `csb-g` were stopped by R2 with a bare `docker stop`. Since the lane's lock moved to `/tmp` (D-2329) sites left up hold no lock, so `lane.sh` saw a free lane.
+
+**Decision.** Before it waits on the lane's lock, and again once it holds it, `tools/lane.sh` asks Docker which containers publish the lane's ports: its two sites' and, on lanes 2 and 3, their MySQL's. A container whose compose project mounts another checkout at the plugin's folder refuses the command with exit 69, naming that checkout and its own stop, `(cd <checkout> && bash tools/lane.sh <n> npm run env:stop)`. A checkout that is gone is named with `docker stop` on its compose project's containers, and a container that is no checkout's site is named. This checkout's own sites, and Docker not answering, let the command run. Asking before the lock means a command never queues behind another checkout's sites; asking after it catches sites started while it waited. The refusal never stops anything itself: the sites' own checkout does. `CBUILD_DOCKER` lets the self-tests answer for Docker; `tools/lane-selftest.sh` sets an empty Docker, since the real lanes' ports may be held while it runs.
+
+**Tests.** `tools/lane-ports-selftest.sh`, in `composer gates`, with a fake Docker: another checkout's sites on lane 2's ports refuse the command, which never runs, naming the checkout and its stop; with that checkout's command holding the lock it refuses at once and leaves the lock alone; the integration port alone, and MySQL's alone, refuse it; a gone checkout is named with its project's stop; a container that is no site is named; this checkout's own sites, another lane's ports, a port that only ends in the lane's (18900) and no Docker let it run. Red, before the check: "FAILED: another checkout's sites on the lane's ports refuse the command (exit 69)" and every refusal case with it. Break, the check before the lock left out: "FAILED: with the lane's lock held, it refuses at once rather than wait". Checked against the real Docker: `lane.sh 2` from this checkout, with `csb-k`'s sites up on lane 2, printed ":8900 is held by the sites of another checkout, /Users/zach/web-projects/csb-k" and exited 69.
+
+**Status:** Accepted.

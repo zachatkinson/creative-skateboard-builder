@@ -12,6 +12,9 @@ set -euo pipefail
 # A hook's git variables would point this at the checkout that runs it, not at its throwaway repository (D-1048).
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
 cd "$(dirname "$0")/.."
+# Docker answering with no containers: lane.sh's check of its ports (D-2600) would otherwise read the real lanes'
+# sites, which this test has nothing to do with.
+export CBUILD_DOCKER=true
 root="$PWD"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
