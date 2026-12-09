@@ -24,7 +24,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Each action is a form or a link to admin-post.php, with a nonce for the order's line and `edit_shop_orders` checked
- * (D-2206). A decision taken is noted on the order, the shopper told, and announced to other plugins:
+ * (D-2206). A decision taken is noted on the order for staff, and announced to other plugins, whose actions the
+ * graphic's emails tell the shopper by (D-2510):
  * `cbuild_graphic_approved` and `cbuild_graphic_refused`. The answer goes back to the order, which says how it went.
  *
  * @since 1.10.0
@@ -188,7 +189,7 @@ final class GraphicReviewActions {
 	}
 
 	/**
-	 * Note a decision taken on the order, tell the shopper, and announce it.
+	 * Note a decision taken on the order for staff, and announce it, which the shopper's email is sent on (D-2510).
 	 *
 	 * @param string $decision `approve`, `refuse` or `again`.
 	 * @param int    $order    The order's ID.
@@ -198,7 +199,7 @@ final class GraphicReviewActions {
 	 */
 	private function told( string $decision, int $order, int $item, string $deck, string $reason ): void {
 		if ( 'approve' === $decision ) {
-			( $this->reviews )()->note( $order, ReviewWords::approved( $deck ), true );
+			( $this->reviews )()->note( $order, ReviewWords::approved( $deck ), false );
 			/**
 			 * Fires once staff approve a shopper's own graphic for print, before its print file is made.
 			 *
@@ -210,7 +211,7 @@ final class GraphicReviewActions {
 			do_action( 'cbuild_graphic_approved', $order, $item );
 		}
 		if ( 'refuse' === $decision ) {
-			( $this->reviews )()->note( $order, ReviewWords::refusedNote( $deck, $reason ), true );
+			( $this->reviews )()->note( $order, ReviewWords::refusedNote( $deck, $reason ), false );
 			/**
 			 * Fires once staff refuse a shopper's own graphic and its deck's line is refunded.
 			 *

@@ -169,6 +169,17 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 	}
 
 	/**
+	 * WooCommerce's mailer built again, with no mail sent yet. It is built once a process, and each test puts back the
+	 * hooks it began with, so a mailer an earlier test built has lost its header, footer and order details and its
+	 * emails their actions; built again, each email reads its settings as they now are.
+	 */
+	protected static function freshMailer(): void {
+		( new \ReflectionProperty( \WC_Emails::class, 'instance' ) )->setValue( null, null );
+		WC()->mailer();
+		reset_phpmailer_instance();
+	}
+
+	/**
 	 * A form's summary notice in this markup, at its opening tag, or a failure where there is none. Its attributes are
 	 * read, not matched as text: WordPress 7.2's `wp_get_admin_notice()` writes them through the HTML API, in another
 	 * order than 7.1's (wp-includes/functions.php:9403, D-2400).

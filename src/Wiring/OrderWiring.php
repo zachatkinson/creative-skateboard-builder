@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Wiring;
 
 use CreativeBranding\SkateboardBuilder\Order\GraphicReviewActions;
 use CreativeBranding\SkateboardBuilder\Order\GraphicReviewBox;
+use CreativeBranding\SkateboardBuilder\Order\GraphicEmailHooks;
 use CreativeBranding\SkateboardBuilder\Order\GraphicReviewHooks;
 use CreativeBranding\SkateboardBuilder\Order\GraphicReviewView;
 use CreativeBranding\SkateboardBuilder\Order\PrintFileHooks;
@@ -61,6 +62,7 @@ final class OrderWiring {
 			GraphicReviewView::class    => static fn( Container $c ): object => new GraphicReviewView( $c->lazy( GraphicReviews::class ), $c->lazy( GraphicStore::class ), $c->lazy( PrintTerms::class ) ),
 			GraphicReviewActions::class => static fn( Container $c ): object => new GraphicReviewActions( $c->lazy( GraphicApproval::class ), $c->lazy( GraphicReviews::class ), $c->lazy( GraphicFiles::class ), $c->lazy( PrintTerms::class ) ),
 			GraphicReviewHooks::class   => static fn( Container $c ): object => new GraphicReviewHooks( $c->lazy( GraphicReviewBox::class ), $c->lazy( GraphicReviewActions::class ) ),
+			GraphicEmailHooks::class    => static fn( Container $c ): object => new GraphicEmailHooks( $c->lazy( PrintTerms::class ), $c->lazy( GraphicReviews::class ) ),
 			PrintFileHooks::class       => static fn( Container $c ): object => new PrintFileHooks( $c->lazy( PrintFiles::class ), $c->lazy( GraphicReviews::class ) ),
 			CustomerOrderHooks::class   => static fn( Container $c ): object => new CustomerOrderHooks( $c->lazy( ComposedPictures::class ), $c->lazy( WorkshopView::class ) ),
 		);

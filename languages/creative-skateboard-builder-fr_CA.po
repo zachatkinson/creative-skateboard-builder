@@ -7809,3 +7809,81 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#: src/Words/GraphicEmailWords.php:33
+msgid "Graphic approved"
+msgstr "Image approuvée"
+
+#: src/Words/GraphicEmailWords.php:34
+msgid "Graphic refused"
+msgstr "Image refusée"
+
+#: src/Words/GraphicEmailWords.php:35
+msgid "Graphic waiting for approval"
+msgstr "Image en attente d’approbation"
+
+#: src/Words/GraphicEmailWords.php:48
+msgid "Sent to the shopper when staff approve their own graphic for print, with the days printing adds."
+msgstr "Envoyé au client quand l’équipe approuve son image pour l’impression, avec les jours que l’impression ajoute."
+
+#: src/Words/GraphicEmailWords.php:49
+msgid "Sent to the shopper when staff refuse their own graphic, with the reason, once the deck is refunded."
+msgstr "Envoyé au client quand l’équipe refuse son image, avec la raison, une fois la planche remboursée."
+
+#: src/Words/GraphicEmailWords.php:50
+msgid "Sent to the shop once, when an order with a shopper's own graphic is placed, so staff approve or refuse it."
+msgstr "Envoyé une fois à la boutique, quand une commande avec l’image d’un client est passée, pour que l’équipe l’approuve ou la refuse."
+
+#: src/Words/GraphicEmailWords.php:63
+msgid "Your graphic on order #{order_number} is approved"
+msgstr "Votre image de la commande #{order_number} est approuvée"
+
+#: src/Words/GraphicEmailWords.php:64
+msgid "The shop can't print your graphic on order #{order_number}"
+msgstr "La boutique ne peut pas imprimer votre image de la commande #{order_number}"
+
+#: src/Words/GraphicEmailWords.php:65
+msgid "[{site_title}]: A graphic to approve on order #{order_number}"
+msgstr "[{site_title}] : Une image à approuver dans la commande #{order_number}"
+
+#: src/Words/GraphicEmailWords.php:78
+msgid "Your graphic is approved"
+msgstr "Votre image est approuvée"
+
+#: src/Words/GraphicEmailWords.php:79
+msgid "Your graphic can't be printed"
+msgstr "Votre image ne peut pas être imprimée"
+
+#: src/Words/GraphicEmailWords.php:65
+msgid "A graphic to approve"
+msgstr "Une image à approuver"
+
+#. translators: %d: the days printing the shopper's graphic adds to the order's lead time.
+#: src/Words/GraphicEmailWords.php:93
+#, php-format
+msgid "It adds %d day to your order's lead time."
+msgid_plural "It adds %d days to your order's lead time."
+msgstr[0] "Elle ajoute %d jour au délai de votre commande."
+msgstr[1] "Elle ajoute %d jours au délai de votre commande."
+
+#. translators: 1: the order's number. 2: how many graphics it has.
+#: src/Words/GraphicEmailWords.php:107
+#, php-format
+msgid "Order #%1$s has %2$d graphic to approve or refuse before it prints."
+msgid_plural "Order #%1$s has %2$d graphics to approve or refuse before they print."
+msgstr[0] "La commande #%1$s a %2$d image à approuver ou à refuser avant l’impression."
+msgstr[1] "La commande #%1$s a %2$d images à approuver ou à refuser avant l’impression."
+
+#: src/Words/GraphicEmailWords.php:119
+msgid "Recipients"
+msgstr "Destinataires"
+
+#. translators: %s: the site's admin email address.
+#: src/Words/GraphicEmailWords.php:131
+#, php-format
+msgid "Email addresses, separated by commas. Empty, it goes to %s."
+msgstr "Adresses courriel, séparées par des virgules. Si le champ est vide, le courriel va à %s."
+
+#: src/Words/GraphicEmailWords.php:140
+msgid "Open the order"
+msgstr "Ouvrir la commande"

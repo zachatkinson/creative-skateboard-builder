@@ -72,6 +72,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		}
 		$this->ordered( 'cheque' );
 		$this->as( 'shop_manager' );
+		self::freshMailer();
 	}
 
 	public function tear_down(): void {
@@ -138,7 +139,14 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		$review = $this->review();
 		self::assertSame( array( 'approved', '', get_current_user_id() ), array( $review['state'], $review['reason'], $review['by'] ) );
 		self::assertTrue( as_has_scheduled_action( GraphicApproval::PRINT_JOB, array( 'order' => $this->order->get_id(), 'item' => $this->item ), 'creative-skateboard-builder' ) );
-		self::assertContains( 'Your own graphic on Deck to print is approved and goes to print.', $this->notes( true ) );
+		self::assertContains( 'Your own graphic on Deck to print is approved and goes to print.', $this->notes( false ) );
+		self::assertSame( array(), $this->notes( true ), 'the note is staff\'s: the email tells the shopper (D-2510)' );
+		$mails = $this->mails();
+		self::assertCount( 1, $mails, 'one email, not WooCommerce\'s customer note too' );
+		self::assertSame( 'Your graphic on order #' . $this->order->get_order_number() . ' is approved', $mails[0]['subject'] );
+		self::assertStringContainsString( 'Your own graphic on Deck to print is approved and goes to print.', $mails[0]['body'] );
+		self::assertStringContainsString( 'It adds 21 days to your order\'s lead time.', html_entity_decode( $mails[0]['body'], ENT_QUOTES ), 'the shop\'s lead days' );
+		self::assertStringContainsString( 'Deck to print', $mails[0]['body'], 'with the order\'s details' );
 		self::assertSame( array( array( 'cbuild_graphic_approved', array( $this->order->get_id(), $this->item ) ) ), $this->fired );
 		self::assertStringContainsString( 'Approved for print.', $this->box() );
 		self::assertStringNotContainsString( 'value="approve"', $this->box(), 'decided once' );
@@ -156,7 +164,13 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertSame( 'The graphic is too low in resolution to print well on the deck.', $refund->get_reason() );
 		self::assertFalse( $refund->get_refunded_payment(), 'the cheque gateway refunds nothing itself' );
 		self::assertSame( 'refused', $this->review()['state'] );
-		self::assertContains( 'The shop can\'t print your own graphic on Deck to print, and has refunded the deck. The graphic is too low in resolution to print well on the deck.', $this->notes( true ) );
+		self::assertContains( 'The shop can\'t print your own graphic on Deck to print, and has refunded the deck. The graphic is too low in resolution to print well on the deck.', $this->notes( false ) );
+		self::assertSame( array(), $this->notes( true ), 'the note is staff\'s: the email tells the shopper (D-2510)' );
+		$ours = array_values( array_filter( $this->mails(), fn( array $mail ): bool => str_contains( $mail['subject'], 'can\'t print your graphic' ) ) );
+		self::assertCount( 1, $ours );
+		self::assertSame( 'The shop can\'t print your graphic on order #' . $this->order->get_order_number(), $ours[0]['subject'] );
+		self::assertStringContainsString( 'and has refunded the deck. The graphic is too low in resolution to print well on the deck.', $ours[0]['body'] );
+		self::assertCount( 2, $this->mails(), 'and WooCommerce\'s own refund email' );
 		self::assertSame( 'cbuild_graphic_refused', $this->fired[0][0] ?? null );
 		self::assertSame( array(), RefundingGateway::$refunds );
 		self::assertFalse( as_has_scheduled_action( GraphicApproval::PRINT_JOB ), 'nothing prints' );
@@ -355,6 +369,24 @@ final class GraphicReviewTest extends IntegrationTestCase {
 				'tax_rate_shipping' => '1',
 			)
 		);
+	}
+
+	/**
+	 * The emails sent to the shopper in this test: each one's subject and body.
+	 *
+	 * @return list<array{subject: string, body: string}>
+	 */
+	private function mails(): array {
+		$mails = array();
+		foreach ( tests_retrieve_phpmailer_instance()->mock_sent as $sent ) {
+			if ( 'shopper+1@example.com' === ( $sent['to'][0][0] ?? '' ) ) {
+				$mails[] = array(
+					'subject' => (string) $sent['subject'],
+					'body'    => (string) $sent['body'],
+				);
+			}
+		}
+		return $mails;
 	}
 
 	/**

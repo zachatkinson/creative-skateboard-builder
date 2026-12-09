@@ -33,6 +33,8 @@
         "cbuild_parts_changed"
     ],
     "listened_actions": [
+        "cbuild_graphic_approved_notification",
+        "cbuild_graphic_refused_notification",
         "cbuild_parts_changed"
     ],
     "constants": [

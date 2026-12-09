@@ -1,0 +1,57 @@
+<?php
+/**
+ * The shopper's email once staff refuse their graphic.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Order\Email;
+
+use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
+use WC_Order;
+use WC_Order_Item;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * "Graphic refused" (D-2510): the shop can't print the deck's graphic, the deck is refunded, and why. Sent on
+ * `cbuild_graphic_refused`, once the refund is made, which WooCommerce's mailer hears as one of its email actions;
+ * WooCommerce's own refund email goes too.
+ *
+ * @since 1.10.0
+ */
+final class GraphicRefusedEmail extends GraphicEmail {
+
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.10.0
+	 */
+	public function __construct() {
+		parent::__construct( 'cbuild_graphic_refused', true );
+		add_action( 'cbuild_graphic_refused_notification', array( $this, 'trigger' ), 10, 3 );
+	}
+
+	/**
+	 * Send it for a line just refused.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param mixed $order  The order's ID.
+	 * @param mixed $item   The deck's line's ID.
+	 * @param mixed $reason Why, as the shopper is told.
+	 */
+	public function trigger( mixed $order, mixed $item = 0, mixed $reason = '' ): void {
+		$found = is_numeric( $order ) ? wc_get_order( (int) $order ) : null;
+		$line  = $found instanceof WC_Order && is_numeric( $item ) ? $found->get_item( (int) $item ) : null;
+		if ( ! $found instanceof WC_Order || ! $line instanceof WC_Order_Item || ! is_string( $reason ) ) {
+			return;
+		}
+		$deck = $line->get_name();
+		$this->deliver( $found, static fn(): array => array( ReviewWords::refusedNote( $deck, $reason ) ) );
+	}
+}
