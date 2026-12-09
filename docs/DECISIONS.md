@@ -1519,6 +1519,11 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2694 · A refusal's reason is chosen by a key and kept as the shop wrote it, or in English, and each reader translates it · 2026-12-09](#d-2694--a-refusals-reason-is-chosen-by-a-key-and-kept-as-the-shop-wrote-it-or-in-english-and-each-reader-translates-it--2026-12-09)
 - [D-2695 · The review box's checks, notices and download, as A4's audit asked · 2026-12-09](#d-2695--the-review-boxs-checks-notices-and-download-as-a4s-audit-asked--2026-12-09)
 - [D-2696 · The upload benchmark starts from a site as activation leaves it, so a one-off Action Scheduler group isn't counted as an upload's · 2026-12-09](#d-2696--the-upload-benchmark-starts-from-a-site-as-activation-leaves-it-so-a-one-off-action-scheduler-group-isnt-counted-as-an-uploads--2026-12-09)
+- [D-2720 · The landing's last step removes each lane's worktree once its work is on the pushed milestone branch · 2026-12-09](#d-2720--the-landings-last-step-removes-each-lanes-worktree-once-its-work-is-on-the-pushed-milestone-branch--2026-12-09)
+- [D-2721 · After the tag, tools/release-tidy.sh puts the main checkout on main and removes the worktrees the tag holds · 2026-12-09](#d-2721--after-the-tag-toolsrelease-tidysh-puts-the-main-checkout-on-main-and-removes-the-worktrees-the-tag-holds--2026-12-09)
+- [D-2722 · tools/tidy.sh --report lists what has built up, and deletes nothing · 2026-12-09](#d-2722--toolstidysh---report-lists-what-has-built-up-and-deletes-nothing--2026-12-09)
+- [D-2723 · Firefox's scratch homes go when the run ends, their macOS ACLs cleared, and worktree-done.sh clears a worktree's ACLs first · 2026-12-09](#d-2723--firefoxs-scratch-homes-go-when-the-run-ends-their-macos-acls-cleared-and-worktree-donesh-clears-a-worktrees-acls-first--2026-12-09)
+- [D-2724 · worktree-done.sh never deletes main or a detached worktree's missing branch, and release-tidy.sh removes the worktrees before it moves the main checkout · 2026-12-09](#d-2724--worktree-donesh-never-deletes-main-or-a-detached-worktrees-missing-branch-and-release-tidysh-removes-the-worktrees-before-it-moves-the-main-checkout--2026-12-09)
 
 ## The decisions
 
@@ -22872,5 +22877,55 @@ Nothing shipped names print files the old way: 1.9.0 made none.
 **Decision.** `GraphicUploadBenchmarkTest::set_up()` runs `UpkeepOwed::ensure()`, as activation does. The budget stays 24; nothing on the upload's path changes, and the retention's queueing is still counted. Measured from that state: 20 under GD, 23 under Imagick and for the rotated P3 photo.
 
 **Tests.** Red on lane 2 with the group's row deleted, as on CI: "an upload's queries: Failed asserting that 25 is equal to 24 or is less than 24" at GraphicUploadBenchmarkTest.php:180 and :219, as CI. Green after: 20, 23 and 23. Break (the `ensure()` call removed, the row deleted again): 26 at :225.
+
+**Status:** Accepted.
+
+### D-2720 · The landing's last step removes each lane's worktree once its work is on the pushed milestone branch · 2026-12-09
+
+**Context.** On 9 December the lead removed 27 stale worktrees (about 55 GB), 68 Docker volumes, 88 merged branches and a 44 GB build cache, all built up over milestones 16 to 20. `tools/worktree-done.sh` had existed since 1 December (D-1047), but nothing in the landing ran it, and the landing itself was written down nowhere in one place: `land-i18n.sh`, `focused.sh --landing` and the push lived in separate headers and briefs. Zach approved making the cleanup automatic on 9 December 2026.
+
+**Decision.** `tools/land-done.sh <milestone branch> <worktree>...` is the landing's last step. It fetches the branch from origin, refuses while the local branch has a commit origin's lacks (the landing isn't pushed yet), then runs `worktree-done.sh --into origin/<branch> --into origin/main` on each worktree: a lane whose commits are all on the pushed branch goes with its branch and its own sites, and one with changes or a commit that never landed is named and kept, the others still going, with exit 1. `docs/STANDARDS.md` (Git) now writes the landing down in order (the lanes' commits, `land-i18n.sh`, `focused.sh --landing`, the push, `land-done.sh`) and says every lane brief tells the lane the lead removes its worktree after landing.
+
+**Tests.** `tools/tidy-selftest.sh`, in `composer gates`, with its own bare origin, a second clone that lands and pushes, and a stub for Docker: land-done fetches and removes two landed lanes and a site of one, keeps and names a lane that never landed, refuses while the branch holds an unpushed commit, refuses a branch origin lacks, and removes the lane once the branch is pushed. Red: the self-test before the script, "FAILED: land-done fetches, and removes a lane whose commits are on the pushed branch, with its sites", with every land-done case failing. Break, the unpushed check turned off: "FAILED: land-done refuses while the milestone branch has commits origin lacks".
+
+**Status:** Accepted.
+
+### D-2721 · After the tag, tools/release-tidy.sh puts the main checkout on main and removes the worktrees the tag holds · 2026-12-09
+
+**Context.** The main checkout sat on `m15-admin` from milestone 15 to milestone 20, so every tool run there read a five-milestone-old tree, and a release left every worktree it had used behind.
+
+**Decision.** `tools/release-tidy.sh <tag>`, run once the tag is pushed (the audit-milestone skill's step 8), fetches origin's main and tags, then: switches the main checkout to `main` and pulls with `--ff-only`, refusing with exit 1 when it has changes, though the other steps still run; runs `worktree-done.sh --into <tag>` on every other worktree, so each whose commits are all in the tag goes with its branch and sites, and the rest are named and kept, the checkout it runs from always kept; and lists each local branch with commits the tag lacks, by subject, deleting none, since a branch with unlanded work is the owner's to judge (D-1047's `m15-walkthrough-shots`).
+
+**Tests.** `tools/tidy-selftest.sh`: an unknown tag refused; a main checkout with changes refused and left on its branch while a landed worktree still goes; a clean one put on `main` at the tag's commit; a worktree the tag lacks kept and named; an unlanded branch listed and kept, a landed one not listed. Red: before the script, "FAILED: release-tidy puts the main checkout on main, fast-forwarded to the tag", with every release-tidy case failing. Break, the switch to main left out: "FAILED: release-tidy puts the main checkout on main, fast-forwarded to the tag".
+
+**Status:** Accepted.
+
+### D-2722 · tools/tidy.sh --report lists what has built up, and deletes nothing · 2026-12-09
+
+**Context.** What built up over five milestones was found by hand: worktrees, branches, wp-env sites of checkouts long gone, and the disk. A sweep that deletes on a guess loses work, and the Docker on this Mac also holds the agency's other plugins' sites (Stockroom, Search, Reviews and the rest), whose names this project must never act on.
+
+**Decision.** `tools/tidy.sh --report [--milestone <ref>]` lists, and refuses to run without `--report`: each worktree, landed or not by `worktree-done.sh --dry-run`'s own check against origin/main and the milestone's branch (by default origin's newest `m<n>-*` when there is one alone), with the command that removes a landed one; each local branch with commits on neither; this project's wp-env sites whose checkout is gone, with their containers and volumes and the command that removes them; the main checkout's branch when it isn't main; and the free disk. A site counts as this project's only when its `docker-compose.yml` in wp-env's home mounts a folder at `/var/www/html/wp-content/plugins/creative-skateboard-builder` and its name is `wp-env-<that folder's name>-`. Another project's sites, a site named for another folder, and volumes with no such site, wp-env's older hash-named ones among them, are never listed. Docker is only asked `ps -a` and `volume ls`. The plan-milestone skill's first step runs it. Its first real run listed 36 such sites of 18 checkouts that are gone.
+
+**Tests.** `tools/tidy-selftest.sh`: anything but `--report` refused; the unlanded worktree, the branch in neither ref, the main checkout on another branch and the gone checkout's sites, containers and volumes listed; a live checkout's site, another project's, one named for another folder and two hash-named volumes left out; the free disk said; and the stub's log holding only `ps -a` and `volume ls`, with the site and the worktree still there. Red: before the script, "FAILED: tidy names the worktree that has not landed", with every tidy case but the leave-out one failing. Break, the name check against the mounted folder left out: "FAILED: tidy leaves out a live checkout, another project, a name not its checkout and hash-named volumes".
+
+**Status:** Accepted.
+
+### D-2723 · Firefox's scratch homes go when the run ends, their macOS ACLs cleared, and worktree-done.sh clears a worktree's ACLs first · 2026-12-09
+
+**Context.** Six worktree folders refused to delete on 9 December. Firefox under Playwright on macOS runs with `CFFIXED_USER_HOME` pointed at `tmp/firefox-home-<port>-<worker>` (D-1527), kept and used again, and makes `Library` and `Downloads` there with the ACL "group:everyone deny delete", which refuses `rm -rf` and `git worktree remove` alike until `chmod -RN` clears it.
+
+**Decision.** The scratch home moves to `tests/e2e/support/firefox-home.ts`, and Playwright's new global teardown (`tests/e2e/support/global-teardown.ts`) runs `removeFirefoxHomes()` when the run ends: this lane's `tmp/firefox-home-<CBUILD_PORT>-*` in this checkout are deleted, another lane's left, after `chmod -RN` on macOS only; Linux's chmod has no `-N`, and Firefox sets no ACL there. A folder is still one per lane and worker during a run, as D-1527 set, and is no longer kept between runs. `tools/worktree-done.sh` also runs `chmod -RN` on the worktree on macOS before removing it, so a home a killed run left behind can't stop it. The ACL check and the subject check live in `tools/landed.sh`, which the four cleanup tools source, so "landed" is read one way. The Firefox part is TypeScript, so Vitest (`npm run check`) holds it, not a shell self-test in `composer gates`.
+
+**Tests.** `tests/js/e2e-firefox-home.test.ts`: the folder is the lane's and worker's own; this lane's homes, the runner's among them, go and another lane's stays; `chmod -RN` is called on macOS and never on Linux; no `tmp/` is no error; on macOS a home whose `Library` carries the real deny-delete ACL goes; and the config names the teardown, which calls the removal. `tools/worktree-done-selftest.sh` adds a landed worktree with an ignored `tmp/firefox-home-8898-0/Library` carrying the ACL on macOS (on Linux, the ignored folder alone, said as skipped). Red: Vitest before the module, "Error: Cannot find module '../e2e/support/firefox-home'"; the worktree self-test before the fix, "FAILED: a deny-delete ACL in an ignored folder does not stop it". Breaks: the teardown's macOS branch turned off, "Error: ENOTEMPTY, Directory not empty: '…/tmp/firefox-home-8898-0'" and the `chmod -RN` call expected; worktree-done's `clear_acls` left out, "FAILED: a deny-delete ACL in an ignored folder does not stop it".
+
+**Status:** Accepted.
+
+### D-2724 · worktree-done.sh never deletes main or a detached worktree's missing branch, and release-tidy.sh removes the worktrees before it moves the main checkout · 2026-12-09
+
+**Context.** Reviewing D-2721 found three gaps. `tools/worktree-done.sh` deleted whatever branch the worktree was on: on a worktree that had `main` checked out it ran `git branch -D main`, and on a detached worktree it ran `git branch -D HEAD`, which failed after the worktree was already gone. `tools/release-tidy.sh` moved the main checkout first, so a worktree holding `main` made `git switch main` fail, and under `set -e` that ended the run before any worktree went.
+
+**Decision.** worktree-done.sh says "Kept: the branch main" and never deletes it, and says a detached worktree has no branch to delete. release-tidy.sh removes the landed worktrees first, a worktree on `main` among them, then moves the main checkout, and a switch or fast-forward git refuses is reported with exit 1 while the branch listing still runs.
+
+**Tests.** `tools/worktree-done-selftest.sh`: a landed detached worktree goes; a landed worktree on `main`, with the main checkout on another branch, goes and `main` stays. `tools/tidy-selftest.sh`: with a landed worktree holding `main`, one release-tidy run removes it and leaves the main checkout on `main`. Red, on 15488825: "FAILED: a landed worktree with no branch (detached) goes", "FAILED: a landed worktree on main goes, and the branch main stays", "FAILED: release-tidy removes a landed worktree on main first, then puts the main checkout on main in the same run". Breaks: `main` back among the branches deleted, "FAILED: a landed worktree on main goes, and the branch main stays"; the detached case deleted, "FAILED: a landed worktree with no branch (detached) goes"; the main checkout moved before the worktrees, "FAILED: release-tidy removes a landed worktree on main first, then puts the main checkout on main in the same run".
 
 **Status:** Accepted.

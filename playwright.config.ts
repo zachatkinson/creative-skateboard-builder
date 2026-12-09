@@ -1,8 +1,7 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 import { SITE } from './tests/e2e/support/site';
 import { answerLocalhost } from './tests/e2e/support/loopback';
+import { firefoxHome } from './tests/e2e/support/firefox-home';
 
 // The test's own reads of the site (page.request, request.newContext()) find localhost as the browser does, without
 // the system's resolver, which on a loaded Mac answered it after 5 s (#226, D-1600). Every worker loads this file.
@@ -17,29 +16,21 @@ answerLocalhost();
  * fr-ca and rtl send a header the mu-plugin in tests/e2e/mu-plugins/cbuild-e2e-locale.php reads to switch the site's locale for
  * that request alone, so the same specs run in each.
  *
- * macOS 27 protects ~/Library/Application Support/Firefox, which Playwright's Firefox build still reads for
- * profiles.ini even when given its own profile, so every launch died with "Could not find profile folder"
- * (microsoft/playwright#42768). Pointing CFFIXED_USER_HOME at a scratch directory makes Core Foundation resolve the
- * home, and that lookup, inside a folder the test run owns (Creative Search's D-022).
- *
- * One folder for each lane and parallel worker, under the checkout's tmp/, kept and used again: a new folder in
- * $TMPDIR at every load of this config, a Chromium-only run's too, left 6,943 behind (F10, D-1527). Workers that run
- * at once never share one (TEST_PARALLEL_INDEX runs from 0 to the worker count, and the runner's own load has none).
+ * Firefox on macOS gets a scratch home of its own lane and worker (tests/e2e/support/firefox-home.ts, D-1527), which
+ * the global teardown removes when the run ends (D-2723).
  */
-function firefoxHome(): string {
-	const home = path.join(
-		process.cwd(),
-		'tmp',
-		`firefox-home-${ process.env.CBUILD_PORT || '8898' }-${
-			process.env.TEST_PARALLEL_INDEX ?? 'runner'
-		}`
-	);
-	fs.mkdirSync( home, { recursive: true } );
-	return home;
-}
 const firefoxLaunchOptions =
 	process.platform === 'darwin'
-		? { env: { ...process.env, CFFIXED_USER_HOME: firefoxHome() } }
+		? {
+				env: {
+					...process.env,
+					CFFIXED_USER_HOME: firefoxHome(
+						process.cwd(),
+						process.env.CBUILD_PORT || '8898',
+						process.env.TEST_PARALLEL_INDEX ?? 'runner'
+					),
+				},
+			}
 		: {};
 
 // The shopper's pages, which a tablet's projects run.
@@ -49,6 +40,8 @@ const visual = /visual\.spec\.ts$/;
 export default defineConfig( {
 	testDir: './tests/e2e',
 	globalSetup: './tests/e2e/support/global-setup.ts',
+	// The lane's Firefox scratch homes, and their macOS ACLs, go when the run ends (D-2723).
+	globalTeardown: './tests/e2e/support/global-teardown.ts',
 	timeout: 60_000,
 	// Never retried: a test that fails once and passes on a second go is flaky, and is fixed or quarantined with an
 	// issue the same day (docs/AUDIT.md: Testing).
