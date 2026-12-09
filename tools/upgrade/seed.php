@@ -329,14 +329,17 @@ if ( 'graphic' === ( $cbuild_args[0] ?? '' ) || 'graphic-read' === ( $cbuild_arg
 	}
 	$said = array();
 	$said[] = $files->found( $graphic->fileName() ) === $folder . $token . '.png' ? 'found by its token' : 'not found by its token';
-	$stem   = $files instanceof CreativeBranding\SkateboardBuilder\Port\GraphicStems ? $files->stem( $token ) : null;
+	$key    = CreativeBranding\SkateboardBuilder\Support\GraphicNameKey::current();
+	$stem   = null === $key ? null : CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicStem::of( $token, $key );
 	$said[] = null !== $stem && ! is_file( $folder . $stem . '.png' ) ? 'no new name' : 'renamed, or no key';
 	wp_set_current_user( (int) ( get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) )[0] ?? 0 ) );
 	$own    = $container->get( CreativeBranding\SkateboardBuilder\Service\OwnGraphics::class );
 	$served = $own->served( $token );
 	$level  = ob_get_level();
 	ob_start();
-	$sent  = null !== $served && $own->send( $served['graphic'], $served['file'] );
+	// Sent by the folder as the route sends it, but past this buffer alone: the container's folder closes every buffer, as
+	// it does on a request (PERF-9, D-2301), which would write the file past WP-CLI's and ahead of this line (A4's F7).
+	$sent  = null !== $served && in_array( $served['file'], $served['graphic']->files(), true ) && ( new CreativeBranding\SkateboardBuilder\Adapter\GraphicFolder( ob_get_level() ) )->send( $served['file'] );
 	$bytes = '';
 	while ( ob_get_level() > $level ) {
 		$bytes = (string) ob_get_clean() . $bytes;
