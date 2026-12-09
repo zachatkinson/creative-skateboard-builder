@@ -8150,3 +8150,7 @@ msgstr "Augmentez Images conservées par le site, ou baissez Jours de conservati
 #: templates/builder/graphic.php
 msgid "This shop can't take your own graphic right now, so your deck comes with its own graphic."
 msgstr "Cette boutique ne peut pas accepter votre propre image pour le moment, donc votre planche garde sa propre image."
+
+#: src/Admin/Settings/TabForm.php
+msgid "Kept now"
+msgstr "Conservées maintenant"

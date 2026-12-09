@@ -49,12 +49,7 @@ final class CountWords {
 	 * @param int       $days  The days after its upload a graphic no order holds is deleted.
 	 */
 	public static function says( SiteCount $count, int $days ): string {
-		$kept = sprintf(
-			/* translators: 1: how many graphics no order holds the site keeps, such as 12. 2: how many it allows, such as 200. */
-			_n( 'The site keeps %1$s graphic no order holds, of the %2$s it allows.', 'The site keeps %1$s graphics no order holds, of the %2$s it allows.', $count->held, 'creative-skateboard-builder' ),
-			number_format_i18n( $count->held ),
-			number_format_i18n( $count->limit )
-		);
+		$kept = self::kept( $count );
 		return match ( $count->state() ) {
 			SiteCountState::Room => $kept,
 			SiteCountState::Near => ListWords::sentences(
@@ -74,6 +69,23 @@ final class CountWords {
 				)
 			),
 		};
+	}
+
+	/**
+	 * How many graphics no order holds the site keeps, of how many it allows: Site Health's first sentence, and the
+	 * settings card's line under Graphics the site keeps.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param SiteCount $count The count.
+	 */
+	public static function kept( SiteCount $count ): string {
+		return sprintf(
+			/* translators: 1: how many graphics no order holds the site keeps, such as 12. 2: how many it allows, such as 200. */
+			_n( 'The site keeps %1$s graphic no order holds, of the %2$s it allows.', 'The site keeps %1$s graphics no order holds, of the %2$s it allows.', $count->held, 'creative-skateboard-builder' ),
+			number_format_i18n( $count->held ),
+			number_format_i18n( $count->limit )
+		);
 	}
 
 	/**

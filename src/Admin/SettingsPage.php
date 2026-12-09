@@ -9,6 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
+use CreativeBranding\SkateboardBuilder\Admin\Settings\GraphicTermFields;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\SiteCount;
+use CreativeBranding\SkateboardBuilder\Service\GraphicCount;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\AssemblyShown;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
@@ -88,6 +91,21 @@ final class SettingsPage extends WC_Settings_Page {
 	 * @var ShopDefaults|null
 	 */
 	private ?ShopDefaults $switches = null;
+
+	/**
+	 * How many graphics no order holds the site keeps (1.10.0, #297, D-2732); null where the page was built without
+	 * it, by the previous release's container during an update.
+	 *
+	 * @var GraphicCount|null
+	 */
+	private ?GraphicCount $count = null;
+
+	/**
+	 * The count, read once a request where the page shows it.
+	 *
+	 * @var SiteCount|null
+	 */
+	private ?SiteCount $counted = null;
 
 	/**
 	 * Constructor.
@@ -196,7 +214,7 @@ final class SettingsPage extends WC_Settings_Page {
 	 */
 	public function form(): Form {
 		$lines = array_values( array_filter( $this->lines(), static fn( array $line ): bool => '' !== $line['attribute'] . $line['spec'] . $line['unit'] ) );
-		return TabForm::of( $this->terms(), $lines, $this->order(), $this->refused?->errors() ?? Errors::none(), self::uploadCap() );
+		return TabForm::of( $this->terms(), $lines, $this->order(), $this->refused?->errors() ?? Errors::none(), self::uploadCap(), $this->counted() );
 	}
 
 	/**
@@ -209,7 +227,7 @@ final class SettingsPage extends WC_Settings_Page {
 	public function termsField( mixed $field ): void {
 		$card  = is_array( $field ) && is_string( $field['group'] ?? null ) ? $field['group'] : '';
 		$wrong = $this->refused?->terms() ?? array();
-		$all   = Terms::rows( $this->terms(), self::uploadCap() );
+		$all   = Terms::rows( $this->terms(), self::uploadCap(), GraphicTermFields::CARD === $card ? $this->counted() : null );
 		$rows  = array();
 		foreach ( Cards::terms( $card ) as $name ) {
 			$rows[] = $all[ $name ] + array(
@@ -344,6 +362,29 @@ final class SettingsPage extends WC_Settings_Page {
 	public function withSwitches( ShopDefaults $switches ): self {
 		$this->switches = $switches;
 		return $this;
+	}
+
+	/**
+	 * This page, saying under Graphics the site keeps how many it keeps now (1.10.0, #297, D-2732). Called only from the
+	 * container's additions (D-208), as `withGraphics()`.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param GraphicCount $count How many graphics no order holds the site keeps.
+	 */
+	public function withCount( GraphicCount $count ): self {
+		$this->count = $count;
+		return $this;
+	}
+
+	/**
+	 * The count, read once a request; null where the page was built without it.
+	 */
+	private function counted(): ?SiteCount {
+		if ( null === $this->counted && null !== $this->count ) {
+			$this->counted = $this->count->now();
+		}
+		return $this->counted;
 	}
 
 	/**
