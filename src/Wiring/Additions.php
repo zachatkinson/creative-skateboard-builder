@@ -89,7 +89,7 @@ final class Additions {
 			self::adds( Service\SavedBuilds::class, static fn( Service\SavedBuilds $saved, Container $c ): object => $saved->withArt( $c->get( Service\ArtPlacing::class ) ) ),
 			// 1.10.0: the free space's test and Info tab line (D-2549), the graphics' tests (#294, D-2731) and the graphics'
 			// name key's (D-2705), built when Site Health runs.
-			self::adds( Health\SiteHealth::class, static fn( Health\SiteHealth $health, Container $c ): object => $health->withSpace( $c->lazy( Health\SpaceHealth::class ) )->withGraphics( $c->lazy( Health\GraphicHealth::class ) )->withNameKey( $c->lazy( Health\NameKeyHealth::class ) ) ),
+			self::adds( Health\SiteHealth::class, static fn( Health\SiteHealth $health, Container $c ): object => $health->withSpace( $c->lazy( Health\SpaceHealth::class ) )->withGraphics( $c->lazy( Health\GraphicHealth::class ) )->withNameKey( $c->lazy( Health\NameKeyHealth::class ), $c->lazy( Health\NameKeyAction::class ) ) ),
 			// 1.10.0: the disk's free space, checked before a graphic is written (D-2493, D-2547).
 			self::adds( Service\GraphicUploads::class, static fn( Service\GraphicUploads $uploads, Container $c ): object => $uploads->withSpace( $c->get( Port\DiskSpace::class ) ) ),
 			self::adds( Abilities\BuildAbility::class, static fn( Abilities\BuildAbility $ability, Container $c ): object => $ability->withLimit( $c->lazy( Service\UserRateLimit::class ) ), Abilities\CheckBuildAbility::class, Abilities\PriceBuildAbility::class ),

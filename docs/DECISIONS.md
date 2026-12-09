@@ -1539,7 +1539,14 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2711 · A graphic's read is held to its sandboxing Content-Security-Policy, at either size · 2026-12-09](#d-2711--a-graphics-read-is-held-to-its-sandboxing-content-security-policy-at-either-size--2026-12-09)
 - [D-2712 · SECURITY.md's 1.10.0 walk names a test for each claim, and its stale lines are corrected · 2026-12-09](#d-2712--securitymds-1100-walk-names-a-test-for-each-claim-and-its-stale-lines-are-corrected--2026-12-09)
 - [D-2713 · A11Y.md's 1.10.0 section and script step 22 are completed, and Site Health's key check gets its own axe case · 2026-12-09](#d-2713--a11ymds-1100-section-and-script-step-22-are-completed-and-site-healths-key-check-gets-its-own-axe-case--2026-12-09)
-- [D-2720 · The landing's last step removes each lane's worktree once its work is on the pushed milestone branch · 2026-12-09](#d-2720--the-landings-last-step-removes-each-lanes-worktree-once-its-work-is-on-the-pushed-milestone-branch--2026-12-09)
+- [D-2714 · An ordered graphic's record keeps its stem before any file is renamed to it · 2026-12-09](#d-2714--an-ordered-graphics-record-keeps-its-stem-before-any-file-is-renamed-to-it--2026-12-09)
+- [D-2715 · A graphic's files are read and deleted by the stem its record keeps, and staff can use the site's key from Site Health · 2026-12-09](#d-2715--a-graphics-files-are-read-and-deleted-by-the-stem-its-record-keeps-and-staff-can-use-the-sites-key-from-site-health--2026-12-09)
+- [D-2716 · Whether the site's key is the folder's is NameKeyHolds' job, apart from GraphicStemsFound · 2026-12-09](#d-2716--whether-the-sites-key-is-the-folders-is-namekeyholds-job-apart-from-graphicstemsfound--2026-12-09)
+- [D-2717 · One home for a throw's log code · 2026-12-09](#d-2717--one-home-for-a-throws-log-code--2026-12-09)
+- [D-2718 · The key's mark keeps its fixed name, and SECURITY.md says what it shows · 2026-12-09](#d-2718--the-keys-mark-keeps-its-fixed-name-and-securitymd-says-what-it-shows--2026-12-09)
+- [D-2719 · A file stored under a key another request then overwrote is found by the stem its record keeps · 2026-12-09](#d-2719--a-file-stored-under-a-key-another-request-then-overwrote-is-found-by-the-stem-its-record-keeps--2026-12-09)
+- [D-2720 · The name key's option, its migration and "Use this site's key" are proven in wp-env, not mutated · 2026-12-09](#d-2720--the-name-keys-option-its-migration-and-use-this-sites-key-are-proven-in-wp-env-not-mutated--2026-12-09)
+- [D-2720 · The name key's option and migration are proven in wp-env, not mutated · 2026-12-09](#d-2720--the-name-keys-option-and-migration-are-proven-in-wp-env-not-mutated--2026-12-09)
 - [D-2721 · After the tag, tools/release-tidy.sh puts the main checkout on main and removes the worktrees the tag holds · 2026-12-09](#d-2721--after-the-tag-toolsrelease-tidysh-puts-the-main-checkout-on-main-and-removes-the-worktrees-the-tag-holds--2026-12-09)
 - [D-2722 · tools/tidy.sh --report lists what has built up, and deletes nothing · 2026-12-09](#d-2722--toolstidysh---report-lists-what-has-built-up-and-deletes-nothing--2026-12-09)
 - [D-2723 · Firefox's scratch homes go when the run ends, their macOS ACLs cleared, and worktree-done.sh clears a worktree's ACLs first · 2026-12-09](#d-2723--firefoxs-scratch-homes-go-when-the-run-ends-their-macos-acls-cleared-and-worktree-donesh-clears-a-worktrees-acls-first--2026-12-09)
@@ -22979,13 +22986,21 @@ This amends D-2102: on nginx a file is found only by its stored name, which is m
 
 **Status:** Accepted.
 
-### D-2720 · The landing's last step removes each lane's worktree once its work is on the pushed milestone branch · 2026-12-09
+### D-2720 · The name key's option, its migration and "Use this site's key" are proven in wp-env, not mutated · 2026-12-09
 
-**Context.** On 9 December the lead removed 27 stale worktrees (about 55 GB), 68 Docker volumes, 88 merged branches and a 44 GB build cache, all built up over milestones 16 to 20. `tools/worktree-done.sh` had existed since 1 December (D-1047), but nothing in the landing ran it, and the landing itself was written down nowhere in one place: `land-i18n.sh`, `focused.sh --landing` and the push lived in separate headers and briefs. Zach approved making the cleanup automatic on 9 December 2026.
+**Context.** The handback's `composer infection:diff` failed at 86 % MSI and 98 % covered MSI. 23 mutants in `GraphicNameKey.php` (lines 79 to 105) and `GraphicNameKeyMigration.php:44` were not covered, since both reach WordPress's options and object cache. Two escaped at `GraphicLeftovers.php:91` (`array_values( array_unique( ... ) )`). The coordinator allows an exclusion only for a class whose every line an integration test runs, named here.
 
-**Decision.** `tools/land-done.sh <milestone branch> <worktree>...` is the landing's last step. It fetches the branch from origin, refuses while the local branch has a commit origin's lacks (the landing isn't pushed yet), then runs `worktree-done.sh --into origin/<branch> --into origin/main` on each worktree: a lane whose commits are all on the pushed branch goes with its branch and its own sites, and one with changes or a commit that never landed is named and kept, the others still going, with exit 1. `docs/STANDARDS.md` (Git) now writes the landing down in order (the lanes' commits, `land-i18n.sh`, `focused.sh --landing`, the push, `land-done.sh`) and says every lane brief tells the lane the lead removes its worktree after landing.
+**Decision.**
 
-**Tests.** `tools/tidy-selftest.sh`, in `composer gates`, with its own bare origin, a second clone that lands and pushes, and a stub for Docker: land-done fetches and removes two landed lanes and a site of one, keeps and names a lane that never landed, refuses while the branch holds an unpushed commit, refuses a branch origin lacks, and removes the lane once the branch is pushed. Red: the self-test before the script, "FAILED: land-done fetches, and removes a lane whose commits are on the pushed branch, with its sites", with every land-done case failing. Break, the unpushed check turned off: "FAILED: land-done refuses while the milestone branch has commits origin lacks".
+Excluded from Infection on D-087's rule, each with the tests that run every line:
+
+- `Support/GraphicNameKey.php`: options, `add_option()` and `update_option()`, and the object cache. `current()` and both branches of `made()` (no option, and a value that is no key) run in `GraphicNamesTest::test_a_key_that_is_missing_or_not_a_key_is_made_by_the_first_upload_and_one_that_is_kept`; the read-back past the cache runs in `…::test_a_key_another_request_stored_in_the_same_instant_is_the_one_files_are_named_by`.
+- `Install/Migrations/GraphicNameKeyMigration.php`: `key()` and `run()` run in `GraphicNamesTest::test_the_key_is_made_by_the_update_and_activation_once_and_kept`.
+- `Health/NameKeyAction.php`: `current_user_can()`, nonces, `wp_die()` and a redirect, as `GraphicReviewActions`. Both refusals and the redirect run in `GraphicNamesTest::test_staff_use_the_sites_key_and_the_sweep_keeps_every_recorded_file`. Its `exit` is gone, since admin-post.php ends the request after the action, its last statement (wp-admin/admin-post.php:82 in WordPress 7.2). What it decides is `Service\NameKeyHolds`', which is mutated.
+
+The sweep's ask is held to a unique list. `Service\RecordStem` (D-2719) is mutated, not excluded.
+
+**Tests.** `GraphicLeftoversTest::test_the_sweep_matches_a_stored_name_to_its_records_stem` now checks the stems asked, each once and as a list. Breaks: without `array_unique`, and without `array_values`, each went red at GraphicLeftoversTest.php:184.
 
 **Status:** Accepted.
 
@@ -23145,6 +23160,7 @@ This amends D-2102: on nginx a file is found only by its stored name, which is m
 - **Races.** Core's `add_option()` writes `INSERT ... ON DUPLICATE KEY UPDATE` (wp-includes/option.php:1140 in WordPress 7.2), so two requests that both find no key in the same instant both write, and the second wins.
   - `made()` reads the key back from the table, past the cache (`alloptions` dropped and `OptionCache::forget()`). A request whose write was overwritten before that read names its files by the winner's key.
   - What is left is a request whose read-back lands before the other's write. Closing that would take SQL on core's options table outside a repository, through a port that 1.9.0's container can't build. That window is microseconds, and only right after the option is lost. So `made()` stays in `Support`.
+- **Amended by D-2719.** The comment in `made()` said each request names its files by the key the table holds. That holds only for a request whose write was overwritten before its read-back, as above. A request whose read-back lands first stores its file under the losing key; from D-2719 its record keeps that file's stem, so the file is still found, served and deleted. Closing the window is not needed.
 - Reporting a missing or changed key, in Site Health and the hourly log, is D-2705's: the folder's fingerprint is what tells files named by an earlier key.
 
 **Tests.** `GraphicNamesTest::test_a_key_that_is_missing_or_not_a_key_is_made_by_the_first_upload_and_one_that_is_kept`, through `GraphicUploads::upload()`, the path a live site takes. `test_a_key_another_request_stored_in_the_same_instant_is_the_one_files_are_named_by` overwrites the row from `add_option_cbuild_graphic_name_key`, as a racing request's upsert would. Red at 0d5b66ba: "made on first need / Failed asserting that null is of type \"string\"" at GraphicNamesTest.php:94, and "Failed asserting that null is identical to 'c3c3…'" at :123. Break: without the cache drop, the race test went red at :123 alone.
@@ -23161,6 +23177,7 @@ This amends D-2102: on nginx a file is found only by its stored name, which is m
 - **The sweep.** Where the key doesn't hold, a stem and a token look alike and none can be matched. So `sweep()` deletes nothing and reads no record. It logs once an hour through the existing logger (`graphic_name_key_changed`, error, no context), and every file stays until the key is put back. Records still expire, and their files go by name as before. The old key's files are not found by name, so they stay too.
 - **Site Health.** `Health\NameKeyHealth` is a class of its own, one job: `cbuild_graphic_name_key`, good where the key holds and critical where it doesn't, with "Put back the cbuild_graphic_name_key option from the backup these files came with." It is built only when Site Health asks for its tests, through `SiteHealth::withNameKey()` and the container's additions, as `SpaceHealth` is, so the boot ceiling of 56 (D-2498) holds. When the Cowork lane's `Health\DirectTests::add()` lands, its registration moves there in the merge (coordinator, 9 Dec). `GraphicHealth.php` is not touched.
 - **Not done here.** No way in wp-admin to accept a new key and drop the old files. A shop that lost the old key for good would have its sweep paused until someone deletes `name-key.txt`. That is an owner call, raised in the handback.
+- **Amended by D-2715.** The owner call is settled: Site Health's critical result offers "Use this site's key" (`manage_woocommerce`, with a nonce), which marks the folder with the site's key. That is safe because each graphic's files are now read and deleted by the stem its record keeps first, whichever key named them.
 
 **Tests.** `GraphicNamesTest::test_a_changed_key_keeps_every_file_the_sweep_cannot_match_and_says_so`: the real folder and sweep, an ordered graphic and an orphan past the retention, the key replaced. It checks both stay over two sweeps, one log line, Site Health critical, and critical again with the key deleted. With the key put back, good, and the orphan alone is swept. Also `GraphicLeftoversTest`'s two key cases, `NameKeyHealthTest`, `GraphicStemTest`'s mark case and `SiteHealthTest`'s list. Red at 714dafb5: `GraphicLeftoversTest.php:215`, "Failed asserting that 1 is identical to 0", and the integration case erred on the missing `GraphicStem::mark()`. Breaks, each red at GraphicNamesTest.php:239 with "Failed asserting that 2 is identical to 0" (both files deleted, the ordered one among them): the sweep's keep switched off, and `keyHolds()` always true.
 
@@ -23287,5 +23304,116 @@ This amends D-2102: on nginx a file is found only by its stored name, which is m
 - The no-js project skips it, as WordPress draws Site Health with its script.
 
 **Tests.** `name-key-health.spec.ts`, "says a changed key is critical, with what to do, passing axe": green on chromium-desktop and fr-ca, skipped on no-js, on lane 2. It is new, so there is no red before. Break: `NameKeyHealth::key()` always good went red at name-key-health.spec.ts:31 (`toBeVisible`), as the result moved to the passed tests.
+
+**Status:** Accepted.
+
+### D-2714 · An ordered graphic's record keeps its stem before any file is renamed to it · 2026-12-09
+
+**Context.** The lane audit of A4's fixes, should-fix 1. `OrderedNames::rename()` (OrderedNames.php:62-66 at 28f78cb8) renamed an ordered graphic's token-named files to its stem, then wrote the stem to the record. `PostGraphics::keep()` (PostGraphics.php:251) ignored `wp_update_post()`'s result. Where the write failed, the files carried a stem no record named, and the day's sweep deletes such a file past the retention, though an order holds it.
+
+**Decision.**
+
+- `GraphicStems::keyed()` splits in two. `stemOf(token)` makes the folder, its rules and its mark, and returns the stem, or null without a key or where the key is not the folder's. `keyed(token, stem)` renames the token-named files to the stem it is given.
+- `GraphicRecordNames::keep()` returns bool: whether the record holds the stem, read back with `get_post_meta()`, since a filter or a failed write can leave the post saved and the meta not.
+- `OrderedNames` asks `stemOf()`, then `keep()`, and renames only where `keep()` returned true. Otherwise the files keep their token's name, which the record does name.
+- Both ports are new in 1.10.0, so changing them breaks nothing 1.9.0 shipped (D-1351).
+
+**Tests.** `GraphicNamesTest::test_a_graphic_whose_record_cannot_keep_its_stem_is_not_renamed_and_the_sweep_keeps_it` refuses the stem's meta through `update_post_metadata` and `add_post_metadata`. It checks that the file keeps its token's name, that no stem-named file exists, that the record keeps no stem, and that the sweep keeps the file when it is 400 days old. `OrderedNamesTest::test_nothing_is_renamed_where_the_record_cannot_keep_the_stem` covers the order of the calls in the unit suite. Red: "the file keeps its token's name / Failed asserting that file \".../2446251ffac8bad5be1ee9aa4d2c4e2e.png\" exists." at GraphicNamesTest.php:351. Break: renaming before keeping went red at :351, and in the unit suite at OrderedNamesTest.php:38. Not covered: a rename that fails partway, which leaves a file under its token's name; that name is still read and swept by its record (D-2700).
+
+**Status:** Accepted.
+
+### D-2715 · A graphic's files are read and deleted by the stem its record keeps, and staff can use the site's key from Site Health · 2026-12-09
+
+**Context.** The lane audit of A4's fixes, should-fixes 2 and 3. `GraphicFolder::names()` tried the stem under the site's current key, then the token. Once the key changed, as after a restore from another site, a graphic deleted under the new key left its old-key file behind, and one uploaded under a key later put back could not be found. D-2705 left an owner call: there was no way in wp-admin to accept a new key. The coordinator decided that the record's stem is the source of truth.
+
+**Decision.**
+
+- A graphic's files are found in this order: the stem its record keeps (`_cbuild_graphic_stem`, D-2706), then the stem under the site's key, then the token. `GraphicPosts::stemOf(token)` reads the record's stem; `phpstan.neon` allows `get_post_meta()` there, with the reason. This applies to `GraphicFolder::at()`, `delete()`, `prints()`, and `path()` for a new file of a recorded graphic, such as a print or display copy, so all of a graphic's files share one stem.
+- New uploads still take the current key and write their stem with the record.
+- The network deletions file (`NetworkFile`) also deletes by the record's stem.
+- This settles D-2705's owner call. The critical Site Health result offers "Use this site's key": a form posting to admin-post.php with a nonce, handled by a new `Health\NameKeyAction` that needs `manage_woocommerce` and the nonce, refuses either with 403, marks the folder through `NameKeyHolds::adopted()`, and sends staff back to Site Health. The sweep then starts again. It keeps every file a record names, under any key, and deletes only files no record names. `SiteHealth::withNameKey()` takes the action's lazy closure beside the test's, so nothing new is built at boot (D-2498).
+- The check's words now say that graphics are still found, and that only the clean-up waits.
+
+**Tests.** In `GraphicNamesTest`:
+
+- `test_a_graphic_stored_under_another_key_is_erased_with_its_files`. Red: "its file goes with it / Failed asserting that file ... does not exist." at :368.
+- `test_a_graphic_uploaded_under_another_key_is_found_once_the_key_is_put_back`. Red: "Failed asserting that null is identical to '...6bd6f3aa...png'" at :384.
+- `test_staff_use_the_sites_key_and_the_sweep_keeps_every_recorded_file`: a customer and a stale nonce are refused and leave the mark alone; the action is hooked; after it, the check is good and the sweep deletes the orphan alone, keeping the old-key, token-named and new-key files. Red: "Undefined constant NameKeyHealth::ADOPT" at :410.
+
+`NameKeyHealthTest` holds the form's markup. `name-key-health.spec.ts` reaches the button by Tab and presses Enter, and the check is no longer critical.
+
+Breaks:
+
+- `names()` without the record's stem: red at :368.
+- `path()` without it: red at :386.
+- The capability check removed: red at :412 ("a customer").
+- The nonce check removed: red at :414.
+- The form removed: the spec went red at name-key-health.spec.ts:66.
+
+Not covered: a site that changes key twice; each record still keeps its own stem, so that is checked by reading.
+
+**Status:** Accepted.
+
+### D-2716 · Whether the site's key is the folder's is NameKeyHolds' job, apart from GraphicStemsFound · 2026-12-09
+
+**Context.** The lane audit of A4's fixes, should-fix 5. `GraphicStemsFound` both found the names records hold and said whether the key holds, which is two jobs.
+
+**Decision.** `Service\NameKeyHolds` holds `of(GraphicFiles)`, moved from `GraphicStemsFound::keyHolds()`, and `adopted(GraphicFiles)` for D-2715. Each asks through a private helper typed to `GraphicStems`, since 1.9.0's `GraphicFiles` gains no member (D-1351). `GraphicLeftovers` and `NameKeyHealth` call it.
+
+**Tests.** `NameKeyHoldsTest`, which takes over the keyHolds test from `GraphicStemsFoundTest` and adds `test_the_sites_key_is_used_by_the_folder_that_can_and_by_no_other`. Red: "Class ...\\NameKeyHolds not found" at NameKeyHoldsTest.php:33. Break: `adopted()` without its port check went red with a TypeError at :33.
+
+**Status:** Accepted.
+
+### D-2717 · One home for a throw's log code · 2026-12-09
+
+**Context.** The lane audit of A4's fixes, should-fix 4. `EditorSave.php:63` repeated `WpGraphicImages.php:105`'s `'threw_' . basename( str_replace( '\\', '/', ... ) )`.
+
+**Decision.** `Support\ThrownCode::of(Throwable)` gives `threw_` plus the short name of the class thrown, never the message. `EditorSave` and `WpGraphicImages` both call it.
+
+**Tests.** `ThrownCodeTest::test_the_code_is_the_short_name_of_the_class_thrown_and_never_the_message`, plus `GraphicRouteTest`'s and `LayerRenditionsTest`'s existing log lines through both callers. Red: "Class ...\\ThrownCode not found" at ThrownCodeTest.php:23. Break: the namespace kept went red at :25.
+
+**Status:** Accepted.
+
+### D-2718 · The key's mark keeps its fixed name, and SECURITY.md says what it shows · 2026-12-09
+
+**Context.** The lane audit of A4's fixes, minors 7 and 8. SECURITY.md:182 said only that the mark sits behind the folder's rules. On nginx, which ignores those rules, anyone can fetch it. Lines 158 and 230 cited "A01's tests", or nothing.
+
+**Decision.**
+
+- SECURITY.md says the mark is the key's HMAC-SHA256 of a fixed word. Reading it does not reveal the key, and on a server that ignores the folder's rules, fetching it shows only that the folder has a key.
+- A less guessable name would need a stored name of its own, so the name stays.
+- Line 158 names `GraphicReviewTest::test_the_print_file_goes_to_staff_who_may_edit_the_order_alone_with_its_lines_own_nonce`.
+- Line 230 is marked as checked by reading.
+- Minor 9, using `GraphicToken::ROUTE` in GraphicRoute.php:120 and PlacementRoute.php:81, is not taken. D-2287 keeps those paths literal because `tools/api-surface.php` reads the public routes from the literal, and `PrivateAnswersTest` already holds each to `GraphicToken::ROUTE`.
+
+**Tests.** `GraphicStemTest::test_the_folders_mark_is_the_keys_hmac_of_a_fixed_word_and_names_no_file` (existing). Gate 31 checks the cited names. Docs alone, otherwise.
+
+**Status:** Accepted.
+
+### D-2719 · A file stored under a key another request then overwrote is found by the stem its record keeps · 2026-12-09
+
+**Context.** The lane audit of A4's fixes, minor 6. `GraphicNameKey::made()` (lines 96-105) can still lose a race. A request whose read-back lands before another request's write stores its file under a key the table then no longer holds. The audit asked for an INSERT IGNORE in a repository, or else for D-2704's overclaim to be corrected. The coordinator ruled the INSERT IGNORE out: with the record's stem the source of truth (D-2715), a lost race leaves one file under an overwritten key, which its record's stem still finds. That held only once the record keeps the stem the file was stored under. The upload writes the file (`GraphicUploads.php:200`) before the record, and the record made its stem by calling `made()` again (`PostGraphics::stemMeta()`). So where the key changed in between, the record named the winner's stem, the file carried the loser's, and the file could not be found (the red run below).
+
+**Decision.**
+
+- After `GraphicStore::add()`, the upload calls `Service\RecordStem::of()` with where its file was stored. Where the file's stem is neither its token nor the stem under the site's key now (`GraphicStems::stemOf()`, which reads the autoloaded option, since deptrac keeps Service off Support), the record is given the file's stem through `GraphicRecordNames::keep()`. Every upload outside a lost race asks nothing of the record, so the upload's queries are unchanged.
+- `PostGraphics::keep()` writes nothing where the record already keeps the stem.
+- No INSERT IGNORE and no entry in gate 22's list. `made()`'s comment and D-2704 now say what the race can do: name one file under a key that is then overwritten, a file its record's stem still finds, serves and deletes. If the losing key was the first file's, the folder's mark is that key's, Site Health says the key changed, and "Use this site's key" (D-2715) settles it.
+
+**Tests.** `GraphicNamesTest::test_a_file_stored_under_a_key_another_request_then_overwrote_is_still_read`: the key is overwritten while the image editor saves the upload, between the file's write and the record's. The file is then found, served and deleted with its graphic. Red: "found by the stem its record keeps / Failed asserting that null is identical to '.../41323c72...png'" at GraphicNamesTest.php:411. `RecordStemTest` holds which records are asked. Breaks: the upload without `RecordStem::of()` went red at :411; without the key's skip, and without the token's, each went red at RecordStemTest.php:39, and the port check negated went red with a TypeError at :48. Not covered: two real requests interleaved; the test orders the two writes in one.
+
+**Status:** Accepted.
+
+### D-2720 · The name key's option and migration are proven in wp-env, not mutated · 2026-12-09
+
+**Context.** The handback's `composer infection:diff` failed at 86 % MSI and 98 % covered MSI. 23 mutants in `GraphicNameKey.php` (lines 79 to 105) and `GraphicNameKeyMigration.php:44` were not covered, since both reach WordPress's options and object cache. Two escaped at `GraphicLeftovers.php:91` (`array_values( array_unique( ... ) )`).
+
+**Decision.**
+
+- `Support/GraphicNameKey.php` and `Install/Migrations/GraphicNameKeyMigration.php` are excluded from Infection on D-087's rule, as `OptionCache` is; `GraphicNamesTest` proves both.
+- `Health/NameKeyAction.php` is excluded as `GraphicReviewActions` is.
+- The sweep's ask is held to a unique list.
+
+**Tests.** `GraphicLeftoversTest::test_the_sweep_matches_a_stored_name_to_its_records_stem` now checks the stems asked, each once and as a list. Breaks: without `array_unique`, and without `array_values`, each went red at GraphicLeftoversTest.php:184.
 
 **Status:** Accepted.

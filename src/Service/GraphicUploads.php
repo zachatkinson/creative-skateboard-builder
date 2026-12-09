@@ -228,6 +228,8 @@ final class GraphicUploads {
 		$graphic = new Graphic( $token, $owner, $type, $saved->width, $saved->height, $bytes, $this->clock->now(), 0 );
 		try {
 			$this->store->add( $graphic );
+			// The stem its file was stored under, where the key changed since (D-2719).
+			RecordStem::of( $this->store, $this->files, $token, $to );
 		} catch ( GraphicNotKept ) {
 			$this->logger->hourly( 'graphic_not_recorded', Logger::ERROR, 'A shopper\'s graphic was refused: its record could not be kept.', array( 'type' => $type->value ) );
 			$this->forget( $names );

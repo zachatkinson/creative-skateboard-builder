@@ -56,7 +56,8 @@ final class NameKeyHealthTest extends TestCase {
 		$result                  = $this->health()->key();
 		self::assertSame( array( 'critical', 'red' ), array( $result['status'], $result['badge']['color'] ) );
 		self::assertSame( 'The key shoppers\' graphics are named by is missing or has changed', $result['label'] );
-		self::assertSame( '<p>Files of shoppers&#039; graphics stored before the change can&#039;t be read, so an order&#039;s print file can&#039;t be made from them, and the clean-up keeps every file it can&#039;t match to a graphic.</p>', $result['description'] );
-		self::assertSame( '<p>Put back the cbuild_graphic_name_key option from the backup these files came with.</p>', $result['actions'] );
+		self::assertSame( '<p>Each shopper&#039;s graphic is still found by the name its record keeps, but the clean-up keeps every file in the folder until the key is the folder&#039;s again.</p>', $result['description'] );
+		// D-2715: "Use this site's key", a form after the paragraph, posted with its nonce to admin-post.php.
+		self::assertSame( '<p>Put back the cbuild_graphic_name_key option from the backup these files came with. If there is none, use this site&#039;s key, and the clean-up starts again.</p><form method="post" action="' . admin_url( 'admin-post.php' ) . '"><input type="hidden" name="action" value="cbuild_graphic_name_key"><input type="hidden" name="_wpnonce" value="' . wp_create_nonce( 'cbuild_graphic_name_key' ) . '"><button type="submit" class="button">Use this site&#039;s key</button></form>', $result['actions'] );
 	}
 }

@@ -59,8 +59,12 @@ add_action(
 			return;
 		}
 		$folder = $uploads['basedir'] . '/creative-skateboard-builder/graphics/';
-		// By its token, as before 1.10.0, and by its stem under the site's key, as from 1.10.0.
-		$names = array( $post->post_name );
+		// By its token, as before 1.10.0, by the stem its record keeps, and by its stem under the site's key (D-2715).
+		$names  = array( $post->post_name );
+		$stored = get_post_meta( $post->ID, '_cbuild_graphic_stem', true );
+		if ( is_string( $stored ) && 1 === preg_match( '/\A[0-9a-f]{32}\z/', $stored ) ) {
+			$names[] = $stored;
+		}
 		$key   = get_option( 'cbuild_graphic_name_key' );
 		if ( is_string( $key ) && 1 === preg_match( '/\A[0-9a-f]{64}\z/', $key ) ) {
 			$names[] = substr( hash_hmac( 'sha256', $post->post_name, $key ), 0, 32 );

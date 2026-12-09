@@ -89,7 +89,9 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 		if ( null !== $key && ! is_file( $folder . '/' . GraphicNameKey::MARK ) && ! $disk->put_contents( $folder . '/' . GraphicNameKey::MARK, GraphicStem::mark( $key ), 0644 ) ) {
 			return null;
 		}
-		return $folder . '/' . self::stored( $file, $key );
+		// Under the stem its record keeps, where it keeps one, so a graphic's files share a name whatever the key since
+		// (D-2715); else under the site's key.
+		return $folder . '/' . ( self::recorded( $file ) ?? self::stored( $file, $key ) );
 	}
 
 	/**
@@ -202,8 +204,9 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 			return array();
 		}
 		$names = array();
-		// Under the stem, or the token where the graphic was uploaded before 1.10.0 (D-2700); named by the token either way.
-		foreach ( array_unique( array( $this->stem( $token ) ?? $token, $token ) ) as $prefix ) {
+		// Under the stem its record keeps, the site's key's, or the token where the graphic was uploaded before 1.10.0
+		// (D-2700, D-2715); named by the token either way.
+		foreach ( array_unique( array( GraphicPosts::stemOf( $token ) ?? $token, $this->stem( $token ) ?? $token, $token ) ) as $prefix ) {
 			// The prefix is a token's length in hexadecimal characters, so the pattern has nothing glob() reads but its own `*`.
 			$found = glob( $folder . '/' . $prefix . '.print.*' );
 			foreach ( array_map( 'basename', false === $found ? array() : $found ) as $name ) {
@@ -240,25 +243,47 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 	 *
 	 * @param string $token The graphic's token.
 	 */
-	public function keyed( string $token ): ?string {
+	public function stemOf( string $token ): ?string {
 		// The folder made, with its rules, its key and the key's mark, as for any file stored now.
 		$mark = GraphicToken::is( $token ) ? $this->path( GraphicNameKey::MARK ) : null;
-		$key  = GraphicNameKey::current();
-		if ( null === $mark || null === $key || ! $this->keyHolds() ) {
-			return null;
+		return null === $mark || ! $this->keyHolds() ? null : $this->stem( $token );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param string $token The graphic's token.
+	 * @param string $stem  The stem its record keeps.
+	 */
+	public function keyed( string $token, string $stem ): void {
+		$folder = self::folder();
+		if ( null === $folder || ! GraphicToken::is( $token ) || ! GraphicToken::is( $stem ) ) {
+			return;
 		}
-		$folder = dirname( $mark );
-		$disk   = LocalDisk::open();
+		$disk = LocalDisk::open();
 		// The token is 32 hexadecimal characters, so the pattern has nothing glob() reads but its own `*`.
 		$found = glob( $folder . '/' . $token . '*' );
 		foreach ( array_map( 'basename', false === $found ? array() : $found ) as $name ) {
-			$to = GraphicStem::name( $name, $key );
-			if ( GraphicToken::ofFile( $name ) === $token && $to !== $name && ! is_file( $folder . '/' . $to ) ) {
+			$to = $stem . substr( $name, strlen( $token ) );
+			if ( GraphicToken::ofFile( $name ) === $token && ! is_file( $folder . '/' . $to ) ) {
 				$disk->move( $folder . '/' . $name, $folder . '/' . $to );
 			}
 		}
-		return GraphicStem::of( $token, $key );
 	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.10.0
+	 */
+	public function adopt(): bool {
+		$mark = $this->path( GraphicNameKey::MARK );
+		$key  = GraphicNameKey::current();
+		return null !== $mark && null !== $key && LocalDisk::open()->put_contents( $mark, GraphicStem::mark( $key ), 0644 );
+	}
+
 
 	/**
 	 * The stem a token's files are stored under, or null where the site has no key.
@@ -306,7 +331,19 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 	 * @return list<string>
 	 */
 	private static function names( string $file ): array {
-		return array_values( array_unique( array( self::stored( $file, GraphicNameKey::current() ), $file ) ) );
+		$recorded = self::recorded( $file );
+		return array_values( array_unique( null === $recorded ? array( self::stored( $file, GraphicNameKey::current() ), $file ) : array( $recorded, self::stored( $file, GraphicNameKey::current() ), $file ) ) );
+	}
+
+	/**
+	 * The name a graphic's file has under the stem its record keeps, or null where it keeps none (D-2715).
+	 *
+	 * @param string $file The file's name, by its token.
+	 */
+	private static function recorded( string $file ): ?string {
+		$token = GraphicToken::ofFile( $file );
+		$stem  = null === $token ? null : GraphicPosts::stemOf( $token );
+		return null === $stem ? null : $stem . substr( $file, strlen( (string) $token ) );
 	}
 
 	/**

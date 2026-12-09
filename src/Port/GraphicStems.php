@@ -32,13 +32,31 @@ interface GraphicStems {
 	public function keyHolds(): bool;
 
 	/**
-	 * A graphic's files named by its token, as before 1.10.0, renamed to its stem, and the stem, or null where the site
-	 * has no key or the key is not the folder's: an order takes the graphic (A4's lane audit, F5, D-2707). A file whose
-	 * stem name is taken keeps its name.
+	 * The stem a graphic's files are renamed to as an order takes it, the folder made with its rules and its key's mark,
+	 * or null where the site has no key or the key is not the folder's (A4's lane audit, F5, D-2707). The record keeps
+	 * it before any file takes it (the lane audit of A4's fixes, should-fix 1, D-2714).
 	 *
 	 * @since 1.10.0
 	 *
 	 * @param string $token The graphic's token.
 	 */
-	public function keyed( string $token ): ?string;
+	public function stemOf( string $token ): ?string;
+
+	/**
+	 * A graphic's files named by its token, as before 1.10.0, renamed to the stem its record keeps. A file whose stem
+	 * name is taken keeps its name (D-2707, D-2714).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param string $token The graphic's token.
+	 * @param string $stem  The stem its record keeps.
+	 */
+	public function keyed( string $token, string $stem ): void;
+
+	/**
+	 * Mark the folder with the site's key, as staff choose to use it from Site Health: whether it was marked (D-2715).
+	 *
+	 * @since 1.10.0
+	 */
+	public function adopt(): bool;
 }

@@ -9,9 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
-use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicRecordNames;
-use CreativeBranding\SkateboardBuilder\Port\GraphicStems;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -57,26 +55,5 @@ final class GraphicStemsFound {
 	 */
 	private static function stemmed( GraphicRecordNames $records, array $prefixes ): array {
 		return $records->stemmed( $prefixes );
-	}
-
-	/**
-	 * Whether the site's key is the one the folder's files were stored under: true where the folder can't tell, as a
-	 * port of 1.9.0's (A4's lane audit, F2, D-2705).
-	 *
-	 * @since 1.10.0
-	 *
-	 * @param GraphicFiles $files The graphics' folder.
-	 */
-	public static function keyHolds( GraphicFiles $files ): bool {
-		return ! $files instanceof GraphicStems || self::held( $files );
-	}
-
-	/**
-	 * Whether the folder says its key holds, asked through the port that has it (D-1351).
-	 *
-	 * @param GraphicStems $stems The folder.
-	 */
-	private static function held( GraphicStems $stems ): bool {
-		return $stems->keyHolds();
 	}
 }

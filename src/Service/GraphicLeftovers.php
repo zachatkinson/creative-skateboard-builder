@@ -72,7 +72,7 @@ final class GraphicLeftovers {
 	public function sweep( int $before ): int {
 		// Under a key other than the folder's files', a stem and a token look alike and neither can be matched to a
 		// record, so every file stays until the key is put back (A4's lane audit, F2, D-2705).
-		if ( ! GraphicStemsFound::keyHolds( $this->files ) ) {
+		if ( ! NameKeyHolds::of( $this->files ) ) {
 			$this->logger->hourly( 'graphic_name_key_changed', Logger::ERROR, 'The key shoppers\' graphics are named by is missing or not the one their files were stored under, so those files cannot be read and none is deleted as a leftover. Put back the cbuild_graphic_name_key option from the backup the files came with.' );
 			return 0;
 		}

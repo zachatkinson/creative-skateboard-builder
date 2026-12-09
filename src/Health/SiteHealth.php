@@ -133,16 +133,25 @@ final class SiteHealth implements Hookable {
 	private ?Closure $nameKey = null;
 
 	/**
+	 * Its "Use this site's key", built only when the form is posted (D-2715).
+	 *
+	 * @var (Closure(): NameKeyAction)|null
+	 */
+	private ?Closure $nameKeyAction = null;
+
+	/**
 	 * A copy that adds the test of the key shoppers' graphics are named by, from 1.10.0 (A4's lane audit, F2 and F3,
 	 * D-2705). Called only from the container's additions (D-208).
 	 *
 	 * @since 1.10.0
 	 *
 	 * @param Closure(): NameKeyHealth $nameKey Builds the test, when Site Health runs.
+	 * @param Closure(): NameKeyAction $action  Builds its "Use this site's key", when the form is posted (D-2715).
 	 */
-	public function withNameKey( Closure $nameKey ): self {
-		$copy          = clone $this;
-		$copy->nameKey = $nameKey;
+	public function withNameKey( Closure $nameKey, Closure $action ): self {
+		$copy                = clone $this;
+		$copy->nameKey       = $nameKey;
+		$copy->nameKeyAction = $action;
 		return $copy;
 	}
 
@@ -168,6 +177,10 @@ final class SiteHealth implements Hookable {
 		$nameKey = $this->nameKey;
 		if ( null !== $nameKey ) {
 			add_filter( 'site_status_tests', static fn( mixed $tests ): mixed => $nameKey()->tests( $tests ) );
+		}
+		$nameKeyAction = $this->nameKeyAction;
+		if ( null !== $nameKeyAction ) {
+			add_action( 'admin_post_' . NameKeyAction::ADOPT, static fn() => $nameKeyAction()->adopt() );
 		}
 	}
 

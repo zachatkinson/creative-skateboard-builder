@@ -11,7 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Health;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
-use CreativeBranding\SkateboardBuilder\Service\GraphicStemsFound;
+use CreativeBranding\SkateboardBuilder\Service\NameKeyHolds;
 use CreativeBranding\SkateboardBuilder\Service\Health;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -73,15 +73,31 @@ final class NameKeyHealth {
 	 * @return array{label: string, status: string, badge: array{label: string, color: string}, description: string, actions: string, test: string}
 	 */
 	public function key(): array {
-		if ( GraphicStemsFound::keyHolds( ( $this->files )() ) ) {
+		if ( NameKeyHolds::of( ( $this->files )() ) ) {
 			return HealthResult::of( self::TEST, Health::GOOD, __( 'Shoppers\' graphics are named by the site\'s key', 'creative-skateboard-builder' ), __( 'The files of shoppers\' graphics are stored under names made with this site\'s own key, the one they were stored with.', 'creative-skateboard-builder' ), '' );
 		}
-		return HealthResult::of(
+		$result = HealthResult::of(
 			self::TEST,
 			Health::CRITICAL,
 			__( 'The key shoppers\' graphics are named by is missing or has changed', 'creative-skateboard-builder' ),
-			__( 'Files of shoppers\' graphics stored before the change can\'t be read, so an order\'s print file can\'t be made from them, and the clean-up keeps every file it can\'t match to a graphic.', 'creative-skateboard-builder' ),
-			esc_html__( 'Put back the cbuild_graphic_name_key option from the backup these files came with.', 'creative-skateboard-builder' )
+			__( 'Each shopper\'s graphic is still found by the name its record keeps, but the clean-up keeps every file in the folder until the key is the folder\'s again.', 'creative-skateboard-builder' ),
+			esc_html__( 'Put back the cbuild_graphic_name_key option from the backup these files came with. If there is none, use this site\'s key, and the clean-up starts again.', 'creative-skateboard-builder' )
+		);
+		// The form after the actions' paragraph, which can't hold it (D-2715).
+		$result['actions'] .= self::form();
+		return $result;
+	}
+
+	/**
+	 * "Use this site's key", a form that posts to admin-post.php with its nonce (D-2715).
+	 */
+	private static function form(): string {
+		return sprintf(
+			'<form method="post" action="%1$s"><input type="hidden" name="action" value="%2$s"><input type="hidden" name="_wpnonce" value="%3$s"><button type="submit" class="button">%4$s</button></form>',
+			esc_url( admin_url( 'admin-post.php' ) ),
+			esc_attr( NameKeyAction::ADOPT ),
+			esc_attr( wp_create_nonce( NameKeyAction::ADOPT ) ),
+			esc_html__( 'Use this site\'s key', 'creative-skateboard-builder' )
 		);
 	}
 }

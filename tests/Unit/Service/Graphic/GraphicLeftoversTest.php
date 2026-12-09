@@ -181,6 +181,7 @@ final class GraphicLeftoversTest extends TestCase {
 		self::assertArrayHasKey( $stem . '.print.7.png', $this->graphics->files, 'and its print file' );
 		self::assertCount( 4, $this->graphics->files );
 		self::assertSame( 1, $this->graphics->stemQueries, 'one ask for the names no record has as its token (D-2706)' );
+		self::assertSame( array( $stem, $gone ), $this->graphics->stemsAsked, 'each stem once, as a list, however many files share it' );
 	}
 
 	public function test_the_sweep_reads_no_record_where_every_file_is_named_by_a_records_token(): void {

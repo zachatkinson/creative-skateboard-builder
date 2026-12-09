@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Support\ThrownCode;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use Throwable;
 use WP_Image_Editor;
@@ -60,7 +61,7 @@ final class EditorSave {
 			$step  = 'save';
 			$saved = $editor->save( $path, $mime );
 		} catch ( Throwable $failure ) {
-			return array( $step, 'threw_' . basename( str_replace( '\\', '/', $failure::class ) ), $failure->getMessage() );
+			return array( $step, ThrownCode::of( $failure ), $failure->getMessage() );
 		} finally {
 			remove_filter( 'image_editor_output_format', $aside, PHP_INT_MAX );
 			remove_filter( 'wp_editor_set_quality', $fixed, PHP_INT_MAX );

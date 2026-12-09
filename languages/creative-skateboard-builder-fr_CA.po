@@ -8130,9 +8130,21 @@ msgid "The key shoppers' graphics are named by is missing or has changed"
 msgstr "La clé qui nomme les images des clients manque ou a changé"
 
 #: src/Health/NameKeyHealth.php
-msgid "Files of shoppers' graphics stored before the change can't be read, so an order's print file can't be made from them, and the clean-up keeps every file it can't match to a graphic."
-msgstr "Les fichiers d’images des clients enregistrés avant le changement ne peuvent pas être lus : le fichier d’impression d’une commande ne peut donc pas en être fait, et le nettoyage garde chaque fichier qu’il ne peut associer à aucune image."
+msgid "Each shopper's graphic is still found by the name its record keeps, but the clean-up keeps every file in the folder until the key is the folder's again."
+msgstr "Chaque image de client est encore trouvée par le nom que garde son enregistrement, mais le nettoyage garde chaque fichier du dossier jusqu’à ce que la clé soit de nouveau celle du dossier."
 
 #: src/Health/NameKeyHealth.php
-msgid "Put back the cbuild_graphic_name_key option from the backup these files came with."
-msgstr "Remettez l’option cbuild_graphic_name_key à partir de la sauvegarde d’où viennent ces fichiers."
+msgid "Put back the cbuild_graphic_name_key option from the backup these files came with. If there is none, use this site's key, and the clean-up starts again."
+msgstr "Remettez l’option cbuild_graphic_name_key à partir de la sauvegarde d’où viennent ces fichiers. S’il n’y en a pas, utilisez la clé de ce site, et le nettoyage reprend."
+
+#: src/Health/NameKeyHealth.php
+msgid "Sorry, you are not allowed to change the key shoppers' graphics are named by."
+msgstr "Désolé, vous n’avez pas le droit de changer la clé qui nomme les images des clients."
+
+#: src/Health/NameKeyHealth.php
+msgid "This form has expired. Go back to Site Health and try again."
+msgstr "Ce formulaire a expiré. Revenez à Santé du site et réessayez."
+
+#: src/Health/NameKeyHealth.php
+msgid "Use this site's key"
+msgstr "Utiliser la clé de ce site"

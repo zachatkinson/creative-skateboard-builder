@@ -51,6 +51,30 @@ final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, Graphi
 	public bool $keyHeld = true;
 
 	/**
+	 * The stems the records were last asked for, as asked.
+	 *
+	 * @var array<array-key, string>
+	 */
+	public array $stemsAsked = array();
+
+	/**
+	 * Whether a record keeps the stem it is given (D-2714).
+	 */
+	public bool $keeps = true;
+
+	/**
+	 * The files renamed to a stem as an order took them, by token (D-2714).
+	 *
+	 * @var array<string, string>
+	 */
+	public array $renamed = array();
+
+	/**
+	 * How many times staff used the site's key (D-2715).
+	 */
+	public int $adopts = 0;
+
+	/**
 	 * The site's key that stored names are made with, or null for none (D-2700).
 	 */
 	public ?string $nameKey = 'abababababababababababababababababababababababababababababababab';
@@ -291,7 +315,8 @@ final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, Graphi
 
 	public function stemmed( array $stems ): array {
 		++$this->stemQueries;
-		$found = array();
+		$this->stemsAsked = $stems;
+		$found            = array();
 		foreach ( array_keys( $this->records ) as $token ) {
 			$stem = $this->stem( (string) $token );
 			if ( null !== $stem && in_array( $stem, $stems, true ) ) {
@@ -301,12 +326,26 @@ final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, Graphi
 		return $found;
 	}
 
-	public function keep( string $token, string $stem ): void {
+	public function keep( string $token, string $stem ): bool {
+		if ( ! $this->keeps ) {
+			return false;
+		}
 		$this->kept[ $token ] = $stem;
+		return true;
 	}
 
-	public function keyed( string $token ): ?string {
+	public function stemOf( string $token ): ?string {
 		return $this->keyHeld ? $this->stem( $token ) : null;
+	}
+
+	public function keyed( string $token, string $stem ): void {
+		$this->renamed[ $token ] = $stem;
+	}
+
+	public function adopt(): bool {
+		++$this->adopts;
+		$this->keyHeld = true;
+		return true;
 	}
 
 	public function keyHolds(): bool {

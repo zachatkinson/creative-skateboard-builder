@@ -249,6 +249,8 @@ parameters:
                 - src/Adapter/PostSpecTables.php
                 - src/Adapter/PostGraphics.php
                 - src/Adapter/PostGraphicHolds.php
+                # The stem a graphic's record keeps, which its files are read and deleted by first (D-2715).
+                - src/Adapter/GraphicPosts.php
         -
             function:
                 - 'update_post_meta()'

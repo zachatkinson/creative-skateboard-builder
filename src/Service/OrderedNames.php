@@ -60,9 +60,12 @@ final class OrderedNames {
 	 * @param string             $token   The graphic's token.
 	 */
 	private static function rename( GraphicStems $stems, GraphicRecordNames $records, string $token ): void {
-		$stem = $stems->keyed( $token );
-		if ( null !== $stem ) {
-			$records->keep( $token, $stem );
+		$stem = $stems->stemOf( $token );
+		// The record first: a file renamed to a stem no record names is one the day's sweep deletes, though an order holds
+		// it. Where the record can't keep it, the file keeps its token's name, which the record does name (the lane audit
+		// of A4's fixes, should-fix 1, D-2714).
+		if ( null !== $stem && $records->keep( $token, $stem ) ) {
+			$stems->keyed( $token, $stem );
 		}
 	}
 }

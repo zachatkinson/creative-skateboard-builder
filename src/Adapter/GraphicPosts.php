@@ -87,4 +87,24 @@ final class GraphicPosts {
 			)
 		);
 	}
+
+	/**
+	 * The stem a graphic's record keeps, or null where it keeps none (1.9.0's, D-2706) or there is no record. A graphic's
+	 * files are read and deleted by it first, so a changed key neither hides nor strands them (the lane audit of A4's
+	 * fixes, should-fixes 2 and 3, D-2715).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param string $token The graphic's token.
+	 */
+	public static function stemOf( string $token ): ?string {
+		$posts = self::found(
+			array(
+				'name'                   => $token,
+				'update_post_meta_cache' => true,
+			)
+		);
+		$stem  = array() === $posts ? null : get_post_meta( $posts[0]->ID, GraphicNameKey::STEM, true );
+		return is_string( $stem ) && 1 === preg_match( '/\A' . GraphicKeys::TOKEN . '\z/', $stem ) ? $stem : null;
+	}
 }

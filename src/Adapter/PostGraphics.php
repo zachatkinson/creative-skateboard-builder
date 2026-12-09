@@ -245,9 +245,16 @@ final class PostGraphics implements GraphicStore, GraphicRecordNames {
 	 * @param string $token The graphic's token.
 	 * @param string $stem  The stem its files are stored under.
 	 */
-	public function keep( string $token, string $stem ): void {
+	public function keep( string $token, string $stem ): bool {
+		$kept = false;
 		foreach ( GraphicPosts::found( array( 'name' => $token ) ) as $post ) {
-			// As add() writes it: through the post's own meta input, which expects slashed data.
+			// A record that keeps it already is not written again: a new graphic's, nearly always (D-2719).
+			if ( get_post_meta( $post->ID, GraphicNameKey::STEM, true ) === $stem ) {
+				$kept = true;
+				continue;
+			}
+			// As add() writes it: through the post's own meta input, which expects slashed data. Read back, as a filter or
+			// a failed write leaves the post saved and the meta not (D-2714).
 			wp_update_post(
 				wp_slash(
 					array(
@@ -256,8 +263,11 @@ final class PostGraphics implements GraphicStore, GraphicRecordNames {
 					)
 				)
 			);
+			$kept = get_post_meta( $post->ID, GraphicNameKey::STEM, true ) === $stem;
 		}
+		return $kept;
 	}
+
 
 	/**
 	 * {@inheritDoc}

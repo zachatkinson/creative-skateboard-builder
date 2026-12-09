@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service\Graphic;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
-use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Service\GraphicStemsFound;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
@@ -51,12 +50,5 @@ final class GraphicStemsFoundTest extends TestCase {
 		$names = array( str_repeat( 'c3', 16 ) );
 		self::assertSame( $names, GraphicStemsFound::of( $this->createStub( GraphicStore::class ), $names ) );
 		self::assertSame( 0, $this->graphics->stemQueries );
-	}
-
-	public function test_the_key_holds_where_the_folder_cant_say_and_as_the_folder_says(): void {
-		self::assertTrue( GraphicStemsFound::keyHolds( $this->createStub( GraphicFiles::class ) ), 'a folder of 1.9.0\'s' );
-		self::assertTrue( GraphicStemsFound::keyHolds( $this->graphics ) );
-		$this->graphics->keyHeld = false;
-		self::assertFalse( GraphicStemsFound::keyHolds( $this->graphics ) );
 	}
 }

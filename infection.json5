@@ -381,6 +381,15 @@
 			"Support/KitType.php",
 			"Support/LocalDisk.php",
 			"Support/NotOffered.php",
+			// The graphics' name key in WordPress's options, made and read back past the object cache (1.10.0, D-2704), and its
+			// migration's run of it: GraphicNamesTest proves both in wp-env; the stem it keys is Domain\Graphic\GraphicStem's,
+			// mutated (the lane audit of A4's fixes, D-2720).
+			"Support/GraphicNameKey.php",
+			"Install/Migrations/GraphicNameKeyMigration.php",
+			// "Use this site's key": a capability, a nonce, wp_die() and a redirect through admin-post.php, as
+			// GraphicReviewActions (D-2715, D-2720). GraphicNamesTest runs every line; what it decides is
+			// Service\NameKeyHolds', mutated.
+			"Health/NameKeyAction.php",
 			"Support/OptionCache.php",
 			"Support/PartRank.php",
 			"Support/PartSettings.php",

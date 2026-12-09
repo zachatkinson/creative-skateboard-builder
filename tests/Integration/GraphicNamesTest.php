@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicStem;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Health\NameKeyAction;
 use CreativeBranding\SkateboardBuilder\Health\NameKeyHealth;
 use CreativeBranding\SkateboardBuilder\Health\SiteHealth;
 use CreativeBranding\SkateboardBuilder\Hooks\GraphicHooks;
@@ -334,6 +335,167 @@ final class GraphicNamesTest extends IntegrationTestCase {
 		self::assertFileExists( self::folder() . '/' . $stem . '.png', 'taken again, nothing changes' );
 	}
 
+	// The lane audit of A4's fixes, should-fix 1 (D-2714): the record keeps the stem before a file is renamed to it, and
+	// where it can't, nothing is renamed: a renamed file no record names is one the sweep deletes, an ordered graphic's.
+	public function test_a_graphic_whose_record_cannot_keep_its_stem_is_not_renamed_and_the_sweep_keeps_it(): void {
+		$graphic = $this->old( 0 );
+		$file    = self::folder() . '/' . $graphic->fileName();
+		$refuse  = static fn( mixed $done, int $id, string $key ): mixed => GraphicNameKey::STEM === $key ? false : $done;
+		add_filter( 'update_post_metadata', $refuse, 10, 3 );
+		add_filter( 'add_post_metadata', $refuse, 10, 3 );
+		try {
+			$this->ordered( $graphic );
+		} finally {
+			remove_filter( 'update_post_metadata', $refuse, 10 );
+			remove_filter( 'add_post_metadata', $refuse, 10 );
+		}
+		self::assertFileExists( $file, 'the file keeps its token\'s name' );
+		self::assertFileDoesNotExist( self::stored( $graphic->fileName() ), 'and takes no stem no record names' );
+		self::assertSame( '', get_post_meta( $this->postOf( $graphic ), GraphicNameKey::STEM, true ) );
+		touch( $file, time() - 400 * DAY_IN_SECONDS );
+		$this->service( GraphicLeftovers::class )->sweep( time() );
+		self::assertFileExists( $file, 'the sweep keeps it' );
+	}
+
+	// The lane audit of A4's fixes, should-fixes 2 and 3 (D-2715): a graphic's files are read and deleted by the stem its
+	// record keeps first, then the site's key, then its token, so a changed key neither hides a file nor leaves one behind.
+	public function test_a_graphic_stored_under_another_key_is_erased_with_its_files(): void {
+		$graphic = $this->kept( 0 );
+		$file    = self::stored( $graphic->fileName() );
+		$was     = (string) get_option( GraphicNameKey::OPTION );
+		update_option( GraphicNameKey::OPTION, str_repeat( 'e5', 32 ), true );
+		try {
+			self::assertTrue( $this->service( GraphicRemoval::class )->remove( $graphic ) );
+			self::assertFileDoesNotExist( $file, 'its file goes with it' );
+		} finally {
+			update_option( GraphicNameKey::OPTION, $was, true );
+		}
+	}
+
+	public function test_a_graphic_uploaded_under_another_key_is_found_once_the_key_is_put_back(): void {
+		$was = (string) get_option( GraphicNameKey::OPTION );
+		update_option( GraphicNameKey::OPTION, str_repeat( 'e5', 32 ), true );
+		try {
+			$graphic = $this->upload();
+			$file    = self::stored( $graphic->fileName() );
+		} finally {
+			update_option( GraphicNameKey::OPTION, $was, true );
+		}
+		$files = $this->service( GraphicFiles::class );
+		self::assertSame( $file, $files->found( $graphic->fileName() ), 'found by the stem its record keeps' );
+		self::assertSame( (string) file_get_contents( $file ), $this->sent( $graphic ), 'and served' );
+		self::assertSame( dirname( $file ) . '/' . substr( basename( $file ), 0, 32 ) . '.print.9.png', $files->path( $graphic->token . '.print.9.png' ), 'a new file of its own goes under the same stem' );
+	}
+
+	// The lane audit of A4's fixes, minor 6 (D-2719): two requests make the key in turn, and the first's write is
+	// overwritten after its file is stored under it. The record keeps the stem the file was stored under, so the file is
+	// still read, served and deleted with its graphic.
+	public function test_a_file_stored_under_a_key_another_request_then_overwrote_is_still_read(): void {
+		$was   = (string) get_option( GraphicNameKey::OPTION );
+		$won   = str_repeat( 'f6', 32 );
+		$race  = static function ( mixed $format ) use ( $won ): mixed {
+			update_option( GraphicNameKey::OPTION, $won, true );
+			return $format;
+		};
+		add_filter( 'image_editor_output_format', $race );
+		try {
+			$graphic = $this->upload();
+		} finally {
+			remove_filter( 'image_editor_output_format', $race );
+		}
+		try {
+			$file = self::folder() . '/' . GraphicStem::name( $graphic->fileName(), $was );
+			self::assertFileExists( $file, 'stored under the key it read' );
+			self::assertSame( $won, GraphicNameKey::current(), 'which the other request overwrote' );
+			$files = $this->service( GraphicFiles::class );
+			self::assertSame( $file, $files->found( $graphic->fileName() ), 'found by the stem its record keeps' );
+			self::assertSame( (string) file_get_contents( $file ), $this->sent( $graphic ) );
+			self::assertTrue( $this->service( GraphicRemoval::class )->remove( $graphic ) );
+			self::assertFileDoesNotExist( $file, 'and deleted with it' );
+		} finally {
+			update_option( GraphicNameKey::OPTION, $was, true );
+		}
+	}
+
+	// D-2715 settles D-2705's owner call: staff with manage_woocommerce use the site's key from Site Health, and the sweep
+	// starts again, keeping every recorded file whichever key named it and deleting only what no record names.
+	public function test_staff_use_the_sites_key_and_the_sweep_keeps_every_recorded_file(): void {
+		$was    = (string) get_option( GraphicNameKey::OPTION );
+		$before = $this->kept( 0 );
+		$older  = $this->old( 0 );
+		$orphan = $this->kept( 0 );
+		$hooks  = $this->service( GraphicHooks::class );
+		remove_action( 'before_delete_post', array( $hooks, 'deleted' ), 10 );
+		try {
+			wp_delete_post( $this->postOf( $orphan ), true );
+		} finally {
+			add_action( 'before_delete_post', array( $hooks, 'deleted' ), 10, 2 );
+		}
+		$health = $this->service( NameKeyHealth::class );
+		$mark   = self::folder() . '/' . GraphicNameKey::MARK;
+		$new    = str_repeat( 'e5', 32 );
+		update_option( GraphicNameKey::OPTION, $new, true );
+		try {
+			$after = $this->kept( 0 );
+			self::assertSame( 'critical', $health->key()['status'] );
+			self::assertStringContainsString( 'name="action" value="' . NameKeyAction::ADOPT . '"', $health->key()['actions'] );
+			$this->service( SiteHealth::class )->register();
+			self::assertNotFalse( has_action( 'admin_post_' . NameKeyAction::ADOPT ), 'admin-post.php hears it' );
+			wp_set_current_user( self::factory()->user->create( array( 'role' => 'customer' ) ) );
+			self::assertSame( 'refused', $this->adopted( wp_create_nonce( NameKeyAction::ADOPT ) ), 'a customer' );
+			wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+			self::assertSame( 'refused', $this->adopted( 'stale' ), 'a stale nonce' );
+			self::assertSame( GraphicStem::mark( $was ), (string) file_get_contents( $mark ), 'neither changes the mark' );
+			self::assertStringEndsWith( 'site-health.php', $this->adopted( wp_create_nonce( NameKeyAction::ADOPT ) ) );
+			self::assertSame( GraphicStem::mark( $new ), (string) file_get_contents( $mark ) );
+			self::assertSame( 'good', $health->key()['status'] );
+			$files = array( $before, $older, $after, $orphan );
+			$paths = array();
+			foreach ( $files as $graphic ) {
+				$path = $this->service( GraphicFiles::class )->found( $graphic->fileName() ) ?? self::folder() . '/' . GraphicStem::name( $graphic->fileName(), $was );
+				touch( $path, time() - 400 * DAY_IN_SECONDS );
+				$paths[] = $path;
+			}
+			self::assertSame( 1, $this->service( GraphicLeftovers::class )->sweep( time() ), 'the orphan alone' );
+			self::assertFileExists( $paths[0], 'stored under the old key' );
+			self::assertFileExists( $paths[1], 'named by its token' );
+			self::assertFileExists( $paths[2], 'stored under the new key' );
+			self::assertFileDoesNotExist( $paths[3] );
+		} finally {
+			remove_all_actions( 'admin_post_' . NameKeyAction::ADOPT );
+			remove_all_filters( 'site_status_tests' );
+			wp_set_current_user( 0 );
+			update_option( GraphicNameKey::OPTION, $was, true );
+		}
+	}
+
+	/**
+	 * Post "Use this site's key" from Site Health: where it went after, or `refused`.
+	 *
+	 * @param string $nonce The nonce sent.
+	 */
+	private function adopted( string $nonce ): string {
+		$_POST = array(
+			'action'   => NameKeyAction::ADOPT,
+			'_wpnonce' => $nonce,
+		);
+		$catch = static function ( string $location ): never {
+			throw new \DomainException( $location ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- caught by the test.
+		};
+		add_filter( 'wp_redirect', $catch );
+		try {
+			$this->service( NameKeyAction::class )->adopt();
+		} catch ( \DomainException $redirect ) {
+			return $redirect->getMessage();
+		} catch ( \WPDieException ) {
+			return 'refused';
+		} finally {
+			remove_filter( 'wp_redirect', $catch );
+			$_POST = array();
+		}
+		self::fail( 'Neither refused nor sent on.' );
+	}
+
 	/**
 	 * An order that takes a graphic, as checkout's hook gets it: a deck line carrying the graphic, held.
 	 *
@@ -431,6 +593,8 @@ final class GraphicNamesTest extends IntegrationTestCase {
 	 */
 	private function old( int $age, int $order = 0 ): Graphic {
 		$graphic = $this->graphic( $age, $order );
+		// 1.9.0's record keeps no stem (D-2706).
+		delete_post_meta( $this->postOf( $graphic ), GraphicNameKey::STEM );
 		$this->service( GraphicFiles::class )->path( 'index.php' );
 		copy( self::FIXTURE, self::folder() . '/' . $graphic->fileName() );
 		return $graphic;

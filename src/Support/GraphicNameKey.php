@@ -100,7 +100,9 @@ final class GraphicNameKey {
 			update_option( self::OPTION, $new, true );
 		}
 		// Read back from the table, past the cache: core's add_option() writes over a row another request inserted in the
-		// same instant, so each names its files by the key the table holds.
+		// same instant, so a request whose write was overwritten before this read names its files by the key the table
+		// holds. One whose read lands before the other's write stores its file under the losing key, which its record's stem
+		// still finds (D-2719).
 		wp_cache_delete( 'alloptions', 'options' );
 		OptionCache::forget( self::OPTION );
 		return self::current();

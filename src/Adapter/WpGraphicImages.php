@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Support\ThrownCode;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicFile;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicHeader;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
@@ -102,7 +103,7 @@ final class WpGraphicImages implements GraphicImages {
 			// The editors `WpGdRoom` worked the memory's room out under (COH-4, D-2291).
 			$saved = GraphicEditors::under( fn(): GraphicHeader|string => $this->saved( $from, $to, $type, $views ) );
 		} catch ( Throwable $thrown ) {
-			$saved = 'threw_' . basename( str_replace( '\\', '/', $thrown::class ) );
+			$saved = ThrownCode::of( $thrown );
 		}
 		if ( is_string( $saved ) ) {
 			// Why, by the editor's code or the class it threw, never the file or who sent it (audit #6, D-2224).
