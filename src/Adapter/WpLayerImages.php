@@ -12,8 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\ImageFacts;
 use CreativeBranding\SkateboardBuilder\Port\LayerImages;
 use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
-use Imagick;
-use ImagickException;
 use WC_Product;
 use WP_Post;
 
@@ -71,72 +69,7 @@ final class WpLayerImages implements LayerImages {
 		// Only an AVIF the host cannot read is refused for it: a PNG or WebP with no library to read it is checked for
 		// its type and size alone, as before 0.7.0 allowed AVIF (PICTURE.md; the spec review of the fixes, D-210).
 		$readable = 'image/avif' !== $type || WpLayerFile::reads( $type, $this->libraries );
-		return new ImageFacts( $type, (int) $size[0], (int) $size[1], $this->clear( $file, $type ), $readable );
-	}
-
-	/**
-	 * Whether the four corners are fully transparent; null when no library named reads the type.
-	 *
-	 * @param string $file The file.
-	 * @param string $type Its media type.
-	 */
-	private function clear( string $file, string $type ): ?bool {
-		foreach ( $this->libraries as $library ) {
-			if ( 'gd' === $library && WpLayerFile::gdReads( $type ) ) {
-				return self::gd( $file, $type );
-			}
-			if ( 'imagick' === $library && WpLayerFile::imagickReads( $type ) ) {
-				return self::imagick( $file, $type );
-			}
-		}
-		return null;
-	}
-
-	/**
-	 * The corners, read by GD. GD's alpha runs from 0, opaque, to 127, transparent.
-	 *
-	 * @param string $file The file.
-	 * @param string $type Its media type.
-	 */
-	private static function gd( string $file, string $type ): ?bool {
-		$image = WpLayerFile::gd( $file, $type );
-		if ( null === $image ) {
-			return null;
-		}
-		$right = imagesx( $image ) - 1;
-		$foot  = imagesy( $image ) - 1;
-		foreach ( array( array( 0, 0 ), array( $right, 0 ), array( 0, $foot ), array( $right, $foot ) ) as $corner ) {
-			$colour = imagecolorat( $image, $corner[0], $corner[1] );
-			if ( false === $colour || 127 !== ( imagecolorsforindex( $image, $colour )['alpha'] ) ) {
-				return false;
-			}
-		}
-		return true;
-	}
-
-	/**
-	 * The corners, read by Imagick with the type's own coder. Its alpha runs from 0, transparent, to 1, opaque.
-	 *
-	 * @param string $file The file.
-	 * @param string $type Its media type.
-	 */
-	private static function imagick( string $file, string $type ): ?bool {
-		$image = WpLayerFile::imagick( $file, $type );
-		if ( null === $image ) {
-			return null;
-		}
-		try {
-			$right = $image->getImageWidth() - 1;
-			$foot  = $image->getImageHeight() - 1;
-			foreach ( array( array( 0, 0 ), array( $right, 0 ), array( 0, $foot ), array( $right, $foot ) ) as $corner ) {
-				if ( $image->getImagePixelColor( $corner[0], $corner[1] )->getColorValue( Imagick::COLOR_ALPHA ) > 0.0 ) {
-					return false;
-				}
-			}
-			return true;
-		} catch ( ImagickException ) {
-			return null;
-		}
+		return new ImageFacts( $type, (int) $size[0], (int) $size[1], ClearCorners::of( $this->libraries, $file, $type ), $readable );
 	}
 
 	/**
@@ -165,8 +98,8 @@ final class WpLayerImages implements LayerImages {
 
 	/**
 	 * The layer images of these parts, read together: the parts' meta in one query, their posts, terms and WordPress
-	 * meta in three more, their parents' in another where a variation has none of its own, and the images' posts and
-	 * meta in two more, however many parts there are (D-202, D-308).
+	 * meta in three more, their parents' the same way where a variation has none of its own, and the images' posts and
+	 * meta in two more, however many parts there are (D-202, D-308; COH-B5-10, D-2338).
 	 *
 	 * @since 0.7.0
 	 *
@@ -174,35 +107,25 @@ final class WpLayerImages implements LayerImages {
 	 * @return array<int, int> The attachment's ID by part, for the parts that have one.
 	 */
 	public function attachments( int ...$parts ): array {
-		$this->meta?->prime( ...$parts );
 		// WooCommerce reads each product's post meta and its terms through WordPress's caches: where they are not read
-		// yet, as a step's decks are for their boards, three queries for them all, not two for each (D-308).
-		$cold = array_values( array_filter( array_unique( $parts ), static fn( int $part ): bool => false === wp_cache_get( $part, 'post_meta' ) ) );
-		if ( count( $cold ) > 1 ) {
-			_prime_post_caches( $cold, true, true );
-		}
-		$images  = array();
-		$parents = array();
-		foreach ( $parts as $part ) {
-			$product = wc_get_product( $part );
-			if ( ! $product instanceof WC_Product ) {
-				continue;
-			}
-			$image = PartMeta::layer( $product );
-			if ( $image > 0 ) {
-				$images[ $part ] = $image;
-			} elseif ( $product->is_type( 'variation' ) ) {
-				$parents[ $part ] = $product->get_parent_id();
-			}
-		}
-		$this->meta?->prime( ...array_values( $parents ) );
-		foreach ( $parents as $part => $parent ) {
-			$product = wc_get_product( $parent );
-			$image   = $product instanceof WC_Product ? PartMeta::layer( $product ) : 0;
-			if ( $image > 0 ) {
-				$images[ $part ] = $image;
-			}
-		}
+		// yet, as a step's decks are for their boards, three queries for them all, not two for each (D-308); and the
+		// same for the products of sizes with no layer image of their own (COH-B5-10, D-2338).
+		ColdParts::prime( $this->meta, $parts );
+		$images = array_map(
+			static fn( array $found ): int => $found[0],
+			OwnOrParent::of(
+				$parts,
+				static function ( int $part ): ?array {
+					$product = wc_get_product( $part );
+					return $product instanceof WC_Product ? array( PartMeta::layer( $product ), $product->is_type( 'variation' ) ? $product->get_parent_id() : 0 ) : null;
+				},
+				fn( array $parents ) => ColdParts::prime( $this->meta, $parents ),
+				static function ( int $owner ): int {
+					$product = wc_get_product( $owner );
+					return $product instanceof WC_Product ? PartMeta::layer( $product ) : 0;
+				}
+			)
+		);
 		if ( count( array_unique( $images ) ) > 1 ) {
 			_prime_post_caches( array_values( array_unique( $images ) ), false, true );
 		}

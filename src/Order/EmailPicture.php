@@ -23,7 +23,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Under a kit's line, in an email or on the order's own page (spec: Orders): the build's picture, with a short alt
  * since its parts are listed below it, or the build in words in a plain-text email. The picture is the one made for
  * emails; where it is not made yet, it is asked for as a page asks (D-205) and the line goes without (the second
- * pass's ADMIN-1, D-1583).
+ * pass's ADMIN-1, D-1583). A mail app fetches the picture from the uploads folder, which marks no use, so 30 days
+ * after it was last shown the pruning deletes it and an old email shows the alt alone; the order's own page asks for
+ * it again, and the picture is drawn again at the same address (D-198, D-2379).
  *
  * @since 1.7.0 From 0.8.0 to 1.6.0, in `Order\EmailHooks`.
  */
@@ -112,10 +114,6 @@ final class EmailPicture {
 	 * @param OrderedBuild $build The build.
 	 */
 	private function url( OrderedBuild $build ): ?string {
-		$parts = array();
-		foreach ( $build->picks as $slot => $pick ) {
-			$parts[ $slot ] = $pick->part;
-		}
-		return ( $this->pictures )()->wanted( $build->kit, $parts, ComposedPictures::EMAIL );
+		return ( $this->pictures )()->wanted( $build->kit, OrderBuilds::parts( $build ), ComposedPictures::EMAIL );
 	}
 }

@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Check\PackList;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use CreativeBranding\SkateboardBuilder\Service\PackFaces;
+use CreativeBranding\SkateboardBuilder\Service\WheelFaceFindings;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -145,11 +146,14 @@ final class FindingsTest extends TestCase {
 				new CheckFinding( CatalogueCheck::ASSUMED, 3, 1, 'wheels', 'wheel_diameter', array( 'note' => CatalogueCheck::SCENE_ASSUMED, 'value' => '52' ) ),
 				new CheckFinding( CatalogueCheck::LOOK_SHARED, 4 ),
 				new CheckFinding( CatalogueCheck::NOT_OFFERED, 5 ),
+				new CheckFinding( WheelFaceFindings::REFUSED, 7 ),
 				new CheckFinding( PackFaces::FALLS_BACK, 6 ),
 			)
 		);
-		self::assertSame( array( 1, 1, 1, 1, 1 ), array( count( $found->layers ), count( $found->scenes ), count( $found->looks ), count( $found->out ), count( $found->packs ) ), 'one finding in each list' );
-		self::assertSame( 5, $found->others() );
+		self::assertSame( array( 1, 1, 1, 1, 2 ), array( count( $found->layers ), count( $found->scenes ), count( $found->looks ), count( $found->out ), count( $found->packs ) ), 'one finding in each list, and the wheel with the packs' );
+		self::assertSame( array( 7, 6 ), array_map( static fn( CheckFinding $finding ): int => $finding->part, $found->packs ), 'in the order found (#266, D-2197)' );
+		self::assertSame( 6, $found->others() );
+		self::assertSame( array( 1 ), array_map( static fn( CheckFinding $finding ): int => $finding->part, $found->fixes ), 'a wheel with a plain face is no fix' );
 	}
 
 	public function test_the_table_and_the_screen_derive_no_list_again(): void {
@@ -160,5 +164,20 @@ final class FindingsTest extends TestCase {
 		$screen = (string) file_get_contents( __DIR__ . '/../../../../src/Admin/CheckScreen.php' );
 		self::assertSame( 1, substr_count( $screen, '$found->listed(' ), 'the screen asks once' );
 		self::assertStringNotContainsString( 'array_slice(', $screen );
+	}
+
+	/**
+	 * TEST-1 (D-2140): the parts with no layer image are counted once each, however many kits' slots they are missing in.
+	 */
+	public function test_the_parts_with_no_layer_image_are_counted_once_each(): void {
+		$found = Findings::of(
+			array(
+				new CheckFinding( CatalogueCheck::LAYER_MISSING, 2, 1, 'deck' ),
+				new CheckFinding( CatalogueCheck::LAYER_MISSING, 2, 4, 'deck' ),
+				new CheckFinding( CatalogueCheck::LAYER_MISSING, 3, 1, 'grip' ),
+				new CheckFinding( CatalogueCheck::DISAGREE, 5 ),
+			)
+		);
+		self::assertSame( 2, $found->unlaid() );
 	}
 }

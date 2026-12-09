@@ -39,19 +39,6 @@ final class MeasureParser {
 	);
 
 	/**
-	 * The unit marks, in lower case.
-	 */
-	private const array MARKS = array(
-		'"'      => Unit::Inch,
-		'″'      => Unit::Inch,
-		'in'     => Unit::Inch,
-		'in.'    => Unit::Inch,
-		'inch'   => Unit::Inch,
-		'inches' => Unit::Inch,
-		'mm'     => Unit::Millimetre,
-	);
-
-	/**
 	 * Read a measure.
 	 *
 	 * @since 0.2.0
@@ -99,7 +86,7 @@ final class MeasureParser {
 			// With no separator the pattern would read "12345678" as 123456.78.
 			return MeasureError::Malformed;
 		}
-		$mark = '(?<mark>"|″|in\.?|inch|inches|mm)';
+		$mark = UnitMarks::PATTERN;
 		$sep  = preg_quote( $separator, '/' );
 		$form = '/\A(?:(?<whole>\d{1,6})(?:' . $sep . '(?<places>\d+)|[ -](?<top>\d{1,4})\/(?<bottom>\d{1,4}))?|(?<top>\d{1,4})\/(?<bottom>\d{1,4})) ?' . $mark . '?\z/iJ';
 		if ( 1 !== preg_match( $form, $text, $found, PREG_UNMATCHED_AS_NULL ) ) {
@@ -119,7 +106,7 @@ final class MeasureParser {
 			}
 			$tenThousandths += Rounding::halfUp( 10000 * $top, $bottom );
 		}
-		$marked = null === $found['mark'] ? $unit : self::MARKS[ strtolower( $found['mark'] ) ];
+		$marked = null === $found['mark'] ? $unit : UnitMarks::UNITS[ strtolower( $found['mark'] ) ];
 		return Measure::of( $tenThousandths, $marked )->to( $unit );
 	}
 }

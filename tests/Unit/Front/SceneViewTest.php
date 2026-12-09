@@ -110,7 +110,7 @@ final class SceneViewTest extends TestCase {
 		self::assertNull( $view->of( $this->state( array( 'schema_version' => 1, 'view_3d' => true ), array() ) ), 'no deck' );
 	}
 
-	public function test_the_scene_is_the_domains_with_each_drawn_parts_texture(): void {
+	public function test_the_scene_is_the_domains_with_each_drawn_parts_texture_but_the_wheels(): void {
 		$scene = $this->scene( $this->state( array( 'schema_version' => 1, 'view_3d' => true ) ) );
 
 		self::assertSame( 102, $scene['deck']['part'] );
@@ -125,18 +125,19 @@ final class SceneViewTest extends TestCase {
 			'the grip\'s own file, its renditions not made; the deck\'s largest rendition'
 		);
 		self::assertStringEndsWith( '.webp', $made[ count( $made ) - 1 ]['url'] );
-		self::assertSame( 'https://example.com/layer-30.png', $scene['wheels']['texture'] );
+		// #266 (D-2196): the wheels' picture is a side view, so it is no texture for a wheel; one with no face is plain.
+		self::assertNull( $scene['wheels']['texture'], 'the wheels: their picture is a side view' );
+		self::assertArrayHasKey( 'texture', $scene['wheels'], 'kept, for a plugin\'s own (D-806)' );
 		self::assertSame( 'https://example.com/layer-70.png', $scene['grip']['texture'] );
 		self::assertSame( array( 601, 25400 ), array( $scene['bolts']['part'], $scene['bolts']['length'] ) );
 		self::assertNull( $scene['risers'] );
 		self::assertSame(
 			array(
 				array( 102, SlotKey::DECK, self::KIT, '3d' ),
-				array( 302, SlotKey::WHEELS, self::KIT, '3d' ),
 				array( 701, SlotKey::GRIP, self::KIT, '3d' ),
 			),
 			$this->sorted( $this->layers->asked ),
-			'each drawn part with a layer image asked, for the 3D view'
+			'each drawn part with a layer image asked, for the 3D view; the wheels only where their photo is read'
 		);
 	}
 
@@ -356,6 +357,7 @@ final class SceneViewTest extends TestCase {
 		self::assertSame( $four, $scene['wheels']['faces'] );
 		self::assertNull( $scene['wheels']['face'], 'no single face without a reader' );
 		self::assertSame( array( 302 ), $packs->asked );
+		self::assertSame( array( self::KIT ), $packs->kits, 'the kit named, so a listed wheel it no longer takes gives none (D-2193)' );
 
 		$packs->faces = array();
 		self::assertSame( array(), $view->of( $state )['wheels']['faces'] ?? null, 'no pack: none' );

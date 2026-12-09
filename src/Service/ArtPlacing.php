@@ -1,0 +1,260 @@
+<?php
+/**
+ * Places a shopper's graphic on a kit's deck.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Service;
+
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\DeckSize;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Frame;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PlacedArt;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\PostId;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Domain\Picture\PictureSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
+use CreativeBranding\SkateboardBuilder\Domain\Scene\Scene;
+use CreativeBranding\SkateboardBuilder\Port\GraphicDecks;
+use CreativeBranding\SkateboardBuilder\Port\PlacedArts;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * The editor's one service (spec: The editor (A2), The server decides). A placement is taken only for a graphic the
+ * shopper may see, on a deck of the kit's deck step that takes one, in a kit whose switch is on; it is kept on the
+ * deck, measured there and kept with the visit. Each read checks it all again, on the deck picked then, so a new width
+ * keeps the graphic's middle and scale and checks its resolution and safe area again.
+ *
+ * @since 1.9.0
+ */
+final class ArtPlacing {
+
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param BuildState   $states Works out a kit's build, which says whether the deck is one of its deck step's.
+	 * @param OwnGraphics  $own    The shopper's graphics, for whoever may see them.
+	 * @param GraphicDecks $decks  Whether the kit offers a graphic and the deck takes one.
+	 * @param PlacedArts   $placed Where each is placed, with the visit.
+	 */
+	public function __construct( private BuildState $states, private OwnGraphics $own, private GraphicDecks $decks, private PlacedArts $placed ) {}
+
+	/**
+	 * Place a graphic on a kit's deck, by the numbers the editor sent or by a framing, and keep it. Null where the
+	 * graphic is not the shopper's, or the deck takes none there.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int             $kit   The kit product's ID.
+	 * @param int             $deck  The deck's part ID.
+	 * @param string          $token The graphic's token.
+	 * @param Placement|Frame $how   Where, or how to frame it.
+	 */
+	public function place( int $kit, int $deck, string $token, Placement|Frame $how ): ?PlacedGraphic {
+		$graphic = $this->own->find( $token );
+		$size    = null === $graphic ? null : $this->deckOf( $kit, $deck );
+		if ( null === $graphic || null === $size ) {
+			return null;
+		}
+		$art    = new ArtSize( $graphic->width, $graphic->height );
+		$kept   = $this->placed->of( $kit );
+		$was    = null !== $kept && $kept['token'] === $token ? Placement::read( $kept['at'] ) : null;
+		$sent   = $how instanceof Frame ? $how->placed( $size, $art, $was ) : $how;
+		$placed = PlacedArt::check( $size, $art, $sent );
+		$this->placed->keep( $kit, $token, $placed->placement->written() );
+		return new PlacedGraphic( $kit, $deck, $graphic, $size, $placed );
+	}
+
+	/**
+	 * Whether a kit that offers a graphic names a deck that can't take one: not of its deck step, sold out, no longer
+	 * taking one, or a build the shop can't price. The plain form asks before it keeps the file, so such an upload is
+	 * neither stored nor counted (ALL-C-1, D-2391). False where the kit offers none, which the upload refuses itself.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $kit  The kit product's ID.
+	 * @param int $deck The deck's part ID.
+	 */
+	public function refusesDeck( int $kit, int $deck ): bool {
+		return $this->decks->offered( $kit ) && null === $this->deckOf( $kit, $deck );
+	}
+
+	/**
+	 * The deck a build counts that may take a graphic, where the kit offers one; null otherwise.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param State $state The build's state.
+	 */
+	public function deckOn( State $state ): ?int {
+		$part = $state->counted()[ SlotKey::DECK ] ?? null;
+		return null !== $part && $this->decks->offered( $state->id ) && $this->decks->takes( $part->id ) ? $part->id : null;
+	}
+
+	/**
+	 * Which of a step's decks take the shopper's graphic in this kit: the kit asked once, and the decks read once each,
+	 * not each card in turn, where the 1.9.0 audit's D-16 asked each card (D-2267, D-2451). None where the kit offers
+	 * no graphic.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $kit   The kit's ID.
+	 * @param int ...$decks The decks' part IDs.
+	 * @return list<int>
+	 */
+	public function taking( int $kit, int ...$decks ): array {
+		return array() !== $decks && $this->decks->offered( $kit ) ? $this->decks->taking( ...$decks ) : array();
+	}
+
+	/**
+	 * Whether the shopper's graphic is kept for a kit that offers one while the deck the build counts takes none: the
+	 * graphic goes back on as a deck that takes one is picked (the 1.9.0 audit's D-6, D-2267).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param State $state The build's state.
+	 */
+	public function waiting( State $state ): bool {
+		$kept = $this->placed->of( $state->id );
+		$part = $state->counted()[ SlotKey::DECK ] ?? null;
+		return null !== $kept && null !== $part && $this->decks->offered( $state->id ) && ! $this->decks->takes( $part->id ) && null !== $this->own->find( $kept['token'] );
+	}
+
+	/**
+	 * The graphic placed on a build's deck, checked again on the deck it counts now, or null where none is placed, the
+	 * graphic is gone or not the shopper's, or the deck takes none. A new width keeps the graphic's middle and the width
+	 * it prints at, so its resolution, and checks them again on the new deck (spec: A new width).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param State $state The build's state.
+	 */
+	public function placedOn( State $state ): ?PlacedGraphic {
+		$kept = $this->placed->of( $state->id );
+		$deck = null === $kept ? null : $this->deckOn( $state );
+		$part = $state->counted()[ SlotKey::DECK ] ?? null;
+		if ( null === $kept || null === $deck || null === $part ) {
+			return null;
+		}
+		$graphic = $this->own->find( $kept['token'] );
+		$size    = null === $graphic ? null : self::sizeOf( $part, $state->kit->picture );
+		if ( null === $graphic || null === $size ) {
+			return null;
+		}
+		$art = new ArtSize( $graphic->width, $graphic->height );
+		return new PlacedGraphic( $state->id, $deck, $graphic, $size, PlacedArt::check( $size, $art, Placement::read( $kept['at'] ) ?? Frame::Fit->placed( $size, $art, null ) ) );
+	}
+
+	/**
+	 * Whether the build being added holds a graphic on its deck, which holds it out of the cart until the shop can take
+	 * orders for one (spec: Module A, A3). Only what the editor would show holds it: a graphic still there and the
+	 * shopper's, on the deck the build counts, which takes one, in a kit that offers one. A switch to a deck that takes
+	 * none, a graphic the retention deleted or another upload replaced, or a sign-in that makes the shopper another
+	 * owner, holds nothing, as the editor then shows no graphic to remove (audit #3, D-2221).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int          $kit   The kit product's ID.
+	 * @param array<mixed> $picks The build's picks: slot key to part ID.
+	 */
+	public function holds( int $kit, array $picks ): bool {
+		if ( null === $this->placed->of( $kit ) ) {
+			return false;
+		}
+		try {
+			// A form's IDs are text, each read as the cart reads it (`PostId`); what is no ID is no pick.
+			$state = $this->states->of( $kit, array_map( PostId::of( ... ), $picks ) );
+		} catch ( InvalidMoney ) {
+			// The build's own check refuses a build that can't be priced, in its own words.
+			return false;
+		}
+		return null !== $state && null !== $this->placedOn( $state );
+	}
+
+	/**
+	 * The graphic the editor shows on a build's deck, as a saved build keeps it, or null where it shows none (Zach's
+	 * answer to the spec review's S6, D-2150).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param State $state The build's state.
+	 */
+	public function saved( State $state ): ?SavedArt {
+		$placed = $this->placedOn( $state );
+		return null === $placed ? null : new SavedArt( $placed->graphic->token, $placed->placed->placement->written() );
+	}
+
+	/**
+	 * Put a saved build's graphic back on its kit's deck as the build opens, so the editor shows it as it was saved; a
+	 * build saved with none opens with none. True where the build was saved with a graphic the shopper no longer has:
+	 * the retention deleted it, or another upload replaced it, and the build opens without it and says so (D-2150).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int           $kit The kit product's ID.
+	 * @param SavedArt|null $art The graphic the build was saved with, or none.
+	 */
+	public function reopen( int $kit, ?SavedArt $art ): bool {
+		$gone = null !== $art && null === $this->own->find( $art->token );
+		if ( null === $art || $gone ) {
+			$this->placed->forget( $kit );
+			return $gone;
+		}
+		$this->placed->keep( $kit, $art->token, $art->at );
+		return false;
+	}
+
+	/**
+	 * Take the graphic off a kit's deck. The graphic stays uploaded.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $kit The kit product's ID.
+	 */
+	public function remove( int $kit ): void {
+		$this->placed->forget( $kit );
+	}
+
+	/**
+	 * The deck's sizes, where the kit offers a graphic and the part is one its deck step takes that takes one; null
+	 * otherwise, and where the build cannot be priced.
+	 *
+	 * @param int $kit  The kit product's ID.
+	 * @param int $deck The deck's part ID.
+	 */
+	private function deckOf( int $kit, int $deck ): ?DeckSize {
+		if ( ! $this->decks->offered( $kit ) || ! $this->decks->takes( $deck ) ) {
+			return null;
+		}
+		try {
+			$state = $this->states->of( $kit, array( SlotKey::DECK => $deck ) );
+		} catch ( InvalidMoney ) {
+			return null;
+		}
+		$part = $state?->counted()[ SlotKey::DECK ] ?? null;
+		return null === $state || null === $part || $part->id !== $deck ? null : self::sizeOf( $part, $state->kit->picture );
+	}
+
+	/**
+	 * A deck's sizes, as the 3D view measures them, or null where it has no width to measure.
+	 *
+	 * @param Part            $deck     The deck.
+	 * @param PictureSettings $settings The kit's picture settings.
+	 */
+	private static function sizeOf( Part $deck, PictureSettings $settings ): ?DeckSize {
+		$scene = Scene::of( Picks::none()->with( SlotKey::DECK, $deck ), $settings );
+		return null === $scene ? null : DeckSize::ofScene( $scene->deck );
+	}
+}

@@ -114,15 +114,17 @@ final readonly class SceneTextures {
 	}
 
 	/**
-	 * The wheels with their texture, and their face and tread colour from their photo. The domain gives no colour;
-	 * `cbuild_scene`, after this, may give its own.
+	 * The wheels with their face and tread colour from their photo. The domain gives no colour; `cbuild_scene`, after
+	 * this, may give its own, and a texture. From 1.9.0 the wheels have no texture of the plugin's, so a wheel with no
+	 * face is drawn plain, in its tread's colour where its photo gives a face and the view's wheel colour where not,
+	 * never with the flat picture's side view wrapped round it (#266, D-2196).
 	 *
 	 * @param array<string, mixed> $wheels The scene's wheels.
 	 * @param Part|null            $part   The wheels counted, or none.
 	 * @return array<string, mixed>
 	 */
 	private function wheels( array $wheels, ?Part $part ): array {
-		$wheels['texture'] = $this->texture( $part, SlotKey::WHEELS );
+		$wheels['texture'] = null;
 		// The photo is the wheel's picture too: held back with its layer where `cbuild_composed_layer` says so.
 		$shown          = null !== $part && ( null !== $this->faces || null !== $this->packs ) && ComposedLayers::AS_IS === $this->layers->answer( $part->id, SlotKey::WHEELS, $this->kit, SceneView::USE );
 		$face           = $shown ? $this->face( $part ) : null;
@@ -135,8 +137,8 @@ final readonly class SceneTextures {
 		if ( null !== $face ) {
 			$wheels['color'] = $face['tread'];
 		}
-		// A pack's four faces, one a wheel, from 1.8.0 (L3-5, D-1954).
-		$wheels['faces'] = $shown && null !== $this->packs ? $this->packs->faces( $part->id ) : array();
+		// A pack's four faces, one a wheel, from 1.8.0 (L3-5, D-1954): each listed wheel one this kit takes (D-2193).
+		$wheels['faces'] = $shown && null !== $this->packs ? $this->packs->faces( $part->id, $this->kit ) : array();
 		return $wheels;
 	}
 
@@ -165,7 +167,7 @@ final readonly class SceneTextures {
 	 */
 	private function face( Part $wheels ): ?array {
 		$face = $this->faces?->of( $wheels->id );
-		// A refused photo gives the view no face: the wheel is drawn in its colour.
+		// A refused photo gives the view no face: the wheel is drawn plain, in the view's wheel colour (D-2196).
 		return isset( $face['url'], $face['x'], $face['y'], $face['size'], $face['tread'] ) ? $face : null;
 	}
 }

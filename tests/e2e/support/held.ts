@@ -1,3 +1,4 @@
+import { STATE } from './state';
 import type { Page, Route } from '@playwright/test';
 
 /**
@@ -58,12 +59,18 @@ export async function holdAnswers(
 		edit,
 	}: { delay?: number; edit?: ( answer: Answer ) => void } = {}
 ): Promise< Held > {
-	const state = ( url: URL ) => url.pathname.endsWith( '/state' );
+	// The state route under pretty or plain permalinks, as stateAnswered() reads it: a path ending in /state held
+	// nothing under plain ones, and said nothing (the 1.9.0 audit's ALL-H4-5).
+	const state = ( url: URL ) => STATE.test( url.href );
 	let holding = 0;
+	let held = 0;
 	const pass = async ( route: Route ) => {
+		held++;
 		const answer = await route.fetch().catch( () => null );
 		await new Promise( ( done ) => setTimeout( done, delay ) );
 		if ( ! answer ) {
+			// The page is not left waiting on a request no one will answer.
+			await route.abort( 'failed' ).catch( () => null );
 			return;
 		}
 		if ( ! edit ) {
@@ -84,7 +91,14 @@ export async function holdAnswers(
 	};
 	await page.route( state, hold );
 	return {
-		release: () => page.unroute( state, hold ),
+		release: async () => {
+			await page.unroute( state, hold );
+			if ( 0 === held ) {
+				throw new Error(
+					'holdAnswers() held no answer of the state route: its pattern matched no request.'
+				);
+			}
+		},
 		drained: async () => {
 			while ( holding > 0 ) {
 				await new Promise( ( done ) => setTimeout( done, 50 ) );
@@ -95,7 +109,9 @@ export async function holdAnswers(
 
 /**
  * Put a theme's header of `height` px just above the builder, and scroll the page to its top, as a shop's page opens:
- * on the demo, Kadence's header puts the builder's rail at 129 px (F31).
+ * on the demo, Kadence's header puts the builder's rail at 129 px (F31). It resolves once two frames have been drawn
+ * after it, so the header's own shift is over before a test starts counting: on a loaded runner its frame came after
+ * the test's clock was read, and its 0.10 was counted as the builder's (#246).
  *
  * @param page   The page.
  * @param height The header's height, in CSS pixels.
@@ -110,15 +126,25 @@ export async function themeHeader(
 		header.style.blockSize = `${ tall }px`;
 		builder.before( header );
 		header.scrollIntoView( { block: 'start' } );
+		return new Promise( ( done ) =>
+			requestAnimationFrame( () => requestAnimationFrame( done ) )
+		);
 	}, height );
 }
 
 /**
- * Start reading the layout shifts CLS counts, those with no recent input, from now on.
+ * Start reading the layout shifts CLS counts, those with no recent input, from the second frame on: a change the
+ * test made just before is drawn, and its shift over, before the reading starts (#246).
  *
  * @param page The page.
  */
 export async function watchShifts( page: Page ): Promise< void > {
+	await page.evaluate(
+		() =>
+			new Promise( ( done ) =>
+				requestAnimationFrame( () => requestAnimationFrame( done ) )
+			)
+	);
 	await page.evaluate( () => {
 		const seen = window as unknown as { cbuildShifts: unknown[] };
 		seen.cbuildShifts = [];

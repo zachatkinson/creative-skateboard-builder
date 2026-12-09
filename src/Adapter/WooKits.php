@@ -24,8 +24,9 @@ use CreativeBranding\SkateboardBuilder\Port\PriceContext;
 use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
 use CreativeBranding\SkateboardBuilder\Port\SpecIndex;
-use CreativeBranding\SkateboardBuilder\Support\BrandTaxonomy;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\KitType;
+use CreativeBranding\SkateboardBuilder\Support\PartTerms;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -309,6 +310,8 @@ final class WooKits implements Kits, KitCache, PartSlots {
 	 * @param int ...$ids Products' and variations' IDs.
 	 */
 	public function warm( int ...$ids ): void {
+		// The parts' posts read together, not a query a part as each one's parent is asked (the 1.9.0 audit's ALL-E4).
+		_prime_post_caches( array_values( array_unique( $ids ) ), false, false );
 		$owners = array();
 		foreach ( $ids as $id ) {
 			$parent                                = Cast::int( wp_get_post_parent_id( $id ) );
@@ -355,7 +358,7 @@ final class WooKits implements Kits, KitCache, PartSlots {
 	 * @param string $taxonomy The term's taxonomy.
 	 */
 	public function termMoved( string $taxonomy ): void {
-		if ( BrandTaxonomy::NAME === $taxonomy || str_starts_with( $taxonomy, 'pa_' ) ) {
+		if ( PartTerms::inRows( $taxonomy ) ) {
 			$this->offers->drop();
 			$this->kept->ageAll();
 		}
@@ -469,7 +472,7 @@ final class WooKits implements Kits, KitCache, PartSlots {
 	public function publicOf( int ...$kits ): array {
 		$public = array();
 		foreach ( $this->products->load( ...$kits ) as $id => $product ) {
-			if ( $product instanceof KitProduct && 'publish' === $product->get_status() && '' === $product->get_post_password() ) {
+			if ( KitType::is( $product ) && 'publish' === $product->get_status() && '' === $product->get_post_password() ) {
 				$public[] = $id;
 			}
 		}

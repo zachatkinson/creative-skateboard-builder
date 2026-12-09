@@ -7,6 +7,7 @@ import { crossOver, moments, priced, removes } from './moments';
 import { measured } from './boxes';
 import { cut } from './cut';
 import type { Move } from './navigate';
+import { keep } from './held-room';
 import { forgetUndo } from './press-undo';
 import { root } from './root';
 import { say } from './say';
@@ -41,6 +42,8 @@ interface Answer {
 	history: Move[ 'history' ];
 	/** Help me choose's press that made the move, if one did (D-479). */
 	guided: Move[ 'press' ];
+	/** Whether the move was a pick's (#228, D-2213). */
+	picked?: boolean;
 }
 
 /**
@@ -75,6 +78,8 @@ export function show(
 	if ( moved ) {
 		forgetSide();
 	}
+	// The room a pick kept for its answer stays until the shopper's next press (#228, D-2213).
+	keep( before, shown, moved && true === answer.picked );
 	sided( shown );
 	// A side shown that was not is a turn the shopper sees, where motion is allowed; the same side ends the last turn,
 	// so a board shown again later is not turned.
@@ -156,6 +161,10 @@ function changing(
 		state.added = false;
 		state.limited = '';
 		state.missing = '';
+		// The editor's polite words are its own graphic's: where a view hides it, they go (D-2267).
+		if ( true !== shown.graphic?.shown ) {
+			state.graphicSaid = '';
+		}
 		say( state, shown, history, config, before, guided );
 		priced( state, before, shown );
 		// The Interactivity API draws the view in a microtask queued as it is set, so one queued after it finds the view

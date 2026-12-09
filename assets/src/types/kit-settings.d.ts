@@ -51,6 +51,10 @@ export interface CbuildKitSettings {
 	 */
 	save_build?: boolean;
 	/**
+	 * Whether the builder offers a shopper's own graphic on a deck whose Part specs take one, from 1.9.0 (Module A, D-2076). Unlike the other switches the default is false, the key left out too, until the shop can approve and print one.
+	 */
+	own_graphic?: boolean;
+	/**
 	 * Whether the builder's review offers "Link to this build" and Copy link, from 1.5.0 (the options audit's S2). Off, the review shows neither; a build link already shared still opens, since the page itself works through it. The default is true.
 	 */
 	build_link?: boolean;
@@ -107,7 +111,7 @@ export interface CbuildKitSettings {
 	 */
 	view_side?: boolean;
 	/**
-	 * Whether the 3D view offers its Graphic close-up button, from 1.8.0 (D-1951). Reset view is no switch: it is the way back. Where view_3d_opens names a view whose button is off, the view opens on the build. It matters only where view_3d is on. The default is true, for a kit saved before 1.8.0 too.
+	 * Whether the 3D view offers its Close up button, from 1.8.0 (D-1951). Reset view is no switch: it is the way back. Where view_3d_opens names a view whose button is off, the view opens on the build. It matters only where view_3d is on. The default is true, for a kit saved before 1.8.0 too.
 	 */
 	view_graphic?: boolean;
 	/**
@@ -115,7 +119,7 @@ export interface CbuildKitSettings {
 	 */
 	ar?: boolean;
 	/**
-	 * Where the 3D view opens, from 1.5.0 (the options audit's T2, D-660): build, three-quarters from the step's side, as Reset view shows it; graphic, as Graphic close-up shows it; or top, as Top shows it. It matters only where view_3d is on, and the Build tab shows it only where Board view is the 3D view or both. The default is build, and from 1.8.0 so is a view whose button is off (D-1951). Any other string, such as a place a later release adds, is read as build, so a rollback still reads the kit; it has no enum for that reason (D-660).
+	 * Where the 3D view opens, from 1.5.0 (the options audit's T2, D-660): build, three-quarters from the step's side, as Reset view shows it; graphic, as Close up shows it; or top, as Top shows it. It matters only where view_3d is on, and the Build tab shows it only where Board view is the 3D view or both. The default is build, and from 1.8.0 so is a view whose button is off (D-1951). Any other string, such as a place a later release adds, is read as build, so a rollback still reads the kit; it has no enum for that reason (D-660).
 	 */
 	view_3d_opens?: string;
 	/**

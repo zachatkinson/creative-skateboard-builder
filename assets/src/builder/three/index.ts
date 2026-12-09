@@ -56,16 +56,22 @@ export type Opened = Staged & { gl: WebGLRenderer };
 /**
  * A WebGL 2 renderer on the canvas, transparent, in sRGB, and tone mapped so a graphic keeps its colours.
  *
- * @param canvas The 3D view's canvas.
+ * @param  canvas The 3D view's canvas.
+ * @throws {Error} Where the browser gives the canvas no WebGL 2 context: asked first, so three never logs its own
+ *                 error for it and the view says the board stays (the 1.9.0 audit's TEST-2, D-2260).
  */
 function webgl( canvas: HTMLCanvasElement ): WebGLRenderer {
-	const renderer = new WebGLRenderer( {
-		canvas,
+	const attributes: WebGLContextAttributes = {
 		antialias: true,
 		// Transparent, so the frame's ground shows through: the builder's own colour, which a theme sets (D-500).
 		alpha: true,
 		powerPreference: 'low-power',
-	} );
+	};
+	const context = canvas.getContext( 'webgl2', attributes );
+	if ( null === context ) {
+		throw new Error( 'This browser cannot draw WebGL 2.' );
+	}
+	const renderer = new WebGLRenderer( { canvas, context, ...attributes } );
 	renderer.setClearColor( 0x000000, 0 );
 	renderer.outputColorSpace = SRGBColorSpace;
 	// Khronos's neutral tone mapping keeps a graphic's colours as they are, where a filmic one would shift them.

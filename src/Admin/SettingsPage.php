@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\AssemblyShown;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Mount;
@@ -19,11 +20,15 @@ use CreativeBranding\SkateboardBuilder\Admin\Settings\Refused;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Submission;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\TabForm;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\UploadCap;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
+use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
+use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Admin_Settings;
 use WC_Settings_Page;
 
@@ -40,7 +45,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * the person typed is shown again with each problem beside its line.
  *
  * From 1.5.0 the tab's form is drawn inside the admin kit (docs/ADMIN-KIT.md, D-608), which DataForm stands in front
- * of in four cards: Where specs come from and Builds open, New kits and Advanced: visitor requests shut with a summary.
+ * of in its cards: Where specs come from and Builds open, New kits and Advanced: visitor requests shut with a summary,
+ * and from 1.9.0 Shoppers' own graphics shut (D-2112).
  * The form with no script is the page, as it was.
  *
  * The class answers WooCommerce's settings API for the tab and holds nothing else: the cards are `Settings\Cards`,
@@ -64,6 +70,13 @@ final class SettingsPage extends WC_Settings_Page {
 	private ?Refused $refused = null;
 
 	/**
+	 * Where the graphics' settings are read, as their save writes them; null where the page was built without it.
+	 *
+	 * @var GraphicTerms|null
+	 */
+	private ?GraphicTerms $graphics = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 0.3.0
@@ -72,7 +85,7 @@ final class SettingsPage extends WC_Settings_Page {
 	 * @param SettingsEditor $editor   Checks and saves them.
 	 */
 	public function __construct( private ShopSettings $settings, private SettingsEditor $editor ) {
-		$this->id    = 'cbuild';
+		$this->id    = SettingsTab::ID;
 		$this->label = __( 'Builder', 'creative-skateboard-builder' );
 		parent::__construct();
 		add_action( 'woocommerce_admin_field_' . Controls::MAPPING, array( $this, 'mappingField' ), 10, 0 );
@@ -146,7 +159,7 @@ final class SettingsPage extends WC_Settings_Page {
 	 */
 	public function form(): Form {
 		$lines = array_values( array_filter( $this->lines(), static fn( array $line ): bool => '' !== $line['attribute'] . $line['spec'] . $line['unit'] ) );
-		return TabForm::of( $this->terms(), $lines, $this->order(), $this->refused?->errors() ?? Errors::none() );
+		return TabForm::of( $this->terms(), $lines, $this->order(), $this->refused?->errors() ?? Errors::none(), self::uploadCap() );
 	}
 
 	/**
@@ -159,7 +172,7 @@ final class SettingsPage extends WC_Settings_Page {
 	public function termsField( mixed $field ): void {
 		$card  = is_array( $field ) && is_string( $field['group'] ?? null ) ? $field['group'] : '';
 		$wrong = $this->refused?->terms() ?? array();
-		$all   = Terms::rows( $this->terms() );
+		$all   = Terms::rows( $this->terms(), self::uploadCap() );
 		$rows  = array();
 		foreach ( Cards::terms( $card ) as $name ) {
 			$rows[] = $all[ $name ] + array(
@@ -222,7 +235,7 @@ final class SettingsPage extends WC_Settings_Page {
 	 * @since 0.3.0
 	 */
 	public function save(): void {
-		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+		if ( ! Capability::held() ) {
 			return;
 		}
 		check_admin_referer( 'woocommerce-settings' );
@@ -266,7 +279,43 @@ final class SettingsPage extends WC_Settings_Page {
 	 * @return array<string, string>
 	 */
 	private function terms(): array {
-		return $this->refused->terms ?? $this->shown( $this->settings->terms() );
+		return ( $this->refused->terms ?? $this->shown( $this->settings->terms() ) ) + $this->graphicsShown();
+	}
+
+	/**
+	 * This page, reading the graphics' settings through `GraphicTerms` (the 1.9.0 release audit's COH-B2-12, D-2341).
+	 * Called only from the container's additions (D-208). The page is the one WooCommerce was handed, with its hooks
+	 * added in its constructor, so it is given the port itself, not copied.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param GraphicTerms $graphics Where the graphics' settings are read.
+	 */
+	public function withGraphics( GraphicTerms $graphics ): self {
+		$this->graphics = $graphics;
+		return $this;
+	}
+
+	/**
+	 * The graphics' settings as their fields show them (1.9.0, D-2112): as `GraphicTerms` reads them, the port their
+	 * save goes through (COH-B2-12, D-2341). A page built without it, by 1.8.0's container during an update, reads
+	 * the stored settings, so a save from it never writes the defaults over the shop's.
+	 *
+	 * @return array<string, string>
+	 */
+	private function graphicsShown(): array {
+		return array_map( 'strval', ( $this->graphics?->settings() ?? GraphicSettings::read( get_option( Options::SETTINGS, array() ) ) )->values );
+	}
+
+	/**
+	 * The most bytes the site takes in one upload, which holds a shopper's graphic below the Largest file where it is
+	 * lower (D-2222), and whether the network's limit is the one that holds it: on a network, WordPress's
+	 * `upload_size_limit_filter()` holds `wp_max_upload_size()` to the network's Max upload file size and the site's
+	 * space left (WordPress 7.2, wp-includes/ms-functions.php:2706, hooked at ms-default-filters.php:103; D-2485, D-2486).
+	 */
+	private static function uploadCap(): UploadCap {
+		$host = wp_max_upload_size();
+		return new UploadCap( $host, is_multisite() && upload_size_limit_filter( PHP_INT_MAX ) <= $host );
 	}
 
 	/**
@@ -282,15 +331,11 @@ final class SettingsPage extends WC_Settings_Page {
 		$assembly = $terms->assembly;
 		$text     = static fn( mixed $value ): string => is_string( $value ) ? $value : '';
 		return array(
-			'discount'       => Labels::typed( $text( $stored[ BuildTerms::DISCOUNT ] ) ),
-			'coupons'        => $terms->fixedCoupons,
-			'recommended'    => $terms->recommendedOrder,
-			'rate'           => (string) $route->rateLimit,
-			'header'         => $route->proxyHeader,
-			'default_on'     => true === ( $assembly['default_on'] ?? false ) ? '1' : '',
-			'fee'            => Labels::typed( $text( $assembly['fee'] ?? '' ) ),
-			'lead_time'      => $text( $assembly['lead_time'] ?? '' ),
-			'returns_notice' => $text( $assembly['returns_notice'] ?? '' ),
-		);
+			'discount'    => Labels::typed( $text( $stored[ BuildTerms::DISCOUNT ] ) ),
+			'coupons'     => $terms->fixedCoupons,
+			'recommended' => $terms->recommendedOrder,
+			'rate'        => (string) $route->rateLimit,
+			'header'      => $route->proxyHeader,
+		) + array_diff_key( AssemblyShown::values( $assembly, array() ), array_flip( array( 'assembly', 'lead_days' ) ) );
 	}
 }

@@ -40,10 +40,9 @@ final class WooSlotParts {
 	 */
 	public static function of( SlotSources $sources, array $found, array $facts ): array {
 		$variations = array();
+		// A product's own row goes under 0, which is no product's ID, so only a variation is ever read from here.
 		foreach ( $facts as $fact ) {
-			if ( $fact->of > 0 ) {
-				$variations[ $fact->of ][] = $fact;
-			}
+			$variations[ $fact->of ][] = $fact;
 		}
 		$chosen = array();
 		// What the sources find, and then what they name: a named product is not narrowed.

@@ -39,6 +39,30 @@ done
 for file in assets/src/builder/three/stage.ts assets/src/builder/three/ar/webxr.ts assets/src/builder/ar-view.ts assets/src/builder/three-view.ts assets/src/builder/qr-dialog.ts assets/src/builder/nav.ts; do
 	check "a change to $file alone runs the focused tests" '[ "$(bash tools/verify.sh --browser "$file")" = focused ]'
 done
+# D-2189: /verify holds a lane's translations to the code's strings, with no committed POT or compiled file read, where
+# the strict check would fail on a lane's .po-only commit; CI and land-i18n keep the strict one.
+check "verify runs the i18n check of the sources, not the strict one" 'grep -qx "step composer i18n:check-sources" tools/verify.sh && ! grep -qx "step composer i18n:check" tools/verify.sh'
+i18n_pot="$work/i18n.pot"; i18n_po="$work/creative-skateboard-builder-fr_CA.po"
+printf 'msgid ""\nmsgstr ""\n"Content-Type: text/plain; charset=UTF-8\\n"\n\nmsgid "Pick a deck"\nmsgstr ""\n' > "$i18n_pot"
+printf 'msgid ""\nmsgstr ""\n"Language: fr_CA\\n"\n"Plural-Forms: nplurals=2; plural=(n > 1);\\n"\n"Content-Type: text/plain; charset=UTF-8\\n"\n\nmsgid "Pick a deck"\nmsgstr "Choisissez une planche"\n' > "$i18n_po"
+check "the sources check passes a whole translation with no compiled file beside it" 'CBUILD_I18N_SOURCES=1 php tools/i18n-check.php "$i18n_pot" "$i18n_pot" "$i18n_po" > /dev/null'
+check "and the strict check refuses the same tree, for its missing compiled file" '! php tools/i18n-check.php "$i18n_pot" "$i18n_pot" "$i18n_po" > /dev/null 2>&1'
+printf '\nmsgid "Pick your trucks"\nmsgstr ""\n' >> "$i18n_pot"
+check "the sources check fails a string the code has and the translation lacks" '! CBUILD_I18N_SOURCES=1 php tools/i18n-check.php "$i18n_pot" "$i18n_pot" "$i18n_po" > /dev/null 2>&1'
+# The 1.9.0 audit's ALL-H2-6 (D-2328): a string only the scripts use is held to the script JSON its script reads, as
+# the .l10n.php is held for the rest.
+js_dir="$work/js-i18n"; mkdir -p "$js_dir"
+js_pot="$js_dir/i18n.pot"; js_po="$js_dir/creative-skateboard-builder-fr_CA.po"
+printf 'msgid ""\nmsgstr ""\n"Content-Type: text/plain; charset=UTF-8\\n"\n\nmsgid "Pick a deck"\nmsgstr ""\n\n#: build/x/index.js:1\nmsgid "Spin"\nmsgstr ""\n' > "$js_pot"
+printf 'msgid ""\nmsgstr ""\n"Language: fr_CA\\n"\n"Plural-Forms: nplurals=2; plural=(n > 1);\\n"\n"Content-Type: text/plain; charset=UTF-8\\n"\n\nmsgid "Pick a deck"\nmsgstr "Choisissez une planche"\n\n#: build/x/index.js:1\nmsgid "Spin"\nmsgstr "Tourner"\n' > "$js_po"
+printf '<?php\nreturn array( "messages" => array( "Pick a deck" => "Choisissez une planche" ) );\n' > "$js_dir/creative-skateboard-builder-fr_CA.l10n.php"
+js_json="$js_dir/creative-skateboard-builder-fr_CA-$(printf '%s' build/x/index.js | md5 -q 2> /dev/null || printf '%s' build/x/index.js | md5sum | cut -d' ' -f1).json"
+printf '{"source":"build/x/index.js","locale_data":{"messages":{"":{"domain":"messages"},"Spin":["Faire tourner"]}}}' > "$js_json"
+check "the strict check refuses a script's string its JSON translates otherwise (ALL-H2-6)" '! php tools/i18n-check.php "$js_pot" "$js_pot" "$js_po" > "$work/js-i18n.out" 2>&1 && grep -q "\"Spin\" is not compiled" "$work/js-i18n.out"'
+rm "$js_json"
+check "or that no JSON holds (ALL-H2-6)" '! php tools/i18n-check.php "$js_pot" "$js_pot" "$js_po" > "$work/js-i18n.out" 2>&1 && grep -q "\"Spin\" is not compiled" "$work/js-i18n.out"'
+printf '{"source":"build/x/index.js","locale_data":{"messages":{"":{"domain":"messages"},"Spin":["Tourner"]}}}' > "$js_json"
+check "and passes it compiled as the translation says (ALL-H2-6)" 'php tools/i18n-check.php "$js_pot" "$js_pot" "$js_po" > "$work/js-i18n.out" 2>&1 || { cat "$work/js-i18n.out"; false; }'
 check "two mapped modules run the focused tests" '[ "$(bash tools/verify.sh --browser assets/src/builder/three/stage.ts assets/src/builder/nav.ts)" = focused ]'
 check "a mapped module with one the map doesn't map runs the browser step whole" '[ "$(bash tools/verify.sh --browser assets/src/builder/three/stage.ts assets/src/builder/bar.ts)" = full ]'
 check "with no map, every builder module runs the browser step whole" '[ "$(CBUILD_BROWSER_MAP="$work/none.json" bash tools/verify.sh --browser assets/src/builder/nav.ts)" = full ]'
@@ -86,7 +110,7 @@ read -r up_port down_port half_port side_port <<< "$(free_pairs 4 | tr '\n' ' ')
 mkdir "$work/cbuild-verify-9990.lock"
 echo "$holder" > "$work/cbuild-verify-9990.lock/pid"
 set +e
-TMPDIR="$work" CBUILD_PORT=9990 bash tools/verify.sh > "$work/second.log" 2>&1
+TMPDIR="$work" CBUILD_LOCK_DIR="$work" CBUILD_PORT=9990 bash tools/verify.sh > "$work/second.log" 2>&1
 # shellcheck disable=SC2034 # read by check's eval.
 code=$?
 set -e
@@ -118,11 +142,11 @@ git -C "$a" -c user.name=selftest -c user.email=selftest@example.com commit -q -
 git worktree add -q --detach "$b" "$(git -C "$a" rev-parse HEAD)"
 echo ' ' >> "$b/README.md"
 set +e
-( cd "$a" && TMPDIR="$work" CBUILD_PORT="$side_port" bash tools/verify.sh --full --split 2 "$b" ) > "$work/split-b.log" 2>&1
+( cd "$a" && TMPDIR="$work" CBUILD_LOCK_DIR="$work" CBUILD_PORT="$side_port" bash tools/verify.sh --full --split 2 "$b" ) > "$work/split-b.log" 2>&1
 # shellcheck disable=SC2034 # read by check's eval.
 split_b=$?
 echo ' ' >> "$a/README.md"
-( cd "$a" && TMPDIR="$work" CBUILD_PORT="$side_port" bash tools/verify.sh --full --split 2 "$b" ) > "$work/split-a.log" 2>&1
+( cd "$a" && TMPDIR="$work" CBUILD_LOCK_DIR="$work" CBUILD_PORT="$side_port" bash tools/verify.sh --full --split 2 "$b" ) > "$work/split-a.log" 2>&1
 # shellcheck disable=SC2034 # read by check's eval.
 split_a=$?
 ( cd "$a" && bash tools/verify.sh --full --split 2 ) > /dev/null 2>&1
@@ -155,7 +179,7 @@ stub_run() { # <dir> <log> <verify.sh's arguments…>; echoes the exit code
 	local dir="$1" log="$2"
 	shift 2
 	set +e
-	( cd "$dir" && TMPDIR="$work" CBUILD_PORT="${stub_port:-$up_port}" CBUILD_TESTS_PORT="$(( ${stub_port:-$up_port} + 1 ))" bash tools/verify.sh "$@" ) > "$log" 2>&1
+	( cd "$dir" && TMPDIR="$work" CBUILD_LOCK_DIR="$work" CBUILD_PORT="${stub_port:-$up_port}" CBUILD_TESTS_PORT="$(( ${stub_port:-$up_port} + 1 ))" bash tools/verify.sh "$@" ) > "$log" 2>&1
 	echo $?
 	set -e
 }

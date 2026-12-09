@@ -10,10 +10,10 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Privacy;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
 use CreativeBranding\SkateboardBuilder\Service\ErasedBuilds;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
-use CreativeBranding\SkateboardBuilder\Install\Sites;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\UndoStore;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -24,7 +24,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Saved builds are the plugin's only personal data (docs/PRIVACY.md). WordPress's exporter and eraser find them by the
+ * Saved builds, and from 1.9.0 shoppers' uploaded graphics (`GraphicPrivacyHooks`), are the plugin's personal data
+ * (docs/PRIVACY.md). WordPress's exporter and eraser find them by the
  * account's email address (wp-admin/includes/privacy-tools.php:822, :955); a deleted account's go with it, on its
  * site with `delete_user` (wp-admin/includes/user.php:386) and on every site of a network with `wpmu_delete_user`
  * (wp-admin/includes/ms.php:174); and the suggested policy text says what is kept, on `admin_init`, as
@@ -114,20 +115,7 @@ final class PrivacyHooks implements Hookable {
 	 */
 	public function export( string $email, int $page = 1 ): array {
 		$user = get_user_by( 'email', $email );
-		if ( ! $user instanceof WP_User || $page > 1 ) {
-			return array(
-				'data' => array(),
-				'done' => true,
-			);
-		}
-		$items = array();
-		foreach ( ( $this->saved )()->of( $user->ID ) as $build ) {
-			$items[] = SavedBuildExport::item( $build );
-		}
-		return array(
-			'data' => $items,
-			'done' => true,
-		);
+		return PrivacyAnswers::exported( $this->saved, $user instanceof WP_User ? $user->ID : null, $page, SavedBuildExport::item( ... ) );
 	}
 
 	/**
@@ -141,17 +129,8 @@ final class PrivacyHooks implements Hookable {
 	 * @return array{items_removed: bool, items_retained: bool, messages: list<string>, done: bool}
 	 */
 	public function erase( string $email, int $page = 1 ): array {
-		$user    = get_user_by( 'email', $email );
-		$removed = $user instanceof WP_User && $page < 2 && ( $this->erased )()->erase( $user->ID ) > 0;
-		// A build the customer deleted stays whole in their session until it is next read or the session ends. It can't
-		// be brought back past the erasure, but WordPress asks what is kept, so it is reported (SEC-11, D-1769).
-		$kept = $user instanceof WP_User && $page < 2 && ( $this->erased )()->copyKept( $user->ID );
-		return array(
-			'items_removed'  => $removed,
-			'items_retained' => $kept,
-			'messages'       => $kept ? array( __( 'A saved build this customer deleted recently stays in their shop session until the session ends. It can no longer be restored.', 'creative-skateboard-builder' ) ) : array(),
-			'done'           => true,
-		);
+		$user = get_user_by( 'email', $email );
+		return PrivacyAnswers::erased( $this->erased, $user instanceof WP_User ? $user->ID : null, $page );
 	}
 
 	/**
@@ -162,7 +141,9 @@ final class PrivacyHooks implements Hookable {
 	 * @param mixed $user The user's ID.
 	 */
 	public function deleted( mixed $user ): void {
-		( $this->saved )()->forget( is_numeric( $user ) ? (int) $user : 0 );
+		if ( is_numeric( $user ) ) {
+			( $this->saved )()->forget( (int) $user );
+		}
 	}
 
 	/**
@@ -181,11 +162,10 @@ final class PrivacyHooks implements Hookable {
 		}
 		$id    = is_numeric( $user ) ? (int) $user : 0;
 		$saved = ( $this->saved )();
-		Sites::each(
+		// The one walk of the sites the plugin runs on, which the graphics' handler takes too (COH-2, D-2289).
+		RunningSites::each(
 			static function () use ( $id, $saved ): void {
-				if ( false !== get_option( Options::DB_VERSION ) ) {
-					$saved->forget( $id );
-				}
+				$saved->forget( $id );
 			}
 		);
 	}
@@ -205,11 +185,25 @@ final class PrivacyHooks implements Hookable {
 			_n( 'When you delete a saved build, a copy of it stays in your session on this site, so you can undo the delete for %s minute. After that the copy cannot be brought back, and it goes when your session ends, at most a week after your last visit.', 'When you delete a saved build, a copy of it stays in your session on this site, so you can undo the delete for %s minutes. After that the copy cannot be brought back, and it goes when your session ends, at most a week after your last visit.', UndoStore::MINUTES, 'creative-skateboard-builder' ),
 			number_format_i18n( UndoStore::MINUTES ) 
 		);
+		// The shop's own retention periods, not the defaults (audit NEW-1, D-2278).
+		$retention = GraphicRetention::read( get_option( Options::SETTINGS, array() ) );
+		$unordered = sprintf(
+			/* translators: %s: how many days an uploaded image no order holds is kept, such as 7. */
+			_n( 'An image no order holds is deleted %s day after you upload it.', 'An image no order holds is deleted %s days after you upload it.', $retention->unorderedDays, 'creative-skateboard-builder' ),
+			number_format_i18n( $retention->unorderedDays )
+		);
+		$ordered = sprintf(
+			/* translators: %s: how many days an image that is part of an order is kept after the order is completed, such as 90. */
+			_n( 'An image that is part of an order is kept with the order, and deleted %s day after the order is completed.', 'An image that is part of an order is kept with the order, and deleted %s days after the order is completed.', $retention->orderedDays, 'creative-skateboard-builder' ),
+			number_format_i18n( $retention->orderedDays )
+		);
 		$text = '<p>' . esc_html__( 'When you are signed in, you can save a skateboard build from the builder. We keep each saved build with your account: the parts you picked, whether you asked for assembly, the name you gave it, when you saved it, and what the parts and the build cost then. You find them under My builds in your account, where you can rename or delete them.', 'creative-skateboard-builder' ) . '</p>'
 			. '<p>' . esc_html__( 'Saved builds are kept until you delete them or your account is deleted. They are included when you ask us for a copy of your personal data, and deleted when you ask us to erase it.', 'creative-skateboard-builder' ) . '</p>'
 			. '<p>' . esc_html( $undo ) . '</p>'
 			. '<p>' . esc_html__( 'When we erase your saved builds at your request, we keep the time of that erasure with your account, so a build deleted before it cannot be brought back.', 'creative-skateboard-builder' ) . '</p>'
 			. '<p>' . esc_html__( 'A link to a build holds only the parts picked, and nothing about you. A picture of a build holds only the parts\' images.', 'creative-skateboard-builder' ) . '</p>'
+			. '<p>' . esc_html__( 'Where the shop lets you put a graphic of your own on a deck, we keep each image you upload, saved again without its metadata, with the time you uploaded it and its size. It is not in the site\'s Media Library, and the shop shows it only to you and its staff. Its file is named by a long random code that is never published. If you are not signed in, it is kept with your visit to the shop, through the shop\'s cart cookie.', 'creative-skateboard-builder' ) . '</p>'
+			. '<p>' . esc_html( $unordered ) . ' ' . esc_html( $ordered ) . ' ' . esc_html__( 'Your images are included when you ask us for a copy of your personal data; those no order holds are deleted when you ask us to erase it or when your account is deleted.', 'creative-skateboard-builder' ) . '</p>'
 			. '<p>' . esc_html__( 'When you use See it at real size, your phone shows the board through its camera. The camera\'s picture stays on your phone: this site doesn\'t receive, keep or send it.', 'creative-skateboard-builder' ) . '</p>';
 		wp_add_privacy_policy_content( __( 'Creative Skateboard Builder', 'creative-skateboard-builder' ), wp_kses_post( $text ) );
 	}

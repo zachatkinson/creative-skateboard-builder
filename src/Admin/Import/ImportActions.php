@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Import;
 
+use CreativeBranding\SkateboardBuilder\Admin\ScreenNotice;
+use CreativeBranding\SkateboardBuilder\Admin\PostedAction;
 use CreativeBranding\SkateboardBuilder\Admin\ImportScreen;
 use CreativeBranding\SkateboardBuilder\Port\UploadRefused;
 use CreativeBranding\SkateboardBuilder\Port\Uploads;
@@ -44,11 +46,7 @@ final class ImportActions {
 	 * @since 1.7.0 From `ImportScreen` (0.3.0).
 	 */
 	public static function asked(): string {
-		if ( ! isset( $_POST['cbuild_action'] ) || ! current_user_can( 'manage_woocommerce' ) ) {
-			return '';
-		}
-		check_admin_referer( ImportScreen::NONCE );
-		return is_string( $_POST['cbuild_action'] ) ? sanitize_key( wp_unslash( $_POST['cbuild_action'] ) ) : '';
+		return PostedAction::of( ImportScreen::NONCE ) ?? '';
 	}
 
 	/**
@@ -60,12 +58,12 @@ final class ImportActions {
 		$action = self::asked();
 		if ( 'discard' === $action ) {
 			$this->import->discard();
-			return new ImportAnswer( ImportScreen::url( array( 'notice' => 'discarded' ) ) );
+			return new ImportAnswer( ImportScreen::url( ScreenNotice::at( ScreenNotice::IMPORT_DISCARDED ) ) );
 		}
 		if ( 'confirm' === $action ) {
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked in asked().
 			$token = isset( $_POST['cbuild_token'] ) && is_string( $_POST['cbuild_token'] ) ? sanitize_key( wp_unslash( $_POST['cbuild_token'] ) ) : '';
-			return new ImportAnswer( ImportScreen::url( array( 'notice' => $this->import->confirm( $token, get_current_user_id() ) ? 'started' : 'stale' ) ) );
+			return new ImportAnswer( ImportScreen::url( ScreenNotice::at( $this->import->confirm( $token, get_current_user_id() ) ? ScreenNotice::IMPORT_STARTED : ScreenNotice::IMPORT_STALE ) ) );
 		}
 		if ( 'read' !== $action ) {
 			return new ImportAnswer();

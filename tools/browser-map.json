@@ -3683,7 +3683,19 @@
 			"tests/e2e/shelf.spec.ts": "whole"
 		}
 	},
-	"new": [ "assets/src/builder/three/truck.ts" ],
+	"new": [
+		"assets/src/builder/graphic-actions.ts",
+		"assets/src/builder/graphic/index.ts",
+		"assets/src/builder/graphic/keys.ts",
+		"assets/src/builder/graphic/place.ts",
+		"assets/src/builder/held-room.ts",
+		"assets/src/builder/step-cards.ts",
+		"assets/src/builder/three/floor.ts",
+		"assets/src/builder/three/hanger.ts",
+		"assets/src/builder/three/hardware.ts",
+		"assets/src/builder/three/truck.ts",
+		"assets/src/builder/three/turned.ts"
+	],
 	"declared": {
 		"tests/e2e/3d.spec.ts": 62,
 		"tests/e2e/admin-header.spec.ts": 6,

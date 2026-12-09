@@ -31,6 +31,9 @@ final class CustomerOrderHooksTest extends TestCase {
 
 	public function test_a_part_rows_indent_is_written_once(): void {
 		$code = (string) file_get_contents( __DIR__ . '/../../../src/Order/PartRowIndent.php' );
-		self::assertSame( 1, substr_count( $code, 'th:first-child' ), 'the page and the emails build the one rule' );
+		$rule = (string) file_get_contents( __DIR__ . '/../../../assets/src/inline/part-row.css' );
+		self::assertSame( 1, substr_count( $rule, 'th:first-child' ), 'the rule is written once, in its stylesheet (D-2368)' );
+		self::assertSame( 1, substr_count( $code, 'Sheets::PART_ROW' ), 'the page and the emails build the one rule' );
+		self::assertStringNotContainsString( 'first-child', $code );
 	}
 }

@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ThreeButtons;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\BarView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GuideView;
@@ -32,6 +33,8 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use PHPUnit\Framework\Attributes\DataProvider;
+use CreativeBranding\SkateboardBuilder\Front\StateAnswer\ShelfAnswer;
+use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -807,6 +810,21 @@ final class BuilderViewTest extends TestCase {
 	}
 
 	// "0 of 0 parts shown" is not said: the step says why it lists nothing (#124). One part is counted as it is.
+	/**
+	 * The 1.9.0 release audit's COH-B3-5 (D-2344): the Show more button asks for the page after the one the answer
+	 * pages the shelf at, at any size the link sends.
+	 */
+	public function test_show_more_asks_for_the_page_after_the_answers(): void {
+		$shelf = array(
+			'matching' => 200,
+			'more'     => 1,
+		);
+		foreach ( array( 0, 7, Shelf::SHOWN, 90 ) as $sent ) {
+			$link = ( new BuildLink( array(), null, SlotKey::WHEELS ) )->showing( $sent );
+			self::assertSame( (string) ( ShelfAnswer::page( $link )->shown + Shelf::SHOWN ), ShowMore::page( $shelf, 30, $link )['value'], (string) $sent );
+		}
+	}
+
 	public function test_show_more_counts_what_is_shown_only_where_something_matches(): void {
 		self::assertSame( '', ShowMore::more( array( 'matching' => 0 ), 0 )['count'] );
 		self::assertSame( '1 of 1 part shown', ShowMore::more( array( 'matching' => 1 ), 1 )['count'] );
@@ -1478,6 +1496,10 @@ final class BuilderViewTest extends TestCase {
 						'zoom'   => true,
 						'pan'    => true,
 					),
+					'buttons'  => ThreeButtons::of(
+						array( 'top', 'under', 'side', 'graphic' ),
+						false === ( $settings['tricks'] ?? true ) ? array() : array( 'ollie', 'kickflip', 'heelflip', 'pop-shove-it', '360-flip' )
+					),
 				),
 				$three( $settings, $start ),
 				$case
@@ -1507,6 +1529,8 @@ final class BuilderViewTest extends TestCase {
 			$some['controls'],
 			'each switch off leaves its control out'
 		);
+		self::assertSame( array( 'Top', 'Underside', 'Side' ), array_column( $some['buttons']['views'], 'text' ), 'and its button, with words (D-2351)' );
+		self::assertSame( array( 'kickflip', 'heelflip', 'pop-shove-it', '360-flip' ), array_column( $some['buttons']['tricks'], 'value' ) );
 		$GLOBALS['cbuild_test_filters']['cbuild_part_classes'] = static fn( array $classes, int $part, string $slot ): array => 102 === $part && SlotKey::DECK === $slot ? array( 'is-flagged' ) : $classes;
 		self::assertSame( 'cbuild-3d__canvas is-flagged', $three( array( 'view_3d' => true ), new BuildLink( array( SlotKey::DECK => 102 ), null, SlotKey::TRUCKS ) )['canvas'] );
 		// The options audit's N2 (M16): a canvas a plugin veils is not shown sharp at real size, so the view says so.
@@ -1530,5 +1554,43 @@ final class BuilderViewTest extends TestCase {
 				)
 			)['canvas']
 		);
+	}
+
+	// TEST-1 (D-2140): the members BuilderView keeps for the previous release's container (D-208) answer as the pieces
+	// they moved to.
+	public function test_the_members_kept_for_the_previous_release_answer_as_their_pieces(): void {
+		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, array(), null, State::REVIEW );
+		self::assertNotNull( $state );
+		$link     = new BuildLink();
+		$answer   = array( 'currency' => array( 'symbol' => '$' ) );
+		$reopened = array(
+			'changes' => array(
+				array(
+					'slot'    => 'wheels',
+					'label'   => 'Wheels',
+					'was'     => 1,
+					'name'    => 'Red wheels',
+					'reason'  => 'gone',
+					'closest' => null,
+				),
+			),
+			'prices'  => array(),
+			'then'    => null,
+			'now'     => '$100.00',
+			'picks'   => array( SlotKey::DECK => 101 ),
+			'first'   => SlotKey::WHEELS,
+		);
+		$view     = array(
+			'isStep'    => true,
+			'isReview'  => true,
+			'isChanges' => false,
+		);
+		self::assertSame( GuideView::guide( $state, $answer, $link, self::BASE, null ), BuilderView::guide( $state, $answer, $link, self::BASE, null ) );
+		self::assertTrue( BuilderView::atStart( $state->at( SlotKey::DECK ), $link ) );
+		self::assertFalse( BuilderView::atStart( $state, new BuildLink( array(), null, State::REVIEW ) ) );
+		self::assertSame( ChangedWords::of( $reopened ), BuilderView::changedWords( $reopened ) );
+		self::assertNotSame( array(), BuilderView::changedWords( $reopened )['changes'] );
+		self::assertSame( ChangesView::reopened( $view, $reopened, $state, true ), ( new BuilderView() )->reopened( $view, $reopened, $state, true ) );
+		self::assertTrue( ( new BuilderView() )->reopened( $view, $reopened, $state, true )['isChanges'] );
 	}
 }

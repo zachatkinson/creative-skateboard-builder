@@ -9,9 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
-use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
-use CreativeBranding\SkateboardBuilder\Port\PartSlots;
+use CreativeBranding\SkateboardBuilder\Port\PackHolders;
 use CreativeBranding\SkateboardBuilder\Port\WheelPacks;
 use CreativeBranding\SkateboardBuilder\Support\PackMeta;
 use WC_Product;
@@ -24,11 +23,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Reads and writes `_cbuild_pack` through WooCommerce's CRUD, and asks the kits which parts their wheels slot takes.
  * Each read is batched: the products a call names are loaded in one go, every pack is read a page at a time, and the
  * slots of every part are asked at once, so an import page of 100 rows of four wheels costs what one row does
- * (D-1901, D-2010).
+ * (D-1901, D-2010). It tells the product whose pack a size takes too (`PackHolders`, D-2171).
  *
  * @since 1.8.0
  */
-final class WooWheelPacks implements WheelPacks {
+final class WooWheelPacks implements WheelPacks, PackHolders {
 
 	/**
 	 * The packs read a query at a time, as the Catalogue check pages the catalogue.
@@ -54,15 +53,7 @@ final class WooWheelPacks implements WheelPacks {
 	 * @return list<int>
 	 */
 	public function wheelParts( int ...$parts ): array {
-		$published = PublishedParts::of( ...$parts );
-		if ( array() === $published ) {
-			return array();
-		}
-		$kits = array_values( array_column( $this->kits->all(), 'kit' ) );
-		// The shop's kits answer for every part at once; a kits that can't, a part at a time.
-		$many  = self::many( $this->kits );
-		$slots = null !== $many ? $many->slotsOfEach( $published, ...$kits ) : array_map( fn( int $part ): array => $this->kits->slotsOf( $part, ...$kits ), array_combine( $published, $published ) );
-		return array_values( array_filter( $published, static fn( int $part ): bool => in_array( SlotKey::WHEELS, $slots[ $part ] ?? array(), true ) ) );
+		return WheelParts::of( PublishedParts::of( ...$parts ), $this->kits );
 	}
 
 	/**
@@ -83,6 +74,28 @@ final class WooWheelPacks implements WheelPacks {
 			}
 		}
 		return $held;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * The parts' posts are read in one query, none where they are read already, as the Catalogue check's are.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int ...$parts Products' and variations' IDs.
+	 * @return array<int, int>
+	 */
+	public function holders( int ...$parts ): array {
+		_prime_post_caches( $parts, false, false );
+		$holders = array();
+		foreach ( $parts as $part ) {
+			$holder = PackHolder::of( $part );
+			if ( null !== $holder ) {
+				$holders[ $part ] = $holder;
+			}
+		}
+		return $holders;
 	}
 
 	/**
@@ -154,14 +167,5 @@ final class WooWheelPacks implements WheelPacks {
 			}
 		}
 		return $skus;
-	}
-
-	/**
-	 * The kits as they answer for many parts at once, where they can.
-	 *
-	 * @param Kits $kits The kits.
-	 */
-	private static function many( Kits $kits ): ?PartSlots {
-		return $kits instanceof PartSlots ? $kits : null;
 	}
 }

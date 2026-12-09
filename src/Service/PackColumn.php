@@ -22,7 +22,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * a product with no SKU named `id:` and its ID, as WooCommerce's own product CSV names one. An empty cell leaves the
  * pack as it is, as an empty `layer_image` does; the "Mixed pack" tick is the Part specs panel's alone. A cell is held
  * to the panel's rule (`PackWheels`), and a page of rows is read together: its packs, its names and which of the
- * wheels are wheel parts, a few reads a page and not a few a row.
+ * wheels are wheel parts, a few reads a page and not a few a row. A pack is kept on its product, as the panel keeps it
+ * (D-1901), so a cell on a size's row is refused with the product's name (`PackOnSize`, #256, D-2171).
  *
  * @since 1.8.0
  */
@@ -34,6 +35,13 @@ final class PackColumn {
 	 * @since 1.8.0
 	 */
 	public const string NAME = 'pack_wheels';
+
+	/**
+	 * The product whose pack each of the page's parts takes, by part.
+	 *
+	 * @var array<int, int>
+	 */
+	private array $owners = array();
 
 	/**
 	 * The packs the page's parts hold, by part.
@@ -68,7 +76,8 @@ final class PackColumn {
 	 *
 	 * @since 1.8.0
 	 *
-	 * @param WheelPacks $packs The packs.
+	 * @param WheelPacks $packs The packs. Since 1.9.0 packs that tell each size's product too (`PackHolders`); others,
+	 *                          as 1.8.0's, have a size's row read as its own.
 	 * @param PartSpecs  $parts The products, by SKU.
 	 */
 	public function __construct( private WheelPacks $packs, private PartSpecs $parts ) {}
@@ -93,9 +102,10 @@ final class PackColumn {
 			}
 		}
 		$page->held   = array() === $asked ? array() : $this->packs->held( ...$asked );
+		$page->owners = array() === $asked ? array() : PackOnSize::holders( $this->packs )?->holders( ...$asked ) ?? array();
 		$page->found  = $this->found( array_unique( $names ) );
 		$page->wheels = array() === $page->found ? array() : $this->packs->wheelParts( ...array_values( array_unique( $page->found ) ) );
-		$listed       = array_merge( array_values( $page->found ), ...array_column( $page->held, 'wheels' ) );
+		$listed       = array_merge( array_values( $page->found ), PackOnSize::products( $page->owners ), ...array_column( $page->held, 'wheels' ) );
 		$page->names  = array() === $listed ? array() : $this->packs->skus( ...array_unique( $listed ) );
 		return $page;
 	}
@@ -114,6 +124,10 @@ final class PackColumn {
 		$names = self::split( $cell );
 		if ( array() === $names ) {
 			return array( null, array(), null );
+		}
+		$product = PackOnSize::product( $this->owners, $part );
+		if ( null !== $product ) {
+			return array( null, array( self::problem( PackOnSize::CODE, self::listed( array( $product ), $this->names ) ) ), null );
 		}
 		$problems = array();
 		$asked    = array();
@@ -144,7 +158,7 @@ final class PackColumn {
 	}
 
 	/**
-	 * A pack's wheels as a sheet names them, for the export.
+	 * A pack's wheels as a sheet names them, for the export, on its product's row alone.
 	 *
 	 * @since 1.8.0
 	 *
@@ -152,9 +166,13 @@ final class PackColumn {
 	 * @return array<int, string> The cell of each part that lists wheels, by part.
 	 */
 	public function cells( int ...$parts ): array {
-		$held  = $this->packs->held( ...$parts );
-		$skus  = $this->packs->skus( ...array_unique( array_merge( array(), ...array_column( $held, 'wheels' ) ) ) );
-		$cells = array();
+		// A size takes its product's pack, on the product's row; a pack of its own, left from 1.8.0, is not read
+		// (D-2171), so it is not written either, or the sheet's round trip would refuse the row (D-2373).
+		$owners = PackOnSize::holders( $this->packs )?->holders( ...$parts ) ?? array();
+		$own    = array_filter( $parts, static fn( int $part ): bool => null === PackOnSize::product( $owners, $part ) );
+		$held   = array() === $own ? array() : $this->packs->held( ...$own );
+		$skus   = $this->packs->skus( ...array_unique( array_merge( array(), ...array_column( $held, 'wheels' ) ) ) );
+		$cells  = array();
 		foreach ( $held as $part => $pack ) {
 			if ( array() !== $pack['wheels'] ) {
 				$cells[ $part ] = self::listed( $pack['wheels'], $skus );

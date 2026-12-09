@@ -12,6 +12,8 @@ export interface Route {
 	page: number;
 	/** The page's language. */
 	locale: string;
+	/** A signed-in shopper's REST nonce, or none for a visitor (D-2158). */
+	rest?: string | undefined;
 	fetch: ( input: string, init?: RequestInit ) => Promise< Response >;
 }
 
@@ -82,6 +84,20 @@ export function viewOf( body: unknown ): View | null {
 }
 
 /**
+ * A request's headers with a signed-in shopper's REST nonce, which WordPress needs to read the cookie as them: without
+ * it, every REST route reads the shopper as a visitor (D-2158). A visitor has none, and sends none.
+ *
+ * @param rest    The REST nonce, or none.
+ * @param headers The request's own headers.
+ */
+export function signed(
+	rest: string | undefined,
+	headers: Record< string, string >
+): Record< string, string > {
+	return rest ? { ...headers, 'X-WP-Nonce': rest } : headers;
+}
+
+/**
  * The route's view for a move's fields, its refusal past the rate limit, or null for any failure.
  *
  * @param to     The route.
@@ -99,7 +115,7 @@ export async function ask(
 	try {
 		const response = await to.fetch( route( to, fields ), {
 			signal,
-			headers: { Accept: 'application/json' },
+			headers: signed( to.rest, { Accept: 'application/json' } ),
 			credentials: 'same-origin',
 		} );
 		if ( 429 === response.status ) {

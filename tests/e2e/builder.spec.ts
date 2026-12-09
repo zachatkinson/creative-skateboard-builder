@@ -22,9 +22,11 @@ import {
 	watchShifts,
 } from './support/held';
 import { addedToCart } from './support/cart';
+import * as runnerSpeed from './support/runner-speed';
+import { uncovered } from './support/covers';
 import { stateAnswered } from './support/state';
 import { wp } from './support/cli';
-import { login } from './support/login';
+import { login, signedIn } from './support/login';
 
 /**
  * Milestone 6, without JavaScript (spec: The builder, Without JavaScript and Ways in): each step is a GET form whose
@@ -161,21 +163,8 @@ const build = ( page: Page ): string[] =>
 	);
 
 /**
- * Wait for a pick's answer to be drawn, which writes the slot into the page's address, before Next is pressed. A
- * press that goes down before the answer and comes up after it is lost (#250, #251, D-2073): Firefox on a phone lost
- * one in CI run 47707507023.
- *
- * @param page The page.
- * @param slot The slot picked, as the address names it.
- */
-async function pickDrawn( page: Page, slot: string ): Promise< void > {
-	await expect.poll( () => build( page ) ).toContain( `cbuild[${ slot }]` );
-}
-
-/**
- * Wait for the first deck's pick to be answered, as a shopper sees the page settle before pressing Next. The answer
- * brings the picture in and takes the presets away, so Next moves: on a slow runner a click pressed before it and let
- * go after was lost (CI run 43520699158, WebKit).
+ * Wait for the first deck's pick to be answered, for a test that reads the page the answer drew. A Next pressed
+ * before the answer moved it and let go after is the store's to recover (#251), so no test waits for this before Next.
  *
  * @param page The page.
  */
@@ -1194,7 +1183,6 @@ test.describe( 'The builder with JavaScript', () => {
 			'its brand, then its full price, with no change before a pick (D-249, D-273)'
 		).toHaveAccessibleDescription( /^Northside \$60\.00/ );
 		await pickDeck( page, '8.0' );
-		await settled( page );
 		await page.getByRole( 'button', { name: 'Next: Trucks' } ).click();
 		await expect( heading( page ) ).toHaveText(
 			'Step 2 of 7: Choose your trucks'
@@ -1311,21 +1299,41 @@ test.describe( 'The builder with JavaScript', () => {
 		await expect( deck ).toBeVisible();
 		// Picked and read in the page, so that the test's own round trips do not move the moments: a slow runner's
 		// took longer than 300 ms between a check() and the first reading, which then saw the pending state.
+		// Dimmed in the muted colour, which keeps its contrast, not by an opacity (ALL-G-7, D-2418): the amount's own
+		// words, read against a probe in the muted colour beside them.
 		const seen = await deck.evaluate( ( input, selector ) => {
 			const element = document.querySelector( selector );
-			const opacity = () =>
-				element ? getComputedStyle( element ).opacity : '';
+			const words = element?.firstElementChild;
+			const probe = document.createElement( 'span' );
+			probe.style.color = 'var(--cbuild-muted)';
+			element?.append( probe );
+			const rest = words ? getComputedStyle( words ).color : '';
+			const muted = getComputedStyle( probe ).color;
+			const look = () =>
+				words && element
+					? [
+							getComputedStyle( words ).color === rest
+								? 'rest'
+								: '',
+							getComputedStyle( words ).color === muted
+								? 'muted'
+								: '',
+							getComputedStyle( element ).opacity,
+						].join( ' ' )
+					: '';
 			const at = ( ms: number ) =>
 				new Promise< string >( ( done ) =>
-					setTimeout( () => done( opacity() ), ms )
+					setTimeout( () => done( look() ), ms )
 				);
 			( input as HTMLInputElement ).click();
-			return Promise.all( [ at( 50 ), at( 600 ) ] );
+			return Promise.all( [ at( 50 ), at( 600 ) ] ).finally( () =>
+				probe.remove()
+			);
 		}, '.cbuild-bar__amount' );
 		release();
 		expect( seen, 'no flicker for a quick answer, then dimmed' ).toEqual( [
-			'1',
-			'0.6',
+			'rest  1',
+			' muted 1',
 		] );
 		await expect( page.locator( '.cbuild' ) ).toHaveAttribute(
 			'aria-busy',
@@ -1576,9 +1584,6 @@ test.describe( 'The builder with JavaScript', () => {
 			'the page keeps its own title after a pick'
 		).toHaveTitle( /^Build a complete/ );
 
-		// The pick's answer moves Next: a press that goes down before it and comes up after is lost (#250, CI run
-		// 47686251976, Firefox on a phone), as the tests d038d58a made wait (D-2073).
-		await settled( page );
 		await page.getByRole( 'button', { name: 'Next: Trucks' } ).click();
 		await expect( heading( page ) ).toHaveText(
 			'Step 2 of 7: Choose your trucks'
@@ -1593,6 +1598,66 @@ test.describe( 'The builder with JavaScript', () => {
 		await page.goBack();
 		await expect( heading( page ) ).toBeFocused();
 		await expect( page ).toHaveTitle( /^Step 1 of 7: Deck - / );
+	} );
+
+	// #251: a press on Next that goes down before the pick's answer and comes up after it, before the frame in which
+	// the store scrolls Next back under the pointer (CI runs 47686251976 and 47707507023, Firefox on a phone). The
+	// answer folds the widths and brings the picture in at a phone's width, so the step's end, and the bar's Next with
+	// it, move; the browser sends the click to the ancestor the press and its release share, and the store gives Next
+	// its press. The page's frames are held from the press to its release, so the release lands in that window every
+	// run, and the browser's scroll anchoring, which WebKit's older versions lack, is off.
+	test( "moves on with a Next pressed before the pick's answer moved it and let go after", async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 390, height: 844 } );
+		await ride( page, '8.25″' );
+		let release: () => void = () => undefined;
+		const held = new Promise< void >( ( done ) => {
+			release = done;
+		} );
+		await page.route( isRoute, async ( route ) => {
+			await held;
+			await route.continue().catch( () => undefined );
+		} );
+		await page
+			.getByRole( 'radio', { name: 'Choose Builder test deck 8.25' } )
+			.check();
+		await page.evaluate( () => {
+			document.documentElement.style.overflowAnchor = 'none';
+			window.scrollTo( 0, document.documentElement.scrollHeight );
+		} );
+		const onward = page.getByRole( 'button', { name: 'Next: Trucks' } );
+		const box = ( await onward.boundingBox() )!;
+		const x = box.x + box.width / 2;
+		const y = box.y + box.height / 2;
+		await page.mouse.move( x, y );
+		await page.evaluate( () => {
+			const frames: FrameRequestCallback[] = [];
+			const own = window.requestAnimationFrame.bind( window );
+			window.requestAnimationFrame = ( frame ) => frames.push( frame );
+			( window as { framesBack?: () => void } ).framesBack = () => {
+				window.requestAnimationFrame = own;
+				frames.forEach( ( frame ) => own( frame ) );
+			};
+		} );
+		await page.mouse.down();
+		release();
+		await settled( page );
+		expect(
+			await onward.evaluate(
+				( button, [ left, top ] ) =>
+					button.contains( document.elementFromPoint( left!, top! ) ),
+				[ x, y ]
+			),
+			'the answer moved Next from under the pointer'
+		).toBe( false );
+		await page.mouse.up();
+		await page.evaluate( () =>
+			( window as { framesBack?: () => void } ).framesBack?.()
+		);
+		await expect( heading( page ) ).toHaveText(
+			'Step 2 of 7: Choose your trucks'
+		);
 	} );
 
 	// Found comparing the builder with the prototype: a block theme draws an outline on anything in focus, and the
@@ -1611,9 +1676,6 @@ test.describe( 'The builder with JavaScript', () => {
 		] );
 		await ride( page, '8.25″' );
 		await pickDeck( page, '8.25' );
-		// The pick's answer moves Next: a press that goes down before it and comes up after is lost (CI run 47463737631,
-		// Firefox on a tablet), as the four tests d038d58a made wait.
-		await settled( page );
 		await page.getByRole( 'button', { name: 'Next: Trucks' } ).click();
 		await expect( heading( page ) ).toBeFocused();
 		expect(
@@ -1741,7 +1803,6 @@ test.describe( 'The builder with JavaScript', () => {
 		await pickDeck( page, '8.0' );
 		await expect( button ).toHaveAttribute( 'aria-disabled', 'false' );
 		await expect( said ).toHaveText( '' );
-		await settled( page );
 		await button.click();
 		await expect( heading( page ) ).toHaveText(
 			'Step 2 of 7: Choose your trucks'
@@ -2308,6 +2369,14 @@ test.describe( 'The builder with JavaScript', () => {
 		);
 		// The pick is timed, not core's emoji polyfill reading the page after its load (#49).
 		await emojiDone( page );
+		// On a shared runner the 100 ms is scaled by how much slower than the Mac its browser does a fixed piece of
+		// work of the pick's kind, timed here before the CPU is slowed, at most 1.5 times; locally it holds as it is
+		// (D-2489, as D-171 for the server's benchmarks).
+		const runner = runnerSpeed.held(
+			100,
+			await runnerSpeed.timeRunner( page ),
+			runnerSpeed.shared()
+		);
 		const devtools = await page.context().newCDPSession( page );
 		await devtools.send( 'Emulation.setCPUThrottlingRate', { rate: 4 } );
 		// From the input to the next paint, as the browser measures an interaction (Event Timing): the handlers, the
@@ -2351,11 +2420,16 @@ test.describe( 'The builder with JavaScript', () => {
 				( window as unknown as { interactions: number[] } ).interactions
 		);
 		await devtools.send( 'Emulation.setCPUThrottlingRate', { rate: 1 } );
-		test.info().annotations.push( {
-			type: 'interactions (ms)',
-			description: durations.join( ', ' ) || 'all under 16',
-		} );
-		expect( Math.max( 0, ...durations ) ).toBeLessThanOrEqual( 100 );
+		test.info().annotations.push(
+			{ type: 'runner', description: runner.line },
+			{
+				type: 'interactions (ms)',
+				description: durations.join( ', ' ) || 'all under 16',
+			}
+		);
+		expect( Math.max( 0, ...durations ) ).toBeLessThanOrEqual(
+			runner.limit
+		);
 	} );
 
 	// Audit, spec review S5. The Quality bar's Privacy: "no cookie of the plugin's own; no request to another host",
@@ -2376,7 +2450,6 @@ test.describe( 'The builder with JavaScript', () => {
 		await page.goto( fixture().page );
 		await page.waitForLoadState( 'load' );
 		await pickDeck( page, '8.0' );
-		await settled( page );
 		await page.getByRole( 'button', { name: 'Next: Trucks' } ).click();
 		await expect( heading( page ) ).toHaveText(
 			'Step 2 of 7: Choose your trucks'
@@ -2458,54 +2531,8 @@ test.describe( 'The builder with JavaScript', () => {
 		// width?" on a tablet (D-288, and at the blank start since D-519's shorter header, D-527). Before each state, a
 		// control cut by either edge is brought into view as a shopper scrolls to it, clear of both by the page's scroll
 		// padding, until none is. One that stays cut, as one the bar covers wherever the page stands would, still fails.
-		const clear = () =>
-			page.evaluate( () => {
-				const covers = [ '.cbuild-bar', '.cbuild__stage' ]
-					.map( ( selector ) =>
-						document.querySelector< HTMLElement >( selector )
-					)
-					.filter(
-						( cover ): cover is HTMLElement =>
-							null !== cover &&
-							cover.checkVisibility() &&
-							'sticky' === getComputedStyle( cover ).position
-					);
-				const cut = () =>
-					Array.from(
-						document.querySelectorAll< HTMLElement >(
-							'.cbuild :is(a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"]))'
-						)
-					).find( ( target ) => {
-						if (
-							! target.checkVisibility() ||
-							covers.some( ( cover ) => cover.contains( target ) )
-						) {
-							return false;
-						}
-						const box = target.getBoundingClientRect();
-						return covers.some( ( cover ) => {
-							const edge = cover.getBoundingClientRect();
-							const across =
-								box.left < edge.right && box.right > edge.left;
-							return (
-								across &&
-								( ( box.top < edge.top &&
-									box.bottom > edge.top ) ||
-									( box.top < edge.bottom &&
-										box.bottom > edge.bottom ) )
-							);
-						} );
-					} );
-				for ( let tries = 0; tries < 8; tries++ ) {
-					const target = cut();
-					if ( ! target ) {
-						return;
-					}
-					target.scrollIntoView( { block: 'nearest' } );
-				}
-			} );
 		const check = async ( state: string ) => {
-			await clear();
+			await uncovered( page );
 			await axe( page, `${ info.project.name }: ${ state }`, region );
 		};
 
@@ -2630,6 +2657,72 @@ test.describe( 'The builder with JavaScript', () => {
 		await expect( page.locator( '.cbuild-review__added' ) ).toBeVisible();
 		await check( 'the build added' );
 	} );
+} );
+
+/**
+ * What Firefox reports in about one page load in a thousand (#93): a `domContentLoadedEventStart` of 1 ms, not 0,
+ * before DOMContentLoaded. The Interactivity runtime reads it to decide whether the event has been dispatched
+ * (`onDOMReady`), so it hydrates as soon as the first module that imports it runs. Here the navigation entry says so on
+ * every load, until the event comes.
+ */
+function earlyTiming() {
+	const read = performance.getEntriesByType.bind( performance );
+	let dispatched = false;
+	document.addEventListener( 'DOMContentLoaded', () => {
+		dispatched = true;
+	} );
+	performance.getEntriesByType = ( type: string ) => {
+		const entries = read( type );
+		return 'navigation' !== type || dispatched
+			? entries
+			: entries.map(
+					( entry ) =>
+						new Proxy( entry, {
+							get: ( target, key ) =>
+								'domContentLoadedEventStart' === key
+									? 1
+									: Reflect.get( target, key ),
+						} )
+				);
+	};
+}
+
+test.describe( "The builder's store, before its regions are hydrated (#93)", () => {
+	for ( const theme of [ 'twentytwentyfive', 'storefront' ] ) {
+		test( `is ready on ${ theme } when the runtime hydrates before DOMContentLoaded and the builder's script comes late`, async ( {
+			page,
+			context,
+			baseURL,
+		}, info ) => {
+			test.skip(
+				info.project.name === 'no-js',
+				"The ready mark is the builder's script's."
+			);
+			await context.addCookies( [
+				{
+					name: 'cbuild_e2e_theme',
+					value: theme,
+					url: baseURL || SITE,
+				},
+			] );
+			await page.addInitScript( earlyTiming );
+			// The builder's script a little after the theme's and WooCommerce's modules, as a slow request has it.
+			await page.route( /\/build\/builder\/view\.js/, async ( route ) => {
+				const response = await route.fetch( {
+					headers: {
+						...route.request().headers(),
+						'x-creative-test': '1',
+					},
+				} );
+				await new Promise( ( done ) => setTimeout( done, 300 ) );
+				await route.fulfill( { response } );
+			} );
+			// goto() waits for the ready mark, which the bar's `data-wp-init` sets (D-296).
+			await page.goto( fixture().page );
+			// The store's own start ran too: it sets state.live, which hides the shelf search's Go.
+			await expect( page.locator( '.cbuild-search__go' ) ).toBeHidden();
+		} );
+	}
 } );
 
 test.describe( 'The keyboard alone', () => {
@@ -3341,7 +3434,13 @@ test.describe( 'Fills in the accent on a classic theme', () => {
 							)
 								.slice( 0, 3 )
 								.map( ( part ) => {
-									const c = Number( part ) / 255;
+									// A relative colour, as the accent is from 1.9.0 (D-2411), is given as
+									// `color(srgb …)`, its channels 0 to 1.
+									const c =
+										Number( part ) /
+										( colour.startsWith( 'color(' )
+											? 1
+											: 255 );
 									return c <= 0.04045
 										? c / 12.92
 										: ( ( c + 0.055 ) / 1.055 ) ** 2.4;
@@ -3518,6 +3617,203 @@ test.describe( 'Radios on a dark theme whose contrast colour is dark', () => {
 			'the dot stands out from the ground'
 		).toBeGreaterThanOrEqual( 3 );
 	} );
+} );
+
+// ALL-G-2 (D-2411): on the demo's dark Kadence the contrast preset is dark too (#2a2a2a on a #0b0b0b page, D-229), and
+// the accent was that preset unguarded: the chosen card's border and tick, the current step, a pressed width and the
+// primary button about 1.3:1 (WCAG 1.4.3, 1.4.11). The accent is the text's colour there.
+test.describe( 'The accent on a dark theme whose contrast colour is dark', () => {
+	test( 'passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out', async ( {
+		page,
+		context,
+		baseURL,
+	}, info ) => {
+		test.skip(
+			info.project.name === 'no-js',
+			"axe runs as a script in the page; the colours are the stylesheet's, the same with JavaScript."
+		);
+		const url = baseURL || SITE;
+		await context.addCookies( [
+			{ name: 'cbuild_e2e_theme', value: 'kadence', url },
+			{ name: 'cbuild_e2e_scheme', value: 'demo-dark', url },
+		] );
+		await page.goto( fixture().page );
+		await pickDeck( page, '8.0' );
+		await expect( page.locator( '.cbuild-card--chosen' ) ).toHaveCount( 1 );
+		// The widths, folded behind the chosen one once a deck is listed, opened again: the pressed one shows.
+		await page.locator( '.cbuild-width__chosen' ).click();
+		await expect(
+			page.locator( '.cbuild-width__option[aria-pressed="true"]' )
+		).toBeVisible();
+		await page
+			.locator( '.cbuild-progress' )
+			.evaluate( ( rail ) => rail.scrollIntoView( { block: 'start' } ) );
+		await axe(
+			page,
+			'the demo-dark builder with a card chosen and a width pressed',
+			'.cbuild'
+		);
+		// The chosen card's border against the page, which axe does not measure (WCAG 1.4.11).
+		const contrast = await page
+			.locator( '.cbuild-card--chosen' )
+			.evaluate( ( card ) => {
+				const luminance = ( colour: string ) => {
+					const scale = colour.startsWith( 'color(' ) ? 1 : 255;
+					const [ r, g, b ] = ( colour.match( /[\d.]+/g ) ?? [] )
+						.slice( 0, 3 )
+						.map( ( part ) => {
+							const c = Number( part ) / scale;
+							return c <= 0.04045
+								? c / 12.92
+								: ( ( c + 0.055 ) / 1.055 ) ** 2.4;
+						} );
+					return (
+						0.2126 * ( r ?? 0 ) +
+						0.7152 * ( g ?? 0 ) +
+						0.0722 * ( b ?? 0 )
+					);
+				};
+				const border = luminance(
+					getComputedStyle( card ).borderTopColor
+				);
+				const ground = luminance(
+					getComputedStyle( document.body ).backgroundColor
+				);
+				return (
+					( Math.max( border, ground ) + 0.05 ) /
+					( Math.min( border, ground ) + 0.05 )
+				);
+			} );
+		expect(
+			contrast,
+			"the chosen card's border on the page"
+		).toBeGreaterThanOrEqual( 3 );
+	} );
+} );
+
+// The release audit of 1.9.0 (D-2429): the accent's guard (D-2411) reads the words' side from `currentcolor`, and
+// the primary button sets its own `color` to the colour on the accent, so on a block theme the guard took the words
+// for the text and filled the button in them: white on white on Twenty Twenty-Five light, near black on near black
+// on its dark scheme. axe called it 1:1 and left it for review, not as a violation, and the accent's own cases ran on
+// classic themes and Kadence, whose Next is dimmed at the blank start. So the words are read here, as painted, on
+// the block theme, on the classic themes whose rule for a `button` gives it their own fill and words (D-321), and on
+// a shop's own accent, which the button keeps.
+test.describe( 'The primary button on its own fill (D-2429)', () => {
+	// The last: a block theme whose contrast preset is dark on a dark page, as the demo's Kadence's is (D-2411), and
+	// which, unlike Kadence, leaves a `button` alone, so the button's own accent is the text's colour.
+	for ( const [ theme, scheme, style ] of [
+		[ 'twentytwentyfive', 'light', '' ],
+		[ 'twentytwentyfive', 'dark', '' ],
+		[ 'twentytwentyfive', 'prototype', '' ],
+		[ 'storefront', 'light', '' ],
+		[ 'storefront', 'dark', '' ],
+		[ 'kadence', 'demo-dark', '' ],
+		[
+			'twentytwentyfive',
+			'dark',
+			'.cbuild { --wp--preset--color--contrast: #2a2a2a; color: #f4f1ea }',
+		],
+	] as const ) {
+		test( `Next and Add to cart read on their own fill on ${ theme }, ${ scheme }${
+			style ? ', its contrast preset dark' : ''
+		}`, async ( { page, context, baseURL }, info ) => {
+			const url = baseURL || SITE;
+			await context.addCookies( [
+				{ name: 'cbuild_e2e_theme', value: theme, url },
+				{ name: 'cbuild_e2e_scheme', value: scheme, url },
+			] );
+			/**
+			 * The contrast between each shown primary button's words, as painted, and its own fill.
+			 */
+			const read = () =>
+				page
+					.locator( '.cbuild-button--primary, .cbuild-step__next' )
+					.filter( { visible: true } )
+					.evaluateAll( ( buttons ) =>
+						buttons.map( ( button ) => {
+							const luminance = ( colour: string ) => {
+								const scale = colour.startsWith( 'color(' )
+									? 1
+									: 255;
+								const [ r, g, b ] = (
+									colour.match( /[\d.]+/g ) ?? []
+								)
+									.slice( 0, 3 )
+									.map( ( part ) => {
+										const c = Number( part ) / scale;
+										return c <= 0.04045
+											? c / 12.92
+											: ( ( c + 0.055 ) / 1.055 ) ** 2.4;
+									} );
+								return (
+									0.2126 * ( r ?? 0 ) +
+									0.7152 * ( g ?? 0 ) +
+									0.0722 * ( b ?? 0 )
+								);
+							};
+							const own = getComputedStyle( button );
+							const words = luminance(
+								own.webkitTextFillColor || own.color
+							);
+							const ground = luminance( own.backgroundColor );
+							return {
+								name: button.textContent?.trim() ?? '',
+								fill: own.backgroundColor,
+								ratio:
+									( Math.max( words, ground ) + 0.05 ) /
+									( Math.min( words, ground ) + 0.05 ),
+							};
+						} )
+					);
+			const steps = [
+				{
+					deck: id( 'builder-test-deck-8-0' ),
+					step: 'deck',
+				},
+				{
+					deck: id( 'builder-test-deck-8-0' ),
+					trucks: id( 'builder-test-trucks-139' ),
+					wheels: id( 'builder-test-wheels-52' ),
+					bearings: id( 'builder-test-bearings' ),
+					hardware: id( 'builder-test-bolts-1' ),
+					grip: id( 'builder-test-grip' ),
+					step: 'review',
+				},
+			];
+			for ( const picked of steps ) {
+				await page.goto( linkTo( picked ) );
+				// Added by hand: a page without the script never fires the load event addStyleTag waits for.
+				await page.evaluate( ( css ) => {
+					const sheet = document.createElement( 'style' );
+					sheet.textContent = css;
+					document.head.append( sheet );
+				}, style );
+				const shown = await read();
+				expect(
+					shown.length,
+					`a primary button on ${ picked.step }`
+				).toBeGreaterThan( 0 );
+				for ( const { name, ratio, fill } of shown ) {
+					expect(
+						ratio,
+						`"${ name }" on its fill, ${ picked.step }`
+					).toBeGreaterThanOrEqual( 4.5 );
+					if ( 'prototype' === scheme ) {
+						expect( fill, "the shop's own accent" ).toBe(
+							'rgb(242, 230, 0)'
+						);
+					}
+				}
+				if ( info.project.name !== 'no-js' ) {
+					await axe(
+						page,
+						`the ${ picked.step } on ${ theme }, ${ scheme }`,
+						'.cbuild-bar'
+					);
+				}
+			}
+		} );
+	}
 } );
 
 // Milestone 11's walkthrough (#100, F15): on Kadence the step's Next had aria-disabled and was never dimmed, since the
@@ -3930,6 +4226,73 @@ test.describe( "The builder's styles", () => {
 		await expect( stage ).toHaveCSS( 'position', 'sticky' );
 		await page.setViewportSize( { width: 300, height: 640 } );
 		await expect( stage ).toHaveCSS( 'position', 'static' );
+	} );
+
+	// ALL-G-1 (D-2410): at 400 % zoom on a laptop's 1280 by 720 the screen is 320 by 180 CSS pixels. The stage stuck
+	// at 34svh on top and the bar at 4.25rem at the foot left the panel under 51 pixels, less than a card, so no card in
+	// focus was ever wholly seen (WCAG 1.4.10, 2.4.11). Both scroll with the page there.
+	test( 'at 320 by 180 CSS pixels the stage and the bar scroll with the page, and what Tab reaches in the cards is in view', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 320, height: 180 } );
+		await page.goto(
+			linkTo( { deck: id( 'builder-test-deck-8-0' ), step: 'trucks' } )
+		);
+		await expect( page.locator( '.cbuild__stage' ) ).toHaveCSS(
+			'position',
+			'static'
+		);
+		await expect(
+			page.locator( '.cbuild-bar' ).filter( { visible: true } )
+		).toHaveCSS( 'position', 'static' );
+		// The first card's radio, reached by Tab from the control before it, as a shopper comes to the cards.
+		const radio = page.locator( '.cbuild-card__control' ).first();
+		await radio.focus();
+		await page.keyboard.press( 'Shift+Tab' );
+		const hidden: string[] = [];
+		for ( let tab = 0; tab < 6; tab++ ) {
+			await page.keyboard.press( 'Tab' );
+			// The card that has focus, seen between whatever is stuck over the page: wholly where it fits, and over half
+			// the screen where it is taller (its radio covers it whole, so the radio is no smaller). With the stage and
+			// the bar stuck, under 51 pixels were left, so neither could be.
+			const place = await page.evaluate( () => {
+				const control = document.querySelector( ':focus' );
+				const card = control?.closest( '.cbuild-card' );
+				if ( ! control || ! card ) {
+					return null;
+				}
+				const stuck = ( selector: string ) =>
+					[ ...document.querySelectorAll( selector ) ]
+						.filter( ( one ) =>
+							[ 'sticky', 'fixed' ].includes(
+								getComputedStyle( one ).position
+							)
+						)
+						.map( ( one ) => one.getBoundingClientRect() );
+				const upper = Math.max(
+					0,
+					...stuck( '.cbuild__stage' ).map( ( one ) => one.bottom )
+				);
+				const lower = Math.min(
+					innerHeight,
+					...stuck( '.cbuild-bar' )
+						.filter( ( one ) => one.height > 0 )
+						.map( ( one ) => one.top )
+				);
+				const box = card.getBoundingClientRect();
+				const seen =
+					Math.min( box.bottom, lower ) - Math.max( box.top, upper );
+				return seen >= Math.min( box.height, innerHeight / 2 )
+					? ''
+					: `${ control.className } ${ box.top } to ${ box.bottom }, ${ seen } seen between ${ upper } and ${ lower }`;
+			} );
+			if ( place ) {
+				hidden.push( place );
+			}
+		}
+		expect( hidden, 'in a card, in focus, out of the screen' ).toEqual(
+			[]
+		);
 	} );
 
 	/**
@@ -4474,6 +4837,127 @@ test.describe( "The builder's styles", () => {
 		expect( shadows.shadow ).toContain( 'inset' );
 	} );
 
+	// COH-D-6 (the 1.9.0 release audit; D-2352): a chosen card in focus keeps the 2px inset line it has without focus,
+	// and the ring's light band is --cbuild-focus-ring wide, as a theme sets it, not a 6px of its own.
+	// D-2453: WebKit gives a radio no :focus-visible, from a script's focus() or from Tab, which moves past radios
+	// unless the system says otherwise; Firefox gives it none from focus() after a key. So Chromium and Firefox reach
+	// the radio by the keyboard, and in WebKit the focus rules' own declarations are set on the card and read back,
+	// which holds that its engine computes the ring's shadow as the others do.
+	test( "keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width", async ( {
+		page,
+		browserName,
+	} ) => {
+		await page.goto( linkTo( { step: 'deck', _width: '8in' } ) );
+		// Added by hand: addStyleTag waits for a load event that a page without JavaScript never sends.
+		await page.evaluate( () => {
+			const style = document.createElement( 'style' );
+			style.textContent = '.cbuild { --cbuild-focus-ring: 9px; }';
+			document.head.append( style );
+		} );
+		const radio = page.locator( '.cbuild-card__control' ).first();
+		await radio.check();
+		// The browser writes each shadow's colour first and its inset last.
+		const both =
+			/0px 0px 0px 2px inset, .*0px 0px 0px 9px$|0px 0px 0px 9px, .*0px 0px 0px 2px inset$/;
+		if ( 'webkit' === browserName ) {
+			const shadow = await radio.evaluate( ( control ) => {
+				const card = control.closest( '.cbuild-card' ) as HTMLElement;
+				const rules: CSSStyleRule[] = [];
+				const walk = ( list: CSSRuleList ) => {
+					for ( const rule of Array.from( list ) ) {
+						if ( 'cssRules' in rule && rule.cssRules ) {
+							walk( rule.cssRules as CSSRuleList );
+						}
+						if (
+							rule instanceof CSSStyleRule &&
+							rule.selectorText.includes(
+								'.cbuild-card--chosen:has(> .cbuild-card__control:focus-visible)'
+							)
+						) {
+							rules.push( rule );
+						}
+					}
+				};
+				for ( const sheet of Array.from( document.styleSheets ) ) {
+					try {
+						walk( sheet.cssRules );
+					} catch {
+						// A sheet from another origin is not ours.
+					}
+				}
+				card.style.cssText = rules
+					.map( ( rule ) => rule.style.cssText )
+					.join( ';' );
+				return rules.length > 0
+					? getComputedStyle( card ).boxShadow
+					: 'no focus rule for a chosen card';
+			} );
+			expect( shadow ).toMatch( both );
+			return;
+		}
+		// Tab past the radio's group and back: the keyboard's focus, so :focus-visible, on the checked radio.
+		await radio.focus();
+		await page.keyboard.press( 'Tab' );
+		await page.keyboard.press( 'Shift+Tab' );
+		await expect( radio ).toBeFocused();
+		await expect
+			.poll( () =>
+				radio.evaluate( ( control ) => {
+					const card = control.closest( '.cbuild-card' )!;
+					return {
+						ring: control.matches( ':focus-visible' ),
+						shadow: getComputedStyle( card ).boxShadow,
+					};
+				} )
+			)
+			.toEqual( {
+				ring: true,
+				shadow: expect.stringMatching( both ),
+			} );
+	} );
+
+	// COH-D-5 (the 1.9.0 release audit; D-2355): in forced colours a pressed filter's border is 3px in the system's
+	// Highlight, over the 1px its own rule sets at three classes' weight, hovered or not.
+	test( "draws a pressed filter's thick border in forced colours", async ( {
+		page,
+		browserName,
+	} ) => {
+		test.skip(
+			'chromium' !== browserName,
+			'Only Chromium lets a test turn forced colours on.'
+		);
+		await page.emulateMedia( { forcedColors: 'active' } );
+		await page.goto( linkTo( { step: 'deck' } ) );
+		const pressed = page.locator(
+			'.cbuild-filters__option[aria-pressed="true"]'
+		);
+		// A filter as the step's template draws it, pressed, added again until the store's hydration leaves it.
+		await expect( async () => {
+			await page.evaluate( () => {
+				if (
+					document.querySelector(
+						'.cbuild-filters__option[aria-pressed="true"]'
+					)
+				) {
+					return;
+				}
+				const option = document.createElement( 'button' );
+				option.className = 'cbuild-filters__option';
+				option.setAttribute( 'aria-pressed', 'true' );
+				option.textContent = 'Pressed';
+				document.querySelector( '.cbuild' )?.append( option );
+			} );
+			await expect( pressed ).toBeAttached( { timeout: 1000 } );
+		} ).toPass();
+		const border = () =>
+			pressed.evaluate( ( option ) =>
+				parseFloat( getComputedStyle( option ).borderTopWidth )
+			);
+		expect( await border() ).toBeGreaterThanOrEqual( 3 );
+		await pressed.hover();
+		expect( await border() ).toBeGreaterThanOrEqual( 3 );
+	} );
+
 	test( 'says the chosen card and the focus by a border and an outline in forced colours', async ( {
 		page,
 		browserName,
@@ -4502,6 +4986,21 @@ test.describe( "The builder's styles", () => {
 			} )
 		);
 		const cards = page.locator( '.cbuild-card' );
+		// ALL-G-6 (D-2417): the 54 mm wheels' card is rated, and its star, a fill cut to its shape, took the system's
+		// ground and was gone. It keeps the system's text colour.
+		const star = page.locator( '.cbuild-card__star' ).first();
+		await expect( star ).toBeVisible();
+		expect(
+			await star.evaluate( ( drawn ) => {
+				const probe = document.createElement( 'span' );
+				probe.style.color = 'CanvasText';
+				document.body.append( probe );
+				const text = getComputedStyle( probe ).color;
+				probe.remove();
+				return getComputedStyle( drawn ).backgroundColor === text;
+			} ),
+			"the star in the system's text colour"
+		).toBe( true );
 		// The click's answer drawn before the arrow, so the arrow's choice is never drawn over by it. Waited for by the
 		// answer itself: the pick asks 150 ms after the click (D-308), so aria-busy can still be false before it asks,
 		// and under load the answer came after the arrow (three lanes, 23 November).
@@ -6245,6 +6744,101 @@ test.describe( 'Motion', () => {
 		const all =
 			counted + outside.reduce( ( sum, shift ) => sum + shift.value, 0 );
 		expect( all, `the cart's layout shift: ${ said }` ).toBe( 0 );
+	} );
+
+	// #228 (D-2213): with the state route's answers held a second, as a real host's take, a pick's answer moved the page
+	// past the 500 ms CLS leaves out after the press: the wheels and a swap by the picked card's smart swaps' line (0.017
+	// and 0.015 on a phone), and No risers, whose answer moves the builder on, by the step's height (0.133). Every shift
+	// on the page counts, the page's own too: what the builder pushes is the builder's. On a phone the wheels and a swap
+	// move nothing now. Left on #228, each its most here: on a desktop, whose cards keep their words in a column 109 px
+	// wide, a swaps line or a price change the answer brings in two lines where the press kept one (0.001); and No
+	// risers' next step, whose own lines and the bar's under it are the new step's (0.054 on a phone, 0.006 on a
+	// desktop), under the 0.1 web.dev counts good.
+	test( 'a pick’s answer a second late moves nothing on the page: the wheels, a swap and No risers', async ( {
+		page,
+	}, info ) => {
+		test.skip(
+			! info.project.name.startsWith( 'chromium' ),
+			'Only Chromium reports layout shift (the Layout Instability API).'
+		);
+		test.setTimeout( 120_000 );
+		const builder = page.locator( '.cbuild' );
+		const parts = {
+			deck: id( 'builder-test-deck-8-0' ),
+			trucks: id( 'builder-test-trucks-139' ),
+			wheels: id( 'builder-test-wheels-54' ),
+			bearings: id( 'builder-test-bearings' ),
+			hardware: id( 'builder-test-bolts-1' ),
+		};
+		const phone = info.project.name.endsWith( '-phone' );
+		const picks: [
+			string,
+			Record< string, string | number >,
+			string,
+			number,
+		][] = [
+			[
+				'the wheels',
+				{ deck: parts.deck, trucks: parts.trucks, step: 'wheels' },
+				'Choose Builder test wheels 54',
+				phone ? 0 : 0.005,
+			],
+			[
+				'a swap',
+				{ ...parts, step: 'wheels' },
+				'Choose Builder test wheels 52',
+				phone ? 0 : 0.005,
+			],
+			[
+				'No risers',
+				{
+					...parts,
+					risers: id( 'builder-test-risers-1-4' ),
+					step: 'risers',
+				},
+				'No risers',
+				0.1,
+			],
+		];
+		const measured: string[] = [];
+		for ( const [ name, link, radio, most ] of picks ) {
+			await page.goto( linkTo( link ) );
+			await expect( builder ).toHaveAttribute( 'data-ready', '' );
+			await emojiDone( page );
+			await holdAnswers( page );
+			// Picked with its card in the middle of the screen, as a phone's shopper picks.
+			const picked = builder.getByRole( 'radio', { name: radio } );
+			await picked.evaluate( ( input ) =>
+				( input.closest( 'li' ) ?? input ).scrollIntoView( {
+					block: 'center',
+				} )
+			);
+			await watchShifts( page );
+			const from = await pageNow( page );
+			await stateAnswered( page, () => picked.check() );
+			await expect( builder ).toHaveAttribute( 'aria-busy', 'false' );
+			// The answer drawn and its pictures painted.
+			await page.waitForTimeout( 1000 );
+			const { counted, outside, said } = await shiftsSince( page, from );
+			const all =
+				counted +
+				outside.reduce( ( sum, shift ) => sum + shift.value, 0 );
+			measured.push( `${ name }: ${ said }` );
+			if ( 0 === most ) {
+				expect
+					.soft( all, `${ name }'s layout shift: ${ said }` )
+					.toBe( 0 );
+			} else {
+				expect
+					.soft( all, `${ name }'s layout shift: ${ said }` )
+					.toBeLessThan( most );
+			}
+			await page.unrouteAll( { behavior: 'ignoreErrors' } );
+		}
+		info.annotations.push( {
+			type: 'layout shift, a pick’s answer a second late',
+			description: measured.join( '\n' ),
+		} );
 	} );
 
 	// D-406 found the step's moment shifting with the answers held: Next pressed and its answer a second late, whether
@@ -8453,6 +9047,67 @@ test.describe( 'The phone bar', () => {
 		} );
 	}
 
+	// COH-D-8 (the 1.9.0 release audit; D-2355): without the script, a theme's taller stage, set on the builder as
+	// HOOKS.md says, keeps focus clear of it too. The page's root can't read what is set on the builder, so each control
+	// keeps its own margin from the stage (WCAG 2.4.11).
+	test( "keeps the control in focus clear of a theme's taller stage without the script", async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip(
+			false !== javaScriptEnabled,
+			'With the script the stage is measured where it is drawn.'
+		);
+		await page.setViewportSize( { width: 390, height: 700 } );
+		// A deck picked, so the stage holds a picture and sticks on top (a bare stage scrolls with the page).
+		await page.goto(
+			linkTo( {
+				deck: id( 'builder-test-deck-8-0' ),
+				step: 'trucks',
+				_width: '8in',
+			} )
+		);
+		// Added by hand: addStyleTag waits for a load event that a page without JavaScript never sends.
+		await page.evaluate( () => {
+			const style = document.createElement( 'style' );
+			style.textContent = '.cbuild { --cbuild-stage-height: 55svh; }';
+			document.head.append( style );
+		} );
+		await expect( page.locator( '.cbuild-card' ).first() ).toBeVisible();
+		await expect( page.locator( '.cbuild__stage' ) ).toHaveCSS(
+			'position',
+			'sticky'
+		);
+		await page.evaluate( () =>
+			window.scrollTo( 0, document.documentElement.scrollHeight )
+		);
+		await page
+			.locator( '.cbuild-cards input[type="radio"]' )
+			.last()
+			.focus();
+		for ( let back = 0; back < 6; back++ ) {
+			await page.keyboard.press( 'Shift+Tab' );
+			const behind = await page.evaluate( () => {
+				const focused = document.body.ownerDocument.activeElement;
+				if ( ! ( focused instanceof HTMLElement ) ) {
+					return 'nothing in focus';
+				}
+				if ( focused.closest( '.cbuild__stage' ) ) {
+					return 'clear';
+				}
+				const box = focused.getBoundingClientRect();
+				const at = document.elementFromPoint(
+					box.left + Math.min( box.width / 2, 20 ),
+					box.top + Math.min( box.height / 2, 10 )
+				);
+				return at?.closest( '.cbuild__stage' )
+					? 'behind the stage'
+					: 'clear';
+			} );
+			expect( behind, `after ${ back + 1 } Shift+Tab` ).toBe( 'clear' );
+		}
+	} );
+
 	test( 'opens the parts list above itself, and its button moves the build on', async ( {
 		page,
 		javaScriptEnabled,
@@ -9700,18 +10355,27 @@ test.describe( 'Compare saved builds (#136)', () => {
 	test.afterAll( clear );
 
 	// The real-theme runs (Zach, 26 November; D-466): in 1.3.0 the compare's lost rules (D-450) and F32 and F33 all
-	// passed on Twenty Twenty-Five and broke on a real theme, so this runs on Kadence and Storefront too.
-	for ( const theme of [ 'twentytwentyfive', 'storefront', 'kadence' ] ) {
-		test( `three builds compared by keyboard in a table that says what differs in words, on ${ theme }`, async ( {
-			page,
-			context,
-			baseURL,
-			javaScriptEnabled,
-		}, info ) => {
+	// passed on Twenty Twenty-Five and broke on a real theme, so this runs on Kadence and Storefront too. And on each
+	// dark, where the row headers that stay put had the theme's light words on a white ground (ALL-G-5, D-2414).
+	for ( const [ theme, scheme ] of [
+		[ 'twentytwentyfive', 'light' ],
+		[ 'storefront', 'light' ],
+		[ 'kadence', 'light' ],
+		[ 'storefront', 'dark' ],
+		[ 'kadence', 'dark' ],
+	] as const ) {
+		test( `three builds compared by keyboard in a table that says what differs in words, on ${ theme }${
+			'dark' === scheme ? ', dark' : ''
+		}`, async ( { page, context, baseURL, javaScriptEnabled }, info ) => {
 			await context.addCookies( [
 				{
 					name: 'cbuild_e2e_theme',
 					value: theme,
+					url: baseURL || SITE,
+				},
+				{
+					name: 'cbuild_e2e_scheme',
+					value: scheme,
 					url: baseURL || SITE,
 				},
 			] );
@@ -10243,20 +10907,10 @@ async function customer( page: Page ): Promise< void > {
 	runPhp(
 		`$u = get_user_by( 'login', '${ user }' ); if ( ! $u ) { wp_insert_user( array( 'user_login' => '${ user }', 'user_email' => 'shopper+40@example.com', 'user_pass' => '${ pass }', 'role' => 'customer' ) ); } else { wp_set_password( '${ pass }', $u->ID ); }`
 	);
-	// WordPress refuses a login from a client that did not take its test cookie, which the form's own page sets.
-	await page.request.get( '/wp-login.php' );
-	const answer = await page.request.post( '/wp-login.php', {
-		form: {
-			log: user,
-			pwd: pass,
-			'wp-submit': 'Log In',
-			redirect_to: '/my-account/',
-			testcookie: '1',
-		},
-	} );
-	expect( answer.url(), 'the customer is signed in' ).toContain(
-		'/my-account/'
-	);
+	expect(
+		await signedIn( page, user, pass ),
+		'the customer is signed in'
+	).toContain( '/my-account/' );
 }
 
 /**
@@ -10335,9 +10989,6 @@ test.describe( 'The steps that appear only when needed', () => {
 			} )
 		);
 		await choose( page, 'Builder test wheels 54' );
-		if ( javaScriptEnabled ) {
-			await pickDrawn( page, 'wheels' );
-		}
 		// Without JavaScript the button names the step after the wheels as the page had it, before the wheels were
 		// sent; the server then skips the bearings. With it, the store names the hardware once the wheels are picked.
 		await moveTo(
@@ -10351,14 +11002,8 @@ test.describe( 'The steps that appear only when needed', () => {
 			page.locator( '.cbuild-progress' ).getByText( 'Bearings' )
 		).toHaveCount( 0 );
 		await choose( page, 'Builder test bolts 1.25' );
-		if ( javaScriptEnabled ) {
-			await pickDrawn( page, 'hardware' );
-		}
 		await moveTo( page, 'Next: Grip tape', /: Choose your grip tape$/ );
 		await choose( page, 'Builder test grip' );
-		if ( javaScriptEnabled ) {
-			await pickDrawn( page, 'grip' );
-		}
 		await moveTo( page, 'Next: Review', /: Check your build$/ );
 		await expect(
 			page
@@ -12263,7 +12908,7 @@ test.describe( 'Cards side by side on every step (#131)', () => {
 		page,
 		browserName,
 		javaScriptEnabled,
-	}, testInfo ) => {
+	} ) => {
 		test.skip(
 			'chromium' !== browserName || ! javaScriptEnabled,
 			'Layout shift entries are Chromium’s, read by a script.'
@@ -12302,7 +12947,14 @@ test.describe( 'Cards side by side on every step (#131)', () => {
 							source.node instanceof Element &&
 							null !== source.node.closest( '.cbuild-step' )
 					);
-					if ( ! entry.hadRecentInput && ours ) {
+					// From the gate's release on, once the fonts are in, as the review's thumbnails are counted (D-424): the
+					// theme's font arriving moves a rating beside its price, before any picture could load (#177, D-2212).
+					const from = (
+						window as unknown as { shiftsFrom?: number }
+					 ).shiftsFrom;
+					const loading =
+						undefined !== from && entry.startTime >= from;
+					if ( ! entry.hadRecentInput && ours && loading ) {
 						( window as unknown as { shifted: number } ).shifted +=
 							entry.value;
 						// What moved, and from where to where, for the failure's message (#177).
@@ -12323,7 +12975,10 @@ test.describe( 'Cards side by side on every step (#131)', () => {
 				}
 			} ).observe( { type: 'layout-shift', buffered: true } );
 		} );
-		await page.goto( at( 'wheels' ) );
+		// Not the load event: it waits on the pictures above the fold, which the gate holds until after this, so on a
+		// phone, where some cards are above the fold, it never came. The builder's ready mark instead, which the support's
+		// goto waits for (#177, D-2212).
+		await page.goto( at( 'wheels' ), { waitUntil: 'domcontentloaded' } );
 		const photos = page.locator(
 			'.cbuild-cards:not(.cbuild-cards--sold-out) .cbuild-card__photo:not([hidden])'
 		);
@@ -12340,6 +12995,18 @@ test.describe( 'Cards side by side on every step (#131)', () => {
 					)
 				)
 		);
+		// The fonts that are loading, not document.fonts.ready: WebKit holds that until the page's load event.
+		await page.evaluate( () =>
+			Promise.all(
+				[ ...document.fonts ]
+					.filter( ( font ) => 'loading' === font.status )
+					.map( ( font ) => font.loaded )
+			)
+		);
+		await page.evaluate( () => {
+			( window as unknown as { shiftsFrom?: number } ).shiftsFrom =
+				performance.now();
+		} );
 		release();
 		await expect
 			.poll( () =>
@@ -12367,23 +13034,6 @@ test.describe( 'Cards side by side on every step (#131)', () => {
 		const moved = await page.evaluate(
 			() => ( window as unknown as { moved: string[] } ).moved
 		);
-		// Quarantined on chromium-tablet (#177): CI measures 0.0000049 there, never seen off CI (x86 and the job's
-		// order ruled out). The test still measures there, and says what moved in the report, so CI's run names it.
-		if ( 'chromium-tablet' === testInfo.project.name ) {
-			// CI's list reporter prints a test's output, and keeps no report: the line is the job's log's.
-			// eslint-disable-next-line no-console -- the quarantine's measurement, for #177
-			console.log(
-				`#177 layout shift ${ JSON.stringify( { shifted, moved } ) }`
-			);
-			await testInfo.attach( 'layout-shift-177', {
-				body: JSON.stringify( { shifted, moved }, null, 2 ),
-				contentType: 'application/json',
-			} );
-			test.skip(
-				true,
-				`Quarantined (#177); measured ${ shifted }, what moved: ${ moved.join( '; ' ) || 'nothing' }`
-			);
-		}
 		expect(
 			shifted,
 			`the step's layout shift as the pictures load; what moved: ${ moved.join(

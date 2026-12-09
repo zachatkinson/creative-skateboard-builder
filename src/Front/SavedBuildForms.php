@@ -50,18 +50,18 @@ final class SavedBuildForms {
 			return null;
 		}
 		$uuid = self::uuid();
-		if ( false === wp_verify_nonce( self::posted( SavedBuildHooks::NONCE ), SavedBuildHooks::SAVE === $sent ? SavedBuildHooks::SAVE : $sent . '_' . $uuid ) ) {
+		if ( false === wp_verify_nonce( self::posted( SavedBuildHooks::NONCE ), SavedBuildNonce::action( $sent, $uuid ) ) ) {
 			wc_add_notice( __( 'That form has expired. Try again.', 'creative-skateboard-builder' ), 'error' );
 			return SavedBuildHooks::url();
 		}
-		if ( SavedBuildHooks::RESTORE === $sent ) {
-			return $this->restore( $user, $uuid );
-		}
-		if ( SavedBuildHooks::SAVE === $sent ) {
-			$this->save( $user, self::posted( SavedBuildHooks::NAME ), $uuid );
-		} else {
-			$this->change( $user, $sent, $uuid );
-		}
+		$acts = new SavedBuildActs(
+			$this->saved,
+			$this->undo,
+			static function ( string $words, string $type ): void {
+				wc_add_notice( $words, $type );
+			}
+		);
+		$acts->act( $sent, $user, $uuid, self::posted( SavedBuildHooks::NAME ), self::kit(), self::build() );
 		return SavedBuildHooks::url();
 	}
 
@@ -83,94 +83,8 @@ final class SavedBuildForms {
 		return isset( $_POST[ $field ] ) && is_string( $_POST[ $field ] ) ? sanitize_text_field( wp_unslash( $_POST[ $field ] ) ) : '';
 	}
 
-	/**
-	 * Rename or Delete: done, and said in a notice. A deleted build is kept for Undo.
-	 *
-	 * @param int    $user The customer.
-	 * @param string $sent The form: Rename or Delete.
-	 * @param string $uuid The UUID the form names.
-	 */
-	private function change( int $user, string $sent, string $uuid ): void {
-		$rename = SavedBuildHooks::RENAME === $sent;
-		$gone   = $rename ? null : ( $this->saved )()->find( $user, $uuid );
-		$done   = $rename ? ( $this->saved )()->rename( $user, $uuid, self::posted( SavedBuildHooks::NAME ) ) : ( $this->saved )()->delete( $user, $uuid );
-		if ( ! $done && null !== ( $this->saved )()->find( $user, $uuid ) ) {
-			// Theirs, and the table refused the change: it is in the log. Said as a change, not a save (the M17 second
-			// pass's FRONT-7, D-1635).
-			wc_add_notice( __( 'The shop could not change this build. It is as it was. Try again in a moment.', 'creative-skateboard-builder' ), 'error' );
-			return;
-		}
-		if ( ! $done ) {
-			wc_add_notice( __( 'That build is not among your saved builds.', 'creative-skateboard-builder' ), 'error' );
-			return;
-		}
-		if ( $rename ) {
-			wc_add_notice( __( 'The build is renamed.', 'creative-skateboard-builder' ) );
-			return;
-		}
-		wc_add_notice( __( 'The build is deleted.', 'creative-skateboard-builder' ) );
-		if ( null !== $gone ) {
-			$this->undo?->keep( $gone );
-		}
-	}
 
-	/**
-	 * Undo: the build the session kept, put back as it was, when it is the one the form names and the customer's own. A
-	 * form sent again finds it back already; one sent after the offer passed finds nothing to bring back.
-	 *
-	 * @param int    $user The customer.
-	 * @param string $uuid The UUID the form names.
-	 */
-	private function restore( int $user, string $uuid ): string {
-		$kept = $this->undo?->take( $user, $uuid );
-		if ( null === $kept ) {
-			if ( null !== ( $this->saved )()->find( $user, $uuid ) ) {
-				wc_add_notice( __( 'The build is back in My builds.', 'creative-skateboard-builder' ) );
-				return SavedBuildHooks::url();
-			}
-			wc_add_notice( __( 'That build can no longer be brought back.', 'creative-skateboard-builder' ), 'error' );
-			return SavedBuildHooks::url();
-		}
-		$code = ( $this->saved )()->restore( $kept );
-		if ( SavedBuilds::SAVED === $code ) {
-			$this->undo?->drop();
-			wc_add_notice( __( 'The build is back in My builds.', 'creative-skateboard-builder' ) );
-			return SavedBuildHooks::url();
-		}
-		if ( SavedBuilds::FULL === $code ) {
-			self::full();
-			return SavedBuildHooks::url();
-		}
-		self::failed();
-		return SavedBuildHooks::url();
-	}
 
-	/**
-	 * Save build: the kit as its own field, and the picks and assembly under `cbuild` as the review sends them.
-	 *
-	 * @param int    $user   The customer.
-	 * @param string $name   The name given.
-	 * @param string $uuid   The saved build it was opened from, or empty.
-	 */
-	private function save( int $user, string $name, string $uuid ): void {
-		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Checked in answer(), before this is called.
-		$kit  = isset( $_POST[ SavedBuildHooks::KIT ] ) && is_string( $_POST[ SavedBuildHooks::KIT ] ) ? absint( wp_unslash( $_POST[ SavedBuildHooks::KIT ] ) ) : 0;
-		$sent = isset( $_POST[ BuildLink::PARAM ] ) && is_array( $_POST[ BuildLink::PARAM ] ) ? map_deep( wp_unslash( $_POST[ BuildLink::PARAM ] ), 'sanitize_text_field' ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitised by map_deep().
-		// phpcs:enable WordPress.Security.NonceVerification.Missing
-		$sent = Cast::map( $sent );
-		// The picks as IDs, read as a build link reads them: a slot's key to a positive whole number.
-		$picks = BuildLink::read( $sent['picks'] ?? null )->picks;
-		$on    = $sent['assembly'] ?? '1';
-		$saved = ( $this->saved )()->save( $user, $kit, $picks, '1' === $on, $name, $uuid );
-		match ( $saved['code'] ) {
-			SavedBuilds::SAVED   => wc_add_notice( __( 'The build is saved. It is listed below.', 'creative-skateboard-builder' ) ),
-			SavedBuilds::UPDATED => wc_add_notice( __( 'Your saved build is updated.', 'creative-skateboard-builder' ) ),
-			SavedBuilds::NOT_OFFERED => wc_add_notice( __( 'Builds of this kit are not saved.', 'creative-skateboard-builder' ), 'error' ),
-			SavedBuilds::FAILED  => self::failed(),
-			SavedBuilds::FULL    => self::full(),
-			default              => wc_add_notice( __( 'This build could not be saved: a part is missing or no longer fits. Open it in the builder to check it.', 'creative-skateboard-builder' ), 'error' ),
-		};
-	}
 
 	/**
 	 * The UUID sent, or empty.
@@ -181,17 +95,18 @@ final class SavedBuildForms {
 	}
 
 	/**
-	 * The notice for a customer who keeps the most builds.
+	 * The kit a save sent.
 	 */
-	private static function full(): void {
-		/* translators: %s: how many builds a customer may keep, such as 100. */
-		wc_add_notice( sprintf( _n( 'You have %s saved build, the most you can keep. Delete it to save another.', 'You have %s saved builds, the most you can keep. Delete one to save another.', SavedBuilds::MOST, 'creative-skateboard-builder' ), number_format_i18n( SavedBuilds::MOST ) ), 'error' );
+	private static function kit(): int {
+		return isset( $_POST[ SavedBuildHooks::KIT ] ) && is_string( $_POST[ SavedBuildHooks::KIT ] ) ? absint( wp_unslash( $_POST[ SavedBuildHooks::KIT ] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Read after answer() checked the nonce.
 	}
 
 	/**
-	 * The notice for a change the table refused: it is in the log.
+	 * The build a save sent, sanitised.
+	 *
+	 * @return array<string, mixed>
 	 */
-	private static function failed(): void {
-		wc_add_notice( __( 'The shop could not save this build. Try again in a moment.', 'creative-skateboard-builder' ), 'error' );
+	private static function build(): array {
+		return Cast::map( isset( $_POST[ BuildLink::PARAM ] ) && is_array( $_POST[ BuildLink::PARAM ] ) ? map_deep( wp_unslash( $_POST[ BuildLink::PARAM ] ), 'sanitize_text_field' ) : array() ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Read after answer() checked the nonce; sanitised by map_deep().
 	}
 }

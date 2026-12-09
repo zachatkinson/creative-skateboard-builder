@@ -12,6 +12,8 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\Inline;
+use CreativeBranding\SkateboardBuilder\Support\Sheets;
 use Closure;
 use WC_Product;
 use WP_Post;
@@ -44,21 +46,6 @@ final class PageHooks implements Hookable {
 	 * @since 1.0.0
 	 */
 	public const string TEMPLATE = 'cbuild-kit';
-
-	/**
-	 * A kit's own page (D-174). The server leaves out a classic template's gallery, and these widen its summary
-	 * column; a block template's gallery column is hidden and the builder's widened. Each rule outweighs the theme's
-	 * own column rule, and a block column's width is an inline style, which only `!important` outweighs. They are
-	 * the theme's and WooCommerce's classes, so they go with the kit's page alone, not in the builder's stylesheet.
-	 */
-	private const KIT_PAGE = 'body.cbuild-kit-page div.product div.summary.entry-summary{float:none;clear:both;inline-size:auto;max-inline-size:none;margin-inline:0}'
-		. '.cbuild-kit-page .wp-block-columns:has(.cbuild)>.wp-block-column:has(.wp-block-woocommerce-product-image-gallery){display:none}'
-		. '.cbuild-kit-page .wp-block-columns:has(.cbuild)>.wp-block-column:has(.cbuild){flex-basis:100%!important}'
-		// Kadence Shop Kit's product template: a Kadence Blocks row, by its blocks' classes and never the row's own ID,
-		// which is the template's (Cowork's recheck, finding 2; D-184). The template centres the buy box with auto
-		// margins, which shrink a grid item to its content, so they go too (Cowork's check of 0.6.0, item 2).
-		. '.cbuild-kit-page .kt-row-column-wrap:has(.cbuild)>.wp-block-kadence-column:has(.wp-block-kadence-wootemplate-blocks-gallery){display:none}'
-		. '.cbuild-kit-page .kt-row-column-wrap:has(.cbuild)>.wp-block-kadence-column:has(.cbuild){grid-column:1/-1;flex-basis:100%;max-inline-size:none;margin-inline:0}';
 
 	/**
 	 * The renderer, once made.
@@ -139,12 +126,51 @@ final class PageHooks implements Hookable {
 		add_filter( 'single_template_hierarchy', array( $this, 'hierarchy' ), 10, 1 );
 		// WooCommerce 11.3.0: includes/wc-template-functions.php:2174, and the Add to Cart form block at
 		// src/Blocks/BlockTypes/AddToCartForm.php:227. Each fires `woocommerce_<type>_add_to_cart`.
-		add_action( 'woocommerce_' . Options::PRODUCT_TYPE_KIT . '_add_to_cart', array( $this, 'kitPage' ), 10, 0 );
+		foreach ( Options::productTypes() as $type ) {
+			add_action( 'woocommerce_' . $type . '_add_to_cart', array( $this, 'kitPage' ), 10, 0 );
+		}
 		add_action( 'template_redirect', array( $this, 'toBuilder' ), 10, 0 );
 		// Once the query is known and before the template: the kit's own page makes room for its builder.
 		add_action( 'wp', array( $this, 'kitLayout' ), 10, 0 );
 		// After an SEO plugin's own, such as Yoast SEO's at 15, whose title it keeps (D-149).
 		add_filter( 'pre_get_document_title', array( $this, 'title' ), 20, 1 );
+		// Before WordPress prints the page's script modules, at 10 on both (wp-includes/class-wp-script-modules.php:433-447).
+		add_action( 'wp_head', array( $this, 'storeFirst' ), 9, 0 );
+		add_action( 'wp_footer', array( $this, 'storeFirst' ), 9, 0 );
+	}
+
+	/**
+	 * Print the builder's script module before every other module on the page, so the Interactivity API runs as part
+	 * of the builder's module and the builder's store is there before the first region is hydrated (#93, D-2080).
+	 *
+	 * The runtime hydrates on DOMContentLoaded, or at once where the page's navigation timing says the event has been
+	 * dispatched (WordPress 7.1.5, wp-includes/js/dist/script-modules/interactivity/index.js:1288, `onDOMReady`, called
+	 * at :3355). Firefox sometimes gives a `domContentLoadedEventStart` of 1 ms, not 0, before the event, and the
+	 * runtime then hydrates as soon as the first module that imports it runs: a theme's or WooCommerce's, in the head.
+	 * The builder's module, printed in the footer (wp-includes/blocks.php:212), ran after, and each of its
+	 * `data-wp-init` and `data-wp-watch` found no callback.
+	 *
+	 * Module scripts run in the order they are printed, each once its imports have loaded. With the builder's first,
+	 * the runtime runs in its graph, and the store is registered in the same job as the runtime ends, before
+	 * hydration's first `scheduler.yield()` returns. WordPress prints the queue in the order modules were enqueued
+	 * (class-wp-script-modules.php:537 and :564 in 7.2, D-2399), in the head for a block theme and in the footer for a classic one,
+	 * so the modules enqueued before the builder's are enqueued again after it, and the builder's goes in the head.
+	 * Every module still loads, and none runs before its turn.
+	 *
+	 * @since 1.9.0
+	 */
+	public function storeFirst(): void {
+		$modules = wp_script_modules();
+		$queue   = $modules->get_queue();
+		$at      = array_search( BuilderPage::MODULE, $queue, true );
+		if ( false === $at ) {
+			return;
+		}
+		$modules->set_in_footer( BuilderPage::MODULE, false );
+		foreach ( array_slice( $queue, 0, (int) $at ) as $before ) {
+			wp_dequeue_script_module( $before );
+			wp_enqueue_script_module( $before );
+		}
 	}
 
 	/**
@@ -217,7 +243,8 @@ final class PageHooks implements Hookable {
 			2
 		);
 		wp_enqueue_style( BuilderPage::STYLE );
-		wp_add_inline_style( BuilderPage::STYLE, self::KIT_PAGE );
+		// The page's own rules, around the builder: the theme's and WooCommerce's classes (D-174).
+		wp_add_inline_style( BuilderPage::STYLE, Inline::text( Sheets::KIT_PAGE ) );
 	}
 
 	/**

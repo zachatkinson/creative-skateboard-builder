@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-06T17:14:36+00:00\n"
-"Project-Id-Version: Creative Skateboard Builder 1.8.0\n"
+"POT-Creation-Date: 2026-12-09T04:17:53+00:00\n"
+"Project-Id-Version: Creative Skateboard Builder 1.9.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -17,8 +17,8 @@ msgstr ""
 #. Plugin Name of the plugin
 #: creative-skateboard-builder.php:3
 #: src/Abilities/CatalogueCheckAbility.php:65
-#: src/Health/SiteInfo.php:57
-#: src/Privacy/PrivacyHooks.php:214
+#: src/Health/SiteInfo.php:61
+#: src/Privacy/PrivacyHooks.php:208
 msgid "Creative Skateboard Builder"
 msgstr ""
 
@@ -142,7 +142,7 @@ msgid "The board with each recommendation in it, priced as the total is, or null
 msgstr ""
 
 #: src/Admin/BuilderHooks.php:85
-#: src/Hooks/SpecTableHooks.php:69
+#: src/Hooks/SpecTableHooks.php:62
 #: templates/admin/spec-table.php:37
 msgid "Spec tables"
 msgstr ""
@@ -157,21 +157,21 @@ msgstr ""
 
 #: src/Admin/BuilderHooks.php:126
 #: src/Admin/BuilderHooks.php:127
-#: src/Admin/SettingsPage.php:76
+#: src/Admin/SettingsPage.php:89
 #: templates/admin/builder-header.php:56
-#: templates/admin/check.php:44
+#: templates/admin/check.php:38
 #: templates/admin/import.php:38
 #: templates/admin/spec-tables.php:28
 msgid "Builder"
 msgstr ""
 
 #: src/Admin/BuildTab.php:188
-#: src/Cart/KitLineData.php:106
-#: src/Order/BuildBox.php:88
+#: src/Cart/KitLineEntries.php:91
+#: src/Order/BuildBox.php:85
 #: src/Order/OrderLineWords.php:200
 #: src/Order/WorkshopWords.php:246
-#: templates/account/my-builds.php:67
-#: templates/account/my-builds.php:78
+#: templates/account/my-builds.php:68
+#: templates/account/my-builds.php:79
 #: templates/admin/tickets.php:72
 msgid "Build"
 msgstr ""
@@ -213,141 +213,130 @@ msgstr ""
 msgid "Before the first step, \"Help me choose\" asks where the shopper skates and recommends wheels in these sizes, and its suggested builds have them. Leave a style empty for the builder's sizes, from published wheel guides."
 msgstr ""
 
-#: src/Admin/BuildTab/Assembly.php:116
-#: src/Admin/BuildTab/AssemblyFields.php:133
-msgid "Never assembled"
-msgstr ""
-
-#. translators: %s: the assembly fee, such as $15.00.
-#: src/Admin/BuildTab/Assembly.php:118
-#, php-format
-msgid "Always assembled, %s fee"
-msgstr ""
-
-#. translators: %s: the assembly fee, such as $15.00.
-#: src/Admin/BuildTab/Assembly.php:120
-#: src/Admin/Settings/CardSummaries.php:36
-#, php-format
-msgid "Chosen at the start, %s fee"
-msgstr ""
-
-#. translators: %s: the assembly fee, such as $15.00.
-#: src/Admin/BuildTab/Assembly.php:122
-#: src/Admin/Settings/CardSummaries.php:38
-#, php-format
-msgid "%s fee"
-msgstr ""
-
-#: src/Admin/BuildTab/AssemblyFields.php:42
+#: src/Admin/BuildTab/AssemblyFields.php:43
 msgid "Who chooses assembly"
 msgstr ""
 
-#: src/Admin/BuildTab/AssemblyFields.php:50
-#: src/Admin/Settings/Terms.php:167
+#: src/Admin/BuildTab/AssemblyFields.php:51
 msgid "Assembly is chosen when a build starts"
 msgstr ""
 
 #. translators: %s: the shop's currency symbol.
-#: src/Admin/BuildTab/AssemblyFields.php:58
-#: src/Admin/Settings/Terms.php:182
+#: src/Admin/BuildTab/AssemblyFields.php:59
 #, php-format
 msgid "Fee (%s)"
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/AssemblyFields.php:60
 #: src/Admin/BuildTab/AssemblyFields.php:61
-#: src/Admin/Settings/Terms.php:184
-#: src/Admin/Settings/Terms.php:185
+#: src/Admin/BuildTab/AssemblyFields.php:62
 msgid "Charged once for a build that is put together. 0 for none."
 msgstr ""
 
-#: src/Admin/BuildTab/AssemblyFields.php:67
-#: src/Admin/Settings/Terms.php:199
+#: src/Admin/BuildTab/AssemblyFields.php:69
 msgid "How long putting a build together takes, such as 2 business days. The review says it after \"Assembly time:\"."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/AssemblyFields.php:68
-#: src/Admin/Settings/Terms.php:200
+#: src/Admin/BuildTab/AssemblyFields.php:70
 msgid "How long putting a build together takes, such as 2 business days."
 msgstr ""
 
-#: src/Admin/BuildTab/AssemblyFields.php:73
+#: src/Admin/BuildTab/AssemblyFields.php:75
 msgid "Assembly time in business days"
 msgstr ""
 
-#: src/Admin/BuildTab/AssemblyFields.php:75
+#: src/Admin/BuildTab/AssemblyFields.php:77
 msgid "A number of business days, such as 2, or a range, such as 2-4, from 0 to 60. Shoppers do not see it. A plugin that gives a delivery date can count it. Leave it empty for none."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/AssemblyFields.php:76
+#: src/Admin/BuildTab/AssemblyFields.php:78
 msgid "Business days, such as 2 or 2-4, from 0 to 60, for a plugin that gives a delivery date. Shoppers do not see it."
 msgstr ""
 
-#: src/Admin/BuildTab/AssemblyFields.php:81
-#: src/Admin/Settings/Terms.php:212
+#: src/Admin/BuildTab/AssemblyFields.php:83
 msgid "Returns notice"
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/AssemblyFields.php:83
-#: src/Admin/BuildTab/AssemblyFields.php:84
-#: src/Admin/Settings/Terms.php:214
-#: src/Admin/Settings/Terms.php:215
+#: src/Admin/BuildTab/AssemblyFields.php:85
+#: src/Admin/BuildTab/AssemblyFields.php:86
 msgid "Shown at the review to a shopper who chooses assembly."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most. Always assembled and Never assembled are the field's choices.
-#: src/Admin/BuildTab/AssemblyFields.php:109
+#: src/Admin/BuildTab/AssemblyFields.php:111
 msgid "Always assembled adds the fee to every build. Never assembled leaves out assembly, its fee, the assembly time and the returns notice."
 msgstr ""
 
-#: src/Admin/BuildTab/AssemblyFields.php:119
+#: src/Admin/BuildTab/AssemblyFields.php:121
 msgid "Assembly time"
 msgstr ""
 
-#: src/Admin/BuildTab/AssemblyFields.php:131
+#: src/Admin/BuildTab/AssemblyFields.php:133
 msgid "The shopper chooses"
 msgstr ""
 
-#: src/Admin/BuildTab/AssemblyFields.php:132
+#: src/Admin/BuildTab/AssemblyFields.php:134
 msgid "Always assembled"
 msgstr ""
 
+#: src/Admin/BuildTab/AssemblyFields.php:135
+#: src/Admin/BuildTab/AssemblyShown.php:84
+msgid "Never assembled"
+msgstr ""
+
+#. translators: %s: the assembly fee, such as $15.00.
+#: src/Admin/BuildTab/AssemblyShown.php:86
+#, php-format
+msgid "Always assembled, %s fee"
+msgstr ""
+
+#. translators: %s: the assembly fee, such as $15.00.
+#: src/Admin/BuildTab/AssemblyShown.php:88
+#, php-format
+msgid "Chosen at the start, %s fee"
+msgstr ""
+
+#. translators: %s: the assembly fee, such as $15.00.
+#: src/Admin/BuildTab/AssemblyShown.php:90
+#, php-format
+msgid "%s fee"
+msgstr ""
+
 #: src/Admin/BuildTab/Cards.php:181
-#: src/Admin/PartSpecs/Groups.php:183
+#: src/Admin/PartSpecs/Groups.php:182
 msgid "Deck"
 msgstr ""
 
 #: src/Admin/BuildTab/Cards.php:182
-#: src/Admin/PartSpecs/Groups.php:184
+#: src/Admin/PartSpecs/Groups.php:183
 msgid "Trucks"
 msgstr ""
 
 #: src/Admin/BuildTab/Cards.php:183
-#: src/Admin/PartSpecs/Groups.php:185
+#: src/Admin/PartSpecs/Groups.php:184
 msgid "Wheels"
 msgstr ""
 
 #: src/Admin/BuildTab/Cards.php:184
-#: src/Admin/PartSpecs/Groups.php:186
+#: src/Admin/PartSpecs/Groups.php:185
 msgid "Risers"
 msgstr ""
 
 #: src/Admin/BuildTab/Cards.php:185
-#: src/Admin/PartSpecs/Groups.php:188
+#: src/Admin/PartSpecs/Groups.php:187
 msgid "Bearings"
 msgstr ""
 
 #: src/Admin/BuildTab/Cards.php:186
-#: src/Admin/PartSpecs/Groups.php:187
+#: src/Admin/PartSpecs/Groups.php:186
 msgid "Hardware"
 msgstr ""
 
 #: src/Admin/BuildTab/Cards.php:187
-#: src/Admin/PartSpecs/Groups.php:189
+#: src/Admin/PartSpecs/Groups.php:188
 msgid "Grip tape"
 msgstr ""
 
@@ -368,9 +357,9 @@ msgid "Presets"
 msgstr ""
 
 #: src/Admin/BuildTab/CardTitles.php:39
-#: src/Admin/PartSpecs/SpecsForm.php:101
-#: src/Admin/PartSpecs/SpecsForm.php:102
-#: templates/admin/part-specs.php:112
+#: src/Admin/PartSpecs/SpecsFields.php:76
+#: src/Admin/PartSpecs/SpecsFields.php:77
+#: templates/admin/part-specs.php:122
 msgid "Picture"
 msgstr ""
 
@@ -379,11 +368,11 @@ msgid "Layout"
 msgstr ""
 
 #: src/Admin/BuildTab/CardTitles.php:41
-#: src/Cart/KitLineData.php:140
-#: src/Front/CompareView.php:289
+#: src/Cart/KitLineEntries.php:125
+#: src/Front/CompareView.php:293
 #: src/Order/OrderLineWords.php:199
 #: src/Order/OrdersList.php:47
-#: src/Privacy/SavedBuildExport.php:60
+#: src/Privacy/BuildExport.php:64
 #: templates/admin/tickets.php:78
 msgid "Assembly"
 msgstr ""
@@ -470,8 +459,8 @@ msgid "Check the sheet's length as well as its width"
 msgstr ""
 
 #: src/Admin/BuildTab/ControlLabels.php:78
-#: src/Privacy/SavedBuildExport.php:48
-#: templates/account/my-builds.php:108
+#: src/Privacy/BuildExport.php:52
+#: templates/account/my-builds.php:113
 msgid "Name"
 msgstr ""
 
@@ -724,10 +713,10 @@ msgstr ""
 
 #: src/Admin/BuildTab/Presets.php:208
 #: src/Admin/BuildTab/Slots.php:285
-#: src/Admin/PartSpecs/Chart.php:91
+#: src/Admin/PartSpecs/Chart.php:88
 #: src/Front/BuilderView/ReviewRows.php:59
-#: src/Front/BuilderView/StepView.php:189
-#: src/Health/SiteInfo.php:112
+#: src/Front/BuilderView/StepView.php:190
+#: src/Health/SiteInfo.php:145
 #: templates/account/compare.php:53
 msgid "None"
 msgstr ""
@@ -753,7 +742,7 @@ msgid "The kit's layout was not saved. The Build tab shows it as you chose it, w
 msgstr ""
 
 #: src/Admin/BuildTab/Refusals.php:99
-msgid "The kit's Builder page, the button on its parts' pages, its width guide and its assembly time in business days were not saved. The Build tab shows them as you chose them, with what to put right."
+msgid "Nothing on the kit's Layout and 3D view cards was saved, nor its width guide, wheel guide, slots' questions or assembly time in business days. The Build tab shows them as you chose them, with what to put right."
 msgstr ""
 
 #: src/Admin/BuildTab/Refusals.php:100
@@ -835,10 +824,6 @@ msgstr ""
 msgid "The %1$s slot, %2$s"
 msgstr ""
 
-#: src/Admin/BuildTab/Rules.php:60
-msgid "Check this rule"
-msgstr ""
-
 #: src/Admin/BuildTab/Rules.php:77
 msgid "Quantities"
 msgstr ""
@@ -893,64 +878,61 @@ msgid "Grip tape covers the deck"
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Rules.php:177
-#: src/Admin/BuildTab/Rules.php:223
+#: src/Admin/BuildTab/Rules.php:192
 msgid "A truck fits a deck inside the range its maker publishes. 0 holds to the range."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Rules.php:178
-#: src/Admin/BuildTab/Rules.php:224
+#: src/Admin/BuildTab/Rules.php:194
 msgid "How far the axle's width may be from the deck's."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Rules.php:179
-#: src/Admin/BuildTab/Rules.php:225
+#: src/Admin/BuildTab/Rules.php:196
 msgid "Further than this and the truck is not offered."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Rules.php:192
-#: src/Admin/BuildTab/Rules.php:254
+#: src/Admin/BuildTab/Rules.php:209
+#: src/Admin/BuildTab/Rules.php:271
 msgid "Used where a truck gives no figure of its own."
 msgstr ""
 
 #. translators: %d: a row's number.
-#: src/Admin/BuildTab/Rules.php:201
+#: src/Admin/BuildTab/Rules.php:218
 #, php-format
 msgid "Suggestion %d: for a wheel over the limit by up to"
 msgstr ""
 
 #. translators: %d: a row's number.
-#: src/Admin/BuildTab/Rules.php:203
+#: src/Admin/BuildTab/Rules.php:220
 #, php-format
 msgid "Suggestion %d: the riser to suggest"
 msgstr ""
 
-#: src/Admin/BuildTab/Rules.php:268
+#: src/Admin/BuildTab/Rules.php:285
 msgid "Riser suggestions"
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Rules.php:270
+#: src/Admin/BuildTab/Rules.php:287
 msgid "For a wheel a little over the limit, the riser that lets it fit. Smallest first."
 msgstr ""
 
-#: src/Admin/BuildTab/Rules.php:283
+#: src/Admin/BuildTab/Rules.php:300
 msgid "Add a suggestion"
 msgstr ""
 
-#: src/Admin/BuildTab/Rules.php:284
+#: src/Admin/BuildTab/Rules.php:301
 msgid "Edit the suggestion"
 msgstr ""
 
-#: src/Admin/BuildTab/Rules.php:285
+#: src/Admin/BuildTab/Rules.php:302
 msgid "No riser is suggested yet. Add a suggestion to offer a riser for a wheel a little over the limit."
 msgstr ""
 
 #. translators: %s: the most riser suggestions a kit takes, 6.
-#: src/Admin/BuildTab/Rules.php:287
+#: src/Admin/BuildTab/Rules.php:304
 #, php-format
 msgid "The rule holds %s suggestion at most."
 msgid_plural "The rule holds %s suggestions at most."
@@ -958,7 +940,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: how far over the limit a wheel is, with its unit, such as 2 mm. 2: the suggestion's new place in the list. 3: how many suggestions there are.
-#: src/Admin/BuildTab/Rules.php:296
+#: src/Admin/BuildTab/Rules.php:313
 #, php-format
 msgid "The suggestion for %1$s is now %2$d of %3$d."
 msgstr ""
@@ -1071,225 +1053,186 @@ msgstr ""
 msgid "Search for a value"
 msgstr ""
 
-#: src/Admin/BuildTab/Switches.php:126
-#: src/Front/BuilderView/GuideView.php:65
+#: src/Admin/BuildTab/Switches.php:127
+#: src/Front/BuilderView/GuideView.php:66
 msgid "Help me choose"
 msgstr ""
 
-#: src/Admin/BuildTab/Switches.php:127
+#: src/Admin/BuildTab/Switches.php:128
 msgid "Ready-build picks on cards"
 msgstr ""
 
-#: src/Admin/BuildTab/Switches.php:128
+#: src/Admin/BuildTab/Switches.php:129
 msgid "Ratings on cards"
 msgstr ""
 
-#: src/Admin/BuildTab/Switches.php:129
+#: src/Admin/BuildTab/Switches.php:130
 msgid "Trick buttons"
 msgstr ""
 
-#: src/Admin/BuildTab/Switches.php:130
+#: src/Admin/BuildTab/Switches.php:131
 #: src/Front/BuilderView/ReviewView.php:163
 msgid "Save build"
 msgstr ""
 
-#: src/Admin/BuildTab/Switches.php:131
+#: src/Admin/BuildTab/Switches.php:132
 #: src/Front/BuilderView/ReviewView.php:157
 #: templates/builder/three-ar.php:46
 msgid "Link to this build"
 msgstr ""
 
 #: src/Admin/BuildTab/Switches.php:133
-msgid "The 3D view opens on"
-msgstr ""
-
-#: src/Admin/BuildTab/Switches.php:134
-#: src/Admin/BuildTab/ThreeCard.php:169
-msgid "3D view"
+#: templates/builder/graphic.php:26
+msgid "Your own graphic"
 msgstr ""
 
 #: src/Admin/BuildTab/Switches.php:135
+msgid "The 3D view opens on"
+msgstr ""
+
+#: src/Admin/BuildTab/Switches.php:136
+#: src/Admin/BuildTab/ThreeCard.php:168
+msgid "3D view"
+msgstr ""
+
+#: src/Admin/BuildTab/Switches.php:137
 #: templates/builder/three-ar.php:37
 msgid "See it at real size"
 msgstr ""
 
-#: src/Admin/BuildTab/Switches.php:178
+#: src/Admin/BuildTab/Switches.php:180
 msgid "To choose its trick buttons and where it opens, choose 3D view or Both under Board view, then save."
 msgstr ""
 
-#: src/Admin/BuildTab/Switches.php:200
+#: src/Admin/BuildTab/Switches.php:216
 msgid "At the builder's start, offers a few optional questions that lead to suggested builds. Off, the builder starts at its first step with no questions."
 msgstr ""
 
-#: src/Admin/BuildTab/Switches.php:201
+#: src/Admin/BuildTab/Switches.php:217
 msgid "A card whose part a suggested build uses says which, such as \"Picked for Street\". Off, no card says it."
 msgstr ""
 
-#: src/Admin/BuildTab/Switches.php:202
+#: src/Admin/BuildTab/Switches.php:218
 msgid "A card whose part has reviews shows its star and score. Off, no card shows them. They are never shown while WooCommerce's star ratings are off."
 msgstr ""
 
+#: src/Admin/BuildTab/Switches.php:219
+msgid "A deck whose Part specs take your own graphic lets the shopper upload a JPEG or PNG of their own. A build that holds one can't be added to the cart yet. Off until you turn it on."
+msgstr ""
+
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Switches.php:214
+#: src/Admin/BuildTab/Switches.php:231
 msgid "A few optional questions at the builder's start that lead to suggested builds."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Switches.php:215
+#: src/Admin/BuildTab/Switches.php:232
 msgid "A card whose part a suggested build uses says which, such as \"Picked for Street\"."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Switches.php:216
+#: src/Admin/BuildTab/Switches.php:233
 msgid "A card whose part has reviews shows its star and score, while WooCommerce's star ratings are on."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Switches.php:217
+#: src/Admin/BuildTab/Switches.php:234
+msgid "A deck that takes one lets the shopper upload a JPEG or PNG of their own. A build with one can't be ordered yet. Off by default."
+msgstr ""
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/BuildTab/Switches.php:235
 msgid "At the review, saves the build to the shopper's My builds, or offers a way to sign in. Off, builds saved before stay."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Switches.php:218
+#: src/Admin/BuildTab/Switches.php:236
 msgid "At the review, the build's link with Copy link, to share it. Off, a link shared before still opens, and the QR code opens the builder."
 msgstr ""
 
-#: src/Admin/BuildTab/Switches.php:226
+#: src/Admin/BuildTab/Switches.php:244
 msgid "Board view"
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Switches.php:233
+#: src/Admin/BuildTab/Switches.php:251
 msgid "The 3D view is drawn from the parts' sizes, true to scale with shapes simplified. Where a browser can't show it, the 2D picture stays."
 msgstr ""
 
-#: src/Admin/BuildTab/Switches.php:243
+#: src/Admin/BuildTab/Switches.php:261
 msgid "2D picture"
 msgstr ""
 
-#: src/Admin/BuildTab/Switches.php:244
+#: src/Admin/BuildTab/Switches.php:262
 msgid "3D view: the board opens in 3D"
 msgstr ""
 
-#: src/Admin/BuildTab/Switches.php:245
+#: src/Admin/BuildTab/Switches.php:263
 msgid "Both: the 2D picture with View in 3D"
 msgstr ""
 
 #. translators: A card's help, under its heading, 140 characters at most.
-#: src/Admin/BuildTab/ThreeCard.php:135
+#: src/Admin/BuildTab/ThreeCard.php:138
 msgid "Shown with the 3D view, chosen in Layout's Board view. Turning the board and Reset view are always there."
 msgstr ""
 
-#: src/Admin/BuildTab/ThreeCard.php:150
-#: templates/builder/three.php:95
-msgctxt "a skateboard trick"
-msgid "Ollie"
-msgstr ""
-
-#: src/Admin/BuildTab/ThreeCard.php:151
-#: templates/builder/three.php:96
-msgctxt "a skateboard trick"
-msgid "Kickflip"
-msgstr ""
-
-#: src/Admin/BuildTab/ThreeCard.php:152
-#: templates/builder/three.php:97
-msgctxt "a skateboard trick"
-msgid "Heelflip"
-msgstr ""
-
-#: src/Admin/BuildTab/ThreeCard.php:153
-#: templates/builder/three.php:98
-msgctxt "a skateboard trick"
-msgid "Pop shove-it"
-msgstr ""
-
-#: src/Admin/BuildTab/ThreeCard.php:154
-#: templates/builder/three.php:99
-msgctxt "a skateboard trick"
-msgid "360 flip"
-msgstr ""
-
-#: src/Admin/BuildTab/ThreeCard.php:155
+#: src/Admin/BuildTab/ThreeCard.php:158
 msgctxt "the 3D view's zoom, a switch"
 msgid "Zoom"
 msgstr ""
 
-#: src/Admin/BuildTab/ThreeCard.php:156
+#: src/Admin/BuildTab/ThreeCard.php:159
 msgctxt "the 3D view's pan, a switch"
 msgid "Pan"
 msgstr ""
 
-#: src/Admin/BuildTab/ThreeCard.php:157
-#: templates/builder/three.php:73
-msgctxt "a view of the board in 3D"
-msgid "Top"
-msgstr ""
-
-#: src/Admin/BuildTab/ThreeCard.php:158
-#: templates/builder/three.php:74
-msgctxt "a view of the board in 3D"
-msgid "Underside"
-msgstr ""
-
-#: src/Admin/BuildTab/ThreeCard.php:159
-#: templates/builder/three.php:75
-msgctxt "a view of the board in 3D"
-msgid "Side"
-msgstr ""
-
-#: src/Admin/BuildTab/ThreeCard.php:160
-#: templates/builder/three.php:76
-msgid "Graphic close-up"
-msgstr ""
-
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/ThreeCard.php:189
+#: src/Admin/BuildTab/ThreeCard.php:188
 msgid "In the 3D view, buttons that play an ollie, a kickflip and three more tricks. None plays until it is pressed."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/ThreeCard.php:190
+#: src/Admin/BuildTab/ThreeCard.php:189
 msgid "The mouse wheel, a pinch and the zoom buttons. Off, the board stays the size it opens at."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/ThreeCard.php:191
+#: src/Admin/BuildTab/ThreeCard.php:190
 msgid "Moving the board across the view, to bring a part to the middle. Off, the board stays in the middle."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/ThreeCard.php:192
+#: src/Admin/BuildTab/ThreeCard.php:191
 msgid "Where the camera starts each time the 3D view opens: the build, or a view whose button is on."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/ThreeCard.php:193
+#: src/Admin/BuildTab/ThreeCard.php:192
 msgid "On phones that can, a button in the 3D view shows the board at real size. On a computer it shows a code to open it on a phone."
 msgstr ""
 
-#: src/Admin/BuildTab/ThreeCard.php:206
+#: src/Admin/BuildTab/ThreeCard.php:205
 msgid "The build, as Reset view shows it"
 msgstr ""
 
-#: src/Admin/BuildTab/ThreeCard.php:208
-msgid "The graphic, as Graphic close-up shows it"
+#: src/Admin/BuildTab/ThreeCard.php:207
+msgid "The close-up, as Close up shows it"
 msgstr ""
 
-#: src/Admin/BuildTab/ThreeCard.php:211
+#: src/Admin/BuildTab/ThreeCard.php:210
 msgid "The top, as Top shows it"
 msgstr ""
 
-#: src/Admin/BuildTab/ThreeCard.php:255
+#: src/Admin/BuildTab/ThreeCard.php:254
 msgid "No 3D view"
 msgstr ""
 
-#: src/Admin/BuildTab/ThreeCard.php:258
+#: src/Admin/BuildTab/ThreeCard.php:257
 msgid "Every control on"
 msgstr ""
 
 #. translators: %d: how many of the 3D view's switches are off.
-#: src/Admin/BuildTab/ThreeCard.php:261
+#: src/Admin/BuildTab/ThreeCard.php:260
 #, php-format
 msgid "%d control off"
 msgid_plural "%d controls off"
@@ -1395,7 +1338,7 @@ msgstr ""
 
 #. translators: %d: the row's number in the chart.
 #: src/Admin/BuildTab/WidthGuideCard.php:207
-#: templates/admin/spec-table.php:94
+#: templates/admin/spec-table.php:92
 #, php-format
 msgid "Row %d"
 msgstr ""
@@ -1448,142 +1391,178 @@ msgstr ""
 msgid "Off, the guide is left out of the page, and its rows are kept."
 msgstr ""
 
-#: src/Admin/Check/FindingRows.php:97
-msgid "The kit's Build tab"
+#: src/Admin/Check/FaceSentence.php:37
+msgid "Its photo is not square, so the 3D view draws the wheel with a plain face. Give it a square photo of the wheel, face-on, on white or a clear background."
+msgstr ""
+
+#: src/Admin/Check/FaceSentence.php:38
+msgid "Its photo's corners are not white or clear, so the 3D view draws the wheel with a plain face. Give it a photo of the wheel on white or a clear background."
+msgstr ""
+
+#: src/Admin/Check/FaceSentence.php:39
+msgid "The 3D view finds no wheel filling half of its photo, so it draws the wheel with a plain face. Crop the photo close round the wheel. For a white wheel, use a photo on a clear background."
+msgstr ""
+
+#: src/Admin/Check/FaceSentence.php:40
+msgid "The wheel in its photo is seen at an angle, so the 3D view draws it with a plain face. Give it a photo taken straight at the wheel's face."
+msgstr ""
+
+#: src/Admin/Check/FaceSentence.php:41
+msgid "The wheel is off centre in its photo, so the 3D view draws it with a plain face. Crop the photo with the wheel in its middle."
+msgstr ""
+
+#: src/Admin/Check/FaceSentence.php:42
+msgid "Its photo shows more than one wheel, or something that is not round, so the 3D view draws the wheel with a plain face. Give it a photo of one wheel, face-on."
+msgstr ""
+
+#: src/Admin/Check/FaceSentence.php:43
+msgid "The 3D view could not read its photo's file, so it draws the wheel with a plain face. Upload the photo again, no larger than 4,096 by 4,096 pixels."
 msgstr ""
 
 #. translators: %s: a product's ID.
-#: src/Admin/Check/FindingRows.php:145
-#: src/Admin/PartSpecs/PackSave.php:67
+#: src/Admin/Check/FindingPlace.php:118
+#: src/Admin/PartSpecs/PackSave.php:68
 #, php-format
 msgid "Product %s"
 msgstr ""
 
-#: src/Admin/Check/FindingRows.php:147
+#: src/Admin/Check/FindingPlace.php:120
 msgid "Background work"
 msgstr ""
 
-#: src/Admin/Check/FindingRows.php:155
+#: src/Admin/Check/FindingPlace.php:128
 msgid "The kit's slots"
 msgstr ""
 
-#: src/Admin/Check/FindingSentence.php:54
-msgid "The 3D view finds no face for each wheel in the wheels it lists, its gallery or its own photo, so it draws the pack's wheels with plain faces. List published wheels with face-on photos on its Part specs, or tick Mixed pack and add four photos to its gallery, one of each wheel."
+#: src/Admin/Check/FindingRows.php:88
+msgid "The kit's Build tab"
+msgstr ""
+
+#: src/Admin/Check/FindingSentence.php:57
+msgid "The 3D view finds no face for each wheel in the wheels it lists, its gallery or its own photo, so it draws the pack's wheels with plain faces. List published wheels with face-on photos on its Part specs. Or tick Mixed pack, then add four photos to its gallery, one of each wheel, or give it a product photo of all four, face-on, in a square or a row."
 msgstr ""
 
 #. translators: 1: a spec's name. 2: a source, such as "The maker's chart". 3: a value. 4: another source. 5: its value.
-#: src/Admin/Check/FindingSentence.php:71
+#: src/Admin/Check/FindingSentence.php:75
 #, php-format
 msgid "%1$s: two sources disagree. %2$s says %3$s, which is used. %4$s says %5$s. Correct the one that is wrong, or clear it."
 msgstr ""
 
-#: src/Admin/Check/FindingSentence.php:74
+#: src/Admin/Check/FindingSentence.php:78
 msgid "It names a maker's chart that is no longer there. Choose another on its Part specs."
 msgstr ""
 
 #. translators: %s: a size in a maker's chart.
-#: src/Admin/Check/FindingSentence.php:78
+#: src/Admin/Check/FindingSentence.php:82
 #, php-format
 msgid "It names the size \"%s\", which its maker's chart does not have. Choose another size on its Part specs, or add this one to the chart under Spec tables."
 msgstr ""
 
 #. translators: 1: a spec's name. 2: a source. 3: what the source holds.
-#: src/Admin/Check/FindingSentence.php:81
+#: src/Admin/Check/FindingSentence.php:85
 #, php-format
 msgid "%1$s: %2$s holds \"%3$s\", which cannot be read as a value. Correct it there."
 msgstr ""
 
-#: src/Admin/Check/FindingSentence.php:92
+#: src/Admin/Check/FindingSentence.php:96
 msgid "Reading every part again stopped after five failures. Start it again with \"Read every part again\" on this page; WooCommerce > Status > Logs has the reason."
 msgstr ""
 
-#: src/Admin/Check/FindingSentence.php:93
+#: src/Admin/Check/FindingSentence.php:97
 msgid "The last specs import stopped before its end. Import the file again; WooCommerce > Status > Logs has the reason."
 msgstr ""
 
 #. translators: %s: a number of jobs.
-#: src/Admin/Check/FindingSentence.php:95
+#: src/Admin/Check/FindingSentence.php:99
 #, php-format
 msgid "%s background job of the builder has failed. Find the reason in WooCommerce > Status > Logs, then use \"Read every part again\" on this page."
 msgid_plural "%s background jobs of the builder have failed. Find the reason in WooCommerce > Status > Logs, then use \"Read every part again\" on this page."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/Check/FindingSentence.php:96
+#: src/Admin/Check/FindingSentence.php:100
 #: src/Front/BuilderPage.php:136
 msgid "The builder cannot read this kit's settings, so no shopper can open it. Open its Build tab, put right what it names, and save."
 msgstr ""
 
 #. translators: %s: a slot's label, such as Trucks.
-#: src/Admin/Check/FindingSentence.php:110
+#: src/Admin/Check/FindingSentence.php:114
 #, php-format
 msgid "The slot \"%s\" has no parts. Give it a category with parts in it, on the kit's Build tab under Slots."
 msgstr ""
 
 #. translators: %s: a slot's label, such as Trucks.
-#: src/Admin/Check/FindingSentence.php:112
+#: src/Admin/Check/FindingSentence.php:116
 #, php-format
 msgid "The slot \"%s\" has nothing in stock. Restock one of its parts, or give the slot more on the kit's Build tab under Slots."
 msgstr ""
 
 #. translators: 1: a spec's name. 2: a slot's label.
-#: src/Admin/Check/FindingSentence.php:114
+#: src/Admin/Check/FindingSentence.php:118
 #, php-format
 msgid "%1$s is missing, so the part is not offered in the slot \"%2$s\". Fill it in on its Part specs."
 msgstr ""
 
 #. translators: %s: a slot's label, such as Trucks.
-#: src/Admin/Check/FindingSentence.php:116
+#: src/Admin/Check/FindingSentence.php:120
 #, php-format
 msgid "It has no layer image, so the picture shows its labelled photo in the slot \"%s\". Add one on its Part specs, under Picture."
 msgstr ""
 
 #. translators: 1: a list of variations' IDs, such as 11, 12. 2: a slot's label, such as Deck.
-#: src/Admin/Check/FindingSentence.php:118
+#: src/Admin/Check/FindingSentence.php:122
 #, php-format
 msgid "Its variations %1$s share a photo, so the builder shows them as one card in the slot \"%2$s\" and asks for the rest after the pick. To show each as a card of its own, give each its own photo."
 msgstr ""
 
 #. translators: %s: two or more specs' names, such as Nose length, Tail length and Concave depth.
-#: src/Admin/Check/FindingSentence.php:139
+#: src/Admin/Check/FindingSentence.php:143
 #, php-format
 msgid "%s are not filled in, so the 3D view draws the usual ones. The part is still offered. Fill them in on its Part specs to draw it as it is."
 msgstr ""
 
 #. translators: %s: a spec's name, such as Nose length.
-#: src/Admin/Check/FindingSentence.php:143
+#: src/Admin/Check/FindingSentence.php:147
 #, php-format
 msgid "%s is not filled in, so the 3D view draws the usual one. The part is still offered. Fill it in on its Part specs to draw it as it is."
 msgstr ""
 
 #. translators: %s: a spec's name.
-#: src/Admin/Check/FindingSentence.php:146
+#: src/Admin/Check/FindingSentence.php:150
 #, php-format
 msgid "%s is not filled in, so the builder assumes the usual one. Fill it in on its Part specs where the usual one is wrong."
 msgstr ""
 
-#: src/Admin/Check/FindingSentence.php:156
+#: src/Admin/Check/FindingSentence.php:160
 msgid "Not offered in the builder is ticked on its product's Part specs, so no kit offers it or the product's other variations. Untick it there to offer them."
 msgstr ""
 
-#: src/Admin/Check/FindingSentence.php:157
+#: src/Admin/Check/FindingSentence.php:161
 msgid "Not offered in the builder is ticked on its Part specs, so no kit offers it. Untick it there to offer it."
 msgstr ""
 
+#. translators: %s: one or more attributes' names, such as "Size" or "Size and Colour".
+#: src/Admin/Check/FindingSentence.php:173
+#, php-format
+msgid "%s is set to Any on its product's Variations tab, and the cart needs a value of its own, so no kit offers it. Choose its value there to offer it."
+msgid_plural "%s are set to Any on its product's Variations tab, and the cart needs a value of its own, so no kit offers it. Choose its values there to offer it."
+msgstr[0] ""
+msgstr[1] ""
+
 #. translators: 1: a preset's name. 2: a slot's label.
-#: src/Admin/Check/FindingSentence.php:169
+#: src/Admin/Check/FindingSentence.php:192
 #, php-format
 msgid "The preset \"%1$s\" names it for the slot \"%2$s\", and it is not one of that slot's parts now. Choose another on the kit's Build tab under Presets."
 msgstr ""
 
 #. translators: 1: a preset's name. 2: a slot's label.
-#: src/Admin/Check/FindingSentence.php:171
+#: src/Admin/Check/FindingSentence.php:194
 #, php-format
 msgid "The preset \"%1$s\" names it for the slot \"%2$s\", and it is sold out. Restock it, or choose another on the kit's Build tab under Presets."
 msgstr ""
 
 #. translators: 1: a preset's name. 2: a slot's label.
-#: src/Admin/Check/FindingSentence.php:174
+#: src/Admin/Check/FindingSentence.php:197
 #, php-format
 msgid "The preset \"%1$s\" names it for the slot \"%2$s\", and it no longer fits the preset's other parts. Choose parts that fit on the kit's Build tab under Presets."
 msgstr ""
@@ -1605,7 +1584,7 @@ msgid "No layer image"
 msgstr ""
 
 #: src/Admin/Check/FindingsTable.php:87
-#: templates/admin/check.php:137
+#: templates/admin/check.php:132
 msgid "Sizes the 3D view assumes"
 msgstr ""
 
@@ -1618,11 +1597,12 @@ msgid "Kept out on purpose"
 msgstr ""
 
 #: src/Admin/Check/FindingsTable.php:90
-msgid "Pack with plain faces"
+#: templates/admin/check.php:156
+msgid "Plain wheel faces in 3D"
 msgstr ""
 
 #: src/Admin/Check/FindingsTable.php:143
-#: templates/admin/check.php:125
+#: templates/admin/check.php:120
 msgid "What it found"
 msgstr ""
 
@@ -1630,8 +1610,8 @@ msgstr ""
 #: src/Admin/Import/ReportTables.php:65
 #: src/Admin/Import/ReportTables.php:104
 #: templates/account/compare.php:28
-#: templates/admin/import.php:137
-#: templates/admin/import.php:159
+#: templates/admin/import.php:135
+#: templates/admin/import.php:157
 #: templates/admin/parts-table.php:23
 msgid "Part"
 msgstr ""
@@ -1643,8 +1623,8 @@ msgid "SKU"
 msgstr ""
 
 #: src/Admin/Check/FindingsTable.php:147
-#: src/Privacy/SavedBuildExport.php:52
-#: templates/admin/check.php:199
+#: src/Privacy/BuildExport.php:56
+#: templates/admin/check.php:194
 #: build/builder/index.js:1
 msgid "Kit"
 msgstr ""
@@ -1654,7 +1634,7 @@ msgid "Kind"
 msgstr ""
 
 #: src/Admin/Check/FindingsTable.php:150
-#: templates/admin/check.php:123
+#: templates/admin/check.php:118
 msgid "What to fix"
 msgstr ""
 
@@ -1672,32 +1652,32 @@ msgstr ""
 msgid "Search by name or SKU"
 msgstr ""
 
-#: src/Admin/Check/FindingsTable.php:182
-#: templates/admin/check.php:237
+#: src/Admin/Check/FindingsTable.php:183
+#: templates/admin/check.php:232
 msgid "Offer in the builder again"
 msgstr ""
 
-#: src/Admin/Check/FindingsTable.php:183
+#: src/Admin/Check/FindingsTable.php:184
 msgid "Not offered in the builder is unticked on the parts picked, or on their product, and each kit whose slots take them offers them again."
 msgstr ""
 
 #. translators: %s: how many parts are picked.
-#: src/Admin/Check/FindingsTable.php:185
+#: src/Admin/Check/FindingsTable.php:186
 #, php-format
 msgid "Parts picked: %s"
 msgstr ""
 
-#: src/Admin/Check/FindingsTable.php:186
+#: src/Admin/Check/FindingsTable.php:187
 msgid "Offer them again"
 msgstr ""
 
-#: src/Admin/Check/FindingsTable.php:187
+#: src/Admin/Check/FindingsTable.php:188
 #: src/Admin/Form/KitWords.php:45
-#: templates/admin/spec-tables.php:91
+#: templates/admin/spec-tables.php:88
 msgid "Cancel"
 msgstr ""
 
-#: src/Admin/Check/FindingsTable.php:192
+#: src/Admin/Check/FindingsTable.php:193
 msgid "No finding matches. Change the filters to see the others."
 msgstr ""
 
@@ -1733,12 +1713,12 @@ msgid "Edit"
 msgstr ""
 
 #: src/Admin/Form/KitWords.php:37
-#: src/Admin/PartSpecs/PackForm.php:93
+#: src/Admin/PartSpecs/PackCard.php:61
 msgid "Move up"
 msgstr ""
 
 #: src/Admin/Form/KitWords.php:38
-#: src/Admin/PartSpecs/PackForm.php:94
+#: src/Admin/PartSpecs/PackCard.php:62
 msgid "Move down"
 msgstr ""
 
@@ -1760,7 +1740,7 @@ msgstr ""
 
 #: src/Admin/Form/KitWords.php:44
 #: src/Front/BuilderView/ChangesView.php:163
-#: templates/account/my-builds.php:51
+#: templates/account/my-builds.php:52
 msgid "Undo"
 msgstr ""
 
@@ -1784,7 +1764,6 @@ msgstr[1] ""
 
 #. translators: 1: a field's or a spec's label. 2: why what was typed in it was refused, a sentence.
 #: src/Admin/Form/Labelled.php:36
-#: src/Admin/SpecTables/ChartWords.php:86
 #, php-format
 msgctxt "a label and why it was refused"
 msgid "%1$s: %2$s"
@@ -1811,13 +1790,13 @@ msgid "Size in the chart"
 msgstr ""
 
 #: src/Admin/Import/Cells.php:40
-#: src/Admin/PartSpecs/Layer.php:85
-#: templates/admin/part-specs.php:115
+#: src/Admin/PartSpecs/Layer.php:88
+#: templates/admin/part-specs.php:125
 msgid "Layer image"
 msgstr ""
 
 #: src/Admin/Import/Cells.php:41
-#: src/Admin/PartSpecs/PackForm.php:84
+#: src/Admin/PartSpecs/PackCard.php:52
 msgid "Wheels in this pack"
 msgstr ""
 
@@ -1826,32 +1805,32 @@ msgid "Nothing"
 msgstr ""
 
 #: src/Admin/Import/ReportTables.php:62
-#: templates/admin/import.php:155
+#: templates/admin/import.php:153
 msgid "What would change"
 msgstr ""
 
 #: src/Admin/Import/ReportTables.php:64
 #: src/Admin/Import/ReportTables.php:103
-#: templates/admin/import.php:136
-#: templates/admin/import.php:158
+#: templates/admin/import.php:134
+#: templates/admin/import.php:156
 msgid "Row"
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Import/ReportTables.php:66
-#: src/Admin/Settings/TabForm.php:81
-#: templates/admin/import.php:160
+#: src/Admin/Settings/TabForm.php:86
+#: templates/admin/import.php:158
 #: templates/admin/settings-mapping.php:84
 msgid "Spec"
 msgstr ""
 
 #: src/Admin/Import/ReportTables.php:67
-#: templates/admin/import.php:161
+#: templates/admin/import.php:159
 msgid "Now"
 msgstr ""
 
 #: src/Admin/Import/ReportTables.php:68
-#: templates/admin/import.php:162
+#: templates/admin/import.php:160
 msgid "After"
 msgstr ""
 
@@ -1864,17 +1843,17 @@ msgid "No change matches."
 msgstr ""
 
 #: src/Admin/Import/ReportTables.php:101
-#: templates/admin/import.php:133
+#: templates/admin/import.php:131
 msgid "Rows that cannot be read"
 msgstr ""
 
 #: src/Admin/Import/ReportTables.php:105
-#: templates/admin/import.php:138
+#: templates/admin/import.php:136
 msgid "Column"
 msgstr ""
 
 #: src/Admin/Import/ReportTables.php:106
-#: templates/admin/import.php:139
+#: templates/admin/import.php:137
 msgid "What is wrong"
 msgstr ""
 
@@ -1894,54 +1873,54 @@ msgstr ""
 msgid "The import had stopped part way and has been started again from where it was."
 msgstr ""
 
-#: src/Admin/ImportScreen.php:227
-#: src/Admin/ImportScreen.php:263
+#: src/Admin/ImportScreen.php:226
+#: src/Admin/ImportScreen.php:262
 msgid "Choose the file"
 msgstr ""
 
-#: src/Admin/ImportScreen.php:228
+#: src/Admin/ImportScreen.php:227
 msgid "Check what changes"
 msgstr ""
 
-#: src/Admin/ImportScreen.php:229
-#: templates/admin/import.php:184
+#: src/Admin/ImportScreen.php:228
+#: templates/admin/import.php:182
 msgid "Import"
 msgstr ""
 
-#: src/Admin/ImportScreen.php:250
-#: templates/admin/import.php:192
+#: src/Admin/ImportScreen.php:249
+#: templates/admin/import.php:190
 msgid "CSV file, 2 MB and 5,000 rows at most"
 msgstr ""
 
-#: src/Admin/ImportScreen.php:251
-#: templates/admin/import.php:214
+#: src/Admin/ImportScreen.php:250
+#: templates/admin/import.php:213
 msgid "Match parts by"
+msgstr ""
+
+#: src/Admin/ImportScreen.php:254
+#: templates/admin/import.php:215
+msgid "Product ID, the id column"
 msgstr ""
 
 #: src/Admin/ImportScreen.php:255
 #: templates/admin/import.php:216
-msgid "Product ID, the id column"
-msgstr ""
-
-#: src/Admin/ImportScreen.php:256
-#: templates/admin/import.php:217
 msgid "SKU, the sku column"
 msgstr ""
 
 #. translators: A card's help, under its heading, 140 characters at most.
-#: src/Admin/ImportScreen.php:264
+#: src/Admin/ImportScreen.php:263
 msgid "A row for each part and a column for each spec. Start from the export, which has a row for every part."
 msgstr ""
 
-#: src/Admin/ImportScreen.php:276
+#: src/Admin/ImportScreen.php:275
 msgid "The import has started. It runs in the background, 100 rows at a time."
 msgstr ""
 
-#: src/Admin/ImportScreen.php:277
+#: src/Admin/ImportScreen.php:276
 msgid "The file was discarded. Nothing was changed."
 msgstr ""
 
-#: src/Admin/ImportScreen.php:278
+#: src/Admin/ImportScreen.php:277
 msgid "That import is no longer waiting. Choose the file again."
 msgstr ""
 
@@ -1987,18 +1966,18 @@ msgid "°"
 msgstr ""
 
 #: src/Admin/Labels.php:164
-#: src/Admin/PartSpecs/Groups.php:159
-#: src/Health/SiteInfo.php:117
+#: src/Admin/PartSpecs/Groups.php:158
+#: src/Health/SiteInfo.php:150
 #: src/Order/OrderLineWords.php:81
-#: src/Privacy/SavedBuildExport.php:61
+#: src/Privacy/BuildExport.php:65
 msgid "Yes"
 msgstr ""
 
 #: src/Admin/Labels.php:164
-#: src/Admin/PartSpecs/Groups.php:160
-#: src/Health/SiteInfo.php:117
+#: src/Admin/PartSpecs/Groups.php:159
+#: src/Health/SiteInfo.php:150
 #: src/Order/OrderLineWords.php:81
-#: src/Privacy/SavedBuildExport.php:61
+#: src/Privacy/BuildExport.php:65
 msgid "No"
 msgstr ""
 
@@ -2016,11 +1995,12 @@ msgctxt "inches"
 msgid "%s in"
 msgstr ""
 
-#. translators: %s: a number of millimetres.
-#: src/Admin/Labels.php:188
+#. translators: %s: a number of millimetres. The space before mm is a no-break space, written as itself: make-pot copies an escape as written, and the msgid would never match (D-228).
+#: src/Admin/Labels.php:189
+#: src/Words/MeasureWords.php:67
 #, php-format
 msgctxt "millimetres"
-msgid "%s mm"
+msgid "%s mm"
 msgstr ""
 
 #. translators: %s: a product's name or SKU.
@@ -2047,147 +2027,163 @@ msgstr[1] ""
 msgid "Product updated, apart from what the notice above says was not saved."
 msgstr ""
 
-#: src/Admin/PartSpecs/Chart.php:94
+#: src/Admin/PartSpecs/Chart.php:91
 msgid "Leave as it is"
 msgstr ""
 
-#: src/Admin/PartSpecs/Chart.php:101
+#: src/Admin/PartSpecs/Chart.php:98
 msgid "Maker's chart and size"
 msgstr ""
 
-#: src/Admin/PartSpecs/Chart.php:103
+#: src/Admin/PartSpecs/Chart.php:100
 msgid "A truck that names its size in a chart takes that row's figures."
 msgstr ""
 
-#: src/Admin/PartSpecs/Groups.php:190
+#: src/Admin/PartSpecs/GraphicBox.php:56
+#: src/Words/GraphicWords.php:147
+msgid "Takes your own graphic"
+msgstr ""
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/PartSpecs/GraphicBox.php:57
+msgid "Ticked, a shopper may upload a graphic of their own for this deck, where the kit's Your own graphic switch is on."
+msgstr ""
+
+#: src/Admin/PartSpecs/Groups.php:189
 msgid "Sold in sets"
 msgstr ""
 
-#: src/Admin/PartSpecs/InBuilderForm.php:61
+#: src/Admin/PartSpecs/InBuilderFields.php:72
 msgid "In the builder"
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/PartSpecs/InBuilderForm.php:83
+#: src/Admin/PartSpecs/InBuilderFields.php:94
 msgid "A whole number, higher being better. Left empty, the variation takes its product's rank."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/PartSpecs/InBuilderForm.php:84
+#: src/Admin/PartSpecs/InBuilderFields.php:95
 msgid "A whole number, higher being better. When the builder offers a better part, it offers the next rank up, and where no part in the slot has a rank, the next price up. Leave it empty for none."
 msgstr ""
 
-#: src/Admin/PartSpecs/InBuilderForm.php:90
+#: src/Admin/PartSpecs/InBuilderFields.php:101
 msgid "Rank in its slot"
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/PartSpecs/InBuilderForm.php:94
+#: src/Admin/PartSpecs/InBuilderFields.php:105
 msgid "A whole number, higher being better. A better part is the next rank up, or the next price up where no part has a rank."
 msgstr ""
 
-#: src/Admin/PartSpecs/InBuilderForm.php:118
+#: src/Admin/PartSpecs/InBuilderFields.php:129
 msgid "Not offered in the builder"
 msgstr ""
 
-#: src/Admin/PartSpecs/InBuilderForm.php:120
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/PartSpecs/InBuilderFields.php:131
 msgid "Ticked, no kit offers this product's variations, whatever their own box says. It stays in the shop."
 msgstr ""
 
-#: src/Admin/PartSpecs/InBuilderForm.php:121
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/PartSpecs/InBuilderFields.php:132
 msgid "Ticked, no kit offers this part. It stays in the shop, and the Catalogue check lists it."
 msgstr ""
 
 #. translators: 1: a spec's value with its unit, such as 32 in. 2: a product attribute's name, such as Length.
-#: src/Admin/PartSpecs/InUseNotes.php:64
+#: src/Admin/PartSpecs/InUseWords.php:47
 #, php-format
 msgid "In use: %1$s, from the parent product's %2$s attribute."
 msgstr ""
 
 #. translators: 1: a spec's value with its unit, such as 8.25 in. 2: a product attribute's name, such as Width.
-#: src/Admin/PartSpecs/InUseNotes.php:67
+#: src/Admin/PartSpecs/InUseWords.php:50
 #, php-format
 msgid "In use: %1$s, from the %2$s attribute."
 msgstr ""
 
 #. translators: 1: a spec's value with its unit, such as 8.5 in. 2: a truck maker's name, such as Independent. 3: a size in the maker's chart, such as 149.
-#: src/Admin/PartSpecs/InUseNotes.php:73
+#: src/Admin/PartSpecs/InUseWords.php:56
 #, php-format
 msgid "In use: %1$s, from %2$s's chart, size %3$s."
 msgstr ""
 
 #. translators: %s: a spec's value with its unit, such as 8.25 in.
-#: src/Admin/PartSpecs/InUseNotes.php:76
+#: src/Admin/PartSpecs/InUseWords.php:59
 #, php-format
 msgid "In use: %s, from the parent product."
 msgstr ""
 
 #. translators: %d: an attachment's ID.
-#: src/Admin/PartSpecs/Layer.php:63
+#: src/Admin/PartSpecs/Layer.php:66
 #, php-format
 msgid "In use: image #%d, from the parent product."
 msgstr ""
 
 #. translators: %s: the product's or variation's name.
-#: src/Admin/PartSpecs/Layer.php:80
+#: src/Admin/PartSpecs/Layer.php:83
 #, php-format
 msgid "Choose an image for %s"
 msgstr ""
 
 #. translators: %s: the product's or variation's name.
-#: src/Admin/PartSpecs/Layer.php:84
+#: src/Admin/PartSpecs/Layer.php:87
 #, php-format
 msgid "Remove the image for %s"
 msgstr ""
 
-#: src/Admin/PartSpecs/Layer.php:100
+#: src/Admin/PartSpecs/Layer.php:103
 msgid "The whole sheet of grip, shot flat from above, a PNG, WebP or AVIF from the Media Library. Left empty, the variation takes its parent product's, or the picture shows its labelled photo. The product image and gallery stay as they are: only the builder's picture uses this image."
 msgstr ""
 
-#: src/Admin/PartSpecs/Layer.php:101
+#: src/Admin/PartSpecs/Layer.php:104
 msgid "The whole sheet of grip, shot flat from above, a PNG, WebP or AVIF from the Media Library. Left empty, the picture shows the part's labelled photo. The product image and gallery stay as they are: only the builder's picture uses this image."
 msgstr ""
 
-#: src/Admin/PartSpecs/Layer.php:104
+#: src/Admin/PartSpecs/Layer.php:107
 msgid "The part's cut-out on a transparent background, a PNG, WebP or AVIF from the Media Library. Left empty, the variation takes its parent product's, or the picture shows its labelled photo. The product image and gallery stay as they are: only the builder's picture uses this image."
 msgstr ""
 
-#: src/Admin/PartSpecs/Layer.php:105
+#: src/Admin/PartSpecs/Layer.php:108
 msgid "The part's cut-out on a transparent background, a PNG, WebP or AVIF from the Media Library. Left empty, the picture shows the part's labelled photo. The product image and gallery stay as they are: only the builder's picture uses this image."
 msgstr ""
 
 #. translators: 1: a part's width in millimetres. 2: its length. 3: a number of pixels. 4: another.
-#: src/Admin/PartSpecs/Layer.php:130
+#: src/Admin/PartSpecs/Layer.php:133
 #, php-format
 msgid "Drawn %1$s by %2$s mm, nose up. The image needs at least %3$s pixels across or %4$s along."
 msgstr ""
 
-#: src/Admin/PartSpecs/PackForm.php:85
+#: src/Admin/PartSpecs/PackCard.php:53
 msgid "Where this product is a pack of different wheels, the wheels sold alone that are in it, in order, four at most. The 3D view gives each wheel the face of its photo."
 msgstr ""
 
-#: src/Admin/PartSpecs/PackForm.php:86
+#: src/Admin/PartSpecs/PackCard.php:54
 msgid "Search for a wheel"
 msgstr ""
 
-#: src/Admin/PartSpecs/PackForm.php:92
+#: src/Admin/PartSpecs/PackCard.php:60
 msgid "Order of the wheels in this pack"
 msgstr ""
 
 #. translators: 1: a wheel's name. 2: its place in the pack, such as 2. 3: how many wheels the pack lists.
-#: src/Admin/PartSpecs/PackForm.php:96
+#: src/Admin/PartSpecs/PackCard.php:64
 #, php-format
 msgid "%1$s is now wheel %2$d of %3$d."
 msgstr ""
 
-#: src/Admin/PartSpecs/PackForm.php:102
-#: src/Admin/PartSpecs/PackForm.php:125
-#: templates/admin/part-specs.php:153
+#: src/Admin/PartSpecs/PackCard.php:70
 msgid "Mixed pack"
 msgstr ""
 
-#: src/Admin/PartSpecs/PackForm.php:103
-msgid "Ticked, each of the first four gallery photos shows one wheel, in order. Used where no wheel is listed above."
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/PartSpecs/PackCard.php:72
+msgid "Ticked, with no wheel listed, faces come from the first four gallery photos, or from a product photo of all four in a square or a row."
+msgstr ""
+
+#: src/Admin/PartSpecs/PackForm.php:105
+#: templates/admin/part-specs.php:179
+msgid "Wheel pack"
 msgstr ""
 
 #. translators: %s: the size that was chosen.
@@ -2204,14 +2200,14 @@ msgstr ""
 msgid "The maker's chart was not saved. Choose again."
 msgstr ""
 
-#. translators: 1: a deck's width with its unit, such as 8.6 in. 2: another, such as 8.375 in.
-#: src/Admin/PartSpecs/ProblemWords.php:51
+#. translators: 1: the name of the narrowest deck a truck takes. 2: of the widest. 3: a deck's width with its unit, such as 8.6 in. 4: another, such as 8.375 in.
+#: src/Admin/PartSpecs/ProblemWords.php:52
 #, php-format
-msgid "Narrowest deck and Widest deck were not saved: the narrowest, %1$s, is wider than the widest, %2$s."
+msgid "%1$s and %2$s were not saved: the narrowest, %3$s, is wider than the widest, %4$s."
 msgstr ""
 
 #. translators: 1: a spec's name. 2: why what was sent was refused, a sentence.
-#: src/Admin/PartSpecs/ProblemWords.php:56
+#: src/Admin/PartSpecs/ProblemWords.php:57
 #, php-format
 msgid "%1$s was not saved: %2$s"
 msgstr ""
@@ -2222,111 +2218,111 @@ msgstr ""
 msgid "Variation #%1$d: %2$s"
 msgstr ""
 
-#: src/Admin/PartSpecs/SpecsForm.php:148
-#: src/Admin/SpecTables/SizesField.php:126
-#: templates/admin/part-specs.php:87
-#: templates/admin/spec-table.php:153
+#: src/Admin/PartSpecs/SpecsFields.php:124
+#: src/Admin/SpecTables/SizesField.php:127
+#: templates/admin/part-specs.php:93
+#: templates/admin/spec-table.php:151
 msgid "Not set"
 msgstr ""
 
 #. translators: 1: a truck maker's chart, such as Independent. 2: a size in it, such as 149.
-#: src/Admin/PartSpecs/SpecsForm.php:155
+#: src/Admin/PartSpecs/SpecsFields.php:131
 #, php-format
 msgid "%1$s, size %2$s"
 msgstr ""
 
-#: src/Admin/PartSpecsPanel.php:188
-#: templates/admin/part-specs.php:44
+#: src/Admin/PartSpecsPanel.php:191
+#: templates/admin/part-specs.php:48
 msgid "Part specs"
 msgstr ""
 
-#: src/Admin/Sentences.php:65
+#: src/Admin/Sentences.php:66
 msgid "Choose a CSV file first."
 msgstr ""
 
-#: src/Admin/Sentences.php:66
+#: src/Admin/Sentences.php:67
 msgid "The file did not arrive whole. Choose it again."
 msgstr ""
 
-#: src/Admin/Sentences.php:67
+#: src/Admin/Sentences.php:68
 msgid "That is not a .csv file. Save the sheet as CSV and choose it again."
 msgstr ""
 
-#: src/Admin/Sentences.php:68
+#: src/Admin/Sentences.php:69
 msgid "The file is over 2 MB. Split it into smaller files."
 msgstr ""
 
-#: src/Admin/Sentences.php:69
+#: src/Admin/Sentences.php:70
 msgid "The file is not saved as UTF-8. Save it as CSV UTF-8 and choose it again."
 msgstr ""
 
-#: src/Admin/Sentences.php:70
+#: src/Admin/Sentences.php:71
 msgid "The file has no rows under its headings. Add a row for each part, and choose the file again."
 msgstr ""
 
-#: src/Admin/Sentences.php:71
+#: src/Admin/Sentences.php:72
 msgid "The file has more than 5,000 rows. Split it into smaller files."
 msgstr ""
 
-#: src/Admin/Sentences.php:72
+#: src/Admin/Sentences.php:73
 msgid "The file has no column for what parts are matched by. Add an id or a sku column, or change the choice below."
 msgstr ""
 
-#: src/Admin/Sentences.php:73
+#: src/Admin/Sentences.php:74
 msgid "A column is in the file twice. Keep one of each."
 msgstr ""
 
-#: src/Admin/Sentences.php:74
+#: src/Admin/Sentences.php:75
 msgid "The file has no spec columns, so there is nothing to import."
 msgstr ""
 
-#: src/Admin/Sentences.php:75
+#: src/Admin/Sentences.php:76
 msgid "An import is running. Wait for it to finish."
 msgstr ""
 
-#: src/Admin/Sentences.php:103
+#: src/Admin/Sentences.php:104
 msgid "The row does not say which part it is for. Fill in its id or sku."
 msgstr ""
 
 #. translators: %s: an ID or a SKU.
-#: src/Admin/Sentences.php:105
+#: src/Admin/Sentences.php:106
 #, php-format
 msgid "\"%s\" is in the file more than once. Keep one row for it."
 msgstr ""
 
 #. translators: %s: an ID or a SKU.
-#: src/Admin/Sentences.php:107
+#: src/Admin/Sentences.php:108
 #, php-format
 msgid "No product is \"%s\"."
 msgstr ""
 
 #. translators: %s: a SKU.
-#: src/Admin/Sentences.php:109
+#: src/Admin/Sentences.php:110
 #, php-format
 msgid "The product with this ID does not have the SKU \"%s\". Check the row is for this shop, or match parts by SKU."
 msgstr ""
 
 #. translators: %s: a chart's name.
-#: src/Admin/Sentences.php:111
+#: src/Admin/Sentences.php:112
 #, php-format
 msgid "There is no chart named \"%s\". Add it under Spec tables first."
 msgstr ""
 
 #. translators: %s: a chart's name.
-#: src/Admin/Sentences.php:113
+#: src/Admin/Sentences.php:114
 #, php-format
 msgid "More than one chart is named \"%s\". Rename one under Spec tables."
 msgstr ""
 
 #. translators: %s: a size in a chart.
-#: src/Admin/Sentences.php:115
+#: src/Admin/Sentences.php:116
 #, php-format
 msgid "The chart has no size \"%s\". Add it under Spec tables, or use a size the chart has."
 msgstr ""
 
 #. translators: %s: the most characters a size holds, 40.
-#: src/Admin/Sentences.php:117
-#: src/Admin/SpecTables/ChartWords.php:61
+#: src/Admin/Sentences.php:118
+#: src/Admin/SpecTables/ChartWords.php:64
 #, php-format
 msgid "The size is too long. Use %s character or fewer."
 msgid_plural "The size is too long. Use %s characters or fewer."
@@ -2334,81 +2330,87 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: a deck's width with its unit, such as 8.6 in. 2: another, such as 8.375 in.
-#: src/Admin/Sentences.php:119
+#: src/Admin/Sentences.php:120
 #, php-format
 msgid "The narrowest deck, %1$s, is wider than the widest deck, %2$s."
 msgstr ""
 
-#: src/Admin/Sentences.php:120
+#: src/Admin/Sentences.php:121
 msgid "That chart is no longer there. Choose another."
 msgstr ""
 
+#. translators: %s: the SKU of the product a size belongs to, or id: and its ID.
+#: src/Admin/Sentences.php:124
+#, php-format
+msgid "A pack is listed on its product's row, not on a size's. Put these wheels on the row of %s."
+msgstr ""
+
 #. translators: %s: what was typed in the Layer image field.
-#: src/Admin/Sentences.php:140
+#: src/Admin/Sentences.php:143
 #, php-format
 msgid "Layer image was not saved: \"%s\" is not the ID of an image in the Media Library."
 msgstr ""
 
 #. translators: %s: a file's name.
-#: src/Admin/Sentences.php:142
+#: src/Admin/Sentences.php:145
 #, php-format
 msgid "Layer image was not saved: no image in the Media Library has the file name \"%s\"."
 msgstr ""
 
 #. translators: 1: a file's name. 2: the attachment IDs of the images with that name, such as 12, 40.
-#: src/Admin/Sentences.php:144
+#: src/Admin/Sentences.php:147
 #, php-format
 msgid "Layer image was not saved: more than one image in the Media Library has the file name \"%1$s\" (IDs %2$s). Use the ID of the one you mean."
 msgstr ""
 
 #. translators: %s: a file's media type, such as image/jpeg.
-#: src/Admin/Sentences.php:146
+#: src/Admin/Sentences.php:149
 #, php-format
 msgid "Layer image was not saved: it is %s, and a layer must be a PNG, WebP or AVIF with a transparent background."
 msgstr ""
 
 #. translators: %s: a file's media type, such as image/avif.
-#: src/Admin/Sentences.php:148
+#: src/Admin/Sentences.php:151
 #, php-format
 msgid "Layer image was not saved: it is %s, and this server's image library cannot read that type. Upload the cut-out as a PNG or WebP, or ask your host to turn on AVIF in GD or Imagick."
 msgstr ""
 
-#: src/Admin/Sentences.php:149
+#: src/Admin/Sentences.php:152
 msgid "Layer image was not saved: its corners are not transparent. Export the cut-out with a transparent background."
 msgstr ""
 
 #. translators: 1: a number of pixels. 2: another.
-#: src/Admin/Sentences.php:151
+#: src/Admin/Sentences.php:154
 #, php-format
 msgid "Layer image was not saved: it is too small for the size the picture draws this part. It needs at least %1$s pixels across or %2$s along."
 msgstr ""
 
 #. translators: %s: a field's name.
-#: src/Admin/Sentences.php:173
+#: src/Admin/Sentences.php:176
 #, php-format
 msgid "%s: fill this in."
 msgstr ""
 
 #. translators: %s: a field's name.
-#: src/Admin/Sentences.php:175
+#: src/Admin/Sentences.php:178
 #, php-format
 msgid "%s: type a number, such as 0.25."
 msgstr ""
 
 #. translators: %s: a field's name.
-#: src/Admin/Sentences.php:177
+#: src/Admin/Sentences.php:180
 #, php-format
 msgid "%s: the field does not take this. Shorten it, or choose one the field offers."
 msgstr ""
 
 #. translators: 1: a field's name. 2: the most units a slot takes.
-#: src/Admin/Sentences.php:179
+#: src/Admin/Sentences.php:182
 #, php-format
 msgid "%1$s: type a whole number from 1 to %2$d."
 msgstr ""
 
 #. translators: 1: a field's name. 2: the most slots a kit takes, 20.
-#: src/Admin/Sentences.php:181
+#: src/Admin/Sentences.php:184
 #, php-format
 msgid "%1$s: a kit takes 1 to %2$s slot."
 msgid_plural "%1$s: a kit takes 1 to %2$s slots."
@@ -2416,7 +2418,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: a field's name. 2: the most presets a kit takes, 6.
-#: src/Admin/Sentences.php:183
+#: src/Admin/Sentences.php:186
 #, php-format
 msgid "%1$s: a kit takes %2$s preset at most. Remove one to add another."
 msgid_plural "%1$s: a kit takes %2$s presets at most. Remove one to add another."
@@ -2424,155 +2426,163 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a field's name.
-#: src/Admin/Sentences.php:185
+#: src/Admin/Sentences.php:188
 #, php-format
 msgid "%s: the kit already has a slot of this kind. A kit takes one of each."
 msgstr ""
 
 #. translators: %s: a field's name.
-#: src/Admin/Sentences.php:187
+#: src/Admin/Sentences.php:190
 #, php-format
 msgid "%s: the deck's slot must come first, since every other part is checked against the deck. Move it up."
 msgstr ""
 
 #. translators: %s: a field's name.
-#: src/Admin/Sentences.php:189
+#: src/Admin/Sentences.php:192
 #, php-format
 msgid "%s: the risers' slot must come before the hardware's, since the bolts' length depends on the riser. Move it up."
 msgstr ""
 
 #. translators: %s: a field's name.
-#: src/Admin/Sentences.php:191
+#: src/Admin/Sentences.php:194
 #, php-format
 msgid "%s: this must not be less than the figure before it."
 msgstr ""
 
 #. translators: %s: a field's name.
-#: src/Admin/Sentences.php:193
+#: src/Admin/Sentences.php:196
 #, php-format
 msgid "%s: the kit has no such slot now. Clear the part, or keep the slot."
 msgstr ""
 
 #. translators: %s: a field's name.
-#: src/Admin/Sentences.php:195
+#: src/Admin/Sentences.php:198
 #, php-format
 msgid "%s: choose a part. A build must have one."
 msgstr ""
 
-#: src/Admin/Sentences.php:196
+#: src/Admin/Sentences.php:199
 msgid "The slots were not saved. A preset the kit already has names a slot these leave out, or leaves empty one a build must now have. Put that preset right, or remove it, in the same save."
 msgstr ""
 
 #. translators: %s: a field's name.
-#: src/Admin/Sentences.php:198
+#: src/Admin/Sentences.php:201
 #, php-format
 msgid "%s: type a wheelbase from 10 to 20 in, or leave it empty."
 msgstr ""
 
 #. translators: %s: a field's name, Builder page.
-#: src/Admin/Sentences.php:200
+#: src/Admin/Sentences.php:203
 #, php-format
 msgid "%s: choose one of the pages listed, or the kit's own page. A page is listed when it is published and holds this kit's Skateboard builder block."
 msgstr ""
 
 #. translators: %s: a field's name.
-#: src/Admin/Sentences.php:202
+#: src/Admin/Sentences.php:205
 #, php-format
 msgid "%s: type a width from 5 to 12 in."
 msgstr ""
 
 #. translators: %s: the field, such as "Wheel guide, Street, Smallest wheel".
-#: src/Admin/Sentences.php:204
+#: src/Admin/Sentences.php:207
 #, php-format
 msgid "%s: type a size from 40 to 90 mm."
 msgstr ""
 
 #. translators: %s: a field's name, Assembly time in business days.
-#: src/Admin/Sentences.php:206
+#: src/Admin/Sentences.php:209
 #, php-format
 msgid "%s: type a number of business days, such as 2, or a range with the fewer first, such as 2-4."
 msgstr ""
 
 #. translators: 1: a field's name, Assembly time in business days. 2: the most business days it may be, 60.
-#: src/Admin/Sentences.php:208
+#: src/Admin/Sentences.php:211
 #, php-format
 msgid "%1$s: type business days from 0 to %2$d, such as 2 or 2-4."
 msgstr ""
 
 #. translators: %s: a field's name.
-#: src/Admin/Sentences.php:210
+#: src/Admin/Sentences.php:213
 #, php-format
 msgid "%s: the guide already has a row for this shoe size. Give each row its own."
 msgstr ""
 
-#: src/Admin/Sentences.php:211
+#: src/Admin/Sentences.php:214
 msgid "Presets need the kit's slots. Put the slots right and save, then add the presets."
 msgstr ""
 
 #. translators: 1: a field's name. 2: a product's name. 3: a slot's label.
-#: src/Admin/Sentences.php:213
+#: src/Admin/Sentences.php:216
 #, php-format
 msgid "%1$s: %2$s is not a part the %3$s slot takes, or it cannot be bought now."
 msgstr ""
 
 #. translators: 1: a field's name. 2: a product's name. 3: a rule's name, such as Wheels clear the trucks.
-#: src/Admin/Sentences.php:215
+#: src/Admin/Sentences.php:218
 #, php-format
 msgid "%1$s: %2$s lacks a spec that the rule \"%3$s\" reads, so the builder does not offer it. Fill it in on its Part specs."
 msgstr ""
 
 #. translators: 1: a field's name. 2: a product's name. 3: a rule's name, such as Wheels clear the trucks.
-#: src/Admin/Sentences.php:216
+#: src/Admin/Sentences.php:219
 #, php-format
 msgid "%1$s: %2$s does not fit the other parts of \"%4$s\". The rule \"%3$s\" does not let them go together."
 msgstr ""
 
 #. translators: %s: a field's name.
-#: src/Admin/Sentences.php:218
+#: src/Admin/Sentences.php:221
 #, php-format
 msgid "%s: this is not a value the field takes."
 msgstr ""
 
 #. translators: %s: a section's name.
-#: src/Admin/Sentences.php:220
+#: src/Admin/Sentences.php:223
 #, php-format
 msgid "%s: what was sent could not be read. Load the page again and try once more."
 msgstr ""
 
-#: src/Admin/Settings/Cards.php:63
+#: src/Admin/Settings/Cards.php:66
 msgid "Where specs come from"
 msgstr ""
 
-#: src/Admin/Settings/Cards.php:64
+#: src/Admin/Settings/Cards.php:67
 msgid "Where the builder reads each part's specs. Saving a change here reads every part again, in the background."
 msgstr ""
 
-#: src/Admin/Settings/Cards.php:68
+#: src/Admin/Settings/Cards.php:71
 msgid "Builds"
 msgstr ""
 
-#: src/Admin/Settings/Cards.php:69
+#: src/Admin/Settings/Cards.php:72
 msgid "What every build is sold on, and the order each step lists its parts in."
 msgstr ""
 
-#: src/Admin/Settings/Cards.php:73
+#: src/Admin/Settings/Cards.php:76
 msgid "New kits"
 msgstr ""
 
-#: src/Admin/Settings/Cards.php:74
+#: src/Admin/Settings/Cards.php:77
 msgid "What the assembly settings of a new kit start from. A kit that is already set up keeps its own."
 msgstr ""
 
-#: src/Admin/Settings/Cards.php:78
+#: src/Admin/Settings/Cards.php:81
+msgid "Shoppers' own graphics"
+msgstr ""
+
+#: src/Admin/Settings/Cards.php:82
+msgid "How big a graphic a shopper may upload, how many one shopper keeps, and how long each is kept. Only a kit whose Your own graphic switch is on offers an upload, on a deck that takes one. A build that holds a shopper's graphic can't be added to the cart yet."
+msgstr ""
+
+#: src/Admin/Settings/Cards.php:86
 msgid "Advanced: visitor requests"
 msgstr ""
 
-#: src/Admin/Settings/Cards.php:79
+#: src/Admin/Settings/Cards.php:87
 msgid "The builder asks the shop for prices and stock as a visitor picks parts. The limit keeps one address from asking too often. The address is never stored: a scrambled form of it is kept for the minute it is counted in."
 msgstr ""
 
 #. translators: %s: how many requests one address may make in a minute, such as 120.
-#: src/Admin/Settings/CardSummaries.php:54
+#: src/Admin/Settings/CardSummaries.php:52
 #, php-format
 msgid "%s request a minute from one address"
 msgid_plural "%s requests a minute from one address"
@@ -2580,12 +2590,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/Admin/Settings/Choices.php:102
-#: src/Health/SiteInfo.php:102
+#: src/Health/SiteInfo.php:135
 msgid "The kit alone"
 msgstr ""
 
 #: src/Admin/Settings/Choices.php:103
-#: src/Health/SiteInfo.php:102
+#: src/Health/SiteInfo.php:135
 msgid "The kit and every part"
 msgstr ""
 
@@ -2597,73 +2607,208 @@ msgstr ""
 msgid "The shop's own order"
 msgstr ""
 
-#: src/Admin/Settings/ProblemWords.php:35
-msgid "Choose the attribute this spec is read from, or clear the line."
+#. translators: 1: the largest file a shopper may upload, in megabytes, such as 10. 2: how many days a graphic no order holds is kept, such as 7.
+#: src/Admin/Settings/GraphicTermFields.php:77
+#, php-format
+msgid "%1$s MB a file, kept %2$s day"
+msgid_plural "%1$s MB a file, kept %2$s days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Admin/Settings/GraphicTermFields.php:91
+msgid "Largest file"
+msgstr ""
+
+#. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
+#: src/Admin/Settings/GraphicTermFields.php:93
+#, php-format
+msgid "A JPEG or PNG larger than this is refused before it is read. A whole number from %1$s to %2$s."
+msgstr ""
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/Settings/GraphicTermFields.php:94
+msgid "A JPEG or PNG larger than this is refused before it is read."
+msgstr ""
+
+#. translators: Megabytes, shown after a number: 10 MB.
+#: src/Admin/Settings/GraphicTermFields.php:96
+msgid "MB"
+msgstr ""
+
+#: src/Admin/Settings/GraphicTermFields.php:99
+msgid "Most pixels"
+msgstr ""
+
+#. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
+#: src/Admin/Settings/GraphicTermFields.php:101
+#, php-format
+msgid "An image whose width times height is more than this is refused before it is decoded. A whole number from %1$s to %2$s."
+msgstr ""
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/Settings/GraphicTermFields.php:102
+msgid "An image whose width times height is more than this is refused before it is decoded."
+msgstr ""
+
+#. translators: Megapixels, millions of pixels, shown after a number: 30 MP.
+#: src/Admin/Settings/GraphicTermFields.php:104
+msgid "MP"
+msgstr ""
+
+#: src/Admin/Settings/GraphicTermFields.php:107
+#: src/Health/SiteInfo.php:89
+msgid "Graphics a shopper keeps"
+msgstr ""
+
+#. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
+#: src/Admin/Settings/GraphicTermFields.php:109
+#, php-format
+msgid "One more upload replaces the oldest that no order holds. A whole number from %1$s to %2$s."
+msgstr ""
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/Settings/GraphicTermFields.php:110
+msgid "One more upload replaces the oldest that no order holds."
+msgstr ""
+
+#: src/Admin/Settings/GraphicTermFields.php:114
+#: src/Health/SiteInfo.php:90
+msgid "Uploads an hour from one address"
+msgstr ""
+
+#. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
+#: src/Admin/Settings/GraphicTermFields.php:116
+#, php-format
+msgid "More uploads than this from one address in an hour are refused until the hour ends, with or without cookies. A whole number from %1$s to %2$s."
+msgstr ""
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/Settings/GraphicTermFields.php:117
+msgid "More uploads than this from one address in an hour are refused until the hour ends."
+msgstr ""
+
+#: src/Admin/Settings/GraphicTermFields.php:121
+#: src/Health/SiteInfo.php:91
+msgid "Graphics the site keeps"
+msgstr ""
+
+#. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
+#: src/Admin/Settings/GraphicTermFields.php:123
+#, php-format
+msgid "Once this many graphics no order holds are kept, a new upload is refused until the oldest are deleted. Times the largest file, it bounds the disk they take. A whole number from %1$s to %2$s."
+msgstr ""
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/Settings/GraphicTermFields.php:124
+msgid "Once this many graphics no order holds are kept, a new upload is refused until the oldest are deleted."
+msgstr ""
+
+#: src/Admin/Settings/GraphicTermFields.php:128
+#: src/Health/SiteInfo.php:92
+msgid "Days a graphic is kept"
+msgstr ""
+
+#. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
+#: src/Admin/Settings/GraphicTermFields.php:130
+#, php-format
+msgid "A graphic no order holds is deleted this many days after it is uploaded. A whole number from %1$s to %2$s."
+msgstr ""
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/Settings/GraphicTermFields.php:131
+msgid "A graphic no order holds is deleted this many days after it is uploaded."
+msgstr ""
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/Settings/GraphicTermFields.php:132
+#: src/Admin/Settings/GraphicTermFields.php:139
+msgid "days"
+msgstr ""
+
+#: src/Admin/Settings/GraphicTermFields.php:135
+#: src/Health/SiteInfo.php:93
+msgid "Days an ordered graphic is kept"
+msgstr ""
+
+#. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
+#: src/Admin/Settings/GraphicTermFields.php:137
+#, php-format
+msgid "A graphic an order holds is deleted this many days after the order is completed. A whole number from %1$s to %2$s."
+msgstr ""
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/Settings/GraphicTermFields.php:138
+msgid "A graphic an order holds is deleted this many days after the order is completed."
 msgstr ""
 
 #: src/Admin/Settings/ProblemWords.php:36
-msgid "Choose the spec this attribute feeds, or clear the line."
+msgid "Choose the attribute this spec is read from, or clear the line."
 msgstr ""
 
 #: src/Admin/Settings/ProblemWords.php:37
-msgid "The attribute's name is too long. Use 190 characters or fewer."
+msgid "Choose the spec this attribute feeds, or clear the line."
 msgstr ""
 
 #: src/Admin/Settings/ProblemWords.php:38
-msgid "Choose a spec from the list."
+msgid "The attribute's name is too long. Use 190 characters or fewer."
 msgstr ""
 
 #: src/Admin/Settings/ProblemWords.php:39
-msgid "Choose a unit from the list."
+msgid "Choose a spec from the list."
 msgstr ""
 
 #: src/Admin/Settings/ProblemWords.php:40
-msgid "This spec is not a length, so it has no unit. Set the unit to the spec's own."
+msgid "Choose a unit from the list."
 msgstr ""
 
 #: src/Admin/Settings/ProblemWords.php:41
-msgid "This attribute already feeds this spec on a line above. Clear one of the two."
+msgid "This spec is not a length, so it has no unit. Set the unit to the spec's own."
 msgstr ""
 
 #: src/Admin/Settings/ProblemWords.php:42
-msgid "The mapping holds 50 lines at most. Clear some lines."
+msgid "This attribute already feeds this spec on a line above. Clear one of the two."
 msgstr ""
 
 #: src/Admin/Settings/ProblemWords.php:43
-msgid "Put each source in one place: first, second and third."
+msgid "The mapping holds 50 lines at most. Clear some lines."
 msgstr ""
 
 #: src/Admin/Settings/ProblemWords.php:44
-msgid "Type a percentage below 100 with up to two decimals, or 0 for none."
+msgid "Put each source in one place: first, second and third."
 msgstr ""
 
 #: src/Admin/Settings/ProblemWords.php:45
-msgid "Choose where the coupon applies from the list."
+msgid "Type a percentage below 100 with up to two decimals, or 0 for none."
 msgstr ""
 
 #: src/Admin/Settings/ProblemWords.php:46
+msgid "Choose where the coupon applies from the list."
+msgstr ""
+
+#: src/Admin/Settings/ProblemWords.php:47
 msgid "Choose the Recommended order from the list."
 msgstr ""
 
-#. translators: 1: the least the limit may be, such as 10. 2: the most it may be, such as 6000.
-#: src/Admin/Settings/ProblemWords.php:48
-#, php-format
-msgid "Type a whole number from %1$d to %2$d."
-msgstr ""
-
+#. translators: 1: the least the number may be, such as 1. 2: the most it may be, such as 6000.
 #: src/Admin/Settings/ProblemWords.php:49
-msgid "Type the header's name alone, such as X-Forwarded-For: letters, digits and hyphens, starting with a letter, 64 characters at most."
+#: src/Admin/Settings/ProblemWords.php:69
+#, php-format
+msgid "Type a whole number from %1$s to %2$s."
 msgstr ""
 
 #: src/Admin/Settings/ProblemWords.php:50
-msgid "Type an amount with up to four decimals, or 0 for none."
+msgid "Type the header's name alone, such as X-Forwarded-For: letters, digits and hyphens, starting with a letter, 64 characters at most."
 msgstr ""
 
 #: src/Admin/Settings/ProblemWords.php:51
-msgid "The assembly time is too long. Use 200 characters or fewer."
+msgid "Type an amount with up to four decimals, or 0 for none."
 msgstr ""
 
 #: src/Admin/Settings/ProblemWords.php:52
+msgid "The assembly time is too long. Use 200 characters or fewer."
+msgstr ""
+
+#: src/Admin/Settings/ProblemWords.php:53
 msgid "The returns notice is too long. Use 1,000 characters or fewer."
 msgstr ""
 
@@ -2673,169 +2818,205 @@ msgstr ""
 msgid "Line %1$d: %2$s"
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:74
+#: src/Admin/Settings/TabForm.php:79
 #: templates/admin/settings-mapping.php:111
 msgid "The spec's own"
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:78
+#: src/Admin/Settings/TabForm.php:83
 #: templates/admin/settings-mapping.php:67
 msgid "Attribute"
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/TabForm.php:80
+#: src/Admin/Settings/TabForm.php:85
 msgid "One of the shop's attributes, such as pa_width, or the name of an attribute a product has of its own."
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:85
+#: src/Admin/Settings/TabForm.php:90
 #: templates/admin/settings-mapping.php:101
 msgid "Unit"
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/TabForm.php:88
+#: src/Admin/Settings/TabForm.php:93
 msgid "What a value with no unit of its own is in."
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:96
+#: src/Admin/Settings/TabForm.php:101
 msgid "Add a mapping"
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:97
+#: src/Admin/Settings/TabForm.php:102
 msgid "Edit the mapping"
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:98
+#: src/Admin/Settings/TabForm.php:103
 msgid "No attribute feeds a spec yet. Parts take their specs from their own fields and the makers' charts. Add a mapping to read a spec, such as the deck's width, from an attribute."
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:99
+#: src/Admin/Settings/TabForm.php:104
 msgid "The mapping holds 50 lines at most."
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:101
+#: src/Admin/Settings/TabForm.php:106
 msgid "This attribute already feeds this spec."
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:104
+#: src/Admin/Settings/TabForm.php:109
 #: templates/admin/settings-mapping.php:23
 msgid "Attribute mapping"
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/TabForm.php:105
+#: src/Admin/Settings/TabForm.php:110
 msgid "Read a spec from a product attribute the shop already fills in. A variation with no value of its own takes its parent's."
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:116
-#: src/Admin/SpecTables/SizesField.php:130
-#: templates/admin/spec-table.php:162
+#: src/Admin/Settings/TabForm.php:121
+#: src/Admin/SpecTables/SizesField.php:131
+#: templates/admin/spec-table.php:160
 msgid "Source"
 msgstr ""
 
 #. translators: 1: a source of a part's specs, such as The part's own field. 2: its new place in the order. 3: how many sources there are.
-#: src/Admin/Settings/TabForm.php:120
+#: src/Admin/Settings/TabForm.php:125
 #, php-format
 msgid "%1$s is now source %2$d of %3$d."
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:123
-#: src/Health/SiteInfo.php:88
+#: src/Admin/Settings/TabForm.php:128
+#: src/Health/SiteInfo.php:121
 #: templates/admin/settings-order.php:20
 #: templates/admin/settings-order.php:23
 msgid "Which source wins"
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/TabForm.php:124
+#: src/Admin/Settings/TabForm.php:129
 msgid "Where two sources say different things, the one placed first is used, and the Catalogue check lists the part."
 msgstr ""
 
-#: src/Admin/Settings/Terms.php:83
-#: src/Health/SiteInfo.php:97
+#: src/Admin/Settings/Terms.php:80
+#: src/Health/SiteInfo.php:130
 msgid "Build discount (%)"
 msgstr ""
 
-#: src/Admin/Settings/Terms.php:85
+#: src/Admin/Settings/Terms.php:82
 msgid "A percentage taken off each part of a build. 0 for none. Below 100, with up to two decimals."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/Terms.php:86
+#: src/Admin/Settings/Terms.php:83
 msgid "Taken off each part of a build. 0 for none."
 msgstr ""
 
-#: src/Admin/Settings/Terms.php:99
-#: src/Health/SiteInfo.php:101
+#: src/Admin/Settings/Terms.php:96
+#: src/Health/SiteInfo.php:134
 msgid "A fixed product discount coupon applies to"
 msgstr ""
 
-#: src/Admin/Settings/Terms.php:101
+#: src/Admin/Settings/Terms.php:98
 msgid "A coupon that takes a fixed amount off a product, where the kit is one of its products. On every part, the amount comes off each part of the build as well."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/Terms.php:102
+#: src/Admin/Settings/Terms.php:99
 msgid "Where a coupon that takes a fixed amount off a product comes off, when the kit is one of its products."
 msgstr ""
 
-#: src/Admin/Settings/Terms.php:114
+#: src/Admin/Settings/Terms.php:111
 msgid "Recommended order"
 msgstr ""
 
-#: src/Admin/Settings/Terms.php:116
+#: src/Admin/Settings/Terms.php:113
 msgid "How each step of the builder lists its parts until a shopper sorts them. The step's recommended part comes first either way. The shop's own order is the one the Products screen's Sorting sets."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/Terms.php:117
+#: src/Admin/Settings/Terms.php:114
 msgid "How a step lists its parts until a shopper sorts them. The step's recommended part comes first either way."
 msgstr ""
 
-#: src/Admin/Settings/Terms.php:129
-#: src/Health/SiteInfo.php:106
+#: src/Admin/Settings/Terms.php:126
+#: src/Health/SiteInfo.php:139
 msgid "Requests a minute from one address"
 msgstr ""
 
 #. translators: 1: the least the limit may be, such as 10. 2: the most it may be, such as 6000.
-#: src/Admin/Settings/Terms.php:133
+#: src/Admin/Settings/Terms.php:130
 #, php-format
-msgid "A whole number from %1$d to %2$d. An address that asks more often is told to wait until its minute ends."
+msgid "A whole number from %1$s to %2$s. An address that asks more often is told to wait until its minute ends."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/Terms.php:137
+#: src/Admin/Settings/Terms.php:134
 msgid "An address that asks more often is told to wait until its minute ends."
 msgstr ""
 
-#: src/Admin/Settings/Terms.php:152
-#: src/Health/SiteInfo.php:111
+#: src/Admin/Settings/Terms.php:149
+#: src/Health/SiteInfo.php:144
 msgid "Trusted proxy header"
 msgstr ""
 
-#: src/Admin/Settings/Terms.php:154
+#: src/Admin/Settings/Terms.php:151
 msgid "Leave this empty unless the shop is behind a proxy or a content delivery network that puts the visitor's address in a request header, such as X-Forwarded-For. Name the header only when every request passes through that proxy: a visitor who can send the header themselves can get past the limit."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/Terms.php:155
+#: src/Admin/Settings/Terms.php:152
 msgid "Only behind a proxy that names the visitor's address, such as X-Forwarded-For. A visitor who can send it can get past the limit."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:212
+#. translators: 1: a field's help, a sentence. 2: the least the setting may be, such as 1. 3: the most, such as 50.
+#: src/Admin/Settings/Terms.php:264
+#, php-format
+msgid "%1$s From %2$s to %3$s."
+msgstr ""
+
+#. translators: 1: a field's help, a sentence. 2: the least the setting may be, such as 1. 3: the most, such as 50. 4: its unit, such as MB or days.
+#: src/Admin/Settings/Terms.php:267
+#, php-format
+msgid "%1$s From %2$s to %3$s %4$s."
+msgstr ""
+
+#. translators: %s: the most megabytes the network takes in one upload, such as 1.4.
+#: src/Admin/Settings/UploadCap.php:53
+#, php-format
+msgid "This network takes uploads of up to %s MB, so a shopper's file is held to that, not to the size set here. A network admin can raise the network's Max upload file size."
+msgstr ""
+
+#. translators: %s: the most megabytes the site takes in one upload, such as 2.
+#: src/Admin/Settings/UploadCap.php:56
+#, php-format
+msgid "This site takes uploads of up to %s MB, so a shopper's file is held to that, not to the size set here. The host can raise it."
+msgstr ""
+
+#. translators: A field's help, 140 characters at most. %s: the most megabytes the network takes in one upload, such as 1.4.
+#: src/Admin/Settings/UploadCap.php:74
+#, php-format
+msgid "Shoppers' files are held to %s MB, the most this network takes in one upload."
+msgstr ""
+
+#. translators: A field's help, 140 characters at most. %s: the most megabytes the site takes in one upload, such as 2.
+#: src/Admin/Settings/UploadCap.php:77
+#, php-format
+msgid "Shoppers' files are held to %s MB, the most this site takes in one upload."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:225
 msgid "First"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:213
+#: src/Admin/SettingsPage.php:226
 msgid "Second"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:214
+#: src/Admin/SettingsPage.php:227
 msgid "Third"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:235
+#: src/Admin/SettingsPage.php:248
 msgid "The settings were not saved. Each problem is shown beside its field."
 msgstr ""
 
@@ -2881,9 +3062,9 @@ msgstr ""
 
 #: src/Admin/SpecTables/ChartForms.php:63
 #: src/Admin/SpecTables/ChartTable.php:72
-#: src/Admin/SpecTables/SizesField.php:101
-#: templates/admin/spec-table.php:79
-#: templates/admin/spec-tables.php:56
+#: src/Admin/SpecTables/SizesField.php:102
+#: templates/admin/spec-table.php:77
+#: templates/admin/spec-tables.php:54
 msgid "Sizes"
 msgstr ""
 
@@ -2893,24 +3074,24 @@ msgid "A row a size, from the maker's chart. Leave a figure blank where the make
 msgstr ""
 
 #: src/Admin/SpecTables/ChartForms.php:75
-#: templates/admin/spec-table.php:62
-#: templates/admin/spec-tables.php:101
+#: templates/admin/spec-table.php:60
+#: templates/admin/spec-tables.php:98
 msgid "Maker's name"
 msgstr ""
 
 #. translators: %s: a truck maker's name, such as Independent.
-#: src/Admin/SpecTables/ChartList.php:68
+#: src/Admin/SpecTables/ChartList.php:63
 #: templates/admin/spec-table-delete.php:25
 #, php-format
 msgid "Delete the chart %s?"
 msgstr ""
 
-#: src/Admin/SpecTables/ChartList.php:84
+#: src/Admin/SpecTables/ChartList.php:79
 msgid "No part names this chart."
 msgstr ""
 
 #. translators: %s: how many parts name a maker's chart in their Part specs.
-#: src/Admin/SpecTables/ChartList.php:88
+#: src/Admin/SpecTables/ChartList.php:83
 #, php-format
 msgid "%s part names this chart and will lose its figures."
 msgid_plural "%s parts name this chart and will lose its figures."
@@ -2922,20 +3103,20 @@ msgid "Charts"
 msgstr ""
 
 #: src/Admin/SpecTables/ChartTable.php:71
-#: templates/admin/spec-tables.php:55
+#: templates/admin/spec-tables.php:53
 msgid "Maker"
 msgstr ""
 
 #: src/Admin/SpecTables/ChartTable.php:73
-#: templates/admin/spec-tables.php:57
+#: templates/admin/spec-tables.php:55
 msgid "Parts using it"
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/SpecTables/ChartTable.php:74
-#: src/Admin/SpecTables/SizesField.php:133
-#: templates/admin/spec-table.php:179
-#: templates/admin/spec-tables.php:58
+#: src/Admin/SpecTables/SizesField.php:134
+#: templates/admin/spec-table.php:177
+#: templates/admin/spec-tables.php:56
 msgid "Read on"
 msgstr ""
 
@@ -2948,13 +3129,13 @@ msgid "A chart gives trucks their axle width and deck range by size, so they are
 msgstr ""
 
 #: src/Admin/SpecTables/ChartTable.php:89
-#: src/Privacy/SavedBuildExport.php:56
+#: src/Privacy/BuildExport.php:60
 #: templates/admin/tickets.php:91
 msgid "Parts"
 msgstr ""
 
 #: src/Admin/SpecTables/ChartTable.php:96
-#: templates/account/my-builds.php:121
+#: templates/account/my-builds.php:126
 msgid "Delete"
 msgstr ""
 
@@ -2974,72 +3155,76 @@ msgstr ""
 
 #: src/Admin/SpecTables/ChartTable.php:102
 #: templates/admin/spec-tables.php:33
-#: templates/admin/spec-tables.php:92
+#: templates/admin/spec-tables.php:89
 msgid "Add a chart"
 msgstr ""
 
-#: src/Admin/SpecTables/ChartWords.php:37
+#: src/Admin/SpecTables/ChartWords.php:40
 msgid "The chart was added. Give it a row for each size."
 msgstr ""
 
-#: src/Admin/SpecTables/ChartWords.php:38
+#: src/Admin/SpecTables/ChartWords.php:41
 msgid "The chart was saved. Every part is being read again, in the background."
 msgstr ""
 
-#: src/Admin/SpecTables/ChartWords.php:39
+#: src/Admin/SpecTables/ChartWords.php:42
 msgid "The chart was deleted."
 msgstr ""
 
-#: src/Admin/SpecTables/ChartWords.php:40
-#: src/Admin/SpecTables/ChartWords.php:58
+#: src/Admin/SpecTables/ChartWords.php:43
+#: src/Admin/SpecTables/ChartWords.php:61
 msgid "That chart is no longer there."
 msgstr ""
 
-#: src/Admin/SpecTables/ChartWords.php:54
+#: src/Admin/SpecTables/ChartWords.php:57
 msgid "Type the maker's name."
 msgstr ""
 
 #. translators: %s: the most characters a maker's name holds, 190.
-#: src/Admin/SpecTables/ChartWords.php:56
+#: src/Admin/SpecTables/ChartWords.php:59
 #, php-format
 msgid "The maker's name is too long. Use %s character or fewer."
 msgid_plural "The maker's name is too long. Use %s characters or fewer."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/SpecTables/ChartWords.php:57
+#: src/Admin/SpecTables/ChartWords.php:60
 msgid "Another chart has this name. Give this one a name of its own."
 msgstr ""
 
-#: src/Admin/SpecTables/ChartWords.php:59
+#: src/Admin/SpecTables/ChartWords.php:62
 msgid "Type the size this row is for, or clear the row."
 msgstr ""
 
-#: src/Admin/SpecTables/ChartWords.php:62
+#: src/Admin/SpecTables/ChartWords.php:65
 msgid "This size is on a row above. Clear one of the two."
 msgstr ""
 
 #. translators: %s: the most characters a source holds, 200.
-#: src/Admin/SpecTables/ChartWords.php:64
+#: src/Admin/SpecTables/ChartWords.php:67
 #, php-format
 msgid "The source is too long. Use %s character or fewer."
 msgid_plural "The source is too long. Use %s characters or fewer."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/SpecTables/ChartWords.php:65
+#: src/Admin/SpecTables/ChartWords.php:68
 msgid "The day it was read is not a date. Choose one, or clear it."
 msgstr ""
 
 #. translators: %s: the most sizes a maker's chart holds, 100.
-#: src/Admin/SpecTables/ChartWords.php:67
+#: src/Admin/SpecTables/ChartWords.php:70
 #, php-format
 msgid "A chart holds %s size at most. Clear some rows."
 msgid_plural "A chart holds %s sizes at most. Clear some rows."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/SpecTables/ChartWords.php:83
+#: src/Admin/SpecTables/ChartWords.php:72
+msgid "WordPress did not save the chart. The rows are still here to save again. If it happens again, WooCommerce > Status > Logs says why."
+msgstr ""
+
+#: src/Admin/SpecTables/ChartWords.php:88
 msgid "The narrowest deck is wider than the widest deck. Check the two figures on this row."
 msgstr ""
 
@@ -3049,97 +3234,96 @@ msgstr ""
 msgid "Row %1$d: %2$s"
 msgstr ""
 
-#: src/Admin/SpecTables/SizesField.php:83
+#: src/Admin/SpecTables/SizesField.php:84
 msgid "Deck range"
 msgstr ""
 
-#: src/Admin/SpecTables/SizesField.php:86
+#: src/Admin/SpecTables/SizesField.php:87
 msgid "The narrowest deck is wider than the widest deck."
 msgstr ""
 
 #. translators: %s: the narrowest deck a truck fits, with no widest given.
-#: src/Admin/SpecTables/SizesField.php:91
+#: src/Admin/SpecTables/SizesField.php:92
 #, php-format
 msgid "From %s"
 msgstr ""
 
 #. translators: %s: the widest deck a truck fits, with no narrowest given.
-#: src/Admin/SpecTables/SizesField.php:93
+#: src/Admin/SpecTables/SizesField.php:94
 #, php-format
 msgid "Up to %s"
 msgstr ""
 
-#: src/Admin/SpecTables/SizesField.php:116
+#: src/Admin/SpecTables/SizesField.php:117
 #: src/Front/StateAnswer/SizeWords.php:47
-#: templates/admin/spec-table.php:109
+#: templates/admin/spec-table.php:107
 msgid "Size"
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/SpecTables/SizesField.php:118
+#: src/Admin/SpecTables/SizesField.php:119
 msgid "As the maker names it, such as 149 or 5.2."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/SpecTables/SizesField.php:132
+#: src/Admin/SpecTables/SizesField.php:133
 msgid "Where the figures were read, such as the maker's page."
 msgstr ""
 
-#. translators: 1: a spec's name, such as Deck width. 2: its unit, such as in or mm.
-#: src/Admin/SpecTables/SizesField.php:183
-#: src/Admin/UnitLabel.php:35
-#, php-format
-msgctxt "the label of a field, with its unit"
-msgid "%1$s (%2$s)"
-msgstr ""
-
-#: src/Admin/SpecTables/SizesField.php:195
+#: src/Admin/SpecTables/SizesField.php:191
 msgid "Add a size"
 msgstr ""
 
-#: src/Admin/SpecTables/SizesField.php:196
+#: src/Admin/SpecTables/SizesField.php:192
 msgid "Edit the size"
 msgstr ""
 
-#: src/Admin/SpecTables/SizesField.php:197
+#: src/Admin/SpecTables/SizesField.php:193
 msgid "This chart has no sizes yet. Add a size for each truck the maker lists, with its figures."
 msgstr ""
 
 #. translators: %s: the most sizes a maker's chart holds, 100.
-#: src/Admin/SpecTables/SizesField.php:199
+#: src/Admin/SpecTables/SizesField.php:195
 #, php-format
 msgid "A chart holds %s size at most."
 msgid_plural "A chart holds %s sizes at most."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/SpecTables/SizesField.php:201
+#: src/Admin/SpecTables/SizesField.php:197
 msgid "Another row has this size. Give each size one row."
 msgstr ""
 
-#: src/Admin/SpecTables/SizesField.php:226
+#: src/Admin/SpecTables/SizesField.php:222
 msgctxt "a short column heading for a truck's axle width"
 msgid "Axle"
 msgstr ""
 
-#: src/Admin/SpecTables/SizesField.php:227
+#: src/Admin/SpecTables/SizesField.php:223
 msgctxt "a short column heading for the range of deck widths a truck fits"
 msgid "Deck"
 msgstr ""
 
-#: src/Admin/SpecTables/SizesField.php:228
+#: src/Admin/SpecTables/SizesField.php:224
 msgctxt "a short column heading for a truck's height"
 msgid "Height"
 msgstr ""
 
-#: src/Admin/SpecTables/SizesField.php:229
+#: src/Admin/SpecTables/SizesField.php:225
 msgctxt "a short column heading for the largest wheel a truck takes without risers"
 msgid "Wheel"
 msgstr ""
 
-#: src/Admin/SpecTables/SizesField.php:230
+#: src/Admin/SpecTables/SizesField.php:226
 msgctxt "a short column heading for a truck's baseplate hole pattern"
 msgid "Baseplate"
+msgstr ""
+
+#. translators: 1: a spec's name, such as Deck width. 2: its unit, such as in or mm.
+#: src/Admin/UnitLabel.php:35
+#, php-format
+msgctxt "the label of a field, with its unit"
+msgid "%1$s (%2$s)"
 msgstr ""
 
 #: src/Cart/AgainHooks.php:228
@@ -3152,69 +3336,74 @@ msgstr ""
 msgid "%s from that order cannot be bought as it was, so none of it was added. Build it again to order it."
 msgstr ""
 
-#. translators: %s: the kit's name, such as Street complete.
-#: src/Cart/CartLineExtension.php:112
-#, php-format
-msgid "%s was removed from your cart."
-msgstr ""
-
-#: src/Cart/CartLineExtension.php:125
+#: src/Cart/CartLineExtension.php:102
 msgid "The line's part in a build: kit, part, or empty for a line of no build."
 msgstr ""
 
-#: src/Cart/CartLineExtension.php:126
+#: src/Cart/CartLineExtension.php:103
 msgid "The build's identifier."
 msgstr ""
 
-#: src/Cart/CartLineExtension.php:127
+#: src/Cart/CartLineExtension.php:104
 msgid "For a part, its kit's cart item key."
 msgstr ""
 
-#: src/Cart/CartLineExtension.php:128
+#: src/Cart/CartLineExtension.php:105
 msgid "For a part, the key of the slot it fills."
 msgstr ""
 
-#: src/Cart/CartLineExtension.php:129
+#: src/Cart/CartLineExtension.php:106
 msgid "For a part, its name with its slot's label."
 msgstr ""
 
-#: src/Cart/CartLineExtension.php:130
+#: src/Cart/CartLineExtension.php:107
 msgid "For a part, what the cart says when its build is removed."
 msgstr ""
 
+#: src/Cart/GraphicCartHooks.php:68
+#: src/Words/GraphicWords.php:137
+msgid "This shop can't take orders for your own graphic yet. Remove the graphic from the deck to add this build to your cart."
+msgstr ""
+
+#: src/Cart/KitLineEntries.php:54
+msgid "Edit build"
+msgstr ""
+
+#. translators: %s: the kit's name, such as Street complete.
+#: src/Cart/KitLineEntries.php:56
+#, php-format
+msgid "Edit build: %s"
+msgstr ""
+
+#. translators: 1: what a build's assembly costs, such as $15.00; 2: the Edit build link.
+#: src/Cart/KitLineEntries.php:103
+#, php-format
+msgctxt "a kit's line: its assembly, then Edit build"
+msgid "%1$s %2$s"
+msgstr ""
+
 #. translators: %s: a slot's label, such as Deck, in brackets after the kit's name.
-#: src/Cart/ItemData.php:56
+#: src/Cart/LineShown.php:142
 #, php-format
 msgctxt "the slot a part fills, after its kit"
 msgid "(%s)"
 msgstr ""
 
 #. translators: 1: the kit's name, such as Street complete; 2: the slot a part fills, in brackets, such as (Deck).
-#: src/Cart/ItemData.php:58
+#: src/Cart/LineShown.php:144
 #, php-format
 msgctxt "a part is part of: its kit, then its slot"
 msgid "%1$s %2$s"
 msgstr ""
 
-#: src/Cart/ItemData.php:60
+#: src/Cart/LineShown.php:146
 msgid "Part of"
 msgstr ""
 
-#: src/Cart/KitLineData.php:66
-msgid "Edit build"
-msgstr ""
-
 #. translators: %s: the kit's name, such as Street complete.
-#: src/Cart/KitLineData.php:69
+#: src/Cart/LineShown.php:173
 #, php-format
-msgid "Edit build: %s"
-msgstr ""
-
-#. translators: 1: what a build's assembly costs, such as $15.00; 2: the Edit build link.
-#: src/Cart/KitLineData.php:118
-#, php-format
-msgctxt "a kit's line: its assembly, then Edit build"
-msgid "%1$s %2$s"
+msgid "%s was removed from your cart."
 msgstr ""
 
 #. translators: %s: a kit's name, such as Build a complete.
@@ -3236,13 +3425,13 @@ msgid "%s cannot be bought as it is now. Use Edit build to change it, or remove 
 msgstr ""
 
 #: src/Cli/CheckCommand.php:96
-#: templates/admin/check.php:92
+#: templates/admin/check.php:87
 msgid "The check found nothing to fix."
 msgstr ""
 
 #. translators: %s: a number of findings.
 #: src/Cli/CheckCommand.php:101
-#: templates/admin/check.php:99
+#: templates/admin/check.php:94
 #, php-format
 msgid "The check found %s thing to fix."
 msgid_plural "The check found %s things to fix."
@@ -3279,7 +3468,7 @@ msgstr ""
 
 #. translators: %s: a number of parts.
 #: src/Cli/SpecsCommand.php:166
-#: templates/admin/import.php:64
+#: templates/admin/import.php:62
 #, php-format
 msgid "%s part would change."
 msgid_plural "%s parts would change."
@@ -3359,7 +3548,7 @@ msgid "The file has no %s column. Add one, or match parts by the other with --ke
 msgstr ""
 
 #. translators: 1: a deck's name, such as Hard Hat. 2: the width it is now, such as 8.5″.
-#: src/Front/Builder.php:360
+#: src/Front/Builder.php:422
 #, php-format
 msgid "%1$s is now %2$s."
 msgstr ""
@@ -3368,12 +3557,12 @@ msgstr ""
 msgid "The shop did not answer in time. Try again in a moment."
 msgstr ""
 
-#: src/Front/BuilderPage.php:260
+#: src/Front/BuilderPage.php:263
 msgid "This builder isn't available right now."
 msgstr ""
 
 #. translators: %s: why the builder could not be shown, as the error said it.
-#: src/Front/BuilderPage.php:264
+#: src/Front/BuilderPage.php:267
 #, php-format
 msgid "Shown to shop managers only: %s"
 msgstr ""
@@ -3681,100 +3870,100 @@ msgstr ""
 msgid "%1$s (%2$s)"
 msgstr ""
 
-#: src/Front/BuilderView/GuideView.php:65
+#: src/Front/BuilderView/GuideView.php:66
 msgid "Change your answers"
 msgstr ""
 
-#: src/Front/BuilderView/GuideView.php:66
+#: src/Front/BuilderView/GuideView.php:67
 msgid "Answer what you know and leave the rest. Each answer is optional."
 msgstr ""
 
-#: src/Front/BuilderView/GuideView.php:68
+#: src/Front/BuilderView/GuideView.php:69
 msgid "Builds for you"
 msgstr ""
 
-#: src/Front/BuilderView/GuideView.php:72
+#: src/Front/BuilderView/GuideView.php:73
 msgid "The shop cannot make a build from these answers right now. Leave one blank, or skip to the builder."
 msgstr ""
 
-#: src/Front/BuilderView/GuideView.php:99
+#: src/Front/BuilderView/GuideView.php:100
 msgid "Your shoe size (US)"
 msgstr ""
 
-#: src/Front/BuilderView/GuideView.php:99
+#: src/Front/BuilderView/GuideView.php:100
 msgid "Your shoe size"
 msgstr ""
 
-#: src/Front/BuilderView/GuideView.php:101
-#: src/Front/BuilderView/GuideView.php:106
+#: src/Front/BuilderView/GuideView.php:102
+#: src/Front/BuilderView/GuideView.php:107
 msgid "Not sure"
 msgstr ""
 
-#: src/Front/BuilderView/GuideView.php:104
+#: src/Front/BuilderView/GuideView.php:105
 msgid "Where do you skate?"
 msgstr ""
 
 #. translators: %s: the shop's currency symbol, such as $.
-#: src/Front/BuilderView/GuideView.php:110
+#: src/Front/BuilderView/GuideView.php:111
 #, php-format
 msgid "Your budget (%s)"
 msgstr ""
 
-#: src/Front/BuilderView/GuideView.php:111
+#: src/Front/BuilderView/GuideView.php:112
 msgid "A whole amount. Leave it empty for any."
 msgstr ""
 
-#: src/Front/BuilderView/GuideView.php:119
+#: src/Front/BuilderView/GuideView.php:120
 msgid "Show builds"
 msgstr ""
 
-#: src/Front/BuilderView/GuideView.php:122
+#: src/Front/BuilderView/GuideView.php:123
 msgid "Skip to the builder"
-msgstr ""
-
-#. translators: %s: a deck width, such as 8.25″.
-#: src/Front/BuilderView/GuideView.php:185
-#, php-format
-msgid "Deck width %s."
 msgstr ""
 
 #. translators: %s: a deck width, such as 8.25″.
 #: src/Front/BuilderView/GuideView.php:186
 #, php-format
+msgid "Deck width %s."
+msgstr ""
+
+#. translators: %s: a deck width, such as 8.25″.
+#: src/Front/BuilderView/GuideView.php:187
+#, php-format
 msgid "Deck width %1$s, for shoe size %2$s."
 msgstr ""
 
 #. translators: %s: a shoe size from the kit's width guide, such as 8.5 to 9.
-#: src/Front/BuilderView/GuideView.php:189
+#: src/Front/BuilderView/GuideView.php:190
 #, php-format
 msgid "No deck for shoe size %s is in stock right now, so the builds take any width."
 msgstr ""
 
 #. translators: %s: wheel sizes, such as 50 mm to 54 mm.
-#: src/Front/BuilderView/GuideView.php:194
+#: src/Front/BuilderView/GuideView.php:195
 #, php-format
 msgid "Wheels of %s."
 msgstr ""
 
 #. translators: %s: an example amount, such as 150.
-#: src/Front/BuilderView/GuideView.php:214
+#: src/Front/BuilderView/GuideView.php:215
 #, php-format
 msgid "Your budget was left out: type an amount, such as %s."
 msgstr ""
 
 #. translators: %s: the cheapest build's total, such as $184.00.
-#: src/Front/BuilderView/GuideView.php:231
+#: src/Front/BuilderView/GuideView.php:232
 #, php-format
 msgid "No build comes within your budget. The closest is %s."
 msgstr ""
 
 #. translators: %s: the cheapest build's total, such as $184.00.
-#: src/Front/BuilderView/GuideView.php:232
+#: src/Front/BuilderView/GuideView.php:233
 msgid "Every build here is within your budget."
 msgstr ""
 
 #. translators: %s: how many builds, such as 3.
-#: src/Front/BuilderView/GuideView.php:237
+#: src/Front/BuilderView/GuideView.php:238
 #, php-format
 msgid "%s build fits and is in stock."
 msgid_plural "%s builds fit and are in stock."
@@ -3782,13 +3971,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: an amount of money, such as $12.00.
-#: src/Front/BuilderView/GuideView.php:263
+#: src/Front/BuilderView/GuideView.php:264
 #, php-format
 msgid "Over your budget by %s."
 msgstr ""
 
 #. translators: %s: a deck width, such as 8.25″.
-#: src/Front/BuilderView/GuideView.php:288
+#: src/Front/BuilderView/GuideView.php:289
 #, php-format
 msgid "Build your own at %s"
 msgstr ""
@@ -3882,51 +4071,51 @@ msgid "Start from %s"
 msgstr ""
 
 #. translators: %s: a step's label, such as Risers, done with nothing picked.
-#: src/Front/BuilderView/RailView.php:40
+#: src/Front/BuilderView/RailView.php:41
 #, php-format
 msgid "%s, done"
 msgstr ""
 
 #. translators: %s: a step's label, such as Risers, done with nothing picked.
-#: src/Front/BuilderView/RailView.php:41
+#: src/Front/BuilderView/RailView.php:42
 #, php-format
 msgid "%1$s, done: %2$s"
 msgstr ""
 
 #. translators: %s: a step's label, such as Trucks.
-#: src/Front/BuilderView/RailView.php:44
+#: src/Front/BuilderView/RailView.php:45
 #, php-format
 msgid "%s, current step"
 msgstr ""
 
-#. translators: %s: a step's label, such as Trucks.
-#: src/Front/BuilderView/RailView.php:45
+#. translators: %s: a step's label, such as Wheels.
+#: src/Front/BuilderView/RailView.php:49
 #, php-format
 msgid "%s, to come"
 msgstr ""
 
-#: src/Front/BuilderView/RailView.php:65
-#: src/Front/BuilderView/RailView.php:79
-#: src/Front/BuilderView/StepView.php:217
+#. translators: %s: a step's label, such as Wheels.
+#: src/Front/BuilderView/RailView.php:50
+#, php-format
+msgid "%1$s, picked: %2$s"
+msgstr ""
+
+#: src/Front/BuilderView/RailView.php:70
+#: src/Front/BuilderView/RailView.php:88
+#: src/Front/BuilderView/StepView.php:218
 msgid "Review"
 msgstr ""
 
 #. translators: 1: the step's number. 2: how many steps there are. 3: the step's name, such as Trucks.
-#: src/Front/BuilderView/RailView.php:67
+#: src/Front/BuilderView/RailView.php:72
 #, php-format
 msgid "Step %1$s of %2$s: %3$s"
 msgstr ""
 
 #. translators: 1: the step's number. 2: how many steps there are. Read before the step's question.
-#: src/Front/BuilderView/RailView.php:70
+#: src/Front/BuilderView/RailView.php:75
 #, php-format
 msgid "Step %1$s of %2$s:"
-msgstr ""
-
-#. translators: %s: the page's heading, such as "Step 2 of 7: Trucks".
-#: src/Front/BuilderView/RailView.php:115
-#, php-format
-msgid "Error: %s"
 msgstr ""
 
 #: src/Front/BuilderView/ReviewRows.php:61
@@ -4082,7 +4271,7 @@ msgid "Search parts"
 msgstr ""
 
 #. translators: 1: how many parts are listed. 2: how many match.
-#: src/Front/BuilderView/ShowMore.php:44
+#: src/Front/BuilderView/ShowMore.php:46
 #, php-format
 msgid "%1$s of %2$s part shown"
 msgid_plural "%1$s of %2$s parts shown"
@@ -4090,7 +4279,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: how many looks are listed. 2: how many match.
-#: src/Front/BuilderView/ShowMore.php:77
+#: src/Front/BuilderView/ShowMore.php:79
 #, php-format
 msgid "Showing %1$s of %2$s"
 msgid_plural "Showing %1$s of %2$s"
@@ -4098,7 +4287,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: how many Show more added. 2: how many are listed. 3: how many match. No noun: decks, wheels and so on (#84).
-#: src/Front/BuilderView/ShowMore.php:79
+#: src/Front/BuilderView/ShowMore.php:81
 #, php-format
 msgid "%1$s more shown, %2$s of %3$s."
 msgid_plural "%1$s more shown, %2$s of %3$s."
@@ -4106,7 +4295,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: how many more the button lists: parts, or looks on the shelf. No noun (#84).
-#: src/Front/BuilderView/ShowMore.php:112
+#: src/Front/BuilderView/ShowMore.php:114
 #, php-format
 msgid "Show %s more"
 msgid_plural "Show %s more"
@@ -4133,16 +4322,16 @@ msgid_plural "%s parts no longer fit."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Front/BuilderView/StepView.php:169
+#: src/Front/BuilderView/StepView.php:170
 msgid "Start with a width. Every later step offers only what fits the deck you choose."
 msgstr ""
 
-#: src/Front/BuilderView/StepView.php:189
+#: src/Front/BuilderView/StepView.php:190
 msgid "No risers"
 msgstr ""
 
 #. translators: %s: the next step's name, such as Wheels.
-#: src/Front/BuilderView/StepView.php:217
+#: src/Front/BuilderView/StepView.php:218
 #, php-format
 msgid "Next: %s"
 msgstr ""
@@ -4271,7 +4460,7 @@ msgstr ""
 
 #. translators: %s: the build's total, such as $184.00.
 #: src/Front/BuilderView/SummaryView.php:136
-#: src/Front/ShareCard.php:130
+#: src/Front/ShareCard.php:144
 #, php-format
 msgid "Total: %s"
 msgstr ""
@@ -4325,61 +4514,74 @@ msgstr ""
 msgid "Choose two or more of your saved builds to compare."
 msgstr ""
 
-#: src/Front/CompareView.php:244
+#: src/Front/CompareView.php:245
 msgid "No total to compare"
 msgstr ""
 
-#: src/Front/CompareView.php:248
+#: src/Front/CompareView.php:249
 msgid "Same total"
 msgstr ""
 
-#: src/Front/CompareView.php:252
+#: src/Front/CompareView.php:253
 msgid "Lowest total"
 msgstr ""
 
 #. translators: %s: how much more this build costs than the cheapest of those compared, such as $12.00.
-#: src/Front/CompareView.php:257
+#: src/Front/CompareView.php:258
 #, php-format
 msgid "%s more than the lowest"
 msgstr ""
 
-#: src/Front/CompareView.php:280
+#: src/Front/CompareView.php:283
 #: src/Order/WorkshopWords.php:192
 msgid "Not assembled"
 msgstr ""
 
-#: src/Front/CompareView.php:281
+#: src/Front/CompareView.php:284
 msgid "Free"
 msgstr ""
 
-#: src/Front/CompareView.php:282
+#: src/Front/CompareView.php:285
 msgid "Assembled"
 msgstr ""
 
-#: src/Front/CompareView.php:367
+#: src/Front/CompareView.php:371
 msgid "This build cannot be priced at the moment."
 msgstr ""
 
-#: src/Front/CompareView.php:370
-#: templates/account/my-builds.php:105
+#: src/Front/CompareView.php:374
+#: templates/account/my-builds.php:110
 msgid "The shop no longer sells this kit."
 msgstr ""
 
-#: src/Front/CompareView.php:373
-#: templates/account/my-builds.php:90
+#: src/Front/CompareView.php:377
+#: templates/account/my-builds.php:95
 msgid "A part has changed since you saved it. Open the build to see which."
 msgstr ""
 
-#: src/Front/MyBuildsView.php:200
+#: src/Front/MyBuildsField.php:60
+#: src/Front/SavedBuildHooks.php:230
+#: src/Front/SavedBuildHooks.php:234
+#: src/Front/SavedBuildHooks.php:247
+msgid "My builds"
+msgstr ""
+
+#. translators: %s: the address used when the field is left blank.
+#: src/Front/MyBuildsField.php:62
+#, php-format
+msgid "Endpoint for the \"My account &rarr; My builds\" page. Left blank, it is %s."
+msgstr ""
+
+#: src/Front/MyBuildsView.php:202
 msgid "A saved build"
 msgstr ""
 
-#: src/Front/PageHooks.php:311
-#: src/Hooks/KitHooks.php:83
+#: src/Front/PageHooks.php:338
+#: src/Hooks/KitHooks.php:82
 msgid "Builder kit"
 msgstr ""
 
-#: src/Front/PageHooks.php:312
+#: src/Front/PageHooks.php:339
 msgid "A kit product: its builder at the page's width, then its description, specs and reviews."
 msgstr ""
 
@@ -4389,67 +4591,61 @@ msgstr ""
 msgid "%1$s - %2$s"
 msgstr ""
 
-#: src/Front/SavedBuildForms.php:54
-msgid "That form has expired. Try again."
-msgstr ""
-
-#: src/Front/SavedBuildForms.php:100
-msgid "The shop could not change this build. It is as it was. Try again in a moment."
-msgstr ""
-
-#: src/Front/SavedBuildForms.php:104
+#: src/Front/SavedBuildActs.php:76
 msgid "That build is not among your saved builds."
 msgstr ""
 
-#: src/Front/SavedBuildForms.php:108
+#: src/Front/SavedBuildActs.php:77
+msgid "The shop could not change this build. It is as it was. Try again in a moment."
+msgstr ""
+
+#: src/Front/SavedBuildActs.php:83
 msgid "The build is renamed."
 msgstr ""
 
-#: src/Front/SavedBuildForms.php:111
+#: src/Front/SavedBuildActs.php:86
 msgid "The build is deleted."
 msgstr ""
 
-#: src/Front/SavedBuildForms.php:128
-#: src/Front/SavedBuildForms.php:137
+#: src/Front/SavedBuildActs.php:105
+#: src/Front/SavedBuildActs.php:114
 msgid "The build is back in My builds."
 msgstr ""
 
-#: src/Front/SavedBuildForms.php:131
+#: src/Front/SavedBuildActs.php:108
 msgid "That build can no longer be brought back."
 msgstr ""
 
-#: src/Front/SavedBuildForms.php:166
+#: src/Front/SavedBuildActs.php:135
 msgid "The build is saved. It is listed below."
 msgstr ""
 
-#: src/Front/SavedBuildForms.php:167
+#: src/Front/SavedBuildActs.php:136
 msgid "Your saved build is updated."
 msgstr ""
 
-#: src/Front/SavedBuildForms.php:168
+#: src/Front/SavedBuildActs.php:137
 msgid "Builds of this kit are not saved."
 msgstr ""
 
-#: src/Front/SavedBuildForms.php:171
+#: src/Front/SavedBuildActs.php:139
 msgid "This build could not be saved: a part is missing or no longer fits. Open it in the builder to check it."
 msgstr ""
 
+#: src/Front/SavedBuildActs.php:150
+msgid "The shop could not save this build. Try again in a moment."
+msgstr ""
+
 #. translators: %s: how many builds a customer may keep, such as 100.
-#: src/Front/SavedBuildForms.php:188
+#: src/Front/SavedBuildActs.php:154
 #, php-format
 msgid "You have %s saved build, the most you can keep. Delete it to save another."
 msgid_plural "You have %s saved builds, the most you can keep. Delete one to save another."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Front/SavedBuildForms.php:195
-msgid "The shop could not save this build. Try again in a moment."
-msgstr ""
-
-#: src/Front/SavedBuildHooks.php:224
-#: src/Front/SavedBuildHooks.php:228
-#: src/Front/SavedBuildHooks.php:241
-msgid "My builds"
+#: src/Front/SavedBuildForms.php:54
+msgid "That form has expired. Try again."
 msgstr ""
 
 #. translators: %s: the province, state or country the build ships to.
@@ -4514,206 +4710,245 @@ msgstr ""
 msgid "%s and wider"
 msgstr ""
 
-#: src/Health/SiteHealth.php:138
+#: src/Health/GraphicMemoryHealth.php:70
+msgid "The skateboard builder's graphics and PHP's memory"
+msgstr ""
+
+#: src/Health/GraphicMemoryHealth.php:90
+msgid "Shoppers' graphics can hardly be taken: PHP's memory for image work is nearly used up"
+msgstr ""
+
+#. translators: %s: the most megapixels a shopper's graphic may have here, such as 19.5.
+#: src/Health/GraphicMemoryHealth.php:93
+#, php-format
+msgid "Shoppers' graphics are held to %s megapixel by PHP's memory"
+msgid_plural "Shoppers' graphics are held to %s megapixels by PHP's memory"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Health/GraphicMemoryHealth.php:97
+msgid "To take the setting's full size, ask your host for the Imagick PHP extension, or for more memory for image work (WP_MAX_MEMORY_LIMIT)."
+msgstr ""
+
+#. translators: %s: the most megapixels the shop's setting allows, such as 30.
+#: src/Health/GraphicMemoryHealth.php:110
+#, php-format
+msgid "This site saves images with GD, which holds a whole image in PHP's memory. The memory WordPress gives image work is nearly used up, so a shopper's graphic of less than a megapixel can be taken, not the %s the shop's setting allows. Larger ones are refused before they are read, asking the shopper to try again later or with a smaller image."
+msgstr ""
+
+#. translators: 1: the most megapixels the memory takes, such as 19.5. 2: the shop's setting, such as 30.
+#: src/Health/GraphicMemoryHealth.php:116
+#, php-format
+msgid "This site saves images with GD, which holds a whole image in PHP's memory. With the memory WordPress gives image work, a shopper's graphic can have up to %1$s megapixel, fewer than the %2$s the shop's setting allows. Larger ones are refused before they are read, with the size the shop takes."
+msgid_plural "This site saves images with GD, which holds a whole image in PHP's memory. With the memory WordPress gives image work, a shopper's graphic can have up to %1$s megapixels, fewer than the %2$s the shop's setting allows. Larger ones are refused before they are read, with the size the shop takes."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Health/HealthResult.php:43
+#: build/builder/index.js:1
+msgid "Skateboard builder"
+msgstr ""
+
+#: src/Health/SiteHealth.php:143
 msgid "The skateboard builder's specs index"
 msgstr ""
 
-#: src/Health/SiteHealth.php:142
+#: src/Health/SiteHealth.php:147
 msgid "The skateboard builder's background jobs"
 msgstr ""
 
-#: src/Health/SiteHealth.php:147
+#: src/Health/SiteHealth.php:152
 msgid "The skateboard builder on a network"
 msgstr ""
 
-#: src/Health/SiteHealth.php:154
+#: src/Health/SiteHealth.php:159
 msgid "The skateboard builder's Catalogue check"
 msgstr ""
 
-#: src/Health/SiteHealth.php:160
+#: src/Health/SiteHealth.php:165
 msgid "The skateboard builder's composed pictures"
 msgstr ""
 
-#: src/Health/SiteHealth.php:182
+#: src/Health/SiteHealth.php:187
 msgid "The skateboard builder's specs index was not rebuilt"
 msgstr ""
 
-#: src/Health/SiteHealth.php:183
+#: src/Health/SiteHealth.php:188
 msgid "Reading every part again stopped after five failures, so some parts are still indexed with what they held before. Start it again with \"Read every part again\" on the Catalogue check. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder."
 msgstr ""
 
-#: src/Health/SiteHealth.php:186
+#: src/Health/SiteHealth.php:191
 msgid "The skateboard builder's specs index stopped part way"
 msgstr ""
 
 #. translators: %s: a number of parts.
-#: src/Health/SiteHealth.php:188
+#: src/Health/SiteHealth.php:193
 #, php-format
 msgid "Reading every part again got as far as %s part and has no job waiting to go on. Start it again with \"Read every part again\" on the Catalogue check."
 msgid_plural "Reading every part again got as far as %s parts and has no job waiting to go on. Start it again with \"Read every part again\" on the Catalogue check."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Health/SiteHealth.php:191
+#: src/Health/SiteHealth.php:196
 msgid "The skateboard builder's specs index is being rebuilt"
 msgstr ""
 
 #. translators: %s: a number of parts.
-#: src/Health/SiteHealth.php:193
+#: src/Health/SiteHealth.php:198
 #, php-format
 msgid "Every part is being read again in the background, 100 at a time: %s so far. Parts keep what they held until they are reached."
 msgstr ""
 
-#: src/Health/SiteHealth.php:197
+#: src/Health/SiteHealth.php:202
 msgid "The skateboard builder's specs index is up to date"
 msgstr ""
 
-#: src/Health/SiteHealth.php:198
+#: src/Health/SiteHealth.php:203
 msgid "The index holds each part's specs, and a part is read again in the background whenever it is saved."
 msgstr ""
 
-#: src/Health/SiteHealth.php:213
+#: src/Health/SiteHealth.php:218
 msgid "Open Import and export"
 msgstr ""
 
-#: src/Health/SiteHealth.php:215
+#: src/Health/SiteHealth.php:220
 msgid "The skateboard builder's last specs import stopped before its end"
 msgstr ""
 
-#: src/Health/SiteHealth.php:215
+#: src/Health/SiteHealth.php:220
 msgid "A batch of the import failed four times, so the parts after it were not written. Import the file again: a part already written takes the same values. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder."
 msgstr ""
 
-#: src/Health/SiteHealth.php:218
+#: src/Health/SiteHealth.php:223
 msgid "The skateboard builder's specs import has no job left to run it"
 msgstr ""
 
-#: src/Health/SiteHealth.php:218
+#: src/Health/SiteHealth.php:223
 msgid "An import is part way through and nothing is queued to go on, as happens when the plugin is switched off while one runs. Opening Import and export starts it again from where it stopped."
 msgstr ""
 
 #. translators: 1: an update's name, as the log names it. 2: how many times it has failed.
-#: src/Health/SiteHealth.php:223
+#: src/Health/SiteHealth.php:228
 #, php-format
 msgid "The skateboard builder's data update %1$s has failed %2$s time"
 msgid_plural "The skateboard builder's data update %1$s has failed %2$s times"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Health/SiteHealth.php:224
+#: src/Health/SiteHealth.php:229
 msgid "Open the logs"
 msgstr ""
 
-#: src/Health/SiteHealth.php:225
+#: src/Health/SiteHealth.php:230
 msgid "An update to the builder's data is tried again each hour until it finishes. Until then, the builder may show what it held before. WooCommerce > Status > Logs has each failure's reason, under creative-skateboard-builder."
 msgstr ""
 
-#: src/Health/SiteHealth.php:228
+#: src/Health/SiteHealth.php:233
 msgid "No background job of the skateboard builder has failed"
 msgstr ""
 
-#: src/Health/SiteHealth.php:228
+#: src/Health/SiteHealth.php:233
 msgid "The builder indexes parts and writes imports in the background. A job that fails is tried again, and shows here if it still fails."
 msgstr ""
 
 #. translators: %s: a number of jobs.
-#: src/Health/SiteHealth.php:231
+#: src/Health/SiteHealth.php:236
 #, php-format
 msgid "%s background job of the skateboard builder has failed"
 msgid_plural "%s background jobs of the skateboard builder have failed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Health/SiteHealth.php:232
+#: src/Health/SiteHealth.php:237
 msgid "A part whose job failed may be indexed with what it held before. The Catalogue check lists what needs fixing, and WooCommerce > Status > Logs has each failure's reason, under creative-skateboard-builder."
 msgstr ""
 
-#: src/Health/SiteHealth.php:233
+#: src/Health/SiteHealth.php:238
 msgid "See the failed jobs"
 msgstr ""
 
-#: src/Health/SiteHealth.php:266
+#: src/Health/SiteHealth.php:256
 msgid "Deleting a site or an account removes the skateboard builder's data"
 msgstr ""
 
-#: src/Health/SiteHealth.php:267
+#: src/Health/SiteHealth.php:257
 msgid "A must-use file names the builder's tables, so deleting a site drops them and deleting an account deletes its saved builds, on every site of the network."
 msgstr ""
 
-#: src/Health/SiteHealth.php:274
+#: src/Health/SiteHealth.php:264
 msgid "Deleting a site or an account may leave the skateboard builder's data behind"
 msgstr ""
 
 #. translators: 1: a file's name; 2: a folder's path.
-#: src/Health/SiteHealth.php:276
+#: src/Health/SiteHealth.php:266
 #, php-format
 msgid "The builder could not write %1$s to %2$s. Without it, a site deleted where the builder is not active for the whole network keeps its tables, and an account deleted from the network keeps its saved builds on such a site. Make the folder writable by the web server, then open any wp-admin page and the builder writes it."
 msgstr ""
 
-#: src/Health/SiteHealth.php:291
+#: src/Health/SiteHealth.php:281
 msgid "The skateboard builder cannot compose pictures on this server"
 msgstr ""
 
-#: src/Health/SiteHealth.php:291
+#: src/Health/SiteHealth.php:281
 msgid "PHP has neither GD nor Imagick able to read PNG and WebP and write WebP and JPEG, so carts and share cards show the deck's photo instead of the built board. The page's own picture is not affected. Your host can turn on GD or Imagick with WebP."
 msgstr ""
 
-#: src/Health/SiteHealth.php:294
+#: src/Health/SiteHealth.php:284
 msgid "The skateboard builder cannot save composed pictures"
 msgstr ""
 
-#: src/Health/SiteHealth.php:294
+#: src/Health/SiteHealth.php:284
 msgid "The uploads folder cannot be written, so carts and share cards show the deck's photo instead of the built board. Your host can make wp-content/uploads writable by the web server."
 msgstr ""
 
-#: src/Health/SiteHealth.php:297
+#: src/Health/SiteHealth.php:287
 msgid "The skateboard builder could not draw a picture"
 msgstr ""
 
-#: src/Health/SiteHealth.php:297
+#: src/Health/SiteHealth.php:287
 msgid "The last composed picture could not be drawn, so its cart and share card show the deck's photo instead of the built board. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder. This clears once a picture is drawn."
 msgstr ""
 
 #. translators: %s: a number of parts.
-#: src/Health/SiteHealth.php:304
+#: src/Health/SiteHealth.php:294
 #, php-format
 msgid "%s part's layer image has no resized copies"
 msgid_plural "%s parts' layer images have no resized copies"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Health/SiteHealth.php:305
+#: src/Health/SiteHealth.php:295
 msgid "The builder draws each part from copies of its layer image in AVIF and WebP at the sizes it shows, made in the background when the part is saved. Without them the page loads the full-size image, which is slower."
 msgstr ""
 
-#: src/Health/SiteHealth.php:311
+#: src/Health/SiteHealth.php:301
 msgid "This server's image editors write neither AVIF nor WebP. Your host can turn on WebP in GD or Imagick, and then \"Read every part again\" on the Catalogue check makes them in the background."
 msgstr ""
 
-#: src/Health/SiteHealth.php:313
+#: src/Health/SiteHealth.php:303
 msgid "Making a copy failed in the last 30 days. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder. Once it is fixed, \"Read every part again\" on the Catalogue check makes the missing copies in the background."
 msgstr ""
 
-#: src/Health/SiteHealth.php:315
+#: src/Health/SiteHealth.php:305
 msgid "\"Read every part again\" on the Catalogue check makes the missing copies in the background, a part at a time."
 msgstr ""
 
-#: src/Health/SiteHealth.php:321
+#: src/Health/SiteHealth.php:311
 msgid "The skateboard builder can compose pictures"
 msgstr ""
 
-#: src/Health/SiteHealth.php:321
+#: src/Health/SiteHealth.php:311
 msgid "Each build added to a cart gets pictures of the built board for the cart and share cards, made in the background. Pictures not shown for 30 days are deleted."
 msgstr ""
 
 #. translators: %s: the names of five parts, as a list.
-#: src/Health/SiteHealth.php:344
+#: src/Health/SiteHealth.php:334
 #, php-format
 msgid "Among them: %s."
 msgstr ""
 
 #. translators: %s: the names of the parts, as a list.
-#: src/Health/SiteHealth.php:347
+#: src/Health/SiteHealth.php:337
 #, php-format
 msgid "The part without them: %s."
 msgid_plural "The parts without them: %s."
@@ -4721,8 +4956,8 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of parts.
-#: src/Health/SiteHealth.php:366
-#: templates/admin/check.php:130
+#: src/Health/SiteHealth.php:356
+#: templates/admin/check.php:125
 #, php-format
 msgid "%s part the picture draws has no layer image. It is still offered, and the picture shows its labelled photo beside the board until one is chosen on its product page."
 msgid_plural "%s parts the picture draws have no layer image. Each is still offered, and the picture shows its labelled photo beside the board until one is chosen on its product page."
@@ -4730,27 +4965,27 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of parts.
-#: src/Health/SiteHealth.php:370
+#: src/Health/SiteHealth.php:360
 #, php-format
 msgid "The skateboard builder's Catalogue check found %s part with no layer image"
 msgid_plural "The skateboard builder's Catalogue check found %s parts with no layer image"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Health/SiteHealth.php:371
+#: src/Health/SiteHealth.php:361
 msgid "Nothing it found keeps a part out of the builder."
 msgstr ""
 
-#: src/Health/SiteHealth.php:374
+#: src/Health/SiteHealth.php:364
 msgid "The skateboard builder's Catalogue check found nothing to fix"
 msgstr ""
 
-#: src/Health/SiteHealth.php:374
+#: src/Health/SiteHealth.php:364
 msgid "The check reads every part and lists sources that disagree and values that cannot be read. It found none."
 msgstr ""
 
 #. translators: %s: a number of findings.
-#: src/Health/SiteHealth.php:377
+#: src/Health/SiteHealth.php:367
 #, php-format
 msgid "The skateboard builder's Catalogue check found %s thing to fix"
 msgid_plural "The skateboard builder's Catalogue check found %s things to fix"
@@ -4758,47 +4993,62 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of parts.
-#: src/Health/SiteHealth.php:379
+#: src/Health/SiteHealth.php:369
 #, php-format
 msgid "What it found is in %s part. Until it is fixed, a part may be left out of the builder or offered by the wrong figure. The check lists each finding with a link to where it is fixed."
 msgid_plural "What it found is in %s parts. Until it is fixed, a part may be left out of the builder or offered by the wrong figure. The check lists each finding with a link to where it is fixed."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Health/SiteHealth.php:399
+#: src/Health/SiteHealth.php:389
 msgid "Open the Catalogue check"
 msgstr ""
 
-#: src/Health/SiteHealth.php:417
-#: build/builder/index.js:1
-msgid "Skateboard builder"
-msgstr ""
-
-#: src/Health/SiteInfo.php:60
+#: src/Health/SiteInfo.php:64
 msgid "Version"
 msgstr ""
 
-#: src/Health/SiteInfo.php:64
+#: src/Health/SiteInfo.php:68
 msgid "Database version"
 msgstr ""
 
-#: src/Health/SiteInfo.php:93
+#: src/Health/SiteInfo.php:87
+msgid "Largest upload (MB)"
+msgstr ""
+
+#: src/Health/SiteInfo.php:88
+msgid "Most pixels (megapixels)"
+msgstr ""
+
+#: src/Health/SiteInfo.php:94
+msgid "My builds endpoint"
+msgstr ""
+
+#: src/Health/SiteInfo.php:126
 msgid "Attributes mapped to specs"
 msgstr ""
 
-#: src/Health/SiteInfo.php:116
+#: src/Health/SiteInfo.php:149
 msgid "A new kit starts with assembly chosen"
 msgstr ""
 
-#: src/Health/SiteInfo.php:133
+#: src/Health/SiteInfo.php:166
 msgid "Specs index"
 msgstr ""
 
-#: src/Health/SiteInfo.php:138
+#: src/Health/SiteInfo.php:171
 msgid "Failed background jobs"
 msgstr ""
 
-#: src/Hooks/SpecTableHooks.php:70
+#: src/Hooks/GraphicHooks.php:64
+msgid "Shoppers' graphics"
+msgstr ""
+
+#: src/Hooks/GraphicHooks.php:64
+msgid "Shopper's graphic"
+msgstr ""
+
+#: src/Hooks/SpecTableHooks.php:62
 #: templates/admin/spec-table.php:33
 msgid "Spec table"
 msgstr ""
@@ -4809,7 +5059,7 @@ msgstr ""
 msgid "%1$s: %2$s × %3$s"
 msgstr ""
 
-#: src/Order/EmailPicture.php:77
+#: src/Order/EmailPicture.php:79
 msgid "The build, as drawn"
 msgstr ""
 
@@ -4823,11 +5073,11 @@ msgstr ""
 msgid "Print assembly tickets"
 msgstr ""
 
-#: src/Order/TicketPage.php:152
+#: src/Order/TicketPage.php:149
 msgid "You are not allowed to print assembly tickets."
 msgstr ""
 
-#: src/Order/TicketPage.php:156
+#: src/Order/TicketPage.php:153
 msgid "This link to the assembly tickets has expired. Go back to the order and print it again."
 msgstr ""
 
@@ -4959,69 +5209,145 @@ msgstr ""
 msgid "Board %1$s of %2$s"
 msgstr ""
 
-#: src/Privacy/PrivacyHooks.php:80
-#: src/Privacy/PrivacyHooks.php:98
-#: src/Privacy/SavedBuildExport.php:43
+#: src/Privacy/BuildExport.php:47
+#: src/Privacy/PrivacyHooks.php:81
+#: src/Privacy/PrivacyHooks.php:99
 msgid "Saved builds"
 msgstr ""
 
-#: src/Privacy/PrivacyHooks.php:152
+#: src/Privacy/BuildExport.php:48
+msgid "Builds saved under My builds."
+msgstr ""
+
+#: src/Privacy/BuildExport.php:69
+msgid "Saved first"
+msgstr ""
+
+#: src/Privacy/BuildExport.php:73
+msgid "Saved last"
+msgstr ""
+
+#. translators: 1: a part's name, such as Indy 139. 2: what it cost when the build was saved, such as $54.00.
+#: src/Privacy/BuildExport.php:102
+#, php-format
+msgctxt "a part and what it cost"
+msgid "%1$s: %2$s"
+msgstr ""
+
+#: src/Privacy/BuildExport.php:106
+msgid "Prices when saved"
+msgstr ""
+
+#: src/Privacy/BuildExport.php:110
+msgid "Total when saved"
+msgstr ""
+
+#. translators: 1: a date, as the site writes dates, such as November 29, 2026. 2: a time, as the site writes times, such as 2:02 pm.
+#: src/Privacy/ExportTime.php:38
+#, php-format
+msgid "%1$s at %2$s"
+msgstr ""
+
+#: src/Privacy/GraphicPrivacyAnswers.php:69
+msgid "A graphic that is part of an order is kept with the order, and deleted on the shop's retention once the order is completed."
+msgstr ""
+
+#: src/Privacy/GraphicPrivacyAnswers.php:72
+msgid "A graphic's file could not be deleted from the server, so it is kept and tried again each day. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder."
+msgstr ""
+
+#: src/Privacy/GraphicPrivacyAnswers.php:88
+msgid "Uploaded graphics"
+msgstr ""
+
+#: src/Privacy/GraphicPrivacyAnswers.php:115
+msgid "Images you uploaded to put on a skateboard deck."
+msgstr ""
+
+#: src/Privacy/GraphicPrivacyAnswers.php:119
+msgid "File in this export"
+msgstr ""
+
+#: src/Privacy/GraphicPrivacyAnswers.php:120
+msgid "Missing from the site, so it is not in this export"
+msgstr ""
+
+#: src/Privacy/GraphicPrivacyAnswers.php:123
+msgid "Type"
+msgstr ""
+
+#: src/Privacy/GraphicPrivacyAnswers.php:127
+msgid "Size in pixels"
+msgstr ""
+
+#. translators: 1: an image's width in pixels, such as 2700. 2: its height, such as 9900.
+#: src/Privacy/GraphicPrivacyAnswers.php:129
+#, php-format
+msgid "%1$s by %2$s"
+msgstr ""
+
+#: src/Privacy/GraphicPrivacyAnswers.php:132
+msgid "File size"
+msgstr ""
+
+#: src/Privacy/GraphicPrivacyAnswers.php:136
+msgid "Uploaded"
+msgstr ""
+
+#: src/Privacy/PrivacyAnswers.php:68
 msgid "A saved build this customer deleted recently stays in their shop session until the session ends. It can no longer be restored."
 msgstr ""
 
 #. translators: %s: how many minutes a deleted build can be brought back for, such as 15.
-#: src/Privacy/PrivacyHooks.php:205
+#: src/Privacy/PrivacyHooks.php:185
 #, php-format
 msgid "When you delete a saved build, a copy of it stays in your session on this site, so you can undo the delete for %s minute. After that the copy cannot be brought back, and it goes when your session ends, at most a week after your last visit."
 msgid_plural "When you delete a saved build, a copy of it stays in your session on this site, so you can undo the delete for %s minutes. After that the copy cannot be brought back, and it goes when your session ends, at most a week after your last visit."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Privacy/PrivacyHooks.php:208
+#. translators: %s: how many days an uploaded image no order holds is kept, such as 7.
+#: src/Privacy/PrivacyHooks.php:192
+#, php-format
+msgid "An image no order holds is deleted %s day after you upload it."
+msgid_plural "An image no order holds is deleted %s days after you upload it."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: how many days an image that is part of an order is kept after the order is completed, such as 90.
+#: src/Privacy/PrivacyHooks.php:197
+#, php-format
+msgid "An image that is part of an order is kept with the order, and deleted %s day after the order is completed."
+msgid_plural "An image that is part of an order is kept with the order, and deleted %s days after the order is completed."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Privacy/PrivacyHooks.php:200
 msgid "When you are signed in, you can save a skateboard build from the builder. We keep each saved build with your account: the parts you picked, whether you asked for assembly, the name you gave it, when you saved it, and what the parts and the build cost then. You find them under My builds in your account, where you can rename or delete them."
 msgstr ""
 
-#: src/Privacy/PrivacyHooks.php:209
+#: src/Privacy/PrivacyHooks.php:201
 msgid "Saved builds are kept until you delete them or your account is deleted. They are included when you ask us for a copy of your personal data, and deleted when you ask us to erase it."
 msgstr ""
 
-#: src/Privacy/PrivacyHooks.php:211
+#: src/Privacy/PrivacyHooks.php:203
 msgid "When we erase your saved builds at your request, we keep the time of that erasure with your account, so a build deleted before it cannot be brought back."
 msgstr ""
 
-#: src/Privacy/PrivacyHooks.php:212
+#: src/Privacy/PrivacyHooks.php:204
 msgid "A link to a build holds only the parts picked, and nothing about you. A picture of a build holds only the parts' images."
 msgstr ""
 
-#: src/Privacy/PrivacyHooks.php:213
+#: src/Privacy/PrivacyHooks.php:205
+msgid "Where the shop lets you put a graphic of your own on a deck, we keep each image you upload, saved again without its metadata, with the time you uploaded it and its size. It is not in the site's Media Library, and the shop shows it only to you and its staff. Its file is named by a long random code that is never published. If you are not signed in, it is kept with your visit to the shop, through the shop's cart cookie."
+msgstr ""
+
+#: src/Privacy/PrivacyHooks.php:206
+msgid "Your images are included when you ask us for a copy of your personal data; those no order holds are deleted when you ask us to erase it or when your account is deleted."
+msgstr ""
+
+#: src/Privacy/PrivacyHooks.php:207
 msgid "When you use See it at real size, your phone shows the board through its camera. The camera's picture stays on your phone: this site doesn't receive, keep or send it."
-msgstr ""
-
-#: src/Privacy/SavedBuildExport.php:44
-msgid "Builds saved under My builds."
-msgstr ""
-
-#: src/Privacy/SavedBuildExport.php:65
-msgid "Saved first"
-msgstr ""
-
-#: src/Privacy/SavedBuildExport.php:69
-msgid "Saved last"
-msgstr ""
-
-#. translators: 1: a part's name, such as Indy 139. 2: what it cost when the build was saved, such as $54.00.
-#: src/Privacy/SavedBuildExport.php:103
-#, php-format
-msgctxt "a part and what it cost"
-msgid "%1$s: %2$s"
-msgstr ""
-
-#: src/Privacy/SavedBuildExport.php:107
-msgid "Prices when saved"
-msgstr ""
-
-#: src/Privacy/SavedBuildExport.php:111
-msgid "Total when saved"
 msgstr ""
 
 #. translators: %s: how many seconds until the shopper can try again.
@@ -5084,8 +5410,12 @@ msgstr ""
 msgid "The builder could not answer just now. Try again in a moment."
 msgstr ""
 
+#: src/Rest/GraphicAnswers.php:81
+msgid "This graphic isn't here."
+msgstr ""
+
 #. translators: %s: the argument's name, such as picks.
-#: src/Rest/StateRoute.php:344
+#: src/Rest/StateRoute.php:312
 #, php-format
 msgid "A build link takes the place of %s: send one or the other."
 msgstr ""
@@ -5120,6 +5450,46 @@ msgstr ""
 
 #: src/Updates/Updater.php:234
 msgid "The Creative Skateboard Builder update did not match its published checksum, so it was not installed. Check for updates again, then update."
+msgstr ""
+
+#. translators: %s: dots an inch, such as 309.
+#: src/Words/ArtWords.php:40
+#, php-format
+msgid "%s DPI at print size. It will print sharp."
+msgstr ""
+
+#. translators: %s: dots an inch, such as 210.
+#: src/Words/ArtWords.php:42
+#, php-format
+msgid "%s DPI at print size. It may print soft: make it smaller, or upload a larger image."
+msgstr ""
+
+#. translators: %s: dots an inch, such as 120.
+#: src/Words/ArtWords.php:44
+#, php-format
+msgid "%s DPI at print size. That is too low to print: make it smaller, or upload a larger image."
+msgstr ""
+
+#. translators: %s: the edges of the deck, such as "the nose and the left rail".
+#: src/Words/ArtWords.php:61
+#, php-format
+msgid "Part of your graphic is outside the safe area at %s. It may be cut off there."
+msgstr ""
+
+#: src/Words/ArtWords.php:73
+msgid "the nose"
+msgstr ""
+
+#: src/Words/ArtWords.php:74
+msgid "the tail"
+msgstr ""
+
+#: src/Words/ArtWords.php:75
+msgid "the left rail"
+msgstr ""
+
+#: src/Words/ArtWords.php:76
+msgid "the right rail"
 msgstr ""
 
 #. translators: %s: how long the shop takes to put a build together, in the owner's words, such as 2 business days.
@@ -5221,6 +5591,50 @@ msgstr[1] ""
 #, php-format
 msgctxt "a rating and its count of reviews"
 msgid "%1$s (%2$s)"
+msgstr ""
+
+#: src/Words/ControlWords.php:38
+msgctxt "a skateboard trick"
+msgid "Ollie"
+msgstr ""
+
+#: src/Words/ControlWords.php:39
+msgctxt "a skateboard trick"
+msgid "Kickflip"
+msgstr ""
+
+#: src/Words/ControlWords.php:40
+msgctxt "a skateboard trick"
+msgid "Heelflip"
+msgstr ""
+
+#: src/Words/ControlWords.php:41
+msgctxt "a skateboard trick"
+msgid "Pop shove-it"
+msgstr ""
+
+#: src/Words/ControlWords.php:42
+msgctxt "a skateboard trick"
+msgid "360 flip"
+msgstr ""
+
+#: src/Words/ControlWords.php:43
+msgctxt "a view of the board in 3D"
+msgid "Top"
+msgstr ""
+
+#: src/Words/ControlWords.php:44
+msgctxt "a view of the board in 3D"
+msgid "Underside"
+msgstr ""
+
+#: src/Words/ControlWords.php:45
+msgctxt "a view of the board in 3D"
+msgid "Side"
+msgstr ""
+
+#: src/Words/ControlWords.php:46
+msgid "Close up"
 msgstr ""
 
 #. translators: %s: a riser's thickness, such as ⅛″.
@@ -5513,6 +5927,156 @@ msgid_plural "%s parts hidden: they do not fit the rest of the build."
 msgstr[0] ""
 msgstr[1] ""
 
+#. translators: %s: the image types the shop takes, such as JPEG or PNG.
+#: src/Words/GraphicWords.php:42
+#, php-format
+msgid "Choose a %s image to upload."
+msgstr ""
+
+#. translators: %s: the most megabytes a file may have, such as 10.
+#: src/Words/GraphicWords.php:47
+#, php-format
+msgid "This file is over %s MB. Save a smaller copy and upload that."
+msgstr ""
+
+#. translators: %s: the image types the shop takes, such as JPEG or PNG.
+#: src/Words/GraphicWords.php:52
+#, php-format
+msgid "This file isn't a %s image. Save it as one and upload it again."
+msgstr ""
+
+#. translators: %s: the most megapixels an image may have, such as 30.
+#: src/Words/GraphicWords.php:57
+#, php-format
+msgid "This image is over %s megapixel. Save a smaller copy and upload that."
+msgid_plural "This image is over %s megapixels. Save a smaller copy and upload that."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: the image types the shop takes, such as JPEG or PNG.
+#: src/Words/GraphicWords.php:62
+#, php-format
+msgid "This image couldn't be read or saved. Save it again as a %s and upload it, or try another."
+msgstr ""
+
+#. translators: %s: how many graphics a shopper can keep, such as 5.
+#: src/Words/GraphicWords.php:67
+#, php-format
+msgid "You can keep %s graphic at a time, and it is part of an order, so no other can be added."
+msgid_plural "You can keep %s graphics at a time, and each of yours is part of an order, so no other can be added."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Words/GraphicWords.php:70
+msgid "Your visit to the shop couldn't be kept. Allow cookies for this site and try again."
+msgstr ""
+
+#: src/Words/GraphicWords.php:71
+msgid "This shop can't take graphics right now. Try again later."
+msgstr ""
+
+#: src/Words/GraphicWords.php:72
+msgid "This build doesn't take your own graphic. Reload the page to see what this build offers."
+msgstr ""
+
+#. translators: %s: how many graphics one visitor can upload in an hour, such as 30.
+#: src/Words/GraphicWords.php:75
+#, php-format
+msgid "You can upload %s graphic an hour. Try again later."
+msgid_plural "You can upload %s graphics an hour. Try again later."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Words/GraphicWords.php:78
+msgid "This shop can't take more graphics right now. Try again in a few days."
+msgstr ""
+
+#. translators: %s: the most megabytes a file may have, such as 10.
+#: src/Words/GraphicWords.php:81
+#, php-format
+msgid "Saved for print, this image comes to over %s MB. Save a smaller copy and upload that."
+msgstr ""
+
+#. translators: %s: the most megapixels an image may have here, such as 19.5.
+#: src/Words/GraphicWords.php:86
+#, php-format
+msgid "This shop takes images of up to %s megapixel. Save a smaller copy and upload that."
+msgid_plural "This shop takes images of up to %s megapixels. Save a smaller copy and upload that."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Words/GraphicWords.php:89
+msgid "This shop can't take this image just now. Try again later, or upload a smaller image."
+msgstr ""
+
+#. translators: %s: the most megabytes a file may have, such as 10.
+#: src/Words/GraphicWords.php:105
+#, php-format
+msgid "Your image didn't reach the shop. Check your connection and that the file is %s MB or less, then try again."
+msgstr ""
+
+#: src/Words/GraphicWords.php:117
+msgid "Your change didn't reach the shop. Check your connection, then try again."
+msgstr ""
+
+#: src/Words/GraphicWords.php:127
+msgid "Uploading your image."
+msgstr ""
+
+#: src/Words/GraphicWords.php:157
+msgid "This deck doesn't take your own graphic. Your graphic is kept: choose a deck that takes one to put it back."
+msgstr ""
+
+#. translators: %s: the build in a sentence, such as "The build so far: Deck: Signal; Trucks: Bolt 139."
+#: src/Words/GraphicWords.php:170
+#, php-format
+msgid "%s Your own graphic is on the deck."
+msgstr ""
+
+#: src/Words/GraphicWords.php:180
+msgid "The shop no longer keeps the graphic this build was saved with, so it opens without it."
+msgstr ""
+
+#: src/Words/GraphicWords.php:189
+msgid "With your own graphic"
+msgstr ""
+
+#: src/Words/GraphicWords.php:198
+msgid "Upload it again on the deck step"
+msgstr ""
+
+#. translators: 1: the image types the shop takes, such as JPEG or PNG. 2: the most megabytes a file may have, such as 10. 3: the most megapixels an image may have, such as 30.
+#: src/Words/GraphicWords.php:212
+#, php-format
+msgid "Print your own image on the underside of this deck. Upload a %1$s of up to %2$s MB and %3$s megapixel, then place it."
+msgid_plural "Print your own image on the underside of this deck. Upload a %1$s of up to %2$s MB and %3$s megapixels, then place it."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: a length, such as ⅛″.
+#: src/Words/GraphicWords.php:286
+#, php-format
+msgid "Dashed line: the bleed, %s past the cut line. Fill to it so no edge is left blank."
+msgstr ""
+
+#. translators: %s: a length, such as ¼″.
+#: src/Words/GraphicWords.php:299
+#, php-format
+msgid "Dotted line: the safe area, %s inside the cut line. Keep words and faces inside it."
+msgstr ""
+
+#: src/Words/GraphicWords.php:330
+msgid "This page has been open too long. Reload it and try again."
+msgstr ""
+
+#: src/Words/GraphicWords.php:340
+msgid "Graphic removed from the deck. You can upload another image."
+msgstr ""
+
+#: src/Words/GraphicWords.php:350
+msgid "This deck can't take your own graphic now. Choose another deck, then upload your image again."
+msgstr ""
+
 #: src/Words/GuideWords.php:38
 msgctxt "where a shopper skates"
 msgid "Street"
@@ -5645,13 +6209,6 @@ msgstr ""
 #, php-format
 msgctxt "inches"
 msgid "%s″"
-msgstr ""
-
-#. translators: %s: a number of millimetres. The space before mm is a no-break space, written as itself: make-pot copies an escape as written, and the msgid would never match (D-228).
-#: src/Words/MeasureWords.php:67
-#, php-format
-msgctxt "millimetres"
-msgid "%s mm"
 msgstr ""
 
 #. translators: 1: a slot's label, such as Wheels. 2: a brand's name. 3: a size, such as 54 mm.
@@ -5993,6 +6550,12 @@ msgstr ""
 msgid "Swapped: %s."
 msgstr ""
 
+#. translators: %s: the page's heading, such as "Step 2 of 7: Trucks".
+#: src/Words/TitleWords.php:33
+#, php-format
+msgid "Error: %s"
+msgstr ""
+
 #: templates/account/compare.php:18
 msgid "Back to My builds"
 msgstr ""
@@ -6011,13 +6574,13 @@ msgstr ""
 
 #. translators: %s: the saved build's name.
 #: templates/account/compare.php:33
-#: templates/account/my-builds.php:103
+#: templates/account/my-builds.php:108
 #, php-format
 msgid "Open %s"
 msgstr ""
 
 #: templates/account/compare.php:33
-#: templates/account/my-builds.php:103
+#: templates/account/my-builds.php:108
 msgid "Open"
 msgstr ""
 
@@ -6026,8 +6589,8 @@ msgid "Differs"
 msgstr ""
 
 #: templates/account/compare.php:66
-#: templates/account/my-builds.php:68
-#: templates/account/my-builds.php:86
+#: templates/account/my-builds.php:69
+#: templates/account/my-builds.php:91
 msgid "Total today"
 msgstr ""
 
@@ -6036,13 +6599,13 @@ msgid "Price difference"
 msgstr ""
 
 #. translators: %s: the deleted build's name.
-#: templates/account/my-builds.php:43
+#: templates/account/my-builds.php:44
 #, php-format
 msgid "%s is deleted."
 msgstr ""
 
 #. translators: %s: a number of minutes, such as 15.
-#: templates/account/my-builds.php:45
+#: templates/account/my-builds.php:46
 #, php-format
 msgid "You can undo this for %s minute."
 msgid_plural "You can undo this for %s minutes."
@@ -6050,71 +6613,71 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: the deleted build's name.
-#: templates/account/my-builds.php:51
+#: templates/account/my-builds.php:52
 #, php-format
 msgid "Undo deleting %s"
 msgstr ""
 
-#: templates/account/my-builds.php:56
+#: templates/account/my-builds.php:57
 msgid "You have no saved builds yet. Save one from the review step of the builder, and it waits for you here."
 msgstr ""
 
-#: templates/account/my-builds.php:58
+#: templates/account/my-builds.php:59
 msgid "Start a build"
 msgstr ""
 
-#: templates/account/my-builds.php:69
-#: templates/account/my-builds.php:93
+#: templates/account/my-builds.php:70
+#: templates/account/my-builds.php:98
 msgid "Saved"
 msgstr ""
 
-#: templates/account/my-builds.php:70
-#: templates/account/my-builds.php:94
-#: templates/admin/spec-tables.php:59
+#: templates/account/my-builds.php:71
+#: templates/account/my-builds.php:99
+#: templates/admin/spec-tables.php:57
 msgid "Actions"
 msgstr ""
 
 #. translators: %s: the saved build's name.
-#: templates/account/my-builds.php:98
+#: templates/account/my-builds.php:103
 #, php-format
 msgid "Compare %s"
 msgstr ""
 
-#: templates/account/my-builds.php:99
+#: templates/account/my-builds.php:104
 msgid "Compare"
 msgstr ""
 
 #. translators: %s: the saved build's name.
-#: templates/account/my-builds.php:109
+#: templates/account/my-builds.php:114
 #, php-format
 msgid "Name of %s"
 msgstr ""
 
 #. translators: %s: the saved build's name.
-#: templates/account/my-builds.php:114
+#: templates/account/my-builds.php:119
 #, php-format
 msgid "Rename %s"
 msgstr ""
 
-#: templates/account/my-builds.php:114
+#: templates/account/my-builds.php:119
 msgid "Rename"
 msgstr ""
 
 #. translators: %s: the saved build's name.
-#: templates/account/my-builds.php:121
+#: templates/account/my-builds.php:126
 #, php-format
 msgid "Delete %s"
 msgstr ""
 
 #. translators: %s: the most builds compared at once, such as 3.
-#: templates/account/my-builds.php:137
+#: templates/account/my-builds.php:142
 #, php-format
 msgid "Tick up to %s build, then compare them side by side at today's prices."
 msgid_plural "Tick up to %s builds, then compare them side by side at today's prices."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/account/my-builds.php:140
+#: templates/account/my-builds.php:145
 msgid "Compare the ticked builds"
 msgstr ""
 
@@ -6146,101 +6709,97 @@ msgstr ""
 msgid "Breadcrumbs"
 msgstr ""
 
-#: templates/admin/check.php:45
+#: templates/admin/check.php:39
 msgid "Finds what keeps a part out of the builder: sources that disagree about a part, values that cannot be read, and background work that failed. It reads every part and changes nothing. It also lists, apart, the parts the picture draws that have no layer image."
 msgstr ""
 
-#: templates/admin/check.php:49
+#: templates/admin/check.php:43
 msgid "Run the check again"
 msgstr ""
 
-#: templates/admin/check.php:49
+#: templates/admin/check.php:43
 msgid "Run the check"
 msgstr ""
 
-#: templates/admin/check.php:58
+#: templates/admin/check.php:52
 msgid "The shop has no kit yet. Once it has one, the check also lists each kit's parts that lack a spec, presets that no longer fit and slots with nothing in stock."
 msgstr ""
 
 #. translators: %s: a host name, such as cdn.example.com.
-#: templates/admin/check.php:66
+#: templates/admin/check.php:60
 #, php-format
 msgid "The 3D view's images are on another host, %s. The view draws them, on the page and at real size, only where that host allows this shop to, and draws each part in its colour where it does not."
 msgstr ""
 
-#: templates/admin/check.php:81
+#: templates/admin/check.php:76
 msgid "Every part is being read again in the background, 100 at a time. Tools > Site Health shows how far it is."
 msgstr ""
 
-#: templates/admin/check.php:95
+#: templates/admin/check.php:90
 msgid "Nothing the check found keeps a part out of the builder."
 msgstr ""
 
 #. translators: %s: a number of findings.
-#: templates/admin/check.php:105
+#: templates/admin/check.php:100
 #, php-format
 msgid "It also found %s note that keeps no part out, such as a part with no layer image."
 msgid_plural "It also found %s notes that keep no part out, such as parts with no layer image."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/admin/check.php:113
+#: templates/admin/check.php:108
 msgid "The catalogue has changed since this run, so some of what it found may be fixed, or new. Run the check again to see it as it is now."
 msgstr ""
 
-#: templates/admin/check.php:128
+#: templates/admin/check.php:123
 msgid "Parts with no layer image"
 msgstr ""
 
-#: templates/admin/check.php:138
+#: templates/admin/check.php:133
 msgid "These parts leave out a size the 3D view draws, so it draws the usual one. Each is still offered, and needs no fix. Fill the size in on its Part specs to draw the part as it is."
 msgstr ""
 
-#: templates/admin/check.php:141
-#: templates/admin/check.php:149
-#: templates/admin/check.php:157
-#: templates/admin/check.php:165
+#: templates/admin/check.php:136
+#: templates/admin/check.php:144
+#: templates/admin/check.php:152
+#: templates/admin/check.php:160
 msgid "What it says"
 msgstr ""
 
-#: templates/admin/check.php:145
+#: templates/admin/check.php:140
 msgid "Variations that share a card"
 msgstr ""
 
-#: templates/admin/check.php:146
+#: templates/admin/check.php:141
 msgid "The builder shows a product's variations that share a photo and a layer image as one card, and asks for what tells them apart after the pick. Give a variation a photo of its own to give it a card of its own."
 msgstr ""
 
-#: templates/admin/check.php:153
+#: templates/admin/check.php:148
 msgid "Parts kept out of the builder"
 msgstr ""
 
-#: templates/admin/check.php:154
+#: templates/admin/check.php:149
 msgid "Not offered in the builder is ticked on these parts, or on their product, so no kit offers them. They stay in the shop. Untick it on the part's Part specs to offer it again."
 msgstr ""
 
-#: templates/admin/check.php:161
-msgid "Packs with plain faces"
+#: templates/admin/check.php:157
+msgid "The 3D view draws these wheels with plain faces: the mixed packs, because nothing they hold gives it a face for each wheel, and the wheels, because their photos give none. Each is still offered."
 msgstr ""
 
-#: templates/admin/check.php:162
-msgid "These wheel products are set as mixed packs, but nothing they hold gives the 3D view a face for each wheel, so it draws plain faces. Each is still offered."
-msgstr ""
-
-#: templates/admin/check.php:195
+#: templates/admin/check.php:190
 msgid "Pick"
 msgstr ""
 
-#: templates/admin/check.php:197
+#: templates/admin/check.php:192
 msgid "Where"
 msgstr ""
 
-#: templates/admin/check.php:244
-#: templates/admin/check.php:250
+#: templates/admin/check.php:239
+#: templates/admin/check.php:245
 msgid "Read every part again"
 msgstr ""
 
-#: templates/admin/check.php:245
+#: templates/admin/check.php:240
 msgid "The builder keeps an index of each part's specs and updates a part whenever it is saved. Use this when the index was not rebuilt, or stopped part way. It runs in the background, and parts keep what they held until they are reached."
 msgstr ""
 
@@ -6248,20 +6807,20 @@ msgstr ""
 msgid "Set the specs of many parts at once from a CSV file, or download every part's specs to fill in."
 msgstr ""
 
-#: templates/admin/import.php:49
+#: templates/admin/import.php:47
 msgid "Steps of an import"
 msgstr ""
 
-#: templates/admin/import.php:58
+#: templates/admin/import.php:56
 msgid "Check the import"
 msgstr ""
 
-#: templates/admin/import.php:59
+#: templates/admin/import.php:57
 msgid "Nothing has been changed yet. This is what the file would do."
 msgstr ""
 
 #. translators: %s: a number of rows.
-#: templates/admin/import.php:70
+#: templates/admin/import.php:68
 #, php-format
 msgid "%s row is the same as the shop has now."
 msgid_plural "%s rows are the same as the shop has now."
@@ -6269,51 +6828,51 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of rows.
-#: templates/admin/import.php:76
+#: templates/admin/import.php:74
 #, php-format
 msgid "%s row cannot be read, and would be left out."
 msgid_plural "%s rows cannot be read, and would be left out."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/admin/import.php:81
+#: templates/admin/import.php:79
 msgid "Another person sent this file, and only they can confirm it. You can discard it and choose a file of your own."
 msgstr ""
 
-#: templates/admin/import.php:88
+#: templates/admin/import.php:86
 msgid "Import these changes"
 msgstr ""
 
-#: templates/admin/import.php:90
+#: templates/admin/import.php:88
 msgid "Download the specs as they are now"
 msgstr ""
 
-#: templates/admin/import.php:92
+#: templates/admin/import.php:90
 msgid "Discard the file"
 msgstr ""
 
-#: templates/admin/import.php:96
+#: templates/admin/import.php:94
 msgid "The import is running"
 msgstr ""
 
 #. translators: 1: rows done. 2: rows in the file.
-#: templates/admin/import.php:101
+#: templates/admin/import.php:99
 #, php-format
 msgid "%1$s of %2$s row done. It runs in the background, so this page can be left."
 msgid_plural "%1$s of %2$s rows done. It runs in the background, so this page can be left."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/admin/import.php:104
+#: templates/admin/import.php:102
 msgid "Check again"
 msgstr ""
 
-#: templates/admin/import.php:106
+#: templates/admin/import.php:104
 msgid "The last import"
 msgstr ""
 
 #. translators: %s: a number of parts.
-#: templates/admin/import.php:111
+#: templates/admin/import.php:109
 #, php-format
 msgid "%s part was changed."
 msgid_plural "%s parts were changed."
@@ -6321,7 +6880,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of rows.
-#: templates/admin/import.php:117
+#: templates/admin/import.php:115
 #, php-format
 msgid "%s row was the same as the shop had."
 msgid_plural "%s rows were the same as the shop had."
@@ -6329,30 +6888,30 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of rows.
-#: templates/admin/import.php:123
+#: templates/admin/import.php:121
 #, php-format
 msgid "%s row could not be read, and was left out."
 msgid_plural "%s rows could not be read, and were left out."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/admin/import.php:185
+#: templates/admin/import.php:183
 msgid "Choose a CSV file with a row for each product or variation, and a column for each spec to set. A column the file leaves out is left as it is, and an empty cell removes the value. The file is checked first and shown here; nothing changes until you confirm."
 msgstr ""
 
-#: templates/admin/import.php:221
+#: templates/admin/import.php:220
 msgid "Check the file"
 msgstr ""
 
-#: templates/admin/import.php:227
+#: templates/admin/import.php:226
 msgid "Export"
 msgstr ""
 
-#: templates/admin/import.php:228
+#: templates/admin/import.php:227
 msgid "A CSV file with a row for every product and variation and what each holds itself. Fill it in with a spreadsheet and import it here."
 msgstr ""
 
-#: templates/admin/import.php:232
+#: templates/admin/import.php:231
 msgid "Download the CSV file"
 msgstr ""
 
@@ -6376,23 +6935,23 @@ msgstr ""
 msgid "(opens in a new tab)"
 msgstr ""
 
-#: templates/admin/part-specs.php:48
+#: templates/admin/part-specs.php:52
 msgid "No kit takes this product, so the builder needs nothing of it. To make it a part, put it in a category or brand that a kit's slot takes, or name it in a slot, then save. Its fields appear here."
 msgstr ""
 
-#: templates/admin/part-specs.php:50
+#: templates/admin/part-specs.php:54
 msgid "What the builder needs to know of this part to check that it fits. Fill in the group that matches it and leave the rest. A measurement takes a decimal or a fraction: 8.25 or 8 1/4. On a variable product, each variation takes these values unless it has its own."
 msgstr ""
 
-#: templates/admin/part-specs.php:52
+#: templates/admin/part-specs.php:56
 msgid "A field left blank takes the parent product's value."
 msgstr ""
 
-#: templates/admin/part-specs.php:127
+#: templates/admin/part-specs.php:141
 msgid "The image's attachment ID in the Media Library."
 msgstr ""
 
-#: templates/admin/part-specs.php:226
+#: templates/admin/part-specs.php:246
 msgid "Rank"
 msgstr ""
 
@@ -6430,21 +6989,21 @@ msgstr ""
 msgid "A part that names this chart keeps the name and loses the chart's figures, so the builder stops offering it until it has figures of its own. The Catalogue check lists each one. A deleted chart cannot be brought back."
 msgstr ""
 
-#: templates/admin/spec-table.php:80
+#: templates/admin/spec-table.php:78
 msgid "A row of fields per size. Leave a figure blank where the maker gives none. A measurement takes a decimal or a fraction. To remove a size, clear every field of its row. Save to add more rows."
 msgstr ""
 
 #. translators: 1: the row's number in the chart. 2: a size in a truck maker's chart, such as 149.
-#: templates/admin/spec-table.php:97
+#: templates/admin/spec-table.php:95
 #, php-format
 msgid "Row %1$d: size %2$s"
 msgstr ""
 
-#: templates/admin/spec-table.php:200
+#: templates/admin/spec-table.php:198
 msgid "Save chart"
 msgstr ""
 
-#: templates/admin/spec-table.php:202
+#: templates/admin/spec-table.php:200
 msgid "Delete this chart"
 msgstr ""
 
@@ -6452,17 +7011,17 @@ msgstr ""
 msgid "A truck maker's size chart: for each size, the axle width, the decks it fits and the rest. A truck that names its size in a chart, on its Part specs, takes that row's figures."
 msgstr ""
 
-#: templates/admin/spec-tables.php:50
+#: templates/admin/spec-tables.php:48
 msgid "There are no charts yet."
 msgstr ""
 
 #. translators: %s: a truck maker's name, such as Independent.
-#: templates/admin/spec-tables.php:74
+#: templates/admin/spec-tables.php:71
 #, php-format
 msgid "Delete the chart %s"
 msgstr ""
 
-#: templates/admin/spec-tables.php:117
+#: templates/admin/spec-tables.php:114
 msgid "Add chart"
 msgstr ""
 
@@ -6534,15 +7093,107 @@ msgstr ""
 msgid "Steps"
 msgstr ""
 
-#: templates/builder/builder.php:22
+#: templates/builder/builder.php:24
 msgid "Skip to the step"
 msgstr ""
 
-#: templates/builder/builder.php:39
+#: templates/builder/builder.php:41
 msgid "Back to the shop"
 msgstr ""
 
-#: templates/builder/review.php:91
+#: templates/builder/graphic.php:42
+msgid "Your image"
+msgstr ""
+
+#: templates/builder/graphic.php:43
+msgid "Use another image"
+msgstr ""
+
+#: templates/builder/graphic.php:45
+msgid "Upload only an image you own or have permission to print. The shop can refuse any graphic."
+msgstr ""
+
+#: templates/builder/graphic.php:47
+msgid "Upload"
+msgstr ""
+
+#: templates/builder/graphic.php:56
+msgid "Your graphic on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes"
+msgstr ""
+
+#: templates/builder/graphic.php:76
+msgid "Place your graphic. Arrow keys move it, plus and minus scale it, and [ and ] turn it 1°."
+msgstr ""
+
+#: templates/builder/graphic.php:76
+msgid "Place your graphic. Drag it to move it, pinch it to scale it, and turn it with the buttons."
+msgstr ""
+
+#: templates/builder/graphic.php:78
+msgid "Move graphic up"
+msgstr ""
+
+#: templates/builder/graphic.php:79
+msgid "Move graphic down"
+msgstr ""
+
+#: templates/builder/graphic.php:80
+msgid "Move graphic left"
+msgstr ""
+
+#: templates/builder/graphic.php:81
+msgid "Move graphic right"
+msgstr ""
+
+#: templates/builder/graphic.php:84
+msgid "Larger"
+msgstr ""
+
+#: templates/builder/graphic.php:85
+msgid "Smaller"
+msgstr ""
+
+#: templates/builder/graphic.php:86
+msgid "Turn left 90°"
+msgstr ""
+
+#: templates/builder/graphic.php:87
+msgid "Turn right 90°"
+msgstr ""
+
+#: templates/builder/graphic.php:88
+msgid "Turn left 1°"
+msgstr ""
+
+#: templates/builder/graphic.php:89
+msgid "Turn right 1°"
+msgstr ""
+
+#: templates/builder/graphic.php:92
+msgid "Fit to deck"
+msgstr ""
+
+#: templates/builder/graphic.php:93
+msgid "Fill to edges"
+msgstr ""
+
+#: templates/builder/graphic.php:94
+msgid "Reset"
+msgstr ""
+
+#: templates/builder/graphic.php:100
+msgid "Solid line: the cut line, where the deck is cut"
+msgstr ""
+
+#: templates/builder/graphic.php:103
+msgid "Rings: the truck holes"
+msgstr ""
+
+#: templates/builder/graphic.php:110
+msgid "Remove graphic"
+msgstr ""
+
+#: templates/builder/review.php:93
 msgid "View cart"
 msgstr ""
 
@@ -6615,12 +7266,12 @@ msgid "The board is placed at real size."
 msgstr ""
 
 #: templates/builder/three-ar.php:59
-#: templates/builder/three.php:130
+#: templates/builder/three.php:114
 msgid "Turn left"
 msgstr ""
 
 #: templates/builder/three-ar.php:60
-#: templates/builder/three.php:131
+#: templates/builder/three.php:115
 msgid "Turn right"
 msgstr ""
 
@@ -6636,104 +7287,104 @@ msgstr ""
 msgid "View in 3D"
 msgstr ""
 
-#: templates/builder/three.php:43
+#: templates/builder/three.php:44
 msgid "Sizes true to scale, shapes simplified."
 msgstr ""
 
-#: templates/builder/three.php:43
+#: templates/builder/three.php:44
 msgid "Sizes to scale, with usual sizes where a part lists none. Shapes simplified."
 msgstr ""
 
-#: templates/builder/three.php:53
+#: templates/builder/three.php:54
 msgid "Drag or use the arrow keys to turn the board, + and − to zoom, and hold Shift while you do either to move it."
 msgstr ""
 
-#: templates/builder/three.php:54
+#: templates/builder/three.php:55
 msgid "Swipe sideways to turn the board, pinch to zoom, and drag with two fingers to move it."
 msgstr ""
 
-#: templates/builder/three.php:58
+#: templates/builder/three.php:59
 msgid "Drag or use the arrow keys to turn the board, and + and − to zoom."
 msgstr ""
 
-#: templates/builder/three.php:59
+#: templates/builder/three.php:60
 msgid "Swipe sideways to turn the board, and pinch to zoom."
 msgstr ""
 
-#: templates/builder/three.php:63
+#: templates/builder/three.php:64
 msgid "Drag or use the arrow keys to turn the board, and hold Shift while you do either to move it."
 msgstr ""
 
-#: templates/builder/three.php:64
+#: templates/builder/three.php:65
 msgid "Swipe sideways to turn the board, and drag with two fingers to move it."
 msgstr ""
 
-#: templates/builder/three.php:68
+#: templates/builder/three.php:69
 msgid "Drag or use the arrow keys to turn the board."
 msgstr ""
 
-#: templates/builder/three.php:69
+#: templates/builder/three.php:70
 msgid "Swipe sideways to turn the board."
 msgstr ""
 
-#: templates/builder/three.php:82
+#: templates/builder/three.php:79
 msgid "Views of the board"
 msgstr ""
 
-#: templates/builder/three.php:83
+#: templates/builder/three.php:80
 msgid "Reset view"
 msgstr ""
 
-#: templates/builder/three.php:102
+#: templates/builder/three.php:90
 msgctxt "skateboard tricks the 3D view plays"
 msgid "Tricks"
 msgstr ""
 
-#: templates/builder/three.php:120
+#: templates/builder/three.php:104
 msgid "Turn, zoom and move"
 msgstr ""
 
-#: templates/builder/three.php:122
+#: templates/builder/three.php:106
 msgid "Turn and zoom"
 msgstr ""
 
-#: templates/builder/three.php:124
+#: templates/builder/three.php:108
 msgid "Turn and move"
 msgstr ""
 
-#: templates/builder/three.php:126
+#: templates/builder/three.php:110
 msgid "Turn the board"
 msgstr ""
 
-#: templates/builder/three.php:133
+#: templates/builder/three.php:117
 msgid "Zoom in"
 msgstr ""
 
-#: templates/builder/three.php:134
+#: templates/builder/three.php:118
 msgid "Zoom out"
 msgstr ""
 
-#: templates/builder/three.php:137
+#: templates/builder/three.php:121
 msgctxt "move the board in the 3D view"
 msgid "Move left"
 msgstr ""
 
-#: templates/builder/three.php:138
+#: templates/builder/three.php:122
 msgctxt "move the board in the 3D view"
 msgid "Move right"
 msgstr ""
 
-#: templates/builder/three.php:139
+#: templates/builder/three.php:123
 msgctxt "move the board in the 3D view"
 msgid "Move up"
 msgstr ""
 
-#: templates/builder/three.php:140
+#: templates/builder/three.php:124
 msgctxt "move the board in the 3D view"
 msgid "Move down"
 msgstr ""
 
-#: templates/builder/three.php:144
+#: templates/builder/three.php:128
 msgid "The 3D view can't be shown here, so the board is drawn flat."
 msgstr ""
 

@@ -12,9 +12,11 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SourceOrder;
+use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use PHPUnit\Framework\Attributes\DataProvider;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -197,6 +199,60 @@ final class SettingsEditorTest extends TestCase {
 		return array_map( static fn( array $problem ): string => $problem['code'] . '@' . $problem['line'] . ' ' . ( $problem['field'] ?? '' ), $this->editor->submit( array(), self::ORDER, $terms + self::TERMS, ',' )->problems );
 	}
 
+	// Module A (D-2112): the graphics' five settings are sent with the terms, saved with them, and each one out of its
+	// range is refused on its field, and nothing is saved.
+	public function test_the_graphics_settings_are_saved_with_the_terms_and_each_one_out_of_range_is_refused(): void {
+		$graphics = new InMemoryGraphics();
+		$editor   = $this->editor->withGraphics( $graphics );
+		$sent     = self::TERMS + array(
+			'graphic_megabytes'      => '20',
+			'graphic_megapixels'     => '40',
+			'graphic_count'          => '8',
+			'graphic_hourly'         => '12',
+			'graphic_unordered_days' => '14',
+		);
+		self::assertTrue( $editor->submit( array(), self::ORDER, $sent, ',' )->saved() );
+		self::assertSame(
+			array(
+				'graphic_megabytes'      => 20,
+				'graphic_megapixels'     => 40,
+				'graphic_count'          => 8,
+				'graphic_hourly'         => 12,
+				'graphic_site_count'     => 200,
+				'graphic_unordered_days' => 14,
+				'graphic_ordered_days'   => 90,
+			),
+			$graphics->settings,
+			'one not sent keeps the stored'
+		);
+
+		$draft = $editor->submit( array(), self::ORDER, array( 'graphic_megabytes' => '51', 'graphic_ordered_days' => '0' ) + $sent, ',' );
+		self::assertFalse( $draft->saved() );
+		self::assertSame(
+			array(
+				array( 'code' => 'graphic_megabytes_invalid', 'field' => 'graphic_megabytes', 'line' => 0 ),
+				array( 'code' => 'graphic_ordered_days_invalid', 'field' => 'graphic_ordered_days', 'line' => 0 ),
+			),
+			$draft->problems
+		);
+		self::assertSame( 20, $graphics->settings['graphic_megabytes'], 'nothing saved' );
+		self::assertSame( 1, $this->settings->saves, 'nor the terms' );
+
+		$this->editor->submit( array(), self::ORDER, array( 'graphic_megabytes' => '51' ) + $sent, ',' );
+		self::assertSame( 2, $this->settings->saves, 'an editor the previous release built takes no graphics\' settings' );
+
+		$editor->submit( array(), self::ORDER, null, ',' );
+		self::assertSame( 20, $graphics->settings['graphic_megabytes'], 'no terms sent, the graphics\' settings stay' );
+	}
+
+	// TEST-1 (D-2140): a form drawn before 1.9.0 sends none of the graphics' settings, and what is stored for them is
+	// left as it is, not written again with its defaults.
+	public function test_terms_sent_with_none_of_the_graphics_settings_leave_them_as_stored(): void {
+		$graphics = new InMemoryGraphics();
+		self::assertTrue( $this->editor->withGraphics( $graphics )->submit( array(), self::ORDER, self::TERMS, ',' )->saved() );
+		self::assertSame( array(), $graphics->settings );
+	}
+
 	public function test_the_terms_are_saved_with_the_mapping_as_the_settings_write_them(): void {
 		$draft = $this->editor->submit( array( self::line( 'pa_width', 'deck_width' ) ), self::ORDER, self::TERMS, ',' );
 		self::assertTrue( $draft->saved() );
@@ -316,6 +372,17 @@ final class SettingsEditorTest extends TestCase {
 	public function test_a_term_that_is_wrong_is_named_and_nothing_is_saved( array $terms, array $problems ): void {
 		self::assertSame( $problems, $this->wrong( $terms ) );
 		self::assertSame( array() === $problems ? 1 : 0, $this->settings->saves );
+	}
+
+	/**
+	 * The 1.9.0 release audit's COH-A8 (D-2336): the least and the most rate the route takes are saved, however
+	 * many digits the most has.
+	 */
+	public function test_the_least_and_the_most_rate_are_saved(): void {
+		foreach ( array( RouteTerms::RATE_MIN, RouteTerms::RATE_MAX ) as $rate ) {
+			self::assertSame( array(), $this->wrong( array( 'rate' => (string) $rate ) ), (string) $rate );
+		}
+		self::assertSame( array( 'rate_invalid@0 rate' ), $this->wrong( array( 'rate' => '0' . RouteTerms::RATE_MAX ) ), 'a digit more than the most has is no rate' );
 	}
 
 	public function test_a_wrong_term_keeps_a_good_mapping_from_saving_and_a_wrong_line_keeps_good_terms(): void {

@@ -43,8 +43,15 @@ final class WheelPacksTest extends IntegrationTestCase {
 				$slots['slots'][ $at ]['sources'] = array( 'categories' => array( self::$category ) );
 			}
 		}
-		KitFactory::kit( 'Wheels', array( Options::META_KIT_SLOTS => $slots ) );
+		self::$kit = KitFactory::kit( 'Wheels', array( Options::META_KIT_SLOTS => $slots ) )->get_id();
 	}
+
+	/**
+	 * The kit whose wheels slot takes the category.
+	 *
+	 * @var int
+	 */
+	private static int $kit = 0;
 
 	private const RED = array( 200, 30, 40 );
 
@@ -109,6 +116,25 @@ final class WheelPacksTest extends IntegrationTestCase {
 			self::assertLessThan( 40, min( $far ), $face['tread'] . ' is near a drawn colour' );
 		}
 		return $treads;
+	}
+
+	// D-2077, D-2193: the kit named must take each listed wheel; with none named, or no kits to ask, D-2010's check
+	// alone; a kit named that is no kit now takes none.
+	public function test_a_named_kit_must_take_each_listed_wheel(): void {
+		$listed = array();
+		foreach ( array( self::RED, self::BLUE, self::GREEN, self::YELLOW ) as $tread ) {
+			$listed[] = self::wheels( self::photo( array( $tread ) ) );
+		}
+		$pack  = self::wheels( 0, array(), array( 'wheels' => $listed, 'mixed' => true ) );
+		$packs = $this->service( WheelPackFaces::class );
+		self::assertCount( 4, $packs->faces( $pack, self::$kit ), 'each a wheel of the kit' );
+		self::assertSame( array(), $packs->faces( $pack, self::$kit + 1000 ), 'a kit that is none takes none' );
+
+		wp_set_object_terms( $listed[2], array(), 'product_cat' );
+		clean_post_cache( $listed[2] );
+		self::assertSame( array(), $packs->faces( $pack, self::$kit ), 'one the kit no longer takes: none from the list' );
+		self::assertCount( 4, $packs->faces( $pack ), 'no kit named: published is enough' );
+		self::assertCount( 4, ( new WpWheelPacks( $this->service( WheelFaces::class ), new PhotoFaces() ) )->faces( $pack, self::$kit ), 'no kits to ask: published is enough' );
 	}
 
 	public function test_the_container_reads_the_packs_with_the_adapter(): void {

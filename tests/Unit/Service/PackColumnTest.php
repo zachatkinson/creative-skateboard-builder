@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 use CreativeBranding\SkateboardBuilder\Service\PackColumn;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartSpecs;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryWheelPacks;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\PackHoldersless;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -80,6 +81,7 @@ final class PackColumnTest extends TestCase {
 		self::assertSame(
 			array(
 				array( 'held', array( 30, 31, 31 ) ),
+				array( 'holders', array( 30, 31, 31 ) ),
 				array( 'skus', array( 23 ) ),
 				array( 'wheelParts', array( 23, 21 ) ),
 				array( 'skus', array( 23, 21, 22, 24 ) ),
@@ -124,12 +126,45 @@ final class PackColumnTest extends TestCase {
 		);
 	}
 
+	// #256 (D-2171): a pack is kept on its product, so a cell on a size's row is refused, naming the product's row by
+	// its SKU, or by `id:` where it has none, and nothing on that row changes.
+	public function test_a_cell_on_a_sizes_row_is_refused_and_names_its_products_row(): void {
+		$this->packs->parents = array(
+			32 => 31,
+			33 => 34,
+		);
+		$page                 = $this->column->page( array( 32, 33, 30 ), array( 'WH-A', 'WH-A', 'WH-A' ) );
+		self::assertContains( array( 'skus', array( 21, 31, 34, 22, 24 ) ), $this->packs->calls, 'the sizes\' products named with the wheels' );
+		self::assertSame(
+			array(
+				null,
+				array(
+					array(
+						'key'  => 'pack_wheels',
+						'code' => 'pack_on_size',
+						'text' => 'PK-2',
+					),
+				),
+				null,
+			),
+			$page->asked( 'WH-A', 32 )
+		);
+		self::assertSame( 'id:34', $page->asked( 'WH-A', 33 )[1][0]['text'], 'a product with no SKU' );
+		self::assertSame( array( null, array(), null ), $page->asked( '', 32 ), 'an empty cell on a size\'s row is no problem' );
+		self::assertSame( array( 21 ), $page->asked( 'WH-A', 30 )[0], 'a product\'s own row is read' );
+		$this->packs->calls = array();
+		$plain              = ( new PackColumn( new PackHoldersless( $this->packs ), $this->parts ) )->page( array( 32 ), array( 'WH-A' ) );
+		self::assertNotContains( 'holders', array_column( $this->packs->calls, 0 ), 'packs that tell no holders, as 1.8.0\'s' );
+		self::assertSame( array( 21 ), $plain->asked( 'WH-A', 32 )[0], 'a size\'s row is read as its own' );
+	}
+
 	// The 1.8.0 release audit's COH-5: `id:` and digits PostId reads; a leading zero or twenty digits names no wheel.
 	public function test_an_id_with_a_leading_zero_or_past_eighteen_digits_names_no_wheel(): void {
 		$page = $this->column->page( array( 31 ), array( 'id:023, id:99999999999999999999' ) );
 		self::assertSame(
 			array(
 				array( 'held', array( 31 ) ),
+				array( 'holders', array( 31 ) ),
 				array( 'skus', array( 21 ) ),
 			),
 			$this->packs->calls,
@@ -180,6 +215,29 @@ final class PackColumnTest extends TestCase {
 			),
 			$this->column->cells( 30, 31, 32, 33, 7 )
 		);
-		self::assertSame( array( 'skus', array( 22, 24, 21 ) ), $this->packs->calls[1] );
+		self::assertSame( array( 'holders', 'held', 'skus' ), array_column( $this->packs->calls, 0 ), 'each asked once' );
+		self::assertSame( array( 'skus', array( 22, 24, 21 ) ), $this->packs->calls[2] );
+	}
+
+	// The 1.9.0 audit's ALL-A2-1: a size kept 1.8.0's pack of its own, which nothing reads since D-2171, and the
+	// export wrote it on the size's row, so the sheet's round trip refused that row whole (`pack_on_size`).
+	public function test_the_export_writes_a_pack_on_its_products_row_alone_and_not_a_sizes_leftover(): void {
+		$this->packs->parents   = array( 32 => 31 );
+		$this->packs->packs[32] = array(
+			'wheels' => array( 24 ),
+			'mixed'  => false,
+		);
+		self::assertSame(
+			array(
+				30 => 'WH-B, id:24',
+				31 => 'WH-A',
+			),
+			$this->column->cells( 30, 31, 32 ),
+			'the size takes its product\'s pack, which is on the product\'s row'
+		);
+		self::assertSame( array( array( 'holders', array( 30, 31, 32 ) ), array( 'held', array( 30, 31 ) ) ), array_slice( $this->packs->calls, 0, 2 ), 'the size\'s own pack is not read' );
+		$this->packs->calls = array();
+		$plain              = new PackColumn( new PackHoldersless( $this->packs ), $this->parts );
+		self::assertSame( 'id:24', $plain->cells( 32 )[32], 'packs that tell no holders, as 1.8.0\'s: a size\'s row is its own' );
 	}
 }

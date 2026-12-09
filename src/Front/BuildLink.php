@@ -17,7 +17,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Look\ChipLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\FormFields;
 use CreativeBranding\SkateboardBuilder\Rest\BuildArguments;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\State;
@@ -131,27 +130,28 @@ final readonly class BuildLink {
 	 */
 	public static function read( mixed $sent ): self {
 		$sent = is_array( $sent ) ? $sent : array();
-		$on   = self::key( $sent['_on'] ?? null );
+		$on   = self::key( $sent[ LinkKeys::ON ] ?? null );
 		$step = self::key( $sent['step'] ?? $on );
 		// A step's filters and Show more are that step's: Next, sent from the same form, leaves them behind.
 		$own = null === $on || $on === $step;
-		$was = self::ids( $sent['_was'] ?? null );
+		$was = self::ids( $sent[ LinkKeys::WAS ] ?? null );
 		return new self(
 			self::ids( $sent ),
 			array() === $was ? null : $was,
 			$step,
 			self::onOff( $sent['assembly'] ?? null ),
 			self::presetOf( $sent['preset'] ?? null ),
-			$own ? self::matching( $sent['_brand'] ?? null, '/\A[a-z0-9_%-]{1,200}\z/' ) : '',
-			$own ? self::matching( $sent['_size'] ?? null, '/\A[a-z0-9._-]{1,32}\z/' ) : '',
-			$own ? self::shownOf( $sent['_shown'] ?? null ) : 0,
-			self::matching( $sent['_replace'] ?? null, UuidPattern::PATTERN ),
+			$own ? self::matching( $sent[ LinkKeys::BRAND ] ?? null, '/\A[a-z0-9_%-]{1,200}\z/' ) : '',
+			// A size's name, as the step names its sizes and the guide a width (COH-B3-3, D-2344).
+			$own ? self::matching( $sent[ LinkKeys::SIZE ] ?? null, '/' . SizeName::PATTERN . '/' ) : '',
+			$own ? self::shownOf( $sent[ LinkKeys::SHOWN ] ?? null ) : 0,
+			self::matching( $sent[ LinkKeys::REPLACE ] ?? null, UuidPattern::PATTERN ),
 			self::left( $sent ),
 			self::shelfOf( $sent, $own ),
 			null !== $step && null === $on,
-			self::matching( $sent['_saved'] ?? null, UuidPattern::PATTERN ),
-			GuideAnswers::read( $sent['_guide'] ?? null ),
-			self::ids( $sent['_undo'] ?? null )
+			self::matching( $sent[ LinkKeys::SAVED ] ?? null, UuidPattern::PATTERN ),
+			GuideAnswers::read( $sent[ LinkKeys::GUIDE ] ?? null ),
+			self::ids( $sent[ LinkKeys::UNDO ] ?? null )
 		);
 	}
 
@@ -201,15 +201,15 @@ final readonly class BuildLink {
 	 * @param bool         $own  Whether the step's own filters were sent with it.
 	 */
 	private static function shelfOf( array $sent, bool $own ): ShelfQuery {
-		$width = self::matching( $sent[ FormFields::WIDTH ] ?? null, '/' . SizeName::PATTERN . '/' );
+		$width = self::matching( $sent[ LinkKeys::WIDTH ] ?? null, '/' . SizeName::PATTERN . '/' );
 		if ( ! $own ) {
 			return new ShelfQuery( $width );
 		}
-		$sort = $sent['_sort'] ?? null;
+		$sort = $sent[ LinkKeys::SORT ] ?? null;
 		return new ShelfQuery(
 			$width,
-			self::chips( $sent['_chips'] ?? null ),
-			self::text( $sent['_q'] ?? null ),
+			self::chips( $sent[ LinkKeys::CHIPS ] ?? null ),
+			self::text( $sent[ LinkKeys::QUERY ] ?? null ),
 			( is_string( $sort ) ? ShelfSort::tryFrom( $sort ) : null )->value ?? ShelfSort::Recommended->value
 		);
 	}
@@ -218,9 +218,9 @@ final readonly class BuildLink {
 	 * Whether the link says nothing: the page with no build in its address.
 	 *
 	 * @since 0.6.0
-	 * @api Nothing of this release calls it, but 1.6.0's classes do (`tests/Fixtures/previous-release/services.json`),
-	 *      and a request that began on 1.6.0 still runs them (D-208, D-1445). It goes when the fixture moves to 1.7.0
-	 *      (C-85).
+	 * @api Nothing of this release calls it, but 1.8.0's classes do (`tests/Fixtures/previous-release/services.json`),
+	 *      and a request that began on 1.8.0 still runs them (D-208, D-1445). It goes when the fixture moves to 1.9.0,
+	 *      in 1.10.0 with 1.9.0's other removals (C-85, D-2110).
 	 */
 	public function isClean(): bool {
 		return array() === $this->picks && null === $this->was && null === $this->step && null === $this->assembly && null === $this->preset
@@ -245,12 +245,12 @@ final readonly class BuildLink {
 		$query = $this->picked( $keys ) + $this->asked( $slots );
 		$was   = self::named( $this->was ?? array(), $keys );
 		if ( array() !== $was ) {
-			$query['_was'] = $was;
+			$query[ LinkKeys::WAS ] = $was;
 		}
 		$query += $this->own();
 		$undo   = self::named( $this->undo, $keys );
 		if ( array() !== $undo ) {
-			$query['_undo'] = $undo;
+			$query[ LinkKeys::UNDO ] = $undo;
 		}
 		return $query;
 	}
@@ -320,16 +320,16 @@ final readonly class BuildLink {
 	 */
 	private function own(): array {
 		$own = array(
-			'_brand'          => $this->brand,
-			'_size'           => $this->size,
-			'_shown'          => $this->shown > 0 ? (string) $this->shown : '',
-			'_replace'        => $this->replace,
-			'_saved'          => $this->saved,
-			FormFields::WIDTH => $this->shelf->width,
-			'_q'              => $this->shelf->query,
-			'_sort'           => ShelfSort::Recommended->value === $this->shelf->sort ? '' : $this->shelf->sort,
-			'_chips'          => $this->shelf->chips,
-			'_guide'          => $this->guide->isEmpty() ? array() : $this->guide->query(),
+			LinkKeys::BRAND   => $this->brand,
+			LinkKeys::SIZE    => $this->size,
+			LinkKeys::SHOWN   => $this->shown > 0 ? (string) $this->shown : '',
+			LinkKeys::REPLACE => $this->replace,
+			LinkKeys::SAVED   => $this->saved,
+			LinkKeys::WIDTH   => $this->shelf->width,
+			LinkKeys::QUERY   => $this->shelf->query,
+			LinkKeys::SORT    => ShelfSort::Recommended->value === $this->shelf->sort ? '' : $this->shelf->sort,
+			LinkKeys::CHIPS   => $this->shelf->chips,
+			LinkKeys::GUIDE   => $this->guide->isEmpty() ? array() : $this->guide->query(),
 		);
 		return array_filter( $own, static fn ( string|array $value ): bool => '' !== $value && array() !== $value );
 	}

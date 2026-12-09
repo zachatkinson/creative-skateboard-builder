@@ -2,9 +2,9 @@
 Contributors: creativebranding, zachatkinson
 Tags: woocommerce, skateboard, product builder, configurator, bundle
 Requires at least: 7.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.5
-Stable tag: 1.8.0
+Stable tag: 1.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,7 +16,7 @@ Creative Skateboard Builder lets a shopper put a complete skateboard together fr
 
 = Features =
 
-This is version 1.8.0.
+This is version 1.9.0.
 
 * **The builder page.** A kit's page is the builder: the board on one side, the steps on the other, and the total at the foot. The Builder block puts it on any other page.
 * **One step a slot.** The shopper goes one step a slot, picks a deck by the width they ride, and sees one card a look with only the parts that fit what they picked.
@@ -32,13 +32,14 @@ This is version 1.8.0.
 * **Parts kept out, from 1.2.0.** A part's Part specs can keep it out of the builder while it stays in the shop.
 * **Compare, from 1.3.0.** Under My builds, a customer can see up to three saved builds side by side at today's prices, with what differs said in words.
 * **Help me choose, from 1.3.0.** At the builder's start, a shopper can answer a shoe size, where they skate and a budget, each optional, and see up to three ready builds from parts in stock that fit, with why.
-* **The 3D view, from 1.4.0.** Where a kit turns it on, the shopper can turn and zoom the build in 3D, and from 1.8.0 move it, drawn to scale from the parts' sizes, and see it from the top, the underside or close to the graphic. Where the browser can't draw it, the board is drawn flat as before.
+* **The 3D view, from 1.4.0.** Where a kit turns it on, the shopper can turn and zoom the build in 3D, and from 1.8.0 move it, drawn to scale from the parts' sizes, and see it from the top, the underside or the side, or close up, looking along the board from beyond the tail. Where the browser can't draw it, the board is drawn flat as before.
 * **The admin, from 1.5.0.** The builder's settings, a kit's Build tab, Part specs, the makers' charts, the specs import and the Catalogue check are drawn as WordPress's own cards and tables: rare settings wait in shut cards, lists are edited in a modal, a change that can't be saved is named on its field, and long tables filter, search and keep each user's view. Where the admin's own script doesn't load, each screen is the server's form, as before.
 * **The board at real size, from 1.6.0.** On an iPhone or iPad, a button in the open 3D view shows the board in the room at its real size, with an Add to cart banner where the build is ready. On Android, in a browser with WebXR such as Chrome, the same button places the board on the floor, where Turn left and Turn right turn it. On a computer, it shows a QR code that opens the build on a phone. A kit can turn it off.
 * **More kit choices, from 1.5.0.** A kit's Build tab can show the board as the 2D picture, in 3D from the start, or both, give each step its own question, decide who chooses assembly, turn off Save build or Link to this build, and choose where the 3D view opens. A shop can list each step's parts in its own menu order.
 * **Order emails, from 1.5.0.** The shop's own new-order email keeps the build's lead time and leaves out the returns notice, which is said to the shopper. A shop can leave the build's picture out of any order email.
 * **Other SEO plugins, from 1.7.0.** A shared build's page is kept out of search results under Rank Math, SEOPress and All in One SEO, as it is under Yoast SEO.
 * **The 3D view's controls, from 1.8.0.** A kit's Build tab turns each trick, zoom, pan and each view button on or off, every one on to start. The 3D view draws the trucks in detail, and the hanger, the bolts and the bearings in the colours their photos show.
+* **Your own graphic, from 1.9.0.** A shopper can upload a JPEG or PNG of their own, kept private to them and the shop's staff, checked and saved again on the server, and deleted on the shop's schedule. It is off until a kit's Build tab turns it on, and a build with one is not added to the cart yet.
 * **Mixed wheel packs, from 1.8.0.** A wheel product sold as a pack of different wheels can list the wheels in it, or read them from its gallery, so the 3D view gives each wheel its own face. The Catalogue check lists a pack it can't.
 
 = Accessibility and languages =
@@ -54,6 +55,8 @@ The plugin needs WooCommerce 11.2 or newer, WordPress 7.0 or newer and PHP 8.5 o
 The 3D view uses three.js 0.187.0 (https://threejs.org), copyright 2010 to 2026 the three.js authors, under the MIT License, which is compatible with the GPL. Its license is in `licenses/three.js.txt`.
 
 The QR code a desktop shows for a phone, from 1.6.0, is drawn by lean-qr 2.7.4 (https://github.com/davidje13/lean-qr), copyright 2021 to 2025 David Evans, under the MIT License. Its license is in `licenses/lean-qr.txt`.
+
+A shopper's own graphic is turned to sRGB, from 1.9.0, through the sRGB-v4 profile of Compact ICC Profiles (https://github.com/saucecontrol/Compact-ICC-Profiles), by Clinton Ingram, dedicated to the public domain under CC0 1.0. It is `data/sRGB-v4.icc`, and its dedication is in `licenses/compact-icc-profiles.txt`.
 
 The admin screens, from 1.5.0, bundle these packages:
 
@@ -93,6 +96,7 @@ Everything the plugin made:
 * Its options and transients
 * Its scheduled actions
 * The resized layer images and composed pictures in `uploads/creative-skateboard-builder/`
+* Shoppers' own graphics: their records, and their files in `uploads/creative-skateboard-builder/graphics/`
 * On a network, the must-use file it wrote
 * What it kept on products, such as each part's specs, layer image and mixed pack, and each kit's settings
 
@@ -132,6 +136,21 @@ Kadence can't pick products by type, so add each new kit the same way, or give y
 Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, CSS custom properties and DOM events are listed with the version each arrived in. From 1.0.0 they follow Semantic Versioning: no minor or patch release removes or renames one, and a deprecation comes first. Until a shop other than the demo runs the plugin, a minor release may still remove or change one; the list and the changelog name each.
 
 == Changelog ==
+
+= 1.9.0 =
+* A shopper can upload a graphic of their own, JPEG or PNG, read back only by them and the shop's staff, and deleted 7 days after upload, or 90 days after the order is completed. It is off by default: a kit's Build tab turns it on, and a deck's Part specs say whether it takes one.
+* On the deck step, an editor places the graphic on the chosen deck, with its cut line, bleed, safe area and truck holes drawn. The shopper moves, scales and turns it by pointer, touch, keys or buttons, or presses Fit, Fill or Reset, and the editor says whether it will print sharp. Without JavaScript the upload is a plain form that fits the graphic to the deck.
+* The placed graphic shows on the deck in the picture and on the board's underside in 3D, on every step.
+* While a graphic is placed, Add to cart says in words that the build can't be ordered yet: printing shoppers' graphics comes in a later release.
+* A saved build keeps its placed graphic, and opening it from My builds puts the graphic back.
+* The shop sets the largest file, the most pixels, how many graphics a shopper keeps, how many one address uploads in an hour, how many the site keeps and how long, at WooCommerce > Settings > Builder.
+* My builds' address can be changed in WooCommerce > Settings > Advanced > Account endpoints.
+* The 3D view's trucks, bushings, wheels, washers and nuts look like the real parts, and the board casts a soft shadow. The Graphic close-up button is now Close up, looking along the board from beyond the tail.
+* The 3D view draws bolts, bearings and hangers close to the colours their photos show, brass bolts gold, and reads a shop's photos again with the update.
+* The Catalogue check names each wheel whose photo gives the 3D view no face, and the 3D view draws that wheel plain in its colour.
+* The 3D view opens again after an error, and no longer stops when the shopper goes back to a wheel it has shown.
+* Fixes from the 1.8.0 review and the 1.9.0 release audit, listed in CHANGELOG.md.
+* For developers: the update checks start from 1.8.0, and the removals 1.8.0 announced for 1.9.0 wait for 1.10.0.
 
 = 1.8.0 =
 * A wheel product sold as a mixed pack can list the wheels in it, up to four in order, or read them from its gallery, on its Part specs tab and in the specs sheet. The Catalogue check lists a pack whose wheels would be drawn with plain faces.
@@ -334,6 +353,9 @@ Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, C
 * Foundation: the plugin skeleton, the two tables, the upgrade steps, uninstall, the update check, the test harness and the CI gates. Nothing a shopper or shop owner sees yet.
 
 == Upgrade Notice ==
+
+= 1.9.0 =
+Update from the updater or by uploading the zip; from 1.8.0 no step is needed. From a release before 1.8.0, deactivate the plugin before updating, then activate it again. Updates are supported from 1.0.0 and later releases.
 
 = 1.8.0 =
 Update from the updater or by uploading the zip; from 1.7.0 no step is needed. From a release before 1.7.0, deactivate the plugin before updating, then activate it again. Updates are supported from 1.0.0 and later releases.

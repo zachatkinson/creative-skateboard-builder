@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Creative Skateboard Builder e2e scene
- * Description: Test fixture, mapped as a must-use plugin by .wp-env.json: with the cookie cbuild_e2e_scene, a builder view with no scene gets the scene contract's fixture (tests/e2e/fixtures/scene.json), with the deck's graphic and a printed grip from the layer images, so the 3D view's browser tests draw the same board on every run. The cookie's value `pinned` answers `cbuild_scene` with the fixture, for the visual tests. The value `faces` is `pinned` with the wheels' faces from a photo (fixtures/layers/wheel-face.jpg, M15), and `cdn` is `pinned` with the deck's graphic on another host: the address in the cookie cbuild_e2e_cdn, or https://cdn.cbuild.test, which the browser test answers (F54). The cookie's value `wheels` gives the fixture other wheels, 4 mm larger, for the test that a part's change swaps that part alone. Never shipped.
+ * Description: Test fixture, mapped as a must-use plugin by .wp-env.json: with the cookie cbuild_e2e_scene, a builder view with no scene gets the scene contract's fixture (tests/e2e/fixtures/scene.json), with the deck's graphic, a printed grip from the layer images and black-shielded bearings, so the 3D view's browser tests draw the same board on every run. The cookie's value `pinned` answers `cbuild_scene` with the fixture, for the visual tests. The value `faces` is `pinned` with the wheels' faces from a photo (fixtures/layers/wheel-face.jpg, M15), and `cdn` is `pinned` with the deck's graphic on another host: the address in the cookie cbuild_e2e_cdn, or https://cdn.cbuild.test, which the browser test answers (F54). The cookie's value `wheels` gives the fixture other wheels, 4 mm larger, for the test that a part's change swaps that part alone. Never shipped.
  *
  * @package CreativeBranding\SkateboardBuilder\Tests
  */
@@ -19,6 +19,12 @@ if ( isset( $_COOKIE['cbuild_e2e_scene'] ) ) {
 		$scene['grip']                      = array(
 			'part'    => 9001,
 			'texture' => $layers . 'grip-sheet-printed.png',
+		);
+		// Black-shielded bearings in the wheels' seats, so the visual tests' pictures hold the shields (D-2136).
+		$scene['bearings'] = array(
+			'part'   => 9002,
+			'color'  => '#1d1e22',
+			'finish' => 'black',
 		);
 		if ( 'faces' === $_COOKIE['cbuild_e2e_scene'] ) {
 			// M15: the wheels' faces from a photo of one wheel, face-on on white, its box as WheelFace reads it.

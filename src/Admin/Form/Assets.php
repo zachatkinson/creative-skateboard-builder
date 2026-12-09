@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * 1.6.0's screens load the admin kit through this class (`BuildTab`, `CheckScreen`, `ImportScreen`, `SettingsHooks`,
  * `SpecTablesScreen` and `PartSpecsPanel` at v1.6.0), and their code may run on this release's classes in the update's
  * request (D-208, D-1450). Each member passes to KitAssets, which holds the code since 1.7.0 (the cohesion review's
- * C-61); 1.7.0's container still lists it, so the class goes in 1.9.0 (D-2015).
+ * C-61); 1.7.0's container still lists it, so the class goes in 1.10.0 (D-2015).
  *
  * @since 1.5.0
  * @deprecated 1.7.0 KitAssets.

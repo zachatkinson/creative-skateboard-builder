@@ -12,12 +12,14 @@ import {
 	ends,
 	face,
 	halfWidth,
+	bearingRaces,
 	bearingRing,
 	halves,
 	mm,
 	photoUv,
 	profile,
 	seated,
+	WHEEL,
 	rise,
 	spot,
 	stations,
@@ -50,8 +52,20 @@ describe( 'ends', () => {
 		expect( tail ).toBeCloseTo( -234.95 - 165.1, 6 );
 	} );
 
-	it( 'centres a deck with no holes', () => {
-		const bare = { ...deck, holes: { ...deck.holes, points: [] } };
+	// COH-13 of the 1.9.0 release audit (D-2295): the deck's middle is the server's, which the editor places from too.
+	it( 'takes the deck’s middle from the scene, and puts the ends half its length either side', () => {
+		const moved = { ...deck, middle: -41911 };
+		const { nose, tail } = ends( moved );
+		expect( nose ).toBeCloseTo( -41.911 + 406.4, 6 );
+		expect( tail ).toBeCloseTo( -41.911 - 406.4, 6 );
+	} );
+
+	it( 'centres a deck with no holes, whose middle is the trucks’ midpoint', () => {
+		const bare = {
+			...deck,
+			middle: 0,
+			holes: { ...deck.holes, points: [] },
+		};
 		const { nose, tail } = ends( bare );
 		expect( nose ).toBeCloseTo( 406.4, 9 );
 		expect( tail ).toBeCloseTo( -406.4, 9 );
@@ -93,6 +107,7 @@ describe( 'halfWidth', () => {
 			...deck,
 			length: 100000,
 			nose: 0,
+			middle: 0,
 			holes: { ...deck.holes, points: [ [ 50000, 0 ] ] },
 		};
 		// The ends are 50 mm apart either way of the middle: the curve is no longer than that.
@@ -282,14 +297,15 @@ describe( 'face', () => {
 			0
 		);
 		expect(
-			reads( 'bottom', 'graphic' ),
-			'the graphic close-up'
-		).toBeGreaterThan( 0 );
-		expect(
 			reads( 'bottom', 'reset' ),
 			'the reset, on a step showing the underside'
 		).toBeGreaterThan( 0 );
 		expect( reads( 'top', 'top' ), 'the top' ).toBeGreaterThan( 0 );
+		// Close up stands a little above the deck since D-2136, beyond the tail: the grip it sees past the kick reads
+		// the right way round too. Its underside shows only on the tail's kick, which this middle point does not reach.
+		expect( reads( 'top', 'graphic' ), 'the close-up' ).toBeGreaterThan(
+			0
+		);
 		expect(
 			reads( 'top', 'reset' ),
 			'the reset, on a step showing the top'
@@ -367,14 +383,19 @@ describe( 'profile', () => {
 			BEARING.radius,
 			-16 + BEARING.depth,
 		] );
-		expect( points[ 2 ] ).toEqual( [ BEARING.radius, -16 ] );
+		// The seat's rim, where the face is dished in by a millimetre.
+		expect( points[ 2 ] ).toEqual( [ BEARING.radius, -16 + WHEEL.dish ] );
 		expect( points.at( -1 ) ).toEqual( points[ 0 ] );
 		expect( points.at( -2 ) ).toEqual( [
 			AXLE_RADIUS,
 			16 - BEARING.depth,
 		] );
-		// The face runs from the seat out to its lip, about half way to the tread.
-		expect( points[ 3 ] ).toEqual( [ 11 + ( 27 - 11 ) * 0.55, -16 ] );
+		// The face runs from the seat out to its lip, a third of the way to the tread, then rounds over its shoulder in
+		// twelve steps to the band.
+		expect( points[ 3 ] ).toEqual( [ 11 + ( 27 - 11 ) * WHEEL.lip, -16 ] );
+		expect( points[ 3 + WHEEL.shoulder ]![ 0 ] ).toBeCloseTo( 27, 9 );
+		expect( points[ 3 + WHEEL.shoulder ]![ 1 ] ).toBeCloseTo( -9, 9 );
+		expect( points[ 2 + WHEEL.shoulder ]![ 0 ] ).toBeLessThan( 27 );
 	} );
 
 	it( 'takes half the width as the band where the scene has none, and keeps the band inside the width', () => {
@@ -461,27 +482,83 @@ describe( 'photoUv', () => {
 	} );
 } );
 
-// L1-8 (D-1860): a bearing fills the outer seat, its face just inside the wheel's.
-describe( 'bearingRing', () => {
-	it( 'is a ring from the axle’s hole to just inside the seat, its face 0.4 mm in', () => {
-		const wheel = scene().wheels!;
-		const { half, seat, depth, hole } = seated( wheel );
-		expect( [ half, seat, depth, hole ] ).toEqual( [ 16, 11, 7, 4 ] );
-		const front = -half + 0.4;
-		expect( bearingRing( wheel ) ).toEqual( [
-			[ seat * 0.96, front ],
-			[ seat * 0.96, -half + depth ],
-			[ hole, -half + depth ],
-			[ hole, front ],
-			[ seat * 0.96, front ],
-		] );
+// L1-8 (D-1860, D-2121): a bearing fills the outer seat, its races' faces just inside the wheel's dished face and
+// its shield set in between them.
+describe( 'a bearing', () => {
+	it( 'has its seat, its hole and the face’s dish from the wheel', () => {
+		expect( seated( scene().wheels! ) ).toEqual( {
+			half: 16,
+			seat: 11,
+			depth: 7,
+			hole: 4,
+			dish: 1,
+		} );
+		// A shallow seat dishes the face by a quarter of its depth at most.
+		expect(
+			seated( { ...scene().wheels!, width: 3000 } ).dish
+		).toBeCloseTo( 0.3, 9 );
 	} );
 
-	it( 'sets its face in by a quarter of a shallow seat', () => {
-		const wheel = { ...scene().wheels!, width: 3000 };
-		const { half, depth } = seated( wheel );
-		expect( depth ).toBeCloseTo( 1.2, 9 );
-		expect( bearingRing( wheel )[ 0 ]![ 1 ] ).toBeCloseTo( -half + 0.3, 9 );
+	it( 'is races from the axle’s hole to just inside the seat, cut away between them for the shield', () => {
+		const wheel = scene().wheels!;
+		const front = -16 + 1 + 1.5;
+		const outer = 11 * 0.96;
+		const across = outer - 4;
+		const inner = 4 + across * 0.3;
+		const rim = outer - across * 0.18;
+		const shield = front + 0.6;
+		const races = bearingRaces( wheel );
+		const expected = [
+			[ outer, front ],
+			[ outer, -16 + 7 ],
+			[ 4, -16 + 7 ],
+			[ 4, front ],
+			[ inner, front ],
+			[ inner, shield ],
+			[ rim, shield ],
+			[ rim, front ],
+			[ outer, front ],
+		];
+		races.forEach( ( [ r, y ], at ) => {
+			expect( r ).toBeCloseTo( expected[ at ]![ 0 ]!, 9 );
+			expect( y ).toBeCloseTo( expected[ at ]![ 1 ]!, 9 );
+		} );
+		const ring = bearingRing( wheel );
+		const shown = ( front + shield ) / 2;
+		[
+			[ rim, shown ],
+			[ rim, shield ],
+			[ inner, shield ],
+			[ inner, shown ],
+			[ rim, shown ],
+		].forEach( ( [ r, y ], at ) => {
+			expect( ring[ at ]![ 0 ] ).toBeCloseTo( r!, 9 );
+			expect( ring[ at ]![ 1 ] ).toBeCloseTo( y!, 9 );
+		} );
+	} );
+
+	it( 'winds both counter-clockwise, so their faces look out', () => {
+		const wheel = scene().wheels!;
+		const area = ( points: [ number, number ][] ) =>
+			points.reduce( ( sum, [ r, y ], at ) => {
+				const [ r2, y2 ] = points[ ( at + 1 ) % points.length ]!;
+				return sum + r * y2 - r2 * y;
+			}, 0 );
+		expect( area( bearingRaces( wheel ) ) ).toBeGreaterThan( 0 );
+		expect( area( bearingRing( wheel ) ) ).toBeGreaterThan( 0 );
+	} );
+
+	it( 'sets its faces in by a quarter of a shallow seat', () => {
+		const wheel = { ...scene().wheels!, width: 2000 };
+		const { half, depth, dish } = seated( wheel );
+		expect( depth ).toBeCloseTo( 0.8, 9 );
+		expect( dish ).toBeCloseTo( 0.2, 9 );
+		const front = -half + dish + 0.2;
+		expect( bearingRaces( wheel )[ 0 ]![ 1 ] ).toBeCloseTo( front, 9 );
+		expect( bearingRaces( wheel )[ 5 ]![ 1 ] ).toBeCloseTo(
+			front + ( depth - dish ) / 4,
+			9
+		);
 	} );
 } );
 

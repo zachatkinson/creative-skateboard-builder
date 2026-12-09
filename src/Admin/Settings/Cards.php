@@ -9,14 +9,16 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * The tab's four cards, each described once: its title, what the page says under it, and the terms it holds in their
- * order. The page's sections and the admin kit's cards are both drawn from it (the 1.6.0 cohesion review's §1.3,
- * D-1181).
+ * The tab's five cards (the graphics' since 1.9.0, D-2396), each described once: its title, what the page says under
+ * it, and the terms it holds in their order. The page's sections and the admin kit's cards are both drawn from it (the
+ * 1.6.0 cohesion review's §1.3, D-1181).
  *
  * @since 1.7.0
  */
@@ -50,6 +52,7 @@ final class Cards {
 	 */
 	public const REQUESTS = 'requests';
 
+
 	/**
 	 * Each card, by its key, in the order the tab draws them.
 	 *
@@ -59,22 +62,27 @@ final class Cards {
 	 */
 	public static function all(): array {
 		return array(
-			self::SPECS    => array(
+			self::SPECS             => array(
 				'title' => __( 'Where specs come from', 'creative-skateboard-builder' ),
 				'desc'  => __( 'Where the builder reads each part\'s specs. Saving a change here reads every part again, in the background.', 'creative-skateboard-builder' ),
 				'terms' => array(),
 			),
-			self::PRICING  => array(
+			self::PRICING           => array(
 				'title' => __( 'Builds', 'creative-skateboard-builder' ),
 				'desc'  => __( 'What every build is sold on, and the order each step lists its parts in.', 'creative-skateboard-builder' ),
 				'terms' => array( 'discount', 'coupons', 'recommended' ),
 			),
-			self::KITS     => array(
+			self::KITS              => array(
 				'title' => __( 'New kits', 'creative-skateboard-builder' ),
 				'desc'  => __( 'What the assembly settings of a new kit start from. A kit that is already set up keeps its own.', 'creative-skateboard-builder' ),
 				'terms' => array( 'default_on', 'fee', 'lead_time', 'returns_notice' ),
 			),
-			self::REQUESTS => array(
+			GraphicTermFields::CARD => array(
+				'title' => __( 'Shoppers\' own graphics', 'creative-skateboard-builder' ),
+				'desc'  => __( 'How big a graphic a shopper may upload, how many one shopper keeps, and how long each is kept. Only a kit whose Your own graphic switch is on offers an upload, on a deck that takes one. A build that holds a shopper\'s graphic can\'t be added to the cart yet.', 'creative-skateboard-builder' ),
+				'terms' => array_keys( GraphicSettings::RANGES ),
+			),
+			self::REQUESTS          => array(
 				'title' => __( 'Advanced: visitor requests', 'creative-skateboard-builder' ),
 				'desc'  => __( 'The builder asks the shop for prices and stock as a visitor picks parts. The limit keeps one address from asking too often. The address is never stored: a scrambled form of it is kept for the minute it is counted in.', 'creative-skateboard-builder' ),
 				'terms' => array( 'rate', 'header' ),

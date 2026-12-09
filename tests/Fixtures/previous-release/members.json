@@ -225,11 +225,43 @@
             "rank"
         ]
     },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\PartPhoto": {
+        "constants": [],
+        "methods": [
+            "of",
+            "ofeach"
+        ]
+    },
     "CreativeBranding\\SkateboardBuilder\\Adapter\\PartPosts": {
         "constants": [],
         "methods": [
             "of",
             "stamp"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\PhotoFaces": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "of"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\PhotoGrid": {
+        "constants": [],
+        "methods": [
+            "grid",
+            "path",
+            "size"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\PhotoReading": {
+        "constants": [
+            "MISSING"
+        ],
+        "methods": [
+            "__construct",
+            "prime",
+            "read"
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Adapter\\PictureRaster": {
@@ -280,6 +312,12 @@
             "parentsof"
         ]
     },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\PublishedParts": {
+        "constants": [],
+        "methods": [
+            "of"
+        ]
+    },
     "CreativeBranding\\SkateboardBuilder\\Adapter\\RequestUploads": {
         "constants": [],
         "methods": [
@@ -324,6 +362,12 @@
             "of"
         ]
     },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\WooBushingColours": {
+        "constants": [],
+        "methods": [
+            "of"
+        ]
+    },
     "CreativeBranding\\SkateboardBuilder\\Adapter\\WooCart": {
         "constants": [],
         "methods": [
@@ -358,6 +402,19 @@
             "write"
         ]
     },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\WooKitOffers": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "candidates",
+            "drop",
+            "offered",
+            "parts",
+            "picked",
+            "says",
+            "together"
+        ]
+    },
     "CreativeBranding\\SkateboardBuilder\\Adapter\\WooKitReading": {
         "constants": [],
         "methods": [
@@ -373,7 +430,6 @@
             "__construct",
             "all",
             "candidates",
-            "decimals",
             "forget",
             "found",
             "ids",
@@ -521,6 +577,19 @@
             "holds"
         ]
     },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\WooWheelPacks": {
+        "constants": [
+            "BY_ID"
+        ],
+        "methods": [
+            "__construct",
+            "all",
+            "held",
+            "skus",
+            "wheelparts",
+            "write"
+        ]
+    },
     "CreativeBranding\\SkateboardBuilder\\Adapter\\WpBuilderPosts": {
         "constants": [],
         "methods": [
@@ -578,6 +647,14 @@
             "sources"
         ]
     },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\WpPartColours": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "of",
+            "prime"
+        ]
+    },
     "CreativeBranding\\SkateboardBuilder\\Adapter\\WpPictureFiles": {
         "constants": [
             "DRAW_FAILED",
@@ -625,6 +702,13 @@
         "methods": [
             "__construct",
             "of"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\WpWheelPacks": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "faces"
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab": {
@@ -880,6 +964,18 @@
             "label"
         ]
     },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\ThreeCard": {
+        "constants": [
+            "GROUP"
+        ],
+        "methods": [
+            "__construct",
+            "form",
+            "group",
+            "ids",
+            "label"
+        ]
+    },
     "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\WheelGuideCard": {
         "constants": [
             "FIRST"
@@ -1041,6 +1137,22 @@
             "prime"
         ]
     },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\Check\\PackList": {
+        "constants": [
+            "NAME"
+        ],
+        "methods": []
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\Check\\RunResult": {
+        "constants": [
+            "FIXES",
+            "NOTES",
+            "NOTHING"
+        ],
+        "methods": [
+            "of"
+        ]
+    },
     "CreativeBranding\\SkateboardBuilder\\Admin\\Form\\Assets": {
         "constants": [
             "SCRIPT",
@@ -1084,7 +1196,6 @@
         "constants": [
             "CONTROLS",
             "HELP_LIMIT",
-            "ROWS_LIMIT",
             "TYPES"
         ],
         "methods": [
@@ -1250,10 +1361,8 @@
         ],
         "methods": [
             "beyond",
-            "close",
             "empty",
             "filtered",
-            "footnote",
             "kept",
             "linked",
             "listed",
@@ -1384,6 +1493,12 @@
             "value"
         ]
     },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\PackWords": {
+        "constants": [],
+        "methods": [
+            "problem"
+        ]
+    },
     "CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecsHooks": {
         "constants": [],
         "methods": [
@@ -1414,7 +1529,8 @@
             "styles",
             "tab",
             "variation",
-            "withimages"
+            "withimages",
+            "withpacks"
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\Assets": {
@@ -1501,6 +1617,24 @@
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\LayerSave": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "store"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\PackForm": {
+        "constants": [
+            "MARKER",
+            "MIXED",
+            "WHEELS"
+        ],
+        "methods": [
+            "fields",
+            "form"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\PackSave": {
         "constants": [],
         "methods": [
             "__construct",
@@ -1874,6 +2008,21 @@
             "types"
         ]
     },
+    "CreativeBranding\\SkateboardBuilder\\Cart\\HeldRefusal": {
+        "constants": [],
+        "methods": [
+            "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Cart\\HeldSentences": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "forget",
+            "refusal",
+            "said"
+        ]
+    },
     "CreativeBranding\\SkateboardBuilder\\Cart\\ItemData": {
         "constants": [],
         "methods": [
@@ -1901,6 +2050,14 @@
             "restored",
             "update",
             "validate"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Cart\\LinePicture": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "html",
+            "images"
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Cart\\LineRoles": {
@@ -1949,9 +2106,7 @@
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Cart\\ShowHooks": {
-        "constants": [
-            "HANDLE"
-        ],
+        "constants": [],
         "methods": [
             "__construct",
             "classic",
@@ -1973,6 +2128,15 @@
             "styles",
             "widget",
             "withaddress"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Cart\\StoreHeldHooks": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "check",
+            "fresh",
+            "register"
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Cart\\ThumbnailHooks": {
@@ -2192,7 +2356,6 @@
         "constants": [],
         "methods": [
             "__construct",
-            "affordable",
             "choose",
             "width"
         ]
@@ -2304,7 +2467,6 @@
             "ON_KIT",
             "ON_PARTS",
             "ORDER",
-            "ORDERS",
             "PROXY",
             "RATE",
             "RATE_DEFAULT",
@@ -2436,20 +2598,14 @@
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\KitLayout": {
-        "constants": [
-            "MOTIONS",
-            "SEARCHES",
-            "SIDES",
-            "SIZES"
-        ],
+        "constants": [],
         "methods": [
             "fromdocument"
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\KitSettings": {
         "constants": [
-            "MAX_QUESTION",
-            "OPENS"
+            "MAX_QUESTION"
         ],
         "methods": [
             "fromdocument",
@@ -2676,6 +2832,21 @@
             "encode"
         ]
     },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\ViewControls": {
+        "constants": [
+            "PAN",
+            "TRICKS",
+            "VIEWS",
+            "ZOOM"
+        ],
+        "methods": [
+            "fromfields",
+            "of",
+            "opens",
+            "tricks",
+            "views"
+        ]
+    },
     "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\ViewOpens": {
         "constants": [
             "Build",
@@ -2762,14 +2933,11 @@
         ],
         "methods": [
             "__construct",
-            "named",
             "of"
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Domain\\Look\\ShelfAsk": {
-        "constants": [
-            "SORTS"
-        ],
+        "constants": [],
         "methods": [
             "__construct"
         ]
@@ -3323,6 +3491,59 @@
             "tryfrom"
         ]
     },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Scene\\Bushings": {
+        "constants": [],
+        "methods": [
+            "color",
+            "of"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Scene\\Finish": {
+        "constants": [
+            "Black",
+            "Colour",
+            "Gold",
+            "Raw"
+        ],
+        "methods": [
+            "cases",
+            "from",
+            "tryfrom"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Scene\\GridSplit": {
+        "constants": [
+            "CELL"
+        ],
+        "methods": [
+            "faces",
+            "grid"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Scene\\Ground": {
+        "constants": [],
+        "methods": [
+            "of"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Scene\\PackFaces": {
+        "constants": [
+            "WHEELS"
+        ],
+        "methods": [
+            "of"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Scene\\PartColour": {
+        "constants": [
+            "BLACK",
+            "GOLD",
+            "RAW"
+        ],
+        "methods": [
+            "read"
+        ]
+    },
     "CreativeBranding\\SkateboardBuilder\\Domain\\Scene\\Scene": {
         "constants": [],
         "methods": [
@@ -3356,6 +3577,28 @@
         "methods": [
             "read",
             "toarray"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Spec\\BushingColour": {
+        "constants": [
+            "Black",
+            "Blue",
+            "Green",
+            "Grey",
+            "KEY",
+            "Orange",
+            "Pink",
+            "Purple",
+            "Red",
+            "White",
+            "Yellow"
+        ],
+        "methods": [
+            "cases",
+            "from",
+            "of",
+            "read",
+            "tryfrom"
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Domain\\Spec\\Disagreement": {
@@ -3429,6 +3672,12 @@
         "methods": [
             "of",
             "rows"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Spec\\SheetSize": {
+        "constants": [],
+        "methods": [
+            "readings"
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Domain\\Spec\\SourceOrder": {
@@ -3639,7 +3888,6 @@
             "__construct",
             "card",
             "render",
-            "requested",
             "sent",
             "title",
             "withsaved"
@@ -3663,10 +3911,7 @@
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Front\\BuilderView": {
-        "constants": [
-            "REVIEW_FORM",
-            "STEP_FORM"
-        ],
+        "constants": [],
         "methods": [
             "atstart",
             "changedwords",
@@ -4094,7 +4339,6 @@
             "RENAME",
             "RESTORE",
             "SAVE",
-            "UNDO_MINUTES",
             "UUID"
         ],
         "methods": [
@@ -4120,7 +4364,10 @@
         "methods": [
             "__construct",
             "of",
-            "withfaces"
+            "withbushings",
+            "withcolours",
+            "withfaces",
+            "withpacks"
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Front\\SceneView\\SceneContract": {
@@ -4221,7 +4468,6 @@
             "of",
             "reopened",
             "size",
-            "sizename",
             "text",
             "withartwork",
             "withphases",
@@ -4855,6 +5101,15 @@
             "platesource"
         ]
     },
+    "CreativeBranding\\SkateboardBuilder\\Install\\Migrations\\SpecColumnsMigration": {
+        "constants": [
+            "COLUMNS"
+        ],
+        "methods": [
+            "key",
+            "run"
+        ]
+    },
     "CreativeBranding\\SkateboardBuilder\\Install\\Migrations\\SpecSourcesMigration": {
         "constants": [],
         "methods": [
@@ -4904,6 +5159,12 @@
         "methods": [
             "all",
             "clear"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Install\\RetiredColumns": {
+        "constants": [],
+        "methods": [
+            "drop"
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Install\\Schema": {
@@ -4989,6 +5250,14 @@
         "methods": [
             "__construct",
             "under"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Order\\ItemRole": {
+        "constants": [],
+        "methods": [
+            "kit",
+            "of",
+            "part"
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Order\\KitByHand": {
@@ -5145,7 +5414,6 @@
             "refund",
             "spec",
             "steps",
-            "ticketspecs",
             "title"
         ]
     },
@@ -5170,6 +5438,12 @@
             "iskit",
             "ispage",
             "pages"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\BushingColours": {
+        "constants": [],
+        "methods": [
+            "of"
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Port\\Cart": {
@@ -5273,12 +5547,21 @@
             "write"
         ]
     },
+    "CreativeBranding\\SkateboardBuilder\\Port\\KitOffers": {
+        "constants": [],
+        "methods": [
+            "candidates",
+            "offered",
+            "parts",
+            "picked",
+            "together"
+        ]
+    },
     "CreativeBranding\\SkateboardBuilder\\Port\\Kits": {
         "constants": [],
         "methods": [
             "all",
             "candidates",
-            "decimals",
             "forget",
             "ids",
             "ispublic",
@@ -5372,6 +5655,13 @@
             "page",
             "partsof",
             "reads"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\PartColours": {
+        "constants": [],
+        "methods": [
+            "of",
+            "prime"
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Port\\PartFact": {
@@ -5683,6 +5973,24 @@
             "of"
         ]
     },
+    "CreativeBranding\\SkateboardBuilder\\Port\\WheelPackFaces": {
+        "constants": [],
+        "methods": [
+            "faces"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Port\\WheelPacks": {
+        "constants": [
+            "BY_ID"
+        ],
+        "methods": [
+            "all",
+            "held",
+            "skus",
+            "wheelparts",
+            "write"
+        ]
+    },
     "CreativeBranding\\SkateboardBuilder\\Privacy\\PrivacyHooks": {
         "constants": [
             "ID"
@@ -5981,7 +6289,8 @@
             "withkeptout",
             "withlayers",
             "withlooks",
-            "withoutlooks"
+            "withoutlooks",
+            "withpacks"
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Service\\CheckFinding": {
@@ -6152,6 +6461,7 @@
             "termchanged",
             "updated",
             "withcache",
+            "withphotos",
             "withrenditions"
         ]
     },
@@ -6162,27 +6472,7 @@
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Service\\KitEditor": {
-        "constants": [
-            "ASSEMBLY",
-            "BLOCKED",
-            "BUILDER_PAGE",
-            "GUIDE_SHOE_TWICE",
-            "GUIDE_WIDTH",
-            "KINDS",
-            "LAYOUT",
-            "LEAD_DAYS_FORM",
-            "LEAD_DAYS_RANGE",
-            "LEAVE_PRESETS",
-            "NOT_IN_SLOT",
-            "NO_SLOTS",
-            "PICTURE",
-            "PRESETS",
-            "RULES",
-            "SETTINGS",
-            "SLOTS",
-            "WHEELBASE_RANGE",
-            "WHEEL_SIZE"
-        ],
+        "constants": [],
         "methods": [
             "__construct",
             "draft",
@@ -6431,6 +6721,43 @@
         "constants": [],
         "methods": [
             "__construct"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\PackColumn": {
+        "constants": [
+            "NAME"
+        ],
+        "methods": [
+            "__construct",
+            "asked",
+            "cells",
+            "page"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\PackFaces": {
+        "constants": [
+            "FALLS_BACK"
+        ],
+        "methods": [
+            "findings"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\PackWheels": {
+        "constants": [
+            "ITSELF",
+            "MOST",
+            "NOT_WHEEL",
+            "TOO_MANY"
+        ],
+        "methods": [
+            "kept"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Service\\PartPhotos": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "warm"
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Service\\PartRenditions": {
@@ -6698,7 +7025,8 @@
             "header",
             "page",
             "text",
-            "withlayers"
+            "withlayers",
+            "withpacks"
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Service\\SpecImport": {
@@ -6736,7 +7064,8 @@
             "runnow",
             "state",
             "summary",
-            "withlayers"
+            "withlayers",
+            "withpacks"
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Service\\SpecIndexer": {
@@ -7064,12 +7393,41 @@
             "sitetransients"
         ]
     },
+    "CreativeBranding\\SkateboardBuilder\\Support\\PackMeta": {
+        "constants": [
+            "KEY",
+            "MOST"
+        ],
+        "methods": [
+            "holds",
+            "put",
+            "read"
+        ]
+    },
     "CreativeBranding\\SkateboardBuilder\\Support\\PartRank": {
         "constants": [
             "PATTERN"
         ],
         "methods": [
             "own"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Support\\PartSettings": {
+        "constants": [],
+        "methods": [
+            "layer",
+            "notoffered",
+            "rank"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Support\\PhotoReadings": {
+        "constants": [
+            "PACK_SPLIT",
+            "PART_COLOUR",
+            "WHEEL_FACE"
+        ],
+        "methods": [
+            "all"
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Support\\PlainText": {
@@ -7081,6 +7439,12 @@
     "CreativeBranding\\SkateboardBuilder\\Support\\PluginException": {
         "constants": [],
         "methods": []
+    },
+    "CreativeBranding\\SkateboardBuilder\\Support\\PublicPost": {
+        "constants": [],
+        "methods": [
+            "is"
+        ]
     },
     "CreativeBranding\\SkateboardBuilder\\Support\\Requirements": {
         "constants": [
@@ -7161,7 +7525,6 @@
             "CLASS_AR_OVERLAY",
             "CLASS_AR_QR",
             "CLASS_ASSEMBLY",
-            "CLASS_BAR_PHOTO",
             "CLASS_CARD",
             "CLASS_CARDS_COMPACT",
             "CLASS_CARD_CONTROL",
@@ -7323,6 +7686,126 @@
         "constants": [],
         "methods": [
             "of"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Words\\AssemblyWords": {
+        "constants": [],
+        "methods": [
+            "said"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Words\\BushingWords": {
+        "constants": [],
+        "methods": [
+            "colours",
+            "name"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Words\\CardWords": {
+        "constants": [],
+        "methods": [
+            "also",
+            "only",
+            "pickedfor",
+            "rating",
+            "score"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Words\\FindingWords": {
+        "constants": [],
+        "methods": [
+            "finding",
+            "hidden",
+            "riserlead",
+            "short"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Words\\GuideWords": {
+        "constants": [],
+        "methods": [
+            "style",
+            "tier",
+            "tierline",
+            "wheelsfor"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Words\\LineWords": {
+        "constants": [],
+        "methods": [
+            "assembly",
+            "assemblyline",
+            "assemblytext",
+            "named"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Words\\ListWords": {
+        "constants": [],
+        "methods": [
+            "either",
+            "joined",
+            "sentences",
+            "sentencesof"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Words\\MeasureWords": {
+        "constants": [],
+        "methods": [
+            "measure",
+            "span"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Words\\NameWords": {
+        "constants": [],
+        "methods": [
+            "boxed",
+            "branded",
+            "built",
+            "complete",
+            "insentence",
+            "parts"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Words\\OwnerWords": {
+        "constants": [],
+        "methods": [
+            "label",
+            "preset",
+            "text"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Words\\PriceWords": {
+        "constants": [],
+        "methods": [
+            "change",
+            "delta"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Words\\RangeWords": {
+        "constants": [],
+        "methods": [
+            "of"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Words\\RefusalWords": {
+        "constants": [],
+        "methods": [
+            "named",
+            "problem",
+            "refusal"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Words\\SpecWords": {
+        "constants": [],
+        "methods": [
+            "choice",
+            "spec"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Words\\SwapWords": {
+        "constants": [],
+        "methods": [
+            "swap",
+            "swapped"
         ]
     }
 }

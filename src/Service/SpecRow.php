@@ -81,7 +81,7 @@ final class SpecRow {
 		$table    = $now['table'];
 		$problems = array();
 		if ( null !== $chart && '' !== $chart ) {
-			$found = array_keys( array_filter( $charts, static fn( array $one ): bool => $one['name'] === $chart ) );
+			$found = array_keys( array_filter( $charts, static fn( array $one ): bool => ChartNames::same( $one['name'], $chart ) ) );
 			$table = 1 === count( $found ) ? $found[0] : $now['table'];
 			if ( 1 !== count( $found ) ) {
 				$problems[] = self::problem( SpecSheet::TABLE, array() === $found ? SpecImport::TABLE_UNKNOWN : SpecImport::TABLE_TWICE, $chart );

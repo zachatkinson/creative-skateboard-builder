@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Port\ShopperSession;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\UndoStore;
+use CreativeBranding\SkateboardBuilder\Support\MyBuildsAddress;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\Inline;
 
@@ -187,6 +188,10 @@ final class SavedBuildHooks implements Hookable {
 		// After WooCommerce has added its endpoints, on `init` (includes/class-wc-query.php:30).
 		add_action( 'init', array( $this, 'rewrite' ), 99 );
 		add_action( 'wp_enqueue_scripts', array( $this, 'styles' ), 20 );
+		// The address's field in WooCommerce's Account endpoints, and its save (#208, D-2192).
+		foreach ( MyBuildsField::filters() as $hook => $callback ) {
+			add_filter( $hook, $callback );
+		}
 		// Signing in to save a build comes back to it on WooCommerce's form, whose own `redirect` field carries the
 		// request's redirect_to (WooCommerce 11.2.0 and later; D-1702, D-1825, D-2007).
 	}
@@ -201,7 +206,8 @@ final class SavedBuildHooks implements Hookable {
 	 */
 	public function vars( mixed $vars ): mixed {
 		if ( is_array( $vars ) ) {
-			$vars[ self::ENDPOINT ] = self::ENDPOINT;
+			// The key stays `my-builds`, so the hooks named by it stay; the address is the shop's (#208, D-2192).
+			$vars[ self::ENDPOINT ] = MyBuildsAddress::slug();
 		}
 		return $vars;
 	}
@@ -292,10 +298,11 @@ final class SavedBuildHooks implements Hookable {
 	 * @since 0.8.0
 	 */
 	public function rewrite(): void {
-		if ( self::ENDPOINT !== get_option( Options::ENDPOINTS ) ) {
+		$slug = MyBuildsAddress::slug();
+		if ( get_option( Options::ENDPOINTS ) !== $slug ) {
 			// phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.flush_rewrite_rules_flush_rewrite_rules -- Once per change of the plugin's endpoints, as WooCommerce does after its own (includes/class-wc-install.php), never on every request.
 			flush_rewrite_rules( false );
-			update_option( Options::ENDPOINTS, self::ENDPOINT, true );
+			update_option( Options::ENDPOINTS, $slug, true );
 		}
 	}
 

@@ -46,6 +46,10 @@ final class ExpressHooks implements Hookable {
 		// is_product_supported() and supported_product_types().
 		add_filter( 'wcpay_payment_request_is_product_supported', array( $this, 'supported' ), 10, 2 );
 		add_filter( 'wcpay_payment_request_supported_types', array( $this, 'types' ), 999, 1 );
+		// PayPal Payments 4.2.2, modules/ppcp-wc-gateway/src/Helper/ProductPaymentSupportTrait.php:33: no buttons, and no
+		// Pay Later message, on a kit's page (D-164). It offers them whenever the type is not external or grouped and the
+		// product is in stock; from 1.9.0 it is refused here with the others (COH-B-9, D-2337), not in KitHooks.
+		add_filter( 'woocommerce_paypal_payments_product_supports_payment_request_button', array( $this, 'supported' ), 10, 2 );
 	}
 
 	/**
@@ -61,7 +65,7 @@ final class ExpressHooks implements Hookable {
 	}
 
 	/**
-	 * WooPayments asks whether its buttons take a product: a kit, no.
+	 * WooPayments and PayPal Payments ask whether their buttons take a product: a kit, no.
 	 *
 	 * @since 0.5.0
 	 *

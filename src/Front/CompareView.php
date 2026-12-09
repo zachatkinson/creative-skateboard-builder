@@ -12,7 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangedWords;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\Amounts;
-use CreativeBranding\SkateboardBuilder\Words\OwnerWords;
+use CreativeBranding\SkateboardBuilder\Front\StateAnswer\SlotLabels;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Money;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
@@ -186,8 +186,8 @@ final class CompareView {
 	 * A row a slot any build holds, in the order the builds first name them: each build's part in it, its price and
 	 * the notes for what changed, and whether the parts differ.
 	 *
-	 * @param list<array{uuid: string, name: string, open: string|null, labels: array<string, string>, parts: array<string, int>, lines: array<string, int>, notes: array<string, list<string>>, total: int|null, totals: list<string>, assembly: bool|null, fee: int}> $columns  The builds' columns.
-	 * @param Amounts                                                                                                                                                                                                                                                   $amounts  Writes an amount as the shop does.
+	 * @param list<array{uuid: string, name: string, open: string|null, labels: array<string, string>, parts: array<string, int>, lines: array<string, int>, notes: array<string, list<string>>, total: int|null, totals: list<string>, assembly: array{0: bool, 1: int}|null}> $columns  The builds' columns.
+	 * @param Amounts                                                                                                                                                                                                                                                           $amounts  Writes an amount as the shop does.
 	 * @return list<array{label: string, differs: bool, cells: list<array{name: string, price: string, notes: list<string>}>}>
 	 */
 	private function rows( array $columns, Amounts $amounts ): array {
@@ -213,7 +213,7 @@ final class CompareView {
 			}
 			$rows[] = array(
 				'label'   => $label,
-				'differs' => count( array_unique( array_map( 'strval', $shown ) ) ) > 1,
+				'differs' => count( array_unique( $shown ) ) > 1,
 				'cells'   => $cells,
 			);
 		}
@@ -223,14 +223,15 @@ final class CompareView {
 	/**
 	 * Each build's total with its notes, and the gap to the lowest in words.
 	 *
-	 * @param list<array{uuid: string, name: string, open: string|null, labels: array<string, string>, parts: array<string, int>, lines: array<string, int>, notes: array<string, list<string>>, total: int|null, totals: list<string>, assembly: bool|null, fee: int}> $columns  The builds' columns.
-	 * @param Amounts                                                                                                                                                                                                                                                   $amounts  Writes an amount as the shop does.
+	 * @param list<array{uuid: string, name: string, open: string|null, labels: array<string, string>, parts: array<string, int>, lines: array<string, int>, notes: array<string, list<string>>, total: int|null, totals: list<string>, assembly: array{0: bool, 1: int}|null}> $columns  The builds' columns.
+	 * @param Amounts                                                                                                                                                                                                                                                           $amounts  Writes an amount as the shop does.
 	 * @return array{0: list<array{total: string, notes: list<string>}>, 1: list<array{text: string, lowest: bool}>}
 	 */
 	private function totals( array $columns, Amounts $amounts ): array {
-		$ready  = array_filter( array_map( static fn( array $column ): ?int => $column['total'], $columns ), static fn( ?int $total ): bool => null !== $total );
-		$lowest = array() === $ready ? 0 : min( $ready );
-		$same   = count( $ready ) > 1 && max( $ready ) === $lowest;
+		$ready = array_filter( array_map( static fn( array $column ): ?int => $column['total'], $columns ), static fn( ?int $total ): bool => null !== $total );
+		// The bounds stand in where no build has a total: then no gap is read (D-2140).
+		$lowest = min( array( PHP_INT_MAX, ...$ready ) );
+		$same   = max( array( PHP_INT_MIN, ...$ready ) ) === $lowest;
 		$totals = array();
 		$gaps   = array();
 		foreach ( $columns as $column ) {
@@ -265,23 +266,26 @@ final class CompareView {
 	/**
 	 * The assembly row: each build's fee, free, or not assembled.
 	 *
-	 * @param list<array{assembly: bool|null, fee: int}> $columns The builds' columns.
-	 * @param Amounts                                    $amounts Writes an amount as the shop does.
+	 * @param list<array{assembly: array{0: bool, 1: int}|null}> $columns The builds' columns.
+	 * @param Amounts                                            $amounts Writes an amount as the shop does.
 	 * @return array{label: string, differs: bool, cells: list<array{name: string, price: string, notes: list<string>}>}
 	 */
 	private function assembly( array $columns, Amounts $amounts ): array {
 		$cells = array();
 		$shown = array();
 		foreach ( $columns as $column ) {
-			$shown[] = null === $column['assembly'] ? '' : ( $column['assembly'] ? 'on:' . $column['fee'] : 'off' );
+			$assembly = $column['assembly'];
+			// What tells the cells apart: none, off, or on at its fee, compared as text.
+			$shown[] = null === $assembly ? '' : ( $assembly[0] ? $assembly[1] : 'off' );
 			$cells[] = array(
 				'name'  => match ( true ) {
-					null === $column['assembly'] => '',
-					! $column['assembly']        => __( 'Not assembled', 'creative-skateboard-builder' ),
-					0 === $column['fee']         => __( 'Free', 'creative-skateboard-builder' ),
-					default                      => __( 'Assembled', 'creative-skateboard-builder' ),
+					null === $assembly => '',
+					! $assembly[0]     => __( 'Not assembled', 'creative-skateboard-builder' ),
+					0 === $assembly[1] => __( 'Free', 'creative-skateboard-builder' ),
+					default            => __( 'Assembled', 'creative-skateboard-builder' ),
 				},
-				'price' => null !== $column['assembly'] && $column['assembly'] && $column['fee'] > 0 ? $amounts->text( $column['fee'] ) : '',
+				// A quote's fee is 0 where assembly is off (Quote::$fee), so a fee alone says it is on.
+				'price' => null !== $assembly && $assembly[1] > 0 ? $amounts->text( $assembly[1] ) : '',
 				'notes' => array(),
 			);
 		}
@@ -296,7 +300,7 @@ final class CompareView {
 	 * One build's column: the parts it holds today by slot, each line's price, the notes for what changed, its total.
 	 *
 	 * @param SavedBuild $build The build.
-	 * @return array{uuid: string, name: string, open: string|null, labels: array<string, string>, parts: array<string, int>, lines: array<string, int>, notes: array<string, list<string>>, total: int|null, totals: list<string>, assembly: bool|null, fee: int}
+	 * @return array{uuid: string, name: string, open: string|null, labels: array<string, string>, parts: array<string, int>, lines: array<string, int>, notes: array<string, list<string>>, total: int|null, totals: list<string>, assembly: array{0: bool, 1: int}|null}
 	 */
 	private function column( SavedBuild $build ): array {
 		$changed            = $this->saved->changed( $build );
@@ -318,8 +322,8 @@ final class CompareView {
 			'notes'    => $notes,
 			'total'    => $ready ? $state->quote->total : null,
 			'totals'   => $totals,
-			'assembly' => $state?->quote->assembly,
-			'fee'      => $state?->quote->fee ?? 0,
+			// Assembly as the build has it, and its fee: none where the build has no state (D-2140).
+			'assembly' => null === $state ? null : array( $state->quote->assembly, $state->quote->fee ),
 		);
 	}
 
@@ -390,9 +394,7 @@ final class CompareView {
 		if ( null === $state ) {
 			return $slots;
 		}
-		foreach ( $state->kit->slots->all() as $slot ) {
-			$slots['labels'][ $slot->key ] = OwnerWords::label( $slot->label, $slot->key, $state->id );
-		}
+		$slots['labels'] = SlotLabels::of( $state );
 		foreach ( $state->quote->lines as $line ) {
 			$slots['parts'][ $line->slot ] = $line->part;
 			$slots['lines'][ $line->slot ] = $line->total;

@@ -24,9 +24,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * WooCommerce > Settings > Builder in the admin kit's four cards (D-608): Where specs come from and Builds open, New
- * kits and Advanced: visitor requests shut with a summary. Each field is at the control the page with no script drew
- * for it, by the IDs the page's own helpers give (S3-1, S6-6, D-1175), its cards as `Cards` describes them (D-1181).
+ * WooCommerce > Settings > Builder in the admin kit's five cards (D-608, D-2396): Where specs come from and Builds
+ * open, New kits, Shoppers' own graphics and Advanced: visitor requests shut with a summary. Each field is at the
+ * control the page with no script drew for it, by the IDs the page's own helpers give (S3-1, S6-6, D-1175), its cards
+ * as `Cards` describes them (D-1181).
  *
  * @since 1.7.0
  */
@@ -36,22 +37,25 @@ final class TabForm {
 	 * The tab's form.
 	 *
 	 * @since 1.7.0
+	 * @since 1.9.0 The site's upload limit, `$cap`.
 	 *
 	 * @param array<string, string>                                      $terms  What each of the terms shows.
 	 * @param list<array{attribute: string, spec: string, unit: string}> $lines  The mapping's lines to show.
 	 * @param list<string>                                               $order  The sources, first wins.
 	 * @param Errors                                                     $errors What was refused, by field.
+	 * @param UploadCap|null                                             $cap    The site's upload limit, said on the Largest file where it holds it (D-2486); null for none.
 	 */
-	public static function of( array $terms, array $lines, array $order, Errors $errors ): Form {
+	public static function of( array $terms, array $lines, array $order, Errors $errors, ?UploadCap $cap = null ): Form {
 		$cards  = Cards::all();
 		$fields = array( self::mapping( $lines ), self::order( $order ) );
 		foreach ( $cards as $card ) {
 			foreach ( $card['terms'] as $name ) {
-				$fields[] = Terms::field( $name, $terms[ $name ] ?? '' );
+				$fields[] = Terms::field( $name, $terms[ $name ] ?? '', $cap );
 			}
 		}
 		// What a shut card says it holds, in words with their units (the walkthrough of M15, finding 10).
 		$fields[] = Field::says( 'kits_said', $cards[ Cards::KITS ]['title'], CardSummaries::kits( $terms['fee'] ?? '', $terms['default_on'] ?? '' ) );
+		$fields[] = Field::says( 'graphics_said', $cards[ GraphicTermFields::CARD ]['title'], GraphicTermFields::summary( $terms ) );
 		$fields[] = Field::says( 'requests_said', $cards[ Cards::REQUESTS ]['title'], CardSummaries::requests( $terms['rate'] ?? '' ) );
 		return Form::of(
 			'cbuild-settings',
@@ -60,6 +64,7 @@ final class TabForm {
 				Card::of( Cards::SPECS, $cards[ Cards::SPECS ]['title'], array( 'mapping', 'order' ) )->alwaysOpen(),
 				Card::of( Cards::PRICING, $cards[ Cards::PRICING ]['title'], $cards[ Cards::PRICING ]['terms'] )->alwaysOpen(),
 				Card::of( Cards::KITS, $cards[ Cards::KITS ]['title'], $cards[ Cards::KITS ]['terms'] )->closed( 'kits_said' ),
+				Card::of( GraphicTermFields::CARD, $cards[ GraphicTermFields::CARD ]['title'], $cards[ GraphicTermFields::CARD ]['terms'] )->closed( 'graphics_said' ),
 				Card::of( Cards::REQUESTS, $cards[ Cards::REQUESTS ]['title'], $cards[ Cards::REQUESTS ]['terms'] )->closed( 'requests_said' ),
 			)
 		)->failed( $errors )->leftToHost();

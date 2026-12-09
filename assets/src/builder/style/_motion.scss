@@ -19,7 +19,7 @@
  */
 @media (prefers-reduced-motion: no-preference) {
 	/* A card settles when the shopper picks it, never as a page or a step is drawn with it picked: the store marks the
-	   builder at a pick (M11 audit, finding 8). */
+	   builder at a pick (M11 audit, finding 8), and takes the mark off once the card has settled (#268, D-2472). */
 	:where(.cbuild[data-ready][data-picked]:not(.cbuild--subtle))
 		:where(.cbuild-card:has(> .cbuild-card__control:checked)) {
 		animation: cbuild-settle var(--cbuild-duration) var(--cbuild-ease);

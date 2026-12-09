@@ -1,0 +1,67 @@
+<?php
+/**
+ * Plugin Name: Creative Skateboard Builder, network deletions
+ * Description: Written by Creative Skateboard Builder on a network, so that deleting a site drops the plugin's tables and its customers' erasure times, and deleting an account deletes its saved builds, and the files of its uploaded graphics with their records, on every site, even where the plugin is not loaded. Removed when the plugin is deleted.
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+add_filter(
+	'wpmu_drop_tables',
+	static function ( $tables, $site_id = 0 ) {
+		global $wpdb;
+		if ( ! is_array( $tables ) ) {
+			return $tables;
+		}
+		foreach ( array( 'cbuild_specs', 'cbuild_builds', 'cbuild_parts' ) as $table ) {
+			$tables[] = $wpdb->get_blog_prefix( (int) $site_id ) . $table;
+		}
+		return array_values( array_unique( $tables ) );
+	},
+	10,
+	2
+);
+
+add_action(
+	'wpmu_delete_user',
+	static function ( $user_id ) {
+		global $wpdb;
+		// One query finds every site's builds table, however many sites there are; then one delete each.
+		$tables = $wpdb->get_col( $wpdb->prepare( 'SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE %s', $wpdb->esc_like( $wpdb->base_prefix ) . '%' . $wpdb->esc_like( 'cbuild_builds' ) ) );
+		foreach ( $tables as $table ) {
+			if ( 1 === preg_match( '/\A' . preg_quote( $wpdb->base_prefix, '/' ) . '(\d+_)?cbuild_builds\z/', (string) $table ) ) {
+				$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE user_id = %d', $table, (int) $user_id ) );
+			}
+		}
+	}
+);
+
+add_action(
+	'wp_delete_site',
+	static function ( $site ) {
+		global $wpdb;
+		// Each customer's erasure time on the site deleted, kept under its prefix; nothing reads it once the site is gone.
+		if ( $site instanceof WP_Site ) {
+			delete_metadata( 'user', 0, $wpdb->get_blog_prefix( (int) $site->id ) . 'cbuild_erased', '', true );
+		}
+	}
+);
+
+add_action(
+	'before_delete_post',
+	static function ( $post_id, $post = null ) {
+		// A shopper's graphic's post, deleted by any path, the network's deletion of its author among them: its file goes too.
+		if ( ! $post instanceof WP_Post || 'cbuild_graphic' !== $post->post_type || 1 !== preg_match( '/\A[0-9a-f]{32}\z/', $post->post_name ) ) {
+			return;
+		}
+		$uploads = wp_get_upload_dir();
+		if ( empty( $uploads['basedir'] ) ) {
+			return;
+		}
+		foreach ( array( '.jpg', '-view.webp', '-view.jpg', '.png', '-view.png' ) as $ending ) {
+			wp_delete_file( $uploads['basedir'] . '/creative-skateboard-builder/graphics/' . $post->post_name . $ending );
+		}
+	},
+	10,
+	2
+);

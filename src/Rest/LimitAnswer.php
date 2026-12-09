@@ -1,0 +1,80 @@
+<?php
+/**
+ * The rate limit's refusal, for the plugin's routes.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Rest;
+
+use CreativeBranding\SkateboardBuilder\Service\RateLimit;
+use CreativeBranding\SkateboardBuilder\Support\Cast;
+use WP_REST_Request;
+use WP_REST_Response;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * One request counted against the builder's rate limit, by the connection's address or the trusted proxy's header, and
+ * the 429 that says how long to wait past it: the state route's and, from 1.9.0, the graphics route's (spec: Your own
+ * graphic, Rate).
+ *
+ * @since 1.9.0
+ */
+final class LimitAnswer {
+
+	/**
+	 * The refusal of a request past the limit, or null where it is within it. Counts the request.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param RateLimit                             $limit   The rate limit.
+	 * @param WP_REST_Request<array<string, mixed>> $request The request.
+	 */
+	public static function past( RateLimit $limit, WP_REST_Request $request ): ?WP_REST_Response {
+		$header = $limit->header();
+		return self::after( $limit->wait( ...Sender::of( $header, Cast::str( $request->get_header( $header ) ) ) ) );
+	}
+
+	/**
+	 * The refusal of a request that must wait some seconds, or null where it need not (`Service\PlacementRate`,
+	 * D-2235).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $wait The seconds to wait.
+	 */
+	public static function after( int $wait ): ?WP_REST_Response {
+		return $wait > 0 ? self::refusal( 'cbuild_rate_limited', BuildArguments::tooMany( $wait ), 429, $wait ) : null;
+	}
+
+	/**
+	 * A refusal's answer, as the routes give each: its code, its words and its status, and `Retry-After` where waiting
+	 * helps (COH-B4-6, D-2287).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string $code    The code.
+	 * @param string $message The words.
+	 * @param int    $status  The status.
+	 * @param int    $wait    The seconds to wait, or 0.
+	 */
+	public static function refusal( string $code, string $message, int $status, int $wait ): WP_REST_Response {
+		$answer = new WP_REST_Response(
+			array(
+				'code'    => $code,
+				'message' => $message,
+				'data'    => array( 'status' => $status ),
+			),
+			$status
+		);
+		if ( $wait > 0 ) {
+			$answer->header( 'Retry-After', (string) $wait );
+		}
+		return $answer;
+	}
+}

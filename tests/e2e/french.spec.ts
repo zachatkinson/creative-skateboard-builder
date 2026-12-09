@@ -3,6 +3,7 @@ import path from 'node:path';
 import { test, expect, settled } from './support/test';
 import { axe } from './support/axe';
 import { immersive } from './support/xr';
+import { uploadsCleared } from './support/uploads';
 
 /*
  * Milestone 9 (D-233, D-234): the builder in the French it ships, in the fr-ca project alone. The other specs run there
@@ -20,16 +21,82 @@ const fixture = () =>
 		page: string;
 		widths: { page: string };
 		three: { page: string };
+		graphic: { page: string };
 		parts: Record< string, number >;
 	};
 
 test.describe( 'The builder in French', () => {
+	// Its graphic test uploads: the hour's counts start empty, as the editor's file starts them (D-2260).
+	test.beforeAll( () => uploadsCleared() );
+
 	test.beforeEach( async ( { page }, info ) => {
 		test.skip( 'fr-ca' !== info.project.name, 'The fr-ca project alone' );
 		await page.setExtraHTTPHeaders( {
 			'x-cbuild-e2e-locale': 'fr_CA',
 			'x-cbuild-e2e-translated': '1',
 		} );
+	} );
+
+	test( "places your own graphic in French: the editor's words, its live resolution and its warnings (A2)", async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip(
+			! javaScriptEnabled,
+			'The no-js project has the form alone.'
+		);
+		const { graphic, parts } = fixture();
+		const url = new URL( graphic.page );
+		url.searchParams.set(
+			'cbuild[deck]',
+			String( parts[ 'builder-test-deck-8-0' ] )
+		);
+		url.searchParams.set( 'cbuild[step]', 'deck' );
+		await page.goto( url.toString() );
+		const editor = page.locator( '#cbuild-graphic' );
+		await expect( editor.getByRole( 'heading' ) ).toHaveText(
+			'Votre propre image'
+		);
+		await editor
+			.locator( 'input[type=file]' )
+			.setInputFiles(
+				path.join(
+					process.cwd(),
+					'tests',
+					'Fixtures',
+					'graphics',
+					'plain.png'
+				)
+			);
+		const fitted = page.waitForResponse( ( answer ) =>
+			( answer.request().postData() ?? '' ).includes( '"frame":"fit"' )
+		);
+		await editor.getByRole( 'button', { name: 'Téléverser' } ).click();
+		await fitted;
+		await expect(
+			editor.locator( '.cbuild-graphic__resolution' )
+		).toHaveText(
+			/^\d+\sPPP à la taille d’impression\. C’est trop peu pour l’imprimer\s:\sréduisez-la, ou téléversez une image plus grande\.$/
+		);
+		await expect(
+			editor.getByText( /^Ligne pleine\s:\sla ligne de coupe/ )
+		).toBeVisible();
+		// Fill to edges crosses the safe area: the warning names it in French, and the live region says it politely.
+		await editor
+			.getByRole( 'button', { name: 'Remplir jusqu’aux bords' } )
+			.click();
+		await expect( editor.locator( '.cbuild-graphic__safe' ) ).toHaveText(
+			/^Une partie de votre image dépasse la zone sûre .+\. Elle pourrait y être coupée\.$/
+		);
+		await expect( editor.locator( '[aria-live="polite"]' ) ).toHaveText(
+			/\sPPP à la taille d’impression.*dépasse la zone sûre/
+		);
+		await editor
+			.getByRole( 'button', { name: 'Déplacer l’image vers le haut' } )
+			.click();
+		await axe( page, 'the editor in French', '#cbuild-graphic' );
+		await editor.getByRole( 'button', { name: 'Retirer l’image' } ).click();
+		await expect( editor.locator( '.cbuild-graphic__deck' ) ).toBeHidden();
 	} );
 
 	test( 'says in French that the answer did not come in time (D-364)', async ( {

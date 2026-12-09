@@ -9,8 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
-use CreativeBranding\SkateboardBuilder\Admin\Sentences;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\PostId;
 use CreativeBranding\SkateboardBuilder\Service\LayerCheck;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Product;
@@ -21,7 +19,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Puts the Layer image sent on the part WooCommerce is about to write, where the Media Library's image passes the
- * check the picture needs (D-287; the 1.6.0 cohesion review's §1.13, D-1180).
+ * check the picture needs (D-287; the 1.6.0 cohesion review's §1.13, D-1180). What it asks is LayerPick's (TEST-1,
+ * D-2141).
  *
  * @since 1.7.0
  */
@@ -48,36 +47,22 @@ final class LayerSave {
 	 * @param mixed      $sent    The field, unslashed.
 	 */
 	public function store( WC_Product $product, mixed $sent ): void {
-		if ( ! is_string( $sent ) || null === $this->check ) {
+		$check = $this->check;
+		if ( ! is_string( $sent ) || null === $check ) {
 			return;
 		}
-		$text = trim( sanitize_text_field( $sent ) );
-		if ( '' === $text ) {
+		$pick = LayerPick::of(
+			trim( sanitize_text_field( $sent ) ),
+			HeldSettings::layer( $product ),
+			fn( int $id ): array => $check->problems( $id, $this->needs->size( $product ), $this->needs->cutOut( $product ) )
+		);
+		if ( '' === $pick['write'] ) {
 			$product->delete_meta_data( Options::META_LAYER );
-			return;
+		} elseif ( null !== $pick['write'] ) {
+			$product->update_meta_data( Options::META_LAYER, $pick['write'] );
 		}
-		$id = PostId::of( $text );
-		// The image the part already has is no change, so it is not checked again: one set under 1.0.x's sizes, as a
-		// grip's swatch, keeps the product saving as it did (the auditor's 1.1.0 should-fix 1, D-307). The CSV does the
-		// same (LayerColumn::asked()).
-		if ( $id > 0 && HeldSettings::layer( $product ) === $id ) {
-			return;
-		}
-		$texts = array();
-		foreach ( 0 === $id ? array(
-			array(
-				'code' => LayerCheck::NOT_IMAGE,
-				'text' => $text,
-			),
-		) : $this->check->problems( $id, $this->needs->size( $product ), $this->needs->cutOut( $product ) ) as $problem ) {
-			$texts[] = (string) Sentences::layer( $problem['code'], LayerCheck::NOT_IMAGE === $problem['code'] ? $text : $problem['text'] );
-		}
-		if ( array() === $texts ) {
-			$product->update_meta_data( Options::META_LAYER, (string) $id );
-			return;
-		}
-		foreach ( $texts as $words ) {
-			RefusalNotice::tell( $product, 'layer', $words );
+		foreach ( $pick['refused'] as $words ) {
+			RefusalNotice::tell( $product, PanelFields::LAYER, $words );
 		}
 	}
 }

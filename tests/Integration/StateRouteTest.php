@@ -78,6 +78,8 @@ final class StateRouteTest extends IntegrationTestCase {
 		// WordPress's test case puts the hooks back as they were after each test, and the plugin adds its own once.
 		rest_get_server();
 		$this->service( StateRoute::class )->register();
+		// Every route's answers kept out of caches by one filter (D-2287).
+		$this->service( \CreativeBranding\SkateboardBuilder\Rest\PrivateAnswers::class )->register();
 		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, to build the routes.
 		do_action( 'rest_api_init', rest_get_server() );
 
@@ -304,7 +306,7 @@ final class StateRouteTest extends IntegrationTestCase {
 				if ( isset( $node['properties'] ) && is_array( $node['properties'] ) && isset( $node['type'] ) ) {
 					self::assertNotFalse( $node['additionalProperties'] ?? null, 'The published schema closes no object.' );
 					// Closed here, so an answer with a field the schema does not describe fails; but for the view, which
-					// says it is open: only the fields the store reads are described, the rest are the templates' (S9).
+					// says it is open: what the store reads and the templates bind is described (S9, D-2350), and more may come.
 					if ( true !== ( $node['additionalProperties'] ?? null ) ) {
 						$node['additionalProperties'] = false;
 					}
@@ -1399,7 +1401,8 @@ final class StateRouteTest extends IntegrationTestCase {
 		self::assertCount( 4, $this->answer( $review )['view']['scene']['wheels']['faces'], 'the pack\'s four faces, from its listed wheels' );
 		self::assertSame( $single, $listing, 'four listed wheels cost a review what one costs, warm and cold' );
 		self::assertSame( $warm, $listing[0], 'a listed pack costs a warm review no query' );
-		self::photoCold( $coloured[1], $listing[1], 4, 'the listed wheels\' faces: their posts, meta, terms and kept faces, read together', 1 );
+		// One more from 1.9.0: the kit asked whether its wheels slot takes each listed wheel (D-2077, D-2193).
+		self::photoCold( $coloured[1], $listing[1], 5, 'the listed wheels\' faces: their posts, meta, terms and kept faces, read together, and the kit\'s wheels', 1 );
 
 		$pack = wc_get_product( $whole['picks']['wheels'] );
 		$pack->update_meta_data( PackMeta::KEY, array( 'wheels' => array(), 'mixed' => true ) );
@@ -2131,6 +2134,35 @@ final class StateRouteTest extends IntegrationTestCase {
 		$answer = $this->answer( $review );
 		self::assertSame( array(), $answer['view']['scene']['wheels']['faces'], 'one wheel drafted: no faces from the list' );
 		self::assertStringNotContainsString( $photo, (string) wp_json_encode( $answer, JSON_UNESCAPED_SLASHES ), 'the drafted wheel\'s photo is nowhere in the answer' );
+	}
+
+	// D-2010 left the read check at "published product"; D-2077 (Zach, 6 December) has it ask the kit too, at one more
+	// query cold: a listed wheel the kit's wheels slot no longer takes gives no face, as save and import refuse it.
+	public function test_a_packs_wheel_the_kits_wheels_slot_no_longer_takes_keeps_its_photo_out_of_the_answer(): void {
+		$whole     = $this->whole( null, null, array( 'schema_version' => 1, 'view_3d' => true ) );
+		$this->kit = $whole['kit'];
+		$listed    = array();
+		foreach ( array( 'Red', 'Blue', 'Green', 'Gold' ) as $name ) {
+			$wheel   = $this->wheels( $name . ' single', '3' );
+			$product = wc_get_product( $wheel );
+			$product->set_image_id( LayerFiles::wheel() );
+			$product->save();
+			$listed[] = $wheel;
+		}
+		$pack = wc_get_product( $whole['picks']['wheels'] );
+		PackMeta::put( $pack, $listed, false );
+		$pack->save();
+		$review = array( 'cbuild' => array_map( 'strval', $whole['picks'] ) + array( 'step' => 'review' ) );
+		$photo  = (string) wp_get_attachment_image_url( (int) get_post_thumbnail_id( $listed[3] ), 'medium_large' );
+		self::assertContains( $photo, array_column( $this->answer( $review )['view']['scene']['wheels']['faces'], 'url' ), 'a wheel part of the kit: its face is drawn' );
+
+		// Moved to the deck's category: still published, no longer a wheel part of this kit.
+		wp_set_object_terms( $listed[3], array( $this->categories['deck'] ), 'product_cat' );
+		$this->service( SpecIndexer::class )->index( $listed[3] );
+		clean_post_cache( $listed[3] );
+		$answer = $this->answer( $review );
+		self::assertSame( array(), $answer['view']['scene']['wheels']['faces'], 'one wheel the kit no longer takes: no faces from the list' );
+		self::assertStringNotContainsString( $photo, (string) wp_json_encode( $answer, JSON_UNESCAPED_SLASHES ), 'its photo is nowhere in the answer' );
 	}
 
 	/**

@@ -421,4 +421,238 @@ final class WheelFaceTest extends TestCase {
 		$blueless = self::rings( 40, 12, 12, static fn( int $band ): array => $band >= 100 ? self::WHITE : array( 200, 30, 0, 255 ) );
 		self::assertSame( '#c81e00', WheelFace::read( 1200, 1200, self::photo( $blueless ) )->tread, 'a tread with no blue' );
 	}
+
+	/**
+	 * #266's photos, as the plugin samples each one's 300 by 300 copy into 64 by 64 (by GD): Blotto's White 53, a cream
+	 * wheel with a red print on white with a soft shadow under it, which 1.8.0 refused as `not_one_wheel`; and two gel
+	 * wheels with the same shadow, whose faces 1.8.0 read and must read as before.
+	 *
+	 * @return iterable<string, array{string, array{int, int, int, string}}>
+	 */
+	public static function photos(): iterable {
+		yield 'White 53, read whole, its tread cream' => array( 'wheel-white-53', array( 781, 1250, 8281, '#e2dcd9' ) );
+		yield 'Purple Gel, as 1.8.0 read it' => array( 'wheel-purple-gel', array( 625, 781, 8593, '#6d354b' ) );
+		yield 'Grey Gel, as 1.8.0 read it' => array( 'wheel-grey-gel', array( 625, 781, 8593, '#72484a' ) );
+	}
+
+	/**
+	 * @param string                    $name The fixture.
+	 * @param array{int, int, int, string} $face The face's box and tread.
+	 */
+	#[DataProvider( 'photos' )]
+	public function test_the_shops_wheel_photos_give_their_faces( string $name, array $face ): void {
+		$read = WheelFace::read( 300, 300, self::fixture( $name ) );
+		self::assertNull( $read->refused, $name );
+		self::assertSame( $face, array( $read->x, $read->y, $read->size, $read->tread ), $name );
+	}
+
+	/**
+	 * A disc filling a 40 by 40 box at 12, 12, red, with these samples outside it.
+	 *
+	 * @param callable(int, int): array{int, int, int, int} $outside A sample outside the disc, by its place in the box.
+	 * @return callable(int, int): array{int, int, int, int}
+	 */
+	private static function shaded( callable $outside ): callable {
+		return self::rings( 40, 12, 12, static fn( int $band, int $x, int $y ): array => $band >= 100 ? $outside( $x - 12, $y - 12 ) : array( 200, 30, 40, 255 ) );
+	}
+
+	public function test_a_soft_shadow_under_the_wheel_is_no_wheel_in_its_corners(): void {
+		$under = static fn( array $shade ): callable => self::shaded( static fn( int $x, int $y ): array => 3 * $y >= 80 ? $shade : self::WHITE );
+		self::assertNull( WheelFace::read( 1200, 1200, self::photo( $under( array( 220, 220, 222, 255 ) ) ) )->refused, 'pale grey under it' );
+		self::assertNull( WheelFace::read( 1200, 1200, self::photo( $under( array( 160, 160, 184, 255 ) ) ) )->refused, '160 at least, within 24 of grey' );
+		self::assertSame( WheelFace::NOT_ONE_WHEEL, WheelFace::read( 1200, 1200, self::photo( $under( array( 159, 160, 170, 255 ) ) ) )->refused, 'darker: a wheel or a box' );
+		self::assertSame( WheelFace::NOT_ONE_WHEEL, WheelFace::read( 1200, 1200, self::photo( $under( array( 160, 160, 185, 255 ) ) ) )->refused, 'tinted: a wheel or a box' );
+		$over = self::shaded( static fn( int $x, int $y ): array => 3 * $y < 40 ? array( 220, 220, 222, 255 ) : self::WHITE );
+		self::assertSame( WheelFace::NOT_ONE_WHEEL, WheelFace::read( 1200, 1200, self::photo( $over ) )->refused, 'over the wheel: no shadow' );
+	}
+
+	public function test_the_shadow_is_in_the_boxs_lowest_third(): void {
+		// A 42 by 42 box: 368 samples outside its disc, so 92 may be wheel. 91 of them are, dark, from its top; then
+		// two grey ones on row 28, whose third of the box down is 28 exactly, or on row 27, above it.
+		$outside = array();
+		for ( $y = 0; $y < 42; $y++ ) {
+			for ( $x = 0; $x < 42; $x++ ) {
+				if ( self::band( $x, $y, 42 ) >= 100 ) {
+					$outside[] = "$x,$y";
+				}
+			}
+		}
+		self::assertCount( 368, $outside );
+		$grey  = static fn( int $row ): callable => self::rings(
+			42,
+			11,
+			11,
+			static function ( int $band, int $x, int $y ) use ( $outside, $row ): array {
+				$at = array_search( ( $x - 11 ) . ',' . ( $y - 11 ), $outside, true );
+				return match ( true ) {
+					$band < 100 => array( 200, 30, 40, 255 ),
+					false !== $at && $at < 91 => array( 40, 40, 40, 255 ),
+					$row === $y - 11 => array( 220, 220, 222, 255 ),
+					default => self::WHITE,
+				};
+			}
+		);
+		self::assertNull( WheelFace::read( 1200, 1200, self::photo( $grey( 28 ) ) )->refused, 'row 28: in the lowest third, a shadow' );
+		self::assertSame( WheelFace::NOT_ONE_WHEEL, WheelFace::read( 1200, 1200, self::photo( $grey( 27 ) ) )->refused, 'row 27: above it, wheel' );
+	}
+
+	/**
+	 * A pale wheel filling the grid, cream, on these corners.
+	 *
+	 * @param callable(int, int): array{int, int, int, int} $corner A sample outside the wheel, by its place.
+	 * @return callable(int, int): array{int, int, int, int}
+	 */
+	private static function pale( callable $corner ): callable {
+		return self::rings( 64, 0, 0, static fn( int $band, int $x, int $y ): array => $band >= 100 ? $corner( $x, $y ) : array( 245, 242, 236, 255 ) );
+	}
+
+	public function test_on_a_cut_out_only_clear_samples_are_ground_so_a_pale_wheel_reads_whole(): void {
+		$face = WheelFace::read( 1200, 1200, self::photo( self::pale( static fn(): array => array( 255, 255, 255, 0 ) ) ) );
+		self::assertSame( array( null, 0, 0, 10000, '#f5f2ec' ), array( $face->refused, $face->x, $face->y, $face->size, $face->tread ), 'on nothing: the cream wheel whole' );
+		self::assertSame( WheelFace::TOO_SMALL, WheelFace::read( 1200, 1200, self::photo( self::pale( static fn(): array => self::WHITE ) ) )->refused, 'on white, as before: cream so near white is the ground' );
+		self::assertNull( WheelFace::read( 1200, 1200, self::photo( self::pale( static fn(): array => array( 255, 255, 255, 25 ) ) ) )->refused, 'under a tenth opaque is clear' );
+		self::assertSame( WheelFace::TOO_SMALL, WheelFace::read( 1200, 1200, self::photo( self::pale( static fn(): array => array( 255, 255, 255, 26 ) ) ) )->refused, 'a tenth opaque is white' );
+	}
+
+	public function test_a_cut_out_is_nine_tenths_clear_in_its_corners(): void {
+		// The corners' blocks are 8 by 8, 256 samples: 231 clear is nine tenths, 230 is not. The rest are white.
+		$corners = static function ( int $white ): callable {
+			return self::pale(
+				static function ( int $x, int $y ) use ( $white ): array {
+					$in = ( $x < 8 || $x >= 56 ) && ( $y < 8 || $y >= 56 );
+					$at = ( $y < 8 ? 0 : 128 ) + ( $x < 8 ? 0 : 64 ) + ( $y % 8 ) * 8 + $x % 8;
+					return $in && $at < $white ? self::WHITE : array( 255, 255, 255, 0 );
+				}
+			);
+		};
+		self::assertNull( WheelFace::read( 1200, 1200, self::photo( $corners( 25 ) ) )->refused, '231 clear' );
+		self::assertSame( WheelFace::TOO_SMALL, WheelFace::read( 1200, 1200, self::photo( $corners( 26 ) ) )->refused, '230 clear: on white' );
+	}
+
+	public function test_a_cut_out_is_nine_tenths_clear_exactly_at_least(): void {
+		// A 40 grid's corner blocks are 5 by 5, 100 samples: 90 clear is a cut-out, 89 is not.
+		$corners = static fn( int $white ): callable => self::rings(
+			40,
+			0,
+			0,
+			static function ( int $band, int $x, int $y ) use ( $white ): array {
+				$at = ( $y < 5 ? 0 : 50 ) + ( $x < 5 ? 0 : 25 ) + ( $y % 5 ) * 5 + $x % 5;
+				return match ( true ) {
+					$band < 100 => array( 245, 242, 236, 255 ),
+					( $x < 5 || $x >= 35 ) && ( $y < 5 || $y >= 35 ) && $at < $white => self::WHITE,
+					default => array( 255, 255, 255, 0 ),
+				};
+			}
+		);
+		self::assertNull( WheelFace::read( 1200, 1200, self::photo( $corners( 10 ), 40 ) )->refused, '90 clear' );
+		self::assertSame( WheelFace::TOO_SMALL, WheelFace::read( 1200, 1200, self::photo( $corners( 11 ), 40 ) )->refused, '89 clear: on white' );
+	}
+
+	/**
+	 * A wheel in a box centred in the grid, 40 by 40 unless asked: a dark core, its ring and rim painted as asked.
+	 *
+	 * @param callable(int, int, int): array{int, int, int, int} $ring A sample in bands 74 to 91, by its band and place.
+	 * @param callable(int, int, int): array{int, int, int, int} $rim  A sample in bands 92 to 99, by its band and place.
+	 * @param int                                                $size The box's side.
+	 * @return callable(int, int): array{int, int, int, int}
+	 */
+	private static function painted( callable $ring, callable $rim, int $size = 40 ): callable {
+		$left = intdiv( 64 - $size, 2 );
+		return self::rings(
+			$size,
+			$left,
+			$left,
+			static fn( int $band, int $x, int $y ): array => match ( true ) {
+				$band >= 100 => self::WHITE,
+				$band >= 92 => $rim( $band, $x - $left, $y - $left ),
+				$band >= 74 => $ring( $band, $x - $left, $y - $left ),
+				default => array( 245, 242, 236, 255 ),
+			}
+		);
+	}
+
+	/**
+	 * The tread a wheel so painted reads.
+	 *
+	 * @param callable(int, int, int): array{int, int, int, int} $ring Its ring.
+	 * @param callable(int, int, int): array{int, int, int, int} $rim  Its rim.
+	 * @param int                                                $size The box's side.
+	 */
+	private static function tread( callable $ring, callable $rim, int $size = 40 ): ?string {
+		return WheelFace::read( 1200, 1200, self::photo( self::painted( $ring, $rim, $size ) ) )->tread;
+	}
+
+	public function test_a_pale_wheels_tread_is_its_pale_samples_not_its_print(): void {
+		$red   = static fn(): array => array( 200, 30, 40, 255 );
+		$cream = static fn(): array => array( 230, 220, 200, 255 );
+		// Every second band of the ring cream, the rest a red print; the rim cream.
+		$print = static fn( int $band ): array => 0 === $band % 2 ? $cream() : $red();
+		self::assertSame( '#e6dcc8', self::tread( $print, $cream ), 'cream, not the print' );
+		self::assertSame( '#c81e28', self::tread( $red, $cream ), 'a dark wheel blended pale at its rim, and pale in its core, is not pale' );
+		self::assertSame( '#c81e28', self::tread( $red, $red ), 'a dark wheel' );
+		$under = static fn( int $band ): array => 0 === $band % 2 ? array( 199, 220, 200, 255 ) : $red();
+		self::assertSame( '#c79088', self::tread( $under, $cream ), 'under 200 is not pale: the ring\'s mean, half 199, 220, 200 and half red' );
+	}
+
+	public function test_a_wheel_is_pale_where_more_than_a_tenth_of_its_ring_is(): void {
+		// A 52 box's ring is 400 samples: 40 pale is a tenth, not more; 41 is.
+		$at   = array();
+		$ring = static function ( int $pale ) use ( &$at ): callable {
+			$at = array();
+			return static function ( int $band, int $x, int $y ) use ( $pale, &$at ): array {
+				$at[ "$x,$y" ] ??= count( $at );
+				return $at[ "$x,$y" ] < $pale ? array( 230, 220, 200, 255 ) : array( 200, 30, 40, 255 );
+			};
+		};
+		$dark = static fn(): array => array( 120, 40, 50, 255 );
+		self::assertSame( array( false, true ), array( '#e6dcc8' === self::tread( $ring( 40 ), $dark, 52 ), '#e6dcc8' === self::tread( $ring( 41 ), $dark, 52 ) ) );
+		self::assertCount( 400, $at );
+		self::assertNotSame( '#e6dcc8', self::tread( $ring( 40 ), static fn(): array => array( 230, 220, 200, 255 ), 52 ), 'the rim\'s pale samples do not count towards it' );
+	}
+
+	public function test_a_pale_wheels_tread_is_the_mean_of_its_ring_and_rims_pale_samples_rounded_down(): void {
+		$ring  = static fn( int $band ): array => 74 === $band || 91 === $band ? array( 215, 210, 205, 255 ) : array( 230, 220, 200, 255 );
+		$count = array(
+			'ring' => array( 0, 0 ),
+			'rim'  => 0,
+		);
+		for ( $y = 0; $y < 40; $y++ ) {
+			for ( $x = 0; $x < 40; $x++ ) {
+				$band = self::band( $x, $y, 40 );
+				if ( $band >= 74 && $band <= 91 ) {
+					++$count['ring'][ 74 === $band || 91 === $band ? 1 : 0 ];
+				} elseif ( $band >= 92 && $band <= 99 ) {
+					++$count['rim'];
+				}
+			}
+		}
+		$all  = $count['ring'][0] + $count['ring'][1] + $count['rim'];
+		$mean = static fn( int $plain, int $edge, int $rim ): int => intdiv( $plain * $count['ring'][0] + $edge * $count['ring'][1] + $rim * $count['rim'], $all );
+		$want = sprintf( '#%02x%02x%02x', $mean( 230, 215, 245 ), $mean( 220, 210, 235 ), $mean( 200, 205, 225 ) );
+		self::assertSame( $want, self::tread( $ring, static fn(): array => array( 245, 235, 225, 255 ) ), 'bands 74 and 91 the ring\'s, 92 to 99 the rim\'s, all counted' );
+		self::assertGreaterThan( 0, $count['ring'][1] );
+		$first = null;
+		$rim   = static function ( int $band, int $x, int $y ) use ( &$first ): array {
+			$first ??= "$x,$y";
+			return "$x,$y" === $first ? array( 229, 219, 209, 255 ) : array( 230, 220, 210, 255 );
+		};
+		self::assertSame( '#e5dbd1', self::tread( static fn(): array => array( 230, 220, 210, 255 ), $rim ), 'one sample a shade darker' );
+	}
+
+	/**
+	 * A fixture's 64 by 64 samples.
+	 *
+	 * @param string $name The fixture's name.
+	 * @return list<list<array{int, int, int, int}>>
+	 */
+	private static function fixture( string $name ): array {
+		$bytes = base64_decode( (string) file_get_contents( dirname( __DIR__, 3 ) . '/Fixtures/photos/' . $name . '.rgba.b64' ), true );
+		self::assertIsString( $bytes );
+		self::assertSame( self::G * self::G * 4, strlen( $bytes ) );
+		$grid = array();
+		foreach ( str_split( $bytes, self::G * 4 ) as $row ) {
+			$grid[] = array_map( static fn( string $pixel ): array => array( ord( $pixel[0] ), ord( $pixel[1] ), ord( $pixel[2] ), ord( $pixel[3] ) ), str_split( $row, 4 ) );
+		}
+		return $grid;
+	}
 }

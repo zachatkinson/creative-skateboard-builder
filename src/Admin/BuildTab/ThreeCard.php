@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Admin\Form\{Card, Field};
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewControls;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewOpens;
+use CreativeBranding\SkateboardBuilder\Words\ControlWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -113,9 +114,11 @@ final class ThreeCard {
 		$off    = 0;
 		foreach ( self::ids() as $key ) {
 			if ( 'view_3d_opens' === $key ) {
+				// Every place, each offered while its button is on, so the list follows the switches as they change, and
+				// a place whose button goes off gives way to the build (#260, D-2173).
 				$field = Field::of( $key, Cards::name( 'settings.' . $key ), self::label( $key ), 'text' )
 					->control( 'select' )
-					->choices( self::places( $settings ) )
+					->choices( self::places( array() ), PlaceButtons::when() )
 					->value( self::opening( $settings ) )
 					->at( Cards::at( 'settings.' . $key ) );
 			} else {
@@ -146,19 +149,15 @@ final class ThreeCard {
 	 * @param string $key The field's key in the settings.
 	 */
 	public static function label( string $key ): string {
+		// A trick's and a view button's words are the shopper's button's, said once (COH-D-1, D-2351).
+		$named = ControlWords::keyed( $key );
+		if ( '' !== $named ) {
+			return $named;
+		}
 		return match ( $key ) {
-			'trick_ollie'    => _x( 'Ollie', 'a skateboard trick', 'creative-skateboard-builder' ),
-			'trick_kickflip' => _x( 'Kickflip', 'a skateboard trick', 'creative-skateboard-builder' ),
-			'trick_heelflip' => _x( 'Heelflip', 'a skateboard trick', 'creative-skateboard-builder' ),
-			'trick_shove_it' => _x( 'Pop shove-it', 'a skateboard trick', 'creative-skateboard-builder' ),
-			'trick_360_flip' => _x( '360 flip', 'a skateboard trick', 'creative-skateboard-builder' ),
-			'view_zoom'      => _x( 'Zoom', 'the 3D view\'s zoom, a switch', 'creative-skateboard-builder' ),
-			'view_pan'       => _x( 'Pan', 'the 3D view\'s pan, a switch', 'creative-skateboard-builder' ),
-			'view_top'       => _x( 'Top', 'a view of the board in 3D', 'creative-skateboard-builder' ),
-			'view_under'     => _x( 'Underside', 'a view of the board in 3D', 'creative-skateboard-builder' ),
-			'view_side'      => _x( 'Side', 'a view of the board in 3D', 'creative-skateboard-builder' ),
-			'view_graphic'   => __( 'Graphic close-up', 'creative-skateboard-builder' ),
-			default          => Switches::label( $key ),
+			ViewControls::ZOOM => _x( 'Zoom', 'the 3D view\'s zoom, a switch', 'creative-skateboard-builder' ),
+			ViewControls::PAN  => _x( 'Pan', 'the 3D view\'s pan, a switch', 'creative-skateboard-builder' ),
+			default            => Switches::label( $key ),
 		};
 	}
 
@@ -205,7 +204,7 @@ final class ThreeCard {
 	private static function places( array $settings ): array {
 		$places = array( ViewOpens::Build->value => __( 'The build, as Reset view shows it', 'creative-skateboard-builder' ) );
 		if ( self::offers( $settings, ViewOpens::Graphic ) ) {
-			$places[ ViewOpens::Graphic->value ] = __( 'The graphic, as Graphic close-up shows it', 'creative-skateboard-builder' );
+			$places[ ViewOpens::Graphic->value ] = __( 'The close-up, as Close up shows it', 'creative-skateboard-builder' );
 		}
 		if ( self::offers( $settings, ViewOpens::Top ) ) {
 			$places[ ViewOpens::Top->value ] = __( 'The top, as Top shows it', 'creative-skateboard-builder' );

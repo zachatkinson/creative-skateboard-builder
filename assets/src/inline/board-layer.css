@@ -1,0 +1,13 @@
+/*
+ * A board's layer, placed as a share of the board, in the builder's picture and on an order's board (COH-D-10,
+ * D-2369): one rule, which the builder's stylesheet takes in (assets/src/builder/style/_board.scss) and the order's
+ * screens print inline (Support\Sheets::BOARD_LAYER). The view gives each layer its edges and size as custom
+ * properties.
+ */
+:where(.cbuild-board__layer, .cbuild-order__layer) {
+	position: absolute;
+	inset-block-start: var(--cbuild-layer-y);
+	inset-inline-start: var(--cbuild-layer-x);
+	inline-size: var(--cbuild-layer-width);
+	block-size: var(--cbuild-layer-height);
+}

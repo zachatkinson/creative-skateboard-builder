@@ -820,6 +820,48 @@ $cbuild_first_page = (int) wp_insert_post(
 	)
 );
 
+// The kit that offers the shopper's own graphic (1.9.0, Module A, A2): the same parts, its switch and its 3D view on, and the 8.0 in
+// deck taking a graphic. The other kits keep the switch off, its default, so the deck's mark changes nothing there.
+$cbuild_post         = get_page_by_path( 'graphic-editor-kit', OBJECT, 'product' );
+$cbuild_own_kit      = new CreativeBranding\SkateboardBuilder\Adapter\KitProduct( $cbuild_post instanceof WP_Post ? $cbuild_post->ID : 0 );
+$cbuild_own_kit->set_name( 'Test kit with your own graphic' );
+$cbuild_own_kit->set_slug( 'graphic-editor-kit' );
+$cbuild_own_kit->set_status( 'publish' );
+// After the builder's test kit by menu order, as the 3D kits are (D-1042).
+$cbuild_own_kit->set_menu_order( 1 );
+foreach ( $cbuild_kit->documents() as $cbuild_key => $cbuild_document ) {
+	if ( is_array( $cbuild_document ) ) {
+		\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write( $cbuild_own_kit, $cbuild_key, $cbuild_document );
+	}
+}
+\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write(
+	$cbuild_own_kit,
+	'_cbuild_settings',
+	array(
+		'schema_version' => 1,
+		'own_graphic'    => true,
+		// With the 3D view, whose deck's underside takes the graphic too (D-2162).
+		'view_3d'        => true,
+	)
+);
+$cbuild_own_kit->save();
+$cbuild_own_deck = wc_get_product( $cbuild_parts['builder-test-deck-8-0'] );
+if ( $cbuild_own_deck instanceof WC_Product ) {
+	$cbuild_own_deck->update_meta_data( \CreativeBranding\SkateboardBuilder\Support\GraphicKeys::DECK, 'yes' );
+	$cbuild_own_deck->save();
+}
+$cbuild_own_page = get_page_by_path( 'graphic-editor-page' );
+$cbuild_own_page = (int) wp_insert_post(
+	array(
+		'ID'           => $cbuild_own_page instanceof WP_Post ? $cbuild_own_page->ID : 0,
+		'post_type'    => 'page',
+		'post_status'  => 'publish',
+		'post_name'    => 'graphic-editor-page',
+		'post_title'   => 'Build a complete with your own graphic',
+		'post_content' => '<!-- wp:creative-skateboard-builder/builder {"kit":' . $cbuild_own_kit->get_id() . '} /-->',
+	)
+);
+
 // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- a test fixture, writing where the tests read.
 $cbuild_written = file_put_contents(
 	CBUILD_PATH . 'tmp/e2e-builder.json',
@@ -846,6 +888,10 @@ $cbuild_written = file_put_contents(
 				'graphic' => (string) get_permalink( $cbuild_graphic_page ),
 				'first'   => (string) get_permalink( $cbuild_first_page ),
 				'solid'   => $cbuild_first_kit->get_id(),
+			),
+			'graphic' => array(
+				'kit'  => $cbuild_own_kit->get_id(),
+				'page' => (string) get_permalink( $cbuild_own_page ),
 			),
 		)
 	)

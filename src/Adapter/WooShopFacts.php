@@ -61,14 +61,11 @@ final class WooShopFacts {
 		}
 		$brands = $this->brands( ...array_values( $owners ) );
 		$specs  = array() === $all ? array() : $this->index->specsOf( ...array_keys( $all ) );
-		$facts  = array();
-		foreach ( $ids as $id ) {
-			$facts[ $id ] = new PartFact( $id, 0, false, '', 0, false, null, array(), array(), $now );
-		}
+		$reads  = array();
 		foreach ( $all as $id => $part ) {
-			$facts[ $id ] = self::fact( $id, $part, $owned[ $id ][1], $brands[ $owners[ $id ] ] ?? '', isset( $specs[ $id ] ) ? $specs[ $id ]->toIndex() : array(), $now );
+			$reads[ $id ] = self::read( $part, $owned[ $id ][1], $brands[ $owners[ $id ] ] ?? '', isset( $specs[ $id ] ) ? $specs[ $id ]->toIndex() : array() );
 		}
-		return $facts;
+		return ShopFactRules::of( $ids, $reads, $now );
 	}
 
 	/**
@@ -88,56 +85,42 @@ final class WooShopFacts {
 	}
 
 	/**
-	 * One part's facts, as the shop holds them now.
+	 * What WooCommerce holds of a product or variation, for ShopFactRules (TEST-1, D-2141).
 	 *
-	 * @param int                   $id     The part's ID.
-	 * @param WC_Product            $part   The part.
-	 * @param WC_Product|null       $product A variation's product, where it was loaded; null for a product.
-	 * @param string                $brand  Its brand, or its product's.
-	 * @param array<string, string> $specs  Its indexed specs.
-	 * @param int                   $now    When they were read.
+	 * @param WC_Product            $part    The product or variation.
+	 * @param WC_Product|null       $product A variation's product, null for a product or where it has none.
+	 * @param string                $brand   Its product's brand.
+	 * @param array<string, string> $specs   Its specs, as the index holds them.
+	 * @return array{variation: bool, parent: int, price: int, attributes: mixed, variable: bool, kit: bool, status: string, visibility: string, password: string, purchasable: bool, in_stock: bool, managing: bool, backorders: bool, quantity: mixed, owner: array{status: string, visibility: string, password: string}|null, available: \Closure(): bool, brand: string, specs: array<string, string>, rank: int|null}
 	 */
-	private static function fact( int $id, WC_Product $part, ?WC_Product $product, string $brand, array $specs, int $now ): PartFact {
-		$variation = $part->is_type( 'variation' );
-		$price     = self::minor( $part );
-		$own       = array();
-		foreach ( $variation ? Cast::map( $part->get_attributes() ) : array() as $taxonomy => $value ) {
-			$own[ (string) $taxonomy ] = Cast::str( $value );
-		}
-		return new PartFact(
-			$id,
-			$variation ? $part->get_parent_id() : 0,
-			// A price below nothing, which a filter can give: no part.
-			$price >= 0 && self::sellable( $part, $variation ? $product : $part ),
-			$brand,
-			max( 0, $price ),
-			$part->is_in_stock(),
-			self::stock( $part ),
-			$own,
-			$specs,
-			$now,
+	private static function read( WC_Product $part, ?WC_Product $product, string $brand, array $specs ): array {
+		return array(
+			'variation'   => $part->is_type( 'variation' ),
+			'parent'      => $part->get_parent_id(),
+			'price'       => self::minor( $part ),
+			'attributes'  => $part->get_attributes(),
+			'variable'    => $part->is_type( 'variable' ),
+			'kit'         => KitType::is( $part ),
+			'status'      => $part->get_status(),
+			'visibility'  => $part->get_catalog_visibility(),
+			'password'    => Cast::str( $part->get_post_password() ),
+			'purchasable' => $part->is_purchasable(),
+			'in_stock'    => $part->is_in_stock(),
+			'managing'    => $part->managing_stock(),
+			'backorders'  => $part->backorders_allowed(),
+			'quantity'    => $part->get_stock_quantity(),
+			'owner'       => null === $product ? null : array(
+				'status'     => $product->get_status(),
+				'visibility' => $product->get_catalog_visibility(),
+				'password'   => Cast::str( $product->get_post_password() ),
+			),
+			'available'   => static fn(): bool => self::available( $part, $product ?? $part ),
+			'brand'       => $brand,
+			'specs'       => $specs,
 			// Its rank, kept with the rest so a warm answer loads no product for smart swaps (D-434); a variation
 			// with none takes its product's, as its other Part specs do.
-			PartMeta::rank( $part, $product )
+			'rank'        => PartMeta::rank( $part, $product ),
 		);
-	}
-
-	/**
-	 * Whether a shopper could be shown this part and could buy it. WooCommerce's own answer lets a person who may
-	 * edit a product buy it unpublished; this one does not ask who is looking.
-	 *
-	 * @param WC_Product      $part  The part.
-	 * @param WC_Product|null $owner The part itself, or a variation's parent.
-	 */
-	private static function sellable( WC_Product $part, ?WC_Product $owner ): bool {
-		return null !== $owner
-			&& ! $part->is_type( 'variable' ) && ! KitType::is( $part )
-			&& 'publish' === $part->get_status()
-			&& 'publish' === $owner->get_status()
-			&& 'hidden' !== $owner->get_catalog_visibility()
-			&& '' === $owner->get_post_password()
-			&& $part->is_purchasable()
-			&& self::available( $part, $owner );
 	}
 
 	/**
@@ -175,7 +158,7 @@ final class WooShopFacts {
 		if ( ! taxonomy_exists( BrandTaxonomy::NAME ) ) {
 			return array();
 		}
-		$terms  = wp_get_object_terms(
+		$terms = wp_get_object_terms(
 			array_values( array_unique( $ids ) ),
 			BrandTaxonomy::NAME,
 			array(
@@ -184,12 +167,12 @@ final class WooShopFacts {
 				'order'   => 'ASC',
 			)
 		);
-		$brands = array();
+		$read  = array();
 		foreach ( is_array( $terms ) ? $terms : array() as $term ) {
 			// The product's ID is a property WordPress adds to the term for this query alone.
-			$brands[ Cast::int( get_object_vars( $term )['object_id'] ?? 0 ) ] ??= $term->slug;
+			$read[] = array( Cast::int( get_object_vars( $term )['object_id'] ?? 0 ), $term->slug );
 		}
-		return $brands;
+		return ShopFactRules::brands( $read );
 	}
 
 	/**
@@ -199,17 +182,5 @@ final class WooShopFacts {
 	 */
 	private static function minor( WC_Product $part ): int {
 		return MinorUnits::from( Cast::float( wc_get_price_to_display( $part ) ), wc_get_price_decimals() );
-	}
-
-	/**
-	 * How many the shop holds, when it counts them and sells no more than it holds.
-	 *
-	 * @param WC_Product $part The part.
-	 */
-	private static function stock( WC_Product $part ): ?int {
-		if ( ! $part->managing_stock() || $part->backorders_allowed() ) {
-			return null;
-		}
-		return max( 0, Cast::int( $part->get_stock_quantity() ) );
 	}
 }

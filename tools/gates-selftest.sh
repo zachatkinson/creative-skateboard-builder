@@ -22,9 +22,13 @@ for fixture in "$fixtures"/*.fixture; do
 		*.template) mkdir -p "$root/templates/admin"; cp "$fixture" "$root/templates/admin/probe.php" ;;
 		*.pot) cp "$fixture" "$root/languages/creative-skateboard-builder.pot" ;;
 		*.po) cp "$fixture" "$root/languages/creative-skateboard-builder-fr_CA.po" ;;
+		42-*) mkdir -p "$root/.github/workflows"; cp "$fixture" "$root/.github/workflows/ci.yml" ;;
+		*.ci.yml) mkdir -p "$root/.github/workflows"; cp "$fixture" "$root/.github/workflows/ci.yml" ;;
 		*.yml) mkdir -p "$root/.github/workflows"; cp "$fixture" "$root/.github/workflows/release.yml" ;;
 		*.cart.ts) mkdir -p "$root/assets/src/cart"; cp "$fixture" "$root/assets/src/cart/probe.ts" ;;
 		*.builder.ts) mkdir -p "$root/assets/src/builder"; cp "$fixture" "$root/assets/src/builder/probe.ts" ;;
+		*.sub-index.ts) mkdir -p "$root/assets/src/builder/graphic"; cp "$fixture" "$root/assets/src/builder/graphic/index.ts" ;;
+		*.block-index.ts) mkdir -p "$root/assets/src/builder"; cp "$fixture" "$root/assets/src/builder/index.ts" ;;
 		6-*|11-*|12-*|13-*) mkdir -p "$root/src/Domain"; cp "$fixture" "$root/src/Domain/Probe.php" ;;
 		22-*) mkdir -p "$root/src/Repository"; cp "$fixture" "$root/src/Repository/Probe.php" ;;
 		14-*|15-*) mkdir -p "$root/assets/src/builder"; cp "$fixture" "$root/assets/src/builder/probe.ts" ;;
@@ -51,6 +55,17 @@ for fixture in "$fixtures"/*.fixture; do
 				*walk*.SECURITY.md) printf '<?php\ndeclare( strict_types=1 );\ndefine( '"'"'CBUILD_VERSION'"'"', '"'"'1.8.0'"'"' );\n' > "$root/creative-skateboard-builder.php" ;;
 			esac
 			printf '<?php\ndeclare( strict_types=1 );\nif ( ! defined( '"'"'ABSPATH'"'"' ) ) {\n\texit;\n}\nfinal class Probe {\n\tpublic const KEPT = 1;\n\tpublic function held(): void {}\n}\n' > "$root/src/Support/Probe.php"
+			;;
+		*.test.php) mkdir -p "$root/tests/Unit"; cp "$fixture" "$root/tests/Unit/ProbeTest.php" ;;
+		# A11Y.md or BENCHMARK.md, with a main file at 1.8.0 and a changelog whose releases are 1.7.0 and 0.9.0 (gate 43).
+		*.a11y.md | *.benchmark.md)
+			mkdir -p "$root/docs"
+			case "$name" in
+				*.a11y.md) cp "$fixture" "$root/docs/A11Y.md" ;;
+				*) cp "$fixture" "$root/docs/BENCHMARK.md" ;;
+			esac
+			printf '<?php\ndeclare( strict_types=1 );\ndefine( '"'"'CBUILD_VERSION'"'"', '"'"'1.8.0'"'"' );\n' > "$root/creative-skateboard-builder.php"
+			printf '# Changelog\n\n## [1.7.0] - 2026-12-03\n\n### Added\n\n- A thing.\n\n## [0.9.0] - 2026-11-20\n\n### Added\n\n- An older thing.\n' > "$root/CHANGELOG.md"
 			;;
 		*.sh) mkdir -p "$root/tools"; cp "$fixture" "$root/tools/probe.sh" ;;
 		*.spec.ts) mkdir -p "$root/tests/e2e"; cp "$fixture" "$root/tests/e2e/probe.spec.ts" ;;
@@ -135,6 +150,13 @@ if CBUILD_INFECTION="bash $stub/writes.sh" CBUILD_STUB_REPORT="$stub/unlisted.js
 	echo "Gates self-test: tools/infection.sh passed a static-analysis kill that is not on the list."; status=1
 fi
 count=$((count + 3))
+# Both runs mutate the lines no unit test runs, so an untested line counts against the floor (D-2140).
+printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$*" >> "$CBUILD_STUB_ARGS"\n' > "$stub/args.sh"
+CBUILD_INFECTION="bash $stub/args.sh" CBUILD_STUB_ARGS="$stub/args.txt" CBUILD_INFECTION_REPORT="$stub/none.json" bash "$tools/infection.sh" > /dev/null 2>&1 || true
+if [ "$(grep -c -- '--with-uncovered' "$stub/args.txt" 2> /dev/null)" != 2 ]; then
+	echo "Gates self-test: tools/infection.sh ran Infection without --with-uncovered."; status=1
+fi
+count=$((count + 1))
 rm -rf "$stub"
 # Gate 30 reads commits, not files (D-922), so its snippets are commits in a throwaway repository: a lane's commit
 # carrying a .mo is refused, by its subject; the i18n: commit carrying the same, a commit of the .po alone, a merge, and

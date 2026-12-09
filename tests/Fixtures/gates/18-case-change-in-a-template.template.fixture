@@ -1,0 +1,11 @@
+<?php
+/**
+ * A template with an unguarded case change.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+?>
+<p><?php echo esc_html( mb_strtoupper( $name ) ); ?></p>

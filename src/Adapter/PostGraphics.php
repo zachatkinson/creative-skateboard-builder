@@ -1,0 +1,298 @@
+<?php
+/**
+ * Shoppers' graphics, recorded as private posts.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Adapter;
+
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Domain\Time\Moment;
+use CreativeBranding\SkateboardBuilder\Port\GraphicNotKept;
+use CreativeBranding\SkateboardBuilder\Port\GraphicPage;
+use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
+use CreativeBranding\SkateboardBuilder\Port\UnreadGraphic;
+use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
+use WP_Post;
+use WP_Query;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Each upload is a private post of `cbuild_graphic` (D-2075, D-2101): its token is the post's name, its owner's key the
+ * title, a signed-in shopper the author, its upload the post's date and the order that holds it the parent, 0 where none
+ * does (D-2220), each a column WordPress indexes or queries without a meta query; its type, pixels, bytes and order are
+ * one meta value. The post type is registered with no
+ * screen, no REST route and no address (`Hooks\GraphicHooks`), so nothing but the plugin's route shows one.
+ *
+ * @since 1.9.0
+ */
+final class PostGraphics implements GraphicStore {
+
+	/**
+	 * The most graphics one owner's list reads.
+	 */
+	private const int MOST = 100;
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param Graphic $graphic The graphic.
+	 * @throws GraphicNotKept Where the post could not be saved.
+	 */
+	public function add( Graphic $graphic ): void {
+		$gmt = Moment::write( $graphic->uploaded );
+		// wp_insert_post() expects slashed data and unslashes it. The date is the Clock's, never the database's.
+		$id = wp_insert_post(
+			wp_slash(
+				array(
+					'post_type'     => GraphicKeys::POST_TYPE,
+					'post_status'   => 'private',
+					'post_name'     => $graphic->token,
+					'post_title'    => $graphic->owner,
+					'post_author'   => GraphicOwner::kept( $graphic->owner )->userId(),
+					// The order, where one holds it, so the graphics no order holds are counted by an indexed column.
+					'post_parent'   => $graphic->order,
+					'post_date_gmt' => $gmt,
+					'post_date'     => get_date_from_gmt( $gmt ),
+					'meta_input'    => array(
+						GraphicKeys::META => array(
+							'type'   => $graphic->type->value,
+							'width'  => $graphic->width,
+							'height' => $graphic->height,
+							'bytes'  => $graphic->bytes,
+							'order'  => $graphic->order,
+						),
+					),
+				)
+			),
+			true
+		);
+		if ( is_wp_error( $id ) || get_post_field( 'post_name', $id ) !== $graphic->token ) {
+			throw new GraphicNotKept( 'The graphic was not recorded.' );
+		}
+		// wp_insert_post() keeps the post where its meta failed: a record that can't be read is none (UPD-3, D-2273).
+		if ( null === self::graphic( get_post( $id ) ) ) {
+			wp_delete_post( $id, true );
+			throw new GraphicNotKept( 'The graphic\'s details were not recorded.' );
+		}
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string $token Its token.
+	 */
+	public function find( string $token ): ?Graphic {
+		if ( ! GraphicToken::is( $token ) ) {
+			return null;
+		}
+		return $this->query( array( 'name' => $token ) )[0] ?? null;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string $owner The owner's key.
+	 * @return list<Graphic>
+	 */
+	public function ofOwner( string $owner ): array {
+		$user = GraphicOwner::kept( $owner )->userId();
+		return $this->query(
+			array(
+				// The title is not indexed: a signed-in owner's are found by the author, which is (audit #15, D-2233); a
+				// visitor's by the title among the graphics alone, which the type and status's index narrows to.
+				'title'          => $owner,
+				'author'         => $user > 0 ? $user : '',
+				// More than one shopper keeps at its most (`UploadLimits::COUNT_MAX`), with room for those orders hold.
+				'posts_per_page' => self::MOST,
+			)
+		);
+	}
+
+	/**
+	 * {@inheritDoc} Counted by the posts' parent column, which WordPress indexes, in one query that reads no post.
+	 *
+	 * @since 1.9.0
+	 */
+	public function unordered(): int {
+		$found = new WP_Query(
+			array(
+				'post_type'              => GraphicKeys::POST_TYPE,
+				'post_status'            => 'private',
+				'post_parent'            => 0,
+				'fields'                 => 'ids',
+				'posts_per_page'         => 1,
+				'ignore_sticky_posts'    => true,
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
+			)
+		);
+		return $found->found_posts;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $from How many to pass over.
+	 * @param int $size How many at most.
+	 */
+	public function page( int $from, int $size ): GraphicPage {
+		$graphics   = array();
+		$unreadable = array();
+		$posts      = $this->posts(
+			array(
+				'offset'         => $from,
+				'posts_per_page' => $size,
+			)
+		);
+		foreach ( $posts as $post ) {
+			$graphic = self::graphic( $post );
+			if ( null === $graphic ) {
+				$unreadable[] = new UnreadGraphic( $post->ID, Moment::read( $post->post_date_gmt ), $post->post_parent );
+				continue;
+			}
+			$graphics[] = $graphic;
+		}
+		return new GraphicPage( $graphics, $unreadable );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $id The record's ID.
+	 */
+	public function discard( int $id ): void {
+		if ( GraphicKeys::POST_TYPE === get_post_type( $id ) ) {
+			wp_delete_post( $id, true );
+		}
+	}
+
+	/**
+	 * {@inheritDoc} One query, which reads the names alone.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param list<string> $tokens The tokens.
+	 * @return list<string>
+	 */
+	public function recorded( array $tokens ): array {
+		$tokens = array_values( array_filter( $tokens, array( GraphicToken::class, 'is' ) ) );
+		if ( array() === $tokens ) {
+			return array();
+		}
+		$posts = $this->posts(
+			array(
+				'post_name__in'          => $tokens,
+				'posts_per_page'         => count( $tokens ),
+				'update_post_meta_cache' => false,
+			)
+		);
+		$found = array();
+		foreach ( $posts as $post ) {
+			$found[] = $post->post_name;
+		}
+		return $found;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string $token Its token.
+	 */
+	public function remove( string $token ): void {
+		if ( ! GraphicToken::is( $token ) ) {
+			return;
+		}
+		foreach ( $this->posts( array( 'name' => $token ) ) as $post ) {
+			wp_delete_post( $post->ID, true );
+		}
+	}
+
+	/**
+	 * The graphics a query finds, the oldest first.
+	 *
+	 * @param array<string, mixed> $query What to find.
+	 * @return list<Graphic>
+	 */
+	private function query( array $query ): array {
+		$graphics = array();
+		foreach ( $this->posts( $query ) as $post ) {
+			$graphic = self::graphic( $post );
+			if ( null !== $graphic ) {
+				$graphics[] = $graphic;
+			}
+		}
+		return $graphics;
+	}
+
+	/**
+	 * The posts a query finds, with their meta in one more query.
+	 *
+	 * @param array<string, mixed> $query What to find.
+	 * @return list<WP_Post>
+	 */
+	private function posts( array $query ): array {
+		$found = new WP_Query(
+			$query + array(
+				'post_type'              => GraphicKeys::POST_TYPE,
+				// Named, so the query finds them whoever asks: the type's capabilities are staff's alone.
+				'post_status'            => 'private',
+				'posts_per_page'         => 1,
+				'orderby'                => array(
+					'date' => 'ASC',
+					'ID'   => 'ASC',
+				),
+				'no_found_rows'          => true,
+				'ignore_sticky_posts'    => true,
+				'update_post_term_cache' => false,
+			)
+		);
+		$posts = array();
+		foreach ( is_array( $found->posts ) ? $found->posts : array() as $post ) {
+			if ( $post instanceof WP_Post ) {
+				$posts[] = $post;
+			}
+		}
+		return $posts;
+	}
+
+	/**
+	 * A post as a graphic, or null where it is not one.
+	 *
+	 * @param WP_Post|null $post The post.
+	 */
+	private static function graphic( ?WP_Post $post ): ?Graphic {
+		if ( null === $post ) {
+			return null;
+		}
+		$meta     = Cast::map( get_post_meta( $post->ID, GraphicKeys::META, true ) );
+		$type     = GraphicType::tryFrom( Cast::str( $meta['type'] ?? null ) );
+		$uploaded = Moment::read( $post->post_date_gmt );
+		if ( null === $type || null === $uploaded || ! GraphicToken::is( $post->post_name ) ) {
+			return null;
+		}
+		return new Graphic( $post->post_name, $post->post_title, $type, Cast::int( $meta['width'] ?? null ), Cast::int( $meta['height'] ?? null ), Cast::int( $meta['bytes'] ?? null ), $uploaded, Cast::int( $meta['order'] ?? null ) );
+	}
+}

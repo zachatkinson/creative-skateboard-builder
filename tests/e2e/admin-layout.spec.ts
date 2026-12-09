@@ -1,4 +1,5 @@
 import { test, expect, Page } from './support/test';
+import { openProductBoxes } from './support/cli';
 import { login } from './support/login';
 
 /**
@@ -196,6 +197,11 @@ async function misplaced( page: Page, region: string ) {
 		return { checked, found };
 	} );
 }
+
+// Every box of the product editor open, whatever a test before left (#282, D-2454).
+test.beforeEach( () => {
+	openProductBoxes();
+} );
 
 test.describe( "The admin kit's labels on a desktop", () => {
 	test.use( { viewport: { width: 1440, height: 900 } } );

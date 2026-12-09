@@ -28,7 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * part", so it reads the same whichever of them is the option on show. Every sentence is whole: a value takes a
  * numbered place in it, and none is built from pieces.
  *
- * @since 1.8.0 Replaces `Front\Words\FindingWords`, its 1.7.0 name, kept deprecated until 1.9.0 (D-2001).
+ * @since 1.8.0 Replaces `Front\Words\FindingWords`, its 1.7.0 name, kept deprecated until 1.10.0 (D-2001).
  */
 final class FindingWords {
 

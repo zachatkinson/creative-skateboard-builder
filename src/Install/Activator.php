@@ -61,6 +61,8 @@ final class Activator {
 		// Deactivation cancelled every job, the upkeep's with them: they are queued again (SEC-10, D-1768, D-1773).
 		if ( Sites::hasQueueTables() ) {
 			Plugin::container()->get( UpkeepOwed::class )->ensure();
+			// The graphics' retention too, where any graphic is kept (UPD-1, D-2274).
+			Plugin::container()->get( GraphicPurgeOwed::class )->ensure();
 		}
 	}
 

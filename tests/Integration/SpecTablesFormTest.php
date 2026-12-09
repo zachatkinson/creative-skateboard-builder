@@ -648,6 +648,58 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 		self::assertSame( 'A chart holds 100 sizes at most. Clear some rows.', self::described( $screen, 'cbuild-chart', array( 'table' => $id ) )['errors']['sizes'] ?? null, 'the 101st size, on the list' );
 	}
 
+	// The 1.9.0 audit's ALL-E1 (D-2378): a plugin that stops WordPress saving the chart, here through
+	// wp_insert_post_empty_content (wp-includes/post.php), gives the form its problem with the rows as typed and one line in
+	// the log, not a critical error page.
+	public function test_a_chart_wordpress_refuses_to_save_keeps_the_rows_and_logs_one_line(): void {
+		$this->as( 'shop_manager' );
+		$id     = $this->independent();
+		$logger = new class() implements \WC_Logger_Interface {
+			/**
+			 * The lines written.
+			 *
+			 * @var list<array{level: string, message: string}>
+			 */
+			public array $entries = array();
+			public function add( $handle, $message, $level = \WC_Log_Levels::NOTICE ) {}
+			public function log( $level, $message, $context = array() ) {
+				$this->entries[] = array(
+					'level'   => $level,
+					'message' => $message,
+				);
+			}
+			public function emergency( $message, $context = array() ) {}
+			public function alert( $message, $context = array() ) {}
+			public function critical( $message, $context = array() ) {}
+			public function error( $message, $context = array() ) {}
+			public function warning( $message, $context = array() ) {}
+			public function notice( $message, $context = array() ) {}
+			public function info( $message, $context = array() ) {}
+			public function debug( $message, $context = array() ) {}
+		};
+		add_filter( 'woocommerce_logging_class', static fn() => $logger );
+		add_filter( 'wp_insert_post_empty_content', '__return_true' );
+		try {
+			[ $screen, $next ] = $this->send(
+				array(
+					'cbuild_action' => 'save',
+					'cbuild_table'  => (string) $id,
+					'cbuild_name'   => 'Independent',
+					'cbuild_rows'   => array( array( 'size' => '159' ) ),
+				)
+			);
+		} finally {
+			remove_filter( 'wp_insert_post_empty_content', '__return_true' );
+		}
+		self::assertNull( $next );
+		$form = self::described( $screen, 'cbuild-chart', array( 'table' => $id ) );
+		self::assertNotNull( $form );
+		self::assertSame( 'WordPress did not save the chart. The rows are still here to save again. If it happens again, WooCommerce > Status > Logs says why.', $form['errors']['name'] );
+		self::assertSame( array( '159' ), array_column( self::field( $form, 'sizes' )['rows'], 'size' ), 'the rows as they were typed' );
+		self::assertCount( 1, $logger->entries );
+		self::assertSame( 'error', $logger->entries[0]['level'] );
+	}
+
 	public function test_a_hostile_post_saves_nothing_and_echoes_nothing_unescaped(): void {
 		$this->as( 'shop_manager' );
 		$id     = $this->independent();

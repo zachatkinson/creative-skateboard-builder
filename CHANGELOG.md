@@ -2,6 +2,221 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html). One entry per milestone; `v1.0.0` closes milestone 10 (D-236).
 
+## [1.9.0] - 2026-12-09
+
+### Added
+
+- A shopper may upload a graphic of their own, JPEG or PNG, through `cbuild/v1/graphics` (`POST`), read it back and delete it through `cbuild/v1/graphics/(?P<token>[0-9a-f]{32})` (`GET`, `DELETE`). The file's content is checked before it is decoded and saved again at full size, so no metadata and nothing after the image is kept (Module A, A1, D-2100).
+- The routes' refusals `cbuild_graphic_nonce` and `cbuild_no_graphic`, beside the upload's own codes (D-2104).
+- The filter `cbuild_graphic_limits`: the types, bytes, pixels, count, hourly uploads and site's kept graphics, after the shop's settings. An answer may narrow the types, never add one, and set each limit anywhere in its range, raising it too; out of range, the setting's stands.
+- The post type `cbuild_graphic` and its meta `_cbuild_graphic`, one private record a graphic, with no new table (D-2075, D-2101).
+- The daily job `cbuild_purge_graphics`, in the upkeep group: 7 days for a graphic no order holds, 90 after its order is completed for one that does.
+- The privacy exporter and eraser "Uploaded graphics", `creative-skateboard-builder-graphics`; deleting an account deletes its graphics no order holds (D-2103).
+- The kit switch "Your own graphic", `own_graphic` in `_cbuild_settings`, on the Build tab. Unlike every other switch it is off by default, the key left out too, until the shop can approve and print a graphic (D-2076).
+- A deck's Part spec "Takes your own graphic", `_cbuild_takes_graphic`, in the Part specs panel's "In the builder" card. Off unless ticked; a variation takes its product's (D-2111).
+- The settings for shoppers' graphics, a card of their own at WooCommerce > Settings > Builder: the largest file (`graphic_megabytes`, 10), the most pixels (`graphic_megapixels`, 30), how many a shopper keeps (`graphic_count`, 5), and the days a graphic is kept with no order (`graphic_unordered_days`, 7) and after its order is completed (`graphic_ordered_days`, 90) (D-2112).
+- The editor's placement, `cbuild/v1/graphics/(?P<token>[0-9a-f]{32})/placement` (`PUT`), and `cbuild/v1/graphics/placement` (`DELETE`): the placement sent as four numbers, or Fit to deck, Fill to edges or Reset, kept on the deck by the server, which works out the resolution at print size (300 DPI passes, 150 to 299 may print soft, under 150 can't be ordered) and the safe area's edges the graphic crosses, and answers them in words. The placement is kept with the shopper's session, `cbuild_placed_art` (Module A, A2, D-2150, D-2151).
+- The editor's guides, the cut line, the bleed 1/8 in past it, the safe area 1/4 in inside it and the truck holes, drawn from the chosen deck's own width, length, nose and holes, the 3D view's outline (D-2152).
+- The editor on the deck step, where the kit offers a graphic and the deck takes one: the upload, the graphic on the deck with its guides and a legend that names each by its line, its resolution and the safe area in words, and Remove graphic. Without JavaScript the upload is a plain form and the graphic is placed with Fit to deck. The state route's view carries it as `view.graphic` (D-2154, D-2155).
+- While a graphic is placed, Add to cart is refused with the reason in words, until the shop can approve and print one (D-2156).
+- The editor's buttons and keys: the arrows move the graphic 1/8 in, `+` and `-` scale it, `[` and `]` turn it 1°, and the buttons turn it 90° and Fit, Fill or Reset it; then drag with one finger or pointer and pinch with two. Each change is drawn at once and kept by the server, which says the resolution and the safe area politely, at most once a second. The editor's script loads on the first touch, apart from the builder's (D-2157).
+- The placed graphic in the picture and the 3D view, on every step: over the deck's layer, cut by the deck's outline, and on the 3D deck's underside, moving with each placement the server keeps. The 3D scene's deck carries it as `art` and `texture.bottom` (D-2162).
+- Two settings that keep shoppers' uploads from filling the disk: `graphic_hourly`, how many graphics one address may upload in an hour (30), whatever its cookies, refused `cbuild_graphic_hourly` (429, with `Retry-After`); and `graphic_site_count`, how many graphics no order holds the site keeps (200), past which an upload that replaces none is refused `cbuild_graphic_site_full` (503). `cbuild_graphic_limits` gives and takes both as `hourly` and `site` (D-2220).
+
+- A saved build keeps the shopper's own graphic placed on its deck, and opening it from My builds puts the graphic back. Where the shop no longer keeps the graphic, the build opens without it and says so once, in the state's new `view.graphic.gone` (D-2150).
+- My builds' address is a field in WooCommerce > Settings > Advanced > Account endpoints, saved in the option `cbuild_my_builds_endpoint` as a slug; a shop that never saves it keeps `/my-account/my-builds/` (#208, D-2192).
+- The Catalogue check names each wheel a kit offers whose photo gives the 3D view no face, with why and what photo gives one: `wheel_face_refused`, under "Plain wheel faces in 3D" with the packs, which that list was named for ("Packs with plain faces" before), and not a thing to fix (#266, D-2197).
+- For developers: `composer api:check` holds the upload's refusals, `cbuild_graphic_missing`, `cbuild_graphic_bytes`, `cbuild_graphic_type`, `cbuild_graphic_pixels`, `cbuild_graphic_unreadable`, `cbuild_graphic_full`, `cbuild_graphic_no_session` and the rest, with `cbuild_graphic_nonce`; the privacy tools `creative-skateboard-builder-graphics`; the Catalogue check's `wheel_face_refused` and 1.8.0's `pack_faces_fall_back`; and the builder address's `cbuild_graphic_said` and `cbuild_graphic_sent`, which HOOKS.md now lists, so renaming one fails it as any public name does (D-2316).
+
+- For developers: the upload's refusals `cbuild_graphic_memory_short` (503, D-2240) and `cbuild_graphic_saved` (413, D-2298), which `composer api:check` now holds with the rest.
+- For developers: gate 43 fails a release from 1.0.0 on without its section and results row in A11Y.md and its measurements in BENCHMARK.md; A11Y.md describes 1.9.0's graphic editor for a keyboard, a screen reader and a phone, with a step of the manual script for it (UX-1, D-2446).
+- `--cbuild-accent-own`, the accent the builder works out where a theme sets no `--cbuild-accent` (D-2429).
+- `--cbuild-guide` and `--cbuild-guide-halo`, the dark line of each of the graphic editor's guides and the light line outside it, so the cut line, the bleed, the safe area and the holes read over dark art and light (D-2413).
+- A soft shadow on the floor under the 3D board (D-2134).
+
+### Changed
+
+- `cbuild/v1/graphics` (`POST`) and the editor's plain form take an upload only for a kit whose Your own graphic switch is on: the upload names its `kit`, and one that names a kit with the switch off, or none, is answered 404 `cbuild_graphic_off` before a session is started for it (D-2220).
+- A graphic's record keeps the order that holds it in its post's parent too, 0 where none does, so the site's count reads an indexed column (D-2220).
+- For developers: `templates/admin/check.php` keeps 1.6.0's count and null in its `$offered` `@var` until 1.10.0, with 1.9.0's other removals (D-2110, D-2311).
+- The builder no longer sets `--cbuild-accent` on its own element, so a theme's accent reaches the primary button too. A theme rule that reads `var(--cbuild-accent)` with no fallback now gets the theme's own value or nothing; read `var(--cbuild-accent, var(--cbuild-accent-own))` for the builder's accent (D-2429).
+
+- `schema/state.json` describes every field of the view the builder's templates bind and its script reads, and the script's types are made from it, so a renamed field fails a test rather than the builder going quiet (COH-C-1, D-2350).
+- The 3D view's view and trick buttons come with the state's view, as `view.three.buttons`, each with its words, which the Build tab's switches share: a trick the plugin adds is drawn with no change to the template (COH-D-1, D-2351).
+- The carts', a kit's page's and an order's screens' rules are stylesheets under the same checks as the rest, and an order's board places its layers by the builder's own rule (COH-D-10, D-2368, D-2369).
+- `view.scene.deck` and `cbuild_scene`'s deck carry `middle`, the middle of the deck's length from the trucks' midpoint; the 3D view draws the deck's ends from it and the editor places the shopper's graphic from it, so the two can't drift apart (D-2295).
+- For developers: the update checks start from 1.8.0, and what 1.8.0's entry said goes in 1.9.0 stays until 1.10.0, as 1.8.0's container still builds or reaches each: `Admin\Form\Assets`, `Admin\PartSpecsLayout`, `Support\LayerMeta`, `Support\PartRank`, `Support\StoredKit`, `Support\NotOffered`, `Front\StateAnswer\OwnerWords`, `Front\Words`, `Front\RangeWords` and `Front\Words\`, `Front\PageTitle::base()` and `::asking()`, `Port\Kits::forget()` and `::warm()`, `Mismatch`'s `$item`, `OrderedPick`'s `$slot` and `$item`, and `BuildTerms`' route members (D-2110). So do the members 1.8.0 already marked as kept for older releases: `Front\StateAnswer::size()`, `::label()` and `::text()`, `Front\BuilderPage::sent()`, `Front\SignInReturn::field()`, `Front\Words::measure()` and `::span()`, and the optional last arguments of `withLayers()` on `Service\SpecImport`, `Service\ImportPlan` and `Service\ComposedPictures` (D-2435).
+- For developers: in CI the browser test of the Quality bar's pick holds the 100 ms scaled by how much slower than the reference Mac the runner's browser does a fixed piece of work, at most 1.5 times, and prints the runner's figure, the scale and the limit; locally the 100 ms holds as it is (#268, D-2489).
+- For developers: Infection runs with `--with-uncovered` in `composer infection` and CI, so a line outside the domain that no unit test runs counts against the 98 % floor. Every class outside the domain is unit tested or, where it is WordPress's or WooCommerce's calls, left out with the integration test that proves it; a method of that kind in a class otherwise mutated is on `infection.json5`'s new `global-ignore` list (TEST-1, D-2140).
+- For developers: rules that only a WooCommerce product, cart or order reached are decided by new internal classes that take plain values and are unit tested, among them `Admin\Check\FindingPlace`, `Admin\PartSpecs\SpecsFields`, `Admin\PartSpecs\InBuilderFields`, `Adapter\ZoneRates`, `Adapter\ShopFactRules`, `Cart\LineShown`, `Front\SavedBuildActs` and `Privacy\PrivacyAnswers`. No public hook, route, setting or class 1.8.0 shipped changes (D-2141).
+- The 3D view's trucks look cast: the hanger is lofted from round axle housings up to the bushings' seat, with rounded edges that catch the light; the baseplate has rounded edges, its bolt holes, the kingpin's boss, the pivot's cup and a rib between them (D-2130, D-2131, D-2136).
+- The 3D view's bushings are a barrel above the hanger and a cone below, meeting, each in a cup washer; the kingpin is threaded below its nylock nut (D-2136).
+- The 3D view's axles carry a speed washer each side of each wheel and a nylock nut outside it, as on a real truck (D-2136).
+- The 3D view's wheels are turned as a street wheel, with a dished face and a broad round shoulder, shaded as urethane rather than flat white, and the bearings sit in their seats, their shields between steel races (D-2132, D-2136).
+- Each bolt has a nylock nut under the baseplate, or under the deck without trucks, where it is long enough to hold one (D-2131, D-2136).
+- The 3D view's Graphic close-up button is now Close up, and looks along the board from beyond the tail, a little above the deck, with the tail's truck and wheels close (D-2136).
+- The bushings, the axle housing and the kingpin are drawn at a street truck's sizes (D-2135).
+- Tested up to WordPress 7.2. The newest test leg runs WordPress 7.2 with WooCommerce 11.3.1, and the oldest stays WordPress 7.0 with WooCommerce 11.2.0 (D-2399).
+
+### Deprecated
+
+- `Order\OrderBoard::STYLES`, which 1.9.0 no longer reads; the board's rules are the stylesheets `Support\Sheets::BOARD_LAYER` and `ORDER_BOARD` name. It goes in 1.10.0 (D-2368).
+
+### Fixed
+
+- The 3D view no longer stops when a shopper goes back to a wheel it has already shown. An image already loaded was handed over before the view had made the texture that waits for it (#269, D-2178).
+- Where a kit's board opens in 3D, a 3D view that stopped on an error opens again on the shopper's next pick or step, and one that lost its graphics context opens again as soon as the browser gives the context back, so the shopper is no longer left on the 2D picture with no way back. A browser that can't draw it at all keeps the 2D picture (#269, D-2178).
+- The editor's rows of buttons touched each other; they stand apart now.
+- A signed-in shopper's graphic was uploaded and placed as a visitor's, and their page then showed none: the builder's requests now carry their REST nonce (D-2158).
+- A move made while the editor's last answer was on its way was undone by that answer: the move is kept and sent (D-2159).
+- The state route asked one query more on every step since the editor came, past the benchmark's cap: the editor's view now asks nothing off the deck step (D-2160).
+- A shopper's file over the host's upload limits is said to be too large, in the size the host takes, not "Choose a JPEG or PNG": over `upload_max_filesize`, over `post_max_size` without the script (the plain form's address now carries `cbuild_graphic_sent`), and where the script gets no answer it can read, which it now says in the view's new `view.graphic.failed`. The shop's largest file is held to `wp_max_upload_size()` (D-2222).
+- On a network the shop's largest file is held to the network's Max upload file size, 1,500 KB unless the network admin sets it, as `wp_max_upload_size()` gives it there, and the Settings tab said nothing of it. Largest file now says, beside the field and in its help, the size a shopper's file is held to and who can raise it, wherever the site's or the network's upload limit is below the setting. The setting keeps the value typed (D-2485, D-2486).
+
+- A build is held out of the cart only while its editor shows a placed graphic: a switch to a deck that takes none, a graphic the retention deleted or another replaced, or a sign-in mid-build no longer holds it with no Remove graphic to press (D-2221).
+- The graphics' retention deletes as it reads, ten batches of 200 a run, and queues the next run from where it stopped, so a site with many graphics is worked through in steps (D-2223).
+- A shopper's graphic the site could not keep (no uploads folder, the image editor failing, the record not kept) is said in WooCommerce's log once an hour, by its type and the editor's error code alone (D-2224).
+- A personal data export's archive holds the shopper's uploaded images themselves, in its `uploaded-graphics` folder, as the privacy policy text says, not only their details (D-2225).
+- Remove graphic moves focus to the file field and says once that the graphic is off the deck, where focus was lost and nothing was said (D-2226).
+- The upload's form says, before the picker opens, that the image must be the shopper's own or one they have permission to print, and that the shop can refuse any graphic (D-2227).
+- The editor's plain form sent from a page open too long says to reload the page, as the routes do, not to allow cookies (D-2229).
+- A shopper's graphic is read only from a file PHP received as the request's upload (`is_uploaded_file()`), as the spec CSV import already was (D-2230).
+- A personal data export gives an uploaded graphic's time, and a saved build's, as the site writes dates and times, in its own time zone, not in UTC (D-2231).
+- The editor's lead, its file field and its refusals name the image types the shop takes, which `cbuild_graphic_limits` may narrow, and its legend writes the bleed and the safe area as ⅛″ and ¼″ (D-2232).
+- An account's graphics are found by the post's author, an indexed column, for the exporter, the eraser and a deleted account (D-2233).
+- The suggested privacy policy text no longer says a shopper's graphic has no public address, which a server that reads no `.htaccess`, as nginx, would make untrue; it says the file is named by a long random code that is never published (D-2234).
+- A shopper's graphic is streamed from its file, never read whole into memory, and placements count against a rate limit of their own, five times the shop's a minute and never fewer than 600, past which they are answered 429 (D-2235).
+- A benchmark holds an upload at the pixel cap to 10 seconds under each image editor, and GD's memory to WordPress's 256 MB for image work (D-2236).
+- Under GD, which holds a whole image in PHP's memory, a shopper's graphic is held to the pixels the request's memory leaves room for, where that is fewer than `graphic_megapixels`: a larger one is refused before it is read, `cbuild_graphic_memory` (413), with the largest size the shop takes, where a 30-megapixel image would have stopped PHP in WordPress's 256 MB. Site Health's new `cbuild_graphic_memory` test says when it holds the setting lower (D-2238). Where the memory left holds less than a megapixel, the refusal is `cbuild_graphic_memory_short` (503), which names no size and asks the shopper to try again later or with a smaller image, and Site Health says the memory is nearly used up (D-2240).
+- Under Imagick a graphic with a colour profile, as a phone's Display P3 photo, is turned to sRGB through it, to the sRGB-v4 profile of Compact ICC Profiles (CC0) the plugin now ships, before the profile is stripped, so its colours print as they look; under GD, which reads no profile, its numbers are kept (D-2237).
+- The 3D view draws brass bolts gold, not black, and coloured bolts, bearings and hangers close to the colour their photos show, not much darker. The colour reader takes a part's body by its hue before its shade, and reads a tinted body where it is lit, not at its commonest shade, which on a shiny part is its darker reflections (#255, D-2190).
+- A photo reading kept by an older reader is read again, so the colour reader's fix reaches a shop's parts with the update, not up to 30 days later. Each kept reading names its reader's version (`reader`); one from 1.8.0 names none, and counts as each reader's first (#259, D-2191).
+- A mixed pack's listed wheel that the kit's wheels slot no longer takes, as when it was moved to another category after the pack was saved, gives the 3D view no face, as a drafted one does; save and import refused it already (D-2010, D-2077, D-2193).
+- See it at real size no longer opens the board from before a pick in the moment between the pick and its answer: from the pick, the button says it is busy until the picked board is made (#257, D-2170).
+- A mixed wheel pack sold in sizes now shows its four wheel faces in the 3D view: each size takes the pack listed on its product. The Catalogue check asks the sizes the kits offer, so it names a pack whose sizes the 3D view draws plain, and the specs import refuses `pack_wheels` on a size's row and names the product's row to put it on (#256, D-2171).
+- The Catalogue check no longer hides findings of the kind "Offered with a usual value assumed" behind a view saved in 1.7.0. A saved table view now shows each kind it didn't know about where the table opens showing it, and keeps hidden a kind it chose to hide (#258, D-2172).
+- On the Build tab, "The 3D view opens on" follows the view buttons as they change: a place whose button is turned off leaves the list, and the choice goes back to the build; a place turned on joins it, before the kit is saved (#260, D-2173).
+- The Mixed pack tick's help and the Catalogue check's sentence for a pack drawn with plain faces now say that the 3D view can take the faces from a product photo of the pack's four wheels, in a square or a row, once Mixed pack is ticked (#261, D-2174).
+- The 3D view reads a pale wheel's photo: a soft shadow under the wheel no longer counts against its roundness, a pale wheel's tread is read from its pale samples, not its print, and on a cut-out only clear samples are its ground. Blotto's White 53 gets its face and a cream tread; the gel wheels read as before. The wheel face and pack split readers are the second, so a photo 1.8.0 refused is read again with the update (#266, D-2195).
+- A wheel whose photo gives no face is drawn plain in 3D, in the view's wheel colour, not with the flat picture's side view wrapped round it. `view.scene.wheels.texture` is null unless `cbuild_scene` gives one (#266, D-2196).
+- On a slow phone, See it at real size could make its model twice after a pick, the first from the board before the pick's answer, and keep its button busy for both. It now waits until the 3D view has drawn the answer (#267, D-2210).
+- On a slow host, a pick's answer moved the cards under the picked one by its smart swaps' line, and, where the pick moved the builder on as No risers does, the page under the builder. The picked card now keeps that line, and the step its height, from the press until the shopper's next press (#228, D-2213).
+- A Next pressed just before a pick's answer arrived, and let go just after, was lost where the answer moved Next from under the pointer, as the phone bar's Next moves when the step grows or shrinks. The builder now takes that press (#251, D-2180).
+- Where PHP's GD is built against the system's libgd, as Ubuntu's and Homebrew's PHP are, and Imagick is not loaded, a build with a blurred layer got no picture: that GD refuses bicubic scaling. The blur now falls back to Catmull-Rom scaling (#265, D-2181).
+- In Firefox, about one page load in a thousand left the builder half started: its script ran after the page's interactive parts had started without it, so the builder never marked itself ready. The builder's script now runs before every other script module on the page (#93, D-2080).
+- SECURITY.md's 1.9.0 walk names the four graphics routes and the editor's plain form, the upload caps, and each log line, with the tests that prove them (DOCS-2, DOCS-3, SEC-5, D-2317).
+- SETTINGS.md says `cbuild_graphic_limits` may widen the file and pixel limits within their range as well as narrow them, and HOOKS.md that the filter is asked each time the limits are read, not only on an upload (DOCS-13).
+- PRIVACY.md lists the graphics' retention job with the other upkeep, each log line and once-an-hour key 1.9.0 writes, and the suggested policy text's two paragraphs on shoppers' graphics (D-2444, D-2445).
+- The graphic editor's file field has a 44 px target on a phone, as every other control of the builder has; it was 21 px tall (ALL-H5-3).
+- For developers: the reindex's "100 at a time" in Site Health, the Catalogue check and WP-CLI, and the check ability's "the first 500", are held to the constants they name, and a test fails for any new batch or cut written in words without its case (COH-B-3, D-2449).
+- For developers: the admin templates drop the fallbacks they kept for 1.6.0's and 1.7.0's screens, which no update starts from now that 1.8.0 is the previous release; the width guide's Remove button is named by its one pattern alone (COH-D-11, D-2311).
+- Where a deck has no layer image, the 2D picture shows the shopper's graphic in the deck photo's place, cut by the deck's cut line, on every step and the review, as the 3D view does (1.9.0 audit D-1, D-2250).
+- The graphic editor's deck stands beside its controls, as tall as the room left between the stage and the bar, so a phone shows the graphic and the buttons together (the custom property `--cbuild-graphic-room`); a turned graphic no longer makes the page scroll sideways; a right-to-left page no longer mirrors the graphic; and a theme's rules for a bare heading or list no longer reach the editor's heading and legend (1.9.0 audit D-4, D-5, COH-D-3, COH-D-4, D-2251).
+- The graphic editor leaves a key with Command, Ctrl or Alt and an arrow to the browser, so the page zooms and goes back as usual; AltGr still types `[` and `]` (1.9.0 audit UX-2, D-2252).
+- The graphic editor's script, where it fails to load, is loaded again on the next press, and the upload and Remove graphic are sent as their plain forms meanwhile (1.9.0 audit JS-2, D-2252).
+- A placement or Remove graphic the shop refused, or that got no answer, says why in the editor, in the state's new `view.graphic.unsaved` where there is no answer to read, and the graphic goes back to where the shop kept it (1.9.0 audit UX-3, D-2253).
+- An upload on its way marks the form busy and, past a moment, says "Uploading your image." (`view.graphic.uploading`, shown in `view.graphic.sending`); a second press sends nothing (1.9.0 audit UX-4, D-2254).
+- The editor's move buttons are named "Move graphic up", "down", "left" and "right", apart from the 3D view's (1.9.0 audit UX-6, D-2256).
+- The editor's plain forms name their fields by `GraphicForm`'s constants, new `BACK`, `KIT`, `DECK` and `NONCE` beside `ASK` and `FILE`; Remove graphic loses a class no stylesheet styled (1.9.0 audit COH-D-2, COH-D-17, D-2255).
+- Without the script, the graphic's plain form comes back at the editor, `#cbuild-graphic`, and a refused file starts the page's title with "Error:" (1.9.0 audit UX-5, D-2257).
+- A build whose deck holds the shopper's graphic says, at the review before Add to cart, that it waits out of the cart (`view.graphic.held`), and the switch's note and help and the graphics card say so in the admin (1.9.0 audit UX-7, D-2258).
+- On the Settings tab, each whole number's help says its range and its unit, as DataForm's number field draws no unit after it (1.9.0 audit D-10, D-2259).
+- The state's schema describes a step card's `value`, `hasSwaps` and the store's own `swapsHeld` (1.9.0 audit JS-3, D-2261).
+- The 3D view's bolt and baseplate boundaries are tested to the micrometre, with no StrykerJS disable left on them (1.9.0 audit TEST-4, D-2262).
+- In French, the shopper's graphic is « image » throughout, and the translations' check refuses « graphique » (1.9.0 audit UX-8, D-2263).
+- The browser suites fail on an exception thrown, or an error logged, by one of the plugin's own scripts (1.9.0 audit TEST-2; D-2260).
+- A full site's refusal says to try again in a few days, not tomorrow, and a kit switched off since the page loaded says to reload it (1.9.0 audit UX-13, UX-14, D-2264).
+- The picture's description, the caption and the 3D canvas's name, says the shopper's graphic is on the deck where one is placed (1.9.0 audit UX-11, D-2265).
+- Back at an earlier step, the rail says a later step's pick and links each later step while every step before it has one, the review too (1.9.0 walkthrough D-19, D-2269).
+- A deck that takes no graphic says the shopper's graphic is kept for one that does, and each deck card that takes a graphic says so (1.9.0 walkthrough D-6, D-16; D-2267).
+- My builds says which saved build keeps your own graphic, and a build that opens without its graphic says so once, at the top, with a link to the deck step (1.9.0 walkthrough D-8, D-9; D-2268).
+- The graphic editor names a phone's gestures where the pointer is coarse, its lead states the size and the pixels a file may have, its file field and Upload are drawn as its controls and readable on a dark theme, and it stays inside its column on a narrow phone (1.9.0 audit UX-12, walkthrough D-13, D-15; D-2266).
+- A sold-out pick is no longer offered another sold-out part as a swap, for less, better or in the same board for less: a swap's own slot has no problem after it (D-2370).
+- In a kit that asks for the risers before the wheels, wheels that no riser in stock clears are hidden again, as in the usual order: each riser in stock is judged with the wheels, the one picked too (D-2371).
+- In a kit that asks for the bearings before the wheels, wheels sold with their bearings are hidden beside bearings already picked, and a change to such wheels takes the bearings out, where the cart refused the build. The fit finding `bearings_included` is found on the wheels and the bearings, as a pair that does not fit is (D-2371).
+- A grip sheet sized with a 0, such as "0 x 33", is a value that does not read, listed by the Catalogue check, where it stopped the reindex's batch and made the Catalogue check and the Part specs panel fail (D-2372).
+- The specs export writes a wheel pack on its product's row alone, so a size that kept 1.8.0's pack of its own no longer makes the exported sheet refuse that row on import (D-2373).
+- The specs export and import read a page's own layer images with the page, so each row's image name costs no query of its own: about 4,000 fewer queries at 2,000 parts (D-2374).
+- Uninstall passes over a spec table or graphic record a plugin refuses to delete, where it went round until PHP stopped it and left the rest in place (D-2375).
+- A specs sheet names a maker's chart whatever its case, as the Spec tables screen keeps the names unique (D-2376).
+- The index job's reading of the parts' photos asks the kits for a batch's slots at once, not a product read a part (ALL-A2-3, D-1774).
+- A variation set to "Any" of an attribute is no longer offered, as WooCommerce's cart refused it without a value the builder never asks for; the Catalogue check names each, `variation_takes_any`, to give it a value of its own (D-2377).
+- A maker's chart WordPress refuses to save, as a plugin's filter can, keeps its typed rows on the form with a problem that says so, and writes the reason to the log, where the screen gave WordPress's critical error page (D-2378).
+- A step's sold-out fold holds at most 500 looks, as the step does, so a catalogue with thousands sold out draws no more cards (ALL-A4-2, D-264).
+- Fill to edges stops at the widest a graphic prints at, four deck lengths, so art wider than about 4 to 1 leaves the deck's ends bare, which the editor's check says; recorded, as the cap bounds the print file (ALL-A4-1, D-2380).
+- The pictures' 30 days are recorded for order emails: an email's picture can stop loading 30 days after it was last shown, and the order's own page draws it again (ALL-D-4, D-2379).
+- The parts upkeep reads a batch's posts together before asking each part's parent, not a query a part (ALL-E4).
+- The personal data export says a graphic whose file is gone is missing, and writes a warning, with the request's ID alone, where the images could not be put in the archive (ALL-D-1, ALL-D-2, D-2381).
+- Where a kit's settings are refused whole, the Build tab's notice says nothing on the Layout and 3D view cards was saved, nor the width guide, wheel guide, slots' questions or assembly time, where it named only four of them (D-2390).
+- The graphic editor's form without the script checks the deck before it keeps an upload: for a deck sold out, no longer taking a graphic or no longer the build's, the file is neither kept nor counted, and the editor says to choose another deck, where it kept the file, placed nothing and said nothing (D-2391).
+- The builder's chip groups name a global attribute through WooCommerce's `woocommerce_attribute_label` filter, as WooCommerce's own pages do, so a translation plugin's name for it is shown (D-2392).
+- The Build tab's Rules card without the script names each rule's switch by what it checks, as the card with the script does, where all six were "Check this rule" (D-2393).
+- The Settings tab writes its limits over 999 as the language writes numbers: "a whole number from 10 to 6,000", where it wrote 6000 (D-2394).
+- On a wheel product's Part specs, the card that lists a pack's wheels is named Wheel pack, so it no longer shares its name with the Mixed pack tick inside it (D-2395).
+- The Part specs fields without the script mark a value the save refused as invalid and say why beside the field, tied to it for screen readers, where only the notice at the top said it (D-2398).
+- The Build tab's assembly fee takes at most 14 characters, as Settings' New kits fee does, and both tabs show the fee and say their shut card's summary the same way (D-2331).
+- The Store API's add-item says every reason a build is refused, as a change of its quantity does, where it said only the first; both answer 404 for a kit the shop does not have and 400 otherwise (D-2334).
+- The 3D view draws bolts that give no length at the usual length over the riser, as the bolt length rule asks for, where it drew them at 1 in whatever the riser (D-2336).
+- A deck range the Part specs panel refuses names Narrowest deck and Widest deck by the specs' own labels (D-2339).
+- The Settings tab shows the graphics' settings as their save reads them (D-2341).
+- A saved build reads its assembly as the build's link does: on unless the form says off (D-2344).
+- A size filter in the builder's address is read only as a size's name, such as 8.25in or 54mm (D-2344).
+- The admin writes millimetres with a no-break space, as the shop does, so a number and its unit stay together; translators have one "%s mm" to keep (D-2345).
+- In a right-to-left language the maker's chart form without a script kept its figures' gap on the right (COH-D-26, D-2353).
+- A theme's `--cbuild-dim`, `--cbuild-control` and `--cbuild-focus-ring` now reach a sold-out part's photo, a radio that can't be picked, a smart swap's link and Undo, and a chosen card in focus, which keeps its 2px line under the ring (COH-D-6, COH-D-7, D-2352).
+- In the admin's lists, a column shown by two others is emptied once either stops holding, as the modal hides it, rather than kept by the first alone (COH-C-6, D-2358).
+- The 3D view no longer falls to the flat board when a part's texture is ready before its loader returns, as at the grip step on the demo (D-2364).
+- In forced colours a pressed filter is drawn with the thick border a chosen card has, and without the script a theme's taller stage or bar no longer covers the control in focus on a phone (COH-D-5, COH-D-8, D-2355).
+- A field the server refused on the import, the settings and Spec tables is marked by a thick red border, as on the Build tab (COH-D-23, D-2365).
+- A shopper's graphic whose file the host won't delete keeps its record, so the retention, the eraser and the export still find the file and the next day's run tries again; the log says `graphic_not_deleted` once an hour, and the eraser says the file is kept (UPD-4, D-2271).
+- A shopper's graphic's files, the print file and its display copy, are deleted whenever its record is, by any path: on a network, the network's admin deleting an account (which deletes its records where the plugin may not be loaded) now takes the files too, through the must-use file; and the daily retention deletes any graphic's file with no record once it is older than the retention for a graphic no order holds (SEC-3, D-2272).
+- A shopper's graphic's record that can't be read, as an uninstall of 1.8.0 after a rollback leaves one, no longer stops the daily retention for every graphic after it: it is deleted on the same rule, with its file, and stops counting against the site's limit. An upload whose details weren't recorded is refused and nothing kept (UPD-3, D-2273).
+- The graphics' daily retention, which deactivating the plugin cancels, is queued again on activation where any graphic is kept, and by an upload a full site refuses, so a full site is no longer held full with its images kept past the retention for good (UPD-1, D-2274).
+- Without the script, past the builder's rate limit, the editor says how long to wait as the route does, not always 60 seconds; and Remove graphic counts against that limit by the route too, as it does by the plain form, answered `cbuild_rate_limited` (429) past it (COH-B-7, D-2275).
+- A failed run of the graphics' daily retention is logged, by what it threw, and counted by Site Health's background jobs test, which counted the builder's own group alone (UPD-2, D-2276).
+- An upload the site itself can't keep (no uploads folder, no image editor for the type, no record kept) is refused as `cbuild_graphic_unavailable` (503), "This shop can't take graphics right now. Try again later.", not as an image the shopper should save again (UPD-6, D-2277).
+- The suggested privacy policy text says the shop's own retention periods for shoppers' images, not 7 and 90 days whatever the settings (NEW-1, D-2278).
+- Site Health's Info tab lists the seven graphics settings and the My builds endpoint, so a copied report says what the shop set (UPD-10, D-2279).
+- Uninstalling deletes posts of any type under the plugin's `cbuild_` prefix, so a later release's posts left by a rollback go too. After a rollback to 1.8.0, whose uninstall doesn't know shoppers' graphics, install 1.9.0 again before uninstalling (UPD-8, D-2280).
+- WordPress's weekly Site Health check runs the graphics memory test too, as the page does (COH-B4-9, D-2283).
+- A failure the graphics routes didn't expect is answered `cbuild_unavailable` and logged once an hour by its class and code, as the state route's is, not a bare 500 with nothing logged (COH-B4-17, D-2284).
+- The graphics upload declares its `kit` argument as the placement does, so none, or one that is no ID, is refused by the argument's schema (400) before anything is read; and one filter keeps every route's answers out of caches and search (COH-B4-8, COH-B4-5, D-2287).
+- The hold on a build whose deck shows a graphic reads the Store API line's build only where it is the kit's, as the build's own check does, and otherwise the form's (COH-9, D-2288).
+- The graphics' daily retention reads a page's orders in one query, not two for each graphic an order holds (COH-14, D-2289).
+- Under GD, a host that pins PHP's memory limit has its graphics' pixel cap worked out from that limit, not from WordPress's higher one for image work, which it can't apply, so a large photo is refused in words rather than stopping PHP part way (D-2290).
+- The deck step no longer works out GD's memory room for the editor's words, which name no pixels; only the memory refusal said after the plain form does (D-2292).
+- A graphic's limits are said in megabytes and megapixels one way in the refusals, the editor and Site Health: whole where whole, else to one decimal, never rounded up, so a limit of 2,500,000 pixels is "2.5 megapixels", not "3" (D-2293).
+- A limit of one megapixel is said as "1 megapixel", not "1 megapixels", in the refusals and Site Health, in English and French (D-2306).
+- The builder shows a shopper's graphic from a WebP copy no more than 1,600 px on its longest side, saved beside the print file at upload, in the layer, on the 3D underside and in the editor; the full file is kept for print, and the copy is deleted with it (D-2297).
+- A graphic saved again for print that comes to more than the shop's byte limit is refused, and uploads sent together can no longer keep more graphics than `graphic_site_count` (D-2298).
+- The memory room for a graphic under GD is worked out for the same image editor that saves it (D-2291).
+- An image editor that saves somewhere else than asked leaves no stray copy of a shopper's graphic (D-2299).
+- A graphic is sent past any output buffer a host or a plugin opened, so it is never held whole in memory on its way out (D-2301).
+- A deck's bleed and safe area are said in inches through the plugin's one inch, rounded, not cut down (D-2300).
+- The upload benchmark under GD reads the cap that applies before each upload and makes its images outside PHP's memory, so it measures the upload, and its peaks are the memory PHP takes from the system; a rotated Display P3 photo is timed too (D-2303, D-2305).
+- The state route's benchmark holds the deck step and the trucks step after it with a shopper's graphic placed, and the graphics' daily purge is benchmarked at 2,000 graphics due (D-2302, D-2304).
+- At 400 % zoom, on a screen narrower than 320 px or lower than 20rem, the builder's stage and its bar scroll with the page, so a card in focus has the screen (D-2410).
+- On a dark theme whose contrast colour is dark too, the builder's accent, on the chosen card, the current step, a pressed filter and the primary button, is the text's colour, so it reads on the page (D-2411).
+- The graphic editor's refusal and its warning that an image is too low in resolution to print are in the text's colour, marked by a red stripe at their start, so they read on a dark theme (D-2412).
+- My builds' compare keeps each row's name readable as it scrolls sideways on a classic theme's dark colours, where it was light words on white (D-2414).
+- The Catalogue check, and any table that keeps a view, opens with a filter that was added but given no value, where it showed no table at all; a kept view that can't be read opens the table's own view (D-2415).
+- A fixed set's row moved to the first or the last place by its arrow keeps focus on its other arrow, where focus fell to the page (D-2416).
+- The import's progress screen asks again when the server answers with an error, where it reloaded onto the error page (D-2422).
+- A row refused for repeating another's kept-apart value marks the field to change as invalid, with the reason, so a screen reader hears it there (D-2423).
+- A moved row's new place is announced in the page's own digits (D-2424).
+- In forced colours a part's rating star shows in the system's text colour, where it was gone (D-2417).
+- While an answer is slow, the total dims to the muted text colour, which stays readable, where it faded to a contrast too low to read (D-2418).
+- In a browser without `::details-content`, the filters' drawer keeps its handle at every width, so the filters can be opened (D-2420).
+- The width guide's words keep their gap on the right side in a right-to-left language (D-2421).
+- On a dark theme whose contrast colour is dark too, the words on the picture's and the bar's ground, the total and the side buttons among them, are the text's colour, so they read (D-2427).
+- The graphic editor's file field reads on a classic theme's dark colours, and after a refused upload on a phone the Upload button is brought clear of the bar (D-2428).
+- A pick paints sooner: a press's focus and its pick no longer restyle the whole list of cards, nor the card that settled at the last pick, so a pick's restyling takes less than half the time it did (#268, D-2471, D-2472).
+
+### Security
+
+- The editor's plain form, for a page with no script, is taken only from the shop's own pages, by the browser's `Sec-Fetch-Site`, `Origin` or `Referer`: a visitor's nonce is the same for every visitor, so another site's form could otherwise have placed an image on a shopper's deck (SEC-1, D-2270).
+- A kit a visitor can't see (a draft, private, behind a password, or a product that is no kit) takes no graphic upload and no placement, as the builder's state answers it (SEC-6, D-2282).
+
 ## [1.8.0] - 2026-12-06
 
 ### Added
@@ -1609,6 +1824,7 @@ Milestone 1, the foundation. Nothing a shopper or shop owner sees yet: the skele
   - A weekly canary on WordPress trunk and WooCommerce's pre-release, the release workflow with CycloneDX SBOMs, and Dependabot.
 - Docs: `HOOKS.md`, `SETTINGS.md`, `SECURITY.md`, `PRIVACY.md`, `A11Y.md`, `BENCHMARK.md`, `DECISIONS.md` (D-020 to D-048), `reviews/M1.md`, `README.md` and `readme.txt`; the POT file.
 
+[1.9.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.5.0...v1.6.0

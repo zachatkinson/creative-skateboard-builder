@@ -31,11 +31,10 @@ export function folding(
 	view: Shown,
 	button: HTMLElement | null | undefined
 ): ( () => void ) | null {
-	const known = view as Widthed;
-	const width = known.step.shelf?.width;
+	const width = view.step.shelf?.width;
 	if (
 		! button ||
-		true !== width?.asking ||
+		! width?.asking ||
 		button.getAttribute( 'name' ) !== width.name
 	) {
 		return null;
@@ -47,33 +46,13 @@ export function folding(
 	}
 	return () => {
 		// A press the rate limit or the store's limit stops asks the question again, with the width it pressed (D-364).
-		holdUndo( refolding( known, width, button ) );
-		fold( known, width, pressed );
+		holdUndo( refolding( view, width, button ) );
+		fold( view, width, pressed );
 	};
 }
 
 /** The width question as the view gives it. */
-interface Width {
-	name?: string;
-	asking?: boolean;
-	chosen?: string;
-	options: {
-		value: string;
-		text: string;
-		pressed: string;
-	}[];
-}
-
-/** What a width's press reads and changes of the view. */
-interface Widthed {
-	guide?: { shown?: boolean; asked?: boolean };
-	swapped?: { shown?: boolean };
-	step: {
-		hasLead?: boolean;
-		more?: { count?: string };
-		shelf?: { width?: Width };
-	};
-}
+type Width = Shown[ 'step' ][ 'shelf' ][ 'width' ];
 
 /**
  * What asks the width question again as it was before its press, with focus on the width pressed.
@@ -83,7 +62,7 @@ interface Widthed {
  * @param button The button pressed.
  */
 function refolding(
-	known: Widthed,
+	known: Shown,
 	width: Width,
 	button: HTMLElement
 ): () => void {
@@ -124,7 +103,7 @@ function refolding(
  * @param pressed The width pressed.
  */
 function fold(
-	known: Widthed,
+	known: Shown,
 	width: Width,
 	pressed: Width[ 'options' ][ number ]
 ): void {

@@ -44,7 +44,7 @@ final class SettingsDocumentTest extends TestCase {
 	}
 
 	public function test_each_box_is_stored_where_sent_and_kept_where_not(): void {
-		$boxes = array( 'swaps', 'guide', 'picks', 'ratings', 'view_3d', 'tricks', 'ar', 'save_build', 'build_link' );
+		$boxes = array( 'swaps', 'guide', 'picks', 'ratings', 'view_3d', 'tricks', 'ar', 'save_build', 'build_link', 'own_graphic' );
 		$sent  = array();
 		$kept  = array();
 		foreach ( $boxes as $at => $box ) {

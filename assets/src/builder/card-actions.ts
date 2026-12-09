@@ -4,6 +4,7 @@
  */
 import { getElement } from '@wordpress/interactivity';
 import { chosen, foretell } from './pick-mark';
+import { reserve } from './held-room';
 import { swap } from './board-swap';
 import { cut } from './cut';
 import { fetchBoard, preloadOf } from './board-image';
@@ -69,6 +70,8 @@ export const cardActions = {
 		narrows( false );
 		chosen( state.view, input.value );
 		foretell( state.view, input.value );
+		// The picked card keeps a line for the swaps its answer may bring (#228, D-2213).
+		reserve( state.view, input.value );
 		// The stylesheet settles the card picked under this mark alone, never as a page or a step is drawn. The
 		// phone's stage does not stick at this mark: it starts to stick at the answer (D-303, D-356).
 		root?.setAttribute( 'data-picked', '' );
@@ -97,6 +100,20 @@ export const cardActions = {
 		);
 	},
 };
+
+/**
+ * The picked card has settled, or its settle was cancelled: the builder's mark goes, so the card's settle no longer
+ * matches. Chromium restyles an element whose CSS animation still matches, though it has ended, as its own each time
+ * the cards are restyled, which a press's focus and its pick both do (#268, D-2472). The next pick marks it again.
+ *
+ * @param event The animation's end or cancel, from anywhere in the builder, heard on the builder's own element.
+ */
+export function settled( event: AnimationEvent ): void {
+	if ( 'cbuild-settle' === event.animationName ) {
+		// Heard only on the builder's own element (builder-callbacks.ts).
+		( event.currentTarget as Element ).removeAttribute( 'data-picked' );
+	}
+}
 
 /**
  * Forget the card pressed and the pointer resting: for tests, which give each its own page.

@@ -62,7 +62,7 @@ final class InBuilderSave {
 		if ( ! $form && null === $sent ) {
 			return;
 		}
-		$ticked = is_string( $sent ) && '1' === sanitize_text_field( $sent );
+		$ticked = Ticked::sent( $sent );
 		$was    = HeldSettings::notOffered( $product );
 		if ( $was === $ticked ) {
 			return;

@@ -302,6 +302,29 @@ final class SpecSourcesTest extends IntegrationTestCase {
 		self::assertEquals( array( Reading::from( SpecKey::GripWidth, '9', Origin::Attribute, 'Size' ) ), $read[ $narrow->get_id() ] );
 	}
 
+	// The 1.9.0 audit's ALL-A3-3: a sheet sized "0 x 33" threw InvalidSpec out of the attribute source, so the
+	// indexer's batch stopped there and every part in it went unindexed.
+	public function test_a_grip_sheet_sized_0_is_unread_and_the_batch_it_is_in_is_indexed(): void {
+		$typo = new \WC_Product_Simple();
+		$typo->set_name( 'Typo sheet' );
+		$typo->set_attributes( array( self::ownAttribute( 'Size', '0 x 33' ) ) );
+		$typo->save();
+		$sheet = new \WC_Product_Simple();
+		$sheet->set_name( 'Grip sheet' );
+		$sheet->set_attributes( array( self::ownAttribute( 'Size', '9 × 33 in' ) ) );
+		$sheet->save();
+		self::map( 'Size', 'grip_width' );
+		$read = $this->service( AttributeSpecSource::class )->read( $typo->get_id(), $sheet->get_id() );
+		self::assertCount( 1, $read[ $typo->get_id() ] );
+		self::assertInstanceOf( Unread::class, $read[ $typo->get_id() ][0] );
+		self::assertSame( 'spec_not_positive', $read[ $typo->get_id() ][0]->reason );
+		$this->service( SpecIndexer::class )->index( $typo->get_id(), $sheet->get_id() );
+		$index = $this->service( SpecIndex::class );
+		$typos = $index->specsOf( $typo->get_id() );
+		self::assertSame( array(), isset( $typos[ $typo->get_id() ] ) ? $typos[ $typo->get_id() ]->toIndex() : array(), 'the typo indexed with no size' );
+		self::assertSame( array( 'grip_width', 'grip_length' ), array_keys( $index->specsOf( $sheet->get_id() )[ $sheet->get_id() ]->toIndex() ), 'the sheet beside it indexed' );
+	}
+
 	public function test_a_variation_left_at_any_takes_nothing_from_the_attribute_its_parent_varies_by(): void {
 		[ $parent, $variations ] = self::variableDeck( '8.25' );
 		$variations[0]->set_attributes( array( 'pa_width' => '' ) );
@@ -406,7 +429,7 @@ final class SpecSourcesTest extends IntegrationTestCase {
 			self::assertSame( array(), $settings->attributeMapping() );
 		}
 		self::assertContains( Options::SETTINGS, Options::names(), 'uninstall removes it' );
-		self::assertSame( array( 'attribute_mapping', 'source_order', 'build_discount', 'fixed_coupons', 'rate_limit', 'trusted_proxy_header', 'kit_defaults', 'recommended_order' ), Options::settingsKeys() );
+		self::assertSame( array( 'attribute_mapping', 'source_order', 'build_discount', 'fixed_coupons', 'rate_limit', 'trusted_proxy_header', 'kit_defaults', 'recommended_order', 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_hourly', 'graphic_site_count', 'graphic_unordered_days', 'graphic_ordered_days' ), Options::settingsKeys() );
 		self::assertContains( '_cbuild_specs', Options::metaKeys() );
 	}
 

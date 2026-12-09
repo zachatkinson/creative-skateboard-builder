@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Hooks;
 
+use CreativeBranding\SkateboardBuilder\Support\PrivatePostType;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
@@ -57,34 +58,8 @@ final class SpecTableHooks implements Hookable {
 	 * @since 0.3.0
 	 */
 	public function registerType(): void {
-		$capabilities = array();
-		foreach ( array( 'edit_post', 'read_post', 'delete_post', 'edit_posts', 'edit_others_posts', 'publish_posts', 'read_private_posts', 'delete_posts', 'delete_private_posts', 'delete_published_posts', 'delete_others_posts', 'edit_private_posts', 'edit_published_posts', 'create_posts' ) as $capability ) {
-			$capabilities[ $capability ] = 'manage_woocommerce';
-		}
 		// phpcs:ignore WordPress.NamingConventions.ValidPostTypeSlug.NotStringLiteral -- The constant is 'cbuild_spec_table'; OptionsTest holds its prefix and its length.
-		register_post_type(
-			Options::POST_TYPE_SPEC_TABLE,
-			array(
-				'labels'              => array(
-					'name'          => __( 'Spec tables', 'creative-skateboard-builder' ),
-					'singular_name' => __( 'Spec table', 'creative-skateboard-builder' ),
-				),
-				'public'              => false,
-				'publicly_queryable'  => false,
-				'exclude_from_search' => true,
-				'show_ui'             => false,
-				'show_in_nav_menus'   => false,
-				'show_in_rest'        => false,
-				'has_archive'         => false,
-				'rewrite'             => false,
-				'query_var'           => false,
-				'can_export'          => true,
-				'delete_with_user'    => false,
-				'supports'            => array( 'title' ),
-				'capabilities'        => $capabilities,
-				'map_meta_cap'        => false,
-			)
-		);
+		register_post_type( Options::POST_TYPE_SPEC_TABLE, PrivatePostType::args( __( 'Spec tables', 'creative-skateboard-builder' ), __( 'Spec table', 'creative-skateboard-builder' ), true, array( 'title' ) ) );
 	}
 
 	/**

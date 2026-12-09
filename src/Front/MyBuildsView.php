@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front;
 
+use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\Amounts;
@@ -20,6 +21,7 @@ use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuildCheck;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\State;
+use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 use WC_DateTime;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -122,7 +124,7 @@ final class MyBuildsView {
 	 * @since 0.8.0
 	 *
 	 * @param int $user The customer's user ID.
-	 * @return list<array{uuid: string, name: string, picture: string|null, photo: string, total: string, ready: bool, saved: string, open: string|null}>
+	 * @return list<array{uuid: string, name: string, picture: string|null, photo: string, total: string, ready: bool, saved: string, open: string|null, graphic: string}>
 	 */
 	public function rows( int $user ): array {
 		// The builds share their kits' slots: each slot's parts are read once for the page (audit of milestone 8).
@@ -201,33 +203,54 @@ final class MyBuildsView {
 	}
 
 	/**
-	 * One build's row.
+	 * One build's row, as WordPress dates it and draws its deck's photo.
 	 *
 	 * @param SavedBuild $build The build.
-	 * @return array{uuid: string, name: string, picture: string|null, photo: string, total: string, ready: bool, saved: string, open: string|null}
+	 * @return array{uuid: string, name: string, picture: string|null, photo: string, total: string, ready: bool, saved: string, open: string|null, graphic: string}
 	 */
 	private function row( SavedBuild $build ): array {
-		$state = $this->check->priced( $build->kit, $build->picks, $build->assembly );
+		return $this->entry( $build, $this->check->priced( $build->kit, $build->picks, $build->assembly ), self::when( $build ), self::photo( ... ) );
+	}
+
+	/**
+	 * One build's row, from its state: its name, its picture or else its deck's photo, its total where it is ready,
+	 * when it was saved and where it opens.
+	 *
+	 * @since 1.9.0 Until 1.8.0, part of `row()` (TEST-1, D-2141).
+	 *
+	 * @param SavedBuild           $build The build.
+	 * @param State|null           $state Its state, priced, or null where it does not read.
+	 * @param string               $saved When it was saved, as the shop writes it.
+	 * @param Closure(int): string $photo A deck's photo, by its ID.
+	 * @return array{uuid: string, name: string, picture: string|null, photo: string, total: string, ready: bool, saved: string, open: string|null, graphic: string}
+	 */
+	public function entry( SavedBuild $build, ?State $state, string $saved, Closure $photo ): array {
 		$ready = null !== $state && $state->ready();
-		$name  = $this->named( $build, $state );
 		// A picture not made yet is asked for as a page asks, once a request, for the next visit (D-205; C-104).
 		$picture = $ready ? $this->pictures->wanted( $build->kit, $build->picks, ComposedPictures::CART ) : null;
-		$photo   = '';
-		if ( null === $picture ) {
-			// The deck's photo stands in only where another plugin draws it as it is in the cart's picture (D-309).
-			$id    = $build->picks[ SlotKey::DECK ] ?? 0;
-			$deck  = $id > 0 && $this->pictures->shown( $build->kit, SlotKey::DECK, $id, ComposedPictures::CART ) ? wc_get_product( $id ) : null;
-			$photo = $deck instanceof \WC_Product ? $deck->get_image( 'woocommerce_gallery_thumbnail', array( 'alt' => '' ) ) : '';
-		}
+		// The deck's photo stands in only where another plugin draws it as it is in the cart's picture (D-309).
+		$deck = $build->picks[ SlotKey::DECK ] ?? null;
 		return array(
 			'uuid'    => $build->uuid,
-			'name'    => $name,
+			'name'    => $this->named( $build, $state ),
 			'picture' => $picture,
-			'photo'   => $photo,
+			'photo'   => null === $picture && null !== $deck && $deck > 0 && $this->pictures->shown( $build->kit, SlotKey::DECK, $deck, ComposedPictures::CART ) ? $photo( $deck ) : '',
 			'total'   => $ready ? Amounts::shops( $this->money )->text( $state->quote->total ) : '',
 			'ready'   => $ready,
-			'saved'   => self::when( $build ),
+			'saved'   => $saved,
 			'open'    => $this->open( $build ),
+			// The shopper's own graphic, kept with the build and put back as it opens (D-2150, D-2268).
+			'graphic' => null === $build->art ? '' : GraphicWords::saved(),
 		);
+	}
+
+	/**
+	 * A deck's photo, as the gallery's thumbnail, or none.
+	 *
+	 * @param int $deck The deck's ID.
+	 */
+	private static function photo( int $deck ): string {
+		$product = wc_get_product( $deck );
+		return $product instanceof \WC_Product ? $product->get_image( 'woocommerce_gallery_thumbnail', array( 'alt' => '' ) ) : '';
 	}
 }

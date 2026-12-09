@@ -9,7 +9,8 @@
  * kit leaves on are drawn, and the hint names only those moves (D-1951, D-1859). Where the 3D view can't be shown, or stops, the board
  * comes back with the message under it, and nothing else on the page changes.
  *
- * The words never change with the build, so they are written here; the store shows and hides them.
+ * The words never change with the build, so they are written here, but for the view and trick buttons', which come with
+ * the view from the words the Build tab's switches say (COH-D-1, D-2351); the store shows and hides them.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -69,46 +70,29 @@ if ( true !== ( $shown['view']['three']['shown'] ?? false ) ) {
 				__( 'Swipe sideways to turn the board.', 'creative-skateboard-builder' ),
 			);
 		}
-		$cbuild_views   = array(
-			'top'     => _x( 'Top', 'a view of the board in 3D', 'creative-skateboard-builder' ),
-			'under'   => _x( 'Underside', 'a view of the board in 3D', 'creative-skateboard-builder' ),
-			'side'    => _x( 'Side', 'a view of the board in 3D', 'creative-skateboard-builder' ),
-			'graphic' => __( 'Graphic close-up', 'creative-skateboard-builder' ),
-		);
-		$cbuild_offered = $cbuild_controls['views'] ?? array_keys( $cbuild_views );
+		// The view and trick buttons, with their words, from the view (COH-D-1, D-2351); every one where a cache kept the
+		// view from 1.7.0, which had none.
+		$cbuild_buttons = $shown['view']['three']['buttons'] ?? \CreativeBranding\SkateboardBuilder\Front\BuilderView\ThreeButtons::of( array_keys( \CreativeBranding\SkateboardBuilder\Domain\Kit\ViewControls::VIEWS ), array_keys( \CreativeBranding\SkateboardBuilder\Domain\Kit\ViewControls::TRICKS ) );
 		// One wording shows: a phone's gestures where the pointer is coarse, the keys where it is fine (F49, D-589).
 		?>
 		<p class="cbuild-3d__keys" id="cbuild-3d-keys"><span class="cbuild-3d__keys-fine"><?php echo esc_html( $cbuild_hint[0] ); ?></span><span class="cbuild-3d__keys-touch"><?php echo esc_html( $cbuild_hint[1] ); ?></span></p>
 		<div class="cbuild-3d__places" role="group" aria-label="<?php esc_attr_e( 'Views of the board', 'creative-skateboard-builder' ); ?>">
 			<button class="cbuild-button" type="button" value="reset" data-wp-on--click="actions.look"><?php esc_html_e( 'Reset view', 'creative-skateboard-builder' ); ?></button>
-			<?php foreach ( $cbuild_views as $cbuild_value => $cbuild_name ) : ?>
-				<?php if ( in_array( $cbuild_value, $cbuild_offered, true ) ) : ?>
-			<button class="cbuild-button" type="button" value="<?php echo esc_attr( $cbuild_value ); ?>" data-wp-on--click="actions.look"><?php echo esc_html( $cbuild_name ); ?></button>
-				<?php endif; ?>
+			<?php foreach ( $cbuild_buttons['views'] as $cbuild_button ) : ?>
+			<button class="cbuild-button" type="button" value="<?php echo esc_attr( $cbuild_button['value'] ); ?>" data-wp-on--click="actions.look"><?php echo esc_html( $cbuild_button['text'] ); ?></button>
 			<?php endforeach; ?>
 		</div>
 		<?php
 		// The trick buttons, with the kit's Trick buttons on, next to the places so a phone shows them with the board (D-602). Each plays once, on its press alone, and while one plays
 		// they say they are disabled. With reduced motion the stylesheet hides them and the view plays none (D-503).
 		if ( true === ( $shown['view']['three']['tricks'] ?? false ) ) :
-			$cbuild_tricks = array(
-				'ollie'        => _x( 'Ollie', 'a skateboard trick', 'creative-skateboard-builder' ),
-				'kickflip'     => _x( 'Kickflip', 'a skateboard trick', 'creative-skateboard-builder' ),
-				'heelflip'     => _x( 'Heelflip', 'a skateboard trick', 'creative-skateboard-builder' ),
-				'pop-shove-it' => _x( 'Pop shove-it', 'a skateboard trick', 'creative-skateboard-builder' ),
-				'360-flip'     => _x( '360 flip', 'a skateboard trick', 'creative-skateboard-builder' ),
-			);
 			?>
 		<div class="cbuild-3d__tricks" role="group" aria-label="<?php echo esc_attr_x( 'Tricks', 'skateboard tricks the 3D view plays', 'creative-skateboard-builder' ); ?>">
 			<?php
 			// Only the tricks the kit offers, in the server's order, the view's (D-1951).
-			foreach ( $cbuild_controls['tricks'] ?? array_keys( $cbuild_tricks ) as $cbuild_value ) :
-				if ( ! is_string( $cbuild_value ) || ! isset( $cbuild_tricks[ $cbuild_value ] ) ) {
-					continue;
-				}
-				$cbuild_name = $cbuild_tricks[ $cbuild_value ];
+			foreach ( $cbuild_buttons['tricks'] as $cbuild_button ) :
 				?>
-			<button class="cbuild-button" type="button" value="<?php echo esc_attr( $cbuild_value ); ?>" data-wp-bind--aria-disabled="state.three.playing" data-wp-on--click="actions.trick"><?php echo esc_html( $cbuild_name ); ?></button>
+			<button class="cbuild-button" type="button" value="<?php echo esc_attr( $cbuild_button['value'] ); ?>" data-wp-bind--aria-disabled="state.three.playing" data-wp-on--click="actions.trick"><?php echo esc_html( $cbuild_button['text'] ); ?></button>
 			<?php endforeach; ?>
 		</div>
 		<?php endif; ?>

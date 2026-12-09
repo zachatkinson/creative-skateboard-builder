@@ -20,6 +20,7 @@
  * - **The board turns over** (#46, F27, F28): `turn-actions`.
  * - **The brand chips** (#98): `chip-actions`.
  * - **The 3D view** (#139) and **See it at real size** (M16): `three-actions` and `ar-actions`.
+ * - **The editor of the shopper's own graphic** (1.9.0, A2), whose chunk loads at its first use: `graphic-actions`.
  * - **The builder's own element**, hydrated and ready: `builder-callbacks`.
  *
  * The events carry IDs alone, for a shop's own analytics under its own consent (spec: Privacy).
@@ -35,6 +36,7 @@ import { cartActions } from './cart-actions';
 import { copyActions } from './copy-actions';
 import { chipActions, chipCallbacks, chipState } from './chip-actions';
 import { formActions, formState } from './form-actions';
+import { graphicActions } from './graphic-actions';
 import { linkActions } from './link-actions';
 import { NAME } from './name';
 import { phoneActions } from './phone-actions';
@@ -84,6 +86,8 @@ const { state } = store(
 				shut: [] as string[],
 				opened: '',
 				laid: '',
+				graphicSaid: '',
+				graphicSending: false,
 			},
 			arState,
 			turnState,
@@ -106,6 +110,7 @@ const { state } = store(
 			...arActions,
 			...copyActions,
 			...linkActions,
+			...graphicActions,
 		},
 	},
 	{ lock: true }

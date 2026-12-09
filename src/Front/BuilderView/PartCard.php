@@ -250,6 +250,8 @@ final readonly class PartCard {
 		return array(
 			'pickedFor'    => $pickedFor,
 			'hasPickedFor' => '' !== $pickedFor,
+			// Said where the deck takes the shopper's graphic, which `GraphicView::marked()` fills (D-2267).
+			'graphic'      => '',
 			// A star and the short score are seen; the sentence is said (D-393).
 			'rated'        => $rated,
 			'score'        => '' === $rated ? '' : CardWords::score( Cast::float( $rating['average'] ?? null ), Cast::int( $rating['count'] ?? null ) ),

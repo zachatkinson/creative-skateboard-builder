@@ -12,6 +12,8 @@ namespace CreativeBranding\SkateboardBuilder\Order;
 use Automattic\WooCommerce\Utilities\OrderUtil;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\PostId;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\Inline;
+use CreativeBranding\SkateboardBuilder\Support\Sheets;
 use WC_Order;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -52,11 +54,6 @@ final class TicketPage {
 	 * @since 0.8.0
 	 */
 	public const string HANDLE = 'cbuild-tickets';
-
-	/**
-	 * The page's stylesheet: plain on screen, and on paper one board to a page with the tools hidden.
-	 */
-	private const string STYLES = 'body.cbuild-tickets{margin:24px;background:#fff;color:#000;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}.cbuild-tickets__tools{margin:0 0 24px;padding:0 0 16px;border-block-end:1px solid #888}.cbuild-ticket{max-inline-size:48rem;margin:0 0 48px;break-after:page;page-break-after:always}.cbuild-ticket:last-child{break-after:auto;page-break-after:auto}.cbuild-ticket h2{margin:0 0 4px;font-size:1.5em}.cbuild-ticket h3{margin:16px 0 8px;font-size:1.1em}.cbuild-ticket__facts{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:8px 0}.cbuild-ticket__facts dt{font-weight:600}.cbuild-ticket__facts dd{margin:0}.cbuild-ticket table{inline-size:100%;border-collapse:collapse}.cbuild-ticket th,.cbuild-ticket td{border:1px solid #000;padding:4px 8px;text-align:start;vertical-align:top}.cbuild-ticket__specs{margin:0;padding:0;list-style:none}.cbuild-ticket__warning{border:2px solid #000;padding:4px 12px;margin:8px 0}.cbuild-ticket__steps{margin:0;padding:0;list-style:none}.cbuild-ticket__steps li{display:flex;gap:8px;align-items:flex-start;margin:0 0 8px}.cbuild-ticket__steps input{inline-size:1.25em;block-size:1.25em;margin:0;flex:none}.cbuild-ticket .cbuild-order__board{block-size:12rem}.cbuild-ticket .cbuild-order__picture{margin:8px 0}@media print{body.cbuild-tickets{margin:0}.cbuild-tickets__tools{display:none}.cbuild-ticket{margin:0}}';
 
 	/**
 	 * Shows the Print button, which needs a script, and prints when it is pressed. It carries no data.
@@ -168,7 +165,7 @@ final class TicketPage {
 			header( 'Content-Type: text/html; charset=' . Cast::str( get_option( 'blog_charset' ), 'UTF-8' ) );
 		}
 		wp_register_style( self::HANDLE, false, array(), CBUILD_VERSION );
-		wp_add_inline_style( self::HANDLE, OrderBoard::STYLES . self::STYLES );
+		wp_add_inline_style( self::HANDLE, Inline::text( Sheets::BOARD_LAYER ) . Inline::text( Sheets::ORDER_BOARD ) . Inline::text( Sheets::TICKETS ) );
 		wp_register_script( self::HANDLE, false, array(), CBUILD_VERSION, true );
 		wp_add_inline_script( self::HANDLE, self::SCRIPT );
 		$handle = self::HANDLE;

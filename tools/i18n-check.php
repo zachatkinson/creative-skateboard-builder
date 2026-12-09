@@ -51,6 +51,8 @@ foreach ( array_merge( array( $cbuild_fresh, $cbuild_pot ), $cbuild_pos ) as $cb
 }
 
 $cbuild_problems = array();
+// The sources alone: the translations held to the code's own strings, the committed POT and compiled files not read (D-2189).
+$cbuild_sources = '1' === getenv( 'CBUILD_I18N_SOURCES' );
 // From milestone 9 French ships, complete (roadmap; docs/AUDIT.md, dimension 6), so its file must be there to be read.
 foreach ( array( 'fr_CA' ) as $cbuild_required ) {
 	$cbuild_named = array_filter( $cbuild_pos, static fn( string $file ): bool => str_ends_with( $file, '-' . $cbuild_required . '.po' ) );
@@ -58,8 +60,8 @@ foreach ( array( 'fr_CA' ) as $cbuild_required ) {
 		$cbuild_problems[] = "languages/: no {$cbuild_required} translation, which ships complete (run composer i18n:po and translate it)";
 	}
 }
-$cbuild_code     = array_keys( cbuild_po_entries( $cbuild_fresh ) );
-$cbuild_kept     = array_keys( cbuild_po_entries( $cbuild_pot ) );
+$cbuild_code = array_keys( cbuild_po_entries( $cbuild_fresh ) );
+$cbuild_kept = array_keys( cbuild_po_entries( $cbuild_pot ) );
 foreach ( array_diff( $cbuild_code, $cbuild_kept ) as $cbuild_key ) {
 	$cbuild_problems[] = "{$cbuild_pot}: missing " . cbuild_po_name( $cbuild_key ) . ' (run composer i18n:pot)';
 }
@@ -89,14 +91,37 @@ foreach ( $cbuild_pos as $cbuild_po ) {
 	}
 	// WordPress reads the compiled .l10n.php, not the .po: a translation compiled before its strings were translated
 	// shows them in English (the compare's "Compare %s" in fr_CA, 25 November; D-423).
+	// With CBUILD_I18N_SOURCES=1 (/verify's i18n:check-sources), the compiled files are left to the landing, which makes
+	// them (tools/land-i18n.sh), and to CI's strict check: a lane commits only its .po (D-922, D-2189).
 	$cbuild_compiled_file = substr( $cbuild_po, 0, -3 ) . '.l10n.php';
-	$cbuild_compiled      = is_readable( $cbuild_compiled_file ) ? include $cbuild_compiled_file : null;
+	$cbuild_compiled      = ! $cbuild_sources && is_readable( $cbuild_compiled_file ) ? include $cbuild_compiled_file : null;
 	$cbuild_messages      = is_array( $cbuild_compiled ) && is_array( $cbuild_compiled['messages'] ?? null ) ? $cbuild_compiled['messages'] : null;
-	if ( null === $cbuild_messages ) {
+	if ( null === $cbuild_messages && ! $cbuild_sources ) {
 		$cbuild_problems[] = "{$cbuild_po}: no compiled {$cbuild_compiled_file} (run composer i18n:compile)";
+	}
+	// The scripts' strings are compiled into one JSON a script, named for the md5 of its path, which WordPress reads
+	// beside it; each script-only string is held to the JSON of every script it is in (the 1.9.0 audit's ALL-H2-6,
+	// D-2328: it was never compared, and a stale JSON shipped a script's old French).
+	$cbuild_scripts = array();
+	foreach ( ! $cbuild_sources ? ( glob( substr( $cbuild_po, 0, -3 ) . '-*.json' ) ?: array() ) : array() as $cbuild_json_file ) {
+		$cbuild_json = json_decode( (string) file_get_contents( $cbuild_json_file ), true );
+		if ( is_array( $cbuild_json ) && is_string( $cbuild_json['source'] ?? null ) && is_array( $cbuild_json['locale_data']['messages'] ?? null ) ) {
+			$cbuild_scripts[ $cbuild_json['source'] ] = array( $cbuild_json_file, $cbuild_json['locale_data']['messages'] );
+		}
 	}
 	foreach ( $cbuild_entries as $cbuild_entry ) {
 		$cbuild_name = '"' . $cbuild_entry['id'] . '"';
+		if ( ! $cbuild_sources && ! $cbuild_entry['fuzzy'] && cbuild_po_script_only( $cbuild_entry ) ) {
+			$cbuild_strs = $cbuild_entry['strs'];
+			ksort( $cbuild_strs );
+			$cbuild_key = ( '' === $cbuild_entry['ctx'] ? '' : $cbuild_entry['ctx'] . "\4" ) . $cbuild_entry['id'];
+			foreach ( array_unique( array_map( static fn( string $ref ): string => (string) preg_replace( '/:\d+$/', '', $ref ), $cbuild_entry['refs'] ) ) as $cbuild_script ) {
+				[ $cbuild_json_file, $cbuild_json_messages ] = $cbuild_scripts[ $cbuild_script ] ?? array( substr( $cbuild_po, 0, -3 ) . '-' . md5( $cbuild_script ) . '.json', array() );
+				if ( ( $cbuild_json_messages[ $cbuild_key ] ?? null ) !== array_values( $cbuild_strs ) ) {
+					$cbuild_problems[] = "{$cbuild_json_file}: {$cbuild_name} is not compiled as {$cbuild_po} translates it for {$cbuild_script} (run composer i18n:compile)";
+				}
+			}
+		}
 		// A string only the scripts use is in the JSON, not the .l10n.php (D-1096).
 		if ( null !== $cbuild_messages && ! $cbuild_entry['fuzzy'] && ! cbuild_po_script_only( $cbuild_entry ) ) {
 			$cbuild_compiled_key = ( '' === $cbuild_entry['ctx'] ? '' : $cbuild_entry['ctx'] . "\4" ) . $cbuild_entry['id'];
@@ -133,4 +158,4 @@ if ( array() !== $cbuild_problems ) {
 	fwrite( STDERR, implode( "\n", $cbuild_problems ) . "\n" . count( $cbuild_problems ) . " i18n problem(s).\n" );
 	exit( 1 );
 }
-echo 'i18n: ' . count( $cbuild_kept ) . ' strings, the POT current, ' . count( $cbuild_pos ) . " translation(s) complete.\n";
+echo 'i18n: ' . count( $cbuild_kept ) . ( $cbuild_sources ? " of the code's strings, " : ' strings, the POT current, ' ) . count( $cbuild_pos ) . " translation(s) complete.\n";

@@ -11,12 +11,14 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Admin\SettingsHooks;
 use CreativeBranding\SkateboardBuilder\Admin\SettingsPage;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SourceOrder;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
+use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Scope;
 use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
@@ -101,7 +103,7 @@ final class SettingsPageTest extends IntegrationTestCase {
 		self::assertSame( array( 'theirs' => 'x', 'cbuild' => 'Builder' ), $pages[1]->add_settings_page( array( 'theirs' => 'x' ) ) );
 		self::assertSame( 'not a list', $this->service( SettingsHooks::class )->add( 'not a list' ) );
 		self::assertSame(
-			array( 'title', 'cbuild_mapping', 'cbuild_order', 'sectionend', 'title', 'cbuild_terms', 'sectionend', 'title', 'cbuild_terms', 'sectionend', 'title', 'cbuild_terms', 'sectionend' ),
+			array( 'title', 'cbuild_mapping', 'cbuild_order', 'sectionend', 'title', 'cbuild_terms', 'sectionend', 'title', 'cbuild_terms', 'sectionend', 'title', 'cbuild_terms', 'sectionend', 'title', 'cbuild_terms', 'sectionend' ),
 			array_column( $pages[1]->get_settings_for_section( '' ), 'type' )
 		);
 	}
@@ -399,12 +401,158 @@ final class SettingsPageTest extends IntegrationTestCase {
 		self::assertSame( array(), self::waiting( Options::JOB_REINDEX ) );
 	}
 
+	// Module A (D-2112): the graphics' five settings, in their card, saved with the terms; one out of its range is shown
+	// again beside its field and nothing is saved; a form drawn before them, without them, keeps them.
+	public function test_the_graphics_settings_are_drawn_saved_and_refused_on_their_fields(): void {
+		$graphics = array(
+			'graphic_megabytes'      => '20',
+			'graphic_megapixels'     => '40',
+			'graphic_count'          => '8',
+			'graphic_unordered_days' => '14',
+			'graphic_ordered_days'   => '120',
+		);
+		// The shop's own 20 MB, not a network's 1,500 KB on the multisite leg (D-2487).
+		self::networkTakes();
+		$this->terms( 'shop_manager', $graphics );
+		$stored = get_option( Options::SETTINGS );
+		self::assertSame( array( 20, 40, 8, 14, 120 ), array_values( array_intersect_key( $stored, $graphics ) ) );
+		self::assertSame( 20 * 1048576, $this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicTerms::class )->limits()->bytes );
+		self::assertSame( 120, $this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicTerms::class )->retention()->orderedDays );
+
+		$page = $this->terms( 'shop_manager', array( 'graphic_count' => '21' ) + $graphics );
+		self::assertSame( $stored, get_option( Options::SETTINGS ), 'nothing saved' );
+		ob_start();
+		$page->termsField( array( 'group' => 'graphics' ) );
+		$drawn = (string) ob_get_clean();
+		self::assertSame( 1, substr_count( $drawn, 'aria-invalid="true"' ) );
+		self::assertMatchesRegularExpression( '/<input[^>]*id="cbuild-terms-graphic_count"[^>]*value="21"[^>]*aria-invalid="true"/', $drawn );
+		self::assertStringContainsString( '<div class="notice notice-error inline" id="cbuild-terms-graphic_count-problem"><p>Type a whole number from 1 to 20.</p></div>', $drawn );
+		self::assertMatchesRegularExpression( '/id="cbuild-terms-graphic_ordered_days"[^>]*value="120"/', $drawn, 'what was right is shown as sent' );
+
+		$this->terms( 'shop_manager', array( 'discount' => '5' ) );
+		self::assertSame( array( 20, 40, 8, 14, 120 ), array_values( array_intersect_key( get_option( Options::SETTINGS ), $graphics ) ), 'a form without them keeps them' );
+		ob_start();
+		$this->page()->termsField( array( 'group' => 'graphics' ) );
+		self::assertMatchesRegularExpression( '/id="cbuild-terms-graphic_megabytes"[^>]*value="20"/', (string) ob_get_clean(), 'drawn as stored' );
+	}
+
+	/**
+	 * The 1.9.0 release's multisite leg (D-2485, D-2486): a network holds uploads to its Max upload file size, 1,500 KB
+	 * by default, so the shop's 20 MB is kept as typed and a shopper's file is held to the network's. The Largest file
+	 * says so, beside the field on the page and in the admin kit's help, and says nothing once the network takes more.
+	 */
+	public function test_on_a_network_the_largest_file_says_the_network_holds_it_to_its_upload_limit(): void {
+		if ( ! is_multisite() ) {
+			self::markTestSkipped( 'The multisite leg (composer test:integration:multisite): a single site has no network.' );
+		}
+		self::networkTakes( 1500 );
+		$this->terms( 'shop_manager', array( 'graphic_megabytes' => '20' ) );
+		$graphics = $this->service( GraphicTerms::class );
+		self::assertSame( 20, get_option( Options::SETTINGS )['graphic_megabytes'] ?? null, 'kept as typed' );
+		self::assertSame( 1500 * KB_IN_BYTES, $graphics->limits()->bytes, 'a shopper\'s file is held to the network\'s' );
+		$said = 'This network takes uploads of up to 1.4 MB, so a shopper\'s file is held to that, not to the size set here. A network admin can raise the network\'s Max upload file size.';
+		$page = $this->page()->withGraphics( $graphics );
+		ob_start();
+		$page->termsField( array( 'group' => 'graphics' ) );
+		$drawn = (string) ob_get_clean();
+		self::assertStringContainsString( '<div class="notice notice-warning inline" id="cbuild-terms-graphic_megabytes-capped"><p>' . esc_html( $said ) . '</p></div>', $drawn );
+		self::assertMatchesRegularExpression( '/<input[^>]*id="cbuild-terms-graphic_megabytes"[^>]*aria-describedby="cbuild-terms-graphic_megabytes-note cbuild-terms-graphic_megabytes-capped"/', $drawn, 'read with the field' );
+		self::assertSame( 1, substr_count( $drawn, 'notice-warning' ), 'on the Largest file alone' );
+		self::assertSame( 'Shoppers\' files are held to 1.4 MB, the most this network takes in one upload. From 1 to 50 MB.', self::help( $page, 'graphic_megabytes' ) );
+
+		self::networkTakes( 25 * 1024 );
+		ob_start();
+		$page->termsField( array( 'group' => 'graphics' ) );
+		self::assertStringNotContainsString( 'notice-warning', (string) ob_get_clean(), 'a network that takes the size says nothing' );
+		self::assertSame( 'A JPEG or PNG larger than this is refused before it is read. From 1 to 50 MB.', self::help( $page, 'graphic_megabytes' ) );
+		self::assertSame( 20 * 1048576, $graphics->limits()->bytes );
+	}
+
+	/**
+	 * D-2486: where the host's own limit holds the Largest file, on a single site or a network that takes more, the
+	 * field names the site, not a network.
+	 */
+	public function test_the_largest_file_says_the_sites_upload_limit_holds_it(): void {
+		self::networkTakes();
+		$host = static fn(): int => 2 * 1048576;
+		// After the network's own filter, at 10, as a host's limit is read before it.
+		add_filter( 'upload_size_limit', $host, 20 );
+		try {
+			$this->terms( 'shop_manager', array( 'graphic_megabytes' => '20' ) );
+			$page = $this->page()->withGraphics( $this->service( GraphicTerms::class ) );
+			ob_start();
+			$page->termsField( array( 'group' => 'graphics' ) );
+			self::assertStringContainsString( '<div class="notice notice-warning inline" id="cbuild-terms-graphic_megabytes-capped"><p>This site takes uploads of up to 2 MB, so a shopper&#039;s file is held to that, not to the size set here. The host can raise it.</p></div>', (string) ob_get_clean() );
+			self::assertSame( 'Shoppers\' files are held to 2 MB, the most this site takes in one upload. From 1 to 50 MB.', self::help( $page, 'graphic_megabytes' ) );
+		} finally {
+			remove_filter( 'upload_size_limit', $host, 20 );
+		}
+	}
+
+	/**
+	 * A field's help in the admin kit.
+	 *
+	 * @param SettingsPage $page The tab.
+	 * @param string       $id   The field.
+	 */
+	private static function help( SettingsPage $page, string $id ): ?string {
+		foreach ( $page->form()->toArray()['fields'] as $field ) {
+			if ( $id === $field['id'] ) {
+				return $field['description'] ?? null;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * The 1.9.0 release audit's COH-B2-12 (D-2341): the tab draws the graphics' settings as `GraphicTerms` reads them,
+	 * the port its save goes through, not from the option itself; and the container's page is given it.
+	 */
+	public function test_the_graphics_fields_show_what_the_graphic_terms_read(): void {
+		$read = GraphicSettings::read( array( 'graphic_megabytes' => 7, 'graphic_ordered_days' => 99 ) );
+		$port = new class( $read ) implements GraphicTerms {
+			/**
+			 * Constructor.
+			 *
+			 * @param GraphicSettings $read What it reads.
+			 */
+			public function __construct( private GraphicSettings $read ) {}
+
+			public function limits(): \CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits {
+				return \CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits::read( array() );
+			}
+
+			public function shown(): \CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits {
+				return $this->limits();
+			}
+
+			public function retention(): \CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention {
+				return \CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention::read( array() );
+			}
+
+			public function settings(): GraphicSettings {
+				return $this->read;
+			}
+
+			public function save( GraphicSettings $settings ): void {}
+		};
+		update_option( Options::SETTINGS, array( 'graphic_megabytes' => 20 ) );
+		ob_start();
+		$this->page()->withGraphics( $port )->termsField( array( 'group' => 'graphics' ) );
+		$drawn = (string) ob_get_clean();
+		self::assertMatchesRegularExpression( '/id="cbuild-terms-graphic_megabytes"[^>]*value="7"/', $drawn, 'as the port reads it, not the option' );
+		self::assertMatchesRegularExpression( '/id="cbuild-terms-graphic_ordered_days"[^>]*value="99"/', $drawn );
+		ob_start();
+		$this->service( SettingsPage::class )->termsField( array( 'group' => 'graphics' ) );
+		self::assertMatchesRegularExpression( '/id="cbuild-terms-graphic_megabytes"[^>]*value="20"/', (string) ob_get_clean(), 'the container\'s page reads the shop\'s' );
+	}
+
 	public function test_the_terms_keys_are_the_domains(): void {
 		self::assertSame(
 			array( BuildTerms::DISCOUNT, BuildTerms::COUPONS, BuildTerms::RATE, BuildTerms::PROXY, BuildTerms::KIT_DEFAULTS, BuildTerms::ORDER ),
 			array( Options::SETTING_BUILD_DISCOUNT, Options::SETTING_FIXED_COUPONS, Options::SETTING_RATE_LIMIT, Options::SETTING_PROXY_HEADER, Options::SETTING_KIT_DEFAULTS, Options::SETTING_RECOMMENDED_ORDER )
 		);
-		self::assertSame( array_keys( BuildTerms::read( null )->toArray() ), array_slice( Options::settingsKeys(), 2 ) );
+		self::assertSame( array_keys( BuildTerms::read( null )->toArray() ), array_slice( Options::settingsKeys(), 2, 6 ) );
 	}
 
 	// The options audit's B1 (D-661): the Recommended order, best-selling first for a shop that saved before 1.5.0, kept
@@ -480,7 +628,7 @@ final class SettingsPageTest extends IntegrationTestCase {
 		self::assertSame( 4, substr_count( $drawn, 'aria-invalid="true"' ) );
 		$wrong = array(
 			'discount' => array( '100', 'Type a percentage below 100 with up to two decimals, or 0 for none.' ),
-			'rate'     => array( '5', 'Type a whole number from 10 to 6000.' ),
+			'rate'     => array( '5', 'Type a whole number from 10 to 6,000.' ),
 			'header'   => array( '&quot;&gt;', 'Type the header&#039;s name alone, such as X-Forwarded-For: letters, digits and hyphens, starting with a letter, 64 characters at most.' ),
 			'fee'      => array( 'free', 'Type an amount with up to four decimals, or 0 for none.' ),
 		);

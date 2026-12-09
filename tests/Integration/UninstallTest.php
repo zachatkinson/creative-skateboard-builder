@@ -98,6 +98,10 @@ final class UninstallTest extends IntegrationTestCase {
 		$binned     = $this->service( \CreativeBranding\SkateboardBuilder\Port\SpecTables::class )->create( 'Binned', \CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable::read( array() ) );
 		wp_trash_post( $binned );
 		$page = self::factory()->post->create( array( 'post_type' => 'page' ) );
+		// 1.9.0's shopper's graphic: its record and its file, in the graphics' folder with its rules (A1, D-2101).
+		$graphic = new \CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic( str_repeat( 'ab', 16 ), 'user:1', \CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType::Png, 1, 1, 1, new \DateTimeImmutable( '2026-12-06 00:00:00', new \DateTimeZone( 'UTC' ) ), 0 );
+		file_put_contents( (string) $this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicFiles::class )->path( $graphic->fileName() ), 'x' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- A file the plugin would have made.
+		$this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicStore::class )->add( $graphic );
 		$records  = self::shopRecords();
 		// 1.8.0's wheel pack, and what a later release might write under the plugin's prefix, which a rollback's own list
 		// of keys does not name (UPD-5, UPD-7, D-2036).
@@ -154,6 +158,7 @@ final class UninstallTest extends IntegrationTestCase {
 		self::assertNull( get_post( $spec_table ), 'a spec table left behind' );
 		self::assertNull( get_post( $binned ), 'a spec table in the bin left behind' );
 		self::assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE post_type = %s', $wpdb->posts, Options::POST_TYPE_SPEC_TABLE ) ) );
+		self::assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE post_type = %s', $wpdb->posts, \CreativeBranding\SkateboardBuilder\Support\GraphicKeys::POST_TYPE ) ), 'the shoppers\' graphics\' records' );
 		self::assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE meta_key LIKE %s', $wpdb->postmeta, $wpdb->esc_like( '_cbuild_' ) . '%' ) ), 'meta of the plugin\'s left behind' );
 		self::assertNotNull( get_post( $page ), 'the shop\'s pages are never touched' );
 		self::assertFalse( metadata_exists( 'post', $records['product'], Options::META_SPECS ), 'a part\'s specs left behind' );
@@ -214,6 +219,7 @@ final class UninstallTest extends IntegrationTestCase {
 		try {
 			$off = self::wp( 'plugin', 'deactivate', 'creative-skateboard-builder' );
 			self::assertSame( 0, $off['code'], $off['err'] );
+			self::assertStringContainsString( 'Deactivated 1 of 1', $off['out'], 'the deactivate ran: a redirect exits 0 before it does (#249)' );
 			$gone = self::wp( 'plugin', 'uninstall', 'creative-skateboard-builder', '--skip-delete', '--skip-plugins=woocommerce', '--skip-themes' );
 			self::assertSame( 0, $gone['code'], $gone['err'] );
 			self::assertStringNotContainsString( 'Fatal', $gone['err'] . $gone['out'] );
@@ -225,6 +231,24 @@ final class UninstallTest extends IntegrationTestCase {
 		self::assertSame( '1|3|' . MigrationRegistry::VERSION, self::wpEval( $count )['out'], 'reactivated: the tables and the version are back, and the reindex waits' );
 		self::assertSame( Options::JOB_REINDEX, self::wpEval( 'global $wpdb; echo $wpdb->get_var( "SELECT a.hook FROM {$wpdb->prefix}actionscheduler_actions a INNER JOIN {$wpdb->prefix}actionscheduler_groups g ON g.group_id = a.group_id WHERE g.slug = \'' . Options::QUEUE_GROUP . '\'" );' )['out'] );
 		self::wpEval( '\\CreativeBranding\\SkateboardBuilder\\Install\\Uninstaller::deleteJobs(); delete_option( "' . Options::REINDEX . '" );' );
+	}
+
+	public function test_a_plugin_command_runs_on_a_second_site_woocommerce_was_just_installed_on(): void {
+		if ( ! self::hasWpCli() ) {
+			self::markTestSkipped( 'Needs wp on the path (wp-env).' );
+		}
+		// A matrix leg's empty database server (#249): the second site is installed there by hasWpCli(), and WooCommerce's
+		// first install arms its setup wizard's redirect for 30 seconds. While it is armed, the next WP-CLI command that
+		// loads wp-admin (every `wp plugin` command does) is sent to the wizard and exits 0 before it runs.
+		self::onFreshSite(
+			'cbuildfresh_',
+			static function (): void {
+				self::readySecondSite();
+				$list = self::wp( 'plugin', 'list', '--status=active', '--field=name' );
+				self::assertSame( 0, $list['code'], $list['err'] );
+				self::assertStringContainsString( 'creative-skateboard-builder', $list['out'], 'the command ran, not WooCommerce\'s redirect to its wizard' );
+			}
+		);
 	}
 
 	public function test_a_deleted_network_site_drops_the_plugin_tables(): void {
@@ -303,6 +327,47 @@ final class UninstallTest extends IntegrationTestCase {
 			self::assertDoesNotMatchRegularExpression( '/\\\\CreativeBranding\\\\SkateboardBuilder\\\\(?!Install\\\\Uninstaller)/', $code, "{$file} names a class by its full name" );
 			self::assertStringNotContainsString( 'Plugin::', $code, "{$file} reaches for the container" );
 		}
+	}
+
+	// The 1.9.0 audit's ALL-A-1: the spec tables were deleted a page of 100 at a time until a page came back empty, so
+	// a post a plugin's `pre_delete_post` refused came back on every page, and uninstall went round until PHP stopped
+	// it, with the tables, options and graphics never removed. A refused post is passed over, and asked once.
+	public function test_uninstall_passes_over_a_spec_table_a_plugin_refuses_to_delete_and_removes_the_rest(): void {
+		$tables = $this->service( \CreativeBranding\SkateboardBuilder\Port\SpecTables::class );
+		$kept   = $tables->create( 'Kept', \CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable::read( array() ) );
+		$gone   = $tables->create( 'Gone', \CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable::read( array() ) );
+		update_option( Options::DB_VERSION, '1' );
+		$asked  = 0;
+		$refuse = static function ( mixed $check, \WP_Post $post ) use ( $kept, &$asked ): mixed {
+			if ( $post->ID !== $kept ) {
+				return $check;
+			}
+			++$asked;
+			if ( $asked > 5 ) {
+				throw new \RuntimeException( 'uninstall asked to delete the refused post ' . $asked . ' times' );
+			}
+			return false;
+		};
+		add_filter( 'pre_delete_post', $refuse, 10, 2 );
+		try {
+			$this->withRealTables( static fn() => Uninstaller::site() );
+		} finally {
+			remove_filter( 'pre_delete_post', $refuse, 10 );
+		}
+		self::assertSame( 1, $asked, 'the refused post asked once' );
+		self::assertNull( get_post( $gone ), 'the other table deleted' );
+		self::assertNotNull( get_post( $kept ), 'the refused one left, as the plugin asked' );
+		self::assertFalse( get_option( Options::DB_VERSION ), 'and the rest of uninstall run' );
+	}
+
+	// The release audit's UPD-8 (D-2280): posts are deleted by the `cbuild_` prefix too, as the meta is (D-1772), so a
+	// later release's type, left after a rollback to this one, goes with an uninstall; another plugin's type stays.
+	public function test_uninstall_deletes_posts_of_any_type_under_the_plugins_prefix(): void {
+		$later = self::factory()->post->create( array( 'post_type' => 'cbuild_later', 'post_status' => 'private', 'post_title' => 'user:1' ) );
+		$kept  = self::factory()->post->create( array( 'post_type' => 'cbuildx_other', 'post_status' => 'publish' ) );
+		$this->withRealTables( static fn() => Uninstaller::site() );
+		self::assertNull( get_post( $later ) );
+		self::assertNotNull( get_post( $kept ), 'only the prefix with its underscore' );
 	}
 
 	public function test_uninstall_is_idempotent(): void {

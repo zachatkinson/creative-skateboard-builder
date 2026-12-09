@@ -1,0 +1,343 @@
+/**
+ * The editor in the store (spec: The editor (A2)): each control hands the chunk the shopper's move, a key the editor
+ * takes is held from the page at once, the forms are sent through the routes, and a pointer is read as it happens.
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { setElement } from './support/interactivity';
+import * as editor from '../../assets/src/builder/graphic/index';
+import {
+	chunk,
+	graphicActions,
+} from '../../assets/src/builder/graphic-actions';
+import { hold } from '../../assets/src/builder/store-state';
+import type { State } from '../../assets/src/builder/shape';
+
+vi.mock( '../../assets/src/builder/graphic/index', () => ( {
+	move: vi.fn(),
+	frame: vi.fn(),
+	upload: vi.fn(),
+	remove: vi.fn(),
+	grab: vi.fn(),
+	drag: vi.fn(),
+	drop: vi.fn(),
+} ) );
+
+const shop = { view: {} } as unknown as State;
+
+/**
+ * An element the directive runs on.
+ *
+ * @param html Its markup.
+ */
+function element( html: string ): HTMLElement {
+	document.body.innerHTML = html;
+	const found = document.body.firstElementChild as HTMLElement;
+	setElement( found );
+	return found;
+}
+
+beforeEach( () => {
+	hold( shop );
+} );
+
+afterEach( () => {
+	vi.clearAllMocks();
+	setElement( null );
+} );
+
+describe( 'before the chunk is in', () => {
+	it( 'leaves a pointer moving or lifting alone, as a drag starts with a pointer down', async () => {
+		vi.resetModules();
+		const fresh =
+			await import( '../../assets/src/builder/graphic-actions' );
+		expect( () =>
+			fresh.graphicActions.graphicDrag( {
+				pointerId: 1,
+				clientX: 0,
+				clientY: 0,
+			} as PointerEvent )
+		).not.toThrow();
+		expect( () =>
+			fresh.graphicActions.graphicDrop( {
+				pointerId: 1,
+				clientX: 0,
+				clientY: 0,
+			} as PointerEvent )
+		).not.toThrow();
+	} );
+} );
+
+describe( 'the controls', () => {
+	it( "loads the editor's chunk once", async () => {
+		expect( await chunk() ).toBe( await chunk() );
+	} );
+
+	it( "hands the chunk the move a button names, and none for a name it doesn't know", async () => {
+		element( '<button data-move="left90"></button>' );
+		graphicActions.graphicMove();
+		await chunk();
+		await vi.waitFor( () =>
+			expect( editor.move ).toHaveBeenCalledWith( shop, 'left90' )
+		);
+		element( '<button data-move="sideways"></button>' );
+		graphicActions.graphicMove();
+		setElement( null );
+		graphicActions.graphicMove();
+		await chunk();
+		expect( editor.move ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	it( 'hands it the framing a button names', async () => {
+		element( '<button data-frame="fill"></button>' );
+		graphicActions.graphicFrame();
+		await vi.waitFor( () =>
+			expect( editor.frame ).toHaveBeenCalledWith( shop, 'fill' )
+		);
+		setElement( null );
+		graphicActions.graphicFrame();
+		await vi.waitFor( () =>
+			expect( editor.frame ).toHaveBeenLastCalledWith( shop, '' )
+		);
+	} );
+
+	it( 'holds a key the editor takes from the page at once, and leaves the rest', async () => {
+		const taken = new KeyboardEvent( 'keydown', {
+			key: ']',
+			cancelable: true,
+		} );
+		graphicActions.graphicKey( taken );
+		expect( taken.defaultPrevented ).toBe( true );
+		await vi.waitFor( () =>
+			expect( editor.move ).toHaveBeenCalledWith( shop, 'right1' )
+		);
+		const left = new KeyboardEvent( 'keydown', {
+			key: 'Tab',
+			cancelable: true,
+		} );
+		graphicActions.graphicKey( left );
+		expect( left.defaultPrevented ).toBe( false );
+		await chunk();
+		expect( editor.move ).toHaveBeenCalledTimes( 1 );
+	} );
+} );
+
+describe( 'the forms', () => {
+	it( 'sends the upload through the route, not the page', async () => {
+		const form = element( '<form></form>' );
+		const sent = new SubmitEvent( 'submit', { cancelable: true } );
+		graphicActions.graphicUpload( sent );
+		expect( sent.defaultPrevented ).toBe( true );
+		await vi.waitFor( () =>
+			expect( editor.upload ).toHaveBeenCalledWith( shop, form )
+		);
+		element( '<div></div>' );
+		graphicActions.graphicUpload(
+			new SubmitEvent( 'submit', { cancelable: true } )
+		);
+		await chunk();
+		expect( editor.upload ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	it( "sends Remove graphic through the route, with the upload's file field to focus (D-2226)", async () => {
+		const editorBlock = element(
+			'<section class="cbuild-graphic"><input type="text"><form><input type="file"></form><div><form></form></div></section>'
+		);
+		const field = editorBlock.querySelector( 'input[type=file]' );
+		setElement( editorBlock.querySelector( 'div form' ) as HTMLElement );
+		const sent = new SubmitEvent( 'submit', { cancelable: true } );
+		graphicActions.graphicRemove( sent );
+		expect( sent.defaultPrevented ).toBe( true );
+		await vi.waitFor( () =>
+			expect( editor.remove ).toHaveBeenCalledWith( shop, field )
+		);
+		element( '<form></form>' );
+		graphicActions.graphicRemove(
+			new SubmitEvent( 'submit', { cancelable: true } )
+		);
+		await vi.waitFor( () =>
+			expect( editor.remove ).toHaveBeenLastCalledWith( shop, null )
+		);
+		setElement( null );
+		graphicActions.graphicRemove(
+			new SubmitEvent( 'submit', { cancelable: true } )
+		);
+		await vi.waitFor( () =>
+			expect( editor.remove ).toHaveBeenCalledTimes( 3 )
+		);
+		expect( editor.remove ).toHaveBeenLastCalledWith( shop, null );
+	} );
+} );
+
+describe( 'a pointer on the deck', () => {
+	it( "is captured and read as it happens, with the deck's width", async () => {
+		const deck = element( '<div></div>' );
+		deck.setPointerCapture = vi.fn();
+		vi.spyOn( deck, 'getBoundingClientRect' ).mockReturnValue(
+			DOMRect.fromRect( { x: 0, y: 0, width: 300, height: 900 } )
+		);
+		const down = { pointerId: 3, clientX: 10, clientY: 20 } as PointerEvent;
+		graphicActions.graphicGrab( down );
+		expect( deck.setPointerCapture ).toHaveBeenCalledWith( 3 );
+		await vi.waitFor( () =>
+			expect( editor.grab ).toHaveBeenCalledWith( shop, {
+				id: 3,
+				x: 10,
+				y: 20,
+				across: 300,
+			} )
+		);
+		graphicActions.graphicDrag( {
+			pointerId: 3,
+			clientX: 15,
+			clientY: 25,
+		} as PointerEvent );
+		await vi.waitFor( () =>
+			expect( editor.drag ).toHaveBeenCalledWith( shop, {
+				id: 3,
+				x: 15,
+				y: 25,
+				across: 300,
+			} )
+		);
+		setElement( null );
+		graphicActions.graphicDrop( {
+			pointerId: 3,
+			clientX: 15,
+			clientY: 25,
+		} as PointerEvent );
+		await vi.waitFor( () =>
+			expect( editor.drop ).toHaveBeenCalledWith( shop, {
+				id: 3,
+				x: 15,
+				y: 25,
+				across: 0,
+			} )
+		);
+		graphicActions.graphicGrab( {
+			pointerId: 4,
+			clientX: 0,
+			clientY: 0,
+		} as PointerEvent );
+		await vi.waitFor( () =>
+			expect( editor.grab ).toHaveBeenCalledTimes( 2 )
+		);
+	} );
+} );
+
+// The 1.9.0 audit's UX-2: a key with Ctrl or Command, or Alt with an arrow, is the browser's (as the 3D view's, D-493):
+// Ctrl or Command and plus or minus zoom the page (WCAG 1.4.4), Alt and an arrow or Command and [ go back. AltGr, which
+// is Ctrl and Alt together, types [ and ] on many keyboards, and stays the editor's.
+describe( 'a key with a modifier', () => {
+	it( 'leaves a key with Ctrl or Command, or Alt and an arrow, to the browser', async () => {
+		for ( const held of [
+			{ key: '+', ctrlKey: true },
+			{ key: '-', metaKey: true },
+			{ key: '[', metaKey: true },
+			{ key: ']', ctrlKey: true },
+			{ key: 'ArrowLeft', altKey: true },
+			{ key: 'ArrowRight', metaKey: true },
+		] ) {
+			const pressed = new KeyboardEvent( 'keydown', {
+				...held,
+				cancelable: true,
+			} );
+			graphicActions.graphicKey( pressed );
+			expect( [ held, pressed.defaultPrevented ] ).toEqual( [
+				held,
+				false,
+			] );
+		}
+		await chunk();
+		expect( editor.move ).not.toHaveBeenCalled();
+	} );
+
+	it( 'takes [ and ] typed with AltGr, and a key with Shift', async () => {
+		for ( const held of [
+			{ key: '[', ctrlKey: true, altKey: true },
+			{ key: ']', altKey: true },
+			{ key: '+', shiftKey: true },
+			{ key: 'ArrowLeft', ctrlKey: true, altKey: true },
+			{ key: 'ArrowUp' },
+		] ) {
+			const pressed = new KeyboardEvent( 'keydown', {
+				...held,
+				cancelable: true,
+			} );
+			graphicActions.graphicKey( pressed );
+			expect( [ held, pressed.defaultPrevented ] ).toEqual( [
+				held,
+				true,
+			] );
+		}
+		await vi.waitFor( () =>
+			expect( editor.move ).toHaveBeenCalledTimes( 5 )
+		);
+	} );
+} );
+
+// The 1.9.0 audit's JS-2: the editor's chunk failing to load is tried again on the next press, and the upload and
+// Remove graphic are sent as the plain forms, as without the script (as the 3D view's, D-481).
+describe( 'a chunk that fails to load', () => {
+	it( 'is loaded again on the next press, and the forms are sent as without the script', async () => {
+		// The other tests' chunk, loaded before the modules are made again, so they keep the mocks they read.
+		await chunk();
+		vi.resetModules();
+		let fails = 2;
+		vi.doMock( '../../assets/src/builder/graphic/index', () => {
+			if ( fails > 0 ) {
+				fails--;
+				throw new Error( 'The chunk did not load.' );
+			}
+			return { move: vi.fn(), upload: vi.fn() };
+		} );
+		const fresh =
+			await import( '../../assets/src/builder/graphic-actions' );
+		const directive = await import( './support/interactivity' );
+		fresh.graphicActions.graphicMove();
+		await expect( fresh.chunk() ).rejects.toThrow();
+		document.body.innerHTML = '<form></form>';
+		const form = document.body.firstElementChild as HTMLFormElement;
+		directive.setElement( form );
+		const submit = vi
+			.spyOn( form, 'submit' )
+			.mockImplementation( () => undefined );
+		const sent = new SubmitEvent( 'submit', { cancelable: true } );
+		fresh.graphicActions.graphicUpload( sent );
+		expect( sent.defaultPrevented ).toBe( true );
+		await vi.waitFor( () => expect( submit ).toHaveBeenCalledTimes( 1 ) );
+		const loaded = await fresh.chunk();
+		expect( loaded.upload ).toBeDefined();
+		vi.doUnmock( '../../assets/src/builder/graphic/index' );
+	} );
+
+	it( 'sends Remove graphic as its plain form, and nothing where its element is no form', async () => {
+		await chunk();
+		vi.resetModules();
+		vi.doMock( '../../assets/src/builder/graphic/index', () => {
+			throw new Error( 'The chunk did not load.' );
+		} );
+		const fresh =
+			await import( '../../assets/src/builder/graphic-actions' );
+		const directive = await import( './support/interactivity' );
+		document.body.innerHTML =
+			'<section class="cbuild-graphic"><form></form><div></div></section>';
+		const form = document.body.querySelector( 'form' ) as HTMLFormElement;
+		const submit = vi
+			.spyOn( form, 'submit' )
+			.mockImplementation( () => undefined );
+		directive.setElement( form );
+		const sent = new SubmitEvent( 'submit', { cancelable: true } );
+		fresh.graphicActions.graphicRemove( sent );
+		expect( sent.defaultPrevented ).toBe( true );
+		await vi.waitFor( () => expect( submit ).toHaveBeenCalledTimes( 1 ) );
+		directive.setElement(
+			document.body.querySelector( 'div' ) as HTMLElement
+		);
+		fresh.graphicActions.graphicRemove(
+			new SubmitEvent( 'submit', { cancelable: true } )
+		);
+		await expect( fresh.chunk() ).rejects.toThrow();
+		expect( submit ).toHaveBeenCalledTimes( 1 );
+		vi.doUnmock( '../../assets/src/builder/graphic/index' );
+	} );
+} );

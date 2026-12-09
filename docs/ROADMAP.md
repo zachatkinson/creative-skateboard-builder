@@ -532,7 +532,7 @@ Planned as 1.0.0. On 18 November 2026 Zach moved 1.0.0 to milestone 10, the conf
 
 ## After 1.0
 
-### Milestones 12 to 17
+### Milestones 12 to 19
 
 Each has its plan and review in `docs/reviews/M<n>.md`, with no entry of its own here (Zach, 24 Nov 2026):
 
@@ -544,6 +544,8 @@ Each has its plan and review in `docs/reviews/M<n>.md`, with no entry of its own
 | 15 | 1.5.0 | The admin, on DataForm and DataViews, starting with an audit of what a shop can change (#156) |
 | 16 | 1.6.0 | At real size: AR from the 3D scene (#140); researched in [`research/ar-2026.md`](research/ar-2026.md) |
 | 17 | 1.7.0 | The 1.6.0 release audit's should-fixes and minors (`AUDIT-1.6.0.md`), and nothing else; it ends with another whole-codebase audit (D-1091) |
+| 18 | 1.8.0 | 3D realism: the detailed truck, colours from photos, mixed wheel packs; Cowork's 1.6.0 and 1.7.0 reviews |
+| 19 | 1.9.0 | Module A's A1 and A2, the shopper's own graphic on settings with defaults (D-2074), and Cowork's 1.8.0 review |
 
 ### Companion releases
 
@@ -591,7 +593,7 @@ One build is then paid for on the demo through Stripe's test mode, by card and b
 
 ### Module A: your own graphic
 
-Waits on the owner's seven answers (`UX-RESEARCH.md`). It gets its own brief and milestones:
+A1 and A2 shipped in 1.9.0 (milestone 19), built on settings with defaults while the owner's seven answers (`UX-RESEARCH.md`) were out (D-2074); the kit's switch stays off by default until A3 ships (D-2076). A3 no longer waits on the answers either: it is built on defaults as settings, for milestone 20 (D-2194). The parts:
 
 - **A1. Uploads.** Private storage, re-encoding, limits, retention and the privacy tools.
 - **A2. The editor and its checks.**
@@ -605,7 +607,7 @@ Waits on the owner's seven answers (`UX-RESEARCH.md`). It gets its own brief and
   - The print file at full resolution with bleed, in the supplier's format.
 - **A4. Hardening.** As milestone 9, for the module.
 
-The deck layer of the picture already takes any image, so the shopper sees their graphic on their board with no change to the picture.
+The deck layer of the picture took any image, so the graphic needed no new layer; the picture gained `ArtDrawn`, which draws it on the deck's underside in the 2D picture and the 3D view (D-2228).
 
 ### Module B: 3D on a tap
 

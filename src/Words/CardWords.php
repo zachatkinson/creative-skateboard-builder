@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * The other sizes its look comes in, the ready builds that pick it, and its rating.
  *
- * @since 1.8.0 Replaces `Front\Words\CardWords`, its 1.7.0 name, kept deprecated until 1.9.0 (D-2001).
+ * @since 1.8.0 Replaces `Front\Words\CardWords`, its 1.7.0 name, kept deprecated until 1.10.0 (D-2001).
  */
 final class CardWords {
 

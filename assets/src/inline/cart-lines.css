@@ -1,0 +1,51 @@
+/*
+ * A build's lines in the carts (Cart\CartAssets), printed inline under a handle with no file: the Mini-Cart is in many
+ * a shop's header, and a file would be one more request on every page (spec: Performance, nothing loads on pages
+ * without a builder).
+ */
+/* stylelint-disable selector-class-pattern -- WooCommerce's own cart classes, where the plugin's lines sit inside them. */
+
+/*
+ * A build's parts, indented under its kit's line, on whichever side the language starts. The Cart and Checkout blocks
+ * and a classic cart give a part's row the class; the Mini-Cart runs no line filter, so there the class is on the
+ * part's item data. The indent is a clear border, which adds to whatever padding the theme gives the cell where a
+ * padding of the plugin's would replace it. After the `:has()` the cell is named, as a `td`: a compound there that names
+ * nothing would have Chromium restyle every element under each row, or under the builder's list of cards on its page,
+ * at each change inside them (#268, D-2471).
+ */
+.wc-block-cart-items__row.cbuild-part > :first-child,
+.wc-block-cart-items__row:has(.cbuild-part) > td:first-child,
+.woocommerce-cart-form__cart-item.cbuild-part > .product-name,
+.woocommerce-checkout-review-order-table .cbuild-part > .product-name,
+.woocommerce-mini-cart-item.cbuild-part {
+	border-inline-start: 1.5em solid transparent;
+}
+
+/*
+ * A kit's line says its amount after "Assembly", so its bare price goes (Cowork's review, should-fix 3); a kit that
+ * never assembles says nothing of it, and its row is known by Edit build (#204).
+ */
+table.wc-block-cart-items
+	.wc-block-cart-items__row:has(.cbuild-assembly, .cbuild-edit)
+	.wc-block-cart-item__prices,
+table.wc-block-cart-items
+	.wc-block-cart-items__row:has(.cbuild-assembly, .cbuild-edit)
+	.wc-block-cart-item__total,
+.wc-block-components-order-summary-item:has(.cbuild-assembly, .cbuild-edit)
+	.wc-block-components-order-summary-item__individual-prices,
+.wc-block-components-order-summary-item:has(.cbuild-assembly, .cbuild-edit)
+	.wc-block-components-order-summary-item__total-price {
+	display: none;
+}
+
+/*
+ * Where a part's name starts with its slot, "Part of" does not say it again; the Mini-Cart's row, which runs no line
+ * filter, has no class and keeps it.
+ */
+.wc-block-cart-items__row.cbuild-part .cbuild-part__slot,
+.wc-block-components-order-summary-item.cbuild-part .cbuild-part__slot,
+.woocommerce-cart-form__cart-item.cbuild-part .cbuild-part__slot,
+.woocommerce-checkout-review-order-table .cbuild-part .cbuild-part__slot,
+.woocommerce-mini-cart-item.cbuild-part .cbuild-part__slot {
+	display: none;
+}

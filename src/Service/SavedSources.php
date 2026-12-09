@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeTaxonomy;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -31,11 +32,6 @@ final class SavedSources {
 	 * The properties a save may change without moving a source: what selling a product changes.
 	 */
 	private const BESIDE = array( 'stock_quantity', 'stock_status', 'total_sales', 'date_modified' );
-
-	/**
-	 * The prefix of an attribute's taxonomy, as WooCommerce names them.
-	 */
-	private const ATTRIBUTE = 'pa_';
 
 	/**
 	 * The products being saved, each with whether its save changes a property that may be a source.
@@ -99,7 +95,7 @@ final class SavedSources {
 	 * @param array<int|string> $before   Those it had.
 	 */
 	public function terms( int $id, string $taxonomy, array $now, array $before ): void {
-		if ( ! str_starts_with( $taxonomy, self::ATTRIBUTE ) ) {
+		if ( ! AttributeTaxonomy::is( $taxonomy ) ) {
 			return;
 		}
 		// array_diff compares as strings, so 3 and '3' are the same term.

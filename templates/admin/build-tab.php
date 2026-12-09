@@ -127,7 +127,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 							<?php endif; ?>
 							<?php foreach ( $cbuild_fields as $cbuild_field ) : ?>
 								<?php
-								$cbuild_describes = trim( ( '' === $cbuild_field['note'] ? '' : $cbuild_field['id'] . '-note' ) . ' ' . $cbuild_field['error'] );
+								$cbuild_describes = \CreativeBranding\SkateboardBuilder\Admin\Described::by( '' === $cbuild_field['note'] ? '' : $cbuild_field['id'] . '-note', $cbuild_field['error'] );
 								if ( 'hidden' === $cbuild_field['type'] ) :
 									?>
 									<input type="hidden" name="<?php echo esc_attr( $cbuild_field['name'] ); ?>" value="<?php echo esc_attr( $cbuild_field['value'] ); ?>" />
@@ -243,8 +243,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 							</details>
 						<?php endif; ?>
 						<?php if ( $cbuild_adds ) : ?>
-							<?php // Shown by the script, which empties the row and hides it; without it, a row emptied is not saved. Named by one pattern with the row's name (UX-4, D-1800); a group 1.6.0's classes drew has none, and keeps its word and name. ?>
-							<p class="cbuild-kit-remove"><button type="button" class="button" data-cbuild-remove id="<?php echo esc_attr( $cbuild_group['id'] . '-remove' ); ?>" hidden><span aria-hidden="true"><?php echo esc_html( $cbuild_group['remove'] ?? '' ); ?></span><span class="screen-reader-text"><?php echo esc_html( $cbuild_group['removeNamed'] ?? ( $cbuild_group['remove'] ?? '' ) . ' ' . $cbuild_group['legend'] ); ?></span></button></p>
+							<?php // Shown by the script, which empties the row and hides it; without it, a row emptied is not saved. Named by one pattern with the row's name (UX-4, D-1800). ?>
+							<p class="cbuild-kit-remove"><button type="button" class="button" data-cbuild-remove id="<?php echo esc_attr( $cbuild_group['id'] . '-remove' ); ?>" hidden><span aria-hidden="true"><?php echo esc_html( $cbuild_group['remove'] ?? '' ); ?></span><span class="screen-reader-text"><?php echo esc_html( $cbuild_group['removeNamed'] ); ?></span></button></p>
 						<?php endif; ?>
 					</<?php echo esc_html( $cbuild_tag ); ?>>
 				<?php endforeach; ?>

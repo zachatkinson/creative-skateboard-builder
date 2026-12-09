@@ -163,6 +163,8 @@ defined( 'ABSPATH' ) || exit;
 							<span class="cbuild-card__recommended" data-wp-bind--hidden="!context.option.recommended" data-wp-text="context.option.recommendedAs"></span>
 							<?php // The ready builds that pick it (#137, D-392). ?>
 							<span class="cbuild-card__picked" data-wp-bind--hidden="!context.option.hasPickedFor" data-wp-text="context.option.pickedFor"></span>
+							<?php // A deck that takes the shopper's own graphic, where the kit offers one (D-2267). ?>
+							<span class="cbuild-card__graphic" data-wp-bind--hidden="!context.option.graphic" data-wp-text="context.option.graphic"></span>
 						</span>
 					</label>
 					<ul class="cbuild-card__notes" data-wp-bind--id="context.option.notesId">
@@ -183,8 +185,8 @@ defined( 'ABSPATH' ) || exit;
 							</template>
 						</div>
 					</fieldset>
-					<?php // The pick's smart swaps, on its card alone (#135, D-397): links, so they work without the script. ?>
-					<p class="cbuild-card__swaps" data-wp-bind--hidden="!context.option.hasSwaps">
+					<?php // The pick's smart swaps, on its card alone (#135, D-397): links, so they work without the script. From a pick's press until the next press the line keeps its place for them (#228, D-2213). ?>
+					<p class="cbuild-card__swaps" data-wp-bind--hidden="!context.option.hasSwaps" data-wp-class--cbuild-card__swaps--held="context.option.swapsHeld">
 						<template data-wp-each--swap="context.option.swaps" data-wp-each-key="context.swap.id">
 							<a class="cbuild-swap" rel="nofollow" data-wp-on--click="actions.follow" data-wp-bind--id="context.swap.id" data-wp-bind--href="context.swap.url" data-wp-text="context.swap.text"></a>
 						</template>

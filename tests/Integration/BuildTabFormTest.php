@@ -259,7 +259,7 @@ final class BuildTabFormTest extends IntegrationTestCase {
 		self::assertSame( array( 'r3_on' => array( 'true' ) ), self::field( $described, 'r3_low' )['visibleWhen'] );
 		self::assertSame( array( 'r3_on' => array( 'true' ) ), self::field( $described, 'r3_risers' )['visibleWhen'] );
 		// M16's review, A12: a move names the suggestion by its figure with its unit, through the unit's own pattern.
-		self::assertSame( 'The suggestion for %1$s mm is now %2$d of %3$d.', self::field( $described, 'r3_risers' )['moved'] ?? null, 'a riser suggestion moved is named with its unit' );
+		self::assertSame( "The suggestion for %1\$s\u{a0}mm is now %2\$d of %3\$d.", self::field( $described, 'r3_risers' )['moved'] ?? null, 'a riser suggestion moved is named with its unit' );
 		self::assertDoesNotMatchRegularExpression( '/>R[1-8][.,] /', $panel, 'no rule is a number, on the page with no script either' );
 		self::assertStringContainsString( "Truck fits the deck's width", $panel );
 	}
@@ -386,7 +386,12 @@ final class BuildTabFormTest extends IntegrationTestCase {
 
 		$panel     = $this->panel( $kit );
 		$described = self::described( $panel );
-		self::assertSame( array( 'build', 'graphic' ), array_column( self::field( $described, 'view_3d_opens' )['elements'], 'value' ), 'only the views left on' );
+		// Every place, each offered while its button is on, so the kit lists the views left on and follows the
+		// switches as they change (#260, D-2173).
+		$places = self::field( $described, 'view_3d_opens' )['elements'];
+		self::assertSame( array( 'build', 'graphic', 'top' ), array_column( $places, 'value' ) );
+		self::assertSame( array( 'view_top' => array( 'true' ) ), $places[2]['when'] ?? null );
+		self::assertSame( '', self::field( $described, 'view_top' )['value'] ?? null, 'only the views left on: Top is off, so the kit lists it not' );
 		self::assertSame( 'build', self::field( $described, 'view_3d_opens' )['value'] );
 		self::assertSame( '3 controls off', self::field( $described, 'three_said' )['value'] );
 		self::assertMatchesRegularExpression( '#<p class="form-field">(?:(?!</p>).)*id="cbuild-kit-settings-view_pan"#s', $panel, 'shown with no script once 3D is saved' );

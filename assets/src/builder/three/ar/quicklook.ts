@@ -4,10 +4,12 @@
  *
  * - **When:** once the open view settles, `QUIET` after it opens or after its last change, and never on a frame or on
  *   the press, and once the board's pictures are in, so a pick that brings one costs one export; a picture that keeps
- *   it waiting past `PATIENCE` waits no longer. A change during an export makes the next one once it ends.
+ *   it waiting past `PATIENCE` waits no longer. An answer waits the same way until the 3D view has drawn it, which it
+ *   does a frame after the store has it (#267). A change during an export makes the next one once it ends.
  * - **Only the board shown:** from a change until the model after it is made, the anchor holds no model and the press
  *   opens nothing, and the store is told, so it never opens the board from before a pick under the new build's Add to
- *   cart (F2, D-1852, reopening D-1038).
+ *   cart (F2, D-1852, reopening D-1038). A pick holds it from the moment it is sent: until its answer is in, the board
+ *   shown is the one before it, so nothing is made or opened, and the answer makes the next (#257, D-2170).
  * - **One `blob:` at a time:** each new USDZ revokes the previous address, and closing revokes the last.
  * - **The anchor** is the server's (`templates/builder/three-ar.php`): `<a rel="ar" hidden>` holding one `img`, the
  *   form WebKit opens Quick Look from (D-902). Nothing here makes markup: an anchor a theme has changed opens nothing.
@@ -72,6 +74,11 @@ export interface Needs {
 	stale?: () => void;
 	/** Whether the board still waits on a picture, `waiting()` by default. */
 	waiting?: ( board: Object3D ) => boolean;
+	/**
+	 * Whether the board is behind the store's view: an answer is in, and the 3D view has not drawn its scene yet, which
+	 * it does after the next frame (#267). None where the board is always the view's.
+	 */
+	behind?: () => boolean;
 	/** The export, `usdzOf()` by default. */
 	make?: ( board: Object3D ) => Promise< Usdz >;
 	/** The addresses, the page's `URL` by default. */
@@ -84,6 +91,10 @@ export interface Needs {
 export interface QuickLook {
 	/** The view has changed: a part, or a texture that arrived. */
 	changed: () => void;
+	/** A pick was sent: nothing is opened or made until its answer is in (#257, D-2170). */
+	hold: () => void;
+	/** The answer to the moves sent is in, or failed: what a pick held is made from the board shown. */
+	answered: () => void;
 	/** A new link or banner, written into the fragment at once. */
 	offer: ( offer: Offer ) => void;
 	/** Open what is ready; false where nothing is yet. */
@@ -173,6 +184,9 @@ class Ahead implements QuickLook {
 
 	private again = false;
 
+	/** Whether a pick waits for its answer: the board shown is the one before it (#257). */
+	private holding = false;
+
 	private closed = false;
 
 	/**
@@ -215,8 +229,12 @@ class Ahead implements QuickLook {
 		if ( ! board ) {
 			return;
 		}
-		// A picture on its way arrives as a change, which waits again; one that never comes waits no longer than this.
-		if ( ( needs.waiting ?? waiting )( board ) && this.held < PATIENCE ) {
+		// A picture on its way arrives as a change, which waits again; one that never comes waits no longer than this. An
+		// answer the 3D view has yet to draw waits the same way: until then the board is the one before it (#267).
+		if (
+			( ( needs.waiting ?? waiting )( board ) || needs.behind?.() ) &&
+			this.held < PATIENCE
+		) {
 			this.held++;
 			this.cancel = this.later( () => void this.run(), QUIET );
 			return;
@@ -236,7 +254,8 @@ class Ahead implements QuickLook {
 			}
 			this.url = next;
 			// A change while it was made leaves it the board from before: the next is made, and this one never shown.
-			if ( ! this.again ) {
+			// A pick sent meanwhile does too, once its answer is in.
+			if ( ! this.again && ! this.holding ) {
 				this.fresh = true;
 				this.write();
 				needs.ready( missing );
@@ -258,10 +277,9 @@ class Ahead implements QuickLook {
 		if ( this.closed ) {
 			return;
 		}
-		if ( this.fresh ) {
-			this.fresh = false;
-			this.needs.anchor.removeAttribute( 'href' );
-			this.needs.stale?.();
+		this.unfresh();
+		if ( this.holding ) {
+			return;
 		}
 		if ( this.making ) {
 			this.again = true;
@@ -270,6 +288,33 @@ class Ahead implements QuickLook {
 		this.cancel?.();
 		this.cancel = this.later( () => void this.run(), QUIET );
 	};
+
+	readonly hold = (): void => {
+		if ( this.closed ) {
+			return;
+		}
+		this.holding = true;
+		this.cancel?.();
+		this.cancel = null;
+		this.unfresh();
+	};
+
+	readonly answered = (): void => {
+		if ( ! this.holding ) {
+			return;
+		}
+		this.holding = false;
+		this.changed();
+	};
+
+	/** The ready USDZ is no longer the board shown: the anchor lets it go and the store is told, once. */
+	private unfresh(): void {
+		if ( this.fresh ) {
+			this.fresh = false;
+			this.needs.anchor.removeAttribute( 'href' );
+			this.needs.stale?.();
+		}
+	}
 
 	readonly offer = ( next: Offer ): void => {
 		this.offered = next;

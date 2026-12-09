@@ -4,6 +4,7 @@ import type { BrowserContext } from '@playwright/test';
 import { axe } from './support/axe';
 import { addedToCart } from './support/cart';
 import { wp } from './support/cli';
+import { drawsWebGL } from './support/webgl';
 import { expect, test, Page, SITE } from './support/test';
 
 /**
@@ -128,16 +129,6 @@ async function still( page: Page ) {
 		)
 		.toBe( true );
 }
-
-/**
- * Whether the engine draws WebGL 2 here. Each engine Playwright runs does; a test that needs it says so if one stops.
- *
- * @param page The page.
- */
-const drawsWebGL = ( page: Page ): Promise< boolean > =>
-	page.evaluate(
-		() => null !== document.createElement( 'canvas' ).getContext( 'webgl2' )
-	);
 
 /**
  * Open the 3D view on the 3D kit's page and wait until it is still.
@@ -683,7 +674,7 @@ test.describe( '3D view (milestone 14)', () => {
 			'Top',
 			'Underside',
 			'Side',
-			'Graphic close-up',
+			'Close up',
 			'Reset view',
 		] ) {
 			const before = await frames( page );
@@ -731,16 +722,11 @@ test.describe( '3D view (milestone 14)', () => {
 			'Top',
 			'Underside',
 			'Side',
-			'Graphic close-up',
+			'Close up',
 		] );
 		// The places are in the page's order, one Tab each, and the group's last hands on to what follows it.
 		await places.getByRole( 'button', { name: 'Reset view' } ).focus();
-		for ( const name of [
-			'Top',
-			'Underside',
-			'Side',
-			'Graphic close-up',
-		] ) {
+		for ( const name of [ 'Top', 'Underside', 'Side', 'Close up' ] ) {
 			await page.keyboard.press( tab );
 			await expect(
 				places.getByRole( 'button', { name, exact: true } )
@@ -770,74 +756,91 @@ test.describe( '3D view (milestone 14)', () => {
 	} );
 
 	// Milestone 14's walkthrough, #5 and #6 (D-530): Side was seen with the board at the canvas's foot, and the phone's
-	// Graphic close-up with the nose cut. Read from the pixels a shopper sees: Side puts the board in the canvas's
-	// middle, clear of every edge, and the close-up holds the whole nose, its tail going past the edge as a close-up's
-	// does.
-	test( 'Side puts the board in the canvas’s middle, and the close-up holds the whole nose (walkthrough #5, #6)', async ( {
+	// graphic close-up with the nose cut. Read from the pixels a shopper sees: Side puts the board in the canvas's
+	// middle, clear of every edge, and Close up, at the tail's truck since D-2136, holds the tail's wheels, the deck
+	// running away past the edges as a close-up's does.
+	test( 'Side puts the board in the canvas’s middle, and the close-up holds the tail’s wheels (walkthrough #5, #6)', async ( {
 		page,
 	} ) => {
 		await page.emulateMedia( { reducedMotion: 'reduce' } );
 		await open( page );
 		const canvas = page.locator( '.cbuild-3d__canvas' );
 		// The board's box in the canvas's picture: every pixel that is not the frame's ground, read at its top right
-		// corner, which no place draws on.
-		const drawn = async () => {
+		// corner, which no place draws on. Without the floor, a neutral grey pixel is not counted: the floor's shadow
+		// (D-2134) runs to the canvas's foot when the camera is down at the wheels, and the board's parts that matter
+		// there, the cream wheels and the coloured deck, are not grey.
+		const drawn = async ( floorless = false ) => {
 			await still( page );
 			await canvas.evaluate( ( shown ) =>
 				shown.scrollIntoView( { block: 'center' } )
 			);
 			const shot = ( await canvas.screenshot() ).toString( 'base64' );
-			return page.evaluate( async ( png ) => {
-				const image = await createImageBitmap(
-					await (
-						await fetch( `data:image/png;base64,${ png }` )
-					).blob()
-				);
-				const paper = new OffscreenCanvas( image.width, image.height );
-				const pen = paper.getContext( '2d' )!;
-				pen.drawImage( image, 0, 0 );
-				const { data } = pen.getImageData(
-					0,
-					0,
-					image.width,
-					image.height
-				);
-				const at = ( image.width - 1 ) * 4;
-				const ground = [
-					data[ at ]!,
-					data[ at + 1 ]!,
-					data[ at + 2 ]!,
-				];
-				let [ left, top, right, bottom ] = [
-					image.width,
-					image.height,
-					-1,
-					-1,
-				];
-				for ( let y = 0; y < image.height; y++ ) {
-					for ( let x = 0; x < image.width; x++ ) {
-						const i = ( y * image.width + x ) * 4;
-						if (
-							Math.abs( data[ i ]! - ground[ 0 ]! ) +
-								Math.abs( data[ i + 1 ]! - ground[ 1 ]! ) +
-								Math.abs( data[ i + 2 ]! - ground[ 2 ]! ) >
-							24
-						) {
-							left = Math.min( left, x );
-							right = Math.max( right, x );
-							top = Math.min( top, y );
-							bottom = Math.max( bottom, y );
+			return page.evaluate(
+				async ( [ png, bare ] ) => {
+					const image = await createImageBitmap(
+						await (
+							await fetch( `data:image/png;base64,${ png }` )
+						).blob()
+					);
+					const paper = new OffscreenCanvas(
+						image.width,
+						image.height
+					);
+					const pen = paper.getContext( '2d' )!;
+					pen.drawImage( image, 0, 0 );
+					const { data } = pen.getImageData(
+						0,
+						0,
+						image.width,
+						image.height
+					);
+					const at = ( image.width - 1 ) * 4;
+					const ground = [
+						data[ at ]!,
+						data[ at + 1 ]!,
+						data[ at + 2 ]!,
+					];
+					let [ left, top, right, bottom ] = [
+						image.width,
+						image.height,
+						-1,
+						-1,
+					];
+					const grey = ( i: number ) =>
+						Math.max( data[ i ]!, data[ i + 1 ]!, data[ i + 2 ]! ) -
+							Math.min(
+								data[ i ]!,
+								data[ i + 1 ]!,
+								data[ i + 2 ]!
+							) <=
+						8;
+					for ( let y = 0; y < image.height; y++ ) {
+						for ( let x = 0; x < image.width; x++ ) {
+							const i = ( y * image.width + x ) * 4;
+							if (
+								Math.abs( data[ i ]! - ground[ 0 ]! ) +
+									Math.abs( data[ i + 1 ]! - ground[ 1 ]! ) +
+									Math.abs( data[ i + 2 ]! - ground[ 2 ]! ) >
+									24 &&
+								! ( bare && grey( i ) )
+							) {
+								left = Math.min( left, x );
+								right = Math.max( right, x );
+								top = Math.min( top, y );
+								bottom = Math.max( bottom, y );
+							}
 						}
 					}
-				}
-				return {
-					height: image.height,
-					above: top,
-					below: image.height - 1 - bottom,
-					before: left,
-					after: image.width - 1 - right,
-				};
-			}, shot );
+					return {
+						height: image.height,
+						above: top,
+						below: image.height - 1 - bottom,
+						before: left,
+						after: image.width - 1 - right,
+					};
+				},
+				[ shot, floorless ] as const
+			);
 		};
 		const places = page.getByRole( 'group', {
 			name: 'Views of the board',
@@ -857,18 +860,15 @@ test.describe( '3D view (milestone 14)', () => {
 		).toBeLessThanOrEqual( Math.max( 4, side.height * 0.05 ) );
 
 		await places
-			.getByRole( 'button', { name: 'Graphic close-up', exact: true } )
+			.getByRole( 'button', { name: 'Close up', exact: true } )
 			.click();
-		const close = await drawn();
-		// The nose is at the foot and on the left (F43, D-583): the close-up looks from the other side since then, so the
-		// picture is turned half round and the tail, cut on purpose, runs out at the top right (D-724).
+		const close = await drawn( true );
+		// The close-up looks at the tail's truck from in front of it at the wheels' height (D-2136): its wheels stand clear
+		// of the foot, over the floor's shadow. The deck runs out past the canvas's sides and top, cut on purpose: on a
+		// phone the tail's kick too.
 		expect(
 			close.below,
-			'the close-up: the nose clear of the foot'
-		).toBeGreaterThan( 0 );
-		expect(
-			close.before,
-			'the close-up: the nose clear of the side'
+			'the close-up: the wheels clear of the foot'
 		).toBeGreaterThan( 0 );
 	} );
 
@@ -1273,7 +1273,7 @@ test.describe( '3D view (milestone 14)', () => {
 	// three-quarters from the underside where the kit names none, as before.
 	for ( const [ place, button, page ] of [
 		[ 'the build', 'Reset view', 'page' ],
-		[ 'the graphic', 'Graphic close-up', 'graphic' ],
+		[ 'the close-up', 'Close up', 'graphic' ],
 		[ 'the top', 'Top', 'quiet' ],
 	] as const ) {
 		test( `opens on ${ place } where the kit says so, as ${ button } sends it`, async ( {
@@ -1294,7 +1294,8 @@ test.describe( '3D view (milestone 14)', () => {
 			const opened = ( await probe( browser ) )!.camera;
 			// From the -z side, the nose on the screen's left, at every place (F43, D-583).
 			expect( opened[ 2 ]! - opened[ 5 ]! ).toBeLessThan( 0 );
-			if ( 'Top' === button ) {
+			// The top and the close-up from above the board (D-2136), the build from under it.
+			if ( 'Reset view' !== button ) {
 				expect( opened[ 1 ]! - opened[ 4 ]! ).toBeGreaterThan( 0 );
 			} else {
 				expect( opened[ 1 ]! - opened[ 4 ]! ).toBeLessThan( 0 );
@@ -2127,6 +2128,47 @@ test.describe( '3D view (milestone 14)', () => {
 		} );
 	}
 
+	// D-2364 (D-2178's cause, the demo falling to 2D at the grip step): a kit whose board opens in 3D, its deck with its
+	// art underneath, built to the grip, and a grip with its own texture picked. The view stays open and drawn.
+	test( 'stays in 3D through the build to a grip with its own texture', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip( ! javaScriptEnabled, 'The 3D view needs the script.' );
+		const warned: string[] = [];
+		page.on( 'console', ( message ) => {
+			if ( 'warning' === message.type() ) {
+				warned.push( message.text() );
+			}
+		} );
+		await page.goto( build( fixture().three.first ) );
+		test.skip(
+			! ( await drawsWebGL( page ) ),
+			'This browser has no WebGL 2 here; the fallback tests cover it.'
+		);
+		await settled( page );
+		await next( page, /bearings/i );
+		await onward( page, 'Builder test bearings', /hardware/i );
+		await onward( page, 'Builder test bolts 1', /grip/i );
+		const grip = page.getByRole( 'radio', {
+			name: 'Choose Builder test grip',
+			exact: true,
+		} );
+		await Promise.all( [
+			page.waitForResponse( ( answer ) => isRoute( answer.url() ) ),
+			grip.check(),
+		] );
+		await settled( page );
+		await expect( page.locator( '.cbuild-3d__canvas' ) ).toBeVisible();
+		await expect( page.locator( '.cbuild-picture--flat' ) ).toHaveCount(
+			0
+		);
+		await expect( page.locator( '.cbuild-3d__failed' ) ).toBeHidden();
+		expect(
+			warned.filter( ( text ) => text.includes( 'The 3D view stopped' ) )
+		).toEqual( [] );
+	} );
+
 	// The measured CSS coverage's unused rules (D-1301): a kit whose board opens in 3D, on a phone held sideways. From
 	// the first paint the board, and then the open view's frame, sits beside the picture's heading, in the column the
 	// open view gives it, and the camera's rows go under it.
@@ -2370,6 +2412,7 @@ test.describe( '3D view (milestone 14)', () => {
 							turns: number[][];
 							inside: string[];
 							shifts: number;
+							moved: string[];
 						} >( ( done ) => {
 							const box = ( element: Element | null ) => {
 								const r = element?.getBoundingClientRect();
@@ -2423,13 +2466,19 @@ test.describe( '3D view (milestone 14)', () => {
 								.map( ( element ) =>
 									String( element.className )
 								);
-							// The builder's own layout shifts from the first paint to ready.
+							// The builder's own layout shifts from the first paint to ready, and what moved in each, from where to
+							// where, for the failure's message (#253).
 							let shifts = 0;
+							const moved: string[] = [];
 							new PerformanceObserver( ( list ) => {
 								for ( const entry of list.getEntries() as ( PerformanceEntry & {
 									value: number;
 									hadRecentInput: boolean;
-									sources?: { node?: Node | null }[];
+									sources?: {
+										node?: Node | null;
+										previousRect: DOMRectReadOnly;
+										currentRect: DOMRectReadOnly;
+									}[];
 								} )[] ) {
 									const ours = ( entry.sources ?? [] ).some(
 										( source ) => {
@@ -2445,10 +2494,36 @@ test.describe( '3D view (milestone 14)', () => {
 											);
 										}
 									);
-									shifts +=
-										entry.hadRecentInput || ! ours
-											? 0
-											: entry.value;
+									if ( entry.hadRecentInput || ! ours ) {
+										continue;
+									}
+									shifts += entry.value;
+									const rect = ( r: DOMRectReadOnly ) =>
+										[ r.x, r.y, r.width, r.height ]
+											.map( Math.round )
+											.join( ',' );
+									for ( const source of entry.sources ??
+										[] ) {
+										const node = source.node;
+										moved.push(
+											`${ entry.value.toFixed( 5 ) } at ${ Math.round(
+												entry.startTime
+											) } ms: ${
+												node instanceof Element
+													? `${ node.tagName.toLowerCase() }.${ String(
+															node.className
+														).replace(
+															/ /g,
+															'.'
+														) }`
+													: String( node?.nodeName )
+											} ${ rect(
+												source.previousRect
+											) } to ${ rect(
+												source.currentRect
+											) }`
+										);
+									}
 								}
 							} ).observe( {
 								type: 'layout-shift',
@@ -2476,6 +2551,7 @@ test.describe( '3D view (milestone 14)', () => {
 										].map( box ),
 										inside,
 										shifts,
+										moved,
 									} ),
 								500
 							);
@@ -2517,7 +2593,12 @@ test.describe( '3D view (milestone 14)', () => {
 			expect( on.boxes.open![ 3 ] ).toBeGreaterThanOrEqual( 44 );
 			expect( on.inside, 'outside the stage' ).toEqual( [] );
 			// No shift from the first paint to ready past the page's with no 3D view, as the CLS check below measures.
-			expect( on.shifts ).toBeLessThanOrEqual( off.shifts + 0.001 );
+			expect(
+				on.shifts,
+				`what moved with the 3D view: ${
+					on.moved.join( '; ' ) || 'nothing'
+				}; with none: ${ off.moved.join( '; ' ) || 'nothing' }`
+			).toBeLessThanOrEqual( off.shifts + 0.001 );
 		} );
 	}
 

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSwitch;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
 
@@ -35,7 +36,7 @@ final class Switches {
 	 * review's C-94). From 1.8.0 the trick buttons, where the 3D view opens and See it at real size are the 3D view
 	 * card's (`ThreeCard`, D-1904).
 	 */
-	private const KEYS = array( 'guide', 'picks', 'ratings', 'board_view', 'save_build', 'build_link' );
+	private const KEYS = array( 'guide', 'picks', 'ratings', 'board_view', 'save_build', 'build_link', GraphicSwitch::KEY );
 
 	/**
 	 * Constructor.
@@ -129,6 +130,7 @@ final class Switches {
 			'tricks'     => __( 'Trick buttons', 'creative-skateboard-builder' ),
 			'save_build' => __( 'Save build', 'creative-skateboard-builder' ),
 			'build_link' => __( 'Link to this build', 'creative-skateboard-builder' ),
+			GraphicSwitch::KEY => __( 'Your own graphic', 'creative-skateboard-builder' ),
 			'board_view'    => self::boardLabel(),
 			'view_3d_opens' => __( 'The 3D view opens on', 'creative-skateboard-builder' ),
 			'view_3d'       => __( '3D view', 'creative-skateboard-builder' ),
@@ -151,7 +153,7 @@ final class Switches {
 			Cards::FIELD . '[settings][' . $key . ']',
 			$label,
 			'checkbox',
-			SwitchBox::value( $settings, $key ),
+			self::value( $settings, $key ),
 			array(
 				'note'     => $note,
 				'unticked' => '0',
@@ -187,7 +189,21 @@ final class Switches {
 	 * @param array<mixed> $settings The settings document to show.
 	 */
 	private static function toggle( string $key, array $settings ): Field {
-		return Cards::toggle( $key, 'settings.' . $key, self::label( $key ), SwitchBox::value( $settings, $key ) )->help( self::help( $key ) );
+		return Cards::toggle( $key, 'settings.' . $key, self::label( $key ), self::value( $settings, $key ) )->help( self::help( $key ) );
+	}
+
+	/**
+	 * A switch's box: ticked unless the kit turned it off, but for Your own graphic, unticked unless the kit turned it on
+	 * (D-2076).
+	 *
+	 * @param array<mixed> $settings The kit's settings document.
+	 * @param string       $key      The switch.
+	 */
+	private static function value( array $settings, string $key ): string {
+		if ( GraphicSwitch::KEY === $key ) {
+			return GraphicSwitch::on( $settings ) ? '1' : '';
+		}
+		return SwitchBox::value( $settings, $key );
 	}
 
 	/**
@@ -200,6 +216,7 @@ final class Switches {
 			'guide'      => __( 'At the builder\'s start, offers a few optional questions that lead to suggested builds. Off, the builder starts at its first step with no questions.', 'creative-skateboard-builder' ),
 			'picks'      => __( 'A card whose part a suggested build uses says which, such as "Picked for Street". Off, no card says it.', 'creative-skateboard-builder' ),
 			'ratings'    => __( 'A card whose part has reviews shows its star and score. Off, no card shows them. They are never shown while WooCommerce\'s star ratings are off.', 'creative-skateboard-builder' ),
+			GraphicSwitch::KEY => __( 'A deck whose Part specs take your own graphic lets the shopper upload a JPEG or PNG of their own. A build that holds one can\'t be added to the cart yet. Off until you turn it on.', 'creative-skateboard-builder' ),
 			default      => self::help( $key ),
 		};
 	}
@@ -214,6 +231,7 @@ final class Switches {
 			'guide'      => /* translators: A field's help, 140 characters at most. */ __( 'A few optional questions at the builder\'s start that lead to suggested builds.', 'creative-skateboard-builder' ),
 			'picks'      => /* translators: A field's help, 140 characters at most. */ __( 'A card whose part a suggested build uses says which, such as "Picked for Street".', 'creative-skateboard-builder' ),
 			'ratings'    => /* translators: A field's help, 140 characters at most. */ __( 'A card whose part has reviews shows its star and score, while WooCommerce\'s star ratings are on.', 'creative-skateboard-builder' ),
+			GraphicSwitch::KEY => /* translators: A field's help, 140 characters at most. */ __( 'A deck that takes one lets the shopper upload a JPEG or PNG of their own. A build with one can\'t be ordered yet. Off by default.', 'creative-skateboard-builder' ),
 			'save_build' => /* translators: A field's help, 140 characters at most. */ __( 'At the review, saves the build to the shopper\'s My builds, or offers a way to sign in. Off, builds saved before stay.', 'creative-skateboard-builder' ),
 			default      => /* translators: A field's help, 140 characters at most. */ __( 'At the review, the build\'s link with Copy link, to share it. Off, a link shared before still opens, and the QR code opens the builder.', 'creative-skateboard-builder' ),
 		};

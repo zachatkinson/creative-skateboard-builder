@@ -1,0 +1,185 @@
+<?php
+/**
+ * How a build's line is shown in WooCommerce's carts.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Cart;
+
+use Closure;
+use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
+use CreativeBranding\SkateboardBuilder\Words\LineWords;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * What the carts' filters answer for a build's line, from what the line is (LineTold): the classic cart's price, name,
+ * row, quantity and remove link, a part's "Part of" entry, and the Store API's fields. ClassicLines, ItemData and
+ * CartLineExtension read the cart and its products through WooCommerce, so this is unit tested apart from them
+ * (TEST-1, D-2141).
+ *
+ * @since 1.9.0 Until 1.8.0, `ClassicLines`' methods, part of `ItemData::data()` and of
+ * `CartLineExtension::extension()`.
+ *
+ * @phpstan-import-type Told from LineTold
+ */
+final class LineShown {
+
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param Closure(array<array-key, mixed>): (Told|null) $told What a cart item is of a build.
+	 */
+	public function __construct( private Closure $told ) {}
+
+	/**
+	 * A kit's line has no price of its own: its parts' lines carry it.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param mixed $html The price.
+	 * @param mixed $item The cart item.
+	 */
+	public function price( mixed $html, mixed $item ): mixed {
+		return is_array( $item ) && Options::ROLE_KIT === $this->role( $item ) ? '' : $html;
+	}
+
+	/**
+	 * A part's name, after its slot's label.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param mixed $name The line's name, which may be a link.
+	 * @param mixed $item The cart item.
+	 */
+	public function name( mixed $name, mixed $item ): mixed {
+		if ( ! is_string( $name ) || ! is_array( $item ) ) {
+			return $name;
+		}
+		$told = ( $this->told )( $item );
+		if ( null === $told || Options::ROLE_PART !== $told['role'] ) {
+			return $name;
+		}
+		return LineWords::named( esc_html( $told['label'] ), $name );
+	}
+
+	/**
+	 * The row's classes, with the kit's or the part's.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param mixed $classes The row's classes.
+	 * @param mixed $item    The cart item.
+	 */
+	public function row( mixed $classes, mixed $item ): mixed {
+		if ( ! is_string( $classes ) || ! is_array( $item ) ) {
+			return $classes;
+		}
+		$role = $this->role( $item );
+		if ( '' === $role ) {
+			return $classes;
+		}
+		return $classes . ' ' . ( Options::ROLE_KIT === $role ? ThemeClasses::CLASS_KIT : ThemeClasses::CLASS_PART );
+	}
+
+	/**
+	 * A part's quantity, as words: its kit's line sets it.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param mixed $field The quantity field.
+	 * @param mixed $item  The cart item.
+	 */
+	public function quantity( mixed $field, mixed $item ): mixed {
+		if ( ! is_array( $item ) || Options::ROLE_PART !== $this->role( $item ) ) {
+			return $field;
+		}
+		return '<span class="' . ThemeClasses::CLASS_QUANTITY . '">' . esc_html( number_format_i18n( Cast::int( $item['quantity'] ?? 0 ) ) ) . '</span>';
+	}
+
+	/**
+	 * A part's line has no remove link: its kit's line removes the build.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param mixed                   $link The link.
+	 * @param array<array-key, mixed> $item The cart item, or none.
+	 */
+	public function remove( mixed $link, array $item ): mixed {
+		return Options::ROLE_PART === $this->role( $item ) ? '' : $link;
+	}
+
+	/**
+	 * A line's data: a kit's, its assembly and Edit build; a part's, the kit and slot it is part of.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param mixed                                                                              $data The line's data so far.
+	 * @param mixed                                                                              $item The cart item.
+	 * @param Closure(array<array-key, mixed>, array<array-key, mixed>): array<array-key, mixed> $kit  A kit's line's entries, added to its data.
+	 */
+	public function data( mixed $data, mixed $item, Closure $kit ): mixed {
+		if ( ! is_array( $data ) || ! is_array( $item ) ) {
+			return $data;
+		}
+		$told = ( $this->told )( $item );
+		if ( null === $told ) {
+			return $data;
+		}
+		if ( Options::ROLE_KIT === $told['role'] ) {
+			return $kit( $data, $item );
+		}
+		/* translators: %s: a slot's label, such as Deck, in brackets after the kit's name. */
+		$slot = sprintf( _x( '(%s)', 'the slot a part fills, after its kit', 'creative-skateboard-builder' ), $told['label'] );
+		/* translators: 1: the kit's name, such as Street complete; 2: the slot a part fills, in brackets, such as (Deck). */
+		$pattern = _x( '%1$s %2$s', 'a part is part of: its kit, then its slot', 'creative-skateboard-builder' );
+		$data[]  = array(
+			'key'     => __( 'Part of', 'creative-skateboard-builder' ),
+			'value'   => sprintf( $pattern, $told['kit'], $slot ),
+			'display' => '<span class="' . ThemeClasses::CLASS_PART . '">' . sprintf( $pattern, esc_html( $told['kit'] ), '<span class="' . ThemeClasses::CLASS_PART_SLOT . '">' . esc_html( $slot ) . '</span>' ) . '</span>',
+			'raw_key' => Options::CART_SLOT,
+		);
+		return $data;
+	}
+
+	/**
+	 * The Store API's fields of a line, each empty where the line is of no build.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param mixed       $item  The cart item.
+	 * @param string|null $title The line's product's title, or null where it has no product.
+	 * @return array{role: string, build: string, parent: string, slot: string, name: string, removed: string}
+	 */
+	public function extension( mixed $item, ?string $title ): array {
+		$told = is_array( $item ) ? ( $this->told )( $item ) : null;
+		$part = Options::ROLE_PART === ( $told['role'] ?? null );
+		return array(
+			'role'    => $told['role'] ?? '',
+			'build'   => $told['build'] ?? '',
+			'parent'  => $told['parent'] ?? '',
+			'slot'    => $told['slot'] ?? '',
+			'name'    => $part && null !== $title ? wp_kses_post( LineWords::named( esc_html( $told['label'] ?? '' ), $title ) ) : '',
+			/* translators: %s: the kit's name, such as Street complete. */
+			'removed' => $part && '' !== ( $told['kit'] ?? '' ) ? sprintf( __( '%s was removed from your cart.', 'creative-skateboard-builder' ), $told['kit'] ?? '' ) : '',
+		);
+	}
+
+	/**
+	 * The item's role in a build, or none.
+	 *
+	 * @param array<array-key, mixed> $item The cart item.
+	 */
+	private function role( array $item ): string {
+		return ( $this->told )( $item )['role'] ?? '';
+	}
+}

@@ -36,7 +36,8 @@ final class KitRedirect {
 	 */
 	public function of( int $kit ): ?string {
 		$url = KitAddress::of( $this->address, $kit );
-		if ( (string) get_permalink( $kit ) === $url ) {
+		// WordPress's false for no post is never the address, as an empty text is not (TEST-1, D-2140).
+		if ( get_permalink( $kit ) === $url ) {
 			return null;
 		}
 		// The request's arguments, and WordPress's request for the query variables that found the page, are read here

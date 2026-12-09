@@ -69,6 +69,34 @@ export interface CbuildSettings {
 	 */
 	rate_limit?: number;
 	/**
+	 * The largest file a shopper may upload as their own graphic, in MiB, from 1.9.0 (D-2079, D-2112). Left out, 10.
+	 */
+	graphic_megabytes?: number;
+	/**
+	 * The most pixels a shopper's graphic may claim in its header, in millions, from 1.9.0. Left out, 30.
+	 */
+	graphic_megapixels?: number;
+	/**
+	 * How many graphics one shopper keeps at once, from 1.9.0; one more upload replaces the oldest no order holds. Left out, 5.
+	 */
+	graphic_count?: number;
+	/**
+	 * How many graphics one address may upload in an hour, from 1.9.0 (D-2220). Left out, 30.
+	 */
+	graphic_hourly?: number;
+	/**
+	 * How many graphics no order holds the site keeps at once, from 1.9.0; past it a new upload that replaces none is refused (D-2220). Left out, 200.
+	 */
+	graphic_site_count?: number;
+	/**
+	 * How many days a graphic no order holds is kept after its upload, from 1.9.0. Left out, 7.
+	 */
+	graphic_unordered_days?: number;
+	/**
+	 * How many days a graphic an order holds is kept after the order is completed, from 1.9.0. Left out, 90.
+	 */
+	graphic_ordered_days?: number;
+	/**
 	 * The request header a proxy the shop trusts names the visitor's address in, such as X-Forwarded-For. Empty reads REMOTE_ADDR.
 	 */
 	trusted_proxy_header?: string;

@@ -292,6 +292,7 @@ final class TableTest extends TestCase {
 			'searched' => static fn( Table $table ): Table => $table->searched( array( 'a' ), 'Search' ),
 			'filtered' => static fn( Table $table ): Table => $table->filtered( 'a', array( 'x' => 'X' ) ),
 			'linked'   => static fn( Table $table ): Table => $table->linked( 'a', 'href' ),
+			'numbered' => static fn( Table $table ): Table => $table->numbered( 'a' ),
 		);
 		foreach ( $steps as $step => $take ) {
 			self::assertNotSame( $was, $take( $bare )->toArray(), $step . ' changes the copy' );
@@ -313,7 +314,8 @@ final class TableTest extends TestCase {
 					'8'  => 'Eight',
 					'10' => 'Ten',
 				),
-				array( 3 => '10' )
+				array( 3 => '10' ),
+				array( 4 => '8' )
 			)
 			->picked( 'ids[]', 'go', 'size', array( 2 => '8' ), self::words( 'Picked: %s' ) );
 		$described = $table->toArray();
@@ -333,6 +335,7 @@ final class TableTest extends TestCase {
 					),
 				),
 				'shown'    => array( '10' ),
+				'added'    => array( '8' ),
 			),
 			$described['columns'][0] ?? null
 		);
@@ -355,6 +358,7 @@ final class TableTest extends TestCase {
 			'no column'                        => array( static fn() => Table::of( 'cbuild-x', 'X', array() ), 'column' ),
 			'a column named id'                => array( static fn() => Table::of( 'cbuild-x', 'X', array( 'id' => 'ID' ) ), '"id"' ),
 			'a column that is no slug'         => array( static fn() => Table::of( 'cbuild-x', 'X', array( 'A b' => 'A' ) ), '"A b"' ),
+			'a numbered column it has not'     => array( static fn() => $one()->numbered( 'b' ), '"b"' ),
 			'a row with no id'                 => array( static fn() => $one()->listed( array( array( 'a' => 'x' ) ) ), 'id of its own' ),
 			'two rows with one id'             => array(
 				static fn() => $one()->listed(
@@ -379,6 +383,7 @@ final class TableTest extends TestCase {
 			'a search on a column it has not'  => array( static fn() => $one()->searched( array( 'b' ), 'Search' ), '"b"' ),
 			'a filter on a column it has not'  => array( static fn() => $one()->filtered( 'b', array( 'x' => 'X' ) ), '"b"' ),
 			'a filter opened to a value it has not' => array( static fn() => $one()->filtered( 'a', array( 'x' => 'X' ), array( 'y' ) ), '"y"' ),
+			'a filter that added a value it has not' => array( static fn() => $one()->filtered( 'a', array( 'x' => 'X' ), array(), array( 'z' ) ), 'added "z"' ),
 			'a link named as a column'         => array( static fn() => $one()->linked( 'a', 'a' ), '"a"' ),
 			'a link named id'                  => array( static fn() => $one()->linked( 'a', 'id' ), '"id"' ),
 			'a link that starts with no letter' => array( static fn() => $one()->linked( 'a', '1href' ), '"1href"' ),

@@ -1,0 +1,344 @@
+<?php
+/**
+ * GraphicPurge and GraphicPrivacy.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service\Graphic;
+
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Service\GraphicPrivacy;
+use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
+use CreativeBranding\SkateboardBuilder\Port\UnreadGraphic;
+use CreativeBranding\SkateboardBuilder\Service\GraphicLeftovers;
+use CreativeBranding\SkateboardBuilder\Service\GraphicPurge;
+use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
+use DateTimeImmutable;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The retention deletes each graphic on the Clock (spec: Your own graphic, Retention), and the privacy tools list a
+ * signed-in shopper's graphics and erase those no order holds (Privacy tools).
+ */
+final class GraphicPurgeTest extends TestCase {
+
+	private const int DAY = 86400;
+
+	private InMemoryGraphics $graphics;
+
+	private FakeClock $clock;
+
+	private GraphicPurge $purge;
+
+	private FakeQueue $queue;
+
+	private FakeLogger $logger;
+
+	protected function setUp(): void {
+		$this->graphics = new InMemoryGraphics();
+		$this->clock    = new FakeClock();
+		$this->queue    = new FakeQueue();
+		$this->logger   = new FakeLogger();
+		$this->purge    = new GraphicPurge( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, $this->logger ), $this->clock, $this->queue, new GraphicLeftovers( $this->graphics, $this->graphics, $this->logger ), $this->logger );
+	}
+
+	public function test_an_unordered_graphic_goes_seven_days_after_it_came(): void {
+		$this->keep( 'a', -7 * self::DAY );
+		$this->keep( 'b', -7 * self::DAY + 1 );
+		self::assertSame( 1, $this->purge->run( 0 ) );
+		self::assertSame( array( 'b' ), array_keys( $this->graphics->records ) );
+		self::assertSame( array( 'b.png' ), array_keys( $this->graphics->files ) );
+		$this->clock->advance( 1 );
+		self::assertSame( 1, $this->purge->run( 0 ) );
+		self::assertSame( array(), $this->graphics->records );
+	}
+
+	public function test_the_days_are_the_shops(): void {
+		$this->graphics->settings = array( 'graphic_unordered_days' => 1 );
+		$this->keep( 'a', -self::DAY );
+		self::assertSame( 1, $this->purge->run( 0 ) );
+	}
+
+	public function test_an_order_not_completed_keeps_its_graphic(): void {
+		$this->graphics->orders[9] = null;
+		$this->keep( 'a', -400 * self::DAY, 9 );
+		self::assertSame( 0, $this->purge->run( 0 ) );
+	}
+
+	public function test_a_completed_orders_graphic_goes_ninety_days_after(): void {
+		$this->graphics->orders[9] = $this->clock->now()->setTimestamp( $this->clock->timestamp() - 90 * self::DAY );
+		$this->graphics->orders[8] = $this->clock->now()->setTimestamp( $this->clock->timestamp() - 90 * self::DAY + 1 );
+		$this->keep( 'a', -400 * self::DAY, 9 );
+		$this->keep( 'b', -400 * self::DAY, 8 );
+		self::assertSame( 1, $this->purge->run( 0 ) );
+		self::assertSame( array( 'b' ), array_keys( $this->graphics->records ) );
+	}
+
+	public function test_a_graphic_whose_order_is_gone_ends_as_one_no_order_holds(): void {
+		$this->keep( 'a', -7 * self::DAY, 9 );
+		self::assertSame( 1, $this->purge->run( 0 ) );
+	}
+
+	public function test_deleting_as_it_reads_passes_over_none(): void {
+		for ( $i = 0; $i < 450; ++$i ) {
+			$this->keep( sprintf( 'g%03d', $i ), -10 * self::DAY + $i );
+		}
+		$this->keep( 'young', 0 );
+		self::assertSame( 450, $this->purge->run( 0 ) );
+		self::assertSame( array( 'young' ), array_keys( $this->graphics->records ) );
+		self::assertSame( array(), $this->queue->distinct, 'read to the end, nothing queued' );
+	}
+
+	// Audit #5 (D-2223): kept and due graphics mixed, the read goes past each kept one alone, so a deletion moves
+	// nothing under it and every due one goes.
+	public function test_kept_graphics_among_due_ones_are_passed_over_and_the_rest_deleted(): void {
+		for ( $i = 0; $i < 500; ++$i ) {
+			$this->keep( sprintf( 'g%03d', $i ), -10 * self::DAY + $i, 0 === $i % 3 ? 9 : 0 );
+		}
+		$this->graphics->orders[9] = null;
+		self::assertSame( 333, $this->purge->run( 0 ) );
+		self::assertCount( 167, $this->graphics->records, 'the graphics an open order holds' );
+	}
+
+	// Audit #5 (D-2223): a run reads ten batches at most, then queues the next from where it stopped, past what it kept.
+	public function test_a_run_stops_after_its_batches_and_queues_the_next_from_there(): void {
+		for ( $i = 0; $i < 2000; ++$i ) {
+			$this->keep( sprintf( 'k%04d', $i ), -10 * self::DAY + $i, 9 );
+		}
+		$this->graphics->orders[9] = null;
+		$this->keep( 'z-old', -9 * self::DAY );
+		$this->keep( 'z-older', -9 * self::DAY );
+		self::assertSame( 10, GraphicJobs::PAGES );
+		self::assertSame( 0, $this->purge->run( 0 ), 'ten batches of kept graphics, the due ones not reached' );
+		self::assertSame( array( array( GraphicJobs::PURGE, array( 'from' => 2000 ) ) ), $this->queue->distinct );
+		self::assertSame( 2, $this->purge->run( 2000 ), 'the next run goes on from there' );
+		self::assertSame( array( array( GraphicJobs::PURGE, array( 'from' => 2000 ) ) ), $this->queue->distinct, 'and, read to the end, queues none' );
+	}
+
+	public function test_a_place_to_start_below_none_starts_from_the_oldest(): void {
+		$this->keep( 'a', -7 * self::DAY );
+		$this->keep( 'b', -7 * self::DAY );
+		self::assertSame( 2, $this->purge->run( -3 ) );
+	}
+
+	public function test_a_run_with_less_than_its_batches_to_read_queues_none(): void {
+		for ( $i = 0; $i < 1999; ++$i ) {
+			$this->keep( sprintf( 'k%04d', $i ), -10 * self::DAY + $i, 9 );
+		}
+		$this->graphics->orders[9] = null;
+		self::assertSame( 0, $this->purge->run( 0 ) );
+		self::assertSame( array(), $this->queue->distinct );
+	}
+
+	// The release audit's COH-14 (D-2289): a page's orders are read at once, not one by one.
+	public function test_a_pages_orders_are_read_in_one_ask(): void {
+		foreach ( array( 1, 2, 3, 4, 5 ) as $order ) {
+			$this->graphics->orders[ $order ] = null;
+			$this->keep( 'o' . $order, -100 * self::DAY, $order );
+		}
+		$this->graphics->orders[2] = $this->clock->now()->setTimestamp( $this->clock->timestamp() - 91 * self::DAY );
+		$this->keep( 'gone', -100 * self::DAY, 7 );
+		$this->keep( 'again', -1, 5 );
+		$this->keep( 'none', -100 * self::DAY );
+		self::assertSame( 3, $this->purge->run( 0 ), 'the completed order\'s, the missing order\'s and the unordered one' );
+		self::assertCount( 1, $this->graphics->orderReads, 'one ask for the page' );
+		$asked = $this->graphics->orderReads[0];
+		self::assertTrue( array_is_list( $asked ), 'a list, as the port takes' );
+		sort( $asked );
+		self::assertSame( array( 1, 2, 3, 4, 5, 7 ), $asked, 'each order once, and no 0' );
+	}
+
+	// D-2273: a record that can't be read and isn't due is kept, and the next page reads past it as past a graphic kept.
+	public function test_the_next_page_starts_past_every_record_kept_unreadable_ones_too(): void {
+		for ( $i = 0; $i < 199; ++$i ) {
+			$this->keep( sprintf( 'g%03d', $i ), -1 );
+		}
+		$this->graphics->unread[3] = new UnreadGraphic( 3, $this->clock->now(), 0 );
+		self::assertSame( 0, $this->purge->run( 0 ) );
+		self::assertSame( array( array( 0, 200 ), array( 200, 200 ) ), $this->graphics->pageAsks );
+	}
+
+	public function test_a_full_last_page_is_followed_by_an_empty_one(): void {
+		for ( $i = 0; $i < 200; ++$i ) {
+			$this->keep( sprintf( 'g%03d', $i ), -10 * self::DAY );
+		}
+		self::assertSame( 200, $this->purge->run( 0 ) );
+		self::assertSame( array(), $this->queue->distinct );
+	}
+
+	public function test_a_users_graphics_are_listed_and_those_no_order_holds_erased(): void {
+		$privacy = new GraphicPrivacy( $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ), $this->graphics );
+		$this->keep( 'a', -2, 0, 'user:5' );
+		$this->keep( 'b', -1, 3, 'user:5' );
+		$this->keep( 'c', 0, 0, 'user:6' );
+		$this->keep( 'z', 0, 0, 'user:0' );
+		self::assertSame( array( 'a', 'b' ), array_map( static fn( Graphic $graphic ): string => $graphic->token, $privacy->of( 5 ) ) );
+		self::assertSame( array(), $privacy->of( 0 ), 'a guest has no account to find them by' );
+		self::assertSame(
+			array(
+				'removed' => 1,
+				'kept'    => 1,
+				'failed'  => 0,
+			),
+			$privacy->erase( 5 )
+		);
+		self::assertSame( array( 'b', 'c', 'z' ), array_keys( $this->graphics->records ) );
+		self::assertArrayNotHasKey( 'a.png', $this->graphics->files );
+	}
+
+	// Audit #7 (D-2225): the export's archive holds the images themselves, each by its file's name.
+	public function test_a_users_images_are_found_for_the_export_and_one_gone_from_the_folder_left_out(): void {
+		$privacy = new GraphicPrivacy( $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ), $this->graphics );
+		$this->keep( 'a', -2, 0, 'user:5' );
+		$this->keep( 'b', -1, 3, 'user:5' );
+		$this->keep( 'c', -1, 0, 'user:5' );
+		$this->keep( 'd', 0, 0, 'user:6' );
+		unset( $this->graphics->files['c.png'] );
+		self::assertSame(
+			array(
+				'a.png' => '/private/a.png',
+				'b.png' => '/private/b.png',
+			),
+			$privacy->files( 5 )
+		);
+		self::assertSame( array(), $privacy->files( 0 ) );
+	}
+
+	public function test_the_eraser_goes_on_past_a_graphic_an_order_holds(): void {
+		$privacy = new GraphicPrivacy( $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ), $this->graphics );
+		$this->keep( 'a', -2, 3, 'user:5' );
+		$this->keep( 'b', -1, 0, 'user:5' );
+		self::assertSame(
+			array(
+				'removed' => 1,
+				'kept'    => 1,
+				'failed'  => 0,
+			),
+			$privacy->erase( 5 )
+		);
+		self::assertSame( array( 'a' ), array_keys( $this->graphics->records ) );
+	}
+
+	// Audit UPD-4 (D-2271): a file the host won't delete keeps its record, so the next run, the eraser and the export
+	// still find it; the shop is told once an hour, by the type alone; and the read passes over it as over a kept one.
+	public function test_a_file_the_host_will_not_delete_keeps_its_record_and_is_said_once_an_hour(): void {
+		for ( $i = 0; $i < 199; ++$i ) {
+			$this->keep( sprintf( 'g%03d', $i ), -10 * self::DAY + $i, 9 );
+		}
+		$this->graphics->orders[9] = null;
+		$this->keep( 'stuck', -9 * self::DAY );
+		$this->keep( 'stuck2', -9 * self::DAY );
+		$this->keep( 'later', -8 * self::DAY );
+		$this->graphics->undeletable = array( 'stuck.png', 'stuck2.png' );
+		self::assertSame( 1, $this->purge->run( 0 ), 'the one past them, on the next page' );
+		self::assertArrayHasKey( 'stuck', $this->graphics->records );
+		self::assertArrayHasKey( 'stuck.png', $this->graphics->files );
+		self::assertArrayNotHasKey( 'later', $this->graphics->records );
+		self::assertSame(
+			array(
+				array(
+					'level'   => 'error',
+					'message' => 'A shopper\'s graphic was kept: its file could not be deleted.',
+					'context' => array( 'type' => 'image/png' ),
+				),
+			),
+			$this->logger->lines,
+			'once an hour, however many'
+		);
+		self::assertSame( array( 'graphic_not_deleted' => true ), $this->logger->keys );
+		$this->graphics->undeletable = array();
+		self::assertSame( 2, $this->purge->run( 0 ), 'tried again the next day' );
+		self::assertSame( array(), array_intersect( array( 'stuck.png', 'stuck2.png' ), array_keys( $this->graphics->files ) ) );
+	}
+
+	public function test_the_eraser_counts_a_graphic_whose_file_stays_as_kept_for_that(): void {
+		$privacy = new GraphicPrivacy( $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, $this->logger ), $this->graphics );
+		$this->keep( 'a', -2, 0, 'user:5' );
+		$this->keep( 'b', -1, 0, 'user:5' );
+		$this->keep( 'c', -1, 4, 'user:5' );
+		$this->graphics->undeletable = array( 'a.png' );
+		self::assertSame(
+			array(
+				'removed' => 1,
+				'kept'    => 1,
+				'failed'  => 1,
+			),
+			$privacy->erase( 5 )
+		);
+		self::assertSame( array( 'a', 'c' ), array_keys( $this->graphics->records ) );
+	}
+
+	// Audit UPD-3 (D-2273): a record that can't be read neither ends the run early nor stays for ever. It goes on the same
+	// rule as a graphic, from when it was recorded, at once where that can't be read; one an open order holds stays.
+	public function test_a_record_that_cant_be_read_goes_on_the_retention_and_never_ends_the_run_early(): void {
+		for ( $i = 0; $i < 199; ++$i ) {
+			$this->keep( sprintf( 'k%03d', $i ), -10 * self::DAY + $i, 9 );
+		}
+		$this->graphics->orders[9]  = null;
+		$this->graphics->unread[71] = new UnreadGraphic( 71, $this->at( -6 * self::DAY ), 0 );
+		$this->graphics->unread[72] = new UnreadGraphic( 72, $this->at( -7 * self::DAY ), 0 );
+		$this->graphics->unread[73] = new UnreadGraphic( 73, null, 0 );
+		$this->graphics->unread[74] = new UnreadGraphic( 74, $this->at( -400 * self::DAY ), 9 );
+		self::assertSame( 199 + 4, count( $this->graphics->records ) + count( $this->graphics->unread ) );
+		self::assertSame( 0, $this->purge->run( 0 ), 'no graphic deleted; the records past the first page read all the same' );
+		self::assertSame( array( 71, 74 ), array_keys( $this->graphics->unread ), 'one not yet due, and one an open order holds' );
+		self::assertSame( array(), $this->queue->distinct );
+	}
+
+	public function test_a_page_of_records_that_cant_be_read_reads_on(): void {
+		for ( $i = 0; $i < 200; ++$i ) {
+			$this->graphics->unread[ $i ] = new UnreadGraphic( $i, $this->at( -10 * self::DAY ), 0 );
+		}
+		$this->keep( 'due', -8 * self::DAY );
+		self::assertSame( 1, $this->purge->run( 0 ), 'the graphic past a page of them' );
+		self::assertSame( array(), $this->graphics->unread );
+	}
+
+	// Audit UPD-2 (D-2276): a run that fails is said in the log, by its class and code alone, and thrown again so the
+	// queue marks it failed.
+	public function test_a_run_that_fails_is_logged_and_thrown_again(): void {
+		$this->graphics->pageFails = new \RuntimeException( 'the database went away', 7 );
+		try {
+			$this->purge->run( 0 );
+			self::fail( 'The failure was swallowed.' );
+		} catch ( \RuntimeException $thrown ) {
+			self::assertSame( $this->graphics->pageFails, $thrown );
+		}
+		self::assertSame(
+			array(
+				array(
+					'level'   => 'error',
+					'message' => 'The graphics\' retention failed; the graphics due were not all deleted.',
+					'context' => array(
+						'class' => 'RuntimeException',
+						'code'  => 7,
+					),
+				),
+			),
+			$this->logger->lines
+		);
+	}
+
+	/**
+	 * A moment, from the Clock's now.
+	 *
+	 * @param int $age Seconds from now.
+	 */
+	private function at( int $age ): DateTimeImmutable {
+		return new DateTimeImmutable( '@' . ( $this->clock->timestamp() + $age ) );
+	}
+
+	private function keep( string $token, int $age, int $order = 0, string $owner = 'user:1' ): void {
+		$graphic                                    = new Graphic( $token, $owner, GraphicType::Png, 10, 10, 5, new DateTimeImmutable( '@' . ( $this->clock->timestamp() + $age ) ), $order );
+		$this->graphics->records[ $graphic->token ] = $graphic;
+		$this->graphics->files[ $graphic->fileName() ]  = 'bytes';
+	}
+}

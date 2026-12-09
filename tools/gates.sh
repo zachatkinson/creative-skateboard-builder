@@ -11,7 +11,8 @@
 #   8. An em dash, an exclamation mark, a space before a per cent sign or a word from tools/copy-words.txt in the POT file
 #      (docs/STANDARDS.md: Copy).
 #   9. A job of release.yml that holds a secret and runs anything but gh and a few shell built-ins (D-043, D-048).
-#  10. release.yml running the release dry run without installing Composer's and npm's packages first (D-048).
+#  10. release.yml or ci.yml running the release dry run without installing Composer's and npm's packages first, or
+#      on a failure that skips them (D-048, D-2465).
 #  11. A string literal with words in it in src/Domain: the domain answers in codes (D-062).
 #  12. An exception of PHP's own made in src/Domain: its refusals are typed, with a reason code (D-062).
 #  14. Markup built in the builder's front scripts: every piece is a server template (CLAUDE.md: Markup).
@@ -36,6 +37,9 @@
 #  40. SECURITY.md without a walk line of the plugin's version under each of A01 to A10 (the 1.8.0 audit's SEC-1, D-2014).
 #  41. The shopper's scripts or styles reaching outside the builder's root, but in a file tools/outside-root-allowed.txt
 #      lists with its decision (the 1.8.0 audit's JS-3, D-2017).
+#  42. A workflow's upload of an artifact named unit-* without overwrite: true (#254, D-2078).
+#  43. A release in CHANGELOG.md from 1.0.0 on, or the plugin's version, without its A11Y.md section and results row or
+#      its BENCHMARK.md section (the 1.9.0 audit's UX-1 and DOCS-5, D-2446).
 # Gate 1 also covers the database's clock in a statement (1c); SQL built from strings is PHPCS's (D-1561). Every gate has snippets it
 # must reject in tests/Fixtures/gates/, run by tools/gates-selftest.sh.
 # Run: composer gates
@@ -46,7 +50,8 @@ cd "${CBUILD_GATES_ROOT:-$tools/..}"
 status=0
 main=creative-skateboard-builder.php
 php_files=(src "$main" uninstall.php)
-# Gates 1 to 3 read the templates too: a template runs PHP as a class does (S8-4). A comment there can follow `<?php`.
+# Gates 1 to 3, 5, 7 and 18 read the templates too: a template runs PHP as a class does (S8-4; the 1.9.0 audit's ALL-H-6,
+# D-2433). A comment there can follow `<?php`.
 gate_files=(src templates "$main" uninstall.php)
 comment='^[^:]+:[0-9]+:\s*(<\?php\s+)?(\*|//|#)'
 # CBUILD_GATES_ONLY=<gate> runs that gate alone, named as the self-test's snippets name it (1, 1c, 8b, 24): the self-test
@@ -111,8 +116,8 @@ fi
 #    WordPress's upgrader (download_url() through Updates\Updater's injected downloader). PHP's file functions take a
 #    URL as readily as a path, so they are refused too: a class that must read a local file is exempted here by name.
 if gate 5; then
-	hits="$(grep -rnE 'wp_(safe_)?remote_(get|post|request|head|fopen)|WP_Http|WpOrg.Requests|Requests::|curl_(init|exec|multi_init)|fsockopen|pfsockopen|stream_socket_client|download_url\(|copy\(\s*["'"'"']https?:|(^|[^a-zA-Z_>$])(file_get_contents|fopen|readfile|file|getimagesize|exif_read_data|get_headers|simplexml_load_file|wp_oembed_get|wp_get_http_headers|fetch_feed|_wp_http_get_object)\s*\(' "${php_files[@]}" --include='*.php' \
-		| grep -vE '^src/Updates/HttpManifestSource\.php:[0-9]+:.*wp_safe_remote_get\(|^src/Updates/Updater\.php:[0-9]+:.*return download_url\(' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
+	hits="$(grep -rnE 'wp_(safe_)?remote_(get|post|request|head|fopen)|WP_Http|WpOrg.Requests|Requests::|curl_(init|exec|multi_init)|fsockopen|pfsockopen|stream_socket_client|download_url\(|copy\(\s*["'"'"']https?:|(^|[^a-zA-Z_>$])(file_get_contents|fopen|readfile|file|getimagesize|exif_read_data|get_headers|simplexml_load_file|wp_oembed_get|wp_get_http_headers|fetch_feed|_wp_http_get_object)\s*\(' "${gate_files[@]}" --include='*.php' \
+		| grep -vE '^src/Updates/HttpManifestSource\.php:[0-9]+:.*wp_safe_remote_get\(|^src/Updates/Updater\.php:[0-9]+:.*return download_url\(|^src/Adapter/GraphicFolder\.php:[0-9]+:.*readfile\( \$path \)' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
 	if [ -n "$hits" ]; then
 		echo "Gate 5: outbound request:"; echo "$hits"; status=1
 	fi
@@ -162,13 +167,15 @@ if gate 13; then
 	fi
 fi
 
-# 14 and 15. The shopper's front scripts: assets/src/builder and assets/src/cart, but the editor's block (index.ts, whose
-#     words go through __()) and the type declarations. Comments are left out (D-1563).
+# 14 and 15. The shopper's front scripts: assets/src/builder and assets/src/cart, but the editor's block
+#     (assets/src/builder/index.ts, whose words go through __()) and the type declarations. Only that one index.ts:
+#     every index.ts was left out, the graphic editor's and the 3D view's with it (the 1.9.0 audit's ALL-H-2, D-2431).
+#     Comments are left out (D-1563).
 if gate 14 || gate 15; then
 	front=()
 	for dir in assets/src/builder assets/src/cart; do
 		if [ -d "$dir" ]; then
-			while IFS= read -r file; do front+=( "$file" ); done < <(find "$dir" -name '*.ts' ! -name '*.d.ts' ! -name '*.test.ts' ! -name 'index.ts' | sort)
+			while IFS= read -r file; do front+=( "$file" ); done < <(find "$dir" -name '*.ts' ! -name '*.d.ts' ! -name '*.test.ts' ! -path 'assets/src/builder/index.ts' | sort)
 		fi
 	done
 	if [ "${#front[@]}" -gt 0 ]; then
@@ -205,7 +212,7 @@ fi
 # imported whole under an alias, in a group, or named in a string too (D-1564).
 # shellcheck disable=SC1003 # the backslashes are the regular expression's, not an escaped quote.
 if gate 7; then
-	hits="$(grep -rnE 'WooCommerce\\+(\{[^}]*)?Internal([^A-Za-z0-9_]|$)' "${php_files[@]}" --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
+	hits="$(grep -rnE 'WooCommerce\\+(\{[^}]*)?Internal([^A-Za-z0-9_]|$)' "${gate_files[@]}" --include='*.php' | grep -vE "$comment" || true)"
 	if [ -n "$hits" ]; then
 		echo "Gate 7: WooCommerce's Internal namespace:"; echo "$hits"; status=1
 	fi
@@ -257,15 +264,16 @@ fi
 # 9 and 10. The release workflow (tools/gate-release.awk). 9: a job that holds a secret runs gh and nothing of the
 # repository's or of any package, so nothing installed can reach the token that publishes to the repository every
 # shop's updater trusts (D-043); an allow-list of commands, not a list of tools to refuse (D-048). 10: the job that
-# runs the release dry run installs what the script needs first.
+# runs the release dry run installs what the script needs first, in release.yml and in ci.yml, whose mutation job runs
+# the same script; and where the dry run runs whatever an earlier step did, its installs run then too (D-2465).
 if gate 9 || gate 10; then
-	release=.github/workflows/release.yml
-	if [ -f "$release" ]; then
-		hits="$(awk -f "$tools/gate-release.awk" "$release")"
+	for workflow in .github/workflows/release.yml .github/workflows/ci.yml; do
+		[ -f "$workflow" ] || continue
+		hits="$(awk -v workflow="$(basename "$workflow")" -f "$tools/gate-release.awk" "$workflow")"
 		if [ -n "$hits" ]; then
 			echo "$hits"; status=1
 		fi
-	fi
+	done
 fi
 
 # 16. The builder block's version is the plugin's. WordPress writes block.json's version on the block's stylesheet
@@ -296,7 +304,7 @@ fi
 # where PHP has no mbstring, not these, so an unguarded call stops the page on such a host (#72): each goes through
 # function_exists() with strtolower() or strtoupper() after it, as Adapter\WpTextFolding does.
 if gate 18; then
-	hits="$(grep -rnE '(^|[^a-zA-Z_>$])(mb_strtolower|mb_strtoupper|mb_convert_case)\s*\(' "${php_files[@]}" --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' | grep -vE "function_exists\( '(mb_strtolower|mb_strtoupper|mb_convert_case)' \)" || true)"
+	hits="$(grep -rnE '(^|[^a-zA-Z_>$])(mb_strtolower|mb_strtoupper|mb_convert_case)\s*\(' "${gate_files[@]}" --include='*.php' | grep -vE "$comment" | grep -vE "function_exists\( '(mb_strtolower|mb_strtoupper|mb_convert_case)' \)" || true)"
 	if [ -n "$hits" ]; then
 		echo "Gate 18: an mbstring case change with no function_exists() fallback on its line:"; echo "$hits"; status=1
 	fi
@@ -683,7 +691,7 @@ if gate 38; then
 	fi
 fi
 
-# 39. A typed class constant (PHP 8.3) in a file the main file or uninstall.php loads: those must parse on PHP 7.4, so a
+# 39. A typed class constant (PHP 8.3), or a mixed, never, null, false or true type (PHP 8), in a file the main file or uninstall.php loads: those must parse on PHP 7.4, so a
 # host below the floor sees the notice, and deleting the plugin there works (D-023, D-043). PHPCompatibility has no
 # sniff for it, and a lane runs PHP 8.5 alone: 1.8.0's Support\PackMeta broke the zip's uninstall on PHP 7.4 (D-2002).
 if gate 39; then
@@ -692,10 +700,13 @@ if gate 39; then
 	for file in $loaded; do
 		if [ -f "$file" ]; then
 			hits+="$(grep -nHE '^\s*((public|protected|private|final)\s+)*const\s+[A-Za-z_\\?|]+\s+[A-Za-z_][A-Za-z0-9_]*\s*=' "$file" || true)"
+			# mixed, never and the standalone null, false and true parse on PHP 7.4 as class names, then fail when the
+			# value comes back: 1.9.0's QueueGroups::clear() broke the zip's uninstall on PHP 7.4 that way.
+			hits+="$(grep -nHE '\)\s*:\s*\??(mixed|never|null|false|true)\s*([{;]|=>)|[(,]\s*\??(mixed|never|null|false|true)\s+&?(\.\.\.)?\$' "$file" | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
 		fi
 	done
 	if [ -n "$hits" ]; then
-		echo "Gate 39: a typed constant in a file loaded below the floor, which PHP 7.4 cannot parse; leave it untyped:"; echo "$hits"; status=1
+		echo "Gate 39: a typed constant, or a PHP 8 type PHP 7.4 reads as a class, in a file loaded below the floor; leave it untyped:"; echo "$hits"; status=1
 	fi
 fi
 
@@ -748,6 +759,58 @@ if gate 41; then
 		if [ -n "$stale" ]; then
 			echo "Gate 41: tools/outside-root-allowed.txt lists a file that is gone or no longer reaches outside the builder's root; take it off:"; printf '%s' "$stale"; status=1
 		fi
+	fi
+fi
+
+# 42. A shard's result for e2e-merge uploaded without overwrite: true (#254, D-2078). e2e-merge downloads every
+# unit-<slug>--* artifact of the run by pattern and reads one per name. A rerun of a shard uploads its result again
+# under the same name; without overwrite the earlier attempt's stays beside it, and GitHub's artifact IDs are not in
+# time order, so a summary could read a failure the rerun had passed (CI run 47711320750, 6 Dec).
+if gate 42; then
+	for workflow in .github/workflows/*.yml; do
+		[ -f "$workflow" ] || continue
+		hits="$(awk '
+			function close_step() {
+				if (in_upload && name ~ /^unit-/ && overwrite != "true") print FILENAME ":" line ": " name
+				in_upload = 0; name = ""; overwrite = ""
+			}
+			/^[[:space:]]*- / { close_step() }
+			/uses:[[:space:]]*actions\/upload-artifact@/ { in_upload = 1; line = FNR }
+			in_upload && /^[[:space:]]+name:[[:space:]]/ { name = $0; sub(/^[[:space:]]+name:[[:space:]]*/, "", name) }
+			in_upload && /^[[:space:]]+overwrite:[[:space:]]/ { overwrite = $2 }
+			END { close_step() }
+		' "$workflow")"
+		if [ -n "$hits" ]; then
+			echo "Gate 42: a unit-* artifact uploaded without overwrite: true, so a rerun's result sits beside the failed attempt's for e2e-merge to read:"; echo "$hits"; status=1
+		fi
+	done
+fi
+
+# 43. A11Y.md and BENCHMARK.md keep up with the releases (the 1.9.0 audit's UX-1 and DOCS-5, D-2446; 1.8.0's DOCS-2
+# was the same finding): 1.9.0 reached its audit with no "What 1.9.0 draws", no script step or results row for its
+# editor, and no `## v1.9.0` measurements. Each minor or major release CHANGELOG.md has from 1.0.0 on, and the version
+# the main file defines, has `## What <version> draws` and a `| <version> |` row in A11Y.md, and `## v<version>` in
+# BENCHMARK.md. A patch release may draw nothing new and is not held; the 0.x releases kept these documents unevenly
+# before 1.0.0 made the pass a release's (D-236). A tree without either document, as most of the self-test's, has
+# nothing to hold there.
+if gate 43; then
+	releases="$(sed -nE "s/^define\( 'CBUILD_VERSION', '([0-9]+\.[0-9]+\.[0-9]+)' \);$/\1/p" "$main" 2> /dev/null | sed -n 1p)"
+	if [ -f CHANGELOG.md ]; then
+		releases+=$'\n'"$(sed -nE 's/^## \[([0-9]+\.[0-9]+\.0)\].*/\1/p' CHANGELOG.md)"
+	fi
+	hits=""
+	while IFS= read -r release; do
+		case "$release" in '' | 0.*) continue ;; esac
+		if [ -f docs/A11Y.md ]; then
+			grep -qxF -- "## What ${release} draws" docs/A11Y.md || hits+="docs/A11Y.md: no section \"What ${release} draws\""$'\n'
+			grep -qE "^\| ${release//./\\.} \|" docs/A11Y.md || hits+="docs/A11Y.md: no results row for ${release}"$'\n'
+		fi
+		if [ -f docs/BENCHMARK.md ]; then
+			grep -qxF -- "## v${release}" docs/BENCHMARK.md || hits+="docs/BENCHMARK.md: no section v${release}"$'\n'
+		fi
+	done < <(sort -u <<<"$releases")
+	if [ -n "$hits" ]; then
+		echo "Gate 43: a release without its accessibility section and results row, or its benchmarks; write them with the release:"; printf '%s' "$hits"; status=1
 	fi
 fi
 

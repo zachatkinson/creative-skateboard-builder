@@ -30,6 +30,7 @@ import {
 	wheels,
 } from '../../assets/src/builder/three/parts';
 import {
+	asked,
 	COLOURS,
 	FINISHES,
 	rgb,
@@ -41,7 +42,7 @@ import {
 	spot,
 	surface,
 } from '../../assets/src/builder/three/shapes';
-import { SLOTS } from '../../assets/src/builder/three/scene';
+import { SLOTS, type Scene } from '../../assets/src/builder/three/scene';
 import { scene } from './support/scene';
 
 const none = { load: () => null };
@@ -212,6 +213,25 @@ describe( 'deck', () => {
 			expect.any( Function ),
 			COLOURS.grip
 		);
+		// The shopper's graphic is laid where it lies on the underside, on the deck's own width and length (D-2162).
+		const placed = scene();
+		placed.deck.texture = { top: null, bottom: '/graphic.png' };
+		placed.deck.art = { x: 1, y: -2, width: 3, height: 4, turn: 90 };
+		deck( placed, { load } );
+		expect( load ).toHaveBeenCalledWith(
+			'/graphic.png',
+			expect.any( Function ),
+			COLOURS.maple,
+			{
+				x: 1,
+				y: -2,
+				width: 3,
+				height: 4,
+				turn: 90,
+				across: placed.deck.width,
+				along: placed.deck.length,
+			}
+		);
 	} );
 
 	// F1: a texture's part is drawn in its colour until its image arrives, and stays in it where the image fails.
@@ -276,19 +296,29 @@ describe( 'trucks', () => {
 		const group = trucks( scene() );
 		expect( group?.userData ).toEqual( { slot: 'trucks', part: 202 } );
 		const parts = meshes( group );
-		expect( parts ).toHaveLength( 32 );
+		expect( parts ).toHaveLength( 46 );
 		const { baseplate, axle, hanger } = named( group );
 		expect( baseplate!.position.x ).toBeCloseTo( 207.963, 6 );
 		expect( baseplate!.position.y ).toBeCloseTo( 0, 6 );
 		expect( baseplate!.position.z ).toBeCloseTo( -11 - TRUCK.plate / 2, 6 );
-		expect( parts[ 16 ]!.name ).toBe( 'baseplate' );
-		expect( parts[ 16 ]!.position.x ).toBeCloseTo( -207.963, 6 );
-		const plate = ( baseplate!.geometry as BoxGeometry ).parameters;
-		expect( plate ).toMatchObject( { width: 70, height: 55, depth: 6 } );
-		expect( axle!.position.z ).toBeCloseTo( -63, 6 );
+		expect( parts[ 23 ]!.name ).toBe( 'baseplate' );
+		expect( parts[ 23 ]!.position.x ).toBeCloseTo( -207.963, 6 );
+		// The baseplate's size, its rounded edges and all (D-2121).
 		expect(
-			( axle!.geometry as CylinderGeometry ).parameters
-		).toMatchObject( { radiusTop: TRUCK.axle, height: 209.55 } );
+			new Box3()
+				.setFromObject( baseplate! )
+				.getSize( new Vector3() )
+				.toArray()
+				.map( ( one ) => Math.round( one * 1e6 ) / 1e6 )
+		).toEqual( [ 70, 55, 6 ] );
+		expect( axle!.position.z ).toBeCloseTo( -63, 6 );
+		// The axle's width, and past each end a speed washer, the nylock nut, its collar and a millimetre (D-2136).
+		const rod = ( axle!.geometry as CylinderGeometry ).parameters;
+		expect( rod.radiusTop ).toBe( TRUCK.axle );
+		expect( rod.height ).toBeCloseTo(
+			209.55 + 2 * ( 1.2 + 5.5 + 5.5 * 0.45 + 1 ),
+			6
+		);
 		// The hanger's triangle reaches the hanger's width across, about the axle.
 		const across = new Box3()
 			.setFromObject( hanger! )
@@ -327,7 +357,7 @@ describe( 'trucks', () => {
 		const moved = scene();
 		moved.trucks!.centres = [ [ 100000, 5000, -63000 ] ];
 		const one = meshes( trucks( moved ) );
-		expect( one ).toHaveLength( 16 );
+		expect( one ).toHaveLength( 23 );
 		expect( one[ 0 ]!.position.x ).toBeCloseTo( 100, 6 );
 		expect( one[ 0 ]!.position.y ).toBeCloseTo( 5, 6 );
 	} );
@@ -355,7 +385,7 @@ describe( 'trucks', () => {
 		plain.trucks!.color = '#112233';
 		const coloured = named( trucks( plain ) );
 		expect( look( coloured.hanger ).color.getHexString() ).toBe( '112233' );
-		expect( look( coloured.seat ).color.getHexString() ).toBe( '112233' );
+		expect( look( coloured.arm ).color.getHexString() ).toBe( '112233' );
 		expect( look( coloured.baseplate ).color.getHexString() ).toBe(
 			COLOURS.baseplate.slice( 1 )
 		);
@@ -391,7 +421,7 @@ describe( 'trucks', () => {
 		given.trucks!.finish = 'black';
 		given.trucks!.baseplate.color = '#b8bcc2';
 		const black = named( trucks( given ) );
-		for ( const piece of [ 'hanger', 'seat', 'pivot' ] ) {
+		for ( const piece of [ 'hanger', 'arm', 'pivot' ] ) {
 			expect( look( black[ piece ] ).color.getHexString() ).toBe(
 				'26272b'
 			);
@@ -476,7 +506,9 @@ describe( 'wheels', () => {
 		expect( size.y ).toBeCloseTo( 32, 3 );
 		expect( size.x ).toBeCloseTo( 54, 0 );
 		expect( look( four[ 0 ] ).color.getHexString() ).toBe( 'f4f1ea' );
-		expect( look( four[ 0 ] ).roughness ).toBe( 0.55 );
+		// Urethane: a little glossy, and lit by the room at 70 %, so a near-white wheel shows its shading (D-2136).
+		expect( look( four[ 0 ] ).roughness ).toBe( 0.42 );
+		expect( look( four[ 0 ] ).envMapIntensity ).toBe( 0.7 );
 	} );
 
 	it( 'is the plain urethane’s colour without one, and its texture with one', () => {
@@ -539,6 +571,14 @@ describe( 'wheels with a face', () => {
 		expect( look( outer ).map ).toBeInstanceOf( Texture );
 		expect( look( rest ).map ).toBeNull();
 		expect( look( rest ).color.getHexString() ).toBe( 'c81e28' );
+		// Both halves urethane, as the plain wheel is (D-2136); the rest asks for no photo.
+		for ( const half of [ outer, rest ] ) {
+			expect( look( half ) ).toMatchObject( {
+				roughness: 0.42,
+				envMapIntensity: 0.7,
+			} );
+		}
+		expect( asked( look( rest ) ) ).toBeUndefined();
 		expect( load ).toHaveBeenCalledWith(
 			'/wheel-768x768.jpg',
 			expect.any( Function ),
@@ -769,6 +809,40 @@ describe( 'bearings', () => {
 		expect( look( plain[ 0 ] ) ).toMatchObject( FINISHES.raw );
 	} );
 
+	// D-2121: each shield between its steel races, which share one shape and one steel for the whole set.
+	it( 'show their shields between steel races, the races in steel whatever the shields’ colour', () => {
+		const made = scene();
+		made.bearings = { part: 77, color: '#c4161c', finish: 'colour' };
+		const all = meshes( wheels( made, none ) );
+		const races = all.filter( ( one ) => 'bearing-race' === one.name );
+		const shields = all.filter( ( one ) => 'bearing' === one.name );
+		expect( races ).toHaveLength( 8 );
+		expect( look( races[ 0 ] ).color.getHexString() ).toBe(
+			COLOURS.steel.slice( 1 )
+		);
+		expect( look( races[ 0 ] ) ).toMatchObject( {
+			roughness: 0.25,
+			metalness: 0.9,
+		} );
+		expect( look( shields[ 0 ] ).color.getHexString() ).toBe( 'c4161c' );
+		expect( new Set( races.map( ( one ) => one.geometry ) ).size ).toBe(
+			1
+		);
+		expect( new Set( races.map( ( one ) => one.material ) ).size ).toBe(
+			1
+		);
+		// Each race beside its shield, at the same place and turn.
+		races.forEach( ( race, at ) => {
+			expect( race.position.toArray() ).toEqual(
+				shields[ at ]!.position.toArray()
+			);
+			expect( race.rotation.z ).toBe( shields[ at ]!.rotation.z );
+		} );
+		expect(
+			( races[ 0 ]!.geometry as LatheGeometry ).parameters.segments
+		).toBe( 24 );
+	} );
+
 	it( 'are drawn with the wheels, so a change of bearings swaps the wheels alone', () => {
 		const before = scene();
 		const after = scene();
@@ -829,9 +903,36 @@ describe( 'bolts', () => {
 		const group = bolts( board );
 		expect( group?.userData ).toEqual( { slot: 'bolts', part: 404 } );
 		const parts = meshes( group );
-		expect( parts ).toHaveLength( 16 );
-		const [ head, shank ] = parts;
+		expect( parts ).toHaveLength( 32 );
+		const [ head, shank, fast, collar ] = parts;
 		const top = surface( board.deck, 180.975, 20.638 );
+		// Its nylock nut under the baseplate: the deck's 11 mm and the plate's, then the hex and its collar (D-2136).
+		expect( fast!.name ).toBe( 'bolt-nut' );
+		expect( fast!.position.x ).toBe( 180.975 );
+		expect( fast!.position.y ).toBe( 20.638 );
+		expect( fast!.position.z ).toBeCloseTo(
+			top - 11 - TRUCK.plate - BOLT.hex / 2,
+			9
+		);
+		expect( collar!.name ).toBe( 'bolt-collar' );
+		expect( collar!.position.x ).toBe( 180.975 );
+		expect( collar!.position.y ).toBe( 20.638 );
+		expect( collar!.position.z ).toBeCloseTo(
+			top - 11 - TRUCK.plate - BOLT.hex - BOLT.collar / 2,
+			9
+		);
+		expect( collar!.rotation.x ).toBeCloseTo( Math.PI / 2, 9 );
+		const ring = new Box3()
+			.setFromObject( collar! )
+			.getSize( new Vector3() );
+		expect( ring.z ).toBeCloseTo( BOLT.collar, 6 );
+		expect( ring.x ).toBeCloseTo( 2 * BOLT.ring, 6 );
+		expect( fast!.rotation.x ).toBeCloseTo( Math.PI / 2, 9 );
+		// A hex nut's flats are flat: each face its own points.
+		expect( fast!.geometry.getIndex() ).toBeNull();
+		expect(
+			new Box3().setFromObject( fast! ).getSize( new Vector3() ).z
+		).toBeCloseTo( BOLT.hex, 6 );
 		expect( head!.position.toArray() ).toEqual( [
 			180.975,
 			20.638,
@@ -853,6 +954,38 @@ describe( 'bolts', () => {
 			COLOURS.bolt.slice( 1 )
 		);
 		expect( look( head ).metalness ).toBe( 0.7 );
+	} );
+
+	// D-2121: a nut where the bolt reaches through to hold one, under whatever the bolt holds.
+	it( 'holds a nut under the riser and the baseplate, the deck alone without trucks, and none on a bolt too short', () => {
+		const nuts = ( given: Scene ) =>
+			meshes( bolts( given ) ).filter(
+				( one ) => 'bolt-nut' === one.name
+			);
+		const top = surface( scene().deck, 180.975, 20.638 );
+		// A riser takes 1 1/4" bolts: a 1" bolt is too short to hold a nut under it.
+		const risen = { ...scene(), risers: { part: 9, thickness: 6000 } };
+		expect( nuts( risen ) ).toHaveLength( 0 );
+		risen.bolts = { ...risen.bolts!, length: 31750 };
+		expect( nuts( risen )[ 0 ]!.position.z ).toBeCloseTo(
+			top - 11 - 6 - TRUCK.plate - BOLT.hex / 2,
+			6
+		);
+		const bare = { ...scene(), trucks: null };
+		expect( nuts( bare )[ 0 ]!.position.z ).toBeCloseTo(
+			top - 11 - BOLT.hex / 2,
+			6
+		);
+		// 21.8 mm reaches through the deck, the plate and a nylock nut; a little less holds none.
+		const exact = scene();
+		exact.bolts!.length = 21810;
+		expect( nuts( exact ) ).toHaveLength( 8 );
+		// Exactly as long as what it holds and its nut: it holds one (the 1.9.0 audit's TEST-4, D-2262).
+		exact.bolts!.length = 21800;
+		expect( nuts( exact ) ).toHaveLength( 8 );
+		exact.bolts!.length = 21790;
+		expect( nuts( exact ) ).toHaveLength( 0 );
+		expect( meshes( bolts( exact ) ) ).toHaveLength( 16 );
 	} );
 
 	// L1-8 (D-1953, D-1860): the heads in the hardware's colour and finish, the usual where none.
@@ -913,7 +1046,35 @@ describe( 'drawnFrom', () => {
 				( slot ) =>
 					drawnFrom( slot, before ) !== drawnFrom( slot, raised )
 			)
-		).toEqual( [ 'trucks', 'risers' ] );
+		).toEqual( [ 'trucks', 'risers', 'bolts' ] );
+		// The bolts' nuts hang under the riser and the baseplate (D-2121): a thicker riser, or no trucks, moves them.
+		const deeper = { ...scene(), risers: { part: 9, thickness: 6350 } };
+		expect(
+			SLOTS.filter(
+				( slot ) =>
+					drawnFrom( slot, raised ) !== drawnFrom( slot, deeper )
+			)
+		).toEqual( [ 'trucks', 'risers', 'bolts' ] );
+		// A graphic placed on the underside is the deck's alone: the bolts stand on neither it nor its texture.
+		const placed = scene();
+		placed.deck.art = { x: 0, y: 0, width: 1, height: 1, turn: 0 };
+		expect(
+			SLOTS.filter(
+				( slot ) =>
+					drawnFrom( slot, before ) !== drawnFrom( slot, placed )
+			)
+		).toEqual( [ 'deck' ] );
+		expect( JSON.parse( drawnFrom( 'bolts', before ) ) ).toEqual( [
+			before.bolts,
+			{ ...before.deck, texture: null, art: null },
+			0,
+			true,
+		] );
+		expect(
+			JSON.parse( drawnFrom( 'bolts', { ...scene(), trucks: null } ) ).at(
+				-1
+			)
+		).toBe( false );
 		const other = scene();
 		other.trucks!.axle = 215000;
 		expect(

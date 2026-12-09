@@ -163,7 +163,7 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 		self::assertStringContainsString( '<hr class="wp-header-end" />', $list );
 		self::assertStringContainsString( '<a href="' . esc_url( admin_url( 'admin.php?page=cbuild&table=' . $id ) ) . '">Thunder &amp; &quot;Co&quot;</a>', $list );
 		self::assertStringContainsString( '<td>1</td>', $list );
-		self::assertStringContainsString( '<div class="notice notice-success"><p>The chart was deleted.</p></div>', $list );
+		self::assertStringContainsString( '<div class="notice notice-success" role="status"><p>The chart was deleted.</p></div>', $list );
 		self::assertStringContainsString( '<input type="hidden" name="cbuild_action" value="add" />', $list );
 		self::assertSame( 1, substr_count( $list, '<label for="cbuild-name">' ) );
 		self::assertSame( 1, substr_count( $list, 'id="cbuild-name"' ) );
@@ -173,7 +173,7 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 
 		self::assertStringNotContainsString( 'notice-', self::drawn( $this->screen(), array( 'notice' => 'anything' ) ), 'a notice the page does not know says nothing' );
 		$gone = self::drawn( $this->screen(), array( 'table' => $id + 999 ) );
-		self::assertStringContainsString( '<div class="notice notice-error"><p>That chart is no longer there.</p></div>', $gone );
+		self::assertStringContainsString( '<div class="notice notice-error" role="status"><p>That chart is no longer there.</p></div>', $gone );
 		self::assertStringContainsString( '<h1 class="cbuild-header__title">Builder</h1>', $gone, 'the list, not a chart' );
 
 		$this->as( 'subscriber' );

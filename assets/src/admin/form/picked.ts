@@ -1,6 +1,7 @@
 /**
  * Carries out a table's action on the rows picked through the server's own form, in the action's words (D-630).
  */
+import { filled } from './filled';
 import { written, type Picked, type Record_ } from './table';
 
 /**
@@ -25,7 +26,7 @@ export function counted(
 	count: number,
 	locale = document.documentElement.lang
 ): string {
-	return picked.words.count.replace( '%s', written( count, locale ) );
+	return filled( picked.words.count, written( count, locale ) );
 }
 
 /** The class of the inputs the kit adds for the rows picked, so a second post replaces the first's. */

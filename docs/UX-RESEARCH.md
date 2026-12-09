@@ -27,7 +27,7 @@ Ours matches it on all four and beats it where it slips: one cart line for the b
 
 **For the picture,** a layered 2D board in 1.0, built so a 3D view can load on a tap later. Full 3D needs US$1,400 to $10,400 of models before any code, for gains that independent research calls small.
 
-**A shopper's own graphic** fits the same picture. It waits on one owner answer: whether his supplier will print a single film.
+**A shopper's own graphic** fits the same picture. It waited on one owner answer, whether his supplier will print a single film, and the answer is yes (D-2194).
 
 ## The patterns we build
 
@@ -168,7 +168,7 @@ Uploading a graphic changes what Skatehouse makes as well as how it sells, so it
 
 ### Questions for the owner
 
-1. Will your film supplier print a single deck film? Its cost, lead time and any minimum.
+1. Will your film supplier print a single deck film? Its cost, lead time and any minimum. **Answered** (D-2194, 7 December 2026): yes, the supplier prints single films; their cost, lead time and file spec are settings until they are known.
 2. Their file spec: resolution, bleed, colour profile, file type, and a template per shape.
 3. Do white areas print white, or show the wood?
 4. Which blanks can take a custom graphic: shapes, widths, lengths and truck-hole positions?

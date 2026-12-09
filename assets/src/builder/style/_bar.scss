@@ -69,6 +69,15 @@
 	font-weight: 600;
 }
 
+/* On a cramped screen, as at 400 % zoom on a laptop's 1280 by 720 (320 by 180 CSS pixels), the bar at the foot and
+   the stage on top left the panel under 51 pixels, less than a card: both scroll with the page there, and the script
+   keeps no room for either (WCAG 1.4.10, 2.4.11; ALL-G-1, D-2410). */
+@include cbuild-at(cramped-screen) {
+	:where(.cbuild-bar) {
+		position: static;
+	}
+}
+
 /* The total, and "Show the parts" whole under it (Cowork's recheck, N6). Not under :where(): Kadence's and
    Storefront's rules for a summary make it a list item, with the theme's marker beside it, and at 412 pixels the
    words broke over two lines. On a line of its own the bar is as high whatever the total is, so Next stays put as a
@@ -252,6 +261,23 @@
 	font-size: var(--cbuild-small);
 }
 
+/* The delivery line and notes are in a desktop's footer, and at the review on anything narrower (D-250), at a class's
+   weight. With the rest of their rules, where _base.scss kept them under a comment on the bar's small board, which
+   D-1139 took out (COH-D-19, D-2361). */
+.cbuild-bar__more-lines {
+	display: none;
+}
+
+.cbuild-bar--review .cbuild-bar__more-lines {
+	display: grid;
+}
+
+@include cbuild-at(wide) {
+	.cbuild-bar__more-lines {
+		display: grid;
+	}
+}
+
 /* Their lines are spaced by the gap alone, at two classes' weight: a theme's margin for a paragraph or a list in its
    content, as Kadence's `.single-content p` (a class and an element), outranked the reset at no weight, 32 px under
    each line on a phone at the review (#150, D-417). */
@@ -308,11 +334,15 @@
 	scroll-padding-block-start: calc(var(--cbuild-stage-size, 0px) + 0.5rem);
 }
 
-/* Without it, on a screen narrower than 64rem and wider than 320 px, the stage's own height under a theme's header. */
+/* Without it, on a screen narrower than 64rem and wider than 320 px, the stage's own height under a theme's header.
+   A theme sets those on the builder or above (HOOKS.md), and the page's root can't read what is set on the builder,
+   so each control of the builder keeps its own margin from the stage, read where it is: the scroll padding above
+   stays the 0.5rem it is without the script (COH-D-8, D-2355). */
 @include cbuild-at(stacked-screen) {
-	:root:has(.cbuild .cbuild__stage) {
-		// prettier-ignore
-		scroll-padding-block-start: calc(var(--cbuild-stage-size, calc(var(--cbuild-top, 0px) + var(--cbuild-stage-height, 34svh))) + 0.5rem);
+	.cbuild:not([data-ready]):has(.cbuild__stage) #{$focusable} {
+		scroll-margin-block-start: calc(
+			var(--cbuild-top, 0px) + var(--cbuild-stage-height, 34svh)
+		);
 	}
 }
 
@@ -325,21 +355,21 @@
 		min-block-size: var(--cbuild-target);
 	}
 
-	:root:has(.cbuild .cbuild-bar:not([hidden])) {
-		// The bar, and any bar of the theme's own below it (D-163).
-		@include -clear-of-bar(
-			var(
-				--cbuild-bar-size,
-				calc(var(--cbuild-bar-height, 4.25rem) + 3.25rem)
-			)
+	/* The bar, and any bar of the theme's own below it (D-163), kept clear of by each control's margin, read where a
+	   theme sets the bar's height, as the stage's is above (COH-D-8, D-2355). The bar's own controls are in it. */
+	.cbuild:not([data-ready]):has(.cbuild-bar:not([hidden]))
+		#{$focusable}:not(.cbuild-bar *) {
+		scroll-margin-block-end: calc(
+			var(--cbuild-bar-height, 4.25rem) + 3.25rem
 		);
 	}
 
 	/* While the bar gives the estimate (D-230) it is taller: room for the estimate over three lines, as French on the
 	   narrowest phone can need, so focus stays clear of it with or without the script. */
-	:root:has(
-		.cbuild .cbuild-bar:not([hidden]) .cbuild-bar__estimate:not([hidden])
-	) {
-		@include -clear-of-bar(var(--cbuild-bar-size, 10rem));
+	.cbuild:not([data-ready]):has(
+			.cbuild-bar:not([hidden]) .cbuild-bar__estimate:not([hidden])
+		)
+		#{$focusable}:not(.cbuild-bar *) {
+		scroll-margin-block-end: 10rem;
 	}
 }

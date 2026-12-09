@@ -5,7 +5,9 @@
  * release's own service, from 0.8.0 (D-232), and `layer` a grip with a layer image and no spec, from 0.7.0 (D-373).
  * The old release's own kits come from its own browser fixture, which
  * upgrade.sh runs. `placed` places a build through the old release's own cart, from 0.5.0 (S14-8).
- * `read <order> [<user>] [<layer image>] [<placed order>]` reads all of it back with this release after the update. Run with wp eval-file; never shipped (milestone 9: upgrades from every 0.x release).
+ * `bolts` gives a 3D kit's hardware a photo of brass bolts and asks for its state, from 1.8.0, and `bolts-read` asks
+ * again after the update (#259); `wheel` and `wheel-read` do the same with a 3D kit's wheels and a pale wheel's photo,
+ * from 1.5.0 (#266). `read <order> [<user>] [<layer image>] [<placed order>]` reads all of it back with this release after the update. Run with wp eval-file; never shipped (milestone 9: upgrades from every 0.x release).
  *
  * @package CreativeBranding\SkateboardBuilder\Tests
  */
@@ -96,6 +98,24 @@ if ( 'read' === ( $cbuild_args[0] ?? '' ) ) {
 	return;
 }
 
+// The published kits the active release reads, by ID, for its state route to be asked of each. A kit only a newer
+// fixture made (1.9.0's graphic kit, on a lane whose browser site had it) has no documents after step 1's uninstall,
+// and the old release rightly says there is no such kit, so it is not asked (D-2177).
+if ( 'kit-ids' === ( $cbuild_args[0] ?? '' ) ) {
+	$port = 'CreativeBranding\\SkateboardBuilder\\Port\\Kits';
+	$kits = interface_exists( $port ) ? CreativeBranding\SkateboardBuilder\Plugin::container()->get( $port ) : null;
+	$read = array();
+	if ( null !== $kits && method_exists( $kits, 'kit' ) ) {
+		foreach ( wc_get_products( array( 'type' => 'cbuild_kit', 'limit' => 50, 'return' => 'ids', 'status' => 'publish' ) ) as $id ) {
+			if ( null !== $kits->kit( (int) $id ) ) {
+				$read[] = (int) $id;
+			}
+		}
+	}
+	echo 'kit-ids:' . implode( ' ', $read ) . "\n";
+	return;
+}
+
 // How many kits the active release reads, of those stored: run on the old release and again on this one.
 if ( 'kits' === ( $cbuild_args[0] ?? '' ) ) {
 	$port = 'CreativeBranding\\SkateboardBuilder\\Port\\Kits';
@@ -146,8 +166,18 @@ if ( 'clean' === ( $cbuild_args[0] ?? '' ) ) {
 	foreach ( wc_get_orders( array( 'billing_email' => 'shopper+1@example.com', 'limit' => -1 ) ) as $order ) {
 		$order->delete( true );
 	}
-	foreach ( get_posts( array( 'post_type' => 'attachment', 'title' => 'cbuild-upgrade-grip', 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ) as $id ) {
-		wp_delete_attachment( (int) $id, true );
+	foreach ( array( 'cbuild-upgrade-grip', 'cbuild-upgrade-bolts', 'cbuild-upgrade-wheel' ) as $title ) {
+		foreach ( get_posts( array( 'post_type' => 'attachment', 'title' => $title, 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ) as $id ) {
+			wp_delete_attachment( (int) $id, true );
+		}
+	}
+	// The bolts' hardware and the pale wheel's wheels get their own photos back (#259, #266).
+	foreach ( array( '_upgrade_bolts_had', '_upgrade_wheel_had' ) as $had ) {
+		foreach ( wc_get_products( array( 'limit' => -1, 'type' => array( 'simple', 'variation' ), 'meta_key' => $had, 'return' => 'objects' ) ) as $part ) {
+			$part->set_image_id( (int) $part->get_meta( $had, true ) );
+			$part->delete_meta_data( $had );
+			$part->save();
+		}
 	}
 	require_once ABSPATH . 'wp-admin/includes/user.php';
 	foreach ( get_users( array( 'search' => 'upgrade-shopper-*', 'search_columns' => array( 'user_login' ), 'fields' => 'ID' ) ) as $id ) {
@@ -193,6 +223,141 @@ if ( 'placed' === ( $cbuild_args[0] ?? '' ) ) {
 		}
 	}
 	echo "placed:none\n";
+	return;
+}
+
+// 1.8.0 on (#259, D-2191): a build whose bolts' photo the old release read and kept. The hardware of the first preset
+// with hardware of a kit with the 3D view on takes a photo of brass bolts, the demo's, as the plugin samples it
+// (tests/Fixtures/photos/), which 1.8.0 read black (#255). Its state is asked for, so the old release keeps its reading,
+// and `bolts-read` asks again after the update. It prints `bolts:<kit> <hardware> <color>`, or `bolts:none` before
+// 1.8.0, which read no part's colour. `clean` gives the hardware its photo back.
+if ( 'bolts' === ( $cbuild_args[0] ?? '' ) || 'bolts-read' === ( $cbuild_args[0] ?? '' ) ) {
+	$colour = static function ( int $kit, array $picks ): string {
+		$request = new WP_REST_Request( 'GET', '/cbuild/v1/kits/' . $kit . '/state' );
+		$request->set_query_params( array( 'cbuild' => array_map( 'strval', $picks ) ) );
+		$data = rest_do_request( $request )->get_data();
+		$bolts = is_array( $data ) ? ( $data['view']['scene']['bolts'] ?? null ) : null;
+		return is_array( $bolts ) && is_string( $bolts['color'] ?? null ) ? $bolts['color'] . ' ' . ( $bolts['finish'] ?? '' ) : 'none';
+	};
+	$kits = CreativeBranding\SkateboardBuilder\Plugin::container()->get( CreativeBranding\SkateboardBuilder\Port\Kits::class );
+	if ( 'bolts-read' === $cbuild_args[0] ) {
+		$kit = $kits->kit( (int) ( $cbuild_args[1] ?? 0 ) );
+		foreach ( null === $kit ? array() : $kit->presets as $preset ) {
+			if ( (int) ( $preset->picks['hardware'] ?? 0 ) === (int) ( $cbuild_args[2] ?? 0 ) ) {
+				echo 'bolts-read:' . $colour( (int) $cbuild_args[1], $preset->picks ) . "\n";
+				return;
+			}
+		}
+		echo "bolts-read:none\n";
+		return;
+	}
+	if ( ! interface_exists( 'CreativeBranding\\SkateboardBuilder\\Port\\PartColours' ) ) {
+		echo "bolts:none\n";
+		return;
+	}
+	foreach ( wc_get_products( array( 'type' => 'cbuild_kit', 'limit' => 50, 'return' => 'ids', 'status' => 'publish' ) ) as $id ) {
+		$kit = $kits->kit( (int) $id );
+		if ( null === $kit || ! $kit->settings->view3d ) {
+			continue;
+		}
+		foreach ( $kit->presets as $preset ) {
+			$hardware = wc_get_product( (int) ( $preset->picks['hardware'] ?? 0 ) );
+			if ( ! $hardware instanceof WC_Product ) {
+				continue;
+			}
+			$bytes = base64_decode( (string) file_get_contents( dirname( __DIR__, 2 ) . '/tests/Fixtures/photos/hardware-brass.rgba.b64' ), true );
+			$image = imagecreatetruecolor( 64, 64 );
+			imagealphablending( $image, false );
+			imagesavealpha( $image, true );
+			foreach ( str_split( (string) $bytes, 4 ) as $at => $pixel ) {
+				imagesetpixel( $image, $at % 64, intdiv( $at, 64 ), (int) imagecolorallocatealpha( $image, ord( $pixel[0] ), ord( $pixel[1] ), ord( $pixel[2] ), 127 - intdiv( ord( $pixel[3] ) * 127, 255 ) ) );
+			}
+			ob_start();
+			imagepng( $image );
+			$upload = wp_upload_bits( 'cbuild-upgrade-bolts.png', null, (string) ob_get_clean() );
+			if ( ! empty( $upload['error'] ) ) {
+				echo "bolts:refused {$upload['error']}\n";
+				return;
+			}
+			require_once ABSPATH . 'wp-admin/includes/image.php';
+			$attachment = wp_insert_attachment( array( 'post_mime_type' => 'image/png', 'post_title' => 'cbuild-upgrade-bolts', 'post_status' => 'inherit' ), $upload['file'] );
+			wp_update_attachment_metadata( $attachment, wp_generate_attachment_metadata( $attachment, $upload['file'] ) );
+			$hardware->update_meta_data( '_upgrade_bolts_had', (string) $hardware->get_image_id() );
+			$hardware->set_image_id( $attachment );
+			$hardware->save();
+			echo 'bolts:' . $id . ' ' . $hardware->get_id() . ' ' . $colour( (int) $id, $preset->picks ) . "\n";
+			return;
+		}
+	}
+	echo "bolts:none\n";
+	return;
+}
+
+// 1.5.0 on (#266, D-2198): a build whose wheels' photo the old release read and kept. The wheels of the first preset of
+// a kit with the 3D view on take Blotto's White 53, a cream wheel on white with a soft shadow, the demo's, as the plugin
+// samples it (tests/Fixtures/photos/), which 1.8.0 refused. Its state is asked for, so the old release keeps its
+// refusal, and `wheel-read` asks again after the update. It prints `wheel:<kit> <wheels> <face>`, the face's box and
+// tread or `none`, or `wheel:none` before 1.5.0, which read no wheel's face. `clean` gives the wheels their photo back.
+if ( 'wheel' === ( $cbuild_args[0] ?? '' ) || 'wheel-read' === ( $cbuild_args[0] ?? '' ) ) {
+	$face = static function ( int $kit, array $picks ): string {
+		$request = new WP_REST_Request( 'GET', '/cbuild/v1/kits/' . $kit . '/state' );
+		$request->set_query_params( array( 'cbuild' => array_map( 'strval', $picks ) ) );
+		$data   = rest_do_request( $request )->get_data();
+		$wheels = is_array( $data ) ? ( $data['view']['scene']['wheels'] ?? null ) : null;
+		$box    = is_array( $wheels ) ? ( $wheels['face'] ?? null ) : null;
+		return is_array( $box ) ? $box['x'] . ',' . $box['y'] . ',' . $box['size'] . ',' . ( $wheels['color'] ?? '' ) : 'none';
+	};
+	$kits = CreativeBranding\SkateboardBuilder\Plugin::container()->get( CreativeBranding\SkateboardBuilder\Port\Kits::class );
+	if ( 'wheel-read' === $cbuild_args[0] ) {
+		$kit = $kits->kit( (int) ( $cbuild_args[1] ?? 0 ) );
+		foreach ( null === $kit ? array() : $kit->presets as $preset ) {
+			if ( (int) ( $preset->picks['wheels'] ?? 0 ) === (int) ( $cbuild_args[2] ?? 0 ) ) {
+				echo 'wheel-read:' . $face( (int) $cbuild_args[1], $preset->picks ) . "\n";
+				return;
+			}
+		}
+		echo "wheel-read:none\n";
+		return;
+	}
+	if ( ! interface_exists( 'CreativeBranding\\SkateboardBuilder\\Port\\WheelFaces' ) ) {
+		echo "wheel:none\n";
+		return;
+	}
+	foreach ( wc_get_products( array( 'type' => 'cbuild_kit', 'limit' => 50, 'return' => 'ids', 'status' => 'publish' ) ) as $id ) {
+		$kit = $kits->kit( (int) $id );
+		if ( null === $kit || ! $kit->settings->view3d ) {
+			continue;
+		}
+		foreach ( $kit->presets as $preset ) {
+			$wheels = wc_get_product( (int) ( $preset->picks['wheels'] ?? 0 ) );
+			if ( ! $wheels instanceof WC_Product ) {
+				continue;
+			}
+			$bytes = base64_decode( (string) file_get_contents( dirname( __DIR__, 2 ) . '/tests/Fixtures/photos/wheel-white-53.rgba.b64' ), true );
+			$image = imagecreatetruecolor( 64, 64 );
+			imagealphablending( $image, false );
+			imagesavealpha( $image, true );
+			foreach ( str_split( (string) $bytes, 4 ) as $at => $pixel ) {
+				imagesetpixel( $image, $at % 64, intdiv( $at, 64 ), (int) imagecolorallocatealpha( $image, ord( $pixel[0] ), ord( $pixel[1] ), ord( $pixel[2] ), 127 - intdiv( ord( $pixel[3] ) * 127, 255 ) ) );
+			}
+			ob_start();
+			imagepng( $image );
+			$upload = wp_upload_bits( 'cbuild-upgrade-wheel.png', null, (string) ob_get_clean() );
+			if ( ! empty( $upload['error'] ) ) {
+				echo "wheel:refused {$upload['error']}\n";
+				return;
+			}
+			require_once ABSPATH . 'wp-admin/includes/image.php';
+			$attachment = wp_insert_attachment( array( 'post_mime_type' => 'image/png', 'post_title' => 'cbuild-upgrade-wheel', 'post_status' => 'inherit' ), $upload['file'] );
+			wp_update_attachment_metadata( $attachment, wp_generate_attachment_metadata( $attachment, $upload['file'] ) );
+			$wheels->update_meta_data( '_upgrade_wheel_had', (string) $wheels->get_image_id() );
+			$wheels->set_image_id( $attachment );
+			$wheels->save();
+			echo 'wheel:' . $id . ' ' . $wheels->get_id() . ' ' . $face( (int) $id, $preset->picks ) . "\n";
+			return;
+		}
+	}
+	echo "wheel:none\n";
 	return;
 }
 
@@ -261,12 +426,22 @@ if ( 'jobs' === ( $cbuild_args[0] ?? '' ) ) {
 		'cbuild_index_part'      => array_map( static fn( $id ): array => array( (int) $id, 0 ), $parts ),
 		'cbuild_compose_picture' => array_map( static fn( $id ): array => array( (int) $id, array() ), $kits ),
 	);
+	// From 1.7.0, the upkeep jobs, each with no arguments, in their own group, as the old release names them: the measure
+	// and the update's failed-job check read them too (the 1.9.0 audit's ALL-H-1, D-2322).
+	$upkeep = 'CreativeBranding\\SkateboardBuilder\\Port\\Upkeep';
+	$groups = array_fill_keys( array_keys( $runs ), $group );
+	if ( class_exists( $upkeep ) ) {
+		foreach ( CreativeBranding\SkateboardBuilder\Port\Upkeep::jobs() as $hook ) {
+			$runs[ $hook ]   = array( array() );
+			$groups[ $hook ] = $upkeep::GROUP;
+		}
+	}
 	foreach ( $runs as $hook => $each ) {
 		if ( ! has_action( $hook ) ) {
 			continue;
 		}
 		foreach ( $each as $job ) {
-			$ids[] = (int) as_enqueue_async_action( $hook, $job, $group );
+			$ids[] = (int) as_enqueue_async_action( $hook, $job, $groups[ $hook ] );
 		}
 		$queued[] = $hook . ' ' . count( $each );
 	}

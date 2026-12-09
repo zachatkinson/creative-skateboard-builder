@@ -32,7 +32,7 @@ function pause( ms: number ): void {
  * Runs a shell command on the host and gives back what it printed, trimmed. A try that failed on a lost connection,
  * having printed nothing on stdout, so before the command ran, is tried again after each pause; any other failure
  * throws at once. A failure throws with what it said on stderr and stdout, which wp-env and WP-CLI print their reasons
- * to: the tests' helpers used to throw stderr away.
+ * to: the tests' helpers used to throw stderr away. A command a signal ended is said to be, by the signal's name.
  *
  * @param command The command.
  * @param pauses  The waits before each try after the first, in milliseconds: so its tries are one more.
@@ -50,6 +50,7 @@ export function retried(
 		} catch ( error ) {
 			const failed = error as {
 				status?: number | null;
+				signal?: string | null;
 				stderr?: string;
 				stdout?: string;
 			};
@@ -62,9 +63,13 @@ export function retried(
 				continue;
 			}
 			const tried = at > 0 ? ` after ${ at + 1 } tries` : '';
+			// A command a signal ended has no exit code: its signal says why (#248).
+			const ended = failed.signal
+				? `was ended by the signal ${ failed.signal }`
+				: `failed with exit code ${ failed.status }`;
 			throw new Error(
 				[
-					`${ command } failed with exit code ${ failed.status }${ tried }.`,
+					`${ command } ${ ended }${ tried }.`,
 					failed.stderr?.trim(),
 					failed.stdout?.trim(),
 				]
@@ -100,4 +105,16 @@ export function cli( command: string ): string {
  */
 export function wp( command: string ): string {
 	return cli( `wp ${ command }` );
+}
+
+/**
+ * Opens every box of the product editor for the administrator, as a test that opens it expects (#282, D-2454). A
+ * click that lands on a box's heading, as one on webkit-phone did when the page moved under it (CI run 48152508532),
+ * shuts the box, and WordPress keeps that for the user: every test after it found Product data shut and its tabs
+ * hidden. So each test that opens the editor starts with none shut or hidden.
+ */
+export function openProductBoxes(): void {
+	wp(
+		`eval "delete_user_meta( 1, 'closedpostboxes_product' ); delete_user_meta( 1, 'metaboxhidden_product' );"`
+	);
 }

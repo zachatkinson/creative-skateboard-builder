@@ -155,7 +155,7 @@ final class ImportScreen {
 	 * @since 0.3.0
 	 */
 	public function render(): void {
-		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+		if ( ! Capability::held() ) {
 			return;
 		}
 		// An import left running with no job, by a request that died or a deactivation, gets its job back here.
@@ -211,8 +211,7 @@ final class ImportScreen {
 		if ( $resumed ) {
 			return array( __( 'The import had stopped part way and has been started again from where it was.', 'creative-skateboard-builder' ), false );
 		}
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Chooses what is shown and changes nothing.
-		return array( self::notice( isset( $_GET['notice'] ) && is_string( $_GET['notice'] ) ? sanitize_key( wp_unslash( $_GET['notice'] ) ) : '' ), false );
+		return array( self::notice( ScreenNotice::read() ), false );
 	}
 
 	/**
@@ -252,8 +251,8 @@ final class ImportScreen {
 					->control( 'radio' )
 					->choices(
 						array(
-							'id'  => __( 'Product ID, the id column', 'creative-skateboard-builder' ),
-							'sku' => __( 'SKU, the sku column', 'creative-skateboard-builder' ),
+							SpecSheet::ID  => __( 'Product ID, the id column', 'creative-skateboard-builder' ),
+							SpecSheet::SKU => __( 'SKU, the sku column', 'creative-skateboard-builder' ),
 						)
 					)
 					->value( SpecSheet::SKU === $key ? SpecSheet::SKU : SpecSheet::ID )
@@ -273,9 +272,9 @@ final class ImportScreen {
 	 */
 	private static function notice( string $code ): string {
 		$notices = array(
-			'started'   => __( 'The import has started. It runs in the background, 100 rows at a time.', 'creative-skateboard-builder' ),
-			'discarded' => __( 'The file was discarded. Nothing was changed.', 'creative-skateboard-builder' ),
-			'stale'     => __( 'That import is no longer waiting. Choose the file again.', 'creative-skateboard-builder' ),
+			ScreenNotice::IMPORT_STARTED   => __( 'The import has started. It runs in the background, 100 rows at a time.', 'creative-skateboard-builder' ),
+			ScreenNotice::IMPORT_DISCARDED => __( 'The file was discarded. Nothing was changed.', 'creative-skateboard-builder' ),
+			ScreenNotice::IMPORT_STALE     => __( 'That import is no longer waiting. Choose the file again.', 'creative-skateboard-builder' ),
 		);
 		return $notices[ $code ] ?? '';
 	}

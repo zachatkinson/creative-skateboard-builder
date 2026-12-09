@@ -61,9 +61,9 @@ final readonly class Refused {
 			if ( isset( $problem['field'] ) ) {
 				$routed['terms'][ $problem['field'] ] ??= $words;
 			} else {
-				$routed['lines'][ (int) $problem['line'] ][] = $words;
+				$routed['lines'][ $problem['line'] ][] = $words;
 				if ( SettingsEditor::UNIT_UNKNOWN === $code || SettingsEditor::UNIT_NOT_MEASURE === $code ) {
-					$routed['units'][ (int) $problem['line'] ] = true;
+					$routed['units'][ $problem['line'] ] = true;
 				}
 			}
 		}

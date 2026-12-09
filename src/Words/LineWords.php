@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * (the cohesion review's C-76 and C-90, D-1225). It moved from Support, which holds no words, beside the builder's
  * other words (the 1.7.0 release audit's COH-7, D-1738).
  *
- * @since 1.8.0 Replaces `Front\Words\LineWords`, its 1.7.0 name, kept deprecated until 1.9.0 (D-2001).
+ * @since 1.8.0 Replaces `Front\Words\LineWords`, its 1.7.0 name, kept deprecated until 1.10.0 (D-2001).
  */
 final class LineWords {
 

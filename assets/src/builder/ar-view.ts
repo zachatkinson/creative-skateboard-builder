@@ -25,6 +25,9 @@ let quick: QuickLook | null = null;
 /** WebXR's half of AR, while the open view offers it (M16, D-906). */
 let session: WebXr | null = null;
 
+/** The store's view the 3D view last drew: a view after it is an answer whose scene is still to be drawn (#267). */
+let drawnView: State[ 'view' ] | null = null;
+
 /**
  * What AR's anchor offers for a view: the link Share sends (D-902), and Quick Look's Add to cart banner where the
  * build can go to the cart (D-1039, D-1044), but not once it is there: a second tap would add a second, so the banner
@@ -223,6 +226,9 @@ export async function real(
 		ready: made,
 		failed: refused,
 		tapped,
+		// The store has an answer's view at once, and the 3D view draws it a frame later: until then the board is the
+		// one before it (#267).
+		behind: () => state.view !== drawnView,
 		// The view changed after the model was made: the button says it is busy until the board shown is made (F2).
 		stale: () => {
 			state.ar.busy = true;
@@ -333,6 +339,31 @@ function resetAr(): void {
 export function arChanged(): void {
 	quick?.changed();
 	session?.changed();
+}
+
+/**
+ * The 3D view has drawn a view of the store's: its board is that view's (#267).
+ *
+ * @param view The view drawn.
+ */
+export function arDrawn( view: State[ 'view' ] ): void {
+	drawnView = view;
+}
+
+/**
+ * A pick was sent: until its answer is in, the board shown is the one before it, so Quick Look opens nothing and makes
+ * nothing (#257, D-2170). WebXR places the board shown live, and has nothing made ahead to hold.
+ */
+export function arPicked(): void {
+	quick?.hold();
+}
+
+/**
+ * The answer to the moves sent is in, or failed: a model a pick held is made from the board shown, which its view's
+ * change, if it brings one, makes again.
+ */
+export function arAnswered(): void {
+	quick?.answered();
 }
 
 /**

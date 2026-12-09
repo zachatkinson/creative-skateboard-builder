@@ -15,6 +15,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 slug=creative-skateboard-builder
+# Every queue group the plugin files jobs in, as Install\QueueGroups::all() names them: its own and, from 1.7.0, the
+# upkeep jobs' (D-1767). The update runs and checks both; it read the plugin's own alone (the 1.9.0 audit's ALL-H-1,
+# D-2322). tools/site-tools-selftest.sh holds the list to the class's.
+groups=(creative-skateboard-builder creative-skateboard-builder-upkeep)
 copy=cbuild-zip
 releases=zachatkinson/creative-releases
 version="$(sed -n "s/^define( 'CBUILD_VERSION', '\([^']*\)' );/\1/p" "$slug.php")"
@@ -141,8 +145,13 @@ jobs() {
 	[ "$1" = all ] && when=(--date='+12 hours' --date_compare='<=')
 	while :; do
 		settle
-		ids="$(wp action-scheduler action list --group="$slug" --status=pending ${when[@]+"${when[@]}"} --per_page=-1 --field=id --format=ids | tail -n 1)"
-		case "$ids" in '') wp_ok || said_nothing "the plugin's waiting jobs could not be listed: ''"; return 0 ;; *[!0-9\ ]*) said_nothing "the plugin's waiting jobs could not be listed: '$ids'" ;; esac
+		ids=''
+		for group in "${groups[@]}"; do
+			listed="$(wp action-scheduler action list --group="$group" --status=pending ${when[@]+"${when[@]}"} --per_page=-1 --field=id --format=ids | tail -n 1)"
+			case "$listed" in '') wp_ok || said_nothing "the plugin's waiting jobs in $group could not be listed: ''" ;; *[!0-9\ ]*) said_nothing "the plugin's waiting jobs in $group could not be listed: '$listed'" ;; esac
+			ids="${ids:+$ids }$listed"
+		done
+		[ -n "$ids" ] || return 0
 		round=$((round + 1))
 		[ "$round" -le 20 ] || fail "the plugin's jobs still queue more after 20 rounds: $ids"
 		# shellcheck disable=SC2086 # One ID a word.
@@ -256,6 +265,16 @@ layer="${layer#layer:}"; [ "$layer" = none ] && layer=0
 placed="$(wp eval-file "$here/tools/upgrade/seed.php" placed | tail -n 1)"
 case "$placed" in placed:[0-9]*|placed:none) ;; *) fail "the build was not placed through $from's cart: $placed" ;; esac
 placed="${placed#placed:}"; [ "$placed" = none ] && placed=0
+# From 1.8.0, a build whose bolts' photo the old release read and kept, its state asked for on the old release (#259,
+# D-2191): the brass photo 1.8.0 read black (#255). The update must read it again, not keep 1.8.0's reading for 30 days.
+bolts="$(wp eval-file "$here/tools/upgrade/seed.php" bolts | tail -n 1)"
+case "$bolts" in bolts:none | "bolts:"[0-9]*" "[0-9]*" "*) ;; *) fail "the build with brass bolts was not read on $from: $bolts" ;; esac
+bolts="${bolts#bolts:}"
+# From 1.5.0, a build whose pale wheel's photo the old release refused and kept (#266, D-2198): this release reads it,
+# its wheel face reader the second, so the refusal is read again with the update, not kept for 30 days.
+wheel="$(wp eval-file "$here/tools/upgrade/seed.php" wheel | tail -n 1)"
+case "$wheel" in wheel:none | "wheel:"[0-9]*" "[0-9]*" "*) ;; *) fail "the build with a pale wheel was not read on $from: $wheel" ;; esac
+wheel="${wheel#wheel:}"
 # From here to the update, the classes of the old release's that its requests load are recorded (D-1352): its queue
 # run, a request to its state route for each published kit, its admin screens (B11, D-1540), and the update's own
 # request (tools/upgrade/loaded.php).
@@ -263,8 +282,8 @@ placed="${placed#placed:}"; [ "$placed" = none ] && placed=0
 # beside it (CI's run 47152979296).
 printf '%s' "$from" > tmp/upgrade/loaded-from.txt
 [ "$clean" = 0 ] || npx wp-env run cli -- bash -c "mkdir -p wp-content/mu-plugins && cp $here/tools/upgrade/loaded.php wp-content/mu-plugins/cbuild-loaded.php" >/dev/null 2>&1 || fail "the recorder of loaded classes was not put in place"
-# The old release's jobs, not waited for: a runner a page request started may still be working through them when the
-# update comes, as on a shop, and the update must hold against it (D-378). WP-CLI's runner does nothing while it does.
+# The old release's jobs, not run here: they wait through the update, which no runner works across (#252, D-2186), and
+# run after it on this release's code. WP-CLI's runner does nothing while a page request's holds a batch.
 if [ "$clean" = 1 ]; then
 	# The measure's queue run is made to happen (#232, D-1532): while it runs, no runner but WP-CLI's takes a job, and a
 	# probe job of the harness's own, with a handler that does nothing, runs beside the old release's. Then a queue kind
@@ -283,10 +302,16 @@ if [ "$clean" = 1 ]; then
 	npx wp-env run cli -- bash -c "rm -f wp-content/mu-plugins/cbuild-quiet-queue.php" >/dev/null 2>&1 || true
 	[ -s tmp/upgrade/loaded-queue.json ] || fail "the queue run on $from recorded no class, though WP-CLI ran its jobs and the probe: the recorder (tools/upgrade/loaded.php) is broken (#232)"
 fi
-wp action-scheduler run --group=creative-skateboard-builder >/dev/null
-echo "   on $from: $seed; kits $from reads: $kits; $saved; layer image $layer; placed order $placed"
+for group in "${groups[@]}"; do
+	wp action-scheduler run --group="$group" >/dev/null
+done
+echo "   on $from: $seed; kits $from reads: $kits; $saved; layer image $layer; placed order $placed; brass bolts (kit, hardware, colour) $bolts; pale wheel (kit, wheels, face) $wheel"
 if [ "$clean" = 1 ]; then
-	kit_ids="$(wp eval 'echo implode( " ", wc_get_products( array( "type" => "cbuild_kit", "limit" => 50, "return" => "ids", "status" => "publish" ) ) );' | tail -n 1)"
+	# The kits the old release reads, not every kit product: one only a newer fixture made has no documents after step 1
+	# and is rightly no kit to the old release (D-2177).
+	kit_ids="$(wp eval-file "$here/tools/upgrade/seed.php" kit-ids | tail -n 1)"
+	case "$kit_ids" in kit-ids:*) kit_ids="${kit_ids#kit-ids:}" ;; *) fail "the kits $from reads could not be listed: '$kit_ids'" ;; esac
+	[ -n "$kit_ids" ] || fail "$from reads no published kit to ask its state route of"
 	for kit in $kit_ids; do
 		curl -sf -o /dev/null "http://localhost:${CBUILD_PORT:-8898}/?rest_route=/cbuild/v1/kits/$kit/state" || fail "$from's state route did not answer for the kit $kit"
 	done
@@ -301,9 +326,17 @@ if [ "$clean" = 1 ]; then
 	node tools/upgrade/screens.mjs "${screens[@]}" > tmp/upgrade/screens.txt || fail "$from's admin screens did not open as its admin's (tmp/upgrade/screens.txt)"
 	[ -s tmp/upgrade/loaded-screens.json ] || fail "the admin screens opened on $from recorded no class: the recorder (tools/upgrade/loaded.php) did not hear them (B11)"
 fi
+# No queue runner works through the upload (#252, D-2186). WordPress replaces an uploaded plugin's files in place, its
+# folder deleted and the new one copied, with no maintenance mode outside cron (WordPress 7.1.5,
+# wp-admin/includes/class-plugin-upgrader.php, active_before()), so a runner the old release started that loads one of
+# its classes mid-copy meets a file that is gone, as CI's run 47700213597 logged. The quiet queue stops page requests
+# and WP-Cron starting one, and a runner already working is waited for; the jobs wait, and run after the update.
+npx wp-env run cli -- bash -c "mkdir -p wp-content/mu-plugins && cp $here/tools/upgrade/quiet-queue.php wp-content/mu-plugins/cbuild-quiet-queue.php" >/dev/null 2>&1 || fail "the quiet queue was not put in place for the upload"
+settle
 before="$(counted_errors)"
 [ "$clean" = 1 ] || wp plugin deactivate "$copy" >/dev/null
 page="$(node tools/upgrade/upload.mjs "tmp/upgrade/$upload")"
+npx wp-env run cli -- bash -c "rm -f wp-content/mu-plugins/cbuild-quiet-queue.php" >/dev/null 2>&1 || true
 # The recorder goes before this release's jobs run, so it holds the old release's classes alone.
 npx wp-env run cli -- bash -c "rm -f wp-content/mu-plugins/cbuild-loaded.php" >/dev/null 2>&1 || true
 echo "$page" | grep -E 'updated successfully|critical error' | sed 's/^/   /' || true
@@ -344,6 +377,24 @@ read="$(wp eval-file "$here/tools/upgrade/seed.php" read "${seed#order:}" "$user
 index="$(wp eval 'global $wpdb; $t = $wpdb->prefix . "cbuild_specs"; echo implode( ",", $wpdb->get_col( "SHOW COLUMNS FROM $t" ) ), "|", (int) $wpdb->get_var( "SELECT COUNT(*) FROM $t" );' | tail -n 1)"
 case "$index" in "part_id,spec,number,text,indexed_at|0" | "part_id,spec,number,text,indexed_at|") fail "after the update, the specs index is empty: $index" ;; "part_id,spec,number,text,indexed_at|"*) ;; *) fail "after the update, the specs index has the columns $index (columns|rows)" ;; esac
 case "$read" in read:*) ;; *) fail "after the update, the shop's data did not read: $read" ;; esac
+# The brass bolts the old release read are gold, read again by this release's colour reader (#255, #259).
+if [ "$bolts" != none ]; then
+	read -r bolts_kit bolts_part _ <<< "$bolts"
+	again="$(wp eval-file "$here/tools/upgrade/seed.php" bolts-read "$bolts_kit" "$bolts_part" | tail -n 1)"
+	[ "$again" = "bolts-read:#c9a54e gold" ] || fail "after the update, the brass bolts $from read as ${bolts#* * } are $again, not gold: a reading an older reader kept was used (#259)"
+	echo "   brass bolts: ${bolts#* * } on $from, ${again#bolts-read:} after the update."
+fi
+# The pale wheel the old release refused has its face, read again by this release's reader (#266).
+if [ "$wheel" != none ]; then
+	read -r wheel_kit wheel_part _ <<< "$wheel"
+	again="$(wp eval-file "$here/tools/upgrade/seed.php" wheel-read "$wheel_kit" "$wheel_part" | tail -n 1)"
+	[ "$again" = "wheel-read:781,1250,8281,#e2dcd9" ] || fail "after the update, the pale wheel $from read as ${wheel#* * } is $again, not its face: a refusal an older reader kept was used (#266)"
+	echo "   pale wheel: ${wheel#* * } on $from, ${again#wheel-read:} after the update."
+fi
+# My builds keeps its address: a shop that never saved the 1.9.0 field is at /my-builds/, its rules in place (#208,
+# D-2192).
+address="$(wp eval 'echo wc_get_account_endpoint_url( "my-builds" ), " ", isset( WC()->query->get_query_vars()["my-builds"] ) ? WC()->query->get_query_vars()["my-builds"] : "none", " ", (int) preg_grep( "#(^|/)my-builds\\(#", array_keys( (array) get_option( "rewrite_rules" ) ) );' | tail -n 1)"
+case "$address" in *"/my-builds/ my-builds "[1-9]*) echo "   My builds: $address" ;; *) fail "after the update, My builds is not at its address: $address" ;; esac
 # Every preset is priced, and the old release's saved build is listed.
 # Every kit the old release read, this one reads too.
 kitsread="$(sed -n 's/.*; kits \([0-9]*\) of [0-9]*,.*/\1/p' <<<"$read")"
@@ -366,16 +417,19 @@ fi
 case "$read" in *"parts missing copies 0"*) ;; *) fail "after the update, a part has no resized copies of its layer image: $read" ;; esac
 [ "$placed" = 0 ] || case "$read" in *"placed builds 1, out of place 0"*) ;; *) fail "after the update, the build $from's cart placed did not read as one build: $read" ;; esac
 [ "$layer" = 0 ] || case "$read" in *"layer copies 0,"*) fail "after the update, $from's grip has no resized copies: $read" ;; esac
-failed="$(wp action-scheduler action list --group=creative-skateboard-builder --status=failed --per_page=-1 --format=count | tail -n 1)"
-case "$failed" in ''|*[!0-9]*) said_nothing "the plugin's failed jobs could not be counted: '$failed'" ;; esac
-if [ "$failed" != 0 ]; then
+failed=0
+for group in "${groups[@]}"; do
+	in_group="$(wp action-scheduler action list --group="$group" --status=failed --per_page=-1 --format=count | tail -n 1)"
+	case "$in_group" in ''|*[!0-9]*) said_nothing "the plugin's failed jobs in $group could not be counted: '$in_group'" ;; esac
+	[ "$in_group" = 0 ] && continue
+	failed=$((failed + in_group))
 	# Which, and why: each failed job's hook and arguments, and the log Action Scheduler kept of it.
-	wp_said action-scheduler action list --group=creative-skateboard-builder --status=failed --per_page=-1 --fields=id,hook,args >&2
-	for one in $(wp action-scheduler action list --group=creative-skateboard-builder --status=failed --per_page=-1 --field=id --format=ids | tail -n 1); do
+	wp_said action-scheduler action list --group="$group" --status=failed --per_page=-1 --fields=id,hook,args >&2
+	for one in $(wp action-scheduler action list --group="$group" --status=failed --per_page=-1 --field=id --format=ids | tail -n 1); do
 		wp_said action-scheduler action logs "$one" >&2
 	done
-	fail "after the update, $failed of the plugin's jobs failed"
-fi
+done
+[ "$failed" = 0 ] || fail "after the update, $failed of the plugin's jobs failed"
 after="$(counted_errors)"
 [ "$after" = "$before" ] || fail "the jobs after the update logged a PHP error naming the plugin or a database error on its tables ($before before, $after after)"
 noise

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Scene;
 
+use CreativeBranding\SkateboardBuilder\Domain\Rule\BoltLengthRule;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
@@ -163,6 +164,8 @@ final class SceneTest extends TestCase {
 				'wheelbase' => 361950,
 				'nose'      => 177800,
 				'tail'      => 165100,
+				// The outer nose hole, 234,950, and the nose, less half the length (COH-13, D-2295).
+				'middle'    => 6350,
 				'concave'   => 9525,
 				'kick'      => 180,
 				'thickness' => 11000,
@@ -457,8 +460,24 @@ final class SceneTest extends TestCase {
 			'a 1/8 in riser'
 		);
 		$bolts = self::part( $scene, 'bolts' );
-		self::assertSame( array( 505, 25400 ), array( $bolts['part'], $bolts['length'] ), 'a 1 in bolt' );
+		// The usual bolts over the usual riser, as the bolt length rule asks for (COH-A16, D-2336).
+		self::assertSame( array( 505, 28575 ), array( $bolts['part'], $bolts['length'] ), 'a 1 1/8 in bolt over the 1/8 in riser' );
 		self::assertSame( 606, $scene['grip'] );
+	}
+
+	/**
+	 * The 1.9.0 release audit's COH-A16 (D-2336): the bolts that give no length are the bolt length rule's usual bolts,
+	 * over the riser where there is one, not a 1 in of the scene's own.
+	 */
+	public function test_bolts_that_give_no_length_are_the_rules_usual_bolts_over_the_riser(): void {
+		$build = array(
+			SlotKey::DECK     => Parts::of( array( 'deck_width' => '8.25' ), 101 ),
+			SlotKey::HARDWARE => Parts::of( array(), 505 ),
+		);
+		$bare  = self::part( self::scene( Parts::picks( $build ) ), 'bolts' );
+		self::assertSame( 25400 * BoltLengthRule::USUAL / 10000, $bare['length'], 'no riser: the usual bolts' );
+		$raised = self::part( self::scene( Parts::picks( $build + array( SlotKey::RISERS => Parts::of( array( 'riser_thickness' => '0.25' ), 404 ) ) ) ), 'bolts' );
+		self::assertSame( 25400 * BoltLengthRule::USUAL / 10000 + 6350, $raised['length'], 'a 1/4 in riser: the usual bolts and a quarter' );
 	}
 
 	/**

@@ -44,19 +44,15 @@ final class QueueGroups {
 	 * @param string                 $group The group's slug.
 	 */
 	public static function clear( \ActionScheduler_Store $store, string $group ): void {
-		do {
-			$ids = $store->query_actions(
+		QueuePages::drain(
+			static fn() => $store->query_actions(
 				array(
 					'group'    => $group,
 					'status'   => '',
-					'per_page' => 500,
+					'per_page' => QueuePages::PAGE,
 				)
-			);
-			$ids = is_array( $ids ) ? $ids : array();
-			foreach ( $ids as $id ) {
-				$store->delete_action( is_scalar( $id ) ? (string) $id : '' );
-			}
-			$more = count( $ids ) === 500;
-		} while ( $more );
+			),
+			static fn( string $id ) => $store->delete_action( $id )
+		);
 	}
 }

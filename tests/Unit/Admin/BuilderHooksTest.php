@@ -68,4 +68,33 @@ final class BuilderHooksTest extends TestCase {
 		self::assertLessThan( 1200, strlen( $rules ), 'small, inline on three pages' );
 		self::assertDoesNotMatchRegularExpression( '/(?<![-\w])(left|right)\s*:|margin-(left|right)|padding-(left|right)/', $rules, 'logical properties, so a right-to-left page is mirrored' );
 	}
+
+	/**
+	 * TEST-1 (D-2140): the screen's three tabs, each an address on the Builder's page, the first with no tab named, and
+	 * the one shown marked.
+	 */
+	public function test_the_tabs_lead_to_the_builders_page_and_mark_the_one_shown(): void {
+		self::assertSame(
+			array(
+				array(
+					'label'   => 'Spec tables',
+					'url'     => 'https://shop.test/wp-admin/admin.php?page=cbuild',
+					'current' => false,
+				),
+				array(
+					'label'   => 'Import and export',
+					'url'     => 'https://shop.test/wp-admin/admin.php?page=cbuild&tab=import',
+					'current' => true,
+				),
+				array(
+					'label'   => 'Catalogue check',
+					'url'     => 'https://shop.test/wp-admin/admin.php?page=cbuild&tab=check',
+					'current' => false,
+				),
+			),
+			BuilderHooks::tabs( BuilderHooks::TAB_IMPORT )
+		);
+		self::assertSame( array( true, false, false ), array_column( BuilderHooks::tabs( '' ), 'current' ) );
+		self::assertSame( array( false, false, true ), array_column( BuilderHooks::tabs( 'check' ), 'current' ) );
+	}
 }

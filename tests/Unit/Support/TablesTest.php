@@ -41,6 +41,7 @@ final class TablesTest extends TestCase {
 		self::assertSame( 'wp_3_cbuild_specs', Tables::name( Tables::SPECS ) );
 		self::assertSame( 'wp_3_cbuild_specs', Tables::specs() );
 		self::assertSame( 'wp_3_cbuild_builds', Tables::builds() );
+		self::assertSame( 'wp_3_cbuild_parts', Tables::parts() );
 	}
 
 	public function test_the_prefix_follows_the_site(): void {

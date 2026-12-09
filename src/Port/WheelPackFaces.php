@@ -30,7 +30,9 @@ interface WheelPackFaces {
 	 * @since 1.8.0
 	 *
 	 * @param int $part The wheel part's product ID.
+	 * @param int $kit  From 1.9.0, the kit whose wheels slot must take each wheel the pack lists, as the 3D view names
+	 *                  its own (D-2193), or 0 for any: a listed wheel it no longer takes gives no face.
 	 * @return list<array{url: string, x: int, y: int, w: int, h: int, tread: string}>
 	 */
-	public function faces( int $part ): array;
+	public function faces( int $part, int $kit = 0 ): array;
 }

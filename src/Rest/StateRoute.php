@@ -150,7 +150,6 @@ final class StateRoute implements Hookable {
 	 */
 	public function register(): void {
 		add_action( 'rest_api_init', array( $this, 'routes' ) );
-		add_filter( 'rest_post_dispatch', array( $this, 'headers' ), 10, 3 );
 	}
 
 	/**
@@ -243,17 +242,8 @@ final class StateRoute implements Hookable {
 	 * @param Throwable $failure What failed.
 	 */
 	private function unavailable( int $kit, Throwable $failure ): WP_Error {
-		$this->logger?->__invoke()->hourly(
-			'route_' . md5( $failure::class ),
-			Logger::ERROR,
-			'The state route could not answer.',
-			array(
-				'kit'   => $kit,
-				'class' => $failure::class,
-				'code'  => $failure->getCode(),
-			)
-		);
-		return BuildArguments::unavailable();
+		// The one boundary every route of the plugin's answers through (COH-B4-17, D-2284).
+		return RouteGuard::failed( $this->logger?->__invoke(), 'route_', 'The state route could not answer.', $failure, array( 'kit' => $kit ) );
 	}
 
 	/**
@@ -266,29 +256,7 @@ final class StateRoute implements Hookable {
 		// The two options every answer reads that WordPress does not load with the rest: the plugin's settings, which
 		// the limit reads first, and the My account page's ID, which the review's Sign in links (D-1664). One query.
 		wp_prime_option_caches( array( Options::SETTINGS, 'woocommerce_myaccount_page_id' ) );
-		$limit  = ( $this->limit )();
-		$header = $limit->header();
-		// The connection's own address, which counts requests and is never kept (Service\RateLimit). The route's answers
-		// say no-store, so no cache stands between the address and the count.
-		// phpcs:ignore WordPressVIPMinimum.Variables.ServerVariables.UserControlledHeaders, WordPressVIPMinimum.Variables.RestrictedVariables.cache_constraints___SERVER__REMOTE_ADDR__ -- read as an address or not at all, and only to count.
-		$remote = filter_var( wp_unslash( $_SERVER['REMOTE_ADDR'] ?? '' ), FILTER_VALIDATE_IP );
-		$wait   = $limit->wait(
-			false === $remote ? '' : $remote,
-			'' === $header ? '' : sanitize_text_field( Cast::str( $request->get_header( $header ) ) )
-		);
-		if ( $wait > 0 ) {
-			$refusal = new WP_REST_Response(
-				array(
-					'code'    => 'cbuild_rate_limited',
-					'message' => BuildArguments::tooMany( $wait ),
-					'data'    => array( 'status' => 429 ),
-				),
-				429
-			);
-			$refusal->header( 'Retry-After', (string) $wait );
-			return $refusal;
-		}
-		return $this->answer( $request );
+		return LimitAnswer::past( ( $this->limit )(), $request ) ?? $this->answer( $request );
 	}
 
 	/**
@@ -405,9 +373,11 @@ final class StateRoute implements Hookable {
 	}
 
 	/**
-	 * Keep every answer of the route out of caches and out of search: stock and prices move.
+	 * Keep every answer of the route out of caches and out of search: stock and prices move. From 1.9.0 one filter does
+	 * it for every route of the plugin's, `PrivateAnswers::headers()`, and this is not hooked (COH-B4-5, D-2287).
 	 *
 	 * @since 0.4.0
+	 * @api 1.8.0's `StateRoute::register()` hooks it, so a request that began on 1.8.0 reaches it (D-1610).
 	 *
 	 * @param mixed $response The response.
 	 * @param mixed $server   The server.
@@ -415,11 +385,7 @@ final class StateRoute implements Hookable {
 	 * @return mixed
 	 */
 	public function headers( mixed $response, mixed $server, mixed $request ): mixed {
-		if ( $response instanceof WP_REST_Response && $request instanceof WP_REST_Request && 1 === preg_match( '#^/' . RestNamespace::NAME . '/kits/[^/]+/state$#', $request->get_route() ) ) {
-			$response->header( 'Cache-Control', 'no-store' );
-			$response->header( 'X-Robots-Tag', 'noindex' );
-		}
-		return $response;
+		return PrivateAnswers::headers( $response, $server, $request );
 	}
 
 	/**

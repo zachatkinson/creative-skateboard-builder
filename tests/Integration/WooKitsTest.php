@@ -274,7 +274,8 @@ final class WooKitsTest extends IntegrationTestCase {
 		$slots                        = KitDocuments::slots();
 		$slots['slots'][1]['sources'] = array( 'categories' => array( $trucks ) );
 		$kit                          = KitFactory::kit( 'Complete', array( Options::META_KIT_SLOTS => $slots ) )->get_id();
-		self::assertSame( array( $v139, $v149, $any ), $this->ids( $kit, 'trucks' ), 'each variation that is enabled and priced, and never the parent' );
+		// The 1.9.0 audit's ALL-E3 (D-2377): the one set to any size is no part, as the cart refuses it with no value.
+		self::assertSame( array( $v139, $v149 ), $this->ids( $kit, 'trucks' ), 'each variation that is enabled, priced and of a size, and never the parent' );
 
 		$slots['slots'][1]['sources']['attributes'] = array(
 			array(
@@ -283,11 +284,11 @@ final class WooKitsTest extends IntegrationTestCase {
 			),
 		);
 		$narrowed                                   = KitFactory::kit( 'Complete', array( Options::META_KIT_SLOTS => $slots ) )->get_id();
-		self::assertSame( array( $v149, $any ), $this->ids( $narrowed, 'trucks' ), 'the 149, and the one that is any size' );
+		self::assertSame( array( $v149 ), $this->ids( $narrowed, 'trucks' ), 'the 149; the one that is any size is no part (D-2377)' );
 
 		$slots['slots'][1]['sources'] = array( 'products' => array( $v139, $parent->get_id() ) );
 		$named                        = KitFactory::kit( 'Complete', array( Options::META_KIT_SLOTS => $slots ) )->get_id();
-		self::assertSame( array( $v139, $v149, $any ), $this->ids( $named, 'trucks' ), 'a variation named, and a parent named for all of its own' );
+		self::assertSame( array( $v139, $v149 ), $this->ids( $named, 'trucks' ), 'a variation named, and a parent named for all of its own that are parts' );
 
 		// C-65 (D-1341): which slots take a variation is the parts' own rule, and the values asked for are read once a
 		// request, however often a product's slots are asked.
@@ -487,5 +488,34 @@ final class WooKitsTest extends IntegrationTestCase {
 		self::assertContains( CatalogueCheck::PRESET . ':trucks:999999:part_not_in_slot', $found );
 		self::assertNotContains( CatalogueCheck::SLOT_EMPTY . ':deck:0:', $found );
 		self::assertNotContains( CatalogueCheck::PRESET . ':deck:' . $deck . ':part_not_in_slot', $found, 'the preset\'s deck is the slot\'s' );
+	}
+
+	// The 1.9.0 audit's ALL-E4: the parts upkeep's refill warms 200 parts a batch, and each one's parent was read a post
+	// at a time; the posts are read together first.
+	public function test_warming_reads_the_parts_posts_together_not_one_a_part(): void {
+		global $wpdb;
+		$ids = array();
+		for ( $n = 1; $n <= 12; $n++ ) {
+			$product = new \WC_Product_Simple();
+			$product->set_name( 'Part ' . $n );
+			$ids[] = $product->save();
+		}
+		foreach ( $ids as $id ) {
+			clean_post_cache( $id );
+		}
+		$one = 0;
+		$spy = static function ( string $sql ) use ( &$one, $wpdb ): string {
+			if ( str_starts_with( $sql, "SELECT * FROM {$wpdb->posts} WHERE ID = " ) ) {
+				++$one;
+			}
+			return $sql;
+		};
+		add_filter( 'query', $spy );
+		try {
+			$this->service( Kits::class )->warm( ...$ids );
+		} finally {
+			remove_filter( 'query', $spy );
+		}
+		self::assertSame( 0, $one, 'no post read alone' );
 	}
 }

@@ -286,7 +286,8 @@ final class Options {
 	public const JOB_PRUNE_PICTURES = 'cbuild_prune_pictures';
 
 	/**
-	 * The plugin's folder in the uploads folder: the layers' renditions and the composed pictures. Uninstall removes it.
+	 * The plugin's folder in the uploads folder: the layers' renditions, the composed pictures and, from 1.9.0,
+	 * shoppers' graphics in its `graphics/` folder. Uninstall removes it.
 	 *
 	 * @since 0.7.0
 	 */
@@ -329,7 +330,7 @@ final class Options {
 	 * @return string[]
 	 */
 	public static function names(): array {
-		return array( self::DB_VERSION, self::MIGRATIONS, self::MIGRATION_LOCK, self::SETTINGS, self::REINDEX, self::REINDEX_OWED, self::IMPORT, self::IMPORT_ROWS, self::ENDPOINTS, self::CHECK_RUN, self::CHECK_FRESH, StoredNames::PICTURE_FAILED, StoredNames::PICTURE_BYTES );
+		return array( self::DB_VERSION, self::MIGRATIONS, self::MIGRATION_LOCK, self::SETTINGS, self::REINDEX, self::REINDEX_OWED, self::IMPORT, self::IMPORT_ROWS, self::ENDPOINTS, self::CHECK_RUN, self::CHECK_FRESH, StoredNames::PICTURE_FAILED, StoredNames::PICTURE_BYTES, MyBuildsAddress::OPTION );
 	}
 
 	/**
@@ -363,7 +364,7 @@ final class Options {
 	 * @return string[]
 	 */
 	public static function metaKeys(): array {
-		return array( self::META_SPECS, self::META_SPEC_TABLE, self::META_LAYER, self::META_NOT_OFFERED, self::META_RANK, self::META_TABLE_ROWS, self::META_TABLE_SEED, PackMeta::KEY, ...self::kitDocuments() );
+		return array( self::META_SPECS, self::META_SPEC_TABLE, self::META_LAYER, self::META_NOT_OFFERED, self::META_RANK, self::META_TABLE_ROWS, self::META_TABLE_SEED, PackMeta::KEY, GraphicKeys::META, GraphicKeys::DECK, ...self::kitDocuments() );
 	}
 
 	/**
@@ -439,18 +440,19 @@ final class Options {
 	 * @return list<string>
 	 */
 	public static function postTypes(): array {
-		return array( self::POST_TYPE_SPEC_TABLE );
+		return array( self::POST_TYPE_SPEC_TABLE, GraphicKeys::POST_TYPE );
 	}
 
 	/**
 	 * Every settings key (docs/SETTINGS.md).
 	 *
 	 * @since 0.1.0
+	 * @since 1.9.0 The graphics' seven (D-2112).
 	 * @api tools/api-surface.php:275 calls it by name for the API snapshot.
 	 *
 	 * @return string[]
 	 */
 	public static function settingsKeys(): array {
-		return array( self::SETTING_ATTRIBUTE_MAPPING, self::SETTING_SOURCE_ORDER, self::SETTING_BUILD_DISCOUNT, self::SETTING_FIXED_COUPONS, self::SETTING_RATE_LIMIT, self::SETTING_PROXY_HEADER, self::SETTING_KIT_DEFAULTS, self::SETTING_RECOMMENDED_ORDER );
+		return array( self::SETTING_ATTRIBUTE_MAPPING, self::SETTING_SOURCE_ORDER, self::SETTING_BUILD_DISCOUNT, self::SETTING_FIXED_COUPONS, self::SETTING_RATE_LIMIT, self::SETTING_PROXY_HEADER, self::SETTING_KIT_DEFAULTS, self::SETTING_RECOMMENDED_ORDER, ...GraphicKeys::SETTINGS );
 	}
 }

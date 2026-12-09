@@ -22,6 +22,8 @@ parameters:
     dynamicConstantNames:
         - CBUILD_PATH
         - CBUILD_URL
+        # Whether GD is PHP's bundled one differs between hosts, and CI's PHP from this Mac's (D-2176).
+        - GD_BUNDLED
     scanFiles:
         - vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php
         - vendor/php-stubs/woocommerce-stubs/woocommerce-packages-stubs.php
@@ -125,6 +127,9 @@ parameters:
         -
             function: 'readfile()'
             message: 'takes a URL as readily as a path; the one outbound request is the update manifest'
+            # The graphics' folder streams its own file, by a name it checked is in the folder (D-2235).
+            allowIn:
+                - src/Adapter/GraphicFolder.php
         -
             function: 'file()'
             message: 'takes a URL as readily as a path; the one outbound request is the update manifest'
@@ -238,12 +243,36 @@ parameters:
         -
             function: 'get_post_meta()'
             message: 'products and orders only through WooCommerce CRUD'
-            # A spec table is a post of the plugin's own type, neither a product nor an order (D-072).
+            # A spec table and a shopper's graphic are posts of the plugin's own types, neither a product nor an order
+            # (D-072, D-2101).
             allowIn:
                 - src/Adapter/PostSpecTables.php
+                - src/Adapter/PostGraphics.php
         -
-            function: 'update_post_meta()'
+            function:
+                - 'update_post_meta()'
+                - 'add_post_meta()'
+                - 'delete_post_meta()'
+                - 'get_post_custom()'
+                - 'get_post_custom_keys()'
+                - 'get_post_custom_values()'
             message: 'products and orders only through WooCommerce CRUD'
+        # The same writes and reads by the meta type's name (the 1.9.0 audit's ALL-H4-7, D-2439); a user's or a term's
+        # stay open, as ErasedTimes clears a user meta key.
+        -
+            function:
+                - 'get_metadata()'
+                - 'get_metadata_raw()'
+                - 'update_metadata()'
+                - 'add_metadata()'
+                - 'delete_metadata()'
+                - 'metadata_exists()'
+            message: 'products and orders only through WooCommerce CRUD'
+            allowExceptCaseInsensitiveParams:
+                -
+                    position: 1
+                    name: 'meta_type'
+                    value: 'post'
         -
             function: 'wp_schedule_event()'
             message: 'background work through Action Scheduler'

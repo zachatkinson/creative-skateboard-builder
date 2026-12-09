@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Check;
 
-use CreativeBranding\SkateboardBuilder\Domain\Kit\PostId;
 use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -50,29 +49,11 @@ final class Offer {
 	 *                                         next press.
 	 */
 	public function picked( mixed $sent ): array {
-		$picked = self::ids( $sent );
+		$picked = PickedParts::of( $sent, self::LIMIT );
 		return array(
-			'offered' => count( $this->kept->offer( ...self::mayEdit( array_slice( $picked, 0, self::LIMIT ) ) ) ),
-			'left'    => max( 0, count( $picked ) - self::LIMIT ),
+			'offered' => count( $this->kept->offer( ...self::mayEdit( $picked['ids'] ) ) ),
+			'left'    => $picked['left'],
 		);
-	}
-
-	/**
-	 * The parts posted: whole numbers above zero, each once, and nothing after the last digit (the 1.6.0 audit's
-	 * S2-14: `"12\n"` is no part).
-	 *
-	 * @param mixed $sent What the form posted.
-	 * @return list<int>
-	 */
-	private static function ids( mixed $sent ): array {
-		$ids = array();
-		foreach ( is_array( $sent ) ? $sent : array() as $one ) {
-			$id = PostId::of( $one );
-			if ( $id > 0 ) {
-				$ids[ $id ] = $id;
-			}
-		}
-		return array_values( $ids );
 	}
 
 	/**
@@ -93,7 +74,7 @@ final class Offer {
 				$ids,
 				static function ( int $id ): bool {
 					$product = wc_get_product( $id );
-					return $product instanceof \WC_Product && current_user_can( 'edit_post', Owners::of( $product ) );
+					return $product instanceof \WC_Product && PartEditing::allowed( $product );
 				}
 			)
 		);

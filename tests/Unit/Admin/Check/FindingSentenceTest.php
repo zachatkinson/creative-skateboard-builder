@@ -33,6 +33,7 @@ final class FindingSentenceTest extends TestCase {
 	 */
 	public static function findings(): array {
 		$finding = static fn( string $code, string $slot = '', string $spec = '', array $values = array() ): CheckFinding => new CheckFinding( $code, 12, 3, $slot, $spec, $values );
+		$face    = static fn( string $why ): CheckFinding => new CheckFinding( 'wheel_face_refused', 12, 3, 'wheels', values: array( 'why' => $why ) );
 		return array(
 			'two sources disagree'                   => array(
 				$finding(
@@ -65,6 +66,14 @@ final class FindingSentenceTest extends TestCase {
 					)
 				),
 				'concave: two sources disagree. The part\'s own field says deep, which is used. The part\'s own field says mellow. Correct the one that is wrong, or clear it.',
+			),
+			'a variation that takes any value'       => array(
+				$finding( 'variation_takes_any', '', '', array( 'attributes' => "Size\nColour" ) ),
+				'Size and Colour are set to Any on its product\'s Variations tab, and the cart needs a value of its own, so no kit offers it. Choose its values there to offer it.',
+			),
+			'one attribute that takes any value'     => array(
+				$finding( 'variation_takes_any', '', '', array( 'attributes' => 'Size' ) ),
+				'Size is set to Any on its product\'s Variations tab, and the cart needs a value of its own, so no kit offers it. Choose its value there to offer it.',
 			),
 			'a chart that is gone'                   => array(
 				$finding( 'value_unread', '', '', array( 'reason' => 'table_missing' ) ),
@@ -220,8 +229,18 @@ final class FindingSentenceTest extends TestCase {
 			),
 			'a pack with plain faces'                => array(
 				$finding( 'pack_faces_fall_back' ),
-				'The 3D view finds no face for each wheel in the wheels it lists, its gallery or its own photo, so it draws the pack\'s wheels with plain faces. List published wheels with face-on photos on its Part specs, or tick Mixed pack and add four photos to its gallery, one of each wheel.',
+				// #261 (D-2174): the product photo the 3D view splits is named too, and that it needs Mixed pack ticked.
+				'The 3D view finds no face for each wheel in the wheels it lists, its gallery or its own photo, so it draws the pack\'s wheels with plain faces. List published wheels with face-on photos on its Part specs. Or tick Mixed pack, then add four photos to its gallery, one of each wheel, or give it a product photo of all four, face-on, in a square or a row.',
 			),
+			// #266 (D-2197): why the 3D view reads no face from a wheel's photo, and what photo it reads one from.
+			'a wheel photo not square'               => array( $face( 'not_square' ), 'Its photo is not square, so the 3D view draws the wheel with a plain face. Give it a square photo of the wheel, face-on, on white or a clear background.' ),
+			'a wheel photo on a ground'              => array( $face( 'no_plain_background' ), 'Its photo\'s corners are not white or clear, so the 3D view draws the wheel with a plain face. Give it a photo of the wheel on white or a clear background.' ),
+			'a wheel photo with no wheel found'      => array( $face( 'too_small' ), 'The 3D view finds no wheel filling half of its photo, so it draws the wheel with a plain face. Crop the photo close round the wheel. For a white wheel, use a photo on a clear background.' ),
+			'a wheel photo at an angle'              => array( $face( 'not_face_on' ), 'The wheel in its photo is seen at an angle, so the 3D view draws it with a plain face. Give it a photo taken straight at the wheel\'s face.' ),
+			'a wheel photo off centre'               => array( $face( 'not_centred' ), 'The wheel is off centre in its photo, so the 3D view draws it with a plain face. Crop the photo with the wheel in its middle.' ),
+			'a wheel photo of a set'                 => array( $face( 'not_one_wheel' ), 'Its photo shows more than one wheel, or something that is not round, so the 3D view draws the wheel with a plain face. Give it a photo of one wheel, face-on.' ),
+			'a wheel photo whose file is not read'   => array( $face( 'missing' ), 'The 3D view could not read its photo\'s file, so it draws the wheel with a plain face. Upload the photo again, no larger than 4,096 by 4,096 pixels.' ),
+			'a wheel photo, with no reason'          => array( new CheckFinding( 'wheel_face_refused', 10, 7, 'wheels' ), 'The 3D view could not read its photo\'s file, so it draws the wheel with a plain face. Upload the photo again, no larger than 4,096 by 4,096 pixels.' ),
 			'a code with no sentence'                => array( $finding( 'something_new', 'decks', 'deck_width' ), 'something_new' ),
 		);
 	}

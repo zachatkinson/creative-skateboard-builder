@@ -59,6 +59,12 @@ const SCREENS = Object.fromEntries(
 
 /** The chunks with a gzip budget of their own, by path. */
 const THREE = join( 'build', 'builder', 'three.js' );
+
+/**
+ * From 1.9.0 the editor of the shopper's own graphic, build/builder/graphic.js, which the builder loads at the editor's
+ * first use, has a line of its own (Module A, A2, D-2157): 5 kB compressed with Brotli at quality 11.
+ */
+const EDITOR = join( 'build', 'builder', 'graphic.js' );
 const CHUNKS = { [ THREE ]: 200 * 1024 };
 
 /** AR's chunk, measured with the 3D chunk rather than alone (D-908). */
@@ -113,7 +119,10 @@ for ( const file of files ) {
 		continue;
 	}
 	const size = brotli;
-	const budget = SCREENS[ file ] ?? BUDGETS[ extname( file ) ];
+	const budget =
+		EDITOR === file
+			? 5 * 1024
+			: ( SCREENS[ file ] ?? BUDGETS[ extname( file ) ] );
 	const ok = size <= budget;
 	failed ||= ! ok;
 	console.log(

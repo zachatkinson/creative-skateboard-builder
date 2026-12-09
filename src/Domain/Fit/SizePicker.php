@@ -120,7 +120,7 @@ final readonly class SizePicker {
 	private function target( Kit $kit, string $slot, Picks $build, ?Measure $wanted ): ?Measure {
 		$riser = $build->part( SlotKey::RISERS )?->specs->measure( SpecKey::RiserThickness );
 		return match ( $slot ) {
-			SlotKey::TRUCKS   => $build->part( SlotKey::DECK )?->specs->measure( SpecKey::DeckWidth ),
+			SlotKey::TRUCKS   => SizeTarget::of( SlotKey::TRUCKS, $build ),
 			SlotKey::RISERS   => Asking::size( $this->asking->findings( $kit, $slot, $build ) )[0] ?? null,
 			SlotKey::HARDWARE => BoltLengths::usual( $riser ),
 			SlotKey::GRIP     => null,

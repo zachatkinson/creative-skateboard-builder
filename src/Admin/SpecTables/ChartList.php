@@ -46,7 +46,8 @@ final class ChartList {
 	public function charts(): array {
 		$charts = array();
 		foreach ( $this->tables as $id => $chart ) {
-			$days = array_filter( array_map( static fn( TableRow $row ): string => $row->readOn, $chart['table']->rows ), static fn( string $day ): bool => '' !== $day );
+			// A row read on no day says "", which sorts after every day, so the first is the last day any row was read.
+			$days = array_map( static fn( TableRow $row ): string => $row->readOn, $chart['table']->rows );
 			rsort( $days );
 			$charts[] = array(
 				'id'       => $id,
@@ -56,14 +57,8 @@ final class ChartList {
 				'read_on'  => $days[0] ?? '',
 				// The page with no script says the day as the site writes dates (the 1.6.0 audit's S6-24).
 				'read'     => self::day( $days[0] ?? '' ),
-				'url'      => add_query_arg( array( 'table' => $id ), $this->page ),
-				'delete'   => add_query_arg(
-					array(
-						'table'  => $id,
-						'delete' => 1,
-					),
-					$this->page
-				),
+				'url'      => add_query_arg( ChartAddress::of( $id ), $this->page ),
+				'delete'   => add_query_arg( ChartAddress::deleting( $id ), $this->page ),
 				/* translators: %s: a truck maker's name, such as Independent. */
 				'question' => sprintf( __( 'Delete the chart %s?', 'creative-skateboard-builder' ), $chart['name'] ),
 				'lose'     => null === $this->parts ? '' : self::losing( $this->parts[ $id ] ?? 0 ),

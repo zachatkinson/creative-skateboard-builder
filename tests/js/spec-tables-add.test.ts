@@ -167,6 +167,25 @@ describe( 'Add chart', () => {
 		expect( send ).toHaveBeenCalledTimes( 1 );
 	} );
 
+	// COH-C-8 (the 1.9.0 release audit; D-2360): Add chart writes the server's controls as every kit writes them,
+	// inputs.ts write(): one the server drew turned off is turned on so it is sent, and a change is fired (D-620).
+	it( 'writes as the kit writes: a control turned off is turned on, and its change fired', () => {
+		page();
+		const adding = addingOf()!;
+		const name = document.getElementById(
+			'cbuild-name'
+		) as HTMLInputElement;
+		name.disabled = true;
+		const changed = vi.fn();
+		adding.form.addEventListener( 'change', changed );
+		add( adding, { name: 'Thunder' }, vi.fn() );
+		expect( [
+			name.disabled,
+			name.value,
+			changed.mock.calls.length,
+		] ).toEqual( [ false, 'Thunder', 1 ] );
+	} );
+
 	it( "sends the form as the browser's own submit does, with its button", () => {
 		page();
 		const adding = addingOf()!;

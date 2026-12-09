@@ -39,9 +39,12 @@ final class InlineStyles {
 	public const SCROLL = 'admin-scroll.css';
 
 	/**
-	 * The Catalogue check's run.
+	 * The Catalogue check's run, whose markup 1.7.0's one table of findings left: no rule of it styles anything the
+	 * screen prints, so the screen adds it no longer (COH-D-17, D-2361).
 	 *
 	 * @since 1.7.0
+	 * @api For a request that began on 1.8.0, whose `CheckScreen` adds it (D-1351). It stays while a release a shop
+	 *      updates from reads it.
 	 */
 	public const CHECK = 'admin-check.css';
 

@@ -9,6 +9,7 @@ import { NAME } from '../../assets/src/builder/name';
 import { SETTLE } from '../../assets/src/builder/say';
 import { INTENT } from '../../assets/src/builder/card-actions';
 import { reset } from '../../assets/src/builder/reset';
+import { reveal } from '../../assets/src/builder/clearance';
 import '../../assets/src/builder/view';
 import { HOLD, SLOW, WAIT } from '../../assets/src/builder/navigate';
 
@@ -18,7 +19,6 @@ interface Actions {
 	copy: () => Promise< void >;
 	under: () => void;
 	over: () => void;
-	reveal: ( event: FocusEvent ) => void;
 	pick: ( event: Event ) => void;
 	search: ( event: Event ) => void;
 	narrow: ( event: Event ) => void;
@@ -42,6 +42,7 @@ interface Defined {
 		folded: boolean;
 		live: boolean;
 		limited: string;
+		graphicSaid: string;
 		drawing: boolean;
 		missing: string;
 		readonly dimmed: boolean;
@@ -182,11 +183,21 @@ describe( 'the store', () => {
 				String( all[ name ] )
 			)
 		);
-		expect( reads.sort() ).toEqual( [ 'add', 'follow', 'submit' ] );
+		expect( reads.sort() ).toEqual( [
+			'add',
+			'follow',
+			'graphicKey',
+			'graphicRemove',
+			'graphicUpload',
+			'submit',
+		] );
 		expect( reads.map( ( name ) => [ name, all[ name ]?.sync ] ) ).toEqual(
 			[
 				[ 'add', true ],
 				[ 'follow', true ],
+				[ 'graphicKey', true ],
+				[ 'graphicRemove', true ],
+				[ 'graphicUpload', true ],
 				[ 'submit', true ],
 			]
 		);
@@ -1841,6 +1852,38 @@ describe( 'the store', () => {
 		expect( div.hasAttribute( 'data-picked' ), 'a new step' ).toBe( false );
 	} );
 
+	// The settled card is no animated element once it has settled: Chromium restyles an element whose CSS animation
+	// still matches each time the cards are restyled, at each press's focus and pick, though it has ended (#268, D-2472).
+	it( 'lets the mark go once the picked card has settled, or its settle is cancelled, and not for any other animation', () => {
+		const { radio } = form();
+		const div = wrapped();
+		setElement( div );
+		(
+			defined.definition as { callbacks: { init: () => void } }
+		 ).callbacks.init();
+		const ended = ( type: string, animationName: string ): void => {
+			radio.dispatchEvent(
+				Object.assign( new Event( type, { bubbles: true } ), {
+					animationName,
+				} )
+			);
+		};
+		actions.pick( { target: radio } as unknown as Event );
+		ended( 'animationend', 'cbuild-arrive' );
+		expect(
+			div.hasAttribute( 'data-picked' ),
+			'another animation keeps it'
+		).toBe( true );
+		ended( 'animationend', 'cbuild-settle' );
+		expect( div.hasAttribute( 'data-picked' ), 'settled' ).toBe( false );
+		actions.pick( { target: radio } as unknown as Event );
+		expect( div.hasAttribute( 'data-picked' ), 'the next pick' ).toBe(
+			true
+		);
+		ended( 'animationcancel', 'cbuild-settle' );
+		expect( div.hasAttribute( 'data-picked' ), 'cancelled' ).toBe( false );
+	} );
+
 	it( 'says the build and its total after a pick, and leaves focus and the title alone', async () => {
 		const { radio } = form();
 		document.body.insertAdjacentHTML(
@@ -2117,6 +2160,23 @@ describe( 'the store', () => {
 		expect( state.limited ).toBe( '' );
 	} );
 
+	// The 1.9.0 audit's D-6 (D-2267): the editor's polite words go once a view comes where it is not shown, so a deck
+	// that takes no graphic is not left with the last placement's resolution.
+	it( "forgets the graphic editor's words once a view comes where the editor is not shown", async () => {
+		state.graphicSaid = '206 DPI at print size. It may print soft.';
+		reply = () =>
+			answer( { ...NEXT, graphic: { shown: true } } as typeof NEXT );
+		actions.back();
+		await settle();
+		expect( state.graphicSaid ).toBe(
+			'206 DPI at print size. It may print soft.'
+		);
+		reply = () => answer( NEXT );
+		actions.back();
+		await settle();
+		expect( state.graphicSaid ).toBe( '' );
+	} );
+
 	// D-364: past the store's limit the request is given up, and the step says so in the page's words, as past the rate limit.
 	it( "says the page's words when the route has not answered in time, and keeps the view", async () => {
 		setConfig( NAME, {
@@ -2150,6 +2210,32 @@ describe( 'the store', () => {
 		await vi.advanceTimersByTimeAsync( 10000 );
 		await settle();
 		expect( state.limited ).toBe( '' );
+	} );
+
+	it( "sends a signed-in shopper's REST nonce with each move, so the route reads them as themselves (D-2158)", async () => {
+		const inits: ( RequestInit | undefined )[] = [];
+		vi.stubGlobal( 'fetch', ( input: string, init?: RequestInit ) => {
+			fetched.push( new URL( input ) );
+			inits.push( init );
+			return Promise.resolve().then( reply );
+		} );
+		setConfig( NAME, { endpoint: ENDPOINT, rest: 'r3st' } );
+		document.body.innerHTML =
+			'<a href="/?cbuild%5Bstep%5D=trucks">Next</a>';
+		setElement( document.querySelector( 'a' ) );
+		await move();
+		expect( inits[ 0 ]?.headers ).toEqual( {
+			Accept: 'application/json',
+			'X-WP-Nonce': 'r3st',
+		} );
+		// A visitor's page, cached before 1.9.0 or not, sends none.
+		reset();
+		setConfig( NAME, { endpoint: ENDPOINT } );
+		setElement( document.querySelector( 'a' ) );
+		await move();
+		expect( inits.at( -1 )?.headers ).toEqual( {
+			Accept: 'application/json',
+		} );
 	} );
 
 	it( 'says the step alone in the title when the page gave no title, and moves no focus with no builder found', async () => {
@@ -2677,21 +2763,21 @@ describe( 'keeping focus clear of the phone bar', () => {
 
 	it( 'brings a control the bar covers into view above it', () => {
 		const { below, scrolled } = page( 632 );
-		actions.reveal( { target: below } as unknown as FocusEvent );
+		reveal( { target: below } as unknown as FocusEvent );
 		expect( scrolled ).toEqual( [ '{"block":"nearest"}' ] );
 	} );
 
 	it( 'leaves a control the bar does not cover, the bar itself, and a page with no bar alone', () => {
 		let { below, scrolled } = page( 650 );
-		actions.reveal( { target: below } as unknown as FocusEvent );
+		reveal( { target: below } as unknown as FocusEvent );
 		expect( scrolled ).toEqual( [] );
 		( { below, scrolled } = page( -1 ) );
-		actions.reveal( { target: below } as unknown as FocusEvent );
+		reveal( { target: below } as unknown as FocusEvent );
 		// The bar is not shown at this width.
 		expect( scrolled ).toEqual( [] );
 		const inBar = document.querySelector( '.in-bar' )!;
-		actions.reveal( { target: inBar } as unknown as FocusEvent );
-		actions.reveal( { target: document } as unknown as FocusEvent );
+		reveal( { target: inBar } as unknown as FocusEvent );
+		reveal( { target: document } as unknown as FocusEvent );
 		expect( scrolled ).toEqual( [] );
 	} );
 
@@ -2792,7 +2878,7 @@ describe( 'keeping focus clear of the phone bar', () => {
 			bar.prepend( line );
 			line.getBoundingClientRect = () =>
 				( { top: 610, bottom: 642, height: 32 } ) as DOMRect;
-			actions.reveal( { target: below } as unknown as FocusEvent );
+			reveal( { target: below } as unknown as FocusEvent );
 			expect( scrolled, `${ said }` ).toEqual( [
 				'{"block":"nearest"}',
 			] );
@@ -2803,14 +2889,14 @@ describe( 'keeping focus clear of the phone bar', () => {
 			// Hidden, a line has no box at all.
 			empty.getBoundingClientRect = () =>
 				( { top: 0, bottom: 0, height: 0 } ) as DOMRect;
-			actions.reveal( { target: below } as unknown as FocusEvent );
+			reveal( { target: below } as unknown as FocusEvent );
 			expect( scrolled, `${ said }, empty` ).toEqual( [] );
 		}
 	} );
 
 	it( "leaves a control whose foot meets the bar's top alone", () => {
 		const { below, scrolled } = page( 644 );
-		actions.reveal( { target: below } as unknown as FocusEvent );
+		reveal( { target: below } as unknown as FocusEvent );
 		expect( scrolled ).toEqual( [] );
 	} );
 
@@ -2818,7 +2904,7 @@ describe( 'keeping focus clear of the phone bar', () => {
 		const { below, scrolled } = page( 632 );
 		reset();
 		expect( () =>
-			actions.reveal( { target: below } as unknown as FocusEvent )
+			reveal( { target: below } as unknown as FocusEvent )
 		).not.toThrow();
 		expect( scrolled ).toEqual( [] );
 	} );
@@ -3004,16 +3090,16 @@ describe( 'keeping focus clear of the stage that sticks on top', () => {
 
 	it( 'brings a control the stuck stage covers into view below it', () => {
 		const { under, scrolled } = page( 'sticky' );
-		actions.reveal( { target: under } as unknown as FocusEvent );
+		reveal( { target: under } as unknown as FocusEvent );
 		expect( scrolled ).toEqual( [ '{"block":"nearest"}' ] );
 	} );
 
 	it( 'leaves a control in the stage, and one under a stage that scrolls with the page, alone', () => {
 		let { under, inside, scrolled } = page( 'sticky' );
-		actions.reveal( { target: inside } as unknown as FocusEvent );
+		reveal( { target: inside } as unknown as FocusEvent );
 		expect( scrolled ).toEqual( [] );
 		( { under, inside, scrolled } = page( 'static' ) );
-		actions.reveal( { target: under } as unknown as FocusEvent );
+		reveal( { target: under } as unknown as FocusEvent );
 		expect( scrolled ).toEqual( [] );
 	} );
 
@@ -3021,7 +3107,7 @@ describe( 'keeping focus clear of the stage that sticks on top', () => {
 		const { under, scrolled } = page( 'sticky' );
 		under.getBoundingClientRect = () =>
 			( { top: 300, bottom: 344 } ) as DOMRect;
-		actions.reveal( { target: under } as unknown as FocusEvent );
+		reveal( { target: under } as unknown as FocusEvent );
 		expect( scrolled ).toEqual( [] );
 	} );
 } );
@@ -4515,9 +4601,24 @@ describe( 'what a press foretells', () => {
 			( state.view as { presets: { shown: boolean } } ).presets.shown
 		).toBe( false );
 		expect( step.hasLead ).toBe( false );
+		// No card has swaps, and as a deck is never swapped none keeps a line for them (#228, D-2213).
 		expect( step.options ).toEqual( [
-			{ value: '11', hasDelta: true, recommended: false, checked: false },
-			{ value: '12', hasDelta: true, recommended: false, checked: true },
+			{
+				value: '11',
+				hasDelta: true,
+				recommended: false,
+				checked: false,
+				hasSwaps: false,
+				swapsHeld: false,
+			},
+			{
+				value: '12',
+				hasDelta: true,
+				recommended: false,
+				checked: true,
+				hasSwaps: false,
+				swapsHeld: false,
+			},
 			null,
 		] );
 		expect( root.hasAttribute( 'data-picked' ) ).toBe( true );
@@ -4593,6 +4694,78 @@ describe( 'what a press foretells', () => {
 		},
 	};
 
+	// #228 (D-2213): an answer past the 500 ms CLS leaves out after the press moved the cards under the picked one by its
+	// swaps' line, and the page under the builder where it moved on to the next step.
+	it( 'keeps the picked card’s swaps line, and the step’s height where a pick’s answer moves on, until the next press', async () => {
+		const { root, sheet, radio } = builder();
+		sheet.getBoundingClientRect = () => ( { height: 300 } ) as DOMRect;
+		const cards = ( swaps: boolean ) => ( {
+			...START,
+			step: {
+				slot: 'wheels',
+				options: [
+					{ value: '11', hasSwaps: swaps },
+					{ value: '12', hasSwaps: false },
+				],
+			},
+		} );
+		const options = () =>
+			(
+				state.view.step as {
+					options: { hasSwaps?: boolean; swapsHeld?: boolean }[];
+				}
+			 ).options.map( ( { hasSwaps, swapsHeld } ) => [
+				hasSwaps,
+				swapsHeld,
+			] );
+		state.view = cards( true );
+		radio.checked = true;
+		reply = () => answer( cards( false ) );
+		actions.pick( { target: radio } as unknown as Event );
+		expect( options(), 'at the press' ).toEqual( [
+			[ false, false ],
+			[ false, true ],
+		] );
+		vi.advanceTimersByTime( WAIT );
+		await settle();
+		expect( options(), 'its answer, with no swaps' ).toEqual( [
+			[ false, undefined ],
+			[ false, true ],
+		] );
+		expect( sheet.style.minBlockSize, 'the same step' ).toBe( '' );
+		// Not at the pointer's press: the page would move under it, and its click land elsewhere (#228, D-2213).
+		root.dispatchEvent( new Event( 'pointerdown' ) );
+		expect( options(), 'a pointer pressed' ).toEqual( [
+			[ false, undefined ],
+			[ false, true ],
+		] );
+		root.dispatchEvent( new MouseEvent( 'click' ) );
+		expect( options(), 'the next press' ).toEqual( [
+			[ false, undefined ],
+			[ false, false ],
+		] );
+
+		reply = () => answer( NEXT );
+		actions.pick( { target: radio } as unknown as Event );
+		vi.advanceTimersByTime( WAIT );
+		await settle();
+		expect( state.view ).toEqual( NEXT );
+		expect( sheet.style.minBlockSize ).toBe( '300px' );
+		root.dispatchEvent( new KeyboardEvent( 'keydown' ) );
+		expect( sheet.style.minBlockSize ).toBe( '' );
+
+		// A move that is no pick's keeps no height.
+		state.view = cards( false );
+		reply = () => answer( NEXT );
+		actions.submit(
+			new SubmitEvent( 'submit', { cancelable: true } ) as never
+		);
+		vi.advanceTimersByTime( WAIT );
+		await settle();
+		expect( state.view, 'Next’s answer shown' ).toEqual( NEXT );
+		expect( sheet.style.minBlockSize ).toBe( '' );
+	} );
+
 	it( 'asks ahead for the lit Next once a pick’s answer is shown, and shows its answer at the press of Next', async () => {
 		const { radio, next } = builder();
 		radio.checked = true;
@@ -4618,6 +4791,45 @@ describe( 'what a press foretells', () => {
 		await settle();
 		expect( fetched, 'nothing asked again' ).toHaveLength( 2 );
 		expect( state.view.url ).toBe( READY.url );
+	} );
+
+	// #228 (D-2213): Next's answer asked ahead was shown with the pick's mark still on it, so the step kept the pick's
+	// step's height; the next press gave it back, the page shrank under the pointer, and the press missed its card.
+	it( 'keeps no step height for Next’s answer asked ahead once a pick’s answer is shown', async () => {
+		const { sheet, radio, next } = builder();
+		sheet.getBoundingClientRect = () => ( { height: 300 } ) as DOMRect;
+		radio.checked = true;
+		reply = () => answer( READY );
+		actions.pick( { target: radio } as unknown as Event );
+		vi.advanceTimersByTime( WAIT );
+		await settle();
+		expect( state.view ).toEqual( READY );
+		reply = () => answer( NEXT );
+		vi.advanceTimersToNextFrame();
+		await settle();
+		expect( fetched, 'Next asked ahead' ).toHaveLength( 2 );
+		actions.submit(
+			new SubmitEvent( 'submit', { submitter: next, cancelable: true } )
+		);
+		await settle();
+		expect( fetched, 'nothing asked again' ).toHaveLength( 2 );
+		expect( state.view, 'Next’s answer shown' ).toEqual( NEXT );
+		expect( sheet.style.minBlockSize ).toBe( '' );
+	} );
+
+	it( 'keeps no step height for Next pressed while a pick still waits for its answer', async () => {
+		const { sheet, radio, next } = builder();
+		sheet.getBoundingClientRect = () => ( { height: 300 } ) as DOMRect;
+		radio.checked = true;
+		reply = () => answer( NEXT );
+		actions.pick( { target: radio } as unknown as Event );
+		actions.submit(
+			new SubmitEvent( 'submit', { submitter: next, cancelable: true } )
+		);
+		vi.advanceTimersByTime( WAIT );
+		await settle();
+		expect( state.view, 'Next’s answer shown' ).toEqual( NEXT );
+		expect( sheet.style.minBlockSize ).toBe( '' );
 	} );
 
 	it( 'asks nothing ahead for a Next not lit, not the step’s, on the change panel, with no form or no such button, or after a search', async () => {

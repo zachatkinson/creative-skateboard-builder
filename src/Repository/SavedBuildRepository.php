@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Repository;
 
 use CreativeBranding\SkateboardBuilder\Domain\Saved\KeptBuild;
+use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Port\ErasureMarks;
 use CreativeBranding\SkateboardBuilder\Port\SavedBuildStore;
@@ -191,21 +192,27 @@ final class SavedBuildRepository implements SavedBuildStore, ErasureMarks {
 				'created'  => $row['created_at'] ?? null,
 				'updated'  => $row['updated_at'] ?? null,
 				'prices'   => $document[ self::PRICES ] ?? null,
+				'art'      => $document[ SavedArt::KEY ] ?? null,
 			)
 		);
 	}
 
 	/**
 	 * The picks document: slot keys to IDs, and from 1.0.0 the prices beside them under `_prices`, which is no slot
-	 * key, so an earlier release reads the picks alone (D-254).
+	 * key, so an earlier release reads the picks alone (D-254). From 1.9.0 the shopper's own graphic beside them too,
+	 * under `_art`, where one is placed (D-2150).
 	 *
 	 * @param SavedBuild $build The build.
 	 * @return array<string, mixed>
 	 */
 	private static function document( SavedBuild $build ): array {
-		if ( null === $build->prices ) {
-			return $build->picks;
+		$document = $build->picks;
+		if ( null !== $build->prices ) {
+			$document[ self::PRICES ] = $build->prices->toArray();
 		}
-		return $build->picks + array( self::PRICES => $build->prices->toArray() );
+		if ( null !== $build->art ) {
+			$document[ SavedArt::KEY ] = $build->art->toArray();
+		}
+		return $document;
 	}
 }

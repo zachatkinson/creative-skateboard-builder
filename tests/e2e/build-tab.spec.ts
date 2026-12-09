@@ -1,5 +1,6 @@
 import { test, expect, inLocale, Locator, Page } from './support/test';
 import { axe } from './support/axe';
+import { openProductBoxes } from './support/cli';
 import { login } from './support/login';
 
 /**
@@ -36,10 +37,31 @@ async function update( page: Page ) {
 	] );
 }
 
-// WooCommerce binds its tabs when its script has run, which at phone width can be after the first click.
+// WooCommerce binds its tabs when its script has run, which at phone width can be after the first click. A click that
+// lands on Product data's heading as the page moves shuts the box (#282, D-2454), so the box is opened first, on each
+// try, and the link is pressed once it has stopped moving.
 async function tab( page: Page ) {
+	const toggle = page.locator(
+		'#woocommerce-product-data .handle-actions .handlediv'
+	);
+	const link = page.locator( `a[href="${ PANEL }"]` );
+	await page.waitForLoadState( 'load' );
 	await expect( async () => {
-		await page.locator( `a[href="${ PANEL }"]` ).click();
+		if ( 'false' === ( await toggle.getAttribute( 'aria-expanded' ) ) ) {
+			await toggle.click();
+		}
+		await expect( toggle ).toHaveAttribute( 'aria-expanded', 'true', {
+			timeout: 2000,
+		} );
+		const before = await link.boundingBox();
+		await page.evaluate(
+			() =>
+				new Promise( ( done ) =>
+					requestAnimationFrame( () => requestAnimationFrame( done ) )
+				)
+		);
+		expect( await link.boundingBox() ).toEqual( before );
+		await link.click();
 		await expect( page.locator( PANEL ) ).toBeVisible( { timeout: 2000 } );
 	} ).toPass();
 }
@@ -132,6 +154,11 @@ async function slots( page: Page ) {
 			)
 	).filter( ( label ) => label !== '' );
 }
+
+// Every box of the product editor open, whatever a test before left (#282, D-2454).
+test.beforeEach( () => {
+	openProductBoxes();
+} );
 
 // With no script, WooCommerce's product data box shows no tab, and the Build tab's form is posted as the server drew it:
 // the page an Update saves as it stands (D-609; BuildTabFormTest holds what it holds).
@@ -899,6 +926,55 @@ test.describe( 'The Build tab', () => {
 		] );
 	} );
 
+	// ALL-F2-2 (D-2416; WCAG 2.4.3): a layer moved to either end loses the arrow pressed, and focus fell to the page's
+	// body. It goes to the row's other arrow. At a phone's width the arrows are in the row's menu, which keeps focus.
+	test( 'a layer moved to either end by the keyboard keeps focus on its other arrow', async ( {
+		page,
+	} ) => {
+		test.skip(
+			( page.viewportSize()?.width ?? 0 ) < 768,
+			"At a phone's width the moves are in the row's menu."
+		);
+		const LAYERS = 'Layers, from the bottom';
+		await login( page );
+		await edit( page );
+		await tab( page );
+		await card( page, 'Picture' );
+		const layers = kit( page ).getByRole( 'group', { name: LAYERS } );
+		await layers
+			.getByRole( 'button', { name: 'Move up Grip tape', exact: true } )
+			.focus();
+		await page.keyboard.press( 'Enter' );
+		await expect( cells( page, LAYERS ) ).toHaveText( [
+			'Grip tape',
+			'Deck',
+			'Trucks',
+			'Wheels',
+		] );
+		await expect(
+			layers.getByRole( 'button', {
+				name: 'Move down Grip tape',
+				exact: true,
+			} )
+		).toBeFocused();
+		await layers
+			.getByRole( 'button', { name: 'Move down Trucks', exact: true } )
+			.focus();
+		await page.keyboard.press( 'Enter' );
+		await expect( cells( page, LAYERS ) ).toHaveText( [
+			'Grip tape',
+			'Deck',
+			'Wheels',
+			'Trucks',
+		] );
+		await expect(
+			layers.getByRole( 'button', {
+				name: 'Move up Trucks',
+				exact: true,
+			} )
+		).toBeFocused();
+	} );
+
 	// F53 (#192): the trick buttons shown the moment the 3D view is chosen, not after a save. From 1.5.0 Board view, a
 	// radio group of three, in place of the 3D view's switch (#156, D-690), kept as saved.
 	test( 'the trick buttons show as Board view takes in 3D, and go with the 2D picture; the choice is kept as saved', async ( {
@@ -939,7 +1015,7 @@ test.describe( 'The Build tab', () => {
 		await expect( opens ).toHaveValue( 'build' );
 		await expect( opens.locator( 'option' ) ).toHaveText( [
 			'The build, as Reset view shows it',
-			'The graphic, as Graphic close-up shows it',
+			'The close-up, as Close up shows it',
 			'The top, as Top shows it',
 		] );
 		await opens.selectOption( 'graphic' );
@@ -1060,7 +1136,7 @@ test.describe( 'The Build tab', () => {
 			'Top',
 			'Underside',
 			'Side',
-			'Graphic close-up',
+			'Close up',
 		] ) {
 			await expect(
 				kit( page ).getByLabel( name, { exact: true } )
@@ -1079,7 +1155,7 @@ test.describe( 'The Build tab', () => {
 		await expect( top ).not.toBeChecked();
 		await expect( opens.locator( 'option' ) ).toHaveText( [
 			'The build, as Reset view shows it',
-			'The graphic, as Graphic close-up shows it',
+			'The close-up, as Close up shows it',
 		] );
 		// Back as the kit's other tests find it: Top on, the 2D picture.
 		await top.click();
@@ -1089,6 +1165,55 @@ test.describe( 'The Build tab', () => {
 		await tab( page );
 		await card( page, 'Layout' );
 		await expect( flat ).toBeChecked();
+	} );
+
+	// #260 (D-2173): where the view opens follows the view buttons as they change, not only as saved. A place whose
+	// button goes off leaves the list, and the select moves to the build; a place turned on joins it, and is posted.
+	test( 'where the 3D view opens follows the view buttons before the kit is saved (#260)', async ( {
+		page,
+	} ) => {
+		await login( page );
+		await edit( page );
+		await tab( page );
+		await card( page, 'Layout' );
+		await card( page, '3D view' );
+		await kit( page )
+			.getByRole( 'radiogroup', { name: 'Board view' } )
+			.getByRole( 'radio', { name: '3D view: the board opens in 3D' } )
+			.check();
+		const top = kit( page ).getByLabel( 'Top', { exact: true } );
+		const graphic = kit( page ).getByLabel( 'Close up', {
+			exact: true,
+		} );
+		const opens = kit( page ).getByLabel( 'The 3D view opens on' );
+		const posted = page.locator( '#cbuild-kit-settings-view_3d_opens' );
+		await opens.selectOption( 'top' );
+		await top.click();
+		await expect(
+			opens.locator( 'option' ),
+			'Top, turned off, leaves the list'
+		).toHaveText( [
+			'The build, as Reset view shows it',
+			'The close-up, as Close up shows it',
+		] );
+		await expect( opens, 'and the select moves to the build' ).toHaveValue(
+			'build'
+		);
+		await expect( posted ).toHaveValue( 'build' );
+		await graphic.click();
+		await expect( opens.locator( 'option' ) ).toHaveText( [
+			'The build, as Reset view shows it',
+		] );
+		await top.click();
+		await expect(
+			opens.locator( 'option' ),
+			'Top, turned on, joins it'
+		).toHaveText( [
+			'The build, as Reset view shows it',
+			'The top, as Top shows it',
+		] );
+		await opens.selectOption( 'top' );
+		await expect( posted, 'and is posted' ).toHaveValue( 'top' );
 	} );
 
 	// The options audit's S1 and S2 (D-650): Save build and Link to this build, in Layout with the builder's other

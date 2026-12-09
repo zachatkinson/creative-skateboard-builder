@@ -184,8 +184,9 @@ final class Labels {
 			/* translators: %s: a number of inches. */
 			return sprintf( _x( '%s in', 'inches', 'creative-skateboard-builder' ), $number );
 		}
-		/* translators: %s: a number of millimetres. */
-		return sprintf( _x( '%s mm', 'millimetres', 'creative-skateboard-builder' ), $number );
+		// The shop's pattern, the no-break space and all: one msgid for millimetres, here and in `MeasureWords` (COH-B-11, D-2345).
+		/* translators: %s: a number of millimetres. The space before mm is a no-break space, written as itself: make-pot copies an escape as written, and the msgid would never match (D-228). */
+		return sprintf( _x( '%s mm', 'millimetres', 'creative-skateboard-builder' ), $number );
 	}
 
 	/**

@@ -9,12 +9,13 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Support\Fakes;
 
+use CreativeBranding\SkateboardBuilder\Port\FacePrimer;
 use CreativeBranding\SkateboardBuilder\Port\WheelFaces;
 
 /**
- * Each part's face, as set, and the parts asked for.
+ * Each part's face, as set, and the parts asked for and primed.
  */
-final class FakeWheelFaces implements WheelFaces {
+final class FakeWheelFaces implements WheelFaces, FacePrimer {
 
 	/**
 	 * The faces, by part.
@@ -29,6 +30,22 @@ final class FakeWheelFaces implements WheelFaces {
 	 * @var list<int>
 	 */
 	public array $asked = array();
+
+	/**
+	 * Each list of parts primed, in order.
+	 *
+	 * @var list<list<int>>
+	 */
+	public array $primed = array();
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param list<int> $parts The wheel parts' product IDs.
+	 */
+	public function prime( array $parts ): void {
+		$this->primed[] = $parts;
+	}
 
 	/**
 	 * {@inheritDoc}

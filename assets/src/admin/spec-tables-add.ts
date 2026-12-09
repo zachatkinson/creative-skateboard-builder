@@ -27,6 +27,7 @@ import {
 	type Description,
 } from './form/describe';
 import { buttons } from './form/buttons';
+import { writeWhereDrawn } from './form/inputs';
 import { describe } from './form/printed';
 
 /** What the modal is drawn from: the server's form and its words. */
@@ -103,13 +104,13 @@ export function add(
 	) => form.requestSubmit( submitter )
 ): void {
 	const { fields } = describe( adding.kit );
+	// As every kit writes the server's controls: escaped, turned on and changed (D-620, COH-C-8, D-2360).
 	for ( const field of fields ) {
-		const control = adding.form.querySelector< HTMLInputElement >(
-			`[name="${ field.name }"]`
+		writeWhereDrawn(
+			adding.form,
+			field.name,
+			String( data[ field.id ] ?? '' )
 		);
-		if ( null !== control ) {
-			control.value = String( data[ field.id ] ?? '' );
-		}
 	}
 	send( adding.form, adding.submit );
 }
