@@ -2,6 +2,7 @@
  * The import screen's progress (D-631): while an import runs, the bar and its sentence are read again from the page
  * every few seconds, and the page is loaded again once the import has ended.
  */
+import fc from 'fast-check';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EVERY, follow } from '../../assets/src/admin/progress';
 
@@ -116,6 +117,38 @@ describe( 'an answer that is not the page', () => {
 				.getElementById( 'cbuild-progress' )
 				?.getAttribute( 'value' )
 		).toBe( '200' );
+		expect( reload ).not.toHaveBeenCalled();
+	} );
+
+	// ALL-F-1's rest (D-2426, D-2640): a lapsed session's ask is sent on to wp-login.php (auth_redirect(),
+	// wp-includes/pluggable.php:1345-1348), and fetch follows it to a login page that answers 200 with no bar. It was
+	// read as the import's end, and the screen was loaded again onto the login page mid-import.
+	it( 'is asked again after a lapsed session sent it on to the login page, and does not load the page again', async () => {
+		const login = {
+			ok: true,
+			status: 200,
+			redirected: true,
+			url: 'http://localhost:3000/wp-login.php?redirect_to=x&reauth=1',
+			text: async () => '<form id="loginform"></form>',
+		};
+		const fetched = vi
+			.fn()
+			.mockResolvedValueOnce( login )
+			.mockResolvedValue(
+				new Response( running( 250, 300 ), { status: 200 } )
+			);
+		vi.stubGlobal( 'fetch', fetched );
+		const reload = vi.fn();
+		follow( document, undefined, reload );
+		await vi.advanceTimersByTimeAsync( EVERY );
+		expect( reload ).not.toHaveBeenCalled();
+		await vi.advanceTimersByTimeAsync( EVERY );
+		expect( fetched ).toHaveBeenCalledTimes( 2 );
+		expect(
+			document
+				.getElementById( 'cbuild-progress' )
+				?.getAttribute( 'value' )
+		).toBe( '250' );
 		expect( reload ).not.toHaveBeenCalled();
 	} );
 } );
@@ -275,5 +308,80 @@ describe( 'what the server says of a running import', () => {
 		await vi.advanceTimersByTimeAsync( EVERY );
 		vi.unstubAllGlobals();
 		expect( reload ).toHaveBeenCalledOnce();
+	} );
+} );
+
+// M20 item 4 (D-2120): the page the server answers is read as text the script does not control.
+describe( 'any page the server answers', () => {
+	/** A page with or without the bar and its sentence, their attributes and words of any text. */
+	const page = fc.oneof(
+		fc.string(),
+		fc
+			.record(
+				{
+					max: fc.option( fc.string(), { nil: undefined } ),
+					value: fc.option( fc.string(), { nil: undefined } ),
+					said: fc.option( fc.string(), { nil: undefined } ),
+					bar: fc.boolean(),
+					before: fc.string(),
+				},
+				{ requiredKeys: [ 'bar', 'before' ] }
+			)
+			.map(
+				( { max, value, said, bar, before } ) =>
+					before +
+					( bar
+						? `<progress id="cbuild-progress"${
+								undefined === max ? '' : ` max="${ max }"`
+							}${
+								undefined === value ? '' : ` value="${ value }"`
+							}></progress>`
+						: '' ) +
+					( undefined === said
+						? ''
+						: `<p id="cbuild-progress-said">${ said }</p>` )
+			)
+	);
+
+	it( 'moves the bar where the page has the bar and its sentence, and loads the page again where it has not', async () => {
+		vi.useFakeTimers();
+		try {
+			await fc.assert(
+				fc.asyncProperty( page, async ( html ) => {
+					document.body.innerHTML = running( 0, 300 );
+					const reload = vi.fn();
+					const stop = follow( document, async () => html, reload );
+					await vi.advanceTimersByTimeAsync( EVERY );
+					stop();
+					const read = new DOMParser().parseFromString(
+						html,
+						'text/html'
+					);
+					const bar = read.getElementById( 'cbuild-progress' );
+					const said = read.getElementById( 'cbuild-progress-said' );
+					const ended = null === bar || null === said;
+					expect( reload ).toHaveBeenCalledTimes( ended ? 1 : 0 );
+					// Where it has not ended, the bar and its sentence are the page's; where it has, they stay.
+					const here = document.getElementById( 'cbuild-progress' );
+					expect( [
+						here?.getAttribute( 'max' ),
+						here?.getAttribute( 'value' ),
+						document.getElementById( 'cbuild-progress-said' )
+							?.textContent,
+					] ).toEqual(
+						ended
+							? [ '300', '0', '0 of 300 rows done.' ]
+							: [
+									bar.getAttribute( 'max' ) ?? '1',
+									bar.getAttribute( 'value' ) ?? '0',
+									said.textContent,
+								]
+					);
+				} )
+			);
+		} finally {
+			vi.useRealTimers();
+			document.body.innerHTML = '';
+		}
 	} );
 } );

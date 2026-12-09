@@ -33,6 +33,10 @@ Once invited:
 
 By contributing, you agree that your work is licensed under the GPL-2.0-or-later, as the plugin is.
 
+**Sign off each commit.** Each commit in a pull request carries a `Signed-off-by:` line with your name and email (`git commit -s`), which certifies the [Developer Certificate of Origin 1.1](https://developercertificate.org/): that you wrote the change, or otherwise have the right to submit it under the plugin's license. A commit without one is not merged.
+
+How the project is run, and who decides, is in [GOVERNANCE.md](GOVERNANCE.md).
+
 ## Conduct
 
 Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).

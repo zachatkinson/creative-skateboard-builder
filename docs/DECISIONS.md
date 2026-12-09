@@ -1487,6 +1487,12 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2608 · graph.php's services pass skips a file that only aliases a class · 2026-12-09](#d-2608--graphphps-services-pass-skips-a-file-that-only-aliases-a-class--2026-12-09)
 - [D-2603 · Each integration test starts with no REST server, gives its own back, and registers the routes it reaches · 2026-12-09](#d-2603--each-integration-test-starts-with-no-rest-server-gives-its-own-back-and-registers-the-routes-it-reaches--2026-12-09)
 - [D-2609 · What a test makes on disk goes after it: the network's must-use file and the shoppers' graphics' files; the purge's benchmark counts its own files alone · 2026-12-09](#d-2609--what-a-test-makes-on-disk-goes-after-it-the-networks-must-use-file-and-the-shoppers-graphics-files-the-purges-benchmark-counts-its-own-files-alone--2026-12-09)
+- [D-2640 · The import's progress refuses an answer that was sent on elsewhere, so a lapsed session's login page is asked again, not reloaded onto · 2026-12-09](#d-2640--the-imports-progress-refuses-an-answer-that-was-sent-on-elsewhere-so-a-lapsed-sessions-login-page-is-asked-again-not-reloaded-onto--2026-12-09)
+- [D-2641 · A fix's commit message names what its test covers and what it doesn't · 2026-12-09](#d-2641--a-fixs-commit-message-names-what-its-test-covers-and-what-it-doesnt--2026-12-09)
+- [D-2642 · D-2429's case is the pipeline's contrast case on the bar's primary button: a run without the visual project fails on the defect · 2026-12-09](#d-2642--d-2429s-case-is-the-pipelines-contrast-case-on-the-bars-primary-button-a-run-without-the-visual-project-fails-on-the-defect--2026-12-09)
+- [D-2643 · fast-check property tests on each TypeScript decoder of input the page does not control · 2026-12-09](#d-2643--fast-check-property-tests-on-each-typescript-decoder-of-input-the-page-does-not-control--2026-12-09)
+- [D-2644 · What the property tests found: five decoders that threw or let a wrong type through now refuse · 2026-12-09](#d-2644--what-the-property-tests-found-five-decoders-that-threw-or-let-a-wrong-type-through-now-refuse--2026-12-09)
+- [D-2645 · The OpenSSF silver practices met internally: a reproducible zip checked in CI, the assurance case, GOVERNANCE.md and the DCO sign-off; access continuity stays unmet · 2026-12-09](#d-2645--the-openssf-silver-practices-met-internally-a-reproducible-zip-checked-in-ci-the-assurance-case-governancemd-and-the-dco-sign-off-access-continuity-stays-unmet--2026-12-09)
 
 ## The decisions
 
@@ -22470,3 +22476,84 @@ Each moved class has every public method of the copy, static as it was, with the
 **Tests.** `LeftoversTest`: the first test writes the must-use file and a graphic's file; the second, which depends on it, finds neither. Red: "a graphic file a test wrote goes with it / Failed asserting that file … leftovers-test-2209a539.png does not exist" (LeftoversTest.php:49). Break, the removal taken out of `tear_down()`: the same failure. The benchmark's red: a stray `png` put in the tests site's folder, then `composer test:benchmark:integration --filter GraphicPurgeBenchmarkTest`, "with their files / Failed asserting that two arrays are identical" (GraphicPurgeBenchmarkTest.php:70); green with the stray file still there; break, one of its own files written back before the assertion: "with their files" fails. The multisite leg runs `LeftoversTest` with the activation, privacy, install and uninstall tests. Covers the main site's folder and the must-use file; a file a test leaves in another site's uploads on the network is not covered.
 
 **Status:** Accepted. #280 did not reproduce on 1.10.0's tree; left open for the owner to close.
+
+### D-2640 · The import's progress refuses an answer that was sent on elsewhere, so a lapsed session's login page is asked again, not reloaded onto · 2026-12-09
+
+**Context.** ALL-F-1's rest, open after 1.9.0 (D-2426, `docs/AUDIT-1.9.0.md`, Open after the tag). D-2422 refuses an answer whose `ok` is false. A session that lapses during an import is sent on by `auth_redirect()` to `wp-login.php?reauth=1` with a 302 (`wp-includes/pluggable.php:1345-1348`, WordPress 7.1.5), and `fetch()` follows it to the login page, which answers 200. That page has no bar, so the screen read the run as finished and reloaded onto the login page mid-import. D-2426 called that sound; M20's plan (item 8) asks that it no longer happen.
+
+**Decision.** `askPage()` refuses an answer whose `redirected` is true, as it refuses one that is not ok, so the screen asks again on its next beat. The import screen's own page never redirects a GET (`ImportScreen::handle()` acts only on a sent form), so any redirected answer is not the page. WordPress's login check (`wp_auth_check_load` on `admin_enqueue_scripts`, `wp-includes/default-filters.php:511`) shows its own sign-in dialog on the screen once the session lapses; after the admin signs in, the next ask gets the page and the bar moves on. A login page served at the page's own address with no redirect, as some security plugins draw, is not caught: it has no bar and still reads as the end.
+
+**Tests.** `import-progress.test.ts` › "an answer that is not the page" › "is asked again after a lapsed session sent it on to the login page, and does not load the page again": the fetch double answers once with a followed redirect to the login page (200), then with the page. Red on the code before: "expected "vi.fn()" to not be called at all, but actually been called 1 times" (import-progress.test.ts:143). Break: `! answer.redirected` taken out, the same failure at :143. Covers the default ask's refusal of a redirected answer; does not cover a real lapsed session in a browser, nor a login page drawn without a redirect.
+
+**Status:** Accepted. Closes ALL-F-1, and supersedes D-2426's "that outcome is sound, so it stays".
+
+### D-2641 · A fix's commit message names what its test covers and what it doesn't · 2026-12-09
+
+**Context.** M20's pipeline item 7. Commit 12e35d2a said "A 503 or a login page was read as the progress page", and its test held the 503 alone; the login page, which answers 200, still reloaded the screen (D-2426). D-065 asks a fix's message for the red run and the break, and nothing asked it to say where the test stops, so a sentence could claim more than the test showed.
+
+**Decision.** `docs/STANDARDS.md`, under Git, says a fix's commit message carries its test's red run and the break, and names what the test covers and what it doesn't: the case it holds, and the inputs, paths, engines or widths it leaves out. The fix step of `.claude/skills/audit-milestone/SKILL.md`, the brief every milestone's fixes are taken under, says the same, and that every brief handing fixes to agents carries it. A decision's Tests paragraph says it the same way, as D-2640's does.
+
+**Why.** The line costs a sentence per fix, and it is the only place a reviewer reading the history learns what a fix left out before an audit finds it again.
+
+**Status:** Accepted.
+
+### D-2642 · D-2429's case is the pipeline's contrast case on the bar's primary button: a run without the visual project fails on the defect · 2026-12-09
+
+**Context.** M20's pipeline item 6 asks for an axe or contrast case on the bar's primary button on Twenty Twenty-Five, light and dark, so that a run without the visual project fails on D-2429's defect (white words on a white fill, near black on near black). D-2429 added builder.spec's "The primary button on its own fill (D-2429)", which reads each shown primary button's painted words and fill on the deck step and the review and runs axe on the bar, and made `support/axe.ts` fail on axe's `equalRatio`. Its red run was taken on the code before the fix, not with the fix in place and the defect put back.
+
+**Decision.** That case is the item's case; no second one is added. It runs in every project but `visual` (`playwright.config.ts`: the engines at phone and desktop width, `no-js`, `fr-ca` and `rtl`), and a change to a stylesheet runs every browser test in a focused run (D-567). Shown with the defect put back on 1.10.0's tree, lane 3: both `:where(.cbuild-button--primary, .cbuild-step__next)` rules that give the button its own accent taken out of `_tokens.scss` and the assets built, `npx playwright test tests/e2e/builder.spec.ts --project=chromium-desktop --project=chromium-phone -g "D-2429.*twentytwentyfive, (light|dark)$"`: 4 failed, "Expected: >= 4.5, Received: 1" on the light scheme and "Received: 1.000000946615381" on the dark, at builder.spec.ts:3800, in both projects. Restored and built, the seven cases pass in chromium-desktop (7 passed).
+
+**Why.** The case already holds both schemes on the block theme in the projects /verify and CI run; a second case would test the same pixels twice.
+
+**Status:** Accepted. Closes pipeline item 6.
+
+### D-2643 · fast-check property tests on each TypeScript decoder of input the page does not control · 2026-12-09
+
+**Context.** M20's item 4 (D-2120, Zach's approval of fast-check as a dev tool on 5 December): Vitest property tests on the TypeScript that decodes untrusted input, so Scorecard's Fuzzing check reads the project as fuzzed. Scorecard (`checks/raw/fuzzing.go`) finds a TypeScript property test by a line in a `*.ts` file matching `from 'fast-check'` (or `@fast-check/vitest`), for each language whose share of the repository's bytes is at least a quarter of the languages' average; GitHub counts 3.1 MB of TypeScript here against an average of 1.8 MB, so TypeScript qualifies.
+
+**Decision.** `fast-check` 4.11.0 is a dev dependency, pinned exactly. Each property says what a decoder may return for any input: a known shape or a refusal, never a throw that escapes. Decoder by decoder:
+
+- **The state route's answer** (`route-client.ts`, `property-route-client.test.ts`): `viewOf()` and `limited()` for any value, and `ask()` for any status and body, the shapes it looks into reached on purpose: a view only on success with an address, a refusal only at 429 in words, else nothing; a failed request is nothing.
+- **The build's links** (`share-link.ts`, `link-actions.ts`; `property-share-link.test.ts`, `property-link-actions.test.ts`): the link Share and the QR dialog send for any review, and a press on a link of any address.
+- **The graphic editor** (`graphic/index.ts`, `place.ts`, `keys.ts`): the upload, placement and Remove graphic routes' answers for any status and body (a block in `graphic-editor.test.ts`), and the editor's numbers, keys and box of any text (`property-graphic-place.test.ts`).
+- **AR and the 3D view** (`ar-view.ts`'s offer through `three/ar/fragment.ts`, `three/images.ts`): Quick Look's fragment for any link and banner, a lone surrogate among them, and a texture's address of any scheme or text.
+- **The admin**: `build-link.ts` and `part-link.ts`, the addresses `build-tab.ts` and `part-specs.ts` follow, and the Build tab's `open()` for any fragment; `form/printed.ts`'s descriptions of any text; `progress.ts`'s page of any text (a block in `import-progress.test.ts`).
+
+Each property was shown to fail with its decoder broken (a check taken out or loosened) before it was kept; the five that failed on the code as it was are D-2644. The tests use oracles rather than branches, as `vitest/no-conditional-expect` asks.
+
+**Not covered.** `part-link.ts`'s `open()` (its decoders are; the jQuery double it needs is `part-specs.test.ts`'s), and the builder's own state as the server prints it into the page, which the Interactivity API reads before any of this code. fast-check runs 100 cases a property with a new seed each run, printed on a failure with the shrunk counterexample.
+
+**Status:** Accepted. The item is done when Scorecard's Fuzzing check reads it on `main`, after 1.10.0 merges. `CLAUDE.md`'s commands do not name it yet: the lead adds it, as lanes do not edit that file.
+
+### D-2644 · What the property tests found: five decoders that threw or let a wrong type through now refuse · 2026-12-09
+
+**Context.** D-2643's properties, run on 1.10.0's tree, failed on five decoders. Each failure is a counterexample fast-check shrank.
+
+**Decision.** Each refuses what it cannot read, as the decoder beside it already did:
+
+- **The link to share** (`share-link.ts`): a review with no page, from a page a cache kept from 1.6.0 (D-1764), worked the builder page out from its link, and `new URL()` threw on a link the parser refuses (`https://`), taking Share and the QR dialog down; a link of another scheme (`a:`) gave "null". It now falls to the page's own origin and path where the link is no `http:` or `https:` address.
+- **The editor's placement** (`graphic/index.ts`): an answer that said ok and held no graphic the editor can draw threw from `answer.json()` (an empty body) or from `pictured()` (`{}`), as an unhandled rejection with the placement half drawn. It is now a lost answer: the editor says its unsaved words and draws the placement the server last kept (D-2253). `artOf()` checks the fields a move, the picture and the 3D view read, each of its type.
+- **The editor's upload refusal**: a refusal whose `message` was not text (`{"message":{}}`) was put in the editor's words as an object. Words alone are said; otherwise the view's own.
+- **The editor's box** (`place.ts` `framed()`): a part that was no number (`0 0 :`) gave `NaN`, drawn as `NaN%`. It is 0.
+- **Quick Look's fragment** (`three/ar/fragment.ts`): a lone half of a surrogate pair in the link or the banner, which JSON can carry (`"\ud800"`), made `encodeURIComponent()` throw a URIError. Each is written as U+FFFD, as UTF-8 writes it.
+- **A press on a builder link** (`link-actions.ts`): an address the parser refuses threw from the click handler; it is now left to the browser, as another site's link is.
+
+**Tests.** Red on the code before, each with its counterexample: `property-share-link.test.ts` "is an address where the kit offers no link and the review has no page, whatever its link", `["https://"]`, TypeError: Invalid URL (property-share-link.test.ts:56); `graphic-editor.test.ts` "leaves a placement or a framing with words and a graphic to draw", `[200,""]`, SyntaxError: Unexpected end of JSON input, and "leaves an upload with words, and a token only where the server gave one", `[200,"{\"message\":{}}"]`, "expected 'object' to be 'string'" (graphic-editor.test.ts:1005); `property-graphic-place.test.ts` "reads a width and a length that are numbers from a box of any text", `["0 0 :"]` (property-graphic-place.test.ts:92); `property-ar-fragment.test.ts`, `["",{"action":"\ud800","title":"\ud800","price":""}]`, URIError: URI malformed (property-ar-fragment.test.ts:38); `property-link-actions.test.ts`, `["https://"]`, TypeError: Invalid URL (property-link-actions.test.ts:51). Breaks: the share link's scheme check taken out, `["A:"]` red; `artOf()` returning any body, `[200,"{}"]` red with "Cannot read properties of undefined (reading 'width')" (graphic-editor.test.ts:979); the message's type check taken out, `[200,"{\"message\":[]}"]` red; `framed()`'s finite check taken out, `["0  !"]` red; the link's `catch` taken out, `["https://"]` red. Covers each decoder's refusal for the inputs the generators reach; doesn't cover these answers in a browser, nor a server that sends them (none of the plugin's routes does).
+
+**Status:** Accepted. The changelog lists the shopper-facing four under Fixed.
+
+### D-2645 · The OpenSSF silver practices met internally: a reproducible zip checked in CI, the assurance case, GOVERNANCE.md and the DCO sign-off; access continuity stays unmet · 2026-12-09
+
+**Context.** M20's item 5 (D-2047, D-2120): the silver practices the project can meet on its own, with no silver claim, and access continuity unmet until Zach names a successor.
+
+**Decision.**
+
+- **A reproducible `composer build`.** `tools/build-zip.sh` sets every staged entry's time to the commit's in UTC (`git log -1 --format=%cd --date=format-local:…` under `TZ=UTC0`, zip's 1980 outside a checkout), files to 0644 and folders to 0755, lists the entries in byte order (`LC_ALL=C sort`) and writes no extra field (`zip -X`: no owner, no second clock), under `TZ=UTC0` since a zip's time is local. `tools/zip-reproducible.sh` builds the zip twice from nothing, the assets built again and the reused zip removed, and fails on a difference, listing what differs. CI's mutation job runs it beside the release dry run, as "The zip builds the same twice". A lane's handback names it among what it does not run, with the release dry run (`tools/handback.sh`). Its first run after the fix found `GOVERNANCE.md`, written between the two builds, going into the zip: it is in `.distignore` and `.gitattributes`' export-ignore lines, as `CONTRIBUTING.md` is.
+- **The assurance case,** `docs/ASSURANCE.md`: the claim, the threat model, the six trust boundaries, Saltzer and Schroeder's principles as applied, each common weakness class against the CWE Top 25 with what counters it and what holds it, the evidence, and what is not claimed.
+- **`GOVERNANCE.md`:** the model (one maintainer, who decides), the roles (maintainer, coding agent, release reviewer, auditors, contributors, security reporters), how a decision is made and recorded, how a change reaches a release, and continuity.
+- **The DCO,** in `CONTRIBUTING.md`: each commit of a pull request carries `Signed-off-by:` (`git commit -s`), certifying the Developer Certificate of Origin 1.1. Contributions are by invitation, so no bot enforces it; a commit without one is not merged.
+- **Access continuity** stays unmet (`access_continuity`): one maintainer and one account with write access. Naming a second person is Zach's call, recorded in GOVERNANCE.md and the assurance case as open.
+
+**Tests.** Red, `bash tools/zip-reproducible.sh` on the build before: "FAILED: the zip is not reproducible: two builds of this tree differ", each entry's "file last modified on (DOS date/time)" and UT extra field apart by the seconds between builds. Green with the fix: "The zip is reproducible: two builds of this tree are the same bytes". Break: the `touch` line taken out, red again on the entries' times. Covers two builds on one machine; doesn't cover two machines or zip versions, which a shop's check against the published zip would need.
+
+**Status:** Accepted. No silver claim is made on bestpractices.dev.

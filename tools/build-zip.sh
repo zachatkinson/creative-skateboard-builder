@@ -123,7 +123,14 @@ if [ -n "$empty" ]; then
 fi
 mkdir -p tmp
 rm -f "$zip"
-( cd "$(dirname "$stage")" && zip -qr "$OLDPWD/$zip" creative-skateboard-builder )
+# Reproducible (D-2645): every entry at the commit's time in UTC, files 0644 and folders 0755, listed in byte order,
+# and no extra field (-X: no owner, no second clock), so two builds of one tree are the same bytes
+# (tools/zip-reproducible.sh). Outside a git checkout, zip's earliest time, 1980.
+stamp="$(TZ=UTC0 git log -1 --format=%cd --date=format-local:%Y%m%d%H%M.%S 2> /dev/null || echo 198001010000.00)"
+find "$stage" -type d -exec chmod 0755 {} +
+find "$stage" -type f -exec chmod 0644 {} +
+TZ=UTC0 find "$stage" -exec touch -h -t "$stamp" {} +
+( cd "$(dirname "$stage")" && find creative-skateboard-builder -print | LC_ALL=C sort | TZ=UTC0 zip -q -X -@ "$OLDPWD/$zip" )
 rm -rf "$(dirname "$stage")"
 [ -z "$key" ] || echo "$key" > "$zip.key"
 echo "$zip"

@@ -24,7 +24,7 @@ description: Close a milestone. Run the full gates, review the diff and the whol
    - **Verify every finding:** a second agent is told to disprove each one, with file:line, before it is counted. Only what survives goes in the review.
    - The findings go to `docs/AUDIT-<version>.md` (the whole-codebase reads) and `docs/reviews/M<n>.md` (the diff's). Lanes take the fixes by the files they own, as in the milestone's plan.
 3. **Fix.**
-   - **Blocker or should-fix:** write a test or gate that fails on the current code, fix the code, and show the test passing. Then revert the fix once and show the test failing (the deliberate break). Note both in the findings table.
+   - **Blocker or should-fix:** write a test or gate that fails on the current code, fix the code, and show the test passing. Then revert the fix once and show the test failing (the deliberate break). Note both in the findings table. The fix's commit message carries the red run and the break, and names what its test covers and what it doesn't (`docs/STANDARDS.md`, Git; D-2641). Every brief that hands fixes to agents says so too.
    - **Should-fix you can't fix now:** stop and ask Zach to defer it. Record his answer.
    - **Minor:** fix it, or list it.
 4. **Rerun** step 1's gates on what changed. When the fixes changed much, run the whole-codebase reads of step 2 again on the scopes they touched, until a pass finds no blocker or should-fix.
