@@ -4,18 +4,17 @@
  * puts each back.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { close, measured } from '../../assets/src/builder/boxes';
+import { close, photoBoxes } from '../../assets/src/builder/boxes';
 import { leave } from '../../assets/src/builder/press-leave';
 import { forgetUndo, undoPress } from '../../assets/src/builder/press-undo';
 import { rooted } from '../../assets/src/builder/root';
 import type { Shown } from '../../assets/src/builder/shape';
 
-vi.mock( '../../assets/src/builder/boxes', () => ( {
-	close: vi.fn(),
-	measured: vi.fn(
-		( items: Element[] ) => new Map( items.map( ( item ) => [ item, {} ] ) )
-	),
-} ) );
+vi.mock( '../../assets/src/builder/boxes', async ( actual ) => {
+	const boxes =
+		await actual< typeof import( '../../assets/src/builder/boxes' ) >();
+	return { close: vi.fn(), photoBoxes: vi.fn( boxes.photoBoxes ) };
+} );
 
 interface Made {
 	step: {
@@ -61,7 +60,7 @@ const shown = ( made: Made ): Shown => made as unknown as Shown;
 beforeEach( () => {
 	vi.useFakeTimers();
 	vi.mocked( close ).mockClear();
-	vi.mocked( measured ).mockClear();
+	vi.mocked( photoBoxes ).mockClear();
 } );
 
 afterEach( () => {
@@ -106,9 +105,7 @@ describe( 'No risers’ press', () => {
 			'<div class="cbuild"><figure class="cbuild-picture"><ul><li class="cbuild-picture__item"></li><li class="cbuild-picture__item"></li></ul></figure></div>';
 		rooted( document.querySelector< HTMLElement >( '.cbuild' ) );
 		leave( shown( risers( false ) ) );
-		expect( measured ).toHaveBeenCalledWith( [
-			...document.querySelectorAll( '.cbuild-picture__item' ),
-		] );
+		expect( photoBoxes ).toHaveBeenCalledTimes( 1 );
 		expect( close ).not.toHaveBeenCalled();
 		vi.runAllTimers();
 		expect( close ).toHaveBeenCalledTimes( 1 );
@@ -122,7 +119,7 @@ describe( 'No risers’ press', () => {
 	it( 'measures nothing and closes nothing outside a builder', () => {
 		leave( shown( risers( false ) ) );
 		vi.runAllTimers();
-		expect( measured ).not.toHaveBeenCalled();
+		expect( photoBoxes ).toHaveReturnedWith( undefined );
 		expect( close ).not.toHaveBeenCalled();
 	} );
 
@@ -162,7 +159,7 @@ describe( 'No risers’ press', () => {
 		expect( made.step.more?.count ).toBe( '' );
 		expect( made.picture.items, 'the same photos' ).toBe( items );
 		vi.runAllTimers();
-		expect( measured ).not.toHaveBeenCalled();
+		expect( photoBoxes ).not.toHaveBeenCalled();
 		expect( close ).not.toHaveBeenCalled();
 	} );
 

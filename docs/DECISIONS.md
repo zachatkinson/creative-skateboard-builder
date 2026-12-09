@@ -1502,6 +1502,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2644 · What the property tests found: five decoders that threw or let a wrong type through now refuse · 2026-12-09](#d-2644--what-the-property-tests-found-five-decoders-that-threw-or-let-a-wrong-type-through-now-refuse--2026-12-09)
 - [D-2645 · The OpenSSF silver practices met internally: a reproducible zip checked in CI, the assurance case, GOVERNANCE.md and the DCO sign-off; access continuity stays unmet · 2026-12-09](#d-2645--the-openssf-silver-practices-met-internally-a-reproducible-zip-checked-in-ci-the-assurance-case-governancemd-and-the-dco-sign-off-access-continuity-stays-unmet--2026-12-09)
 - [D-2780 · Next's press gives Next the next step's words and its step, so a press before the answer goes where it says · 2026-12-09](#d-2780--nexts-press-gives-next-the-next-steps-words-and-its-step-so-a-press-before-the-answer-goes-where-it-says--2026-12-09)
+- [D-2783 · What the presses share has one home each: hush, photoBoxes, estimateOf and StepName · 2026-12-09](#d-2783--what-the-presses-share-has-one-home-each-hush-photoboxes-estimateof-and-stepname--2026-12-09)
 
 ## The decisions
 
@@ -22674,5 +22675,15 @@ Each property was shown to fail with its decoder broken (a check taken out or lo
 **Decision.** `next.ahead` is the next step's Next whole, `{text, value}`, on the step and on the bar (`StepView`, `BarView::ahead()`, `schema/state.json`), both empty where Next goes to the review and at the review and on the change panel. `renaming()` gives Next both and puts both back at a limit. The state route's shape changes inside 1.10.0, which has not shipped.
 
 **Tests.** Red, `store.test.ts` "gives Next the next step’s words and step at No risers’ press, and both back at a limit": "expected { text: { …(2) }, …(3) } to deeply equal { text: 'Next: Hardware', …(2) }". Green. Break, `renaming()` setting the words alone: that test, "expected { text: 'Next: Hardware', …(3) } to match object", with `press-leave.test.ts` "expected 'bearings' to be 'hardware'" and the Next press's "where it says: expected 'trucks' to be 'wheels'". `HeldAnswerViewTest` holds each step's `ahead` and the bar's on a step alone; the press fixtures were written again (`CBUILD_WRITE_PRESSES=1`).
+
+**Status:** Accepted.
+
+### D-2783 · What the presses share has one home each: hush, photoBoxes, estimateOf and StepName · 2026-12-09
+
+**Context.** The lane audit (D-2778): should-fix 3, "blank the Showing count and put it back at a limit" had three homes (`press-leave.ts`, `press-onward.ts`, `press-fold.ts`); should-fix 4, `press-leave.ts` copied `show.ts`'s measuring of the stage's photos; minors 9 to 11, the bar's estimate found in two modules, "Review, or the step's label" said three times in `RailView` and `StepView`, and `leave` imported under the action's own name in `card-actions.ts`.
+
+**Decision.** `hush()` in `press-undo.ts` empties the line and gives what puts it back, a line sent with no count put back empty as before; `photoBoxes()` in `boxes.ts` and `estimateOf()` in `root.ts` find what they did; `StepName::of()`, a class of its own as a release adds no static method to a class the previous release shipped (D-1351), names a step; `card-actions.ts` imports `leave` as `leaveSlot`.
+
+**Tests.** `press-helpers.test.ts` and `HeldAnswerViewTest` hold the helpers. Break, `hush()` putting back an empty line: six tests, among them "takes the deck step’s width line and its count away at the press of Next, and puts them back at a limit" and "asks the width question again … when the press hits a limit". Every press test green as before.
 
 **Status:** Accepted.

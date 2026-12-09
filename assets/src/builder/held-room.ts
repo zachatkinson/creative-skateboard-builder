@@ -17,7 +17,7 @@
  * - **The step's height:** where a pick's answer moves the builder on to another step, the step stays at least as tall
  *   as it was, so what follows the builder stays where it was.
  */
-import { root } from './root';
+import { estimateOf, root } from './root';
 import type { StepCard } from '../types/state';
 import type { Shown } from './shape';
 import { cards } from './step-cards';
@@ -95,15 +95,6 @@ function held(
  */
 function stepOf(): HTMLElement | null {
 	return root ? root.querySelector< HTMLElement >( '.cbuild-step' ) : null;
-}
-
-/**
- * The bar's estimate, where the builder has one.
- */
-function estimateOf(): HTMLElement | null {
-	return root
-		? root.querySelector< HTMLElement >( '.cbuild-bar__estimate' )
-		: null;
 }
 
 /**

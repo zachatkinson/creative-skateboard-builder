@@ -259,7 +259,7 @@ final class StepView {
 	 * @param array<string, array<string, mixed>> $about The answer's steps, by slot.
 	 */
 	private static function named( string $slot, array $about ): string {
-		return State::REVIEW === $slot ? __( 'Review', 'creative-skateboard-builder' ) : Cast::str( $about[ $slot ]['label'] ?? $slot );
+		return StepName::of( $slot, static fn( string $key ): string => Cast::str( $about[ $key ]['label'] ?? $key ) );
 	}
 
 	/**

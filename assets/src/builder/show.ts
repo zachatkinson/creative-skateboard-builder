@@ -4,7 +4,7 @@
  */
 import { forgetSwap } from './board-swap';
 import { crossOver, moments, priced, removes } from './moments';
-import { measured } from './boxes';
+import { photoBoxes } from './boxes';
 import { cut } from './cut';
 import type { Move } from './navigate';
 import { keep } from './held-room';
@@ -121,13 +121,7 @@ function photos(
 	before: Shown,
 	after: Shown
 ): Map< Element, DOMRect > | undefined {
-	return root && removes( before, after )
-		? measured( [
-				...root.querySelectorAll(
-					'.cbuild-picture .cbuild-picture__item'
-				),
-			] )
-		: undefined;
+	return removes( before, after ) ? photoBoxes() : undefined;
 }
 
 /** What a view's change keeps from before it. */

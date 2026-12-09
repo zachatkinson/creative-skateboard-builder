@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\BarView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\StepRoom;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\StepName;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\ShopFit;
 use CreativeBranding\SkateboardBuilder\Service\State;
@@ -199,6 +200,13 @@ final class HeldAnswerViewTest extends TestCase {
 		$review = $this->view( State::REVIEW )['step'];
 		self::assertIsArray( $review );
 		self::assertSame( $none, $review['room'] );
+	}
+
+	// D-2783: a step's name, as the rail and Next say it, is Review for the review and the step's label otherwise.
+	public function test_a_steps_name_is_review_or_its_label(): void {
+		$label = static fn( string $slot ): string => strtoupper( $slot );
+		self::assertSame( 'Review', StepName::of( State::REVIEW, $label ) );
+		self::assertSame( 'WHEELS', StepName::of( SlotKey::WHEELS, $label ) );
 	}
 
 	// D-2617: No risers says whether its answer moves the builder on: where the wheels need no riser, the risers are a

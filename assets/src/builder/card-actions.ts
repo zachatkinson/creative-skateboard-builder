@@ -5,7 +5,7 @@
 import { getElement } from '@wordpress/interactivity';
 import { chosen, foretell } from './pick-mark';
 import { reserve } from './held-room';
-import { leave } from './press-leave';
+import { leave as leaveSlot } from './press-leave';
 import { swap } from './board-swap';
 import { cut } from './cut';
 import { fetchBoard, preloadOf } from './board-image';
@@ -77,7 +77,7 @@ export const cardActions = {
 		// No risers takes the slot's photo off the stage now, and where it moves the builder on, its "Showing" line
 		// (#228, D-2617).
 		if ( '0' === input.value ) {
-			leave( state.view );
+			leaveSlot( state.view );
 		}
 		// The stylesheet settles the card picked under this mark alone, never as a page or a step is drawn. The
 		// phone's stage does not stick at this mark: it starts to stick at the answer (D-303, D-356).
