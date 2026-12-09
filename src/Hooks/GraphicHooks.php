@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
 use CreativeBranding\SkateboardBuilder\Service\GraphicLeftovers;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPurge;
+use CreativeBranding\SkateboardBuilder\Service\SignInGraphics;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use WP_Post;
@@ -59,7 +60,8 @@ final class GraphicHooks implements Hookable {
 			add_action(
 				'woocommerce_guest_session_to_user_id',
 				static function ( mixed $guest, mixed $user = '' ) use ( $sign_in ): void {
-					$sign_in()->carried( $guest, $user );
+					unset( $guest );
+					$sign_in()->carry( Cast::int( $user ) );
 				},
 				10,
 				2
@@ -71,7 +73,7 @@ final class GraphicHooks implements Hookable {
 	 * From 1.10.0, what carries a visitor's graphics into the account they sign in to, built when one does; none in a
 	 * copy an earlier release's container built (#296).
 	 *
-	 * @var (Closure(): GraphicSignIn)|null
+	 * @var (Closure(): SignInGraphics)|null
 	 */
 	private ?Closure $signIn = null;
 
@@ -81,7 +83,7 @@ final class GraphicHooks implements Hookable {
 	 *
 	 * @since 1.10.0
 	 *
-	 * @param Closure(): GraphicSignIn $sign_in What carries them, built when one signs in.
+	 * @param Closure(): SignInGraphics $sign_in What carries them, built when one signs in.
 	 */
 	public function withSignIn( Closure $sign_in ): self {
 		$copy         = clone $this;

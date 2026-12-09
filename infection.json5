@@ -203,14 +203,15 @@
 			"Adapter/PostGraphicHolds.php",
 			"Adapter/WooGraphicReviews.php",
 			"Adapter/WpPrintImages.php",
-			// Cowork's 1.9.0 review (D-2737, D-2739, D-2770): WooCommerce's cart, its guest session moved to an account, and the
+			// Cowork's 1.9.0 review (D-2737, D-2739, D-2770): WooCommerce's cart, its session's graphic token, and the
 			// graphics' posts and decks through WP_Query and wc_get_products(). PlacementRouteTest, GraphicSignInTest,
-			// GraphicsUsedTest and SettingsPageTest prove them in wp-env; what they decide is Service\RemovedGraphics', which
-			// ArtPlacingTest mutates.
+			// GraphicsUsedTest and SettingsPageTest prove them in wp-env; what they decide is Service\RemovedGraphics' and
+			// SignInGraphics', which ArtPlacingTest and SignInGraphicsTest mutate (D-2741).
 			"Adapter/WooGraphicsCarted.php",
 			"Adapter/WooGraphicsUsed.php",
 			"Adapter/PostGraphicHandover.php",
-			"Hooks/GraphicSignIn.php",
+			"Adapter/WooGraphicSessions.php",
+			"Adapter/SessionGraphicToken.php",
 			"Adapter/GdPrintSheet.php",
 			"Adapter/ImagickPrintSheet.php",
 			"Adapter/WpImageMemory.php",

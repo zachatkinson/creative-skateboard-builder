@@ -45,8 +45,9 @@ final class WooGraphicOwners implements GraphicOwners {
 		if ( null === $session ) {
 			return null;
 		}
-		$token = $session->get( GraphicKeys::SESSION );
-		if ( is_string( $token ) && GraphicToken::is( $token ) ) {
+		// One rule for the session's token, which the sign-in reads too (D-2741).
+		$token = SessionGraphicToken::of( $session );
+		if ( null !== $token ) {
 			return GraphicOwner::session( $token );
 		}
 		if ( ! $start ) {

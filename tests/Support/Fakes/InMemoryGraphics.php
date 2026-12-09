@@ -30,6 +30,8 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\GraphicsUsed;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\GraphicsCarted;
+use CreativeBranding\SkateboardBuilder\Port\GraphicSessions;
+use CreativeBranding\SkateboardBuilder\Port\GraphicHandover;
 use CreativeBranding\SkateboardBuilder\Port\UnreadGraphic;
 use DateTimeImmutable;
 
@@ -37,7 +39,7 @@ use DateTimeImmutable;
  * Every graphic port in one object, so a test reads one state: the records by token, the files by name, the header
  * and the saved size the image editor answers, who is asking, the orders' completion and the settings.
  */
-final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicPrints, GraphicImages, GraphicOwners, GraphicOrders, GraphicOrderEnds, GraphicTerms, GraphicDecks, GraphicsUsed, GraphicsCarted {
+final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicPrints, GraphicImages, GraphicOwners, GraphicOrders, GraphicOrderEnds, GraphicTerms, GraphicDecks, GraphicsUsed, GraphicsCarted, GraphicSessions, GraphicHandover {
 
 	/**
 	 * Whether a deck takes a graphic or one is stored (D-2770).
@@ -67,6 +69,44 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicPrint
 	 */
 	public function carts( string $token ): bool {
 		return in_array( $token, $this->carted, true );
+	}
+
+	/**
+	 * The session's token for a visitor's graphics, or none (#296).
+	 *
+	 * @var string|null
+	 */
+	public ?string $sessionToken = null;
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function token(): ?string {
+		return $this->sessionToken;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function forget(): void {
+		$this->sessionToken = null;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param string $from The owner's key they have now.
+	 * @param string $to   The owner's key they go to.
+	 */
+	public function give( string $from, string $to ): int {
+		$given = 0;
+		foreach ( $this->records as $token => $graphic ) {
+			if ( $from === $graphic->owner && $from !== $to ) {
+				$this->records[ $token ] = new Graphic( $graphic->token, $to, $graphic->type, $graphic->width, $graphic->height, $graphic->bytes, $graphic->uploaded, $graphic->order, $graphic->orders, $graphic->released );
+				++$given;
+			}
+		}
+		return $given;
 	}
 
 	/**
