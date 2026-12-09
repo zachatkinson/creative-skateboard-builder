@@ -22972,4 +22972,6 @@ Cowork's 1.9.0 review, #297: once the site kept as many graphics no order holds 
 
 1. **The log.** Each refusal at the limit, in both places it is made (before the file is decoded, and where uploads sent together pass the count, SEC-4, D-2298), writes `graphic_site_full` at error level, once an hour, with the count and the limit and nothing about the shopper (`docs/PRIVACY.md`).
 
-The Site Health test and the settings card's line follow in the commits after.
+2. **Site Health, before and at the limit.** A direct test, `cbuild_graphic_count`, reads the count against the limit (`SiteCount`, through `GraphicCount`): good below four fifths, recommended from four fifths, critical at the limit. Four fifths, 80 %, is where AWS Trusted Advisor's service limit checks turn yellow, red at 100 % (<https://docs.aws.amazon.com/awssupport/latest/user/service-limits.html>), and the threshold Google Cloud's quota guides set their alerts at (<https://docs.cloud.google.com/docs/quotas/implement-common-use-cases>, <https://cloud.google.com/blog/products/gcp/google-cloud-introduces-quota-monitoring-solution>). As a share it scales with the limit: two graphics left at the least, 10, and 40 at the default, 200, which at the default hourly cap is time to act. The test is built when Site Health runs, as the editor's is (D-2731, D-2498).
+
+The settings card's line follows in the commit after.

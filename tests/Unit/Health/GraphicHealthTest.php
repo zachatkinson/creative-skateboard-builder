@@ -11,17 +11,28 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Health;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Health\GraphicHealth;
+use CreativeBranding\SkateboardBuilder\Service\GraphicCount;
 use CreativeBranding\SkateboardBuilder\Service\UnsavedTypes;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\SiteCount;
+use CreativeBranding\SkateboardBuilder\Words\CountWords;
+use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * #294 (D-2731): Site Health says where no image editor the graphics are saved with can save a type a shopper may
- * upload, critical, since every such upload is refused, and that the graphics can be saved where each type is.
+ * upload, critical, since every such upload is refused, and that the graphics can be saved where each type is. #297
+ * (D-2732): how many graphics no order holds the site keeps against Graphics the site keeps, recommended from four
+ * fifths and critical at the limit, on both sides of each edge.
  */
 #[CoversClass( GraphicHealth::class )]
 #[CoversClass( UnsavedTypes::class )]
+#[CoversClass( CountWords::class )]
+#[CoversClass( SiteCount::class )]
+#[CoversClass( GraphicCount::class )]
 final class GraphicHealthTest extends TestCase {
 
 	private InMemoryGraphics $graphics;
@@ -32,17 +43,19 @@ final class GraphicHealthTest extends TestCase {
 
 	private function health(): GraphicHealth {
 		$graphics = $this->graphics;
-		return new GraphicHealth( static fn(): InMemoryGraphics => $graphics );
+		return new GraphicHealth( static fn(): InMemoryGraphics => $graphics, static fn(): GraphicCount => new GraphicCount( $graphics, $graphics ), static fn(): InMemoryGraphics => $graphics );
 	}
 
 	public function test_the_test_is_added_to_the_direct_ones(): void {
 		$health = $this->health();
 		$tests  = $health->tests( array( 'direct' => array( 'theirs' => array( 'label' => 'x' ) ) ) );
 		self::assertIsArray( $tests );
-		self::assertSame( array( 'theirs', 'cbuild_graphic_editor' ), array_keys( $tests['direct'] ) );
+		self::assertSame( array( 'theirs', 'cbuild_graphic_editor', 'cbuild_graphic_count' ), array_keys( $tests['direct'] ) );
 		self::assertSame( array( $health, 'editor' ), $tests['direct']['cbuild_graphic_editor']['test'] );
 		self::assertSame( 'An image editor for shoppers\' graphics', $tests['direct']['cbuild_graphic_editor']['label'] );
-		self::assertSame( array( 'direct' => array( 'cbuild_graphic_editor' => $tests['direct']['cbuild_graphic_editor'] ) ), $health->tests( array() ) );
+		self::assertSame( array( $health, 'count' ), $tests['direct']['cbuild_graphic_count']['test'] );
+		self::assertSame( 'How many shoppers\' graphics the site keeps', $tests['direct']['cbuild_graphic_count']['label'] );
+		self::assertSame( array( 'direct' => array( 'cbuild_graphic_editor' => $tests['direct']['cbuild_graphic_editor'], 'cbuild_graphic_count' => $tests['direct']['cbuild_graphic_count'] ) ), $health->tests( array() ) );
 		self::assertSame( 'not tests', $health->tests( 'not tests' ) );
 	}
 
@@ -69,5 +82,66 @@ final class GraphicHealthTest extends TestCase {
 		self::assertSame( 'critical', $result['status'] );
 		self::assertSame( '<p>No image editor on this site can save a PNG image, so a shopper who uploads one as their own graphic is refused every time.</p>', $result['description'] );
 		self::assertSame( array( GraphicType::Png ), UnsavedTypes::of( $this->graphics ) );
+	}
+
+	/**
+	 * The count against a limit of 10, on both sides of four fifths and of the limit.
+	 *
+	 * @return iterable<string, array{int, string, string}>
+	 */
+	public static function counts(): iterable {
+		yield 'none' => array( 0, 'good', 'There is room on the site for shoppers\' graphics' );
+		yield 'one under four fifths' => array( 7, 'good', 'There is room on the site for shoppers\' graphics' );
+		yield 'four fifths' => array( 8, 'recommended', 'The site is nearly full of shoppers\' graphics' );
+		yield 'one under the limit' => array( 9, 'recommended', 'The site is nearly full of shoppers\' graphics' );
+		yield 'the limit' => array( 10, 'critical', 'Shoppers\' graphics are refused: the site keeps as many as it allows' );
+		yield 'past it, the limit lowered' => array( 11, 'critical', 'Shoppers\' graphics are refused: the site keeps as many as it allows' );
+	}
+
+	#[DataProvider( 'counts' )]
+	public function test_the_count_is_good_below_four_fifths_recommended_from_them_and_critical_at_the_limit( int $held, string $status, string $label ): void {
+		$this->graphics->settings = array( 'graphic_site_count' => 10 );
+		$this->held( $held );
+		$result = $this->health()->count();
+		self::assertSame( array( $status, 'cbuild_graphic_count', $label ), array( $result['status'], $result['test'], $result['label'] ) );
+	}
+
+	public function test_the_count_says_what_is_kept_and_from_four_fifths_what_comes_and_what_to_do(): void {
+		$this->graphics->settings = array( 'graphic_site_count' => 10, 'graphic_unordered_days' => 3 );
+		$this->held( 1 );
+		$room = $this->health()->count();
+		self::assertSame( '<p>The site keeps 1 graphic no order holds, of the 10 it allows.</p>', $room['description'] );
+		self::assertSame( '', $room['actions'] );
+		$this->held( 8 );
+		$near = $this->health()->count();
+		self::assertSame( '<p>The site keeps 8 graphics no order holds, of the 10 it allows. At the limit, a new upload that replaces none of the shopper&#039;s own is refused until the oldest are deleted, 3 days after each was uploaded.</p>', $near['description'] );
+		$action = '<p>Raise Graphics the site keeps, or lower Days a graphic is kept, in WooCommerce &gt; Settings &gt; Builder, Shoppers&#039; own graphics.</p>';
+		self::assertSame( $action, $near['actions'] );
+		$this->held( 10 );
+		$full = $this->health()->count();
+		self::assertSame( '<p>The site keeps 10 graphics no order holds, of the 10 it allows. A new upload that replaces none of the shopper&#039;s own is refused until the oldest are deleted, 3 days after each was uploaded.</p>', $full['description'] );
+		self::assertSame( $action, $full['actions'] );
+		$this->graphics->settings = array( 'graphic_site_count' => 10, 'graphic_unordered_days' => 1 );
+		self::assertStringEndsWith( '1 day after each was uploaded.</p>', $this->health()->count()['description'], 'one day' );
+	}
+
+	public function test_a_graphic_an_order_holds_is_not_counted(): void {
+		$this->graphics->settings = array( 'graphic_site_count' => 10 );
+		$this->held( 7 );
+		$this->graphics->records[ str_repeat( 'f', 32 ) ] = new Graphic( str_repeat( 'f', 32 ), 'user:9', GraphicType::Png, 1, 1, 1, new DateTimeImmutable( '2026-12-01' ), 42 );
+		self::assertSame( 'good', $this->health()->count()['status'] );
+	}
+
+	/**
+	 * The site keeps this many graphics no order holds.
+	 *
+	 * @param int $held How many.
+	 */
+	private function held( int $held ): void {
+		$this->graphics->records = array();
+		for ( $i = 0; $i < $held; ++$i ) {
+			$token                             = sprintf( '%032x', $i );
+			$this->graphics->records[ $token ] = new Graphic( $token, 'user:' . $i, GraphicType::Png, 1, 1, 1, new DateTimeImmutable( '2026-12-01' ), 0 );
+		}
 	}
 }

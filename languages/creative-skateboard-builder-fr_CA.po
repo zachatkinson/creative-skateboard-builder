@@ -8104,3 +8104,44 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#: src/Health/GraphicHealth.php
+msgid "How many shoppers' graphics the site keeps"
+msgstr "Combien d’images de clients le site conserve"
+
+#: src/Words/CountWords.php
+msgid "There is room on the site for shoppers' graphics"
+msgstr "Le site a de la place pour les images des clients"
+
+#: src/Words/CountWords.php
+msgid "The site is nearly full of shoppers' graphics"
+msgstr "Le site est presque plein d’images de clients"
+
+#: src/Words/CountWords.php
+msgid "Shoppers' graphics are refused: the site keeps as many as it allows"
+msgstr "Les images des clients sont refusées : le site en conserve autant qu’il en permet"
+
+#: src/Words/CountWords.php
+#. translators: 1: how many graphics no order holds the site keeps, such as 12. 2: how many it allows, such as 200.
+msgid "The site keeps %1$s graphic no order holds, of the %2$s it allows."
+msgid_plural "The site keeps %1$s graphics no order holds, of the %2$s it allows."
+msgstr[0] "Le site conserve %1$s image qu’aucune commande ne retient, sur les %2$s qu’il permet."
+msgstr[1] "Le site conserve %1$s images qu’aucune commande ne retient, sur les %2$s qu’il permet."
+
+#: src/Words/CountWords.php
+#. translators: %s: how many days after its upload a graphic no order holds is deleted, such as 7.
+msgid "At the limit, a new upload that replaces none of the shopper's own is refused until the oldest are deleted, %s day after each was uploaded."
+msgid_plural "At the limit, a new upload that replaces none of the shopper's own is refused until the oldest are deleted, %s days after each was uploaded."
+msgstr[0] "À la limite, un nouveau téléversement qui ne remplace aucune image du client est refusé jusqu’à ce que les plus anciennes soient supprimées, %s jour après leur téléversement."
+msgstr[1] "À la limite, un nouveau téléversement qui ne remplace aucune image du client est refusé jusqu’à ce que les plus anciennes soient supprimées, %s jours après leur téléversement."
+
+#: src/Words/CountWords.php
+#. translators: %s: how many days after its upload a graphic no order holds is deleted, such as 7.
+msgid "A new upload that replaces none of the shopper's own is refused until the oldest are deleted, %s day after each was uploaded."
+msgid_plural "A new upload that replaces none of the shopper's own is refused until the oldest are deleted, %s days after each was uploaded."
+msgstr[0] "Un nouveau téléversement qui ne remplace aucune image du client est refusé jusqu’à ce que les plus anciennes soient supprimées, %s jour après leur téléversement."
+msgstr[1] "Un nouveau téléversement qui ne remplace aucune image du client est refusé jusqu’à ce que les plus anciennes soient supprimées, %s jours après leur téléversement."
+
+#: src/Words/CountWords.php
+msgid "Raise Graphics the site keeps, or lower Days a graphic is kept, in WooCommerce > Settings > Builder, Shoppers' own graphics."
+msgstr "Augmentez Images conservées par le site, ou baissez Jours de conservation d’une image, dans WooCommerce > Réglages > Configurateur, Images des clients."
