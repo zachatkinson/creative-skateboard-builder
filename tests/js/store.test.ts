@@ -1852,6 +1852,38 @@ describe( 'the store', () => {
 		expect( div.hasAttribute( 'data-picked' ), 'a new step' ).toBe( false );
 	} );
 
+	// The settled card is no animated element once it has settled: Chromium restyles an element whose CSS animation
+	// still matches each time the cards are restyled, at each press's focus and pick, though it has ended (#268, D-2472).
+	it( 'lets the mark go once the picked card has settled, or its settle is cancelled, and not for any other animation', () => {
+		const { radio } = form();
+		const div = wrapped();
+		setElement( div );
+		(
+			defined.definition as { callbacks: { init: () => void } }
+		 ).callbacks.init();
+		const ended = ( type: string, animationName: string ): void => {
+			radio.dispatchEvent(
+				Object.assign( new Event( type, { bubbles: true } ), {
+					animationName,
+				} )
+			);
+		};
+		actions.pick( { target: radio } as unknown as Event );
+		ended( 'animationend', 'cbuild-arrive' );
+		expect(
+			div.hasAttribute( 'data-picked' ),
+			'another animation keeps it'
+		).toBe( true );
+		ended( 'animationend', 'cbuild-settle' );
+		expect( div.hasAttribute( 'data-picked' ), 'settled' ).toBe( false );
+		actions.pick( { target: radio } as unknown as Event );
+		expect( div.hasAttribute( 'data-picked' ), 'the next pick' ).toBe(
+			true
+		);
+		ended( 'animationcancel', 'cbuild-settle' );
+		expect( div.hasAttribute( 'data-picked' ), 'cancelled' ).toBe( false );
+	} );
+
 	it( 'says the build and its total after a pick, and leaves focus and the title alone', async () => {
 		const { radio } = form();
 		document.body.insertAdjacentHTML(
