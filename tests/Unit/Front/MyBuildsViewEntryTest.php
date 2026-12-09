@@ -171,6 +171,13 @@ final class MyBuildsViewEntryTest extends TestCase {
 		}
 		$row = $this->view->entry( $kept( $token ), null, '1 November 2026', $photo );
 		self::assertSame( array( null, '<img deck=103>' ), array( $row['picture'], $row['photo'] ), 'a view an earlier release\'s container built has no graphics to read' );
+		// A ready build whose picture is made shows the graphic still, not the picture without it.
+		$state = $this->check->priced( self::KIT, self::COMPLETE, true );
+		self::assertNotNull( $state );
+		$this->pictures->compose( self::KIT, self::COMPLETE );
+		$row = $view->entry( $kept( $token ), $state, '1 November 2026', $photo );
+		self::assertTrue( $row['ready'] );
+		self::assertSame( 'https://shop.test/wp-json/cbuild/v1/graphics/' . $token . '?size=view&_wpnonce=nonce-wp_rest', $row['picture'] );
 	}
 
 	public function test_a_deck_drawn_otherwise_or_no_deck_has_no_photo(): void {

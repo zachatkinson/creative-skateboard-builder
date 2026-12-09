@@ -104,6 +104,38 @@ final class EmbeddedProfileTest extends TestCase {
 		self::assertNotFalse( imagecreatefromstring( $embedded ) );
 	}
 
+	// The bounds and lengths the chunks are read by: a PNG that is its header and no more takes the profile; bytes too
+	// few for a chunk after its last are left out; a chunk of 256 bytes or more, its length in more than one byte, is
+	// kept whole and the chunks after it are read where they start: the sRGB chunk after it is found, and left out.
+	public function test_a_pngs_chunks_are_read_by_their_lengths_to_its_end(): void {
+		$png  = self::image( 'png' );
+		$bare = EmbeddedProfile::png( substr( $png, 0, 33 ), self::profile() );
+		self::assertNotNull( $bare, 'its signature and header alone' );
+		self::assertSame( array( 'IHDR', 'iCCP' ), array_column( self::chunks( $bare ), 0 ) );
+		$tail = EmbeddedProfile::png( $png . str_repeat( "\0", 11 ), self::profile() );
+		self::assertNotNull( $tail );
+		self::assertSame( 'IEND', substr( $tail, -8, 4 ), 'the eleven bytes after IEND, too few for a chunk, are left out' );
+		$text  = 'Comment' . "\0" . str_repeat( 'w', 292 );
+		$long  = pack( 'N', strlen( $text ) ) . 'tEXt' . $text . pack( 'N', crc32( 'tEXt' . $text ) );
+		$srgb  = pack( 'N', 1 ) . 'sRGB' . "\0" . pack( 'N', crc32( 'sRGB' . "\0" ) );
+		$after = EmbeddedProfile::png( substr( $png, 0, 33 ) . $long . $srgb . substr( $png, 33 ), self::profile() );
+		self::assertNotNull( $after );
+		$chunks = self::chunks( $after );
+		self::assertSame( array( 'IHDR', 'iCCP', 'tEXt' ), array_slice( array_column( $chunks, 0 ), 0, 3 ) );
+		self::assertSame( $text, $chunks[2][1], '300 bytes, whole' );
+		self::assertFalse( strpos( $after, $srgb ), 'the sRGB chunk after it, read where it starts, left out' );
+		self::assertSame( substr( $after, 0, 33 + 12 + strlen( $chunks[1][1] ) ) . $long . substr( $png, 33 ), $after );
+		self::assertSame( 'IEND', $chunks[ count( $chunks ) - 1 ][0] );
+		self::assertNotFalse( imagecreatefromstring( $after ), 'and the image after it reads' );
+	}
+
+	public function test_a_jpeg_of_its_start_and_end_alone_takes_the_profile(): void {
+		$embedded = EmbeddedProfile::jpeg( "\xFF\xD8\xFF\xD9", self::profile() );
+		self::assertNotNull( $embedded );
+		self::assertSame( "\xFF\xD8\xFF\xE2", substr( $embedded, 0, 4 ) );
+		self::assertSame( "\xFF\xD9", substr( $embedded, -2 ) );
+	}
+
 	public function test_what_is_not_the_type_named_or_a_profile_too_large_for_one_segment_is_refused(): void {
 		$png  = self::image( 'png' );
 		$jpeg = self::image( 'jpeg' );

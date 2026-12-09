@@ -61,6 +61,30 @@ final class PrintMemoryTest extends TestCase {
 		self::assertSame( 2000 * 4000 + 2550 * 5100 + $across * $along + 2625 * 9825, PrintMemory::pixels( $layout, new ArtSize( 2000, 4000 ) ) );
 	}
 
+	/**
+	 * The turned box is rounded to a millionth before it is rounded up: a side five millionths past a whole number takes
+	 * the next, one a ten-millionth past is the whole number, the float noise a quarter turn's cosine leaves.
+	 *
+	 * @return array<string, array{int, int, int, int, int, int, int}>
+	 */
+	public static function edges(): array {
+		return array(
+			'along, five millionths past 2398'  => array( 11, 191600, 1770, 2263, 2003, 2604, 2399 ),
+			'across, a ten-millionth past 3266' => array( 40, 189000, 2169, 2232, 2421, 3266, 3290 ),
+			'across, three millionths past 2695' => array( 41, 198100, 1210, 2340, 1416, 2696, 2604 ),
+			'along, a ten-millionth past 3266'  => array( 50, 189000, 2169, 2232, 2421, 3290, 3266 ),
+		);
+	}
+
+	#[DataProvider( 'edges' )]
+	public function test_a_turned_side_a_hair_past_a_whole_number_is_rounded_to_a_millionth_first( int $turn, int $placed, int $height, int $width, int $tall, int $across, int $along ): void {
+		$art    = new ArtSize( 2000, $height );
+		$layout = PrintLayout::of( new GraphicLine( str_repeat( 'a', 32 ), 1, 2, new Placement( 0, 0, $placed, $turn ), 300, 215900, 825500 ), $art, 300, 125 );
+		self::assertNotNull( $layout );
+		self::assertSame( array( $width, $tall ), array( $layout->artWidth, $layout->artHeight ) );
+		self::assertSame( 2000 * $height + $width * $tall + $across * $along + $layout->width * $layout->height, PrintMemory::pixels( $layout, $art ) );
+	}
+
 	public function test_the_megabytes_are_the_pixels_at_gds_bytes_each_rounded_up(): void {
 		self::assertSame( 9, GdMemory::BYTES_PER_PIXEL );
 		self::assertSame( 1, PrintMemory::megabytes( 1 ) );
