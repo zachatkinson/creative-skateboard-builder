@@ -4,6 +4,7 @@ import type { APIResponse, Route } from '@playwright/test';
 import { test, expect, Page, inLocale } from './support/test';
 import { axe } from './support/axe';
 import { SITE } from './support/site';
+import { stateAnswered } from './support/state';
 import {
 	holdAnswers,
 	now,
@@ -117,10 +118,15 @@ test.describe( 'A long step', () => {
 		page,
 		javaScriptEnabled,
 	}, info ) => {
-		const search = async ( query: string ) => {
-			await page.locator( '#cbuild-search' ).fill( query );
-			await page.locator( '#cbuild-search' ).press( 'Enter' );
-		};
+		// Each press waits for the state route's answer, however long the site takes to give it, then reads what it drew
+		// (#279, D-2611): under load the answer came past an expect's 5 s. Without a script the press loads a page.
+		const asked = ( press: () => Promise< unknown > ) =>
+			javaScriptEnabled ? stateAnswered( page, press ) : press();
+		const search = ( query: string ) =>
+			asked( async () => {
+				await page.locator( '#cbuild-search' ).fill( query );
+				await page.locator( '#cbuild-search' ).press( 'Enter' );
+			} );
 		await page.goto( at() );
 		await search( 'Ponies' );
 		const found = page.locator( '.cbuild-found' );
@@ -138,7 +144,9 @@ test.describe( 'A long step', () => {
 		if ( javaScriptEnabled ) {
 			await axe( page, 'a search that finds nothing here', '.cbuild' );
 		}
-		await found.getByRole( 'button', { name: 'Show 8″ decks' } ).click();
+		await asked( () =>
+			found.getByRole( 'button', { name: 'Show 8″ decks' } ).click()
+		);
 		await expect( cards( page ) ).toHaveCount( 1 );
 		await expect( cards( page ).first() ).toContainText( 'Ponies' );
 		// Without JavaScript the button's width follows the form's own in the address, and PHP reads the last.
@@ -160,7 +168,9 @@ test.describe( 'A long step', () => {
 		).toHaveCount( 0 );
 		await expect( page.locator( '.cbuild-sort' ) ).toBeHidden();
 		await expect( page.locator( '.cbuild-step__count' ) ).toBeHidden();
-		await found.getByRole( 'button', { name: 'Clear search' } ).click();
+		await asked( () =>
+			found.getByRole( 'button', { name: 'Clear search' } ).click()
+		);
 		await expect( cards( page ) ).toHaveCount( 30 );
 		// Listed again, Sort and the count are back.
 		await expect( page.locator( '.cbuild-sort' ) ).toBeVisible();
