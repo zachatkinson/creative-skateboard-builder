@@ -557,12 +557,12 @@ Gathered on 9 December 2026, with Zach's word to knock out as much as can be don
 | Item | What it needs | Who |
 | --- | --- | --- |
 | Skatehouse's setup | The list under "Skatehouse's setup" below: the kit, the specs and a clean Catalogue check, the block on its page, the presets, the photos to `PICTURE.md`, Skatehouse's own build-and-checkout test, one build paid in Stripe's test mode | The shop and Zach; the plugin's part is already built |
-| The owner's seven answers for custom decks | A3 was built on defaults as settings (D-2074); the answers may change settings or copy | The owner, through Zach |
-| The signed update manifest | An Ed25519 key pair and its backup, then D-1100's signature, `release.yml`'s signing job and the updater's checks, still reading an unsigned manifest for one release | Zach decides when to make the key (D-1831) |
+| The owner's seven answers for custom decks | A3 was built on defaults as settings (D-2074); the answers may change settings or copy | The owner; Zach asks him (9 December 2026) |
+| The signed update manifest | An Ed25519 key pair and its backup, then D-1100's signature, `release.yml`'s signing job and the updater's checks, still reading an unsigned manifest for one release | Considered for 2.0.0, not before: a finishing touch, Zach, 9 December 2026 (D-1831, D-2775) |
 | The older flakes still open | #93, #177, #197, #249, #253, #267 and #308: each found fixed with its run, or fixed | Milestone 20 |
 | Mature Content's companion release | Blur a flagged part through `cbuild_part_classes` and `mcw_image_selectors` | Claude in Cowork |
 | Creative Loyalty | Points per part line, and a points line through `cbuild_summary_notes` | Its own brief, Phase 3 |
-| The siblings' admins | Search, then Shipment Tracking, then Reviews, on DataForm and DataViews, as below | Each a sibling release Zach authorises |
+| The siblings' admins | Search, then Shipment Tracking, then Reviews, on DataForm and DataViews, as below | Each a sibling release Zach authorises; not yet (Zach, 9 December 2026) |
 | 2.0.0 | As in the table above | Last |
 
 ### Companion releases
