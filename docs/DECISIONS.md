@@ -1522,6 +1522,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2694 · A refusal's reason is chosen by a key and kept as the shop wrote it, or in English, and each reader translates it · 2026-12-09](#d-2694--a-refusals-reason-is-chosen-by-a-key-and-kept-as-the-shop-wrote-it-or-in-english-and-each-reader-translates-it--2026-12-09)
 - [D-2695 · The review box's checks, notices and download, as A4's audit asked · 2026-12-09](#d-2695--the-review-boxs-checks-notices-and-download-as-a4s-audit-asked--2026-12-09)
 - [D-2696 · The upload benchmark starts from a site as activation leaves it, so a one-off Action Scheduler group isn't counted as an upload's · 2026-12-09](#d-2696--the-upload-benchmark-starts-from-a-site-as-activation-leaves-it-so-a-one-off-action-scheduler-group-isnt-counted-as-an-uploads--2026-12-09)
+- [D-2697 · Imagick's two colour branches are tested: a CMYK JPEG with no profile, and a profile with the shipped sRGB one missing · 2026-12-09](#d-2697--imagicks-two-colour-branches-are-tested-a-cmyk-jpeg-with-no-profile-and-a-profile-with-the-shipped-srgb-one-missing--2026-12-09)
+- [D-2698 · The editor's choice, the graphics routes' guard and the graphics' query are each written once · 2026-12-09](#d-2698--the-editors-choice-the-graphics-routes-guard-and-the-graphics-query-are-each-written-once--2026-12-09)
+- [D-2699 · GraphicReviewTest builds WooCommerce's mailer once, before its paid order · 2026-12-09](#d-2699--graphicreviewtest-builds-woocommerces-mailer-once-before-its-paid-order--2026-12-09)
 - [D-2720 · The landing's last step removes each lane's worktree once its work is on the pushed milestone branch · 2026-12-09](#d-2720--the-landings-last-step-removes-each-lanes-worktree-once-its-work-is-on-the-pushed-milestone-branch--2026-12-09)
 - [D-2721 · After the tag, tools/release-tidy.sh puts the main checkout on main and removes the worktrees the tag holds · 2026-12-09](#d-2721--after-the-tag-toolsrelease-tidysh-puts-the-main-checkout-on-main-and-removes-the-worktrees-the-tag-holds--2026-12-09)
 - [D-2722 · tools/tidy.sh --report lists what has built up, and deletes nothing · 2026-12-09](#d-2722--toolstidysh---report-lists-what-has-built-up-and-deletes-nothing--2026-12-09)
@@ -22905,6 +22908,36 @@ Nothing shipped names print files the old way: 1.9.0 made none.
 **Decision.** `GraphicUploadBenchmarkTest::set_up()` runs `UpkeepOwed::ensure()`, as activation does. The budget stays 24; nothing on the upload's path changes, and the retention's queueing is still counted. Measured from that state: 20 under GD, 23 under Imagick and for the rotated P3 photo.
 
 **Tests.** Red on lane 2 with the group's row deleted, as on CI: "an upload's queries: Failed asserting that 25 is equal to 24 or is less than 24" at GraphicUploadBenchmarkTest.php:180 and :219, as CI. Green after: 20, 23 and 23. Break (the `ensure()` call removed, the row deleted again): 26 at :225.
+
+**Status:** Accepted.
+
+### D-2697 · Imagick's two colour branches are tested: a CMYK JPEG with no profile, and a profile with the shipped sRGB one missing · 2026-12-09
+
+**Context.** A4's whole-module audit, Routes F6. `GraphicImagickEditor::forget()` turns a CMYK image with no profile to sRGB by its numbers, and refuses an image with a profile where `SrgbProfile::bytes()` finds no shipped profile. Neither branch had a test, and the fixtures had no CMYK file, the kind print shops are most often sent.
+
+**Decision.** `tests/Fixtures/graphics/cmyk.jpg`, 40 by 30 pixels of cmyk(0, 33.3, 55.6, 29.4) % with no profile, made with Imagick, joins the fixtures. No code changes: both branches behave as D-2224 and D-2237 say.
+
+**Tests.** `GraphicRouteTest::test_a_cmyk_jpeg_with_no_profile_is_saved_as_srgb_under_imagick` (three channels, (180, 120, 80) within 3 levels) and `::test_a_graphic_with_a_profile_is_refused_where_the_shipped_srgb_profile_is_missing` (the profile moved aside and put back in `finally`; `cbuild_graphic_unreadable`, no record, no file). Both green on the code as it stands. Breaks: the colourspace turn removed, red "Failed asserting that 4 is identical to 3" at GraphicRouteTest.php:198; the missing-profile check off, red at :222.
+
+**Status:** Accepted.
+
+### D-2698 · The editor's choice, the graphics routes' guard and the graphics' query are each written once · 2026-12-09
+
+**Context.** A4's whole-module audit, Routes F8. Duplication is a should-fix by default (AUDIT.md). Which editor WordPress would save with was worked out twice (`WpGdRoom::pixels()` and `WpPrintImages::imagick()`). `WpGdRoom::limit()` only passed `WpImageMemory::limit()` through. `PostGraphicHolds::found()` rebuilt `PostGraphics::posts()`'s query by token. The graphics routes' `RouteGuard::around( …, 'graphic_route_', 'The graphics route could not answer.' )` was written out five times. None is big enough for jscpd.
+
+**Decision.** Three classes new in 1.10.0, as `GraphicEditors`, `PostGraphics` and `RouteGuard` shipped in 1.9.0 and gain no member (D-1351): `ChosenEditor::of( $mime )` alone calls `_wp_image_editor_choose()`; `GraphicPosts::found( $query )` holds the graphics' query, which `PostGraphics::posts()` and `PostGraphicHolds::found()` both use; `GraphicGuard::around( $callback, $logger )` holds the graphics routes' mark and line. `WpGdRoom::limit()` is gone.
+
+**Tests.** `OneHomeTest` reads `src/`'s tokens, so a comment is not counted, and holds `_wp_image_editor_choose` to `ChosenEditor.php`, `'graphic_route_'` to `GraphicGuard.php`, and a `WP_Query` beside `GraphicKeys::POST_TYPE` to `GraphicPosts.php` and `PostGraphics.php` (whose count and page queries differ). Red before: WpGdRoom.php and WpPrintImages.php, GraphicRoute.php and PlacementRoute.php, and PostGraphicHolds.php named. The graphics' integration tests are unchanged and green.
+
+**Status:** Accepted.
+
+### D-2699 · GraphicReviewTest builds WooCommerce's mailer once, before its paid order · 2026-12-09
+
+**Context.** An integration run on lane 2 (filter `Graphic|Placement|Print`, seed 1796838164) failed `GraphicReviewTest::test_approval_is_kept_queues_the_print_file_tells_the_shopper_and_is_announced`: the approved email went twice. D-2692 made the test's order paid, so its save moves it to processing, and WooCommerce's `send_transactional_email` builds the mailer where none is (class-wc-emails.php:208). `set_up()` then built a fresh one (`freshMailer()`), and both instances' "Graphic approved" emails heard `cbuild_graphic_approved_notification`, each object traced to its constructor. It happened only where no earlier test in the process had left a mailer, so in some orders alone. No shop builds two mailers in a request.
+
+**Decision.** `set_up()` builds the fresh mailer first, then the order, then clears the mail its status change sent.
+
+**Tests.** Red with the seed: "one email, not WooCommerce's customer note too: Your graphic on order #14 is approved | Your graphic on order #14 is approved" at GraphicReviewTest.php:156. Green with the same seed, 175 tests. Break (the old order of the three lines): the same red.
 
 **Status:** Accepted.
 

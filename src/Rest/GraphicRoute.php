@@ -107,7 +107,7 @@ final class GraphicRoute implements Hookable {
 			'/graphics',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
-				'callback'            => RouteGuard::around( array( $this, 'upload' ), $this->logger, 'graphic_route_', 'The graphics route could not answer.' ),
+				'callback'            => GraphicGuard::around( array( $this, 'upload' ), $this->logger ),
 				// Anyone may upload: a guest's graphic is theirs by their session. The nonce is checked in the callback.
 				'permission_callback' => '__return_true',
 				'args'                => GraphicAnswers::kit(),
@@ -119,7 +119,7 @@ final class GraphicRoute implements Hookable {
 			array(
 				array(
 					'methods'             => WP_REST_Server::READABLE,
-					'callback'            => RouteGuard::around( array( $this, 'read' ), $this->logger, 'graphic_route_', 'The graphics route could not answer.' ),
+					'callback'            => GraphicGuard::around( array( $this, 'read' ), $this->logger ),
 					// Its owner and staff alone, checked in the callback, so anyone else is told it is not there (404).
 					'permission_callback' => '__return_true',
 					'args'                => GraphicAnswers::token() + array(
@@ -132,7 +132,7 @@ final class GraphicRoute implements Hookable {
 				),
 				array(
 					'methods'             => WP_REST_Server::DELETABLE,
-					'callback'            => RouteGuard::around( array( $this, 'delete' ), $this->logger, 'graphic_route_', 'The graphics route could not answer.' ),
+					'callback'            => GraphicGuard::around( array( $this, 'delete' ), $this->logger ),
 					// As above; the nonce too.
 					'permission_callback' => '__return_true',
 					'args'                => GraphicAnswers::token(),
