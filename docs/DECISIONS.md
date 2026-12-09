@@ -1045,6 +1045,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2447 · The update's upload script waits for the failed page's picture on a wait of its own, and says when it is not kept · 2026-12-08](#d-2447--the-updates-upload-script-waits-for-the-failed-pages-picture-on-a-wait-of-its-own-and-says-when-it-is-not-kept--2026-12-08)
 - [D-2460 · Imagick's corner reads one pixel past the edge are equivalent mutants, as ImageMagick reads the edge there · 2026-12-08](#d-2460--imagicks-corner-reads-one-pixel-past-the-edge-are-equivalent-mutants-as-imagemagick-reads-the-edge-there--2026-12-08)
 - [D-2461 · ShopSession is left to the integration suite with the other WooCommerce session adapters · 2026-12-08](#d-2461--shopsession-is-left-to-the-integration-suite-with-the-other-woocommerce-session-adapters--2026-12-08)
+- [D-2475 · The graphic editor's axe checks bring a control the sticky bar cuts into view first, as the axe states test does · 2026-12-08](#d-2475--the-graphic-editors-axe-checks-bring-a-control-the-sticky-bar-cuts-into-view-first-as-the-axe-states-test-does--2026-12-08)
+- [D-2476 · The graphic editor's 3D names test needs WebGL 2, as every 3D view test does · 2026-12-08](#d-2476--the-graphic-editors-3d-names-test-needs-webgl-2-as-every-3d-view-test-does--2026-12-08)
+- [D-2477 · The browser tests sign a shopper in by wp-login.php's own post, never by typing into its form · 2026-12-08](#d-2477--the-browser-tests-sign-a-shopper-in-by-wp-loginphps-own-post-never-by-typing-into-its-form--2026-12-08)
+- [D-2478 · The editor's keys test reloads after the turn's own request is answered · 2026-12-08](#d-2478--the-editors-keys-test-reloads-after-the-turns-own-request-is-answered--2026-12-08)
 
 ### Releases and the repository
 
@@ -21649,5 +21653,45 @@ Break, with `Mount::summary()`'s `hidden` taken out: `PartSpecsFormTest` and `Bu
 **Decision.** The mutation job sets up Node and runs `npm ci` straight after Composer's install, before Infection, so every step the dry run needs runs whenever the dry run does. Moving them was chosen over giving each `!cancelled()`: it keeps the installs in one place with the job's other setup and costs nothing, as Infection runs either way. Gate 10 (`tools/gate-release.awk`) now reads ci.yml as well as release.yml, and adds a rule: where the dry run's step runs whatever an earlier step did (`!cancelled()`, `always()` or `failure()` in its `if:`), each install (Composer's, setup-node, `npm ci`) comes before any step that can fail, or carries such a condition itself. Gate 9 stays on release.yml alone.
 
 **Tests.** `tests/Fixtures/gates/10-dry-run-after-a-skipped-install.ci.yml.fixture` is the job as it was, and gate 10 rejects it. Gate 10 on the tree before the move failed on ci.yml's lines 437 and 441 (`actions/setup-node`, `npm ci`); after it, clean.
+
+**Status:** Accepted.
+
+### D-2475 · The graphic editor's axe checks bring a control the sticky bar cuts into view first, as the axe states test does · 2026-12-08
+
+**What happened.** CI's run 48201528527 on a96e9331, the first run of M19's graphic editor on every engine, failed two of `graphic-editor.spec.ts`'s axe checks on firefox-phone (412 by 915): "places, scales and turns the graphic by its buttons and keys" at "the editor with a graphic placed", `target-size` on Move graphic right, "partially obscured (smallest space is 198px by 11.3px)" by `.cbuild-bar__total` and the bar's Next button; and "passes axe on kadence, dark, with a resolution too low to print and with a refusal" at "the editor's low resolution on kadence, dark", the same on Move graphic down (222.9 by 11.5 px). On a phone the editor is taller than the screen, so its move rows lie where the bar sticks over the window's foot wherever the upload, or the test's own `scrollIntoView( { block: 'start' } )`, leaves the page. It is where the page stands, not a size: D-288, D-380, D-527 and the board view's D-1029 met the same, and the page's scroll padding keeps a focused control clear of the bar.
+
+**Decision.** D-527's helper, which brings each control cut by the edge of the bar or the stage into view as a shopper scrolls to it, until none is, at most 8 times, moves from the axe states test into `tests/e2e/support/covers.ts` as `uncovered()`. `builder.spec.ts` and `graphic-editor.spec.ts` both use it, the editor's spec through `axeInView()` before each of its axe checks. A control the bar covers wherever the page stands still fails. Nothing in the product changes.
+
+**Tests.** Red: CI as above, and on lane 2, firefox-phone, `graphic-editor.spec.ts:117`, "the editor with a graphic placed: [ target-size … Move graphic right ]" (support/axe.ts:98). Green: the file on firefox-phone, firefox-desktop, chromium-desktop, chromium-phone, webkit-desktop and webkit-phone. Break: `uncovered()` taken out of `axeInView()`, and `graphic-editor.spec.ts:117` failed on firefox-phone with the same `target-size`.
+
+**Status:** Accepted.
+
+### D-2476 · The graphic editor's 3D names test needs WebGL 2, as every 3D view test does · 2026-12-08
+
+**What happened.** The same run failed "names its move buttons apart from the 3D view's" (`graphic-editor.spec.ts:339`, UX-6, D-2256) on firefox-phone and firefox-desktop: `.cbuild-3d__canvas` toBeVisible, received hidden. CI's Linux Firefox has no WebGL 2 (#173, D-538), so the view goes back to the board, as it should, and its pan buttons never show; the 3D tests skip there for that reason, with `drawsWebGL()`, and the fallback tests cover that path. This test, new in 1.9.0, did not. macOS Firefox draws WebGL 2, so the lanes never saw it.
+
+**Decision.** The test skips where the engine draws no WebGL 2, as 3d.spec's do, for the platform reason D-538 records: without it there are no pan buttons to tell the move buttons apart from. `drawsWebGL()` moves from `3d.spec.ts` into `tests/e2e/support/webgl.ts`, shared by both. It is a check of the engine, not a skip of one: wherever Firefox draws WebGL 2 the test runs.
+
+**Tests.** Red: CI as above, and on lane 2 with Firefox's `webgl.disabled` set (a scratch config over `playwright.config.ts`), firefox-desktop, "toBeVisible() failed … Received: hidden" at `graphic-editor.spec.ts:354`. Green: the same config skips it with the reason; on macOS Firefox, which draws WebGL 2, it runs and passes on firefox-desktop and firefox-phone. Break: the skip taken out, and the WebGL-less run failed as before.
+
+**Status:** Accepted.
+
+### D-2477 · The browser tests sign a shopper in by wp-login.php's own post, never by typing into its form · 2026-12-08
+
+**What happened.** The same run failed "places a signed-in shopper's graphic as theirs, kept across pages (D-2158)" (`graphic-editor.spec.ts:548`) on chromium-desktop: `page.waitForURL`, the test's 60 s out. The trace shows no POST to wp-login.php, the password's UUID in the Username field and the Password field empty and focused. wp-login.php's inline script moves focus to the username and selects it 200 ms after it runs (WordPress 7.1.5, wp-login.php:1595 to 1611, `wp_attempt_focus()`). The test filled both fields and clicked within about 140 ms of the load, so the timer fired inside the password's fill, between Playwright's focus and its typing: the password replaced the selected username, the empty password's `required` stopped the form, and nothing navigated. A timing assumption of the test's; the form under test is WordPress's, not the plugin's.
+
+**Decision.** `signedIn()` in `tests/e2e/support/login.ts` signs the page's context in by wp-login.php's own post, after the GET that sets its test cookie, as `builder.spec.ts`'s saved-builds customer already did (#145); both use it now, and the D-2158 test checks it was sent on to My account. The page's later requests carry the same cookies, so the routes still see the signed-in shopper. No wait or retry is added.
+
+**Tests.** Red: CI as above; and on lane 2, chromium-desktop, a scratch test holding `wp_attempt_focus()`'s 200 ms timer until the password field takes focus, the moment CI's trace shows: the form typed into as the test stood timed out in `page.waitForURL`, with the password in the Username field (30 runs at full speed and 15 with the CPU slowed eight times had not met the window). Green: `signedIn()` under the same timer signs in, and `graphic-editor.spec.ts:548` passes on every project. Break: the typed sign-in put back under the held timer, and it failed the same way.
+
+**Status:** Accepted.
+
+### D-2478 · The editor's keys test reloads after the turn's own request is answered · 2026-12-08
+
+**What happened.** With D-2475 past its axe check, "places, scales and turns the graphic by its buttons and keys" failed next on firefox-phone, on lane 2: after the reload, `.cbuild-graphic__art`'s style held `rotate: 0deg`, not `1deg`. The editor sends the placement once the shopper pauses for 150 ms (`PAUSE`, `assets/src/builder/graphic/index.ts`). The test waited for the first PUT to `/placement` after pressing Move graphic up, then pressed ArrowLeft and `]`. On a slower engine the press of Move graphic up was sent on its own before the keys, so that first answer came back without the turn, and the reload went before the turn's own request was sent. The editor did as designed: a move is kept once the shopper pauses.
+
+**Decision.** The test waits for the PUT whose placement ends in the 1° turn, as the D-2158 test waits for its 90°, then checks the page and reloads. The assertions are as before.
+
+**Tests.** Red: lane 2, firefox-phone, `graphic-editor.spec.ts:182`, "Expected pattern: /rotate: ?1deg/ Received string: … rotate: 0deg;". Green: the file on the six projects. Break: a 400 ms pause, longer than `PAUSE`, put between the press and the keys, as a slow runner makes it: with the first answer's wait the test failed the same way on firefox-phone, `rotate: 0deg`, and with the turn's own it passed. Without the pause the old wait passed on that run, which is the race.
 
 **Status:** Accepted.

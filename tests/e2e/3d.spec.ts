@@ -4,6 +4,7 @@ import type { BrowserContext } from '@playwright/test';
 import { axe } from './support/axe';
 import { addedToCart } from './support/cart';
 import { wp } from './support/cli';
+import { drawsWebGL } from './support/webgl';
 import { expect, test, Page, SITE } from './support/test';
 
 /**
@@ -128,16 +129,6 @@ async function still( page: Page ) {
 		)
 		.toBe( true );
 }
-
-/**
- * Whether the engine draws WebGL 2 here. Each engine Playwright runs does; a test that needs it says so if one stops.
- *
- * @param page The page.
- */
-const drawsWebGL = ( page: Page ): Promise< boolean > =>
-	page.evaluate(
-		() => null !== document.createElement( 'canvas' ).getContext( 'webgl2' )
-	);
 
 /**
  * Open the 3D view on the 3D kit's page and wait until it is still.
