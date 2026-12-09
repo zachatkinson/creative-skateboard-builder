@@ -17,9 +17,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * The memory limit image work runs under, as `wp_raise_memory_limit( 'image' )` sets it (wp-includes/functions.php:7970,
- * its `image_memory_limit` filter at :8023), without setting it, through `GdMemory::limit()` (PERF-1, D-2290); and the
- * bytes it leaves free, past what the request has taken and `GdMemory::MARGIN` kept back. GD's room is those bytes in
- * pixels (`WpGdRoom`); ImageMagick's own memory is held to them while it makes a print file (D-2504).
+ * its `image_memory_limit` filter at :8023), without setting it, through `GdMemory::limit()` (PERF-1, D-2290). GD's
+ * room is worked out from it (`WpGdRoom`). ImageMagick's own memory is not held to it (D-2686).
  *
  * @since 1.10.0 Until 1.9.0, part of `WpGdRoom`.
  */
@@ -37,16 +36,5 @@ final class WpImageMemory {
 		$image = wp_convert_hr_to_bytes( (string) apply_filters( 'image_memory_limit', defined( 'WP_MAX_MEMORY_LIMIT' ) ? constant( 'WP_MAX_MEMORY_LIMIT' ) : '256M' ) );
 		// WordPress raises nothing where PHP's limit is pinned (wp-includes/functions.php:7972-7974; PERF-1, D-2290).
 		return GdMemory::limit( $current, $image, wp_is_ini_value_changeable( 'memory_limit' ) );
-	}
-
-	/**
-	 * The bytes the limit leaves free now, none below nought, or null where there is no limit.
-	 *
-	 * @since 1.10.0
-	 */
-	public static function free(): ?int {
-		$limit = self::limit();
-		// The memory PHP has taken from the system, which its limit is held against, not the part of it in use.
-		return $limit < 0 ? null : max( 0, $limit - memory_get_usage( true ) - GdMemory::MARGIN );
 	}
 }

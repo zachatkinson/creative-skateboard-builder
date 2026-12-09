@@ -21,9 +21,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Where ImageMagick is the image library, it draws the file as GD would (`GdPrintSheet`): a white sheet the layout's
  * size, the original resized to its placed size, turned clockwise and set on it; truecolour, so the file is the same
- * either way (D-2504). Its own memory, which PHP's limit doesn't count, is held to what PHP's leaves image work
- * (`WpImageMemory::free()`), memory-mapped files too, so a large file's pixels go to ImageMagick's disk cache rather
- * than past what the host allows; its limits are put back after, as they hold for the whole process. Its colour chunks
+ * either way (D-2504). It runs under ImageMagick's own resource limits, which the host sets in its policy, as the
+ * upload's save does. Until A4 it was held to the memory PHP's limit leaves image work, about 100 MB in a 256 MB shop:
+ * past it the pixels went to ImageMagick's disk cache, and a 600 DPI file took five minutes, past any request's time,
+ * where under ImageMagick's own limits it takes fifteen seconds (A4's benchmark, D-2686). Its colour chunks
  * give way to the sRGB profile, embedded as GD's file has it (`EmbeddedProfile`, D-2503).
  *
  * @since 1.10.0
@@ -46,23 +47,10 @@ final class ImagickPrintSheet {
 	 * @param string      $profile The sRGB profile's bytes.
 	 */
 	public static function bytes( string $from, PrintLayout $layout, string $type, string $profile ): ?string {
-		$kept = array(
-			Imagick::RESOURCETYPE_MEMORY => Imagick::getResourceLimit( Imagick::RESOURCETYPE_MEMORY ),
-			Imagick::RESOURCETYPE_MAP    => Imagick::getResourceLimit( Imagick::RESOURCETYPE_MAP ),
-		);
-		$free = WpImageMemory::free();
-		if ( null !== $free ) {
-			Imagick::setResourceLimit( Imagick::RESOURCETYPE_MEMORY, $free );
-			Imagick::setResourceLimit( Imagick::RESOURCETYPE_MAP, $free );
-		}
 		try {
 			$made = self::drawn( $from, $layout, $type );
 		} catch ( ImagickException ) {
 			$made = null;
-		} finally {
-			foreach ( $kept as $resource => $limit ) {
-				Imagick::setResourceLimit( $resource, $limit );
-			}
 		}
 		if ( null === $made ) {
 			return null;
