@@ -113,8 +113,6 @@ final class ReviewWords {
 			/* translators: %s: the deck's name. */
 			PrintOutcome::Made        => sprintf( __( 'The print file for %s is made. Download it from the Your own graphic box.', 'creative-skateboard-builder' ), $deck ),
 			/* translators: %s: the deck's name. */
-			PrintOutcome::MadeInSrgb  => sprintf( __( 'The print file for %s is made in sRGB, not CMYK: CMYK needs ImageMagick on the server and a JPEG print file.', 'creative-skateboard-builder' ), $deck ),
-			/* translators: %s: the deck's name. */
 			PrintOutcome::NotApproved => sprintf( __( 'No print file was made for %s, as its graphic isn\'t approved.', 'creative-skateboard-builder' ), $deck ),
 			/* translators: %s: the deck's name. */
 			PrintOutcome::Missing     => sprintf( __( 'No print file was made for %s: the shopper\'s graphic is gone from the server.', 'creative-skateboard-builder' ), $deck ),

@@ -68,7 +68,7 @@ final class AdminFormPairsTest extends IntegrationTestCase {
 			++$seen;
 			self::assertStringContainsString( 'id="' . $control . '"', $html, $id . ' goes to a control the page drew' );
 		}
-		self::assertSame( 25, $seen, 'the mapping, the order, the nine terms, from 1.9.0 the graphics\' seven, the hourly and site counts among them (D-2220), and from 1.10.0 the print\'s seven' );
+		self::assertSame( 24, $seen, 'the mapping, the order, the nine terms, from 1.9.0 the graphics\' seven, the hourly and site counts among them (D-2220), and from 1.10.0 the print\'s six (D-2503)' );
 	}
 
 	public function test_the_assembly_card_is_the_same_controls_on_the_tab_and_in_the_kit(): void {

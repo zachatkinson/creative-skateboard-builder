@@ -64,7 +64,6 @@ final class ReviewWordsTest extends TestCase {
 		self::assertSame(
 			array(
 				'made'         => 'The print file for Deck 8.5 is made. Download it from the Your own graphic box.',
-				'made_in_srgb' => 'The print file for Deck 8.5 is made in sRGB, not CMYK: CMYK needs ImageMagick on the server and a JPEG print file.',
 				'not_approved' => 'No print file was made for Deck 8.5, as its graphic isn\'t approved.',
 				'missing'      => 'No print file was made for Deck 8.5: the shopper\'s graphic is gone from the server.',
 				'too_large'    => 'No print file was made for Deck 8.5: at this resolution it is too large to make. Lower the print resolution in the settings, then make it again from the Your own graphic box.',

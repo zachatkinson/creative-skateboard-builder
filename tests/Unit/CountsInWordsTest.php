@@ -110,7 +110,7 @@ final class CountsInWordsTest extends TestCase {
 		yield 'a pack\'s wheels' => array( 'src/Admin/PartSpecs/PackCard.php', 'in order, four at most.', 4, PackWheels::MOST );
 		yield 'the graphics\' settings keys (COH-B-13, D-2339)' => array( 'src/Support/Options.php', '@since 1.9.0 The graphics\' seven', 7, count( GraphicSettings::RANGES ) );
 		yield 'the graphics\' settings keys listed' => array( 'src/Support/Options.php', '@since 1.9.0 The graphics\' seven', 7, count( GraphicKeys::SETTINGS ) );
-		yield 'the printing\'s settings keys listed' => array( 'src/Support/Options.php', '@since 1.10.0 Their printing\'s seven', 7, count( GraphicLineKeys::PRINTING ) );
+		yield 'the printing\'s settings keys listed' => array( 'src/Support/Options.php', '@since 1.10.0 Their printing\'s six', 6, count( GraphicLineKeys::PRINTING ) );
 		yield 'the sources\' order refused' => array( 'src/Admin/Settings/ProblemWords.php', 'Put each source in one place: first, second and third.', 3, count( Origin::cases() ) );
 		// COH-B-3, with ALL-B-6 and ALL-D-3 (D-2449): the reindex's batch and the check ability's cut.
 		yield 'a reindex running, in Site Health' => array( 'src/Health/SiteHealth.php', 'in the background, 100 at a time: %s so far.', 100, IndexJobs::BATCH );

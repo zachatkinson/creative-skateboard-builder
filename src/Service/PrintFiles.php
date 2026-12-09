@@ -70,13 +70,12 @@ final class PrintFiles {
 		if ( null === $layout ) {
 			return PrintOutcome::TooLarge;
 		}
-		$name   = PrintFile::name( $line->token, $settings->type() );
-		$to     = $this->files->path( $name );
-		$colour = null === $to ? null : $this->images->make( $from, $layout, $to, $settings->type(), $settings->cmyk() );
-		if ( null === $colour ) {
+		$name = PrintFile::name( $line->token, $settings->type() );
+		$to   = $this->files->path( $name );
+		if ( null === $to || ! $this->images->make( $from, $layout, $to, $settings->type() ) ) {
 			return PrintOutcome::Failed;
 		}
 		$this->reviews->printed( $order, $item, $name );
-		return $settings->cmyk() && 'cmyk' !== $colour ? PrintOutcome::MadeInSrgb : PrintOutcome::Made;
+		return PrintOutcome::Made;
 	}
 }

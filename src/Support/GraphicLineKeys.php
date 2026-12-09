@@ -28,7 +28,7 @@ final class GraphicLineKeys {
 	 *
 	 * @since 1.10.0
 	 */
-	public const PRINTING = array( 'graphic_print_dpi', 'graphic_lead_days', 'graphic_white', 'graphic_print_type', 'graphic_print_colour', 'graphic_print_bleed', 'graphic_refusals' );
+	public const PRINTING = array( 'graphic_print_dpi', 'graphic_lead_days', 'graphic_white', 'graphic_print_type', 'graphic_print_bleed', 'graphic_refusals' );
 
 	/**
 	 * The deck's cart line: the graphic's token, the kit and the deck, the placement, its resolution, and the deck's

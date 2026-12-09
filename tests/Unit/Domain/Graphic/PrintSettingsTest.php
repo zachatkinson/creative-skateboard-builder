@@ -20,13 +20,12 @@ use PHPUnit\Framework\TestCase;
 final class PrintSettingsTest extends TestCase {
 
 	private const DEFAULTS = array(
-		'graphic_print_dpi'    => 300,
-		'graphic_lead_days'    => 21,
-		'graphic_white'        => 'wood',
-		'graphic_print_type'   => 'png',
-		'graphic_print_colour' => 'srgb',
-		'graphic_print_bleed'  => '0.125',
-		'graphic_refusals'     => '',
+		'graphic_print_dpi'   => 300,
+		'graphic_lead_days'   => 21,
+		'graphic_white'       => 'wood',
+		'graphic_print_type'  => 'png',
+		'graphic_print_bleed' => '0.125',
+		'graphic_refusals'    => '',
 	);
 
 	public function test_the_defaults_are_the_printers_published_figures(): void {
@@ -46,13 +45,12 @@ final class PrintSettingsTest extends TestCase {
 		);
 		self::assertSame(
 			array(
-				'graphic_white'        => array( 'wood', 'white' ),
-				'graphic_print_type'   => array( 'png', 'jpeg' ),
-				'graphic_print_colour' => array( 'srgb', 'cmyk' ),
+				'graphic_white'      => array( 'wood', 'white' ),
+				'graphic_print_type' => array( 'png', 'jpeg' ),
 			),
 			PrintSettings::CHOICES
 		);
-		self::assertSame( array( 'graphic_print_dpi', 'graphic_lead_days', 'graphic_white', 'graphic_print_type', 'graphic_print_colour', 'graphic_print_bleed', 'graphic_refusals' ), PrintSettings::keys() );
+		self::assertSame( array( 'graphic_print_dpi', 'graphic_lead_days', 'graphic_white', 'graphic_print_type', 'graphic_print_bleed', 'graphic_refusals' ), PrintSettings::keys() );
 		self::assertSame( 500, PrintSettings::BLEED_MOST );
 		self::assertSame( 10, PrintSettings::REASONS_MOST );
 		self::assertSame( 200, PrintSettings::REASON_LONGEST );
@@ -70,15 +68,15 @@ final class PrintSettingsTest extends TestCase {
 				'graphic_refusals'     => "One\nTwo",
 			)
 		);
+		// sRGB only (D-2491, D-2503): a colour stored before it was taken out is not read.
 		self::assertSame(
 			array(
-				'graphic_print_dpi'    => 600,
-				'graphic_lead_days'    => 0,
-				'graphic_white'        => 'white',
-				'graphic_print_type'   => 'jpeg',
-				'graphic_print_colour' => 'cmyk',
-				'graphic_print_bleed'  => '.5',
-				'graphic_refusals'     => "One\nTwo",
+				'graphic_print_dpi'   => 600,
+				'graphic_lead_days'   => 0,
+				'graphic_white'       => 'white',
+				'graphic_print_type'  => 'jpeg',
+				'graphic_print_bleed' => '.5',
+				'graphic_refusals'    => "One\nTwo",
 			),
 			$kept->values
 		);
@@ -94,6 +92,8 @@ final class PrintSettingsTest extends TestCase {
 			)
 		);
 		self::assertSame( self::DEFAULTS, $wrong->values );
+		self::assertFalse( method_exists( PrintSettings::class, 'cmyk' ), 'sRGB only (D-2503)' );
+		self::assertFalse( defined( PrintSettings::class . '::COLOUR_KEY' ) );
 		self::assertSame( 21, PrintSettings::read( array( 'graphic_lead_days' => 121 ) )->values['graphic_lead_days'], 'past the most is the default' );
 		self::assertSame( '0.125', PrintSettings::read( array( 'graphic_print_bleed' => '0.6' ) )->values['graphic_print_bleed'] );
 		self::assertSame( '', PrintSettings::read( array( 'graphic_refusals' => str_repeat( "x\n", 11 ) ) )->values['graphic_refusals'] );
@@ -161,6 +161,7 @@ final class PrintSettingsTest extends TestCase {
 		self::assertSame( 0, $settings->values['graphic_lead_days'] );
 		self::assertSame( 'white', $settings->values['graphic_white'] );
 		self::assertSame( "It uses a logo you don't own.\n\nIt is too soft.", $settings->values['graphic_refusals'] );
+		self::assertArrayNotHasKey( 'graphic_print_colour', $settings->values, 'sRGB only: a colour sent is no setting (D-2503)' );
 	}
 
 	/**
@@ -177,7 +178,6 @@ final class PrintSettingsTest extends TestCase {
 			'days empty'           => array( 'graphic_lead_days', '' ),
 			'a white not offered'  => array( 'graphic_white', 'clear' ),
 			'a type not offered'   => array( 'graphic_print_type', 'tiff' ),
-			'a colour in capitals' => array( 'graphic_print_colour', 'CMYK' ),
 			'eleven reasons'       => array( 'graphic_refusals', implode( "\n", array_fill( 0, 11, 'A reason' ) ) ),
 			'a reason too long'    => array( 'graphic_refusals', str_repeat( 'é', 201 ) ),
 		);
@@ -221,8 +221,8 @@ final class PrintSettingsTest extends TestCase {
 	public function test_each_setting_read_as_the_print_file_and_the_proof_use_it(): void {
 		$defaults = PrintSettings::read( null );
 		self::assertSame(
-			array( 300, 125, 'png', false, array(), false, 21 ),
-			array( $defaults->dpi(), $defaults->bleed(), $defaults->type(), $defaults->cmyk(), $defaults->reasons(), $defaults->whitePrints(), $defaults->leadDays() )
+			array( 300, 125, 'png', array(), false, 21 ),
+			array( $defaults->dpi(), $defaults->bleed(), $defaults->type(), $defaults->reasons(), $defaults->whitePrints(), $defaults->leadDays() )
 		);
 		$set = PrintSettings::read(
 			array(
@@ -236,8 +236,8 @@ final class PrintSettingsTest extends TestCase {
 			)
 		);
 		self::assertSame(
-			array( 600, 500, 'jpeg', true, array( 'One', 'Two' ), true, 0 ),
-			array( $set->dpi(), $set->bleed(), $set->type(), $set->cmyk(), $set->reasons(), $set->whitePrints(), $set->leadDays() )
+			array( 600, 500, 'jpeg', array( 'One', 'Two' ), true, 0 ),
+			array( $set->dpi(), $set->bleed(), $set->type(), $set->reasons(), $set->whitePrints(), $set->leadDays() )
 		);
 		self::assertSame( 0, PrintSettings::read( array( 'graphic_print_bleed' => '0' ) )->bleed() );
 		self::assertSame( 20, PrintSettings::read( array( 'graphic_print_bleed' => '.02' ) )->bleed(), 'two decimals are hundredths' );

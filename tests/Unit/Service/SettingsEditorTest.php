@@ -275,12 +275,11 @@ final class SettingsEditorTest extends TestCase {
 				'graphic_lead_days'    => 10,
 				'graphic_white'        => 'white',
 				'graphic_print_type'   => 'jpeg',
-				'graphic_print_colour' => 'cmyk',
 				'graphic_print_bleed'  => '0.25',
 				'graphic_refusals'     => "It isn't yours.\nIt is too soft.",
 			),
 			$printing->settings,
-			'the resolution not sent keeps the stored'
+			'the resolution not sent keeps the stored, and a colour sent is no setting (D-2503)'
 		);
 
 		$draft = $editor->submit( array(), self::ORDER, array( 'graphic_print_dpi' => '100', 'graphic_white' => 'grey', 'graphic_lead_days' => '3' ) + $sent, ',' );

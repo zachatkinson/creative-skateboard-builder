@@ -39,7 +39,7 @@ final class CardsTest extends TestCase {
 		self::assertSame( array( 'mapping', 'order' ), $cards[0]['fields'] );
 		self::assertSame( array( 'kits_said', 'graphics_said', 'printing_said', 'requests_said' ), array( $cards[2]['summary'], $cards[3]['summary'], $cards[4]['summary'], $cards[5]['summary'] ) );
 		self::assertSame( array( 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_hourly', 'graphic_site_count', 'graphic_unordered_days', 'graphic_ordered_days' ), $cards[3]['fields'], 'the graphics\' card, shut, from 1.9.0 (D-2112)' );
-		self::assertSame( array( 'graphic_print_dpi', 'graphic_lead_days', 'graphic_white', 'graphic_print_type', 'graphic_print_colour', 'graphic_print_bleed', 'graphic_refusals' ), $cards[4]['fields'], 'the printing\'s card, shut, from 1.10.0 (D-2200)' );
+		self::assertSame( array( 'graphic_print_dpi', 'graphic_lead_days', 'graphic_white', 'graphic_print_type', 'graphic_print_bleed', 'graphic_refusals' ), $cards[4]['fields'], 'the printing\'s card, shut, from 1.10.0 (D-2200)' );
 	}
 
 	public function test_a_card_holds_its_terms_and_one_that_is_not_a_card_holds_none(): void {

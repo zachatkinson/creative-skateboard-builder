@@ -84,13 +84,13 @@ final class PrintTermFields {
 	}
 
 	/**
-	 * White, the file's type and its colours, each chosen from a list.
+	 * White and the file's type, each chosen from a list.
 	 *
 	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}>
 	 */
 	private static function choices(): array {
 		return array(
-			PrintSettings::WHITE_KEY  => array(
+			PrintSettings::WHITE_KEY => array(
 				'label'   => __( 'White in a graphic', 'creative-skateboard-builder' ),
 				'type'    => 'select',
 				'note'    => __( 'Whether the print supplier prints white areas white, or leaves them clear so the wood shows. The shopper\'s proof shows it the same way.', 'creative-skateboard-builder' ),
@@ -100,24 +100,14 @@ final class PrintTermFields {
 					'white' => __( 'Prints white', 'creative-skateboard-builder' ),
 				),
 			),
-			PrintSettings::TYPE_KEY   => array(
+			PrintSettings::TYPE_KEY  => array(
 				'label'   => __( 'Print file type', 'creative-skateboard-builder' ),
 				'type'    => 'select',
-				'note'    => __( 'The type of file made for the print supplier once a graphic is approved. A PNG loses nothing; a JPEG is smaller.', 'creative-skateboard-builder' ),
+				'note'    => __( 'The type of file made for the print supplier once a graphic is approved, in sRGB with its colour profile. A PNG loses nothing; a JPEG is smaller.', 'creative-skateboard-builder' ),
 				'help'    => /* translators: A field's help, 140 characters at most. */ __( 'The file made for the print supplier once a graphic is approved.', 'creative-skateboard-builder' ),
 				'options' => array(
 					'png'  => __( 'PNG', 'creative-skateboard-builder' ),
 					'jpeg' => __( 'JPEG', 'creative-skateboard-builder' ),
-				),
-			),
-			PrintSettings::COLOUR_KEY => array(
-				'label'   => __( 'Print file colours', 'creative-skateboard-builder' ),
-				'type'    => 'select',
-				'note'    => __( 'CMYK needs ImageMagick on the server and a JPEG print file. It is a plain conversion, not the print supplier\'s own colour profile, so ask them first. Where it can\'t be made, the file is made in sRGB and the order says so.', 'creative-skateboard-builder' ),
-				'help'    => /* translators: A field's help, 140 characters at most. */ __( 'CMYK needs ImageMagick and a JPEG, and is a plain conversion. Otherwise the file is sRGB.', 'creative-skateboard-builder' ),
-				'options' => array(
-					'srgb' => __( 'sRGB, as uploaded', 'creative-skateboard-builder' ),
-					'cmyk' => __( 'CMYK, with ImageMagick', 'creative-skateboard-builder' ),
 				),
 			),
 		);

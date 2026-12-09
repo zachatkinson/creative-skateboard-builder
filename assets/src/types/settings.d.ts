@@ -109,10 +109,6 @@ export interface CbuildSettings {
 	 */
 	graphic_print_type?: 'png' | 'jpeg';
 	/**
-	 * The print file's colours, from 1.10.0: cmyk only with ImageMagick and a JPEG. Left out, srgb.
-	 */
-	graphic_print_colour?: 'srgb' | 'cmyk';
-	/**
 	 * How far the print file runs past the cut line, in inches as typed, from 1.10.0. Left out, 0.125.
 	 */
 	graphic_print_bleed?: string;

@@ -57,28 +57,26 @@ final class PrintFilesTest extends TestCase {
 	public function test_the_file_is_made_at_the_shops_settings_beside_the_original_and_kept_on_the_line(): void {
 		self::assertSame( PrintOutcome::Made, $this->files()->make( 40, 7 ) );
 		self::assertCount( 1, $this->images->made );
-		[ $from, $layout, $to, $type, $cmyk ] = $this->images->made[0];
+		[ $from, $layout, $to, $type ] = $this->images->made[0];
 		self::assertSame( '/private/' . self::TOKEN . '.png', $from );
 		self::assertSame( '/private/' . self::TOKEN . '.print.png', $to );
-		self::assertSame( array( 'png', false ), array( $type, $cmyk ) );
+		self::assertSame( 'png', $type );
 		self::assertSame( array( 2625, 9675, 300 ), array( $layout->width, $layout->height, $layout->dpi ), '1/8 in bleed at 300' );
 		self::assertSame( self::TOKEN . '.print.png', $this->reviews->orders[40][7]['print'] );
 	}
 
-	public function test_a_jpeg_in_cmyk_at_another_resolution_and_bleed(): void {
+	// sRGB only (D-2503): a colour stored before the setting came out asks for nothing more.
+	public function test_a_jpeg_at_another_resolution_and_bleed(): void {
 		$this->terms->settings = array(
 			'graphic_print_type'   => 'jpeg',
 			'graphic_print_colour' => 'cmyk',
 			'graphic_print_dpi'    => 150,
 			'graphic_print_bleed'  => '0',
 		);
-		$this->images->colour  = 'cmyk';
 		self::assertSame( PrintOutcome::Made, $this->files()->make( 40, 7 ) );
-		[ , $layout, $to, $type, $cmyk ] = $this->images->made[0];
-		self::assertSame( array( '/private/' . self::TOKEN . '.print.jpg', 'jpeg', true ), array( $to, $type, $cmyk ) );
+		[ , $layout, $to, $type ] = $this->images->made[0];
+		self::assertSame( array( '/private/' . self::TOKEN . '.print.jpg', 'jpeg' ), array( $to, $type ) );
 		self::assertSame( array( 1275, 4800, 150 ), array( $layout->width, $layout->height, $layout->dpi ) );
-		$this->images->colour = 'srgb';
-		self::assertSame( PrintOutcome::MadeInSrgb, $this->files()->make( 40, 7 ), 'CMYK asked and not made says so' );
 	}
 
 	public function test_nothing_is_made_for_a_line_not_approved_or_not_there(): void {
@@ -118,7 +116,7 @@ final class PrintFilesTest extends TestCase {
 		self::assertSame( PrintOutcome::TooLarge, $this->files()->make( 40, 7 ), 'a 10 by 42 in longboard\'s is about 163' );
 		self::assertSame( array(), $this->images->made );
 		$this->terms->settings = array();
-		$this->images->colour  = null;
+		$this->images->makes   = false;
 		$this->reviews->orders[40][7]['print'] = '';
 		self::assertSame( PrintOutcome::Failed, $this->files()->make( 40, 7 ) );
 		self::assertSame( '', $this->reviews->orders[40][7]['print'] );

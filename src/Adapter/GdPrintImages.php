@@ -1,6 +1,6 @@
 <?php
 /**
- * Makes a graphic's print file with GD, and with ImageMagick for CMYK.
+ * Makes a graphic's print file with GD.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -12,9 +12,8 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLayout;
 use CreativeBranding\SkateboardBuilder\Port\PrintImages;
 use CreativeBranding\SkateboardBuilder\Support\LocalDisk;
+use CreativeBranding\SkateboardBuilder\Support\SrgbProfile;
 use GdImage;
-use Imagick;
-use ImagickException;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -24,9 +23,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * GD, which WordPress's own image editor needs and every host has, draws the file: a white sheet the layout's size,
  * the original resampled to its placed size, turned and set on it, cropped by the sheet's edges; a PNG, or a JPEG at
  * quality 95, with the resolution written in (D-2207). WordPress's image editors scale and crop one image, but none
- * lays one on another, so GD's own functions draw it, as `PictureRaster` draws the build's picture. For CMYK, only
- * where it is asked for a JPEG and ImageMagick is here, the JPEG is converted after: a plain conversion, with no
- * print supplier's profile. Otherwise the file stays sRGB, and says so.
+ * lays one on another, so GD's own functions draw it, as `PictureRaster` draws the build's picture. The file is sRGB,
+ * as the upload was kept, with the sRGB profile 1.9.0 ships embedded, as print services take it (D-2237, D-2503); without
+ * the profile to embed, no file is made, as no upload is saved without it (D-2224).
  *
  * @since 1.10.0
  */
@@ -46,22 +45,24 @@ final class GdPrintImages implements PrintImages {
 	 * @param PrintLayout $layout Where the graphic sits.
 	 * @param string      $to     The file's path.
 	 * @param string      $type   `png` or `jpeg`.
-	 * @param bool        $cmyk   Whether CMYK is asked for.
 	 */
-	public function make( string $from, PrintLayout $layout, string $to, string $type, bool $cmyk ): ?string {
+	public function make( string $from, PrintLayout $layout, string $to, string $type ): bool {
+		$profile = SrgbProfile::bytes();
+		if ( null === $profile ) {
+			return false;
+		}
 		wp_raise_memory_limit( 'image' );
-		$bytes = LocalDisk::open()->get_contents( $from );
+		$disk  = LocalDisk::open();
+		$bytes = $disk->get_contents( $from );
 		$art   = is_string( $bytes ) && '' !== $bytes ? imagecreatefromstring( $bytes ) : false;
 		if ( false === $art ) {
-			return null;
+			return false;
 		}
 		$sheet = self::sheet( $art, $layout );
-		if ( null === $sheet || ! self::save( $sheet, $to, $type, $layout->dpi ) ) {
-			return null;
-		}
-		return $cmyk && 'jpeg' === $type && self::cmyk( $to, $layout->dpi ) ? 'cmyk' : 'srgb';
+		$made  = null === $sheet ? null : self::saved( $sheet, $type, $layout->dpi );
+		$made  = null === $made ? null : ( 'jpeg' === $type ? EmbeddedProfile::jpeg( $made, $profile ) : EmbeddedProfile::png( $made, $profile ) );
+		return null !== $made && $disk->put_contents( $to, $made, 0644 );
 	}
-
 	/**
 	 * The sheet with the graphic set on it, or null where GD can't make it.
 	 *
@@ -92,39 +93,17 @@ final class GdPrintImages implements PrintImages {
 	}
 
 	/**
-	 * Write the sheet, with its resolution.
+	 * The sheet's file, with its resolution, or null where GD can't write it.
 	 *
 	 * @param GdImage $sheet The sheet.
-	 * @param string  $to    The file's path.
 	 * @param string  $type  `png` or `jpeg`.
 	 * @param int     $dpi   Its pixels an inch.
 	 */
-	private static function save( GdImage $sheet, string $to, string $type, int $dpi ): bool {
+	private static function saved( GdImage $sheet, string $type, int $dpi ): ?string {
 		imageresolution( $sheet, $dpi, $dpi );
-		return 'jpeg' === $type ? imagejpeg( $sheet, $to, self::QUALITY ) : imagepng( $sheet, $to, 6 );
-	}
-
-	/**
-	 * Convert a JPEG to CMYK with ImageMagick, where it is here. Whether it was converted.
-	 *
-	 * @param string $path The JPEG.
-	 * @param int    $dpi  Its pixels an inch.
-	 */
-	private static function cmyk( string $path, int $dpi ): bool {
-		if ( ! class_exists( Imagick::class ) ) {
-			return false;
-		}
-		try {
-			$image = new Imagick( $path );
-			$image->transformImageColorspace( Imagick::COLORSPACE_CMYK );
-			$image->setImageUnits( Imagick::RESOLUTION_PIXELSPERINCH );
-			$image->setImageResolution( $dpi, $dpi );
-			$image->setImageCompressionQuality( self::QUALITY );
-			$written = $image->writeImage( $path );
-			$image->clear();
-			return $written;
-		} catch ( ImagickException ) {
-			return false;
-		}
+		ob_start();
+		$written = 'jpeg' === $type ? imagejpeg( $sheet, null, self::QUALITY ) : imagepng( $sheet, null, 6 );
+		$bytes   = ob_get_clean();
+		return $written && is_string( $bytes ) && '' !== $bytes ? $bytes : null;
 	}
 }

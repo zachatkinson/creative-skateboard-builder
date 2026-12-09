@@ -25,7 +25,7 @@ final class PrintTermFieldsTest extends TestCase {
 		$cards = Cards::all();
 		self::assertSame( array( 'specs', 'pricing', 'kits', 'graphics', 'printing', 'requests' ), array_keys( $cards ) );
 		self::assertSame( 'Proofs, approval and printing', $cards['printing']['title'] );
-		self::assertSame( array( 'graphic_print_dpi', 'graphic_lead_days', 'graphic_white', 'graphic_print_type', 'graphic_print_colour', 'graphic_print_bleed', 'graphic_refusals' ), $cards['printing']['terms'] );
+		self::assertSame( array( 'graphic_print_dpi', 'graphic_lead_days', 'graphic_white', 'graphic_print_type', 'graphic_print_bleed', 'graphic_refusals' ), $cards['printing']['terms'] );
 		self::assertSame( 'printing', PrintTermFields::CARD );
 	}
 
@@ -49,9 +49,9 @@ final class PrintTermFieldsTest extends TestCase {
 		self::assertStringEndsWith( 'A whole number from 0 to 120.', $described['graphic_lead_days']['note'] );
 		self::assertSame( array( 'wood' => 'Shows the wood', 'white' => 'Prints white' ), $described['graphic_white']['options'] ?? null );
 		self::assertSame( array( 'png' => 'PNG', 'jpeg' => 'JPEG' ), $described['graphic_print_type']['options'] ?? null );
-		self::assertSame( array( 'srgb', 'cmyk' ), array_keys( $described['graphic_print_colour']['options'] ?? array() ) );
-		self::assertStringContainsString( 'needs ImageMagick', $described['graphic_print_colour']['note'], 'honest about where CMYK works' );
-		self::assertSame( array( 'select', 'select', 'select' ), array( $described['graphic_white']['type'], $described['graphic_print_type']['type'], $described['graphic_print_colour']['type'] ) );
+		self::assertArrayNotHasKey( 'graphic_print_colour', $described, 'sRGB only (D-2503)' );
+		self::assertStringContainsString( 'in sRGB with its colour profile', $described['graphic_print_type']['note'] );
+		self::assertSame( array( 'select', 'select' ), array( $described['graphic_white']['type'], $described['graphic_print_type']['type'] ) );
 		self::assertSame( array( 'text', 5, 'decimal', 'in' ), array( $described['graphic_print_bleed']['type'], $described['graphic_print_bleed']['max'], $described['graphic_print_bleed']['mode'], $described['graphic_print_bleed']['unit'] ) );
 		self::assertSame( array( 'textarea', 2009 ), array( $described['graphic_refusals']['type'], $described['graphic_refusals']['max'] ) );
 		foreach ( $described as $name => $term ) {
@@ -73,10 +73,10 @@ final class PrintTermFieldsTest extends TestCase {
 		self::assertSame( 'Type a whole number from 0 to 120.', ProblemWords::of( 'graphic_lead_days_invalid' ) );
 		self::assertSame( 'Type the bleed in inches, from 0 to 0.5, with up to three decimals, such as 0.125.', ProblemWords::of( 'graphic_print_bleed_invalid' ) );
 		self::assertSame( 'Type up to 10 reasons, one a line, each 200 characters or fewer.', ProblemWords::of( 'graphic_refusals_invalid' ) );
-		foreach ( array( 'graphic_white', 'graphic_print_type', 'graphic_print_colour' ) as $key ) {
+		foreach ( array( 'graphic_white', 'graphic_print_type' ) as $key ) {
 			self::assertSame( 'Choose one from the list.', ProblemWords::of( $key . '_invalid' ) );
 		}
-		foreach ( array( 'graphic_white_invalid', 'graphic_print_type_invalid', 'graphic_print_colour_invalid' ) as $code ) {
+		foreach ( array( 'graphic_white_invalid', 'graphic_print_type_invalid' ) as $code ) {
 			self::assertSame( 'Choose one from the list.', PrintTermFields::problem( $code ), $code );
 		}
 		self::assertNull( PrintTermFields::problem( 'graphic_print_dpi' ) );

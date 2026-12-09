@@ -436,7 +436,7 @@ final class SettingsPageTest extends IntegrationTestCase {
 		self::assertMatchesRegularExpression( '/id="cbuild-terms-graphic_megabytes"[^>]*value="20"/', (string) ob_get_clean(), 'drawn as stored' );
 	}
 
-	// A3 (D-2200): the printing's seven settings are drawn in their own card, saved with the terms, the reasons with
+	// A3 (D-2200, D-2503): the printing's six settings are drawn in their own card, saved with the terms, the reasons with
 	// their lines; one sent wrong is said again beside its field and nothing is saved; a form without them keeps them.
 	public function test_the_printing_settings_are_drawn_saved_and_refused_on_their_fields(): void {
 		$printing = array(
@@ -457,7 +457,8 @@ final class SettingsPageTest extends IntegrationTestCase {
 
 		$this->terms( 'shop_manager', $printing );
 		$stored = get_option( Options::SETTINGS );
-		self::assertSame( array( 600, 14, 'white', 'jpeg', 'cmyk', '0.25', "It uses a logo you don't own.\nIt is too soft to print." ), array_values( array_intersect_key( $stored, $printing ) ) );
+		self::assertSame( array( 600, 14, 'white', 'jpeg', '0.25', "It uses a logo you don't own.\nIt is too soft to print." ), array_values( array_intersect_key( $stored, $printing ) ) );
+		self::assertArrayNotHasKey( 'graphic_print_colour', $stored, 'sRGB only: a colour sent is not kept (D-2503)' );
 		self::assertSame( array_values( array_intersect_key( $stored, $printing ) ), array_values( array_intersect_key( $this->service( \CreativeBranding\SkateboardBuilder\Port\PrintTerms::class )->settings()->values, $printing ) ), 'read back as stored' );
 
 		$page = $this->terms( 'shop_manager', array( 'graphic_print_bleed' => '1/8' ) + $printing );
@@ -469,7 +470,7 @@ final class SettingsPageTest extends IntegrationTestCase {
 		self::assertStringContainsString( '<div class="notice notice-error inline" id="cbuild-terms-graphic_print_bleed-problem"><p>Type the bleed in inches, from 0 to 0.5, with up to three decimals, such as 0.125.</p></div>', $drawn );
 
 		$this->terms( 'shop_manager', array( 'discount' => '5' ) );
-		self::assertSame( array( 600, 14, 'white', 'jpeg', 'cmyk', '0.25' ), array_values( array_intersect_key( get_option( Options::SETTINGS ), array_slice( $printing, 0, 6 ) ) ), 'a form without them keeps them' );
+		self::assertSame( array( 600, 14, 'white', 'jpeg', '0.25' ), array_values( array_intersect_key( get_option( Options::SETTINGS ), array_slice( $printing, 0, 6 ) ) ), 'a form without them keeps them' );
 	}
 
 	/**

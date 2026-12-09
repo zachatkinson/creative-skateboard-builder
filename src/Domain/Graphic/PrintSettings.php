@@ -12,7 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Domain\Graphic;
 /**
  * Every value A3 leaves to the shop or its print supplier (spec: Proof, rights, approval and the print file (A3);
  * D-2194, D-2200): whether white prints white or shows the wood, the refusal reasons, the print file's resolution,
- * bleed, type and colour, and the extra days a one-off deck takes. Each is stored under its key in `cbuild_settings`,
+ * bleed and type, and the extra days a one-off deck takes. Each is stored under its key in `cbuild_settings`,
  * and one stored out of its range reads as its default, so the owner's answers change settings alone.
  *
  * @since 1.10.0
@@ -55,13 +55,6 @@ final readonly class PrintSettings {
 	public const string TYPE_KEY = 'graphic_print_type';
 
 	/**
-	 * The print file's colours: `srgb` or `cmyk`.
-	 *
-	 * @since 1.10.0
-	 */
-	public const string COLOUR_KEY = 'graphic_print_colour';
-
-	/**
 	 * The days a one-off deck adds to the build's lead time.
 	 *
 	 * @since 1.10.0
@@ -83,16 +76,15 @@ final readonly class PrintSettings {
 
 	/**
 	 * Each choice's key, with its choices, its default first: white shows the wood, as Boardpusher prints a natural
-	 * deck; a PNG, which loses nothing and both of WordPress's image editors write; sRGB, as the upload is kept (D-2200).
+	 * deck; a PNG, which loses nothing and both of WordPress's image editors write (D-2200). The file is sRGB alone (D-2503).
 	 *
 	 * @since 1.10.0
 	 *
 	 * @var array<string, list<string>>
 	 */
 	public const array CHOICES = array(
-		self::WHITE_KEY  => array( 'wood', 'white' ),
-		self::TYPE_KEY   => array( 'png', 'jpeg' ),
-		self::COLOUR_KEY => array( 'srgb', 'cmyk' ),
+		self::WHITE_KEY => array( 'wood', 'white' ),
+		self::TYPE_KEY  => array( 'png', 'jpeg' ),
 	);
 
 	/**
@@ -230,15 +222,6 @@ final readonly class PrintSettings {
 	 */
 	public function type(): string {
 		return (string) $this->values[ self::TYPE_KEY ];
-	}
-
-	/**
-	 * Whether the print file is asked for in CMYK.
-	 *
-	 * @since 1.10.0
-	 */
-	public function cmyk(): bool {
-		return 'cmyk' === $this->values[ self::COLOUR_KEY ];
 	}
 
 	/**

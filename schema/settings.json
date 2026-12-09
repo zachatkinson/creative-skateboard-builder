@@ -160,11 +160,6 @@
 			"type": "string",
 			"enum": [ "png", "jpeg" ]
 		},
-		"graphic_print_colour": {
-			"description": "The print file's colours, from 1.10.0: cmyk only with ImageMagick and a JPEG. Left out, srgb.",
-			"type": "string",
-			"enum": [ "srgb", "cmyk" ]
-		},
 		"graphic_print_bleed": {
 			"description": "How far the print file runs past the cut line, in inches as typed, from 1.10.0. Left out, 0.125.",
 			"type": "string",

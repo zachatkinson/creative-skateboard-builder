@@ -26,11 +26,6 @@ enum PrintOutcome: string {
 	case Made = 'made';
 
 	/**
-	 * Made, in sRGB, as CMYK could not be made here.
-	 */
-	case MadeInSrgb = 'made_in_srgb';
-
-	/**
 	 * Not made: the line is not approved, or is gone.
 	 */
 	case NotApproved = 'not_approved';

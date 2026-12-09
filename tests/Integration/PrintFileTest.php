@@ -20,7 +20,6 @@ use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use DateTimeImmutable;
-use Imagick;
 use WC_Order;
 use WC_Order_Item_Product;
 use WC_Product_Simple;
@@ -93,21 +92,32 @@ final class PrintFileTest extends IntegrationTestCase {
 		self::assertSame( array( 255, 255, 255 ), self::rgb( $image, 712 + 200, 2475 ), 'narrow across, once turned' );
 	}
 
-	public function test_a_jpeg_and_cmyk_where_imagemagick_can_make_it(): void {
+	// sRGB only (D-2491, D-2503): a JPEG is sRGB, with ImageMagick here or not, and a colour stored before the setting
+	// came out is not read; the file carries 1.9.0's sRGB profile (D-2237), as print services take it.
+	public function test_a_jpeg_is_srgb_with_the_profile_embedded_whatever_colour_was_stored(): void {
 		update_option( 'cbuild_settings', array( 'graphic_print_dpi' => 150, 'graphic_print_bleed' => '0', 'graphic_print_type' => 'jpeg', 'graphic_print_colour' => 'cmyk' ) );
 		$this->approve();
 		$this->make_due_files();
 		$path = (string) $this->service( GraphicFiles::class )->path( self::TOKEN . '.print.jpg' );
-		$size = getimagesize( $path );
+		$size = getimagesize( $path, $info );
 		self::assertIsArray( $size );
-		self::assertSame( 'image/jpeg', $size['mime'] );
-		if ( class_exists( Imagick::class ) ) {
-			self::assertSame( 4, $size['channels'] ?? null, 'CMYK' );
-			self::assertContains( 'The print file for Deck to print is made. Download it from the Your own graphic box.', $this->notes() );
-			return;
-		}
-		self::assertSame( 3, $size['channels'] ?? null );
-		self::assertContains( 'The print file for Deck to print is made in sRGB, not CMYK: CMYK needs ImageMagick on the server and a JPEG print file.', $this->notes() );
+		self::assertSame( array( 'image/jpeg', 3 ), array( $size['mime'], $size['channels'] ?? null ), 'sRGB, not CMYK' );
+		self::assertSame( "ICC_PROFILE\0\x01\x01" . self::profile(), $info['APP2'] ?? null );
+		self::assertContains( 'The print file for Deck to print is made. Download it from the Your own graphic box.', $this->notes() );
+	}
+
+	public function test_a_png_carries_the_srgb_profile(): void {
+		$this->approve();
+		$this->make_due_files();
+		$png = (string) file_get_contents( (string) $this->service( GraphicFiles::class )->path( self::TOKEN . '.print.png' ) );
+		self::assertSame( 'iCCP', substr( $png, 37, 4 ), 'right after the header' );
+		$length = (int) unpack( 'N', substr( $png, 33, 4 ) )[1];
+		self::assertSame( "sRGB\0\0", substr( $png, 41, 6 ) );
+		self::assertSame( self::profile(), gzuncompress( substr( $png, 47, $length - 6 ) ) );
+	}
+
+	private static function profile(): string {
+		return (string) file_get_contents( CBUILD_PATH . 'data/sRGB-v4.icc' );
 	}
 
 	public function test_a_waiting_line_or_a_graphic_gone_makes_no_file_and_says_so(): void {

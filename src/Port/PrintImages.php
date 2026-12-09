@@ -16,14 +16,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The print file, made from the original at full resolution as the layout sets it, on white (D-2207).
+ * The print file, made from the original at full resolution as the layout sets it, on white, in sRGB (D-2207, D-2503).
  *
  * @since 1.10.0
  */
 interface PrintImages {
 
 	/**
-	 * Make the print file. The colours it was made in, `srgb` or `cmyk`, or null where it was not made.
+	 * Make the print file, in sRGB with the sRGB profile embedded (D-2503). Whether it was made.
 	 *
 	 * @since 1.10.0
 	 *
@@ -31,7 +31,6 @@ interface PrintImages {
 	 * @param PrintLayout $layout Where the graphic sits, in pixels.
 	 * @param string      $to     The file's path.
 	 * @param string      $type   `png` or `jpeg`.
-	 * @param bool        $cmyk   Whether CMYK is asked for, which only a JPEG made with ImageMagick can be.
 	 */
-	public function make( string $from, PrintLayout $layout, string $to, string $type, bool $cmyk ): ?string;
+	public function make( string $from, PrintLayout $layout, string $to, string $type ): bool;
 }
