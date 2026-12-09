@@ -470,7 +470,10 @@
 				"CreativeBranding\\SkateboardBuilder\\Adapter\\PhotoGrid::gd",
 				// Equivalent (D-2140): filemtime() of a file PhotoGrid::path() found readable is an int; the cast is for static
 				// analysis.
-				"CreativeBranding\\SkateboardBuilder\\Adapter\\PhotoReading::read"
+				"CreativeBranding\\SkateboardBuilder\\Adapter\\PhotoReading::read",
+				// Equivalent (D-2488): the cast is of a string the line has just matched as one to five digits. PHP
+				// multiplies such a string as the number it is, so the product is the same int either way.
+				"CreativeBranding\\SkateboardBuilder\\Admin\\Settings\\UploadCap::holds"
 			]
 		},
 		"CastString": {
