@@ -101,7 +101,7 @@ final class SwitchTermFields {
 	 * @param array<string, string> $terms The terms as shown.
 	 */
 	public static function summary( array $terms ): string {
-		$names = array_values( array_diff( self::names(), array( self::PREFIX . ShopSwitches::BOARD ) ) );
+		$names = array_diff( self::names(), array( self::PREFIX . ShopSwitches::BOARD ) );
 		$on    = count( array_filter( $names, static fn( string $name ): bool => '0' !== ( $terms[ $name ] ?? '1' ) ) );
 		return sprintf(
 			/* translators: 1: how many of the shop's default features are on, such as 10. 2: how many there are, such as 11. */

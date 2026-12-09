@@ -84,7 +84,7 @@ final class ShopChoice {
 	public static function choices( string $key, array $own = array(), ?ShopSwitches $shop = null ): array {
 		$own     = array() === $own ? self::onOff() : $own;
 		$default = ( $shop ?? self::shop() )->value( $key );
-		$named   = $own[ is_bool( $default ) ? (int) $default : $default ] ?? '';
+		$named   = is_bool( $default ) ? $own[ $default ? 1 : 0 ] ?? '' : $own[ $default ] ?? '';
 		return array(
 			/* translators: %s: what the shop's default for a kit switch is now, such as On, Off or a board view's name. */
 			ShopSwitches::SHOP => sprintf( __( 'Shop default (%s)', 'creative-skateboard-builder' ), $named ),

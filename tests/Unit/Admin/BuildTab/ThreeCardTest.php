@@ -104,6 +104,7 @@ final class ThreeCardTest extends TestCase {
 			self::assertSame( '1', self::form( array( $key => 0 ) )[ $key ]['value'], $key . ': only false is off' );
 			self::assertSame( $off, self::drawn( array( $key => false ) )[ $key ]['value'], $key );
 			if ( $shop ) {
+				self::assertSame( array( 'shop' => 'Shop default (On)', '1' => 'On', '0' => 'Off' ), $drawn[ $key ]['options'] ?? null, $key );
 				self::assertSame( 'shop', self::form( array( 'shop_switches' => array( $key ) ) )[ $key ]['value'], $key . ' following the shop' );
 				self::assertSame( 'shop', self::drawn( array( 'shop_switches' => array( $key ) ) )[ $key ]['value'], $key . ' following the shop, with no script' );
 			}

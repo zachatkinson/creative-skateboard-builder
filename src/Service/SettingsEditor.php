@@ -160,7 +160,7 @@ final class SettingsEditor {
 				$graphics();
 			}
 			if ( null !== $switches ) {
-				$this->switches?->save( $switches );
+				$switches();
 			}
 		}
 		return $draft;
@@ -259,12 +259,14 @@ final class SettingsEditor {
 	 * none was sent, as from a form drawn before 1.10.0.
 	 *
 	 * @param array<mixed> $terms The terms as typed.
+	 * @return (callable(): void)|null What saves them, or none.
 	 */
-	private function switches( array $terms ): ?ShopSwitches {
-		if ( null === $this->switches ) {
+	private function switches( array $terms ): ?callable {
+		$port = $this->switches;
+		if ( null === $port ) {
 			return null;
 		}
-		$switches = $this->switches->switches();
+		$switches = $port->switches();
 		$sent     = false;
 		foreach ( ShopSwitches::SWITCHES as $key ) {
 			$name = self::SWITCH_PREFIX . $key;
@@ -275,7 +277,9 @@ final class SettingsEditor {
 			$value    = SentFields::text( $terms, $name );
 			$switches = $switches->with( $key, ShopSwitches::BOARD === $key ? $value : self::flag( $value ) );
 		}
-		return $sent ? $switches : null;
+		return $sent ? static function () use ( $port, $switches ): void {
+			$port->save( $switches );
+		} : null;
 	}
 
 	/**

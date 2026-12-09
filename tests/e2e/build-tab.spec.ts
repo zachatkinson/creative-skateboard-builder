@@ -997,6 +997,7 @@ test.describe( 'The Build tab', () => {
 		} );
 		const both = board.getByRole( 'radio', {
 			name: 'Both: the 2D picture with View in 3D',
+			exact: true,
 		} );
 		// From 1.10.0 Shop default first, naming the shop's view (D-2543).
 		await expect( board.getByRole( 'radio' ) ).toHaveCount( 4 );

@@ -146,6 +146,7 @@ final class LayoutTest extends TestCase {
 		self::assertSame( array( '0', '1' ), array_column( $found, 'value' ) );
 		self::assertSame( array( 'select', 'select' ), array_column( $found, 'type' ), 'from 1.10.0 the shop\'s default or the kit\'s own (D-2492)' );
 		self::assertSame( array( 'shop' => 'Shop default (On)', '1' => 'On', '0' => 'Off' ), $found[0]['options'] );
+		self::assertSame( $found[0]['options'], $found[1]['options'] );
 		self::assertSame( array( Layout::label( 'start_button' ), Layout::label( 'swaps' ) ), array_column( $found, 'label' ) );
 		self::assertStringStartsWith( 'Puts "Build a complete with this deck" on the page', $found[0]['note'] );
 		self::assertStringStartsWith( 'On the review and on the chosen card', $found[1]['note'] );

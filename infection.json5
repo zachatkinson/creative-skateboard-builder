@@ -132,6 +132,7 @@
 			"Adapter/KitSchemas.php",
 			"Adapter/OptionImportStore.php",
 			"Adapter/OptionReindexStore.php",
+			"Adapter/OptionShopDefaults.php",
 			"Adapter/OptionShopSettings.php",
 			"Adapter/PostSpecTables.php",
 			"Adapter/Products.php",

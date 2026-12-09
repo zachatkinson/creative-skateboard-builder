@@ -250,7 +250,7 @@ final class SettingsEditorTest extends TestCase {
 	// D-2492: the shop's defaults for the kits' switches are sent with the terms and saved with them; a value not of a
 	// switch's kind keeps the shop's, and a form that sends none, as one drawn before 1.10.0, saves none.
 	public function test_the_kit_switches_defaults_are_saved_with_the_terms(): void {
-		$defaults = new InMemoryShopDefaults( ShopSwitches::read( null ) );
+		$defaults = new InMemoryShopDefaults( ShopSwitches::read( array( 'switch_defaults' => array( 'picks' => false ) ) ) );
 		$editor   = $this->editor->withSwitches( $defaults );
 		$sent     = array(
 			'switch_guide'      => '0',
@@ -262,7 +262,7 @@ final class SettingsEditorTest extends TestCase {
 		self::assertTrue( $editor->submit( array(), self::ORDER, $sent + self::TERMS, ',' )->saved() );
 		self::assertSame( 1, $defaults->saves );
 		$expected = ShopSwitches::read( null )->with( 'guide', false )->with( 'board_view', '3d' )->with( 'ar', false );
-		self::assertSame( $expected->toArray(), $defaults->stored->toArray(), 'ratings sent as no choice keeps the shop\'s' );
+		self::assertSame( $expected->toArray(), $defaults->stored->toArray(), 'picks sent 1 is on again; ratings sent as no choice keeps the shop\'s' );
 
 		self::assertTrue( $editor->submit( array(), self::ORDER, self::TERMS, ',' )->saved() );
 		self::assertSame( 1, $defaults->saves, 'a form that sends none saves none' );
