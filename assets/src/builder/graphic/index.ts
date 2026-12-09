@@ -146,10 +146,16 @@ export async function placed(
 	if ( made !== moves ) {
 		return;
 	}
-	if ( null === answer || ! answer.ok ) {
+	// An answer that says ok but holds no graphic the editor can draw is a lost one (D-2644).
+	const art = answer?.ok
+		? artOf( await answer.json().catch( () => null ) )
+		: null;
+	if ( null === art ) {
 		// Refused or lost, the placement is not kept: the editor says why, and the graphic goes back to where the server
 		// last kept it, which the picture, the 3D view and the cart still hold (D-2253).
-		graphic.said = await refusal( graphic, answer );
+		graphic.said = answer?.ok
+			? graphic.unsaved
+			: await refusal( graphic, answer );
 		if ( null !== kept ) {
 			const back = kept;
 			drawn( graphic.art, back );
@@ -157,12 +163,38 @@ export async function placed(
 		kept = null;
 		return;
 	}
-	const art = ( await answer.json() ) as Art;
 	kept = null;
 	graphic.said = '';
 	graphic.art = art;
 	pictured( state, art );
 	say( state, [ art.resolution, art.safe ].filter( Boolean ).join( ' ' ) );
+}
+
+/**
+ * The placed graphic an answer holds, or null where it holds none the editor can draw: the fields a move, the picture
+ * and the 3D view read, each of its type (D-2644). The server decides the rest.
+ *
+ * @param body The answer, parsed.
+ */
+function artOf( body: unknown ): Art | null {
+	const art = body as Partial< Record< keyof Art, unknown > > | null;
+	const text = ( value: unknown ) => 'string' === typeof value;
+	const number = ( value: unknown ) => 'number' === typeof value;
+	const read = ( value: unknown, key: string ) =>
+		( value as Record< string, unknown > | null | undefined )?.[ key ];
+	const bleed = read( art?.guides, 'bleed' );
+	return [ art?.src, art?.at, art?.box, art?.token ].every( text ) &&
+		[ 'deck', 'shape' ].every( ( key ) =>
+			text( read( art?.styles, key ) )
+		) &&
+		[ 'x', 'y', 'width', 'height', 'turn' ].every( ( key ) =>
+			number( read( art?.place, key ) )
+		) &&
+		[ read( art?.pixels, 'width' ), read( art?.pixels, 'height' ) ]
+			.concat( [ read( bleed, 'width' ), read( bleed, 'height' ) ] )
+			.every( number )
+		? ( art as Art )
+		: null;
 }
 
 /**
@@ -314,13 +346,15 @@ async function uploaded(
 ): Promise< void > {
 	const answer = await asked( graphic, graphic.routes.upload, 'POST', body );
 	const read = ( await answer?.json().catch( () => null ) ) as {
-		token?: string;
-		message?: string;
+		token?: unknown;
+		message?: unknown;
 	} | null;
 	if ( ! answer?.ok || 'string' !== typeof read?.token ) {
 		// The server's own words, or the view's where no answer could be read: the network failed, or the host refused
 		// the file before the plugin saw it (D-2222).
-		graphic.said = read?.message ?? graphic.failed;
+		// Words alone: a message of another type is no refusal the editor can say (D-2644).
+		graphic.said =
+			'string' === typeof read?.message ? read.message : graphic.failed;
 		clear( form );
 		return;
 	}
