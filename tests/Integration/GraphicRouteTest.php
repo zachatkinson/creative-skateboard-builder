@@ -30,6 +30,8 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\ReceivedFiles;
 use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicKit;
 use CreativeBranding\SkateboardBuilder\Tests\Support\InOneWindow;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\OwnGdEditor;
+use CreativeBranding\SkateboardBuilder\Tests\Support\OwnImagickEditor;
 use CreativeBranding\SkateboardBuilder\Tests\Support\ServesGraphics;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -115,6 +117,9 @@ final class GraphicRouteTest extends IntegrationTestCase {
 	public static function editors(): iterable {
 		yield 'GD alone' => array( 'WP_Image_Editor_GD' );
 		yield 'Imagick alone' => array( 'WP_Image_Editor_Imagick' );
+		// #294 (D-2730): an image plugin's own editor in the place of WordPress's, as on the demo.
+		yield 'a plugin\'s GD in its place' => array( OwnGdEditor::class );
+		yield 'a plugin\'s Imagick in its place' => array( OwnImagickEditor::class );
 	}
 
 	/**

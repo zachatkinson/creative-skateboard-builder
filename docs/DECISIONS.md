@@ -1514,6 +1514,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2693 · What WooCommerce said of a refund it did not make is noted for staff · 2026-12-09](#d-2693--what-woocommerce-said-of-a-refund-it-did-not-make-is-noted-for-staff--2026-12-09)
 - [D-2694 · A refusal's reason is chosen by a key and kept as the shop wrote it, or in English, and each reader translates it · 2026-12-09](#d-2694--a-refusals-reason-is-chosen-by-a-key-and-kept-as-the-shop-wrote-it-or-in-english-and-each-reader-translates-it--2026-12-09)
 - [D-2695 · The review box's checks, notices and download, as A4's audit asked · 2026-12-09](#d-2695--the-review-boxs-checks-notices-and-download-as-a4s-audit-asked--2026-12-09)
+- [D-2730 · An image editor that extends WordPress's GD or Imagick editor stands for it, for the upload, GD's room and the print file (#294) · 2026-12-09](#d-2730--an-image-editor-that-extends-wordpresss-gd-or-imagick-editor-stands-for-it-for-the-upload-gds-room-and-the-print-file-294--2026-12-09)
 
 ## The decisions
 
@@ -22825,5 +22826,17 @@ Nothing shipped names print files the old way: 1.9.0 made none.
 - **F6 and F15.** Tests of the download's refusals and of the shopper's two emails turned off.
 
 **Tests.** `PrintDownloadTest`, `GraphicEmailsTest::test_the_shoppers_two_emails_turned_off_are_not_sent`, and in `GraphicReviewTest`: `::test_the_print_file_goes_to_staff_who_may_edit_the_order_alone_with_its_lines_own_nonce` (red at :434), `::test_the_notices_say_the_shopper_is_emailed_only_where_the_email_is_sent` (red at :445), `::test_each_lines_buttons_are_named_by_its_deck_and_the_notice_takes_focus` (red at :460) and `::test_the_proof_draws_the_display_copy_and_links_the_original` (red at :459). Break (the per-order capability off): red at GraphicReviewTest.php:434.
+
+**Status:** Accepted.
+
+### D-2730 · An image editor that extends WordPress's GD or Imagick editor stands for it, for the upload, GD's room and the print file (#294) · 2026-12-09
+
+**Context.** Cowork's 1.9.0 review, F1, a blocker: the demo runs Interim Fixes for WP Core, whose `IFWC_GD_Editor` extends `WP_Image_Editor_GD` and takes its place in `wp_image_editors`. `GraphicEditorList::kept()` kept only WordPress's two exact class names, so on the demo no editor that can save was left and every upload was refused. `WpGdRoom` compared the chosen editor with `WP_Image_Editor_GD` and so skipped GD's room, and with it Site Health's memory note. Any image plugin that swaps in a subclass did the same.
+
+**Decision.** `kept()` reads each editor's parent classes: an editor that is, or extends, `WP_Image_Editor_Imagick` is kept as `GraphicImagickEditor`, one that is, or extends, `WP_Image_Editor_GD` as `WP_Image_Editor_GD`, each once, in the shop's order, and any other editor is still left out. A graphic is still saved with code whose handling of metadata is known (D-2100): the subclass's own changes are not used for it. `WpGdRoom`, the upload's save and the print file's choice of library all choose under `GraphicEditors::under()`, so they follow the same mapping with no change of their own. WordPress loads its two editors before it asks for the list (wp-includes/media.php:4419 and :4420 in WordPress 7.1.5, the filter at :4430) and calls each name's `test()` (:4449), which loads a plugin's class too, so `class_exists()` and `class_parents()` read what WordPress reads. `kept()` takes the parents as an optional closure, so the unit suite, which has no WordPress, can name a subclass's line.
+
+**Note for A4's lane.** The print job's "is ImageMagick the library" check (`WpPrintImages::imagick()`) and `WpGdRoom::pixels()` compare `_wp_image_editor_choose()` under `GraphicEditors::under()` with `GraphicImagickEditor::class` and `WP_Image_Editor_GD::class`. With this change those names are what the list holds for a subclass too, so `GraphicEditors::chosen()` needs no subclass handling of its own as long as it chooses under `under()`.
+
+**Tests.** `GraphicEditorListTest::test_a_subclass_of_wordpresss_gd_or_imagick_editor_stands_for_it` (red at GraphicEditorListTest.php:44) and `::test_an_editor_php_does_not_know_is_left_out`; `GraphicRouteTest`'s hostile files with a plugin's GD and a plugin's Imagick in the place of WordPress's (`OwnGdEditor`, `OwnImagickEditor`); `GraphicEditorsTest::test_a_plugins_gd_editor_in_the_place_of_wordpresss_keeps_gds_room`; `PrintFileTest::test_a_plugins_editor_in_the_place_of_wordpresss_draws_with_the_library_it_extends`.
 
 **Status:** Accepted.
