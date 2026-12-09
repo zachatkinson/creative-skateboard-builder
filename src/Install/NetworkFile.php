@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Install;
 
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
+use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\StoredNames;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
@@ -124,8 +125,15 @@ final class NetworkFile {
 			. "\t\tif ( empty( \$uploads['basedir'] ) ) {\n"
 			. "\t\t\treturn;\n"
 			. "\t\t}\n"
+			. "\t\t\$folder = \$uploads['basedir'] . '/" . Options::UPLOADS_FOLDER . '/' . GraphicKeys::FOLDER . "/';\n"
 			. "\t\tforeach ( array( '" . implode( "', '", GraphicKeys::ENDINGS ) . "' ) as \$ending ) {\n"
-			. "\t\t\twp_delete_file( \$uploads['basedir'] . '/" . Options::UPLOADS_FOLDER . '/' . GraphicKeys::FOLDER . "/' . \$post->post_name . \$ending );\n"
+			. "\t\t\twp_delete_file( \$folder . \$post->post_name . \$ending );\n"
+			. "\t\t}\n"
+			. "\t\t// Each order line's print file, named by its line as well.\n"
+			. "\t\tforeach ( (array) glob( \$folder . \$post->post_name . '.print.*' ) as \$printed ) {\n"
+			. "\t\t\tif ( is_string( \$printed ) && 1 === preg_match( '/\\A" . GraphicKeys::TOKEN . GraphicLineKeys::PRINTED . "\\z/', basename( \$printed ) ) ) {\n"
+			. "\t\t\t\twp_delete_file( \$printed );\n"
+			. "\t\t\t}\n"
 			. "\t\t}\n"
 			. "\t},\n"
 			. "\t10,\n"

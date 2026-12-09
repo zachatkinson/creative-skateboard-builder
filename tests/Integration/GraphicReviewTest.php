@@ -292,7 +292,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		}
 		$item = $this->order->get_item( $this->item );
 		self::assertInstanceOf( WC_Order_Item_Product::class, $item );
-		$item->update_meta_data( GraphicLineKeys::PRINT, self::TOKEN . '.print.png' );
+		$item->update_meta_data( GraphicLineKeys::PRINT, self::TOKEN . '.print.' . $this->item . '.png' );
 		$item->save();
 		$box = $this->box();
 		self::assertStringContainsString( 'Download the print file', $box );

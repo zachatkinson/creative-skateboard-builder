@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Port\GraphicDecks;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
+use CreativeBranding\SkateboardBuilder\Port\GraphicPrints;
 use CreativeBranding\SkateboardBuilder\Port\GraphicImages;
 use CreativeBranding\SkateboardBuilder\Port\GraphicNotKept;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOrders;
@@ -33,7 +34,7 @@ use DateTimeImmutable;
  * Every graphic port in one object, so a test reads one state: the records by token, the files by name, the header
  * and the saved size the image editor answers, who is asking, the orders' completion and the settings.
  */
-final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImages, GraphicOwners, GraphicOrders, GraphicTerms, GraphicDecks {
+final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicPrints, GraphicImages, GraphicOwners, GraphicOrders, GraphicTerms, GraphicDecks {
 
 	/**
 	 * The pixels GD's memory has room for, or null for none held (D-2238).
@@ -274,6 +275,10 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 	public function older( int $before, int $most ): array {
 		$names = array_keys( array_filter( $this->files, fn( string $bytes, string $name ): bool => null !== GraphicToken::ofFile( $name ) && ( $this->written[ $name ] ?? 0 ) < $before, ARRAY_FILTER_USE_BOTH ) );
 		return array_slice( $names, 0, $most );
+	}
+
+	public function prints( string $token ): array {
+		return array_values( array_filter( array_keys( $this->files ), static fn( string $name ): bool => str_starts_with( $name, $token . '.print.' ) ) );
 	}
 
 	public function delete( string $file ): bool {
