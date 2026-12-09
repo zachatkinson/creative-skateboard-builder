@@ -1515,6 +1515,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2694 · A refusal's reason is chosen by a key and kept as the shop wrote it, or in English, and each reader translates it · 2026-12-09](#d-2694--a-refusals-reason-is-chosen-by-a-key-and-kept-as-the-shop-wrote-it-or-in-english-and-each-reader-translates-it--2026-12-09)
 - [D-2695 · The review box's checks, notices and download, as A4's audit asked · 2026-12-09](#d-2695--the-review-boxs-checks-notices-and-download-as-a4s-audit-asked--2026-12-09)
 - [D-2696 · The upload benchmark starts from a site as activation leaves it, so a one-off Action Scheduler group isn't counted as an upload's · 2026-12-09](#d-2696--the-upload-benchmark-starts-from-a-site-as-activation-leaves-it-so-a-one-off-action-scheduler-group-isnt-counted-as-an-uploads--2026-12-09)
+- [D-2697 · Imagick's two colour branches are tested: a CMYK JPEG with no profile, and a profile with the shipped sRGB one missing · 2026-12-09](#d-2697--imagicks-two-colour-branches-are-tested-a-cmyk-jpeg-with-no-profile-and-a-profile-with-the-shipped-srgb-one-missing--2026-12-09)
 
 ## The decisions
 
@@ -22836,5 +22837,15 @@ Nothing shipped names print files the old way: 1.9.0 made none.
 **Decision.** `GraphicUploadBenchmarkTest::set_up()` runs `UpkeepOwed::ensure()`, as activation does. The budget stays 24; nothing on the upload's path changes, and the retention's queueing is still counted. Measured from that state: 20 under GD, 23 under Imagick and for the rotated P3 photo.
 
 **Tests.** Red on lane 2 with the group's row deleted, as on CI: "an upload's queries: Failed asserting that 25 is equal to 24 or is less than 24" at GraphicUploadBenchmarkTest.php:180 and :219, as CI. Green after: 20, 23 and 23. Break (the `ensure()` call removed, the row deleted again): 26 at :225.
+
+**Status:** Accepted.
+
+### D-2697 · Imagick's two colour branches are tested: a CMYK JPEG with no profile, and a profile with the shipped sRGB one missing · 2026-12-09
+
+**Context.** A4's whole-module audit, Routes F6. `GraphicImagickEditor::forget()` turns a CMYK image with no profile to sRGB by its numbers, and refuses an image with a profile where `SrgbProfile::bytes()` finds no shipped profile. Neither branch had a test, and the fixtures had no CMYK file, the kind print shops are most often sent.
+
+**Decision.** `tests/Fixtures/graphics/cmyk.jpg`, 40 by 30 pixels of cmyk(0, 33.3, 55.6, 29.4) % with no profile, made with Imagick, joins the fixtures. No code changes: both branches behave as D-2224 and D-2237 say.
+
+**Tests.** `GraphicRouteTest::test_a_cmyk_jpeg_with_no_profile_is_saved_as_srgb_under_imagick` (three channels, (180, 120, 80) within 3 levels) and `::test_a_graphic_with_a_profile_is_refused_where_the_shipped_srgb_profile_is_missing` (the profile moved aside and put back in `finally`; `cbuild_graphic_unreadable`, no record, no file). Both green on the code as it stands. Breaks: the colourspace turn removed, red "Failed asserting that 4 is identical to 3" at GraphicRouteTest.php:198; the missing-profile check off, red at :222.
 
 **Status:** Accepted.
