@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Graphic;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GdMemory;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicHeader;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
@@ -29,6 +30,114 @@ final class UploadLimitsTest extends TestCase {
 		self::assertSame( 10 * 1048576, $limits->bytes );
 		self::assertSame( 30000000, $limits->pixels );
 		self::assertSame( 5, $limits->count );
+		self::assertSame( 30, $limits->hourly );
+		self::assertSame( 200, $limits->site );
+	}
+
+	public function test_the_hourly_and_site_limits_are_settings_in_their_ranges(): void {
+		$set = UploadLimits::read( array( 'graphic_hourly' => 7, 'graphic_site_count' => 50 ) );
+		self::assertSame( array( 7, 50 ), array( $set->hourly, $set->site ) );
+		$least = UploadLimits::read( array( 'graphic_hourly' => 1, 'graphic_site_count' => 10 ) );
+		self::assertSame( array( 1, 10 ), array( $least->hourly, $least->site ) );
+		$most = UploadLimits::read( array( 'graphic_hourly' => 500, 'graphic_site_count' => 10000 ) );
+		self::assertSame( array( 500, 10000 ), array( $most->hourly, $most->site ) );
+		foreach ( array( array( 0, 9 ), array( 501, 10001 ), array( '7', '50' ) ) as [ $hourly, $site ] ) {
+			$out = UploadLimits::read( array( 'graphic_hourly' => $hourly, 'graphic_site_count' => $site ) );
+			self::assertSame( array( 30, 200 ), array( $out->hourly, $out->site ), 'out of range reads as the default' );
+		}
+	}
+
+	// SEC-4 (D-2298): once the new graphic is counted, the site is past its count only above it, not at it.
+	public function test_the_site_is_past_its_count_only_above_it(): void {
+		$limits = UploadLimits::read( array( 'graphic_site_count' => 10 ) );
+		self::assertSame( array( false, false, true ), array( $limits->pastSite( 9 ), $limits->pastSite( 10 ), $limits->pastSite( 11 ) ) );
+	}
+
+	public function test_a_filter_sets_the_hourly_and_site_limits_within_their_ranges(): void {
+		$shop = UploadLimits::read( array() );
+		$set  = $shop->filtered( array( 'hourly' => 1, 'site' => 10 ) );
+		self::assertSame( array( 1, 10 ), array( $set->hourly, $set->site ) );
+		$most = $shop->filtered( array( 'hourly' => 500, 'site' => 10000 ) );
+		self::assertSame( array( 500, 10000 ), array( $most->hourly, $most->site ) );
+		$out = $shop->filtered( array( 'hourly' => 501, 'site' => 9 ) );
+		self::assertSame( array( 30, 200 ), array( $out->hourly, $out->site ) );
+		$out = $shop->filtered( array( 'hourly' => 0, 'site' => 10001 ) );
+		self::assertSame( array( 30, 200 ), array( $out->hourly, $out->site ) );
+	}
+
+	// Audit #4, spec review S2 (D-2222): no more bytes than the host takes in one upload, so the words name its limit.
+	public function test_the_bytes_are_held_to_the_hosts_upload_limit(): void {
+		$limits = UploadLimits::read( array( 'graphic_megabytes' => 10, 'graphic_hourly' => 7, 'graphic_site_count' => 70, 'graphic_count' => 3 ) );
+		$held   = $limits->within( 2097152 );
+		self::assertSame( 2097152, $held->bytes );
+		self::assertSame( array( $limits->types, $limits->pixels, 3, 7, 70 ), array( $held->types, $held->pixels, $held->count, $held->hourly, $held->site ), 'the rest as they were' );
+		self::assertSame( $limits, $limits->within( 10485760 ), 'a host that takes the setting leaves it' );
+		self::assertSame( $limits, $limits->within( 10485761 ), 'and one that takes more' );
+		self::assertSame( 10485759, $limits->within( 10485759 )->bytes, 'a byte under' );
+		self::assertSame( $limits, $limits->within( 0 ), 'a host that names no limit leaves it' );
+		self::assertSame( $limits, $limits->within( -1 ) );
+		self::assertSame( 1, $limits->within( 1 )->bytes );
+	}
+
+	// D-2238: under GD the request's memory may hold the pixels below the setting, with its own refusal.
+	public function test_the_memory_holds_the_pixels_below_the_setting_with_its_own_refusal(): void {
+		$limits = UploadLimits::read( array( 'graphic_megapixels' => 30, 'graphic_hourly' => 7, 'graphic_site_count' => 70, 'graphic_count' => 3 ) );
+		self::assertNull( $limits->memory );
+		self::assertSame( 30000000, $limits->most() );
+		$held = $limits->inMemory( 2000000 );
+		self::assertSame( array( 2000000, 2000000, 30000000 ), array( $held->memory, $held->most(), $held->pixels ), 'the setting is kept and said' );
+		self::assertSame( array( $limits->types, $limits->bytes, 3, 7, 70 ), array( $held->types, $held->bytes, $held->count, $held->hourly, $held->site ) );
+		self::assertSame( $limits, $limits->inMemory( null ), 'Imagick, or no memory limit' );
+		self::assertSame( $limits, $limits->inMemory( 30000000 ), 'room for the setting' );
+		self::assertSame( 29999999, $limits->inMemory( 29999999 )->memory, 'a pixel under' );
+		self::assertSame( 0, $limits->inMemory( 0 )->most() );
+		self::assertSame( 2000000, $held->within( 1000 )->memory, 'kept as the bytes are held' );
+		self::assertSame( 2000000, $held->filtered( array( 'hourly' => 9 ) )->memory, 'and as a filter answers' );
+		self::assertSame( GraphicType::Png, $held->accepted( 10, new GraphicHeader( GraphicType::Png, 2000, 1000 ) ), 'at the room' );
+		try {
+			$held->accepted( 10, new GraphicHeader( GraphicType::Png, 2000, 1001 ) );
+			self::fail( 'A pixel past the room was taken.' );
+		} catch ( GraphicRefused $refused ) {
+			self::assertSame( UploadRefusal::Memory, $refused->reason );
+		}
+		try {
+			$held->accepted( 10, new GraphicHeader( GraphicType::Png, 6000, 5001 ) );
+			self::fail( 'A file past the setting was taken.' );
+		} catch ( GraphicRefused $refused ) {
+			self::assertSame( UploadRefusal::Pixels, $refused->reason, 'past the setting is the setting\'s refusal' );
+		}
+	}
+
+	// D-2240: below a megapixel the memory is all but used up, and a larger image is refused with its own reason, no
+	// size named; an image within what is left is still taken.
+	public function test_below_a_megapixel_the_memory_refuses_with_its_own_reason(): void {
+		$limits = UploadLimits::read( array() );
+		self::assertSame( 1000000, GdMemory::FLOOR );
+		self::assertFalse( $limits->starved(), 'nothing held' );
+		self::assertFalse( $limits->inMemory( 1000000 )->starved(), 'a megapixel is a size' );
+		self::assertTrue( $limits->inMemory( 999999 )->starved() );
+		self::assertTrue( $limits->inMemory( 0 )->starved() );
+		$short = $limits->inMemory( 2000 );
+		self::assertSame( GraphicType::Png, $short->accepted( 10, new GraphicHeader( GraphicType::Png, 50, 40 ) ), 'within what is left' );
+		try {
+			$short->accepted( 10, new GraphicHeader( GraphicType::Png, 50, 41 ) );
+			self::fail( 'A pixel past the room was taken.' );
+		} catch ( GraphicRefused $refused ) {
+			self::assertSame( UploadRefusal::MemoryShort, $refused->reason );
+		}
+		try {
+			$limits->inMemory( 1000000 )->accepted( 10, new GraphicHeader( GraphicType::Png, 1000, 1001 ) );
+			self::fail( 'A pixel past a megapixel\'s room was taken.' );
+		} catch ( GraphicRefused $refused ) {
+			self::assertSame( UploadRefusal::Memory, $refused->reason, 'a megapixel is named' );
+		}
+	}
+
+	public function test_the_site_is_full_at_its_limit(): void {
+		$limits = UploadLimits::read( array( 'graphic_site_count' => 10 ) );
+		self::assertFalse( $limits->siteFull( 9 ) );
+		self::assertTrue( $limits->siteFull( 10 ) );
+		self::assertTrue( $limits->siteFull( 11 ) );
 	}
 
 	public function test_the_settings_set_each_limit(): void {
@@ -100,6 +209,8 @@ final class UploadLimitsTest extends TestCase {
 				'bytes'  => 10485760,
 				'pixels' => 30000000,
 				'count'  => 5,
+				'hourly' => 30,
+				'site'   => 200,
 			),
 			UploadLimits::read( array() )->toArray()
 		);

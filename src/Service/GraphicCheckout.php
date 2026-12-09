@@ -42,10 +42,11 @@ final class GraphicCheckout {
 	 *
 	 * @since 1.10.0
 	 *
-	 * @param int $kit The kit product's ID.
+	 * @param int          $kit   The kit product's ID.
+	 * @param array<mixed> $picks The build's picks: slot key to part ID.
 	 */
-	public function holds( int $kit ): bool {
-		return $this->placing->holds( $kit );
+	public function holds( int $kit, array $picks ): bool {
+		return $this->placing->holds( $kit, $picks );
 	}
 
 	/**

@@ -42,7 +42,8 @@ final class WooPartLayers implements PartLayers, NamedLayers {
 	private const PAGE  = 100;
 
 	/**
-	 * Each part's own layer image, and whether it is a variation.
+	 * Each part's own layer image, and whether it is a variation. The images' posts and meta are read with them, so
+	 * their file names cost nothing more.
 	 *
 	 * @since 1.0.0
 	 *
@@ -61,6 +62,12 @@ final class WooPartLayers implements PartLayers, NamedLayers {
 					'variation' => $product->is_type( 'variation' ),
 				);
 			}
+		}
+		// The images' posts and meta, read together, so each image's file name that follows (`fileName()`, for the
+		// export's column and the import's own-image check) asks no query of its own (the 1.9.0 audit's ALL-A2-2).
+		$images = array_values( array_unique( array_filter( array_column( $owned, 'own' ), static fn( int $image ): bool => $image > 0 ) ) );
+		if ( array() !== $images ) {
+			_prime_post_caches( $images, false, true );
 		}
 		return $owned;
 	}

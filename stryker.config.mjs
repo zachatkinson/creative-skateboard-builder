@@ -43,6 +43,8 @@ export default {
 		'!tests/e2e/support/source-map.ts',
 		// And the lookup of localhost, which tests/js/e2e-loopback.test.ts imports (#226, D-1600).
 		'!tests/e2e/support/loopback.ts',
+		// And the runner's speed, which tests/js/e2e-runner-speed.test.ts imports (#268, D-2489).
+		'!tests/e2e/support/runner-speed.ts',
 	],
 	thresholds: { high: 100, low: 98, break: 98 },
 	coverageAnalysis: 'perTest',

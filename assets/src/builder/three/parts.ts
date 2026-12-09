@@ -115,7 +115,15 @@ export function deck(
 		new Mesh(
 			// Stryker disable next-line StringLiteral: any side but the top is the bottom.
 			geometry( face( board, 'bottom' ) ),
-			textured( textures, board.texture.bottom, maple, 0.6 )
+			textured(
+				textures,
+				board.texture.bottom,
+				maple,
+				0.6,
+				board.art
+					? { ...board.art, across: board.width, along: board.length }
+					: undefined
+			)
 		),
 		new Mesh(
 			geometry( edge( board ) ),
@@ -464,7 +472,6 @@ export function bolts( scene: Scene ): Group | null {
 		down.position.set( x, y, z - length / 2 );
 		made.add( top, down );
 		// A nut only where the bolt reaches through to hold one.
-		// Stryker disable next-line EqualityOperator: a bolt exactly as long as what it holds and its nut, to the micrometre, is chance.
 		if ( length >= held + thick ) {
 			made.add(
 				hung( 'bolt-nut', nutShape, steel, [
@@ -530,7 +537,7 @@ export function drawnFrom( slot: Slot, scene: Scene ): string {
 		// Their nuts hang under the riser and the baseplate, so those count too (D-2121).
 		bolts: [
 			scene.bolts ?? null,
-			{ ...board, texture: null },
+			{ ...board, texture: null, art: null },
 			scene.risers?.thickness ?? 0,
 			null !== ( scene.trucks ?? null ),
 		],

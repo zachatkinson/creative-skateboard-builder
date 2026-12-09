@@ -23,6 +23,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class GraphicLineKeys {
 
 	/**
+	 * The shop's settings for printing shoppers' graphics in `cbuild_settings`, as `Domain\Graphic\PrintSettings` reads
+	 * them (D-2200), apart from 1.9.0's `GraphicKeys::SETTINGS`, which a request that began on 1.9.0 still holds.
+	 *
+	 * @since 1.10.0
+	 */
+	public const PRINTING = array( 'graphic_print_dpi', 'graphic_lead_days', 'graphic_white', 'graphic_print_type', 'graphic_print_colour', 'graphic_print_bleed', 'graphic_refusals' );
+
+	/**
 	 * The deck's cart line: the graphic's token, the kit and the deck, the placement, its resolution, and the deck's
 	 * width and length (`Domain\Graphic\GraphicLine`).
 	 *

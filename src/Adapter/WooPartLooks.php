@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeTaxonomy;
 use CreativeBranding\SkateboardBuilder\Port\LookFact;
 use CreativeBranding\SkateboardBuilder\Port\PartFacts;
 use CreativeBranding\SkateboardBuilder\Port\PartLooks;
@@ -177,7 +178,10 @@ final class WooPartLooks implements PartLooks {
 
 	/**
 	 * The shop's names of these global attributes, from WooCommerce's cached list of them
-	 * (`wc_get_attribute_taxonomy_labels()`, woocommerce/includes/wc-attribute-functions.php:121).
+	 * (`wc_get_attribute_taxonomy_labels()`, woocommerce/includes/wc-attribute-functions.php:121), each through
+	 * `woocommerce_attribute_label` with the arguments `wc_attribute_label()` gives it for an attribute's taxonomy
+	 * (:213-238), so a translation plugin's name reaches the builder (ALL-E2, D-2392). The list is read once for them
+	 * all, where `wc_attribute_label()` reads it for each.
 	 *
 	 * @since 1.0.0
 	 *
@@ -191,9 +195,11 @@ final class WooPartLooks implements PartLooks {
 		$labels = wc_get_attribute_taxonomy_labels();
 		$names  = array();
 		foreach ( $taxonomies as $taxonomy ) {
-			$label = str_starts_with( $taxonomy, 'pa_' ) ? ( $labels[ substr( $taxonomy, 3 ) ] ?? null ) : null;
+			$label = AttributeTaxonomy::is( $taxonomy ) ? ( $labels[ AttributeTaxonomy::name( $taxonomy ) ] ?? null ) : null;
 			if ( is_string( $label ) ) {
-				$names[ $taxonomy ] = html_entity_decode( $label, ENT_QUOTES, 'UTF-8' );
+				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own filter, applied as wc_attribute_label() applies it.
+				$named              = apply_filters( 'woocommerce_attribute_label', $label, $taxonomy, '' );
+				$names[ $taxonomy ] = html_entity_decode( is_string( $named ) ? $named : $label, ENT_QUOTES, 'UTF-8' );
 			}
 		}
 		return $names;

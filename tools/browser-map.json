@@ -3688,6 +3688,8 @@
 		"assets/src/builder/graphic/index.ts",
 		"assets/src/builder/graphic/keys.ts",
 		"assets/src/builder/graphic/place.ts",
+		"assets/src/builder/held-room.ts",
+		"assets/src/builder/step-cards.ts",
 		"assets/src/builder/three/floor.ts",
 		"assets/src/builder/three/hanger.ts",
 		"assets/src/builder/three/hardware.ts",

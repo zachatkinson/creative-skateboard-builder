@@ -140,16 +140,18 @@ final class GraphicReviewActions {
 			self::expired();
 		}
 		$name  = ( $this->reviews )()->lines( $order )[ $item ]['print'] ?? '';
-		$bytes = '' === $name ? null : ( $this->files )()->read( $name );
-		if ( null === $bytes ) {
+		$files = ( $this->files )();
+		$size  = '' === $name ? 0 : $files->size( $name );
+		if ( 0 === $size ) {
 			wp_die( esc_html__( 'This print file isn\'t made yet, or is gone. Make it again from the order.', 'creative-skateboard-builder' ), '', array( 'response' => 404 ) );
 		}
 		nocache_headers();
 		header( 'Content-Type: ' . ( str_ends_with( $name, '.jpg' ) ? 'image/jpeg' : 'image/png' ) );
 		header( 'Content-Disposition: attachment; filename="order-' . $order . '-line-' . $item . substr( $name, (int) strrpos( $name, '.' ) ) . '"' );
 		header( 'X-Content-Type-Options: nosniff' );
-		header( 'Content-Length: ' . strlen( $bytes ) );
-		echo $bytes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the image's own bytes, sent as a download.
+		header( 'Content-Length: ' . $size );
+		// Written out as it is read, never whole in memory, as a graphic is (audit #18, D-2235).
+		$files->send( $name );
 		exit;
 	}
 

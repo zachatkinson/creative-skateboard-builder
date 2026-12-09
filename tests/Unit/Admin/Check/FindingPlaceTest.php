@@ -10,12 +10,19 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\Check;
 
 use CreativeBranding\SkateboardBuilder\Admin\Check\FindingPlace;
+use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards;
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelPlaces;
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PackForm;
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Inputs;
 use CreativeBranding\SkateboardBuilder\Admin\ImportScreen;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
 use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use CreativeBranding\SkateboardBuilder\Service\PackFaces;
+use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
+use CreativeBranding\SkateboardBuilder\Service\WheelFaceFindings;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -50,6 +57,7 @@ final class FindingPlaceTest extends TestCase {
 			'no layer image'                     => array( new CheckFinding( CatalogueCheck::LAYER_MISSING, 9, 0, '', 'width' ), '#cbuild-spec-layer' ),
 			'not offered'                        => array( new CheckFinding( CatalogueCheck::NOT_OFFERED, 9, 0, '', 'width' ), '#cbuild-spec-not-offered' ),
 			'a pack with plain faces'            => array( new CheckFinding( PackFaces::FALLS_BACK, 9, 0, '', 'width' ), '#cbuild-spec-pack-wheels' ),
+			'a wheel whose photo gives no face'  => array( new CheckFinding( WheelFaceFindings::REFUSED, 9, 0, '', 'width' ), '#postimagediv' ),
 			'a chart gone'                       => array( new CheckFinding( 'part_out', 9, 0, '', 'width', array( 'reason' => StoredSpecs::TABLE_MISSING ) ), '#cbuild-spec-chart' ),
 			'a size the chart lacks'             => array( new CheckFinding( 'part_out', 9, 0, '', 'width', array( 'reason' => StoredSpecs::SIZE_MISSING ) ), '#cbuild-spec-chart' ),
 			'a spec, by its field'               => array( new CheckFinding( 'part_out', 9, 0, '', 'wheel_size', array( 'reason' => 'other' ) ), '#cbuild-spec-wheel-size' ),
@@ -115,5 +123,31 @@ final class FindingPlaceTest extends TestCase {
 			admin_url( 'admin.php?page=wc-status&tab=action-scheduler&status=failed' ),
 			FindingPlace::unread( new CheckFinding( 'job_failed' ), '', $back )['link']
 		);
+	}
+
+	/**
+	 * The 1.9.0 release audit's COH-B-10 (D-2345): each anchor is the place the screen draws, by the producer's own
+	 * name for it, so the two cannot drift; the literals above pin what the browser reads.
+	 */
+	public function test_each_anchor_is_the_place_its_screen_draws(): void {
+		$inputs = Inputs::product();
+		self::assertSame( '#' . $inputs->id( 'layer' ), FindingPlace::anchor( new CheckFinding( CatalogueCheck::LAYER_MISSING, 9 ), 9, 9 ) );
+		self::assertSame( '#' . $inputs->id( 'not_offered' ), FindingPlace::anchor( new CheckFinding( CatalogueCheck::NOT_OFFERED, 9 ), 9, 9 ) );
+		self::assertSame( '#' . $inputs->id( PackForm::WHEELS ), FindingPlace::anchor( new CheckFinding( PackFaces::FALLS_BACK, 9 ), 9, 9 ) );
+		self::assertSame( '#' . $inputs->id( SpecWriter::TABLE ), FindingPlace::anchor( new CheckFinding( 'part_out', 9, 0, '', 'width', array( 'reason' => StoredSpecs::TABLE_MISSING ) ), 9, 9 ) );
+		self::assertSame( '#' . $inputs->id( 'wheel_size' ), FindingPlace::anchor( new CheckFinding( 'part_out', 9, 0, '', 'wheel_size' ), 9, 9 ) );
+		self::assertSame( '#' . PanelPlaces::PANEL, FindingPlace::anchor( new CheckFinding( 'part_out', 9 ), 9, 9 ) );
+		self::assertSame( '#' . PanelPlaces::variation( 12 ), FindingPlace::anchor( new CheckFinding( CatalogueCheck::LAYER_MISSING, 12 ), 9, 12 ) );
+		self::assertSame( '#' . Cards::IDS . '-' . Codes::SLOTS, FindingPlace::unread( new CheckFinding( 'slot_empty', 0, 5 ), '', '' )['link'] );
+
+		$root = dirname( __DIR__, 4 );
+		self::assertStringContainsString( "PANEL = '" . PanelPlaces::PANEL . "'", (string) file_get_contents( $root . '/assets/src/admin/part-kit.ts' ) );
+		self::assertStringContainsString( '#' . PanelPlaces::VARIATION . '(', (string) file_get_contents( $root . '/assets/src/admin/part-link.ts' ) );
+		foreach ( array( 'PartSpecsPanel.php', 'PartSpecs/RefusalNotice.php', 'Check/FindingPlace.php', 'Check/FindingRows.php' ) as $file ) {
+			$code = (string) file_get_contents( $root . '/src/Admin/' . $file );
+			foreach ( array( "'cbuild_part_specs'", "'cbuild_variation_'", "'#cbuild_variation_'", "'#cbuild-kit-", "'#cbuild_build'", "'#cbuild-spec-" ) as $copy ) {
+				self::assertStringNotContainsString( $copy, $code, $file . ' writes ' . $copy );
+			}
+		}
 	}
 }

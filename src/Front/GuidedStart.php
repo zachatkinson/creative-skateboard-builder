@@ -12,11 +12,8 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Span;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Tier;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
-use CreativeBranding\SkateboardBuilder\Domain\Measure\InvalidMeasure;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
-use CreativeBranding\SkateboardBuilder\Domain\Measure\MeasureParser;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
-use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Port\Money;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Service\GuidedBuilds;
@@ -118,13 +115,7 @@ final readonly class GuidedStart {
 	 * @param mixed $named The size, such as `8.25in` or `54mm`.
 	 */
 	private static function size( mixed $named ): ?Measure {
-		if ( ! is_string( $named ) || 1 !== preg_match( '/\A([0-9]{1,3}(?:\.[0-9]{1,4})?)(in|mm)\z/', $named, $parts ) ) {
-			return null;
-		}
-		try {
-			return MeasureParser::parse( $named, Unit::from( $parts[2] ) );
-		} catch ( InvalidMeasure ) {
-			return null;
-		}
+		// Read as the link names a size, by `SizeName` (COH-B3-2, D-2344).
+		return is_string( $named ) ? SizeName::read( $named ) : null;
 	}
 }

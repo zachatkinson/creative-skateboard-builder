@@ -10,13 +10,16 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Service;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicFile;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicHeader;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRoom;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
+use CreativeBranding\SkateboardBuilder\Port\GraphicDecks;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicImages;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
@@ -24,6 +27,7 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicNotKept;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOwners;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -34,13 +38,21 @@ if ( ! defined( 'ABSPATH' ) ) {
  * An upload, from the file PHP received to a kept graphic (spec: Your own graphic, Uploads (A1)), in the order the
  * OWASP File Upload Cheat Sheet's controls ask:
  *
+ * - **Offered:** the kit named must have its Your own graphic switch on, or the upload is refused as not there.
+ * - **Counted by the hour** against the address that sent it, before a session is started for it, so a request with
+ *   no cookie, which a session can't count, is held all the same (D-2220).
  * - **Held to the limits before it is decoded:** its size, the type its content is and the pixels its header claims.
- * - **Room in the session:** a session past the shop's count replaces its oldest graphic no order holds, once the new
- *   one is kept; where an order holds each, the upload is refused.
- * - **Re-encoded** by the image editor at full size into the private folder, under a random token. The uploaded bytes
- *   are never kept, and nothing the request sent, its file's name least of all, reaches a path.
- * - **Recorded,** and where the record fails, the saved file is deleted: a failure leaves nothing behind.
- * - **The retention's job** is queued once, daily, from the first upload.
+ * - **Room for it:** a shopper (an account, or a visitor's session) past the shop's count replaces their oldest
+ *   graphic no order holds, once the new one is kept; where an order holds each, the upload is refused.
+ * - **Room on the site:** where the site keeps as many graphics no order holds as the shop allows, one that replaces
+ *   none is refused, so the uploads folder can't fill the disk (D-2220).
+ * - **Re-encoded** by the image editor at full size into the private folder, under a random token, with a display copy
+ *   beside it (D-2297). The uploaded bytes are never kept, and nothing the request sent, its file's name least of all,
+ *   reaches a path. A saved file past the shop's byte limit is refused, so the site's count bounds the folder (D-2298).
+ * - **Recorded,** and where the record fails, the saved files are deleted: a failure leaves nothing behind. Recorded,
+ *   it is counted again, so uploads that passed the site's count together keep none past it (D-2298).
+ * - **The retention's job** is queued once, daily, from the first upload, and by an upload the full site refuses, so
+ *   a full site's job, cancelled by a deactivation, comes back (D-2274).
  *
  * @since 1.9.0
  */
@@ -59,8 +71,11 @@ final class GraphicUploads {
 	 * @param GraphicRemoval $removal Deletes a replaced graphic.
 	 * @param Clock          $clock   When it came.
 	 * @param Queue          $queue   Queues the retention's job.
+	 * @param GraphicDecks   $decks   Whether the kit offers a graphic.
+	 * @param UploadRate     $rate    The hourly count.
+	 * @param Logger         $logger  Where a graphic the site could not keep is said, once an hour each way (D-2224).
 	 */
-	public function __construct( private GraphicStore $store, private GraphicFiles $files, private GraphicImages $images, private GraphicOwners $owners, private GraphicTerms $terms, private GraphicRemoval $removal, private Clock $clock, private Queue $queue ) {}
+	public function __construct( private GraphicStore $store, private GraphicFiles $files, private GraphicImages $images, private GraphicOwners $owners, private GraphicTerms $terms, private GraphicRemoval $removal, private Clock $clock, private Queue $queue, private GraphicDecks $decks, private UploadRate $rate, private Logger $logger ) {}
 
 	/**
 	 * Take an uploaded file.
@@ -69,54 +84,163 @@ final class GraphicUploads {
 	 *
 	 * @param string $path  The file PHP received.
 	 * @param int    $bytes Its size.
+	 * @param int    $kit   The kit product's ID the shopper is building.
+	 * @param string $who   What the sender is counted as (`RateLimit::who()`).
 	 * @throws GraphicRefused Where it is refused, with the reason's code.
 	 */
-	public function upload( string $path, int $bytes ): Graphic {
+	public function upload( string $path, int $bytes, int $kit, string $who ): Graphic {
+		if ( ! $this->decks->offered( $kit ) ) {
+			$refused = GraphicRefused::because( UploadRefusal::Off );
+			throw $refused;
+		}
+		$limits = $this->terms->limits();
+		$wait   = $this->rate->wait( $who, $limits->hourly );
+		if ( $wait > 0 ) {
+			$refused = GraphicRefused::because( UploadRefusal::Hourly, $wait );
+			throw $refused;
+		}
 		$owner = $this->owners->current( true );
 		if ( null === $owner ) {
 			$refused = GraphicRefused::because( UploadRefusal::NoSession );
 			throw $refused;
 		}
-		$limits   = $this->terms->limits();
-		$type     = $limits->accepted( $bytes, $bytes > 0 ? $this->images->header( $path ) : GraphicHeader::none() );
+		// No header to read where no file came, empty or refused by PHP for its size (D-2222).
+		$type     = $limits->accepted( $bytes, '' !== $path && $bytes > 0 ? $this->images->header( $path ) : GraphicHeader::none() );
 		$replaced = GraphicRoom::replaced( $this->store->ofOwner( $owner->key ), $limits->count );
-		$graphic  = $this->kept( $path, $owner->key, $type );
-		if ( null !== $replaced ) {
+		if ( null === $replaced && $limits->siteFull( $this->store->unordered() ) ) {
+			// The job that empties a full site, in case a deactivation cancelled it, so it is never held full for good
+			// (UPD-1, D-2274).
+			$this->purgeQueued();
+			$refused = GraphicRefused::because( UploadRefusal::SiteFull );
+			throw $refused;
+		}
+		$graphic = $this->kept( $path, $owner->key, $type, $limits->bytes );
+		if ( null === $replaced ) {
+			$this->counted( $graphic, $limits );
+		} else {
 			$old = $this->store->find( $replaced );
 			if ( null !== $old ) {
 				$this->removal->remove( $old );
 			}
 		}
-		$this->queue->recurringUnique( $this->clock->now()->getTimestamp() + GraphicJobs::EVERY, GraphicJobs::EVERY, GraphicJobs::PURGE );
+		$this->purgeQueued();
 		return $graphic;
 	}
 
 	/**
-	 * The file re-encoded into the private folder and recorded.
+	 * Queue the retention's daily job, where it is not.
+	 */
+	private function purgeQueued(): void {
+		$this->queue->recurringUnique( $this->clock->now()->getTimestamp() + GraphicJobs::EVERY, GraphicJobs::EVERY, GraphicJobs::PURGE );
+	}
+
+	/**
+	 * The file re-encoded into the private folder with its display copy, under the names `GraphicFile` gives them
+	 * (COH-A1, PERF-3, D-2296, D-2297), and recorded.
 	 *
 	 * @param string      $path  The file PHP received.
 	 * @param string      $owner The owner's key.
 	 * @param GraphicType $type  The type its content is.
-	 * @throws GraphicRefused Where the image editor can't save it or the record can't be kept, with nothing left behind.
+	 * @param int         $most  The most bytes the saved file may have: the shop's byte limit (SEC-4, D-2298).
+	 * @throws GraphicRefused Where the image editor can't save it, the saved file is past the limit or the record can't
+	 *                        be kept, with nothing left behind.
 	 */
-	private function kept( string $path, string $owner, GraphicType $type ): Graphic {
+	private function kept( string $path, string $owner, GraphicType $type, int $most ): Graphic {
 		$token = GraphicToken::of( random_bytes( 16 ) );
-		$file  = $token . '.' . $type->extension();
+		$file  = GraphicFile::printed( $token, $type );
+		$names = GraphicFile::all( $token, $type );
 		$to    = $this->files->path( $file );
-		$saved = null === $to ? null : $this->images->encode( $path, $to, $type );
+		if ( null === $to || ! $this->images->editable( $type ) ) {
+			// The site's failure, not the file's: said as the shop being unable to take one now (UPD-6, D-2277).
+			$this->unsaved( null === $to ? 'graphic_no_folder' : 'graphic_no_editor', $type );
+			$refused = GraphicRefused::because( UploadRefusal::Unavailable );
+			throw $refused;
+		}
+		$saved = $this->images->encode( $path, $to, $type, $this->paths( GraphicFile::views( $token, $type ) ) );
 		if ( null === $saved ) {
-			$this->files->delete( $file );
+			$this->unsaved( 'graphic_not_saved', $type );
+			$this->forget( $names );
 			$refused = GraphicRefused::because( UploadRefusal::Unreadable );
 			throw $refused;
 		}
-		$graphic = new Graphic( $token, $owner, $type, $saved->width, $saved->height, $this->files->size( $file ), $this->clock->now(), 0 );
+		$bytes = $this->files->size( $file );
+		if ( $bytes > $most ) {
+			// Saved again at print quality, a noisy photo can be three times what was sent (SEC-4, D-2298).
+			$this->forget( $names );
+			$refused = GraphicRefused::because( UploadRefusal::Saved );
+			throw $refused;
+		}
+		$graphic = new Graphic( $token, $owner, $type, $saved->width, $saved->height, $bytes, $this->clock->now(), 0 );
 		try {
 			$this->store->add( $graphic );
 		} catch ( GraphicNotKept ) {
-			$this->files->delete( $file );
-			$refused = GraphicRefused::because( UploadRefusal::Unreadable );
+			$this->logger->hourly( 'graphic_not_recorded', Logger::ERROR, 'A shopper\'s graphic was refused: its record could not be kept.', array( 'type' => $type->value ) );
+			$this->forget( $names );
+			$refused = GraphicRefused::because( UploadRefusal::Unavailable );
 			throw $refused;
 		}
 		return $graphic;
+	}
+
+	/**
+	 * A new graphic counted again once it is recorded, where it replaces none: uploads sent together all pass the
+	 * site's count before any is added, so one that now finds the site past its count takes itself back out and is
+	 * refused, and none is kept past it (SEC-4, D-2298).
+	 *
+	 * @param Graphic      $graphic The graphic, recorded.
+	 * @param UploadLimits $limits  The shop's limits.
+	 * @throws GraphicRefused Where the site is past its count.
+	 */
+	private function counted( Graphic $graphic, UploadLimits $limits ): void {
+		if ( $limits->pastSite( $this->store->unordered() ) ) {
+			$this->removal->remove( $graphic );
+			$refused = GraphicRefused::because( UploadRefusal::SiteFull );
+			throw $refused;
+		}
+	}
+
+	/**
+	 * Where each file of the folder goes, by its key; one the folder can't give is left out.
+	 *
+	 * @param array<string, string> $names The files' names, by key.
+	 * @return array<string, string>
+	 */
+	private function paths( array $names ): array {
+		$paths = array();
+		foreach ( $names as $key => $name ) {
+			$path = $this->files->path( $name );
+			if ( null !== $path ) {
+				$paths[ $key ] = $path;
+			}
+		}
+		return $paths;
+	}
+
+	/**
+	 * Delete each of a graphic's files that is there.
+	 *
+	 * @param list<string> $names The files' names.
+	 */
+	private function forget( array $names ): void {
+		foreach ( $names as $name ) {
+			$this->files->delete( $name );
+		}
+	}
+
+	/**
+	 * Say, for the shop and once an hour, why a graphic could not be kept: the type alone, never the file, its name or
+	 * who sent it (audit #6, D-2224). No folder and no editor are the site's fault, said as errors; a file the editor
+	 * can't save may be the shopper's.
+	 *
+	 * @param 'graphic_no_folder'|'graphic_no_editor'|'graphic_not_saved' $why Why.
+	 * @param GraphicType                                                 $type The type its content is.
+	 */
+	private function unsaved( string $why, GraphicType $type ): void {
+		$said = array(
+			'graphic_no_folder' => 'A shopper\'s graphic was refused: the uploads folder could not be written.',
+			'graphic_no_editor' => 'A shopper\'s graphic was refused: no image editor on the site can save its type.',
+			'graphic_not_saved' => 'A shopper\'s graphic was refused: the image editor could not save it.',
+		);
+		$this->logger->hourly( $why, 'graphic_not_saved' === $why ? Logger::WARNING : Logger::ERROR, $said[ $why ], array( 'type' => $type->value ) );
 	}
 }

@@ -51,4 +51,49 @@ enum UploadRefusal: string {
 	 * No shop session could be started to own the upload.
 	 */
 	case NoSession = 'cbuild_graphic_no_session';
+
+	/**
+	 * The kit named takes no graphic: its Your own graphic switch is off, or it is no kit.
+	 */
+	case Off = 'cbuild_graphic_off';
+
+	/**
+	 * The address has uploaded as many graphics this hour as it may.
+	 */
+	case Hourly = 'cbuild_graphic_hourly';
+
+	/**
+	 * The site keeps as many graphics no order holds as it may.
+	 */
+	case SiteFull = 'cbuild_graphic_site_full';
+
+	/**
+	 * More pixels than the request's memory leaves room for under GD, though within the setting (D-2238).
+	 *
+	 * @since 1.9.0
+	 */
+	case Memory = 'cbuild_graphic_memory';
+
+	/**
+	 * Saved again for print, the file is larger than the shop's byte limit, so the site's count would not bound the
+	 * folder (SEC-4, D-2298).
+	 *
+	 * @since 1.9.0
+	 */
+	case Saved = 'cbuild_graphic_saved';
+
+	/**
+	 * The same, where the memory left holds less than a megapixel: no size is named (D-2240).
+	 *
+	 * @since 1.9.0
+	 */
+	case MemoryShort = 'cbuild_graphic_memory_short';
+
+	/**
+	 * The site can't keep a graphic now, whatever the file: no uploads folder, no image editor for the type, or no
+	 * record kept (audit UPD-6, D-2277).
+	 *
+	 * @since 1.9.0
+	 */
+	case Unavailable = 'cbuild_graphic_unavailable';
 }

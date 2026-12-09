@@ -31,11 +31,33 @@ includes:
 parameters:
     tmpDir: $work/cache-$config
 EOF
-	run() { php -d memory_limit=2G vendor/bin/phpstan analyse --no-progress --memory-limit=2G --configuration="$work/$config" "$@" 2>&1 || true; }
-	run > /dev/null
-	run --tmp-file="$mutant" --instead-of="$target" > /dev/null
-	if run | grep 'DCD cache file not found' > /dev/null; then
+	# Each run's exit is kept: a PHPStan that could not run at all, as with a config it cannot read, printed no DCD error
+	# either, and the case passed (the 1.9.0 audit's ALL-H2-5, D-2327). The tree's own runs must be clean; the mutant's
+	# may report the mutant, but must have analysed (PHPStan's 1, errors found, not its 255, a crash).
+	run() {
+		set +e
+		said="$(php -d memory_limit=2G vendor/bin/phpstan analyse --no-progress --memory-limit=2G --configuration="$work/$config" "$@" 2>&1)"
+		code=$?
+		set -e
+	}
+	run
+	if [ "$code" -ne 0 ]; then
+		echo "FAIL: $config: the first analysis did not run clean (exit $code): ${said:0:400}"
+		failed=1
+		continue
+	fi
+	run --tmp-file="$mutant" --instead-of="$target"
+	if [ "$code" -gt 1 ]; then
+		echo "FAIL: $config: the mutant's analysis did not run (exit $code): ${said:0:400}"
+		failed=1
+		continue
+	fi
+	run
+	if [[ "$said" == *'DCD cache file not found'* ]]; then
 		echo "FAIL: $config: the analysis after a mutant's lost the dead-code detector's cache (D-1443)"
+		failed=1
+	elif [ "$code" -ne 0 ]; then
+		echo "FAIL: $config: the analysis after a mutant's did not run clean (exit $code): ${said:0:400}"
 		failed=1
 	else
 		echo "ok: $config: the analysis after a mutant's finds its cache"

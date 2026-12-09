@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * WooShopFacts' rules (S4-5), from the values it reads of each product through WooCommerce: a part a shopper could buy
  * is published, its product published, listed in the catalogue and with no password, purchasable, neither a variable
- * product nor a kit, and not kept out; a price below nothing, which a filter can give, is no part; stock is counted
+ * product nor a kit, no variation set to "Any" of an attribute (D-2377), and not kept out; a price below nothing, which a filter can give, is no part; stock is counted
  * only where it is managed and no backorder is taken. A product that is not there is said to be no part. The rules
  * are unit tested apart from WooCommerce (TEST-1, D-2141).
  *
@@ -87,7 +87,7 @@ final class ShopFactRules {
 		return new PartFact(
 			$id,
 			$variation ? $read['parent'] : 0,
-			$read['price'] >= 0 && self::sellable( $read, $variation ? $read['owner'] : $read ),
+			$read['price'] >= 0 && ! ( $variation && self::takesAny( $read['attributes'] ) ) && self::sellable( $read, $variation ? $read['owner'] : $read ),
 			$read['brand'],
 			max( 0, $read['price'] ),
 			$read['in_stock'],
@@ -97,6 +97,17 @@ final class ShopFactRules {
 			$now,
 			$read['rank']
 		);
+	}
+
+	/**
+	 * Whether a variation is set to "Any" of one of its product's attributes, which WooCommerce holds as no value: its
+	 * cart refuses one without the value a shopper chooses on the product's page (includes/class-wc-cart.php:1306-1325
+	 * at 11.3.1), and the builder asks no such question, so it is no part (the 1.9.0 audit's ALL-E3, D-2377).
+	 *
+	 * @param mixed $attributes The variation's attributes, by name.
+	 */
+	private static function takesAny( mixed $attributes ): bool {
+		return in_array( '', Cast::map( $attributes ), true );
 	}
 
 	/**

@@ -23,12 +23,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class FindingMessages {
 	/**
-	 * Findings as the answer carries them: the rule, the code, how bad, and the sentence.
+	 * Findings as the answer carries them: the rule, the code, how bad, the sentence and its short form.
 	 *
 	 * @since 1.7.0
 	 *
 	 * @param list<Finding> $findings The findings.
-	 * @return list<array{rule: string, code: string, severity: string, text: string}>
+	 * @return list<array{rule: string, code: string, severity: string, text: string, short: string}>
 	 */
 	public static function of( array $findings ): array {
 		$messages = array();

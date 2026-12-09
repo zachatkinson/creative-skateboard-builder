@@ -16,27 +16,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Whether an order is still there and when it was completed, for the retention (spec: Your own graphic, Retention).
+ * Which orders are still there and when each was completed, for the retention (spec: Your own graphic, Retention).
  *
  * @since 1.9.0
  */
 interface GraphicOrders {
 
 	/**
-	 * Whether the order is there.
+	 * Of the orders asked for, those that are there, each with when it was completed, or null while it is not; one
+	 * read for all of a page's graphics, not one an order (the release audit's COH-14, D-2289).
 	 *
 	 * @since 1.9.0
 	 *
-	 * @param int $order The order's ID.
+	 * @param list<int> $orders The orders' IDs.
+	 * @return array<int, DateTimeImmutable|null>
 	 */
-	public function exists( int $order ): bool;
-
-	/**
-	 * When the order was completed, or null while it is not.
-	 *
-	 * @since 1.9.0
-	 *
-	 * @param int $order The order's ID.
-	 */
-	public function completedAt( int $order ): ?DateTimeImmutable;
+	public function held( array $orders ): array;
 }

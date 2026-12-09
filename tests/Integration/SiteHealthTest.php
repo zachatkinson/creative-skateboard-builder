@@ -9,6 +9,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Support\MyBuildsAddress;
+use CreativeBranding\SkateboardBuilder\Port\Upkeep;
+use CreativeBranding\SkateboardBuilder\Port\ImportExpiry;
+use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
 use CreativeBranding\SkateboardBuilder\Health\SiteInfo;
 use CreativeBranding\SkateboardBuilder\Admin\CheckScreen;
 use CreativeBranding\SkateboardBuilder\Adapter\WpPictureFiles;
@@ -30,6 +34,7 @@ use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Service\Health;
 use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable;
+use CreativeBranding\SkateboardBuilder\Health\GraphicMemoryHealth;
 use CreativeBranding\SkateboardBuilder\Health\SiteHealth;
 use CreativeBranding\SkateboardBuilder\Port\ImportStore;
 use CreativeBranding\SkateboardBuilder\Port\ReindexStore;
@@ -104,6 +109,35 @@ final class SiteHealthTest extends IntegrationTestCase {
 		self::assertSame( 'broken', $this->service( SiteHealth::class )->info( 'broken' ) );
 	}
 
+	// D-2238: where GD's memory holds shoppers' graphics below the setting, a direct test says so; under Imagick none.
+	public function test_site_health_says_when_gds_memory_holds_the_graphics_below_the_setting(): void {
+		$before = (string) ini_get( 'memory_limit' );
+		$given  = static fn(): string => '64M';
+		$gd     = static fn(): array => array( 'WP_Image_Editor_GD' );
+		$magick = static fn(): array => array( 'WP_Image_Editor_Imagick' );
+		add_filter( 'image_memory_limit', $given );
+		ini_set( 'memory_limit', (string) ( memory_get_usage( true ) + 64 * 1048576 ) ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- The request's memory, held for the test.
+		try {
+			$this->service( GraphicMemoryHealth::class )->register();
+			add_filter( 'wp_image_editors', $magick );
+			$tests = (array) apply_filters( 'site_status_tests', array( 'direct' => array() ) );
+			self::assertArrayNotHasKey( 'cbuild_graphic_memory', (array) $tests['direct'], 'Imagick\'s memory is not PHP\'s' );
+			remove_filter( 'wp_image_editors', $magick );
+			add_filter( 'wp_image_editors', $gd );
+			$tests = (array) apply_filters( 'site_status_tests', array( 'direct' => array() ) );
+			$test  = (array) $tests['direct']['cbuild_graphic_memory'];
+			self::assertSame( array( $this->service( GraphicMemoryHealth::class ), 'memory' ), $test['test'] );
+			$result = $this->service( GraphicMemoryHealth::class )->memory();
+			self::assertSame( 'recommended', $result['status'] );
+			self::assertMatchesRegularExpression( '/^Shoppers\' graphics are held to [0-3]\.\d megapixels by PHP\'s memory$/', $result['label'] );
+		} finally {
+			ini_set( 'memory_limit', $before ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- Restored.
+			remove_filter( 'wp_image_editors', $gd );
+			remove_filter( 'wp_image_editors', $magick );
+			remove_filter( 'image_memory_limit', $given );
+		}
+	}
+
 	public function test_the_index_is_good_until_a_reindex_stalls_or_fails(): void {
 		$tests = $this->tests();
 		$index = $tests['direct']['cbuild_index']['test'];
@@ -158,6 +192,19 @@ final class SiteHealthTest extends IntegrationTestCase {
 		self::assertSame( '1 background job of the skateboard builder has failed', $result['label'] );
 		self::assertStringContainsString( 'page=wc-status&#038;tab=action-scheduler&#038;status=failed">See the failed jobs</a>', $result['actions'] );
 		self::assertStringContainsString( 'page=cbuild&#038;tab=check">Open the Catalogue check</a>', $result['actions'] );
+	}
+
+	// The 1.9.0 release audit's UPD-2 (D-2276): the graphics' retention is filed in the upkeep group, which Site Health
+	// left out for the import's expiry (D-1767); its failure is personal data kept past its time, so it is counted. The
+	// upkeep group's other jobs still are not.
+	public function test_a_failed_graphics_retention_reaches_site_health(): void {
+		$jobs = $this->tests()['direct']['cbuild_jobs']['test'];
+		\ActionScheduler::store()->mark_failure( (string) as_enqueue_async_action( ImportExpiry::JOB, array(), Upkeep::GROUP ) );
+		self::assertSame( 'good', $jobs()['status'], 'the import\'s expiry has a second path (D-1767)' );
+		\ActionScheduler::store()->mark_failure( (string) as_enqueue_async_action( GraphicJobs::PURGE, array(), Upkeep::GROUP ) );
+		$result = $jobs();
+		self::assertSame( 'recommended', $result['status'] );
+		self::assertSame( '1 background job of the skateboard builder has failed', $result['label'] );
 	}
 
 	// The 1.8.0 release audit's UPD-2: a failing update of the builder's data was tried each hour for ever, and only
@@ -526,7 +573,18 @@ final class SiteHealthTest extends IntegrationTestCase {
 		$section = $info['creative-skateboard-builder'];
 		self::assertSame( 'Creative Skateboard Builder', $section['label'] );
 		self::assertArrayNotHasKey( 'private', $section );
-		self::assertSame( array( 'version', 'schema', 'order', 'mapping', 'discount', 'coupons', 'rate', 'proxy', 'assembly', 'index', 'failedJobs' ), array_keys( $section['fields'] ) );
+		self::assertSame( array( 'version', 'schema', 'order', 'mapping', 'discount', 'coupons', 'rate', 'proxy', 'assembly', 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_hourly', 'graphic_site_count', 'graphic_unordered_days', 'graphic_ordered_days', 'myBuilds', 'index', 'failedJobs' ), array_keys( $section['fields'] ) );
+		// The release audit's UPD-10 (D-2279): the graphics' seven settings and My builds' address, at their defaults.
+		self::assertSame(
+			array( 10, 30, 5, 30, 200, 7, 90, 'my-builds' ),
+			array_map( static fn( string $key ): mixed => $section['fields'][ $key ]['value'], array( 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_hourly', 'graphic_site_count', 'graphic_unordered_days', 'graphic_ordered_days', 'myBuilds' ) )
+		);
+		self::assertSame( 'Largest upload (MB)', $section['fields']['graphic_megabytes']['label'] );
+		self::assertSame( 'My builds endpoint', $section['fields']['myBuilds']['label'] );
+		update_option( Options::SETTINGS, array( 'graphic_megabytes' => 12, 'graphic_ordered_days' => 400 ) );
+		update_option( MyBuildsAddress::OPTION, 'Saved Boards' );
+		$fields = ( (array) apply_filters( 'debug_information', array() ) )['creative-skateboard-builder']['fields'];
+		self::assertSame( array( 12, 400, 'saved-boards' ), array( $fields['graphic_megabytes']['value'], $fields['graphic_ordered_days']['value'], $fields['myBuilds']['value'] ), 'the shop\'s own' );
 		// Issue #29: the five settings of 0.4.0, at their defaults.
 		self::assertSame( '0', $section['fields']['discount']['value'] );
 		self::assertSame( array( 'The kit alone', 'kit' ), array( $section['fields']['coupons']['value'], $section['fields']['coupons']['debug'] ) );

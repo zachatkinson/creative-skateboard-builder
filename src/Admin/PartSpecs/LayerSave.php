@@ -62,7 +62,7 @@ final class LayerSave {
 			$product->update_meta_data( Options::META_LAYER, $pick['write'] );
 		}
 		foreach ( $pick['refused'] as $words ) {
-			RefusalNotice::tell( $product, 'layer', $words );
+			RefusalNotice::tell( $product, PanelFields::LAYER, $words );
 		}
 	}
 }

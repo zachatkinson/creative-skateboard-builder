@@ -6,6 +6,9 @@
 
 @use "tokens" as *;
 
+// A layer is placed as a share of the board, by the rule an order's board shares (COH-D-10, D-2369).
+@use "../../inline/board-layer";
+
 /*
  * The picture: the board, drawn to scale from the layout (D-195), then what is in the box. The view places each layer
  * as a share of the board, so the board sets one size: at most 36rem tall, and 60% of the window below that, which
@@ -27,14 +30,6 @@
 	margin-block-end: var(--cbuild-gap-small);
 }
 
-:where(.cbuild-board__layer) {
-	position: absolute;
-	inset-block-start: var(--cbuild-layer-y);
-	inset-inline-start: var(--cbuild-layer-x);
-	inline-size: var(--cbuild-layer-width);
-	block-size: var(--cbuild-layer-height);
-}
-
 /*
  * The parts the motion module moves by `transform` never hold the page's scroll in place. Chrome's scroll anchoring
  * otherwise takes the deck's layer, the first thing on the stage in view once the answer hides the empty note, and on
@@ -50,6 +45,31 @@
 	inline-size: 100%;
 	block-size: 100%;
 	object-fit: contain;
+}
+
+/*
+ * The shopper's own graphic over the deck (1.9.0, A2, D-2162): the deck's box, cut by the deck layer image's outline,
+ * the maple where the graphic does not reach, and the graphic placed in it as the server placed it, by its own style.
+ * On the deck step the layer waits with no image until one is placed, hidden.
+ */
+:where(.cbuild-board__layer--graphic) {
+	overflow: hidden;
+	background: $maple;
+	mask: var(--cbuild-mask) center / contain no-repeat;
+}
+
+:where(.cbuild-board__layer--graphic:has(> .cbuild-board__image[src=""])) {
+	display: none;
+}
+
+:where(.cbuild-board__layer--graphic > .cbuild-board__image) {
+	position: absolute;
+	inset-block-start: var(--cbuild-layer-y);
+	inset-inline-start: var(--cbuild-layer-x);
+	inline-size: var(--cbuild-layer-width);
+	max-inline-size: none;
+	block-size: var(--cbuild-layer-height);
+	object-fit: fill;
 }
 
 /*
@@ -70,7 +90,7 @@
 }
 
 :where(.cbuild-board--top .cbuild-board__layer--deck) {
-	background: var(--cbuild-maple, #dcbf8f);
+	background: $maple;
 }
 
 /* A 1-inch swatch from 1.0.x, repeated nose to tail across the deck. */

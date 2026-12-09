@@ -41,4 +41,11 @@ final class GraphicJobs {
 	 * @since 1.9.0
 	 */
 	public const BATCH = 200;
+
+	/**
+	 * How many batches one run reads at most; the run queues the next from where it stopped (audit #5, D-2223).
+	 *
+	 * @since 1.9.0
+	 */
+	public const PAGES = 10;
 }

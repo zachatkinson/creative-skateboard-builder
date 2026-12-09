@@ -15,8 +15,8 @@ const NAMED = [
 	'@container cbuild (width < 26rem)',
 	'@media (orientation: landscape) and (max-height: 30rem)',
 	'@media not ((orientation: landscape) and (max-height: 30rem))',
-	'@media (320px <= width < 64rem)',
-	'@media (width < 320px)',
+	'@media (320px <= width < 64rem) and (height >= 20rem)',
+	'@media (width < 320px), (height < 20rem)',
 	'@media (width < 48rem)',
 	'@media (width >= 48rem)',
 ];

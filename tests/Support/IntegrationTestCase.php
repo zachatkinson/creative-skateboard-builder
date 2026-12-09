@@ -10,7 +10,9 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Support;
 
 use CreativeBranding\SkateboardBuilder\Container;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationRegistry;
+use CreativeBranding\SkateboardBuilder\Install\QueueGroups;
 use CreativeBranding\SkateboardBuilder\Install\Schema;
 use CreativeBranding\SkateboardBuilder\Plugin;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -66,12 +68,7 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 			update_option( Options::DB_VERSION, MigrationRegistry::VERSION, true );
 			delete_option( Options::MIGRATIONS );
 		}
-		// WooCommerce's Action Scheduler tables are not among the core tables the suite reinstalls, so an action a
-		// test leaves behind would survive into the next run. Clear the plugin's group here, outside the transaction,
-		// so every test starts with an empty queue (Creative Search, reviews/M1.md).
-		if ( isset( $wpdb->actionscheduler_actions, $wpdb->actionscheduler_groups ) ) {
-			$wpdb->query( $wpdb->prepare( 'DELETE a FROM %i a INNER JOIN %i g ON g.group_id = a.group_id WHERE g.slug = %s', $wpdb->actionscheduler_actions, $wpdb->actionscheduler_groups, Options::QUEUE_GROUP ) ); // phpcs:ignore
-		}
+		self::clearQueues();
 		parent::set_up();
 		wp_cache_flush();
 		// WordPress loads the suite at its non-debug error level, which hides deprecations and notices. Every level
@@ -172,6 +169,19 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A form's summary notice in this markup, at its opening tag, or a failure where there is none. Its attributes are
+	 * read, not matched as text: WordPress 7.2's `wp_get_admin_notice()` writes them through the HTML API, in another
+	 * order than 7.1's (wp-includes/functions.php:9403, D-2400).
+	 *
+	 * @param string $html The markup.
+	 */
+	protected static function summary( string $html ): \WP_HTML_Tag_Processor {
+		$tag = new \WP_HTML_Tag_Processor( $html );
+		self::assertTrue( $tag->next_tag( array( 'class_name' => 'cbuild-form__summary' ) ), 'a form summary' );
+		return $tag;
+	}
+
+	/**
 	 * The arguments of the plugin's waiting actions with this hook.
 	 *
 	 * @param string $hook The action.
@@ -189,6 +199,22 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 			)
 		);
 		return array_values( array_map( static fn( \ActionScheduler_Action $action ): array => $action->get_args(), $actions ) );
+	}
+
+	/**
+	 * WooCommerce's Action Scheduler tables are not among the core tables the suite reinstalls, so an action a test
+	 * leaves behind would survive into the next run. Each of the plugin's groups is cleared, outside the transaction, so
+	 * every test starts with an empty queue (Creative Search, reviews/M1.md): the upkeep jobs' group too, which was left
+	 * (the 1.9.0 audit's ALL-H4-3, D-2437).
+	 */
+	protected static function clearQueues(): void {
+		global $wpdb;
+		if ( ! isset( $wpdb->actionscheduler_actions, $wpdb->actionscheduler_groups ) ) {
+			return;
+		}
+		foreach ( QueueGroups::all() as $group ) {
+			$wpdb->query( $wpdb->prepare( 'DELETE a FROM %i a INNER JOIN %i g ON g.group_id = a.group_id WHERE g.slug = %s', $wpdb->actionscheduler_actions, $wpdb->actionscheduler_groups, $group ) ); // phpcs:ignore
+		}
 	}
 
 	/**
@@ -267,6 +293,23 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 	 * @var bool|null
 	 */
 	private static ?bool $secondSite = null;
+
+	/**
+	 * Sets the network's upload limit on the multisite leg: its Max upload file size, in KB, with no check of the
+	 * site's space left. WordPress holds `wp_max_upload_size()` to it there (`upload_size_limit_filter()`, 1,500 KB by
+	 * default), and so the plugin holds a shopper's graphic to it (D-2485). A test of the shop's own sizes first gives
+	 * the network room for the largest the setting takes, 50 MB, so it holds on a single site and a network alike
+	 * (D-2487). A single site has no network: nothing is set. The test's rollback takes the options back.
+	 *
+	 * @param int $kilobytes The network's Max upload file size, in KB.
+	 */
+	protected static function networkTakes( int $kilobytes = UploadLimits::MEGABYTES_MAX * 1024 ): void {
+		if ( ! is_multisite() ) {
+			return;
+		}
+		update_site_option( 'fileupload_maxk', $kilobytes );
+		update_site_option( 'upload_space_check_disabled', 1 );
+	}
 
 	/**
 	 * Whether a second PHP process can run against a real site: the tests that need one (the lock, uninstall without

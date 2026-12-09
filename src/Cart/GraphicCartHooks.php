@@ -64,7 +64,7 @@ final class GraphicCartHooks implements Hookable {
 	 */
 	public function register(): void {
 		// includes/class-wc-form-handler.php:1094, src/StoreApi/Utilities/CartController.php:338 (WooCommerce 11.3.1), before CartHooks (10).
-		add_filter( 'woocommerce_add_to_cart_validation', array( $this, 'validate' ), 4, 2 );
+		add_filter( 'woocommerce_add_to_cart_validation', array( $this, 'validate' ), 4, 6 );
 		// src/StoreApi/Routes/V1/CartAddItem.php:118, after CartHooks has judged the build (10).
 		add_filter( 'woocommerce_store_api_add_to_cart_data', array( $this, 'sent' ), 20, 2 );
 		// includes/class-wc-cart.php:1331: the deck's line, which BuildAttach adds after the kit's.
@@ -74,21 +74,27 @@ final class GraphicCartHooks implements Hookable {
 	}
 
 	/**
-	 * The form's add, or the Store API's judged already: a kit whose deck holds a graphic is refused in words unless
+	 * The form's add, or the Store API's judged already: a kit whose deck holds a graphic, read from the build the Store
+	 * API put on the line or the picks the form posted, as the build's own check reads them, is refused in words unless
 	 * it may be ordered.
 	 *
 	 * @since 1.9.0
 	 *
-	 * @param mixed $passed  Whether it may be added so far.
-	 * @param mixed $product The product's ID.
+	 * @param mixed $passed    Whether it may be added so far.
+	 * @param mixed $product   The product's ID.
+	 * @param mixed $quantity  How many.
+	 * @param mixed $variation The variation's ID.
+	 * @param mixed $chosen    The variation's attributes.
+	 * @param mixed $item      The line's data, which the Store API fills before it asks.
 	 */
-	public function validate( mixed $passed, mixed $product ): mixed {
+	public function validate( mixed $passed, mixed $product, mixed $quantity = 1, mixed $variation = 0, mixed $chosen = array(), mixed $item = array() ): mixed {
+		unset( $quantity, $variation, $chosen );
 		$id       = is_numeric( $product ) ? (int) $product : 0;
 		$checkout = ( $this->checkout )();
-		if ( true !== $passed || ! KitType::is( $id ) || isset( $this->confirmed[ $id ] ) || ! $checkout->holds( $id ) ) {
+		if ( true !== $passed || ! KitType::is( $id ) || isset( $this->confirmed[ $id ] ) || ! $checkout->holds( $id, self::picks( $id, $item ) ) ) {
 			return $passed;
 		}
-		$refusal = $this->judge( $checkout, $id, self::posted() );
+		$refusal = $this->judge( $checkout, $id, PostedBuild::sent() );
 		if ( null === $refusal ) {
 			return true;
 		}
@@ -110,10 +116,14 @@ final class GraphicCartHooks implements Hookable {
 	public function sent( mixed $data, mixed $request ): mixed {
 		$id       = is_array( $data ) && is_numeric( $data['id'] ?? null ) ? (int) $data['id'] : 0;
 		$checkout = ( $this->checkout )();
-		if ( ! $request instanceof WP_REST_Request || ! KitType::is( $id ) || ! $checkout->holds( $id ) ) {
+		if ( ! $request instanceof WP_REST_Request || ! KitType::is( $id ) ) {
 			return $data;
 		}
-		$refusal = $this->judge( $checkout, $id, $request->get_param( CartHooks::REQUEST ) );
+		$sent = $request->get_param( CartHooks::REQUEST );
+		if ( ! $checkout->holds( $id, Cast::map( Cast::map( $sent )['picks'] ?? null ) ) ) {
+			return $data;
+		}
+		$refusal = $this->judge( $checkout, $id, $sent );
 		if ( null !== $refusal ) {
 			throw new RouteException( esc_html( $refusal->value ), esc_html( ProofWords::refused( $refusal ) ), 400 );
 		}
@@ -182,11 +192,15 @@ final class GraphicCartHooks implements Hookable {
 	}
 
 	/**
-	 * The build the form posted. WooCommerce's add-to-cart form carries no nonce, and none is needed for what is read
-	 * here: the deck's ID, checked against the shop, and two ticks.
+	 * The build's picks: the Store API's line's where its build is this kit's, as `CartHooks::validate()` takes it, or
+	 * the form's, each by its one reader (COH-9, D-2288).
+	 *
+	 * @param int   $kit  The kit's ID.
+	 * @param mixed $item The line's data.
+	 * @return array<mixed>
 	 */
-	private static function posted(): mixed {
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- as above.
-		return isset( $_POST[ CartHooks::REQUEST ] ) ? map_deep( wp_unslash( $_POST[ CartHooks::REQUEST ] ), 'sanitize_text_field' ) : null;
+	private static function picks( int $kit, mixed $item ): array {
+		$built = LineRoles::build( $item );
+		return null !== $built && $kit === $built->kit ? $built->picks : PostedBuild::picks();
 	}
 }

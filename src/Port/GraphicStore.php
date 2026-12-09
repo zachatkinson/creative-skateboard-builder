@@ -53,15 +53,40 @@ interface GraphicStore {
 	public function ofOwner( string $owner ): array;
 
 	/**
-	 * A page of every graphic, the oldest first.
+	 * How many graphics no order holds the site keeps (D-2220).
+	 *
+	 * @since 1.9.0
+	 */
+	public function unordered(): int;
+
+	/**
+	 * A page of every record, the oldest first: the graphics, and the records that could not be read (D-2273).
 	 *
 	 * @since 1.9.0
 	 *
 	 * @param int $from How many to pass over.
 	 * @param int $size How many at most.
-	 * @return list<Graphic>
 	 */
-	public function page( int $from, int $size ): array;
+	public function page( int $from, int $size ): GraphicPage;
+
+	/**
+	 * Which of these tokens have a record, readable or not (audit SEC-3, D-2272).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param list<string> $tokens The tokens.
+	 * @return list<string>
+	 */
+	public function recorded( array $tokens ): array;
+
+	/**
+	 * Forget a record that could not be read, by its ID (D-2273).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $id The record's ID.
+	 */
+	public function discard( int $id ): void;
 
 	/**
 	 * Forget a graphic's record. Its file is the caller's.

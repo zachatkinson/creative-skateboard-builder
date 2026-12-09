@@ -124,6 +124,11 @@ const { open, tricks: TRICKS } =
 const { images } = await import( '../../assets/src/builder/three/images' );
 
 beforeEach( () => {
+	// jsdom draws no WebGL: the context a canvas gives the renderer stands in for the browser's (D-2260).
+	vi.spyOn( HTMLCanvasElement.prototype, 'getContext' ).mockImplementation(
+		( kind: string ) =>
+			'webgl2' === kind ? ( GL as unknown as RenderingContext ) : null
+	);
 	made.renderers.length = 0;
 	made.generators.length = 0;
 	made.loads.length = 0;
@@ -151,6 +156,9 @@ afterEach( () => {
 	Reflect.deleteProperty( window.navigator, 'deviceMemory' );
 } );
 
+/** The WebGL 2 context the canvas gives, a stand-in. */
+const GL = { kind: 'webgl2' };
+
 /**
  * The view opened on a canvas of its own.
  */
@@ -163,6 +171,23 @@ function opened() {
 }
 
 describe( 'open', () => {
+	// The 1.9.0 audit's TEST-2 (D-2260): no WebGL 2 context, no renderer, so three logs no error of its own.
+	it( 'asks the canvas for WebGL 2 first, and makes no renderer where it gives none', () => {
+		const canvas = document.createElement( 'canvas' );
+		const asked = vi
+			.spyOn( canvas, 'getContext' )
+			.mockImplementation( () => null );
+		expect( () =>
+			open( { canvas, reduced: () => false, failed: vi.fn() } )
+		).toThrow( 'This browser cannot draw WebGL 2.' );
+		expect( asked ).toHaveBeenCalledWith( 'webgl2', {
+			antialias: true,
+			alpha: true,
+			powerPreference: 'low-power',
+		} );
+		expect( made.renderers ).toHaveLength( 0 );
+	} );
+
 	it( 'draws on the server’s canvas with a WebGL 2 renderer in sRGB', () => {
 		const { canvas, view } = opened();
 		const [ renderer ] = made.renderers;
@@ -172,6 +197,7 @@ describe( 'open', () => {
 		);
 		expect( renderer!.options ).toEqual( {
 			canvas,
+			context: GL,
 			antialias: true,
 			alpha: true,
 			powerPreference: 'low-power',

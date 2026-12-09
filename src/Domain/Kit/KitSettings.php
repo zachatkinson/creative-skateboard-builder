@@ -77,9 +77,9 @@ final readonly class KitSettings {
 	 *                                           default; it matters only with the 3D view on.
 	 * @param ViewControls          $controls    Which of the 3D view's controls it offers (1.8.0, D-1951): each trick under
 	 *                                           `tricks`, zoom, pan and each view button, every one on by default.
-	 * @param string                $view3dOpens Where the 3D view opens, one of `OPENS` (1.5.0, `view_3d_opens`, D-660). The
-	 *                                   build by default, and from 1.8.0 where that view's button is off; it matters
-	 *                                   only with the 3D view on.
+	 * @param string                $view3dOpens Where the 3D view opens, a `ViewOpens` case's value (1.5.0, `view_3d_opens`,
+	 *                                           D-660). The build by default, and from 1.8.0 where that view's button is
+	 *                                           off; it matters only with the 3D view on.
 	 * @param bool                  $ar          Whether the 3D view offers See it at real size, the board in the room (1.6.0,
 	 *                                           `ar`, D-909). On by default, for a kit saved before 1.6.0 too; it matters only
 	 *                                           with the 3D view on, and the device's own test decides whether it shows.
@@ -146,7 +146,7 @@ final readonly class KitSettings {
 		// No document reads as an empty one, so the defaults are written once, below (the 1.6.0 audit's S1-14).
 		$root = Fields::document( $document ?? array( 'schema_version' => Fields::VERSION ) );
 		// A kit with no start_button shows the button on its parts' pages, as one saved before 1.2.0 did.
-		$starts = ! $root->has( 'start_button' ) || $root->flag( 'start_button' );
+		$starts = ! $root->has( SettingsKeys::START_BUTTON ) || $root->flag( SettingsKeys::START_BUTTON );
 		// One with no width_guide shows the plugin's rows.
 		$guide = $root->has( 'width_guide' ) ? SizeGuide::fromFields( $root->object( 'width_guide' ) ) : SizeGuide::plugins();
 		// One with no lead_days has no assembly time (#142).
@@ -154,24 +154,24 @@ final readonly class KitSettings {
 		// One with no wheel_guide, as every kit saved before 1.3.0, has the plugin's wheel sizes.
 		$wheels = $root->has( 'wheel_guide' ) ? WheelGuide::fromFields( $root->object( 'wheel_guide' ) ) : WheelGuide::plugins();
 		// One with no swaps offers them, as one saved before 1.3.0 is read.
-		$swaps = ! $root->has( 'swaps' ) || $root->flag( 'swaps' );
+		$swaps = ! $root->has( SettingsKeys::SWAPS ) || $root->flag( SettingsKeys::SWAPS );
 		// One with no guide, picks or ratings shows each, as one saved before 1.3.0 is read (D-409).
 		$shows = static fn( string $key ): bool => ! $root->has( $key ) || $root->flag( $key );
 		// One with no view_3d, as every kit saved before 1.4.0, offers no 3D view; one with no tricks offers them with it
 		// (D-474).
-		$view3d = $root->has( 'view_3d' ) && $root->flag( 'view_3d' );
+		$view3d = $root->has( SettingsKeys::VIEW_3D ) && $root->flag( SettingsKeys::VIEW_3D );
 		// From 1.5.0 the board's view (D-690): one with no board_view reads from view_3d, on as both, off as the 2D
 		// picture. A save writes both, so a rollback to 1.4.0 reads view_3d; where they disagree, as once 1.4.0 has
 		// turned the 3D view off or on, or where board_view names a view this release does not know, view_3d wins.
-		$board = BoardView::read( self::board( $root ), $root->has( 'view_3d' ) ? $view3d : null );
+		$board = BoardView::read( self::board( $root ), $root->has( SettingsKeys::VIEW_3D ) ? $view3d : null );
 		// One with no assembly, as every kit saved before 1.5.0, leaves it to the shopper (D-651).
-		$chooses = AssemblyChoice::from( $root->choice( 'assembly', array( AssemblyChoice::Shopper->value, AssemblyChoice::Always->value, AssemblyChoice::Never->value ) ) );
+		$chooses = AssemblyChoice::from( $root->choice( 'assembly', array_column( AssemblyChoice::cases(), 'value' ) ) );
 		// One with no slot_questions, as every kit saved before 1.5.0, asks each step in the builder's words (D-652).
 		$asked     = $root->objectOrEmpty( 'slot_questions' );
 		$questions = KeyedFields::of( $asked, static fn( string $slot ): string => $asked->text( $slot, self::MAX_QUESTION ) );
 		// One with no key for a 3D control, as every kit saved before 1.8.0, offers it; where the view it opens on has
 		// its button off, it opens on the build (D-1951).
-		$controls = ViewControls::fromFields( $root, $shows( 'tricks' ) );
+		$controls = ViewControls::fromFields( $root, $shows( SettingsKeys::TRICKS ) );
 		// One with no builder_page has its builder on the kit's own page; one with no save_build or build_link, as every kit
 		// saved before 1.5.0, offers both (D-650); one with no ar, as every kit saved before 1.6.0, offers See it at real
 		// size with its 3D view (D-909).
@@ -182,16 +182,16 @@ final readonly class KitSettings {
 			leadDays: $days,
 			wheels: $wheels,
 			swaps: $swaps,
-			guided: $shows( 'guide' ),
-			cardPicks: $shows( 'picks' ),
-			cardRatings: $shows( 'ratings' ),
+			guided: $shows( SettingsKeys::GUIDE ),
+			cardPicks: $shows( SettingsKeys::PICKS ),
+			cardRatings: $shows( SettingsKeys::RATINGS ),
 			board: $board,
-			tricks: $shows( 'tricks' ),
+			tricks: $shows( SettingsKeys::TRICKS ),
 			controls: $controls,
 			view3dOpens: $controls->opens( ViewOpens::from( self::opens( $root ) ) )->value,
-			ar: $shows( 'ar' ),
-			saves: $shows( 'save_build' ),
-			shares: $shows( 'build_link' ),
+			ar: $shows( SettingsKeys::AR ),
+			saves: $shows( SettingsKeys::SAVE_BUILD ),
+			shares: $shows( SettingsKeys::BUILD_LINK ),
 			assembly: $chooses,
 			questions: $questions,
 		);
@@ -221,7 +221,7 @@ final readonly class KitSettings {
 	 */
 	private static function board( Fields $root ): ?BoardView {
 		try {
-			return BoardView::from( $root->choice( 'board_view', array( BoardView::Flat->value, BoardView::Solid->value, BoardView::Both->value ) ) );
+			return BoardView::from( $root->choice( 'board_view', array_column( BoardView::cases(), 'value' ) ) );
 		} catch ( InvalidDocument ) {
 			return null;
 		}

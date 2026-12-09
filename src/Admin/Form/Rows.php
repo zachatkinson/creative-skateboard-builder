@@ -170,10 +170,12 @@ final class Rows {
 		if ( ! str_starts_with( $column->name, '[' ) ) {
 			throw new InvalidArgumentException( esc_html( sprintf( 'The column "%s" of the list "%s" is posted inside its row: its name starts with "[".', $column->id, $id ) ) );
 		}
-		// A column may be shown by another of its row, in the modal: the table shows what the row holds (D-608).
-		$by = $column->condition();
-		if ( null !== $by && ( $by === $column->id || ! in_array( $by, $ids, true ) ) ) {
-			throw new InvalidArgumentException( esc_html( sprintf( 'The column "%s" of the list "%s" is shown by "%s", which is no other column of its row.', $column->id, $id, $by ) ) );
+		// A column may be shown by others of its row, in the modal: the table shows what the row holds (D-608). Each one,
+		// as the modal and the row's keeping read every condition (D-1904, COH-C-6, D-2358).
+		foreach ( Conditions::of( $column ) as $by ) {
+			if ( $by === $column->id || ! in_array( $by, $ids, true ) ) {
+				throw new InvalidArgumentException( esc_html( sprintf( 'The column "%s" of the list "%s" is shown by "%s", which is no other column of its row.', $column->id, $id, $by ) ) );
+			}
 		}
 	}
 

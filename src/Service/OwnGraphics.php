@@ -21,8 +21,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * The one way the rest of the plugin reaches a graphic by its token (spec: Your own graphic, Who sees it): the shopper
- * who uploaded it, and staff who can manage orders. Anyone else is told it is not there, as a graphic that never was,
- * so a token says nothing to someone who guessed it. The editor, the picture and the 3D view (A2) ask `find()`.
+ * who uploaded it, and staff with `manage_woocommerce`. Anyone else is told it is not there, as a graphic that never
+ * was, so a token says nothing to someone who guessed it. The editor, the picture and the 3D view (A2) ask `find()`.
  *
  * @since 1.9.0
  */
@@ -56,25 +56,55 @@ final class OwnGraphics {
 	}
 
 	/**
-	 * A graphic's bytes, for its owner or staff, or null.
+	 * A graphic and the file to serve of it, its type and its size, for its owner or staff, or null where either is not
+	 * there. Asked for the view, the display copy, in the type it was saved as, or the print file where no copy was
+	 * saved (PERF-3, D-2297); else the print file. The bytes are not read: `send()` writes them out as the answer goes
+	 * (audit #18, D-2235).
 	 *
 	 * @since 1.9.0
 	 *
 	 * @param string $token Its token.
-	 * @return array{graphic: Graphic, bytes: string}|null
+	 * @param bool   $view  Whether the display copy is asked for.
+	 * @return array{graphic: Graphic, size: int, file: string, type: string}|null
 	 */
-	public function served( string $token ): ?array {
+	public function served( string $token, bool $view = false ): ?array {
 		$graphic = $this->find( $token );
-		$bytes   = null === $graphic ? null : $this->files->read( $graphic->fileName() );
-		return null === $graphic || null === $bytes ? null : array(
-			'graphic' => $graphic,
-			'bytes'   => $bytes,
-		);
+		if ( null === $graphic ) {
+			return null;
+		}
+		// Where it is asked, the display copy's names first, by the type each is; the print file last, in its own.
+		$files   = $view ? $graphic->views() : array();
+		$files[] = $graphic->fileName();
+		foreach ( $files as $type => $file ) {
+			if ( null !== $this->files->found( $file ) ) {
+				return array(
+					'graphic' => $graphic,
+					'size'    => $this->files->size( $file ),
+					'file'    => $file,
+					'type'    => is_string( $type ) ? $type : $graphic->type->value,
+				);
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Write a file of a graphic `served()` found to the answer, read as it goes: the print file unless another of its
+	 * own is named. Whether it was still there; a file not the graphic's is never sent.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param Graphic $graphic The graphic.
+	 * @param string  $file    Which of its files, `served()`'s; the print file where none is named.
+	 */
+	public function send( Graphic $graphic, string $file = '' ): bool {
+		$file = '' === $file ? $graphic->fileName() : $file;
+		return in_array( $file, $graphic->files(), true ) && $this->files->send( $file );
 	}
 
 	/**
 	 * Delete a graphic of the shopper's own that no order holds. Whether one was deleted: another's, staff's included,
-	 * and one an order holds are not.
+	 * one an order holds and one whose file could not be deleted are not.
 	 *
 	 * @since 1.9.0
 	 *
@@ -85,8 +115,7 @@ final class OwnGraphics {
 		if ( null === $graphic || $graphic->ordered() || ! $this->owns( $graphic ) ) {
 			return false;
 		}
-		$this->removal->remove( $graphic );
-		return true;
+		return $this->removal->remove( $graphic );
 	}
 
 	/**

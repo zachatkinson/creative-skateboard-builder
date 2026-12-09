@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\OrderRefusal;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
 use CreativeBranding\SkateboardBuilder\Port\GraphicDecks;
 use CreativeBranding\SkateboardBuilder\Port\PlacedArts;
@@ -69,7 +70,7 @@ final class GraphicCheckoutTest extends TestCase {
 
 	public function test_a_placed_graphic_confirmed_on_a_deck_that_takes_it_goes_with_its_line(): void {
 		$checkout = $this->checkout();
-		self::assertTrue( $checkout->holds( self::KIT ) );
+		self::assertTrue( $checkout->holds( self::KIT, array( SlotKey::DECK => self::DECK ) ) );
 		self::assertNull( $checkout->refusal( self::KIT, self::DECK, true, true ) );
 		self::assertSame( OrderRefusal::Unconfirmed, $checkout->refusal( self::KIT, self::DECK, true, false ) );
 		self::assertSame( OrderRefusal::Unconfirmed, $checkout->refusal( self::KIT, self::DECK, false, true ) );
@@ -100,11 +101,11 @@ final class GraphicCheckoutTest extends TestCase {
 		self::assertSame( OrderRefusal::NotOnDeck, $this->checkout()->refusal( self::KIT, self::DECK, true, true ) );
 		$this->taking  = array( 101, 102, 103 );
 		$this->offered = false;
-		self::assertFalse( $this->checkout()->holds( self::KIT ) );
+		self::assertFalse( $this->checkout()->holds( self::KIT, array( SlotKey::DECK => self::DECK ) ) );
 		self::assertNull( $this->checkout()->line( self::KIT, self::DECK ) );
 		$this->offered = true;
 		$this->placed  = array();
-		self::assertFalse( $this->checkout()->holds( self::KIT ) );
+		self::assertFalse( $this->checkout()->holds( self::KIT, array( SlotKey::DECK => self::DECK ) ) );
 		self::assertNull( $this->checkout()->line( self::KIT, self::DECK ) );
 	}
 
@@ -124,7 +125,7 @@ final class GraphicCheckoutTest extends TestCase {
 	 */
 	private function checkout( ?BuildState $states = null ): GraphicCheckout {
 		$states ??= new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new ShopFit() );
-		$own      = new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics ) );
+		$own      = new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ) );
 		$decks    = new class( $this->offered, $this->taking ) implements GraphicDecks {
 			/**
 			 * @param list<int> $taking
@@ -137,6 +138,10 @@ final class GraphicCheckoutTest extends TestCase {
 
 			public function takes( int $part ): bool {
 				return in_array( $part, $this->taking, true );
+			}
+
+			public function taking( int ...$decks ): array {
+				return array_values( array_intersect( $decks, $this->taking ) );
 			}
 		};
 		$placed   = new class( $this->placed ) implements PlacedArts {

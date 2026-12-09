@@ -195,7 +195,7 @@ final class RulesTest extends TestCase {
 		self::assertSame( array( 'mm', 'in' ), array_column( $risers['columns'], 'suffix' ) );
 		self::assertSame( 6, $risers['max'] );
 		self::assertSame( 'cbuild-kit-rules-r3-risers-0-over', $risers['at'] );
-		self::assertSame( 'The suggestion for %1$s mm is now %2$d of %3$d.', $risers['moved'] );
+		self::assertSame( "The suggestion for %1\$s\u{a0}mm is now %2\$d of %3\$d.", $risers['moved'] );
 		self::assertSame( 'The rule holds 6 suggestions at most.', $risers['words']['full'] );
 		self::assertSame( 'For a wheel a little over the limit, the riser that lets it fit. Smallest first.', $risers['description'] );
 	}
@@ -216,7 +216,9 @@ final class RulesTest extends TestCase {
 		self::assertSame( array( 'cbuild_kit[rules][r1][enabled]', 'cbuild_kit[rules][r1][range_tolerance]', 'cbuild_kit[rules][r1][axle_fit]', 'cbuild_kit[rules][r1][axle_warn]' ), array_column( $r1, 'name' ) );
 		self::assertSame( array( '1', '0.125', '0.25', '0.5' ), array_column( $r1, 'value' ) );
 		self::assertSame( array( 'checkbox', 'text', 'text', 'text' ), array_column( $r1, 'type' ) );
-		self::assertSame( 'Check this rule', $r1[0]['label'] );
+		// ALL-B-1 (D-2393): each rule's switch is named by what the rule checks, as the admin kit's toggle is, not
+		// "Check this rule" six times over.
+		self::assertSame( array_slice( array_column( $groups, 'legend' ), 0, 6 ), array_map( static fn( array $group ): string => $group['fields'][0]['label'], array_slice( $groups, 0, 6 ) ) );
 		self::assertSame( 'Allowed outside the maker\'s deck range (in)', $r1[1]['label'] );
 		self::assertSame( 'A truck fits a deck inside the range its maker publishes. 0 holds to the range.', $r1[1]['note'] );
 		self::assertSame( 'Wrong.', $r1[2]['error'] );
@@ -275,5 +277,30 @@ final class RulesTest extends TestCase {
 		$groups = ( new Rules( new Fields() ) )->groups( array( 'r3' => array( 'risers' => $rows ) ) );
 		self::assertCount( 1 + 3 + 2 * 6, $groups[2]['fields'] );
 		self::assertCount( 1 + 3 + 2 * 2, ( new Rules( new Fields() ) )->groups( array() )[2]['fields'], 'two spare rows where the kit has none' );
+	}
+
+	/**
+	 * The 1.9.0 release audit's COH-B-4 (D-2345), as AdminFormPairsTest holds the Settings and Assembly cards: each
+	 * setting the admin kit shows goes to the control the page with no script draws, labelled and helped alike.
+	 */
+	public function test_each_setting_is_the_same_control_on_the_page_and_in_the_kit(): void {
+		$drawn = array();
+		foreach ( ( new Rules( new Fields() ) )->groups( self::document() ) as $group ) {
+			foreach ( $group['fields'] as $row ) {
+				$drawn[ $row['id'] ] = $row;
+			}
+		}
+		$seen = 0;
+		foreach ( self::byId( Rules::form( self::document() ) ) as $id => $kit ) {
+			$row = $drawn[ $kit['at'] ?? '' ] ?? null;
+			// The riser suggestions are one list in the kit and a field a row on the page; their test is above.
+			if ( null === $row || 'text' !== $row['type'] || 'r3_risers' === $id ) {
+				continue;
+			}
+			++$seen;
+			self::assertStringStartsWith( (string) $kit['label'], (string) $row['label'], $id . ': the same label, the unit after it on the page' );
+			self::assertSame( (string) $row['note'], (string) ( $kit['description'] ?? '' ), $id . ': the same help' );
+		}
+		self::assertSame( 6, $seen, 'the truck\'s three and the clearance\'s three limits' );
 	}
 }

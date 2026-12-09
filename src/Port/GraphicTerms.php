@@ -32,6 +32,14 @@ interface GraphicTerms {
 	public function limits(): UploadLimits;
 
 	/**
+	 * The same limits without the pixels GD's memory has room for, which takes the image editor's choice to work out:
+	 * for words that name no pixels, as the editor's (PERF-5, D-2292).
+	 *
+	 * @since 1.9.0
+	 */
+	public function shown(): UploadLimits;
+
+	/**
 	 * How long graphics are kept.
 	 *
 	 * @since 1.9.0
@@ -39,14 +47,14 @@ interface GraphicTerms {
 	public function retention(): GraphicRetention;
 
 	/**
-	 * The five settings as stored, unfiltered, for the settings screen.
+	 * The seven settings as stored, unfiltered, for the settings screen.
 	 *
 	 * @since 1.9.0
 	 */
 	public function settings(): GraphicSettings;
 
 	/**
-	 * Store the five settings beside the shop's others.
+	 * Store the seven settings beside the shop's others.
 	 *
 	 * @since 1.9.0
 	 *

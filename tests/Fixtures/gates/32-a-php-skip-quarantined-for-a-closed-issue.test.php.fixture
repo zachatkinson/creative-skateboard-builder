@@ -1,0 +1,9 @@
+<?php
+declare( strict_types=1 );
+
+final class ProbeTest extends \PHPUnit\Framework\TestCase {
+	public function test_moves_nothing_as_the_pictures_load(): void {
+		// Quarantined (#22) until the shift is found.
+		self::markTestSkipped( 'The shift is still being found.' );
+	}
+}

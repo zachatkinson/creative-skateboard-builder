@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedPrices;
 use CreativeBranding\SkateboardBuilder\Port\SavedBuildStore;
@@ -65,6 +66,24 @@ final class SavedBuildRepositoryTest extends IntegrationTestCase {
 		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET picks = %s WHERE uuid = %s', Tables::builds(), '{"deck":21,"_prices":{"currency":"CAD","lines":{"deck":"60"},"total":6000}}', $uuid ) );
 		self::assertNull( $this->store->find( 7, $uuid )?->prices, 'prices that do not read are none' );
 		self::assertNull( $this->store->find( 7, 'a0000000-0000-4000-8000-000000000001' ), 'and a build saved before 1.0.0 has none' );
+	}
+
+	// Zach's answer to the spec review's S6 (D-2150): a saved build keeps the graphic placed on its deck, in the picks
+	// document beside the prices, under a key that is no slot key, so 1.8.0 reads the picks alone and no column is added.
+	public function test_a_builds_graphic_is_kept_beside_its_picks_and_one_that_does_not_read_is_none(): void {
+		$uuid  = 'a0000000-0000-4000-8000-000000000010';
+		$art   = new SavedArt( '0123456789abcdef0123456789abcdef', '0,-1200,150000,90' );
+		$build = new SavedBuild( $uuid, 7, 12, array( 'deck' => 21 ), true, '', self::utc( '2026-12-07 10:00:00' ), self::utc( '2026-12-07 10:00:00' ), null, $art );
+		self::assertTrue( $this->store->put( $build ) );
+		self::assertEquals( $build, $this->store->find( 7, $uuid ) );
+		global $wpdb;
+		$stored = json_decode( (string) $wpdb->get_var( $wpdb->prepare( 'SELECT picks FROM %i WHERE uuid = %s', Tables::builds(), $uuid ) ), true );
+		self::assertSame( array( 'deck' => 21, '_art' => $art->toArray() ), $stored );
+
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET picks = %s WHERE uuid = %s', Tables::builds(), '{"deck":21,"_art":{"token":"../x","at":"0,0,1,0"}}', $uuid ) );
+		$read = $this->store->find( 7, $uuid );
+		self::assertNull( $read?->art, 'a graphic that does not read is none' );
+		self::assertSame( array( 'deck' => 21 ), $read?->picks, 'and the picks read as they were' );
 	}
 
 	public function test_another_customer_reads_changes_and_deletes_none_of_a_customers_builds(): void {

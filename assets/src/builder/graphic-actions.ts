@@ -2,7 +2,7 @@
  * The editor of the shopper's own graphic in the store (spec: The editor (A2)): each control and key loads the
  * editor's chunk, once, and hands it the shopper's move. A key the editor takes is held from the page at once. The
  * upload and Remove graphic go through the graphics' routes with the script, and are the template's plain forms
- * without it.
+ * without it, or where the chunk fails to load, which is tried again on the next press (JS-2, D-2252).
  */
 import { getElement, withSyncEvent } from '@wordpress/interactivity';
 import { keyed, named, type Move } from './graphic/keys';
@@ -14,13 +14,30 @@ type Chunk = typeof import( './graphic/index' );
 let loading: Promise< Chunk > | null = null;
 
 /**
- * The editor's chunk, loaded at its first use.
+ * The editor's chunk, loaded at its first use. One that fails to load is forgotten, so the next press loads it again.
  */
 export function chunk(): Promise< Chunk > {
 	loading ??= import(
 		/* webpackChunkName: "builder/graphic" */ './graphic/index'
-	);
+	).catch( ( error: unknown ) => {
+		loading = null;
+		throw error;
+	} );
 	return loading;
+}
+
+/**
+ * Hand the chunk what the shopper asked, once it is in; where it fails to load, the fallback, else nothing: the press
+ * is lost, and the next one loads the chunk again.
+ *
+ * @param asked    What to do with the chunk.
+ * @param fallback What to do without it.
+ */
+function using(
+	asked: ( editor: Chunk ) => unknown,
+	fallback: () => void = () => undefined
+): void {
+	chunk().then( asked, fallback );
 }
 
 /**
@@ -30,8 +47,23 @@ export function chunk(): Promise< Chunk > {
  */
 function moving( move: Move | null ): void {
 	if ( null !== move ) {
-		void chunk().then( ( editor ) => editor.move( state, move ) );
+		using( ( editor ) => editor.move( state, move ) );
 	}
+}
+
+/**
+ * Whether a key is the browser's, not the editor's (UX-2, D-2252): with Command, with Ctrl but not Alt, which the
+ * browser zooms and goes back by, or an arrow with Alt, which goes back; as the 3D view's keys (D-493). AltGr, Ctrl
+ * and Alt together, types [ and ] on many keyboards, so it is the editor's.
+ *
+ * @param event The key.
+ */
+function browsers( event: KeyboardEvent ): boolean {
+	return (
+		event.metaKey ||
+		( event.ctrlKey && ! event.altKey ) ||
+		( event.altKey && ! event.ctrlKey && event.key.startsWith( 'Arrow' ) )
+	);
 }
 
 /**
@@ -70,7 +102,7 @@ export const graphicActions = {
 	 */
 	graphicKey: withSyncEvent( ( event: KeyboardEvent ): void => {
 		const move = keyed( event.key );
-		if ( null !== move ) {
+		if ( null !== move && ! browsers( event ) ) {
 			event.preventDefault();
 			moving( move );
 		}
@@ -80,7 +112,7 @@ export const graphicActions = {
 	 */
 	graphicFrame(): void {
 		const frame = on()?.dataset.frame ?? '';
-		void chunk().then( ( editor ) => editor.frame( state, frame ) );
+		using( ( editor ) => editor.frame( state, frame ) );
 	},
 	/**
 	 * The upload's form, sent to the graphics' route.
@@ -91,17 +123,32 @@ export const graphicActions = {
 		event.preventDefault();
 		const form = on();
 		if ( form instanceof HTMLFormElement ) {
-			void chunk().then( ( editor ) => editor.upload( state, form ) );
+			using(
+				( editor ) => editor.upload( state, form ),
+				() => form.submit()
+			);
 		}
 	} ),
 	/**
-	 * Remove graphic, through the route.
+	 * Remove graphic, through the route; focus then goes to the upload's file field (D-2226).
 	 *
 	 * @param event The form's submit.
 	 */
 	graphicRemove: withSyncEvent( ( event: SubmitEvent ): void => {
 		event.preventDefault();
-		void chunk().then( ( editor ) => editor.remove( state ) );
+		const form = on();
+		const field =
+			form
+				?.closest( '.cbuild-graphic' )
+				?.querySelector< HTMLElement >( 'input[type=file]' ) ?? null;
+		using(
+			( editor ) => editor.remove( state, field ),
+			() => {
+				if ( form instanceof HTMLFormElement ) {
+					form.submit();
+				}
+			}
+		);
 	} ),
 	/**
 	 * A pointer down on the deck.
@@ -111,7 +158,7 @@ export const graphicActions = {
 	graphicGrab( event: PointerEvent ): void {
 		on()?.setPointerCapture( event.pointerId );
 		const pointer = pointed( event );
-		void chunk().then( ( editor ) => editor.grab( state, pointer ) );
+		using( ( editor ) => editor.grab( state, pointer ) );
 	},
 	/**
 	 * A pointer moving on the deck: only once the chunk is in, as a drag starts with a pointer down.

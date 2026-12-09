@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\SpecTables;
 
 use CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartWords;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\MeasureError;
+use CreativeBranding\SkateboardBuilder\Service\ChartNotSaved;
 use CreativeBranding\SkateboardBuilder\Service\SpecTableEditor;
 use PHPUnit\Framework\TestCase;
 
@@ -40,6 +41,7 @@ final class ChartWordsTest extends TestCase {
 			SpecTableEditor::SOURCE_LONG    => 'The source is too long. Use 200 characters or fewer.',
 			SpecTableEditor::DATE_INVALID   => 'The day it was read is not a date. Choose one, or clear it.',
 			SpecTableEditor::TOO_MANY       => 'A chart holds 100 sizes at most. Clear some rows.',
+			ChartNotSaved::CODE             => 'WordPress did not save the chart. The rows are still here to save again. If it happens again, WooCommerce > Status > Logs says why.',
 		);
 		foreach ( $said as $code => $words ) {
 			self::assertSame( $words, ChartWords::problem( $code ), $code );

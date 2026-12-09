@@ -286,7 +286,8 @@ final class Options {
 	public const JOB_PRUNE_PICTURES = 'cbuild_prune_pictures';
 
 	/**
-	 * The plugin's folder in the uploads folder: the layers' renditions and the composed pictures. Uninstall removes it.
+	 * The plugin's folder in the uploads folder: the layers' renditions, the composed pictures and, from 1.9.0,
+	 * shoppers' graphics in its `graphics/` folder. Uninstall removes it.
 	 *
 	 * @since 0.7.0
 	 */
@@ -446,12 +447,13 @@ final class Options {
 	 * Every settings key (docs/SETTINGS.md).
 	 *
 	 * @since 0.1.0
-	 * @since 1.9.0 The graphics' five (D-2112).
+	 * @since 1.9.0 The graphics' seven (D-2112).
+	 * @since 1.10.0 Their printing's seven (D-2200).
 	 * @api tools/api-surface.php:275 calls it by name for the API snapshot.
 	 *
 	 * @return string[]
 	 */
 	public static function settingsKeys(): array {
-		return array( self::SETTING_ATTRIBUTE_MAPPING, self::SETTING_SOURCE_ORDER, self::SETTING_BUILD_DISCOUNT, self::SETTING_FIXED_COUPONS, self::SETTING_RATE_LIMIT, self::SETTING_PROXY_HEADER, self::SETTING_KIT_DEFAULTS, self::SETTING_RECOMMENDED_ORDER, ...GraphicKeys::SETTINGS );
+		return array( self::SETTING_ATTRIBUTE_MAPPING, self::SETTING_SOURCE_ORDER, self::SETTING_BUILD_DISCOUNT, self::SETTING_FIXED_COUPONS, self::SETTING_RATE_LIMIT, self::SETTING_PROXY_HEADER, self::SETTING_KIT_DEFAULTS, self::SETTING_RECOMMENDED_ORDER, ...GraphicKeys::SETTINGS, ...GraphicLineKeys::PRINTING );
 	}
 }

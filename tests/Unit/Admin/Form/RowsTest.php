@@ -116,6 +116,9 @@ final class RowsTest extends TestCase {
 		yield 'a column posted outside its row' => array( static fn(): Rows => Rows::of( 'g', array( Field::of( 'a', 'a', 'A', 'text' ) ), 3 ), 'posted inside its row' );
 		yield 'a list in a list' => array( static fn(): Rows => Rows::of( 'g', array( RowsField::of( Rows::of( 'h', self::columns(), 2 ), '[h]', 'H' ) ), 3 ), 'a list inside a list' );
 		yield 'a column shown by no other column' => array( static fn(): Rows => Rows::of( 'g', array( Field::of( 'a', '[a]', 'A', 'text' )->visibleWhen( 'b', array( 'x' ) ) ), 3 ), 'shown by &quot;b&quot;, which is no other column' );
+		// COH-C-6 (D-2358): each condition, not the first alone.
+		yield 'a column shown, second, by no other column' => array( static fn(): Rows => Rows::of( 'g', array( Field::of( 'b', '[b]', 'B', 'text' ), Field::of( 'a', '[a]', 'A', 'text' )->visibleWhen( 'b', array( 'x' ) )->visibleWhen( 'c', array( 'y' ) ) ), 3 ), 'shown by &quot;c&quot;, which is no other column' );
+		yield 'a column shown, second, by itself' => array( static fn(): Rows => Rows::of( 'g', array( Field::of( 'b', '[b]', 'B', 'text' ), Field::of( 'a', '[a]', 'A', 'text' )->visibleWhen( 'b', array( 'x' ) )->visibleWhen( 'a', array( 'y' ) ) ), 3 ), 'shown by &quot;a&quot;, which is no other column' );
 		yield 'a column shown by itself' => array( static fn(): Rows => Rows::of( 'g', array( Field::of( 'a', '[a]', 'A', 'text' )->visibleWhen( 'a', array( 'x' ) ) ), 3 ), 'shown by &quot;a&quot;, which is no other column' );
 		yield 'a list whose id is no slug' => array( static fn(): Field => RowsField::of( Rows::of( 'Guide', self::columns(), 3 ), 'g', 'G' ), 'is not' );
 		yield 'a list with no label' => array( static fn(): Field => RowsField::of( self::guide(), 'g', ' ' ), 'needs a label' );

@@ -66,6 +66,8 @@ final class DeckGuidesTest extends TestCase {
 				'width'  => self::WIDTH,
 				'length' => self::LENGTH,
 				'nose'   => 177800,
+				// The scene's: 186,689 + 177,800 - 406,400 (COH-13, D-2295).
+				'middle' => -41911,
 				'holes'  => array(
 					'points' => array( array( 186689, -26987 ), array( 186689, 26987 ), array( -186689, 26987 ), array( -232409, -26987 ) ),
 				),
@@ -86,10 +88,26 @@ final class DeckGuidesTest extends TestCase {
 			array(
 				'width'  => self::WIDTH,
 				'length' => self::LENGTH,
-				'nose'   => 0,
+				'nose'   => 177800,
+				'middle' => -41911,
 				'holes'  => array( 'points' => array() ),
 			)
 		);
-		self::assertSame( array(), $deck->holes );
+		// Its sizes as the scene gives them, and no holes for the middle to place (D-2455).
+		self::assertEquals( new DeckSize( self::WIDTH, self::LENGTH, array() ), $deck );
+	}
+
+	// COH-13 (D-2295): the editor's holes are placed from the middle the scene gives, the one the 3D view draws from.
+	public function test_the_holes_are_placed_from_the_middle_the_scene_gives(): void {
+		$deck = DeckSize::ofScene(
+			array(
+				'width'  => self::WIDTH,
+				'length' => self::LENGTH,
+				'nose'   => 177800,
+				'middle' => 0,
+				'holes'  => array( 'points' => array( array( 186689, -26987 ) ) ),
+			)
+		);
+		self::assertSame( array( array( -26987, -186689 ) ), $deck->holes );
 	}
 }

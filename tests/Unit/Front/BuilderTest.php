@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\BoardPicture;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\LayerFile;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\DeckThumbnail;
 use CreativeBranding\SkateboardBuilder\Front\Delivery;
 use CreativeBranding\SkateboardBuilder\Front\GuidedStart;
@@ -794,7 +795,7 @@ final class BuilderTest extends TestCase {
 	}
 
 	public function test_an_address_is_written_into_a_style_as_a_quoted_url_that_nothing_in_it_can_close(): void {
-		$url = new \ReflectionMethod( BoardPicture::class, 'url' );
+		$url = new \ReflectionMethod( LayerFile::class, 'url' );
 		self::assertSame( 'url("https://shop.test/a%20b%22c%5C)%0A.png?x=1&y=(2)")', $url->invoke( null, "https://shop.test/a b\"c\\)\n.png?x=1&y=(2)" ) );
 	}
 
@@ -1042,6 +1043,23 @@ final class BuilderTest extends TestCase {
 		self::assertSame( array( 'under' => 'Seen from underneath', 'top' => 'Seen from the top' ), $view['picture']['side'] );
 		self::assertSame( array(), $view['picture']['items'] );
 		self::assertFalse( $view['review']['ready'] );
+	}
+
+	// The walkthrough's D-19 (the 1.9.0 audit, D-2269): back at an earlier step, a later step with a pick says it, and is
+	// a link where every step up to it has one, the review too, so the shopper need not press Next through each.
+	public function test_back_at_an_earlier_step_the_later_steps_picked_say_so_and_are_linked(): void {
+		$picks    = array( SlotKey::DECK => 103, SlotKey::TRUCKS => 149, SlotKey::WHEELS => 301, SlotKey::BEARINGS => 501, SlotKey::HARDWARE => 601, SlotKey::GRIP => 701 );
+		$progress = $this->show( new BuildLink( $picks, null, SlotKey::WHEELS ) )['view']['progress'];
+		self::assertSame( array( 'deck', 'trucks', 'wheels', 'bearings', 'hardware', 'grip', 'review' ), array_column( $progress, 'key' ) );
+		self::assertSame( array( true, true, false, true, true, true, true ), array_column( $progress, 'linked' ) );
+		self::assertSame( array( true, true, false, false, false, false, false ), array_column( $progress, 'done' ), 'done is before the step shown' );
+		self::assertSame( 'Bearings, picked: Part 501', $progress[3]['state'] );
+		self::assertSame( 'Review, to come', $progress[6]['state'] );
+		self::assertSame( self::url( array( 'deck' => '103', 'trucks' => '149', 'wheels' => '301', 'bearings' => '501', 'hardware' => '601', 'grip' => '701', 'step' => 'grip' ) ), $progress[5]['url'] );
+		unset( $picks[ SlotKey::BEARINGS ] );
+		$gap = $this->show( new BuildLink( $picks, null, SlotKey::WHEELS ) )['view']['progress'];
+		self::assertSame( array( true, true, false, true, false, false, false ), array_column( $gap, 'linked' ), 'past a step with no pick, no link: the next is one tap away, as before' );
+		self::assertSame( array( 'Bearings, to come', 'Hardware, picked: Part 601' ), array( $gap[3]['state'], $gap[4]['state'] ) );
 	}
 
 	public function test_a_later_step_carries_the_picks_round_it_and_recommends_what_fits_the_deck(): void {

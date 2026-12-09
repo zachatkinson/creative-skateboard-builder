@@ -27,7 +27,7 @@ final readonly class ShelfAsk {
 	 * @param string                      $query     The folded query, or empty.
 	 * @param list<int>|null              $ranked    Creative Search's parents for the query, best first; null without it.
 	 * @param string|null                 $corrected Creative Search's folded corrected query, if any.
-	 * @param string                      $sort      One of SORTS; anything else is the default.
+	 * @param string                      $sort      One of `ShelfSort::values()`; anything else is the default.
 	 * @param int                         $from      How many looks in stock come before the page.
 	 * @param int                         $shown     How many to show from there.
 	 */

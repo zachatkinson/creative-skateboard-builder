@@ -36,9 +36,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	);
 	require __DIR__ . '/builder-header.php';
 	?>
-	<?php if ( '' !== $notice ) : ?>
-		<div class="notice <?php echo $failed ? 'notice-error' : 'notice-success'; ?>"><p><?php echo esc_html( $notice ); ?></p></div>
-	<?php endif; ?>
+	<?php require __DIR__ . '/outcome.php'; ?>
 	<?php
 	// The admin kit's table, as every list in the admin is drawn (the 1.6.0 audit's S6-1, D-1826): the server's table
 	// is the page with no script, and its Delete is a link to the page that asks first. With one, each row's Delete
@@ -65,8 +63,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 								<th scope="row"><a href="<?php echo esc_url( $cbuild_chart['url'] ); ?>"><?php echo esc_html( $cbuild_chart['name'] ); ?></a></th>
 								<td><?php echo esc_html( number_format_i18n( $cbuild_chart['sizes'] ) ); ?></td>
 								<td><?php echo esc_html( number_format_i18n( $cbuild_chart['parts'] ) ); ?></td>
-								<?php // 1.6.0's SpecTablesScreen gives `read_on` alone (D-1762, D-1611). ?>
-								<td><?php echo esc_html( $cbuild_chart['read'] ?? $cbuild_chart['read_on'] ); ?></td>
+								<td><?php echo esc_html( $cbuild_chart['read'] ); ?></td>
 								<td>
 									<a class="button-link button-link-delete" href="<?php echo esc_url( $cbuild_chart['delete'] ); ?>">
 										<?php

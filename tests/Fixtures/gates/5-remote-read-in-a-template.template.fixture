@@ -1,0 +1,11 @@
+<?php
+/**
+ * A template that reads a remote file.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+?>
+<p><?php echo esc_html( (string) file_get_contents( 'https://example.com/a.txt' ) ); ?></p>

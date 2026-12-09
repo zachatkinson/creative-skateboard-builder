@@ -211,6 +211,21 @@ function cbuild_api_class( string $root, string $class ): ?ReflectionClass {
 }
 
 /**
+ * A backed enum's values, or an empty list.
+ *
+ * @param string $root  The repository.
+ * @param string $class The enum's name.
+ * @return string[]
+ */
+function cbuild_api_cases( string $root, string $class ): array {
+	$enum = cbuild_api_class( $root, $class );
+	if ( null === $enum || ! $enum->isEnum() ) {
+		return array();
+	}
+	return cbuild_api_sorted( array_map( static fn( UnitEnum $c ): string => $c instanceof BackedEnum ? (string) $c->value : $c->name, $class::cases() ) );
+}
+
+/**
  * A static list method's answer, or an empty list.
  *
  * @param ReflectionClass<object>|null $class  Class.
@@ -319,7 +334,15 @@ $cbuild_surface = array(
 	'cart_item_fields'      => cbuild_api_list( cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Cart\\CartLineExtension' ), 'fields' ),
 	'settings_keys'         => cbuild_api_list( $cbuild_options, 'settingsKeys' ),
 	'rest_routes'           => array_map( static fn( string $r ): string => 'cbuild/v1/' . ltrim( $r, '/' ), cbuild_api_matches( $cbuild_php, "/register_rest_route\\(\\s*(?:self::NAMESPACE|RestNamespace::NAME|'cbuild\\/v1')\\s*,\\s*'([^']+)'/" ) ),
-	'rest_error_codes'      => cbuild_api_matches( array_merge( cbuild_api_files( $cbuild_root . '/src/Rest', '.php' ), cbuild_api_files( $cbuild_root . '/src/Abilities', '.php' ) ), "/(?:new WP_Error\\(\\s*|'code'\\s*=>\\s*)'(cbuild_[a-z0-9_]+)'/" ),
+	// From 1.9.0 also the upload's refusals, an enum of the domain's, and the graphics' stale nonce, a constant the
+	// answers are made from (the 1.9.0 release audit's DOCS-1, D-2316).
+	'rest_error_codes'      => cbuild_api_sorted(
+		array_merge(
+			cbuild_api_matches( array_merge( cbuild_api_files( $cbuild_root . '/src/Rest', '.php' ), cbuild_api_files( $cbuild_root . '/src/Abilities', '.php' ) ), "/(?:new WP_Error\\(\\s*|'code'\\s*=>\\s*|LimitAnswer::refusal\\(\\s*|self::refusal\\(\\s*)'(cbuild_[a-z0-9_]+)'/" ),
+			cbuild_api_cases( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\UploadRefusal' ),
+			cbuild_api_source_const( $cbuild_root . '/src/Rest/GraphicAnswers.php', 'STALE' )
+		)
+	),
 	'abilities'             => cbuild_api_abilities( $cbuild_php ),
 	'cli_commands'          => cbuild_api_matches( $cbuild_php, "/WP_CLI::add_command\\(\\s*'([^']+)'/" ),
 	'blocks'                => $cbuild_blocks,
@@ -329,11 +352,18 @@ $cbuild_surface = array(
 	'link_params'           => array_map( static fn( string $key ): string => 'cbuild[' . $key . ']', cbuild_api_matches( array( $cbuild_root . '/src/Front/BuildLink.php' ), "/\\\$query\\['([a-z][a-z0-9_]*)'\\]\\s*=/" ) ),
 	// Names a shop, a theme or another plugin may hold on to: an address's parameter, an account endpoint, an
 	// admin-post action and a bulk action, a list column, and the privacy tools' ID (audit of milestone 8).
-	'query_params'          => array_merge( cbuild_api_source_const( $cbuild_root . '/src/Front/MyBuildsView.php', 'PARAM' ), cbuild_api_source_const( $cbuild_root . '/src/Front/CompareView.php', 'PARAM' ) ),
+	// From 1.9.0 the builder's address also carries what the graphic's plain form said, and that an upload was sent
+	// past the host's limit (D-2316).
+	'query_params'          => array_merge(
+		cbuild_api_source_const( $cbuild_root . '/src/Front/MyBuildsView.php', 'PARAM' ),
+		cbuild_api_source_const( $cbuild_root . '/src/Front/CompareView.php', 'PARAM' ),
+		cbuild_api_source_const( $cbuild_root . '/src/Front/BuilderView/GraphicView.php', 'SAID' ),
+		cbuild_api_source_const( $cbuild_root . '/src/Front/OverflowedUpload.php', 'SENT' )
+	),
 	'account_endpoints'     => cbuild_api_source_const( $cbuild_root . '/src/Front/SavedBuildHooks.php', 'ENDPOINT' ),
 	'admin_actions'         => cbuild_api_source_const( $cbuild_root . '/src/Order/TicketPage.php', 'ACTION' ),
 	'list_columns'          => cbuild_api_source_const( $cbuild_root . '/src/Order/OrdersList.php', 'COLUMN' ),
-	'privacy_tools'         => cbuild_api_source_const( $cbuild_root . '/src/Privacy/PrivacyHooks.php', 'ID' ),
+	'privacy_tools'         => array_merge( cbuild_api_source_const( $cbuild_root . '/src/Privacy/PrivacyHooks.php', 'ID' ), cbuild_api_source_const( $cbuild_root . '/src/Privacy/GraphicPrivacyHooks.php', 'ID' ) ),
 	// The admin screens' script and style handles, which another plugin may load after or take off a screen (M15's
 	// plan, "The public API it adds"): each screen's script on the admin kit is `cbuild-admin-<screen>`.
 	'admin_scripts'         => cbuild_api_sorted(
@@ -345,10 +375,11 @@ $cbuild_surface = array(
 	'admin_styles'          => cbuild_api_matches( cbuild_api_files( $cbuild_root . '/src/Admin', '.php' ), "/const (?:string\\s+)?STYLE\\s*=\\s*'(cbuild-[a-z0-9-]+)'/" ),
 	// The Catalogue check's "Offer in the builder again" (D-633): its button's id, the action it posts, the parts' field
 	// and the form's nonce action. The form's other actions, Run the check and Read every part again, are its own.
+	// From 1.9.0 the action is read by `PostedAction::of()` under `cbuild_action` and compared as `$action` (D-2346).
 	'admin_fields'          => cbuild_api_sorted(
 		array_merge(
 			cbuild_api_matches( $cbuild_check, "/const (?:string\\s+)?(?:OFFER|NONCE)\\s*=\\s*'([^']+)'/" ),
-			array_map( static fn( string $action ): string => 'cbuild_action=' . $action, cbuild_api_matches( $cbuild_check, "/'(offer)' === \\\$_POST\\['cbuild_action'\\]/" ) ),
+			array_map( static fn( string $action ): string => implode( ',', cbuild_api_matches( array( $cbuild_root . '/src/Admin/PostedAction.php' ), "/isset\\( \\\$_POST\\['([a-z_]+)'\\] \\)/" ) ) . '=' . $action, cbuild_api_matches( $cbuild_check, "/'(offer)' === \\\$action\\b/" ) ),
 			cbuild_api_matches( $cbuild_check, "/'(cbuild_parts\\[\\])'/" )
 		)
 	),
@@ -384,7 +415,7 @@ foreach ( glob( $cbuild_root . '/schema/*.json' ) ?: array() as $cbuild_schema_f
 	$cbuild_digests[ $cbuild_name ] = hash( 'sha256', json_encode( $cbuild_schema, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR ) );
 }
 // Site Health's test ids, which a site's monitoring keys on.
-$cbuild_surface['site_health_tests'] = cbuild_api_matches( array( $cbuild_root . '/src/Health/SiteHealth.php' ), "/const TEST_[A-Z_]+\\s*=\\s*'([^']+)'/" );
+$cbuild_surface['site_health_tests'] = cbuild_api_matches( (array) glob( $cbuild_root . '/src/Health/*.php' ), "/const (?:string )?TEST_[A-Z_]+\\s*=\\s*'([^']+)'/" ); // Every Site Health test's ID, the graphics' memory note's too (D-2238).
 
 // Each command's arguments and flags, as its OPTIONS section gives them: `Class::method` to the synopsis.
 $cbuild_synopses = array();
@@ -540,15 +571,39 @@ $cbuild_surface['cart_refusals'] = $cbuild_cart_refusals;
 
 // The Catalogue check's finding codes, and its notes, which HOOKS.md lists as public (the 1.6.0 audit's S13-6): each a
 // public string constant of the check's, read from its source, since the service cannot be built here.
+// From 1.9.0 also the codes the check's helpers give it, `PackFaces`' and each `*Findings` class's (D-2316).
 $cbuild_check_codes = array();
-$cbuild_check_file  = $cbuild_root . '/src/Service/CatalogueCheck.php';
-if ( is_file( $cbuild_check_file ) && preg_match_all( "/^\\tpublic const (?:string )?[A-Z_]+\\s*=\\s*'([a-z_]+)';/m", (string) file_get_contents( $cbuild_check_file ), $cbuild_found ) > 0 ) {
-	$cbuild_check_codes = $cbuild_found[1];
-	sort( $cbuild_check_codes );
+$cbuild_check_files = array_merge( array( $cbuild_root . '/src/Service/CatalogueCheck.php', $cbuild_root . '/src/Service/PackFaces.php' ), (array) glob( $cbuild_root . '/src/Service/*Findings.php' ) );
+foreach ( $cbuild_check_files as $cbuild_check_file ) {
+	if ( is_file( (string) $cbuild_check_file ) && preg_match_all( "/^\\tpublic const (?:string )?[A-Z_]+\\s*=\\s*'([a-z_]+)';/m", (string) file_get_contents( (string) $cbuild_check_file ), $cbuild_found ) > 0 ) {
+		$cbuild_check_codes = array_merge( $cbuild_check_codes, $cbuild_found[1] );
+	}
 }
-$cbuild_surface['check_codes'] = $cbuild_check_codes;
+$cbuild_surface['check_codes'] = cbuild_api_sorted( $cbuild_check_codes );
+// The spec import's codes, which HOOKS.md lists as public: why a file is not read and why a row is not written, each a
+// string constant of the import's, the upload's, the writer's, the stored specs' or the pack's, read from its source
+// (the 1.9.0 audit's ALL-A2-5, D-2441). The import's job and the writer's key for a table's problem are names, not codes.
+$cbuild_import_codes = array();
+$cbuild_import_files = array( 'Port/UploadRefused', 'Service/SpecImport', 'Service/SpecWriter', 'Domain/Spec/StoredSpecs', 'Service/PackWheels' );
+foreach ( $cbuild_import_files as $cbuild_import_file ) {
+	$cbuild_import_path   = $cbuild_root . '/src/' . $cbuild_import_file . '.php';
+	$cbuild_import_source = is_readable( $cbuild_import_path ) ? (string) file_get_contents( $cbuild_import_path ) : '';
+	if ( preg_match_all( "/^\\tpublic const (?:string )?([A-Z_]+)\\s*=\\s*'([a-z_0-9]+)';/m", $cbuild_import_source, $cbuild_found, PREG_SET_ORDER ) > 0 ) {
+		foreach ( $cbuild_found as $cbuild_const ) {
+			if ( ! in_array( $cbuild_const[1], array( 'JOB', 'TABLE' ), true ) ) {
+				$cbuild_import_codes[] = $cbuild_const[2];
+			}
+		}
+	}
+}
+$cbuild_surface['import_codes'] = cbuild_api_sorted( array_values( array_unique( $cbuild_import_codes ) ) );
 // When a group joined the snapshot, where its items shipped before it: the changelog is checked from then on.
-$cbuild_joined = array( 'check_codes' => '1.7.0' );
+$cbuild_joined = array(
+	'check_codes'  => '1.7.0',
+	'import_codes' => '1.9.0',
+);
+// An item that shipped before the snapshot read it: its released entry is left as it was (D-2316).
+$cbuild_joined_items = array( 'pack_faces_fall_back' => '1.9.0' );
 
 // Groups that describe another group's items, or whose values are too plain a word to look for in the docs, and are
 // held by the snapshot alone.
@@ -630,7 +685,7 @@ foreach ( $cbuild_surface as $cbuild_key => $cbuild_items ) {
 			$cbuild_ahead[ $cbuild_since ] = ( $cbuild_ahead[ $cbuild_since ] ?? 0 ) + 1;
 		}
 		// A group that joined the snapshot after its items shipped: their released entries are left as they were.
-		if ( version_compare( $cbuild_since, $cbuild_joined[ $cbuild_key ] ?? '0.0.0', '<' ) ) {
+		if ( version_compare( $cbuild_since, $cbuild_joined[ $cbuild_key ] ?? '0.0.0', '<' ) || version_compare( $cbuild_since, $cbuild_joined_items[ $cbuild_item ] ?? '0.0.0', '<' ) ) {
 			continue;
 		}
 		$cbuild_where = isset( $cbuild_entries[ $cbuild_since ] ) ? $cbuild_since : 'Unreleased';

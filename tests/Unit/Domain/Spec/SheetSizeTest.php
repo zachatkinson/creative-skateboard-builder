@@ -128,6 +128,19 @@ final class SheetSizeTest extends TestCase {
 		}
 	}
 
+	// The 1.9.0 audit's ALL-A3-3: a size of 0, or one that rounds to 0, threw InvalidSpec out of the readings, so one
+	// typo'd sheet stopped the reindex's batch, the Catalogue check and the Part specs panel.
+	public function test_a_size_of_0_is_one_value_that_does_not_read(): void {
+		foreach ( array( '0 x 33', '9 x 0', '0.00001 x 33 in', '33 × 0 in' ) as $text ) {
+			foreach ( array( 'grip_width', 'grip_length' ) as $spec ) {
+				$read = SheetSize::readings( self::map( $spec ), $text, 'pa_size', '.' );
+				self::assertSame( array( array( 'unread:' . $spec, 'spec_not_positive', 'attribute:pa_size' ) ), self::said( $read ), $text );
+				self::assertInstanceOf( Unread::class, $read[0] );
+				self::assertSame( $text, $read[0]->text, $text . ' is unread as the attribute gave it' );
+			}
+		}
+	}
+
 	/**
 	 * A value in inches as the index stores it.
 	 *

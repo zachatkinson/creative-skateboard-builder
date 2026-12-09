@@ -4,6 +4,7 @@
  */
 import type { Shown, State } from './shape';
 import type { Drawn } from '../types/state';
+import { cards } from './step-cards';
 import { type View } from './navigate';
 import { board, root } from './root';
 
@@ -65,11 +66,7 @@ export function preloadOf(
 	view: Pick< Shown, 'step' >,
 	value: string | undefined
 ): Preload | undefined {
-	const options = ( view.step.options ?? [] ) as Array< {
-		id?: number;
-		preload?: Preload;
-	} | null >;
-	return options.find( ( option ) => String( option?.id ) === value )
+	return cards( view ).find( ( option ) => String( option.id ) === value )
 		?.preload;
 }
 

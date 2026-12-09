@@ -53,7 +53,8 @@ final class ReopenedAnswer {
 			}
 		}
 		$cards   = $this->cards->cards( array_values( array_unique( $ids ) ) );
-		$label   = static fn( string $slot ): string => OwnerWords::label( $state->kit->slots->get( $slot )->label ?? $slot, $slot, $state->id );
+		$labels  = SlotLabels::of( $state );
+		$label   = static fn( string $slot ): string => $labels[ $slot ] ?? OwnerWords::label( $slot, $slot, $state->id );
 		$changes = array();
 		foreach ( $reopened->check->changes as $change ) {
 			$changes[] = array(

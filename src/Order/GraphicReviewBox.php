@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Order;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewRefusal;
+use CreativeBranding\SkateboardBuilder\Support\Inline;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
 use WC_Order;
 
@@ -41,9 +42,10 @@ final class GraphicReviewBox {
 	public const string STYLE = 'cbuild-graphic-review';
 
 	/**
-	 * The proof's boxes, placed as the builder's stylesheet places them, and the guides told apart by their line.
+	 * Its stylesheet in assets/src/inline/, read through `Support\Inline::text()` (COH-D-10, D-2368): the proof's boxes,
+	 * placed as the builder's stylesheet places them, and the guides told apart by their line.
 	 */
-	private const string STYLES = '.cbuild-review-graphic{display:flex;flex-wrap:wrap;gap:16px;margin:0 0 16px;padding:0 0 16px;border-block-end:1px solid #c3c4c7}.cbuild-review-graphic__proof{position:relative;max-inline-size:10rem;flex:none;direction:ltr}.cbuild-review-graphic__proof>*,.cbuild-review-graphic__art{position:absolute;inset-block-start:var(--cbuild-layer-y);left:var(--cbuild-layer-x);inline-size:var(--cbuild-layer-width,auto);block-size:var(--cbuild-layer-height,auto);box-sizing:border-box;max-inline-size:none}.cbuild-review-graphic__bleed{overflow:hidden;background:#fff}.cbuild-review-graphic__guide{border:2px solid #1d2327;pointer-events:none}.cbuild-review-graphic__guide--bleed{border-style:dashed}.cbuild-review-graphic__guide--safe{border-style:dotted}.cbuild-review-graphic__facts{flex:1 1 16rem}.cbuild-review-graphic__facts p{margin:8px 0}.cbuild-review-graphic__facts select{max-inline-size:100%}';
+	private const string SHEET = 'order-graphic.css';
 
 	/**
 	 * Each order's lines, as worked out when the box is added.
@@ -88,7 +90,7 @@ final class GraphicReviewBox {
 		$this->shown[ $order->get_id() ] = $lines;
 		add_meta_box( self::ID, __( 'Your own graphic', 'creative-skateboard-builder' ), array( $this, 'render' ), $screen, 'normal', 'high' );
 		wp_register_style( self::STYLE, false, array(), CBUILD_VERSION );
-		wp_add_inline_style( self::STYLE, self::STYLES );
+		wp_add_inline_style( self::STYLE, Inline::text( self::SHEET ) );
 		wp_enqueue_style( self::STYLE );
 	}
 

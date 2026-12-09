@@ -14,6 +14,7 @@ import type {
 	FormValidity,
 } from '@wordpress/dataviews';
 import { PlainDate } from './date';
+import { holds } from './holds';
 import { follows, offeredSelect } from './offered';
 import type { Narrow, Titled } from './title-column';
 
@@ -252,14 +253,11 @@ function rulesOf( field: FieldDescription ): Field< Data >[ 'isValid' ] {
 function visibility(
 	field: FieldDescription
 ): ( ( item: Data ) => boolean ) | undefined {
-	const when = Object.entries( field.visibleWhen ?? {} );
-	if ( 0 === when.length ) {
+	const when = field.visibleWhen;
+	if ( 0 === Object.keys( when ?? {} ).length ) {
 		return undefined;
 	}
-	return ( item: Data ) =>
-		when.every( ( [ other, values ] ) =>
-			values.includes( String( item[ other ] ) )
-		);
+	return ( item: Data ) => holds( when, item );
 }
 
 /**

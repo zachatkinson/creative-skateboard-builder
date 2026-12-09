@@ -9,10 +9,13 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Port\AnyValues;
 use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
 use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
+use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Product;
+use WC_Product_Variation;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -24,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.2.0
  */
-final class WooPartsKeptOut implements PartsKeptOut {
+final class WooPartsKeptOut implements PartsKeptOut, AnyValues {
 
 	/**
 	 * Constructor.
@@ -65,6 +68,36 @@ final class WooPartsKeptOut implements PartsKeptOut {
 	}
 
 	/**
+	 * The attributes each of these variations takes any value of, by their labels as the shop shows them (D-2377). A
+	 * product, or a variation with a value of its own for each, is not said.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int ...$parts Product or variation IDs.
+	 * @return array<int, list<string>>
+	 */
+	public function takingAny( int ...$parts ): array {
+		$this->prime( $parts );
+		$any = array();
+		foreach ( $parts as $part ) {
+			$variation = wc_get_product( $part );
+			if ( ! $variation instanceof WC_Product_Variation ) {
+				continue;
+			}
+			$names = array();
+			foreach ( Cast::map( $variation->get_attributes() ) as $name => $value ) {
+				if ( '' === $value ) {
+					$names[] = wc_attribute_label( (string) $name, $variation );
+				}
+			}
+			if ( array() !== $names ) {
+				$any[ $part ] = $names;
+			}
+		}
+		return $any;
+	}
+
+	/**
 	 * Offers these parts in the builder again, through WooCommerce's CRUD.
 	 *
 	 * @since 1.5.0
@@ -102,10 +135,6 @@ final class WooPartsKeptOut implements PartsKeptOut {
 	 * @param array<int> $ids Product or variation IDs.
 	 */
 	private function prime( array $ids ): void {
-		$this->meta->prime( ...$ids );
-		$cold = array_values( array_filter( array_unique( $ids ), static fn( int $id ): bool => false === wp_cache_get( $id, 'post_meta' ) ) );
-		if ( count( $cold ) > 1 ) {
-			_prime_post_caches( $cold, true, true );
-		}
+		ColdParts::prime( $this->meta, $ids );
 	}
 }

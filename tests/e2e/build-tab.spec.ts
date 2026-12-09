@@ -1,5 +1,6 @@
 import { test, expect, inLocale, Locator, Page } from './support/test';
 import { axe } from './support/axe';
+import { openProductBoxes } from './support/cli';
 import { login } from './support/login';
 
 /**
@@ -36,10 +37,31 @@ async function update( page: Page ) {
 	] );
 }
 
-// WooCommerce binds its tabs when its script has run, which at phone width can be after the first click.
+// WooCommerce binds its tabs when its script has run, which at phone width can be after the first click. A click that
+// lands on Product data's heading as the page moves shuts the box (#282, D-2454), so the box is opened first, on each
+// try, and the link is pressed once it has stopped moving.
 async function tab( page: Page ) {
+	const toggle = page.locator(
+		'#woocommerce-product-data .handle-actions .handlediv'
+	);
+	const link = page.locator( `a[href="${ PANEL }"]` );
+	await page.waitForLoadState( 'load' );
 	await expect( async () => {
-		await page.locator( `a[href="${ PANEL }"]` ).click();
+		if ( 'false' === ( await toggle.getAttribute( 'aria-expanded' ) ) ) {
+			await toggle.click();
+		}
+		await expect( toggle ).toHaveAttribute( 'aria-expanded', 'true', {
+			timeout: 2000,
+		} );
+		const before = await link.boundingBox();
+		await page.evaluate(
+			() =>
+				new Promise( ( done ) =>
+					requestAnimationFrame( () => requestAnimationFrame( done ) )
+				)
+		);
+		expect( await link.boundingBox() ).toEqual( before );
+		await link.click();
 		await expect( page.locator( PANEL ) ).toBeVisible( { timeout: 2000 } );
 	} ).toPass();
 }
@@ -132,6 +154,11 @@ async function slots( page: Page ) {
 			)
 	).filter( ( label ) => label !== '' );
 }
+
+// Every box of the product editor open, whatever a test before left (#282, D-2454).
+test.beforeEach( () => {
+	openProductBoxes();
+} );
 
 // With no script, WooCommerce's product data box shows no tab, and the Build tab's form is posted as the server drew it:
 // the page an Update saves as it stands (D-609; BuildTabFormTest holds what it holds).
@@ -897,6 +924,55 @@ test.describe( 'The Build tab', () => {
 			'Trucks',
 			'Wheels',
 		] );
+	} );
+
+	// ALL-F2-2 (D-2416; WCAG 2.4.3): a layer moved to either end loses the arrow pressed, and focus fell to the page's
+	// body. It goes to the row's other arrow. At a phone's width the arrows are in the row's menu, which keeps focus.
+	test( 'a layer moved to either end by the keyboard keeps focus on its other arrow', async ( {
+		page,
+	} ) => {
+		test.skip(
+			( page.viewportSize()?.width ?? 0 ) < 768,
+			"At a phone's width the moves are in the row's menu."
+		);
+		const LAYERS = 'Layers, from the bottom';
+		await login( page );
+		await edit( page );
+		await tab( page );
+		await card( page, 'Picture' );
+		const layers = kit( page ).getByRole( 'group', { name: LAYERS } );
+		await layers
+			.getByRole( 'button', { name: 'Move up Grip tape', exact: true } )
+			.focus();
+		await page.keyboard.press( 'Enter' );
+		await expect( cells( page, LAYERS ) ).toHaveText( [
+			'Grip tape',
+			'Deck',
+			'Trucks',
+			'Wheels',
+		] );
+		await expect(
+			layers.getByRole( 'button', {
+				name: 'Move down Grip tape',
+				exact: true,
+			} )
+		).toBeFocused();
+		await layers
+			.getByRole( 'button', { name: 'Move down Trucks', exact: true } )
+			.focus();
+		await page.keyboard.press( 'Enter' );
+		await expect( cells( page, LAYERS ) ).toHaveText( [
+			'Grip tape',
+			'Deck',
+			'Wheels',
+			'Trucks',
+		] );
+		await expect(
+			layers.getByRole( 'button', {
+				name: 'Move up Trucks',
+				exact: true,
+			} )
+		).toBeFocused();
 	} );
 
 	// F53 (#192): the trick buttons shown the moment the 3D view is chosen, not after a save. From 1.5.0 Board view, a

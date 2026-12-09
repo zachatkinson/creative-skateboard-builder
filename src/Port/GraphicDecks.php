@@ -38,4 +38,15 @@ interface GraphicDecks {
 	 * @param int $part The deck's part ID.
 	 */
 	public function takes( int $part ): bool;
+
+	/**
+	 * Which of these decks take a graphic, each variation by its product: a step's cards are marked by one call, with
+	 * the kit asked once, not a question for each card (D-2451).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int ...$decks The decks' part IDs.
+	 * @return list<int> Those that take one, in the order given.
+	 */
+	public function taking( int ...$decks ): array;
 }

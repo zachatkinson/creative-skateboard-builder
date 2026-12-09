@@ -9,8 +9,11 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\SpecTables;
 
+use CreativeBranding\SkateboardBuilder\Admin\ScreenNotice;
+use CreativeBranding\SkateboardBuilder\Admin\Form\Labelled;
 use CreativeBranding\SkateboardBuilder\Admin\SpecProblem;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\TableRow;
+use CreativeBranding\SkateboardBuilder\Service\ChartNotSaved;
 use CreativeBranding\SkateboardBuilder\Service\SpecTableEditor;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -34,10 +37,10 @@ final class ChartWords {
 	 */
 	public static function notice( string $code ): string {
 		$notices = array(
-			'added'   => __( 'The chart was added. Give it a row for each size.', 'creative-skateboard-builder' ),
-			'saved'   => __( 'The chart was saved. Every part is being read again, in the background.', 'creative-skateboard-builder' ),
-			'deleted' => __( 'The chart was deleted.', 'creative-skateboard-builder' ),
-			'missing' => __( 'That chart is no longer there.', 'creative-skateboard-builder' ),
+			ScreenNotice::CHART_ADDED   => __( 'The chart was added. Give it a row for each size.', 'creative-skateboard-builder' ),
+			ScreenNotice::CHART_SAVED   => __( 'The chart was saved. Every part is being read again, in the background.', 'creative-skateboard-builder' ),
+			ScreenNotice::CHART_DELETED => __( 'The chart was deleted.', 'creative-skateboard-builder' ),
+			ScreenNotice::CHART_MISSING => __( 'That chart is no longer there.', 'creative-skateboard-builder' ),
 		);
 		return $notices[ $code ] ?? '';
 	}
@@ -65,6 +68,8 @@ final class ChartWords {
 			SpecTableEditor::DATE_INVALID   => __( 'The day it was read is not a date. Choose one, or clear it.', 'creative-skateboard-builder' ),
 			/* translators: %s: the most sizes a maker's chart holds, 100. */
 			SpecTableEditor::TOO_MANY       => sprintf( _n( 'A chart holds %s size at most. Clear some rows.', 'A chart holds %s sizes at most. Clear some rows.', SpecTableEditor::MAX_ROWS, 'creative-skateboard-builder' ), number_format_i18n( SpecTableEditor::MAX_ROWS ) ),
+			// WordPress refused the save, as a plugin's filter can (the 1.9.0 audit's ALL-E1, D-2378).
+			ChartNotSaved::CODE             => __( 'WordPress did not save the chart. The rows are still here to save again. If it happens again, WooCommerce > Status > Logs says why.', 'creative-skateboard-builder' ),
 		);
 		return $problems[ $code ] ?? $code;
 	}
@@ -82,7 +87,6 @@ final class ChartWords {
 		if ( SpecTableEditor::RANGE === $code ) {
 			return __( 'The narrowest deck is wider than the widest deck. Check the two figures on this row.', 'creative-skateboard-builder' );
 		}
-		/* translators: 1: a field's or a spec's label. 2: why what was typed in it was refused, a sentence. */
-		return sprintf( _x( '%1$s: %2$s', 'a label and why it was refused', 'creative-skateboard-builder' ), $label, SpecProblem::sentence( $code, $typed ) );
+		return Labelled::with( $label, SpecProblem::sentence( $code, $typed ) ); // COH-B2-5, D-2348.
 	}
 }

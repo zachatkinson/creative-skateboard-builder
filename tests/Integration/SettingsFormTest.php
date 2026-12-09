@@ -84,7 +84,7 @@ final class SettingsFormTest extends IntegrationTestCase {
 				array( 'specs', array( 'mapping', 'order' ), null ),
 				array( 'pricing', array( 'discount', 'coupons', 'recommended' ), null ),
 				array( 'kits', array( 'default_on', 'fee', 'lead_time', 'returns_notice' ), 'kits_said' ),
-				array( 'graphics', array( 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_unordered_days', 'graphic_ordered_days' ), 'graphics_said' ),
+				array( 'graphics', array( 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_hourly', 'graphic_site_count', 'graphic_unordered_days', 'graphic_ordered_days' ), 'graphics_said' ),
 				array( 'printing', array( 'graphic_print_dpi', 'graphic_lead_days', 'graphic_white', 'graphic_print_type', 'graphic_print_colour', 'graphic_print_bleed', 'graphic_refusals' ), 'printing_said' ),
 				array( 'requests', array( 'rate', 'header' ), 'requests_said' ),
 			),
@@ -253,7 +253,7 @@ final class SettingsFormTest extends IntegrationTestCase {
 		self::assertSame(
 			array(
 				'mapping' => "Line 2: This spec is not a length, so it has no unit. Set the unit to the spec's own.",
-				'rate'    => 'Type a whole number from 10 to 6000.',
+				'rate'    => 'Type a whole number from 10 to 6,000.',
 			),
 			$form['errors']
 		);

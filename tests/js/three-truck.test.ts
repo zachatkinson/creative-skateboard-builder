@@ -453,6 +453,21 @@ describe( 'the detailed truck', () => {
 		).toEqual( [ [ 20, 15 ] ] );
 	} );
 
+	// The 1.9.0 audit's TEST-4 (D-2262): a hole exactly at the edge's room is kept, along the board and across it.
+	it( 'keeps a hole exactly at the edge’s room, at the end and at the side', () => {
+		const given = scene();
+		given.trucks!.holes = [
+			[ 29800, 5000 ], // 29.8 along: the 70 mm baseplate's half less 5.2
+			[ 0, 27300 ], // 22.3 across: the 55 mm baseplate's half less 5.2
+			[ 29801, 5000 ], // a micrometre past it
+		];
+		const size = sized( given, given.trucks!, [ 0, 5000, -63000 ] );
+		expect( size.holes ).toEqual( [
+			[ 29.8, 0 ],
+			[ 0, 22.3 ],
+		] );
+	} );
+
 	it( 'rounds the baseplate’s corners to a quarter of its shorter half, and cuts each hole through it', () => {
 		const given = scene();
 		const corner = ( length: number, across: number ) => {

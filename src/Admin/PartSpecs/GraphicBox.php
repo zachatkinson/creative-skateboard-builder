@@ -54,7 +54,7 @@ final class GraphicBox {
 			'name'    => $inputs->name( self::FIELD ),
 			'checked' => $checked,
 			'label'   => __( 'Takes your own graphic', 'creative-skateboard-builder' ),
-			'note'    => __( 'Ticked, a shopper may upload a graphic of their own for this deck, where the kit\'s Your own graphic switch is on.', 'creative-skateboard-builder' ),
+			'note'    => /* translators: A field's help, 140 characters at most. */ __( 'Ticked, a shopper may upload a graphic of their own for this deck, where the kit\'s Your own graphic switch is on.', 'creative-skateboard-builder' ),
 		);
 	}
 
@@ -72,7 +72,7 @@ final class GraphicBox {
 		if ( $inputs->variable() || ( ! $inputs->formSent() && null === $sent ) ) {
 			return;
 		}
-		if ( is_string( $sent ) && '1' === sanitize_text_field( $sent ) ) {
+		if ( Ticked::sent( $sent ) ) {
 			$product->update_meta_data( GraphicKeys::DECK, TakesGraphic::YES );
 		} else {
 			$product->delete_meta_data( GraphicKeys::DECK );

@@ -5,7 +5,11 @@
  * says is the server's words, said politely at most once a second. It builds no markup: the template's elements are
  * bound to the view, which this changes.
  */
-import type { State } from '../shape';
+import { getConfig } from '@wordpress/interactivity';
+import { NAME } from '../name';
+import { nav } from '../nav';
+import { signed } from '../route-client';
+import type { Config, State } from '../shape';
 import type { Move } from './keys';
 import { framed, moved, sized, styles, written, type Place } from './place';
 
@@ -18,7 +22,16 @@ export const PAUSE = 150;
 /** The least time between two things the editor says. */
 export const SAYING = 1000;
 
+/** How long an upload is on its way before the editor says so: a quick one says nothing (D-2254). */
+export const BUSY = 300;
+
+/** Where the graphic was when the server last kept it, while a move drawn since waits for its answer (D-2253). */
+let kept: Place | null = null;
+
 let sending: ReturnType< typeof setTimeout > | undefined;
+
+/** How many moves the shopper has made: an answer to an ask made before the last of them is not drawn (D-2159). */
+let moves = 0;
 let saying: ReturnType< typeof setTimeout > | undefined;
 let said = Number.NEGATIVE_INFINITY;
 
@@ -47,6 +60,7 @@ function current( art: Art ): Place {
  * @param place Where it is now.
  */
 export function drawn( art: Art, place: Place ): void {
+	kept ??= current( art );
 	const shown = styles(
 		framed( art.box ),
 		{
@@ -82,6 +96,8 @@ export function move( state: State, wanted: Move ): void {
  * @param state The store's state.
  */
 export function later( state: State ): void {
+	// Stryker disable next-line UpdateOperator: equivalent, as only a change in the count is read.
+	moves++;
 	clearTimeout( sending );
 	sending = setTimeout( () => {
 		void placed( state );
@@ -114,6 +130,7 @@ export async function placed(
 	if ( null === graphic ) {
 		return;
 	}
+	const made = moves;
 	const answer = await asked(
 		graphic,
 		graphic.routes.place.replace( 'TOKEN', graphic.art.token ),
@@ -125,12 +142,98 @@ export async function placed(
 		} ),
 		{ 'Content-Type': 'application/json' }
 	);
+	// A move made since is drawn already and sent once the shopper pauses: its own answer is the one drawn.
+	if ( made !== moves ) {
+		return;
+	}
 	if ( null === answer || ! answer.ok ) {
+		// Refused or lost, the placement is not kept: the editor says why, and the graphic goes back to where the server
+		// last kept it, which the picture, the 3D view and the cart still hold (D-2253).
+		graphic.said = await refusal( graphic, answer );
+		if ( null !== kept ) {
+			const back = kept;
+			drawn( graphic.art, back );
+		}
+		kept = null;
 		return;
 	}
 	const art = ( await answer.json() ) as Art;
+	kept = null;
+	graphic.said = '';
 	graphic.art = art;
+	pictured( state, art );
 	say( state, [ art.resolution, art.safe ].filter( Boolean ).join( ' ' ) );
+}
+
+/**
+ * Why a placement or Remove graphic was not kept: the server's words, or the view's where no answer could be read.
+ *
+ * @param graphic The editor's view.
+ * @param answer  The route's answer, or null where the network failed.
+ */
+async function refusal(
+	graphic: Graphic,
+	answer: Response | null
+): Promise< string > {
+	const read = ( await answer?.json().catch( () => null ) ) as {
+		message?: unknown;
+	} | null;
+	return 'string' === typeof read?.message ? read.message : graphic.unsaved;
+}
+
+/**
+ * Show the server's placement in the picture and the 3D view at once (D-2162): the graphic's layer over the deck, there
+ * with no image until one is placed, takes the graphic and its new place, as does the deck's photo where it stands in
+ * for the board (D-2250), and the 3D deck's underside takes the graphic where it lies. The view is not asked again, so
+ * a move made meanwhile is not undone. An answer asked ahead was asked before the move, and is forgotten.
+ *
+ * @param state The store's state.
+ * @param art   The placed graphic, as the server answered.
+ */
+export function pictured( state: State, art: Art ): void {
+	nav( state ).forget();
+	const layer = state.view.picture?.board?.layers.find(
+		( one ) => 'graphic-1' === one.key
+	);
+	if ( layer ) {
+		layer.src = art.src;
+		layer.width = art.pixels.width;
+		layer.height = art.pixels.height;
+		layer.inner = art.styles.deck;
+	}
+	// A deck drawn by its photo takes the graphic in the photo's place, cut by the cut line's box (D-2250).
+	const photo = state.view.picture?.items?.find( ( one ) => one.art )?.art;
+	if ( photo ) {
+		photo.src = art.src;
+		photo.shape = art.styles.shape;
+		photo.inner = art.styles.deck;
+	}
+	// The caption and the 3D canvas's name say the graphic (UX-11, D-2265): Remove graphic asks for the view again.
+	const picture = state.view.picture;
+	if ( picture?.graphic ) {
+		picture.description = picture.graphic;
+	}
+	const deck = state.view.scene?.deck;
+	if ( deck ) {
+		deck.texture.bottom = art.src;
+		deck.art = { ...art.place };
+	}
+}
+
+/**
+ * Ask the server for the view again, at the address it has: once the graphic is taken off, the picture and the 3D
+ * view draw the deck as it is.
+ *
+ * @param state The store's state.
+ */
+export function again( state: State ): void {
+	const go = nav( state );
+	go.forget();
+	go.go( {
+		fields: new URL( state.view.url ).searchParams,
+		history: 'replace',
+		fallback: () => undefined,
+	} );
 }
 
 /**
@@ -171,16 +274,54 @@ export async function upload(
 		form.reportValidity();
 		return;
 	}
+	// One file at a time: a second press while one is on its way sends nothing (D-2254).
+	if ( state.graphicSending ) {
+		return;
+	}
 	const body = new FormData();
 	body.append( 'graphic', file );
+	// The kit the shopper is building: the server takes an upload only for a kit whose switch is on (D-2220).
+	body.append( 'kit', String( graphic.kit ) );
 	graphic.said = '';
+	state.graphicSending = true;
+	// Past a moment, the editor says the image is on its way, shown and said politely (D-2254).
+	const busy = setTimeout( () => {
+		graphic.sending = graphic.uploading;
+		state.graphicSaid = graphic.uploading;
+	}, BUSY );
+	try {
+		await uploaded( state, graphic, body, form );
+	} finally {
+		clearTimeout( busy );
+		graphic.sending = '';
+		state.graphicSending = false;
+	}
+}
+
+/**
+ * Send an upload, and place it with Fit to deck once the server keeps it; or say why not.
+ *
+ * @param state   The store's state.
+ * @param graphic The editor's view.
+ * @param body    The upload.
+ * @param form    The upload's form, emptied once the graphic is placed.
+ */
+async function uploaded(
+	state: State,
+	graphic: Graphic,
+	body: FormData,
+	form: HTMLFormElement
+): Promise< void > {
 	const answer = await asked( graphic, graphic.routes.upload, 'POST', body );
 	const read = ( await answer?.json().catch( () => null ) ) as {
 		token?: string;
 		message?: string;
 	} | null;
 	if ( ! answer?.ok || 'string' !== typeof read?.token ) {
-		graphic.said = read?.message ?? '';
+		// The server's own words, or the view's where no answer could be read: the network failed, or the host refused
+		// the file before the plugin saw it (D-2222).
+		graphic.said = read?.message ?? graphic.failed;
+		clear( form );
 		return;
 	}
 	graphic.art.token = read.token;
@@ -189,11 +330,31 @@ export async function upload(
 }
 
 /**
- * Take the graphic off the deck. It stays uploaded.
+ * Once the store has drawn a refusal above the form, the form's control in focus brought clear of what sticks over the
+ * page, by its scroll padding: the refusal pushed the Upload button under a phone's bar (WCAG 2.4.11; ALL-G-3, D-2428).
+ *
+ * @param form The upload's form.
+ */
+function clear( form: HTMLFormElement ): void {
+	window.requestAnimationFrame( () => {
+		const focused = form.ownerDocument.activeElement;
+		if ( focused instanceof HTMLElement && form.contains( focused ) ) {
+			focused.scrollIntoView( { block: 'nearest' } );
+		}
+	} );
+}
+
+/**
+ * Take the graphic off the deck. It stays uploaded. The Remove graphic button goes with the editor, so focus moves to
+ * the file field, and what happened is said once (D-2226).
  *
  * @param state The store's state.
+ * @param field The upload's file field, where focus goes.
  */
-export async function remove( state: State ): Promise< void > {
+export async function remove(
+	state: State,
+	field: HTMLElement | null = null
+): Promise< void > {
 	const graphic = editing( state );
 	if ( null === graphic ) {
 		return;
@@ -205,10 +366,16 @@ export async function remove( state: State ): Promise< void > {
 		JSON.stringify( { kit: graphic.kit } ),
 		{ 'Content-Type': 'application/json' }
 	);
-	if ( answer?.ok ) {
-		graphic.art.shown = false;
-		state.graphicSaid = '';
+	if ( ! answer?.ok ) {
+		// Refused or lost, the graphic stays, and the editor says why (D-2253).
+		graphic.said = await refusal( graphic, answer );
+		return;
 	}
+	graphic.said = '';
+	graphic.art.shown = false;
+	again( state );
+	field?.focus();
+	say( state, graphic.removed );
 }
 
 /**
@@ -232,7 +399,10 @@ async function asked(
 			method,
 			body,
 			credentials: 'same-origin',
-			headers: { ...headers, 'X-CBuild-Nonce': graphic.nonce },
+			headers: signed( ( getConfig( NAME ) as Partial< Config > ).rest, {
+				...headers,
+				'X-CBuild-Nonce': graphic.nonce,
+			} ),
 		} );
 	} catch {
 		return null;

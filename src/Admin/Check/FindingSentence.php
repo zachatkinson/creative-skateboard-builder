@@ -17,9 +17,11 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
+use CreativeBranding\SkateboardBuilder\Service\AnyValueFindings;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use CreativeBranding\SkateboardBuilder\Service\PackFaces;
+use CreativeBranding\SkateboardBuilder\Service\WheelFaceFindings;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -50,8 +52,10 @@ final class FindingSentence {
 			CatalogueCheck::SLOT_EMPTY, CatalogueCheck::SLOT_NO_STOCK, CatalogueCheck::SPEC_MISSING, CatalogueCheck::LAYER_MISSING, CatalogueCheck::LOOK_SHARED => self::slot( $finding, $slot ),
 			CatalogueCheck::ASSUMED => self::assumed( $finding ),
 			CatalogueCheck::NOT_OFFERED => self::keptOut( $finding ),
+			AnyValueFindings::CODE => self::takesAny( $finding ),
 			CatalogueCheck::PRESET => self::preset( $finding, $slot ),
 			PackFaces::FALLS_BACK => __( 'The 3D view finds no face for each wheel in the wheels it lists, its gallery or its own photo, so it draws the pack\'s wheels with plain faces. List published wheels with face-on photos on its Part specs. Or tick Mixed pack, then add four photos to its gallery, one of each wheel, or give it a product photo of all four, face-on, in a square or a row.', 'creative-skateboard-builder' ),
+			WheelFaceFindings::REFUSED => FaceSentence::of( $finding ),
 			default => $finding->code,
 		};
 	}
@@ -155,6 +159,25 @@ final class FindingSentence {
 		return PartsKeptOut::PRODUCT === ( $finding->values['from'] ?? '' )
 			? __( 'Not offered in the builder is ticked on its product\'s Part specs, so no kit offers it or the product\'s other variations. Untick it there to offer them.', 'creative-skateboard-builder' )
 			: __( 'Not offered in the builder is ticked on its Part specs, so no kit offers it. Untick it there to offer it.', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * A variation set to "Any" of one or more attributes (the 1.9.0 audit's ALL-E3, D-2377).
+	 *
+	 * @param CheckFinding $finding The finding.
+	 */
+	private static function takesAny( CheckFinding $finding ): string {
+		$names = explode( "\n", $finding->values['attributes'] ?? '' );
+		return sprintf(
+			/* translators: %s: one or more attributes' names, such as "Size" or "Size and Colour". */
+			_n(
+				'%s is set to Any on its product\'s Variations tab, and the cart needs a value of its own, so no kit offers it. Choose its value there to offer it.',
+				'%s are set to Any on its product\'s Variations tab, and the cart needs a value of its own, so no kit offers it. Choose its values there to offer it.',
+				count( $names ),
+				'creative-skateboard-builder'
+			),
+			ListWords::joined( $names )
+		);
 	}
 
 	/**

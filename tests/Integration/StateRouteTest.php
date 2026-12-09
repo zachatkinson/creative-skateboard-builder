@@ -78,6 +78,8 @@ final class StateRouteTest extends IntegrationTestCase {
 		// WordPress's test case puts the hooks back as they were after each test, and the plugin adds its own once.
 		rest_get_server();
 		$this->service( StateRoute::class )->register();
+		// Every route's answers kept out of caches by one filter (D-2287).
+		$this->service( \CreativeBranding\SkateboardBuilder\Rest\PrivateAnswers::class )->register();
 		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, to build the routes.
 		do_action( 'rest_api_init', rest_get_server() );
 
@@ -304,7 +306,7 @@ final class StateRouteTest extends IntegrationTestCase {
 				if ( isset( $node['properties'] ) && is_array( $node['properties'] ) && isset( $node['type'] ) ) {
 					self::assertNotFalse( $node['additionalProperties'] ?? null, 'The published schema closes no object.' );
 					// Closed here, so an answer with a field the schema does not describe fails; but for the view, which
-					// says it is open: only the fields the store reads are described, the rest are the templates' (S9).
+					// says it is open: what the store reads and the templates bind is described (S9, D-2350), and more may come.
 					if ( true !== ( $node['additionalProperties'] ?? null ) ) {
 						$node['additionalProperties'] = false;
 					}

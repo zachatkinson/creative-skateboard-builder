@@ -38,7 +38,9 @@ final class AdminFormPairsTest extends IntegrationTestCase {
 			self::assertSame( \CreativeBranding\SkateboardBuilder\Admin\Settings\Controls::term( $name ), $field->controlId(), $name . ': the kit writes into the page\'s control' );
 			self::assertSame( \CreativeBranding\SkateboardBuilder\Admin\Settings\Controls::termName( $name ), $kit['name'], $name . ': the same name' );
 			self::assertSame( $row['label'], $kit['label'], $name . ': the same label' );
-			self::assertSame( Terms::described()[ $name ]['help'], $kit['description'] ?? null, $name . ': the description\'s help' );
+			// A whole number's help says its range and unit after it, which TermsTest holds (D-2259).
+			$help = Terms::described()[ $name ]['help'];
+			self::assertSame( $help, substr( (string) ( $kit['description'] ?? null ), 0, strlen( $help ) ), $name . ': the description\'s help' );
 			self::assertSame( '' === $row['note'], '' === ( $kit['description'] ?? '' ), $name . ': help on both or neither' );
 			$rules = is_array( $kit['rules'] ?? null ) ? $kit['rules'] : array();
 			if ( isset( $rules['max'] ) ) {
@@ -66,7 +68,7 @@ final class AdminFormPairsTest extends IntegrationTestCase {
 			++$seen;
 			self::assertStringContainsString( 'id="' . $control . '"', $html, $id . ' goes to a control the page drew' );
 		}
-		self::assertSame( 23, $seen, 'the mapping, the order, the nine terms, from 1.9.0 the graphics\' five and from 1.10.0 the print\'s seven' );
+		self::assertSame( 25, $seen, 'the mapping, the order, the nine terms, from 1.9.0 the graphics\' seven, the hourly and site counts among them (D-2220), and from 1.10.0 the print\'s seven' );
 	}
 
 	public function test_the_assembly_card_is_the_same_controls_on_the_tab_and_in_the_kit(): void {

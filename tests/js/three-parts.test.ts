@@ -213,6 +213,25 @@ describe( 'deck', () => {
 			expect.any( Function ),
 			COLOURS.grip
 		);
+		// The shopper's graphic is laid where it lies on the underside, on the deck's own width and length (D-2162).
+		const placed = scene();
+		placed.deck.texture = { top: null, bottom: '/graphic.png' };
+		placed.deck.art = { x: 1, y: -2, width: 3, height: 4, turn: 90 };
+		deck( placed, { load } );
+		expect( load ).toHaveBeenCalledWith(
+			'/graphic.png',
+			expect.any( Function ),
+			COLOURS.maple,
+			{
+				x: 1,
+				y: -2,
+				width: 3,
+				height: 4,
+				turn: 90,
+				across: placed.deck.width,
+				along: placed.deck.length,
+			}
+		);
 	} );
 
 	// F1: a texture's part is drawn in its colour until its image arrives, and stays in it where the image fails.
@@ -961,6 +980,9 @@ describe( 'bolts', () => {
 		const exact = scene();
 		exact.bolts!.length = 21810;
 		expect( nuts( exact ) ).toHaveLength( 8 );
+		// Exactly as long as what it holds and its nut: it holds one (the 1.9.0 audit's TEST-4, D-2262).
+		exact.bolts!.length = 21800;
+		expect( nuts( exact ) ).toHaveLength( 8 );
 		exact.bolts!.length = 21790;
 		expect( nuts( exact ) ).toHaveLength( 0 );
 		expect( meshes( bolts( exact ) ) ).toHaveLength( 16 );
@@ -1033,9 +1055,18 @@ describe( 'drawnFrom', () => {
 					drawnFrom( slot, raised ) !== drawnFrom( slot, deeper )
 			)
 		).toEqual( [ 'trucks', 'risers', 'bolts' ] );
+		// A graphic placed on the underside is the deck's alone: the bolts stand on neither it nor its texture.
+		const placed = scene();
+		placed.deck.art = { x: 0, y: 0, width: 1, height: 1, turn: 0 };
+		expect(
+			SLOTS.filter(
+				( slot ) =>
+					drawnFrom( slot, before ) !== drawnFrom( slot, placed )
+			)
+		).toEqual( [ 'deck' ] );
 		expect( JSON.parse( drawnFrom( 'bolts', before ) ) ).toEqual( [
 			before.bolts,
-			{ ...before.deck, texture: null },
+			{ ...before.deck, texture: null, art: null },
 			0,
 			true,
 		] );

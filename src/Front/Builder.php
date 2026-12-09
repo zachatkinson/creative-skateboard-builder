@@ -21,13 +21,17 @@ use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GuideView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangesView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtDrawn;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ProofView;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
+use CreativeBranding\SkateboardBuilder\Words\TitleWords;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\State;
+use CreativeBranding\SkateboardBuilder\Service\StepStop;
 use CreativeBranding\SkateboardBuilder\Service\StateStep;
 use CreativeBranding\SkateboardBuilder\Service\StepShelf;
 
@@ -244,9 +248,19 @@ final class Builder {
 		if ( null !== $this->scene && $state->kit->settings->view3d ) {
 			$view['scene'] = $this->scene->of( $state );
 		}
-		// The editor of the shopper's own graphic, on the deck step where the kit offers one (Module A, D-2154).
+		// The editor of the shopper's own graphic, on the deck step where the kit offers one (Module A, D-2154), and the
+		// graphic placed, on the picture's deck and the 3D deck's underside on every step (D-2162).
 		if ( null !== $this->graphic ) {
-			$view['graphic'] = $this->graphic->of( $state, Cast::str( $view['url'] ?? null ) );
+			$art             = $this->graphic->placed( $state );
+			$editor          = $this->graphic->of( $state, Cast::str( $view['url'] ?? null ), $art );
+			$view['graphic'] = $editor;
+			$view            = ArtDrawn::onto( $view, $art, true === $editor['shown'] );
+			$view['step']    = $this->graphic->marked( $state, Cast::map( $view['step'] ?? null ) );
+			// What the plain form was refused for is an error, said first in the title as the rail's are: without the
+			// script the new page's title is what is announced (UX-5, D-2257).
+			if ( '' !== $editor['said'] ) {
+				$view['title'] = TitleWords::erred( Cast::str( $view['title'] ?? null ) );
+			}
 		}
 		// The proof of the shopper's own graphic, at the review where one is placed (A3, D-2203).
 		if ( null !== $this->proof ) {
@@ -273,13 +287,34 @@ final class Builder {
 	 * @throws InvalidMoney When the build cannot be priced in the shop's currency settings.
 	 */
 	private function reopen( int $kit, BuildLink $link, string $base, SavedBuilds $saved ): ?array {
-		$reopened = $saved->reopened( get_current_user_id(), $link->saved );
-		if ( null === $reopened || $kit !== $reopened->build->kit ) {
-			return $this->show( $kit, new BuildLink( $link->picks, null, $link->step, $link->assembly ), $base );
-		}
-		$shown = $this->show( $kit, new BuildLink( $reopened->check->picks, null, State::REVIEW, $reopened->build->assembly ), $base );
+		$user     = get_current_user_id();
+		$reopened = $saved->reopened( $user, $link->saved );
+		$build    = null === $reopened ? $saved->find( $user, $link->saved ) : $reopened->build;
+		$mine     = null !== $build && $kit === $build->kit;
+		$reopened = $mine ? $reopened : null;
+		// Its graphic back on the deck as it was saved, before the view is drawn, or a sentence where the shop no longer
+		// keeps it (D-2150).
+		$gone  = ! $mine || null === $this->graphic ? '' : $this->graphic->reopened( $kit, $build->art );
+		$shown = null === $reopened
+			? $this->show( $kit, new BuildLink( $link->picks, null, $link->step, $link->assembly ), $base )
+			: $this->show( $kit, new BuildLink( $reopened->check->picks, null, State::REVIEW, $reopened->build->assembly ), $base );
 		if ( null === $shown ) {
 			return null;
+		}
+		if ( '' !== $gone ) {
+			// With a link to the deck step, the rail's own (D-2268).
+			$deck                     = Cast::map( array_column( Cast::items( $shown['view']['progress'] ?? null ), null, 'key' )[ SlotKey::DECK ] ?? null );
+			$again                    = array(
+				'url'  => Cast::str( $deck['url'] ?? null ),
+				'text' => GraphicWords::again(),
+			);
+			$shown['view']['graphic'] = array(
+				'gone'  => $gone,
+				'again' => $again,
+			) + Cast::map( $shown['view']['graphic'] ?? null );
+		}
+		if ( null === $reopened ) {
+			return $shown;
 		}
 		$panel           = $this->writer->reopened( $reopened );
 		$shown['view']   = ChangesView::reopened( $shown['view'], $panel, $shown['state'], $reopened->build->assembly );
@@ -348,7 +383,7 @@ final class Builder {
 			if ( SlotKey::RISERS === $about->slot->key && $unseen ) {
 				return array( SlotKey::RISERS, null );
 			}
-			if ( $about->slot->required && null === $about->counted() && in_array( $about->slot->key, $steps, true ) ) {
+			if ( StepStop::stops( $about->slot->required, null !== $about->counted() ) && in_array( $about->slot->key, $steps, true ) ) {
 				return array( $about->slot->key, new BuildProblem( Problem::SlotEmpty, $about->slot->key, null ) );
 			}
 		}

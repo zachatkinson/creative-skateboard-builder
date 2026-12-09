@@ -45,12 +45,11 @@ final class GraphicKeys {
 
 	/**
 	 * The shop's settings for shoppers' graphics in `cbuild_settings`, as `Domain\Graphic\GraphicSettings` reads them
-	 * (D-2112), and from 1.10.0 as `Domain\Graphic\PrintSettings` reads their printing's (D-2200).
+	 * (D-2112). Their printing's are `GraphicLineKeys::PRINTING` (D-2200).
 	 *
 	 * @since 1.9.0
-	 * @since 1.10.0 With the printing's seven.
 	 */
-	public const SETTINGS = array( 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_unordered_days', 'graphic_ordered_days', 'graphic_print_dpi', 'graphic_lead_days', 'graphic_white', 'graphic_print_type', 'graphic_print_colour', 'graphic_print_bleed', 'graphic_refusals' );
+	public const SETTINGS = array( 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_hourly', 'graphic_site_count', 'graphic_unordered_days', 'graphic_ordered_days' );
 
 	/**
 	 * The shop session's key for a guest's private token.
@@ -73,4 +72,20 @@ final class GraphicKeys {
 	 * @since 1.9.0
 	 */
 	public const FOLDER = 'graphics';
+
+	/**
+	 * A graphic's token, as a pattern, and its file's endings, for the network's must-use file, which uninstall.php
+	 * loads below the floor, where the domain's `GraphicToken` (an enum's file) can't be (gate 39). `GraphicKeysTest`
+	 * holds them to `GraphicToken::ROUTE` and `GraphicToken::files()` (D-2272).
+	 *
+	 * @since 1.9.0
+	 */
+	public const TOKEN = '[0-9a-f]{32}';
+
+	/**
+	 * See `TOKEN`.
+	 *
+	 * @since 1.9.0
+	 */
+	public const ENDINGS = array( '.jpg', '-view.webp', '-view.jpg', '.png', '-view.png' );
 }

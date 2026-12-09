@@ -215,6 +215,29 @@ final class PackColumnTest extends TestCase {
 			),
 			$this->column->cells( 30, 31, 32, 33, 7 )
 		);
-		self::assertSame( array( 'skus', array( 22, 24, 21 ) ), $this->packs->calls[1] );
+		self::assertSame( array( 'holders', 'held', 'skus' ), array_column( $this->packs->calls, 0 ), 'each asked once' );
+		self::assertSame( array( 'skus', array( 22, 24, 21 ) ), $this->packs->calls[2] );
+	}
+
+	// The 1.9.0 audit's ALL-A2-1: a size kept 1.8.0's pack of its own, which nothing reads since D-2171, and the
+	// export wrote it on the size's row, so the sheet's round trip refused that row whole (`pack_on_size`).
+	public function test_the_export_writes_a_pack_on_its_products_row_alone_and_not_a_sizes_leftover(): void {
+		$this->packs->parents   = array( 32 => 31 );
+		$this->packs->packs[32] = array(
+			'wheels' => array( 24 ),
+			'mixed'  => false,
+		);
+		self::assertSame(
+			array(
+				30 => 'WH-B, id:24',
+				31 => 'WH-A',
+			),
+			$this->column->cells( 30, 31, 32 ),
+			'the size takes its product\'s pack, which is on the product\'s row'
+		);
+		self::assertSame( array( array( 'holders', array( 30, 31, 32 ) ), array( 'held', array( 30, 31 ) ) ), array_slice( $this->packs->calls, 0, 2 ), 'the size\'s own pack is not read' );
+		$this->packs->calls = array();
+		$plain              = new PackColumn( new PackHoldersless( $this->packs ), $this->parts );
+		self::assertSame( 'id:24', $plain->cells( 32 )[32], 'packs that tell no holders, as 1.8.0\'s: a size\'s row is its own' );
 	}
 }

@@ -51,11 +51,12 @@ final class OptionsTest extends TestCase {
 		self::assertLessThanOrEqual( 32, strlen( Options::PRODUCT_TYPE_KIT ), 'a term\'s slug, well inside its 200 characters' );
 		self::assertSame( array( 'cbuild_spec_table', 'cbuild_graphic' ), Options::postTypes() );
 		self::assertStringStartsWith( 'cbuild_', \CreativeBranding\SkateboardBuilder\Support\GraphicKeys::POST_TYPE );
-		self::assertSame( array( ...array_keys( \CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings::RANGES ), ...\CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings::keys() ), \CreativeBranding\SkateboardBuilder\Support\GraphicKeys::SETTINGS, 'the settings keys the domain reads' );
+		self::assertSame( array_keys( \CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings::RANGES ), \CreativeBranding\SkateboardBuilder\Support\GraphicKeys::SETTINGS, 'the settings keys the domain reads' );
+		self::assertSame( \CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings::keys(), \CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys::PRINTING, 'and the printing\'s' );
 		self::assertLessThanOrEqual( 20, strlen( \CreativeBranding\SkateboardBuilder\Support\GraphicKeys::POST_TYPE ), 'a post type\'s name, at most 20 characters' );
 		self::assertStringStartsWith( 'cbuild_', Options::POST_TYPE_SPEC_TABLE );
 		self::assertLessThanOrEqual( 20, strlen( Options::POST_TYPE_SPEC_TABLE ), 'a post type\'s name is at most 20 characters' );
-		self::assertSame( array( 'attribute_mapping', 'source_order', 'build_discount', 'fixed_coupons', 'rate_limit', 'trusted_proxy_header', 'kit_defaults', 'recommended_order', 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_unordered_days', 'graphic_ordered_days', 'graphic_print_dpi', 'graphic_lead_days', 'graphic_white', 'graphic_print_type', 'graphic_print_colour', 'graphic_print_bleed', 'graphic_refusals' ), Options::settingsKeys() );
+		self::assertSame( array( 'attribute_mapping', 'source_order', 'build_discount', 'fixed_coupons', 'rate_limit', 'trusted_proxy_header', 'kit_defaults', 'recommended_order', 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_hourly', 'graphic_site_count', 'graphic_unordered_days', 'graphic_ordered_days', 'graphic_print_dpi', 'graphic_lead_days', 'graphic_white', 'graphic_print_type', 'graphic_print_colour', 'graphic_print_bleed', 'graphic_refusals' ), Options::settingsKeys() );
 		foreach ( Options::metaKeys() as $key ) {
 			self::assertStringStartsWith( '_cbuild_', $key, 'hidden from the custom fields box, and the plugin\'s own' );
 		}

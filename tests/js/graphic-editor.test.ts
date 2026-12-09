@@ -5,6 +5,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+	BUSY,
 	PAUSE,
 	SAYING,
 	drag,
@@ -12,12 +13,41 @@ import {
 	frame,
 	grab,
 	move,
+	pictured,
 	remove,
 	say,
 	upload,
 } from '../../assets/src/builder/graphic/index';
+import { setConfig } from './support/interactivity';
+import type { Move } from '../../assets/src/builder/navigate';
+import { NAME } from '../../assets/src/builder/name';
 import type { Pointer } from '../../assets/src/builder/graphic/index';
 import type { State } from '../../assets/src/builder/shape';
+
+/** What the view says where an upload got no answer the script can read. */
+const FAILED =
+	"Your image didn't reach the shop. Check your connection and that the file is 10 MB or less, then try again.";
+
+/** What the editor says where a placement or Remove graphic got no answer it can read (D-2253). */
+const UNSAVED =
+	"Your change didn't reach the shop. Check your connection, then try again.";
+
+/** What the editor says while an upload is on its way (D-2254). */
+const UPLOADING = 'Uploading your image.';
+
+/** What Remove graphic says once (D-2226). */
+const REMOVED = 'Graphic removed from the deck. You can upload another image.';
+
+const navigator = vi.hoisted( () => ( { forget: vi.fn(), go: vi.fn() } ) );
+
+vi.mock( '../../assets/src/builder/nav', () => ( { nav: () => navigator } ) );
+
+/** The parts of the view the editor's answers reach besides its own. */
+type Shown = {
+	picture: {
+		board: { layers: { key: string; src: string; inner: string }[] };
+	};
+};
 
 const ROUTES = {
 	upload: 'https://shop.example/wp-json/cbuild/v1/graphics',
@@ -66,6 +96,8 @@ function art(
 			art: '',
 			cut: '',
 			safe: '',
+			deck: '',
+			shape: '',
 			holes: [],
 		},
 		guides: {
@@ -85,14 +117,35 @@ function art(
 function state( shown = true ): State {
 	return {
 		graphicSaid: '',
+		graphicSending: false,
 		view: {
+			url: 'https://shop.example/build/?cbuild%5Bdeck%5D=9&cbuild%5Bstep%5D=deck',
+			picture: {
+				board: {
+					layers: [
+						{ key: 'deck-1', src: '/deck.webp', inner: '' },
+						{ key: 'graphic-1', src: '', inner: '' },
+					],
+				},
+			},
 			graphic: {
 				shown: true,
 				kit: 7,
 				deck: 9,
 				back: '',
+				action: '',
+				failed: FAILED,
+				unsaved: UNSAVED,
+				uploading: UPLOADING,
+				lead: '',
+				accept: 'image/jpeg,image/png',
+				bleed: '',
+				safe: '',
+				gone: '',
+				removed: REMOVED,
 				nonce: 'n0nce',
 				said: '',
+				sending: '',
 				art: { ...art(), shown },
 				routes: ROUTES,
 			},
@@ -107,6 +160,17 @@ function state( shown = true ): State {
  */
 function editor( of: State ) {
 	return of.view.graphic as NonNullable< State[ 'view' ][ 'graphic' ] >;
+}
+
+/**
+ * The graphic's layer in the picture of a state.
+ *
+ * @param of The state.
+ */
+function layer( of: State ) {
+	return ( of.view as unknown as Shown ).picture.board.layers.find(
+		( drawn ) => 'graphic-1' === drawn.key
+	);
 }
 
 /**
@@ -130,6 +194,8 @@ beforeEach( () => {
 	vi.setSystemTime( clock );
 	sent = vi.fn();
 	vi.stubGlobal( 'fetch', sent );
+	navigator.forget.mockClear();
+	navigator.go.mockClear();
 } );
 
 afterEach( () => {
@@ -198,6 +264,27 @@ describe( 'a move', () => {
 		expect( sent ).not.toHaveBeenCalled();
 	} );
 
+	it( 'keeps a move made while an earlier answer was on its way, and sends it (D-2159)', async () => {
+		const shop = state();
+		let arrive: ( answered: Response ) => void = () => undefined;
+		sent.mockReturnValueOnce(
+			new Promise< Response >( ( resolve ) => {
+				arrive = resolve;
+			} )
+		);
+		const fitting = frame( shop, 'fit' );
+		move( shop, 'right90' );
+		arrive( answer( 200, art() ) );
+		await fitting;
+		expect( editor( shop ).art.at ).toBe( '0,0,215900,90' );
+		sent.mockResolvedValueOnce( answer( 200, art( '0,0,215900,90' ) ) );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		expect(
+			JSON.parse( String( sent.mock.calls[ 1 ]?.[ 1 ]?.body ) )
+		).toEqual( { kit: 7, deck: 9, at: '0,0,215900,90' } );
+		expect( editor( shop ).art.at ).toBe( '0,0,215900,90' );
+	} );
+
 	it( 'does nothing with no graphic placed, or no editor', async () => {
 		const shop = state( false );
 		move( shop, 'up' );
@@ -219,17 +306,77 @@ describe( 'a move', () => {
 		expect( sent ).not.toHaveBeenCalled();
 	} );
 
-	it( 'leaves the view as it was when the server refuses, or the network fails', async () => {
+	// The 1.9.0 audit's UX-3 (D-2253): a placement refused or lost says why, in the server's words or the view's, and
+	// the graphic goes back to where the server last kept it.
+	it( 'says why the server refused a placement, or that it was lost, and draws the last one kept', async () => {
 		const shop = state();
 		sent.mockResolvedValueOnce(
-			answer( 404, { code: 'cbuild_no_graphic' } )
+			answer( 403, {
+				code: 'cbuild_graphic_nonce',
+				message: 'This page has been open too long.',
+			} )
 		);
-		await frame( shop, 'fill' );
+		move( shop, 'up' );
+		expect( editor( shop ).art.at ).not.toBe( '0,0,215900,0' );
+		await vi.advanceTimersByTimeAsync( PAUSE );
 		expect( editor( shop ).art.at ).toBe( '0,0,215900,0' );
+		expect( editor( shop ).art.place ).toEqual( art().place );
+		expect( editor( shop ).said ).toBe(
+			'This page has been open too long.'
+		);
 		sent.mockRejectedValueOnce( new TypeError( 'offline' ) );
 		await frame( shop, 'fill' );
 		expect( editor( shop ).art.at ).toBe( '0,0,215900,0' );
-		expect( shop.graphicSaid ).toBe( '' );
+		expect( editor( shop ).said, 'the network failed' ).toBe( UNSAVED );
+		sent.mockResolvedValueOnce(
+			new Response( '<html>502</html>', { status: 502 } )
+		);
+		await frame( shop, 'fit' );
+		expect( editor( shop ).said, 'no answer it can read' ).toBe( UNSAVED );
+		// Kept, the words go.
+		sent.mockResolvedValueOnce( answer( 200, art( '0,-3175,215900,0' ) ) );
+		await frame( shop, 'fit' );
+		expect( editor( shop ).said ).toBe( '' );
+		expect( editor( shop ).art.at ).toBe( '0,-3175,215900,0' );
+	} );
+
+	it( 'keeps a move made since a refused placement was sent, and sends it', async () => {
+		const shop = state();
+		let answered: ( value: Response ) => void = () => undefined;
+		sent.mockReturnValueOnce(
+			new Promise< Response >( ( done ) => ( answered = done ) )
+		);
+		move( shop, 'up' );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		move( shop, 'left' );
+		const moved = editor( shop ).art.at;
+		answered( answer( 429, { message: 'Too many.' } ) );
+		await vi.advanceTimersByTimeAsync( 0 );
+		expect( editor( shop ).art.at, 'the move made since stays' ).toBe(
+			moved
+		);
+		expect( editor( shop ).said ).toBe( '' );
+	} );
+} );
+
+describe( 'a signed-in shopper', () => {
+	it( "is sent as themselves, with the page's REST nonce on every route (D-2158)", async () => {
+		setConfig( NAME, { rest: 'r3st' } );
+		const shop = state();
+		sent.mockResolvedValue( answer( 200, art() ) );
+		await frame( shop, 'fit' );
+		sent.mockResolvedValueOnce( new Response( null, { status: 204 } ) );
+		await remove( shop );
+		for ( const [ , init ] of sent.mock.calls as [
+			string,
+			RequestInit,
+		][] ) {
+			expect( init.headers ).toMatchObject( {
+				'X-CBuild-Nonce': 'n0nce',
+				'X-WP-Nonce': 'r3st',
+			} );
+		}
+		setConfig( NAME, {} );
 	} );
 } );
 
@@ -317,6 +464,7 @@ describe( 'the upload', () => {
 		expect( url ).toBe( ROUTES.upload );
 		expect( init.method ).toBe( 'POST' );
 		expect( ( init.body as FormData ).get( 'graphic' ) ).toBe( file );
+		expect( ( init.body as FormData ).get( 'kit' ) ).toBe( '7' );
 		expect( init.headers ).toEqual( { 'X-CBuild-Nonce': 'n0nce' } );
 		expect( sent.mock.calls[ 1 ]?.[ 0 ] ).toBe(
 			ROUTES.place.replace( 'TOKEN', 'b'.repeat( 32 ) )
@@ -350,13 +498,17 @@ describe( 'the upload', () => {
 		expect( editor( shop ).said ).toBe( 'odd' );
 		sent.mockRejectedValueOnce( new TypeError( 'offline' ) );
 		await upload( shop, form( new File( [ 'x' ], 'a.png' ) ) );
-		expect( editor( shop ).said ).toBe( '' );
+		expect( editor( shop ).said, 'the network failed' ).toBe( FAILED );
+		editor( shop ).said = '';
 		sent.mockResolvedValueOnce(
 			new Response( 'not json', { status: 201 } )
 		);
 		await upload( shop, form( new File( [ 'x' ], 'a.png' ) ) );
-		expect( editor( shop ).said ).toBe( '' );
-		expect( sent ).toHaveBeenCalledTimes( 3 );
+		expect( editor( shop ).said, 'no answer it can read' ).toBe( FAILED );
+		sent.mockResolvedValueOnce( answer( 201, {} ) );
+		await upload( shop, form( new File( [ 'x' ], 'a.png' ) ) );
+		expect( editor( shop ).said, 'an answer with no token' ).toBe( FAILED );
+		expect( sent ).toHaveBeenCalledTimes( 4 );
 	} );
 
 	it( "says why an upload is refused, in the server's words", async () => {
@@ -370,11 +522,107 @@ describe( 'the upload', () => {
 		await upload( shop, form( new File( [ 'x' ], 'big.png' ) ) );
 		expect( editor( shop ).said ).toBe( 'That file is too large.' );
 		expect( sent ).toHaveBeenCalledTimes( 1 );
+		// A web server over its own size limit answers 413 in its own page, which the script can't read (D-2222).
 		sent.mockResolvedValueOnce(
-			new Response( 'not json', { status: 500 } )
+			new Response( '<html>413 Request Entity Too Large</html>', {
+				status: 413,
+			} )
 		);
 		await upload( shop, form( new File( [ 'x' ], 'big.png' ) ) );
-		expect( editor( shop ).said ).toBe( '' );
+		expect( editor( shop ).said ).toBe( FAILED );
+	} );
+
+	// ALL-G-3 (D-2428): the refusal, drawn above the form, pushed the Upload button that kept focus under the phone's
+	// bar on Storefront (WCAG 2.4.11, 2.5.8). Once it is drawn the control in focus is brought clear, by the page's
+	// scroll padding, which holds the bar's height.
+	it( 'brings the control in focus clear once a refusal is drawn, and only one in the form', async () => {
+		const shop = state( false );
+		const sentForm = form( new File( [ 'x' ], 'big.png' ) );
+		const send = document.createElement( 'button' );
+		sentForm.append( send );
+		const outside = document.createElement( 'button' );
+		document.body.append( sentForm, outside );
+		const frames: FrameRequestCallback[] = [];
+		vi.stubGlobal(
+			'requestAnimationFrame',
+			( drawn: FrameRequestCallback ) => frames.push( drawn )
+		);
+		const draw = () =>
+			frames.splice( 0 ).forEach( ( drawn ) => drawn( 0 ) );
+		const brought = vi.fn();
+		send.scrollIntoView = brought;
+		outside.scrollIntoView = brought;
+		send.focus();
+		sent.mockResolvedValueOnce(
+			answer( 413, { message: 'That file is too large.' } )
+		);
+		await upload( shop, sentForm );
+		expect(
+			brought,
+			'not before the refusal is drawn'
+		).not.toHaveBeenCalled();
+		draw();
+		expect( brought ).toHaveBeenCalledTimes( 1 );
+		expect( brought ).toHaveBeenCalledWith( { block: 'nearest' } );
+		outside.focus();
+		sent.mockResolvedValueOnce(
+			answer( 413, { message: 'That file is too large.' } )
+		);
+		await upload( shop, sentForm );
+		draw();
+		expect( brought, 'focus outside the form' ).toHaveBeenCalledTimes( 1 );
+		sentForm.remove();
+		outside.remove();
+	} );
+
+	// The 1.9.0 audit's UX-4 (D-2254): an upload on its way is busy and, past a moment, says so; a second press of
+	// Upload while it is on its way sends nothing.
+	it( 'is busy while on its way, says so past a moment, and sends one file at a time', async () => {
+		const shop = state( false );
+		let answered: ( value: Response ) => void = () => undefined;
+		sent.mockReturnValueOnce(
+			new Promise< Response >( ( done ) => ( answered = done ) )
+		).mockResolvedValueOnce( answer( 200, art() ) );
+		const sentForm = form( new File( [ 'png' ], 'deck.png' ) );
+		const first = upload( shop, sentForm );
+		expect( shop.graphicSending ).toBe( true );
+		await vi.advanceTimersByTimeAsync( BUSY - 1 );
+		expect( editor( shop ).sending ).toBe( '' );
+		await vi.advanceTimersByTimeAsync( 1 );
+		expect( editor( shop ).sending ).toBe( UPLOADING );
+		expect( shop.graphicSaid ).toBe( UPLOADING );
+		await upload( shop, sentForm );
+		expect( sent, 'a second press sends nothing' ).toHaveBeenCalledTimes(
+			1
+		);
+		answered( answer( 201, { token: 'b'.repeat( 32 ) } ) );
+		await first;
+		expect( shop.graphicSending ).toBe( false );
+		expect( editor( shop ).sending ).toBe( '' );
+		expect( sent ).toHaveBeenCalledTimes( 2 );
+		// A quick one says nothing, and a refused one is no longer busy.
+		sent.mockResolvedValueOnce( answer( 413, { message: 'Too large.' } ) );
+		await upload( shop, sentForm );
+		await vi.advanceTimersByTimeAsync( BUSY );
+		expect( editor( shop ).sending ).toBe( '' );
+		expect( shop.graphicSending ).toBe( false );
+	} );
+
+	// The refusal above the form is for the file before: it goes as the next one is sent, not once its answer comes.
+	it( 'takes down an earlier refusal as soon as the next file is sent', async () => {
+		const shop = state( false );
+		editor( shop ).said = 'Too large.';
+		let answered: ( value: Response ) => void = () => undefined;
+		sent.mockReturnValueOnce(
+			new Promise< Response >( ( done ) => ( answered = done ) )
+		);
+		const first = upload( shop, form( new File( [ 'png' ], 'deck.png' ) ) );
+		expect( editor( shop ).said, 'while the file is on its way' ).toBe(
+			''
+		);
+		answered( answer( 413, { message: 'Still too large.' } ) );
+		await first;
+		expect( editor( shop ).said ).toBe( 'Still too large.' );
 	} );
 
 	it( 'asks for a file where none is chosen', async () => {
@@ -400,11 +648,17 @@ describe( 'the upload', () => {
 } );
 
 describe( 'Remove graphic', () => {
-	it( 'takes the graphic off the deck', async () => {
+	it( 'takes the graphic off the deck, focuses the file field and says so once', async () => {
 		const shop = state();
 		shop.graphicSaid = 'something';
+		// What an earlier refusal said goes with the graphic (D-2253).
+		editor( shop ).said = 'Your graphic could not be saved.';
+		const field = document.createElement( 'input' );
+		field.type = 'file';
+		document.body.append( field );
 		sent.mockResolvedValueOnce( new Response( null, { status: 204 } ) );
-		await remove( shop );
+		await remove( shop, field );
+		expect( editor( shop ).said ).toBe( '' );
 		const [ url, init ] = sent.mock.calls[ 0 ] as [ string, RequestInit ];
 		expect( url ).toBe( ROUTES.remove );
 		expect( init.method ).toBe( 'DELETE' );
@@ -414,17 +668,36 @@ describe( 'Remove graphic', () => {
 		} );
 		expect( JSON.parse( String( init.body ) ) ).toEqual( { kit: 7 } );
 		expect( editor( shop ).art.shown ).toBe( false );
-		expect( shop.graphicSaid ).toBe( '' );
+		expect(
+			field.ownerDocument.activeElement,
+			'focus to the file field (D-2226)'
+		).toBe( field );
+		await vi.advanceTimersByTimeAsync( SAYING );
+		expect( shop.graphicSaid ).toBe( REMOVED );
+		field.remove();
 	} );
 
-	it( 'leaves it where the server refuses, or the network fails', async () => {
+	// The 1.9.0 audit's UX-3 (D-2253).
+	it( "leaves it where the server refuses, or the network fails, and says why in the server's words or the view's", async () => {
 		const shop = state();
-		sent.mockResolvedValueOnce( answer( 403, {} ) );
-		await remove( shop );
+		const field = document.createElement( 'input' );
+		document.body.append( field );
+		sent.mockResolvedValueOnce(
+			answer( 403, { message: 'This page has been open too long.' } )
+		);
+		await remove( shop, field );
 		expect( editor( shop ).art.shown ).toBe( true );
+		expect( editor( shop ).said ).toBe(
+			'This page has been open too long.'
+		);
 		sent.mockRejectedValueOnce( new TypeError( 'offline' ) );
 		await remove( shop );
 		expect( editor( shop ).art.shown ).toBe( true );
+		expect( editor( shop ).said ).toBe( UNSAVED );
+		expect( field.ownerDocument.activeElement ).not.toBe( field );
+		await vi.advanceTimersByTimeAsync( SAYING );
+		expect( shop.graphicSaid ).toBe( '' );
+		field.remove();
 	} );
 } );
 
@@ -493,5 +766,161 @@ describe( 'drag and pinch', () => {
 		grab( shop, pointer( 1, 0, 0 ) );
 		drag( shop, pointer( 1, 50, 50 ) );
 		expect( editor( shop ).art.at ).toBe( '0,0,215900,0' );
+	} );
+} );
+
+describe( 'the picture and the 3D view (D-2162)', () => {
+	it( 'take each placement the server answers at once, and forget the answer asked ahead', async () => {
+		const shop = state();
+		const deck = {
+			texture: { top: null, bottom: '' },
+			art: { x: 0, y: 0, width: 1, height: 1, turn: 0 },
+		};
+		( shop.view as { scene?: unknown } ).scene = { deck };
+		sent.mockResolvedValue(
+			answer( 200, {
+				...art( '0,-3175,215900,90' ),
+				styles: { ...art().styles, deck: 'rotate:90deg' },
+			} )
+		);
+		move( shop, 'up' );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		expect( layer( shop )?.inner ).toBe( 'rotate:90deg' );
+		expect( deck.art ).toEqual( {
+			x: 0,
+			y: -3175,
+			width: 215900,
+			height: 812800,
+			turn: 90,
+		} );
+		expect( navigator.forget ).toHaveBeenCalledTimes( 1 );
+		expect( navigator.go ).not.toHaveBeenCalled();
+	} );
+
+	it( "take a new graphic into the layer waiting for one, and the 3D deck's underside, with no new view", async () => {
+		const shop = state();
+		const layers = ( shop.view as unknown as Shown ).picture.board.layers;
+		const deck = {
+			texture: { top: null, bottom: '/deck.webp' },
+			art: null,
+		};
+		( shop.view as { scene?: unknown } ).scene = { deck };
+		sent.mockResolvedValue(
+			answer( 200, {
+				...art(),
+				src: '/graphics/new',
+				styles: { ...art().styles, deck: 'rotate:0deg' },
+			} )
+		);
+		await frame( shop, 'fit' );
+		expect( layers[ 1 ] ).toEqual( {
+			key: 'graphic-1',
+			src: '/graphics/new',
+			width: 2550,
+			height: 9600,
+			inner: 'rotate:0deg',
+		} );
+		expect( deck.texture.bottom ).toBe( '/graphics/new' );
+		expect( deck.art ).toEqual( art().place );
+		expect( navigator.go ).not.toHaveBeenCalled();
+		// A deck the picture draws no layer for, its photo in the board's place, has nothing to take it.
+		layers.splice( 1, 1 );
+		sent.mockResolvedValue( answer( 200, art() ) );
+		await frame( shop, 'fit' );
+		expect( layers ).toHaveLength( 1 );
+		expect( navigator.go ).not.toHaveBeenCalled();
+	} );
+
+	it( "take a new graphic into the deck's photo's place, where the deck is drawn by its photo (D-2250)", async () => {
+		const shop = state();
+		const items = [
+			{ key: 'deck', art: { src: '', shape: '', inner: '' } },
+			{ key: 'trucks' },
+		];
+		( shop.view as { picture?: unknown } ).picture = {
+			board: { layers: [] },
+			items,
+		};
+		sent.mockResolvedValue(
+			answer( 200, {
+				...art(),
+				src: '/graphics/new',
+				styles: {
+					...art().styles,
+					deck: 'rotate:0deg',
+					shape: 'aspect-ratio:1/4',
+				},
+			} )
+		);
+		await frame( shop, 'fit' );
+		expect( items ).toEqual( [
+			{
+				key: 'deck',
+				art: {
+					src: '/graphics/new',
+					shape: 'aspect-ratio:1/4',
+					inner: 'rotate:0deg',
+				},
+			},
+			{ key: 'trucks' },
+		] );
+		expect( navigator.go ).not.toHaveBeenCalled();
+		// Items with no photo in the board's place: none takes it, and the rest of the picture is still told.
+		const plain = [ { key: 'trucks' } ];
+		( shop.view as { picture?: unknown } ).picture = {
+			board: { layers: [] },
+			items: plain,
+			description: '',
+			graphic: 'Your own graphic is on the deck.',
+		};
+		sent.mockResolvedValue( answer( 200, art() ) );
+		await frame( shop, 'fit' );
+		expect( plain ).toEqual( [ { key: 'trucks' } ] );
+		expect(
+			( shop.view.picture as { description?: string } ).description
+		).toBe( 'Your own graphic is on the deck.' );
+	} );
+
+	// The 1.9.0 audit's UX-11 (D-2265): the picture's description, the caption and the canvas's name, says the graphic.
+	it( "say the graphic in the picture's description once one is placed", async () => {
+		const shop = state();
+		const picture = {
+			board: { layers: [] },
+			description: 'The build so far: Deck: Signal.',
+			graphic:
+				'The build so far: Deck: Signal. Your own graphic is on the deck.',
+		};
+		( shop.view as { picture?: unknown } ).picture = picture;
+		sent.mockResolvedValue( answer( 200, art() ) );
+		await frame( shop, 'fit' );
+		expect( picture.description ).toBe(
+			'The build so far: Deck: Signal. Your own graphic is on the deck.'
+		);
+	} );
+
+	it( 'leave a view with no picture, or no board, as it is', () => {
+		for ( const picture of [ undefined, {} ] ) {
+			const shop = state();
+			( shop.view as { picture?: unknown } ).picture = picture;
+			pictured( shop, art() as Parameters< typeof pictured >[ 1 ] );
+			expect( ( shop.view as { picture?: unknown } ).picture ).toEqual(
+				picture
+			);
+		}
+	} );
+
+	it( 'ask for the view again once the graphic is taken off', async () => {
+		const shop = state();
+		sent.mockResolvedValue( answer( 200, {} ) );
+		await remove( shop );
+		expect( navigator.forget ).toHaveBeenCalledTimes( 1 );
+		expect( navigator.go ).toHaveBeenCalledTimes( 1 );
+		const [ again ] = navigator.go.mock.calls[ 0 ] as [ Move ];
+		expect( [ ...again.fields ] ).toEqual( [
+			[ 'cbuild[deck]', '9' ],
+			[ 'cbuild[step]', 'deck' ],
+		] );
+		expect( again.history ).toBe( 'replace' );
+		expect( again.fallback() ).toBeUndefined();
 	} );
 } );

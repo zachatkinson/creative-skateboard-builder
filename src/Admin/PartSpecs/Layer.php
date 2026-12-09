@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
+use CreativeBranding\SkateboardBuilder\Domain\Picture\DrawnLayer;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerImage;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
@@ -56,8 +57,10 @@ final class Layer {
 		$own       = HeldSettings::layer( $product );
 		$variation = $product->is_type( 'variation' );
 		$note      = self::note( ! $this->needs->cutOut( $product ), $variation );
-		$parent    = 0 === $own && $variation ? self::parentImage( $product ) : 0;
-		$shown     = $parent > 0 ? $parent : $own;
+		// The image the picture draws, by its rule: the part's own, else its parent's (COH-B2-4, D-2345). The parent is
+		// read only where the part has none of its own.
+		$shown  = DrawnLayer::inUse( $own, 0 === $own && $variation ? self::parentImage( $product ) : null );
+		$parent = $shown === $own ? 0 : $shown;
 		if ( $parent > 0 ) {
 			/* translators: %d: an attachment's ID. */
 			$note = ListWords::sentences( $note, sprintf( __( 'In use: image #%d, from the parent product.', 'creative-skateboard-builder' ), $parent ) );

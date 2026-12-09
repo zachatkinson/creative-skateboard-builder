@@ -498,7 +498,7 @@ The board as it's built (P6). It heads every step and the review, and is redrawn
 - the part slides into place in the picture;
 - steps cross over with a view transition where the browser has one.
 
-Each animation lasts 150 to 250 ms, eases out, and moves only `transform` and `opacity`. None blocks a tap or loops. Under reduced motion, nothing moves.
+Each animation takes its time from milestone 11's table, as `motion.ts` has it (280 ms for the deck's settle, 300 for the grip and the total's count, 400 for the turn and the cart, 600 for a changed part's outline, 180 to 240 for the rest), and anything the table doesn't name 150 to 250 ms; each eases out and moves only `transform` and `opacity` (D-305, D-306, D-329). None blocks a tap or loops. Under reduced motion nothing moves: each moment is a fade of opacity alone, 150 ms or less (D-256).
 
 **Keyboard and screen readers**, after WAI's multi-page form pattern:
 
@@ -594,7 +594,7 @@ A build is a parent line (the kit) with a child line per part, the model Woo's o
 
 From 1.9.0, a shopper can put their own artwork on a deck. The rules follow two custom deck printers' published specs and the research in `docs/UX-RESEARCH.md` (Module A); the owner's file spec replaces them when it comes. Milestone 19 builds A1 and A2 on settings with defaults, and milestone 20 builds A3 the same way, each value the owner or the print supplier decides a setting with a sourced default until the owner's answers come (D-2074, D-2194, D-2200). The kit's switch, **Your own graphic**, is off by default (D-2076).
 
-**Which decks.** A deck part takes a graphic only when its Part specs say so (**Takes your own graphic**, off by default). It is a blank: the shopper's art replaces the deck's own picture in the 2D picture and on the 3D deck's top. A kit with the switch on and no such deck shows nothing new.
+**Which decks.** A deck part takes a graphic only when its Part specs say so (**Takes your own graphic**, off by default). It is a blank: the shopper's art replaces the deck's own picture in the 2D picture and on the 3D deck's underside, the face a deck's graphic is printed on (D-2228). A kit with the switch on and no such deck shows nothing new.
 
 **In 1.9.0, before A3.** The shopper could upload, place and see their graphic, and save it with the build, and Add to cart was refused while a graphic was placed. From 1.10.0 a build with a graphic goes to the cart once the shopper confirms its proof (A3).
 
@@ -604,7 +604,7 @@ The OWASP File Upload Cheat Sheet's controls, on WordPress's own functions:
 
 - **Types:** JPEG and PNG only. The type is read from the file's content (`wp_check_filetype_and_ext()` and the image's own header), never from its name or the request's `Content-Type`. No SVG, PDF, WebP with animation, or anything else: each is refused with the reason.
 - **Limits, checked before the image is decoded:** 10 MB and 30 megapixels by default, enough for a 9 by 33 inch deck with bleed at 300 DPI. A larger file or a header claiming more pixels is refused, so a decompression bomb never reaches the image editor. Both limits are settings, with a filter for the types and limits.
-- **Re-encoding:** every accepted file is decoded and saved again by `wp_get_image_editor()` (Imagick, else GD), which drops anything hidden in it: metadata, a second payload, a script. The original bytes are never kept. The image is kept at full size, never scaled down, since it is for print; it is stored as sRGB.
+- **Re-encoding:** every accepted file is decoded and saved again by `wp_get_image_editor()` (Imagick, else GD), which drops anything hidden in it: metadata, a second payload, a script. The original bytes are never kept. The image is kept at full size, never scaled down, since it is for print; it is stored as sRGB, converted through its own colour profile under Imagick. GD reads no profile, so under GD a wide-gamut photo keeps its numbers, read as sRGB's (D-2237).
 - **Names and paths:** the server names each file with a random token. Nothing from the request reaches a path.
 - **Storage:** a private folder, `wp-content/uploads/creative-skateboard-builder/graphics/`, with an `index.php` and server rules that refuse direct requests; never the Media Library (D-2075). Each upload is a private post of the plugin's own type holding its token, owner, size, pixels and dates; there is no new table.
 - **Who sees it:** the shopper who uploaded it, known by a private token in their WooCommerce session (or their user ID when signed in), and staff who can manage orders. The REST route under `cbuild/v1` serves it with `Content-Disposition: inline`, `X-Content-Type-Options: nosniff`, `Cache-Control: private, no-store` and the stored type. Anyone else gets 404, not 403.
@@ -623,7 +623,7 @@ The OWASP File Upload Cheat Sheet's controls, on WordPress's own functions:
 - **A warning in words** when anything of the art's bounding box lies outside the safe area, naming the edge. CCS let text cross the cut line with no warning.
 - **A new width** redraws the guides and checks the resolution again, keeping the art's centre and scale.
 - **The server decides.** The browser draws the editor, but the placement it sends (offset, scale and turn, as numbers) is checked again by the server, which works out the resolution and the safe area itself. The browser never decides whether a graphic can be ordered.
-- **Where it shows:** the 2D picture's deck layer and the 3D deck's top texture take the placed graphic, cropped to the cut line.
+- **Where it shows:** the 2D picture's deck layer and the 3D deck's underside texture take the placed graphic, cropped to the cut line.
 - **Script:** the editor is its own chunk, loaded when the shopper opens it, with its own budget line; the builder's script stays under 15 kB.
 - **Without JavaScript:** the upload is a plain form; the graphic is placed with Fit to deck, and the editor's controls need the script.
 
@@ -940,7 +940,7 @@ Each suggestion is written into `docs/DECISIONS.md` as a proposed decision, so C
 | 6 | Load WooCommerce's checkout script on every page, so the Mini-Cart can indent a build's parts and hide their Remove links | No: it adds about 140 kB compressed to every page. Item data and CSS group the parts, and removing any part removes the whole build (D-010) |
 | 7 | Dealer accounts (Phase 4): does a signed-in dealer see the builder, and at which prices? | Retail prices only in 1.0, with a line telling a signed-in dealer the builder is for retail orders. Revisit with the owner's trade terms (D-011) |
 | 8 | The floors: PHP 8.5, WordPress 7.0 and WooCommerce 11.2 | Yes. The PHP and WordPress floors match Creative Search's D-023, Zach's call on 21 Oct: the agency's shops run WordPress 7 on PHP 8.5, and the current test tools need PHP 8.4 or later. WooCommerce 11.2 is the first release with the Store API filters that refuse a part's quantity changed on its own and validate a build's first add; the demo runs 11.2.2 (D-004) |
-| 9 | The picture in 1.0; 3D and shoppers' own graphics after | Yes: the layered 2D picture in 1.0. 3D on a tap was to wait on trucks being stocked and models the owner paid for. It came in 1.4.0 instead, generated from each part's sizes, with no models to buy (Zach, 24 Nov 2026). Graphics come once the owner answers the seven questions in `docs/UX-RESEARCH.md` (D-006, D-007) |
+| 9 | The picture in 1.0; 3D and shoppers' own graphics after | Yes: the layered 2D picture in 1.0. 3D on a tap was to wait on trucks being stocked and models the owner paid for. It came in 1.4.0 instead, generated from each part's sizes, with no models to buy (Zach, 24 Nov 2026). Graphics' A1 and A2 came in 1.9.0 on settings with defaults, before the owner's answers to the seven questions in `docs/UX-RESEARCH.md` (D-006, D-007, D-2074; see Your own graphic) |
 
 **For the owner**, already in [Skatehouse: questions for the owner](https://claude.ai/artifact/NtszoXMTEDsu9GRekKyGbH):
 

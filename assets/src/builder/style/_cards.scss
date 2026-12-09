@@ -84,7 +84,17 @@ $-deck-block: 7rem;
 	grid-template-columns: minmax(0, 1fr);
 }
 
-:where(.cbuild-card__body:not(:has(> .cbuild-card__photo:not([hidden]))) > *) {
+/* Its words by their classes, not `> *`: a compound after a `:has()` that names nothing makes Chromium restyle the whole
+   list of cards at each focus and pick (#268, D-2471). */
+:where(
+	.cbuild-card__body:not(:has(> .cbuild-card__photo:not([hidden])))
+		> :is(
+			.cbuild-card__brand,
+			.cbuild-card__name,
+			.cbuild-card__look,
+			.cbuild-card__about
+		)
+) {
 	grid-column: 1;
 }
 
@@ -149,7 +159,7 @@ $-deck-block: 7rem;
 	gap: 0 0.5rem;
 }
 
-:where(.cbuild-card__picked) {
+:where(.cbuild-card__picked, .cbuild-card__graphic) {
 	font-size: var(--cbuild-small);
 	font-weight: 600;
 }
@@ -201,13 +211,34 @@ $-deck-block: 7rem;
 :where(.cbuild-swap:not(.cbuild-button)) {
 	display: inline-flex;
 	align-items: center;
-	min-block-size: 1.5rem;
+	min-block-size: var(--cbuild-control);
 	font-size: var(--cbuild-small);
 }
 
-/* A list whose picked card has swaps keeps each card its own height, so the line they take makes no plain card in its
-   row taller (#135, D-397). */
-:where(.cbuild-cards:has(.cbuild-card__swaps:not([hidden])) > li) {
+/* From a pick's press until the shopper's next press, the picked card keeps a line for the swaps its answer may bring,
+   out of sight where it brings none: on a host that answers past the 500 ms CLS leaves out, the line came in and moved
+   the cards under it (#228, D-2213). */
+.cbuild .cbuild-card__swaps--held[hidden] {
+	display: flex;
+	visibility: hidden;
+	min-block-size: var(--cbuild-control);
+}
+
+@include cbuild-at(phone) {
+	.cbuild .cbuild-card__swaps--held[hidden] {
+		min-block-size: var(--cbuild-target);
+	}
+}
+
+/* A list whose picked card has swaps, or keeps their line, keeps each card its own height, so the line they take makes
+   no plain card in its row taller (#135, D-397). */
+:where(
+	.cbuild-cards:has(
+			.cbuild-card__swaps:not([hidden]),
+			.cbuild-card__swaps--held
+		)
+		> li
+) {
 	align-self: start;
 }
 
@@ -219,7 +250,7 @@ $-deck-block: 7rem;
 	gap: $gap-tight var(--cbuild-gap-small);
 	padding: var(--cbuild-gap-small) var(--cbuild-gap);
 	border: 1px solid var(--cbuild-line);
-	border-inline-start: $stripe solid var(--cbuild-accent);
+	border-inline-start: $stripe solid $accent;
 	border-radius: var(--cbuild-radius);
 	background: var(--cbuild-surface);
 }
@@ -227,7 +258,7 @@ $-deck-block: 7rem;
 :where(.cbuild-swapped__undo) {
 	display: inline-flex;
 	align-items: center;
-	min-block-size: 1.5rem;
+	min-block-size: var(--cbuild-control);
 }
 
 /* A link on its own line: a phone's 44 px target (spec: Targets), its words still small. A card's page, a swap and its
@@ -314,8 +345,8 @@ $-deck-block: 7rem;
 
 /* Chosen: the radio checked, as the shopper's own pick paints it before the server answers. */
 :where(#{$chosen}) {
-	border-color: var(--cbuild-accent);
-	box-shadow: inset 0 0 0 2px var(--cbuild-accent);
+	border-color: $accent;
+	box-shadow: inset 0 0 0 2px $accent;
 }
 
 /* Its mark, so chosen is not said by a colour alone (WCAG 1.4.1): a tick on a disc of the accent at its corner. It
@@ -333,7 +364,7 @@ $-deck-block: 7rem;
 
 :where(#{$chosen})::before {
 	border-radius: 50%;
-	background: var(--cbuild-accent);
+	background: $accent;
 }
 
 :where(#{$chosen})::after {
@@ -362,7 +393,7 @@ $-deck-block: 7rem;
 }
 
 :where(.cbuild-card--sold-out) :where(.cbuild-card__photo) {
-	opacity: 0.5;
+	opacity: var(--cbuild-dim);
 }
 
 /* The parts that do not fit. */

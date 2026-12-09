@@ -43,18 +43,26 @@ export function mm( micrometres: number | undefined ): number {
 }
 
 /**
- * The deck's ends along its length, in millimetres: the nose its own length past the outermost hole on its side, and
- * the tail the deck's length behind the nose, so the length is exact whatever the holes' rounding.
+ * The deck's ends along its length, in millimetres: half its length either side of the middle the scene gives, the
+ * one the editor places the shopper's graphic from (COH-13, D-2295), so the length is exact whatever the holes'
+ * rounding.
  *
  * @param deck The scene's deck.
  */
 export function ends( deck: Deck ): { nose: number; tail: number } {
-	const xs = deck.holes.points.map( ( point ) => mm( point[ 0 ] ) );
-	const nose =
-		xs.length > 0
-			? Math.max( ...xs ) + mm( deck.nose )
-			: mm( deck.length ) / 2;
+	const nose = mm( deck.middle ) + mm( deck.length ) / 2;
 	return { nose, tail: nose - mm( deck.length ) };
+}
+
+/**
+ * Smoothstep: 0 to 1, flat at both ends and held outside, the one the tricks, the hanger and the floor's shadow ease
+ * by (COH-C-3, D-2356).
+ *
+ * @param t From 0 to 1.
+ */
+export function smooth( t: number ): number {
+	const clamped = Math.min( Math.max( t, 0 ), 1 );
+	return clamped * clamped * ( 3 - 2 * clamped );
 }
 
 /**

@@ -29,17 +29,19 @@ function cbuild_decision_number( string $block ): ?int {
 }
 
 /**
- * The side's text cut into blocks: entries for `### D-` text, else one block per non-blank line.
+ * The side's text cut into blocks: entries for `### D-` text, else one block per non-blank line. Null where text comes
+ * before the side's first entry, as where it adds to the entry above: that is a change, not an addition alone, and is
+ * left for a person (the 1.9.0 audit's ALL-H2-1, D-2318; an empty list dropped that side's entries).
  *
  * @param string $text A conflict's side.
- * @return list<string>
+ * @return list<string>|null
  */
-function cbuild_decision_blocks( string $text ): array {
+function cbuild_decision_blocks( string $text ): ?array {
 	if ( str_contains( $text, '### D-' ) ) {
 		$parts = preg_split( '/^(?=### D-)/m', $text ) ?: array();
 		$head  = trim( (string) array_shift( $parts ) );
 		if ( '' !== $head ) {
-			return array();
+			return null;
 		}
 		return array_map( static fn( string $part ): string => rtrim( $part ) . "\n", $parts );
 	}
@@ -62,7 +64,12 @@ function cbuild_decision_settle( string $ours, string $base, string $theirs ): ?
 	if ( '' !== trim( $base ) ) {
 		return null;
 	}
-	$blocks  = array_merge( cbuild_decision_blocks( $ours ), cbuild_decision_blocks( $theirs ) );
+	$mine   = cbuild_decision_blocks( $ours );
+	$others = cbuild_decision_blocks( $theirs );
+	if ( null === $mine || null === $others ) {
+		return null;
+	}
+	$blocks  = array_merge( $mine, $others );
 	$entries = str_contains( $ours . $theirs, '### D-' );
 	$numbers = array();
 	foreach ( $blocks as $block ) {

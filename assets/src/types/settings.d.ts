@@ -81,6 +81,14 @@ export interface CbuildSettings {
 	 */
 	graphic_count?: number;
 	/**
+	 * How many graphics one address may upload in an hour, from 1.9.0 (D-2220). Left out, 30.
+	 */
+	graphic_hourly?: number;
+	/**
+	 * How many graphics no order holds the site keeps at once, from 1.9.0; past it a new upload that replaces none is refused (D-2220). Left out, 200.
+	 */
+	graphic_site_count?: number;
+	/**
 	 * How many days a graphic no order holds is kept after its upload, from 1.9.0. Left out, 7.
 	 */
 	graphic_unordered_days?: number;

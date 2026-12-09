@@ -22,9 +22,9 @@ final readonly class KitLayout {
 	/**
 	 * Constructor.
 	 *
-	 * @param string $stageSide   One of SIDES.
-	 * @param string $boardSize   One of SIZES.
-	 * @param string $search      One of SEARCHES.
+	 * @param string $stageSide   A `StageSide` case's value.
+	 * @param string $boardSize   A `BoardSize` case's value.
+	 * @param string $search      A `ShelfSearch` case's value.
 	 * @param string $motion      A `Motion` case's value (1.1.0).
 	 * @param bool   $showPresets Whether a shopper is shown the kit's ready builds (1.1.0, #104). The ready builds are
 	 *                            kept either way.
@@ -46,7 +46,7 @@ final readonly class KitLayout {
 		}
 		$root = Fields::document( $document );
 		// A layout saved before 1.1.0 has no show_presets, and shows its ready builds as it did.
-		$shows = ! $root->has( 'show_presets' ) || $root->flag( 'show_presets' );
-		return new self( $root->choice( 'stage_side', StageSide::values() ), $root->choice( 'board_size', BoardSize::values() ), $root->choice( 'search', ShelfSearch::values() ), $root->choice( 'motion', Motion::values() ), $shows );
+		$shows = ! $root->has( LayoutKeys::SHOW_PRESETS ) || $root->flag( LayoutKeys::SHOW_PRESETS );
+		return new self( $root->choice( LayoutKeys::STAGE_SIDE, StageSide::values() ), $root->choice( LayoutKeys::BOARD_SIZE, BoardSize::values() ), $root->choice( LayoutKeys::SEARCH, ShelfSearch::values() ), $root->choice( LayoutKeys::MOTION, Motion::values() ), $shows );
 	}
 }

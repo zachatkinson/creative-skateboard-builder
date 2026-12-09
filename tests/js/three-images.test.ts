@@ -27,7 +27,8 @@ vi.mock( 'three', async () => {
 	return { ...three, ImageLoader };
 } );
 
-const { images } = await import( '../../assets/src/builder/three/images' );
+const { images, LAID } =
+	await import( '../../assets/src/builder/three/images' );
 
 beforeEach( () => {
 	loads.length = 0;
@@ -47,15 +48,27 @@ describe( 'images', () => {
 		for ( const one of made ) {
 			expect( one?.image ).toBe( image );
 		}
-		const late = texture( '/pack.jpg', arrived, '#555555' );
-		expect( loads ).toHaveLength( 1 );
-		expect( late?.image ).toBe( image );
-		expect( arrived ).toHaveBeenCalledTimes( 5 );
 		texture( '/other.jpg', arrived, '#555555' );
 		expect( loads.map( ( { url } ) => url ) ).toEqual( [
 			window.location.origin + '/pack.jpg',
 			window.location.origin + '/other.jpg',
 		] );
+	} );
+
+	it( 'hands an address already loaded over once the call has returned, as a fresh load is, so a caller may read its own texture as it arrives (#269)', async () => {
+		const texture = images( window, () => null );
+		texture( '/pack.jpg', vi.fn(), '#111111' );
+		const image = document.createElement( 'img' );
+		loads[ 0 ]!.done( image );
+		// As the assembly asks: the texture is named inside its own arrival, so an arrival inside the call would
+		// read it before it is made (1.8.0 on the demo: "Cannot access 'i' before initialization").
+		const seen: unknown[] = [];
+		const late = texture( '/pack.jpg', () => seen.push( late ), '#555555' );
+		expect( loads ).toHaveLength( 1 );
+		expect( seen ).toEqual( [] );
+		await Promise.resolve();
+		expect( seen ).toEqual( [ late ] );
+		expect( late?.image ).toBe( image );
 	} );
 
 	it( 'tells each texture of a failure, and asks again for the next', () => {
@@ -73,5 +86,56 @@ describe( 'images', () => {
 		] );
 		texture( '/gone.jpg', vi.fn(), '#333333', refused );
 		expect( loads ).toHaveLength( 2 );
+	} );
+
+	it( "draws the shopper's graphic where it lies on a sheet the deck's shape, over the maple (D-2162)", () => {
+		const calls: unknown[][] = [];
+		const sheet = { width: 0, height: 0 } as OffscreenCanvas;
+		const pen = {
+			canvas: sheet,
+			fillStyle: '',
+			fillRect: ( ...args: unknown[] ) =>
+				calls.push( [ 'fill', pen.fillStyle, ...args ] ),
+			translate: ( ...args: unknown[] ) =>
+				calls.push( [ 'translate', ...args ] ),
+			rotate: ( ...args: unknown[] ) =>
+				calls.push( [ 'rotate', ...args ] ),
+			drawImage: ( ...args: unknown[] ) =>
+				calls.push( [ 'draw', ...args.slice( 1 ) ] ),
+		};
+		( sheet as unknown as { getContext: () => unknown } ).getContext = () =>
+			pen;
+		const texture = images( window, () => sheet );
+		const made = texture( '/graphic.png', vi.fn(), '#dcbf8f', undefined, {
+			x: 21590,
+			y: -81280,
+			width: 107950,
+			height: 406400,
+			turn: 90,
+			across: 215900,
+			along: 812800,
+		} );
+		const image = document.createElement( 'img' );
+		Object.defineProperties( image, {
+			naturalWidth: { value: 2550 },
+			naturalHeight: { value: 9600 },
+		} );
+		loads[ 0 ]!.done( image );
+		// 640 across, and as long as the deck is for its width: 640 * 812800 / 215900.
+		expect( [ sheet.width, sheet.height ] ).toEqual( [ LAID, 2409 ] );
+		const scale = LAID / 215900;
+		expect( calls ).toEqual( [
+			[ 'fill', '#dcbf8f', 0, 0, LAID, 2409 ],
+			[ 'translate', 320 + 21590 * scale, 1204.5 - 81280 * scale ],
+			[ 'rotate', Math.PI / 2 ],
+			[
+				'draw',
+				( -107950 * scale ) / 2,
+				( -406400 * scale ) / 2,
+				107950 * scale,
+				406400 * scale,
+			],
+		] );
+		expect( made?.image ).toBe( sheet );
 	} );
 } );

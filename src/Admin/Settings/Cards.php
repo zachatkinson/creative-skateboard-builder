@@ -17,9 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The tab's four cards, each described once: its title, what the page says under it, and the terms it holds in their
- * order. The page's sections and the admin kit's cards are both drawn from it (the 1.6.0 cohesion review's §1.3,
- * D-1181).
+ * The tab's five cards (the graphics' since 1.9.0, D-2396), each described once: its title, what the page says under
+ * it, and the terms it holds in their order. The page's sections and the admin kit's cards are both drawn from it (the
+ * 1.6.0 cohesion review's §1.3, D-1181).
  *
  * @since 1.7.0
  */
@@ -80,7 +80,7 @@ final class Cards {
 			),
 			GraphicTermFields::CARD => array(
 				'title' => __( 'Shoppers\' own graphics', 'creative-skateboard-builder' ),
-				'desc'  => __( 'How big a graphic a shopper may upload, how many one shopper keeps, and how long each is kept. Only a kit whose Your own graphic switch is on offers an upload, on a deck that takes one.', 'creative-skateboard-builder' ),
+				'desc'  => __( 'How big a graphic a shopper may upload, how many one shopper keeps, and how long each is kept. Only a kit whose Your own graphic switch is on offers an upload, on a deck that takes one. A build that holds a shopper\'s graphic can\'t be added to the cart yet.', 'creative-skateboard-builder' ),
 				'terms' => array_keys( GraphicSettings::RANGES ),
 			),
 			PrintTermFields::CARD   => array(

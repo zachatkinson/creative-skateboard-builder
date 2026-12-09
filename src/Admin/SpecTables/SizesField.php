@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\SpecTables;
 
+use CreativeBranding\SkateboardBuilder\Admin\UnitLabel;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Admin\Form\RowsField;
 use CreativeBranding\SkateboardBuilder\Admin\Form\RowEdits;
@@ -178,12 +179,7 @@ final class SizesField {
 	 * @param SpecKey $key   The figure whose unit it takes.
 	 */
 	public static function withUnit( string $words, SpecKey $key ): string {
-		return sprintf(
-			/* translators: 1: a spec's name, such as Deck width. 2: its unit, such as in or mm. */
-			_x( '%1$s (%2$s)', 'the label of a field, with its unit', 'creative-skateboard-builder' ),
-			$words,
-			Labels::short( $key ) ?? ''
-		);
+		return UnitLabel::of( $words, Labels::short( $key ) ?? '' ); // COH-B2-5, D-2348.
 	}
 
 	/**

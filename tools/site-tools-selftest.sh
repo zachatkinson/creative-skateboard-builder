@@ -5,7 +5,8 @@
 #   removes another's, and the drop-in still reaches it as cbuild-redis (B4);
 # - tools/upgrade/loaded.php's records from many requests at once all land (F7);
 # - tools/plugin-check.sh removes its copy when the check fails (F9);
-# - tools/upgrade/upload.mjs keeps the page's picture and HTML when the upload screen fails (F8);
+# - tools/upgrade/upload.mjs keeps the page's picture and HTML when the upload screen fails (F8), on a wait of its own
+#   for the picture, and says why it was not kept when that wait runs out (#275);
 # - tools/build-zip.sh prints the build's own errors when it fails (F9), builds nothing under CBUILD_BUILT=1 and makes
 #   the zip once per tree (S6);
 # - tools/visual.sh builds when run on its own, and tools/verify.sh says it has built (B8);
@@ -128,6 +129,44 @@ set -e
 kill "$server" 2> /dev/null || true
 wait "$server" 2> /dev/null || true
 check "upload.mjs keeps the failed page's picture and HTML, and still fails (F8)" "[ \"\$code\" != 0 ] && [ -s '$up/tmp/upgrade/upload-failure.png' ] && grep -q 'File not found' '$up/tmp/upgrade/upload-failure.html' && grep -q 'upload-failure.png' '$up/out'"
+
+# #275: a page whose main thread is busy past the step's wait. The step fails at its 2 s, and the picture is taken once
+# the page answers, on a wait of its own, not the step's; given too short a wait of its own, the run says the picture
+# was not kept, and why, and still fails.
+stall="$work/stall"
+mkdir -p "$stall"
+cat > "$stall/server.py" << 'PY'
+import http.server, sys
+PAGE = b"<!doctype html><title>Busy</title><p>A busy page</p><script>setTimeout(function(){var e=Date.now()+5000;while(Date.now()<e){}},0)</script>"
+class Busy(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.send_header('Content-Type', 'text/html')
+        self.send_header('Content-Length', str(len(PAGE)))
+        self.end_headers()
+        self.wfile.write(PAGE)
+    def log_message(self, *args):
+        pass
+server = http.server.HTTPServer(('127.0.0.1', 0), Busy)
+open(sys.argv[1], 'w').write(str(server.server_address[1]))
+server.serve_forever()
+PY
+python3 "$stall/server.py" "$stall/port" > /dev/null 2>&1 &
+busy=$!
+for _ in $(seq 1 50); do [ -s "$stall/port" ] && break; sleep 0.1; done
+mkdir -p "$stall/kept" "$stall/short"
+set +e
+( cd "$stall/kept" && CBUILD_UPLOAD_TIMEOUT=2000 node "$root/tools/upgrade/upload.mjs" "$stall/none.zip" "http://127.0.0.1:$(cat "$stall/port")" ) > "$stall/kept/out" 2>&1
+# shellcheck disable=SC2034 # read by check's eval.
+kept=$?
+( cd "$stall/short" && CBUILD_UPLOAD_TIMEOUT=2000 CBUILD_CAPTURE_TIMEOUT=500 node "$root/tools/upgrade/upload.mjs" "$stall/none.zip" "http://127.0.0.1:$(cat "$stall/port")" ) > "$stall/short/out" 2>&1
+# shellcheck disable=SC2034 # read by check's eval.
+short=$?
+set -e
+kill "$busy" 2> /dev/null || true
+wait "$busy" 2> /dev/null || true
+check "upload.mjs keeps the picture of a page busy past the step's wait, on a wait of its own (#275)" "[ \"\$kept\" != 0 ] && [ -s '$stall/kept/tmp/upgrade/upload-failure.png' ] && grep -q 'A busy page' '$stall/kept/tmp/upgrade/upload-failure.html'"
+check "and says why when the picture's own wait runs out, and still fails (#275)" "[ \"\$short\" != 0 ] && [ ! -e '$stall/short/tmp/upgrade/upload-failure.png' ] && grep -q 'The failed page.s picture was not kept' '$stall/short/out'"
 fi
 
 # F9 and S6: build-zip.sh in a throwaway repository, with stand-ins for npm and composer.
@@ -169,6 +208,75 @@ check "and a changed build makes it again (S6)" "CBUILD_BUILT=1 bz_run && grep -
 : > "$work/bz.log"
 echo 'more' >> "$bz/readme.txt"
 check "as does a changed file (S6)" "CBUILD_BUILT=1 bz_run && grep -q '^composer install' '$work/bz.log'"
+
+# The 1.9.0 audit's ALL-H-5 (D-2320): a release's zip, under CBUILD_RELEASE=1 as release.yml's build job sets it, is
+# refused while CHANGELOG.md has no entry for the version or a fragment is left in changelog.d/; any other build is not.
+mkdir -p "$bz/changelog.d"
+printf 'changelog.d\n' >> "$bz/.distignore"
+printf '# Changelog\n\n## [Unreleased]\n\n## [0.9.0] - 2026-11-20\n' > "$bz/CHANGELOG.md"
+printf '### Fixed\n\n- A thing.\n' > "$bz/changelog.d/lane-thing.md"
+set +e
+CBUILD_RELEASE=1 CBUILD_BUILT=1 bz_run
+# shellcheck disable=SC2034 # read by check's eval.
+code=$?
+set -e
+check "a release's zip is refused with no changelog entry for its version and a fragment left (ALL-H-5)" "[ \"\$code\" != 0 ] && grep -q 'CHANGELOG.md has no entry for 1.0.0' '$work/bz.out' && grep -q 'changelog.d/lane-thing.md' '$work/bz.out'"
+check "any other build is not held to it (ALL-H-5)" "CBUILD_BUILT=1 bz_run"
+rm "$bz/changelog.d/lane-thing.md"
+printf '# Changelog\n\n## [Unreleased]\n\n## [1.0.0] - 2026-12-08\n\n### Fixed\n\n- A thing.\n' > "$bz/CHANGELOG.md"
+check "a release's zip is made once the changelog is assembled (ALL-H-5)" "CBUILD_RELEASE=1 CBUILD_BUILT=1 bz_run"
+
+# The 1.9.0 audit's ALL-H2-3 (D-2323): the variants' database servers are named for the lane's integration site, so two
+# lanes' runs never share or remove each other's; matrix-db.sh reuses a running server only on this lane's network.
+iv="$work/iv"
+mkdir -p "$iv/tools" "$iv/bin"
+cp tools/integration-variants.sh tools/matrix-db.sh tools/ports.sh "$iv/tools/"
+printf '#!/usr/bin/env bash\necho "integration $CBUILD_DB_HOST" >> "$IV_LOG"\n' > "$iv/tools/integration.sh"
+printf '#!/usr/bin/env bash\nnetwork=lane-net\ndatabase=tests\n' > "$iv/tools/wp-env-site.sh"
+cat > "$iv/bin/docker" << 'STUB'
+#!/usr/bin/env bash
+echo "docker $*" >> "$IV_LOG"
+case "$1" in
+	ps) printf '%s\n' ${IV_PS:-} ;;
+	inspect) echo "${IV_NET:-lane-net}" ;;
+esac
+exit 0
+STUB
+chmod +x "$iv/bin/docker"
+( cd "$iv" && PATH="$iv/bin:$PATH" IV_LOG="$work/iv.log" IV_PS='cbuild-mysql84 cbuild-mariadb1011' CBUILD_TESTS_PORT=8901 bash tools/integration-variants.sh databases ) > /dev/null 2>&1 || true
+check "lane 2's database variants run on servers named for its port (ALL-H2-3)" "grep -qx 'integration cbuild-mysql84-8901' '$work/iv.log' && grep -qx 'integration cbuild-mariadb1011-8901' '$work/iv.log'"
+check "and remove only those, not another lane's (ALL-H2-3)" "grep -q '^docker rm' '$work/iv.log' && [ -z \"\$(grep '^docker rm' '$work/iv.log' | grep -v -- '-8901\$')\" ]"
+: > "$work/iv.log"
+( cd "$iv" && PATH="$iv/bin:$PATH" IV_LOG="$work/iv.log" IV_PS=cbuild-x-8901 IV_NET=other-net bash tools/matrix-db.sh mysql:8.4 cbuild-x-8901 ) > /dev/null 2>&1 || true
+check "matrix-db.sh starts its own server where the one running by that name is on another network (ALL-H2-3)" "grep -q '^docker run -d --name cbuild-x-8901 --network lane-net' '$work/iv.log'"
+: > "$work/iv.log"
+( cd "$iv" && PATH="$iv/bin:$PATH" IV_LOG="$work/iv.log" IV_PS=cbuild-x-8901 bash tools/matrix-db.sh mysql:8.4 cbuild-x-8901 ) > /dev/null 2>&1 || true
+check "and reuses one on its own network (ALL-H2-3)" "! grep -q '^docker run' '$work/iv.log'"
+
+# The 1.9.0 audit's ALL-H-1 (D-2322): the update runs and checks every queue group the plugin files jobs in
+# (Install\QueueGroups::all()), the upkeep group's with the plugin's own, and the seed queues each upkeep job.
+groups="$(php -r 'define( "ABSPATH", "/" ); require "vendor/autoload.php"; echo implode( " ", \CreativeBranding\SkateboardBuilder\Install\QueueGroups::all() );')"
+upkeep="$(php -r 'define( "ABSPATH", "/" ); require "vendor/autoload.php"; echo implode( " ", \CreativeBranding\SkateboardBuilder\Port\Upkeep::jobs() );')"
+check "upgrade.sh's queue groups are QueueGroups::all() ($groups) (ALL-H-1)" "[ \"\$(sed -n 's/^groups=(\\(.*\\))\$/\\1/p' tools/upgrade.sh)\" = '$groups' ]"
+check "and its job runs and failed-job checks read each group, not the plugin's alone (ALL-H-1)" "! grep -q 'action list --group=\"\\?\\(\\\$slug\\|creative-skateboard-builder\\)\"\\? ' tools/upgrade.sh && ! grep -q 'action-scheduler run --group=creative-skateboard-builder ' tools/upgrade.sh"
+check "the seed queues each upkeep job ($upkeep), read from Upkeep::jobs(), in its group (ALL-H-1)" "grep -qF 'SkateboardBuilder\\Port\\Upkeep::jobs()' tools/upgrade/seed.php && grep -qF '\$upkeep::GROUP' tools/upgrade/seed.php"
+
+# The 1.9.0 audit's ALL-H-4 (D-2321): the SBOM tools are fetched at run time, after the zip is built and before it is
+# hashed and published; release-dry-run.sh stops if the zip changed while they ran.
+rd="$work/rd"
+mkdir -p "$rd/tools" "$rd/tmp"
+cp tools/release-dry-run.sh "$rd/tools/"
+printf '#!/usr/bin/env bash\necho built > tmp/creative-skateboard-builder-1.0.0.zip\necho tmp/creative-skateboard-builder-1.0.0.zip\n' > "$rd/tools/build-zip.sh"
+printf '#!/usr/bin/env bash\n[ -z "${RD_TAMPER:-}" ] || echo changed >> tmp/creative-skateboard-builder-1.0.0.zip\n' > "$rd/tools/sbom.sh"
+printf '<?php\nfwrite( STDERR, "manifest reached\\n" );\nexit( 1 );\n' > "$rd/tools/release-manifest.php"
+set +e
+( cd "$rd" && RD_TAMPER=1 bash tools/release-dry-run.sh ) > "$work/rd.out" 2>&1
+# shellcheck disable=SC2034 # read by check's eval.
+code=$?
+set -e
+check "the release dry run stops when the zip changed while the SBOM tools ran (ALL-H-4)" "[ \"\$code\" != 0 ] && grep -q 'changed while the SBOMs were made' '$work/rd.out' && ! grep -q 'manifest reached' '$work/rd.out'"
+( cd "$rd" && bash tools/release-dry-run.sh ) > "$work/rd.out" 2>&1 || true
+check "and goes on to the manifest when it did not (ALL-H-4)" "grep -q 'manifest reached' '$work/rd.out'"
 
 # B8 and S6: visual.sh, run on its own, builds before anything else; verify.sh says it has built, straight after its build.
 vs="$work/vs"
@@ -286,7 +394,7 @@ chmod +x "$fs/bin/"*
 		&& git config commit.gpgsign false && git add -A && git commit -qm base && git worktree add -q --detach ../two HEAD~0 \
 		&& echo more > more.txt && git add more.txt && git commit -qm more
 )
-full_set() { ( cd "$fs/main" && PATH="$fs/bin:$PATH" TMPDIR="$fs" bash tools/full-set.sh "$@" ) > "$fs/out" 2>&1; }
+full_set() { ( cd "$fs/main" && PATH="$fs/bin:$PATH" TMPDIR="$fs" CBUILD_LOCK_DIR="$fs" bash tools/full-set.sh "$@" ) > "$fs/out" 2>&1; }
 # shellcheck disable=SC2034 # read by check's eval.
 fs_plan='  lane 1 ('"$fs"'/main): npx playwright test --project=webkit-desktop --project=webkit-phone --project=webkit-tablet && npx playwright test --project=chromium-tablet --project=no-js --project=fr-ca --project=rtl && npm run upgrade'
 check "full-set.sh's plan gives the items to the lanes in turn, the visual run and the update last in theirs (G1)" \

@@ -127,6 +127,9 @@ parameters:
         -
             function: 'readfile()'
             message: 'takes a URL as readily as a path; the one outbound request is the update manifest'
+            # The graphics' folder streams its own file, by a name it checked is in the folder (D-2235).
+            allowIn:
+                - src/Adapter/GraphicFolder.php
         -
             function: 'file()'
             message: 'takes a URL as readily as a path; the one outbound request is the update manifest'
@@ -247,8 +250,30 @@ parameters:
                 - src/Adapter/PostGraphics.php
                 - src/Adapter/PostGraphicHolds.php
         -
-            function: 'update_post_meta()'
+            function:
+                - 'update_post_meta()'
+                - 'add_post_meta()'
+                - 'delete_post_meta()'
+                - 'get_post_custom()'
+                - 'get_post_custom_keys()'
+                - 'get_post_custom_values()'
             message: 'products and orders only through WooCommerce CRUD'
+        # The same writes and reads by the meta type's name (the 1.9.0 audit's ALL-H4-7, D-2439); a user's or a term's
+        # stay open, as ErasedTimes clears a user meta key.
+        -
+            function:
+                - 'get_metadata()'
+                - 'get_metadata_raw()'
+                - 'update_metadata()'
+                - 'add_metadata()'
+                - 'delete_metadata()'
+                - 'metadata_exists()'
+            message: 'products and orders only through WooCommerce CRUD'
+            allowExceptCaseInsensitiveParams:
+                -
+                    position: 1
+                    name: 'meta_type'
+                    value: 'post'
         -
             function: 'wp_schedule_event()'
             message: 'background work through Action Scheduler'

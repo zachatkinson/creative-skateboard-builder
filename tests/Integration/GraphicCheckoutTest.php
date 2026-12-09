@@ -127,17 +127,20 @@ final class GraphicCheckoutTest extends CartTestCase {
 		}
 	}
 
-	public function test_a_graphic_too_soft_to_print_or_on_a_deck_that_takes_none_is_refused(): void {
+	// A build sent with another deck, one that takes no graphic, holds none, as the editor shows none on it (1.9.0's
+	// D-2221): it goes to the cart as any build does, and its deck's line carries no graphic (D-2501).
+	public function test_a_graphic_too_soft_to_print_is_refused_and_a_deck_that_takes_none_goes_without_it(): void {
 		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::SOFT, Frame::Fill );
 		$soft = $this->store( $this->body( array( 'proof' => true, 'rights' => true ) ) );
 		self::assertSame( 'cbuild_graphic_too_soft', $soft->get_data()['code'] ?? null );
+		self::assertSame( array(), self::builds() );
 		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
 		$plain = $this->deck( '8.5000' );
-		$body  = $this->body( array( 'proof' => true, 'rights' => true ) );
+		$body  = $this->body( array() );
 		$body['cbuild']['picks']['deck'] = $plain;
 		$other = $this->store( $body );
-		self::assertSame( 'cbuild_graphic_not_on_deck', $other->get_data()['code'] ?? null );
-		self::assertSame( array(), self::builds() );
+		self::assertSame( 201, $other->get_status(), (string) wp_json_encode( $other->get_data() ) );
+		self::assertArrayNotHasKey( GraphicLineKeys::CART, $this->deckLine() );
 	}
 
 	public function test_the_form_without_the_script_is_refused_in_a_notice_and_added_once_ticked(): void {

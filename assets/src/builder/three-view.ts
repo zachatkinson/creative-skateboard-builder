@@ -12,7 +12,7 @@ import {
 } from './picture';
 import { root } from './root';
 import type { State } from './shape';
-import { arChanged, real, unreal } from './ar-view';
+import { arChanged, arDrawn, real, unreal } from './ar-view';
 import { state as stored } from './store-state';
 import { fail } from './failure';
 import { tell } from './tell';
@@ -50,6 +50,25 @@ export function flatten( state: State ): void {
 export type Fall = 'load' | 'webgl' | 'lost' | 'error';
 
 /**
+ * Why the view last fell back to the board, or null while it hasn't since it last opened; `restored` once the browser
+ * gives back the context it lost, a lost canvas drawing nothing till then.
+ */
+let fallen: Fall | 'restored' | null = null;
+
+/**
+ * Whether a view that fell back may open again where the board opens in 3D (#269, D-2178): one that stopped on an
+ * error, which the next view may not meet, or on a lost context the browser has since given back. A browser with no WebGL 2 can't draw it, and one whose
+ * script didn't load keeps that failure, so the board stays.
+ *
+ * @param state The store's state.
+ */
+function again( state: State ): boolean {
+	return (
+		state.three.failed && ( 'error' === fallen || 'restored' === fallen )
+	);
+}
+
+/**
  * The 3D view could not be shown, or stopped: the board comes back, the message shows under it, and the status
  * region says it once, in the server's words. The reason goes to the console and in `cbuild:3d-failed`, for a shop's
  * analytics (F8, D-481). Focus that was in the view, which is now hidden, goes to View in 3D on the next frame, not to
@@ -60,6 +79,22 @@ export type Fall = 'load' | 'webgl' | 'lost' | 'error';
  * @param why    What failed, for the console.
  */
 function fell( state: State, reason: Fall, why: unknown ): void {
+	fallen = reason;
+	if ( 'lost' === reason ) {
+		// The stage asked the browser to give the context back; once it does, the view opens again where the board
+		// opens in 3D, with no pick to wait for (#269, D-2178).
+		// Stryker disable next-line OptionalChaining: a view falls back only once it has opened on this canvas, under the store's root, so neither is missing here.
+		root?.querySelector( '.cbuild-3d__canvas' )?.addEventListener(
+			'webglcontextrestored',
+			() => {
+				fallen = 'restored';
+				if ( solid( state ) && null !== scened( state.view ) ) {
+					soon( state );
+				}
+			},
+			{ once: true }
+		);
+	}
 	fail( state, {
 		inside: '.cbuild-3d__stage',
 		fall: () => {
@@ -92,8 +127,10 @@ export function solid( state: State ): boolean {
 
 /**
  * Open the 3D view once the page is idle, where the board opens in 3D (D-690): after the page's first paint and its
- * script's own work, and within two seconds. It opens only while the view has a scene and is neither open, on its way
- * nor fallen back to the board, which stays where the view can't be shown.
+ * script's own work, and within two seconds. It opens only while the view has a scene and is neither open nor on its
+ * way. A view that fell back opens again on the next view only where it stopped on an error or a lost context; where
+ * the browser can't draw it, the board stays (#269, D-2178). The next view, not the fall itself, asks: a view that
+ * fails each time it opens does so once a shopper's change, never in a loop.
  *
  * @param state The store's state.
  */
@@ -101,7 +138,8 @@ export function soon( state: State ): void {
 	const go = (): void => {
 		if (
 			null !== scened( state.view ) &&
-			! ( state.three.open || state.three.loading || state.three.failed )
+			! ( state.three.open || state.three.loading ) &&
+			( ! state.three.failed || again( state ) )
 		) {
 			void rise( state, false );
 		}
@@ -129,6 +167,7 @@ export async function rise( state: State, asked = true ): Promise< void > {
 	const ticket = ++opening;
 	state.three.loading = true;
 	state.three.failed = false;
+	fallen = null;
 	let chunk: typeof import( './three/index' );
 	try {
 		chunk = await import(
@@ -199,6 +238,7 @@ function drawn(
 			scened( state.view ),
 			true === state.view.picture?.turned
 		);
+		arDrawn( state.view );
 	} catch ( error ) {
 		fell( state, 'error', error );
 		return false;
@@ -214,4 +254,5 @@ export function resetThree(): void {
 	flatten( stored );
 	tricks = {};
 	opening = 0;
+	fallen = null;
 }

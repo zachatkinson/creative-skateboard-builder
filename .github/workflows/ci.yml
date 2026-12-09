@@ -284,7 +284,7 @@ jobs:
       # waits on it but what needs this job. actionlint checks the syntax, the expressions and, with ShellCheck, every
       # run script; zizmor checks them for security at its pedantic persona, with its online audits. Each is its
       # release's binary at a pinned version and checksum (tools/workflow-lint.sh): the repository allows GitHub's own
-      # actions and three named ones, so neither tool is an action.
+      # actions and four named ones (D-545), so neither tool is an action.
       - name: actionlint and zizmor
         env:
           GH_TOKEN: ${{ github.token }}
@@ -385,9 +385,6 @@ jobs:
       - run: npm run build
       - run: npm run budget
 
-  # The ARM runner trial (approved 27 November 2026, D-569): the static and JavaScript checks again on GitHub's ARM
-  # runner, to measure it against the x64 jobs above before moving any job. It blocks nothing: it is in no required
-  # check, and its failure fails no run. It goes once the trial is decided.
   mutation:
     name: Mutation testing (Infection and StrykerJS), and the release dry run
     needs: scope
@@ -421,6 +418,13 @@ jobs:
           extensions: imagick
           tools: composer:v2
       - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+      # Node and npm's packages before anything that can fail: the dry run below runs whatever mutation testing found,
+      # and after Infection failed on #264 these were skipped, so it met no wp-scripts (CI run 48201528527, D-2465).
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
       # The same two configurations and floors either way (98 % outside the domain, 100 % inside it); a pull request
       # applies them to its changed lines, and passes when it changed none they mutate. Main runs everything.
       # A manual run takes the branch's changes against main, as a pull request into main would (D-1082).
@@ -437,11 +441,6 @@ jobs:
           else
             composer infection
           fi
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
       # The same floor either way (98 %); a pull request applies it to the TypeScript lines it changes, and passes when
       # it changed none (D-1081). Main runs everything.
       - name: StrykerJS (a pull request's changed lines; everything on main)
@@ -784,10 +783,13 @@ jobs:
       - uses: ./.github/actions/playwright
         with:
           engines: ${{ matrix.engines }}
+      # A shared runner's speed moves from run to run, so the Quality bar's 100 ms pick is scaled by how much slower than
+      # the Mac the runner's browser does a fixed piece of work, at most 1.5 times; locally it holds as it is (D-2489).
       - name: The shard's spec files
         env:
           PROJECT: ${{ matrix.project }}
           SHARD: ${{ matrix.shard }}
+          CBUILD_BENCHMARK_SHARED: '1'
         run: |
           mkdir -p tmp/e2e-unit
           mapfile -t filters < <(node tools/e2e-shards.mjs filters "$PROJECT" "$SHARD")

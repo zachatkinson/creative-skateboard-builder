@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Service;
 
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
-use CreativeBranding\SkateboardBuilder\Domain\Guide\Budget;
+use CreativeBranding\SkateboardBuilder\Domain\Guide\BudgetCover;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\ReadyBuilds;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Span;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Tier;
@@ -52,9 +52,10 @@ final readonly class GuidedBuilds {
 		/**
 		 * The kits, which this release no longer reads: the decimals come from `$money` (C-64, D-1131).
 		 *
-		 * @api 1.6.0's GuidedStart builds guided builds with three arguments, the kits first
-		 *      (`src/Front/GuidedStart.php:106` at v1.6.0), and in the update's request its code may still run on this
-		 *      class (D-208, D-1450, D-1343).
+		 * @api The previous release's GuidedStart builds guided builds with the kits' place first, as null
+		 *      (`src/Front/GuidedStart.php:106` at v1.8.0, as 1.9.0's does), and in the update's request its code may
+		 *      still run on this class (D-208, D-1450, D-1343); 1.6.0's passed the kits there. It goes in the release
+		 *      after the first whose GuidedStart passes it no longer.
 		 */
 		public ?Kits $kits,
 		private PartCards $cards,
@@ -128,12 +129,8 @@ final readonly class GuidedBuilds {
 			}
 			$made[] = array( $build->tier, $picks );
 		}
-		// The budget is a whole amount; the totals are in the currency's smallest units.
-		for ( $place = 0; null !== $budget && $place < $decimals; $place++ ) {
-			$budget *= 10;
-		}
-		$kept  = Budget::covers( $totals, $budget );
-		$over  = null !== $budget && array() !== $kept && $totals[ $kept[0] ] > $budget;
+		// The budget is a whole amount; the totals are in the currency's smallest units (COH-A12, D-2336).
+		[ 'budget' => $budget, 'kept' => $kept, 'over' => $over ] = BudgetCover::of( $totals, $budget, $decimals );
 		$decks = array();
 		foreach ( $kept as $at ) {
 			$decks[] = $made[ $at ][1][ SlotKey::DECK ] ?? 0;
@@ -148,7 +145,7 @@ final readonly class GuidedBuilds {
 				'picks'  => $picks,
 				'total'  => $this->money->text( $totals[ $at ], $decimals ),
 				'amount' => $totals[ $at ],
-				'over'   => $over ? $this->money->text( $totals[ $at ] - $budget, $decimals ) : '',
+				'over'   => $over && null !== $budget ? $this->money->text( $totals[ $at ] - $budget, $decimals ) : '',
 				// A tile shows its picture whole (D-461): a photo in the shop's single-product size, never cropped, not its
 				// thumbnail, which WooCommerce crops square; a layer image as the card has it, never cropped either.
 				'image'  => $cards[ $deck ]['large'] ?? $cards[ $deck ]['image'] ?? null,

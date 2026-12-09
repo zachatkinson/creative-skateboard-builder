@@ -28,7 +28,8 @@ final class SceneContractTest extends TestCase {
 		$scene  = SceneContract::of( new SceneShape( array( SpecKey::WheelWidth ), $deck, $trucks, $wheels, null, $bolts, 606, 501 ) );
 		self::assertSame( array( 'assumed', 'deck', 'trucks', 'wheels', 'risers', 'bolts', 'grip', 'bearings' ), array_keys( $scene ) );
 		self::assertSame( array( 'wheel_width' ), $scene['assumed'] );
-		self::assertSame( $deck + array( 'texture' => array( 'top' => null, 'bottom' => null ) ), $scene['deck'] );
+		// From 1.9.0 the shopper's graphic, none until SceneView's caller puts it on (D-2162).
+		self::assertSame( $deck + array( 'texture' => array( 'top' => null, 'bottom' => null ), 'art' => null ), $scene['deck'] );
 		// L3-3 (D-1953): the hanger's colour and finish, the baseplate's colour, the bolts' and the bearings', empty;
 		// from D-2011 the bushings' too.
 		self::assertSame( array( 'part' => 144, 'axle' => 209550, 'baseplate' => array( 'length' => 76200, 'width' => 63500, 'color' => null ), 'color' => null, 'finish' => null, 'bushings' => array( 'color' => null ) ), $scene['trucks'] );

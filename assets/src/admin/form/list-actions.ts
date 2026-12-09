@@ -2,6 +2,7 @@
  * Gives each row of a list the actions its menu or its arrows hold: Edit, Move up, Move down, Remove (D-608, D-801,
  * D-1063).
  */
+import { filled } from './filled';
 import { createElement } from '@wordpress/element';
 import type {
 	FieldDescription,
@@ -63,8 +64,8 @@ function arrow( which: 'arrow-up' | 'arrow-down' ) {
 
 /**
  * The words that name a move: an edited list's sit in a menu its row already names (D-801), and a fixed set's arrows
- * stand one pair a row, so each names its row, "Move up Wheels", as the Slots' arrows do. Split and joined, so a "$"
- * in a row is kept (S9-7).
+ * stand one pair a row, so each names its row, "Move up Wheels", as the Slots' arrows do. Filled as every caller
+ * fills the server's words, so a "$" in a row is kept (S9-7, D-2359).
  *
  * @param list    The list.
  * @param plain   The words alone.
@@ -73,15 +74,41 @@ function arrow( which: 'arrow-up' | 'arrow-down' ) {
 function named( list: ListDescription, plain: string, withRow: string ) {
 	return list.fixed
 		? ( [ item ]: Item[] ) =>
-				withRow
-					.split( '%s' )
-					.join(
-						cell(
-							item as Item,
-							list.columns[ 0 ] as FieldDescription
-						)
-					)
+				filled(
+					withRow,
+					cell( item as Item, list.columns[ 0 ] as FieldDescription )
+				)
 		: plain;
+}
+
+/**
+ * Where a move takes a fixed set's row to either end, the arrow pressed is drawn no more, and focus fell to the page's
+ * body (WCAG 2.4.3; ALL-F2-2, D-2416). Two frames on, once DataViews has drawn the row in its place, focus goes to the
+ * row's other arrow, as long as nothing else has taken it. An edited list's moves are in a menu, which gives focus back
+ * to its own button.
+ *
+ * @param other The other arrow's name.
+ */
+function onToOther( other: string ): void {
+	const group =
+		// Stryker disable next-line OptionalChaining: a document's active element is null only where it has no body, and this is the body's own document.
+		document.body.ownerDocument.activeElement?.closest(
+			'.cbuild-form__list'
+		);
+	if ( ! group ) {
+		return;
+	}
+	requestAnimationFrame( () =>
+		requestAnimationFrame( () => {
+			if ( group.contains( group.ownerDocument.activeElement ) ) {
+				return;
+			}
+			Array.from( group.querySelectorAll< HTMLElement >( 'button' ) )
+				// By its words: DataViews draws a row's own action as a compact button with its label as its text.
+				.find( ( button ) => other === button.textContent )
+				?.focus();
+		} )
+	);
 }
 
 /**
@@ -102,23 +129,36 @@ function moves( list: ListDescription, words: KitWords, acts: Acts ) {
 		: // Stryker disable next-line ArrowFunction: spreading undefined into an action adds nothing, as spreading an empty object does.
 			() => ( {} );
 	const { at, move } = acts;
+	const up = named( list, words.moveUp, words.moveUpNamed );
+	const down = named( list, words.moveDown, words.moveDownNamed );
+	// The row's place after the move; a fixed set's row at either end, focus on to its other arrow.
+	const moving = ( item: Item, by: -1 | 1 ) => {
+		const from = at( item );
+		move( from, by );
+		const place = from + by;
+		if ( list.fixed && ( 0 === place || acts.count - 1 === place ) ) {
+			const other = ( -1 === by ? down : up ) as (
+				items: Item[]
+			) => string;
+			onToOther( other( [ item ] ) );
+		}
+	};
 	return list.ordered
 		? [
 				{
 					id: 'move-up',
 					...inline( 'arrow-up' ),
-					label: named( list, words.moveUp, words.moveUpNamed ),
+					label: up,
 					isEligible: ( item: Item ) => at( item ) > 0,
 					callback: ( [ item ]: Item[] ) =>
-						move( at( item as Item ), -1 ),
+						moving( item as Item, -1 ),
 				},
 				{
 					id: 'move-down',
 					...inline( 'arrow-down' ),
-					label: named( list, words.moveDown, words.moveDownNamed ),
+					label: down,
 					isEligible: ( item: Item ) => at( item ) < acts.count - 1,
-					callback: ( [ item ]: Item[] ) =>
-						move( at( item as Item ), 1 ),
+					callback: ( [ item ]: Item[] ) => moving( item as Item, 1 ),
 				},
 			]
 		: [];

@@ -11,6 +11,7 @@ import {
 	SRGBColorSpace,
 	type Texture,
 } from 'three';
+import type { Laid } from './needs';
 
 /**
  * What a part asks for its textures: the texture at an address, handed to `use` once its image has arrived, or null
@@ -21,7 +22,8 @@ export interface Textures {
 	load: (
 		url: string | null | undefined,
 		use: ( texture: Texture ) => void,
-		under: string
+		under: string,
+		laid?: Laid
 	) => Texture | null;
 }
 
@@ -163,12 +165,14 @@ export function material(
  * @param url       The texture's address, or none.
  * @param colour    The part's colour.
  * @param roughness How rough the surface is.
+ * @param laid      Where the image lies on the part, the shopper's graphic on the deck's underside (D-2162).
  */
 export function textured(
 	textures: Textures,
 	url: string | null | undefined,
 	colour: string,
-	roughness: number
+	roughness: number,
+	laid?: Laid
 ): MeshStandardMaterial {
 	const made = material( null, colour, roughness );
 	made.userData.texture = textures.load(
@@ -178,7 +182,9 @@ export function textured(
 			made.color.set( '#ffffff' );
 			made.needsUpdate = true;
 		},
-		colour
+		colour,
+		// Only the deck's underside has a place for its image: every other texture is asked for as before.
+		...( laid ? [ laid ] : [] )
 	);
 	return made;
 }

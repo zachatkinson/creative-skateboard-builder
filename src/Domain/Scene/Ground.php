@@ -21,7 +21,8 @@ use function min;
 final class Ground {
 
 	/**
-	 * Which of a grid's samples are the ground: under a tenth opaque, or white within 12 of grey. The whole grid is read
+	 * Which of a grid's samples are the ground: under a tenth opaque, or white within 12 of grey; on a cut-out, the
+	 * clear samples alone, so a pale part on nothing is not taken for its ground (#266, D-2195). The whole grid is read
 	 * in one call, not a call a sample: Xdebug's path coverage keeps a record of each call's branches for the whole run,
 	 * and looks every branch up in it, so a call a sample made the coverage run's time grow with the square of the
 	 * samples read (D-2013).
@@ -30,14 +31,16 @@ final class Ground {
 	 *
 	 * @param list<list<array{int, int, int, int}>> $grid The samples, row by row, each red, green, blue and opacity from 0
 	 *                                                    to 255.
+	 * @param bool                                  $cut  Whether the photo is a cut-out: from 1.9.0, its clear samples
+	 *                                                    alone are its ground.
 	 * @return list<list<bool>> Whether each sample is the ground, row by row.
 	 */
-	public static function of( array $grid ): array {
+	public static function of( array $grid, bool $cut = false ): array {
 		$ground = array();
 		foreach ( $grid as $row ) {
 			$is = array();
 			foreach ( $row as [ $red, $green, $blue, $alpha ] ) {
-				$is[] = $alpha < 26 || ( min( $red, $green, $blue ) >= 232 && max( $red, $green, $blue ) - min( $red, $green, $blue ) <= 12 );
+				$is[] = $alpha < PhotoThresholds::CLEAR || ( ! $cut && min( $red, $green, $blue ) >= 232 && max( $red, $green, $blue ) - min( $red, $green, $blue ) <= 12 );
 			}
 			$ground[] = $is;
 		}

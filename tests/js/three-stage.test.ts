@@ -1348,6 +1348,53 @@ describe( 'stage', () => {
 		expect( given ).toHaveBeenCalledTimes( 1 );
 	} );
 
+	it( 'asks for the deck underside’s graphic where it lies, and every other texture as before (D-2162)', () => {
+		const texture = vi.fn( () => new Texture() );
+		const { shown } = open( { texture } );
+		const placed = scene();
+		placed.deck.texture = { top: '/top.png', bottom: '/graphic.png' };
+		placed.deck.art = { x: 1, y: 2, width: 3, height: 4, turn: 5 };
+		shown.show( placed, false );
+		frame();
+		const asked = texture.mock.calls as unknown[][];
+		const top = asked.find( ( call ) => '/top.png' === call[ 0 ] );
+		const bottom = asked.find( ( call ) => '/graphic.png' === call[ 0 ] );
+		expect( top ).toHaveLength( 4 );
+		expect( bottom?.[ 4 ] ).toEqual( {
+			x: 1,
+			y: 2,
+			width: 3,
+			height: 4,
+			turn: 5,
+			across: placed.deck.width,
+			along: placed.deck.length,
+		} );
+		shown.close();
+	} );
+
+	// D-2364 (D-2178's cause): a loader that has the image already, and says so before it returns, puts it on the part
+	// as one that answers later does. Read inside its own callback, the texture threw "Cannot access 'texture' before
+	// initialization", and the view fell to 2D at the grip.
+	it( 'puts a texture on its part when the loader says it arrived before it returns', () => {
+		const ready = new Texture();
+		const { shown, board, frames } = open( {
+			texture: ( _url: string, done: () => void ) => {
+				done();
+				return ready;
+			},
+		} );
+		const textured = scene();
+		textured.deck.texture = { top: null, bottom: '/ready.png' };
+		expect( () => shown.show( textured, false ) ).not.toThrow();
+		frame();
+		// Drawn: the view did not stop.
+		expect( frames() ).toBe( 1 );
+		const bottom = ( board().getObjectByName( 'deck' ) as Group )
+			.children[ 1 ] as Mesh;
+		expect( ( bottom.material as MeshStandardMaterial ).map ).toBe( ready );
+		shown.close();
+	} );
+
 	it( 'puts no texture on a part once the view has closed', () => {
 		let arrived: ( () => void ) | undefined;
 		const pending = new Texture();

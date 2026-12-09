@@ -32,6 +32,15 @@ interface GraphicFiles {
 	public function path( string $file ): ?string;
 
 	/**
+	 * Where a file of the folder is, or null where it is not there; nothing is made.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string $file The file's name.
+	 */
+	public function found( string $file ): ?string;
+
+	/**
 	 * The file's size in bytes, or 0 where it is not there.
 	 *
 	 * @since 1.9.0
@@ -41,20 +50,34 @@ interface GraphicFiles {
 	public function size( string $file ): int;
 
 	/**
-	 * The file's bytes, or null where it is not there.
+	 * Send the file's bytes to the answer as they are read, never held whole in memory (audit #18, D-2235). Whether it
+	 * was there to send.
 	 *
 	 * @since 1.9.0
 	 *
 	 * @param string $file The file's name.
 	 */
-	public function read( string $file ): ?string;
+	public function send( string $file ): bool;
 
 	/**
-	 * Delete a file, where it is there.
+	 * The names of the graphics' files last written before a moment, at most so many, in no order: each a token and
+	 * its type's ending, nothing else of the folder's (audit SEC-3, D-2272).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $before The moment, as a UTC timestamp.
+	 * @param int $most   How many at most.
+	 * @return list<string>
+	 */
+	public function older( int $before, int $most ): array;
+
+	/**
+	 * Delete a file, where it is there. Whether it is gone: true where it was not there, false where it is there still,
+	 * as when the host refused to delete it (audit UPD-4, D-2271).
 	 *
 	 * @since 1.9.0
 	 *
 	 * @param string $file The file's name.
 	 */
-	public function delete( string $file ): void;
+	public function delete( string $file ): bool;
 }

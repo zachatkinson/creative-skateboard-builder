@@ -24,9 +24,7 @@ let navigator: Navigator | undefined;
  */
 function foresee( state: State ): void {
 	const view = state.view;
-	const next = view.bar?.next as
-		| { ready?: boolean; onStep?: boolean; name?: string; value?: string }
-		| undefined;
+	const next = view.bar?.next;
 	const form = root?.querySelector< HTMLFormElement >( 'form.cbuild-step' );
 	if (
 		true !== next?.ready ||
@@ -66,13 +64,19 @@ export function nav( state: State ): Navigator {
 			endpoint: String( config.endpoint ),
 			page: Number( config.page ?? 0 ),
 			locale: String( config.locale ?? '' ),
+			rest: String( config.rest ?? '' ),
 			late: String( config.late ?? '' ),
 			fetch: ( input, init ) => window.fetch( input, init ),
-			show: ( view, history, guided ) =>
+			show: ( view, history, guided, picked ) =>
 				show(
 					state,
 					config,
-					{ shown: view as Shown, history, guided },
+					{
+						shown: view as Shown,
+						history,
+						guided,
+						picked,
+					},
 					// A move that narrowed the shelf asks nothing ahead.
 					narrowing ? null : () => foresee( state )
 				),

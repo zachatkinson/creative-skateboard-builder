@@ -13,8 +13,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Scene\SceneShape;
 
 use function array_column;
 use function array_map;
-use function intdiv;
-use function max;
 
 /**
  * The chosen deck's own sizes, as the 3D view measures them (`Scene`), in whole micrometres: its width and length, and
@@ -53,25 +51,20 @@ final readonly class DeckSize {
 	public function __construct( public int $width, public int $length, public array $holes ) {}
 
 	/**
-	 * The deck of a 3D scene. Its holes are measured from the trucks' midpoint, toward the nose; the nose's tip is its
-	 * own length past the outermost hole on its side, as the 3D view draws it (`ends()`), and the middle is half the
-	 * length behind it.
+	 * The deck of a 3D scene. Its holes are measured from the trucks' midpoint, toward the nose; the scene gives the
+	 * middle of its length on the same line, which the 3D view draws its ends from too (`ends()`; COH-13, D-2295).
 	 *
 	 * @since 1.9.0
 	 *
-	 * @param array{width: int, length: int, nose: int, holes: array{points: list<array{int, int}>}} $deck The scene's
+	 * @param array{width: int, length: int, middle: int, holes: array{points: list<array{int, int}>}} $deck The scene's
 	 *        deck, or the part of it read here.
 	 */
 	public static function ofScene( array $deck ): self {
-		$points = $deck['holes']['points'];
-		if ( array() === $points ) {
-			return new self( $deck['width'], $deck['length'], array() );
-		}
-		$middle = max( array_column( $points, 0 ) ) + $deck['nose'] - intdiv( $deck['length'], 2 );
+		$middle = $deck['middle'];
 		return new self(
 			$deck['width'],
 			$deck['length'],
-			array_map( static fn( array $point ): array => array( $point[1], $middle - $point[0] ), $points )
+			array_map( static fn( array $point ): array => array( $point[1], $middle - $point[0] ), $deck['holes']['points'] )
 		);
 	}
 

@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
 use CreativeBranding\SkateboardBuilder\Install\Activator;
 use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
 use CreativeBranding\SkateboardBuilder\Install\Uninstaller;
+use CreativeBranding\SkateboardBuilder\Privacy\ExportTime;
 use CreativeBranding\SkateboardBuilder\Privacy\PrivacyHooks;
 use CreativeBranding\SkateboardBuilder\Service\ErasedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
@@ -73,7 +74,9 @@ final class PrivacyTest extends CartTestCase {
 		self::assertStringEndsWith( ' and Grip', $data['Parts'], 'a list in the site\'s language, in the plugin\'s own words (D-460)' );
 		self::assertStringNotContainsString( ', and ', $data['Parts'] );
 		self::assertSame( 'Yes', $data['Assembly'] );
-		self::assertMatchesRegularExpression( '/\A\d{4}-\d\d-\d\d \d\d:\d\d:\d\d UTC\z/', $data['Saved first'] );
+		// As the site writes dates and times, in its own time zone (audit, D-2231), not UTC.
+		self::assertSame( ExportTime::of( $this->service( SavedBuilds::class )->find( $this->ana, $uuid )?->created ?? new \DateTimeImmutable() ), $data['Saved first'] );
+		self::assertMatchesRegularExpression( '/\A\w+ \d{1,2}, \d{4} at \d{1,2}:\d\d [ap]m\z/', $data['Saved first'], 'the site\'s default formats' );
 		self::assertStringNotContainsString( 'Ben', (string) wp_json_encode( $export ) );
 
 		self::assertSame( array( 'data' => array(), 'done' => true ), call_user_func( $exporters['creative-skateboard-builder']['callback'], 'shopper+9@example.com', 1 ), 'an address with no account' );
@@ -266,6 +269,7 @@ final class PrivacyTest extends CartTestCase {
 		self::assertStringContainsString( 'we keep each image you upload, saved again without its metadata', $text );
 		self::assertStringContainsString( 'deleted 7 days after you upload it', $text );
 		self::assertStringContainsString( 'deleted 90 days after the order is completed', $text );
+		self::assertStringNotContainsString( 'The shop may set other periods.', $text, 'it says the shop\'s own (NEW-1, D-2278)' );
 	}
 
 	/**

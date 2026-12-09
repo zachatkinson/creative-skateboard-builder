@@ -15,10 +15,12 @@ use function is_int;
 use function is_string;
 
 /**
- * The types a shop takes, the most bytes and pixels a file may have, and how many graphics one session keeps (spec:
- * Your own graphic, Uploads (A1)). JPEG and PNG, 10 MB, 30 megapixels and five by default (D-2079). Each limit but the
- * types is a setting, and `cbuild_graphic_limits` answers last: it may narrow the types and set each limit within its
- * range, never add a type. A file is held to them before it is decoded, from its size and its header alone.
+ * The types a shop takes, the most bytes and pixels a file may have, how many graphics one shopper keeps (an account,
+ * or a visitor's session), how many one address may upload in an hour and how many no order holds the site keeps (spec:
+ * Your own graphic, Uploads (A1)). JPEG and PNG, 10 MB, 30 megapixels, five, 30 an hour and 200 by default (D-2079,
+ * D-2220). Each limit but the types is a setting, and `cbuild_graphic_limits` answers last: it may narrow the types and
+ * set each limit within its range, never add a type. A file is held to them before it is decoded, from its size and its
+ * header alone.
  *
  * @since 1.9.0
  */
@@ -32,6 +34,8 @@ final readonly class UploadLimits {
 	public const string BYTES_KEY  = 'graphic_megabytes';
 	public const string PIXELS_KEY = 'graphic_megapixels';
 	public const string COUNT_KEY  = 'graphic_count';
+	public const string HOURLY_KEY = 'graphic_hourly';
+	public const string SITE_KEY   = 'graphic_site_count';
 
 	/**
 	 * A megabyte, as WordPress's own sizes count it, and a megapixel.
@@ -55,6 +59,12 @@ final readonly class UploadLimits {
 	public const int COUNT_DEFAULT      = 5;
 	public const int COUNT_MIN          = 1;
 	public const int COUNT_MAX          = 20;
+	public const int HOURLY_DEFAULT     = 30;
+	public const int HOURLY_MIN         = 1;
+	public const int HOURLY_MAX         = 500;
+	public const int SITE_DEFAULT       = 200;
+	public const int SITE_MIN           = 10;
+	public const int SITE_MAX           = 10000;
 
 	/**
 	 * Constructor.
@@ -62,9 +72,13 @@ final readonly class UploadLimits {
 	 * @param list<GraphicType> $types  The types the shop takes.
 	 * @param int               $bytes  The most bytes a file may have.
 	 * @param int               $pixels The most pixels its header may claim.
-	 * @param int               $count  How many graphics a session keeps.
+	 * @param int               $count  How many graphics one shopper keeps: an account, or a visitor's session.
+	 * @param int               $hourly How many graphics one address may upload in an hour.
+	 * @param int               $site   How many graphics no order holds the site keeps.
+	 * @param int|null          $memory The most pixels the request's memory leaves room for, where it is fewer than
+	 *                                  `$pixels` (`inMemory()`, D-2238); null where the memory does not hold the cap.
 	 */
-	private function __construct( public array $types, public int $bytes, public int $pixels, public int $count ) {}
+	private function __construct( public array $types, public int $bytes, public int $pixels, public int $count, public int $hourly, public int $site, public ?int $memory = null ) {}
 
 	/**
 	 * From the settings.
@@ -74,12 +88,15 @@ final readonly class UploadLimits {
 	 * @param mixed $stored The settings, by key.
 	 */
 	public static function read( mixed $stored ): self {
-		$stored = is_array( $stored ) ? $stored : array();
+		// Each setting in its range or its default, by `GraphicSettings`' one table (COH-11, D-2294).
+		$values = GraphicSettings::read( $stored )->values;
 		return new self(
 			GraphicType::cases(),
-			( self::whole( $stored[ self::BYTES_KEY ] ?? null, self::MEGABYTES_MIN, self::MEGABYTES_MAX ) ?? self::MEGABYTES_DEFAULT ) * self::MEGABYTE,
-			( self::whole( $stored[ self::PIXELS_KEY ] ?? null, self::MEGAPIXELS_MIN, self::MEGAPIXELS_MAX ) ?? self::MEGAPIXELS_DEFAULT ) * self::MEGAPIXEL,
-			self::whole( $stored[ self::COUNT_KEY ] ?? null, self::COUNT_MIN, self::COUNT_MAX ) ?? self::COUNT_DEFAULT
+			$values[ self::BYTES_KEY ] * self::MEGABYTE,
+			$values[ self::PIXELS_KEY ] * self::MEGAPIXEL,
+			$values[ self::COUNT_KEY ],
+			$values[ self::HOURLY_KEY ],
+			$values[ self::SITE_KEY ]
 		);
 	}
 
@@ -116,8 +133,54 @@ final readonly class UploadLimits {
 			array() === $types ? $this->types : $types,
 			self::whole( $answer['bytes'] ?? null, 1, self::MEGABYTES_MAX * self::MEGABYTE ) ?? $this->bytes,
 			self::whole( $answer['pixels'] ?? null, 1, self::MEGAPIXELS_MAX * self::MEGAPIXEL ) ?? $this->pixels,
-			self::whole( $answer['count'] ?? null, self::COUNT_MIN, self::COUNT_MAX ) ?? $this->count
+			self::whole( $answer['count'] ?? null, self::COUNT_MIN, self::COUNT_MAX ) ?? $this->count,
+			self::whole( $answer['hourly'] ?? null, self::HOURLY_MIN, self::HOURLY_MAX ) ?? $this->hourly,
+			self::whole( $answer['site'] ?? null, self::SITE_MIN, self::SITE_MAX ) ?? $this->site,
+			$this->memory
 		);
+	}
+
+	/**
+	 * The same, with no more bytes than the host takes in one upload: a shop's setting above the host's limit would be a
+	 * promise PHP breaks before the plugin sees the file, so the words name the host's (audit #4, spec review S2,
+	 * D-2222). A host that names no limit (0 or less) leaves the setting.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $host The most bytes the host takes in one upload: WordPress's `wp_max_upload_size()`.
+	 */
+	public function within( int $host ): self {
+		return $host > 0 && $host < $this->bytes ? new self( $this->types, $host, $this->pixels, $this->count, $this->hourly, $this->site, $this->memory ) : $this;
+	}
+
+	/**
+	 * The same, with no more pixels than the request's memory leaves room for, where that is fewer than the setting's:
+	 * GD's, from `GdMemory::pixels()` (D-2238). Null, as under Imagick or with no memory limit, leaves the setting.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int|null $room The most pixels the memory takes, or null.
+	 */
+	public function inMemory( ?int $room ): self {
+		return null !== $room && $room < $this->pixels ? new self( $this->types, $this->bytes, $this->pixels, $this->count, $this->hourly, $this->site, $room ) : $this;
+	}
+
+	/**
+	 * The most pixels an image may have here: the setting's, or fewer where the memory holds it (D-2238).
+	 *
+	 * @since 1.9.0
+	 */
+	public function most(): int {
+		return $this->memory ?? $this->pixels;
+	}
+
+	/**
+	 * Whether the memory holds the pixels below a megapixel, too few to name as the shop's size (D-2240).
+	 *
+	 * @since 1.9.0
+	 */
+	public function starved(): bool {
+		return null !== $this->memory && $this->memory < GdMemory::FLOOR;
 	}
 
 	/**
@@ -125,7 +188,7 @@ final readonly class UploadLimits {
 	 *
 	 * @since 1.9.0
 	 *
-	 * @return array{types: list<string>, bytes: int, pixels: int, count: int}
+	 * @return array{types: list<string>, bytes: int, pixels: int, count: int, hourly: int, site: int}
 	 */
 	public function toArray(): array {
 		$types = array();
@@ -137,7 +200,32 @@ final readonly class UploadLimits {
 			'bytes'  => $this->bytes,
 			'pixels' => $this->pixels,
 			'count'  => $this->count,
+			'hourly' => $this->hourly,
+			'site'   => $this->site,
 		);
+	}
+
+	/**
+	 * Whether the site keeps as many graphics no order holds as it may, so a new one that replaces none is refused.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $unordered How many graphics no order holds the site keeps now.
+	 */
+	public function siteFull( int $unordered ): bool {
+		return $unordered >= $this->site;
+	}
+
+	/**
+	 * Whether the site keeps more graphics no order holds than it may, counted with a new one already recorded, so the
+	 * new one is taken back out (SEC-4, D-2298).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $unordered How many graphics no order holds the site keeps, the new one among them.
+	 */
+	public function pastSite( int $unordered ): bool {
+		return $unordered > $this->site;
 	}
 
 	/**
@@ -182,6 +270,9 @@ final readonly class UploadLimits {
 		}
 		if ( $header->width * $header->height > $this->pixels ) {
 			return UploadRefusal::Pixels;
+		}
+		if ( $header->width * $header->height > $this->most() ) {
+			return $this->starved() ? UploadRefusal::MemoryShort : UploadRefusal::Memory;
 		}
 		return $type;
 	}

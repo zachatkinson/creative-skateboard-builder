@@ -23,8 +23,9 @@ final class GraphicRefused extends RuntimeException {
 	 * Constructor.
 	 *
 	 * @param UploadRefusal $reason Why.
+	 * @param int           $wait   The seconds to wait before trying again, or 0 where waiting won't help.
 	 */
-	private function __construct( public readonly UploadRefusal $reason ) {
+	private function __construct( public readonly UploadRefusal $reason, public readonly int $wait ) {
 		parent::__construct( $reason->value );
 	}
 
@@ -34,8 +35,9 @@ final class GraphicRefused extends RuntimeException {
 	 * @since 1.9.0
 	 *
 	 * @param UploadRefusal $reason Why.
+	 * @param int           $wait   The seconds to wait before trying again, or 0 where waiting won't help.
 	 */
-	public static function because( UploadRefusal $reason ): self {
-		return new self( $reason );
+	public static function because( UploadRefusal $reason, int $wait = 0 ): self {
+		return new self( $reason, $wait );
 	}
 }

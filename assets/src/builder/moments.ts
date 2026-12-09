@@ -16,10 +16,8 @@ import { board, root } from './root';
  * @param view The view.
  */
 function railPlace( view: Shown ): number {
-	const rail = ( view as { progress?: Array< { current?: boolean } > } )
-		.progress;
 	// Stryker disable next-line ArrayDeclaration: a word is no step, so a list of one finds none, as an empty one.
-	return ( rail ?? [] ).findIndex( ( step ) => true === step.current );
+	return ( view.progress ?? [] ).findIndex( ( step ) => step.current );
 }
 
 /**
@@ -114,8 +112,8 @@ export function priced( state: State, before: Shown, after: Shown ): void {
 		);
 	}
 	const estimate = root?.querySelector( '.cbuild-bar__estimate' );
-	const was = ( before.bar as { estimate?: string } | undefined )?.estimate;
-	const now = ( after.bar as { estimate?: string } | undefined )?.estimate;
+	const was = before.bar?.estimate;
+	const now = after.bar?.estimate;
 	if ( estimate && was !== now ) {
 		play(
 			estimate,
