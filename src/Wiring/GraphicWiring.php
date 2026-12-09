@@ -55,6 +55,7 @@ final class GraphicWiring {
 			Port\GraphicReviews::class => Adapter\WooGraphicReviews::class,
 			Port\PrintImages::class    => Adapter\WpPrintImages::class,
 			Port\GraphicsUsed::class   => Adapter\WooGraphicsUsed::class,
+			Port\GraphicsCarted::class => Adapter\WooGraphicsCarted::class,
 		);
 	}
 

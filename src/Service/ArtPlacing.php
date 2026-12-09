@@ -48,6 +48,13 @@ final class ArtPlacing {
 	private ?PrintTerms $printing = null;
 
 	/**
+	 * From 1.10.0, what deletes a graphic Remove graphic takes off where nothing else holds it, or none (#300).
+	 *
+	 * @var RemovedGraphics|null
+	 */
+	private ?RemovedGraphics $removed = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 1.9.0
@@ -240,14 +247,33 @@ final class ArtPlacing {
 	}
 
 	/**
-	 * Take the graphic off a kit's deck. The graphic stays uploaded.
+	 * The same placing, Remove graphic deleting an upload nothing else holds (#300, D-2737). Only this release's
+	 * container calls it (D-208).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param RemovedGraphics $removed Deletes the graphic taken off.
+	 */
+	public function withRemoved( RemovedGraphics $removed ): self {
+		$placing          = clone $this;
+		$placing->removed = $removed;
+		return $placing;
+	}
+
+	/**
+	 * Take the graphic off a kit's deck. From 1.10.0 it is deleted too where no saved build, line of the cart or order
+	 * holds it (#300, D-2737); a placing an earlier container builds keeps it uploaded, as 1.9.0 did.
 	 *
 	 * @since 1.9.0
 	 *
 	 * @param int $kit The kit product's ID.
 	 */
 	public function remove( int $kit ): void {
+		$token = $this->placed->of( $kit )['token'] ?? '';
 		$this->placed->forget( $kit );
+		if ( '' !== $token ) {
+			$this->removed?->letGo( $token );
+		}
 	}
 
 	/**

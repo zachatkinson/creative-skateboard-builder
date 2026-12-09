@@ -29,6 +29,7 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicPage;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\GraphicsUsed;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use CreativeBranding\SkateboardBuilder\Port\GraphicsCarted;
 use CreativeBranding\SkateboardBuilder\Port\UnreadGraphic;
 use DateTimeImmutable;
 
@@ -36,7 +37,7 @@ use DateTimeImmutable;
  * Every graphic port in one object, so a test reads one state: the records by token, the files by name, the header
  * and the saved size the image editor answers, who is asking, the orders' completion and the settings.
  */
-final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicPrints, GraphicImages, GraphicOwners, GraphicOrders, GraphicOrderEnds, GraphicTerms, GraphicDecks, GraphicsUsed {
+final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicPrints, GraphicImages, GraphicOwners, GraphicOrders, GraphicOrderEnds, GraphicTerms, GraphicDecks, GraphicsUsed, GraphicsCarted {
 
 	/**
 	 * Whether a deck takes a graphic or one is stored (D-2770).
@@ -50,6 +51,22 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicPrint
 	 */
 	public function inUse(): bool {
 		return $this->used;
+	}
+
+	/**
+	 * The tokens a line of the cart carries (#300).
+	 *
+	 * @var list<string>
+	 */
+	public array $carted = array();
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param string $token The graphic's token.
+	 */
+	public function carts( string $token ): bool {
+		return in_array( $token, $this->carted, true );
 	}
 
 	/**

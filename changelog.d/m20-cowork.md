@@ -16,3 +16,4 @@
 - Without the script, at every width where the builder's bar sticks under the step, a desktop's too, a control reached by Tab is brought up clear of the bar, as on a phone: the editor's file field and Upload among them (#298, WCAG 2.4.11).
 - The editor of a shopper's own graphic, about 8 KB, is drawn into the builder's page only for a kit whose Your own graphic switch is on (#304).
 - Once a deck that takes a shopper's graphic is picked, its card links to the upload under the list, "Upload your graphic", which moves focus to the file field, and the status says where the upload is (#295, D-2736).
+- Remove graphic deletes the shopper's upload where no build they saved, line of their cart or order holds it, in place of keeping it for 7 days (#300, D-2737).

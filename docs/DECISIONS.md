@@ -1541,6 +1541,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2734 · Where no editor saves any type the shop takes, the editor offers no upload and says the deck keeps its own graphic (amends D-2731) · 2026-12-09](#d-2734--where-no-editor-saves-any-type-the-shop-takes-the-editor-offers-no-upload-and-says-the-deck-keeps-its-own-graphic-amends-d-2731--2026-12-09)
 - [D-2735 · The sRGB profile's path is a constructor's, not a filter (#294) · 2026-12-09](#d-2735--the-srgb-profiles-path-is-a-constructors-not-a-filter-294--2026-12-09)
 - [D-2736 · The picked deck that takes a graphic links to its upload, and the status says where it is (#295) · 2026-12-09](#d-2736--the-picked-deck-that-takes-a-graphic-links-to-its-upload-and-the-status-says-where-it-is-295--2026-12-09)
+- [D-2737 · Remove graphic deletes an upload nothing else holds (#300) · 2026-12-09](#d-2737--remove-graphic-deletes-an-upload-nothing-else-holds-300--2026-12-09)
 
 ## The decisions
 
@@ -23112,5 +23113,17 @@ In #294's lane audit, finding 6: the builder never asked whether any type is sav
 **Decision.** (3). On the deck step, the picked card whose deck takes the shopper's graphic, where the editor offers an upload (not where D-2734 closes it), has "Upload your graphic", a link to `#cbuild-graphic` (`UploadLink`, `view.step.options[].upload`). It stands in the card's line of links, which the card holds from the press (#228, D-2213), so nothing under it moves when the answer brings it. With the script, the link moves focus to the file field (`actions.graphicOpen`), which the page's scroll padding keeps clear of the bar; without it, the browser follows the link to the editor. The status the store says after the pick ends with "This deck takes your own graphic: upload it under the list of decks." The editor stays where it was.
 
 **Tests.** `UploadLinkTest` (red: `UploadLink` not found at UploadLinkTest.php:42; break: the link on every card that takes a graphic, red at :43), `GraphicEditorTest::test_the_picked_deck_that_takes_a_graphic_links_to_its_upload_and_the_status_says_where` (red without the wiring at GraphicEditorTest.php:161; break: the status left as it was, red at :171), `graphic-actions.test.ts` "the way to the upload" (red: `graphicOpen` not a function) and `graphic-editor.spec.ts` "links the picked deck to its upload" on chromium-desktop, no-js and fr-ca.
+
+**Status:** Accepted.
+
+### D-2737 · Remove graphic deletes an upload nothing else holds (#300) · 2026-12-09
+
+**Context.** Cowork's 1.9.0 review, #300: Remove graphic took the graphic off the deck and left the upload stored for the unordered clock's 7 days, and nothing said so; a shopper who removes an image expects it gone. The `DELETE cbuild/v1/graphics/<token>` route existed and nothing in the builder called it. The issue offers two ways: delete on Remove where nothing holds the upload, or say how long a removed image is kept and offer to delete it.
+
+**Decision.** Delete on Remove. GDPR's storage limitation (Article 5(1)(e)) keeps personal data no longer than needed, and an image the shopper removed and nothing else holds is needed for nothing; a second Delete button would ask the shopper to do what Remove already means. `ArtPlacing::remove()`, which the route and the plain form both call, now hands the graphic taken off to `RemovedGraphics::letGo()` (`withRemoved()`, through the container's additions, D-208), which deletes it through `OwnGraphics::delete()` (the shopper's own, no order holding it) unless a line of the shopper's cart carries it (`GraphicsCarted`, `WooGraphicsCarted`, the deck's line's `cbuild_graphic`, D-2202) or a build they saved holds it (`SavedBuildStore::of()`, a signed-in shopper's alone). One held is kept on the shop's schedule, as before. The editor's words after Remove ("Graphic removed from the deck. You can upload another image.") stay true either way, so they are unchanged. A placing an earlier release's container builds keeps the upload, as 1.9.0 did.
+
+**Not covered.** The same upload placed on a second kit's deck in the same visit: the session keeps a placement a kit each, and Remove on one kit deletes it from under the other, which then shows no graphic, as one the retention deleted does (D-2150). The editor uploads for one kit at a time, so this needs a saved build reopened on another kit; a saved build holds it, so it is kept.
+
+**Tests.** `ArtPlacingTest::test_removing_deletes_the_graphic_nothing_else_holds` and `PlacementRouteTest::test_remove_keeps_a_graphic_a_saved_build_the_cart_or_an_order_holds` (red: deleted once none holds it, PlacementRouteTest.php:210), with `test_the_placement_is_kept_with_the_visit_and_taken_off_by_delete` now holding the deletion (red at :184). Breaks: the cart's hold dropped (red at ArtPlacingTest.php:249 and PlacementRouteTest.php:203); the saved build's dropped (red at ArtPlacingTest.php:258 and PlacementRouteTest.php:199).
 
 **Status:** Accepted.
