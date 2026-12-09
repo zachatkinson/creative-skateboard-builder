@@ -1446,6 +1446,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2600 · `lane.sh` refuses a lane whose ports another checkout's containers hold, lock or no lock · 2026-12-09](#d-2600--lanesh-refuses-a-lane-whose-ports-another-checkouts-containers-hold-lock-or-no-lock--2026-12-09)
 - [D-2601 · `lane.sh <n> reset` empties a lane's leftover graphics and its rate transients · 2026-12-09](#d-2601--lanesh-n-reset-empties-a-lanes-leftover-graphics-and-its-rate-transients--2026-12-09)
 - [D-2602 · A lane's start brings its database up to its WordPress, and WP-CLI runs at the site's memory limit from its first line · 2026-12-09](#d-2602--a-lanes-start-brings-its-database-up-to-its-wordpress-and-wp-cli-runs-at-the-sites-memory-limit-from-its-first-line--2026-12-09)
+- [D-2604 · After a failed try, the Playwright install switches any regional Ubuntu mirror to Ubuntu's own · 2026-12-09](#d-2604--after-a-failed-try-the-playwright-install-switches-any-regional-ubuntu-mirror-to-ubuntus-own--2026-12-09)
+- [D-2605 · The phone self-test's site and proxy take ports the system gives them · 2026-12-09](#d-2605--the-phone-self-tests-site-and-proxy-take-ports-the-system-gives-them--2026-12-09)
+- [D-2606 · The site-tools self-test's F8 site takes a free port and is waited for until it answers · 2026-12-09](#d-2606--the-site-tools-self-tests-f8-site-takes-a-free-port-and-is-waited-for-until-it-answers--2026-12-09)
 
 ## The decisions
 
@@ -21971,3 +21974,33 @@ Each moved class has every public method of the copy, static as it was, with the
 **Tests.** `tools/wp-env-retry-selftest.sh`, in `composer gates`: a start runs `wp core update-db` once on the site it started (the integration site's with its own config); a site behind its WordPress is updated and the start succeeds; a database the update leaves behind fails the start, "database is at 61833, and WordPress wants 64486"; both configs set one memory limit and mount the project's `wp-cli.yml`, which keeps `mod_rewrite` and requires the memory file; PHP started at 128M runs at the site's limit after the file, and one at 512M or -1 keeps its own. The stand-in prints `wp eval`'s answer as PHP does, with a line end only where the PHP writes one. Red: the self-test before the change, "FAILED: a start brings the site's database up to its WordPress (#283)" and the seven cases after it. On lane 1, the first real restart failed "The site's database is at no version": the answer had no line end and wp-env's "✔ Ran" line joined it, which the stand-in then modelled ("FAILED: a start on the pins succeeds" and every start case), and the fix ends the answer's line. Break, that line end taken out: "FAILED: a 429 is tried again, and the start then succeeds". On lane 1, with `db_version` set to 61833: the restart exited 0 at "64486.64486", WP-CLI read 128M before the mapping and 256M after on both sites, and the permalinks stayed `/%year%/%monthnum%/%day%/%postname%/`.
 
 **Status:** Accepted. The restart's out-of-memory itself was not reproduced on purpose; the test holds the limit WP-CLI starts at.
+
+### D-2604 · After a failed try, the Playwright install switches any regional Ubuntu mirror to Ubuntu's own · 2026-12-09
+
+**Context.** #290. Run 48241061130's WebKit shard failed twice before any test ran: its runner's apt sources pointed at `us-west-2.ec2.archive.ubuntu.com`, which fetched some 28 packages in each try's 180 s, while the same run's other shards fetched the same 173 MB in 3 to 4 s. `.github/actions/playwright/action.yml` switched only Azure's mirror to `archive.ubuntu.com` after a failed try (D-126), so all three tries met the same slow mirror.
+
+**Decision.** The switch moves to `tools/apt-mirror.sh`, which the action runs after a failed try. Every `<region>.archive.ubuntu.com` in any file under `/etc/apt` becomes `archive.ubuntu.com`, and every `<region>.ports.ubuntu.com` becomes `ports.ubuntu.com`: the one-line lists, the deb822 `.sources` files and the mirror list a runner's sources name (`apt-mirrors.txt`). Ubuntu's own archive, its security archive and any other source stay. It names what it switched, and says so when there was nothing.
+
+**Tests.** `tools/apt-mirror-selftest.sh`, in `composer gates`, on a copy of apt's folder: Azure's mirror in `sources.list`, EC2's in a `.sources` file and in `apt-mirrors.txt`, and a regional ports mirror are switched, none is left, `archive.ubuntu.com`, `security.ubuntu.com` and a PPA stay, a second run finds nothing, and the action runs the script. Red: before the script, "FAILED: an EC2 regional mirror in a .sources file is switched (#290)" with every switching case. Break, the pattern back to Azure's alone: "FAILED: an EC2 regional mirror in a .sources file is switched (#290)" and "FAILED: no regional mirror is left".
+
+**Status:** Accepted.
+
+### D-2605 · The phone self-test's site and proxy take ports the system gives them · 2026-12-09
+
+**Context.** #281. `tools/phone-selftest.sh` served its stand-in site on 18922 and its proxy on 18921, fixed, and two checkouts running `composer check` at once met there with EADDRINUSE.
+
+**Decision.** The stand-in site listens on port 0 and writes the port it was given to a file; the proxy is started with `--port 0` and the test reads its port from the proxy's "listening on" line. Each request is held to 10 s, so a proxy that forwards to nothing fails a case instead of hanging the gates. The phone's origin in the headers stays `phone-selftest.local:18921`: it is the address the phone is told, not a port bound.
+
+**Tests.** A new case: the site and the proxy each listen on a port the system gave them. Red: with 18922 held by another listener, the site died with "EADDRINUSE … port: 18922" and the run hung forwarding to the holder. Green: with both 18921 and 18922 held, every case passes. Break, the proxy back on 18921 with it held: "FAILED: the site and the proxy each listen on a port the system gave them (#281)".
+
+**Status:** Accepted.
+
+### D-2606 · The site-tools self-test's F8 site takes a free port and is waited for until it answers · 2026-12-09
+
+**Context.** #285. The F8 case ("upload.mjs keeps the failed page's picture and HTML, and still fails") failed once in `composer gates` under load and passed alone. Its stand-in site was `python3 -m http.server` on a fixed 9989, waited for 5 s at most. Two checkouts running the gates at once both use 9989: the second's server cannot bind, its wait meets the first's server, which then stops under it, and `upload.mjs` reaches nothing, so the page kept is Chromium's error page and not "File not found". A server slower than 5 s to start under load fails the same way.
+
+**Decision.** The site is a small Python server on port 0 that writes its port to a file once bound (renamed into place, so it is never read half written); the case waits up to 30 s for the port and an answer from it, and a site that never answers fails the case saying so, apart from `upload.mjs`'s own failure. The busy page's server below (#275), already on port 0, gets the same 30 s wait.
+
+**Tests.** Red: the self-test with another server holding 9989 for 1.5 s, as a second checkout's would, "FAILED: upload.mjs keeps the failed page's picture and HTML, and still fails (F8)". Green: the same, every case passes; then three runs of the whole self-test at once, each "ok" on F8. The break is the red run: the fixed port under the same condition.
+
+**Status:** Accepted.

@@ -119,19 +119,38 @@ if ! node -e "const fs=require('fs');process.exit(fs.existsSync(require('playwri
 		echo "skipped: upload.mjs keeps the failed page's picture and HTML (F8): no Playwright Chromium here; the update's job runs it"
 	fi
 else
+# The site takes a port the system gives it and writes it down, as the busy page's below does (#285, D-2606): on a fixed
+# 9989 a second checkout's run met the first's server, which then stopped under it, and upload.mjs reached nothing. The
+# run starts only once the site answers, and a site that never does fails the case saying so, not upload.mjs's way.
 up="$work/up"
 mkdir -p "$up/site"
-python3 -m http.server 9989 --bind 127.0.0.1 --directory "$up/site" > /dev/null 2>&1 &
+cat > "$up/server.py" << 'PY'
+import functools, http.server, sys
+Quiet = type('Quiet', (http.server.SimpleHTTPRequestHandler,), {'log_message': lambda self, *args: None})
+server = http.server.HTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=sys.argv[2]))
+open(sys.argv[1] + '.part', 'w').write(str(server.server_address[1]))
+__import__('os').rename(sys.argv[1] + '.part', sys.argv[1])
+server.serve_forever()
+PY
+python3 "$up/server.py" "$up/port" "$up/site" > /dev/null 2>&1 &
 server=$!
-for _ in $(seq 1 50); do curl -sf http://127.0.0.1:9989/ > /dev/null && break; sleep 0.1; done
+site=''
+for _ in $(seq 1 300); do
+	if [ -s "$up/port" ] && curl -s -o /dev/null "http://127.0.0.1:$(cat "$up/port")/"; then
+		site="http://127.0.0.1:$(cat "$up/port")"
+		break
+	fi
+	sleep 0.1
+done
+[ -n "$site" ] || echo "FAILED: the stand-in site for upload.mjs never answered (F8)"
 set +e
-( cd "$up" && CBUILD_UPLOAD_TIMEOUT=2000 node "$root/tools/upgrade/upload.mjs" "$up/none.zip" http://127.0.0.1:9989 ) > "$up/out" 2>&1
+( cd "$up" && CBUILD_UPLOAD_TIMEOUT=2000 node "$root/tools/upgrade/upload.mjs" "$up/none.zip" "${site:-http://127.0.0.1:1}" ) > "$up/out" 2>&1
 # shellcheck disable=SC2034 # read by check's eval.
 code=$?
 set -e
 kill "$server" 2> /dev/null || true
 wait "$server" 2> /dev/null || true
-check "upload.mjs keeps the failed page's picture and HTML, and still fails (F8)" "[ \"\$code\" != 0 ] && [ -s '$up/tmp/upgrade/upload-failure.png' ] && grep -q 'File not found' '$up/tmp/upgrade/upload-failure.html' && grep -q 'upload-failure.png' '$up/out'"
+check "upload.mjs keeps the failed page's picture and HTML, and still fails (F8)" "[ -n '$site' ] && [ \"\$code\" != 0 ] && [ -s '$up/tmp/upgrade/upload-failure.png' ] && grep -q 'File not found' '$up/tmp/upgrade/upload-failure.html' && grep -q 'upload-failure.png' '$up/out'"
 
 # #275: a page whose main thread is busy past the step's wait. The step fails at its 2 s, and the picture is taken once
 # the page answers, on a wait of its own, not the step's; given too short a wait of its own, the run says the picture
@@ -156,7 +175,7 @@ server.serve_forever()
 PY
 python3 "$stall/server.py" "$stall/port" > /dev/null 2>&1 &
 busy=$!
-for _ in $(seq 1 50); do [ -s "$stall/port" ] && break; sleep 0.1; done
+for _ in $(seq 1 300); do [ -s "$stall/port" ] && break; sleep 0.1; done
 mkdir -p "$stall/kept" "$stall/short"
 set +e
 ( cd "$stall/kept" && CBUILD_UPLOAD_TIMEOUT=2000 node "$root/tools/upgrade/upload.mjs" "$stall/none.zip" "http://127.0.0.1:$(cat "$stall/port")" ) > "$stall/kept/out" 2>&1
