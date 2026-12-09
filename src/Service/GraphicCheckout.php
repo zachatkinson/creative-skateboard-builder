@@ -32,10 +32,11 @@ final class GraphicCheckout {
 	 *
 	 * @since 1.10.0
 	 *
-	 * @param BuildState $states  Builds a kit's state.
-	 * @param ArtPlacing $placing Knows what is placed on a kit's deck.
+	 * @param BuildState  $states  Builds a kit's state.
+	 * @param ArtPlacing  $placing Knows what is placed on a kit's deck.
+	 * @param OwnGraphics $own     Finds the shopper's own graphic, to check a carted one again (D-2684).
 	 */
-	public function __construct( private BuildState $states, private ArtPlacing $placing ) {}
+	public function __construct( private BuildState $states, private ArtPlacing $placing, private OwnGraphics $own ) {}
 
 	/**
 	 * Whether the shopper's own graphic is placed on a kit's deck, so that its add is judged here.
@@ -74,6 +75,20 @@ final class GraphicCheckout {
 	public function line( int $kit, int $deck ): ?GraphicLine {
 		$placed = $this->placed( $kit, $deck );
 		return null === $placed ? null : GraphicLine::of( $kit, $deck, $placed->graphic->token, $placed->placed, $placed->size );
+	}
+
+	/**
+	 * Whether a deck's cart line carries a graphic that is no longer the shopper's to order: deleted while the line
+	 * waited in the cart, by the shopper, an upload that replaced it at the count or the retention, none of which an
+	 * order holds yet (A4's audit, A-1, D-2684). False for a line that carries none.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param mixed $stored What the line carries under `GraphicLineKeys::CART`.
+	 */
+	public function gone( mixed $stored ): bool {
+		$line = GraphicLine::read( $stored );
+		return null !== $line && null === $this->own->find( $line->token );
 	}
 
 	/**
