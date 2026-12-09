@@ -32,13 +32,21 @@ final class GraphicNameKey {
 	public const OPTION = 'cbuild_graphic_name_key';
 
 	/**
+	 * A key: 64 hexadecimal digits, from 32 random bytes. Untyped, since uninstall.php loads this file below the floor
+	 * (gate 39).
+	 *
+	 * @since 1.10.0
+	 */
+	public const PATTERN = '[0-9a-f]{64}';
+
+	/**
 	 * The key, or null where there is none, or the option holds something that is not a key.
 	 *
 	 * @since 1.10.0
 	 */
 	public static function current(): ?string {
 		$key = get_option( self::OPTION );
-		return is_string( $key ) && 1 === preg_match( '/\A[0-9a-f]{64}\z/', $key ) ? $key : null;
+		return is_string( $key ) && 1 === preg_match( '/\A' . self::PATTERN . '\z/', $key ) ? $key : null;
 	}
 
 	/**

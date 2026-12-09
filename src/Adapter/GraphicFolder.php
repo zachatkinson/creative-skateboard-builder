@@ -192,11 +192,11 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 		$names = array();
 		// Under the stem, or the token where the graphic was uploaded before 1.10.0 (D-2700); named by the token either way.
 		foreach ( array_unique( array( $this->stem( $token ) ?? $token, $token ) ) as $prefix ) {
-			// The prefix is 32 hexadecimal characters, so the pattern has nothing glob() reads but its own `*`.
+			// The prefix is a token's length in hexadecimal characters, so the pattern has nothing glob() reads but its own `*`.
 			$found = glob( $folder . '/' . $prefix . '.print.*' );
 			foreach ( array_map( 'basename', false === $found ? array() : $found ) as $name ) {
 				if ( PrintFile::of( $name ) === $prefix ) {
-					$names[] = $token . substr( $name, 32 );
+					$names[] = GraphicStem::named( $name, $token );
 				}
 			}
 		}

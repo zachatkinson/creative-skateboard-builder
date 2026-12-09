@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Graphic;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicStem;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -41,5 +42,21 @@ final class GraphicStemTest extends TestCase {
 		foreach ( array( 'index.php', '.htaccess', 'web.config', self::TOKEN . '.gif', self::TOKEN . '.png.php', 'x' . self::TOKEN . '.png', '' ) as $name ) {
 			self::assertSame( $name, GraphicStem::name( $name, self::KEY ), $name );
 		}
+	}
+
+	public function test_the_stems_algorithm_and_length_are_named_once_a_tokens_length(): void {
+		// A4's lane audit, F6 and F8 (D-2703): the must-use file interpolates these, so its stem is this one.
+		self::assertSame( 'sha256', GraphicStem::ALGO );
+		self::assertSame( 32, GraphicStem::DIGITS );
+		self::assertSame( strlen( GraphicToken::of( random_bytes( 16 ) ) ), GraphicStem::DIGITS, 'a stem has the shape of a token' );
+		self::assertSame( substr( hash_hmac( GraphicStem::ALGO, self::TOKEN, self::KEY ), 0, GraphicStem::DIGITS ), GraphicStem::of( self::TOKEN, self::KEY ) );
+	}
+
+	public function test_a_stored_name_is_named_back_by_its_token_with_its_ending_kept(): void {
+		foreach ( array( '.png', '-view.webp', '.print.7.jpg' ) as $ending ) {
+			$stored = GraphicStem::name( self::TOKEN . $ending, self::KEY );
+			self::assertSame( self::TOKEN . $ending, GraphicStem::named( $stored, self::TOKEN ), $ending );
+		}
+		self::assertSame( self::TOKEN, GraphicStem::named( GraphicStem::of( self::TOKEN, self::KEY ), self::TOKEN ) );
 	}
 }

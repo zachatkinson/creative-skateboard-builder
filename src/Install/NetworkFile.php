@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Install;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicStem;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicNameKey;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
@@ -130,8 +131,8 @@ final class NetworkFile {
 			. "\t\t// By its token, as before 1.10.0, and by its stem under the site's key, as from 1.10.0.\n"
 			. "\t\t\$names = array( \$post->post_name );\n"
 			. "\t\t\$key   = get_option( '" . GraphicNameKey::OPTION . "' );\n"
-			. "\t\tif ( is_string( \$key ) && 1 === preg_match( '/\\A[0-9a-f]{64}\\z/', \$key ) ) {\n"
-			. "\t\t\t\$names[] = substr( hash_hmac( 'sha256', \$post->post_name, \$key ), 0, 32 );\n"
+			. "\t\tif ( is_string( \$key ) && 1 === preg_match( '/\\A" . GraphicNameKey::PATTERN . "\\z/', \$key ) ) {\n"
+			. "\t\t\t\$names[] = substr( hash_hmac( '" . GraphicStem::ALGO . "', \$post->post_name, \$key ), 0, " . GraphicStem::DIGITS . " );\n"
 			. "\t\t}\n"
 			. "\t\tforeach ( \$names as \$name ) {\n"
 			. "\t\t\tforeach ( array( '" . implode( "', '", GraphicKeys::ENDINGS ) . "' ) as \$ending ) {\n"

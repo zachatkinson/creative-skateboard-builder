@@ -24,6 +24,22 @@ use function substr;
 final class GraphicStem {
 
 	/**
+	 * The HMAC's algorithm.
+	 *
+	 * @since 1.10.0
+	 */
+	public const string ALGO = 'sha256';
+
+	/**
+	 * The stem's length in hexadecimal digits: a token's (held equal by `GraphicStemTest`), so
+	 * the stem has its shape. Written out, since a release reaches no new constant on a class the previous one shipped
+	 * (D-1351).
+	 *
+	 * @since 1.10.0
+	 */
+	public const int DIGITS = 32;
+
+	/**
 	 * The stem a token's files are stored under.
 	 *
 	 * @since 1.10.0
@@ -32,7 +48,7 @@ final class GraphicStem {
 	 * @param string $key   The site's key.
 	 */
 	public static function of( string $token, string $key ): string {
-		return substr( hash_hmac( 'sha256', $token, $key ), 0, 32 );
+		return substr( hash_hmac( self::ALGO, $token, $key ), 0, self::DIGITS );
 	}
 
 	/**
@@ -46,6 +62,18 @@ final class GraphicStem {
 	 */
 	public static function name( string $name, string $key ): string {
 		$token = GraphicToken::ofFile( $name );
-		return null === $token ? $name : self::of( $token, $key ) . substr( $name, 32 );
+		return null === $token ? $name : self::of( $token, $key ) . substr( $name, self::DIGITS );
+	}
+
+	/**
+	 * The name, by its token, of a file stored under the token's stem: `name()` turned back, its ending kept.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param string $stored The file's stored name.
+	 * @param string $token  The graphic's token.
+	 */
+	public static function named( string $stored, string $token ): string {
+		return $token . substr( $stored, self::DIGITS );
 	}
 }

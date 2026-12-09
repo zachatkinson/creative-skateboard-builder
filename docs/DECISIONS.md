@@ -1528,6 +1528,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2700 · New uploads are stored under a name keyed by the site's secret, and older files keep their token's name until they expire (amends D-2102) · 2026-12-09](#d-2700--new-uploads-are-stored-under-a-name-keyed-by-the-sites-secret-and-older-files-keep-their-tokens-name-until-they-expire-amends-d-2102--2026-12-09)
 - [D-2701 · Approve for print is a light request; the proof test waits for the order screen the click loads, not for 5 seconds (#311) · 2026-12-09](#d-2701--approve-for-print-is-a-light-request-the-proof-test-waits-for-the-order-screen-the-click-loads-not-for-5-seconds-311--2026-12-09)
 - [D-2702 · The deck's edges in the safe area warning are translated in that sentence's context · 2026-12-09](#d-2702--the-decks-edges-in-the-safe-area-warning-are-translated-in-that-sentences-context--2026-12-09)
+- [D-2703 · The stem's algorithm, its length, the key's pattern and a token's length are each named once · 2026-12-09](#d-2703--the-stems-algorithm-its-length-the-keys-pattern-and-a-tokens-length-are-each-named-once--2026-12-09)
 - [D-2720 · The landing's last step removes each lane's worktree once its work is on the pushed milestone branch · 2026-12-09](#d-2720--the-landings-last-step-removes-each-lanes-worktree-once-its-work-is-on-the-pushed-milestone-branch--2026-12-09)
 - [D-2721 · After the tag, tools/release-tidy.sh puts the main checkout on main and removes the worktrees the tag holds · 2026-12-09](#d-2721--after-the-tag-toolsrelease-tidysh-puts-the-main-checkout-on-main-and-removes-the-worktrees-the-tag-holds--2026-12-09)
 - [D-2722 · tools/tidy.sh --report lists what has built up, and deletes nothing · 2026-12-09](#d-2722--toolstidysh---report-lists-what-has-built-up-and-deletes-nothing--2026-12-09)
@@ -23101,5 +23102,15 @@ This amends D-2102: on nginx a file is found only by its stored name, which is m
 **Decision.** Each edge is `_x()` with the context `an edge of the deck, after "outside the safe area at"` and a translator comment naming the sentence it completes, so a language may word it for that sentence and nowhere else. The French entries keep their words under the context. The sentence itself, with its `%s`, is unchanged.
 
 **Tests.** `ArtWordsTest::test_each_edge_is_translated_in_the_safe_area_sentences_context_alone`: with "the nose" translated plainly as "le nez" and in the context as "au nez", the warning says "au nez and au rail gauche". Red before the change at `ArtWordsTest.php:49`, which said "le nez and the left rail".
+
+**Status:** Accepted.
+
+### D-2703 · The stem's algorithm, its length, the key's pattern and a token's length are each named once · 2026-12-09
+
+**Context.** A4's lane audit, F6 and F8: the network's must-use file repeated the key's pattern and the HMAC-and-truncate of `GraphicStem::of()`, `GraphicFolder::prints()` turned `GraphicStem::name()` back by hand, and a bare 32 stood for a token's length four times. A change to one copy would leave the must-use file deleting the wrong names.
+
+**Decision.** `GraphicToken`'s private `LENGTH` (32; private, since 1.9.0 shipped the class, D-1612), `GraphicStem::ALGO` ('sha256') and `GraphicStem::DIGITS` (a token's length, written out: a release reaches no new constant on a class the previous one shipped, D-1351, and 1.9.0 shipped `GraphicToken`; `GraphicStemTest` holds it to a token's length) and `GraphicNameKey::PATTERN` (untyped, since uninstall.php loads it below the floor, gate 39) are the one source; `GraphicToken::ROUTE`, `GraphicStem::of()`, `GraphicNameKey::current()` and the must-use file's generated code are built from them. `GraphicStem::named()` turns a stored name back into its token's, and `prints()` uses it.
+
+**Tests.** `NetworkFileTest::test_the_file_names_a_graphic_by_the_stem_the_plugin_stores_it_under` (the must-use code carries the constants), `GraphicStemTest`'s constant and `named()` cases. The fixture `network-file.php.txt` is unchanged byte for byte, so no network's file is rewritten.
 
 **Status:** Accepted.
