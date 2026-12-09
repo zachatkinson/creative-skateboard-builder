@@ -243,6 +243,7 @@ tools/                    gates.sh, integration/ (PHPUnit 9.6), build, release, 
 
 - **Branches:** `main` is protected. Each milestone works on its own branch (`m6-builder`) and lands through one pull request, using the template in `.github/`.
 - **Commits:** an area and an imperative summary (`Cart: keep a build's parts with their parent`), with D-numbers where a decision is involved, as the family's repositories do. Small, each green.
+- **A fix's commit message** carries its test's red run and the deliberate break (D-065), and names what the test covers and what it doesn't: the case it holds, and the inputs, paths, engines or widths it leaves out. A sentence that says more than the test shows overstates the fix, as 12e35d2a's did (D-2426, D-2641).
 - **Versions:**
   - Milestones tag `v0.<n>.0`; milestone 10 tags `v1.0.0` (D-236).
   - Semantic Versioning from 1.0, with the public API rules in `AUDIT.md`.

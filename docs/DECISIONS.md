@@ -1482,6 +1482,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2603 · Each integration test starts with no REST server, gives its own back, and registers the routes it reaches · 2026-12-09](#d-2603--each-integration-test-starts-with-no-rest-server-gives-its-own-back-and-registers-the-routes-it-reaches--2026-12-09)
 - [D-2609 · What a test makes on disk goes after it: the network's must-use file and the shoppers' graphics' files; the purge's benchmark counts its own files alone · 2026-12-09](#d-2609--what-a-test-makes-on-disk-goes-after-it-the-networks-must-use-file-and-the-shoppers-graphics-files-the-purges-benchmark-counts-its-own-files-alone--2026-12-09)
 - [D-2640 · The import's progress refuses an answer that was sent on elsewhere, so a lapsed session's login page is asked again, not reloaded onto · 2026-12-09](#d-2640--the-imports-progress-refuses-an-answer-that-was-sent-on-elsewhere-so-a-lapsed-sessions-login-page-is-asked-again-not-reloaded-onto--2026-12-09)
+- [D-2641 · A fix's commit message names what its test covers and what it doesn't · 2026-12-09](#d-2641--a-fixs-commit-message-names-what-its-test-covers-and-what-it-doesnt--2026-12-09)
+- [D-2642 · D-2429's case is the pipeline's contrast case on the bar's primary button: a run without the visual project fails on the defect · 2026-12-09](#d-2642--d-2429s-case-is-the-pipelines-contrast-case-on-the-bars-primary-button-a-run-without-the-visual-project-fails-on-the-defect--2026-12-09)
 
 ## The decisions
 
@@ -22384,3 +22386,23 @@ Each moved class has every public method of the copy, static as it was, with the
 **Tests.** `import-progress.test.ts` › "an answer that is not the page" › "is asked again after a lapsed session sent it on to the login page, and does not load the page again": the fetch double answers once with a followed redirect to the login page (200), then with the page. Red on the code before: "expected "vi.fn()" to not be called at all, but actually been called 1 times" (import-progress.test.ts:143). Break: `! answer.redirected` taken out, the same failure at :143. Covers the default ask's refusal of a redirected answer; does not cover a real lapsed session in a browser, nor a login page drawn without a redirect.
 
 **Status:** Accepted. Closes ALL-F-1, and supersedes D-2426's "that outcome is sound, so it stays".
+
+### D-2641 · A fix's commit message names what its test covers and what it doesn't · 2026-12-09
+
+**Context.** M20's pipeline item 7. Commit 12e35d2a said "A 503 or a login page was read as the progress page", and its test held the 503 alone; the login page, which answers 200, still reloaded the screen (D-2426). D-065 asks a fix's message for the red run and the break, and nothing asked it to say where the test stops, so a sentence could claim more than the test showed.
+
+**Decision.** `docs/STANDARDS.md`, under Git, says a fix's commit message carries its test's red run and the break, and names what the test covers and what it doesn't: the case it holds, and the inputs, paths, engines or widths it leaves out. The fix step of `.claude/skills/audit-milestone/SKILL.md`, the brief every milestone's fixes are taken under, says the same, and that every brief handing fixes to agents carries it. A decision's Tests paragraph says it the same way, as D-2640's does.
+
+**Why.** The line costs a sentence per fix, and it is the only place a reviewer reading the history learns what a fix left out before an audit finds it again.
+
+**Status:** Accepted.
+
+### D-2642 · D-2429's case is the pipeline's contrast case on the bar's primary button: a run without the visual project fails on the defect · 2026-12-09
+
+**Context.** M20's pipeline item 6 asks for an axe or contrast case on the bar's primary button on Twenty Twenty-Five, light and dark, so that a run without the visual project fails on D-2429's defect (white words on a white fill, near black on near black). D-2429 added builder.spec's "The primary button on its own fill (D-2429)", which reads each shown primary button's painted words and fill on the deck step and the review and runs axe on the bar, and made `support/axe.ts` fail on axe's `equalRatio`. Its red run was taken on the code before the fix, not with the fix in place and the defect put back.
+
+**Decision.** That case is the item's case; no second one is added. It runs in every project but `visual` (`playwright.config.ts`: the engines at phone and desktop width, `no-js`, `fr-ca` and `rtl`), and a change to a stylesheet runs every browser test in a focused run (D-567). Shown with the defect put back on 1.10.0's tree, lane 3: both `:where(.cbuild-button--primary, .cbuild-step__next)` rules that give the button its own accent taken out of `_tokens.scss` and the assets built, `npx playwright test tests/e2e/builder.spec.ts --project=chromium-desktop --project=chromium-phone -g "D-2429.*twentytwentyfive, (light|dark)$"`: 4 failed, "Expected: >= 4.5, Received: 1" on the light scheme and "Received: 1.000000946615381" on the dark, at builder.spec.ts:3800, in both projects. Restored and built, the seven cases pass in chromium-desktop (7 passed).
+
+**Why.** The case already holds both schemes on the block theme in the projects /verify and CI run; a second case would test the same pixels twice.
+
+**Status:** Accepted. Closes pipeline item 6.
