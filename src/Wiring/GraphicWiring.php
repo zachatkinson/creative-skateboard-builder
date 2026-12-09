@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Wiring;
 use CreativeBranding\SkateboardBuilder\Adapter;
 use CreativeBranding\SkateboardBuilder\Cart;
 use CreativeBranding\SkateboardBuilder\Front;
+use CreativeBranding\SkateboardBuilder\Health;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Hooks;
 use CreativeBranding\SkateboardBuilder\Order;
@@ -86,6 +87,8 @@ final class GraphicWiring {
 			Order\PrintFileHooks::class        => array( Scope::Everywhere ),
 			// WooCommerce's mailer loads wherever an order changes or staff decide (D-2510).
 			Order\GraphicEmailHooks::class     => array( Scope::Everywhere ),
+			// Site Health's tests of what the graphics need, where Site Health runs, as its own (#294, D-2731).
+			Health\GraphicHealth::class        => array( Scope::Admin, Scope::Cron, Scope::Cli, Scope::Rest ),
 		);
 	}
 }

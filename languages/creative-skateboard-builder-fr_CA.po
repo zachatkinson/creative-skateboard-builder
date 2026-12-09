@@ -8070,3 +8070,36 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#: src/Words/EditorWords.php
+msgid "This shop can't save uploaded images, so it can't take your own graphic. Choose another deck, or contact the shop."
+msgstr "Cette boutique ne peut pas enregistrer les images téléversées, elle ne peut donc pas prendre votre propre image. Choisissez une autre planche ou communiquez avec la boutique."
+
+#: src/Words/EditorWords.php
+#. translators: %s: the image types no editor saves, such as JPEG or PNG.
+msgid "No image editor on this site can save a %s image, so a shopper who uploads one as their own graphic is refused every time."
+msgstr "Aucun éditeur d’images de ce site ne peut enregistrer une image %s : chaque client qui en téléverse une comme sa propre image est refusé, à chaque fois."
+
+#: src/Words/EditorWords.php
+msgid "Ask your host to turn on PHP's Imagick or GD extension. An image plugin's own editor is used only where it extends WordPress's Imagick or GD editor."
+msgstr "Demandez à votre hébergeur d’activer l’extension Imagick ou GD de PHP. L’éditeur propre à une extension d’images n’est utilisé que s’il prolonge l’éditeur Imagick ou GD de WordPress."
+
+#: src/Health/GraphicHealth.php
+msgid "An image editor for shoppers' graphics"
+msgstr "Un éditeur d’images pour les images des clients"
+
+#: src/Health/GraphicHealth.php
+msgid "Shoppers' graphics can be saved"
+msgstr "Les images des clients peuvent être enregistrées"
+
+#: src/Health/GraphicHealth.php
+msgid "This site's image editor saves JPEG and PNG images, so a shopper's own graphic can be taken."
+msgstr "L’éditeur d’images de ce site enregistre les images JPEG et PNG, donc la propre image d’un client peut être prise."
+
+#: src/Health/GraphicHealth.php
+msgid "Shoppers' graphics are refused: no image editor can save them"
+msgstr "Les images des clients sont refusées : aucun éditeur d’images ne peut les enregistrer"
+
+#: src/Admin/BuildTab/Switches.php
+msgid "Image editor"
+msgstr "Éditeur d’images"

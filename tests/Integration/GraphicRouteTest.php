@@ -272,14 +272,16 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		self::assertSame( 0, self::records() );
 	}
 
-	// The release audit's UPD-6 (D-2277): a site with no image editor for the type is the site's fault, not the file's, so
-	// it is refused as the shop being unable to take graphics now (503), not as an image to save again.
+	// The release audit's UPD-6 (D-2277): a site with no image editor for the type is the site's fault, not the file's.
+	// From 1.10.0 (#294, D-2731) it is said as the shop unable to take the graphic at all, with no Retry-After, since
+	// trying again later would be refused the same.
 	public function test_a_site_with_no_image_editor_leaves_no_file_and_no_record_and_says_it_is_the_shops(): void {
 		add_filter( 'wp_image_editors', '__return_empty_array' );
 		$refused = $this->upload( $this->copy( 'plain.png' ) );
 		self::assertSame( 503, $refused->get_status() );
-		self::assertSame( 'cbuild_graphic_unavailable', $refused->get_data()['code'] ?? null );
-		self::assertSame( 'This shop can\'t take graphics right now. Try again later.', $refused->get_data()['message'] ?? null );
+		self::assertSame( 'cbuild_graphic_no_editor', $refused->get_data()['code'] ?? null );
+		self::assertSame( 'This shop can\'t save uploaded images, so it can\'t take your own graphic. Choose another deck, or contact the shop.', $refused->get_data()['message'] ?? null );
+		self::assertArrayNotHasKey( 'Retry-After', $refused->get_headers() );
 		self::assertSame( 0, self::records() );
 		self::assertSame( array( '.htaccess', 'index.php', 'web.config' ), self::files() );
 	}

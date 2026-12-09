@@ -1515,6 +1515,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2694 · A refusal's reason is chosen by a key and kept as the shop wrote it, or in English, and each reader translates it · 2026-12-09](#d-2694--a-refusals-reason-is-chosen-by-a-key-and-kept-as-the-shop-wrote-it-or-in-english-and-each-reader-translates-it--2026-12-09)
 - [D-2695 · The review box's checks, notices and download, as A4's audit asked · 2026-12-09](#d-2695--the-review-boxs-checks-notices-and-download-as-a4s-audit-asked--2026-12-09)
 - [D-2730 · An image editor that extends WordPress's GD or Imagick editor stands for it, for the upload, GD's room and the print file (#294) · 2026-12-09](#d-2730--an-image-editor-that-extends-wordpresss-gd-or-imagick-editor-stands-for-it-for-the-upload-gds-room-and-the-print-file-294--2026-12-09)
+- [D-2731 · Where no image editor saves a type, the shopper is told the shop can't take the graphic, and Site Health and the Build tab say so (#294) · 2026-12-09](#d-2731--where-no-image-editor-saves-a-type-the-shopper-is-told-the-shop-cant-take-the-graphic-and-site-health-and-the-build-tab-say-so-294--2026-12-09)
 
 ## The decisions
 
@@ -22838,5 +22839,15 @@ Nothing shipped names print files the old way: 1.9.0 made none.
 **Note for A4's lane.** The print job's "is ImageMagick the library" check (`WpPrintImages::imagick()`) and `WpGdRoom::pixels()` compare `_wp_image_editor_choose()` under `GraphicEditors::under()` with `GraphicImagickEditor::class` and `WP_Image_Editor_GD::class`. With this change those names are what the list holds for a subclass too, so `GraphicEditors::chosen()` needs no subclass handling of its own as long as it chooses under `under()`.
 
 **Tests.** `GraphicEditorListTest::test_a_subclass_of_wordpresss_gd_or_imagick_editor_stands_for_it` (red at GraphicEditorListTest.php:44) and `::test_an_editor_php_does_not_know_is_left_out`; `GraphicRouteTest`'s hostile files with a plugin's GD and a plugin's Imagick in the place of WordPress's (`OwnGdEditor`, `OwnImagickEditor`); `GraphicEditorsTest::test_a_plugins_gd_editor_in_the_place_of_wordpresss_keeps_gds_room`; `PrintFileTest::test_a_plugins_editor_in_the_place_of_wordpresss_draws_with_the_library_it_extends`.
+
+**Status:** Accepted.
+
+### D-2731 · Where no image editor saves a type, the shopper is told the shop can't take the graphic, and Site Health and the Build tab say so (#294) · 2026-12-09
+
+**Context.** Cowork's 1.9.0 review, F1: a site with no editor that saves a type told the shopper "This shop can't take graphics right now. Try again later." (`cbuild_graphic_unavailable`, D-2277), which trying again never changes, and nothing told the shop but the log.
+
+**Decision.** The refusal has a code of its own, `cbuild_graphic_no_editor` (`EditorRefused`, a 1.10.0 class, as `SpaceRefused` is, since a 1.9.0 enum gains no case another class reaches, D-1351): "This shop can't save uploaded images, so it can't take your own graphic. Choose another deck, or contact the shop." The route answers 503 with no `Retry-After`; the plain form comes back with the code and the editor says the same. `cbuild_graphic_unavailable` stays for a folder or a record that fails, which may pass. Site Health has a direct test, `cbuild_graphic_editor` (`GraphicHealth`): good where each type a shopper may upload is saved, critical where one isn't, naming the types and saying what to ask the host for. It is always shown, as `cbuild_graphic_space` is: a site with no editor can't save the media library's images either, so it is worth the shop's attention whether a kit offers graphics or not. The kit's Build tab says the same under Your own graphic, in the form with no script (the switch's note) and in the admin kit (a read-only line, "Image editor", in the Layout card; `EditorLine`), through `BuildTab::withImages()` (D-208). `UnsavedTypes` gives both the types no editor saves.
+
+**Tests.** `GraphicUploadsTest::test_a_site_with_no_image_editor_for_the_type_is_refused_before_it_is_decoded`, `GraphicRouteTest::test_a_site_with_no_image_editor_leaves_no_file_and_no_record_and_says_it_is_the_shops`, `GraphicEditorTest::test_a_plain_upload_no_editor_can_save_comes_back_saying_the_shop_cant_take_it`, `BuilderShelfTest`'s refusals, `GraphicHealthTest`, `EditorWordsTest` and `LayoutTest::test_where_no_editor_saves_a_type_the_card_says_so_under_your_own_graphic`.
 
 **Status:** Accepted.

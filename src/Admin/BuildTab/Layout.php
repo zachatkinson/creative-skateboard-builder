@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardSize;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Motion;
@@ -37,10 +38,11 @@ final class Layout {
 	 *
 	 * @since 1.6.0
 	 *
-	 * @param Fields    $fields Draws the fields.
-	 * @param Page|null $page   The Builder page; none in a copy an earlier release's container built (D-208).
+	 * @param Fields            $fields Draws the fields.
+	 * @param Page|null         $page   The Builder page; none in a copy an earlier release's container built (D-208).
+	 * @param list<GraphicType> $unsaved The types of graphic no image editor of the site saves (#294, D-2731).
 	 */
-	public function __construct( private Fields $fields, private ?Page $page ) {}
+	public function __construct( private Fields $fields, private ?Page $page, private array $unsaved = array() ) {}
 
 	/**
 	 * The Layout section's groups: how it is laid out, where shoppers find it, what it shows, and from 1.8.0 the 3D
@@ -95,7 +97,7 @@ final class Layout {
 		return array(
 			Cards::group( $id . '-fields', $fields ),
 			Cards::group( $id . '-found', $found, __( 'Where shoppers find it', 'creative-skateboard-builder' ) ),
-			Cards::group( $id . '-shown', ( new Switches( $this->fields ) )->groups( $settings ), __( 'Shown in the builder', 'creative-skateboard-builder' ) ),
+			Cards::group( $id . '-shown', ( new Switches( $this->fields, $this->unsaved ) )->groups( $settings ), __( 'Shown in the builder', 'creative-skateboard-builder' ) ),
 			// From 1.8.0 the 3D view's controls, the admin kit's 3D view card (D-1904).
 			( new ThreeCard( $this->fields ) )->group( $settings ),
 		);
@@ -132,7 +134,7 @@ final class Layout {
 			->help( /* translators: A field's help, 140 characters at most. */ __( 'On the page of each part the kit\'s first slot offers.', 'creative-skateboard-builder' ) );
 		$fields[] = ShopChoice::field( 'swaps', self::label( 'swaps' ), $settings )
 			->help( /* translators: A field's help, 140 characters at most. */ __( 'Offers the same board for less, and a part for less or a better one, each checked to fit the build.', 'creative-skateboard-builder' ) );
-		$fields   = array( ...$fields, ...Switches::form( $settings ) );
+		$fields   = array( ...$fields, ...Switches::form( $settings, $this->unsaved ) );
 		$fields[] = Field::says(
 			'layout_said',
 			CardTitles::of( Codes::LAYOUT ),
@@ -144,7 +146,7 @@ final class Layout {
 		);
 		return array(
 			'fields' => $fields,
-			'card'   => Card::of( 'layout_card', CardTitles::of( Codes::LAYOUT ), array( ...$ids, 'start_button', 'swaps', ...Switches::ids() ) )->closed( 'layout_said' ),
+			'card'   => Card::of( 'layout_card', CardTitles::of( Codes::LAYOUT ), array( ...$ids, 'start_button', 'swaps', ...Switches::ids(), ...EditorLine::ids( $this->unsaved ) ) )->closed( 'layout_said' ),
 		);
 	}
 
