@@ -10,6 +10,7 @@
 - Site Health warns before the site is full of shoppers' graphics: a new test, `cbuild_graphic_count`, is recommended from four fifths of Graphics the site keeps and critical at it, with the count, what happens at the limit and what to change (#297, D-2732).
 - The settings card says how many shoppers' graphics the site keeps now, under Graphics the site keeps (#297, D-2732).
 - Where no image editor saves any type the shop takes, the deck step offers no upload and says the deck keeps its own graphic, and a file of a type no editor saves is told to try another type, not another deck. Site Health and the Build tab ask only about the types the shop takes, so a shop that narrows them with `cbuild_graphic_limits` is not warned of the others (#294, D-2733, D-2734).
-- The help for a deck's Takes your own graphic says the box is for a blank deck, whose picture the shopper's graphic takes the place of (#303).
-- After a slow upload's answer, "Uploading your image." goes from the editor's polite status, so the next upload is said again (#302).
 - The editor's file field is named by the one label shown, "Your image" or "Use another image", not by both (#301).
+- After a slow upload's answer, "Uploading your image." goes from the editor's polite status, so the next upload is said again (#302).
+- The help for a deck's Takes your own graphic says the box is for a blank deck, whose picture the shopper's graphic takes the place of (#303).
+- Without the script, at every width where the builder's bar sticks under the step, a desktop's too, a control reached by Tab is brought up clear of the bar, as on a phone: the editor's file field and Upload among them (#298, WCAG 2.4.11).

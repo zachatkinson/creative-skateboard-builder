@@ -346,30 +346,29 @@
 	}
 }
 
-/* Without it, on a phone, room for the bar's tallest: the total over two lines, and Back and Next on a row below. */
+/* A phone's 44 px target for the two links in running text, by their box, not their type (#86). */
 @include cbuild-at(phone-screen) {
-	/* A phone's 44 px target for the two links in running text, by their box, not their type (#86). */
 	.cbuild :where(.cbuild__back, .cbuild-save__sign-in a) {
 		display: inline-flex;
 		align-items: center;
 		min-block-size: var(--cbuild-target);
 	}
+}
 
-	/* The bar, and any bar of the theme's own below it (D-163), kept clear of by each control's margin, read where a
-	   theme sets the bar's height, as the stage's is above (COH-D-8, D-2355). The bar's own controls are in it. */
-	.cbuild:not([data-ready]):has(.cbuild-bar:not([hidden]))
-		#{$focusable}:not(.cbuild-bar *) {
-		scroll-margin-block-end: calc(
-			var(--cbuild-bar-height, 4.25rem) + 3.25rem
-		);
-	}
+/* Without it, at every width, since the bar sticks at the window's foot wherever the step runs on under it, a desktop's
+   narrow column too (#298): room for the bar's tallest, the total over two lines and Back and Next on a row below. The
+   bar, and any bar of the theme's own below it (D-163), kept clear of by each control's margin, read where a theme
+   sets the bar's height, as the stage's is above (COH-D-8, D-2355). The bar's own controls are in it. */
+.cbuild:not([data-ready]):has(.cbuild-bar:not([hidden]))
+	#{$focusable}:not(.cbuild-bar *) {
+	scroll-margin-block-end: calc(var(--cbuild-bar-height, 4.25rem) + 3.25rem);
+}
 
-	/* While the bar gives the estimate (D-230) it is taller: room for the estimate over three lines, as French on the
-	   narrowest phone can need, so focus stays clear of it with or without the script. */
-	.cbuild:not([data-ready]):has(
-			.cbuild-bar:not([hidden]) .cbuild-bar__estimate:not([hidden])
-		)
-		#{$focusable}:not(.cbuild-bar *) {
-		scroll-margin-block-end: 10rem;
-	}
+/* While the bar gives the estimate (D-230) it is taller: room for the estimate over three lines, as French on the
+   narrowest phone can need, so focus stays clear of it with or without the script. */
+.cbuild:not([data-ready]):has(
+		.cbuild-bar:not([hidden]) .cbuild-bar__estimate:not([hidden])
+	)
+	#{$focusable}:not(.cbuild-bar *) {
+	scroll-margin-block-end: 10rem;
 }

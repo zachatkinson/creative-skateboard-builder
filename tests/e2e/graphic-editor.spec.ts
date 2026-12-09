@@ -1130,6 +1130,54 @@ test.describe( 'the graphic editor', () => {
 		);
 	} );
 
+	// #298 (WCAG 2.4.11): without the script, on a screen wide enough for the bar to stick under the step, the file
+	// field and Upload, each reached by Tab from the control before it, as the browser scrolls it up from below, are
+	// clear of the bar.
+	test( 'keeps the file field and Upload clear of the bar when Tab reaches them without the script', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip( false !== javaScriptEnabled, 'The no-js project alone.' );
+		// A window shorter than the step, as the demo's 65 decks make it, so the bar sticks at its foot.
+		await page.setViewportSize( { width: 1280, height: 560 } );
+		const bar = page.locator( '.cbuild-bar' );
+		const editor = page.locator( '#cbuild-graphic' );
+		for ( const control of [
+			editor.locator( '#cbuild-graphic-file' ),
+			editor.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } ),
+		] ) {
+			await page.evaluate( () => window.scrollTo( 0, 0 ) );
+			await control.evaluate( ( target ) => {
+				const all = Array.from(
+					document.querySelectorAll< HTMLElement >(
+						'.cbuild :is(a[href], button, input:not([type=hidden]), select, textarea, summary)'
+					)
+				).filter( ( one ) => one.checkVisibility() );
+				all[ all.indexOf( target as HTMLElement ) - 1 ]?.focus( {
+					preventScroll: true,
+				} );
+			} );
+			// Its scroll margin is the bar's room, so wherever the step runs on under the bar, as on the demo's 65
+			// decks, the browser brings it up clear of it.
+			const margin = await control.evaluate( ( target ) =>
+				parseFloat( getComputedStyle( target ).scrollMarginBlockEnd )
+			);
+			expect( margin, 'room for the bar' ).toBeGreaterThanOrEqual(
+				( await bar.boundingBox() )?.height ?? Infinity
+			);
+			await page.keyboard.press( 'Tab' );
+			await expect( control ).toBeFocused();
+			const box = await control.boundingBox();
+			const cover = await bar.boundingBox();
+			expect( box ).not.toBeNull();
+			expect( cover ).not.toBeNull();
+			expect(
+				( box?.y ?? 0 ) + ( box?.height ?? 0 ),
+				"its foot above the bar's top"
+			).toBeLessThanOrEqual( cover?.y ?? 0 );
+		}
+	} );
+
 	test( 'uploads through the plain form without the script, placed with Fit to deck', async ( {
 		page,
 		javaScriptEnabled,
