@@ -10,3 +10,5 @@
 
 - For developers: CI's Playwright install switches any regional Ubuntu mirror, EC2's among them, to Ubuntu's own after a failed try (#290, D-2604).
 - For developers: the phone and site-tools self-tests take ports the system gives them, so two checkouts running the gates at once no longer meet on a fixed port (#281, #285, D-2605, D-2606).
+- For developers: each integration test starts with no REST server and gives its own back, so routes no longer pile up on one server; the suite's peak fell from 1.56 GB to 303 MB (#274, D-2603).
+- For developers: a test's network must-use file and shoppers' graphics' files go after it, and the purge's benchmark counts its own files alone, so a long-lived lane's site no longer fails tests on another test's leftovers (#284, #289, D-2609).

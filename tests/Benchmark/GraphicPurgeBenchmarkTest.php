@@ -47,11 +47,13 @@ final class GraphicPurgeBenchmarkTest extends IntegrationTestCase {
 		$files = $this->service( GraphicFiles::class );
 		$old   = new DateTimeImmutable( '2026-01-01 12:00:00', new DateTimeZone( 'UTC' ) );
 		$owner = GraphicOwner::session( '0123456789abcdef0123456789abcdef' )->key;
+		$made  = array();
 		for ( $n = 0; $n < self::DUE; ++$n ) {
 			$graphic = new Graphic( sprintf( '%032x', $n + 1 ), $owner, GraphicType::Png, 10, 10, 100, $old, 0 );
 			$store->add( $graphic );
 			foreach ( $graphic->files() as $file ) {
-				file_put_contents( (string) $files->path( $file ), 'x' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- The test's own files.
+				$made[] = (string) $files->path( $file );
+				file_put_contents( end( $made ), 'x' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- The test's own files.
 			}
 		}
 		self::assertSame( self::DUE, $store->unordered() );
@@ -67,7 +69,8 @@ final class GraphicPurgeBenchmarkTest extends IntegrationTestCase {
 		self::say( sprintf( 'The graphics\' purge, %s due: %.0f ms, %s queries, PHP peak %.0f MB', number_format( self::DUE ), $took, number_format( $asked ), $peak / 1048576 ) );
 		self::assertSame( self::DUE, $deleted, 'every graphic due is deleted in one run' );
 		self::assertSame( 0, $store->unordered() );
-		self::assertSame( array(), glob( dirname( (string) $files->path( 'x.png' ) ) . '/*.{png,webp}', GLOB_BRACE ) ?: array(), 'with their files' );
+		// Its own files alone: a file another test left in the site's folder is not this run's to count (#284, D-2609).
+		self::assertSame( array(), array_values( array_filter( $made, 'file_exists' ) ), 'with their files' );
 		self::assertFalse( as_has_scheduled_action( GraphicJobs::PURGE, null, Options::QUEUE_GROUP ), 'nothing is left for a run after' );
 		self::assertLessThanOrEqual( self::QUERIES, $asked, 'the run\'s queries' );
 		self::assertLessThanOrEqual( $limit, $took, sprintf( 'the run took %.0f ms, over the %.0f ms budget', $took, $limit ) );
