@@ -1493,6 +1493,14 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2643 · fast-check property tests on each TypeScript decoder of input the page does not control · 2026-12-09](#d-2643--fast-check-property-tests-on-each-typescript-decoder-of-input-the-page-does-not-control--2026-12-09)
 - [D-2644 · What the property tests found: five decoders that threw or let a wrong type through now refuse · 2026-12-09](#d-2644--what-the-property-tests-found-five-decoders-that-threw-or-let-a-wrong-type-through-now-refuse--2026-12-09)
 - [D-2645 · The OpenSSF silver practices met internally: a reproducible zip checked in CI, the assurance case, GOVERNANCE.md and the DCO sign-off; access continuity stays unmet · 2026-12-09](#d-2645--the-openssf-silver-practices-met-internally-a-reproducible-zip-checked-in-ci-the-assurance-case-governancemd-and-the-dco-sign-off-access-continuity-stays-unmet--2026-12-09)
+- [D-2680 · French typography holds a no-break space before an exclamation mark too · 2026-12-09](#d-2680--french-typography-holds-a-no-break-space-before-an-exclamation-mark-too--2026-12-09)
+- [D-2681 · An upload's budget: its queries, and each editor near twice its measure · 2026-12-09](#d-2681--an-uploads-budget-its-queries-and-each-editor-near-twice-its-measure--2026-12-09)
+- [D-2682 · A placement's budget: ten queries, and a p95 of 10 ms scaled by the runner · 2026-12-09](#d-2682--a-placements-budget-ten-queries-and-a-p95-of-10-ms-scaled-by-the-runner--2026-12-09)
+- [D-2683 · The print file's budget: 17 queries, each file near twice its measure, none past 30 seconds · 2026-12-09](#d-2683--the-print-files-budget-17-queries-each-file-near-twice-its-measure-none-past-30-seconds--2026-12-09)
+- [D-2684 · The checkout checks a carted graphic again: a deck whose graphic is gone is refused · 2026-12-09](#d-2684--the-checkout-checks-a-carted-graphic-again-a-deck-whose-graphic-is-gone-is-refused--2026-12-09)
+- [D-2685 · Each order line has a print file of its own, and every path that deletes a graphic finds its print files · 2026-12-09](#d-2685--each-order-line-has-a-print-file-of-its-own-and-every-path-that-deletes-a-graphic-finds-its-print-files--2026-12-09)
+- [D-2686 · ImageMagick draws the print file under its own limits, which the host sets · 2026-12-09](#d-2686--imagemagick-draws-the-print-file-under-its-own-limits-which-the-host-sets--2026-12-09)
+- [D-2687 · The approved email says no lead time where the shop's decks add none, and counts in the language's figures · 2026-12-09](#d-2687--the-approved-email-says-no-lead-time-where-the-shops-decks-add-none-and-counts-in-the-languages-figures--2026-12-09)
 
 ## The decisions
 
@@ -22557,3 +22565,101 @@ Each property was shown to fail with its decoder broken (a check taken out or lo
 **Tests.** Red, `bash tools/zip-reproducible.sh` on the build before: "FAILED: the zip is not reproducible: two builds of this tree differ", each entry's "file last modified on (DOS date/time)" and UT extra field apart by the seconds between builds. Green with the fix: "The zip is reproducible: two builds of this tree are the same bytes". Break: the `touch` line taken out, red again on the entries' times. Covers two builds on one machine; doesn't cover two machines or zip versions, which a shop's check against the published zip would need.
 
 **Status:** Accepted. No silver claim is made on bestpractices.dev.
+
+### D-2680 · French typography holds a no-break space before an exclamation mark too · 2026-12-09
+
+**Context.** A4 (M20's item 6) asks for French with U+00A0 before `:`, `;`, `?` and `!`. `cbuild_typography()` (tools/i18n-lib.php), which `composer i18n:check` and `FrenchTypographyTest` run, held the colon, the question mark and the semicolon, but not the exclamation mark. The English copy has none (CLAUDE.md, Copy), so the shipped French has none either, but a translator could add one and the gate would let it through.
+
+**Decision.** The rule's pattern takes `!` with `?` and `;`, and its message names all three. No French entry changes: none has an exclamation mark.
+
+**Tests.** `FrenchTypographyTest::test_a_question_mark_a_semicolon_or_an_exclamation_mark_has_a_no_break_space_before_it_and_an_apostrophe_is_curly`. Red: "Failed asserting that two arrays are identical", `Array &0 []` for `Votre image est prête!`, at FrenchTypographyTest.php:28. Break, `!` taken out of the pattern again: the same line fails.
+
+**Status:** Accepted.
+
+### D-2681 · An upload's budget: its queries, and each editor near twice its measure · 2026-12-09
+
+**Context.** A4 asks for a benchmark of an upload at the pixel cap, held as D-124 and D-171 hold theirs. M19's `GraphicUploadBenchmarkTest` held each editor to 10 s and counted no query, so it measured 0.6 s under GD and 2.9 s under Imagick against a budget 17 and 3.5 times that.
+
+**Decision.** The test counts each upload's queries and holds them to 24 everywhere (20 measured under GD, 24 under Imagick). Each editor's median is held near twice what it measured on lane 2 on 9 December 2026: GD at its cap (11.9 MP) 590 to 612 ms, held to 1,200 ms; Imagick at 30 MP 2,828 to 2,911 ms, held to 6,000 ms. The rotated Display P3 photo, 5,947 to 6,075 ms, keeps the 10 s ceiling, which is under twice its measure. All are scaled on a shared runner (D-171).
+
+**Tests.** The benchmark. Its first run with the count at 0 failed: "Failed asserting that 20 is equal to 0 or is less than 0." and, under Imagick, "24".
+
+**Status:** Accepted.
+
+### D-2682 · A placement's budget: ten queries, and a p95 of 10 ms scaled by the runner · 2026-12-09
+
+**Context.** A4 asks for a benchmark of a placement, held as D-124 and D-171 hold the state route. The editor sends a placement every 150 ms while the shopper drags (D-2151). The route reads no image.
+
+**Decision.** `tests/Benchmark/GraphicPlacementBenchmarkTest` sends 30 placements, each different, as a drag of four and a half seconds does, after one that warms the caches. It holds each to 10 queries, as measured on lane 2 on 9 December 2026: the placements' count read and written (2), the kit's build worked out to check the deck is its deck step's (7: `BuildState` reads a build's parts one each), and the visit's session written (1). It holds the p95 to 10 ms, scaled on a shared runner (D-171). The p95 measured 4.1 and 5.0 ms in two runs. What the shopper needs is the editor's beat, 150 ms, but a budget there would let a placement start reading the image unseen, so the budget sits a little over twice the measure.
+
+**Not changed.** The seven single reads are `BuildState`'s, shared by every request that works out a build; reading them in one query is a change to the core's read, not to Module A, and is listed for the release audit (A4's report).
+
+**Tests.** The benchmark, in `composer test:benchmark:integration`. Its first run with the count at 0 failed: "Failed asserting that 10 is equal to 0 or is less than 0."
+
+**Status:** Accepted.
+
+### D-2683 · The print file's budget: 17 queries, each file near twice its measure, none past 30 seconds · 2026-12-09
+
+**Context.** A4 asks for a benchmark of a print file at 300 and 600 DPI, under GD and under ImageMagick. The job runs in the background (D-2207), where PHP stops a request at its `max_execution_time`, 30 seconds by default (php.ini-production) and on most shared hosts; Action Scheduler sets no longer limit for one action.
+
+**Decision.** `tests/Benchmark/GraphicPrintBenchmarkTest`, in the `own-process` group (D-2240), makes the file of an 8.5 by 32.5 in deck from a shopper's original at the upload's 30-megapixel cap (2,800 by 10,714 pixels, sixty bands of colour), fitted to the deck, from a cold cache as the job's own request has it:
+
+| File | Library | Measured (lane 2, 9 Dec) | Budget |
+| --- | --- | --- | --- |
+| 2,625 by 9,825 px, 300 DPI | ImageMagick, its own limits | 4.0 to 4.2 s | 8 s |
+| 5,250 by 19,650 px, 600 DPI | ImageMagick, its own limits | 13.9 to 14.7 s | 30 s |
+| 2,625 by 9,825 px, 300 DPI | GD with the 693 MB the job asks for | 1.9 s, PHP peak 557 MB | 4 s |
+| 5,250 by 19,650 px, 600 DPI | GD with the 1,998 MB the job asks for | 6.0 to 6.1 s, PHP peak 1,469 MB | 12 s |
+
+Each budget is scaled on a shared runner (D-171) and none passes 30 s. The job makes 17 queries at most (the order and its lines, the graphic's record and the settings read, the file's name written), held everywhere. In a 256 MB shop GD has room for neither file, and the job refuses before it draws (D-2504) in 2 to 4 ms and 15 queries, held to 10 ms and 15.
+
+**Tests.** The benchmark. With ImageMagick held to the memory PHP leaves image work, as D-2504 had it, the 300 DPI file took 239,788 ms and the 600 DPI one 304,204 ms (D-2686).
+
+**Status:** Accepted.
+
+### D-2684 · The checkout checks a carted graphic again: a deck whose graphic is gone is refused · 2026-12-09
+
+**Context.** A4's whole-module audit, finding A-1 (blocker). A graphic in the cart is held by no order yet (`Graphic::ordered()` reads the order that holds it), so three paths may delete it while the deck's line waits: the shopper's own delete, an upload that replaces it at the count (`GraphicRoom`), and the retention, whose unordered clock runs from the upload while a persistent cart may outlast it. Nothing checked the line again: `GraphicCartHooks` judged the build at the add alone, `GraphicOrderHooks::item()` copied the line, and `PostGraphicHolds` held nothing for a record it could not find. The shopper paid for a one-off deck and staff met `PrintOutcome::Missing`.
+
+**Decision.** `GraphicCartHooks` answers the classic checkout's `woocommerce_check_cart_items` (includes/class-wc-checkout.php:367) and the Store API's `woocommerce_store_api_validate_cart_item` (src/StoreApi/Utilities/CartController.php:754, WooCommerce 11.3.1). A deck's line whose graphic `OwnGraphics::find()` no longer finds, deleted or no longer the shopper's, is refused with `cbuild_graphic_not_on_deck` and the cart's own words ("Your graphic isn't on this deck any more. Place it again on the deck step, or remove it."), a notice on the classic checkout and a 409 `RouteException` on the Store API, so no order is made. `GraphicCheckout::gone()` decides; `GraphicCheckout` takes `OwnGraphics`, as `ArtPlacing`, a 1.9.0 class, gains no member (D-1351).
+
+**Tests.** `GraphicCheckoutTest::test_the_checkout_refuses_a_deck_whose_carted_graphic_is_gone` (integration) and `GraphicCheckoutTest::test_a_carted_graphic_deleted_since_or_not_the_shoppers_is_gone` (unit). Red, the two hooks not added: "Failed asserting that two arrays are identical" at GraphicCheckoutTest.php:209, no notice. Break, `gone()` reading `null === $line`: the same line fails. They do not cover which path deleted the graphic, which `OwnGraphicsTest` and `GraphicPurgeTest` cover.
+
+**Status:** Accepted.
+
+### D-2685 · Each order line has a print file of its own, and every path that deletes a graphic finds its print files · 2026-12-09
+
+**Context.** A4's whole-module audit, findings F1 (blocker), A-2 and A-6. The print file was named by the graphic's token and its type alone (`<token>.print.png`). A graphic several orders or lines hold (D-2507) is placed on each line's own deck, so approving a second line, or making a file again, overwrote the first line's file, and its Download served the other deck's layout. And `GraphicToken::files()` and `ofFile()` knew no print file, so a record deleted by another path (`wp post delete`, a network's account deletion, the must-use file) left its print file, and the day's sweep never found one: the shopper's art at print resolution was kept for good. A file made again in another type left the old one.
+
+**Decision.**
+
+- **Named by its line.** `PrintFile::name( $token, $type, $item )` is `<token>.print.<item>.png` or `.jpg`; `PrintFile::of()` reads the token back from such a name, by `PrintFile::PRINTED`, and `GraphicToken::ofFile()` takes it, so the sweep deletes a print file whose record is gone.
+- **Found by the token.** A new port, `GraphicPrints::prints( $token )`, lists a graphic's print files; `GraphicFolder` answers it beside `GraphicFiles`, which 1.9.0 shipped and which gains no member (D-1351). `GraphicRemoval` and `GraphicLeftovers`, 1.9.0's, ask through `Service\GraphicPrintNames::of()`, which lists none where the folder can't, as 1.9.0's loaded in the request that updates the plugin; the sweep deletes those later.
+- **The must-use file** deletes `<token>.print.*` that match `GraphicLineKeys::PRINTED` (a 1.10.0 class, as `GraphicKeys` gains no constant), held to `PrintFile::PRINTED` by `GraphicKeysTest`.
+- **One file a line.** Made again in another type, the line's file in the type before is deleted.
+
+Nothing shipped names print files the old way: 1.9.0 made none.
+
+**Tests.** `PrintFileTest` (unit) names and reads, `PrintFilesTest::test_two_lines_holding_one_graphic_each_have_their_own_file` and `::test_made_again_in_another_type_the_lines_old_file_goes`, `GraphicLeftoversTest::test_a_records_print_files_go_with_it_and_the_sweep_deletes_one_left_alone`, `GraphicRoomTest`'s `ofFile()` cases, `GraphicPurgeTest::test_a_graphics_print_file_goes_with_it_in_either_type`, and `GraphicKeepingTest`'s post deletion, sweep and network cases (integration). Red: 10 failures and 2 errors over the six unit files, among them PrintFilesTest.php:215 and GraphicLeftoversTest.php:106. Breaks: every line named as line 1, "PrintFilesTest.php:215"; `ofFile()` without print files, "GraphicLeftoversTest.php:109".
+
+**Status:** Accepted.
+
+### D-2686 · ImageMagick draws the print file under its own limits, which the host sets · 2026-12-09
+
+**Context.** D-2504 held ImageMagick's memory, and its memory-mapped files, to what PHP's limit leaves image work, about 100 MB in a 256 MB shop, so a large file's pixels would go to its disk cache "rather than past what the host allows". A4's benchmark (D-2683) measured what that costs: a 300 DPI file took 239.8 s and a 600 DPI file 304.2 s, past any request's time, so on a shop with ImageMagick the job would be killed before it wrote the file. With the mapped files left at ImageMagick's own limit the 300 DPI file took 12.1 s; with nothing held, 4.0 s at 300 DPI and 14.7 s at 600.
+
+**Decision.** `ImagickPrintSheet` sets no resource limit: ImageMagick runs under its own, which the host sets in its `policy.xml`, as WordPress's own image editor and the upload's save run it. That is the host's own statement of what ImageMagick may take; PHP's limit does not count ImageMagick's memory and is no measure of it. `WpImageMemory::free()`, which only this used, is removed (1.10.0's, never shipped). A host whose policy holds ImageMagick's memory below what a 600 DPI file needs (Debian and Ubuntu ship 256 MiB) still spills to disk and is slow; 300 DPI is the default (D-2200), and `docs/BENCHMARK.md` says so. The same reasoning answers the audit's routes finding F1, which asked for the upload's decode to be held the same way: it is not, for the same cost.
+
+**Tests.** `GraphicPrintBenchmarkTest`, whose ImageMagick cases are held to 8 s and 30 s: red with D-2504's limits, 239,788 ms and 304,204 ms. `PrintFileTest::test_imagemagick_makes_the_file_gd_has_no_room_for_and_puts_its_limits_back` still holds that the limits are as they were after the job.
+
+**Status:** Accepted.
+
+### D-2687 · The approved email says no lead time where the shop's decks add none, and counts in the language's figures · 2026-12-09
+
+**Context.** A4's whole-module audit, finding F7. `graphic_lead_days` may be 0 (D-2200). The proof then says nothing of it (`ProofWords::lead()`), but the approved email said "It adds 0 days to your order's lead time." Both email counts used `%d`, not the locale's figures.
+
+**Decision.** `GraphicEmailWords::lead()` is empty under a day, and the approved email leaves an empty line out. Both counts go through `number_format_i18n()` as `%s`; the French entries move with them.
+
+**Tests.** `GraphicEmailWordsTest::test_the_lines_count_days_and_graphics`. Red: "Failed asserting that two strings are identical", `'It adds 0 days to your order's lead time.'`, at GraphicEmailWordsTest.php:61. Break, the guard taken out: the same line fails. It does not cover the email's sending, which `GraphicEmailsTest` covers.
+
+**Status:** Accepted.
