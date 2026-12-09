@@ -203,6 +203,14 @@
 			"Adapter/PostGraphicHolds.php",
 			"Adapter/WooGraphicReviews.php",
 			"Adapter/WpPrintImages.php",
+			// Cowork's 1.9.0 review (D-2737, D-2739, D-2770): WooCommerce's cart, its guest session moved to an account, and the
+			// graphics' posts and decks through WP_Query and wc_get_products(). PlacementRouteTest, GraphicSignInTest,
+			// GraphicsUsedTest and SettingsPageTest prove them in wp-env; what they decide is Service\RemovedGraphics', which
+			// ArtPlacingTest mutates.
+			"Adapter/WooGraphicsCarted.php",
+			"Adapter/WooGraphicsUsed.php",
+			"Adapter/PostGraphicHandover.php",
+			"Hooks/GraphicSignIn.php",
 			"Adapter/GdPrintSheet.php",
 			"Adapter/ImagickPrintSheet.php",
 			"Adapter/WpImageMemory.php",

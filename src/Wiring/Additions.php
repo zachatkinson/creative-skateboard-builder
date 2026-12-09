@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Cart;
 use CreativeBranding\SkateboardBuilder\Container;
 use CreativeBranding\SkateboardBuilder\Front;
 use CreativeBranding\SkateboardBuilder\Health;
+use CreativeBranding\SkateboardBuilder\Hooks;
 use CreativeBranding\SkateboardBuilder\Port;
 use CreativeBranding\SkateboardBuilder\Repository;
 use CreativeBranding\SkateboardBuilder\Rest;
@@ -94,6 +95,7 @@ final class Additions {
 			self::adds( Health\GraphicMemoryHealth::class, static fn( Health\GraphicMemoryHealth $health, Container $c ): object => $health->withUsed( $c->lazy( Port\GraphicsUsed::class ) ) ),
 			// 1.10.0: the disk's free space, checked before a graphic is written (D-2493, D-2547).
 			self::adds( Service\GraphicUploads::class, static fn( Service\GraphicUploads $uploads, Container $c ): object => $uploads->withSpace( $c->get( Port\DiskSpace::class ) ) ),
+			self::adds( Hooks\GraphicHooks::class, static fn( Hooks\GraphicHooks $hooks, Container $c ): object => $hooks->withSignIn( $c->lazy( Hooks\GraphicSignIn::class ) ) ),
 			self::adds( Abilities\BuildAbility::class, static fn( Abilities\BuildAbility $ability, Container $c ): object => $ability->withLimit( $c->lazy( Service\UserRateLimit::class ) ), Abilities\CheckBuildAbility::class, Abilities\PriceBuildAbility::class ),
 		);
 	}

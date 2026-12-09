@@ -1543,6 +1543,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2736 · The picked deck that takes a graphic links to its upload, and the status says where it is (#295) · 2026-12-09](#d-2736--the-picked-deck-that-takes-a-graphic-links-to-its-upload-and-the-status-says-where-it-is-295--2026-12-09)
 - [D-2737 · Remove graphic deletes an upload nothing else holds (#300) · 2026-12-09](#d-2737--remove-graphic-deletes-an-upload-nothing-else-holds-300--2026-12-09)
 - [D-2738 · A saved build says until when its graphic is kept, and that it is gone once it is (#299) · 2026-12-09](#d-2738--a-saved-build-says-until-when-its-graphic-is-kept-and-that-it-is-gone-once-it-is-299--2026-12-09)
+- [D-2739 · A visitor's graphics come into their account as they sign in (#296; amends D-2108) · 2026-12-09](#d-2739--a-visitors-graphics-come-into-their-account-as-they-sign-in-296-amends-d-2108--2026-12-09)
 
 ## The decisions
 
@@ -18838,7 +18839,7 @@ The body is read in a few loops, not a call a sample (D-2013). The fixed sample 
 
 **Context.** WooCommerce starts no session for a REST request.
 
-**Decision.** A signed-in shopper owns a graphic by user ID. A visitor owns it by a token kept in WooCommerce's session under `cbuild_graphic_owner`, made at their first upload; the route starts the session and sets WooCommerce's cookie (`WC()->initialize_session()`, `set_customer_session_cookie( true )`). Only the token's SHA-256 is stored with the graphic. A visitor with no session cannot upload (`cbuild_graphic_no_session`). A visitor's graphics are not carried into an account on sign-in in A1.
+**Decision.** A signed-in shopper owns a graphic by user ID. A visitor owns it by a token kept in WooCommerce's session under `cbuild_graphic_owner`, made at their first upload; the route starts the session and sets WooCommerce's cookie (`WC()->initialize_session()`, `set_customer_session_cookie( true )`). Only the token's SHA-256 is stored with the graphic. A visitor with no session cannot upload (`cbuild_graphic_no_session`). A visitor's graphics are not carried into an account on sign-in in A1. **Amended 9 Dec 2026 by D-2739:** from 1.10.0 they are, as WooCommerce moves the guest's session to the account.
 
 **Status:** Accepted.
 
@@ -23138,5 +23139,17 @@ In #294's lane audit, finding 6: the builder never asked whether any type is sav
 **Not covered.** An order that ended where its status change never reached the plugin: the purge lets it go (A-5, D-2690); this line counts it as holding the graphic, and says "With your own graphic" until the purge runs.
 
 **Tests.** `SavedBuildsPageTest::test_saving_a_build_with_a_graphic_says_until_when_it_is_kept_and_my_builds_says_once_it_is_gone` (red: the second notice missing, SavedBuildsPageTest.php:112), `SavedGraphicLineTest`, `SavedBuildActsTest::test_saving_says_until_when_the_graphic_is_kept_after_its_own_words`. Breaks: a gone graphic said as kept (red at SavedBuildsPageTest.php:116 and SavedGraphicLineTest.php:86); the save's line dropped (red at SavedBuildsPageTest.php:112 and SavedBuildActsTest.php:153).
+
+**Status:** Accepted.
+
+### D-2739 · A visitor's graphics come into their account as they sign in (#296; amends D-2108) · 2026-12-09
+
+**Context.** Cowork's 1.9.0 review, #296: a visitor who uploaded and placed a graphic, then signed in on the review's "Sign in to save this build", came back with no graphic. The placement came across in WooCommerce's session, but the graphic was owned by the session's token and the account owns by user ID (`WooGraphicOwners::current()`), so it was no longer theirs; D-2108 had left the carry out of A1. Checkout's sign-in meets the same switch with a graphic in the cart.
+
+**Decision.** Carry them. WooCommerce moves a guest's session data to the user's on the first request that finds them signed in and then fires `woocommerce_guest_session_to_user_id` (includes/class-wc-session-handler.php:254 in WooCommerce 11.3.1, since 8.8.0, checked in wp-env), whichever form signed them in: the account's, checkout's or the Sign in to save link's. `GraphicHooks` hears it (`withSignIn()`, through the container's additions, D-208) and builds `Hooks\GraphicSignIn` only then, so the boot builds nothing more (the ceiling of 56, D-2498). Where the session holds the visitor's token, every graphic that token owns becomes the account's (`Port\GraphicHandover`, `PostGraphicHandover`: the post's title and author, by which an account's graphics are found, D-2233), and the token is let go. The placement stays in the session, so the build has its graphic back as it was placed; a cart line carries its token, which is unchanged. Another visitor's graphics are untouched: only the session's own token is read. With the carry in place, no "upload it again" note is needed.
+
+**Tests.** `GraphicSignInTest` (red: `GraphicSignIn` not found, GraphicSignInTest.php:41; breaks: the hook left unwired in the additions, red at :66; the handover not called, red at :66; the author not written, red at :69, "found by the account").
+
+**Not covered.** The hook's firing itself is WooCommerce's: the test fires the action as the session handler does, not the cookie round trip that leads to it.
 
 **Status:** Accepted.

@@ -41,21 +41,22 @@ final class GraphicWiring {
 	 */
 	public static function bindings(): array {
 		return array(
-			Port\GraphicStore::class   => Adapter\PostGraphics::class,
-			Port\GraphicFiles::class   => Adapter\GraphicFolder::class,
-			Port\GraphicImages::class  => Adapter\WpGraphicImages::class,
-			Port\SentFiles::class      => Adapter\PhpSentFiles::class,
-			Port\GraphicOwners::class  => Adapter\WooGraphicOwners::class,
-			Port\GraphicOrders::class  => Adapter\WooGraphicOrders::class,
-			Port\GraphicTerms::class   => Adapter\OptionGraphicTerms::class,
-			Port\GraphicDecks::class   => Adapter\WooGraphicDecks::class,
-			Port\PlacedArts::class     => Adapter\WooPlacedArts::class,
-			Port\PrintTerms::class     => Adapter\OptionPrintTerms::class,
-			Port\GraphicHolds::class   => Adapter\PostGraphicHolds::class,
-			Port\GraphicReviews::class => Adapter\WooGraphicReviews::class,
-			Port\PrintImages::class    => Adapter\WpPrintImages::class,
-			Port\GraphicsUsed::class   => Adapter\WooGraphicsUsed::class,
-			Port\GraphicsCarted::class => Adapter\WooGraphicsCarted::class,
+			Port\GraphicStore::class    => Adapter\PostGraphics::class,
+			Port\GraphicFiles::class    => Adapter\GraphicFolder::class,
+			Port\GraphicImages::class   => Adapter\WpGraphicImages::class,
+			Port\SentFiles::class       => Adapter\PhpSentFiles::class,
+			Port\GraphicOwners::class   => Adapter\WooGraphicOwners::class,
+			Port\GraphicOrders::class   => Adapter\WooGraphicOrders::class,
+			Port\GraphicTerms::class    => Adapter\OptionGraphicTerms::class,
+			Port\GraphicDecks::class    => Adapter\WooGraphicDecks::class,
+			Port\PlacedArts::class      => Adapter\WooPlacedArts::class,
+			Port\PrintTerms::class      => Adapter\OptionPrintTerms::class,
+			Port\GraphicHolds::class    => Adapter\PostGraphicHolds::class,
+			Port\GraphicReviews::class  => Adapter\WooGraphicReviews::class,
+			Port\PrintImages::class     => Adapter\WpPrintImages::class,
+			Port\GraphicsUsed::class    => Adapter\WooGraphicsUsed::class,
+			Port\GraphicsCarted::class  => Adapter\WooGraphicsCarted::class,
+			Port\GraphicHandover::class => Adapter\PostGraphicHandover::class,
 		);
 	}
 
