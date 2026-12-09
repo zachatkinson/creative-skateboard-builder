@@ -1538,6 +1538,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2777 · tools/tidy.sh --report lists this user's shells sleeping in a loop for over an hour · 2026-12-09](#d-2777--toolstidysh---report-lists-this-users-shells-sleeping-in-a-loop-for-over-an-hour--2026-12-09)
 - [D-2778 · A map of the codebase's units, and a lane audit that says what already does each new unit's job · 2026-12-09](#d-2778--a-map-of-the-codebases-units-and-a-lane-audit-that-says-what-already-does-each-new-units-job--2026-12-09)
 - [D-2701 · Approve for print is a light request; the proof test waits for the order screen the click loads, not for 5 seconds (#311) · 2026-12-09](#d-2701--approve-for-print-is-a-light-request-the-proof-test-waits-for-the-order-screen-the-click-loads-not-for-5-seconds-311--2026-12-09)
+- [D-2702 · The deck's edges in the safe area warning are translated in that sentence's context · 2026-12-09](#d-2702--the-decks-edges-in-the-safe-area-warning-are-translated-in-that-sentences-context--2026-12-09)
 
 ## The decisions
 
@@ -23090,5 +23091,15 @@ This amends D-2102: on nginx a file is found only by its stored name, which is m
 - So the slow part on CI was the order screen loading after its first byte, on a shard that ran build-tab.spec for 8.4 minutes. The test now clicks inside `Promise.all` with `page.waitForURL( /cbuild_graphic_said=approve/, { waitUntil: 'load' } )`, as `build-tab.spec.ts` and `admin-kit.spec.ts` do, and asserts the notice once that page has loaded. No timeout is raised and nothing is retried: the wait is bounded by the test's own 60 s.
 
 **Tests.** `proof.spec.ts` › the approval on the order. Red: with the order screen held 6 s after its first bytes (a temporary `flush()` and `sleep( 6 )` in `GraphicReviewBox::render()` when the notice is asked for), the old test failed at `proof.spec.ts:178`, `expect(locator).toContainText(expected) failed ... element(s) not found ... waiting for locator('#cbuild-graphic-said')`; the new one passed under the same delay, and passes without it on chromium-desktop, webkit-phone and fr-ca. A delay before the first byte, in `decide()` or the box's `add()`, never failed the old test: the click waits for the navigation to commit.
+
+**Status:** Accepted.
+
+### D-2702 · The deck's edges in the safe area warning are translated in that sentence's context · 2026-12-09
+
+**Context.** A4's audit, F14. `ArtWords::safe()` joins "Part of your graphic is outside the safe area at %s" with "the nose", "the tail", "the left rail" or "the right rail", each a bare `__()` with no context or translator comment. French for Canada needs the preposition with the edge ("au nez"), which fits this sentence alone, and a bare msgid would carry it to any other use of "the nose".
+
+**Decision.** Each edge is `_x()` with the context `an edge of the deck, after "outside the safe area at"` and a translator comment naming the sentence it completes, so a language may word it for that sentence and nowhere else. The French entries keep their words under the context. The sentence itself, with its `%s`, is unchanged.
+
+**Tests.** `ArtWordsTest::test_each_edge_is_translated_in_the_safe_area_sentences_context_alone`: with "the nose" translated plainly as "le nez" and in the context as "au nez", the warning says "au nez and au rail gauche". Red before the change at `ArtWordsTest.php:49`, which said "le nez and the left rail".
 
 **Status:** Accepted.

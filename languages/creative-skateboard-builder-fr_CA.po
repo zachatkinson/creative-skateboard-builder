@@ -5750,19 +5750,27 @@ msgstr "%s PPP à la taille d’impression. C’est trop peu pour l’imprimer 
 msgid "Part of your graphic is outside the safe area at %s. It may be cut off there."
 msgstr "Une partie de votre image dépasse la zone sûre %s. Elle pourrait y être coupée."
 
+#. translators: An edge of the deck, completing "Part of your graphic is outside the safe area at %s".
 #: src/Words/ArtWords.php:73
+msgctxt "an edge of the deck, after \"outside the safe area at\""
 msgid "the nose"
 msgstr "au nez"
 
+#. translators: An edge of the deck, completing "Part of your graphic is outside the safe area at %s".
 #: src/Words/ArtWords.php:74
+msgctxt "an edge of the deck, after \"outside the safe area at\""
 msgid "the tail"
 msgstr "à la queue"
 
+#. translators: An edge of the deck, completing "Part of your graphic is outside the safe area at %s".
 #: src/Words/ArtWords.php:75
+msgctxt "an edge of the deck, after \"outside the safe area at\""
 msgid "the left rail"
 msgstr "au rail gauche"
 
+#. translators: An edge of the deck, completing "Part of your graphic is outside the safe area at %s".
 #: src/Words/ArtWords.php:76
+msgctxt "an edge of the deck, after \"outside the safe area at\""
 msgid "the right rail"
 msgstr "au rail droit"
 
