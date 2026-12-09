@@ -1064,6 +1064,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2495 · Your own graphic is on for new kits and in the shop default once A3 ships; existing kits stay off · 2026-12-09](#d-2495--your-own-graphic-is-on-for-new-kits-and-in-the-shop-default-once-a3-ships-existing-kits-stay-off--2026-12-09)
 - [D-2496 · A graphic staff refuse is deleted on the unordered clock, from the refusal · 2026-12-09](#d-2496--a-graphic-staff-refuse-is-deleted-on-the-unordered-clock-from-the-refusal--2026-12-09)
 - [D-2497 · A refusal refunds the deck's line alone, at its total and tax · 2026-12-09](#d-2497--a-refusal-refunds-the-decks-line-alone-at-its-total-and-tax--2026-12-09)
+- [D-2498 · The boot ceiling is 56 hookables built at boot · 2026-12-09](#d-2498--the-boot-ceiling-is-56-hookables-built-at-boot--2026-12-09)
+- [D-2499 · CLAUDE.md names fast-check among the TypeScript checks · 2026-12-09](#d-2499--claudemd-names-fast-check-among-the-typescript-checks--2026-12-09)
 - [D-2500 · A3 merged onto 1.9.0: the members fixture from v1.9.0, the printing's keys on a list of their own, and 1.10.0's accessibility and benchmark sections opened · 2026-12-09](#d-2500--a3-merged-onto-190-the-members-fixture-from-v190-the-printings-keys-on-a-list-of-their-own-and-1100s-accessibility-and-benchmark-sections-opened--2026-12-09)
 - [D-2501 · A build sent with a deck that takes no graphic goes to the cart without one, as 1.9.0 holds nothing there · 2026-12-09](#d-2501--a-build-sent-with-a-deck-that-takes-no-graphic-goes-to-the-cart-without-one-as-190-holds-nothing-there--2026-12-09)
 - [D-2502 · The review's deck line and My builds show the shopper's graphic, not the deck's photo · 2026-12-09](#d-2502--the-reviews-deck-line-and-my-builds-show-the-shoppers-graphic-not-the-decks-photo--2026-12-09)
@@ -22081,6 +22083,22 @@ Zach chose on 9 December 2026 (AskUserQuestion): "Scale by runner (Recommended)"
 **Context.** D-2206 on `m20-a3` refunds the deck's line when staff refuse its graphic. What the refund holds was an owner's call: money. Zach, 8 December 2026 (M20's plan, question 4).
 
 **Decision.** A refusal refunds the deck's line alone, at its line total and its tax, through the payment gateway where the gateway can refund, and by hand, with an order note saying so, where it can't. The other parts' lines and the shipping are not refunded. This confirms D-2206.
+
+**Status:** Accepted.
+
+### D-2498 · The boot ceiling is 56 hookables built at boot · 2026-12-09
+
+**Context.** ContainerTest holds the number of hookables every scope builds at boot to a ceiling. 1.9.0 shipped it at 52. 1.10.0 raised it to 56 for four hookables: the deck's order line, the review box's hooks, the print file's job and the emails' hooks (D-2205, D-2207, D-2510). Their services are still built only on their first ask. Moving a ceiling is an owner's call.
+
+**Decision.** The ceiling is 56. Zach approved it on 9 December 2026. Services that run only on some screens, such as the disk's free space note in Site Health (D-2547), are still built lazily and don't count against it.
+
+**Status:** Accepted.
+
+### D-2499 · CLAUDE.md names fast-check among the TypeScript checks · 2026-12-09
+
+**Context.** fast-check was approved as a dev tool on 5 December 2026 and is used in Vitest's property tests on each TypeScript decoder of input the page doesn't control (D-2643). CLAUDE.md says to ask before adding a dev tool "these docs don't already name", and it didn't name fast-check.
+
+**Decision.** CLAUDE.md's `npm run check` line names fast-check's property tests as part of Vitest. Zach approved it on 9 December 2026.
 
 **Status:** Accepted.
 
