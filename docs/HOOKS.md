@@ -355,7 +355,7 @@ In the option `cbuild_settings`. [SETTINGS.md](SETTINGS.md) has each key's defau
 | `graphic_site_count` | 1.9.0 | How many graphics no order holds the site keeps before an upload that replaces none is refused, from 10 to 10000; otherwise 200 (D-2220). |
 | `graphic_unordered_days` | 1.9.0 | Days a graphic no order holds is kept after its upload, from 1 to 365; otherwise 7. |
 | `graphic_ordered_days` | 1.9.0 | Days a graphic an order holds is kept after the order is completed, from 1 to 3650; otherwise 90. |
-| `graphic_space_margin` | 1.10.0 | The free space, in MiB, the disk must keep after a shopper's graphic or a print file is written, from 20 to 50000; otherwise 500 (D-2493, D-2546). Under it the upload is refused, `cbuild_graphic_space`. |
+| `graphic_space_margin` | 1.10.0 | The free space, in MiB, the disk must keep after a shopper's graphic or a print file is written, from 20 to 50000; otherwise 500 (D-2493, D-2546). Under it the upload is refused, `cbuild_graphic_space`, and no print file is made (D-2550). |
 | `graphic_print_dpi` | 1.10.0 | The print file's pixels an inch, a whole number from 150 to 600; otherwise 300 (D-2200). |
 | `graphic_lead_days` | 1.10.0 | Days a deck with the shopper's own graphic adds to the build's lead time, from 0 to 120; otherwise 21. |
 | `graphic_white` | 1.10.0 | Whether white in a graphic prints white, `white`, or shows the wood, `wood`; the proof follows it. Otherwise `wood`. |

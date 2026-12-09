@@ -40,6 +40,30 @@ final class PrintFile {
 	}
 
 	/**
+	 * The bytes a pixel the largest print file may take: three for its 8-bit RGB, and one more for what a PNG that
+	 * deflate cannot shrink adds, a filter byte a row and a block's few, which a JPEG at quality 95 stays well under
+	 * (D-2550).
+	 */
+	private const int BYTES_PER_PIXEL = 4;
+
+	/**
+	 * The bytes on top for the file's headers and its embedded sRGB profile, about 3 KB (D-2503, D-2550).
+	 */
+	private const int HEADERS = 65536;
+
+	/**
+	 * The most bytes a print file of this layout may take, which the job asks the disk's margin for before it draws
+	 * (D-2493, D-2550).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param PrintLayout $layout The file's layout.
+	 */
+	public static function most( PrintLayout $layout ): int {
+		return $layout->width * $layout->height * self::BYTES_PER_PIXEL + self::HEADERS;
+	}
+
+	/**
 	 * Each name a graphic's print file may have.
 	 *
 	 * @since 1.10.0

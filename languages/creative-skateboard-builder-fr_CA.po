@@ -7805,3 +7805,153 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#. translators: %s: what the shop's default for a kit switch is now, such as On, Off or a board view's name.
+#: src/Admin/BuildTab/ShopChoice.php:90
+#, php-format
+msgid "Shop default (%s)"
+msgstr "Valeur de la boutique (%s)"
+
+#: src/Admin/BuildTab/ShopChoice.php:135
+msgctxt "a kit switch, the kit's own choice"
+msgid "On"
+msgstr "Activé"
+
+#: src/Admin/BuildTab/ShopChoice.php:136
+msgctxt "a kit switch, the kit's own choice"
+msgid "Off"
+msgstr "Désactivé"
+
+#: src/Admin/BuildTab/Switches.php:207
+msgid "A deck whose Part specs take your own graphic lets the shopper upload a JPEG or PNG of their own. A build that holds one can't be added to the cart yet."
+msgstr "Une planche dont les caractéristiques acceptent votre propre image permet au client de téléverser son propre JPEG ou PNG. Un montage qui en contient une ne peut pas encore être ajouté au panier."
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/BuildTab/Switches.php:222
+msgid "A deck that takes one lets the shopper upload a JPEG or PNG of their own. A build with one can't be ordered yet."
+msgstr "Le client peut téléverser son propre JPEG ou PNG sur une planche qui l’accepte. Un montage qui en a un ne peut pas encore être commandé."
+
+#: src/Admin/Settings/Cards.php:82
+msgid "Kit features"
+msgstr "Fonctions des ensembles"
+
+#: src/Admin/Settings/Cards.php:83
+msgid "What each kit shows where its Build tab says Shop default. A new kit starts on these. A kit that sets a feature of its own keeps it."
+msgstr "Ce que montre chaque ensemble là où son onglet Montage indique Valeur de la boutique. Un nouvel ensemble part de ces valeurs. Un ensemble qui règle lui-même une fonction la garde."
+
+#: src/Admin/Settings/GraphicTermFields.php:153
+msgid "Free space to keep"
+msgstr "Espace libre à garder"
+
+#. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
+#: src/Admin/Settings/GraphicTermFields.php:155
+#, php-format
+msgid "A graphic is refused when the disk would have less free space than this after it, and Site Health warns from twice this. A whole number from %1$s to %2$s."
+msgstr "Une image est refusée quand le disque garderait moins d’espace libre que ceci après elle, et Santé du site avertit à partir du double. Un nombre entier de %1$s à %2$s."
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/Settings/GraphicTermFields.php:156
+msgid "A graphic is refused when the disk would have less free space than this after it."
+msgstr "Une image est refusée quand le disque garderait moins d’espace libre que ceci après elle."
+
+#: src/Admin/Settings/SwitchTermFields.php:64
+msgctxt "a kit switch, the shop's default"
+msgid "On"
+msgstr "Activé"
+
+#: src/Admin/Settings/SwitchTermFields.php:65
+msgctxt "a kit switch, the shop's default"
+msgid "Off"
+msgstr "Désactivé"
+
+#. translators: 1: how many of the shop's default features are on, such as 10. 2: how many there are, such as 11.
+#: src/Admin/Settings/SwitchTermFields.php:108
+#, php-format
+msgid "%1$s of %2$s feature on"
+msgid_plural "%1$s of %2$s features on"
+msgstr[0] "%1$s fonction sur %2$s activée"
+msgstr[1] "%1$s fonctions sur %2$s activées"
+
+#: src/Health/SiteInfo.php:95
+msgid "Free space to keep (MB)"
+msgstr "Espace libre à garder (Mo)"
+
+#: src/Health/SpaceHealth.php:68
+msgid "Free space for graphics"
+msgstr "Espace libre pour les images"
+
+#: src/Health/SpaceHealth.php:69
+msgid "Could not be read"
+msgstr "Illisible"
+
+#: src/Health/SpaceHealth.php:90
+msgid "Free space for shoppers' graphics"
+msgstr "Espace libre pour les images des clients"
+
+#. translators: %s: the deck's name.
+#: src/Words/ReviewWords.php:126
+#, php-format
+msgid "No print file was made for %s: the server hasn't the free space to keep it. Free some space on the host, ask the host for more, or lower Free space to keep in the settings, then make it again from the Your own graphic box."
+msgstr "Aucun fichier d’impression n’a été préparé pour %s : le serveur n’a pas l’espace libre pour le garder. Libérez de l’espace chez l’hébergeur, demandez-lui-en plus, ou baissez Espace libre à garder dans les réglages, puis préparez-le de nouveau depuis la boîte Votre propre image."
+
+#: src/Words/SpaceWords.php:32
+msgid "This shop has no room to keep your graphic right now. Try again later."
+msgstr "Cette boutique n’a pas la place de garder votre image pour le moment. Réessayez plus tard."
+
+#: src/Words/SpaceWords.php:44
+msgid "There is room on the disk for shoppers' graphics"
+msgstr "Le disque a de la place pour les images des clients"
+
+#: src/Words/SpaceWords.php:45
+msgid "The disk is running low on space for shoppers' graphics"
+msgstr "Le disque manque d’espace pour les images des clients"
+
+#: src/Words/SpaceWords.php:46
+msgid "Shoppers' graphics are refused: the disk is nearly full"
+msgstr "Les images des clients sont refusées : le disque est presque plein"
+
+#: src/Words/SpaceWords.php:47
+msgid "The free space for shoppers' graphics could not be read"
+msgstr "L’espace libre pour les images des clients n’a pas pu être lu"
+
+#. translators: 1: the free space, such as 99 MB. 2: the space the shop keeps free, such as 500 MB.
+#: src/Words/SpaceWords.php:64
+#, php-format
+msgid "Only %1$s is free on the disk that holds the uploads folder, less than the %2$s the shop keeps free, so shoppers' graphics are refused until there is more."
+msgstr "Seulement %1$s sont libres sur le disque du dossier des téléversements, moins que les %2$s que la boutique garde libres, alors les images des clients sont refusées jusqu’à ce qu’il y en ait plus."
+
+#: src/Words/SpaceWords.php:68
+msgid "This host does not let WordPress read the free space on its disk, so shoppers' graphics are taken without checking it."
+msgstr "Cet hébergeur ne laisse pas WordPress lire l’espace libre de son disque, alors les images des clients sont acceptées sans le vérifier."
+
+#. translators: 1: the free space, such as 2 GB. 2: the space the shop keeps free, such as 500 MB.
+#: src/Words/SpaceWords.php:71
+#, php-format
+msgid "%1$s is free on the disk that holds the uploads folder. Shoppers' graphics are refused when less than %2$s would be left after one."
+msgstr "%1$s sont libres sur le disque du dossier des téléversements. Les images des clients sont refusées quand il resterait moins de %2$s après l’une d’elles."
+
+#: src/Words/SpaceWords.php:84
+msgid "Free some space on the host, ask your host for more, or lower Free space to keep in WooCommerce > Settings > Builder, Shoppers' own graphics."
+msgstr "Libérez de l’espace chez l’hébergeur, demandez-lui-en plus, ou baissez Espace libre à garder dans WooCommerce > Réglages > Configurateur, Images des clients."
+
+#: templates/admin/settings-kits-own.php:19
+msgid "Kits that set their own features"
+msgstr "Ensembles qui règlent leurs propres fonctions"
+
+#: templates/admin/settings-kits-own.php:20
+msgid "The shop's defaults do not reach these features. To have a kit follow them, choose Shop default on its Build tab."
+msgstr "Les valeurs de la boutique ne s’appliquent pas à ces fonctions. Pour qu’un ensemble les suive, choisissez Valeur de la boutique dans son onglet Montage."
+
+#: build/builder/index.js:1
+msgid "Edit the kit's features"
+msgstr "Modifier les fonctions de l’ensemble"
+
+#. translators: %s: the kit's name.
+#: build/builder/index.js:2
+#, js-format
+msgid "Edit %s's features"
+msgstr "Modifier les fonctions de %s"
+
+#: build/builder/index.js:2
+msgid "Edit the shop's default features"
+msgstr "Modifier les fonctions par défaut de la boutique"

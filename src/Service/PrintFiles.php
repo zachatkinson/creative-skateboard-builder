@@ -14,9 +14,12 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintFile;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLayout;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintMemory;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\SpaceMargin;
+use CreativeBranding\SkateboardBuilder\Port\DiskSpace;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
+use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\PrintImages;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 
@@ -44,12 +47,15 @@ final class PrintFiles {
 	 * @param GraphicFiles   $files    Their private folder.
 	 * @param PrintImages    $images   Makes the file.
 	 * @param PrintTerms     $terms    The shop's printing settings.
+	 * @param DiskSpace      $space    The disk's free space.
+	 * @param GraphicTerms   $graphics The graphics' settings, the free space to keep among them (D-2546).
 	 */
-	public function __construct( private GraphicReviews $reviews, private GraphicStore $store, private GraphicFiles $files, private PrintImages $images, private PrintTerms $terms ) {}
+	public function __construct( private GraphicReviews $reviews, private GraphicStore $store, private GraphicFiles $files, private PrintImages $images, private PrintTerms $terms, private DiskSpace $space, private GraphicTerms $graphics ) {}
 
 	/**
 	 * Make a line's print file, and say how it went. Where GD makes it, the memory is asked first, and where it has no
-	 * room for every image GD holds at once, nothing is made (D-2504).
+	 * room for every image GD holds at once, nothing is made (D-2504). Nor is it where the disk would keep less than the
+	 * shop's free space after the largest the file may be (D-2493, D-2550).
 	 *
 	 * @since 1.10.0
 	 *
@@ -65,6 +71,9 @@ final class PrintFiles {
 		$room                                      = $this->images->room();
 		if ( null !== $room && $room < $pixels ) {
 			return PrintOutcome::NoMemory;
+		}
+		if ( ! SpaceMargin::of( $this->graphics->settings() )->fits( $this->space->free(), PrintFile::most( $layout ) ) ) {
+			return PrintOutcome::NoSpace;
 		}
 		$name = PrintFile::name( $token, $type );
 		$to   = $this->files->path( $name );

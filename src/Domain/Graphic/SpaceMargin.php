@@ -14,8 +14,8 @@ namespace CreativeBranding\SkateboardBuilder\Domain\Graphic;
  * written only where the disk keeps the margin free after it; where the free space can't be read, as where a host
  * disables `disk_free_space()`, nothing is refused, as WordPress's own check for updates refuses nothing then.
  *
- * The print file's job (A3, D-2493) asks `fits()` with the most bytes a print file may take before it draws, and
- * says a refusal in an order note; the upload asks it with the shop's byte limit.
+ * The print file's job asks `fits()` with the most bytes a print file may take, `PrintFile::most()`, before it draws,
+ * and says a refusal in an order note (D-2550); the upload asks it with the shop's byte limit.
  *
  * @since 1.10.0
  */
