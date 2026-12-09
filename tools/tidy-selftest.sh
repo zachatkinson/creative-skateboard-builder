@@ -5,7 +5,7 @@
 #   lane worktree whose commits are all on origin's copy, and names, and keeps, one that isn't;
 # - tools/release-tidy.sh removes each worktree whose commits are all in the tag, puts the main checkout on main and
 #   fast-forwards it, or refuses to when it has changes, and lists the branches with commits the tag lacks, deleting
-#   none;
+#   none; a landed worktree on main goes first, without the branch main, so the main checkout can take it (D-2724);
 # - tools/tidy.sh --report lists the worktrees, the branches not in main or the milestone's branch, this project's
 #   wp-env sites whose checkout is gone, the main checkout's branch and the free disk, and removes nothing: another
 #   project's sites, a site whose name isn't its checkout's and hash-named volumes are left out.
@@ -119,6 +119,8 @@ echo change > "$repo/a.txt"
 check 'release-tidy refuses to move a main checkout with changes' '! run release-tidy.sh v1.10.1 && grep -q "has changes" "$work/out" && [ "$(git -C "$repo" branch --show-current)" = m15-admin ]'
 check 'and still removes each worktree whose commits are all in the tag' '[ ! -d "$work/lane-d" ] && ! git -C "$repo" rev-parse -q --verify lane-d > /dev/null'
 git -C "$repo" checkout -q -- a.txt
+git worktree add -q "$work/holder" main
+check 'release-tidy removes a landed worktree on main first, then puts the main checkout on main in the same run' 'run release-tidy.sh v1.10.1 && [ ! -d "$work/holder" ] && [ "$(git -C "$repo" branch --show-current)" = main ]'
 check 'release-tidy puts the main checkout on main, fast-forwarded to the tag' 'run release-tidy.sh v1.10.1 && [ "$(git -C "$repo" branch --show-current)" = main ] && [ "$(git -C "$repo" rev-parse HEAD)" = "$(git -C "$repo" rev-parse "v1.10.1^{commit}")" ]'
 check 'release-tidy keeps a worktree the tag lacks, and names it' '[ -d "$work/lane-c" ] && grep -q "lane-c" "$work/out"'
 check 'release-tidy lists the branches with commits the tag lacks, deleting none' 'grep -q "open-branch" "$work/out" && git -C "$repo" rev-parse -q --verify open-branch > /dev/null && git -C "$repo" rev-parse -q --verify m15-admin > /dev/null && ! grep -q "done-branch" "$work/out"'

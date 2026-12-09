@@ -5,7 +5,8 @@
 # - a landed worktree, even one whose commits landed as cherry-picks, goes with its branch and its own wp-env sites,
 #   and another checkout's sites stay;
 # - on macOS, a folder the worktree ignores that carries a deny-delete ACL, as Firefox's scratch home's Library does,
-#   doesn't stop it going (D-2723).
+#   doesn't stop it going (D-2723);
+# - a detached worktree goes with no branch to delete, and a worktree on main never takes main with it (D-2724).
 set -euo pipefail
 # A hook's git variables would point this at the checkout that runs it, not at its throwaway repository (D-1048).
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
@@ -61,6 +62,8 @@ if [ "$(uname -s)" = Darwin ]; then
 	chmod +a 'group:everyone deny delete' "$work/acl/tmp/firefox-home-8898-0/Library"
 fi
 
+git worktree add -q --detach "$work/detached"
+
 git worktree add -q "$work/open" -b open
 git -C "$work/open" commit -q --allow-empty -m 'Wip: not landed anywhere'
 git worktree add -q "$work/dirty" -b dirty
@@ -78,12 +81,17 @@ check 'a dry run removes nothing' 'done_ --dry-run "$work/landed" && [ -d "$work
 check 'a landed worktree goes, with its branch' 'done_ "$work/landed" && [ ! -d "$work/landed" ] && ! git rev-parse -q --verify landed >/dev/null'
 check 'its own wp-env sites go, both' '[ ! -d "$WP_ENV_HOME/wp-env-landed-1a2b3c4d" ] && [ ! -d "$WP_ENV_HOME/wp-env-landed-tests-5e6f7a8b" ] && grep -q "wp-env-landed-1a2b3c4d" "$work/docker.log"'
 check 'the site of another checkout stays' '[ -d "$WP_ENV_HOME/wp-env-other-9c0d1e2f" ] && ! grep -q "wp-env-other" "$work/docker.log"'
+check 'a landed worktree with no branch (detached) goes' 'done_ "$work/detached" && [ ! -d "$work/detached" ] && grep -q "No branch to delete" "$work/out"'
 if [ "$darwin" = 1 ]; then
 	check 'a deny-delete ACL in an ignored folder does not stop it' 'done_ "$work/acl" && [ ! -d "$work/acl" ] && ! git rev-parse -q --verify acl >/dev/null'
 else
 	echo 'ok: a deny-delete ACL in an ignored folder does not stop it (skipped: ACLs set with chmod +a are macOS only)'
 	check 'an ignored folder does not stop it' 'done_ "$work/acl" && [ ! -d "$work/acl" ]'
 fi
+git switch -q -c side
+git worktree add -q "$work/on-main" main
+check 'a landed worktree on main goes, and the branch main stays' 'done_ "$work/on-main" && [ ! -d "$work/on-main" ] && git rev-parse -q --verify refs/heads/main > /dev/null && grep -q "Kept: the branch main" "$work/out"'
+git switch -q main
 # An ACL left behind by a failed check would stop the trap's rm.
 [ ! -d "$work/acl" ] || chmod -RN "$work/acl" 2> /dev/null || true
 

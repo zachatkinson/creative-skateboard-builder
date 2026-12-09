@@ -3,12 +3,13 @@
 #
 #   bash tools/release-tidy.sh <tag>
 #
-# 1. The main checkout goes to main and pulls with --ff-only, so it never sits on an old milestone's branch (the main
-#    checkout sat on m15-admin from M15 to M20). It refuses when the checkout has changes, and says so; the rest still
-#    runs.
-# 2. Each worktree whose commits are all in the tag goes, with its branch and its own wp-env sites, through
+# 1. Each worktree whose commits are all in the tag goes, with its branch and its own wp-env sites, through
 #    tools/worktree-done.sh --into <tag>. One with changes or a commit the tag lacks is named and kept. The checkout
-#    this runs from is left alone.
+#    this runs from is left alone. A landed worktree on main goes first and leaves the branch, so step 2 can take it
+#    (D-2724).
+# 2. The main checkout goes to main and pulls with --ff-only, so it never sits on an old milestone's branch (the main
+#    checkout sat on m15-admin from M15 to M20). It refuses when the checkout has changes, or when git can't move it,
+#    and says so; the rest still runs.
 # 3. The branches with commits the tag lacks are listed, by subject as worktree-done.sh counts them. None is deleted:
 #    that is the owner's call.
 #
@@ -35,16 +36,6 @@ self="$(git rev-parse --show-toplevel)"
 self="$(cd "$self" && pwd -P)"
 status=0
 
-echo "== The main checkout, ${main}"
-if [ -n "$(git -C "$main" status --porcelain)" ]; then
-	echo "Refused: ${main} has changes, so it stays on $(git -C "$main" rev-parse --abbrev-ref HEAD). Commit or drop them, then: git switch main && git pull --ff-only" >&2
-	status=1
-else
-	git -C "$main" switch -q main
-	git -C "$main" pull -q --ff-only origin main
-	echo "On main at $(git -C "$main" rev-parse --short HEAD)."
-fi
-
 echo "== Worktrees landed in ${tag}"
 git worktree list --porcelain | sed -n 's/^worktree //p' | while IFS= read -r tree; do
 	[ "$tree" != "$main" ] || continue
@@ -58,6 +49,19 @@ git worktree list --porcelain | sed -n 's/^worktree //p' | while IFS= read -r tr
 	fi
 	bash "$here/worktree-done.sh" --into "$tag" "$tree" 2>&1 || true
 done
+
+echo "== The main checkout, ${main}"
+if [ -n "$(git -C "$main" status --porcelain)" ]; then
+	echo "Refused: ${main} has changes, so it stays on $(git -C "$main" rev-parse --abbrev-ref HEAD). Commit or drop them, then: git switch main && git pull --ff-only" >&2
+	status=1
+else
+	if git -C "$main" switch -q main && git -C "$main" pull -q --ff-only origin main; then
+		echo "On main at $(git -C "$main" rev-parse --short HEAD)."
+	else
+		echo "Refused: ${main} could not move to main and fast-forward; git said why above." >&2
+		status=1
+	fi
+fi
 
 echo "== Branches with commits ${tag} lacks (none deleted)"
 found=0

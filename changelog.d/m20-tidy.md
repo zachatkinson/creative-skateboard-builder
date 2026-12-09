@@ -7,3 +7,4 @@
 ### Fixed
 
 - For developers: Firefox's scratch homes go when a browser run ends, and `tools/worktree-done.sh` clears a worktree's macOS ACLs before removing it, so the deny-delete ACL Firefox's Library carries no longer stops a worktree from going (D-2723).
+- For developers: `tools/worktree-done.sh` never deletes `main`, and removes a detached worktree without failing on its missing branch; `tools/release-tidy.sh` removes the landed worktrees before it moves the main checkout, so one holding `main` no longer stops the run (D-2724).

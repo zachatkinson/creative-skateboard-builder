@@ -3,7 +3,7 @@
 #
 #   bash tools/worktree-done.sh [--dry-run] [--into <ref>]... <worktree>
 #
-# It refuses the main checkout, a worktree with changes, and one with any commit whose subject is not on a ref it
+# It never deletes main, nor a branch a detached worktree lacks (D-2724). It refuses the main checkout, a worktree with changes, and one with any commit whose subject is not on a ref it
 # landed in: origin/main, or each --into given (a milestone's branch). A commit counts by its subject, so one that
 # landed as a cherry-pick or through a lane's merge counts. The wp-env sites removed are those whose docker-compose.yml
 # mounts this worktree's own path, so another checkout's stay. Docker is $CBUILD_DOCKER, wp-env's home $WP_ENV_HOME
@@ -73,9 +73,17 @@ for site in ${sites[@]+"${sites[@]}"}; do
 	fi
 done
 say "remove worktree" "$path"
-say "delete branch" "$branch"
+# A detached worktree has no branch, and main is never deleted, whatever worktree held it (D-2724).
+case "$branch" in
+	HEAD) echo "No branch to delete: ${path} is detached." ;;
+	main) echo "Kept: the branch main." ;;
+	*) say "delete branch" "$branch" ;;
+esac
 if [ "$dry" = 0 ]; then
 	clear_acls "$path"
 	git --git-dir="$common" worktree remove "$path"
-	git --git-dir="$common" branch -D -q "$branch"
+	case "$branch" in
+		HEAD | main) ;;
+		*) git --git-dir="$common" branch -D -q "$branch" ;;
+	esac
 fi
