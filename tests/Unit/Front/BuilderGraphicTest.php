@@ -38,6 +38,7 @@ use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
 use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
 use CreativeBranding\SkateboardBuilder\Service\ShopFit;
 use CreativeBranding\SkateboardBuilder\Support\LayerPlace;
+use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeComposedLayers;
@@ -185,7 +186,7 @@ final class BuilderGraphicTest extends TestCase {
 		self::assertSame( array( 'deck-1', 'graphic-1' ), array_column( $layers, 'key' ) );
 		self::assertSame( array( '', 0, 0, '' ), array( $layers[1]['src'], $layers[1]['width'], $layers[1]['height'], $layers[1]['inner'] ) );
 		self::assertNull( $view['scene']['deck']['art'], 'the 3D deck keeps its own underside' );
-		self::assertSame( '', $view['graphic']['held'], 'nothing placed, nothing held (UX-7, D-2258)' );
+		self::assertArrayNotHasKey( 'held', $view['graphic'], 'the cart hold is lifted, and its line with it (D-2505)' );
 		// The 1.9.0 audit's UX-11 (D-2265): the description says the graphic once one is placed; until then the
 		// editor's script is given the words to say it with.
 		self::assertSame( $this->view( SlotKey::DECK, false )['picture']['description'], $view['picture']['description'] );
@@ -240,12 +241,33 @@ final class BuilderGraphicTest extends TestCase {
 			self::assertArrayHasKey( 'top', $view['scene']['deck']['texture'], 'the top kept' );
 		}
 		self::assertFalse( $this->view( SlotKey::TRUCKS )['graphic']['art']['shown'], 'the editor is the deck step\'s alone' );
-		// The 1.9.0 audit's UX-7 (D-2258): on every step, the review's above all, the build says it waits out of the cart.
+		// The 1.9.0 audit's UX-7 (D-2258) said on every step that the build waited out of the cart; A3 lifts the hold,
+		// and the line goes with it (D-2505).
 		foreach ( array( SlotKey::DECK, SlotKey::TRUCKS, SlotKey::GRIP ) as $step ) {
-			self::assertSame( GraphicWords::held(), $this->view( $step )['graphic']['held'], "held, said on the {$step} step" );
+			self::assertArrayNotHasKey( 'held', $this->view( $step )['graphic'], "nothing held on the {$step} step" );
 			$picture = $this->view( $step )['picture'];
 			self::assertStringEndsWith( ' Your own graphic is on the deck.', $picture['description'], "the description says it on the {$step} step (UX-11, D-2265)" );
 		}
+	}
+
+	// #288: the review's deck line showed the deck's own picture while the review's large picture showed the graphic.
+	// Its thumbnail is the placed graphic's display copy (D-2297), as the picture's layer is; nothing placed, the deck's.
+	public function test_the_reviews_deck_line_shows_the_placed_graphic_not_the_decks_own_picture(): void {
+		$plain = self::row( $this->view( BuildLink::REVIEW ), SlotKey::DECK );
+		self::assertTrue( $plain['hasImage'] );
+		self::assertStringNotContainsString( '/graphics/', $plain['src'], 'nothing placed, the deck\'s own' );
+		$this->kept[ self::KIT ] = array(
+			'token' => self::TOKEN,
+			'at'    => '1000,-2000,203200,90',
+		);
+		$view = $this->view( BuildLink::REVIEW );
+		$deck = self::row( $view, SlotKey::DECK );
+		self::assertSame(
+			array( true, 'https://shop.test/wp-json/cbuild/v1/graphics/' . self::TOKEN . '?size=view&_wpnonce=nonce-wp_rest', '', '', 2400, 9600 ),
+			array( $deck['hasImage'], $deck['src'], $deck['srcset'], $deck['sizes'], $deck['width'], $deck['height'] )
+		);
+		self::assertStringContainsString( ThemeClasses::CLASS_REVIEW_PHOTO, $deck['photoClasses'] );
+		self::assertStringNotContainsString( ThemeClasses::CLASS_REVIEW_DRAWN, $deck['photoClasses'], 'the graphic, not a layer drawn small' );
 	}
 
 	public function test_a_deck_with_no_layer_image_shows_the_placed_graphic_in_its_photo_s_place(): void {
@@ -301,6 +323,22 @@ final class BuilderGraphicTest extends TestCase {
 		$shown         = $this->builder()->show( self::KIT, new BuildLink( array( SlotKey::DECK => $deck ), null, $step ), self::BASE );
 		self::assertNotNull( $shown );
 		return $shown['view'];
+	}
+
+	/**
+	 * A slot's row of the review.
+	 *
+	 * @param array<string, mixed> $view The builder's view at the review.
+	 * @param string               $slot The slot.
+	 * @return array<string, mixed>
+	 */
+	private static function row( array $view, string $slot ): array {
+		foreach ( $view['review']['items'] as $item ) {
+			if ( $slot === $item['key'] ) {
+				return $item;
+			}
+		}
+		self::fail( "No {$slot} row." );
 	}
 
 	private function builder(): Builder {

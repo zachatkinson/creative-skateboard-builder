@@ -73,7 +73,7 @@ final class SettingsFormTest extends IntegrationTestCase {
 		self::fail( "No field {$id}." );
 	}
 
-	public function test_the_tab_is_described_in_six_cards_most_used_first_the_rare_ones_shut(): void {
+	public function test_the_tab_is_described_in_seven_cards_most_used_first_the_rare_ones_shut(): void {
 		$form = $this->page()->form()->toArray();
 
 		self::assertSame( 'cbuild-settings', $form['id'] );
@@ -86,12 +86,13 @@ final class SettingsFormTest extends IntegrationTestCase {
 				array( 'kits', array( 'default_on', 'fee', 'lead_time', 'returns_notice' ), 'kits_said' ),
 				array( 'switches', array( 'switch_start_button', 'switch_swaps', 'switch_guide', 'switch_picks', 'switch_ratings', 'switch_board_view', 'switch_tricks', 'switch_view_graphic', 'switch_ar', 'switch_save_build', 'switch_build_link', 'switch_own_graphic' ), 'switches_said' ),
 				array( 'graphics', array( 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_hourly', 'graphic_site_count', 'graphic_unordered_days', 'graphic_ordered_days', 'graphic_space_margin' ), 'graphics_said' ),
+				array( 'printing', array( 'graphic_print_dpi', 'graphic_lead_days', 'graphic_white', 'graphic_print_type', 'graphic_print_bleed', 'graphic_refusals' ), 'printing_said' ),
 				array( 'requests', array( 'rate', 'header' ), 'requests_said' ),
 			),
 			$cards
 		);
 		// The admin styling research's Should 3 (M16's review, S12): an open card has no toggle; a shut one has.
-		self::assertSame( array( false, false, null, null, null, null ), array_map( static fn( array $card ): ?bool => $card['collapsible'] ?? null, $form['cards'] ) );
+		self::assertSame( array( false, false, null, null, null, null, null ), array_map( static fn( array $card ): ?bool => $card['collapsible'] ?? null, $form['cards'] ) );
 		foreach ( $form['fields'] as $field ) {
 			self::assertLessThanOrEqual( 140, mb_strlen( (string) ( $field['description'] ?? '' ) ), "{$field['id']}'s help is 140 characters at most" );
 		}

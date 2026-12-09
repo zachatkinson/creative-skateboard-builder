@@ -1,6 +1,6 @@
 <?php
 /**
- * A build with a graphic placed waits out of the cart.
+ * A build with the shopper's own graphic goes to the cart confirmed, and its deck's line carries the graphic.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -9,32 +9,53 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Cart;
 
+use Automattic\WooCommerce\StoreApi\Exceptions\RouteException;
 use Closure;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\OrderRefusal;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Hookable;
-use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
+use CreativeBranding\SkateboardBuilder\Service\GraphicCheckout;
+use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\KitType;
+use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Words\ProofWords;
+use WP_REST_Request;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * Refuses to add a kit to the cart while the shopper's own graphic is placed on its deck, until the shop can approve
- * and print one (spec: Module A, A3; D-2156). It runs before the build's own check, by the form and by the Store
- * API's add-item, which both ask `woocommerce_add_to_cart_validation`, and says why in words.
+ * From 1.9.0 a kit whose deck held the shopper's own graphic waited out of the cart (D-2156). From 1.10.0 it goes in
+ * once the shopper confirms, in words, that they checked the proof and that they own the graphic or may print it, on a
+ * deck that takes it and sharp enough to print (spec: Proof, rights, approval and the print file (A3); D-2204). It is
+ * judged where each route first has the build, before the build's own check: the form's and wc-ajax's validation, and
+ * the Store API's request. Then the deck's own line carries the graphic (D-2205) and says the one-off deck's terms.
  *
  * @since 1.9.0
+ * @since 1.10.0 Takes a confirmed graphic, on the deck's line.
  */
 final class GraphicCartHooks implements Hookable {
+
+	/**
+	 * The deck each kit's add confirmed in this request, by kit: the deck's line, added after the kit's, carries the
+	 * graphic only then.
+	 *
+	 * @var array<int, int>
+	 */
+	private array $confirmed = array();
 
 	/**
 	 * Constructor.
 	 *
 	 * @since 1.9.0
+	 * @since 1.10.0 Takes A3's checkout.
 	 *
-	 * @param Closure(): ArtPlacing $placing Knows what is placed on a kit's deck.
+	 * @param Closure(): GraphicCheckout $checkout Judges a build with a graphic, and makes its deck's line.
 	 */
-	public function __construct( private Closure $placing ) {}
+	public function __construct( private Closure $checkout ) {}
 
 	/**
 	 * Attach hooks.
@@ -44,11 +65,18 @@ final class GraphicCartHooks implements Hookable {
 	public function register(): void {
 		// includes/class-wc-form-handler.php:1094, src/StoreApi/Utilities/CartController.php:338 (WooCommerce 11.3.1), before CartHooks (10).
 		add_filter( 'woocommerce_add_to_cart_validation', array( $this, 'validate' ), 4, 6 );
+		// src/StoreApi/Routes/V1/CartAddItem.php:118, after CartHooks has judged the build (10).
+		add_filter( 'woocommerce_store_api_add_to_cart_data', array( $this, 'sent' ), 20, 2 );
+		// includes/class-wc-cart.php:1331: the deck's line, which BuildAttach adds after the kit's.
+		add_filter( 'woocommerce_add_cart_item_data', array( $this, 'itemData' ), 20, 3 );
+		// includes/wc-template-functions.php's wc_get_formatted_cart_item_data(), and the Store API's cart item schema.
+		add_filter( 'woocommerce_get_item_data', array( $this, 'shown' ), 20, 2 );
 	}
 
 	/**
-	 * Refuse a build whose deck holds a graphic, read from the build the Store API put on the line or the picks the
-	 * form posted, as the build's own check reads them.
+	 * The form's add, or the Store API's judged already: a kit whose deck holds a graphic, read from the build the Store
+	 * API put on the line or the picks the form posted, as the build's own check reads them, is refused in words unless
+	 * it may be ordered.
 	 *
 	 * @since 1.9.0
 	 *
@@ -61,12 +89,106 @@ final class GraphicCartHooks implements Hookable {
 	 */
 	public function validate( mixed $passed, mixed $product, mixed $quantity = 1, mixed $variation = 0, mixed $chosen = array(), mixed $item = array() ): mixed {
 		unset( $quantity, $variation, $chosen );
-		$id = is_numeric( $product ) ? (int) $product : 0;
-		if ( true !== $passed || ! KitType::is( $id ) || ! ( $this->placing )()->holds( $id, self::picks( $id, $item ) ) ) {
+		$id       = is_numeric( $product ) ? (int) $product : 0;
+		$checkout = ( $this->checkout )();
+		if ( true !== $passed || ! KitType::is( $id ) || isset( $this->confirmed[ $id ] ) || ! $checkout->holds( $id, self::picks( $id, $item ) ) ) {
 			return $passed;
 		}
-		wc_add_notice( esc_html__( 'This shop can\'t take orders for your own graphic yet. Remove the graphic from the deck to add this build to your cart.', 'creative-skateboard-builder' ), 'error' );
+		$refusal = $this->judge( $checkout, $id, PostedBuild::sent() );
+		if ( null === $refusal ) {
+			return true;
+		}
+		wc_add_notice( esc_html( ProofWords::refused( $refusal ) ), 'error' );
 		return false;
+	}
+
+	/**
+	 * The Store API's add-item: a kit whose deck holds a graphic is refused with the route's own kind of error unless it
+	 * may be ordered.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param mixed $data    What the route will add.
+	 * @param mixed $request The request.
+	 *
+	 * @throws RouteException When the graphic may not be ordered.
+	 */
+	public function sent( mixed $data, mixed $request ): mixed {
+		$id       = is_array( $data ) && is_numeric( $data['id'] ?? null ) ? (int) $data['id'] : 0;
+		$checkout = ( $this->checkout )();
+		if ( ! $request instanceof WP_REST_Request || ! KitType::is( $id ) ) {
+			return $data;
+		}
+		$sent = $request->get_param( CartHooks::REQUEST );
+		if ( ! $checkout->holds( $id, Cast::map( Cast::map( $sent )['picks'] ?? null ) ) ) {
+			return $data;
+		}
+		$refusal = $this->judge( $checkout, $id, $sent );
+		if ( null !== $refusal ) {
+			throw new RouteException( esc_html( $refusal->value ), esc_html( ProofWords::refused( $refusal ) ), 400 );
+		}
+		return $data;
+	}
+
+	/**
+	 * The deck's line, as BuildAttach adds it after a confirmed kit's: it carries the graphic placed on it.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param mixed $item      The cart item data.
+	 * @param mixed $product   The product's ID.
+	 * @param mixed $variation The variation's ID, or 0.
+	 */
+	public function itemData( mixed $item, mixed $product, mixed $variation = 0 ): mixed {
+		$part = Cast::int( $variation ) > 0 ? Cast::int( $variation ) : Cast::int( $product );
+		$kit  = array_search( $part, $this->confirmed, true );
+		if ( ! is_array( $item ) || false === $kit || SlotKey::DECK !== ( $item[ Options::CART_SLOT ] ?? null ) ) {
+			return $item;
+		}
+		$line = ( $this->checkout )()->line( $kit, $part );
+		if ( null !== $line ) {
+			$item[ GraphicLineKeys::CART ] = $line->toArray();
+		}
+		return $item;
+	}
+
+	/**
+	 * What the deck's line says in the cart, the mini-cart and the checkout: that the graphic is the shopper's own and
+	 * printed once the shop approves it, and the one-off deck's returns notice, before checkout (D-2202).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param mixed $data What the line lists so far.
+	 * @param mixed $item The cart item.
+	 * @return mixed
+	 */
+	public function shown( mixed $data, mixed $item = null ): mixed {
+		if ( ! is_array( $data ) || ! is_array( $item ) || null === GraphicLine::read( $item[ GraphicLineKeys::CART ] ?? null ) ) {
+			return $data;
+		}
+		$data[] = array(
+			'key'   => __( 'Your own graphic', 'creative-skateboard-builder' ),
+			'value' => ProofWords::line(),
+		);
+		return $data;
+	}
+
+	/**
+	 * Why the build sent can't go to the cart with its graphic, or null where it can, the deck it confirmed kept for its
+	 * line.
+	 *
+	 * @param GraphicCheckout $checkout Judges it.
+	 * @param int             $kit      The kit product's ID.
+	 * @param mixed           $sent     The build sent: its picks and its confirmations.
+	 */
+	private function judge( GraphicCheckout $checkout, int $kit, mixed $sent ): ?OrderRefusal {
+		$sent    = Cast::map( $sent );
+		$deck    = Cast::int( Cast::map( $sent['picks'] ?? null )[ SlotKey::DECK ] ?? null );
+		$refusal = $checkout->refusal( $kit, $deck, Cast::bool( $sent[ GraphicLineKeys::PROOF ] ?? null ), Cast::bool( $sent[ GraphicLineKeys::RIGHTS ] ?? null ) );
+		if ( null === $refusal ) {
+			$this->confirmed[ $kit ] = $deck;
+		}
+		return $refusal;
 	}
 
 	/**

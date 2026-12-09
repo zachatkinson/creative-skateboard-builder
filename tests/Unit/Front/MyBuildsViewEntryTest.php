@@ -9,6 +9,12 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
+use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\ImageFacts;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
@@ -141,6 +147,37 @@ final class MyBuildsViewEntryTest extends TestCase {
 		$art   = new SavedBuild( $plain->uuid, 7, self::KIT, self::COMPLETE, true, 'Street', $at, $at, null, new SavedArt( str_repeat( 'a', 32 ), '0,0,150000,0' ) );
 		self::assertSame( '', $this->entry( $plain, null )['graphic'] );
 		self::assertSame( GraphicWords::saved(), $this->entry( $art, null )['graphic'] );
+	}
+
+	// #288: My builds' thumbnail of a build that keeps the shopper's own graphic was the deck's photo. It is the
+	// graphic's display copy (D-2297), as the builder's picture draws it; a graphic the shop no longer keeps, or another
+	// shopper's, leaves the build's picture or its deck's photo, as before.
+	public function test_a_build_that_keeps_a_graphic_shows_it_in_place_of_its_picture(): void {
+		$token              = str_repeat( 'c', 32 );
+		$graphics           = new InMemoryGraphics();
+		$graphics->asking   = GraphicOwner::signedIn( 7 );
+		$graphics->add( new Graphic( $token, GraphicOwner::signedIn( 7 )->key, GraphicType::Png, 2400, 9600, 5, new DateTimeImmutable( '@1800000000' ), 0 ) );
+		$graphics->add( new Graphic( str_repeat( 'd', 32 ), GraphicOwner::signedIn( 8 )->key, GraphicType::Png, 2400, 9600, 5, new DateTimeImmutable( '@1800000000' ), 0 ) );
+		$view  = $this->view->withGraphics( new OwnGraphics( $graphics, $graphics, $graphics, new GraphicRemoval( $graphics, $graphics, new FakeLogger() ) ) );
+		$at    = new DateTimeImmutable( '2026-11-01' );
+		$photo = static fn( int $deck ): string => '<img deck=' . $deck . '>';
+		$kept  = static fn( string $kept ): SavedBuild => new SavedBuild( 'a0000000-0000-4000-8000-000000000001', 7, self::KIT, self::COMPLETE, true, 'Street', $at, $at, null, new SavedArt( $kept, '0,0,150000,0' ) );
+		$row   = $view->entry( $kept( $token ), null, '1 November 2026', $photo );
+		self::assertSame( array( 'https://shop.test/wp-json/cbuild/v1/graphics/' . $token . '?size=view&_wpnonce=nonce-wp_rest', '' ), array( $row['picture'], $row['photo'] ) );
+		self::assertSame( GraphicWords::saved(), $row['graphic'] );
+		foreach ( array( str_repeat( 'e', 32 ) => 'gone', str_repeat( 'd', 32 ) => 'another shopper\'s' ) as $other => $why ) {
+			$row = $view->entry( $kept( $other ), null, '1 November 2026', $photo );
+			self::assertSame( array( null, '<img deck=103>' ), array( $row['picture'], $row['photo'] ), $why );
+		}
+		$row = $this->view->entry( $kept( $token ), null, '1 November 2026', $photo );
+		self::assertSame( array( null, '<img deck=103>' ), array( $row['picture'], $row['photo'] ), 'a view an earlier release\'s container built has no graphics to read' );
+		// A ready build whose picture is made shows the graphic still, not the picture without it.
+		$state = $this->check->priced( self::KIT, self::COMPLETE, true );
+		self::assertNotNull( $state );
+		$this->pictures->compose( self::KIT, self::COMPLETE );
+		$row = $view->entry( $kept( $token ), $state, '1 November 2026', $photo );
+		self::assertTrue( $row['ready'] );
+		self::assertSame( 'https://shop.test/wp-json/cbuild/v1/graphics/' . $token . '?size=view&_wpnonce=nonce-wp_rest', $row['picture'] );
 	}
 
 	public function test_a_deck_drawn_otherwise_or_no_deck_has_no_photo(): void {

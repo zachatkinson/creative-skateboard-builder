@@ -121,8 +121,6 @@ final class GraphicView {
 			'removed'   => $words['removed'],
 			// On the deck step, where the deck picked takes no graphic and the shopper's waits for one that does (D-2267).
 			'kept'      => null !== $placing && ! $shown && $placing->waiting( $state ) ? GraphicWords::kept() : '',
-			// On every step, the review's above all: a graphic placed holds the build out of the cart (UX-7, D-2258).
-			'held'      => null === $art ? '' : GraphicWords::held(),
 			'said'      => null === $limits ? '' : $this->spoken( $said, $limits ),
 			'art'       => $shown && null !== $art ? $art : ArtView::none(),
 			// The editor's addresses, only where it is shown.

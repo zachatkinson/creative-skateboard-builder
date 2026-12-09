@@ -177,6 +177,32 @@
 			// answers, GraphicEditorList, is mutated (D-2291).
 			"Adapter/GraphicEditors.php",
 			"Adapter/SettingsOption.php",
+			// A3's printing settings (1.10.0, D-2200) through WordPress's options, as OptionGraphicTerms. SettingsPageTest
+			// proves it; what it reads and keeps is Domain\Graphic\PrintSettings', which is mutated.
+			"Adapter/OptionPrintTerms.php",
+			// A3's proof, confirmations, review and print file (1.10.0, D-2203 to D-2207): the cart's request and notices and
+			// the Store API's RouteException (GraphicCartHooks, until 1.9.0 A2's hold, D-2221), the order's CRUD, refunds and
+			// notes (WooGraphicReviews, GraphicOrderHooks), the graphic's post (PostGraphicHolds), GD and ImageMagick, chosen
+			// as WordPress chooses its image editor, with ImageMagick's resource limits and PHP's memory limit (WpPrintImages,
+			// GdPrintSheet, ImagickPrintSheet, WpImageMemory; D-2504), rest_url() for the proof's picture (ProofView,
+			// GraphicReviewView), and add_meta_box(), admin-post.php, nonces and capabilities (GraphicReviewBox,
+			// GraphicReviewActions, GraphicReviewHooks, PrintFileHooks). GraphicCheckoutTest, GraphicEditorTest,
+			// GraphicReviewTest and PrintFileTest prove them in wp-env; what they decide is Service\GraphicCheckout's,
+			// GraphicApproval's and PrintFiles', Domain\Graphic's, and Words\ProofWords' and ReviewWords', which are mutated.
+			"Cart/GraphicCartHooks.php",
+			"Front/BuilderView/ProofView.php",
+			"Adapter/PostGraphicHolds.php",
+			"Adapter/WooGraphicReviews.php",
+			"Adapter/WpPrintImages.php",
+			"Adapter/GdPrintSheet.php",
+			"Adapter/ImagickPrintSheet.php",
+			"Adapter/WpImageMemory.php",
+			"Order/GraphicOrderHooks.php",
+			"Order/GraphicReviewView.php",
+			"Order/GraphicReviewBox.php",
+			"Order/GraphicReviewActions.php",
+			"Order/GraphicReviewHooks.php",
+			"Order/PrintFileHooks.php",
 			// TEST-1 (D-2140): WordPress's options, posts, terms, uploads, image editors and object cache, and WooCommerce's
 			// products, sessions, shipping zones and taxes, which the unit suite has no class for. OptionCacheTest,
 			// WooPartCardsTest, KitSchemasTest, CheckScreenTest, OwnedPartsTest, PartSpecsPanelTest, PartPhotoTest,
@@ -229,9 +255,6 @@
 			"Cart/PriceHooks.php",
 			"Cart/ShipHooks.php",
 			"Cart/ShowHooks.php",
-			// The hold on a build with a graphic placed (D-2221): reads WooCommerce's line or form and adds its notice.
-			// The deciding, ArtPlacing::holds(), is mutated (ArtPlacingTest); GraphicEditorTest proves the hook.
-			"Cart/GraphicCartHooks.php",
 			// The Store API cart's answer for a changed build (D-2007): throws WooCommerce's RouteException.
 			"Cart/StoreHeldHooks.php",
 			// WooCommerce's Blocks integration: implements its interface, which loads only with WooCommerce. Nothing
@@ -487,6 +510,13 @@
 				"CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\SpecsFields::choices",
 				// Equivalent (D-2140), as for RowsField::map: PHP casts an array key itself.
 				"CreativeBranding\\SkateboardBuilder\\Adapter\\WooPartLooks::names"
+			]
+		},
+		"Coalesce": {
+			"ignore": [
+				// Equivalent (D-2209): the graphics' settings' codes and the print's never share a key, so which of the two is
+				// asked first makes no difference to the words.
+				"CreativeBranding\\SkateboardBuilder\\Admin\\Settings\\ProblemWords::of"
 			]
 		},
 		"ConcatOperandRemoval": {

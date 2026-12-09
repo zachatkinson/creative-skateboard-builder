@@ -1,0 +1,164 @@
+<?php
+/**
+ * GraphicApproval.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service\Graphic;
+
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewRefusal;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
+use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphicReviews;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Spec: Proof, rights, approval and the print file (A3): nothing prints before staff approve it; approval queues the
+ * print file; refusal needs one of the shop's reasons and refunds the deck's line first; each line is decided once
+ * (D-2206).
+ */
+final class GraphicApprovalTest extends TestCase {
+
+	private const ORDER = 40;
+
+	private const ITEM = 7;
+
+	private const REASONS = array( 'It uses art you don\'t own.', 'It is too soft.' );
+
+	private InMemoryGraphicReviews $reviews;
+
+	private FakeQueue $queue;
+
+	private GraphicApproval $approval;
+
+	protected function setUp(): void {
+		$this->reviews                                   = new InMemoryGraphicReviews();
+		$this->reviews->orders[ self::ORDER ][ self::ITEM ] = array(
+			'line'   => self::line(),
+			'review' => Review::pending(),
+			'print'  => '',
+		);
+		$this->queue    = new FakeQueue();
+		$this->approval = new GraphicApproval( $this->reviews, new FakeClock(), $this->queue );
+	}
+
+	public function test_approval_is_kept_with_who_and_when_and_queues_the_print_file_once(): void {
+		self::assertSame( 'cbuild_make_print_file', GraphicApproval::PRINT_JOB );
+		self::assertNull( $this->approval->approve( self::ORDER, self::ITEM, 3 ) );
+		self::assertSame(
+			array(
+				'state'  => 'approved',
+				'reason' => '',
+				'by'     => 3,
+				'at'     => '2027-01-15 08:00:00',
+			),
+			$this->review()->toArray()
+		);
+		self::assertSame(
+			array(
+				array(
+					'cbuild_make_print_file',
+					array(
+						'order' => self::ORDER,
+						'item'  => self::ITEM,
+					),
+				),
+			),
+			$this->queue->distinct
+		);
+		self::assertSame( ReviewRefusal::Decided, $this->approval->approve( self::ORDER, self::ITEM, 3 ), 'once' );
+		self::assertSame( ReviewRefusal::Decided, $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 3 ) );
+		self::assertSame( array(), $this->reviews->refunds );
+	}
+
+	public function test_a_line_the_order_has_not_is_missing(): void {
+		self::assertSame( ReviewRefusal::Missing, $this->approval->approve( self::ORDER, 8, 3 ) );
+		self::assertSame( ReviewRefusal::Missing, $this->approval->approve( 41, self::ITEM, 3 ) );
+		self::assertSame( ReviewRefusal::Missing, $this->approval->refuse( self::ORDER, 8, self::REASONS[0], self::REASONS, 3 ) );
+		self::assertSame( ReviewRefusal::Missing, $this->approval->again( self::ORDER, 8 ) );
+		self::assertSame( array(), $this->queue->distinct );
+	}
+
+	public function test_refusal_refunds_the_line_then_keeps_the_reason(): void {
+		self::assertNull( $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[1], self::REASONS, 4 ) );
+		self::assertSame( array( array( self::ORDER, self::ITEM, self::REASONS[1] ) ), $this->reviews->refunds );
+		self::assertSame( ReviewState::Refused, $this->review()->state );
+		self::assertSame( self::REASONS[1], $this->review()->reason );
+		self::assertSame( 4, $this->review()->by );
+		self::assertSame( array(), $this->queue->distinct, 'nothing prints' );
+		self::assertSame( ReviewRefusal::Decided, $this->approval->approve( self::ORDER, self::ITEM, 3 ) );
+		self::assertSame( ReviewRefusal::NotApproved, $this->approval->again( self::ORDER, self::ITEM ) );
+	}
+
+	public function test_a_refusal_needs_one_of_the_shops_reasons(): void {
+		foreach ( array( '', 'Another reason', 'it is too soft.' ) as $reason ) {
+			self::assertSame( ReviewRefusal::NoReason, $this->approval->refuse( self::ORDER, self::ITEM, $reason, self::REASONS, 4 ) );
+		}
+		self::assertSame( array(), $this->reviews->refunds );
+		self::assertFalse( $this->review()->decided() );
+	}
+
+	public function test_a_line_woocommerce_does_not_refund_stays_waiting(): void {
+		$this->reviews->refunding = false;
+		self::assertSame( ReviewRefusal::NotRefunded, $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 4 ) );
+		self::assertFalse( $this->review()->decided() );
+		$this->reviews->refunding = true;
+		self::assertNull( $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 4 ), 'and may be refused again' );
+	}
+
+	public function test_an_approved_lines_print_file_may_be_made_again_and_a_waiting_ones_not(): void {
+		self::assertSame( ReviewRefusal::NotApproved, $this->approval->again( self::ORDER, self::ITEM ) );
+		self::assertSame( array(), $this->queue->distinct );
+		$this->approval->approve( self::ORDER, self::ITEM, 3 );
+		$this->queue->distinct = array();
+		self::assertNull( $this->approval->again( self::ORDER, self::ITEM ) );
+		self::assertSame(
+			array(
+				array(
+					'cbuild_make_print_file',
+					array(
+						'order' => self::ORDER,
+						'item'  => self::ITEM,
+					),
+				),
+			),
+			$this->queue->distinct
+		);
+	}
+
+	/**
+	 * The line's review as it stands.
+	 */
+	private function review(): Review {
+		return $this->reviews->orders[ self::ORDER ][ self::ITEM ]['review'];
+	}
+
+	/**
+	 * A deck's line.
+	 *
+	 * @param int $width  The deck's width.
+	 * @param int $length Its length.
+	 */
+	public static function line( int $width = 215900, int $length = 812800 ): GraphicLine {
+		$line = GraphicLine::read(
+			array(
+				'token'  => 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+				'kit'    => 1,
+				'deck'   => 2,
+				'at'     => '0,0,215900,0',
+				'dpi'    => 300,
+				'width'  => $width,
+				'length' => $length,
+			)
+		);
+		self::assertNotNull( $line );
+		return $line;
+	}
+}

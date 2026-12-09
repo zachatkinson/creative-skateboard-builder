@@ -55,7 +55,7 @@ final class Additions {
 			self::adds( Front\BuilderPage::class, static fn( Front\BuilderPage $page, Container $c ): object => $page->withSaved( $c->get( Service\SavedBuilds::class ) ) ),
 			// 1.5.0: the wheels' faces, from their photos (M15).
 			self::adds( Front\SceneView::class, static fn( Front\SceneView $view, Container $c ): object => $view->withFaces( $c->get( Port\WheelFaces::class ) )->withColours( $c->get( Port\PartColours::class ) )->withPacks( $c->get( Port\WheelPackFaces::class ) )->withBushings( $c->get( Port\BushingColours::class ) ) ),
-			self::adds( Front\Builder::class, static fn( Front\Builder $builder, Container $c ): object => $builder->withSaved( $c->get( Front\RememberedWidth::class ), $c->get( Service\SavedBuilds::class ) )->withShelf( $c->get( Service\StepShelf::class ) )->withGuide( $c->get( Front\GuidedStart::class ) )->withScene( $c->get( Front\SceneView::class ) )->withGraphic( $c->get( Front\BuilderView\GraphicView::class ) ) ),
+			self::adds( Front\Builder::class, static fn( Front\Builder $builder, Container $c ): object => $builder->withSaved( $c->get( Front\RememberedWidth::class ), $c->get( Service\SavedBuilds::class ) )->withShelf( $c->get( Service\StepShelf::class ) )->withGuide( $c->get( Front\GuidedStart::class ) )->withScene( $c->get( Front\SceneView::class ) )->withGraphic( $c->get( Front\BuilderView\GraphicView::class ) )->withProof( $c->get( Front\BuilderView\ProofView::class ) ) ),
 			self::adds( Service\SpecImport::class, static fn( Service\SpecImport $import, Container $c ): object => $import->withLayers( $c->get( Service\LayerCheck::class ), $c->get( Port\PartLayers::class ), $c->get( Port\NamedLayers::class ) )->withPacks( $c->get( Port\WheelPacks::class ) ) ),
 			self::adds( Service\SpecExport::class, static fn( Service\SpecExport $export, Container $c ): object => $export->withLayers( $c->get( Port\PartLayers::class ) )->withPacks( $c->get( Port\WheelPacks::class ) ) ),
 			self::adds( Adapter\WooKits::class, static fn( Adapter\WooKits $kits, Container $c ): object => $kits->withMeta( $c->get( Port\ProductMeta::class ) )->withPrices( $c->get( Port\PriceContext::class ) )->withQueue( $c->get( Port\Queue::class ) ) ),
@@ -66,7 +66,7 @@ final class Additions {
 			// 1.2.0: the Builder page each kit's Build tab chose (#113, D-348).
 			self::adds( Front\PageHooks::class, static fn( Front\PageHooks $hooks, Container $c ): object => $hooks->withAddress( $c->get( Front\BuilderAddress::class ) ) ),
 			self::adds( Front\StartButton::class, static fn( Front\StartButton $button, Container $c ): object => $button->withAddress( $c->get( Front\BuilderAddress::class ) ) ),
-			self::adds( Front\MyBuildsView::class, static fn( Front\MyBuildsView $view, Container $c ): object => $view->withAddress( $c->get( Front\BuilderAddress::class ) )->withMeta( $c->get( Port\ProductMeta::class ) ) ),
+			self::adds( Front\MyBuildsView::class, static fn( Front\MyBuildsView $view, Container $c ): object => $view->withAddress( $c->get( Front\BuilderAddress::class ) )->withMeta( $c->get( Port\ProductMeta::class ) )->withGraphics( $c->get( Service\OwnGraphics::class ) ) ),
 			self::adds( Cart\ShowHooks::class, static fn( Cart\ShowHooks $hooks, Container $c ): object => $hooks->withAddress( $c->get( Front\BuilderAddress::class ) ) ),
 			// 1.7.0: the parts table's look and card columns left alone while their migration waits (S13-12, D-1126).
 			self::adds( Repository\PartFactsRepository::class, static fn( Repository\PartFactsRepository $repository, Container $c ): object => $repository->withSchema( $c->get( Port\MigrationStore::class ) ) ),
@@ -79,9 +79,9 @@ final class Additions {
 			self::adds( Admin\SpecTablesScreen::class, static fn( Admin\SpecTablesScreen $screen, Container $c ): object => $screen->withNames( $c->get( Port\ChartNames::class ) ) ),
 			// 1.5.0: the Catalogue check's last run, kept until the next (D-790, D-880).
 			self::adds( Admin\CheckScreen::class, static fn( Admin\CheckScreen $screen, Container $c ): object => $screen->withRuns( $c->get( Port\CheckRuns::class ) ) ),
-			// 1.9.0: the settings for shoppers' graphics (Module A, D-2112); 1.10.0: the shop's defaults for the kits' switches
-			// (D-2492).
-			self::adds( Service\SettingsEditor::class, static fn( Service\SettingsEditor $editor, Container $c ): object => $editor->withGraphics( $c->get( Port\GraphicTerms::class ) )->withSwitches( $c->get( Port\ShopDefaults::class ) ) ),
+			// 1.9.0: the settings for shoppers' graphics (Module A, D-2112); 1.10.0: their printing's (A3, D-2200) and the shop's
+			// defaults for the kits' switches (D-2492).
+			self::adds( Service\SettingsEditor::class, static fn( Service\SettingsEditor $editor, Container $c ): object => $editor->withGraphics( $c->get( Port\GraphicTerms::class ) )->withPrinting( $c->get( Port\PrintTerms::class ) )->withSwitches( $c->get( Port\ShopDefaults::class ) ) ),
 			// 1.9.0: a saved build keeps the shopper's own graphic placed on its deck (Zach's answer to S6, D-2150).
 			self::adds( Service\SavedBuilds::class, static fn( Service\SavedBuilds $saved, Container $c ): object => $saved->withArt( $c->get( Service\ArtPlacing::class ) ) ),
 			// 1.10.0: the free space's test and Info tab line, built when Site Health runs (D-2549).

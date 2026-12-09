@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -82,22 +83,23 @@ final class Submission {
 	}
 
 	/**
-	 * Each of the terms as sent, as plain text; the returns notice keeps its lines.
+	 * Each of the terms as sent, as plain text; a box of lines, as the returns notice and the refusal reasons, keeps
+	 * its lines.
 	 *
 	 * @param array<mixed> $typed What was sent.
 	 * @return array<string, string>
 	 */
 	private static function terms( array $typed ): array {
 		$terms = array();
-		foreach ( array_keys( Terms::described() ) as $name ) {
+		foreach ( Terms::described() as $name => $term ) {
 			// A graphics' setting not sent keeps the shop's (1.9.0, D-2112): a form drawn before it, as 1.8.0's, has none.
-			// So does a kit switch's default (1.10.0, D-2492).
-			if ( ( isset( GraphicSettings::RANGES[ $name ] ) || str_starts_with( $name, SwitchTermFields::PREFIX ) ) && ! array_key_exists( $name, $typed ) ) {
+			// So does a kit switch's default (1.10.0, D-2492), and their printing's settings (1.10.0, D-2200).
+			if ( ( isset( GraphicSettings::RANGES[ $name ] ) || str_starts_with( $name, SwitchTermFields::PREFIX ) || in_array( $name, PrintSettings::keys(), true ) ) && ! array_key_exists( $name, $typed ) ) {
 				continue;
 			}
 			$value          = $typed[ $name ] ?? '';
 			$value          = is_string( $value ) ? $value : '';
-			$terms[ $name ] = 'returns_notice' === $name ? sanitize_textarea_field( $value ) : sanitize_text_field( $value );
+			$terms[ $name ] = 'textarea' === $term['type'] ? sanitize_textarea_field( $value ) : sanitize_text_field( $value );
 		}
 		return $terms;
 	}

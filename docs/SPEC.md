@@ -592,11 +592,11 @@ A build is a parent line (the kit) with a child line per part, the model Woo's o
 
 ## Your own graphic (Module A)
 
-From 1.9.0, a shopper can put their own artwork on a deck. The rules follow two custom deck printers' published specs and the research in `docs/UX-RESEARCH.md` (Module A); the owner's file spec replaces them when it comes. Milestone 19 builds A1 and A2 on settings with defaults (D-2074); A3 is built the same way, without waiting for the owner's seven answers, for milestone 20 (D-2194). The kit's switch, **Your own graphic**, is off by default until A3 ships (D-2076).
+From 1.9.0, a shopper can put their own artwork on a deck. The rules follow two custom deck printers' published specs and the research in `docs/UX-RESEARCH.md` (Module A); the owner's file spec replaces them when it comes. Milestone 19 builds A1 and A2 on settings with defaults, and milestone 20 builds A3 the same way, each value the owner or the print supplier decides a setting with a sourced default until the owner's answers come (D-2074, D-2194, D-2200). The kit's switch, **Your own graphic**, is off by default (D-2076).
 
 **Which decks.** A deck part takes a graphic only when its Part specs say so (**Takes your own graphic**, off by default). It is a blank: the shopper's art replaces the deck's own picture in the 2D picture and on the 3D deck's underside, the face a deck's graphic is printed on (D-2228). A kit with the switch on and no such deck shows nothing new.
 
-**Until A3.** The shopper can upload, place and see their graphic, and save it with the build. Add to cart is refused while a graphic is placed, with the reason in words ("This shop can't take orders for your own graphic yet"), so a deck is never sold without the art the shopper chose.
+**In 1.9.0, before A3.** The shopper could upload, place and see their graphic, and save it with the build, and Add to cart was refused while a graphic was placed. From 1.10.0 a build with a graphic goes to the cart once the shopper confirms its proof (A3).
 
 ### Uploads (A1)
 
@@ -629,13 +629,15 @@ The OWASP File Upload Cheat Sheet's controls, on WordPress's own functions:
 
 ### Proof, rights, approval and the print file (A3)
 
-Waits on the owner's answers 1, 2, 3, 5 and 6. Planned:
+From 1.10.0 (milestone 20). The values the owner and the print supplier decide are settings under WooCommerce > Settings > Builder, **Proofs, approval and printing**, each with a default from the custom deck printers' published specs (D-2200): the print file's resolution (300 DPI, from 150 to 600), its bleed (1/8 in), its type (PNG or JPEG), always sRGB with its profile (D-2503), whether white prints white or shows the wood (the wood), the days a one-off deck adds to the lead time (21), and the reasons staff may refuse a graphic for (the plugin's three).
 
-- The review shows the proof (the graphic on the chosen deck, with the guides) and says print comes out darker than a screen.
-- The shopper confirms they've checked the proof, and that they own the graphic or have permission to print it.
-- After the order, the owner approves the artwork in the admin before anything prints, or refuses it with a reason, and the custom deck is refunded.
-- The server makes the print file at full resolution with bleed, in the supplier's format, attached to the order for staff alone.
-- A one-off deck can't be returned unless it arrives faulty, and this is said before checkout.
+- **Rights.** Above the upload, the shopper is told they must own the graphic or have permission to print it, and that the shop may refuse one that isn't (D-2202).
+- **The proof.** At the review, where a graphic is placed on the build's deck: the graphic on that deck as it prints, with the cut line, the bleed, the safe area and the truck holes; white drawn as the shop prints it; its resolution at print size; that print comes out a little darker than a screen; the days it adds; and the returns notice (D-2203).
+- **Two confirmations,** checkboxes under the proof: the shopper checked the proof, and owns the graphic or may print it. Add to cart is refused in words until both are ticked, and where the graphic is no longer on the deck added or its resolution is under 150 DPI. The server reads the placement again, never the browser's (D-2204).
+- **Returns.** "A one-off deck can't be returned unless it arrives faulty." is said in the proof and on the deck's cart line, so it is read in the cart and at checkout before the order is placed (D-2202).
+- **The deck's line** carries the graphic, its placement and the deck's size, in the cart and on the order, and the order holds the graphic for its retention. Its review waits (D-2205).
+- **Approval.** On the order screen, staff who can edit orders see the proof and the original, and **Approve for print** or **Refuse and refund the deck** with one of the shop's reasons. A refusal refunds the deck's line with its tax, through the payment's gateway where it can and by hand where it can't, and is kept only once the refund is made. Each decision is noted on the order and told to the shopper. Nothing prints before approval (D-2206).
+- **The print file,** made in the background once a graphic is approved: the original at full resolution, placed, scaled and turned as the shopper set it, on the deck as sold with the bleed past the cut line, nose up, at the shop's resolution, as a PNG or a JPEG, in sRGB with the sRGB profile embedded; the printer turns it with its own press profile (D-2491, D-2503). It is kept beside the graphic in the private folder, downloaded from the order by staff alone, and deleted with the graphic (D-2207).
 
 ## Admin
 

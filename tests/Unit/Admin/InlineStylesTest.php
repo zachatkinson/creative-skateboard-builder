@@ -29,8 +29,7 @@ final class InlineStylesTest extends TestCase {
 			if ( 'src/Admin/InlineStyles.php' !== $name && str_contains( $code, 'wp_add_inline_style(' ) ) {
 				$written[] = $name . ' adds its own';
 			}
-			// PartSpecsLayout keeps its constants for the previous release's panel, which reads them in the update's request.
-			if ( 'src/Admin/PartSpecsLayout.php' !== $name && 1 === preg_match( '/const (?:string )?STYLES\b/', $code ) ) {
+			if ( 1 === preg_match( '/const (?:string )?STYLES\b/', $code ) ) {
 				$written[] = $name . ' holds STYLES';
 			}
 		}

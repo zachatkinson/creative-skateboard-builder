@@ -26,6 +26,7 @@ Everything a shop owner can set, with its default and its range. A setting is ad
   - [My builds' address (#208)](#my-builds-address-208)
 - [Milestone 20 (1.10.0)](#milestone-20-1100)
   - [Kit features (D-2492)](#kit-features-d-2492)
+  - [Proofs, approval and printing (A3)](#proofs-approval-and-printing-a3)
 - [Options beside the settings](#options-beside-the-settings)
 
 ## Milestone 1 (0.1.0)
@@ -343,6 +344,19 @@ From 1.10.0 twelve of a kit's switches follow a shop-wide default until the kit 
 Under the form, with the script and without, **Kits that set their own features** lists each kit that has set up its slots and sets at least one of the twelve itself, with the features it sets, each kit linked to its Build tab at the first of them (D-2544). A kit with no slots yet is left out: its Build tab starts it on the shop's defaults. The Builder block's sidebar names the kit it sells, with links to its features on its Build tab and to the shop's defaults (D-2545).
 
 Uninstall removes `switch_defaults` with the rest of `cbuild_settings`, and `shop_switches` with each kit's `_cbuild_settings`.
+
+### Proofs, approval and printing (A3)
+
+Six more keys of `cbuild_settings`, at WooCommerce > Settings > Builder in a card of their own, **Proofs, approval and printing**, shut with a summary such as "Printed at 300 DPI, 21 days more", after Shoppers' own graphics (D-2200). Every value A3 leaves to the shop or its print supplier is here, so the owner's answers change settings alone (D-2194). They are saved with the rest: one wrong field and nothing is stored. Each reads as its default when it is missing or stored wrong, and a form drawn without them, as 1.9.0's, keeps them as they are. `Domain\Graphic\PrintSettings` checks and reads them. Each default and its source is in D-2200.
+
+| Key | Default | Who can change it | What it does |
+| --- | --- | --- | --- |
+| `graphic_print_dpi` | `300` | `manage_woocommerce` | Print resolution: the print file's pixels an inch. From 150 to 600, as a deck at 600 is about 100 megapixels, as much as a host can make. Boardpusher suggests 300 and takes 150 at least. |
+| `graphic_lead_days` | `21` | `manage_woocommerce` | Days a one-off deck adds: added to the build's lead time where the shopper's own graphic is on the deck, for approval and printing. From 0 to 120. CustomSkateboards.com gives three to four weeks for one to nine decks. |
+| `graphic_white` | `wood` | `manage_woocommerce` | White in a graphic: **Shows the wood** (`wood`), as Boardpusher prints a natural deck, or **Prints white** (`white`). The shopper's proof shows it the same way. |
+| `graphic_print_type` | `png` | `manage_woocommerce` | Print file type: **PNG** (`png`), which loses nothing and both of WordPress's image editors write, or **JPEG** (`jpeg`), quality 95. Either is sRGB with the sRGB profile embedded, as print services take it; the printer turns it with its own press profile. There is no CMYK setting: CMYK would be added only with the printer's own ICC profile (D-2491, D-2503). |
+| `graphic_print_bleed` | `0.125` | `manage_woocommerce` | Print bleed: how far the print file runs past the cut line on every side, in inches with up to three decimals, from 0 to 0.5. A comma is read as a point. |
+| `graphic_refusals` | empty | `manage_woocommerce` | Reasons to refuse a graphic: one a line, up to 10 of 200 characters. Staff choose one when they refuse a graphic, and the shopper is told it. Empty, the plugin's own three: the shopper doesn't own the art, it is too soft to print, or it shows something the shop doesn't print. |
 
 ## Options beside the settings
 

@@ -1,0 +1,93 @@
+<?php
+/**
+ * What a shopper is told of their graphic's proof, its confirmations and a one-off deck.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Words;
+
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\OrderRefusal;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * The proof's lines and each refusal of a build with the shopper's own graphic, in plain words that say what to do
+ * (spec: Proof, rights, approval and the print file (A3); D-2202 to D-2204).
+ *
+ * @since 1.10.0
+ */
+final class ProofWords {
+
+	/**
+	 * The one-off deck's returns notice, said at the review and on the deck's cart line before checkout (D-2202).
+	 *
+	 * @since 1.10.0
+	 */
+	public static function returns(): string {
+		return __( 'A one-off deck can\'t be returned unless it arrives faulty.', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * What the deck's cart line says of the graphic on it, with the returns notice, before checkout (D-2202).
+	 *
+	 * @since 1.10.0
+	 */
+	public static function line(): string {
+		return sprintf(
+			/* translators: %s: the returns notice, "A one-off deck can't be returned unless it arrives faulty." */
+			__( 'Printed once the shop approves it. %s', 'creative-skateboard-builder' ),
+			self::returns()
+		);
+	}
+
+	/**
+	 * The days a one-off deck adds, said beside the lead time; empty where it adds none.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param int $days The days.
+	 */
+	public static function lead( int $days ): string {
+		if ( $days < 1 ) {
+			return '';
+		}
+		return sprintf(
+			/* translators: %s: the days a deck with the shopper's own graphic adds, such as 21. */
+			_n( 'Your own graphic adds %s day, for the shop to check it and print the deck.', 'Your own graphic adds %s days, for the shop to check it and print the deck.', $days, 'creative-skateboard-builder' ),
+			number_format_i18n( $days )
+		);
+	}
+
+	/**
+	 * How white in the graphic prints, as the proof shows it.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param bool $white Whether white prints white, rather than showing the wood.
+	 */
+	public static function white( bool $white ): string {
+		return $white
+			? __( 'White in your graphic prints white.', 'creative-skateboard-builder' )
+			: __( 'White in your graphic isn\'t printed, so the wood shows through, as the proof shows.', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * Why a build with the shopper's own graphic can't go to the cart, and what to do.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param OrderRefusal $refusal Why.
+	 */
+	public static function refused( OrderRefusal $refusal ): string {
+		return match ( $refusal ) {
+			OrderRefusal::NotOnDeck   => __( 'Your graphic isn\'t on this deck any more. Place it again on the deck step, or remove it.', 'creative-skateboard-builder' ),
+			OrderRefusal::TooSoft     => __( 'Your graphic is too low in resolution to print at this size. Make it smaller on the deck step, or use a larger image.', 'creative-skateboard-builder' ),
+			OrderRefusal::Unconfirmed => __( 'Check the proof, then tick both boxes under it to add this build to your cart.', 'creative-skateboard-builder' ),
+		};
+	}
+}

@@ -48,13 +48,13 @@ final class Additions {
 	public static function of(): array {
 		return array_merge(
 			self::adds( Service\IndexJobs::class, static fn( Service\IndexJobs $jobs, Container $c ): object => $jobs->withRenditions( $c->get( Service\PartRenditions::class ) )->withCache( $c->get( Port\KitCache::class ) )->withPhotos( $c->get( Service\PartPhotos::class ) ) ),
-			self::adds( Service\CatalogueCheck::class, static fn( Service\CatalogueCheck $check, Container $c ): object => $check->withLayers( $c->get( Port\LayerImages::class ) )->withLooks( $c->get( Port\PartLooks::class ) )->withKeptOut( $c->get( Port\PartsKeptOut::class ) )->withPacks( $c->get( Port\WheelPacks::class ), $c->get( Port\WheelPackFaces::class ) ) ),
+			self::adds( Service\CatalogueCheck::class, static fn( Service\CatalogueCheck $check, Container $c ): object => $check->withLayers( $c->get( Port\LayerImages::class ) )->withLooks( $c->get( Port\PartLooks::class ) )->withKeptOut( $c->get( Port\PartsKeptOut::class ) )->withPacks( $c->get( Port\WheelPacks::class ), $c->get( Port\WheelPackFaces::class ) )->withWheelFaces( $c->get( Port\WheelFaces::class ) ) ),
 			self::adds( Front\StateAnswer::class, static fn( Front\StateAnswer $answer, Container $c ): object => $answer->withArtwork( $c->get( Service\LayerArtwork::class ) )->withShelf( $c->get( Service\StepShelf::class ) )->withPictures( self::tiles( $c ) )->withPhases( $c->get( Service\Phases::class ) )->withSwaps( $c->get( Service\BuildSwaps::class ) ) ),
 			self::adds( Admin\PartSpecsPanel::class, static fn( Admin\PartSpecsPanel $panel, Container $c ): object => $panel->withImages( $c->get( Port\LayerImages::class ) )->withPacks( $c->get( Port\WheelPacks::class ) ) ),
 			self::adds( Front\BuilderPage::class, static fn( Front\BuilderPage $page, Container $c ): object => $page->withSaved( $c->get( Service\SavedBuilds::class ) ) ),
 			// 1.5.0: the wheels' faces, from their photos (M15).
 			self::adds( Front\SceneView::class, static fn( Front\SceneView $view, Container $c ): object => $view->withFaces( $c->get( Port\WheelFaces::class ) )->withColours( $c->get( Port\PartColours::class ) )->withPacks( $c->get( Port\WheelPackFaces::class ) )->withBushings( $c->get( Port\BushingColours::class ) ) ),
-			self::adds( Front\Builder::class, static fn( Front\Builder $builder, Container $c ): object => $builder->withSaved( $c->get( Front\RememberedWidth::class ), $c->get( Service\SavedBuilds::class ) )->withShelf( $c->get( Service\StepShelf::class ) )->withGuide( $c->get( Front\GuidedStart::class ) )->withScene( $c->get( Front\SceneView::class ) ) ),
+			self::adds( Front\Builder::class, static fn( Front\Builder $builder, Container $c ): object => $builder->withSaved( $c->get( Front\RememberedWidth::class ), $c->get( Service\SavedBuilds::class ) )->withShelf( $c->get( Service\StepShelf::class ) )->withGuide( $c->get( Front\GuidedStart::class ) )->withScene( $c->get( Front\SceneView::class ) )->withGraphic( $c->get( Front\BuilderView\GraphicView::class ) ) ),
 			self::adds( Service\SpecImport::class, static fn( Service\SpecImport $import, Container $c ): object => $import->withLayers( $c->get( Service\LayerCheck::class ), $c->get( Port\PartLayers::class ), $c->get( Port\NamedLayers::class ) )->withPacks( $c->get( Port\WheelPacks::class ) ) ),
 			self::adds( Service\SpecExport::class, static fn( Service\SpecExport $export, Container $c ): object => $export->withLayers( $c->get( Port\PartLayers::class ) )->withPacks( $c->get( Port\WheelPacks::class ) ) ),
 			self::adds( Adapter\WooKits::class, static fn( Adapter\WooKits $kits, Container $c ): object => $kits->withMeta( $c->get( Port\ProductMeta::class ) )->withPrices( $c->get( Port\PriceContext::class ) )->withQueue( $c->get( Port\Queue::class ) ) ),
@@ -70,6 +70,7 @@ final class Additions {
 			// 1.7.0: the parts table's look and card columns left alone while their migration waits (S13-12, D-1126).
 			self::adds( Repository\PartFactsRepository::class, static fn( Repository\PartFactsRepository $repository, Container $c ): object => $repository->withSchema( $c->get( Port\MigrationStore::class ) ) ),
 			self::adds( Rest\StateRoute::class, static fn( Rest\StateRoute $route, Container $c ): object => $route->withAddress( $c->get( Front\BuilderAddress::class ) )->withPhases( $c->get( Service\Phases::class ) )->withLogger( $c->lazy( Port\Logger::class ) ) ),
+			self::adds( Admin\SettingsPage::class, static fn( Admin\SettingsPage $page, Container $c ): object => $page->withGraphics( $c->get( Port\GraphicTerms::class ) ) ),
 			self::adds( Admin\BuildTab::class, static fn( Admin\BuildTab $tab, Container $c ): object => $tab->withPlace( $c->get( Front\BuilderPlace::class ) ) ),
 			// 1.3.0: My builds' compare (#136, D-411).
 			self::adds( Front\SavedBuildHooks::class, static fn( Front\SavedBuildHooks $hooks, Container $c ): object => $hooks->withCompare( $c->lazy( Front\CompareView::class ) )->withSession( $c->lazy( Port\ShopperSession::class ) ) ),
@@ -77,6 +78,10 @@ final class Additions {
 			self::adds( Admin\SpecTablesScreen::class, static fn( Admin\SpecTablesScreen $screen, Container $c ): object => $screen->withNames( $c->get( Port\ChartNames::class ) ) ),
 			// 1.5.0: the Catalogue check's last run, kept until the next (D-790, D-880).
 			self::adds( Admin\CheckScreen::class, static fn( Admin\CheckScreen $screen, Container $c ): object => $screen->withRuns( $c->get( Port\CheckRuns::class ) ) ),
+			// 1.9.0: the settings for shoppers' graphics (Module A, D-2112).
+			self::adds( Service\SettingsEditor::class, static fn( Service\SettingsEditor $editor, Container $c ): object => $editor->withGraphics( $c->get( Port\GraphicTerms::class ) ) ),
+			// 1.9.0: a saved build keeps the shopper's own graphic placed on its deck (Zach's answer to S6, D-2150).
+			self::adds( Service\SavedBuilds::class, static fn( Service\SavedBuilds $saved, Container $c ): object => $saved->withArt( $c->get( Service\ArtPlacing::class ) ) ),
 			self::adds( Abilities\BuildAbility::class, static fn( Abilities\BuildAbility $ability, Container $c ): object => $ability->withLimit( $c->lazy( Service\UserRateLimit::class ) ), Abilities\CheckBuildAbility::class, Abilities\PriceBuildAbility::class ),
 		);
 	}

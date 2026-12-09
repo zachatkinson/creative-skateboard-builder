@@ -6,10 +6,10 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-09T04:17:57+00:00\n"
+"PO-Revision-Date: 2026-12-09T12:23:53+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"Project-Id-Version: Creative Skateboard Builder 1.9.0\n"
+"Project-Id-Version: Creative Skateboard Builder 1.10.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
 
@@ -156,7 +156,7 @@ msgstr "Vérification du catalogue"
 
 #: src/Admin/BuilderHooks.php:126
 #: src/Admin/BuilderHooks.php:127
-#: src/Admin/SettingsPage.php:89
+#: src/Admin/SettingsPage.php:90
 #: templates/admin/builder-header.php:56
 #: templates/admin/check.php:38
 #: templates/admin/import.php:38
@@ -358,7 +358,7 @@ msgstr "Modèles prêts"
 #: src/Admin/BuildTab/CardTitles.php:39
 #: src/Admin/PartSpecs/SpecsFields.php:76
 #: src/Admin/PartSpecs/SpecsFields.php:77
-#: templates/admin/part-specs.php:122
+#: templates/admin/part-specs.php:121
 msgid "Picture"
 msgstr "Illustration"
 
@@ -1081,7 +1081,9 @@ msgid "Link to this build"
 msgstr "Lien vers ce montage"
 
 #: src/Admin/BuildTab/Switches.php:133
-#: templates/builder/graphic.php:26
+#: src/Cart/GraphicCartHooks.php:170
+#: src/Order/GraphicReviewBox.php:91
+#: templates/builder/graphic.php:25
 msgid "Your own graphic"
 msgstr "Votre propre image"
 
@@ -1790,7 +1792,7 @@ msgstr "Taille dans le tableau"
 
 #: src/Admin/Import/Cells.php:40
 #: src/Admin/PartSpecs/Layer.php:88
-#: templates/admin/part-specs.php:125
+#: templates/admin/part-specs.php:124
 msgid "Layer image"
 msgstr "Image de calque"
 
@@ -1817,7 +1819,7 @@ msgstr "Ligne"
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Import/ReportTables.php:66
-#: src/Admin/Settings/TabForm.php:86
+#: src/Admin/Settings/TabForm.php:88
 #: templates/admin/import.php:158
 #: templates/admin/settings-mapping.php:84
 msgid "Spec"
@@ -2039,7 +2041,7 @@ msgid "A truck that names its size in a chart takes that row's figures."
 msgstr "Un truck qui indique sa taille dans un tableau prend les valeurs de cette rangée."
 
 #: src/Admin/PartSpecs/GraphicBox.php:56
-#: src/Words/GraphicWords.php:147
+#: src/Words/GraphicWords.php:150
 msgid "Takes your own graphic"
 msgstr "Accepte votre propre image"
 
@@ -2181,7 +2183,7 @@ msgid "Ticked, with no wheel listed, faces come from the first four gallery phot
 msgstr "Coché, sans roue listée : faces des quatre premières photos de la galerie, ou d’une photo du produit des quatre en carré ou en rangée."
 
 #: src/Admin/PartSpecs/PackForm.php:105
-#: templates/admin/part-specs.php:179
+#: templates/admin/part-specs.php:178
 msgid "Wheel pack"
 msgstr "Lot de roues"
 
@@ -2219,7 +2221,7 @@ msgstr "Variation #%1$d : %2$s"
 
 #: src/Admin/PartSpecs/SpecsFields.php:124
 #: src/Admin/SpecTables/SizesField.php:127
-#: templates/admin/part-specs.php:93
+#: templates/admin/part-specs.php:92
 #: templates/admin/spec-table.php:151
 msgid "Not set"
 msgstr "Non défini"
@@ -2231,7 +2233,7 @@ msgid "%1$s, size %2$s"
 msgstr "%1$s, taille %2$s"
 
 #: src/Admin/PartSpecsPanel.php:191
-#: templates/admin/part-specs.php:48
+#: templates/admin/part-specs.php:47
 msgid "Part specs"
 msgstr "Caractéristiques de la pièce"
 
@@ -2540,43 +2542,51 @@ msgstr "%s : ce n’est pas une valeur que ce champ accepte."
 msgid "%s: what was sent could not be read. Load the page again and try once more."
 msgstr "%s : ce qui a été envoyé n’a pas pu être lu. Rechargez la page et réessayez."
 
-#: src/Admin/Settings/Cards.php:66
+#: src/Admin/Settings/Cards.php:67
 msgid "Where specs come from"
 msgstr "D’où viennent les caractéristiques"
 
-#: src/Admin/Settings/Cards.php:67
+#: src/Admin/Settings/Cards.php:68
 msgid "Where the builder reads each part's specs. Saving a change here reads every part again, in the background."
 msgstr "L’endroit où le configurateur lit les caractéristiques de chaque pièce. Enregistrer une modification ici relit toutes les pièces, en arrière-plan."
 
-#: src/Admin/Settings/Cards.php:71
+#: src/Admin/Settings/Cards.php:72
 msgid "Builds"
 msgstr "Montages"
 
-#: src/Admin/Settings/Cards.php:72
+#: src/Admin/Settings/Cards.php:73
 msgid "What every build is sold on, and the order each step lists its parts in."
 msgstr "Les conditions de vente de chaque montage, et l’ordre dans lequel chaque étape liste ses pièces."
 
-#: src/Admin/Settings/Cards.php:76
+#: src/Admin/Settings/Cards.php:77
 msgid "New kits"
 msgstr "Nouveaux ensembles"
 
-#: src/Admin/Settings/Cards.php:77
+#: src/Admin/Settings/Cards.php:78
 msgid "What the assembly settings of a new kit start from. A kit that is already set up keeps its own."
 msgstr "Le point de départ des réglages d’assemblage d’un nouvel ensemble. Un ensemble déjà configuré garde les siens."
 
-#: src/Admin/Settings/Cards.php:81
+#: src/Admin/Settings/Cards.php:82
 msgid "Shoppers' own graphics"
 msgstr "Images des clients"
 
-#: src/Admin/Settings/Cards.php:82
+#: src/Admin/Settings/Cards.php:83
 msgid "How big a graphic a shopper may upload, how many one shopper keeps, and how long each is kept. Only a kit whose Your own graphic switch is on offers an upload, on a deck that takes one. A build that holds a shopper's graphic can't be added to the cart yet."
 msgstr "La taille d’une image qu’un client peut téléverser, combien un client en conserve, et combien de temps chacune est conservée. Seul un ensemble dont l’option Votre propre image est activée propose un téléversement, sur une planche qui l’accepte. Un montage qui porte l’image d’un client ne peut pas encore être ajouté au panier."
 
-#: src/Admin/Settings/Cards.php:86
+#: src/Admin/Settings/Cards.php:87
+msgid "Proofs, approval and printing"
+msgstr "Épreuves, approbation et impression"
+
+#: src/Admin/Settings/Cards.php:88
+msgid "What a shopper's proof shows, why staff may refuse a graphic, the file made for the print supplier once one is approved, and how much longer a one-off deck takes. Set them from the print supplier's own file spec."
+msgstr "Ce que montre l’épreuve du client, pourquoi l’équipe peut refuser une image, le fichier préparé pour l’imprimeur une fois l’image approuvée, et le délai de plus d’une planche unique. Réglez-les selon les exigences de fichier de l’imprimeur."
+
+#: src/Admin/Settings/Cards.php:92
 msgid "Advanced: visitor requests"
 msgstr "Avancé : demandes des visiteurs"
 
-#: src/Admin/Settings/Cards.php:87
+#: src/Admin/Settings/Cards.php:93
 msgid "The builder asks the shop for prices and stock as a visitor picks parts. The limit keeps one address from asking too often. The address is never stored: a scrambled form of it is kept for the minute it is counted in."
 msgstr "Le configurateur demande à la boutique les prix et les stocks pendant qu’un visiteur choisit ses pièces. La limite empêche une même adresse de faire trop de demandes. L’adresse n’est jamais enregistrée : une forme brouillée en est gardée pendant la minute où elle est comptée."
 
@@ -2721,6 +2731,7 @@ msgstr "Une image qui ne fait partie d’aucune commande est supprimée ce nombr
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Settings/GraphicTermFields.php:132
 #: src/Admin/Settings/GraphicTermFields.php:139
+#: src/Admin/Settings/PrintTermFields.php:81
 msgid "days"
 msgstr "jours"
 
@@ -2739,6 +2750,140 @@ msgstr "Une image qui fait partie d’une commande est supprimée ce nombre de j
 #: src/Admin/Settings/GraphicTermFields.php:138
 msgid "A graphic an order holds is deleted this many days after the order is completed."
 msgstr "Une image qui fait partie d’une commande est supprimée ce nombre de jours après que la commande est terminée."
+
+#: src/Admin/Settings/PrintTermFields.php:59
+msgid "Print resolution"
+msgstr "Résolution d’impression"
+
+#. translators: 1: the least the setting may be, such as 150. 2: the most it may be, such as 600.
+#: src/Admin/Settings/PrintTermFields.php:62
+#, php-format
+msgid "The pixels an inch of the print file, as the print supplier asks. A whole number from %1$d to %2$d."
+msgstr "Les pixels par pouce du fichier d’impression, comme le demande l’imprimeur. Un nombre entier de %1$d à %2$d."
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/Settings/PrintTermFields.php:63
+msgid "The pixels an inch of the print file, as the print supplier asks."
+msgstr "Les pixels par pouce du fichier d’impression, comme le demande l’imprimeur."
+
+#. translators: Dots an inch, shown after a number: 300 DPI.
+#: src/Admin/Settings/PrintTermFields.php:69
+msgid "DPI"
+msgstr "ppp"
+
+#: src/Admin/Settings/PrintTermFields.php:72
+msgid "Days a one-off deck adds"
+msgstr "Jours ajoutés pour une planche unique"
+
+#. translators: 1: the least the setting may be, such as 0. 2: the most it may be, such as 120.
+#: src/Admin/Settings/PrintTermFields.php:75
+#, php-format
+msgid "Added to the build's lead time where the shopper puts their own graphic on the deck, for approval and printing. A whole number from %1$d to %2$d."
+msgstr "Ajoutés au délai du montage quand le client met sa propre image sur la planche, pour l’approbation et l’impression. Un nombre entier de %1$d à %2$d."
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/Settings/PrintTermFields.php:76
+msgid "Added to the lead time of a build with the shopper's own graphic, for approval and printing."
+msgstr "Ajoutés au délai d’un montage avec l’image du client, pour l’approbation et l’impression."
+
+#: src/Admin/Settings/PrintTermFields.php:94
+msgid "White in a graphic"
+msgstr "Le blanc dans une image"
+
+#: src/Admin/Settings/PrintTermFields.php:96
+msgid "Whether the print supplier prints white areas white, or leaves them clear so the wood shows. The shopper's proof shows it the same way."
+msgstr "Si l’imprimeur imprime les zones blanches en blanc ou les laisse transparentes pour que le bois paraisse. L’épreuve du client le montre de la même façon."
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/Settings/PrintTermFields.php:97
+msgid "Whether white areas print white or show the wood. The proof shows it the same way."
+msgstr "Si les zones blanches s’impriment en blanc ou laissent voir le bois. L’épreuve le montre de la même façon."
+
+#: src/Admin/Settings/PrintTermFields.php:99
+msgid "Shows the wood"
+msgstr "Laisse voir le bois"
+
+#: src/Admin/Settings/PrintTermFields.php:100
+msgid "Prints white"
+msgstr "S’imprime en blanc"
+
+#: src/Admin/Settings/PrintTermFields.php:104
+msgid "Print file type"
+msgstr "Type du fichier d’impression"
+
+#: src/Admin/Settings/PrintTermFields.php:106
+msgid "The type of file made for the print supplier once a graphic is approved, in sRGB with its colour profile. A PNG loses nothing; a JPEG is smaller."
+msgstr "Le type de fichier pour l’imprimeur une fois l’image approuvée, en sRGB avec son profil. Le PNG ne perd rien ; le JPEG est plus léger."
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/Settings/PrintTermFields.php:107
+msgid "The file made for the print supplier once a graphic is approved."
+msgstr "Le fichier préparé pour l’imprimeur une fois l’image approuvée."
+
+#: src/Admin/Settings/PrintTermFields.php:109
+msgid "PNG"
+msgstr "PNG"
+
+#: src/Admin/Settings/PrintTermFields.php:110
+msgid "JPEG"
+msgstr "JPEG"
+
+#: src/Admin/Settings/PrintTermFields.php:124
+msgid "Print bleed"
+msgstr "Fond perdu"
+
+#: src/Admin/Settings/PrintTermFields.php:126
+msgid "How far the print file runs past the cut line on every side, in inches, such as 0.125 for 1/8 in. From 0 to 0.5, with up to three decimals."
+msgstr "Jusqu’où le fichier d’impression dépasse la ligne de coupe de chaque côté, en pouces, par exemple 0.125 pour 1/8 po. De 0 à 0.5, avec jusqu’à trois décimales."
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/Settings/PrintTermFields.php:127
+msgid "How far the print file runs past the cut line on every side, such as 0.125 for 1/8 in."
+msgstr "Jusqu’où le fichier d’impression dépasse la ligne de coupe de chaque côté, par exemple 0.125 pour 1/8 po."
+
+#. translators: Inches, shown after a number: 0.125 in.
+#: src/Admin/Settings/PrintTermFields.php:131
+msgid "in"
+msgstr "po"
+
+#: src/Admin/Settings/PrintTermFields.php:134
+msgid "Reasons to refuse a graphic"
+msgstr "Raisons de refuser une image"
+
+#: src/Admin/Settings/PrintTermFields.php:136
+msgid "One reason a line, up to 10 lines of 200 characters. Staff choose one when they refuse a graphic, and the shopper is told it. Left empty, staff choose from the plugin's own: the shopper doesn't own the art, it is too soft to print, or it shows something the shop doesn't print."
+msgstr "Une raison par ligne, jusqu’à 10 lignes de 200 caractères. L’équipe en choisit une quand elle refuse une image, et le client en est informé. Laissé vide, l’équipe choisit parmi celles de l’extension : le client ne possède pas l’œuvre, elle est trop floue pour l’impression, ou elle montre quelque chose que la boutique n’imprime pas."
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/Settings/PrintTermFields.php:137
+msgid "One a line. Staff choose one when they refuse a graphic, and the shopper is told it. Empty keeps the plugin's own."
+msgstr "Une par ligne. L’équipe en choisit une pour refuser une image, et le client en est informé. Vide, celles de l’extension."
+
+#. translators: 1: the print file's dots an inch, such as 300. 2: the days a one-off deck adds to the lead time, such as 21.
+#: src/Admin/Settings/PrintTermFields.php:159
+#, php-format
+msgid "Printed at %1$s DPI, %2$s day more"
+msgid_plural "Printed at %1$s DPI, %2$s days more"
+msgstr[0] "Imprimé à %1$s ppp, %2$s jour de plus"
+msgstr[1] "Imprimé à %1$s ppp, %2$s jours de plus"
+
+#. translators: 1: the least the number may be, such as 1. 2: the most it may be, such as 6000.
+#: src/Admin/Settings/PrintTermFields.php:176
+#, php-format
+msgid "Type a whole number from %1$d to %2$d."
+msgstr "Tapez un nombre entier de %1$d à %2$d."
+
+#: src/Admin/Settings/PrintTermFields.php:181
+msgid "Choose one from the list."
+msgstr "Choisissez-en un dans la liste."
+
+#: src/Admin/Settings/PrintTermFields.php:185
+msgid "Type the bleed in inches, from 0 to 0.5, with up to three decimals, such as 0.125."
+msgstr "Tapez le fond perdu en pouces, de 0 à 0.5, avec jusqu’à trois décimales, par exemple 0.125."
+
+#: src/Admin/Settings/PrintTermFields.php:186
+msgid "Type up to 10 reasons, one a line, each 200 characters or fewer."
+msgstr "Tapez jusqu’à 10 raisons, une par ligne, de 200 caractères ou moins chacune."
 
 #: src/Admin/Settings/ProblemWords.php:36
 msgid "Choose the attribute this spec is read from, or clear the line."
@@ -2817,74 +2962,74 @@ msgstr "L’avis sur les retours est trop long. Utilisez 1 000 caractères ou m
 msgid "Line %1$d: %2$s"
 msgstr "Ligne %1$d : %2$s"
 
-#: src/Admin/Settings/TabForm.php:79
+#: src/Admin/Settings/TabForm.php:81
 #: templates/admin/settings-mapping.php:111
 msgid "The spec's own"
 msgstr "Celle de la caractéristique"
 
-#: src/Admin/Settings/TabForm.php:83
+#: src/Admin/Settings/TabForm.php:85
 #: templates/admin/settings-mapping.php:67
 msgid "Attribute"
 msgstr "Attribut"
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/TabForm.php:85
+#: src/Admin/Settings/TabForm.php:87
 msgid "One of the shop's attributes, such as pa_width, or the name of an attribute a product has of its own."
 msgstr "Un des attributs de la boutique, comme pa_width, ou le nom d’un attribut propre à un produit."
 
-#: src/Admin/Settings/TabForm.php:90
+#: src/Admin/Settings/TabForm.php:92
 #: templates/admin/settings-mapping.php:101
 msgid "Unit"
 msgstr "Unité"
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/TabForm.php:93
+#: src/Admin/Settings/TabForm.php:95
 msgid "What a value with no unit of its own is in."
 msgstr "L’unité d’une valeur qui n’en précise aucune."
 
-#: src/Admin/Settings/TabForm.php:101
+#: src/Admin/Settings/TabForm.php:103
 msgid "Add a mapping"
 msgstr "Ajouter une association"
 
-#: src/Admin/Settings/TabForm.php:102
+#: src/Admin/Settings/TabForm.php:104
 msgid "Edit the mapping"
 msgstr "Modifier l’association"
 
-#: src/Admin/Settings/TabForm.php:103
+#: src/Admin/Settings/TabForm.php:105
 msgid "No attribute feeds a spec yet. Parts take their specs from their own fields and the makers' charts. Add a mapping to read a spec, such as the deck's width, from an attribute."
 msgstr "Aucun attribut ne fournit encore de caractéristique. Les pièces tirent leurs caractéristiques de leurs propres champs et des tableaux des fabricants. Ajoutez une association pour lire une caractéristique, comme la largeur de la planche, dans un attribut."
 
-#: src/Admin/Settings/TabForm.php:104
+#: src/Admin/Settings/TabForm.php:106
 msgid "The mapping holds 50 lines at most."
 msgstr "L’association compte 50 lignes au plus."
 
-#: src/Admin/Settings/TabForm.php:106
+#: src/Admin/Settings/TabForm.php:108
 msgid "This attribute already feeds this spec."
 msgstr "Cet attribut fournit déjà cette caractéristique."
 
-#: src/Admin/Settings/TabForm.php:109
+#: src/Admin/Settings/TabForm.php:111
 #: templates/admin/settings-mapping.php:23
 msgid "Attribute mapping"
 msgstr "Association des attributs"
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/TabForm.php:110
+#: src/Admin/Settings/TabForm.php:112
 msgid "Read a spec from a product attribute the shop already fills in. A variation with no value of its own takes its parent's."
 msgstr "Lire une caractéristique dans un attribut que la boutique remplit déjà. Une variante sans valeur propre prend celle de son produit parent."
 
-#: src/Admin/Settings/TabForm.php:121
+#: src/Admin/Settings/TabForm.php:123
 #: src/Admin/SpecTables/SizesField.php:131
 #: templates/admin/spec-table.php:160
 msgid "Source"
 msgstr "Source"
 
 #. translators: 1: a source of a part's specs, such as The part's own field. 2: its new place in the order. 3: how many sources there are.
-#: src/Admin/Settings/TabForm.php:125
+#: src/Admin/Settings/TabForm.php:127
 #, php-format
 msgid "%1$s is now source %2$d of %3$d."
 msgstr "%1$s est maintenant la source %2$d sur %3$d."
 
-#: src/Admin/Settings/TabForm.php:128
+#: src/Admin/Settings/TabForm.php:130
 #: src/Health/SiteInfo.php:121
 #: templates/admin/settings-order.php:20
 #: templates/admin/settings-order.php:23
@@ -2892,7 +3037,7 @@ msgid "Which source wins"
 msgstr "Quelle source l’emporte"
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/TabForm.php:129
+#: src/Admin/Settings/TabForm.php:131
 msgid "Where two sources say different things, the one placed first is used, and the Catalogue check lists the part."
 msgstr "Quand deux sources ne disent pas la même chose, celle placée en premier est retenue, et la vérification du catalogue nomme la pièce."
 
@@ -3003,19 +3148,19 @@ msgstr "Les fichiers des clients sont limités à %s Mo, le maximum que ce rése
 msgid "Shoppers' files are held to %s MB, the most this site takes in one upload."
 msgstr "Les fichiers des clients sont limités à %s Mo, le maximum que ce site accepte par téléversement."
 
-#: src/Admin/SettingsPage.php:225
+#: src/Admin/SettingsPage.php:226
 msgid "First"
 msgstr "Première"
 
-#: src/Admin/SettingsPage.php:226
+#: src/Admin/SettingsPage.php:227
 msgid "Second"
 msgstr "Deuxième"
 
-#: src/Admin/SettingsPage.php:227
+#: src/Admin/SettingsPage.php:228
 msgid "Third"
 msgstr "Troisième"
 
-#: src/Admin/SettingsPage.php:248
+#: src/Admin/SettingsPage.php:249
 msgid "The settings were not saved. Each problem is shown beside its field."
 msgstr "Les réglages n’ont pas été enregistrés. Chaque problème est indiqué à côté de son champ."
 
@@ -3359,11 +3504,6 @@ msgstr "Pour une pièce, son nom avec le libellé de son emplacement."
 msgid "For a part, what the cart says when its build is removed."
 msgstr "Pour une pièce, ce que le panier affiche quand son montage est retiré."
 
-#: src/Cart/GraphicCartHooks.php:68
-#: src/Words/GraphicWords.php:137
-msgid "This shop can't take orders for your own graphic yet. Remove the graphic from the deck to add this build to your cart."
-msgstr "Cette boutique ne peut pas encore prendre de commandes pour votre propre image. Retirez l’image de la planche pour ajouter ce montage à votre panier."
-
 #: src/Cart/KitLineEntries.php:54
 msgid "Edit build"
 msgstr "Modifier le montage"
@@ -3547,7 +3687,7 @@ msgid "The file has no %s column. Add one, or match parts by the other with --ke
 msgstr "Le fichier n’a pas de colonne %s. Ajoutez-en une, ou associez les pièces par l’autre colonne avec --key."
 
 #. translators: 1: a deck's name, such as Hard Hat. 2: the width it is now, such as 8.5″.
-#: src/Front/Builder.php:422
+#: src/Front/Builder.php:448
 #, php-format
 msgid "%1$s is now %2$s."
 msgstr "%1$s est maintenant en %2$s."
@@ -4571,7 +4711,7 @@ msgstr "Mes montages"
 msgid "Endpoint for the \"My account &rarr; My builds\" page. Left blank, it is %s."
 msgstr "Point de terminaison de la page « Mon compte → Mes montages ». Laissé vide, c’est %s."
 
-#: src/Front/MyBuildsView.php:202
+#: src/Front/MyBuildsView.php:226
 msgid "A saved build"
 msgstr "Un montage enregistré"
 
@@ -4585,7 +4725,7 @@ msgid "A kit product: its builder at the page's width, then its description, spe
 msgstr "Un produit de type ensemble : son configurateur sur toute la largeur de la page, puis sa description, ses caractéristiques et ses avis."
 
 #. translators: 1: the builder's step, such as "Step 2 of 7: Trucks". 2: the page's own title, such as "Build a complete - The shop".
-#: src/Front/PageTitle.php:74
+#: src/Front/PageTitle.php:76
 #, php-format
 msgid "%1$s - %2$s"
 msgstr "%1$s - %2$s"
@@ -5061,6 +5201,30 @@ msgstr "%1$s : %2$s × %3$s"
 #: src/Order/EmailPicture.php:79
 msgid "The build, as drawn"
 msgstr "Le montage, tel que dessiné"
+
+#: src/Order/GraphicReviewActions.php:146
+msgid "This print file isn't made yet, or is gone. Make it again from the order."
+msgstr "Ce fichier d’impression n’est pas encore prêt, ou il n’existe plus. Préparez-le de nouveau depuis la commande."
+
+#: src/Order/GraphicReviewActions.php:232
+msgid "You are not allowed to review shoppers' graphics."
+msgstr "Vous n’avez pas le droit d’examiner les images des clients."
+
+#: src/Order/GraphicReviewActions.php:240
+msgid "This form has expired. Go back to the order and try again."
+msgstr "Ce formulaire a expiré. Revenez à la commande et réessayez."
+
+#: src/Order/GraphicReviewBox.php:140
+msgid "Approved. The print file is being made, and the shopper is told."
+msgstr "Approuvée. Le fichier d’impression est en préparation, et le client en est avisé."
+
+#: src/Order/GraphicReviewBox.php:141
+msgid "Refused. The deck is refunded, and the shopper is told why."
+msgstr "Refusée. La planche est remboursée, et le client sait pourquoi."
+
+#: src/Order/GraphicReviewBox.php:142
+msgid "The print file is being made again."
+msgstr "Le fichier d’impression est de nouveau en préparation."
 
 #. translators: %s: the kit's name.
 #: src/Order/KitByHand.php:40
@@ -6022,30 +6186,34 @@ msgstr "Votre modification n’est pas parvenue à la boutique. Vérifiez votre 
 msgid "Uploading your image."
 msgstr "Téléversement de votre image en cours."
 
-#: src/Words/GraphicWords.php:157
+#: src/Words/GraphicWords.php:140
+msgid "This shop can't take orders for your own graphic yet. Remove the graphic from the deck to add this build to your cart."
+msgstr "Cette boutique ne peut pas encore prendre de commandes pour votre propre image. Retirez l’image de la planche pour ajouter ce montage à votre panier."
+
+#: src/Words/GraphicWords.php:160
 msgid "This deck doesn't take your own graphic. Your graphic is kept: choose a deck that takes one to put it back."
 msgstr "Cette planche ne prend pas votre propre image. Votre image est conservée : choisissez une planche qui l’accepte pour la remettre."
 
 #. translators: %s: the build in a sentence, such as "The build so far: Deck: Signal; Trucks: Bolt 139."
-#: src/Words/GraphicWords.php:170
+#: src/Words/GraphicWords.php:173
 #, php-format
 msgid "%s Your own graphic is on the deck."
 msgstr "%s Votre propre image est sur la planche."
 
-#: src/Words/GraphicWords.php:180
+#: src/Words/GraphicWords.php:183
 msgid "The shop no longer keeps the graphic this build was saved with, so it opens without it."
 msgstr "La boutique ne conserve plus l’image avec laquelle ce montage a été enregistré, alors il s’ouvre sans elle."
 
-#: src/Words/GraphicWords.php:189
+#: src/Words/GraphicWords.php:192
 msgid "With your own graphic"
 msgstr "Avec votre propre image"
 
-#: src/Words/GraphicWords.php:198
+#: src/Words/GraphicWords.php:201
 msgid "Upload it again on the deck step"
 msgstr "La téléverser de nouveau à l’étape de la planche"
 
 #. translators: 1: the image types the shop takes, such as JPEG or PNG. 2: the most megabytes a file may have, such as 10. 3: the most megapixels an image may have, such as 30.
-#: src/Words/GraphicWords.php:212
+#: src/Words/GraphicWords.php:215
 #, php-format
 msgid "Print your own image on the underside of this deck. Upload a %1$s of up to %2$s MB and %3$s megapixel, then place it."
 msgid_plural "Print your own image on the underside of this deck. Upload a %1$s of up to %2$s MB and %3$s megapixels, then place it."
@@ -6053,26 +6221,26 @@ msgstr[0] "Imprimez votre propre image sous cette planche. Téléversez une imag
 msgstr[1] "Imprimez votre propre image sous cette planche. Téléversez une image %1$s d’au plus %2$s Mo et %3$s mégapixels, puis placez-la."
 
 #. translators: %s: a length, such as ⅛″.
-#: src/Words/GraphicWords.php:286
+#: src/Words/GraphicWords.php:289
 #, php-format
 msgid "Dashed line: the bleed, %s past the cut line. Fill to it so no edge is left blank."
 msgstr "Ligne tiretée : le fond perdu, %s au-delà de la ligne de coupe. Remplissez jusqu’à elle pour qu’aucun bord ne reste blanc."
 
 #. translators: %s: a length, such as ¼″.
-#: src/Words/GraphicWords.php:299
+#: src/Words/GraphicWords.php:302
 #, php-format
 msgid "Dotted line: the safe area, %s inside the cut line. Keep words and faces inside it."
 msgstr "Ligne pointillée : la zone sûre, %s en deçà de la ligne de coupe. Gardez-y les mots et les visages."
 
-#: src/Words/GraphicWords.php:330
+#: src/Words/GraphicWords.php:333
 msgid "This page has been open too long. Reload it and try again."
 msgstr "Cette page est ouverte depuis trop longtemps. Rechargez-la et réessayez."
 
-#: src/Words/GraphicWords.php:340
+#: src/Words/GraphicWords.php:343
 msgid "Graphic removed from the deck. You can upload another image."
 msgstr "Image retirée de la planche. Vous pouvez en téléverser une autre."
 
-#: src/Words/GraphicWords.php:350
+#: src/Words/GraphicWords.php:353
 msgid "This deck can't take your own graphic now. Choose another deck, then upload your image again."
 msgstr "Cette planche ne peut pas prendre votre propre image pour l’instant. Choisissez une autre planche, puis téléversez votre image de nouveau."
 
@@ -6299,6 +6467,44 @@ msgstr "+%s de plus que votre choix"
 msgid "%s less"
 msgstr "%s de moins"
 
+#: src/Words/ProofWords.php:32
+msgid "A one-off deck can't be returned unless it arrives faulty."
+msgstr "Une planche unique ne peut pas être retournée, sauf si elle arrive défectueuse."
+
+#. translators: %s: the returns notice, "A one-off deck can't be returned unless it arrives faulty."
+#: src/Words/ProofWords.php:43
+#, php-format
+msgid "Printed once the shop approves it. %s"
+msgstr "Imprimée une fois approuvée par la boutique. %s"
+
+#. translators: %s: the days a deck with the shopper's own graphic adds, such as 21.
+#: src/Words/ProofWords.php:61
+#, php-format
+msgid "Your own graphic adds %s day, for the shop to check it and print the deck."
+msgid_plural "Your own graphic adds %s days, for the shop to check it and print the deck."
+msgstr[0] "Votre propre image ajoute %s jour, le temps que la boutique la vérifie et imprime la planche."
+msgstr[1] "Votre propre image ajoute %s jours, le temps que la boutique la vérifie et imprime la planche."
+
+#: src/Words/ProofWords.php:75
+msgid "White in your graphic prints white."
+msgstr "Le blanc de votre image s’imprime en blanc."
+
+#: src/Words/ProofWords.php:76
+msgid "White in your graphic isn't printed, so the wood shows through, as the proof shows."
+msgstr "Le blanc de votre image n’est pas imprimé, donc le bois paraît, comme le montre l’épreuve."
+
+#: src/Words/ProofWords.php:88
+msgid "Your graphic isn't on this deck any more. Place it again on the deck step, or remove it."
+msgstr "Votre image n’est plus sur cette planche. Placez-la de nouveau à l’étape de la planche, ou retirez-la."
+
+#: src/Words/ProofWords.php:89
+msgid "Your graphic is too low in resolution to print at this size. Make it smaller on the deck step, or use a larger image."
+msgstr "La résolution de votre image est trop basse pour l’imprimer à cette taille. Réduisez-la à l’étape de la planche, ou utilisez une image plus grande."
+
+#: src/Words/ProofWords.php:90
+msgid "Check the proof, then tick both boxes under it to add this build to your cart."
+msgstr "Vérifiez l’épreuve, puis cochez les deux cases en dessous pour ajouter ce montage à votre panier."
+
 #. translators: 1: the smaller of a range, such as a deck width of 7″ or a US shoe size of 7. 2: the larger, such as 7.75″ or 8.5.
 #: src/Words/RangeWords.php:35
 #, php-format
@@ -6392,6 +6598,104 @@ msgstr "%1$s : %2$s ne fait plus partie de l’offre ici. Choisissez une autre 
 #, php-format
 msgid "%1$s: %2$s does not fit the rest of the build. Choose another part, or change the parts it does not fit."
 msgstr "%1$s : %2$s n’est pas compatible avec le reste du montage. Choisissez une autre pièce, ou changez les pièces avec lesquelles elle n’est pas compatible."
+
+#: src/Words/ReviewWords.php:40
+msgid "The graphic uses art you don't own or have permission to print."
+msgstr "L’image utilise une œuvre qui ne vous appartient pas ou que vous n’avez pas la permission d’imprimer."
+
+#: src/Words/ReviewWords.php:41
+msgid "The graphic is too low in resolution to print well on the deck."
+msgstr "La résolution de l’image est trop basse pour bien l’imprimer sur la planche."
+
+#: src/Words/ReviewWords.php:42
+msgid "The graphic shows something the shop doesn't print."
+msgstr "L’image montre quelque chose que la boutique n’imprime pas."
+
+#: src/Words/ReviewWords.php:55
+msgid "Waiting for approval. Nothing prints until you approve it."
+msgstr "En attente d’approbation. Rien n’est imprimé avant que vous l’approuviez."
+
+#: src/Words/ReviewWords.php:56
+msgid "Approved for print."
+msgstr "Approuvée pour l’impression."
+
+#: src/Words/ReviewWords.php:57
+msgid "Refused, and the deck refunded."
+msgstr "Refusée, et la planche remboursée."
+
+#: src/Words/ReviewWords.php:70
+msgid "This order has no such deck with a graphic. Reload the order and try again."
+msgstr "Cette commande n’a pas cette planche avec une image. Rechargez la commande et réessayez."
+
+#: src/Words/ReviewWords.php:71
+msgid "This graphic was decided already. Reload the order to see how."
+msgstr "Une décision a déjà été prise pour cette image. Rechargez la commande pour la voir."
+
+#: src/Words/ReviewWords.php:72
+msgid "Approve the graphic before its print file is made."
+msgstr "Approuvez l’image avant que son fichier d’impression soit préparé."
+
+#: src/Words/ReviewWords.php:73
+msgid "Choose a reason to refuse the graphic."
+msgstr "Choisissez une raison de refuser l’image."
+
+#: src/Words/ReviewWords.php:74
+msgid "WooCommerce couldn't refund the deck, so the graphic is still waiting. Check the order's notes, then try again."
+msgstr "WooCommerce n’a pas pu rembourser la planche, donc l’image est toujours en attente. Consultez les notes de la commande, puis réessayez."
+
+#. translators: %s: the deck's name.
+#: src/Words/ReviewWords.php:87
+#, php-format
+msgid "Your own graphic on %s is approved and goes to print."
+msgstr "Votre propre image sur %s est approuvée et part à l’impression."
+
+#. translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence.
+#: src/Words/ReviewWords.php:100
+#, php-format
+msgid "The shop can't print your own graphic on %1$s, and has refunded the deck. %2$s"
+msgstr "La boutique ne peut pas imprimer votre propre image sur %1$s, et a remboursé la planche. %2$s"
+
+#. translators: %s: the deck's name.
+#: src/Words/ReviewWords.php:114
+#, php-format
+msgid "The print file for %s is made. Download it from the Your own graphic box."
+msgstr "Le fichier d’impression de %s est prêt. Téléchargez-le depuis la boîte Votre propre image."
+
+#. translators: %s: the deck's name.
+#: src/Words/ReviewWords.php:116
+#, php-format
+msgid "No print file was made for %s, as its graphic isn't approved."
+msgstr "Aucun fichier d’impression n’a été préparé pour %s, car son image n’est pas approuvée."
+
+#. translators: %s: the deck's name.
+#: src/Words/ReviewWords.php:118
+#, php-format
+msgid "No print file was made for %s: the shopper's graphic is gone from the server."
+msgstr "Aucun fichier d’impression n’a été préparé pour %s : l’image du client n’est plus sur le serveur."
+
+#. translators: %s: the deck's name.
+#: src/Words/ReviewWords.php:120
+#, php-format
+msgid "No print file was made for %s: at this resolution it is too large to make. Lower the print resolution in the settings, then make it again from the Your own graphic box."
+msgstr "Aucun fichier d’impression n’a été préparé pour %s : à cette résolution, il est trop grand. Baissez la résolution d’impression dans les réglages, puis préparez-le de nouveau depuis la boîte Votre propre image."
+
+#. translators: %s: the deck's name.
+#: src/Words/ReviewWords.php:122
+#, php-format
+msgid "No print file was made for %s: the server couldn't read the graphic or write the file. Make it again from the Your own graphic box."
+msgstr "Aucun fichier d’impression n’a été préparé pour %s : le serveur n’a pas pu lire l’image ou écrire le fichier. Préparez-le de nouveau depuis la boîte Votre propre image."
+
+#. translators: %s: the deck's name.
+#: src/Words/ReviewWords.php:124
+#, php-format
+msgid "No print file was made for %s: the server hasn't the memory to make it. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box."
+msgstr "Aucun fichier d’impression n’a été préparé pour %s : le serveur n’a pas la mémoire nécessaire. Baissez la résolution d’impression dans les réglages, ou demandez à l’hébergeur plus de mémoire ou ImageMagick, puis préparez-le de nouveau depuis la boîte Votre propre image."
+
+#. translators: 1: the deck's name. 2: the print file's width in pixels. 3: its height. 4: the memory it needs, in megabytes.
+#: src/Words/ReviewWords.php:142
+#, php-format
+msgid "No print file was made for %1$s: at %2$s by %3$s pixels it needs about %4$s MB of memory, more than the server leaves for images. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box."
+msgstr "Aucun fichier d’impression n’a été préparé pour %1$s : à %2$s sur %3$s pixels, il demande environ %4$s Mo de mémoire, plus que ce que le serveur laisse aux images. Baissez la résolution d’impression dans les réglages, ou demandez à l’hébergeur plus de mémoire ou ImageMagick, puis préparez-le de nouveau depuis la boîte Votre propre image."
 
 #: src/Words/SpecWords.php:40
 msgid "Deck length"
@@ -6934,23 +7238,69 @@ msgstr "Imprimer la fiche d’assemblage"
 msgid "(opens in a new tab)"
 msgstr "(s’ouvre dans un nouvel onglet)"
 
-#: templates/admin/part-specs.php:52
+#: templates/admin/order-graphic.php:34
+msgid "Proof: the graphic on the deck, nose up, with the cut line, the bleed and the safe area"
+msgstr "Épreuve : l’image sur la planche, nez vers le haut, avec la ligne de coupe, le fond perdu et la zone sûre"
+
+#: templates/admin/order-graphic.php:50
+msgid "The shopper's graphic is gone from the server."
+msgstr "L’image du client n’est plus sur le serveur."
+
+#. translators: %s: the graphic's resolution at its printed size, such as 300.
+#: templates/admin/order-graphic.php:55
+#, php-format
+msgid "Printed at %s DPI at its placed size."
+msgstr "Imprimée à %s PPP à la taille où elle est placée."
+
+#: templates/admin/order-graphic.php:57
+msgid "Open the original"
+msgstr "Ouvrir l’original"
+
+#: templates/admin/order-graphic.php:61
+msgid "Approve for print"
+msgstr "Approuver pour l’impression"
+
+#: templates/admin/order-graphic.php:63
+msgid "Reason to refuse"
+msgstr "Raison du refus"
+
+#: templates/admin/order-graphic.php:65
+msgid "Choose a reason"
+msgstr "Choisir une raison"
+
+#: templates/admin/order-graphic.php:70
+msgid "Refuse and refund the deck"
+msgstr "Refuser et rembourser la planche"
+
+#: templates/admin/order-graphic.php:75
+msgid "Download the print file"
+msgstr "Télécharger le fichier d’impression"
+
+#: templates/admin/order-graphic.php:77
+msgid "The print file is being made. Reload the order in a minute."
+msgstr "Le fichier d’impression est en préparation. Rechargez la commande dans une minute."
+
+#: templates/admin/order-graphic.php:79
+msgid "Make the print file again"
+msgstr "Préparer de nouveau le fichier d’impression"
+
+#: templates/admin/part-specs.php:51
 msgid "No kit takes this product, so the builder needs nothing of it. To make it a part, put it in a category or brand that a kit's slot takes, or name it in a slot, then save. Its fields appear here."
 msgstr "Aucun ensemble ne prend ce produit, alors le configurateur n’en a besoin de rien. Pour en faire une pièce, placez-le dans une catégorie ou une marque que l’emplacement d’un ensemble prend, ou nommez-le dans un emplacement, puis enregistrez. Ses champs apparaissent alors ici."
 
-#: templates/admin/part-specs.php:54
+#: templates/admin/part-specs.php:53
 msgid "What the builder needs to know of this part to check that it fits. Fill in the group that matches it and leave the rest. A measurement takes a decimal or a fraction: 8.25 or 8 1/4. On a variable product, each variation takes these values unless it has its own."
 msgstr "Ce que le configurateur doit savoir de cette pièce pour vérifier sa compatibilité. Remplissez le groupe qui lui correspond et laissez le reste. Une mesure accepte un nombre décimal ou une fraction : 8,25 ou 8 1/4. Pour un produit variable, chaque variation prend ces valeurs à moins d’avoir les siennes."
 
-#: templates/admin/part-specs.php:56
+#: templates/admin/part-specs.php:55
 msgid "A field left blank takes the parent product's value."
 msgstr "Un champ laissé vide prend la valeur du produit parent."
 
-#: templates/admin/part-specs.php:141
+#: templates/admin/part-specs.php:140
 msgid "The image's attachment ID in the Media Library."
 msgstr "L’ID du fichier joint de l’image dans la médiathèque."
 
-#: templates/admin/part-specs.php:246
+#: templates/admin/part-specs.php:245
 msgid "Rank"
 msgstr "Rang"
 
@@ -7100,99 +7450,127 @@ msgstr "Aller à l’étape"
 msgid "Back to the shop"
 msgstr "Retour à la boutique"
 
-#: templates/builder/graphic.php:42
+#: templates/builder/graphic.php:41
 msgid "Your image"
 msgstr "Votre image"
 
-#: templates/builder/graphic.php:43
+#: templates/builder/graphic.php:42
 msgid "Use another image"
 msgstr "Utiliser une autre image"
 
-#: templates/builder/graphic.php:45
+#: templates/builder/graphic.php:44
 msgid "Upload only an image you own or have permission to print. The shop can refuse any graphic."
 msgstr "Téléversez seulement une image qui vous appartient ou que vous avez la permission d’imprimer. La boutique peut refuser n’importe quelle image."
 
-#: templates/builder/graphic.php:47
+#: templates/builder/graphic.php:46
 msgid "Upload"
 msgstr "Téléverser"
 
-#: templates/builder/graphic.php:56
+#: templates/builder/graphic.php:55
 msgid "Your graphic on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes"
 msgstr "Votre image sur la planche, nez vers le haut, avec la ligne de coupe, le fond perdu, la zone sûre et les trous des trucks"
 
-#: templates/builder/graphic.php:76
+#: templates/builder/graphic.php:75
 msgid "Place your graphic. Arrow keys move it, plus and minus scale it, and [ and ] turn it 1°."
 msgstr "Placez votre image. Les flèches la déplacent, plus et moins changent sa taille, et [ et ] la tournent de 1°."
 
-#: templates/builder/graphic.php:76
+#: templates/builder/graphic.php:75
 msgid "Place your graphic. Drag it to move it, pinch it to scale it, and turn it with the buttons."
 msgstr "Placez votre image. Faites-la glisser pour la déplacer, pincez-la pour changer sa taille, et tournez-la avec les boutons."
 
-#: templates/builder/graphic.php:78
+#: templates/builder/graphic.php:77
 msgid "Move graphic up"
 msgstr "Déplacer l’image vers le haut"
 
-#: templates/builder/graphic.php:79
+#: templates/builder/graphic.php:78
 msgid "Move graphic down"
 msgstr "Déplacer l’image vers le bas"
 
-#: templates/builder/graphic.php:80
+#: templates/builder/graphic.php:79
 msgid "Move graphic left"
 msgstr "Déplacer l’image à gauche"
 
-#: templates/builder/graphic.php:81
+#: templates/builder/graphic.php:80
 msgid "Move graphic right"
 msgstr "Déplacer l’image à droite"
 
-#: templates/builder/graphic.php:84
+#: templates/builder/graphic.php:83
 msgid "Larger"
 msgstr "Plus grand"
 
-#: templates/builder/graphic.php:85
+#: templates/builder/graphic.php:84
 msgid "Smaller"
 msgstr "Plus petit"
 
-#: templates/builder/graphic.php:86
+#: templates/builder/graphic.php:85
 msgid "Turn left 90°"
 msgstr "Tourner à gauche de 90°"
 
-#: templates/builder/graphic.php:87
+#: templates/builder/graphic.php:86
 msgid "Turn right 90°"
 msgstr "Tourner à droite de 90°"
 
-#: templates/builder/graphic.php:88
+#: templates/builder/graphic.php:87
 msgid "Turn left 1°"
 msgstr "Tourner à gauche de 1°"
 
-#: templates/builder/graphic.php:89
+#: templates/builder/graphic.php:88
 msgid "Turn right 1°"
 msgstr "Tourner à droite de 1°"
 
-#: templates/builder/graphic.php:92
+#: templates/builder/graphic.php:91
 msgid "Fit to deck"
 msgstr "Ajuster à la planche"
 
-#: templates/builder/graphic.php:93
+#: templates/builder/graphic.php:92
 msgid "Fill to edges"
 msgstr "Remplir jusqu’aux bords"
 
-#: templates/builder/graphic.php:94
+#: templates/builder/graphic.php:93
 msgid "Reset"
 msgstr "Réinitialiser"
 
-#: templates/builder/graphic.php:100
+#: templates/builder/graphic.php:99
 msgid "Solid line: the cut line, where the deck is cut"
 msgstr "Ligne pleine : la ligne de coupe, où la planche est découpée"
 
-#: templates/builder/graphic.php:103
+#: templates/builder/graphic.php:102
 msgid "Rings: the truck holes"
 msgstr "Anneaux : les trous des trucks"
 
-#: templates/builder/graphic.php:110
+#: templates/builder/graphic.php:109
 msgid "Remove graphic"
 msgstr "Retirer l’image"
 
-#: templates/builder/review.php:93
+#: templates/builder/graphic.php:111
+msgid "You check the proof and confirm it at the review, before you add the build to your cart."
+msgstr "Vous vérifiez l’épreuve et la confirmez au récapitulatif, avant d’ajouter le montage à votre panier."
+
+#: templates/builder/proof.php:17
+msgid "Your graphic's proof"
+msgstr "L’épreuve de votre image"
+
+#: templates/builder/proof.php:18
+msgid "Proof: your graphic as it prints on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes"
+msgstr "Épreuve : votre image telle qu’elle s’imprime sur la planche, nez vers le haut, avec la ligne de coupe, le fond perdu, la zone sûre et les trous des trucks"
+
+#: templates/builder/proof.php:31
+msgid "Print comes out a little darker than a screen shows it."
+msgstr "L’impression ressort un peu plus foncée que ce que montre un écran."
+
+#: templates/builder/review.php:71
+msgid "Before you add your own graphic"
+msgstr "Avant d’ajouter votre propre image"
+
+#: templates/builder/review.php:72
+msgid "I checked the proof: where my graphic sits, what the cut line trims and how white prints."
+msgstr "J’ai vérifié l’épreuve : où se trouve mon image, ce que la ligne de coupe retranche et comment le blanc s’imprime."
+
+#: templates/builder/review.php:73
+msgid "I own this graphic, or I have permission to print it."
+msgstr "Cette image m’appartient, ou j’ai la permission de l’imprimer."
+
+#: templates/builder/review.php:103
 msgid "View cart"
 msgstr "Voir le panier"
 

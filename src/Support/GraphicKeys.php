@@ -45,7 +45,7 @@ final class GraphicKeys {
 
 	/**
 	 * The shop's settings for shoppers' graphics in `cbuild_settings`, as `Domain\Graphic\GraphicSettings` reads them
-	 * (D-2112).
+	 * (D-2112). Their printing's are `GraphicLineKeys::PRINTING` (D-2200).
 	 *
 	 * @since 1.9.0
 	 */

@@ -1,0 +1,190 @@
+<?php
+/**
+ * The settings screen's fields for proving, approving and printing shoppers' graphics.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
+
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Each of A3's settings (1.10.0, D-2200) as `Terms` describes a term, in a card of its own after Shoppers' own
+ * graphics, with what each problem says.
+ *
+ * @since 1.10.0
+ */
+final class PrintTermFields {
+
+	/**
+	 * The settings screen's card that holds them, in `Cards::all()`.
+	 *
+	 * @since 1.10.0
+	 */
+	public const string CARD = 'printing';
+
+	/**
+	 * The longest the reasons may be typed: ten lines of 200 characters and their breaks.
+	 */
+	private const int REASONS_LENGTH = 2009;
+
+	/**
+	 * Each setting's description, by its key, in `PrintSettings::keys()`' order.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}>
+	 */
+	public static function described(): array {
+		return self::wholeNumbers() + self::choices() + self::typed();
+	}
+
+	/**
+	 * The resolution and the days, each a whole number in its range.
+	 *
+	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}>
+	 */
+	private static function wholeNumbers(): array {
+		[ $dpi_least, $dpi_most ]   = PrintSettings::WHOLE[ PrintSettings::DPI_KEY ];
+		[ $lead_least, $lead_most ] = PrintSettings::WHOLE[ PrintSettings::LEAD_KEY ];
+		return array(
+			PrintSettings::DPI_KEY  => array(
+				'label' => __( 'Print resolution', 'creative-skateboard-builder' ),
+				'type'  => 'text',
+				/* translators: 1: the least the setting may be, such as 150. 2: the most it may be, such as 600. */
+				'note'  => sprintf( __( 'The pixels an inch of the print file, as the print supplier asks. A whole number from %1$d to %2$d.', 'creative-skateboard-builder' ), $dpi_least, $dpi_most ),
+				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'The pixels an inch of the print file, as the print supplier asks.', 'creative-skateboard-builder' ),
+				'max'   => strlen( (string) $dpi_most ),
+				'min'   => $dpi_least,
+				'most'  => $dpi_most,
+				'mode'  => 'numeric',
+				/* translators: Dots an inch, shown after a number: 300 DPI. */
+				'unit'  => __( 'DPI', 'creative-skateboard-builder' ),
+			),
+			PrintSettings::LEAD_KEY => array(
+				'label' => __( 'Days a one-off deck adds', 'creative-skateboard-builder' ),
+				'type'  => 'text',
+				/* translators: 1: the least the setting may be, such as 0. 2: the most it may be, such as 120. */
+				'note'  => sprintf( __( 'Added to the build\'s lead time where the shopper puts their own graphic on the deck, for approval and printing. A whole number from %1$d to %2$d.', 'creative-skateboard-builder' ), $lead_least, $lead_most ),
+				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'Added to the lead time of a build with the shopper\'s own graphic, for approval and printing.', 'creative-skateboard-builder' ),
+				'max'   => strlen( (string) $lead_most ),
+				'min'   => $lead_least,
+				'most'  => $lead_most,
+				'mode'  => 'numeric',
+				'unit'  => __( 'days', 'creative-skateboard-builder' ),
+			),
+		);
+	}
+
+	/**
+	 * White and the file's type, each chosen from a list.
+	 *
+	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}>
+	 */
+	private static function choices(): array {
+		return array(
+			PrintSettings::WHITE_KEY => array(
+				'label'   => __( 'White in a graphic', 'creative-skateboard-builder' ),
+				'type'    => 'select',
+				'note'    => __( 'Whether the print supplier prints white areas white, or leaves them clear so the wood shows. The shopper\'s proof shows it the same way.', 'creative-skateboard-builder' ),
+				'help'    => /* translators: A field's help, 140 characters at most. */ __( 'Whether white areas print white or show the wood. The proof shows it the same way.', 'creative-skateboard-builder' ),
+				'options' => array(
+					'wood'  => __( 'Shows the wood', 'creative-skateboard-builder' ),
+					'white' => __( 'Prints white', 'creative-skateboard-builder' ),
+				),
+			),
+			PrintSettings::TYPE_KEY  => array(
+				'label'   => __( 'Print file type', 'creative-skateboard-builder' ),
+				'type'    => 'select',
+				'note'    => __( 'The type of file made for the print supplier once a graphic is approved, in sRGB with its colour profile. A PNG loses nothing; a JPEG is smaller.', 'creative-skateboard-builder' ),
+				'help'    => /* translators: A field's help, 140 characters at most. */ __( 'The file made for the print supplier once a graphic is approved.', 'creative-skateboard-builder' ),
+				'options' => array(
+					'png'  => __( 'PNG', 'creative-skateboard-builder' ),
+					'jpeg' => __( 'JPEG', 'creative-skateboard-builder' ),
+				),
+			),
+		);
+	}
+
+	/**
+	 * The bleed and the reasons, typed.
+	 *
+	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}>
+	 */
+	private static function typed(): array {
+		return array(
+			PrintSettings::BLEED_KEY   => array(
+				'label' => __( 'Print bleed', 'creative-skateboard-builder' ),
+				'type'  => 'text',
+				'note'  => __( 'How far the print file runs past the cut line on every side, in inches, such as 0.125 for 1/8 in. From 0 to 0.5, with up to three decimals.', 'creative-skateboard-builder' ),
+				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'How far the print file runs past the cut line on every side, such as 0.125 for 1/8 in.', 'creative-skateboard-builder' ),
+				'max'   => 5,
+				'mode'  => 'decimal',
+				/* translators: Inches, shown after a number: 0.125 in. */
+				'unit'  => __( 'in', 'creative-skateboard-builder' ),
+			),
+			PrintSettings::REASONS_KEY => array(
+				'label' => __( 'Reasons to refuse a graphic', 'creative-skateboard-builder' ),
+				'type'  => 'textarea',
+				'note'  => __( 'One reason a line, up to 10 lines of 200 characters. Staff choose one when they refuse a graphic, and the shopper is told it. Left empty, staff choose from the plugin\'s own: the shopper doesn\'t own the art, it is too soft to print, or it shows something the shop doesn\'t print.', 'creative-skateboard-builder' ),
+				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'One a line. Staff choose one when they refuse a graphic, and the shopper is told it. Empty keeps the plugin\'s own.', 'creative-skateboard-builder' ),
+				'max'   => self::REASONS_LENGTH,
+			),
+		);
+	}
+
+	/**
+	 * What the shut card says it holds: the resolution and the days a one-off deck adds, or nothing where either is not
+	 * a whole number, as a refused one may be.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param array<string, string> $terms The terms as shown.
+	 */
+	public static function summary( array $terms ): string {
+		$dpi  = $terms[ PrintSettings::DPI_KEY ] ?? '';
+		$days = $terms[ PrintSettings::LEAD_KEY ] ?? '';
+		if ( 1 !== preg_match( '/\A\d{1,5}\z/', $dpi ) || 1 !== preg_match( '/\A\d{1,5}\z/', $days ) ) {
+			return '';
+		}
+		return sprintf(
+			/* translators: 1: the print file's dots an inch, such as 300. 2: the days a one-off deck adds to the lead time, such as 21. */
+			_n( 'Printed at %1$s DPI, %2$s day more', 'Printed at %1$s DPI, %2$s days more', (int) $days, 'creative-skateboard-builder' ),
+			number_format_i18n( (int) $dpi ),
+			number_format_i18n( (int) $days )
+		);
+	}
+
+	/**
+	 * What a problem with one of these settings says, or null for another code.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param string $code The problem's code.
+	 */
+	public static function problem( string $code ): ?string {
+		foreach ( PrintSettings::WHOLE as $key => [ $least, $most ] ) {
+			if ( $key . PrintSettings::INVALID === $code ) {
+				/* translators: 1: the least the number may be, such as 1. 2: the most it may be, such as 6000. */
+				return sprintf( __( 'Type a whole number from %1$d to %2$d.', 'creative-skateboard-builder' ), $least, $most );
+			}
+		}
+		foreach ( array_keys( PrintSettings::CHOICES ) as $key ) {
+			if ( $key . PrintSettings::INVALID === $code ) {
+				return __( 'Choose one from the list.', 'creative-skateboard-builder' );
+			}
+		}
+		return match ( $code ) {
+			PrintSettings::BLEED_KEY . PrintSettings::INVALID   => __( 'Type the bleed in inches, from 0 to 0.5, with up to three decimals, such as 0.125.', 'creative-skateboard-builder' ),
+			PrintSettings::REASONS_KEY . PrintSettings::INVALID => __( 'Type up to 10 reasons, one a line, each 200 characters or fewer.', 'creative-skateboard-builder' ),
+			default                                             => null,
+		};
+	}
+}

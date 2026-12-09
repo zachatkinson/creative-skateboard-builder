@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -86,6 +87,11 @@ final class Cards {
 				'title' => __( 'Shoppers\' own graphics', 'creative-skateboard-builder' ),
 				'desc'  => __( 'How big a graphic a shopper may upload, how many one shopper keeps, and how long each is kept. Only a kit whose Your own graphic switch is on offers an upload, on a deck that takes one. A build that holds a shopper\'s graphic can\'t be added to the cart yet.', 'creative-skateboard-builder' ),
 				'terms' => array_keys( GraphicSettings::RANGES ),
+			),
+			PrintTermFields::CARD   => array(
+				'title' => __( 'Proofs, approval and printing', 'creative-skateboard-builder' ),
+				'desc'  => __( 'What a shopper\'s proof shows, why staff may refuse a graphic, the file made for the print supplier once one is approved, and how much longer a one-off deck takes. Set them from the print supplier\'s own file spec.', 'creative-skateboard-builder' ),
+				'terms' => PrintSettings::keys(),
 			),
 			self::REQUESTS          => array(
 				'title' => __( 'Advanced: visitor requests', 'creative-skateboard-builder' ),

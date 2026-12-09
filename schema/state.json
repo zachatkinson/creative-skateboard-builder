@@ -1293,7 +1293,7 @@
 				"graphic": {
 					"description": "From 1.9.0 (Module A, A2, D-2154): the editor of the shopper's own graphic. Shown on the deck step where the kit's `own_graphic` is on and the deck it counts takes a graphic.",
 					"type": "object",
-					"required": [ "shown", "kit", "deck", "back", "action", "failed", "unsaved", "uploading", "sending", "lead", "accept", "bleed", "safe", "nonce", "gone", "again", "removed", "kept", "held", "said", "art", "routes" ],
+					"required": [ "shown", "kit", "deck", "back", "action", "failed", "unsaved", "uploading", "sending", "lead", "accept", "bleed", "safe", "nonce", "gone", "again", "removed", "kept", "said", "art", "routes" ],
 					"properties": {
 						"shown": { "description": "Whether the editor shows.", "type": "boolean" },
 						"kit": { "description": "The kit product's ID.", "type": "integer" },
@@ -1312,7 +1312,6 @@
 						"gone": { "description": "From 1.9.0 (D-2150): said once as a saved build opens without the graphic it was saved with, which the shop no longer keeps; empty otherwise.", "type": "string" },
 						"again": { "description": "From 1.9.0 (the walkthrough's D-9, D-2268): with `gone`, a link to the deck step, where the graphic can be uploaded again: its `url` and `text`, both empty otherwise.", "type": "object", "required": [ "url", "text" ], "properties": { "url": { "type": "string" }, "text": { "type": "string" } } },
 						"kept": { "description": "From 1.9.0 (the 1.9.0 audit's D-6, D-2267): on the deck step, where the deck picked takes no graphic and the shopper's is kept for one that does, the sentence that says so; empty otherwise.", "type": "string" },
-						"held": { "description": "From 1.9.0 (the 1.9.0 audit's UX-7, D-2258): why the build waits out of the cart, on every step where a graphic is placed on its deck, the review's above all; empty where none is.", "type": "string" },
 						"removed": { "description": "From 1.9.0 (D-2226): said once by the script as Remove graphic takes the graphic off the deck, focus moved to the file field; empty where the editor is not shown.", "type": "string" },
 						"said": { "description": "Why the last upload without the script was refused, in words, or empty.", "type": "string" },
 						"art": {
@@ -1446,6 +1445,44 @@
 							"type": "object",
 							"required": [ "upload", "place", "remove" ],
 							"properties": { "upload": { "type": "string" }, "place": { "type": "string" }, "remove": { "type": "string" } }
+						}
+					}
+				},
+				"proof": {
+					"description": "From 1.10.0 (Module A, A3, D-2203): the proof of the shopper's own graphic at the review, and the two confirmations' field names. The same fields empty (`shown` false) where no graphic is placed on the build's deck, or the step is not the review.",
+					"type": "object",
+					"required": [ "shown", "white", "src", "styles", "resolution", "band", "prints", "hasLead", "lead", "returns", "fields" ],
+					"properties": {
+						"shown": { "description": "Whether the proof shows.", "type": "boolean" },
+						"white": { "description": "Whether white in the graphic prints white; false where it shows the wood, as the proof then draws it.", "type": "boolean" },
+						"src": { "description": "Where the graphic's image is read, by its owner alone.", "type": "string" },
+						"styles": {
+							"description": "Each box's place, as the editor's `art.styles`, with 1.9.0's `deck` and `shape` (D-2250).",
+							"type": "object",
+							"required": [ "frame", "outside", "bleed", "art", "cut", "safe", "deck", "shape", "holes" ],
+							"properties": {
+								"frame": { "type": "string" },
+								"outside": { "type": "string" },
+								"bleed": { "type": "string" },
+								"art": { "type": "string" },
+								"cut": { "type": "string" },
+								"safe": { "type": "string" },
+								"deck": { "type": "string" },
+								"shape": { "type": "string" },
+								"holes": { "type": "array", "items": { "type": "object", "required": [ "key", "style" ], "properties": { "key": { "type": "integer" }, "style": { "type": "string" } } } }
+							}
+						},
+						"resolution": { "description": "The resolution at print size in the shopper's words.", "type": "string" },
+						"band": { "description": "`sharp`, `soft` or `low`, as the editor's; empty where none is placed.", "type": "string", "enum": [ "sharp", "soft", "low", "" ] },
+						"prints": { "description": "How white prints, in words.", "type": "string" },
+						"hasLead": { "description": "Whether the graphic adds days to the lead time.", "type": "boolean" },
+						"lead": { "description": "The days it adds, in words, or empty.", "type": "string" },
+						"returns": { "description": "The one-off deck's returns notice.", "type": "string" },
+						"fields": {
+							"description": "The confirmations' field names, under the build's own `cbuild`.",
+							"type": "object",
+							"required": [ "proof", "rights" ],
+							"properties": { "proof": { "type": "string" }, "rights": { "type": "string" } }
 						}
 					}
 				},

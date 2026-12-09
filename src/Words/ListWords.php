@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Several values said together, as the page's language joins them.
  *
- * @since 1.8.0 Replaces `Front\Words\ListWords`, its 1.7.0 name, kept deprecated until 1.10.0 (D-2001).
+ * @since 1.8.0 Replaces `Front\Words\ListWords`, its 1.7.0 name, an alias of this class from 1.10.0 (D-2001, D-2581).
  */
 final class ListWords {
 

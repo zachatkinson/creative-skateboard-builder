@@ -14,26 +14,18 @@ use PHPUnit\Framework\TestCase;
 /**
  * COH-D-10 (the 1.9.0 release audit; D-2368), finishing the 1.6.0 audit's S6-28 (D-1146) and L2-29 (D-1313): every
  * rule the plugin prints is in a stylesheet under `assets/src/`, which Stylelint reads, printed inline through
- * `Support\Inline::text()`. No class of `src/` writes a rule in a PHP string, but the two each with its reason below;
- * and the order board's layers are laid out by the builder's own rule, said once (D-2369).
+ * `Support\Inline::text()`. No class of `src/` writes a rule in a PHP string: 1.10.0 removes the two 1.8.0's code read
+ * (D-2582); and the order board's layers are laid out by the builder's own rule, said once (D-2369).
  */
 final class PhpStylesheetsTest extends TestCase {
 
 	private const ROOT = __DIR__ . '/../../';
 
-	/**
-	 * A class that may still write a rule in a string, and why.
-	 */
-	private const KEPT = array(
-		'src/Admin/PartSpecsLayout.php' => "1.8.0's Part specs panel, in a request begun before the update, reads its constants (InlineStylesTest).",
-		'src/Order/OrderBoard.php'      => "1.8.0's Build box and ticket page, in a request begun before the update, read STYLES (reaches.json); nothing of 1.9.0's does (below).",
-	);
-
 	public function test_no_class_writes_a_rule_in_a_php_string(): void {
 		$written = array();
 		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::ROOT . 'src', \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
 			$name = str_replace( '\\', '/', substr( (string) $file, strlen( self::ROOT ) ) );
-			if ( ! str_ends_with( $name, '.php' ) || isset( self::KEPT[ $name ] ) ) {
+			if ( ! str_ends_with( $name, '.php' ) ) {
 				continue;
 			}
 			// A selector, its brace, and a declaration inside one quoted string.

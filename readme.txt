@@ -4,7 +4,7 @@ Tags: woocommerce, skateboard, product builder, configurator, bundle
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.5
-Stable tag: 1.9.0
+Stable tag: 1.10.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,7 +16,7 @@ Creative Skateboard Builder lets a shopper put a complete skateboard together fr
 
 = Features =
 
-This is version 1.9.0.
+This is version 1.10.0.
 
 * **The builder page.** A kit's page is the builder: the board on one side, the steps on the other, and the total at the foot. The Builder block puts it on any other page.
 * **One step a slot.** The shopper goes one step a slot, picks a deck by the width they ride, and sees one card a look with only the parts that fit what they picked.
@@ -40,6 +40,7 @@ This is version 1.9.0.
 * **Other SEO plugins, from 1.7.0.** A shared build's page is kept out of search results under Rank Math, SEOPress and All in One SEO, as it is under Yoast SEO.
 * **The 3D view's controls, from 1.8.0.** A kit's Build tab turns each trick, zoom, pan and each view button on or off, every one on to start. The 3D view draws the trucks in detail, and the hanger, the bolts and the bearings in the colours their photos show.
 * **Your own graphic, from 1.9.0.** A shopper can upload a JPEG or PNG of their own, kept private to them and the shop's staff, checked and saved again on the server, and deleted on the shop's schedule. It is off until a kit's Build tab turns it on, and a build with one is not added to the cart yet.
+* **Proofs, approval and the print file, from 1.10.0.** A shopper sees their own graphic's proof at the review and confirms it and their right to print it before the build goes to the cart. Staff approve it on the order, or refuse it with a reason and refund the deck, and the print file is made in the background at the shop's resolution and bleed. The shop sets the print file's resolution, bleed, type and colours, whether white prints white or shows the wood, the reasons to refuse one, and the days a one-off deck adds.
 * **Mixed wheel packs, from 1.8.0.** A wheel product sold as a pack of different wheels can list the wheels in it, or read them from its gallery, so the 3D view gives each wheel its own face. The Catalogue check lists a pack it can't.
 
 = Accessibility and languages =
@@ -136,6 +137,10 @@ Kadence can't pick products by type, so add each new kit the same way, or give y
 Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, CSS custom properties and DOM events are listed with the version each arrived in. From 1.0.0 they follow Semantic Versioning: no minor or patch release removes or renames one, and a deprecation comes first. Until a shop other than the demo runs the plugin, a minor release may still remove or change one; the list and the changelog name each.
 
 == Changelog ==
+
+= 1.10.0 =
+* A3 of a shopper's own graphic: the proof and two confirmations at the review, the graphic on the deck's own cart and order lines, approval or refusal with a refund on the order, and the print file, made in the background. Each value the print supplier decides is a setting, with a default from published custom deck printers' specs.
+* For developers: the removals 1.8.0 announced, and 1.9.0 kept, wait for 1.11.0.
 
 = 1.9.0 =
 * A shopper can upload a graphic of their own, JPEG or PNG, read back only by them and the shop's staff, and deleted 7 days after upload, or 90 days after the order is completed. It is off by default: a kit's Build tab turns it on, and a deck's Part specs say whether it takes one.
@@ -353,6 +358,9 @@ Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, C
 * Foundation: the plugin skeleton, the two tables, the upgrade steps, uninstall, the update check, the test harness and the CI gates. Nothing a shopper or shop owner sees yet.
 
 == Upgrade Notice ==
+
+= 1.10.0 =
+Update from the updater or by uploading the zip; from 1.9.0 no step is needed. From a release before 1.9.0, deactivate the plugin before updating, then activate it again. Updates are supported from 1.0.0 and later releases.
 
 = 1.9.0 =
 Update from the updater or by uploading the zip; from 1.8.0 no step is needed. From a release before 1.8.0, deactivate the plugin before updating, then activate it again. Updates are supported from 1.0.0 and later releases.

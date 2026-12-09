@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Wiring;
 
-use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
+use CreativeBranding\SkateboardBuilder\Service\GraphicCheckout;
 use CreativeBranding\SkateboardBuilder\Cart\GraphicCartHooks;
 use CreativeBranding\SkateboardBuilder\Cart\AgainHooks;
 use CreativeBranding\SkateboardBuilder\Cart\CartHooks;
@@ -57,7 +57,7 @@ final class CartWiring {
 			ShowHooks::class        => static fn( Container $c ): object => new ShowHooks( $c->lazy( Kits::class ) ),
 			Refusals::class         => static fn( Container $c ): object => new Refusals( $c->lazy( Kits::class ), $c->lazy( PartNames::class ) ),
 			// 1.9.0: a build whose deck holds the shopper's own graphic waits out of the cart (Module A).
-			GraphicCartHooks::class => static fn( Container $c ): object => new GraphicCartHooks( $c->lazy( ArtPlacing::class ) ),
+			GraphicCartHooks::class => static fn( Container $c ): object => new GraphicCartHooks( $c->lazy( GraphicCheckout::class ) ),
 		);
 	}
 }

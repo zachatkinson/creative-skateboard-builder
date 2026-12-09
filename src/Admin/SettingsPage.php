@@ -23,6 +23,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Settings\TabForm;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\UploadCap;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
@@ -348,12 +349,14 @@ final class SettingsPage extends WC_Settings_Page {
 	/**
 	 * The graphics' settings as their fields show them (1.9.0, D-2112): as `GraphicTerms` reads them, the port their
 	 * save goes through (COH-B2-12, D-2341). A page built without it, by 1.8.0's container during an update, reads
-	 * the stored settings, so a save from it never writes the defaults over the shop's.
+	 * the stored settings, so a save from it never writes the defaults over the shop's. From 1.10.0 the printing's
+	 * settings follow, as stored or each one's default (D-2200).
 	 *
 	 * @return array<string, string>
 	 */
 	private function graphicsShown(): array {
-		return array_map( 'strval', ( $this->graphics?->settings() ?? GraphicSettings::read( get_option( Options::SETTINGS, array() ) ) )->values );
+		$stored = get_option( Options::SETTINGS, array() );
+		return array_map( 'strval', ( $this->graphics?->settings() ?? GraphicSettings::read( $stored ) )->values + PrintSettings::read( $stored )->values );
 	}
 
 	/**

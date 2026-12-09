@@ -20,6 +20,9 @@
     "CreativeBranding\\SkateboardBuilder\\Adapter\\Products": [
         0
     ],
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\StampedKeep": [
+        3
+    ],
     "CreativeBranding\\SkateboardBuilder\\Adapter\\WooKitOffers": [
         7
     ],
@@ -109,6 +112,9 @@
     "CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\Chart": [
         1
     ],
+    "CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\DrawnNeeds": [
+        1
+    ],
     "CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\Groups": [
         3
     ],
@@ -142,6 +148,9 @@
     "CreativeBranding\\SkateboardBuilder\\Admin\\Settings\\Refused": [
         4
     ],
+    "CreativeBranding\\SkateboardBuilder\\Admin\\Settings\\UploadCap": [
+        2
+    ],
     "CreativeBranding\\SkateboardBuilder\\Admin\\SpecTables\\ChartActions": [
         1
     ],
@@ -174,6 +183,12 @@
     "CreativeBranding\\SkateboardBuilder\\Cart\\ClassicLines": [
         1
     ],
+    "CreativeBranding\\SkateboardBuilder\\Cart\\ExpressHooks": [
+        0
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Cart\\GraphicCartHooks": [
+        1
+    ],
     "CreativeBranding\\SkateboardBuilder\\Cart\\HeldRefusal": [
         3
     ],
@@ -190,6 +205,9 @@
         2
     ],
     "CreativeBranding\\SkateboardBuilder\\Cart\\LinePicture": [
+        1
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Cart\\LineShown": [
         1
     ],
     "CreativeBranding\\SkateboardBuilder\\Cart\\LinesIntegration": [
@@ -262,6 +280,21 @@
     ],
     "CreativeBranding\\SkateboardBuilder\\Domain\\Fit\\Validation": [
         2
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\ArtSize": [
+        2
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\Graphic": [
+        8
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\GraphicHeader": [
+        3
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\Outline": [
+        2
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\Placement": [
+        4
     ],
     "CreativeBranding\\SkateboardBuilder\\Domain\\Guide\\ReadyBuild": [
         2
@@ -366,8 +399,11 @@
     "CreativeBranding\\SkateboardBuilder\\Domain\\Rule\\WheelClearanceRule": [
         0
     ],
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Saved\\SavedArt": [
+        2
+    ],
     "CreativeBranding\\SkateboardBuilder\\Domain\\Saved\\SavedBuild": [
-        9
+        10
     ],
     "CreativeBranding\\SkateboardBuilder\\Domain\\Saved\\SavedChange": [
         4
@@ -397,7 +433,13 @@
     "CreativeBranding\\SkateboardBuilder\\Front\\BuilderAddress": [
         2
     ],
+    "CreativeBranding\\SkateboardBuilder\\Front\\BuilderView\\GraphicView": [
+        2
+    ],
     "CreativeBranding\\SkateboardBuilder\\Front\\Delivery": [
+        4
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Front\\GraphicForm": [
         4
     ],
     "CreativeBranding\\SkateboardBuilder\\Front\\GuideAnswers": [
@@ -417,6 +459,9 @@
     ],
     "CreativeBranding\\SkateboardBuilder\\Front\\SaveBuildState": [
         1
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildActs": [
+        3
     ],
     "CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildForms": [
         2
@@ -454,6 +499,9 @@
     "CreativeBranding\\SkateboardBuilder\\Front\\StateAnswer\\ReopenedAnswer": [
         2
     ],
+    "CreativeBranding\\SkateboardBuilder\\Health\\GraphicMemoryHealth": [
+        1
+    ],
     "CreativeBranding\\SkateboardBuilder\\Health\\SiteHealth": [
         6
     ],
@@ -465,6 +513,9 @@
     ],
     "CreativeBranding\\SkateboardBuilder\\Hooks\\CliCommands": [
         3
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Hooks\\GraphicHooks": [
+        2
     ],
     "CreativeBranding\\SkateboardBuilder\\Hooks\\ImportExpiryJob": [
         1
@@ -489,6 +540,9 @@
     ],
     "CreativeBranding\\SkateboardBuilder\\Hooks\\SpecTableHooks": [
         1
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Install\\Migrations\\MigrationTurns": [
+        3
     ],
     "CreativeBranding\\SkateboardBuilder\\Install\\Migrations\\RenditionsMigration": [
         3
@@ -520,6 +574,12 @@
     "CreativeBranding\\SkateboardBuilder\\Port\\CartLine": [
         7
     ],
+    "CreativeBranding\\SkateboardBuilder\\Port\\GraphicNotKept": [
+        1
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Port\\GraphicPage": [
+        2
+    ],
     "CreativeBranding\\SkateboardBuilder\\Port\\LookFact": [
         9,
         10
@@ -531,11 +591,26 @@
     "CreativeBranding\\SkateboardBuilder\\Port\\ShippingRates": [
         5
     ],
+    "CreativeBranding\\SkateboardBuilder\\Port\\UnreadGraphic": [
+        3
+    ],
     "CreativeBranding\\SkateboardBuilder\\Port\\UploadRefused": [
         1
     ],
+    "CreativeBranding\\SkateboardBuilder\\Privacy\\GraphicPrivacyHooks": [
+        2
+    ],
     "CreativeBranding\\SkateboardBuilder\\Privacy\\PrivacyHooks": [
         2
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Rest\\GraphicBody": [
+        2
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Rest\\GraphicRoute": [
+        6
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Rest\\PlacementRoute": [
+        4
     ],
     "CreativeBranding\\SkateboardBuilder\\Rest\\StateRoute": [
         9
@@ -622,6 +697,9 @@
     ],
     "CreativeBranding\\SkateboardBuilder\\Service\\PackColumn": [
         2
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Service\\PlacedGraphic": [
+        5
     ],
     "CreativeBranding\\SkateboardBuilder\\Service\\PresetState": [
         3
