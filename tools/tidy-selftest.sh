@@ -7,8 +7,9 @@
 #   fast-forwards it, or refuses to when it has changes, and lists the branches with commits the tag lacks, deleting
 #   none; a landed worktree on main goes first, without the branch main, so the main checkout can take it (D-2724);
 # - tools/tidy.sh --report lists the worktrees, the branches not in main or the milestone's branch, this project's
-#   wp-env sites whose checkout is gone, the main checkout's branch and the free disk, and removes nothing: another
-#   project's sites, a site whose name isn't its checkout's and hash-named volumes are left out.
+#   wp-env sites whose checkout is gone, the main checkout's branch, this user's shells sleeping in a loop for over an
+#   hour (D-2777, with a stub for ps) and the free disk, and removes nothing: another project's sites, a site whose
+#   name isn't its checkout's and hash-named volumes are left out.
 set -euo pipefail
 # A hook's git variables would point this at the checkout that runs it, not at its throwaway repository (D-1048).
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
@@ -136,6 +137,23 @@ site wp-env-renamed-8c9d0e1f "$work/elsewhere"
 printf '%s\n' 'wp-env-gone-9c0d1e2f|wp-env-gone-9c0d1e2f-wordpress-1' 'wp-env-live-0a1b2c3d|wp-env-live-0a1b2c3d-wordpress-1' 'wp-env-search-4e5f6a7b|wp-env-search-4e5f6a7b-wordpress-1' > "$work/ps.txt"
 printf '%s\n' 'wp-env-gone-9c0d1e2f|wp-env-gone-9c0d1e2f_mysql' 'wp-env-gone-tests-5e6f7a8b|wp-env-gone-tests-5e6f7a8b_mysql-test' 'wp-env-search-4e5f6a7b|wp-env-search-4e5f6a7b_mysql' '5ba78fa5e35c07a7b35846b66d152402|5ba78fa5e35c07a7b35846b66d152402_mysql' '|0aa03b97dd8eb427f8932f4dff074829c8ddc11fffdbd68bf5772f71f0c4c0f2' > "$work/volumes.txt"
 rm -f "$work/docker.log"
+# ps, as tidy asks it: pid, elapsed time and command, this user's processes alone.
+export CBUILD_PS="$work/ps"
+cat > "$CBUILD_PS" << 'STUB'
+#!/usr/bin/env bash
+dir="$(dirname "$0")"
+echo "$*" >> "$dir/ps.log"
+long="until grep -q done /tmp/run.log; do sleep 30; done; echo the long run of tools/verify.sh --full on lane two has finished at last"
+cat << PS
+  101 6-03:04:05 /bin/zsh -c -l source /Users/u/.claude/shell-snapshots/s.sh && eval 'until ! pgrep -f "wp-env start"; do sleep 30; done'
+  102    01:02:03 bash -c ${long}
+  103       59:59 /bin/zsh -c while true; do sleep 10; done
+  104    02:00:00 sleep 7200
+  105  3-00:00:00 /usr/bin/node /opt/server.js --sleep 5 --while
+  106    05:00:00 /bin/zsh -c for i in \$(seq 1 58); do grep -q done /tmp/x && break; sleep 60; done
+PS
+STUB
+chmod +x "$CBUILD_PS"
 check 'tidy refuses anything but --report' '! run tidy.sh && grep -q "Usage" "$work/out"'
 run tidy.sh --report || true
 check 'tidy names the worktree that has not landed' 'grep -q "lane-c: not landed" "$work/out"'
@@ -144,6 +162,12 @@ check 'tidy says the main checkout is not on main' 'grep -q "main checkout.*m16-
 check 'tidy lists the sites, containers and volumes of a checkout that is gone' 'grep -q "wp-env-gone-9c0d1e2f" "$work/out" && grep -q "wp-env-gone-tests-5e6f7a8b_mysql-test" "$work/out" && grep -q "wp-env-gone-9c0d1e2f-wordpress-1" "$work/out"'
 check 'tidy leaves out a live checkout, another project, a name not its checkout and hash-named volumes' '! grep -q -e "wp-env-live" -e "wp-env-search" -e "wp-env-renamed" -e "5ba78fa5" -e "0aa03b97" "$work/out"'
 check 'tidy says the free disk' 'grep -q "^Free disk: [0-9]" "$work/out"'
+check 'tidy lists a shell sleeping in a loop for six days, with its age and what it waits on' 'grep -qF "pid 101, 6d 3h: until ! pgrep -f \"wp-env start\"; do sleep 30; done" "$work/out"'
+check 'and one in a for loop, five hours old' 'grep -qF "pid 106, 5h 0m: for i in \$(seq 1 58); do grep -q done /tmp/x && break; sleep 60; done" "$work/out"'
+check 'what it waits on is cut to 100 characters' 'line="$(grep "pid 102, 1h 2m: " "$work/out")" && wait_on="${line#*: }" && [ "${#wait_on}" -eq 100 ] && [ "$wait_on" = "until grep -q done /tmp/run.log; do sleep 30; done; echo the long run of tools/verify.sh --full on l" ]'
+check 'a loop under an hour, a lone sleep and a program that is no shell are left out' '! grep -q -e "pid 103" -e "pid 104" -e "pid 105" "$work/out"'
+check 'ps is asked for this user'"'"'s processes alone, and nothing is killed' '[ "$(cat "$work/ps.log")" = "-U $(id -u) -o pid=,etime=,command=" ]'
+
 check 'tidy only reads: Docker is asked nothing that changes it' '[ -s "$work/docker.log" ] && [ -z "$(grep -v -e "^ps -a " -e "^volume ls " "$work/docker.log" || true)" ] && [ -d "$WP_ENV_HOME/wp-env-gone-9c0d1e2f" ] && [ -d "$work/lane-c" ]'
 
 exit "$fail"

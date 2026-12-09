@@ -78,6 +78,7 @@
 			"bash tools/tidy-selftest.sh",
 			"bash tools/hook-env-selftest.sh",
 			"bash tools/no-git-stash-selftest.sh",
+			"bash tools/no-self-wait-selftest.sh",
 			"bash tools/phpstan/analyse-selftest.sh",
 			"bash tools/mutate-js-selftest.sh",
 			"bash tools/ci-pick-selftest.sh",
