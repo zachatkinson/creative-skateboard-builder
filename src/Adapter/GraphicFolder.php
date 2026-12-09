@@ -232,6 +232,33 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 	}
 
 	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param string $token The graphic's token.
+	 */
+	public function keyed( string $token ): ?string {
+		// The folder made, with its rules, its key and the key's mark, as for any file stored now.
+		$mark = GraphicToken::is( $token ) ? $this->path( GraphicNameKey::MARK ) : null;
+		$key  = GraphicNameKey::current();
+		if ( null === $mark || null === $key || ! $this->keyHolds() ) {
+			return null;
+		}
+		$folder = dirname( $mark );
+		$disk   = LocalDisk::open();
+		// The token is 32 hexadecimal characters, so the pattern has nothing glob() reads but its own `*`.
+		$found = glob( $folder . '/' . $token . '*' );
+		foreach ( array_map( 'basename', false === $found ? array() : $found ) as $name ) {
+			$to = GraphicStem::name( $name, $key );
+			if ( GraphicToken::ofFile( $name ) === $token && $to !== $name && ! is_file( $folder . '/' . $to ) ) {
+				$disk->move( $folder . '/' . $name, $folder . '/' . $to );
+			}
+		}
+		return GraphicStem::of( $token, $key );
+	}
+
+	/**
 	 * The stem a token's files are stored under, or null where the site has no key.
 	 *
 	 * @param string $token The graphic's token.

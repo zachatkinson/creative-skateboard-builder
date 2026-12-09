@@ -30,4 +30,15 @@ interface GraphicStems {
 	 * @since 1.10.0
 	 */
 	public function keyHolds(): bool;
+
+	/**
+	 * A graphic's files named by its token, as before 1.10.0, renamed to its stem, and the stem, or null where the site
+	 * has no key or the key is not the folder's: an order takes the graphic (A4's lane audit, F5, D-2707). A file whose
+	 * stem name is taken keeps its name.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param string $token The graphic's token.
+	 */
+	public function keyed( string $token ): ?string;
 }

@@ -1532,6 +1532,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2704 · The graphics' name key is made on first need, and read back from the table · 2026-12-09](#d-2704--the-graphics-name-key-is-made-on-first-need-and-read-back-from-the-table--2026-12-09)
 - [D-2705 · The graphics' folder keeps its key's mark, and under another key the sweep deletes nothing and says why · 2026-12-09](#d-2705--the-graphics-folder-keeps-its-keys-mark-and-under-another-key-the-sweep-deletes-nothing-and-says-why--2026-12-09)
 - [D-2706 · Each graphic's record keeps its stem, and the sweep finds the records of stored names in one query · 2026-12-09](#d-2706--each-graphics-record-keeps-its-stem-and-the-sweep-finds-the-records-of-stored-names-in-one-query--2026-12-09)
+- [D-2707 · A graphic uploaded before 1.10.0 is renamed to its stem when an order takes it · 2026-12-09](#d-2707--a-graphic-uploaded-before-1100-is-renamed-to-its-stem-when-an-order-takes-it--2026-12-09)
 - [D-2720 · The landing's last step removes each lane's worktree once its work is on the pushed milestone branch · 2026-12-09](#d-2720--the-landings-last-step-removes-each-lanes-worktree-once-its-work-is-on-the-pushed-milestone-branch--2026-12-09)
 - [D-2721 · After the tag, tools/release-tidy.sh puts the main checkout on main and removes the worktrees the tag holds · 2026-12-09](#d-2721--after-the-tag-toolsrelease-tidysh-puts-the-main-checkout-on-main-and-removes-the-worktrees-the-tag-holds--2026-12-09)
 - [D-2722 · tools/tidy.sh --report lists what has built up, and deletes nothing · 2026-12-09](#d-2722--toolstidysh---report-lists-what-has-built-up-and-deletes-nothing--2026-12-09)
@@ -23173,5 +23174,20 @@ This amends D-2102: on nginx a file is found only by its stored name, which is m
 - `_cbuild_graphic_stem` is the key's HMAC of the token: nothing about a person, and it goes with its post.
 
 **Tests.** `GraphicNamesTest::test_the_sweeps_queries_do_not_grow_with_the_graphics_kept`: a sweep that finds one held stem-named file and one orphan runs as many queries with 520 more graphics kept, and the record keeps its stem. Also `GraphicStemsFoundTest` (one ask each) and `GraphicLeftoversTest` (one ask a sweep). Red at the commit before: "Failed asserting that 3 is identical to 2" at GraphicNamesTest.php:273 (a second page of 500 records), with the meta assertion set aside; with it, the missing `GraphicNameKey::STEM` erred.
+
+**Status:** Accepted.
+
+### D-2707 · A graphic uploaded before 1.10.0 is renamed to its stem when an order takes it · 2026-12-09
+
+**Context.** A4's lane audit, F5: D-2700 left files uploaded before 1.10.0 under their tokens' names until the retention deletes them. The retention never takes an ordered graphic, so one ordered after the update kept its token's name for good (GraphicFolder.php:80). That is the name D-2700 exists to hide, on a server that reads no rules.
+
+**Decision.**
+
+- When an order takes a graphic, `GraphicOrderHooks::hold()` calls `Service\OrderedNames::taken()` after the hold. Through `GraphicStems::keyed()`, `GraphicFolder` renames each of the graphic's files still named by its token, its print files included, to the stem's name. `GraphicRecordNames::keep()` then writes the stem on the record (`_cbuild_graphic_stem`, D-2706), so the sweep matches it.
+- This is within Zach's "new uploads only" (9 Dec): a file is renamed on use, as it is taken. There is no migration and no batch over the folder.
+- Nothing is renamed where the site has no key, or where the key is not the folder's (D-2705). A file whose stem's name is already taken keeps its own. Taken again, nothing changes.
+- `OrderedNames` asks through ports typed to the new interfaces (D-1351). Where 1.9.0's record store or folder is loaded in the update's request, it does nothing.
+
+**Tests.** `GraphicNamesTest::test_a_graphic_uploaded_before_1_10_0_is_renamed_to_its_stem_when_an_order_takes_it`, through `GraphicOrderHooks::hold()` with an order whose line carries the graphic: the file and its print file are named by the stem and none by the token, the record keeps the stem, it is found, listed and served by its token, and a second hold changes nothing. `OrderedNamesTest` covers the key not the folder's and 1.9.0's ports. Red at 71705d9c: "no file keeps the token's name / Failed asserting that two arrays are identical" at GraphicNamesTest.php:324. Breaks, each red at :324: the hook not calling `taken()`, and `keyed()` renaming only `GraphicToken::files()` and not the print files.
 
 **Status:** Accepted.

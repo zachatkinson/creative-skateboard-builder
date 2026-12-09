@@ -242,6 +242,28 @@ final class PostGraphics implements GraphicStore, GraphicRecordNames {
 	 *
 	 * @since 1.10.0
 	 *
+	 * @param string $token The graphic's token.
+	 * @param string $stem  The stem its files are stored under.
+	 */
+	public function keep( string $token, string $stem ): void {
+		foreach ( GraphicPosts::found( array( 'name' => $token ) ) as $post ) {
+			// As add() writes it: through the post's own meta input, which expects slashed data.
+			wp_update_post(
+				wp_slash(
+					array(
+						'ID'         => $post->ID,
+						'meta_input' => array( GraphicNameKey::STEM => $stem ),
+					)
+				)
+			);
+		}
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.10.0
+	 *
 	 * @param list<string> $stems The stems.
 	 * @return list<string>
 	 */

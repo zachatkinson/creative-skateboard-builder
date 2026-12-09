@@ -35,6 +35,11 @@ use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
 use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
+use WC_Product_Simple;
+use WC_Order_Item_Product;
+use WC_Order;
+use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
+use CreativeBranding\SkateboardBuilder\Order\GraphicOrderHooks;
 use CreativeBranding\SkateboardBuilder\Support\GraphicNameKey;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
@@ -305,6 +310,63 @@ final class GraphicNamesTest extends IntegrationTestCase {
 		self::assertFileExists( self::stored( $held->fileName() ) );
 		self::assertFileDoesNotExist( self::stored( $orphan->fileName() ) );
 		return $queries;
+	}
+
+	// A4's lane audit, F5 (D-2707): a graphic uploaded before 1.10.0 kept its token's name for good once ordered, as the
+	// retention never takes an ordered graphic. When an order takes it, its files are renamed to its stem and its record
+	// keeps the stem: renamed on use, no migration.
+	public function test_a_graphic_uploaded_before_1_10_0_is_renamed_to_its_stem_when_an_order_takes_it(): void {
+		$graphic = $this->old( 0 );
+		copy( self::FIXTURE, self::folder() . '/' . $graphic->token . '.print.7.png' );
+		$key   = (string) GraphicNameKey::current();
+		$stem  = GraphicStem::of( $graphic->token, $key );
+		$order = $this->ordered( $graphic );
+		self::assertSame( array(), glob( self::folder() . '/' . $graphic->token . '*' ), 'no file keeps the token\'s name' );
+		self::assertFileExists( self::folder() . '/' . $stem . '.png' );
+		self::assertFileExists( self::folder() . '/' . $stem . '.print.7.png', 'its print file too' );
+		self::assertSame( $stem, get_post_meta( $this->postOf( $graphic ), GraphicNameKey::STEM, true ), 'the record keeps the stem' );
+		$files = $this->service( GraphicFiles::class );
+		self::assertSame( self::folder() . '/' . $stem . '.png', $files->found( $graphic->fileName() ), 'found by its token' );
+		self::assertInstanceOf( GraphicPrints::class, $files );
+		self::assertSame( array( $graphic->token . '.print.7.png' ), $files->prints( $graphic->token ) );
+		self::assertSame( (string) file_get_contents( self::FIXTURE ), $this->sent( $graphic ), 'served' );
+		$this->service( GraphicOrderHooks::class )->hold( $order );
+		self::assertFileExists( self::folder() . '/' . $stem . '.png', 'taken again, nothing changes' );
+	}
+
+	/**
+	 * An order that takes a graphic, as checkout's hook gets it: a deck line carrying the graphic, held.
+	 *
+	 * @param Graphic $graphic The graphic.
+	 */
+	private function ordered( Graphic $graphic ): WC_Order {
+		$order = wc_create_order();
+		$deck  = new WC_Product_Simple();
+		$deck->set_name( 'Deck' );
+		$deck->set_status( 'publish' );
+		$deck->set_regular_price( '60' );
+		$deck->save();
+		$id   = $order->add_product( $deck, 1 );
+		$item = $order->get_item( $id );
+		self::assertInstanceOf( WC_Order_Item_Product::class, $item );
+		$item->update_meta_data(
+			GraphicLineKeys::LINE,
+			array(
+				'token'  => $graphic->token,
+				'kit'    => 1,
+				'deck'   => $deck->get_id(),
+				'at'     => '0,0,203200,0',
+				'dpi'    => 300,
+				'width'  => 215900,
+				'length' => 812800,
+			)
+		);
+		$item->save();
+		$order->save();
+		$saved = wc_get_order( $order->get_id() );
+		self::assertInstanceOf( WC_Order::class, $saved );
+		$this->service( GraphicOrderHooks::class )->hold( $saved );
+		return $saved;
 	}
 
 	/**

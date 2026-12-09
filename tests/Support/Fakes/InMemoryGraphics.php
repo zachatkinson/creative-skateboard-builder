@@ -56,6 +56,13 @@ final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, Graphi
 	public ?string $nameKey = 'abababababababababababababababababababababababababababababababab';
 
 	/**
+	 * The stems kept on records as an order took them, by token (D-2707).
+	 *
+	 * @var array<string, string>
+	 */
+	public array $kept = array();
+
+	/**
 	 * How many times the records were asked for stems.
 	 */
 	public int $stemQueries = 0;
@@ -292,6 +299,14 @@ final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, Graphi
 			}
 		}
 		return $found;
+	}
+
+	public function keep( string $token, string $stem ): void {
+		$this->kept[ $token ] = $stem;
+	}
+
+	public function keyed( string $token ): ?string {
+		return $this->keyHeld ? $this->stem( $token ) : null;
 	}
 
 	public function keyHolds(): bool {

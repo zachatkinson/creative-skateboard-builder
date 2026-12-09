@@ -31,4 +31,14 @@ interface GraphicRecordNames {
 	 * @return list<string>
 	 */
 	public function stemmed( array $stems ): array;
+
+	/**
+	 * Keep a graphic's stem on its record, as an order renames its files to it (D-2707).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param string $token The graphic's token.
+	 * @param string $stem  The stem its files are stored under.
+	 */
+	public function keep( string $token, string $stem ): void;
 }
