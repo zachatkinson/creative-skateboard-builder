@@ -41,7 +41,7 @@ final class GraphicNameKeyMigration implements Migration {
 	 * @param Cursor $cursor Where it got to; it runs whole.
 	 */
 	public function run( Cursor $cursor ): Cursor {
-		GraphicNameKey::ensure();
+		GraphicNameKey::made();
 		unset( $cursor );
 		return Cursor::done();
 	}

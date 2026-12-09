@@ -76,8 +76,9 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 				return null;
 			}
 		}
-		// A file that is there is written in place, by whichever name; a new one goes under its stem.
-		return self::at( $file ) ?? $folder . '/' . self::stored( $file );
+		// A file that is there is written in place, by whichever name; a new one goes under its stem, the key made where
+		// it is missing (A4's lane audit, F3, D-2704).
+		return self::at( $file ) ?? $folder . '/' . self::stored( $file, GraphicNameKey::made() );
 	}
 
 	/**
@@ -251,16 +252,16 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 	 * @return list<string>
 	 */
 	private static function names( string $file ): array {
-		return array_values( array_unique( array( self::stored( $file ), $file ) ) );
+		return array_values( array_unique( array( self::stored( $file, GraphicNameKey::current() ), $file ) ) );
 	}
 
 	/**
 	 * The name a file is written under from 1.10.0: by its token's stem, where the site has its key.
 	 *
-	 * @param string $file The file's name.
+	 * @param string      $file The file's name.
+	 * @param string|null $key  The site's key, or null where it has none.
 	 */
-	private static function stored( string $file ): string {
-		$key = GraphicNameKey::current();
+	private static function stored( string $file, ?string $key ): string {
 		return null === $key ? $file : GraphicStem::name( $file, $key );
 	}
 

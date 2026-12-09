@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicStem;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Hooks\GraphicHooks;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\Cursor;
@@ -82,20 +83,48 @@ final class GraphicNamesTest extends IntegrationTestCase {
 		self::assertSame( $key, GraphicNameKey::current(), 'run twice, the key is the one files were named by' );
 	}
 
-	public function test_a_key_that_is_missing_or_not_a_key_is_made_and_one_that_is_kept(): void {
+	public function test_a_key_that_is_missing_or_not_a_key_is_made_by_the_first_upload_and_one_that_is_kept(): void {
+		// A4's lane audit, F3 (D-2704): the path a live site takes, an upload, not the migration called by hand.
 		$was = get_option( GraphicNameKey::OPTION );
 		try {
 			delete_option( GraphicNameKey::OPTION );
 			self::assertNull( GraphicNameKey::current() );
-			( new GraphicNameKeyMigration() )->run( Cursor::start() );
-			$made = GraphicNameKey::current();
-			self::assertIsString( $made );
+			$first = $this->upload();
+			$made  = GraphicNameKey::current();
+			self::assertIsString( $made, 'made on first need' );
 			self::assertNotSame( $was, $made, 'random' );
+			self::assertFileExists( self::folder() . '/' . GraphicStem::of( $first->token, $made ) . '.png', 'stored under the key just made' );
+			self::assertSame( array(), glob( self::folder() . '/' . $first->token . '*' ), 'never by its token' );
+			$this->upload();
+			self::assertSame( $made, GraphicNameKey::current(), 'kept by the next upload' );
 			update_option( GraphicNameKey::OPTION, 'not a key' );
-			self::assertNull( GraphicNameKey::current(), 'a value that is no key names nothing' );
-			( new GraphicNameKeyMigration() )->run( Cursor::start() );
-			self::assertMatchesRegularExpression( '/\A[0-9a-f]{64}\z/', (string) GraphicNameKey::current() );
+			$third = $this->upload();
+			$again = (string) GraphicNameKey::current();
+			self::assertMatchesRegularExpression( '/\A[0-9a-f]{64}\z/', $again, 'a value that is no key named nothing, and is replaced' );
+			self::assertFileExists( self::folder() . '/' . GraphicStem::of( $third->token, $again ) . '.png' );
 		} finally {
+			update_option( GraphicNameKey::OPTION, $was, true );
+		}
+	}
+
+	public function test_a_key_another_request_stored_in_the_same_instant_is_the_one_files_are_named_by(): void {
+		// A4's lane audit, F3 (D-2704): core's add_option() writes over a row another request inserted in the same
+		// instant, so the key is read back from the table, past the cache, and both requests name files by the one it holds.
+		$was   = get_option( GraphicNameKey::OPTION );
+		$other = str_repeat( 'c3', 32 );
+		$race  = static function () use ( $other ): void {
+			global $wpdb;
+			$wpdb->update( $wpdb->options, array( 'option_value' => $other ), array( 'option_name' => GraphicNameKey::OPTION ) );
+		};
+		try {
+			delete_option( GraphicNameKey::OPTION );
+			add_action( 'add_option_' . GraphicNameKey::OPTION, $race );
+			$graphic = $this->upload();
+			self::assertSame( $other, GraphicNameKey::current() );
+			self::assertFileExists( self::folder() . '/' . GraphicStem::of( $graphic->token, $other ) . '.png', 'named by the key the table holds' );
+			self::assertSame( self::folder() . '/' . GraphicStem::of( $graphic->token, $other ) . '.png', $this->service( GraphicFiles::class )->found( $graphic->fileName() ), 'so it is read' );
+		} finally {
+			remove_action( 'add_option_' . GraphicNameKey::OPTION, $race );
 			update_option( GraphicNameKey::OPTION, $was, true );
 		}
 	}

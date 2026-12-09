@@ -1529,6 +1529,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2701 · Approve for print is a light request; the proof test waits for the order screen the click loads, not for 5 seconds (#311) · 2026-12-09](#d-2701--approve-for-print-is-a-light-request-the-proof-test-waits-for-the-order-screen-the-click-loads-not-for-5-seconds-311--2026-12-09)
 - [D-2702 · The deck's edges in the safe area warning are translated in that sentence's context · 2026-12-09](#d-2702--the-decks-edges-in-the-safe-area-warning-are-translated-in-that-sentences-context--2026-12-09)
 - [D-2703 · The stem's algorithm, its length, the key's pattern and a token's length are each named once · 2026-12-09](#d-2703--the-stems-algorithm-its-length-the-keys-pattern-and-a-tokens-length-are-each-named-once--2026-12-09)
+- [D-2704 · The graphics' name key is made on first need, and read back from the table · 2026-12-09](#d-2704--the-graphics-name-key-is-made-on-first-need-and-read-back-from-the-table--2026-12-09)
 - [D-2720 · The landing's last step removes each lane's worktree once its work is on the pushed milestone branch · 2026-12-09](#d-2720--the-landings-last-step-removes-each-lanes-worktree-once-its-work-is-on-the-pushed-milestone-branch--2026-12-09)
 - [D-2721 · After the tag, tools/release-tidy.sh puts the main checkout on main and removes the worktrees the tag holds · 2026-12-09](#d-2721--after-the-tag-toolsrelease-tidysh-puts-the-main-checkout-on-main-and-removes-the-worktrees-the-tag-holds--2026-12-09)
 - [D-2722 · tools/tidy.sh --report lists what has built up, and deletes nothing · 2026-12-09](#d-2722--toolstidysh---report-lists-what-has-built-up-and-deletes-nothing--2026-12-09)
@@ -23119,5 +23120,22 @@ This amends D-2102: on nginx a file is found only by its stored name, which is m
 **Decision.** `GraphicToken`'s private `LENGTH` (32; private, since 1.9.0 shipped the class, D-1612), `GraphicStem::ALGO` ('sha256') and `GraphicStem::DIGITS` (a token's length, written out: a release reaches no new constant on a class the previous one shipped, D-1351, and 1.9.0 shipped `GraphicToken`; `GraphicStemTest` holds it to a token's length) and `GraphicNameKey::PATTERN` (untyped, since uninstall.php loads it below the floor, gate 39) are the one source; `GraphicToken::ROUTE`, `GraphicStem::of()`, `GraphicNameKey::current()` and the must-use file's generated code are built from them. `GraphicStem::named()` turns a stored name back into its token's, and `prints()` uses it.
 
 **Tests.** `NetworkFileTest::test_the_file_names_a_graphic_by_the_stem_the_plugin_stores_it_under` (the must-use code carries the constants), `GraphicStemTest`'s constant and `named()` cases. The fixture `network-file.php.txt` is unchanged byte for byte, so no network's file is rewritten.
+
+**Status:** Accepted.
+
+### D-2704 · The graphics' name key is made on first need, and read back from the table · 2026-12-09
+
+**Context.** A4's lane audit, F3: only the update's migration made `cbuild_graphic_name_key`. Where the option was later deleted, by a tidy-up plugin or a restore that left it out, `GraphicFolder::stored()` fell back to token names without a word, so new uploads were stored by the token the key exists to hide. `GraphicNamesTest` tested the missing key by calling the migration by hand, a path no live site takes.
+
+**Decision.**
+
+- `GraphicNameKey::made()` replaces `ensure()`. It returns the key, making one where there is none, or where the option holds a value that is no key.
+- The migration calls it. So does `GraphicFolder::path()` for any file not already there, which covers every upload, display copy and print file. Reads and deletes still use `current()`, so they never write.
+- **Races.** Core's `add_option()` writes `INSERT ... ON DUPLICATE KEY UPDATE` (wp-includes/option.php:1140 in WordPress 7.2), so two requests that both find no key in the same instant both write, and the second wins.
+  - `made()` reads the key back from the table, past the cache (`alloptions` dropped and `OptionCache::forget()`). A request whose write was overwritten before that read names its files by the winner's key.
+  - What is left is a request whose read-back lands before the other's write. Closing that would take SQL on core's options table outside a repository, through a port that 1.9.0's container can't build. That window is microseconds, and only right after the option is lost. So `made()` stays in `Support`.
+- Reporting a missing or changed key, in Site Health and the hourly log, is D-2705's: the folder's fingerprint is what tells files named by an earlier key.
+
+**Tests.** `GraphicNamesTest::test_a_key_that_is_missing_or_not_a_key_is_made_by_the_first_upload_and_one_that_is_kept`, through `GraphicUploads::upload()`, the path a live site takes. `test_a_key_another_request_stored_in_the_same_instant_is_the_one_files_are_named_by` overwrites the row from `add_option_cbuild_graphic_name_key`, as a racing request's upsert would. Red at 0d5b66ba: "made on first need / Failed asserting that null is of type \"string\"" at GraphicNamesTest.php:94, and "Failed asserting that null is identical to 'c3c3…'" at :123. Break: without the cache drop, the race test went red at :123 alone.
 
 **Status:** Accepted.

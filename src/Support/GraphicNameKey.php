@@ -50,14 +50,27 @@ final class GraphicNameKey {
 	}
 
 	/**
-	 * Make the key where there is none. One that is there is kept, since files are named by it; a value that is no key
-	 * named none, and is replaced.
+	 * The key, made where there is none: by the update, and by the first file stored after the option is lost (A4's
+	 * lane audit, F3, D-2704). One that is there is kept, since files are named by it; a value that is no key named
+	 * none, and is replaced. Null only where the table takes no write.
 	 *
 	 * @since 1.10.0
 	 */
-	public static function ensure(): void {
-		if ( null === self::current() ) {
-			update_option( self::OPTION, bin2hex( random_bytes( 32 ) ), true );
+	public static function made(): ?string {
+		$key = self::current();
+		if ( null !== $key ) {
+			return $key;
 		}
+		$new = bin2hex( random_bytes( 32 ) );
+		if ( false === get_option( self::OPTION ) ) {
+			add_option( self::OPTION, $new, '', true );
+		} else {
+			update_option( self::OPTION, $new, true );
+		}
+		// Read back from the table, past the cache: core's add_option() writes over a row another request inserted in the
+		// same instant, so each names its files by the key the table holds.
+		wp_cache_delete( 'alloptions', 'options' );
+		OptionCache::forget( self::OPTION );
+		return self::current();
 	}
 }
