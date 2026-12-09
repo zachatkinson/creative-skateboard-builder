@@ -229,6 +229,7 @@ tools/                    gates.sh, integration/ (PHPUnit 9.6), build, release, 
 | Integration | PHPUnit 9.6 with the Yoast polyfills in `tools/integration/`, its own Composer project | The WordPress core test suite still calls an API PHPUnit 10 removed (Creative Search D-021; WordPress core ticket [#62004](https://core.trac.wordpress.org/ticket/62004) is open). Integration tests use `set_up()`/`tear_down()` and no PHPUnit 10+ attributes. Register the plugin's Composer loader behind PHPUnit 9.6's (Search D-023) |
 | PHP mutation | Infection 0.35 | `infection-domain.json5` at 100 %, `infection.json5` at 98 % |
 | JavaScript unit | Vitest, jsdom | The store's actions and derived state |
+| JavaScript properties | fast-check in Vitest: `tests/js/property-*.test.ts`, and a block in `graphic-editor.test.ts` and `import-progress.test.ts` (D-2643) | Each decoder of input the page does not control: for any input, a known shape or a refusal, never a throw that escapes |
 | JavaScript mutation | StrykerJS with the Vitest runner | 98 % on the builder's and the admin's scripts |
 | Browser | Playwright, `@axe-core/playwright` | Chromium, WebKit and Firefox at phone, tablet and desktop widths; projects for JavaScript off, fr_CA, right to left and visual snapshots. Firefox on macOS 27 needs the `CFFIXED_USER_HOME` workaround (Search D-022) |
 | Lab performance | Lighthouse CI | The builder page on wp-env, median of five (D-344) |

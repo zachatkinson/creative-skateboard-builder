@@ -2,6 +2,7 @@
  * The import screen's progress (D-631): while an import runs, the bar and its sentence are read again from the page
  * every few seconds, and the page is loaded again once the import has ended.
  */
+import fc from 'fast-check';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EVERY, follow } from '../../assets/src/admin/progress';
 
@@ -307,5 +308,80 @@ describe( 'what the server says of a running import', () => {
 		await vi.advanceTimersByTimeAsync( EVERY );
 		vi.unstubAllGlobals();
 		expect( reload ).toHaveBeenCalledOnce();
+	} );
+} );
+
+// M20 item 4 (D-2120): the page the server answers is read as text the script does not control.
+describe( 'any page the server answers', () => {
+	/** A page with or without the bar and its sentence, their attributes and words of any text. */
+	const page = fc.oneof(
+		fc.string(),
+		fc
+			.record(
+				{
+					max: fc.option( fc.string(), { nil: undefined } ),
+					value: fc.option( fc.string(), { nil: undefined } ),
+					said: fc.option( fc.string(), { nil: undefined } ),
+					bar: fc.boolean(),
+					before: fc.string(),
+				},
+				{ requiredKeys: [ 'bar', 'before' ] }
+			)
+			.map(
+				( { max, value, said, bar, before } ) =>
+					before +
+					( bar
+						? `<progress id="cbuild-progress"${
+								undefined === max ? '' : ` max="${ max }"`
+							}${
+								undefined === value ? '' : ` value="${ value }"`
+							}></progress>`
+						: '' ) +
+					( undefined === said
+						? ''
+						: `<p id="cbuild-progress-said">${ said }</p>` )
+			)
+	);
+
+	it( 'moves the bar where the page has the bar and its sentence, and loads the page again where it has not', async () => {
+		vi.useFakeTimers();
+		try {
+			await fc.assert(
+				fc.asyncProperty( page, async ( html ) => {
+					document.body.innerHTML = running( 0, 300 );
+					const reload = vi.fn();
+					const stop = follow( document, async () => html, reload );
+					await vi.advanceTimersByTimeAsync( EVERY );
+					stop();
+					const read = new DOMParser().parseFromString(
+						html,
+						'text/html'
+					);
+					const bar = read.getElementById( 'cbuild-progress' );
+					const said = read.getElementById( 'cbuild-progress-said' );
+					const ended = null === bar || null === said;
+					expect( reload ).toHaveBeenCalledTimes( ended ? 1 : 0 );
+					// Where it has not ended, the bar and its sentence are the page's; where it has, they stay.
+					const here = document.getElementById( 'cbuild-progress' );
+					expect( [
+						here?.getAttribute( 'max' ),
+						here?.getAttribute( 'value' ),
+						document.getElementById( 'cbuild-progress-said' )
+							?.textContent,
+					] ).toEqual(
+						ended
+							? [ '300', '0', '0 of 300 rows done.' ]
+							: [
+									bar.getAttribute( 'max' ) ?? '1',
+									bar.getAttribute( 'value' ) ?? '0',
+									said.textContent,
+								]
+					);
+				} )
+			);
+		} finally {
+			vi.useRealTimers();
+			document.body.innerHTML = '';
+		}
 	} );
 } );
