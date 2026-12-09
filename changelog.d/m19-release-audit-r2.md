@@ -1,8 +1,10 @@
 ### Added
 
-- `--cbuild-accent-own`, the accent the builder works out where a theme sets no `--cbuild-accent`. The builder no longer sets `--cbuild-accent` itself, so a theme's accent reaches the primary button too; a theme that reads it falls back to this (D-2429).
+- `--cbuild-accent-own`, the accent the builder works out where a theme sets no `--cbuild-accent` (D-2429).
 
 ### Changed
+
+- The builder no longer sets `--cbuild-accent` on its own element, so a theme's accent reaches the primary button too. A theme rule that reads `var(--cbuild-accent)` with no fallback now gets the theme's own value or nothing; read `var(--cbuild-accent, var(--cbuild-accent-own))` for the builder's accent (D-2429).
 
 - `schema/state.json` describes every field of the view the builder's templates bind and its script reads, and the script's types are made from it, so a renamed field fails a test rather than the builder going quiet (COH-C-1, D-2350).
 - The 3D view's view and trick buttons come with the state's view, as `view.three.buttons`, each with its words, which the Build tab's switches share: a trick the plugin adds is drawn with no change to the template (COH-D-1, D-2351).
