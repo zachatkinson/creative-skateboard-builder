@@ -1060,6 +1060,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2542 · The update writes each set-up kit's switches as its own; a kit with no slots is new · 2026-12-09](#d-2542--the-update-writes-each-set-up-kits-switches-as-its-own-a-kit-with-no-slots-is-new--2026-12-09)
 - [D-2543 · Each switch on the Build tab is a list: Shop default, naming the shop's value, then On and Off · 2026-12-09](#d-2543--each-switch-on-the-build-tab-is-a-list-shop-default-naming-the-shops-value-then-on-and-off--2026-12-09)
 - [D-2544 · The shop's defaults are a Kit features card; kits that set their own are listed under the form · 2026-12-09](#d-2544--the-shops-defaults-are-a-kit-features-card-kits-that-set-their-own-are-listed-under-the-form--2026-12-09)
+- [D-2545 · The Builder block's sidebar names its kit and links to its features and the shop's defaults · 2026-12-09](#d-2545--the-builder-blocks-sidebar-names-its-kit-and-links-to-its-features-and-the-shops-defaults--2026-12-09)
 - [D-2475 · The graphic editor's axe checks bring a control the sticky bar cuts into view first, as the axe states test does · 2026-12-08](#d-2475--the-graphic-editors-axe-checks-bring-a-control-the-sticky-bar-cuts-into-view-first-as-the-axe-states-test-does--2026-12-08)
 - [D-2476 · The graphic editor's 3D names test needs WebGL 2, as every 3D view test does · 2026-12-08](#d-2476--the-graphic-editors-3d-names-test-needs-webgl-2-as-every-3d-view-test-does--2026-12-08)
 - [D-2477 · The browser tests sign a shopper in by wp-login.php's own post, never by typing into its form · 2026-12-08](#d-2477--the-browser-tests-sign-a-shopper-in-by-wp-loginphps-own-post-never-by-typing-into-its-form--2026-12-08)
@@ -21905,5 +21906,13 @@ Zach chose on 9 December 2026 (AskUserQuestion): "Scale by runner (Recommended)"
 **Context.** D-2492 puts the defaults on the Builder settings screen and asks for the kits that override one.
 
 **Decision.** A **Kit features** card, between New kits and Shoppers' own graphics, holds a term `switch_<key>` for each switch, named as the Build tab names it, On and Off as radio buttons (D-870), shut with "N of 11 features on" (the board's view is not counted). A form that sends none keeps the stored defaults. Under the form, with the script and without, **Kits that set their own features** lists each set-up kit with at least one switch of its own, the features it sets, and a link to its Build tab at the first (`#cbuild-kit-settings-<key>`, which `build-link.ts` opens). It is drawn outside the admin kit's mount, so its links need no script. The board's views' names moved to `Admin\BuildTab\BoardViews`, a new class, for the card to name them as the Build tab does (D-1351).
+
+**Status:** Accepted.
+
+### D-2545 · The Builder block's sidebar names its kit and links to its features and the shop's defaults · 2026-12-09
+
+**Context.** D-2492: the block's sidebar names the kit whose settings it uses, with links to edit it and the shop's defaults; kit rules never become block attributes.
+
+**Decision.** Under the kit chooser, once a kit is chosen, the sidebar links "Edit (the kit's name)'s features" to the kit's Build tab at its first switch and "Edit the shop's default features" to the settings tab's card. The name is asked from the Store API's product route, the one the chooser searches; until it answers, or where it fails, the link reads "Edit the kit's features". An answer for a kit the owner has left is dropped.
 
 **Status:** Accepted.

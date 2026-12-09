@@ -238,3 +238,76 @@ describe( "a product's title", () => {
 		expect( plain( '' ) ).toBe( '' );
 	} );
 } );
+
+// D-2492: the sidebar names the chosen kit, with links to where its features are set: its Build tab, and the shop's
+// defaults a feature set to Shop default follows.
+describe( "the chosen kit's features", () => {
+	function links( tree: unknown ) {
+		return find( tree, 'a' ).map( ( link ) => [
+			link.props.href,
+			link.children.join( '' ),
+		] );
+	}
+
+	it( 'links to the kit and the shop defaults, the kit named once its name is known', async () => {
+		answers.next = ( options ) =>
+			Promise.resolve(
+				options.path === '/wc/store/v1/products/7'
+					? { id: 7, name: 'Complete &amp; co' }
+					: []
+			);
+		const block = edit( 7 );
+		expect( links( block.render() ) ).toEqual( [
+			[
+				'post.php?post=7&action=edit#cbuild-kit-settings-start_button',
+				"Edit the kit's features",
+			],
+			[
+				'admin.php?page=wc-settings&tab=cbuild#cbuild-terms-switch_start_button',
+				"Edit the shop's default features",
+			],
+		] );
+		expect( asked ).toContainEqual( { path: '/wc/store/v1/products/7' } );
+		await settle();
+		expect( links( block.render() )[ 0 ] ).toEqual( [
+			'post.php?post=7&action=edit#cbuild-kit-settings-start_button',
+			"Edit Complete & co's features",
+		] );
+	} );
+
+	it( 'shows no links and asks for no name while no kit is chosen', () => {
+		expect( find( edit( 0 ).render(), 'a' ) ).toHaveLength( 0 );
+		expect( asked.map( ( one ) => one.path ) ).not.toContain(
+			'/wc/store/v1/products/0'
+		);
+	} );
+
+	it( 'keeps the name unknown where the asking fails, or answers for a kit the owner has left', async () => {
+		answers.next = ( options ) =>
+			options.path.startsWith( '/wc/store/v1/products/' )
+				? Promise.reject( new Error( 'offline' ) )
+				: Promise.resolve( [] );
+		const failed = edit( 7 );
+		failed.render();
+		await settle();
+		expect( links( failed.render() )[ 0 ]?.[ 1 ] ).toBe(
+			"Edit the kit's features"
+		);
+
+		let release: ( product: unknown ) => void = () => undefined;
+		answers.next = ( options ) =>
+			options.path.startsWith( '/wc/store/v1/products/' )
+				? new Promise( ( done ) => {
+						release = done;
+					} )
+				: Promise.resolve( [] );
+		const left = edit( 7 );
+		left.render();
+		left.unmount();
+		release( { id: 7, name: 'Gone' } );
+		await settle();
+		expect( links( left.render() )[ 0 ]?.[ 1 ] ).toBe(
+			"Edit the kit's features"
+		);
+	} );
+} );
