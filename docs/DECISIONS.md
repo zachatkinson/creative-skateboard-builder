@@ -1518,6 +1518,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2693 · What WooCommerce said of a refund it did not make is noted for staff · 2026-12-09](#d-2693--what-woocommerce-said-of-a-refund-it-did-not-make-is-noted-for-staff--2026-12-09)
 - [D-2694 · A refusal's reason is chosen by a key and kept as the shop wrote it, or in English, and each reader translates it · 2026-12-09](#d-2694--a-refusals-reason-is-chosen-by-a-key-and-kept-as-the-shop-wrote-it-or-in-english-and-each-reader-translates-it--2026-12-09)
 - [D-2695 · The review box's checks, notices and download, as A4's audit asked · 2026-12-09](#d-2695--the-review-boxs-checks-notices-and-download-as-a4s-audit-asked--2026-12-09)
+- [D-2696 · The upload benchmark starts from a site as activation leaves it, so a one-off Action Scheduler group isn't counted as an upload's · 2026-12-09](#d-2696--the-upload-benchmark-starts-from-a-site-as-activation-leaves-it-so-a-one-off-action-scheduler-group-isnt-counted-as-an-uploads--2026-12-09)
 
 ## The decisions
 
@@ -22861,5 +22862,15 @@ Nothing shipped names print files the old way: 1.9.0 made none.
 - **F6 and F15.** Tests of the download's refusals and of the shopper's two emails turned off.
 
 **Tests.** `PrintDownloadTest`, `GraphicEmailsTest::test_the_shoppers_two_emails_turned_off_are_not_sent`, and in `GraphicReviewTest`: `::test_the_print_file_goes_to_staff_who_may_edit_the_order_alone_with_its_lines_own_nonce` (red at :434), `::test_the_notices_say_the_shopper_is_emailed_only_where_the_email_is_sent` (red at :445), `::test_each_lines_buttons_are_named_by_its_deck_and_the_notice_takes_focus` (red at :460) and `::test_the_proof_draws_the_display_copy_and_links_the_original` (red at :459). Break (the per-order capability off): red at GraphicReviewTest.php:434.
+
+**Status:** Accepted.
+
+### D-2696 · The upload benchmark starts from a site as activation leaves it, so a one-off Action Scheduler group isn't counted as an upload's · 2026-12-09
+
+**Context.** CI run 48361921786 on 394f297a, job "The benchmarks at 2,000 parts (newest)": `GraphicUploadBenchmarkTest`'s two Imagick cases counted 25 queries against D-2681's 24. No change of A4's second round is on the upload's path (`git diff 2fd5c5e9 394f297a -- src` touches the review, the purge and the print layout alone). The upload's queries, logged on lane 2 through the `query` filter, show the difference: the upload queues the graphics' retention (`GraphicUploads`, UPD-1, D-2274) in the upkeep's Action Scheduler group, and on a site where that group's row is missing it reads the table's columns and inserts the row, two more. D-2681's figures were measured on lane 2, whose site had the row from earlier runs; CI's site is new, and the suite's site is never activated. A shop's always has the row: activation runs `UpkeepOwed::ensure()`, which queues the parts table's purge in the same group (`Upkeep::jobs()`).
+
+**Decision.** `GraphicUploadBenchmarkTest::set_up()` runs `UpkeepOwed::ensure()`, as activation does. The budget stays 24; nothing on the upload's path changes, and the retention's queueing is still counted. Measured from that state: 20 under GD, 23 under Imagick and for the rotated P3 photo.
+
+**Tests.** Red on lane 2 with the group's row deleted, as on CI: "an upload's queries: Failed asserting that 25 is equal to 24 or is less than 24" at GraphicUploadBenchmarkTest.php:180 and :219, as CI. Green after: 20, 23 and 23. Break (the `ensure()` call removed, the row deleted again): 26 at :225.
 
 **Status:** Accepted.

@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GdMemory;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
+use CreativeBranding\SkateboardBuilder\Install\UpkeepOwed;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
@@ -48,7 +49,8 @@ final class GraphicUploadBenchmarkTest extends CartTestCase {
 	private const MEMORY = 256 * 1048576;
 
 	/**
-	 * The most queries an upload makes, as measured on 9 December 2026: 20 under GD and 24 under Imagick (D-2681).
+	 * The most queries an upload makes, as measured on 9 December 2026 from a site as activation leaves it: 20 under GD
+	 * and 23 under Imagick (D-2681, D-2696).
 	 */
 	private const QUERIES = 24;
 
@@ -88,6 +90,11 @@ final class GraphicUploadBenchmarkTest extends CartTestCase {
 		WC()->initialize_session();
 		WC()->session->set( GraphicKeys::SESSION, null );
 		$this->limit = (string) ini_get( 'memory_limit' );
+		// The site as activation leaves every shop's (`Activator`, `UpkeepOwed::ensure()`): its upkeep queued, so Action
+		// Scheduler's group for it is there. The suite's site is never activated, and on CI's new one the first upload
+		// made the group, a row no shop's upload makes; the upload still queues the graphics' retention, counted
+		// (A4, D-2696).
+		$this->service( UpkeepOwed::class )->ensure();
 	}
 
 	public function tear_down(): void {

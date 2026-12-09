@@ -829,9 +829,9 @@ Milestone 20 adds A3's print file, made in the background from the original at t
 
 | What | Measured | Budget | Queries (budget) | Decision |
 | --- | --- | --- | --- | --- |
-| An upload under GD, at the cap its 256 MB holds (11.9 MP) | median 590 to 612 ms, PHP peak 215 MB | 1,200 ms | 20 (24) | D-2681 |
-| An upload under Imagick, at the setting's 30 MP | median 2,828 to 2,911 ms, PHP peak 123 MB | 6,000 ms | 24 (24) | D-2681 |
-| A rotated Display P3 JPEG at 30 MP, under Imagick | median 5,947 to 6,075 ms | 10,000 ms | 24 (24) | D-2681 |
+| An upload under GD, at the cap its 256 MB holds (11.9 MP) | median 590 to 612 ms, PHP peak 215 MB | 1,200 ms | 20 (24) | D-2681, D-2696 |
+| An upload under Imagick, at the setting's 30 MP | median 2,828 to 2,911 ms, PHP peak 123 MB | 6,000 ms | 23 (24) | D-2681, D-2696 |
+| A rotated Display P3 JPEG at 30 MP, under Imagick | median 5,947 to 6,075 ms | 10,000 ms | 23 (24) | D-2681, D-2696 |
 | A placement, 30 in a drag | p95 4.1 to 5.0 ms, median 3.9 to 4.3 ms | p95 10 ms | 10 (10) | D-2682 |
 | A print file, 300 DPI (2,625 by 9,825 px), ImageMagick | 4.0 to 4.2 s, PHP peak 105 MB | 8 s | 17 (17) | D-2683 |
 | A print file, 600 DPI (5,250 by 19,650 px), ImageMagick | 13.9 to 15.1 s, PHP peak 105 MB | 30 s | 17 (17) | D-2683 |
@@ -845,4 +845,5 @@ The print file's art is a 30-megapixel original (2,800 by 10,714 px) fitted to a
 
 - **ImageMagick's print file was held to PHP's memory** (D-2504): with its memory and memory-mapped files held to what a 256 MB shop leaves image work, its pixels went to its disk cache, and the 300 DPI file took 239.8 s and the 600 DPI file 304.2 s, past any request's 30 s. It now runs under its own limits, which the host's `policy.xml` sets (D-2686). A host whose policy holds ImageMagick's memory below what a 600 DPI file needs (Debian and Ubuntu ship 256 MiB) still spills to disk and is slow; 300 DPI, the default, fits.
 - **GD in a 256 MB shop** has room for neither print file, and the job refuses before it draws, saying how much memory it needs (D-2504). A shop on GD that prints at 600 DPI needs about 2 GB for the job.
+- **An upload's queries are counted from a site as activation leaves it** (D-2696): with the upkeep queued, so Action Scheduler's group for it is there. CI's new site, never activated, had the first upload make that group, 25 queries under Imagick, a row no shop's upload makes; the upload still queues the graphics' retention, and that is counted.
 - **A placement's seven single reads** are `BuildState`'s, one for each part of the kit's build, which every request that works out a build shares. Reading them in one query is a change to the core's read, left to the release audit (D-2682).
