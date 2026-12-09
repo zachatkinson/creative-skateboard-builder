@@ -462,7 +462,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertStringContainsString( '<h3 id="' . $id . '">Deck to print</h3>', $box );
 		$said = $this->said( 'approve' );
 		self::assertStringContainsString( 'id="' . GraphicReviewBox::SAID_ID . '"', $said );
-		self::assertStringContainsString( 'tabindex="-1"', $said );
+		self::assertStringContainsString( 'tabindex="-1"', $said, 'focusable, so the redirect\'s fragment moves focus there (proof.spec.ts)' );
 		self::assertStringNotContainsString( 'role="status"', $said );
 	}
 

@@ -93,6 +93,7 @@ final class GraphicApprovalTest extends TestCase {
 		self::assertSame( ReviewRefusal::Missing, $this->approval->approve( 41, self::ITEM, 3 ) );
 		self::assertSame( ReviewRefusal::Missing, $this->approval->refuse( self::ORDER, 8, self::REASONS[0], self::REASONS, 3, self::BY_HAND, self::FAILED ) );
 		self::assertSame( ReviewRefusal::Missing, $this->approval->again( self::ORDER, 8 ) );
+		self::assertSame( array(), $this->reviews->locks, 'nothing held for a line the order has not' );
 		self::assertSame( array(), $this->queue->distinct );
 	}
 

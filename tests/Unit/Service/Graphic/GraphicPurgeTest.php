@@ -107,6 +107,15 @@ final class GraphicPurgeTest extends TestCase {
 		self::assertSame( array( 'c' ), array_keys( $this->graphics->records ) );
 	}
 
+	public function test_an_order_that_ended_unseen_before_another_let_it_go_keeps_it_from_the_later(): void {
+		// D-2690 with D-2689: the later of the release kept and the unseen end.
+		$this->graphics->orders[9] = null;
+		$this->graphics->ended[9]  = $this->clock->now()->setTimestamp( $this->clock->timestamp() - 30 * self::DAY );
+		$this->keep( 'a', -400 * self::DAY, 9, 'user:1', array( 9 ), -7 * self::DAY + 1 );
+		self::assertSame( 0, $this->purge->run( 0 ), 'kept from its release, a day less than the unordered days ago' );
+		self::assertSame( array( 'a' ), array_keys( $this->graphics->records ) );
+	}
+
 	// D-2448, D-2496 (D-2507): a graphic its orders let go, by an order's end or a refusal, goes the unordered days after
 	// it was let go, not after it came.
 	public function test_a_graphic_let_go_goes_the_unordered_days_after_it_was_let_go(): void {

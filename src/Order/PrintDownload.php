@@ -44,7 +44,7 @@ final class PrintDownload {
 	 * @return list<string>
 	 */
 	public static function headers( string $name, int $order, int $item, int $size ): array {
-		$ending = (string) pathinfo( $name, PATHINFO_EXTENSION );
+		$ending = pathinfo( $name, PATHINFO_EXTENSION );
 		$type   = array_search( $ending, PrintFile::ENDINGS, true );
 		return array(
 			'Content-Type: ' . self::TYPES[ false === $type ? 'png' : $type ],

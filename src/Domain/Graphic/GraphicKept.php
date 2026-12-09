@@ -68,7 +68,7 @@ final readonly class GraphicKept {
 		$finished = $any ? $this->retention->endsAt( $this->uploaded, true, $last ) : null;
 		// The later of the ordered clock and the unordered one from the last to let go (A4's audit, A-4, D-2689): an
 		// order that let go since another was completed may be paid on a second try, and holds it again.
-		return null === $finished || $unheld > $finished ? $unheld : $finished;
+		return null === $finished ? $unheld : max( $unheld, $finished );
 	}
 
 	/**

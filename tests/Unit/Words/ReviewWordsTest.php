@@ -45,6 +45,20 @@ final class ReviewWordsTest extends TestCase {
 	}
 
 	// D-2509: the order's note where the refund is recorded but the gateway can't send it.
+	public function test_the_plugins_reasons_are_told_in_the_readers_language_and_the_shops_as_written(): void {
+		// D-2694: kept in English, translated where read.
+		$kept = ReviewWords::kept( PrintSettings::read( null ) );
+		self::assertCount( 3, $kept );
+		$GLOBALS['cbuild_test_translations'] = array_combine( $kept, array( 'Un', 'Deux', 'Trois' ) );
+		try {
+			self::assertSame( array( 'Un', 'Deux', 'Trois' ), array_map( ReviewWords::told( ... ), $kept ) );
+			self::assertSame( 'Not on our decks.', ReviewWords::told( 'Not on our decks.' ) );
+			self::assertSame( array( 'Un', 'Deux', 'Trois' ), array_values( ReviewWords::reasons( PrintSettings::read( null ) ) ) );
+		} finally {
+			unset( $GLOBALS['cbuild_test_translations'] );
+		}
+	}
+
 	public function test_a_refund_paid_by_hand_is_said_to_staff(): void {
 		self::assertSame( 'The deck\'s refund is recorded, but the payment method can\'t send it. Pay it back to the shopper yourself.', ReviewWords::byHand() );
 	}
