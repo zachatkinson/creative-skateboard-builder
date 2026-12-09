@@ -11,6 +11,8 @@
 #   wp-env-<that folder's name>-: another project's sites, a site named for another folder, and volumes with no such
 #   site (wp-env's older hash-named ones among them) are never listed.
 # - The branch the main checkout is on, when it isn't main.
+# - This user's shells sleeping in a loop for over an hour, a wait that may never end (D-2777): their age and what
+#   they wait on. Nothing is stopped; ps is $CBUILD_PS when set.
 # - The free disk.
 #
 # The milestone's branch is --milestone, or else origin's newest m<n>-* branch when there is one alone. Docker is
@@ -107,6 +109,31 @@ if [ "$on" = main ]; then
 else
 	echo "  The main checkout, ${main}, is on ${on}, not main. After the release: bash tools/release-tidy.sh <tag>"
 fi
+
+echo "== This user's shells sleeping in a loop for over an hour"
+# A shell (bash, zsh, sh, dash or ksh, a login shell's -zsh among them) whose command line holds an until, while or
+# for loop with a sleep in it, older than an hour by ps's etime ([[dd-]hh:]mm:ss): the age, and the line from the
+# loop on, cut to 100 characters. ps is only asked to list; nothing is stopped (D-2777).
+"${CBUILD_PS:-ps}" -U "$(id -u)" -o pid=,etime=,command= 2> /dev/null | awk '
+	{
+		pid = $1; t = $2; cmd = $0
+		sub(/^[ \t]*[0-9]+[ \t]+[0-9:-]+[ \t]+/, "", cmd)
+		shell = $3; sub(/^.*\//, "", shell); sub(/^-/, "", shell)
+		if (shell !~ /^(bash|zsh|sh|dash|ksh)$/) next
+		if (!match(cmd, /(^|[^[:alnum:]_-])(until|while|for)[ \t]/)) next
+		loop = substr(cmd, RSTART); sub(/^[^a-z]/, "", loop)
+		if (loop !~ /(^|[^[:alnum:]_-])do([ \t]|$)/ || loop !~ /(^|[^[:alnum:]_-])sleep[ \t]/) next
+		days = 0
+		if (index(t, "-")) { days = substr(t, 1, index(t, "-") - 1) + 0; t = substr(t, index(t, "-") + 1) }
+		n = split(t, part, ":")
+		hours = (n == 3) ? part[1] + 0 : 0
+		minutes = part[n - 1] + 0
+		if (days == 0 && hours == 0) next
+		age = days > 0 ? days "d " hours "h" : hours "h " minutes "m"
+		print "  pid " pid ", " age ": " substr(loop, 1, 100)
+		found = 1
+	}
+	END { if (!found) print "  None." }'
 
 kb="$(df -Pk "$main" | awk 'NR == 2 { print $4 }')"
 echo "Free disk: $(( kb / 1024 / 1024 )) GB"
