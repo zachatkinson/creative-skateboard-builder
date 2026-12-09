@@ -608,6 +608,23 @@ describe( 'the upload', () => {
 		expect( shop.graphicSending ).toBe( false );
 	} );
 
+	// The refusal above the form is for the file before: it goes as the next one is sent, not once its answer comes.
+	it( 'takes down an earlier refusal as soon as the next file is sent', async () => {
+		const shop = state( false );
+		editor( shop ).said = 'Too large.';
+		let answered: ( value: Response ) => void = () => undefined;
+		sent.mockReturnValueOnce(
+			new Promise< Response >( ( done ) => ( answered = done ) )
+		);
+		const first = upload( shop, form( new File( [ 'png' ], 'deck.png' ) ) );
+		expect( editor( shop ).said, 'while the file is on its way' ).toBe(
+			''
+		);
+		answered( answer( 413, { message: 'Still too large.' } ) );
+		await first;
+		expect( editor( shop ).said ).toBe( 'Still too large.' );
+	} );
+
 	it( 'asks for a file where none is chosen', async () => {
 		const shop = state( false );
 		const empty = form( null );
