@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Support;
 
 use CreativeBranding\SkateboardBuilder\Container;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationRegistry;
 use CreativeBranding\SkateboardBuilder\Install\QueueGroups;
 use CreativeBranding\SkateboardBuilder\Install\Schema;
@@ -292,6 +293,23 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 	 * @var bool|null
 	 */
 	private static ?bool $secondSite = null;
+
+	/**
+	 * Sets the network's upload limit on the multisite leg: its Max upload file size, in KB, with no check of the
+	 * site's space left. WordPress holds `wp_max_upload_size()` to it there (`upload_size_limit_filter()`, 1,500 KB by
+	 * default), and so the plugin holds a shopper's graphic to it (D-2485). A test of the shop's own sizes first gives
+	 * the network room for the largest the setting takes, 50 MB, so it holds on a single site and a network alike
+	 * (D-2487). A single site has no network: nothing is set. The test's rollback takes the options back.
+	 *
+	 * @param int $kilobytes The network's Max upload file size, in KB.
+	 */
+	protected static function networkTakes( int $kilobytes = UploadLimits::MEGABYTES_MAX * 1024 ): void {
+		if ( ! is_multisite() ) {
+			return;
+		}
+		update_site_option( 'fileupload_maxk', $kilobytes );
+		update_site_option( 'upload_space_check_disabled', 1 );
+	}
 
 	/**
 	 * Whether a second PHP process can run against a real site: the tests that need one (the lock, uninstall without

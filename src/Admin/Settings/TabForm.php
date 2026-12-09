@@ -37,18 +37,20 @@ final class TabForm {
 	 * The tab's form.
 	 *
 	 * @since 1.7.0
+	 * @since 1.9.0 The site's upload limit, `$cap`.
 	 *
 	 * @param array<string, string>                                      $terms  What each of the terms shows.
 	 * @param list<array{attribute: string, spec: string, unit: string}> $lines  The mapping's lines to show.
 	 * @param list<string>                                               $order  The sources, first wins.
 	 * @param Errors                                                     $errors What was refused, by field.
+	 * @param UploadCap|null                                             $cap    The site's upload limit, said on the Largest file where it holds it (D-2486); null for none.
 	 */
-	public static function of( array $terms, array $lines, array $order, Errors $errors ): Form {
+	public static function of( array $terms, array $lines, array $order, Errors $errors, ?UploadCap $cap = null ): Form {
 		$cards  = Cards::all();
 		$fields = array( self::mapping( $lines ), self::order( $order ) );
 		foreach ( $cards as $card ) {
 			foreach ( $card['terms'] as $name ) {
-				$fields[] = Terms::field( $name, $terms[ $name ] ?? '' );
+				$fields[] = Terms::field( $name, $terms[ $name ] ?? '', $cap );
 			}
 		}
 		// What a shut card says it holds, in words with their units (the walkthrough of M15, finding 10).

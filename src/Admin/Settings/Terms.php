@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\AssemblyFields;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -167,21 +168,25 @@ final class Terms {
 	}
 
 	/**
-	 * The terms' rows as the page with no script draws them, by name, each with what it shows.
+	 * The terms' rows as the page with no script draws them, by name, each with what it shows, and the Largest file's
+	 * with what the site's upload limit holds it to, where that is less (D-2486).
 	 *
 	 * @since 1.7.0
+	 * @since 1.9.0 The site's upload limit, `$cap`, and each row's `capped`.
 	 *
 	 * @param array<string, string> $shown What each field shows.
+	 * @param UploadCap|null        $cap   The site's upload limit; null for none.
 	 * @return array<string, array<string, mixed>>
 	 */
-	public static function rows( array $shown ): array {
+	public static function rows( array $shown, ?UploadCap $cap = null ): array {
 		$rows = array();
 		foreach ( self::described() as $name => $term ) {
 			$row = array(
-				'label' => $term['label'],
-				'type'  => $term['type'],
-				'value' => $shown[ $name ] ?? '',
-				'note'  => $term['note'],
+				'label'  => $term['label'],
+				'type'   => $term['type'],
+				'value'  => $shown[ $name ] ?? '',
+				'note'   => $term['note'],
+				'capped' => self::capped( $name, $shown[ $name ] ?? '', $cap ),
 			);
 			foreach ( array( 'options', 'max', 'mode' ) as $key ) {
 				if ( isset( $term[ $key ] ) ) {
@@ -198,20 +203,24 @@ final class Terms {
 	 * buttons (D-870), a box as a toggle, and the page's limits as its rules.
 	 *
 	 * @since 1.7.0
+	 * @since 1.9.0 The site's upload limit, `$cap`: where it holds the Largest file, the kit's help says so in place of its own (D-2486).
 	 *
-	 * @param string $name  The term.
-	 * @param string $value What it shows.
+	 * @param string         $name  The term.
+	 * @param string         $value What it shows.
+	 * @param UploadCap|null $cap   The site's upload limit; null for none.
 	 */
-	public static function field( string $name, string $value ): Field {
+	public static function field( string $name, string $value, ?UploadCap $cap = null ): Field {
 		$term = self::described()[ $name ];
 		$type = match ( true ) {
 			'checkbox' === $term['type'] => 'boolean',
 			isset( $term['most'] )       => 'integer',
 			default                      => 'text',
 		};
+		$held  = UploadLimits::BYTES_KEY === $name && null !== $cap ? $cap->help( $value ) : '';
+		$help  = '' === $held ? $term['help'] : $held;
 		$field = Field::of( $name, Controls::termName( $name ), $term['label'], $type )
 			->value( $value )
-			->help( isset( $term['most'] ) ? self::ranged( $term['help'], $term['min'] ?? 0, $term['most'], $term['unit'] ?? '' ) : $term['help'] )
+			->help( isset( $term['most'] ) ? self::ranged( $help, $term['min'] ?? 0, $term['most'], $term['unit'] ?? '' ) : $help )
 			->at( Controls::term( $name ) );
 		if ( isset( $term['options'] ) ) {
 			$field = $field->control( 'radio' )->choices( $term['options'] );
@@ -227,6 +236,18 @@ final class Terms {
 			return $field->rules( required: true, min: $term['min'] ?? null, max: $term['most'] );
 		}
 		return isset( $term['max'] ) ? $field->rules( maxLength: $term['max'] ) : $field;
+	}
+
+	/**
+	 * What the site's upload limit holds the Largest file to, where it is less than the field shows; nothing for any
+	 * other term (D-2486).
+	 *
+	 * @param string         $name  The term.
+	 * @param string         $shown What it shows.
+	 * @param UploadCap|null $cap   The site's upload limit; null for none.
+	 */
+	private static function capped( string $name, string $shown, ?UploadCap $cap ): string {
+		return UploadLimits::BYTES_KEY === $name && null !== $cap ? $cap->said( $shown ) : '';
 	}
 
 	/**
