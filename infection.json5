@@ -163,6 +163,9 @@
 			// WooCommerce's session: SavedBuildsPageTest opens a saved build without a graphic, which must set no cookie
 			// while the page draws, and GraphicEditorTest places and removes (D-2150).
 			"Adapter/WooPlacedArts.php",
+			// WC() and its session, started where a REST request has none (D-2108): ShopperTest starts it where WooCommerce
+			// has none, and GraphicRouteTest and PlacementRouteTest own and place a graphic through it (D-2461).
+			"Adapter/ShopSession.php",
 			"Adapter/WpGraphicImages.php",
 			// WordPress's image editor's save, its filters and the file it wrote: GraphicDisplayTest, an editor that writes
 			// elsewhere leaving no file, and LayerRenditionsTest; the check of what it returned, SavedImage, is mutated (D-2299).
@@ -493,7 +496,10 @@
 				// every refused key has its line and its kit, and no fallback for one without is reached.
 				"CreativeBranding\\SkateboardBuilder\\Cart\\HeldSentences::held",
 				// Equivalent where GD reads AVIF, as on CI's, wp-env's and this Mac's PHP (D-2140): each guard is true.
-				"CreativeBranding\\SkateboardBuilder\\Adapter\\WpLayerFile::gdReads"
+				"CreativeBranding\\SkateboardBuilder\\Adapter\\WpLayerFile::gdReads",
+				// Equivalent (D-2460): Imagick reads a pixel past the image's edge as the edge's own, ImageMagick's default
+				// virtual pixel, so a corner read one pixel out, -1 or the width, is the corner.
+				"CreativeBranding\\SkateboardBuilder\\Adapter\\ClearCorners::imagick"
 			],
 			"ignoreSourceCodeByRegex": [
 				// Equivalent (D-2043): Imagick built on ImageMagick 7, as CI's and wp-env's are, takes resizeImage()'s blur
@@ -517,6 +523,13 @@
 				"\\$image->resizeImage\\(.+",
 				// Equivalent (D-2140): each side is CELLS (6) cells at least.
 				"return array\\( max\\( 1, \\$across \\), max\\( 1, \\$down \\) \\);"
+			]
+		},
+		"Minus": {
+			"ignore": [
+				// Equivalent (D-2460), as for DecrementInteger: a corner read past the edge, at the width plus one, is the
+				// corner.
+				"CreativeBranding\\SkateboardBuilder\\Adapter\\ClearCorners::imagick"
 			]
 		},
 		"LogicalOr": {
