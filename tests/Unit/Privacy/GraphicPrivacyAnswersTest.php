@@ -128,6 +128,23 @@ final class GraphicPrivacyAnswersTest extends TestCase {
 			self::assertSame( 'bytes', $zip->getFromName( 'uploaded-graphics/a.png' ) );
 			self::assertSame( 'report', $zip->getFromName( 'index.html' ), 'WordPress\'s report kept' );
 			$zip->close();
+			// D-2381: one image that could not be put in is no export of the images, wherever it is in the list. ZipArchive
+			// warns of the file it could not add, which is held here and counted.
+			$warned = array();
+			set_error_handler(
+				static function ( int $level, string $message ) use ( &$warned ): bool {
+					$warned[] = $message;
+					return true;
+				},
+				E_WARNING
+			);
+			try {
+				self::assertFalse( GraphicArchive::fill( $archive, array( 'b.png' => $dir . '/gone.png', 'a.png' => $dir . '/a.png' ) ), 'the first not put in' );
+				self::assertFalse( GraphicArchive::fill( $archive, array( 'a.png' => $dir . '/a.png', 'b.png' => $dir . '/gone.png' ) ), 'the last not put in' );
+			} finally {
+				restore_error_handler();
+			}
+			self::assertCount( 2, $warned );
 		} finally {
 			array_map( 'unlink', (array) glob( $dir . '/*' ) );
 			rmdir( $dir );
