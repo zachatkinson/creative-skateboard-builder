@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\GraphicHolds;
+use CreativeBranding\SkateboardBuilder\Service\OrderedNames;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRelease;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use WC_Order;
@@ -40,8 +41,9 @@ final class GraphicOrderHooks implements Hookable {
 	 *
 	 * @param Closure(): GraphicHolds   $holds   Ties a graphic to its order.
 	 * @param Closure(): GraphicRelease $release Lets an order's graphics go when it ends, and holds them when it comes back.
+	 * @param Closure(): OrderedNames   $names   Names a graphic uploaded before 1.10.0 by its stem as it is taken (D-2707).
 	 */
-	public function __construct( private Closure $holds, private Closure $release ) {}
+	public function __construct( private Closure $holds, private Closure $release, private Closure $names ) {}
 
 	/**
 	 * Attach hooks.
@@ -108,6 +110,7 @@ final class GraphicOrderHooks implements Hookable {
 			$line = GraphicLine::read( $item->get_meta( GraphicLineKeys::LINE, true ) );
 			if ( null !== $line ) {
 				( $this->holds )()->hold( $line->token, $order->get_id() );
+				( $this->names )()->taken( $line->token );
 			}
 		}
 	}

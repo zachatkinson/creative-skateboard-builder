@@ -40,6 +40,21 @@ final class ArtWordsTest extends TestCase {
 		);
 	}
 
+	// A4's audit, F14 (D-2702): each edge is said in the sentence's context, so a language may put it as the sentence
+	// needs, as French does with "au nez", without that wording reaching an edge said anywhere else.
+	public function test_each_edge_is_translated_in_the_safe_area_sentences_context_alone(): void {
+		try {
+			$GLOBALS['cbuild_test_translations'] = array( 'the nose' => 'le nez' );
+			$GLOBALS['cbuild_test_translated']   = array( 'an edge of the deck, after "outside the safe area at"' => array( 'the nose' => 'au nez', 'the left rail' => 'au rail gauche' ) );
+			self::assertSame(
+				'Part of your graphic is outside the safe area at au nez and au rail gauche. It may be cut off there.',
+				ArtWords::safe( self::placed( 309, PrintBand::Sharp, SafeEdge::Nose, SafeEdge::Left ) )
+			);
+		} finally {
+			unset( $GLOBALS['cbuild_test_translations'], $GLOBALS['cbuild_test_translated'] );
+		}
+	}
+
 	/**
 	 * A placement, checked as given.
 	 *

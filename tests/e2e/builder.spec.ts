@@ -15,6 +15,7 @@ import {
 import type { BrowserContext } from '@playwright/test';
 import { axe } from './support/axe';
 import {
+	type Answer,
 	holdAnswers,
 	now as pageNow,
 	shiftsSince,
@@ -6831,17 +6832,40 @@ test.describe( 'Motion', () => {
 			hardware: id( 'builder-test-bolts-1' ),
 		};
 		const phone = info.project.name.endsWith( '-phone' );
+		// The lane audit of D-2616 (D-2781): a card offered a swap down and one up wraps them to two rows, where the line
+		// kept one cell for both. The fixture offers no card both, so the answer here gives the picked card a second.
+		const both = ( answer: Answer ): void => {
+			const step = ( answer.view as { step?: { options?: Answer[] } } )
+				.step;
+			const card = step?.options?.find( ( option ) => option.hasSwaps );
+			const swaps = card?.swaps as Answer[] | undefined;
+			if ( swaps?.[ 0 ] ) {
+				swaps.push( {
+					...swaps[ 0 ],
+					id: `${ String( swaps[ 0 ].id ) }-up`,
+					text: 'Step up: Builder test wheels 52, $2.00 more',
+				} );
+			}
+		};
 		const picks: [
 			string,
 			Record< string, string | number >,
 			string,
 			number,
+			( ( answer: Answer ) => void )?,
 		][] = [
 			[
 				'the wheels',
 				{ deck: parts.deck, trucks: parts.trucks, step: 'wheels' },
 				'Choose Builder test wheels 54',
 				phone ? 0 : 0.005,
+			],
+			[
+				'the wheels, offered both swaps',
+				{ deck: parts.deck, trucks: parts.trucks, step: 'wheels' },
+				'Choose Builder test wheels 54',
+				phone ? 0 : 0.005,
+				both,
 			],
 			[
 				'a swap',
@@ -6861,11 +6885,11 @@ test.describe( 'Motion', () => {
 			],
 		];
 		const measured: string[] = [];
-		for ( const [ name, link, radio, most ] of picks ) {
+		for ( const [ name, link, radio, most, edit ] of picks ) {
 			await page.goto( linkTo( link ) );
 			await expect( builder ).toHaveAttribute( 'data-ready', '' );
 			await emojiDone( page );
-			await holdAnswers( page );
+			await holdAnswers( page, edit ? { edit } : {} );
 			// Picked with its card in the middle of the screen, as a phone's shopper picks.
 			const picked = builder.getByRole( 'radio', { name: radio } );
 			await picked.evaluate( ( input ) =>
@@ -6879,6 +6903,24 @@ test.describe( 'Motion', () => {
 			await expect( builder ).toHaveAttribute( 'aria-busy', 'false' );
 			// The answer drawn and its pictures painted.
 			await page.waitForTimeout( 1000 );
+			if ( edit ) {
+				await expect(
+					builder.locator(
+						'.cbuild-card__swaps:not([hidden]) .cbuild-swap'
+					),
+					'both swaps shown'
+				).toHaveCount( 2 );
+				// Each in its own row, the second under the first, not over it.
+				const [ down, up ] = await builder
+					.locator( '.cbuild-card__swaps:not([hidden]) .cbuild-swap' )
+					.evaluateAll( ( links ) =>
+						links.map( ( swap ) => swap.getBoundingClientRect() )
+					);
+				expect(
+					up!.top,
+					'the swap up under the swap down'
+				).toBeGreaterThanOrEqual( down!.bottom );
+			}
 			const { counted, outside, said } = await shiftsSince( page, from );
 			const all =
 				counted +
@@ -14104,7 +14146,8 @@ test.describe( 'Smart swaps (#135)', () => {
 
 		await page.goto( linkTo( { ...picks, step: 'wheels' } ) );
 		const chosen = page.locator( '.cbuild-card--chosen' );
-		const swap = chosen.locator( '.cbuild-swap' );
+		// The swaps shown: the card's line also holds the upload's link, hidden off a deck that takes a graphic (#295, D-2748).
+		const swap = chosen.locator( '.cbuild-swap:visible' );
 		await expect( swap ).toHaveCount( 1 );
 		await expect( swap ).toHaveAttribute( 'id', 'cbuild-swap-wheels-less' );
 		await expect(
@@ -14146,7 +14189,7 @@ test.describe( 'Smart swaps (#135)', () => {
 		offerSwaps( true );
 		await page.goto( linkTo( { ...picks, step: 'wheels' } ) );
 		await expect(
-			page.locator( '.cbuild-card--chosen .cbuild-swap' )
+			page.locator( '.cbuild-card--chosen .cbuild-swap:visible' )
 		).toHaveCount( 1 );
 		const plainBeside = await height( page, 'wheels 58' );
 

@@ -28,11 +28,6 @@ final readonly class PrintLayout {
 	public const int MOST = 120000000;
 
 	/**
-	 * Micrometres in an inch.
-	 */
-	private const int INCH = 25400;
-
-	/**
 	 * Constructor.
 	 *
 	 * @since 1.10.0
@@ -59,7 +54,7 @@ final readonly class PrintLayout {
 	 * @param int         $thousandths The bleed past the cut line, in thousandths of an inch.
 	 */
 	public static function of( GraphicLine $line, ArtSize $art, int $dpi, int $thousandths ): ?self {
-		$bleed  = 2 * $thousandths * self::INCH;
+		$bleed  = 2 * $thousandths * ArtSize::INCH;
 		$width  = self::pixels( 1000 * $line->width + $bleed, $dpi, 1000 );
 		$height = self::pixels( 1000 * $line->length + $bleed, $dpi, 1000 );
 		if ( $width * $height > self::MOST ) {
@@ -95,6 +90,6 @@ final readonly class PrintLayout {
 	private static function pixels( int $micrometres, int $dpi, int $scale = 1 ): int {
 		// round() takes a half away from zero. A quotient exactly a half is exact in a float, and one that is not is at
 		// least a 25,400,000th from it, far past a float's error, so no length rounds the wrong way.
-		return (int) round( $micrometres * $dpi / ( self::INCH * $scale ) );
+		return (int) round( $micrometres * $dpi / ( ArtSize::INCH * $scale ) );
 	}
 }

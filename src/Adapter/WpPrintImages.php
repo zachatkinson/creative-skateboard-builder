@@ -12,7 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLayout;
 use CreativeBranding\SkateboardBuilder\Port\PrintImages;
 use CreativeBranding\SkateboardBuilder\Support\LocalDisk;
-use CreativeBranding\SkateboardBuilder\Support\SrgbProfile;
+use CreativeBranding\SkateboardBuilder\Support\SrgbFile;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -27,6 +27,15 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 1.10.0 Until then, `GdPrintImages`, GD alone.
  */
 final class WpPrintImages implements PrintImages {
+
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param SrgbFile $srgb The sRGB profile each file embeds; the shipped one unless given (D-2735).
+	 */
+	public function __construct( private SrgbFile $srgb = new SrgbFile() ) {}
 
 	/**
 	 * {@inheritDoc}
@@ -48,7 +57,7 @@ final class WpPrintImages implements PrintImages {
 	 * @param string      $type   `png` or `jpeg`.
 	 */
 	public function make( string $from, PrintLayout $layout, string $to, string $type ): bool {
-		$profile = SrgbProfile::bytes();
+		$profile = $this->srgb->bytes();
 		if ( null === $profile ) {
 			return false;
 		}

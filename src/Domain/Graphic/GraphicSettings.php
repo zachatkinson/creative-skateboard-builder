@@ -1,6 +1,6 @@
 <?php
 /**
- * The shop's seven settings for shoppers' graphics.
+ * The shop's eight settings for shoppers' graphics.
  *
  * @package CreativeBranding\SkateboardBuilder
  */

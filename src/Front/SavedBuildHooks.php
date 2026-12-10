@@ -175,6 +175,27 @@ final class SavedBuildHooks implements Hookable {
 	}
 
 	/**
+	 * What a saved build says of its graphic, built when a form is sent, from 1.10.0, or none (#299).
+	 *
+	 * @var (Closure(): SavedGraphicLine)|null
+	 */
+	private ?Closure $kept = null;
+
+	/**
+	 * The same, saying as a build is saved until when its graphic is kept (#299, D-2738). Only this release's container
+	 * calls it (D-208).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param Closure(): SavedGraphicLine $kept What a saved build says of its graphic, built when a form is sent.
+	 */
+	public function withKept( Closure $kept ): self {
+		$copy       = clone $this;
+		$copy->kept = $kept;
+		return $copy;
+	}
+
+	/**
 	 * Attach hooks.
 	 *
 	 * @since 0.8.0
@@ -324,7 +345,12 @@ final class SavedBuildHooks implements Hookable {
 	 * @since 0.8.0
 	 */
 	public function answer(): ?string {
-		return ( new SavedBuildForms( $this->saved, $this->undo() ) )->answer();
+		$kept = $this->kept;
+		return ( new SavedBuildForms(
+			$this->saved,
+			$this->undo(),
+			null === $kept ? null : fn( int $user, string $uuid ): string => $kept()->saving( ( $this->saved )()->find( $user, $uuid )?->art )
+		) )->answer();
 	}
 
 	/**

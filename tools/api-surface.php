@@ -280,6 +280,8 @@ cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\G
 cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\GraphicLineKeys' );
 // Options::names() lists My builds' address, on MyBuildsAddress from 1.9.0 (#208, D-2192).
 cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\MyBuildsAddress' );
+// Options::names() lists the key graphics' stored names are made with, on GraphicNameKey from 1.10.0 (D-2700).
+cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\GraphicNameKey' );
 $cbuild_options = cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\Options' );
 // The upkeep jobs' group and names (D-1773): the ports it names are loaded first, as there is no autoloader here.
 cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Port\\ImportExpiry' );

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Install;
 
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
+use CreativeBranding\SkateboardBuilder\Support\GraphicNameKey;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\StoredNames;
@@ -126,13 +127,25 @@ final class NetworkFile {
 			. "\t\t\treturn;\n"
 			. "\t\t}\n"
 			. "\t\t\$folder = \$uploads['basedir'] . '/" . Options::UPLOADS_FOLDER . '/' . GraphicKeys::FOLDER . "/';\n"
-			. "\t\tforeach ( array( '" . implode( "', '", GraphicKeys::ENDINGS ) . "' ) as \$ending ) {\n"
-			. "\t\t\twp_delete_file( \$folder . \$post->post_name . \$ending );\n"
+			. "\t\t// By its token, as before 1.10.0, by the stem its record keeps, and by its stem under the site's key (D-2715).\n"
+			. "\t\t\$names  = array( \$post->post_name );\n"
+			. "\t\t\$stored = get_post_meta( \$post->ID, '" . GraphicNameKey::STEM . "', true );\n"
+			. "\t\tif ( is_string( \$stored ) && 1 === preg_match( '/\\A" . GraphicKeys::TOKEN . "\\z/', \$stored ) ) {\n"
+			. "\t\t\t\$names[] = \$stored;\n"
 			. "\t\t}\n"
-			. "\t\t// Each order line's print file, named by its line as well.\n"
-			. "\t\tforeach ( (array) glob( \$folder . \$post->post_name . '.print.*' ) as \$printed ) {\n"
-			. "\t\t\tif ( is_string( \$printed ) && 1 === preg_match( '/\\A" . GraphicKeys::TOKEN . GraphicLineKeys::PRINTED . "\\z/', basename( \$printed ) ) ) {\n"
-			. "\t\t\t\twp_delete_file( \$printed );\n"
+			. "\t\t\$key   = get_option( '" . GraphicNameKey::OPTION . "' );\n"
+			. "\t\tif ( is_string( \$key ) && 1 === preg_match( '/\\A" . GraphicNameKey::PATTERN . "\\z/', \$key ) ) {\n"
+			. "\t\t\t\$names[] = substr( hash_hmac( '" . GraphicNameKey::ALGO . "', \$post->post_name, \$key ), 0, " . GraphicNameKey::DIGITS . " );\n"
+			. "\t\t}\n"
+			. "\t\tforeach ( \$names as \$name ) {\n"
+			. "\t\t\tforeach ( array( '" . implode( "', '", GraphicKeys::ENDINGS ) . "' ) as \$ending ) {\n"
+			. "\t\t\t\twp_delete_file( \$folder . \$name . \$ending );\n"
+			. "\t\t\t}\n"
+			. "\t\t\t// Each order line's print file, named by its line as well.\n"
+			. "\t\t\tforeach ( (array) glob( \$folder . \$name . '.print.*' ) as \$printed ) {\n"
+			. "\t\t\t\tif ( is_string( \$printed ) && 1 === preg_match( '/\\A" . GraphicKeys::TOKEN . GraphicLineKeys::PRINTED . "\\z/', basename( \$printed ) ) ) {\n"
+			. "\t\t\t\t\twp_delete_file( \$printed );\n"
+			. "\t\t\t\t}\n"
 			. "\t\t\t}\n"
 			. "\t\t}\n"
 			. "\t},\n"

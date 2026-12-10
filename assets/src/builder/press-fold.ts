@@ -2,7 +2,7 @@
  * Folds the width question at a width's press, as its answer will, until the answer comes or the route's limit puts it
  * back (F20, #118; D-356).
  */
-import { holdUndo } from './press-undo';
+import { holdUndo, hush } from './press-undo';
 import { root } from './root';
 import type { Shown } from './shape';
 
@@ -46,7 +46,9 @@ export function folding(
 	}
 	return () => {
 		// A press the rate limit or the store's limit stops asks the question again, with the width it pressed (D-364).
-		holdUndo( refolding( view, width, button ) );
+		// "Showing 0 of 0" until the answer lists the decks: a line the cards would push down.
+		const heard = hush( view.step.more );
+		holdUndo( refolding( view, width, button, heard ) );
 		fold( view, width, pressed );
 	};
 }
@@ -60,17 +62,17 @@ type Width = Shown[ 'step' ][ 'shelf' ][ 'width' ];
  * @param known  The view shown.
  * @param width  Its width question.
  * @param button The button pressed.
+ * @param heard  What puts back the "Showing" line the press emptied.
  */
 function refolding(
 	known: Shown,
 	width: Width,
-	button: HTMLElement
+	button: HTMLElement,
+	heard: () => void
 ): () => void {
 	const said = width.chosen ?? '';
 	const was = width.options.map( ( option ) => option.pressed );
 	const { step, guide, swapped: notice } = known;
-	const more = step.more;
-	const counted = more?.count ?? '';
 	const led = true === step.hasLead;
 	const guided = true === guide?.shown;
 	const noticed = true === notice?.shown;
@@ -81,9 +83,7 @@ function refolding(
 		width.options.forEach( ( option, at ) => {
 			option.pressed = was[ at ] ?? 'false';
 		} );
-		if ( more ) {
-			more.count = counted;
-		}
+		heard();
 		step.hasLead = led;
 		if ( guide ) {
 			guide.shown = guided;
@@ -125,10 +125,6 @@ function fold(
 	// A smart swap's notice lasts until the next move, which this is, so the answer takes it too (#135, D-397).
 	if ( notice ) {
 		notice.shown = false;
-	}
-	// "Showing 0 of 0" until the answer lists the decks: a line the cards would push down.
-	if ( step.more ) {
-		step.more.count = '';
 	}
 }
 

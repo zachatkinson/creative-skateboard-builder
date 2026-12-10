@@ -545,6 +545,25 @@ final class SettingsPageTest extends IntegrationTestCase {
 	 * The 1.9.0 release audit's COH-B2-12 (D-2341): the tab draws the graphics' settings as `GraphicTerms` reads them,
 	 * the port its save goes through, not from the option itself; and the container's page is given it.
 	 */
+	// Cowork's 1.9.0 review, #297 (D-2732): under Graphics the site keeps, the page with no script says how many
+	// graphics no order holds the site keeps now, read with the field; the page the container builds says it, and no
+	// other card does.
+	public function test_graphics_the_site_keeps_says_how_many_the_site_keeps_now_read_with_the_field(): void {
+		$page = $this->service( SettingsPage::class );
+		ob_start();
+		$page->termsField( array( 'group' => 'graphics' ) );
+		$drawn = (string) ob_get_clean();
+		self::assertStringContainsString( '<p class="description" id="cbuild-terms-graphic_site_count-kept">The site keeps 0 graphics no order holds, of the 200 it allows.</p>', $drawn );
+		self::assertMatchesRegularExpression( '/<input[^>]*id="cbuild-terms-graphic_site_count"[^>]*aria-describedby="[^"]*cbuild-terms-graphic_site_count-kept[^"]*"/', $drawn, 'read with the field' );
+		self::assertSame( 1, preg_match_all( '/ id="[^"]*-kept"/', $drawn ), 'under that field alone' );
+		ob_start();
+		$page->termsField( array( 'group' => 'printing' ) );
+		self::assertStringNotContainsString( '-kept', (string) ob_get_clean(), 'nor in another card' );
+		ob_start();
+		$this->page()->termsField( array( 'group' => 'graphics' ) );
+		self::assertStringNotContainsString( '-kept', (string) ob_get_clean(), 'a page built without the count, by 1.9.0\'s container, says nothing' );
+	}
+
 	public function test_the_graphics_fields_show_what_the_graphic_terms_read(): void {
 		$read = GraphicSettings::read( array( 'graphic_megabytes' => 7, 'graphic_ordered_days' => 99 ) );
 		$port = new class( $read ) implements GraphicTerms {

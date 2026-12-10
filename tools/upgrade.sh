@@ -275,6 +275,11 @@ bolts="${bolts#bolts:}"
 wheel="$(wp eval-file "$here/tools/upgrade/seed.php" wheel | tail -n 1)"
 case "$wheel" in wheel:none | "wheel:"[0-9]*" "[0-9]*" "*) ;; *) fail "the build with a pale wheel was not read on $from: $wheel" ;; esac
 wheel="${wheel#wheel:}"
+# From 1.9.0, a shopper's graphic the old release recorded, its file by its token (D-2700): the update renames nothing,
+# so it is found and served by that name and goes with the retention.
+graphic="$(wp eval-file "$here/tools/upgrade/seed.php" graphic | tail -n 1)"
+case "$graphic" in graphic:none | "graphic:"[0-9a-f]*) ;; *) fail "the graphic was not recorded on $from: $graphic" ;; esac
+graphic="${graphic#graphic:}"
 # From here to the update, the classes of the old release's that its requests load are recorded (D-1352): its queue
 # run, a request to its state route for each published kit, its admin screens (B11, D-1540), and the update's own
 # request (tools/upgrade/loaded.php).
@@ -390,6 +395,12 @@ if [ "$wheel" != none ]; then
 	again="$(wp eval-file "$here/tools/upgrade/seed.php" wheel-read "$wheel_kit" "$wheel_part" | tail -n 1)"
 	[ "$again" = "wheel-read:781,1250,8281,#e2dcd9" ] || fail "after the update, the pale wheel $from read as ${wheel#* * } is $again, not its face: a refusal an older reader kept was used (#266)"
 	echo "   pale wheel: ${wheel#* * } on $from, ${again#wheel-read:} after the update."
+fi
+# The old release's graphic is read and served by its token's name, and expires with its file (D-2700).
+if [ "$graphic" != none ]; then
+	again="$(wp eval-file "$here/tools/upgrade/seed.php" graphic-read "$graphic" | tail -n 1)"
+	[ "$again" = "graphic-read:found by its token, no new name, served, expired" ] || fail "after the update, $from's graphic $graphic was not read, served and expired by its name: $again"
+	echo "   graphic: $graphic, ${again#graphic-read:}."
 fi
 # My builds keeps its address: a shop that never saved the 1.9.0 field is at /my-builds/, its rules in place (#208,
 # D-2192).

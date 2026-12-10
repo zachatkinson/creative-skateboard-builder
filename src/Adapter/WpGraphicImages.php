@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Support\SrgbFile;
+use CreativeBranding\SkateboardBuilder\Support\ThrownCode;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicFile;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicHeader;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
@@ -65,9 +67,12 @@ final class WpGraphicImages implements GraphicImages {
 	 *
 	 * @since 1.9.0
 	 *
-	 * @param Logger $logger Where the editor's failure is said, by its code alone (audit #6, D-2224).
+	 * @since 1.10.0 The sRGB profile, `$srgb` (D-2735).
+	 *
+	 * @param Logger   $logger Where the editor's failure is said, by its code alone (audit #6, D-2224).
+	 * @param SrgbFile $srgb   The sRGB profile a graphic with its own is turned into; the shipped one unless given.
 	 */
-	public function __construct( private Logger $logger ) {}
+	public function __construct( private Logger $logger, private SrgbFile $srgb = new SrgbFile() ) {}
 
 	/**
 	 * {@inheritDoc}
@@ -102,7 +107,7 @@ final class WpGraphicImages implements GraphicImages {
 			// The editors `WpGdRoom` worked the memory's room out under (COH-4, D-2291).
 			$saved = GraphicEditors::under( fn(): GraphicHeader|string => $this->saved( $from, $to, $type, $views ) );
 		} catch ( Throwable $thrown ) {
-			$saved = 'threw_' . basename( str_replace( '\\', '/', $thrown::class ) );
+			$saved = ThrownCode::of( $thrown );
 		}
 		if ( is_string( $saved ) ) {
 			// Why, by the editor's code or the class it threw, never the file or who sent it (audit #6, D-2224).
@@ -148,7 +153,7 @@ final class WpGraphicImages implements GraphicImages {
 			return is_wp_error( $editor ) ? Cast::str( $editor->get_error_code() ) : 'no_editor';
 		}
 		$editor->maybe_exif_rotate();
-		if ( $editor instanceof GraphicImagickEditor && ! $editor->forget() ) {
+		if ( $editor instanceof GraphicImagickEditor && ! $editor->forget( $this->srgb ) ) {
 			return 'not_stripped';
 		}
 		// No file but the ones asked for is kept: one the editor wrote elsewhere is deleted.

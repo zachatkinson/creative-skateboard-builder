@@ -8,7 +8,7 @@ import { close } from './boxes';
 import { count } from './count';
 import { calm, cross, play } from './motion';
 import type { Shown, State } from './shape';
-import { board, root } from './root';
+import { board, estimateOf, root } from './root';
 
 /**
  * Where a view is among the steps: the current step's place on the rail, or -1 with none.
@@ -111,7 +111,7 @@ export function priced( state: State, before: Shown, after: Shown ): void {
 			quiet
 		);
 	}
-	const estimate = root?.querySelector( '.cbuild-bar__estimate' );
+	const estimate = estimateOf();
 	const was = before.bar?.estimate;
 	const now = after.bar?.estimate;
 	if ( estimate && was !== now ) {

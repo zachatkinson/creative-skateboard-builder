@@ -73,7 +73,6 @@ const deckStep = (): string => {
  */
 async function upload( page: Page, scripted = true, image = IMAGE ) {
 	const editor = page.locator( '#cbuild-graphic' );
-	await editor.locator( 'input[type=file]' ).setInputFiles( image );
 	// With the script, the upload is placed by Fit to deck: the editor is the new graphic's once that is answered.
 	const fitted = scripted
 		? page.waitForResponse(
@@ -84,11 +83,26 @@ async function upload( page: Page, scripted = true, image = IMAGE ) {
 					)
 			)
 		: null;
-	await editor
-		.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
-		.click();
+	await choose( page, image, scripted );
 	await fitted;
 	await expect( editor.locator( '.cbuild-graphic__deck' ) ).toBeVisible();
+}
+
+/**
+ * Choose a file in the editor: with the script it is sent as it is chosen (D-2749); without it, Upload sends the form.
+ *
+ * @param page     The page.
+ * @param image    The file.
+ * @param scripted Whether the page runs the script.
+ */
+async function choose( page: Page, image: string, scripted: boolean ) {
+	const editor = page.locator( '#cbuild-graphic' );
+	await editor.locator( 'input[type=file]' ).setInputFiles( image );
+	if ( ! scripted ) {
+		await editor
+			.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
+			.click();
+	}
 }
 
 /**
@@ -146,7 +160,15 @@ test.describe( 'the graphic editor', () => {
 			'the editor before an upload',
 			'#cbuild-graphic'
 		);
+		// #301: one name at a time, the one shown.
+		const file = page.locator( '#cbuild-graphic-file' );
+		await expect( file ).toHaveAccessibleName(
+			/^(Your image|Votre image)$/
+		);
 		await upload( page );
+		await expect( file ).toHaveAccessibleName(
+			/^(Use another image|Utiliser une autre image)$/
+		);
 		await axeInView(
 			page,
 			'the editor with a graphic placed',
@@ -748,9 +770,7 @@ test.describe( 'the graphic editor', () => {
 			.evaluate( look );
 		const editor = page.locator( '#cbuild-graphic' );
 		expect(
-			await editor
-				.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
-				.evaluate( look )
+			await editor.locator( '.cbuild-graphic__send' ).evaluate( look )
 		).toEqual( chip );
 		const file = editor.locator( 'input[type=file]' );
 		expect(
@@ -925,12 +945,7 @@ test.describe( 'the graphic editor', () => {
 				`the editor's low resolution on ${ theme }, dark`,
 				'#cbuild-graphic'
 			);
-			await editor
-				.locator( 'input[type=file]' )
-				.setInputFiles( DOCUMENT );
-			await editor
-				.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
-				.click();
+			await choose( page, DOCUMENT, true );
 			await expect(
 				editor.locator( '.cbuild-graphic__refused' )
 			).toBeVisible();
@@ -1100,12 +1115,11 @@ test.describe( 'the graphic editor', () => {
 		javaScriptEnabled,
 	} ) => {
 		const editor = page.locator( '#cbuild-graphic' );
-		await editor
-			.locator( 'input[type=file]' )
-			.setInputFiles( path.join( path.dirname( IMAGE ), 'image.gif' ) );
-		await editor
-			.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
-			.click();
+		await choose(
+			page,
+			path.join( path.dirname( IMAGE ), 'image.gif' ),
+			false !== javaScriptEnabled
+		);
 		const refused = editor.locator( '.cbuild-graphic__refused' );
 		await expect( refused ).toBeVisible();
 		await expect( refused ).toHaveText( /JPEG or PNG|JPEG ou PNG/ );
@@ -1122,17 +1136,148 @@ test.describe( 'the graphic editor', () => {
 		);
 	} );
 
+	// #295 (D-2736): the picked deck that takes a graphic links to its upload under the list; with the script the link
+	// moves focus to the file field, without it the browser follows it to the editor.
+	test( 'links the picked deck to its upload, under the list, and takes focus there', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		const link = page.locator( '.cbuild-card__upload:visible' );
+		await expect( link ).toHaveCount( 1 );
+		await expect( link ).toHaveText(
+			/^(Upload your graphic|Téléverser votre image)$/
+		);
+		await link.click();
+		if ( false === javaScriptEnabled ) {
+			await expect( page ).toHaveURL( /#cbuild-graphic$/ );
+			await expect( page.locator( '#cbuild-graphic' ) ).toBeInViewport();
+			return;
+		}
+		const file = page.locator( '#cbuild-graphic-file' );
+		await expect( file ).toBeFocused();
+		await expect( file ).toBeInViewport();
+	} );
+
+	// #298 (WCAG 2.4.11): without the script, on a screen wide enough for the bar to stick under the step, the file
+	// field and Upload, each reached by Tab from the control before it, as the browser scrolls it up from below, are
+	// clear of the bar.
+	test( 'keeps the file field and Upload clear of the bar when Tab reaches them without the script', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip( false !== javaScriptEnabled, 'The no-js project alone.' );
+		// A window shorter than the step, as the demo's 65 decks make it, so the bar sticks at its foot.
+		await page.setViewportSize( { width: 1280, height: 560 } );
+		const bar = page.locator( '.cbuild-bar' );
+		const editor = page.locator( '#cbuild-graphic' );
+		for ( const control of [
+			editor.locator( '#cbuild-graphic-file' ),
+			editor.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } ),
+		] ) {
+			await page.evaluate( () => window.scrollTo( 0, 0 ) );
+			await control.evaluate( ( target ) => {
+				const all = Array.from(
+					document.querySelectorAll< HTMLElement >(
+						'.cbuild :is(a[href], button, input:not([type=hidden]), select, textarea, summary)'
+					)
+				).filter( ( one ) => one.checkVisibility() );
+				all[ all.indexOf( target as HTMLElement ) - 1 ]?.focus( {
+					preventScroll: true,
+				} );
+			} );
+			// Its scroll margin is the bar's room, so wherever the step runs on under the bar, as on the demo's 65
+			// decks, the browser brings it up clear of it.
+			const margin = await control.evaluate( ( target ) =>
+				parseFloat( getComputedStyle( target ).scrollMarginBlockEnd )
+			);
+			expect( margin, 'room for the bar' ).toBeGreaterThanOrEqual(
+				( await bar.boundingBox() )?.height ?? Infinity
+			);
+			await page.keyboard.press( 'Tab' );
+			await expect( control ).toBeFocused();
+			const box = await control.boundingBox();
+			const cover = await bar.boundingBox();
+			expect( box ).not.toBeNull();
+			expect( cover ).not.toBeNull();
+			expect(
+				( box?.y ?? 0 ) + ( box?.height ?? 0 ),
+				"its foot above the bar's top"
+			).toBeLessThanOrEqual( cover?.y ?? 0 );
+		}
+	} );
+
 	test( 'uploads through the plain form without the script, placed with Fit to deck', async ( {
 		page,
 		javaScriptEnabled,
 	} ) => {
 		test.skip( false !== javaScriptEnabled, 'The no-js project alone.' );
+		// #301: one name at a time, the one shown.
+		const file = page.locator( '#cbuild-graphic-file' );
+		await expect( file ).toHaveAccessibleName(
+			/^(Your image|Votre image)$/
+		);
 		await upload( page, false );
+		await expect( file ).toHaveAccessibleName(
+			/^(Use another image|Utiliser une autre image)$/
+		);
 		await expect(
 			page.locator( '.cbuild-graphic__controls' )
 		).toBeHidden();
 		await expect(
 			page.locator( '.cbuild-graphic .cbuild-graphic__resolution' )
 		).not.toBeEmpty();
+	} );
+
+	// D-2749 (WCAG 3.2.2 On Input): with the script a file is sent as it is chosen, Upload hidden and focus kept on the
+	// field; a refusal is said, describes the field, and the same file chosen again is sent again. Without the script
+	// Upload is shown and sends the form.
+	test( 'uploads as the file is chosen, focus kept on the field', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		const editor = page.locator( '#cbuild-graphic' );
+		const send = editor.locator( '.cbuild-graphic__send' );
+		if ( false === javaScriptEnabled ) {
+			await expect( send ).toBeVisible();
+			return;
+		}
+		await expect( send ).toBeHidden();
+		const file = editor.locator( '#cbuild-graphic-file' );
+		await file.focus();
+		const gif = path.join( path.dirname( IMAGE ), 'image.gif' );
+		const refusals = () =>
+			page.waitForResponse(
+				( answer ) =>
+					'POST' === answer.request().method() &&
+					/\/graphics(\?|$)/.test( answer.url() ) &&
+					! answer.ok()
+			);
+		let refused = refusals();
+		await file.setInputFiles( gif );
+		await refused;
+		const words = editor.locator( '.cbuild-graphic__refused' );
+		await expect( words ).toHaveText( /JPEG or PNG|JPEG ou PNG/ );
+		await expect( words ).toHaveRole( 'alert' );
+		await expect( file ).toHaveAccessibleDescription(
+			/JPEG or PNG|JPEG ou PNG/
+		);
+		await expect( file ).toBeFocused();
+		await axeInView(
+			page,
+			'the editor refusing a chosen file',
+			'#cbuild-graphic'
+		);
+		// The same file again is sent again: the field was emptied after the try.
+		refused = refusals();
+		await file.setInputFiles( gif );
+		await refused;
+		await upload( page );
+		await expect( file ).toBeFocused();
+		await expect( send ).toBeHidden();
+		await axeInView(
+			page,
+			'the editor with a chosen file placed',
+			'#cbuild-graphic'
+		);
 	} );
 } );

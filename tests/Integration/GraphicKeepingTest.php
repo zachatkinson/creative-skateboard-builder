@@ -29,10 +29,10 @@ use CreativeBranding\SkateboardBuilder\Service\GraphicPurge;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
-use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicKit;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\StoredGraphics;
 use ZipArchive;
 
 /**
@@ -43,6 +43,7 @@ use ZipArchive;
 final class GraphicKeepingTest extends IntegrationTestCase {
 
 	use GraphicKit;
+	use StoredGraphics;
 
 	private const FIXTURE = __DIR__ . '/../Fixtures/graphics/plain.png';
 
@@ -116,7 +117,7 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		self::assertNotNull( $this->service( GraphicStore::class )->find( $graphic->token ) );
 		self::assertSame( 1, $this->purge( $uploaded + 7 * DAY_IN_SECONDS ) );
 		self::assertNull( $this->service( GraphicStore::class )->find( $graphic->token ) );
-		self::assertFileDoesNotExist( self::folder() . '/' . $graphic->fileName() );
+		self::assertFileDoesNotExist( self::stored( $graphic->fileName() ) );
 	}
 
 	public function test_an_ordered_graphic_waits_for_its_order_and_then_its_ninety_days(): void {
@@ -178,7 +179,7 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		do_action( 'wp_privacy_personal_data_export_file_created', $archive, '', '', $request, '' );
 
 		self::assertTrue( $zip->open( $archive ) );
-		self::assertSame( (string) file_get_contents( self::folder() . '/' . $graphic->fileName() ), $zip->getFromName( 'uploaded-graphics/' . $graphic->fileName() ) );
+		self::assertSame( (string) file_get_contents( self::stored( $graphic->fileName() ) ), $zip->getFromName( 'uploaded-graphics/' . $graphic->fileName() ) );
 		self::assertFalse( $zip->getFromName( 'uploaded-graphics/' . $other->fileName() ), 'no one else\'s' );
 		self::assertSame( '<p>report</p>', $zip->getFromName( 'index.html' ), 'WordPress\'s report kept' );
 		$zip->close();
@@ -200,7 +201,7 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 	// The 1.9.0 audit's ALL-D-2 (D-2381): a graphic whose file is gone is said to be missing, not named as in the export.
 	public function test_the_exporter_says_a_graphics_file_is_missing_where_it_is_gone(): void {
 		$graphic = $this->upload( $this->ana );
-		wp_delete_file( self::folder() . '/' . $graphic->fileName() );
+		wp_delete_file( self::stored( $graphic->fileName() ) );
 		$exporters = apply_filters( 'wp_privacy_personal_data_exporters', array() );
 		$data      = call_user_func( $exporters[ GraphicPrivacyHooks::ID ]['callback'], 'shopper+191@example.com', 1 )['data'][0]['data'];
 		self::assertContains(
@@ -287,7 +288,7 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		self::assertTrue( $erased['items_retained'] );
 		self::assertCount( 1, $erased['messages'] );
 		self::assertNull( $this->service( GraphicStore::class )->find( $free->token ) );
-		self::assertFileDoesNotExist( self::folder() . '/' . $free->fileName() );
+		self::assertFileDoesNotExist( self::stored( $free->fileName() ) );
 		self::assertNotNull( $this->service( GraphicStore::class )->find( $held->token ), 'kept with its order' );
 	}
 
@@ -297,7 +298,7 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		require_once ABSPATH . 'wp-admin/includes/user.php';
 		wp_delete_user( $this->ana );
 		self::assertNull( $this->service( GraphicStore::class )->find( $graphic->token ) );
-		self::assertFileDoesNotExist( self::folder() . '/' . $graphic->fileName() );
+		self::assertFileDoesNotExist( self::stored( $graphic->fileName() ) );
 		self::assertNotNull( $this->service( GraphicStore::class )->find( $other->token ), 'no one else\'s' );
 	}
 
@@ -313,20 +314,20 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 			remove_filter( 'wp_delete_file', '__return_empty_string' );
 		}
 		self::assertNotNull( $this->service( GraphicStore::class )->find( $graphic->token ), 'the record kept' );
-		self::assertFileExists( self::folder() . '/' . $graphic->fileName() );
+		self::assertFileExists( self::stored( $graphic->fileName() ) );
 		self::assertSame( 1, $this->purge( $at ), 'the next run deletes both' );
 		self::assertNull( $this->service( GraphicStore::class )->find( $graphic->token ) );
-		self::assertFileDoesNotExist( self::folder() . '/' . $graphic->fileName() );
+		self::assertFileDoesNotExist( self::stored( $graphic->fileName() ) );
 	}
 
 	// Audit SEC-3 and D-20 (D-2272): a graphic's post deleted by any path, here WordPress's own, takes its file.
 	public function test_a_graphics_file_goes_with_its_post_whatever_deletes_it(): void {
 		$graphic = $this->upload( $this->ana );
-		self::assertFileExists( self::folder() . '/' . $graphic->fileName() );
+		self::assertFileExists( self::stored( $graphic->fileName() ) );
 		self::assertCount( 2, $this->filesOf( $graphic ), 'the print file and its display copy (D-2297)' );
 		// A4's audit, A-2 (D-2685): and a line's print file, which `Graphic::files()` does not name.
-		$printed = self::folder() . '/' . $graphic->token . '.print.7.png';
-		copy( self::folder() . '/' . $graphic->fileName(), $printed );
+		$printed = self::stored( $graphic->token . '.print.7.png' );
+		copy( self::stored( $graphic->fileName() ), $printed );
 		wp_delete_post( $this->postOf( $graphic ), true );
 		self::assertSame( array(), $this->filesOf( $graphic ), 'both go' );
 		self::assertFileDoesNotExist( $printed, 'and the print file' );
@@ -350,17 +351,17 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		}
 		$now = time();
 		// A4's audit, A-2 (D-2685): a print file whose record is gone is swept as the original is.
-		$printed = self::folder() . '/' . $orphan->token . '.print.7.png';
-		copy( self::folder() . '/' . $orphan->fileName(), $printed );
+		$printed = self::stored( $orphan->token . '.print.7.png' );
+		copy( self::stored( $orphan->fileName() ), $printed );
 		touch( $printed, $now - 7 * DAY_IN_SECONDS - 1 );
-		touch( self::folder() . '/' . $orphan->fileName(), $now - 7 * DAY_IN_SECONDS - 1 );
-		touch( self::folder() . '/' . $young->fileName(), $now - 7 * DAY_IN_SECONDS + 60 );
-		touch( self::folder() . '/' . $held->fileName(), $now - 400 * DAY_IN_SECONDS );
+		touch( self::stored( $orphan->fileName() ), $now - 7 * DAY_IN_SECONDS - 1 );
+		touch( self::stored( $young->fileName() ), $now - 7 * DAY_IN_SECONDS + 60 );
+		touch( self::stored( $held->fileName() ), $now - 400 * DAY_IN_SECONDS );
 		self::assertSame( 0, $this->purge( $now ), 'no graphic is due' );
-		self::assertFileDoesNotExist( self::folder() . '/' . $orphan->fileName() );
+		self::assertFileDoesNotExist( self::stored( $orphan->fileName() ) );
 		self::assertFileDoesNotExist( $printed, 'its print file too' );
-		self::assertFileExists( self::folder() . '/' . $young->fileName(), 'not yet past the retention' );
-		self::assertFileExists( self::folder() . '/' . $held->fileName(), 'an order holds it' );
+		self::assertFileExists( self::stored( $young->fileName() ), 'not yet past the retention' );
+		self::assertFileExists( self::stored( $held->fileName() ), 'an order holds it' );
 		foreach ( array( 'index.php', '.htaccess', 'web.config' ) as $rules ) {
 			self::assertFileExists( self::folder() . '/' . $rules );
 		}
@@ -383,11 +384,11 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		switch_to_blog( $site );
 		try {
 			$graphic = $this->kept( 0, $this->ana );
-			$file    = self::folder() . '/' . $graphic->fileName();
-			$view    = self::folder() . '/' . $graphic->token . '-view.webp';
+			$file    = self::stored( $graphic->fileName() );
+			$view    = self::stored( $graphic->token . '-view.webp' );
 			copy( $file, $view );
 			// A4's audit, A-2 (D-2685): a line's print file goes with it there too.
-			$printed = self::folder() . '/' . $graphic->token . '.print.7.jpg';
+			$printed = self::stored( $graphic->token . '.print.7.jpg' );
 			copy( $file, $printed );
 			self::assertFileExists( $file );
 			self::assertStringContainsString( '/sites/' . $site . '/', $file );
@@ -428,7 +429,7 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		self::assertSame( 2, $store->unordered() );
 		self::assertSame( 0, $this->purge( time() ), 'no graphic is due' );
 		self::assertNull( get_post( $id ), 'the record that can\'t be read' );
-		self::assertFileDoesNotExist( self::folder() . '/' . $token . '.png', 'and its file, through the post\'s deletion' );
+		self::assertFileDoesNotExist( self::stored( $token . '.png' ), 'and its file, through the post\'s deletion' );
 		self::assertSame( 1, $store->unordered() );
 		self::assertNotNull( $store->find( $young->token ) );
 	}
@@ -497,7 +498,7 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 	 * @return list<string>
 	 */
 	private function filesOf( Graphic $graphic ): array {
-		return array_values( array_filter( $graphic->files(), static fn( string $file ): bool => is_file( self::folder() . '/' . $file ) ) );
+		return array_values( array_filter( $graphic->files(), static fn( string $file ): bool => is_file( self::stored( $file ) ) ) );
 	}
 
 	/**
@@ -518,12 +519,6 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		) )->run( 0 );
 	}
 
-	/**
-	 * The graphics' folder.
-	 */
-	private static function folder(): string {
-		return wp_get_upload_dir()['basedir'] . '/' . Options::UPLOADS_FOLDER . '/' . GraphicKeys::FOLDER;
-	}
 
 	/**
 	 * Delete the graphics' folder, which the database's rollback does not reach.

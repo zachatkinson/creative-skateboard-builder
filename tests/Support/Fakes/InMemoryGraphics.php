@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicHeader;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicStem;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
@@ -26,8 +27,14 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicOrderEnds;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOrders;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOwners;
 use CreativeBranding\SkateboardBuilder\Port\GraphicPage;
+use CreativeBranding\SkateboardBuilder\Port\GraphicRecordNames;
+use CreativeBranding\SkateboardBuilder\Port\GraphicStems;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
+use CreativeBranding\SkateboardBuilder\Port\GraphicsUsed;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use CreativeBranding\SkateboardBuilder\Port\GraphicsCarted;
+use CreativeBranding\SkateboardBuilder\Port\GraphicSessions;
+use CreativeBranding\SkateboardBuilder\Port\GraphicHandover;
 use CreativeBranding\SkateboardBuilder\Port\UnreadGraphic;
 use DateTimeImmutable;
 
@@ -35,12 +42,144 @@ use DateTimeImmutable;
  * Every graphic port in one object, so a test reads one state: the records by token, the files by name, the header
  * and the saved size the image editor answers, who is asking, the orders' completion and the settings.
  */
-final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicPrints, GraphicImages, GraphicOwners, GraphicOrders, GraphicOrderEnds, GraphicTerms, GraphicDecks {
+final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, GraphicFiles, GraphicPrints, GraphicStems, GraphicImages, GraphicOwners, GraphicOrders, GraphicOrderEnds, GraphicTerms, GraphicDecks, GraphicsUsed, GraphicsCarted, GraphicSessions, GraphicHandover {
+
+	/**
+	 * Whether a deck takes a graphic or one is stored (D-2770).
+	 *
+	 * @var bool
+	 */
+	public bool $used = true;
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function inUse(): bool {
+		return $this->used;
+	}
+
+	/**
+	 * The tokens a line of the cart carries (#300).
+	 *
+	 * @var list<string>
+	 */
+	public array $carted = array();
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param string $token The graphic's token.
+	 */
+	public function carts( string $token ): bool {
+		return in_array( $token, $this->carted, true );
+	}
+
+	/**
+	 * The session's token for a visitor's graphics, or none (#296).
+	 *
+	 * @var string|null
+	 */
+	public ?string $sessionToken = null;
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function token(): ?string {
+		return $this->sessionToken;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function forget(): void {
+		$this->sessionToken = null;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param string $from The owner's key they have now.
+	 * @param string $to   The owner's key they go to.
+	 */
+	public function give( string $from, string $to ): int {
+		$given = 0;
+		foreach ( $this->records as $token => $graphic ) {
+			if ( $from === $graphic->owner && $from !== $to ) {
+				$this->records[ $token ] = new Graphic( $graphic->token, $to, $graphic->type, $graphic->width, $graphic->height, $graphic->bytes, $graphic->uploaded, $graphic->order, $graphic->orders, $graphic->released );
+				++$given;
+			}
+		}
+		return $given;
+	}
 
 	/**
 	 * The pixels GD's memory has room for, or null for none held (D-2238).
 	 */
 	public ?int $room = null;
+
+	/**
+	 * Whether the site's key is the one the folder's files were stored under (D-2705).
+	 */
+	public bool $keyHeld = true;
+
+	/**
+	 * The stems the records were last asked for, as asked.
+	 *
+	 * @var array<array-key, string>
+	 */
+	public array $stemsAsked = array();
+
+	/**
+	 * The stem a new file is stored under, as under a key another request then overwrote (D-2719), or null for its
+	 * token.
+	 */
+	public ?string $storedUnder = null;
+
+	/**
+	 * Whether a record keeps the stem it is given (D-2714).
+	 */
+	public bool $keeps = true;
+
+	/**
+	 * The files renamed to a stem as an order took them, by token (D-2714).
+	 *
+	 * @var array<string, string>
+	 */
+	public array $renamed = array();
+
+	/**
+	 * The tokens said to be new, as an upload stores their files (D-2726).
+	 *
+	 * @var list<string>
+	 */
+	public array $fresh = array();
+
+	/**
+	 * How many batches the folder ran (D-2729).
+	 */
+	public int $batches = 0;
+
+	/**
+	 * How many times staff used the site's key (D-2715).
+	 */
+	public int $adopts = 0;
+
+	/**
+	 * The site's key that stored names are made with, or null for none (D-2700).
+	 */
+	public ?string $nameKey = 'abababababababababababababababababababababababababababababababab';
+
+	/**
+	 * The stems kept on records as an order took them, by token (D-2707).
+	 *
+	 * @var array<string, string>
+	 */
+	public array $kept = array();
+
+	/**
+	 * How many times the records were asked for stems.
+	 */
+	public int $stemQueries = 0;
 
 	/**
 	 * How many times the limits were read with GD's room, which works the memory out (PERF-5).
@@ -120,6 +259,11 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicPrint
 	public array $uneditable = array();
 
 	/**
+	 * How many times the editors were asked whether they save a type (#294's lane audit, 5, D-2733).
+	 */
+	public int $editableAsks = 0;
+
+	/**
 	 * The size a print file saved has, where it is not its bytes' (SEC-4).
 	 */
 	public ?int $savedSize = null;
@@ -178,6 +322,14 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicPrint
 	 * @var array<string, mixed>
 	 */
 	public array $settings = array();
+
+	/**
+	 * What `cbuild_graphic_limits` answers, as `UploadLimits::filtered()` reads it, or null for no answer (#294's audit,
+	 * D-2733).
+	 *
+	 * @var array<string, mixed>|null
+	 */
+	public ?array $answered = null;
 
 	/**
 	 * The kits whose Your own graphic switch is on, by ID.
@@ -264,7 +416,63 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicPrint
 		unset( $this->records[ $token ] );
 	}
 
+	public function stemmed( array $stems ): array {
+		++$this->stemQueries;
+		$this->stemsAsked = $stems;
+		$found            = array();
+		foreach ( array_keys( $this->records ) as $token ) {
+			$stem = $this->stem( (string) $token );
+			if ( null !== $stem && in_array( $stem, $stems, true ) ) {
+				$found[] = $stem;
+			}
+		}
+		return $found;
+	}
+
+	public function keep( string $token, string $stem ): bool {
+		if ( ! $this->keeps ) {
+			return false;
+		}
+		$this->kept[ $token ] = $stem;
+		return true;
+	}
+
+	public function stemOf( string $token ): ?string {
+		return $this->keyHeld ? $this->stem( $token ) : null;
+	}
+
+	public function keyed( string $token, string $stem ): void {
+		$this->renamed[ $token ] = $stem;
+	}
+
+	public function fresh( string $token ): void {
+		$this->fresh[] = $token;
+	}
+
+	public function batch( \Closure $work ): mixed {
+		++$this->batches;
+		return $work();
+	}
+
+	public function adopt(): bool {
+		++$this->adopts;
+		$this->keyHeld = true;
+		return true;
+	}
+
+	public function keyHolds(): bool {
+		return $this->keyHeld;
+	}
+
+	public function stem( string $token ): ?string {
+		return null === $this->nameKey ? null : GraphicStem::of( $token, $this->nameKey );
+	}
+
 	public function path( string $file ): ?string {
+		$token = GraphicToken::ofFile( $file );
+		if ( null !== $this->storedUnder && null !== $token ) {
+			return '/private/' . $this->storedUnder . substr( $file, strlen( $token ) );
+		}
 		return $this->noFolder ? null : '/private/' . $file;
 	}
 
@@ -310,6 +518,7 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicPrint
 	}
 
 	public function editable( GraphicType $type ): bool {
+		++$this->editableAsks;
 		return $this->editable && ! in_array( $type, $this->uneditable, true );
 	}
 
@@ -364,7 +573,8 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicPrint
 	}
 
 	public function shown(): UploadLimits {
-		return UploadLimits::read( $this->settings );
+		$limits = UploadLimits::read( $this->settings );
+		return null === $this->answered ? $limits : $limits->filtered( $this->answered );
 	}
 
 	public function retention(): GraphicRetention {

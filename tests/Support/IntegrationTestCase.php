@@ -77,6 +77,11 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 		self::clearQueues();
 		parent::set_up();
 		wp_cache_flush();
+		// Whether the shop offers a shopper's graphic is read once a request (D-2746), and each test is a request: the
+		// suite's one container gives it an adapter with no answer yet.
+		$used = new \CreativeBranding\SkateboardBuilder\Adapter\WooGraphicsUsed( $this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicStore::class ) );
+		$this->container()->set( \CreativeBranding\SkateboardBuilder\Port\GraphicsUsed::class, $used );
+		$this->container()->set( \CreativeBranding\SkateboardBuilder\Adapter\WooGraphicsUsed::class, $used );
 		// WordPress loads the suite at its non-debug error level, which hides deprecations and notices. Every level
 		// is reported while a test runs, and phpunit-integration.xml.dist turns each into a failure.
 		$this->errorLevel = error_reporting( E_ALL ); // phpcs:ignore

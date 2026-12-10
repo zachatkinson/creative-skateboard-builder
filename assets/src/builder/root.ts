@@ -34,3 +34,12 @@ export function board(
 		) ?? null
 	);
 }
+
+/**
+ * The bar's estimate, where the builder has one: what its moment fades and the room a pick keeps holds (D-2783).
+ */
+export function estimateOf(): HTMLElement | null {
+	return (
+		root?.querySelector< HTMLElement >( '.cbuild-bar__estimate' ) ?? null
+	);
+}

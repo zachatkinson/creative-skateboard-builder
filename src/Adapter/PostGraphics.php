@@ -11,15 +11,18 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicStem;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Time\Moment;
 use CreativeBranding\SkateboardBuilder\Port\GraphicNotKept;
 use CreativeBranding\SkateboardBuilder\Port\GraphicPage;
+use CreativeBranding\SkateboardBuilder\Port\GraphicRecordNames;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\UnreadGraphic;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
+use CreativeBranding\SkateboardBuilder\Support\GraphicNameKey;
 use WP_Post;
 use WP_Query;
 
@@ -36,7 +39,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.9.0
  */
-final class PostGraphics implements GraphicStore {
+final class PostGraphics implements GraphicStore, GraphicRecordNames {
 
 	/**
 	 * The most graphics one owner's list reads.
@@ -56,34 +59,40 @@ final class PostGraphics implements GraphicStore {
 		// wp_insert_post() expects slashed data and unslashes it. The date is the Clock's, never the database's.
 		$id = wp_insert_post(
 			wp_slash(
-				array(
+				// The owner's columns by the one rule the handover writes them by too (D-2741).
+				GraphicOwnerColumns::of( $graphic->owner ) + array(
 					'post_type'     => GraphicKeys::POST_TYPE,
 					'post_status'   => 'private',
 					'post_name'     => $graphic->token,
-					'post_title'    => $graphic->owner,
-					'post_author'   => GraphicOwner::kept( $graphic->owner )->userId(),
 					// The order, where one holds it, so the graphics no order holds are counted by an indexed column.
 					'post_parent'   => $graphic->order,
 					'post_date_gmt' => $gmt,
 					'post_date'     => get_date_from_gmt( $gmt ),
-					'meta_input'    => array(
-						GraphicKeys::META => array(
-							'type'     => $graphic->type->value,
-							'width'    => $graphic->width,
-							'height'   => $graphic->height,
-							'bytes'    => $graphic->bytes,
-							'order'    => $graphic->order,
-							// From 1.10.0: every order holding it, and when the last let it go (D-2507).
-							'orders'   => $graphic->orders,
-							'released' => null === $graphic->released ? '' : Moment::write( $graphic->released ),
-						),
-					),
 				)
 			),
 			true
 		);
 		if ( is_wp_error( $id ) || get_post_field( 'post_name', $id ) !== $graphic->token ) {
 			throw new GraphicNotKept( 'The graphic was not recorded.' );
+		}
+		// Added to the post just made, which has no meta yet: `meta_input` updated each key, reading the meta again and
+		// looking for the key's row first, three queries a key where adding is one (D-2727). Added slashed, as
+		// add_post_meta() unslashes. From 1.10.0 the stem its files are stored under, so the sweep finds its record in
+		// one query (D-2706).
+		$meta = self::stemMeta( $graphic->token ) + array(
+			GraphicKeys::META => array(
+				'type'     => $graphic->type->value,
+				'width'    => $graphic->width,
+				'height'   => $graphic->height,
+				'bytes'    => $graphic->bytes,
+				'order'    => $graphic->order,
+				// From 1.10.0: every order holding it, and when the last let it go (D-2507).
+				'orders'   => $graphic->orders,
+				'released' => null === $graphic->released ? '' : Moment::write( $graphic->released ),
+			),
+		);
+		foreach ( $meta as $key => $value ) {
+			add_post_meta( $id, $key, wp_slash( $value ) );
 		}
 		// wp_insert_post() keeps the post where its meta failed: a record that can't be read is none (UPD-3, D-2273).
 		if ( null === self::graphic( get_post( $id ) ) ) {
@@ -228,9 +237,69 @@ final class PostGraphics implements GraphicStore {
 		if ( ! GraphicToken::is( $token ) ) {
 			return;
 		}
+		// The post this request read the record from, where it is still that record, as the day's purge has read each
+		// graphic it deletes: a lookup of its own cost a query a graphic (D-2727). A token names one record at most, as
+		// add() refuses a post WordPress renamed.
+		$read = GraphicPosts::postOf( $token );
+		if ( null !== $read ) {
+			wp_delete_post( $read, true );
+			return;
+		}
 		foreach ( $this->posts( array( 'name' => $token ) ) as $post ) {
 			wp_delete_post( $post->ID, true );
 		}
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param string $token The graphic's token.
+	 * @param string $stem  The stem its files are stored under.
+	 */
+	public function keep( string $token, string $stem ): bool {
+		$kept = false;
+		foreach ( GraphicPosts::found( array( 'name' => $token ) ) as $post ) {
+			// A record that keeps it already is not written again: a new graphic's, nearly always (D-2719).
+			if ( get_post_meta( $post->ID, GraphicNameKey::STEM, true ) === $stem ) {
+				$kept = true;
+				continue;
+			}
+			// As add() writes it: through the post's own meta input, which expects slashed data. Read back, as a filter or
+			// a failed write leaves the post saved and the meta not (D-2714).
+			wp_update_post(
+				wp_slash(
+					array(
+						'ID'         => $post->ID,
+						'meta_input' => array( GraphicNameKey::STEM => $stem ),
+					)
+				)
+			);
+			$kept = get_post_meta( $post->ID, GraphicNameKey::STEM, true ) === $stem;
+			GraphicPosts::remember( $token, get_post_meta( $post->ID, GraphicNameKey::STEM, true ) );
+		}
+		return $kept;
+	}
+
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param list<string> $stems The stems.
+	 * @return list<string>
+	 */
+	public function stemmed( array $stems ): array {
+		$found = array();
+		foreach ( GraphicPosts::stemmed( $stems ) as $post ) {
+			$stem = get_post_meta( $post->ID, GraphicNameKey::STEM, true );
+			if ( is_string( $stem ) && in_array( $stem, $stems, true ) ) {
+				$found[] = $stem;
+			}
+		}
+		return array_values( array_unique( $found ) );
 	}
 
 	/**
@@ -269,7 +338,10 @@ final class PostGraphics implements GraphicStore {
 		if ( null === $post ) {
 			return null;
 		}
-		$meta     = Cast::map( get_post_meta( $post->ID, GraphicKeys::META, true ) );
+		$meta = Cast::map( get_post_meta( $post->ID, GraphicKeys::META, true ) );
+		// Its stem, from the same primed cache, so its files are looked up without a query of their own (D-2726).
+		GraphicPosts::remember( $post->post_name, get_post_meta( $post->ID, GraphicNameKey::STEM, true ) );
+		GraphicPosts::read( $post );
 		$type     = GraphicType::tryFrom( Cast::str( $meta['type'] ?? null ) );
 		$uploaded = Moment::read( $post->post_date_gmt );
 		if ( null === $type || null === $uploaded || ! GraphicToken::is( $post->post_name ) ) {
@@ -279,5 +351,17 @@ final class PostGraphics implements GraphicStore {
 		// before has its one order alone.
 		$orders = array_values( array_filter( Cast::ints( $meta['orders'] ?? null ), static fn( int $order ): bool => $order > 0 ) );
 		return new Graphic( $post->post_name, $post->post_title, $type, Cast::int( $meta['width'] ?? null ), Cast::int( $meta['height'] ?? null ), Cast::int( $meta['bytes'] ?? null ), $uploaded, Cast::int( $meta['order'] ?? null ), $orders, Moment::read( $meta['released'] ?? null ) );
+	}
+
+	/**
+	 * The stem a graphic's files are stored under, as its record keeps it, the key made where it is missing (D-2704,
+	 * D-2706); nothing where the table takes no key.
+	 *
+	 * @param string $token The graphic's token.
+	 * @return array<string, string>
+	 */
+	private static function stemMeta( string $token ): array {
+		$key = GraphicNameKey::made();
+		return null === $key ? array() : array( GraphicNameKey::STEM => GraphicStem::of( $token, $key ) );
 	}
 }

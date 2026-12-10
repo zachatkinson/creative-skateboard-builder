@@ -72,9 +72,10 @@ parameters:
             message: 'use Port\Clock (UTC)'
             allowIn:
                 - src/Adapter/SystemClock.php
-            # A saved build's moment, given as a timestamp: WooCommerce's date reads no clock from '@<seconds>'.
+            # A moment as the shop writes dates, given as a timestamp: WooCommerce's date reads no clock from '@<seconds>'.
+            # My builds' build and its graphic's line both read it (D-2738, D-2744).
             allowInMethods:
-                - 'CreativeBranding\SkateboardBuilder\Front\MyBuildsView::when()'
+                - 'CreativeBranding\SkateboardBuilder\Support\ShopDate::of()'
         # One copy of each adapter step the 1.6.0 audit's S4-10 found twice (D-1828): a part's owner is read through
         # OwnedParts, and WordPress's disk is opened through Support\LocalDisk.
         -
@@ -249,10 +250,18 @@ parameters:
                 - src/Adapter/PostSpecTables.php
                 - src/Adapter/PostGraphics.php
                 - src/Adapter/PostGraphicHolds.php
+                # The stem a graphic's record keeps, which its files are read and deleted by first (D-2715).
+                - src/Adapter/GraphicPosts.php
+        -
+            function: 'add_post_meta()'
+            message: 'products and orders only through WooCommerce CRUD'
+            # A shopper's graphic's post is the plugin's own type: its meta is added to the post just made, one query a
+            # key where wp_insert_post()'s meta_input took three (D-2727).
+            allowIn:
+                - src/Adapter/PostGraphics.php
         -
             function:
                 - 'update_post_meta()'
-                - 'add_post_meta()'
                 - 'delete_post_meta()'
                 - 'get_post_custom()'
                 - 'get_post_custom_keys()'

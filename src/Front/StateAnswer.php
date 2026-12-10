@@ -257,21 +257,37 @@ final class StateAnswer {
 		$options = new OptionAnswer( $state, $amounts, $cards, $boards );
 		$listed  = static fn( Option $shown ): array => $options->of( $shown, $state->step, $current );
 		return array(
-			'kit'      => $state->id,
-			'step'     => $state->step,
-			'ready'    => $state->ready(),
-			'texts'    => array(
+			'kit'        => $state->id,
+			'step'       => $state->step,
+			'ready'      => $state->ready(),
+			'texts'      => array(
 				'lead_time'      => self::text( $state->kit->assembly->leadTime, 'lead_time', $state->id ),
 				'returns_notice' => self::text( $state->kit->assembly->returnsNotice, 'returns_notice', $state->id ),
 			),
-			'presets'  => ( new PresetAnswers( $this->cards, $this->pictures ) )->of( $state, $labels, $cards, $amounts, $link ),
-			'steps'    => StepsAnswer::of( $state, $labels ),
-			'options'  => array_map( $listed, $offered ),
-			'hidden'   => array_map( $listed, $hidden ),
-			'filters'  => StepFilters::of( $state->step, $all, $brands, $link ),
-			'matching' => count( $matching ),
-			'more'     => OptionPage::more( count( $matching ), $page ),
+			'presets'    => ( new PresetAnswers( $this->cards, $this->pictures ) )->of( $state, $labels, $cards, $amounts, $link ),
+			'steps'      => StepsAnswer::of( $state, $labels ),
+			'options'    => array_map( $listed, $offered ),
+			'hidden'     => array_map( $listed, $hidden ),
+			'filters'    => StepFilters::of( $state->step, $all, $brands, $link ),
+			'matching'   => count( $matching ),
+			'more'       => OptionPage::more( count( $matching ), $page ),
+			// The step's dearest part, listed or not, which bounds the room its cards keep for a pick's answer, and how many
+			// parts it holds, as one part is swapped for none (D-2781).
+			'dearest'    => self::dearest( $current, $amounts ),
+			'step_parts' => null === $current ? 0 : count( $current->options->offered ) + count( $current->options->hidden ),
 		) + $this->rest( $state, $link, compact( 'view', 'current', 'counted', 'labels', 'cards', 'brands', 'amounts', 'swaps', 'listed', 'options' ) );
+	}
+
+	/**
+	 * The price of the step's dearest part, offered or hidden, listed or not, as the shop writes it; empty on the review
+	 * and where the step holds none (D-2781).
+	 *
+	 * @param StateStep|null $step    The step shown.
+	 * @param Amounts        $amounts Writes an amount as the shop does.
+	 */
+	private static function dearest( ?StateStep $step, Amounts $amounts ): string {
+		$prices = array_map( static fn( Option $option ): int => $option->part->price, null === $step ? array() : array( ...$step->options->offered, ...$step->options->hidden ) );
+		return array() === $prices ? '' : $amounts->text( max( $prices ) );
 	}
 
 	/**

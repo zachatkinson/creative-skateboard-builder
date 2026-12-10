@@ -1499,6 +1499,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2612 · AR's banner test waits for the model to be made before it looks for See it at real size · 2026-12-09](#d-2612--ars-banner-test-waits-for-the-model-to-be-made-before-it-looks-for-see-it-at-real-size--2026-12-09)
 - [D-2613 · A Choose button is focused before WordPress's media modal opens, so Escape gives the focus back to it in Safari on a Mac · 2026-12-09](#d-2613--a-choose-button-is-focused-before-wordpresss-media-modal-opens-so-escape-gives-the-focus-back-to-it-in-safari-on-a-mac--2026-12-09)
 - [D-2614 · The 3D swap test and the motion test at 4x wait for each answer drawn; the motion test names what each shift moved · 2026-12-09](#d-2614--the-3d-swap-test-and-the-motion-test-at-4x-wait-for-each-answer-drawn-the-motion-test-names-what-each-shift-moved--2026-12-09)
+- [D-2615 · Next's press says the next step's Next at once, from the view's `next.ahead` · 2026-12-09](#d-2615--nexts-press-says-the-next-steps-next-at-once-from-the-views-nextahead--2026-12-09)
+- [D-2616 · A step's cards keep the room of its longest change and smart swap from a pick's press to the next · 2026-12-09](#d-2616--a-steps-cards-keep-the-room-of-its-longest-change-and-smart-swap-from-a-picks-press-to-the-next--2026-12-09)
+- [D-2617 · No risers' press shows what its answer will: the risers off the stage, and where it moves on, the count line gone and Next renamed · 2026-12-09](#d-2617--no-risers-press-shows-what-its-answer-will-the-risers-off-the-stage-and-where-it-moves-on-the-count-line-gone-and-next-renamed--2026-12-09)
 - [D-2640 · The import's progress refuses an answer that was sent on elsewhere, so a lapsed session's login page is asked again, not reloaded onto · 2026-12-09](#d-2640--the-imports-progress-refuses-an-answer-that-was-sent-on-elsewhere-so-a-lapsed-sessions-login-page-is-asked-again-not-reloaded-onto--2026-12-09)
 - [D-2641 · A fix's commit message names what its test covers and what it doesn't · 2026-12-09](#d-2641--a-fixs-commit-message-names-what-its-test-covers-and-what-it-doesnt--2026-12-09)
 - [D-2642 · D-2429's case is the pipeline's contrast case on the bar's primary button: a run without the visual project fails on the defect · 2026-12-09](#d-2642--d-2429s-case-is-the-pipelines-contrast-case-on-the-bars-primary-button-a-run-without-the-visual-project-fails-on-the-defect--2026-12-09)
@@ -1525,18 +1528,67 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2697 · Imagick's two colour branches are tested: a CMYK JPEG with no profile, and a profile with the shipped sRGB one missing · 2026-12-09](#d-2697--imagicks-two-colour-branches-are-tested-a-cmyk-jpeg-with-no-profile-and-a-profile-with-the-shipped-srgb-one-missing--2026-12-09)
 - [D-2698 · The editor's choice, the graphics routes' guard and the graphics' query are each written once · 2026-12-09](#d-2698--the-editors-choice-the-graphics-routes-guard-and-the-graphics-query-are-each-written-once--2026-12-09)
 - [D-2699 · GraphicReviewTest builds WooCommerce's mailer once, before its paid order · 2026-12-09](#d-2699--graphicreviewtest-builds-woocommerces-mailer-once-before-its-paid-order--2026-12-09)
+- [D-2700 · New uploads are stored under a name keyed by the site's secret, and older files keep their token's name until they expire (amends D-2102) · 2026-12-09](#d-2700--new-uploads-are-stored-under-a-name-keyed-by-the-sites-secret-and-older-files-keep-their-tokens-name-until-they-expire-amends-d-2102--2026-12-09)
+- [D-2701 · Approve for print is a light request; the proof test waits for the order screen the click loads, not for 5 seconds (#311) · 2026-12-09](#d-2701--approve-for-print-is-a-light-request-the-proof-test-waits-for-the-order-screen-the-click-loads-not-for-5-seconds-311--2026-12-09)
+- [D-2702 · The deck's edges in the safe area warning are translated in that sentence's context · 2026-12-09](#d-2702--the-decks-edges-in-the-safe-area-warning-are-translated-in-that-sentences-context--2026-12-09)
+- [D-2703 · The stem's algorithm, its length, the key's pattern and a token's length are each named once · 2026-12-09](#d-2703--the-stems-algorithm-its-length-the-keys-pattern-and-a-tokens-length-are-each-named-once--2026-12-09)
+- [D-2704 · The graphics' name key is made on first need, and read back from the table · 2026-12-09](#d-2704--the-graphics-name-key-is-made-on-first-need-and-read-back-from-the-table--2026-12-09)
+- [D-2705 · The graphics' folder keeps its key's mark, and under another key the sweep deletes nothing and says why · 2026-12-09](#d-2705--the-graphics-folder-keeps-its-keys-mark-and-under-another-key-the-sweep-deletes-nothing-and-says-why--2026-12-09)
+- [D-2706 · Each graphic's record keeps its stem, and the sweep finds the records of stored names in one query · 2026-12-09](#d-2706--each-graphics-record-keeps-its-stem-and-the-sweep-finds-the-records-of-stored-names-in-one-query--2026-12-09)
+- [D-2707 · A graphic uploaded before 1.10.0 is renamed to its stem when an order takes it · 2026-12-09](#d-2707--a-graphic-uploaded-before-1100-is-renamed-to-its-stem-when-an-order-takes-it--2026-12-09)
+- [D-2708 · Rolling back to 1.9.0 deletes ordered graphics' files past the retention: an exception to the rollback rule, documented (Zach, 9 Dec) · 2026-12-09](#d-2708--rolling-back-to-190-deletes-ordered-graphics-files-past-the-retention-an-exception-to-the-rollback-rule-documented-zach-9-dec--2026-12-09)
+- [D-2709 · An image editor's throw is said by its class, never its message, in a shopper's graphic's log line · 2026-12-09](#d-2709--an-image-editors-throw-is-said-by-its-class-never-its-message-in-a-shoppers-graphics-log-line--2026-12-09)
+- [D-2710 · The graphics' folder refuses to write a name with a path in it · 2026-12-09](#d-2710--the-graphics-folder-refuses-to-write-a-name-with-a-path-in-it--2026-12-09)
+- [D-2711 · A graphic's read is held to its sandboxing Content-Security-Policy, at either size · 2026-12-09](#d-2711--a-graphics-read-is-held-to-its-sandboxing-content-security-policy-at-either-size--2026-12-09)
+- [D-2712 · SECURITY.md's 1.10.0 walk names a test for each claim, and its stale lines are corrected · 2026-12-09](#d-2712--securitymds-1100-walk-names-a-test-for-each-claim-and-its-stale-lines-are-corrected--2026-12-09)
+- [D-2713 · A11Y.md's 1.10.0 section and script step 22 are completed, and Site Health's key check gets its own axe case · 2026-12-09](#d-2713--a11ymds-1100-section-and-script-step-22-are-completed-and-site-healths-key-check-gets-its-own-axe-case--2026-12-09)
+- [D-2714 · An ordered graphic's record keeps its stem before any file is renamed to it · 2026-12-09](#d-2714--an-ordered-graphics-record-keeps-its-stem-before-any-file-is-renamed-to-it--2026-12-09)
+- [D-2715 · A graphic's files are read and deleted by the stem its record keeps, and staff can use the site's key from Site Health · 2026-12-09](#d-2715--a-graphics-files-are-read-and-deleted-by-the-stem-its-record-keeps-and-staff-can-use-the-sites-key-from-site-health--2026-12-09)
+- [D-2716 · Whether the site's key is the folder's is NameKeyHolds' job, apart from GraphicStemsFound · 2026-12-09](#d-2716--whether-the-sites-key-is-the-folders-is-namekeyholds-job-apart-from-graphicstemsfound--2026-12-09)
+- [D-2717 · One home for a throw's log code · 2026-12-09](#d-2717--one-home-for-a-throws-log-code--2026-12-09)
+- [D-2718 · The key's mark keeps its fixed name, and SECURITY.md says what it shows · 2026-12-09](#d-2718--the-keys-mark-keeps-its-fixed-name-and-securitymd-says-what-it-shows--2026-12-09)
+- [D-2719 · A file stored under a key another request then overwrote is found by the stem its record keeps · 2026-12-09](#d-2719--a-file-stored-under-a-key-another-request-then-overwrote-is-found-by-the-stem-its-record-keeps--2026-12-09)
 - [D-2720 · The landing's last step removes each lane's worktree once its work is on the pushed milestone branch · 2026-12-09](#d-2720--the-landings-last-step-removes-each-lanes-worktree-once-its-work-is-on-the-pushed-milestone-branch--2026-12-09)
 - [D-2721 · After the tag, tools/release-tidy.sh puts the main checkout on main and removes the worktrees the tag holds · 2026-12-09](#d-2721--after-the-tag-toolsrelease-tidysh-puts-the-main-checkout-on-main-and-removes-the-worktrees-the-tag-holds--2026-12-09)
 - [D-2722 · tools/tidy.sh --report lists what has built up, and deletes nothing · 2026-12-09](#d-2722--toolstidysh---report-lists-what-has-built-up-and-deletes-nothing--2026-12-09)
 - [D-2723 · Firefox's scratch homes go when the run ends, their macOS ACLs cleared, and worktree-done.sh clears a worktree's ACLs first · 2026-12-09](#d-2723--firefoxs-scratch-homes-go-when-the-run-ends-their-macos-acls-cleared-and-worktree-donesh-clears-a-worktrees-acls-first--2026-12-09)
 - [D-2724 · worktree-done.sh never deletes main or a detached worktree's missing branch, and release-tidy.sh removes the worktrees before it moves the main checkout · 2026-12-09](#d-2724--worktree-donesh-never-deletes-main-or-a-detached-worktrees-missing-branch-and-release-tidysh-removes-the-worktrees-before-it-moves-the-main-checkout--2026-12-09)
+- [D-2725 · The name key's option, its migration and "Use this site's key" are proven in wp-env, not mutated · 2026-12-09](#d-2725--the-name-keys-option-its-migration-and-use-this-sites-key-are-proven-in-wp-env-not-mutated--2026-12-09)
+- [D-2726 · A graphic's record stem is remembered for the request, and a new upload looks up no record · 2026-12-09](#d-2726--a-graphics-record-stem-is-remembered-for-the-request-and-a-new-upload-looks-up-no-record--2026-12-09)
+- [D-2727 · A graphic's record has its meta added to the new post, and is deleted through the post the request read · 2026-12-09](#d-2727--a-graphics-record-has-its-meta-added-to-the-new-post-and-is-deleted-through-the-post-the-request-read--2026-12-09)
+- [D-2728 · The purge's query budget takes the stem's meta row, 13 a graphic · 2026-12-09](#d-2728--the-purges-query-budget-takes-the-stems-meta-row-13-a-graphic--2026-12-09)
+- [D-2729 · The purge lists the graphics' folder once a page, and takes each graphic's print files from that listing · 2026-12-09](#d-2729--the-purge-lists-the-graphics-folder-once-a-page-and-takes-each-graphics-print-files-from-that-listing--2026-12-09)
 - [D-2730 · An image editor that extends WordPress's GD or Imagick editor stands for it, for the upload, GD's room and the print file (#294) · 2026-12-09](#d-2730--an-image-editor-that-extends-wordpresss-gd-or-imagick-editor-stands-for-it-for-the-upload-gds-room-and-the-print-file-294--2026-12-09)
 - [D-2731 · Where no image editor saves a type, the shopper is told the shop can't take the graphic, and Site Health and the Build tab say so (#294) · 2026-12-09](#d-2731--where-no-image-editor-saves-a-type-the-shopper-is-told-the-shop-cant-take-the-graphic-and-site-health-and-the-build-tab-say-so-294--2026-12-09)
 - [D-2772 · With no source naming Ubuntu's archive, apt-mirror.sh writes Ubuntu's own sources · 2026-12-09](#d-2772--with-no-source-naming-ubuntus-archive-apt-mirrorsh-writes-ubuntus-own-sources--2026-12-09)
+- [D-2732 · A full site of shoppers' graphics is told to the shop in the log, in Site Health before and at the limit, and on the settings card (#297) · 2026-12-09](#d-2732--a-full-site-of-shoppers-graphics-is-told-to-the-shop-in-the-log-in-site-health-before-and-at-the-limit-and-on-the-settings-card-297--2026-12-09)
 - [D-2776 · A PreToolUse hook refuses a loop that waits on pgrep -f · 2026-12-09](#d-2776--a-pretooluse-hook-refuses-a-loop-that-waits-on-pgrep--f--2026-12-09)
 - [D-2777 · tools/tidy.sh --report lists this user's shells sleeping in a loop for over an hour · 2026-12-09](#d-2777--toolstidysh---report-lists-this-users-shells-sleeping-in-a-loop-for-over-an-hour--2026-12-09)
 - [D-2778 · A map of the codebase's units, and a lane audit that says what already does each new unit's job · 2026-12-09](#d-2778--a-map-of-the-codebases-units-and-a-lane-audit-that-says-what-already-does-each-new-units-job--2026-12-09)
+- [D-2733 · #294's lane audit: the editor's check asks only the types the shop takes, a type has one name, a direct test is added in one place, the profile's path is given and the Build tab asks once (#294) · 2026-12-09](#d-2733--294s-lane-audit-the-editors-check-asks-only-the-types-the-shop-takes-a-type-has-one-name-a-direct-test-is-added-in-one-place-the-profiles-path-is-given-and-the-build-tab-asks-once-294--2026-12-09)
+- [D-2734 · Where no editor saves any type the shop takes, the editor offers no upload and says the deck keeps its own graphic (amends D-2731) · 2026-12-09](#d-2734--where-no-editor-saves-any-type-the-shop-takes-the-editor-offers-no-upload-and-says-the-deck-keeps-its-own-graphic-amends-d-2731--2026-12-09)
+- [D-2735 · The sRGB profile's path is a constructor's, not a filter (#294) · 2026-12-09](#d-2735--the-srgb-profiles-path-is-a-constructors-not-a-filter-294--2026-12-09)
+- [D-2736 · The picked deck that takes a graphic links to its upload, and the status says where it is (#295) · 2026-12-09](#d-2736--the-picked-deck-that-takes-a-graphic-links-to-its-upload-and-the-status-says-where-it-is-295--2026-12-09)
+- [D-2737 · Remove graphic deletes an upload nothing else holds (#300) · 2026-12-09](#d-2737--remove-graphic-deletes-an-upload-nothing-else-holds-300--2026-12-09)
+- [D-2738 · A saved build says until when its graphic is kept, and that it is gone once it is (#299) · 2026-12-09](#d-2738--a-saved-build-says-until-when-its-graphic-is-kept-and-that-it-is-gone-once-it-is-299--2026-12-09)
+- [D-2739 · A visitor's graphics come into their account as they sign in (#296; amends D-2108) · 2026-12-09](#d-2739--a-visitors-graphics-come-into-their-account-as-they-sign-in-296-amends-d-2108--2026-12-09)
+- [D-2740 · Remove graphic reads the shopper's cart from the session where the request has none (the lane audit's blocker) · 2026-12-09](#d-2740--remove-graphic-reads-the-shoppers-cart-from-the-session-where-the-request-has-none-the-lane-audits-blocker--2026-12-09)
+- [D-2741 · The sign-in is a service over two ports, and a graphic's owner columns have one rule (the lane audit's should-fixes 2 and 3) · 2026-12-09](#d-2741--the-sign-in-is-a-service-over-two-ports-and-a-graphics-owner-columns-have-one-rule-the-lane-audits-should-fixes-2-and-3--2026-12-09)
+- [D-2742 · The site is full by one rule (the lane audit's should-fix 4) · 2026-12-09](#d-2742--the-site-is-full-by-one-rule-the-lane-audits-should-fix-4--2026-12-09)
+- [D-2743 · The way to the upload is said once and only before a graphic is on the deck (the lane audit's minor 6 and the script's ID) · 2026-12-09](#d-2743--the-way-to-the-upload-is-said-once-and-only-before-a-graphic-is-on-the-deck-the-lane-audits-minor-6-and-the-scripts-id--2026-12-09)
+- [D-2744 · A moment is dated as the shop writes dates by one helper (the lane audit's minor 5) · 2026-12-09](#d-2744--a-moment-is-dated-as-the-shop-writes-dates-by-one-helper-the-lane-audits-minor-5--2026-12-09)
+- [D-2745 · An upload frees what keeps a shopper under the count, never a saved build's graphic (the lane audit's should-fixes 7 and 10) · 2026-12-09](#d-2745--an-upload-frees-what-keeps-a-shopper-under-the-count-never-a-saved-builds-graphic-the-lane-audits-should-fixes-7-and-10--2026-12-09)
+- [D-2746 · Whether the shop offers a graphic is read once a request (the lane audit's minor 8) · 2026-12-09](#d-2746--whether-the-shop-offers-a-graphic-is-read-once-a-request-the-lane-audits-minor-8--2026-12-09)
+- [D-2747 · The lane's mutants killed, and two rules given one home each (the handback's mutation and coverage gates) · 2026-12-09](#d-2747--the-lanes-mutants-killed-and-two-rules-given-one-home-each-the-handbacks-mutation-and-coverage-gates--2026-12-09)
+- [D-2748 · The smart swaps' tests count the swaps shown, beside the upload's hidden link (#295) · 2026-12-09](#d-2748--the-smart-swaps-tests-count-the-swaps-shown-beside-the-uploads-hidden-link-295--2026-12-09)
+- [D-2749 · With the script, a chosen file is uploaded at once · 2026-12-09](#d-2749--with-the-script-a-chosen-file-is-uploaded-at-once--2026-12-09)
 - [D-2779 · A landing never stops a lane: the lane moves to a fresh worktree and keeps working · 2026-12-09](#d-2779--a-landing-never-stops-a-lane-the-lane-moves-to-a-fresh-worktree-and-keeps-working--2026-12-09)
+- [D-2780 · Next's press gives Next the next step's words and its step, so a press before the answer goes where it says · 2026-12-09](#d-2780--nexts-press-gives-next-the-next-steps-words-and-its-step-so-a-press-before-the-answer-goes-where-it-says--2026-12-09)
+- [D-2781 · The room a pick keeps: a swap down and one up on rows of their own, one mixin, its words once on the lists, bounded by every part and every form · 2026-12-09](#d-2781--the-room-a-pick-keeps-a-swap-down-and-one-up-on-rows-of-their-own-one-mixin-its-words-once-on-the-lists-bounded-by-every-part-and-every-form--2026-12-09)
+- [D-2782 · The estimate's height is read once a view is drawn, not at the press · 2026-12-09](#d-2782--the-estimates-height-is-read-once-a-view-is-drawn-not-at-the-press--2026-12-09)
+- [D-2783 · What the presses share has one home each: hush, photoBoxes, estimateOf and StepName · 2026-12-09](#d-2783--what-the-presses-share-has-one-home-each-hush-photoboxes-estimateof-and-stepname--2026-12-09)
+- [D-2805 · The graphics' name key's Site Health test is added through DirectTests, and only while the shop offers or keeps a graphic · 2026-12-09](#d-2805--the-graphics-name-keys-site-health-test-is-added-through-directtests-and-only-while-the-shop-offers-or-keeps-a-graphic--2026-12-09)
+- [D-2806 · The purge reads a graphic's orders through HoldingOrders, and its own copy goes · 2026-12-09](#d-2806--the-purge-reads-a-graphics-orders-through-holdingorders-and-its-own-copy-goes--2026-12-09)
 
 ## The decisions
 
@@ -18832,7 +18884,7 @@ The body is read in a few loops, not a call a sample (D-2013). The fixed sample 
 
 **Context.** WooCommerce starts no session for a REST request.
 
-**Decision.** A signed-in shopper owns a graphic by user ID. A visitor owns it by a token kept in WooCommerce's session under `cbuild_graphic_owner`, made at their first upload; the route starts the session and sets WooCommerce's cookie (`WC()->initialize_session()`, `set_customer_session_cookie( true )`). Only the token's SHA-256 is stored with the graphic. A visitor with no session cannot upload (`cbuild_graphic_no_session`). A visitor's graphics are not carried into an account on sign-in in A1.
+**Decision.** A signed-in shopper owns a graphic by user ID. A visitor owns it by a token kept in WooCommerce's session under `cbuild_graphic_owner`, made at their first upload; the route starts the session and sets WooCommerce's cookie (`WC()->initialize_session()`, `set_customer_session_cookie( true )`). Only the token's SHA-256 is stored with the graphic. A visitor with no session cannot upload (`cbuild_graphic_no_session`). A visitor's graphics are not carried into an account on sign-in in A1. **Amended 9 Dec 2026 by D-2739:** from 1.10.0 they are, as WooCommerce moves the guest's session to the account.
 
 **Status:** Accepted.
 
@@ -22129,6 +22181,10 @@ Zach chose on 9 December 2026 (AskUserQuestion): "Scale by runner (Recommended)"
 
 **Decision.** While no deck takes a graphic and no graphic is stored, those settings cards stay folded with one line saying no deck takes a shopper's graphic yet, and Site Health leaves out the graphics checks. Everything returns once a deck is ticked or a graphic exists. The settings are still saved and still reachable. This is progressive disclosure: show a feature's settings and checks when the shop uses it, as WooCommerce does with settings that depend on another feature. Built in M20's Cowork lane beside #297, which touches the same card and Site Health.
 
+**As built.** `Port\GraphicsUsed::inUse()` (`Adapter\WooGraphicsUsed`): a stored graphic, read as the first of `GraphicStore::page()` through the graphics' one query (`GraphicPosts`), or a product in any status but the trash and an auto-draft whose `_cbuild_takes_graphic` is `yes`, one row through WooCommerce's product query. It is asked only on the settings screen (`SettingsPage::withUsed()`, once a request) and when Site Health gathers its tests, never on a shopper's page, so nothing is cached between requests and a deck ticked shows the settings on the next load. Site Health leaves out `cbuild_graphic_space`, `cbuild_graphic_editor` and `cbuild_graphic_count` (`SiteHealth::withUsed()`, around the lazily built tests, so `GraphicHealth` is untouched) and `cbuild_graphic_memory` (`GraphicMemoryHealth::withUsed()`); the Info tab's free space line stays, as information. In the admin kit the Shoppers' own graphics and printing cards are shut as before, and their summaries say "No deck takes a shopper's own graphic yet. Tick Takes your own graphic in a blank deck's Part specs to offer one." The page with no script has no shut cards, each card being a WooCommerce settings section whose fields are table rows, so there the same line takes the place of the two cards' descriptions and the fields stay below it.
+
+**Tests.** `GraphicsUsedTest` (the answer from a ticked deck, a draft, the trash and a stored graphic; Site Health and the page with no script before and after) and the unit `GraphicsUnusedTest` and `GraphicMemoryHealthTest::test_a_shop_that_offers_no_graphic_is_not_told_of_its_memory`. Red without the code: `NoGraphicDeckWords` not found at GraphicsUnusedTest.php:28, `GraphicsUsed` not found for `GraphicMemoryHealthTest`. Breaks: the ticked deck not read, red at GraphicsUsedTest.php:92; the stored graphic not read, red at :96 ("a graphic stored, with no deck ticked"); Site Health's gate always on, red at :102; the cards' description kept, red at :104; the memory test's gate removed, red at GraphicMemoryHealthTest.php:71; the summary kept, red at GraphicsUnusedTest.php:31. `SiteHealthTest`'s graphics tests tick a deck first.
+
 **Status:** Accepted.
 
 ### D-2771 · A custom deck sold alone is a kit, walked and fixed in M20 · 2026-12-09
@@ -22641,6 +22697,44 @@ Each moved class has every public method of the copy, static as it was, with the
 
 **Status:** Accepted. #273 closes with it; #278's trace half closes with it, its shift half is #228's.
 
+### D-2615 · Next's press says the next step's Next at once, from the view's `next.ahead` · 2026-12-09
+
+**Context.** #228, as D-2614's test now names it: with the state route's answers a second late, past the 500 ms CLS leaves out (D-406), Next's answer renamed Next ("Next: Trucks" to "Next: Wheels"). The bar's actions grew 6 px wider on desktop and phone, and on a phone a name that takes two lines where the last took one moved Next's words.
+
+**Decision.** The view gives each step's Next `ahead`, what the next step's own Next will say, empty where Next goes to the review and at the review (`step.next.ahead`, `bar.next.ahead`). Next's press shows it at once (`renaming()` in `press-onward.ts`), inside the 500 ms the press's own input leaves out, as the press already shows the next step's Back and hides the width line (D-406, D-512); a limit puts the words back (`holdUndo`). web.dev's Optimize CLS: content that changes after an input should change within the 500 ms it leaves out, or have its space set aside ("reserving the space for them in the initial layout", <https://web.dev/articles/optimize-cls>).
+
+**Tried and left out.** A Next button holding the room of every Next the kit can say, unseen in one grid cell: with `ahead` it held nothing the motion test could show (its break passed on both projects), so it went, and with it the class that listed the labels.
+
+**Tests.** Red: the motion test (builder.spec.ts:6424), answers held a second, on e29ffe9b: "step's layout shift: 0.0001 … div.cbuild-bar__actions 1050,623,202,48 to 1044,623,208,48" (builder.spec.ts:6641), desktop and phone. Green on chromium-desktop and chromium-phone. Break, `renaming()` giving nothing: "step's layout shift: 0.0001 … div.cbuild-bar__actions 1050,623,202,48 to 1044,623,208,48" on desktop, 0.0002 on a phone, and No risers' "div.cbuild-bar__actions 166,528,216,44 to 160,512,222,60" on a phone. The unit tests hold `ahead` on each step, the last and the review (`HeldAnswerViewTest`); the store test holds the rename at the press and its undo at a limit.
+
+**Status:** Accepted. #228's first shift.
+
+### D-2616 · A step's cards keep the room of its longest change and smart swap from a pick's press to the next · 2026-12-09
+
+**Context.** #228: at a pick the store keeps one line, empty, for the change under each price and one control's height for the picked card's swaps (D-356, D-2213). The answer's words were longer: "+$2.00 over your pick" took two lines in a desktop card, and a swap took two lines where one was kept, so a warned card grew and shrank 15 px a second after the press ("li.cbuild-card.cbuild-card--warn 799,619,221,98 to 799,634,221,83").
+
+**Decision.** The view gives each step `room`: the change up and down at the step's dearest price, and a swap down and up naming its longest name at that price (`StepRoom`). No change is more than the dearest part, and a swap names one of the step's parts, so these bound what an answer can bring. From the press to the next press each card but a deck's compact one keeps the change's room, and the picked card's swaps line is as tall as the longest swap, both unseen: the change as two floats as wide as its line, the swaps as a grid cell under the links. No risers keeps no change room, as its answer says none. web.dev: "For content that may not have a fixed height … choose the most likely size", and "Removing the space set aside for elements can cause just as much CLS as inserting content", so the room goes only at the next press, whose own input window leaves its shift out (<https://web.dev/articles/optimize-cls>).
+
+**The estimate.** The bar's estimate keeps the height it had at the press until the next press: the last part's answer changed it, and a phone's bar moved its actions and the parts line ("grip's layout shift: 0.0008 … div.cbuild-bar__actions 179,803,203,37 to 179,785,203,44").
+
+**Tried and left out.** The swaps line kept through an answer that brings swaps: its break did not fail the motion test, so it went. D-2781 brings it back, as a card offered two swaps needs both rows through the answer.
+
+**Left out, after the lane audit (D-2778, D-2781).** The room's price is the step's dearest part, listed or hidden, on the page or past it; its name is the listed cards' longest alone, as a name past the page would load every product the step holds, so a swap naming an unlisted part with a longer name than any listed may still take more room than kept. Every form is in the room: a change up, the same price and Included in one, a change down, a swap for less, and a step up for more, for less and at the same price. Longest is counted in characters (`mb_strlen`): the amounts are in tabular figures, so for them it is the widest, but in a proportional face a name's characters only near its width, and the server measures no width.
+
+**Tests.** Red as D-2614 names it (wheels and swapped, 0.0005), and on chromium-phone the grip line above, 0.0008, on e29ffe9b. Green on both projects, twice over (`--repeat-each 2`). Breaks: no estimate hold (`reserve` setting no height), on chromium-phone in each of four runs (`--repeat-each 4`), "grip's layout shift: 0.0008 … div.cbuild-bar__actions 179,803,203,37 to 179,785,203,44": the shift does not come in every run, so the break is counted over four; no change room (`changed = false` in `reserve`), "swapped's layout shift: 0.0002 … span.cbuild-card__fit.cbuild-card__fit--fits 900,540,109,20 to 900,560,109,20"; no swaps room (the template's `data-down`/`data-up` left out, re-run alone), "wheels's layout shift: 0.0002 … li.cbuild-card.cbuild-card--warn 799,638,221,78 to 799,654,221,63" and "swapped's layout shift: 0.0002 … li.cbuild-card.cbuild-card--warn 799,658,221,57 to 799,673,221,41" on chromium-desktop. `HeldAnswerViewTest` holds the room's words; `held-room.test.ts` holds where it is kept and given back. Infection: `StepRoom`'s -1 and 1 to `SwapWords::swap()` are equivalent as -2, -0 and 2, since a swap down's words take no change and a swap up's only its sign; `infection.json5` leaves those lines out of the integer mutators, keeping 1 as 0, which says "same price" and is killed.
+
+**Status:** Accepted.
+
+### D-2617 · No risers' press shows what its answer will: the risers off the stage, and where it moves on, the count line gone and Next renamed · 2026-12-09
+
+**Context.** #228: No risers' answer, a second late, took the risers off the picture, moved the side labels after them, and where the wheels need no riser moved the builder on to the next step, whose count line and cards moved under the heading: 0.0055 on desktop, 0.0527 on a phone.
+
+**Decision.** The view says whether leaving the slot moves the builder on (`step.leave.onward`, by the rule that shows the risers step, now its own class `Service\RiserNeed`, as `Builder` shipped in 1.9.0, D-1351). No risers' press (`press-leave.ts`) takes the risers off the stage and closes the other photos over them in the next frame, and where it moves on empties the count line and gives Next the next step's words (D-2615), each put back by a limit. The press contract holds the foretelling to the server's answer: its 'no risers' answer is now asked as the step's form asks it, with `_on`, which the fixture had left out, so it read as a link asking for the risers step and stayed on it.
+
+**Tests.** Red as D-2614 names it ("removed's layout shift: 0.0055 … p.cbuild-step__more 799,147,451,30 to 799,191,451,30"). Green on both projects. Break, the press without `leave()`: "removed's layout shift: 0.0043 … p.cbuild-step__more 799,147,451,30 to 799,191,451,30" on desktop and 0.0475 on a phone. `press-leave.test.ts` holds each part and its undo; the press contract with renaming broken: "expected { next: 'Next: Bearings', … } to deeply equal { next: 'Next: Hardware', … }".
+
+**Status:** Accepted. #228 closes with D-2615 to D-2617, and #278's shift half with it.
+
 ### D-2640 · The import's progress refuses an answer that was sent on elsewhere, so a lapsed session's login page is asked again, not reloaded onto · 2026-12-09
 
 **Context.** ALL-F-1's rest, open after 1.9.0 (D-2426, `docs/AUDIT-1.9.0.md`, Open after the tag). D-2422 refuses an answer whose `ok` is false. A session that lapses during an import is sent on by `auth_redirect()` to `wp-login.php?reauth=1` with a 302 (`wp-includes/pluggable.php:1345-1348`, WordPress 7.1.5), and `fetch()` follows it to the login page, which answers 200. That page has no bar, so the screen read the run as finished and reloaded onto the login page mid-import. D-2426 called that sound; M20's plan (item 8) asks that it no longer happen.
@@ -22947,6 +23041,25 @@ Nothing shipped names print files the old way: 1.9.0 made none.
 
 **Status:** Accepted.
 
+### D-2700 · New uploads are stored under a name keyed by the site's secret, and older files keep their token's name until they expire (amends D-2102) · 2026-12-09
+
+**Context.** A4's audit, Routes F7. D-2102 leans on unguessable names where the server reads none of the folder's rules, as nginx: a file there is reachable by its name, which was its graphic's token. The token is in the graphic's address (`cbuild/v1/graphics/<token>`), in the shopper's browser, on the order line and in any log of those addresses, so anyone who sees it can fetch the file past every check the route makes. Zach approved names by an HMAC of the token under a server-only secret ("Yes, in 1.10.0 (Recommended)"), with a migration renaming every file. On 9 December he replaced the rename: new uploads only.
+
+**Decision.**
+
+- From 1.10.0 a graphic's files are written under its stem: the first 32 hexadecimal digits of the HMAC-SHA256 of its token under the site's key (`Domain\Graphic\GraphicStem`), with the ending kept, so the original, its display copy and each line's print file are `<stem>.png`, `<stem>-view.webp` and `<stem>.print.<item>.png`. The stem has a token's shape, so every pattern on stored names holds.
+- The key is the option `cbuild_graphic_name_key` (`Support\GraphicNameKey`): 32 random bytes as 64 hexadecimal digits, autoloaded, as every read of a graphic's file needs it. It is stored, not taken from `wp_salt()`: a salt is changed by security plugins and after a breach, and a change would leave every file under a name nothing finds. It is made once by the migration `graphic_name_key_1` (`MigrationRegistry::VERSION` 13), which runs on the update and on activation under the migrations' lock, so two requests never make two keys; run again it keeps the key, and a value that is no key, which named nothing, is replaced. Uninstall deletes it (`Options::names()`). Where there is no key the folder writes by the token, as 1.9.0 did.
+- No file is renamed (Zach, 9 Dec). A file written before 1.10.0 keeps its token's name: `GraphicFolder` maps names at the storage boundary alone, so callers still name files by token, and every read (found, size, send, the print download, the export) looks under the stem first and then the token; `delete()` deletes both; `prints()` lists both, named by the token. A file already there is written in place under its name. Every 1.9.0 graphic is unordered, so it is gone within the shop's unordered days.
+- The day's sweep (`GraphicLeftovers::sweep()`) keeps a file whose 32-digit prefix is a record's token, as before, or a record's stem. A stem can't be turned back into its token, so `Service\GraphicStemsFound` reads the records' tokens (`Port\GraphicRecordNames`, `GraphicPosts::names()`), unreadable records' included, a page of 500 at a time, and makes each stem (`Port\GraphicStems`) until every name is found or the records end. Each page starts at the last page's date and leaves out that date's posts already read, so a record deleted meanwhile moves no other past a page's start, as an offset would. Where the records or the folder can't answer, as 1.9.0's in the request that updates, or the site has no key, every name is kept. The ports are new: `GraphicStore` and `GraphicFiles`, which 1.9.0 shipped, gain no member (D-1351).
+- The network's must-use file deletes a graphic's files by its token and by its stem under the key of the site its post is on.
+- A rollback to 1.9.0 reads files by token alone, so it answers a graphic uploaded on 1.10.0 as gone, as it answers any graphic whose file is missing; its own uploads are found by 1.10.0 again. **Corrected (A4's lane audit, F1, D-2708):** it does not keep them. 1.9.0's day's sweep deletes every file whose prefix is no record's token once past the retention, so it deletes every keyed file, ordered graphics' and their print files included. That is an exception to the rollback rule, documented by Zach's call: "Before rolling back to 1.9.0, download or print every ordered graphic: 1.9.0 deletes their files once they pass the retention."
+
+This amends D-2102: on nginx a file is found only by its stored name, which is made with the site's secret and never published; the token names no file. It replaces the rename Zach approved first.
+
+**Tests.** `GraphicNamesTest` (the key made once and kept, made where missing or not a key, autoloaded, deleted on uninstall; an upload stored under its keyed name with no file carrying its token, found and served by its token; a file by its token found, served, written in place and deleted; a keyed print file of an older graphic and an old one both listed by the token and removed with it; an older graphic expiring on the retention with its file; the sweep keeping a file a record holds and deleting one no record holds, by each name; the must-use file deleting by both names in the multisite leg), `GraphicStemTest`, `GraphicStemsFoundTest` and the stem cases of `GraphicLeftoversTest` (matching, stopping once every name is found, no read where every name is a token, every name kept with no key or a port that can't answer), `MigrationRegistryTest`, `ActivationTest`, `MigrationTest`, `ContainerTest`, `NetworkFileTest`. The tests that look at the disk find a file under its stored name (`Tests\Support\StoredGraphics`). Not covered here: the update from 1.9.0 with a graphic on disk, which `npm run upgrade` holds.
+
+**Status:** Accepted.
+
 ### D-2720 · The landing's last step removes each lane's worktree once its work is on the pushed milestone branch · 2026-12-09
 
 **Context.** On 9 December the lead removed 27 stale worktrees (about 55 GB), 68 Docker volumes, 88 merged branches and a 44 GB build cache, all built up over milestones 16 to 20. `tools/worktree-done.sh` had existed since 1 December (D-1047), but nothing in the landing ran it, and the landing itself was written down nowhere in one place: `land-i18n.sh`, `focused.sh --landing` and the push lived in separate headers and briefs. Zach approved making the cleanup automatic on 9 December 2026.
@@ -23013,7 +23126,7 @@ Nothing shipped names print files the old way: 1.9.0 made none.
 
 **Context.** Cowork's 1.9.0 review, F1: a site with no editor that saves a type told the shopper "This shop can't take graphics right now. Try again later." (`cbuild_graphic_unavailable`, D-2277), which trying again never changes, and nothing told the shop but the log.
 
-**Decision.** The refusal has a code of its own, `cbuild_graphic_no_editor` (`EditorRefused`, a 1.10.0 class, as `SpaceRefused` is, since a 1.9.0 enum gains no case another class reaches, D-1351): "This shop can't save uploaded images, so it can't take your own graphic. Choose another deck, or contact the shop." The route answers 503 with no `Retry-After`; the plain form comes back with the code and the editor says the same. `cbuild_graphic_unavailable` stays for a folder or a record that fails, which may pass. Site Health has a direct test, `cbuild_graphic_editor` (`GraphicHealth`, hooked by `SiteHealth::withGraphics()` and built only when Site Health asks for its tests, as `SpaceHealth` is, so the boot ceiling of D-2498 holds): good where each type a shopper may upload is saved, critical where one isn't, naming the types and saying what to ask the host for. It is always shown, as `cbuild_graphic_space` is: a site with no editor can't save the media library's images either, so it is worth the shop's attention whether a kit offers graphics or not. The kit's Build tab says the same under Your own graphic, in the form with no script (the switch's note) and in the admin kit (a read-only line, "Image editor", in the Layout card; `EditorLine`), through `BuildTab::withImages()` (D-208). `UnsavedTypes` gives both the types no editor saves.
+**Decision.** The refusal has a code of its own, `cbuild_graphic_no_editor` (`EditorRefused`, a 1.10.0 class, as `SpaceRefused` is, since a 1.9.0 enum gains no case another class reaches, D-1351): "This shop can't save uploaded images, so it can't take your own graphic. Choose another deck, or contact the shop." The route answers 503 with no `Retry-After`; the plain form comes back with the code and the editor says the same. `cbuild_graphic_unavailable` stays for a folder or a record that fails, which may pass. Site Health has a direct test, `cbuild_graphic_editor` (`GraphicHealth`, hooked by `SiteHealth::withGraphics()` and built only when Site Health asks for its tests, as `SpaceHealth` is, so the boot ceiling of D-2498 holds): good where each type a shopper may upload is saved, critical where one isn't, naming the types and saying what to ask the host for. It was first always shown, as `cbuild_graphic_space` was; from D-2770 both are left out while no deck takes a shopper's graphic and none is stored. The kit's Build tab says the same under Your own graphic, in the form with no script (the switch's note) and in the admin kit (a read-only line, "Image editor", in the Layout card; `EditorLine`), through `BuildTab::withImages()` (D-208). `UnsavedTypes` gives both the types no editor saves.
 
 **Tests.** `GraphicUploadsTest::test_a_site_with_no_image_editor_for_the_type_is_refused_before_it_is_decoded`, `GraphicRouteTest::test_a_site_with_no_image_editor_leaves_no_file_and_no_record_and_says_it_is_the_shops`, `GraphicEditorTest::test_a_plain_upload_no_editor_can_save_comes_back_saying_the_shop_cant_take_it`, `BuilderShelfTest`'s refusals, `GraphicHealthTest`, `EditorWordsTest` and `LayoutTest::test_where_no_editor_saves_a_type_the_card_says_so_under_your_own_graphic`.
 
@@ -23028,6 +23141,18 @@ Nothing shipped names print files the old way: 1.9.0 made none.
 **Tests.** `tools/apt-mirror-selftest.sh`, in `composer gates`, adds a layout each: no `ubuntu.sources` beside a regional `apt-mirrors.txt` (the 20261207 EC2 case), an empty one, every stanza `Enabled: no` (kept as `.orig`), a `mirror+file:` list missing and one empty, the security archive alone, and arm64, each written as Ubuntu's file in full; a working one-line list and the image's working `mirror+file:` layout left byte for byte; a second run writing nothing; no release named failing with nothing written. Red, before the fix: "FAILED: with no ubuntu.sources, as image 20261207 on EC2, it writes one for the release (#306)" with every writing case. Green, and in an `ubuntu:26.04` container on real apt: the stock layout left as it is; with `ubuntu.sources` removed `apt-cache policy fonts-unifont` had no candidate, and after the script `apt-get update` read archive.ubuntu.com and security.ubuntu.com and found 1:16.0.04-1build1; on arm64 it read ports.ubuntu.com and found the same. Break, `names_ubuntu` taking any URI at all: "FAILED: with no ubuntu.sources, as image 20261207 on EC2, it writes one for the release (#306)" and the other eight writing cases.
 
 **Status:** Accepted.
+
+### D-2732 · A full site of shoppers' graphics is told to the shop in the log, in Site Health before and at the limit, and on the settings card (#297) · 2026-12-09
+
+Cowork's 1.9.0 review, #297: once the site kept as many graphics no order holds as Graphics the site keeps (`graphic_site_count`) allows, every upload that replaced none was refused, and only the shopper learned of it. Zach, through Cowork, asked for three things, each built here:
+
+1. **The log.** Each refusal at the limit, in both places it is made (before the file is decoded, and where uploads sent together pass the count, SEC-4, D-2298), writes `graphic_site_full` at error level, once an hour, with the count and the limit and nothing about the shopper (`docs/PRIVACY.md`).
+
+2. **Site Health, before and at the limit.** A direct test, `cbuild_graphic_count`, reads the count against the limit (`SiteCount`, through `GraphicCount`): good below four fifths, recommended from four fifths, critical at the limit. Four fifths, 80 %, is where AWS Trusted Advisor's service limit checks turn yellow, red at 100 % (<https://docs.aws.amazon.com/awssupport/latest/user/service-limits.html>), and the threshold Google Cloud's quota guides set their alerts at (<https://docs.cloud.google.com/docs/quotas/implement-common-use-cases>, <https://cloud.google.com/blog/products/gcp/google-cloud-introduces-quota-monitoring-solution>). As a share it scales with the limit: two graphics left at the least, 10, and 40 at the default, 200, which at the default hourly cap is time to act. The test is built when Site Health runs, as the editor's is (D-2731, D-2498).
+
+3. **The settings card.** Under Graphics the site keeps, a line says how many the site keeps now against the limit, in Site Health's own words (`CountWords::kept()`, `_n()` on the count, numbers through `number_format_i18n()`): "The site keeps 12 graphics no order holds, of the 200 it allows." On the page with no script it is a description under the field, named in the field's `aria-describedby` so it is read with it; in the admin kit it is a read-only field, Kept now, after Graphics the site keeps in the graphics' card. The count is read once a request, on the settings screen alone (`SettingsPage::withCount()`, D-208); a page built without it, by 1.9.0's container during an update, says nothing.
+
+**Tests.** `SiteKeptTest` (the rows and the admin kit's form) and `SettingsPageTest::test_graphics_the_site_keeps_says_how_many_the_site_keeps_now_read_with_the_field`. Red without the code at SiteKeptTest.php:32 and :43 and SettingsPageTest.php:556. Breaks: the row's line left empty, red at SiteKeptTest.php:32; the line dropped from `aria-describedby`, red at SettingsPageTest.php:557.
 
 ### D-2776 · A PreToolUse hook refuses a loop that waits on pgrep -f · 2026-12-09
 
@@ -23059,10 +23184,701 @@ Nothing shipped names print files the old way: 1.9.0 made none.
 
 **Status:** Accepted.
 
+### D-2701 · Approve for print is a light request; the proof test waits for the order screen the click loads, not for 5 seconds (#311) · 2026-12-09
+
+**Context.** CI run 48388223407 (1e1eaccf), webkit-phone: `proof.spec.ts:178` found no `#cbuild-graphic-said` within the assertion's 5 s while the page after the approval was still loading; its screenshot shows the notice. Zach's rule: no raised timeout, no retry; move work that belongs in the queue, or record the timings and wait for the navigation.
+
+**Decision.**
+
+- What runs inside the approval's POST (`GraphicReviewActions::decide()`): the nonce and capability checks, the line's review read and written (`WooGraphicReviews::decide()`, one `WC_Order_Item::save()`), one order note, `cbuild_graphic_approved`, and the print file queued (`GraphicApproval::approve()`, `enqueueDistinct`), never made. The order itself is not saved; the note is a comment. The shopper's email goes through WooCommerce's mailer on `cbuild_graphic_approved_notification`, in the request unless the shop defers WooCommerce's transactional emails (`woocommerce_defer_transactional_emails`), as every WooCommerce email does; the plugin keeps that choice the shop's.
+- Timed on lane 2, three runs each on chromium-desktop and webkit-phone: the POST answered its 302 in 129 to 207 ms (one 1,219 ms outlier on WebKit), the order screen's first byte came 106 to 159 ms after its request, and the notice was on screen 605 to 855 ms after the click (1,773 ms for the outlier). Nothing in the request belongs in the queue.
+- So the slow part on CI was the order screen loading after its first byte, on a shard that ran build-tab.spec for 8.4 minutes. The test now clicks inside `Promise.all` with `page.waitForURL( /cbuild_graphic_said=approve/, { waitUntil: 'load' } )`, as `build-tab.spec.ts` and `admin-kit.spec.ts` do, and asserts the notice once that page has loaded. No timeout is raised and nothing is retried: the wait is bounded by the test's own 60 s.
+
+**Tests.** `proof.spec.ts` › the approval on the order. Red: with the order screen held 6 s after its first bytes (a temporary `flush()` and `sleep( 6 )` in `GraphicReviewBox::render()` when the notice is asked for), the old test failed at `proof.spec.ts:178`, `expect(locator).toContainText(expected) failed ... element(s) not found ... waiting for locator('#cbuild-graphic-said')`; the new one passed under the same delay, and passes without it on chromium-desktop, webkit-phone and fr-ca. A delay before the first byte, in `decide()` or the box's `add()`, never failed the old test: the click waits for the navigation to commit.
+
+**The rerun's cause (#311, 9 Dec).** CI's rerun of the same shard at 1e1eaccf failed the same way at `:178` (14.8 s; that commit predates this decision's change), after passing on webkit-phone in every run since 7 Dec. So the order screen was timed at 7378d83b and at 1e1eaccf on lane 2, with a temporary must-use plugin that logged each request's `timer_float()` and `$wpdb->num_queries` at `shutdown` and a backtrace on every `wp_image_editors` filter (each `_wp_image_editor_choose()`, so each probe of #294's or anyone's).
+
+- The order screen alone, five warm loads each: 82 to 123 ms at 7378d83b and 86 to 99 ms at 1e1eaccf (a first round under load ran 170 to 190 ms at 1e1eaccf), 133 to 138 queries at both, and **no probe** at either.
+- `proof.spec.ts`' approval run three times on webkit-phone at each commit: the order screen 100 to 280 ms, the approval's POST 87 to 271 ms (119 queries), and the screen after it 100 to 203 ms (138 queries), at both commits, with no probe in any of them.
+- The only probes are in the print file's job (`PrintFileHooks::make()` → `WpPrintImages::make()` and `room()` → `ChosenEditor::of()`, two a job), which Action Scheduler's async runner (`as_async_request_queue_runner`, started on an admin request's `shutdown`) runs in a request of its own beside the screens: 6.1 to 7.5 s a job at 1e1eaccf, and 13.7 s for two jobs at 7378d83b, an Imagick render at print resolution. The range's changes to `GraphicEditorList::kept()`, `WpGdRoom` and `WpPrintImages` resolve to the same core editors as before, so the job is no heavier.
+- So #294 put no probe on the order screen, and nothing in 7378d83b..1e1eaccf slowed it. What can hold the page after the approval on a two-core runner is that job's render beside it, which runs at both commits. Its timing against the click varies from run to run, so a 5 s wait on the navigation was a coin toss on a loaded shard. This decision's wait for the loaded page is the fix, and no probe guard is added, since none was found to guard.
+
+**Status:** Accepted.
+
+### D-2702 · The deck's edges in the safe area warning are translated in that sentence's context · 2026-12-09
+
+**Context.** A4's audit, F14. `ArtWords::safe()` joins "Part of your graphic is outside the safe area at %s" with "the nose", "the tail", "the left rail" or "the right rail", each a bare `__()` with no context or translator comment. French for Canada needs the preposition with the edge ("au nez"), which fits this sentence alone, and a bare msgid would carry it to any other use of "the nose".
+
+**Decision.** Each edge is `_x()` with the context `an edge of the deck, after "outside the safe area at"` and a translator comment naming the sentence it completes, so a language may word it for that sentence and nowhere else. The French entries keep their words under the context. The sentence itself, with its `%s`, is unchanged.
+
+**Tests.** `ArtWordsTest::test_each_edge_is_translated_in_the_safe_area_sentences_context_alone`: with "the nose" translated plainly as "le nez" and in the context as "au nez", the warning says "au nez and au rail gauche". Red before the change at `ArtWordsTest.php:49`, which said "le nez and the left rail".
+
+**Status:** Accepted.
+
+### D-2703 · The stem's algorithm, its length, the key's pattern and a token's length are each named once · 2026-12-09
+
+**Context.** A4's lane audit, F6 and F8: the network's must-use file repeated the key's pattern and the HMAC-and-truncate of `GraphicStem::of()`, `GraphicFolder::prints()` turned `GraphicStem::name()` back by hand, and a bare 32 stood for a token's length four times. A change to one copy would leave the must-use file deleting the wrong names.
+
+**Decision.** `GraphicToken`'s private `LENGTH` (32; private, since 1.9.0 shipped the class, D-1612), `GraphicStem::ALGO` ('sha256') and `GraphicStem::DIGITS` (a token's length, written out: a release reaches no new constant on a class the previous one shipped, D-1351, and 1.9.0 shipped `GraphicToken`; `GraphicStemTest` holds it to a token's length) and `GraphicNameKey::PATTERN` (untyped, since uninstall.php loads it below the floor, gate 39) are the one source; `GraphicToken::ROUTE`, `GraphicStem::of()`, `GraphicNameKey::current()` and the must-use file's generated code are built from them. `GraphicStem::named()` turns a stored name back into its token's, and `prints()` uses it.
+
+**Amended the same day.** `GraphicStem` has typed constants, so uninstall.php can't load it below the floor (gate 39), and `UninstallTest` refused the must-use file's reach into it. The file reads `GraphicNameKey::ALGO` and `::DIGITS`, untyped Support mirrors, which `NetworkFileTest` holds to `GraphicStem`'s, as `GraphicKeys::TOKEN` is held to `GraphicToken::ROUTE` (D-2272). uninstall.php also loads `OptionCache`, which D-2704's `made()` calls.
+
+**Tests.** `NetworkFileTest::test_the_file_names_a_graphic_by_the_stem_the_plugin_stores_it_under` (the must-use code carries the constants), `GraphicStemTest`'s constant and `named()` cases. The fixture `network-file.php.txt` is unchanged byte for byte, so no network's file is rewritten.
+
+**Status:** Accepted.
+
+### D-2704 · The graphics' name key is made on first need, and read back from the table · 2026-12-09
+
+**Context.** A4's lane audit, F3: only the update's migration made `cbuild_graphic_name_key`. Where the option was later deleted, by a tidy-up plugin or a restore that left it out, `GraphicFolder::stored()` fell back to token names without a word, so new uploads were stored by the token the key exists to hide. `GraphicNamesTest` tested the missing key by calling the migration by hand, a path no live site takes.
+
+**Decision.**
+
+- `GraphicNameKey::made()` replaces `ensure()`. It returns the key, making one where there is none, or where the option holds a value that is no key.
+- The migration calls it. So does `GraphicFolder::path()` for any file not already there, which covers every upload, display copy and print file. Reads and deletes still use `current()`, so they never write.
+- **Races.** Core's `add_option()` writes `INSERT ... ON DUPLICATE KEY UPDATE` (wp-includes/option.php:1140 in WordPress 7.2), so two requests that both find no key in the same instant both write, and the second wins.
+  - `made()` reads the key back from the table, past the cache (`alloptions` dropped and `OptionCache::forget()`). A request whose write was overwritten before that read names its files by the winner's key.
+  - What is left is a request whose read-back lands before the other's write. Closing that would take SQL on core's options table outside a repository, through a port that 1.9.0's container can't build. That window is microseconds, and only right after the option is lost. So `made()` stays in `Support`.
+- **Amended by D-2719.** The comment in `made()` said each request names its files by the key the table holds. That holds only for a request whose write was overwritten before its read-back, as above. A request whose read-back lands first stores its file under the losing key; from D-2719 its record keeps that file's stem, so the file is still found, served and deleted. Closing the window is not needed.
+- Reporting a missing or changed key, in Site Health and the hourly log, is D-2705's: the folder's fingerprint is what tells files named by an earlier key.
+
+**Tests.** `GraphicNamesTest::test_a_key_that_is_missing_or_not_a_key_is_made_by_the_first_upload_and_one_that_is_kept`, through `GraphicUploads::upload()`, the path a live site takes. `test_a_key_another_request_stored_in_the_same_instant_is_the_one_files_are_named_by` overwrites the row from `add_option_cbuild_graphic_name_key`, as a racing request's upsert would. Red at 0d5b66ba: "made on first need / Failed asserting that null is of type \"string\"" at GraphicNamesTest.php:94, and "Failed asserting that null is identical to 'c3c3…'" at :123. Break: without the cache drop, the race test went red at :123 alone.
+
+**Status:** Accepted.
+
+### D-2705 · The graphics' folder keeps its key's mark, and under another key the sweep deletes nothing and says why · 2026-12-09
+
+**Context.** A4's lane audit, F2: where the key changes, as with a database restored from another environment, the sweep (`GraphicLeftovers::sweep()`, GraphicLeftovers.php:85-88 at 515536de) matched no stem-named file to a record, and deleted every one past the retention, ordered graphics and their print files included. F3 asked for a missing or changed key to be reported in Site Health and the hourly log.
+
+**Decision.**
+
+- **The mark.** `GraphicFolder::path()` writes `name-key.txt` (`GraphicNameKey::MARK`) in the folder with the first file stored under a key: `GraphicStem::mark()`, the key's HMAC-SHA256 of the word `folder`. It says whether a key is the files' one, and names no file: 64 digits, not a stem's 32. `GraphicStems::keyHolds()` is true where there is no mark yet. It is false where the key is missing, is another key, or the mark can't be read.
+- **The sweep.** Where the key doesn't hold, a stem and a token look alike and none can be matched. So `sweep()` deletes nothing and reads no record. It logs once an hour through the existing logger (`graphic_name_key_changed`, error, no context), and every file stays until the key is put back. Records still expire, and their files go by name as before. The old key's files are not found by name, so they stay too.
+- **Site Health.** `Health\NameKeyHealth` is a class of its own, one job: `cbuild_graphic_name_key`, good where the key holds and critical where it doesn't, with "Put back the cbuild_graphic_name_key option from the backup these files came with." It is built only when Site Health asks for its tests, through `SiteHealth::withNameKey()` and the container's additions, as `SpaceHealth` is, so the boot ceiling of 56 (D-2498) holds. When the Cowork lane's `Health\DirectTests::add()` lands, its registration moves there in the merge (coordinator, 9 Dec). `GraphicHealth.php` is not touched.
+- **Not done here.** No way in wp-admin to accept a new key and drop the old files. A shop that lost the old key for good would have its sweep paused until someone deletes `name-key.txt`. That is an owner call, raised in the handback.
+- **Amended by D-2715.** The owner call is settled: Site Health's critical result offers "Use this site's key" (`manage_woocommerce`, with a nonce), which marks the folder with the site's key. That is safe because each graphic's files are now read and deleted by the stem its record keeps first, whichever key named them.
+
+**Tests.** `GraphicNamesTest::test_a_changed_key_keeps_every_file_the_sweep_cannot_match_and_says_so`: the real folder and sweep, an ordered graphic and an orphan past the retention, the key replaced. It checks both stay over two sweeps, one log line, Site Health critical, and critical again with the key deleted. With the key put back, good, and the orphan alone is swept. Also `GraphicLeftoversTest`'s two key cases, `NameKeyHealthTest`, `GraphicStemTest`'s mark case and `SiteHealthTest`'s list. Red at 714dafb5: `GraphicLeftoversTest.php:215`, "Failed asserting that 1 is identical to 0", and the integration case erred on the missing `GraphicStem::mark()`. Breaks, each red at GraphicNamesTest.php:239 with "Failed asserting that 2 is identical to 0" (both files deleted, the ordered one among them): the sweep's keep switched off, and `keyHolds()` always true.
+
+**Status:** Accepted.
+
+### D-2706 · Each graphic's record keeps its stem, and the sweep finds the records of stored names in one query · 2026-12-09
+
+**Context.** A4's lane audit, F4: `GraphicStemsFound` matched stem-named files to records by reading every record's token, 500 a page, and hashing each. So the day's sweep cost grew with every graphic the shop ever kept, though it only asked about the few files past the retention.
+
+**Decision.**
+
+- `PostGraphics::add()` keeps the stem in post meta `_cbuild_graphic_stem` (`GraphicNameKey::STEM`) as the record is made, the key made where it is missing (D-2704). The graphic's files are stored under that stem.
+- `GraphicRecordNames::stemmed( $stems )` replaces `tokens()`. `GraphicPosts::stemmed()` is one `WP_Query` on the meta key with `IN` and the meta cache primed, so two queries however many graphics there are. `GraphicPosts::names()`, the paged walk, is gone.
+- `GraphicStems` keeps `keyHolds()` alone. `GraphicFolder::stem()` is private, for `prints()`.
+- A record keeps the stem of the key it was made under. Under a changed key, D-2705 pauses the sweep, so a stem is never matched against another key's files.
+- 1.9.0's records carry no stem. Their files keep their tokens' names and are matched by token, as before (D-2700). A 1.9.0 graphic renamed when an order takes it gains its stem then (D-2707).
+- `_cbuild_graphic_stem` is the key's HMAC of the token: nothing about a person, and it goes with its post.
+
+**Tests.** `GraphicNamesTest::test_the_sweeps_queries_do_not_grow_with_the_graphics_kept`: a sweep that finds one held stem-named file and one orphan runs as many queries with 520 more graphics kept, and the record keeps its stem. Also `GraphicStemsFoundTest` (one ask each) and `GraphicLeftoversTest` (one ask a sweep). Red at the commit before: "Failed asserting that 3 is identical to 2" at GraphicNamesTest.php:273 (a second page of 500 records), with the meta assertion set aside; with it, the missing `GraphicNameKey::STEM` erred.
+
+**Status:** Accepted.
+
+### D-2707 · A graphic uploaded before 1.10.0 is renamed to its stem when an order takes it · 2026-12-09
+
+**Context.** A4's lane audit, F5: D-2700 left files uploaded before 1.10.0 under their tokens' names until the retention deletes them. The retention never takes an ordered graphic, so one ordered after the update kept its token's name for good (GraphicFolder.php:80). That is the name D-2700 exists to hide, on a server that reads no rules.
+
+**Decision.**
+
+- When an order takes a graphic, `GraphicOrderHooks::hold()` calls `Service\OrderedNames::taken()` after the hold. Through `GraphicStems::keyed()`, `GraphicFolder` renames each of the graphic's files still named by its token, its print files included, to the stem's name. `GraphicRecordNames::keep()` then writes the stem on the record (`_cbuild_graphic_stem`, D-2706), so the sweep matches it.
+- This is within Zach's "new uploads only" (9 Dec): a file is renamed on use, as it is taken. There is no migration and no batch over the folder.
+- Nothing is renamed where the site has no key, or where the key is not the folder's (D-2705). A file whose stem's name is already taken keeps its own. Taken again, nothing changes.
+- `OrderedNames` asks through ports typed to the new interfaces (D-1351). Where 1.9.0's record store or folder is loaded in the update's request, it does nothing.
+
+**Tests.** `GraphicNamesTest::test_a_graphic_uploaded_before_1_10_0_is_renamed_to_its_stem_when_an_order_takes_it`, through `GraphicOrderHooks::hold()` with an order whose line carries the graphic: the file and its print file are named by the stem and none by the token, the record keeps the stem, it is found, listed and served by its token, and a second hold changes nothing. `OrderedNamesTest` covers the key not the folder's and 1.9.0's ports. Red at 71705d9c: "no file keeps the token's name / Failed asserting that two arrays are identical" at GraphicNamesTest.php:324. Breaks, each red at :324: the hook not calling `taken()`, and `keyed()` renaming only `GraphicToken::files()` and not the print files.
+
+**Status:** Accepted.
+
+### D-2708 · Rolling back to 1.9.0 deletes ordered graphics' files past the retention: an exception to the rollback rule, documented (Zach, 9 Dec) · 2026-12-09
+
+**Context.** A4's lane audit, F1, which the coordinator confirmed against v1.9.0's `GraphicLeftovers::sweep()`. 1.9.0's day's sweep deletes every file in the graphics' folder past the shop's unordered days whose 32-digit prefix is no record's token. From 1.10.0 a graphic's files are named by its stem (D-2700), and a graphic uploaded earlier is renamed to its stem when ordered (D-2707). So after a rollback, 1.9.0 deletes every 1.10.0 file once it passes the retention: ordered graphics and their print files among them. D-2700 said a rollback answered such a graphic as gone and kept its record, which is true of reads but not of the sweep. The rule in docs/AUDIT.md, "rolling back one minor release leaves a working shop", does not hold for these files.
+
+**Decision.**
+
+- **Zach's call (9 Dec): document it.** No code in 1.10.0 shields the files from 1.9.0's sweep. 1.9.0 can't be changed, and a name 1.9.0 would keep is the token the key exists to hide.
+- The exception is written where the rule is (docs/AUDIT.md, Migrations and data), and in:
+  - readme.txt's upgrade notice for 1.10.0;
+  - the changelog's 1.10.0 entry (`changelog.d/m20-a4.md`);
+  - docs/PRIVACY.md's row for the graphics' files;
+  - docs/SECURITY.md's update-path note for v1.10.0.
+- The words, the same in each: "Before rolling back to 1.9.0, download or print every ordered graphic: 1.9.0 deletes their files once they pass the retention."
+- D-2700's rollback bullet is corrected in place, and points here.
+- `npm run upgrade` has no rollback check (tools/upgrade.sh updates forward only; `RollbackTest` covers kit documents), so there is no check to make assert this. The behaviour is 1.9.0's own code, which this release can't run in a test without installing 1.9.0 over 1.10.0's data.
+
+**Tests.** None: a documented exception. The docs carry the same sentence, and markdownlint and gates 36 to 38 read them.
+
+**Status:** Accepted.
+
+### D-2709 · An image editor's throw is said by its class, never its message, in a shopper's graphic's log line · 2026-12-09
+
+**Context.** A4's routes audit, F3. `EditorSave::to()` returned a throwable's message as the failure's code. `WpGraphicImages::encode()` logged that code as `why` and keyed its hourly line by it, so a message naming a path went to the shop's log, and each new message made a new line.
+
+**Decision.**
+
+- `EditorSave::to()` returns `threw_` and the short name of the class thrown as its code. What the throw said moves to a third slot.
+- A shopper's graphic is logged by the code alone: one line an hour, whatever the message (audit #6, D-2224).
+- `WpLayerRenditions` still logs what the throw said, as `error`, for the shop's own layer images. Cowork's 1.0.0 report asked for it (`imageavif()` names the missing support), it is no key, and the file is the shop's, not a shopper's.
+- `EditorSave` shipped in 1.9.0. 1.9.0's callers read the first two slots alone, so the third does them no harm in the update's request.
+
+**Tests.** `GraphicRouteTest::test_the_editors_failure_is_logged_by_its_code_alone`. GD's save throws `RuntimeException('/tmp/x-secret')`, then `('/tmp/x-secret-2')`, from `image_editor_output_format` while `EditorSave` holds the quality. The graphics' list keeps no editor but WordPress's own, so a test editor class can't be used. The result: one line, no `x-secret` in it or its key, and `why` is `threw_RuntimeException`. Red at 1e885442: "Failed asserting that actual size 2 matches expected size 1" at GraphicRouteTest.php:385. Break: the message as the code went red at :385. `LayerRenditionsTest::test_a_save_that_throws_is_logged_and_the_other_renditions_are_still_made` still holds `imageavif()`.
+
+**Status:** Accepted.
+
+### D-2710 · The graphics' folder refuses to write a name with a path in it · 2026-12-09
+
+**Context.** A4's routes audit, F4. `GraphicFolder::one()` already refused a name with a path in it for every read, but `path()`, which gives where a file is written, passed `../a.png` through to `<folder>/../a.png`. Every caller names files of its own making, but the folder is the boundary.
+
+**Decision.** `path()` answers null for a name that is not its own basename, and for `''`, `.` and `..`, which `basename()` leaves as they are. It refuses rather than stripping the path, so a caller that sent one writes nothing.
+
+**Tests.** New `GraphicFolderTest::test_a_name_with_a_path_in_it_is_no_file_of_the_folders`: `../a.png`, `../../wp-config.php`, `..`, `sub/a.png` and `/etc/passwd` are each null from `path()` and `found()`, and false from `send()`; a token's name is written. Red at 1e885442: "Failed asserting that '…/graphics/../a.png' is null" at GraphicFolderTest.php:24. Breaks: without the basename check, red at :24 on `../a.png`; without the dot names, red at :24 on `..`.
+
+**Status:** Accepted.
+
+### D-2711 · A graphic's read is held to its sandboxing Content-Security-Policy, at either size · 2026-12-09
+
+**Context.** A4's routes audit, F5. `GraphicRoute::read()` sends `Content-Security-Policy: default-src 'none'; sandbox` with a shopper's file, but no test held it, at full size or at `size=view`.
+
+**Decision.** No code change. The header is asserted beside the others in the owner and staff read test, and on the display copy's read with `nosniff`.
+
+**Tests.** `GraphicRouteTest::test_its_owner_and_staff_read_it_and_anyone_else_is_told_it_is_not_there`. The header was there, so there is no red before. Break: the header taken out went red at GraphicRouteTest.php:274, "Failed asserting that null is identical to 'default-src 'none'; sandbox'".
+
+**Status:** Accepted.
+
+### D-2712 · SECURITY.md's 1.10.0 walk names a test for each claim, and its stale lines are corrected · 2026-12-09
+
+**Context.** A4's item 1. The coordinator asked for a walk through SECURITY.md that names a test for every 1.10.0 claim. Several 1.10.0 lines no longer held after this lane's changes: A02 said no key was added, but `cbuild_graphic_name_key` (D-2700) and its mark (D-2705) are. A09 said no log line was added, but `graphic_name_key_changed` and `graphic_no_space` are. A06 said no development dependency was added, but fast-check 4.11.0 is. A05 said CMYK stays off, but the print file is sRGB alone (D-2503). A01's claim that a decision is taken only on a line the order holds had no test, and WooCommerce's `WC_Abstract_Order::get_item()` loads a line by its ID alone (includes/abstracts/abstract-wc-order.php:1463 to 1466 in WooCommerce 11.3.1), so only `WooGraphicReviews::item()`'s `get_order_id()` check holds it.
+
+**Decision.**
+
+- Each 1.10.0 line names its tests, or the gate that holds it (gates 1, 5 and 17).
+- A02, A05, A06 and A09 are rewritten to say what 1.10.0 adds.
+- A08 is A4's F1 and F7 (D-2708).
+- A new test holds the line check: staff post a decision for their order naming another order's line, with the nonce made for that pair. The other order's line stays pending, and no approval fires for it.
+- The download's 403 for a customer and for another line's nonce, and its headers, were already tested (D-2695). The walk names those tests rather than adding new ones.
+
+**Tests.** `GraphicReviewTest::test_a_decision_on_a_line_another_order_holds_is_not_taken`. The check is already there, so there is no red before. The line is guarded twice: `GraphicApproval` looks a line up only among `lines( $order )`, and `WooGraphicReviews::item()` checks `get_order_id()` on a write. Breaks: the lookup made by the item's own order (`wc_get_order_id_by_order_item_id()`), as one by ID alone would be, went red at GraphicReviewTest.php:460 ("one approval, on the order's own line", 2 against 1). With `item()`'s check also gone, it went red at :459 ("the other order's line waits"). `item()`'s check alone taken out stays green, as the lookup still holds.
+
+**Status:** Accepted.
+
+### D-2713 · A11Y.md's 1.10.0 section and script step 22 are completed, and Site Health's key check gets its own axe case · 2026-12-09
+
+**Context.** A4's item 4. A11Y.md's 1.10.0 section was written as A3 landed, and left its completion and the manual script's step to A4 (D-2500). Script step 21 still had the shopper hear Add to cart refused at the review, which 1.10.0 removed with the cart hold (D-2505). No browser spec reached Site Health, where A4's key check (D-2705) is the one screen this lane adds.
+
+**Decision.**
+
+- The section names the order box's deck-named buttons and focused notice (D-2695), the print file's link, and the key check, each with its WCAG criteria and tests.
+- Step 21 says the refusal is 1.9.0's.
+- Step 22 is the 1.10.0 pass:
+  - the rights line;
+  - the proof and both confirmations, with and without the script;
+  - the order box's decisions and download;
+  - Site Health's critical key check;
+  - the review's proof in fr_CA.
+- `tests/e2e/name-key-health.spec.ts` writes another key's mark through its own fixture (`tests/e2e/fixtures/name-key-mark.php`) and opens Site Health. It finds the check under the critical issues, in English or French, opens it from the keyboard, reads its action, and runs axe on the critical list. Then it puts the folder's mark back as it was.
+- The no-js project skips it, as WordPress draws Site Health with its script.
+
+**Tests.** `name-key-health.spec.ts`, "says a changed key is critical, with what to do, passing axe": green on chromium-desktop and fr-ca, skipped on no-js, on lane 2. It is new, so there is no red before. Break: `NameKeyHealth::key()` always good went red at name-key-health.spec.ts:31 (`toBeVisible`), as the result moved to the passed tests.
+
+**Status:** Accepted.
+
+### D-2714 · An ordered graphic's record keeps its stem before any file is renamed to it · 2026-12-09
+
+**Context.** The lane audit of A4's fixes, should-fix 1. `OrderedNames::rename()` (OrderedNames.php:62-66 at 28f78cb8) renamed an ordered graphic's token-named files to its stem, then wrote the stem to the record. `PostGraphics::keep()` (PostGraphics.php:251) ignored `wp_update_post()`'s result. Where the write failed, the files carried a stem no record named, and the day's sweep deletes such a file past the retention, though an order holds it.
+
+**Decision.**
+
+- `GraphicStems::keyed()` splits in two. `stemOf(token)` makes the folder, its rules and its mark, and returns the stem, or null without a key or where the key is not the folder's. `keyed(token, stem)` renames the token-named files to the stem it is given.
+- `GraphicRecordNames::keep()` returns bool: whether the record holds the stem, read back with `get_post_meta()`, since a filter or a failed write can leave the post saved and the meta not.
+- `OrderedNames` asks `stemOf()`, then `keep()`, and renames only where `keep()` returned true. Otherwise the files keep their token's name, which the record does name.
+- Both ports are new in 1.10.0, so changing them breaks nothing 1.9.0 shipped (D-1351).
+
+**Tests.** `GraphicNamesTest::test_a_graphic_whose_record_cannot_keep_its_stem_is_not_renamed_and_the_sweep_keeps_it` refuses the stem's meta through `update_post_metadata` and `add_post_metadata`. It checks that the file keeps its token's name, that no stem-named file exists, that the record keeps no stem, and that the sweep keeps the file when it is 400 days old. `OrderedNamesTest::test_nothing_is_renamed_where_the_record_cannot_keep_the_stem` covers the order of the calls in the unit suite. Red: "the file keeps its token's name / Failed asserting that file \".../2446251ffac8bad5be1ee9aa4d2c4e2e.png\" exists." at GraphicNamesTest.php:351. Break: renaming before keeping went red at :351, and in the unit suite at OrderedNamesTest.php:38. Not covered: a rename that fails partway, which leaves a file under its token's name; that name is still read and swept by its record (D-2700).
+
+**Status:** Accepted.
+
+### D-2715 · A graphic's files are read and deleted by the stem its record keeps, and staff can use the site's key from Site Health · 2026-12-09
+
+**Context.** The lane audit of A4's fixes, should-fixes 2 and 3. `GraphicFolder::names()` tried the stem under the site's current key, then the token. Once the key changed, as after a restore from another site, a graphic deleted under the new key left its old-key file behind, and one uploaded under a key later put back could not be found. D-2705 left an owner call: there was no way in wp-admin to accept a new key. The coordinator decided that the record's stem is the source of truth.
+
+**Decision.**
+
+- A graphic's files are found in this order: the stem its record keeps (`_cbuild_graphic_stem`, D-2706), then the stem under the site's key, then the token. `GraphicPosts::stemOf(token)` reads the record's stem; `phpstan.neon` allows `get_post_meta()` there, with the reason. This applies to `GraphicFolder::at()`, `delete()`, `prints()`, and `path()` for a new file of a recorded graphic, such as a print or display copy, so all of a graphic's files share one stem.
+- New uploads still take the current key and write their stem with the record.
+- The network deletions file (`NetworkFile`) also deletes by the record's stem.
+- This settles D-2705's owner call. The critical Site Health result offers "Use this site's key": a form posting to admin-post.php with a nonce, handled by a new `Health\NameKeyAction` that needs `manage_woocommerce` and the nonce, refuses either with 403, marks the folder through `NameKeyHolds::adopted()`, and sends staff back to Site Health. The sweep then starts again. It keeps every file a record names, under any key, and deletes only files no record names. `SiteHealth::withNameKey()` takes the action's lazy closure beside the test's, so nothing new is built at boot (D-2498).
+- The check's words now say that graphics are still found, and that only the clean-up waits.
+
+**Tests.** In `GraphicNamesTest`:
+
+- `test_a_graphic_stored_under_another_key_is_erased_with_its_files`. Red: "its file goes with it / Failed asserting that file ... does not exist." at :368.
+- `test_a_graphic_uploaded_under_another_key_is_found_once_the_key_is_put_back`. Red: "Failed asserting that null is identical to '...6bd6f3aa...png'" at :384.
+- `test_staff_use_the_sites_key_and_the_sweep_keeps_every_recorded_file`: a customer and a stale nonce are refused and leave the mark alone; the action is hooked; after it, the check is good and the sweep deletes the orphan alone, keeping the old-key, token-named and new-key files. Red: "Undefined constant NameKeyHealth::ADOPT" at :410.
+
+`NameKeyHealthTest` holds the form's markup. `name-key-health.spec.ts` reaches the button by Tab and presses Enter, and the check is no longer critical.
+
+Breaks:
+
+- `names()` without the record's stem: red at :368.
+- `path()` without it: red at :386.
+- The capability check removed: red at :412 ("a customer").
+- The nonce check removed: red at :414.
+- The form removed: the spec went red at name-key-health.spec.ts:66.
+
+Not covered: a site that changes key twice; each record still keeps its own stem, so that is checked by reading.
+
+**Status:** Accepted.
+
+### D-2716 · Whether the site's key is the folder's is NameKeyHolds' job, apart from GraphicStemsFound · 2026-12-09
+
+**Context.** The lane audit of A4's fixes, should-fix 5. `GraphicStemsFound` both found the names records hold and said whether the key holds, which is two jobs.
+
+**Decision.** `Service\NameKeyHolds` holds `of(GraphicFiles)`, moved from `GraphicStemsFound::keyHolds()`, and `adopted(GraphicFiles)` for D-2715. Each asks through a private helper typed to `GraphicStems`, since 1.9.0's `GraphicFiles` gains no member (D-1351). `GraphicLeftovers` and `NameKeyHealth` call it.
+
+**Tests.** `NameKeyHoldsTest`, which takes over the keyHolds test from `GraphicStemsFoundTest` and adds `test_the_sites_key_is_used_by_the_folder_that_can_and_by_no_other`. Red: "Class ...\\NameKeyHolds not found" at NameKeyHoldsTest.php:33. Break: `adopted()` without its port check went red with a TypeError at :33.
+
+**Status:** Accepted.
+
+### D-2717 · One home for a throw's log code · 2026-12-09
+
+**Context.** The lane audit of A4's fixes, should-fix 4. `EditorSave.php:63` repeated `WpGraphicImages.php:105`'s `'threw_' . basename( str_replace( '\\', '/', ... ) )`.
+
+**Decision.** `Support\ThrownCode::of(Throwable)` gives `threw_` plus the short name of the class thrown, never the message. `EditorSave` and `WpGraphicImages` both call it.
+
+**Tests.** `ThrownCodeTest::test_the_code_is_the_short_name_of_the_class_thrown_and_never_the_message`, plus `GraphicRouteTest`'s and `LayerRenditionsTest`'s existing log lines through both callers. Red: "Class ...\\ThrownCode not found" at ThrownCodeTest.php:23. Break: the namespace kept went red at :25.
+
+**Status:** Accepted.
+
+### D-2718 · The key's mark keeps its fixed name, and SECURITY.md says what it shows · 2026-12-09
+
+**Context.** The lane audit of A4's fixes, minors 7 and 8. SECURITY.md:182 said only that the mark sits behind the folder's rules. On nginx, which ignores those rules, anyone can fetch it. Lines 158 and 230 cited "A01's tests", or nothing.
+
+**Decision.**
+
+- SECURITY.md says the mark is the key's HMAC-SHA256 of a fixed word. Reading it does not reveal the key, and on a server that ignores the folder's rules, fetching it shows only that the folder has a key.
+- A less guessable name would need a stored name of its own, so the name stays.
+- Line 158 names `GraphicReviewTest::test_the_print_file_goes_to_staff_who_may_edit_the_order_alone_with_its_lines_own_nonce`.
+- Line 230 is marked as checked by reading.
+- Minor 9, using `GraphicToken::ROUTE` in GraphicRoute.php:120 and PlacementRoute.php:81, is not taken. D-2287 keeps those paths literal because `tools/api-surface.php` reads the public routes from the literal, and `PrivateAnswersTest` already holds each to `GraphicToken::ROUTE`.
+
+**Tests.** `GraphicStemTest::test_the_folders_mark_is_the_keys_hmac_of_a_fixed_word_and_names_no_file` (existing). Gate 31 checks the cited names. Docs alone, otherwise.
+
+**Status:** Accepted.
+
+### D-2719 · A file stored under a key another request then overwrote is found by the stem its record keeps · 2026-12-09
+
+**Context.** The lane audit of A4's fixes, minor 6. `GraphicNameKey::made()` (lines 96-105) can still lose a race. A request whose read-back lands before another request's write stores its file under a key the table then no longer holds. The audit asked for an INSERT IGNORE in a repository, or else for D-2704's overclaim to be corrected. The coordinator ruled the INSERT IGNORE out: with the record's stem the source of truth (D-2715), a lost race leaves one file under an overwritten key, which its record's stem still finds. That held only once the record keeps the stem the file was stored under. The upload writes the file (`GraphicUploads.php:200`) before the record, and the record made its stem by calling `made()` again (`PostGraphics::stemMeta()`). So where the key changed in between, the record named the winner's stem, the file carried the loser's, and the file could not be found (the red run below).
+
+**Decision.**
+
+- After `GraphicStore::add()`, the upload calls `Service\RecordStem::of()` with where its file was stored. Where the file's stem is neither its token nor the stem under the site's key now (`GraphicStems::stemOf()`, which reads the autoloaded option, since deptrac keeps Service off Support), the record is given the file's stem through `GraphicRecordNames::keep()`. Every upload outside a lost race asks nothing of the record, so the upload's queries are unchanged.
+- `PostGraphics::keep()` writes nothing where the record already keeps the stem.
+- No INSERT IGNORE and no entry in gate 22's list. `made()`'s comment and D-2704 now say what the race can do: name one file under a key that is then overwritten, a file its record's stem still finds, serves and deletes. If the losing key was the first file's, the folder's mark is that key's, Site Health says the key changed, and "Use this site's key" (D-2715) settles it.
+
+**Tests.** `GraphicNamesTest::test_a_file_stored_under_a_key_another_request_then_overwrote_is_still_read`: the key is overwritten while the image editor saves the upload, between the file's write and the record's. The file is then found, served and deleted with its graphic. Red: "found by the stem its record keeps / Failed asserting that null is identical to '.../41323c72...png'" at GraphicNamesTest.php:411. `RecordStemTest` holds which records are asked. Breaks: the upload without `RecordStem::of()` went red at :411; without the key's skip, and without the token's, each went red at RecordStemTest.php:39, and the port check negated went red with a TypeError at :48. `GraphicUploadsTest::test_a_graphic_stored_under_a_key_since_overwritten_keeps_that_stem_on_its_record` holds the call in the unit suite, where Infection's diff run found its removal escaping: without it, red at GraphicUploadsTest.php:94. Not covered: two real requests interleaved; the test orders the two writes in one.
+
+**Status:** Accepted.
+
+### D-2725 · The name key's option, its migration and "Use this site's key" are proven in wp-env, not mutated · 2026-12-09
+
+**Context.** The handback's `composer infection:diff` failed at 86 % MSI and 98 % covered MSI. 23 mutants in `GraphicNameKey.php` (lines 79 to 105) and `GraphicNameKeyMigration.php:44` were not covered, since both reach WordPress's options and object cache. Two escaped at `GraphicLeftovers.php:91` (`array_values( array_unique( ... ) )`). The coordinator allows an exclusion only for a class whose every line an integration test runs, named here.
+
+**Decision.**
+
+Excluded from Infection on D-087's rule, each with the tests that run every line:
+
+- `Support/GraphicNameKey.php`: options, `add_option()` and `update_option()`, and the object cache. `current()` and both branches of `made()` (no option, and a value that is no key) run in `GraphicNamesTest::test_a_key_that_is_missing_or_not_a_key_is_made_by_the_first_upload_and_one_that_is_kept`; the read-back past the cache runs in `…::test_a_key_another_request_stored_in_the_same_instant_is_the_one_files_are_named_by`.
+- `Install/Migrations/GraphicNameKeyMigration.php`: `key()` and `run()` run in `GraphicNamesTest::test_the_key_is_made_by_the_update_and_activation_once_and_kept`.
+- `Health/NameKeyAction.php`: `current_user_can()`, nonces, `wp_die()` and a redirect, as `GraphicReviewActions`. Both refusals and the redirect run in `GraphicNamesTest::test_staff_use_the_sites_key_and_the_sweep_keeps_every_recorded_file`. Its `exit` is gone, since admin-post.php ends the request after the action, its last statement (wp-admin/admin-post.php:82 in WordPress 7.2). What it decides is `Service\NameKeyHolds`', which is mutated.
+
+The sweep's ask is held to a unique list. `Service\RecordStem` (D-2719) is mutated, not excluded.
+
+**Tests.** `GraphicLeftoversTest::test_the_sweep_matches_a_stored_name_to_its_records_stem` now checks the stems asked, each once and as a list. Breaks: without `array_unique`, and without `array_values`, each went red at GraphicLeftoversTest.php:184.
+
+**Status:** Accepted.
+
+### D-2726 · A graphic's record stem is remembered for the request, and a new upload looks up no record · 2026-12-09
+
+**Context.** `composer test:benchmark:integration` after D-2715: an upload under Imagick asked 27 queries, against a budget of 24. D-2715's lookup of the record's stem ran a WP_Query for each name a new upload stored, though a new token has no record. The rest of the overrun, the upload's 26 and the purge's 28,016 against 24,030, is the stem's own meta row from D-2706. `wp_insert_post()`'s `meta_input` runs a SELECT and an INSERT for each key, and `wp_delete_post()` a SELECT and a DELETE for each row: measured on lane 2's site, 26 queries to delete a post with one meta row and 28 with two. Whether to raise those two budgets is the coordinator's call, raised in the handback.
+
+**Decision.**
+
+- `GraphicPosts` keeps the stems this request read, wrote or knows to be new, by token. `PostGraphics::graphic()` fills it from the meta cache it already primed, `keep()` from what it read back, and `stemOf()` asks the database only for a token it doesn't know.
+- `GraphicStems::fresh(token)` (new in 1.10.0) tells the folder a token has no record yet. `GraphicUploads` calls it through `RecordStem::fresh()`, typed to the port (D-1351), before storing the new token's files.
+- Keeping the map for the request is safe: a stem names only its own token's files, so a stale entry adds one name to look up or delete, never another graphic's file.
+
+**Tests.** `GraphicUploadsTest::test_a_new_graphics_token_is_said_to_be_new_before_its_files_are_stored` and `RecordStemTest::test_a_new_token_is_said_to_be_new_to_the_folder_that_can_hear_it`. In wp-env, GraphicNamesTest and the graphics set hold reads, writes and deletes through the map. Measured: the upload under Imagick went from 27 queries to 26, and GD to 23 (`GraphicUploadBenchmarkTest`). The purge stayed at 28,016, the stem row's cost.
+
+**Status:** Accepted.
+
+### D-2727 · A graphic's record has its meta added to the new post, and is deleted through the post the request read · 2026-12-09
+
+**Context.** The coordinator's rule is to cut the query, never the check. `composer test:benchmark:integration` held the upload under Imagick at 26 queries against 24, and the purge of 2,000 graphics at 28,016 against 24,030, after D-2706's stem row. Every query was listed on lane 2 with a `query` filter and the caller's backtrace:
+
+- Upload, per meta key of the new post: `wp_insert_post()`'s `meta_input` runs `update_post_meta()`, which reloads the post's meta cache, SELECTs the key's row, then INSERTs. With the post read for `wp_is_post_revision()`, that is 7 queries for 2 keys, where adding is 1 a key.
+- Purge, per graphic (14): `PostGraphics::remove()`'s WP_Query by token (1), a post the purge had just read. Then `wp_delete_post()`: two trash-meta SELECTs, a SELECT and a DELETE for each of its 2 meta rows, the post row, its children, the re-parenting, its comments, its meta IDs, its nav-menu items, and the DELETE (13).
+
+**Decision.**
+
+- `PostGraphics::add()` adds each meta key with `add_post_meta()` (slashed, as it unslashes) to the post it has just made, which has no meta yet, in place of `meta_input`. `phpstan.neon` allows `add_post_meta()` in `PostGraphics` alone, as a graphic is the plugin's own type. Every check stays: the post's name is checked, the record is read back, and one that can't be read is deleted and refused (UPD-3, D-2273; GraphicKeepingTest refuses the meta through `add_post_metadata`).
+- `PostGraphics::remove()` deletes through the post this request read the record from (`GraphicPosts::read()` and `postOf()`), while the cached post is still that record: the plugin's type, named by the token. Otherwise it looks the token up as before. A token names one record at most, since `add()` refuses a post WordPress renamed. `wp_delete_post()` still runs whole, with its own read of the row and every hook.
+- Not cut, as checks or core: `unordered()` read twice in an upload (the site's cap before, and the count after for the notice); `wp_delete_post()`'s reads; `get_metadata_by_mid()`, which reads the database without the meta cache, so priming the cache for the batch saves nothing.
+
+**Tests.** `GraphicNamesTest::test_a_record_read_then_changed_is_not_deleted_by_its_old_token`: a record read, then renamed or moved to another type, is not deleted by its old token, and one still the record is. Breaks: without the name check, red at :429 ("renamed since it was read"); without the type check, red at :435. The graphics integration set and GraphicKeepingTest's refused meta hold the add.
+
+Measured on lane 2:
+
+- Upload under Imagick: 26 queries, then 22, against 24; the rotated Display P3 photo 26, then 22; GD 23, then 19. `GraphicUploadBenchmarkTest` passes.
+- Purge of 2,000: 28,016, then 26,018 (13 a graphic), against 24,030. D-2728 takes the stem row's remaining query, approved by Zach.
+
+**Status:** Accepted.
+
+### D-2728 · The purge's query budget takes the stem's meta row, 13 a graphic · 2026-12-09
+
+**Context.** After D-2727, the purge of 2,000 graphics asks 26,018 queries against `GraphicPurgeBenchmarkTest`'s budget of 24,030 (12 a graphic plus 30; 24,028 measured in 1.9.0's audit). The rest is D-2706's stem row, `_cbuild_graphic_stem`. `wp_delete_post()` deletes each meta row by its ID with `get_metadata_by_mid()`, a direct SELECT, then a DELETE, 2 queries a row. Measured on lane 2's site: 26 queries to delete a post with one meta row, 28 with two.
+
+What was tried before raising, per the rule to cut the query, never the check:
+
+- Priming the meta cache for the batch: `get_metadata_by_mid()` doesn't read the cache, so nothing is saved.
+- The purge's own lookup by token is cut (D-2727): 28,016 queries, then 26,018, from 14 a graphic to 13.
+- Everything else is `wp_delete_post()`'s, its reads and its hooks, which are not bypassed.
+- Keeping the stem in a posts column WP_Query matches with IN (`post_mime_type`) was refused as a misuse.
+- The upload needed no raise: D-2727 cut it from 26 queries to 22 under Imagick, and from 23 to 19 under GD, inside its 24.
+
+**Decision.** The purge's budget becomes 13 a graphic plus 30 (26,030 for 2,000), its measured need and no further, approved by Zach, 9 Dec. It is best practice because a fixed two queries for each graphic written and deleted buys a daily sweep of one query (D-2706). Before, the sweep read every record the shop ever kept, 500 a page, a cost that grew with every graphic. The row is also what D-2715's reads and deletes rely on, so a changed key neither hides nor strands a file. docs/BENCHMARK.md's row says so.
+
+**Tests.** `GraphicPurgeBenchmarkTest::test_a_run_deletes_two_thousand_due_graphics_inside_the_budget` at 26,018 queries, inside 26,030; before the raise, "Failed asserting that 26018 is equal to 24030 or is less than 24030." The query listing behind it was made with a temporary `query` filter, not committed.
+
+**Status:** Accepted.
+
+### D-2729 · The purge lists the graphics' folder once a page, and takes each graphic's print files from that listing · 2026-12-09
+
+**Context.** With D-2727 and D-2728 the purge of 2,000 graphics was inside its queries, but not its 15 s: 56 to 67 s on lane 2, against 31.6 to 32 s for the wave base's code at the same time. Since D-2700, `GraphicFolder::prints()` looks for a graphic's print files by its stem and by its token, a `glob()` of the whole folder each time: two reads of 6,000 names for each graphic. The token's lookup can't go, since erasure must still find a print file named by its token (coordinator, 9 Dec).
+
+**Decision.**
+
+- `GraphicStems::batch()`, a new port method (1.10.0), runs work with the folder listed once: inside it, `prints()` takes a prefix's print files from one `scandir()` of the folder, indexed by the 32-character prefix, made on the first need and dropped when the work ends. Outside a batch, as for a single erase or delete, it looks the prefix up as before.
+- `GraphicPurge` runs each page's deletions as one batch through `FolderBatch::over()`, which calls the port only on a folder that has it (D-1351), and is given the folder by `withFolder()` from the container's additions (D-208). A folder of 1.9.0's runs the work as it was.
+- What is deleted doesn't change: the stem's, the site's key's and the token's print files, each graphic's own, through `wp_delete_file()` as before. A file written inside a batch after its listing is not seen until the next lookup, and the purge writes none.
+
+**Tests.**
+
+- `GraphicNamesTest::test_a_batch_reads_stem_and_token_print_files_from_one_listing_of_the_folder`: under its stem and under its token, from the listing; a print file written after it is not seen in the batch (one listing), and is found after. Break: no listing in a batch, red at :458 ("the folder is listed once a batch").
+- `GraphicNamesTest::test_the_purge_deletes_stem_and_token_print_files_alike`. Break: the index keyed by 31 characters, red at :474 ("under its stem").
+- `GraphicPurgeTest::test_a_page_of_graphics_is_deleted_in_one_batch_of_the_folder`: one batch for a page of three. Break: the purge given no folder, red at :70 ("0 is identical to 1").
+- `FolderBatchTest`: a batch on a folder that can, the work alone on a 1.9.0 folder or none. Break: never batched, red at :25.
+
+Measured on lane 2, one after the other, 9 Dec: the wave base's code 31,682 ms and 24,018 queries; A4 at 4ff428dd 55,986 ms and 26,017 queries; A4 with the listing 4,672 ms and 26,019 queries, inside the 15 s, which is unchanged.
+
+**Status:** Accepted.
+
+### D-2733 · #294's lane audit: the editor's check asks only the types the shop takes, a type has one name, a direct test is added in one place, the profile's path is given and the Build tab asks once (#294) · 2026-12-09
+
+The lane audit of #294 and A4's batch (D-2778, 7378d83b..1e1eaccf) found three should-fixes and three minors in #294's code. This decision covers five; the sixth is D-2734.
+
+1. **Only the types the shop takes.** `UnsavedTypes` asked the editors of every `GraphicType`, though `cbuild_graphic_limits` can narrow what the shop takes, and Site Health's good result named "JPEG and PNG" whatever it took. A shop taking PNG alone on a host that can't save JPEG was told its graphics are refused. `UnsavedTypes` is now a service over `GraphicImages` and `GraphicTerms::shown()`: `taken()`, `unsaved()` and `none()`. The good result names the types taken (`EditorWords::saved()`).
+2. **A type's name in one place.** `EditorWords` named a type by a ternary that would call a third type PNG, beside `GraphicWords::types()`'s match. `Domain\Graphic\TypeName::of()` is the one place, a class of its own since `GraphicType` shipped in 1.9.0 and gains no method later code calls (D-1352); both read it. `OneHomeTest` holds `'JPEG'` to it, beside the two adapters that ask Imagick for its own format names and the print setting's translated choice.
+3. **A direct Site Health test added in one place.** `SiteHealth`, `SpaceHealth`, `GraphicMemoryHealth` and `GraphicHealth` each wrote the same seven lines. `Health\DirectTests::add()` is the one place, and `OneHomeTest` holds `'direct'` to it. It is a class of its own, not a method on `HealthResult` as the audit suggested, since `HealthResult` shipped in 1.9.0 and gains no static method (D-1351).
+4. **No tracked file moved by a test.** `GraphicRouteTest` renamed `data/sRGB-v4.icc` in the mounted checkout to test a missing profile, so a killed run left the tree dirty and the profile gone. The profile is read from a path a constructor is given, and the test gives one that isn't there (D-2735, which replaced a filter first written here before it landed).
+5. **The Build tab asks once a panel.** The Layout card is built for the page with no script and for the admin kit, and each build asked the editors of each type. `BuildTab::withEditors()` (in place of 1.10.0's unreleased `withImages()`) keeps the answer for the panel.
+
+### D-2734 · Where no editor saves any type the shop takes, the editor offers no upload and says the deck keeps its own graphic (amends D-2731) · 2026-12-09
+
+In #294's lane audit, finding 6: the builder never asked whether any type is saved, so a shop whose host can save neither JPEG nor PNG offered an upload certain to fail, and D-2731's refusal, "Choose another deck, or contact the shop.", sent the shopper to decks that all fail the same way. A control that can't succeed should not be offered; where the action is unavailable, say why where the control would be (Nielsen Norman Group, "Error-Message Guidelines" and "Preventing User Errors", <https://www.nngroup.com/articles/error-message-guidelines/>, <https://www.nngroup.com/articles/slips/>; GOV.UK Design System, "Question pages", on not asking what can't be answered, <https://design-system.service.gov.uk/patterns/question-pages/>).
+
+**Decision.** `view.graphic.closed` (a boolean, as WordPress binds an empty string to `hidden` as present) is true on the deck step where `UnsavedTypes::none()`: the upload form and the lead that names the types are hidden, and one line before them says "This shop can't take your own graphic right now, so your deck comes with its own graphic." The page with no script draws the same, since the server renders the bindings. Where one type the shop takes is still saved, the upload is offered as before, and a file of the other type is refused with D-2731's code and new words: "This shop can't save this type of image right now. Try another type of image, or contact the shop." The editors are asked only where the editor is shown, never off the deck step. Site Health and the Build tab are as D-2731 and D-2733 set them.
+
+### D-2735 · The sRGB profile's path is a constructor's, not a filter (#294) · 2026-12-09
+
+**Context.** #294's lane audit, 4 (D-2733): `GraphicRouteTest` renamed the tracked `data/sRGB-v4.icc` to test a missing profile. The first fix added a filter, `cbuild_srgb_profile`, so the test could point the path elsewhere. A hook added only for a test is public API kept until 2.0; a shop has no reason to swap the profile, since print colour is sRGB alone and CMYK needs the printer's own profile (D-2546); and a filter answering a wrong path would refuse every graphic with a profile and every print file.
+
+**Decision.** No filter. `Support\SrgbFile` reads the profile from the path its constructor is given, the shipped `data/sRGB-v4.icc` (`SrgbProfile::FILE`) when it is given none, as the container builds it. `WpGraphicImages` and `WpPrintImages` take it through their constructors, defaulted, and `GraphicImagickEditor::forget()` is handed it by `WpGraphicImages`, its parameter optional as 1.9.0's caller passes none (PreviousReachesTest). `SrgbProfile::bytes()` stays as an `@api` delegate to it, since 1.9.0's editor reaches it across an update. The integration test builds `WpGraphicImages` with an `SrgbFile` on a missing path.
+
+**Tests.** `GraphicRouteTest::test_a_graphic_with_a_profile_is_refused_where_the_shipped_srgb_profile_is_missing`: red before the seam, `Class "…\SrgbFile" not found` at GraphicRouteTest.php:223. Break: the constructor's path ignored, red at :224 (the shipped profile's bytes read where null was expected). `SrgbProfileTest` reads the shipped file through `SrgbFile`.
+
+### D-2736 · The picked deck that takes a graphic links to its upload, and the status says where it is (#295) · 2026-12-09
+
+**Context.** Cowork's 1.9.0 review, #295: once a blank deck is picked, the editor opens at the foot of the step, under every other deck (3,434 px down at 1440 by 900 on the demo's 65 decks), and nothing in view or in the status says so. The issue leaves the way to the owner: the editor under the picked card or at the top of the step, or a link on the picked card that moves focus to it, the status saying the upload is open.
+
+**Options.** (1) The editor under the picked card, as GOV.UK's radios reveal a related question under the one chosen (<https://design-system.service.gov.uk/components/radios/>, "Conditionally revealing a related question"). The cards are inside the step's form and the editor is a form of its own, which HTML does not let stand inside another (<https://html.spec.whatwg.org/multipage/forms.html#the-form-element>, "no form element descendants"), and it would break the two-column card grid. (2) The editor at the top of the step: out of sight as soon as the shopper has scrolled to a deck far down the list. (3) A link on the picked card, beside what the card already says ("Takes your own graphic"), which takes the shopper to the upload: an in-page link is the plain way to move within a long page (WCAG 2.4.1 and 2.4.3; NN/g, "Anchor links", <https://www.nngroup.com/articles/in-page-links/>), and it works without the script.
+
+**Decision.** (3). On the deck step, the picked card whose deck takes the shopper's graphic, where the editor offers an upload (not where D-2734 closes it), has "Upload your graphic", a link to `#cbuild-graphic` (`UploadLink`, `view.step.options[].upload`). It stands in the card's line of links, which the card holds from the press (#228, D-2213), so nothing under it moves when the answer brings it. With the script, the link moves focus to the file field (`actions.graphicOpen`), which the page's scroll padding keeps clear of the bar; without it, the browser follows the link to the editor. The status the store says after the pick ends with "This deck takes your own graphic: upload it under the list of decks." The editor stays where it was.
+
+**Tests.** `UploadLinkTest` (red: `UploadLink` not found at UploadLinkTest.php:42; break: the link on every card that takes a graphic, red at :43), `GraphicEditorTest::test_the_picked_deck_that_takes_a_graphic_links_to_its_upload_and_the_status_says_where` (red without the wiring at GraphicEditorTest.php:161; break: the status left as it was, red at :171), `graphic-actions.test.ts` "the way to the upload" (red: `graphicOpen` not a function) and `graphic-editor.spec.ts` "links the picked deck to its upload" on chromium-desktop, no-js and fr-ca.
+
+**Status:** Accepted.
+
+### D-2737 · Remove graphic deletes an upload nothing else holds (#300) · 2026-12-09
+
+**Context.** Cowork's 1.9.0 review, #300: Remove graphic took the graphic off the deck and left the upload stored for the unordered clock's 7 days, and nothing said so; a shopper who removes an image expects it gone. The `DELETE cbuild/v1/graphics/<token>` route existed and nothing in the builder called it. The issue offers two ways: delete on Remove where nothing holds the upload, or say how long a removed image is kept and offer to delete it.
+
+**Decision.** Delete on Remove. GDPR's storage limitation (Article 5(1)(e)) keeps personal data no longer than needed, and an image the shopper removed and nothing else holds is needed for nothing; a second Delete button would ask the shopper to do what Remove already means. `ArtPlacing::remove()`, which the route and the plain form both call, now hands the graphic taken off to `RemovedGraphics::letGo()` (`withRemoved()`, through the container's additions, D-208), which deletes it through `OwnGraphics::delete()` (the shopper's own, no order holding it) unless a line of the shopper's cart carries it (`GraphicsCarted`, `WooGraphicsCarted`, the deck's line's `cbuild_graphic`, D-2202) or a build they saved holds it (`SavedBuildStore::of()`, a signed-in shopper's alone). One held is kept on the shop's schedule, as before. The editor's words after Remove ("Graphic removed from the deck. You can upload another image.") stay true either way, so they are unchanged. A placing an earlier release's container builds keeps the upload, as 1.9.0 did.
+
+**Not covered.** The same upload placed on a second kit's deck in the same visit: the session keeps a placement a kit each, and Remove on one kit deletes it from under the other, which then shows no graphic, as one the retention deleted does (D-2150). The editor uploads for one kit at a time, so this needs a saved build reopened on another kit; a saved build holds it, so it is kept.
+
+**Tests.** `ArtPlacingTest::test_removing_deletes_the_graphic_nothing_else_holds` and `PlacementRouteTest::test_remove_keeps_a_graphic_a_saved_build_the_cart_or_an_order_holds` (red: deleted once none holds it, PlacementRouteTest.php:210), with `test_the_placement_is_kept_with_the_visit_and_taken_off_by_delete` now holding the deletion (red at :184). Breaks: the cart's hold dropped (red at ArtPlacingTest.php:249 and PlacementRouteTest.php:203); the saved build's dropped (red at ArtPlacingTest.php:258 and PlacementRouteTest.php:199).
+
+**Status:** Accepted.
+
+### D-2738 · A saved build says until when its graphic is kept, and that it is gone once it is (#299) · 2026-12-09
+
+**Context.** Cowork's 1.9.0 review, #299: saving a build with the shopper's own graphic said nothing of the graphic being deleted on the unordered clock, and My builds went on saying "With your own graphic" after the purge had deleted it.
+
+**Decision.** `GraphicUntil::of()` works out when the shop deletes the graphic by the purge's own rule (`GraphicKept`, the orders read in one ask, D-2289, D-2507): a day, null while an order not completed holds it, or false where the shop no longer keeps it, or it is not the shopper's. `SavedGraphicLine` says it in words, the day in the site's time zone and date format (`wc_format_datetime()`, as My builds dates the build beside it), "Your graphic is kept until 13 December 2026 unless you order this build."; once it is gone, "The shop no longer keeps this build's graphic. Open the build to upload it again."; while an order holds it, "With your own graphic", as before. My builds says it in the row's `graphic` field, where 1.9.0's words were (`MyBuildsView::withKept()`), and a build saved or updated with a graphic says the day in a second notice after the save's own (`SavedBuildHooks::withKept()`, lazily, through `SavedBuildForms` and `SavedBuildActs`' new last optional parameter). Both through the container's additions (D-208). A second notice rather than one longer sentence: each stays a whole sentence of its own to translate.
+
+**Not covered.** An order that ended where its status change never reached the plugin: the purge lets it go (A-5, D-2690); this line counts it as holding the graphic, and says "With your own graphic" until the purge runs.
+
+**Tests.** `SavedBuildsPageTest::test_saving_a_build_with_a_graphic_says_until_when_it_is_kept_and_my_builds_says_once_it_is_gone` (red: the second notice missing, SavedBuildsPageTest.php:112), `SavedGraphicLineTest`, `SavedBuildActsTest::test_saving_says_until_when_the_graphic_is_kept_after_its_own_words`. Breaks: a gone graphic said as kept (red at SavedBuildsPageTest.php:116 and SavedGraphicLineTest.php:86); the save's line dropped (red at SavedBuildsPageTest.php:112 and SavedBuildActsTest.php:153).
+
+**Status:** Accepted.
+
+### D-2739 · A visitor's graphics come into their account as they sign in (#296; amends D-2108) · 2026-12-09
+
+**Context.** Cowork's 1.9.0 review, #296: a visitor who uploaded and placed a graphic, then signed in on the review's "Sign in to save this build", came back with no graphic. The placement came across in WooCommerce's session, but the graphic was owned by the session's token and the account owns by user ID (`WooGraphicOwners::current()`), so it was no longer theirs; D-2108 had left the carry out of A1. Checkout's sign-in meets the same switch with a graphic in the cart.
+
+**Decision.** Carry them. WooCommerce moves a guest's session data to the user's on the first request that finds them signed in and then fires `woocommerce_guest_session_to_user_id` (includes/class-wc-session-handler.php:254 in WooCommerce 11.3.1, since 8.8.0, checked in wp-env), whichever form signed them in: the account's, checkout's or the Sign in to save link's. `GraphicHooks` hears it (`withSignIn()`, through the container's additions, D-208) and builds the sign-in (from D-2741 `Service\SignInGraphics`) only then, so the boot builds nothing more (the ceiling of 56, D-2498). Where the session holds the visitor's token, every graphic that token owns becomes the account's (`Port\GraphicHandover`, `PostGraphicHandover`: the post's title and author, by which an account's graphics are found, D-2233), and the token is let go. The placement stays in the session, so the build has its graphic back as it was placed; a cart line carries its token, which is unchanged. Another visitor's graphics are untouched: only the session's own token is read. With the carry in place, no "upload it again" note is needed.
+
+**Tests.** `GraphicSignInTest` (red: `GraphicSignIn` not found, GraphicSignInTest.php:41; breaks: the hook left unwired in the additions, red at :66; the handover not called, red at :66; the author not written, red at :69, "found by the account").
+
+**Not covered.** The hook's firing itself is WooCommerce's: the test fires the action as the session handler does, not the cookie round trip that leads to it.
+
+**Status:** Accepted.
+
+### D-2740 · Remove graphic reads the shopper's cart from the session where the request has none (the lane audit's blocker) · 2026-12-09
+
+**Context.** The lane audit of eb8f02de..73275249 found that the editor's Remove graphic, `DELETE cbuild/v1/graphics/placement`, deleted a graphic a cart line held. WooCommerce loads the cart only on a front-end request (class-woocommerce.php:1033, `is_request( 'frontend' )`, which excludes REST at :734, in 11.3.1), so `WC()->cart` is null on the route and D-2737's check read no lines. The integration suite's `wc_load_cart()` (CartTestCase) hid it.
+
+**Decision.** `WooGraphicsCarted` reads the request's cart through `ShopCart`, the one way in (D-1216), and where the request has none, the cart WooCommerce keeps in the shopper's session between requests (`cart`, as `WC_Cart_Session::set_session()` writes it, each line with its item data). Where neither can be read, the cart is taken to hold the graphic and it is kept: it fails safe. That last case can't be reached through the route, which needs the session to read the placement it removes (`WooPlacedArts`), so no test reaches it.
+
+**Tests.** `PlacementRouteTest::test_remove_on_a_request_with_no_cart_keeps_a_graphic_the_sessions_cart_holds`, with `WC()->cart` unset after carting, as on the REST request (red: deleted, PlacementRouteTest.php:227; break: the session's cart left unread, red at :227); once the cart is emptied, the same request deletes it.
+
+**Status:** Accepted.
+
+### D-2741 · The sign-in is a service over two ports, and a graphic's owner columns have one rule (the lane audit's should-fixes 2 and 3) · 2026-12-09
+
+**Context.** The lane audit found that `Hooks\GraphicSignIn` (D-2739) read the session's token by a copy of `WooGraphicOwners`' rule, reached WooCommerce's session without `ShopSession`, and decided four things in a class Infection left out; and that the handover wrote a graphic's owner columns (title the owner's key, author the user ID) by a copy of `PostGraphics::add()`'s. It asked for `sessionToken()` and `forget()` on `GraphicOwners` and a `reown()` on the store.
+
+**Decision.** Not on those types: `GraphicOwners`, `GraphicStore` and `PostGraphics` are 1.9.0's and loaded before an update swaps the files, so a method this release calls on them stops a request that began on 1.9.0 ("Call to undefined method"; D-1351, D-1352, `cbuild.previousMethod`). Instead: a new port, `GraphicSessions` (`token()`, `forget()`), with `WooGraphicSessions` through `ShopSession`; the token's rule in one place, `Adapter\SessionGraphicToken::of()`, which `WooGraphicOwners::current()` reads too; the sign-in as `Service\SignInGraphics::carry()` over `GraphicSessions` and `GraphicHandover`, unit tested with the in-memory fakes and mutated, which `GraphicHooks` builds when WooCommerce's action fires; and the owner's columns in one place, `Adapter\GraphicOwnerColumns::of()`, which `PostGraphics::add()` and `PostGraphicHandover::give()` both write. `Hooks\GraphicSignIn` is gone. The coordinator agreed the deviation.
+
+**Tests.** `SignInGraphicsTest` (red: `SignInGraphics` not found, SignInGraphicsTest.php:58; break: the token not let go, red at :68); `GraphicSignInTest` holds that `ofOwner()` finds the graphics after the handover (break: the author column written 0, red at GraphicSignInTest.php:69).
+
+**Status:** Accepted.
+
+### D-2742 · The site is full by one rule (the lane audit's should-fix 4) · 2026-12-09
+
+**Context.** The lane audit found two rules for a full site: `SiteCount::state()` (`held >= limit`, D-2732), which the settings and Site Health read, and `UploadLimits::siteFull()` (`unordered >= site`, 1.9.0), which refuses the upload. They agreed, by two copies.
+
+**Decision.** `UploadLimits::siteFull()` asks `SiteCount`: full where its state is `Full`. The count's thresholds are SiteCount's alone.
+
+**Tests.** `UploadLimitsTest::test_the_upload_and_the_settings_count_say_full_by_one_rule`, at the limit less one, at it and past it. A refactor: it passed before the change too. Break: SiteCount's rule moved to `held > limit`, red at UploadLimitsTest.php:141 (the upload's refusal follows it) and :150 (the existing site test), so the two can no longer drift apart.
+
+**Status:** Accepted.
+
+### D-2743 · The way to the upload is said once and only before a graphic is on the deck (the lane audit's minor 6 and the script's ID) · 2026-12-09
+
+**Context.** The lane audit found that `UploadLink` (D-2736) kept the card's "Upload your graphic" and the status's "This deck takes your own graphic: upload it under the list of decks." once the shopper's graphic was on the deck, where the upload is done, and said the status's line on every render of the deck step, Show more and a width among them, so the live region repeated it. It also found `graphicOpen` finding the file field by an ID of its own, `cbuild-graphic-file`, beside the template's `#cbuild-graphic`.
+
+**Decision.**
+
+- Neither the link nor the status's line where the editor's `art.shown` is true.
+- The status's line only where the deck in the link's picks differs from the deck in `_was`, the picks before the change. A build with no picks sends no `_was` before its first, so a link with none counts as the deck's pick: a page opened at a link says it once, which a live region's first text does not announce.
+- `graphicOpen` finds the section the link's own `href` names, as `step.php` writes it, and focuses its `input[type=file]`, as `graphicRemove` finds it from the form. The ID lives in the template alone.
+
+**Tests.** `UploadLinkTest::test_the_upload_is_pointed_at_only_before_a_graphic_is_on_the_deck` (red at UploadLinkTest.php:68) and `test_the_status_says_where_the_upload_is_only_on_the_decks_pick` (red at :82). Breaks: the art check removed, red at :68; the pick check removed, red at :82. Vitest's "focuses the file field in the section the link's address names" (red at graphic-actions.test.ts:358 with the ID; break: the section's ID written in the script again, red at :358).
+
+**Status:** Accepted.
+
+### D-2744 · A moment is dated as the shop writes dates by one helper (the lane audit's minor 5) · 2026-12-09
+
+**Context.** The lane audit found `SavedGraphicLine::day()` (D-2738) copying `MyBuildsView::when()`: a `WC_DateTime` from the moment's seconds, the site's time zone, `wc_format_datetime()`. phpstan's `DateTimeInterface::__construct()` rule allowed both methods.
+
+**Decision.** `Support\ShopDate::of( DateTimeInterface )` holds the rule, and both call it. phpstan's `allowInMethods` names `ShopDate::of()` alone. `MyBuildsView::when()` is private, so 1.9.0's class gains no called method (D-1351).
+
+**Tests.** `ShopDateTest::test_a_moment_is_the_day_it_is_in_the_sites_time_zone` (red: ShopDate not found, ShopDateTest.php:30). Break: the site's time zone not set, red at :32. `SavedGraphicLineTest` and `SavedBuildsPageTest` unchanged and green.
+
+**Status:** Accepted.
+
+### D-2745 · An upload frees what keeps a shopper under the count, never a saved build's graphic (the lane audit's should-fixes 7 and 10) · 2026-12-09
+
+**Context.** The lane audit found two gaps in the graphic count, `graphic_count`, five by default. First, the sign-in (D-2739) carries a guest's graphics into the account whatever the account already keeps, so an account can hold more than the count, and `GraphicRoom::replaced()` then freed one at a time, leaving it past the count. Second, `replaced()` could pick a graphic a saved build holds, which #300 (D-2737) keeps on Remove graphic. The coordinator's decision: delete nothing at sign-in, free at the next upload, and never replace a saved build's graphic.
+
+**Decision.**
+
+- New `Domain\Graphic\GraphicsFreed::of( kept, most, held )`. It frees the oldest graphics that neither an order nor a saved build holds, as many as leave room for the new one under the count: one at the count, more after a carry. Where too few are free, it throws `GraphicRefused( UploadRefusal::Full )`, the existing at-the-limit words, `cbuild_graphic_full`.
+- The sign-in deletes nothing. `SignInGraphicsTest` asserts it.
+- `GraphicUploads::withSaved( SavedBuildStore )`, wired in `Additions` (D-208), gives the saved builds' art tokens, a signed-in shopper's alone, and the upload removes every graphic freed. A copy built as 1.9.0 built it reads no saved build.
+- `GraphicRoom::replaced()` stays as an `@api` delegate, since 1.9.0's `GraphicUploads` calls it.
+
+**Tests.**
+
+- `GraphicsFreedTest` (red: GraphicsFreed not found).
+- `GraphicUploadsTest::test_a_graphic_a_saved_build_holds_is_never_the_one_replaced` (red at :227, no `withSaved`).
+- `GraphicUploadsTest::test_a_shopper_whose_every_graphic_a_saved_build_or_an_order_holds_is_refused_at_the_limit` (red at :244).
+- `GraphicUploadsTest::test_an_upload_past_the_count_a_sign_in_carried_frees_enough_to_be_back_under_it` (red at :267, seven kept after one replaced).
+- Breaks:
+  - no saved build read: red at GraphicUploadsTest.php:236 and :251;
+  - one freed at a time: red at :267 and GraphicsFreedTest.php:40;
+  - a held graphic freed: red at GraphicsFreedTest.php:46 and :60.
+
+**Status:** Accepted.
+
+### D-2746 · Whether the shop offers a graphic is read once a request (the lane audit's minor 8) · 2026-12-09
+
+**Context.** The lane audit found that `WooGraphicsUsed::inUse()` (D-2770) read its two rows each time it was asked. Site Health's three graphics checks and the settings' two cards each ask, in one request. WordPress's query cache answers a repeat without a database query, but each repeat still runs its query: `pre_get_posts`, the cache key and WooCommerce's product query.
+
+**Decision.** The adapter keeps its answer in a private `?bool`. The container builds one adapter a request, so the answer holds for that request alone. The integration suite shares one container across its tests, so `IntegrationTestCase::set_up()` gives it a fresh adapter for each test, which is a request. `GraphicsUsedTest`'s steps that stand for the next request build their own adapter or container.
+
+**Tests.** `GraphicsUsedTest::test_it_is_read_once_a_request`. It counts the database's queries and `pre_get_posts` across a second `inUse()`, unticked and ticked. Red at GraphicsUsedTest.php:120 before the fix. Break: the answer read again each time, red at :120. GraphicsUsedTest, SiteHealthTest, SettingsPageTest, SettingsFormTest, GraphicEditorTest and GraphicRouteTest are green on lane 3 (115 tests).
+
+**Status:** Accepted.
+
+### D-2747 · The lane's mutants killed, and two rules given one home each (the handback's mutation and coverage gates) · 2026-12-09
+
+**Context.** The lane's handback gates, run on the change since `origin/m20-graphic-orders`, found the following.
+
+- `composer infection:diff`: 29 escaped and 14 uncovered mutants.
+- `npm run mutate:js -- --diff`: no run at all. The sandbox lacked `tests/e2e/support/firefox-home.ts`, which `tests/js/e2e-firefox-home.test.ts` imports (D-2720). Once it ran, one `??` fallback survived.
+- `composer test:coverage`: 7 domain branches not covered. They were all in `TypeName`'s `match` on the enum, whose unhandled case no test reaches.
+
+**Decision.**
+
+- **One rule for the tokens.** `Service\SavedArtTokens::of( store, owner )` gives the tokens of the graphics a signed-in shopper's saved builds hold. `RemovedGraphics::letGo()` (D-2737) and `GraphicUploads` (D-2745) both read it; each had a copy of the rule. It asks the store nothing for a visitor or for no one.
+- **One rule for the orders.** `Domain\Graphic\HoldingOrders::of( graphic )` gives the orders that hold a graphic: its list, else 1.9.0's one order, and 0 is none. `GraphicUntil` reads it. `GraphicPurge::orders()` keeps its own copy for now. The purge is A4's work (D-2507, D-2689), so this lane leaves it alone; it can read `HoldingOrders` once A4 lands.
+- **Rewrites that leave no equivalent mutant.**
+  - `SavedGraphicLine::saving()` returns early for no graphic.
+  - `GraphicsFreed` takes `max( 0, … )` in place of an early return.
+  - `TypeName` uses a ternary on its two types.
+  - `graphicOpen` reads the anchor's `hash`, with no fallback ID.
+- **`SrgbFile` is excluded from Infection**, beside `SrgbProfile`, with the same reason. It reads through WordPress's filesystem, and `SrgbProfileTest` (integration) holds it.
+- **StrykerJS's sandbox carries `firefox-home.ts`**, as it carries `runner-speed.ts` (D-2489).
+
+**Tests.**
+
+- `HoldingOrdersTest` and `SavedArtTokensTest` (the latter also covers `RemovedGraphics`' answers, and checks that it starts no session).
+- `GraphicOwnerColumnsTest`.
+- `MyBuildsViewTest`'s graphic line given by `withKept()`.
+- `UploadLinkTest`'s defaults.
+- "A copy" checks for each `with*()` the lane added.
+- A `GraphicsFreedTest` case two under the count.
+
+**Status:** Accepted.
+
+### D-2748 · The smart swaps' tests count the swaps shown, beside the upload's hidden link (#295) · 2026-12-09
+
+**Context.** The handback's focused run found `builder.spec.ts:14108`, "the picked card offers its swap…", red on chromium-desktop and chromium-phone: `locator('.cbuild-card--chosen').locator('.cbuild-swap')` expected 1, received 2. #295 (D-2736) put the upload's link in the picked card's line of links, with the swaps' class for their look, hidden on every card that does not take a graphic.
+
+**Decision.** The two swaps tests count `.cbuild-swap:visible`, what the shopper sees, and the link keeps its class. The test still holds what it says: one swap shown on the picked card, none on the others.
+
+**Tests.** The Smart swaps (#135) describe, green on chromium-desktop and chromium-phone after the change (8 passed, with the Motion test that failed once under the long run: #278, commented).
+
+**Status:** Accepted.
+
+### D-2749 · With the script, a chosen file is uploaded at once · 2026-12-09
+
+**Context.** Zach asked why the shopper has to press Upload after choosing a file. The coordinator decided by researched practice:
+
+- WCAG 3.2.2 On Input: updating content on the same page, with focus kept, is no change of context.
+- Product editors upload on selection.
+- The Ministry of Justice's multi-file upload pattern does the same.
+
+**Decision.**
+
+- With the script, the file field's change starts the upload, through `actions.graphicChosen`, the same path `actions.graphicUpload` takes on submit. Where the editor's chunk can't load, the plain form is sent.
+- Upload is hidden by the script (`data-wp-bind--hidden="state.live"`, as the shelf's Search and Apply are) and stays in the markup for the page without it.
+- The chip's own `display` outweighed the builder's `[hidden]`, so `.cbuild .cbuild-chip[hidden]` hides it.
+- Focus stays on the field. Past a moment the polite region says the image is uploading, then the graphic is placed.
+- A refusal is said in its alert, and the field is described by it too (`aria-describedby` names `cbuild-graphic-refused` after the rights line). The field is emptied after each try, so choosing the same file again is a change and is sent again.
+- Without the script, nothing changes: Upload sends the form.
+- The rights line stays before the field.
+
+**Tests.**
+
+- `graphic-editor.spec.ts`, "uploads as the file is chosen, focus kept on the field". Red at :1244 before the change (Upload shown), and a break with the field's change handler removed is red at :1255. Covered there:
+  - Upload hidden with the script and shown without it;
+  - a GIF refused and said, describing the field, which keeps focus;
+  - the same file chosen again is sent again;
+  - an image placed with no press;
+  - axe on both states.
+- The editor's other tests choose a file through one helper that presses Upload only without the script.
+- Vitest's "a file chosen" tests cover the change handler.
+
+**Status:** Accepted.
+
 ### D-2779 · A landing never stops a lane: the lane moves to a fresh worktree and keeps working · 2026-12-09
 
 **Context.** Landing #294 ran `land-i18n.sh` and `focused.sh --landing` in the Cowork lane's own checkout and on its sites. That needs a clean tree and the lane's sites, so the lane waited for it, about 35 minutes of one lane's three, before the lead saw the cost.
 
 **Decision.** When the lead lands a lane from that lane's checkout, the lane moves at once to a new worktree at the same commit, with any drafts it keeps under `tmp/` copied over. There it keeps working on whatever needs no site: unit tests, `composer check`, `npm run check`. Once the landing's step 4 is done and the lead says so, it takes its lane's sites back. The old worktree is removed by `land-done.sh` with the landing. STANDARDS.md's landing routine says so.
+
+**Status:** Accepted.
+
+### D-2780 · Next's press gives Next the next step's words and its step, so a press before the answer goes where it says · 2026-12-09
+
+**Context.** The lane audit of #228 (D-2778), should-fix 2: `renaming()` (D-2615) gave the bar's Next the next step's words alone, and the bar's button sends `state.view.bar.next.value` (`templates/builder/bar.php`). At No risers that moves the builder on, Next read "Next: Hardware" and went to Bearings until the answer came; a press of it in that second went where it did not say.
+
+**Decision.** `next.ahead` is the next step's Next whole, `{text, value}`, on the step and on the bar (`StepView`, `BarView::ahead()`, `schema/state.json`), both empty where Next goes to the review and at the review and on the change panel. `renaming()` gives Next both and puts both back at a limit. The state route's shape changes inside 1.10.0, which has not shipped.
+
+**Tests.** Red, `store.test.ts` "gives Next the next step’s words and step at No risers’ press, and both back at a limit": "expected { text: { …(2) }, …(3) } to deeply equal { text: 'Next: Hardware', …(2) }". Green. Break, `renaming()` setting the words alone: that test, "expected { text: 'Next: Hardware', …(3) } to match object", with `press-leave.test.ts` "expected 'bearings' to be 'hardware'" and the Next press's "where it says: expected 'trucks' to be 'wheels'". `HeldAnswerViewTest` holds each step's `ahead` and the bar's on a step alone; the press fixtures were written again (`CBUILD_WRITE_PRESSES=1`).
+
+**Status:** Accepted.
+
+### D-2781 · The room a pick keeps: a swap down and one up on rows of their own, one mixin, its words once on the lists, bounded by every part and every form · 2026-12-09
+
+**Context.** The lane audit (D-2778): should-fix 1, the swaps' room put a swap down's words and a swap up's in one grid cell, so it kept the taller alone, and a card offered both (`Swapper::slot()`) wraps them to two rows in a 221 px card; should-fix 5, the swaps' room and the change's were two techniques, a grid cell and floats with `margin-inline-end: -100%`; minor 7, the room's four strings were bound on every card; minor 8, the room was bounded by the listed page's prices and by two of the forms.
+
+**Decision.**
+
+- **Rows.** One private mixin, `-room()` in `_cards.scss`, lays the room's words out unseen in the grid cells the answer's own take. The change keeps one cell, its words in a span of their own (`templates/builder/step.php`), as one change is said; the swaps keep two rows, the second swap in the second. The swaps' room is now kept through an answer that brings swaps too (`carry()`), which D-2616 had left out, as one swap fills the first row and the second stays until the next press.
+- **Once.** `StepRoom::of()` gives the words as the custom properties `--cbuild-room-more`, `--cbuild-room-less`, `--cbuild-room-down` and `--cbuild-room-up`, each a CSS string with a quote and a backslash escaped and a control character a space, which the step's lists hold (`data-wp-bind--style`) for every card to read. They are listed in `docs/HOOKS.md` with the properties the builder sets.
+- **Bounds.** The state answer gives the step's `dearest` part's price over every part it holds, offered or hidden, listed or not (`StateAnswer::dearest()`), and the room takes the longer of it and the listed cards'. Every form is in the room (D-2616 says what is left out).
+
+**Tests.** Red, the late-answer test (`builder.spec.ts`, "a pick’s answer a second late moves nothing on the page"), its new case giving the picked wheels a second swap, with the room as 1.9.0's tree kept it, one row dropped at an answer with swaps: on chromium-phone "the wheels, offered both swaps's layout shift: 0.012 … cbuild-card 639→687". Green on chromium-desktop and chromium-phone. Break, the swaps in one row (`$stacked: false`): "the swap up under the swap down" on both. The motion test with answers a second late (`CBUILD_STATE_DELAY=1000`) green on both. `StateAnswerTest` holds the dearest part, hidden and past the page; its break, the hidden left out: "'$54.00'" for "'$99.00'". `HeldAnswerViewTest` holds the style, the dearest part past the page, the escaping and a step that lists nothing. Infection on the changed lines: a step up at a change of 1, -1 or 0 says only the sign, and "same price" is the shortest in English, the suite's language, so its five integer mutants are ignored with that reason, as D-2616's swap down is. The state answer carries what bounds the room, `dearest` and `step_parts` (named so, not `parts`, which would read as the build's parts), listed in the published schema as fields added in 1.10.0. A step that holds one part, listed or hidden, can offer no swap, so it keeps no swap rows: its break, the rows kept at one part (`< 1` for `< 2`), fails `HeldAnswerViewTest` at "one part" with both swap words in the style. The style budget: 9,823 of 10,240 B Brotli (9,825 right to left), from 9,791 before the mixin and the custom properties, and the script 14,566 of 15,360 B.
+
+**Status:** Accepted.
+
+### D-2782 · The estimate's height is read once a view is drawn, not at the press · 2026-12-09
+
+**Context.** The lane audit (D-2778), minor 6: the builder's click listener gave back the estimate's room (`roomGone()`), and `reserve()` then read the estimate's height in the same task, a forced layout inside every pick's interaction.
+
+**Decision.** The estimate's own height is read in the frame after a view is drawn (`measureEstimate()`, from `show.ts` and at the store's start), with the room it keeps set aside for the read and put back; a press sets the height read and lays nothing out. A press before any height is read keeps none, as no answer has yet changed the estimate.
+
+**Tests.** Red, `held-room.test.ts` "keeps the bar’s estimate at its height as drawn from the press until the next, reading no layout at the press": "read in the frame after, not at once: expected "vi.fn()" to not be called at all, but actually been called 1 times". Green. `store.test.ts` "reads the estimate’s height once the builder starts and once an answer is drawn, for a press to keep" holds both reads and a test's reset; StrykerJS on the changed lines killed each, the start's read, the answer's and the reset's. The empty height a page starts with is marked equivalent: any word but a length is a value the browser refuses. The motion test with answers a second late green on both Chromium projects, the grip's estimate hold among them. "paints a pick within 100 ms on a CPU slowed four times" failed once at 104 ms on chromium-phone in the focused run under its load, and passed alone three times after.
+
+**Status:** Accepted.
+
+### D-2783 · What the presses share has one home each: hush, photoBoxes, estimateOf and StepName · 2026-12-09
+
+**Context.** The lane audit (D-2778): should-fix 3, "blank the Showing count and put it back at a limit" had three homes (`press-leave.ts`, `press-onward.ts`, `press-fold.ts`); should-fix 4, `press-leave.ts` copied `show.ts`'s measuring of the stage's photos; minors 9 to 11, the bar's estimate found in two modules, "Review, or the step's label" said three times in `RailView` and `StepView`, and `leave` imported under the action's own name in `card-actions.ts`.
+
+**Decision.** `hush()` in `press-undo.ts` empties the line and gives what puts it back, a line sent with no count put back empty as before; `photoBoxes()` in `boxes.ts` and `estimateOf()` in `root.ts` find what they did; `StepName::of()`, a class of its own as a release adds no static method to a class the previous release shipped (D-1351), names a step; `card-actions.ts` imports `leave` as `leaveSlot`.
+
+**Tests.** `press-helpers.test.ts` and `HeldAnswerViewTest` hold the helpers. Break, `hush()` putting back an empty line: six tests, among them "takes the deck step’s width line and its count away at the press of Next, and puts them back at a limit" and "asks the width question again … when the press hits a limit". Every press test green as before.
+
+**Status:** Accepted.
+
+### D-2805 · The graphics' name key's Site Health test is added through DirectTests, and only while the shop offers or keeps a graphic · 2026-12-09
+
+**Context.** The landing of A4 (m20-a4) with Cowork's lane (m20-cowork-2) met in `SiteHealth::register()`. A4 added the name key's test (D-2705) with its own copy of the direct-test array code, and Cowork made one helper, `DirectTests::add()`, for every direct test (#294's audit, D-2734), and left the free space's and the graphics' tests out while no deck takes a graphic and none is stored (D-2770).
+
+**Decision.**
+
+- `NameKeyHealth::tests()` adds its test through `DirectTests::add()`, so there is one way a test is put in Site Health's list.
+- The name key's test is left out on the same terms as the graphics' others (D-2770). With no graphic offered and none stored, a changed key strands no file, so there is nothing to say. Where one is stored, the test runs as before.
+- The wiring gives `SiteHealth` Cowork's `withUsed()` and A4's `withNameKey()` together, and the list's order is the space's, the editor's, the count's, then the name key's.
+
+**Tests.** `SiteHealthTest`'s list of the plugin's tests, last: `cbuild_graphic_space`, `cbuild_graphic_editor`, `cbuild_graphic_count`, `cbuild_graphic_name_key`, once a deck takes a graphic. `GraphicsUsedTest::test_site_health_and_the_settings_leave_out_the_graphics_until_the_shop_offers_one` counts `cbuild_graphic_name_key` among the graphics' tests left out, then back once a deck is ticked. Break: the name key's filter not gated, red at :129 with it listed while no deck takes one ("no deck takes one"). The name key's own tests are unchanged.
+
+**Status:** Accepted.
+
+### D-2806 · The purge reads a graphic's orders through HoldingOrders, and its own copy goes · 2026-12-09
+
+**Context.** After the landing merge there were two homes for which orders hold a graphic: `GraphicPurge::orders()`, the wave's, and Cowork's `Domain\Graphic\HoldingOrders::of()` (`GraphicUntil` uses it). They read the same: 1.10.0's list, else the one order 1.9.0 kept. HoldingOrders also leaves out 0, which a 1.9.0 graphic with no order gives, and which the purge's `held()` already filtered out before asking.
+
+**Decision.** `GraphicPurge` calls `HoldingOrders::of()` in `kept()` and `held()`, and its private `orders()` is deleted, so there is one home (the landing's note 2). Nothing a purge keeps or deletes changes, and no order 0 is asked for, as before.
+
+**Tests.** `GraphicPurgeTest::test_a_graphic_of_1_9_0_is_held_by_its_one_order_and_one_with_none_asks_for_none`: a 1.9.0 graphic held by its one order, not completed, is kept; one with none goes on the unordered clock; only order 9 is asked for. It passes before and after the switch, as a refactor's test does. Break: HoldingOrders without 1.9.0's one order, red at :80, "Failed asserting that 2 is identical to 1." The rest of `GraphicPurgeTest` and `HoldingOrdersTest` stay green.
 
 **Status:** Accepted.

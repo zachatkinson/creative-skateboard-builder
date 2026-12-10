@@ -5,6 +5,7 @@
 		"assets/src/builder/index.ts",
 		"assets/src/builder/kit-search.ts",
 		"assets/src/builder/name.ts",
+		"assets/src/builder/press-leave.ts",
 		"assets/src/builder/reset.ts",
 		"assets/src/builder/root.ts",
 		"assets/src/builder/shape.ts",
