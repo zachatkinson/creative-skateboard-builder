@@ -1505,6 +1505,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2781 · The room a pick keeps: a swap down and one up on rows of their own, one mixin, its words once on the lists, bounded by every part and every form · 2026-12-09](#d-2781--the-room-a-pick-keeps-a-swap-down-and-one-up-on-rows-of-their-own-one-mixin-its-words-once-on-the-lists-bounded-by-every-part-and-every-form--2026-12-09)
 - [D-2782 · The estimate's height is read once a view is drawn, not at the press · 2026-12-09](#d-2782--the-estimates-height-is-read-once-a-view-is-drawn-not-at-the-press--2026-12-09)
 - [D-2783 · What the presses share has one home each: hush, photoBoxes, estimateOf and StepName · 2026-12-09](#d-2783--what-the-presses-share-has-one-home-each-hush-photoboxes-estimateof-and-stepname--2026-12-09)
+- [D-2784 · AR's shift test waits for the model to be made before it looks for See it at real size · 2026-12-09](#d-2784--ars-shift-test-waits-for-the-model-to-be-made-before-it-looks-for-see-it-at-real-size--2026-12-09)
 - [D-2790 · A failed browser test attaches the page it was last served: status, title and the body's first 2 KB · 2026-12-09](#d-2790--a-failed-browser-test-attaches-the-page-it-was-last-served-status-title-and-the-bodys-first-2-kb--2026-12-09)
 - [D-2791 · A browser test reads a style its transitions move once they have finished, not when one property has settled · 2026-12-09](#d-2791--a-browser-test-reads-a-style-its-transitions-move-once-they-have-finished-not-when-one-property-has-settled--2026-12-09)
 
@@ -22737,3 +22738,13 @@ Each property was shown to fail with its decoder broken (a check taken out or lo
 **Tests.** Red: `e2e-finished.test.ts`, "Cannot find module '../e2e/support/finished'". Green: its three cases. Breaks: the cancelled one waited for, "takes a cancelled transition as done…", "expected false to be true"; one pass in place of the loop, "the second started: expected true to be false".
 
 **Status:** Accepted, the ring's read to follow with #309's red run.
+
+### D-2784 · AR's shift test waits for the model to be made before it looks for See it at real size · 2026-12-09
+
+**Context.** #310. "moves nothing on the page as it shows" (`ar.spec.ts:731`) failed once in 6.0 s while another lane ran 1,146 browser tests beside it, and passed 5 of 5 alone; its error text was not kept. The issue asked whether a slow frame could put a real shift in the window the test reads. Under Chromium's CPU slowed four times it passed 3 of 3; at eight times it failed 1 of 3 and at sixteen 3 of 3, each time on the button's `toBeVisible()`, "element(s) not found", not on a shift. A run that fails at an expect's 5 s takes about 6 s with the page's load, as #310's did. The button keeps its place unseen until its model is made (D-903), on the page's main thread, which load slows past 5 s: the cause D-2612 found in the banner's test.
+
+**Decision.** The test waits for the model, `madeModels( page, 1 )`, with no limit of its own, then looks for the button, as D-2612's does. The window it reads shifts in is unchanged: from before the press to 500 ms after the button shows, shifts with no recent input. At sixteen times slower no shift was seen in it, so no slow frame puts a real shift there. No timeout moved.
+
+**Tests.** Red with `CBUILD_CPU_SLOW=16`, chromium-desktop, three runs: 3 of 3 "expect(locator).toBeVisible() failed / element(s) not found". Green with the same slowing on chromium-desktop and chromium-phone, three each: 6 passed. Break, the wait taken out: 3 of 4 the same failure (ar.spec.ts:774). The whole of `ar.spec.ts` at eight times slower on both projects: 46 passed, 12 skipped, so no other AR test leans on time. WebKit can't slow its CPU. Covers the shift test; it does not say what failed in #310's own run, whose text was not kept, though its 6.0 s fits this failure.
+
+**Status:** Accepted. #310 closes with it.
