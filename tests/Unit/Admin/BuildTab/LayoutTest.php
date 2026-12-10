@@ -59,7 +59,7 @@ final class LayoutTest extends TestCase {
 		self::assertSame( array( 'Image editor', $said, true ), array( $fields['graphic_editor_said']['label'], $fields['graphic_editor_said']['value'] ?? null, $fields['graphic_editor_said']['readOnly'] ?? null ) );
 		self::assertContains( 'graphic_editor_said', $form['card']->toArray()['fields'] );
 		$switches = $layout->groups( array(), array(), 7 )[2]['fields'];
-		self::assertSame( "A deck whose Part specs take your own graphic lets the shopper upload a JPEG or PNG of their own. A build that holds one can't be added to the cart yet. " . $said, $switches[6]['note'] );
+		self::assertSame( 'A deck whose Part specs take your own graphic lets the shopper upload a JPEG or PNG of their own and order it printed on that deck, once they confirm its proof. ' . $said, $switches[6]['note'] );
 		self::assertSame( 'A card whose part a suggested build uses says which, such as "Picked for Street". Off, no card says it.', $switches[1]['note'], 'said under Your own graphic alone' );
 		self::assertNotContains( 'graphic_editor_said', self::form( array(), array() )['card']['fields'], 'nothing where each type is saved' );
 	}

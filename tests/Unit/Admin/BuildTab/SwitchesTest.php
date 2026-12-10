@@ -96,7 +96,7 @@ final class SwitchesTest extends TestCase {
 		self::assertSame( '0', self::form( array( 'own_graphic' => 1 ) )['own_graphic']['value'], 'only true is on' );
 		self::assertSame( '1', self::form( array( 'own_graphic' => true ) )['own_graphic']['value'] );
 		self::assertSame( 'shop', self::form( array( 'shop_switches' => array( 'own_graphic' ), 'own_graphic' => true ) )['own_graphic']['value'], 'a kit that follows the shop (D-2492)' );
-		self::assertSame( "A deck that takes one lets the shopper upload a JPEG or PNG of their own. A build with one can't be ordered yet.", self::form( array() )['own_graphic']['description'], 'says a build with one waits out of the cart (UX-7, D-2258)' );
+		self::assertSame( 'A deck that takes one lets the shopper upload a JPEG or PNG of their own, printed on the deck once they confirm its proof.', self::form( array() )['own_graphic']['description'], 'from 1.10.0 a build with one is ordered (the walkthrough\'s D-5, D-2820)' );
 		self::assertSame( '1', self::form( array() )['guide']['value'], 'the others stay on by default' );
 	}
 
@@ -151,7 +151,7 @@ final class SwitchesTest extends TestCase {
 		self::assertSame( 'The 3D view is drawn from the parts\' sizes, true to scale with shapes simplified. Where a browser can\'t show it, the 2D picture stays. To choose its trick buttons and where it opens, choose 3D view or Both under Board view, then save.', $flat[3]['note'] );
 		self::assertStringStartsWith( 'At the review, saves the build', $flat[4]['note'] );
 		self::assertStringStartsWith( 'At the review, the build\'s link', $flat[5]['note'] );
-		self::assertSame( "A deck whose Part specs take your own graphic lets the shopper upload a JPEG or PNG of their own. A build that holds one can't be added to the cart yet.", $flat[6]['note'] );
+		self::assertSame( 'A deck whose Part specs take your own graphic lets the shopper upload a JPEG or PNG of their own and order it printed on that deck, once they confirm its proof.', $flat[6]['note'] );
 		self::assertSame( array( 'shop', '2d', '3d', 'both' ), array_keys( $flat[3]['options'] ) );
 		self::assertSame( '3d', ( new Switches( new Fields() ) )->groups( array( 'board_view' => '3d' ) )[3]['value'] );
 	}

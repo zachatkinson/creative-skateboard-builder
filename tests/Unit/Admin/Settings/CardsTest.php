@@ -44,6 +44,13 @@ final class CardsTest extends TestCase {
 		self::assertSame( array( 'graphic_print_dpi', 'graphic_lead_days', 'graphic_white', 'graphic_print_type', 'graphic_print_bleed', 'graphic_refusals' ), $cards[5]['fields'], 'the printing\'s card, shut, from 1.10.0 (D-2200)' );
 	}
 
+	// The walkthrough's D-5 (D-2820): from 1.10.0 a build with a shopper's graphic is ordered, so no card says it can't be.
+	public function test_the_graphics_card_says_a_build_with_one_is_ordered_once_its_proof_is_confirmed(): void {
+		$desc = array_column( Cards::all(), 'desc', 'title' )['Shoppers\' own graphics'];
+		self::assertStringEndsWith( 'A build that holds a shopper\'s graphic goes to the cart once the shopper confirms its proof, and is printed once staff approve it.', $desc );
+		self::assertStringNotContainsString( 'yet', $desc );
+	}
+
 	public function test_a_card_holds_its_terms_and_one_that_is_not_a_card_holds_none(): void {
 		self::assertSame( array( 'rate', 'header' ), Cards::terms( Cards::REQUESTS ) );
 		self::assertSame( array(), Cards::terms( Cards::SPECS ) );

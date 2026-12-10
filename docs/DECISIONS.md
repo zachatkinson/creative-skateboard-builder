@@ -1732,6 +1732,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2796 · The ray test of a mesh's faces walks a tree of boxes round its triangles · 2026-12-09](#d-2796--the-ray-test-of-a-meshs-faces-walks-a-tree-of-boxes-round-its-triangles--2026-12-09)
 - [D-2805 · The graphics' name key's Site Health test is added through DirectTests, and only while the shop offers or keeps a graphic · 2026-12-09](#d-2805--the-graphics-name-keys-site-health-test-is-added-through-directtests-and-only-while-the-shop-offers-or-keeps-a-graphic--2026-12-09)
 - [D-2806 · The purge reads a graphic's orders through HoldingOrders, and its own copy goes · 2026-12-09](#d-2806--the-purge-reads-a-graphics-orders-through-holdingorders-and-its-own-copy-goes--2026-12-09)
+- [D-2820 · The Build tab and the settings say a build with a shopper's graphic is ordered once its proof is confirmed (the walkthrough's D-5) · 2026-12-10](#d-2820--the-build-tab-and-the-settings-say-a-build-with-a-shoppers-graphic-is-ordered-once-its-proof-is-confirmed-the-walkthroughs-d-5--2026-12-10)
 
 ## The decisions
 
@@ -24095,5 +24096,20 @@ On origin/m20-graphic-orders at 1e1eaccf the gate finds 194 faults, all from bef
 **Decision.** `GraphicPurge` calls `HoldingOrders::of()` in `kept()` and `held()`, and its private `orders()` is deleted, so there is one home (the landing's note 2). Nothing a purge keeps or deletes changes, and no order 0 is asked for, as before.
 
 **Tests.** `GraphicPurgeTest::test_a_graphic_of_1_9_0_is_held_by_its_one_order_and_one_with_none_asks_for_none`: a 1.9.0 graphic held by its one order, not completed, is kept; one with none goes on the unordered clock; only order 9 is asked for. It passes before and after the switch, as a refactor's test does. Break: HoldingOrders without 1.9.0's one order, red at :80, "Failed asserting that 2 is identical to 1." The rest of `GraphicPurgeTest` and `HoldingOrdersTest` stay green.
+
+**Status:** Accepted.
+
+### D-2820 · The Build tab and the settings say a build with a shopper's graphic is ordered once its proof is confirmed (the walkthrough's D-5) · 2026-12-10
+
+**Context.** The M20 walkthrough's D-5. On the Build tab, the help under Your own graphic still says "A build with one can't be ordered yet." The note for the page without the script and the settings' card for shoppers' graphics say the same. From 1.10.0 the build is ordered (A3).
+
+**Decision.**
+
+- The help says "A deck that takes one lets the shopper upload a JPEG or PNG of their own, printed on the deck once they confirm its proof." It is within the 140 characters a help may have.
+- The note says the same at length.
+- The settings card says the build goes to the cart once the shopper confirms its proof, and is printed once staff approve it.
+- fr_CA follows in its own commit. readme.txt's 1.9.0 entry stays as history.
+
+**Tests.** `SwitchesTest` and `LayoutTest` hold the new words. `CardsTest::test_the_graphics_card_says_a_build_with_one_is_ordered_once_its_proof_is_confirmed` was red at CardsTest.php:50 on the old sentence.
 
 **Status:** Accepted.
