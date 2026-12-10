@@ -1733,6 +1733,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2805 · The graphics' name key's Site Health test is added through DirectTests, and only while the shop offers or keeps a graphic · 2026-12-09](#d-2805--the-graphics-name-keys-site-health-test-is-added-through-directtests-and-only-while-the-shop-offers-or-keeps-a-graphic--2026-12-09)
 - [D-2806 · The purge reads a graphic's orders through HoldingOrders, and its own copy goes · 2026-12-09](#d-2806--the-purge-reads-a-graphics-orders-through-holdingorders-and-its-own-copy-goes--2026-12-09)
 - [D-2820 · The Build tab and the settings say a build with a shopper's graphic is ordered once its proof is confirmed (the walkthrough's D-5) · 2026-12-10](#d-2820--the-build-tab-and-the-settings-say-a-build-with-a-shoppers-graphic-is-ordered-once-its-proof-is-confirmed-the-walkthroughs-d-5--2026-12-10)
+- [D-2822 · A line the server only says is drawn as its words in full, not a turned-off input (the walkthrough's D-10) · 2026-12-10](#d-2822--a-line-the-server-only-says-is-drawn-as-its-words-in-full-not-a-turned-off-input-the-walkthroughs-d-10--2026-12-10)
 
 ## The decisions
 
@@ -24111,5 +24112,15 @@ On origin/m20-graphic-orders at 1e1eaccf the gate finds 194 faults, all from bef
 - fr_CA follows in its own commit. readme.txt's 1.9.0 entry stays as history.
 
 **Tests.** `SwitchesTest` and `LayoutTest` hold the new words. `CardsTest::test_the_graphics_card_says_a_build_with_one_is_ordered_once_its_proof_is_confirmed` was red at CardsTest.php:50 on the old sentence.
+
+**Status:** Accepted.
+
+### D-2822 · A line the server only says is drawn as its words in full, not a turned-off input (the walkthrough's D-10) · 2026-12-10
+
+**Context.** The M20 walkthrough's D-10. The Build tab's Image editor line, a `Field::says()` line in the card's body, was drawn as a turned-off one-line input (D-620). The host's instructions were cut off, in grey on grey. The other `says()` fields are the cards' closed summaries, drawn by DataForm's card header.
+
+**Decision.** A read-only field with nowhere it comes from (no `source`) is DataForm's own read-only field. Its words are drawn in full as text under the label, which anyone reads in order. A read-only field with a source stays a turned-off control with the source as its description (D-620). The page without the script already says the words in the switch's note.
+
+**Tests.** `admin-form-describe.test.ts`, "draws a line the server only says as its words in full, not a turned-off input". It was red before the change: `readOnly` undefined.
 
 **Status:** Accepted.
