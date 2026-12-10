@@ -1580,6 +1580,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2748 · The smart swaps' tests count the swaps shown, beside the upload's hidden link (#295) · 2026-12-09](#d-2748--the-smart-swaps-tests-count-the-swaps-shown-beside-the-uploads-hidden-link-295--2026-12-09)
 - [D-2749 · With the script, a chosen file is uploaded at once · 2026-12-09](#d-2749--with-the-script-a-chosen-file-is-uploaded-at-once--2026-12-09)
 - [D-2805 · The graphics' name key's Site Health test is added through DirectTests, and only while the shop offers or keeps a graphic · 2026-12-09](#d-2805--the-graphics-name-keys-site-health-test-is-added-through-directtests-and-only-while-the-shop-offers-or-keeps-a-graphic--2026-12-09)
+- [D-2806 · The purge reads a graphic's orders through HoldingOrders, and its own copy goes · 2026-12-09](#d-2806--the-purge-reads-a-graphics-orders-through-holdingorders-and-its-own-copy-goes--2026-12-09)
 
 ## The decisions
 
@@ -23771,5 +23772,15 @@ In #294's lane audit, finding 6: the builder never asked whether any type is sav
 - The wiring gives `SiteHealth` Cowork's `withUsed()` and A4's `withNameKey()` together, and the list's order is the space's, the editor's, the count's, then the name key's.
 
 **Tests.** `SiteHealthTest`'s list of the plugin's tests, last: `cbuild_graphic_space`, `cbuild_graphic_editor`, `cbuild_graphic_count`, `cbuild_graphic_name_key`, once a deck takes a graphic. `GraphicsUsedTest::test_site_health_and_the_settings_leave_out_the_graphics_until_the_shop_offers_one` counts `cbuild_graphic_name_key` among the graphics' tests left out, then back once a deck is ticked. Break: the name key's filter not gated, red at :129 with it listed while no deck takes one ("no deck takes one"). The name key's own tests are unchanged.
+
+**Status:** Accepted.
+
+### D-2806 · The purge reads a graphic's orders through HoldingOrders, and its own copy goes · 2026-12-09
+
+**Context.** After the landing merge there were two homes for which orders hold a graphic: `GraphicPurge::orders()`, the wave's, and Cowork's `Domain\Graphic\HoldingOrders::of()` (`GraphicUntil` uses it). They read the same: 1.10.0's list, else the one order 1.9.0 kept. HoldingOrders also leaves out 0, which a 1.9.0 graphic with no order gives, and which the purge's `held()` already filtered out before asking.
+
+**Decision.** `GraphicPurge` calls `HoldingOrders::of()` in `kept()` and `held()`, and its private `orders()` is deleted, so there is one home (the landing's note 2). Nothing a purge keeps or deletes changes, and no order 0 is asked for, as before.
+
+**Tests.** `GraphicPurgeTest::test_a_graphic_of_1_9_0_is_held_by_its_one_order_and_one_with_none_asks_for_none`: a 1.9.0 graphic held by its one order, not completed, is kept; one with none goes on the unordered clock; only order 9 is asked for. It passes before and after the switch, as a refactor's test does. Break: HoldingOrders without 1.9.0's one order, red at :80, "Failed asserting that 2 is identical to 1." The rest of `GraphicPurgeTest` and `HoldingOrdersTest` stay green.
 
 **Status:** Accepted.

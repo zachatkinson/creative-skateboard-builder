@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\HoldingOrders;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicKept;
@@ -188,7 +189,7 @@ final class GraphicPurge {
 	private static function kept( GraphicRetention $retention, Graphic $graphic, array $ended ): GraphicKept {
 		$orders   = array();
 		$released = $graphic->released;
-		foreach ( self::orders( $graphic ) as $order ) {
+		foreach ( HoldingOrders::of( $graphic ) as $order ) {
 			if ( ! isset( $ended[ $order ] ) ) {
 				$orders[] = $order;
 				continue;
@@ -196,17 +197,6 @@ final class GraphicPurge {
 			$released = null === $released ? $ended[ $order ] : max( $released, $ended[ $order ] );
 		}
 		return new GraphicKept( $retention, $graphic->uploaded, $released, $orders );
-	}
-
-	/**
-	 * The orders that hold a graphic: from 1.10.0 its list, else the one order 1.9.0 kept (D-2507). A graphic 1.9.0 kept
-	 * with no order gives 0, which is no order: `held()` reads none for it, so its clock is the unordered one.
-	 *
-	 * @param Graphic $graphic The graphic.
-	 * @return list<int>
-	 */
-	private static function orders( Graphic $graphic ): array {
-		return array() === $graphic->orders ? array( $graphic->order ) : $graphic->orders;
 	}
 
 	/**
@@ -218,7 +208,7 @@ final class GraphicPurge {
 	private function held( GraphicPage $page ): array {
 		$orders = array();
 		foreach ( $page->graphics as $graphic ) {
-			array_push( $orders, ...self::orders( $graphic ) );
+			array_push( $orders, ...HoldingOrders::of( $graphic ) );
 		}
 		foreach ( $page->unreadable as $record ) {
 			$orders[] = $record->order;
