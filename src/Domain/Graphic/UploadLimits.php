@@ -213,7 +213,8 @@ final readonly class UploadLimits {
 	 * @param int $unordered How many graphics no order holds the site keeps now.
 	 */
 	public function siteFull( int $unordered ): bool {
-		return $unordered >= $this->site;
+		// One rule with the settings' count, which says Full by it too (the lane audit's should-fix 4, D-2742).
+		return SiteCountState::Full === ( new SiteCount( $unordered, $this->site ) )->state();
 	}
 
 	/**

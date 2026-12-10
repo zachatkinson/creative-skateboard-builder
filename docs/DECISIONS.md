@@ -1546,6 +1546,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2739 · A visitor's graphics come into their account as they sign in (#296; amends D-2108) · 2026-12-09](#d-2739--a-visitors-graphics-come-into-their-account-as-they-sign-in-296-amends-d-2108--2026-12-09)
 - [D-2740 · Remove graphic reads the shopper's cart from the session where the request has none (the lane audit's blocker) · 2026-12-09](#d-2740--remove-graphic-reads-the-shoppers-cart-from-the-session-where-the-request-has-none-the-lane-audits-blocker--2026-12-09)
 - [D-2741 · The sign-in is a service over two ports, and a graphic's owner columns have one rule (the lane audit's should-fixes 2 and 3) · 2026-12-09](#d-2741--the-sign-in-is-a-service-over-two-ports-and-a-graphics-owner-columns-have-one-rule-the-lane-audits-should-fixes-2-and-3--2026-12-09)
+- [D-2742 · The site is full by one rule (the lane audit's should-fix 4) · 2026-12-09](#d-2742--the-site-is-full-by-one-rule-the-lane-audits-should-fix-4--2026-12-09)
 
 ## The decisions
 
@@ -23173,5 +23174,15 @@ In #294's lane audit, finding 6: the builder never asked whether any type is sav
 **Decision.** Not on those types: `GraphicOwners`, `GraphicStore` and `PostGraphics` are 1.9.0's and loaded before an update swaps the files, so a method this release calls on them stops a request that began on 1.9.0 ("Call to undefined method"; D-1351, D-1352, `cbuild.previousMethod`). Instead: a new port, `GraphicSessions` (`token()`, `forget()`), with `WooGraphicSessions` through `ShopSession`; the token's rule in one place, `Adapter\SessionGraphicToken::of()`, which `WooGraphicOwners::current()` reads too; the sign-in as `Service\SignInGraphics::carry()` over `GraphicSessions` and `GraphicHandover`, unit tested with the in-memory fakes and mutated, which `GraphicHooks` builds when WooCommerce's action fires; and the owner's columns in one place, `Adapter\GraphicOwnerColumns::of()`, which `PostGraphics::add()` and `PostGraphicHandover::give()` both write. `Hooks\GraphicSignIn` is gone. The coordinator agreed the deviation.
 
 **Tests.** `SignInGraphicsTest` (red: `SignInGraphics` not found, SignInGraphicsTest.php:58; break: the token not let go, red at :68); `GraphicSignInTest` holds that `ofOwner()` finds the graphics after the handover (break: the author column written 0, red at GraphicSignInTest.php:69).
+
+**Status:** Accepted.
+
+### D-2742 · The site is full by one rule (the lane audit's should-fix 4) · 2026-12-09
+
+**Context.** The lane audit found two rules for a full site: `SiteCount::state()` (`held >= limit`, D-2732), which the settings and Site Health read, and `UploadLimits::siteFull()` (`unordered >= site`, 1.9.0), which refuses the upload. They agreed, by two copies.
+
+**Decision.** `UploadLimits::siteFull()` asks `SiteCount`: full where its state is `Full`. The count's thresholds are SiteCount's alone.
+
+**Tests.** `UploadLimitsTest::test_the_upload_and_the_settings_count_say_full_by_one_rule`, at the limit less one, at it and past it. A refactor: it passed before the change too. Break: SiteCount's rule moved to `held > limit`, red at UploadLimitsTest.php:141 (the upload's refusal follows it) and :150 (the existing site test), so the two can no longer drift apart.
 
 **Status:** Accepted.
