@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
 final class EditorWordsTest extends TestCase {
 
 	public function test_the_shopper_is_not_told_to_try_again(): void {
-		self::assertSame( 'This shop can\'t save uploaded images, so it can\'t take your own graphic. Choose another deck, or contact the shop.', EditorWords::refused() );
+		self::assertSame( 'This shop can\'t save this type of image right now. Try another type of image, or contact the shop.', EditorWords::refused() );
 		self::assertStringNotContainsString( 'again', EditorWords::refused() );
 	}
 

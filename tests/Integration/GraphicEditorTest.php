@@ -122,7 +122,8 @@ final class GraphicEditorTest extends CartTestCase {
 		self::assertNotFalse( $rights );
 		self::assertSame( 1, $rights->length );
 		self::assertSame( 'Upload only an image you own or have permission to print. The shop can refuse any graphic.', trim( (string) $rights->item( 0 )?->textContent ) );
-		$field = $path->query( '//input[@id="cbuild-graphic-file"][@aria-describedby="cbuild-graphic-rights"]' );
+		// From 1.10.0 the refusal is read with it too, after it, as a file is uploaded once chosen (#315, D-2749).
+		$field = $path->query( '//input[@id="cbuild-graphic-file"][@aria-describedby="cbuild-graphic-rights cbuild-graphic-refused"]' );
 		self::assertNotFalse( $field );
 		self::assertSame( 1, $field->length, 'read with the file field' );
 		$before = $path->query( '//p[@id="cbuild-graphic-rights"]/following-sibling::input[@id="cbuild-graphic-file"]' );
@@ -141,6 +142,71 @@ final class GraphicEditorTest extends CartTestCase {
 		self::assertNotFalse( $accept );
 		self::assertSame( 1, $accept->length );
 		self::assertStringContainsString( 'the bleed, ⅛″ past the cut line', $html );
+	}
+
+	// #295 (D-2736): once a deck that takes a graphic is picked, its card links to the upload under the list, and the
+	// status says where it is; with no script too. No other card has the link.
+	public function test_the_picked_deck_that_takes_a_graphic_links_to_its_upload_and_the_status_says_where(): void {
+		$link = BuildLink::read( array( 'deck' => (string) $this->parts['deck'], 'step' => 'deck' ) );
+		$html = ( new BuilderPage( $this->service( Builder::class ), $this->service( Kits::class ), $this->service( Logger::class ) ) )->render( $this->kit, $link, (string) get_permalink( $this->kit ) );
+		$dom  = new \DOMDocument();
+		libxml_use_internal_errors( true );
+		$dom->loadHTML( '<?xml encoding="utf-8"?>' . $html );
+		libxml_clear_errors();
+		$path  = new \DOMXPath( $dom );
+		$shown = $path->query( '//a[contains(@class, "cbuild-card__upload")][not(@hidden)][not(ancestor::template)]' );
+		self::assertNotFalse( $shown );
+		self::assertSame( 1, $shown->length, 'on the picked card alone' );
+		$upload = $shown->item( 0 );
+		self::assertInstanceOf( \DOMElement::class, $upload );
+		self::assertSame( array( 'Upload your graphic', '#cbuild-graphic' ), array( trim( $upload->textContent ), $upload->getAttribute( 'href' ) ) );
+		$card = $path->query( '//li[not(ancestor::template)][.//a[contains(@class, "cbuild-card__upload")][not(@hidden)]]//input[@type="radio"][@checked]' );
+		self::assertNotFalse( $card );
+		self::assertSame( 1, $card->length, 'the picked card\'s' );
+		$line = $path->query( '//p[not(ancestor::template)][contains(@class, "cbuild-card__swaps")][.//a[contains(@class, "cbuild-card__upload")][not(@hidden)]][not(@hidden)]' );
+		self::assertNotFalse( $line );
+		self::assertSame( 1, $line->length, 'its line of links shown' );
+		// The status the store says after the press, from the view (the page's own is empty until then).
+		$view = $this->service( Builder::class )->show( $this->kit, $link, (string) get_permalink( $this->kit ) );
+		self::assertNotNull( $view );
+		self::assertStringEndsWith( ' This deck takes your own graphic: upload it under the list of decks.', (string) $view['view']['status'], 'the status says where' );
+	}
+
+	// #304: the editor's markup is in the page only for a kit whose Your own graphic switch is on, on any step, with no
+	// script too; the page the container builds asks the kit, and one an earlier release's container builds keeps it.
+	public function test_the_editors_markup_is_drawn_only_for_a_kit_that_offers_a_graphic(): void {
+		$link = BuildLink::read( array( 'deck' => (string) $this->parts['deck'], 'step' => 'deck' ) );
+		// A page renders once: each from a new container, as each request builds one.
+		$page = fn(): string => ( new \CreativeBranding\SkateboardBuilder\Container() )->get( BuilderPage::class )->render( $this->kit, $link, (string) get_permalink( $this->kit ) );
+		self::assertStringContainsString( 'id="cbuild-graphic"', $page() );
+		$this->offer( false );
+		$off = $page();
+		self::assertStringContainsString( 'cbuild-step', $off, 'the builder is drawn' );
+		self::assertStringNotContainsString( 'id="cbuild-graphic"', $off );
+		self::assertStringNotContainsString( 'cbuild-graphic-kept', $off );
+		self::assertStringNotContainsString( 'cbuild-graphic__upload', $off );
+		self::assertStringContainsString( 'id="cbuild-graphic"', ( new BuilderPage( $this->service( Builder::class ), $this->service( Kits::class ), $this->service( Logger::class ) ) )->render( $this->kit, $link, (string) get_permalink( $this->kit ) ), 'a page built without the answer draws it, as 1.9.0\'s did' );
+	}
+
+	// #301: the file field has one label, whose words are the one shown: "Your image" before an upload, "Use another
+	// image" after; the other's words are hidden, so they are no part of its name, with no script too.
+	public function test_the_file_field_has_one_label_and_one_name_at_a_time(): void {
+		$link = BuildLink::read( array( 'deck' => (string) $this->parts['deck'], 'step' => 'deck' ) );
+		$html = ( new BuilderPage( $this->service( Builder::class ), $this->service( Kits::class ), $this->service( Logger::class ) ) )->render( $this->kit, $link, (string) get_permalink( $this->kit ) );
+		$dom  = new \DOMDocument();
+		libxml_use_internal_errors( true );
+		$dom->loadHTML( '<?xml encoding="utf-8"?>' . $html );
+		libxml_clear_errors();
+		$path   = new \DOMXPath( $dom );
+		$labels = $path->query( '//label[@for="cbuild-graphic-file"]' );
+		self::assertNotFalse( $labels );
+		self::assertSame( 1, $labels->length, 'one label' );
+		$shown = $path->query( '//label[@for="cbuild-graphic-file"]/span[not(@hidden)]' );
+		$kept  = $path->query( '//label[@for="cbuild-graphic-file"]/span[@hidden]' );
+		self::assertNotFalse( $shown );
+		self::assertNotFalse( $kept );
+		self::assertSame( array( 'Your image' ), array_map( static fn( \DOMNode $node ): string => trim( (string) $node->textContent ), iterator_to_array( $shown ) ) );
+		self::assertSame( array( 'Use another image' ), array_map( static fn( \DOMNode $node ): string => trim( (string) $node->textContent ), iterator_to_array( $kept ) ), 'hidden until a graphic is placed' );
 	}
 
 	// D-2511: the legend names the shop's bleed, as the guides draw it and the print file is made with it.
@@ -291,6 +357,37 @@ final class GraphicEditorTest extends CartTestCase {
 		self::assertNull( WC()->session->get( GraphicKeys::PLACED ) );
 		$_GET[ GraphicView::SAID ] = 'cbuild_graphic_no_editor';
 		self::assertSame( EditorWords::refused(), $this->editor( $this->parts['deck'] )['said'] );
+	}
+
+	// #294's lane audit, 6 (D-2734): where no editor of the site saves any type the shop takes, the page the server
+	// draws, which works without the script, offers no upload and says so before it, with the lead that names the types
+	// hidden; with an editor back, the upload is offered again.
+	public function test_where_no_editor_saves_a_type_the_page_offers_no_upload_and_says_the_deck_keeps_its_own(): void {
+		$link = BuildLink::read( array( 'deck' => (string) $this->parts['deck'], 'step' => 'deck' ) );
+		$draw = function () use ( $link ): \DOMXPath {
+			$html = ( new BuilderPage( $this->service( Builder::class ), $this->service( Kits::class ), $this->service( Logger::class ) ) )->render( $this->kit, $link, (string) get_permalink( $this->kit ) );
+			$dom  = new \DOMDocument();
+			libxml_use_internal_errors( true );
+			$dom->loadHTML( '<?xml encoding="utf-8"?>' . $html );
+			libxml_clear_errors();
+			return new \DOMXPath( $dom );
+		};
+		add_filter( 'wp_image_editors', '__return_empty_array' );
+		try {
+			$path = $draw();
+		} finally {
+			remove_filter( 'wp_image_editors', '__return_empty_array' );
+		}
+		$closed = $path->query( '//p[contains(@class, "cbuild-graphic__closed")][not(@hidden)]' );
+		self::assertNotFalse( $closed );
+		self::assertSame( 'This shop can\'t take your own graphic right now, so your deck comes with its own graphic.', trim( (string) $closed->item( 0 )?->textContent ) );
+		$hidden = $path->query( '//form[contains(@class, "cbuild-graphic__upload")][@hidden] | //p[contains(@class, "cbuild-graphic__lead")][@hidden]' );
+		self::assertNotFalse( $hidden );
+		self::assertSame( 2, $hidden->length, 'the upload and the lead, hidden' );
+		$again = $draw();
+		$shown = $again->query( '//form[contains(@class, "cbuild-graphic__upload")][not(@hidden)] | //p[contains(@class, "cbuild-graphic__closed")][@hidden]' );
+		self::assertNotFalse( $shown );
+		self::assertSame( 2, $shown->length, 'with an editor, the upload offered and the line hidden' );
 	}
 
 	public function test_a_plain_upload_for_a_kit_whose_switch_is_off_is_refused_and_keeps_nothing(): void {

@@ -72,9 +72,10 @@ parameters:
             message: 'use Port\Clock (UTC)'
             allowIn:
                 - src/Adapter/SystemClock.php
-            # A saved build's moment, given as a timestamp: WooCommerce's date reads no clock from '@<seconds>'.
+            # A moment as the shop writes dates, given as a timestamp: WooCommerce's date reads no clock from '@<seconds>'.
+            # My builds' build and its graphic's line both read it (D-2738, D-2744).
             allowInMethods:
-                - 'CreativeBranding\SkateboardBuilder\Front\MyBuildsView::when()'
+                - 'CreativeBranding\SkateboardBuilder\Support\ShopDate::of()'
         # One copy of each adapter step the 1.6.0 audit's S4-10 found twice (D-1828): a part's owner is read through
         # OwnedParts, and WordPress's disk is opened through Support\LocalDisk.
         -

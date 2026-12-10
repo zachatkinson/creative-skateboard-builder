@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
 use CreativeBranding\SkateboardBuilder\Service\GraphicLeftovers;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPurge;
+use CreativeBranding\SkateboardBuilder\Service\SignInGraphics;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use WP_Post;
@@ -52,6 +53,42 @@ final class GraphicHooks implements Hookable {
 		add_action( 'init', array( $this, 'registerType' ), 10, 0 );
 		add_action( GraphicJobs::PURGE, array( $this, 'purge' ), 10, 1 );
 		add_action( 'before_delete_post', array( $this, 'deleted' ), 10, 2 );
+		$sign_in = $this->signIn;
+		if ( null !== $sign_in ) {
+			// includes/class-wc-session-handler.php:254 (WooCommerce 11.3.1, since 8.8.0): a guest's session moved to the
+			// account they signed in to, on the first request that finds them signed in (#296, D-2739).
+			add_action(
+				'woocommerce_guest_session_to_user_id',
+				static function ( mixed $guest, mixed $user = '' ) use ( $sign_in ): void {
+					unset( $guest );
+					$sign_in()->carry( Cast::int( $user ) );
+				},
+				10,
+				2
+			);
+		}
+	}
+
+	/**
+	 * From 1.10.0, what carries a visitor's graphics into the account they sign in to, built when one does; none in a
+	 * copy an earlier release's container built (#296).
+	 *
+	 * @var (Closure(): SignInGraphics)|null
+	 */
+	private ?Closure $signIn = null;
+
+	/**
+	 * The same, carrying a visitor's graphics into the account they sign in to (#296, D-2739). Only this release's
+	 * container calls it (D-208).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param Closure(): SignInGraphics $sign_in What carries them, built when one signs in.
+	 */
+	public function withSignIn( Closure $sign_in ): self {
+		$copy         = clone $this;
+		$copy->signIn = $sign_in;
+		return $copy;
 	}
 
 	/**

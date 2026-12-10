@@ -6,6 +6,7 @@
  * @var string $root The root's classes, from the kit's layout (BuilderPage::root()).
  * @var array{state: \CreativeBranding\SkateboardBuilder\Service\State, answer: array<string, mixed>, view: array<string, mixed>} $shown The build as `BuilderPage::shown()` gives it: its state, the state route's answer and the view the template binds.
  * @var array{shop: string, title: string} $head The panel's head: the shop's address, and the product's name where the builder prints the page's h1, or empty.
+ * @var bool|null $graphic Whether the kit offers the shopper's own graphic, so the editor's markup is drawn (#304); unset by 1.9.0's caller during an update, which draws it.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -54,8 +55,10 @@ defined( 'ABSPATH' ) || exit;
 				<?php endif; ?>
 				<?php require __DIR__ . '/swapped.php'; ?>
 				<?php require __DIR__ . '/step.php'; ?>
-				<?php // The shopper's own graphic, after the deck step's cards and outside its form (Module A, A2). ?>
-				<?php require __DIR__ . '/graphic.php'; ?>
+				<?php // The shopper's own graphic, after the deck step's cards and outside its form (Module A, A2), only for a kit that offers it (#304). ?>
+				<?php if ( $graphic ?? true ) : ?>
+					<?php require __DIR__ . '/graphic.php'; ?>
+				<?php endif; ?>
 				<?php // The ready builds after the step's question, as another way in (spec: Ways in). ?>
 				<?php require __DIR__ . '/presets.php'; ?>
 				<?php require __DIR__ . '/changes.php'; ?>

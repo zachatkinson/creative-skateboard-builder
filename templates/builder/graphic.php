@@ -24,26 +24,29 @@ use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 <section class="cbuild-graphic" id="cbuild-graphic" aria-labelledby="cbuild-graphic-heading" data-wp-interactive="creative-skateboard-builder" data-wp-bind--hidden="!state.view.graphic.shown">
 	<h3 class="cbuild-graphic__heading" id="cbuild-graphic-heading"><?php esc_html_e( 'Your own graphic', 'creative-skateboard-builder' ); ?></h3>
 	<?php // The types the shop takes, from its limits (D-2232). ?>
-	<p class="cbuild-graphic__lead" data-wp-text="state.view.graphic.lead"></p>
-	<p class="cbuild-graphic__refused" role="alert" data-wp-bind--hidden="!state.view.graphic.said" data-wp-text="state.view.graphic.said"></p>
+	<p class="cbuild-graphic__lead" data-wp-bind--hidden="state.view.graphic.closed" data-wp-text="state.view.graphic.lead"></p>
+	<?php // Where no image editor of the site saves any type the shop takes, said in place of the upload, which is not offered (D-2734). ?>
+	<p class="cbuild-graphic__closed" data-wp-bind--hidden="!state.view.graphic.closed"><?php esc_html_e( 'This shop can\'t take your own graphic right now, so your deck comes with its own graphic.', 'creative-skateboard-builder' ); ?></p>
+	<p class="cbuild-graphic__refused" id="cbuild-graphic-refused" role="alert" data-wp-bind--hidden="!state.view.graphic.said" data-wp-text="state.view.graphic.said"></p>
 	<?php
 	// Said politely, at most once a second, by the editor's script as the shopper moves the graphic, and once as Remove
 	// graphic takes it off the deck: outside the editor, which is hidden then (D-2226).
 	?>
 	<p class="screen-reader-text" aria-live="polite" data-wp-text="state.graphicSaid"></p>
 	<?php // The plain form: a page with no script sends it, and the graphic comes back placed with Fit to deck. ?>
-	<form class="cbuild-graphic__upload" method="post" enctype="multipart/form-data" data-wp-bind--action="state.view.graphic.action" data-wp-on--submit="actions.graphicUpload" data-wp-bind--aria-busy="state.graphicSending">
+	<form class="cbuild-graphic__upload" method="post" enctype="multipart/form-data" data-wp-bind--hidden="state.view.graphic.closed" data-wp-bind--action="state.view.graphic.action" data-wp-on--submit="actions.graphicUpload" data-wp-bind--aria-busy="state.graphicSending">
 		<input type="hidden" name="<?php echo esc_attr( GraphicForm::ASK ); ?>" value="upload">
 		<input type="hidden" name="<?php echo esc_attr( GraphicForm::BACK ); ?>" data-wp-bind--value="state.view.graphic.back">
 		<input type="hidden" name="<?php echo esc_attr( GraphicForm::KIT ); ?>" data-wp-bind--value="state.view.graphic.kit">
 		<input type="hidden" name="<?php echo esc_attr( GraphicForm::DECK ); ?>" data-wp-bind--value="state.view.graphic.deck">
 		<input type="hidden" name="<?php echo esc_attr( GraphicForm::NONCE ); ?>" data-wp-bind--value="state.view.graphic.nonce">
-		<label class="cbuild-graphic__label" for="cbuild-graphic-file" data-wp-bind--hidden="state.view.graphic.art.shown"><?php esc_html_e( 'Your image', 'creative-skateboard-builder' ); ?></label>
-		<label class="cbuild-graphic__label" for="cbuild-graphic-file" data-wp-bind--hidden="!state.view.graphic.art.shown"><?php esc_html_e( 'Use another image', 'creative-skateboard-builder' ); ?></label>
+		<?php // One label, its words the ones shown: a hidden span is no part of the field's name (#301). ?>
+		<label class="cbuild-graphic__label" for="cbuild-graphic-file"><span data-wp-bind--hidden="state.view.graphic.art.shown"><?php esc_html_e( 'Your image', 'creative-skateboard-builder' ); ?></span><span data-wp-bind--hidden="!state.view.graphic.art.shown"><?php esc_html_e( 'Use another image', 'creative-skateboard-builder' ); ?></span></label>
 		<?php // Before the picker opens, beside the button, and read with the field (spec: Rights, before the picker opens; D-2227). ?>
 		<p class="cbuild-graphic__rights" id="cbuild-graphic-rights"><?php esc_html_e( 'Upload only an image you own or have permission to print. The shop can refuse any graphic.', 'creative-skateboard-builder' ); ?></p>
-		<input class="cbuild-graphic__file" id="cbuild-graphic-file" type="file" name="<?php echo esc_attr( GraphicForm::FILE ); ?>" data-wp-bind--accept="state.view.graphic.accept" aria-describedby="cbuild-graphic-rights" required>
-		<button class="cbuild-chip cbuild-graphic__send" type="submit"><?php esc_html_e( 'Upload', 'creative-skateboard-builder' ); ?></button>
+		<input class="cbuild-graphic__file" id="cbuild-graphic-file" type="file" name="<?php echo esc_attr( GraphicForm::FILE ); ?>" data-wp-bind--accept="state.view.graphic.accept" aria-describedby="cbuild-graphic-rights cbuild-graphic-refused" data-wp-on--change="actions.graphicChosen" required>
+		<?php // With the script a file is sent as it is chosen, focus kept on the field, and Upload is the plain form's alone (D-2749). ?>
+		<button class="cbuild-chip cbuild-graphic__send" type="submit" data-wp-bind--hidden="state.live"><?php esc_html_e( 'Upload', 'creative-skateboard-builder' ); ?></button>
 	</form>
 	<?php // Shown by the script while an upload is on its way, past a moment, and said in the polite region above (D-2254). ?>
 	<p class="cbuild-graphic__sending" hidden data-wp-bind--hidden="!state.view.graphic.sending" data-wp-text="state.view.graphic.sending"></p>

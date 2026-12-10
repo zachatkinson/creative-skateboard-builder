@@ -53,16 +53,8 @@ final class NameKeyHealth {
 	 * @return mixed
 	 */
 	public function tests( mixed $tests ): mixed {
-		if ( ! is_array( $tests ) ) {
-			return $tests;
-		}
-		$direct               = is_array( $tests['direct'] ?? null ) ? $tests['direct'] : array();
-		$direct[ self::TEST ] = array(
-			'label' => __( 'The key shoppers\' graphics are named by', 'creative-skateboard-builder' ),
-			'test'  => array( $this, 'key' ),
-		);
-		$tests['direct']      = $direct;
-		return $tests;
+		// Through the one helper Site Health's other tests use (#294's audit, D-2734).
+		return DirectTests::add( $tests, self::TEST, __( 'The key shoppers\' graphics are named by', 'creative-skateboard-builder' ), array( $this, 'key' ) );
 	}
 
 	/**

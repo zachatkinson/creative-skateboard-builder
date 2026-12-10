@@ -30,7 +30,11 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicPage;
 use CreativeBranding\SkateboardBuilder\Port\GraphicRecordNames;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStems;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
+use CreativeBranding\SkateboardBuilder\Port\GraphicsUsed;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use CreativeBranding\SkateboardBuilder\Port\GraphicsCarted;
+use CreativeBranding\SkateboardBuilder\Port\GraphicSessions;
+use CreativeBranding\SkateboardBuilder\Port\GraphicHandover;
 use CreativeBranding\SkateboardBuilder\Port\UnreadGraphic;
 use DateTimeImmutable;
 
@@ -38,7 +42,75 @@ use DateTimeImmutable;
  * Every graphic port in one object, so a test reads one state: the records by token, the files by name, the header
  * and the saved size the image editor answers, who is asking, the orders' completion and the settings.
  */
-final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, GraphicFiles, GraphicPrints, GraphicStems, GraphicImages, GraphicOwners, GraphicOrders, GraphicOrderEnds, GraphicTerms, GraphicDecks {
+final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, GraphicFiles, GraphicPrints, GraphicStems, GraphicImages, GraphicOwners, GraphicOrders, GraphicOrderEnds, GraphicTerms, GraphicDecks, GraphicsUsed, GraphicsCarted, GraphicSessions, GraphicHandover {
+
+	/**
+	 * Whether a deck takes a graphic or one is stored (D-2770).
+	 *
+	 * @var bool
+	 */
+	public bool $used = true;
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function inUse(): bool {
+		return $this->used;
+	}
+
+	/**
+	 * The tokens a line of the cart carries (#300).
+	 *
+	 * @var list<string>
+	 */
+	public array $carted = array();
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param string $token The graphic's token.
+	 */
+	public function carts( string $token ): bool {
+		return in_array( $token, $this->carted, true );
+	}
+
+	/**
+	 * The session's token for a visitor's graphics, or none (#296).
+	 *
+	 * @var string|null
+	 */
+	public ?string $sessionToken = null;
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function token(): ?string {
+		return $this->sessionToken;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function forget(): void {
+		$this->sessionToken = null;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param string $from The owner's key they have now.
+	 * @param string $to   The owner's key they go to.
+	 */
+	public function give( string $from, string $to ): int {
+		$given = 0;
+		foreach ( $this->records as $token => $graphic ) {
+			if ( $from === $graphic->owner && $from !== $to ) {
+				$this->records[ $token ] = new Graphic( $graphic->token, $to, $graphic->type, $graphic->width, $graphic->height, $graphic->bytes, $graphic->uploaded, $graphic->order, $graphic->orders, $graphic->released );
+				++$given;
+			}
+		}
+		return $given;
+	}
 
 	/**
 	 * The pixels GD's memory has room for, or null for none held (D-2238).
@@ -187,6 +259,11 @@ final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, Graphi
 	public array $uneditable = array();
 
 	/**
+	 * How many times the editors were asked whether they save a type (#294's lane audit, 5, D-2733).
+	 */
+	public int $editableAsks = 0;
+
+	/**
 	 * The size a print file saved has, where it is not its bytes' (SEC-4).
 	 */
 	public ?int $savedSize = null;
@@ -245,6 +322,14 @@ final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, Graphi
 	 * @var array<string, mixed>
 	 */
 	public array $settings = array();
+
+	/**
+	 * What `cbuild_graphic_limits` answers, as `UploadLimits::filtered()` reads it, or null for no answer (#294's audit,
+	 * D-2733).
+	 *
+	 * @var array<string, mixed>|null
+	 */
+	public ?array $answered = null;
 
 	/**
 	 * The kits whose Your own graphic switch is on, by ID.
@@ -433,6 +518,7 @@ final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, Graphi
 	}
 
 	public function editable( GraphicType $type ): bool {
+		++$this->editableAsks;
 		return $this->editable && ! in_array( $type, $this->uneditable, true );
 	}
 
@@ -487,7 +573,8 @@ final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, Graphi
 	}
 
 	public function shown(): UploadLimits {
-		return UploadLimits::read( $this->settings );
+		$limits = UploadLimits::read( $this->settings );
+		return null === $this->answered ? $limits : $limits->filtered( $this->answered );
 	}
 
 	public function retention(): GraphicRetention {

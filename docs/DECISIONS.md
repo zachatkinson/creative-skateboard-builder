@@ -1558,9 +1558,28 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2730 · An image editor that extends WordPress's GD or Imagick editor stands for it, for the upload, GD's room and the print file (#294) · 2026-12-09](#d-2730--an-image-editor-that-extends-wordpresss-gd-or-imagick-editor-stands-for-it-for-the-upload-gds-room-and-the-print-file-294--2026-12-09)
 - [D-2731 · Where no image editor saves a type, the shopper is told the shop can't take the graphic, and Site Health and the Build tab say so (#294) · 2026-12-09](#d-2731--where-no-image-editor-saves-a-type-the-shopper-is-told-the-shop-cant-take-the-graphic-and-site-health-and-the-build-tab-say-so-294--2026-12-09)
 - [D-2772 · With no source naming Ubuntu's archive, apt-mirror.sh writes Ubuntu's own sources · 2026-12-09](#d-2772--with-no-source-naming-ubuntus-archive-apt-mirrorsh-writes-ubuntus-own-sources--2026-12-09)
+- [D-2732 · A full site of shoppers' graphics is told to the shop in the log, in Site Health before and at the limit, and on the settings card (#297) · 2026-12-09](#d-2732--a-full-site-of-shoppers-graphics-is-told-to-the-shop-in-the-log-in-site-health-before-and-at-the-limit-and-on-the-settings-card-297--2026-12-09)
 - [D-2776 · A PreToolUse hook refuses a loop that waits on pgrep -f · 2026-12-09](#d-2776--a-pretooluse-hook-refuses-a-loop-that-waits-on-pgrep--f--2026-12-09)
 - [D-2777 · tools/tidy.sh --report lists this user's shells sleeping in a loop for over an hour · 2026-12-09](#d-2777--toolstidysh---report-lists-this-users-shells-sleeping-in-a-loop-for-over-an-hour--2026-12-09)
 - [D-2778 · A map of the codebase's units, and a lane audit that says what already does each new unit's job · 2026-12-09](#d-2778--a-map-of-the-codebases-units-and-a-lane-audit-that-says-what-already-does-each-new-units-job--2026-12-09)
+- [D-2733 · #294's lane audit: the editor's check asks only the types the shop takes, a type has one name, a direct test is added in one place, the profile's path is given and the Build tab asks once (#294) · 2026-12-09](#d-2733--294s-lane-audit-the-editors-check-asks-only-the-types-the-shop-takes-a-type-has-one-name-a-direct-test-is-added-in-one-place-the-profiles-path-is-given-and-the-build-tab-asks-once-294--2026-12-09)
+- [D-2734 · Where no editor saves any type the shop takes, the editor offers no upload and says the deck keeps its own graphic (amends D-2731) · 2026-12-09](#d-2734--where-no-editor-saves-any-type-the-shop-takes-the-editor-offers-no-upload-and-says-the-deck-keeps-its-own-graphic-amends-d-2731--2026-12-09)
+- [D-2735 · The sRGB profile's path is a constructor's, not a filter (#294) · 2026-12-09](#d-2735--the-srgb-profiles-path-is-a-constructors-not-a-filter-294--2026-12-09)
+- [D-2736 · The picked deck that takes a graphic links to its upload, and the status says where it is (#295) · 2026-12-09](#d-2736--the-picked-deck-that-takes-a-graphic-links-to-its-upload-and-the-status-says-where-it-is-295--2026-12-09)
+- [D-2737 · Remove graphic deletes an upload nothing else holds (#300) · 2026-12-09](#d-2737--remove-graphic-deletes-an-upload-nothing-else-holds-300--2026-12-09)
+- [D-2738 · A saved build says until when its graphic is kept, and that it is gone once it is (#299) · 2026-12-09](#d-2738--a-saved-build-says-until-when-its-graphic-is-kept-and-that-it-is-gone-once-it-is-299--2026-12-09)
+- [D-2739 · A visitor's graphics come into their account as they sign in (#296; amends D-2108) · 2026-12-09](#d-2739--a-visitors-graphics-come-into-their-account-as-they-sign-in-296-amends-d-2108--2026-12-09)
+- [D-2740 · Remove graphic reads the shopper's cart from the session where the request has none (the lane audit's blocker) · 2026-12-09](#d-2740--remove-graphic-reads-the-shoppers-cart-from-the-session-where-the-request-has-none-the-lane-audits-blocker--2026-12-09)
+- [D-2741 · The sign-in is a service over two ports, and a graphic's owner columns have one rule (the lane audit's should-fixes 2 and 3) · 2026-12-09](#d-2741--the-sign-in-is-a-service-over-two-ports-and-a-graphics-owner-columns-have-one-rule-the-lane-audits-should-fixes-2-and-3--2026-12-09)
+- [D-2742 · The site is full by one rule (the lane audit's should-fix 4) · 2026-12-09](#d-2742--the-site-is-full-by-one-rule-the-lane-audits-should-fix-4--2026-12-09)
+- [D-2743 · The way to the upload is said once and only before a graphic is on the deck (the lane audit's minor 6 and the script's ID) · 2026-12-09](#d-2743--the-way-to-the-upload-is-said-once-and-only-before-a-graphic-is-on-the-deck-the-lane-audits-minor-6-and-the-scripts-id--2026-12-09)
+- [D-2744 · A moment is dated as the shop writes dates by one helper (the lane audit's minor 5) · 2026-12-09](#d-2744--a-moment-is-dated-as-the-shop-writes-dates-by-one-helper-the-lane-audits-minor-5--2026-12-09)
+- [D-2745 · An upload frees what keeps a shopper under the count, never a saved build's graphic (the lane audit's should-fixes 7 and 10) · 2026-12-09](#d-2745--an-upload-frees-what-keeps-a-shopper-under-the-count-never-a-saved-builds-graphic-the-lane-audits-should-fixes-7-and-10--2026-12-09)
+- [D-2746 · Whether the shop offers a graphic is read once a request (the lane audit's minor 8) · 2026-12-09](#d-2746--whether-the-shop-offers-a-graphic-is-read-once-a-request-the-lane-audits-minor-8--2026-12-09)
+- [D-2747 · The lane's mutants killed, and two rules given one home each (the handback's mutation and coverage gates) · 2026-12-09](#d-2747--the-lanes-mutants-killed-and-two-rules-given-one-home-each-the-handbacks-mutation-and-coverage-gates--2026-12-09)
+- [D-2748 · The smart swaps' tests count the swaps shown, beside the upload's hidden link (#295) · 2026-12-09](#d-2748--the-smart-swaps-tests-count-the-swaps-shown-beside-the-uploads-hidden-link-295--2026-12-09)
+- [D-2749 · With the script, a chosen file is uploaded at once · 2026-12-09](#d-2749--with-the-script-a-chosen-file-is-uploaded-at-once--2026-12-09)
+- [D-2805 · The graphics' name key's Site Health test is added through DirectTests, and only while the shop offers or keeps a graphic · 2026-12-09](#d-2805--the-graphics-name-keys-site-health-test-is-added-through-directtests-and-only-while-the-shop-offers-or-keeps-a-graphic--2026-12-09)
 
 ## The decisions
 
@@ -18856,7 +18875,7 @@ The body is read in a few loops, not a call a sample (D-2013). The fixed sample 
 
 **Context.** WooCommerce starts no session for a REST request.
 
-**Decision.** A signed-in shopper owns a graphic by user ID. A visitor owns it by a token kept in WooCommerce's session under `cbuild_graphic_owner`, made at their first upload; the route starts the session and sets WooCommerce's cookie (`WC()->initialize_session()`, `set_customer_session_cookie( true )`). Only the token's SHA-256 is stored with the graphic. A visitor with no session cannot upload (`cbuild_graphic_no_session`). A visitor's graphics are not carried into an account on sign-in in A1.
+**Decision.** A signed-in shopper owns a graphic by user ID. A visitor owns it by a token kept in WooCommerce's session under `cbuild_graphic_owner`, made at their first upload; the route starts the session and sets WooCommerce's cookie (`WC()->initialize_session()`, `set_customer_session_cookie( true )`). Only the token's SHA-256 is stored with the graphic. A visitor with no session cannot upload (`cbuild_graphic_no_session`). A visitor's graphics are not carried into an account on sign-in in A1. **Amended 9 Dec 2026 by D-2739:** from 1.10.0 they are, as WooCommerce moves the guest's session to the account.
 
 **Status:** Accepted.
 
@@ -22153,6 +22172,10 @@ Zach chose on 9 December 2026 (AskUserQuestion): "Scale by runner (Recommended)"
 
 **Decision.** While no deck takes a graphic and no graphic is stored, those settings cards stay folded with one line saying no deck takes a shopper's graphic yet, and Site Health leaves out the graphics checks. Everything returns once a deck is ticked or a graphic exists. The settings are still saved and still reachable. This is progressive disclosure: show a feature's settings and checks when the shop uses it, as WooCommerce does with settings that depend on another feature. Built in M20's Cowork lane beside #297, which touches the same card and Site Health.
 
+**As built.** `Port\GraphicsUsed::inUse()` (`Adapter\WooGraphicsUsed`): a stored graphic, read as the first of `GraphicStore::page()` through the graphics' one query (`GraphicPosts`), or a product in any status but the trash and an auto-draft whose `_cbuild_takes_graphic` is `yes`, one row through WooCommerce's product query. It is asked only on the settings screen (`SettingsPage::withUsed()`, once a request) and when Site Health gathers its tests, never on a shopper's page, so nothing is cached between requests and a deck ticked shows the settings on the next load. Site Health leaves out `cbuild_graphic_space`, `cbuild_graphic_editor` and `cbuild_graphic_count` (`SiteHealth::withUsed()`, around the lazily built tests, so `GraphicHealth` is untouched) and `cbuild_graphic_memory` (`GraphicMemoryHealth::withUsed()`); the Info tab's free space line stays, as information. In the admin kit the Shoppers' own graphics and printing cards are shut as before, and their summaries say "No deck takes a shopper's own graphic yet. Tick Takes your own graphic in a blank deck's Part specs to offer one." The page with no script has no shut cards, each card being a WooCommerce settings section whose fields are table rows, so there the same line takes the place of the two cards' descriptions and the fields stay below it.
+
+**Tests.** `GraphicsUsedTest` (the answer from a ticked deck, a draft, the trash and a stored graphic; Site Health and the page with no script before and after) and the unit `GraphicsUnusedTest` and `GraphicMemoryHealthTest::test_a_shop_that_offers_no_graphic_is_not_told_of_its_memory`. Red without the code: `NoGraphicDeckWords` not found at GraphicsUnusedTest.php:28, `GraphicsUsed` not found for `GraphicMemoryHealthTest`. Breaks: the ticked deck not read, red at GraphicsUsedTest.php:92; the stored graphic not read, red at :96 ("a graphic stored, with no deck ticked"); Site Health's gate always on, red at :102; the cards' description kept, red at :104; the memory test's gate removed, red at GraphicMemoryHealthTest.php:71; the summary kept, red at GraphicsUnusedTest.php:31. `SiteHealthTest`'s graphics tests tick a deck first.
+
 **Status:** Accepted.
 
 ### D-2771 · A custom deck sold alone is a kit, walked and fixed in M20 · 2026-12-09
@@ -23056,7 +23079,7 @@ This amends D-2102: on nginx a file is found only by its stored name, which is m
 
 **Context.** Cowork's 1.9.0 review, F1: a site with no editor that saves a type told the shopper "This shop can't take graphics right now. Try again later." (`cbuild_graphic_unavailable`, D-2277), which trying again never changes, and nothing told the shop but the log.
 
-**Decision.** The refusal has a code of its own, `cbuild_graphic_no_editor` (`EditorRefused`, a 1.10.0 class, as `SpaceRefused` is, since a 1.9.0 enum gains no case another class reaches, D-1351): "This shop can't save uploaded images, so it can't take your own graphic. Choose another deck, or contact the shop." The route answers 503 with no `Retry-After`; the plain form comes back with the code and the editor says the same. `cbuild_graphic_unavailable` stays for a folder or a record that fails, which may pass. Site Health has a direct test, `cbuild_graphic_editor` (`GraphicHealth`, hooked by `SiteHealth::withGraphics()` and built only when Site Health asks for its tests, as `SpaceHealth` is, so the boot ceiling of D-2498 holds): good where each type a shopper may upload is saved, critical where one isn't, naming the types and saying what to ask the host for. It is always shown, as `cbuild_graphic_space` is: a site with no editor can't save the media library's images either, so it is worth the shop's attention whether a kit offers graphics or not. The kit's Build tab says the same under Your own graphic, in the form with no script (the switch's note) and in the admin kit (a read-only line, "Image editor", in the Layout card; `EditorLine`), through `BuildTab::withImages()` (D-208). `UnsavedTypes` gives both the types no editor saves.
+**Decision.** The refusal has a code of its own, `cbuild_graphic_no_editor` (`EditorRefused`, a 1.10.0 class, as `SpaceRefused` is, since a 1.9.0 enum gains no case another class reaches, D-1351): "This shop can't save uploaded images, so it can't take your own graphic. Choose another deck, or contact the shop." The route answers 503 with no `Retry-After`; the plain form comes back with the code and the editor says the same. `cbuild_graphic_unavailable` stays for a folder or a record that fails, which may pass. Site Health has a direct test, `cbuild_graphic_editor` (`GraphicHealth`, hooked by `SiteHealth::withGraphics()` and built only when Site Health asks for its tests, as `SpaceHealth` is, so the boot ceiling of D-2498 holds): good where each type a shopper may upload is saved, critical where one isn't, naming the types and saying what to ask the host for. It was first always shown, as `cbuild_graphic_space` was; from D-2770 both are left out while no deck takes a shopper's graphic and none is stored. The kit's Build tab says the same under Your own graphic, in the form with no script (the switch's note) and in the admin kit (a read-only line, "Image editor", in the Layout card; `EditorLine`), through `BuildTab::withImages()` (D-208). `UnsavedTypes` gives both the types no editor saves.
 
 **Tests.** `GraphicUploadsTest::test_a_site_with_no_image_editor_for_the_type_is_refused_before_it_is_decoded`, `GraphicRouteTest::test_a_site_with_no_image_editor_leaves_no_file_and_no_record_and_says_it_is_the_shops`, `GraphicEditorTest::test_a_plain_upload_no_editor_can_save_comes_back_saying_the_shop_cant_take_it`, `BuilderShelfTest`'s refusals, `GraphicHealthTest`, `EditorWordsTest` and `LayoutTest::test_where_no_editor_saves_a_type_the_card_says_so_under_your_own_graphic`.
 
@@ -23071,6 +23094,18 @@ This amends D-2102: on nginx a file is found only by its stored name, which is m
 **Tests.** `tools/apt-mirror-selftest.sh`, in `composer gates`, adds a layout each: no `ubuntu.sources` beside a regional `apt-mirrors.txt` (the 20261207 EC2 case), an empty one, every stanza `Enabled: no` (kept as `.orig`), a `mirror+file:` list missing and one empty, the security archive alone, and arm64, each written as Ubuntu's file in full; a working one-line list and the image's working `mirror+file:` layout left byte for byte; a second run writing nothing; no release named failing with nothing written. Red, before the fix: "FAILED: with no ubuntu.sources, as image 20261207 on EC2, it writes one for the release (#306)" with every writing case. Green, and in an `ubuntu:26.04` container on real apt: the stock layout left as it is; with `ubuntu.sources` removed `apt-cache policy fonts-unifont` had no candidate, and after the script `apt-get update` read archive.ubuntu.com and security.ubuntu.com and found 1:16.0.04-1build1; on arm64 it read ports.ubuntu.com and found the same. Break, `names_ubuntu` taking any URI at all: "FAILED: with no ubuntu.sources, as image 20261207 on EC2, it writes one for the release (#306)" and the other eight writing cases.
 
 **Status:** Accepted.
+
+### D-2732 · A full site of shoppers' graphics is told to the shop in the log, in Site Health before and at the limit, and on the settings card (#297) · 2026-12-09
+
+Cowork's 1.9.0 review, #297: once the site kept as many graphics no order holds as Graphics the site keeps (`graphic_site_count`) allows, every upload that replaced none was refused, and only the shopper learned of it. Zach, through Cowork, asked for three things, each built here:
+
+1. **The log.** Each refusal at the limit, in both places it is made (before the file is decoded, and where uploads sent together pass the count, SEC-4, D-2298), writes `graphic_site_full` at error level, once an hour, with the count and the limit and nothing about the shopper (`docs/PRIVACY.md`).
+
+2. **Site Health, before and at the limit.** A direct test, `cbuild_graphic_count`, reads the count against the limit (`SiteCount`, through `GraphicCount`): good below four fifths, recommended from four fifths, critical at the limit. Four fifths, 80 %, is where AWS Trusted Advisor's service limit checks turn yellow, red at 100 % (<https://docs.aws.amazon.com/awssupport/latest/user/service-limits.html>), and the threshold Google Cloud's quota guides set their alerts at (<https://docs.cloud.google.com/docs/quotas/implement-common-use-cases>, <https://cloud.google.com/blog/products/gcp/google-cloud-introduces-quota-monitoring-solution>). As a share it scales with the limit: two graphics left at the least, 10, and 40 at the default, 200, which at the default hourly cap is time to act. The test is built when Site Health runs, as the editor's is (D-2731, D-2498).
+
+3. **The settings card.** Under Graphics the site keeps, a line says how many the site keeps now against the limit, in Site Health's own words (`CountWords::kept()`, `_n()` on the count, numbers through `number_format_i18n()`): "The site keeps 12 graphics no order holds, of the 200 it allows." On the page with no script it is a description under the field, named in the field's `aria-describedby` so it is read with it; in the admin kit it is a read-only field, Kept now, after Graphics the site keeps in the graphics' card. The count is read once a request, on the settings screen alone (`SettingsPage::withCount()`, D-208); a page built without it, by 1.9.0's container during an update, says nothing.
+
+**Tests.** `SiteKeptTest` (the rows and the admin kit's form) and `SettingsPageTest::test_graphics_the_site_keeps_says_how_many_the_site_keeps_now_read_with_the_field`. Red without the code at SiteKeptTest.php:32 and :43 and SettingsPageTest.php:556. Breaks: the row's line left empty, red at SiteKeptTest.php:32; the line dropped from `aria-describedby`, red at SettingsPageTest.php:557.
 
 ### D-2776 · A PreToolUse hook refuses a loop that waits on pgrep -f · 2026-12-09
 
@@ -23490,5 +23525,251 @@ What was tried before raising, per the rule to cut the query, never the check:
 - `FolderBatchTest`: a batch on a folder that can, the work alone on a 1.9.0 folder or none. Break: never batched, red at :25.
 
 Measured on lane 2, one after the other, 9 Dec: the wave base's code 31,682 ms and 24,018 queries; A4 at 4ff428dd 55,986 ms and 26,017 queries; A4 with the listing 4,672 ms and 26,019 queries, inside the 15 s, which is unchanged.
+
+**Status:** Accepted.
+
+### D-2733 · #294's lane audit: the editor's check asks only the types the shop takes, a type has one name, a direct test is added in one place, the profile's path is given and the Build tab asks once (#294) · 2026-12-09
+
+The lane audit of #294 and A4's batch (D-2778, 7378d83b..1e1eaccf) found three should-fixes and three minors in #294's code. This decision covers five; the sixth is D-2734.
+
+1. **Only the types the shop takes.** `UnsavedTypes` asked the editors of every `GraphicType`, though `cbuild_graphic_limits` can narrow what the shop takes, and Site Health's good result named "JPEG and PNG" whatever it took. A shop taking PNG alone on a host that can't save JPEG was told its graphics are refused. `UnsavedTypes` is now a service over `GraphicImages` and `GraphicTerms::shown()`: `taken()`, `unsaved()` and `none()`. The good result names the types taken (`EditorWords::saved()`).
+2. **A type's name in one place.** `EditorWords` named a type by a ternary that would call a third type PNG, beside `GraphicWords::types()`'s match. `Domain\Graphic\TypeName::of()` is the one place, a class of its own since `GraphicType` shipped in 1.9.0 and gains no method later code calls (D-1352); both read it. `OneHomeTest` holds `'JPEG'` to it, beside the two adapters that ask Imagick for its own format names and the print setting's translated choice.
+3. **A direct Site Health test added in one place.** `SiteHealth`, `SpaceHealth`, `GraphicMemoryHealth` and `GraphicHealth` each wrote the same seven lines. `Health\DirectTests::add()` is the one place, and `OneHomeTest` holds `'direct'` to it. It is a class of its own, not a method on `HealthResult` as the audit suggested, since `HealthResult` shipped in 1.9.0 and gains no static method (D-1351).
+4. **No tracked file moved by a test.** `GraphicRouteTest` renamed `data/sRGB-v4.icc` in the mounted checkout to test a missing profile, so a killed run left the tree dirty and the profile gone. The profile is read from a path a constructor is given, and the test gives one that isn't there (D-2735, which replaced a filter first written here before it landed).
+5. **The Build tab asks once a panel.** The Layout card is built for the page with no script and for the admin kit, and each build asked the editors of each type. `BuildTab::withEditors()` (in place of 1.10.0's unreleased `withImages()`) keeps the answer for the panel.
+
+### D-2734 · Where no editor saves any type the shop takes, the editor offers no upload and says the deck keeps its own graphic (amends D-2731) · 2026-12-09
+
+In #294's lane audit, finding 6: the builder never asked whether any type is saved, so a shop whose host can save neither JPEG nor PNG offered an upload certain to fail, and D-2731's refusal, "Choose another deck, or contact the shop.", sent the shopper to decks that all fail the same way. A control that can't succeed should not be offered; where the action is unavailable, say why where the control would be (Nielsen Norman Group, "Error-Message Guidelines" and "Preventing User Errors", <https://www.nngroup.com/articles/error-message-guidelines/>, <https://www.nngroup.com/articles/slips/>; GOV.UK Design System, "Question pages", on not asking what can't be answered, <https://design-system.service.gov.uk/patterns/question-pages/>).
+
+**Decision.** `view.graphic.closed` (a boolean, as WordPress binds an empty string to `hidden` as present) is true on the deck step where `UnsavedTypes::none()`: the upload form and the lead that names the types are hidden, and one line before them says "This shop can't take your own graphic right now, so your deck comes with its own graphic." The page with no script draws the same, since the server renders the bindings. Where one type the shop takes is still saved, the upload is offered as before, and a file of the other type is refused with D-2731's code and new words: "This shop can't save this type of image right now. Try another type of image, or contact the shop." The editors are asked only where the editor is shown, never off the deck step. Site Health and the Build tab are as D-2731 and D-2733 set them.
+
+### D-2735 · The sRGB profile's path is a constructor's, not a filter (#294) · 2026-12-09
+
+**Context.** #294's lane audit, 4 (D-2733): `GraphicRouteTest` renamed the tracked `data/sRGB-v4.icc` to test a missing profile. The first fix added a filter, `cbuild_srgb_profile`, so the test could point the path elsewhere. A hook added only for a test is public API kept until 2.0; a shop has no reason to swap the profile, since print colour is sRGB alone and CMYK needs the printer's own profile (D-2546); and a filter answering a wrong path would refuse every graphic with a profile and every print file.
+
+**Decision.** No filter. `Support\SrgbFile` reads the profile from the path its constructor is given, the shipped `data/sRGB-v4.icc` (`SrgbProfile::FILE`) when it is given none, as the container builds it. `WpGraphicImages` and `WpPrintImages` take it through their constructors, defaulted, and `GraphicImagickEditor::forget()` is handed it by `WpGraphicImages`, its parameter optional as 1.9.0's caller passes none (PreviousReachesTest). `SrgbProfile::bytes()` stays as an `@api` delegate to it, since 1.9.0's editor reaches it across an update. The integration test builds `WpGraphicImages` with an `SrgbFile` on a missing path.
+
+**Tests.** `GraphicRouteTest::test_a_graphic_with_a_profile_is_refused_where_the_shipped_srgb_profile_is_missing`: red before the seam, `Class "…\SrgbFile" not found` at GraphicRouteTest.php:223. Break: the constructor's path ignored, red at :224 (the shipped profile's bytes read where null was expected). `SrgbProfileTest` reads the shipped file through `SrgbFile`.
+
+### D-2736 · The picked deck that takes a graphic links to its upload, and the status says where it is (#295) · 2026-12-09
+
+**Context.** Cowork's 1.9.0 review, #295: once a blank deck is picked, the editor opens at the foot of the step, under every other deck (3,434 px down at 1440 by 900 on the demo's 65 decks), and nothing in view or in the status says so. The issue leaves the way to the owner: the editor under the picked card or at the top of the step, or a link on the picked card that moves focus to it, the status saying the upload is open.
+
+**Options.** (1) The editor under the picked card, as GOV.UK's radios reveal a related question under the one chosen (<https://design-system.service.gov.uk/components/radios/>, "Conditionally revealing a related question"). The cards are inside the step's form and the editor is a form of its own, which HTML does not let stand inside another (<https://html.spec.whatwg.org/multipage/forms.html#the-form-element>, "no form element descendants"), and it would break the two-column card grid. (2) The editor at the top of the step: out of sight as soon as the shopper has scrolled to a deck far down the list. (3) A link on the picked card, beside what the card already says ("Takes your own graphic"), which takes the shopper to the upload: an in-page link is the plain way to move within a long page (WCAG 2.4.1 and 2.4.3; NN/g, "Anchor links", <https://www.nngroup.com/articles/in-page-links/>), and it works without the script.
+
+**Decision.** (3). On the deck step, the picked card whose deck takes the shopper's graphic, where the editor offers an upload (not where D-2734 closes it), has "Upload your graphic", a link to `#cbuild-graphic` (`UploadLink`, `view.step.options[].upload`). It stands in the card's line of links, which the card holds from the press (#228, D-2213), so nothing under it moves when the answer brings it. With the script, the link moves focus to the file field (`actions.graphicOpen`), which the page's scroll padding keeps clear of the bar; without it, the browser follows the link to the editor. The status the store says after the pick ends with "This deck takes your own graphic: upload it under the list of decks." The editor stays where it was.
+
+**Tests.** `UploadLinkTest` (red: `UploadLink` not found at UploadLinkTest.php:42; break: the link on every card that takes a graphic, red at :43), `GraphicEditorTest::test_the_picked_deck_that_takes_a_graphic_links_to_its_upload_and_the_status_says_where` (red without the wiring at GraphicEditorTest.php:161; break: the status left as it was, red at :171), `graphic-actions.test.ts` "the way to the upload" (red: `graphicOpen` not a function) and `graphic-editor.spec.ts` "links the picked deck to its upload" on chromium-desktop, no-js and fr-ca.
+
+**Status:** Accepted.
+
+### D-2737 · Remove graphic deletes an upload nothing else holds (#300) · 2026-12-09
+
+**Context.** Cowork's 1.9.0 review, #300: Remove graphic took the graphic off the deck and left the upload stored for the unordered clock's 7 days, and nothing said so; a shopper who removes an image expects it gone. The `DELETE cbuild/v1/graphics/<token>` route existed and nothing in the builder called it. The issue offers two ways: delete on Remove where nothing holds the upload, or say how long a removed image is kept and offer to delete it.
+
+**Decision.** Delete on Remove. GDPR's storage limitation (Article 5(1)(e)) keeps personal data no longer than needed, and an image the shopper removed and nothing else holds is needed for nothing; a second Delete button would ask the shopper to do what Remove already means. `ArtPlacing::remove()`, which the route and the plain form both call, now hands the graphic taken off to `RemovedGraphics::letGo()` (`withRemoved()`, through the container's additions, D-208), which deletes it through `OwnGraphics::delete()` (the shopper's own, no order holding it) unless a line of the shopper's cart carries it (`GraphicsCarted`, `WooGraphicsCarted`, the deck's line's `cbuild_graphic`, D-2202) or a build they saved holds it (`SavedBuildStore::of()`, a signed-in shopper's alone). One held is kept on the shop's schedule, as before. The editor's words after Remove ("Graphic removed from the deck. You can upload another image.") stay true either way, so they are unchanged. A placing an earlier release's container builds keeps the upload, as 1.9.0 did.
+
+**Not covered.** The same upload placed on a second kit's deck in the same visit: the session keeps a placement a kit each, and Remove on one kit deletes it from under the other, which then shows no graphic, as one the retention deleted does (D-2150). The editor uploads for one kit at a time, so this needs a saved build reopened on another kit; a saved build holds it, so it is kept.
+
+**Tests.** `ArtPlacingTest::test_removing_deletes_the_graphic_nothing_else_holds` and `PlacementRouteTest::test_remove_keeps_a_graphic_a_saved_build_the_cart_or_an_order_holds` (red: deleted once none holds it, PlacementRouteTest.php:210), with `test_the_placement_is_kept_with_the_visit_and_taken_off_by_delete` now holding the deletion (red at :184). Breaks: the cart's hold dropped (red at ArtPlacingTest.php:249 and PlacementRouteTest.php:203); the saved build's dropped (red at ArtPlacingTest.php:258 and PlacementRouteTest.php:199).
+
+**Status:** Accepted.
+
+### D-2738 · A saved build says until when its graphic is kept, and that it is gone once it is (#299) · 2026-12-09
+
+**Context.** Cowork's 1.9.0 review, #299: saving a build with the shopper's own graphic said nothing of the graphic being deleted on the unordered clock, and My builds went on saying "With your own graphic" after the purge had deleted it.
+
+**Decision.** `GraphicUntil::of()` works out when the shop deletes the graphic by the purge's own rule (`GraphicKept`, the orders read in one ask, D-2289, D-2507): a day, null while an order not completed holds it, or false where the shop no longer keeps it, or it is not the shopper's. `SavedGraphicLine` says it in words, the day in the site's time zone and date format (`wc_format_datetime()`, as My builds dates the build beside it), "Your graphic is kept until 13 December 2026 unless you order this build."; once it is gone, "The shop no longer keeps this build's graphic. Open the build to upload it again."; while an order holds it, "With your own graphic", as before. My builds says it in the row's `graphic` field, where 1.9.0's words were (`MyBuildsView::withKept()`), and a build saved or updated with a graphic says the day in a second notice after the save's own (`SavedBuildHooks::withKept()`, lazily, through `SavedBuildForms` and `SavedBuildActs`' new last optional parameter). Both through the container's additions (D-208). A second notice rather than one longer sentence: each stays a whole sentence of its own to translate.
+
+**Not covered.** An order that ended where its status change never reached the plugin: the purge lets it go (A-5, D-2690); this line counts it as holding the graphic, and says "With your own graphic" until the purge runs.
+
+**Tests.** `SavedBuildsPageTest::test_saving_a_build_with_a_graphic_says_until_when_it_is_kept_and_my_builds_says_once_it_is_gone` (red: the second notice missing, SavedBuildsPageTest.php:112), `SavedGraphicLineTest`, `SavedBuildActsTest::test_saving_says_until_when_the_graphic_is_kept_after_its_own_words`. Breaks: a gone graphic said as kept (red at SavedBuildsPageTest.php:116 and SavedGraphicLineTest.php:86); the save's line dropped (red at SavedBuildsPageTest.php:112 and SavedBuildActsTest.php:153).
+
+**Status:** Accepted.
+
+### D-2739 · A visitor's graphics come into their account as they sign in (#296; amends D-2108) · 2026-12-09
+
+**Context.** Cowork's 1.9.0 review, #296: a visitor who uploaded and placed a graphic, then signed in on the review's "Sign in to save this build", came back with no graphic. The placement came across in WooCommerce's session, but the graphic was owned by the session's token and the account owns by user ID (`WooGraphicOwners::current()`), so it was no longer theirs; D-2108 had left the carry out of A1. Checkout's sign-in meets the same switch with a graphic in the cart.
+
+**Decision.** Carry them. WooCommerce moves a guest's session data to the user's on the first request that finds them signed in and then fires `woocommerce_guest_session_to_user_id` (includes/class-wc-session-handler.php:254 in WooCommerce 11.3.1, since 8.8.0, checked in wp-env), whichever form signed them in: the account's, checkout's or the Sign in to save link's. `GraphicHooks` hears it (`withSignIn()`, through the container's additions, D-208) and builds the sign-in (from D-2741 `Service\SignInGraphics`) only then, so the boot builds nothing more (the ceiling of 56, D-2498). Where the session holds the visitor's token, every graphic that token owns becomes the account's (`Port\GraphicHandover`, `PostGraphicHandover`: the post's title and author, by which an account's graphics are found, D-2233), and the token is let go. The placement stays in the session, so the build has its graphic back as it was placed; a cart line carries its token, which is unchanged. Another visitor's graphics are untouched: only the session's own token is read. With the carry in place, no "upload it again" note is needed.
+
+**Tests.** `GraphicSignInTest` (red: `GraphicSignIn` not found, GraphicSignInTest.php:41; breaks: the hook left unwired in the additions, red at :66; the handover not called, red at :66; the author not written, red at :69, "found by the account").
+
+**Not covered.** The hook's firing itself is WooCommerce's: the test fires the action as the session handler does, not the cookie round trip that leads to it.
+
+**Status:** Accepted.
+
+### D-2740 · Remove graphic reads the shopper's cart from the session where the request has none (the lane audit's blocker) · 2026-12-09
+
+**Context.** The lane audit of eb8f02de..73275249 found that the editor's Remove graphic, `DELETE cbuild/v1/graphics/placement`, deleted a graphic a cart line held. WooCommerce loads the cart only on a front-end request (class-woocommerce.php:1033, `is_request( 'frontend' )`, which excludes REST at :734, in 11.3.1), so `WC()->cart` is null on the route and D-2737's check read no lines. The integration suite's `wc_load_cart()` (CartTestCase) hid it.
+
+**Decision.** `WooGraphicsCarted` reads the request's cart through `ShopCart`, the one way in (D-1216), and where the request has none, the cart WooCommerce keeps in the shopper's session between requests (`cart`, as `WC_Cart_Session::set_session()` writes it, each line with its item data). Where neither can be read, the cart is taken to hold the graphic and it is kept: it fails safe. That last case can't be reached through the route, which needs the session to read the placement it removes (`WooPlacedArts`), so no test reaches it.
+
+**Tests.** `PlacementRouteTest::test_remove_on_a_request_with_no_cart_keeps_a_graphic_the_sessions_cart_holds`, with `WC()->cart` unset after carting, as on the REST request (red: deleted, PlacementRouteTest.php:227; break: the session's cart left unread, red at :227); once the cart is emptied, the same request deletes it.
+
+**Status:** Accepted.
+
+### D-2741 · The sign-in is a service over two ports, and a graphic's owner columns have one rule (the lane audit's should-fixes 2 and 3) · 2026-12-09
+
+**Context.** The lane audit found that `Hooks\GraphicSignIn` (D-2739) read the session's token by a copy of `WooGraphicOwners`' rule, reached WooCommerce's session without `ShopSession`, and decided four things in a class Infection left out; and that the handover wrote a graphic's owner columns (title the owner's key, author the user ID) by a copy of `PostGraphics::add()`'s. It asked for `sessionToken()` and `forget()` on `GraphicOwners` and a `reown()` on the store.
+
+**Decision.** Not on those types: `GraphicOwners`, `GraphicStore` and `PostGraphics` are 1.9.0's and loaded before an update swaps the files, so a method this release calls on them stops a request that began on 1.9.0 ("Call to undefined method"; D-1351, D-1352, `cbuild.previousMethod`). Instead: a new port, `GraphicSessions` (`token()`, `forget()`), with `WooGraphicSessions` through `ShopSession`; the token's rule in one place, `Adapter\SessionGraphicToken::of()`, which `WooGraphicOwners::current()` reads too; the sign-in as `Service\SignInGraphics::carry()` over `GraphicSessions` and `GraphicHandover`, unit tested with the in-memory fakes and mutated, which `GraphicHooks` builds when WooCommerce's action fires; and the owner's columns in one place, `Adapter\GraphicOwnerColumns::of()`, which `PostGraphics::add()` and `PostGraphicHandover::give()` both write. `Hooks\GraphicSignIn` is gone. The coordinator agreed the deviation.
+
+**Tests.** `SignInGraphicsTest` (red: `SignInGraphics` not found, SignInGraphicsTest.php:58; break: the token not let go, red at :68); `GraphicSignInTest` holds that `ofOwner()` finds the graphics after the handover (break: the author column written 0, red at GraphicSignInTest.php:69).
+
+**Status:** Accepted.
+
+### D-2742 · The site is full by one rule (the lane audit's should-fix 4) · 2026-12-09
+
+**Context.** The lane audit found two rules for a full site: `SiteCount::state()` (`held >= limit`, D-2732), which the settings and Site Health read, and `UploadLimits::siteFull()` (`unordered >= site`, 1.9.0), which refuses the upload. They agreed, by two copies.
+
+**Decision.** `UploadLimits::siteFull()` asks `SiteCount`: full where its state is `Full`. The count's thresholds are SiteCount's alone.
+
+**Tests.** `UploadLimitsTest::test_the_upload_and_the_settings_count_say_full_by_one_rule`, at the limit less one, at it and past it. A refactor: it passed before the change too. Break: SiteCount's rule moved to `held > limit`, red at UploadLimitsTest.php:141 (the upload's refusal follows it) and :150 (the existing site test), so the two can no longer drift apart.
+
+**Status:** Accepted.
+
+### D-2743 · The way to the upload is said once and only before a graphic is on the deck (the lane audit's minor 6 and the script's ID) · 2026-12-09
+
+**Context.** The lane audit found that `UploadLink` (D-2736) kept the card's "Upload your graphic" and the status's "This deck takes your own graphic: upload it under the list of decks." once the shopper's graphic was on the deck, where the upload is done, and said the status's line on every render of the deck step, Show more and a width among them, so the live region repeated it. It also found `graphicOpen` finding the file field by an ID of its own, `cbuild-graphic-file`, beside the template's `#cbuild-graphic`.
+
+**Decision.**
+
+- Neither the link nor the status's line where the editor's `art.shown` is true.
+- The status's line only where the deck in the link's picks differs from the deck in `_was`, the picks before the change. A build with no picks sends no `_was` before its first, so a link with none counts as the deck's pick: a page opened at a link says it once, which a live region's first text does not announce.
+- `graphicOpen` finds the section the link's own `href` names, as `step.php` writes it, and focuses its `input[type=file]`, as `graphicRemove` finds it from the form. The ID lives in the template alone.
+
+**Tests.** `UploadLinkTest::test_the_upload_is_pointed_at_only_before_a_graphic_is_on_the_deck` (red at UploadLinkTest.php:68) and `test_the_status_says_where_the_upload_is_only_on_the_decks_pick` (red at :82). Breaks: the art check removed, red at :68; the pick check removed, red at :82. Vitest's "focuses the file field in the section the link's address names" (red at graphic-actions.test.ts:358 with the ID; break: the section's ID written in the script again, red at :358).
+
+**Status:** Accepted.
+
+### D-2744 · A moment is dated as the shop writes dates by one helper (the lane audit's minor 5) · 2026-12-09
+
+**Context.** The lane audit found `SavedGraphicLine::day()` (D-2738) copying `MyBuildsView::when()`: a `WC_DateTime` from the moment's seconds, the site's time zone, `wc_format_datetime()`. phpstan's `DateTimeInterface::__construct()` rule allowed both methods.
+
+**Decision.** `Support\ShopDate::of( DateTimeInterface )` holds the rule, and both call it. phpstan's `allowInMethods` names `ShopDate::of()` alone. `MyBuildsView::when()` is private, so 1.9.0's class gains no called method (D-1351).
+
+**Tests.** `ShopDateTest::test_a_moment_is_the_day_it_is_in_the_sites_time_zone` (red: ShopDate not found, ShopDateTest.php:30). Break: the site's time zone not set, red at :32. `SavedGraphicLineTest` and `SavedBuildsPageTest` unchanged and green.
+
+**Status:** Accepted.
+
+### D-2745 · An upload frees what keeps a shopper under the count, never a saved build's graphic (the lane audit's should-fixes 7 and 10) · 2026-12-09
+
+**Context.** The lane audit found two gaps in the graphic count, `graphic_count`, five by default. First, the sign-in (D-2739) carries a guest's graphics into the account whatever the account already keeps, so an account can hold more than the count, and `GraphicRoom::replaced()` then freed one at a time, leaving it past the count. Second, `replaced()` could pick a graphic a saved build holds, which #300 (D-2737) keeps on Remove graphic. The coordinator's decision: delete nothing at sign-in, free at the next upload, and never replace a saved build's graphic.
+
+**Decision.**
+
+- New `Domain\Graphic\GraphicsFreed::of( kept, most, held )`. It frees the oldest graphics that neither an order nor a saved build holds, as many as leave room for the new one under the count: one at the count, more after a carry. Where too few are free, it throws `GraphicRefused( UploadRefusal::Full )`, the existing at-the-limit words, `cbuild_graphic_full`.
+- The sign-in deletes nothing. `SignInGraphicsTest` asserts it.
+- `GraphicUploads::withSaved( SavedBuildStore )`, wired in `Additions` (D-208), gives the saved builds' art tokens, a signed-in shopper's alone, and the upload removes every graphic freed. A copy built as 1.9.0 built it reads no saved build.
+- `GraphicRoom::replaced()` stays as an `@api` delegate, since 1.9.0's `GraphicUploads` calls it.
+
+**Tests.**
+
+- `GraphicsFreedTest` (red: GraphicsFreed not found).
+- `GraphicUploadsTest::test_a_graphic_a_saved_build_holds_is_never_the_one_replaced` (red at :227, no `withSaved`).
+- `GraphicUploadsTest::test_a_shopper_whose_every_graphic_a_saved_build_or_an_order_holds_is_refused_at_the_limit` (red at :244).
+- `GraphicUploadsTest::test_an_upload_past_the_count_a_sign_in_carried_frees_enough_to_be_back_under_it` (red at :267, seven kept after one replaced).
+- Breaks:
+  - no saved build read: red at GraphicUploadsTest.php:236 and :251;
+  - one freed at a time: red at :267 and GraphicsFreedTest.php:40;
+  - a held graphic freed: red at GraphicsFreedTest.php:46 and :60.
+
+**Status:** Accepted.
+
+### D-2746 · Whether the shop offers a graphic is read once a request (the lane audit's minor 8) · 2026-12-09
+
+**Context.** The lane audit found that `WooGraphicsUsed::inUse()` (D-2770) read its two rows each time it was asked. Site Health's three graphics checks and the settings' two cards each ask, in one request. WordPress's query cache answers a repeat without a database query, but each repeat still runs its query: `pre_get_posts`, the cache key and WooCommerce's product query.
+
+**Decision.** The adapter keeps its answer in a private `?bool`. The container builds one adapter a request, so the answer holds for that request alone. The integration suite shares one container across its tests, so `IntegrationTestCase::set_up()` gives it a fresh adapter for each test, which is a request. `GraphicsUsedTest`'s steps that stand for the next request build their own adapter or container.
+
+**Tests.** `GraphicsUsedTest::test_it_is_read_once_a_request`. It counts the database's queries and `pre_get_posts` across a second `inUse()`, unticked and ticked. Red at GraphicsUsedTest.php:120 before the fix. Break: the answer read again each time, red at :120. GraphicsUsedTest, SiteHealthTest, SettingsPageTest, SettingsFormTest, GraphicEditorTest and GraphicRouteTest are green on lane 3 (115 tests).
+
+**Status:** Accepted.
+
+### D-2747 · The lane's mutants killed, and two rules given one home each (the handback's mutation and coverage gates) · 2026-12-09
+
+**Context.** The lane's handback gates, run on the change since `origin/m20-graphic-orders`, found the following.
+
+- `composer infection:diff`: 29 escaped and 14 uncovered mutants.
+- `npm run mutate:js -- --diff`: no run at all. The sandbox lacked `tests/e2e/support/firefox-home.ts`, which `tests/js/e2e-firefox-home.test.ts` imports (D-2720). Once it ran, one `??` fallback survived.
+- `composer test:coverage`: 7 domain branches not covered. They were all in `TypeName`'s `match` on the enum, whose unhandled case no test reaches.
+
+**Decision.**
+
+- **One rule for the tokens.** `Service\SavedArtTokens::of( store, owner )` gives the tokens of the graphics a signed-in shopper's saved builds hold. `RemovedGraphics::letGo()` (D-2737) and `GraphicUploads` (D-2745) both read it; each had a copy of the rule. It asks the store nothing for a visitor or for no one.
+- **One rule for the orders.** `Domain\Graphic\HoldingOrders::of( graphic )` gives the orders that hold a graphic: its list, else 1.9.0's one order, and 0 is none. `GraphicUntil` reads it. `GraphicPurge::orders()` keeps its own copy for now. The purge is A4's work (D-2507, D-2689), so this lane leaves it alone; it can read `HoldingOrders` once A4 lands.
+- **Rewrites that leave no equivalent mutant.**
+  - `SavedGraphicLine::saving()` returns early for no graphic.
+  - `GraphicsFreed` takes `max( 0, … )` in place of an early return.
+  - `TypeName` uses a ternary on its two types.
+  - `graphicOpen` reads the anchor's `hash`, with no fallback ID.
+- **`SrgbFile` is excluded from Infection**, beside `SrgbProfile`, with the same reason. It reads through WordPress's filesystem, and `SrgbProfileTest` (integration) holds it.
+- **StrykerJS's sandbox carries `firefox-home.ts`**, as it carries `runner-speed.ts` (D-2489).
+
+**Tests.**
+
+- `HoldingOrdersTest` and `SavedArtTokensTest` (the latter also covers `RemovedGraphics`' answers, and checks that it starts no session).
+- `GraphicOwnerColumnsTest`.
+- `MyBuildsViewTest`'s graphic line given by `withKept()`.
+- `UploadLinkTest`'s defaults.
+- "A copy" checks for each `with*()` the lane added.
+- A `GraphicsFreedTest` case two under the count.
+
+**Status:** Accepted.
+
+### D-2748 · The smart swaps' tests count the swaps shown, beside the upload's hidden link (#295) · 2026-12-09
+
+**Context.** The handback's focused run found `builder.spec.ts:14108`, "the picked card offers its swap…", red on chromium-desktop and chromium-phone: `locator('.cbuild-card--chosen').locator('.cbuild-swap')` expected 1, received 2. #295 (D-2736) put the upload's link in the picked card's line of links, with the swaps' class for their look, hidden on every card that does not take a graphic.
+
+**Decision.** The two swaps tests count `.cbuild-swap:visible`, what the shopper sees, and the link keeps its class. The test still holds what it says: one swap shown on the picked card, none on the others.
+
+**Tests.** The Smart swaps (#135) describe, green on chromium-desktop and chromium-phone after the change (8 passed, with the Motion test that failed once under the long run: #278, commented).
+
+**Status:** Accepted.
+
+### D-2749 · With the script, a chosen file is uploaded at once · 2026-12-09
+
+**Context.** Zach asked why the shopper has to press Upload after choosing a file. The coordinator decided by researched practice:
+
+- WCAG 3.2.2 On Input: updating content on the same page, with focus kept, is no change of context.
+- Product editors upload on selection.
+- The Ministry of Justice's multi-file upload pattern does the same.
+
+**Decision.**
+
+- With the script, the file field's change starts the upload, through `actions.graphicChosen`, the same path `actions.graphicUpload` takes on submit. Where the editor's chunk can't load, the plain form is sent.
+- Upload is hidden by the script (`data-wp-bind--hidden="state.live"`, as the shelf's Search and Apply are) and stays in the markup for the page without it.
+- The chip's own `display` outweighed the builder's `[hidden]`, so `.cbuild .cbuild-chip[hidden]` hides it.
+- Focus stays on the field. Past a moment the polite region says the image is uploading, then the graphic is placed.
+- A refusal is said in its alert, and the field is described by it too (`aria-describedby` names `cbuild-graphic-refused` after the rights line). The field is emptied after each try, so choosing the same file again is a change and is sent again.
+- Without the script, nothing changes: Upload sends the form.
+- The rights line stays before the field.
+
+**Tests.**
+
+- `graphic-editor.spec.ts`, "uploads as the file is chosen, focus kept on the field". Red at :1244 before the change (Upload shown), and a break with the field's change handler removed is red at :1255. Covered there:
+  - Upload hidden with the script and shown without it;
+  - a GIF refused and said, describing the field, which keeps focus;
+  - the same file chosen again is sent again;
+  - an image placed with no press;
+  - axe on both states.
+- The editor's other tests choose a file through one helper that presses Upload only without the script.
+- Vitest's "a file chosen" tests cover the change handler.
+
+**Status:** Accepted.
+
+### D-2805 · The graphics' name key's Site Health test is added through DirectTests, and only while the shop offers or keeps a graphic · 2026-12-09
+
+**Context.** The landing of A4 (m20-a4) with Cowork's lane (m20-cowork-2) met in `SiteHealth::register()`. A4 added the name key's test (D-2705) with its own copy of the direct-test array code, and Cowork made one helper, `DirectTests::add()`, for every direct test (#294's audit, D-2734), and left the free space's and the graphics' tests out while no deck takes a graphic and none is stored (D-2770).
+
+**Decision.**
+
+- `NameKeyHealth::tests()` adds its test through `DirectTests::add()`, so there is one way a test is put in Site Health's list.
+- The name key's test is left out on the same terms as the graphics' others (D-2770). With no graphic offered and none stored, a changed key strands no file, so there is nothing to say. Where one is stored, the test runs as before.
+- The wiring gives `SiteHealth` Cowork's `withUsed()` and A4's `withNameKey()` together, and the list's order is the space's, the editor's, the count's, then the name key's.
+
+**Tests.** `SiteHealthTest`'s list of the plugin's tests, last: `cbuild_graphic_space`, `cbuild_graphic_editor`, `cbuild_graphic_count`, `cbuild_graphic_name_key`, once a deck takes a graphic. `GraphicsUsedTest::test_site_health_and_the_settings_leave_out_the_graphics_until_the_shop_offers_one` counts `cbuild_graphic_name_key` among the graphics' tests left out, then back once a deck is ticked. Break: the name key's filter not gated, red at :129 with it listed while no deck takes one ("no deck takes one"). The name key's own tests are unchanged.
 
 **Status:** Accepted.

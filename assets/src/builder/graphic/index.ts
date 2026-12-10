@@ -330,6 +330,10 @@ export async function upload(
 		clearTimeout( busy );
 		graphic.sending = '';
 		state.graphicSending = false;
+		// Its own words go once the answer comes, so the next upload is said again (#302); words said since are left.
+		if ( graphic.uploading === state.graphicSaid ) {
+			state.graphicSaid = '';
+		}
 	}
 }
 

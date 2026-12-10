@@ -11,7 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Words;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\DeckSize;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\TypeName;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
 
@@ -229,15 +229,7 @@ final class GraphicWords {
 	 * @param UploadLimits $limits The shop's limits.
 	 */
 	public static function types( UploadLimits $limits ): string {
-		return ListWords::either(
-			array_map(
-				static fn( GraphicType $type ): string => match ( $type ) {
-					GraphicType::Jpeg => 'JPEG',
-					GraphicType::Png  => 'PNG',
-				},
-				$limits->types
-			)
-		);
+		return ListWords::either( array_map( TypeName::of( ... ), $limits->types ) );
 	}
 
 	/**

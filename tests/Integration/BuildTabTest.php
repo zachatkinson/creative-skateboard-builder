@@ -11,6 +11,9 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Adapter\KitProduct;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Service\UnsavedTypes;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTabHooks;
 use CreativeBranding\SkateboardBuilder\Admin\PartlySaved;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
@@ -729,6 +732,24 @@ final class BuildTabTest extends IntegrationTestCase {
 		$this->as( 'shop_manager' );
 		self::assertArrayHasKey( BuildTab::PANEL, $this->hooks()->tab( array() ) );
 		self::assertStringContainsString( 'id="cbuild_build"', $this->panel( $kit ) );
+	}
+
+	// #294's lane audit, 5 (D-2733): the Layout card is built twice a panel, once with no script and once for the admin
+	// kit, and each asked the editors of every type. They are asked once a panel, once a type the shop takes, and both
+	// forms say it.
+	public function test_the_editors_are_asked_once_a_panel_and_both_forms_say_what_they_cant_save(): void {
+		$this->as( 'shop_manager' );
+		$kit                  = KitFactory::kit();
+		$graphics             = new InMemoryGraphics();
+		$graphics->uneditable = array( GraphicType::Png );
+		$tab                  = ( new BuildTab( $this->service( KitEditor::class ), $this->service( ShopSettings::class ) ) )->withEditors( new UnsavedTypes( $graphics, $graphics ) );
+		ob_start();
+		$GLOBALS['product_object'] = wc_get_product( $kit->get_id() );
+		( new BuildTabHooks( static fn(): BuildTab => $tab ) )->panel();
+		$panel = (string) ob_get_clean();
+		self::assertSame( 2, $graphics->editableAsks, 'JPEG and PNG, once each' );
+		self::assertStringContainsString( 'graphic_editor_said', $panel, 'the admin kit\'s line' );
+		self::assertSame( 2, substr_count( $panel, 'No image editor on this site can save a PNG image' ), 'the switch\'s note with no script, and the kit\'s line' );
 	}
 
 	// The M17 second pass's ADMIN-5 (D-1635): each arrow's hidden name was 'Move up' and the row's legend joined with a

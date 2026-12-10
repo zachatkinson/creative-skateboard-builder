@@ -2065,11 +2065,6 @@ msgstr "Un truck qui indique sa taille dans un tableau prend les valeurs de cett
 msgid "Takes your own graphic"
 msgstr "Accepte votre propre image"
 
-#. translators: A field's help, 140 characters at most.
-#: src/Admin/PartSpecs/GraphicBox.php:57
-msgid "Ticked, a shopper may upload a graphic of their own for this deck, where the kit's Your own graphic switch is on."
-msgstr "Cochée, un client peut téléverser sa propre image pour cette planche, si l’option Votre propre image de l’ensemble est activée."
-
 #: src/Admin/PartSpecs/Groups.php:189
 msgid "Sold in sets"
 msgstr "Vendu en jeux"
@@ -4919,10 +4914,6 @@ msgstr "Un éditeur d’images pour les images des clients"
 msgid "Shoppers' graphics can be saved"
 msgstr "Les images des clients peuvent être enregistrées"
 
-#: src/Health/GraphicHealth.php:80
-msgid "This site's image editor saves JPEG and PNG images, so a shopper's own graphic can be taken."
-msgstr "L’éditeur d’images de ce site enregistre les images JPEG et PNG, donc la propre image d’un client peut être prise."
-
 #: src/Health/GraphicHealth.php:85
 msgid "Shoppers' graphics are refused: no image editor can save them"
 msgstr "Les images des clients sont refusées : aucun éditeur d’images ne peut les enregistrer"
@@ -5918,10 +5909,6 @@ msgstr "De côté"
 #: src/Words/ControlWords.php:46
 msgid "Close up"
 msgstr "Gros plan"
-
-#: src/Words/EditorWords.php:33
-msgid "This shop can't save uploaded images, so it can't take your own graphic. Choose another deck, or contact the shop."
-msgstr "Cette boutique ne peut pas enregistrer les images téléversées, elle ne peut donc pas prendre votre propre image. Choisissez une autre planche ou communiquez avec la boutique."
 
 #. translators: %s: the image types no editor saves, such as JPEG or PNG.
 #: src/Words/EditorWords.php:46
@@ -8148,3 +8135,88 @@ msgstr "Ce formulaire a expiré. Revenez à Santé du site et réessayez."
 #: src/Health/NameKeyHealth.php
 msgid "Use this site's key"
 msgstr "Utiliser la clé de ce site"
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/PartSpecs/GraphicBox.php:57
+msgid "Tick for a blank deck. Where a kit's Your own graphic switch is on, a shopper's graphic is printed on it in place of this deck's picture."
+msgstr "Pour une planche vierge. Si un ensemble offre Votre propre image, l’image du client y est imprimée à la place de celle de la planche."
+
+#: src/Health/GraphicHealth.php:80
+#. translators: %s: the image types the shop takes, such as JPEG and PNG.
+msgid "This site's image editor saves %s images, so a shopper's own graphic can be taken."
+msgstr "L’éditeur d’images de ce site enregistre les images %s, donc la propre image d’un client peut être prise."
+
+#: src/Words/EditorWords.php:33
+msgid "This shop can't save this type of image right now. Try another type of image, or contact the shop."
+msgstr "Cette boutique ne peut pas enregistrer ce type d’image pour le moment. Essayez un autre type d’image ou communiquez avec la boutique."
+
+#: src/Health/GraphicHealth.php
+msgid "How many shoppers' graphics the site keeps"
+msgstr "Combien d’images de clients le site conserve"
+
+#: src/Words/CountWords.php
+msgid "There is room on the site for shoppers' graphics"
+msgstr "Le site a de la place pour les images des clients"
+
+#: src/Words/CountWords.php
+msgid "The site is nearly full of shoppers' graphics"
+msgstr "Le site est presque plein d’images de clients"
+
+#: src/Words/CountWords.php
+msgid "Shoppers' graphics are refused: the site keeps as many as it allows"
+msgstr "Les images des clients sont refusées : le site en conserve autant qu’il en permet"
+
+#: src/Words/CountWords.php
+#. translators: 1: how many graphics no order holds the site keeps, such as 12. 2: how many it allows, such as 200.
+msgid "The site keeps %1$s graphic no order holds, of the %2$s it allows."
+msgid_plural "The site keeps %1$s graphics no order holds, of the %2$s it allows."
+msgstr[0] "Le site conserve %1$s image qu’aucune commande ne retient, sur les %2$s qu’il permet."
+msgstr[1] "Le site conserve %1$s images qu’aucune commande ne retient, sur les %2$s qu’il permet."
+
+#: src/Words/CountWords.php
+#. translators: %s: how many days after its upload a graphic no order holds is deleted, such as 7.
+msgid "At the limit, a new upload that replaces none of the shopper's own is refused until the oldest are deleted, %s day after each was uploaded."
+msgid_plural "At the limit, a new upload that replaces none of the shopper's own is refused until the oldest are deleted, %s days after each was uploaded."
+msgstr[0] "À la limite, un nouveau téléversement qui ne remplace aucune image du client est refusé jusqu’à ce que les plus anciennes soient supprimées, %s jour après leur téléversement."
+msgstr[1] "À la limite, un nouveau téléversement qui ne remplace aucune image du client est refusé jusqu’à ce que les plus anciennes soient supprimées, %s jours après leur téléversement."
+
+#: src/Words/CountWords.php
+#. translators: %s: how many days after its upload a graphic no order holds is deleted, such as 7.
+msgid "A new upload that replaces none of the shopper's own is refused until the oldest are deleted, %s day after each was uploaded."
+msgid_plural "A new upload that replaces none of the shopper's own is refused until the oldest are deleted, %s days after each was uploaded."
+msgstr[0] "Un nouveau téléversement qui ne remplace aucune image du client est refusé jusqu’à ce que les plus anciennes soient supprimées, %s jour après leur téléversement."
+msgstr[1] "Un nouveau téléversement qui ne remplace aucune image du client est refusé jusqu’à ce que les plus anciennes soient supprimées, %s jours après leur téléversement."
+
+#: src/Words/CountWords.php
+msgid "Raise Graphics the site keeps, or lower Days a graphic is kept, in WooCommerce > Settings > Builder, Shoppers' own graphics."
+msgstr "Augmentez Images conservées par le site, ou baissez Jours de conservation d’une image, dans WooCommerce > Réglages > Configurateur, Images des clients."
+
+#: templates/builder/graphic.php
+msgid "This shop can't take your own graphic right now, so your deck comes with its own graphic."
+msgstr "Cette boutique ne peut pas accepter votre propre image pour le moment, donc votre planche garde sa propre image."
+
+#: src/Admin/Settings/TabForm.php
+msgid "Kept now"
+msgstr "Conservées maintenant"
+
+#: src/Words/NoGraphicDeckWords.php
+msgid "No deck takes a shopper's own graphic yet. Tick Takes your own graphic in a blank deck's Part specs to offer one."
+msgstr "Aucune planche n’accepte encore l’image d’un client. Cochez Accepte votre propre image dans les Caractéristiques de la pièce d’une planche vierge pour l’offrir."
+
+#: src/Words/UploadWords.php
+msgid "Upload your graphic"
+msgstr "Téléverser votre image"
+
+#: src/Words/UploadWords.php
+msgid "This deck takes your own graphic: upload it under the list of decks."
+msgstr "Cette planche accepte votre propre image : téléversez-la sous la liste des planches."
+
+#. translators: %s: the day the shop deletes the shopper's graphic, as the shop writes dates, such as 16 December 2026.
+#: src/Words/KeptWords.php
+#, php-format
+msgid "Your graphic is kept until %s unless you order this build."
+msgstr "Votre image est conservée jusqu’au %s, à moins que vous commandiez cet ensemble."
+
+#: src/Words/KeptWords.php
+msgid "The shop no longer keeps this build's graphic. Open the build to upload it again."
+msgstr "La boutique ne conserve plus l’image de cet ensemble. Ouvrez l’ensemble pour la téléverser de nouveau."

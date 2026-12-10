@@ -59,12 +59,11 @@ final class PostGraphics implements GraphicStore, GraphicRecordNames {
 		// wp_insert_post() expects slashed data and unslashes it. The date is the Clock's, never the database's.
 		$id = wp_insert_post(
 			wp_slash(
-				array(
+				// The owner's columns by the one rule the handover writes them by too (D-2741).
+				GraphicOwnerColumns::of( $graphic->owner ) + array(
 					'post_type'     => GraphicKeys::POST_TYPE,
 					'post_status'   => 'private',
 					'post_name'     => $graphic->token,
-					'post_title'    => $graphic->owner,
-					'post_author'   => GraphicOwner::kept( $graphic->owner )->userId(),
 					// The order, where one holds it, so the graphics no order holds are counted by an indexed column.
 					'post_parent'   => $graphic->order,
 					'post_date_gmt' => $gmt,

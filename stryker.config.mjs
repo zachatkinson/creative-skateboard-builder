@@ -45,6 +45,8 @@ export default {
 		'!tests/e2e/support/loopback.ts',
 		// And the runner's speed, which tests/js/e2e-runner-speed.test.ts imports (#268, D-2489).
 		'!tests/e2e/support/runner-speed.ts',
+		// And Firefox's scratch homes, which tests/js/e2e-firefox-home.test.ts imports (D-2720, D-2747).
+		'!tests/e2e/support/firefox-home.ts',
 	],
 	thresholds: { high: 100, low: 98, break: 98 },
 	coverageAnalysis: 'perTest',

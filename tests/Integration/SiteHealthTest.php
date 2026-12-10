@@ -10,6 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Support\MyBuildsAddress;
+use CreativeBranding\SkateboardBuilder\Support\TakesGraphic;
+use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Port\Upkeep;
 use CreativeBranding\SkateboardBuilder\Port\ImportExpiry;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
@@ -89,16 +91,29 @@ final class SiteHealthTest extends IntegrationTestCase {
 		return (array) apply_filters( 'site_status_tests', array( 'direct' => array( 'core' => array( 'label' => 'Core' ) ), 'async' => array() ) );
 	}
 
+	/**
+	 * A deck that takes a shopper's graphic, so the graphics' checks are added (D-2770).
+	 */
+	private static function offersGraphics(): void {
+		$deck = new \WC_Product_Simple();
+		$deck->set_name( 'Blank deck' );
+		$deck->update_meta_data( GraphicKeys::DECK, TakesGraphic::YES );
+		$deck->save();
+	}
+
 	public function test_site_health_gains_three_direct_tests_and_two_async_ones_and_keeps_its_own(): void {
+		self::offersGraphics();
 		$tests = $this->tests();
 		$ids = array_keys( $tests['direct'] );
 		self::assertSame( 'core', $ids[0] );
 		// WooCommerce adds its own between.
 		// On a network, a fourth: the must-use file that keeps deletions whole (#8, D-220).
-		// From 1.10.0 the free space's (D-2549), the image editor's (#294, D-2731), then the graphics' name key's (D-2705), last.
-		$ours = is_multisite() ? array( 'cbuild_index', 'cbuild_jobs', 'cbuild_network', 'cbuild_graphic_space', 'cbuild_graphic_editor', 'cbuild_graphic_name_key' ) : array( 'cbuild_index', 'cbuild_jobs', 'cbuild_graphic_space', 'cbuild_graphic_editor', 'cbuild_graphic_name_key' );
+		// From 1.10.0 the free space's (D-2549), then the image editor's (#294, D-2731) and the graphics' count (#297, D-2732),
+		// then the graphics' name key's (D-2705), last, once a deck takes a graphic (D-2770).
+		$ours = is_multisite() ? array( 'cbuild_index', 'cbuild_jobs', 'cbuild_network', 'cbuild_graphic_space', 'cbuild_graphic_editor', 'cbuild_graphic_count', 'cbuild_graphic_name_key' ) : array( 'cbuild_index', 'cbuild_jobs', 'cbuild_graphic_space', 'cbuild_graphic_editor', 'cbuild_graphic_count', 'cbuild_graphic_name_key' );
 		self::assertSame( array( $this->service( GraphicHealth::class ), 'editor' ), $tests['direct']['cbuild_graphic_editor']['test'], 'built when Site Health runs' );
 		self::assertSame( 'good', $this->service( GraphicHealth::class )->editor()['status'], 'GD and Imagick save both types here' );
+		self::assertSame( 'good', $this->service( GraphicHealth::class )->count()['status'], 'none kept here' );
 		self::assertSame( $ours, array_slice( $ids, -count( $ours ) ) );
 		// WooCommerce 11.3.0 adds an async test of its own before them (D-139). The pictures' test reads every drawn
 		// part, so from 1.7.0 it is async too, under the ID 1.6.0 gave it (PERF-4, D-1775).
@@ -118,6 +133,7 @@ final class SiteHealthTest extends IntegrationTestCase {
 
 	// D-2238: where GD's memory holds shoppers' graphics below the setting, a direct test says so; under Imagick none.
 	public function test_site_health_says_when_gds_memory_holds_the_graphics_below_the_setting(): void {
+		self::offersGraphics();
 		$before = (string) ini_get( 'memory_limit' );
 		$given  = static fn(): string => '64M';
 		$gd     = static fn(): array => array( 'WP_Image_Editor_GD' );
@@ -563,6 +579,7 @@ final class SiteHealthTest extends IntegrationTestCase {
 	// D-2493, D-2549: the free space's test, as WordPress reads disk_free_space() for its own (class-wp-site-health.php:1852):
 	// with the function there and answering, missing, and answering false; and the figure on the Info tab.
 	public function test_site_health_says_the_free_space_for_graphics_against_the_margin_and_where_it_cant_be_read(): void {
+		self::offersGraphics();
 		// SiteHealth hooks it, given it by the container's additions, and the container builds it only when Site Health
 		// asks (D-2549).
 		$this->service( SiteHealth::class )->register();

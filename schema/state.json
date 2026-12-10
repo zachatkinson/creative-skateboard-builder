@@ -1293,7 +1293,7 @@
 				"graphic": {
 					"description": "From 1.9.0 (Module A, A2, D-2154): the editor of the shopper's own graphic. Shown on the deck step where the kit's `own_graphic` is on and the deck it counts takes a graphic.",
 					"type": "object",
-					"required": [ "shown", "kit", "deck", "back", "action", "failed", "unsaved", "uploading", "sending", "lead", "accept", "bleed", "safe", "nonce", "gone", "again", "removed", "kept", "said", "art", "routes" ],
+					"required": [ "shown", "kit", "deck", "back", "action", "failed", "unsaved", "uploading", "sending", "lead", "accept", "bleed", "safe", "nonce", "gone", "again", "removed", "kept", "said", "closed", "art", "routes" ],
 					"properties": {
 						"shown": { "description": "Whether the editor shows.", "type": "boolean" },
 						"kit": { "description": "The kit product's ID.", "type": "integer" },
@@ -1314,6 +1314,7 @@
 						"kept": { "description": "From 1.9.0 (the 1.9.0 audit's D-6, D-2267): on the deck step, where the deck picked takes no graphic and the shopper's is kept for one that does, the sentence that says so; empty otherwise.", "type": "string" },
 						"removed": { "description": "From 1.9.0 (D-2226): said once by the script as Remove graphic takes the graphic off the deck, focus moved to the file field; empty where the editor is not shown.", "type": "string" },
 						"said": { "description": "Why the last upload without the script was refused, in words, or empty.", "type": "string" },
+						"closed": { "description": "From 1.10.0 (#294's lane audit, 6, D-2734): on the deck step, true where no image editor of the site saves any type the shop takes, so the upload is not offered and the editor says why; false otherwise.", "type": "boolean" },
 						"art": {
 							"description": "The placed graphic as the server checked it, or the same fields empty (`shown` false) where none is placed. Lengths are whole micrometres round the deck's middle, nose up: x across to the right, y along to the tail.",
 							"type": "object",
@@ -2808,6 +2809,7 @@
 			"type": "object",
 			"properties": {
 				"graphic": { "description": "From 1.9.0 (the 1.9.0 audit's D-16, D-2267): on the deck step, where the kit offers the shopper's own graphic and the card's deck takes one, the words that say so; empty otherwise.", "type": "string" },
+				"upload": { "description": "From 1.10.0 (#295, D-2736): on the deck step, on the picked card whose deck takes the shopper's graphic where the editor offers an upload, the words of its link to the upload, in its line of links, which `hasSwaps` then shows; empty otherwise.", "type": "string" },
 				"id": { "description": "The part's ID.", "type": "integer" },
 				"preload": {
 					"description": "A deck's board image, which the store fetches as the shopper points at its card: the files the picture will draw it with once picked (1.1.0, D-308).",

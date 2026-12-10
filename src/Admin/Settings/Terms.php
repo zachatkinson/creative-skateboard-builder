@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\SiteCount;
+use CreativeBranding\SkateboardBuilder\Words\CountWords;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\AssemblyFields;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
@@ -173,12 +175,14 @@ final class Terms {
 	 *
 	 * @since 1.7.0
 	 * @since 1.9.0 The site's upload limit, `$cap`, and each row's `capped`.
+	 * @since 1.10.0 How many graphics the site keeps, `$kept`, and each row's `kept` (#297, D-2732).
 	 *
 	 * @param array<string, string> $shown What each field shows.
 	 * @param UploadCap|null        $cap   The site's upload limit; null for none.
+	 * @param SiteCount|null        $kept  How many graphics no order holds the site keeps, of its limit; null for none.
 	 * @return array<string, array<string, mixed>>
 	 */
-	public static function rows( array $shown, ?UploadCap $cap = null ): array {
+	public static function rows( array $shown, ?UploadCap $cap = null, ?SiteCount $kept = null ): array {
 		$rows = array();
 		foreach ( self::described() as $name => $term ) {
 			$row = array(
@@ -187,6 +191,7 @@ final class Terms {
 				'value'  => $shown[ $name ] ?? '',
 				'note'   => $term['note'],
 				'capped' => self::capped( $name, $shown[ $name ] ?? '', $cap ),
+				'kept'   => UploadLimits::SITE_KEY === $name && null !== $kept ? CountWords::kept( $kept ) : '',
 			);
 			foreach ( array( 'options', 'max', 'mode' ) as $key ) {
 				if ( isset( $term[ $key ] ) ) {

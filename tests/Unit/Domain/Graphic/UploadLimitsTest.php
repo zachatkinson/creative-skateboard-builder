@@ -14,6 +14,8 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicHeader;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\SiteCountState;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\SiteCount;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -138,6 +140,16 @@ final class UploadLimitsTest extends TestCase {
 		self::assertFalse( $limits->siteFull( 9 ) );
 		self::assertTrue( $limits->siteFull( 10 ) );
 		self::assertTrue( $limits->siteFull( 11 ) );
+	}
+
+	// The lane audit's should-fix 4 (D-2742): the upload's refusal and the settings' count say full by one rule, at
+	// the limit less one, at it and past it.
+	public function test_the_upload_and_the_settings_count_say_full_by_one_rule(): void {
+		$limits = UploadLimits::read( array( 'graphic_site_count' => 10 ) );
+		foreach ( array( 9 => false, 10 => true, 11 => true ) as $held => $full ) {
+			self::assertSame( $full, $limits->siteFull( $held ), (string) $held );
+			self::assertSame( $full, SiteCountState::Full === ( new SiteCount( $held, 10 ) )->state(), (string) $held );
+		}
 	}
 
 	public function test_the_settings_set_each_limit(): void {

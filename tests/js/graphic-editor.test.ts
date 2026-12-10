@@ -609,6 +609,35 @@ describe( 'the upload', () => {
 		expect( shop.graphicSending ).toBe( false );
 	} );
 
+	// #302: once a slow upload's answer comes, "Uploading your image." goes from the polite status, so the next one is
+	// said again; words said since are left.
+	it( 'empties the status it filled once the answer comes, so the next upload is said again', async () => {
+		const shop = state( false );
+		let answered: ( value: Response ) => void = () => undefined;
+		sent.mockReturnValueOnce(
+			new Promise< Response >( ( done ) => ( answered = done ) )
+		);
+		const refused = upload(
+			shop,
+			form( new File( [ 'gif' ], 'deck.gif' ) )
+		);
+		await vi.advanceTimersByTimeAsync( BUSY );
+		expect( shop.graphicSaid ).toBe( UPLOADING );
+		answered( answer( 415, { message: 'Not a JPEG or PNG.' } ) );
+		await refused;
+		expect( shop.graphicSaid, "the refusal is the alert's" ).toBe( '' );
+		sent.mockReturnValueOnce(
+			new Promise< Response >( ( done ) => ( answered = done ) )
+		);
+		const next = upload( shop, form( new File( [ 'png' ], 'deck.png' ) ) );
+		shop.graphicSaid = 'said since';
+		answered( answer( 415, { message: 'Not a JPEG or PNG.' } ) );
+		await next;
+		expect( shop.graphicSaid, 'words said since are left' ).toBe(
+			'said since'
+		);
+	} );
+
 	// The refusal above the form is for the file before: it goes as the next one is sent, not once its answer comes.
 	it( 'takes down an earlier refusal as soon as the next file is sent', async () => {
 		const shop = state( false );

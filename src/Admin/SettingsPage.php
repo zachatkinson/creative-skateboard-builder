@@ -9,6 +9,12 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
+use CreativeBranding\SkateboardBuilder\Admin\Settings\PrintTermFields;
+use CreativeBranding\SkateboardBuilder\Words\NoGraphicDeckWords;
+use CreativeBranding\SkateboardBuilder\Port\GraphicsUsed;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\GraphicTermFields;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\SiteCount;
+use CreativeBranding\SkateboardBuilder\Service\GraphicCount;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\AssemblyShown;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
@@ -90,6 +96,35 @@ final class SettingsPage extends WC_Settings_Page {
 	private ?ShopDefaults $switches = null;
 
 	/**
+	 * How many graphics no order holds the site keeps (1.10.0, #297, D-2732); null where the page was built without
+	 * it, by the previous release's container during an update.
+	 *
+	 * @var GraphicCount|null
+	 */
+	private ?GraphicCount $count = null;
+
+	/**
+	 * Whether the shop offers a shopper's graphic (1.10.0, D-2770); null where the page was built without it.
+	 *
+	 * @var GraphicsUsed|null
+	 */
+	private ?GraphicsUsed $used = null;
+
+	/**
+	 * Whether no deck takes a graphic and none is stored, read once a request.
+	 *
+	 * @var bool|null
+	 */
+	private ?bool $unused = null;
+
+	/**
+	 * The count, read once a request where the page shows it.
+	 *
+	 * @var SiteCount|null
+	 */
+	private ?SiteCount $counted = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 0.3.0
@@ -125,7 +160,7 @@ final class SettingsPage extends WC_Settings_Page {
 				array(
 					'title' => $about['title'],
 					'type'  => 'title',
-					'desc'  => $about['desc'],
+					'desc'  => in_array( $card, array( GraphicTermFields::CARD, PrintTermFields::CARD ), true ) && $this->unused() ? NoGraphicDeckWords::line() : $about['desc'],
 					'id'    => $id,
 				),
 				...( Cards::SPECS === $card ? array(
@@ -196,7 +231,7 @@ final class SettingsPage extends WC_Settings_Page {
 	 */
 	public function form(): Form {
 		$lines = array_values( array_filter( $this->lines(), static fn( array $line ): bool => '' !== $line['attribute'] . $line['spec'] . $line['unit'] ) );
-		return TabForm::of( $this->terms(), $lines, $this->order(), $this->refused?->errors() ?? Errors::none(), self::uploadCap() );
+		return TabForm::of( $this->terms(), $lines, $this->order(), $this->refused?->errors() ?? Errors::none(), self::uploadCap(), $this->counted(), $this->unused() );
 	}
 
 	/**
@@ -209,7 +244,7 @@ final class SettingsPage extends WC_Settings_Page {
 	public function termsField( mixed $field ): void {
 		$card  = is_array( $field ) && is_string( $field['group'] ?? null ) ? $field['group'] : '';
 		$wrong = $this->refused?->terms() ?? array();
-		$all   = Terms::rows( $this->terms(), self::uploadCap() );
+		$all   = Terms::rows( $this->terms(), self::uploadCap(), GraphicTermFields::CARD === $card ? $this->counted() : null );
 		$rows  = array();
 		foreach ( Cards::terms( $card ) as $name ) {
 			$rows[] = $all[ $name ] + array(
@@ -344,6 +379,50 @@ final class SettingsPage extends WC_Settings_Page {
 	public function withSwitches( ShopDefaults $switches ): self {
 		$this->switches = $switches;
 		return $this;
+	}
+
+	/**
+	 * This page, saying under Graphics the site keeps how many it keeps now (1.10.0, #297, D-2732). Called only from the
+	 * container's additions (D-208), as `withGraphics()`.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param GraphicCount $count How many graphics no order holds the site keeps.
+	 */
+	public function withCount( GraphicCount $count ): self {
+		$this->count = $count;
+		return $this;
+	}
+
+	/**
+	 * This page, its graphics' cards saying no deck takes a shopper's graphic yet while none does and none is stored
+	 * (1.10.0, D-2770). Called only from the container's additions (D-208), as `withGraphics()`.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param GraphicsUsed $used Whether the shop offers one.
+	 */
+	public function withUsed( GraphicsUsed $used ): self {
+		$this->used = $used;
+		return $this;
+	}
+
+	/**
+	 * Whether no deck takes a graphic and none is stored; false where the page was built without the answer.
+	 */
+	private function unused(): bool {
+		$this->unused ??= null !== $this->used && ! $this->used->inUse();
+		return $this->unused;
+	}
+
+	/**
+	 * The count, read once a request; null where the page was built without it.
+	 */
+	private function counted(): ?SiteCount {
+		if ( null === $this->counted && null !== $this->count ) {
+			$this->counted = $this->count->now();
+		}
+		return $this->counted;
 	}
 
 	/**
