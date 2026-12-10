@@ -36,7 +36,7 @@ for name in 44-a-heading-out-of-order 44-a-heading-with-no-index-line 44-an-inde
 	check "$name: a second run changes nothing" "fix '$work/$name.md' && cmp -s '$work/$name.once' '$work/$name.md'"
 done
 check "the missing index line is written as the others are, in its neighbour's area" \
-	"grep -A1 -xF -- '- [D-1 · Decision 1 · 2026-12-09](#d-1--decision-1--2026-12-09)' '$work/44-a-heading-with-no-index-line.md' | grep -qxF -- '- [D-2 · Decision 2 · 2026-12-09](#d-2--decision-2--2026-12-09)'"
+	"[ \"\$(grep -A1 -xF -- '- [D-1 · Decision 1 · 2026-12-09](#d-1--decision-1--2026-12-09)' '$work/44-a-heading-with-no-index-line.md' | sed -n 2p)\" = '- [D-2 · Decision 2 · 2026-12-09](#d-2--decision-2--2026-12-09)' ]"
 check "the headings come in number order, each with its body" \
 	"[ \"\$(grep -A2 '^### D-' '$work/44-a-heading-out-of-order.md' | grep -v '^--$' | tr '\n' '|')\" = '### D-1 · Decision 1 · 2026-12-09||Why 1.|### D-2 · Decision 2 · 2026-12-09||Why 2.|### D-3 · Decision 3 · 2026-12-09||Why 3.|' ]"
 for name in 44-a-heading-twice 44-an-index-line-twice 44-an-index-line-with-no-heading; do
