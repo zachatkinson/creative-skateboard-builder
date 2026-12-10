@@ -1,6 +1,7 @@
 <?php
 /**
- * docs/DECISIONS.md held in step (#314): gate 44's check of one file.
+ * docs/DECISIONS.md held in step (#314): gate 44's check of one file, and the handback's check that no decision on the
+ * wave base is lost.
  *
  *     php tools/gate-decisions.php <decisions.md>
  *
@@ -8,6 +9,13 @@
  * heading's number is used once; each heading has exactly one index line (`- [D-n …`) and each index line one heading;
  * the headings are in number order through the file, and the index lines in number order within each area, an area
  * ending at the next heading of any level.
+ *
+ *     php tools/gate-decisions.php --kept <wave base's file> <HEAD's file> [<merge base's file>]
+ *
+ * Prints one line for each heading on the wave base that is not at HEAD with the same text (D-2787). A decision is
+ * amended by a new one, never renumbered, renamed or removed. A heading the wave base gained after the merge base, and
+ * HEAD does not have yet, is not lost: the lane has not merged it. One HEAD has under the same number with other text is
+ * refused all the same, as the two would meet at the landing as one number given twice.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -116,6 +124,42 @@ function cbuild_decisions_faults( string $text ): array {
 	return $lines;
 }
 
+/**
+ * The headings on the wave base that HEAD lost or changed.
+ *
+ * @param string      $base   The wave base's file.
+ * @param string      $head   HEAD's file.
+ * @param string|null $merged The merge base's file, or null where there is none.
+ * @return list<string>
+ */
+function cbuild_decisions_lost( string $base, string $head, ?string $merged ): array {
+	$texts = static function ( string $text ): array {
+		$by = array();
+		foreach ( cbuild_decisions_read( $text )['headings'] as $heading ) {
+			$by[ $heading['number'] ][] = $heading['text'];
+		}
+		return $by;
+	};
+	$at_head   = $texts( $head );
+	$at_merged = null === $merged ? null : $texts( $merged );
+	$lost      = array();
+	foreach ( cbuild_decisions_read( $base )['headings'] as $heading ) {
+		$number = $heading['number'];
+		if ( in_array( $heading['text'], $at_head[ $number ] ?? array(), true ) ) {
+			continue;
+		}
+		if ( isset( $at_head[ $number ] ) ) {
+			$lost[] = sprintf( 'D-%d is "%s" on the wave base and "%s" here: a decision is amended by a new one, never renumbered or renamed.', $number, $heading['text'], implode( '", "', $at_head[ $number ] ) );
+			continue;
+		}
+		if ( null !== $at_merged && ! in_array( $heading['text'], $at_merged[ $number ] ?? array(), true ) ) {
+			continue;
+		}
+		$lost[] = sprintf( 'D-%d, "%s", is on the wave base and not here: a decision is never removed.', $number, $heading['text'] );
+	}
+	return $lost;
+}
+
 // Run only from the command line, not when a test includes the functions.
 if ( 'gate-decisions.php' === basename( (string) ( $argv[0] ?? '' ) ) ) {
 	$cbuild_read = static function ( string $path ): string {
@@ -126,11 +170,14 @@ if ( 'gate-decisions.php' === basename( (string) ( $argv[0] ?? '' ) ) ) {
 		}
 		return $text;
 	};
-	if ( 2 === $argc ) {
+	if ( '--kept' === ( $argv[1] ?? '' ) && ( 4 === $argc || 5 === $argc ) ) {
+		$cbuild_lines = cbuild_decisions_lost( $cbuild_read( $argv[2] ), $cbuild_read( $argv[3] ), 5 === $argc ? $cbuild_read( $argv[4] ) : null );
+		$cbuild_name  = '';
+	} elseif ( 2 === $argc && '--kept' !== $argv[1] ) {
 		$cbuild_lines = cbuild_decisions_faults( $cbuild_read( $argv[1] ) );
 		$cbuild_name  = $argv[1] . ':';
 	} else {
-		fwrite( STDERR, "Usage: php tools/gate-decisions.php <decisions.md>\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- A tool.
+		fwrite( STDERR, "Usage: php tools/gate-decisions.php <decisions.md>\n       php tools/gate-decisions.php --kept <wave base's file> <HEAD's file> [<merge base's file>]\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- A tool.
 		exit( 2 );
 	}
 	foreach ( $cbuild_lines as $cbuild_line ) {

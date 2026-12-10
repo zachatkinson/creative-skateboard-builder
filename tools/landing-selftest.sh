@@ -7,7 +7,8 @@
 #   .mo, .l10n.php and JSON made again from them, alone, in its i18n: commit, which gate 30 accepts (D-922);
 # - the changelog's fragments are checked, and assembled into [Unreleased] or a release with its compare link;
 # - tools/handback.sh runs every step on a lane's diff, red when one is, and runs or names each command CI's static, js
-#   and mutation jobs run (W0-2, D-1832), and focused.sh's landing mode runs it against origin/main (W0-3, D-1836).
+#   and mutation jobs run (W0-2, D-1832), and focused.sh's landing mode runs it against origin/main (W0-3, D-1836);
+#   among its steps, a decision on the wave base lost at HEAD fails it (#314, D-2787).
 set -euo pipefail
 # A hook's git variables would point this at the checkout that runs it, not at its throwaway repository (D-1048).
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
@@ -305,7 +306,7 @@ git init -q -b main "$hb"
 	git config commit.gpgsign false
 	mkdir -p tools src/Domain assets/src docs tests/Unit languages
 	printf 'msgid ""\n' > languages/plugin.pot
-	cp "$root/tools/handback.sh" "$root/tools/ports.sh" tools/
+	cp "$root/tools/handback.sh" "$root/tools/ports.sh" "$root/tools/decisions-kept.sh" "$root/tools/gate-decisions.php" tools/
 	printf '/tmp/\n' > .gitignore
 	printf '<?php\n' > src/Domain/Fit.php
 	printf '<?php\n' > src/Cart.php
@@ -363,6 +364,20 @@ CBUILD_STUB_LEAVE=1 handback main > "$work/hb-left.out" 2>&1 && hb_code=0 || hb_
 check "a step that leaves an untracked file under tests/ fails the handback, which names the file" "[ '$hb_code' = 1 ] && grep -qE '^  FAILED +nothing left in tests/ +tests/Support/left/inline.php' '$work/hb-left.out'"
 rm -rf "$hb/tests/Support/left"
 check "with nothing left behind, the block says so" "grep -qE '^  ok +nothing left in tests/' '$work/hb-docs.out'"
+# No decision lost (#314, D-2787): the handback holds every decision on its wave base to HEAD, so a lane that settles a
+# merge by dropping one is red before it reports.
+check "it checks every decision on the wave base is still here" "grep -qE '^  ok +bash tools/decisions-kept.sh' '$work/hb-docs.out'"
+(
+	cd "$hb"
+	git switch -q main
+	printf '### D-1 · The lead%ss\n' "'" > docs/DECISIONS.md
+	git add -A && git commit -qm "The lead's decision"
+	git switch -q lane
+	git merge -q -s ours --no-edit main
+)
+: > "$hb_log"
+handback main > "$work/hb-lost.out" 2>&1 && hb_code=0 || hb_code=$?
+check "a lane that lost a decision on the wave base fails the handback, which names it" "[ '$hb_code' = 1 ] && grep -qE '^  FAILED +bash tools/decisions-kept.sh ' '$work/hb-lost.out' && grep -q 'D-1, \"D-1 · The lead' '$work/hb-lost.out'"
 : > "$hb_log"
 check "with no base, it stops with its usage" "! handback > /dev/null 2>&1 && [ ! -s '$hb_log' ]"
 
