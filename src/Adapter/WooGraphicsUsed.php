@@ -37,12 +37,21 @@ final class WooGraphicsUsed implements GraphicsUsed {
 	public function __construct( private GraphicStore $store ) {}
 
 	/**
+	 * The answer, once read: Site Health's checks and the settings' cards each ask in one request (the lane audit's
+	 * minor 8, D-2746). The container builds one adapter a request.
+	 *
+	 * @var bool|null
+	 */
+	private ?bool $used = null;
+
+	/**
 	 * {@inheritDoc}
 	 *
 	 * @since 1.10.0
 	 */
 	public function inUse(): bool {
-		return 0 !== $this->store->page( 0, 1 )->read() || self::ticked();
+		$this->used ??= 0 !== $this->store->page( 0, 1 )->read() || self::ticked();
+		return $this->used;
 	}
 
 	/**

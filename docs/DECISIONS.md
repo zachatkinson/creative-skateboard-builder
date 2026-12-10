@@ -1550,6 +1550,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2743 · The way to the upload is said once and only before a graphic is on the deck (the lane audit's minor 6 and the script's ID) · 2026-12-09](#d-2743--the-way-to-the-upload-is-said-once-and-only-before-a-graphic-is-on-the-deck-the-lane-audits-minor-6-and-the-scripts-id--2026-12-09)
 - [D-2744 · A moment is dated as the shop writes dates by one helper (the lane audit's minor 5) · 2026-12-09](#d-2744--a-moment-is-dated-as-the-shop-writes-dates-by-one-helper-the-lane-audits-minor-5--2026-12-09)
 - [D-2745 · An upload frees what keeps a shopper under the count, never a saved build's graphic (the lane audit's should-fixes 7 and 10) · 2026-12-09](#d-2745--an-upload-frees-what-keeps-a-shopper-under-the-count-never-a-saved-builds-graphic-the-lane-audits-should-fixes-7-and-10--2026-12-09)
+- [D-2746 · Whether the shop offers a graphic is read once a request (the lane audit's minor 8) · 2026-12-09](#d-2746--whether-the-shop-offers-a-graphic-is-read-once-a-request-the-lane-audits-minor-8--2026-12-09)
 
 ## The decisions
 
@@ -23235,5 +23236,15 @@ In #294's lane audit, finding 6: the builder never asked whether any type is sav
   - no saved build read: red at GraphicUploadsTest.php:236 and :251;
   - one freed at a time: red at :267 and GraphicsFreedTest.php:40;
   - a held graphic freed: red at GraphicsFreedTest.php:46 and :60.
+
+**Status:** Accepted.
+
+### D-2746 · Whether the shop offers a graphic is read once a request (the lane audit's minor 8) · 2026-12-09
+
+**Context.** The lane audit found that `WooGraphicsUsed::inUse()` (D-2770) read its two rows each time it was asked. Site Health's three graphics checks and the settings' two cards each ask, in one request. WordPress's query cache answers a repeat without a database query, but each repeat still runs its query: `pre_get_posts`, the cache key and WooCommerce's product query.
+
+**Decision.** The adapter keeps its answer in a private `?bool`. The container builds one adapter a request, so the answer holds for that request alone. The integration suite shares one container across its tests, so `IntegrationTestCase::set_up()` gives it a fresh adapter for each test, which is a request. `GraphicsUsedTest`'s steps that stand for the next request build their own adapter or container.
+
+**Tests.** `GraphicsUsedTest::test_it_is_read_once_a_request`. It counts the database's queries and `pre_get_posts` across a second `inUse()`, unticked and ticked. Red at GraphicsUsedTest.php:120 before the fix. Break: the answer read again each time, red at :120. GraphicsUsedTest, SiteHealthTest, SettingsPageTest, SettingsFormTest, GraphicEditorTest and GraphicRouteTest are green on lane 3 (115 tests).
 
 **Status:** Accepted.

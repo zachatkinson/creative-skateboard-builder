@@ -11,7 +11,9 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Adapter\WooGraphicsUsed;
 use CreativeBranding\SkateboardBuilder\Admin\SettingsPage;
+use CreativeBranding\SkateboardBuilder\Container;
 use CreativeBranding\SkateboardBuilder\Health\GraphicMemoryHealth;
+use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
 use CreativeBranding\SkateboardBuilder\Health\SiteHealth;
@@ -83,29 +85,59 @@ final class GraphicsUsedTest extends IntegrationTestCase {
 		return '';
 	}
 
+	/**
+	 * The answer as a request's own adapter gives it: the answer is read once a request (D-2746).
+	 */
+	private function used(): WooGraphicsUsed {
+		return new WooGraphicsUsed( $this->service( GraphicStore::class ) );
+	}
+
 	public function test_it_is_used_once_a_deck_is_ticked_or_a_graphic_is_stored(): void {
-		$used = $this->service( WooGraphicsUsed::class );
 		self::deck( false );
 		self::deck( true, 'trash' );
-		self::assertFalse( $used->inUse(), 'an unticked deck, and a ticked one in the trash' );
+		self::assertFalse( $this->used()->inUse(), 'an unticked deck, and a ticked one in the trash' );
 		$draft = self::deck( true, 'draft' );
-		self::assertTrue( $used->inUse(), 'a ticked deck, a draft too' );
+		self::assertTrue( $this->used()->inUse(), 'a ticked deck, a draft too' );
 		wp_delete_post( $draft, true );
-		self::assertFalse( $used->inUse() );
+		self::assertFalse( $this->used()->inUse() );
 		self::factory()->post->create( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'private' ) );
-		self::assertTrue( $used->inUse(), 'a graphic stored, with no deck ticked' );
+		self::assertTrue( $this->used()->inUse(), 'a graphic stored, with no deck ticked' );
+	}
+
+	// The lane audit's minor 8 (D-2746): Site Health's checks and the settings' cards each ask, so the answer is read
+	// once a request, whichever it is, and asked again runs no query: WordPress's query cache answers a repeat from
+	// memory, so the queries run are counted too, not the database's alone.
+	public function test_it_is_read_once_a_request(): void {
+		global $wpdb;
+		foreach ( array( false, true ) as $ticked ) {
+			if ( $ticked ) {
+				self::deck( true );
+			}
+			$used = $this->used();
+			self::assertSame( $ticked, $used->inUse() );
+			$before = array( $wpdb->num_queries, did_action( 'pre_get_posts' ) );
+			self::assertSame( $ticked, $used->inUse() );
+			self::assertSame( $before, array( $wpdb->num_queries, did_action( 'pre_get_posts' ) ), 'asked again, no query is run, not even one the query cache answers' );
+		}
 	}
 
 	public function test_site_health_and_the_settings_leave_out_the_graphics_until_the_shop_offers_one(): void {
-		$this->service( SiteHealth::class )->register();
-		$this->service( GraphicMemoryHealth::class )->register();
+		// A request's own container, as the suite's is shared by every test and its adapter keeps its answer (D-2746).
+		$first = new Container();
+		$first->get( SiteHealth::class )->register();
+		$first->get( GraphicMemoryHealth::class )->register();
 		self::assertSame( array(), $this->ours(), 'no deck takes one' );
-		$page = $this->service( SettingsPage::class );
+		$page = $first->get( SettingsPage::class );
 		self::assertSame( NoGraphicDeckWords::line(), $this->said( 'graphics', $page ), 'the page the container builds' );
 		self::assertSame( NoGraphicDeckWords::line(), $this->said( 'printing', $page ) );
 		self::deck( true );
+		// The next request, whose adapter reads the answer again (D-2746).
+		remove_all_filters( 'site_status_tests' );
+		$next = new Container();
+		$next->get( SiteHealth::class )->register();
+		$next->get( GraphicMemoryHealth::class )->register();
 		self::assertSame( self::GRAPHICS, $this->ours(), 'back once a deck is ticked' );
-		$page = ( new SettingsPage( $this->service( ShopSettings::class ), $this->service( SettingsEditor::class ) ) )->withUsed( $this->service( WooGraphicsUsed::class ) );
+		$page = ( new SettingsPage( $this->service( ShopSettings::class ), $this->service( SettingsEditor::class ) ) )->withUsed( $this->used() );
 		self::assertStringStartsWith( 'How big a graphic a shopper may upload', $this->said( 'graphics', $page ), 'the next request' );
 		self::assertStringStartsWith( 'What a shopper\'s proof shows', $this->said( 'printing', $page ) );
 	}
