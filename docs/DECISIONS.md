@@ -1554,6 +1554,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2726 · A graphic's record stem is remembered for the request, and a new upload looks up no record · 2026-12-09](#d-2726--a-graphics-record-stem-is-remembered-for-the-request-and-a-new-upload-looks-up-no-record--2026-12-09)
 - [D-2727 · A graphic's record has its meta added to the new post, and is deleted through the post the request read · 2026-12-09](#d-2727--a-graphics-record-has-its-meta-added-to-the-new-post-and-is-deleted-through-the-post-the-request-read--2026-12-09)
 - [D-2728 · The purge's query budget takes the stem's meta row, 13 a graphic · 2026-12-09](#d-2728--the-purges-query-budget-takes-the-stems-meta-row-13-a-graphic--2026-12-09)
+- [D-2729 · The purge lists the graphics' folder once a page, and takes each graphic's print files from that listing · 2026-12-09](#d-2729--the-purge-lists-the-graphics-folder-once-a-page-and-takes-each-graphics-print-files-from-that-listing--2026-12-09)
 - [D-2730 · An image editor that extends WordPress's GD or Imagick editor stands for it, for the upload, GD's room and the print file (#294) · 2026-12-09](#d-2730--an-image-editor-that-extends-wordpresss-gd-or-imagick-editor-stands-for-it-for-the-upload-gds-room-and-the-print-file-294--2026-12-09)
 - [D-2731 · Where no image editor saves a type, the shopper is told the shop can't take the graphic, and Site Health and the Build tab say so (#294) · 2026-12-09](#d-2731--where-no-image-editor-saves-a-type-the-shopper-is-told-the-shop-cant-take-the-graphic-and-site-health-and-the-build-tab-say-so-294--2026-12-09)
 - [D-2772 · With no source naming Ubuntu's archive, apt-mirror.sh writes Ubuntu's own sources · 2026-12-09](#d-2772--with-no-source-naming-ubuntus-archive-apt-mirrorsh-writes-ubuntus-own-sources--2026-12-09)
@@ -23468,5 +23469,26 @@ What was tried before raising, per the rule to cut the query, never the check:
 **Decision.** The purge's budget becomes 13 a graphic plus 30 (26,030 for 2,000), its measured need and no further, approved by Zach, 9 Dec. It is best practice because a fixed two queries for each graphic written and deleted buys a daily sweep of one query (D-2706). Before, the sweep read every record the shop ever kept, 500 a page, a cost that grew with every graphic. The row is also what D-2715's reads and deletes rely on, so a changed key neither hides nor strands a file. docs/BENCHMARK.md's row says so.
 
 **Tests.** `GraphicPurgeBenchmarkTest::test_a_run_deletes_two_thousand_due_graphics_inside_the_budget` at 26,018 queries, inside 26,030; before the raise, "Failed asserting that 26018 is equal to 24030 or is less than 24030." The query listing behind it was made with a temporary `query` filter, not committed.
+
+**Status:** Accepted.
+
+### D-2729 · The purge lists the graphics' folder once a page, and takes each graphic's print files from that listing · 2026-12-09
+
+**Context.** With D-2727 and D-2728 the purge of 2,000 graphics was inside its queries, but not its 15 s: 56 to 67 s on lane 2, against 31.6 to 32 s for the wave base's code at the same time. Since D-2700, `GraphicFolder::prints()` looks for a graphic's print files by its stem and by its token, a `glob()` of the whole folder each time: two reads of 6,000 names for each graphic. The token's lookup can't go, since erasure must still find a print file named by its token (coordinator, 9 Dec).
+
+**Decision.**
+
+- `GraphicStems::batch()`, a new port method (1.10.0), runs work with the folder listed once: inside it, `prints()` takes a prefix's print files from one `scandir()` of the folder, indexed by the 32-character prefix, made on the first need and dropped when the work ends. Outside a batch, as for a single erase or delete, it looks the prefix up as before.
+- `GraphicPurge` runs each page's deletions as one batch through `FolderBatch::over()`, which calls the port only on a folder that has it (D-1351), and is given the folder by `withFolder()` from the container's additions (D-208). A folder of 1.9.0's runs the work as it was.
+- What is deleted doesn't change: the stem's, the site's key's and the token's print files, each graphic's own, through `wp_delete_file()` as before. A file written inside a batch after its listing is not seen until the next lookup, and the purge writes none.
+
+**Tests.**
+
+- `GraphicNamesTest::test_a_batch_reads_stem_and_token_print_files_from_one_listing_of_the_folder`: under its stem and under its token, from the listing; a print file written after it is not seen in the batch (one listing), and is found after. Break: no listing in a batch, red at :458 ("the folder is listed once a batch").
+- `GraphicNamesTest::test_the_purge_deletes_stem_and_token_print_files_alike`. Break: the index keyed by 31 characters, red at :474 ("under its stem").
+- `GraphicPurgeTest::test_a_page_of_graphics_is_deleted_in_one_batch_of_the_folder`: one batch for a page of three. Break: the purge given no folder, red at :70 ("0 is identical to 1").
+- `FolderBatchTest`: a batch on a folder that can, the work alone on a 1.9.0 folder or none. Break: never batched, red at :25.
+
+Measured on lane 2, one after the other, 9 Dec: the wave base's code 31,682 ms and 24,018 queries; A4 at 4ff428dd 55,986 ms and 26,017 queries; A4 with the listing 4,672 ms and 26,019 queries, inside the 15 s, which is unchanged.
 
 **Status:** Accepted.

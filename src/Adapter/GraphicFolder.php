@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicStem;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintFile;
@@ -38,6 +39,15 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 1.9.0
  */
 final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
+
+	/**
+	 * The folder's print files by prefix while a batch runs, listed on the first need; empty until then, and null
+	 * outside a batch (D-2729).
+	 *
+	 * @var array<string, list<string>>|null
+	 */
+	private static ?array $listing = null;
+
 
 	/**
 	 * The rules each server reads, by file.
@@ -207,9 +217,7 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 		// Under the stem its record keeps, the site's key's, or the token where the graphic was uploaded before 1.10.0
 		// (D-2700, D-2715); named by the token either way.
 		foreach ( array_unique( array( GraphicPosts::stemOf( $token ) ?? $token, $this->stem( $token ) ?? $token, $token ) ) as $prefix ) {
-			// The prefix is a token's length in hexadecimal characters, so the pattern has nothing glob() reads but its own `*`.
-			$found = glob( $folder . '/' . $prefix . '.print.*' );
-			foreach ( array_map( 'basename', false === $found ? array() : $found ) as $name ) {
+			foreach ( self::printed( $folder, $prefix ) as $name ) {
 				if ( PrintFile::of( $name ) === $prefix ) {
 					$names[] = GraphicStem::named( $name, $token );
 				}
@@ -271,6 +279,63 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 				$disk->move( $folder . '/' . $name, $folder . '/' . $to );
 			}
 		}
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.10.0
+	 *
+	 * @template T
+	 * @param Closure(): T $work The work.
+	 * @return T
+	 */
+	public function batch( Closure $work ): mixed {
+		$was           = self::$listing;
+		self::$listing = array();
+		try {
+			return $work();
+		} finally {
+			self::$listing = $was;
+		}
+	}
+
+	/**
+	 * The print files named by a prefix, the name as stored: from the batch's one listing of the folder where a batch
+	 * runs (D-2729), else looked for by the prefix. The prefix is a token's length in hexadecimal characters, so the
+	 * pattern has nothing glob() reads but its own `*`.
+	 *
+	 * @param string $folder The folder.
+	 * @param string $prefix A stem or a token.
+	 * @return list<string>
+	 */
+	private static function printed( string $folder, string $prefix ): array {
+		if ( null === self::$listing ) {
+			$found = glob( $folder . '/' . $prefix . '.print.*' );
+			return array_map( 'basename', false === $found ? array() : $found );
+		}
+		if ( array() === self::$listing ) {
+			self::$listing = self::listed( $folder );
+		}
+		return self::$listing[ $prefix ] ?? array();
+	}
+
+	/**
+	 * The folder's print files by the prefix they are named by, in one pass, and an entry no prefix has, so a folder
+	 * with none is not listed again.
+	 *
+	 * @param string $folder The folder.
+	 * @return array<string, list<string>>
+	 */
+	private static function listed( string $folder ): array {
+		$listed = array( '' => array() );
+		$names  = scandir( $folder );
+		foreach ( false === $names ? array() : $names as $name ) {
+			if ( str_contains( $name, '.print.' ) ) {
+				$listed[ substr( $name, 0, 32 ) ][] = $name;
+			}
+		}
+		return $listed;
 	}
 
 	/**

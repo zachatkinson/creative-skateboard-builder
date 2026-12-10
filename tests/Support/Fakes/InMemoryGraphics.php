@@ -83,6 +83,11 @@ final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, Graphi
 	public array $fresh = array();
 
 	/**
+	 * How many batches the folder ran (D-2729).
+	 */
+	public int $batches = 0;
+
+	/**
 	 * How many times staff used the site's key (D-2715).
 	 */
 	public int $adopts = 0;
@@ -357,6 +362,11 @@ final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, Graphi
 
 	public function fresh( string $token ): void {
 		$this->fresh[] = $token;
+	}
+
+	public function batch( \Closure $work ): mixed {
+		++$this->batches;
+		return $work();
 	}
 
 	public function adopt(): bool {

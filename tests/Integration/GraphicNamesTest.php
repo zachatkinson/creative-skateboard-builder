@@ -442,6 +442,41 @@ final class GraphicNamesTest extends IntegrationTestCase {
 		wp_delete_post( $moved, true );
 	}
 
+	// D-2729: a batch lists the folder once, and reads each graphic's print files, under its stem or its token, from
+	// that listing. A file written after it is not seen until the batch ends, so the folder was not read again.
+	public function test_a_batch_reads_stem_and_token_print_files_from_one_listing_of_the_folder(): void {
+		$folder  = $this->service( GraphicFiles::class );
+		$stemmed = $this->kept( 0 );
+		copy( self::FIXTURE, (string) $folder->path( $stemmed->token . '.print.7.png' ) );
+		$old = $this->old( 0 );
+		copy( self::FIXTURE, self::folder() . '/' . $old->token . '.print.8.png' );
+		$late = $this->kept( 0 );
+		$folder->batch(
+			function () use ( $folder, $stemmed, $old, $late ): void {
+				self::assertSame( array( $stemmed->token . '.print.7.png' ), $folder->prints( $stemmed->token ), 'under its stem' );
+				copy( self::FIXTURE, (string) $folder->path( $late->token . '.print.9.png' ) );
+				self::assertSame( array(), $folder->prints( $late->token ), 'the folder is listed once a batch' );
+				self::assertSame( array( $old->token . '.print.8.png' ), $folder->prints( $old->token ), 'under its token' );
+			}
+		);
+		self::assertSame( array( $late->token . '.print.9.png' ), $folder->prints( $late->token ), 'and looked for again after' );
+	}
+
+	public function test_the_purge_deletes_stem_and_token_print_files_alike(): void {
+		$folder  = $this->service( GraphicFiles::class );
+		$stemmed = $this->kept( 0 );
+		$print   = (string) $folder->path( $stemmed->token . '.print.7.png' );
+		copy( self::FIXTURE, $print );
+		$old      = $this->old( 0 );
+		$oldPrint = self::folder() . '/' . $old->token . '.print.8.png';
+		copy( self::FIXTURE, $oldPrint );
+		self::assertGreaterThanOrEqual( 2, $this->purge( time() + 400 * DAY_IN_SECONDS ) );
+		self::assertFileDoesNotExist( $print, 'under its stem' );
+		self::assertFileDoesNotExist( $oldPrint, 'under its token' );
+		self::assertNull( $folder->found( $stemmed->fileName() ) );
+		self::assertNull( $folder->found( $old->fileName() ) );
+	}
+
 	// D-2715 settles D-2705's owner call: staff with manage_woocommerce use the site's key from Site Health, and the sweep
 	// starts again, keeping every recorded file whichever key named it and deleting only what no record names.
 	public function test_staff_use_the_sites_key_and_the_sweep_keeps_every_recorded_file(): void {
@@ -685,6 +720,6 @@ final class GraphicNamesTest extends IntegrationTestCase {
 			$this->service( Queue::class ),
 			$this->service( GraphicLeftovers::class ),
 			$this->service( Logger::class )
-		) )->run( 0 );
+		) )->withFolder( $this->service( GraphicFiles::class ) )->run( 0 );
 	}
 }

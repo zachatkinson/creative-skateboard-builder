@@ -61,6 +61,16 @@ final class GraphicPurgeTest extends TestCase {
 		self::assertSame( array(), $this->graphics->records );
 	}
 
+	// D-2729: a page's deletions run as one batch of the folder, so it is listed once, not twice a graphic.
+	public function test_a_page_of_graphics_is_deleted_in_one_batch_of_the_folder(): void {
+		$this->keep( 'a', -7 * self::DAY );
+		$this->keep( 'b', -7 * self::DAY );
+		$this->keep( 'c', 0 );
+		self::assertSame( 2, $this->purge->withFolder( $this->graphics )->run( 0 ) );
+		self::assertSame( 1, $this->graphics->batches );
+		self::assertSame( array( 'c' ), array_keys( $this->graphics->records ) );
+	}
+
 	public function test_the_days_are_the_shops(): void {
 		$this->graphics->settings = array( 'graphic_unordered_days' => 1 );
 		$this->keep( 'a', -self::DAY );

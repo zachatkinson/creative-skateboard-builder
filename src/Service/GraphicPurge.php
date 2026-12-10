@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicKept;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
@@ -56,6 +57,27 @@ final class GraphicPurge {
 	 * @param Logger           $logger    Where a run that failed is said (D-2276).
 	 */
 	public function __construct( private GraphicStore $store, private GraphicOrders $orders, private GraphicTerms $terms, private GraphicRemoval $removal, private Clock $clock, private Queue $queue, private GraphicLeftovers $leftovers, private Logger $logger ) {}
+
+	/**
+	 * The graphics' folder, which a page's deletions list once, from 1.10.0 (D-2729); null before.
+	 *
+	 * @var GraphicFiles|null
+	 */
+	private ?GraphicFiles $folder = null;
+
+	/**
+	 * A copy that lists the folder once for each page it deletes, from 1.10.0 (D-2729). Called only from the
+	 * container's additions (D-208).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param GraphicFiles $folder The graphics' folder.
+	 */
+	public function withFolder( GraphicFiles $folder ): self {
+		$copy         = clone $this;
+		$copy->folder = $folder;
+		return $copy;
+	}
 
 	/**
 	 * Delete the graphics that are due, from the one a run stopped at. How many were deleted.
@@ -130,13 +152,21 @@ final class GraphicPurge {
 		$held    = $this->held( $page );
 		// An order that ended where its status change never reached the plugin lets go all the same (A-5, D-2690).
 		$ended = EndedOrders::of( $this->orders, array_keys( $held ) );
-		foreach ( $page->graphics as $graphic ) {
-			if ( self::kept( $retention, $graphic, $ended )->due( $held, $now ) && $this->removal->remove( $graphic ) ) {
-				++$deleted;
-				continue;
+		// The page's graphics with the folder listed once, not twice for each (D-2729).
+		$removed  = FolderBatch::over(
+			$this->folder,
+			function () use ( $page, $retention, $ended, $held, $now ): int {
+				$removed = 0;
+				foreach ( $page->graphics as $graphic ) {
+					if ( self::kept( $retention, $graphic, $ended )->due( $held, $now ) && $this->removal->remove( $graphic ) ) {
+						++$removed;
+					}
+				}
+				return $removed;
 			}
-			++$kept;
-		}
+		);
+		$deleted += $removed;
+		$kept    += count( $page->graphics ) - $removed;
 		foreach ( $page->unreadable as $record ) {
 			if ( null === $record->uploaded || ( new GraphicKept( $retention, $record->uploaded, null, array( $record->order ) ) )->due( $held, $now ) ) {
 				$this->store->discard( $record->id );

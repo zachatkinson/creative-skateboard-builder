@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Port;
 
+use Closure;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -62,6 +64,19 @@ interface GraphicStems {
 	 * @param string $token The new graphic's token.
 	 */
 	public function fresh( string $token ): void;
+
+	/**
+	 * Do work over many graphics with the folder listed once: inside it, each graphic's print files, under its stem or
+	 * its token, are taken from that one listing, not looked for in the folder each time (the purge's time, D-2729).
+	 * What it returns.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @template T
+	 * @param Closure(): T $work The work.
+	 * @return T
+	 */
+	public function batch( Closure $work ): mixed;
 
 	/**
 	 * Mark the folder with the site's key, as staff choose to use it from Site Health: whether it was marked (D-2715).
