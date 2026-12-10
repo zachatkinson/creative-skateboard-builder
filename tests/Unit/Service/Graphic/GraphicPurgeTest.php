@@ -68,6 +68,9 @@ final class GraphicPurgeTest extends TestCase {
 		$this->keep( 'c', 0 );
 		self::assertSame( 2, $this->purge->withFolder( $this->graphics )->run( 0 ) );
 		self::assertSame( 1, $this->graphics->batches );
+		$this->keep( 'd', -7 * self::DAY );
+		self::assertSame( 1, $this->purge->run( 0 ) );
+		self::assertSame( 1, $this->graphics->batches, 'a copy: the purge it was made from lists nothing' );
 		self::assertSame( array( 'c' ), array_keys( $this->graphics->records ) );
 	}
 

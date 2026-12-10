@@ -148,13 +148,11 @@ final class GraphicPurge {
 	 * @return array{int, int}
 	 */
 	private function worked( GraphicPage $page, GraphicRetention $retention, DateTimeImmutable $now ): array {
-		$deleted = 0;
-		$kept    = 0;
-		$held    = $this->held( $page );
+		$held = $this->held( $page );
 		// An order that ended where its status change never reached the plugin lets go all the same (A-5, D-2690).
 		$ended = EndedOrders::of( $this->orders, array_keys( $held ) );
 		// The page's graphics with the folder listed once, not twice for each (D-2729).
-		$removed  = FolderBatch::over(
+		$deleted = FolderBatch::over(
 			$this->folder,
 			function () use ( $page, $retention, $ended, $held, $now ): int {
 				$removed = 0;
@@ -166,8 +164,7 @@ final class GraphicPurge {
 				return $removed;
 			}
 		);
-		$deleted += $removed;
-		$kept    += count( $page->graphics ) - $removed;
+		$kept    = count( $page->graphics ) - $deleted;
 		foreach ( $page->unreadable as $record ) {
 			if ( null === $record->uploaded || ( new GraphicKept( $retention, $record->uploaded, null, array( $record->order ) ) )->due( $held, $now ) ) {
 				$this->store->discard( $record->id );
