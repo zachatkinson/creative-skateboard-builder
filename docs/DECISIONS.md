@@ -1506,6 +1506,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2782 · The estimate's height is read once a view is drawn, not at the press · 2026-12-09](#d-2782--the-estimates-height-is-read-once-a-view-is-drawn-not-at-the-press--2026-12-09)
 - [D-2783 · What the presses share has one home each: hush, photoBoxes, estimateOf and StepName · 2026-12-09](#d-2783--what-the-presses-share-has-one-home-each-hush-photoboxes-estimateof-and-stepname--2026-12-09)
 - [D-2790 · A failed browser test attaches the page it was last served: status, title and the body's first 2 KB · 2026-12-09](#d-2790--a-failed-browser-test-attaches-the-page-it-was-last-served-status-title-and-the-bodys-first-2-kb--2026-12-09)
+- [D-2791 · A browser test reads a style its transitions move once they have finished, not when one property has settled · 2026-12-09](#d-2791--a-browser-test-reads-a-style-its-transitions-move-once-they-have-finished-not-when-one-property-has-settled--2026-12-09)
 
 ## The decisions
 
@@ -22726,3 +22727,13 @@ Each property was shown to fail with its decoder broken (a check taken out or lo
 **Tests.** Red: `e2e-served.test.ts`, "Cannot find module '../e2e/support/served'". Green: its three cases (the status, address, title and body; the first 2 KB alone; no page served). Break, the cut 10 bytes long: "keeps the body’s first 2 KB alone", `expected 'Status: 200\nAddress: https://example…' not to contain 'b'`. Not covered: the attachment in a real failed browser run, which needs a site.
 
 **Status:** Accepted. #292 stays open.
+
+### D-2791 · A browser test reads a style its transitions move once they have finished, not when one property has settled · 2026-12-09
+
+**Context.** #309. On a dark theme, "a deck card and the footer’s Next each show a ring that stands out from the page" (`focus.spec.ts`) read the footer's Next ring at 1.51:1 against 3:1 once in CI, on the oldest leg. The test waits for the ring's outline width to reach 2 px, then reads its colour. Kadence's button carries a transition on every property, so under load the width can reach its end while the colour is still on its way.
+
+**Decision.** `tests/e2e/support/finished.ts` gives `transitionsFinished()`, a wait in the page for an element's own animations and transitions to finish, `animationsFinished()` in the page. It waits again for one that starts as another ends, takes a cancelled one as done, and leaves out one that never ends, so the wait has an end. A test reads a colour or a size a transition moves after it. Whether a visible ring is ever below 3:1, which a shopper would see and which would be an accessibility should-fix, is the red run's to show (the ring read under Chromium's CPU slowed four times), and is added here with its fix.
+
+**Tests.** Red: `e2e-finished.test.ts`, "Cannot find module '../e2e/support/finished'". Green: its three cases. Breaks: the cancelled one waited for, "takes a cancelled transition as done…", "expected false to be true"; one pass in place of the loop, "the second started: expected true to be false".
+
+**Status:** Accepted, the ring's read to follow with #309's red run.
