@@ -19,3 +19,4 @@
 - Remove graphic deletes the shopper's upload where no build they saved, line of their cart or order holds it, in place of keeping it for 7 days (#300, D-2737).
 - Saving a build with a shopper's own graphic says until when the shop keeps the graphic, My builds gives the same day beside the build, and says the graphic is gone once it is, in place of "With your own graphic" (#299, D-2738).
 - A visitor who uploads a graphic and then signs in, to save the build or at checkout, keeps the graphic and where it was placed: their graphics come into the account (#296, D-2739, amending D-2108).
+- An upload never replaces a graphic a saved build holds, and where signing in brought a shopper past the graphic count, the next upload deletes enough of the oldest free ones to be back under it; where too few are free it is refused with the at-the-limit words (D-2745).

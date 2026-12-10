@@ -17,6 +17,8 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
+use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
+use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
 use CreativeBranding\SkateboardBuilder\Port\GraphicPage;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
@@ -28,7 +30,10 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySavedBuilds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryTally;
+use DateTimeImmutable;
+use DateTimeZone;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -213,6 +218,59 @@ final class GraphicUploadsTest extends TestCase {
 		self::assertArrayNotHasKey( $kept[1]->fileName(), $this->graphics->files, 'with its file' );
 		self::assertNotNull( $this->graphics->find( $kept[0]->token ), 'the one an order holds stays' );
 		self::assertNotNull( $this->graphics->find( $sixth->token ) );
+	}
+
+	// The lane audit's should-fix 10 (D-2745): a graphic a build the shopper saved holds is never the one replaced;
+	// the oldest no order or saved build holds is.
+	public function test_a_graphic_a_saved_build_holds_is_never_the_one_replaced(): void {
+		$saved                  = new InMemorySavedBuilds();
+		$this->uploads          = $this->uploads->withSaved( $saved );
+		$this->graphics->asking = GraphicOwner::signedIn( 5 );
+		$kept                   = array();
+		for ( $i = 0; $i < 5; ++$i ) {
+			$kept[] = $this->upload( '/tmp/a', 10 );
+			$this->clock->advance( 60 );
+		}
+		$saved->put( self::saving( $kept[0]->token ) );
+		$sixth = $this->upload( '/tmp/a', 10 );
+		self::assertNotNull( $this->graphics->find( $kept[0]->token ), 'the one a saved build holds stays' );
+		self::assertNull( $this->graphics->find( $kept[1]->token ), 'the oldest nothing holds is gone' );
+		self::assertNotNull( $this->graphics->find( $sixth->token ) );
+		self::assertCount( 5, $this->graphics->records );
+	}
+
+	public function test_a_shopper_whose_every_graphic_a_saved_build_or_an_order_holds_is_refused_at_the_limit(): void {
+		$saved                    = new InMemorySavedBuilds();
+		$this->uploads            = $this->uploads->withSaved( $saved );
+		$this->graphics->asking   = GraphicOwner::signedIn( 5 );
+		$this->graphics->settings = array( 'graphic_count' => 2 );
+		$first                    = $this->upload( '/tmp/a', 10 );
+		$second                   = $this->upload( '/tmp/a', 10 );
+		$saved->put( self::saving( $first->token ) );
+		$this->graphics->records[ $second->token ] = self::ordered( $second );
+		$this->refused( UploadRefusal::Full, 10 );
+		self::assertCount( 2, $this->graphics->records, 'nothing is deleted' );
+		self::assertCount( 2, $this->graphics->encoded, 'nothing more is decoded' );
+	}
+
+	// The lane audit's should-fix 7 (D-2745): a sign-in carries a guest's graphics whatever the count, deleting none;
+	// the next upload frees enough of the oldest free ones to bring the shopper back under it.
+	public function test_an_upload_past_the_count_a_sign_in_carried_frees_enough_to_be_back_under_it(): void {
+		$kept = array();
+		for ( $i = 0; $i < 7; ++$i ) {
+			$kept[] = $this->upload( '/tmp/a', 10 );
+			$this->clock->advance( 60 );
+			$this->graphics->settings = array( 'graphic_count' => 20 );
+		}
+		$this->graphics->settings = array( 'graphic_count' => 5 );
+		$eighth                   = $this->upload( '/tmp/a', 10 );
+		self::assertCount( 5, $this->graphics->records );
+		foreach ( array( 0, 1, 2 ) as $gone ) {
+			self::assertNull( $this->graphics->find( $kept[ $gone ]->token ), (string) $gone );
+			self::assertArrayNotHasKey( $kept[ $gone ]->fileName(), $this->graphics->files, 'with its file' );
+		}
+		self::assertNotNull( $this->graphics->find( $kept[3]->token ) );
+		self::assertNotNull( $this->graphics->find( $eighth->token ) );
 	}
 
 	public function test_a_full_session_keeps_what_it_has_when_the_new_one_fails(): void {
@@ -460,6 +518,11 @@ final class GraphicUploadsTest extends TestCase {
 		$again                  = $this->upload( '/tmp/a', 10, 'who11' );
 		self::assertNull( $this->graphics->find( $tenth->token ), 'one that replaces the shopper\'s own still comes' );
 		self::assertNotNull( $this->graphics->find( $again->token ) );
+	}
+
+	private static function saving( string $token ): SavedBuild {
+		$at = new DateTimeImmutable( '2026-12-06', new DateTimeZone( 'UTC' ) );
+		return new SavedBuild( '1b6a9c3e-0f5d-4c1e-9a2b-3c4d5e6f7a8b', 5, self::KIT, array(), false, 'Mine', $at, $at, null, new SavedArt( $token, '0,0,215900,0' ) );
 	}
 
 	private static function ordered( Graphic $graphic ): Graphic {

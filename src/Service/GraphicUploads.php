@@ -13,8 +13,9 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\EditorRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicFile;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicHeader;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRoom;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicsFreed;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\SpaceMargin;
@@ -33,6 +34,7 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
+use CreativeBranding\SkateboardBuilder\Port\SavedBuildStore;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -72,6 +74,13 @@ final class GraphicUploads {
 	private ?DiskSpace $space = null;
 
 	/**
+	 * The saved builds, whose graphics an upload never replaces; null in a copy built as 1.9.0 built it (D-2745).
+	 *
+	 * @var SavedBuildStore|null
+	 */
+	private ?SavedBuildStore $saved = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 1.9.0
@@ -105,6 +114,20 @@ final class GraphicUploads {
 	}
 
 	/**
+	 * A copy that never replaces a graphic a build the shopper saved holds (1.10.0, the lane audit's should-fix 10,
+	 * D-2745). Called only from the container's additions (D-208); one built as 1.9.0 built it reads no saved build.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param SavedBuildStore $saved The saved builds.
+	 */
+	public function withSaved( SavedBuildStore $saved ): self {
+		$copy        = clone $this;
+		$copy->saved = $saved;
+		return $copy;
+	}
+
+	/**
 	 * Take an uploaded file.
 	 *
 	 * @since 1.9.0
@@ -134,23 +157,45 @@ final class GraphicUploads {
 			throw $refused;
 		}
 		// No header to read where no file came, empty or refused by PHP for its size (D-2222).
-		$type     = $limits->accepted( $bytes, '' !== $path && $bytes > 0 ? $this->images->header( $path ) : GraphicHeader::none() );
-		$replaced = GraphicRoom::replaced( $this->store->ofOwner( $owner->key ), $limits->count );
-		if ( null === $replaced ) {
+		$type = $limits->accepted( $bytes, '' !== $path && $bytes > 0 ? $this->images->header( $path ) : GraphicHeader::none() );
+		// The oldest that neither an order nor a build the shopper saved holds, as many as leave room (D-2745).
+		$freed = GraphicsFreed::of( $this->store->ofOwner( $owner->key ), $limits->count, $this->held( $owner ) );
+		if ( array() === $freed ) {
 			$this->roomOnSite( $limits );
 		}
 		$this->roomOnDisk( $limits->bytes );
 		$graphic = $this->kept( $path, $owner->key, $type, $limits->bytes );
-		if ( null === $replaced ) {
+		if ( array() === $freed ) {
 			$this->counted( $graphic, $limits );
-		} else {
-			$old = $this->store->find( $replaced );
+		}
+		foreach ( $freed as $token ) {
+			$old = $this->store->find( $token );
 			if ( null !== $old ) {
 				$this->removal->remove( $old );
 			}
 		}
 		$this->purgeQueued();
 		return $graphic;
+	}
+
+	/**
+	 * The tokens of the graphics the shopper's saved builds hold: a signed-in shopper's alone, as only they save builds.
+	 *
+	 * @param GraphicOwner $owner Who the upload is for.
+	 * @return list<string>
+	 */
+	private function held( GraphicOwner $owner ): array {
+		$user = $owner->userId();
+		if ( null === $this->saved || $user <= 0 ) {
+			return array();
+		}
+		$held = array();
+		foreach ( $this->saved->of( $user ) as $build ) {
+			if ( null !== $build->art ) {
+				$held[] = $build->art->token;
+			}
+		}
+		return $held;
 	}
 
 	/**

@@ -1549,6 +1549,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2742 · The site is full by one rule (the lane audit's should-fix 4) · 2026-12-09](#d-2742--the-site-is-full-by-one-rule-the-lane-audits-should-fix-4--2026-12-09)
 - [D-2743 · The way to the upload is said once and only before a graphic is on the deck (the lane audit's minor 6 and the script's ID) · 2026-12-09](#d-2743--the-way-to-the-upload-is-said-once-and-only-before-a-graphic-is-on-the-deck-the-lane-audits-minor-6-and-the-scripts-id--2026-12-09)
 - [D-2744 · A moment is dated as the shop writes dates by one helper (the lane audit's minor 5) · 2026-12-09](#d-2744--a-moment-is-dated-as-the-shop-writes-dates-by-one-helper-the-lane-audits-minor-5--2026-12-09)
+- [D-2745 · An upload frees what keeps a shopper under the count, never a saved build's graphic (the lane audit's should-fixes 7 and 10) · 2026-12-09](#d-2745--an-upload-frees-what-keeps-a-shopper-under-the-count-never-a-saved-builds-graphic-the-lane-audits-should-fixes-7-and-10--2026-12-09)
 
 ## The decisions
 
@@ -23210,5 +23211,29 @@ In #294's lane audit, finding 6: the builder never asked whether any type is sav
 **Decision.** `Support\ShopDate::of( DateTimeInterface )` holds the rule, and both call it. phpstan's `allowInMethods` names `ShopDate::of()` alone. `MyBuildsView::when()` is private, so 1.9.0's class gains no called method (D-1351).
 
 **Tests.** `ShopDateTest::test_a_moment_is_the_day_it_is_in_the_sites_time_zone` (red: ShopDate not found, ShopDateTest.php:30). Break: the site's time zone not set, red at :32. `SavedGraphicLineTest` and `SavedBuildsPageTest` unchanged and green.
+
+**Status:** Accepted.
+
+### D-2745 · An upload frees what keeps a shopper under the count, never a saved build's graphic (the lane audit's should-fixes 7 and 10) · 2026-12-09
+
+**Context.** The lane audit found two gaps in the graphic count, `graphic_count`, five by default. First, the sign-in (D-2739) carries a guest's graphics into the account whatever the account already keeps, so an account can hold more than the count, and `GraphicRoom::replaced()` then freed one at a time, leaving it past the count. Second, `replaced()` could pick a graphic a saved build holds, which #300 (D-2737) keeps on Remove graphic. The coordinator's decision: delete nothing at sign-in, free at the next upload, and never replace a saved build's graphic.
+
+**Decision.**
+
+- New `Domain\Graphic\GraphicsFreed::of( kept, most, held )`. It frees the oldest graphics that neither an order nor a saved build holds, as many as leave room for the new one under the count: one at the count, more after a carry. Where too few are free, it throws `GraphicRefused( UploadRefusal::Full )`, the existing at-the-limit words, `cbuild_graphic_full`.
+- The sign-in deletes nothing. `SignInGraphicsTest` asserts it.
+- `GraphicUploads::withSaved( SavedBuildStore )`, wired in `Additions` (D-208), gives the saved builds' art tokens, a signed-in shopper's alone, and the upload removes every graphic freed. A copy built as 1.9.0 built it reads no saved build.
+- `GraphicRoom::replaced()` stays as an `@api` delegate, since 1.9.0's `GraphicUploads` calls it.
+
+**Tests.**
+
+- `GraphicsFreedTest` (red: GraphicsFreed not found).
+- `GraphicUploadsTest::test_a_graphic_a_saved_build_holds_is_never_the_one_replaced` (red at :227, no `withSaved`).
+- `GraphicUploadsTest::test_a_shopper_whose_every_graphic_a_saved_build_or_an_order_holds_is_refused_at_the_limit` (red at :244).
+- `GraphicUploadsTest::test_an_upload_past_the_count_a_sign_in_carried_frees_enough_to_be_back_under_it` (red at :267, seven kept after one replaced).
+- Breaks:
+  - no saved build read: red at GraphicUploadsTest.php:236 and :251;
+  - one freed at a time: red at :267 and GraphicsFreedTest.php:40;
+  - a held graphic freed: red at GraphicsFreedTest.php:46 and :60.
 
 **Status:** Accepted.
