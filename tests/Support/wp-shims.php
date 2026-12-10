@@ -524,6 +524,17 @@ if ( ! function_exists( 'get_option' ) ) {
 		return $GLOBALS['cbuild_test_options'][ $option ] ?? $default_value;
 	}
 }
+// WooCommerce's date and its format, as My builds writes a day (includes/class-wc-datetime.php,
+// wc-formatting-functions.php): the date format option, or WordPress's default. For Front\SavedGraphicLine (#299).
+if ( ! class_exists( 'WC_DateTime' ) ) {
+	class WC_DateTime extends \DateTime {} // phpcs:ignore Generic.Files.OneObjectStructurePerFile.MultipleFound, Generic.Classes.OpeningBraceSameLine.ContentAfterBrace -- A shim beside the others.
+}
+if ( ! function_exists( 'wc_format_datetime' ) ) {
+	function wc_format_datetime( mixed $date, string $format = '' ): string {
+		$format = '' !== $format ? $format : (string) get_option( 'date_format', 'F j, Y' );
+		return $date instanceof \DateTimeInterface ? $date->format( $format ) : '';
+	}
+}
 if ( ! function_exists( 'wp_date' ) ) {
 	function wp_date( string $format, ?int $timestamp = null ): string|false {
 		return ( new \DateTimeImmutable( '@' . ( $timestamp ?? 0 ) ) )->setTimezone( wp_timezone() )->format( $format );

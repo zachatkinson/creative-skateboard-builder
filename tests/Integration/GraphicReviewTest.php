@@ -443,6 +443,23 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertSame( 403, $this->fetched( wp_create_nonce( GraphicReviewActions::nonce( $this->order->get_id(), $this->item ) ) ), 'a shopper' );
 	}
 
+	// A4's item 1, the walk of SECURITY.md (D-2712): a decision is taken only on a line the order it names holds. The
+	// nonce is the pair's, so staff who may edit one order can't decide on another's line by naming it under theirs:
+	// WooCommerce's `get_item()` loads a line by its ID alone, whatever order holds it.
+	public function test_a_decision_on_a_line_another_order_holds_is_not_taken(): void {
+		$mine = array( $this->order, $this->item );
+		$this->ordered( 'cheque' );
+		$theirs                      = array( $this->order, $this->item );
+		[ $this->order, $this->item ] = $mine;
+		$this->sent( 'approve' );
+		// Their line, named under this order, with the nonce made for that pair.
+		$this->item = $theirs[1];
+		$this->sent( 'approve' );
+		[ $this->order, $this->item ] = $theirs;
+		self::assertSame( 'pending', $this->review()['state'], 'the other order\'s line waits' );
+		self::assertCount( 1, $this->fired, 'one approval, on the order\'s own line' );
+	}
+
 	public function test_the_notices_say_the_shopper_is_emailed_only_where_the_email_is_sent(): void {
 		// A4's audit, F10 (D-2695).
 		self::assertStringContainsString( 'Approved. The print file is being made, and the shopper is emailed.', $this->said( 'approve' ) );

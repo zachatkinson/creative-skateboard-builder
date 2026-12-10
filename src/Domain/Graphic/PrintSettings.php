@@ -221,7 +221,7 @@ final readonly class PrintSettings {
 	 * @since 1.10.0
 	 */
 	public function bleedMicrometres(): int {
-		return (int) round( $this->bleed() * 25.4 );
+		return (int) round( $this->bleed() * ArtSize::INCH / 1000 );
 	}
 
 	/**

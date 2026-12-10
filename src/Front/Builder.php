@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\BearingRule;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\UploadLink;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GuideView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangesView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtDrawn;
@@ -255,7 +256,9 @@ final class Builder {
 			$editor          = $this->graphic->of( $state, Cast::str( $view['url'] ?? null ), $art );
 			$view['graphic'] = $editor;
 			$view            = ArtDrawn::onto( $view, $art, true === $editor['shown'] );
-			$view['step']    = $this->graphic->marked( $state, Cast::map( $view['step'] ?? null ) );
+			$view['step']    = UploadLink::onto( $this->graphic->marked( $state, Cast::map( $view['step'] ?? null ) ), $editor );
+			// Where the picked deck's upload is, said after the build on the deck's pick (#295, D-2736, D-2743).
+			$view['status'] = UploadLink::said( Cast::str( $view['status'] ?? null ), $editor, $link );
 			// What the plain form was refused for is an error, said first in the title as the rail's are: without the
 			// script the new page's title is what is announced (UX-5, D-2257).
 			if ( '' !== $editor['said'] ) {

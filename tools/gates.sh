@@ -40,6 +40,8 @@
 #  42. A workflow's upload of an artifact named unit-* without overwrite: true (#254, D-2078).
 #  43. A release in CHANGELOG.md from 1.0.0 on, or the plugin's version, without its A11Y.md section and results row or
 #      its BENCHMARK.md section (the 1.9.0 audit's UX-1 and DOCS-5, D-2446).
+#  44. docs/DECISIONS.md out of step: a number given two headings, a heading without exactly one index line or an index
+#      line without its heading, or headings or an area's index lines out of number order (#314, D-2786).
 # Gate 1 also covers the database's clock in a statement (1c); SQL built from strings is PHPCS's (D-1561). Every gate has snippets it
 # must reject in tests/Fixtures/gates/, run by tools/gates-selftest.sh.
 # Run: composer gates
@@ -811,6 +813,17 @@ if gate 43; then
 	done < <(sort -u <<<"$releases")
 	if [ -n "$hits" ]; then
 		echo "Gate 43: a release without its accessibility section and results row, or its benchmarks; write them with the release:"; printf '%s' "$hits"; status=1
+	fi
+fi
+
+# 44. docs/DECISIONS.md in step (#314, D-2786). On 9 December a lane's branch held two `### D-2720` headings, its own
+# and the lead's, which it had run into past its block of numbers, and every gate passed. Each heading's number is used
+# once; each heading has exactly one index line and each index line its heading; the headings are in number order, and
+# so are the index lines within each area (tools/gate-decisions.php). A tree without the file has nothing to hold.
+if gate 44 && [ -f docs/DECISIONS.md ]; then
+	hits="$(php "$tools/gate-decisions.php" docs/DECISIONS.md || true)"
+	if [ -n "$hits" ]; then
+		echo "Gate 44: docs/DECISIONS.md is out of step; a number is never given twice, each decision is listed once in the index, and both are in number order:"; echo "$hits"; status=1
 	fi
 fi
 

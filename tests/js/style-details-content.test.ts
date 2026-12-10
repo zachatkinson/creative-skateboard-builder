@@ -3,8 +3,8 @@
  * there. A browser without the pseudo-element would have lost the handle and kept the drawer shut, so the filters
  * could not be reached: both rules sit under the one feature query (ALL-G-9, D-2420).
  */
-import { spawnSync } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
+import { builderCss } from './support/builder-css';
 
 /**
  * Each rule's selector in a stylesheet, with the at-rules it sits in, outermost first.
@@ -39,19 +39,11 @@ function rules( css: string ): Array< { selector: string; within: string[] } > {
 }
 
 describe( "the filters' drawer wider than a phone", () => {
+	const stylesheet = builderCss();
+
 	it( 'opens and loses its heading only where the browser has ::details-content', () => {
-		const run = spawnSync(
-			'npx',
-			[
-				'--no-install',
-				'sass',
-				'--no-source-map',
-				'assets/src/builder/style.scss',
-			],
-			{ encoding: 'utf8' }
-		);
-		expect( run.stderr ).toBe( '' );
-		const drawer = rules( run.stdout ).filter(
+		expect( stylesheet.warnings ).toEqual( [] );
+		const drawer = rules( stylesheet.css ).filter(
 			( rule ) =>
 				rule.selector.includes( '::details-content' ) ||
 				/\.cbuild-filters__heading\s*$/.test( rule.selector )

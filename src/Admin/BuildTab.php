@@ -32,7 +32,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Mount;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
-use CreativeBranding\SkateboardBuilder\Port\GraphicImages;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
@@ -154,24 +154,32 @@ final class BuildTab {
 	}
 
 	/**
-	 * Whether the editors a shopper's graphic is saved with save each type, for the Your own graphic switch (#294):
-	 * none in a copy an earlier release's container built, which says nothing of it (D-208).
+	 * The types the shop takes that no editor saves, for the Your own graphic switch (#294): none in a copy an earlier
+	 * release's container built, which says nothing of it (D-208).
 	 *
-	 * @var GraphicImages|null
+	 * @var UnsavedTypes|null
 	 */
-	private ?GraphicImages $images = null;
+	private ?UnsavedTypes $editors = null;
 
 	/**
-	 * The same tab, saying beside the Your own graphic switch where no image editor of the site can save a type a
-	 * shopper may upload (#294, D-2731). Only this release's container calls it (D-208).
+	 * The types `$editors` gave, once a panel: the Layout card is built for the page with no script and for the admin
+	 * kit, and the editors are asked once (#294's lane audit, 5, D-2733).
+	 *
+	 * @var list<GraphicType>|null
+	 */
+	private ?array $unsaved = null;
+
+	/**
+	 * The same tab, saying beside the Your own graphic switch where no image editor of the site can save a type the
+	 * shop takes (#294, D-2731). Only this release's container calls it (D-208).
 	 *
 	 * @since 1.10.0
 	 *
-	 * @param GraphicImages $images Whether the editors save a type.
+	 * @param UnsavedTypes $editors The types the shop takes that no editor saves.
 	 */
-	public function withImages( GraphicImages $images ): self {
-		$tab         = clone $this;
-		$tab->images = $images;
+	public function withEditors( UnsavedTypes $editors ): self {
+		$tab          = clone $this;
+		$tab->editors = $editors;
 		return $tab;
 	}
 
@@ -392,7 +400,8 @@ final class BuildTab {
 	 * @param Fields $fields Draws the fields, with what was not saved.
 	 */
 	private function layout( Fields $fields ): Layout {
-		return new Layout( $fields, null === $this->place ? null : new Page( $fields, $this->place ), null === $this->images ? array() : UnsavedTypes::of( $this->images ) );
+		$this->unsaved ??= $this->editors?->unsaved() ?? array();
+		return new Layout( $fields, null === $this->place ? null : new Page( $fields, $this->place ), $this->unsaved );
 	}
 
 	/**

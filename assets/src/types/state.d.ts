@@ -1258,6 +1258,10 @@ export interface CbuildState {
 			 */
 			said: string;
 			/**
+			 * From 1.10.0 (#294's lane audit, 6, D-2734): on the deck step, true where no image editor of the site saves any type the shop takes, so the upload is not offered and the editor says why; false otherwise.
+			 */
+			closed: boolean;
+			/**
 			 * The placed graphic as the server checked it, or the same fields empty (`shown` false) where none is placed. Lengths are whole micrometres round the deck's middle, nose up: x across to the right, y along to the tail.
 			 */
 			art: {
@@ -2691,6 +2695,10 @@ export interface StepCard {
 	 * From 1.9.0 (the 1.9.0 audit's D-16, D-2267): on the deck step, where the kit offers the shopper's own graphic and the card's deck takes one, the words that say so; empty otherwise.
 	 */
 	graphic?: string;
+	/**
+	 * From 1.10.0 (#295, D-2736): on the deck step, on the picked card whose deck takes the shopper's graphic where the editor offers an upload, the words of its link to the upload, in its line of links, which `hasSwaps` then shows; empty otherwise.
+	 */
+	upload?: string;
 	/**
 	 * The part's ID.
 	 */

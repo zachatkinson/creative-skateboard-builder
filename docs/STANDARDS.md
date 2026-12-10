@@ -247,11 +247,11 @@ tools/                    gates.sh, integration/ (PHPUnit 9.6), build, release, 
   1. for a big lane, before it lands: `php tools/unit-map.php --out tmp/unit-map.txt` on the landing tree, then the `auditor` agent's lane audit on that lane's diff alone with the map, which names what already does each new unit's job (D-2778). The lane fixes its findings in the lane, and lands after;
   2. the lanes' commits, cherry-picked or merged;
   3. `bash tools/land-i18n.sh`, the translations made again once (D-922);
-  4. `bash tools/lane.sh <n> bash tools/focused.sh --landing`, the handback on the landing tree (D-1836);
+  4. `bash tools/lane.sh <n> bash tools/focused.sh --landing`, the handback on the landing tree (D-1836), which also holds every decision on the base to the landing tree, title and number (`tools/decisions-kept.sh`, D-2787);
   5. the push;
   6. `bash tools/land-done.sh <milestone branch> <worktree>...`, which fetches the branch, refuses while the landing isn't pushed, and removes each lane's worktree, branch and sites whose commits are all on it, naming and keeping any that aren't.
 
-  Every lane brief says the lead removes the lane's worktree after landing, so a lane leaves nothing there it hasn't committed. After the release's tag, `bash tools/release-tidy.sh <tag>` closes out (D-2721), and each milestone's plan starts with `bash tools/tidy.sh --report` (D-2722).
+  A landing never stops a lane (D-2779). Steps 3 and 4 run in the lane's checkout and on its sites. So when the lead lands from there, the lane moves at once to a fresh worktree at the same commit and keeps working on whatever needs no site, then takes its lane's sites back once step 4 is done. Every lane brief says the lead removes the lane's worktree after landing, so a lane leaves nothing there it hasn't committed. After the release's tag, `bash tools/release-tidy.sh <tag>` closes out (D-2721), and each milestone's plan starts with `bash tools/tidy.sh --report` (D-2722).
 - **Commits:** an area and an imperative summary (`Cart: keep a build's parts with their parent`), with D-numbers where a decision is involved, as the family's repositories do. Small, each green.
 - **A fix's commit message** carries its test's red run and the deliberate break (D-065), and names what the test covers and what it doesn't: the case it holds, and the inputs, paths, engines or widths it leaves out. A sentence that says more than the test shows overstates the fix, as 12e35d2a's did (D-2426, D-2641).
 - **Versions:**

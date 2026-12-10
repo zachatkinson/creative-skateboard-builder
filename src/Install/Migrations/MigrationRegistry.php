@@ -25,7 +25,7 @@ final class MigrationRegistry {
 	/**
 	 * The schema version `cbuild_db_version` holds once every migration below is done.
 	 */
-	public const VERSION = '12';
+	public const VERSION = '13';
 
 	/**
 	 * The migrations, oldest first.
@@ -46,6 +46,7 @@ final class MigrationRegistry {
 		UpkeepMigration::class,
 		SpecColumnsMigration::class,
 		KitSwitchesMigration::class,
+		GraphicNameKeyMigration::class,
 	);
 
 	/**

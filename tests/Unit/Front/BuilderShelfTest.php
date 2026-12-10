@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
+use CreativeBranding\SkateboardBuilder\Service\UnsavedTypes;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
@@ -396,6 +397,32 @@ final class BuilderShelfTest extends TestCase {
 			$editor['routes']
 		);
 		self::assertSame( 0, $read, 'the limits not read off the deck step' );
+	}
+
+	// #294's lane audit, 6 (D-2734): where no editor saves any type the shop takes, every upload would be refused, on
+	// every deck, so the editor offers none: it says so before the upload, and that the deck comes with its own graphic.
+	// Where one type is still saved, the upload is offered as before; off the deck step the editors are not asked.
+	public function test_where_no_type_the_shop_takes_is_saved_the_editor_offers_no_upload_and_says_why(): void {
+		$graphics           = new InMemoryGraphics();
+		$graphics->offering = array( self::KIT );
+		$state              = new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
+		$placing            = new ArtPlacing( $state, new OwnGraphics( $graphics, $graphics, $graphics, new GraphicRemoval( $graphics, $graphics, new FakeLogger() ) ), $graphics, new InMemoryPlacedArts() );
+		$view               = new GraphicView( static fn(): ArtPlacing => $placing, static fn(): InMemoryGraphics => $graphics, null, static fn(): UnsavedTypes => new UnsavedTypes( $graphics, $graphics ) );
+		$deck               = BuildLink::read( array( 'deck' => '103', 'step' => 'deck' ) );
+		self::assertSame( array( true, false ), array( $this->shown( $deck, null, null, $view )['view']['graphic']['shown'], $this->shown( $deck, null, null, $view )['view']['graphic']['closed'] ), 'each type saved' );
+		$graphics->uneditable = array( GraphicType::Png );
+		self::assertFalse( $this->shown( $deck, null, null, $view )['view']['graphic']['closed'], 'JPEG is still saved' );
+		$graphics->uneditable = array( GraphicType::Png, GraphicType::Jpeg );
+		$editor               = $this->shown( $deck, null, null, $view )['view']['graphic'];
+		self::assertSame( array( true, true ), array( $editor['shown'], $editor['closed'] ) );
+		$graphics->answered   = array( 'types' => array( 'image/png' ) );
+		$graphics->uneditable = array( GraphicType::Png );
+		self::assertTrue( $this->shown( $deck, null, null, $view )['view']['graphic']['closed'], 'the one type the shop takes' );
+		$graphics->editableAsks = 0;
+		self::assertFalse( $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'trucks' ) ), null, null, $view )['view']['graphic']['closed'] );
+		self::assertSame( 0, $graphics->editableAsks, 'not asked off the deck step' );
+		$plain = new GraphicView( static fn(): ArtPlacing => $placing, static fn(): InMemoryGraphics => $graphics );
+		self::assertFalse( $this->shown( $deck, null, null, $plain )['view']['graphic']['closed'], 'none where an earlier release\'s container built the view' );
 	}
 
 	// Zach's answer to the spec review's S6 (D-2150): a saved build opens with the graphic it was saved with back on the

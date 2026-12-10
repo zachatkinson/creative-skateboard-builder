@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-10T01:28:24+00:00\n"
+"POT-Creation-Date: 2026-12-10T05:06:53+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.10.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -157,7 +157,7 @@ msgstr ""
 
 #: src/Admin/BuilderHooks.php:126
 #: src/Admin/BuilderHooks.php:127
-#: src/Admin/SettingsPage.php:102
+#: src/Admin/SettingsPage.php:137
 #: templates/admin/builder-header.php:56
 #: templates/admin/check.php:38
 #: templates/admin/import.php:38
@@ -165,7 +165,7 @@ msgstr ""
 msgid "Builder"
 msgstr ""
 
-#: src/Admin/BuildTab.php:212
+#: src/Admin/BuildTab.php:220
 #: src/Cart/KitLineEntries.php:91
 #: src/Order/BuildBox.php:85
 #: src/Order/OrderLineWords.php:200
@@ -176,40 +176,40 @@ msgstr ""
 msgid "Build"
 msgstr ""
 
-#: src/Admin/BuildTab.php:298
+#: src/Admin/BuildTab.php:306
 #: src/Admin/BuildTab/WidthGuideCard.php:250
 msgid "Add a row"
 msgstr ""
 
-#: src/Admin/BuildTab.php:348
+#: src/Admin/BuildTab.php:356
 msgid "The parts a build is made of, in the order the builder asks for them. The deck comes first, since every other part is checked against it. What may fill a slot: a product in every category and brand named here that also has each attribute value named, and any product named itself. A slot's key is made when it is first saved and does not change, since builds and orders store it."
 msgstr ""
 
-#: src/Admin/BuildTab.php:353
+#: src/Admin/BuildTab.php:361
 msgid "What the builder checks before it offers a part. A rule that is off checks nothing. A measurement takes a decimal or a fraction: 0.25 or 1/4."
 msgstr ""
 
-#: src/Admin/BuildTab.php:358
+#: src/Admin/BuildTab.php:366
 msgid "Up to six builds a shopper can start from. Each is saved only when its parts are ones its slots take and the rules let them go together. Leave a preset's name and parts empty to have none."
 msgstr ""
 
-#: src/Admin/BuildTab.php:363
+#: src/Admin/BuildTab.php:371
 msgid "What the shop charges to put a build together, and what the shopper is told of it."
 msgstr ""
 
-#: src/Admin/BuildTab.php:368
+#: src/Admin/BuildTab.php:376
 msgid "How the picture of a build stacks its parts, seen from underneath with the nose up. Layer 1 is drawn first, at the bottom. A part with no layer image shows its labelled photo instead."
 msgstr ""
 
-#: src/Admin/BuildTab.php:373
+#: src/Admin/BuildTab.php:381
 msgid "How the builder is laid out on a desktop, which search its steps use, and where shoppers find it. A phone always shows the board above the step."
 msgstr ""
 
-#: src/Admin/BuildTab.php:378
+#: src/Admin/BuildTab.php:386
 msgid "Under the deck step's question \"What width do you ride?\", \"Not sure of your width?\" opens a table of shoe sizes and the deck widths each rides."
 msgstr ""
 
-#: src/Admin/BuildTab.php:383
+#: src/Admin/BuildTab.php:391
 msgid "Before the first step, \"Help me choose\" asks where the shopper skates and recommends wheels in these sizes, and its suggested builds have them. Leave a style empty for the builder's sizes, from published wheel guides."
 msgstr ""
 
@@ -1503,7 +1503,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/Admin/Check/FindingSentence.php:100
-#: src/Front/BuilderPage.php:136
+#: src/Front/BuilderPage.php:159
 msgid "The builder cannot read this kit's settings, so no shopper can open it. Open its Build tab, put right what it names, and save."
 msgstr ""
 
@@ -1840,7 +1840,7 @@ msgstr ""
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Import/ReportTables.php:66
-#: src/Admin/Settings/TabForm.php:90
+#: src/Admin/Settings/TabForm.php:108
 #: templates/admin/import.php:158
 #: templates/admin/settings-mapping.php:84
 msgid "Spec"
@@ -2068,7 +2068,7 @@ msgstr ""
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/PartSpecs/GraphicBox.php:57
-msgid "Ticked, a shopper may upload a graphic of their own for this deck, where the kit's Your own graphic switch is on."
+msgid "Tick for a blank deck. Where a kit's Your own graphic switch is on, a shopper's graphic is printed on it in place of this deck's picture."
 msgstr ""
 
 #: src/Admin/PartSpecs/Groups.php:189
@@ -3025,74 +3025,78 @@ msgid_plural "%1$s of %2$s features on"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/Settings/TabForm.php:83
+#: src/Admin/Settings/TabForm.php:76
+msgid "Kept now"
+msgstr ""
+
+#: src/Admin/Settings/TabForm.php:101
 #: templates/admin/settings-mapping.php:111
 msgid "The spec's own"
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:87
+#: src/Admin/Settings/TabForm.php:105
 #: templates/admin/settings-mapping.php:67
 msgid "Attribute"
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/TabForm.php:89
+#: src/Admin/Settings/TabForm.php:107
 msgid "One of the shop's attributes, such as pa_width, or the name of an attribute a product has of its own."
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:94
+#: src/Admin/Settings/TabForm.php:112
 #: templates/admin/settings-mapping.php:101
 msgid "Unit"
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/TabForm.php:97
+#: src/Admin/Settings/TabForm.php:115
 msgid "What a value with no unit of its own is in."
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:105
+#: src/Admin/Settings/TabForm.php:123
 msgid "Add a mapping"
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:106
+#: src/Admin/Settings/TabForm.php:124
 msgid "Edit the mapping"
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:107
+#: src/Admin/Settings/TabForm.php:125
 msgid "No attribute feeds a spec yet. Parts take their specs from their own fields and the makers' charts. Add a mapping to read a spec, such as the deck's width, from an attribute."
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:108
+#: src/Admin/Settings/TabForm.php:126
 msgid "The mapping holds 50 lines at most."
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:110
+#: src/Admin/Settings/TabForm.php:128
 msgid "This attribute already feeds this spec."
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:113
+#: src/Admin/Settings/TabForm.php:131
 #: templates/admin/settings-mapping.php:23
 msgid "Attribute mapping"
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/TabForm.php:114
+#: src/Admin/Settings/TabForm.php:132
 msgid "Read a spec from a product attribute the shop already fills in. A variation with no value of its own takes its parent's."
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:125
+#: src/Admin/Settings/TabForm.php:143
 #: src/Admin/SpecTables/SizesField.php:131
 #: templates/admin/spec-table.php:160
 msgid "Source"
 msgstr ""
 
 #. translators: 1: a source of a part's specs, such as The part's own field. 2: its new place in the order. 3: how many sources there are.
-#: src/Admin/Settings/TabForm.php:129
+#: src/Admin/Settings/TabForm.php:147
 #, php-format
 msgid "%1$s is now source %2$d of %3$d."
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:132
+#: src/Admin/Settings/TabForm.php:150
 #: src/Health/SiteInfo.php:123
 #: templates/admin/settings-order.php:20
 #: templates/admin/settings-order.php:23
@@ -3100,89 +3104,89 @@ msgid "Which source wins"
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/TabForm.php:133
+#: src/Admin/Settings/TabForm.php:151
 msgid "Where two sources say different things, the one placed first is used, and the Catalogue check lists the part."
 msgstr ""
 
-#: src/Admin/Settings/Terms.php:80
+#: src/Admin/Settings/Terms.php:82
 #: src/Health/SiteInfo.php:132
 msgid "Build discount (%)"
 msgstr ""
 
-#: src/Admin/Settings/Terms.php:82
+#: src/Admin/Settings/Terms.php:84
 msgid "A percentage taken off each part of a build. 0 for none. Below 100, with up to two decimals."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/Terms.php:83
+#: src/Admin/Settings/Terms.php:85
 msgid "Taken off each part of a build. 0 for none."
 msgstr ""
 
-#: src/Admin/Settings/Terms.php:96
+#: src/Admin/Settings/Terms.php:98
 #: src/Health/SiteInfo.php:136
 msgid "A fixed product discount coupon applies to"
 msgstr ""
 
-#: src/Admin/Settings/Terms.php:98
+#: src/Admin/Settings/Terms.php:100
 msgid "A coupon that takes a fixed amount off a product, where the kit is one of its products. On every part, the amount comes off each part of the build as well."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/Terms.php:99
+#: src/Admin/Settings/Terms.php:101
 msgid "Where a coupon that takes a fixed amount off a product comes off, when the kit is one of its products."
 msgstr ""
 
-#: src/Admin/Settings/Terms.php:111
+#: src/Admin/Settings/Terms.php:113
 msgid "Recommended order"
 msgstr ""
 
-#: src/Admin/Settings/Terms.php:113
+#: src/Admin/Settings/Terms.php:115
 msgid "How each step of the builder lists its parts until a shopper sorts them. The step's recommended part comes first either way. The shop's own order is the one the Products screen's Sorting sets."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/Terms.php:114
+#: src/Admin/Settings/Terms.php:116
 msgid "How a step lists its parts until a shopper sorts them. The step's recommended part comes first either way."
 msgstr ""
 
-#: src/Admin/Settings/Terms.php:126
+#: src/Admin/Settings/Terms.php:128
 #: src/Health/SiteInfo.php:141
 msgid "Requests a minute from one address"
 msgstr ""
 
 #. translators: 1: the least the limit may be, such as 10. 2: the most it may be, such as 6000.
-#: src/Admin/Settings/Terms.php:130
+#: src/Admin/Settings/Terms.php:132
 #, php-format
 msgid "A whole number from %1$s to %2$s. An address that asks more often is told to wait until its minute ends."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/Terms.php:134
+#: src/Admin/Settings/Terms.php:136
 msgid "An address that asks more often is told to wait until its minute ends."
 msgstr ""
 
-#: src/Admin/Settings/Terms.php:149
+#: src/Admin/Settings/Terms.php:151
 #: src/Health/SiteInfo.php:146
 msgid "Trusted proxy header"
 msgstr ""
 
-#: src/Admin/Settings/Terms.php:151
+#: src/Admin/Settings/Terms.php:153
 msgid "Leave this empty unless the shop is behind a proxy or a content delivery network that puts the visitor's address in a request header, such as X-Forwarded-For. Name the header only when every request passes through that proxy: a visitor who can send the header themselves can get past the limit."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/Terms.php:152
+#: src/Admin/Settings/Terms.php:154
 msgid "Only behind a proxy that names the visitor's address, such as X-Forwarded-For. A visitor who can send it can get past the limit."
 msgstr ""
 
 #. translators: 1: a field's help, a sentence. 2: the least the setting may be, such as 1. 3: the most, such as 50.
-#: src/Admin/Settings/Terms.php:264
+#: src/Admin/Settings/Terms.php:269
 #, php-format
 msgid "%1$s From %2$s to %3$s."
 msgstr ""
 
 #. translators: 1: a field's help, a sentence. 2: the least the setting may be, such as 1. 3: the most, such as 50. 4: its unit, such as MB or days.
-#: src/Admin/Settings/Terms.php:267
+#: src/Admin/Settings/Terms.php:272
 #, php-format
 msgid "%1$s From %2$s to %3$s %4$s."
 msgstr ""
@@ -3211,19 +3215,19 @@ msgstr ""
 msgid "Shoppers' files are held to %s MB, the most this site takes in one upload."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:262
+#: src/Admin/SettingsPage.php:297
 msgid "First"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:263
+#: src/Admin/SettingsPage.php:298
 msgid "Second"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:264
+#: src/Admin/SettingsPage.php:299
 msgid "Third"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:285
+#: src/Admin/SettingsPage.php:320
 msgid "The settings were not saved. Each problem is shown beside its field."
 msgstr ""
 
@@ -3750,21 +3754,21 @@ msgid "The file has no %s column. Add one, or match parts by the other with --ke
 msgstr ""
 
 #. translators: 1: a deck's name, such as Hard Hat. 2: the width it is now, such as 8.5″.
-#: src/Front/Builder.php:448
+#: src/Front/Builder.php:451
 #, php-format
 msgid "%1$s is now %2$s."
 msgstr ""
 
-#: src/Front/BuilderPage.php:223
+#: src/Front/BuilderPage.php:249
 msgid "The shop did not answer in time. Try again in a moment."
 msgstr ""
 
-#: src/Front/BuilderPage.php:263
+#: src/Front/BuilderPage.php:289
 msgid "This builder isn't available right now."
 msgstr ""
 
 #. translators: %s: why the builder could not be shown, as the error said it.
-#: src/Front/BuilderPage.php:267
+#: src/Front/BuilderPage.php:293
 #, php-format
 msgid "Shown to shop managers only: %s"
 msgstr ""
@@ -4760,9 +4764,9 @@ msgid "A part has changed since you saved it. Open the build to see which."
 msgstr ""
 
 #: src/Front/MyBuildsField.php:60
-#: src/Front/SavedBuildHooks.php:230
-#: src/Front/SavedBuildHooks.php:234
-#: src/Front/SavedBuildHooks.php:247
+#: src/Front/SavedBuildHooks.php:251
+#: src/Front/SavedBuildHooks.php:255
+#: src/Front/SavedBuildHooks.php:268
 msgid "My builds"
 msgstr ""
 
@@ -4772,7 +4776,7 @@ msgstr ""
 msgid "Endpoint for the \"My account &rarr; My builds\" page. Left blank, it is %s."
 msgstr ""
 
-#: src/Front/MyBuildsView.php:226
+#: src/Front/MyBuildsView.php:244
 msgid "A saved build"
 msgstr ""
 
@@ -4791,60 +4795,60 @@ msgstr ""
 msgid "%1$s - %2$s"
 msgstr ""
 
-#: src/Front/SavedBuildActs.php:76
+#: src/Front/SavedBuildActs.php:78
 msgid "That build is not among your saved builds."
 msgstr ""
 
-#: src/Front/SavedBuildActs.php:77
+#: src/Front/SavedBuildActs.php:79
 msgid "The shop could not change this build. It is as it was. Try again in a moment."
 msgstr ""
 
-#: src/Front/SavedBuildActs.php:83
+#: src/Front/SavedBuildActs.php:85
 msgid "The build is renamed."
 msgstr ""
 
-#: src/Front/SavedBuildActs.php:86
+#: src/Front/SavedBuildActs.php:88
 msgid "The build is deleted."
 msgstr ""
 
-#: src/Front/SavedBuildActs.php:105
-#: src/Front/SavedBuildActs.php:114
+#: src/Front/SavedBuildActs.php:107
+#: src/Front/SavedBuildActs.php:116
 msgid "The build is back in My builds."
 msgstr ""
 
-#: src/Front/SavedBuildActs.php:108
+#: src/Front/SavedBuildActs.php:110
 msgid "That build can no longer be brought back."
 msgstr ""
 
-#: src/Front/SavedBuildActs.php:135
+#: src/Front/SavedBuildActs.php:137
 msgid "The build is saved. It is listed below."
 msgstr ""
 
-#: src/Front/SavedBuildActs.php:136
+#: src/Front/SavedBuildActs.php:138
 msgid "Your saved build is updated."
 msgstr ""
 
-#: src/Front/SavedBuildActs.php:137
+#: src/Front/SavedBuildActs.php:139
 msgid "Builds of this kit are not saved."
 msgstr ""
 
-#: src/Front/SavedBuildActs.php:139
+#: src/Front/SavedBuildActs.php:141
 msgid "This build could not be saved: a part is missing or no longer fits. Open it in the builder to check it."
 msgstr ""
 
-#: src/Front/SavedBuildActs.php:150
+#: src/Front/SavedBuildActs.php:157
 msgid "The shop could not save this build. Try again in a moment."
 msgstr ""
 
 #. translators: %s: how many builds a customer may keep, such as 100.
-#: src/Front/SavedBuildActs.php:154
+#: src/Front/SavedBuildActs.php:161
 #, php-format
 msgid "You have %s saved build, the most you can keep. Delete it to save another."
 msgid_plural "You have %s saved builds, the most you can keep. Delete one to save another."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Front/SavedBuildForms.php:54
+#: src/Front/SavedBuildForms.php:56
 msgid "That form has expired. Try again."
 msgstr ""
 
@@ -4910,50 +4914,50 @@ msgstr ""
 msgid "%s and wider"
 msgstr ""
 
-#: src/Health/GraphicHealth.php:63
+#: src/Health/GraphicHealth.php:72
 msgid "An image editor for shoppers' graphics"
 msgstr ""
 
-#: src/Health/GraphicHealth.php:80
+#: src/Health/GraphicHealth.php:73
+msgid "How many shoppers' graphics the site keeps"
+msgstr ""
+
+#: src/Health/GraphicHealth.php:87
 msgid "Shoppers' graphics can be saved"
 msgstr ""
 
-#: src/Health/GraphicHealth.php:80
-msgid "This site's image editor saves JPEG and PNG images, so a shopper's own graphic can be taken."
-msgstr ""
-
-#: src/Health/GraphicHealth.php:85
+#: src/Health/GraphicHealth.php:92
 msgid "Shoppers' graphics are refused: no image editor can save them"
 msgstr ""
 
-#: src/Health/GraphicMemoryHealth.php:70
+#: src/Health/GraphicMemoryHealth.php:90
 msgid "The skateboard builder's graphics and PHP's memory"
 msgstr ""
 
-#: src/Health/GraphicMemoryHealth.php:90
+#: src/Health/GraphicMemoryHealth.php:106
 msgid "Shoppers' graphics can hardly be taken: PHP's memory for image work is nearly used up"
 msgstr ""
 
 #. translators: %s: the most megapixels a shopper's graphic may have here, such as 19.5.
-#: src/Health/GraphicMemoryHealth.php:93
+#: src/Health/GraphicMemoryHealth.php:109
 #, php-format
 msgid "Shoppers' graphics are held to %s megapixel by PHP's memory"
 msgid_plural "Shoppers' graphics are held to %s megapixels by PHP's memory"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Health/GraphicMemoryHealth.php:97
+#: src/Health/GraphicMemoryHealth.php:113
 msgid "To take the setting's full size, ask your host for the Imagick PHP extension, or for more memory for image work (WP_MAX_MEMORY_LIMIT)."
 msgstr ""
 
 #. translators: %s: the most megapixels the shop's setting allows, such as 30.
-#: src/Health/GraphicMemoryHealth.php:110
+#: src/Health/GraphicMemoryHealth.php:126
 #, php-format
 msgid "This site saves images with GD, which holds a whole image in PHP's memory. The memory WordPress gives image work is nearly used up, so a shopper's graphic of less than a megapixel can be taken, not the %s the shop's setting allows. Larger ones are refused before they are read, asking the shopper to try again later or with a smaller image."
 msgstr ""
 
 #. translators: 1: the most megapixels the memory takes, such as 19.5. 2: the shop's setting, such as 30.
-#: src/Health/GraphicMemoryHealth.php:116
+#: src/Health/GraphicMemoryHealth.php:132
 #, php-format
 msgid "This site saves images with GD, which holds a whole image in PHP's memory. With the memory WordPress gives image work, a shopper's graphic can have up to %1$s megapixel, fewer than the %2$s the shop's setting allows. Larger ones are refused before they are read, with the size the shop takes."
 msgid_plural "This site saves images with GD, which holds a whole image in PHP's memory. With the memory WordPress gives image work, a shopper's graphic can have up to %1$s megapixels, fewer than the %2$s the shop's setting allows. Larger ones are refused before they are read, with the size the shop takes."
@@ -4965,206 +4969,242 @@ msgstr[1] ""
 msgid "Skateboard builder"
 msgstr ""
 
-#: src/Health/SiteHealth.php:195
+#: src/Health/NameKeyAction.php:53
+msgid "Sorry, you are not allowed to change the key shoppers' graphics are named by."
+msgstr ""
+
+#: src/Health/NameKeyAction.php:57
+msgid "This form has expired. Go back to Site Health and try again."
+msgstr ""
+
+#: src/Health/NameKeyHealth.php:57
+msgid "The key shoppers' graphics are named by"
+msgstr ""
+
+#: src/Health/NameKeyHealth.php:69
+msgid "Shoppers' graphics are named by the site's key"
+msgstr ""
+
+#: src/Health/NameKeyHealth.php:69
+msgid "The files of shoppers' graphics are stored under names made with this site's own key, the one they were stored with."
+msgstr ""
+
+#: src/Health/NameKeyHealth.php:74
+msgid "The key shoppers' graphics are named by is missing or has changed"
+msgstr ""
+
+#: src/Health/NameKeyHealth.php:75
+msgid "Each shopper's graphic is still found by the name its record keeps, but the clean-up keeps every file in the folder until the key is the folder's again."
+msgstr ""
+
+#: src/Health/NameKeyHealth.php:76
+msgid "Put back the cbuild_graphic_name_key option from the backup these files came with. If there is none, use this site's key, and the clean-up starts again."
+msgstr ""
+
+#: src/Health/NameKeyHealth.php:92
+msgid "Use this site's key"
+msgstr ""
+
+#: src/Health/SiteHealth.php:255
 msgid "The skateboard builder's specs index"
 msgstr ""
 
-#: src/Health/SiteHealth.php:199
+#: src/Health/SiteHealth.php:256
 msgid "The skateboard builder's background jobs"
 msgstr ""
 
-#: src/Health/SiteHealth.php:204
+#: src/Health/SiteHealth.php:258
 msgid "The skateboard builder on a network"
 msgstr ""
 
-#: src/Health/SiteHealth.php:211
+#: src/Health/SiteHealth.php:262
 msgid "The skateboard builder's Catalogue check"
 msgstr ""
 
-#: src/Health/SiteHealth.php:217
+#: src/Health/SiteHealth.php:268
 msgid "The skateboard builder's composed pictures"
 msgstr ""
 
-#: src/Health/SiteHealth.php:239
+#: src/Health/SiteHealth.php:290
 msgid "The skateboard builder's specs index was not rebuilt"
 msgstr ""
 
-#: src/Health/SiteHealth.php:240
+#: src/Health/SiteHealth.php:291
 msgid "Reading every part again stopped after five failures, so some parts are still indexed with what they held before. Start it again with \"Read every part again\" on the Catalogue check. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder."
 msgstr ""
 
-#: src/Health/SiteHealth.php:243
+#: src/Health/SiteHealth.php:294
 msgid "The skateboard builder's specs index stopped part way"
 msgstr ""
 
 #. translators: %s: a number of parts.
-#: src/Health/SiteHealth.php:245
+#: src/Health/SiteHealth.php:296
 #, php-format
 msgid "Reading every part again got as far as %s part and has no job waiting to go on. Start it again with \"Read every part again\" on the Catalogue check."
 msgid_plural "Reading every part again got as far as %s parts and has no job waiting to go on. Start it again with \"Read every part again\" on the Catalogue check."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Health/SiteHealth.php:248
+#: src/Health/SiteHealth.php:299
 msgid "The skateboard builder's specs index is being rebuilt"
 msgstr ""
 
 #. translators: %s: a number of parts.
-#: src/Health/SiteHealth.php:250
+#: src/Health/SiteHealth.php:301
 #, php-format
 msgid "Every part is being read again in the background, 100 at a time: %s so far. Parts keep what they held until they are reached."
 msgstr ""
 
-#: src/Health/SiteHealth.php:254
+#: src/Health/SiteHealth.php:305
 msgid "The skateboard builder's specs index is up to date"
 msgstr ""
 
-#: src/Health/SiteHealth.php:255
+#: src/Health/SiteHealth.php:306
 msgid "The index holds each part's specs, and a part is read again in the background whenever it is saved."
 msgstr ""
 
-#: src/Health/SiteHealth.php:270
+#: src/Health/SiteHealth.php:321
 msgid "Open Import and export"
 msgstr ""
 
-#: src/Health/SiteHealth.php:272
+#: src/Health/SiteHealth.php:323
 msgid "The skateboard builder's last specs import stopped before its end"
 msgstr ""
 
-#: src/Health/SiteHealth.php:272
+#: src/Health/SiteHealth.php:323
 msgid "A batch of the import failed four times, so the parts after it were not written. Import the file again: a part already written takes the same values. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder."
 msgstr ""
 
-#: src/Health/SiteHealth.php:275
+#: src/Health/SiteHealth.php:326
 msgid "The skateboard builder's specs import has no job left to run it"
 msgstr ""
 
-#: src/Health/SiteHealth.php:275
+#: src/Health/SiteHealth.php:326
 msgid "An import is part way through and nothing is queued to go on, as happens when the plugin is switched off while one runs. Opening Import and export starts it again from where it stopped."
 msgstr ""
 
 #. translators: 1: an update's name, as the log names it. 2: how many times it has failed.
-#: src/Health/SiteHealth.php:280
+#: src/Health/SiteHealth.php:331
 #, php-format
 msgid "The skateboard builder's data update %1$s has failed %2$s time"
 msgid_plural "The skateboard builder's data update %1$s has failed %2$s times"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Health/SiteHealth.php:281
+#: src/Health/SiteHealth.php:332
 msgid "Open the logs"
 msgstr ""
 
-#: src/Health/SiteHealth.php:282
+#: src/Health/SiteHealth.php:333
 msgid "An update to the builder's data is tried again each hour until it finishes. Until then, the builder may show what it held before. WooCommerce > Status > Logs has each failure's reason, under creative-skateboard-builder."
 msgstr ""
 
-#: src/Health/SiteHealth.php:285
+#: src/Health/SiteHealth.php:336
 msgid "No background job of the skateboard builder has failed"
 msgstr ""
 
-#: src/Health/SiteHealth.php:285
+#: src/Health/SiteHealth.php:336
 msgid "The builder indexes parts and writes imports in the background. A job that fails is tried again, and shows here if it still fails."
 msgstr ""
 
 #. translators: %s: a number of jobs.
-#: src/Health/SiteHealth.php:288
+#: src/Health/SiteHealth.php:339
 #, php-format
 msgid "%s background job of the skateboard builder has failed"
 msgid_plural "%s background jobs of the skateboard builder have failed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Health/SiteHealth.php:289
+#: src/Health/SiteHealth.php:340
 msgid "A part whose job failed may be indexed with what it held before. The Catalogue check lists what needs fixing, and WooCommerce > Status > Logs has each failure's reason, under creative-skateboard-builder."
 msgstr ""
 
-#: src/Health/SiteHealth.php:290
+#: src/Health/SiteHealth.php:341
 msgid "See the failed jobs"
 msgstr ""
 
-#: src/Health/SiteHealth.php:308
+#: src/Health/SiteHealth.php:359
 msgid "Deleting a site or an account removes the skateboard builder's data"
 msgstr ""
 
-#: src/Health/SiteHealth.php:309
+#: src/Health/SiteHealth.php:360
 msgid "A must-use file names the builder's tables, so deleting a site drops them and deleting an account deletes its saved builds, on every site of the network."
 msgstr ""
 
-#: src/Health/SiteHealth.php:316
+#: src/Health/SiteHealth.php:367
 msgid "Deleting a site or an account may leave the skateboard builder's data behind"
 msgstr ""
 
 #. translators: 1: a file's name; 2: a folder's path.
-#: src/Health/SiteHealth.php:318
+#: src/Health/SiteHealth.php:369
 #, php-format
 msgid "The builder could not write %1$s to %2$s. Without it, a site deleted where the builder is not active for the whole network keeps its tables, and an account deleted from the network keeps its saved builds on such a site. Make the folder writable by the web server, then open any wp-admin page and the builder writes it."
 msgstr ""
 
-#: src/Health/SiteHealth.php:333
+#: src/Health/SiteHealth.php:384
 msgid "The skateboard builder cannot compose pictures on this server"
 msgstr ""
 
-#: src/Health/SiteHealth.php:333
+#: src/Health/SiteHealth.php:384
 msgid "PHP has neither GD nor Imagick able to read PNG and WebP and write WebP and JPEG, so carts and share cards show the deck's photo instead of the built board. The page's own picture is not affected. Your host can turn on GD or Imagick with WebP."
 msgstr ""
 
-#: src/Health/SiteHealth.php:336
+#: src/Health/SiteHealth.php:387
 msgid "The skateboard builder cannot save composed pictures"
 msgstr ""
 
-#: src/Health/SiteHealth.php:336
+#: src/Health/SiteHealth.php:387
 msgid "The uploads folder cannot be written, so carts and share cards show the deck's photo instead of the built board. Your host can make wp-content/uploads writable by the web server."
 msgstr ""
 
-#: src/Health/SiteHealth.php:339
+#: src/Health/SiteHealth.php:390
 msgid "The skateboard builder could not draw a picture"
 msgstr ""
 
-#: src/Health/SiteHealth.php:339
+#: src/Health/SiteHealth.php:390
 msgid "The last composed picture could not be drawn, so its cart and share card show the deck's photo instead of the built board. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder. This clears once a picture is drawn."
 msgstr ""
 
 #. translators: %s: a number of parts.
-#: src/Health/SiteHealth.php:346
+#: src/Health/SiteHealth.php:397
 #, php-format
 msgid "%s part's layer image has no resized copies"
 msgid_plural "%s parts' layer images have no resized copies"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Health/SiteHealth.php:347
+#: src/Health/SiteHealth.php:398
 msgid "The builder draws each part from copies of its layer image in AVIF and WebP at the sizes it shows, made in the background when the part is saved. Without them the page loads the full-size image, which is slower."
 msgstr ""
 
-#: src/Health/SiteHealth.php:353
+#: src/Health/SiteHealth.php:404
 msgid "This server's image editors write neither AVIF nor WebP. Your host can turn on WebP in GD or Imagick, and then \"Read every part again\" on the Catalogue check makes them in the background."
 msgstr ""
 
-#: src/Health/SiteHealth.php:355
+#: src/Health/SiteHealth.php:406
 msgid "Making a copy failed in the last 30 days. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder. Once it is fixed, \"Read every part again\" on the Catalogue check makes the missing copies in the background."
 msgstr ""
 
-#: src/Health/SiteHealth.php:357
+#: src/Health/SiteHealth.php:408
 msgid "\"Read every part again\" on the Catalogue check makes the missing copies in the background, a part at a time."
 msgstr ""
 
-#: src/Health/SiteHealth.php:363
+#: src/Health/SiteHealth.php:414
 msgid "The skateboard builder can compose pictures"
 msgstr ""
 
-#: src/Health/SiteHealth.php:363
+#: src/Health/SiteHealth.php:414
 msgid "Each build added to a cart gets pictures of the built board for the cart and share cards, made in the background. Pictures not shown for 30 days are deleted."
 msgstr ""
 
 #. translators: %s: the names of five parts, as a list.
-#: src/Health/SiteHealth.php:386
+#: src/Health/SiteHealth.php:437
 #, php-format
 msgid "Among them: %s."
 msgstr ""
 
 #. translators: %s: the names of the parts, as a list.
-#: src/Health/SiteHealth.php:389
+#: src/Health/SiteHealth.php:440
 #, php-format
 msgid "The part without them: %s."
 msgid_plural "The parts without them: %s."
@@ -5172,7 +5212,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of parts.
-#: src/Health/SiteHealth.php:408
+#: src/Health/SiteHealth.php:459
 #: templates/admin/check.php:125
 #, php-format
 msgid "%s part the picture draws has no layer image. It is still offered, and the picture shows its labelled photo beside the board until one is chosen on its product page."
@@ -5181,27 +5221,27 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of parts.
-#: src/Health/SiteHealth.php:412
+#: src/Health/SiteHealth.php:463
 #, php-format
 msgid "The skateboard builder's Catalogue check found %s part with no layer image"
 msgid_plural "The skateboard builder's Catalogue check found %s parts with no layer image"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Health/SiteHealth.php:413
+#: src/Health/SiteHealth.php:464
 msgid "Nothing it found keeps a part out of the builder."
 msgstr ""
 
-#: src/Health/SiteHealth.php:416
+#: src/Health/SiteHealth.php:467
 msgid "The skateboard builder's Catalogue check found nothing to fix"
 msgstr ""
 
-#: src/Health/SiteHealth.php:416
+#: src/Health/SiteHealth.php:467
 msgid "The check reads every part and lists sources that disagree and values that cannot be read. It found none."
 msgstr ""
 
 #. translators: %s: a number of findings.
-#: src/Health/SiteHealth.php:419
+#: src/Health/SiteHealth.php:470
 #, php-format
 msgid "The skateboard builder's Catalogue check found %s thing to fix"
 msgid_plural "The skateboard builder's Catalogue check found %s things to fix"
@@ -5209,14 +5249,14 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of parts.
-#: src/Health/SiteHealth.php:421
+#: src/Health/SiteHealth.php:472
 #, php-format
 msgid "What it found is in %s part. Until it is fixed, a part may be left out of the builder or offered by the wrong figure. The check lists each finding with a link to where it is fixed."
 msgid_plural "What it found is in %s parts. Until it is fixed, a part may be left out of the builder or offered by the wrong figure. The check lists each finding with a link to where it is fixed."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Health/SiteHealth.php:441
+#: src/Health/SiteHealth.php:492
 msgid "Open the Catalogue check"
 msgstr ""
 
@@ -5268,15 +5308,15 @@ msgstr ""
 msgid "Could not be read"
 msgstr ""
 
-#: src/Health/SpaceHealth.php:90
+#: src/Health/SpaceHealth.php:85
 msgid "Free space for shoppers' graphics"
 msgstr ""
 
-#: src/Hooks/GraphicHooks.php:64
+#: src/Hooks/GraphicHooks.php:101
 msgid "Shoppers' graphics"
 msgstr ""
 
-#: src/Hooks/GraphicHooks.php:64
+#: src/Hooks/GraphicHooks.php:101
 msgid "Shopper's graphic"
 msgstr ""
 
@@ -5749,19 +5789,27 @@ msgstr ""
 msgid "Part of your graphic is outside the safe area at %s. It may be cut off there."
 msgstr ""
 
-#: src/Words/ArtWords.php:73
+#. translators: An edge of the deck, completing "Part of your graphic is outside the safe area at %s".
+#: src/Words/ArtWords.php:76
+msgctxt "an edge of the deck, after \"outside the safe area at\""
 msgid "the nose"
 msgstr ""
 
-#: src/Words/ArtWords.php:74
+#. translators: An edge of the deck, completing "Part of your graphic is outside the safe area at %s".
+#: src/Words/ArtWords.php:78
+msgctxt "an edge of the deck, after \"outside the safe area at\""
 msgid "the tail"
 msgstr ""
 
-#: src/Words/ArtWords.php:75
+#. translators: An edge of the deck, completing "Part of your graphic is outside the safe area at %s".
+#: src/Words/ArtWords.php:80
+msgctxt "an edge of the deck, after \"outside the safe area at\""
 msgid "the left rail"
 msgstr ""
 
-#: src/Words/ArtWords.php:76
+#. translators: An edge of the deck, completing "Part of your graphic is outside the safe area at %s".
+#: src/Words/ArtWords.php:82
+msgctxt "an edge of the deck, after \"outside the safe area at\""
 msgid "the right rail"
 msgstr ""
 
@@ -5910,17 +5958,63 @@ msgstr ""
 msgid "Close up"
 msgstr ""
 
-#: src/Words/EditorWords.php:33
-msgid "This shop can't save uploaded images, so it can't take your own graphic. Choose another deck, or contact the shop."
+#: src/Words/CountWords.php:37
+msgid "There is room on the site for shoppers' graphics"
+msgstr ""
+
+#: src/Words/CountWords.php:38
+msgid "The site is nearly full of shoppers' graphics"
+msgstr ""
+
+#: src/Words/CountWords.php:39
+msgid "Shoppers' graphics are refused: the site keeps as many as it allows"
+msgstr ""
+
+#. translators: %s: how many days after its upload a graphic no order holds is deleted, such as 7.
+#: src/Words/CountWords.php:59
+#, php-format
+msgid "At the limit, a new upload that replaces none of the shopper's own is refused until the oldest are deleted, %s day after each was uploaded."
+msgid_plural "At the limit, a new upload that replaces none of the shopper's own is refused until the oldest are deleted, %s days after each was uploaded."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: how many days after its upload a graphic no order holds is deleted, such as 7.
+#: src/Words/CountWords.php:67
+#, php-format
+msgid "A new upload that replaces none of the shopper's own is refused until the oldest are deleted, %s day after each was uploaded."
+msgid_plural "A new upload that replaces none of the shopper's own is refused until the oldest are deleted, %s days after each was uploaded."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: how many graphics no order holds the site keeps, such as 12. 2: how many it allows, such as 200.
+#: src/Words/CountWords.php:85
+#, php-format
+msgid "The site keeps %1$s graphic no order holds, of the %2$s it allows."
+msgid_plural "The site keeps %1$s graphics no order holds, of the %2$s it allows."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Words/CountWords.php:97
+msgid "Raise Graphics the site keeps, or lower Days a graphic is kept, in WooCommerce > Settings > Builder, Shoppers' own graphics."
+msgstr ""
+
+#: src/Words/EditorWords.php:36
+msgid "This shop can't save this type of image right now. Try another type of image, or contact the shop."
+msgstr ""
+
+#. translators: %s: the image types the shop takes, such as JPEG and PNG.
+#: src/Words/EditorWords.php:49
+#, php-format
+msgid "This site's image editor saves %s images, so a shopper's own graphic can be taken."
 msgstr ""
 
 #. translators: %s: the image types no editor saves, such as JPEG or PNG.
-#: src/Words/EditorWords.php:46
+#: src/Words/EditorWords.php:64
 #, php-format
 msgid "No image editor on this site can save a %s image, so a shopper who uploads one as their own graphic is refused every time."
 msgstr ""
 
-#: src/Words/EditorWords.php:57
+#: src/Words/EditorWords.php:75
 msgid "Ask your host to turn on PHP's Imagick or GD extension. An image plugin's own editor is used only where it extends WordPress's Imagick or GD editor."
 msgstr ""
 
@@ -6423,26 +6517,26 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a length, such as ⅛″.
-#: src/Words/GraphicWords.php:291
+#: src/Words/GraphicWords.php:283
 #, php-format
 msgid "Dashed line: the bleed, %s past the cut line. Fill to it so no edge is left blank."
 msgstr ""
 
 #. translators: %s: a length, such as ¼″.
-#: src/Words/GraphicWords.php:304
+#: src/Words/GraphicWords.php:296
 #, php-format
 msgid "Dotted line: the safe area, %s inside the cut line. Keep words and faces inside it."
 msgstr ""
 
-#: src/Words/GraphicWords.php:335
+#: src/Words/GraphicWords.php:327
 msgid "This page has been open too long. Reload it and try again."
 msgstr ""
 
-#: src/Words/GraphicWords.php:345
+#: src/Words/GraphicWords.php:337
 msgid "Graphic removed from the deck. You can upload another image."
 msgstr ""
 
-#: src/Words/GraphicWords.php:355
+#: src/Words/GraphicWords.php:347
 msgid "This deck can't take your own graphic now. Choose another deck, then upload your image again."
 msgstr ""
 
@@ -6524,6 +6618,16 @@ msgstr ""
 
 #: src/Words/GuideWords.php:96
 msgid "The one build the shop can make from these answers."
+msgstr ""
+
+#. translators: %s: the day the shop deletes the shopper's graphic, as the shop writes dates, such as 16 December 2026.
+#: src/Words/KeptWords.php:32
+#, php-format
+msgid "Your graphic is kept until %s unless you order this build."
+msgstr ""
+
+#: src/Words/KeptWords.php:41
+msgid "The shop no longer keeps this build's graphic. Open the build to upload it again."
 msgstr ""
 
 #. translators: 1: a slot's label, such as Deck. 2: the part's name.
@@ -6631,6 +6735,10 @@ msgstr ""
 #: src/Words/NameWords.php:130
 msgctxt "a slot label inside a sentence"
 msgid "lowercase"
+msgstr ""
+
+#: src/Words/NoGraphicDeckWords.php:30
+msgid "No deck takes a shopper's own graphic yet. Tick Takes your own graphic in a blank deck's Part specs to offer one."
 msgstr ""
 
 #. translators: %s: an amount of money, such as $12.00. The plus sign says it is added to the total.
@@ -7133,6 +7241,14 @@ msgstr ""
 #: src/Words/TitleWords.php:33
 #, php-format
 msgid "Error: %s"
+msgstr ""
+
+#: src/Words/UploadWords.php:29
+msgid "Upload your graphic"
+msgstr ""
+
+#: src/Words/UploadWords.php:38
+msgid "This deck takes your own graphic: upload it under the list of decks."
 msgstr ""
 
 #: templates/account/compare.php:18
@@ -7726,107 +7842,111 @@ msgstr ""
 msgid "Steps"
 msgstr ""
 
-#: templates/builder/builder.php:24
+#: templates/builder/builder.php:25
 msgid "Skip to the step"
 msgstr ""
 
-#: templates/builder/builder.php:41
+#: templates/builder/builder.php:42
 msgid "Back to the shop"
 msgstr ""
 
-#: templates/builder/graphic.php:41
-msgid "Your image"
-msgstr ""
-
-#: templates/builder/graphic.php:42
-msgid "Use another image"
+#: templates/builder/graphic.php:29
+msgid "This shop can't take your own graphic right now, so your deck comes with its own graphic."
 msgstr ""
 
 #: templates/builder/graphic.php:44
-msgid "Upload only an image you own or have permission to print. The shop can refuse any graphic."
+msgid "Your image"
+msgstr ""
+
+#: templates/builder/graphic.php:44
+msgid "Use another image"
 msgstr ""
 
 #: templates/builder/graphic.php:46
+msgid "Upload only an image you own or have permission to print. The shop can refuse any graphic."
+msgstr ""
+
+#: templates/builder/graphic.php:49
 msgid "Upload"
 msgstr ""
 
-#: templates/builder/graphic.php:55
+#: templates/builder/graphic.php:58
 msgid "Your graphic on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes"
 msgstr ""
 
-#: templates/builder/graphic.php:75
+#: templates/builder/graphic.php:78
 msgid "Place your graphic. Arrow keys move it, plus and minus scale it, and [ and ] turn it 1°."
 msgstr ""
 
-#: templates/builder/graphic.php:75
+#: templates/builder/graphic.php:78
 msgid "Place your graphic. Drag it to move it, pinch it to scale it, and turn it with the buttons."
 msgstr ""
 
-#: templates/builder/graphic.php:77
+#: templates/builder/graphic.php:80
 msgid "Move graphic up"
 msgstr ""
 
-#: templates/builder/graphic.php:78
+#: templates/builder/graphic.php:81
 msgid "Move graphic down"
 msgstr ""
 
-#: templates/builder/graphic.php:79
+#: templates/builder/graphic.php:82
 msgid "Move graphic left"
 msgstr ""
 
-#: templates/builder/graphic.php:80
+#: templates/builder/graphic.php:83
 msgid "Move graphic right"
 msgstr ""
 
-#: templates/builder/graphic.php:83
+#: templates/builder/graphic.php:86
 msgid "Larger"
 msgstr ""
 
-#: templates/builder/graphic.php:84
+#: templates/builder/graphic.php:87
 msgid "Smaller"
 msgstr ""
 
-#: templates/builder/graphic.php:85
+#: templates/builder/graphic.php:88
 msgid "Turn left 90°"
 msgstr ""
 
-#: templates/builder/graphic.php:86
+#: templates/builder/graphic.php:89
 msgid "Turn right 90°"
 msgstr ""
 
-#: templates/builder/graphic.php:87
+#: templates/builder/graphic.php:90
 msgid "Turn left 1°"
 msgstr ""
 
-#: templates/builder/graphic.php:88
+#: templates/builder/graphic.php:91
 msgid "Turn right 1°"
 msgstr ""
 
-#: templates/builder/graphic.php:91
+#: templates/builder/graphic.php:94
 msgid "Fit to deck"
 msgstr ""
 
-#: templates/builder/graphic.php:92
+#: templates/builder/graphic.php:95
 msgid "Fill to edges"
 msgstr ""
 
-#: templates/builder/graphic.php:93
+#: templates/builder/graphic.php:96
 msgid "Reset"
 msgstr ""
 
-#: templates/builder/graphic.php:99
+#: templates/builder/graphic.php:102
 msgid "Solid line: the cut line, where the deck is cut"
 msgstr ""
 
-#: templates/builder/graphic.php:102
+#: templates/builder/graphic.php:105
 msgid "Rings: the truck holes"
 msgstr ""
 
-#: templates/builder/graphic.php:109
+#: templates/builder/graphic.php:112
 msgid "Remove graphic"
 msgstr ""
 
-#: templates/builder/graphic.php:111
+#: templates/builder/graphic.php:114
 msgid "You check the proof and confirm it at the review, before you add the build to your cart."
 msgstr ""
 

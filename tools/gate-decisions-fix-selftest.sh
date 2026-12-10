@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# The self-test of `php tools/gate-decisions.php --fix` (#314, D-2789): docs/DECISIONS.md put back in step by moving
+# entries and index lines and writing the missing index lines, nothing else changed. Every file it works on is a copy in
+# a temporary folder: gate 44's snippets, and the decisions of the milestone's branch as git holds them
+# ($CBUILD_DECISIONS_REF, origin/m20-graphic-orders; HEAD's where that ref is gone).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+root="$PWD"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+fail=0
+check() {
+	if eval "$2"; then echo "ok: $1"; else echo "FAILED: $1"; fail=1; fi
+}
+fix() { php "$root/tools/gate-decisions.php" --fix "$1" > "$work/out" 2>&1; }
+in_step() { [ -z "$(php "$root/tools/gate-decisions.php" "$1" || true)" ]; }
+# shellcheck disable=SC2329,SC2317 # run through check's eval
+same_lines() { # <before> <after> <added>: the after's non-blank lines are the before's and the added, as multisets
+	diff <(grep -v '^$' "$1" | LC_ALL=C sort) <(grep -v '^$' "$2" | grep -vxFf "$3" | LC_ALL=C sort) > /dev/null \
+		&& [ "$(grep -v '^$' "$2" | grep -cxFf "$3" || true)" = "$(grep -c . "$3" || true)" ]
+}
+# shellcheck disable=SC2329,SC2317 # run through check's eval
+added() { # <before> <after>: the lines the after has and the before hasn't
+	LC_ALL=C comm -13 <(grep -v '^$' "$1" | LC_ALL=C sort) <(grep -v '^$' "$2" | LC_ALL=C sort) > "$work/added"
+}
+
+fixtures=tests/Fixtures/gates
+for name in 44-a-heading-out-of-order 44-a-heading-with-no-index-line 44-an-index-line-out-of-order; do
+	cp "$fixtures/$name.decisions.md.fixture" "$work/$name.md"
+	cp "$work/$name.md" "$work/$name.before"
+	check "$name: fixed" "fix '$work/$name.md'"
+	check "$name: the result passes the gate" "in_step '$work/$name.md'"
+	added "$work/$name.before" "$work/$name.md"
+	check "$name: no line changed, only moved or added" "same_lines '$work/$name.before' '$work/$name.md' '$work/added'"
+	cp "$work/$name.md" "$work/$name.once"
+	check "$name: a second run changes nothing" "fix '$work/$name.md' && cmp -s '$work/$name.once' '$work/$name.md'"
+done
+check "the missing index line is written as the others are, in its neighbour's area" \
+	"[ \"\$(grep -A1 -xF -- '- [D-1 · Decision 1 · 2026-12-09](#d-1--decision-1--2026-12-09)' '$work/44-a-heading-with-no-index-line.md' | sed -n 2p)\" = '- [D-2 · Decision 2 · 2026-12-09](#d-2--decision-2--2026-12-09)' ]"
+check "the headings come in number order, each with its body" \
+	"[ \"\$(grep -A2 '^### D-' '$work/44-a-heading-out-of-order.md' | grep -v '^--$' | tr '\n' '|')\" = '### D-1 · Decision 1 · 2026-12-09||Why 1.|### D-2 · Decision 2 · 2026-12-09||Why 2.|### D-3 · Decision 3 · 2026-12-09||Why 3.|' ]"
+for name in 44-a-heading-twice 44-an-index-line-twice 44-an-index-line-with-no-heading; do
+	cp "$fixtures/$name.decisions.md.fixture" "$work/$name.md"
+	check "$name: refused for a person, the file untouched" \
+		"! fix '$work/$name.md' && grep -q 'a person' '$work/out' && cmp -s '$fixtures/$name.decisions.md.fixture' '$work/$name.md'"
+done
+cp "$fixtures/0-clean-decisions-in-step.decisions.md.fixture" "$work/clean.md"
+check "a file in step is left as it is" "fix '$work/clean.md' && cmp -s '$fixtures/0-clean-decisions-in-step.decisions.md.fixture' '$work/clean.md'"
+
+ref="${CBUILD_DECISIONS_REF:-origin/m20-graphic-orders}"
+git show "${ref}:docs/DECISIONS.md" > "$work/real.md" 2> /dev/null || git show HEAD:docs/DECISIONS.md > "$work/real.md"
+cp "$work/real.md" "$work/real.before"
+check "the milestone's decisions: fixed" "fix '$work/real.md'"
+cat "$work/out"
+check "the milestone's decisions: the result passes the gate" "in_step '$work/real.md'"
+added "$work/real.before" "$work/real.md"
+check "the milestone's decisions: no line changed, only moved, and what is added is index lines" \
+	"same_lines '$work/real.before' '$work/real.md' '$work/added' && ! grep -qv '^- \[D-' '$work/added'"
+cp "$work/real.md" "$work/real.once"
+check "the milestone's decisions: a second run changes nothing" "fix '$work/real.md' && cmp -s '$work/real.once' '$work/real.md'"
+
+if [ "$fail" -ne 0 ]; then
+	echo "Decisions fix self-test: FAILED"
+	exit 1
+fi
+echo "Decisions fix self-test: every case holds."

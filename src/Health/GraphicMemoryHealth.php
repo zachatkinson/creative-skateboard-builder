@@ -13,6 +13,7 @@ use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use CreativeBranding\SkateboardBuilder\Port\GraphicsUsed;
 use CreativeBranding\SkateboardBuilder\Service\Health;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 
@@ -45,6 +46,27 @@ final class GraphicMemoryHealth implements Hookable {
 	public function __construct( private Closure $terms ) {}
 
 	/**
+	 * Whether the shop offers a shopper's graphic, asked when Site Health runs (D-2770).
+	 *
+	 * @var (Closure(): GraphicsUsed)|null
+	 */
+	private ?Closure $used = null;
+
+	/**
+	 * A copy that leaves the test out while no deck takes a shopper's graphic and none is stored, from 1.10.0 (D-2770).
+	 * Called only from the container's additions (D-208).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param Closure(): GraphicsUsed $used Whether the shop offers one, built when Site Health runs.
+	 */
+	public function withUsed( Closure $used ): self {
+		$copy       = clone $this;
+		$copy->used = $used;
+		return $copy;
+	}
+
+	/**
 	 * Add the hooks.
 	 *
 	 * @since 1.9.0
@@ -62,16 +84,10 @@ final class GraphicMemoryHealth implements Hookable {
 	 * @return mixed
 	 */
 	public function tests( mixed $tests ): mixed {
-		if ( ! is_array( $tests ) || null === ( $this->terms )()->limits()->memory ) {
+		if ( ! is_array( $tests ) || ( null !== $this->used && ! ( $this->used )()->inUse() ) || null === ( $this->terms )()->limits()->memory ) {
 			return $tests;
 		}
-		$direct                      = is_array( $tests['direct'] ?? null ) ? $tests['direct'] : array();
-		$direct[ self::TEST_MEMORY ] = array(
-			'label' => __( 'The skateboard builder\'s graphics and PHP\'s memory', 'creative-skateboard-builder' ),
-			'test'  => array( $this, 'memory' ),
-		);
-		$tests['direct']             = $direct;
-		return $tests;
+		return DirectTests::add( $tests, self::TEST_MEMORY, __( 'The skateboard builder\'s graphics and PHP\'s memory', 'creative-skateboard-builder' ), array( $this, 'memory' ) );
 	}
 
 	/**

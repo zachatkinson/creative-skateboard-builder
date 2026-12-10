@@ -27,11 +27,17 @@ use function substr;
 final class GraphicToken {
 
 	/**
+	 * A token's length, in hexadecimal digits: this class's own, since a release reaches no new constant on a class the
+	 * previous one shipped (D-1351, D-1612), so `GraphicStem::DIGITS` writes it out.
+	 */
+	private const int LENGTH = 32;
+
+	/**
 	 * A token, as the route's pattern matches it.
 	 *
 	 * @since 1.9.0
 	 */
-	public const string ROUTE = '[0-9a-f]{32}';
+	public const string ROUTE = '[0-9a-f]{' . self::LENGTH . '}';
 
 	/**
 	 * A token from random bytes.
@@ -77,7 +83,7 @@ final class GraphicToken {
 	 * @param string $name The file's name.
 	 */
 	public static function ofFile( string $name ): ?string {
-		$token = substr( $name, 0, 32 );
+		$token = substr( $name, 0, self::LENGTH );
 		// A line's print file is its graphic's too (A4's audit, A-2, D-2685).
 		return self::is( $token ) && in_array( $name, self::files( $token ), true ) ? $token : PrintFile::of( $name );
 	}

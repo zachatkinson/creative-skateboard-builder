@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service\Graphic;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicStem;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\EditorRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicHeader;
@@ -17,6 +18,8 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
+use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
+use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
 use CreativeBranding\SkateboardBuilder\Port\GraphicPage;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
@@ -28,7 +31,10 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySavedBuilds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryTally;
+use DateTimeImmutable;
+use DateTimeZone;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -83,6 +89,22 @@ final class GraphicUploadsTest extends TestCase {
 		self::assertSame( 0, $graphic->order );
 		self::assertSame( array( array( '/tmp/php123', '/private/' . $graphic->token . '.png', GraphicType::Png, array( 'image/webp' => '/private/' . $graphic->token . '-view.webp', 'image/png' => '/private/' . $graphic->token . '-view.png' ) ) ), $this->graphics->encoded );
 		self::assertSame( $graphic, $this->graphics->find( $graphic->token ) );
+	}
+
+	// The lane audit of A4's fixes, minor 6 (D-2719): a file stored under a key another request then overwrote gives its
+	// record the stem it was stored under, so the file is still found by it.
+	public function test_a_graphic_stored_under_a_key_since_overwritten_keeps_that_stem_on_its_record(): void {
+		$this->graphics->storedUnder = GraphicStem::of( str_repeat( 'd4', 16 ), str_repeat( 'b2', 32 ) );
+		$graphic                     = $this->upload( '/tmp/php9', 10 );
+		self::assertSame( array( $graphic->token => $this->graphics->storedUnder ), $this->graphics->kept );
+	}
+
+	// D-2726: the new token is said to be new before its files are stored, so no record is looked up for them.
+	public function test_a_new_graphics_token_is_said_to_be_new_before_its_files_are_stored(): void {
+		$graphic = $this->upload( '/tmp/php8', 10 );
+		self::assertSame( array( $graphic->token ), $this->graphics->fresh );
+		self::assertCount( 1, $this->graphics->encoded );
+		self::assertSame( '/private/' . $graphic->token . '.png', $this->graphics->encoded[0][1] );
 	}
 
 	public function test_a_jpeg_is_kept_as_a_jpeg(): void {
@@ -213,6 +235,61 @@ final class GraphicUploadsTest extends TestCase {
 		self::assertArrayNotHasKey( $kept[1]->fileName(), $this->graphics->files, 'with its file' );
 		self::assertNotNull( $this->graphics->find( $kept[0]->token ), 'the one an order holds stays' );
 		self::assertNotNull( $this->graphics->find( $sixth->token ) );
+	}
+
+	// The lane audit's should-fix 10 (D-2745): a graphic a build the shopper saved holds is never the one replaced;
+	// the oldest no order or saved build holds is.
+	public function test_a_graphic_a_saved_build_holds_is_never_the_one_replaced(): void {
+		$saved                  = new InMemorySavedBuilds();
+		$plain                  = $this->uploads;
+		$this->uploads          = $this->uploads->withSaved( $saved );
+		self::assertNotSame( $plain, $this->uploads, 'a copy' );
+		$this->graphics->asking = GraphicOwner::signedIn( 5 );
+		$kept                   = array();
+		for ( $i = 0; $i < 5; ++$i ) {
+			$kept[] = $this->upload( '/tmp/a', 10 );
+			$this->clock->advance( 60 );
+		}
+		$saved->put( self::saving( $kept[0]->token ) );
+		$sixth = $this->upload( '/tmp/a', 10 );
+		self::assertNotNull( $this->graphics->find( $kept[0]->token ), 'the one a saved build holds stays' );
+		self::assertNull( $this->graphics->find( $kept[1]->token ), 'the oldest nothing holds is gone' );
+		self::assertNotNull( $this->graphics->find( $sixth->token ) );
+		self::assertCount( 5, $this->graphics->records );
+	}
+
+	public function test_a_shopper_whose_every_graphic_a_saved_build_or_an_order_holds_is_refused_at_the_limit(): void {
+		$saved                    = new InMemorySavedBuilds();
+		$this->uploads            = $this->uploads->withSaved( $saved );
+		$this->graphics->asking   = GraphicOwner::signedIn( 5 );
+		$this->graphics->settings = array( 'graphic_count' => 2 );
+		$first                    = $this->upload( '/tmp/a', 10 );
+		$second                   = $this->upload( '/tmp/a', 10 );
+		$saved->put( self::saving( $first->token ) );
+		$this->graphics->records[ $second->token ] = self::ordered( $second );
+		$this->refused( UploadRefusal::Full, 10 );
+		self::assertCount( 2, $this->graphics->records, 'nothing is deleted' );
+		self::assertCount( 2, $this->graphics->encoded, 'nothing more is decoded' );
+	}
+
+	// The lane audit's should-fix 7 (D-2745): a sign-in carries a guest's graphics whatever the count, deleting none;
+	// the next upload frees enough of the oldest free ones to bring the shopper back under it.
+	public function test_an_upload_past_the_count_a_sign_in_carried_frees_enough_to_be_back_under_it(): void {
+		$kept = array();
+		for ( $i = 0; $i < 7; ++$i ) {
+			$kept[] = $this->upload( '/tmp/a', 10 );
+			$this->clock->advance( 60 );
+			$this->graphics->settings = array( 'graphic_count' => 20 );
+		}
+		$this->graphics->settings = array( 'graphic_count' => 5 );
+		$eighth                   = $this->upload( '/tmp/a', 10 );
+		self::assertCount( 5, $this->graphics->records );
+		foreach ( array( 0, 1, 2 ) as $gone ) {
+			self::assertNull( $this->graphics->find( $kept[ $gone ]->token ), (string) $gone );
+			self::assertArrayNotHasKey( $kept[ $gone ]->fileName(), $this->graphics->files, 'with its file' );
+		}
+		self::assertNotNull( $this->graphics->find( $kept[3]->token ) );
+		self::assertNotNull( $this->graphics->find( $eighth->token ) );
 	}
 
 	public function test_a_full_session_keeps_what_it_has_when_the_new_one_fails(): void {
@@ -373,6 +450,7 @@ final class GraphicUploadsTest extends TestCase {
 			self::assertSame( UploadRefusal::SiteFull, $refused->reason );
 		}
 		self::assertSame( 10, $this->graphics->unordered(), 'the other request\'s is kept, and this one is not' );
+		self::assertSame( array( array( 'level' => Logger::ERROR, 'message' => 'A shopper\'s graphic was refused: the site keeps as many graphics no order holds as Graphics the site keeps allows.', 'context' => array( 'held' => 11, 'limit' => 10 ) ) ), $this->logger->lines, 'said where the count passes it as the upload is counted again (#297, D-2732)' );
 		self::assertSame( array(), $this->graphics->files, 'with its files' );
 	}
 
@@ -439,7 +517,19 @@ final class GraphicUploadsTest extends TestCase {
 		// A deactivation cancelled the job.
 		$this->queue->recurring = array();
 		$this->queue->pending   = array();
+		$this->logger->lines = array();
 		$this->refused( UploadRefusal::SiteFull, 10, self::KIT, 'who10' );
+		// Cowork's 1.9.0 review, #297 (D-2732): the shop is told, once an hour, with the count and the limit.
+		$full = array(
+			'level'   => Logger::ERROR,
+			'message' => 'A shopper\'s graphic was refused: the site keeps as many graphics no order holds as Graphics the site keeps allows.',
+			'context' => array(
+				'held'  => 10,
+				'limit' => 10,
+			),
+		);
+		self::assertSame( array( $full ), $this->logger->lines );
+		self::assertTrue( $this->logger->keys['graphic_site_full'] ?? false, 'once an hour' );
 		self::assertSame( array( GraphicJobs::PURGE => array( $this->clock->timestamp() + 86400, 86400 ) ), $this->queue->recurring, 'the job that empties it, which a deactivation may have cancelled (UPD-1, D-2274)' );
 		self::assertCount( 11, $this->graphics->records );
 		self::assertCount( 10, $this->graphics->encoded, 'nothing more is decoded' );
@@ -447,6 +537,11 @@ final class GraphicUploadsTest extends TestCase {
 		$again                  = $this->upload( '/tmp/a', 10, 'who11' );
 		self::assertNull( $this->graphics->find( $tenth->token ), 'one that replaces the shopper\'s own still comes' );
 		self::assertNotNull( $this->graphics->find( $again->token ) );
+	}
+
+	private static function saving( string $token ): SavedBuild {
+		$at = new DateTimeImmutable( '2026-12-06', new DateTimeZone( 'UTC' ) );
+		return new SavedBuild( '1b6a9c3e-0f5d-4c1e-9a2b-3c4d5e6f7a8b', 5, self::KIT, array(), false, 'Mine', $at, $at, null, new SavedArt( $token, '0,0,215900,0' ) );
 	}
 
 	private static function ordered( Graphic $graphic ): Graphic {

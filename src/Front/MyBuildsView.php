@@ -23,8 +23,8 @@ use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuildCheck;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\State;
+use CreativeBranding\SkateboardBuilder\Support\ShopDate;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
-use WC_DateTime;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -143,6 +143,27 @@ final class MyBuildsView {
 	}
 
 	/**
+	 * Until when a build's graphic is kept, from 1.10.0, or none (#299).
+	 *
+	 * @var SavedGraphicLine|null
+	 */
+	private ?SavedGraphicLine $kept = null;
+
+	/**
+	 * A copy that says beside a build until when its graphic is kept, or that it is gone (#299, D-2738). Called only
+	 * from the container's additions.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param SavedGraphicLine $kept What a saved build says of its graphic.
+	 */
+	public function withKept( SavedGraphicLine $kept ): self {
+		$copy       = clone $this;
+		$copy->kept = $kept;
+		return $copy;
+	}
+
+	/**
 	 * The customer's builds, the last saved first, as the template prints them.
 	 *
 	 * @since 0.8.0
@@ -189,15 +210,12 @@ final class MyBuildsView {
 	}
 
 	/**
-	 * When a build was last saved, as the shop writes dates, in its own time zone: WooCommerce's formatting, as its
-	 * Orders list in My account writes an order's date.
+	 * When a build was last saved, as the shop writes dates, in its own time zone (D-2744).
 	 *
 	 * @param SavedBuild $build The build.
 	 */
 	private static function when( SavedBuild $build ): string {
-		$date = new WC_DateTime( '@' . $build->updated->getTimestamp() );
-		$date->setTimezone( wp_timezone() );
-		return wc_format_datetime( $date );
+		return ShopDate::of( $build->updated );
 	}
 
 	/**
@@ -265,8 +283,9 @@ final class MyBuildsView {
 			'ready'   => $ready,
 			'saved'   => $saved,
 			'open'    => $this->open( $build ),
-			// The shopper's own graphic, kept with the build and put back as it opens (D-2150, D-2268).
-			'graphic' => null === $build->art ? '' : GraphicWords::saved(),
+			// The shopper's own graphic, kept with the build and put back as it opens (D-2150, D-2268): from 1.10.0
+			// until when, or that it is gone (#299, D-2738).
+			'graphic' => null === $build->art ? '' : ( $this->kept?->row( $build->art ) ?? GraphicWords::saved() ),
 		);
 	}
 

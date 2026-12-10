@@ -7,7 +7,7 @@
  * upgrade.sh runs. `placed` places a build through the old release's own cart, from 0.5.0 (S14-8).
  * `bolts` gives a 3D kit's hardware a photo of brass bolts and asks for its state, from 1.8.0, and `bolts-read` asks
  * again after the update (#259); `wheel` and `wheel-read` do the same with a 3D kit's wheels and a pale wheel's photo,
- * from 1.5.0 (#266). `read <order> [<user>] [<layer image>] [<placed order>]` reads all of it back with this release after the update. Run with wp eval-file; never shipped (milestone 9: upgrades from every 0.x release).
+ * from 1.5.0 (#266); `graphic` and `graphic-read` a graphic 1.9.0 recorded, from 1.9.0 (D-2700). `read <order> [<user>] [<layer image>] [<placed order>]` reads all of it back with this release after the update. Run with wp eval-file; never shipped (milestone 9: upgrades from every 0.x release).
  *
  * @package CreativeBranding\SkateboardBuilder\Tests
  */
@@ -298,6 +298,62 @@ if ( 'bolts' === ( $cbuild_args[0] ?? '' ) || 'bolts-read' === ( $cbuild_args[0]
 // samples it (tests/Fixtures/photos/), which 1.8.0 refused. Its state is asked for, so the old release keeps its
 // refusal, and `wheel-read` asks again after the update. It prints `wheel:<kit> <wheels> <face>`, the face's box and
 // tread or `none`, or `wheel:none` before 1.5.0, which read no wheel's face. `clean` gives the wheels their photo back.
+// From 1.9.0, a shopper's graphic the old release recorded, its file named by its token (A4's audit, Routes F7,
+// D-2700): `graphic` records one through the old release's own store and folder; `graphic-read <token>` reads it after
+// the update, finds and serves the file by its token's name, with no file under the new name, then puts its upload
+// eight days back and runs the day's retention, which deletes it with its file (Zach, 9 Dec: no file is renamed).
+if ( 'graphic' === ( $cbuild_args[0] ?? '' ) || 'graphic-read' === ( $cbuild_args[0] ?? '' ) ) {
+	$container = CreativeBranding\SkateboardBuilder\Plugin::container();
+	if ( ! interface_exists( CreativeBranding\SkateboardBuilder\Port\GraphicStore::class ) ) {
+		echo "graphic:none\n";
+		return;
+	}
+	$store  = $container->get( CreativeBranding\SkateboardBuilder\Port\GraphicStore::class );
+	$files  = $container->get( CreativeBranding\SkateboardBuilder\Port\GraphicFiles::class );
+	$folder = wp_get_upload_dir()['basedir'] . '/creative-skateboard-builder/graphics/';
+	$plain  = dirname( __DIR__, 2 ) . '/tests/Fixtures/graphics/plain.png';
+	if ( 'graphic' === $cbuild_args[0] ) {
+		$token   = bin2hex( random_bytes( 16 ) );
+		$admin   = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
+		$graphic = new CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic( $token, 'user:' . (int) ( $admin[0] ?? 1 ), CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType::Png, 40, 30, (int) filesize( $plain ), new DateTimeImmutable( 'now', new DateTimeZone( 'UTC' ) ), 0 );
+		copy( $plain, (string) $files->path( $graphic->fileName() ) );
+		$store->add( $graphic );
+		echo is_file( $folder . $token . '.png' ) ? 'graphic:' . $token . "\n" : "graphic:not written by its token\n";
+		return;
+	}
+	$token   = (string) ( $cbuild_args[1] ?? '' );
+	$graphic = $store->find( $token );
+	if ( null === $graphic ) {
+		echo "graphic-read:no record\n";
+		return;
+	}
+	$said = array();
+	$said[] = $files->found( $graphic->fileName() ) === $folder . $token . '.png' ? 'found by its token' : 'not found by its token';
+	$key    = CreativeBranding\SkateboardBuilder\Support\GraphicNameKey::current();
+	$stem   = null === $key ? null : CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicStem::of( $token, $key );
+	$said[] = null !== $stem && ! is_file( $folder . $stem . '.png' ) ? 'no new name' : 'renamed, or no key';
+	wp_set_current_user( (int) ( get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) )[0] ?? 0 ) );
+	$own    = $container->get( CreativeBranding\SkateboardBuilder\Service\OwnGraphics::class );
+	$served = $own->served( $token );
+	$level  = ob_get_level();
+	ob_start();
+	// Sent by the folder as the route sends it, but past this buffer alone: the container's folder closes every buffer, as
+	// it does on a request (PERF-9, D-2301), which would write the file past WP-CLI's and ahead of this line (A4's F7).
+	$sent  = null !== $served && in_array( $served['file'], $served['graphic']->files(), true ) && ( new CreativeBranding\SkateboardBuilder\Adapter\GraphicFolder( ob_get_level() ) )->send( $served['file'] );
+	$bytes = '';
+	while ( ob_get_level() > $level ) {
+		$bytes = (string) ob_get_clean() . $bytes;
+	}
+	$said[] = $sent && file_get_contents( $plain ) === $bytes ? 'served' : 'not served';
+	$posts  = get_posts( array( 'post_type' => 'cbuild_graphic', 'post_status' => 'private', 'name' => $token, 'fields' => 'ids' ) );
+	$gmt    = gmdate( 'Y-m-d H:i:s', time() - 8 * DAY_IN_SECONDS );
+	wp_update_post( array( 'ID' => (int) ( $posts[0] ?? 0 ), 'post_date_gmt' => $gmt, 'post_date' => get_date_from_gmt( $gmt ) ) );
+	$container->get( CreativeBranding\SkateboardBuilder\Service\GraphicPurge::class )->run( 0 );
+	$said[] = null === $store->find( $token ) && ! is_file( $folder . $token . '.png' ) ? 'expired' : 'not expired';
+	echo 'graphic-read:' . implode( ', ', $said ) . "\n";
+	return;
+}
+
 if ( 'wheel' === ( $cbuild_args[0] ?? '' ) || 'wheel-read' === ( $cbuild_args[0] ?? '' ) ) {
 	$face = static function ( int $kit, array $picks ): string {
 		$request = new WP_REST_Request( 'GET', '/cbuild/v1/kits/' . $kit . '/state' );

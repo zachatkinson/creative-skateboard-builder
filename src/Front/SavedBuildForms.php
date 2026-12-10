@@ -32,10 +32,12 @@ final class SavedBuildForms {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param Closure(): SavedBuilds $saved The customer's builds.
-	 * @param UndoStore|null         $undo  Where a build just deleted is kept for Undo; none, and Undo is not offered.
+	 * @param Closure(): SavedBuilds              $saved The customer's builds.
+	 * @param UndoStore|null                      $undo  Where a build just deleted is kept for Undo; none, and Undo is not offered.
+	 * @param (Closure(int, string): string)|null $kept @since 1.10.0. What saving a build says of its graphic, by the
+	 *                                                  customer and the build's UUID, or none (#299, D-2738).
 	 */
-	public function __construct( private Closure $saved, private ?UndoStore $undo ) {}
+	public function __construct( private Closure $saved, private ?UndoStore $undo, private ?Closure $kept = null ) {}
 
 	/**
 	 * Do what a form asked, add its notice, and say where to go: My builds. Null where no form of the plugin's was sent
@@ -59,7 +61,8 @@ final class SavedBuildForms {
 			$this->undo,
 			static function ( string $words, string $type ): void {
 				wc_add_notice( $words, $type );
-			}
+			},
+			$this->kept
 		);
 		$acts->act( $sent, $user, $uuid, self::posted( SavedBuildHooks::NAME ), self::kit(), self::build() );
 		return SavedBuildHooks::url();

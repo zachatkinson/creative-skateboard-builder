@@ -157,8 +157,9 @@
 			"Adapter/GraphicFolder.php",
 			"Adapter/GraphicImagickEditor.php",
 			// The shipped sRGB profile's file, through WordPress's filesystem: SrgbProfileTest (integration) holds its bytes
-			// to upstream's (D-2237).
+			// to upstream's (D-2237); SrgbFile reads it, at the path a constructor gives (D-2735), and the same test holds it.
 			"Support/SrgbProfile.php",
+			"Support/SrgbFile.php",
 			"Adapter/OptionGraphicTerms.php",
 			"Adapter/PostGraphics.php",
 			"Adapter/WooGraphicOrders.php",
@@ -203,6 +204,15 @@
 			"Adapter/PostGraphicHolds.php",
 			"Adapter/WooGraphicReviews.php",
 			"Adapter/WpPrintImages.php",
+			// Cowork's 1.9.0 review (D-2737, D-2739, D-2770): WooCommerce's cart, its session's graphic token, and the
+			// graphics' posts and decks through WP_Query and wc_get_products(). PlacementRouteTest, GraphicSignInTest,
+			// GraphicsUsedTest and SettingsPageTest prove them in wp-env; what they decide is Service\RemovedGraphics' and
+			// SignInGraphics', which ArtPlacingTest and SignInGraphicsTest mutate (D-2741).
+			"Adapter/WooGraphicsCarted.php",
+			"Adapter/WooGraphicsUsed.php",
+			"Adapter/PostGraphicHandover.php",
+			"Adapter/WooGraphicSessions.php",
+			"Adapter/SessionGraphicToken.php",
 			"Adapter/GdPrintSheet.php",
 			"Adapter/ImagickPrintSheet.php",
 			"Adapter/WpImageMemory.php",
@@ -381,6 +391,15 @@
 			"Support/KitType.php",
 			"Support/LocalDisk.php",
 			"Support/NotOffered.php",
+			// The graphics' name key in WordPress's options, made and read back past the object cache (1.10.0, D-2704), and its
+			// migration's run of it: GraphicNamesTest proves both in wp-env; the stem it keys is Domain\Graphic\GraphicStem's,
+			// mutated (the lane audit of A4's fixes, D-2725).
+			"Support/GraphicNameKey.php",
+			"Install/Migrations/GraphicNameKeyMigration.php",
+			// "Use this site's key": a capability, a nonce, wp_die() and a redirect through admin-post.php, as
+			// GraphicReviewActions (D-2715, D-2725). GraphicNamesTest runs every line; what it decides is
+			// Service\NameKeyHolds', mutated.
+			"Health/NameKeyAction.php",
 			"Support/OptionCache.php",
 			"Support/PartRank.php",
 			"Support/PartSettings.php",

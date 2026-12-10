@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Health;
 
+use CreativeBranding\SkateboardBuilder\Port\GraphicsUsed;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Admin\CheckScreen;
 use CreativeBranding\SkateboardBuilder\Admin\ImportScreen;
@@ -126,6 +127,57 @@ final class SiteHealth implements Hookable {
 	}
 
 	/**
+	 * The test of the key shoppers' graphics are named by, built only when Site Health asks for its tests (D-2705).
+	 *
+	 * @var (Closure(): NameKeyHealth)|null
+	 */
+	private ?Closure $nameKey = null;
+
+	/**
+	 * Its "Use this site's key", built only when the form is posted (D-2715).
+	 *
+	 * @var (Closure(): NameKeyAction)|null
+	 */
+	private ?Closure $nameKeyAction = null;
+
+	/**
+	 * A copy that adds the test of the key shoppers' graphics are named by, from 1.10.0 (A4's lane audit, F2 and F3,
+	 * D-2705). Called only from the container's additions (D-208).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param Closure(): NameKeyHealth $nameKey Builds the test, when Site Health runs.
+	 * @param Closure(): NameKeyAction $action  Builds its "Use this site's key", when the form is posted (D-2715).
+	 */
+	public function withNameKey( Closure $nameKey, Closure $action ): self {
+		$copy                = clone $this;
+		$copy->nameKey       = $nameKey;
+		$copy->nameKeyAction = $action;
+		return $copy;
+	}
+
+	/**
+	 * Whether the shop offers a shopper's graphic, asked when Site Health runs (D-2770).
+	 *
+	 * @var (Closure(): GraphicsUsed)|null
+	 */
+	private ?Closure $used = null;
+
+	/**
+	 * A copy that leaves out the free space's and the graphics' tests while no deck takes a shopper's graphic and none
+	 * is stored, from 1.10.0 (D-2770). Called only from the container's additions (D-208).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param Closure(): GraphicsUsed $used Whether the shop offers one, built when Site Health runs.
+	 */
+	public function withUsed( Closure $used ): self {
+		$copy       = clone $this;
+		$copy->used = $used;
+		return $copy;
+	}
+
+	/**
 	 * Attach hooks.
 	 *
 	 * @since 0.3.0
@@ -134,15 +186,25 @@ final class SiteHealth implements Hookable {
 		add_filter( 'site_status_tests', array( $this, 'tests' ) );
 		add_filter( 'debug_information', array( $this, 'info' ) );
 		add_action( 'rest_api_init', array( $this, 'routes' ) );
+		$used  = $this->used;
+		$on    = static fn(): bool => null === $used || $used()->inUse();
 		$space = $this->space;
 		if ( null !== $space ) {
-			add_filter( 'site_status_tests', static fn( mixed $tests ): mixed => $space()->tests( $tests ) );
+			add_filter( 'site_status_tests', static fn( mixed $tests ): mixed => $on() ? $space()->tests( $tests ) : $tests );
 			// After this class's section, at 10.
 			add_filter( 'debug_information', static fn( mixed $info ): mixed => $space()->info( $info ), 11 );
 		}
 		$graphics = $this->graphics;
 		if ( null !== $graphics ) {
-			add_filter( 'site_status_tests', static fn( mixed $tests ): mixed => $graphics()->tests( $tests ) );
+			add_filter( 'site_status_tests', static fn( mixed $tests ): mixed => $on() ? $graphics()->tests( $tests ) : $tests );
+		}
+		$nameKey = $this->nameKey;
+		if ( null !== $nameKey ) {
+			add_filter( 'site_status_tests', static fn( mixed $tests ): mixed => $on() ? $nameKey()->tests( $tests ) : $tests );
+		}
+		$nameKeyAction = $this->nameKeyAction;
+		if ( null !== $nameKeyAction ) {
+			add_action( 'admin_post_' . NameKeyAction::ADOPT, static fn() => $nameKeyAction()->adopt() );
 		}
 	}
 
@@ -190,22 +252,11 @@ final class SiteHealth implements Hookable {
 		if ( ! is_array( $tests ) ) {
 			return $tests;
 		}
-		$direct                     = is_array( $tests['direct'] ?? null ) ? $tests['direct'] : array();
-		$direct[ self::TEST_INDEX ] = array(
-			'label' => __( 'The skateboard builder\'s specs index', 'creative-skateboard-builder' ),
-			'test'  => array( $this, 'index' ),
-		);
-		$direct[ self::TEST_JOBS ]  = array(
-			'label' => __( 'The skateboard builder\'s background jobs', 'creative-skateboard-builder' ),
-			'test'  => array( $this, 'jobs' ),
-		);
+		$tests = DirectTests::add( $tests, self::TEST_INDEX, __( 'The skateboard builder\'s specs index', 'creative-skateboard-builder' ), array( $this, 'index' ) );
+		$tests = DirectTests::add( $tests, self::TEST_JOBS, __( 'The skateboard builder\'s background jobs', 'creative-skateboard-builder' ), array( $this, 'jobs' ) );
 		if ( is_multisite() ) {
-			$direct[ self::TEST_NETWORK ] = array(
-				'label' => __( 'The skateboard builder on a network', 'creative-skateboard-builder' ),
-				'test'  => array( $this, 'network' ),
-			);
+			$tests = DirectTests::add( $tests, self::TEST_NETWORK, __( 'The skateboard builder on a network', 'creative-skateboard-builder' ), array( $this, 'network' ) );
 		}
-		$tests['direct']               = $direct;
 		$async                         = is_array( $tests['async'] ?? null ) ? $tests['async'] : array();
 		$async[ self::TEST_CATALOGUE ] = array(
 			'label'             => __( 'The skateboard builder\'s Catalogue check', 'creative-skateboard-builder' ),

@@ -14167,7 +14167,8 @@ test.describe( 'Smart swaps (#135)', () => {
 
 		await page.goto( linkTo( { ...picks, step: 'wheels' } ) );
 		const chosen = page.locator( '.cbuild-card--chosen' );
-		const swap = chosen.locator( '.cbuild-swap' );
+		// The swaps shown: the card's line also holds the upload's link, hidden off a deck that takes a graphic (#295, D-2748).
+		const swap = chosen.locator( '.cbuild-swap:visible' );
 		await expect( swap ).toHaveCount( 1 );
 		await expect( swap ).toHaveAttribute( 'id', 'cbuild-swap-wheels-less' );
 		await expect(
@@ -14209,7 +14210,7 @@ test.describe( 'Smart swaps (#135)', () => {
 		offerSwaps( true );
 		await page.goto( linkTo( { ...picks, step: 'wheels' } ) );
 		await expect(
-			page.locator( '.cbuild-card--chosen .cbuild-swap' )
+			page.locator( '.cbuild-card--chosen .cbuild-swap:visible' )
 		).toHaveCount( 1 );
 		const plainBeside = await height( page, 'wheels 58' );
 

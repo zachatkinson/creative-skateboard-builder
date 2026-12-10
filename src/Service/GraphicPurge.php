@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\HoldingOrders;
+use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicKept;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
@@ -56,6 +58,27 @@ final class GraphicPurge {
 	 * @param Logger           $logger    Where a run that failed is said (D-2276).
 	 */
 	public function __construct( private GraphicStore $store, private GraphicOrders $orders, private GraphicTerms $terms, private GraphicRemoval $removal, private Clock $clock, private Queue $queue, private GraphicLeftovers $leftovers, private Logger $logger ) {}
+
+	/**
+	 * The graphics' folder, which a page's deletions list once, from 1.10.0 (D-2729); null before.
+	 *
+	 * @var GraphicFiles|null
+	 */
+	private ?GraphicFiles $folder = null;
+
+	/**
+	 * A copy that lists the folder once for each page it deletes, from 1.10.0 (D-2729). Called only from the
+	 * container's additions (D-208).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param GraphicFiles $folder The graphics' folder.
+	 */
+	public function withFolder( GraphicFiles $folder ): self {
+		$copy         = clone $this;
+		$copy->folder = $folder;
+		return $copy;
+	}
 
 	/**
 	 * Delete the graphics that are due, from the one a run stopped at. How many were deleted.
@@ -125,18 +148,23 @@ final class GraphicPurge {
 	 * @return array{int, int}
 	 */
 	private function worked( GraphicPage $page, GraphicRetention $retention, DateTimeImmutable $now ): array {
-		$deleted = 0;
-		$kept    = 0;
-		$held    = $this->held( $page );
+		$held = $this->held( $page );
 		// An order that ended where its status change never reached the plugin lets go all the same (A-5, D-2690).
 		$ended = EndedOrders::of( $this->orders, array_keys( $held ) );
-		foreach ( $page->graphics as $graphic ) {
-			if ( self::kept( $retention, $graphic, $ended )->due( $held, $now ) && $this->removal->remove( $graphic ) ) {
-				++$deleted;
-				continue;
+		// The page's graphics with the folder listed once, not twice for each (D-2729).
+		$deleted = FolderBatch::over(
+			$this->folder,
+			function () use ( $page, $retention, $ended, $held, $now ): int {
+				$removed = 0;
+				foreach ( $page->graphics as $graphic ) {
+					if ( self::kept( $retention, $graphic, $ended )->due( $held, $now ) && $this->removal->remove( $graphic ) ) {
+						++$removed;
+					}
+				}
+				return $removed;
 			}
-			++$kept;
-		}
+		);
+		$kept    = count( $page->graphics ) - $deleted;
 		foreach ( $page->unreadable as $record ) {
 			if ( null === $record->uploaded || ( new GraphicKept( $retention, $record->uploaded, null, array( $record->order ) ) )->due( $held, $now ) ) {
 				$this->store->discard( $record->id );
@@ -158,7 +186,7 @@ final class GraphicPurge {
 	private static function kept( GraphicRetention $retention, Graphic $graphic, array $ended ): GraphicKept {
 		$orders   = array();
 		$released = $graphic->released;
-		foreach ( self::orders( $graphic ) as $order ) {
+		foreach ( HoldingOrders::of( $graphic ) as $order ) {
 			if ( ! isset( $ended[ $order ] ) ) {
 				$orders[] = $order;
 				continue;
@@ -166,17 +194,6 @@ final class GraphicPurge {
 			$released = null === $released ? $ended[ $order ] : max( $released, $ended[ $order ] );
 		}
 		return new GraphicKept( $retention, $graphic->uploaded, $released, $orders );
-	}
-
-	/**
-	 * The orders that hold a graphic: from 1.10.0 its list, else the one order 1.9.0 kept (D-2507). A graphic 1.9.0 kept
-	 * with no order gives 0, which is no order: `held()` reads none for it, so its clock is the unordered one.
-	 *
-	 * @param Graphic $graphic The graphic.
-	 * @return list<int>
-	 */
-	private static function orders( Graphic $graphic ): array {
-		return array() === $graphic->orders ? array( $graphic->order ) : $graphic->orders;
 	}
 
 	/**
@@ -188,7 +205,7 @@ final class GraphicPurge {
 	private function held( GraphicPage $page ): array {
 		$orders = array();
 		foreach ( $page->graphics as $graphic ) {
-			array_push( $orders, ...self::orders( $graphic ) );
+			array_push( $orders, ...HoldingOrders::of( $graphic ) );
 		}
 		foreach ( $page->unreadable as $record ) {
 			$orders[] = $record->order;

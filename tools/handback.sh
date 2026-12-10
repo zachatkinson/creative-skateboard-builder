@@ -16,6 +16,8 @@
 #   composer audit:deps                             a lock file changed
 #   composer infection:diff                         src/ changed: Infection on the changed lines, CBUILD_DIFF_BASE set
 #                                                   to the merge base (D-1833)
+#   bash tools/decisions-kept.sh <wave base>        always: every decision on the wave base still at HEAD, with its
+#                                                   title (#314, D-2787)
 #   npm run mutate:js -- --diff <merge base>        TypeScript changed: StrykerJS on the changed lines
 #   npm run build, then npm run budget              always, then the budget when assets/ changed
 #   composer i18n:check                             always: the POT current and the translators gate, in the
@@ -41,6 +43,7 @@ steps() {
 		php	composer test:benchmark	src
 		php	composer audit:deps	locks
 		php	composer infection:diff	src
+		php	bash tools/decisions-kept.sh	always
 		js	npm run types	always
 		js	npm run check	always
 		js	npm run mutate:js	ts
@@ -167,6 +170,7 @@ command_of() { # <command>: runs it as CI does, on this change
 		"npm run mutate:js") "${npm[@]}" run mutate:js -- --diff "$from" ;;
 		"npm run "*) "${npm[@]}" run "${1#npm run }" ;;
 		"bash tools/focused.sh") focused_step ;;
+		"bash tools/decisions-kept.sh") bash tools/decisions-kept.sh "$base" ;;
 	esac
 }
 # Runs one step into its log, and writes its result: <status><TAB><command><TAB><note>.

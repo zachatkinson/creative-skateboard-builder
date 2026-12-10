@@ -14,7 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicFile;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicHeader;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRoom;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicsFreed;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\SpaceMargin;
@@ -33,6 +33,7 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
+use CreativeBranding\SkateboardBuilder\Port\SavedBuildStore;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -72,6 +73,13 @@ final class GraphicUploads {
 	private ?DiskSpace $space = null;
 
 	/**
+	 * The saved builds, whose graphics an upload never replaces; null in a copy built as 1.9.0 built it (D-2745).
+	 *
+	 * @var SavedBuildStore|null
+	 */
+	private ?SavedBuildStore $saved = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 1.9.0
@@ -105,6 +113,20 @@ final class GraphicUploads {
 	}
 
 	/**
+	 * A copy that never replaces a graphic a build the shopper saved holds (1.10.0, the lane audit's should-fix 10,
+	 * D-2745). Called only from the container's additions (D-208); one built as 1.9.0 built it reads no saved build.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param SavedBuildStore $saved The saved builds.
+	 */
+	public function withSaved( SavedBuildStore $saved ): self {
+		$copy        = clone $this;
+		$copy->saved = $saved;
+		return $copy;
+	}
+
+	/**
 	 * Take an uploaded file.
 	 *
 	 * @since 1.9.0
@@ -134,21 +156,19 @@ final class GraphicUploads {
 			throw $refused;
 		}
 		// No header to read where no file came, empty or refused by PHP for its size (D-2222).
-		$type     = $limits->accepted( $bytes, '' !== $path && $bytes > 0 ? $this->images->header( $path ) : GraphicHeader::none() );
-		$replaced = GraphicRoom::replaced( $this->store->ofOwner( $owner->key ), $limits->count );
-		if ( null === $replaced && $limits->siteFull( $this->store->unordered() ) ) {
-			// The job that empties a full site, in case a deactivation cancelled it, so it is never held full for good
-			// (UPD-1, D-2274).
-			$this->purgeQueued();
-			$refused = GraphicRefused::because( UploadRefusal::SiteFull );
-			throw $refused;
+		$type = $limits->accepted( $bytes, '' !== $path && $bytes > 0 ? $this->images->header( $path ) : GraphicHeader::none() );
+		// The oldest that neither an order nor a build the shopper saved holds, as many as leave room (D-2745).
+		$freed = GraphicsFreed::of( $this->store->ofOwner( $owner->key ), $limits->count, null === $this->saved ? array() : SavedArtTokens::of( $this->saved, $owner ) );
+		if ( array() === $freed ) {
+			$this->roomOnSite( $limits );
 		}
 		$this->roomOnDisk( $limits->bytes );
 		$graphic = $this->kept( $path, $owner->key, $type, $limits->bytes );
-		if ( null === $replaced ) {
+		if ( array() === $freed ) {
 			$this->counted( $graphic, $limits );
-		} else {
-			$old = $this->store->find( $replaced );
+		}
+		foreach ( $freed as $token ) {
+			$old = $this->store->find( $token );
 			if ( null !== $old ) {
 				$this->removal->remove( $old );
 			}
@@ -195,6 +215,8 @@ final class GraphicUploads {
 	 */
 	private function kept( string $path, string $owner, GraphicType $type, int $most ): Graphic {
 		$token = GraphicToken::of( random_bytes( 16 ) );
+		// No record of it is looked for while its files are stored (D-2726).
+		RecordStem::fresh( $this->files, $token );
 		$file  = GraphicFile::printed( $token, $type );
 		$names = GraphicFile::all( $token, $type );
 		$to    = $this->files->path( $file );
@@ -228,6 +250,8 @@ final class GraphicUploads {
 		$graphic = new Graphic( $token, $owner, $type, $saved->width, $saved->height, $bytes, $this->clock->now(), 0 );
 		try {
 			$this->store->add( $graphic );
+			// The stem its file was stored under, where the key changed since (D-2719).
+			RecordStem::of( $this->store, $this->files, $token, $to );
 		} catch ( GraphicNotKept ) {
 			$this->logger->hourly( 'graphic_not_recorded', Logger::ERROR, 'A shopper\'s graphic was refused: its record could not be kept.', array( 'type' => $type->value ) );
 			$this->forget( $names );
@@ -247,11 +271,50 @@ final class GraphicUploads {
 	 * @throws GraphicRefused Where the site is past its count.
 	 */
 	private function counted( Graphic $graphic, UploadLimits $limits ): void {
-		if ( $limits->pastSite( $this->store->unordered() ) ) {
+		$held = $this->store->unordered();
+		if ( $limits->pastSite( $held ) ) {
 			$this->removal->remove( $graphic );
-			$refused = GraphicRefused::because( UploadRefusal::SiteFull );
-			throw $refused;
+			$this->siteFull( $held, $limits );
 		}
+	}
+
+	/**
+	 * Whether the site has room for a graphic that replaces none of the shopper's own: where it keeps as many as it may,
+	 * the upload is refused before anything is decoded.
+	 *
+	 * @param UploadLimits $limits The shop's limits.
+	 * @throws GraphicRefused Where the site is full.
+	 */
+	private function roomOnSite( UploadLimits $limits ): void {
+		$held = $this->store->unordered();
+		if ( $limits->siteFull( $held ) ) {
+			// The job that empties a full site, in case a deactivation cancelled it, so it is never held full for good
+			// (UPD-1, D-2274).
+			$this->purgeQueued();
+			$this->siteFull( $held, $limits );
+		}
+	}
+
+	/**
+	 * A full site's refusal, said for the shop once an hour with the count and the limit, so it isn't only the shopper
+	 * who learns of it (Cowork's 1.9.0 review, #297, D-2732).
+	 *
+	 * @param int          $held   How many graphics no order holds the site keeps.
+	 * @param UploadLimits $limits The shop's limits.
+	 * @throws GraphicRefused Always.
+	 */
+	private function siteFull( int $held, UploadLimits $limits ): never {
+		$this->logger->hourly(
+			'graphic_site_full',
+			Logger::ERROR,
+			'A shopper\'s graphic was refused: the site keeps as many graphics no order holds as Graphics the site keeps allows.',
+			array(
+				'held'  => $held,
+				'limit' => $limits->site,
+			)
+		);
+		$refused = GraphicRefused::because( UploadRefusal::SiteFull );
+		throw $refused;
 	}
 
 	/**

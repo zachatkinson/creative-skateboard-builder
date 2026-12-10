@@ -61,6 +61,30 @@ final class GraphicPurgeTest extends TestCase {
 		self::assertSame( array(), $this->graphics->records );
 	}
 
+	// D-2729: a page's deletions run as one batch of the folder, so it is listed once, not twice a graphic.
+	public function test_a_page_of_graphics_is_deleted_in_one_batch_of_the_folder(): void {
+		$this->keep( 'a', -7 * self::DAY );
+		$this->keep( 'b', -7 * self::DAY );
+		$this->keep( 'c', 0 );
+		self::assertSame( 2, $this->purge->withFolder( $this->graphics )->run( 0 ) );
+		self::assertSame( 1, $this->graphics->batches );
+		$this->keep( 'd', -7 * self::DAY );
+		self::assertSame( 1, $this->purge->run( 0 ) );
+		self::assertSame( 1, $this->graphics->batches, 'a copy: the purge it was made from lists nothing' );
+		self::assertSame( array( 'c' ), array_keys( $this->graphics->records ) );
+	}
+
+	// D-2806: the purge reads a graphic's orders through HoldingOrders, the one home: 1.10.0's list, else the one order
+	// 1.9.0 kept, and none for a 1.9.0 graphic kept with no order, which goes by the unordered clock.
+	public function test_a_graphic_of_1_9_0_is_held_by_its_one_order_and_one_with_none_asks_for_none(): void {
+		$this->graphics->orders[9] = null;
+		$this->keep( 'a', -400 * self::DAY, 9 );
+		$this->keep( 'b', -7 * self::DAY );
+		self::assertSame( 1, $this->purge->run( 0 ) );
+		self::assertSame( array( 'a' ), array_keys( $this->graphics->records ), 'its one order, not completed, holds it' );
+		self::assertSame( array( array( 9 ) ), $this->graphics->orderReads, 'and order 0 is never asked for' );
+	}
+
 	public function test_the_days_are_the_shops(): void {
 		$this->graphics->settings = array( 'graphic_unordered_days' => 1 );
 		$this->keep( 'a', -self::DAY );
