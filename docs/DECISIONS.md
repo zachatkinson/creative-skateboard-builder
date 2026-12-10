@@ -1551,6 +1551,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2723 · Firefox's scratch homes go when the run ends, their macOS ACLs cleared, and worktree-done.sh clears a worktree's ACLs first · 2026-12-09](#d-2723--firefoxs-scratch-homes-go-when-the-run-ends-their-macos-acls-cleared-and-worktree-donesh-clears-a-worktrees-acls-first--2026-12-09)
 - [D-2724 · worktree-done.sh never deletes main or a detached worktree's missing branch, and release-tidy.sh removes the worktrees before it moves the main checkout · 2026-12-09](#d-2724--worktree-donesh-never-deletes-main-or-a-detached-worktrees-missing-branch-and-release-tidysh-removes-the-worktrees-before-it-moves-the-main-checkout--2026-12-09)
 - [D-2725 · The name key's option, its migration and "Use this site's key" are proven in wp-env, not mutated · 2026-12-09](#d-2725--the-name-keys-option-its-migration-and-use-this-sites-key-are-proven-in-wp-env-not-mutated--2026-12-09)
+- [D-2726 · A graphic's record stem is remembered for the request, and a new upload looks up no record · 2026-12-09](#d-2726--a-graphics-record-stem-is-remembered-for-the-request-and-a-new-upload-looks-up-no-record--2026-12-09)
 - [D-2730 · An image editor that extends WordPress's GD or Imagick editor stands for it, for the upload, GD's room and the print file (#294) · 2026-12-09](#d-2730--an-image-editor-that-extends-wordpresss-gd-or-imagick-editor-stands-for-it-for-the-upload-gds-room-and-the-print-file-294--2026-12-09)
 - [D-2731 · Where no image editor saves a type, the shopper is told the shop can't take the graphic, and Site Health and the Build tab say so (#294) · 2026-12-09](#d-2731--where-no-image-editor-saves-a-type-the-shopper-is-told-the-shop-cant-take-the-graphic-and-site-health-and-the-build-tab-say-so-294--2026-12-09)
 - [D-2772 · With no source naming Ubuntu's archive, apt-mirror.sh writes Ubuntu's own sources · 2026-12-09](#d-2772--with-no-source-naming-ubuntus-archive-apt-mirrorsh-writes-ubuntus-own-sources--2026-12-09)
@@ -23411,5 +23412,19 @@ Excluded from Infection on D-087's rule, each with the tests that run every line
 The sweep's ask is held to a unique list. `Service\RecordStem` (D-2719) is mutated, not excluded.
 
 **Tests.** `GraphicLeftoversTest::test_the_sweep_matches_a_stored_name_to_its_records_stem` now checks the stems asked, each once and as a list. Breaks: without `array_unique`, and without `array_values`, each went red at GraphicLeftoversTest.php:184.
+
+**Status:** Accepted.
+
+### D-2726 · A graphic's record stem is remembered for the request, and a new upload looks up no record · 2026-12-09
+
+**Context.** `composer test:benchmark:integration` after D-2715: an upload under Imagick asked 27 queries, against a budget of 24. D-2715's lookup of the record's stem ran a WP_Query for each name a new upload stored, though a new token has no record. The rest of the overrun, the upload's 26 and the purge's 28,016 against 24,030, is the stem's own meta row from D-2706. `wp_insert_post()`'s `meta_input` runs a SELECT and an INSERT for each key, and `wp_delete_post()` a SELECT and a DELETE for each row: measured on lane 2's site, 26 queries to delete a post with one meta row and 28 with two. Whether to raise those two budgets is the coordinator's call, raised in the handback.
+
+**Decision.**
+
+- `GraphicPosts` keeps the stems this request read, wrote or knows to be new, by token. `PostGraphics::graphic()` fills it from the meta cache it already primed, `keep()` from what it read back, and `stemOf()` asks the database only for a token it doesn't know.
+- `GraphicStems::fresh(token)` (new in 1.10.0) tells the folder a token has no record yet. `GraphicUploads` calls it through `RecordStem::fresh()`, typed to the port (D-1351), before storing the new token's files.
+- Keeping the map for the request is safe: a stem names only its own token's files, so a stale entry adds one name to look up or delete, never another graphic's file.
+
+**Tests.** `GraphicUploadsTest::test_a_new_graphics_token_is_said_to_be_new_before_its_files_are_stored` and `RecordStemTest::test_a_new_token_is_said_to_be_new_to_the_folder_that_can_hear_it`. In wp-env, GraphicNamesTest and the graphics set hold reads, writes and deletes through the map. Measured: the upload under Imagick went from 27 queries to 26, and GD to 23 (`GraphicUploadBenchmarkTest`). The purge stayed at 28,016, the stem row's cost.
 
 **Status:** Accepted.

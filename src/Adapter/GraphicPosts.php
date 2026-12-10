@@ -89,22 +89,46 @@ final class GraphicPosts {
 	}
 
 	/**
+	 * The stems of the records this request has read, written or knows to be new, by token, or null where one keeps
+	 * none: a graphic's files are looked up under its record's stem for each name, so a record read already is not
+	 * asked again, and a new upload's files ask nothing (D-2726). Safe to keep for the request: a stem names only its
+	 * own token's files, and every write of one passes through `remember()`.
+	 *
+	 * @var array<string, string|null>
+	 */
+	private static array $stems = array();
+
+	/**
+	 * Remember a record's stem, as read with it, written to it, or none for a token no record has yet (D-2726).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param string $token The graphic's token.
+	 * @param mixed  $stem  The stem, as its meta holds it, or null.
+	 */
+	public static function remember( string $token, mixed $stem ): void {
+		self::$stems[ $token ] = is_string( $stem ) && 1 === preg_match( '/\A' . GraphicKeys::TOKEN . '\z/', $stem ) ? $stem : null;
+	}
+
+	/**
 	 * The stem a graphic's record keeps, or null where it keeps none (1.9.0's, D-2706) or there is no record. A graphic's
 	 * files are read and deleted by it first, so a changed key neither hides nor strands them (the lane audit of A4's
-	 * fixes, should-fixes 2 and 3, D-2715).
+	 * fixes, should-fixes 2 and 3, D-2715). Asked of the database once a request, where no read or write said it.
 	 *
 	 * @since 1.10.0
 	 *
 	 * @param string $token The graphic's token.
 	 */
 	public static function stemOf( string $token ): ?string {
-		$posts = self::found(
-			array(
-				'name'                   => $token,
-				'update_post_meta_cache' => true,
-			)
-		);
-		$stem  = array() === $posts ? null : get_post_meta( $posts[0]->ID, GraphicNameKey::STEM, true );
-		return is_string( $stem ) && 1 === preg_match( '/\A' . GraphicKeys::TOKEN . '\z/', $stem ) ? $stem : null;
+		if ( ! array_key_exists( $token, self::$stems ) ) {
+			$posts = self::found(
+				array(
+					'name'                   => $token,
+					'update_post_meta_cache' => true,
+				)
+			);
+			self::remember( $token, array() === $posts ? null : get_post_meta( $posts[0]->ID, GraphicNameKey::STEM, true ) );
+		}
+		return self::$stems[ $token ] ?? null;
 	}
 }

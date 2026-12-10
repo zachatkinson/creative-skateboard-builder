@@ -195,6 +195,8 @@ final class GraphicUploads {
 	 */
 	private function kept( string $path, string $owner, GraphicType $type, int $most ): Graphic {
 		$token = GraphicToken::of( random_bytes( 16 ) );
+		// No record of it is looked for while its files are stored (D-2726).
+		RecordStem::fresh( $this->files, $token );
 		$file  = GraphicFile::printed( $token, $type );
 		$names = GraphicFile::all( $token, $type );
 		$to    = $this->files->path( $file );

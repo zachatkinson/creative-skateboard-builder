@@ -48,4 +48,11 @@ final class RecordStemTest extends TestCase {
 		RecordStem::of( $graphics, $this->createStub( GraphicFiles::class ), self::TOKEN, '/g/' . $ours . '.png' );
 		self::assertSame( array( self::TOKEN => $ours ), $graphics->kept );
 	}
+
+	public function test_a_new_token_is_said_to_be_new_to_the_folder_that_can_hear_it(): void {
+		$graphics = new InMemoryGraphics();
+		RecordStem::fresh( $graphics, self::TOKEN );
+		RecordStem::fresh( $this->createStub( GraphicFiles::class ), self::TOKEN );
+		self::assertSame( array( self::TOKEN ), $graphics->fresh );
+	}
 }

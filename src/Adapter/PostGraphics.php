@@ -264,6 +264,7 @@ final class PostGraphics implements GraphicStore, GraphicRecordNames {
 				)
 			);
 			$kept = get_post_meta( $post->ID, GraphicNameKey::STEM, true ) === $stem;
+			GraphicPosts::remember( $token, get_post_meta( $post->ID, GraphicNameKey::STEM, true ) );
 		}
 		return $kept;
 	}
@@ -324,7 +325,9 @@ final class PostGraphics implements GraphicStore, GraphicRecordNames {
 		if ( null === $post ) {
 			return null;
 		}
-		$meta     = Cast::map( get_post_meta( $post->ID, GraphicKeys::META, true ) );
+		$meta = Cast::map( get_post_meta( $post->ID, GraphicKeys::META, true ) );
+		// Its stem, from the same primed cache, so its files are looked up without a query of their own (D-2726).
+		GraphicPosts::remember( $post->post_name, get_post_meta( $post->ID, GraphicNameKey::STEM, true ) );
 		$type     = GraphicType::tryFrom( Cast::str( $meta['type'] ?? null ) );
 		$uploaded = Moment::read( $post->post_date_gmt );
 		if ( null === $type || null === $uploaded || ! GraphicToken::is( $post->post_name ) ) {

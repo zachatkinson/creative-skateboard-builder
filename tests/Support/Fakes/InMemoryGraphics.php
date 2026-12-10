@@ -76,6 +76,13 @@ final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, Graphi
 	public array $renamed = array();
 
 	/**
+	 * The tokens said to be new, as an upload stores their files (D-2726).
+	 *
+	 * @var list<string>
+	 */
+	public array $fresh = array();
+
+	/**
 	 * How many times staff used the site's key (D-2715).
 	 */
 	public int $adopts = 0;
@@ -346,6 +353,10 @@ final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, Graphi
 
 	public function keyed( string $token, string $stem ): void {
 		$this->renamed[ $token ] = $stem;
+	}
+
+	public function fresh( string $token ): void {
+		$this->fresh[] = $token;
 	}
 
 	public function adopt(): bool {

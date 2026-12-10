@@ -277,6 +277,17 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 	 * {@inheritDoc}
 	 *
 	 * @since 1.10.0
+	 *
+	 * @param string $token The new graphic's token.
+	 */
+	public function fresh( string $token ): void {
+		GraphicPosts::remember( $token, null );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.10.0
 	 */
 	public function adopt(): bool {
 		$mark = $this->path( GraphicNameKey::MARK );

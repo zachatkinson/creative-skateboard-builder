@@ -94,6 +94,14 @@ final class GraphicUploadsTest extends TestCase {
 		self::assertSame( array( $graphic->token => $this->graphics->storedUnder ), $this->graphics->kept );
 	}
 
+	// D-2726: the new token is said to be new before its files are stored, so no record is looked up for them.
+	public function test_a_new_graphics_token_is_said_to_be_new_before_its_files_are_stored(): void {
+		$graphic = $this->upload( '/tmp/php8', 10 );
+		self::assertSame( array( $graphic->token ), $this->graphics->fresh );
+		self::assertCount( 1, $this->graphics->encoded );
+		self::assertSame( '/private/' . $graphic->token . '.png', $this->graphics->encoded[0][1] );
+	}
+
 	public function test_a_jpeg_is_kept_as_a_jpeg(): void {
 		$this->graphics->header = new GraphicHeader( GraphicType::Jpeg, 10, 10 );
 		$graphic                = $this->upload( '/tmp/php1', 10 );

@@ -51,6 +51,30 @@ final class RecordStem {
 	}
 
 	/**
+	 * Say a new graphic's token has no record yet, so storing its files looks for none (D-2726).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param GraphicFiles $files The graphics' folder.
+	 * @param string       $token The new graphic's token.
+	 */
+	public static function fresh( GraphicFiles $files, string $token ): void {
+		if ( $files instanceof GraphicStems ) {
+			self::freshly( $files, $token );
+		}
+	}
+
+	/**
+	 * Through the port that has it (D-1351).
+	 *
+	 * @param GraphicStems $stems The folder.
+	 * @param string       $token The new graphic's token.
+	 */
+	private static function freshly( GraphicStems $stems, string $token ): void {
+		$stems->fresh( $token );
+	}
+
+	/**
 	 * The stem under the site's key, through the port that has it (D-1351), or null.
 	 *
 	 * @param GraphicFiles $files The graphics' folder.

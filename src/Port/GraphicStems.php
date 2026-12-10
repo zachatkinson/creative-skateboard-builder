@@ -54,6 +54,16 @@ interface GraphicStems {
 	public function keyed( string $token, string $stem ): void;
 
 	/**
+	 * Say a graphic's token is new, so no record of it is looked for until one is written: an upload stores its files
+	 * before its record (D-2726).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param string $token The new graphic's token.
+	 */
+	public function fresh( string $token ): void;
+
+	/**
 	 * Mark the folder with the site's key, as staff choose to use it from Site Health: whether it was marked (D-2715).
 	 *
 	 * @since 1.10.0
