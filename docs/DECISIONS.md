@@ -1553,6 +1553,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2746 · Whether the shop offers a graphic is read once a request (the lane audit's minor 8) · 2026-12-09](#d-2746--whether-the-shop-offers-a-graphic-is-read-once-a-request-the-lane-audits-minor-8--2026-12-09)
 - [D-2747 · The lane's mutants killed, and two rules given one home each (the handback's mutation and coverage gates) · 2026-12-09](#d-2747--the-lanes-mutants-killed-and-two-rules-given-one-home-each-the-handbacks-mutation-and-coverage-gates--2026-12-09)
 - [D-2748 · The smart swaps' tests count the swaps shown, beside the upload's hidden link (#295) · 2026-12-09](#d-2748--the-smart-swaps-tests-count-the-swaps-shown-beside-the-uploads-hidden-link-295--2026-12-09)
+- [D-2749 · With the script, a chosen file is uploaded at once · 2026-12-09](#d-2749--with-the-script-a-chosen-file-is-uploaded-at-once--2026-12-09)
 
 ## The decisions
 
@@ -23289,5 +23290,36 @@ In #294's lane audit, finding 6: the builder never asked whether any type is sav
 **Decision.** The two swaps tests count `.cbuild-swap:visible`, what the shopper sees, and the link keeps its class. The test still holds what it says: one swap shown on the picked card, none on the others.
 
 **Tests.** The Smart swaps (#135) describe, green on chromium-desktop and chromium-phone after the change (8 passed, with the Motion test that failed once under the long run: #278, commented).
+
+**Status:** Accepted.
+
+### D-2749 · With the script, a chosen file is uploaded at once · 2026-12-09
+
+**Context.** Zach asked why the shopper has to press Upload after choosing a file. The coordinator decided by researched practice:
+
+- WCAG 3.2.2 On Input: updating content on the same page, with focus kept, is no change of context.
+- Product editors upload on selection.
+- The Ministry of Justice's multi-file upload pattern does the same.
+
+**Decision.**
+
+- With the script, the file field's change starts the upload, through `actions.graphicChosen`, the same path `actions.graphicUpload` takes on submit. Where the editor's chunk can't load, the plain form is sent.
+- Upload is hidden by the script (`data-wp-bind--hidden="state.live"`, as the shelf's Search and Apply are) and stays in the markup for the page without it.
+- The chip's own `display` outweighed the builder's `[hidden]`, so `.cbuild .cbuild-chip[hidden]` hides it.
+- Focus stays on the field. Past a moment the polite region says the image is uploading, then the graphic is placed.
+- A refusal is said in its alert, and the field is described by it too (`aria-describedby` names `cbuild-graphic-refused` after the rights line). The field is emptied after each try, so choosing the same file again is a change and is sent again.
+- Without the script, nothing changes: Upload sends the form.
+- The rights line stays before the field.
+
+**Tests.**
+
+- `graphic-editor.spec.ts`, "uploads as the file is chosen, focus kept on the field". Red at :1244 before the change (Upload shown), and a break with the field's change handler removed is red at :1255. Covered there:
+  - Upload hidden with the script and shown without it;
+  - a GIF refused and said, describing the field, which keeps focus;
+  - the same file chosen again is sent again;
+  - an image placed with no press;
+  - axe on both states.
+- The editor's other tests choose a file through one helper that presses Upload only without the script.
+- Vitest's "a file chosen" tests cover the change handler.
 
 **Status:** Accepted.

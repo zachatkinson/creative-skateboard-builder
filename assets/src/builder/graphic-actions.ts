@@ -130,6 +130,29 @@ export const graphicActions = {
 		}
 	} ),
 	/**
+	 * A file chosen: with the script the upload starts at once, as the form's Upload would send it, and focus stays on
+	 * the field (D-2749). The field is emptied after each try, so the same file chosen again after a refusal is sent
+	 * again. Where the editor's chunk can't load, the plain form is sent.
+	 */
+	graphicChosen(): void {
+		const field = on();
+		if ( ! ( field instanceof HTMLInputElement ) ) {
+			return;
+		}
+		const form = field.form;
+		if ( null === form || 0 === ( field.files?.length ?? 0 ) ) {
+			return;
+		}
+		using(
+			async ( editor ) => {
+				// The editor's upload says a refusal itself and throws nothing.
+				await editor.upload( state, form );
+				field.value = '';
+			},
+			() => form.submit()
+		);
+	},
+	/**
 	 * The picked deck's link to its upload, under the list: focus goes to the file field, which the browser brings into
 	 * view clear of the bar (#295, D-2736): the one in the section the link's address names. Without one the browser
 	 * follows the link.

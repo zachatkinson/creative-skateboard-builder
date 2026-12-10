@@ -89,9 +89,12 @@ test.describe( 'the proof at the review', () => {
 		await page.goto( at( 'deck' ) );
 		const editor = page.locator( '#cbuild-graphic' );
 		await editor.locator( 'input[type=file]' ).setInputFiles( IMAGE );
-		await editor
-			.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
-			.click();
+		// With the script the file is sent as it is chosen (D-2749); without it Upload sends the form.
+		if ( false === javaScriptEnabled ) {
+			await editor
+				.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
+				.click();
+		}
 		await expect( editor.locator( '.cbuild-graphic__deck' ) ).toBeVisible();
 		await page.goto( at( 'review' ) );
 		const proof = page.locator( '.cbuild-proof' );

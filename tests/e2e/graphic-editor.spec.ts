@@ -73,7 +73,6 @@ const deckStep = (): string => {
  */
 async function upload( page: Page, scripted = true, image = IMAGE ) {
 	const editor = page.locator( '#cbuild-graphic' );
-	await editor.locator( 'input[type=file]' ).setInputFiles( image );
 	// With the script, the upload is placed by Fit to deck: the editor is the new graphic's once that is answered.
 	const fitted = scripted
 		? page.waitForResponse(
@@ -84,11 +83,26 @@ async function upload( page: Page, scripted = true, image = IMAGE ) {
 					)
 			)
 		: null;
-	await editor
-		.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
-		.click();
+	await choose( page, image, scripted );
 	await fitted;
 	await expect( editor.locator( '.cbuild-graphic__deck' ) ).toBeVisible();
+}
+
+/**
+ * Choose a file in the editor: with the script it is sent as it is chosen (D-2749); without it, Upload sends the form.
+ *
+ * @param page     The page.
+ * @param image    The file.
+ * @param scripted Whether the page runs the script.
+ */
+async function choose( page: Page, image: string, scripted: boolean ) {
+	const editor = page.locator( '#cbuild-graphic' );
+	await editor.locator( 'input[type=file]' ).setInputFiles( image );
+	if ( ! scripted ) {
+		await editor
+			.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
+			.click();
+	}
 }
 
 /**
@@ -756,9 +770,7 @@ test.describe( 'the graphic editor', () => {
 			.evaluate( look );
 		const editor = page.locator( '#cbuild-graphic' );
 		expect(
-			await editor
-				.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
-				.evaluate( look )
+			await editor.locator( '.cbuild-graphic__send' ).evaluate( look )
 		).toEqual( chip );
 		const file = editor.locator( 'input[type=file]' );
 		expect(
@@ -933,12 +945,7 @@ test.describe( 'the graphic editor', () => {
 				`the editor's low resolution on ${ theme }, dark`,
 				'#cbuild-graphic'
 			);
-			await editor
-				.locator( 'input[type=file]' )
-				.setInputFiles( DOCUMENT );
-			await editor
-				.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
-				.click();
+			await choose( page, DOCUMENT, true );
 			await expect(
 				editor.locator( '.cbuild-graphic__refused' )
 			).toBeVisible();
@@ -1108,12 +1115,11 @@ test.describe( 'the graphic editor', () => {
 		javaScriptEnabled,
 	} ) => {
 		const editor = page.locator( '#cbuild-graphic' );
-		await editor
-			.locator( 'input[type=file]' )
-			.setInputFiles( path.join( path.dirname( IMAGE ), 'image.gif' ) );
-		await editor
-			.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
-			.click();
+		await choose(
+			page,
+			path.join( path.dirname( IMAGE ), 'image.gif' ),
+			false !== javaScriptEnabled
+		);
 		const refused = editor.locator( '.cbuild-graphic__refused' );
 		await expect( refused ).toBeVisible();
 		await expect( refused ).toHaveText( /JPEG or PNG|JPEG ou PNG/ );
@@ -1220,5 +1226,58 @@ test.describe( 'the graphic editor', () => {
 		await expect(
 			page.locator( '.cbuild-graphic .cbuild-graphic__resolution' )
 		).not.toBeEmpty();
+	} );
+
+	// D-2749 (WCAG 3.2.2 On Input): with the script a file is sent as it is chosen, Upload hidden and focus kept on the
+	// field; a refusal is said, describes the field, and the same file chosen again is sent again. Without the script
+	// Upload is shown and sends the form.
+	test( 'uploads as the file is chosen, focus kept on the field', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		const editor = page.locator( '#cbuild-graphic' );
+		const send = editor.locator( '.cbuild-graphic__send' );
+		if ( false === javaScriptEnabled ) {
+			await expect( send ).toBeVisible();
+			return;
+		}
+		await expect( send ).toBeHidden();
+		const file = editor.locator( '#cbuild-graphic-file' );
+		await file.focus();
+		const gif = path.join( path.dirname( IMAGE ), 'image.gif' );
+		const refusals = () =>
+			page.waitForResponse(
+				( answer ) =>
+					'POST' === answer.request().method() &&
+					/\/graphics(\?|$)/.test( answer.url() ) &&
+					! answer.ok()
+			);
+		let refused = refusals();
+		await file.setInputFiles( gif );
+		await refused;
+		const words = editor.locator( '.cbuild-graphic__refused' );
+		await expect( words ).toHaveText( /JPEG or PNG|JPEG ou PNG/ );
+		await expect( words ).toHaveRole( 'alert' );
+		await expect( file ).toHaveAccessibleDescription(
+			/JPEG or PNG|JPEG ou PNG/
+		);
+		await expect( file ).toBeFocused();
+		await axeInView(
+			page,
+			'the editor refusing a chosen file',
+			'#cbuild-graphic'
+		);
+		// The same file again is sent again: the field was emptied after the try.
+		refused = refusals();
+		await file.setInputFiles( gif );
+		await refused;
+		await upload( page );
+		await expect( file ).toBeFocused();
+		await expect( send ).toBeHidden();
+		await axeInView(
+			page,
+			'the editor with a chosen file placed',
+			'#cbuild-graphic'
+		);
 	} );
 } );
