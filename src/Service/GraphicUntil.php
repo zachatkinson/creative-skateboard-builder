@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Service;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicKept;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\HoldingOrders;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOrders;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use DateTimeImmutable;
@@ -50,8 +51,8 @@ final class GraphicUntil {
 		if ( null === $graphic ) {
 			return false;
 		}
-		// From 1.10.0 its list, else the one order 1.9.0 kept, as the purge reads them (D-2507).
-		$orders = array_values( array_filter( array() === $graphic->orders ? array( $graphic->order ) : $graphic->orders, static fn( int $order ): bool => $order > 0 ) );
+		// From 1.10.0 its list, else the one order 1.9.0 kept, as the purge reads them (D-2507, D-2747).
+		$orders = HoldingOrders::of( $graphic );
 		$held   = array() === $orders ? array() : $this->orders->held( $orders );
 		return ( new GraphicKept( $this->terms->retention(), $graphic->uploaded, $graphic->released, $orders ) )->endsAt( $held );
 	}

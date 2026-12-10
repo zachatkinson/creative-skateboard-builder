@@ -22,6 +22,8 @@ use PHPUnit\Framework\TestCase;
 final class TypeNameTest extends TestCase {
 
 	public function test_each_type_names_its_format(): void {
-		self::assertSame( array( 'JPEG', 'PNG' ), array_map( TypeName::of( ... ), GraphicType::cases() ) );
+		self::assertSame( 'JPEG', TypeName::of( GraphicType::Jpeg ) );
+		self::assertSame( 'PNG', TypeName::of( GraphicType::Png ) );
+		self::assertCount( 2, GraphicType::cases(), 'each type named' );
 	}
 }

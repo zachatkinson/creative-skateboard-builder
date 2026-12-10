@@ -13,7 +13,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\EditorRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicFile;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicHeader;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicsFreed;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
@@ -159,7 +158,7 @@ final class GraphicUploads {
 		// No header to read where no file came, empty or refused by PHP for its size (D-2222).
 		$type = $limits->accepted( $bytes, '' !== $path && $bytes > 0 ? $this->images->header( $path ) : GraphicHeader::none() );
 		// The oldest that neither an order nor a build the shopper saved holds, as many as leave room (D-2745).
-		$freed = GraphicsFreed::of( $this->store->ofOwner( $owner->key ), $limits->count, $this->held( $owner ) );
+		$freed = GraphicsFreed::of( $this->store->ofOwner( $owner->key ), $limits->count, null === $this->saved ? array() : SavedArtTokens::of( $this->saved, $owner ) );
 		if ( array() === $freed ) {
 			$this->roomOnSite( $limits );
 		}
@@ -176,26 +175,6 @@ final class GraphicUploads {
 		}
 		$this->purgeQueued();
 		return $graphic;
-	}
-
-	/**
-	 * The tokens of the graphics the shopper's saved builds hold: a signed-in shopper's alone, as only they save builds.
-	 *
-	 * @param GraphicOwner $owner Who the upload is for.
-	 * @return list<string>
-	 */
-	private function held( GraphicOwner $owner ): array {
-		$user = $owner->userId();
-		if ( null === $this->saved || $user <= 0 ) {
-			return array();
-		}
-		$held = array();
-		foreach ( $this->saved->of( $user ) as $build ) {
-			if ( null !== $build->art ) {
-				$held[] = $build->art->token;
-			}
-		}
-		return $held;
 	}
 
 	/**

@@ -157,8 +157,9 @@
 			"Adapter/GraphicFolder.php",
 			"Adapter/GraphicImagickEditor.php",
 			// The shipped sRGB profile's file, through WordPress's filesystem: SrgbProfileTest (integration) holds its bytes
-			// to upstream's (D-2237).
+			// to upstream's (D-2237); SrgbFile reads it, at the path a constructor gives (D-2735), and the same test holds it.
 			"Support/SrgbProfile.php",
+			"Support/SrgbFile.php",
 			"Adapter/OptionGraphicTerms.php",
 			"Adapter/PostGraphics.php",
 			"Adapter/WooGraphicOrders.php",

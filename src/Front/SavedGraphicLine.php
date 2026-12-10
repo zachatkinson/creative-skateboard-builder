@@ -61,7 +61,10 @@ final class SavedGraphicLine {
 	 * @param SavedArt|null $art The build's graphic, or none.
 	 */
 	public function saving( ?SavedArt $art ): string {
-		$until = null === $art ? false : $this->until->of( $art->token );
+		if ( null === $art ) {
+			return '';
+		}
+		$until = $this->until->of( $art->token );
 		return $until instanceof DateTimeImmutable ? self::day( $until ) : '';
 	}
 

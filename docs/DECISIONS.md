@@ -1551,6 +1551,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2744 · A moment is dated as the shop writes dates by one helper (the lane audit's minor 5) · 2026-12-09](#d-2744--a-moment-is-dated-as-the-shop-writes-dates-by-one-helper-the-lane-audits-minor-5--2026-12-09)
 - [D-2745 · An upload frees what keeps a shopper under the count, never a saved build's graphic (the lane audit's should-fixes 7 and 10) · 2026-12-09](#d-2745--an-upload-frees-what-keeps-a-shopper-under-the-count-never-a-saved-builds-graphic-the-lane-audits-should-fixes-7-and-10--2026-12-09)
 - [D-2746 · Whether the shop offers a graphic is read once a request (the lane audit's minor 8) · 2026-12-09](#d-2746--whether-the-shop-offers-a-graphic-is-read-once-a-request-the-lane-audits-minor-8--2026-12-09)
+- [D-2747 · The lane's mutants killed, and two rules given one home each (the handback's mutation and coverage gates) · 2026-12-09](#d-2747--the-lanes-mutants-killed-and-two-rules-given-one-home-each-the-handbacks-mutation-and-coverage-gates--2026-12-09)
 
 ## The decisions
 
@@ -23246,5 +23247,36 @@ In #294's lane audit, finding 6: the builder never asked whether any type is sav
 **Decision.** The adapter keeps its answer in a private `?bool`. The container builds one adapter a request, so the answer holds for that request alone. The integration suite shares one container across its tests, so `IntegrationTestCase::set_up()` gives it a fresh adapter for each test, which is a request. `GraphicsUsedTest`'s steps that stand for the next request build their own adapter or container.
 
 **Tests.** `GraphicsUsedTest::test_it_is_read_once_a_request`. It counts the database's queries and `pre_get_posts` across a second `inUse()`, unticked and ticked. Red at GraphicsUsedTest.php:120 before the fix. Break: the answer read again each time, red at :120. GraphicsUsedTest, SiteHealthTest, SettingsPageTest, SettingsFormTest, GraphicEditorTest and GraphicRouteTest are green on lane 3 (115 tests).
+
+**Status:** Accepted.
+
+### D-2747 · The lane's mutants killed, and two rules given one home each (the handback's mutation and coverage gates) · 2026-12-09
+
+**Context.** The lane's handback gates, run on the change since `origin/m20-graphic-orders`, found the following.
+
+- `composer infection:diff`: 29 escaped and 14 uncovered mutants.
+- `npm run mutate:js -- --diff`: no run at all. The sandbox lacked `tests/e2e/support/firefox-home.ts`, which `tests/js/e2e-firefox-home.test.ts` imports (D-2720). Once it ran, one `??` fallback survived.
+- `composer test:coverage`: 7 domain branches not covered. They were all in `TypeName`'s `match` on the enum, whose unhandled case no test reaches.
+
+**Decision.**
+
+- **One rule for the tokens.** `Service\SavedArtTokens::of( store, owner )` gives the tokens of the graphics a signed-in shopper's saved builds hold. `RemovedGraphics::letGo()` (D-2737) and `GraphicUploads` (D-2745) both read it; each had a copy of the rule. It asks the store nothing for a visitor or for no one.
+- **One rule for the orders.** `Domain\Graphic\HoldingOrders::of( graphic )` gives the orders that hold a graphic: its list, else 1.9.0's one order, and 0 is none. `GraphicUntil` reads it. `GraphicPurge::orders()` keeps its own copy for now. The purge is A4's work (D-2507, D-2689), so this lane leaves it alone; it can read `HoldingOrders` once A4 lands.
+- **Rewrites that leave no equivalent mutant.**
+  - `SavedGraphicLine::saving()` returns early for no graphic.
+  - `GraphicsFreed` takes `max( 0, … )` in place of an early return.
+  - `TypeName` uses a ternary on its two types.
+  - `graphicOpen` reads the anchor's `hash`, with no fallback ID.
+- **`SrgbFile` is excluded from Infection**, beside `SrgbProfile`, with the same reason. It reads through WordPress's filesystem, and `SrgbProfileTest` (integration) holds it.
+- **StrykerJS's sandbox carries `firefox-home.ts`**, as it carries `runner-speed.ts` (D-2489).
+
+**Tests.**
+
+- `HoldingOrdersTest` and `SavedArtTokensTest` (the latter also covers `RemovedGraphics`' answers, and checks that it starts no session).
+- `GraphicOwnerColumnsTest`.
+- `MyBuildsViewTest`'s graphic line given by `withKept()`.
+- `UploadLinkTest`'s defaults.
+- "A copy" checks for each `with*()` the lane added.
+- A `GraphicsFreedTest` case two under the count.
 
 **Status:** Accepted.

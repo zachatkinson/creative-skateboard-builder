@@ -26,9 +26,7 @@ final class TypeName {
 	 * @param GraphicType $type The type.
 	 */
 	public static function of( GraphicType $type ): string {
-		return match ( $type ) {
-			GraphicType::Jpeg => 'JPEG',
-			GraphicType::Png  => 'PNG',
-		};
+		// Two types, so one test: a match on the enum leaves a branch, its unhandled case, no test reaches (D-2747).
+		return GraphicType::Png === $type ? 'PNG' : 'JPEG';
 	}
 }

@@ -30,6 +30,7 @@ final class GraphicsFreedTest extends TestCase {
 	public function test_a_shopper_with_room_frees_nothing(): void {
 		self::assertSame( array(), GraphicsFreed::of( array(), 5, array() ) );
 		self::assertSame( array(), GraphicsFreed::of( self::kept( 4 ), 5, array() ) );
+		self::assertSame( array(), GraphicsFreed::of( self::kept( 2 ), 4, array() ), 'two under it' );
 	}
 
 	public function test_one_at_the_count_frees_the_oldest(): void {

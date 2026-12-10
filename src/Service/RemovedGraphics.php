@@ -13,6 +13,8 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicOwners;
 use CreativeBranding\SkateboardBuilder\Port\GraphicsCarted;
 use CreativeBranding\SkateboardBuilder\Port\SavedBuildStore;
 
+use function in_array;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -46,24 +48,6 @@ final class RemovedGraphics {
 	 * @param string $token The graphic's token.
 	 */
 	public function letGo( string $token ): bool {
-		return ! $this->carted->carts( $token ) && ! $this->savedWith( $token ) && $this->own->delete( $token );
-	}
-
-	/**
-	 * Whether a build the shopper saved holds the graphic: a signed-in shopper's alone, as only they save builds.
-	 *
-	 * @param string $token The graphic's token.
-	 */
-	private function savedWith( string $token ): bool {
-		$user = $this->owners->current( false )?->userId() ?? 0;
-		if ( $user <= 0 ) {
-			return false;
-		}
-		foreach ( $this->saved->of( $user ) as $build ) {
-			if ( $token === $build->art?->token ) {
-				return true;
-			}
-		}
-		return false;
+		return ! $this->carted->carts( $token ) && ! in_array( $token, SavedArtTokens::of( $this->saved, $this->owners->current( false ) ), true ) && $this->own->delete( $token );
 	}
 }

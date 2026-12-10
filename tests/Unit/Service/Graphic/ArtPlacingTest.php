@@ -244,6 +244,7 @@ final class ArtPlacingTest extends TestCase {
 	public function test_removing_deletes_the_graphic_nothing_else_holds(): void {
 		$saved   = new InMemorySavedBuilds();
 		$placing = $this->placing->withRemoved( new RemovedGraphics( new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ) ), $saved, $this->graphics, $this->graphics ) );
+		self::assertNotSame( $this->placing, $placing, 'a copy' );
 		$this->graphics->carted = array( self::TOKEN );
 		$placing->remove( self::KIT );
 		self::assertArrayHasKey( self::TOKEN, $this->graphics->records, 'a line of the cart holds it' );

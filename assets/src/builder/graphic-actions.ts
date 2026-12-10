@@ -138,12 +138,14 @@ export const graphicActions = {
 	 */
 	graphicOpen: withSyncEvent( ( event: MouseEvent ): void => {
 		// The section the link's own address names, as the template writes it, not an ID kept here too (D-2743).
+		const link = on();
 		const field =
-			document
-				.getElementById(
-					on()?.getAttribute( 'href' )?.slice( 1 ) ?? ''
-				)
-				?.querySelector< HTMLElement >( 'input[type=file]' ) ?? null;
+			link instanceof HTMLAnchorElement
+				? ( document
+						.getElementById( link.hash.slice( 1 ) )
+						?.querySelector< HTMLElement >( 'input[type=file]' ) ??
+					null )
+				: null;
 		if ( null !== field ) {
 			event.preventDefault();
 			field.focus();

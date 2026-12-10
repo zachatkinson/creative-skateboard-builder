@@ -37,6 +37,16 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPictureFiles;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySavedBuilds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
+use CreativeBranding\SkateboardBuilder\Front\SavedGraphicLine;
+use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
+use CreativeBranding\SkateboardBuilder\Service\GraphicUntil;
+use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
+use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 
@@ -142,5 +152,24 @@ final class MyBuildsViewTest extends TestCase {
 		self::assertSame( 'A saved build', $this->view()->named( self::build(), null ) );
 		$this->pricing->decimals = 99;
 		self::assertSame( 'A saved build', $this->view()->name( self::build() ), 'a build that cannot be priced' );
+	}
+
+	// #299 (D-2738): a copy given the graphic's line says until when the build's graphic is kept; the view before says
+	// it is saved with the build, as 1.9.0's did.
+	public function test_a_copy_given_the_graphics_line_says_until_when_it_is_kept(): void {
+		$graphics                    = new InMemoryGraphics();
+		$graphics->asking            = GraphicOwner::signedIn( 7 );
+		$token                       = str_repeat( 'a', 32 );
+		$graphics->records[ $token ] = new Graphic( $token, GraphicOwner::signedIn( 7 )->key, GraphicType::Png, 10, 10, 10, new DateTimeImmutable( '2026-12-06T12:00:00Z' ), 0 );
+		$line                        = new SavedGraphicLine( new GraphicUntil( new OwnGraphics( $graphics, $graphics, $graphics, new GraphicRemoval( $graphics, $graphics, new FakeLogger() ) ), $graphics, $graphics ) );
+		$at                          = new DateTimeImmutable( '2026-11-01' );
+		$build                       = new SavedBuild( self::UUID, 7, self::KIT, self::COMPLETE, true, '', $at, $at, null, new SavedArt( $token, '0,0,215900,0' ) );
+		$view                        = $this->view();
+		$kept                        = $view->withKept( $line );
+		$photo                       = static fn(): string => '';
+		self::assertNotSame( $view, $kept );
+		self::assertSame( GraphicWords::saved(), $view->entry( $build, null, '', $photo )['graphic'], 'the view before left as it was' );
+		self::assertSame( $line->row( new SavedArt( $token, '0,0,215900,0' ) ), $kept->entry( $build, null, '', $photo )['graphic'] );
+		self::assertNotSame( GraphicWords::saved(), $kept->entry( $build, null, '', $photo )['graphic'] );
 	}
 }

@@ -66,8 +66,11 @@ final class GraphicMemoryHealthTest extends TestCase {
 		$graphics       = new InMemoryGraphics();
 		$graphics->room = 0;
 		$graphics->used = false;
-		$health         = ( new GraphicMemoryHealth( static fn(): InMemoryGraphics => $graphics ) )->withUsed( static fn(): InMemoryGraphics => $graphics );
+		$plain          = new GraphicMemoryHealth( static fn(): InMemoryGraphics => $graphics );
+		$health         = $plain->withUsed( static fn(): InMemoryGraphics => $graphics );
 		$tests          = array( 'direct' => array( 'theirs' => array() ) );
+		self::assertNotSame( $plain, $health, 'a copy' );
+		self::assertArrayHasKey( GraphicMemoryHealth::TEST_MEMORY, (array) ( (array) $plain->tests( $tests ) )['direct'], 'the one before left as it was' );
 		self::assertSame( $tests, $health->tests( $tests ) );
 		$graphics->used = true;
 		self::assertArrayHasKey( GraphicMemoryHealth::TEST_MEMORY, (array) ( (array) $health->tests( $tests ) )['direct'] );

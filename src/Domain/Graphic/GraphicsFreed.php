@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Domain\Graphic;
 use function array_slice;
 use function count;
 use function in_array;
+use function max;
 use function usort;
 
 /**
@@ -36,10 +37,7 @@ final class GraphicsFreed {
 	 * @throws GraphicRefused Where too few are free to leave room.
 	 */
 	public static function of( array $kept, int $most, array $held ): array {
-		$need = count( $kept ) - $most + 1;
-		if ( $need <= 0 ) {
-			return array();
-		}
+		$need = max( 0, count( $kept ) - $most + 1 );
 		$free = array();
 		foreach ( $kept as $graphic ) {
 			if ( ! $graphic->ordered() && ! in_array( $graphic->token, $held, true ) ) {

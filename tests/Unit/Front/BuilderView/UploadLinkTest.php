@@ -54,7 +54,7 @@ final class UploadLinkTest extends TestCase {
 			self::assertSame( array( '', '', '' ), array_column( (array) UploadLink::onto( self::step(), $editor )['options'], 'upload' ) );
 			self::assertSame( 'The build so far: Deck: Blank.', UploadLink::said( 'The build so far: Deck: Blank.', $editor, self::picked() ) );
 		}
-		self::assertSame( array( 'title' => 'Trucks' ), UploadLink::onto( array( 'title' => 'Trucks' ), array( 'shown' => true, 'closed' => false ) ), 'a step with no cards' );
+		self::assertSame( array( 'title' => 'Trucks', 'slot' => 'trucks' ), UploadLink::onto( array( 'title' => 'Trucks', 'slot' => 'trucks' ), array( 'shown' => true, 'closed' => false ) ), 'a step with no cards, left whole' );
 	}
 
 	// The lane audit's minor 6 (D-2743): once the shopper's graphic is on the deck, neither the link nor the status
@@ -89,5 +89,18 @@ final class UploadLinkTest extends TestCase {
 	 */
 	private static function picked(): BuildLink {
 		return new BuildLink( array( 'deck' => 2 ), array( 'deck' => 1 ) );
+	}
+
+	// What the view leaves out is read as its default: a card without `checked` is not picked, an editor without
+	// `closed` takes an upload, and a status with nothing before it starts with the line.
+	public function test_what_the_view_leaves_out_is_read_as_its_default(): void {
+		$step = array(
+			'options' => array(
+				array( 'id' => 2, 'graphic' => 'Takes your own graphic' ),
+				array( 'id' => 3, 'checked' => true, 'graphic' => 'Takes your own graphic' ),
+			),
+		);
+		self::assertSame( array( '', 'Upload your graphic' ), array_column( (array) UploadLink::onto( $step, array( 'shown' => true ) )['options'], 'upload' ) );
+		self::assertSame( UploadWords::below(), UploadLink::said( '', array( 'shown' => true ), self::picked() ) );
 	}
 }

@@ -224,7 +224,9 @@ final class GraphicUploadsTest extends TestCase {
 	// the oldest no order or saved build holds is.
 	public function test_a_graphic_a_saved_build_holds_is_never_the_one_replaced(): void {
 		$saved                  = new InMemorySavedBuilds();
+		$plain                  = $this->uploads;
 		$this->uploads          = $this->uploads->withSaved( $saved );
+		self::assertNotSame( $plain, $this->uploads, 'a copy' );
 		$this->graphics->asking = GraphicOwner::signedIn( 5 );
 		$kept                   = array();
 		for ( $i = 0; $i < 5; ++$i ) {
