@@ -23,18 +23,42 @@ use PHPUnit\Framework\TestCase;
 final class ReviewWordsTest extends TestCase {
 
 	public function test_the_plugins_three_reasons_unless_the_shop_has_its_own(): void {
-		self::assertSame(
-			array(
-				'The graphic uses art you don\'t own or have permission to print.',
-				'The graphic is too low in resolution to print well on the deck.',
-				'The graphic shows something the shop doesn\'t print.',
-			),
-			ReviewWords::reasons( PrintSettings::read( null ) )
+		$own = array(
+			'The graphic uses art you don\'t own or have permission to print.',
+			'The graphic is too low in resolution to print well on the deck.',
+			'The graphic shows something the shop doesn\'t print.',
 		);
-		self::assertSame( array( 'One', 'Two' ), ReviewWords::reasons( PrintSettings::read( array( 'graphic_refusals' => "One\nTwo" ) ) ) );
+		self::assertSame( $own, ReviewWords::kept( PrintSettings::read( null ) ) );
+		self::assertSame( array( 'One', 'Two' ), ReviewWords::kept( PrintSettings::read( array( 'graphic_refusals' => "One\nTwo" ) ) ) );
+		// A4's audit, F4 and F9 (D-2694): each offered by a key of the reason as kept, shown in the request's language.
+		$keys = array_map( ReviewWords::key( ... ), $own );
+		self::assertSame( array_combine( $keys, $own ), ReviewWords::reasons( PrintSettings::read( null ) ) );
+		self::assertSame( 16, strlen( $keys[0] ) );
+		self::assertSame( substr( hash( 'sha256', 'One' ), 0, 16 ), ReviewWords::key( 'One' ) );
+		self::assertSame( $own[1], ReviewWords::chosen( PrintSettings::read( null ), $keys[1] ) );
+		self::assertSame( '', ReviewWords::chosen( PrintSettings::read( array( 'graphic_refusals' => "One\nTwo" ) ), $keys[1] ), 'a key from before the shop changed its reasons' );
+		self::assertSame( 'Two', ReviewWords::chosen( PrintSettings::read( array( 'graphic_refusals' => "One\nTwo" ) ), ReviewWords::key( 'Two' ) ) );
+		foreach ( $own as $kept ) {
+			self::assertSame( $kept, ReviewWords::told( $kept ) );
+		}
+		self::assertSame( 'Our own words.', ReviewWords::told( 'Our own words.' ) );
 	}
 
 	// D-2509: the order's note where the refund is recorded but the gateway can't send it.
+	public function test_the_plugins_reasons_are_told_in_the_readers_language_and_the_shops_as_written(): void {
+		// D-2694: kept in English, translated where read.
+		$kept = ReviewWords::kept( PrintSettings::read( null ) );
+		self::assertCount( 3, $kept );
+		$GLOBALS['cbuild_test_translations'] = array_combine( $kept, array( 'Un', 'Deux', 'Trois' ) );
+		try {
+			self::assertSame( array( 'Un', 'Deux', 'Trois' ), array_map( ReviewWords::told( ... ), $kept ) );
+			self::assertSame( 'Not on our decks.', ReviewWords::told( 'Not on our decks.' ) );
+			self::assertSame( array( 'Un', 'Deux', 'Trois' ), array_values( ReviewWords::reasons( PrintSettings::read( null ) ) ) );
+		} finally {
+			unset( $GLOBALS['cbuild_test_translations'] );
+		}
+	}
+
 	public function test_a_refund_paid_by_hand_is_said_to_staff(): void {
 		self::assertSame( 'The deck\'s refund is recorded, but the payment method can\'t send it. Pay it back to the shopper yourself.', ReviewWords::byHand() );
 	}
@@ -43,6 +67,8 @@ final class ReviewWordsTest extends TestCase {
 		self::assertSame( 'Waiting for approval. Nothing prints until you approve it.', ReviewWords::state( ReviewState::Pending ) );
 		self::assertSame( 'Approved for print.', ReviewWords::state( ReviewState::Approved ) );
 		self::assertSame( 'Refused, and the deck refunded.', ReviewWords::state( ReviewState::Refused ) );
+		self::assertSame( 'Refused. Nothing was refunded, as the order isn\'t paid.', ReviewWords::state( ReviewState::Refused, false ) );
+		self::assertSame( 'Approved for print.', ReviewWords::state( ReviewState::Approved, false ) );
 		$said = array_map( static fn( ReviewRefusal $refusal ): string => ReviewWords::refused( $refusal ), ReviewRefusal::cases() );
 		self::assertSame(
 			array(
@@ -51,6 +77,8 @@ final class ReviewWordsTest extends TestCase {
 				'Choose a reason to refuse the graphic.',
 				'Approve the graphic before its print file is made.',
 				'WooCommerce couldn\'t refund the deck, so the graphic is still waiting. Check the order\'s notes, then try again.',
+				'This graphic is being refused in another window. Reload the order in a moment to see how it went.',
+				'This order is cancelled, failed or refunded, so its graphic isn\'t printed.',
 			),
 			$said
 		);
@@ -59,6 +87,9 @@ final class ReviewWordsTest extends TestCase {
 	public function test_the_shoppers_notes(): void {
 		self::assertSame( 'Your own graphic on Deck 8.5 is approved and goes to print.', ReviewWords::approved( 'Deck 8.5' ) );
 		self::assertSame( 'The shop can\'t print your own graphic on Deck 8.5, and has refunded the deck. It is too soft.', ReviewWords::refusedNote( 'Deck 8.5', 'It is too soft.' ) );
+		self::assertSame( 'The shop can\'t print your own graphic on Deck 8.5. Nothing was taken for the deck, so there is nothing to refund. It is too soft.', ReviewWords::refusedNote( 'Deck 8.5', 'It is too soft.', false ) );
+		self::assertSame( 'Nothing was refunded, as the order isn\'t paid. Take the deck off the order before it is paid.', ReviewWords::unpaid() );
+		self::assertSame( 'WooCommerce couldn\'t refund the deck, so the graphic is still waiting. It said: Declined.', sprintf( ReviewWords::notRefunded(), 'Declined.' ) );
 	}
 
 	public function test_each_print_outcome_names_the_deck(): void {

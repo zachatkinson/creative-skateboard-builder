@@ -324,8 +324,12 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		$graphic = $this->upload( $this->ana );
 		self::assertFileExists( self::folder() . '/' . $graphic->fileName() );
 		self::assertCount( 2, $this->filesOf( $graphic ), 'the print file and its display copy (D-2297)' );
+		// A4's audit, A-2 (D-2685): and a line's print file, which `Graphic::files()` does not name.
+		$printed = self::folder() . '/' . $graphic->token . '.print.7.png';
+		copy( self::folder() . '/' . $graphic->fileName(), $printed );
 		wp_delete_post( $this->postOf( $graphic ), true );
 		self::assertSame( array(), $this->filesOf( $graphic ), 'both go' );
+		self::assertFileDoesNotExist( $printed, 'and the print file' );
 	}
 
 	// Audit SEC-3, UPD-4 (D-2272): a file whose record went where nothing deleted it (here the plugin's listener taken
@@ -345,11 +349,16 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 			add_action( 'before_delete_post', array( $this->service( GraphicHooks::class ), 'deleted' ), 10, 2 );
 		}
 		$now = time();
+		// A4's audit, A-2 (D-2685): a print file whose record is gone is swept as the original is.
+		$printed = self::folder() . '/' . $orphan->token . '.print.7.png';
+		copy( self::folder() . '/' . $orphan->fileName(), $printed );
+		touch( $printed, $now - 7 * DAY_IN_SECONDS - 1 );
 		touch( self::folder() . '/' . $orphan->fileName(), $now - 7 * DAY_IN_SECONDS - 1 );
 		touch( self::folder() . '/' . $young->fileName(), $now - 7 * DAY_IN_SECONDS + 60 );
 		touch( self::folder() . '/' . $held->fileName(), $now - 400 * DAY_IN_SECONDS );
 		self::assertSame( 0, $this->purge( $now ), 'no graphic is due' );
 		self::assertFileDoesNotExist( self::folder() . '/' . $orphan->fileName() );
+		self::assertFileDoesNotExist( $printed, 'its print file too' );
 		self::assertFileExists( self::folder() . '/' . $young->fileName(), 'not yet past the retention' );
 		self::assertFileExists( self::folder() . '/' . $held->fileName(), 'an order holds it' );
 		foreach ( array( 'index.php', '.htaccess', 'web.config' ) as $rules ) {
@@ -377,6 +386,9 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 			$file    = self::folder() . '/' . $graphic->fileName();
 			$view    = self::folder() . '/' . $graphic->token . '-view.webp';
 			copy( $file, $view );
+			// A4's audit, A-2 (D-2685): a line's print file goes with it there too.
+			$printed = self::folder() . '/' . $graphic->token . '.print.7.jpg';
+			copy( $file, $printed );
 			self::assertFileExists( $file );
 			self::assertStringContainsString( '/sites/' . $site . '/', $file );
 		} finally {
@@ -390,6 +402,7 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 			wpmu_delete_user( $this->ana );
 			self::assertFileDoesNotExist( $file );
 			self::assertFileDoesNotExist( $view, 'its display copy too (D-2297)' );
+			self::assertFileDoesNotExist( $printed, 'and its print file (D-2685)' );
 		} finally {
 			// The suite puts every hook back after the test.
 			NetworkFile::remove();

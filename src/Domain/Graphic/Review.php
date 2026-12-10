@@ -29,8 +29,9 @@ final readonly class Review {
 	 * @param string                 $reason Why it was refused, as staff chose it; empty otherwise.
 	 * @param int                    $by     The user who decided it, or 0.
 	 * @param DateTimeImmutable|null $at     When, in UTC, or null while it waits.
+	 * @param bool                   $refunded Whether a refusal refunded the deck: not on an order not paid (D-2692).
 	 */
-	private function __construct( public ReviewState $state, public string $reason, public int $by, public ?DateTimeImmutable $at ) {}
+	private function __construct( public ReviewState $state, public string $reason, public int $by, public ?DateTimeImmutable $at, public bool $refunded = true ) {}
 
 	/**
 	 * A review waiting for staff.
@@ -63,7 +64,9 @@ final readonly class Review {
 		if ( ! is_string( $reason ) || ! is_int( $by ) || $by < 1 || null === $at || ( ReviewState::Refused === $state ) !== $why ) {
 			return null;
 		}
-		return new self( $state, $reason, $by, $at );
+		// Only false says a refusal refunded nothing; one kept before the flag was refunded (D-2692).
+		$refunded = $stored['refunded'] ?? true;
+		return new self( $state, $reason, $by, $at, false !== $refunded );
 	}
 
 	/**
@@ -86,9 +89,10 @@ final readonly class Review {
 	 * @param string            $reason Why.
 	 * @param int               $by     Who refuses it.
 	 * @param DateTimeImmutable $at     When, in UTC.
+	 * @param bool              $refunded Whether the deck was refunded: not on an order not paid (D-2692).
 	 */
-	public function refuse( string $reason, int $by, DateTimeImmutable $at ): ?self {
-		return $this->decided() || $by < 1 || '' === $reason ? null : new self( ReviewState::Refused, $reason, $by, $at );
+	public function refuse( string $reason, int $by, DateTimeImmutable $at, bool $refunded = true ): ?self {
+		return $this->decided() || $by < 1 || '' === $reason ? null : new self( ReviewState::Refused, $reason, $by, $at, $refunded );
 	}
 
 	/**
@@ -109,10 +113,11 @@ final readonly class Review {
 	 */
 	public function toArray(): array {
 		return array(
-			'state'  => $this->state->value,
-			'reason' => $this->reason,
-			'by'     => $this->by,
-			'at'     => null === $this->at ? '' : Moment::write( $this->at ),
+			'state'    => $this->state->value,
+			'reason'   => $this->reason,
+			'by'       => $this->by,
+			'at'       => null === $this->at ? '' : Moment::write( $this->at ),
+			'refunded' => $this->refunded,
 		);
 	}
 }

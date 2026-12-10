@@ -44,6 +44,26 @@ final class InMemoryGraphicReviews implements GraphicReviews {
 	 */
 	public array $notes = array();
 
+	/**
+	 * The lines a refusal holds, as `order:item` (D-2691).
+	 *
+	 * @var array<string, true>
+	 */
+	public array $locked = array();
+
+	/**
+	 * Each lock and unlock asked for, in order.
+	 *
+	 * @var list<string>
+	 */
+	public array $locks = array();
+
+	/**
+	 * Whether the order is paid, and whether it ended (D-2692).
+	 */
+	public bool $paid  = true;
+	public bool $ended = false;
+
 	public function lines( int $order ): array {
 		return $this->orders[ $order ] ?? array();
 	}
@@ -52,9 +72,31 @@ final class InMemoryGraphicReviews implements GraphicReviews {
 		$this->orders[ $order ][ $item ]['review'] = $review;
 	}
 
-	public function refund( int $order, int $item, string $reason, string $byHand ): bool {
+	public function refund( int $order, int $item, string $reason, string $byHand ): ?string {
 		$this->refunds[] = array( $order, $item, $reason, $byHand );
-		return $this->refunding;
+		return $this->refunding ? null : 'The gateway refused.';
+	}
+
+	public function lock( int $order, int $item, int $now ): bool {
+		$this->locks[] = 'lock';
+		if ( isset( $this->locked[ $order . ':' . $item ] ) ) {
+			return false;
+		}
+		$this->locked[ $order . ':' . $item ] = true;
+		return true;
+	}
+
+	public function unlock( int $order, int $item ): void {
+		$this->locks[] = 'unlock';
+		unset( $this->locked[ $order . ':' . $item ] );
+	}
+
+	public function paid( int $order ): bool {
+		return $this->paid;
+	}
+
+	public function ended( int $order ): bool {
+		return $this->ended;
 	}
 
 	public function printed( int $order, int $item, string $file ): void {

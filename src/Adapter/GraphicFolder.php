@@ -10,7 +10,9 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintFile;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
+use CreativeBranding\SkateboardBuilder\Port\GraphicPrints;
 use DirectoryIterator;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\LocalDisk;
@@ -29,7 +31,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.9.0
  */
-final class GraphicFolder implements GraphicFiles {
+final class GraphicFolder implements GraphicFiles, GraphicPrints {
 
 	/**
 	 * The rules each server reads, by file.
@@ -161,6 +163,24 @@ final class GraphicFolder implements GraphicFiles {
 			}
 		}
 		return $names;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param string $token The graphic's token.
+	 */
+	public function prints( string $token ): array {
+		$folder = self::folder();
+		if ( null === $folder || ! GraphicToken::is( $token ) ) {
+			return array();
+		}
+		// The token is 32 hexadecimal characters, so the pattern has nothing glob() reads but its own `*`.
+		$found = glob( $folder . '/' . $token . '.print.*' );
+		$names = array_map( 'basename', false === $found ? array() : $found );
+		return array_values( array_filter( $names, static fn( string $name ): bool => PrintFile::of( $name ) === $token ) );
 	}
 
 	/**

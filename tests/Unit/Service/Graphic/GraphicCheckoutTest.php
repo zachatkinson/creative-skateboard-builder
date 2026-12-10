@@ -118,6 +118,30 @@ final class GraphicCheckoutTest extends TestCase {
 		self::assertSame( OrderRefusal::NotOnDeck, $this->checkout( $states )->refusal( self::KIT, self::DECK, true, true ) );
 	}
 
+	// A4's audit, A-1 (D-2684): a deck's cart line whose graphic was deleted after it was carted, or is no longer the
+	// shopper's, is gone; one still kept is not, and a line that carries no graphic never is. It does not cover the
+	// checkout's hooks, which `GraphicCheckoutTest` (integration) covers.
+	public function test_a_carted_graphic_deleted_since_or_not_the_shoppers_is_gone(): void {
+		$this->graphics->asking = GraphicOwner::signedIn( 1 );
+		$line                   = array(
+			'token'  => self::TOKEN,
+			'kit'    => self::KIT,
+			'deck'   => self::DECK,
+			'at'     => '0,0,215900,0',
+			'dpi'    => 300,
+			'width'  => 215900,
+			'length' => 812800,
+		);
+		self::assertFalse( $this->checkout()->gone( $line ) );
+		self::assertFalse( $this->checkout()->gone( null ), 'a line with no graphic' );
+		self::assertFalse( $this->checkout()->gone( array( 'token' => 'nope' ) ), 'nothing that reads as a graphic\'s line' );
+		$this->graphics->asking = GraphicOwner::signedIn( 2 );
+		self::assertTrue( $this->checkout()->gone( $line ), 'another shopper\'s' );
+		$this->graphics->asking = GraphicOwner::signedIn( 1 );
+		$this->graphics->remove( self::TOKEN );
+		self::assertTrue( $this->checkout()->gone( $line ), 'deleted since' );
+	}
+
 	/**
 	 * The checkout, over the fakes as they stand.
 	 *
@@ -162,6 +186,6 @@ final class GraphicCheckoutTest extends TestCase {
 				unset( $this->placed[ $kit ] );
 			}
 		};
-		return new GraphicCheckout( $states, new ArtPlacing( $states, $own, $decks, $placed ) );
+		return new GraphicCheckout( $states, new ArtPlacing( $states, $own, $decks, $placed ), $own );
 	}
 }

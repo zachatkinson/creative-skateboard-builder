@@ -19,8 +19,10 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Port\GraphicDecks;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
+use CreativeBranding\SkateboardBuilder\Port\GraphicPrints;
 use CreativeBranding\SkateboardBuilder\Port\GraphicImages;
 use CreativeBranding\SkateboardBuilder\Port\GraphicNotKept;
+use CreativeBranding\SkateboardBuilder\Port\GraphicOrderEnds;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOrders;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOwners;
 use CreativeBranding\SkateboardBuilder\Port\GraphicPage;
@@ -33,7 +35,7 @@ use DateTimeImmutable;
  * Every graphic port in one object, so a test reads one state: the records by token, the files by name, the header
  * and the saved size the image editor answers, who is asking, the orders' completion and the settings.
  */
-final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImages, GraphicOwners, GraphicOrders, GraphicTerms, GraphicDecks {
+final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicPrints, GraphicImages, GraphicOwners, GraphicOrders, GraphicOrderEnds, GraphicTerms, GraphicDecks {
 
 	/**
 	 * The pixels GD's memory has room for, or null for none held (D-2238).
@@ -111,6 +113,13 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 	public bool $editable = true;
 
 	/**
+	 * The types no editor saves, where the others are saved.
+	 *
+	 * @var list<GraphicType>
+	 */
+	public array $uneditable = array();
+
+	/**
 	 * The size a print file saved has, where it is not its bytes' (SEC-4).
 	 */
 	public ?int $savedSize = null;
@@ -141,6 +150,13 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 	 * @var array<int, DateTimeImmutable|null>
 	 */
 	public array $orders = array();
+
+	/**
+	 * The orders that ended, cancelled, failed or refunded, with when each was last changed (D-2690).
+	 *
+	 * @var array<int, DateTimeImmutable>
+	 */
+	public array $ended = array();
 
 	/**
 	 * Each ask for orders, by the IDs asked (COH-14, D-2289).
@@ -276,6 +292,10 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 		return array_slice( $names, 0, $most );
 	}
 
+	public function prints( string $token ): array {
+		return array_values( array_filter( array_keys( $this->files ), static fn( string $name ): bool => str_starts_with( $name, $token . '.print.' ) ) );
+	}
+
 	public function delete( string $file ): bool {
 		if ( in_array( $file, $this->undeletable, true ) ) {
 			return false;
@@ -290,7 +310,7 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 	}
 
 	public function editable( GraphicType $type ): bool {
-		return $this->editable;
+		return $this->editable && ! in_array( $type, $this->uneditable, true );
 	}
 
 	public function encode( string $from, string $to, GraphicType $type, array $views ): ?GraphicHeader {
@@ -315,6 +335,10 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 
 	public function isStaff(): bool {
 		return $this->staff;
+	}
+
+	public function ended( array $orders ): array {
+		return array_intersect_key( $this->ended, array_flip( $orders ) );
 	}
 
 	public function held( array $orders ): array {

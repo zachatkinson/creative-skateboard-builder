@@ -15,7 +15,6 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicHolds;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use DateTimeImmutable;
-use WP_Query;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -69,7 +68,9 @@ final class PostGraphicHolds implements GraphicHolds {
 				continue;
 			}
 			$orders = array_values( array_diff( $held, array( $order ) ) );
-			self::keep( $id, $meta, $orders, array() === $orders ? Moment::write( $at ) : '' );
+			// Each let-go is kept, so the unordered clock runs from the last to let go even while a completed order holds it
+			// (A4's audit, A-4, D-2689).
+			self::keep( $id, $meta, $orders, Moment::write( $at ) );
 		}
 	}
 
@@ -83,20 +84,9 @@ final class PostGraphicHolds implements GraphicHolds {
 		if ( ! GraphicToken::is( $token ) ) {
 			return array();
 		}
-		$found = new WP_Query(
-			array(
-				'post_type'              => GraphicKeys::POST_TYPE,
-				'post_status'            => 'private',
-				'name'                   => $token,
-				'posts_per_page'         => 1,
-				'fields'                 => 'ids',
-				'no_found_rows'          => true,
-				'update_post_term_cache' => false,
-			)
-		);
 		$posts = array();
-		foreach ( Cast::ints( $found->posts ) as $id ) {
-			$posts[ $id ] = Cast::map( get_post_meta( $id, GraphicKeys::META, true ) );
+		foreach ( GraphicPosts::found( array( 'name' => $token ) ) as $post ) {
+			$posts[ $post->ID ] = Cast::map( get_post_meta( $post->ID, GraphicKeys::META, true ) );
 		}
 		return $posts;
 	}

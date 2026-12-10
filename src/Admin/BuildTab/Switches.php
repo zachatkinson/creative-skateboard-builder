@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSwitch;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
 
@@ -43,9 +44,11 @@ final class Switches {
 	 *
 	 * @since 1.6.0
 	 *
-	 * @param Fields $fields Draws the fields.
+	 * @param Fields            $fields  Draws the fields.
+	 * @param list<GraphicType> $unsaved The types of graphic no image editor of the site saves, said under Your own
+	 *                                   graphic (#294, D-2731).
 	 */
-	public function __construct( private Fields $fields ) {}
+	public function __construct( private Fields $fields, private array $unsaved = array() ) {}
 
 	/**
 	 * The switches with no script: a box each, and the board's view a list. The 3D view's are `ThreeCard`'s from 1.8.0.
@@ -58,7 +61,7 @@ final class Switches {
 	public function groups( array $settings ): array {
 		$fields = array();
 		foreach ( self::KEYS as $key ) {
-			$fields[] = 'board_view' === $key ? $this->boardBox( $settings ) : $this->box( $key, self::label( $key ), self::note( $key ), $settings );
+			$fields[] = 'board_view' === $key ? $this->boardBox( $settings ) : $this->box( $key, self::label( $key ), GraphicSwitch::KEY === $key ? EditorLine::noted( self::note( $key ), $this->unsaved ) : self::note( $key ), $settings );
 		}
 		return $fields;
 	}
@@ -68,10 +71,12 @@ final class Switches {
 	 *
 	 * @since 1.6.0
 	 *
-	 * @param array<mixed> $settings The settings document to show.
+	 * @param array<mixed>      $settings The settings document to show.
+	 * @param list<GraphicType> $unsaved  The types of graphic no image editor of the site saves, said under Your own
+	 *                                    graphic from 1.10.0 (#294, D-2731).
 	 * @return list<Field>
 	 */
-	public static function form( array $settings ): array {
+	public static function form( array $settings, array $unsaved = array() ): array {
 		$fields = array();
 		foreach ( self::KEYS as $key ) {
 			$field = match ( $key ) {
@@ -88,7 +93,7 @@ final class Switches {
 			};
 			$fields[] = $field;
 		}
-		return $fields;
+		return array( ...$fields, ...EditorLine::fields( $unsaved ) );
 	}
 
 	/**

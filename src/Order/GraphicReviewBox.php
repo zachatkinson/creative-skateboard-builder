@@ -12,6 +12,9 @@ namespace CreativeBranding\SkateboardBuilder\Order;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewRefusal;
 use CreativeBranding\SkateboardBuilder\Support\Inline;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
+use CreativeBranding\SkateboardBuilder\Order\Email\GraphicApprovedEmail;
+use CreativeBranding\SkateboardBuilder\Order\Email\GraphicRefusedEmail;
+use WC_Email;
 use WC_Order;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -33,6 +36,14 @@ final class GraphicReviewBox {
 	 * @since 1.10.0
 	 */
 	public const string ID = 'cbuild-graphic-review';
+
+	/**
+	 * The ID of the notice that says how a decision went, which the redirect after it names, so the browser moves focus
+	 * there and a screen reader reads it (A4's audit, F11, D-2695).
+	 *
+	 * @since 1.10.0
+	 */
+	public const string SAID_ID = 'cbuild-graphic-said';
 
 	/**
 	 * Its stylesheet's handle.
@@ -80,7 +91,7 @@ final class GraphicReviewBox {
 	 */
 	public function add( mixed $screen, mixed $subject = null ): void {
 		$order = self::order( $subject );
-		if ( wc_get_page_screen_id( 'shop-order' ) !== $screen || ! current_user_can( 'edit_shop_orders' ) || null === $order ) {
+		if ( wc_get_page_screen_id( 'shop-order' ) !== $screen || null === $order || ! self::allowed( $order ) ) {
 			return;
 		}
 		$lines = $this->view->of( $order );
@@ -103,7 +114,7 @@ final class GraphicReviewBox {
 	 */
 	public function render( mixed $subject = null ): void {
 		$order = self::order( $subject );
-		if ( null === $order || ! current_user_can( 'edit_shop_orders' ) ) {
+		if ( null === $order || ! self::allowed( $order ) ) {
 			return;
 		}
 		$lines       = $this->shown[ $order->get_id() ] ?? $this->view->of( $order );
@@ -136,16 +147,37 @@ final class GraphicReviewBox {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a code to put in words, which changes nothing.
 		$code    = isset( $_GET[ GraphicReviewActions::SAID ] ) && is_string( $_GET[ GraphicReviewActions::SAID ] ) ? sanitize_key( wp_unslash( $_GET[ GraphicReviewActions::SAID ] ) ) : '';
 		$refusal = ReviewRefusal::tryFrom( $code );
-		$text    = match ( $code ) {
-			'approve' => __( 'Approved. The print file is being made, and the shopper is told.', 'creative-skateboard-builder' ),
-			'refuse'  => __( 'Refused. The deck is refunded, and the shopper is told why.', 'creative-skateboard-builder' ),
-			'again'   => __( 'The print file is being made again.', 'creative-skateboard-builder' ),
-			default   => null === $refusal ? '' : ReviewWords::refused( $refusal ),
+		// Each says the shopper is emailed only where the shop sends that email (A4's audit, F10, D-2695).
+		$text = match ( $code ) {
+			'approve'       => self::emailed( GraphicApprovedEmail::class ) ? __( 'Approved. The print file is being made, and the shopper is emailed.', 'creative-skateboard-builder' ) : __( 'Approved. The print file is being made.', 'creative-skateboard-builder' ),
+			'refuse'        => self::emailed( GraphicRefusedEmail::class ) ? __( 'Refused. The deck is refunded, and the shopper is emailed why.', 'creative-skateboard-builder' ) : __( 'Refused. The deck is refunded.', 'creative-skateboard-builder' ),
+			'refuse_unpaid' => self::emailed( GraphicRefusedEmail::class ) ? __( 'Refused. Nothing was refunded, as the order isn\'t paid, and the shopper is emailed why.', 'creative-skateboard-builder' ) : __( 'Refused. Nothing was refunded, as the order isn\'t paid.', 'creative-skateboard-builder' ),
+			'again'         => __( 'The print file is being made again.', 'creative-skateboard-builder' ),
+			default         => null === $refusal ? '' : ReviewWords::refused( $refusal ),
 		};
 		return array(
 			'text'  => $text,
 			'error' => null !== $refusal,
 		);
+	}
+
+	/**
+	 * Whether the user may edit this order, as the decisions ask (A4's audit, F8, D-2695).
+	 *
+	 * @param WC_Order $order The order.
+	 */
+	private static function allowed( WC_Order $order ): bool {
+		return current_user_can( 'edit_shop_orders' ) && current_user_can( 'edit_shop_order', $order->get_id() );
+	}
+
+	/**
+	 * Whether the shop sends one of the graphic's emails.
+	 *
+	 * @param class-string $email The email's class, as WooCommerce's mailer keys it.
+	 */
+	private static function emailed( string $email ): bool {
+		$found = WC()->mailer()->get_emails()[ $email ] ?? null;
+		return $found instanceof WC_Email && $found->is_enabled();
 	}
 
 	/**

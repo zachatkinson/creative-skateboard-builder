@@ -62,6 +62,6 @@ final class WpPrintImages implements PrintImages {
 	 * @param string $type `png` or `jpeg`.
 	 */
 	private static function imagick( string $type ): bool {
-		return GraphicImagickEditor::class === GraphicEditors::under( static fn(): string|false => _wp_image_editor_choose( array( 'mime_type' => 'image/' . $type ) ) );
+		return GraphicImagickEditor::class === ChosenEditor::of( 'image/' . $type );
 	}
 }

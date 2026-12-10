@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Switches;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\ThreeCard;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeBuilderPosts;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -42,6 +43,25 @@ final class LayoutTest extends TestCase {
 			'fields' => $fields,
 			'card'   => $form['card']->toArray(),
 		);
+	}
+
+	// #294 (D-2731): where no image editor of the site saves a type a shopper may upload, the Layout card says so under
+	// Your own graphic, in the admin kit's form and the form with no script; where each is saved, nothing is said.
+	public function test_where_no_editor_saves_a_type_the_card_says_so_under_your_own_graphic(): void {
+		$layout = new Layout( new Fields(), null, array( GraphicType::Png ) );
+		$form   = $layout->form( array(), array(), 7 );
+		$fields = array();
+		foreach ( $form['fields'] as $field ) {
+			$fields[ (string) $field->toArray()['id'] ] = $field->toArray();
+		}
+		$said = 'No image editor on this site can save a PNG image, so a shopper who uploads one as their own graphic is refused every time. Ask your host to turn on PHP\'s Imagick or GD extension. An image plugin\'s own editor is used only where it extends WordPress\'s Imagick or GD editor.';
+		self::assertSame( array( ...Switches::ids(), 'graphic_editor_said', 'layout_said' ), array_slice( array_keys( $fields ), 6 ) );
+		self::assertSame( array( 'Image editor', $said, true ), array( $fields['graphic_editor_said']['label'], $fields['graphic_editor_said']['value'] ?? null, $fields['graphic_editor_said']['readOnly'] ?? null ) );
+		self::assertContains( 'graphic_editor_said', $form['card']->toArray()['fields'] );
+		$switches = $layout->groups( array(), array(), 7 )[2]['fields'];
+		self::assertSame( "A deck whose Part specs take your own graphic lets the shopper upload a JPEG or PNG of their own. A build that holds one can't be added to the cart yet. " . $said, $switches[6]['note'] );
+		self::assertSame( 'A card whose part a suggested build uses says which, such as "Picked for Street". Off, no card says it.', $switches[1]['note'], 'said under Your own graphic alone' );
+		self::assertNotContains( 'graphic_editor_said', self::form( array(), array() )['card']['fields'], 'nothing where each type is saved' );
 	}
 
 	public function test_each_choice_is_named_for_the_owner(): void {

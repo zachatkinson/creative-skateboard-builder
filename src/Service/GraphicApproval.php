@@ -62,6 +62,9 @@ final class GraphicApproval {
 		if ( null === $found ) {
 			return ReviewRefusal::Missing;
 		}
+		if ( $this->reviews->ended( $order ) ) {
+			return ReviewRefusal::Ended;
+		}
 		$approved = $found['review']->approve( $by, $this->clock->now() );
 		if ( null === $approved ) {
 			return ReviewRefusal::Decided;
@@ -104,7 +107,7 @@ final class GraphicApproval {
 	}
 
 	/**
-	 * Refuse a line's graphic for one of the shop's reasons, refunding the line; or say why not.
+	 * Refuse a line's graphic for one of the shop's reasons, refunding the line where the order is paid; or say why not.
 	 *
 	 * @since 1.10.0
 	 *
@@ -114,17 +117,49 @@ final class GraphicApproval {
 	 * @param list<string> $reasons The shop's reasons, as offered.
 	 * @param int          $by      Who refuses it.
 	 * @param string       $byHand  The note for staff where the payment's gateway can't send the refund (D-2509).
+	 * @param string       $failed  The note for staff where WooCommerce didn't refund it: `%s` is what it said (D-2693).
 	 */
-	public function refuse( int $order, int $item, string $reason, array $reasons, int $by, string $byHand ): ?ReviewRefusal {
+	public function refuse( int $order, int $item, string $reason, array $reasons, int $by, string $byHand, string $failed ): ?ReviewRefusal {
+		if ( null === ( $this->reviews->lines( $order )[ $item ] ?? null ) ) {
+			return ReviewRefusal::Missing;
+		}
+		// One refusal of a line at a time, so two requests at once refund it once (A4's audit, F2, D-2691).
+		if ( ! $this->reviews->lock( $order, $item, $this->clock->now()->getTimestamp() ) ) {
+			return ReviewRefusal::Busy;
+		}
+		try {
+			return $this->refused( $order, $item, $reason, $reasons, $by, $byHand, $failed );
+		} finally {
+			$this->reviews->unlock( $order, $item );
+		}
+	}
+
+	/**
+	 * Refuse a line held for it, read again now it is held.
+	 *
+	 * @param int          $order   The order's ID.
+	 * @param int          $item    The line's ID.
+	 * @param string       $reason  The reason chosen.
+	 * @param list<string> $reasons The shop's reasons, as offered.
+	 * @param int          $by      Who refuses it.
+	 * @param string       $byHand  The note where the gateway can't send the refund.
+	 * @param string       $failed  The note where WooCommerce didn't refund it.
+	 */
+	private function refused( int $order, int $item, string $reason, array $reasons, int $by, string $byHand, string $failed ): ?ReviewRefusal {
 		$found = $this->reviews->lines( $order )[ $item ] ?? null;
 		if ( null === $found ) {
 			return ReviewRefusal::Missing;
 		}
-		$refused = in_array( $reason, $reasons, true ) ? $found['review']->refuse( $reason, $by, $this->clock->now() ) : null;
+		// Nothing was taken on an order not paid, so nothing is refunded (A4's audit, F3, D-2692).
+		$paid    = $this->reviews->paid( $order );
+		$refused = in_array( $reason, $reasons, true ) ? $found['review']->refuse( $reason, $by, $this->clock->now(), $paid ) : null;
 		if ( null === $refused ) {
 			return $found['review']->decided() ? ReviewRefusal::Decided : ReviewRefusal::NoReason;
 		}
-		if ( ! $this->reviews->refund( $order, $item, $reason, $byHand ) ) {
+		$failure = $paid ? $this->reviews->refund( $order, $item, $reason, $byHand ) : null;
+		if ( null !== $failure ) {
+			// What WooCommerce or the gateway said, for staff, whom the refusal's words send to the notes (F5, D-2693).
+			$this->reviews->note( $order, sprintf( $failed, $failure ), false );
 			return ReviewRefusal::NotRefunded;
 		}
 		$this->reviews->decide( $order, $item, $refused );

@@ -68,6 +68,15 @@ final class PrintLayoutTest extends TestCase {
 		self::assertNull( PrintLayout::of( self::line( '0,0,25400,0', 254000, 304826 ), new ArtSize( 10, 10 ), 1000, 0 ) );
 	}
 
+	public function test_a_graphic_resized_past_the_most_pixels_is_refused(): void {
+		// A4's audit, A-3 (D-2688): a graphic placed four decks wide on a 32 in deck, at 600 DPI, is 76,800 pixels
+		// square once resized, 5.9 gigapixels, though the file itself is 102 megapixels.
+		self::assertNull( PrintLayout::of( self::line( '0,0,3251200,0' ), new ArtSize( 1000, 1000 ), 600, 125 ) );
+		// The graphic at 10,000 by 12,000 pixels exactly is taken, one more row is not, in a small file.
+		self::assertNotNull( PrintLayout::of( self::line( '0,0,254000,0', 25400, 25400 ), new ArtSize( 10000, 12000 ), 1000, 0 ) );
+		self::assertNull( PrintLayout::of( self::line( '0,0,254000,0', 25400, 25400 ), new ArtSize( 10000, 12001 ), 1000, 0 ) );
+	}
+
 	/**
 	 * A deck's line.
 	 *

@@ -80,4 +80,12 @@ final class GraphicLineKeys {
 	 * @since 1.10.0
 	 */
 	public const JOB = 'cbuild_make_print_file';
+
+	/**
+	 * What follows a graphic's token in a line's print file's name (`PrintFile::PRINTED`), for the network's must-use
+	 * file, which uninstall.php loads below the floor, where the domain can't be (D-2685).
+	 *
+	 * @since 1.10.0
+	 */
+	public const PRINTED = '\.print\.[1-9][0-9]{0,19}\.(?:png|jpg)';
 }

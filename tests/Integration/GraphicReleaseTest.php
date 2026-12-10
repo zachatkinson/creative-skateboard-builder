@@ -115,7 +115,8 @@ final class GraphicReleaseTest extends IntegrationTestCase {
 		self::assertSame( array( $first->get_id(), $second->get_id() ), $this->meta()['orders'] ?? null );
 		$first->update_status( 'cancelled' );
 		$meta = $this->meta();
-		self::assertSame( array( array( $second->get_id() ), $second->get_id(), '' ), array( $meta['orders'] ?? null, $meta['order'] ?? null, $meta['released'] ?? null ) );
+		self::assertSame( array( array( $second->get_id() ), $second->get_id() ), array( $meta['orders'] ?? null, $meta['order'] ?? null ) );
+		self::assertNotSame( '', $meta['released'] ?? '', 'each let-go is kept, the last to let go counting (D-2689)' );
 		self::assertSame( $second->get_id(), $this->parent() );
 		self::assertSame( 0, $this->purge( time() + 400 * self::DAY ), 'the second order is open' );
 		$second->set_date_completed( time() );
@@ -124,12 +125,36 @@ final class GraphicReleaseTest extends IntegrationTestCase {
 		self::assertSame( 1, $this->purge( time() + 91 * self::DAY ) );
 	}
 
+	public function test_an_order_let_go_after_another_was_completed_keeps_it_the_unordered_days_from_then(): void {
+		// A4's audit, A-4 (D-2689): the first order was completed 100 days ago; the second fails now. The ordered clock
+		// alone ended ten days ago, so the day's run deleted the graphic the second, paid on a second try, needs.
+		$first = $this->ordered();
+		$first->update_status( 'completed' );
+		// Completed 100 days ago: WooCommerce stamps the status change now (class-wc-order.php:389), so the date after.
+		$first->set_date_completed( time() - 100 * self::DAY );
+		$first->save();
+		$second = $this->ordered();
+		$second->update_status( 'failed' );
+		self::assertSame( 0, $this->purge( time() + self::DAY ), 'kept the unordered days from the second\'s end' );
+		self::assertSame( 1, $this->purge( time() + 8 * self::DAY ) );
+	}
+
+	public function test_an_order_that_ended_where_the_plugin_never_heard_lets_its_graphic_go(): void {
+		// A4's audit, A-5 (D-2690): the status written while the plugin was inactive, or by an import.
+		$order = $this->ordered();
+		remove_all_actions( 'woocommerce_order_status_changed' );
+		$order->update_status( 'cancelled' );
+		self::assertSame( array( $order->get_id() ), $this->meta()['orders'] ?? null, 'the plugin never heard' );
+		self::assertSame( 0, $this->purge( time() + 6 * self::DAY ), 'kept the unordered days from its last change' );
+		self::assertSame( 1, $this->purge( time() + 8 * self::DAY ) );
+	}
+
 	public function test_a_refused_line_lets_its_graphic_go_from_the_refusal(): void {
 		$order   = $this->ordered( true );
 		$item    = array_key_first( $order->get_items() );
 		$reasons = array( 'It is too soft.' );
 		$before  = time();
-		self::assertNull( $this->service( GraphicApproval::class )->refuse( $order->get_id(), (int) $item, $reasons[0], $reasons, 1, 'Pay it back.' ) );
+		self::assertNull( $this->service( GraphicApproval::class )->refuse( $order->get_id(), (int) $item, $reasons[0], $reasons, 1, 'Pay it back.', 'Not refunded: %s' ) );
 		$graphic = $this->service( GraphicStore::class )->find( self::TOKEN );
 		self::assertNotNull( $graphic?->released );
 		self::assertGreaterThanOrEqual( $before, $graphic->released->getTimestamp() );

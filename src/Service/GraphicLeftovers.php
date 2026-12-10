@@ -55,7 +55,8 @@ final class GraphicLeftovers {
 		if ( ! GraphicToken::is( $token ) ) {
 			return;
 		}
-		foreach ( GraphicToken::files( $token ) as $file ) {
+		// Each line's print file too, which is named by its line as well (A4's audit, A-2, D-2685).
+		foreach ( array( ...GraphicToken::files( $token ), ...GraphicPrintNames::of( $this->files, $token ) ) as $file ) {
 			$this->deleted( $file );
 		}
 	}

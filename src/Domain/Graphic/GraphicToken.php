@@ -78,6 +78,7 @@ final class GraphicToken {
 	 */
 	public static function ofFile( string $name ): ?string {
 		$token = substr( $name, 0, 32 );
-		return self::is( $token ) && in_array( $name, self::files( $token ), true ) ? $token : null;
+		// A line's print file is its graphic's too (A4's audit, A-2, D-2685).
+		return self::is( $token ) && in_array( $name, self::files( $token ), true ) ? $token : PrintFile::of( $name );
 	}
 }

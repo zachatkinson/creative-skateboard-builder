@@ -90,6 +90,26 @@ final class GraphicLeftoversTest extends TestCase {
 		self::assertSame( array( $this->fileOf( 'bb' ), str_repeat( 'bb', 16 ) . '-view.webp' ), array_keys( $this->graphics->files ) );
 	}
 
+	// A4's audit, A-2 (D-2685): a record deleted by another path, a network's account deletion or `wp post delete`,
+	// takes its lines' print files too, and the sweep deletes one whose record is gone; another graphic's stay. It
+	// does not cover the network's must-use file, which `GraphicKeysTest` and `GraphicKeepingTest` cover.
+	public function test_a_records_print_files_go_with_it_and_the_sweep_deletes_one_left_alone(): void {
+		$token                 = str_repeat( 'a1', 16 );
+		$other                 = str_repeat( 'b2', 16 );
+		$this->graphics->files = array(
+			$token . '.png'         => 'bytes',
+			$token . '.print.7.png' => 'print',
+			$token . '.print.9.jpg' => 'print',
+			$other . '.print.7.png' => 'another\'s',
+		);
+		$this->leftovers->forget( $token );
+		self::assertSame( array( $other . '.print.7.png' ), array_keys( $this->graphics->files ) );
+		$now                                                 = $this->clock->timestamp();
+		$this->graphics->written[ $other . '.print.7.png' ] = $now - 8 * self::DAY;
+		self::assertSame( 1, $this->leftovers->sweep( $now ) );
+		self::assertSame( array(), $this->graphics->files );
+	}
+
 	public function test_a_file_that_stays_is_said_once_an_hour(): void {
 		$token                       = str_repeat( 'a1', 16 );
 		$this->graphics->files       = array( $token . '.png' => 'bytes' );

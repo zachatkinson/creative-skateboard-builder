@@ -56,6 +56,6 @@ final class GraphicApprovedEmail extends GraphicEmail {
 		}
 		$deck = $line->get_name();
 		$days = ( $this->lead )();
-		$this->deliver( $found, static fn(): array => array( ReviewWords::approved( $deck ), GraphicEmailWords::lead( $days ) ) );
+		$this->deliver( $found, static fn(): array => array_values( array_filter( array( ReviewWords::approved( $deck ), GraphicEmailWords::lead( $days ) ), static fn( string $line ): bool => '' !== $line ) ) );
 	}
 }

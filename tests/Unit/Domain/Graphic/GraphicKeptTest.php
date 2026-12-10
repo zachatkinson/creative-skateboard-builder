@@ -94,4 +94,16 @@ final class GraphicKeptTest extends TestCase {
 		self::assertSame( self::at( 7 )->getTimestamp(), ( new GraphicKept( $retention, self::at( 0 ), self::at( 5 ), array() ) )->endsAt( array() )?->getTimestamp() );
 		self::assertSame( self::at( 31 )->getTimestamp(), ( new GraphicKept( $retention, self::at( 0 ), null, array( 3 ) ) )->endsAt( array( 3 => self::at( 1 ) ) )?->getTimestamp() );
 	}
+
+	public function test_one_another_order_let_go_since_a_held_order_was_completed_is_kept_the_unordered_days_after(): void {
+		// A4's audit, A-4 (D-2689): order 1 completed 100 days ago still holds it; order 2, which held it too, failed
+		// a day ago and let it go. The ordered clock alone ended ten days ago, so the day's run deleted it, and order 2,
+		// paid on a second try, would have had no graphic. The clock counts from the last to let go as well.
+		$kept = new GraphicKept( self::retention(), self::at( -200 ), self::at( -1 ), array( 1 ) );
+		self::assertSame( self::at( 6 )->getTimestamp(), $kept->endsAt( array( 1 => self::at( -100 ) ) )?->getTimestamp() );
+		self::assertFalse( $kept->due( array( 1 => self::at( -100 ) ), self::at( 0 ) ) );
+		// A let-go older than the ordered clock's end changes nothing.
+		$older = new GraphicKept( self::retention(), self::at( -200 ), self::at( -150 ), array( 1 ) );
+		self::assertSame( self::at( -10 )->getTimestamp(), $older->endsAt( array( 1 => self::at( -100 ) ) )?->getTimestamp() );
+	}
 }

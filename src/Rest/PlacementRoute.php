@@ -81,7 +81,7 @@ final class PlacementRoute implements Hookable {
 			'/graphics/(?P<token>[0-9a-f]{32})/placement',
 			array(
 				'methods'             => WP_REST_Server::EDITABLE,
-				'callback'            => RouteGuard::around( array( $this, 'place' ), $this->logger, 'graphic_route_', 'The graphics route could not answer.' ),
+				'callback'            => GraphicGuard::around( array( $this, 'place' ), $this->logger ),
 				// Its owner and staff alone, checked by the service, so anyone else is told it is not there (404); the
 				// nonce is checked in the callback.
 				'permission_callback' => '__return_true',
@@ -107,7 +107,7 @@ final class PlacementRoute implements Hookable {
 			'/graphics/placement',
 			array(
 				'methods'             => WP_REST_Server::DELETABLE,
-				'callback'            => RouteGuard::around( array( $this, 'remove' ), $this->logger, 'graphic_route_', 'The graphics route could not answer.' ),
+				'callback'            => GraphicGuard::around( array( $this, 'remove' ), $this->logger ),
 				// The shopper's own visit's placement alone is taken off; the nonce is checked in the callback.
 				'permission_callback' => '__return_true',
 				'args'                => GraphicAnswers::kit(),

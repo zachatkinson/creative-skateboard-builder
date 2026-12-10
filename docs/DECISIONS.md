@@ -1064,6 +1064,13 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2495 · Your own graphic is on for new kits and in the shop default once A3 ships; existing kits stay off · 2026-12-09](#d-2495--your-own-graphic-is-on-for-new-kits-and-in-the-shop-default-once-a3-ships-existing-kits-stay-off--2026-12-09)
 - [D-2496 · A graphic staff refuse is deleted on the unordered clock, from the refusal · 2026-12-09](#d-2496--a-graphic-staff-refuse-is-deleted-on-the-unordered-clock-from-the-refusal--2026-12-09)
 - [D-2497 · A refusal refunds the deck's line alone, at its total and tax · 2026-12-09](#d-2497--a-refusal-refunds-the-decks-line-alone-at-its-total-and-tax--2026-12-09)
+- [D-2498 · The boot ceiling is 56 hookables built at boot · 2026-12-09](#d-2498--the-boot-ceiling-is-56-hookables-built-at-boot--2026-12-09)
+- [D-2499 · CLAUDE.md names fast-check among the TypeScript checks · 2026-12-09](#d-2499--claudemd-names-fast-check-among-the-typescript-checks--2026-12-09)
+- [D-2770 · A shop that sells no shopper's graphic sees its settings folded and no graphics checks in Site Health · 2026-12-09](#d-2770--a-shop-that-sells-no-shoppers-graphic-sees-its-settings-folded-and-no-graphics-checks-in-site-health--2026-12-09)
+- [D-2771 · A custom deck sold alone is a kit, walked and fixed in M20 · 2026-12-09](#d-2771--a-custom-deck-sold-alone-is-a-kit-walked-and-fixed-in-m20--2026-12-09)
+- [D-2773 · The audit checks the plugin against replacements of what WordPress and WooCommerce provide · 2026-12-09](#d-2773--the-audit-checks-the-plugin-against-replacements-of-what-wordpress-and-woocommerce-provide--2026-12-09)
+- [D-2774 · 1.10.0 stays a minor release; 2.0.0 is the milestone before the first outside shop · 2026-12-09](#d-2774--1100-stays-a-minor-release-200-is-the-milestone-before-the-first-outside-shop--2026-12-09)
+- [D-2775 · What's left before the first outside shop is one list in the roadmap · 2026-12-09](#d-2775--whats-left-before-the-first-outside-shop-is-one-list-in-the-roadmap--2026-12-09)
 - [D-2500 · A3 merged onto 1.9.0: the members fixture from v1.9.0, the printing's keys on a list of their own, and 1.10.0's accessibility and benchmark sections opened · 2026-12-09](#d-2500--a3-merged-onto-190-the-members-fixture-from-v190-the-printings-keys-on-a-list-of-their-own-and-1100s-accessibility-and-benchmark-sections-opened--2026-12-09)
 - [D-2501 · A build sent with a deck that takes no graphic goes to the cart without one, as 1.9.0 holds nothing there · 2026-12-09](#d-2501--a-build-sent-with-a-deck-that-takes-no-graphic-goes-to-the-cart-without-one-as-190-holds-nothing-there--2026-12-09)
 - [D-2502 · The review's deck line and My builds show the shopper's graphic, not the deck's photo · 2026-12-09](#d-2502--the-reviews-deck-line-and-my-builds-show-the-shoppers-graphic-not-the-decks-photo--2026-12-09)
@@ -1501,6 +1508,37 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2643 · fast-check property tests on each TypeScript decoder of input the page does not control · 2026-12-09](#d-2643--fast-check-property-tests-on-each-typescript-decoder-of-input-the-page-does-not-control--2026-12-09)
 - [D-2644 · What the property tests found: five decoders that threw or let a wrong type through now refuse · 2026-12-09](#d-2644--what-the-property-tests-found-five-decoders-that-threw-or-let-a-wrong-type-through-now-refuse--2026-12-09)
 - [D-2645 · The OpenSSF silver practices met internally: a reproducible zip checked in CI, the assurance case, GOVERNANCE.md and the DCO sign-off; access continuity stays unmet · 2026-12-09](#d-2645--the-openssf-silver-practices-met-internally-a-reproducible-zip-checked-in-ci-the-assurance-case-governancemd-and-the-dco-sign-off-access-continuity-stays-unmet--2026-12-09)
+- [D-2680 · French typography holds a no-break space before an exclamation mark too · 2026-12-09](#d-2680--french-typography-holds-a-no-break-space-before-an-exclamation-mark-too--2026-12-09)
+- [D-2681 · An upload's budget: its queries, and each editor near twice its measure · 2026-12-09](#d-2681--an-uploads-budget-its-queries-and-each-editor-near-twice-its-measure--2026-12-09)
+- [D-2682 · A placement's budget: ten queries, and a p95 of 10 ms scaled by the runner · 2026-12-09](#d-2682--a-placements-budget-ten-queries-and-a-p95-of-10-ms-scaled-by-the-runner--2026-12-09)
+- [D-2683 · The print file's budget: 17 queries, each file near twice its measure, none past 30 seconds · 2026-12-09](#d-2683--the-print-files-budget-17-queries-each-file-near-twice-its-measure-none-past-30-seconds--2026-12-09)
+- [D-2684 · The checkout checks a carted graphic again: a deck whose graphic is gone is refused · 2026-12-09](#d-2684--the-checkout-checks-a-carted-graphic-again-a-deck-whose-graphic-is-gone-is-refused--2026-12-09)
+- [D-2685 · Each order line has a print file of its own, and every path that deletes a graphic finds its print files · 2026-12-09](#d-2685--each-order-line-has-a-print-file-of-its-own-and-every-path-that-deletes-a-graphic-finds-its-print-files--2026-12-09)
+- [D-2686 · ImageMagick draws the print file under its own limits, which the host sets · 2026-12-09](#d-2686--imagemagick-draws-the-print-file-under-its-own-limits-which-the-host-sets--2026-12-09)
+- [D-2687 · The approved email says no lead time where the shop's decks add none, and counts in the language's figures · 2026-12-09](#d-2687--the-approved-email-says-no-lead-time-where-the-shops-decks-add-none-and-counts-in-the-languages-figures--2026-12-09)
+- [D-2688 · A print file whose graphic, resized, passes the most pixels is refused · 2026-12-09](#d-2688--a-print-file-whose-graphic-resized-passes-the-most-pixels-is-refused--2026-12-09)
+- [D-2689 · A graphic is kept the unordered days from its last order's release, not from its first · 2026-12-09](#d-2689--a-graphic-is-kept-the-unordered-days-from-its-last-orders-release-not-from-its-first--2026-12-09)
+- [D-2690 · An order that ended where the plugin never heard lets its graphic go · 2026-12-09](#d-2690--an-order-that-ended-where-the-plugin-never-heard-lets-its-graphic-go--2026-12-09)
+- [D-2691 · A refusal holds its line while it refunds, so a second refuses nothing more · 2026-12-09](#d-2691--a-refusal-holds-its-line-while-it-refunds-so-a-second-refuses-nothing-more--2026-12-09)
+- [D-2692 · A refusal refunds only a paid order, and a graphic on an ended order is not approved · 2026-12-09](#d-2692--a-refusal-refunds-only-a-paid-order-and-a-graphic-on-an-ended-order-is-not-approved--2026-12-09)
+- [D-2693 · What WooCommerce said of a refund it did not make is noted for staff · 2026-12-09](#d-2693--what-woocommerce-said-of-a-refund-it-did-not-make-is-noted-for-staff--2026-12-09)
+- [D-2694 · A refusal's reason is chosen by a key and kept as the shop wrote it, or in English, and each reader translates it · 2026-12-09](#d-2694--a-refusals-reason-is-chosen-by-a-key-and-kept-as-the-shop-wrote-it-or-in-english-and-each-reader-translates-it--2026-12-09)
+- [D-2695 · The review box's checks, notices and download, as A4's audit asked · 2026-12-09](#d-2695--the-review-boxs-checks-notices-and-download-as-a4s-audit-asked--2026-12-09)
+- [D-2696 · The upload benchmark starts from a site as activation leaves it, so a one-off Action Scheduler group isn't counted as an upload's · 2026-12-09](#d-2696--the-upload-benchmark-starts-from-a-site-as-activation-leaves-it-so-a-one-off-action-scheduler-group-isnt-counted-as-an-uploads--2026-12-09)
+- [D-2697 · Imagick's two colour branches are tested: a CMYK JPEG with no profile, and a profile with the shipped sRGB one missing · 2026-12-09](#d-2697--imagicks-two-colour-branches-are-tested-a-cmyk-jpeg-with-no-profile-and-a-profile-with-the-shipped-srgb-one-missing--2026-12-09)
+- [D-2698 · The editor's choice, the graphics routes' guard and the graphics' query are each written once · 2026-12-09](#d-2698--the-editors-choice-the-graphics-routes-guard-and-the-graphics-query-are-each-written-once--2026-12-09)
+- [D-2699 · GraphicReviewTest builds WooCommerce's mailer once, before its paid order · 2026-12-09](#d-2699--graphicreviewtest-builds-woocommerces-mailer-once-before-its-paid-order--2026-12-09)
+- [D-2720 · The landing's last step removes each lane's worktree once its work is on the pushed milestone branch · 2026-12-09](#d-2720--the-landings-last-step-removes-each-lanes-worktree-once-its-work-is-on-the-pushed-milestone-branch--2026-12-09)
+- [D-2721 · After the tag, tools/release-tidy.sh puts the main checkout on main and removes the worktrees the tag holds · 2026-12-09](#d-2721--after-the-tag-toolsrelease-tidysh-puts-the-main-checkout-on-main-and-removes-the-worktrees-the-tag-holds--2026-12-09)
+- [D-2722 · tools/tidy.sh --report lists what has built up, and deletes nothing · 2026-12-09](#d-2722--toolstidysh---report-lists-what-has-built-up-and-deletes-nothing--2026-12-09)
+- [D-2723 · Firefox's scratch homes go when the run ends, their macOS ACLs cleared, and worktree-done.sh clears a worktree's ACLs first · 2026-12-09](#d-2723--firefoxs-scratch-homes-go-when-the-run-ends-their-macos-acls-cleared-and-worktree-donesh-clears-a-worktrees-acls-first--2026-12-09)
+- [D-2724 · worktree-done.sh never deletes main or a detached worktree's missing branch, and release-tidy.sh removes the worktrees before it moves the main checkout · 2026-12-09](#d-2724--worktree-donesh-never-deletes-main-or-a-detached-worktrees-missing-branch-and-release-tidysh-removes-the-worktrees-before-it-moves-the-main-checkout--2026-12-09)
+- [D-2730 · An image editor that extends WordPress's GD or Imagick editor stands for it, for the upload, GD's room and the print file (#294) · 2026-12-09](#d-2730--an-image-editor-that-extends-wordpresss-gd-or-imagick-editor-stands-for-it-for-the-upload-gds-room-and-the-print-file-294--2026-12-09)
+- [D-2731 · Where no image editor saves a type, the shopper is told the shop can't take the graphic, and Site Health and the Build tab say so (#294) · 2026-12-09](#d-2731--where-no-image-editor-saves-a-type-the-shopper-is-told-the-shop-cant-take-the-graphic-and-site-health-and-the-build-tab-say-so-294--2026-12-09)
+- [D-2772 · With no source naming Ubuntu's archive, apt-mirror.sh writes Ubuntu's own sources · 2026-12-09](#d-2772--with-no-source-naming-ubuntus-archive-apt-mirrorsh-writes-ubuntus-own-sources--2026-12-09)
+- [D-2776 · A PreToolUse hook refuses a loop that waits on pgrep -f · 2026-12-09](#d-2776--a-pretooluse-hook-refuses-a-loop-that-waits-on-pgrep--f--2026-12-09)
+- [D-2777 · tools/tidy.sh --report lists this user's shells sleeping in a loop for over an hour · 2026-12-09](#d-2777--toolstidysh---report-lists-this-users-shells-sleeping-in-a-loop-for-over-an-hour--2026-12-09)
+- [D-2778 · A map of the codebase's units, and a lane audit that says what already does each new unit's job · 2026-12-09](#d-2778--a-map-of-the-codebases-units-and-a-lane-audit-that-says-what-already-does-each-new-units-job--2026-12-09)
 - [D-2780 · Next's press gives Next the next step's words and its step, so a press before the answer goes where it says · 2026-12-09](#d-2780--nexts-press-gives-next-the-next-steps-words-and-its-step-so-a-press-before-the-answer-goes-where-it-says--2026-12-09)
 - [D-2781 · The room a pick keeps: a swap down and one up on rows of their own, one mixin, its words once on the lists, bounded by every part and every form · 2026-12-09](#d-2781--the-room-a-pick-keeps-a-swap-down-and-one-up-on-rows-of-their-own-one-mixin-its-words-once-on-the-lists-bounded-by-every-part-and-every-form--2026-12-09)
 - [D-2782 · The estimate's height is read once a view is drawn, not at the press · 2026-12-09](#d-2782--the-estimates-height-is-read-once-a-view-is-drawn-not-at-the-press--2026-12-09)
@@ -22079,6 +22117,62 @@ Zach chose on 9 December 2026 (AskUserQuestion): "Scale by runner (Recommended)"
 
 **Status:** Accepted.
 
+### D-2498 · The boot ceiling is 56 hookables built at boot · 2026-12-09
+
+**Context.** ContainerTest holds the number of hookables every scope builds at boot to a ceiling. 1.9.0 shipped it at 52. 1.10.0 raised it to 56 for four hookables: the deck's order line, the review box's hooks, the print file's job and the emails' hooks (D-2205, D-2207, D-2510). Their services are still built only on their first ask. Moving a ceiling is an owner's call.
+
+**Decision.** The ceiling is 56. Zach approved it on 9 December 2026. Services that run only on some screens, such as the disk's free space note in Site Health (D-2547), are still built lazily and don't count against it.
+
+**Status:** Accepted.
+
+### D-2499 · CLAUDE.md names fast-check among the TypeScript checks · 2026-12-09
+
+**Context.** fast-check was approved as a dev tool on 5 December 2026 and is used in Vitest's property tests on each TypeScript decoder of input the page doesn't control (D-2643). CLAUDE.md says to ask before adding a dev tool "these docs don't already name", and it didn't name fast-check.
+
+**Decision.** CLAUDE.md's `npm run check` line names fast-check's property tests as part of Vitest. Zach approved it on 9 December 2026.
+
+**Status:** Accepted.
+
+### D-2770 · A shop that sells no shopper's graphic sees its settings folded and no graphics checks in Site Health · 2026-12-09
+
+**Context.** A shopper's own graphic is optional in three layers, all opt-in: a deck takes one only when its "Takes your own graphic" box is ticked (D-2111), each kit has its switch, and the shop has a default (D-2492, D-2495). A shop that sells no custom decks still saw the "Shoppers' own graphics" and printing settings, and Site Health's graphics checks (memory, the disk's free space, and from #297 the site's count). To that shop they're clutter, and a warning about a feature it doesn't use is worse. Zach asked whether shops that don't offer custom decks are handled, 9 December 2026, and approved this as best practice.
+
+**Decision.** While no deck takes a graphic and no graphic is stored, those settings cards stay folded with one line saying no deck takes a shopper's graphic yet, and Site Health leaves out the graphics checks. Everything returns once a deck is ticked or a graphic exists. The settings are still saved and still reachable. This is progressive disclosure: show a feature's settings and checks when the shop uses it, as WooCommerce does with settings that depend on another feature. Built in M20's Cowork lane beside #297, which touches the same card and Site Health.
+
+**Status:** Accepted.
+
+### D-2771 · A custom deck sold alone is a kit, walked and fixed in M20 · 2026-12-09
+
+**Context.** Zach asked how a shopper who wants only a custom deck, not a complete board, is served, 9 December 2026. A kit already says which slots are required (SPEC "Adds a kit product type"). A kit with a deck slot alone, or with the deck required and the rest optional, sells a deck by itself, and a deck-alone build is covered in the picture, the state, the workshop's words and the fit engine. Nothing had taken the custom-deck flow through such a kit end to end.
+
+**Decision.** M20's walkthrough and its fixture take both kit shapes through upload, proof, cart, order, the emails, the workshop's notes, the 3D view and AR. Anything that assumes a complete board (assembly offered or charged, words such as "complete" or "your board" where only a deck is sold, a view drawn for a board) is a finding, fixed in M20 with a test. The readme and the settings' help get a short recipe for selling custom decks alone. Zach approved it as best practice.
+
+**Status:** Accepted.
+
+### D-2773 · The audit checks the plugin against replacements of what WordPress and WooCommerce provide · 2026-12-09
+
+**Context.** Cowork's 1.9.0 review found #294: every upload was refused on the demo, because its Interim Fixes for WP Core plugin puts a subclass of `WP_Image_Editor_GD` in `wp_image_editors`, and `GraphicEditorList::kept()` kept only WordPress's exact class names. 1.9.0's release audit scored Upgrades and compatibility 9 after fixes and missed it: AUDIT.md's platform list named themes, caches and the agency's plugins, but not a plugin that replaces a core class, and `GraphicEditorsTest` put an editor beside WordPress's, never in its place.
+
+**Decision.** AUDIT.md's dimension 10 lists plugins that swap in their own image editor, mailer, gateway, `wp_mail`, object cache or page cache. Wherever the plugin checks a class, it accepts the subclass or maps it, and a test puts the replacement in the original's place. The auditor's brief hunts for exact class-name checks and for replacement tests that only add beside the original. 1.10.0's release audit is the first to apply it.
+
+**Status:** Accepted.
+
+### D-2774 · 1.10.0 stays a minor release; 2.0.0 is the milestone before the first outside shop · 2026-12-09
+
+**Context.** Zach asked on 9 December 2026 whether it was time for version 2. AUDIT.md's dimension 10 holds 1.x to Semantic Versioning: a major release is one that breaks the public API, and every deprecated item is kept "until the next major release". M20 adds and fixes, and breaks nothing public, so it's a minor release. Only the demo runs the plugin (D-2046), and Zach expects a milestone or two of UX edits before the plugin is done.
+
+**Decision.** M20 ships as 1.10.0. One or two milestones of UX edits follow as 1.11.0 and on. The milestone before the first outside shop installs the plugin is 2.0.0. It removes everything deprecated in 1.x, drops migrations older than its new update floor, and publishes an upgrade guide for code built on 1.x, so the first shop starts from a release with no 1.x compatibility layers. Approved by Zach, 9 December 2026.
+
+**Status:** Accepted.
+
+### D-2775 · What's left before the first outside shop is one list in the roadmap · 2026-12-09
+
+**Context.** Zach asked on 9 December 2026 what work was outstanding beyond his UX edits, and said to knock out as much of it as possible. It was spread across the roadmap (Skatehouse's setup, the companion releases, the siblings' admins), the decisions (the owner's answers, D-2074; the signing key, D-1831) and older flake issues in milestone 20.
+
+**Decision.** ROADMAP.md gets one table, "Before the first outside shop", naming each item, what it needs and who does it, with 2.0.0 last (D-2774). Milestone 20 takes the older flakes. Items that wait on someone else (the shop, the owner, Zach's key, Cowork, a sibling release Zach authorises) are named as waiting on them, not started without them.
+
+**Status:** Accepted.
+
 ### D-2500 · A3 merged onto 1.9.0: the members fixture from v1.9.0, the printing's keys on a list of their own, and 1.10.0's accessibility and benchmark sections opened · 2026-12-09
 
 **Context.** `m20-a3` (A3, D-2200 to D-2209) was built on 341f5329, before 1.9.0's release audit, and M20's plan lands it by merging `m20-graphic-orders` (v1.9.0 and the plan) into it. Three things the merge met were not conflicts in a file:
@@ -22675,6 +22769,343 @@ Each property was shown to fail with its decoder broken (a check taken out or lo
 **Tests.** Red, `bash tools/zip-reproducible.sh` on the build before: "FAILED: the zip is not reproducible: two builds of this tree differ", each entry's "file last modified on (DOS date/time)" and UT extra field apart by the seconds between builds. Green with the fix: "The zip is reproducible: two builds of this tree are the same bytes". Break: the `touch` line taken out, red again on the entries' times. Covers two builds on one machine; doesn't cover two machines or zip versions, which a shop's check against the published zip would need.
 
 **Status:** Accepted. No silver claim is made on bestpractices.dev.
+
+### D-2680 · French typography holds a no-break space before an exclamation mark too · 2026-12-09
+
+**Context.** A4 (M20's item 6) asks for French with U+00A0 before `:`, `;`, `?` and `!`. `cbuild_typography()` (tools/i18n-lib.php), which `composer i18n:check` and `FrenchTypographyTest` run, held the colon, the question mark and the semicolon, but not the exclamation mark. The English copy has none (CLAUDE.md, Copy), so the shipped French has none either, but a translator could add one and the gate would let it through.
+
+**Decision.** The rule's pattern takes `!` with `?` and `;`, and its message names all three. No French entry changes: none has an exclamation mark.
+
+**Tests.** `FrenchTypographyTest::test_a_question_mark_a_semicolon_or_an_exclamation_mark_has_a_no_break_space_before_it_and_an_apostrophe_is_curly`. Red: "Failed asserting that two arrays are identical", `Array &0 []` for `Votre image est prête!`, at FrenchTypographyTest.php:28. Break, `!` taken out of the pattern again: the same line fails.
+
+**Status:** Accepted.
+
+### D-2681 · An upload's budget: its queries, and each editor near twice its measure · 2026-12-09
+
+**Context.** A4 asks for a benchmark of an upload at the pixel cap, held as D-124 and D-171 hold theirs. M19's `GraphicUploadBenchmarkTest` held each editor to 10 s and counted no query, so it measured 0.6 s under GD and 2.9 s under Imagick against a budget 17 and 3.5 times that.
+
+**Decision.** The test counts each upload's queries and holds them to 24 everywhere (20 measured under GD, 24 under Imagick). Each editor's median is held near twice what it measured on lane 2 on 9 December 2026: GD at its cap (11.9 MP) 590 to 612 ms, held to 1,200 ms; Imagick at 30 MP 2,828 to 2,911 ms, held to 6,000 ms. The rotated Display P3 photo, 5,947 to 6,075 ms, keeps the 10 s ceiling, which is under twice its measure. All are scaled on a shared runner (D-171).
+
+**Tests.** The benchmark. Its first run with the count at 0 failed: "Failed asserting that 20 is equal to 0 or is less than 0." and, under Imagick, "24".
+
+**Status:** Accepted.
+
+### D-2682 · A placement's budget: ten queries, and a p95 of 10 ms scaled by the runner · 2026-12-09
+
+**Context.** A4 asks for a benchmark of a placement, held as D-124 and D-171 hold the state route. The editor sends a placement every 150 ms while the shopper drags (D-2151). The route reads no image.
+
+**Decision.** `tests/Benchmark/GraphicPlacementBenchmarkTest` sends 30 placements, each different, as a drag of four and a half seconds does, after one that warms the caches. It holds each to 10 queries, as measured on lane 2 on 9 December 2026: the placements' count read and written (2), the kit's build worked out to check the deck is its deck step's (7: `BuildState` reads a build's parts one each), and the visit's session written (1). It holds the p95 to 10 ms, scaled on a shared runner (D-171). The p95 measured 4.1 and 5.0 ms in two runs. What the shopper needs is the editor's beat, 150 ms, but a budget there would let a placement start reading the image unseen, so the budget sits a little over twice the measure.
+
+**Not changed.** The seven single reads are `BuildState`'s, shared by every request that works out a build; reading them in one query is a change to the core's read, not to Module A, and is listed for the release audit (A4's report).
+
+**Tests.** The benchmark, in `composer test:benchmark:integration`. Its first run with the count at 0 failed: "Failed asserting that 10 is equal to 0 or is less than 0."
+
+**Status:** Accepted.
+
+### D-2683 · The print file's budget: 17 queries, each file near twice its measure, none past 30 seconds · 2026-12-09
+
+**Context.** A4 asks for a benchmark of a print file at 300 and 600 DPI, under GD and under ImageMagick. The job runs in the background (D-2207), where PHP stops a request at its `max_execution_time`, 30 seconds by default (php.ini-production) and on most shared hosts; Action Scheduler sets no longer limit for one action.
+
+**Decision.** `tests/Benchmark/GraphicPrintBenchmarkTest`, in the `own-process` group (D-2240), makes the file of an 8.5 by 32.5 in deck from a shopper's original at the upload's 30-megapixel cap (2,800 by 10,714 pixels, sixty bands of colour), fitted to the deck, from a cold cache as the job's own request has it:
+
+| File | Library | Measured (lane 2, 9 Dec) | Budget |
+| --- | --- | --- | --- |
+| 2,625 by 9,825 px, 300 DPI | ImageMagick, its own limits | 4.0 to 4.2 s | 8 s |
+| 5,250 by 19,650 px, 600 DPI | ImageMagick, its own limits | 13.9 to 14.7 s | 30 s |
+| 2,625 by 9,825 px, 300 DPI | GD with the 693 MB the job asks for | 1.9 s, PHP peak 557 MB | 4 s |
+| 5,250 by 19,650 px, 600 DPI | GD with the 1,998 MB the job asks for | 6.0 to 6.1 s, PHP peak 1,469 MB | 12 s |
+
+Each budget is scaled on a shared runner (D-171) and none passes 30 s. The job makes 17 queries at most (the order and its lines, the graphic's record and the settings read, the file's name written), held everywhere. In a 256 MB shop GD has room for neither file, and the job refuses before it draws (D-2504) in 2 to 4 ms and 15 queries, held to 10 ms and 15.
+
+**Tests.** The benchmark. With ImageMagick held to the memory PHP leaves image work, as D-2504 had it, the 300 DPI file took 239,788 ms and the 600 DPI one 304,204 ms (D-2686).
+
+**Status:** Accepted.
+
+### D-2684 · The checkout checks a carted graphic again: a deck whose graphic is gone is refused · 2026-12-09
+
+**Context.** A4's whole-module audit, finding A-1 (blocker). A graphic in the cart is held by no order yet (`Graphic::ordered()` reads the order that holds it), so three paths may delete it while the deck's line waits: the shopper's own delete, an upload that replaces it at the count (`GraphicRoom`), and the retention, whose unordered clock runs from the upload while a persistent cart may outlast it. Nothing checked the line again: `GraphicCartHooks` judged the build at the add alone, `GraphicOrderHooks::item()` copied the line, and `PostGraphicHolds` held nothing for a record it could not find. The shopper paid for a one-off deck and staff met `PrintOutcome::Missing`.
+
+**Decision.** `GraphicCartHooks` answers the classic checkout's `woocommerce_check_cart_items` (includes/class-wc-checkout.php:367) and the Store API's `woocommerce_store_api_validate_cart_item` (src/StoreApi/Utilities/CartController.php:754, WooCommerce 11.3.1). A deck's line whose graphic `OwnGraphics::find()` no longer finds, deleted or no longer the shopper's, is refused with `cbuild_graphic_not_on_deck` and the cart's own words ("Your graphic isn't on this deck any more. Place it again on the deck step, or remove it."), a notice on the classic checkout and a 409 `RouteException` on the Store API, so no order is made. `GraphicCheckout::gone()` decides; `GraphicCheckout` takes `OwnGraphics`, as `ArtPlacing`, a 1.9.0 class, gains no member (D-1351).
+
+**Tests.** `GraphicCheckoutTest::test_the_checkout_refuses_a_deck_whose_carted_graphic_is_gone` (integration) and `GraphicCheckoutTest::test_a_carted_graphic_deleted_since_or_not_the_shoppers_is_gone` (unit). Red, the two hooks not added: "Failed asserting that two arrays are identical" at GraphicCheckoutTest.php:209, no notice. Break, `gone()` reading `null === $line`: the same line fails. They do not cover which path deleted the graphic, which `OwnGraphicsTest` and `GraphicPurgeTest` cover.
+
+**Status:** Accepted.
+
+### D-2685 · Each order line has a print file of its own, and every path that deletes a graphic finds its print files · 2026-12-09
+
+**Context.** A4's whole-module audit, findings F1 (blocker), A-2 and A-6. The print file was named by the graphic's token and its type alone (`<token>.print.png`). A graphic several orders or lines hold (D-2507) is placed on each line's own deck, so approving a second line, or making a file again, overwrote the first line's file, and its Download served the other deck's layout. And `GraphicToken::files()` and `ofFile()` knew no print file, so a record deleted by another path (`wp post delete`, a network's account deletion, the must-use file) left its print file, and the day's sweep never found one: the shopper's art at print resolution was kept for good. A file made again in another type left the old one.
+
+**Decision.**
+
+- **Named by its line.** `PrintFile::name( $token, $type, $item )` is `<token>.print.<item>.png` or `.jpg`; `PrintFile::of()` reads the token back from such a name, by `PrintFile::PRINTED`, and `GraphicToken::ofFile()` takes it, so the sweep deletes a print file whose record is gone.
+- **Found by the token.** A new port, `GraphicPrints::prints( $token )`, lists a graphic's print files; `GraphicFolder` answers it beside `GraphicFiles`, which 1.9.0 shipped and which gains no member (D-1351). `GraphicRemoval` and `GraphicLeftovers`, 1.9.0's, ask through `Service\GraphicPrintNames::of()`, which lists none where the folder can't, as 1.9.0's loaded in the request that updates the plugin; the sweep deletes those later.
+- **The must-use file** deletes `<token>.print.*` that match `GraphicLineKeys::PRINTED` (a 1.10.0 class, as `GraphicKeys` gains no constant), held to `PrintFile::PRINTED` by `GraphicKeysTest`.
+- **One file a line.** Made again in another type, the line's file in the type before is deleted.
+
+Nothing shipped names print files the old way: 1.9.0 made none.
+
+**Tests.** `PrintFileTest` (unit) names and reads, `PrintFilesTest::test_two_lines_holding_one_graphic_each_have_their_own_file` and `::test_made_again_in_another_type_the_lines_old_file_goes`, `GraphicLeftoversTest::test_a_records_print_files_go_with_it_and_the_sweep_deletes_one_left_alone`, `GraphicRoomTest`'s `ofFile()` cases, `GraphicPurgeTest::test_a_graphics_print_file_goes_with_it_in_either_type`, and `GraphicKeepingTest`'s post deletion, sweep and network cases (integration). Red: 10 failures and 2 errors over the six unit files, among them PrintFilesTest.php:215 and GraphicLeftoversTest.php:106. Breaks: every line named as line 1, "PrintFilesTest.php:215"; `ofFile()` without print files, "GraphicLeftoversTest.php:109".
+
+**Status:** Accepted.
+
+### D-2686 · ImageMagick draws the print file under its own limits, which the host sets · 2026-12-09
+
+**Context.** D-2504 held ImageMagick's memory, and its memory-mapped files, to what PHP's limit leaves image work, about 100 MB in a 256 MB shop, so a large file's pixels would go to its disk cache "rather than past what the host allows". A4's benchmark (D-2683) measured what that costs: a 300 DPI file took 239.8 s and a 600 DPI file 304.2 s, past any request's time, so on a shop with ImageMagick the job would be killed before it wrote the file. With the mapped files left at ImageMagick's own limit the 300 DPI file took 12.1 s; with nothing held, 4.0 s at 300 DPI and 14.7 s at 600.
+
+**Decision.** `ImagickPrintSheet` sets no resource limit: ImageMagick runs under its own, which the host sets in its `policy.xml`, as WordPress's own image editor and the upload's save run it. That is the host's own statement of what ImageMagick may take; PHP's limit does not count ImageMagick's memory and is no measure of it. `WpImageMemory::free()`, which only this used, is removed (1.10.0's, never shipped). A host whose policy holds ImageMagick's memory below what a 600 DPI file needs (Debian and Ubuntu ship 256 MiB) still spills to disk and is slow; 300 DPI is the default (D-2200), and `docs/BENCHMARK.md` says so. The same reasoning answers the audit's routes finding F1, which asked for the upload's decode to be held the same way: it is not, for the same cost.
+
+**Tests.** `GraphicPrintBenchmarkTest`, whose ImageMagick cases are held to 8 s and 30 s: red with D-2504's limits, 239,788 ms and 304,204 ms. `PrintFileTest::test_imagemagick_makes_the_file_gd_has_no_room_for_and_puts_its_limits_back` still holds that the limits are as they were after the job.
+
+**Status:** Accepted.
+
+### D-2687 · The approved email says no lead time where the shop's decks add none, and counts in the language's figures · 2026-12-09
+
+**Context.** A4's whole-module audit, finding F7. `graphic_lead_days` may be 0 (D-2200). The proof then says nothing of it (`ProofWords::lead()`), but the approved email said "It adds 0 days to your order's lead time." Both email counts used `%d`, not the locale's figures.
+
+**Decision.** `GraphicEmailWords::lead()` is empty under a day, and the approved email leaves an empty line out. Both counts go through `number_format_i18n()` as `%s`; the French entries move with them.
+
+**Tests.** `GraphicEmailWordsTest::test_the_lines_count_days_and_graphics`. Red: "Failed asserting that two strings are identical", `'It adds 0 days to your order's lead time.'`, at GraphicEmailWordsTest.php:61. Break, the guard taken out: the same line fails. It does not cover the email's sending, which `GraphicEmailsTest` covers.
+
+**Status:** Accepted.
+
+### D-2688 · A print file whose graphic, resized, passes the most pixels is refused · 2026-12-09
+
+**Context.** A4's whole-module audit, A-3. `PrintLayout::of()` refused a print sheet over `PrintLayout::MOST` (120 megapixels), but not the graphic resized onto it: a small sheet at 600 DPI with a graphic placed far past the deck's edges could ask the editor for a resized image many times the cap, which no host's memory holds.
+
+**Decision.** `PrintLayout::of()` returns null where the graphic's resized width times height is over `MOST`, as for the sheet. The print job then fails as for any file too large, and staff see why.
+
+**Tests.** `PrintLayoutTest::test_a_graphic_resized_past_the_most_pixels_is_refused`. Red: "Failed asserting that an object is null" at PrintLayoutTest.php:74. Break (the check removed): red at :74 again.
+
+**Status:** Accepted.
+
+### D-2689 · A graphic is kept the unordered days from its last order's release, not from its first · 2026-12-09
+
+**Context.** A4's whole-module audit, A-4. `GraphicKept::endsAt()` counted the unordered days from the first release where two orders held one graphic: an order let go after another was completed cut the graphic's time short, and the day's sweep could delete it while the last order was days old.
+
+**Decision.** `PostGraphicHolds::release()` stamps the release's time on every release, and `GraphicKept::endsAt()` is the later of the ordered end and the last release (or the upload) plus the unordered days.
+
+**Tests.** `GraphicKeptTest` (red at GraphicKeptTest.php:103) and `GraphicReleaseTest::test_an_order_let_go_after_another_was_completed_keeps_it_the_unordered_days_from_then` (red at GraphicReleaseTest.php:138). Break (`return $finished ?? $unheld;`): red at GraphicKeptTest.php:103.
+
+**Status:** Accepted.
+
+### D-2690 · An order that ended where the plugin never heard lets its graphic go · 2026-12-09
+
+**Context.** A4's whole-module audit, A-5. A graphic is let go when its order is cancelled, failed or refunded, on WooCommerce's status hooks. An order changed where no hook runs (a direct status write, an import, another plugin's bulk tool) kept its graphic held for good.
+
+**Decision.** A new port, `GraphicOrderEnds::ended()`, lists which held orders are cancelled, failed or refunded, with their last change; `WooGraphicOrders` answers it through `wc_get_orders()`. `GraphicPurge` asks it through `EndedOrders::of()`, an instanceof helper, as `GraphicOrders` shipped in 1.9.0 and gains no member (D-1351), and treats each such order as released at its last change.
+
+**Tests.** `GraphicPurgeTest::test_an_order_that_ended_unseen_lets_its_graphic_go_from_its_last_change` (red and break at GraphicPurgeTest.php:100) and `GraphicReleaseTest::test_an_order_that_ended_where_the_plugin_never_heard_lets_its_graphic_go` (red at GraphicReleaseTest.php:149).
+
+**Status:** Accepted.
+
+### D-2691 · A refusal holds its line while it refunds, so a second refuses nothing more · 2026-12-09
+
+**Context.** A4's whole-module audit, F2. Two Refuse and refund the deck requests on one line, a double click or two windows, both read the review as pending before either saved it, and both refunded: the deck paid back twice.
+
+**Decision.** `GraphicApproval::refuse()` takes a lock on the line before it reads the review: `GraphicReviews::lock()`, in `WooGraphicReviews` an `add_option()` of `cbuild_refusing_<order>_<line>`, atomic in MySQL by the options table's unique name, unlocked in a `finally`. A lock older than five minutes, from a request that died, is taken over. A second request while the first holds it is refused with `cbuild_graphic_review_busy`; after, it finds the line decided. The option begins with `cbuild_`, so uninstall removes any left behind.
+
+**Tests.** `GraphicApprovalTest::test_a_refusal_already_under_way_on_the_line_refunds_nothing_more` (unit) and `GraphicReviewTest::test_a_second_refusal_while_the_first_refunds_refunds_nothing`, which refuses again from inside `woocommerce_create_refund` (wc-order-functions.php:685). Red: "Failed asserting that two strings are identical" at GraphicReviewTest.php:330, one refund too many. Breaks: the service's lock check off, red at GraphicApprovalTest.php:135; the adapter's lock always taken, red at GraphicReviewTest.php:331.
+
+**Status:** Accepted.
+
+### D-2692 · A refusal refunds only a paid order, and a graphic on an ended order is not approved · 2026-12-09
+
+**Context.** A4's whole-module audit, F3. A refusal on an order not yet paid (on hold for a cheque or a bank transfer) made a WooCommerce refund of money never taken, and told the shopper the deck was refunded. Approving a graphic on a cancelled, failed or refunded order made a print file for an order that will never ship.
+
+**Decision.** `GraphicApproval::refuse()` asks `GraphicReviews::paid()` (`WC_Order::is_paid()`) and refunds only a paid order. The review keeps `refunded`, true where it was (and where a review stored before 1.10.0 says nothing). The note, the email and the box say nothing was refunded where nothing was, and the order note tells staff to take the deck off the order before it is paid. `approve()` refuses an ended order (`GraphicReviews::ended()`) with `cbuild_graphic_review_ended`.
+
+**Tests.** `ReviewTest`, `GraphicApprovalTest::test_a_refusal_on_an_order_not_paid_refunds_nothing` and `::test_an_order_that_ended_is_not_approved_for_print`, `GraphicReviewTest::test_a_refusal_on_an_order_not_paid_refunds_nothing_and_says_so` (red at GraphicReviewTest.php:346) and `::test_a_cancelled_orders_graphic_is_not_approved_for_print` (red at :362). Breaks: `$paid = true`, red at GraphicApprovalTest.php:148; the ended check off, red at :157.
+
+**Status:** Accepted.
+
+### D-2693 · What WooCommerce said of a refund it did not make is noted for staff · 2026-12-09
+
+**Context.** A4's whole-module audit, F5. A refund WooCommerce refused left the graphic waiting and told staff to look in the order's notes, which said nothing of why.
+
+**Decision.** `GraphicReviews::refund()` returns null once refunded, or WooCommerce's message; `GraphicApproval` notes it for staff, in their words (`ReviewWords::notRefunded()`), before it returns `NotRefunded`.
+
+**Tests.** `GraphicApprovalTest` (the note's assertion) and `GraphicReviewTest::test_what_woocommerce_said_of_a_refund_it_did_not_make_is_noted_for_staff` (red at GraphicReviewTest.php:417). Break (the note removed): red at GraphicApprovalTest.php:124.
+
+**Status:** Accepted.
+
+### D-2694 · A refusal's reason is chosen by a key and kept as the shop wrote it, or in English, and each reader translates it · 2026-12-09
+
+**Context.** A4's whole-module audit, F4 and F9. The reason was posted as its place in the list, and kept as staff read it: in French for staff in French, so a shop in English emailed the shopper in French. And a form drawn before the shop changed its reasons sent a place that now named another reason.
+
+**Decision.** `ReviewWords::kept()` lists the reasons as kept: the shop's own words, or the plugin's own in English. The form sends each one's key, the first 16 hex digits of its SHA-256 (`ReviewWords::key()`), and `ReviewWords::chosen()` finds it, or nothing, which is refused as no reason. `ReviewWords::told()` puts a plugin reason in the reader's language: the box in the staff member's, the email in the one WooCommerce switched to. `cbuild_graphic_refused` passes the reason as kept.
+
+**Tests.** `ReviewWordsTest`, `GraphicReviewTest::test_the_plugins_reason_is_kept_in_english_and_told_in_each_readers_language` (red at GraphicReviewTest.php:380) and `::test_a_reason_from_a_form_drawn_before_the_shop_changed_its_reasons_is_refused`.
+
+**Status:** Accepted.
+
+### D-2695 · The review box's checks, notices and download, as A4's audit asked · 2026-12-09
+
+**Context.** A4's whole-module audit, F6, F8, F10, F11, F12, F13 and F15.
+
+**Decision.**
+
+- **F8.** The decisions, the download and the box ask `edit_shop_order` for the order as well as `edit_shop_orders`, so a plugin that gives staff some orders alone is heard.
+- **F10.** The notices say the shopper is emailed only where that email is on, and say nothing was refunded where the order wasn't paid (`refuse_unpaid`).
+- **F11.** Each line's Approve, Refuse and Download controls are named with the deck's heading (`aria-labelledby`), and the redirect names the notice (`GraphicReviewBox::SAID_ID`), which takes focus (`tabindex="-1"`) in place of a `role="status"` present at load, which says nothing.
+- **F12.** The proof draws the display copy (`size=view`, `GraphicShown::address()`), not the original of up to 30 megapixels; Open the original still links it.
+- **F13.** The download's headers come from `PrintDownload::headers()`, the type by `PrintFile::ENDINGS`; `GraphicReviewActions::SAID` is `GraphicView::SAID`.
+- **F6 and F15.** Tests of the download's refusals and of the shopper's two emails turned off.
+
+**Tests.** `PrintDownloadTest`, `GraphicEmailsTest::test_the_shoppers_two_emails_turned_off_are_not_sent`, and in `GraphicReviewTest`: `::test_the_print_file_goes_to_staff_who_may_edit_the_order_alone_with_its_lines_own_nonce` (red at :434), `::test_the_notices_say_the_shopper_is_emailed_only_where_the_email_is_sent` (red at :445), `::test_each_lines_buttons_are_named_by_its_deck_and_the_notice_takes_focus` (red at :460) and `::test_the_proof_draws_the_display_copy_and_links_the_original` (red at :459). Break (the per-order capability off): red at GraphicReviewTest.php:434.
+
+**Status:** Accepted.
+
+### D-2696 · The upload benchmark starts from a site as activation leaves it, so a one-off Action Scheduler group isn't counted as an upload's · 2026-12-09
+
+**Context.** CI run 48361921786 on 394f297a, job "The benchmarks at 2,000 parts (newest)": `GraphicUploadBenchmarkTest`'s two Imagick cases counted 25 queries against D-2681's 24. No change of A4's second round is on the upload's path (`git diff 2fd5c5e9 394f297a -- src` touches the review, the purge and the print layout alone). The upload's queries, logged on lane 2 through the `query` filter, show the difference: the upload queues the graphics' retention (`GraphicUploads`, UPD-1, D-2274) in the upkeep's Action Scheduler group, and on a site where that group's row is missing it reads the table's columns and inserts the row, two more. D-2681's figures were measured on lane 2, whose site had the row from earlier runs; CI's site is new, and the suite's site is never activated. A shop's always has the row: activation runs `UpkeepOwed::ensure()`, which queues the parts table's purge in the same group (`Upkeep::jobs()`).
+
+**Decision.** `GraphicUploadBenchmarkTest::set_up()` runs `UpkeepOwed::ensure()`, as activation does. The budget stays 24; nothing on the upload's path changes, and the retention's queueing is still counted. Measured from that state: 20 under GD, 23 under Imagick and for the rotated P3 photo.
+
+**Tests.** Red on lane 2 with the group's row deleted, as on CI: "an upload's queries: Failed asserting that 25 is equal to 24 or is less than 24" at GraphicUploadBenchmarkTest.php:180 and :219, as CI. Green after: 20, 23 and 23. Break (the `ensure()` call removed, the row deleted again): 26 at :225.
+
+**Status:** Accepted.
+
+### D-2697 · Imagick's two colour branches are tested: a CMYK JPEG with no profile, and a profile with the shipped sRGB one missing · 2026-12-09
+
+**Context.** A4's whole-module audit, Routes F6. `GraphicImagickEditor::forget()` turns a CMYK image with no profile to sRGB by its numbers, and refuses an image with a profile where `SrgbProfile::bytes()` finds no shipped profile. Neither branch had a test, and the fixtures had no CMYK file, the kind print shops are most often sent.
+
+**Decision.** `tests/Fixtures/graphics/cmyk.jpg`, 40 by 30 pixels of cmyk(0, 33.3, 55.6, 29.4) % with no profile, made with Imagick, joins the fixtures. No code changes: both branches behave as D-2224 and D-2237 say.
+
+**Tests.** `GraphicRouteTest::test_a_cmyk_jpeg_with_no_profile_is_saved_as_srgb_under_imagick` (three channels, (180, 120, 80) within 3 levels) and `::test_a_graphic_with_a_profile_is_refused_where_the_shipped_srgb_profile_is_missing` (the profile moved aside and put back in `finally`; `cbuild_graphic_unreadable`, no record, no file). Both green on the code as it stands. Breaks: the colourspace turn removed, red "Failed asserting that 4 is identical to 3" at GraphicRouteTest.php:198; the missing-profile check off, red at :222.
+
+**Status:** Accepted.
+
+### D-2698 · The editor's choice, the graphics routes' guard and the graphics' query are each written once · 2026-12-09
+
+**Context.** A4's whole-module audit, Routes F8. Duplication is a should-fix by default (AUDIT.md). Which editor WordPress would save with was worked out twice (`WpGdRoom::pixels()` and `WpPrintImages::imagick()`). `WpGdRoom::limit()` only passed `WpImageMemory::limit()` through. `PostGraphicHolds::found()` rebuilt `PostGraphics::posts()`'s query by token. The graphics routes' `RouteGuard::around( …, 'graphic_route_', 'The graphics route could not answer.' )` was written out five times. None is big enough for jscpd.
+
+**Decision.** Three classes new in 1.10.0, as `GraphicEditors`, `PostGraphics` and `RouteGuard` shipped in 1.9.0 and gain no member (D-1351): `ChosenEditor::of( $mime )` alone calls `_wp_image_editor_choose()`; `GraphicPosts::found( $query )` holds the graphics' query, which `PostGraphics::posts()` and `PostGraphicHolds::found()` both use; `GraphicGuard::around( $callback, $logger )` holds the graphics routes' mark and line. `WpGdRoom::limit()` is gone.
+
+**Tests.** `OneHomeTest` reads `src/`'s tokens, so a comment is not counted, and holds `_wp_image_editor_choose` to `ChosenEditor.php`, `'graphic_route_'` to `GraphicGuard.php`, and a `WP_Query` beside `GraphicKeys::POST_TYPE` to `GraphicPosts.php` and `PostGraphics.php` (whose count and page queries differ). Red before: WpGdRoom.php and WpPrintImages.php, GraphicRoute.php and PlacementRoute.php, and PostGraphicHolds.php named. The graphics' integration tests are unchanged and green.
+
+**Status:** Accepted.
+
+### D-2699 · GraphicReviewTest builds WooCommerce's mailer once, before its paid order · 2026-12-09
+
+**Context.** An integration run on lane 2 (filter `Graphic|Placement|Print`, seed 1796838164) failed `GraphicReviewTest::test_approval_is_kept_queues_the_print_file_tells_the_shopper_and_is_announced`: the approved email went twice. D-2692 made the test's order paid, so its save moves it to processing, and WooCommerce's `send_transactional_email` builds the mailer where none is (class-wc-emails.php:208). `set_up()` then built a fresh one (`freshMailer()`), and both instances' "Graphic approved" emails heard `cbuild_graphic_approved_notification`, each object traced to its constructor. It happened only where no earlier test in the process had left a mailer, so in some orders alone. No shop builds two mailers in a request.
+
+**Decision.** `set_up()` builds the fresh mailer first, then the order, then clears the mail its status change sent.
+
+**Tests.** Red with the seed: "one email, not WooCommerce's customer note too: Your graphic on order #14 is approved | Your graphic on order #14 is approved" at GraphicReviewTest.php:156. Green with the same seed, 175 tests. Break (the old order of the three lines): the same red.
+
+**Status:** Accepted.
+
+### D-2720 · The landing's last step removes each lane's worktree once its work is on the pushed milestone branch · 2026-12-09
+
+**Context.** On 9 December the lead removed 27 stale worktrees (about 55 GB), 68 Docker volumes, 88 merged branches and a 44 GB build cache, all built up over milestones 16 to 20. `tools/worktree-done.sh` had existed since 1 December (D-1047), but nothing in the landing ran it, and the landing itself was written down nowhere in one place: `land-i18n.sh`, `focused.sh --landing` and the push lived in separate headers and briefs. Zach approved making the cleanup automatic on 9 December 2026.
+
+**Decision.** `tools/land-done.sh <milestone branch> <worktree>...` is the landing's last step. It fetches the branch from origin, refuses while the local branch has a commit origin's lacks (the landing isn't pushed yet), then runs `worktree-done.sh --into origin/<branch> --into origin/main` on each worktree: a lane whose commits are all on the pushed branch goes with its branch and its own sites, and one with changes or a commit that never landed is named and kept, the others still going, with exit 1. `docs/STANDARDS.md` (Git) now writes the landing down in order (the lanes' commits, `land-i18n.sh`, `focused.sh --landing`, the push, `land-done.sh`) and says every lane brief tells the lane the lead removes its worktree after landing.
+
+**Tests.** `tools/tidy-selftest.sh`, in `composer gates`, with its own bare origin, a second clone that lands and pushes, and a stub for Docker: land-done fetches and removes two landed lanes and a site of one, keeps and names a lane that never landed, refuses while the branch holds an unpushed commit, refuses a branch origin lacks, and removes the lane once the branch is pushed. Red: the self-test before the script, "FAILED: land-done fetches, and removes a lane whose commits are on the pushed branch, with its sites", with every land-done case failing. Break, the unpushed check turned off: "FAILED: land-done refuses while the milestone branch has commits origin lacks".
+
+**Status:** Accepted.
+
+### D-2721 · After the tag, tools/release-tidy.sh puts the main checkout on main and removes the worktrees the tag holds · 2026-12-09
+
+**Context.** The main checkout sat on `m15-admin` from milestone 15 to milestone 20, so every tool run there read a five-milestone-old tree, and a release left every worktree it had used behind.
+
+**Decision.** `tools/release-tidy.sh <tag>`, run once the tag is pushed (the audit-milestone skill's step 8), fetches origin's main and tags, then: switches the main checkout to `main` and pulls with `--ff-only`, refusing with exit 1 when it has changes, though the other steps still run; runs `worktree-done.sh --into <tag>` on every other worktree, so each whose commits are all in the tag goes with its branch and sites, and the rest are named and kept, the checkout it runs from always kept; and lists each local branch with commits the tag lacks, by subject, deleting none, since a branch with unlanded work is the owner's to judge (D-1047's `m15-walkthrough-shots`).
+
+**Tests.** `tools/tidy-selftest.sh`: an unknown tag refused; a main checkout with changes refused and left on its branch while a landed worktree still goes; a clean one put on `main` at the tag's commit; a worktree the tag lacks kept and named; an unlanded branch listed and kept, a landed one not listed. Red: before the script, "FAILED: release-tidy puts the main checkout on main, fast-forwarded to the tag", with every release-tidy case failing. Break, the switch to main left out: "FAILED: release-tidy puts the main checkout on main, fast-forwarded to the tag".
+
+**Status:** Accepted.
+
+### D-2722 · tools/tidy.sh --report lists what has built up, and deletes nothing · 2026-12-09
+
+**Context.** What built up over five milestones was found by hand: worktrees, branches, wp-env sites of checkouts long gone, and the disk. A sweep that deletes on a guess loses work, and the Docker on this Mac also holds the agency's other plugins' sites (Stockroom, Search, Reviews and the rest), whose names this project must never act on.
+
+**Decision.** `tools/tidy.sh --report [--milestone <ref>]` lists, and refuses to run without `--report`: each worktree, landed or not by `worktree-done.sh --dry-run`'s own check against origin/main and the milestone's branch (by default origin's newest `m<n>-*` when there is one alone), with the command that removes a landed one; each local branch with commits on neither; this project's wp-env sites whose checkout is gone, with their containers and volumes and the command that removes them; the main checkout's branch when it isn't main; and the free disk. A site counts as this project's only when its `docker-compose.yml` in wp-env's home mounts a folder at `/var/www/html/wp-content/plugins/creative-skateboard-builder` and its name is `wp-env-<that folder's name>-`. Another project's sites, a site named for another folder, and volumes with no such site, wp-env's older hash-named ones among them, are never listed. Docker is only asked `ps -a` and `volume ls`. The plan-milestone skill's first step runs it. Its first real run listed 36 such sites of 18 checkouts that are gone.
+
+**Tests.** `tools/tidy-selftest.sh`: anything but `--report` refused; the unlanded worktree, the branch in neither ref, the main checkout on another branch and the gone checkout's sites, containers and volumes listed; a live checkout's site, another project's, one named for another folder and two hash-named volumes left out; the free disk said; and the stub's log holding only `ps -a` and `volume ls`, with the site and the worktree still there. Red: before the script, "FAILED: tidy names the worktree that has not landed", with every tidy case but the leave-out one failing. Break, the name check against the mounted folder left out: "FAILED: tidy leaves out a live checkout, another project, a name not its checkout and hash-named volumes".
+
+**Status:** Accepted.
+
+### D-2723 · Firefox's scratch homes go when the run ends, their macOS ACLs cleared, and worktree-done.sh clears a worktree's ACLs first · 2026-12-09
+
+**Context.** Six worktree folders refused to delete on 9 December. Firefox under Playwright on macOS runs with `CFFIXED_USER_HOME` pointed at `tmp/firefox-home-<port>-<worker>` (D-1527), kept and used again, and makes `Library` and `Downloads` there with the ACL "group:everyone deny delete", which refuses `rm -rf` and `git worktree remove` alike until `chmod -RN` clears it.
+
+**Decision.** The scratch home moves to `tests/e2e/support/firefox-home.ts`, and Playwright's new global teardown (`tests/e2e/support/global-teardown.ts`) runs `removeFirefoxHomes()` when the run ends: this lane's `tmp/firefox-home-<CBUILD_PORT>-*` in this checkout are deleted, another lane's left, after `chmod -RN` on macOS only; Linux's chmod has no `-N`, and Firefox sets no ACL there. A folder is still one per lane and worker during a run, as D-1527 set, and is no longer kept between runs. `tools/worktree-done.sh` also runs `chmod -RN` on the worktree on macOS before removing it, so a home a killed run left behind can't stop it. The ACL check and the subject check live in `tools/landed.sh`, which the four cleanup tools source, so "landed" is read one way. The Firefox part is TypeScript, so Vitest (`npm run check`) holds it, not a shell self-test in `composer gates`.
+
+**Tests.** `tests/js/e2e-firefox-home.test.ts`: the folder is the lane's and worker's own; this lane's homes, the runner's among them, go and another lane's stays; `chmod -RN` is called on macOS and never on Linux; no `tmp/` is no error; on macOS a home whose `Library` carries the real deny-delete ACL goes; and the config names the teardown, which calls the removal. `tools/worktree-done-selftest.sh` adds a landed worktree with an ignored `tmp/firefox-home-8898-0/Library` carrying the ACL on macOS (on Linux, the ignored folder alone, said as skipped). Red: Vitest before the module, "Error: Cannot find module '../e2e/support/firefox-home'"; the worktree self-test before the fix, "FAILED: a deny-delete ACL in an ignored folder does not stop it". Breaks: the teardown's macOS branch turned off, "Error: ENOTEMPTY, Directory not empty: '…/tmp/firefox-home-8898-0'" and the `chmod -RN` call expected; worktree-done's `clear_acls` left out, "FAILED: a deny-delete ACL in an ignored folder does not stop it".
+
+**Status:** Accepted.
+
+### D-2724 · worktree-done.sh never deletes main or a detached worktree's missing branch, and release-tidy.sh removes the worktrees before it moves the main checkout · 2026-12-09
+
+**Context.** Reviewing D-2721 found three gaps. `tools/worktree-done.sh` deleted whatever branch the worktree was on: on a worktree that had `main` checked out it ran `git branch -D main`, and on a detached worktree it ran `git branch -D HEAD`, which failed after the worktree was already gone. `tools/release-tidy.sh` moved the main checkout first, so a worktree holding `main` made `git switch main` fail, and under `set -e` that ended the run before any worktree went.
+
+**Decision.** worktree-done.sh says "Kept: the branch main" and never deletes it, and says a detached worktree has no branch to delete. release-tidy.sh removes the landed worktrees first, a worktree on `main` among them, then moves the main checkout, and a switch or fast-forward git refuses is reported with exit 1 while the branch listing still runs.
+
+**Tests.** `tools/worktree-done-selftest.sh`: a landed detached worktree goes; a landed worktree on `main`, with the main checkout on another branch, goes and `main` stays. `tools/tidy-selftest.sh`: with a landed worktree holding `main`, one release-tidy run removes it and leaves the main checkout on `main`. Red, on 15488825: "FAILED: a landed worktree with no branch (detached) goes", "FAILED: a landed worktree on main goes, and the branch main stays", "FAILED: release-tidy removes a landed worktree on main first, then puts the main checkout on main in the same run". Breaks: `main` back among the branches deleted, "FAILED: a landed worktree on main goes, and the branch main stays"; the detached case deleted, "FAILED: a landed worktree with no branch (detached) goes"; the main checkout moved before the worktrees, "FAILED: release-tidy removes a landed worktree on main first, then puts the main checkout on main in the same run".
+
+**Status:** Accepted.
+
+### D-2730 · An image editor that extends WordPress's GD or Imagick editor stands for it, for the upload, GD's room and the print file (#294) · 2026-12-09
+
+**Context.** Cowork's 1.9.0 review, F1, a blocker: the demo runs Interim Fixes for WP Core, whose `IFWC_GD_Editor` extends `WP_Image_Editor_GD` and takes its place in `wp_image_editors`. `GraphicEditorList::kept()` kept only WordPress's two exact class names, so on the demo no editor that can save was left and every upload was refused. `WpGdRoom` compared the chosen editor with `WP_Image_Editor_GD` and so skipped GD's room, and with it Site Health's memory note. Any image plugin that swaps in a subclass did the same.
+
+**Decision.** `kept()` reads each editor's parent classes: an editor that is, or extends, `WP_Image_Editor_Imagick` is kept as `GraphicImagickEditor`, one that is, or extends, `WP_Image_Editor_GD` as `WP_Image_Editor_GD`, each once, in the shop's order, and any other editor is still left out. A graphic is still saved with code whose handling of metadata is known (D-2100): the subclass's own changes are not used for it. `WpGdRoom`, the upload's save and the print file's choice of library all choose under `GraphicEditors::under()`, so they follow the same mapping with no change of their own. WordPress loads its two editors before it asks for the list (wp-includes/media.php:4419 and :4420 in WordPress 7.1.5, the filter at :4430) and calls each name's `test()` (:4449), which loads a plugin's class too, so `class_exists()` and `class_parents()` read what WordPress reads. `kept()` takes the parents as an optional closure, so the unit suite, which has no WordPress, can name a subclass's line.
+
+**Note for A4's lane.** The print job's "is ImageMagick the library" check (`WpPrintImages::imagick()`) and `WpGdRoom::pixels()` compare `_wp_image_editor_choose()` under `GraphicEditors::under()` with `GraphicImagickEditor::class` and `WP_Image_Editor_GD::class`. With this change those names are what the list holds for a subclass too, so `GraphicEditors::chosen()` needs no subclass handling of its own as long as it chooses under `under()`.
+
+**Tests.** `GraphicEditorListTest::test_a_subclass_of_wordpresss_gd_or_imagick_editor_stands_for_it` (red at GraphicEditorListTest.php:44) and `::test_an_editor_php_does_not_know_is_left_out`; `GraphicRouteTest`'s hostile files with a plugin's GD and a plugin's Imagick in the place of WordPress's (`OwnGdEditor`, `OwnImagickEditor`); `GraphicEditorsTest::test_a_plugins_gd_editor_in_the_place_of_wordpresss_keeps_gds_room`; `PrintFileTest::test_a_plugins_editor_in_the_place_of_wordpresss_draws_with_the_library_it_extends`.
+
+**Status:** Accepted.
+
+### D-2731 · Where no image editor saves a type, the shopper is told the shop can't take the graphic, and Site Health and the Build tab say so (#294) · 2026-12-09
+
+**Context.** Cowork's 1.9.0 review, F1: a site with no editor that saves a type told the shopper "This shop can't take graphics right now. Try again later." (`cbuild_graphic_unavailable`, D-2277), which trying again never changes, and nothing told the shop but the log.
+
+**Decision.** The refusal has a code of its own, `cbuild_graphic_no_editor` (`EditorRefused`, a 1.10.0 class, as `SpaceRefused` is, since a 1.9.0 enum gains no case another class reaches, D-1351): "This shop can't save uploaded images, so it can't take your own graphic. Choose another deck, or contact the shop." The route answers 503 with no `Retry-After`; the plain form comes back with the code and the editor says the same. `cbuild_graphic_unavailable` stays for a folder or a record that fails, which may pass. Site Health has a direct test, `cbuild_graphic_editor` (`GraphicHealth`, hooked by `SiteHealth::withGraphics()` and built only when Site Health asks for its tests, as `SpaceHealth` is, so the boot ceiling of D-2498 holds): good where each type a shopper may upload is saved, critical where one isn't, naming the types and saying what to ask the host for. It is always shown, as `cbuild_graphic_space` is: a site with no editor can't save the media library's images either, so it is worth the shop's attention whether a kit offers graphics or not. The kit's Build tab says the same under Your own graphic, in the form with no script (the switch's note) and in the admin kit (a read-only line, "Image editor", in the Layout card; `EditorLine`), through `BuildTab::withImages()` (D-208). `UnsavedTypes` gives both the types no editor saves.
+
+**Tests.** `GraphicUploadsTest::test_a_site_with_no_image_editor_for_the_type_is_refused_before_it_is_decoded`, `GraphicRouteTest::test_a_site_with_no_image_editor_leaves_no_file_and_no_record_and_says_it_is_the_shops`, `GraphicEditorTest::test_a_plain_upload_no_editor_can_save_comes_back_saying_the_shop_cant_take_it`, `BuilderShelfTest`'s refusals, `GraphicHealthTest`, `EditorWordsTest` and `LayoutTest::test_where_no_editor_saves_a_type_the_card_says_so_under_your_own_graphic`.
+
+**Status:** Accepted.
+
+### D-2772 · With no source naming Ubuntu's archive, apt-mirror.sh writes Ubuntu's own sources · 2026-12-09
+
+**Context.** #306. Run 48366558784's job "Plugin Check, the zip and the update (oldest)" ran on image ubuntu-26.04 20261207.23.1 on EC2 in us-west-2, and each of its three `apt-get update`s read only `packages.microsoft.com`: no `file:/etc/apt/apt-mirrors.txt Mirrorlist` line, no Ubuntu archive, no `Err:` or `Ign:`, so Playwright's system packages were not found ("E: Unable to locate package fonts-unifont"). `tools/apt-mirror.sh` found `us-west-2.ec2.archive.ubuntu.com` under `/etc/apt` and switched it, which changed nothing: no enabled source pointed at it. Across that run and runs 48331554912 and 48348419051, 50 jobs' logs: every other job, the same image on Azure (eastus, southcentralus, westus3) and image 20261129.15.1 on EC2 (us-east-1, us-west-2) among them, read `mirror+file:/etc/apt/apt-mirrors.txt` and its regional mirror. The image's apt setup did not change between 20261129 and 20261207 (`images/ubuntu/scripts/build/configure-apt-sources.sh` at tag `ubuntu26/20261207.23`: a deb822 `ubuntu.sources` whose URIs are `mirror+file:/etc/apt/apt-mirrors.txt`), so the source was lost on that runner at boot, outside the image's scripts. No runner-images issue, GitHub changelog entry or githubstatus incident names it as of 9 Dec; the nearest is runner-images #15494, a slow us-west-2 EC2 mirror on 20261129.
+
+**Decision.** `tools/apt-mirror.sh`, which the Playwright action runs after a failed try, first reads the sources apt reads: `deb` lines in `sources.list` and `sources.list.d/*.list`, and deb822 stanzas of type deb not marked `Enabled: no` in `sources.list.d/*.sources`. A source names Ubuntu's archive when its URI's host is `archive.ubuntu.com` or `ports.ubuntu.com` or a regional one of either, or it is a `mirror+file:` list holding one; a remote mirror list is taken on trust, and `security.ubuntu.com` alone does not count, having no release pocket. When none does, it writes `sources.list.d/ubuntu.sources` as Ubuntu ships it, for the release in `/etc/os-release` and dpkg's arch, signed by `/usr/share/keyrings/ubuntu-archive-keyring.gpg`, with main, universe, restricted and multiverse: on amd64 and i386, `archive.ubuntu.com` for the release, -updates and -backports and `security.ubuntu.com` for -security; on any other arch `ports.ubuntu.com` for all four. Ubuntu 26.04's own arm64 file names `archive.ubuntu.com`, which now carries arm64 too, but `ports.ubuntu.com` serves 26.04's arm64 the same and is the only archive with arm64 for 22.04 and 24.04, so one rule holds for every release. A file it replaces is kept as `ubuntu.sources.orig`, which apt ignores. It names the files it read, so the next such runner's layout is in the log. With no release named it fails and writes nothing. Sources that name Ubuntu's archive are never touched, and the regional switch (D-2604) runs after as before. It works on both images and both clouds, whatever GitHub changes on its side; no retry is added.
+
+**Tests.** `tools/apt-mirror-selftest.sh`, in `composer gates`, adds a layout each: no `ubuntu.sources` beside a regional `apt-mirrors.txt` (the 20261207 EC2 case), an empty one, every stanza `Enabled: no` (kept as `.orig`), a `mirror+file:` list missing and one empty, the security archive alone, and arm64, each written as Ubuntu's file in full; a working one-line list and the image's working `mirror+file:` layout left byte for byte; a second run writing nothing; no release named failing with nothing written. Red, before the fix: "FAILED: with no ubuntu.sources, as image 20261207 on EC2, it writes one for the release (#306)" with every writing case. Green, and in an `ubuntu:26.04` container on real apt: the stock layout left as it is; with `ubuntu.sources` removed `apt-cache policy fonts-unifont` had no candidate, and after the script `apt-get update` read archive.ubuntu.com and security.ubuntu.com and found 1:16.0.04-1build1; on arm64 it read ports.ubuntu.com and found the same. Break, `names_ubuntu` taking any URI at all: "FAILED: with no ubuntu.sources, as image 20261207 on EC2, it writes one for the release (#306)" and the other eight writing cases.
+
+**Status:** Accepted.
+
+### D-2776 · A PreToolUse hook refuses a loop that waits on pgrep -f · 2026-12-09
+
+**Context.** On 9 December about 40 wait loops were found, some running for six days. Each was `until ! pgrep -f "<name>"; do sleep N; done`. `pgrep -f` matches every process's whole command line, and the waiting shell's own line holds the name it waits for, so pgrep always finds the wait itself and the loop never ends. The rule written into the lanes' brief that day is not a gate, and an agent can forget it. Zach approved a hook on 9 December 2026, as D-2490's for git stash.
+
+**Decision.** `.claude/settings.json` runs `tools/no-self-wait.sh` before each Bash tool call, beside `tools/no-git-stash.sh`. It reads the call's JSON with jq, and exits 2, which blocks the call, when pgrep is run in a command position with `-f` among its flags (`-f`, `-fl`, `-lf`, `--full`, before or after other options) anywhere inside an `until` or `while` loop: its condition, its body, a subshell or `$( )` in either, after `!`, `&&` or `||`, or a loop nested in a `for`. A `for` loop alone is bounded and is not refused. Before it looks, it drops what never runs: here-document bodies, comments, single-quoted text, and double-quoted text but for the `$( )` and backquotes in it. So a one-off `pgrep -f`, `pgrep -x`, a `kill -0` loop and the words in an echo, a grep or a commit message, `-m` or here-document, are let through. The message names the cause and the two fixes: the Bash tool's `run_in_background` and its notice, or `while kill -0 "$pid"`. The parse is awk, POSIX alone, so it reads the same under macOS's awk and Ubuntu's mawk. A pgrep hidden behind a variable or `eval` gets past it, as git does past D-2490's hook; the rule still holds there. A broken parse lets the call through rather than block every Bash call, and the self-test in `composer gates` is what catches it.
+
+**Tests.** `tools/no-self-wait-selftest.sh`, in `composer gates`: 16 forms refused (`until` and `while`, `! pgrep -f`, `-fl`, `-lf`, `-u … -f`, `--full`, double- and single-quoted patterns, `&&` chains, a subshell, `[ -z "$(pgrep -f …)" ]`, a pgrep in a `while true` body, a while inside a for, a loop over several lines and `/usr/bin/pgrep`); 13 allowed (a lone `pgrep -f`, `pgrep -fl … || echo`, a `while read` loop then a one-off `pgrep -f`, `pgrep -x` and `pgrep -u` loops, a `kill -0` loop, a for loop of one-off checks, an unquoted and a quoted echo, a commit message by `-m` and by here-document, a grep and a comment); a call with no command allowed; the message naming the own command line, `run_in_background` and `kill -0`; and the settings running the hook on Bash. All 34 pass under macOS's awk and, in an `ubuntu:26.04` container, mawk. Red, before the hook: every case "FAILED: refuses (exit 127)", and "FAILED: .claude/settings.json runs the hook before each Bash call". Breaks: the flag test narrowed to `-f` alone, "FAILED: refuses (exit 0): while pgrep -fl infection; do sleep 5; done" and the `-lf` case; the loop check left out, "FAILED: allows (exit 2): pgrep -f \"wp-env start\"" with the other four one-off cases.
+
+**Status:** Accepted.
+
+### D-2777 · tools/tidy.sh --report lists this user's shells sleeping in a loop for over an hour · 2026-12-09
+
+**Context.** The 40 waits of D-2776 were found by hand, days late, and agents had stacked more on each wake-up (`until grep -q done <file>`, `for i in $(seq 1 58); do grep -q …`). A wait that sleeps for over an hour is most likely one that will never end, whatever it waits on, and the hook catches only the pgrep form. Zach approved, 9 December 2026: the report lists them and stops none, since a long wait may be another agent's on purpose.
+
+**Decision.** `tools/tidy.sh --report` adds a section: this user's processes from `ps -U <uid> -o pid=,etime=,command=` (`$CBUILD_PS` stands in for ps), kept when the command's program is a shell (bash, zsh, sh, dash or ksh, a login shell's `-zsh` among them) and its line holds an `until`, `while` or `for` loop with `do` and a `sleep` in it, and ps's elapsed time is an hour or more. Each line gives the PID, the age (`6d 3h`, or `5h 0m` under a day) and the line from the loop's keyword on, cut to 100 characters. Nothing is killed: the report says, the reader decides. `etime` is read rather than `etimes`, which macOS's ps lacks.
+
+**Tests.** `tools/tidy-selftest.sh`, with a stub ps: a zsh from Claude Code's Bash tool six days in `until ! pgrep -f "wp-env start"` listed as `6d 3h` with its loop; a five-hour `for … seq 1 58` loop listed; a long line cut to exactly 100 characters; a 59-minute loop, a lone `sleep 7200` and a node process whose arguments hold `--sleep` and `--while` left out; and ps asked for this user's processes alone, nothing else run. Red, before the change: "FAILED: tidy lists a shell sleeping in a loop for six days, with its age and what it waits on", with the for loop, the cut and the ps cases. Breaks: the cut left out, "FAILED: what it waits on is cut to 100 characters"; the hour's floor left out, "FAILED: a loop under an hour, a lone sleep and a program that is no shell are left out".
+
+**Status:** Accepted.
+
+### D-2778 · A map of the codebase's units, and a lane audit that says what already does each new unit's job · 2026-12-09
+
+**Context.** The milestone and release audits read the whole diff or the whole codebase, late. A big lane that adds a class doing a job another class already does is cheaper to send back before it lands, but a reviewer given the lane's diff alone cannot see what else the codebase holds, and reading 1,071 PHP files and 172 TypeScript modules to find out is not cheap. Zach approved, 9 December 2026: a cheap map of the codebase, a lane mode for the auditor that searches it, and a step in the landing routine.
+
+**Decision.** `php tools/unit-map.php [--root <dir>] [--out <file>]` prints one line per unit, `path:line Kind Name: first sentence of its docblock`. PHP is read with the tokenizer (`PhpToken`), as `tools/api-surface.php` reads the code: each class, interface, trait and enum in `src/`, and their public and protected methods as `Class::method`, a method with no visibility counted public; anonymous classes, closures, private methods and properties are left out. TypeScript is read by line, since every export in `assets/src` is a top-level `export function`, `export async function`, `export class` or `export const`: those, with the JSDoc right above, past line comments; types, interfaces, tests and `.d.ts` files are left out. PHP alone, rather than a `.mjs` with TypeScript's compiler, keeps it one script and one self-test, and the line reading covers every export form the code uses. The first sentence runs to the first full stop before a space or the end, up to a blank line or a tag, so "e.g." cuts a sentence short; it is a pointer to read the unit, not its description. "(no docblock)" is said, never gated. Lines sort by path, then line. It runs in about a second and printed 4,660 units on 9 December, 24 without a docblock. The auditor's brief gains a lane audit: given a lane's diff and the map made on the tree it lands on, for each new unit, rule, key, constant, message or pattern it searches the map, then greps the code for the same words and literals, and says what already does that job; "nothing does" lists its searches, and "X already does" is a should-fix: reuse X, or say why not. `docs/STANDARDS.md`'s landing routine starts with it for a big lane, and the lane fixes its findings before it lands. The whole-codebase and milestone modes are unchanged.
+
+**Tests.** `tools/unit-map-selftest.sh`, in `composer gates`, on a tree it builds: a final readonly class behind an attribute, a constructor, a sentence over two lines, a protected method and a method with no visibility with no docblock, an interface and its method, an enum and its method, a trait; private methods, a property, a closure, an anonymous class's method and `::class` left out; a TypeScript function, an async function under a line comment, a const and a default class; unexported code, a type, an interface, a test file, a `.d.ts` and a file outside `src/` left out; 14 lines in all, sorted; `--out` writing the same map and nothing to stdout; a second run the same; an unknown argument refused; and the repository's own map holding `Plugin` and a TypeScript function. Red, before the script: "FAILED: it refuses an unknown argument", "FAILED: it runs" and every case after. Breaks: the private check left out, "FAILED: private members, properties, closures, an anonymous class and ::class are left out" and "FAILED: one line per unit: 14 in all"; the JSDoc lookup stopping at a line comment, "FAILED: a TypeScript function, async function after a line comment, const and default class".
+
+**Status:** Accepted.
 
 ### D-2780 · Next's press gives Next the next step's words and its step, so a press before the answer goes where it says · 2026-12-09
 

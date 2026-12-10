@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\PlacedArt;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicShown;
 use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
@@ -73,7 +74,7 @@ final class GraphicReviewView {
 	 * @param int                                                     $item    The line's ID.
 	 * @param array{line: GraphicLine, review: Review, print: string} $found   Its graphic, its review and its print
 	 *                                                                         file's name, or empty.
-	 * @param list<string>                                            $reasons The reasons to refuse it for.
+	 * @param array<string, string>                                   $reasons The reasons to refuse it for, by key.
 	 * @param int                                                     $bleed   The shop's bleed, in micrometres, which
 	 *                                                                         the proof draws (D-2511).
 	 * @return array<string, mixed>
@@ -91,12 +92,14 @@ final class GraphicReviewView {
 		return array(
 			'item'      => $item,
 			'deck'      => false === $product ? '' : $product->get_name(),
-			'state'     => ReviewWords::state( $review->state ),
-			'reason'    => $review->reason,
+			'state'     => ReviewWords::state( $review->state, $review->refunded ),
+			'reason'    => ReviewWords::told( $review->reason ),
 			'decided'   => $review->decided(),
 			'approved'  => $approved,
 			'reasons'   => $reasons,
 			'original'  => null === $graphic ? '' : add_query_arg( '_wpnonce', wp_create_nonce( 'wp_rest' ), rest_url( RestNamespace::NAME . '/graphics/' . $line->token ) ),
+			// The proof draws the display copy, as the builder does, not the original of up to 30 megapixels (F12, D-2695).
+			'shown'     => null === $graphic ? '' : GraphicShown::address( $line->token ),
 			'art'       => $art,
 			'dpi'       => $line->dpi,
 			'action'    => admin_url( 'admin-post.php' ),

@@ -94,6 +94,22 @@ final class GraphicEmailsTest extends IntegrationTestCase {
 		self::assertSame( array(), $this->mails() );
 	}
 
+	public function test_the_shoppers_two_emails_turned_off_are_not_sent(): void {
+		// A4's audit, F15 (D-2695): the approved and the refused email, each turned off in its settings.
+		$order = $this->ordered( true );
+		$item  = array_key_first( $order->get_items() );
+		// Sent while on: GraphicReviewTest's approval and refusal.
+		update_option( 'woocommerce_cbuild_graphic_approved_settings', array( 'enabled' => 'no' ) );
+		update_option( 'woocommerce_cbuild_graphic_refused_settings', array( 'enabled' => 'no' ) );
+		self::freshMailer();
+		WC()->mailer();
+		foreach ( array( 'approved', 'refused' ) as $email ) {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- as above.
+			do_action( 'cbuild_graphic_' . $email . '_notification', $order->get_id(), $item, 'Our own words.' );
+		}
+		self::assertSame( array(), $this->mails() );
+	}
+
 	/**
 	 * One of WooCommerce's emails, by its ID.
 	 *

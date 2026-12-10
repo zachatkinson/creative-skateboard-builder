@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\EditorRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicFile;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicHeader;
@@ -114,6 +115,7 @@ final class GraphicUploads {
 	 * @param string $who   What the sender is counted as (`RateLimit::who()`).
 	 * @throws GraphicRefused Where it is refused, with the reason's code.
 	 * @throws SpaceRefused Where the disk would keep less than the shop's margin free after it (D-2493).
+	 * @throws EditorRefused Where no image editor of the site can save its type (#294, D-2731).
 	 */
 	public function upload( string $path, int $bytes, int $kit, string $who ): Graphic {
 		if ( ! $this->decks->offered( $kit ) ) {
@@ -189,16 +191,24 @@ final class GraphicUploads {
 	 * @param int         $most  The most bytes the saved file may have: the shop's byte limit (SEC-4, D-2298).
 	 * @throws GraphicRefused Where the image editor can't save it, the saved file is past the limit or the record can't
 	 *                        be kept, with nothing left behind.
+	 * @throws EditorRefused Where no image editor of the site saves its type.
 	 */
 	private function kept( string $path, string $owner, GraphicType $type, int $most ): Graphic {
 		$token = GraphicToken::of( random_bytes( 16 ) );
 		$file  = GraphicFile::printed( $token, $type );
 		$names = GraphicFile::all( $token, $type );
 		$to    = $this->files->path( $file );
-		if ( null === $to || ! $this->images->editable( $type ) ) {
+		if ( null === $to ) {
 			// The site's failure, not the file's: said as the shop being unable to take one now (UPD-6, D-2277).
-			$this->unsaved( null === $to ? 'graphic_no_folder' : 'graphic_no_editor', $type );
+			$this->unsaved( 'graphic_no_folder', $type );
 			$refused = GraphicRefused::because( UploadRefusal::Unavailable );
+			throw $refused;
+		}
+		if ( ! $this->images->editable( $type ) ) {
+			// Nor is it a failure that passes: no editor saves the type, so the shopper is told the shop can't take it,
+			// not to try again later, and Site Health and the Build tab say so (#294, D-2731).
+			$this->unsaved( 'graphic_no_editor', $type );
+			$refused = EditorRefused::now();
 			throw $refused;
 		}
 		$saved = $this->images->encode( $path, $to, $type, $this->paths( GraphicFile::views( $token, $type ) ) );
