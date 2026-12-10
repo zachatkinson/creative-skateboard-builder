@@ -58,6 +58,12 @@ final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, Graphi
 	public array $stemsAsked = array();
 
 	/**
+	 * The stem a new file is stored under, as under a key another request then overwrote (D-2719), or null for its
+	 * token.
+	 */
+	public ?string $storedUnder = null;
+
+	/**
 	 * Whether a record keeps the stem it is given (D-2714).
 	 */
 	public bool $keeps = true;
@@ -357,6 +363,10 @@ final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, Graphi
 	}
 
 	public function path( string $file ): ?string {
+		$token = GraphicToken::ofFile( $file );
+		if ( null !== $this->storedUnder && null !== $token ) {
+			return '/private/' . $this->storedUnder . substr( $file, strlen( $token ) );
+		}
 		return $this->noFolder ? null : '/private/' . $file;
 	}
 

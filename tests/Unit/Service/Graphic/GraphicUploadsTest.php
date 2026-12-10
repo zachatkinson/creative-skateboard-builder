@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service\Graphic;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicStem;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\EditorRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicHeader;
@@ -83,6 +84,14 @@ final class GraphicUploadsTest extends TestCase {
 		self::assertSame( 0, $graphic->order );
 		self::assertSame( array( array( '/tmp/php123', '/private/' . $graphic->token . '.png', GraphicType::Png, array( 'image/webp' => '/private/' . $graphic->token . '-view.webp', 'image/png' => '/private/' . $graphic->token . '-view.png' ) ) ), $this->graphics->encoded );
 		self::assertSame( $graphic, $this->graphics->find( $graphic->token ) );
+	}
+
+	// The lane audit of A4's fixes, minor 6 (D-2719): a file stored under a key another request then overwrote gives its
+	// record the stem it was stored under, so the file is still found by it.
+	public function test_a_graphic_stored_under_a_key_since_overwritten_keeps_that_stem_on_its_record(): void {
+		$this->graphics->storedUnder = GraphicStem::of( str_repeat( 'd4', 16 ), str_repeat( 'b2', 32 ) );
+		$graphic                     = $this->upload( '/tmp/php9', 10 );
+		self::assertSame( array( $graphic->token => $this->graphics->storedUnder ), $this->graphics->kept );
 	}
 
 	public function test_a_jpeg_is_kept_as_a_jpeg(): void {
