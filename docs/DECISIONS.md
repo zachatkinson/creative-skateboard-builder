@@ -1505,6 +1505,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2781 · The room a pick keeps: a swap down and one up on rows of their own, one mixin, its words once on the lists, bounded by every part and every form · 2026-12-09](#d-2781--the-room-a-pick-keeps-a-swap-down-and-one-up-on-rows-of-their-own-one-mixin-its-words-once-on-the-lists-bounded-by-every-part-and-every-form--2026-12-09)
 - [D-2782 · The estimate's height is read once a view is drawn, not at the press · 2026-12-09](#d-2782--the-estimates-height-is-read-once-a-view-is-drawn-not-at-the-press--2026-12-09)
 - [D-2783 · What the presses share has one home each: hush, photoBoxes, estimateOf and StepName · 2026-12-09](#d-2783--what-the-presses-share-has-one-home-each-hush-photoboxes-estimateof-and-stepname--2026-12-09)
+- [D-2790 · A failed browser test attaches the page it was last served: status, title and the body's first 2 KB · 2026-12-09](#d-2790--a-failed-browser-test-attaches-the-page-it-was-last-served-status-title-and-the-bodys-first-2-kb--2026-12-09)
 
 ## The decisions
 
@@ -22715,3 +22716,13 @@ Each property was shown to fail with its decoder broken (a check taken out or lo
 **Tests.** `press-helpers.test.ts` and `HeldAnswerViewTest` hold the helpers. Break, `hush()` putting back an empty line: six tests, among them "takes the deck step’s width line and its count away at the press of Next, and puts them back at a limit" and "asks the width question again … when the press hits a limit". Every press test green as before.
 
 **Status:** Accepted.
+
+### D-2790 · A failed browser test attaches the page it was last served: status, title and the body's first 2 KB · 2026-12-09
+
+**Context.** #292. "keeps 16 px or more between the deck and its words on kadence" (`builder.spec.ts`, Compact deck cards) failed once under three lanes' load with "element(s) not found" on the 8.25″ deck's card photo, and passed 9 of 9 alone. Neither knob of D-2611 made it fail: state answers held 6 s, and Chromium's CPU slowed 6 and 20 times, three runs each. The server always writes the card, its radio's name and its photo, and `page.goto` waits for the load, so the likeliest cause is that the page served was not the builder's, as an error page under load, which no wait in the test would fix and which the failure's words do not show.
+
+**Decision.** The test fixture's `page` keeps the last page its main frame was served (`tests/e2e/support/served.ts`, `watchServed()`), and a test that fails attaches "the page served": its status, its address, its title and the body's first 2 KB (`servedNote()`). Every failed test attaches it, not the builder's alone, as the note costs nothing where it is not read. #292 stays open until a failure shows its cause; no wait is added and no timeout moved.
+
+**Tests.** Red: `e2e-served.test.ts`, "Cannot find module '../e2e/support/served'". Green: its three cases (the status, address, title and body; the first 2 KB alone; no page served). Break, the cut 10 bytes long: "keeps the body’s first 2 KB alone", `expected 'Status: 200\nAddress: https://example…' not to contain 'b'`. Not covered: the attachment in a real failed browser run, which needs a site.
+
+**Status:** Accepted. #292 stays open.
