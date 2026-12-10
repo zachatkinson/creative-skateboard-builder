@@ -80,6 +80,7 @@
 			"bash tools/no-git-stash-selftest.sh",
 			"bash tools/no-self-wait-selftest.sh",
 			"bash tools/decisions-kept-selftest.sh",
+			"bash tools/gate-decisions-fix-selftest.sh",
 			"bash tools/unit-map-selftest.sh",
 			"bash tools/phpstan/analyse-selftest.sh",
 			"bash tools/mutate-js-selftest.sh",
