@@ -1547,6 +1547,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2790 · A failed browser test attaches the page it was last served: status, title and the body's first 2 KB · 2026-12-09](#d-2790--a-failed-browser-test-attaches-the-page-it-was-last-served-status-title-and-the-bodys-first-2-kb--2026-12-09)
 - [D-2791 · The focus ring comes whole, with no theme's transition moving its two tones under 3:1 as focus comes · 2026-12-09](#d-2791--the-focus-ring-comes-whole-with-no-themes-transition-moving-its-two-tones-under-31-as-focus-comes--2026-12-09)
 - [D-2792 · Each visual moment waits for its answer and for the builder to draw it before its picture · 2026-12-09](#d-2792--each-visual-moment-waits-for-its-answer-and-for-the-builder-to-draw-it-before-its-picture--2026-12-09)
+- [D-2793 · The builder page's LCP, measured: nothing in it is ours to shorten · 2026-12-09](#d-2793--the-builder-pages-lcp-measured-nothing-in-it-is-ours-to-shorten--2026-12-09)
+- [D-2794 · A late Next's one pixel is Chromium's paint of the sticky bar, not a box of ours · 2026-12-09](#d-2794--a-late-nexts-one-pixel-is-chromiums-paint-of-the-sticky-bar-not-a-box-of-ours--2026-12-09)
+- [D-2800 · Each worker of a browser run has its own saved builds customer · 2026-12-09](#d-2800--each-worker-of-a-browser-run-has-its-own-saved-builds-customer--2026-12-09)
 
 ## The decisions
 
@@ -23198,6 +23201,68 @@ Nothing shipped names print files the old way: 1.9.0 made none.
 
 **Tests.** Red with `CBUILD_STATE_DELAY=1000`, the old waits: step, trucks and removed fail; the step shot is the deck step with Next renamed. Green without the delay: all nine moments match their baselines. With it, every moment but step does (below). Break, the answer wait taken out of `drawn()` with the same delay: all seven moments that ask fail.
 
-**Left open.** With each answer held a second, the step moment's picture differs from its baseline by 126 pixels: the total sits one pixel lower once Next's late answer is drawn than once a prompt one is. Quiet, it matches. A late answer leaves the bar's end state a pixel apart, which no shift test reads; it is recorded here for the next pass on the bar, and the baseline is not changed.
+**Left open.** With each answer held a second, the step moment's picture differs from its baseline by 126 pixels: the total sits one pixel lower once Next's late answer is drawn than once a prompt one is. Quiet, it matches. A late answer leaves the bar's end state a pixel apart, which no shift test reads; it is recorded here for the next pass on the bar, and the baseline is not changed. D-2794 found it is no box of the bar's but Chromium's paint of its sticky layer.
 
-**Status:** Accepted; the bar's one pixel after a late Next is open.
+**Status:** Accepted.
+
+### D-2793 · The builder page's LCP, measured: nothing in it is ours to shorten · 2026-12-09
+
+**Context.** #293 asked whether the builder page's Largest Contentful Paint can sit further inside the 2,500 ms gate (`lighthouserc.cjs`, the median of five runs on Lighthouse's simulated slow 4G and four-times CPU). Before any change, the four configs `tools/lhci.sh` runs were measured on lane 3 (WordPress 7.2, WooCommerce 11.3.1), and each run's LCP split by the trace into its four parts: time to first byte, resource load delay, resource load time and element render delay.
+
+**Measured, five runs each.**
+
+| Config | Median LCP | Margin | LCP element | TTFB | Load delay | Load time | Render delay |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| twentytwentyfive | 2,393 ms | 107 ms | the step's lead, `p.cbuild-step__lead` (text) | 564 | none | none | 1,829 |
+| kadence | 2,270 ms | 230 ms | the theme's site title (text) | 564 | none | none | 1,706 |
+| kadence-build | 2,404 ms | 96 ms | the board's layer, `img.cbuild-board__image` (a 12 kB AVIF) | 564 | 67 | 1,503 | 252 |
+| kadence-3d | 2,292 ms | 208 ms | the theme's `h1.entry-title` (text) | 565 | none | none | about 1,710 |
+
+Twenty Twenty-Five's runs were 2,486, 2,463, 2,393, 2,393 and 2,364 ms. Its render delay is the head's render-blocking files, fetched side by side, each with Lighthouse's own blocking time:
+
+- WooCommerce's `jquery.min.js` (30.7 kB): 1,778 ms; `jquery-migrate.min.js`: 1,028 ms. WooCommerce's `woocommerce` and `wc-add-to-cart` scripts need them, on every page (`class-wc-frontend-scripts.php:558` and `:486`).
+- WooCommerce's styles: `woocommerce.css` 1,328 ms, `mini-cart-contents.css` 1,178 ms, `packages-style.css` 1,178 ms, `woocommerce-layout.css` 1,028 ms, `wc-blocks.css` 1,028 ms, `woocommerce-smallscreen.css` 878 ms, `woocommerce-blocktheme.css` 878 ms.
+- Core's navigation block style: 878 ms.
+- The builder's `build/builder/style-index.css` (11.6 kB sent): 1,328 ms.
+
+The theme's Manrope font ends the longest chain (3,378 ms) but lands after LCP, so the lead paints in its fallback first. The builder's script is a script module (`type="module"`, deferred by nature, `fetchpriority="low"`), so it blocks nothing.
+
+**Decision.** Nothing is changed. Each lever left is out:
+
+- **WooCommerce's jQuery and styles are WooCommerce's own.** Dequeuing them on the builder page would break add to cart and the mini cart, and a plugin does not unload another's assets for its own score.
+- **Core's inline limit (`styles_inline_size_limit`, 40,000 B, `wp-includes/script-loader.php:3439`) is site-wide.** Raising it from a plugin changes every page of the shop, which is the shop's call, not ours.
+- **A critical-CSS split of ours would not shorten the critical path.** The render waits for the slowest blocking file, and jQuery's 1.8 s runs beside our stylesheet's 1.3 s, so a lighter stylesheet leaves the paint where it is.
+- **The board's image already has every LCP remedy.** Where it is the LCP (kadence-build), Lighthouse's discovery checks all pass: `fetchpriority="high"`, `loading="eager"`, its width and height, and found in the first HTML. Its 1.5 s load time is the simulated link, shared with the files above.
+
+**Owner's call.** Zach: the gate stays at 2,500 ms, Google's 'good' line. The margin is accepted, and a CI trip is a signal to act on, not a flake. #293 closes with this decision.
+
+**Status:** Accepted.
+
+### D-2794 · A late Next's one pixel is Chromium's paint of the sticky bar, not a box of ours · 2026-12-09
+
+**Context.** D-2792 left open that, with each answer held a second, the step moment's picture differs from its baseline by 126 pixels: the bar's "$75.00" sits a pixel lower once Next's late answer is drawn than once a prompt one is. It shows every time (three of three in Playwright's Linux container) and never without the hold. The guess was a class or a minimum height set on one path alone.
+
+**Measured.** A probe in the visual container ran the step moment both ways and read, after the moment's own waits and `still()`:
+
+- every element of the bar: its box to the hundredth of a pixel, its attributes and nineteen computed properties;
+- the amount's ancestors to `html`: will-change, transform, opacity, filter, contain, isolation, position, view-transition-name, z-index, overflow, font and smoothing, and their inline styles;
+- the amount's text node, by character codes;
+- the root's and the page's classes, the scroll, the page's height, and the absolute places of the builder, the panel, the bar and the amount.
+
+All of it is the same on both paths. Only one thing in the page's history differs: the late path is busy for the held second (`aria-busy` true once, the amount muted), and the prompt one is never busy, since Next's answer was asked ahead (D-355). Element shots of the amount still differ two seconds later. Once the bar is made to paint again (its `position` set to `relative` for two frames and back to `sticky`), the two paths' shots are byte for byte the same, and each differs from its own shot before.
+
+**Decision.** Nothing in the builder changes. The pixel is Chromium's paint of the bar's sticky layer, whose text sits at a fractional place (the amount at 1,159.0625 px): which way the glyphs round depends on what that layer last repainted, not on any class, size or place of ours. A shopper's bar is in the same box either way, which the late-answer layout-shift test (`builder.spec.ts`, "what an answer a second late moves is no layout shift") already holds for Next. A test reading the total's box held against prompt would pass before any fix, so none is added. Forcing a repaint before each visual shot would move the prompt path's pixels too, and so every bar's baseline, for a difference no shopper can see.
+
+**Status:** Accepted. The step moment's baseline stays the prompt path's, as CI runs it.
+
+### D-2800 · Each worker of a browser run has its own saved builds customer · 2026-12-09
+
+**Context.** #308: the saved builds' tests failed under `--workers=4` and passed with one worker. Every one of them signed in as one customer, `e2e-saver`, and `customer()` set a new password for each test. WordPress's auth cookie holds four characters of the password's hash (`wp_validate_auth_cookie()`, `wp-includes/pluggable.php:960`), so one worker's new password signed every other worker's browser out partway through its test. The tests also cleared and saved builds by name under that one customer, so a worker found or lost another's.
+
+**Decision.** Each worker running at once has its own customer: `saver()` names it `e2e-saver-<parallelIndex>`, with the address `shopper+<400 + parallelIndex>@example.com`, and every PHP snippet and clear of the saved builds' tests (the column, the compare, the hostile theme's) reads that name. The compare's `afterAll` clears its worker's customer by the worker's `parallelIndex`, since a hook has no running test for `test.info()`. CI and /verify run one worker a site, as before; the change matters where workers share one site, as a lane's run with `--workers` does.
+
+**Tests.** Red: the three tests on chromium-desktop, chromium-phone, fr-ca and rtl with `--workers=4` failed 33 of 56 ("The form sent nothing", "element(s) not found", `toHaveCount`, "the row says which build it is"). Green: 56 of 56. Break, `saver()` naming one customer for every worker again: 33 of 56 failed.
+
+**Left open.** The grip sheet's pixel diff in #308 (`builder.spec.ts`, "a grip sheet is drawn once at its size") shares no customer and is not this cause; it stays on #308.
+
+**Status:** Accepted.
