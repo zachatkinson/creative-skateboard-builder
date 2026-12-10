@@ -1552,6 +1552,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2745 · An upload frees what keeps a shopper under the count, never a saved build's graphic (the lane audit's should-fixes 7 and 10) · 2026-12-09](#d-2745--an-upload-frees-what-keeps-a-shopper-under-the-count-never-a-saved-builds-graphic-the-lane-audits-should-fixes-7-and-10--2026-12-09)
 - [D-2746 · Whether the shop offers a graphic is read once a request (the lane audit's minor 8) · 2026-12-09](#d-2746--whether-the-shop-offers-a-graphic-is-read-once-a-request-the-lane-audits-minor-8--2026-12-09)
 - [D-2747 · The lane's mutants killed, and two rules given one home each (the handback's mutation and coverage gates) · 2026-12-09](#d-2747--the-lanes-mutants-killed-and-two-rules-given-one-home-each-the-handbacks-mutation-and-coverage-gates--2026-12-09)
+- [D-2748 · The smart swaps' tests count the swaps shown, beside the upload's hidden link (#295) · 2026-12-09](#d-2748--the-smart-swaps-tests-count-the-swaps-shown-beside-the-uploads-hidden-link-295--2026-12-09)
 
 ## The decisions
 
@@ -23278,5 +23279,15 @@ In #294's lane audit, finding 6: the builder never asked whether any type is sav
 - `UploadLinkTest`'s defaults.
 - "A copy" checks for each `with*()` the lane added.
 - A `GraphicsFreedTest` case two under the count.
+
+**Status:** Accepted.
+
+### D-2748 · The smart swaps' tests count the swaps shown, beside the upload's hidden link (#295) · 2026-12-09
+
+**Context.** The handback's focused run found `builder.spec.ts:14108`, "the picked card offers its swap…", red on chromium-desktop and chromium-phone: `locator('.cbuild-card--chosen').locator('.cbuild-swap')` expected 1, received 2. #295 (D-2736) put the upload's link in the picked card's line of links, with the swaps' class for their look, hidden on every card that does not take a graphic.
+
+**Decision.** The two swaps tests count `.cbuild-swap:visible`, what the shopper sees, and the link keeps its class. The test still holds what it says: one swap shown on the picked card, none on the others.
+
+**Tests.** The Smart swaps (#135) describe, green on chromium-desktop and chromium-phone after the change (8 passed, with the Motion test that failed once under the long run: #278, commented).
 
 **Status:** Accepted.
