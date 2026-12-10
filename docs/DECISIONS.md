@@ -1545,12 +1545,12 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2717 · One home for a throw's log code · 2026-12-09](#d-2717--one-home-for-a-throws-log-code--2026-12-09)
 - [D-2718 · The key's mark keeps its fixed name, and SECURITY.md says what it shows · 2026-12-09](#d-2718--the-keys-mark-keeps-its-fixed-name-and-securitymd-says-what-it-shows--2026-12-09)
 - [D-2719 · A file stored under a key another request then overwrote is found by the stem its record keeps · 2026-12-09](#d-2719--a-file-stored-under-a-key-another-request-then-overwrote-is-found-by-the-stem-its-record-keeps--2026-12-09)
-- [D-2720 · The name key's option, its migration and "Use this site's key" are proven in wp-env, not mutated · 2026-12-09](#d-2720--the-name-keys-option-its-migration-and-use-this-sites-key-are-proven-in-wp-env-not-mutated--2026-12-09)
-- [D-2720 · The name key's option and migration are proven in wp-env, not mutated · 2026-12-09](#d-2720--the-name-keys-option-and-migration-are-proven-in-wp-env-not-mutated--2026-12-09)
+- [D-2720 · The landing's last step removes each lane's worktree once its work is on the pushed milestone branch · 2026-12-09](#d-2720--the-landings-last-step-removes-each-lanes-worktree-once-its-work-is-on-the-pushed-milestone-branch--2026-12-09)
 - [D-2721 · After the tag, tools/release-tidy.sh puts the main checkout on main and removes the worktrees the tag holds · 2026-12-09](#d-2721--after-the-tag-toolsrelease-tidysh-puts-the-main-checkout-on-main-and-removes-the-worktrees-the-tag-holds--2026-12-09)
 - [D-2722 · tools/tidy.sh --report lists what has built up, and deletes nothing · 2026-12-09](#d-2722--toolstidysh---report-lists-what-has-built-up-and-deletes-nothing--2026-12-09)
 - [D-2723 · Firefox's scratch homes go when the run ends, their macOS ACLs cleared, and worktree-done.sh clears a worktree's ACLs first · 2026-12-09](#d-2723--firefoxs-scratch-homes-go-when-the-run-ends-their-macos-acls-cleared-and-worktree-donesh-clears-a-worktrees-acls-first--2026-12-09)
 - [D-2724 · worktree-done.sh never deletes main or a detached worktree's missing branch, and release-tidy.sh removes the worktrees before it moves the main checkout · 2026-12-09](#d-2724--worktree-donesh-never-deletes-main-or-a-detached-worktrees-missing-branch-and-release-tidysh-removes-the-worktrees-before-it-moves-the-main-checkout--2026-12-09)
+- [D-2725 · The name key's option, its migration and "Use this site's key" are proven in wp-env, not mutated · 2026-12-09](#d-2725--the-name-keys-option-its-migration-and-use-this-sites-key-are-proven-in-wp-env-not-mutated--2026-12-09)
 - [D-2730 · An image editor that extends WordPress's GD or Imagick editor stands for it, for the upload, GD's room and the print file (#294) · 2026-12-09](#d-2730--an-image-editor-that-extends-wordpresss-gd-or-imagick-editor-stands-for-it-for-the-upload-gds-room-and-the-print-file-294--2026-12-09)
 - [D-2731 · Where no image editor saves a type, the shopper is told the shop can't take the graphic, and Site Health and the Build tab say so (#294) · 2026-12-09](#d-2731--where-no-image-editor-saves-a-type-the-shopper-is-told-the-shop-cant-take-the-graphic-and-site-health-and-the-build-tab-say-so-294--2026-12-09)
 - [D-2772 · With no source naming Ubuntu's archive, apt-mirror.sh writes Ubuntu's own sources · 2026-12-09](#d-2772--with-no-source-naming-ubuntus-archive-apt-mirrorsh-writes-ubuntus-own-sources--2026-12-09)
@@ -22986,21 +22986,13 @@ This amends D-2102: on nginx a file is found only by its stored name, which is m
 
 **Status:** Accepted.
 
-### D-2720 · The name key's option, its migration and "Use this site's key" are proven in wp-env, not mutated · 2026-12-09
+### D-2720 · The landing's last step removes each lane's worktree once its work is on the pushed milestone branch · 2026-12-09
 
-**Context.** The handback's `composer infection:diff` failed at 86 % MSI and 98 % covered MSI. 23 mutants in `GraphicNameKey.php` (lines 79 to 105) and `GraphicNameKeyMigration.php:44` were not covered, since both reach WordPress's options and object cache. Two escaped at `GraphicLeftovers.php:91` (`array_values( array_unique( ... ) )`). The coordinator allows an exclusion only for a class whose every line an integration test runs, named here.
+**Context.** On 9 December the lead removed 27 stale worktrees (about 55 GB), 68 Docker volumes, 88 merged branches and a 44 GB build cache, all built up over milestones 16 to 20. `tools/worktree-done.sh` had existed since 1 December (D-1047), but nothing in the landing ran it, and the landing itself was written down nowhere in one place: `land-i18n.sh`, `focused.sh --landing` and the push lived in separate headers and briefs. Zach approved making the cleanup automatic on 9 December 2026.
 
-**Decision.**
+**Decision.** `tools/land-done.sh <milestone branch> <worktree>...` is the landing's last step. It fetches the branch from origin, refuses while the local branch has a commit origin's lacks (the landing isn't pushed yet), then runs `worktree-done.sh --into origin/<branch> --into origin/main` on each worktree: a lane whose commits are all on the pushed branch goes with its branch and its own sites, and one with changes or a commit that never landed is named and kept, the others still going, with exit 1. `docs/STANDARDS.md` (Git) now writes the landing down in order (the lanes' commits, `land-i18n.sh`, `focused.sh --landing`, the push, `land-done.sh`) and says every lane brief tells the lane the lead removes its worktree after landing.
 
-Excluded from Infection on D-087's rule, each with the tests that run every line:
-
-- `Support/GraphicNameKey.php`: options, `add_option()` and `update_option()`, and the object cache. `current()` and both branches of `made()` (no option, and a value that is no key) run in `GraphicNamesTest::test_a_key_that_is_missing_or_not_a_key_is_made_by_the_first_upload_and_one_that_is_kept`; the read-back past the cache runs in `…::test_a_key_another_request_stored_in_the_same_instant_is_the_one_files_are_named_by`.
-- `Install/Migrations/GraphicNameKeyMigration.php`: `key()` and `run()` run in `GraphicNamesTest::test_the_key_is_made_by_the_update_and_activation_once_and_kept`.
-- `Health/NameKeyAction.php`: `current_user_can()`, nonces, `wp_die()` and a redirect, as `GraphicReviewActions`. Both refusals and the redirect run in `GraphicNamesTest::test_staff_use_the_sites_key_and_the_sweep_keeps_every_recorded_file`. Its `exit` is gone, since admin-post.php ends the request after the action, its last statement (wp-admin/admin-post.php:82 in WordPress 7.2). What it decides is `Service\NameKeyHolds`', which is mutated.
-
-The sweep's ask is held to a unique list. `Service\RecordStem` (D-2719) is mutated, not excluded.
-
-**Tests.** `GraphicLeftoversTest::test_the_sweep_matches_a_stored_name_to_its_records_stem` now checks the stems asked, each once and as a list. Breaks: without `array_unique`, and without `array_values`, each went red at GraphicLeftoversTest.php:184.
+**Tests.** `tools/tidy-selftest.sh`, in `composer gates`, with its own bare origin, a second clone that lands and pushes, and a stub for Docker: land-done fetches and removes two landed lanes and a site of one, keeps and names a lane that never landed, refuses while the branch holds an unpushed commit, refuses a branch origin lacks, and removes the lane once the branch is pushed. Red: the self-test before the script, "FAILED: land-done fetches, and removes a lane whose commits are on the pushed branch, with its sites", with every land-done case failing. Break, the unpushed check turned off: "FAILED: land-done refuses while the milestone branch has commits origin lacks".
 
 **Status:** Accepted.
 
@@ -23404,15 +23396,19 @@ Not covered: a site that changes key twice; each record still keeps its own stem
 
 **Status:** Accepted.
 
-### D-2720 · The name key's option and migration are proven in wp-env, not mutated · 2026-12-09
+### D-2725 · The name key's option, its migration and "Use this site's key" are proven in wp-env, not mutated · 2026-12-09
 
-**Context.** The handback's `composer infection:diff` failed at 86 % MSI and 98 % covered MSI. 23 mutants in `GraphicNameKey.php` (lines 79 to 105) and `GraphicNameKeyMigration.php:44` were not covered, since both reach WordPress's options and object cache. Two escaped at `GraphicLeftovers.php:91` (`array_values( array_unique( ... ) )`).
+**Context.** The handback's `composer infection:diff` failed at 86 % MSI and 98 % covered MSI. 23 mutants in `GraphicNameKey.php` (lines 79 to 105) and `GraphicNameKeyMigration.php:44` were not covered, since both reach WordPress's options and object cache. Two escaped at `GraphicLeftovers.php:91` (`array_values( array_unique( ... ) )`). The coordinator allows an exclusion only for a class whose every line an integration test runs, named here.
 
 **Decision.**
 
-- `Support/GraphicNameKey.php` and `Install/Migrations/GraphicNameKeyMigration.php` are excluded from Infection on D-087's rule, as `OptionCache` is; `GraphicNamesTest` proves both.
-- `Health/NameKeyAction.php` is excluded as `GraphicReviewActions` is.
-- The sweep's ask is held to a unique list.
+Excluded from Infection on D-087's rule, each with the tests that run every line:
+
+- `Support/GraphicNameKey.php`: options, `add_option()` and `update_option()`, and the object cache. `current()` and both branches of `made()` (no option, and a value that is no key) run in `GraphicNamesTest::test_a_key_that_is_missing_or_not_a_key_is_made_by_the_first_upload_and_one_that_is_kept`; the read-back past the cache runs in `…::test_a_key_another_request_stored_in_the_same_instant_is_the_one_files_are_named_by`.
+- `Install/Migrations/GraphicNameKeyMigration.php`: `key()` and `run()` run in `GraphicNamesTest::test_the_key_is_made_by_the_update_and_activation_once_and_kept`.
+- `Health/NameKeyAction.php`: `current_user_can()`, nonces, `wp_die()` and a redirect, as `GraphicReviewActions`. Both refusals and the redirect run in `GraphicNamesTest::test_staff_use_the_sites_key_and_the_sweep_keeps_every_recorded_file`. Its `exit` is gone, since admin-post.php ends the request after the action, its last statement (wp-admin/admin-post.php:82 in WordPress 7.2). What it decides is `Service\NameKeyHolds`', which is mutated.
+
+The sweep's ask is held to a unique list. `Service\RecordStem` (D-2719) is mutated, not excluded.
 
 **Tests.** `GraphicLeftoversTest::test_the_sweep_matches_a_stored_name_to_its_records_stem` now checks the stems asked, each once and as a list. Breaks: without `array_unique`, and without `array_values`, each went red at GraphicLeftoversTest.php:184.
 

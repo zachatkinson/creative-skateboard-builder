@@ -58,7 +58,7 @@ final class NameKeyAction {
 		}
 		NameKeyHolds::adopted( ( $this->files )() );
 		// admin-post.php ends the request after the action, its last statement (wp-admin/admin-post.php:82 in WordPress
-		// 7.2), so the redirect needs no exit of its own (D-2720).
+		// 7.2), so the redirect needs no exit of its own (D-2725).
 		wp_safe_redirect( admin_url( 'site-health.php' ) ); // phpcs:ignore WordPressVIPMinimum.Security.ExitAfterRedirect.NoExit -- admin-post.php ends the request after the action, as above.
 	}
 }
