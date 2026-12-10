@@ -1507,7 +1507,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2783 · What the presses share has one home each: hush, photoBoxes, estimateOf and StepName · 2026-12-09](#d-2783--what-the-presses-share-has-one-home-each-hush-photoboxes-estimateof-and-stepname--2026-12-09)
 - [D-2784 · AR's shift test waits for the model to be made before it looks for See it at real size · 2026-12-09](#d-2784--ars-shift-test-waits-for-the-model-to-be-made-before-it-looks-for-see-it-at-real-size--2026-12-09)
 - [D-2790 · A failed browser test attaches the page it was last served: status, title and the body's first 2 KB · 2026-12-09](#d-2790--a-failed-browser-test-attaches-the-page-it-was-last-served-status-title-and-the-bodys-first-2-kb--2026-12-09)
-- [D-2791 · A browser test reads a style its transitions move once they have finished, not when one property has settled · 2026-12-09](#d-2791--a-browser-test-reads-a-style-its-transitions-move-once-they-have-finished-not-when-one-property-has-settled--2026-12-09)
+- [D-2791 · The focus ring comes whole, with no theme's transition moving its two tones under 3:1 as focus comes · 2026-12-09](#d-2791--the-focus-ring-comes-whole-with-no-themes-transition-moving-its-two-tones-under-31-as-focus-comes--2026-12-09)
 
 ## The decisions
 
@@ -22729,15 +22729,19 @@ Each property was shown to fail with its decoder broken (a check taken out or lo
 
 **Status:** Accepted. #292 stays open.
 
-### D-2791 · A browser test reads a style its transitions move once they have finished, not when one property has settled · 2026-12-09
+### D-2791 · The focus ring comes whole, with no theme's transition moving its two tones under 3:1 as focus comes · 2026-12-09
 
-**Context.** #309. On a dark theme, "a deck card and the footer’s Next each show a ring that stands out from the page" (`focus.spec.ts`) read the footer's Next ring at 1.51:1 against 3:1 once in CI, on the oldest leg. The test waits for the ring's outline width to reach 2 px, then reads its colour. Kadence's button carries a transition on every property, so under load the width can reach its end while the colour is still on its way.
+**Context.** #309. On a dark theme, "a deck card and the footer’s Next each show a ring that stands out from the page" (`focus.spec.ts`) read the footer's Next ring at 1.51:1 against 3:1 once in CI, on the oldest leg. The test waits for the ring's outline width to reach 2 px, then reads its colours. Kadence's button carries a transition on every property, and the ring's rule (`cbuild-focus-ring`) set none of its own, so as focus came the ring's outline and its band moved through colours under 3:1 with each other for as long as the transition ran: a shopper sees it as much as the test. That is a fault of the ring, not of the read (WCAG 2.4.7, 2.4.11).
 
-**Decision.** `tests/e2e/support/finished.ts` gives `transitionsFinished()`, a wait in the page for an element's own animations and transitions to finish, `animationsFinished()` in the page. It waits again for one that starts as another ends, takes a cancelled one as done, and leaves out one that never ends, so the wait has an end. A test reads a colour or a size a transition moves after it. Whether a visible ring is ever below 3:1, which a shopper would see and which would be an accessibility should-fix, is the red run's to show (the ring read under Chromium's CPU slowed four times), and is added here with its fix.
+**Decision.**
 
-**Tests.** Red: `e2e-finished.test.ts`, "Cannot find module '../e2e/support/finished'". Green: its three cases. Breaks: the cancelled one waited for, "takes a cancelled transition as done…", "expected false to be true"; one pass in place of the loop, "the second started: expected true to be false".
+- **The ring takes no transition.** `cbuild-focus-ring` sets `transition: none`, so a focused control's ring comes whole; a list of transitions can't leave four properties out of a theme's `all`. The theme's transition is the control's own again as focus leaves. The builder's own motion is the Web Animations API's and the view transition's, which this leaves alone, and no builder control carries a CSS transition of its own.
+- **The test says so.** Right after focus it reads what moves on the focused control, and nothing may: the fault shows on a quiet machine, not only under load. The width and the colours are read as before.
+- **No wait for transitions.** `transitionsFinished()`, written first for the read (f1e2fb54), goes with this: with the cause fixed nothing waits on a transition, and the test asserts there is none.
 
-**Status:** Accepted, the ring's read to follow with #309's red run.
+**Tests.** Red with `CBUILD_CPU_SLOW=4`, chromium-desktop: 4 of 4 "the footer’s Next / Expected: >= 3", received 2.41, 2.43 and 1.5119, CI's figure, at the two tones' contrast (focus.spec.ts:168). Quiet, with the new check: "the footer’s Next: what moves as focus comes", box-shadow, outline-color, outline-offset and outline-width. Green quiet on chromium-desktop and firefox-desktop (2 passed) and at 4x (6 of 6). Break, the rule's `transition: none` taken out: the same "what moves as focus comes" on both. `focus.spec.ts` on the six engine projects: 4 passed, 8 skipped. The style budget: 9,832 of 10,240 B Brotli.
+
+**Status:** Accepted. #309 closes with it.
 
 ### D-2784 · AR's shift test waits for the model to be made before it looks for See it at real size · 2026-12-09
 

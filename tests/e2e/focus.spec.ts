@@ -145,8 +145,25 @@ test.describe( 'Focus on a dark theme whose contrast colour is dark', () => {
 		];
 		for ( const check of checks ) {
 			await tabTo( on, check.focus );
-			// A theme's button can carry a transition on every property, Kadence's does, so the ring is read once
-			// it has settled.
+			// The ring comes whole, with no transition of a theme's on its way (#309, D-2791): Kadence's button
+			// carries one on every property, and under load the footer's Next ring was read at 1.51:1 between its
+			// two tones while the colours moved, which a shopper sees as much as a test.
+			expect(
+				await on
+					.locator( check.drawn )
+					.evaluate( ( drawn ) =>
+						drawn
+							.getAnimations()
+							.map(
+								( one ) =>
+									( one as CSSTransition )
+										.transitionProperty ??
+									one.constructor.name
+							)
+					),
+				`${ check.name }: what moves as focus comes`
+			).toEqual( [] );
+			// The width is read as before, once the ring is drawn.
 			await expect
 				.poll( async () => ( await ring( on, check.drawn ) ).width, {
 					message: check.name,

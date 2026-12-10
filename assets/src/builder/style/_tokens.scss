@@ -105,6 +105,11 @@ $button-inline: 0.625rem;
 	outline: 2px solid var(--cbuild-focus);
 	outline-offset: 2px;
 	box-shadow: 0 0 0 var(--cbuild-focus-ring) var(--cbuild-focus-contrast);
+	// The ring comes whole as focus does (#309, D-2791). A theme's transition on every property, as Kadence's button
+	// has, moved the ring's two tones through colours under 3:1 with each other, seen for as long as it ran. A list of
+	// transitions can't leave out four properties of a theme's `all`, so the focused control takes none; its own move
+	// back, as focus leaves, is the theme's again.
+	transition: none;
 }
 
 // The focus ring's light band over what a control already shows inside its edge: a chosen card's line or a pressed
