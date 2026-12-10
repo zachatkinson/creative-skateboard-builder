@@ -1739,6 +1739,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2800 · Each worker of a browser run has its own saved builds customer · 2026-12-09](#d-2800--each-worker-of-a-browser-run-has-its-own-saved-builds-customer--2026-12-09)
 - [D-2805 · The graphics' name key's Site Health test is added through DirectTests, and only while the shop offers or keeps a graphic · 2026-12-09](#d-2805--the-graphics-name-keys-site-health-test-is-added-through-directtests-and-only-while-the-shop-offers-or-keeps-a-graphic--2026-12-09)
 - [D-2806 · The purge reads a graphic's orders through HoldingOrders, and its own copy goes · 2026-12-09](#d-2806--the-purge-reads-a-graphics-orders-through-holdingorders-and-its-own-copy-goes--2026-12-09)
+- [D-2811 · The bar's wrap and its total's height hold from the first paint, before the theme's font draws any words · 2026-12-10](#d-2811--the-bars-wrap-and-its-totals-height-hold-from-the-first-paint-before-the-themes-font-draws-any-words--2026-12-10)
 - [D-2812 · A card's second swap takes the room's second row, and a test says a swap with one selector · 2026-12-10](#d-2812--a-cards-second-swap-takes-the-rooms-second-row-and-a-test-says-a-swap-with-one-selector--2026-12-10)
 
 ## The decisions
@@ -24218,6 +24219,25 @@ All of it is the same on both paths. Only one thing in the page's history differ
 **Tests.** `GraphicPurgeTest::test_a_graphic_of_1_9_0_is_held_by_its_one_order_and_one_with_none_asks_for_none`: a 1.9.0 graphic held by its one order, not completed, is kept; one with none goes on the unordered clock; only order 9 is asked for. It passes before and after the switch, as a refactor's test does. Break: HoldingOrders without 1.9.0's one order, red at :80, "Failed asserting that 2 is identical to 1." The rest of `GraphicPurgeTest` and `HoldingOrdersTest` stay green.
 
 **Status:** Accepted.
+
+### D-2811 · The bar's wrap and its total's height hold from the first paint, before the theme's font draws any words · 2026-12-10
+
+**Context.** 3d.spec.ts's "in French at 320 px wide, View in 3D covers nothing, the board keeps its size and the strip holds it all" failed on the oldest leg's chromium-desktop in two runs in a row:
+
+- Run 48468877396: "0.01574 at 345 ms: div.cbuild-bar__actions 160,567,131,44 to 32,586,258,44; span.cbuild-bar__more--show 30,591,111,20 to 30,556,111,20".
+- Run 48477092194: "0.00247 at 354 ms: details.cbuild-bar__parts 30,497,260,44 to 30,494,260,82".
+
+The first run's trace shows why. The server's bar is the same on both pages. The 3D page's first frame, at 338 ms, has no words painted anywhere, as Twenty Twenty-Five's Manrope (`font-display: fallback`) was still loading (asked for at 323 ms, in at about 366 ms). In that frame Back is its 77 px but Next, which may shrink (`flex: 0 1 auto`, D-510), is 46 px, so the two fit beside the total. Once the words came, Next took its 170 px and the row broke. In the second run the row had already broken, and the total's lines, without their words, left it 44 px tall where it ends at 82. The plain page goes through the same frame, but its bar starts below the screen there, so nothing was counted. The 3D view moves none of it. Neither a quiet Mac, nor 6x throttling, nor Playwright's Linux container with the font held showed it; the Linux lane's machine has no Playwright browsers.
+
+**Decision.**
+
+- **The bar is a size container** (`cbuild-bar`, inline size). Where its content box is 16.25rem (260 px) or narrower, Back and Next take a row of their own from the first paint (`flex-basis: 100%`), whatever their words measure then. No locale's Back and Next fit beside the total's 7.5rem minimum there: at 320 px on Twenty Twenty-Five the end state was this row already. At 390 px, D-510's width, every theme's bar is wider than that, so D-510's rows are unchanged.
+- **Each line of the total keeps one line's height (`min-block-size: 1lh`)**: the label, the amount, the estimate and Show the parts. A line that wraps is taller still, so the end state is unchanged.
+- Not chosen: measuring the test from `document.fonts.ready`, which would hide a shift a shopper on a slow link gets, and holding the font, which is the theme's choice.
+
+**Tests.** Red: CI's two runs above. Green on a Mac: the French tests at 320 px and held sideways, and the bar on a phone (#153) at 390 px in English and French on the three themes, on chromium-desktop, chromium-phone, webkit and firefox at both widths, fr-ca and rtl: 56 passed, 8 skipped (layout shift is Chromium's). Visual: 36 of 38 matched their baselines unchanged. The other 2 were Storefront dark's start shots, with every text run off and the boxes in place; run again they passed 3 of 3, and #317 is filed for them. The CI run of the oldest leg on this branch, and on `m20-shifts-2-break` with the change reverted, is the red and the green where it fails.
+
+**Status:** Accepted; the CI runs are the lead's to start.
 
 ### D-2812 · A card's second swap takes the room's second row, and a test says a swap with one selector · 2026-12-10
 
