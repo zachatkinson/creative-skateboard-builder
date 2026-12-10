@@ -66,10 +66,10 @@ final class PrintFilesTest extends TestCase {
 		self::assertCount( 1, $this->images->made );
 		[ $from, $layout, $to, $type ] = $this->images->made[0];
 		self::assertSame( '/private/' . self::TOKEN . '.png', $from );
-		self::assertSame( '/private/' . self::TOKEN . '.print.png', $to );
+		self::assertSame( '/private/' . self::TOKEN . '.print.7.png', $to );
 		self::assertSame( 'png', $type );
 		self::assertSame( array( 2625, 9675, 300 ), array( $layout->width, $layout->height, $layout->dpi ), '1/8 in bleed at 300' );
-		self::assertSame( self::TOKEN . '.print.png', $this->reviews->orders[40][7]['print'] );
+		self::assertSame( self::TOKEN . '.print.7.png', $this->reviews->orders[40][7]['print'] );
 	}
 
 	// sRGB only (D-2503): a colour stored before the setting came out asks for nothing more.
@@ -82,7 +82,7 @@ final class PrintFilesTest extends TestCase {
 		);
 		self::assertSame( PrintOutcome::Made, $this->files()->make( 40, 7 ) );
 		[ , $layout, $to, $type ] = $this->images->made[0];
-		self::assertSame( array( '/private/' . self::TOKEN . '.print.jpg', 'jpeg' ), array( $to, $type ) );
+		self::assertSame( array( '/private/' . self::TOKEN . '.print.7.jpg', 'jpeg' ), array( $to, $type ) );
 		self::assertSame( array( 1275, 4800, 150 ), array( $layout->width, $layout->height, $layout->dpi ) );
 	}
 
@@ -195,10 +195,40 @@ final class PrintFilesTest extends TestCase {
 
 	public function test_the_print_files_names(): void {
 		self::assertSame( array( 'png' => 'png', 'jpeg' => 'jpg' ), PrintFile::ENDINGS );
-		self::assertSame( 'x.print.png', PrintFile::name( 'x', 'png' ) );
-		self::assertSame( 'x.print.jpg', PrintFile::name( 'x', 'jpeg' ) );
-		self::assertSame( 'x.print.png', PrintFile::name( 'x', 'tiff' ) );
-		self::assertSame( array( 'x.print.png', 'x.print.jpg' ), PrintFile::names( 'x' ) );
+		self::assertSame( 'x.print.7.png', PrintFile::name( 'x', 'png', 7 ) );
+		self::assertSame( 'x.print.7.jpg', PrintFile::name( 'x', 'jpeg', 7 ) );
+		self::assertSame( 'x.print.7.png', PrintFile::name( 'x', 'tiff', 7 ) );
+		self::assertSame( array( 'x.print.7.png', 'x.print.7.jpg' ), PrintFile::names( 'x', 7 ) );
+	}
+
+	// A4's audit, F1 (D-2685): a graphic two orders hold, each line on its own deck, has a print file for each line,
+	// drawn from that line's own placement, and making one never overwrites the other's. It does not cover the image's
+	// drawing, which `PrintFileTest` (integration) covers.
+	public function test_two_lines_holding_one_graphic_each_have_their_own_file(): void {
+		$this->reviews->orders[41][9] = array(
+			'line'   => GraphicApprovalTest::line( 203200, 787400 ),
+			'review' => Review::pending()->approve( 3, new DateTimeImmutable( '@1800000000' ) ) ?? Review::pending(),
+			'print'  => '',
+		);
+		self::assertSame( PrintOutcome::Made, $this->files()->make( 40, 7 ) );
+		self::assertSame( PrintOutcome::Made, $this->files()->make( 41, 9 ) );
+		self::assertSame( array( '/private/' . self::TOKEN . '.print.7.png', '/private/' . self::TOKEN . '.print.9.png' ), array( $this->images->made[0][2], $this->images->made[1][2] ) );
+		self::assertSame( array( 2625, 2475 ), array( $this->images->made[0][1]->width, $this->images->made[1][1]->width ), 'each from its own deck' );
+		self::assertSame( array( self::TOKEN . '.print.7.png', self::TOKEN . '.print.9.png' ), array( $this->reviews->orders[40][7]['print'], $this->reviews->orders[41][9]['print'] ) );
+	}
+
+	// A4's audit, A-6 (D-2685): made again after the shop changed the file's type, the line's file in the old type goes,
+	// so a line keeps one print file; another line's file stays.
+	public function test_made_again_in_another_type_the_lines_old_file_goes(): void {
+		$this->graphics->files[ self::TOKEN . '.print.7.png' ] = 'old';
+		$this->graphics->files[ self::TOKEN . '.print.9.png' ] = 'another line\'s';
+		// The file the image library writes, which the fake's folder holds as the real one would once it is made.
+		$this->graphics->files[ self::TOKEN . '.print.7.jpg' ] = 'made';
+		$this->terms->settings                                 = array( 'graphic_print_type' => 'jpeg' );
+		self::assertSame( PrintOutcome::Made, $this->files()->make( 40, 7 ) );
+		self::assertArrayNotHasKey( self::TOKEN . '.print.7.png', $this->graphics->files );
+		self::assertArrayHasKey( self::TOKEN . '.print.9.png', $this->graphics->files );
+		self::assertArrayHasKey( self::TOKEN . '.print.7.jpg', $this->graphics->files, 'the file just made stays' );
 	}
 
 	/**

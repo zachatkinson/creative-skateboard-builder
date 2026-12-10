@@ -21,6 +21,10 @@
 					{
 						"type": "command",
 						"command": "bash \"$CLAUDE_PROJECT_DIR/tools/no-git-stash.sh\""
+					},
+					{
+						"type": "command",
+						"command": "bash \"$CLAUDE_PROJECT_DIR/tools/no-self-wait.sh\""
 					}
 				]
 			}

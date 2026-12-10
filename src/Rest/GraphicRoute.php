@@ -13,6 +13,7 @@ use Closure;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\EditorRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\SpaceRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Time\Moment;
 use CreativeBranding\SkateboardBuilder\Hookable;
@@ -23,6 +24,7 @@ use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
 use CreativeBranding\SkateboardBuilder\Service\RateLimit;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\SentFile;
+use CreativeBranding\SkateboardBuilder\Words\EditorWords;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 use CreativeBranding\SkateboardBuilder\Words\SpaceWords;
 use WP_Error;
@@ -107,7 +109,7 @@ final class GraphicRoute implements Hookable {
 			'/graphics',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
-				'callback'            => RouteGuard::around( array( $this, 'upload' ), $this->logger, 'graphic_route_', 'The graphics route could not answer.' ),
+				'callback'            => GraphicGuard::around( array( $this, 'upload' ), $this->logger ),
 				// Anyone may upload: a guest's graphic is theirs by their session. The nonce is checked in the callback.
 				'permission_callback' => '__return_true',
 				'args'                => GraphicAnswers::kit(),
@@ -119,7 +121,7 @@ final class GraphicRoute implements Hookable {
 			array(
 				array(
 					'methods'             => WP_REST_Server::READABLE,
-					'callback'            => RouteGuard::around( array( $this, 'read' ), $this->logger, 'graphic_route_', 'The graphics route could not answer.' ),
+					'callback'            => GraphicGuard::around( array( $this, 'read' ), $this->logger ),
 					// Its owner and staff alone, checked in the callback, so anyone else is told it is not there (404).
 					'permission_callback' => '__return_true',
 					'args'                => GraphicAnswers::token() + array(
@@ -132,7 +134,7 @@ final class GraphicRoute implements Hookable {
 				),
 				array(
 					'methods'             => WP_REST_Server::DELETABLE,
-					'callback'            => RouteGuard::around( array( $this, 'delete' ), $this->logger, 'graphic_route_', 'The graphics route could not answer.' ),
+					'callback'            => GraphicGuard::around( array( $this, 'delete' ), $this->logger ),
 					// As above; the nonce too.
 					'permission_callback' => '__return_true',
 					'args'                => GraphicAnswers::token(),
@@ -164,6 +166,9 @@ final class GraphicRoute implements Hookable {
 			// The disk would keep less than the shop's margin: HTTP's 507 Insufficient Storage (RFC 4918, 11.5;
 			// D-2493, D-2547).
 			return LimitAnswer::refusal( SpaceRefused::CODE, SpaceWords::refused(), 507, 0 );
+		} catch ( EditorRefused ) {
+			// No editor of the site saves the type: the site's, with no Retry-After, as waiting won't help (#294, D-2731).
+			return LimitAnswer::refusal( EditorRefused::CODE, EditorWords::refused(), 503, 0 );
 		}
 		return new WP_REST_Response( self::details( $graphic ), 201 );
 	}

@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Frame;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\EditorRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\SpaceRefused;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
 use CreativeBranding\SkateboardBuilder\Hookable;
@@ -195,6 +196,8 @@ final class GraphicForm implements Hookable {
 			return $refused->reason->value;
 		} catch ( SpaceRefused ) {
 			return SpaceRefused::CODE;
+		} catch ( EditorRefused ) {
+			return EditorRefused::CODE;
 		}
 		$placing->place( $kit, $deck, $graphic->token, Frame::Fit );
 		return '';

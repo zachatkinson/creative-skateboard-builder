@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service\Graphic;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\EditorRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicHeader;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
@@ -169,9 +170,16 @@ final class GraphicUploadsTest extends TestCase {
 		self::assertSame( array( 'graphic_no_folder' => true ), $this->logger->keys );
 	}
 
+	// #294 (D-2731): no editor saves the type, so trying again won't help: refused with a code of its own, not as the
+	// shop unable to take one now.
 	public function test_a_site_with_no_image_editor_for_the_type_is_refused_before_it_is_decoded(): void {
 		$this->graphics->editable = false;
-		$this->refused( UploadRefusal::Unavailable, 10 );
+		try {
+			$this->uploads->upload( '/tmp/a', 10, self::KIT, self::WHO );
+			self::fail( 'The upload was taken.' );
+		} catch ( EditorRefused $refused ) {
+			self::assertSame( 'cbuild_graphic_no_editor', $refused->getMessage() );
+		}
 		self::assertSame( array(), $this->graphics->encoded );
 		self::assertSame( array(), $this->graphics->files );
 		self::assertSame( array( array( 'level' => Logger::ERROR, 'message' => 'A shopper\'s graphic was refused: no image editor on the site can save its type.', 'context' => array( 'type' => 'image/png' ) ) ), $this->logger->lines );

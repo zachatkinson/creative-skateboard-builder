@@ -1,0 +1,4 @@
+### Fixed
+
+- Every upload of a shopper's graphic was refused on a site whose image editor is an image plugin's subclass of WordPress's, as Interim Fixes for WP Core's GD editor is. An editor that extends WordPress's GD or Imagick editor now stands for it, for the upload, GD's memory room and Site Health's note, and the print file's choice of library (#294, D-2730).
+- Where no image editor of the site saves JPEG or PNG, the shopper is told the shop can't take their graphic, `cbuild_graphic_no_editor`, not to try again later. Site Health says so in a new test, `cbuild_graphic_editor`, critical, and the kit's Build tab says so under Your own graphic (#294, D-2731).

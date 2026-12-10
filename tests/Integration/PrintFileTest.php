@@ -19,6 +19,8 @@ use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\OwnGdEditor;
+use CreativeBranding\SkateboardBuilder\Tests\Support\OwnImagickEditor;
 use DateTimeImmutable;
 use Imagick;
 use WC_Order;
@@ -71,7 +73,7 @@ final class PrintFileTest extends IntegrationTestCase {
 	public function test_an_approved_lines_png_is_the_deck_at_the_shops_resolution_with_the_graphic_where_it_was_placed(): void {
 		$this->approve();
 		$this->make_due_files();
-		$name = self::TOKEN . '.print.png';
+		$name = self::TOKEN . '.print.' . $this->item . '.png';
 		self::assertSame( $name, $this->line()->get_meta( GraphicLineKeys::PRINT, true ) );
 		$path = (string) $this->service( GraphicFiles::class )->path( $name );
 		$size = getimagesize( $path );
@@ -94,7 +96,7 @@ final class PrintFileTest extends IntegrationTestCase {
 		$this->ordered( '0,0,101600,90' );
 		$this->approve();
 		$this->make_due_files();
-		$image = imagecreatefrompng( (string) $this->service( GraphicFiles::class )->path( self::TOKEN . '.print.png' ) );
+		$image = imagecreatefrompng( (string) $this->service( GraphicFiles::class )->path( self::TOKEN . '.print.' . $this->item . '.png' ) );
 		self::assertNotFalse( $image );
 		self::assertSame( array( 1275 + 150, 4800 + 150 ), array( imagesx( $image ), imagesy( $image ) ), 'half an inch on every side' );
 		// 4 in wide and 2 in high, turned a quarter: 300 across and 600 down round the middle (712, 2475).
@@ -108,7 +110,7 @@ final class PrintFileTest extends IntegrationTestCase {
 		update_option( 'cbuild_settings', array( 'graphic_print_dpi' => 150, 'graphic_print_bleed' => '0', 'graphic_print_type' => 'jpeg', 'graphic_print_colour' => 'cmyk' ) );
 		$this->approve();
 		$this->make_due_files();
-		$path = (string) $this->service( GraphicFiles::class )->path( self::TOKEN . '.print.jpg' );
+		$path = (string) $this->service( GraphicFiles::class )->path( self::TOKEN . '.print.' . $this->item . '.jpg' );
 		$size = getimagesize( $path, $info );
 		self::assertIsArray( $size );
 		self::assertSame( array( 'image/jpeg', 3 ), array( $size['mime'], $size['channels'] ?? null ), 'sRGB, not CMYK' );
@@ -119,7 +121,7 @@ final class PrintFileTest extends IntegrationTestCase {
 	public function test_a_png_carries_the_srgb_profile(): void {
 		$this->approve();
 		$this->make_due_files();
-		$png = (string) file_get_contents( (string) $this->service( GraphicFiles::class )->path( self::TOKEN . '.print.png' ) );
+		$png = (string) file_get_contents( (string) $this->service( GraphicFiles::class )->path( self::TOKEN . '.print.' . $this->item . '.png' ) );
 		self::assertSame( 'iCCP', substr( $png, 37, 4 ), 'right after the header' );
 		$length = (int) unpack( 'N', substr( $png, 33, 4 ) )[1];
 		self::assertSame( "sRGB\0\0", substr( $png, 41, 6 ) );
@@ -140,7 +142,7 @@ final class PrintFileTest extends IntegrationTestCase {
 		$this->approve();
 		$this->make_due_files();
 		self::assertSame( '', $this->line()->get_meta( GraphicLineKeys::PRINT, true ) );
-		self::assertFileDoesNotExist( (string) $this->service( GraphicFiles::class )->path( self::TOKEN . '.print.png' ) );
+		self::assertFileDoesNotExist( (string) $this->service( GraphicFiles::class )->path( self::TOKEN . '.print.' . $this->item . '.png' ) );
 		self::assertContains( 'No print file was made for Deck to print: at 2,625 by 9,675 pixels it needs about 222 MB of memory, more than the server leaves for images. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box.', $this->notes() );
 	}
 
@@ -149,14 +151,14 @@ final class PrintFileTest extends IntegrationTestCase {
 		$this->with_memory( 256 );
 		$this->approve();
 		$this->make_due_files();
-		$image = imagecreatefrompng( (string) $this->service( GraphicFiles::class )->path( self::TOKEN . '.print.png' ) );
+		$image = imagecreatefrompng( (string) $this->service( GraphicFiles::class )->path( self::TOKEN . '.print.' . $this->item . '.png' ) );
 		self::assertNotFalse( $image );
 		self::assertSame( array( 255, 0, 0 ), self::rgb( $image, 637 + 150, 2400 + 300 ), 'the graphic where it was placed' );
 		self::assertSame( array( 255, 255, 255 ), self::rgb( $image, 10, 10 ) );
 	}
 
-	// Where ImageMagick is the image library it makes the file instead, its own memory held to what PHP's leaves, the
-	// rest of its pixels on disk, and its limits put back after: the 222 MB file GD has no room for above is made.
+	// Where ImageMagick is the image library it makes the file instead, under its own limits, which it leaves as they
+	// were (D-2686): the 222 MB file GD has no room for above is made.
 	public function test_imagemagick_makes_the_file_gd_has_no_room_for_and_puts_its_limits_back(): void {
 		self::assertTrue( class_exists( Imagick::class ), 'the integration site has ImageMagick' );
 		update_option( 'cbuild_settings', array() );
@@ -167,7 +169,7 @@ final class PrintFileTest extends IntegrationTestCase {
 		$this->make_due_files();
 		$this->restored();
 		self::assertSame( array( $memory, $map ), array( Imagick::getResourceLimit( Imagick::RESOURCETYPE_MEMORY ), Imagick::getResourceLimit( Imagick::RESOURCETYPE_MAP ) ) );
-		$path = (string) $this->service( GraphicFiles::class )->path( self::TOKEN . '.print.png' );
+		$path = (string) $this->service( GraphicFiles::class )->path( self::TOKEN . '.print.' . $this->item . '.png' );
 		$size = getimagesize( $path );
 		self::assertIsArray( $size );
 		self::assertSame( array( 2625, 9675 ), array( $size[0], $size[1] ) );
@@ -193,7 +195,35 @@ final class PrintFileTest extends IntegrationTestCase {
 		$this->under_gd();
 		self::assertNull( $this->service( GraphicApproval::class )->again( $this->order->get_id(), $this->item ) );
 		$this->make_due_files();
-		self::assertSame( self::TOKEN . '.print.png', $this->line()->get_meta( GraphicLineKeys::PRINT, true ), 'GD drew it' );
+		self::assertSame( self::TOKEN . '.print.' . $this->item . '.png', $this->line()->get_meta( GraphicLineKeys::PRINT, true ), 'GD drew it' );
+	}
+
+	// #294 (D-2730): an image plugin's own editor in the place of WordPress's is the library it extends, for the print
+	// file as for the upload: ImageMagick held to a width too small fails under the plugin's Imagick, and GD draws under
+	// the plugin's GD.
+	public function test_a_plugins_editor_in_the_place_of_wordpresss_draws_with_the_library_it_extends(): void {
+		$width           = Imagick::getResourceLimit( Imagick::RESOURCETYPE_WIDTH );
+		$this->restore[] = static fn(): bool => Imagick::setResourceLimit( Imagick::RESOURCETYPE_WIDTH, $width );
+		Imagick::setResourceLimit( Imagick::RESOURCETYPE_WIDTH, 10 );
+		$this->only( OwnImagickEditor::class );
+		$this->approve();
+		$this->make_due_files();
+		self::assertSame( '', $this->line()->get_meta( GraphicLineKeys::PRINT, true ), 'the plugin\'s Imagick is ImageMagick' );
+		$this->only( OwnGdEditor::class );
+		self::assertNull( $this->service( GraphicApproval::class )->again( $this->order->get_id(), $this->item ) );
+		$this->make_due_files();
+		self::assertSame( self::TOKEN . '.print.' . $this->item . '.png', $this->line()->get_meta( GraphicLineKeys::PRINT, true ), 'the plugin\'s GD drew it' );
+	}
+
+	/**
+	 * Offer one editor alone, in place of any offered before, till the test ends.
+	 *
+	 * @param string $editor The editor's class.
+	 */
+	private function only( string $editor ): void {
+		$offered         = static fn(): array => array( $editor );
+		$this->restore[] = static fn(): bool => remove_filter( 'wp_image_editors', $offered );
+		add_filter( 'wp_image_editors', $offered );
 	}
 
 	public function test_a_waiting_line_or_a_graphic_gone_makes_no_file_and_says_so(): void {
@@ -210,9 +240,9 @@ final class PrintFileTest extends IntegrationTestCase {
 		$this->approve();
 		$this->make_due_files();
 		$files = $this->service( GraphicFiles::class );
-		self::assertGreaterThan( 0, $files->size( self::TOKEN . '.print.png' ) );
+		self::assertGreaterThan( 0, $files->size( self::TOKEN . '.print.' . $this->item . '.png' ) );
 		$this->service( GraphicRemoval::class )->remove( $this->stored() );
-		self::assertSame( 0, $files->size( self::TOKEN . '.print.png' ) );
+		self::assertSame( 0, $files->size( self::TOKEN . '.print.' . $this->item . '.png' ) );
 		$this->graphic( 100, 100 );
 	}
 

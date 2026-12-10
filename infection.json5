@@ -109,6 +109,9 @@
 			// The placement route: WordPress's REST request and response. PlacementRouteTest proves each answer, the 429
 			// past PlacementRate's count among them (D-2235); ArtPlacing and PlacementRate, which it asks, are mutated.
 			"Rest/PlacementRoute.php",
+			// The graphics routes' guard (1.10.0, D-2698): RouteGuard, with their mark and line. GraphicRouteTest and
+			// PlacementRouteTest prove each callback's answer; RouteGuard's own failure answer is StateRouteTest's.
+			"Rest/GraphicGuard.php",
 			// The routes' boundary answers with WordPress's WP_Error: StateRouteTest and GraphicRouteTest prove it, each
 			// failure answered and logged once by its class and code (D-2284).
 			"Rest/RouteGuard.php",
@@ -176,6 +179,11 @@
 			// `wp_image_editors` filtered for a piece of work: GraphicEditorsTest, a shop's own editor first; the list it
 			// answers, GraphicEditorList, is mutated (D-2291).
 			"Adapter/GraphicEditors.php",
+			// The editor WordPress would save with, under that list, and the graphics' WP_Query (1.10.0, D-2698), moved out
+			// of WpGdRoom, WpPrintImages and PostGraphics, each excluded above: GraphicEditorsTest, GraphicRouteTest,
+			// PrintFileTest and GraphicKeepingTest prove them in wp-env.
+			"Adapter/ChosenEditor.php",
+			"Adapter/GraphicPosts.php",
 			"Adapter/SettingsOption.php",
 			// A3's printing settings (1.10.0, D-2200) through WordPress's options, as OptionGraphicTerms. SettingsPageTest
 			// proves it; what it reads and keeps is Domain\Graphic\PrintSettings', which is mutated.

@@ -281,6 +281,7 @@ The exceptions, and only these (the 1.6.0 audit's S14-6, O15):
 - Page caches, and a persistent object cache: the leg runs on a Redis server with Redis Object Cache's drop-in, so two processes share it (`tools/object-cache.sh`, D-066).
 - Multisite: the plugin activates per site.
 - The agency's other plugins, and Yoast SEO.
+- Plugins that swap in their own version of what WordPress or WooCommerce provides, a common shape on real shops: an image editor class that extends `WP_Image_Editor_GD` or `WP_Image_Editor_Imagick` in `wp_image_editors` (1.9.0's #294, the demo's own setup), a mailer that replaces `WC_Emails`'s classes, a payment gateway, a `wp_mail` replacement, an object cache or a page cache. Where the plugin checks a class, it accepts the subclass by `is_a()` or maps it, never an exact name, and a test puts the replacement in the original's place, not beside it (D-2773).
 - Zero PHP deprecations. PHPUnit fails on them.
 - The weekly canary runs WordPress trunk and WooCommerce's pre-release.
 - Compatibility is declared:
@@ -288,7 +289,7 @@ The exceptions, and only these (the 1.6.0 audit's S14-6, O15):
   - false for `product_block_editor`, only if the installed WooCommerce still has it (its beta was retired in 2026).
 - The "WC tested up to" header is kept current.
 
-**Evidence:** the upgrade tests from each tag; the API snapshot's diff; the matrix legs; the canary's last result.
+**Evidence:** the upgrade tests from each tag; the API snapshot's diff; the matrix legs; the canary's last result; the replacement tests.
 
 ### 11. Resilience and error handling
 

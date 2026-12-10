@@ -71,6 +71,47 @@ final class GraphicCartHooks implements Hookable {
 		add_filter( 'woocommerce_add_cart_item_data', array( $this, 'itemData' ), 20, 3 );
 		// includes/wc-template-functions.php's wc_get_formatted_cart_item_data(), and the Store API's cart item schema.
 		add_filter( 'woocommerce_get_item_data', array( $this, 'shown' ), 20, 2 );
+		// includes/class-wc-checkout.php:367 and the cart's shortcode: the classic checkout's look over the cart, after
+		// WooCommerce's own, at 1 (A4's audit, A-1, D-2684).
+		add_action( 'woocommerce_check_cart_items', array( $this, 'checked' ), 10, 0 );
+		// src/StoreApi/Utilities/CartController.php:754 (WooCommerce 11.3.1): the Store API's check of each line.
+		add_action( 'woocommerce_store_api_validate_cart_item', array( $this, 'validated' ), 10, 2 );
+	}
+
+	/**
+	 * The classic checkout looks the cart over: a deck's line whose graphic is gone since it was carted is said in the
+	 * cart's words, which stops the order (D-2684).
+	 *
+	 * @since 1.10.0
+	 */
+	public function checked(): void {
+		$cart = WC()->cart;
+		if ( null === $cart ) {
+			return;
+		}
+		foreach ( $cart->get_cart() as $item ) {
+			if ( is_array( $item ) && isset( $item[ GraphicLineKeys::CART ] ) && ( $this->checkout )()->gone( $item[ GraphicLineKeys::CART ] ) ) {
+				wc_add_notice( esc_html( ProofWords::refused( OrderRefusal::NotOnDeck ) ), 'error' );
+				return;
+			}
+		}
+	}
+
+	/**
+	 * The Store API checks a line: a deck's line whose graphic is gone since it was carted is refused with the route's
+	 * own kind of error, as a build no longer sold is (D-2684).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param mixed $product The line's product.
+	 * @param mixed $item    The cart item.
+	 * @throws RouteException When the line's graphic is gone.
+	 */
+	public function validated( mixed $product, mixed $item = null ): void {
+		unset( $product );
+		if ( is_array( $item ) && isset( $item[ GraphicLineKeys::CART ] ) && ( $this->checkout )()->gone( $item[ GraphicLineKeys::CART ] ) ) {
+			throw new RouteException( esc_html( OrderRefusal::NotOnDeck->value ), esc_html( ProofWords::refused( OrderRefusal::NotOnDeck ) ), 409 );
+		}
 	}
 
 	/**

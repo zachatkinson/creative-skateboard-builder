@@ -111,6 +111,10 @@ final class GraphicRoomTest extends TestCase {
 		self::assertSame( $token, GraphicToken::ofFile( $token . '.jpg' ) );
 		self::assertNull( GraphicToken::ofFile( $token . '.gif' ), 'no type of the plugin\'s' );
 		self::assertNull( GraphicToken::ofFile( $token . '.png.php' ) );
+		// A4's audit, A-2 (D-2685): a line's print file is its graphic's, so the sweep finds one left without a record.
+		self::assertSame( $token, GraphicToken::ofFile( $token . '.print.7.png' ) );
+		self::assertSame( $token, GraphicToken::ofFile( $token . '.print.7.jpg' ) );
+		self::assertNull( GraphicToken::ofFile( $token . '.print.7.gif' ) );
 		self::assertNull( GraphicToken::ofFile( $token . 'png' ), 'no dot' );
 		self::assertNull( GraphicToken::ofFile( $token ) );
 		self::assertNull( GraphicToken::ofFile( strtoupper( $token ) . '.png' ) );

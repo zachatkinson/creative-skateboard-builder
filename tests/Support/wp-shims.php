@@ -25,7 +25,9 @@ if ( ! function_exists( 'wp_kses_post' ) ) {
 }
 if ( ! function_exists( '__' ) ) {
 	function __( string $text, string $domain = 'default' ): string {
-		return $text;
+		// A unit test may stand in for a loaded translation.
+		$translations = $GLOBALS['cbuild_test_translations'] ?? array();
+		return is_array( $translations ) && is_string( $translations[ $text ] ?? null ) ? $translations[ $text ] : $text;
 	}
 }
 if ( ! function_exists( 'esc_html__' ) ) {

@@ -168,17 +168,21 @@ test.describe( 'the approval on the order', () => {
 		await box.scrollIntoViewIfNeeded();
 		await shot( page, 'approval', info.project.name );
 		await axe( page, 'the Your own graphic box', '#cbuild-graphic-review' );
+		// Each line's buttons are named with its deck (A4's audit, F11, D-2695).
 		await box
 			.getByRole( 'button', {
-				name: /^(Approve for print|Approuver pour l’impression)$/,
+				name: /^(Approve for print|Approuver pour l’impression) \S.*$/,
 			} )
 			.click();
-		await expect( page.locator( '#cbuild-graphic-review' ) ).toContainText(
+		const said = page.locator( '#cbuild-graphic-said' );
+		await expect( said ).toContainText(
 			/Approved\. The print file is being made|Approuvée\. Le fichier/
 		);
+		// The notice takes focus, so a screen reader reads how it went.
+		await expect( said ).toBeFocused();
 		await expect(
 			page.locator( '#cbuild-graphic-review' ).getByRole( 'button', {
-				name: /^(Make the print file again|Préparer de nouveau le fichier d’impression)$/,
+				name: /^(Make the print file again|Préparer de nouveau le fichier d’impression) \S.*$/,
 			} )
 		).toBeVisible();
 		await shot( page, 'approved', info.project.name );

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use Automattic\WooCommerce\StoreApi\Exceptions\RouteException;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Frame;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
@@ -16,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
+use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -186,6 +188,32 @@ final class GraphicCheckoutTest extends CartTestCase {
 		self::assertSame( $id, $this->service( GraphicStore::class )->find( self::TOKEN )?->order, 'the order holds the graphic' );
 		$shown = wc_display_item_meta( current( $order->get_items() ), array( 'echo' => false ) );
 		self::assertStringNotContainsString( self::TOKEN, (string) $shown, 'the shopper sees none of it' );
+	}
+
+	// A4's audit, A-1 (D-2684): a graphic carted is held by no order yet, so the shopper's delete, an upload that
+	// replaces it at the count, or the retention may delete it while it waits in the cart. The checkout judges the
+	// deck's line again, the classic checkout's `woocommerce_check_cart_items` and the Store API's per-line check alike,
+	// and refuses it in the cart's words, so no order is made for a one-off deck whose graphic is gone. It does not
+	// cover which path deleted it (`OwnGraphicsTest`, `GraphicPurgeTest`).
+	public function test_the_checkout_refuses_a_deck_whose_carted_graphic_is_gone(): void {
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		self::assertSame( 201, $this->store( $this->body( array( 'proof' => true, 'rights' => true ) ) )->get_status() );
+		wc_clear_notices();
+		do_action( 'woocommerce_check_cart_items' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own, as its checkout fires it.
+		self::assertSame( array(), wc_get_notices( 'error' ), 'a graphic still kept passes' );
+		$deck    = $this->deckLine();
+		$graphic = $this->service( GraphicStore::class )->find( self::TOKEN );
+		self::assertNotNull( $graphic );
+		self::assertTrue( $this->service( GraphicRemoval::class )->remove( $graphic ) );
+		do_action( 'woocommerce_check_cart_items' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own, as its checkout fires it.
+		self::assertSame( array( 'Your graphic isn\'t on this deck any more. Place it again on the deck step, or remove it.' ), array_map( static fn( array $notice ): string => html_entity_decode( (string) $notice['notice'], ENT_QUOTES ), wc_get_notices( 'error' ) ) );
+		wc_clear_notices();
+		try {
+			do_action( 'woocommerce_store_api_validate_cart_item', $deck['data'], $deck ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own, as the Store API's checkout fires it.
+			self::fail( 'The Store API took a deck whose graphic is gone.' );
+		} catch ( RouteException $refused ) {
+			self::assertSame( array( 'cbuild_graphic_not_on_deck', 409 ), array( $refused->getErrorCode(), $refused->getCode() ) );
+		}
 	}
 
 	/**

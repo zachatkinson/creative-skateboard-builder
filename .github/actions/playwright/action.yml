@@ -43,7 +43,8 @@ runs:
           sudo pkill -x dpkg || true
           sudo dpkg --configure -a || true
           # Only after a try has failed: the hosted runners use their cloud's regional mirror, Azure's or EC2's, and
-          # Ubuntu's own may answer when it does not (D-126, #290, D-2604).
+          # Ubuntu's own may answer when it does not (D-126, #290, D-2604). When no source names Ubuntu's archive at
+          # all, as on image 20261207 on EC2, it writes Ubuntu's own sources first (#306, D-2772).
           bash tools/apt-mirror.sh || true
           sleep 30
         done

@@ -27,10 +27,11 @@ final class ReviewTest extends TestCase {
 		self::assertFalse( $pending->decided() );
 		self::assertSame(
 			array(
-				'state'  => 'pending',
-				'reason' => '',
-				'by'     => 0,
-				'at'     => '',
+				'state'    => 'pending',
+				'reason'   => '',
+				'by'       => 0,
+				'at'       => '',
+				'refunded' => true,
 			),
 			$pending->toArray()
 		);
@@ -39,10 +40,11 @@ final class ReviewTest extends TestCase {
 		self::assertTrue( $approved->decided() );
 		self::assertSame(
 			array(
-				'state'  => 'approved',
-				'reason' => '',
-				'by'     => 3,
-				'at'     => '2026-12-07 10:00:00',
+				'state'    => 'approved',
+				'reason'   => '',
+				'by'       => 3,
+				'at'       => '2026-12-07 10:00:00',
+				'refunded' => true,
 			),
 			$approved->toArray()
 		);
@@ -69,6 +71,18 @@ final class ReviewTest extends TestCase {
 		self::assertNull( $refused->approve( 4, $at ) );
 		self::assertEquals( $refused, Review::read( $refused->toArray() ) );
 		self::assertSame( array( 'pending', 'approved', 'refused' ), array_column( ReviewState::cases(), 'value' ) );
+		self::assertTrue( $refused->refunded, 'a paid order\'s deck is refunded' );
+	}
+
+	public function test_a_refusal_on_an_order_not_paid_refunds_nothing_and_says_so(): void {
+		// A4's audit, F3 (D-2692): nothing was taken, so nothing is refunded, and the words say so.
+		$at      = new DateTimeImmutable( '2026-12-07 10:00:00', new DateTimeZone( 'UTC' ) );
+		$refused = Review::pending()->refuse( 'Why', 4, $at, false );
+		self::assertFalse( $refused?->refunded );
+		self::assertFalse( $refused?->toArray()['refunded'] ?? null );
+		self::assertEquals( $refused, Review::read( $refused?->toArray() ) );
+		self::assertTrue( Review::pending()->approve( 4, $at )?->refunded, 'nothing to say on an approval' );
+		self::assertTrue( Review::pending()->refunded );
 	}
 
 	/**
@@ -102,12 +116,16 @@ final class ReviewTest extends TestCase {
 
 	public function test_a_refused_review_is_read_with_its_reason(): void {
 		$stored = array(
-			'state'  => 'refused',
-			'reason' => 'Why',
-			'by'     => 1,
-			'at'     => '2026-12-07 10:00:00',
+			'state'    => 'refused',
+			'reason'   => 'Why',
+			'by'       => 1,
+			'at'       => '2026-12-07 10:00:00',
+			'refunded' => true,
 		);
 		self::assertSame( $stored, Review::read( $stored )?->toArray() );
+		// Kept before the flag, as A3's own tests made them: refunded, as a refusal then always was.
+		self::assertTrue( Review::read( array_diff_key( $stored, array( 'refunded' => 0 ) ) )?->refunded );
+		self::assertTrue( Review::read( array( 'refunded' => 'no' ) + $stored )?->refunded, 'only false says not' );
 		self::assertSame( 'pending', Review::read( array( 'state' => 'pending' ) )?->state->value );
 	}
 }

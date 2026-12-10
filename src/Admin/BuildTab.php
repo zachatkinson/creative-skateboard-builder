@@ -32,9 +32,11 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Mount;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
+use CreativeBranding\SkateboardBuilder\Port\GraphicImages;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
+use CreativeBranding\SkateboardBuilder\Service\UnsavedTypes;
 use CreativeBranding\SkateboardBuilder\Support\KitType;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Product;
@@ -148,6 +150,28 @@ final class BuildTab {
 	public function withPlace( BuilderPlace $place ): self {
 		$tab        = clone $this;
 		$tab->place = $place;
+		return $tab;
+	}
+
+	/**
+	 * Whether the editors a shopper's graphic is saved with save each type, for the Your own graphic switch (#294):
+	 * none in a copy an earlier release's container built, which says nothing of it (D-208).
+	 *
+	 * @var GraphicImages|null
+	 */
+	private ?GraphicImages $images = null;
+
+	/**
+	 * The same tab, saying beside the Your own graphic switch where no image editor of the site can save a type a
+	 * shopper may upload (#294, D-2731). Only this release's container calls it (D-208).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param GraphicImages $images Whether the editors save a type.
+	 */
+	public function withImages( GraphicImages $images ): self {
+		$tab         = clone $this;
+		$tab->images = $images;
 		return $tab;
 	}
 
@@ -368,7 +392,7 @@ final class BuildTab {
 	 * @param Fields $fields Draws the fields, with what was not saved.
 	 */
 	private function layout( Fields $fields ): Layout {
-		return new Layout( $fields, null === $this->place ? null : new Page( $fields, $this->place ) );
+		return new Layout( $fields, null === $this->place ? null : new Page( $fields, $this->place ), null === $this->images ? array() : UnsavedTypes::of( $this->images ) );
 	}
 
 	/**

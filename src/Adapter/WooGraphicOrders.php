@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Port\GraphicOrderEnds;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOrders;
 use DateTimeImmutable;
 use WC_Order;
@@ -23,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.9.0
  */
-final class WooGraphicOrders implements GraphicOrders {
+final class WooGraphicOrders implements GraphicOrders, GraphicOrderEnds {
 
 	/**
 	 * {@inheritDoc}
@@ -58,5 +59,38 @@ final class WooGraphicOrders implements GraphicOrders {
 			}
 		}
 		return $held;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * One query, as `held()`, for the orders cancelled, failed or refunded, the bin's among them; when each was last
+	 * changed is WooCommerce's modified date (A4's audit, A-5, D-2690).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param list<int> $orders The orders' IDs.
+	 * @return array<int, DateTimeImmutable>
+	 */
+	public function ended( array $orders ): array {
+		if ( array() === $orders ) {
+			return array(); // As held(): WooCommerce drops an empty `post__in`.
+		}
+		$found = wc_get_orders(
+			array(
+				'post__in' => $orders,
+				'type'     => 'shop_order',
+				'status'   => array( 'wc-cancelled', 'wc-failed', 'wc-refunded' ),
+				'limit'    => count( $orders ),
+			)
+		);
+		$ended = array();
+		foreach ( is_array( $found ) ? $found : array() as $order ) {
+			$changed = $order instanceof WC_Order ? $order->get_date_modified() : null;
+			if ( null !== $changed ) {
+				$ended[ $order->get_id() ] = DateTimeImmutable::createFromInterface( $changed );
+			}
+		}
+		return $ended;
 	}
 }

@@ -58,8 +58,15 @@ add_action(
 		if ( empty( $uploads['basedir'] ) ) {
 			return;
 		}
+		$folder = $uploads['basedir'] . '/creative-skateboard-builder/graphics/';
 		foreach ( array( '.jpg', '-view.webp', '-view.jpg', '.png', '-view.png' ) as $ending ) {
-			wp_delete_file( $uploads['basedir'] . '/creative-skateboard-builder/graphics/' . $post->post_name . $ending );
+			wp_delete_file( $folder . $post->post_name . $ending );
+		}
+		// Each order line's print file, named by its line as well.
+		foreach ( (array) glob( $folder . $post->post_name . '.print.*' ) as $printed ) {
+			if ( is_string( $printed ) && 1 === preg_match( '/\A[0-9a-f]{32}\.print\.[1-9][0-9]{0,19}\.(?:png|jpg)\z/', basename( $printed ) ) ) {
+				wp_delete_file( $printed );
+			}
 		}
 	},
 	10,

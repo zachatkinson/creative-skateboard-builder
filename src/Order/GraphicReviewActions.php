@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Order;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewRefusal;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
@@ -47,11 +48,12 @@ final class GraphicReviewActions {
 	public const string FILE = 'cbuild_graphic_print';
 
 	/**
-	 * The order screen's parameter that says how a decision went.
+	 * The order screen's parameter that says how a decision went: the builder's own, which says how a plain form went
+	 * (A4's audit, F13, D-2695).
 	 *
 	 * @since 1.10.0
 	 */
-	public const string SAID = 'cbuild_graphic_said';
+	public const string SAID = GraphicView::SAID;
 
 	/**
 	 * Constructor.
@@ -108,22 +110,22 @@ final class GraphicReviewActions {
 		$order = isset( $_POST['order'] ) && is_string( $_POST['order'] ) ? absint( $_POST['order'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- the line's own nonce is checked next, and needs its IDs.
 		$item  = isset( $_POST['item'] ) && is_string( $_POST['item'] ) ? absint( $_POST['item'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- as above.
 		$nonce = isset( $_POST['_wpnonce'] ) && is_string( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- the nonce itself.
-		self::allowed();
+		self::allowed( $order );
 		if ( false === wp_verify_nonce( $nonce, self::nonce( $order, $item ) ) ) {
 			self::expired();
 		}
-		[ $decision, $chosen ] = self::sent();
-		$found                 = wc_get_order( $order );
-		$product               = $found instanceof WC_Order ? $found->get_item( $item ) : false;
-		$deck                  = false === $product ? '' : $product->get_name();
-		$reasons               = ReviewWords::reasons( ( $this->terms )()->settings() );
-		$reason                = $reasons[ $chosen ] ?? '';
-		$refusal               = $this->taken( $decision, $order, $item, $reason, $reasons );
-		if ( null === $refusal ) {
-			$this->told( $decision, $order, $item, $deck, $reason );
-		}
-		$back = $found instanceof WC_Order ? $found->get_edit_order_url() : admin_url();
-		wp_safe_redirect( add_query_arg( self::SAID, null === $refusal ? $decision : $refusal->value, $back ) . '#' . GraphicReviewBox::ID );
+		[ $decision, $key ] = self::sent();
+		$found              = wc_get_order( $order );
+		$product            = $found instanceof WC_Order ? $found->get_item( $item ) : false;
+		$deck               = false === $product ? '' : $product->get_name();
+		$settings           = ( $this->terms )()->settings();
+		// The reason as kept: the shop's own words, or the plugin's own in English, which each reader translates; a key
+		// from a form drawn before the shop changed its reasons names none (A4's audit, F4 and F9, D-2694).
+		$reason  = ReviewWords::chosen( $settings, $key );
+		$refusal = $this->taken( $decision, $order, $item, $reason, ReviewWords::kept( $settings ) );
+		$said    = null === $refusal ? $this->told( $decision, $order, $item, $deck, $reason ) : $refusal->value;
+		$back    = $found instanceof WC_Order ? $found->get_edit_order_url() : admin_url();
+		wp_safe_redirect( add_query_arg( self::SAID, $said, $back ) . '#' . GraphicReviewBox::SAID_ID );
 		exit;
 	}
 
@@ -136,7 +138,7 @@ final class GraphicReviewActions {
 		$order = isset( $_GET['order'] ) && is_string( $_GET['order'] ) ? absint( $_GET['order'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the line's own nonce is checked next, and needs its IDs.
 		$item  = isset( $_GET['item'] ) && is_string( $_GET['item'] ) ? absint( $_GET['item'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- as above.
 		$nonce = isset( $_GET['_wpnonce'] ) && is_string( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the nonce itself.
-		self::allowed();
+		self::allowed( $order );
 		if ( false === wp_verify_nonce( $nonce, self::nonce( $order, $item ) ) ) {
 			self::expired();
 		}
@@ -147,26 +149,25 @@ final class GraphicReviewActions {
 			wp_die( esc_html__( 'This print file isn\'t made yet, or is gone. Make it again from the order.', 'creative-skateboard-builder' ), '', array( 'response' => 404 ) );
 		}
 		nocache_headers();
-		header( 'Content-Type: ' . ( str_ends_with( $name, '.jpg' ) ? 'image/jpeg' : 'image/png' ) );
-		header( 'Content-Disposition: attachment; filename="order-' . $order . '-line-' . $item . substr( $name, (int) strrpos( $name, '.' ) ) . '"' );
-		header( 'X-Content-Type-Options: nosniff' );
-		header( 'Content-Length: ' . $size );
+		foreach ( PrintDownload::headers( $name, $order, $item, $size ) as $header ) {
+			header( $header );
+		}
 		// Written out as it is read, never whole in memory, as a graphic is (audit #18, D-2235).
 		$files->send( $name );
 		exit;
 	}
 
 	/**
-	 * The decision sent, and the index of the reason chosen, or -1 for none. Called once the nonce is checked.
+	 * The decision sent, and the key of the reason chosen, or empty for none. Called once the nonce is checked.
 	 *
-	 * @return array{string, int}
+	 * @return array{string, string}
 	 */
 	private static function sent(): array {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- decide() checks the line's nonce before it calls this.
 		$decision = isset( $_POST['decision'] ) && is_string( $_POST['decision'] ) ? sanitize_key( wp_unslash( $_POST['decision'] ) ) : '';
-		$chosen   = isset( $_POST['reason'] ) && is_string( $_POST['reason'] ) && '' !== $_POST['reason'] ? absint( $_POST['reason'] ) : -1;
+		$key      = isset( $_POST['reason'] ) && is_string( $_POST['reason'] ) ? sanitize_key( wp_unslash( $_POST['reason'] ) ) : '';
 		// phpcs:enable
-		return array( $decision, $chosen );
+		return array( $decision, $key );
 	}
 
 	/**
@@ -175,31 +176,33 @@ final class GraphicReviewActions {
 	 * @param string       $decision `approve`, `refuse` or `again`.
 	 * @param int          $order    The order's ID.
 	 * @param int          $item     The line's ID.
-	 * @param string       $reason   The reason chosen, for a refusal.
-	 * @param list<string> $reasons  The reasons offered.
+	 * @param string       $reason   The reason chosen, as kept, for a refusal.
+	 * @param list<string> $reasons  The reasons offered, as kept.
 	 */
 	private function taken( string $decision, int $order, int $item, string $reason, array $reasons ): ?ReviewRefusal {
 		$approval = ( $this->approval )();
 		return match ( $decision ) {
 			'approve' => $approval->approve( $order, $item, get_current_user_id() ),
-			'refuse'  => $approval->refuse( $order, $item, $reason, $reasons, get_current_user_id(), ReviewWords::byHand() ),
+			'refuse'  => $approval->refuse( $order, $item, $reason, $reasons, get_current_user_id(), ReviewWords::byHand(), ReviewWords::notRefunded() ),
 			'again'   => $approval->again( $order, $item ),
 			default   => ReviewRefusal::Missing,
 		};
 	}
 
 	/**
-	 * Note a decision taken on the order for staff, and announce it, which the shopper's email is sent on (D-2510).
+	 * Note a decision taken on the order for staff, and announce it, which the shopper's email is sent on (D-2510): what
+	 * the order screen says of it, by a code of `GraphicReviewBox::said()`.
 	 *
 	 * @param string $decision `approve`, `refuse` or `again`.
 	 * @param int    $order    The order's ID.
 	 * @param int    $item     The line's ID.
 	 * @param string $deck     The deck's name.
-	 * @param string $reason   The reason, for a refusal.
+	 * @param string $reason   The reason as kept, for a refusal.
 	 */
-	private function told( string $decision, int $order, int $item, string $deck, string $reason ): void {
+	private function told( string $decision, int $order, int $item, string $deck, string $reason ): string {
+		$reviews = ( $this->reviews )();
 		if ( 'approve' === $decision ) {
-			( $this->reviews )()->note( $order, ReviewWords::approved( $deck ), false );
+			$reviews->note( $order, ReviewWords::approved( $deck ), false );
 			/**
 			 * Fires once staff approve a shopper's own graphic for print, before its print file is made.
 			 *
@@ -210,26 +213,38 @@ final class GraphicReviewActions {
 			 */
 			do_action( 'cbuild_graphic_approved', $order, $item );
 		}
-		if ( 'refuse' === $decision ) {
-			( $this->reviews )()->note( $order, ReviewWords::refusedNote( $deck, $reason ), false );
-			/**
-			 * Fires once staff refuse a shopper's own graphic and its deck's line is refunded.
-			 *
-			 * @since 1.10.0
-			 *
-			 * @param int    $order  The order's ID.
-			 * @param int    $item   The deck's line's ID.
-			 * @param string $reason The reason the shopper is told.
-			 */
-			do_action( 'cbuild_graphic_refused', $order, $item, $reason );
+		if ( 'refuse' !== $decision ) {
+			return $decision;
 		}
+		// Refunded unless the order wasn't paid, when nothing was taken (A4's audit, F3, D-2692).
+		$line     = $reviews->lines( $order )[ $item ] ?? null;
+		$refunded = null === $line || $line['review']->refunded;
+		$reviews->note( $order, ReviewWords::refusedNote( $deck, ReviewWords::told( $reason ), $refunded ), false );
+		if ( ! $refunded ) {
+			$reviews->note( $order, ReviewWords::unpaid(), false );
+		}
+		/**
+		 * Fires once staff refuse a shopper's own graphic, its deck's line refunded where the order was paid.
+		 *
+		 * @since 1.10.0
+		 *
+		 * @param int    $order  The order's ID.
+		 * @param int    $item   The deck's line's ID.
+		 * @param string $reason The reason as kept: the shop's own words, or the plugin's own in English, which
+		 *                       `ReviewWords::told()` puts in the reader's language (D-2694).
+		 */
+		do_action( 'cbuild_graphic_refused', $order, $item, $reason );
+		return $refunded ? 'refuse' : 'refuse_unpaid';
 	}
 
 	/**
-	 * Refuse anyone but staff who may edit orders.
+	 * Refuse anyone but staff who may edit this order: WooCommerce's capability for orders, and the order's own, which a
+	 * plugin that gives staff some orders alone answers (A4's audit, F8, D-2695).
+	 *
+	 * @param int $order The order's ID.
 	 */
-	private static function allowed(): void {
-		if ( ! current_user_can( 'edit_shop_orders' ) ) {
+	private static function allowed( int $order ): void {
+		if ( ! current_user_can( 'edit_shop_orders' ) || ! current_user_can( 'edit_shop_order', $order ) ) {
 			wp_die( esc_html__( 'You are not allowed to review shoppers\' graphics.', 'creative-skateboard-builder' ), '', array( 'response' => 403 ) );
 		}
 	}

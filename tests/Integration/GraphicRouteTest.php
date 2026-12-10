@@ -25,11 +25,14 @@ use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
 use CreativeBranding\SkateboardBuilder\Words\SpaceWords;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\SrgbProfile;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\ReceivedFiles;
 use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicKit;
 use CreativeBranding\SkateboardBuilder\Tests\Support\InOneWindow;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\OwnGdEditor;
+use CreativeBranding\SkateboardBuilder\Tests\Support\OwnImagickEditor;
 use CreativeBranding\SkateboardBuilder\Tests\Support\ServesGraphics;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -115,6 +118,9 @@ final class GraphicRouteTest extends IntegrationTestCase {
 	public static function editors(): iterable {
 		yield 'GD alone' => array( 'WP_Image_Editor_GD' );
 		yield 'Imagick alone' => array( 'WP_Image_Editor_Imagick' );
+		// #294 (D-2730): an image plugin's own editor in the place of WordPress's, as on the demo.
+		yield 'a plugin\'s GD in its place' => array( OwnGdEditor::class );
+		yield 'a plugin\'s Imagick in its place' => array( OwnImagickEditor::class );
 	}
 
 	/**
@@ -181,6 +187,46 @@ final class GraphicRouteTest extends IntegrationTestCase {
 				self::assertEqualsWithDelta( $value, $read[ $channel ], 1, $editor . ': ' . implode( ', ', $read ) );
 			}
 		}
+	}
+
+	// A4's audit, Routes F6 (D-2696): a CMYK JPEG with no profile, as print shops are often sent, is turned to sRGB under
+	// Imagick by its numbers, (180, 120, 80) from cmyk(0, 33.3, 55.6, 29.4) %, and saved with three channels.
+	public function test_a_cmyk_jpeg_with_no_profile_is_saved_as_srgb_under_imagick(): void {
+		$only = static fn(): array => array( 'WP_Image_Editor_Imagick' );
+		add_filter( 'wp_image_editors', $only );
+		$taken = $this->upload( $this->copy( 'cmyk.jpg' ) );
+		remove_filter( 'wp_image_editors', $only );
+		self::assertSame( 201, $taken->get_status() );
+		$saved = self::folder() . '/' . $taken->get_data()['token'] . '.jpg';
+		$size  = getimagesize( $saved );
+		self::assertIsArray( $size );
+		self::assertSame( 3, $size['channels'] ?? null, 'sRGB, not CMYK' );
+		$image = imagecreatefromjpeg( $saved );
+		self::assertNotFalse( $image );
+		$pixel = imagecolorsforindex( $image, (int) imagecolorat( $image, 20, 15 ) );
+		$read  = array( $pixel['red'], $pixel['green'], $pixel['blue'] );
+		foreach ( array( 180, 120, 80 ) as $channel => $value ) {
+			self::assertEqualsWithDelta( $value, $read[ $channel ], 3, implode( ', ', $read ) );
+		}
+	}
+
+	// A4's audit, Routes F6 (D-2696, D-2224): a graphic with a profile, where the plugin's own sRGB profile is missing
+	// from the install, is refused: its colours can't be turned, and nothing is left of it.
+	public function test_a_graphic_with_a_profile_is_refused_where_the_shipped_srgb_profile_is_missing(): void {
+		$profile = CBUILD_PATH . SrgbProfile::FILE;
+		$aside   = $profile . '.aside';
+		self::assertTrue( rename( $profile, $aside ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- Put back in finally.
+		$only = static fn(): array => array( 'WP_Image_Editor_Imagick' );
+		add_filter( 'wp_image_editors', $only );
+		try {
+			$refused = $this->upload( $this->copy( 'p3.png' ) );
+		} finally {
+			remove_filter( 'wp_image_editors', $only );
+			rename( $aside, $profile ); // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- The test's own move, undone.
+		}
+		self::assertSame( 'cbuild_graphic_unreadable', $refused->get_data()['code'] ?? null );
+		self::assertSame( 0, self::records() );
+		self::assertSame( array( '.htaccess', 'index.php', 'web.config' ), self::files() );
 	}
 
 	public function test_a_name_sent_is_never_the_files_name(): void {
@@ -267,14 +313,16 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		self::assertSame( 0, self::records() );
 	}
 
-	// The release audit's UPD-6 (D-2277): a site with no image editor for the type is the site's fault, not the file's, so
-	// it is refused as the shop being unable to take graphics now (503), not as an image to save again.
+	// The release audit's UPD-6 (D-2277): a site with no image editor for the type is the site's fault, not the file's.
+	// From 1.10.0 (#294, D-2731) it is said as the shop unable to take the graphic at all, with no Retry-After, since
+	// trying again later would be refused the same.
 	public function test_a_site_with_no_image_editor_leaves_no_file_and_no_record_and_says_it_is_the_shops(): void {
 		add_filter( 'wp_image_editors', '__return_empty_array' );
 		$refused = $this->upload( $this->copy( 'plain.png' ) );
 		self::assertSame( 503, $refused->get_status() );
-		self::assertSame( 'cbuild_graphic_unavailable', $refused->get_data()['code'] ?? null );
-		self::assertSame( 'This shop can\'t take graphics right now. Try again later.', $refused->get_data()['message'] ?? null );
+		self::assertSame( 'cbuild_graphic_no_editor', $refused->get_data()['code'] ?? null );
+		self::assertSame( 'This shop can\'t save uploaded images, so it can\'t take your own graphic. Choose another deck, or contact the shop.', $refused->get_data()['message'] ?? null );
+		self::assertArrayNotHasKey( 'Retry-After', $refused->get_headers() );
 		self::assertSame( 0, self::records() );
 		self::assertSame( array( '.htaccess', 'index.php', 'web.config' ), self::files() );
 	}

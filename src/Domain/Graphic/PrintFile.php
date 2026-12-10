@@ -9,9 +9,13 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Domain\Graphic;
 
+use function preg_match;
+
 /**
- * A graphic's print file sits beside it in the private folder, named by its token and its type (D-2207), so that the
- * graphic's removal, on the shop's schedule or an erasure request, removes it too.
+ * A graphic's print file sits beside it in the private folder, named by its token, the order line it was made for and
+ * its type (D-2207): a graphic several lines hold is placed on each line's own deck, so each line has a file of its own
+ * (A4's audit, F1, D-2685). Its name gives its graphic's token, so the graphic's removal, on the shop's schedule or an
+ * erasure request, removes it too, and the day's sweep deletes one whose record is gone.
  *
  * @since 1.10.0
  */
@@ -28,15 +32,35 @@ final class PrintFile {
 	);
 
 	/**
-	 * A graphic's print file's name, in a type: PNG for any other.
+	 * What follows a graphic's token in a print file's name, as a pattern: the line's ID and an ending of `ENDINGS`.
+	 * `GraphicKeys::PRINTED` is the same, for the network's must-use file (D-2685).
+	 *
+	 * @since 1.10.0
+	 */
+	public const string PRINTED = '\.print\.[1-9][0-9]{0,19}\.(?:png|jpg)';
+
+	/**
+	 * A line's print file's name, in a type: PNG for any other.
 	 *
 	 * @since 1.10.0
 	 *
 	 * @param string $token The graphic's token.
 	 * @param string $type  The type, as the setting has it.
+	 * @param int    $item  The order line's ID.
 	 */
-	public static function name( string $token, string $type ): string {
-		return $token . '.print.' . ( self::ENDINGS[ $type ] ?? self::ENDINGS['png'] );
+	public static function name( string $token, string $type, int $item ): string {
+		return $token . '.print.' . $item . '.' . ( self::ENDINGS[ $type ] ?? self::ENDINGS['png'] );
+	}
+
+	/**
+	 * The graphic's token a print file is named by, or null where the name is no print file's.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param string $name The file's name.
+	 */
+	public static function of( string $name ): ?string {
+		return 1 === preg_match( '/\A(' . GraphicToken::ROUTE . ')' . self::PRINTED . '\z/', $name, $found ) ? $found[1] : null;
 	}
 
 	/**
@@ -64,14 +88,15 @@ final class PrintFile {
 	}
 
 	/**
-	 * Each name a graphic's print file may have.
+	 * Each name a line's print file may have.
 	 *
 	 * @since 1.10.0
 	 *
 	 * @param string $token The graphic's token.
+	 * @param int    $item  The order line's ID.
 	 * @return list<string>
 	 */
-	public static function names( string $token ): array {
-		return array_map( static fn( string $type ): string => self::name( $token, $type ), array_keys( self::ENDINGS ) );
+	public static function names( string $token, int $item ): array {
+		return array_map( static fn( string $type ): string => self::name( $token, $type, $item ), array_keys( self::ENDINGS ) );
 	}
 }

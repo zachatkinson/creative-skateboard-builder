@@ -98,6 +98,9 @@ check "a timeout is tried again, up to the third try" '[ "$code" = 0 ] && [ "$ru
 run pull true '1 Error response from daemon: failed to resolve reference "docker.io/library/mariadb:lts": failed to authorize: failed to fetch oauth token: Post "https://auth.docker.io/token": net/http: TLS handshake timeout' '0 Done!'
 check "an image pull that times out at Docker Hub is tried again (D-1479)" '[ "$code" = 0 ] && [ "$runs" = 2 ]'
 
+run socket true '1 Error [ERR_SOCKET_CLOSED_BEFORE_CONNECTION]: Socket closed before the connection was established' '0 Done!'
+check "a socket closed before its download connected is tried again (run 48376585627's integration shard 2)" '[ "$code" = 0 ] && [ "$runs" = 2 ]'
+
 run thrice true '1 HTTPError: Response code 503 (Service Unavailable)' '1 HTTPError: Response code 502 (Bad Gateway)' '1 RequestError' '0 Done!'
 check "three download failures fail, with no fourth try" '[ "$code" != 0 ] && [ "$runs" = 3 ]'
 

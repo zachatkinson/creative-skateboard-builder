@@ -75,12 +75,17 @@ final class PrintFiles {
 		if ( ! SpaceMargin::of( $this->graphics->settings() )->fits( $this->space->free(), PrintFile::most( $layout ) ) ) {
 			return PrintOutcome::NoSpace;
 		}
-		$name = PrintFile::name( $token, $type );
+		// The line's own file: a graphic several lines hold is placed on each one's deck (A4's audit, F1, D-2685).
+		$name = PrintFile::name( $token, $type, $item );
 		$to   = $this->files->path( $name );
 		if ( null === $to || ! $this->images->make( $from, $layout, $to, $type ) ) {
 			return PrintOutcome::Failed;
 		}
 		$this->reviews->printed( $order, $item, $name );
+		// Made again in another type, the line's file in the type before goes, so the line keeps one (A-6).
+		foreach ( array_diff( PrintFile::names( $token, $item ), array( $name ) ) as $before ) {
+			$this->files->delete( $before );
+		}
 		return PrintOutcome::Made;
 	}
 
