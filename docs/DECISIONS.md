@@ -1508,6 +1508,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2784 · AR's shift test waits for the model to be made before it looks for See it at real size · 2026-12-09](#d-2784--ars-shift-test-waits-for-the-model-to-be-made-before-it-looks-for-see-it-at-real-size--2026-12-09)
 - [D-2790 · A failed browser test attaches the page it was last served: status, title and the body's first 2 KB · 2026-12-09](#d-2790--a-failed-browser-test-attaches-the-page-it-was-last-served-status-title-and-the-bodys-first-2-kb--2026-12-09)
 - [D-2791 · The focus ring comes whole, with no theme's transition moving its two tones under 3:1 as focus comes · 2026-12-09](#d-2791--the-focus-ring-comes-whole-with-no-themes-transition-moving-its-two-tones-under-31-as-focus-comes--2026-12-09)
+- [D-2792 · Each visual moment waits for its answer and for the builder to draw it before its picture · 2026-12-09](#d-2792--each-visual-moment-waits-for-its-answer-and-for-the-builder-to-draw-it-before-its-picture--2026-12-09)
 
 ## The decisions
 
@@ -22752,3 +22753,20 @@ Each property was shown to fail with its decoder broken (a check taken out or lo
 **Tests.** Red with `CBUILD_CPU_SLOW=16`, chromium-desktop, three runs: 3 of 3 "expect(locator).toBeVisible() failed / element(s) not found". Green with the same slowing on chromium-desktop and chromium-phone, three each: 6 passed. Break, the wait taken out: 3 of 4 the same failure (ar.spec.ts:774). The whole of `ar.spec.ts` at eight times slower on both projects: 46 passed, 12 skipped, so no other AR test leans on time. WebKit can't slow its CPU. Covers the shift test; it does not say what failed in #310's own run, whose text was not kept, though its 6.0 s fits this failure.
 
 **Status:** Accepted. #310 closes with it.
+
+### D-2792 · Each visual moment waits for its answer and for the builder to draw it before its picture · 2026-12-09
+
+**Context.** The trucks moment's baseline written in 0df186d6 (D-2781) was a picture taken before the pick's answer: the trucks ticked, the board without them, the deck in its plain grey and the total $75.00, where the end state is $125.00. "The end state of each moment" (`visual.spec.ts`) waited for `aria-busy` false and no running animation, and the pick's moments for the first state route response (D-542). Busy is false between the press and the request, and an answer's arrival is not its drawing: a probe at 1280 by 900 read "Step 1 of 7" with focus on Next at the moment the old wait passed, and "Step 2 of 7" with focus on the heading once `cbuild:rendered` came.
+
+**Decision.**
+
+- **Each moment that asks the server waits for it:** the state route's answer (`stateAnswered()`, D-2611) and then the `cbuild:rendered` the builder sends once it has drawn one, before the busy and animation checks. The deck, step, trucks, wheels, swapped, grip and No risers moments do; the turn and the cart ask the state route nothing.
+- **`tools/visual.sh` passes D-2611's knobs into Playwright's container,** `CBUILD_STATE_DELAY` and `CBUILD_CPU_SLOW`, so a shot can be shown taken before its answer.
+- **The trucks baseline is made again** from the fixed test: the trucks on the board, the deck in its own colours, the total $125.00.
+- **Other tests that wait on `aria-busy` after a press** were read: each reads what the answer brings through an expect that waits for it (the step's heading, the width's fold mark, the answer's response, a poll), so none was changed. The visual specs' other shots follow a page load, not a press.
+
+**Tests.** Red with `CBUILD_STATE_DELAY=1000`, the old waits: step, trucks and removed fail; the step shot is the deck step with Next renamed. Green without the delay: all nine moments match their baselines. With it, every moment but step does (below). Break, the answer wait taken out of `drawn()` with the same delay: all seven moments that ask fail.
+
+**Left open.** With each answer held a second, the step moment's picture differs from its baseline by 126 pixels: the total sits one pixel lower once Next's late answer is drawn than once a prompt one is. Quiet, it matches. A late answer leaves the bar's end state a pixel apart, which no shift test reads; it is recorded here for the next pass on the bar, and the baseline is not changed.
+
+**Status:** Accepted; the bar's one pixel after a late Next is open.
