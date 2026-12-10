@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # The no-conflict landing's tools, held to what they promise (D-462 to D-464), in a throwaway repository:
 # - two branches that each add decisions and index lines merge with no conflict, in number order, and two that add the
-#   same number, or change an old line differently, still conflict;
+#   same number, side by side or apart, or change an old line differently, still conflict, the driver saying why;
 # - two branches that each add translations merge with no conflict, and one entry changed differently on both fails;
 # - two lane commits that each changed the .po cherry-pick with no conflict, and tools/land-i18n.sh commits the POT,
 #   .mo, .l10n.php and JSON made again from them, alone, in its i18n: commit, which gate 30 accepts (D-922);
 # - the changelog's fragments are checked, and assembled into [Unreleased] or a release with its compare link;
 # - tools/handback.sh runs every step on a lane's diff, red when one is, and runs or names each command CI's static, js
-#   and mutation jobs run (W0-2, D-1832), and focused.sh's landing mode runs it against origin/main (W0-3, D-1836).
+#   and mutation jobs run (W0-2, D-1832), and focused.sh's landing mode runs it against origin/main (W0-3, D-1836);
+#   among its steps, a decision on the wave base lost at HEAD fails it (#314, D-2787).
 set -euo pipefail
 # A hook's git variables would point this at the checkout that runs it, not at its throwaway repository (D-1048).
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
@@ -93,8 +94,19 @@ git switch -q three
 check "one entry translated differently on both sides still conflicts" "! git merge -q --no-edit four >/dev/null 2>&1"
 git merge --abort
 git switch -q one
-check "two lanes adding the same number still conflict" "! git merge -q --no-edit three >/dev/null 2>&1"
+check "two lanes adding the same number still conflict" "! git merge -q --no-edit three > '$work/merge-three.out' 2>&1"
+check "and the driver says why: two different entries share the number (#314)" "grep -q 'D-470 is two different entries' '$work/merge-three.out'"
 git merge --abort
+# Two lanes give one number to two entries in different places, which git's own merge joins with no conflict, as it
+# did on the A4 lane (#314, D-2788): the driver leaves a conflict, and says why.
+git switch -q main
+git switch -qc seven
+awk '/^### D-1 / { print "### D-470 · Seven"; print ""; print "From seven."; print "" } { print }' docs/DECISIONS.md > d.tmp && mv d.tmp docs/DECISIONS.md
+git commit -qam seven
+git switch -q one
+check "two entries sharing a number in different places conflict" "! git merge -q --no-edit seven > '$work/merge-seven.out' 2>&1"
+check "and the driver names the number and both entries" "grep -q 'D-470 is two different entries' '$work/merge-seven.out' && grep -q 'D-470 · Lane one' '$work/merge-seven.out' && grep -q 'D-470 · Seven' '$work/merge-seven.out'"
+git merge --abort 2>/dev/null || git reset -q --hard
 
 # Two lanes add entries in the middle, above an entry both already have: each side's blank line can come at its end, and
 # the entry after the settled ones must still have a blank line before it (lane 1's run on into D-490, M14).
@@ -305,7 +317,7 @@ git init -q -b main "$hb"
 	git config commit.gpgsign false
 	mkdir -p tools src/Domain assets/src docs tests/Unit languages
 	printf 'msgid ""\n' > languages/plugin.pot
-	cp "$root/tools/handback.sh" "$root/tools/ports.sh" tools/
+	cp "$root/tools/handback.sh" "$root/tools/ports.sh" "$root/tools/decisions-kept.sh" "$root/tools/gate-decisions.php" tools/
 	printf '/tmp/\n' > .gitignore
 	printf '<?php\n' > src/Domain/Fit.php
 	printf '<?php\n' > src/Cart.php
@@ -363,6 +375,20 @@ CBUILD_STUB_LEAVE=1 handback main > "$work/hb-left.out" 2>&1 && hb_code=0 || hb_
 check "a step that leaves an untracked file under tests/ fails the handback, which names the file" "[ '$hb_code' = 1 ] && grep -qE '^  FAILED +nothing left in tests/ +tests/Support/left/inline.php' '$work/hb-left.out'"
 rm -rf "$hb/tests/Support/left"
 check "with nothing left behind, the block says so" "grep -qE '^  ok +nothing left in tests/' '$work/hb-docs.out'"
+# No decision lost (#314, D-2787): the handback holds every decision on its wave base to HEAD, so a lane that settles a
+# merge by dropping one is red before it reports.
+check "it checks every decision on the wave base is still here" "grep -qE '^  ok +bash tools/decisions-kept.sh' '$work/hb-docs.out'"
+(
+	cd "$hb"
+	git switch -q main
+	printf '### D-1 · The lead%ss\n' "'" > docs/DECISIONS.md
+	git add -A && git commit -qm "The lead's decision"
+	git switch -q lane
+	git merge -q -s ours --no-edit main
+)
+: > "$hb_log"
+handback main > "$work/hb-lost.out" 2>&1 && hb_code=0 || hb_code=$?
+check "a lane that lost a decision on the wave base fails the handback, which names it" "[ '$hb_code' = 1 ] && grep -qE '^  FAILED +bash tools/decisions-kept.sh ' '$work/hb-lost.out' && grep -q 'D-1, \"D-1 · The lead' '$work/hb-lost.out'"
 : > "$hb_log"
 check "with no base, it stops with its usage" "! handback > /dev/null 2>&1 && [ ! -s '$hb_log' ]"
 

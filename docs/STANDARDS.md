@@ -247,7 +247,7 @@ tools/                    gates.sh, integration/ (PHPUnit 9.6), build, release, 
   1. for a big lane, before it lands: `php tools/unit-map.php --out tmp/unit-map.txt` on the landing tree, then the `auditor` agent's lane audit on that lane's diff alone with the map, which names what already does each new unit's job (D-2778). The lane fixes its findings in the lane, and lands after;
   2. the lanes' commits, cherry-picked or merged;
   3. `bash tools/land-i18n.sh`, the translations made again once (D-922);
-  4. `bash tools/lane.sh <n> bash tools/focused.sh --landing`, the handback on the landing tree (D-1836);
+  4. `bash tools/lane.sh <n> bash tools/focused.sh --landing`, the handback on the landing tree (D-1836), which also holds every decision on the base to the landing tree, title and number (`tools/decisions-kept.sh`, D-2787);
   5. the push;
   6. `bash tools/land-done.sh <milestone branch> <worktree>...`, which fetches the branch, refuses while the landing isn't pushed, and removes each lane's worktree, branch and sites whose commits are all on it, naming and keeping any that aren't.
 

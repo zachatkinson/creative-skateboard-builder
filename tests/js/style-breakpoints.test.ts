@@ -2,8 +2,8 @@
  * The builder's stylesheet asks for widths only at its named breakpoints (D-1298), so two rules meant for either side
  * of one width never leave a sliver between them, as a max-width of 63.99rem beside a min-width of 64rem did.
  */
-import { spawnSync } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
+import { builderCss } from './support/builder-css';
 
 /** The breakpoints' queries, as the mixin writes them. */
 const NAMED = [
@@ -22,20 +22,12 @@ const NAMED = [
 ];
 
 describe( "the stylesheet's breakpoints", () => {
+	const stylesheet = builderCss();
+
 	it( 'asks for a width or a height only at a named breakpoint', () => {
-		const run = spawnSync(
-			'npx',
-			[
-				'--no-install',
-				'sass',
-				'--no-source-map',
-				'assets/src/builder/style.scss',
-			],
-			{ encoding: 'utf8' }
-		);
-		expect( run.stderr ).toBe( '' );
+		expect( stylesheet.warnings ).toEqual( [] );
 		const asked = [
-			...run.stdout.matchAll(
+			...stylesheet.css.matchAll(
 				/@(?:container|media)[^{]*?\d(?:rem|px)[^{]*/g
 			),
 		].map( ( found ) =>
