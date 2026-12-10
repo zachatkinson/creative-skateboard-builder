@@ -345,20 +345,34 @@ describe( 'a chunk that fails to load', () => {
 // #295 (D-2736): the picked deck's link to its upload moves focus to the file field, under the list, which the browser
 // brings into view clear of the bar; without a field it is left to the browser, which follows the link.
 describe( 'the way to the upload', () => {
-	it( 'focuses the file field and keeps the link from the address', () => {
+	// The lane audit (D-2743): the section is found from the link's own address, as the template writes it, and its
+	// file field focused, not an ID the script keeps of its own.
+	it( "focuses the file field in the section the link's address names and keeps the link from the address", () => {
 		document.body.innerHTML =
-			'<a href="#cbuild-graphic">Upload your graphic</a><section id="cbuild-graphic"><input type="file" id="cbuild-graphic-file"></section>';
+			'<a href="#elsewhere">Upload your graphic</a><section id="elsewhere"><input type="text"><input type="file" name="art"></section>';
+		setElement( document.body.querySelector< HTMLElement >( 'a' ) );
 		const event = new MouseEvent( 'click', { cancelable: true } );
 		graphicActions.graphicOpen( event );
-		expect( document.body.ownerDocument.activeElement?.id ).toBe(
-			'cbuild-graphic-file'
-		);
+		expect(
+			document.body.ownerDocument.activeElement?.getAttribute( 'name' )
+		).toBe( 'art' );
 		expect( event.defaultPrevented ).toBe( true );
 	} );
 
-	it( 'leaves the link to the browser where there is no file field', () => {
-		document.body.innerHTML =
-			'<a href="#cbuild-graphic">Upload your graphic</a>';
+	it( 'leaves the link to the browser where its address names no file field', () => {
+		for ( const html of [
+			'<a href="#cbuild-graphic">Upload your graphic</a>',
+			'<a href="#cbuild-graphic">Upload your graphic</a><section id="cbuild-graphic"></section>',
+			'<a>Upload your graphic</a><input type="file">',
+			'<a href="#">Upload your graphic</a><input type="file">',
+		] ) {
+			document.body.innerHTML = html;
+			setElement( document.body.querySelector< HTMLElement >( 'a' ) );
+			const event = new MouseEvent( 'click', { cancelable: true } );
+			graphicActions.graphicOpen( event );
+			expect( event.defaultPrevented ).toBe( false );
+		}
+		setElement( null );
 		const event = new MouseEvent( 'click', { cancelable: true } );
 		graphicActions.graphicOpen( event );
 		expect( event.defaultPrevented ).toBe( false );

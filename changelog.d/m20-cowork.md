@@ -15,7 +15,7 @@
 - The help for a deck's Takes your own graphic says the box is for a blank deck, whose picture the shopper's graphic takes the place of (#303).
 - Without the script, at every width where the builder's bar sticks under the step, a desktop's too, a control reached by Tab is brought up clear of the bar, as on a phone: the editor's file field and Upload among them (#298, WCAG 2.4.11).
 - The editor of a shopper's own graphic, about 8 KB, is drawn into the builder's page only for a kit whose Your own graphic switch is on (#304).
-- Once a deck that takes a shopper's graphic is picked, its card links to the upload under the list, "Upload your graphic", which moves focus to the file field, and the status says where the upload is (#295, D-2736).
+- Once a deck that takes a shopper's graphic is picked, its card links to the upload under the list, "Upload your graphic", which moves focus to the file field, and the status says where the upload is as the deck is picked; neither once a graphic is on the deck (#295, D-2736, D-2743).
 - Remove graphic deletes the shopper's upload where no build they saved, line of their cart or order holds it, in place of keeping it for 7 days (#300, D-2737).
 - Saving a build with a shopper's own graphic says until when the shop keeps the graphic, My builds gives the same day beside the build, and says the graphic is gone once it is, in place of "With your own graphic" (#299, D-2738).
 - A visitor who uploads a graphic and then signs in, to save the build or at checkout, keeps the graphic and where it was placed: their graphics come into the account (#296, D-2739, amending D-2108).

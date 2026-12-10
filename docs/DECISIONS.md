@@ -1547,6 +1547,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2740 · Remove graphic reads the shopper's cart from the session where the request has none (the lane audit's blocker) · 2026-12-09](#d-2740--remove-graphic-reads-the-shoppers-cart-from-the-session-where-the-request-has-none-the-lane-audits-blocker--2026-12-09)
 - [D-2741 · The sign-in is a service over two ports, and a graphic's owner columns have one rule (the lane audit's should-fixes 2 and 3) · 2026-12-09](#d-2741--the-sign-in-is-a-service-over-two-ports-and-a-graphics-owner-columns-have-one-rule-the-lane-audits-should-fixes-2-and-3--2026-12-09)
 - [D-2742 · The site is full by one rule (the lane audit's should-fix 4) · 2026-12-09](#d-2742--the-site-is-full-by-one-rule-the-lane-audits-should-fix-4--2026-12-09)
+- [D-2743 · The way to the upload is said once and only before a graphic is on the deck (the lane audit's minor 6 and the script's ID) · 2026-12-09](#d-2743--the-way-to-the-upload-is-said-once-and-only-before-a-graphic-is-on-the-deck-the-lane-audits-minor-6-and-the-scripts-id--2026-12-09)
 
 ## The decisions
 
@@ -23184,5 +23185,19 @@ In #294's lane audit, finding 6: the builder never asked whether any type is sav
 **Decision.** `UploadLimits::siteFull()` asks `SiteCount`: full where its state is `Full`. The count's thresholds are SiteCount's alone.
 
 **Tests.** `UploadLimitsTest::test_the_upload_and_the_settings_count_say_full_by_one_rule`, at the limit less one, at it and past it. A refactor: it passed before the change too. Break: SiteCount's rule moved to `held > limit`, red at UploadLimitsTest.php:141 (the upload's refusal follows it) and :150 (the existing site test), so the two can no longer drift apart.
+
+**Status:** Accepted.
+
+### D-2743 · The way to the upload is said once and only before a graphic is on the deck (the lane audit's minor 6 and the script's ID) · 2026-12-09
+
+**Context.** The lane audit found that `UploadLink` (D-2736) kept the card's "Upload your graphic" and the status's "This deck takes your own graphic: upload it under the list of decks." once the shopper's graphic was on the deck, where the upload is done, and said the status's line on every render of the deck step, Show more and a width among them, so the live region repeated it. It also found `graphicOpen` finding the file field by an ID of its own, `cbuild-graphic-file`, beside the template's `#cbuild-graphic`.
+
+**Decision.**
+
+- Neither the link nor the status's line where the editor's `art.shown` is true.
+- The status's line only where the deck in the link's picks differs from the deck in `_was`, the picks before the change. A build with no picks sends no `_was` before its first, so a link with none counts as the deck's pick: a page opened at a link says it once, which a live region's first text does not announce.
+- `graphicOpen` finds the section the link's own `href` names, as `step.php` writes it, and focuses its `input[type=file]`, as `graphicRemove` finds it from the form. The ID lives in the template alone.
+
+**Tests.** `UploadLinkTest::test_the_upload_is_pointed_at_only_before_a_graphic_is_on_the_deck` (red at UploadLinkTest.php:68) and `test_the_status_says_where_the_upload_is_only_on_the_decks_pick` (red at :82). Breaks: the art check removed, red at :68; the pick check removed, red at :82. Vitest's "focuses the file field in the section the link's address names" (red at graphic-actions.test.ts:358 with the ID; break: the section's ID written in the script again, red at :358).
 
 **Status:** Accepted.

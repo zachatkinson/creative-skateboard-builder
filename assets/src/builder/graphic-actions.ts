@@ -131,12 +131,19 @@ export const graphicActions = {
 	} ),
 	/**
 	 * The picked deck's link to its upload, under the list: focus goes to the file field, which the browser brings into
-	 * view clear of the bar (#295, D-2736). Without a field the browser follows the link.
+	 * view clear of the bar (#295, D-2736): the one in the section the link's address names. Without one the browser
+	 * follows the link.
 	 *
 	 * @param event The link's click.
 	 */
 	graphicOpen: withSyncEvent( ( event: MouseEvent ): void => {
-		const field = document.getElementById( 'cbuild-graphic-file' );
+		// The section the link's own address names, as the template writes it, not an ID kept here too (D-2743).
+		const field =
+			document
+				.getElementById(
+					on()?.getAttribute( 'href' )?.slice( 1 ) ?? ''
+				)
+				?.querySelector< HTMLElement >( 'input[type=file]' ) ?? null;
 		if ( null !== field ) {
 			event.preventDefault();
 			field.focus();

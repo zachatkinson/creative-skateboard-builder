@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\UploadLink;
+use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Words\UploadWords;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -45,14 +46,48 @@ final class UploadLinkTest extends TestCase {
 		self::assertArrayNotHasKey( 'hasSwaps', $step['options'][2] );
 		self::assertSame( 'Deck', $step['title'], 'the rest of the step kept' );
 		self::assertSame( 'Upload your graphic', UploadWords::link() );
-		self::assertSame( 'The build so far: Deck: Blank. This deck takes your own graphic: upload it under the list of decks.', UploadLink::said( 'The build so far: Deck: Blank.', array( 'shown' => true, 'closed' => false ) ) );
+		self::assertSame( 'The build so far: Deck: Blank. This deck takes your own graphic: upload it under the list of decks.', UploadLink::said( 'The build so far: Deck: Blank.', array( 'shown' => true, 'closed' => false ), self::picked() ) );
 	}
 
 	public function test_nothing_is_offered_where_the_editor_is_not_shown_or_takes_no_upload(): void {
 		foreach ( array( array( 'shown' => false, 'closed' => false ), array( 'shown' => true, 'closed' => true ), array() ) as $editor ) {
 			self::assertSame( array( '', '', '' ), array_column( (array) UploadLink::onto( self::step(), $editor )['options'], 'upload' ) );
-			self::assertSame( 'The build so far: Deck: Blank.', UploadLink::said( 'The build so far: Deck: Blank.', $editor ) );
+			self::assertSame( 'The build so far: Deck: Blank.', UploadLink::said( 'The build so far: Deck: Blank.', $editor, self::picked() ) );
 		}
 		self::assertSame( array( 'title' => 'Trucks' ), UploadLink::onto( array( 'title' => 'Trucks' ), array( 'shown' => true, 'closed' => false ) ), 'a step with no cards' );
+	}
+
+	// The lane audit's minor 6 (D-2743): once the shopper's graphic is on the deck, neither the link nor the status
+	// points at the upload; and the status says it on the answer to the deck's pick alone, not on every render after.
+	public function test_the_upload_is_pointed_at_only_before_a_graphic_is_on_the_deck(): void {
+		$placed = array(
+			'shown'  => true,
+			'closed' => false,
+			'art'    => array( 'shown' => true ),
+		);
+		self::assertSame( array( '', '', '' ), array_column( (array) UploadLink::onto( self::step(), $placed )['options'], 'upload' ) );
+		self::assertArrayNotHasKey( 'hasSwaps', UploadLink::onto( self::step(), $placed )['options'][1] );
+		self::assertSame( 'Built.', UploadLink::said( 'Built.', $placed, self::picked() ) );
+		$open = array(
+			'shown'  => true,
+			'closed' => false,
+			'art'    => array( 'shown' => false ),
+		);
+		self::assertSame( 'Upload your graphic', UploadLink::onto( self::step(), $open )['options'][1]['upload'] ?? null );
+		self::assertStringEndsWith( 'under the list of decks.', UploadLink::said( 'Built.', $open, self::picked() ) );
+	}
+
+	public function test_the_status_says_where_the_upload_is_only_on_the_decks_pick(): void {
+		$open = array( 'shown' => true, 'closed' => false );
+		self::assertSame( 'Built.', UploadLink::said( 'Built.', $open, new BuildLink( array( 'deck' => 2, 'trucks' => 5 ), array( 'deck' => 2 ) ) ), 'another part picked' );
+		self::assertSame( 'Built.', UploadLink::said( 'Built.', $open, new BuildLink( array( 'deck' => 2 ), array( 'deck' => 2 ) ) ), 'the step sent again, the deck kept' );
+		self::assertStringEndsWith( 'under the list of decks.', UploadLink::said( 'Built.', $open, new BuildLink( array( 'deck' => 2 ) ) ), 'the first deck picked, from a build with no picks, which sends none before it' );
+	}
+
+	/**
+	 * A link whose deck was just picked: deck 2 after deck 1.
+	 */
+	private static function picked(): BuildLink {
+		return new BuildLink( array( 'deck' => 2 ), array( 'deck' => 1 ) );
 	}
 }
