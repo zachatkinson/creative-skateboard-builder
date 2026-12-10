@@ -35,8 +35,9 @@ final class SavedArtTokens {
 	 * @return list<string>
 	 */
 	public static function of( SavedBuildStore $saved, ?GraphicOwner $owner ): array {
-		$user = null === $owner ? 0 : $owner->userId();
-		if ( $user <= 0 ) {
+		// No one, or a visitor, who has no saved builds (D-2745).
+		$user = $owner?->userId();
+		if ( null === $user || $user <= 0 ) {
 			return array();
 		}
 		$tokens = array();
