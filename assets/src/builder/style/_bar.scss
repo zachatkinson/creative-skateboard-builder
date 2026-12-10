@@ -63,34 +63,6 @@
 	margin-inline-start: auto;
 }
 
-/*
- * Where no locale's Back and Next can sit beside the total's 7.5rem anyway, they take their own row from the first
- * paint, by the bar's own width and not by their words (D-2811): at 320 px in French on CI, the first frame came
- * before the theme's font had painted any text, Next measured 46 px and shrank beside the total, and as the words
- * came it grew to its 170 px and the row broke, a layout shift of 0.0157 (runs 48468877396, 48477092194). At this
- * width the end state was the row of its own already (D-510), so only the first frame changes.
- */
-:where(.cbuild-bar) {
-	container: cbuild-bar / inline-size;
-}
-
-@include cbuild-at(bar-narrow) {
-	:where(.cbuild-bar__actions) {
-		flex-basis: 100%;
-	}
-}
-
-/* Each line of the total keeps its line's height from the first paint, before its words are drawn, so the bar does
-   not grow as they come (D-2811: 44 px to 82 px on CI). A line that wraps is taller still. */
-:where(
-	.cbuild-bar__label,
-	.cbuild-bar__amount > :first-child,
-	.cbuild-bar__estimate,
-	.cbuild-bar__more
-) {
-	min-block-size: 1lh;
-}
-
 :where(.cbuild-bar__total) {
 	min-block-size: var(--cbuild-target);
 	cursor: pointer;

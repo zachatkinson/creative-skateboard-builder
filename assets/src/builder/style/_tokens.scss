@@ -134,8 +134,7 @@ $button-inline: 0.625rem;
 $board-places: ".cbuild-board, .cbuild-picture__empty, .cbuild-picture--hero .cbuild-picture__items";
 
 // The builder's named breakpoints (D-1298), the one place their widths are written. Each is the builder's own width
-// (its container, cbuild), the bar's own (its container, cbuild-bar, D-2811), or, ending in "-screen", the screen's,
-// where the rule is about the page, not the builder.
+// (its container, cbuild) or, ending in "-screen", the screen's, where the rule is about the page, not the builder.
 // The desktop's two columns start at 64rem and a phone's single column ends at 48rem. A cramped screen, narrower than
 // 320 px or lower than 20rem, as 400 % zoom makes a laptop's 1280 by 720 (320 by 180), has no room for what sticks.
 $-breakpoints: (
@@ -145,7 +144,6 @@ $-breakpoints: (
 	phone: container "(width < 48rem)",
 	compact: container "(width <= 30rem)",
 	small: container "(width < 26rem)",
-	bar-narrow: bar "(width <= 16.25rem)",
 	short-screen: media "(orientation: landscape) and (max-height: 30rem)",
 	tall-screen: media "not ((orientation: landscape) and (max-height: 30rem))",
 	stacked-screen: media "(320px <= width < 64rem) and (height >= 20rem)",
@@ -162,10 +160,6 @@ $-breakpoints: (
 	}
 	@if list.nth($query, 1) == container {
 		@container cbuild #{list.nth($query, 2)} {
-			@content;
-		}
-	} @else if list.nth($query, 1) == bar {
-		@container cbuild-bar #{list.nth($query, 2)} {
 			@content;
 		}
 	} @else {
