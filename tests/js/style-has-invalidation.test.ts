@@ -6,9 +6,9 @@
  * pick, three times, the whole list of cards, whichever rule it came from. A compound that names its elements
  * restyles those alone.
  */
-import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { builderCss } from './support/builder-css';
 
 /**
  * Each rule's selectors in a stylesheet, its list split at the commas outside brackets.
@@ -137,25 +137,10 @@ function bare( selector: string ): string[] {
 	];
 }
 
-/**
- * The builder's stylesheet, compiled.
- */
-function builder(): string {
-	const run = spawnSync(
-		'npx',
-		[
-			'--no-install',
-			'sass',
-			'--no-source-map',
-			'assets/src/builder/style.scss',
-		],
-		{ encoding: 'utf8' }
-	);
-	expect( run.stderr ).toBe( '' );
-	return run.stdout;
-}
-
 describe( 'a :has() before a combinator', () => {
+	// The builder's stylesheet, compiled once a run, outside every case's clock (#312, D-2795).
+	const compiled = builderCss();
+
 	it( 'is read as this test reads it', () => {
 		expect( bare( '.a:has(> .b) > *' ) ).toEqual( [ '*' ] );
 		expect( bare( '.a:has(.b) > :first-child' ) ).toEqual( [
@@ -172,7 +157,13 @@ describe( 'a :has() before a combinator', () => {
 	} );
 
 	it.each( [
-		[ 'the builder', builder ],
+		[
+			'the builder',
+			(): string => {
+				expect( compiled.warnings ).toEqual( [] );
+				return compiled.css;
+			},
+		],
 		// Every stylesheet printed inline on a shopper's page: the carts', the kit's, the start's, the orders'.
 		...readdirSync( 'assets/src/inline' )
 			.filter(

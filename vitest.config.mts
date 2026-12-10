@@ -33,6 +33,8 @@ export default defineConfig( {
 	test: {
 		include: [ 'tests/js/**/*.test.ts' ],
 		environment: 'jsdom',
+		// The builder's stylesheet compiled once a run, outside every test's clock, for the tests that read it (D-2795).
+		globalSetup: [ './tests/js/support/builder-css-setup.ts' ],
 		// Files and tests in a new order each run, so a test that leans on another's leftovers fails at once
 		// (#220, D-1204). Vitest prints the order's seed at the top of the run ("Running tests with seed"), and
 		// `npm run test:js -- --sequence.seed=<seed>` runs that order again. StrykerJS keeps the written order, so
