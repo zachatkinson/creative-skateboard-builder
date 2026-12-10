@@ -26,6 +26,7 @@ import { addedToCart } from './support/cart';
 import * as runnerSpeed from './support/runner-speed';
 import { uncovered } from './support/covers';
 import { stateAnswered } from './support/state';
+import { SWAP } from './support/swap';
 import { wp } from './support/cli';
 import { login, signedIn } from './support/login';
 
@@ -6906,13 +6907,13 @@ test.describe( 'Motion', () => {
 			if ( edit ) {
 				await expect(
 					builder.locator(
-						'.cbuild-card__swaps:not([hidden]) .cbuild-swap'
+						`.cbuild-card__swaps:not([hidden]) ${ SWAP }`
 					),
 					'both swaps shown'
 				).toHaveCount( 2 );
 				// Each in its own row, the second under the first, not over it.
 				const [ down, up ] = await builder
-					.locator( '.cbuild-card__swaps:not([hidden]) .cbuild-swap' )
+					.locator( `.cbuild-card__swaps:not([hidden]) ${ SWAP }` )
 					.evaluateAll( ( links ) =>
 						links.map( ( swap ) => swap.getBoundingClientRect() )
 					);
@@ -14082,12 +14083,10 @@ test.describe( 'Smart swaps (#135)', () => {
 		expect( said, 'the wheels $2 less and the bolts $1' ).toBe( 300 );
 		const before = await total( page );
 		await expect(
-			row( page, 'Wheels' ).locator( '.cbuild-swap' ),
+			row( page, 'Wheels' ).locator( SWAP ),
 			'the wheels for less alone: nothing better fits'
 		).toHaveCount( 1 );
-		await expect(
-			row( page, 'Deck' ).locator( '.cbuild-swap' )
-		).toHaveCount( 0 );
+		await expect( row( page, 'Deck' ).locator( SWAP ) ).toHaveCount( 0 );
 		await expect( page.locator( '.cbuild-swapped' ) ).toBeHidden();
 		if ( javaScriptEnabled ) {
 			await axe( page, 'the review with smart swaps', '.cbuild-review' );
@@ -14163,12 +14162,12 @@ test.describe( 'Smart swaps (#135)', () => {
 		const { wheels, ...rest } = picks;
 		expect( wheels ).toBeGreaterThan( 0 );
 		await page.goto( linkTo( { ...rest, step: 'wheels' } ) );
-		await expect( page.locator( '.cbuild-swap:visible' ) ).toHaveCount( 0 );
+		await expect( page.locator( `${ SWAP }:visible` ) ).toHaveCount( 0 );
 
 		await page.goto( linkTo( { ...picks, step: 'wheels' } ) );
 		const chosen = page.locator( '.cbuild-card--chosen' );
 		// The swaps shown: the card's line also holds the upload's link, hidden off a deck that takes a graphic (#295, D-2748).
-		const swap = chosen.locator( '.cbuild-swap:visible' );
+		const swap = chosen.locator( `${ SWAP }:visible` );
 		await expect( swap ).toHaveCount( 1 );
 		await expect( swap ).toHaveAttribute( 'id', 'cbuild-swap-wheels-less' );
 		await expect(
@@ -14210,14 +14209,14 @@ test.describe( 'Smart swaps (#135)', () => {
 		offerSwaps( true );
 		await page.goto( linkTo( { ...picks, step: 'wheels' } ) );
 		await expect(
-			page.locator( '.cbuild-card--chosen .cbuild-swap:visible' )
+			page.locator( `.cbuild-card--chosen ${ SWAP }:visible` )
 		).toHaveCount( 1 );
 		const plainBeside = await height( page, 'wheels 58' );
 
 		offerSwaps( false );
 		await page.goto( linkTo( { ...picks, step: 'review' } ) );
 		await expect( page.locator( '.cbuild-review__total' ) ).toBeVisible();
-		await expect( page.locator( '.cbuild-swap:visible' ) ).toHaveCount( 0 );
+		await expect( page.locator( `${ SWAP }:visible` ) ).toHaveCount( 0 );
 		await expect( page.locator( '.cbuild-review__board' ) ).toBeHidden();
 		for ( const swaps of await page
 			.locator( '.cbuild-review__swaps' )
@@ -14226,7 +14225,7 @@ test.describe( 'Smart swaps (#135)', () => {
 		}
 		await page.goto( linkTo( { ...picks, step: 'wheels' } ) );
 		await expect( page.locator( '.cbuild-card--chosen' ) ).toBeVisible();
-		await expect( page.locator( '.cbuild-swap:visible' ) ).toHaveCount( 0 );
+		await expect( page.locator( `${ SWAP }:visible` ) ).toHaveCount( 0 );
 		expect(
 			await height( page, 'wheels 58' ),
 			'a plain card no taller beside a swap than with none'

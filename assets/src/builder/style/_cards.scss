@@ -404,10 +404,10 @@ $-deck-block: 7rem;
 /* The room a pick's answer may need, from its press until the shopper's next press (#228, D-2213, D-2616): the step's
    longest words, which its lists hold once as custom properties (D-2781), laid out unseen in the grid cells the
    answer's own words take, so the box is as tall as the taller of the two and the answer, past the 500 ms CLS leaves
-   out, moves nothing. $stacked gives the second its own row, as a card's two swaps wrap to two in a narrow card.
-   web.dev: reserve "the most likely size", and "Removing the space set aside for elements can cause just as much CLS
+   out, moves nothing. $stacked gives the second of the answer's own words, the items it names, their own row, as a
+   card's two swaps wrap to two in a narrow card. web.dev: reserve "the most likely size", and "Removing the space set aside for elements can cause just as much CLS
    as inserting content" (https://web.dev/articles/optimize-cls). */
-@mixin -room($first, $second, $stacked: false) {
+@mixin -room($first, $second, $stacked: null) {
 	display: grid;
 
 	> *,
@@ -430,7 +430,7 @@ $-deck-block: 7rem;
 	}
 
 	@if $stacked {
-		> :nth-of-type(2),
+		> #{$stacked},
 		&::after {
 			grid-area: 2 / 1;
 		}
@@ -445,7 +445,10 @@ $-deck-block: 7rem;
 	@include -room(
 		var(--cbuild-room-down, none),
 		var(--cbuild-room-up, none),
-		$stacked: true
+		// The second swap, after the first: not the second link, as the upload's link, hidden or not, comes first in
+		// the line (#295), and `:nth-of-type(2)` put the swap down on the second row and the one up over it (D-2812).
+		$stacked:
+			".cbuild-swap:not(.cbuild-card__upload) ~ .cbuild-swap:not(.cbuild-card__upload)"
 	);
 
 	> * {

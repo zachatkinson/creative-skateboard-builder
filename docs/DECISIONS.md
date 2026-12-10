@@ -1739,6 +1739,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2800 · Each worker of a browser run has its own saved builds customer · 2026-12-09](#d-2800--each-worker-of-a-browser-run-has-its-own-saved-builds-customer--2026-12-09)
 - [D-2805 · The graphics' name key's Site Health test is added through DirectTests, and only while the shop offers or keeps a graphic · 2026-12-09](#d-2805--the-graphics-name-keys-site-health-test-is-added-through-directtests-and-only-while-the-shop-offers-or-keeps-a-graphic--2026-12-09)
 - [D-2806 · The purge reads a graphic's orders through HoldingOrders, and its own copy goes · 2026-12-09](#d-2806--the-purge-reads-a-graphics-orders-through-holdingorders-and-its-own-copy-goes--2026-12-09)
+- [D-2812 · A card's second swap takes the room's second row, and a test says a swap with one selector · 2026-12-10](#d-2812--a-cards-second-swap-takes-the-rooms-second-row-and-a-test-says-a-swap-with-one-selector--2026-12-10)
 
 ## The decisions
 
@@ -24215,5 +24216,18 @@ All of it is the same on both paths. Only one thing in the page's history differ
 **Decision.** `GraphicPurge` calls `HoldingOrders::of()` in `kept()` and `held()`, and its private `orders()` is deleted, so there is one home (the landing's note 2). Nothing a purge keeps or deletes changes, and no order 0 is asked for, as before.
 
 **Tests.** `GraphicPurgeTest::test_a_graphic_of_1_9_0_is_held_by_its_one_order_and_one_with_none_asks_for_none`: a 1.9.0 graphic held by its one order, not completed, is kept; one with none goes on the unordered clock; only order 9 is asked for. It passes before and after the switch, as a refactor's test does. Break: HoldingOrders without 1.9.0's one order, red at :80, "Failed asserting that 2 is identical to 1." The rest of `GraphicPurgeTest` and `HoldingOrdersTest` stay green.
+
+**Status:** Accepted.
+
+### D-2812 · A card's second swap takes the room's second row, and a test says a swap with one selector · 2026-12-10
+
+**Context.** CI on 2385196c failed `builder.spec.ts`'s "a pick's answer a second late moves nothing on the page: the wheels, a swap and No risers": "both swaps shown", expected 2, received 3. #295 (D-2736) put the deck's link to its graphic's upload in the card's swaps line, first, with the class `cbuild-swap cbuild-card__upload` (`templates/builder/step.php`), hidden where the deck takes no graphic, and `.cbuild-swap` counted it. D-2748 had changed five tests to `.cbuild-swap:visible`, which counts it again the day it shows. Past the count, the same test's next check found a defect a shopper sees: with the answer drawn, the swap up sat over the swap down (its top at 425 px, the swap down's foot at 507 px). The room a pick keeps (D-2781) gave the second row to `> :nth-of-type(2)`, and the upload's link, hidden or not, is the line's first `a`, so the second row went to the swap down and the up swap took the first.
+
+**Decision.**
+
+- **The room's second row goes to the second swap after the first,** `.cbuild-swap:not(.cbuild-card__upload) ~ .cbuild-swap:not(.cbuild-card__upload)`: `-room()`'s `$stacked` now names the item it stacks, and only the swaps' room stacks.
+- **A test says "a swap" with one selector,** `SWAP` in `tests/e2e/support/swap.ts`, `.cbuild-swap:not(.cbuild-card__upload)`, with `:visible` added where it means a swap shown. The late answer's test and D-2748's five checks use it; `french.spec.ts` names its swaps by ID and needs none.
+
+**Tests.** Red, on the tree with 2385196c merged, chromium-desktop: "both swaps shown", expected 2, received 3. With the selector alone: "the swap up under the swap down", expected at least 507.7, received 425.3. Green with both: the late answer's test and the three swap tests on chromium-desktop, chromium-phone, fr-ca, rtl, webkit-desktop and firefox-desktop, 20 passed and 4 skipped (Chromium alone reads layout shift). Breaks: the old selector back in the count, received 3; `:nth-of-type(2)` back in the room, the swap up over the swap down again.
 
 **Status:** Accepted.
