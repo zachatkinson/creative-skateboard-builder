@@ -8,7 +8,10 @@
  * numbers, so two lanes' additions always meet at the same place and git calls it a conflict. This runs git's own
  * three-way merge, then settles each conflict whose two sides only add: entries (`### D-…`) or index lines (`[D-…`)
  * are kept from both sides and put in number order. A conflict that changes a line the base had, or two sides adding
- * the same number, is left marked for a person, and the driver fails as git's own merge would.
+ * the same number, is left marked for a person, and the driver fails as git's own merge would. Two different entries,
+ * or index lines, that share a number are never joined, wherever they meet: where git's own merge would join them with
+ * no conflict, as two entries added in different places, the driver fails all the same, and for each says why on
+ * standard error (#314, D-2788).
  *
  * Usage: php tools/merge-decisions.php <base> <ours> <theirs>. The result is written to <ours>.
  *
@@ -56,11 +59,12 @@ function cbuild_decision_blocks( string $text ): ?array {
 /**
  * One conflict settled, or null where it isn't additions alone.
  *
- * @param string $ours   Our side.
- * @param string $base   The base's side (diff3).
- * @param string $theirs Their side.
+ * @param string       $ours    Our side.
+ * @param string       $base    The base's side (diff3).
+ * @param string       $theirs  Their side.
+ * @param list<string> $reasons Why a conflict is left, added to.
  */
-function cbuild_decision_settle( string $ours, string $base, string $theirs ): ?string {
+function cbuild_decision_settle( string $ours, string $base, string $theirs, array &$reasons = array() ): ?string {
 	if ( '' !== trim( $base ) ) {
 		return null;
 	}
@@ -74,7 +78,11 @@ function cbuild_decision_settle( string $ours, string $base, string $theirs ): ?
 	$numbers = array();
 	foreach ( $blocks as $block ) {
 		$number = cbuild_decision_number( $block );
-		if ( null === $number || isset( $numbers[ $number ] ) ) {
+		if ( null === $number ) {
+			return null;
+		}
+		if ( isset( $numbers[ $number ] ) ) {
+			$reasons[] = cbuild_decision_twice( $number, array( $numbers[ $number ], $block ) );
 			return null;
 		}
 		$numbers[ $number ] = $block;
@@ -95,18 +103,64 @@ function cbuild_decision_settle( string $ours, string $base, string $theirs ): ?
 }
 
 /**
+ * Why two blocks that share a number are not joined.
+ *
+ * @param int          $number The number.
+ * @param list<string> $blocks The blocks, entries or index lines, each from its first line.
+ */
+function cbuild_decision_twice( int $number, array $blocks ): string {
+	$firsts = array_values( array_unique( array_map( static fn( string $block ): string => trim( strtok( $block, "\n" ) ?: '' ), $blocks ) ) );
+	$kind   = str_starts_with( $firsts[0] ?? '', '### ' ) ? 'entries' : 'index lines';
+	if ( 1 === count( array_unique( array_map( 'trim', $blocks ) ) ) ) {
+		return sprintf( 'D-%d is added on both sides, the same %s twice: keep one.', $number, $kind );
+	}
+	return sprintf( 'D-%d is two different %s, "%s": a number is never given twice. Give the lane\'s the next number in its block.', $number, $kind, implode( '" and "', $firsts ) );
+}
+
+/**
+ * Each number the merged text gives to two headings or two index lines that the base did not, outside what is left
+ * marked: git's own merge joins two additions in different places with no conflict.
+ *
+ * @param string $merged The merged text.
+ * @param string $base   The base's text.
+ * @return list<string> Why, for each.
+ */
+function cbuild_decision_twice_in( string $merged, string $base ): array {
+	$lines = static function ( string $text ): array {
+		$text  = (string) preg_replace( '/^<<<<<<< .*?^>>>>>>> [^\n]*\n/sm', '', $text );
+		$found = array();
+		foreach ( explode( "\n", $text ) as $line ) {
+			$number = 1 === preg_match( '/^(### D-|- \[D-)(\d+)\b/', $line, $match ) ? (int) $match[2] : null;
+			if ( null !== $number ) {
+				$found[ $match[1] . $number ][] = $line . "\n";
+			}
+		}
+		return $found;
+	};
+	$before  = $lines( $base );
+	$reasons = array();
+	foreach ( $lines( $merged ) as $key => $found ) {
+		if ( count( $found ) > 1 && count( $before[ $key ] ?? array() ) < 2 ) {
+			$reasons[] = cbuild_decision_twice( (int) preg_replace( '/\D/', '', $key ), $found );
+		}
+	}
+	return $reasons;
+}
+
+/**
  * The merged text with each additions-only conflict settled.
  *
- * @param string $merged git merge-file's output, in diff3 style.
+ * @param string       $merged  git merge-file's output, in diff3 style.
+ * @param list<string> $reasons Why a conflict is left, added to.
  * @return array{0: string, 1: int} The text, and how many conflicts are left.
  */
-function cbuild_decision_merge( string $merged ): array {
+function cbuild_decision_merge( string $merged, array &$reasons = array() ): array {
 	$left    = 0;
 	$pattern = '/^<<<<<<< [^\n]*\n(.*?)^\|\|\|\|\|\|\| [^\n]*\n(.*?)^=======\n(.*?)^>>>>>>> [^\n]*\n/sm';
 	$text    = preg_replace_callback(
 		$pattern,
-		static function ( array $found ) use ( &$left ): string {
-			$settled = cbuild_decision_settle( $found[1], $found[2], $found[3] );
+		static function ( array $found ) use ( &$left, &$reasons ): string {
+			$settled = cbuild_decision_settle( $found[1], $found[2], $found[3], $reasons );
 			if ( null === $settled ) {
 				++$left;
 				return $found[0];
@@ -135,7 +189,12 @@ if ( 'merge-decisions.php' === basename( (string) ( $argv[0] ?? '' ) ) ) {
 	if ( ! is_string( $cbuild_merged ) ) {
 		exit( 2 );
 	}
-	[ $cbuild_text, $cbuild_left ] = cbuild_decision_merge( $cbuild_merged );
+	$cbuild_reasons                = array();
+	[ $cbuild_text, $cbuild_left ] = cbuild_decision_merge( $cbuild_merged, $cbuild_reasons );
+	$cbuild_twice                  = cbuild_decision_twice_in( $cbuild_text, (string) file_get_contents( $cbuild_base ) );
 	file_put_contents( $cbuild_ours, $cbuild_text );
-	exit( $cbuild_left > 0 ? 1 : 0 );
+	foreach ( array_unique( array_merge( $cbuild_reasons, $cbuild_twice ) ) as $cbuild_reason ) {
+		fwrite( STDERR, 'merge-decisions: ' . $cbuild_reason . "\n" );
+	}
+	exit( $cbuild_left > 0 || array() !== $cbuild_twice ? 1 : 0 );
 }

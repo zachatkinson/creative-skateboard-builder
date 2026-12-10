@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The no-conflict landing's tools, held to what they promise (D-462 to D-464), in a throwaway repository:
 # - two branches that each add decisions and index lines merge with no conflict, in number order, and two that add the
-#   same number, or change an old line differently, still conflict;
+#   same number, side by side or apart, or change an old line differently, still conflict, the driver saying why;
 # - two branches that each add translations merge with no conflict, and one entry changed differently on both fails;
 # - two lane commits that each changed the .po cherry-pick with no conflict, and tools/land-i18n.sh commits the POT,
 #   .mo, .l10n.php and JSON made again from them, alone, in its i18n: commit, which gate 30 accepts (D-922);
@@ -94,8 +94,19 @@ git switch -q three
 check "one entry translated differently on both sides still conflicts" "! git merge -q --no-edit four >/dev/null 2>&1"
 git merge --abort
 git switch -q one
-check "two lanes adding the same number still conflict" "! git merge -q --no-edit three >/dev/null 2>&1"
+check "two lanes adding the same number still conflict" "! git merge -q --no-edit three > '$work/merge-three.out' 2>&1"
+check "and the driver says why: two different entries share the number (#314)" "grep -q 'D-470 is two different entries' '$work/merge-three.out'"
 git merge --abort
+# Two lanes give one number to two entries in different places, which git's own merge joins with no conflict, as it
+# did on the A4 lane (#314, D-2788): the driver leaves a conflict, and says why.
+git switch -q main
+git switch -qc seven
+awk '/^### D-1 / { print "### D-470 · Seven"; print ""; print "From seven."; print "" } { print }' docs/DECISIONS.md > d.tmp && mv d.tmp docs/DECISIONS.md
+git commit -qam seven
+git switch -q one
+check "two entries sharing a number in different places conflict" "! git merge -q --no-edit seven > '$work/merge-seven.out' 2>&1"
+check "and the driver names the number and both entries" "grep -q 'D-470 is two different entries' '$work/merge-seven.out' && grep -q 'D-470 · Lane one' '$work/merge-seven.out' && grep -q 'D-470 · Seven' '$work/merge-seven.out'"
+git merge --abort 2>/dev/null || git reset -q --hard
 
 # Two lanes add entries in the middle, above an entry both already have: each side's blank line can come at its end, and
 # the entry after the settled ones must still have a blank line before it (lane 1's run on into D-490, M14).
