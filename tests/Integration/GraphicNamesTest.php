@@ -417,6 +417,31 @@ final class GraphicNamesTest extends IntegrationTestCase {
 		}
 	}
 
+	// D-2727: a record is deleted through the post the request read it from, while that post is still the record. One
+	// renamed since, or moved to another type, is not deleted by the old token; the token's own record is looked up.
+	public function test_a_record_read_then_changed_is_not_deleted_by_its_old_token(): void {
+		$store   = $this->service( GraphicStore::class );
+		$graphic = $this->kept( 0 );
+		self::assertNotNull( $store->find( $graphic->token ) );
+		$id = $this->postOf( $graphic );
+		wp_update_post( array( 'ID' => $id, 'post_name' => bin2hex( random_bytes( 16 ) ) ) );
+		$store->remove( $graphic->token );
+		self::assertNotNull( get_post( $id ), 'renamed since it was read' );
+		$other = $this->kept( 0 );
+		self::assertNotNull( $store->find( $other->token ) );
+		$moved = $this->postOf( $other );
+		set_post_type( $moved, 'post' );
+		$store->remove( $other->token );
+		self::assertNotNull( get_post( $moved ), 'another type since it was read' );
+		$read = $this->kept( 0 );
+		self::assertNotNull( $store->find( $read->token ) );
+		$post = $this->postOf( $read );
+		$store->remove( $read->token );
+		self::assertNull( get_post( $post ), 'and one that is still the record is deleted' );
+		wp_delete_post( $id, true );
+		wp_delete_post( $moved, true );
+	}
+
 	// D-2715 settles D-2705's owner call: staff with manage_woocommerce use the site's key from Site Health, and the sweep
 	// starts again, keeping every recorded file whichever key named it and deleting only what no record names.
 	public function test_staff_use_the_sites_key_and_the_sweep_keeps_every_recorded_file(): void {

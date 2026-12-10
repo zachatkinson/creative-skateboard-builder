@@ -99,6 +99,13 @@ final class GraphicPosts {
 	private static array $stems = array();
 
 	/**
+	 * The posts of the records this request has read, by token, so deleting one doesn't look it up again (D-2727).
+	 *
+	 * @var array<string, int>
+	 */
+	private static array $ids = array();
+
+	/**
 	 * Remember a record's stem, as read with it, written to it, or none for a token no record has yet (D-2726).
 	 *
 	 * @since 1.10.0
@@ -108,6 +115,30 @@ final class GraphicPosts {
 	 */
 	public static function remember( string $token, mixed $stem ): void {
 		self::$stems[ $token ] = is_string( $stem ) && 1 === preg_match( '/\A' . GraphicKeys::TOKEN . '\z/', $stem ) ? $stem : null;
+	}
+
+	/**
+	 * Remember the post a record was read from (D-2727).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param WP_Post $post The record's post.
+	 */
+	public static function read( WP_Post $post ): void {
+		self::$ids[ $post->post_name ] = $post->ID;
+	}
+
+	/**
+	 * The post of a graphic's record this request read, while it is still that record: the plugin's type, named by the
+	 * token. Null where it read none, or the post has gone or changed, so the caller looks it up (D-2727).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param string $token The graphic's token.
+	 */
+	public static function postOf( string $token ): ?int {
+		$post = isset( self::$ids[ $token ] ) ? get_post( self::$ids[ $token ] ) : null;
+		return $post instanceof WP_Post && GraphicKeys::POST_TYPE === $post->post_type && $post->post_name === $token ? $post->ID : null;
 	}
 
 	/**

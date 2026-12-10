@@ -1552,6 +1552,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2724 · worktree-done.sh never deletes main or a detached worktree's missing branch, and release-tidy.sh removes the worktrees before it moves the main checkout · 2026-12-09](#d-2724--worktree-donesh-never-deletes-main-or-a-detached-worktrees-missing-branch-and-release-tidysh-removes-the-worktrees-before-it-moves-the-main-checkout--2026-12-09)
 - [D-2725 · The name key's option, its migration and "Use this site's key" are proven in wp-env, not mutated · 2026-12-09](#d-2725--the-name-keys-option-its-migration-and-use-this-sites-key-are-proven-in-wp-env-not-mutated--2026-12-09)
 - [D-2726 · A graphic's record stem is remembered for the request, and a new upload looks up no record · 2026-12-09](#d-2726--a-graphics-record-stem-is-remembered-for-the-request-and-a-new-upload-looks-up-no-record--2026-12-09)
+- [D-2727 · A graphic's record has its meta added to the new post, and is deleted through the post the request read · 2026-12-09](#d-2727--a-graphics-record-has-its-meta-added-to-the-new-post-and-is-deleted-through-the-post-the-request-read--2026-12-09)
+- [D-2728 · The purge's query budget takes the stem's meta row, 13 a graphic · 2026-12-09](#d-2728--the-purges-query-budget-takes-the-stems-meta-row-13-a-graphic--2026-12-09)
 - [D-2730 · An image editor that extends WordPress's GD or Imagick editor stands for it, for the upload, GD's room and the print file (#294) · 2026-12-09](#d-2730--an-image-editor-that-extends-wordpresss-gd-or-imagick-editor-stands-for-it-for-the-upload-gds-room-and-the-print-file-294--2026-12-09)
 - [D-2731 · Where no image editor saves a type, the shopper is told the shop can't take the graphic, and Site Health and the Build tab say so (#294) · 2026-12-09](#d-2731--where-no-image-editor-saves-a-type-the-shopper-is-told-the-shop-cant-take-the-graphic-and-site-health-and-the-build-tab-say-so-294--2026-12-09)
 - [D-2772 · With no source naming Ubuntu's archive, apt-mirror.sh writes Ubuntu's own sources · 2026-12-09](#d-2772--with-no-source-naming-ubuntus-archive-apt-mirrorsh-writes-ubuntus-own-sources--2026-12-09)
@@ -23426,5 +23428,45 @@ The sweep's ask is held to a unique list. `Service\RecordStem` (D-2719) is mutat
 - Keeping the map for the request is safe: a stem names only its own token's files, so a stale entry adds one name to look up or delete, never another graphic's file.
 
 **Tests.** `GraphicUploadsTest::test_a_new_graphics_token_is_said_to_be_new_before_its_files_are_stored` and `RecordStemTest::test_a_new_token_is_said_to_be_new_to_the_folder_that_can_hear_it`. In wp-env, GraphicNamesTest and the graphics set hold reads, writes and deletes through the map. Measured: the upload under Imagick went from 27 queries to 26, and GD to 23 (`GraphicUploadBenchmarkTest`). The purge stayed at 28,016, the stem row's cost.
+
+**Status:** Accepted.
+
+### D-2727 · A graphic's record has its meta added to the new post, and is deleted through the post the request read · 2026-12-09
+
+**Context.** The coordinator's rule is to cut the query, never the check. `composer test:benchmark:integration` held the upload under Imagick at 26 queries against 24, and the purge of 2,000 graphics at 28,016 against 24,030, after D-2706's stem row. Every query was listed on lane 2 with a `query` filter and the caller's backtrace:
+
+- Upload, per meta key of the new post: `wp_insert_post()`'s `meta_input` runs `update_post_meta()`, which reloads the post's meta cache, SELECTs the key's row, then INSERTs. With the post read for `wp_is_post_revision()`, that is 7 queries for 2 keys, where adding is 1 a key.
+- Purge, per graphic (14): `PostGraphics::remove()`'s WP_Query by token (1), a post the purge had just read. Then `wp_delete_post()`: two trash-meta SELECTs, a SELECT and a DELETE for each of its 2 meta rows, the post row, its children, the re-parenting, its comments, its meta IDs, its nav-menu items, and the DELETE (13).
+
+**Decision.**
+
+- `PostGraphics::add()` adds each meta key with `add_post_meta()` (slashed, as it unslashes) to the post it has just made, which has no meta yet, in place of `meta_input`. `phpstan.neon` allows `add_post_meta()` in `PostGraphics` alone, as a graphic is the plugin's own type. Every check stays: the post's name is checked, the record is read back, and one that can't be read is deleted and refused (UPD-3, D-2273; GraphicKeepingTest refuses the meta through `add_post_metadata`).
+- `PostGraphics::remove()` deletes through the post this request read the record from (`GraphicPosts::read()` and `postOf()`), while the cached post is still that record: the plugin's type, named by the token. Otherwise it looks the token up as before. A token names one record at most, since `add()` refuses a post WordPress renamed. `wp_delete_post()` still runs whole, with its own read of the row and every hook.
+- Not cut, as checks or core: `unordered()` read twice in an upload (the site's cap before, and the count after for the notice); `wp_delete_post()`'s reads; `get_metadata_by_mid()`, which reads the database without the meta cache, so priming the cache for the batch saves nothing.
+
+**Tests.** `GraphicNamesTest::test_a_record_read_then_changed_is_not_deleted_by_its_old_token`: a record read, then renamed or moved to another type, is not deleted by its old token, and one still the record is. Breaks: without the name check, red at :429 ("renamed since it was read"); without the type check, red at :435. The graphics integration set and GraphicKeepingTest's refused meta hold the add.
+
+Measured on lane 2:
+
+- Upload under Imagick: 26 queries, then 22, against 24; the rotated Display P3 photo 26, then 22; GD 23, then 19. `GraphicUploadBenchmarkTest` passes.
+- Purge of 2,000: 28,016, then 26,018 (13 a graphic), against 24,030. D-2728 takes the stem row's remaining query, approved by Zach.
+
+**Status:** Accepted.
+
+### D-2728 · The purge's query budget takes the stem's meta row, 13 a graphic · 2026-12-09
+
+**Context.** After D-2727, the purge of 2,000 graphics asks 26,018 queries against `GraphicPurgeBenchmarkTest`'s budget of 24,030 (12 a graphic plus 30; 24,028 measured in 1.9.0's audit). The rest is D-2706's stem row, `_cbuild_graphic_stem`. `wp_delete_post()` deletes each meta row by its ID with `get_metadata_by_mid()`, a direct SELECT, then a DELETE, 2 queries a row. Measured on lane 2's site: 26 queries to delete a post with one meta row, 28 with two.
+
+What was tried before raising, per the rule to cut the query, never the check:
+
+- Priming the meta cache for the batch: `get_metadata_by_mid()` doesn't read the cache, so nothing is saved.
+- The purge's own lookup by token is cut (D-2727): 28,016 queries, then 26,018, from 14 a graphic to 13.
+- Everything else is `wp_delete_post()`'s, its reads and its hooks, which are not bypassed.
+- Keeping the stem in a posts column WP_Query matches with IN (`post_mime_type`) was refused as a misuse.
+- The upload needed no raise: D-2727 cut it from 26 queries to 22 under Imagick, and from 23 to 19 under GD, inside its 24.
+
+**Decision.** The purge's budget becomes 13 a graphic plus 30 (26,030 for 2,000), its measured need and no further, approved by Zach, 9 Dec. It is best practice because a fixed two queries for each graphic written and deleted buys a daily sweep of one query (D-2706). Before, the sweep read every record the shop ever kept, 500 a page, a cost that grew with every graphic. The row is also what D-2715's reads and deletes rely on, so a changed key neither hides nor strands a file. docs/BENCHMARK.md's row says so.
+
+**Tests.** `GraphicPurgeBenchmarkTest::test_a_run_deletes_two_thousand_due_graphics_inside_the_budget` at 26,018 queries, inside 26,030; before the raise, "Failed asserting that 26018 is equal to 24030 or is less than 24030." The query listing behind it was made with a temporary `query` filter, not committed.
 
 **Status:** Accepted.

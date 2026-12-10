@@ -252,9 +252,15 @@ parameters:
                 # The stem a graphic's record keeps, which its files are read and deleted by first (D-2715).
                 - src/Adapter/GraphicPosts.php
         -
+            function: 'add_post_meta()'
+            message: 'products and orders only through WooCommerce CRUD'
+            # A shopper's graphic's post is the plugin's own type: its meta is added to the post just made, one query a
+            # key where wp_insert_post()'s meta_input took three (D-2727).
+            allowIn:
+                - src/Adapter/PostGraphics.php
+        -
             function:
                 - 'update_post_meta()'
-                - 'add_post_meta()'
                 - 'delete_post_meta()'
                 - 'get_post_custom()'
                 - 'get_post_custom_keys()'

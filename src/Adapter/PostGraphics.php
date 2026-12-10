@@ -69,25 +69,31 @@ final class PostGraphics implements GraphicStore, GraphicRecordNames {
 					'post_parent'   => $graphic->order,
 					'post_date_gmt' => $gmt,
 					'post_date'     => get_date_from_gmt( $gmt ),
-					// From 1.10.0 the stem its files are stored under, so the sweep finds its record in one query (D-2706).
-					'meta_input'    => self::stemMeta( $graphic->token ) + array(
-						GraphicKeys::META => array(
-							'type'     => $graphic->type->value,
-							'width'    => $graphic->width,
-							'height'   => $graphic->height,
-							'bytes'    => $graphic->bytes,
-							'order'    => $graphic->order,
-							// From 1.10.0: every order holding it, and when the last let it go (D-2507).
-							'orders'   => $graphic->orders,
-							'released' => null === $graphic->released ? '' : Moment::write( $graphic->released ),
-						),
-					),
 				)
 			),
 			true
 		);
 		if ( is_wp_error( $id ) || get_post_field( 'post_name', $id ) !== $graphic->token ) {
 			throw new GraphicNotKept( 'The graphic was not recorded.' );
+		}
+		// Added to the post just made, which has no meta yet: `meta_input` updated each key, reading the meta again and
+		// looking for the key's row first, three queries a key where adding is one (D-2727). Added slashed, as
+		// add_post_meta() unslashes. From 1.10.0 the stem its files are stored under, so the sweep finds its record in
+		// one query (D-2706).
+		$meta = self::stemMeta( $graphic->token ) + array(
+			GraphicKeys::META => array(
+				'type'     => $graphic->type->value,
+				'width'    => $graphic->width,
+				'height'   => $graphic->height,
+				'bytes'    => $graphic->bytes,
+				'order'    => $graphic->order,
+				// From 1.10.0: every order holding it, and when the last let it go (D-2507).
+				'orders'   => $graphic->orders,
+				'released' => null === $graphic->released ? '' : Moment::write( $graphic->released ),
+			),
+		);
+		foreach ( $meta as $key => $value ) {
+			add_post_meta( $id, $key, wp_slash( $value ) );
 		}
 		// wp_insert_post() keeps the post where its meta failed: a record that can't be read is none (UPD-3, D-2273).
 		if ( null === self::graphic( get_post( $id ) ) ) {
@@ -232,6 +238,14 @@ final class PostGraphics implements GraphicStore, GraphicRecordNames {
 		if ( ! GraphicToken::is( $token ) ) {
 			return;
 		}
+		// The post this request read the record from, where it is still that record, as the day's purge has read each
+		// graphic it deletes: a lookup of its own cost a query a graphic (D-2727). A token names one record at most, as
+		// add() refuses a post WordPress renamed.
+		$read = GraphicPosts::postOf( $token );
+		if ( null !== $read ) {
+			wp_delete_post( $read, true );
+			return;
+		}
 		foreach ( $this->posts( array( 'name' => $token ) ) as $post ) {
 			wp_delete_post( $post->ID, true );
 		}
@@ -328,6 +342,7 @@ final class PostGraphics implements GraphicStore, GraphicRecordNames {
 		$meta = Cast::map( get_post_meta( $post->ID, GraphicKeys::META, true ) );
 		// Its stem, from the same primed cache, so its files are looked up without a query of their own (D-2726).
 		GraphicPosts::remember( $post->post_name, get_post_meta( $post->ID, GraphicNameKey::STEM, true ) );
+		GraphicPosts::read( $post );
 		$type     = GraphicType::tryFrom( Cast::str( $meta['type'] ?? null ) );
 		$uploaded = Moment::read( $post->post_date_gmt );
 		if ( null === $type || null === $uploaded || ! GraphicToken::is( $post->post_name ) ) {

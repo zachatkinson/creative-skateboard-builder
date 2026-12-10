@@ -37,10 +37,12 @@ final class GraphicPurgeBenchmarkTest extends IntegrationTestCase {
 
 	/**
 	 * The graphics due, and the queries the run may ask: as measured on lane 2, 8 Dec, twelve a graphic as WordPress
-	 * deletes its post, and 28 or 29 for the pages, the retention and the cache, held to 30 (D-2304).
+	 * deletes its post, and 28 or 29 for the pages, the retention and the cache, held to 30 (D-2304). From 1.10.0
+	 * thirteen: WordPress deletes the stem's meta row as it does each, a read and a delete, and the purge no longer looks
+	 * up the post it read (D-2727, D-2728; approved by Zach, 9 Dec).
 	 */
 	private const DUE     = 2000;
-	private const QUERIES = 12 * self::DUE + 30;
+	private const QUERIES = 13 * self::DUE + 30;
 
 	public function test_a_run_deletes_two_thousand_due_graphics_inside_the_budget(): void {
 		$store = $this->service( GraphicStore::class );
