@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-09T18:55:49+00:00\n"
+"PO-Revision-Date: 2026-12-10T01:28:29+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.10.0\n"
@@ -730,7 +730,7 @@ msgstr "Choisir une photo pour %s"
 #: src/Admin/BuildTab/Slots.php:285
 #: src/Admin/PartSpecs/Chart.php:88
 #: src/Front/BuilderView/ReviewRows.php:59
-#: src/Front/BuilderView/StepView.php:190
+#: src/Front/BuilderView/StepView.php:203
 #: src/Health/SiteInfo.php:147
 #: templates/account/compare.php:53
 msgid "None"
@@ -4301,20 +4301,14 @@ msgstr "%s, à venir"
 msgid "%1$s, picked: %2$s"
 msgstr "%1$s, choisi : %2$s"
 
-#: src/Front/BuilderView/RailView.php:70
-#: src/Front/BuilderView/RailView.php:88
-#: src/Front/BuilderView/StepView.php:218
-msgid "Review"
-msgstr "Récapitulatif"
-
 #. translators: 1: the step's number. 2: how many steps there are. 3: the step's name, such as Trucks.
-#: src/Front/BuilderView/RailView.php:72
+#: src/Front/BuilderView/RailView.php:71
 #, php-format
 msgid "Step %1$s of %2$s: %3$s"
 msgstr "Étape %1$s sur %2$s : %3$s"
 
 #. translators: 1: the step's number. 2: how many steps there are. Read before the step's question.
-#: src/Front/BuilderView/RailView.php:75
+#: src/Front/BuilderView/RailView.php:74
 #, php-format
 msgid "Step %1$s of %2$s:"
 msgstr "Étape %1$s sur %2$s :"
@@ -4523,16 +4517,20 @@ msgid_plural "%s parts no longer fit."
 msgstr[0] "%s pièce n’est plus compatible."
 msgstr[1] "%s pièces ne sont plus compatibles."
 
-#: src/Front/BuilderView/StepView.php:170
+#: src/Front/BuilderView/StepName.php:35
+msgid "Review"
+msgstr "Récapitulatif"
+
+#: src/Front/BuilderView/StepView.php:180
 msgid "Start with a width. Every later step offers only what fits the deck you choose."
 msgstr "Commencez par une largeur. Chaque étape suivante ne propose que ce qui est compatible avec la planche choisie."
 
-#: src/Front/BuilderView/StepView.php:190
+#: src/Front/BuilderView/StepView.php:203
 msgid "No risers"
 msgstr "Sans risers"
 
 #. translators: %s: the next step's name, such as Wheels.
-#: src/Front/BuilderView/StepView.php:218
+#: src/Front/BuilderView/StepView.php:253
 #, php-format
 msgid "Next: %s"
 msgstr "Suivant : %s"
