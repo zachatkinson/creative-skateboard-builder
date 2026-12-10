@@ -1548,6 +1548,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2741 · The sign-in is a service over two ports, and a graphic's owner columns have one rule (the lane audit's should-fixes 2 and 3) · 2026-12-09](#d-2741--the-sign-in-is-a-service-over-two-ports-and-a-graphics-owner-columns-have-one-rule-the-lane-audits-should-fixes-2-and-3--2026-12-09)
 - [D-2742 · The site is full by one rule (the lane audit's should-fix 4) · 2026-12-09](#d-2742--the-site-is-full-by-one-rule-the-lane-audits-should-fix-4--2026-12-09)
 - [D-2743 · The way to the upload is said once and only before a graphic is on the deck (the lane audit's minor 6 and the script's ID) · 2026-12-09](#d-2743--the-way-to-the-upload-is-said-once-and-only-before-a-graphic-is-on-the-deck-the-lane-audits-minor-6-and-the-scripts-id--2026-12-09)
+- [D-2744 · A moment is dated as the shop writes dates by one helper (the lane audit's minor 5) · 2026-12-09](#d-2744--a-moment-is-dated-as-the-shop-writes-dates-by-one-helper-the-lane-audits-minor-5--2026-12-09)
 
 ## The decisions
 
@@ -23199,5 +23200,15 @@ In #294's lane audit, finding 6: the builder never asked whether any type is sav
 - `graphicOpen` finds the section the link's own `href` names, as `step.php` writes it, and focuses its `input[type=file]`, as `graphicRemove` finds it from the form. The ID lives in the template alone.
 
 **Tests.** `UploadLinkTest::test_the_upload_is_pointed_at_only_before_a_graphic_is_on_the_deck` (red at UploadLinkTest.php:68) and `test_the_status_says_where_the_upload_is_only_on_the_decks_pick` (red at :82). Breaks: the art check removed, red at :68; the pick check removed, red at :82. Vitest's "focuses the file field in the section the link's address names" (red at graphic-actions.test.ts:358 with the ID; break: the section's ID written in the script again, red at :358).
+
+**Status:** Accepted.
+
+### D-2744 · A moment is dated as the shop writes dates by one helper (the lane audit's minor 5) · 2026-12-09
+
+**Context.** The lane audit found `SavedGraphicLine::day()` (D-2738) copying `MyBuildsView::when()`: a `WC_DateTime` from the moment's seconds, the site's time zone, `wc_format_datetime()`. phpstan's `DateTimeInterface::__construct()` rule allowed both methods.
+
+**Decision.** `Support\ShopDate::of( DateTimeInterface )` holds the rule, and both call it. phpstan's `allowInMethods` names `ShopDate::of()` alone. `MyBuildsView::when()` is private, so 1.9.0's class gains no called method (D-1351).
+
+**Tests.** `ShopDateTest::test_a_moment_is_the_day_it_is_in_the_sites_time_zone` (red: ShopDate not found, ShopDateTest.php:30). Break: the site's time zone not set, red at :32. `SavedGraphicLineTest` and `SavedBuildsPageTest` unchanged and green.
 
 **Status:** Accepted.

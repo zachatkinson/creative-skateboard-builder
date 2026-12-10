@@ -23,8 +23,8 @@ use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuildCheck;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\State;
+use CreativeBranding\SkateboardBuilder\Support\ShopDate;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
-use WC_DateTime;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -210,15 +210,12 @@ final class MyBuildsView {
 	}
 
 	/**
-	 * When a build was last saved, as the shop writes dates, in its own time zone: WooCommerce's formatting, as its
-	 * Orders list in My account writes an order's date.
+	 * When a build was last saved, as the shop writes dates, in its own time zone (D-2744).
 	 *
 	 * @param SavedBuild $build The build.
 	 */
 	private static function when( SavedBuild $build ): string {
-		$date = new WC_DateTime( '@' . $build->updated->getTimestamp() );
-		$date->setTimezone( wp_timezone() );
-		return wc_format_datetime( $date );
+		return ShopDate::of( $build->updated );
 	}
 
 	/**

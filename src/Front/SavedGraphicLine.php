@@ -11,10 +11,10 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Service\GraphicUntil;
+use CreativeBranding\SkateboardBuilder\Support\ShopDate;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 use CreativeBranding\SkateboardBuilder\Words\KeptWords;
 use DateTimeImmutable;
-use WC_DateTime;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -71,9 +71,7 @@ final class SavedGraphicLine {
 	 * @param DateTimeImmutable $until The moment.
 	 */
 	private static function day( DateTimeImmutable $until ): string {
-		// As My builds dates the build beside it: WooCommerce's date format, in the site's time zone.
-		$day = new WC_DateTime( '@' . $until->getTimestamp() );
-		$day->setTimezone( wp_timezone() );
-		return KeptWords::until( wc_format_datetime( $day ) );
+		// As My builds dates the build beside it (D-2744).
+		return KeptWords::until( ShopDate::of( $until ) );
 	}
 }
