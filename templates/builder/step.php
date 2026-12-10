@@ -141,7 +141,8 @@ defined( 'ABSPATH' ) || exit;
 		?>
 		<div class="cbuild-step__above-cards"></div>
 		<?php // The deck step's cards are compact: the deck small and upright beside its words, two columns on a desktop (F14, #99). ?>
-		<ul class="cbuild-cards" data-wp-class--cbuild-cards--compact="state.view.step.compact">
+		<?php // The room a pick's answer may need, its words held once for every card as custom properties (D-2616, D-2781). ?>
+		<ul class="cbuild-cards" data-wp-class--cbuild-cards--compact="state.view.step.compact" data-wp-bind--style="state.view.step.room.style">
 			<template data-wp-each--option="state.view.step.options" data-wp-each-key="context.option.id">
 				<?php // A pointer resting on a deck's card fetches its board's image; a press asks for the pick at once (D-308). ?>
 				<li data-wp-bind--class="context.option.classes" data-wp-on--pointerenter="actions.point" data-wp-on--pointerdown="actions.point" data-wp-on--pointerleave="actions.leave">
@@ -155,7 +156,8 @@ defined( 'ABSPATH' ) || exit;
 								<span class="cbuild-card__price" data-wp-text="context.option.price"></span>
 								<span class="cbuild-card__rating" data-wp-bind--hidden="!context.option.hasRating"><span class="cbuild-card__star" aria-hidden="true"></span><span class="cbuild-card__score" aria-hidden="true" data-wp-text="context.option.score"></span><span class="cbuild-card__rated screen-reader-text" data-wp-text="context.option.rated"></span></span>
 							</span>
-							<span class="cbuild-card__delta" data-wp-bind--hidden="!context.option.hasDelta" data-wp-text="context.option.delta"></span>
+							<?php // From a pick's press to the next press, the room of the step's longest change, unseen (#228, D-2616). ?>
+							<span class="cbuild-card__delta" data-wp-bind--hidden="!context.option.hasDelta" data-wp-class--cbuild-card__delta--held="context.option.deltaHeld"><span data-wp-text="context.option.delta"></span></span>
 							<?php // The stock before a deck's other widths: on a deck's compact card it sits beside the price where there is room, and the widths take a line of their own (F31, D-399). ?>
 							<span data-wp-bind--class="context.option.stockClass" data-wp-text="context.option.stock"></span>
 							<span class="cbuild-card__also" data-wp-bind--hidden="!context.option.hasAlso" data-wp-text="context.option.also"></span>
@@ -185,7 +187,7 @@ defined( 'ABSPATH' ) || exit;
 							</template>
 						</div>
 					</fieldset>
-					<?php // The pick's smart swaps, on its card alone (#135, D-397): links, so they work without the script. From a pick's press until the next press the line keeps its place for them (#228, D-2213). ?>
+					<?php // The pick's smart swaps, on its card alone (#135, D-397): links, so they work without the script. From a pick's press until the next press the line keeps its place for them (#228, D-2213), as tall as the step's longest swap (D-2616). ?>
 					<p class="cbuild-card__swaps" data-wp-bind--hidden="!context.option.hasSwaps" data-wp-class--cbuild-card__swaps--held="context.option.swapsHeld">
 						<?php // A picked deck that takes the shopper's graphic: the way to its upload, under the list (#295, D-2736). With the script it moves focus to the file field. ?>
 						<a class="cbuild-swap cbuild-card__upload" href="#cbuild-graphic" data-wp-bind--hidden="!context.option.upload" data-wp-text="context.option.upload" data-wp-on--click="actions.graphicOpen"></a>
@@ -203,7 +205,7 @@ defined( 'ABSPATH' ) || exit;
 		</p>
 		<details class="cbuild-sold-out" data-wp-bind--hidden="!state.view.step.shelf.soldOut.shown">
 			<summary class="cbuild-sold-out__summary" data-wp-text="state.view.step.shelf.soldOut.summary"></summary>
-			<ul class="cbuild-cards cbuild-cards--sold-out" data-wp-class--cbuild-cards--compact="state.view.step.compact">
+			<ul class="cbuild-cards cbuild-cards--sold-out" data-wp-class--cbuild-cards--compact="state.view.step.compact" data-wp-bind--style="state.view.step.room.style">
 				<template data-wp-each--option="state.view.step.shelf.soldOut.options" data-wp-each-key="context.option.id">
 					<li data-wp-bind--class="context.option.classes">
 						<input class="cbuild-card__control" type="radio" data-wp-bind--id="context.option.input" data-wp-bind--name="state.view.step.name" data-wp-bind--value="context.option.value" data-wp-bind--checked="context.option.checked" data-wp-bind--disabled="context.option.disabled" data-wp-bind--aria-label="context.option.choose" data-wp-bind--aria-describedby="context.option.describedby">

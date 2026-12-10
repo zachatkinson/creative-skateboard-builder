@@ -133,7 +133,7 @@ $-deck-block: 7rem;
 
 /* From a pick's press to its answer the line is kept, empty, for the server's words, so the answer moves nothing
    under it (F20, #118; D-356). */
-:where(.cbuild-card__delta:empty)::before {
+:where(.cbuild-card__delta:empty, .cbuild-card__delta > :empty)::before {
 	content: "\a0";
 }
 
@@ -213,21 +213,6 @@ $-deck-block: 7rem;
 	align-items: center;
 	min-block-size: var(--cbuild-control);
 	font-size: var(--cbuild-small);
-}
-
-/* From a pick's press until the shopper's next press, the picked card keeps a line for the swaps its answer may bring,
-   out of sight where it brings none: on a host that answers past the 500 ms CLS leaves out, the line came in and moved
-   the cards under it (#228, D-2213). */
-.cbuild .cbuild-card__swaps--held[hidden] {
-	display: flex;
-	visibility: hidden;
-	min-block-size: var(--cbuild-control);
-}
-
-@include cbuild-at(phone) {
-	.cbuild .cbuild-card__swaps--held[hidden] {
-		min-block-size: var(--cbuild-target);
-	}
 }
 
 /* A list whose picked card has swaps, or keeps their line, keeps each card its own height, so the line they take makes
@@ -414,4 +399,82 @@ $-deck-block: 7rem;
 :where(.cbuild-hidden__reasons) {
 	color: var(--cbuild-muted);
 	font-size: var(--cbuild-small);
+}
+
+/* The room a pick's answer may need, from its press until the shopper's next press (#228, D-2213, D-2616): the step's
+   longest words, which its lists hold once as custom properties (D-2781), laid out unseen in the grid cells the
+   answer's own words take, so the box is as tall as the taller of the two and the answer, past the 500 ms CLS leaves
+   out, moves nothing. $stacked gives the second its own row, as a card's two swaps wrap to two in a narrow card.
+   web.dev: reserve "the most likely size", and "Removing the space set aside for elements can cause just as much CLS
+   as inserting content" (https://web.dev/articles/optimize-cls). */
+@mixin -room($first, $second, $stacked: false) {
+	display: grid;
+
+	> *,
+	&::before,
+	&::after {
+		grid-area: 1 / 1;
+	}
+
+	&::before,
+	&::after {
+		visibility: hidden;
+	}
+
+	&::before {
+		content: $first;
+	}
+
+	&::after {
+		content: $second;
+	}
+
+	@if $stacked {
+		> :nth-of-type(2),
+		&::after {
+			grid-area: 2 / 1;
+		}
+	}
+}
+
+/* The picked card's swaps: a swap down and one up, each on its own row, naming the step's longest name at its dearest
+   price, until the answer's own swaps fill the rows or the next press. One cell for both kept only the taller, and a
+   card offered both wraps them to two rows. A step that holds one part sets no words for them, and keeps no row
+   (D-2781). */
+.cbuild .cbuild-card__swaps--held {
+	@include -room(
+		var(--cbuild-room-down, none),
+		var(--cbuild-room-up, none),
+		$stacked: true
+	);
+
+	> * {
+		justify-self: start;
+	}
+
+	&::before,
+	&::after {
+		min-block-size: var(--cbuild-control);
+		font-size: var(--cbuild-small);
+	}
+}
+
+.cbuild .cbuild-card__swaps--held[hidden] {
+	visibility: hidden;
+}
+
+/* A phone's swap is a 44 px target, so its room is too. */
+@include cbuild-at(phone) {
+	.cbuild .cbuild-card__swaps--held::before,
+	.cbuild .cbuild-card__swaps--held::after {
+		min-block-size: var(--cbuild-target);
+	}
+}
+
+/* The change under each price: the step's longest, a change up and one down at its dearest price, in the one cell the
+   answer's words take. A list of decks keeps its own (#228, D-2616, D-2781). */
+.cbuild
+	:where(.cbuild-cards:not(.cbuild-cards--compact))
+	.cbuild-card__delta--held:not([hidden]) {
+	@include -room(var(--cbuild-room-more, ""), var(--cbuild-room-less, ""));
 }

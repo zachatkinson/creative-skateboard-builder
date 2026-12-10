@@ -321,10 +321,14 @@
             },
             "leave": {
                 "shown": false,
+                "onward": false,
                 "id": "cbuild-77-deck-none",
                 "label": "None",
                 "checked": false,
                 "delta": "Included"
+            },
+            "room": {
+                "style": ""
             },
             "back": {
                 "shown": false,
@@ -334,6 +338,10 @@
             "next": {
                 "value": "trucks",
                 "text": "Next: Trucks",
+                "ahead": {
+                    "text": "Next: Wheels",
+                    "value": "wheels"
+                },
                 "ready": false,
                 "missing": "Choose your deck first."
             },
@@ -371,6 +379,10 @@
                 "onStep": true,
                 "onReview": false,
                 "text": "Next: Trucks",
+                "ahead": {
+                    "text": "Next: Wheels",
+                    "value": "wheels"
+                },
                 "form": "cbuild-step-form",
                 "name": "cbuild[step]",
                 "value": "trucks",
@@ -378,6 +390,39 @@
                 "ready": false,
                 "missing": "Choose your deck first."
             }
+        },
+        "picture": {
+            "heading": "Your board",
+            "description": "Nothing is chosen yet.",
+            "captioned": false,
+            "empty": "Pick a deck to start",
+            "hero": false,
+            "board": {
+                "shown": false,
+                "style": "",
+                "layers": []
+            },
+            "top": {
+                "shown": false,
+                "style": "",
+                "layers": []
+            },
+            "turnable": false,
+            "turned": false,
+            "sides": {
+                "under": "Underside",
+                "top": "Top"
+            },
+            "sided": false,
+            "seen": {
+                "under": "Seen from underneath.",
+                "top": "Seen from the top."
+            },
+            "side": {
+                "under": "Seen from underneath",
+                "top": "Seen from the top"
+            },
+            "items": []
         }
     },
     "answer": {
@@ -765,10 +810,14 @@
             },
             "leave": {
                 "shown": false,
+                "onward": false,
                 "id": "cbuild-77-deck-none",
                 "label": "None",
                 "checked": false,
                 "delta": "Included"
+            },
+            "room": {
+                "style": "--cbuild-room-more:\"+$70.00 over your pick\";--cbuild-room-less:\"$70.00 less\";--cbuild-room-down:\"For less: Part 102, $70.00 less\";--cbuild-room-up:\"Step up: Part 102, $70.00 more\""
             },
             "back": {
                 "shown": false,
@@ -778,6 +827,10 @@
             "next": {
                 "value": "trucks",
                 "text": "Next: Trucks",
+                "ahead": {
+                    "text": "Next: Wheels",
+                    "value": "wheels"
+                },
                 "ready": false,
                 "missing": "Choose your deck first."
             },
@@ -815,6 +868,10 @@
                 "onStep": true,
                 "onReview": false,
                 "text": "Next: Trucks",
+                "ahead": {
+                    "text": "Next: Wheels",
+                    "value": "wheels"
+                },
                 "form": "cbuild-step-form",
                 "name": "cbuild[step]",
                 "value": "trucks",
@@ -822,6 +879,39 @@
                 "ready": false,
                 "missing": "Choose your deck first."
             }
+        },
+        "picture": {
+            "heading": "Your board",
+            "description": "Nothing is chosen yet.",
+            "captioned": false,
+            "empty": "Pick a deck to start",
+            "hero": false,
+            "board": {
+                "shown": false,
+                "style": "",
+                "layers": []
+            },
+            "top": {
+                "shown": false,
+                "style": "",
+                "layers": []
+            },
+            "turnable": false,
+            "turned": false,
+            "sides": {
+                "under": "Underside",
+                "top": "Top"
+            },
+            "sided": false,
+            "seen": {
+                "under": "Seen from underneath.",
+                "top": "Seen from the top."
+            },
+            "side": {
+                "under": "Seen from underneath",
+                "top": "Seen from the top"
+            },
+            "items": []
         }
     }
 }

@@ -1499,6 +1499,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2612 · AR's banner test waits for the model to be made before it looks for See it at real size · 2026-12-09](#d-2612--ars-banner-test-waits-for-the-model-to-be-made-before-it-looks-for-see-it-at-real-size--2026-12-09)
 - [D-2613 · A Choose button is focused before WordPress's media modal opens, so Escape gives the focus back to it in Safari on a Mac · 2026-12-09](#d-2613--a-choose-button-is-focused-before-wordpresss-media-modal-opens-so-escape-gives-the-focus-back-to-it-in-safari-on-a-mac--2026-12-09)
 - [D-2614 · The 3D swap test and the motion test at 4x wait for each answer drawn; the motion test names what each shift moved · 2026-12-09](#d-2614--the-3d-swap-test-and-the-motion-test-at-4x-wait-for-each-answer-drawn-the-motion-test-names-what-each-shift-moved--2026-12-09)
+- [D-2615 · Next's press says the next step's Next at once, from the view's `next.ahead` · 2026-12-09](#d-2615--nexts-press-says-the-next-steps-next-at-once-from-the-views-nextahead--2026-12-09)
+- [D-2616 · A step's cards keep the room of its longest change and smart swap from a pick's press to the next · 2026-12-09](#d-2616--a-steps-cards-keep-the-room-of-its-longest-change-and-smart-swap-from-a-picks-press-to-the-next--2026-12-09)
+- [D-2617 · No risers' press shows what its answer will: the risers off the stage, and where it moves on, the count line gone and Next renamed · 2026-12-09](#d-2617--no-risers-press-shows-what-its-answer-will-the-risers-off-the-stage-and-where-it-moves-on-the-count-line-gone-and-next-renamed--2026-12-09)
 - [D-2640 · The import's progress refuses an answer that was sent on elsewhere, so a lapsed session's login page is asked again, not reloaded onto · 2026-12-09](#d-2640--the-imports-progress-refuses-an-answer-that-was-sent-on-elsewhere-so-a-lapsed-sessions-login-page-is-asked-again-not-reloaded-onto--2026-12-09)
 - [D-2641 · A fix's commit message names what its test covers and what it doesn't · 2026-12-09](#d-2641--a-fixs-commit-message-names-what-its-test-covers-and-what-it-doesnt--2026-12-09)
 - [D-2642 · D-2429's case is the pipeline's contrast case on the bar's primary button: a run without the visual project fails on the defect · 2026-12-09](#d-2642--d-2429s-case-is-the-pipelines-contrast-case-on-the-bars-primary-button-a-run-without-the-visual-project-fails-on-the-defect--2026-12-09)
@@ -1579,6 +1582,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2747 · The lane's mutants killed, and two rules given one home each (the handback's mutation and coverage gates) · 2026-12-09](#d-2747--the-lanes-mutants-killed-and-two-rules-given-one-home-each-the-handbacks-mutation-and-coverage-gates--2026-12-09)
 - [D-2748 · The smart swaps' tests count the swaps shown, beside the upload's hidden link (#295) · 2026-12-09](#d-2748--the-smart-swaps-tests-count-the-swaps-shown-beside-the-uploads-hidden-link-295--2026-12-09)
 - [D-2749 · With the script, a chosen file is uploaded at once · 2026-12-09](#d-2749--with-the-script-a-chosen-file-is-uploaded-at-once--2026-12-09)
+- [D-2780 · Next's press gives Next the next step's words and its step, so a press before the answer goes where it says · 2026-12-09](#d-2780--nexts-press-gives-next-the-next-steps-words-and-its-step-so-a-press-before-the-answer-goes-where-it-says--2026-12-09)
+- [D-2781 · The room a pick keeps: a swap down and one up on rows of their own, one mixin, its words once on the lists, bounded by every part and every form · 2026-12-09](#d-2781--the-room-a-pick-keeps-a-swap-down-and-one-up-on-rows-of-their-own-one-mixin-its-words-once-on-the-lists-bounded-by-every-part-and-every-form--2026-12-09)
+- [D-2782 · The estimate's height is read once a view is drawn, not at the press · 2026-12-09](#d-2782--the-estimates-height-is-read-once-a-view-is-drawn-not-at-the-press--2026-12-09)
+- [D-2783 · What the presses share has one home each: hush, photoBoxes, estimateOf and StepName · 2026-12-09](#d-2783--what-the-presses-share-has-one-home-each-hush-photoboxes-estimateof-and-stepname--2026-12-09)
 - [D-2805 · The graphics' name key's Site Health test is added through DirectTests, and only while the shop offers or keeps a graphic · 2026-12-09](#d-2805--the-graphics-name-keys-site-health-test-is-added-through-directtests-and-only-while-the-shop-offers-or-keeps-a-graphic--2026-12-09)
 - [D-2806 · The purge reads a graphic's orders through HoldingOrders, and its own copy goes · 2026-12-09](#d-2806--the-purge-reads-a-graphics-orders-through-holdingorders-and-its-own-copy-goes--2026-12-09)
 
@@ -22689,6 +22696,44 @@ Each moved class has every public method of the copy, static as it was, with the
 
 **Status:** Accepted. #273 closes with it; #278's trace half closes with it, its shift half is #228's.
 
+### D-2615 · Next's press says the next step's Next at once, from the view's `next.ahead` · 2026-12-09
+
+**Context.** #228, as D-2614's test now names it: with the state route's answers a second late, past the 500 ms CLS leaves out (D-406), Next's answer renamed Next ("Next: Trucks" to "Next: Wheels"). The bar's actions grew 6 px wider on desktop and phone, and on a phone a name that takes two lines where the last took one moved Next's words.
+
+**Decision.** The view gives each step's Next `ahead`, what the next step's own Next will say, empty where Next goes to the review and at the review (`step.next.ahead`, `bar.next.ahead`). Next's press shows it at once (`renaming()` in `press-onward.ts`), inside the 500 ms the press's own input leaves out, as the press already shows the next step's Back and hides the width line (D-406, D-512); a limit puts the words back (`holdUndo`). web.dev's Optimize CLS: content that changes after an input should change within the 500 ms it leaves out, or have its space set aside ("reserving the space for them in the initial layout", <https://web.dev/articles/optimize-cls>).
+
+**Tried and left out.** A Next button holding the room of every Next the kit can say, unseen in one grid cell: with `ahead` it held nothing the motion test could show (its break passed on both projects), so it went, and with it the class that listed the labels.
+
+**Tests.** Red: the motion test (builder.spec.ts:6424), answers held a second, on e29ffe9b: "step's layout shift: 0.0001 … div.cbuild-bar__actions 1050,623,202,48 to 1044,623,208,48" (builder.spec.ts:6641), desktop and phone. Green on chromium-desktop and chromium-phone. Break, `renaming()` giving nothing: "step's layout shift: 0.0001 … div.cbuild-bar__actions 1050,623,202,48 to 1044,623,208,48" on desktop, 0.0002 on a phone, and No risers' "div.cbuild-bar__actions 166,528,216,44 to 160,512,222,60" on a phone. The unit tests hold `ahead` on each step, the last and the review (`HeldAnswerViewTest`); the store test holds the rename at the press and its undo at a limit.
+
+**Status:** Accepted. #228's first shift.
+
+### D-2616 · A step's cards keep the room of its longest change and smart swap from a pick's press to the next · 2026-12-09
+
+**Context.** #228: at a pick the store keeps one line, empty, for the change under each price and one control's height for the picked card's swaps (D-356, D-2213). The answer's words were longer: "+$2.00 over your pick" took two lines in a desktop card, and a swap took two lines where one was kept, so a warned card grew and shrank 15 px a second after the press ("li.cbuild-card.cbuild-card--warn 799,619,221,98 to 799,634,221,83").
+
+**Decision.** The view gives each step `room`: the change up and down at the step's dearest price, and a swap down and up naming its longest name at that price (`StepRoom`). No change is more than the dearest part, and a swap names one of the step's parts, so these bound what an answer can bring. From the press to the next press each card but a deck's compact one keeps the change's room, and the picked card's swaps line is as tall as the longest swap, both unseen: the change as two floats as wide as its line, the swaps as a grid cell under the links. No risers keeps no change room, as its answer says none. web.dev: "For content that may not have a fixed height … choose the most likely size", and "Removing the space set aside for elements can cause just as much CLS as inserting content", so the room goes only at the next press, whose own input window leaves its shift out (<https://web.dev/articles/optimize-cls>).
+
+**The estimate.** The bar's estimate keeps the height it had at the press until the next press: the last part's answer changed it, and a phone's bar moved its actions and the parts line ("grip's layout shift: 0.0008 … div.cbuild-bar__actions 179,803,203,37 to 179,785,203,44").
+
+**Tried and left out.** The swaps line kept through an answer that brings swaps: its break did not fail the motion test, so it went. D-2781 brings it back, as a card offered two swaps needs both rows through the answer.
+
+**Left out, after the lane audit (D-2778, D-2781).** The room's price is the step's dearest part, listed or hidden, on the page or past it; its name is the listed cards' longest alone, as a name past the page would load every product the step holds, so a swap naming an unlisted part with a longer name than any listed may still take more room than kept. Every form is in the room: a change up, the same price and Included in one, a change down, a swap for less, and a step up for more, for less and at the same price. Longest is counted in characters (`mb_strlen`): the amounts are in tabular figures, so for them it is the widest, but in a proportional face a name's characters only near its width, and the server measures no width.
+
+**Tests.** Red as D-2614 names it (wheels and swapped, 0.0005), and on chromium-phone the grip line above, 0.0008, on e29ffe9b. Green on both projects, twice over (`--repeat-each 2`). Breaks: no estimate hold (`reserve` setting no height), on chromium-phone in each of four runs (`--repeat-each 4`), "grip's layout shift: 0.0008 … div.cbuild-bar__actions 179,803,203,37 to 179,785,203,44": the shift does not come in every run, so the break is counted over four; no change room (`changed = false` in `reserve`), "swapped's layout shift: 0.0002 … span.cbuild-card__fit.cbuild-card__fit--fits 900,540,109,20 to 900,560,109,20"; no swaps room (the template's `data-down`/`data-up` left out, re-run alone), "wheels's layout shift: 0.0002 … li.cbuild-card.cbuild-card--warn 799,638,221,78 to 799,654,221,63" and "swapped's layout shift: 0.0002 … li.cbuild-card.cbuild-card--warn 799,658,221,57 to 799,673,221,41" on chromium-desktop. `HeldAnswerViewTest` holds the room's words; `held-room.test.ts` holds where it is kept and given back. Infection: `StepRoom`'s -1 and 1 to `SwapWords::swap()` are equivalent as -2, -0 and 2, since a swap down's words take no change and a swap up's only its sign; `infection.json5` leaves those lines out of the integer mutators, keeping 1 as 0, which says "same price" and is killed.
+
+**Status:** Accepted.
+
+### D-2617 · No risers' press shows what its answer will: the risers off the stage, and where it moves on, the count line gone and Next renamed · 2026-12-09
+
+**Context.** #228: No risers' answer, a second late, took the risers off the picture, moved the side labels after them, and where the wheels need no riser moved the builder on to the next step, whose count line and cards moved under the heading: 0.0055 on desktop, 0.0527 on a phone.
+
+**Decision.** The view says whether leaving the slot moves the builder on (`step.leave.onward`, by the rule that shows the risers step, now its own class `Service\RiserNeed`, as `Builder` shipped in 1.9.0, D-1351). No risers' press (`press-leave.ts`) takes the risers off the stage and closes the other photos over them in the next frame, and where it moves on empties the count line and gives Next the next step's words (D-2615), each put back by a limit. The press contract holds the foretelling to the server's answer: its 'no risers' answer is now asked as the step's form asks it, with `_on`, which the fixture had left out, so it read as a link asking for the risers step and stayed on it.
+
+**Tests.** Red as D-2614 names it ("removed's layout shift: 0.0055 … p.cbuild-step__more 799,147,451,30 to 799,191,451,30"). Green on both projects. Break, the press without `leave()`: "removed's layout shift: 0.0043 … p.cbuild-step__more 799,147,451,30 to 799,191,451,30" on desktop and 0.0475 on a phone. `press-leave.test.ts` holds each part and its undo; the press contract with renaming broken: "expected { next: 'Next: Bearings', … } to deeply equal { next: 'Next: Hardware', … }".
+
+**Status:** Accepted. #228 closes with D-2615 to D-2617, and #278's shift half with it.
+
 ### D-2640 · The import's progress refuses an answer that was sent on elsewhere, so a lapsed session's login page is asked again, not reloaded onto · 2026-12-09
 
 **Context.** ALL-F-1's rest, open after 1.9.0 (D-2426, `docs/AUDIT-1.9.0.md`, Open after the tag). D-2422 refuses an answer whose `ok` is false. A session that lapses during an import is sent on by `auth_redirect()` to `wp-login.php?reauth=1` with a 302 (`wp-includes/pluggable.php:1345-1348`, WordPress 7.1.5), and `fetch()` follows it to the login page, which answers 200. That page has no bar, so the screen read the run as finished and reloaded onto the login page mid-import. D-2426 called that sound; M20's plan (item 8) asks that it no longer happen.
@@ -23758,6 +23803,50 @@ In #294's lane audit, finding 6: the builder never asked whether any type is sav
   - axe on both states.
 - The editor's other tests choose a file through one helper that presses Upload only without the script.
 - Vitest's "a file chosen" tests cover the change handler.
+
+**Status:** Accepted.
+
+### D-2780 · Next's press gives Next the next step's words and its step, so a press before the answer goes where it says · 2026-12-09
+
+**Context.** The lane audit of #228 (D-2778), should-fix 2: `renaming()` (D-2615) gave the bar's Next the next step's words alone, and the bar's button sends `state.view.bar.next.value` (`templates/builder/bar.php`). At No risers that moves the builder on, Next read "Next: Hardware" and went to Bearings until the answer came; a press of it in that second went where it did not say.
+
+**Decision.** `next.ahead` is the next step's Next whole, `{text, value}`, on the step and on the bar (`StepView`, `BarView::ahead()`, `schema/state.json`), both empty where Next goes to the review and at the review and on the change panel. `renaming()` gives Next both and puts both back at a limit. The state route's shape changes inside 1.10.0, which has not shipped.
+
+**Tests.** Red, `store.test.ts` "gives Next the next step’s words and step at No risers’ press, and both back at a limit": "expected { text: { …(2) }, …(3) } to deeply equal { text: 'Next: Hardware', …(2) }". Green. Break, `renaming()` setting the words alone: that test, "expected { text: 'Next: Hardware', …(3) } to match object", with `press-leave.test.ts` "expected 'bearings' to be 'hardware'" and the Next press's "where it says: expected 'trucks' to be 'wheels'". `HeldAnswerViewTest` holds each step's `ahead` and the bar's on a step alone; the press fixtures were written again (`CBUILD_WRITE_PRESSES=1`).
+
+**Status:** Accepted.
+
+### D-2781 · The room a pick keeps: a swap down and one up on rows of their own, one mixin, its words once on the lists, bounded by every part and every form · 2026-12-09
+
+**Context.** The lane audit (D-2778): should-fix 1, the swaps' room put a swap down's words and a swap up's in one grid cell, so it kept the taller alone, and a card offered both (`Swapper::slot()`) wraps them to two rows in a 221 px card; should-fix 5, the swaps' room and the change's were two techniques, a grid cell and floats with `margin-inline-end: -100%`; minor 7, the room's four strings were bound on every card; minor 8, the room was bounded by the listed page's prices and by two of the forms.
+
+**Decision.**
+
+- **Rows.** One private mixin, `-room()` in `_cards.scss`, lays the room's words out unseen in the grid cells the answer's own take. The change keeps one cell, its words in a span of their own (`templates/builder/step.php`), as one change is said; the swaps keep two rows, the second swap in the second. The swaps' room is now kept through an answer that brings swaps too (`carry()`), which D-2616 had left out, as one swap fills the first row and the second stays until the next press.
+- **Once.** `StepRoom::of()` gives the words as the custom properties `--cbuild-room-more`, `--cbuild-room-less`, `--cbuild-room-down` and `--cbuild-room-up`, each a CSS string with a quote and a backslash escaped and a control character a space, which the step's lists hold (`data-wp-bind--style`) for every card to read. They are listed in `docs/HOOKS.md` with the properties the builder sets.
+- **Bounds.** The state answer gives the step's `dearest` part's price over every part it holds, offered or hidden, listed or not (`StateAnswer::dearest()`), and the room takes the longer of it and the listed cards'. Every form is in the room (D-2616 says what is left out).
+
+**Tests.** Red, the late-answer test (`builder.spec.ts`, "a pick’s answer a second late moves nothing on the page"), its new case giving the picked wheels a second swap, with the room as 1.9.0's tree kept it, one row dropped at an answer with swaps: on chromium-phone "the wheels, offered both swaps's layout shift: 0.012 … cbuild-card 639→687". Green on chromium-desktop and chromium-phone. Break, the swaps in one row (`$stacked: false`): "the swap up under the swap down" on both. The motion test with answers a second late (`CBUILD_STATE_DELAY=1000`) green on both. `StateAnswerTest` holds the dearest part, hidden and past the page; its break, the hidden left out: "'$54.00'" for "'$99.00'". `HeldAnswerViewTest` holds the style, the dearest part past the page, the escaping and a step that lists nothing. Infection on the changed lines: a step up at a change of 1, -1 or 0 says only the sign, and "same price" is the shortest in English, the suite's language, so its five integer mutants are ignored with that reason, as D-2616's swap down is. The state answer carries what bounds the room, `dearest` and `step_parts` (named so, not `parts`, which would read as the build's parts), listed in the published schema as fields added in 1.10.0. A step that holds one part, listed or hidden, can offer no swap, so it keeps no swap rows: its break, the rows kept at one part (`< 1` for `< 2`), fails `HeldAnswerViewTest` at "one part" with both swap words in the style. The style budget: 9,823 of 10,240 B Brotli (9,825 right to left), from 9,791 before the mixin and the custom properties, and the script 14,566 of 15,360 B.
+
+**Status:** Accepted.
+
+### D-2782 · The estimate's height is read once a view is drawn, not at the press · 2026-12-09
+
+**Context.** The lane audit (D-2778), minor 6: the builder's click listener gave back the estimate's room (`roomGone()`), and `reserve()` then read the estimate's height in the same task, a forced layout inside every pick's interaction.
+
+**Decision.** The estimate's own height is read in the frame after a view is drawn (`measureEstimate()`, from `show.ts` and at the store's start), with the room it keeps set aside for the read and put back; a press sets the height read and lays nothing out. A press before any height is read keeps none, as no answer has yet changed the estimate.
+
+**Tests.** Red, `held-room.test.ts` "keeps the bar’s estimate at its height as drawn from the press until the next, reading no layout at the press": "read in the frame after, not at once: expected "vi.fn()" to not be called at all, but actually been called 1 times". Green. `store.test.ts` "reads the estimate’s height once the builder starts and once an answer is drawn, for a press to keep" holds both reads and a test's reset; StrykerJS on the changed lines killed each, the start's read, the answer's and the reset's. The empty height a page starts with is marked equivalent: any word but a length is a value the browser refuses. The motion test with answers a second late green on both Chromium projects, the grip's estimate hold among them. "paints a pick within 100 ms on a CPU slowed four times" failed once at 104 ms on chromium-phone in the focused run under its load, and passed alone three times after.
+
+**Status:** Accepted.
+
+### D-2783 · What the presses share has one home each: hush, photoBoxes, estimateOf and StepName · 2026-12-09
+
+**Context.** The lane audit (D-2778): should-fix 3, "blank the Showing count and put it back at a limit" had three homes (`press-leave.ts`, `press-onward.ts`, `press-fold.ts`); should-fix 4, `press-leave.ts` copied `show.ts`'s measuring of the stage's photos; minors 9 to 11, the bar's estimate found in two modules, "Review, or the step's label" said three times in `RailView` and `StepView`, and `leave` imported under the action's own name in `card-actions.ts`.
+
+**Decision.** `hush()` in `press-undo.ts` empties the line and gives what puts it back, a line sent with no count put back empty as before; `photoBoxes()` in `boxes.ts` and `estimateOf()` in `root.ts` find what they did; `StepName::of()`, a class of its own as a release adds no static method to a class the previous release shipped (D-1351), names a step; `card-actions.ts` imports `leave` as `leaveSlot`.
+
+**Tests.** `press-helpers.test.ts` and `HeldAnswerViewTest` hold the helpers. Break, `hush()` putting back an empty line: six tests, among them "takes the deck step’s width line and its count away at the press of Next, and puts them back at a limit" and "asks the width question again … when the press hits a limit". Every press test green as before.
 
 **Status:** Accepted.
 

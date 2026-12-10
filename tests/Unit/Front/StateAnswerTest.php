@@ -219,7 +219,7 @@ final class StateAnswerTest extends TestCase {
 	public function test_with_nothing_picked_the_first_step_lists_its_parts_each_with_its_card(): void {
 		$answer = $this->answer();
 
-		self::assertSame( array( 'kit', 'step', 'ready', 'texts', 'presets', 'steps', 'options', 'hidden', 'filters', 'matching', 'more', 'refused', 'problems', 'changes', 'swaps', 'total', 'picture', 'delivery', 'notes', 'shelf', 'bearings_included', 'currency' ), array_keys( $answer ) );
+		self::assertSame( array( 'kit', 'step', 'ready', 'texts', 'presets', 'steps', 'options', 'hidden', 'filters', 'matching', 'more', 'dearest', 'step_parts', 'refused', 'problems', 'changes', 'swaps', 'total', 'picture', 'delivery', 'notes', 'shelf', 'bearings_included', 'currency' ), array_keys( $answer ) );
 		// How the shop writes a price, for a page that formats a total itself (milestone 11, sent from 1.0.0).
 		self::assertSame(
 			array(
@@ -907,13 +907,16 @@ final class StateAnswerTest extends TestCase {
 		$trucks = array( Shop::priced( Builds::truck( '149' ), 5400 ) );
 		for ( $id = 2001; $id <= 2030; $id++ ) {
 			$narrow   = Builds::truck( '139' );
-			$trucks[] = Shop::priced( new Part( $id, $narrow->brand, $narrow->specs, 0, true ), 5000 );
+			$trucks[] = Shop::priced( new Part( $id, $narrow->brand, $narrow->specs, 0, true ), 2030 === $id ? 9900 : 5000 );
 		}
 		$parts[ SlotKey::TRUCKS ] = $trucks;
 		$this->kits->add( self::KIT, Shop::kit(), $parts );
 
 		$answer = $this->answer( array( SlotKey::DECK => 103 ), SlotKey::TRUCKS );
 		self::assertSame( range( 2001, 2024 ), self::ids( $answer['hidden'] ) );
+		// The step's dearest part bounds the room its cards keep, though it is hidden and past the page (D-2781).
+		self::assertSame( '$99.00', $answer['dearest'] );
+		self::assertSame( 31, $answer['step_parts'], 'every part the step holds, offered and hidden' );
 		self::assertSame( 30, self::step( $answer, SlotKey::TRUCKS )['hidden'] );
 
 		$picked = $this->answer(
@@ -1736,6 +1739,8 @@ final class StateAnswerTest extends TestCase {
 			self::assertSame( array(), $none['asked'], 'nothing looked up' );
 		}
 		self::assertSame( array(), $this->answer( self::COMPLETE, State::REVIEW )['swaps'], 'none without the swaps' );
+		$review = $this->answer( self::COMPLETE, State::REVIEW );
+		self::assertSame( array( '', 0 ), array( $review['dearest'], $review['step_parts'] ), 'the review lists no part, so keeps no room (D-2781)' );
 	}
 
 	// #135: the board for less takes, in a later slot, a part the build's own picks hid. The 58 mm wheels need the 1/4"

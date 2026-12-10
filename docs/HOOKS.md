@@ -886,6 +886,7 @@ A slot's key starts with a letter, so none can be one.
 | `bearings_included` | 1.0.0 | Whether the wheels picked come with their bearings, so the kit's bearings slot counts as filled and its step is no step (D-246). |
 | `currency` | 1.0.0 | How the shop writes a price, for a page that formats a total itself: `code`, `symbol` (plain text), `decimals`, `decimal_separator`, `thousand_separator` and `format`, WooCommerce's pattern with the symbol as `%1$s` and the amount as `%2$s`, as plain text: a space between them is a no-break space, not `&nbsp;` (D-290). From WooCommerce's settings and their filters, so a currency switcher's answer is the one sent. |
 | `reopened` | 1.0.0 | Only in the answer to a build link carrying `_saved`, the UUID of the signed-in customer's own saved build of this kit, where it has changed: `changes` (each `slot`, `label`, `was`, `name`, `reason` of `gone`, `sold_out` or `no_fit`, and `closest`, `id` and `name`, or null), `prices` (each kept part whose price changed, `then` and `now` as text), the totals `then` (null where no prices were kept in this currency) and `now`, the `picks` with the closest parts in place, and the `first` slot that changed. The answer's state is that build, at the review (D-254, D-278). |
+| `dearest`, `step_parts` | 1.10.0 | The price of the current step's dearest part, offered or hidden, listed or not, as the shop writes it, and how many parts the step holds, offered and hidden; empty and 0 on the review. They bound the room a pick's answer may need (`view.step.room`, D-2781). |
 
 **Removed in 1.10.0:** `view.graphic.held` (1.9.0), why the build waited out of the cart while a graphic was placed, which the editor and the review showed (D-2258). A3 lifts the cart hold for the proof's two confirmations (D-2204), and the line goes with it, with the editor's `cbuild-graphic__held` and the review's `#cbuild-review-held` (D-2505).
 
@@ -1020,6 +1021,10 @@ From 0.7.0 the builder sets these on the board and its layers, for a theme's rul
 | `--cbuild-bar-size` | 1.0.0 | On the page's root, with JavaScript: the bar's height while it sticks over the page, which the page's scroll padding reads so focus stays clear of it (D-272) |
 | `--cbuild-start-words` | 1.7.0 | On "Build a complete with this deck" (`.cbuild-start__link`), with JavaScript: the words it takes where the theme's own do not read on its fill (#149, D-416). Set from 1.3.0, listed from 1.7.0, when its script came under the API's scan (L1-15) |
 | `--cbuild-start-ink` | 1.7.0 | On the same button: the colour of the outline it takes where the theme draws it as Add to cart's twin (#149, D-416). Set from 1.3.0, listed from 1.7.0 |
+| `--cbuild-room-more` | 1.10.0 | **@since 1.10.0** (D-2781). On a step's lists (`.cbuild-cards`): the longest change a card can say, as a CSS string, which a card keeps unseen from a pick's press to the next so a late answer moves nothing (#228, D-2616) |
+| `--cbuild-room-less` | 1.10.0 | **@since 1.10.0** (D-2781). The same for a change down |
+| `--cbuild-room-down` | 1.10.0 | **@since 1.10.0** (D-2781). The longest swap for less the picked card can be offered, kept on its own row |
+| `--cbuild-room-up` | 1.10.0 | **@since 1.10.0** (D-2781). The longest step up, on the row under it |
 
 From 1.1.0 the builder's motion (spec: Milestone 11; D-256, D-305). Each moment moves `transform` and `opacity` alone, and is cut short by the shopper's next press or pick:
 

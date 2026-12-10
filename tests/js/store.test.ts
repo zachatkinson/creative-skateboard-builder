@@ -12,6 +12,9 @@ import { reset } from '../../assets/src/builder/reset';
 import { reveal } from '../../assets/src/builder/clearance';
 import '../../assets/src/builder/view';
 import { HOLD, SLOW, WAIT } from '../../assets/src/builder/navigate';
+import { undoPress } from '../../assets/src/builder/press-undo';
+import { reserve, roomGone } from '../../assets/src/builder/held-room';
+import { rooted } from '../../assets/src/builder/root';
 
 interface Actions {
 	submit: ( event: SubmitEvent ) => void;
@@ -1191,6 +1194,71 @@ describe( 'the store', () => {
 		expect( step.leave.checked, 'No risers picked' ).toBe( true );
 	} );
 
+	// D-2617: No risers' press takes the risers off the stage at once; a part's press leaves the stage to its answer.
+	it( 'takes the risers off the stage at No risers’ press, and not at a part’s', () => {
+		const { radio } = form();
+		const stage = () => ( {
+			items: [ { key: 'wheels' }, { key: 'risers' } ],
+		} );
+		state.view = {
+			...START,
+			picture: stage(),
+			step: {
+				slot: 'risers',
+				options: [ { value: '31', checked: false } ],
+				leave: { checked: false, onward: false },
+			},
+		};
+		radio.value = '31';
+		actions.pick( { target: radio } as unknown as Event );
+		const keys = () =>
+			( state.view.picture as { items: { key: string }[] } ).items.map(
+				( item ) => item.key
+			);
+		expect( keys(), 'a part’s press' ).toEqual( [ 'wheels', 'risers' ] );
+
+		radio.value = '0';
+		actions.pick( { target: radio } as unknown as Event );
+		expect( keys(), 'No risers’ press' ).toEqual( [ 'wheels' ] );
+	} );
+
+	// The lane audit (D-2780): No risers that moves the builder on said the next step's Next, "Next: Hardware", while the
+	// button still went to Bearings, the step the answer shows; a press of it before the answer went where it did not say.
+	it( 'gives Next the next step’s words and step at No risers’ press, and both back at a limit', () => {
+		const { radio } = form();
+		type Next = {
+			text: string;
+			value: string;
+			ahead: { text: string; value: string };
+		};
+		const own: Next = {
+			text: 'Next: Bearings',
+			value: 'bearings',
+			ahead: { text: 'Next: Hardware', value: 'hardware' },
+		};
+		state.view = {
+			...START,
+			step: {
+				slot: 'risers',
+				options: [ { value: '31', checked: false } ],
+				leave: { checked: false, onward: true },
+			},
+			bar: { next: structuredClone( own ) },
+		};
+		const next = (): Next =>
+			( state.view as unknown as { bar: { next: Next } } ).bar.next;
+		radio.value = '0';
+		actions.pick( { target: radio } as unknown as Event );
+		// The pick readies Next too, which is its own test's.
+		expect( next() ).toMatchObject( {
+			...own,
+			text: 'Next: Hardware',
+			value: 'hardware',
+		} );
+		undoPress();
+		expect( next() ).toMatchObject( own );
+	} );
+
 	// D-279: a size picked after the card is a pick of the step, so its card stays picked and the size is marked.
 	it( 'marks a size picked after its card in the store, and keeps the card picked', () => {
 		const { radio } = form();
@@ -1671,6 +1739,49 @@ describe( 'the store', () => {
 		);
 		await settle();
 	}
+
+	// D-2782: a press keeps the estimate at the height last drawn, read in a frame once the builder starts and once each
+	// answer is drawn, so the press itself lays nothing out.
+	it( 'reads the estimate’s height once the builder starts and once an answer is drawn, for a press to keep', async () => {
+		document.body.innerHTML = `
+			<div class="cbuild">
+				<p class="cbuild-bar__estimate"></p>
+				<a href="/?cbuild%5Bstep%5D=trucks">Next</a>
+			</div>`;
+		const div = document.querySelector< HTMLElement >( '.cbuild' )!;
+		const estimate = div.querySelector< HTMLElement >(
+			'.cbuild-bar__estimate'
+		)!;
+		let height = 20;
+		estimate.getBoundingClientRect = () => ( { height } ) as DOMRect;
+		setElement( div );
+		(
+			defined.definition as { callbacks: { init: () => void } }
+		 ).callbacks.init();
+		setElement( document.querySelector( 'a' ) );
+		const shown = (): Parameters< typeof reserve >[ 0 ] =>
+			state.view as unknown as Parameters< typeof reserve >[ 0 ];
+		vi.advanceTimersToNextFrame();
+		height = 40;
+		reserve( shown(), '0' );
+		expect( estimate.style.minBlockSize, 'as the builder started' ).toBe(
+			'20px'
+		);
+		roomGone( shown() );
+		await move();
+		vi.advanceTimersToNextFrame();
+		height = 60;
+		reserve( shown(), '0' );
+		expect( estimate.style.minBlockSize, 'as the answer drew it' ).toBe(
+			'40px'
+		);
+		roomGone( shown() );
+		// A test's reset forgets it, as a new page has read none.
+		reset();
+		rooted( div );
+		reserve( shown(), '0' );
+		expect( estimate.style.minBlockSize, 'after a reset' ).toBe( '' );
+	} );
 
 	it( "puts focus on the new step's heading once the page shows it, and says the step in the title", async () => {
 		const div = builder();
@@ -4283,7 +4394,7 @@ describe( 'what a press foretells', () => {
 			next: { value: 'trucks' },
 		},
 		bar: {
-			next: { ready: true, missing: '' },
+			next: { ready: true, missing: '', ahead: { text: '', value: '' } },
 			back: {
 				shown: false,
 				url: '',
@@ -4316,6 +4427,52 @@ describe( 'what a press foretells', () => {
 		await vi.advanceTimersByTimeAsync( 50 );
 		expect( back() ).toEqual( FIRST.bar.back );
 		expect( state.limited ).toBe( 'Later.' );
+	} );
+
+	// #228 (D-2615): Next named the step after the next a second late, with the answer; on a phone, where some names
+	// take two lines, its words moved. The view gives the next step's Next, which the press shows; a limit puts it back.
+	it( 'says the next step’s Next at the press of Next, and its own again at a limit', async () => {
+		const { next } = builder();
+		const named = structuredClone( FIRST ) as unknown as {
+			bar: {
+				next: {
+					text?: string;
+					value?: string;
+					ahead?: { text: string; value: string };
+				};
+			};
+		};
+		named.bar.next.text = 'Next: Trucks';
+		named.bar.next.value = 'trucks';
+		named.bar.next.ahead = { text: 'Next: Wheels', value: 'wheels' };
+		state.view = named as unknown as typeof state.view;
+		reply = () =>
+			new Response( JSON.stringify( { message: 'Later.' } ), {
+				status: 429,
+				headers: { 'Content-Type': 'application/json' },
+			} );
+		const words = (): string | undefined =>
+			( state.view as unknown as typeof named ).bar.next.text;
+		const to = (): string | undefined =>
+			( state.view as unknown as typeof named ).bar.next.value;
+		actions.submit(
+			new SubmitEvent( 'submit', { submitter: next, cancelable: true } )
+		);
+		expect( words() ).toBe( 'Next: Wheels' );
+		expect( to(), 'where it says' ).toBe( 'wheels' );
+		await settle();
+		await vi.advanceTimersByTimeAsync( 50 );
+		expect( words() ).toBe( 'Next: Trucks' );
+		expect( to() ).toBe( 'trucks' );
+		// The last step's Next goes to the review, which has no Next of its own: its words stay.
+		const { next: last } = builder();
+		named.bar.next.ahead = { text: '', value: '' };
+		state.view = structuredClone( named ) as unknown as typeof state.view;
+		reply = () => new Promise< Response >( () => undefined );
+		actions.submit(
+			new SubmitEvent( 'submit', { submitter: last, cancelable: true } )
+		);
+		expect( words() ).toBe( 'Next: Trucks' );
 	} );
 
 	it( 'leaves Back as it is where the step has its own, the view gives none, or the press is no Next', () => {
@@ -4586,6 +4743,7 @@ describe( 'what a press foretells', () => {
 			step: {
 				slot: 'deck',
 				hasLead: true,
+				compact: true,
 				options: [
 					{ value: '11', hasDelta: false, recommended: true },
 					{ value: '12', hasDelta: false, recommended: false },
@@ -4603,7 +4761,8 @@ describe( 'what a press foretells', () => {
 			( state.view as { presets: { shown: boolean } } ).presets.shown
 		).toBe( false );
 		expect( step.hasLead ).toBe( false );
-		// No card has swaps, and as a deck is never swapped none keeps a line for them (#228, D-2213).
+		// No card has swaps, and as a deck is never swapped none keeps a line for them (#228, D-2213); a deck's
+		// compact card keeps no room for its change either (D-2616).
 		expect( step.options ).toEqual( [
 			{
 				value: '11',
@@ -4612,6 +4771,7 @@ describe( 'what a press foretells', () => {
 				checked: false,
 				hasSwaps: false,
 				swapsHeld: false,
+				deltaHeld: false,
 			},
 			{
 				value: '12',
@@ -4620,6 +4780,7 @@ describe( 'what a press foretells', () => {
 				checked: true,
 				hasSwaps: false,
 				swapsHeld: false,
+				deltaHeld: false,
 			},
 			null,
 		] );
