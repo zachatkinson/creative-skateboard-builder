@@ -220,6 +220,18 @@ final class SiteHealthTest extends IntegrationTestCase {
 	// The 1.9.0 release audit's UPD-2 (D-2276): the graphics' retention is filed in the upkeep group, which Site Health
 	// left out for the import's expiry (D-1767); its failure is personal data kept past its time, so it is counted. The
 	// upkeep group's other jobs still are not.
+	// The release audit's UPD-3 and UPD-6 (D-2835): the print file's jobs have a group of their own, and a failed one
+	// is counted, with words that fit any of the plugin's jobs.
+	public function test_a_failed_print_job_reaches_site_health_in_words_for_any_job(): void {
+		$jobs = $this->tests()['direct']['cbuild_jobs']['test'];
+		self::assertStringContainsString( 'makes print files in the background', $jobs()['description'] );
+		\ActionScheduler::store()->mark_failure( (string) as_enqueue_async_action( \CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys::JOB, array( 'order' => 1, 'item' => 2 ), \CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys::PRINT_GROUP ) );
+		$result = $jobs();
+		self::assertSame( 'recommended', $result['status'] );
+		self::assertSame( '1 background job of the skateboard builder has failed', $result['label'] );
+		self::assertStringContainsString( 'an approved graphic left without its print file', $result['description'] );
+	}
+
 	public function test_a_failed_graphics_retention_reaches_site_health(): void {
 		$jobs = $this->tests()['direct']['cbuild_jobs']['test'];
 		\ActionScheduler::store()->mark_failure( (string) as_enqueue_async_action( ImportExpiry::JOB, array(), Upkeep::GROUP ) );
@@ -639,7 +651,7 @@ final class SiteHealthTest extends IntegrationTestCase {
 		$section = $info['creative-skateboard-builder'];
 		self::assertSame( 'Creative Skateboard Builder', $section['label'] );
 		self::assertArrayNotHasKey( 'private', $section );
-		self::assertSame( array( 'version', 'schema', 'order', 'mapping', 'discount', 'coupons', 'rate', 'proxy', 'assembly', 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_hourly', 'graphic_site_count', 'graphic_unordered_days', 'graphic_ordered_days', 'graphic_space_margin', 'myBuilds', 'index', 'failedJobs', 'freeSpace' ), array_keys( $section['fields'] ) );
+		self::assertSame( array( 'version', 'schema', 'order', 'mapping', 'discount', 'coupons', 'rate', 'proxy', 'assembly', 'recommended', 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_hourly', 'graphic_site_count', 'graphic_unordered_days', 'graphic_ordered_days', 'graphic_space_margin', 'myBuilds', 'graphic_print_dpi', 'graphic_lead_days', 'graphic_white', 'graphic_print_type', 'graphic_print_bleed', 'graphic_refusals', 'switch_defaults', 'index', 'failedJobs', 'freeSpace' ), array_keys( $section['fields'] ) );
 		// The release audit's UPD-10 (D-2279): the graphics' seven settings and My builds' address, at their defaults.
 		self::assertSame(
 			array( 10, 30, 5, 30, 200, 7, 90, 500, 'my-builds' ),
@@ -665,6 +677,72 @@ final class SiteHealthTest extends IntegrationTestCase {
 		self::assertSame( 'Up to date', $section['fields']['index']['value'], 'words on the page' );
 		self::assertSame( 'index_current', $section['fields']['index']['debug'], 'the code in what is copied' );
 		self::assertSame( 0, $section['fields']['failedJobs']['value'] );
+	}
+
+	// ALL-G-5 (D-2929, after D-2279): the tab says what the shop set, so every key of the settings has a row: the
+	// printing's six and the shop's switch defaults, from 1.10.0, and the Recommended order, which 1.5.0 left out.
+	public function test_the_info_tab_has_a_row_for_every_setting_as_the_shop_set_it(): void {
+		$this->service( SiteHealth::class )->register();
+		$named  = array(
+			'attribute_mapping'    => 'mapping',
+			'source_order'         => 'order',
+			'build_discount'       => 'discount',
+			'fixed_coupons'        => 'coupons',
+			'rate_limit'           => 'rate',
+			'trusted_proxy_header' => 'proxy',
+			'kit_defaults'         => 'assembly',
+			'recommended_order'    => 'recommended',
+		);
+		$fields = ( (array) apply_filters( 'debug_information', array() ) )['creative-skateboard-builder']['fields'];
+		foreach ( array( ...Options::settingsKeys(), \CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches::SETTING ) as $key ) {
+			self::assertArrayHasKey( $named[ $key ] ?? $key, $fields, $key . ' has no row on the Info tab' );
+		}
+		$rows = static fn( array $fields ): array => array_map(
+			static fn( string $key ): array => array( $fields[ $key ]['label'], $fields[ $key ]['value'], $fields[ $key ]['debug'] ?? null ),
+			array( 'recommended', 'graphic_print_dpi', 'graphic_lead_days', 'graphic_white', 'graphic_print_type', 'graphic_print_bleed', 'graphic_refusals', 'switch_defaults' )
+		);
+		self::assertSame(
+			array(
+				array( 'Recommended order', 'Featured, then by popularity', 'best_selling' ),
+				array( 'Print resolution (DPI)', 300, null ),
+				array( 'Days a one-off deck adds', 21, null ),
+				array( 'White in a graphic', 'Shows the wood', 'wood' ),
+				array( 'Print file type', 'PNG', 'png' ),
+				array( 'Print bleed (in)', '0.125', null ),
+				array( 'Reasons to refuse a graphic, the shop\'s own', 0, null ),
+				array( 'Kit features', '11 of 11 features are on', (string) wp_json_encode( \CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches::read( null )->toArray() ) ),
+			),
+			$rows( $fields ),
+			'at their defaults'
+		);
+		update_option(
+			Options::SETTINGS,
+			array(
+				'recommended_order'   => 'menu_order',
+				'graphic_print_dpi'   => 600,
+				'graphic_lead_days'   => 14,
+				'graphic_white'       => 'white',
+				'graphic_print_type'  => 'jpeg',
+				'graphic_print_bleed' => '0.25',
+				'graphic_refusals'    => "Not on our decks.\nToo soft.",
+				'switch_defaults'     => array( 'guide' => false, 'board_view' => '2d' ),
+			)
+		);
+		$fields = ( (array) apply_filters( 'debug_information', array() ) )['creative-skateboard-builder']['fields'];
+		self::assertSame(
+			array(
+				array( 'Recommended order', 'The shop\'s own order', 'menu_order' ),
+				array( 'Print resolution (DPI)', 600, null ),
+				array( 'Days a one-off deck adds', 14, null ),
+				array( 'White in a graphic', 'Prints white', 'white' ),
+				array( 'Print file type', 'JPEG', 'jpeg' ),
+				array( 'Print bleed (in)', '0.25', null ),
+				array( 'Reasons to refuse a graphic, the shop\'s own', 2, null ),
+				array( 'Kit features', '10 of 11 features are on', (string) wp_json_encode( \CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches::read( array( 'switch_defaults' => array( 'guide' => false, 'board_view' => '2d' ) ) )->toArray() ) ),
+			),
+			$rows( $fields ),
+			'the shop\'s own'
+		);
 	}
 
 	// The cohesion review's C-96 (D-1234): the Info tab is filled by a class of its own, which the hook hands to.

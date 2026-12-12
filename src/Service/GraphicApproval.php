@@ -14,6 +14,8 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
+use CreativeBranding\SkateboardBuilder\Port\ReviewLocks;
+use CreativeBranding\SkateboardBuilder\Port\ReviewTold;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -45,8 +47,10 @@ final class GraphicApproval {
 	 * @param Clock          $clock   The time.
 	 * @param Queue          $queue   The background jobs.
 	 * @param GraphicRelease $release Lets a refused line's graphic go (D-2496, D-2507).
+	 * @param ReviewLocks    $locks   One decision on a line at a time (D-2691, D-2830).
+	 * @param ReviewTold     $told    Says each decision taken: the order's notes and the emails' actions (P-9, D-2837).
 	 */
-	public function __construct( private GraphicReviews $reviews, private Clock $clock, private Queue $queue, private GraphicRelease $release ) {}
+	public function __construct( private GraphicReviews $reviews, private Clock $clock, private Queue $queue, private GraphicRelease $release, private ReviewLocks $locks, private ReviewTold $told ) {}
 
 	/**
 	 * Approve a line's graphic, and queue its print file; or say why not.
@@ -58,6 +62,26 @@ final class GraphicApproval {
 	 * @param int $by    Who approves it.
 	 */
 	public function approve( int $order, int $item, int $by ): ?ReviewRefusal {
+		if ( null === ( $this->reviews->lines( $order )[ $item ] ?? null ) ) {
+			return ReviewRefusal::Missing;
+		}
+		// Under the line's hold, as a refusal is, so an approval and a refusal at once don't both decide it (D-2830).
+		$refusal = $this->held( $order, $item, fn (): ?ReviewRefusal => $this->approved( $order, $item, $by ) );
+		if ( null === $refusal ) {
+			// Said here, once the hold is let go, so every caller leaves the note and sends the email (P-9, D-2837).
+			$this->told->approved( $order, $item );
+		}
+		return $refusal;
+	}
+
+	/**
+	 * Approve a line held for it, read again now it is held.
+	 *
+	 * @param int $order The order's ID.
+	 * @param int $item  The line's ID.
+	 * @param int $by    Who approves it.
+	 */
+	private function approved( int $order, int $item, int $by ): ?ReviewRefusal {
 		$found = $this->reviews->lines( $order )[ $item ] ?? null;
 		if ( null === $found ) {
 			return ReviewRefusal::Missing;
@@ -123,14 +147,42 @@ final class GraphicApproval {
 		if ( null === ( $this->reviews->lines( $order )[ $item ] ?? null ) ) {
 			return ReviewRefusal::Missing;
 		}
-		// One refusal of a line at a time, so two requests at once refund it once (A4's audit, F2, D-2691).
-		if ( ! $this->reviews->lock( $order, $item, $this->clock->now()->getTimestamp() ) ) {
+		// One decision on a line at a time, so two requests at once refund it once (A4's audit, F2, D-2691, D-2830).
+		$refusal = $this->held( $order, $item, fn (): ?ReviewRefusal => $this->refused( $order, $item, $reason, $reasons, $by, $byHand, $failed ) );
+		if ( null === $refusal ) {
+			// Said as an approval is, once the hold is let go (P-9, D-2837).
+			$this->told->refused( $order, $item, $reason, $this->refunded( $order, $item ) );
+		}
+		return $refusal;
+	}
+
+	/**
+	 * Whether a refused line was refunded: unless the order wasn't paid, when nothing was taken (A4's audit, F3,
+	 * D-2692). Read from the line as kept, since a refund may have changed whether the order reads as paid.
+	 *
+	 * @param int $order The order's ID.
+	 * @param int $item  The line's ID.
+	 */
+	private function refunded( int $order, int $item ): bool {
+		$line = $this->reviews->lines( $order )[ $item ] ?? null;
+		return null === $line || $line['review']->refunded;
+	}
+
+	/**
+	 * Take a decision with the line held, and let go of it after: Busy where another request holds it.
+	 *
+	 * @param int                        $order  The order's ID.
+	 * @param int                        $item   The line's ID.
+	 * @param callable(): ?ReviewRefusal $decide The decision.
+	 */
+	private function held( int $order, int $item, callable $decide ): ?ReviewRefusal {
+		if ( ! $this->locks->lock( $order, $item, $this->clock->now()->getTimestamp() ) ) {
 			return ReviewRefusal::Busy;
 		}
 		try {
-			return $this->refused( $order, $item, $reason, $reasons, $by, $byHand, $failed );
+			return $decide();
 		} finally {
-			$this->reviews->unlock( $order, $item );
+			$this->locks->unlock( $order, $item );
 		}
 	}
 

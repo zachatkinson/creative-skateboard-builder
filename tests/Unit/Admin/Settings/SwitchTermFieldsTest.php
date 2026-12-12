@@ -41,7 +41,14 @@ final class SwitchTermFieldsTest extends TestCase {
 	}
 
 	public function test_the_shut_card_says_how_many_are_on(): void {
-		self::assertSame( '11 of 11 features on', SwitchTermFields::summary( SwitchTermFields::shown( ShopSwitches::read( null ) ) ) );
-		self::assertSame( '9 of 11 features on', SwitchTermFields::summary( array( 'switch_guide' => '0', 'switch_ar' => '0', 'switch_board_view' => '2d' ) ), 'the board\'s view is not counted, a switch not shown is on' );
+		self::assertSame( '11 of 11 features are on', SwitchTermFields::summary( SwitchTermFields::shown( ShopSwitches::read( null ) ) ) );
+		self::assertSame( '9 of 11 features are on', SwitchTermFields::summary( array( 'switch_guide' => '0', 'switch_ar' => '0', 'switch_board_view' => '2d' ) ), 'the board\'s view is not counted, a switch not shown is on' );
+	}
+
+	// The 1.10.0 audit's UX-7: the plural followed how many features there are, so French said "1 fonctions" (D-2920).
+	public function test_the_summary_s_plural_follows_how_many_are_on(): void {
+		$off = array_fill_keys( array_diff( SwitchTermFields::names(), array( 'switch_guide', 'switch_board_view' ) ), '0' );
+		self::assertSame( '1 of 11 features is on', SwitchTermFields::summary( $off ) );
+		self::assertSame( '0 of 11 features are on', SwitchTermFields::summary( $off + array( 'switch_guide' => '0' ) ) );
 	}
 }

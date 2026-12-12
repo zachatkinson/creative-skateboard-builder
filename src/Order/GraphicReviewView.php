@@ -19,8 +19,8 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicShown;
 use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
+use CreativeBranding\SkateboardBuilder\Port\PrintJobs;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
-use CreativeBranding\SkateboardBuilder\Rest\RestNamespace;
 use CreativeBranding\SkateboardBuilder\Service\PlacedGraphic;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
 use WC_Order;
@@ -46,8 +46,9 @@ final class GraphicReviewView {
 	 * @param Closure(): GraphicReviews $reviews The orders' graphics.
 	 * @param Closure(): GraphicStore   $store   The graphics' records.
 	 * @param Closure(): PrintTerms     $terms   The shop's printing settings.
+	 * @param Closure(): PrintJobs      $jobs    Whether a line's print file is being made (D-2835).
 	 */
-	public function __construct( private Closure $reviews, private Closure $store, private Closure $terms ) {}
+	public function __construct( private Closure $reviews, private Closure $store, private Closure $terms, private Closure $jobs ) {}
 
 	/**
 	 * Each line's part of the box, in the order's order.
@@ -99,15 +100,17 @@ final class GraphicReviewView {
 			'decided'   => $review->decided(),
 			'approved'  => $approved,
 			'reasons'   => $reasons,
-			'original'  => null === $graphic ? '' : add_query_arg( '_wpnonce', wp_create_nonce( 'wp_rest' ), rest_url( RestNamespace::NAME . '/graphics/' . $line->token ) ),
+			'original'  => null === $graphic ? '' : GraphicShown::original( $line->token, $order->get_id() ),
 			// The proof draws the display copy, as the builder does, not the original of up to 30 megapixels (F12, D-2695).
-			'shown'     => null === $graphic ? '' : GraphicShown::address( $line->token ),
+			'shown'     => null === $graphic ? '' : GraphicShown::address( $line->token, $order->get_id() ),
 			'art'       => $art,
 			'dpi'       => $line->dpi,
 			'action'    => admin_url( 'admin-post.php' ),
 			'nonce'     => wp_create_nonce( GraphicReviewActions::nonce( $order->get_id(), $item ) ),
 			'download'  => $approved && '' !== $file ? GraphicReviewActions::download( $order->get_id(), $item ) : '',
 			'printable' => $approved,
+			// Being made only while its job waits or runs: one that failed or was cancelled says so (UPD-3, D-2835).
+			'making'    => $approved && '' === $file && ( $this->jobs )()->making( $order->get_id(), $item ),
 		);
 	}
 }

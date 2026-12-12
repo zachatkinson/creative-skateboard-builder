@@ -9,8 +9,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Graphic;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicKept;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 
@@ -105,5 +107,20 @@ final class GraphicKeptTest extends TestCase {
 		// A let-go older than the ordered clock's end changes nothing.
 		$older = new GraphicKept( self::retention(), self::at( -200 ), self::at( -150 ), array( 1 ) );
 		self::assertSame( self::at( -10 )->getTimestamp(), $older->endsAt( array( 1 => self::at( -100 ) ) )?->getTimestamp() );
+	}
+
+	// A4's audit, A-5 (D-2690), read in one place from the release audit's P-2 (D-2837): an order that ended lets the
+	// graphic go from its last change, the later of that and a release kept, and the orders still going hold it.
+	public function test_a_graphics_ended_orders_let_it_go_from_their_last_change_and_the_rest_hold_it(): void {
+		$graphic = new Graphic( 'abababababababababababababababab', 'user:1', GraphicType::Png, 10, 10, 5, self::at( 0 ), 0, array( 7, 8, 9 ) );
+		$kept    = GraphicKept::of( self::retention(), $graphic, array( 7 => self::at( 20 ), 8 => self::at( 30 ) ) );
+		self::assertSame( self::at( 37 )->getTimestamp(), $kept->endsAt( array() )?->getTimestamp(), 'the later end, with the open order gone' );
+		self::assertNull( $kept->endsAt( array( 7 => null, 9 => null ) ), 'the open order holds it; the ended one, though there, does not' );
+		$let = new Graphic( 'abababababababababababababababab', 'user:1', GraphicType::Png, 10, 10, 5, self::at( 0 ), 0, array( 7 ), self::at( 40 ) );
+		self::assertSame( self::at( 47 )->getTimestamp(), GraphicKept::of( self::retention(), $let, array( 7 => self::at( 20 ) ) )->endsAt( array() )?->getTimestamp(), 'a later release kept stands' );
+		self::assertSame( self::at( 57 )->getTimestamp(), GraphicKept::of( self::retention(), $let, array( 7 => self::at( 50 ) ) )->endsAt( array() )?->getTimestamp(), 'and a later end replaces it' );
+		$old = new Graphic( 'abababababababababababababababab', 'user:1', GraphicType::Png, 10, 10, 5, self::at( 0 ), 7 );
+		self::assertSame( self::at( 27 )->getTimestamp(), GraphicKept::of( self::retention(), $old, array( 7 => self::at( 20 ) ) )->endsAt( array() )?->getTimestamp(), '1.9.0\'s one order' );
+		self::assertSame( self::at( 7 )->getTimestamp(), GraphicKept::of( self::retention(), $old, array() )->endsAt( array() )?->getTimestamp() );
 	}
 }

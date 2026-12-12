@@ -82,6 +82,23 @@ final class GraphicLineKeys {
 	public const JOB = 'cbuild_make_print_file';
 
 	/**
+	 * The background job that queues `JOB` again for each approved line with no print file, which each activation
+	 * queues (the release audit's UPD-3, D-2835).
+	 *
+	 * @since 1.10.0
+	 */
+	public const OWED = 'cbuild_requeue_print_files';
+
+	/**
+	 * The Action Scheduler group the two are filed in, one of their own: 1.9.0 has no callback for them and counts
+	 * every failed action of the plugin's group in Site Health, so one left by a rollback would show there as a
+	 * failed job, as D-1767 found of the upkeep's (the release audit's UPD-6, D-2835).
+	 *
+	 * @since 1.10.0
+	 */
+	public const PRINT_GROUP = 'creative-skateboard-builder-print';
+
+	/**
 	 * What follows a graphic's token in a line's print file's name (`PrintFile::PRINTED`), for the network's must-use
 	 * file, which uninstall.php loads below the floor, where the domain can't be (D-2685).
 	 *

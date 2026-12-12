@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
+use CreativeBranding\SkateboardBuilder\Tests\Support\KeptGraphics;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
@@ -50,15 +51,7 @@ final class GraphicPrivacyAnswersTest extends TestCase {
 		self::assertSame( 'Uploaded graphics', GraphicPrivacyAnswers::name(), 'the tools\' name, the hooks\' too' );
 		self::assertSame( 'Images you uploaded to put on a skateboard deck.', $item['group_description'] );
 		self::assertSame( 'cbuild-graphic-a', $item['item_id'] );
-		self::assertSame(
-			array(
-				array( 'File in this export', 'uploaded-graphics/a.png' ),
-				array( 'Type', 'image/png' ),
-				array( 'Size in pixels', '2,700 by 9,900' ),
-				array( 'File size', '2 KB' ),
-			),
-			array_map( static fn( array $row ): array => array( $row['name'], $row['value'] ), array_slice( $item['data'], 0, 4 ) )
-		);
+		self::assertSame( KeptGraphics::pngFacts( 'a.png' ), KeptGraphics::facts( $item ) );
 		self::assertSame( 'Uploaded', $item['data'][4]['name'] );
 		self::assertSame( array(), GraphicPrivacyAnswers::exported( $this->privacy( ... ), 5, 2 )['data'], 'one page' );
 		self::assertSame( array(), GraphicPrivacyAnswers::exported( $this->privacy( ... ), null, 1 )['data'], 'no account' );

@@ -17,8 +17,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * D-2493: a graphic or a print file is written only where the disk keeps the shop's margin free after it; where the free
- * space can't be read, nothing is refused. Site Health is good above twice the margin, low under it and critical under
- * the margin itself (D-2546).
+ * space can't be read, nothing is refused. Site Health is good above twice the margin, low under it and critical
+ * wherever the largest file the shop takes does not fit (D-2546, D-2928).
  */
 final class SpaceMarginTest extends TestCase {
 
@@ -43,12 +43,31 @@ final class SpaceMarginTest extends TestCase {
 
 	public function test_the_state_is_good_from_twice_the_margin_low_under_it_and_critical_under_the_margin(): void {
 		$margin = SpaceMargin::read( array( 'graphic_space_margin' => 100 ) );
-		self::assertSame( SpaceState::Unknown, $margin->state( null ) );
-		self::assertSame( SpaceState::Good, $margin->state( 200 * self::MIB ) );
-		self::assertSame( SpaceState::Low, $margin->state( 200 * self::MIB - 1 ) );
-		self::assertSame( SpaceState::Low, $margin->state( 100 * self::MIB ) );
-		self::assertSame( SpaceState::Critical, $margin->state( 100 * self::MIB - 1 ) );
-		self::assertSame( SpaceState::Critical, $margin->state( 0 ) );
+		self::assertSame( SpaceState::Unknown, $margin->state( null, 0 ) );
+		self::assertSame( SpaceState::Good, $margin->state( 200 * self::MIB, 0 ) );
+		self::assertSame( SpaceState::Low, $margin->state( 200 * self::MIB - 1, 0 ) );
+		self::assertSame( SpaceState::Low, $margin->state( 100 * self::MIB, 0 ) );
+		self::assertSame( SpaceState::Critical, $margin->state( 100 * self::MIB - 1, 0 ) );
+		self::assertSame( SpaceState::Critical, $margin->state( 0, 0 ) );
+	}
+
+	// DOCS-9 (D-2928): Site Health is critical wherever an upload is refused, not only once the free space itself is
+	// under the margin, so the two never disagree.
+	public function test_the_state_is_critical_wherever_a_file_of_the_largest_size_does_not_fit(): void {
+		$margin = SpaceMargin::read( array( 'graphic_space_margin' => 100 ) );
+		$most   = 10 * self::MIB;
+		self::assertSame( SpaceState::Unknown, $margin->state( null, $most ) );
+		self::assertSame( SpaceState::Good, $margin->state( 200 * self::MIB, $most ) );
+		self::assertSame( SpaceState::Low, $margin->state( 200 * self::MIB - 1, $most ) );
+		self::assertSame( SpaceState::Low, $margin->state( 110 * self::MIB, $most ) );
+		self::assertSame( SpaceState::Critical, $margin->state( 110 * self::MIB - 1, $most ) );
+		self::assertSame( SpaceState::Critical, $margin->state( 100 * self::MIB, $most ) );
+		foreach ( array( 0, 100 * self::MIB, 110 * self::MIB - 1, 110 * self::MIB, 300 * self::MIB ) as $free ) {
+			self::assertSame( $margin->fits( $free, $most ), SpaceState::Critical !== $margin->state( $free, $most ), (string) $free );
+		}
+		// A file larger than the margin: critical reaches past twice the margin, and nothing is low.
+		self::assertSame( SpaceState::Critical, $margin->state( 250 * self::MIB - 1, 150 * self::MIB ) );
+		self::assertSame( SpaceState::Good, $margin->state( 250 * self::MIB, 150 * self::MIB ) );
 	}
 
 	public function test_the_refusal_carries_its_own_code(): void {

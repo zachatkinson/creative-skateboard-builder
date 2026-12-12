@@ -43,6 +43,30 @@ final readonly class GraphicKept {
 	public function __construct( private GraphicRetention $retention, private DateTimeImmutable $uploaded, private ?DateTimeImmutable $released, private array $orders ) {}
 
 	/**
+	 * A graphic's keeping as the daily run reads it: its orders that ended let go of it from when each was last
+	 * changed, whether or not the plugin saw them end (A4's audit, A-5, D-2690). The one reading of it, which the saved
+	 * build's "kept until" takes too (the release audit's P-2, D-2837).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param GraphicRetention              $retention The shop's days.
+	 * @param Graphic                       $graphic   The graphic.
+	 * @param array<int, DateTimeImmutable> $ended     Its orders that ended, each with when it was last changed.
+	 */
+	public static function of( GraphicRetention $retention, Graphic $graphic, array $ended ): self {
+		$orders   = array();
+		$released = $graphic->released;
+		foreach ( HoldingOrders::of( $graphic ) as $order ) {
+			if ( ! isset( $ended[ $order ] ) ) {
+				$orders[] = $order;
+				continue;
+			}
+			$released = null === $released ? $ended[ $order ] : max( $released, $ended[ $order ] );
+		}
+		return new self( $retention, $graphic->uploaded, $released, $orders );
+	}
+
+	/**
 	 * When it is to be deleted, or null while an order there that holds it is not completed.
 	 *
 	 * @since 1.10.0

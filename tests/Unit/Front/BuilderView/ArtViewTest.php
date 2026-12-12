@@ -47,7 +47,7 @@ final class ArtViewTest extends TestCase {
 				'kit'        => 7,
 				'deck'       => 101,
 				'token'      => self::TOKEN,
-				'src'        => 'https://shop.test/wp-json/cbuild/v1/graphics/' . self::TOKEN . '?size=view&_wpnonce=nonce-wp_rest',
+				'src'        => 'https://shop.test/wp-json/cbuild/v1/graphics/' . self::TOKEN . '?size=view&nonce=nonce-cbuild_graphic_read_' . self::TOKEN,
 				'at'         => '1000,-2000,203200,90',
 				'place'      => array(
 					'x'      => 1000,

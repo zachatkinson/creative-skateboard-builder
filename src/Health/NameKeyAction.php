@@ -56,7 +56,17 @@ final class NameKeyAction {
 		if ( false === wp_verify_nonce( $nonce, self::ADOPT ) ) {
 			wp_die( esc_html__( 'This form has expired. Go back to Site Health and try again.', 'creative-skateboard-builder' ), '', array( 'response' => 403 ) );
 		}
-		NameKeyHolds::adopted( ( $this->files )() );
+		if ( ! NameKeyHolds::adopted( ( $this->files )() ) ) {
+			// Said, where Site Health would only show the same test again (the release audit's UPD-4, D-2838).
+			wp_die(
+				esc_html__( 'The key could not be used: the server could not make it, or could not write to the folder shoppers\' graphics are kept in. Check that the uploads folder can be written to, then go back to Site Health and try again.', 'creative-skateboard-builder' ),
+				'',
+				array(
+					'response'  => 500,
+					'back_link' => true,
+				)
+			);
+		}
 		// admin-post.php ends the request after the action, its last statement (wp-admin/admin-post.php:82 in WordPress
 		// 7.2), so the redirect needs no exit of its own (D-2725).
 		wp_safe_redirect( admin_url( 'site-health.php' ) ); // phpcs:ignore WordPressVIPMinimum.Security.ExitAfterRedirect.NoExit -- admin-post.php ends the request after the action, as above.

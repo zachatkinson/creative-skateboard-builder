@@ -12,7 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Privacy;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPrivacy;
-use CreativeBranding\SkateboardBuilder\Support\Cast;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -97,46 +96,6 @@ final class GraphicPrivacyAnswers {
 	 */
 	private static function items( GraphicPrivacy $graphics, int $user ): array {
 		$files = $graphics->files( $user );
-		return array_map( static fn( Graphic $graphic ): array => self::item( $graphic, isset( $files[ $graphic->fileName() ] ) ), $graphics->of( $user ) );
-	}
-
-	/**
-	 * One graphic, as the export lists it: its file in the archive, its type, pixels and size, and when it came.
-	 *
-	 * @param Graphic $graphic The graphic.
-	 * @param bool    $found   Whether its file is there to put in the archive; one that is gone is said to be missing
-	 *                         (the 1.9.0 audit's ALL-D-2, D-2381).
-	 * @return array{group_id: string, group_label: string, group_description: string, item_id: string, data: list<array{name: string, value: string}>}
-	 */
-	private static function item( Graphic $graphic, bool $found ): array {
-		return array(
-			'group_id'          => 'cbuild-graphics',
-			'group_label'       => self::name(),
-			'group_description' => __( 'Images you uploaded to put on a skateboard deck.', 'creative-skateboard-builder' ),
-			'item_id'           => 'cbuild-graphic-' . $graphic->token,
-			'data'              => array(
-				array(
-					'name'  => __( 'File in this export', 'creative-skateboard-builder' ),
-					'value' => $found ? GraphicArchive::FOLDER . '/' . $graphic->fileName() : __( 'Missing from the site, so it is not in this export', 'creative-skateboard-builder' ),
-				),
-				array(
-					'name'  => __( 'Type', 'creative-skateboard-builder' ),
-					'value' => $graphic->type->value,
-				),
-				array(
-					'name'  => __( 'Size in pixels', 'creative-skateboard-builder' ),
-					/* translators: 1: an image's width in pixels, such as 2700. 2: its height, such as 9900. */
-					'value' => sprintf( __( '%1$s by %2$s', 'creative-skateboard-builder' ), number_format_i18n( $graphic->width ), number_format_i18n( $graphic->height ) ),
-				),
-				array(
-					'name'  => __( 'File size', 'creative-skateboard-builder' ),
-					'value' => Cast::str( size_format( $graphic->bytes ) ),
-				),
-				array(
-					'name'  => __( 'Uploaded', 'creative-skateboard-builder' ),
-					'value' => ExportTime::of( $graphic->uploaded ),
-				),
-			),
-		);
+		return array_map( static fn( Graphic $graphic ): array => GraphicExportItem::of( $graphic, isset( $files[ $graphic->fileName() ] ) ), $graphics->of( $user ) );
 	}
 }

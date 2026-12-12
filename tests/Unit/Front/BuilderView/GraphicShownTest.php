@@ -72,6 +72,27 @@ final class GraphicShownTest extends TestCase {
 		);
 	}
 
+	// The release audit's SEC-10 (D-2876): an address is kept in logs, histories and referrers, so it carries no nonce
+	// that signs another request: its own, good for reading this graphic alone.
+	public function test_the_address_carries_a_nonce_for_reading_that_graphic_alone_and_no_rest_nonce(): void {
+		$token = str_repeat( 'a', 32 );
+		foreach ( array( GraphicShown::address( $token ), GraphicShown::address( $token, 31 ) ) as $address ) {
+			self::assertStringNotContainsString( '_wpnonce', $address );
+			self::assertStringNotContainsString( 'wp_rest', $address );
+			self::assertStringContainsString( 'nonce=nonce-cbuild_graphic_read_' . $token, $address );
+		}
+		self::assertStringContainsString( 'size=view', GraphicShown::address( $token ) );
+		self::assertStringContainsString( 'nonce=nonce-cbuild_graphic_read_' . $token, GraphicShown::original( $token, 31 ), 'the original\'s too' );
+		self::assertStringNotContainsString( 'size=', GraphicShown::original( $token, 31 ) );
+		self::assertStringContainsString( 'order=31', GraphicShown::original( $token, 31 ) );
+	}
+
+	public function test_the_address_names_the_order_only_where_staff_ask_through_one(): void {
+		$token = str_repeat( 'a', 32 );
+		self::assertStringContainsString( \CreativeBranding\SkateboardBuilder\Service\OrderGraphics::ORDER . '=31', GraphicShown::address( $token, 31 ) );
+		self::assertStringNotContainsString( \CreativeBranding\SkateboardBuilder\Service\OrderGraphics::ORDER . '=', GraphicShown::address( $token ) );
+	}
+
 	public function test_a_view_with_no_deck_line_is_left_as_it_is(): void {
 		$view = array(
 			'review' => array(

@@ -123,9 +123,14 @@ final class GraphicEditorTest extends CartTestCase {
 		self::assertSame( 1, $rights->length );
 		self::assertSame( 'Upload only an image you own or have permission to print. The shop can refuse any graphic.', trim( (string) $rights->item( 0 )?->textContent ) );
 		// From 1.10.0 the refusal is read with it too, after it, as a file is uploaded once chosen (#315, D-2749).
-		$field = $path->query( '//input[@id="cbuild-graphic-file"][@aria-describedby="cbuild-graphic-rights cbuild-graphic-refused"]' );
+		// And the lead before both (the 1.10.0 audit's UX-15, D-2921): the picked deck's link moves focus to the field,
+		// past the one line that says the types and the limits.
+		$field = $path->query( '//input[@id="cbuild-graphic-file"][@aria-describedby="cbuild-graphic-lead cbuild-graphic-rights cbuild-graphic-refused"]' );
 		self::assertNotFalse( $field );
 		self::assertSame( 1, $field->length, 'read with the file field' );
+		$limits = $path->query( '//p[@id="cbuild-graphic-lead"][contains(@class, "cbuild-graphic__lead")]' );
+		self::assertNotFalse( $limits );
+		self::assertSame( 1, $limits->length, 'the lead is what the field names' );
 		$before = $path->query( '//p[@id="cbuild-graphic-rights"]/following-sibling::input[@id="cbuild-graphic-file"]' );
 		self::assertNotFalse( $before );
 		self::assertSame( 1, $before->length, 'before the picker' );
@@ -228,7 +233,8 @@ final class GraphicEditorTest extends CartTestCase {
 		self::assertTrue( $art['shown'] );
 		self::assertSame( '1000,-2000,215900,0', $art['at'] );
 		self::assertSame( 300, $art['dpi'] );
-		self::assertStringContainsString( '_wpnonce=', $art['src'], 'a signed-in shopper\'s image is read with the REST nonce' );
+		self::assertStringNotContainsString( '_wpnonce=', $art['src'], 'no REST nonce in an address (SEC-10, D-2876)' );
+		self::assertStringContainsString( 'nonce=' . \CreativeBranding\SkateboardBuilder\Rest\GraphicReadNonce::of( self::TOKEN ), $art['src'], 'a signed-in shopper\'s image is read with its own nonce' );
 		$narrow = $this->deck( '7.7500' );
 		$this->takes( $narrow );
 		$moved = $this->editor( $narrow )['art'];

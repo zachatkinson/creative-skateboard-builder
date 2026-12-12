@@ -10,8 +10,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
+use CreativeBranding\SkateboardBuilder\Service\OrderGraphics;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
+use CreativeBranding\SkateboardBuilder\Rest\GraphicReadNonce;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicRoute;
 use CreativeBranding\SkateboardBuilder\Rest\RestNamespace;
 use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
@@ -35,18 +37,39 @@ final class GraphicShown {
 
 	/**
 	 * The address a graphic is shown from: its display copy, at about the size shown, for its owner or staff (PERF-3,
-	 * D-2297).
+	 * D-2297). It carries the nonce for reading that graphic alone, never the REST nonce (SEC-10, D-2876).
 	 *
 	 * @since 1.10.0 Until 1.9.0, `ArtView::shown()`.
 	 *
 	 * @param string $token The graphic's token.
+	 * @param int    $order From 1.10.0, the order whose line holds it, where staff who may see that order ask (D-2832).
 	 */
-	public static function address( string $token ): string {
+	public static function address( string $token, int $order = 0 ): string {
+		return self::read( array( 'size' => GraphicRoute::VIEW ), $token, $order );
+	}
+
+	/**
+	 * The address the graphic itself is read from, as uploaded: the order's box links it for staff (F12, D-2695).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param string $token The graphic's token.
+	 * @param int    $order The order whose line holds it, where staff who may see that order ask (D-2832).
+	 */
+	public static function original( string $token, int $order ): string {
+		return self::read( array(), $token, $order );
+	}
+
+	/**
+	 * A graphic's address on its route, with the nonce for reading it and the order it is asked through.
+	 *
+	 * @param array<string, string> $query What else the address asks.
+	 * @param string                $token The graphic's token.
+	 * @param int                   $order The order whose line holds it, or 0.
+	 */
+	private static function read( array $query, string $token, int $order ): string {
 		return add_query_arg(
-			array(
-				'size'     => GraphicRoute::VIEW,
-				'_wpnonce' => wp_create_nonce( 'wp_rest' ),
-			),
+			$query + array( GraphicReadNonce::PARAM => GraphicReadNonce::of( $token ) ) + ( $order > 0 ? array( OrderGraphics::ORDER => $order ) : array() ),
 			rest_url( RestNamespace::NAME . '/graphics/' . $token )
 		);
 	}

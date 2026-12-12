@@ -83,7 +83,8 @@ final class ArtPlacing {
 
 	/**
 	 * Place a graphic on a kit's deck, by the numbers the editor sent or by a framing, and keep it. Null where the
-	 * graphic is not the shopper's, or the deck takes none there.
+	 * graphic is not the shopper's, or the deck takes none there. From 1.10.0 a graphic placed where another was lets
+	 * go of that one, as Remove graphic does (D-2833); a placing an earlier container builds keeps it uploaded.
 	 *
 	 * @since 1.9.0
 	 *
@@ -104,6 +105,11 @@ final class ArtPlacing {
 		$sent   = $how instanceof Frame ? $how->placed( $size, $art, $was ) : $how;
 		$placed = PlacedArt::check( $size, $art, $sent );
 		$this->placed->keep( $kit, $token, $placed->placement->written() );
+		if ( null !== $kept && $kept['token'] !== $token ) {
+			// "Use another image": the one it replaces is let go as Remove graphic lets one go, deleted where no saved
+			// build, line of the cart or order holds it (the release audit's SEC-7, D-2833).
+			$this->removed?->letGo( $kept['token'] );
+		}
 		return new PlacedGraphic( $kit, $deck, $graphic, $size, $placed );
 	}
 

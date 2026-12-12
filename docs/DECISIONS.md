@@ -1757,6 +1757,16 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2826 · A refusal whose refund the payment method can't send says nothing was paid back · 2026-12-11](#d-2826--a-refusal-whose-refund-the-payment-method-cant-send-says-nothing-was-paid-back--2026-12-11)
 - [D-2827 · One proof: the shopper's review and staff's order screen draw one partial, styled by one sheet · 2026-12-11](#d-2827--one-proof-the-shoppers-review-and-staffs-order-screen-draw-one-partial-styled-by-one-sheet--2026-12-11)
 - [D-2828 · The shopper's graphic on a deck's photo is placed from its inline start · 2026-12-11](#d-2828--the-shoppers-graphic-on-a-decks-photo-is-placed-from-its-inline-start--2026-12-11)
+- [D-2830 · A line's hold is taken in one statement in a repository, approval takes it too, and uninstall finds any left behind · 2026-12-10](#d-2830--a-lines-hold-is-taken-in-one-statement-in-a-repository-approval-takes-it-too-and-uninstall-finds-any-left-behind--2026-12-10)
+- [D-2831 · A sign-in another site sent carries no graphics into the account · 2026-12-11](#d-2831--a-sign-in-another-site-sent-carries-no-graphics-into-the-account--2026-12-11)
+- [D-2832 · One rule for staff who may see an order's graphic: the order's own edit capability · 2026-12-11](#d-2832--one-rule-for-staff-who-may-see-an-orders-graphic-the-orders-own-edit-capability--2026-12-11)
+- [D-2833 · The cart holds a graphic against an upload's freeing, and another image lets go of the one it replaces · 2026-12-11](#d-2833--the-cart-holds-a-graphic-against-an-uploads-freeing-and-another-image-lets-go-of-the-one-it-replaces--2026-12-11)
+- [D-2834 · The export finds a guest's ordered graphics by the billing email, and the policy text says what 1.10.0 keeps · 2026-12-11](#d-2834--the-export-finds-a-guests-ordered-graphics-by-the-billing-email-and-the-policy-text-says-what-1100-keeps--2026-12-11)
+- [D-2835 · An approved line is never left without its print file unsaid, and the print jobs have a group of their own · 2026-12-11](#d-2835--an-approved-line-is-never-left-without-its-print-file-unsaid-and-the-print-jobs-have-a-group-of-their-own--2026-12-11)
+- [D-2836 · The leftover sweep reads the whole folder, a failed sweep doesn't stop the retention, and no folder is read by a pattern · 2026-12-11](#d-2836--the-leftover-sweep-reads-the-whole-folder-a-failed-sweep-doesnt-stop-the-retention-and-no-folder-is-read-by-a-pattern--2026-12-11)
+- [D-2837 · One list of the statuses an order ends in, the bin not among them, one reading of a graphic's keeping, and the approval says its own decisions · 2026-12-11](#d-2837--one-list-of-the-statuses-an-order-ends-in-the-bin-not-among-them-one-reading-of-a-graphics-keeping-and-the-approval-says-its-own-decisions--2026-12-11)
+- [D-2838 · Uninstall deletes the uploads before the queue and passes over an action gone, a hold is written only over the list it read, and three minors · 2026-12-11](#d-2838--uninstall-deletes-the-uploads-before-the-queue-and-passes-over-an-action-gone-a-hold-is-written-only-over-the-list-it-read-and-three-minors--2026-12-11)
+- [D-2839 · A graphic's image is read at most five times the rate limit a minute from one address, and its deletion counts against the limit · 2026-12-11](#d-2839--a-graphics-image-is-read-at-most-five-times-the-rate-limit-a-minute-from-one-address-and-its-deletion-counts-against-the-limit--2026-12-11)
 - [D-2860 · The Bash hooks read each command from its own name on: wrappers, redirections, a shell's here-document and -c, and a for with no condition (amends D-2776 and D-2785) · 2026-12-11](#d-2860--the-bash-hooks-read-each-command-from-its-own-name-on-wrappers-redirections-a-shells-here-document-and--c-and-a-for-with-no-condition-amends-d-2776-and-d-2785--2026-12-11)
 - [D-2861 · With the canary's override a start wants a pre-release of WordPress, and the override's WooCommerce as written (amends D-548) · 2026-12-11](#d-2861--with-the-canarys-override-a-start-wants-a-pre-release-of-wordpress-and-the-overrides-woocommerce-as-written-amends-d-548--2026-12-11)
 - [D-2862 · The phones' proxy refuses the back office by a path after its file, by index.php's path and by a form's body (amends D-2326) · 2026-12-11](#d-2862--the-phones-proxy-refuses-the-back-office-by-a-path-after-its-file-by-indexphps-path-and-by-a-forms-body-amends-d-2326--2026-12-11)
@@ -1765,6 +1775,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2865 · The landing's and the lanes' tools hold in their rare cases: the scope job in the handback's drift check, a shared subject, a pidless lock, the partner checkout, a setup that died, and a refusal in its own words · 2026-12-11](#d-2865--the-landings-and-the-lanes-tools-hold-in-their-rare-cases-the-scope-job-in-the-handbacks-drift-check-a-shared-subject-a-pidless-lock-the-partner-checkout-a-setup-that-died-and-a-refusal-in-its-own-words--2026-12-11)
 - [D-2866 · The site runs' tools: the zip lifecycle puts back what it took, the update draws the straddling page, one list of the published releases, and a zip of git's files alone · 2026-12-11](#d-2866--the-site-runs-tools-the-zip-lifecycle-puts-back-what-it-took-the-update-draws-the-straddling-page-one-list-of-the-published-releases-and-a-zip-of-gits-files-alone--2026-12-11)
 - [D-2867 · One home each: a newer builder spec runs whole, the domain's shard count, the integration site's lookup, the manifest's decision numbers, Lighthouse's gates and PHPStan's stand-in versions · 2026-12-11](#d-2867--one-home-each-a-newer-builder-spec-runs-whole-the-domains-shard-count-the-integration-sites-lookup-the-manifests-decision-numbers-lighthouses-gates-and-phpstans-stand-in-versions--2026-12-11)
+- [D-2876 · A graphic's address carries a nonce for reading that graphic alone, and the route reads the sign-in cookie itself · 2026-12-12](#d-2876--a-graphics-address-carries-a-nonce-for-reading-that-graphic-alone-and-the-route-reads-the-sign-in-cookie-itself--2026-12-12)
 - [D-2880 · Gate 22 counts the options table by either spelling, and the migration lock is on its list by D-021 (finishes ALL-G-6) · 2026-12-12](#d-2880--gate-22-counts-the-options-table-by-either-spelling-and-the-migration-lock-is-on-its-list-by-d-021-finishes-all-g-6--2026-12-12)
 - [D-2881 · Issue #95 stays open as the canary's home, and a red run's comment says whether it reached the tests · 2026-12-12](#d-2881--issue-95-stays-open-as-the-canarys-home-and-a-red-runs-comment-says-whether-it-reached-the-tests--2026-12-12)
 - [D-2882 · The duplication gate reads the tests and the tools too, against a baseline of their own that only shrinks; the size ceilings stay on shipped code · 2026-12-12](#d-2882--the-duplication-gate-reads-the-tests-and-the-tools-too-against-a-baseline-of-their-own-that-only-shrinks-the-size-ceilings-stay-on-shipped-code--2026-12-12)
@@ -1780,8 +1791,21 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2902 · The Build tab reads and saves a kit's settings with the shop's value for each switch that follows it · 2026-12-12](#d-2902--the-build-tab-reads-and-saves-a-kits-settings-with-the-shops-value-for-each-switch-that-follows-it--2026-12-12)
 - [D-2903 · A site on 1.9.0 has its own case in MigrationTest: the real runner from version 11, and each kit's switches after it · 2026-12-12](#d-2903--a-site-on-190-has-its-own-case-in-migrationtest-the-real-runner-from-version-11-and-each-kits-switches-after-it--2026-12-12)
 - [D-2904 · The delivery filters are given graphic_lead_days, and the deck's cart line says the days · 2026-12-12](#d-2904--the-delivery-filters-are-given-graphic_lead_days-and-the-decks-cart-line-says-the-days--2026-12-12)
+- [D-2920 · The Kit features card's summary takes its plural from how many are on · 2026-12-12](#d-2920--the-kit-features-cards-summary-takes-its-plural-from-how-many-are-on--2026-12-12)
+- [D-2921 · The upload's file field is described by the lead's types and limits · 2026-12-12](#d-2921--the-uploads-file-field-is-described-by-the-leads-types-and-limits--2026-12-12)
+- [D-2922 · The order's "Open the original" is named with its deck and says it opens a new tab · 2026-12-12](#d-2922--the-orders-open-the-original-is-named-with-its-deck-and-says-it-opens-a-new-tab--2026-12-12)
+- [D-2923 · The colon between a kit and the features it sets is the translator's · 2026-12-12](#d-2923--the-colon-between-a-kit-and-the-features-it-sets-is-the-translators--2026-12-12)
+- [D-2924 · The settings' form with no script prints each field's length and its keypad · 2026-12-12](#d-2924--the-settings-form-with-no-script-prints-each-fields-length-and-its-keypad--2026-12-12)
+- [D-2925 · The admin's words say "a file" and "an image", not "JPEG or PNG" · 2026-12-12](#d-2925--the-admins-words-say-a-file-and-an-image-not-jpeg-or-png--2026-12-12)
+- [D-2926 · `cbuild_graphic_reason`: another plugin may say a refusal reason in its reader's language · 2026-12-12](#d-2926--cbuild_graphic_reason-another-plugin-may-say-a-refusal-reason-in-its-readers-language--2026-12-12)
+- [D-2927 · The API snapshot reads every admin-post action, a Site Health test named `TEST` alone and `switch_defaults` · 2026-12-12](#d-2927--the-api-snapshot-reads-every-admin-post-action-a-site-health-test-named-test-alone-and-switch_defaults--2026-12-12)
+- [D-2928 · Site Health's free space test is critical wherever an upload is refused · 2026-12-12](#d-2928--site-healths-free-space-test-is-critical-wherever-an-upload-is-refused--2026-12-12)
+- [D-2929 · The Info tab has a row for every setting: the printing's six, the shop's switch defaults and the Recommended order · 2026-12-12](#d-2929--the-info-tab-has-a-row-for-every-setting-the-printings-six-the-shops-switch-defaults-and-the-recommended-order--2026-12-12)
+- [D-2930 · A browser test opens the settings' three cards of 1.10.0, reads them with axe, saves by keyboard and follows a refusal to its field · 2026-12-12](#d-2930--a-browser-test-opens-the-settings-three-cards-of-1100-reads-them-with-axe-saves-by-keyboard-and-follows-a-refusal-to-its-field--2026-12-12)
+- [D-2931 · The describe test builds its fields inside each test, so StrykerJS runs D-2822's mutants against assertions · 2026-12-12](#d-2931--the-describe-test-builds-its-fields-inside-each-test-so-strykerjs-runs-d-2822s-mutants-against-assertions--2026-12-12)
 - [D-2940 · The readme's changelog keeps the releases from 1.0.0, and a unit test holds its length · 2026-12-12](#d-2940--the-readmes-changelog-keeps-the-releases-from-100-and-a-unit-test-holds-its-length--2026-12-12)
 - [D-2941 · colinodell/json5 goes to 3.1.1 for the advisory published on 12 Dec · 2026-12-12](#d-2941--colinodelljson5-goes-to-311-for-the-advisory-published-on-12-dec--2026-12-12)
+- [D-2942 · Gate 17 holds the direct-access guard to a file's first 50 lines, and gate 39 refuses a catch with no variable below the floor · 2026-12-12](#d-2942--gate-17-holds-the-direct-access-guard-to-a-files-first-50-lines-and-gate-39-refuses-a-catch-with-no-variable-below-the-floor--2026-12-12)
 - [D-2950 · A line deleted between a refusal's two reads has a test · 2026-12-12](#d-2950--a-line-deleted-between-a-refusals-two-reads-has-a-test--2026-12-12)
 - [D-2951 · The editor list's two array_values() mutants: one killed, one removed with its call · 2026-12-12](#d-2951--the-editor-lists-two-array_values-mutants-one-killed-one-removed-with-its-call--2026-12-12)
 - [D-2952 · The profile's four timed-out mutants: three killed by assertion, the loop's step explained · 2026-12-12](#d-2952--the-profiles-four-timed-out-mutants-three-killed-by-assertion-the-loops-step-explained--2026-12-12)
@@ -24560,6 +24584,226 @@ The graphic is the shopper's art whole, not cut to the deck: the proof in the Yo
 
 **Status:** Accepted.
 
+### D-2830 · A line's hold is taken in one statement in a repository, approval takes it too, and uninstall finds any left behind · 2026-12-10
+
+**Context.** The 1.10.0 release audit's SEC-1, SEC-8, UPD-1 and TEST-6. D-2691 held a line for a refusal with `add_option()`, and said it was atomic by the options table's unique name. It isn't: core adds an option with `INSERT … ON DUPLICATE KEY UPDATE` (wp-includes/option.php:1144), so two requests that both find no row both "add" it and both hold the line, and refund it twice. The stale takeover's `update_option()` then `get_option()` was no compare-and-swap either, and had no test. Approval took no hold, so Approve and Refuse at once could queue a print file for a deck being refunded and send both emails. And the option, named for each line, was in no list uninstall deletes, though D-2691 said its prefix took it.
+
+**Decision.** This amends D-2691.
+
+- The hold moves out of `WooGraphicReviews` into `Repository\ReviewLockRepository`, behind a port of its own, `Port\ReviewLocks`, as the migration runner's lock is taken (D-021):
+  - an `INSERT IGNORE` of `cbuild_refusing_<order>_<line>`, not autoloaded, held where it added one row;
+  - a hold older than 300 seconds taken over by `UPDATE … WHERE option_name = %s AND option_value = <the value read>`, held where it changed one row;
+  - then the option's cached copy dropped (`OptionCache::forget()`).
+- `unlock()` deletes the row only while it still has this request's value, so a request that stopped and came back can't let go of a hold taken over since.
+- `GraphicApproval::approve()` takes the same hold as `refuse()`, through one private `held()`. A second decision while one is under way is Busy, and the box now says "being approved or refused in another window".
+- `Support\ReviewLockKey::PREFIX` names the prefix, on a class of its own since 1.9.0's `Options` takes no new member (D-1351), and `Uninstaller::site()` deletes every option under it. docs/PRIVACY.md lists the option.
+
+**Tests.**
+
+- `ReviewLockTest` (integration):
+  - `::test_a_hold_another_request_adds_at_the_same_moment_is_held_by_that_request_alone` adds the row from the `query` filter just before the statement;
+  - `::test_a_hold_left_301_seconds_ago_is_taken_over_and_one_left_299_seconds_ago_is_not`;
+  - `::test_of_two_requests_that_find_a_hold_stale_one_takes_it_over` changes the row just before the compare-and-swap;
+  - `::test_a_request_lets_go_of_its_own_hold_and_not_one_taken_over_since`.
+- `GraphicApprovalTest::test_an_approval_while_a_refusal_holds_the_line_is_busy_and_queues_nothing`.
+- `UninstallTest::test_uninstall_deletes_a_lines_hold_left_behind`.
+- `GraphicReviewTest::test_a_second_refusal_while_the_first_refunds_refunds_nothing` still passes through the repository.
+
+- Run on lane 2 on 12 December, red on the source as it was before the group's fixes with the tests as they are, green with the fix, then a deliberate break (D-2830). Red: the class was not there, 'Class "…\Support\ReviewLockKey" not found' at ReviewLockTest.php:29, and `UninstallTest::test_uninstall_deletes_a_lines_hold_left_behind` at UninstallTest.php:380, "Failed asserting that '1765000000' is false." Breaks, each on the repository's own statement: `INSERT … ON DUPLICATE KEY UPDATE` in place of `INSERT IGNORE`, ReviewLockTest.php:36 "the other request's hold untouched", '1765000000' for '1764999999'; 298 seconds for 300, ReviewLockTest.php:41 "still held. Failed asserting that true is false."; the takeover with no `AND option_value = %s`, ReviewLockTest.php:52 "Failed asserting that true is false."; the let-go with no value, ReviewLockTest.php:68 "the second's hold stays. Failed asserting that null is identical to '1765000301'."; autoload `on`, ReviewLockTest.php:78; uninstall not reading the holds' prefix, UninstallTest.php:380.
+- From 12 December gate 22 counts `$wpdb->options` (D-2880), so `src/Repository/ReviewLockRepository.php` is on `tools/core-tables-allowed.txt` by this decision, as the migration lock's repository is by D-021: the lock is taken, taken over and let go in one statement each, which `add_option()` and `update_option()` can't be, since they read the cache first. `docs/AUDIT.md`'s list of exceptions names it.
+**Status:** Accepted.
+
+### D-2831 · A sign-in another site sent carries no graphics into the account · 2026-12-11
+
+**Context.** The 1.10.0 release audit's SEC-2 and SEC-3. D-2739 carries the graphics a visitor's session token owns into whichever account the browser signs in to. wp-login.php takes a sign-in with no nonce, so another site's form can sign a visitor's browser in to an account that site chose (login CSRF), and the visitor's uploads followed it there. docs/SECURITY.md's A07 line for 1.10.0 said no sign-in hook was added, though D-2739 added one.
+
+**Decision.** This amends D-2739.
+
+- `GraphicHooks` hears `wp_login` (wp-includes/user.php:138 in WordPress 7.2), which fires in the request that signs in, one request before WooCommerce moves the session, and hands `SignInGraphics::signedIn()` what `Front\SameOrigin::is()` says of it, the same rule a visitor's forms are held to (D-2270).
+- A sign-in the shop's own pages didn't send lets go of the session's token at once (`GraphicSessions::forget()`). The move on the next request then finds no token and carries nothing. The graphics stay with the token, which nothing holds any more, and the retention deletes them on the unordered clock. Nothing new is stored.
+- A sign-in that fires no `wp_login` (WooCommerce's registration, which its own session-bound nonce guards) carries as before.
+- What stays: on a shared device, a visitor who uploads and leaves without closing the browser hands their graphics to whoever signs in next in that session, as they hand over the cart. docs/PRIVACY.md and docs/SECURITY.md say so; a shop with a kiosk sets the unordered days low.
+- docs/SECURITY.md's 1.10.0 walk is corrected: A07 names the two hooks and their tests, A01 the name key's admin-post action, and A09 the third log line, `graphic_site_full`.
+
+**Tests.**
+
+- `SignInGraphicsTest::test_a_sign_in_sent_from_another_site_lets_go_of_the_token_so_nothing_is_carried` and `…::test_a_sign_in_sent_from_the_shops_own_pages_keeps_the_token_to_carry` (unit). Red: "Error: Call to undefined method …\SignInGraphics::signedIn()" at SignInGraphicsTest.php:86.
+- `GraphicSignInTest::test_a_sign_in_sent_from_another_site_leaves_the_graphics_with_the_token` and `…::test_a_sign_in_sent_from_the_shops_own_pages_carries_them` (integration).
+- Run on lane 2 on 12 December, red on the source as it was before the group's fixes with the tests as they are, green with the fix, then a deliberate break: red and break (`signedIn( true )` whatever the origin) both at GraphicSignInTest.php:105, the graphic's owner 'user:9' where the session's key was expected; the shop's own pages' case is the control and passed in each.
+
+**Status:** Accepted.
+
+### D-2832 · One rule for staff who may see an order's graphic: the order's own edit capability · 2026-12-11
+
+**Context.** The 1.10.0 release audit's SEC-4, with P-15. "Staff may see this order's graphic" was asked three ways: the image's route let in `manage_woocommerce` alone; the review box, the decisions and the print file's download asked `edit_shop_orders` and the order's own `edit_shop_order` (D-2695); the build's box asked `edit_shop_orders` alone. A role that edits orders without managing WooCommerce was shown the box with an image the route answered 404. docs/PRIVACY.md said `manage_woocommerce` for the image and "staff alone" for the print file. The spec says "staff who can manage orders" and leaves the capability to the owner; this is decided by best practice and flagged for him.
+
+**Decision.**
+
+- One rule, `Support\StaffSeesGraphic::may( $order )`: the order type's own edit capability for this order, `edit_shop_order`. It is what WooCommerce asks before it shows the order's screen (src/Internal/Admin/Orders/PageController.php:67 in 11.3.1), it is the narrowest capability that already lets someone refund the order, and it is the one a plugin that gives staff some orders alone answers (D-2695). The `manage_woocommerce` half of WooCommerce's own check is left out of the rule on purpose: with it, a shop manager such a plugin keeps from an order would still decide its graphic, which `GraphicReviewTest::test_the_print_file_goes_to_staff_who_may_edit_the_order_alone_with_its_lines_own_nonce` refuses.
+- It is asked by the review box (`GraphicReviewBox`), the decisions and the print file's download (`GraphicReviewActions`), the build's box (`BuildBox`), and the image's route, through `Port\GraphicStaff` (`Adapter\WooGraphicStaff`).
+- The route's read takes `order`, the order on whose behalf staff ask. `Service\OrderGraphics`, a class of its own since `OwnGraphics` is 1.9.0's (D-1351), finds the graphic where the rule passes for that order and one of its lines holds the graphic's token, read from the lines and not from the graphic's list of orders, so a refused line's image is still shown in its box. The box's two addresses carry the order (`GraphicShown::address()`'s second argument).
+- What stays beside the rule: who has `manage_woocommerce` reads any graphic by its token with no order named, as since 1.9.0 (D-2102). They can read the database and the folder too, and no screen lists tokens. The ticket keeps WooCommerce's whole check; it prints no graphic.
+- docs/PRIVACY.md's "Who sees it" and the print file's line say the rule.
+
+**Tests.**
+
+- `OrderGraphicsTest` (unit): staff who may see an order find the graphic one of its lines holds; no order, an order they may not see, one that holds another graphic and a graphic with no record or file find nothing. Break, the rule not asked: `::test_no_order_an_order_they_may_not_see_and_one_that_holds_another_graphic_find_nothing` red at OrderGraphicsTest.php:84, "an order they may not see. Failed asserting that an instance of class …\Graphic is null."
+- `GraphicReviewTest::test_a_role_that_edits_orders_without_managing_woocommerce_gets_one_answer_everywhere` (integration): a role with the orders' capabilities and no `manage_woocommerce` reads the image on the order's behalf, sees the box, decides and reaches the download; kept from the order by `map_meta_cap`, it is refused by all four.
+- Run on lane 2 on 12 December, red on the source as it was before the group's fixes with the tests as they are, green with the fix, then a deliberate break: red at GraphicReviewTest.php:295, 'Service …\Port\GraphicStaff is not instantiable and has no binding', the rule not being there; break, `StaffSeesGraphic::may()` asking `manage_woocommerce`, at GraphicReviewTest.php:297, "the rule. Failed asserting that false is true."
+
+**Status:** Accepted.
+
+### D-2833 · The cart holds a graphic against an upload's freeing, and another image lets go of the one it replaces · 2026-12-11
+
+**Context.** The 1.10.0 release audit's P-1 and SEC-7. Three things let go of a shopper's upload before the retention does: an upload past the graphic count, which replaces the oldest (D-2745); Remove graphic (#300, D-2737); and, until now not at all, "Use another image". They did not agree on what holds a graphic. Remove keeps one that an order, a build the shopper saved or a line of their cart holds (`Service\RemovedGraphics`). The upload's freeing kept the first two alone, so a sixth upload could delete the graphic a deck's line of the cart carries (D-2202), and checkout then refused that line (`NotOnDeck`).
+
+**Decision.**
+
+- P-1: an upload never replaces a graphic a line of the shopper's cart carries. `Service\GraphicUploads::withCarted( Port\GraphicsCarted )`, a copy method only the container's additions call (D-208), since the class is 1.9.0's; its `held()` joins, to the saved builds' tokens, each of the shopper's own graphics for which `GraphicsCarted::carts()` is true. `Domain\Graphic\GraphicsFreed` is not changed: it already takes the list of tokens held. Where an order, a saved build or the cart holds each graphic, the upload is refused `cbuild_graphic_full`, in the words of a shopper at the limit.
+- `Adapter\WooGraphicsCarted` answers true where no cart can be read (D-2740), so on such a request nothing is replaced and an upload at the count is refused, not a line's graphic deleted. The upload's route starts the session (`ShopSession::started()`), so the session's cart is read there as Remove reads it.
+- A visitor's cart holds as an account's does: the port reads the request's cart or the session's, whoever asks.
+- No integration test is added for P-1: D-2745's saved-build hold has none beside it to model one on, and the cart's reading on a REST request is held by `PlacementRouteTest::test_remove_on_a_request_with_no_cart_keeps_a_graphic_the_sessions_cart_holds`, the same adapter.
+- SEC-7: `Service\ArtPlacing::place()` reads what the session kept for the kit before it keeps the new placement; where that was another graphic, it calls `RemovedGraphics::letGo()` on it, the rule Remove graphic deletes by (D-2737): deleted unless a line of the cart, a build the shopper saved or an order holds it. The same graphic placed again, a placement refused, and a placing built as 1.9.0 built it (no `withRemoved()`) let go of nothing. The plain form's upload places through the same method (`Front\GraphicForm`), so it does the same with no script.
+- As with Remove, the hold is asked of the cart, the saved builds and the orders, not of other kits' decks in the same visit: a graphic placed on two kits and replaced on one is deleted, and the other kit's editor shows none, as after Remove there (D-2737). Nothing in the builder places one upload on a second kit but opening a saved build, which holds it.
+- docs/PRIVACY.md, docs/SETTINGS.md (`graphic_count`), docs/HOOKS.md (the upload's route and the placement's) and docs/SPEC.md say the cart holds a graphic too, and that another image lets go of the one it replaces.
+
+**Tests.**
+
+- `GraphicUploadsTest::test_a_graphic_the_cart_holds_is_never_the_one_replaced` (unit). Red, on the code as it was with `withCarted()` holding nothing, and the break, the token not added in `held()`: GraphicUploadsTest.php:288, "the one a line of the cart holds stays. Failed asserting that null is not null."
+- `GraphicUploadsTest::test_a_shopper_whose_every_graphic_the_cart_a_saved_build_or_an_order_holds_is_refused_at_the_limit` (unit). Red and break: GraphicUploadsTest.php:308, "The upload was taken."
+- `ArtPlacingTest::test_another_graphic_placed_lets_go_of_the_one_it_replaces` (unit). Red, on the code as it was, and the break, the `letGo()` call taken out of `place()`: ArtPlacingTest.php:291, "the one replaced is deleted. Failed asserting that an array does not have the key 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'."
+- `PlacementRouteTest::test_another_image_placed_deletes_the_one_it_replaces_unless_the_cart_holds_it` (integration). Run on lane 2 on 12 December, red on the source as it was before the group's fixes with the tests as they are, green with the fix, then a deliberate break: red at PlacementRouteTest.php:226, "the one replaced is deleted. Failed asserting that …\Graphic Object … is null."; breaks, the placing not letting go, the same line, and the cart's hold not asked, PlacementRouteTest.php:230, "a line of the cart holds the one replaced. Failed asserting that null is not null."
+
+**Status:** Accepted.
+
+### D-2834 · The export finds a guest's ordered graphics by the billing email, and the policy text says what 1.10.0 keeps · 2026-12-11
+
+**Context.** The 1.10.0 release audit's SEC-5 and SEC-6. The suggested privacy policy text (`Privacy\PrivacyHooks::policy()`) was 1.9.0's: it knew nothing of the sign-in that carries a visit's graphics into the account (D-2739), of Remove graphic (D-2737), of the unordered clock after an order ends or a refusal (D-2507), of staff's review, the emails and the print file (D-2206, D-2510), and it told every shopper their images are in an export. The exporter found graphics by account alone (`Service\GraphicPrivacy`), so a graphic a guest ordered, kept 90 days past the order's completion by default, was in no export, and nothing said the print file is left out.
+
+**Decision.**
+
+- SEC-6: the exporter and the export's archive also find the graphics on the deck lines of the orders billed to the email address asked for. `Port\BilledOrders::billedTo()` (`Adapter\WooBilledOrders`) asks `wc_get_orders()` with `customer` set to the address, as WooCommerce's own exporter finds a person's orders (WooCommerce 11.3.1, includes/class-wc-privacy-exporters.php:60-70), ten orders a page as it does; `Service\BilledGraphics` reads each order's graphic lines (`GraphicReviews::lines()`) and the records, and `Privacy\BilledGraphicAnswers` adds each to the page's answer, with an Order row and an item ID of its own (`cbuild-graphic-<token>-order-<ID>`), since WordPress joins items that share an ID. The export is done when a page of orders is short.
+- A graphic the asking account owns is left to the account's list, so it is exported once. A graphic on an order billed to the address that another account owns is exported: the order is the asker's, as WooCommerce exports the order itself.
+- The archive gathers the files from at most 100 pages, 1,000 orders (`BilledGraphics::PAGES`).
+- `Privacy\GraphicPrivacyHooks` is 1.9.0's, so the orders' graphics come through `withBilled()`, called from the container's additions alone (D-208). The item's shape moved to `Privacy\GraphicExportItem`, 1.10.0's, which `GraphicPrivacyAnswers` and the orders' answers share.
+- The print file and the display copy are left out of the export, and PRIVACY.md and the policy text say so: both are made from the image the archive holds, at another size, and hold nothing more of the person.
+- The eraser is unchanged, as Zach decided on 7 Dec: a graphic an order holds stays with the order on its retention, a guest's as an account's, and an erasure request for a billing email deletes none. PRIVACY.md says it.
+- A visitor's graphic that no order holds can't be found by an email address. It is in no export and goes on the retention; PRIVACY.md and the policy text say that too, where the text had promised every shopper an export.
+- SEC-5: the policy text's two paragraphs on graphics become six, written from docs/PRIVACY.md. Each pair of sentences joined in one paragraph goes through `ListWords::sentences()`, not a space written between two translations. The "named by a long random code" sentence stays as D-2234 left it: the keyed name (D-2700) is one too.
+
+**Tests.**
+
+- `BilledGraphicsTest::test_a_guests_ordered_graphic_is_exported_through_its_order_by_the_billing_email`, `…::test_the_accounts_own_graphic_is_listed_once_and_one_on_two_orders_with_each`, `…::test_the_orders_are_read_a_page_at_a_time_until_a_page_is_short` (unit). Red on the code as it was: "Class \"CreativeBranding\SkateboardBuilder\Service\BilledGraphics\" not found".
+- `PolicyTextTest::test_the_policy_says_what_1_10_0_does_with_a_shoppers_graphic` (unit). Red: PolicyTextTest.php:52, the text held no "and it becomes your account's if you sign in during that visit."; `…::test_the_policy_is_twelve_paragraphs_each_with_its_own_words_and_nothing_between_them`, PolicyTextTest.php:83, "Failed asserting that 8 is identical to 12."
+- `GraphicKeepingTest::test_a_guests_ordered_graphic_is_exported_through_its_order_by_the_billing_email` (integration). Run on lane 2 on 12 December, red on the source as it was before the group's fixes with the tests as they are, green with the fix, then a deliberate break: red and break (the orders asked for another address) at GraphicKeepingTest.php:233, "the guest's ordered graphic. Failed asserting that actual size 0 matches expected size 1."
+
+**Status:** Accepted.
+
+### D-2835 · An approved line is never left without its print file unsaid, and the print jobs have a group of their own · 2026-12-11
+
+**Context.** The 1.10.0 release audit's UPD-3 and UPD-6. Deactivation cancels `cbuild_make_print_file` with every job (D-2207), and nothing queued it again on activation, as `GraphicPurgeOwed` does for the retention (D-2274): a line approved just before stayed approved with no file. `Order\PrintFileHooks::make()` caught nothing, so a job that threw left no note on the order and no log line. The order's box said "The print file is being made" for every approved line with no file, whatever became of the job. Site Health's failed-job words spoke of indexing alone. And the job was filed in the plugin's own Action Scheduler group, which 1.9.0 counts whole in Site Health and has no callback for, so one left by a rollback would show there as a failed job, the case D-1767 gave the upkeep a group for.
+
+**Decision.**
+
+- UPD-3, activation: `Install\Activator::site()` calls `Install\PrintFilesOwed::ensure()`, beside `GraphicPurgeOwed`, which queues `cbuild_requeue_print_files` once where any graphic is kept. The job (`PrintFileHooks::owed()`, `PrintsOwed::run()`) walks the graphics' records as the retention does, 200 a page and 10 pages a run, going on in another job from where it stopped; for each order a graphic's record names, not ended, it queues `cbuild_make_print_file` for each approved line of that graphic with no print file. In the background, since activation is a request staff wait on and a shop may keep thousands of graphics. A line whose record names a file that is gone from the disk is not queued: the download says "Make it again".
+- UPD-3, a job that throws: `make()` catches, logs `A print file's job failed; the file was not made.` with the exception's class and code and the order's and the line's IDs, never its message, adds the order note of a file not made (`PrintOutcome::Failed`'s words), and throws again, so Action Scheduler marks the action failed and Site Health counts it, as the retention's run does (D-2276).
+- UPD-3, the box: `Port\PrintJobs::making()` (`Adapter\QueuedPrintJobs`, `as_has_scheduled_action()` with the job's arguments and group, pending or running; WooCommerce 11.3.1, packages/action-scheduler/functions.php:399-411) says whether the line's job waits. With none, the box says "The print file was not made. The order's notes say why where the server could say. Make it again below." above "Make the print file again", which was already there. A port of its own, since `Queue` shipped before 1.10.0 (D-1351).
+- UPD-3, Site Health: the good verdict's words name the four kinds of background work, and the failed verdict's say what each leaves undone and where to look: the Catalogue check, the order's notes, the logs.
+- UPD-6: the two print jobs are filed in `creative-skateboard-builder-print` (`Support\GraphicLineKeys::PRINT_GROUP`). `ActionSchedulerQueue::group()` names it for them, `failed()` counts its failed actions, `Install\QueueGroups::all()` lists it, so uninstall deletes its actions, logs and row, and deactivation cancels both jobs by name (`Options::jobs()`). 1.10.0 is the first release with the job, so no action of the old group is left to move.
+- `cbuild_requeue_print_files` is public, as each scheduled action is: docs/HOOKS.md, the API snapshot and the changelog name it. docs/PRIVACY.md has the group, the job and the log line.
+
+**Tests.**
+
+- `PrintsOwedTest::test_activation_queues_the_walk_only_where_a_graphic_is_kept`, `…::test_each_approved_line_with_no_print_file_gets_its_job_again`, `…::test_a_site_with_more_graphics_than_a_run_reads_goes_on_in_another_job` (unit). Red on the code as it was: "Class \"CreativeBranding\SkateboardBuilder\Service\PrintsOwed\" not found".
+- Integration, run on lane 2 on 12 December, red on the source as it was before the group's fixes with the tests as they are, green with the fix, then a deliberate break, each red line and break after its test: `PrintFileTest::test_a_job_that_throws_is_logged_noted_and_thrown_again`, `PrintFileTest::test_activation_queues_the_print_file_an_approved_line_is_owed_in_its_own_group`, `GraphicReviewTest::test_an_approved_line_whose_job_is_gone_says_the_file_was_not_made`, `SiteHealthTest::test_a_failed_print_job_reaches_site_health_in_words_for_any_job`.
+- Their runs: `…::test_a_job_that_throws_is_logged_noted_and_thrown_again`, red and break (the note not written) at PrintFileTest.php:270, "Failed asserting that an array contains 'No print file was made for Deck to print: …'". `…::test_activation_queues_the_print_file_an_approved_line_is_owed_in_its_own_group`, red at PrintFileTest.php:288, 'Undefined constant …\GraphicLineKeys::PRINT_GROUP'; break (activation queues no walk) at PrintFileTest.php:293, "activation queues the walk. Failed asserting that false is true." On its first run the test itself failed at :294: it wrote the line with no hold on the graphic's record, which the walk reads the orders from; the order now holds it, as the checkout writes it. `GraphicReviewTest::test_an_approved_line_whose_job_is_gone_says_the_file_was_not_made`, red and break (the box not asking the queue) at GraphicReviewTest.php:353, "… does not contain "The print file is being made."". `SiteHealthTest::test_a_failed_print_job_reaches_site_health_in_words_for_any_job`, red at SiteHealthTest.php:227, the old words; break (the print group not counted) at SiteHealthTest.php:230, 'good' for 'recommended'. `GraphicReviewTest::test_approval_is_kept_queues_the_print_file_tells_the_shopper_and_is_announced` still named the first group at :158 and now names the print jobs' own.
+
+**Status:** Accepted.
+
+### D-2836 · The leftover sweep reads the whole folder, a failed sweep doesn't stop the retention, and no folder is read by a pattern · 2026-12-11
+
+**Context.** The 1.10.0 release audit's UPD-2, UPD-5 and SEC-11, and the whole pass's ALL-E8. `GraphicLeftovers::sweep()` asked `GraphicFiles::older()` for the first 2,000 old files the folder listed, in the directory's order; the files of graphics that have their records, an order's kept 90 days by default, are old too, so a shop with 2,000 of them could fill that list every day and a file with no record past them was never reached. `GraphicPurge::from()` ran the sweep before it read a record, inside the run's one `try`, so a folder that could not be read ended the day's retention, every day. And five places read a folder under the uploads path with `glob()`, which reads `[`, `*` and `?` in the path itself: under `/srv/sites/shop [old]/` nothing matched, so a graphic's print files were not found, moved to their stems or deleted (`GraphicFolder::keyed()` and `::printed()`, the network's must-use file), an image's old renditions stayed (`WpLayerRenditions::clear()`) and the composed pictures' folder was never pruned (`WpPictureFiles::prune()`).
+
+**Decision.**
+
+- UPD-2: `Port\OldGraphicFiles::each()` (`Adapter\GraphicFolderWalk`, a `DirectoryIterator`) hands the sweep every old graphic's file, 2,000 names at a time, so a folder of any size is read in a fixed memory. `GraphicLeftovers::withWalk()`, called from `Wiring\Additions` alone (D-208), gives the sweep the walk; each batch is matched to its records as before (D-2700) and the names with none deleted. A run stops once it has deleted 2,000 files and the rest go the next day, so a folder of leftovers can't hold one job for long. Reading the whole folder was chosen over a cursor: a directory has no stable order to keep a place in, and a name costs far less to read than a record. A port and an adapter of their own, since `GraphicFiles` and `GraphicFolder` are 1.9.0's (D-1351).
+- UPD-5: `GraphicPurge` runs the sweep in a `try` of its own. A sweep that throws is logged at error, `The sweep of shoppers' graphics' leftover files failed; the retention went on.`, with the exception's class and code alone, since its message could hold the folder's path, and the records are read all the same. It is not thrown again: the retention's own failure is what the queue marks failed (D-2276), and the sweep runs again the next day.
+- SEC-11 and ALL-E8: `Support\FolderFiles::starting()` lists a folder with `scandir()` and keeps the names that start with a prefix, compared as text, in name order as `glob()` gave them. The four PHP places call it, and the must-use file, which loads no class of the plugin's, lists its folder with `scandir()` and compares with `strpos()`. No `glob()` call is left in `src/`, and a unit test holds that.
+
+**Tests.**
+
+- `GraphicLeftoversTest::test_a_leftover_past_a_runs_worth_of_recorded_files_is_swept` (red: "Call to undefined method …GraphicLeftovers::withWalk()"; the test also shows 1.9.0's read deleting none), `…::test_the_whole_folders_sweep_stops_at_a_runs_worth_of_deletions`, `…::test_a_sweep_that_throws_is_logged_and_the_days_retention_goes_on` (unit).
+- `FolderFilesTest::test_a_folder_whose_path_holds_a_bracket_is_listed_where_glob_found_nothing`, `…::test_a_prefix_is_text_and_never_a_pattern`, `…::test_no_file_of_the_plugins_calls_glob` (unit; red on the code as it was, which named `GraphicFolder.php`, `WpLayerRenditions.php` and `WpPictureFiles.php`), and `NetworkFileTest::test_the_file_is_written_as_every_network_holds_it` with the fixture written again.
+- `PrintFileTest::test_under_an_uploads_path_that_holds_a_bracket_a_print_file_is_found_and_goes_with_its_graphic` (integration). Run on lane 2 on 12 December, red on the source as it was before the group's fixes with the tests as they are, green with the fix, then a deliberate break: red and break (`glob()` back in `FolderFiles::starting()`) at PrintFileTest.php:318, "Failed asserting that actual size 0 matches expected size 1."
+
+- The five classes group S left out of mutation testing (`infection.json5`: `Adapter\GraphicFolderWalk`, `Adapter\WooBilledOrders`, `Adapter\QueuedPrintJobs`, `Support\StaffSeesGraphic`, `Order\ReviewDecisions`) were each broken on purpose on lane 2 on 12 December, to see an integration test go red. Three had one already (D-2832, D-2835, D-2837's runs, and `GraphicReviewTest::test_the_print_file_is_offered_once_made_and_a_missing_one_is_refused` at GraphicReviewTest.php:324 for a job the adapter no longer finds). The walk's batches and its stop, and the billed orders' pages and order, had none, so two tests hold them: `GraphicKeepingTest::test_the_walk_gives_the_old_graphic_files_a_batch_at_a_time_and_stops_when_told` and `…::test_the_orders_billed_to_an_address_are_read_oldest_first_a_page_at_a_time`. They test code as it is, so their proof is the breaks: `<=` for `<` in the batch's count, GraphicKeepingTest.php:467 "two a batch, and the last short"; the batch's answer not read, :481 "a batch that answers false ends the walk. Failed asserting that actual size 3 matches expected size 1."; `>` for `>=` at the moment, and any file's name taken, :467; the last batch given though empty, :492; the orders newest first, or ten whatever the size, or by another address, :531 "the first page, the oldest first"; the first page whatever the page, :532 "the second".
+**Status:** Accepted.
+
+### D-2837 · One list of the statuses an order ends in, the bin not among them, one reading of a graphic's keeping, and the approval says its own decisions · 2026-12-11
+
+**Context.** The 1.10.0 release audit's UPD-8 and P-3, P-2 and P-9. "Cancelled, failed, refunded" was written out in three places: `Service\GraphicRelease::ENDS`, the daily run's query in `Adapter\WooGraphicOrders::ended()` and the print job's check in `Adapter\WooGraphicReviews::ended()`; `ended()`'s comment said the bin's orders were among them, and its query did not ask for them. `Service\GraphicUntil`, which tells My builds until when a saved build's graphic is kept, read the orders that hold it and not those that ended, where `GraphicPurge` reads both (D-2690): for an order that ended while the plugin was inactive the saved build said no day, and the graphic went 7 days after the order's last change. And the order's note for staff and the two actions the shopper's emails are sent on were written by `Order\GraphicReviewActions::told()`, the box's handler, so an approval or a refusal taken through `Service\GraphicApproval` by another plugin, a command or a route told nobody.
+
+**Decision.**
+
+- UPD-8 and P-3: `Domain\Graphic\OrderEnd::STATUSES` is the one list, without `wc-`, and `OrderEnd::is()` the one question. The release asks it, the print job's check passes the list to `has_status()`, and the daily run's query puts `wc-` before each.
+- The bin, an owner's call, decided here and flagged to Zach: **an order in the bin has not ended, and holds its graphic as it did.** A binned order can be put back, for 30 days by WordPress's default (`EMPTY_TRASH_DAYS`), and an order put back must still have the graphic it is to be printed with; ending the hold would start the 7 unordered days, which are shorter than the bin's 30. The wait is bounded: once the bin is emptied the order is gone, and an order that is gone holds nothing (`GraphicKept`, D-2507), so the graphic goes 7 days after it came or was let go. It matches what the shop keeps of the order itself, whose own personal data stays as long in the bin. An order cancelled, failed or refunded before it was binned had let go already, at the status change or by the daily run. No code changes for this: `held()` already reads the bin's orders (D-2289) and `ended()` never did; the comment that said otherwise is put right, and `OrderEndTest` holds `trash` out of the list.
+- P-2: `Domain\Graphic\GraphicKept::of()` is the purge's reading, moved from `GraphicPurge::kept()`: a graphic's orders that ended let go of it from when each was last changed, the later of that and a release kept. `GraphicPurge` and `GraphicUntil` both build the rule through it, `GraphicUntil` with `EndedOrders::of()` for the orders it found. One more query a saved graphic on My builds, for the orders it holds alone.
+- P-9: `Port\ReviewTold` (`approved()`, `refused()` with the reason and whether the line was refunded). `Service\GraphicApproval` calls it once a decision is kept, after the line's hold is let go, so an email's sending never holds the line. `Order\ReviewDecisions` implements it with what the handler did: the note for staff in `ReviewWords`' words, the note that nothing was refunded where the order wasn't paid, and `do_action( 'cbuild_graphic_approved' )` or `'cbuild_graphic_refused'` with the arguments they had. It is in the Order layer, where the words and WordPress may both be used. The handler keeps only what the screen says of the decision. `GraphicApproval` is new in 1.10.0, so its constructor takes the port directly. "Make the print file again" tells nobody, as before.
+
+**Tests.**
+
+- `OrderEndTest::test_a_cancelled_failed_or_refunded_order_has_ended_and_no_other`, `GraphicKeptTest::test_a_graphics_ended_orders_let_it_go_from_their_last_change_and_the_rest_hold_it` (unit, the domain's).
+- `SavedGraphicLineTest::test_an_order_that_ended_unseen_gives_the_day_the_purge_deletes_it_on` (unit). Red on `GraphicUntil` as it was: expected 'Your graphic is kept until 15 December 2026 unless you order this build.', got 'With your own graphic'.
+- `GraphicApprovalTest::test_each_decision_taken_is_said_once_and_one_not_taken_never`, `…::test_a_refusal_is_said_with_its_reason_and_whether_the_line_was_refunded` (unit). Red on the code as it was: the approval took no `ReviewTold`.
+- `PrintFileTest::test_a_decision_taken_through_the_service_notes_the_order_and_announces_it` (integration). Run on lane 2 on 12 December, red on the source as it was before the group's fixes with the tests as they are, green with the fix, then a deliberate break: red and break (the action not fired) at PrintFileTest.php:341, the list of what was heard empty. On its first run the test failed at :346: it deleted the review to make the line wait again, and a line with no review is no graphic line; it writes a pending review. `GraphicReviewTest` and `GraphicEmailsTest` hold the box's notes and emails as they were.
+
+**Status:** Accepted.
+
+### D-2838 · Uninstall deletes the uploads before the queue and passes over an action gone, a hold is written only over the list it read, and three minors · 2026-12-11
+
+**Context.** The whole pass's ALL-G-1 and ALL-E13, and the release audit's UPD-7, UPD-4 and SEC-9; beside UPD-1 (D-2830) and UPD-7 (D-2036) for uninstall.
+
+- ALL-G-1: `ActionScheduler_DBStore::delete_action()` throws `InvalidArgumentException` where the row is already gone (WooCommerce 11.3.1, `packages/action-scheduler/classes/data-stores/ActionScheduler_DBStore.php`, `delete_action()`). `Install\QueuePages::drain()` caught nothing, and `Uninstaller::site()` cleared the queue before it deleted the uploads: an action a queue runner's cleaner removed meanwhile ended the uninstall with `uploads/creative-skateboard-builder/graphics/` still there, and on a network the later sites unvisited.
+- ALL-E13: `Adapter\PostGraphicHolds` read a graphic's list of orders, changed it and wrote it with nothing between, and dropped `wp_update_post()`'s answer. A hold for one order landing between another's read and write was lost, and a write that failed was silent; either way the graphic went on the unordered clock while an order held it.
+- UPD-7: with orders kept as posts, uninstall's sweep of `_cbuild_` post meta took `_cbuild_graphic_waiting_sent` off the orders, which docs/PRIVACY.md says stays with them.
+- UPD-4: `GraphicFolder::adopt()` read the key with `current()`, so where the site had lost its key, the case Site Health's "Use this site's key" is for, it did nothing, and `NameKeyAction` sent staff back without a word.
+- SEC-9: the classic add-to-cart form has no nonce, and a visitor's session cookie goes with a form another site posts (D-2270), so that site could tick the proof's two confirmations for the shopper.
+
+**Decision.**
+
+- ALL-G-1: `QueuePages::drain()` catches `InvalidArgumentException` from each delete, which is how the store says the row was gone, and goes on; any other failure is still thrown. A full page made only of IDs already found gone ends the walk, so a store that kept answering the same rows could not hold it for good. `Uninstaller::site()` deletes the uploads before the jobs, and `deleteJobsBySql()` still finishes what the store left.
+- ALL-E13: a compare-and-swap, with no lock to leave behind. `Port\GraphicMetaSwap` (`Repository\GraphicMetaRepository`) writes `_cbuild_graphic` in one UPDATE whose WHERE holds the value exactly as read, as the review's hold is taken over (D-2830), and drops the post's cached meta, so a write lands only on the row as it was read. In a repository, since PHPStan's rule refuses `update_post_meta()`, whose previous-value argument does the same (`wp-includes/meta.php:279-281`, `:324` in WordPress 7.1.5); the post is the plugin's own type, not a product or an order. The file is listed in `tools/core-tables-allowed.txt` with this decision, as gate 22 asks of a repository that writes one of core's tables, and docs/AUDIT.md's list of SQL on WordPress's tables names it, a third exception there, flagged to Zach: the other way is a lock by token in the options table, as the review's (D-2830), which adds an option to keep and a wait at checkout where this adds neither. One another request got ahead of is read again, past the object cache, and tried again, three times at most. A change that leaves the meta as it is writes nothing, since an UPDATE of the same value changes no row and would read as a failure. The post's parent is written after, only where it changes, and `wp_update_post()`'s answer is checked. A change that can't be written is logged at error with the graphic's post and the order, and thrown as a `PluginException`: an order whose graphic is not held would lose it to the retention, so the request stops where it was silent. `PostGraphicHolds` is new in 1.10.0, so its constructor takes the port and the logger.
+- UPD-7: before it deletes by key, `deleteMeta()` reads which `_cbuild_` keys are on a post of type `shop_order`, `shop_order_refund` or `shop_order_placehold`, and leaves those keys on every post. By the posts' types and not a list of keys, so a later release's order meta, left by a rollback, stays too.
+- UPD-4: `adopt()` asks `GraphicNameKey::made()`, which keeps a key that is there and makes one where there is none. Where the key or its mark can't be written, `NameKeyAction` says so with `wp_die()`, a 500 with a link back, in words that name the uploads folder.
+- SEC-9: `GraphicCartHooks::validate()` reads the form's two confirmations only where `Front\SameOrigin::is()` holds, as the upload form does (D-2270); from anywhere else the build is judged as not ticked and refused in the notice. The Store API's add-item carries its own nonce and is read as before.
+- SEC-10 is not in this decision: see the lane's handback.
+
+**Tests.**
+
+- `QueuePagesTest::test_an_action_already_gone_is_passed_over_and_the_rest_are_deleted` (unit). Red on the code as it was: "InvalidArgumentException: Unidentified action 1: we were unable to delete this action." `…::test_a_full_page_of_actions_gone_is_read_on_and_one_read_twice_ends_the_walk`, `…::test_any_other_failure_is_thrown`.
+- Integration: `UninstallTest::test_an_action_gone_while_uninstall_clears_the_queue_is_passed_over_and_the_uploads_still_go`, `UninstallTest::test_uninstall_leaves_an_orders_own_meta_where_orders_are_posts`, `GraphicReleaseTest::test_a_hold_that_lands_between_anothers_read_and_write_is_kept`, `GraphicReleaseTest::test_a_hold_that_cannot_be_written_is_logged_and_thrown`, `GraphicCheckoutTest::test_the_form_without_the_script_is_refused_in_a_notice_and_added_once_ticked` with its cross-site case. For UPD-4, `GraphicNamesTest::test_use_this_sites_key_makes_one_where_the_site_lost_its_own`. The lane's mutation run against the milestone branch: `infection.json5` leaves out the five classes of D-2830 to D-2837 that only WordPress can run (`GraphicFolderWalk`, `WooBilledOrders`, `QueuedPrintJobs`, `StaffSeesGraphic`, `ReviewDecisions`), each with the integration tests that prove it, and marks four equivalent mutants with their reasons: a default order of -1 for 0 where only an order above 0 is used (`GraphicShown::address`, `GraphicExportItem::of`), and in `QueuePages::drain` and `BilledGraphics::page` a set's value read by `isset()` alone and a count asked only whether it is above 0.
+
+- Run on lane 2 on 12 December, red on the source as it was before the group's fixes with the tests as they are, green with the fix, then a deliberate break (D-2838). `UninstallTest::test_an_action_gone_while_uninstall_clears_the_queue_is_passed_over_and_the_uploads_still_go`: red and break (the catch taken out) at UninstallTest.php:421, 'InvalidArgumentException: Unidentified action …: we were unable to delete this action.' `…::test_uninstall_leaves_an_orders_own_meta_where_orders_are_posts`: red and break (no key kept) at UninstallTest.php:393, "the order keeps its record", '' for '1'; the test now deletes the order it kept and commits that, since uninstall's dropped tables end its transaction and the order's meta failed `test_uninstall_leaves_nothing_and_keeps_the_shop_records` at :163 on the first run. `GraphicReleaseTest::test_a_hold_that_lands_between_anothers_read_and_write_is_kept`: red and break (the UPDATE not comparing the value read) at GraphicReleaseTest.php:146, "both holds are listed", 9002 lost. `…::test_a_hold_that_cannot_be_written_is_logged_and_thrown`: red and break (no throw) at GraphicReleaseTest.php:158, "A hold that was not written was passed over in silence." Both tests staged their race as written, with no change. `GraphicCheckoutTest::test_the_form_without_the_script_is_refused_in_a_notice_and_added_once_ticked`: red and break (the origin not asked) at GraphicCheckoutTest.php:164, "another site's form confirms nothing". `GraphicNamesTest::test_use_this_sites_key_makes_one_where_the_site_lost_its_own`: red at GraphicNamesTest.php:550, "a key was made. Failed asserting that '' matches PCRE pattern"; break (`current()` for `made()`) at :548, "Failed asserting that 'refused' ends with "site-health.php"."
+**Status:** Accepted.
+
+### D-2839 · A graphic's image is read at most five times the rate limit a minute from one address, and its deletion counts against the limit · 2026-12-11
+
+**Context.** The whole pass's ALL-O-15. docs/ASSURANCE.md says each public route has a rate limit per address, and argues from it that guessing is limited. Of `cbuild/v1/graphics`' routes only the upload called `LimitAnswer::past()`: `GET` and `DELETE cbuild/v1/graphics/<token>` took none, so a loop over guessed tokens was an uncounted post lookup each time. The code is the safer fix than rewording the claim.
+
+**Decision.**
+
+- `Service\GraphicReadRate` counts each `GET` by address a minute in the rate limit's tally, under its own prefix, `graphic-read|`, before anything is looked up; past the most the answer is 429 `cbuild_rate_limited` with `Retry-After`, as the other routes'. `GraphicRoute::withReads()`, called from `Wiring\Additions` alone (D-208), gives it to the route.
+- **The number, an owner's call, decided here and flagged to Zach: five times `rate_limit` and never fewer than 600 a minute**, `PlacementRate`'s own two constants. A read can't share the builder's count of 120: one page asks for many images at once. My builds shows up to 100 saved builds, each with a thumbnail; the builder shows the layer, the 3D underside and the editor's copy; an order's box two a deck line. At 600 a shopper opens My builds six times in a minute before waiting, and staff working through orders stay far under it, while a loop over tokens gets 600 tries a minute at a space of 2^128, and every miss is the same 404. Responses are `no-store`, so a browser asks again on each view, which is why the number is not lower. It follows the shop's own setting upward and has no setting of its own.
+- `DELETE` is counted against `rate_limit` itself, once its nonce holds, as an upload is: a shopper deletes a graphic rarely, and nothing draws a page of them.
+- docs/HOOKS.md, docs/SETTINGS.md and docs/PRIVACY.md say so; docs/ASSURANCE.md's sentence now holds as written.
+
+**Tests.**
+
+- `GraphicReadRateTest::test_the_read_past_the_most_waits_out_the_minute_and_the_next_minute_counts_again`, `…::test_reads_are_counted_apart_from_placements_under_a_salted_hash_kept_two_minutes` (unit). Red on the code as it was: 'Class "…\Service\GraphicReadRate" not found'.
+- `GraphicRouteTest::test_reads_past_their_own_count_and_deletes_past_the_builders_are_answered_429` (integration). Run on lane 2 on 12 December, red on the source as it was before the group's fixes with the tests as they are, green with the fix, then a deliberate break: red and break (the read not counted) at GraphicRouteTest.php:482, "Failed asserting that 404 is identical to 429."
+
+**Status:** Accepted.
+
 ### D-2860 · The Bash hooks read each command from its own name on: wrappers, redirections, a shell's here-document and -c, and a for with no condition (amends D-2776 and D-2785) · 2026-12-11
 
 **Context.** The 1.10.0 release audit ran commands past both hooks (CI-1, ALL-N-3). `tools/hook-code.awk` took `<<WORD` for a here-document's start wherever it stood on a line, in quotes, a comment or a shift, and dropped the lines after it, so a quoted `<<EOF` on one line hid the stash, or a wait loop, on the next. The walks listed six commands that run another and missed `timeout`, `xargs`, `time -p`, `/usr/bin/env` and `find -exec`; a redirection before the command or against its last word (`2>/dev/null git …`, `stash>x`); `--attr-source` with its value; a variable in braces, which the parse split at `{`; and `$'…'`, whose `\'` it read as the quote's end. The verifier lowered three to decided limits: a here-document's body is dropped on purpose (D-2785), `bash -c` is the hook's stated limit, and a `for` is outside D-2776's rule. The stash list is shared by every worktree, and five agents work beside each other.
@@ -24725,6 +24969,30 @@ The login through PATH_INFO was not tried on a site. The refusal does not depend
 - `tools/focused-selftest.sh`: the case "edit assets/src/builder/three/stage.ts" under a map that counts no `cart.spec.ts` "did not print" the run with `cart.spec.ts` in it. Break: the test of the count turned round, 21 lines red. `tests/js/browser-map.test.ts` holds `uncounted()`.
 - `tools/site-tools-selftest.sh`: "FAILED: coverage.sh refuses a shard count that is no number, before it runs anything (ALL-J-2)"; "FAILED: and refuses one with a four-digit decision number (ALL-N-5)"; "FAILED: the Lighthouse summary marks a median against the config's own gate (ALL-N-12)" and "FAILED: and fails where the config names no gate for a metric (ALL-N-12)"; with `pcov.sh` as it was, "FAILED: the integration site is looked for in wp-env-site.sh alone (ALL-J-4)".
 - `tools/phpstan/analyse-selftest.sh`: "FAILED: tools/phpstan-bootstrap.php defines CBUILD_VERSION, and phpstan.neon's dynamicConstantNames lacks it (ALL-N-13)", and the same for `WC_VERSION`.
+
+**Status:** Accepted.
+
+### D-2876 · A graphic's address carries a nonce for reading that graphic alone, and the route reads the sign-in cookie itself · 2026-12-12
+
+**Context.** The 1.10.0 release audit's SEC-10, a minor. An image element sends no header, and WordPress reads a REST request that carries the sign-in cookie and no `wp_rest` nonce as no one's: `rest_cookie_check_errors()` sets the current user to 0 (wp-includes/rest-api.php:1250 to 1283 in WordPress 7.2). So since 1.9.0 every address of a graphic (`GraphicShown::address()`, and the order box's "Open the original") carried `_wpnonce=<wp_rest nonce>`. An address is kept where a header is not: in the web server's log, the browser's history, a proxy, a referrer. And that nonce signs every REST request its user can make with their cookie, a shop manager's among them, for up to a day. D-2104 had the read take no nonce at all, and never said how a signed-in shopper's image element would be known.
+
+**Decision.**
+
+- The address carries `nonce`, made for the action `cbuild_graphic_read_<token>` (`Rest\GraphicReadNonce`). It is good for reading that one graphic, by the user it was made for, with their cookie's session, and for nothing else; no address the plugin writes carries `_wpnonce`.
+- The route's read authenticates the cookie itself, for the read alone (`GraphicReadNonce::reading()`): where WordPress left the request no one's and the address has the nonce, it asks `wp_validate_auth_cookie( '', 'logged_in' )` (wp-includes/pluggable.php:788) for the cookie's user, sets them as the current user, and checks the nonce with `wp_verify_nonce()`, which reads the user and the cookie's session token (pluggable.php:2507, wp-includes/user.php:3721). A nonce that fails reads as no one. Once the graphic is found or not, the current user is 0 again, so nothing after the read, in this request, runs as them. The owner's check and the staff rule (D-2832) are unchanged: they ask who the current user is, and now find them.
+- A wrong, stale or missing nonce is the 404 of a graphic that is not there, as D-2104 has it for anyone who may not see one; never 403. Before, a stale `wp_rest` nonce was WordPress's 403 `rest_cookie_invalid_nonce`.
+- A request WordPress kept a user for is left as it is: the store's, with `X-WP-Nonce` (D-2158), an application password's, and an address a page drawn by 1.9.0 still holds with `_wpnonce`, through the update.
+- A visitor needs no nonce: their graphics are theirs by WooCommerce's session cookie, read whatever the address carries. The address still has one, so one template draws both.
+- The parameter is `nonce`, a new optional argument of `GET cbuild/v1/graphics/<token>`; nothing public is renamed or removed. `GraphicShown::original()` is the one place the original's address is written, where the order's box wrote its own.
+- Why not no nonce at all: the read counts against the address's rate (D-2839) and answers a private image; with the cookie alone, another site's page could have a signed-in browser ask for it and learn from its size that a token is that shopper's. The nonce keeps a request the shop's pages did not write as no one's.
+
+**Tests.**
+
+- `GraphicShownTest::test_the_address_carries_a_nonce_for_reading_that_graphic_alone_and_no_rest_nonce` (unit). Red on the code as it was, GraphicShownTest.php:80: "Failed asserting that '…/graphics/aaaa…?size=view&_wpnonce=nonce-wp_rest' does not contain "_wpnonce"."
+- `GraphicSignedInTest::test_a_signed_in_shopper_places_their_graphic_and_loads_its_image_through_the_cookie`, `…::test_without_its_nonce_or_with_another_graphics_or_another_shoppers_the_image_is_not_there`, `GraphicReviewTest::test_the_proof_draws_the_display_copy_and_links_the_original`, `GraphicEditorTest::test_a_placed_graphic_shows_checked_again_and_a_new_width_keeps_its_centre_and_scale` (integration, lane 2). Red on the code as it was: GraphicSignedInTest.php:108 "no REST nonce in an address. Failed asserting that an array does not have the key '_wpnonce'."; GraphicReviewTest.php:548 and GraphicEditorTest.php:226, "… does not contain "_wpnonce"". Breaks: the route not reading the cookie, GraphicSignedInTest.php:119 "Failed asserting that 404 is identical to 200."; the nonce not checked, GraphicSignedInTest.php:140 "another graphic's nonce. Failed asserting that 200 is identical to 404."; the user not put back, GraphicSignedInTest.php:121 "and the request is no one's again once it is read. Failed asserting that 2 is identical to 0."
+- Browser (chromium-desktop, lane 2): `graphic-editor.spec.ts` "places a signed-in shopper's graphic as theirs, kept across pages" and `proof.spec.ts` "shows the proof to staff and approves it, passing axe" each read the address (`nonce=`, no `_wpnonce`) and wait for the image to have a width. Break, the route not reading the cookie: both red, "Expected: > 0, Received: 0", at graphic-editor.spec.ts:654 and proof.spec.ts:360.
+
+**Amends:** D-2104 (the read takes no header; a signed-in asker's address carries this nonce).
 
 **Status:** Accepted.
 
@@ -24922,6 +25190,126 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 
 **Status:** Accepted.
 
+### D-2920 · The Kit features card's summary takes its plural from how many are on · 2026-12-12
+
+**Context.** The 1.10.0 audit's UX-7. `SwitchTermFields::summary()` keyed `_n()` on how many features there are, eleven, so every language took its plural form whatever the count on: French said "1 fonctions sur 11 activées". The English singular, "1 of 11 feature on", was never shown and would have been wrong.
+
+**Decision.** `_n()` is keyed on the count on. English says "1 of 11 features is on" and "9 of 11 features are on": the noun follows the eleven and the verb follows the count, so both forms are plain English and a test can tell them apart. The French follows in a commit of its own (D-922).
+
+**Tests.** `SwitchTermFieldsTest::test_the_summary_s_plural_follows_how_many_are_on`: red with the key as it was, "-'1 of 11 features is on' +'1 of 11 features are on'".
+
+**Status:** Accepted.
+
+### D-2921 · The upload's file field is described by the lead's types and limits · 2026-12-12
+
+**Context.** The 1.10.0 audit's UX-15. The picked deck's card links to the upload and moves focus to the file field (#295, D-2736), past the lead, the one line that says which types the shop takes and how large a file may be. The field was described by the rights line and the refusal alone, so a screen reader's user heard the limits only in a refusal.
+
+**Decision.** The lead has an ID, and the field's `aria-describedby` names it first, then the rights line, then the refusal. The lead is the server's line from the shop's limits (D-2232), so nothing is said twice in other words.
+
+**Tests.** `GraphicEditorTest::test_the_rights_line_stands_beside_the_upload_button_and_is_read_with_the_file_field`: red on the template as it was, "read with the file field. Failed asserting that 0 is identical to 1." The browser test "says, before the picker opens, that the image must be yours to print" holds the field's description to both lines.
+
+**Status:** Accepted.
+
+### D-2922 · The order's "Open the original" is named with its deck and says it opens a new tab · 2026-12-12
+
+**Context.** The 1.10.0 audit's UX-6. On an order with two printed decks, the Your own graphic box drew two links both named "Open the original", where each button is named with its deck (D-2695), and neither said it opens a new tab, which the Build box's ticket link says.
+
+**Decision.** The link has an ID and is labelled by itself and its deck's heading, as the buttons are, and holds the screen reader's "(opens in a new tab)" the ticket link holds, the same string.
+
+**Tests.** `GraphicReviewTest::test_the_proof_draws_the_display_copy_and_links_the_original`: red on the template as it was, at the assertion of the link's `id` and `aria-labelledby`.
+
+**Status:** Accepted.
+
+### D-2923 · The colon between a kit and the features it sets is the translator's · 2026-12-12
+
+**Context.** The 1.10.0 audit's UX-8. `settings-kits-own.php` wrote ":" between the kit's link and its features outside any string, so French could not set its space before the colon, and a language that orders the two otherwise could not.
+
+**Decision.** The line is one pattern, "%1$s: %2$s", with a translator's comment that says what each is and a context of its own, "a kit and the features it sets itself": the same pattern without one is a slot and its part, which `LineWords::named()` alone words (COH-3), and `LineWordsTest` holds it there. The link and the features are escaped before they are put in.
+
+**Tests.** `ShopSwitchesTest::test_the_settings_screen_lists_each_kit_that_sets_its_own_with_a_link_to_its_build_tab` translates the pattern as French does and reads the line: red on the template as it was, at the line's own assertion.
+
+**Status:** Accepted.
+
+### D-2924 · The settings' form with no script prints each field's length and its keypad · 2026-12-12
+
+**Context.** The 1.10.0 audit's ALL-I-8, with UX-13's note on the decimal keypad. `settings-terms.php` printed `inputmode` only for a whole number and `maxlength` only on the textarea, so the bleed's `max` of 5 and its `decimal` mode, and every other field's length, were dropped with no script. A French phone's decimal keypad types a comma.
+
+**Decision.** A text field prints `maxlength` where it has a `max`, and `inputmode` for `numeric` and `decimal`. The comma is safe: `PrintSettings` already reads a comma as the point before it checks the bleed, and `SettingsPageTest` saves "0,25" as "0.25". The stored value and the examples keep the point, since the print file's bleed is one number whatever the reader's language (D-2888's judgement on UX-13 stands).
+
+**Tests.** `SettingsPageTest::test_the_printing_settings_are_drawn_saved_and_refused_on_their_fields`: red on the template as it was, the bleed's input not matching `maxlength="5"`.
+
+**Status:** Accepted.
+
+### D-2925 · The admin's words say "a file" and "an image", not "JPEG or PNG" · 2026-12-12
+
+**Context.** The 1.10.0 audit's UX-11. Four admin strings wrote "a JPEG or PNG" out: the Largest file setting's note and help, and the Your own graphic switch's note and help. `cbuild_graphic_limits` may narrow the shop's types to one, and then the four are wrong. The shopper's lines take the types from the limits (`GraphicWords::types()`, D-2232). The four are built by static methods of classes 1.9.0 shipped, which take no limits and may gain no member.
+
+**Decision.** The four say "a file" and "an image". Nothing is lost: the type is not what those settings are about, and the builder's own lead names the types the shop takes. `TypeNamesTest` reads every string literal under `src/` and fails for one that writes the two types out; a translator's comment may still give them as an example.
+
+**Tests.** `TypeNamesTest::test_no_string_writes_the_types_out`: red, "+ 0 => 'GraphicTermFields.php:94'" and three more.
+
+**Status:** Accepted.
+
+### D-2926 · `cbuild_graphic_reason`: another plugin may say a refusal reason in its reader's language · 2026-12-12
+
+**Context.** The 1.10.0 audit's UX-5. The plugin's own three reasons are kept in English and translated where they are read (D-2694). The shop's own, from Reasons to refuse a graphic, are one text in one language, and `ReviewWords::told()` passed them on as written, so a shop that sells in two languages emailed every shopper the reason in one. Every other text an owner types passes through a filter (`cbuild_kit_text`, `cbuild_slot_label`, `cbuild_preset_label`).
+
+**Decision.** `ReviewWords::told()` asks `cbuild_graphic_reason` with the reason as told and the reason as kept, wherever a reason is read: the list staff choose from, in their language, and the Graphic refused email and the order's note, in the order's, since WooCommerce has switched to it by then. The answer is plain text, tags stripped; one that is not a string or has no words keeps the reason. What is kept on the line and the key the form sends are made from the reason as kept and never pass through the filter, so a translation cannot change which reason was chosen. It is new public API, `@since 1.10.0`, in docs/HOOKS.md, the snapshot and the changelog. `ReviewWords` is new in 1.10.0, so the filter is in the method and not on a class of its own (D-1351).
+
+**Tests.** `ReviewWordsTest::test_another_plugin_may_say_a_reason_in_its_readers_language`: red without the filter, "-'Pas sur nos planches.' +'Not on our decks.'".
+
+**Status:** Accepted.
+
+### D-2927 · The API snapshot reads every admin-post action, a Site Health test named `TEST` alone and `switch_defaults` · 2026-12-12
+
+**Context.** The cause of the 1.10.0 audit's DOCS-1, which D-2885 answered in the documents. `tools/api-surface.php` read one admin-post action by its file's name, Site Health's tests by a constant named `TEST_` and more, and the settings' keys from `Options::settingsKeys()`. So 1.10.0's `cbuild_graphic_review`, `cbuild_graphic_print` and `cbuild_graphic_name_key` actions, its `cbuild_graphic_space` and `cbuild_graphic_name_key` tests, whose constants are `TEST`, and `switch_defaults`, which is `ShopSwitches::SETTING` on a domain class that `Support\Options` may not name (deptrac), were in HOOKS.md and not in the snapshot: renaming one left `composer api:check` green.
+
+**Decision.** The tool finds each `add_action( 'admin_post_…'` in `src/` itself, a literal or a class's constant read from the class's file, so the next action needs no line of its own. The Site Health pattern takes `TEST` with or without a suffix. The settings' keys are `Options::settingsKeys()` and `ShopSwitches::SETTING`. The snapshot gains the six names. The check then found three of them in no changelog entry, the two order actions and the free space test, and the changelog's fragment names them.
+
+**Tests.** `ApiSurfaceTest`: red on the tool as it was, "+ 0 => 'switch_defaults'", "+ 0 => 'cbuild_graphic_review'" with two more, "+ 0 => 'cbuild_graphic_space'" with one more, and `test_every_admin_post_action_the_plugin_hooks_is_in_the_snapshot`, "Failed asserting that actual size 1 matches expected size 4."
+
+**Status:** Accepted.
+
+### D-2928 · Site Health's free space test is critical wherever an upload is refused · 2026-12-12
+
+**Context.** The code side of the 1.10.0 audit's DOCS-9. An upload is refused once the largest file the shop takes would leave less than the margin (`SpaceMargin::fits()`, D-2547), and Site Health turned critical only once the free space itself was under the margin (`SpaceMargin::state()`). Between the two, a window as wide as the largest file, 10 MB by default and 50 MB at most, every upload was refused while Site Health read Recommended and said the disk "is running low". D-2885 wrote the difference into SETTINGS.md and HOOKS.md and left whether it was meant to this lane. It was not: D-2493 says uploads are refused below a margin and Site Health warns under it, and D-2549 says "critical under the margin, when uploads are refused". Both describe one threshold; the code had two because `state()` was not given the file's size.
+
+**Decision.** `SpaceMargin::state()` takes the most bytes a shopper's file may have and is critical wherever `fits()` says no, so the two cannot differ. `SpaceHealth` passes the shop's byte limit, as the upload does. Low stays under twice the margin. The critical paragraph says "A graphic would leave less than the 100 MB the shop keeps free", true across the window and under the margin, where it said the free space was less than the margin. SETTINGS.md and HOOKS.md say the two ask one question. The print file's job asks `fits()` with its own size for the deck (D-2550) and says a refusal in the order's note; it is not what the test reports. Both classes are new in 1.10.0.
+
+**Tests.** `SpaceMarginTest::test_the_state_is_critical_wherever_a_file_of_the_largest_size_does_not_fit`: red, Low where Critical was expected (`SpaceMarginTest.php:63`). `SpaceHealthTest::test_it_is_critical_wherever_an_upload_is_refused`: red, "- 0 => 'critical' + 0 => 'recommended'".
+
+**Status:** Accepted.
+
+### D-2929 · The Info tab has a row for every setting: the printing's six, the shop's switch defaults and the Recommended order · 2026-12-12
+
+**Context.** The 1.10.0 audit's ALL-G-5. D-2279 set the rule that Site Health's Info tab says what the shop set, and added the graphics' settings. 1.10.0's six printing settings and `switch_defaults` were not on it, and the test written for the finding found one more: `recommended_order`, from 1.5.0.
+
+**Decision.** `SiteInfo` adds a row for each, read from the option as D-2279 has it. A choice (white in a graphic, the print file's type, the Recommended order) is in the settings card's own words, with what is stored as the value that is copied. The shop's own reasons to refuse a graphic are a count, not their words: the tab is copied into support requests. The switch defaults are the Kit features card's summary, with the stored document as JSON for the copy. `SiteHealthTest` holds every key of `Options::settingsKeys()` and `ShopSwitches::SETTING` to a row. HOOKS.md and PRIVACY.md say what the section holds.
+
+**Tests.** `SiteHealthTest::test_the_info_tab_has_a_row_for_every_setting_as_the_shop_set_it`: red, "recommended_order has no row on the Info tab. Failed asserting that an array has the key 'recommended'."
+
+**Status:** Accepted.
+
+### D-2930 · A browser test opens the settings' three cards of 1.10.0, reads them with axe, saves by keyboard and follows a refusal to its field · 2026-12-12
+
+**Context.** The 1.10.0 audit's ALL-M-3, a should-fix. Kit features, Shoppers' own graphics and Proofs, approval and printing had no browser test: `settings.spec.ts` ran axe with them shut, and `admin-layout.spec.ts` opened every card and ran no axe. AUDIT.md's "axe in each state" was unmet for them, and A11Y.md cited only PHP tests.
+
+**Decision.** One test of `settings.spec.ts` opens the three, runs axe, types a file size, turns a default off with its radio group's arrow key, and types a bleed the server refuses. The summary takes the focus, the refused card is open and the others shut, axe runs again, the summary's link lands on the field, and nothing is saved. A bleed typed with a comma, as a French keypad types it (D-2924), then saves with the rest. A11Y.md cites the test.
+
+**Tests.** The test passes on chromium-desktop, chromium-phone, fr-ca and rtl, and is skipped on no-js with the rest of the spec, since WooCommerce's save button needs a script. Break, the bleed given another field's name: "Locator: getByLabel('Print bleed') Expected: visible. Error: element(s) not found" (`settings.spec.ts:240`).
+
+**Status:** Accepted.
+
+### D-2931 · The describe test builds its fields inside each test, so StrykerJS runs D-2822's mutants against assertions · 2026-12-12
+
+**Context.** The mutants of D-2822's branch in `assets/src/admin/form/describe.ts`, nine by the copy lane's count and eleven in the lines as they stand, passed `npm run mutate:js` only as timeouts. `admin-form-describe.test.ts` built its fields once in the body of a `describe()`, which Vitest runs as it collects the file, outside any test. StrykerJS counts a mutant reached there as static: it cannot say which tests cover it, so it runs it against every test that loads the file, 86 here, inside a time limit, and whether the mutant is killed or times out turns on the machine's load. The copy lane's run timed out all of them; a quiet run of the same lines here killed ten and timed out one. A timeout counts as detected, so the floor never saw it.
+
+**Decision.** The fields are made inside each test. Nothing else in the file calls the code outside a test. No mutant is an equivalent: all eleven in lines 364 to 373 are now killed by an assertion of "shows a read-only field as its control turned off" or "draws a line the server only says as its words in full".
+
+**Tests.** `npx stryker run --mutate assets/src/admin/form/describe.ts:364-373`, read from its JSON report: before, 11 static, 10 killed and 1 timed out; after, 0 static and 11 killed, each by an assertion's message, such as "expected true to be undefined".
+
+**Status:** Accepted.
+
 ### D-2940 · The readme's changelog keeps the releases from 1.0.0, and a unit test holds its length · 2026-12-12
 
 **Context.** CI's Plugin Check failed on e424e6fe with `readme_parser_warnings_trimmed_section_changelog`: "The "Changelog" section is too long and was truncated." WordPress.org's readme parser keeps a changelog's first 5,000 words (the message says characters; the section was 25,133 characters and passed at 4,897 words). 1.10.0's lines (D-2885) took it to 5,209. Nothing local said so: `npm run plugin-check` runs in CI and in the full /verify, not before a commit.
@@ -24943,6 +25331,23 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 **Decision.** `composer update colinodell/json5`: 3.0.0 to 3.1.1 in `composer.lock`, nothing else moved. No dependency is added, and Dependabot's rule (after the tag) is for its own pull requests; an advisory that fails the audit is fixed where it fails.
 
 **Tests.** Red: CI's "Found 1 security vulnerability advisory affecting 1 package". Green: `composer audit:deps`, "No security vulnerability advisories found." twice and "found 0 vulnerabilities".
+
+**Status:** Accepted.
+
+### D-2942 · Gate 17 holds the direct-access guard to a file's first 50 lines, and gate 39 refuses a catch with no variable below the floor · 2026-12-12
+
+**Context.** CI failed twice on 6f2d1b2a for things no local gate reads.
+
+- Plugin Check, on both legs: `missing_direct_file_access_protection` on `src/Front/StateAnswer.php`. The guard was there, on line 52: Plugin Check's `Direct_File_Access_Check` reads a file's first 50 lines and no further, and the import `graphic_lead_days` needed (D-2904) moved the guard from line 51. Gate 17 asked only that a file has the guard.
+- "The main file parses on PHP 7.4": `src/Install/QueuePages.php:54`, "syntax error, unexpected ')', expecting '|' or variable". `catch ( InvalidArgumentException )` with no variable is PHP 8's, and `uninstall.php` loads the file below the floor (D-2838 wrote it). Gate 39 read typed constants and PHP 8's types, not this; a lane has PHP 8.5 alone.
+
+**Decision.**
+
+- **Gate 17** also refuses a guard past line 50, and says to put it above the imports. `StateAnswer` has its guard under the namespace, above its 40 imports, with the reason beside it; the six files next nearest stand at lines 43 to 46 and are left.
+- **Gate 39** also refuses a catch that names no variable in a file the main file or `uninstall.php` loads. `QueuePages::drain()` names it `$gone`.
+- Each has a fixture the gates' self-test rejects: `17-the-guard-past-line-50` and `39-catch-with-no-variable-uninstall-loads`.
+
+**Tests.** Red: gate 17 on the tree as it was, "the direct-access guard is past line 50 ... src/Front/StateAnswer.php:52"; gate 39 on `QueuePages` as it was, "src/Install/QueuePages.php:54: } catch ( InvalidArgumentException ) {". Green: "Gates: clean." and "Gates self-test: 200 snippets, each rejected by its gate". PHP 7.4.33 in Docker lints the main file, `uninstall.php`, each file either loads and the e2e must-use plugins with no error; `npm run plugin-check` on a lane's site finds the Update URI header alone.
 
 **Status:** Accepted.
 

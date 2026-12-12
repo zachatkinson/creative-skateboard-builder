@@ -77,4 +77,22 @@ final class SignInGraphicsTest extends TestCase {
 		self::assertSame( 0, ( new SignInGraphics( $this->graphics, $this->graphics ) )->carry( 5 ) );
 		self::assertSame( $before, $this->owners() );
 	}
+
+	public function test_a_sign_in_sent_from_another_site_lets_go_of_the_token_so_nothing_is_carried(): void {
+		// The release audit's SEC-2 (D-2831): wp-login.php takes a sign-in with no nonce, so another site's form can
+		// sign this browser in to an account of its own choosing; the visitor's graphics must not follow it there.
+		$before  = $this->owners();
+		$sign_in = new SignInGraphics( $this->graphics, $this->graphics );
+		$sign_in->signedIn( false );
+		self::assertNull( $this->graphics->sessionToken, 'let go before WooCommerce moves the session' );
+		self::assertSame( 0, $sign_in->carry( 5 ) );
+		self::assertSame( $before, $this->owners(), 'the graphics stay with the token, for the retention' );
+	}
+
+	public function test_a_sign_in_sent_from_the_shops_own_pages_keeps_the_token_to_carry(): void {
+		$sign_in = new SignInGraphics( $this->graphics, $this->graphics );
+		$sign_in->signedIn( true );
+		self::assertSame( self::VISITOR, $this->graphics->sessionToken );
+		self::assertSame( 2, $sign_in->carry( 5 ) );
+	}
 }

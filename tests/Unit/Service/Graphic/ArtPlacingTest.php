@@ -271,6 +271,35 @@ final class ArtPlacingTest extends TestCase {
 		self::assertNull( $this->placed->of( self::KIT ) );
 	}
 
+	// The release audit's SEC-7 (D-2833): "Use another image" places a second graphic where the first was, and the
+	// first is let go under Remove's holds: deleted where nothing holds it, kept where the cart does.
+	public function test_another_graphic_placed_lets_go_of_the_one_it_replaces(): void {
+		$placing = $this->placing->withRemoved( new RemovedGraphics( new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ) ), new InMemorySavedBuilds(), $this->graphics, $this->graphics ) );
+		$at      = new DateTimeImmutable( '2026-12-06', new DateTimeZone( 'UTC' ) );
+		$third   = 'cccccccccccccccccccccccccccccccc';
+		foreach ( array( self::OTHER, $third ) as $token ) {
+			$this->graphics->records[ $token ] = new Graphic( $token, GraphicOwner::session( 'mine' )->key, GraphicType::Png, 2550, 9600, 1000, $at, 0 );
+		}
+		self::assertNotNull( $placing->place( self::KIT, self::DECK, self::TOKEN, Frame::Fill ) );
+		self::assertArrayHasKey( self::TOKEN, $this->graphics->records, 'the same graphic placed again stays' );
+		self::assertNull( $placing->place( self::KIT, self::PLAIN, self::OTHER, Frame::Fit ) );
+		self::assertArrayHasKey( self::TOKEN, $this->graphics->records, 'a placement refused replaces nothing' );
+		self::assertNotNull( $this->placing->place( self::KIT, self::DECK, self::OTHER, Frame::Fit ) );
+		self::assertArrayHasKey( self::TOKEN, $this->graphics->records, 'a placing an earlier container builds keeps it uploaded' );
+		$this->placed->keep( self::KIT, self::TOKEN, '0,0,215900,0' );
+		self::assertNotNull( $placing->place( self::KIT, self::DECK, self::OTHER, Frame::Fit ) );
+		self::assertArrayNotHasKey( self::TOKEN, $this->graphics->records, 'the one replaced is deleted' );
+		self::assertArrayHasKey( self::OTHER, $this->graphics->records, 'the one placed stays' );
+		$this->graphics->carted = array( self::OTHER );
+		self::assertNotNull( $placing->place( self::KIT, self::DECK, $third, Frame::Fit ) );
+		self::assertArrayHasKey( self::OTHER, $this->graphics->records, 'a line of the cart holds the one replaced' );
+		self::assertSame( $third, $this->placed->of( self::KIT )['token'] ?? null );
+		$this->placed->kept = array();
+		$this->graphics->carted = array();
+		self::assertNotNull( $placing->place( self::KIT, self::DECK, $third, Frame::Fit ) );
+		self::assertArrayHasKey( self::OTHER, $this->graphics->records, 'nothing was on the deck, nothing deleted' );
+	}
+
 	// D-2511: given the shop's printing settings, the deck is measured with its bleed, 1/4 in here; the placing it was
 	// made from keeps 1/8 in.
 	public function test_the_deck_is_measured_with_the_shops_bleed_where_given(): void {

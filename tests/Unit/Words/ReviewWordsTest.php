@@ -44,6 +44,35 @@ final class ReviewWordsTest extends TestCase {
 		self::assertSame( 'Our own words.', ReviewWords::told( 'Our own words.' ) );
 	}
 
+	// The 1.10.0 audit's UX-5 (D-2926): the shop's own reasons are in one language, so another plugin may say each in
+	// its reader's. The answer is plain text, and one that is no text keeps the reason.
+	public function test_another_plugin_may_say_a_reason_in_its_readers_language(): void {
+		$kept  = ReviewWords::kept( PrintSettings::read( null ) )[0];
+		$asked = array();
+		$GLOBALS['cbuild_test_translations'] = array( $kept => 'Un' );
+		$GLOBALS['cbuild_test_filters']      = array(
+			'cbuild_graphic_reason' => static function ( string $told, string $as_kept ) use ( &$asked ): mixed {
+				$asked[] = array( $told, $as_kept );
+				return match ( $as_kept ) {
+					'Not on our decks.' => " <b>Pas sur nos planches.</b>\n",
+					'No answer.'        => null,
+					'Empty.'            => ' <i></i> ',
+					default             => $told . ' (filtered)',
+				};
+			},
+		);
+		try {
+			self::assertSame( 'Pas sur nos planches.', ReviewWords::told( 'Not on our decks.' ), 'plain text: tags stripped, trimmed' );
+			self::assertSame( 'No answer.', ReviewWords::told( 'No answer.' ) );
+			self::assertSame( 'Empty.', ReviewWords::told( 'Empty.' ), 'an answer with no words keeps the reason' );
+			self::assertSame( 'Un (filtered)', ReviewWords::told( $kept ), 'the plugin\'s own arrives translated' );
+			self::assertSame( array( array( 'Not on our decks.', 'Not on our decks.' ), array( 'No answer.', 'No answer.' ), array( 'Empty.', 'Empty.' ), array( 'Un', $kept ) ), $asked, 'asked with the reason as told and as kept' );
+			self::assertSame( array( ReviewWords::key( 'Not on our decks.' ) => 'Pas sur nos planches.' ), ReviewWords::reasons( PrintSettings::read( array( 'graphic_refusals' => 'Not on our decks.' ) ) ), 'staff choose from them as told, by the key of each as kept' );
+		} finally {
+			unset( $GLOBALS['cbuild_test_translations'], $GLOBALS['cbuild_test_filters'] );
+		}
+	}
+
 	// D-2509: the order's note where the refund is recorded but the gateway can't send it.
 	public function test_the_plugins_reasons_are_told_in_the_readers_language_and_the_shops_as_written(): void {
 		// D-2694: kept in English, translated where read.
@@ -81,7 +110,7 @@ final class ReviewWordsTest extends TestCase {
 				'Choose a reason to refuse the graphic.',
 				'Approve the graphic before its print file is made.',
 				'WooCommerce couldn\'t refund the deck, so the graphic is still waiting. Check the order\'s notes, then try again.',
-				'This graphic is being refused in another window. Reload the order in a moment to see how it went.',
+				'This graphic is being approved or refused in another window. Reload the order in a moment to see how it went.',
 				'This order is cancelled, failed or refunded, so its graphic isn\'t printed.',
 			),
 			$said

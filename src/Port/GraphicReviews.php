@@ -93,28 +93,6 @@ interface GraphicReviews {
 	public function note( int $order, string $note, bool $customer ): void;
 
 	/**
-	 * Hold a line for a refusal, so a second request refunds nothing while the first does: false where another holds
-	 * it. A hold older than five minutes, left by a request that stopped, is taken over (D-2691).
-	 *
-	 * @since 1.10.0
-	 *
-	 * @param int $order The order's ID.
-	 * @param int $item  The line's ID.
-	 * @param int $now   Now, as a Unix time on the Clock.
-	 */
-	public function lock( int $order, int $item, int $now ): bool;
-
-	/**
-	 * Let go of a line held for a refusal.
-	 *
-	 * @since 1.10.0
-	 *
-	 * @param int $order The order's ID.
-	 * @param int $item  The line's ID.
-	 */
-	public function unlock( int $order, int $item ): void;
-
-	/**
 	 * Whether the order is paid, as WooCommerce has it, so a refusal has something to refund (D-2692).
 	 *
 	 * @since 1.10.0

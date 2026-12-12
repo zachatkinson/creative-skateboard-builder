@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Order;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Support\StaffSeesGraphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewRefusal;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
@@ -116,14 +117,12 @@ final class GraphicReviewActions {
 		}
 		[ $decision, $key ] = self::sent();
 		$found              = wc_get_order( $order );
-		$product            = $found instanceof WC_Order ? $found->get_item( $item ) : false;
-		$deck               = false === $product ? '' : $product->get_name();
 		$settings           = ( $this->terms )()->settings();
 		// The reason as kept: the shop's own words, or the plugin's own in English, which each reader translates; a key
 		// from a form drawn before the shop changed its reasons names none (A4's audit, F4 and F9, D-2694).
 		$reason  = ReviewWords::chosen( $settings, $key );
 		$refusal = $this->taken( $decision, $order, $item, $reason, ReviewWords::kept( $settings ) );
-		$said    = null === $refusal ? $this->told( $decision, $order, $item, $deck, $reason ) : $refusal->value;
+		$said    = null === $refusal ? $this->told( $decision, $order, $item ) : $refusal->value;
 		$back    = $found instanceof WC_Order ? $found->get_edit_order_url() : admin_url();
 		wp_safe_redirect( add_query_arg( self::SAID, $said, $back ) . '#' . GraphicReviewBox::SAID_ID );
 		exit;
@@ -190,66 +189,35 @@ final class GraphicReviewActions {
 	}
 
 	/**
-	 * Note a decision taken on the order for staff, and announce it, which the shopper's email is sent on (D-2510): what
-	 * the order screen says of it, by a code of `GraphicReviewBox::said()`.
+	 * What the order screen says of a decision taken, by a code of `GraphicReviewBox::said()`. The order's notes and
+	 * the actions the shopper's emails are sent on are the approval's own, from 1.10.0's release audit (P-9, D-2837).
 	 *
 	 * @param string $decision `approve`, `refuse` or `again`.
 	 * @param int    $order    The order's ID.
 	 * @param int    $item     The line's ID.
-	 * @param string $deck     The deck's name.
-	 * @param string $reason   The reason as kept, for a refusal.
 	 */
-	private function told( string $decision, int $order, int $item, string $deck, string $reason ): string {
-		$reviews = ( $this->reviews )();
-		if ( 'approve' === $decision ) {
-			$reviews->note( $order, ReviewWords::approved( $deck ), false );
-			/**
-			 * Fires once staff approve a shopper's own graphic for print, before its print file is made.
-			 *
-			 * @since 1.10.0
-			 *
-			 * @param int $order The order's ID.
-			 * @param int $item  The deck's line's ID.
-			 */
-			do_action( 'cbuild_graphic_approved', $order, $item );
-		}
+	private function told( string $decision, int $order, int $item ): string {
 		if ( 'refuse' !== $decision ) {
 			return $decision;
 		}
 		// Refunded unless the order wasn't paid, when nothing was taken (A4's audit, F3, D-2692).
-		$line     = $reviews->lines( $order )[ $item ] ?? null;
-		$refunded = null === $line || $line['review']->refunded;
-		$byHand   = null !== $line && $line['review']->byHand;
-		$reviews->note( $order, ReviewWords::refusedNote( $deck, ReviewWords::told( $reason ), $refunded, $byHand ), false );
-		if ( ! $refunded ) {
-			$reviews->note( $order, ReviewWords::unpaid(), false );
-		}
-		/**
-		 * Fires once staff refuse a shopper's own graphic, its deck's line refunded where the order was paid.
-		 *
-		 * @since 1.10.0
-		 *
-		 * @param int    $order  The order's ID.
-		 * @param int    $item   The deck's line's ID.
-		 * @param string $reason The reason as kept: the shop's own words, or the plugin's own in English, which
-		 *                       `ReviewWords::told()` puts in the reader's language (D-2694).
-		 */
-		do_action( 'cbuild_graphic_refused', $order, $item, $reason );
+		$review = ( ( $this->reviews )()->lines( $order )[ $item ] ?? null )['review'] ?? null;
+		// And where the payment method can't send the refund, the shop pays it back by hand (D-2826).
 		return match ( true ) {
-			! $refunded => 'refuse_unpaid',
-			$byHand     => 'refuse_by_hand',
-			default     => 'refuse',
+			null !== $review && ! $review->refunded => 'refuse_unpaid',
+			null !== $review && $review->byHand     => 'refuse_by_hand',
+			default                                 => 'refuse',
 		};
 	}
 
 	/**
-	 * Refuse anyone but staff who may edit this order: WooCommerce's capability for orders, and the order's own, which a
-	 * plugin that gives staff some orders alone answers (A4's audit, F8, D-2695).
+	 * Refuse anyone but staff who may see this order's graphics, by the one rule (SEC-4, D-2832): the order's own edit
+	 * capability, which a plugin that gives staff some orders alone answers (A4's audit, F8, D-2695).
 	 *
 	 * @param int $order The order's ID.
 	 */
 	private static function allowed( int $order ): void {
-		if ( ! current_user_can( 'edit_shop_orders' ) || ! current_user_can( 'edit_shop_order', $order ) ) {
+		if ( ! StaffSeesGraphic::may( $order ) ) {
 			wp_die( esc_html__( 'You are not allowed to review shoppers\' graphics.', 'creative-skateboard-builder' ), '', array( 'response' => 403 ) );
 		}
 	}

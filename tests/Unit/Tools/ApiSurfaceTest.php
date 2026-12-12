@@ -17,6 +17,12 @@ use CreativeBranding\SkateboardBuilder\Port\ImportExpiry;
 use CreativeBranding\SkateboardBuilder\Privacy\GraphicPrivacyHooks;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
 use CreativeBranding\SkateboardBuilder\Service\PackFaces;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
+use CreativeBranding\SkateboardBuilder\Health\NameKeyAction;
+use CreativeBranding\SkateboardBuilder\Health\NameKeyHealth;
+use CreativeBranding\SkateboardBuilder\Health\SpaceHealth;
+use CreativeBranding\SkateboardBuilder\Order\GraphicReviewActions;
+use CreativeBranding\SkateboardBuilder\Order\TicketPage;
 use CreativeBranding\SkateboardBuilder\Service\WheelFaceFindings;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -57,6 +63,17 @@ final class ApiSurfaceTest extends TestCase {
 		return $jobs;
 	}
 
+	// DOCS-1 (D-2927): the tool finds each `admin_post_` hook itself, so the next one needs no line of its own.
+	public function test_every_admin_post_action_the_plugin_hooks_is_in_the_snapshot(): void {
+		$hooked   = 0;
+		$iterator = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( dirname( __DIR__, 3 ) . '/src', \FilesystemIterator::SKIP_DOTS ) );
+		foreach ( $iterator as $file ) {
+			$hooked += (int) preg_match_all( "/add_action\\(\\s*'admin_post_/", (string) file_get_contents( (string) $file ) );
+		}
+		self::assertSame( 4, $hooked, 'a new admin-post action joins the list above' );
+		self::assertCount( $hooked, (array) self::snapshot()['admin_actions'] );
+	}
+
 	public function test_every_job_the_plugin_schedules_is_in_the_snapshot(): void {
 		$scheduled = self::snapshot()['scheduled_actions'];
 		self::assertIsArray( $scheduled );
@@ -91,6 +108,11 @@ final class ApiSurfaceTest extends TestCase {
 			'the graphics\' privacy tools'   => array( 'privacy_tools', array( GraphicPrivacyHooks::ID ) ),
 			'the check\'s wheel faces'       => array( 'check_codes', array( WheelFaceFindings::REFUSED, PackFaces::FALLS_BACK ) ),
 			'the builder address\'s words'   => array( 'query_params', array( GraphicView::SAID, OverflowedUpload::SENT ) ),
+			// The 1.10.0 audit's DOCS-1 (D-2927): a test named `TEST` alone, the admin-post actions but the ticket's, and
+			// the one setting kept on a domain class.
+			'Site Health\'s 1.10.0 tests'    => array( 'site_health_tests', array( SpaceHealth::TEST, NameKeyHealth::TEST ) ),
+			'the admin-post actions'         => array( 'admin_actions', array( TicketPage::ACTION, GraphicReviewActions::ACTION, GraphicReviewActions::FILE, NameKeyAction::ADOPT ) ),
+			'the shop\'s switch defaults'    => array( 'settings_keys', array( ShopSwitches::SETTING ) ),
 		);
 	}
 

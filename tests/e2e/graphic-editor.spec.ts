@@ -639,9 +639,20 @@ test.describe( 'the graphic editor', () => {
 		await expect(
 			page.locator( '.cbuild-graphic .cbuild-graphic__deck' )
 		).toBeVisible();
-		await expect(
-			page.locator( '.cbuild-graphic .cbuild-graphic__art' )
-		).toHaveAttribute( 'style', /rotate: ?90deg/ );
+		const art = page.locator( '.cbuild-graphic .cbuild-graphic__art' );
+		await expect( art ).toHaveAttribute( 'style', /rotate: ?90deg/ );
+		// The release audit's SEC-10 (D-2876): the image's address carries the nonce for reading this graphic, never
+		// the REST nonce, and the image loads for the shopper through their cookie.
+		const src = await art.getAttribute( 'src' );
+		expect( src ).toMatch( /[?&]nonce=[0-9a-f]{10}(&|$)/ );
+		expect( src ).not.toContain( '_wpnonce' );
+		await expect
+			.poll( () =>
+				art.evaluate(
+					( drawn ) => ( drawn as HTMLImageElement ).naturalWidth
+				)
+			)
+			.toBeGreaterThan( 0 );
 	} );
 
 	test( 'says beside the upload whose image may be printed, and that the proof comes at the review', async ( {
@@ -1030,9 +1041,15 @@ test.describe( 'the graphic editor', () => {
 			/^(Upload only an image you own or have permission to print\. The shop can refuse any graphic\.|Téléversez seulement une image qui vous appartient ou que vous avez la permission d’imprimer\. La boutique peut refuser n’importe quelle image\.)$/
 		);
 		await expect( rights ).toBeVisible();
+		// With the lead before it, which says the types and the limits (the 1.10.0 audit's UX-15, D-2921): the picked
+		// deck's link moves focus to the field, past it.
+		const lead = editor.locator( '#cbuild-graphic-lead' );
+		await expect( lead ).toBeVisible();
 		await expect(
 			editor.locator( 'input[type=file]' )
-		).toHaveAccessibleDescription( await rights.innerText() );
+		).toHaveAccessibleDescription(
+			`${ await lead.innerText() } ${ await rights.innerText() }`
+		);
 	} );
 
 	// Audit #8 (D-2226): the button goes with the editor, so focus moves to the file field, and it is said once.

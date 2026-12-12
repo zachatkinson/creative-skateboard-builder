@@ -107,7 +107,7 @@ final class SettingsFormTest extends IntegrationTestCase {
 		self::assertSame( '$0.00 fee', self::field( $this->page(), 'kits_said' )['value'] );
 		self::assertSame( '120 requests a minute from one address', self::field( $this->page(), 'requests_said' )['value'] );
 		self::assertSame( '10 MB a file, kept 7 days', self::field( $this->page(), 'graphics_said' )['value'], 'the graphics\' card, from 1.9.0 (D-2112)' );
-		self::assertSame( '11 of 11 features on', self::field( $this->page(), 'switches_said' )['value'], 'the kits\' features\' card, from 1.10.0 (D-2544)' );
+		self::assertSame( '11 of 11 features are on', self::field( $this->page(), 'switches_said' )['value'], 'the kits\' features\' card, from 1.10.0 (D-2544)' );
 
 		$_POST['cbuild_terms'] = wp_slash( array( 'default_on' => '1', 'fee' => '15', 'rate' => '60' ) + array_fill_keys( array( 'discount', 'coupons', 'recommended', 'lead_time', 'returns_notice', 'header' ), '' ) );
 		$page                  = $this->send( array(), array( 'chart', 'field', 'attribute' ) );

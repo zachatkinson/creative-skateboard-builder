@@ -61,7 +61,7 @@ final class SpaceWords {
 		return match ( $state ) {
 			SpaceState::Critical => sprintf(
 				/* translators: 1: the free space, such as 99 MB. 2: the space the shop keeps free, such as 500 MB. */
-				__( 'Only %1$s is free on the disk that holds the uploads folder, less than the %2$s the shop keeps free, so shoppers\' graphics are refused until there is more.', 'creative-skateboard-builder' ),
+				__( 'Only %1$s is free on the disk that holds the uploads folder. A graphic would leave less than the %2$s the shop keeps free, so shoppers\' graphics are refused until there is more.', 'creative-skateboard-builder' ),
 				$free,
 				$margin
 			),

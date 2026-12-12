@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Service;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\OrderEnd;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
@@ -32,11 +33,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class GraphicRelease {
 
 	/**
-	 * The statuses in which an order holds nothing, without `wc-`.
-	 */
-	private const array ENDS = array( 'cancelled', 'failed', 'refunded' );
-
-	/**
 	 * Constructor.
 	 *
 	 * @since 1.10.0
@@ -57,8 +53,9 @@ final class GraphicRelease {
 	 * @param string $to    The status it is in now.
 	 */
 	public function changed( int $order, string $from, string $to ): void {
-		$ended = in_array( $to, self::ENDS, true );
-		$was   = in_array( $from, self::ENDS, true );
+		// The one list of the statuses an order has ended in (UPD-8, D-2837).
+		$ended = OrderEnd::is( $to );
+		$was   = OrderEnd::is( $from );
 		if ( $ended === $was ) {
 			return;
 		}

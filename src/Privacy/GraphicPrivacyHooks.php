@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Privacy;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
+use CreativeBranding\SkateboardBuilder\Service\BilledGraphics;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPrivacy;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use WP_User;
@@ -48,6 +49,28 @@ final class GraphicPrivacyHooks implements Hookable {
 	public function __construct( private Closure $graphics, private ?Closure $log = null ) {}
 
 	/**
+	 * From 1.10.0, the graphics on the orders placed with an email address, built when an export asks; none in a copy
+	 * an earlier release's container built.
+	 *
+	 * @var (Closure(): BilledGraphics)|null
+	 */
+	private ?Closure $billed = null;
+
+	/**
+	 * The same, the export finding too the graphics on the orders billed to the address, a guest's among them (the
+	 * release audit's SEC-6, D-2834). Only this release's container calls it (D-208).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param Closure(): BilledGraphics $billed The orders' graphics, built when an export asks.
+	 */
+	public function withBilled( Closure $billed ): self {
+		$copy         = clone $this;
+		$copy->billed = $billed;
+		return $copy;
+	}
+
+	/**
 	 * Attach hooks.
 	 *
 	 * @since 1.9.0
@@ -75,8 +98,13 @@ final class GraphicPrivacyHooks implements Hookable {
 	public function archive( mixed $archive, mixed $url, mixed $report, mixed $request ): void {
 		unset( $url, $report );
 		$asked = wp_get_user_request( Cast::int( $request ) );
-		$user  = $asked instanceof WP_User_Request && 'export_personal_data' === $asked->action_name ? get_user_by( 'email', $asked->email ) : false;
+		$email = $asked instanceof WP_User_Request && 'export_personal_data' === $asked->action_name ? $asked->email : '';
+		$user  = '' === $email ? false : get_user_by( 'email', $email );
 		$files = $user instanceof WP_User ? ( $this->graphics )()->files( $user->ID ) : array();
+		if ( '' !== $email && null !== $this->billed ) {
+			// Those on the orders billed to the address too, a guest's among them (SEC-6, D-2834).
+			$files += ( $this->billed )()->files( $email, $user instanceof WP_User ? $user->ID : 0 );
+		}
 		if ( array() !== $files && ! GraphicArchive::fill( Cast::str( $archive ), $files ) && null !== $this->log ) {
 			// WordPress sends the archive anyway, so the owner is told here, with the request's ID alone (the 1.9.0
 			// audit's ALL-D-1, D-2381).
@@ -121,17 +149,21 @@ final class GraphicPrivacyHooks implements Hookable {
 	}
 
 	/**
-	 * A user's graphics, one item each: its file's name, type, pixels, size and when it came.
+	 * A user's graphics, one item each: its file's name, type, pixels, size and when it came. From 1.10.0, those on the
+	 * orders placed with the address too, each with its order.
 	 *
 	 * @since 1.9.0
 	 *
 	 * @param string $email The user's email address.
-	 * @param int    $page  The page asked for: there is one.
+	 * @param int    $page  The page asked for: the account's are on the first, the orders' ten orders a page.
 	 * @return array{data: list<array<string, mixed>>, done: bool}
 	 */
 	public function export( string $email, int $page = 1 ): array {
-		$user = get_user_by( 'email', $email );
-		return GraphicPrivacyAnswers::exported( $this->graphics, $user instanceof WP_User ? $user->ID : null, $page );
+		$user   = get_user_by( 'email', $email );
+		$id     = $user instanceof WP_User ? $user->ID : null;
+		$answer = GraphicPrivacyAnswers::exported( $this->graphics, $id, $page );
+		// From 1.10.0 those on the orders billed to the address too, a page of orders at a time (SEC-6, D-2834).
+		return null === $this->billed ? $answer : BilledGraphicAnswers::with( $answer, ( $this->billed )(), $email, $id ?? 0, $page );
 	}
 
 	/**

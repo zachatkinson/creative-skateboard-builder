@@ -236,6 +236,120 @@ final class PrintFileTest extends IntegrationTestCase {
 		self::assertContains( 'No print file was made for Deck to print: the shopper\'s graphic is gone from the server.', $this->notes() );
 	}
 
+	// The release audit's UPD-3 (D-2835): a job that throws left no note and no log line, and the box said the file was
+	// being made. It is logged by class and code, noted on the order as not made, and thrown again for the queue.
+	public function test_a_job_that_throws_is_logged_noted_and_thrown_again(): void {
+		$this->approve();
+		$container = \CreativeBranding\SkateboardBuilder\Plugin::container();
+		$was       = $container->get( \CreativeBranding\SkateboardBuilder\Service\PrintFiles::class );
+		$logger    = new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger();
+		$logged    = $container->get( \CreativeBranding\SkateboardBuilder\Port\Logger::class );
+		$images    = new class() implements \CreativeBranding\SkateboardBuilder\Port\PrintImages {
+			public function room(): ?int {
+				return null;
+			}
+
+			public function make( string $from, \CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLayout $layout, string $to, string $type ): bool {
+				throw new \RuntimeException( 'shopper+7@example.com', 7 );
+			}
+		};
+		$container->set( \CreativeBranding\SkateboardBuilder\Port\Logger::class, $logger );
+		$container->set(
+			\CreativeBranding\SkateboardBuilder\Service\PrintFiles::class,
+			new \CreativeBranding\SkateboardBuilder\Service\PrintFiles( $this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicReviews::class ), $this->service( GraphicStore::class ), $this->service( GraphicFiles::class ), $images, $this->service( \CreativeBranding\SkateboardBuilder\Port\PrintTerms::class ), $this->service( \CreativeBranding\SkateboardBuilder\Port\DiskSpace::class ), $this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicTerms::class ) )
+		);
+		try {
+			$this->make_due_files();
+			self::fail( 'The job did not throw, so the queue would not mark it failed.' );
+		} catch ( \RuntimeException $thrown ) {
+			self::assertSame( 7, $thrown->getCode() );
+		} finally {
+			$container->set( \CreativeBranding\SkateboardBuilder\Service\PrintFiles::class, $was );
+			$container->set( \CreativeBranding\SkateboardBuilder\Port\Logger::class, $logged );
+		}
+		self::assertContains( 'No print file was made for Deck to print: the server couldn\'t read the graphic or write the file. Make it again from the Your own graphic box.', $this->notes() );
+		self::assertSame( '', $this->line()->get_meta( GraphicLineKeys::PRINT, true ) );
+		$said = (string) wp_json_encode( $logger->lines );
+		self::assertStringContainsString( 'A print file\'s job failed; the file was not made.', $said );
+		self::assertStringContainsString( 'RuntimeException', $said );
+		self::assertStringNotContainsString( 'shopper+7@example.com', $said, 'the message is never logged' );
+	}
+
+	// The release audit's UPD-6 and UPD-3 (D-2835): the print job is filed in a group of its own, and each activation
+	// queues the walk that queues it again for an approved line with no file, which deactivation's cancel left so.
+	public function test_activation_queues_the_print_file_an_approved_line_is_owed_in_its_own_group(): void {
+		// The order holds the graphic, as the checkout writes it: the walk finds a graphic's orders by its record.
+		$this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicHolds::class )->hold( self::TOKEN, $this->order->get_id() );
+		$this->approve();
+		$args = array(
+			'order' => $this->order->get_id(),
+			'item'  => $this->item,
+		);
+		self::assertTrue( as_has_scheduled_action( GraphicApproval::PRINT_JOB, $args, GraphicLineKeys::PRINT_GROUP ), 'filed in its own group' );
+		self::assertFalse( as_has_scheduled_action( GraphicApproval::PRINT_JOB, $args, \CreativeBranding\SkateboardBuilder\Support\Options::QUEUE_GROUP ) );
+		\CreativeBranding\SkateboardBuilder\Install\Deactivator::site();
+		self::assertFalse( as_has_scheduled_action( GraphicApproval::PRINT_JOB, $args ), 'deactivation cancels it' );
+		\CreativeBranding\SkateboardBuilder\Install\Activator::site();
+		self::assertTrue( as_has_scheduled_action( GraphicLineKeys::OWED, array( 'from' => 0 ), GraphicLineKeys::PRINT_GROUP ), 'activation queues the walk' );
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- the plugin's own job.
+		do_action_ref_array( GraphicLineKeys::OWED, array( 0 ) );
+		self::assertTrue( as_has_scheduled_action( GraphicApproval::PRINT_JOB, $args, GraphicLineKeys::PRINT_GROUP ), 'the walk queues the line\'s print file again' );
+	}
+
+	// The release audit's SEC-11 and ALL-E8 (D-2836): glob() read the uploads path's own bracket as a pattern, so under
+	// such a path a graphic's print files were never found, and stayed when it went.
+	public function test_under_an_uploads_path_that_holds_a_bracket_a_print_file_is_found_and_goes_with_its_graphic(): void {
+		$base  = wp_get_upload_dir()['basedir'] . '/shop [old]';
+		$moved = static fn( array $uploads ): array => array_merge(
+			$uploads,
+			array(
+				'basedir' => $base,
+				'path'    => $base . $uploads['subdir'],
+			)
+		);
+		add_filter( 'upload_dir', $moved );
+		try {
+			$path = $this->service( GraphicFiles::class )->path( self::TOKEN . '.print.' . $this->item . '.png' );
+			self::assertIsString( $path );
+			self::assertStringContainsString( '/shop [old]/', $path );
+			file_put_contents( $path, 'print' );
+			$folder = $this->service( GraphicFiles::class );
+			self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Port\GraphicPrints::class, $folder );
+			self::assertCount( 1, $folder->prints( self::TOKEN ) );
+			$this->service( \CreativeBranding\SkateboardBuilder\Service\GraphicLeftovers::class )->forget( self::TOKEN );
+			self::assertFileDoesNotExist( $path );
+		} finally {
+			remove_filter( 'upload_dir', $moved );
+			$left = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $base, \FilesystemIterator::SKIP_DOTS ), \RecursiveIteratorIterator::CHILD_FIRST );
+			foreach ( $left as $entry ) {
+				$entry->isDir() ? rmdir( (string) $entry ) : unlink( (string) $entry );
+			}
+			rmdir( $base );
+		}
+	}
+
+	// The release audit's P-9 (D-2837): the notes and the action the email is sent on were the order screen's handler's,
+	// so an approval or a refusal taken through the service by any other caller told nobody.
+	public function test_a_decision_taken_through_the_service_notes_the_order_and_announces_it(): void {
+		$heard = array();
+		$hears = static function ( int $order, int $item ) use ( &$heard ): void {
+			$heard[] = array( current_action(), $order, $item );
+		};
+		add_action( 'cbuild_graphic_approved', $hears, 10, 2 );
+		add_action( 'cbuild_graphic_refused', $hears, 10, 2 );
+		$this->approve();
+		self::assertSame( array( array( 'cbuild_graphic_approved', $this->order->get_id(), $this->item ) ), $heard );
+		self::assertContains( \CreativeBranding\SkateboardBuilder\Words\ReviewWords::approved( 'Deck to print' ), $this->notes() );
+		// The line waits again, as a second deck's would, so it can be refused.
+		$line = $this->line();
+		$line->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->toArray() );
+		$line->save();
+		$reasons = \CreativeBranding\SkateboardBuilder\Words\ReviewWords::kept( $this->service( \CreativeBranding\SkateboardBuilder\Port\PrintTerms::class )->settings() );
+		self::assertNull( $this->service( GraphicApproval::class )->refuse( $this->order->get_id(), $this->item, $reasons[0], $reasons, 1, 'by hand', 'failed %s' ) );
+		self::assertSame( array( 'cbuild_graphic_refused', $this->order->get_id(), $this->item ), $heard[1] ?? null );
+		self::assertContains( \CreativeBranding\SkateboardBuilder\Words\ReviewWords::unpaid(), $this->notes(), 'the order was not paid, and the note says nothing was refunded' );
+	}
+
 	public function test_the_print_file_goes_with_its_graphic(): void {
 		$this->approve();
 		$this->make_due_files();

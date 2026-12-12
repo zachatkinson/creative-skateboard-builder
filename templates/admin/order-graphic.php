@@ -58,7 +58,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 						/* translators: %s: the graphic's resolution at its printed size, such as 300. */
 						echo esc_html( sprintf( __( 'Printed at %s DPI at its placed size.', 'creative-skateboard-builder' ), number_format_i18n( (int) $cbuild_line['dpi'] ) ) );
 						?>
-						<a href="<?php echo esc_url( (string) $cbuild_line['original'] ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Open the original', 'creative-skateboard-builder' ); ?></a>
+						<?php // Named with its deck, as the buttons are, and said to open a new tab (the 1.10.0 audit's UX-6, D-2922). ?>
+						<a id="<?php echo esc_attr( $cbuild_id . '-original' ); ?>" aria-labelledby="<?php echo esc_attr( $cbuild_id . '-original ' . $cbuild_id ); ?>" href="<?php echo esc_url( (string) $cbuild_line['original'] ); ?>" target="_blank" rel="noopener">
+							<?php esc_html_e( 'Open the original', 'creative-skateboard-builder' ); ?>
+							<span class="screen-reader-text"><?php esc_html_e( '(opens in a new tab)', 'creative-skateboard-builder' ); ?></span>
+						</a>
 					</p>
 				<?php endif; ?>
 				<?php if ( ! $cbuild_line['decided'] ) : ?>
@@ -77,8 +81,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<?php if ( $cbuild_line['printable'] ) : ?>
 					<?php if ( '' !== $cbuild_line['download'] ) : ?>
 						<p><a class="button" id="<?php echo esc_attr( $cbuild_id . '-download' ); ?>" aria-labelledby="<?php echo esc_attr( $cbuild_id . '-download ' . $cbuild_id ); ?>" href="<?php echo esc_url( (string) $cbuild_line['download'] ); ?>"><?php esc_html_e( 'Download the print file', 'creative-skateboard-builder' ); ?></a></p>
-					<?php else : ?>
+					<?php elseif ( $cbuild_line['making'] ) : ?>
 						<p><?php esc_html_e( 'The print file is being made. Reload the order in a minute.', 'creative-skateboard-builder' ); ?></p>
+					<?php else : ?>
+						<p><?php esc_html_e( 'The print file was not made. The order\'s notes say why where the server could say. Make it again below.', 'creative-skateboard-builder' ); ?></p>
 					<?php endif; ?>
 					<p><button class="button" type="submit" form="<?php echo esc_attr( $cbuild_id . '-again' ); ?>" id="<?php echo esc_attr( $cbuild_id . '-again-button' ); ?>" aria-labelledby="<?php echo esc_attr( $cbuild_id . '-again-button ' . $cbuild_id ); ?>" name="decision" value="again"><?php esc_html_e( 'Make the print file again', 'creative-skateboard-builder' ); ?></button></p>
 				<?php endif; ?>

@@ -510,6 +510,26 @@ test.describe( 'the approval on the order', () => {
 				name: /Reason to refuse|Raison du refus/,
 			} )
 		).toBeVisible();
+		// The release audit's SEC-10 (D-2876): the proof's image and the original's link carry the nonce for reading
+		// this graphic, never the REST nonce, and the image loads for staff through their cookie.
+		const art = box.locator( 'img.cbuild-proof__art' );
+		const original = box.getByRole( 'link', {
+			name: /Open the original|Ouvrir l’original|Ouvrir l'original/,
+		} );
+		for ( const address of [
+			await art.getAttribute( 'src' ),
+			await original.getAttribute( 'href' ),
+		] ) {
+			expect( address ).toMatch( /[?&]nonce=[0-9a-f]{10}(&|$)/ );
+			expect( address ).not.toContain( '_wpnonce' );
+		}
+		await expect
+			.poll( () =>
+				art.evaluate(
+					( drawn ) => ( drawn as HTMLImageElement ).naturalWidth
+				)
+			)
+			.toBeGreaterThan( 0 );
 		// Walkthrough D-8 (D-2827): staff's guides are the shopper's, each with its halo (ALL-G-4, D-2413).
 		expectGuidesShow(
 			await box

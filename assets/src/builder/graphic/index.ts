@@ -386,8 +386,9 @@ function clear( form: HTMLFormElement ): void {
 }
 
 /**
- * Take the graphic off the deck. It stays uploaded. The Remove graphic button goes with the editor, so focus moves to
- * the file field, and what happened is said once (D-2226).
+ * Take the graphic off the deck. The server deletes the upload where no saved build, line of the cart or order holds it
+ * (#300, D-2737). The Remove graphic button goes with the editor, so focus moves to the file field, and what happened is
+ * said once (D-2226).
  *
  * @param state The store's state.
  * @param field The upload's file field, where focus goes.

@@ -27,4 +27,19 @@ final class TypeNamesTest extends TestCase {
 		self::assertStringContainsString( 'save a PNG image', EditorWords::says( array( GraphicType::Png ) ) );
 		self::assertStringContainsString( 'saves JPEG and PNG images', EditorWords::saved( array( GraphicType::Jpeg, GraphicType::Png ) ) );
 	}
+
+	// The 1.10.0 audit's UX-11 (D-2925): no string writes the types out, since `cbuild_graphic_limits` may narrow them.
+	// A translator's comment may give them as an example.
+	public function test_no_string_writes_the_types_out(): void {
+		$written = array();
+		$files   = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( __DIR__ . '/../../../src', \FilesystemIterator::SKIP_DOTS ) );
+		foreach ( $files as $file ) {
+			foreach ( token_get_all( (string) file_get_contents( (string) $file ) ) as $token ) {
+				if ( is_array( $token ) && T_CONSTANT_ENCAPSED_STRING === $token[0] && 1 === preg_match( '/JPEG (?:or|and) PNG|PNG (?:or|and) JPEG/', $token[1] ) ) {
+					$written[] = basename( (string) $file ) . ':' . $token[2];
+				}
+			}
+		}
+		self::assertSame( array(), $written );
+	}
 }

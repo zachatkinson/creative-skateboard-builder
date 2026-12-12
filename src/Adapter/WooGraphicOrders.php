@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\OrderEnd;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOrderEnds;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOrders;
 use DateTimeImmutable;
@@ -64,8 +65,9 @@ final class WooGraphicOrders implements GraphicOrders, GraphicOrderEnds {
 	/**
 	 * {@inheritDoc}
 	 *
-	 * One query, as `held()`, for the orders cancelled, failed or refunded, the bin's among them; when each was last
-	 * changed is WooCommerce's modified date (A4's audit, A-5, D-2690).
+	 * One query, as `held()`, for the orders cancelled, failed or refunded, by the one list of those statuses; when each
+	 * was last changed is WooCommerce's modified date (A4's audit, A-5, D-2690). The bin's orders are not among them:
+	 * a binned order holds its graphic as it did until the bin is emptied (the release audit's UPD-8, D-2837).
 	 *
 	 * @since 1.10.0
 	 *
@@ -80,7 +82,7 @@ final class WooGraphicOrders implements GraphicOrders, GraphicOrderEnds {
 			array(
 				'post__in' => $orders,
 				'type'     => 'shop_order',
-				'status'   => array( 'wc-cancelled', 'wc-failed', 'wc-refunded' ),
+				'status'   => array_map( static fn( string $status ): string => 'wc-' . $status, OrderEnd::STATUSES ),
 				'limit'    => count( $orders ),
 			)
 		);

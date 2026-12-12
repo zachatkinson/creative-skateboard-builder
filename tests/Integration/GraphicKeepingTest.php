@@ -163,11 +163,14 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		self::assertSame( array(), call_user_func( $exporters[ GraphicPrivacyHooks::ID ]['callback'], 'shopper+199@example.com', 1 )['data'], 'an address with no account' );
 	}
 
-	// Audit #7 (D-2225): the archive WordPress sends holds the images themselves, at the path the report lists.
-	public function test_the_exports_archive_holds_the_accounts_images_and_no_one_elses(): void {
-		$graphic = $this->upload( $this->ana );
-		$other   = $this->upload( self::factory()->user->create( array( 'user_email' => 'shopper+193@example.com' ) ) );
-		$request = wp_create_user_request( 'shopper+191@example.com', 'export_personal_data' );
+	/**
+	 * The archive of an export asked for by an address, as WordPress made it with its report, once the plugin has
+	 * heard that it was made.
+	 *
+	 * @param string $email The address the export is for.
+	 */
+	private function archived( string $email ): string {
+		$request = wp_create_user_request( $email, 'export_personal_data' );
 		self::assertIsInt( $request );
 		$archive = (string) wp_tempnam( 'export.zip' );
 		wp_delete_file( $archive );
@@ -175,9 +178,16 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		self::assertTrue( $zip->open( $archive, ZipArchive::CREATE ) );
 		$zip->addFromString( 'index.html', '<p>report</p>' );
 		$zip->close();
-
 		do_action( 'wp_privacy_personal_data_export_file_created', $archive, '', '', $request, '' );
+		return $archive;
+	}
 
+	// Audit #7 (D-2225): the archive WordPress sends holds the images themselves, at the path the report lists.
+	public function test_the_exports_archive_holds_the_accounts_images_and_no_one_elses(): void {
+		$graphic = $this->upload( $this->ana );
+		$other   = $this->upload( self::factory()->user->create( array( 'user_email' => 'shopper+193@example.com' ) ) );
+		$archive = $this->archived( 'shopper+191@example.com' );
+		$zip     = new ZipArchive();
 		self::assertTrue( $zip->open( $archive ) );
 		self::assertSame( (string) file_get_contents( self::stored( $graphic->fileName() ) ), $zip->getFromName( 'uploaded-graphics/' . $graphic->fileName() ) );
 		self::assertFalse( $zip->getFromName( 'uploaded-graphics/' . $other->fileName() ), 'no one else\'s' );
@@ -196,6 +206,57 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		$zip->close();
 		wp_delete_file( $archive );
 		wp_delete_file( $copy );
+	}
+
+	// The release audit's SEC-6 (D-2834): a graphic a guest ordered has no account to find it by. The exporter and the
+	// archive find it through its order, by the billing email, with the order beside it; another address finds none.
+	public function test_a_guests_ordered_graphic_is_exported_through_its_order_by_the_billing_email(): void {
+		$deck = new \WC_Product_Simple();
+		$deck->set_name( 'Deck' );
+		$deck->set_status( 'publish' );
+		$deck->set_regular_price( '80' );
+		$deck->save();
+		$order = wc_create_order();
+		$id    = (int) $order->add_product( $deck, 1 );
+		$order->set_billing_email( 'shopper+195@example.com' );
+		$order->save();
+		$graphic = $this->kept( $order->get_id() );
+		$item    = $order->get_item( $id );
+		self::assertInstanceOf( \WC_Order_Item_Product::class, $item );
+		$item->update_meta_data(
+			\CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys::LINE,
+			array(
+				'token'  => $graphic->token,
+				'kit'    => 1,
+				'deck'   => $deck->get_id(),
+				'at'     => '0,0,203200,0',
+				'dpi'    => 300,
+				'width'  => 215900,
+				'length' => 812800,
+			)
+		);
+		$item->update_meta_data( \CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys::REVIEW, \CreativeBranding\SkateboardBuilder\Domain\Graphic\Review::pending()->toArray() );
+		$item->save();
+		$exporters = apply_filters( 'wp_privacy_personal_data_exporters', array() );
+		$answer    = call_user_func( $exporters[ GraphicPrivacyHooks::ID ]['callback'], 'shopper+195@example.com', 1 );
+		self::assertTrue( $answer['done'] );
+		self::assertCount( 1, $answer['data'], 'the guest\'s ordered graphic' );
+		self::assertSame( 'cbuild-graphic-' . $graphic->token . '-order-' . $order->get_id(), $answer['data'][0]['item_id'] );
+		self::assertContains(
+			array(
+				'name'  => 'Order',
+				'value' => (string) $order->get_id(),
+			),
+			$answer['data'][0]['data']
+		);
+		self::assertSame( array(), call_user_func( $exporters[ GraphicPrivacyHooks::ID ]['callback'], 'shopper+196@example.com', 1 )['data'], 'another address finds none' );
+
+		$archive = $this->archived( 'shopper+195@example.com' );
+		$zip     = new ZipArchive();
+		self::assertTrue( $zip->open( $archive ) );
+		self::assertSame( (string) file_get_contents( self::stored( $graphic->fileName() ) ), $zip->getFromName( 'uploaded-graphics/' . $graphic->fileName() ), 'its image is in the archive' );
+		$zip->close();
+		wp_delete_file( $archive );
 	}
 
 	// The 1.9.0 audit's ALL-D-2 (D-2381): a graphic whose file is gone is said to be missing, not named as in the export.
@@ -365,6 +426,119 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		foreach ( array( 'index.php', '.htaccess', 'web.config' ) as $rules ) {
 			self::assertFileExists( self::folder() . '/' . $rules );
 		}
+	}
+
+	// The folder's walk is left out of mutation testing, as it reads the disk (infection.json5, D-2836): its own
+	// rules are held here. Only the folder's graphic files older than the moment, in batches of the size asked, the
+	// last one short, and no further once a batch answers false.
+	public function test_the_walk_gives_the_old_graphic_files_a_batch_at_a_time_and_stops_when_told(): void {
+		$now   = time();
+		$names = array();
+		foreach ( array( 'a', 'b', 'c', 'd', 'e' ) as $letter ) {
+			$names[] = str_repeat( $letter, 32 ) . '.png';
+		}
+		// Each under the name it is stored by, which is what the walk gives.
+		$this->service( GraphicFiles::class )->path( $names[0] );
+		$names = array_map( static fn( string $name ): string => basename( self::stored( $name ) ), $names );
+		sort( $names );
+		foreach ( $names as $name ) {
+			copy( self::FIXTURE, self::folder() . '/' . $name );
+			touch( self::folder() . '/' . $name, $now - 100 );
+		}
+		$young = str_repeat( 'f', 32 ) . '.png';
+		copy( self::FIXTURE, self::stored( $young ) );
+		touch( self::stored( $young ), $now );
+		$edge = str_repeat( '9', 32 ) . '.png';
+		copy( self::FIXTURE, self::stored( $edge ) );
+		touch( self::stored( $edge ), $now - 50 );
+		file_put_contents( self::folder() . '/notes.txt', 'not a graphic' );
+		touch( self::folder() . '/notes.txt', $now - 100 );
+		self::assertFileExists( self::folder() . '/index.php', 'the folder\'s own files are there to be passed over' );
+		touch( self::folder() . '/index.php', $now - 100 );
+		$walk = $this->service( \CreativeBranding\SkateboardBuilder\Port\OldGraphicFiles::class );
+		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Adapter\GraphicFolderWalk::class, $walk );
+		try {
+			$batches = array();
+			$walk->each(
+				$now - 50,
+				2,
+				static function ( array $batch ) use ( &$batches ): bool {
+					$batches[] = $batch;
+					return true;
+				}
+			);
+			self::assertSame( array( 2, 2, 1 ), array_map( 'count', $batches ), 'two a batch, and the last short' );
+			$found = array_merge( ...$batches );
+			sort( $found );
+			self::assertSame( $names, $found, 'the old graphic files alone: none changed at the moment or after, no other file' );
+
+			$first = array();
+			$walk->each(
+				$now - 50,
+				2,
+				static function ( array $batch ) use ( &$first ): bool {
+					$first[] = $batch;
+					return false;
+				}
+			);
+			self::assertCount( 1, $first, 'a batch that answers false ends the walk' );
+
+			$whole = array();
+			$walk->each(
+				$now - 50,
+				5,
+				static function ( array $batch ) use ( &$whole ): bool {
+					$whole[] = $batch;
+					return true;
+				}
+			);
+			self::assertSame( array( 5 ), array_map( 'count', $whole ), 'a last batch that is full is given once, and no empty one after it' );
+			$none = 0;
+			$walk->each(
+				$now - 50,
+				0,
+				static function () use ( &$none ): bool {
+					++$none;
+					return true;
+				}
+			);
+			self::assertSame( 0, $none, 'a batch of no size reads nothing' );
+		} finally {
+			wp_delete_file( self::folder() . '/notes.txt' );
+		}
+	}
+
+	// The billed orders' adapter is left out of mutation testing, as it asks WooCommerce (infection.json5, D-2834):
+	// its own rules are held here. Orders by the billing email, a guest's among them, the oldest first, a page at a
+	// time, and never a refund.
+	public function test_the_orders_billed_to_an_address_are_read_oldest_first_a_page_at_a_time(): void {
+		$ids = array();
+		foreach ( array( 0, $this->ana, 0 ) as $customer ) {
+			$order = wc_create_order( array( 'customer_id' => $customer ) );
+			$order->set_billing_email( 'shopper+197@example.com' );
+			$order->save();
+			$ids[] = (int) $order->get_id();
+		}
+		$other = wc_create_order();
+		$other->set_billing_email( 'shopper+198@example.com' );
+		$other->save();
+		$refund = wc_create_refund(
+			array(
+				'order_id' => $ids[0],
+				'amount'   => '0',
+			)
+		);
+		self::assertInstanceOf( \WC_Order_Refund::class, $refund );
+		$billed = $this->service( \CreativeBranding\SkateboardBuilder\Port\BilledOrders::class );
+		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Adapter\WooBilledOrders::class, $billed );
+		self::assertSame( array( $ids[0], $ids[1] ), $billed->billedTo( 'shopper+197@example.com', 1, 2 ), 'the first page, the oldest first' );
+		self::assertSame( array( $ids[2] ), $billed->billedTo( 'shopper+197@example.com', 2, 2 ), 'the second' );
+		self::assertSame( array(), $billed->billedTo( 'shopper+197@example.com', 3, 2 ) );
+		self::assertSame( $ids, $billed->billedTo( 'shopper+197@example.com', 1, 10 ), 'no refund among them' );
+		self::assertSame( array( (int) $other->get_id() ), $billed->billedTo( 'shopper+198@example.com', 1, 10 ) );
+		self::assertSame( array(), $billed->billedTo( '', 1, 10 ), 'no address' );
+		self::assertSame( array(), $billed->billedTo( 'shopper+197@example.com', 0, 10 ), 'no page' );
+		self::assertSame( array(), $billed->billedTo( 'shopper+197@example.com', 1, 0 ), 'no size' );
 	}
 
 	/**
