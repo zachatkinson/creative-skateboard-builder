@@ -1777,6 +1777,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2889 · Five long documents gain a contents list, PICTURE.md says the shopper's graphic, and five decisions gain their Status line · 2026-12-12](#d-2889--five-long-documents-gain-a-contents-list-picturemd-says-the-shoppers-graphic-and-five-decisions-gain-their-status-line--2026-12-12)
 - [D-2920 · The Kit features card's summary takes its plural from how many are on · 2026-12-12](#d-2920--the-kit-features-cards-summary-takes-its-plural-from-how-many-are-on--2026-12-12)
 - [D-2921 · The upload's file field is described by the lead's types and limits · 2026-12-12](#d-2921--the-uploads-file-field-is-described-by-the-leads-types-and-limits--2026-12-12)
+- [D-2922 · The order's "Open the original" is named with its deck and says it opens a new tab · 2026-12-12](#d-2922--the-orders-open-the-original-is-named-with-its-deck-and-says-it-opens-a-new-tab--2026-12-12)
 
 ## The decisions
 
@@ -24833,5 +24834,15 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 **Decision.** The lead has an ID, and the field's `aria-describedby` names it first, then the rights line, then the refusal. The lead is the server's line from the shop's limits (D-2232), so nothing is said twice in other words.
 
 **Tests.** `GraphicEditorTest::test_the_rights_line_stands_beside_the_upload_button_and_is_read_with_the_file_field`: red on the template as it was, "read with the file field. Failed asserting that 0 is identical to 1." The browser test "says, before the picker opens, that the image must be yours to print" holds the field's description to both lines.
+
+**Status:** Accepted.
+
+### D-2922 · The order's "Open the original" is named with its deck and says it opens a new tab · 2026-12-12
+
+**Context.** The 1.10.0 audit's UX-6. On an order with two printed decks, the Your own graphic box drew two links both named "Open the original", where each button is named with its deck (D-2695), and neither said it opens a new tab, which the Build box's ticket link says.
+
+**Decision.** The link has an ID and is labelled by itself and its deck's heading, as the buttons are, and holds the screen reader's "(opens in a new tab)" the ticket link holds, the same string.
+
+**Tests.** `GraphicReviewTest::test_the_proof_draws_the_display_copy_and_links_the_original`: red on the template as it was, at the assertion of the link's `id` and `aria-labelledby`.
 
 **Status:** Accepted.

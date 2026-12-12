@@ -58,7 +58,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 						/* translators: %s: the graphic's resolution at its printed size, such as 300. */
 						echo esc_html( sprintf( __( 'Printed at %s DPI at its placed size.', 'creative-skateboard-builder' ), number_format_i18n( (int) $cbuild_line['dpi'] ) ) );
 						?>
-						<a href="<?php echo esc_url( (string) $cbuild_line['original'] ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Open the original', 'creative-skateboard-builder' ); ?></a>
+						<?php // Named with its deck, as the buttons are, and said to open a new tab (the 1.10.0 audit's UX-6, D-2922). ?>
+						<a id="<?php echo esc_attr( $cbuild_id . '-original' ); ?>" aria-labelledby="<?php echo esc_attr( $cbuild_id . '-original ' . $cbuild_id ); ?>" href="<?php echo esc_url( (string) $cbuild_line['original'] ); ?>" target="_blank" rel="noopener">
+							<?php esc_html_e( 'Open the original', 'creative-skateboard-builder' ); ?>
+							<span class="screen-reader-text"><?php esc_html_e( '(opens in a new tab)', 'creative-skateboard-builder' ); ?></span>
+						</a>
 					</p>
 				<?php endif; ?>
 				<?php if ( ! $cbuild_line['decided'] ) : ?>

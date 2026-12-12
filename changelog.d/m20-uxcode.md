@@ -2,3 +2,4 @@
 
 - The Kit features card's summary takes its plural from how many features are on, so French no longer says "1 fonctions" (D-2920).
 - The upload's file field is described by the line that says the types and limits the shop takes, which a screen reader's user missed when the picked deck's link moved focus to the field (D-2921).
+- On the order screen, "Open the original" is named with its deck and says it opens in a new tab (D-2922).
