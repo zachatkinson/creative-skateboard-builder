@@ -1793,6 +1793,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2958 · The benchmarks' report, percentile and speed timing are each written once, and a reindex batch's second is scaled · 2026-12-12](#d-2958--the-benchmarks-report-percentile-and-speed-timing-are-each-written-once-and-a-reindex-batchs-second-is-scaled--2026-12-12)
 - [D-2959 · The upload benchmark's images weigh what heavy art and a photo do · 2026-12-12](#d-2959--the-upload-benchmarks-images-weigh-what-heavy-art-and-a-photo-do--2026-12-12)
 - [D-2960 · A photo and a kit taking given products come from the tests' support · 2026-12-12](#d-2960--a-photo-and-a-kit-taking-given-products-come-from-the-tests-support--2026-12-12)
+- [D-2961 · What the uninstall and the index tests commit is deleted through WooCommerce after them · 2026-12-12](#d-2961--what-the-uninstall-and-the-index-tests-commit-is-deleted-through-woocommerce-after-them--2026-12-12)
+- [D-2962 · The page-cache constant is asserted in a process of its own, and a second uninstall's errors are read · 2026-12-12](#d-2962--the-page-cache-constant-is-asserted-in-a-process-of-its-own-and-a-second-uninstalls-errors-are-read--2026-12-12)
 
 ## The decisions
 
@@ -25048,5 +25050,27 @@ The helper also puts WordPress's text-domain registry back. `load_textdomain()` 
 **Decision.** `LayerFiles::photo()` and `KitFactory::taking( array<slot, products> )`. `WheelPackTest::kit()` stays as one line over it, for its two arguments. The other pairs ALL-Q-6 and ALL-T-11 list (the Part specs and Spec tables harnesses, the Build tab's and the Settings' posts) are whole-class helpers and are not moved here: they are in the tests' duplication baseline, which only shrinks.
 
 **Tests.** The four classes and `BuildTabTest` green on lane 1.
+
+**Status:** Accepted.
+
+### D-2961 · What the uninstall and the index tests commit is deleted through WooCommerce after them · 2026-12-12
+
+**Context.** ALL-Q-2 and ALL-Q-3: `UninstallTest` drops real tables and `ProductMetaRepositoryTest` runs `ANALYZE TABLE`, each of which ends the test's transaction, so what they made is committed. WordPress's suite empties its own tables after the class and none of WooCommerce's: the order's line and five rows of `wc_product_meta_lookup` stayed in the lane's database after every run (counted on lane 1: 1 and 5 after one run).
+
+**Decision.** Each class deletes what it made through WooCommerce's CRUD in `tear_down()`: the order and its product, and every product the index test made.
+
+**Tests.** Counted on lane 1 with `wp db query`: after a run with the fix the two counts are what they were before it (1 and 5, the earlier run's), where each run added 1 and 5.
+
+**Status:** Accepted.
+
+### D-2962 · The page-cache constant is asserted in a process of its own, and a second uninstall's errors are read · 2026-12-12
+
+**Context.** ALL-Q-5 (a): `DONOTCACHEPAGE` is defined by `ShareHooks` and by `SaveBuildState`, a constant can't be taken back, so `SavedBuildsPageTest` and `ShareCardTest` each passed with their own class's define removed once the other's test had run. PHPUnit 9.6's `@runInSeparateProcess` fails in this suite (wp-env's config defines `WP_MEMORY_LIMIT` before the core bootstrap does, and the child's warning fails the test; `tools/benchmark-integration.sh` says the same). (c): `test_uninstall_is_idempotent` said "raises nothing" and read no error.
+
+**Decision.** (a) `SavedBuildsPageTest::test_the_page_itself_says_it_in_a_process_where_nothing_else_has` reads the state through WP-CLI on the integration site, as the lock's race does: not defined before, a nonce held, defined after. `ShareCardTest` keeps its line with whether an earlier test had said it in the message: the card's fallback needs a kit and its pictures, which the second site has not, and the answer and the headers already hold what that page did. (c) The second run's `$wpdb->last_error` is asserted empty.
+
+ALL-Q-4, with them: `StateRouteTest::test_a_failure_before_the_kit_is_read_writes_one_mark_whatever_kit_is_named` called the route's private `unavailable()` by reflection, so the route's own call was not run. It asks the route for three kits that are none with the shop's settings throwing, which the limit reads before any kit: each answer is `cbuild_unavailable`, one mark, one line.
+
+**Tests.** Red, `SaveBuildState`'s define removed: the new test, "Failed asserting that two strings are identical. -'[false,true,true]' +'[false,true,false]'".
 
 **Status:** Accepted.
