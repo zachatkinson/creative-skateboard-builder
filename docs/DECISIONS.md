@@ -1778,6 +1778,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2920 · The Kit features card's summary takes its plural from how many are on · 2026-12-12](#d-2920--the-kit-features-cards-summary-takes-its-plural-from-how-many-are-on--2026-12-12)
 - [D-2921 · The upload's file field is described by the lead's types and limits · 2026-12-12](#d-2921--the-uploads-file-field-is-described-by-the-leads-types-and-limits--2026-12-12)
 - [D-2922 · The order's "Open the original" is named with its deck and says it opens a new tab · 2026-12-12](#d-2922--the-orders-open-the-original-is-named-with-its-deck-and-says-it-opens-a-new-tab--2026-12-12)
+- [D-2923 · The colon between a kit and the features it sets is the translator's · 2026-12-12](#d-2923--the-colon-between-a-kit-and-the-features-it-sets-is-the-translators--2026-12-12)
 
 ## The decisions
 
@@ -24844,5 +24845,15 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 **Decision.** The link has an ID and is labelled by itself and its deck's heading, as the buttons are, and holds the screen reader's "(opens in a new tab)" the ticket link holds, the same string.
 
 **Tests.** `GraphicReviewTest::test_the_proof_draws_the_display_copy_and_links_the_original`: red on the template as it was, at the assertion of the link's `id` and `aria-labelledby`.
+
+**Status:** Accepted.
+
+### D-2923 · The colon between a kit and the features it sets is the translator's · 2026-12-12
+
+**Context.** The 1.10.0 audit's UX-8. `settings-kits-own.php` wrote ":" between the kit's link and its features outside any string, so French could not set its space before the colon, and a language that orders the two otherwise could not.
+
+**Decision.** The line is one pattern, "%1$s: %2$s", with a translator's comment that says what each is and a context of its own, "a kit and the features it sets itself": the same pattern without one is a slot and its part, which `LineWords::named()` alone words (COH-3), and `LineWordsTest` holds it there. The link and the features are escaped before they are put in.
+
+**Tests.** `ShopSwitchesTest::test_the_settings_screen_lists_each_kit_that_sets_its_own_with_a_link_to_its_build_tab` translates the pattern as French does and reads the line: red on the template as it was, at the line's own assertion.
 
 **Status:** Accepted.
