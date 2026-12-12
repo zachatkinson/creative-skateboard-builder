@@ -1738,6 +1738,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2862 · The phones' proxy refuses the back office by a path after its file, by index.php's path and by a form's body (amends D-2326) · 2026-12-11](#d-2862--the-phones-proxy-refuses-the-back-office-by-a-path-after-its-file-by-indexphps-path-and-by-a-forms-body-amends-d-2326--2026-12-11)
 - [D-2863 · The flake sorter runs a PHPUnit failure again by its class and method, and a rerun that ran no test fails (amends D-920) · 2026-12-11](#d-2863--the-flake-sorter-runs-a-phpunit-failure-again-by-its-class-and-method-and-a-rerun-that-ran-no-test-fails-amends-d-920--2026-12-11)
 - [D-2864 · The gates that pass without having run are closed: the documents' gates on a change of documents alone, a check that crashed, the comments tables in gate 22, and gate 45 on the tests' options · 2026-12-11](#d-2864--the-gates-that-pass-without-having-run-are-closed-the-documents-gates-on-a-change-of-documents-alone-a-check-that-crashed-the-comments-tables-in-gate-22-and-gate-45-on-the-tests-options--2026-12-11)
+- [D-2865 · The landing's and the lanes' tools hold in their rare cases: the scope job in the handback's drift check, a shared subject, a pidless lock, the partner checkout, a setup that died, and a refusal in its own words · 2026-12-11](#d-2865--the-landings-and-the-lanes-tools-hold-in-their-rare-cases-the-scope-job-in-the-handbacks-drift-check-a-shared-subject-a-pidless-lock-the-partner-checkout-a-setup-that-died-and-a-refusal-in-its-own-words--2026-12-11)
 
 ## The decisions
 
@@ -24201,5 +24202,39 @@ The login through PATH_INFO was not tried on a site. The refusal does not depend
 - With `options` in the list and `MigrationRepository` off the allowed one, the real tree failed "Gate 22: SQL on core's tables in a repository" with its five lines, so the widened gate reads them. Break on the real tree: `cbuild_e2e_theme_mods` off gate 45's list and a name no test uses on it, "Gate 45: a test's own option under the plugin's prefix" with four lines and "lists a name no test uses any more".
 - `tools/decisions-kept-selftest.sh`. Red: "FAILED: a comparison that could not run fails, and says so, never that every decision is kept (ALL-J-6)", with "Decisions kept: every decision on main is here" printed for a lane that had dropped one.
 - `tools/pre-commit-selftest.sh`. Red: "FAILED: a staged doc that breaks a gate on the documents stops the commit (CI-2)" (an em dash staged in docs/SETTINGS.md). Break: the hook not marking a staged Markdown file, the same red.
+
+**Status:** Accepted.
+
+### D-2865 · The landing's and the lanes' tools hold in their rare cases: the scope job in the handback's drift check, a shared subject, a pidless lock, the partner checkout, a setup that died, and a refusal in its own words · 2026-12-11
+
+**Context.** Seven minor findings of the 1.10.0 audit in the tools a landing and a lane run.
+
+- CI-3: `tools/landing-selftest.sh` held the handback to CI's static, js and mutation jobs, and left out the scope job, so its workflow lint and secrets scan were in neither of the handback's lists.
+- CI-4: `tools/gate-decisions-fix-selftest.sh` read the decisions of `origin/m20-graphic-orders` where a checkout had that ref and HEAD's where it had not: other cases on other machines, and after the branch is deleted.
+- CI-5: `tools/landed.sh` counts a commit as landed by its subject. `tools/land-i18n.sh` gives every landing's commit one fixed subject, so a lane's own commit under it counted as landed, and `worktree-done.sh` then deleted its branch with `branch -D`.
+- ALL-N-10: `lock_clear` compared the holder seen with the holder there, both empty for a lock with no pid, so a waiter could remove the lock another waiter had made a moment before and not yet written its pid into.
+- ALL-N-9: `verify.sh --split` moved the partner checkout to this commit before taking that lane's lock.
+- ALL-N-7: `tools/linux-lane.sh` counted its machine as made once `orb list` named it, so a setup that died was never run again.
+- ALL-N-14: `tools/tidy.sh` printed any refusal of `worktree-done.sh` it did not know as "not landed, 0 commit(s)".
+
+**Decision.**
+
+- The drift check reads the scope job too, and its `uses: gitleaks/…` as the command `gitleaks`. The handback runs `bash tools/workflow-lint.sh` when `.github/` changed (`CBUILD_WORKFLOW_LINT` stands in for it), and names as not run, each with its reason: gitleaks, `ci-code-hash.sh`, `ci-code-passed.sh`, `ci-pick.sh`, and the three commands the scope job only lists for the browser jobs. The zip lifecycle is not added to the handback (TEST-9 is the lead's).
+- The fixer's self-test reads HEAD's decisions. `CBUILD_DECISIONS_REF` still names another ref, and one that cannot be read fails.
+- `unlanded` still counts by subject (D-1047), but a subject more than one landed commit carries counts only when one of those commits makes the same change, by `git patch-id --stable`. An empty commit or a merge has no change to lose. `worktree-done.sh` prints the commit a branch was at when it deletes it, so `git branch <name> <commit>` brings it back.
+- A lock with no pid is cleared only once it is over a minute old. Its maker writes the pid straight after making it, so a fresh one is a lock being made. A lock left pidless by a maker that died there is taken over a minute or two late. A rename of a ready folder, the audit's other fix, needs `mv -T`, which macOS has not.
+- `--split` moves the partner checkout inside the partner's lane, once its lock is held. A move that fails fails that half, in its log.
+- The machine is set up when it is made, and again when `$HOME/.cbuild-linux-lane-setup` is missing; the mark is made after the setup script returns. The machine Zach's Mac holds today has no mark, so its next run sets it up once more.
+- `tidy.sh` prints "not landed" with a count only for a refusal that names commits, and any other refusal in its own first line.
+
+**Tests.** Each in `composer gates`, red before:
+
+- `tools/landing-selftest.sh`: "FAILED: every command CI's scope, static, js and mutation jobs run, the handback runs or names as not run with its reason", listing the eight, and "FAILED: a change to a workflow runs the workflows' lint, as CI's scope job does (CI-3)". Break: gitleaks off the not-run list, red naming it.
+- `tools/gate-decisions-fix-selftest.sh` with `CBUILD_DECISIONS_REF=no-such-ref`: exit 0 before, "FAILED: no-such-ref holds no docs/DECISIONS.md to fix." after.
+- `tools/worktree-done-selftest.sh`: "FAILED: refuses a commit that shares its subject with landed ones and carries another change (CI-5)" and "FAILED: and the branch it deleted is named with its commit, to bring it back by (CI-5)". A commit under the shared subject that carries a landed change still goes.
+- `tools/lane-selftest.sh`: "FAILED: an old lock with no pid is taken over, and a fresh one is its maker's: two waiters take the lane one after the other (ALL-N-10)", with `CBUILD_LOCK_PID_PAUSE` holding the first waiter between its lock and its pid.
+- `tools/verify-selftest.sh`: "FAILED: --split leaves the partner checkout where it stands while its lane is held (ALL-N-9)".
+- `tools/linux-lane-selftest.sh`: "FAILED: the next run sets the machine up again, and passes (ALL-N-7)".
+- `tools/tidy-selftest.sh`: "FAILED: tidy gives any other refusal in its own words, never as 0 commits not landed (ALL-N-14)".
 
 **Status:** Accepted.

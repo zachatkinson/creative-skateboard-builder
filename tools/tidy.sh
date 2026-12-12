@@ -65,8 +65,11 @@ git worktree list --porcelain | sed -n 's/^worktree //p' | while IFS= read -r tr
 		echo "  ${tree}: landed; bash tools/worktree-done.sh ${args[*]} ${tree}"
 	elif grep -q 'has changes' <<< "$out"; then
 		echo "  ${tree}: has changes"
-	else
+	elif grep -q 'has commits on none of' <<< "$out"; then
 		echo "  ${tree}: not landed, $(grep -c '^  ' <<< "$out" || true) commit(s)"
+	else
+		# Any other refusal, in worktree-done's own words: it is not work that has not landed (ALL-N-14, D-2865).
+		echo "  ${tree}: $(sed -n 1p <<< "$out")"
 	fi
 done
 

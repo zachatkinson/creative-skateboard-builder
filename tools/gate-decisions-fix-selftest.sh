@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # The self-test of `php tools/gate-decisions.php --fix` (#314, D-2789): docs/DECISIONS.md put back in step by moving
 # entries and index lines and writing the missing index lines, nothing else changed. Every file it works on is a copy in
-# a temporary folder: gate 44's snippets, and the decisions of the milestone's branch as git holds them
-# ($CBUILD_DECISIONS_REF, origin/m20-graphic-orders; HEAD's where that ref is gone).
+# a temporary folder: gate 44's snippets, and the decisions as HEAD holds them (or $CBUILD_DECISIONS_REF's).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 root="$PWD"
@@ -54,17 +53,23 @@ done
 cp "$fixtures/0-clean-decisions-in-step.decisions.md.fixture" "$work/clean.md"
 check "a file in step is left as it is" "fix '$work/clean.md' && cmp -s '$fixtures/0-clean-decisions-in-step.decisions.md.fixture' '$work/clean.md'"
 
-ref="${CBUILD_DECISIONS_REF:-origin/m20-graphic-orders}"
-git show "${ref}:docs/DECISIONS.md" > "$work/real.md" 2> /dev/null || git show HEAD:docs/DECISIONS.md > "$work/real.md"
+# The commit's own file, so the cases are the same on every machine and after the milestone's branch is gone (CI-4,
+# D-2865): the branch's ref was read where a checkout had it and HEAD's where it had not. A ref given by hand that
+# cannot be read fails, and is never swapped for another.
+ref="${CBUILD_DECISIONS_REF:-HEAD}"
+if ! git show "${ref}:docs/DECISIONS.md" > "$work/real.md" 2> /dev/null; then
+	echo "FAILED: ${ref} holds no docs/DECISIONS.md to fix."
+	exit 1
+fi
 cp "$work/real.md" "$work/real.before"
-check "the milestone's decisions: fixed" "fix '$work/real.md'"
+check "the commit's decisions: fixed" "fix '$work/real.md'"
 cat "$work/out"
-check "the milestone's decisions: the result passes the gate" "in_step '$work/real.md'"
+check "the commit's decisions: the result passes the gate" "in_step '$work/real.md'"
 added "$work/real.before" "$work/real.md"
-check "the milestone's decisions: no line changed, only moved, and what is added is index lines" \
+check "the commit's decisions: no line changed, only moved, and what is added is index lines" \
 	"same_lines '$work/real.before' '$work/real.md' '$work/added' && ! grep -qv '^- \[D-' '$work/added'"
 cp "$work/real.md" "$work/real.once"
-check "the milestone's decisions: a second run changes nothing" "fix '$work/real.md' && cmp -s '$work/real.once' '$work/real.md'"
+check "the commit's decisions: a second run changes nothing" "fix '$work/real.md' && cmp -s '$work/real.once' '$work/real.md'"
 
 if [ "$fail" -ne 0 ]; then
 	echo "Decisions fix self-test: FAILED"

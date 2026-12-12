@@ -303,11 +303,12 @@ hb_stub focused 'echo "focused $*" >> "$CBUILD_STUB_LOG"
 [ focused != "${CBUILD_STUB_FAIL:-}" ]'
 hb_stub verify 'echo "verify $*" | sed "s/ *$//" >> "$CBUILD_STUB_LOG"
 [ verify != "${CBUILD_STUB_FAIL:-}" ]'
+hb_stub workflow-lint 'echo "workflow-lint" >> "$CBUILD_STUB_LOG"'
 export CBUILD_STUB_LOG="$hb_log"
 handback() {
 	( cd "$hb" && CBUILD_PORT=9990 CBUILD_TESTS_PORT=9991 CBUILD_COMPOSER="bash $work/composer-stub.sh" \
 		CBUILD_NPM="bash $work/npm-stub.sh" CBUILD_FOCUSED="bash $work/focused-stub.sh" \
-		CBUILD_VERIFY="bash $work/verify-stub.sh" bash tools/handback.sh "$@" )
+		CBUILD_VERIFY="bash $work/verify-stub.sh" CBUILD_WORKFLOW_LINT="bash $work/workflow-lint-stub.sh" bash tools/handback.sh "$@" )
 }
 git init -q -b main "$hb"
 (
@@ -337,12 +338,15 @@ check "it runs composer check, npm run check, the types, the build, the i18n che
 # made in the tree, as tools/land-i18n.sh makes them, and the tree is put back after (D-1837).
 check "the i18n check runs on the POT and compiled files made as the landing makes them, after i18n:pot, i18n:po and i18n:compile" "[ \"\$(grep -E '^composer i18n:' '$hb_log' | tr '\n' ' ')\" = 'composer i18n:pot composer i18n:po composer i18n:compile composer i18n:check ' ]"
 check "and leaves languages/ as the commit holds it" "[ -z \"\$(git -C '$hb' status --porcelain)\" ]"
-check "a docs change skips the domain's coverage, Infection, StrykerJS, the budget, the benchmarks and the audits, each with its reason" "! grep -qE 'test:coverage|infection|mutate:js|budget|test:benchmark|audit:deps' '$hb_log' && [ \"\$(grep -c '^  skipped ' '$work/hb-docs.out')\" = 6 ]"
+check "a docs change skips the domain's coverage, Infection, StrykerJS, the budget, the benchmarks, the audits and the workflows' lint, each with its reason" "! grep -qE 'test:coverage|infection|mutate:js|budget|test:benchmark|audit:deps|workflow-lint' '$hb_log' && [ \"\$(grep -c '^  skipped ' '$work/hb-docs.out')\" = 7 ]"
 (
 	cd "$hb"
 	printf '<?php // changed\n' > src/Domain/Fit.php
 	printf 'export const a = 2;\n' > assets/src/view.ts
-	git commit -qam "The domain and a script"
+	mkdir -p .github/workflows
+	printf 'name: CI\n' > .github/workflows/ci.yml
+	git add -A
+	git commit -qam "The domain, a script and a workflow"
 	git switch -q main
 	printf 'On main since.\n' >> docs/x.md
 	git commit -qam "Main moves on"
@@ -353,6 +357,7 @@ handback main > "$work/hb-code.out" 2>&1 && hb_code=0 || hb_code=$?
 check "a change to src/Domain runs the domain's coverage" "[ '$hb_code' = 0 ] && grep -qx 'composer test:coverage' '$hb_log'"
 check "Infection runs CI's diff run (composer infection:diff) on the lines changed since the lane's merge base, not the base's tip" "grep -qx 'composer infection:diff base=$hb_base' '$hb_log'"
 check "StrykerJS runs CI's diff run on the same lines" "grep -qx 'npm run mutate:js -- --diff $hb_base' '$hb_log'"
+check "a change to a workflow runs the workflows' lint, as CI's scope job does (CI-3)" "grep -qx 'workflow-lint' '$hb_log'"
 check "a change under assets/ runs the budget, after the build" "[ \"\$(grep -xE 'npm run (build|budget)' '$hb_log' | tr '\n' ' ')\" = 'npm run build npm run budget ' ]"
 : > "$hb_log"
 CBUILD_STUB_FAIL='composer infection:diff' handback main > "$work/hb-red.out" 2>&1 && hb_code=0 || hb_code=$?
@@ -392,18 +397,20 @@ check "a lane that lost a decision on the wave base fails the handback, which na
 : > "$hb_log"
 check "with no base, it stops with its usage" "! handback > /dev/null 2>&1 && [ ! -s '$hb_log' ]"
 
-# The handback runs what CI's static, js and mutation jobs run, so the two can't drift: each command those jobs run
-# (a Composer or npm script, a tools/ script, php -l) is one the handback runs, or reaches through composer.json's or
-# package.json's scripts, or one it names as not run, with its reason.
-ci_commands() { # <ci.yml>: the commands the static, js and mutation jobs run
+# The handback runs what CI's scope, static, js and mutation jobs run, so the two can't drift: each command those jobs
+# run (a Composer or npm script, a tools/ script, php -l, the secrets scan) is one the handback runs, or reaches through
+# composer.json's or package.json's scripts, or one it names as not run, with its reason. The scope job was left out
+# until the 1.10.0 audit (CI-3, D-2865): its workflow lint and secrets scan were in neither list.
+ci_commands() { # <ci.yml>: the commands the scope, static, js and mutation jobs run, and the scope job's secrets scan
 	awk '
 		/^  [a-z][a-z-]*:$/ { job = $1; sub(/:$/, "", job); inrun = 0; next }
-		job != "static" && job != "js" && job != "mutation" { next }
+		job != "scope" && job != "static" && job != "js" && job != "mutation" { next }
 		inrun && match($0, /^ */) && RLENGTH > runindent { print; next }
 		{ inrun = 0 }
 		/^ *(- )?run: *\|/ { inrun = 1; match($0, /^ */); runindent = RLENGTH; next }
 		/^ *(- )?run: / { sub(/^ *(- )?run: */, ""); print }
-	' "$1" | sed 's/#.*//' | grep -oE 'composer [a-z][a-z0-9:-]*|npm (ci|run [a-z][a-z0-9:-]*)|bash tools/[A-Za-z0-9_-]+\.sh|php -l' | sort -u
+		/^ *- uses: gitleaks\// { print "gitleaks" }
+	' "$1" | sed 's/#.*//' | grep -oE 'composer [a-z][a-z0-9:-]*|npm (ci|run [a-z][a-z0-9:-]*)|bash tools/[A-Za-z0-9_-]+\.sh|php -l|^gitleaks$' | sort -u
 }
 expand_command() { # <command>: it, and what composer.json's or package.json's scripts run under it
 	local line name
@@ -446,7 +453,10 @@ drift() { # <ci.yml>: the commands CI's jobs run that the handback neither runs 
 check "CI's jobs run commands the selftest can read (composer check's parts, npm run check, Infection, StrykerJS)" "[ \"\$(ci_commands .github/workflows/ci.yml | grep -cE '^(composer (lint|gates|test:coverage)|npm run (check|budget|mutate:js)|bash tools/infection.sh)$')\" = 7 ]"
 # shellcheck disable=SC2034 # read by check's eval.
 drifted="$(drift .github/workflows/ci.yml)"
-check "every command CI's static, js and mutation jobs run, the handback runs or names as not run with its reason" "[ -z \"\$drifted\" ] || { echo \"\$drifted\"; false; }"
+# shellcheck disable=SC2034 # read by check's eval.
+read_commands="$(ci_commands .github/workflows/ci.yml)"
+check "the scope job's lint and scan are among them (CI-3)" "grep -qx 'bash tools/workflow-lint.sh' <<< \"\$read_commands\" && grep -qx gitleaks <<< \"\$read_commands\""
+check "every command CI's scope, static, js and mutation jobs run, the handback runs or names as not run with its reason" "[ -z \"\$drifted\" ] || { echo \"\$drifted\"; false; }"
 awk '{ print } /^      - run: composer api:check$/ { print "      - run: composer api:new" }' .github/workflows/ci.yml > "$work/ci-drifted.yml"
 check "a step added to CI's static job that the handback doesn't run is found" "[ \"\$(drift '$work/ci-drifted.yml')\" = 'composer api:new' ]"
 check "every command the handback names as not run has its reason" "bash tools/handback.sh --steps | awk -F '\t' '\$1 == \"not\" && \$3 == \"\" { bad = 1 } END { exit bad }'"

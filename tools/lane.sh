@@ -142,6 +142,9 @@ until mkdir "$lock" 2> /dev/null; do
 	[ -z "${CBUILD_LOCK_PAUSE:-}" ] || sleep "$CBUILD_LOCK_PAUSE"
 	lock_clear "$lock" "$holder"
 done
+# Only tools/lane-selftest.sh sets this: it holds the script between making its lock and writing its pid, the window in
+# which a waiter that had seen an older lock with no pid used to remove this one (ALL-N-10).
+[ -z "${CBUILD_LOCK_PID_PAUSE:-}" ] || sleep "$CBUILD_LOCK_PID_PAUSE"
 echo "$$" > "$lock/pid"
 printf '%s\n' "$*" > "$lock/command"
 export CBUILD_LANES_HELD="${CBUILD_LANES_HELD:-} $lane"
