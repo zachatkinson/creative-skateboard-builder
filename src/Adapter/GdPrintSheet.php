@@ -29,9 +29,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class GdPrintSheet {
 
 	/**
-	 * A JPEG's quality.
+	 * A JPEG's quality, for either library's file (COH-P's P-14, D-2985).
+	 *
+	 * @since 1.10.0
 	 */
-	private const int QUALITY = 95;
+	public const int QUALITY = 95;
 
 	/**
 	 * The file's bytes with the profile embedded, or null where GD can't read the original or draw the file.
@@ -55,7 +57,7 @@ final class GdPrintSheet {
 		if ( null === $made ) {
 			return null;
 		}
-		return 'jpeg' === $type ? EmbeddedProfile::jpeg( $made, $profile ) : EmbeddedProfile::png( $made, $profile );
+		return EmbeddedProfile::in( $made, $type, $profile );
 	}
 
 	/**

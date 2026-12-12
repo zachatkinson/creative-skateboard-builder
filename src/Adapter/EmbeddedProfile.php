@@ -56,6 +56,19 @@ final class EmbeddedProfile {
 	private const string APP2 = "ICC_PROFILE\0\x01\x01";
 
 	/**
+	 * A print file of either type with the profile in it, as each library's sheet ends (COH-P's P-14, D-2985).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param string $made    The file's bytes.
+	 * @param string $type    `jpeg`, or anything else for a PNG.
+	 * @param string $profile The ICC profile's bytes.
+	 */
+	public static function in( string $made, string $type, string $profile ): ?string {
+		return 'jpeg' === $type ? self::jpeg( $made, $profile ) : self::png( $made, $profile );
+	}
+
+	/**
 	 * A PNG with the profile in an `iCCP` chunk after its header, or null where it is not a PNG or there is no profile.
 	 *
 	 * @since 1.10.0

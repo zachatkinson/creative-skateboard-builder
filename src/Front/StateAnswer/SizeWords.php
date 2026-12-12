@@ -36,15 +36,16 @@ final class SizeWords {
 	 * @param string $slot The slot's key.
 	 */
 	public static function sizeName( string $slot ): string {
-		return match ( $slot ) {
-			SlotKey::DECK     => __( 'Width', 'creative-skateboard-builder' ),
-			SlotKey::TRUCKS   => __( 'Axle width', 'creative-skateboard-builder' ),
-			SlotKey::WHEELS   => __( 'Diameter', 'creative-skateboard-builder' ),
-			SlotKey::RISERS   => __( 'Thickness', 'creative-skateboard-builder' ),
-			SlotKey::BEARINGS => __( 'Bore', 'creative-skateboard-builder' ),
-			SlotKey::HARDWARE => __( 'Length', 'creative-skateboard-builder' ),
-			SlotKey::GRIP     => __( 'Width', 'creative-skateboard-builder' ),
-			default           => __( 'Size', 'creative-skateboard-builder' ),
+		// By the slot's size spec, the domain's (`SlotSize`), not by the slot beside it: a slot sized by another spec is
+		// named by that one (the 1.10.0 audit's ALL-D-3, D-2985).
+		return match ( SlotSize::spec( $slot ) ) {
+			SpecKey::DeckWidth, SpecKey::GripWidth => __( 'Width', 'creative-skateboard-builder' ),
+			SpecKey::AxleWidth      => __( 'Axle width', 'creative-skateboard-builder' ),
+			SpecKey::WheelDiameter  => __( 'Diameter', 'creative-skateboard-builder' ),
+			SpecKey::RiserThickness => __( 'Thickness', 'creative-skateboard-builder' ),
+			SpecKey::BearingBore    => __( 'Bore', 'creative-skateboard-builder' ),
+			SpecKey::BoltLength     => __( 'Length', 'creative-skateboard-builder' ),
+			default                 => __( 'Size', 'creative-skateboard-builder' ),
 		};
 	}
 

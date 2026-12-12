@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
-use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\StoredDocument;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Product;
@@ -74,6 +73,6 @@ final class KitDocuments {
 	 * @return array<string, mixed>
 	 */
 	private static function followed( string $key, array $document ): array {
-		return Options::META_KIT_SETTINGS === $key ? ShopSwitches::read( get_option( Options::SETTINGS, array() ) )->applied( $document ) : $document;
+		return Options::META_KIT_SETTINGS === $key ? OptionShopDefaults::stored()->applied( $document ) : $document;
 	}
 }

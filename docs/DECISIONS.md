@@ -1808,6 +1808,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2982 · Which slots take a part is WooPartSlots', what is kept of the parts WooKitCache's, and WooKits reads the kits · 2026-12-12](#d-2982--which-slots-take-a-part-is-woopartslots-what-is-kept-of-the-parts-wookitcaches-and-wookits-reads-the-kits--2026-12-12)
 - [D-2983 · Finding an image by its file's name is WooNamedLayers' · 2026-12-12](#d-2983--finding-an-image-by-its-files-name-is-woonamedlayers--2026-12-12)
 - [D-2984 · The release audit's minors in the PHP: one home for each line written twice, and four small wrongs put right · 2026-12-12](#d-2984--the-release-audits-minors-in-the-php-one-home-for-each-line-written-twice-and-four-small-wrongs-put-right--2026-12-12)
+- [D-2985 · The cohesion findings in the PHP that are one line's move: P-4, P-6, P-7, P-14, P-20, and ALL-D-3 · 2026-12-12](#d-2985--the-cohesion-findings-in-the-php-that-are-one-lines-move-p-4-p-6-p-7-p-14-p-20-and-all-d-3--2026-12-12)
 
 ## The decisions
 
@@ -25407,5 +25408,27 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 - `ChartListTest::test_a_reading_day_that_is_no_calendar_day_is_not_said` pinned that such a day stayed in the row's field while the list left it unsaid; the row now drops it, and the test expects the field empty.
 - `OneCartReadTest`, new: `test_no_class_but_shop_cart_reads_the_cart_from_woocommerce` failed with "+ 0 => 'Cart/GraphicCartHooks.php'"; `test_a_handover_reads_as_many_graphics_as_an_owners_list_does` holds E11.
 - The rest are refactors, the tests unchanged.
+
+**Status:** Accepted.
+
+### D-2985 · The cohesion findings in the PHP that are one line's move: P-4, P-6, P-7, P-14, P-20, and ALL-D-3 · 2026-12-12
+
+**Context.** The release audit's COH-P, verified: the same line in several homes, and a hook that holds logic. With the minor ALL-D-3.
+
+**Decision.**
+
+- **P-4.** The shop's switches were read from the option in five places. Two remain, each the one home of its side: `Adapter\OptionShopDefaults::stored()`, which `switches()` and `KitDocuments` ask, and `Admin\BuildTab\ShopChoice::shop()`, which `Fresh` and `SettingsPage`'s fallback ask. The admin's readers are static and may not reach an adapter (deptrac), so the two do not become one.
+- **P-6.** `Domain\Graphic\TypedWhole::is()` and `::within()` hold the one-to-five-digits rule that `GraphicSettings`, `PrintSettings`, `GraphicTermFields`, `PrintTermFields` and `UploadCap` each wrote. The refusal's two msgids were already one: `ProblemWords` says "Type a whole number from %1$s to %2$s." in both places.
+- **P-7.** `Order\DeckLineName::of()` is the deck's name on its line, for the review's notes and the print file's. `Order\PrintFileJob::run()` is what `PrintFileHooks::make()` held: the file made, the failure logged and thrown again, the note. It stays in the order's layer, for the note's words, which a service may not reach.
+- **P-14.** `GdPrintSheet::QUALITY` is the JPEG quality of either library's file, and `EmbeddedProfile::in()` the one line both sheets end with.
+- **P-20.** `Switches::form()`'s comment said "both." twice.
+- **ALL-D-3.** `SizeWords::sizeName()` names a slot by its size spec (`SlotSize::spec()`), not by the slot beside the domain's map.
+
+**Tests.**
+
+- `TypedWholeTest`, new, with `test_no_file_writes_the_pattern_of_its_own`, red before on the five files' names; `GraphicSettingsTest` and `PrintSettingsTest` pass unchanged.
+- `EmbeddedProfileTest::test_a_file_of_either_type_takes_the_profile_as_its_type_does`, new.
+- `SizeWordsTest::test_every_slot_with_a_size_spec_is_named_by_it_and_a_slot_with_none_is_a_size`, new; the names are unchanged.
+- The rest are refactors, the tests unchanged: `PrintFileTest`, `GraphicReviewTest`, `ShopDefaultsTest` and the Build tab's in wp-env.
 
 **Status:** Accepted.

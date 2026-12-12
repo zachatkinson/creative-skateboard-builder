@@ -79,6 +79,16 @@ final class EmbeddedProfileTest extends TestCase {
 		self::assertNotFalse( imagecreatefromstring( $embedded ) );
 	}
 
+	public function test_a_file_of_either_type_takes_the_profile_as_its_type_does(): void {
+		$png  = self::image( 'png' );
+		$jpeg = self::image( 'jpeg' );
+		self::assertSame( EmbeddedProfile::png( $png, self::profile() ), EmbeddedProfile::in( $png, 'png', self::profile() ) );
+		self::assertSame( EmbeddedProfile::jpeg( $jpeg, self::profile() ), EmbeddedProfile::in( $jpeg, 'jpeg', self::profile() ) );
+		self::assertNotNull( EmbeddedProfile::in( $jpeg, 'jpeg', self::profile() ) );
+		self::assertNull( EmbeddedProfile::in( $jpeg, 'png', self::profile() ), 'by the type named, not by its bytes' );
+		self::assertNull( EmbeddedProfile::in( $png, 'jpeg', self::profile() ) );
+	}
+
 	public function test_a_jpeg_carries_the_profile_in_an_app2_segment_after_its_jfif_header(): void {
 		$jpeg = self::image( 'jpeg' );
 		self::assertSame( "\xFF\xD8\xFF\xE0", substr( $jpeg, 0, 4 ), 'GD writes JFIF first' );

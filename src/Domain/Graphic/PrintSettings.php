@@ -264,9 +264,7 @@ final readonly class PrintSettings {
 	private static function typed( string $key, string $typed ): int|string|null {
 		if ( isset( self::WHOLE[ $key ] ) ) {
 			[ $least, $most ] = self::WHOLE[ $key ];
-			// Named in full, as in `GraphicSettings`: PHP looks a frameless function's unqualified name up in the
-			// namespace first, a branch no input takes.
-			return 1 === \preg_match( '/\A\d{1,5}\z/', $typed ) ? UploadLimits::whole( (int) $typed, $least, $most ) : null;
+			return TypedWhole::within( $typed, $least, $most );
 		}
 		if ( isset( self::CHOICES[ $key ] ) ) {
 			return \in_array( $typed, self::CHOICES[ $key ], true ) ? $typed : null;

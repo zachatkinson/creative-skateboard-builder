@@ -10,10 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
-use CreativeBranding\SkateboardBuilder\Support\Options;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -44,7 +42,7 @@ final class Fresh {
 			Codes::ASSEMBLY === $name => $assembly,
 			// On for new kits, Zach said on 26 Nov (D-476); from 1.10.0 every switch follows the shop's defaults, the 3D
 			// view's both and Your own graphic on unless the shop sets them otherwise (D-2492, D-2495).
-			Codes::SETTINGS === $name && $unsaved => ShopSwitches::read( get_option( Options::SETTINGS, array() ) )->fresh(),
+			Codes::SETTINGS === $name && $unsaved => ShopChoice::shop()->fresh(),
 			in_array( $name, array( Codes::PICTURE, Codes::LAYOUT, Codes::SETTINGS ), true ) => array( 'schema_version' => 1 ),
 			Codes::SLOTS === $name    => self::slots(),
 			default                   => array(),

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\TypedWhole;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -153,7 +154,7 @@ final class PrintTermFields {
 	public static function summary( array $terms ): string {
 		$dpi  = $terms[ PrintSettings::DPI_KEY ] ?? '';
 		$days = $terms[ PrintSettings::LEAD_KEY ] ?? '';
-		if ( 1 !== preg_match( '/\A\d{1,5}\z/', $dpi ) || 1 !== preg_match( '/\A\d{1,5}\z/', $days ) ) {
+		if ( ! TypedWhole::is( $dpi ) || ! TypedWhole::is( $days ) ) {
 			return '';
 		}
 		return sprintf(

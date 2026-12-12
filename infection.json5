@@ -227,6 +227,11 @@
 			"Order/GraphicReviewActions.php",
 			"Order/GraphicReviewHooks.php",
 			"Order/PrintFileHooks.php",
+			// Its job and the two WooCommerce reads split out in 1.10.0's design fixes (ALL-F-9, COH-P's P-7; D-2984,
+			// D-2985): wc_get_order() and the order's items. PrintFileTest, GraphicReviewTest and WorkshopTest.
+			"Order/PrintFileJob.php",
+			"Order/DeckLineName.php",
+			"Order/ScreenOrder.php",
 			// The release audit's group S (D-2830 to D-2837): wp_upload_dir() behind the folder's walk, wc_get_orders() by
 			// billing email, Action Scheduler's group, get_post_type_object() and current_user_can(), and do_action() with
 			// ReviewWords' translated notes. Each is proved in wp-env, by a test that went red when the class was broken
