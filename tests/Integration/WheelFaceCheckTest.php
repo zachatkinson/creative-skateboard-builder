@@ -23,7 +23,6 @@ use CreativeBranding\SkateboardBuilder\Service\ThingsToFix;
 use CreativeBranding\SkateboardBuilder\Service\WheelFaceFindings;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PackMeta;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
@@ -60,22 +59,6 @@ final class WheelFaceCheckTest extends IntegrationTestCase {
 		return $product;
 	}
 
-	/**
-	 * A kit whose wheels slot names these products.
-	 *
-	 * @param list<int> $wheels The products.
-	 * @return int The kit product's ID.
-	 */
-	private static function kit( array $wheels ): int {
-		$documents = KitDocuments::slots();
-		foreach ( $documents['slots'] as $index => $row ) {
-			if ( 'wheels' === $row['key'] ) {
-				$documents['slots'][ $index ]['sources'] = array( 'products' => $wheels );
-			}
-		}
-		return KitFactory::kit( 'Complete', array( Options::META_KIT_SLOTS => $documents ) )->get_id();
-	}
-
 	public function test_the_check_names_each_wheel_whose_photo_gives_no_face_with_why_and_not_as_a_fix(): void {
 		$wheels = array(
 			'red'    => self::wheel( 'Red wheel', LayerFiles::wheel() ),
@@ -93,7 +76,7 @@ final class WheelFaceCheckTest extends IntegrationTestCase {
 			)
 		);
 		$wheels['pack']->save();
-		$kit = self::kit( array_values( array_map( static fn( \WC_Product $wheel ): int => $wheel->get_id(), $wheels ) ) );
+		$kit = KitFactory::taking( array( 'wheels' => array_values( array_map( static fn( \WC_Product $wheel ): int => $wheel->get_id(), $wheels ) ) ) );
 
 		$white = $this->service( WheelFaces::class )->of( $wheels['white']->get_id() );
 		self::assertSame( array( 781, 1250, 8281, '#e2dcd9' ), array( $white['x'] ?? null, $white['y'] ?? null, $white['size'] ?? null, $white['tread'] ?? null ), 'White 53 has its face, its tread cream' );

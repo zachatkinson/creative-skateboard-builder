@@ -32,6 +32,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments as StoredDocuments;
+use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 
 /**
  * Spec, Admin, The kit's Build tab: a product data tab on kit products, saved through the product's own CRUD by who
@@ -683,16 +684,10 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertMatchesRegularExpression( '/id="cbuild-kit-slots-0-sources-products"[^>]*multiple="multiple"[^>]*>\s*<option value="' . $deck->get_id() . '" selected="selected">/', $panel );
 	}
 
-	/**
-	 * Issue #62 (Cowork, on the demo): the test kit's presets name trucks the shop hides, so every save said the
-	 * presets were not saved, though nothing in them had changed and nothing was lost. Presets sent as they are
-	 * stored are kept without a failure, and the tab says which preset holds which part the slot doesn't offer now.
-	 * A preset that was edited is still held to the slots.
-	 */
 	// D-252: a preset's Photo, by its media library ID, with the modal's button where the page has it.
 	public function test_a_presets_photo_is_a_field_with_a_choose_button_and_its_preview(): void {
 		$this->as( 'shop_manager' );
-		$photo = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
+		$photo = LayerFiles::photo();
 		$kit   = KitFactory::kit(
 			'Complete',
 			array(
@@ -717,6 +712,12 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'aria-label="Choose a photo for Preset 2"', $panel );
 	}
 
+	/**
+	 * Issue #62 (Cowork, on the demo): the test kit's presets name trucks the shop hides, so every save said the
+	 * presets were not saved, though nothing in them had changed and nothing was lost. Presets sent as they are
+	 * stored are kept without a failure, and the tab says which preset holds which part the slot doesn't offer now.
+	 * A preset that was edited is still held to the slots.
+	 */
 	public function test_unchanged_presets_naming_a_part_the_shop_hides_are_kept_and_named_not_refused(): void {
 		$this->as( 'shop_manager' );
 		$deck = new \WC_Product_Simple();

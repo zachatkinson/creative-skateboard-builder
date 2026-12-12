@@ -22,6 +22,7 @@ use CreativeBranding\SkateboardBuilder\Support\GraphicNameKey;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicKit;
 use CreativeBranding\SkateboardBuilder\Tests\Support\RunnerSpeed;
+use CreativeBranding\SkateboardBuilder\Tests\Support\BenchmarkReport;
 use Imagick;
 use ImagickDraw;
 use ImagickPixel;
@@ -39,6 +40,8 @@ use ImagickPixel;
  * only its time is held.
  */
 final class GraphicUploadBenchmarkTest extends CartTestCase {
+
+	use BenchmarkReport;
 
 	use GraphicKit;
 
@@ -285,19 +288,25 @@ final class GraphicUploadBenchmarkTest extends CartTestCase {
 		$p3 = new Imagick( dirname( __DIR__ ) . '/Fixtures/graphics/p3.png' );
 		$icc = $p3->getImageProfile( 'icc' );
 		$p3->clear();
+		// A photo's content, where two flat fills were a JPEG's least work and a few hundred kilobytes (ALL-L-2,
+		// D-2959): clouds of colour with grain over them, megabytes on disk. The grain is made an eighth of the size
+		// and enlarged: grain in every pixel of 30 megapixels, saved again at print quality, is past the size cap,
+		// and the upload refuses it as saved too large (D-2298), which is not what this test times.
 		$image = new Imagick();
-		$image->newImage( self::HEIGHT, self::WIDTH, new ImagickPixel( 'rgb(200,60,40)' ), 'jpeg' );
-		$draw = new ImagickDraw();
-		$draw->setFillColor( new ImagickPixel( 'rgb(30,140,220)' ) );
-		$draw->rectangle( 0, 0, intdiv( self::HEIGHT, 2 ), self::WIDTH - 1 );
-		$image->drawImage( $draw );
+		$image->newPseudoImage( intdiv( self::HEIGHT, 8 ), intdiv( self::WIDTH, 8 ), 'plasma:fractal' );
+		$image->addNoiseImage( Imagick::NOISE_GAUSSIAN );
+		$image->resizeImage( self::HEIGHT, self::WIDTH, Imagick::FILTER_TRIANGLE, 1 );
+		$image->setImageFormat( 'jpeg' );
 		$image->profileImage( 'icc', $icc );
 		$image->setImageOrientation( Imagick::ORIENTATION_RIGHTTOP );
-		$image->setImageCompressionQuality( 90 );
+		$image->setImageCompressionQuality( 80 );
 		$path = (string) wp_tempnam( 'p3.jpg' );
 		$image->writeImage( 'jpeg:' . $path );
 		$image->clear();
 		$this->made[] = $path;
+		$size         = (int) filesize( $path );
+		self::assertGreaterThan( 2 * UploadLimits::MEGABYTE, $size, 'megabytes on disk, as a photo is' );
+		self::assertLessThanOrEqual( UploadLimits::MEGABYTES_DEFAULT * UploadLimits::MEGABYTE, $size, 'under the size cap, so the pixels are what is measured' );
 		return $path;
 	}
 
@@ -335,8 +344,12 @@ final class GraphicUploadBenchmarkTest extends CartTestCase {
 	}
 
 	/**
-	 * A PNG 5,000 pixels wide of sixty bands of colour, small on disk, as PHP would leave an upload. ImageMagick makes
-	 * it, whose memory is outside PHP's, so the room GD's cap is worked out from is the upload's alone.
+	 * A PNG 5,000 pixels wide, as PHP would leave an upload: sixty bands of colour, and across its top a strip of
+	 * noise a fourteenth of its height. A PNG of this many pixels that is a photo throughout is several times the
+	 * size cap, 10 MB by default, and is refused before it is decoded; the strip is what the cap leaves room for, so
+	 * the file is megabytes, as heavy art is, where the bands alone were some tens of kilobytes and a decoder's and an
+	 * encoder's least work (ALL-L-2, D-2959). ImageMagick makes it, whose memory is outside PHP's, so the room GD's
+	 * cap is worked out from is the upload's alone.
 	 *
 	 * @param int $height Its height.
 	 */
@@ -351,20 +364,26 @@ final class GraphicUploadBenchmarkTest extends CartTestCase {
 			$draw->rectangle( 0, $band * $tall, self::WIDTH - 1, $band * $tall + $tall - 1 );
 			$image->drawImage( $draw );
 		}
+		$image->compositeImage( $this->noise( self::WIDTH, intdiv( $height, 14 ) ), Imagick::COMPOSITE_COPY, 0, 0 );
 		$image->setImageType( Imagick::IMGTYPE_TRUECOLOR );
 		$path = (string) wp_tempnam( 'cap.png' );
 		$image->writeImage( 'png24:' . $path );
 		$image->clear();
 		$this->made[] = $path;
+		self::assertGreaterThan( UploadLimits::MEGABYTE, (int) filesize( $path ), 'megabytes on disk, as heavy art is' );
 		return $path;
 	}
 
 	/**
-	 * Print a line of the run, for docs/BENCHMARK.md.
+	 * Noise in every channel, which no encoder makes small: what a photo's grain is to a file.
 	 *
-	 * @param string $line The line.
+	 * @param int $width  Its width.
+	 * @param int $height Its height.
 	 */
-	private static function say( string $line ): void {
-		fwrite( STDERR, "\n[benchmark] " . $line ); // phpcs:ignore
+	private function noise( int $width, int $height ): Imagick {
+		$noise = new Imagick();
+		$noise->newPseudoImage( $width, $height, 'xc:gray50' );
+		$noise->addNoiseImage( Imagick::NOISE_RANDOM );
+		return $noise;
 	}
 }

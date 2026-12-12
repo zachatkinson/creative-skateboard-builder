@@ -32,6 +32,19 @@ const review = fc.record(
 	{ requiredKeys: [ 'link' ] }
 );
 
+/**
+ * Whether the URL parser takes an address.
+ *
+ * @param link The address.
+ */
+function parses( link: string ): boolean {
+	try {
+		return '' !== new URL( link ).href;
+	} catch {
+		return false;
+	}
+}
+
 describe( 'the link to share, from any review', () => {
 	it( "is the review's own link, its page, or the page's address, and never throws", () => {
 		fc.assert(
@@ -48,8 +61,11 @@ describe( 'the link to share, from any review', () => {
 				} else if ( undefined !== shown.page ) {
 					wanted = shown.page;
 				}
-				expect( link ).toBe( wanted ?? link );
-				expect( typeof link ).toBe( 'string' );
+				// ALL-R-7 (D-2964): where neither gives one, the link is an address the parser takes, where this line
+				// compared the link with itself.
+				expect( null === wanted ? parses( link ) : link ).toBe(
+					wanted ?? true
+				);
 			} )
 		);
 	} );

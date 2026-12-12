@@ -1806,6 +1806,26 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2940 · The readme's changelog keeps the releases from 1.0.0, and a unit test holds its length · 2026-12-12](#d-2940--the-readmes-changelog-keeps-the-releases-from-100-and-a-unit-test-holds-its-length--2026-12-12)
 - [D-2941 · colinodell/json5 goes to 3.1.1 for the advisory published on 12 Dec · 2026-12-12](#d-2941--colinodelljson5-goes-to-311-for-the-advisory-published-on-12-dec--2026-12-12)
 - [D-2942 · Gate 17 holds the direct-access guard to a file's first 50 lines, and gate 39 refuses a catch with no variable below the floor · 2026-12-12](#d-2942--gate-17-holds-the-direct-access-guard-to-a-files-first-50-lines-and-gate-39-refuses-a-catch-with-no-variable-below-the-floor--2026-12-12)
+- [D-2950 · A line deleted between a refusal's two reads has a test · 2026-12-12](#d-2950--a-line-deleted-between-a-refusals-two-reads-has-a-test--2026-12-12)
+- [D-2951 · The editor list's two array_values() mutants: one killed, one removed with its call · 2026-12-12](#d-2951--the-editor-lists-two-array_values-mutants-one-killed-one-removed-with-its-call--2026-12-12)
+- [D-2952 · The profile's four timed-out mutants: three killed by assertion, the loop's step explained · 2026-12-12](#d-2952--the-profiles-four-timed-out-mutants-three-killed-by-assertion-the-loops-step-explained--2026-12-12)
+- [D-2953 · The order's graphic keys are read on every line, and each is held to its underscore · 2026-12-12](#d-2953--the-orders-graphic-keys-are-read-on-every-line-and-each-is-held-to-its-underscore--2026-12-12)
+- [D-2954 · GraphicKept reads the last completion alone, with no flag beside it · 2026-12-12](#d-2954--graphickept-reads-the-last-completion-alone-with-no-flag-beside-it--2026-12-12)
+- [D-2955 · A test's French is one helper, which unloads the text domain as one WordPress may load again · 2026-12-12](#d-2955--a-tests-french-is-one-helper-which-unloads-the-text-domain-as-one-wordpress-may-load-again--2026-12-12)
+- [D-2956 · Two assertions that could not fail say something: the kit's focus before it draws, and a route's refusal · 2026-12-12](#d-2956--two-assertions-that-could-not-fail-say-something-the-kits-focus-before-it-draws-and-a-routes-refusal--2026-12-12)
+- [D-2957 · The unit tests' double of the print files answers as the folder does, by one case run on both · 2026-12-12](#d-2957--the-unit-tests-double-of-the-print-files-answers-as-the-folder-does-by-one-case-run-on-both--2026-12-12)
+- [D-2958 · The benchmarks' report, percentile and speed timing are each written once, and a reindex batch's second is scaled · 2026-12-12](#d-2958--the-benchmarks-report-percentile-and-speed-timing-are-each-written-once-and-a-reindex-batchs-second-is-scaled--2026-12-12)
+- [D-2959 · The upload benchmark's images weigh what heavy art and a photo do · 2026-12-12](#d-2959--the-upload-benchmarks-images-weigh-what-heavy-art-and-a-photo-do--2026-12-12)
+- [D-2960 · A photo and a kit taking given products come from the tests' support · 2026-12-12](#d-2960--a-photo-and-a-kit-taking-given-products-come-from-the-tests-support--2026-12-12)
+- [D-2961 · What the uninstall and the index tests commit is deleted through WooCommerce after them · 2026-12-12](#d-2961--what-the-uninstall-and-the-index-tests-commit-is-deleted-through-woocommerce-after-them--2026-12-12)
+- [D-2962 · The page-cache constant is asserted in a process of its own, and a second uninstall's errors are read · 2026-12-12](#d-2962--the-page-cache-constant-is-asserted-in-a-process-of-its-own-and-a-second-uninstalls-errors-are-read--2026-12-12)
+- [D-2963 · The one-home check reads a name without its backslash, and a unit test unsets its own option · 2026-12-12](#d-2963--the-one-home-check-reads-a-name-without-its-backslash-and-a-unit-test-unsets-its-own-option--2026-12-12)
+- [D-2964 · The property tests reach the edges they name, and hold what must be accepted · 2026-12-12](#d-2964--the-property-tests-reach-the-edges-they-name-and-hold-what-must-be-accepted--2026-12-12)
+- [D-2965 · The settings tests read every card with terms, and all six printing settings a form without them keeps · 2026-12-12](#d-2965--the-settings-tests-read-every-card-with-terms-and-all-six-printing-settings-a-form-without-them-keeps--2026-12-12)
+- [D-2966 · The integration suite's default run has HPOS on, as its name says, and the activation test holds it · 2026-12-12](#d-2966--the-integration-suites-default-run-has-hpos-on-as-its-name-says-and-the-activation-test-holds-it--2026-12-12)
+- [D-2967 · No integration test or benchmark fires rest_api_init itself · 2026-12-12](#d-2967--no-integration-test-or-benchmark-fires-rest_api_init-itself--2026-12-12)
+- [D-2968 · WooCommerce's mark that a product's boxes were saved goes after each test, and four docblocks sit on their tests · 2026-12-12](#d-2968--woocommerces-mark-that-a-products-boxes-were-saved-goes-after-each-test-and-four-docblocks-sit-on-their-tests--2026-12-12)
+- [D-2969 · The lock's race says whether both processes were waiting, and is made again where one was late · 2026-12-12](#d-2969--the-locks-race-says-whether-both-processes-were-waiting-and-is-made-again-where-one-was-late--2026-12-12)
 
 ## The decisions
 
@@ -25328,5 +25348,213 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 - Each has a fixture the gates' self-test rejects: `17-the-guard-past-line-50` and `39-catch-with-no-variable-uninstall-loads`.
 
 **Tests.** Red: gate 17 on the tree as it was, "the direct-access guard is past line 50 ... src/Front/StateAnswer.php:52"; gate 39 on `QueuePages` as it was, "src/Install/QueuePages.php:54: } catch ( InvalidArgumentException ) {". Green: "Gates: clean." and "Gates self-test: 200 snippets, each rejected by its gate". PHP 7.4.33 in Docker lints the main file, `uninstall.php`, each file either loads and the e2e must-use plugins with no error; `npm run plugin-check` on a lane's site finds the Update URI header alone.
+
+**Status:** Accepted.
+
+### D-2950 · A line deleted between a refusal's two reads has a test · 2026-12-12
+
+**Context.** The milestone-wide mutation run on 0c397821 left one mutant not covered: `ReturnRemoval` on `return ReviewRefusal::Missing;` in `Service\GraphicApproval::refused()` (:151). `refuse()` reads the line, takes the lock and `refused()` reads it again; no unit test deleted the line between the two.
+
+**Decision.** `InMemoryGraphicReviews::$leaves` names a line the fake deletes as its lock is taken, and `GraphicApprovalTest` refuses that line: the answer is Missing, nothing is refunded and the lock is let go.
+
+**Tests.** Red, with the return removed: `test_a_line_deleted_while_its_refusal_waited_for_the_lock_is_missing`, "Error: Call to a member function refuse() on null", `GraphicApproval.php:153`.
+
+**Status:** Accepted.
+
+### D-2951 · The editor list's two array_values() mutants: one killed, one removed with its call · 2026-12-12
+
+**Context.** The same run left two `UnwrapArrayValues` mutants escaped in `Adapter\GraphicEditorList` (:54, :67). The first is real: `array_unique()` keeps the first key of each value, so an editor met twice before another leaves a gap, and the tests' lists had every repeat last. The second is equivalent: `class_parents()` keys each parent by its own name, and `kept()` spreads the answer into a line it reads with `in_array()` alone, so the keys are never read.
+
+**Decision.** A case with the repeat first (`WP_Image_Editor_Imagick`, a subclass of it, then GD's subclass) holds the list's keys. `parents()` answers what `class_parents()` gave, with no `array_values()`, and the lookup's type says `array<string>`, so no mutant is left there to mark.
+
+**Tests.** Red, with `return array_unique( $kept );`: `test_a_subclass_of_wordpresss_gd_or_imagick_editor_stands_for_it`, "Failed asserting that two arrays are identical."
+
+**Status:** Accepted.
+
+### D-2952 · The profile's four timed-out mutants: three killed by assertion, the loop's step explained · 2026-12-12
+
+**Context.** The run timed out on four mutants of `Adapter\EmbeddedProfile`: `12 - self::number()` (:74), `$at -= $chunk` (:78), `$number = -1` (:111) and `$number * 256 - ord()` (:113). Each made the PNG loop step backwards or not at all on the tests' images, so it never ended, and a timeout was the only thing that caught it.
+
+**Decision.** `test_a_length_is_read_highest_byte_first_and_added_to_the_bytes_round_it` is the class's first test, and its inputs end under three of the four. A JPEG's JFIF length puts the profile after the header, which fails `number()`'s two mutants before any PNG is read; a PNG whose last chunk holds four bytes fails `12 -`, which reads eight of its sixteen bytes and stops at the end. `$at -= $chunk` (and `$at = $chunk`, which the whole run makes on the same line) is the loop's own step: any input that enters the loop never leaves it, so no assertion can be reached, and a timeout is the kill. Infection counts a timeout as caught.
+
+**Tests.** Red, each mutant by hand: the new test, "Failed asserting that two strings are identical." for all three. `infection --filter=src/Adapter/EmbeddedProfile.php`: two timeouts, both on :78.
+
+**Status:** Accepted.
+
+### D-2953 · The order's graphic keys are read on every line, and each is held to its underscore · 2026-12-12
+
+**Context.** ALL-L-1: `GraphicCheckoutTest` read `wc_display_item_meta( current( $order->get_items() ) )`, the kit's line, where the graphic is on the deck's. And WooCommerce prints no array value whatever its key (`WC_Order_Item::get_formatted_meta_data()` skips what is not scalar), so the token could not have been printed from the line's meta on any line: what keeps the graphic's meta from a shopper is each key's leading underscore, which a later scalar under a bare key would lack.
+
+**Decision.** The test reads every line: what each shows, and each key holding `cbuild_graphic`. The keys are the deck's line's alone, `_cbuild_graphic_line` and `_cbuild_graphic_review` by name.
+
+**Tests.** Break: `GraphicLineKeys::LINE` without its underscore. Red: `test_the_order_keeps_the_graphic_on_the_decks_line_with_a_review_waiting_and_holds_it`, "Failed asserting that two arrays are identical. - 0 => '_cbuild_graphic_line' + 0 => 'cbuild_graphic_line'".
+
+**Status:** Accepted.
+
+### D-2954 · GraphicKept reads the last completion alone, with no flag beside it · 2026-12-12
+
+**Context.** The domain's milestone-wide run failed on "Caught by static analysis and by no test: FalseValue src/Domain/Graphic/GraphicKept.php, 1 (allowed 0), at line(s) 54": `$any = false` in `endsAt()`. `$any` was true exactly where `$last` was not null, and `GraphicRetention::endsAt()` answers null for an ordered graphic with no completion, so the flag said nothing `$last` did not, and no test could tell the mutant from the code.
+
+**Decision.** The flag is removed: the ordered clock's end is `GraphicRetention::endsAt( $uploaded, true, $last )`, null with no order there holding it. No mutant is left, and nothing is added to `tools/infection-static-allowed.txt`.
+
+**Tests.** `composer test:coverage`: 100.00 % (2975/2975) of the domain's lines, 3117 of 3117 branches. The domain's Infection run on the file: every mutant killed by a test, none by static analysis alone.
+
+**Status:** Accepted.
+
+### D-2955 · A test's French is one helper, which unloads the text domain as one WordPress may load again · 2026-12-12
+
+**Context.** ALL-T-1, with ALL-P-6's helper: four integration tests (`BuildTabFormTest`, `ThreeViewTest`, `AdminFormMountTest`, `ListWordsTest`) each named fr_CA as a language the site has, replaced `$GLOBALS['wp_locale_switcher']`, switched, loaded the plugin's `.mo` by hand and called `unload_textdomain( 'creative-skateboard-builder' )`. Without its third argument WordPress marks the domain in `$l10n_unloaded` (wp-includes/l10n.php:1036 in WordPress 7.2), `_load_textdomain_just_in_time()` then answers false for it (:1531), and a later `load_textdomain()` does not take the mark off: for the rest of the process the plugin's words could not be loaded just in time. None of the four put the switcher or the language list's filter back.
+
+**Decision.** `Tests\Support\PluginFrench::during()` does it once: the filter, a switcher of its own, the switch, the `.mo`, the work, and in `finally` `unload_textdomain( $domain, true )`, the locale, the filter and the switcher that was there. The four tests call it. `tests/Unit/Tools/IntegrationTestsTest.php` refuses an `unload_textdomain()` with one argument under `tests/Integration` and `tests/Benchmark`. The seven other places that replace the switcher (`StateRouteTest`, `OrderTest`, `OrderEmailTest`, `ShareCardTest`) let the route or the email switch for itself and are ALL-P-6's, not this lane's.
+
+The helper also puts WordPress's text-domain registry back. `load_textdomain()` tells the registry where the domain's files are (l10n.php:964), which the suite's site never knows, since the plugin is loaded there and not activated. With the mark gone and the path left, the whole suite's run had two failures: `OrderEmailTest::test_an_email_written_in_french_names_the_build_in_french_in_every_form` and `ShareCardTest::test_the_cards_name_and_total_are_in_the_pages_language` give their own French through a `gettext` filter, and read the catalogue's, loaded just in time ("8.5 po" for the 8.5″ the test's pattern gives). Each passes alone. Until now the mark was what kept the catalogue out of them: they passed by the leak.
+
+**Tests.** Red, the helper without the `true`: `ListWordsTest::test_two_and_three_items_are_joined_in_the_plugins_french_not_cores`, "Failed asserting that an array does not have the key 'creative-skateboard-builder'." The duplication baseline for the tests loses two clones (294 to 292).
+
+**Status:** Accepted.
+
+### D-2956 · Two assertions that could not fail say something: the kit's focus before it draws, and a route's refusal · 2026-12-12
+
+**Context.** ALL-L-5: `part-specs.test.ts` asserted, before the kit's cards were drawn, that the focused element's ID was not `heading-deck`, an element not in the document then. ALL-L-6: `GraphicRouteTest`'s 42 status assertions gave no body, so a wrong status (#318's 503) did not say which refusal answered.
+
+**Decision.** The Vitest line asserts what `land()` has done by then: nothing is focused, the server's own control, hidden behind the kit, not taken in its place. `GraphicRouteTest::assertAnswered()` holds a status and prints the answer's data where it is another; every status assertion in the class goes through it.
+
+**Tests.** Break for ALL-L-5: `land()` taking the first control whether or not it is hidden; "moves focus to the first card's heading, where every card of the kit is shut" fails with four others. ALL-L-6 changes a failure's message alone: with one expectation changed from 413 to 201 by hand the failure reads "It answered: {"code":"cbuild_graphic_bytes","message":"This file is over 10 MB. Save a smaller copy and upload that.","data":{"status":413}} Failed asserting that 413 is identical to 201.".
+
+**Status:** Accepted.
+
+### D-2957 · The unit tests' double of the print files answers as the folder does, by one case run on both · 2026-12-12
+
+**Context.** ALL-R-5, with ALL-L-8: `InMemoryGraphics::prints()` listed every name that starts `<text>.print.` for any text; `GraphicFolder::prints()` answers nothing unless the text is a token, and keeps only names `PrintFile::of()` reads as that token's. `GraphicPurgeTest` ran on the tokens `a` and `b`. `unordered()` left out the records that can't be read, which `PostGraphics::unordered()` counts (every private record with no order). ALL-L-8's other half, that the double's `stemOf()` ignores `$kept`, does not hold: `stemOf()` is the `GraphicStems` port's, the record's own stem, and the folder works its name out from the site's key in `GraphicFolder::stem()`, which the double has no part of.
+
+**Decision.** `Tests\Support\PrintsContract` is one test, used by `InMemoryPrintsTest` (the double) and `GraphicNamesTest` (the folder, on the site's own): a token's two print files among a `.png.php`, a line 0, a `.gif`, the upload itself, another token's and a short name's, and no file for text that is no token. The double's `prints()` reads `GraphicToken::is()` and `PrintFile::of()`, and its `unordered()` counts an unread record with no order. `GraphicPurgeTest`'s print-file case runs on tokens of 32 hex characters.
+
+**Tests.** Red, the double's `prints()` as it was: `InMemoryPrintsTest::test_a_graphics_print_files_are_its_tokens_alone_and_text_that_is_no_token_has_none`, "a line's file in either type, and no other name. Failed asserting that two arrays are identical." With the double strict and the purge test not yet changed: `GraphicPurgeTest::test_a_graphics_print_file_goes_with_it_in_either_type`, "+ 0 => 'a.print.7.png'".
+
+**Status:** Accepted.
+
+### D-2958 · The benchmarks' report, percentile and speed timing are each written once, and a reindex batch's second is scaled · 2026-12-12
+
+**Context.** ALL-L-7: `RunnerSpeed::again()`, `scale()` and `work()` wrote `MachineSpeed::time()`, `scale()` and `arrays()` again, `say()` was in nine benchmark classes and `p95()` in two. ALL-L-4: `StateRouteBenchmarkTest` held a reindex batch to a bare 1,000 ms beside `RunnerSpeed::limit()`, and holds three single requests to the p95 budget.
+
+**Decision.** `MachineSpeed::median()` and `scaled()` are the timing and the scale, which both classes call, and `RunnerSpeed::work()` is `MachineSpeed::arrays()` and its 120 reads. `Tests\Support\BenchmarkReport` is a trait with `say()` and `p95()`, used by the nine classes. The batch is held to `RunnerSpeed::limit( 1000 )`: the same second on the Mac, scaled on a shared runner as every other time is (D-171). The three single requests stay held to the p95 budget: a median of several would hold them to less than they are held to now, which is a floor moved and the owner's call; it is a flake risk and no false pass.
+
+**Tests.** `RunnerSpeedTest` and `MachineSpeedTest` unchanged and green; `composer test:benchmark:integration` on lane 1.
+
+**Status:** Accepted.
+
+### D-2959 · The upload benchmark's images weigh what heavy art and a photo do · 2026-12-12
+
+**Context.** ALL-L-2: `GraphicUploadBenchmarkTest` timed uploads at the pixel cap on sixty flat bands (a PNG of some tens of kilobytes) and on a JPEG of two flat fills: a decoder's and an encoder's least work, so the budgets held for flat art alone.
+
+**Decision.** The PNG keeps its bands and takes a strip of noise across its top, a fourteenth of its height: megabytes on disk, asserted over 1 MB, and under the 10 MB size cap, which a PNG of 30 megapixels that is a photo throughout is several times past and is refused by before it is decoded. The JPEG is clouds of colour with grain, made an eighth of the size and enlarged, asserted over 2 MB. Grain in every pixel was tried first: saved again at the plugin's quality 92 it is over the size cap (5.1 MB sent, 19.3 MB at quality 95 in a probe), and the upload refuses it as `cbuild_graphic_saved` (D-2298), which is the plugin doing as decided and is not what the benchmark times. No budget is changed: on lane 1 the PNG's median is 2,819 ms under Imagick (budget 6,000; 2,870 on flat bands) and 753 ms under GD (budget 1,200; 590 on flat bands), and the photo's 6,312 ms (budget 10,000).
+
+**Consequences.** A 30-megapixel phone photo with fine grain is refused for its saved size at the default 10 MB cap. That is D-2298's trade and the owner's setting, named here because the old fixture could not show it.
+
+**Tests.** `composer test:benchmark:integration` on lane 1, the group `own-process`: 3 tests green.
+
+**Status:** Accepted.
+
+### D-2960 · A photo and a kit taking given products come from the tests' support · 2026-12-12
+
+**Context.** ALL-Q-6: `photo()` was the same in `WooPartCardsTest` and `WooPartLooksTest` (and inline in `BuildTabTest`), and `kit()` in `WheelPackTest` and `WheelFaceCheckTest`. The duplication gate now reads the tests (D-2882's baseline), so a third copy would fail it, and these were under its token count.
+
+**Decision.** `LayerFiles::photo()` and `KitFactory::taking( array<slot, products> )`. `WheelPackTest::kit()` stays as one line over it, for its two arguments. The other pairs ALL-Q-6 and ALL-T-11 list (the Part specs and Spec tables harnesses, the Build tab's and the Settings' posts) are whole-class helpers and are not moved here: they are in the tests' duplication baseline, which only shrinks.
+
+**Tests.** The four classes and `BuildTabTest` green on lane 1.
+
+**Status:** Accepted.
+
+### D-2961 · What the uninstall and the index tests commit is deleted through WooCommerce after them · 2026-12-12
+
+**Context.** ALL-Q-2 and ALL-Q-3: `UninstallTest` drops real tables and `ProductMetaRepositoryTest` runs `ANALYZE TABLE`, each of which ends the test's transaction, so what they made is committed. WordPress's suite empties its own tables after the class and none of WooCommerce's: the order's line and five rows of `wc_product_meta_lookup` stayed in the lane's database after every run (counted on lane 1: 1 and 5 after one run).
+
+**Decision.** Each class deletes what it made through WooCommerce's CRUD in `tear_down()`: the order and its product, and every product the index test made.
+
+**Tests.** Counted on lane 1 with `wp db query`: after a run with the fix the two counts are what they were before it (1 and 5, the earlier run's), where each run added 1 and 5.
+
+**Status:** Accepted.
+
+### D-2962 · The page-cache constant is asserted in a process of its own, and a second uninstall's errors are read · 2026-12-12
+
+**Context.** ALL-Q-5 (a): `DONOTCACHEPAGE` is defined by `ShareHooks` and by `SaveBuildState`, a constant can't be taken back, so `SavedBuildsPageTest` and `ShareCardTest` each passed with their own class's define removed once the other's test had run. PHPUnit 9.6's `@runInSeparateProcess` fails in this suite (wp-env's config defines `WP_MEMORY_LIMIT` before the core bootstrap does, and the child's warning fails the test; `tools/benchmark-integration.sh` says the same). (c): `test_uninstall_is_idempotent` said "raises nothing" and read no error.
+
+**Decision.** (a) `SavedBuildsPageTest::test_the_page_itself_says_it_in_a_process_where_nothing_else_has` reads the state through WP-CLI on the integration site, as the lock's race does: not defined before, a nonce held, defined after. `ShareCardTest` keeps its line with whether an earlier test had said it in the message: the card's fallback needs a kit and its pictures, which the second site has not, and the answer and the headers already hold what that page did. (c) The second run's `$wpdb->last_error` is asserted empty.
+
+ALL-Q-4, with them: `StateRouteTest::test_a_failure_before_the_kit_is_read_writes_one_mark_whatever_kit_is_named` called the route's private `unavailable()` by reflection, so the route's own call was not run. It asks the route for three kits that are none with the shop's settings throwing, which the limit reads before any kit: each answer is `cbuild_unavailable`, one mark, one line.
+
+**Tests.** Red, `SaveBuildState`'s define removed: the new test, "Failed asserting that two strings are identical. -'[false,true,true]' +'[false,true,false]'".
+
+**Status:** Accepted.
+
+### D-2963 · The one-home check reads a name without its backslash, and a unit test unsets its own option · 2026-12-12
+
+**Context.** ALL-R-1: `OneHomeTest` compared a token's text with `WP_Query`; `new \WP_Query(` is one token, `\WP_Query`, the form the plugin writes, so a second graphics query written that way passed. ALL-R-4: `SavedBuildHooksTest` unset the whole `cbuild_test_options`.
+
+**Decision.** `OneHomeTest::written()` compares `ltrim( $token->text, '\\' )`, with a test of its own on fixture text: fully qualified, imported, in a comment or a string, another query. `SavedBuildHooksTest` unsets its own key.
+
+**Tests.** Red, the `ltrim()` removed: `OneHomeTest::test_a_name_written_with_its_backslash_is_found`, "fully qualified. Failed asserting that false is true."
+
+**Status:** Accepted.
+
+### D-2964 · The property tests reach the edges they name, and hold what must be accepted · 2026-12-12
+
+**Context.** ALL-R-6: the generators gave `keyed()` a key it takes in 0 runs of 200, `framed()` a part that is not finite in 0, a fragment a reader takes in fewer than one run in three, and the editor's "any answer" eight fixed statuses and no body it can draw. ALL-R-7: four properties passed for a reader that answers nothing at all (`source()`, `ask()`, `field()` and `named()`), and `property-share-link` compared the link with itself where the review gave none. ALL-R-8: the macOS deny-delete case never read `chmod +a`'s status.
+
+**Decision.** Positive properties beside the old ones: every web address loads as itself; any success whose body is a view with an address answers that view; every fragment of the Build tab's and the part's own shapes is named; each key the editor takes is its move. `framed()`'s boxes hold `Infinity`, `-Infinity`, `1e999`, `-1e999` and `NaN`; the editor's answers hold a whole graphic with fields of any type over it, and any status a Response carries with a body. Where the review gives no link, the link is held to an address the parser takes. `chmod +a`'s status is 0 and `ls -led` shows the ACL before the removal.
+
+**Tests.** Breaks: `Number.isFinite` to `! Number.isNaN` in `place.ts`: "reads a width and a length that are numbers from a box of any text", Counterexample ["  Infinity"]. `source()` refusing `https:`: "loads every web address, as itself", "expected undefined to be '<https://a.aa/>'". The six files run three times, 58 tests each.
+
+**Status:** Accepted.
+
+### D-2965 · The settings tests read every card with terms, and all six printing settings a form without them keeps · 2026-12-12
+
+**Context.** ALL-T-3: `SettingsFormTest` held the page's drawn terms to the form's for `pricing`, `kits` and `requests`, not for Kit features, Shoppers' own graphics or Proofs, approval and printing. ALL-T-4: `SettingsPageTest` read "a form without them keeps them" from the first six keys sent, the never-stored `graphic_print_colour` among them, so five were read and `graphic_refusals` was not.
+
+**Decision.** The loop is over every card of `Cards::all()` that holds terms, the six named, and its pattern takes a digit (`switch_view_3d`). The kept settings are read by all the keys sent, the reasons' two lines among them.
+
+**Tests.** Break for ALL-T-3: `termsField()` leaving `graphic_refusals` out: `test_the_page_and_the_kit_hold_the_same_terms_per_card_and_say_each_refusal_alike`, "printing: the page draws the card's terms in its order". ALL-T-4: no break isolates the line: a form that keeps the reasons wrongly fails the test's earlier assertions first.
+
+**Status:** Accepted.
+
+### D-2966 · The integration suite's default run has HPOS on, as its name says, and the activation test holds it · 2026-12-12
+
+**Context.** ALL-T-5: `ActivationTest`'s compatibility case read the `CBUILD_HPOS` variable and, with it unset, asserted nothing about where orders are stored. A probe on lane 1 found `woocommerce_custom_orders_table_enabled` at 'no' and no `wc_orders` table in use: WordPress's suite installs WooCommerce without its setup, so the default run, which CI and CLAUDE.md call the HPOS run beside `:hpos-off` and `:hpos-sync`, was a second run with orders as posts. No run of the suite had orders in HPOS's tables alone.
+
+**Decision.** `tests/bootstrap-integration.php` answers `pre_option_woocommerce_custom_orders_table_enabled` 'yes' and the sync option 'no' where `CBUILD_HPOS` is unset, as it already answers them for `off` and `sync`. `ActivationTest`'s default branch asserts `OrderUtil::custom_orders_table_usage_is_enabled()` and that sync is not on.
+
+**Consequences.** The benchmarks stay on orders as posts, set by name in `tools/benchmark-integration.sh` (`CBUILD_HPOS=off`), where they ran until now without saying so. With HPOS on, WooCommerce asks its orders' table four times for every post deleted, of any type (`SELECT id, type FROM wc_orders WHERE id IN (…)` three times and an `EXISTS` once, counted with a `query` filter on lane 1), so the purge of 2,000 graphics takes 34,016 queries against a budget of 26,030 (13 a graphic) measured without them. The queries are WooCommerce's and the plugin deletes through WordPress as the rules ask. Holding the benchmarks to HPOS on means a budget of 17 a graphic, a floor moved: the owner's call, asked in the handback and not made here.
+
+**Tests.** Red before the bootstrap changed: `ActivationTest`'s compatibility case, "Failed asserting that false is true." The whole suite with HPOS on: 1,417 tests, and the only two failures were ALL-T-1's (D-2955), nothing of orders: the plugin's order code reads through WooCommerce's CRUD and holds under HPOS as built.
+
+**Status:** Accepted.
+
+### D-2967 · No integration test or benchmark fires rest_api_init itself · 2026-12-12
+
+**Context.** ALL-T-8: `do_action( 'rest_api_init', rest_get_server() )` builds a server not yet built, which fires the hook, and then fires it again, so every route's handlers are on the server twice. `IntegrationTestCase::restRoutes()` fires it once (D-2603), and fifteen lines under `tests/Integration` and two under `tests/Benchmark` still wrote the call.
+
+**Decision.** All seventeen call `$this->restRoutes()`, which does what each did where the server was already built and fires the hook once where it was not. `tests/Unit/Tools/IntegrationTestsTest.php` refuses the call in either folder.
+
+**Tests.** Red, the fifteen changed and the benchmarks not yet: `test_no_integration_test_or_benchmark_writes_the_call_itself`, "+ 0 => 'tests/Benchmark/GraphicPlacementBenchmarkTest.php:69' + 1 => 'tests/Benchmark/StateRouteBenchmarkTest.php:196'".
+
+**Status:** Accepted.
+
+### D-2968 · WooCommerce's mark that a product's boxes were saved goes after each test, and four docblocks sit on their tests · 2026-12-12
+
+**Context.** ALL-T-9: `WC_Admin_Meta_Boxes::$saved_meta_boxes` is a static; `BuildTabTest`'s last save left it true, and a later test that saves without resetting it saves nothing and says nothing. ALL-T-10: issue #62's docblock sat on the preset photo's test, COH-B2-12's on #297's, a CI run's note on `builder()`, Undo's on a helper, and `DeprecatedCopiesTest` said the copies go in 1.8.0.
+
+**Decision.** `IntegrationTestCase::tear_down()` sets the static false, and `LeftoversTest` holds it: a test that saves a product's boxes, and the next finds the mark gone. Each docblock is moved to its test, and the deprecated copies' says 1.11.0 (D-2584).
+
+**Tests.** `LeftoversTest::test_the_next_test_finds_neither`, red without the reset: "WooCommerce's mark that the boxes were saved goes with it (ALL-T-9)".
+
+**Status:** Accepted.
+
+### D-2969 · The lock's race says whether both processes were waiting, and is made again where one was late · 2026-12-12
+
+**Context.** ALL-T-7: `MigrationTest::raceForTheLock()` gave two `wp` processes a moment four seconds ahead. A process that booted after it took the lock when it got there, the two one after the other, and "lost, won" is what a lock that is not atomic answers then too. Nothing showed they overlapped.
+
+**Decision.** Each process says "waited" or "late" before its answer. A try with a late process proves nothing and is made again with the moment 8, then 16 seconds ahead, the lock put back as the case starts from; after three it fails by name. The outcome held is "waited lost, waited won".
+
+**Tests.** Break: the moment 0 seconds ahead, so both are late: "fresh lock: in three tries, up to sixteen seconds ahead, a process was not waiting when the moment came, so nothing raced."
 
 **Status:** Accepted.

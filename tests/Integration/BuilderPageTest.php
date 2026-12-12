@@ -558,8 +558,7 @@ final class BuilderPageTest extends IntegrationTestCase {
 
 		rest_get_server();
 		$this->service( \CreativeBranding\SkateboardBuilder\Rest\StateRoute::class )->register();
-		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, to build the routes.
-		do_action( 'rest_api_init', rest_get_server() );
+		$this->restRoutes();
 		$deck  = (string) $this->parts['deck 8.0'];
 		$cold  = function (): void {
 			$this->service( Kits::class )->forget();

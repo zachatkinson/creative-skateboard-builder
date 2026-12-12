@@ -213,11 +213,6 @@ final class SavedBuildsPageTest extends CartTestCase {
 	}
 
 	/**
-	 * CI run 44119225891: each Save build in the browser test put the build in the cart as well, seven lines a save. The
-	 * review's Save build fields carried the kit as `add-to-cart`, which WooCommerce's form handler adds to the cart on
-	 * any request (includes/class-wc-form-handler.php, add_to_cart_action on `wp_loaded`).
-	 */
-	/**
 	 * A renderer of its own, as a request has: the container's draws once.
 	 */
 	private function builder(): BuilderPage {
@@ -248,6 +243,11 @@ final class SavedBuildsPageTest extends CartTestCase {
 		self::assertStringNotContainsString( 'Your build has changed', $this->builder()->render( $this->kit, $link, $base ), 'checked only for its own customer' );
 	}
 
+	/**
+	 * CI run 44119225891: each Save build in the browser test put the build in the cart as well, seven lines a save. The
+	 * review's Save build fields carried the kit as `add-to-cart`, which WooCommerce's form handler adds to the cart on
+	 * any request (includes/class-wc-form-handler.php, add_to_cart_action on `wp_loaded`).
+	 */
 	public function test_save_build_sends_the_review_as_the_page_draws_it_and_leaves_the_cart_alone(): void {
 		wp_set_current_user( $this->ana );
 		$_GET[ BuildLink::PARAM ] = array_map( 'strval', $this->picks() ) + array( 'step' => 'review' );
@@ -405,11 +405,6 @@ final class SavedBuildsPageTest extends CartTestCase {
 	}
 
 	/**
-	 * Cowork's 0.8.0 review, F3 (#55; D-231): Delete has an Undo, a form under its notice that saves the build back,
-	 * with its name, picks and assembly, checked and priced again as any save. It is offered once, the session keeps
-	 * the build only until then, and its nonce is the deleted build's.
-	 */
-	/**
 	 * Delete Ana's one build and give back the Undo form's fields, as the page after the delete draws them.
 	 *
 	 * @param string $name The build's name.
@@ -439,6 +434,11 @@ final class SavedBuildsPageTest extends CartTestCase {
 		return array( $build, $fields, $page );
 	}
 
+	/**
+	 * Cowork's 0.8.0 review, F3 (#55; D-231): Delete has an Undo, a form under its notice that saves the build back,
+	 * with its name, picks and assembly, checked and priced again as any save. It is offered once, the session keeps
+	 * the build only until then, and its nonce is the deleted build's.
+	 */
 	public function test_a_deleted_build_comes_back_with_undo_as_it_was_once_and_by_its_own_nonce(): void {
 		[ $build, $fields, $page ] = $this->deleteAndOfferUndo( 'Street setup' );
 		self::assertStringContainsString( 'aria-label="Undo deleting Street setup">Undo</button>', $page );
@@ -732,6 +732,25 @@ final class SavedBuildsPageTest extends CartTestCase {
 		wp_set_current_user( $this->ana );
 		self::assertNotSame( '', ( new SaveBuildState( $this->service( SavedBuilds::class ) ) )->of()['nonce'] );
 		self::assertTrue( defined( 'DONOTCACHEPAGE' ) && true === constant( 'DONOTCACHEPAGE' ) );
+	}
+
+	/**
+	 * ALL-Q-5 (a), D-2962: a constant can't be taken back, and `ShareHooks` defines the same one, so in the suite's
+	 * process the test above passes with `SaveBuildState`'s own define removed once a share card's test has run. Here
+	 * the page's state is read in a process of its own, where nothing has said it before.
+	 */
+	public function test_the_page_itself_says_it_in_a_process_where_nothing_else_has(): void {
+		if ( ! self::hasWpCli() ) {
+			self::markTestSkipped( 'Needs wp on the path (wp-env).' );
+		}
+		$said = self::wpEval(
+			'$before = defined( "DONOTCACHEPAGE" );' .
+			'$state = ( new \\' . SaveBuildState::class . '( \\' . \CreativeBranding\SkateboardBuilder\Plugin::class . '::container()->get( \\' . SavedBuilds::class . '::class ) ) )->of();' .
+			'echo wp_json_encode( array( $before, "" !== $state["nonce"], defined( "DONOTCACHEPAGE" ) && true === DONOTCACHEPAGE ) );',
+			array( '--user=1' )
+		);
+		self::assertSame( 0, $said['code'], $said['err'] );
+		self::assertSame( '[false,true,true]', $said['out'], 'not said before, a nonce held, said after' );
 	}
 
 	/**

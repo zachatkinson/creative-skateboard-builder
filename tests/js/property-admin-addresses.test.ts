@@ -64,6 +64,38 @@ describe( "an address's fragment, of any text", () => {
 		);
 	} );
 
+	// ALL-R-6 and ALL-R-7 (D-2964): the generator above gives a fragment a reader takes in fewer than one run in
+	// three, and a reader that names nothing passes both properties above. Fragments of the screens' own shapes are
+	// each named.
+	it( "names every fragment of the Build tab's and the part's own shapes", () => {
+		const words = ( letters: RegExp, most: number ) =>
+			fc
+				.array( fc.stringMatching( letters ), {
+					minLength: 1,
+					maxLength: most,
+				} )
+				.map( ( parts ) => parts.join( '-' ) );
+		fc.assert(
+			fc.property(
+				words( /^[a-z0-9_]{1,8}$/, 4 ),
+				words( /^[a-z]{1,8}$/, 3 ),
+				fc.nat(),
+				( kit, spec, variation ) => {
+					expect( buildField( `#cbuild-kit-${ kit }` ) ).toBe(
+						`cbuild-kit-${ kit }`
+					);
+					expect( partField( `#cbuild-spec-${ spec }` ) ).toBe(
+						`cbuild-spec-${ spec }`
+					);
+					expect( named( `#cbuild_variation_${ variation }` ) ).toBe(
+						String( variation )
+					);
+				}
+			)
+		);
+		expect( named( '#cbuild_part_specs' ) ).toBe( 'panel' );
+	} );
+
 	it( 'opens the Build tab at it, or leaves the page, and never throws', () => {
 		document.body.innerHTML =
 			'<ul class="product_data_tabs"><li class="cbuild_build_options"><a href="#cbuild_build">Build</a></li></ul>' +

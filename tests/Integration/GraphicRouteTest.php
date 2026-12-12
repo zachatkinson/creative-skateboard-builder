@@ -80,8 +80,7 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		$this->service( GraphicRoute::class )->register();
 		// Every route's answers kept out of caches by one filter (D-2287).
 		$this->service( \CreativeBranding\SkateboardBuilder\Rest\PrivateAnswers::class )->register();
-		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, to build the routes.
-		do_action( 'rest_api_init', rest_get_server() );
+		$this->restRoutes();
 		// The test's output has begun, so WooCommerce's cookie cannot be sent; the session is kept all the same.
 		add_filter( 'woocommerce_set_cookie_enabled', '__return_false' );
 		wp_set_current_user( 0 );
@@ -150,13 +149,13 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		}
 		$big = $this->copy( 'plain.png' );
 		file_put_contents( $big, str_repeat( "\0", 10 * 1048576 ), FILE_APPEND ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- A file over 10 MB, made for the test.
-		self::assertSame( 413, $this->upload( $big )->get_status() );
+		self::assertAnswered( 413, $this->upload( $big ) );
 		self::assertSame( 'cbuild_graphic_bytes', $this->upload( $big )->get_data()['code'] ?? null, 'over 10 MB' );
 		self::assertSame( 0, self::records(), 'nothing refused is kept' );
 
 		foreach ( array( 'payload.png' => 'cbuild-payload', 'polyglot.jpg' => 'cbuild-polyglot', 'exif.jpg' => 'cbuild-camera-secret' ) as $file => $hidden ) {
 			$taken = $this->upload( $this->copy( $file ) );
-			self::assertSame( 201, $taken->get_status(), $file );
+			self::assertAnswered( 201, $taken, $file );
 			$saved = (string) file_get_contents( self::stored( $taken->get_data()['token'] . '.' . pathinfo( $file, PATHINFO_EXTENSION ) ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- The saved file, read back.
 			self::assertStringNotContainsString( $hidden, $saved, $file . ' kept what it hid' );
 			self::assertStringNotContainsString( '<?php', $saved, $file );
@@ -179,7 +178,7 @@ final class GraphicRouteTest extends IntegrationTestCase {
 			add_filter( 'wp_image_editors', $only );
 			$taken = $this->upload( $this->copy( 'p3.png' ) );
 			remove_filter( 'wp_image_editors', $only );
-			self::assertSame( 201, $taken->get_status(), $editor );
+			self::assertAnswered( 201, $taken, $editor );
 			$saved = self::stored( $taken->get_data()['token'] . '.png' );
 			self::assertStringNotContainsString( 'iCCP', (string) file_get_contents( $saved ), $editor . ' kept a profile' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- The saved file, read back.
 			$image = imagecreatefrompng( $saved );
@@ -200,7 +199,7 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		add_filter( 'wp_image_editors', $only );
 		$taken = $this->upload( $this->copy( 'cmyk.jpg' ) );
 		remove_filter( 'wp_image_editors', $only );
-		self::assertSame( 201, $taken->get_status() );
+		self::assertAnswered( 201, $taken );
 		$saved = self::stored( $taken->get_data()['token'] . '.jpg' );
 		$size  = getimagesize( $saved );
 		self::assertIsArray( $size );
@@ -237,7 +236,7 @@ final class GraphicRouteTest extends IntegrationTestCase {
 
 	public function test_a_name_sent_is_never_the_files_name(): void {
 		$taken = $this->upload( $this->copy( 'plain.png' ), '../../../../wp-config.php' );
-		self::assertSame( 201, $taken->get_status() );
+		self::assertAnswered( 201, $taken );
 		$token = (string) $taken->get_data()['token'];
 		self::assertMatchesRegularExpression( '/\A[0-9a-f]{32}\z/', $token );
 		self::assertFileExists( self::stored( $token . '.png' ) );
@@ -259,12 +258,12 @@ final class GraphicRouteTest extends IntegrationTestCase {
 
 	public function test_its_owner_and_staff_read_it_and_anyone_else_is_told_it_is_not_there(): void {
 		$taken = $this->upload( $this->copy( 'plain.png' ) );
-		self::assertSame( 201, $taken->get_status() );
+		self::assertAnswered( 201, $taken );
 		$token = (string) $taken->get_data()['token'];
 		$owner = (string) WC()->session->get( GraphicKeys::SESSION );
 
 		$read = $this->ask( 'GET', $token );
-		self::assertSame( 200, $read->get_status() );
+		self::assertAnswered( 200, $read );
 		self::assertStringStartsWith( "\x89PNG", $this->streamed( $read, $token ) );
 		$headers = $read->get_headers();
 		self::assertSame( 'image/png', $headers['Content-Type'] ?? null );
@@ -277,26 +276,26 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		$view = new WP_REST_Request( 'GET', '/cbuild/v1/graphics/' . $token );
 		$view->set_param( 'size', 'view' );
 		$viewed = self::dispatch( $view );
-		self::assertSame( 200, $viewed->get_status(), 'its display copy' );
+		self::assertAnswered( 200, $viewed, 'its display copy' );
 		self::assertSame( "default-src 'none'; sandbox", $viewed->get_headers()['Content-Security-Policy'] ?? null, 'its display copy' );
 		self::assertSame( 'nosniff', $viewed->get_headers()['X-Content-Type-Options'] ?? null, 'its display copy' );
 
 		self::visitor( null );
-		self::assertSame( 404, $this->ask( 'GET', $token )->get_status(), 'another visitor' );
+		self::assertAnswered( 404, $this->ask( 'GET', $token ), 'another visitor' );
 		WC()->session->set( GraphicKeys::SESSION, null );
-		self::assertSame( 404, $this->ask( 'GET', $token )->get_status(), 'a request with no session' );
+		self::assertAnswered( 404, $this->ask( 'GET', $token ), 'a request with no session' );
 		wp_set_current_user( self::factory()->user->create( array( 'user_email' => 'shopper+3@example.com' ) ) );
-		self::assertSame( 404, $this->ask( 'GET', $token )->get_status(), 'another account' );
+		self::assertAnswered( 404, $this->ask( 'GET', $token ), 'another account' );
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		self::assertSame( 200, $this->ask( 'GET', $token )->get_status(), 'staff read it' );
-		self::assertSame( 404, $this->ask( 'DELETE', $token )->get_status(), 'staff do not delete it' );
+		self::assertAnswered( 200, $this->ask( 'GET', $token ), 'staff read it' );
+		self::assertAnswered( 404, $this->ask( 'DELETE', $token ), 'staff do not delete it' );
 
 		wp_set_current_user( 0 );
 		self::visitor( $owner );
-		self::assertSame( 403, $this->ask( 'DELETE', $token, '' )->get_status(), 'no nonce' );
-		self::assertSame( 204, $this->ask( 'DELETE', $token )->get_status() );
-		self::assertSame( 404, $this->ask( 'GET', $token )->get_status() );
+		self::assertAnswered( 403, $this->ask( 'DELETE', $token, '' ), 'no nonce' );
+		self::assertAnswered( 204, $this->ask( 'DELETE', $token ) );
+		self::assertAnswered( 404, $this->ask( 'GET', $token ) );
 		self::assertFileDoesNotExist( self::stored( $token . '.png' ) );
 		self::assertSame( 0, self::records() );
 	}
@@ -305,7 +304,7 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		self::assertSame( 'cbuild_graphic_nonce', $this->upload( $this->copy( 'plain.png' ), 'plain.png', '' )->get_data()['code'] ?? null );
 		self::assertSame( 0, self::records() );
 		self::assertFalse( as_has_scheduled_action( GraphicJobs::PURGE, null, Upkeep::GROUP ) );
-		self::assertSame( 201, $this->upload( $this->copy( 'plain.jpg' ) )->get_status() );
+		self::assertAnswered( 201, $this->upload( $this->copy( 'plain.jpg' ) ) );
 		self::assertTrue( as_has_scheduled_action( GraphicJobs::PURGE, null, Upkeep::GROUP ), 'the daily retention, from the first upload' );
 	}
 
@@ -315,9 +314,9 @@ final class GraphicRouteTest extends IntegrationTestCase {
 			$tokens[] = (string) $this->upload( $this->copy( 'plain.png' ) )->get_data()['token'];
 		}
 		self::assertSame( 5, self::records() );
-		self::assertSame( 404, $this->ask( 'GET', $tokens[0] )->get_status(), 'the oldest' );
+		self::assertAnswered( 404, $this->ask( 'GET', $tokens[0] ), 'the oldest' );
 		foreach ( array_slice( $tokens, 1 ) as $kept ) {
-			self::assertSame( 200, $this->ask( 'GET', $kept )->get_status() );
+			self::assertAnswered( 200, $this->ask( 'GET', $kept ) );
 		}
 		self::assertFileDoesNotExist( self::stored( $tokens[0] . '.png' ) );
 	}
@@ -326,7 +325,7 @@ final class GraphicRouteTest extends IntegrationTestCase {
 	public function test_a_file_php_did_not_receive_with_the_request_is_refused_as_missing(): void {
 		$this->container()->set( SentFiles::class, new PhpSentFiles() );
 		$refused = $this->upload( $this->copy( 'plain.png' ) );
-		self::assertSame( 400, $refused->get_status() );
+		self::assertAnswered( 400, $refused );
 		self::assertSame( 'cbuild_graphic_missing', $refused->get_data()['code'] ?? null );
 		self::assertSame( 0, self::records() );
 	}
@@ -337,7 +336,7 @@ final class GraphicRouteTest extends IntegrationTestCase {
 	public function test_a_site_with_no_image_editor_leaves_no_file_and_no_record_and_says_it_is_the_shops(): void {
 		add_filter( 'wp_image_editors', '__return_empty_array' );
 		$refused = $this->upload( $this->copy( 'plain.png' ) );
-		self::assertSame( 503, $refused->get_status() );
+		self::assertAnswered( 503, $refused );
 		self::assertSame( 'cbuild_graphic_no_editor', $refused->get_data()['code'] ?? null );
 		self::assertSame( 'This shop can\'t save this type of image right now. Try another type of image, or contact the shop.', $refused->get_data()['message'] ?? null );
 		self::assertArrayNotHasKey( 'Retry-After', $refused->get_headers() );
@@ -405,7 +404,7 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		// that is no ID, is refused by its schema before anything is read.
 		foreach ( array( 'none sent' => null, 'zero' => 0, 'not a number' => 'x' ) as $case => $kit ) {
 			$refused = $this->upload( $this->copy( 'plain.png' ), 'graphic.png', null, $kit, null === $kit );
-			self::assertSame( 400, $refused->get_status(), $case );
+			self::assertAnswered( 400, $refused, $case );
 			self::assertSame( null === $kit ? 'rest_missing_callback_param' : 'rest_invalid_param', $refused->get_data()['code'] ?? null, $case );
 		}
 		$cases = array(
@@ -419,7 +418,7 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		);
 		foreach ( $cases as $case => $kit ) {
 			$refused = $this->upload( $this->copy( 'plain.png' ), 'graphic.png', null, $kit );
-			self::assertSame( 404, $refused->get_status(), $case );
+			self::assertAnswered( 404, $refused, $case );
 			self::assertSame( 'cbuild_graphic_off', $refused->get_data()['code'] ?? null, $case );
 		}
 		self::assertNull( WC()->session->get( GraphicKeys::SESSION ), 'no session is given for it' );
@@ -441,7 +440,7 @@ final class GraphicRouteTest extends IntegrationTestCase {
 			remove_filter( 'cbuild_graphic_limits', $broken );
 		}
 		foreach ( array( $first, $second ) as $answer ) {
-			self::assertSame( 500, $answer->get_status() );
+			self::assertAnswered( 500, $answer );
 			self::assertSame( 'cbuild_unavailable', $answer->get_data()['code'] ?? null );
 		}
 		$entries = array_values( array_filter( \CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$entries, static fn( array $entry ): bool => 'The graphics route could not answer.' === $entry['message'] ) );
@@ -457,16 +456,16 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		update_option( Options::SETTINGS, array( 'rate_limit' => BuildTerms::RATE_MIN ) );
 		$this->inOneWindow();
 		for ( $upload = 1; $upload <= BuildTerms::RATE_MIN; ++$upload ) {
-			self::assertSame( 201, $this->upload( $this->copy( 'plain.png' ) )->get_status(), 'upload ' . $upload );
+			self::assertAnswered( 201, $this->upload( $this->copy( 'plain.png' ) ), 'upload ' . $upload );
 		}
 		$kept    = self::records();
 		$refused = $this->upload( $this->copy( 'plain.png' ) );
-		self::assertSame( 429, $refused->get_status() );
+		self::assertAnswered( 429, $refused );
 		self::assertSame( 'cbuild_rate_limited', $refused->get_data()['code'] ?? null );
 		self::assertGreaterThan( 0, (int) ( $refused->get_headers()['Retry-After'] ?? 0 ) );
 		self::assertSame( $kept, self::records(), 'nothing kept past the limit' );
 		$_SERVER['REMOTE_ADDR'] = '203.0.113.11';
-		self::assertSame( 201, $this->upload( $this->copy( 'plain.png' ) )->get_status(), 'another address is counted apart' );
+		self::assertAnswered( 201, $this->upload( $this->copy( 'plain.png' ) ), 'another address is counted apart' );
 	}
 
 	// The whole pass's ALL-O-15 (D-2839): docs/ASSURANCE.md says every public route has a rate limit per address, and
@@ -495,18 +494,18 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		for ( $upload = 1; $upload <= 3; ++$upload ) {
 			// No cookie: each request is a new visitor, so a session's count alone would never bind.
 			self::visitor( null );
-			self::assertSame( 201, $this->upload( $this->copy( 'plain.png' ) )->get_status(), 'upload ' . $upload );
+			self::assertAnswered( 201, $this->upload( $this->copy( 'plain.png' ) ), 'upload ' . $upload );
 		}
 		self::visitor( null );
 		$refused = $this->upload( $this->copy( 'plain.png' ) );
-		self::assertSame( 429, $refused->get_status() );
+		self::assertAnswered( 429, $refused );
 		self::assertSame( 'cbuild_graphic_hourly', $refused->get_data()['code'] ?? null );
 		self::assertSame( 'You can upload 3 graphics an hour. Try again later.', $refused->get_data()['message'] ?? null );
 		self::assertGreaterThan( 0, (int) ( $refused->get_headers()['Retry-After'] ?? 0 ) );
 		self::assertLessThanOrEqual( 3600, (int) ( $refused->get_headers()['Retry-After'] ?? 0 ) );
 		self::assertSame( 3, self::records() );
 		$_SERVER['REMOTE_ADDR'] = '203.0.113.10';
-		self::assertSame( 201, $this->upload( $this->copy( 'plain.png' ) )->get_status(), 'another address is counted apart' );
+		self::assertAnswered( 201, $this->upload( $this->copy( 'plain.png' ) ), 'another address is counted apart' );
 	}
 
 	// D-2238: under GD the most pixels are held to what the request's memory leaves room for, the limit WordPress gives
@@ -526,21 +525,21 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		try {
 			add_filter( 'wp_image_editors', $gd );
 			$refused = $this->upload( $this->copy_of( $wide ) );
-			self::assertSame( 413, $refused->get_status() );
+			self::assertAnswered( 413, $refused );
 			self::assertSame( 'cbuild_graphic_memory', $refused->get_data()['code'] ?? null );
 			self::assertMatchesRegularExpression( '/^This shop takes images of up to [0-3]\.\d megapixels\. Save a smaller copy and upload that\.$/', (string) ( $refused->get_data()['message'] ?? '' ) );
 			self::assertSame( 0, self::records() );
-			self::assertSame( 201, $this->upload( $this->copy( 'plain.png' ) )->get_status(), 'a small one is taken' );
+			self::assertAnswered( 201, $this->upload( $this->copy( 'plain.png' ) ), 'a small one is taken' );
 			remove_filter( 'wp_image_editors', $gd );
 			$imagick = static fn(): array => array( 'WP_Image_Editor_Imagick' );
 			add_filter( 'wp_image_editors', $imagick );
-			self::assertSame( 201, $this->upload( $this->copy_of( $wide ) )->get_status(), 'Imagick\'s memory is not PHP\'s' );
+			self::assertAnswered( 201, $this->upload( $this->copy_of( $wide ) ), 'Imagick\'s memory is not PHP\'s' );
 			remove_filter( 'wp_image_editors', $imagick );
 			remove_filter( 'image_memory_limit', $given );
 			$more = static fn(): string => '1G';
 			add_filter( 'image_memory_limit', $more );
 			add_filter( 'wp_image_editors', $gd );
-			self::assertSame( 201, $this->upload( $this->copy_of( $wide ) )->get_status(), 'GD given the memory' );
+			self::assertAnswered( 201, $this->upload( $this->copy_of( $wide ) ), 'GD given the memory' );
 			remove_filter( 'image_memory_limit', $more );
 		} finally {
 			ini_set( 'memory_limit', $before ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- Restored.
@@ -566,7 +565,7 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		ini_set( 'memory_limit', (string) ( memory_get_usage( true ) + 36 * 1048576 ) ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- The request's memory, held for the test.
 		try {
 			$refused = $this->upload( $this->copy_of( $wide ) );
-			self::assertSame( 503, $refused->get_status() );
+			self::assertAnswered( 503, $refused );
 			self::assertSame( 'cbuild_graphic_memory_short', $refused->get_data()['code'] ?? null );
 			self::assertSame( 'This shop can\'t take this image just now. Try again later, or upload a smaller image.', $refused->get_data()['message'] ?? null );
 			self::assertSame( 0, self::records() );
@@ -581,16 +580,16 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		update_option( Options::SETTINGS, array( 'graphic_site_count' => 10 ) );
 		for ( $upload = 1; $upload <= 10; ++$upload ) {
 			self::visitor( null );
-			self::assertSame( 201, $this->upload( $this->copy( 'plain.png' ) )->get_status(), 'upload ' . $upload );
+			self::assertAnswered( 201, $this->upload( $this->copy( 'plain.png' ) ), 'upload ' . $upload );
 		}
 		self::visitor( null );
 		$refused = $this->upload( $this->copy( 'plain.png' ) );
-		self::assertSame( 503, $refused->get_status() );
+		self::assertAnswered( 503, $refused );
 		self::assertSame( 'cbuild_graphic_site_full', $refused->get_data()['code'] ?? null );
 		self::assertSame( 10, self::records() );
 		$held = get_posts( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'any', 'numberposts' => 1, 'fields' => 'ids' ) );
 		wp_update_post( array( 'ID' => (int) $held[0], 'post_parent' => 42 ) );
-		self::assertSame( 201, $this->upload( $this->copy( 'plain.png' ) )->get_status(), 'one an order holds takes no room' );
+		self::assertAnswered( 201, $this->upload( $this->copy( 'plain.png' ) ), 'one an order holds takes no room' );
 	}
 
 	// D-2493, D-2547: under the shop's margin the upload is refused with its own code, words and 507, before anything
@@ -601,18 +600,18 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		try {
 			$this->container()->set( GraphicUploads::class, $uploads->withSpace( new FolderDiskSpace( 'strlen' ) ) );
 			$refused = $this->upload( $this->copy( 'plain.png' ) );
-			self::assertSame( 507, $refused->get_status() );
+			self::assertAnswered( 507, $refused );
 			self::assertSame( array( 'cbuild_graphic_space', SpaceWords::refused(), array( 'status' => 507 ) ), array( $refused->get_data()['code'] ?? null, $refused->get_data()['message'] ?? null, $refused->get_data()['data'] ?? null ) );
 			self::assertSame( 0, self::records() );
 			self::assertSame( array(), glob( self::folder() . '/*' ) ?: array(), 'nothing written' );
 			$this->container()->set( GraphicUploads::class, $uploads->withSpace( new FolderDiskSpace( 'cbuild_no_such_reader' ) ) );
-			self::assertSame( 201, $this->upload( $this->copy( 'plain.png' ) )->get_status(), 'disk_free_space() disabled' );
+			self::assertAnswered( 201, $this->upload( $this->copy( 'plain.png' ) ), 'disk_free_space() disabled' );
 			$this->container()->set( GraphicUploads::class, $uploads->withSpace( new FolderDiskSpace( 'is_file' ) ) );
-			self::assertSame( 201, $this->upload( $this->copy( 'plain.png' ) )->get_status(), 'disk_free_space() answering false' );
+			self::assertAnswered( 201, $this->upload( $this->copy( 'plain.png' ) ), 'disk_free_space() answering false' );
 		} finally {
 			$this->container()->set( GraphicUploads::class, $uploads );
 		}
-		self::assertSame( 201, $this->upload( $this->copy( 'plain.png' ) )->get_status(), 'the disk as it is' );
+		self::assertAnswered( 201, $this->upload( $this->copy( 'plain.png' ) ), 'the disk as it is' );
 	}
 
 	/**
@@ -710,6 +709,18 @@ final class GraphicRouteTest extends IntegrationTestCase {
 	 *
 	 * @param WP_REST_Request<array<string, mixed>> $request The request.
 	 */
+	/**
+	 * Hold an answer to its status, and say what it answered where it is another: a refusal's code and words name
+	 * which refusal it was (ALL-L-6, #318, D-2956).
+	 *
+	 * @param int              $status   The status expected.
+	 * @param WP_REST_Response $response The answer.
+	 * @param string           $message  What the case is.
+	 */
+	private static function assertAnswered( int $status, WP_REST_Response $response, string $message = '' ): void {
+		self::assertSame( $status, $response->get_status(), trim( $message . ' It answered: ' . wp_json_encode( $response->get_data() ) ) );
+	}
+
 	private static function dispatch( WP_REST_Request $request ): WP_REST_Response {
 		$server   = rest_get_server();
 		$response = apply_filters( 'rest_post_dispatch', rest_ensure_response( $server->dispatch( $request ) ), $server, $request );

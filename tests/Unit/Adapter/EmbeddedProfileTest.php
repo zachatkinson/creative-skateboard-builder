@@ -47,6 +47,23 @@ final class EmbeddedProfileTest extends TestCase {
 		return $chunks;
 	}
 
+	// The milestone's mutation run (D-2952): four mutants of the lengths were caught only by a loop that never ends.
+	// This case runs first and ends under three of them. A JPEG's JFIF length is read highest byte first, from
+	// nothing, so the profile lands after it; and a PNG's last chunk, four bytes of data, is kept whole, its length
+	// added to the twelve bytes round it.
+	public function test_a_length_is_read_highest_byte_first_and_added_to_the_bytes_round_it(): void {
+		$jpeg     = self::image( 'jpeg' );
+		$app0     = 4 + (int) unpack( 'n', substr( $jpeg, 4, 2 ) )[1];
+		$embedded = EmbeddedProfile::jpeg( $jpeg, self::profile() );
+		self::assertNotNull( $embedded );
+		self::assertSame( substr( $jpeg, 0, $app0 ) . "\xFF\xE2", substr( $embedded, 0, $app0 + 2 ), 'after the JFIF header, by its length' );
+		$last = pack( 'N', 4 ) . 'tEXt' . "a\0bc" . pack( 'N', crc32( 'tEXt' . "a\0bc" ) );
+		$png  = EmbeddedProfile::png( substr( self::image( 'png' ), 0, 33 ) . $last, self::profile() );
+		self::assertNotNull( $png );
+		self::assertSame( $last, substr( $png, -16 ), 'the last chunk whole' );
+		self::assertSame( array( 'IHDR', 'iCCP', 'tEXt' ), array_column( self::chunks( $png ), 0 ) );
+	}
+
 	public function test_a_png_carries_the_profile_in_an_iccp_chunk_right_after_its_header(): void {
 		$png    = EmbeddedProfile::png( self::image( 'png' ), self::profile() );
 		self::assertNotNull( $png );

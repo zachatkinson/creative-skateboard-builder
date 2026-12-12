@@ -169,6 +169,27 @@ final class GraphicApprovalTest extends TestCase {
 		self::assertSame( array( 'lock', 'lock', 'unlock' ), $this->reviews->locks, 'the busy one let nothing go' );
 	}
 
+	// The milestone's mutation run (D-2950): the line is read again once it is held, and one deleted between the two
+	// reads, as a refund of the whole order by another request removes it, is missing: nothing is refunded for it and
+	// the lock is let go.
+	public function test_a_line_deleted_while_its_refusal_waited_for_the_lock_is_missing(): void {
+		$this->reviews->leaves = self::ORDER . ':' . self::ITEM;
+		self::assertSame( ReviewRefusal::Missing, $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 4, self::BY_HAND, self::FAILED ) );
+		self::assertSame( array(), $this->reviews->refunds );
+		self::assertSame( array( 'lock', 'unlock' ), $this->reviews->locks );
+		self::assertSame( array(), $this->reviews->locked );
+	}
+
+	// The milestone's mutation run on the merged tip: the approval reads the line again once it is held too (D-2830),
+	// and one deleted between the two reads is missing: nothing is decided, queued or said, and the lock is let go.
+	public function test_a_line_deleted_while_its_approval_waited_for_the_lock_is_missing(): void {
+		$this->reviews->leaves = self::ORDER . ':' . self::ITEM;
+		self::assertSame( ReviewRefusal::Missing, $this->approval->approve( self::ORDER, self::ITEM, 3 ) );
+		self::assertSame( array(), $this->queue->distinct );
+		self::assertSame( array( 'lock', 'unlock' ), $this->reviews->locks );
+		self::assertSame( array(), $this->reviews->locked );
+	}
+
 	public function test_an_approval_while_a_refusal_holds_the_line_is_busy_and_queues_nothing(): void {
 		// The release audit's SEC-8 (D-2830): Approve sent while a refusal refunds the line decides nothing, sends no
 		// email and queues no print file for a deck being refunded.

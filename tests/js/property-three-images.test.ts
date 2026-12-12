@@ -54,6 +54,22 @@ describe( "a texture's address, from any text", () => {
 		);
 	} );
 
+	// ALL-R-7 (D-2964): the property above holds for a reader that loads nothing at all, so the half of its name
+	// that says what does load is held here.
+	it( 'loads every web address, as itself', () => {
+		fc.assert(
+			fc.property(
+				fc.webUrl( { withQueryParameters: true, withFragments: true } ),
+				page,
+				( url, at ) => {
+					expect( source( url, at )?.url ).toBe(
+						new URL( url ).href
+					);
+				}
+			)
+		);
+	} );
+
 	it( 'loads nothing from an address of another scheme', () => {
 		fc.assert(
 			fc.property(

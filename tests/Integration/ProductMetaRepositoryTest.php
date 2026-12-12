@@ -36,7 +36,28 @@ final class ProductMetaRepositoryTest extends IntegrationTestCase {
 			$product->update_meta_data( Options::META_LAYER, $layer );
 		}
 		$product->save();
+		self::$made[] = $product->get_id();
 		return $product->get_id();
+	}
+
+	/**
+	 * The products made, deleted through WooCommerce after each test: `ANALYZE TABLE` ends the test's transaction, so
+	 * what the index test made is committed, and WordPress's suite empties none of WooCommerce's tables, where each
+	 * product has a lookup row (ALL-Q-3, D-2961).
+	 *
+	 * @var list<int>
+	 */
+	private static array $made = array();
+
+	public function tear_down(): void {
+		foreach ( self::$made as $id ) {
+			$product = wc_get_product( $id );
+			if ( $product instanceof \WC_Product ) {
+				$product->delete( true );
+			}
+		}
+		self::$made = array();
+		parent::tear_down();
 	}
 
 	public function test_the_container_gives_the_repository(): void {
@@ -107,6 +128,7 @@ final class ProductMetaRepositoryTest extends IntegrationTestCase {
 		$variation = new \WC_Product_Variation();
 		$variation->set_parent_id( $parent->get_id() );
 		$variation->save();
+		array_push( self::$made, $variation->get_id(), $parent->get_id() );
 		$deck = self::product();
 		// A shop's postmeta, not the test site's few dozen rows, for which MySQL reads the table whole whatever the query.
 		$other = self::product();

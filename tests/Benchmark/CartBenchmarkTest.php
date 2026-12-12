@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Benchmark;
 
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\RunnerSpeed;
+use CreativeBranding\SkateboardBuilder\Tests\Support\BenchmarkReport;
 use ReflectionMethod;
 use ReflectionProperty;
 use WC_Session_Handler;
@@ -32,6 +33,8 @@ use WP_REST_Request;
  * the budget scaled by the runner's speed on a shared runner; the queries are held everywhere.
  */
 final class CartBenchmarkTest extends CartTestCase {
+
+	use BenchmarkReport;
 
 	/**
 	 * The budget, in milliseconds, and how many requests each run times.
@@ -55,25 +58,6 @@ final class CartBenchmarkTest extends CartTestCase {
 		$limit = RunnerSpeed::limit( self::BUDGET );
 		self::say( RunnerSpeed::line( self::BUDGET ) );
 		return $limit;
-	}
-
-	/**
-	 * The 95th percentile of some times.
-	 *
-	 * @param list<float> $times The times.
-	 */
-	private static function p95( array $times ): float {
-		sort( $times );
-		return $times[ (int) ceil( 0.95 * count( $times ) ) - 1 ];
-	}
-
-	/**
-	 * Print a line of the run, for docs/BENCHMARK.md.
-	 *
-	 * @param string $line The line.
-	 */
-	private static function say( string $line ): void {
-		fwrite( STDERR, "\n[benchmark] " . $line ); // phpcs:ignore
 	}
 
 	/**

@@ -20,9 +20,9 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\TableMount;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Rows;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Table;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\PluginFrench;
 use DOMDocument;
 use DOMXPath;
-use WP_Locale_Switcher;
 
 /**
  * M15's principle 1: the server's form stays the page, inside the mount, and the description rides beside it as JSON
@@ -194,17 +194,7 @@ final class AdminFormMountTest extends IntegrationTestCase {
 		self::assertArrayNotHasKey( 'kit', $plain, 'none for a form with no list' );
 
 		// As ListWordsTest switches: the test site has no fr_CA of its own, so the plugin's file is loaded by hand.
-		add_filter( 'get_available_languages', static fn( array $languages ): array => array_merge( $languages, array( 'fr_CA' ) ) );
-		$GLOBALS['wp_locale_switcher'] = new WP_Locale_Switcher();
-		$GLOBALS['wp_locale_switcher']->init();
-		self::assertTrue( switch_to_locale( 'fr_CA' ) );
-		self::assertTrue( load_textdomain( 'creative-skateboard-builder', CBUILD_PATH . 'languages/creative-skateboard-builder-fr_CA.mo', 'fr_CA' ) );
-		try {
-			$french = json_decode( (string) self::read( Mount::open( $listed ) . Mount::close() )->query( '//script' )?->item( 0 )?->textContent, true );
-		} finally {
-			unload_textdomain( 'creative-skateboard-builder' );
-			restore_previous_locale();
-		}
+		$french = PluginFrench::during( static fn(): mixed => json_decode( (string) self::read( Mount::open( $listed ) . Mount::close() )->query( '//script' )?->item( 0 )?->textContent, true ) );
 		self::assertIsArray( $french );
 		self::assertSame( 'Retirer', $french['kit']['remove'] );
 		// Core's French names the menu "Actions"; the plugin's reads on from it around the row's words (D-801).

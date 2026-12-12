@@ -47,6 +47,13 @@ final class GraphicEditorListTest extends TestCase {
 			GraphicEditorList::kept( array( 'Host_Imagick_Editor', 'Shop_Editor', 'IFWC_GD_Editor', 'WP_Image_Editor_GD', 'WP_Image_Editor_Imagick' ), $parents ),
 			'in the shop\'s order, each once, an editor of neither left out'
 		);
+		// The milestone's mutation run (D-2951): an editor met twice before another leaves a gap in the keys, and
+		// WordPress reads the answer as a list.
+		self::assertSame(
+			array( GraphicImagickEditor::class, 'WP_Image_Editor_GD' ),
+			GraphicEditorList::kept( array( 'WP_Image_Editor_Imagick', 'Host_Imagick_Editor', 'IFWC_GD_Editor' ), $parents ),
+			'a list, with no gap where the second Imagick was'
+		);
 	}
 
 	// Without a lookup given, the classes PHP knows are read: none here, as no WordPress is loaded, so a name it doesn't

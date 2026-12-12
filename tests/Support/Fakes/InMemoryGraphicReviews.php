@@ -70,6 +70,12 @@ final class InMemoryGraphicReviews implements GraphicReviews, ReviewLocks {
 	 */
 	public bool $sends = true;
 
+	/**
+	 * A line that is deleted while its refusal's lock is taken, as `order:item`: another request removed it between
+	 * the refusal's first read and its second.
+	 */
+	public string $leaves = '';
+
 	public function lines( int $order ): array {
 		return $this->orders[ $order ] ?? array();
 	}
@@ -93,6 +99,9 @@ final class InMemoryGraphicReviews implements GraphicReviews, ReviewLocks {
 			return false;
 		}
 		$this->locked[ $order . ':' . $item ] = true;
+		if ( $order . ':' . $item === $this->leaves ) {
+			unset( $this->orders[ $order ][ $item ] );
+		}
 		return true;
 	}
 

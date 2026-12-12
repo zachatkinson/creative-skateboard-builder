@@ -79,11 +79,19 @@ describe( 'removeFirefoxHomes', () => {
 			const home = firefoxHome( root, '8898', '0' );
 			const library = path.join( home, 'Library' );
 			mkdirSync( path.join( library, 'Caches' ), { recursive: true } );
-			spawnSync( 'chmod', [
-				'+a',
-				'group:everyone deny delete',
-				library,
-			] );
+			// ALL-R-8 (D-2964): the ACL is read back, so a volume that takes none fails here and not by passing with a
+			// plain delete.
+			expect(
+				spawnSync( 'chmod', [
+					'+a',
+					'group:everyone deny delete',
+					library,
+				] ).status
+			).toBe( 0 );
+			expect(
+				spawnSync( 'ls', [ '-led', library ], { encoding: 'utf8' } )
+					.stdout
+			).toContain( 'group:everyone deny delete' );
 
 			removeFirefoxHomes( root, '8898' );
 

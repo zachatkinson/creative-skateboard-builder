@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\RunnerSpeed;
+use CreativeBranding\SkateboardBuilder\Tests\Support\BenchmarkReport;
 
 /**
  * Plan, milestone 7, Performance: "the composer's time and memory in the benchmark suite", and the risk of "GD's
@@ -23,6 +24,8 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\RunnerSpeed;
  * outdoes for detail, so the files measured are the most a build's pictures take. Run by `composer test:benchmark:integration`.
  */
 final class ComposerBenchmarkTest extends CartTestCase {
+
+	use BenchmarkReport;
 
 	/**
 	 * The budgets: a build's three pictures in seconds, and the job's peak memory above what it started with, in MB.
@@ -35,10 +38,6 @@ final class ComposerBenchmarkTest extends CartTestCase {
 	 * Pixels to the millimetre at the table, as PICTURE.md suggests.
 	 */
 	private const SCALE = 6.5;
-
-	private static function say( string $line ): void {
-		fwrite( STDERR, "\n[benchmark] " . $line ); // phpcs:ignore
-	}
 
 	public function tear_down(): void {
 		as_unschedule_all_actions( Options::JOB_COMPOSE_PICTURE, array(), Options::QUEUE_GROUP );

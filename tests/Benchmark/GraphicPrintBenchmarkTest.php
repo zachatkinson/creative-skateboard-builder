@@ -23,6 +23,7 @@ use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\RunnerSpeed;
+use CreativeBranding\SkateboardBuilder\Tests\Support\BenchmarkReport;
 use DateTimeImmutable;
 use Imagick;
 use ImagickDraw;
@@ -45,6 +46,8 @@ use WC_Product_Simple;
  * the drawing is timed with the memory the job asks for, as a host that gives image work that much runs it.
  */
 final class GraphicPrintBenchmarkTest extends IntegrationTestCase {
+
+	use BenchmarkReport;
 
 	/**
 	 * The most time any file may take, in milliseconds: a request's default `max_execution_time`. Each file is held
@@ -248,14 +251,5 @@ final class GraphicPrintBenchmarkTest extends IntegrationTestCase {
 		$line = $order->get_item( $this->item );
 		self::assertInstanceOf( WC_Order_Item_Product::class, $line );
 		return $line;
-	}
-
-	/**
-	 * Print a line of the run, for docs/BENCHMARK.md.
-	 *
-	 * @param string $line The line.
-	 */
-	private static function say( string $line ): void {
-		fwrite( STDERR, "\n[benchmark] " . $line ); // phpcs:ignore
 	}
 }

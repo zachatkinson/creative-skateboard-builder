@@ -28,6 +28,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 use CreativeBranding\SkateboardBuilder\Tests\Support\RunnerSpeed;
+use CreativeBranding\SkateboardBuilder\Tests\Support\BenchmarkReport;
 
 /**
  * Spec, Performance: the specs index is rebuilt in the background, in jobs of 100, and 2,000 parts are recorded
@@ -36,6 +37,8 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\RunnerSpeed;
  * outside the integration suite, which runs with coverage.
  */
 final class SpecsBenchmarkTest extends IntegrationTestCase {
+
+	use BenchmarkReport;
 
 	private const PARTS = 2000;
 
@@ -102,10 +105,6 @@ final class SpecsBenchmarkTest extends IntegrationTestCase {
 		$start   = hrtime( true );
 		$gave    = $work();
 		return array( ( hrtime( true ) - $start ) / 1e9, get_num_queries() - $queries, $gave );
-	}
-
-	private static function say( string $line ): void {
-		fwrite( STDERR, "\n[benchmark] " . $line ); // phpcs:ignore
 	}
 
 	public function test_two_thousand_parts_are_indexed_exported_checked_and_dry_run_within_a_request_each(): void {
