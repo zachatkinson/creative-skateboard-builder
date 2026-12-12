@@ -43,8 +43,8 @@ final class MigrationRegistryTest extends TestCase {
 	}
 
 	public function test_the_shipped_list_is_in_the_order_it_shipped(): void {
-		self::assertSame( array( SchemaMigration::class, NoopMigration::class, \CreativeBranding\SkateboardBuilder\Install\Migrations\SpecTablesMigration::class, \CreativeBranding\SkateboardBuilder\Install\Migrations\PartsTableMigration::class, \CreativeBranding\SkateboardBuilder\Install\Migrations\ReservedSlotKeysMigration::class, \CreativeBranding\SkateboardBuilder\Install\Migrations\SeedBaseplatesMigration::class, \CreativeBranding\SkateboardBuilder\Install\Migrations\RenditionsMigration::class, \CreativeBranding\SkateboardBuilder\Install\Migrations\PartsLooksMigration::class, \CreativeBranding\SkateboardBuilder\Install\Migrations\UnsizedRenditionsMigration::class, \CreativeBranding\SkateboardBuilder\Install\Migrations\SpecSourcesMigration::class, \CreativeBranding\SkateboardBuilder\Install\Migrations\UpkeepMigration::class, \CreativeBranding\SkateboardBuilder\Install\Migrations\SpecColumnsMigration::class, \CreativeBranding\SkateboardBuilder\Install\Migrations\KitSwitchesMigration::class, \CreativeBranding\SkateboardBuilder\Install\Migrations\GraphicNameKeyMigration::class ), MigrationRegistry::CLASSES );
-		self::assertSame( '13', MigrationRegistry::VERSION );
+		self::assertSame( array( SchemaMigration::class, NoopMigration::class, \CreativeBranding\SkateboardBuilder\Install\Migrations\SpecTablesMigration::class, \CreativeBranding\SkateboardBuilder\Install\Migrations\PartsTableMigration::class, \CreativeBranding\SkateboardBuilder\Install\Migrations\ReservedSlotKeysMigration::class, \CreativeBranding\SkateboardBuilder\Install\Migrations\SeedBaseplatesMigration::class, \CreativeBranding\SkateboardBuilder\Install\Migrations\RenditionsMigration::class, \CreativeBranding\SkateboardBuilder\Install\Migrations\PartsLooksMigration::class, \CreativeBranding\SkateboardBuilder\Install\Migrations\UnsizedRenditionsMigration::class, \CreativeBranding\SkateboardBuilder\Install\Migrations\SpecSourcesMigration::class, \CreativeBranding\SkateboardBuilder\Install\Migrations\UpkeepMigration::class, \CreativeBranding\SkateboardBuilder\Install\Migrations\SpecColumnsMigration::class, \CreativeBranding\SkateboardBuilder\Install\Migrations\KitSwitchesMigration::class ), MigrationRegistry::CLASSES );
+		self::assertSame( '12', MigrationRegistry::VERSION );
 		self::assertSame( 'schema_2', ( new \CreativeBranding\SkateboardBuilder\Install\Migrations\PartsTableMigration() )->key() );
 		self::assertSame( 'schema_3', ( new \CreativeBranding\SkateboardBuilder\Install\Migrations\PartsLooksMigration() )->key() );
 		self::assertSame( 'schema_4', ( new \CreativeBranding\SkateboardBuilder\Install\Migrations\SpecSourcesMigration() )->key() );
@@ -74,7 +74,6 @@ final class MigrationRegistryTest extends TestCase {
 			11 => '10',
 			12 => '11',
 			13 => '12',
-			14 => '13',
 		);
 		self::assertArrayHasKey( count( MigrationRegistry::CLASSES ), $versionAfter, 'a migration was added: raise MigrationRegistry::VERSION and add the pair here' );
 		self::assertSame( $versionAfter[ count( MigrationRegistry::CLASSES ) ], MigrationRegistry::VERSION );

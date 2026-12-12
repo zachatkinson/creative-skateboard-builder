@@ -25,6 +25,7 @@ use CreativeBranding\SkateboardBuilder\Port\ImportExpiry;
 use CreativeBranding\SkateboardBuilder\Port\MigrationStore;
 use CreativeBranding\SkateboardBuilder\Repository\MigrationRepository;
 use CreativeBranding\SkateboardBuilder\Scope;
+use CreativeBranding\SkateboardBuilder\Support\GraphicNameKey;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\Requirements;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
@@ -69,13 +70,40 @@ final class ActivationTest extends IntegrationTestCase {
 		self::assertArrayHasKey( Options::DB_VERSION, wp_load_alloptions( true ), 'the version is autoloaded: read on every request' );
 		$states = get_option( Options::MIGRATIONS );
 		self::assertIsArray( $states );
-		self::assertSame( array( 'schema_1', 'noop_1', 'spec_tables_1', 'schema_2', 'reserved_slot_keys_1', 'spec_tables_2', 'layer_renditions_1', 'schema_3', 'layer_renditions_2', 'schema_4', 'upkeep_1', 'schema_5', 'kit_switches_1', 'graphic_name_key_1' ), array_keys( $states ), 'in order' );
+		self::assertSame( array( 'schema_1', 'noop_1', 'spec_tables_1', 'schema_2', 'reserved_slot_keys_1', 'spec_tables_2', 'layer_renditions_1', 'schema_3', 'layer_renditions_2', 'schema_4', 'upkeep_1', 'schema_5', 'kit_switches_1' ), array_keys( $states ), 'in order' );
 		foreach ( $states as $key => $state ) {
 			self::assertSame( 'done', $state['status'], $key );
 			self::assertSame( 1, $state['attempts'], $key );
 		}
 		self::assertArrayNotHasKey( Options::MIGRATIONS, wp_load_alloptions( true ), 'the states are not autoloaded' );
 		self::assertNull( $this->service( MigrationRepository::class )->lockValue(), 'the lock is released' );
+	}
+
+	// D-2807: a bare install keeps no graphics' name key. The key is made on first need, as a graphic's file is stored
+	// (D-2704), so activation, which stores none, leaves the option out and the install's options stay as they were.
+	public function test_activation_makes_no_graphics_name_key(): void {
+		global $wpdb;
+		$was = get_option( GraphicNameKey::OPTION );
+		$this->withRealTables(
+			function () use ( $wpdb ): void {
+				foreach ( Tables::all() as $table ) {
+					$wpdb->query( 'DROP TABLE IF EXISTS ' . Tables::name( $table ) ); // phpcs:ignore
+				}
+				delete_option( Options::DB_VERSION );
+				delete_option( Options::MIGRATIONS );
+				delete_option( GraphicNameKey::OPTION );
+
+				Activator::activate();
+			}
+		);
+		try {
+			self::assertSame( MigrationRegistry::VERSION, get_option( Options::DB_VERSION ), 'the install ran' );
+			self::assertFalse( get_option( GraphicNameKey::OPTION ), 'no key until a graphic needs one' );
+		} finally {
+			if ( is_string( $was ) ) {
+				update_option( GraphicNameKey::OPTION, $was, true );
+			}
+		}
 	}
 
 	public function test_dbdelta_a_second_time_changes_nothing(): void {

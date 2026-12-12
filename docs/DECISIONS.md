@@ -1739,6 +1739,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2800 · Each worker of a browser run has its own saved builds customer · 2026-12-09](#d-2800--each-worker-of-a-browser-run-has-its-own-saved-builds-customer--2026-12-09)
 - [D-2805 · The graphics' name key's Site Health test is added through DirectTests, and only while the shop offers or keeps a graphic · 2026-12-09](#d-2805--the-graphics-name-keys-site-health-test-is-added-through-directtests-and-only-while-the-shop-offers-or-keeps-a-graphic--2026-12-09)
 - [D-2806 · The purge reads a graphic's orders through HoldingOrders, and its own copy goes · 2026-12-09](#d-2806--the-purge-reads-a-graphics-orders-through-holdingorders-and-its-own-copy-goes--2026-12-09)
+- [D-2807 · A bare install makes no graphics' name key, and the migration that made it goes (amends D-2700 and D-2704) · 2026-12-10](#d-2807--a-bare-install-makes-no-graphics-name-key-and-the-migration-that-made-it-goes-amends-d-2700-and-d-2704--2026-12-10)
 - [D-2811 · The bar's wrap and its total's height hold from the first paint, before the theme's font draws any words · 2026-12-10](#d-2811--the-bars-wrap-and-its-totals-height-hold-from-the-first-paint-before-the-themes-font-draws-any-words--2026-12-10)
 - [D-2812 · The deck's link to its upload has a line of its own, and the room a pick keeps counts swaps alone · 2026-12-10](#d-2812--the-decks-link-to-its-upload-has-a-line-of-its-own-and-the-room-a-pick-keeps-counts-swaps-alone--2026-12-10)
 
@@ -24217,6 +24218,25 @@ All of it is the same on both paths. Only one thing in the page's history differ
 **Decision.** `GraphicPurge` calls `HoldingOrders::of()` in `kept()` and `held()`, and its private `orders()` is deleted, so there is one home (the landing's note 2). Nothing a purge keeps or deletes changes, and no order 0 is asked for, as before.
 
 **Tests.** `GraphicPurgeTest::test_a_graphic_of_1_9_0_is_held_by_its_one_order_and_one_with_none_asks_for_none`: a 1.9.0 graphic held by its one order, not completed, is kept; one with none goes on the unordered clock; only order 9 is asked for. It passes before and after the switch, as a refactor's test does. Break: HoldingOrders without 1.9.0's one order, red at :80, "Failed asserting that 2 is identical to 1." The rest of `GraphicPurgeTest` and `HoldingOrdersTest` stay green.
+
+**Status:** Accepted.
+
+### D-2807 · A bare install makes no graphics' name key, and the migration that made it goes (amends D-2700 and D-2704) · 2026-12-10
+
+**Context.** CI's zip lifecycle (`tools/zip-lifecycle.sh`, run 48477092194, newest and oldest legs) failed right after the install: `13|3|5|2|0` where it allows 3 or 4 of the plugin's options. The fifth was `cbuild_graphic_name_key`. D-2700 had the migration `graphic_name_key_1` make the key on the update and on activation, and D-2704 then made it on first need, in `GraphicFolder::path()` for any new file, while the migration kept making it too. So a bare install, with no graphic, kept a secret nothing used. The must-use network file was suspected, but it only reads the option when it runs and writes no key (`GraphicNamesTest`'s network test reads its `get_option()`).
+
+**Decision.**
+
+- The key is made on first need alone: the first file stored makes it (`GraphicFolder::path()`, and `PostGraphics`' stem for the record), as D-2704 says. Reads and deletes still use `current()` and never write.
+- `GraphicNameKeyMigration` is removed and `MigrationRegistry::VERSION` goes back to 12. Neither has been released, so no site holds 13 but the lanes' and CI's own. Infection's exclude for it goes (D-2725).
+- A site without a key reads as it should: Site Health's key test is good while the folder has no mark (`keyHolds()`), the network file deletes by token until a key exists and by both names after, and reads fall back to the token.
+- The uninstall still deletes the key where one was made (`Options::names()`).
+
+**Tests.**
+
+- `ActivationTest::test_activation_makes_no_graphics_name_key`, red at HEAD at :101: "Failed asserting that '29c35260…' is false." (no key until a graphic needs one).
+- `GraphicNamesTest::test_the_key_is_made_by_the_first_file_stored_and_kept`, in place of the migration's test: the first upload makes the key, it is autoloaded, the next keeps it, and uninstall's list holds it. Break: `path()` and the record's stem reading the key without making it, red at :87, "Failed asserting that null is of type \"string\"."
+- The zip lifecycle on lane 2: red at HEAD, `after the install: 13|3|5|2|0`; green after, `12|3|4|2|0`, with the uninstall and the second install matching.
 
 **Status:** Accepted.
 
