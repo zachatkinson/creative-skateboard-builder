@@ -189,8 +189,8 @@ function choose(
 
 /**
  * A field's Choose button (spec: Admin, Milestone 7; D-252). Without this script the field takes an attachment's ID
- * and the button stays hidden; with WordPress's media modal on the page, the button shows and opens it, offering PNG
- * and WebP alone, and the image chosen fills the field and the preview. A variation's fields arrive after the page,
+ * and the button stays hidden; with WordPress's media modal on the page, the button shows and opens it, offering the
+ * types its `data-cbuild-types` names, the server's own list, and the image chosen fills the field and the preview. A variation's fields arrive after the page,
  * so the buttons are shown as they arrive and a click is heard on the document. The server checks what is sent.
  *
  * @param doc   The product screen.

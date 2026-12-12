@@ -37,7 +37,7 @@ final class GraphicEmailWordsTest extends TestCase {
 		self::assertSame(
 			array(
 				'Graphic refused',
-				'Sent to the shopper when staff refuse their own graphic, with the reason, once the deck is refunded.',
+				'Sent to the shopper when staff refuse their own graphic, with the reason and whether the deck is refunded.',
 				'The shop can\'t print your graphic on order #{order_number}',
 				'Your graphic can\'t be printed',
 			),

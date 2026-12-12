@@ -46,7 +46,7 @@ final class GraphicEmailWords {
 	public static function description( string $id ): string {
 		return match ( $id ) {
 			'cbuild_graphic_approved' => __( 'Sent to the shopper when staff approve their own graphic for print, with the days printing adds.', 'creative-skateboard-builder' ),
-			'cbuild_graphic_refused'  => __( 'Sent to the shopper when staff refuse their own graphic, with the reason, once the deck is refunded.', 'creative-skateboard-builder' ),
+			'cbuild_graphic_refused'  => __( 'Sent to the shopper when staff refuse their own graphic, with the reason and whether the deck is refunded.', 'creative-skateboard-builder' ),
 			default                   => __( 'Sent to the shop once, when an order with a shopper\'s own graphic is placed, so staff approve or refuse it.', 'creative-skateboard-builder' ),
 		};
 	}

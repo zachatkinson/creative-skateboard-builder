@@ -92,7 +92,7 @@ final class InBuilderFields {
 		// A variation's note is short enough to be the kit's help too; a product's is the page's, with a shorter help.
 		$note = $variation
 			? /* translators: A field's help, 140 characters at most. */ __( 'A whole number, higher being better. Left empty, the variation takes its product\'s rank.', 'creative-skateboard-builder' )
-			: __( 'A whole number, higher being better. When the builder offers a better part, it offers the next rank up, and where no part in the slot has a rank, the next price up. Leave it empty for none.', 'creative-skateboard-builder' );
+			: /* translators: A product's note under its Rank field, drawn whole on the product's page: it is not a field's help, and has no limit of 140 characters. */ __( 'A whole number, higher being better. When the builder offers a better part, it offers the next rank up, and where no part in the slot has a rank, the next price up. Leave it empty for none.', 'creative-skateboard-builder' );
 		return array(
 			'id'    => $inputs->id( PanelFields::RANK ),
 			'name'  => $inputs->name( PanelFields::RANK ),
