@@ -1793,6 +1793,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2904 · The delivery filters are given graphic_lead_days, and the deck's cart line says the days · 2026-12-12](#d-2904--the-delivery-filters-are-given-graphic_lead_days-and-the-decks-cart-line-says-the-days--2026-12-12)
 - [D-2940 · The readme's changelog keeps the releases from 1.0.0, and a unit test holds its length · 2026-12-12](#d-2940--the-readmes-changelog-keeps-the-releases-from-100-and-a-unit-test-holds-its-length--2026-12-12)
 - [D-2941 · colinodell/json5 goes to 3.1.1 for the advisory published on 12 Dec · 2026-12-12](#d-2941--colinodelljson5-goes-to-311-for-the-advisory-published-on-12-dec--2026-12-12)
+- [D-2970 · The Build tab reads every product its Slots and Presets cards name in one go · 2026-12-12](#d-2970--the-build-tab-reads-every-product-its-slots-and-presets-cards-name-in-one-go--2026-12-12)
+- [D-2971 · The close up's key and the shelf's sorts are each written once · 2026-12-12](#d-2971--the-close-ups-key-and-the-shelfs-sorts-are-each-written-once--2026-12-12)
+- [D-2972 · The reasons' field length is worked out from the two limits, and the print limits' words have their cases · 2026-12-12](#d-2972--the-reasons-field-length-is-worked-out-from-the-two-limits-and-the-print-limits-words-have-their-cases--2026-12-12)
 
 ## The decisions
 
@@ -25178,5 +25181,44 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 **Decision.** `composer update colinodell/json5`: 3.0.0 to 3.1.1 in `composer.lock`, nothing else moved. No dependency is added, and Dependabot's rule (after the tag) is for its own pull requests; an advisory that fails the audit is fixed where it fails.
 
 **Tests.** Red: CI's "Found 1 security vulnerability advisory affecting 1 package". Green: `composer audit:deps`, "No security vulnerability advisories found." twice and "found 0 vulnerabilities".
+
+**Status:** Accepted.
+
+### D-2970 · The Build tab reads every product its Slots and Presets cards name in one go · 2026-12-12
+
+**Context.** The release audit's ALL-A-2. `Admin\BuildTab\Cards::products()` reads a list of products together when it holds more than one (the M9 audit's minor 11). A preset's pick and a slot's default are each a list of one, so `Presets.php:202` and `Slots.php:279` read each alone: a kit with six presets of four parts drew its tab in 88 queries where one preset took 28.
+
+**Decision.** `Admin\BuildTab\NamedProducts::ids()` lists every product the two documents name, each once: each slot's own products and its default, and each preset's picks, whole numbers above 0 as `Cards::products()` names them. `BuildTab::sections()` hands the list to `_prime_post_caches()` before a card draws. A class of its own, `Cards` being 1.9.0's (D-1351), and it holds no WordPress call, so it is mutated. `Cards::products()` is unchanged: `Refusals` and `Save` still name one product through it.
+
+**Tests.**
+
+- `BuildTabTest::test_the_presets_picks_and_the_slots_defaults_are_read_together_however_many_there_are`: the panel of a kit with six presets of four parts asks as many queries as one preset's. Red before: "six presets of four parts ask what one asks. Failed asserting that 88 is identical to 28."
+- `NamedProductsTest`, in the unit suite: the list, each ID once, and what is typed or not a number left out.
+- Break: the read taken out of `BuildTab::sections()`, the red line again.
+- Not covered: a kit shown as typed after a refusal names nothing, as before, and the test does not count it.
+
+**Status:** Accepted.
+
+### D-2971 · The close up's key and the shelf's sorts are each written once · 2026-12-12
+
+**Context.** The release audit's ALL-B-1 and ALL-B-2. `Domain\Kit\ShopSwitches::CLOSE_UP` wrote `view_graphic` again beside `ViewControls::VIEWS['graphic']`, in the same namespace. `Domain\Look\Shelf::order()` matched `'price-asc'`, `'price-desc'` and `'newest'`, and `ShelfAsk` and `Service\ShelfQuery` defaulted to `'recommended'`, where `ShelfSort`'s cases hold the four: a case renamed or added would have fallen to the shelf's default order with nothing said.
+
+**Decision.** `ShopSwitches::CLOSE_UP = ViewControls::VIEWS['graphic']`. The shelf's match reads `ShelfSort::PriceUp->value`, `::PriceDown->value` and `::Newest->value`, and the two defaults are `ShelfSort::Recommended->value`. No value changes, so nothing stored or sent does.
+
+**Tests.** `ShelfTest::test_every_sort_the_enum_names_has_an_order_of_its_own_and_the_default_ask_is_the_recommended_one`: each of `ShelfSort::cases()` orders one fixture its own way, so a case the shelf does not match repeats the default's order and fails. It passes on the code as it was, since the literals were right: a refactor, with the test for the next case. Break: the `Newest` arm removed, "a case the shelf does not know would fall to the default and repeat its order. Failed asserting that two arrays are identical." `ShopSwitchesTest` and `ThreeCardTest` hold `view_graphic` unchanged.
+
+**Status:** Accepted.
+
+### D-2972 · The reasons' field length is worked out from the two limits, and the print limits' words have their cases · 2026-12-12
+
+**Context.** The release audit's ALL-A-7 and ALL-R-2. `Admin\Settings\PrintTermFields::REASONS_LENGTH` was 2009, ten lines of 200 characters and nine breaks worked out by hand beside `PrintSettings::REASONS_MOST` and `::REASON_LONGEST`; `schema/settings.json` wrote the same 2009 as `graphic_refusals`' `maxLength`, and `PrintTermFieldsTest` pinned the literal. The field's note and refusal said "10 lines of 200" and "0 to 0.5" with no case in `CountsInWordsTest`, which D-2024 asks of every limit written in words.
+
+**Decision.**
+
+- **The length.** `REASONS_LENGTH = PrintSettings::REASONS_MOST * PrintSettings::REASON_LONGEST + PrintSettings::REASONS_MOST - 1`, a constant expression, so the field moves with either limit.
+- **The schema.** JSON holds no expression, so `maxLength` stays a number and `PrintTermFieldsTest` holds it to the same sum.
+- **The words.** Six cases in `CountsInWordsTest::printing()`: the reasons' note and refusal against both limits, and the bleed's note and refusal against `PrintSettings::BLEED_MOST`, which is in thousandths of an inch, so "0.5" is 500. The words stay plain numbers (D-2024, D-2293).
+
+**Tests.** `PrintTermFieldsTest` no longer pins 2009: it asserts the sum, for the field and for the schema. That is the one test edited, since the literal it pinned is what the finding removes. Break, `REASONS_MOST` set to 11: `CountsInWordsTest`'s "says 10, and the code holds 11" twice, and "and the schema takes as many (ALL-R-2). Failed asserting that 2009 is identical to 2210." Not covered: "with up to three decimals", which no constant holds; the bleed's pattern does.
 
 **Status:** Accepted.

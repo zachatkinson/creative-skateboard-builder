@@ -31,9 +31,11 @@ final class PrintTermFields {
 	public const string CARD = 'printing';
 
 	/**
-	 * The longest the reasons may be typed: ten lines of 200 characters and their breaks.
+	 * The longest the reasons may be typed: the most lines, each the longest a reason may be, and the breaks between
+	 * them. Worked out from the two limits the domain holds, as `schema/settings.json`'s `maxLength` is held to them
+	 * (the 1.10.0 audit's ALL-A-7 and ALL-R-2, D-2972).
 	 */
-	private const int REASONS_LENGTH = 2009;
+	private const int REASONS_LENGTH = PrintSettings::REASONS_MOST * PrintSettings::REASON_LONGEST + PrintSettings::REASONS_MOST - 1;
 
 	/**
 	 * Each setting's description, by its key, in `PrintSettings::keys()`' order.
