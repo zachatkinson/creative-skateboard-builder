@@ -3,6 +3,7 @@ import path from 'node:path';
 import {
 	test,
 	expect,
+	answered,
 	builderReady,
 	Page,
 	type Locator,
@@ -592,6 +593,16 @@ test.describe( 'A build in a classic cart and checkout', () => {
 		await page.goto( '/cart-test-classic-cart/' );
 		await add( page );
 		await page.goto( '/cart-test-classic-cart/' );
+		// The build in the cart, by the identifier Edit build's link asks to replace (ALL-M-1, D-3004).
+		const held = async () =>
+			new URL(
+				( await page
+					.locator( 'tr.cbuild-kit' )
+					.getByRole( 'link', { name: 'Edit build' } )
+					.getAttribute( 'href' ) ) ?? ''
+			).searchParams.get( 'cbuild[_replace]' );
+		const before = await held();
+		expect( before ).toMatch( /^[a-f0-9-]{36}$/ );
 		await page
 			.locator( 'tr.cbuild-kit' )
 			.getByRole( 'link', { name: 'Edit build' } )
@@ -613,11 +624,13 @@ test.describe( 'A build in a classic cart and checkout', () => {
 			'Saving replaces the build in your cart.'
 		);
 		// The review's own, or the phone bar's where the review's is hidden (P11).
-		await page
-			.locator( '.cbuild' )
-			.getByRole( 'button', { name: 'Save changes' } )
-			.click();
+		const save = () =>
+			page
+				.locator( '.cbuild' )
+				.getByRole( 'button', { name: 'Save changes' } )
+				.click();
 		if ( javaScriptEnabled ) {
+			await save();
 			await expect(
 				page.locator( '.cbuild-review__added' )
 			).toBeFocused();
@@ -625,12 +638,21 @@ test.describe( 'A build in a classic cart and checkout', () => {
 				page.locator( '.cbuild-review__added' )
 			).toContainText( 'Your cart has the changed build.' );
 		} else {
-			await page.waitForLoadState( 'load' );
+			// The plain post's own answer: `waitForLoadState( 'load' )` was already true of the review, so the cart
+			// was opened with the post still on its way, or cancelled by it.
+			await answered( page, save );
 		}
 		await page.goto( '/cart-test-classic-cart/' );
 		await expect( page.locator( 'tr.cbuild-kit' ) ).toHaveCount( 1 );
 		await expect(
 			page.locator( 'tr.woocommerce-cart-form__cart-item' )
 		).toHaveCount( 7 );
+		// One build of seven lines was true of the cart before the press too. The build there now is another: the one
+		// the save added, with the one it replaced gone (D-157).
+		const after = await held();
+		expect( after ).toMatch( /^[a-f0-9-]{36}$/ );
+		expect( after, 'the build in the cart is the one saved' ).not.toBe(
+			before
+		);
 	} );
 } );

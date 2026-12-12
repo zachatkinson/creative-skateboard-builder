@@ -1808,6 +1808,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2942 · Gate 17 holds the direct-access guard to a file's first 50 lines, and gate 39 refuses a catch with no variable below the floor · 2026-12-12](#d-2942--gate-17-holds-the-direct-access-guard-to-a-files-first-50-lines-and-gate-39-refuses-a-catch-with-no-variable-below-the-floor--2026-12-12)
 - [D-3000 · The Build tab's kit and the admin kit's fixture are written again before each of their tests · 2026-12-12](#d-3000--the-build-tabs-kit-and-the-admin-kits-fixture-are-written-again-before-each-of-their-tests--2026-12-12)
 - [D-3001 · An admin test's save waits for the page that answers it · 2026-12-12](#d-3001--an-admin-tests-save-waits-for-the-page-that-answers-it--2026-12-12)
+- [D-3004 · The cart test reads that the build in the cart is the one Edit build saved · 2026-12-12](#d-3004--the-cart-test-reads-that-the-build-in-the-cart-is-the-one-edit-build-saved--2026-12-12)
 
 ## The decisions
 
@@ -25355,5 +25356,15 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 **Decision.** Each helper sends its form inside `answered()` (`support/test.ts`), which waits for the request and the next `load`. `name-key-health.spec.ts` then looks for the key's check among the passed tests, `#health-check-issues-good`, before it reads that the critical list no longer names it.
 
 **Tests.** As D-3000's run. The red line is the one above; no break of the plugin shows it, since each read after a save also waits.
+
+**Status:** Accepted.
+
+### D-3004 · The cart test reads that the build in the cart is the one Edit build saved · 2026-12-12
+
+**Context.** The 1.10.0 audit's ALL-M-1, a should-fix. `cart.spec.ts`'s "Edit build reopens the builder at the review, and its add takes the build's place" read, after Save changes, that the cart held one build of seven lines, which was true before the press. With no script it waited for `load`, already true of the review, so the cart was opened with the post on its way. The test passed with the replacement refused: run on lane 3 with `BuildAttach::attach()` made to refuse a build that replaces one, the old test passed in no-js.
+
+**Decision.** The test reads the build's identifier from Edit build's link (`cbuild[_replace]`) before and after, and the one after is another. With no script the save is sent inside `answered()`, so the cart is read after the post's answer.
+
+**Tests.** Red, the old test with that break: 1 passed. Break, the new test with it: "the build in the cart is the one saved … Expected: not "698be253-…"" (`cart.spec.ts:654`).
 
 **Status:** Accepted.
