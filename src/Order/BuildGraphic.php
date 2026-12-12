@@ -11,11 +11,14 @@ namespace CreativeBranding\SkateboardBuilder\Order;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
 use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Service\OrderedBuild;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Order;
+use WC_Order_Item_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -50,5 +53,40 @@ final class BuildGraphic {
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * The review of the graphic an order's line carries, or null where it carries none it can read: a deck's line alone
+	 * does (D-2205), as `Adapter\WooGraphicReviews` reads it.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param mixed $item The order's line.
+	 */
+	public static function review( mixed $item ): ?Review {
+		if ( ! $item instanceof WC_Order_Item_Product || null === GraphicLine::read( $item->get_meta( GraphicLineKeys::LINE, true ) ) ) {
+			return null;
+		}
+		return Review::read( $item->get_meta( GraphicLineKeys::REVIEW, true ) );
+	}
+
+	/**
+	 * The builds of an order whose deck is to be printed with a graphic, by their IDs: each whose graphic is waiting or
+	 * approved. A refused one's deck is refunded, and nothing of it prints (D-2206).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param WC_Order $order The order.
+	 * @return list<string>
+	 */
+	public static function printing( WC_Order $order ): array {
+		$builds = array();
+		foreach ( $order->get_items() as $item ) {
+			$review = self::review( $item );
+			if ( null !== $review && ReviewState::Refused !== $review->state ) {
+				$builds[] = Cast::str( $item->get_meta( Options::ORDER_BUILD ) );
+			}
+		}
+		return $builds;
 	}
 }

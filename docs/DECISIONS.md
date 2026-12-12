@@ -671,6 +671,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2334 · The Store API refuses an add and a change of a build's quantity alike: every sentence, the refusal's code, 404 for a kit not found · 2026-12-08](#d-2334--the-store-api-refuses-an-add-and-a-change-of-a-builds-quantity-alike-every-sentence-the-refusals-code-404-for-a-kit-not-found--2026-12-08)
 - [D-2815 · A build with the shopper's own graphic is shown by the graphic after the review, from GraphicShown, never by the stock deck · 2026-12-10](#d-2815--a-build-with-the-shoppers-own-graphic-is-shown-by-the-graphic-after-the-review-from-graphicshown-never-by-the-stock-deck--2026-12-10)
 - [D-2816 · An order's email carries the shopper's graphic as an inline part, since a mail app can open no private address · 2026-12-10](#d-2816--an-orders-email-carries-the-shoppers-graphic-as-an-inline-part-since-a-mail-app-can-open-no-private-address--2026-12-10)
+- [D-2817 · The order's deck line says the graphic, where its review stands, the returns notice and the days it adds, and the emails' notes say the days · 2026-12-11](#d-2817--the-orders-deck-line-says-the-graphic-where-its-review-stands-the-returns-notice-and-the-days-it-adds-and-the-emails-notes-say-the-days--2026-12-11)
 
 ### Saved builds and privacy
 
@@ -24127,3 +24128,19 @@ The graphic is the shopper's art whole, not cut to the deck: the proof in the Yo
 **Test.** `GraphicBuildShownTest::test_the_emails_carry_the_graphic_inline`, red before the fix at :142 ("Failed asserting that 0 is identical to 1."), and `::test_an_email_after_one_with_a_graphic_carries_none_of_it`.
 
 **Status:** Accepted. Owner's call, flagged to Zach.
+
+### D-2817 · The order's deck line says the graphic, where its review stands, the returns notice and the days it adds, and the emails' notes say the days · 2026-12-11
+
+**Context.** The 1.10.0 walkthrough's D-2. The spec has the deck's line carry the graphic in the cart and on the order (D-2205), with the returns notice read before the order is placed (D-2202). The cart's line said it, but the order's keys are private, so the order received page, My account's view-order and the emails read only "Deck: Builder test deck 8.0 × 1", and the emails' "Assembly time: Two business days" promised the build sooner than a deck that waits 21 days for its print can ship.
+
+**Decision.**
+
+- **The deck's line.** `Order\GraphicLineSaid::meta()`, on `woocommerce_order_item_get_formatted_meta_data` (includes/class-wc-order-item.php:377, WooCommerce 11.3.1) at priority 20, adds one entry to a deck's line that carries a graphic, "Your own graphic", the cart line's label, wherever the shopper reads the order's lines: the order received page, view-order and every email, HTML and plain text. Its words are `Words\ProofWords::ordered()`: while the review waits, the cart line's own "Printed once the shop approves it." with the returns notice; once approved, "The shop approved it, and it goes to print." with the returns notice; each followed by the days it adds, in the proof's words (`ProofWords::lead()`). A refused one says "The shop can't print it, and has refunded the deck.", or that nothing was taken where the order wasn't paid (D-2692), and neither the notice nor the days, since no deck is printed.
+- **The order screen** is given none of it. It asks for every key, the plugin's underscored ones too (D-181), which is how it is told apart; an entry there would be a row staff could edit with no meta behind it. Staff read the graphic in the Your own graphic box and the Build box.
+- **The emails' notes.** `Order\NotesWithGraphic::of()`, a class of its own since `EmailNotes` shipped before it (D-1351), puts the same sentence, "Your own graphic adds 21 days, for the shop to check it and print the deck.", after the assembly time of each build whose deck is to be printed with one (`BuildGraphic::printing()`: waiting or approved), first where the build has no assembly time, as a deck sold alone has none. The shop's emails say it too: it is the promise the workshop keeps. The assembly time is the owner's own words, so the two can't be added into one figure; they are said one after the other, as the review says them.
+- **The days are the shop's setting when the order is read,** not kept on the line, as the Graphic approved email reads them (D-2510). A shop that changes the setting changes what an open order says. Keeping them on the line would change `GraphicLine`'s stored shape; left as a known limit.
+- `CustomerOrderHooks` hears both for `GraphicLineSaid`, which it is given through `withGraphics()` (D-208), so no hookable more is built at boot.
+
+**Tests.** `ProofWordsTest::test_the_orders_deck_line_says_where_the_graphic_stands_the_returns_notice_and_the_days`, red: "Call to undefined method …ProofWords::ordered()". `EmailNotesTest::test_a_builds_own_graphic_says_the_days_it_adds_after_the_assembly_time`, red: "Class \"…Order\NotesWithGraphic\" not found". `GraphicBuildShownTest`'s three: the order's page, the HTML and the plain-text email and the order screen's list; the line once approved and once refused; the emails' notes, and none for a refused graphic. Red with `GraphicLineSaid` not given to the hooks, which is also the break: :184, :201 ("Failed asserting that '' contains \"Your own graphic: The shop approved it, and it goes to print. …\"") and :213, "Tests: 8, Assertions: 91, Failures: 3."
+
+**Status:** Accepted.

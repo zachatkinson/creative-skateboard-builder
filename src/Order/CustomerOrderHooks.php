@@ -72,6 +72,14 @@ final class CustomerOrderHooks implements Hookable {
 	private ?Closure $mail = null;
 
 	/**
+	 * What the shopper is told of their own graphic on an order, from 1.10.0's container alone; null in a copy an
+	 * earlier release built.
+	 *
+	 * @var (Closure(): GraphicLineSaid)|null
+	 */
+	private ?Closure $said = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 0.8.0
@@ -83,17 +91,20 @@ final class CustomerOrderHooks implements Hookable {
 
 	/**
 	 * A copy that shows a build with the shopper's own graphic by the graphic, never the stock deck: on the order's own
-	 * page from its address, and in an email inside it (#288, D-2815, D-2816).
+	 * page from its address, and in an email inside it (#288, D-2815, D-2816); and whose deck's line says the graphic,
+	 * its returns notice and the days it adds, which an email's notes say too (D-2817).
 	 *
 	 * @since 1.10.0
 	 *
-	 * @param Closure(): GraphicReviews $reviews The orders' graphics.
-	 * @param Closure(): GraphicMail    $mail    What carries a graphic inside an email.
+	 * @param Closure(): GraphicReviews  $reviews The orders' graphics.
+	 * @param Closure(): GraphicMail     $mail    What carries a graphic inside an email.
+	 * @param Closure(): GraphicLineSaid $said    What the shopper is told of the graphic on the order.
 	 */
-	public function withGraphics( Closure $reviews, Closure $mail ): self {
+	public function withGraphics( Closure $reviews, Closure $mail, Closure $said ): self {
 		$copy          = clone $this;
 		$copy->reviews = $reviews;
 		$copy->mail    = $mail;
+		$copy->said    = $said;
 		return $copy;
 	}
 
@@ -116,6 +127,22 @@ final class CustomerOrderHooks implements Hookable {
 		add_action( 'wp_enqueue_scripts', array( $this, 'pageStyles' ), 20 );
 		// wp-includes/pluggable.php, wp_mail(): the mail's body is set before PHPMailer is handed over (D-2816).
 		add_action( 'phpmailer_init', array( $this, 'mailed' ), 10, 1 );
+		// includes/class-wc-order-item.php:377, after OrderHooks' at 10: the deck's line says its graphic (D-2817).
+		add_filter( 'woocommerce_order_item_get_formatted_meta_data', array( $this, 'meta' ), 20, 2 );
+	}
+
+	/**
+	 * A deck's line that carries the shopper's own graphic says so wherever the shopper reads the order's lines: the
+	 * graphic, where its review stands, the returns notice and the days it adds (the 1.10.0 walkthrough's D-2, D-2817).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param mixed $listed The line's meta, as WooCommerce formatted it.
+	 * @param mixed $item   The order's line.
+	 * @return mixed
+	 */
+	public function meta( mixed $listed, mixed $item = null ): mixed {
+		return null === $this->said ? $listed : ( $this->said )()->meta( $listed, $item );
 	}
 
 	/**
@@ -184,16 +211,18 @@ final class CustomerOrderHooks implements Hookable {
 	/**
 	 * After the order table: each assembled build's lead time and returns notice, as the shopper read them, each
 	 * said once. The shop's own emails keep the lead time, the promise its workshop keeps, and leave out the returns
-	 * notice, which is said to the shopper (the options audit's E2, D-596).
+	 * notice, which is said to the shopper (the options audit's E2, D-596). A build whose deck is printed with the
+	 * shopper's own graphic says the days that adds after its assembly time (D-2817).
 	 *
 	 * @since 0.8.0
+	 * @since 1.10.0 The days a build's own graphic adds.
 	 *
 	 * @param mixed $order The order.
 	 * @param mixed $admin Whether the email goes to the shop.
 	 * @param mixed $plain Whether the email is plain text.
 	 */
 	public function notes( mixed $order, mixed $admin = false, mixed $plain = false ): void {
-		EmailNotes::after( $order, $admin, $plain );
+		EmailNotes::after( $order, $admin, $plain, null === $this->said ? array() : ( $this->said )()->leads( $order ) );
 	}
 
 	/**

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Words;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\OrderRefusal;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -53,6 +54,32 @@ final class ProofWords {
 			__( 'Printed once the shop approves it. %s', 'creative-skateboard-builder' ),
 			self::returns()
 		);
+	}
+
+	/**
+	 * What the deck's order line says of the graphic on it, on the order's own page and in its emails (D-2817): where
+	 * its review stands, the returns notice and the days it adds. A refused one says only that it isn't printed, and what
+	 * became of the deck's price.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param ReviewState $state    Where staff's review stands.
+	 * @param bool        $refunded Whether a refusal refunded the deck: not on an order not paid (D-2692).
+	 * @param int         $days     The days a one-off deck adds.
+	 */
+	public static function ordered( ReviewState $state, bool $refunded, int $days ): string {
+		if ( ReviewState::Refused === $state ) {
+			return $refunded
+				? __( 'The shop can\'t print it, and has refunded the deck.', 'creative-skateboard-builder' )
+				: __( 'The shop can\'t print it. Nothing was taken for the deck, so there is nothing to refund.', 'creative-skateboard-builder' );
+		}
+		if ( ReviewState::Approved === $state ) {
+			/* translators: %s: the returns notice, "A one-off deck can't be returned unless it arrives faulty." */
+			$said = sprintf( __( 'The shop approved it, and it goes to print. %s', 'creative-skateboard-builder' ), self::returns() );
+		} else {
+			$said = self::line();
+		}
+		return trim( $said . ' ' . self::lead( $days ) );
 	}
 
 	/**

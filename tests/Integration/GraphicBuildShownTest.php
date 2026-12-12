@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Frame;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Order\BuildBox;
 use CreativeBranding\SkateboardBuilder\Order\CustomerOrderHooks;
 use CreativeBranding\SkateboardBuilder\Order\GraphicOrderHooks;
@@ -21,10 +22,13 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
+use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
+use DateTimeImmutable;
+use DateTimeZone;
 use WC_Email;
 use WC_Order;
 use WC_Order_Item_Product;
@@ -171,6 +175,53 @@ final class GraphicBuildShownTest extends CartTestCase {
 		}
 	}
 
+	public function test_the_orders_deck_line_says_the_graphic_the_days_it_adds_and_the_returns_notice(): void {
+		$order = $this->ordered();
+		ob_start();
+		woocommerce_order_details_table( $order->get_id() );
+		$page = self::words( (string) ob_get_clean() );
+		$said = 'Your own graphic: Printed once the shop approves it. A one-off deck can\'t be returned unless it arrives faulty. Your own graphic adds 21 days, for the shop to check it and print the deck.';
+		self::assertStringContainsString( $said, $page, 'the order received page and My account\'s view-order' );
+		$email = WC()->mailer()->get_emails()['WC_Email_Customer_On_Hold_Order'] ?? null;
+		self::assertInstanceOf( WC_Email::class, $email );
+		$email->object = $order;
+		self::assertStringContainsString( $said, self::words( $email->get_content_html() ), 'the HTML email' );
+		self::assertStringContainsString( $said, self::words( $email->get_content_plain() ), 'the plain-text email' );
+		// The order screen lists a line's own keys alone: the workshop reads the graphic in its boxes (D-2818).
+		$deck = self::line( $order, 'deck' );
+		self::assertSame( array(), array_filter( $deck->get_all_formatted_meta_data( '' ), static fn( object $meta ): bool => 'Your own graphic' === $meta->display_key ) );
+	}
+
+	public function test_the_orders_deck_line_says_where_the_graphic_stands_once_staff_decide(): void {
+		$order = $this->ordered();
+		$deck  = self::line( $order, 'deck' );
+		$at    = new DateTimeImmutable( '2026-12-10 12:00:00', new DateTimeZone( 'UTC' ) );
+		$said  = static fn(): string => self::words( wc_display_item_meta( $deck, array( 'echo' => false ) ) );
+		$deck->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->approve( 1, $at )?->toArray() );
+		self::assertStringContainsString( 'Your own graphic: The shop approved it, and it goes to print. A one-off deck can\'t be returned unless it arrives faulty. Your own graphic adds 21 days, for the shop to check it and print the deck.', $said() );
+		$deck->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->refuse( 'Not ours.', 1, $at )?->toArray() );
+		self::assertStringContainsString( 'Your own graphic: The shop can\'t print it, and has refunded the deck.', $said() );
+		self::assertStringNotContainsString( 'adds 21 days', $said(), 'a deck that isn\'t printed adds no days' );
+	}
+
+	public function test_the_emails_say_the_days_the_graphic_adds_after_the_assembly_time(): void {
+		$order = $this->ordered();
+		$email = WC()->mailer()->get_emails()['WC_Email_Customer_On_Hold_Order'] ?? null;
+		self::assertInstanceOf( WC_Email::class, $email );
+		$email->object = $order;
+		$notes         = 'Assembly time: Two business days Your own graphic adds 21 days, for the shop to check it and print the deck. An assembled board comes back as parts.';
+		self::assertStringContainsString( $notes, self::words( $email->get_content_html() ), 'the HTML email' );
+		self::assertStringContainsString( $notes, self::words( $email->get_content_plain() ), 'the plain-text email' );
+		$deck = self::line( $order, 'deck' );
+		$deck->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->refuse( 'Not ours.', 1, new DateTimeImmutable( '2026-12-10 12:00:00', new DateTimeZone( 'UTC' ) ) )?->toArray() );
+		$deck->save();
+		$fresh = wc_get_order( $order->get_id() );
+		self::assertInstanceOf( WC_Order::class, $fresh );
+		$email->object = $fresh;
+		$after         = self::words( $email->get_content_html() );
+		self::assertStringContainsString( 'Assembly time: Two business days An assembled board comes back as parts.', $after );
+	}
+
 	/**
 	 * The usual build, its graphic placed and confirmed, in the cart.
 	 */
@@ -242,6 +293,15 @@ final class GraphicBuildShownTest extends CartTestCase {
 	 */
 	private static function read( string $html ): string {
 		return rawurldecode( html_entity_decode( $html, ENT_QUOTES ) );
+	}
+
+	/**
+	 * Markup's words alone, each run of space as one.
+	 *
+	 * @param string $html The markup, or plain text.
+	 */
+	private static function words( string $html ): string {
+		return trim( (string) preg_replace( '/\s+/', ' ', html_entity_decode( (string) preg_replace( '/<[^>]+>/', ' ', $html ), ENT_QUOTES ) ) );
 	}
 
 	/**

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Words;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\OrderRefusal;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
 use CreativeBranding\SkateboardBuilder\Words\ProofWords;
 use PHPUnit\Framework\TestCase;
 
@@ -29,6 +30,17 @@ final class ProofWordsTest extends TestCase {
 		self::assertSame( 'Your own graphic adds 1 day, for the shop to check it and print the deck.', ProofWords::lead( 1 ) );
 		self::assertSame( '', ProofWords::lead( 0 ) );
 		self::assertSame( '', ProofWords::lead( -1 ) );
+	}
+
+	// The 1.10.0 walkthrough's D-2 (D-2817): the order's deck line read only "Deck: Builder test deck 8.0 × 1".
+	public function test_the_orders_deck_line_says_where_the_graphic_stands_the_returns_notice_and_the_days(): void {
+		$returns = 'A one-off deck can\'t be returned unless it arrives faulty.';
+		$days    = 'Your own graphic adds 21 days, for the shop to check it and print the deck.';
+		self::assertSame( 'Printed once the shop approves it. ' . $returns . ' ' . $days, ProofWords::ordered( ReviewState::Pending, true, 21 ) );
+		self::assertSame( 'The shop approved it, and it goes to print. ' . $returns . ' ' . $days, ProofWords::ordered( ReviewState::Approved, true, 21 ) );
+		self::assertSame( 'Printed once the shop approves it. ' . $returns, ProofWords::ordered( ReviewState::Pending, true, 0 ), 'no days, and no space after' );
+		self::assertSame( 'The shop can\'t print it, and has refunded the deck.', ProofWords::ordered( ReviewState::Refused, true, 21 ), 'a refused deck isn\'t printed: no days and nothing to return' );
+		self::assertSame( 'The shop can\'t print it. Nothing was taken for the deck, so there is nothing to refund.', ProofWords::ordered( ReviewState::Refused, false, 21 ) );
 	}
 
 	public function test_how_white_prints(): void {
