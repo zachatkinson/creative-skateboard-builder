@@ -1735,6 +1735,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2807 · A bare install makes no graphics' name key, and the migration that made it goes (amends D-2700 and D-2704) · 2026-12-10](#d-2807--a-bare-install-makes-no-graphics-name-key-and-the-migration-that-made-it-goes-amends-d-2700-and-d-2704--2026-12-10)
 - [D-2860 · The Bash hooks read each command from its own name on: wrappers, redirections, a shell's here-document and -c, and a for with no condition (amends D-2776 and D-2785) · 2026-12-11](#d-2860--the-bash-hooks-read-each-command-from-its-own-name-on-wrappers-redirections-a-shells-here-document-and--c-and-a-for-with-no-condition-amends-d-2776-and-d-2785--2026-12-11)
 - [D-2861 · With the canary's override a start wants a pre-release of WordPress, and the override's WooCommerce as written (amends D-548) · 2026-12-11](#d-2861--with-the-canarys-override-a-start-wants-a-pre-release-of-wordpress-and-the-overrides-woocommerce-as-written-amends-d-548--2026-12-11)
+- [D-2862 · The phones' proxy refuses the back office by a path after its file, by index.php's path and by a form's body (amends D-2326) · 2026-12-11](#d-2862--the-phones-proxy-refuses-the-back-office-by-a-path-after-its-file-by-indexphps-path-and-by-a-forms-body-amends-d-2326--2026-12-11)
 
 ## The decisions
 
@@ -24145,5 +24146,22 @@ On origin/m20-graphic-orders at 1e1eaccf the gate finds 194 faults, all from bef
 **Decision.** `tools/wp-env.sh` reads a pre-release as a version, in the site's answer and in a pin's URL (`11.4.0-beta.1`). Where the site's override names WordPress as a branch (`"core": "WordPress/WordPress#…"`), `versions()` holds the site to a pre-release, `-alpha`, `-beta` or `-RC` in its version, whatever its number, and says "not a pre-release, which the override's WordPress/WordPress#master is" for a release: a branch has no number, and a release there means the override was not used. WooCommerce is held to the override's version as written. With no such override nothing changes but the message: a pre-release on a pinned site now fails by its name, not as "no version". `tools/wp-env-canary.sh` takes the WooCommerce version from `CBUILD_CANARY_WC` when set, so the self-test writes the override with the canary's own script and no request. The workflow's own "The site is running WordPress trunk" step stays. Issue #95 is Zach's to close or keep.
 
 **Tests.** `tools/wp-env-retry-selftest.sh`, in `composer gates`, 41 cases, five new, with the stub WP-CLI. Red before: "FAILED: with the canary's override, WordPress trunk and WooCommerce's pre-release pass (ALL-N-1)" (the stub answering `7.3-alpha-61234` and `11.4.0-beta.1`), "FAILED: a release candidate of trunk passes on the integration site", "FAILED: with the canary's override, a release of WordPress fails the start: the site is not on trunk" (the stub answering the pin), "FAILED: with the canary's override, a WooCommerce off the override's fails the start" and "FAILED: off the canary, a pre-release of WordPress fails the start, named". Breaks: any version taken under the override, the not-on-trunk case red; the pre-release suffix left out of `running()`, the first, second and last red. Not run on a site: the next scheduled canary is the proof on trunk itself.
+
+**Status:** Accepted.
+
+### D-2862 · The phones' proxy refuses the back office by a path after its file, by index.php's path and by a form's body (amends D-2326) · 2026-12-11
+
+**Context.** D-2326 said wp-login.php, xmlrpc.php and a REST write outside the shopper's namespaces are refused "however they are spelt". The 1.10.0 audit ran three spellings past it (ALL-N-2, dev-only): `POST /wp-login.php/` and `/xmlrpc.php/`, which Apache runs with the rest as PATH_INFO while the pattern ended at `\.php$`; `POST /index.php/wp-json/wp/v2/users`, which WordPress registers (`wp-includes/rest-api.php:228-229`) and the proxy did not read as REST; and `POST /` with `rest_route=/wp/v2/users` in the body, which WordPress takes from `$_POST` as from the query (`wp-includes/class-wp.php:329-330`) while the proxy piped the body unread.
+
+**Decision.** In `tools/phone-proxy.mjs`:
+
+- wp-admin, wp-login.php and xmlrpc.php each end at a slash or the path's end.
+- A leading `/index.php` is taken off the path before anything is read from it.
+- A POST whose address names no REST route has its body read whole before any of it is forwarded, up to 64 MiB, above which the answer is 413. PHP fills `$_POST` from `application/x-www-form-urlencoded` and `multipart/form-data` alone and reads a space, a dot or an open bracket in a name as `_`, so the proxy reads those two types the same way: a urlencoded `rest_route`, by any of those spellings or encoded, is held to the rule of the query's, and a multipart body that names it at all is refused. Any other body is forwarded as it came.
+- The verifier's other form, refusing every write that is not wc-ajax, a shopper's namespace or the shop's form posts, was not taken: the builder's no-script forms post to whatever page holds the block, the graphic's upload among them (`templates/builder/graphic.php`), so the shop's form posts have no list of paths.
+
+The login through PATH_INFO was not tried on a site. The refusal does not depend on it.
+
+**Tests.** `tools/phone-selftest.sh`, in `composer gates`, whose stand-in site now answers with the body it was sent. Red before: "FAILED: wp-login.php and xmlrpc.php with a path after them are refused (ALL-N-2)", "FAILED: a REST write through index.php's path is refused (ALL-N-2)" and "FAILED: a write whose body names the REST route is refused (ALL-N-2)" (plain, `rest%5Froute`, `rest.route` and multipart). A fourth case holds what must still pass: the Store API through `/index.php/wp-json/`, a body naming `cbuild/v1`, an add-to-cart form whose body reaches the site unchanged, wc-ajax, and a 3 MB multipart upload. Break: the three patterns as they were and the body's route not checked, the same three red; restored green.
 
 **Status:** Accepted.
