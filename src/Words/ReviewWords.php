@@ -129,6 +129,27 @@ final class ReviewWords {
 	}
 
 	/**
+	 * What the workshop is told of a deck that carries the shopper's own graphic, in the Build box and on the assembly
+	 * ticket (the 1.10.0 walkthrough's D-3, D-2818): that it is custom printed, where its review stands, as the Your own
+	 * graphic box says it, and for an approved one whether its print file is made.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param ReviewState $state    Where the review stands.
+	 * @param bool        $refunded Whether a refusal refunded the deck (D-2692).
+	 * @param bool        $printed  Whether the line has a print file.
+	 */
+	public static function workshop( ReviewState $state, bool $refunded, bool $printed ): string {
+		$said = array( __( 'The deck is custom printed with the shopper\'s own graphic.', 'creative-skateboard-builder' ), self::state( $state, $refunded ) );
+		if ( ReviewState::Approved === $state ) {
+			$said[] = $printed
+				? __( 'Its print file is made.', 'creative-skateboard-builder' )
+				: __( 'Its print file isn\'t made yet.', 'creative-skateboard-builder' );
+		}
+		return ListWords::sentencesOf( $said );
+	}
+
+	/**
 	 * Why staff's decision was not taken.
 	 *
 	 * @since 1.10.0

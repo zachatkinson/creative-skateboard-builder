@@ -22,6 +22,7 @@ use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
 use CreativeBranding\SkateboardBuilder\Service\Mismatch;
 use CreativeBranding\SkateboardBuilder\Service\OrderedBuild;
 use CreativeBranding\SkateboardBuilder\Service\OrderReading;
+use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
 use WC_Order;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -43,7 +44,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @phpstan-type Spec array{label: string, value: string}
  * @phpstan-type Row array{slot: string, label: string, name: string, sku: string, quantity: int, specs: list<Spec>, ticket: list<Spec>}
  * @phpstan-type Board array{style: string, layers: list<array{slot: string, style: string, src: string, width: int, height: int, sources: list<array{type: string, srcset: string}>}>}
- * @phpstan-type Graphic array{src: string}
+ * @phpstan-type Graphic array{src: string, said: string}
  * @phpstan-type Shown array{id: string, title: string, boards: int, assembly: bool, assembled: string, rows: list<Row>, problems: list<string>, board: Board|null, graphic: Graphic|null, description: string, steps: list<string>}
  * @phpstan-type View array{order: int, number: string, customer: string, note: string, problems: list<string>, builds: list<Shown>, assembles: bool}
  */
@@ -164,7 +165,11 @@ final class WorkshopView {
 			'problems'    => $problems,
 			// The graphic stands in the board's place: the board draws the stock deck (#288, D-2815).
 			'board'       => $build->read && null === $graphic ? $this->board( $build, $kit?->picture ) : null,
-			'graphic'     => null === $graphic ? null : array( 'src' => GraphicShown::address( $graphic['line']->token ) ),
+			// What the workshop is told of it: custom printed, and where its review stands (D-2818).
+			'graphic'     => null === $graphic ? null : array(
+				'src'  => GraphicShown::address( $graphic['line']->token ),
+				'said' => ReviewWords::workshop( $graphic['review']->state, $graphic['review']->refunded, '' !== $graphic['print'] ),
+			),
 			'description' => WorkshopWords::described( $this->named( $build ) ),
 			'steps'       => WorkshopWords::steps( $parts, $build->assembly, $build->kit, $order->get_id() ),
 		);

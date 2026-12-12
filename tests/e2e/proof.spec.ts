@@ -219,6 +219,94 @@ test.describe( 'the proof at the review', () => {
 		await kit.locator( '.wc-block-cart-item__remove-link' ).click();
 		await expect( kit ).toHaveCount( 0 );
 	} );
+
+	// The walkthrough's D-1 to D-3 (D-2815, D-2817, D-2818), through the classic checkout: the order received page
+	// shows the graphic and its deck line says it, and the order's Build box tells the workshop the deck is custom
+	// printed and where its review stands.
+	test( 'the order shows the graphic, its deck line says it, and the Build box says the deck is custom printed', async ( {
+		page,
+		context,
+		baseURL,
+		javaScriptEnabled,
+	} ) => {
+		test.skip(
+			! javaScriptEnabled,
+			'The add from the review needs the script, as the cart test above.'
+		);
+		await context.addCookies( [
+			{
+				name: 'cbuild_e2e_classic',
+				value: '1',
+				url: baseURL || 'http://localhost:8898',
+			},
+		] );
+		await page.goto( at( 'deck' ) );
+		const editor = page.locator( '#cbuild-graphic' );
+		await editor.locator( 'input[type=file]' ).setInputFiles( {
+			name: 'deck.png',
+			mimeType: 'image/png',
+			buffer: png( 1300, 5000 ),
+		} );
+		await expect( editor.locator( '.cbuild-graphic__deck' ) ).toBeVisible();
+		await page.goto( at( 'review' ) );
+		const boxes = page
+			.locator( '.cbuild-proof__confirm' )
+			.getByRole( 'checkbox' );
+		await boxes.nth( 0 ).check();
+		await boxes.nth( 1 ).check();
+		await addedToCart( page, () =>
+			page
+				.locator( '.cbuild' )
+				.getByRole( 'button', {
+					name: /^(Add to cart|Ajouter au panier)$/,
+				} )
+				.click()
+		);
+		const redrawn = page.waitForResponse( /wc-ajax=update_order_review/ );
+		await page.goto( '/cart-test-classic-checkout/' );
+		await redrawn;
+		await expect(
+			page.locator( '.woocommerce-checkout .blockUI' )
+		).toHaveCount( 0 );
+		for ( const [ field, value ] of Object.entries( {
+			billing_first_name: 'Sam',
+			billing_last_name: 'Shopper',
+			billing_address_1: '1 Test Street',
+			billing_city: 'Testville',
+			billing_postcode: '90210',
+			billing_phone: '5550100',
+			billing_email: 'shopper+1@example.com',
+		} ) ) {
+			await page.locator( `#${ field }` ).fill( value );
+		}
+		await page.locator( '#payment_method_cheque' ).check( { force: true } );
+		await page.locator( '#place_order' ).click();
+		await page.waitForURL( /order-received/ );
+		const order = page.locator( '.woocommerce-table--order-details' );
+		await expect(
+			order.locator( 'img.cbuild-email-graphic' )
+		).toHaveAttribute( 'src', /graphics(\/|%2F)[0-9a-f]{32}/ );
+		await expect( order ).toContainText(
+			/(Your own graphic|Votre propre image)\s*:/
+		);
+		await expect( order ).toContainText(
+			/A one-off deck can’t be returned|A one-off deck can't be returned|Une planche unique/
+		);
+		const id = Number( /order-received\/(\d+)/.exec( page.url() )?.[ 1 ] );
+		expect( id ).toBeGreaterThan( 0 );
+		await login( page );
+		await page.goto(
+			`/wp-admin/admin.php?page=wc-orders&action=edit&id=${ id }`
+		);
+		const build = page.locator( '.cbuild-order' );
+		await expect( build.locator( '.cbuild-order__custom' ) ).toContainText(
+			/custom printed|imprimée sur mesure/
+		);
+		await expect(
+			build.locator( 'img.cbuild-order__graphic-image' )
+		).toHaveAttribute( 'src', /graphics(\/|%2F)[0-9a-f]{32}/ );
+		await axe( page, 'the Build box with a graphic', '.cbuild-order' );
+	} );
 } );
 
 test.describe( 'the approval on the order', () => {

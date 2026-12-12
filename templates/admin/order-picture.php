@@ -6,7 +6,7 @@
  *
  * @package CreativeBranding\SkateboardBuilder
  *
- * @var array{graphic?: array{src: string}|null, board: array{style: string, layers: list<array{slot: string, style: string, src: string, width: int, height: int, sources: list<array{type: string, srcset: string}>}>}|null, description: string} $cbuild_build The build.
+ * @var array{graphic?: array{src: string, said: string}|null, board: array{style: string, layers: list<array{slot: string, style: string, src: string, width: int, height: int, sources: list<array{type: string, srcset: string}>}>}|null, description: string} $cbuild_build The build.
  */
 
 declare( strict_types=1 );

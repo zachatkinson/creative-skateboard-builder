@@ -222,6 +222,32 @@ final class GraphicBuildShownTest extends CartTestCase {
 		self::assertStringContainsString( 'Assembly time: Two business days An assembled board comes back as parts.', $after );
 	}
 
+	public function test_the_build_box_and_the_ticket_say_the_deck_is_custom_printed_and_where_its_review_stands(): void {
+		$order = $this->ordered();
+		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$deck  = self::line( $order, 'deck' );
+		$at    = new DateTimeImmutable( '2026-12-10 12:00:00', new DateTimeZone( 'UTC' ) );
+		$steps = array(
+			'The deck is custom printed with the shopper\'s own graphic. Waiting for approval. Nothing prints until you approve it.' => static function (): void {},
+			'The deck is custom printed with the shopper\'s own graphic. Approved for print. Its print file isn\'t made yet.'        => static function () use ( $deck, $at ): void {
+				$deck->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->approve( 1, $at )?->toArray() );
+			},
+			'The deck is custom printed with the shopper\'s own graphic. Approved for print. Its print file is made.'               => static function () use ( $deck ): void {
+				$deck->update_meta_data( GraphicLineKeys::PRINT, self::TOKEN . '.print.' . $deck->get_id() . '.png' );
+			},
+			'The deck is custom printed with the shopper\'s own graphic. Refused, and the deck refunded.'                           => static function () use ( $deck, $at ): void {
+				$deck->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->refuse( 'Not ours.', 1, $at )?->toArray() );
+			},
+		);
+		foreach ( $steps as $said => $step ) {
+			$step();
+			$deck->save();
+			foreach ( array( 'box' => $this->box( $order ), 'ticket' => $this->ticket( $order ) ) as $where => $html ) {
+				self::assertStringContainsString( $said, self::words( $html ), 'the ' . $where );
+			}
+		}
+	}
+
 	/**
 	 * The usual build, its graphic placed and confirmed, in the cart.
 	 */
