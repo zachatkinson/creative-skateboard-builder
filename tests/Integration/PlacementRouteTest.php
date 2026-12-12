@@ -256,6 +256,32 @@ final class PlacementRouteTest extends CartTestCase {
 		wp_set_current_user( 0 );
 	}
 
+	// The release audit's ALL-E3 (D-2975): the Cart port's held() and the graphics' reader each wrote "the request's
+	// cart, else the session's". Both read through SessionCart now, and give the same lines of a cart only the session
+	// holds.
+	public function test_the_cart_port_and_the_graphics_reader_read_the_one_session_only_cart(): void {
+		$shopper = self::factory()->user->create( array( 'role' => 'customer', 'user_email' => 'shopper+7@example.com' ) );
+		wp_set_current_user( $shopper );
+		$token = 'aeaeaeaeaeaeaeaeaeaeaeaeaeaeaeae';
+		WC()->cart->add_to_cart( $this->parts['deck'], 1, 0, array(), array( \CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys::CART => array( 'token' => $token ) ) );
+		WC()->cart->calculate_totals();
+		$cart = WC()->cart;
+		$keys = array_keys( $cart->get_cart() );
+		self::assertCount( 1, $keys );
+		self::assertSame( $keys, array_keys( \CreativeBranding\SkateboardBuilder\Adapter\SessionCart::items() ?? array() ), 'the request\'s cart where it has one' );
+		WC()->cart = null;
+		$items     = \CreativeBranding\SkateboardBuilder\Adapter\SessionCart::items();
+		$held      = $this->service( \CreativeBranding\SkateboardBuilder\Port\Cart::class )->held();
+		$carted    = $this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicsCarted::class );
+		$holds     = array( $carted->carts( $token ), $carted->carts( 'afafafafafafafafafafafafafafafaf' ) );
+		WC()->cart = $cart;
+		self::assertSame( $keys, array_keys( $items ?? array() ), 'else the session\'s' );
+		self::assertSame( $keys, array_keys( $held ), 'the Cart port reads the same lines' );
+		self::assertSame( array( true, false ), $holds, 'and the graphics\' reader the same line\'s graphic, and no other' );
+		WC()->cart->empty_cart();
+		wp_set_current_user( 0 );
+	}
+
 	/**
 	 * Place a graphic on the kit's deck, then take it off with Remove graphic.
 	 *
