@@ -44,15 +44,22 @@ final class ProofWords {
 	}
 
 	/**
-	 * What the deck's cart line says of the graphic on it, with the returns notice, before checkout (D-2202).
+	 * What the deck's cart line says of the graphic on it before checkout: that it is printed once the shop approves
+	 * it, the returns notice (D-2202) and, from the 1.10.0 audit's ALL-S-1, the days it adds, as the proof said them and
+	 * the order's line will (D-2904).
 	 *
 	 * @since 1.10.0
+	 *
+	 * @param int $days The days a one-off deck adds; none said where it adds none.
 	 */
-	public static function line(): string {
-		return sprintf(
-			/* translators: %s: the returns notice, "A one-off deck can't be returned unless it arrives faulty." */
-			__( 'Printed once the shop approves it. %s', 'creative-skateboard-builder' ),
-			self::returns()
+	public static function line( int $days = 0 ): string {
+		return self::adding(
+			sprintf(
+				/* translators: %s: the returns notice, "A one-off deck can't be returned unless it arrives faulty." */
+				__( 'Printed once the shop approves it. %s', 'creative-skateboard-builder' ),
+				self::returns()
+			),
+			$days
 		);
 	}
 
@@ -75,10 +82,18 @@ final class ProofWords {
 		}
 		if ( ReviewState::Approved === $state ) {
 			/* translators: %s: the returns notice, "A one-off deck can't be returned unless it arrives faulty." */
-			$said = sprintf( __( 'The shop approved it, and it goes to print. %s', 'creative-skateboard-builder' ), self::returns() );
-		} else {
-			$said = self::line();
+			return self::adding( sprintf( __( 'The shop approved it, and it goes to print. %s', 'creative-skateboard-builder' ), self::returns() ), $days );
 		}
+		return self::line( $days );
+	}
+
+	/**
+	 * A sentence of the deck's line, with the days a one-off deck adds after it where it adds any.
+	 *
+	 * @param string $said The sentence.
+	 * @param int    $days The days.
+	 */
+	private static function adding( string $said, int $days ): string {
 		$lead = self::lead( $days );
 		return '' === $lead ? $said : ListWords::sentences( $said, $lead );
 	}

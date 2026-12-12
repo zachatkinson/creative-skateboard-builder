@@ -236,6 +236,8 @@ final class DeliveryTest extends CartTestCase {
 			'quantities' => array(),
 			// From 1.4.0 (#168): no Edit build, so nothing replaced.
 			'replace'    => '',
+			// From 1.10.0 (ALL-S-1, D-2904): no graphic of the shopper's own, so no days added.
+			'graphic_lead_days' => 0,
 		);
 		self::assertSame(
 			array(
@@ -293,7 +295,8 @@ final class DeliveryTest extends CartTestCase {
 		$ask( true );
 		self::assertSame( $given['cbuild_arrival_estimate'], $given['cbuild_delivery_line'], 'the same for both' );
 		$context = $given['cbuild_delivery_line'];
-		self::assertSame( array( 'kit', 'assembly', 'lead_time', 'total', 'decimals', 'lead_days', 'parts', 'quantities', 'replace' ), array_keys( $context ), '1.1.0\'s keys first, as they were, then 1.2.0\'s and 1.4.0\'s' );
+		self::assertSame( array( 'kit', 'assembly', 'lead_time', 'total', 'decimals', 'lead_days', 'parts', 'quantities', 'replace', 'graphic_lead_days' ), array_keys( $context ), '1.1.0\'s keys first, as they were, then 1.2.0\'s, 1.4.0\'s and 1.10.0\'s' );
+		self::assertSame( 0, $context['graphic_lead_days'], 'a build with no graphic of the shopper\'s own' );
 		self::assertTrue( $context['assembly'] );
 		self::assertSame( '2-4', $context['lead_days'] );
 		self::assertSame( $this->picks(), $context['parts'] );

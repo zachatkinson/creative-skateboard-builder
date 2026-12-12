@@ -774,7 +774,7 @@ A kit's line raised past what the shop has of a part is refused as `cbuild_build
 
 `$context` is the same for both: `kit` (the kit product's ID), `assembly` (bool), `lead_time` (the kit's lead time in the owner's words, after `cbuild_kit_text`, and empty for a build that is not assembled), `total` (the build's total in whole minor units) and `decimals` (how many decimals that is). An answer is shown as plain text: tags are stripped. The builder's summary shows both from 0.6.0.
 
-From 1.2.0 `$context` also has three keys, after those (`@since 1.2.0`, #142, D-375). No earlier key changes.
+From 1.2.0 `$context` also has three keys, after those (`@since 1.2.0`, #142, D-375), from 1.4.0 `replace` and from 1.10.0 `graphic_lead_days`, each after the last. No earlier key changes.
 
 | Key | Since | What it holds |
 | --- | --- | --- |
@@ -782,8 +782,9 @@ From 1.2.0 `$context` also has three keys, after those (`@since 1.2.0`, #142, D-
 | `parts` | 1.2.0 | The parts the total counts, slot key to part ID (a product's or a variation's), in step order, as the context of the lines other plugins put under the total has them. A slot left empty is not in it. |
 | `quantities` | 1.2.0 | How many of each part one build takes, by the same slot keys, as the cart's `cbuild` holds them: 2 for trucks sold singly, say. A slot left empty is not in it. |
 | `replace` | 1.4.0 | From Edit build (`@since 1.4.0`, #168, D-488): the cart key of the kit's line of the build in the shopper's cart that this build would replace, which a plugin counting the cart leaves out rather than counting it beside this one. The build is the one the builder's private `_replace` names, matched by its own identifier against the kit lines of this shopper's cart, read from the session where the request has loaded no cart. Empty where nothing is replaced, or where no kit line of this shopper's holds that build. It is never a part's line, and never another shopper's. |
+| `graphic_lead_days` | 1.10.0 | **@since 1.10.0** (ALL-S-1, D-2904). The days the shopper's own graphic adds to the build, an integer: the shop's setting `graphic_lead_days` (0 to 120, 21 unless the shop sets another) where a graphic is placed on the build's deck, at any step and whether or not the build is assembled, and `0` where none is placed, the kit offers none or the deck takes none. Days, not business days, and a number where `lead_days` is text. The proof, the deck's cart line and the order say the same days in words. |
 
-A plugin that dates a delivery can count `lead_days` from the day the order is placed, and give no date while a part in `parts` is on backorder or pre-book.
+A plugin that dates a delivery can count `lead_days` from the day the order is placed, add `graphic_lead_days` where it is over 0, and give no date while a part in `parts` is on backorder or pre-book. A build that is not assembled has no `lead_days` and may still have `graphic_lead_days`: its deck is printed all the same.
 
 **Tax.** `total` is the build's total as the shop displays prices in the shop (`woocommerce_tax_display_shop`), while WooCommerce counts the cart, and a free-shipping minimum, as it displays prices in the cart (`woocommerce_tax_display_cart`). A shop that shows one with tax and the other without sees a plugin's line off by the tax: "Spend $18.00 more" said of a total with tax, where the cart counts it without. A plugin that compares `total` with the cart works out the tax first.
 

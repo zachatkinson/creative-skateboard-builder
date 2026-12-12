@@ -1764,6 +1764,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2901 · RollbackTest is carried to 1.10.0: a kit that follows the shop on every switch, and the shop's settings as each port saves them, through 1.9.0's schemas · 2026-12-12](#d-2901--rollbacktest-is-carried-to-1100-a-kit-that-follows-the-shop-on-every-switch-and-the-shops-settings-as-each-port-saves-them-through-190s-schemas--2026-12-12)
 - [D-2902 · The Build tab reads and saves a kit's settings with the shop's value for each switch that follows it · 2026-12-12](#d-2902--the-build-tab-reads-and-saves-a-kits-settings-with-the-shops-value-for-each-switch-that-follows-it--2026-12-12)
 - [D-2903 · A site on 1.9.0 has its own case in MigrationTest: the real runner from version 11, and each kit's switches after it · 2026-12-12](#d-2903--a-site-on-190-has-its-own-case-in-migrationtest-the-real-runner-from-version-11-and-each-kits-switches-after-it--2026-12-12)
+- [D-2904 · The delivery filters are given graphic_lead_days, and the deck's cart line says the days · 2026-12-12](#d-2904--the-delivery-filters-are-given-graphic_lead_days-and-the-decks-cart-line-says-the-days--2026-12-12)
 
 ## The decisions
 
@@ -24658,5 +24659,25 @@ The login through PATH_INFO was not tried on a site. The refusal does not depend
 **Decision.** `MigrationTest::test_a_site_on_1_9_0_has_each_kits_switches_written_as_its_own_and_nothing_else_is_run_again`: three kits as 1.9.0 saved them, one with settings of its own, one with none and one never set up; the shop's defaults set away from the plugin's; version 11 and the twelve states 1.9.0 left. The real runner finishes, the twelve states are as they were, each set-up kit lists no switch and has Your own graphic off, reads as before to 1.9.0 and to this release, and the kit never set up is left. A second run, and the step run again by hand, write nothing.
 
 **Tests.** The test passes on the code as it is; the finding is the gap. Breaks: the migration's write taken out, "own: none follows the shop. Failed asserting that null is identical to Array &0 ()"; `ShopSwitches::owned()` listing every switch, the same line on two arrays.
+
+**Status:** Accepted.
+
+### D-2904 · The delivery filters are given graphic_lead_days, and the deck's cart line says the days · 2026-12-12
+
+**Context.** The release audit's ALL-S-1, the builder's side of the walkthrough's D-2. A deck printed with the shopper's own graphic takes the shop's `graphic_lead_days` longer (D-2200). The proof says so, and the order's line and the approved email. `cbuild_arrival_estimate` and `cbuild_delivery_line` were given the kit's `lead_time` and `lead_days` alone, both empty for a build not assembled, so a plugin that dates a build was that many days early beside a proof that said them. And the deck's cart line said the returns notice without the days.
+
+**Decision.**
+
+- **The key.** Both filters' context gains `graphic_lead_days`, last, an integer: the shop's setting where a graphic is placed on the build's deck (`ArtPlacing::placedOn()`, at any step, assembled or not), 0 where none is. The name is Zach's (11 December). It is a key of its own because the kit's `lead_days` is business days as text, and this is days as a number.
+- **Where it is read.** `Service\GraphicLead`, new: `shop()`, the setting, and `of( State )`, the build's. `Delivery::said()` takes the days as a trailing argument, 0 by default, so 1.9.0's copy of `StateAnswer` still calls it across an update. `StateAnswer::withLead()` and `GraphicCartHooks::withLead()` are called by `Wiring\Additions` alone, each with the service lazily, so nothing is built until an answer or a line is made.
+- **The cart.** `ProofWords::line()` takes the days and says them after the returns notice, and `ProofWords::ordered()` says a waiting review's line through it: one sentence for the cart and the order, no new string, so nothing to translate. The cart reads the shop's setting as it is when the line is shown, as the order's line does (D-2510).
+- **Not changed.** The snapshot holds hook names, not context keys, so `composer api:check` reads no change; the key has its row in `docs/HOOKS.md` with `@since 1.10.0`, both docblocks and a changelog line. Creative Checkout, if it dates a build, needs its own change in its own repository.
+
+**Tests.** Red before, in the integration suite's GraphicCheckoutTest:
+
+- `test_both_delivery_filters_are_given_the_days_a_placed_graphic_adds`: "the keys as they were, then 1.10.0's. Failed asserting that two arrays are identical."
+- `test_the_store_api_refuses_the_build_in_words_until_both_are_confirmed`: the cart's line "contains" the returns notice and "Your own graphic adds 21 days, for the shop to check it and print the deck."
+- Breaks: the answer passing 0, "a graphic placed: the shop's days, 21 unless it sets another. Failed asserting that 0 is identical to 21"; the cart's line without the days, the second red again.
+- In the unit suite: `GraphicLeadTest`, `ProofWordsTest::test_the_cart_line_says_the_days_as_the_orders_line_does`, and the key lists in `StateAnswerTest` and the integration `DeliveryTest` carried.
 
 **Status:** Accepted.

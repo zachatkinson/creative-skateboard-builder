@@ -124,12 +124,64 @@ final class GraphicCheckoutTest extends CartTestCase {
 		self::assertGreaterThan( 25400 * 8, $deck[ GraphicLineKeys::CART ]['width'] );
 		$said = wc_get_formatted_cart_item_data( $deck, true );
 		self::assertStringContainsString( 'Your own graphic', $said );
-		self::assertStringContainsString( 'A one-off deck can\'t be returned unless it arrives faulty.', html_entity_decode( $said, ENT_QUOTES ) );
+		// The days the graphic adds, as the proof said them and the order's line will (ALL-S-1, D-2904).
+		self::assertStringContainsString( 'Printed once the shop approves it. A one-off deck can\'t be returned unless it arrives faulty. Your own graphic adds 21 days, for the shop to check it and print the deck.', html_entity_decode( $said, ENT_QUOTES ) );
+		$this->settings( array( 'graphic_lead_days' => 0 ) );
+		$said = html_entity_decode( wc_get_formatted_cart_item_data( $deck, true ), ENT_QUOTES );
+		self::assertStringContainsString( 'A one-off deck can\'t be returned unless it arrives faulty.', $said );
+		self::assertStringNotContainsString( 'Your own graphic adds', $said, 'no days added, none said' );
 		foreach ( WC()->cart->get_cart() as $line ) {
 			if ( 'deck' !== ( $line[ Options::CART_SLOT ] ?? null ) ) {
 				self::assertArrayNotHasKey( GraphicLineKeys::CART, $line, 'only the deck\'s line carries it' );
 			}
 		}
+	}
+
+	// The release audit's ALL-S-1 (D-2904): the proof and the approved email say the days a one-off deck adds, and the
+	// two delivery filters were told nothing of them, so a plugin that dates a build was that many days early. Both are
+	// given `graphic_lead_days`, after 1.4.0's key: the shop's setting where a graphic is placed on the build's deck, at
+	// any step and assembled or not, and 0 where none is.
+	public function test_both_delivery_filters_are_given_the_days_a_placed_graphic_adds(): void {
+		$given = array();
+		foreach ( array( 'cbuild_arrival_estimate', 'cbuild_delivery_line' ) as $filter ) {
+			add_filter(
+				$filter,
+				static function ( string $said, array $context ) use ( &$given, $filter ): string {
+					$given[ $filter ] = $context;
+					return '';
+				},
+				10,
+				2
+			);
+		}
+		$ask = function ( array $more = array() ) use ( &$given ): array {
+			$given   = array();
+			$request = new \WP_REST_Request( 'GET', '/cbuild/v1/kits/' . $this->kit . '/state' );
+			$request->set_query_params( $more + array( 'picks' => $this->picks() ) );
+			self::assertSame( 200, rest_get_server()->dispatch( $request )->get_status() );
+			self::assertSame( $given['cbuild_arrival_estimate'] ?? null, $given['cbuild_delivery_line'] ?? null, 'the same for both' );
+			self::assertIsArray( $given['cbuild_delivery_line'] ?? null );
+			return $given['cbuild_delivery_line'];
+		};
+
+		$context = $ask();
+		self::assertSame( array( 'kit', 'assembly', 'lead_time', 'total', 'decimals', 'lead_days', 'parts', 'quantities', 'replace', 'graphic_lead_days' ), array_keys( $context ), 'the keys as they were, then 1.10.0\'s' );
+		self::assertSame( 0, $context['graphic_lead_days'], 'no graphic placed' );
+
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		self::assertSame( 21, $ask()['graphic_lead_days'], 'a graphic placed: the shop\'s days, 21 unless it sets another' );
+		$apart = $ask( array( 'assembly' => '0' ) );
+		self::assertSame( array( false, '', 21 ), array( $apart['assembly'], $apart['lead_days'], $apart['graphic_lead_days'] ), 'a build not assembled has no assembly time, and the deck is still printed' );
+		self::assertSame( 21, $ask( array( 'step' => 'deck' ) )['graphic_lead_days'], 'at any step' );
+
+		$this->settings( array( 'graphic_lead_days' => 7 ) );
+		self::assertSame( 7, $ask()['graphic_lead_days'], 'the setting as it is now' );
+		$this->settings( array( 'graphic_lead_days' => 0 ) );
+		self::assertSame( 0, $ask()['graphic_lead_days'], 'a shop whose one-off decks add none' );
+
+		$this->settings( array( 'graphic_lead_days' => 7 ) );
+		$this->offer( false );
+		self::assertSame( 0, $ask()['graphic_lead_days'], 'a kit that offers no graphic holds none' );
 	}
 
 	// A build sent with another deck, one that takes no graphic, holds none, as the editor shows none on it (1.9.0's
