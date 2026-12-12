@@ -117,14 +117,12 @@ final class GraphicReviewActions {
 		}
 		[ $decision, $key ] = self::sent();
 		$found              = wc_get_order( $order );
-		$product            = $found instanceof WC_Order ? $found->get_item( $item ) : false;
-		$deck               = false === $product ? '' : $product->get_name();
 		$settings           = ( $this->terms )()->settings();
 		// The reason as kept: the shop's own words, or the plugin's own in English, which each reader translates; a key
 		// from a form drawn before the shop changed its reasons names none (A4's audit, F4 and F9, D-2694).
 		$reason  = ReviewWords::chosen( $settings, $key );
 		$refusal = $this->taken( $decision, $order, $item, $reason, ReviewWords::kept( $settings ) );
-		$said    = null === $refusal ? $this->told( $decision, $order, $item, $deck, $reason ) : $refusal->value;
+		$said    = null === $refusal ? $this->told( $decision, $order, $item ) : $refusal->value;
 		$back    = $found instanceof WC_Order ? $found->get_edit_order_url() : admin_url();
 		wp_safe_redirect( add_query_arg( self::SAID, $said, $back ) . '#' . GraphicReviewBox::SAID_ID );
 		exit;
@@ -191,51 +189,20 @@ final class GraphicReviewActions {
 	}
 
 	/**
-	 * Note a decision taken on the order for staff, and announce it, which the shopper's email is sent on (D-2510): what
-	 * the order screen says of it, by a code of `GraphicReviewBox::said()`.
+	 * What the order screen says of a decision taken, by a code of `GraphicReviewBox::said()`. The order's notes and
+	 * the actions the shopper's emails are sent on are the approval's own, from 1.10.0's release audit (P-9, D-2837).
 	 *
 	 * @param string $decision `approve`, `refuse` or `again`.
 	 * @param int    $order    The order's ID.
 	 * @param int    $item     The line's ID.
-	 * @param string $deck     The deck's name.
-	 * @param string $reason   The reason as kept, for a refusal.
 	 */
-	private function told( string $decision, int $order, int $item, string $deck, string $reason ): string {
-		$reviews = ( $this->reviews )();
-		if ( 'approve' === $decision ) {
-			$reviews->note( $order, ReviewWords::approved( $deck ), false );
-			/**
-			 * Fires once staff approve a shopper's own graphic for print, before its print file is made.
-			 *
-			 * @since 1.10.0
-			 *
-			 * @param int $order The order's ID.
-			 * @param int $item  The deck's line's ID.
-			 */
-			do_action( 'cbuild_graphic_approved', $order, $item );
-		}
+	private function told( string $decision, int $order, int $item ): string {
 		if ( 'refuse' !== $decision ) {
 			return $decision;
 		}
 		// Refunded unless the order wasn't paid, when nothing was taken (A4's audit, F3, D-2692).
-		$line     = $reviews->lines( $order )[ $item ] ?? null;
-		$refunded = null === $line || $line['review']->refunded;
-		$reviews->note( $order, ReviewWords::refusedNote( $deck, ReviewWords::told( $reason ), $refunded ), false );
-		if ( ! $refunded ) {
-			$reviews->note( $order, ReviewWords::unpaid(), false );
-		}
-		/**
-		 * Fires once staff refuse a shopper's own graphic, its deck's line refunded where the order was paid.
-		 *
-		 * @since 1.10.0
-		 *
-		 * @param int    $order  The order's ID.
-		 * @param int    $item   The deck's line's ID.
-		 * @param string $reason The reason as kept: the shop's own words, or the plugin's own in English, which
-		 *                       `ReviewWords::told()` puts in the reader's language (D-2694).
-		 */
-		do_action( 'cbuild_graphic_refused', $order, $item, $reason );
-		return $refunded ? 'refuse' : 'refuse_unpaid';
+		$line = ( $this->reviews )()->lines( $order )[ $item ] ?? null;
+		return null === $line || $line['review']->refunded ? 'refuse' : 'refuse_unpaid';
 	}
 
 	/**

@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Service\GraphicRelease;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeGraphicHolds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeReviewTold;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphicReviews;
 use PHPUnit\Framework\TestCase;
 
@@ -42,6 +43,8 @@ final class GraphicApprovalTest extends TestCase {
 
 	private FakeQueue $queue;
 
+	private FakeReviewTold $told;
+
 	private GraphicApproval $approval;
 
 	private FakeGraphicHolds $holds;
@@ -54,8 +57,9 @@ final class GraphicApprovalTest extends TestCase {
 			'print'  => '',
 		);
 		$this->queue    = new FakeQueue();
+		$this->told     = new FakeReviewTold();
 		$this->holds    = new FakeGraphicHolds();
-		$this->approval = new GraphicApproval( $this->reviews, new FakeClock(), $this->queue, new GraphicRelease( $this->reviews, $this->holds, new FakeClock() ), $this->reviews );
+		$this->approval = new GraphicApproval( $this->reviews, new FakeClock(), $this->queue, new GraphicRelease( $this->reviews, $this->holds, new FakeClock() ), $this->reviews, $this->told );
 	}
 
 	public function test_approval_is_kept_with_who_and_when_and_queues_the_print_file_once(): void {
@@ -86,6 +90,28 @@ final class GraphicApprovalTest extends TestCase {
 		self::assertSame( ReviewRefusal::Decided, $this->approval->approve( self::ORDER, self::ITEM, 3 ), 'once' );
 		self::assertSame( ReviewRefusal::Decided, $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 3, self::BY_HAND, self::FAILED ) );
 		self::assertSame( array(), $this->reviews->refunds );
+	}
+
+	// The release audit's P-9 (D-2837): the notes and the emails' actions were the order screen's handler's, so a
+	// decision taken through the approval by any other caller told nobody. The approval says each one it takes, once.
+	public function test_each_decision_taken_is_said_once_and_one_not_taken_never(): void {
+		self::assertNull( $this->approval->approve( self::ORDER, self::ITEM, 3 ) );
+		self::assertSame( array( array( 'approved', self::ORDER, self::ITEM ) ), $this->told->said );
+		self::assertSame( ReviewRefusal::Decided, $this->approval->approve( self::ORDER, self::ITEM, 3 ) );
+		self::assertSame( ReviewRefusal::Decided, $this->approval->refuse( self::ORDER, self::ITEM, 'Too small', array( 'Too small' ), 3, 'by hand', 'failed %s' ) );
+		self::assertNull( $this->approval->again( self::ORDER, self::ITEM ) );
+		self::assertSame( ReviewRefusal::Missing, $this->approval->approve( self::ORDER, 99, 3 ) );
+		self::assertCount( 1, $this->told->said, 'a decision refused, a line missing and a file made again say nothing' );
+	}
+
+	public function test_a_refusal_is_said_with_its_reason_and_whether_the_line_was_refunded(): void {
+		self::assertNull( $this->approval->refuse( self::ORDER, self::ITEM, 'Too small', array( 'Too small' ), 3, 'by hand', 'failed %s' ) );
+		self::assertSame( array( array( 'refused', self::ORDER, self::ITEM, 'Too small', true ) ), $this->told->said );
+		$this->told->said                                             = array();
+		$this->reviews->orders[ self::ORDER ][ self::ITEM ]['review'] = Review::pending();
+		$this->reviews->paid = false;
+		self::assertNull( $this->approval->refuse( self::ORDER, self::ITEM, 'Too small', array( 'Too small' ), 3, 'by hand', 'failed %s' ) );
+		self::assertSame( array( array( 'refused', self::ORDER, self::ITEM, 'Too small', false ) ), $this->told->said, 'nothing was taken on an order not paid' );
 	}
 
 	public function test_a_line_the_order_has_not_is_missing(): void {

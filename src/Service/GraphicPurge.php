@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Service;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\HoldingOrders;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicKept;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
@@ -179,7 +178,7 @@ final class GraphicPurge {
 			function () use ( $page, $retention, $ended, $held, $now ): int {
 				$removed = 0;
 				foreach ( $page->graphics as $graphic ) {
-					if ( self::kept( $retention, $graphic, $ended )->due( $held, $now ) && $this->removal->remove( $graphic ) ) {
+					if ( GraphicKept::of( $retention, $graphic, $ended )->due( $held, $now ) && $this->removal->remove( $graphic ) ) {
 						++$removed;
 					}
 				}
@@ -195,27 +194,6 @@ final class GraphicPurge {
 			++$kept;
 		}
 		return array( $deleted, $kept );
-	}
-
-	/**
-	 * When a graphic goes, its orders that ended let go of it from when each was last changed (A4's audit, A-5,
-	 * D-2690).
-	 *
-	 * @param GraphicRetention              $retention The shop's retention.
-	 * @param Graphic                       $graphic   The graphic.
-	 * @param array<int, DateTimeImmutable> $ended     The page's orders that ended, each with when it was last changed.
-	 */
-	private static function kept( GraphicRetention $retention, Graphic $graphic, array $ended ): GraphicKept {
-		$orders   = array();
-		$released = $graphic->released;
-		foreach ( HoldingOrders::of( $graphic ) as $order ) {
-			if ( ! isset( $ended[ $order ] ) ) {
-				$orders[] = $order;
-				continue;
-			}
-			$released = null === $released ? $ended[ $order ] : max( $released, $ended[ $order ] );
-		}
-		return new GraphicKept( $retention, $graphic->uploaded, $released, $orders );
 	}
 
 	/**

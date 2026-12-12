@@ -326,6 +326,28 @@ final class PrintFileTest extends IntegrationTestCase {
 		}
 	}
 
+	// The release audit's P-9 (D-2837): the notes and the action the email is sent on were the order screen's handler's,
+	// so an approval or a refusal taken through the service by any other caller told nobody.
+	public function test_a_decision_taken_through_the_service_notes_the_order_and_announces_it(): void {
+		$heard = array();
+		$hears = static function ( int $order, int $item ) use ( &$heard ): void {
+			$heard[] = array( current_action(), $order, $item );
+		};
+		add_action( 'cbuild_graphic_approved', $hears, 10, 2 );
+		add_action( 'cbuild_graphic_refused', $hears, 10, 2 );
+		$this->approve();
+		self::assertSame( array( array( 'cbuild_graphic_approved', $this->order->get_id(), $this->item ) ), $heard );
+		self::assertContains( \CreativeBranding\SkateboardBuilder\Words\ReviewWords::approved( 'Deck to print' ), $this->notes() );
+		// The line waits again, as a second deck's would, so it can be refused.
+		$line = $this->line();
+		$line->delete_meta_data( GraphicLineKeys::REVIEW );
+		$line->save();
+		$reasons = \CreativeBranding\SkateboardBuilder\Words\ReviewWords::kept( $this->service( \CreativeBranding\SkateboardBuilder\Port\PrintTerms::class )->settings() );
+		self::assertNull( $this->service( GraphicApproval::class )->refuse( $this->order->get_id(), $this->item, $reasons[0], $reasons, 1, 'by hand', 'failed %s' ) );
+		self::assertSame( array( 'cbuild_graphic_refused', $this->order->get_id(), $this->item ), $heard[1] ?? null );
+		self::assertContains( \CreativeBranding\SkateboardBuilder\Words\ReviewWords::unpaid(), $this->notes(), 'the order was not paid, and the note says nothing was refunded' );
+	}
+
 	public function test_the_print_file_goes_with_its_graphic(): void {
 		$this->approve();
 		$this->make_due_files();

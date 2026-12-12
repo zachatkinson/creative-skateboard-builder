@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\OrderEnd;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -154,7 +155,7 @@ final class WooGraphicReviews implements GraphicReviews {
 	 */
 	public function ended( int $order ): bool {
 		$found = wc_get_order( $order );
-		return $found instanceof WC_Order && $found->has_status( array( 'cancelled', 'failed', 'refunded' ) );
+		return $found instanceof WC_Order && $found->has_status( OrderEnd::STATUSES );
 	}
 
 	/**

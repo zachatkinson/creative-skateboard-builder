@@ -54,6 +54,8 @@ final class GraphicUntil {
 		// From 1.10.0 its list, else the one order 1.9.0 kept, as the purge reads them (D-2507, D-2747).
 		$orders = HoldingOrders::of( $graphic );
 		$held   = array() === $orders ? array() : $this->orders->held( $orders );
-		return ( new GraphicKept( $this->terms->retention(), $graphic->uploaded, $graphic->released, $orders ) )->endsAt( $held );
+		// And its orders that ended let go of it, as the purge reads them, so the day said is the day it goes (the
+		// release audit's P-2, D-2837).
+		return GraphicKept::of( $this->terms->retention(), $graphic, EndedOrders::of( $this->orders, array_keys( $held ) ) )->endsAt( $held );
 	}
 }
