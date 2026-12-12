@@ -9,6 +9,11 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front;
 
+// Above the imports: Plugin Check reads only a file's first 50 lines for the guard (gate 17, D-2942).
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildProblem;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
@@ -48,10 +53,6 @@ use CreativeBranding\SkateboardBuilder\Service\ShelfView;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Service\StateStep;
 use CreativeBranding\SkateboardBuilder\Service\StepShelf;
-
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
 
 /**
  * Turns the state the service worked out into the document `schema/state.json` describes: the codes with their

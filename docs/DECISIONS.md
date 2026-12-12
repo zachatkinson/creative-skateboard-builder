@@ -1805,6 +1805,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2931 · The describe test builds its fields inside each test, so StrykerJS runs D-2822's mutants against assertions · 2026-12-12](#d-2931--the-describe-test-builds-its-fields-inside-each-test-so-strykerjs-runs-d-2822s-mutants-against-assertions--2026-12-12)
 - [D-2940 · The readme's changelog keeps the releases from 1.0.0, and a unit test holds its length · 2026-12-12](#d-2940--the-readmes-changelog-keeps-the-releases-from-100-and-a-unit-test-holds-its-length--2026-12-12)
 - [D-2941 · colinodell/json5 goes to 3.1.1 for the advisory published on 12 Dec · 2026-12-12](#d-2941--colinodelljson5-goes-to-311-for-the-advisory-published-on-12-dec--2026-12-12)
+- [D-2942 · Gate 17 holds the direct-access guard to a file's first 50 lines, and gate 39 refuses a catch with no variable below the floor · 2026-12-12](#d-2942--gate-17-holds-the-direct-access-guard-to-a-files-first-50-lines-and-gate-39-refuses-a-catch-with-no-variable-below-the-floor--2026-12-12)
 
 ## The decisions
 
@@ -25310,5 +25311,22 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 **Decision.** `composer update colinodell/json5`: 3.0.0 to 3.1.1 in `composer.lock`, nothing else moved. No dependency is added, and Dependabot's rule (after the tag) is for its own pull requests; an advisory that fails the audit is fixed where it fails.
 
 **Tests.** Red: CI's "Found 1 security vulnerability advisory affecting 1 package". Green: `composer audit:deps`, "No security vulnerability advisories found." twice and "found 0 vulnerabilities".
+
+**Status:** Accepted.
+
+### D-2942 · Gate 17 holds the direct-access guard to a file's first 50 lines, and gate 39 refuses a catch with no variable below the floor · 2026-12-12
+
+**Context.** CI failed twice on 6f2d1b2a for things no local gate reads.
+
+- Plugin Check, on both legs: `missing_direct_file_access_protection` on `src/Front/StateAnswer.php`. The guard was there, on line 52: Plugin Check's `Direct_File_Access_Check` reads a file's first 50 lines and no further, and the import `graphic_lead_days` needed (D-2904) moved the guard from line 51. Gate 17 asked only that a file has the guard.
+- "The main file parses on PHP 7.4": `src/Install/QueuePages.php:54`, "syntax error, unexpected ')', expecting '|' or variable". `catch ( InvalidArgumentException )` with no variable is PHP 8's, and `uninstall.php` loads the file below the floor (D-2838 wrote it). Gate 39 read typed constants and PHP 8's types, not this; a lane has PHP 8.5 alone.
+
+**Decision.**
+
+- **Gate 17** also refuses a guard past line 50, and says to put it above the imports. `StateAnswer` has its guard under the namespace, above its 40 imports, with the reason beside it; the six files next nearest stand at lines 43 to 46 and are left.
+- **Gate 39** also refuses a catch that names no variable in a file the main file or `uninstall.php` loads. `QueuePages::drain()` names it `$gone`.
+- Each has a fixture the gates' self-test rejects: `17-the-guard-past-line-50` and `39-catch-with-no-variable-uninstall-loads`.
+
+**Tests.** Red: gate 17 on the tree as it was, "the direct-access guard is past line 50 ... src/Front/StateAnswer.php:52"; gate 39 on `QueuePages` as it was, "src/Install/QueuePages.php:54: } catch ( InvalidArgumentException ) {". Green: "Gates: clean." and "Gates self-test: 200 snippets, each rejected by its gate". PHP 7.4.33 in Docker lints the main file, `uninstall.php`, each file either loads and the e2e must-use plugins with no error; `npm run plugin-check` on a lane's site finds the Update URI header alone.
 
 **Status:** Accepted.

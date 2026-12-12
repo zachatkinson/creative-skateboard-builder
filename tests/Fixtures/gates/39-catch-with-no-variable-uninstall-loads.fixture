@@ -1,0 +1,16 @@
+<?php
+declare( strict_types=1 );
+namespace CreativeBranding\SkateboardBuilder\Support;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+final class Probe {
+	public function run( callable $task ): int {
+		try {
+			$task();
+		} catch ( \InvalidArgumentException ) {
+			return 1;
+		}
+		return 2;
+	}
+}

@@ -322,6 +322,12 @@ if gate 17; then
 	if [ -n "$unguarded" ]; then
 		echo "Gate 17: no direct-access guard (if ( ! defined( 'ABSPATH' ) ) { exit; }):"; echo "$unguarded"; status=1
 	fi
+	# Plugin Check reads a file's first 50 lines for the guard and no further (its Direct_File_Access_Check), so a guard
+	# under a long list of imports is one it does not see (D-2942).
+	late="$(grep -rnE "^(if \( ! defined\( 'ABSPATH' \) \) \{|defined\( 'ABSPATH' \) \|\| exit;)" src --include='*.php' | grep -v '^src/Domain/' | awk -F: '!seen[$1]++ && $2 > 50 { print $1 ":" $2 }' || true)"
+	if [ -n "$late" ]; then
+		echo "Gate 17: the direct-access guard is past line 50, where Plugin Check stops reading; put it above the imports:"; echo "$late"; status=1
+	fi
 fi
 
 # 18. A case change by mbstring with no fallback on its line. WordPress's compat.php gives mb_substr() and mb_strlen()
@@ -729,10 +735,13 @@ if gate 39; then
 			# mixed, never and the standalone null, false and true parse on PHP 7.4 as class names, then fail when the
 			# value comes back: 1.9.0's QueueGroups::clear() broke the zip's uninstall on PHP 7.4 that way.
 			hits+="$(grep -nHE '\)\s*:\s*\??(mixed|never|null|false|true)\s*([{;]|=>)|[(,]\s*\??(mixed|never|null|false|true)\s+&?(\.\.\.)?\$' "$file" | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
+			# A catch that names no variable is PHP 8's: 1.10.0's QueuePages::drain() failed CI's PHP 7.4 parse of what
+			# uninstall.php loads that way (D-2942).
+			hits+="$(grep -nHE 'catch\s*\(\s*[A-Za-z_\\|[:space:]]+\)' "$file" | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
 		fi
 	done
 	if [ -n "$hits" ]; then
-		echo "Gate 39: a typed constant, or a PHP 8 type PHP 7.4 reads as a class, in a file loaded below the floor; leave it untyped:"; echo "$hits"; status=1
+		echo "Gate 39: a typed constant, a PHP 8 type PHP 7.4 reads as a class, or a catch with no variable, in a file loaded below the floor:"; echo "$hits"; status=1
 	fi
 fi
 
