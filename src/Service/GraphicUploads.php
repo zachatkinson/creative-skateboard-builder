@@ -12,13 +12,11 @@ namespace CreativeBranding\SkateboardBuilder\Service;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\EditorRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicFile;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicHeader;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicsFreed;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\SpaceMargin;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\SpaceRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
@@ -27,7 +25,6 @@ use CreativeBranding\SkateboardBuilder\Port\DiskSpace;
 use CreativeBranding\SkateboardBuilder\Port\GraphicDecks;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicImages;
-use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
 use CreativeBranding\SkateboardBuilder\Port\GraphicNotKept;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOwners;
 use CreativeBranding\SkateboardBuilder\Port\GraphicsCarted;
@@ -43,7 +40,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * An upload, from the file PHP received to a kept graphic (spec: Your own graphic, Uploads (A1)), in the order the
- * OWASP File Upload Cheat Sheet's controls ask:
+ * OWASP File Upload Cheat Sheet's controls ask. From 1.10.0 the checks that refuse and write nothing (offered, counted,
+ * held to the limits, the room on the site and on the disk) are `UploadAdmission`'s, asked here in the same order;
+ * this class keeps the file, frees what it replaces and queues the retention (the release audit's ALL-C-3, D-2980):
  *
  * - **Offered:** the kit named must have its Your own graphic switch on, or the upload is refused as not there.
  * - **Counted by the hour** against the address that sent it, before a session is started for it, so a request with
@@ -69,11 +68,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class GraphicUploads {
 
 	/**
-	 * The disk's free space, where the container gives it (D-2547).
+	 * Whether the upload may come: every check that refuses and writes nothing (1.10.0, ALL-C-3, D-2980).
 	 *
-	 * @var DiskSpace|null
+	 * @var UploadAdmission
 	 */
-	private ?DiskSpace $space = null;
+	private UploadAdmission $admission;
 
 	/**
 	 * The saved builds, whose graphics an upload never replaces; null in a copy built as 1.9.0 built it (D-2745).
@@ -107,7 +106,9 @@ final class GraphicUploads {
 	 * @param UploadRate     $rate    The hourly count.
 	 * @param Logger         $logger  Where a graphic the site could not keep is said, once an hour each way (D-2224).
 	 */
-	public function __construct( private GraphicStore $store, private GraphicFiles $files, private GraphicImages $images, private GraphicOwners $owners, private GraphicTerms $terms, private GraphicRemoval $removal, private Clock $clock, private Queue $queue, private GraphicDecks $decks, private UploadRate $rate, private Logger $logger ) {}
+	public function __construct( private GraphicStore $store, private GraphicFiles $files, private GraphicImages $images, GraphicOwners $owners, GraphicTerms $terms, private GraphicRemoval $removal, private Clock $clock, private Queue $queue, GraphicDecks $decks, UploadRate $rate, private Logger $logger ) {
+		$this->admission = new UploadAdmission( $decks, $rate, $owners, $terms, $images, $store, $logger, $queue, $clock );
+	}
 
 	/**
 	 * A copy that checks the disk's free space before it writes (1.10.0, D-2493). Called only from the container's
@@ -118,8 +119,8 @@ final class GraphicUploads {
 	 * @param DiskSpace $space The disk's free space.
 	 */
 	public function withSpace( DiskSpace $space ): self {
-		$copy        = clone $this;
-		$copy->space = $space;
+		$copy            = clone $this;
+		$copy->admission = $this->admission->withSpace( $space );
 		return $copy;
 	}
 
@@ -166,31 +167,12 @@ final class GraphicUploads {
 	 * @throws EditorRefused Where no image editor of the site can save its type (#294, D-2731).
 	 */
 	public function upload( string $path, int $bytes, int $kit, string $who ): Graphic {
-		if ( ! $this->decks->offered( $kit ) ) {
-			$refused = GraphicRefused::because( UploadRefusal::Off );
-			throw $refused;
-		}
-		$limits = $this->terms->limits();
-		$wait   = $this->rate->wait( $who, $limits->hourly );
-		if ( $wait > 0 ) {
-			$refused = GraphicRefused::because( UploadRefusal::Hourly, $wait );
-			throw $refused;
-		}
-		$owner = $this->owners->current( true );
-		if ( null === $owner ) {
-			$refused = GraphicRefused::because( UploadRefusal::NoSession );
-			throw $refused;
-		}
-		// No header to read where no file came, empty or refused by PHP for its size (D-2222).
-		$type = $limits->accepted( $bytes, '' !== $path && $bytes > 0 ? $this->images->header( $path ) : GraphicHeader::none() );
+		[ $owner, $type, $limits ] = $this->admission->sender( $path, $bytes, $kit, $who );
 		// The oldest that no order, build the shopper saved or line of their cart holds, as many as leave room (D-2745,
 		// D-2833).
 		$own   = $this->store->ofOwner( $owner->key );
 		$freed = GraphicsFreed::of( $own, $limits->count, $this->held( $own, $owner ) );
-		if ( array() === $freed ) {
-			$this->roomOnSite( $limits );
-		}
-		$this->roomOnDisk( $limits->bytes );
+		$this->admission->room( $limits, array() !== $freed );
 		$graphic = $this->kept( $path, $owner->key, $type, $limits->bytes );
 		if ( array() === $freed ) {
 			$this->counted( $graphic, $limits );
@@ -201,7 +183,7 @@ final class GraphicUploads {
 				$this->removal->remove( $old );
 			}
 		}
-		$this->purgeQueued();
+		PurgeDaily::queue( $this->queue, $this->clock );
 		return $graphic;
 	}
 
@@ -221,30 +203,6 @@ final class GraphicUploads {
 			}
 		}
 		return $held;
-	}
-
-	/**
-	 * Whether the disk keeps the shop's margin free after the most a kept graphic's files may take, the byte limit
-	 * (D-2298): where it would not, the shop is told once an hour and the upload refused before anything is written
-	 * (D-2493, D-2547).
-	 *
-	 * @param int $most The most bytes the saved file may have.
-	 * @throws SpaceRefused Where it would not.
-	 */
-	private function roomOnDisk( int $most ): void {
-		if ( null === $this->space || SpaceMargin::of( $this->terms->settings() )->fits( $this->space->free(), $most ) ) {
-			return;
-		}
-		$this->logger->hourly( 'graphic_no_space', Logger::ERROR, 'A shopper\'s graphic was refused: the disk has less free space than the shop keeps.' );
-		$refused = SpaceRefused::now();
-		throw $refused;
-	}
-
-	/**
-	 * Queue the retention's daily job, where it is not.
-	 */
-	private function purgeQueued(): void {
-		$this->queue->recurringUnique( $this->clock->now()->getTimestamp() + GraphicJobs::EVERY, GraphicJobs::EVERY, GraphicJobs::PURGE );
 	}
 
 	/**
@@ -317,50 +275,11 @@ final class GraphicUploads {
 	 * @throws GraphicRefused Where the site is past its count.
 	 */
 	private function counted( Graphic $graphic, UploadLimits $limits ): void {
-		$held = $this->store->unordered();
-		if ( $limits->pastSite( $held ) ) {
+		$held = $this->admission->past( $limits );
+		if ( null !== $held ) {
 			$this->removal->remove( $graphic );
-			$this->siteFull( $held, $limits );
+			$this->admission->full( $held, $limits );
 		}
-	}
-
-	/**
-	 * Whether the site has room for a graphic that replaces none of the shopper's own: where it keeps as many as it may,
-	 * the upload is refused before anything is decoded.
-	 *
-	 * @param UploadLimits $limits The shop's limits.
-	 * @throws GraphicRefused Where the site is full.
-	 */
-	private function roomOnSite( UploadLimits $limits ): void {
-		$held = $this->store->unordered();
-		if ( $limits->siteFull( $held ) ) {
-			// The job that empties a full site, in case a deactivation cancelled it, so it is never held full for good
-			// (UPD-1, D-2274).
-			$this->purgeQueued();
-			$this->siteFull( $held, $limits );
-		}
-	}
-
-	/**
-	 * A full site's refusal, said for the shop once an hour with the count and the limit, so it isn't only the shopper
-	 * who learns of it (Cowork's 1.9.0 review, #297, D-2732).
-	 *
-	 * @param int          $held   How many graphics no order holds the site keeps.
-	 * @param UploadLimits $limits The shop's limits.
-	 * @throws GraphicRefused Always.
-	 */
-	private function siteFull( int $held, UploadLimits $limits ): never {
-		$this->logger->hourly(
-			'graphic_site_full',
-			Logger::ERROR,
-			'A shopper\'s graphic was refused: the site keeps as many graphics no order holds as Graphics the site keeps allows.',
-			array(
-				'held'  => $held,
-				'limit' => $limits->site,
-			)
-		);
-		$refused = GraphicRefused::because( UploadRefusal::SiteFull );
-		throw $refused;
 	}
 
 	/**
