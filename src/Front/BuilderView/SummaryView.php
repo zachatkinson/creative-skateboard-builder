@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildAssembly;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Words\PriceWords;
 use CreativeBranding\SkateboardBuilder\Service\State;
@@ -64,7 +65,7 @@ final class SummaryView {
 			// A button in a GET form, not a link (spec: SEO and sharing): a crawler never enters a state. From 1.5.0 shown
 			// only while the shopper decides assembly; a kit that says always or never offers none (B6, D-651).
 			'toggle'         => array(
-				'shown'  => $state->kit->settings->assembly->shopperChooses(),
+				'shown'  => BuildAssembly::rule( $state->kit, $state->counted() )->shopperChooses(),
 				'fields' => FormFields::flat( $link->assembled( ! $on )->query( $state->kit->slots ) ),
 				'text'   => $on ? __( 'Remove assembly', 'creative-skateboard-builder' ) : __( 'Add assembly', 'creative-skateboard-builder' ),
 			),
@@ -122,7 +123,8 @@ final class SummaryView {
 	 */
 	private static function assembly( State $state, bool $on, array $fee ): array {
 		$free = 0 === Cast::int( $fee['amount'] ?? null );
-		$said = $state->kit->settings->assembly->said( $on, $free );
+		// Nothing of it for a build with nothing to put on the deck (walkthrough D-4, D-2825).
+		$said = BuildAssembly::rule( $state->kit, $state->counted() )->said( $on, $free );
 		return array( $said, LineWords::assemblyText( $said, Cast::str( $fee['text'] ?? null ) ) );
 	}
 

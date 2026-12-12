@@ -21,7 +21,7 @@ trap 'rm -rf "$work"' EXIT
 tree="$work/tree"
 mkdir -p "$tree/tools"
 mkdir -p "$tree/tools/upgrade"
-cp tools/wp-env.sh tools/ports.sh tools/wp-env-oldest.sh tools/e2e-site.sh "$tree/tools/"
+cp tools/wp-env.sh tools/ports.sh tools/wp-env-oldest.sh tools/wp-env-newest.sh tools/wp-env-canary.sh tools/e2e-site.sh "$tree/tools/"
 cp tools/upgrade/wp.sh "$tree/tools/upgrade/"
 [ -f tools/docker-retry.sh ] && cp tools/docker-retry.sh "$tree/tools/"
 cp .wp-env.json .wp-env.tests.json "$tree/"
@@ -163,6 +163,26 @@ set -e
 # shellcheck disable=SC2034 # read by check's eval.
 runs="$(cat "$work/runs")"
 check "env:oldest --start starts both sites and checks each" '[ "$code" = 0 ] && [ "$runs" = 2 ]'
+
+# The canary's override (ALL-N-1, D-2861): WordPress trunk, which is a pre-release whatever its number, and
+# WooCommerce's pre-release as the override writes it. CBUILD_CANARY_WC stands for WordPress.org's answer.
+bash "$tree/tools/wp-env-newest.sh" > /dev/null
+FAKE_CORE=7.3-alpha-61234 run prerelease '' '0 Done!'
+check "off the canary, a pre-release of WordPress fails the start, named" '[ "$code" != 0 ] && grep -q "WordPress 7.3-alpha-61234, not $core" "$work/prerelease.log"'
+
+CBUILD_CANARY_WC=11.4.0-beta.1 bash "$tree/tools/wp-env-canary.sh" > /dev/null
+FAKE_CORE=7.3-alpha-61234 FAKE_WOO=11.4.0-beta.1 run canary '' '0 Done!'
+check "with the canary's override, WordPress trunk and WooCommerce's pre-release pass (ALL-N-1)" '[ "$code" = 0 ]'
+
+FAKE_CORE=7.3-RC2 FAKE_WOO=11.4.0-beta.1 START_ARGS=--config=.wp-env.tests.json run candidate '' '0 Done!'
+check "a release candidate of trunk passes on the integration site" '[ "$code" = 0 ]'
+
+FAKE_CORE="$core" FAKE_WOO=11.4.0-beta.1 run nottrunk '' '0 Done!'
+check "with the canary's override, a release of WordPress fails the start: the site is not on trunk" '[ "$code" != 0 ] && grep -q "WordPress $core, not a pre-release, which the override.s WordPress/WordPress#master is" "$work/nottrunk.log"'
+
+FAKE_CORE=7.3-alpha-61234 run notbeta '' '0 Done!'
+check "with the canary's override, a WooCommerce off the override's fails the start" '[ "$code" != 0 ] && grep -q "WooCommerce $woo, not 11.4.0-beta.1" "$work/notbeta.log"'
+bash "$tree/tools/wp-env-newest.sh" > /dev/null
 
 # F6: no version, and WP-CLI's reason with it.
 FAKE_ERR='Error: Error establishing a database connection.' run noversion '' '0 Done!'

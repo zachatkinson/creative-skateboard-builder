@@ -43,6 +43,8 @@ interface Fixture {
 	parts: Record< string, number >;
 	/** The shelf kit (tests/e2e/shelf.spec.ts): 46 decks at 8.25″ in stock over four brands. */
 	shelf: { kit: number; page: string };
+	/** The kit that offers the shopper's own graphic (tests/e2e/graphic-editor.spec.ts): its 8.0 in deck takes one. */
+	graphic: { kit: number; page: string };
 }
 
 const fixture = (): Fixture =>
@@ -70,9 +72,13 @@ const id = ( sku: string ): number => {
  * The builder page's address with a build in it, written as the spec fixes it.
  *
  * @param build The build's parameters, by name under `cbuild`.
+ * @param base  The kit's page: the builder's test kit's, unless another is given.
  */
-const linkTo = ( build: Record< string, string | number > ): string => {
-	const url = new URL( fixture().page );
+const linkTo = (
+	build: Record< string, string | number >,
+	base = fixture().page
+): string => {
+	const url = new URL( base );
 	for ( const [ key, value ] of Object.entries( build ) ) {
 		url.searchParams.set( `cbuild[${ key }]`, String( value ) );
 	}
@@ -6852,8 +6858,23 @@ test.describe( 'Motion', () => {
 			Record< string, string | number >,
 			string,
 			number,
-			( ( answer: Answer ) => void )?,
+			( ( ( answer: Answer ) => void ) | undefined )?,
+			string?,
 		][] = [
+			// COH-T-2 (D-2814): on a kit that offers the shopper's graphic, the deck's answer gives the picked card
+			// the line of its link to the upload (#295), 44 px on a phone, which moved every card under it: 0.137 on
+			// a phone. The builder's own cards now move by nothing. Left, and outside the builder: the editor comes
+			// in under the list with the same answer, and where the list is short enough for the theme's footer to be
+			// in view, as this kit's one 8.0 in deck is on a phone, it pushes the footer down (0.063), under the 0.1
+			// web.dev counts good.
+			[
+				'a deck that takes a graphic',
+				{ _width: '8in', step: 'deck' },
+				'Choose Builder test deck 8.0',
+				phone ? 0 : 0.005,
+				undefined,
+				fixture().graphic.page,
+			],
 			[
 				'the wheels',
 				{ deck: parts.deck, trucks: parts.trucks, step: 'wheels' },
@@ -6885,8 +6906,8 @@ test.describe( 'Motion', () => {
 			],
 		];
 		const measured: string[] = [];
-		for ( const [ name, link, radio, most, edit ] of picks ) {
-			await page.goto( linkTo( link ) );
+		for ( const [ name, link, radio, most, edit, kit ] of picks ) {
+			await page.goto( linkTo( link, kit ) );
 			await expect( builder ).toHaveAttribute( 'data-ready', '' );
 			await emojiDone( page );
 			await holdAnswers( page, edit ? { edit } : {} );
@@ -6903,6 +6924,12 @@ test.describe( 'Motion', () => {
 			await expect( builder ).toHaveAttribute( 'aria-busy', 'false' );
 			// The answer drawn and its pictures painted.
 			await page.waitForTimeout( 1000 );
+			if ( kit ) {
+				await expect(
+					builder.locator( '.cbuild-card__upload:visible' ),
+					'the link to the upload shown'
+				).toHaveCount( 1 );
+			}
 			if ( edit ) {
 				await expect(
 					builder.locator(
@@ -6926,7 +6953,15 @@ test.describe( 'Motion', () => {
 				counted +
 				outside.reduce( ( sum, shift ) => sum + shift.value, 0 );
 			measured.push( `${ name }: ${ said }` );
-			if ( 0 === most ) {
+			if ( kit ) {
+				// The builder's own, held to the case's most; the page's, with the editor's push, to web.dev's good.
+				expect
+					.soft( counted, `${ name }'s layout shift: ${ said }` )
+					.toBeLessThanOrEqual( most );
+				expect
+					.soft( all, `${ name }'s layout shift: ${ said }` )
+					.toBeLessThan( 0.1 );
+			} else if ( 0 === most ) {
 				expect
 					.soft( all, `${ name }'s layout shift: ${ said }` )
 					.toBe( 0 );

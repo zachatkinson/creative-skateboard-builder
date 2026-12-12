@@ -118,11 +118,13 @@ final class ReviewWords {
 	 *
 	 * @param ReviewState $state    The state.
 	 * @param bool        $refunded Whether a refusal refunded the deck (D-2692).
+	 * @param bool        $byHand   Whether its refund is recorded but not sent, for staff to pay back (D-2826).
 	 */
-	public static function state( ReviewState $state, bool $refunded = true ): string {
+	public static function state( ReviewState $state, bool $refunded = true, bool $byHand = false ): string {
 		return match ( true ) {
 			ReviewState::Pending === $state  => __( 'Waiting for approval. Nothing prints until you approve it.', 'creative-skateboard-builder' ),
 			ReviewState::Approved === $state => __( 'Approved for print.', 'creative-skateboard-builder' ),
+			$refunded && $byHand             => self::paidBack(),
 			$refunded                        => __( 'Refused, and the deck refunded.', 'creative-skateboard-builder' ),
 			default                          => __( 'Refused. Nothing was refunded, as the order isn\'t paid.', 'creative-skateboard-builder' ),
 		};
@@ -188,11 +190,16 @@ final class ReviewWords {
 	 * @param string $deck   The deck's name.
 	 * @param string $reason   Why, as told in the note's or the email's language.
 	 * @param bool   $refunded Whether the deck was refunded: not on an order not paid (D-2692).
+	 * @param bool   $byHand   Whether the refund is recorded but not sent, so the shop pays it back (D-2826).
 	 */
-	public static function refusedNote( string $deck, string $reason, bool $refunded = true ): string {
+	public static function refusedNote( string $deck, string $reason, bool $refunded = true, bool $byHand = false ): string {
 		if ( ! $refunded ) {
 			/* translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence. */
 			return sprintf( __( 'The shop can\'t print your own graphic on %1$s. Nothing was taken for the deck, so there is nothing to refund. %2$s', 'creative-skateboard-builder' ), $deck, $reason );
+		}
+		if ( $byHand ) {
+			/* translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence. */
+			return sprintf( __( 'The shop can\'t print your own graphic on %1$s, and will pay you back for the deck. %2$s', 'creative-skateboard-builder' ), $deck, $reason );
 		}
 		/* translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence. */
 		return sprintf( __( 'The shop can\'t print your own graphic on %1$s, and has refunded the deck. %2$s', 'creative-skateboard-builder' ), $deck, $reason );
@@ -215,6 +222,16 @@ final class ReviewWords {
 	public static function notRefunded(): string {
 		/* translators: %s: what WooCommerce or the payment method said, which may be empty. */
 		return __( 'WooCommerce couldn\'t refund the deck, so the graphic is still waiting. It said: %s', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * Where a refusal stands, and the notice once it is made, where its refund is recorded but the payment method can't
+	 * send it: nothing was paid back, and staff pay it (walkthrough D-7, D-2826).
+	 *
+	 * @since 1.10.0
+	 */
+	public static function paidBack(): string {
+		return __( 'Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself.', 'creative-skateboard-builder' );
 	}
 
 	/**

@@ -47,6 +47,8 @@ export default {
 		'!tests/e2e/support/runner-speed.ts',
 		// And Firefox's scratch homes, which tests/js/e2e-firefox-home.test.ts imports (D-2720, D-2747).
 		'!tests/e2e/support/firefox-home.ts',
+		// And the note of the page a failed test was last served, which tests/js/e2e-served.test.ts imports (#292, D-2790).
+		'!tests/e2e/support/served.ts',
 	],
 	thresholds: { high: 100, low: 98, break: 98 },
 	coverageAnalysis: 'perTest',

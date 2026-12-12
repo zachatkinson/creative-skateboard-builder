@@ -2,5 +2,5 @@
 # in tools/gates.sh). One a line: the path, the decision that says why, and the reason in a few words. A new file that
 # reads core's tables fails the gate until it uses WordPress's or WooCommerce's API, or is decided and listed here.
 src/Repository/ProductMetaRepository.php D-202 primes WooCommerce's own meta cache with the rows WC_Data_Store_WP::read_meta() reads, for several products at once
-src/Install/Uninstaller.php D-2036 uninstall reads postmeta's distinct keys under the plugin's prefix, which no API lists, to delete each by key
+src/Install/Uninstaller.php D-2036 uninstall reads postmeta's distinct keys under the plugin's prefix, which no API lists, to delete each by key, and the options table's transients by prefix (D-2019)
 src/Repository/GraphicMetaRepository.php D-2838 writes a graphic's own post's record in one UPDATE held to the value read, a compare-and-swap; the meta API's call for it, update_post_meta()'s previous value, is refused by PHPStan's rule for products and orders

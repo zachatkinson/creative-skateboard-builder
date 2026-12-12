@@ -31,13 +31,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 		?>
 		<section class="cbuild-review-graphic" aria-labelledby="<?php echo esc_attr( $cbuild_id ); ?>">
 			<?php if ( null !== $cbuild_art ) : ?>
-				<div class="cbuild-review-graphic__proof" role="img" aria-label="<?php esc_attr_e( 'Proof: the graphic on the deck, nose up, with the cut line, the bleed and the safe area', 'creative-skateboard-builder' ); ?>" style="<?php echo esc_attr( (string) $cbuild_art['styles']['frame'] ); ?>">
-					<div class="cbuild-review-graphic__bleed" style="<?php echo esc_attr( (string) $cbuild_art['styles']['bleed'] ); ?>">
-						<img class="cbuild-review-graphic__art" alt="" src="<?php echo esc_url( (string) $cbuild_line['shown'] ); ?>" style="<?php echo esc_attr( (string) $cbuild_art['styles']['art'] ); ?>">
-					</div>
-					<div class="cbuild-review-graphic__guide cbuild-review-graphic__guide--bleed" style="<?php echo esc_attr( (string) $cbuild_art['styles']['bleed'] ); ?>"></div>
-					<div class="cbuild-review-graphic__guide" style="<?php echo esc_attr( (string) $cbuild_art['styles']['cut'] ); ?>"></div>
-					<div class="cbuild-review-graphic__guide cbuild-review-graphic__guide--safe" style="<?php echo esc_attr( (string) $cbuild_art['styles']['safe'] ); ?>"></div>
+				<div class="cbuild-review-graphic__proof">
+					<?php
+					// The shopper's proof, drawn by the one partial (walkthrough D-8, D-2827).
+					$cbuild_proof       = array(
+						'src'    => (string) $cbuild_line['shown'],
+						'white'  => (bool) $cbuild_line['white'],
+						'styles' => (array) $cbuild_art['styles'],
+					);
+					$cbuild_proof_label = __( 'Proof: the shopper\'s graphic as it prints on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes', 'creative-skateboard-builder' );
+					require __DIR__ . '/../graphic/proof-deck.php';
+					?>
 				</div>
 			<?php endif; ?>
 			<div class="cbuild-review-graphic__facts">

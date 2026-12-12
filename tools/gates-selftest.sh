@@ -31,6 +31,7 @@ for fixture in "$fixtures"/*.fixture; do
 		*.block-index.ts) mkdir -p "$root/assets/src/builder"; cp "$fixture" "$root/assets/src/builder/index.ts" ;;
 		6-*|11-*|12-*|13-*) mkdir -p "$root/src/Domain"; cp "$fixture" "$root/src/Domain/Probe.php" ;;
 		22-*) mkdir -p "$root/src/Repository"; cp "$fixture" "$root/src/Repository/Probe.php" ;;
+		*.e2e.php) mkdir -p "$root/tests/e2e/mu-plugins"; cp "$fixture" "$root/tests/e2e/mu-plugins/probe.php" ;;
 		14-*|15-*) mkdir -p "$root/assets/src/builder"; cp "$fixture" "$root/assets/src/builder/probe.ts" ;;
 		16-*) mkdir -p "$root/assets/src/builder"; cp "$fixture" "$root/assets/src/builder/block.json" ;;
 		28-*) mkdir -p "$root/assets/src/builder"; cp "$fixture" "$root/assets/src/builder/probe.ts" ;;
@@ -114,6 +115,36 @@ if [ "$code" -ne 0 ]; then
 	echo "Gates self-test: gate 32 failed under CI on an answer that came the second time:"; echo "$out"; status=1
 fi
 count=$((count + 3))
+rm -rf "$root"
+# Gate 44 with a php that cannot read the decisions and says nothing, as tools/gate-decisions.php's exit 2 or a missing
+# php: no fault is printed, and that must not read as a file in step (CI-6, D-2864).
+root="$(mktemp -d)"
+mkdir -p "$root/src" "$root/docs" "$gh_stub/bin"
+printf '<?php\ndeclare( strict_types=1 );\n' > "$root/creative-skateboard-builder.php"
+printf '<?php\ndeclare( strict_types=1 );\n' > "$root/uninstall.php"
+printf '# Decisions\n' > "$root/docs/DECISIONS.md"
+printf '#!/usr/bin/env bash\nexit 2\n' > "$gh_stub/bin/php"
+chmod +x "$gh_stub/bin/php"
+code=0
+out="$(PATH="$gh_stub/bin:$PATH" CBUILD_GATES_ROOT="$root" CBUILD_GATES_ONLY=44 bash "$tools/gates.sh" 2>&1)" || code=$?
+if [ "$code" -eq 0 ] || ! grep -q '^Gate 44: docs/DECISIONS.md could not be checked' <<<"$out"; then
+	echo "Gates self-test: gate 44 passed a check of the decisions that could not run."; status=1
+fi
+count=$((count + 1))
+# CBUILD_GATES_ONLY takes several gates, as the documents' own (docs.yml and the pre-commit hook, CI-2, D-2864): a
+# snippet one of them rejects is rejected, and a gate left out of the list does not run.
+printf '# Decisions\n\n## Index\n\n- [D-1 · One](#d-1)\n\n## The decisions\n\n### D-1 · One\n\n### D-1 · One again\n' > "$root/docs/DECISIONS.md"
+code=0
+out="$(CBUILD_GATES_ROOT="$root" CBUILD_GATES_ONLY='36 44' bash "$tools/gates.sh" 2>&1)" || code=$?
+if [ "$code" -eq 0 ] || ! grep -q '^Gate 44: ' <<<"$out"; then
+	echo "Gates self-test: a list of gates did not run gate 44."; status=1
+fi
+code=0
+out="$(CBUILD_GATES_ROOT="$root" CBUILD_GATES_ONLY='36 43' bash "$tools/gates.sh" 2>&1)" || code=$?
+if [ "$code" -ne 0 ]; then
+	echo "Gates self-test: a list of gates ran one it does not name:"; echo "$out"; status=1
+fi
+count=$((count + 2))
 rm -rf "$root" "$gh_stub"
 # The runs that measure the domain, and the benchmark, must fail when there is nothing for them to measure (D-062).
 empty="$(mktemp -d)"

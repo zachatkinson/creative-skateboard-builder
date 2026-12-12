@@ -18,6 +18,8 @@
 #                                                   to the merge base (D-1833)
 #   bash tools/decisions-kept.sh <wave base>        always: every decision on the wave base still at HEAD, with its
 #                                                   title (#314, D-2787)
+#   bash tools/workflow-lint.sh                     .github/ changed: actionlint and zizmor, as CI's scope job runs
+#                                                   them (CI-3, D-2865)
 #   npm run mutate:js -- --diff <merge base>        TypeScript changed: StrykerJS on the changed lines
 #   npm run build, then npm run budget              always, then the budget when assets/ changed
 #   composer i18n:check                             always: the POT current and the translators gate, in the
@@ -30,8 +32,9 @@
 # line (D-1834). Each step's output is in tmp/handback/, and a red step's last lines are printed above the block. Last,
 # an untracked file under tests/ fails it, named: a test removes what it writes (W0-4, D-1835).
 # Run in a lane's ports, it takes the lane's lock as /verify does, and refuses while another command holds it.
-# CBUILD_COMPOSER, CBUILD_NPM, CBUILD_FOCUSED and CBUILD_VERIFY stand in for Composer, npm, focused.sh and verify.sh in
-# tools/landing-selftest.sh, which also holds the steps to CI's jobs so the two can't drift.
+# CBUILD_COMPOSER, CBUILD_NPM, CBUILD_FOCUSED, CBUILD_VERIFY and CBUILD_WORKFLOW_LINT stand in for Composer, npm,
+# focused.sh, verify.sh and workflow-lint.sh in tools/landing-selftest.sh, which also holds the steps to CI's scope,
+# static, js and mutation jobs so the two can't drift.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -44,6 +47,7 @@ steps() {
 		php	composer audit:deps	locks
 		php	composer infection:diff	src
 		php	bash tools/decisions-kept.sh	always
+		php	bash tools/workflow-lint.sh	workflows
 		js	npm run types	always
 		js	npm run check	always
 		js	npm run mutate:js	ts
@@ -53,10 +57,17 @@ steps() {
 		after	bash tools/focused.sh	always
 	EOF
 }
-# The commands CI's static, js and mutation jobs run that the handback leaves out, and why.
+# The commands CI's scope, static, js and mutation jobs run that the handback leaves out, and why.
 not_run() {
 	cat <<- 'EOF'
 		npm ci	The lane's packages are installed already; CI's runner starts with none.
+		gitleaks	CI's scope job scans the pull request's commits for secrets with gitleaks' own action, before any other job; the handback pushes nothing, and no gitleaks is pinned for a lane.
+		bash tools/ci-code-hash.sh	CI's own choice of what a run skips (D-188); tools/ci-code-hash-selftest.sh in composer gates holds it.
+		bash tools/ci-code-passed.sh	The same choice: it asks GitHub for the marker of a run that passed this code.
+		bash tools/ci-pick.sh	A manual run's choice of legs (D-1082); tools/ci-pick-selftest.sh in composer gates holds it.
+		bash tools/visual.sh	Named in the scope job's list of browser parts for CI's browser jobs, which run the full set (D-1660); the handback runs focused.sh.
+		npm run test:e2e	The same list: the coverage map's run is a browser job's.
+		npm run upgrade:all	The same list: the update from each release is a browser job's, and a release's.
 		php -l	CI parses the main file and what it loads on PHP 7.4, the oldest WordPress runs; a lane has PHP 8.5 alone, and the lint's PHPCompatibility run covers the rest.
 		composer infection	Main's push mutates everything; a lane runs the pull request's run, composer infection:diff, on its own lines.
 		bash tools/release-dry-run.sh	The zip, the SBOMs and the manifest are the release's: CI's mutation job runs them on the landing's pull request.
@@ -104,6 +115,7 @@ read -r -a composer <<< "${CBUILD_COMPOSER:-composer}"
 read -r -a npm <<< "${CBUILD_NPM:-npm}"
 read -r -a focused <<< "${CBUILD_FOCUSED:-bash tools/focused.sh}"
 read -r -a verify <<< "${CBUILD_VERIFY:-bash tools/verify.sh}"
+read -r -a workflow_lint <<< "${CBUILD_WORKFLOW_LINT:-bash tools/workflow-lint.sh}"
 
 from="$(git merge-base HEAD "$base")"
 changed="$(git diff --name-only "$from" HEAD)"
@@ -121,6 +133,7 @@ skip_reason() {
 		locks) pattern='^(composer\.lock|package-lock\.json|tools/integration/composer\.lock)$' why='no lock file changed' ;;
 		ts) pattern='^assets/src/.*\.ts$' why='no TypeScript changed' ;;
 		assets) pattern='^assets/' why='nothing in assets/ changed' ;;
+		workflows) pattern='^\.github/' why='no workflow changed' ;;
 	esac
 	grep -qE "$pattern" <<< "$changed" && return 1
 	echo "$why"
@@ -171,6 +184,7 @@ command_of() { # <command>: runs it as CI does, on this change
 		"npm run "*) "${npm[@]}" run "${1#npm run }" ;;
 		"bash tools/focused.sh") focused_step ;;
 		"bash tools/decisions-kept.sh") bash tools/decisions-kept.sh "$base" ;;
+		"bash tools/workflow-lint.sh") "${workflow_lint[@]}" ;;
 	esac
 }
 # Runs one step into its log, and writes its result: <status><TAB><command><TAB><note>.

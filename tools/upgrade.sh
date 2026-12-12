@@ -30,8 +30,7 @@ if [ -z "$previous" ]; then
 	# The newest published release a shop could be on: this version itself once it is published, as the tree after a
 	# release's tag is past it until the next milestone moves the version (D-1037), and otherwise the newest below it, by
 	# version, not by date.
-	published="$(gh release list -R "$releases" --limit 100 --json tagName --jq '.[].tagName')"
-	published="$(sed -n "s/^$slug-//p" <<< "$published")"
+	published="$(bash tools/upgrade-releases.sh --published)"
 	if grep -qx "$version" <<< "$published"; then
 		tag="$version"
 	else
@@ -77,7 +76,9 @@ noise() {
 # The plugin's data on the site as the run finds it, kept in a file and checked as the run ends (D-1022): step 1's
 # uninstall deletes every kit's documents, every part's specs and the plugin's options, the browser tests' among them.
 kept="$here/tmp/upgrade-kept.txt"
-keep() { wp eval-file "$here/tools/upgrade/keep.php" "$@" | tail -n 1; }
+# keep() and put_back(): tools/site-kept.sh, the zip lifecycle's too (ALL-N-8, D-2866).
+# shellcheck source=tools/site-kept.sh
+source tools/site-kept.sh
 found=''
 restore() {
 	# What the seed made goes with the run, so a browser run after it meets the site as it was (audit of 1.0.0, M8).
@@ -90,19 +91,7 @@ restore() {
 	# them. The browser fixture makes its own again, and what the run kept puts back the rest, such as what a browser test
 	# saved, so a browser run, a walkthrough or a look at the Catalogue check after this one meets the site it left (D-1022).
 	[ -n "$found" ] || return 0
-	local said left
-	said="$(bash tools/e2e-site.sh 2>&1)" || { echo "$said" >&2; echo "upgrade: the browser tests' shop could not be set again (tools/e2e-site.sh)" >&2; exit 1; }
-	keep put "$kept" >/dev/null
-	left="$(npx wp-env run cli -- wp eval-file "$here/tools/upgrade/keep.php" check "$kept" 2>&1 | tr -d '\r' | quiet | grep -v '^ℹ\|^✔' || true)"
-	# Nothing kept may be missing, and no kit that read may stop reading. More kits is fine: a site that started with
-	# none, as CI's updates job does, gains the browser tests' from tools/e2e-site.sh (D-1023).
-	local missing kits
-	read -r missing kits <<< "$(tail -n 1 <<< "$left")"
-	if [ "${missing:-x}" != 0 ] || ! [ "${kits:-0}" -ge "$found" ] 2>/dev/null; then
-		sed '$d' <<< "$left" >&2
-		echo "upgrade: the site was not left as the run found it: $(tail -n 1 <<< "$left" | sed 's/ / of the plugin'"'"'s data missing, kits that read: /') (before: $found)" >&2
-		exit 1
-	fi
+	put_back "$found" upgrade "$kept"
 }
 trap restore EXIT
 
@@ -174,15 +163,33 @@ wp plugin install "$here/tmp/upgrade/old.zip" --force --activate >/dev/null
 # older one it is made deactivated, as the readme's upgrade notice says, and the check of its container in the update's
 # request is not made: an older release's code may call what later releases removed (D-2046, Zach 5 Dec). Before 0.6.0,
 # the releases were the agency's own builds, updated deactivated as their readme said (D-208).
-published="${published:-$(gh release list -R "$releases" --limit 100 --json tagName --jq '.[].tagName' | sed -n "s/^$slug-//p")}"
+published="${published:-$(bash tools/upgrade-releases.sh --published)}"
 live="$(printf '%s\n' "$published" | bash tools/upgrade-releases.sh --live "$version")" || fail "the release updated live to $version was not found"
 clean=1
 [ "$(printf '%s\n%s\n' "$from" "$live" | sort -V | sed -n 1p)" = "$live" ] || clean=0
 
+# old_fixture: the previous release's own browser fixture, read from its tag and run on the site, its answer in `said`.
+old_fixture() {
+	rm -rf tmp/upgrade/fixture && mkdir -p tmp/upgrade/fixture
+	git rev-parse -q --verify "refs/tags/v$from" >/dev/null || git fetch -q --depth=1 origin tag "v$from" 2>/dev/null || true
+	said=''
+	if git cat-file -e "v$from:tests/e2e/fixtures/shop.php" 2>/dev/null; then
+		# Each file read from the tag itself: from 1.2.0, .gitattributes export-ignores tests/ (D-346), so git archive of
+		# the tag gives nothing (D-414).
+		git ls-tree -r --name-only "v$from" tests/e2e/fixtures | while IFS= read -r path; do
+			mkdir -p "tmp/upgrade/fixture/$(dirname "$path")"
+			git show "v$from:$path" > "tmp/upgrade/fixture/$path"
+		done
+		said="$(wp_said eval-file "$here/tmp/upgrade/fixture/tests/e2e/fixtures/shop.php")"
+		# shellcheck disable=SC2001 # sed indents every line of the answer; a parameter expansion would miss the first.
+		case "$said" in *"Fatal error"*|*"Error:"*) echo "$said" | sed 's/^/   /'; fail "$from's own fixture did not run" ;; esac
+	fi
+}
+
 if [ "$clean" = 0 ]; then
 	echo "2. From $from, before $live: updated deactivated, as the readme's upgrade notice says (D-2046)."
 else
-echo "2. $from's container, asked for each of its services from $version's files."
+echo "2. $from's container, asked for each of its services from $version's files, and a shopper's page begun on it."
 wp plugin install "$here/tmp/upgrade/old.zip" --force >/dev/null
 said="$(wp_said --skip-plugins="$copy" eval-file "$here/tools/upgrade/graph.php" services "wp-content/plugins/$copy" "$here/tmp/upgrade/services.json")"
 echo "$said" | grep . | sed 's/^/   /'
@@ -203,6 +210,17 @@ same_wiring() {
 if [ -z "${1:-}" ] && [ ! -f .wp-env.override.json ] && ! { cmp -s "tmp/upgrade/old/$copy/src/Container.php" tests/Fixtures/previous-release/Container.php.txt && same_wiring && cmp -s tmp/upgrade/services.json tests/Fixtures/previous-release/services.json; }; then
 	fail "tests/Fixtures/previous-release/ is not $from's: copy tmp/upgrade/old/$copy/src/Container.php to its Container.php.txt, each file of its src/Wiring/ to Wiring/<name>.php.txt and tmp/upgrade/services.json to its services.json, rebuild its constructions.json and members.json with php tools/upgrade/calls.php (D-1450, D-1351) and its reaches.json with php tests/Support/write-previous-reaches.php, and run the unit suite (D-880)"
 fi
+# A shopper's page begun on the previous release and drawn after the files are replaced (tools/upgrade/straddle.php,
+# D-1610, D-1611): its old BuilderPage::render() includes this release's templates, and its old StepShelf loads this
+# release's classes. The script was run by hand once, for 1.7.0, and by nothing since (ALL-N-6, D-2866). It runs here,
+# before the graph checks, while the copy's folder still holds the previous release's files and its schema is its own:
+# on a kit that release's own fixture makes, which step 3's clean install removes with the rest.
+old_fixture
+deck="$(wp eval-file "$here/tools/upgrade/seed.php" deck | tail -n 1)"
+case "$deck" in deck:[1-9]*) ;; *) said_nothing "$from's fixture made no published kit with a deck step to draw: '$deck'" ;; esac
+said="$(wp_said --skip-plugins="$copy" eval-file "$here/tools/upgrade/straddle.php" "wp-content/plugins/$copy" "$here/tmp/upgrade/new/$copy" "${deck#deck:}")"
+echo "$said" | grep . | sed 's/^/   /'
+case "$said" in *Success:*) ;; *) fail "a shopper's page begun on $from does not draw on $version's files" ;; esac
 for kind in admin cron cli; do
 	wp plugin install "$here/tmp/upgrade/old.zip" --force >/dev/null
 	said="$(wp_said --skip-plugins="$copy" eval-file "$here/tools/upgrade/graph.php" check "wp-content/plugins/$copy" "$here/tmp/upgrade/services.json" "$here/tmp/upgrade/new/$copy" "$kind")"
@@ -224,19 +242,7 @@ seed="$(wp eval-file "$here/tools/upgrade/seed.php" | tail -n 1)"
 case "$seed" in order:*) ;; *) fail "the shop's data was not made on $from: $seed" ;; esac
 # The release's own kits, parts and specs, made by its own browser fixture with its own classes, so they are stored as
 # that release stored them (D-232). Kits arrived in 0.4.0; before then, the fixture made none.
-rm -rf tmp/upgrade/fixture && mkdir -p tmp/upgrade/fixture
-git rev-parse -q --verify "refs/tags/v$from" >/dev/null || git fetch -q --depth=1 origin tag "v$from" 2>/dev/null || true
-if git cat-file -e "v$from:tests/e2e/fixtures/shop.php" 2>/dev/null; then
-	# Each file read from the tag itself: from 1.2.0, .gitattributes export-ignores tests/ (D-346), so git archive of
-	# the tag gives nothing (D-414).
-	git ls-tree -r --name-only "v$from" tests/e2e/fixtures | while IFS= read -r path; do
-		mkdir -p "tmp/upgrade/fixture/$(dirname "$path")"
-		git show "v$from:$path" > "tmp/upgrade/fixture/$path"
-	done
-	said="$(wp_said eval-file "$here/tmp/upgrade/fixture/tests/e2e/fixtures/shop.php")"
-	# shellcheck disable=SC2001 # sed indents every line of the answer; a parameter expansion would miss the first.
-	case "$said" in *"Fatal error"*|*"Error:"*) echo "$said" | sed 's/^/   /'; fail "$from's own fixture did not run" ;; esac
-fi
+old_fixture
 kits="$(wp eval-file "$here/tools/upgrade/seed.php" kits | tail -n 1)"
 # The kits the old release reads, how many have the 3D view on, and how many of those show both views or open in 3D
 # ("kits:8 3d:4 both:3 first:1"). A release before 1.5.0 has no board view, and seed.php counts its kits as D-690

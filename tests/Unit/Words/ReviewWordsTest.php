@@ -69,6 +69,10 @@ final class ReviewWordsTest extends TestCase {
 		self::assertSame( 'Refused, and the deck refunded.', ReviewWords::state( ReviewState::Refused ) );
 		self::assertSame( 'Refused. Nothing was refunded, as the order isn\'t paid.', ReviewWords::state( ReviewState::Refused, false ) );
 		self::assertSame( 'Approved for print.', ReviewWords::state( ReviewState::Approved, false ) );
+		// Walkthrough D-7 (D-2826): a refund the payment method can't send says plainly nothing was paid back.
+		self::assertSame( 'Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself.', ReviewWords::state( ReviewState::Refused, true, true ) );
+		self::assertSame( 'Refused. Nothing was refunded, as the order isn\'t paid.', ReviewWords::state( ReviewState::Refused, false, true ) );
+		self::assertSame( ReviewWords::state( ReviewState::Refused, true, true ), ReviewWords::paidBack(), 'the notice says the same' );
 		$said = array_map( static fn( ReviewRefusal $refusal ): string => ReviewWords::refused( $refusal ), ReviewRefusal::cases() );
 		self::assertSame(
 			array(
@@ -88,6 +92,8 @@ final class ReviewWordsTest extends TestCase {
 		self::assertSame( 'Your own graphic on Deck 8.5 is approved and goes to print.', ReviewWords::approved( 'Deck 8.5' ) );
 		self::assertSame( 'The shop can\'t print your own graphic on Deck 8.5, and has refunded the deck. It is too soft.', ReviewWords::refusedNote( 'Deck 8.5', 'It is too soft.' ) );
 		self::assertSame( 'The shop can\'t print your own graphic on Deck 8.5. Nothing was taken for the deck, so there is nothing to refund. It is too soft.', ReviewWords::refusedNote( 'Deck 8.5', 'It is too soft.', false ) );
+		self::assertSame( 'The shop can\'t print your own graphic on Deck 8.5, and will pay you back for the deck. It is too soft.', ReviewWords::refusedNote( 'Deck 8.5', 'It is too soft.', true, true ), 'paid back by hand (D-2826)' );
+		self::assertSame( 'The shop can\'t print your own graphic on Deck 8.5. Nothing was taken for the deck, so there is nothing to refund. It is too soft.', ReviewWords::refusedNote( 'Deck 8.5', 'It is too soft.', false, true ) );
 		self::assertSame( 'Nothing was refunded, as the order isn\'t paid. Take the deck off the order before it is paid.', ReviewWords::unpaid() );
 		self::assertSame( 'WooCommerce couldn\'t refund the deck, so the graphic is still waiting. It said: Declined.', sprintf( ReviewWords::notRefunded(), 'Declined.' ) );
 	}

@@ -1,7 +1,6 @@
 /*
- * An order's Your own graphic box (Order\GraphicReviewBox, A3, D-2206): the proof's boxes placed as the builder's
- * stylesheet places them, nose up and left to right in any language (the proof is ltr, so its inline start is its
- * left), and the guides told apart by their line.
+ * An order's Your own graphic box (Order\GraphicReviewBox, A3, D-2206): each line's proof beside its facts and
+ * controls. The proof itself is the shopper's, styled by graphic-deck.css, which the box prints first (D-2827).
  */
 .cbuild-review-graphic {
 	display: flex;
@@ -13,39 +12,8 @@
 }
 
 .cbuild-review-graphic__proof {
-	position: relative;
-	max-inline-size: 10rem;
+	inline-size: 10rem;
 	flex: none;
-	direction: ltr;
-}
-
-.cbuild-review-graphic__proof > *,
-.cbuild-review-graphic__art {
-	position: absolute;
-	inset-block-start: var(--cbuild-layer-y);
-	inset-inline-start: var(--cbuild-layer-x);
-	inline-size: var(--cbuild-layer-width, auto);
-	block-size: var(--cbuild-layer-height, auto);
-	box-sizing: border-box;
-	max-inline-size: none;
-}
-
-.cbuild-review-graphic__bleed {
-	overflow: hidden;
-	background: #fff;
-}
-
-.cbuild-review-graphic__guide {
-	border: 2px solid #1d2327;
-	pointer-events: none;
-}
-
-.cbuild-review-graphic__guide--bleed {
-	border-style: dashed;
-}
-
-.cbuild-review-graphic__guide--safe {
-	border-style: dotted;
 }
 
 .cbuild-review-graphic__facts {

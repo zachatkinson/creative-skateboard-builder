@@ -29,8 +29,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class UploadLink {
 
 	/**
-	 * The step's cards, the picked one that takes a graphic given the link's words in `upload`, on its own line,
-	 * `hasUpload`, shown; each other's `upload` empty and its line hidden (D-2812).
+	 * The step's cards, each whose deck takes a graphic given the link's words in `upload`, and the picked one's line,
+	 * `hasUpload`, shown where the editor offers an upload; every other's line hidden (D-2812). The words are on each
+	 * such card, so the store keeps the line's room at the deck's press, as tall as the link its answer brings (D-2814).
 	 *
 	 * @since 1.10.0
 	 *
@@ -45,17 +46,12 @@ final class UploadLink {
 		$open            = self::open( $editor );
 		$step['options'] = array_map(
 			static function ( mixed $card ) use ( $open ): array {
-				$card = Cast::map( $card );
-				if ( ! $open || true !== ( $card['checked'] ?? false ) || '' === Cast::str( $card['graphic'] ?? null ) ) {
-					return array(
-						'upload'    => '',
-						'hasUpload' => false,
-					) + $card;
-				}
+				$card  = Cast::map( $card );
+				$takes = '' !== Cast::str( $card['graphic'] ?? null );
 				// On a line of its own, apart from the swaps', which a deck never has (#135, D-2812).
 				return array(
-					'upload'    => UploadWords::link(),
-					'hasUpload' => true,
+					'upload'    => $takes ? UploadWords::link() : '',
+					'hasUpload' => $takes && $open && true === ( $card['checked'] ?? false ),
 				) + $card;
 			},
 			Cast::items( $step['options'] )

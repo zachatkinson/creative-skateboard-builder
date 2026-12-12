@@ -27,6 +27,7 @@ Everything a shop owner can set, with its default and its range. A setting is ad
 - [Milestone 20 (1.10.0)](#milestone-20-1100)
   - [Kit features (D-2492)](#kit-features-d-2492)
   - [Proofs, approval and printing (A3)](#proofs-approval-and-printing-a3)
+  - [Selling custom decks alone (D-2771)](#selling-custom-decks-alone-d-2771)
 - [Options beside the settings](#options-beside-the-settings)
 
 ## Milestone 1 (0.1.0)
@@ -357,6 +358,12 @@ Six more keys of `cbuild_settings`, at WooCommerce > Settings > Builder in a car
 | `graphic_print_type` | `png` | `manage_woocommerce` | Print file type: **PNG** (`png`), which loses nothing and both of WordPress's image editors write, or **JPEG** (`jpeg`), quality 95. Either is sRGB with the sRGB profile embedded, as print services take it; the printer turns it with its own press profile. There is no CMYK setting: CMYK would be added only with the printer's own ICC profile (D-2491, D-2503). |
 | `graphic_print_bleed` | `0.125` | `manage_woocommerce` | Print bleed: how far the print file runs past the cut line on every side, in inches with up to three decimals, from 0 to 0.5. A comma is read as a point. The editor's guides and legend, the shopper's proof and staff's proof draw the same bleed, and Fill covers it (D-2511). |
 | `graphic_refusals` | empty | `manage_woocommerce` | Reasons to refuse a graphic: one a line, up to 10 of 200 characters. Staff choose one when they refuse a graphic, and the shopper is told it. Empty, the plugin's own three: the shopper doesn't own the art, it is too soft to print, or it shows something the shop doesn't print. |
+
+### Selling custom decks alone (D-2771)
+
+A recipe, with no setting of its own: a kit sells a custom deck by itself when its Build tab has the deck slot alone, or the deck with **A build must have one** ticked and every other slot left unticked. Tick **Takes your own graphic** on the deck's Part specs tab (see [Takes your own graphic](#takes-your-own-graphic-a1)) and leave the kit's **Your own graphic** switch on.
+
+A build with no part besides the deck has nothing to assemble (`Domain\Kit\BuildAssembly`, D-2825): the review offers no assembly, the cart, a saved build and the order charge none and name none, its assembly time and returns notice are left out, whatever **Who chooses assembly** says. The picture is headed "Your deck", and the 3D view offers no trick buttons. A kit that requires a part besides the deck is a complete board and is assembled as before; a deck-led kit is assembled, as the kit decides, once the shopper adds a part besides the deck.
 
 ## Options beside the settings
 

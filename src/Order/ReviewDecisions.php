@@ -67,7 +67,9 @@ final class ReviewDecisions implements ReviewTold {
 	 * @param bool   $refunded Whether the line was refunded.
 	 */
 	public function refused( int $order, int $item, string $reason, bool $refunded ): void {
-		$this->reviews->note( $order, ReviewWords::refusedNote( self::deck( $order, $item ), ReviewWords::told( $reason ), $refunded ), false );
+		// Whether the shop pays the refund back by hand, read from the line as kept (D-2826).
+		$review = ( $this->reviews->lines( $order )[ $item ] ?? null )['review'] ?? null;
+		$this->reviews->note( $order, ReviewWords::refusedNote( self::deck( $order, $item ), ReviewWords::told( $reason ), $refunded, $refunded && true === $review?->byHand ), false );
 		if ( ! $refunded ) {
 			$this->reviews->note( $order, ReviewWords::unpaid(), false );
 		}

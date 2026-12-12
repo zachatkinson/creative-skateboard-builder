@@ -65,6 +65,11 @@ final class InMemoryGraphicReviews implements GraphicReviews, ReviewLocks {
 	public bool $paid  = true;
 	public bool $ended = false;
 
+	/**
+	 * Whether the payment method sends a refund itself (D-2826).
+	 */
+	public bool $sends = true;
+
 	public function lines( int $order ): array {
 		return $this->orders[ $order ] ?? array();
 	}
@@ -76,6 +81,10 @@ final class InMemoryGraphicReviews implements GraphicReviews, ReviewLocks {
 	public function refund( int $order, int $item, string $reason, string $byHand ): ?string {
 		$this->refunds[] = array( $order, $item, $reason, $byHand );
 		return $this->refunding ? null : 'The gateway refused.';
+	}
+
+	public function byHand( int $order, int $item ): bool {
+		return ! $this->sends;
 	}
 
 	public function lock( int $order, int $item, int $now ): bool {

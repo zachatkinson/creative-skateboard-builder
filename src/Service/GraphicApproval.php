@@ -203,8 +203,9 @@ final class GraphicApproval {
 			return ReviewRefusal::Missing;
 		}
 		// Nothing was taken on an order not paid, so nothing is refunded (A4's audit, F3, D-2692).
-		$paid    = $this->reviews->paid( $order );
-		$refused = in_array( $reason, $reasons, true ) ? $found['review']->refuse( $reason, $by, $this->clock->now(), $paid ) : null;
+		$paid = $this->reviews->paid( $order );
+		// A refund the payment method can't send is recorded, and staff pay it back; the words say so (D-7, D-2826).
+		$refused = in_array( $reason, $reasons, true ) ? $found['review']->refuse( $reason, $by, $this->clock->now(), $paid, $paid && $this->reviews->byHand( $order, $item ) ) : null;
 		if ( null === $refused ) {
 			return $found['review']->decided() ? ReviewRefusal::Decided : ReviewRefusal::NoReason;
 		}

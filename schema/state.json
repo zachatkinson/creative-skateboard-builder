@@ -2829,8 +2829,9 @@
 			"type": "object",
 			"properties": {
 				"graphic": { "description": "From 1.9.0 (the 1.9.0 audit's D-16, D-2267): on the deck step, where the kit offers the shopper's own graphic and the card's deck takes one, the words that say so; empty otherwise.", "type": "string" },
-				"upload": { "description": "From 1.10.0 (#295, D-2736): on the deck step, on the picked card whose deck takes the shopper's graphic where the editor offers an upload, the words of its link to the upload, on a line of its own, which `hasUpload` then shows (D-2812); empty otherwise.", "type": "string" },
+				"upload": { "description": "From 1.10.0 (#295, D-2736): on the deck step, on each card whose deck takes the shopper's graphic, the words of its link to the upload, on a line of its own, which `hasUpload` shows on the picked card (D-2812, D-2814); empty otherwise.", "type": "string" },
 				"hasUpload": { "description": "From 1.10.0 (D-2812): whether the card shows the line of its link to the upload, `upload`: on the deck step, on the picked card whose deck takes the shopper's graphic where the editor offers an upload; false otherwise.", "type": "boolean" },
+				"uploadHeld": { "description": "The store's, never the server's: whether the card keeps the room of the line of its link to the upload, unseen, from a deck's press to the next press (1.10.0, #228, D-2814).", "type": "boolean" },
 				"id": { "description": "The part's ID.", "type": "integer" },
 				"preload": {
 					"description": "A deck's board image, which the store fetches as the shopper points at its card: the files the picture will draw it with once picked (1.1.0, D-308).",

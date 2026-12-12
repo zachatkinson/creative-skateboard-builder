@@ -2696,13 +2696,17 @@ export interface StepCard {
 	 */
 	graphic?: string;
 	/**
-	 * From 1.10.0 (#295, D-2736): on the deck step, on the picked card whose deck takes the shopper's graphic where the editor offers an upload, the words of its link to the upload, on a line of its own, which `hasUpload` then shows (D-2812); empty otherwise.
+	 * From 1.10.0 (#295, D-2736): on the deck step, on each card whose deck takes the shopper's graphic, the words of its link to the upload, on a line of its own, which `hasUpload` shows on the picked card (D-2812, D-2814); empty otherwise.
 	 */
 	upload?: string;
 	/**
 	 * From 1.10.0 (D-2812): whether the card shows the line of its link to the upload, `upload`: on the deck step, on the picked card whose deck takes the shopper's graphic where the editor offers an upload; false otherwise.
 	 */
 	hasUpload?: boolean;
+	/**
+	 * The store's, never the server's: whether the card keeps the room of the line of its link to the upload, unseen, from a deck's press to the next press (1.10.0, #228, D-2814).
+	 */
+	uploadHeld?: boolean;
 	/**
 	 * The part's ID.
 	 */

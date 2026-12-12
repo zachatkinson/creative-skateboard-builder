@@ -201,8 +201,13 @@ final class GraphicReviewActions {
 			return $decision;
 		}
 		// Refunded unless the order wasn't paid, when nothing was taken (A4's audit, F3, D-2692).
-		$line = ( $this->reviews )()->lines( $order )[ $item ] ?? null;
-		return null === $line || $line['review']->refunded ? 'refuse' : 'refuse_unpaid';
+		$review = ( ( $this->reviews )()->lines( $order )[ $item ] ?? null )['review'] ?? null;
+		// And where the payment method can't send the refund, the shop pays it back by hand (D-2826).
+		return match ( true ) {
+			null !== $review && ! $review->refunded => 'refuse_unpaid',
+			null !== $review && $review->byHand     => 'refuse_by_hand',
+			default                                 => 'refuse',
+		};
 	}
 
 	/**
