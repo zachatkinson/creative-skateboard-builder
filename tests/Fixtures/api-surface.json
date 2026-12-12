@@ -9,6 +9,7 @@
         "cbuild_delivery_line",
         "cbuild_email_picture",
         "cbuild_graphic_limits",
+        "cbuild_graphic_reason",
         "cbuild_guided_start",
         "cbuild_help_me_choose",
         "cbuild_kit_text",

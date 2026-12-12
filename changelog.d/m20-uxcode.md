@@ -1,3 +1,9 @@
+### Added
+
+- `cbuild_graphic_reason`, a filter on a reason a graphic was refused for as its reader is told it, so a shop that writes its own reasons in one language can have each said in the reader's (D-2926).
+
+### Changed
+
 ### Fixed
 
 - The Kit features card's summary takes its plural from how many features are on, so French no longer says "1 fonctions" (D-2920).

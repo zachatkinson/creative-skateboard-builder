@@ -1781,6 +1781,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2923 · The colon between a kit and the features it sets is the translator's · 2026-12-12](#d-2923--the-colon-between-a-kit-and-the-features-it-sets-is-the-translators--2026-12-12)
 - [D-2924 · The settings' form with no script prints each field's length and its keypad · 2026-12-12](#d-2924--the-settings-form-with-no-script-prints-each-fields-length-and-its-keypad--2026-12-12)
 - [D-2925 · The admin's words say "a file" and "an image", not "JPEG or PNG" · 2026-12-12](#d-2925--the-admins-words-say-a-file-and-an-image-not-jpeg-or-png--2026-12-12)
+- [D-2926 · `cbuild_graphic_reason`: another plugin may say a refusal reason in its reader's language · 2026-12-12](#d-2926--cbuild_graphic_reason-another-plugin-may-say-a-refusal-reason-in-its-readers-language--2026-12-12)
 
 ## The decisions
 
@@ -24877,5 +24878,15 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 **Decision.** The four say "a file" and "an image". Nothing is lost: the type is not what those settings are about, and the builder's own lead names the types the shop takes. `TypeNamesTest` reads every string literal under `src/` and fails for one that writes the two types out; a translator's comment may still give them as an example.
 
 **Tests.** `TypeNamesTest::test_no_string_writes_the_types_out`: red, "+ 0 => 'GraphicTermFields.php:94'" and three more.
+
+**Status:** Accepted.
+
+### D-2926 · `cbuild_graphic_reason`: another plugin may say a refusal reason in its reader's language · 2026-12-12
+
+**Context.** The 1.10.0 audit's UX-5. The plugin's own three reasons are kept in English and translated where they are read (D-2694). The shop's own, from Reasons to refuse a graphic, are one text in one language, and `ReviewWords::told()` passed them on as written, so a shop that sells in two languages emailed every shopper the reason in one. Every other text an owner types passes through a filter (`cbuild_kit_text`, `cbuild_slot_label`, `cbuild_preset_label`).
+
+**Decision.** `ReviewWords::told()` asks `cbuild_graphic_reason` with the reason as told and the reason as kept, wherever a reason is read: the list staff choose from, in their language, and the Graphic refused email and the order's note, in the order's, since WooCommerce has switched to it by then. The answer is plain text, tags stripped; one that is not a string or has no words keeps the reason. What is kept on the line and the key the form sends are made from the reason as kept and never pass through the filter, so a translation cannot change which reason was chosen. It is new public API, `@since 1.10.0`, in docs/HOOKS.md, the snapshot and the changelog. `ReviewWords` is new in 1.10.0, so the filter is in the method and not on a class of its own (D-1351).
+
+**Tests.** `ReviewWordsTest::test_another_plugin_may_say_a_reason_in_its_readers_language`: red without the filter, "-'Pas sur nos planches.' +'Not on our decks.'".
 
 **Status:** Accepted.
