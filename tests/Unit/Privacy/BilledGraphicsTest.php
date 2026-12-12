@@ -126,6 +126,23 @@ final class BilledGraphicsTest extends TestCase {
 		self::assertSame( array( self::OWN . '.png' => '/private/' . self::OWN . '.png' ), $this->billed()->files( 'shopper+1@example.com', 0 ), 'a file that is gone is not put in the archive' );
 	}
 
+	public function test_an_address_with_no_account_leaves_none_out_and_the_archive_takes_every_file(): void {
+		$other = 'dddddddddddddddddddddddddddddddd';
+		$this->keep( self::GUEST, GraphicOwner::signedIn( 0 )->key );
+		$this->keep( $other, GraphicOwner::session( 'theirs' )->key );
+		$this->line( 31, 1, self::GUEST );
+		$this->line( 31, 2, $other );
+		$this->orders->orders['shopper+1@example.com'] = array( 31 );
+		self::assertCount( 2, $this->billed()->page( 'shopper+1@example.com', 0, 1 )['found'], 'user 0 is no account, so no owner is left out' );
+		self::assertSame(
+			array(
+				self::GUEST . '.png' => '/private/' . self::GUEST . '.png',
+				$other . '.png'      => '/private/' . $other . '.png',
+			),
+			$this->billed()->files( 'shopper+1@example.com', 0 )
+		);
+	}
+
 	public function test_the_orders_are_read_a_page_at_a_time_until_a_page_is_short(): void {
 		$this->keep( self::GUEST, GraphicOwner::session( 'theirs' )->key );
 		$this->orders->orders['shopper+1@example.com'] = range( 1, BilledGraphics::PAGE + 1 );
@@ -144,6 +161,7 @@ final class BilledGraphicsTest extends TestCase {
 		$this->billed()->files( 'shopper+1@example.com', 0 );
 		self::assertCount( BilledGraphics::PAGES, $this->orders->asked, 'the archive reads 1,000 orders at most' );
 		self::assertTrue( BilledGraphicAnswers::with( GraphicPrivacyAnswers::exported( $this->privacy( ... ), null, 0 ), $this->billed(), 'nobody@example.com', 0, 0 )['done'], 'a page below 1 is the first' );
+		self::assertSame( array( 'nobody@example.com', 1, BilledGraphics::PAGE ), end( $this->orders->asked ) );
 	}
 
 	private function billed(): BilledGraphics {

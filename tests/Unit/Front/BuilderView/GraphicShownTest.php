@@ -72,6 +72,12 @@ final class GraphicShownTest extends TestCase {
 		);
 	}
 
+	public function test_the_address_names_the_order_only_where_staff_ask_through_one(): void {
+		$token = str_repeat( 'a', 32 );
+		self::assertStringContainsString( \CreativeBranding\SkateboardBuilder\Service\OrderGraphics::ORDER . '=31', GraphicShown::address( $token, 31 ) );
+		self::assertStringNotContainsString( \CreativeBranding\SkateboardBuilder\Service\OrderGraphics::ORDER . '=', GraphicShown::address( $token ) );
+	}
+
 	public function test_a_view_with_no_deck_line_is_left_as_it_is(): void {
 		$view = array(
 			'review' => array(

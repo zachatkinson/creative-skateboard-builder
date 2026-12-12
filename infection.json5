@@ -222,6 +222,17 @@
 			"Order/GraphicReviewActions.php",
 			"Order/GraphicReviewHooks.php",
 			"Order/PrintFileHooks.php",
+			// The release audit's group S (D-2830 to D-2837): wp_upload_dir() behind the folder's walk, wc_get_orders() by
+			// billing email, Action Scheduler's group, get_post_type_object() and current_user_can(), and do_action() with
+			// ReviewWords' translated notes. LeftoversTest and PrintFileTest (the walk, the print group), GraphicKeepingTest
+			// (the billed orders), GraphicReviewTest (staff's capability, the decisions' notes and actions) prove them in
+			// wp-env; what they decide is Service\GraphicLeftovers', BilledGraphics', PrintsOwed's and GraphicApproval's,
+			// which are mutated.
+			"Adapter/GraphicFolderWalk.php",
+			"Adapter/WooBilledOrders.php",
+			"Adapter/QueuedPrintJobs.php",
+			"Support/StaffSeesGraphic.php",
+			"Order/ReviewDecisions.php",
 			"Order/Email",
 			"Order/GraphicEmailHooks.php",
 			// TEST-1 (D-2140): WordPress's options, posts, terms, uploads, image editors and object cache, and WooCommerce's
@@ -558,6 +569,10 @@
 		},
 		"DecrementInteger": {
 			"ignore": [
+				// Equivalent (D-2838): the order defaults to 0 and is used only where it is above 0, so a default of -1 reads
+				// the same.
+				"CreativeBranding\\SkateboardBuilder\\Front\\BuilderView\\GraphicShown::address",
+				"CreativeBranding\\SkateboardBuilder\\Privacy\\GraphicExportItem::of",
 				// Equivalent (D-2043): BuildLines::tidy() refuses only a line of the cart it reads, whose build reads, so
 				// every refused key has its line and its kit, and no fallback for one without is reached.
 				"CreativeBranding\\SkateboardBuilder\\Cart\\HeldSentences::held",
@@ -586,6 +601,9 @@
 		},
 		"IncrementInteger": {
 			"ignore": [
+				// Equivalent (D-2838): the count of IDs not seen gone before is only asked whether it is above 0, so 2 an
+				// ID counts as 1 does.
+				"CreativeBranding\\SkateboardBuilder\\Install\\QueuePages::drain",
 				// Equivalent (D-2043), as for DecrementInteger.
 				"CreativeBranding\\SkateboardBuilder\\Cart\\HeldSentences::held"
 			],
@@ -695,6 +713,13 @@
 			"ignore": [
 				// Equivalent where GD reads AVIF, as on CI's, wp-env's and this Mac's PHP (D-2140): each guard is true.
 				"CreativeBranding\\SkateboardBuilder\\Adapter\\WpLayerFile::gdReads"
+			]
+		},
+		"TrueValue": {
+			"ignore": [
+				// Equivalent (D-2838): the value marks a key in a set read by isset() alone, which false marks as true does.
+				"CreativeBranding\\SkateboardBuilder\\Install\\QueuePages::drain",
+				"CreativeBranding\\SkateboardBuilder\\Service\\BilledGraphics::page"
 			]
 		}
 	},

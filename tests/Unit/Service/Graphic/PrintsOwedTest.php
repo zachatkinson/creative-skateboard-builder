@@ -50,6 +50,7 @@ final class PrintsOwedTest extends TestCase {
 	public function test_activation_queues_the_walk_only_where_a_graphic_is_kept(): void {
 		( new PrintFilesOwed( $this->graphics, $this->queue ) )->ensure();
 		self::assertSame( array(), $this->queue->distinct, 'a site that never took a graphic gets no job' );
+		self::assertSame( array( array( 0, 1 ) ), $this->graphics->pageAsks, 'one record is enough to know' );
 		$this->keep( 'a', 31 );
 		( new PrintFilesOwed( $this->graphics, $this->queue ) )->ensure();
 		( new PrintFilesOwed( $this->graphics, $this->queue ) )->ensure();

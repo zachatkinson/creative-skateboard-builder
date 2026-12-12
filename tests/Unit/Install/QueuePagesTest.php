@@ -93,6 +93,22 @@ final class QueuePagesTest extends TestCase {
 		self::assertSame( 3, $read, 'the second page, new, is followed; the same page again is not' );
 	}
 
+	public function test_a_full_page_with_one_action_not_seen_before_among_those_gone_is_read_on(): void {
+		$read  = 0;
+		$gone  = static function ( string $id ): void {
+			throw new \InvalidArgumentException( $id );
+		};
+		$pages = array( range( 1, 500 ), array_merge( array( 501 ), range( 1, 499 ) ), array( 502 ) );
+		QueuePages::drain(
+			static function () use ( &$pages, &$read ): mixed {
+				++$read;
+				return array_shift( $pages );
+			},
+			$gone
+		);
+		self::assertSame( 3, $read, 'one new ID, first on its page, is enough to read the next' );
+	}
+
 	public function test_any_other_failure_is_thrown(): void {
 		$this->expectException( \RuntimeException::class );
 		QueuePages::drain(

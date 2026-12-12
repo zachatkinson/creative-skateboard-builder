@@ -173,6 +173,25 @@ final class GraphicLeftoversTest extends TestCase {
 		self::assertCount( $most, $this->graphics->files, 'and no recorded file went' );
 	}
 
+	public function test_the_walks_batches_are_counted_together_and_the_sweep_given_a_walk_is_another(): void {
+		$names = array();
+		foreach ( array( 1, 2, 3 ) as $i ) {
+			$names[]                             = sprintf( '%032x', $i ) . '.png';
+			$this->graphics->files[ end( $names ) ] = 'bytes';
+		}
+		$walk   = new class( $names ) implements \CreativeBranding\SkateboardBuilder\Port\OldGraphicFiles {
+			/** @param list<string> $names */
+			public function __construct( private array $names ) {}
+
+			public function each( int $before, int $size, \Closure $each ): void {
+				$each( array( $this->names[0] ) ) && $each( array( $this->names[1], $this->names[2] ) );
+			}
+		};
+		$walked = $this->leftovers->withWalk( $walk );
+		self::assertNotSame( $this->leftovers, $walked, '1.9.0\'s sweep is left as it was' );
+		self::assertSame( 3, $walked->sweep( $this->clock->timestamp() ) );
+	}
+
 	public function test_the_whole_folders_sweep_stops_at_a_runs_worth_of_deletions(): void {
 		$most = GraphicJobs::BATCH * GraphicJobs::PAGES;
 		for ( $i = 0; $i < $most + 5; ++$i ) {
