@@ -199,6 +199,64 @@ test.describe( 'the proof at the review', () => {
 	} );
 } );
 
+test.describe( "the graphic on the deck's photo", () => {
+	test.skip(
+		( { javaScriptEnabled } ) => ! javaScriptEnabled,
+		"The graphic is moved off centre by the editor's buttons."
+	);
+
+	const DECK = 'builder-test-deck-8-25';
+
+	test.afterEach( async ( { page, javaScriptEnabled } ) => {
+		// A skipped test's hooks still run, and it ticked nothing to untick.
+		if ( ! javaScriptEnabled ) {
+			return;
+		}
+		await removed( page, DECK );
+		wp(
+			`post meta delete ${ fixture().parts[ DECK ] } _cbuild_takes_graphic`
+		);
+	} );
+
+	// The whole pass's ALL-H-1 (D-2828): on a deck with no layer image, whose photo is the picture, the graphic was
+	// placed from the photo's left, which the right-to-left stylesheet turned into its right, so it was mirrored
+	// against the placement saved. It is placed from its inline start, in a box that is ltr, as every layer is (D-203).
+	test( "places the graphic on the deck's photo where it is saved, on a right-to-left page too", async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		wp(
+			`post meta update ${ fixture().parts[ DECK ] } _cbuild_takes_graphic yes`
+		);
+		await page.goto( at( 'deck', DECK ) );
+		await placedLeft( page, javaScriptEnabled );
+		await page.reload();
+		const art = page.locator(
+			'.cbuild__stage .cbuild-picture--hero .cbuild-picture__art:not([hidden]) > img'
+		);
+		await expect( art ).toBeVisible();
+		const placed = await art.evaluate( ( img ) => {
+			const box = img.getBoundingClientRect();
+			const frame = img.parentElement!.getBoundingClientRect();
+			const own = getComputedStyle( img );
+			const x = parseFloat( own.getPropertyValue( '--cbuild-layer-x' ) );
+			const width = parseFloat(
+				own.getPropertyValue( '--cbuild-layer-width' )
+			);
+			return {
+				from: box.left - frame.left,
+				saved: ( x / 100 ) * frame.width,
+				middle: x + width / 2,
+			};
+		} );
+		expect( placed.middle, 'off centre, to the left' ).toBeLessThan( 50 );
+		expect(
+			Math.abs( placed.from - placed.saved ),
+			'the left edge where the placement puts it'
+		).toBeLessThan( 1 );
+	} );
+} );
+
 test.describe( 'the approval on the order', () => {
 	test.skip(
 		( { javaScriptEnabled } ) => ! javaScriptEnabled,

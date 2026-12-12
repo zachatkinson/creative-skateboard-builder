@@ -1735,6 +1735,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2825 · A build with nothing to put on the deck is not assembled, and is a deck in its words · 2026-12-11](#d-2825--a-build-with-nothing-to-put-on-the-deck-is-not-assembled-and-is-a-deck-in-its-words--2026-12-11)
 - [D-2826 · A refusal whose refund the payment method can't send says nothing was paid back · 2026-12-11](#d-2826--a-refusal-whose-refund-the-payment-method-cant-send-says-nothing-was-paid-back--2026-12-11)
 - [D-2827 · One proof: the shopper's review and staff's order screen draw one partial, styled by one sheet · 2026-12-11](#d-2827--one-proof-the-shoppers-review-and-staffs-order-screen-draw-one-partial-styled-by-one-sheet--2026-12-11)
+- [D-2828 · The shopper's graphic on a deck's photo is placed from its inline start · 2026-12-11](#d-2828--the-shoppers-graphic-on-a-decks-photo-is-placed-from-its-inline-start--2026-12-11)
 
 ## The decisions
 
@@ -24146,5 +24147,15 @@ On origin/m20-graphic-orders at 1e1eaccf the gate finds 194 faults, all from bef
 - The box asks the shop's "white prints" setting as the shopper's proof does, at the time it is read.
 
 **Tests.** `ProofDeckTest`: both screens require the partial once and draw no guide or bleed of their own (red at :37, "Failed asserting that 0 is identical to 1."), and the guides are in one sheet both take (red at :50). `GraphicLineTest::test_the_holes_are_kept_as_sold_for_the_proof` (red at :81). `GraphicReviewTest::test_staffs_proof_is_the_shoppers_with_the_holes_and_the_wood` (red at :124). `proof.spec.ts`, the approval on the order: D-2413's contrast check on the admin box through `support/guides.ts`, which the editor's test shares, red at guides.ts:58 with 0 guides for 3. `proof.spec.ts`, the proof at the review, places the graphic left of the middle with Move left four times and compares the art's middle with the deck's: red on the rtl project at :162, 417.5 where under 409.8 was expected. Break, the guides drawn as divs: the admin's check red at guides.ts:60, "cbuild-graphic__guide--bleed on black", 2.09 for 3. Break, `size()` giving no holes: `GraphicLineTest` red at :81.
+
+**Status:** Accepted.
+
+### D-2828 · The shopper's graphic on a deck's photo is placed from its inline start · 2026-12-11
+
+**Context.** The whole pass's ALL-H-1. `_picture.scss` placed `.cbuild-picture__art > img` with a physical `left: var(--cbuild-layer-x)`, which rtlcss turns into `right:` in the right-to-left build. Its span is `dir="ltr"` (`picture.php`), so on a right-to-left site the graphic on a deck drawn by its photo (D-2250) was mirrored against the placement saved. Every other placed layer uses `inset-inline-start` (D-203).
+
+**Decision.** `inset-inline-start`, which rtlcss leaves alone and the span's `ltr` makes its left. The rule was then the board's graphic layer's line for line (`_board.scss`), which the duplication check refuses, so both take one mixin, `cbuild-placed-art` in `_tokens.scss`, and the next placed graphic can't be given a `left` of its own.
+
+**Tests.** `proof.spec.ts`, "places the graphic on the deck's photo where it is saved, on a right-to-left page too": the 8.25 in deck, which has no layer image, takes a graphic for the test, the graphic is moved left four times, and the art's left edge is compared with `--cbuild-layer-x` of its frame. Red on the rtl project at :252, 9.23 px off where under 1 was expected; the break is the same line put back. It shares `placedLeft()` with D-2827's test.
 
 **Status:** Accepted.

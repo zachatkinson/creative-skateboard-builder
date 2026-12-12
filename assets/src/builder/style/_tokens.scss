@@ -101,6 +101,19 @@ $button-inline: 0.625rem;
 	border-radius: calc(var(--cbuild-radius) / 2);
 }
 
+// The shopper's graphic, placed in its frame as the placement says: from the frame's inline start, in a frame that is
+// ltr, never a physical `left`, which the right-to-left stylesheet turns into `right` and so mirrors the graphic
+// (D-203; ALL-H-1, D-2828). The board's graphic layer and the deck's photo's place take it.
+@mixin cbuild-placed-art {
+	position: absolute;
+	inset-block-start: var(--cbuild-layer-y);
+	inset-inline-start: var(--cbuild-layer-x);
+	inline-size: var(--cbuild-layer-width);
+	max-inline-size: none;
+	block-size: var(--cbuild-layer-height);
+	object-fit: fill;
+}
+
 @mixin cbuild-focus-ring {
 	outline: 2px solid var(--cbuild-focus);
 	outline-offset: 2px;
