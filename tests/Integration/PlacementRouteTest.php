@@ -211,6 +211,26 @@ final class PlacementRouteTest extends CartTestCase {
 		wp_set_current_user( 0 );
 	}
 
+	// The release audit's SEC-7 (D-2833): "Use another image" places a second graphic where the first was, and the
+	// first is deleted as Remove graphic deletes one; one a line of the cart holds stays.
+	public function test_another_image_placed_deletes_the_one_it_replaces_unless_the_cart_holds_it(): void {
+		$second = 'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc';
+		$third  = 'bdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbd';
+		$this->graphic( $second, GraphicOwner::session( self::VISITOR )->key, 2550, 9600 );
+		$this->graphic( $third, GraphicOwner::session( self::VISITOR )->key, 2550, 9600 );
+		$store = $this->service( GraphicStore::class );
+		self::assertSame( 200, $this->place( array( 'frame' => 'fit' ) )->get_status() );
+		self::assertSame( 200, $this->place( array( 'frame' => 'fill' ) )->get_status() );
+		self::assertNotNull( $store->find( self::TOKEN ), 'the same graphic placed again stays' );
+		self::assertSame( 200, $this->place( array( 'frame' => 'fit' ), $second )->get_status() );
+		self::assertNull( $store->find( self::TOKEN ), 'the one replaced is deleted' );
+		self::assertNotNull( $store->find( $second ), 'the one placed stays' );
+		WC()->cart->add_to_cart( $this->parts['deck'], 1, 0, array(), array( \CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys::CART => array( 'token' => $second ) ) );
+		self::assertSame( 200, $this->place( array( 'frame' => 'fit' ), $third )->get_status() );
+		self::assertNotNull( $store->find( $second ), 'a line of the cart holds the one replaced' );
+		WC()->cart->empty_cart();
+	}
+
 	// The lane audit's blocker (D-2740): WooCommerce loads no cart on a REST request (class-woocommerce.php:1033, 734),
 	// so the route's Remove must read the shopper's cart from their session: a deleted graphic would stop the carted
 	// line at checkout.

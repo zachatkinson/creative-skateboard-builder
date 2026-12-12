@@ -272,6 +272,49 @@ final class GraphicUploadsTest extends TestCase {
 		self::assertCount( 2, $this->graphics->encoded, 'nothing more is decoded' );
 	}
 
+	// The release audit's P-1 (D-2833): a graphic a line of the shopper's cart carries is never the one replaced, a
+	// visitor's as an account's; the oldest that no order, saved build or line holds is.
+	public function test_a_graphic_the_cart_holds_is_never_the_one_replaced(): void {
+		$plain         = $this->uploads;
+		$this->uploads = $this->uploads->withCarted( $this->graphics );
+		self::assertNotSame( $plain, $this->uploads, 'a copy' );
+		$kept = array();
+		for ( $i = 0; $i < 5; ++$i ) {
+			$kept[] = $this->upload( '/tmp/a', 10 );
+			$this->clock->advance( 60 );
+		}
+		$this->graphics->carted = array( $kept[0]->token, 'cccccccccccccccccccccccccccccccc' );
+		$sixth                  = $this->upload( '/tmp/a', 10 );
+		self::assertNotNull( $this->graphics->find( $kept[0]->token ), 'the one a line of the cart holds stays' );
+		self::assertNull( $this->graphics->find( $kept[1]->token ), 'the oldest nothing holds is gone' );
+		self::assertNotNull( $this->graphics->find( $sixth->token ) );
+		self::assertCount( 5, $this->graphics->records );
+		$this->clock->advance( 60 );
+		$plain->upload( '/tmp/a', 10, self::KIT, self::WHO );
+		self::assertNull( $this->graphics->find( $kept[0]->token ), 'the uploads it was copied from read no cart, as 1.9.0' );
+	}
+
+	public function test_a_shopper_whose_every_graphic_the_cart_a_saved_build_or_an_order_holds_is_refused_at_the_limit(): void {
+		$saved                    = new InMemorySavedBuilds();
+		$this->uploads            = $this->uploads->withSaved( $saved )->withCarted( $this->graphics );
+		$this->graphics->asking   = GraphicOwner::signedIn( 5 );
+		$this->graphics->settings = array( 'graphic_count' => 3 );
+		$first                    = $this->upload( '/tmp/a', 10 );
+		$second                   = $this->upload( '/tmp/a', 10 );
+		$third                    = $this->upload( '/tmp/a', 10 );
+		$saved->put( self::saving( $first->token ) );
+		$this->graphics->records[ $second->token ] = self::ordered( $second );
+		$this->graphics->carted                    = array( $third->token );
+		$this->refused( UploadRefusal::Full, 10 );
+		self::assertCount( 3, $this->graphics->records, 'nothing is deleted' );
+		self::assertCount( 3, $this->graphics->encoded, 'nothing more is decoded' );
+		$this->graphics->carted = array();
+		$fourth                 = $this->upload( '/tmp/a', 10 );
+		self::assertNull( $this->graphics->find( $third->token ), 'out of the cart, it is the one replaced' );
+		self::assertNotNull( $this->graphics->find( $first->token ), 'the saved build\'s stays' );
+		self::assertNotNull( $this->graphics->find( $fourth->token ) );
+	}
+
 	// The lane audit's should-fix 7 (D-2745): a sign-in carries a guest's graphics whatever the count, deleting none;
 	// the next upload frees enough of the oldest free ones to bring the shopper back under it.
 	public function test_an_upload_past_the_count_a_sign_in_carried_frees_enough_to_be_back_under_it(): void {

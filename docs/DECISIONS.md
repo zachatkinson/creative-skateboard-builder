@@ -1735,6 +1735,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2830 · A line's hold is taken in one statement in a repository, approval takes it too, and uninstall finds any left behind · 2026-12-10](#d-2830--a-lines-hold-is-taken-in-one-statement-in-a-repository-approval-takes-it-too-and-uninstall-finds-any-left-behind--2026-12-10)
 - [D-2831 · A sign-in another site sent carries no graphics into the account · 2026-12-11](#d-2831--a-sign-in-another-site-sent-carries-no-graphics-into-the-account--2026-12-11)
 - [D-2832 · One rule for staff who may see an order's graphic: the order's own edit capability · 2026-12-11](#d-2832--one-rule-for-staff-who-may-see-an-orders-graphic-the-orders-own-edit-capability--2026-12-11)
+- [D-2833 · The cart holds a graphic against an upload's freeing, and another image lets go of the one it replaces · 2026-12-11](#d-2833--the-cart-holds-a-graphic-against-an-uploads-freeing-and-another-image-lets-go-of-the-one-it-replaces--2026-12-11)
 
 ## The decisions
 
@@ -24163,5 +24164,28 @@ On origin/m20-graphic-orders at 1e1eaccf the gate finds 194 faults, all from bef
 
 - `OrderGraphicsTest` (unit): staff who may see an order find the graphic one of its lines holds; no order, an order they may not see, one that holds another graphic and a graphic with no record or file find nothing. Break, the rule not asked: `::test_no_order_an_order_they_may_not_see_and_one_that_holds_another_graphic_find_nothing` red at OrderGraphicsTest.php:84, "an order they may not see. Failed asserting that an instance of class …\Graphic is null."
 - `GraphicReviewTest::test_a_role_that_edits_orders_without_managing_woocommerce_gets_one_answer_everywhere` (integration): a role with the orders' capabilities and no `manage_woocommerce` reads the image on the order's behalf, sees the box, decides and reaches the download; kept from the order by `map_meta_cap`, it is refused by all four.
+
+**Status:** Accepted.
+
+### D-2833 · The cart holds a graphic against an upload's freeing, and another image lets go of the one it replaces · 2026-12-11
+
+**Context.** The 1.10.0 release audit's P-1 and SEC-7. Three things let go of a shopper's upload before the retention does: an upload past the graphic count, which replaces the oldest (D-2745); Remove graphic (#300, D-2737); and, until now not at all, "Use another image". They did not agree on what holds a graphic. Remove keeps one that an order, a build the shopper saved or a line of their cart holds (`Service\RemovedGraphics`). The upload's freeing kept the first two alone, so a sixth upload could delete the graphic a deck's line of the cart carries (D-2202), and checkout then refused that line (`NotOnDeck`).
+
+**Decision.**
+
+- P-1: an upload never replaces a graphic a line of the shopper's cart carries. `Service\GraphicUploads::withCarted( Port\GraphicsCarted )`, a copy method only the container's additions call (D-208), since the class is 1.9.0's; its `held()` joins, to the saved builds' tokens, each of the shopper's own graphics for which `GraphicsCarted::carts()` is true. `Domain\Graphic\GraphicsFreed` is not changed: it already takes the list of tokens held. Where an order, a saved build or the cart holds each graphic, the upload is refused `cbuild_graphic_full`, in the words of a shopper at the limit.
+- `Adapter\WooGraphicsCarted` answers true where no cart can be read (D-2740), so on such a request nothing is replaced and an upload at the count is refused, not a line's graphic deleted. The upload's route starts the session (`ShopSession::started()`), so the session's cart is read there as Remove reads it.
+- A visitor's cart holds as an account's does: the port reads the request's cart or the session's, whoever asks.
+- No integration test is added for P-1: D-2745's saved-build hold has none beside it to model one on, and the cart's reading on a REST request is held by `PlacementRouteTest::test_remove_on_a_request_with_no_cart_keeps_a_graphic_the_sessions_cart_holds`, the same adapter.
+- SEC-7: `Service\ArtPlacing::place()` reads what the session kept for the kit before it keeps the new placement; where that was another graphic, it calls `RemovedGraphics::letGo()` on it, the rule Remove graphic deletes by (D-2737): deleted unless a line of the cart, a build the shopper saved or an order holds it. The same graphic placed again, a placement refused, and a placing built as 1.9.0 built it (no `withRemoved()`) let go of nothing. The plain form's upload places through the same method (`Front\GraphicForm`), so it does the same with no script.
+- As with Remove, the hold is asked of the cart, the saved builds and the orders, not of other kits' decks in the same visit: a graphic placed on two kits and replaced on one is deleted, and the other kit's editor shows none, as after Remove there (D-2737). Nothing in the builder places one upload on a second kit but opening a saved build, which holds it.
+- docs/PRIVACY.md, docs/SETTINGS.md (`graphic_count`), docs/HOOKS.md (the upload's route and the placement's) and docs/SPEC.md say the cart holds a graphic too, and that another image lets go of the one it replaces.
+
+**Tests.**
+
+- `GraphicUploadsTest::test_a_graphic_the_cart_holds_is_never_the_one_replaced` (unit). Red, on the code as it was with `withCarted()` holding nothing, and the break, the token not added in `held()`: GraphicUploadsTest.php:288, "the one a line of the cart holds stays. Failed asserting that null is not null."
+- `GraphicUploadsTest::test_a_shopper_whose_every_graphic_the_cart_a_saved_build_or_an_order_holds_is_refused_at_the_limit` (unit). Red and break: GraphicUploadsTest.php:308, "The upload was taken."
+- `ArtPlacingTest::test_another_graphic_placed_lets_go_of_the_one_it_replaces` (unit). Red, on the code as it was, and the break, the `letGo()` call taken out of `place()`: ArtPlacingTest.php:291, "the one replaced is deleted. Failed asserting that an array does not have the key 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'."
+- `PlacementRouteTest::test_another_image_placed_deletes_the_one_it_replaces_unless_the_cart_holds_it` (integration), written with the fix; its red, green and break runs wait for a lane.
 
 **Status:** Accepted.
