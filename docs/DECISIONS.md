@@ -1785,6 +1785,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2927 · The API snapshot reads every admin-post action, a Site Health test named `TEST` alone and `switch_defaults` · 2026-12-12](#d-2927--the-api-snapshot-reads-every-admin-post-action-a-site-health-test-named-test-alone-and-switch_defaults--2026-12-12)
 - [D-2928 · Site Health's free space test is critical wherever an upload is refused · 2026-12-12](#d-2928--site-healths-free-space-test-is-critical-wherever-an-upload-is-refused--2026-12-12)
 - [D-2929 · The Info tab has a row for every setting: the printing's six, the shop's switch defaults and the Recommended order · 2026-12-12](#d-2929--the-info-tab-has-a-row-for-every-setting-the-printings-six-the-shops-switch-defaults-and-the-recommended-order--2026-12-12)
+- [D-2930 · A browser test opens the settings' three cards of 1.10.0, reads them with axe, saves by keyboard and follows a refusal to its field · 2026-12-12](#d-2930--a-browser-test-opens-the-settings-three-cards-of-1100-reads-them-with-axe-saves-by-keyboard-and-follows-a-refusal-to-its-field--2026-12-12)
 
 ## The decisions
 
@@ -24921,5 +24922,15 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 **Decision.** `SiteInfo` adds a row for each, read from the option as D-2279 has it. A choice (white in a graphic, the print file's type, the Recommended order) is in the settings card's own words, with what is stored as the value that is copied. The shop's own reasons to refuse a graphic are a count, not their words: the tab is copied into support requests. The switch defaults are the Kit features card's summary, with the stored document as JSON for the copy. `SiteHealthTest` holds every key of `Options::settingsKeys()` and `ShopSwitches::SETTING` to a row. HOOKS.md and PRIVACY.md say what the section holds.
 
 **Tests.** `SiteHealthTest::test_the_info_tab_has_a_row_for_every_setting_as_the_shop_set_it`: red, "recommended_order has no row on the Info tab. Failed asserting that an array has the key 'recommended'."
+
+**Status:** Accepted.
+
+### D-2930 · A browser test opens the settings' three cards of 1.10.0, reads them with axe, saves by keyboard and follows a refusal to its field · 2026-12-12
+
+**Context.** The 1.10.0 audit's ALL-M-3, a should-fix. Kit features, Shoppers' own graphics and Proofs, approval and printing had no browser test: `settings.spec.ts` ran axe with them shut, and `admin-layout.spec.ts` opened every card and ran no axe. AUDIT.md's "axe in each state" was unmet for them, and A11Y.md cited only PHP tests.
+
+**Decision.** One test of `settings.spec.ts` opens the three, runs axe, types a file size, turns a default off with its radio group's arrow key, and types a bleed the server refuses. The summary takes the focus, the refused card is open and the others shut, axe runs again, the summary's link lands on the field, and nothing is saved. A bleed typed with a comma, as a French keypad types it (D-2924), then saves with the rest. A11Y.md cites the test.
+
+**Tests.** The test passes on chromium-desktop, chromium-phone, fr-ca and rtl, and is skipped on no-js with the rest of the spec, since WooCommerce's save button needs a script. Break, the bleed given another field's name: "Locator: getByLabel('Print bleed') Expected: visible. Error: element(s) not found" (`settings.spec.ts:240`).
 
 **Status:** Accepted.
