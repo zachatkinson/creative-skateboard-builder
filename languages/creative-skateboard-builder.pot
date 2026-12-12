@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-12T19:12:58+00:00\n"
+"POT-Creation-Date: 2026-12-12T19:38:26+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.10.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -17,7 +17,7 @@ msgstr ""
 #. Plugin Name of the plugin
 #: creative-skateboard-builder.php:3
 #: src/Abilities/CatalogueCheckAbility.php:65
-#: src/Health/SiteInfo.php:62
+#: src/Health/SiteInfo.php:68
 #: src/Privacy/PrivacyHooks.php:220
 msgid "Creative Skateboard Builder"
 msgstr ""
@@ -733,7 +733,7 @@ msgstr ""
 #: src/Admin/PartSpecs/Chart.php:88
 #: src/Front/BuilderView/ReviewRows.php:59
 #: src/Front/BuilderView/StepView.php:203
-#: src/Health/SiteInfo.php:147
+#: src/Health/SiteInfo.php:200
 #: templates/account/compare.php:53
 msgid "None"
 msgstr ""
@@ -1152,7 +1152,7 @@ msgid "A card whose part has reviews shows its star and score. Off, no card show
 msgstr ""
 
 #: src/Admin/BuildTab/Switches.php:212
-msgid "A deck whose Part specs take your own graphic lets the shopper upload a JPEG or PNG of their own and order it printed on that deck, once they confirm its proof."
+msgid "A deck whose Part specs take your own graphic lets the shopper upload an image of their own and order it printed on that deck, once they confirm its proof."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
@@ -1172,7 +1172,7 @@ msgstr ""
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/BuildTab/Switches.php:227
-msgid "A deck that takes one lets the shopper upload a JPEG or PNG of their own, printed on the deck once they confirm its proof."
+msgid "A deck that takes one lets the shopper upload an image of their own, printed on the deck once they confirm its proof."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
@@ -1990,7 +1990,7 @@ msgstr ""
 
 #: src/Admin/Labels.php:164
 #: src/Admin/PartSpecs/Groups.php:158
-#: src/Health/SiteInfo.php:152
+#: src/Health/SiteInfo.php:205
 #: src/Order/OrderLineWords.php:81
 #: src/Privacy/BuildExport.php:65
 msgid "Yes"
@@ -1998,7 +1998,7 @@ msgstr ""
 
 #: src/Admin/Labels.php:164
 #: src/Admin/PartSpecs/Groups.php:159
-#: src/Health/SiteInfo.php:152
+#: src/Health/SiteInfo.php:205
 #: src/Order/OrderLineWords.php:81
 #: src/Privacy/BuildExport.php:65
 msgid "No"
@@ -2629,12 +2629,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/Admin/Settings/Choices.php:102
-#: src/Health/SiteInfo.php:137
+#: src/Health/SiteInfo.php:190
 msgid "The kit alone"
 msgstr ""
 
 #: src/Admin/Settings/Choices.php:103
-#: src/Health/SiteInfo.php:137
+#: src/Health/SiteInfo.php:190
 msgid "The kit and every part"
 msgstr ""
 
@@ -2661,12 +2661,12 @@ msgstr ""
 #. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
 #: src/Admin/Settings/GraphicTermFields.php:94
 #, php-format
-msgid "A JPEG or PNG larger than this is refused before it is read. A whole number from %1$s to %2$s."
+msgid "A file larger than this is refused before it is read. A whole number from %1$s to %2$s."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Settings/GraphicTermFields.php:95
-msgid "A JPEG or PNG larger than this is refused before it is read."
+msgid "A file larger than this is refused before it is read."
 msgstr ""
 
 #. translators: Megabytes, shown after a number: 10 MB.
@@ -2696,7 +2696,7 @@ msgid "MP"
 msgstr ""
 
 #: src/Admin/Settings/GraphicTermFields.php:108
-#: src/Health/SiteInfo.php:90
+#: src/Health/SiteInfo.php:96
 msgid "Graphics a shopper keeps"
 msgstr ""
 
@@ -2712,7 +2712,7 @@ msgid "One more upload replaces the oldest that no order holds."
 msgstr ""
 
 #: src/Admin/Settings/GraphicTermFields.php:115
-#: src/Health/SiteInfo.php:91
+#: src/Health/SiteInfo.php:97
 msgid "Uploads an hour from one address"
 msgstr ""
 
@@ -2728,7 +2728,7 @@ msgid "More uploads than this from one address in an hour are refused until the 
 msgstr ""
 
 #: src/Admin/Settings/GraphicTermFields.php:122
-#: src/Health/SiteInfo.php:92
+#: src/Health/SiteInfo.php:98
 msgid "Graphics the site keeps"
 msgstr ""
 
@@ -2744,7 +2744,7 @@ msgid "Once this many graphics no order holds are kept, a new upload is refused 
 msgstr ""
 
 #: src/Admin/Settings/GraphicTermFields.php:129
-#: src/Health/SiteInfo.php:93
+#: src/Health/SiteInfo.php:99
 msgid "Days a graphic is kept"
 msgstr ""
 
@@ -2767,7 +2767,7 @@ msgid "days"
 msgstr ""
 
 #: src/Admin/Settings/GraphicTermFields.php:136
-#: src/Health/SiteInfo.php:94
+#: src/Health/SiteInfo.php:100
 msgid "Days an ordered graphic is kept"
 msgstr ""
 
@@ -3021,8 +3021,8 @@ msgstr ""
 #. translators: 1: how many of the shop's default features are on, such as 10. 2: how many there are, such as 11.
 #: src/Admin/Settings/SwitchTermFields.php:108
 #, php-format
-msgid "%1$s of %2$s feature on"
-msgid_plural "%1$s of %2$s features on"
+msgid "%1$s of %2$s features is on"
+msgid_plural "%1$s of %2$s features are on"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -3098,7 +3098,7 @@ msgid "%1$s is now source %2$d of %3$d."
 msgstr ""
 
 #: src/Admin/Settings/TabForm.php:150
-#: src/Health/SiteInfo.php:123
+#: src/Health/SiteInfo.php:176
 #: templates/admin/settings-order.php:20
 #: templates/admin/settings-order.php:23
 msgid "Which source wins"
@@ -3110,7 +3110,7 @@ msgid "Where two sources say different things, the one placed first is used, and
 msgstr ""
 
 #: src/Admin/Settings/Terms.php:82
-#: src/Health/SiteInfo.php:132
+#: src/Health/SiteInfo.php:185
 msgid "Build discount (%)"
 msgstr ""
 
@@ -3124,7 +3124,7 @@ msgid "Taken off each part of a build. 0 for none."
 msgstr ""
 
 #: src/Admin/Settings/Terms.php:98
-#: src/Health/SiteInfo.php:136
+#: src/Health/SiteInfo.php:189
 msgid "A fixed product discount coupon applies to"
 msgstr ""
 
@@ -3138,6 +3138,7 @@ msgid "Where a coupon that takes a fixed amount off a product comes off, when th
 msgstr ""
 
 #: src/Admin/Settings/Terms.php:113
+#: src/Health/SiteInfo.php:210
 msgid "Recommended order"
 msgstr ""
 
@@ -3151,7 +3152,7 @@ msgid "How a step lists its parts until a shopper sorts them. The step's recomme
 msgstr ""
 
 #: src/Admin/Settings/Terms.php:128
-#: src/Health/SiteInfo.php:141
+#: src/Health/SiteInfo.php:194
 msgid "Requests a minute from one address"
 msgstr ""
 
@@ -3167,7 +3168,7 @@ msgid "An address that asks more often is told to wait until its minute ends."
 msgstr ""
 
 #: src/Admin/Settings/Terms.php:151
-#: src/Health/SiteInfo.php:146
+#: src/Health/SiteInfo.php:199
 msgid "Trusted proxy header"
 msgstr ""
 
@@ -5269,55 +5270,67 @@ msgstr[1] ""
 msgid "Open the Catalogue check"
 msgstr ""
 
-#: src/Health/SiteInfo.php:65
+#: src/Health/SiteInfo.php:71
 msgid "Version"
 msgstr ""
 
-#: src/Health/SiteInfo.php:69
+#: src/Health/SiteInfo.php:75
 msgid "Database version"
 msgstr ""
 
-#: src/Health/SiteInfo.php:88
+#: src/Health/SiteInfo.php:94
 msgid "Largest upload (MB)"
 msgstr ""
 
-#: src/Health/SiteInfo.php:89
+#: src/Health/SiteInfo.php:95
 msgid "Most pixels (megapixels)"
 msgstr ""
 
-#: src/Health/SiteInfo.php:95
+#: src/Health/SiteInfo.php:101
 msgid "Free space to keep (MB)"
 msgstr ""
 
-#: src/Health/SiteInfo.php:96
+#: src/Health/SiteInfo.php:102
 msgid "My builds endpoint"
 msgstr ""
 
-#: src/Health/SiteInfo.php:128
+#: src/Health/SiteInfo.php:134
+msgid "Print resolution (DPI)"
+msgstr ""
+
+#: src/Health/SiteInfo.php:144
+msgid "Print bleed (in)"
+msgstr ""
+
+#: src/Health/SiteInfo.php:149
+msgid "Reasons to refuse a graphic, the shop's own"
+msgstr ""
+
+#: src/Health/SiteInfo.php:181
 msgid "Attributes mapped to specs"
 msgstr ""
 
-#: src/Health/SiteInfo.php:151
+#: src/Health/SiteInfo.php:204
 msgid "A new kit starts with assembly chosen"
 msgstr ""
 
-#: src/Health/SiteInfo.php:168
+#: src/Health/SiteInfo.php:227
 msgid "Specs index"
 msgstr ""
 
-#: src/Health/SiteInfo.php:173
+#: src/Health/SiteInfo.php:232
 msgid "Failed background jobs"
 msgstr ""
 
-#: src/Health/SpaceHealth.php:68
+#: src/Health/SpaceHealth.php:69
 msgid "Free space for graphics"
 msgstr ""
 
-#: src/Health/SpaceHealth.php:69
+#: src/Health/SpaceHealth.php:70
 msgid "Could not be read"
 msgstr ""
 
-#: src/Health/SpaceHealth.php:85
+#: src/Health/SpaceHealth.php:86
 msgid "Free space for shoppers' graphics"
 msgstr ""
 
@@ -5381,7 +5394,7 @@ msgid "Refused. Nothing was refunded, as the order isn't paid, and the shopper i
 msgstr ""
 
 #: src/Order/GraphicReviewBox.php:161
-#: src/Words/ReviewWords.php:129
+#: src/Words/ReviewWords.php:144
 msgid "Refused. Nothing was refunded, as the order isn't paid."
 msgstr ""
 
@@ -6960,156 +6973,156 @@ msgstr ""
 msgid "%1$s: %2$s does not fit the rest of the build. Choose another part, or change the parts it does not fit."
 msgstr ""
 
-#: src/Words/ReviewWords.php:61
+#: src/Words/ReviewWords.php:62
 msgid "The graphic uses art you don't own or have permission to print."
 msgstr ""
 
-#: src/Words/ReviewWords.php:62
+#: src/Words/ReviewWords.php:63
 msgid "The graphic is too low in resolution to print well on the deck."
 msgstr ""
 
-#: src/Words/ReviewWords.php:63
+#: src/Words/ReviewWords.php:64
 msgid "The graphic shows something the shop doesn't print."
 msgstr ""
 
-#: src/Words/ReviewWords.php:125
+#: src/Words/ReviewWords.php:140
 msgid "Waiting for approval. Nothing prints until you approve it."
 msgstr ""
 
-#: src/Words/ReviewWords.php:126
+#: src/Words/ReviewWords.php:141
 msgid "Approved for print."
 msgstr ""
 
-#: src/Words/ReviewWords.php:128
+#: src/Words/ReviewWords.php:143
 msgid "Refused, and the deck refunded."
 msgstr ""
 
-#: src/Words/ReviewWords.php:145
+#: src/Words/ReviewWords.php:160
 msgid "The deck is custom printed with the shopper's own graphic."
 msgstr ""
 
-#: src/Words/ReviewWords.php:148
+#: src/Words/ReviewWords.php:163
 msgid "Its print file is made."
 msgstr ""
 
-#: src/Words/ReviewWords.php:149
+#: src/Words/ReviewWords.php:164
 msgid "Its print file isn't made yet."
 msgstr ""
 
-#: src/Words/ReviewWords.php:163
+#: src/Words/ReviewWords.php:178
 msgid "This order has no such deck with a graphic. Reload the order and try again."
 msgstr ""
 
-#: src/Words/ReviewWords.php:164
+#: src/Words/ReviewWords.php:179
 msgid "This graphic was decided already. Reload the order to see how."
 msgstr ""
 
-#: src/Words/ReviewWords.php:165
+#: src/Words/ReviewWords.php:180
 msgid "Approve the graphic before its print file is made."
 msgstr ""
 
-#: src/Words/ReviewWords.php:166
+#: src/Words/ReviewWords.php:181
 msgid "Choose a reason to refuse the graphic."
 msgstr ""
 
-#: src/Words/ReviewWords.php:167
+#: src/Words/ReviewWords.php:182
 msgid "WooCommerce couldn't refund the deck, so the graphic is still waiting. Check the order's notes, then try again."
 msgstr ""
 
-#: src/Words/ReviewWords.php:168
+#: src/Words/ReviewWords.php:183
 msgid "This graphic is being approved or refused in another window. Reload the order in a moment to see how it went."
 msgstr ""
 
-#: src/Words/ReviewWords.php:169
+#: src/Words/ReviewWords.php:184
 msgid "This order is cancelled, failed or refunded, so its graphic isn't printed."
 msgstr ""
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:182
+#: src/Words/ReviewWords.php:197
 #, php-format
 msgid "Your own graphic on %s is approved and goes to print."
 msgstr ""
 
 #. translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence.
-#: src/Words/ReviewWords.php:198
+#: src/Words/ReviewWords.php:213
 #, php-format
 msgid "The shop can't print your own graphic on %1$s. Nothing was taken for the deck, so there is nothing to refund. %2$s"
 msgstr ""
 
 #. translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence.
-#: src/Words/ReviewWords.php:202
+#: src/Words/ReviewWords.php:217
 #, php-format
 msgid "The shop can't print your own graphic on %1$s, and will pay you back for the deck. %2$s"
 msgstr ""
 
 #. translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence.
-#: src/Words/ReviewWords.php:205
+#: src/Words/ReviewWords.php:220
 #, php-format
 msgid "The shop can't print your own graphic on %1$s, and has refunded the deck. %2$s"
 msgstr ""
 
-#: src/Words/ReviewWords.php:214
+#: src/Words/ReviewWords.php:229
 msgid "Nothing was refunded, as the order isn't paid. Take the deck off the order before it is paid."
 msgstr ""
 
 #. translators: %s: what WooCommerce or the payment method said, which may be empty.
-#: src/Words/ReviewWords.php:224
+#: src/Words/ReviewWords.php:239
 #, php-format
 msgid "WooCommerce couldn't refund the deck, so the graphic is still waiting. It said: %s"
 msgstr ""
 
-#: src/Words/ReviewWords.php:234
+#: src/Words/ReviewWords.php:249
 msgid "Refused. Nothing was paid back, as the payment method can't send refunds. Pay the shopper back yourself."
 msgstr ""
 
-#: src/Words/ReviewWords.php:243
+#: src/Words/ReviewWords.php:258
 msgid "The deck's refund is recorded, but the payment method can't send it. Pay it back to the shopper yourself."
 msgstr ""
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:257
+#: src/Words/ReviewWords.php:272
 #, php-format
 msgid "The print file for %s is made. Download it from the Your own graphic box."
 msgstr ""
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:259
+#: src/Words/ReviewWords.php:274
 #, php-format
 msgid "No print file was made for %s, as its graphic isn't approved."
 msgstr ""
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:261
+#: src/Words/ReviewWords.php:276
 #, php-format
 msgid "No print file was made for %s: the shopper's graphic is gone from the server."
 msgstr ""
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:263
+#: src/Words/ReviewWords.php:278
 #, php-format
 msgid "No print file was made for %s: at this resolution it is too large to make. Lower the print resolution in the settings, then make it again from the Your own graphic box."
 msgstr ""
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:265
+#: src/Words/ReviewWords.php:280
 #, php-format
 msgid "No print file was made for %s: the server couldn't read the graphic or write the file. Make it again from the Your own graphic box."
 msgstr ""
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:267
+#: src/Words/ReviewWords.php:282
 #, php-format
 msgid "No print file was made for %s: the server hasn't the memory to make it. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box."
 msgstr ""
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:269
+#: src/Words/ReviewWords.php:284
 #, php-format
 msgid "No print file was made for %s: the server hasn't the free space to keep it. Free some space on the host, ask the host for more, or lower Free space to keep in the settings, then make it again from the Your own graphic box."
 msgstr ""
 
 #. translators: 1: the deck's name. 2: the print file's width in pixels. 3: its height. 4: the memory it needs, in megabytes.
-#: src/Words/ReviewWords.php:287
+#: src/Words/ReviewWords.php:302
 #, php-format
 msgid "No print file was made for %1$s: at %2$s by %3$s pixels it needs about %4$s MB of memory, more than the server leaves for images. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box."
 msgstr ""
@@ -7137,7 +7150,7 @@ msgstr ""
 #. translators: 1: the free space, such as 99 MB. 2: the space the shop keeps free, such as 500 MB.
 #: src/Words/SpaceWords.php:64
 #, php-format
-msgid "Only %1$s is free on the disk that holds the uploads folder, less than the %2$s the shop keeps free, so shoppers' graphics are refused until there is more."
+msgid "Only %1$s is free on the disk that holds the uploads folder. A graphic would leave less than the %2$s the shop keeps free, so shoppers' graphics are refused until there is more."
 msgstr ""
 
 #: src/Words/SpaceWords.php:68
@@ -7700,6 +7713,7 @@ msgid "Print assembly ticket"
 msgstr ""
 
 #: templates/admin/order-build.php:68
+#: templates/admin/order-graphic.php:64
 msgid "(opens in a new tab)"
 msgstr ""
 
@@ -7717,39 +7731,39 @@ msgstr ""
 msgid "Printed at %s DPI at its placed size."
 msgstr ""
 
-#: templates/admin/order-graphic.php:61
+#: templates/admin/order-graphic.php:63
 msgid "Open the original"
 msgstr ""
 
-#: templates/admin/order-graphic.php:65
+#: templates/admin/order-graphic.php:69
 msgid "Approve for print"
 msgstr ""
 
-#: templates/admin/order-graphic.php:67
+#: templates/admin/order-graphic.php:71
 msgid "Reason to refuse"
 msgstr ""
 
-#: templates/admin/order-graphic.php:69
+#: templates/admin/order-graphic.php:73
 msgid "Choose a reason"
 msgstr ""
 
-#: templates/admin/order-graphic.php:74
+#: templates/admin/order-graphic.php:78
 msgid "Refuse and refund the deck"
 msgstr ""
 
-#: templates/admin/order-graphic.php:79
+#: templates/admin/order-graphic.php:83
 msgid "Download the print file"
 msgstr ""
 
-#: templates/admin/order-graphic.php:81
+#: templates/admin/order-graphic.php:85
 msgid "The print file is being made. Reload the order in a minute."
 msgstr ""
 
-#: templates/admin/order-graphic.php:83
+#: templates/admin/order-graphic.php:87
 msgid "The print file was not made. The order's notes say why where the server could say. Make it again below."
 msgstr ""
 
-#: templates/admin/order-graphic.php:85
+#: templates/admin/order-graphic.php:89
 msgid "Make the print file again"
 msgstr ""
 
@@ -7791,6 +7805,13 @@ msgstr ""
 
 #: templates/admin/settings-kits-own.php:20
 msgid "The shop's defaults do not reach these features. To have a kit follow them, choose Shop default on its Build tab."
+msgstr ""
+
+#. translators: 1: a kit's name, linked to its Build tab. 2: the features the kit sets itself, such as Help me choose and See it at real size.
+#: templates/admin/settings-kits-own.php:27
+#, php-format
+msgctxt "a kit and the features it sets itself"
+msgid "%1$s: %2$s"
 msgstr ""
 
 #: templates/admin/settings-mapping.php:26
