@@ -51,24 +51,11 @@ export interface CbuildKitSettings {
 	 */
 	save_build?: boolean;
 	/**
-	 * From 1.10.0, the switches that follow the shop's defaults (switch_defaults in cbuild_settings, D-2492): each reads the shop's value wherever the kit is read, and is written with it, so 1.9.0, which passes this list over, reads what the shop set. A kit made from 1.10.0 lists every switch; one saved before lists none. Left out, none.
+	 * From 1.10.0, the switches that follow the shop's defaults (switch_defaults in cbuild_settings, D-2492): each reads the shop's value wherever the kit is read, and is written with it, so 1.9.0, which passes this list over, reads what the shop set. A kit made from 1.10.0 lists every switch; one saved before lists none. Left out, none. This release's twelve are start_button, swaps, guide, picks, ratings, board_view, tricks, view_graphic, ar, save_build, build_link and own_graphic. Any other key, such as a switch a later release adds, is passed over where the kit is read and dropped by a save; the list has no enum for that reason, and room for more than this release's twelve (D-2900).
 	 *
-	 * @maxItems 12
+	 * @maxItems 64
 	 */
-	shop_switches?: (
-		| 'start_button'
-		| 'swaps'
-		| 'guide'
-		| 'picks'
-		| 'ratings'
-		| 'board_view'
-		| 'tricks'
-		| 'view_graphic'
-		| 'ar'
-		| 'save_build'
-		| 'build_link'
-		| 'own_graphic'
-	)[];
+	shop_switches?: string[];
 	/**
 	 * Whether the builder offers a shopper's own graphic on a deck whose Part specs take one, from 1.9.0 (Module A, D-2076). Unlike the other switches the default is false, the key left out too, until the shop can approve and print one; from 1.10.0 a new kit follows the shop's default, which is on (D-2495).
 	 */

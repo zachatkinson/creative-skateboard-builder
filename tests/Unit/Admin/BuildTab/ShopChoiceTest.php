@@ -33,6 +33,29 @@ final class ShopChoiceTest extends TestCase {
 		self::assertSame( array( '1' ), ShopChoice::on( 'guide' ), 'the shop\'s default is off, so only the kit\'s On turns it on' );
 	}
 
+	// The release audit's ALL-A-1 (D-2902): the Build tab reads and puts the kit's settings with the shop's values, as
+	// every other reader of the kit has them, and leaves any other document as it is.
+	public function test_the_settings_are_followed_with_the_shops_values_and_no_other_document_is(): void {
+		$GLOBALS['cbuild_test_options'][ Options::SETTINGS ] = array( 'switch_defaults' => array( 'guide' => false, 'board_view' => '2d' ) );
+		$document = array(
+			'shop_switches' => array( 'guide', 'board_view' ),
+			'guide'         => true,
+			'picks'         => false,
+		);
+		self::assertSame(
+			array(
+				'shop_switches' => array( 'guide', 'board_view' ),
+				'guide'         => false,
+				'picks'         => false,
+				'board_view'    => '2d',
+				'view_3d'       => false,
+			),
+			ShopChoice::followed( 'settings', $document ),
+			'the shop\'s values for the two that follow it, the 3D switch beside the view, picks the kit\'s own'
+		);
+		self::assertSame( $document, ShopChoice::followed( 'layout', $document ), 'another document is left as it is' );
+	}
+
 	public function test_the_choices_name_the_shops_default(): void {
 		$shop = ShopSwitches::read( array( 'switch_defaults' => array( 'picks' => false, 'board_view' => '3d' ) ) );
 		self::assertSame( array( 'shop' => 'Shop default (On)', '1' => 'On', '0' => 'Off' ), ShopChoice::choices( 'guide', array(), $shop ) );

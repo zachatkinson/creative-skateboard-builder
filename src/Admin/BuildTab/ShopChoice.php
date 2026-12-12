@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSwitch;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
+use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -36,6 +37,22 @@ final class ShopChoice {
 	 */
 	public static function shop(): ShopSwitches {
 		return ShopSwitches::read( get_option( Options::SETTINGS, array() ) );
+	}
+
+	/**
+	 * One of a kit's documents as the kit is read: the settings with the shop's value for each switch that follows
+	 * it, as `Adapter\KitDocuments` reads and writes them, and any other document as it is. The Build tab shows and
+	 * saves the kit on the product WooCommerce hands it, past that adapter, so it puts the shop's values in here: what
+	 * it draws is what the builder shows, and what it stores is what 1.9.0 reads after a rollback (ALL-A-1, D-2902).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param string               $name     The document's name, a key of `Options::kitDocumentNames()`.
+	 * @param array<string, mixed> $document The document.
+	 * @return array<string, mixed>
+	 */
+	public static function followed( string $name, array $document ): array {
+		return Codes::SETTINGS === $name ? self::shop()->applied( $document ) : $document;
 	}
 
 	/**

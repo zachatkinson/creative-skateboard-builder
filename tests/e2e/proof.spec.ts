@@ -276,6 +276,13 @@ test.describe( 'the proof at the review', () => {
 				.first()
 				.locator( 'img' )
 		).toHaveAttribute( 'src', graphic );
+		// The deck's line says the days the graphic adds, after the returns notice, as the proof did (ALL-S-1,
+		// D-2904).
+		await expect(
+			page.locator( '.wc-block-cart-items__row.cbuild-part' ).first()
+		).toContainText(
+			/Your own graphic adds \d+ days|Votre propre image ajoute \d+ jours/
+		);
 		await kit.locator( '.wc-block-cart-item__remove-link' ).click();
 		await expect( kit ).toHaveCount( 0 );
 	} );
