@@ -467,6 +467,12 @@ final class ActivationTest extends IntegrationTestCase {
 			self::assertTrue( \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled() );
 			self::assertSame( 'yes', get_option( 'woocommerce_custom_orders_table_data_sync_enabled' ) );
 		}
+		// ALL-T-5 (D-2966): the default leg sets nothing, and is the mode the plugin declares for: orders in their own
+		// tables, not kept in step with posts. A site left on posts would make it a second hpos-off run.
+		if ( false === $hpos || '' === $hpos ) {
+			self::assertTrue( \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled(), 'the default leg: orders in their own tables' );
+			self::assertNotSame( 'yes', get_option( 'woocommerce_custom_orders_table_data_sync_enabled' ), 'and not in step with posts' );
+		}
 		self::assertSame( 'persistent' === getenv( 'CBUILD_OBJECT_CACHE' ), (bool) wp_using_ext_object_cache() );
 		self::assertSame( '1' === getenv( 'CBUILD_MULTISITE' ), is_multisite() );
 		$host = getenv( 'WORDPRESS_DB_HOST' );

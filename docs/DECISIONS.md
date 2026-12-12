@@ -1798,6 +1798,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2963 · The one-home check reads a name without its backslash, and a unit test unsets its own option · 2026-12-12](#d-2963--the-one-home-check-reads-a-name-without-its-backslash-and-a-unit-test-unsets-its-own-option--2026-12-12)
 - [D-2964 · The property tests reach the edges they name, and hold what must be accepted · 2026-12-12](#d-2964--the-property-tests-reach-the-edges-they-name-and-hold-what-must-be-accepted--2026-12-12)
 - [D-2965 · The settings tests read every card with terms, and all six printing settings a form without them keeps · 2026-12-12](#d-2965--the-settings-tests-read-every-card-with-terms-and-all-six-printing-settings-a-form-without-them-keeps--2026-12-12)
+- [D-2966 · The integration suite's default run has HPOS on, as its name says, and the activation test holds it · 2026-12-12](#d-2966--the-integration-suites-default-run-has-hpos-on-as-its-name-says-and-the-activation-test-holds-it--2026-12-12)
 
 ## The decisions
 
@@ -25105,5 +25106,17 @@ ALL-Q-4, with them: `StateRouteTest::test_a_failure_before_the_kit_is_read_write
 **Decision.** The loop is over every card of `Cards::all()` that holds terms, the six named, and its pattern takes a digit (`switch_view_3d`). The kept settings are read by all the keys sent, the reasons' two lines among them.
 
 **Tests.** Break for ALL-T-3: `termsField()` leaving `graphic_refusals` out: `test_the_page_and_the_kit_hold_the_same_terms_per_card_and_say_each_refusal_alike`, "printing: the page draws the card's terms in its order". ALL-T-4: no break isolates the line: a form that keeps the reasons wrongly fails the test's earlier assertions first.
+
+**Status:** Accepted.
+
+### D-2966 · The integration suite's default run has HPOS on, as its name says, and the activation test holds it · 2026-12-12
+
+**Context.** ALL-T-5: `ActivationTest`'s compatibility case read the `CBUILD_HPOS` variable and, with it unset, asserted nothing about where orders are stored. A probe on lane 1 found `woocommerce_custom_orders_table_enabled` at 'no' and no `wc_orders` table in use: WordPress's suite installs WooCommerce without its setup, so the default run, which CI and CLAUDE.md call the HPOS run beside `:hpos-off` and `:hpos-sync`, was a second run with orders as posts. No run of the suite had orders in HPOS's tables alone.
+
+**Decision.** `tests/bootstrap-integration.php` answers `pre_option_woocommerce_custom_orders_table_enabled` 'yes' and the sync option 'no' where `CBUILD_HPOS` is unset, as it already answers them for `off` and `sync`. `ActivationTest`'s default branch asserts `OrderUtil::custom_orders_table_usage_is_enabled()` and that sync is not on.
+
+**Consequences.** The benchmarks stay on orders as posts, set by name in `tools/benchmark-integration.sh` (`CBUILD_HPOS=off`), where they ran until now without saying so. With HPOS on, WooCommerce asks its orders' table four times for every post deleted, of any type (`SELECT id, type FROM wc_orders WHERE id IN (…)` three times and an `EXISTS` once, counted with a `query` filter on lane 1), so the purge of 2,000 graphics takes 34,016 queries against a budget of 26,030 (13 a graphic) measured without them. The queries are WooCommerce's and the plugin deletes through WordPress as the rules ask. Holding the benchmarks to HPOS on means a budget of 17 a graphic, a floor moved: the owner's call, asked in the handback and not made here.
+
+**Tests.** Red before the bootstrap changed: `ActivationTest`'s compatibility case, "Failed asserting that false is true." The whole suite with HPOS on: 1,417 tests, and the only two failures were ALL-T-1's (D-2955), nothing of orders: the plugin's order code reads through WooCommerce's CRUD and holds under HPOS as built.
 
 **Status:** Accepted.

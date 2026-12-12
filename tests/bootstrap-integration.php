@@ -55,6 +55,13 @@ require_once $cbuild_tests_dir . '/includes/functions.php';
 // The compatibility matrix's switches (spec: Compatibility), set by tools/integration.sh from the environment: HPOS
 // off or in sync mode. The object-cache leg's switch is checked below.
 $cbuild_hpos = getenv( 'CBUILD_HPOS' );
+// With no switch, orders are in their own tables and not kept in step with posts: what a new shop runs, and the mode
+// the plugin declares for. The suite's site said 'no' by itself, since WooCommerce's uninstall and install below pass
+// through none of what turns the tables on for a new shop, so this leg ran as a second hpos-off (ALL-T-5, D-2966).
+if ( false === $cbuild_hpos || '' === $cbuild_hpos ) {
+	tests_add_filter( 'pre_option_woocommerce_custom_orders_table_enabled', static fn(): string => 'yes' );
+	tests_add_filter( 'pre_option_woocommerce_custom_orders_table_data_sync_enabled', static fn(): string => 'no' );
+}
 if ( 'off' === $cbuild_hpos ) {
 	tests_add_filter( 'pre_option_woocommerce_custom_orders_table_enabled', static fn(): string => 'no' );
 }
