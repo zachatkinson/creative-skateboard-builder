@@ -17,6 +17,9 @@ use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use PHPUnit\Framework\Attributes\DataProvider;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopDefaults;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPrintTerms;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -221,6 +224,7 @@ final class SettingsEditorTest extends TestCase {
 				'graphic_site_count'     => 200,
 				'graphic_unordered_days' => 14,
 				'graphic_ordered_days'   => 90,
+				'graphic_space_margin'   => 500,
 			),
 			$graphics->settings,
 			'one not sent keeps the stored'
@@ -245,12 +249,90 @@ final class SettingsEditorTest extends TestCase {
 		self::assertSame( 20, $graphics->settings['graphic_megabytes'], 'no terms sent, the graphics\' settings stay' );
 	}
 
+	// D-2492: the shop's defaults for the kits' switches are sent with the terms and saved with them; a value not of a
+	// switch's kind keeps the shop's, and a form that sends none, as one drawn before 1.10.0, saves none.
+	public function test_the_kit_switches_defaults_are_saved_with_the_terms(): void {
+		$defaults = new InMemoryShopDefaults( ShopSwitches::read( array( 'switch_defaults' => array( 'picks' => false ) ) ) );
+		$editor   = $this->editor->withSwitches( $defaults );
+		$sent     = array(
+			'switch_guide'      => '0',
+			'switch_picks'      => '1',
+			'switch_board_view' => '3d',
+			'switch_ratings'    => 'maybe',
+			'switch_ar'         => '0',
+		);
+		self::assertTrue( $editor->submit( array(), self::ORDER, $sent + self::TERMS, ',' )->saved() );
+		self::assertSame( 1, $defaults->saves );
+		$expected = ShopSwitches::read( null )->with( 'guide', false )->with( 'board_view', '3d' )->with( 'ar', false );
+		self::assertSame( $expected->toArray(), $defaults->stored->toArray(), 'picks sent 1 is on again; ratings sent as no choice keeps the shop\'s' );
+
+		self::assertTrue( $editor->submit( array(), self::ORDER, self::TERMS, ',' )->saved() );
+		self::assertSame( 1, $defaults->saves, 'a form that sends none saves none' );
+		$editor->submit( array(), self::ORDER, null, ',' );
+		self::assertSame( 1, $defaults->saves, 'no terms sent' );
+		self::assertFalse( $editor->submit( array(), self::ORDER, array( 'discount' => 'x' ) + $sent + self::TERMS, ',' )->saved() );
+		self::assertSame( 1, $defaults->saves, 'nothing is saved with a term refused' );
+		self::assertTrue( $this->editor->submit( array(), self::ORDER, $sent + self::TERMS, ',' )->saved(), 'an editor the previous release built takes no defaults' );
+		self::assertSame( 1, $defaults->saves );
+	}
+
 	// TEST-1 (D-2140): a form drawn before 1.9.0 sends none of the graphics' settings, and what is stored for them is
 	// left as it is, not written again with its defaults.
 	public function test_terms_sent_with_none_of_the_graphics_settings_leave_them_as_stored(): void {
 		$graphics = new InMemoryGraphics();
 		self::assertTrue( $this->editor->withGraphics( $graphics )->submit( array(), self::ORDER, self::TERMS, ',' )->saved() );
 		self::assertSame( array(), $graphics->settings );
+	}
+
+	// A3 (D-2200): the printing's seven settings are sent with the terms and saved with them; one sent wrong is refused
+	// on its field and nothing is saved; one not sent keeps the stored; an editor an earlier release built takes none.
+	public function test_the_printing_settings_are_saved_with_the_terms_and_each_one_wrong_is_refused(): void {
+		$printing = new InMemoryPrintTerms();
+		$printing->settings = array( 'graphic_print_dpi' => 600 );
+		$editor   = $this->editor->withGraphics( new InMemoryGraphics() )->withPrinting( $printing );
+		$sent     = self::TERMS + array(
+			'graphic_lead_days'    => '10',
+			'graphic_white'        => 'white',
+			'graphic_print_type'   => 'jpeg',
+			'graphic_print_colour' => 'cmyk',
+			'graphic_print_bleed'  => '0,25',
+			'graphic_refusals'     => "It isn't yours.\nIt is too soft.",
+		);
+		self::assertTrue( $editor->submit( array(), self::ORDER, $sent, ',' )->saved() );
+		self::assertSame(
+			array(
+				'graphic_print_dpi'    => 600,
+				'graphic_lead_days'    => 10,
+				'graphic_white'        => 'white',
+				'graphic_print_type'   => 'jpeg',
+				'graphic_print_bleed'  => '0.25',
+				'graphic_refusals'     => "It isn't yours.\nIt is too soft.",
+			),
+			$printing->settings,
+			'the resolution not sent keeps the stored, and a colour sent is no setting (D-2503)'
+		);
+
+		$draft = $editor->submit( array(), self::ORDER, array( 'graphic_print_dpi' => '100', 'graphic_white' => 'grey', 'graphic_lead_days' => '3' ) + $sent, ',' );
+		self::assertFalse( $draft->saved() );
+		self::assertSame(
+			array(
+				array( 'code' => 'graphic_print_dpi_invalid', 'field' => 'graphic_print_dpi', 'line' => 0 ),
+				array( 'code' => 'graphic_white_invalid', 'field' => 'graphic_white', 'line' => 0 ),
+			),
+			$draft->problems
+		);
+		self::assertSame( 10, $printing->settings['graphic_lead_days'], 'nothing saved' );
+		self::assertSame( 1, $this->settings->saves, 'nor the terms' );
+
+		$plain = $this->editor->withGraphics( new InMemoryGraphics() );
+		$plain->withPrinting( $printing );
+		self::assertTrue( $plain->submit( array(), self::ORDER, array( 'graphic_print_dpi' => '100' ) + $sent, ',' )->saved(), 'an editor an earlier release built takes no printing settings, and a copy given them leaves it so' );
+
+		$fresh = new InMemoryPrintTerms();
+		self::assertTrue( $this->editor->withPrinting( $fresh )->submit( array(), self::ORDER, self::TERMS, ',' )->saved() );
+		self::assertSame( array(), $fresh->settings, 'none sent, none written' );
+		$this->editor->withPrinting( $fresh )->submit( array(), self::ORDER, null, ',' );
+		self::assertSame( array(), $fresh->settings, 'no terms sent, the printing settings stay' );
 	}
 
 	public function test_the_terms_are_saved_with_the_mapping_as_the_settings_write_them(): void {

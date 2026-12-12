@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Port\LayerRenditions;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
+use CreativeBranding\SkateboardBuilder\Support\FolderFiles;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use Throwable;
 use WP_Image_Editor;
@@ -144,8 +145,8 @@ final class WpLayerRenditions implements LayerRenditions {
 	 * @param string|null $stem       The hash of the file it has now, whose renditions are kept.
 	 */
 	private function clear( string $dir, int $attachment, ?string $stem ): void {
-		foreach ( (array) glob( $dir . '/' . $attachment . '-*' ) as $path ) {
-			$path = (string) $path;
+		// Listed, not matched by a pattern, which the uploads path itself could break (ALL-E8, D-2836).
+		foreach ( FolderFiles::starting( $dir, $attachment . '-' ) as $path ) {
 			if ( RenditionNames::cleared( wp_basename( $path ), $attachment, $stem ) ) {
 				wp_delete_file( $path );
 			}
@@ -192,7 +193,8 @@ final class WpLayerRenditions implements LayerRenditions {
 		// The one save the graphics' go through too (COH-B5-7, D-2299).
 		$failed = EditorSave::to( $editor, $path, $mime, self::QUALITY, static fn( string $written ): bool => self::isRendition( $written ) );
 		if ( null !== $failed ) {
-			$this->failed( $path, $failed[0], $failed[1] );
+			// What a throw said, as the shop's log has always kept for its own images (Cowork's 1.0.0 report, 2).
+			$this->failed( $path, $failed[0], '' !== $failed[2] ? $failed[2] : $failed[1] );
 		}
 	}
 

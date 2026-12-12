@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\LeadDays;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SettingsKeys;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewControls;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewOpens;
 use CreativeBranding\SkateboardBuilder\Service\SentFields;
@@ -60,7 +61,7 @@ final class SettingsDocument {
 	public static function from( array $sent, ?array $stored, string $separator ): array {
 		$document = array(
 			'schema_version'           => 1,
-			SettingsKeys::START_BUTTON => SentFields::on( $sent, SettingsKeys::START_BUTTON ),
+			SettingsKeys::START_BUTTON => self::starts( $sent, $stored ),
 		);
 		if ( is_array( $sent['width_guide'] ?? null ) ) {
 			$document['width_guide'] = WidthGuideSection::from( $sent['width_guide'], $separator );
@@ -68,9 +69,11 @@ final class SettingsDocument {
 		if ( is_array( $sent['wheel_guide'] ?? null ) ) {
 			$document['wheel_guide'] = WheelGuideSection::from( $sent['wheel_guide'], $separator );
 		}
+		// A switch sent as Shop default keeps the kit's value here: the kit's documents are written with the shop's (D-2492).
 		foreach ( array( ...self::BOXES, ...array_values( ViewControls::TRICKS ), ViewControls::ZOOM, ViewControls::PAN, ...array_values( ViewControls::VIEWS ) ) as $key ) {
-			$document = self::field( $document, $sent, $stored, $key, static fn( string $box ): bool => '' !== $box && '0' !== $box );
+			$document = self::field( $document, $sent, $stored, $key, static fn( string $box ): ?bool => ShopSwitches::SHOP === $box ? null : '' !== $box && '0' !== $box, true );
 		}
+		$document = self::follows( $document, $sent, $stored );
 		$document = self::board( $document, $sent, $stored );
 		// Where the 3D view opens (1.5.0, the options audit's T2, D-660): only a place it offers is stored; anything else
 		// sent is left out, so the view opens on the build.
@@ -88,6 +91,47 @@ final class SettingsDocument {
 		// The assembly time (#142), as "2-4" however it was typed; text that is not business days is kept as typed. One
 		// sent empty leaves it out.
 		return self::field( $document, $sent, $stored, 'lead_days', self::days( ... ) );
+	}
+
+	/**
+	 * Show "Build a complete with this deck" (#115): a box, not sent unticked, and from 1.10.0 a choice that sends 0 for
+	 * off, or Shop default, which keeps the kit's (D-2492).
+	 *
+	 * @param array<mixed>              $sent   The fields.
+	 * @param array<string, mixed>|null $stored The settings as stored.
+	 */
+	private static function starts( array $sent, ?array $stored ): bool {
+		$sent = SentFields::text( $sent, SettingsKeys::START_BUTTON );
+		if ( ShopSwitches::SHOP === $sent ) {
+			return false !== ( $stored[ SettingsKeys::START_BUTTON ] ?? true );
+		}
+		return '' !== $sent && '0' !== $sent;
+	}
+
+	/**
+	 * The switches that follow the shop (1.10.0, D-2492): each sent as Shop default goes on the list, each sent with a
+	 * value of the kit's own comes off it, and each not sent is as the kit has it. The list is left out where the kit
+	 * had none and none follows, so a form of 1.9.0's, or another plugin's, adds nothing.
+	 *
+	 * @param array<string, mixed>      $document The settings so far.
+	 * @param array<mixed>              $sent     The fields.
+	 * @param array<string, mixed>|null $stored   The settings as stored.
+	 * @return array<string, mixed>
+	 */
+	private static function follows( array $document, array $sent, ?array $stored ): array {
+		$had     = null !== $stored && array_key_exists( ShopSwitches::FOLLOWS, $stored );
+		$follows = array();
+		foreach ( ShopSwitches::SWITCHES as $key ) {
+			$choice = self::sent( $sent, $key );
+			$kept   = in_array( $key, ShopSwitches::follows( $stored ?? array() ), true );
+			if ( ShopSwitches::SHOP === $choice || ( null === $choice && $kept ) ) {
+				$follows[] = $key;
+			}
+		}
+		if ( $had || array() !== $follows ) {
+			$document[ ShopSwitches::FOLLOWS ] = $follows;
+		}
+		return $document;
 	}
 
 	/**

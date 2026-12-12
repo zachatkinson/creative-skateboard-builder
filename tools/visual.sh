@@ -72,9 +72,11 @@ if [ "$composed" -ne 1 ]; then
 	exit 1
 fi
 
+# D-2611's knobs reach the container too, so a visual shot can be shown taken before its answer (D-2792).
 docker run --rm --network host --ipc host \
 	--user "$(id -u):$(id -g)" -e HOME=/tmp \
 	-e CBUILD_VISUAL=1 -e CBUILD_E2E_SITE_READY=1 -e CI="${CI:-}" \
 	-e WP_BASE_URL="$site" \
+	-e CBUILD_STATE_DELAY="${CBUILD_STATE_DELAY:-}" -e CBUILD_CPU_SLOW="${CBUILD_CPU_SLOW:-}" \
 	-v "$PWD:/work" -w /work \
 	"$image" node node_modules/@playwright/test/cli.js test --project=visual "$@"

@@ -1,0 +1,95 @@
+<?php
+/**
+ * The shop's defaults for the kits' switches, in the plugin's settings.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Adapter;
+
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
+use CreativeBranding\SkateboardBuilder\Port\ShopDefaults;
+use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\PluginException;
+use WC_Product;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Kept in `cbuild_settings` under `switch_defaults` (docs/SETTINGS.md). A save writes the new defaults into each kit
+ * that follows one, at once: a shop has at most `WooKits::MAX_KITS` kits, and every reader already reads the shop's
+ * values through `KitDocuments`, so the write is only for a rollback to 1.9.0, which reads the values last written
+ * (D-2492, D-2541).
+ *
+ * @since 1.10.0
+ */
+final class OptionShopDefaults implements ShopDefaults {
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.10.0
+	 */
+	public function switches(): ShopSwitches {
+		return ShopSwitches::read( get_option( Options::SETTINGS, array() ) );
+	}
+
+	/**
+	 * {@inheritDoc} Checked against schema/settings.json first, as `OptionShopSettings::save()` checks the rest.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param ShopSwitches $switches The defaults.
+	 *
+	 * @throws PluginException Where the settings would no longer match the schema.
+	 */
+	public function save( ShopSwitches $switches ): void {
+		$stored = get_option( Options::SETTINGS, array() );
+		$stored = array( ShopSwitches::SETTING => $switches->toArray() ) + ( is_array( $stored ) ? $stored : array() );
+		SettingsOption::write( $stored );
+		foreach ( WooKitMeta::live() as $kit ) {
+			$product  = wc_get_product( $kit );
+			$settings = $product instanceof WC_Product ? KitDocuments::read( $product, Options::META_KIT_SETTINGS ) : null;
+			if ( null === $settings || array() === ShopSwitches::follows( $settings ) || ! $product instanceof WC_Product ) {
+				continue;
+			}
+			KitDocuments::write( $product, Options::META_KIT_SETTINGS, $settings );
+			$product->save();
+		}
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.10.0
+	 *
+	 * @return array<int, array{name: string, edit: string, own: list<string>}>
+	 */
+	public function overriding(): array {
+		$kits = array();
+		foreach ( WooKitMeta::live() as $kit ) {
+			$product = wc_get_product( $kit );
+			if ( ! $product instanceof WC_Product ) {
+				continue;
+			}
+			$settings = KitDocuments::read( $product, Options::META_KIT_SETTINGS );
+			// A kit with no slots stored has never been set up: its Build tab starts it on the shop's defaults (D-476).
+			if ( null === KitDocuments::read( $product, Options::META_KIT_SLOTS ) ) {
+				continue;
+			}
+			$own = array_values( array_diff( ShopSwitches::SWITCHES, ShopSwitches::follows( $settings ?? array() ) ) );
+			if ( array() !== $own ) {
+				$kits[ $kit ] = array(
+					'name' => $product->get_name(),
+					'edit' => (string) get_edit_post_link( $kit, 'raw' ),
+					'own'  => $own,
+				);
+			}
+		}
+		return $kits;
+	}
+}

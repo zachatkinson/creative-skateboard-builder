@@ -1,0 +1,859 @@
+<?php
+/**
+ * Staff's review of a shopper's graphic on the order.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
+
+use Automattic\WooCommerce\Utilities\OrderUtil;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
+use CreativeBranding\SkateboardBuilder\Order\GraphicReviewActions;
+use CreativeBranding\SkateboardBuilder\Order\GraphicReviewBox;
+use CreativeBranding\SkateboardBuilder\Order\GraphicReviewHooks;
+use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
+use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
+use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
+use CreativeBranding\SkateboardBuilder\Service\OrderGraphics;
+use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
+use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
+use CreativeBranding\SkateboardBuilder\Support\StaffSeesGraphic;
+use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\RefundingGateway;
+use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
+use DateTimeImmutable;
+use DomainException;
+use WC_Order;
+use WC_Order_Item_Product;
+use WC_Order_Item_Shipping;
+use WC_Product_Simple;
+use WC_Tax;
+use WP_Post;
+use WPDieException;
+
+/**
+ * Spec: Proof, rights, approval and the print file (A3). Staff who may edit orders see the proof on the order and
+ * approve it, which queues the print file, or refuse it with one of the shop's reasons, which refunds the deck's line
+ * first: through the gateway where it refunds, by hand where it doesn't, and not at all where WooCommerce can't, when
+ * the graphic stays waiting. Each is noted for the shopper and announced (D-2206).
+ */
+final class GraphicReviewTest extends IntegrationTestCase {
+
+	private const TOKEN = 'cccccccccccccccccccccccccccccccc';
+
+	private const BY_HAND = 'The deck\'s refund is recorded, but the payment method can\'t send it. Pay it back to the shopper yourself.';
+
+	private WC_Order $order;
+
+	private int $item;
+
+	/** @var list<array{string, list<mixed>}> */
+	private array $fired = array();
+
+	public function set_up(): void {
+		parent::set_up();
+		require_once ABSPATH . 'wp-admin/includes/admin.php';
+		$this->service( GraphicReviewHooks::class )->register();
+		RefundingGateway::$refunds  = array();
+		RefundingGateway::$refusing = false;
+		add_filter( 'woocommerce_payment_gateways', array( self::class, 'gateways' ) );
+		update_option( 'woocommerce_cheque_settings', array( 'enabled' => 'yes' ) );
+		WC()->payment_gateways()->init();
+		foreach ( array( 'cbuild_graphic_approved', 'cbuild_graphic_refused' ) as $hook ) {
+			add_action(
+				$hook,
+				function ( mixed ...$args ) use ( $hook ): void {
+					$this->fired[] = array( $hook, $args );
+				},
+				10,
+				3
+			);
+		}
+		// The mailer built once in the test, before the order: a paid order's status change sends WooCommerce's own email,
+		// which builds the mailer where none is, and a second built after would hear each graphic action twice (D-2699).
+		self::freshMailer();
+		$this->ordered( 'cheque' );
+		$this->as( 'shop_manager' );
+		reset_phpmailer_instance();
+	}
+
+	public function tear_down(): void {
+		global $wp_meta_boxes;
+		$wp_meta_boxes = array(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- WordPress's own, emptied between tests.
+		remove_filter( 'woocommerce_payment_gateways', array( self::class, 'gateways' ) );
+		remove_all_actions( 'cbuild_graphic_approved' );
+		remove_all_actions( 'cbuild_graphic_refused' );
+		delete_option( 'woocommerce_cheque_settings' );
+		update_option( 'woocommerce_calc_taxes', 'no' );
+		WC()->payment_gateways()->init();
+		wp_dequeue_style( GraphicReviewBox::STYLE );
+		wp_deregister_style( GraphicReviewBox::STYLE );
+		$_POST = array();
+		$_GET  = array();
+		parent::tear_down();
+	}
+
+	/**
+	 * WooCommerce's gateways, with one that refunds.
+	 *
+	 * @param array<mixed> $gateways The gateways.
+	 * @return array<mixed>
+	 */
+	public static function gateways( array $gateways ): array {
+		$gateways[] = RefundingGateway::class;
+		return $gateways;
+	}
+
+	// D-2511: staff's proof draws the shop's bleed, as the print file is made with it: at 1/4 in, the frame is 1/8 in
+	// wider and longer on each side than at the default 1/8 in.
+	public function test_the_proof_draws_the_shops_bleed(): void {
+		self::assertSame( 1, preg_match( '/aspect-ratio:(\d+)\/(\d+)/', $this->box(), $eighth ) );
+		update_option( 'cbuild_settings', array( 'graphic_print_bleed' => '0.25' ) + (array) get_option( 'cbuild_settings', array() ) );
+		self::assertSame( 1, preg_match( '/aspect-ratio:(\d+)\/(\d+)/', $this->box(), $quarter ) );
+		self::assertSame( array( 6350, 6350 ), array( (int) $quarter[1] - (int) $eighth[1], (int) $quarter[2] - (int) $eighth[2] ) );
+	}
+
+	// Walkthrough D-8 (D-2827): staff's proof is the shopper's, drawn by the one partial: left to right whatever the
+	// page's direction, with the truck holes, and over the wood where the shop leaves white unprinted.
+	public function test_staffs_proof_is_the_shoppers_with_the_holes_and_the_wood(): void {
+		update_option( 'cbuild_settings', array( 'graphic_white' => 'wood' ) + (array) get_option( 'cbuild_settings', array() ) );
+		$box = html_entity_decode( $this->box(), ENT_QUOTES );
+		self::assertSame( 1, preg_match( '/<div class="cbuild-graphic__deck cbuild-proof__deck([^"]*)" dir="ltr" role="img" aria-label="([^"]+)"/', $box, $deck ), $box );
+		self::assertStringContainsString( 'cbuild-proof--wood', $deck[1], 'white shows the wood, as the shopper saw it' );
+		self::assertStringContainsString( 'the truck holes', $deck[2] );
+		self::assertSame( 4, substr_count( $box, 'cbuild-graphic__guide--hole' ), 'the truck holes drawn, as sold' );
+		update_option( 'cbuild_settings', array( 'graphic_white' => 'white' ) + (array) get_option( 'cbuild_settings', array() ) );
+		self::assertStringNotContainsString( 'cbuild-proof--wood', $this->box(), 'where the shop prints white' );
+	}
+
+	public function test_the_box_shows_the_proof_and_the_forms_to_staff_on_an_order_with_a_graphic_alone(): void {
+		$box = $this->box();
+		self::assertStringContainsString( 'Waiting for approval. Nothing prints until you approve it.', $box );
+		self::assertStringContainsString( 'cbuild-review-graphic__proof', $box );
+		self::assertStringContainsString( 'cbuild/v1/graphics/' . self::TOKEN, rawurldecode( $box ), 'the route to the graphic, whatever the permalinks' );
+		self::assertStringContainsString( 'value="approve"', $box );
+		self::assertStringContainsString( 'value="refuse"', $box );
+		self::assertStringContainsString( 'The graphic uses art you don&#039;t own or have permission to print.', $box );
+		// D-2208: the box sits inside the order's own form, where a form cannot nest, so its controls name forms printed
+		// after it, in the admin footer.
+		self::assertStringNotContainsString( '<form', $box, 'no form inside the order\'s form' );
+		$forms = $this->forms();
+		foreach ( array( 'approve', 'refuse' ) as $form ) {
+			$id = 'cbuild-review-graphic-' . $this->item . '-' . $form;
+			self::assertStringContainsString( 'form="' . $id . '"', $box, $form . ': the control names its form' );
+			self::assertStringContainsString( '<form id="' . $id . '" method="post"', $forms, $form . ': the form, outside the box' );
+		}
+		self::assertSame( 3, substr_count( $box, 'form="cbuild-review-graphic-' . $this->item . '-' ), 'approve, and the reason and refuse' );
+		self::assertStringNotContainsString( '-again"', $forms, 'not yet approved' );
+		self::assertSame( 2, substr_count( $forms, 'name="_wpnonce" value="' . wp_create_nonce( GraphicReviewActions::nonce( $this->order->get_id(), $this->item ) ) . '"' ) );
+		self::assertSame( 2, substr_count( $forms, 'name="order" value="' . $this->order->get_id() . '"' ) );
+		self::assertSame( 10, has_action( 'admin_footer', array( $this->service( GraphicReviewHooks::class ), 'forms' ) ), 'printed in the admin footer' );
+		self::assertSame( '', $this->forms(), 'printed once' );
+		self::assertStringNotContainsString( 'Download the print file', $box );
+		$plain = wc_create_order();
+		self::assertFalse( $this->added( $plain ), 'an order with no graphic has no box' );
+		$this->as( 'customer' );
+		self::assertFalse( $this->added( $this->order ), 'nor does a shopper see one' );
+	}
+
+	public function test_approval_is_kept_queues_the_print_file_tells_the_shopper_and_is_announced(): void {
+		$back = $this->sent( 'approve' );
+		self::assertStringContainsString( GraphicReviewActions::SAID . '=approve', $back );
+		self::assertStringEndsWith( '#' . GraphicReviewBox::SAID_ID, $back, 'the notice, which takes focus (F11, D-2695)' );
+		$review = $this->review();
+		self::assertSame( array( 'approved', '', get_current_user_id() ), array( $review['state'], $review['reason'], $review['by'] ) );
+		self::assertTrue( as_has_scheduled_action( GraphicApproval::PRINT_JOB, array( 'order' => $this->order->get_id(), 'item' => $this->item ), \CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys::PRINT_GROUP ), 'in the print jobs\' own group (UPD-6, D-2835)' );
+		self::assertContains( 'Your own graphic on Deck to print is approved and goes to print.', $this->notes( false ) );
+		self::assertSame( array(), $this->notes( true ), 'the note is staff\'s: the email tells the shopper (D-2510)' );
+		$mails = $this->mails();
+		self::assertCount( 1, $mails, 'one email, not WooCommerce\'s customer note too: ' . implode( ' | ', array_column( $mails, 'subject' ) ) );
+		self::assertSame( 'Your graphic on order #' . $this->order->get_order_number() . ' is approved', $mails[0]['subject'] );
+		self::assertStringContainsString( 'Your own graphic on Deck to print is approved and goes to print.', $mails[0]['body'] );
+		self::assertStringContainsString( 'It adds 21 days to your order\'s lead time.', html_entity_decode( $mails[0]['body'], ENT_QUOTES ), 'the shop\'s lead days' );
+		self::assertStringContainsString( 'Deck to print', $mails[0]['body'], 'with the order\'s details' );
+		self::assertSame( array( array( 'cbuild_graphic_approved', array( $this->order->get_id(), $this->item ) ) ), $this->fired );
+		self::assertStringContainsString( 'Approved for print.', $this->box() );
+		self::assertStringNotContainsString( 'value="approve"', $this->box(), 'decided once' );
+		self::assertStringContainsString( GraphicReviewActions::SAID . '=cbuild_graphic_review_decided', $this->sent( 'approve' ) );
+	}
+
+	public function test_a_refusal_refunds_the_deck_by_hand_where_the_gateway_cannot_then_tells_the_shopper_why(): void {
+		$back = $this->sent( 'refuse', 1 );
+		// Walkthrough D-7 (D-2826): nothing was paid back, and the notice and the box say so plainly.
+		self::assertStringContainsString( GraphicReviewActions::SAID . '=refuse_by_hand', $back );
+		$order = wc_get_order( $this->order->get_id() );
+		self::assertInstanceOf( WC_Order::class, $order );
+		self::assertSame( '80.00', wc_format_decimal( $order->get_total_refunded(), 2 ) );
+		self::assertSame( 1, abs( $order->get_qty_refunded_for_item( $this->item ) ) );
+		$refund = $order->get_refunds()[0];
+		self::assertSame( 'The graphic is too low in resolution to print well on the deck.', $refund->get_reason() );
+		self::assertFalse( $refund->get_refunded_payment(), 'the cheque gateway refunds nothing itself' );
+		self::assertSame( array( 'refused', true, true ), array( $this->review()['state'], $this->review()['refunded'], $this->review()['by_hand'] ) );
+		self::assertContains( 'The shop can\'t print your own graphic on Deck to print, and will pay you back for the deck. The graphic is too low in resolution to print well on the deck.', $this->notes( false ) );
+		self::assertSame( array(), $this->notes( true ), 'the note is staff\'s: the email tells the shopper (D-2510)' );
+		$ours = array_values( array_filter( $this->mails(), fn( array $mail ): bool => str_contains( $mail['subject'], 'can\'t print your graphic' ) ) );
+		self::assertCount( 1, $ours );
+		self::assertSame( 'The shop can\'t print your graphic on order #' . $this->order->get_order_number(), $ours[0]['subject'] );
+		self::assertStringContainsString( 'and will pay you back for the deck. The graphic is too low in resolution to print well on the deck.', $ours[0]['body'] );
+		self::assertCount( 2, $this->mails(), 'and WooCommerce\'s own refund email' );
+		self::assertSame( 'cbuild_graphic_refused', $this->fired[0][0] ?? null );
+		self::assertSame( array(), RefundingGateway::$refunds );
+		self::assertFalse( as_has_scheduled_action( GraphicApproval::PRINT_JOB ), 'nothing prints' );
+		self::assertContains( self::BY_HAND, $this->notes( false ), 'staff are told to pay it back' );
+		self::assertNotContains( self::BY_HAND, $this->notes( true ), 'the shopper is not' );
+		$box = html_entity_decode( $this->box(), ENT_QUOTES );
+		self::assertStringContainsString( 'Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself.', $box );
+		self::assertStringNotContainsString( 'deck refunded', $box );
+		self::assertStringContainsString( 'Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself. The shopper is emailed why.', $this->said( 'refuse_by_hand' ) );
+	}
+
+	public function test_a_refusal_refunds_through_a_gateway_that_refunds(): void {
+		$this->ordered( 'cbuild_refunding' );
+		$this->sent( 'refuse', 0 );
+		self::assertSame( array( array( $this->order->get_id(), '80.00', 'The graphic uses art you don\'t own or have permission to print.' ) ), RefundingGateway::$refunds );
+		self::assertSame( array( 'refused', true, false ), array( $this->review()['state'], $this->review()['refunded'], $this->review()['by_hand'] ) );
+		self::assertNotContains( self::BY_HAND, $this->notes( false ), 'the gateway sent it' );
+		self::assertStringContainsString( 'Refused, and the deck refunded.', html_entity_decode( $this->box(), ENT_QUOTES ) );
+	}
+
+	// D-2497: the deck's line alone, at its total and its tax; the other parts and the shipping are not refunded.
+	public function test_a_refusal_refunds_the_decks_line_and_its_tax_and_nothing_else(): void {
+		$rate = $this->taxed();
+		$this->ordered( 'cheque', true );
+		self::assertSame( '143.00', wc_format_decimal( $this->order->get_total(), 2 ), '80 and 40 and 10 shipping, each with 10 % tax' );
+		$this->sent( 'refuse', 1 );
+		$order = wc_get_order( $this->order->get_id() );
+		self::assertInstanceOf( WC_Order::class, $order );
+		self::assertSame( '88.00', wc_format_decimal( $order->get_total_refunded(), 2 ), 'the deck and its tax' );
+		self::assertSame( '80.00', wc_format_decimal( $order->get_total_refunded_for_item( $this->item ), 2 ) );
+		self::assertSame( '8.00', wc_format_decimal( $order->get_tax_refunded_for_item( $this->item, $rate ), 2 ) );
+		foreach ( $order->get_items( array( 'line_item', 'shipping' ) ) as $id => $line ) {
+			if ( $id !== $this->item ) {
+				self::assertSame( 0.0, (float) $order->get_total_refunded_for_item( $id, $line->get_type() ), $line->get_name() . ' is not refunded' );
+			}
+		}
+		self::assertNotSame( 'refunded', $order->get_status(), 'the order goes on' );
+	}
+
+	// D-2497: a deck partly refunded before, with some of its tax and marked returned, is refunded the rest of its
+	// total and of its tax, and counted returned once.
+	public function test_a_refusal_after_a_part_refund_refunds_the_rest_of_the_line(): void {
+		$rate = $this->taxed();
+		$this->ordered( 'cheque', true );
+		wc_create_refund(
+			array(
+				'amount'     => '22.00',
+				'order_id'   => $this->order->get_id(),
+				'line_items' => array(
+					$this->item => array(
+						'qty'          => 1,
+						'refund_total' => 20,
+						'refund_tax'   => array( $rate => 2 ),
+					),
+				),
+			)
+		);
+		$this->sent( 'refuse', 1 );
+		$order = wc_get_order( $this->order->get_id() );
+		self::assertInstanceOf( WC_Order::class, $order );
+		$amounts = array_map( static fn( object $refund ): string => wc_format_decimal( $refund->get_amount(), 2 ), $order->get_refunds() );
+		sort( $amounts );
+		self::assertSame( array( '22.00', '66.00' ), $amounts, 'the deck\'s 60 left and its 6 of tax' );
+		self::assertSame( '80.00', wc_format_decimal( $order->get_total_refunded_for_item( $this->item ), 2 ), 'the line refunded once in all' );
+		self::assertSame( '8.00', wc_format_decimal( $order->get_tax_refunded_for_item( $this->item, $rate ), 2 ) );
+		self::assertSame( '88.00', wc_format_decimal( $order->get_total_refunded(), 2 ) );
+		self::assertSame( 1, abs( $order->get_qty_refunded_for_item( $this->item ) ), 'one deck, returned once' );
+	}
+
+	public function test_a_refund_woocommerce_does_not_make_leaves_the_graphic_waiting(): void {
+		$this->ordered( 'cbuild_refunding' );
+		RefundingGateway::$refusing = true;
+		self::assertStringContainsString( GraphicReviewActions::SAID . '=cbuild_graphic_review_not_refunded', $this->sent( 'refuse', 0 ) );
+		self::assertSame( 'pending', $this->review()['state'] );
+		self::assertSame( array(), $this->fired );
+		self::assertSame( 0.0, (float) wc_get_order( $this->order->get_id() )?->get_total_refunded() );
+	}
+
+	public function test_a_refusal_needs_one_of_the_shops_reasons_and_the_shops_own_replace_the_plugins(): void {
+		self::assertStringContainsString( GraphicReviewActions::SAID . '=cbuild_graphic_review_no_reason', $this->sent( 'refuse' ) );
+		self::assertStringContainsString( GraphicReviewActions::SAID . '=cbuild_graphic_review_no_reason', $this->sent( 'refuse', 3 ) );
+		self::assertSame( 'pending', $this->review()['state'] );
+		update_option( 'cbuild_settings', array( 'graphic_refusals' => "Not on our decks.\nAsk us first." ) );
+		$box = $this->box();
+		self::assertStringContainsString( 'Ask us first.', $box );
+		self::assertStringNotContainsString( 'too low in resolution', $box );
+		$this->sent( 'refuse', 1 );
+		self::assertSame( 'Ask us first.', $this->review()['reason'] );
+		self::assertStringContainsString( 'Choose a reason to refuse the graphic.', $this->said( 'cbuild_graphic_review_no_reason' ) );
+	}
+
+	public function test_a_stale_nonce_another_lines_nonce_or_a_user_who_cannot_edit_orders_is_refused(): void {
+		self::assertSame( 403, $this->stopped( 'approve', null, 'stale' ) );
+		self::assertSame( 403, $this->stopped( 'approve', null, wp_create_nonce( GraphicReviewActions::nonce( $this->order->get_id(), $this->item + 1 ) ) ) );
+		$this->as( 'customer' );
+		self::assertSame( 403, $this->stopped( 'approve' ) );
+		self::assertSame( 'pending', $this->review()['state'] );
+		self::assertSame( array(), $this->fired );
+	}
+
+	// The release audit's SEC-4 (D-2832): "staff may see this order's graphic" is one rule, the order's own edit
+	// capability. A role that edits orders without managing WooCommerce was shown the box with an image the route
+	// refused; it gets one answer from the image's read, the box, the decisions and the print file's download, and a
+	// plugin that keeps it from this order changes all four.
+	public function test_a_role_that_edits_orders_without_managing_woocommerce_gets_one_answer_everywhere(): void {
+		add_role( 'cbuild_order_clerk', 'Order clerk', array_fill_keys( array( 'read', 'edit_shop_orders', 'edit_others_shop_orders', 'edit_published_shop_orders', 'edit_private_shop_orders', 'read_shop_order', 'read_private_shop_orders' ), true ) );
+		try {
+			$this->as( 'cbuild_order_clerk' );
+			$id  = $this->order->get_id();
+			$own = $this->service( OrderGraphics::class );
+			self::assertFalse( current_user_can( 'manage_woocommerce' ) );
+			self::assertTrue( StaffSeesGraphic::may( $id, $this->order->get_type() ), 'the rule' );
+			self::assertNotNull( $own->find( self::TOKEN, $id ), 'the image, read on the order\'s behalf' );
+			self::assertNull( $this->service( OwnGraphics::class )->find( self::TOKEN ), 'not on no order\'s' );
+			self::assertNull( $own->find( self::TOKEN, $id + 1000 ), 'nor on one that doesn\'t hold it' );
+			self::assertStringContainsString( 'order=' . $id, $this->box(), 'the box asks for its images on the order\'s behalf' );
+			self::assertSame( 404, $this->fetched( wp_create_nonce( GraphicReviewActions::nonce( $id, $this->item ) ) ), 'the download: allowed, and no file made yet' );
+			$this->sent( 'approve' );
+			self::assertSame( 'approved', $this->review()['state'], 'the decision' );
+
+			$deny = static fn( array $caps, string $cap, int $user, array $args ): array => in_array( $cap, array( 'edit_shop_order', 'edit_post' ), true ) && $id === (int) ( $args[0] ?? 0 ) ? array( 'do_not_allow' ) : $caps;
+			add_filter( 'map_meta_cap', $deny, 10, 4 );
+			try {
+				self::assertFalse( StaffSeesGraphic::may( $id, $this->order->get_type() ) );
+				self::assertNull( $own->find( self::TOKEN, $id ) );
+				self::assertFalse( $this->added( $this->order ) );
+				self::assertSame( 403, $this->fetched( wp_create_nonce( GraphicReviewActions::nonce( $id, $this->item ) ) ) );
+				self::assertSame( 403, $this->stopped( 'approve' ) );
+			} finally {
+				remove_filter( 'map_meta_cap', $deny, 10 );
+			}
+		} finally {
+			remove_role( 'cbuild_order_clerk' );
+		}
+	}
+
+	public function test_the_print_file_is_offered_once_made_and_a_missing_one_is_refused(): void {
+		$this->sent( 'approve' );
+		self::assertStringContainsString( 'The print file is being made. Reload the order in a minute.', $this->box() );
+		$_GET = array(
+			'order'    => (string) $this->order->get_id(),
+			'item'     => (string) $this->item,
+			'_wpnonce' => wp_create_nonce( GraphicReviewActions::nonce( $this->order->get_id(), $this->item ) ),
+		);
+		try {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, as admin-post.php fires it.
+			do_action( 'admin_post_' . GraphicReviewActions::FILE );
+			self::fail( 'A print file not made is sent.' );
+		} catch ( WPDieException $stopped ) {
+			self::assertStringContainsString( 'isn\'t made yet', html_entity_decode( $stopped->getMessage(), ENT_QUOTES ) );
+		}
+		$item = $this->order->get_item( $this->item );
+		self::assertInstanceOf( WC_Order_Item_Product::class, $item );
+		$item->update_meta_data( GraphicLineKeys::PRINT, self::TOKEN . '.print.' . $this->item . '.png' );
+		$item->save();
+		$box = $this->box();
+		self::assertStringContainsString( 'Download the print file', $box );
+		self::assertStringContainsString( 'action=' . GraphicReviewActions::FILE, html_entity_decode( $box ) );
+		self::assertStringContainsString( 'value="again"', $box );
+	}
+
+	// The release audit's UPD-3 (D-2835): with no job waiting or running, an approved line with no file says it was not
+	// made, where it said "being made" for good.
+	public function test_an_approved_line_whose_job_is_gone_says_the_file_was_not_made(): void {
+		$this->sent( 'approve' );
+		as_unschedule_all_actions( GraphicApproval::PRINT_JOB );
+		$box = $this->box();
+		self::assertStringNotContainsString( 'The print file is being made.', $box );
+		self::assertStringContainsString( 'The print file was not made.', $box );
+		self::assertStringContainsString( 'value="again"', $box, 'and offers to make it again' );
+	}
+
+	public function test_the_print_file_is_made_again_only_for_an_approved_line(): void {
+		self::assertStringContainsString( GraphicReviewActions::SAID . '=cbuild_graphic_review_not_approved', $this->sent( 'again' ) );
+		$this->sent( 'approve' );
+		as_unschedule_all_actions( GraphicApproval::PRINT_JOB );
+		self::assertStringContainsString( GraphicReviewActions::SAID . '=again', $this->sent( 'again' ) );
+		self::assertTrue( as_has_scheduled_action( GraphicApproval::PRINT_JOB ) );
+		self::assertStringContainsString( 'The print file is being made again.', $this->said( 'again' ) );
+	}
+
+	public function test_a_second_refusal_while_the_first_refunds_refunds_nothing(): void {
+		// A4's audit, F2 (D-2691): a double click on Refuse and refund the deck, the second request arriving while the
+		// first is inside WooCommerce's refund.
+		$this->ordered( 'cbuild_refunding' );
+		$inner = 'not sent';
+		add_action(
+			'woocommerce_create_refund',
+			function () use ( &$inner ): void {
+				if ( 'not sent' !== $inner ) {
+					return;
+				}
+				$inner   = 'sent';
+				$reasons = ReviewWords::kept( $this->service( PrintTerms::class )->settings() );
+				$inner   = $this->service( GraphicApproval::class )->refuse( $this->order->get_id(), $this->item, $reasons[0], $reasons, 1, 'By hand.', 'Failed: %s' )?->value ?? 'refused again';
+			}
+		);
+		self::assertStringContainsString( GraphicReviewActions::SAID . '=refuse', $this->sent( 'refuse', 0 ) );
+		self::assertSame( 'cbuild_graphic_review_busy', $inner );
+		self::assertCount( 1, RefundingGateway::$refunds, 'refunded once' );
+		self::assertSame( '80.00', wc_format_decimal( wc_get_order( $this->order->get_id() )?->get_total_refunded(), 2 ) );
+		self::assertFalse( get_option( 'cbuild_refusing_' . $this->order->get_id() . '_' . $this->item ), 'the line let go' );
+		self::assertStringContainsString( GraphicReviewActions::SAID . '=cbuild_graphic_review_decided', $this->sent( 'refuse', 0 ), 'one after the other, decided' );
+		self::assertCount( 1, RefundingGateway::$refunds );
+		self::assertStringContainsString( 'being approved or refused in another window', $this->said( 'cbuild_graphic_review_busy' ) );
+	}
+
+	public function test_a_refusal_on_an_order_not_paid_refunds_nothing_and_says_so(): void {
+		// A4's audit, F3 (D-2692): an on-hold order paid by cheque, the money not taken yet.
+		$this->ordered( 'cheque', false, false );
+		$order = wc_get_order( $this->order->get_id() );
+		self::assertInstanceOf( WC_Order::class, $order );
+		$order->update_status( 'on-hold' );
+		self::assertStringContainsString( GraphicReviewActions::SAID . '=refuse_unpaid', $this->sent( 'refuse', 1 ) );
+		self::assertSame( 0.0, (float) wc_get_order( $this->order->get_id() )?->get_total_refunded() );
+		self::assertSame( array(), wc_get_order( $this->order->get_id() )?->get_refunds() );
+		self::assertSame( array( 'refused', false ), array( $this->review()['state'], $this->review()['refunded'] ) );
+		self::assertNotContains( self::BY_HAND, $this->notes( false ), 'nothing to pay back' );
+		self::assertContains( 'Nothing was refunded, as the order isn\'t paid. Take the deck off the order before it is paid.', $this->notes( false ) );
+		$ours = array_values( array_filter( $this->mails(), fn( array $mail ): bool => str_contains( $mail['subject'], 'can\'t print your graphic' ) ) );
+		self::assertCount( 1, $ours );
+		self::assertStringContainsString( 'Nothing was taken for the deck, so there is nothing to refund.', html_entity_decode( $ours[0]['body'], ENT_QUOTES ) );
+		self::assertStringNotContainsString( 'has refunded', $ours[0]['body'] );
+		self::assertStringContainsString( 'Refused. Nothing was refunded, as the order isn\'t paid.', html_entity_decode( $this->box(), ENT_QUOTES ) );
+	}
+
+	public function test_a_cancelled_orders_graphic_is_not_approved_for_print(): void {
+		// A4's audit, F3 (D-2692): the order let its graphic go; nothing prints.
+		$this->order->update_status( 'cancelled' );
+		self::assertStringContainsString( GraphicReviewActions::SAID . '=cbuild_graphic_review_ended', $this->sent( 'approve' ) );
+		self::assertFalse( as_has_scheduled_action( GraphicApproval::PRINT_JOB ) );
+		self::assertSame( 'pending', $this->review()['state'] );
+	}
+
+	public function test_the_plugins_reason_is_kept_in_english_and_told_in_each_readers_language(): void {
+		// A4's audit, F4 (D-2694): staff decide in French, their own language in wp-admin; the shop's site is in English,
+		// which WooCommerce switches to for a customer's email (wc_switch_to_site_locale()). The French stands for the
+		// staff member's loaded translation, and gives way while the locale is switched, as WordPress's switch does.
+		$french = array( 'The graphic is too low in resolution to print well on the deck.' => 'La résolution de l’image est trop basse pour bien l’imprimer sur la planche.' );
+		add_filter(
+			'gettext_creative-skateboard-builder',
+			static fn( string $translation, string $text ): string => is_locale_switched() ? $translation : ( $french[ $text ] ?? $translation ),
+			10,
+			2
+		);
+		// The staff member's own locale, as wp-admin determines it from their profile.
+		add_filter( 'pre_determine_locale', static fn(): string => 'fr_CA' );
+		self::assertStringContainsString( GraphicReviewActions::SAID . '=refuse', $this->sent( 'refuse', 1 ) );
+		self::assertStringContainsString( 'La résolution de l’image est trop basse', $this->box(), 'staff read it in French' );
+		self::assertSame( 'The graphic is too low in resolution to print well on the deck.', $this->review()['reason'] );
+		$ours = array_values( array_filter( $this->mails(), fn( array $mail ): bool => str_contains( $mail['subject'], 'can\'t print your graphic' ) ) );
+		self::assertCount( 1, $ours );
+		self::assertStringContainsString( 'The graphic is too low in resolution to print well on the deck.', $ours[0]['body'] );
+		self::assertStringNotContainsString( 'La résolution', $ours[0]['body'] );
+	}
+
+	public function test_a_reason_from_a_form_drawn_before_the_shop_changed_its_reasons_is_refused(): void {
+		// A4's audit, F9 (D-2694): the box drawn, then the shop's reasons changed, then the form sent.
+		$keys = array_keys( ReviewWords::reasons( $this->service( PrintTerms::class )->settings() ) );
+		update_option( 'cbuild_settings', array( 'graphic_refusals' => "Not on our decks.\nAsk us first." ) );
+		$this->post( 'refuse', null, wp_create_nonce( GraphicReviewActions::nonce( $this->order->get_id(), $this->item ) ) );
+		$_POST['reason'] = $keys[0];
+		$catch           = static function ( string $location ): never {
+			throw new DomainException( $location ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- caught by the test.
+		};
+		add_filter( 'wp_redirect', $catch );
+		try {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, as admin-post.php fires it.
+			do_action( 'admin_post_' . GraphicReviewActions::ACTION );
+			self::fail( 'No redirect.' );
+		} catch ( DomainException $redirect ) {
+			self::assertStringContainsString( GraphicReviewActions::SAID . '=cbuild_graphic_review_no_reason', $redirect->getMessage() );
+		} finally {
+			remove_filter( 'wp_redirect', $catch );
+			$_POST = array();
+		}
+		self::assertSame( 'pending', $this->review()['state'] );
+	}
+
+	public function test_what_woocommerce_said_of_a_refund_it_did_not_make_is_noted_for_staff(): void {
+		// A4's audit, F5 (D-2693): the words send staff to the notes, so the notes say why.
+		$this->ordered( 'cbuild_refunding' );
+		RefundingGateway::$refusing = true;
+		$this->sent( 'refuse', 0 );
+		self::assertContains( 'WooCommerce couldn\'t refund the deck, so the graphic is still waiting. It said: The gateway refused.', $this->notes( false ) );
+		self::assertSame( array(), $this->notes( true ) );
+	}
+
+	public function test_the_print_file_goes_to_staff_who_may_edit_the_order_alone_with_its_lines_own_nonce(): void {
+		// A4's audit, F6 and F8 (D-2695): the download's checks; its headers are PrintDownloadTest's.
+		$this->sent( 'approve' );
+		$item = $this->order->get_item( $this->item );
+		self::assertInstanceOf( WC_Order_Item_Product::class, $item );
+		$item->update_meta_data( GraphicLineKeys::PRINT, self::TOKEN . '.print.' . $this->item . '.png' );
+		$item->save();
+		self::assertSame( 403, $this->fetched( wp_create_nonce( GraphicReviewActions::nonce( $this->order->get_id(), $this->item + 1 ) ) ), 'another line\'s nonce' );
+		self::assertSame( 403, $this->fetched( 'stale' ) );
+		// A plugin that keeps this staff member from this order, by WordPress's meta capability for it.
+		$id   = $this->order->get_id();
+		$deny = static fn( array $caps, string $cap, int $user, array $args ): array => in_array( $cap, array( 'edit_shop_order', 'edit_post' ), true ) && $id === (int) ( $args[0] ?? 0 ) ? array( 'do_not_allow' ) : $caps;
+		add_filter( 'map_meta_cap', $deny, 10, 4 );
+		self::assertSame( 403, $this->fetched( wp_create_nonce( GraphicReviewActions::nonce( $this->order->get_id(), $this->item ) ) ), 'staff kept from this order' );
+		self::assertSame( 403, $this->stopped( 'approve' ), 'nor decide on it' );
+		self::assertFalse( $this->added( $this->order ), 'nor see the box' );
+		remove_filter( 'map_meta_cap', $deny, 10 );
+		self::assertSame( 404, $this->fetched( wp_create_nonce( GraphicReviewActions::nonce( $this->order->get_id(), $this->item ) ) ), 'staff reach the file, here not on disk' );
+		$this->as( 'customer' );
+		self::assertSame( 403, $this->fetched( wp_create_nonce( GraphicReviewActions::nonce( $this->order->get_id(), $this->item ) ) ), 'a shopper' );
+	}
+
+	// A4's item 1, the walk of SECURITY.md (D-2712): a decision is taken only on a line the order it names holds. The
+	// nonce is the pair's, so staff who may edit one order can't decide on another's line by naming it under theirs:
+	// WooCommerce's `get_item()` loads a line by its ID alone, whatever order holds it.
+	public function test_a_decision_on_a_line_another_order_holds_is_not_taken(): void {
+		$mine = array( $this->order, $this->item );
+		$this->ordered( 'cheque' );
+		$theirs                      = array( $this->order, $this->item );
+		[ $this->order, $this->item ] = $mine;
+		$this->sent( 'approve' );
+		// Their line, named under this order, with the nonce made for that pair.
+		$this->item = $theirs[1];
+		$this->sent( 'approve' );
+		[ $this->order, $this->item ] = $theirs;
+		self::assertSame( 'pending', $this->review()['state'], 'the other order\'s line waits' );
+		self::assertCount( 1, $this->fired, 'one approval, on the order\'s own line' );
+	}
+
+	public function test_the_notices_say_the_shopper_is_emailed_only_where_the_email_is_sent(): void {
+		// A4's audit, F10 (D-2695).
+		self::assertStringContainsString( 'Approved. The print file is being made, and the shopper is emailed.', $this->said( 'approve' ) );
+		self::assertStringContainsString( 'Refused. The deck is refunded, and the shopper is emailed why.', $this->said( 'refuse' ) );
+		update_option( 'woocommerce_cbuild_graphic_approved_settings', array( 'enabled' => 'no' ) );
+		update_option( 'woocommerce_cbuild_graphic_refused_settings', array( 'enabled' => 'no' ) );
+		self::freshMailer();
+		self::assertStringContainsString( 'Approved. The print file is being made.<', $this->said( 'approve' ) );
+		self::assertStringContainsString( 'Refused. The deck is refunded.<', $this->said( 'refuse' ) );
+		self::assertStringContainsString( 'Refused. Nothing was refunded, as the order isn\'t paid.<', $this->said( 'refuse_unpaid' ) );
+		self::assertStringContainsString( 'Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself.<', $this->said( 'refuse_by_hand' ) );
+	}
+
+	public function test_each_lines_buttons_are_named_by_its_deck_and_the_notice_takes_focus(): void {
+		// A4's audit, F11 (D-2695): two decks with a graphic on one order give two Approve for print buttons, each named
+		// with its deck; the notice the redirect names can take focus, which a role="status" there at load never says.
+		$box = $this->box();
+		$id  = 'cbuild-review-graphic-' . $this->item;
+		self::assertStringContainsString( 'id="' . $id . '-approve-button" aria-labelledby="' . $id . '-approve-button ' . $id . '"', $box );
+		self::assertStringContainsString( 'id="' . $id . '-refuse-button" aria-labelledby="' . $id . '-refuse-button ' . $id . '"', $box );
+		self::assertStringContainsString( '<h3 id="' . $id . '">Deck to print</h3>', $box );
+		$said = $this->said( 'approve' );
+		self::assertStringContainsString( 'id="' . GraphicReviewBox::SAID_ID . '"', $said );
+		self::assertStringContainsString( 'tabindex="-1"', $said, 'focusable, so the redirect\'s fragment moves focus there (proof.spec.ts)' );
+		self::assertStringNotContainsString( 'role="status"', $said );
+	}
+
+	public function test_the_proof_draws_the_display_copy_and_links_the_original(): void {
+		// A4's audit, F12 (D-2695): not the original of up to 30 megapixels on each load of the order.
+		$box = html_entity_decode( $this->box(), ENT_QUOTES );
+		self::assertSame( 1, preg_match( '/<img class="cbuild-graphic__art cbuild-proof__art"[^>]*src="([^"]+)"/', $box, $img ) );
+		self::assertStringContainsString( 'size=view', $img[1] );
+		self::assertSame( 1, preg_match( '/<a href="([^"]+)"[^>]*>Open the original/', $box, $link ) );
+		self::assertStringNotContainsString( 'size=view', $link[1] );
+		// SEC-10 (D-2876): neither address carries a REST nonce; each carries the graphic's read nonce and the order.
+		foreach ( array( $img[1], $link[1] ) as $address ) {
+			self::assertStringNotContainsString( '_wpnonce', $address );
+			self::assertStringContainsString( \CreativeBranding\SkateboardBuilder\Rest\GraphicReadNonce::PARAM . '=' . \CreativeBranding\SkateboardBuilder\Rest\GraphicReadNonce::of( self::TOKEN ), $address );
+			self::assertStringContainsString( 'order=' . $this->order->get_id(), $address );
+		}
+	}
+
+	/**
+	 * Ask for the print file, and why it was stopped: 403 for a refusal of who asks or of the nonce, 404 for anything
+	 * else, as a file not made.
+	 *
+	 * @param string $nonce The nonce sent.
+	 */
+	private function fetched( string $nonce ): int {
+		$_GET = array(
+			'order'    => (string) $this->order->get_id(),
+			'item'     => (string) $this->item,
+			'_wpnonce' => $nonce,
+		);
+		try {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, as admin-post.php fires it.
+			do_action( 'admin_post_' . GraphicReviewActions::FILE );
+		} catch ( WPDieException $stopped ) {
+			$said = html_entity_decode( $stopped->getMessage(), ENT_QUOTES );
+			return str_contains( $said, 'not allowed to review' ) || str_contains( $said, 'This form has expired' ) ? 403 : 404;
+		} finally {
+			$_GET = array();
+		}
+		self::fail( 'Not stopped.' );
+	}
+
+	/**
+	 * An order for a deck with a graphic on its line, its review waiting, paid with a gateway.
+	 *
+	 * @param string $gateway The gateway's ID.
+	 * @param bool   $whole   Whether wheels and shipping come too.
+	 * @param bool   $paid    Whether it is paid.
+	 */
+	private function ordered( string $gateway, bool $whole = false, bool $paid = true ): void {
+		$deck = new WC_Product_Simple();
+		$deck->set_name( 'Deck to print' );
+		$deck->set_status( 'publish' );
+		$deck->set_regular_price( '80' );
+		$deck->save();
+		$order      = wc_create_order();
+		$this->item = (int) $order->add_product( $deck, 1 );
+		if ( $whole ) {
+			$wheels = new WC_Product_Simple();
+			$wheels->set_name( 'Wheels' );
+			$wheels->set_status( 'publish' );
+			$wheels->set_regular_price( '40' );
+			$wheels->save();
+			$order->add_product( $wheels, 1 );
+			$shipping = new WC_Order_Item_Shipping();
+			$shipping->set_method_title( 'Flat rate' );
+			$shipping->set_method_id( 'flat_rate' );
+			$shipping->set_total( '10' );
+			$order->add_item( $shipping );
+			$order->set_billing_country( WC()->countries->get_base_country() );
+			$order->set_shipping_country( WC()->countries->get_base_country() );
+		}
+		$order->set_billing_email( 'shopper+1@example.com' );
+		$order->set_payment_method( $gateway );
+		$order->calculate_totals();
+		if ( $paid ) {
+			// Paid, so a refusal has something to refund (D-2692).
+			$order->set_status( 'processing' );
+			$order->set_date_paid( time() );
+		}
+		$order->save();
+		$item = $order->get_item( $this->item );
+		self::assertInstanceOf( WC_Order_Item_Product::class, $item );
+		$item->update_meta_data(
+			GraphicLineKeys::LINE,
+			array(
+				'token'  => self::TOKEN,
+				'kit'    => 1,
+				'deck'   => $deck->get_id(),
+				'at'     => '0,0,203200,0',
+				'dpi'    => 300,
+				'width'  => 215900,
+				'length' => 812800,
+				'holes'  => array( array( -20638, 177800 ), array( 20638, 177800 ), array( -20638, -177800 ), array( 20638, -177800 ) ),
+			)
+		);
+		$item->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->toArray() );
+		$item->save();
+		$this->order = $order;
+		if ( null === $this->service( GraphicStore::class )->find( self::TOKEN ) ) {
+			$this->service( GraphicStore::class )->add( new Graphic( self::TOKEN, GraphicOwner::signedIn( 1 )->key, GraphicType::Png, 2400, 9600, 1000, new DateTimeImmutable( '2026-12-06 12:00:00' ), $order->get_id() ) );
+		}
+	}
+
+	/**
+	 * Taxes on, at 10 % in the shop's country, for this test alone: the rate's ID.
+	 */
+	private function taxed(): int {
+		update_option( 'woocommerce_calc_taxes', 'yes' );
+		update_option( 'woocommerce_prices_include_tax', 'no' );
+		return (int) WC_Tax::_insert_tax_rate(
+			array(
+				'tax_rate_country' => WC()->countries->get_base_country(),
+				'tax_rate'         => '10.0000',
+				'tax_rate_name'    => 'Tax',
+				'tax_rate_class'   => '',
+				'tax_rate_shipping' => '1',
+			)
+		);
+	}
+
+	/**
+	 * The emails sent to the shopper in this test: each one's subject and body.
+	 *
+	 * @return list<array{subject: string, body: string}>
+	 */
+	private function mails(): array {
+		$mails = array();
+		foreach ( tests_retrieve_phpmailer_instance()->mock_sent as $sent ) {
+			if ( 'shopper+1@example.com' === ( $sent['to'][0][0] ?? '' ) ) {
+				$mails[] = array(
+					'subject' => (string) $sent['subject'],
+					'body'    => (string) $sent['body'],
+				);
+			}
+		}
+		return $mails;
+	}
+
+	/**
+	 * Sign in as a new user with a role.
+	 *
+	 * @param string $role The role.
+	 */
+	private function as( string $role ): void {
+		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => $role ) ) );
+	}
+
+	/**
+	 * The line's review as kept.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function review(): array {
+		$order = wc_get_order( $this->order->get_id() );
+		self::assertInstanceOf( WC_Order::class, $order );
+		$review = $order->get_item( $this->item ) ? $order->get_item( $this->item )->get_meta( GraphicLineKeys::REVIEW, true ) : null;
+		self::assertIsArray( $review );
+		return $review;
+	}
+
+	/**
+	 * The order's notes, for the shopper or for staff.
+	 *
+	 * @param bool $customer Whether the shopper's.
+	 * @return list<string>
+	 */
+	private function notes( bool $customer ): array {
+		$notes = wc_get_order_notes( array( 'order_id' => $this->order->get_id() ) );
+		return array_values( array_map( static fn( object $note ): string => (string) $note->content, array_filter( $notes, static fn( object $note ): bool => $customer === (bool) $note->customer_note ) ) );
+	}
+
+	/**
+	 * Send a decision as the box's form does, and where the answer redirects.
+	 *
+	 * @param string   $decision The decision.
+	 * @param int|null $reason   The reason's index, or null for none.
+	 */
+	private function sent( string $decision, ?int $reason = null ): string {
+		$this->post( $decision, $reason, wp_create_nonce( GraphicReviewActions::nonce( $this->order->get_id(), $this->item ) ) );
+		$catch = static function ( string $location ): never {
+			throw new DomainException( $location ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- caught by the test.
+		};
+		add_filter( 'wp_redirect', $catch );
+		try {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, as admin-post.php fires it.
+			do_action( 'admin_post_' . GraphicReviewActions::ACTION );
+		} catch ( DomainException $redirect ) {
+			return $redirect->getMessage();
+		} finally {
+			remove_filter( 'wp_redirect', $catch );
+			$_POST = array();
+		}
+		self::fail( 'No redirect.' );
+	}
+
+	/**
+	 * Send a decision and the status it was stopped with.
+	 *
+	 * @param string      $decision The decision.
+	 * @param int|null    $reason   The reason's index.
+	 * @param string|null $nonce    The nonce, or null for the line's own.
+	 */
+	private function stopped( string $decision, ?int $reason = null, ?string $nonce = null ): int {
+		$this->post( $decision, $reason, $nonce ?? wp_create_nonce( GraphicReviewActions::nonce( $this->order->get_id(), $this->item ) ) );
+		try {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, as admin-post.php fires it.
+			do_action( 'admin_post_' . GraphicReviewActions::ACTION );
+		} catch ( WPDieException $stopped ) {
+			return 403;
+		} finally {
+			$_POST = array();
+		}
+		self::fail( 'Not stopped.' );
+	}
+
+	/**
+	 * Fill the box's form.
+	 *
+	 * @param string   $decision The decision.
+	 * @param int|null $reason   The reason's index.
+	 * @param string   $nonce    The nonce.
+	 */
+	private function post( string $decision, ?int $reason, string $nonce ): void {
+		$_POST = array(
+			'action'   => GraphicReviewActions::ACTION,
+			'order'    => (string) $this->order->get_id(),
+			'item'     => (string) $this->item,
+			'decision' => $decision,
+			'_wpnonce' => $nonce,
+		);
+		if ( null !== $reason ) {
+			// The key the box's form sends for the reason at that place, as the reasons stand now (D-2694).
+			$keys            = array_keys( ReviewWords::reasons( $this->service( PrintTerms::class )->settings() ) );
+			$_POST['reason'] = $keys[ $reason ] ?? 'none';
+		}
+	}
+
+	/**
+	 * What the box says after a decision went as `$code` says.
+	 *
+	 * @param string $code The order screen's parameter.
+	 */
+	private function said( string $code ): string {
+		$_GET[ GraphicReviewActions::SAID ] = $code;
+		return html_entity_decode( $this->box(), ENT_QUOTES );
+	}
+
+	/**
+	 * Whether `add_meta_boxes` adds the box to an order's screen.
+	 *
+	 * @param WC_Order $order The order.
+	 */
+	private function added( WC_Order $order ): bool {
+		global $wp_meta_boxes;
+		$wp_meta_boxes = array(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- WordPress's own, emptied for each screen.
+		$screen        = wc_get_page_screen_id( 'shop-order' );
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, as the order's screen fires it.
+		do_action( 'add_meta_boxes', $screen, self::subject( $order ) );
+		return isset( $wp_meta_boxes[ $screen ]['normal']['high'][ GraphicReviewBox::ID ] );
+	}
+
+	/**
+	 * The box as the order's screen draws it.
+	 */
+	private function box(): string {
+		global $wp_meta_boxes;
+		$order = wc_get_order( $this->order->get_id() );
+		self::assertInstanceOf( WC_Order::class, $order );
+		self::assertTrue( $this->added( $order ) );
+		$box = $wp_meta_boxes[ wc_get_page_screen_id( 'shop-order' ) ]['normal']['high'][ GraphicReviewBox::ID ];
+		self::assertIsCallable( $box['callback'] );
+		ob_start();
+		call_user_func( $box['callback'], self::subject( $order ), $box );
+		return (string) ob_get_clean();
+	}
+
+	/**
+	 * The box's forms, as the admin footer prints them once the box is added.
+	 */
+	private function forms(): string {
+		global $wp_meta_boxes;
+		$box = $wp_meta_boxes[ wc_get_page_screen_id( 'shop-order' ) ]['normal']['high'][ GraphicReviewBox::ID ];
+		self::assertIsArray( $box['callback'] );
+		self::assertInstanceOf( GraphicReviewBox::class, $box['callback'][0] );
+		ob_start();
+		$box['callback'][0]->forms();
+		return (string) ob_get_clean();
+	}
+
+	/**
+	 * What the order's screen passes for the order: the order with HPOS on, its post with it off.
+	 *
+	 * @param WC_Order $order The order.
+	 */
+	private static function subject( WC_Order $order ): WC_Order|WP_Post {
+		if ( OrderUtil::custom_orders_table_usage_is_enabled() ) {
+			return $order;
+		}
+		$post = get_post( $order->get_id() );
+		self::assertInstanceOf( WP_Post::class, $post );
+		return $post;
+	}
+}

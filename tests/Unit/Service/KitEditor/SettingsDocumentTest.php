@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service\KitEditor;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\SettingsDocument;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -105,5 +106,50 @@ final class SettingsDocumentTest extends TestCase {
 		self::assertFalse( $sent['swaps'] );
 		self::assertSame( 'about', SettingsDocument::from( array( 'builder_page' => 'about' ), null, '.' )['builder_page'], 'not an ID: as typed' );
 		self::assertSame( '3', SettingsDocument::from( array( 'lead_days' => '3' ), null, '.' )['lead_days'] );
+	}
+
+	/**
+	 * Each switch the shop sets a default for.
+	 *
+	 * @return iterable<string, array{string}>
+	 */
+	public static function switches(): iterable {
+		foreach ( ShopSwitches::SWITCHES as $key ) {
+			yield $key => array( $key );
+		}
+	}
+
+	#[DataProvider( 'switches' )]
+	public function test_shop_default_puts_a_switch_on_the_list_and_keeps_the_kits_value( string $key ): void {
+		$own    = 'board_view' === $key ? '3d' : false;
+		$stored = array(
+			'schema_version' => 1,
+			$key             => $own,
+		);
+		$document = SettingsDocument::from( array( $key => 'shop' ), $stored, '.' );
+		self::assertSame( array( $key ), $document['shop_switches'] ?? null, 'it follows the shop (D-2492)' );
+		self::assertSame( $own, $document[ $key ] ?? null, 'the value is kept, for the write to put the shop\'s in' );
+
+		$back = SettingsDocument::from( array( $key => 'board_view' === $key ? '2d' : '1' ), $document, '.' );
+		self::assertSame( array(), $back['shop_switches'] ?? null, 'a value of the kit\'s own takes it off the list' );
+		self::assertSame( 'board_view' === $key ? '2d' : true, $back[ $key ] ?? null );
+
+		$kept = SettingsDocument::from( array(), $document, '.' );
+		self::assertSame( array( $key ), $kept['shop_switches'] ?? null, 'a form that does not send it keeps the list' );
+	}
+
+	public function test_a_form_that_sends_no_shop_default_adds_no_list(): void {
+		self::assertArrayNotHasKey( 'shop_switches', SettingsDocument::from( array( 'guide' => '0' ), null, '.' ), 'a form of 1.9.0\'s' );
+		self::assertArrayNotHasKey( 'shop_switches', SettingsDocument::from( array( 'guide' => '1' ), array( 'schema_version' => 1 ), '.' ) );
+		self::assertSame( array( 'guide', 'ratings' ), SettingsDocument::from( array( 'ratings' => 'shop', 'guide' => 'shop' ), array( 'shop_switches' => array( 'nope' ) ), '.' )['shop_switches'] ?? null, 'in the switches\' order, the unknown dropped' );
+	}
+
+	public function test_the_start_button_is_off_where_sent_0_or_nothing_and_shop_default_keeps_the_kits(): void {
+		self::assertFalse( SettingsDocument::from( array( 'start_button' => '0' ), null, '.' )['start_button'] );
+		self::assertFalse( SettingsDocument::from( array(), null, '.' )['start_button'], 'a box not ticked is not sent' );
+		self::assertTrue( SettingsDocument::from( array( 'start_button' => '1' ), null, '.' )['start_button'] );
+		self::assertTrue( SettingsDocument::from( array( 'start_button' => 'shop' ), null, '.' )['start_button'], 'on where the kit says nothing' );
+		self::assertFalse( SettingsDocument::from( array( 'start_button' => 'shop' ), array( 'start_button' => false ), '.' )['start_button'] );
+		self::assertTrue( SettingsDocument::from( array( 'start_button' => 'shop' ), array( 'start_button' => 'no' ), '.' )['start_button'], 'only false is off' );
 	}
 }

@@ -26,6 +26,27 @@ export function shareable( state: State ): string {
 	if ( undefined !== page ) {
 		return page;
 	}
-	const at = new URL( review.link, window.location.href );
-	return at.origin + at.pathname;
+	// A link that is no web address, one the parser refuses (`https://`) or of another scheme (`a:`, whose origin is
+	// "null"), falls to the page's own origin and path, so Share and the QR dialog still send the builder page (D-2644).
+	return (
+		web( review.link ) ?? window.location.origin + window.location.pathname
+	);
 }
+
+/**
+ * A web address's origin and path, or null where the text is no `http:` or `https:` address on the page.
+ *
+ * @param link The text.
+ */
+// Stryker disable BlockStatement: equivalent, as an empty catch's undefined address falls to the page's as null does.
+function web( link: string ): string | null {
+	try {
+		const at = new URL( link, window.location.href );
+		return [ 'http:', 'https:' ].includes( at.protocol )
+			? at.origin + at.pathname
+			: null;
+	} catch {
+		return null;
+	}
+}
+// Stryker restore BlockStatement

@@ -24,6 +24,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\Scene;
 use CreativeBranding\SkateboardBuilder\Port\GraphicDecks;
 use CreativeBranding\SkateboardBuilder\Port\PlacedArts;
+use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -40,6 +41,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class ArtPlacing {
 
 	/**
+	 * The shop's printing settings, from 1.10.0, or none (D-2511).
+	 *
+	 * @var PrintTerms|null
+	 */
+	private ?PrintTerms $printing = null;
+
+	/**
+	 * From 1.10.0, what deletes a graphic Remove graphic takes off where nothing else holds it, or none (#300).
+	 *
+	 * @var RemovedGraphics|null
+	 */
+	private ?RemovedGraphics $removed = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 1.9.0
@@ -52,8 +67,24 @@ final class ArtPlacing {
 	public function __construct( private BuildState $states, private OwnGraphics $own, private GraphicDecks $decks, private PlacedArts $placed ) {}
 
 	/**
+	 * The same, measuring each deck with the shop's bleed, whose guides the editor and the proof draw and whose edge
+	 * a placement reaches, as the print file has it (D-2511); without, 1/8 in. Called only from the container's
+	 * additions (D-208).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param PrintTerms $printing The shop's printing settings.
+	 */
+	public function withPrinting( PrintTerms $printing ): self {
+		$placing           = clone $this;
+		$placing->printing = $printing;
+		return $placing;
+	}
+
+	/**
 	 * Place a graphic on a kit's deck, by the numbers the editor sent or by a framing, and keep it. Null where the
-	 * graphic is not the shopper's, or the deck takes none there.
+	 * graphic is not the shopper's, or the deck takes none there. From 1.10.0 a graphic placed where another was lets
+	 * go of that one, as Remove graphic does (D-2833); a placing an earlier container builds keeps it uploaded.
 	 *
 	 * @since 1.9.0
 	 *
@@ -74,6 +105,11 @@ final class ArtPlacing {
 		$sent   = $how instanceof Frame ? $how->placed( $size, $art, $was ) : $how;
 		$placed = PlacedArt::check( $size, $art, $sent );
 		$this->placed->keep( $kit, $token, $placed->placement->written() );
+		if ( null !== $kept && $kept['token'] !== $token ) {
+			// "Use another image": the one it replaces is let go as Remove graphic lets one go, deleted where no saved
+			// build, line of the cart or order holds it (the release audit's SEC-7, D-2833).
+			$this->removed?->letGo( $kept['token'] );
+		}
 		return new PlacedGraphic( $kit, $deck, $graphic, $size, $placed );
 	}
 
@@ -149,7 +185,7 @@ final class ArtPlacing {
 			return null;
 		}
 		$graphic = $this->own->find( $kept['token'] );
-		$size    = null === $graphic ? null : self::sizeOf( $part, $state->kit->picture );
+		$size    = null === $graphic ? null : $this->sizeOf( $part, $state->kit->picture );
 		if ( null === $graphic || null === $size ) {
 			return null;
 		}
@@ -217,14 +253,33 @@ final class ArtPlacing {
 	}
 
 	/**
-	 * Take the graphic off a kit's deck. The graphic stays uploaded.
+	 * The same placing, Remove graphic deleting an upload nothing else holds (#300, D-2737). Only this release's
+	 * container calls it (D-208).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param RemovedGraphics $removed Deletes the graphic taken off.
+	 */
+	public function withRemoved( RemovedGraphics $removed ): self {
+		$placing          = clone $this;
+		$placing->removed = $removed;
+		return $placing;
+	}
+
+	/**
+	 * Take the graphic off a kit's deck. From 1.10.0 it is deleted too where no saved build, line of the cart or order
+	 * holds it (#300, D-2737); a placing an earlier container builds keeps it uploaded, as 1.9.0 did.
 	 *
 	 * @since 1.9.0
 	 *
 	 * @param int $kit The kit product's ID.
 	 */
 	public function remove( int $kit ): void {
+		$token = $this->placed->of( $kit )['token'] ?? '';
 		$this->placed->forget( $kit );
+		if ( '' !== $token ) {
+			$this->removed?->letGo( $token );
+		}
 	}
 
 	/**
@@ -244,17 +299,18 @@ final class ArtPlacing {
 			return null;
 		}
 		$part = $state?->counted()[ SlotKey::DECK ] ?? null;
-		return null === $state || null === $part || $part->id !== $deck ? null : self::sizeOf( $part, $state->kit->picture );
+		return null === $state || null === $part || $part->id !== $deck ? null : $this->sizeOf( $part, $state->kit->picture );
 	}
 
 	/**
-	 * A deck's sizes, as the 3D view measures them, or null where it has no width to measure.
+	 * A deck's sizes, as the 3D view measures them, with the shop's bleed (D-2511), or null where it has no width to
+	 * measure.
 	 *
 	 * @param Part            $deck     The deck.
 	 * @param PictureSettings $settings The kit's picture settings.
 	 */
-	private static function sizeOf( Part $deck, PictureSettings $settings ): ?DeckSize {
+	private function sizeOf( Part $deck, PictureSettings $settings ): ?DeckSize {
 		$scene = Scene::of( Picks::none()->with( SlotKey::DECK, $deck ), $settings );
-		return null === $scene ? null : DeckSize::ofScene( $scene->deck );
+		return null === $scene ? null : DeckSize::ofScene( $scene->deck, $this->printing?->settings()->bleedMicrometres() ?? DeckSize::BLEED );
 	}
 }

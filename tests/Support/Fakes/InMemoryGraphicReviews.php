@@ -1,0 +1,119 @@
+<?php
+/**
+ * Orders' graphics kept in memory.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Support\Fakes;
+
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
+use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
+use CreativeBranding\SkateboardBuilder\Port\ReviewLocks;
+
+/**
+ * Each order's lines by ID, the refunds asked for, whether they are made, and the notes added.
+ */
+final class InMemoryGraphicReviews implements GraphicReviews, ReviewLocks {
+
+	/**
+	 * Each order's graphic lines, by the line's ID.
+	 *
+	 * @var array<int, array<int, array{line: GraphicLine, review: Review, print: string}>>
+	 */
+	public array $orders = array();
+
+	/**
+	 * Each refund asked for: the order, the line, the reason and the note for staff where it goes by hand.
+	 *
+	 * @var list<array{int, int, string, string}>
+	 */
+	public array $refunds = array();
+
+	/**
+	 * Whether a refund is made.
+	 */
+	public bool $refunding = true;
+
+	/**
+	 * Each note: the order, the note and whether the shopper is told it.
+	 *
+	 * @var list<array{int, string, bool}>
+	 */
+	public array $notes = array();
+
+	/**
+	 * The lines a refusal holds, as `order:item` (D-2691).
+	 *
+	 * @var array<string, true>
+	 */
+	public array $locked = array();
+
+	/**
+	 * Each lock and unlock asked for, in order.
+	 *
+	 * @var list<string>
+	 */
+	public array $locks = array();
+
+	/**
+	 * Whether the order is paid, and whether it ended (D-2692).
+	 */
+	public bool $paid  = true;
+	public bool $ended = false;
+
+	/**
+	 * Whether the payment method sends a refund itself (D-2826).
+	 */
+	public bool $sends = true;
+
+	public function lines( int $order ): array {
+		return $this->orders[ $order ] ?? array();
+	}
+
+	public function decide( int $order, int $item, Review $review ): void {
+		$this->orders[ $order ][ $item ]['review'] = $review;
+	}
+
+	public function refund( int $order, int $item, string $reason, string $byHand ): ?string {
+		$this->refunds[] = array( $order, $item, $reason, $byHand );
+		return $this->refunding ? null : 'The gateway refused.';
+	}
+
+	public function byHand( int $order, int $item ): bool {
+		return ! $this->sends;
+	}
+
+	public function lock( int $order, int $item, int $now ): bool {
+		$this->locks[] = 'lock';
+		if ( isset( $this->locked[ $order . ':' . $item ] ) ) {
+			return false;
+		}
+		$this->locked[ $order . ':' . $item ] = true;
+		return true;
+	}
+
+	public function unlock( int $order, int $item ): void {
+		$this->locks[] = 'unlock';
+		unset( $this->locked[ $order . ':' . $item ] );
+	}
+
+	public function paid( int $order ): bool {
+		return $this->paid;
+	}
+
+	public function ended( int $order ): bool {
+		return $this->ended;
+	}
+
+	public function printed( int $order, int $item, string $file ): void {
+		$this->orders[ $order ][ $item ]['print'] = $file;
+	}
+
+	public function note( int $order, string $note, bool $customer ): void {
+		$this->notes[] = array( $order, $note, $customer );
+	}
+}

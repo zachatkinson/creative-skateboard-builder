@@ -66,14 +66,16 @@ final class SwitchesTest extends TestCase {
 			)
 		);
 		self::assertSame( '1', $fields['guide']['value'] );
-		self::assertSame( '', $fields['picks']['value'] );
+		self::assertSame( '0', $fields['picks']['value'] );
 		self::assertSame( '1', $fields['ratings']['value'] );
 		self::assertSame( '1', $fields['save_build']['value'], 'only false is off' );
 		foreach ( array( 'guide', 'picks', 'ratings', 'save_build', 'build_link' ) as $key ) {
 			self::assertSame( 'cbuild_kit[settings][' . $key . ']', $fields[ $key ]['name'], $key );
 			self::assertSame( Switches::label( $key ), $fields[ $key ]['label'], $key );
-			self::assertSame( 'boolean', $fields[ $key ]['type'], $key );
-			self::assertSame( 'toggle', $fields[ $key ]['control'] ?? null, $key );
+			self::assertSame( 'text', $fields[ $key ]['type'], $key . ': from 1.10.0 the shop\'s default or the kit\'s own (D-2492)' );
+			self::assertSame( 'select', $fields[ $key ]['control'] ?? null, $key );
+			self::assertSame( array( 'shop', '1', '0' ), array_column( (array) ( $fields[ $key ]['elements'] ?? array() ), 'value' ), $key );
+			self::assertSame( array( 'Shop default (On)', 'On', 'Off' ), array_column( (array) ( $fields[ $key ]['elements'] ?? array() ), 'label' ), $key );
 			self::assertSame( 'cbuild-kit-settings-' . $key, $fields[ $key ]['at'], $key );
 			self::assertNotSame( '', $fields[ $key ]['description'] ?? '', $key );
 		}
@@ -90,10 +92,11 @@ final class SwitchesTest extends TestCase {
 	}
 
 	public function test_your_own_graphic_is_off_unless_the_kit_turned_it_on(): void {
-		self::assertSame( '', self::form( array() )['own_graphic']['value'], 'off by default, unlike the others (D-2076)' );
-		self::assertSame( '', self::form( array( 'own_graphic' => 1 ) )['own_graphic']['value'], 'only true is on' );
+		self::assertSame( '0', self::form( array() )['own_graphic']['value'], 'a kit\'s own, off where it says nothing, unlike the others (D-2076)' );
+		self::assertSame( '0', self::form( array( 'own_graphic' => 1 ) )['own_graphic']['value'], 'only true is on' );
 		self::assertSame( '1', self::form( array( 'own_graphic' => true ) )['own_graphic']['value'] );
-		self::assertSame( "A deck that takes one lets the shopper upload a JPEG or PNG of their own. A build with one can't be ordered yet. Off by default.", self::form( array() )['own_graphic']['description'], 'says a build with one waits out of the cart (UX-7, D-2258)' );
+		self::assertSame( 'shop', self::form( array( 'shop_switches' => array( 'own_graphic' ), 'own_graphic' => true ) )['own_graphic']['value'], 'a kit that follows the shop (D-2492)' );
+		self::assertSame( 'A deck that takes one lets the shopper upload a JPEG or PNG of their own, printed on the deck once they confirm its proof.', self::form( array() )['own_graphic']['description'], 'from 1.10.0 a build with one is ordered (the walkthrough\'s D-5, D-2820)' );
 		self::assertSame( '1', self::form( array() )['guide']['value'], 'the others stay on by default' );
 	}
 
@@ -105,8 +108,8 @@ final class SwitchesTest extends TestCase {
 		self::assertSame( 'radio', $board['control'] ?? null );
 		self::assertSame( 'both', $board['value'] );
 		self::assertSame( 'cbuild-kit-settings-board_view', $board['at'] );
-		self::assertSame( array( '2d', '3d', 'both' ), array_column( (array) ( $board['elements'] ?? array() ), 'value' ) );
-		self::assertSame( array( '2D picture', '3D view: the board opens in 3D', 'Both: the 2D picture with View in 3D' ), array_column( (array) ( $board['elements'] ?? array() ), 'label' ) );
+		self::assertSame( array( 'shop', '2d', '3d', 'both' ), array_column( (array) ( $board['elements'] ?? array() ), 'value' ) );
+		self::assertSame( array( 'Shop default (Both: the 2D picture with View in 3D)', '2D picture', '3D view: the board opens in 3D', 'Both: the 2D picture with View in 3D' ), array_column( (array) ( $board['elements'] ?? array() ), 'label' ) );
 		self::assertStringStartsWith( 'The 3D view is drawn from the parts\' sizes', (string) ( $board['description'] ?? '' ) );
 		self::assertSame( '2d', self::form( array() )['board_view']['value'] );
 
@@ -133,10 +136,11 @@ final class SwitchesTest extends TestCase {
 			array( 'cbuild_kit[settings][guide]', 'cbuild_kit[settings][picks]', 'cbuild_kit[settings][ratings]', 'cbuild_kit[settings][board_view]', 'cbuild_kit[settings][save_build]', 'cbuild_kit[settings][build_link]', 'cbuild_kit[settings][own_graphic]' ),
 			array_column( $flat, 'name' )
 		);
-		self::assertSame( array( 'checkbox', 'checkbox', 'checkbox', 'select', 'checkbox', 'checkbox', 'checkbox' ), array_column( $flat, 'type' ) );
-		self::assertSame( array( '1', '1', '1', '2d', '', '1', '' ), array_column( $flat, 'value' ), 'Your own graphic is off by default (D-2076)' );
+		self::assertSame( array_fill( 0, 7, 'select' ), array_column( $flat, 'type' ), 'from 1.10.0 each the shop\'s default or the kit\'s own, a list that always sends one (D-2492)' );
+		self::assertSame( array( '1', '1', '1', '2d', '0', '1', '0' ), array_column( $flat, 'value' ), 'Your own graphic is off where the kit says nothing (D-2076)' );
 		self::assertSame( array(), array_column( $flat, 'hidden' ), 'none waits for the 3D view: those are ThreeCard\'s (D-1904)' );
-		self::assertSame( array( '0', '0', '0', '0', '0', '0' ), array_column( $flat, 'unticked' ), 'each box sends 0 unticked' );
+		self::assertSame( array(), array_column( $flat, 'unticked' ), 'no box' );
+		self::assertSame( array( 'shop' => 'Shop default (On)', '1' => 'On', '0' => 'Off' ), $flat[0]['options'] );
 		self::assertSame(
 			array( 'Help me choose', 'Ready-build picks on cards', 'Ratings on cards', 'Board view', 'Save build', 'Link to this build', 'Your own graphic' ),
 			array_column( $flat, 'label' )
@@ -147,8 +151,8 @@ final class SwitchesTest extends TestCase {
 		self::assertSame( 'The 3D view is drawn from the parts\' sizes, true to scale with shapes simplified. Where a browser can\'t show it, the 2D picture stays. To choose its trick buttons and where it opens, choose 3D view or Both under Board view, then save.', $flat[3]['note'] );
 		self::assertStringStartsWith( 'At the review, saves the build', $flat[4]['note'] );
 		self::assertStringStartsWith( 'At the review, the build\'s link', $flat[5]['note'] );
-		self::assertSame( "A deck whose Part specs take your own graphic lets the shopper upload a JPEG or PNG of their own. A build that holds one can't be added to the cart yet. Off until you turn it on.", $flat[6]['note'] );
-		self::assertSame( array( '2d', '3d', 'both' ), array_keys( $flat[3]['options'] ) );
+		self::assertSame( 'A deck whose Part specs take your own graphic lets the shopper upload a JPEG or PNG of their own and order it printed on that deck, once they confirm its proof.', $flat[6]['note'] );
+		self::assertSame( array( 'shop', '2d', '3d', 'both' ), array_keys( $flat[3]['options'] ) );
 		self::assertSame( '3d', ( new Switches( new Fields() ) )->groups( array( 'board_view' => '3d' ) )[3]['value'] );
 	}
 }

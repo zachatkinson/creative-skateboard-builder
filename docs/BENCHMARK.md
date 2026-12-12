@@ -41,6 +41,9 @@ The spec's budgets are tests: a build fails when one is missed. The numbers from
   - [The builder's files](#the-builders-files-2)
   - [The server's budgets](#the-servers-budgets-3)
   - [Lighthouse on the builder page](#lighthouse-on-the-builder-page-3)
+- [v1.10.0](#v1100)
+  - [Module A's budgets](#module-as-budgets)
+  - [What the measures changed](#what-the-measures-changed)
 
 ## Budgets (spec: Quality bar, Performance)
 
@@ -49,14 +52,14 @@ The spec's budgets are tests: a build fails when one is missed. The numbers from
 | The state route's server time, p95, 500 candidate parts in a slot | Under 80 ms | `composer test:benchmark:integration` (`StateRouteBenchmarkTest`) | Milestone 4 |
 | Adding a 7-part build to the cart, p95, by the Store API | Under 300 ms, and 58 queries from 0.7.0, 54 before (D-202) | `composer test:benchmark:integration` (`CartBenchmarkTest`) | Milestone 5 |
 | A Store API cart read with a 7-part build in it | Recorded; 30 queries, and the add's 300 ms | `composer test:benchmark:integration` (`CartBenchmarkTest`) | Milestone 5 |
-| The fit engine with 500 candidates | The slowest slot under 40 ms, half the state route's budget; four times the candidates in under six times the time | `composer test:benchmark` (`FitEngineBenchmarkTest`) | Milestone 2 |
+| The fit engine with 500 candidates | The slowest slot under 40 ms, half the state route's budget, scaled by the machine's measured speed (D-2610); four times the candidates in under six times the CPU time, and in exactly four times the rules' reads | `composer test:benchmark` (`FitEngineBenchmarkTest`); the reads in the unit suite (`FitEngineOperationsTest`) | Milestone 2 |
 | A build's three composed pictures, with GD, layers shot at 6.5 pixels to the millimetre | Under 4 s and 64 MB above the job's start; the files measured against the 200 MB cap | `composer test:benchmark:integration` (`ComposerBenchmarkTest`) | Milestone 7 |
 | Rebuilding the specs index for 2,000 parts | Recorded; in jobs of 100, each under 10 s and 400 queries | `composer test:benchmark:integration` (`SpecsBenchmarkTest`) | Milestone 3 |
 | The specs export, the Catalogue check, a 5,000-row import read and shown, and each job of 100 import writes, at 2,000 parts | Each under 10 s, a third of PHP's usual limit for a request. The export, the check and the import's read at one query a product, asserted; each job of 100 writes' queries recorded, since each product is saved through WooCommerce's CRUD (8,222 at the most at v1.8.0 and v1.9.0, below) | `composer test:benchmark:integration` | Milestone 3 |
 | My builds with a customer's 100 saved builds, p95 of 10 views with the caches emptied | Under 600 ms and 130 queries, the same queries as for one build (D-222) | `composer test:benchmark:integration` (`MyBuildsBenchmarkTest`) | Milestone 8 |
-| A shopper's graphic uploaded at the pixel cap, decoded and saved again in the request, median of three: under Imagick alone at the setting's 30 megapixels (5,000 by 6,000); under GD alone, in a shop's 256 MB, just under the cap that memory leaves room for, read again before each upload as its own check reads it, its image made by ImageMagick outside PHP's memory (D-2305), after the setting's 30 megapixels and an image just past the room are refused `cbuild_graphic_memory` (D-2238) | Under 10 s; GD's PHP peak inside `WP_MAX_MEMORY_LIMIT`'s 256 MB (D-2236). Lane 2, 8 Dec, PHP's peaks as the memory it took from the system (D-2305): Imagick 30.0 MP median 2,968 ms, peak 119 MB; GD held to 11.6 MP, median 595 ms, peak 215 MB. Lane 2, 7 Dec: Imagick 30.0 MP median 1,465 ms, PHP peak 117 MB; GD held to 11.9 MP from a request that had taken 128 MB, median 410 ms, peak 210 MB. At 30 MP GD took 1,035 ms and peaked at 347 MB, 8.2 bytes a pixel above the request's own memory, which is why the cap is held | `composer test:benchmark:integration` (`GraphicUploadBenchmarkTest`) | Milestone 19 |
+| A shopper's graphic uploaded at the pixel cap, decoded and saved again in the request, median of three: under Imagick alone at the setting's 30 megapixels (5,000 by 6,000); under GD alone, in a shop's 256 MB, just under the cap that memory leaves room for, read again before each upload as its own check reads it, its image made by ImageMagick outside PHP's memory (D-2305), after the setting's 30 megapixels and an image just past the room are refused `cbuild_graphic_memory` (D-2238) | Under 10 s at 1.9.0. From 1.10.0 each is held near its measure: 1,200 ms under GD, 6,000 ms under Imagick, and 10 s for a rotated Display P3 JPEG at 30 megapixels (D-2681; v1.10.0, below). GD's PHP peak inside `WP_MAX_MEMORY_LIMIT`'s 256 MB (D-2236). Lane 2, 8 Dec, PHP's peaks as the memory it took from the system (D-2305): Imagick 30.0 MP median 2,968 ms, peak 119 MB; GD held to 11.6 MP, median 595 ms, peak 215 MB. Lane 2, 7 Dec: Imagick 30.0 MP median 1,465 ms, PHP peak 117 MB; GD held to 11.9 MP from a request that had taken 128 MB, median 410 ms, peak 210 MB. At 30 MP GD took 1,035 ms and peaked at 347 MB, 8.2 bytes a pixel above the request's own memory, which is why the cap is held | `composer test:benchmark:integration` (`GraphicUploadBenchmarkTest`) | Milestone 19 |
 | A 30-megapixel JPEG held sideways (EXIF orientation 6) in Display P3, under Imagick: turned upright, converted to sRGB through its profile, saved and its display copy made, median of three (D-2303) | Under 10 s, as the upload's | `composer test:benchmark:integration` (`GraphicUploadBenchmarkTest`) | 1.9.0 release audit, PERF-8. Lane 2, 8 Dec: median 6,298 ms, slowest 6,781 ms, PHP peak 127 MB |
-| The graphics' daily purge with 2,000 graphics due, each with its print file and display copy, one run (D-2304) | Under 15 s and 24,030 queries; all deleted with their files, nothing queued after | `composer test:benchmark:integration` (`GraphicPurgeBenchmarkTest`) | 1.9.0 release audit, PERF-10. Lane 2, 8 Dec, under load: 4,798 ms and 4,935 ms, 24,028 and 24,029 queries, PHP peak 105 to 193 MB |
+| The graphics' daily purge with 2,000 graphics due, each with its print file and display copy, one run (D-2304) | Under 15 s and 26,030 queries (13 a graphic and 30; 24,030 until 1.10.0's stem row, D-2728); all deleted with their files, nothing queued after | `composer test:benchmark:integration` (`GraphicPurgeBenchmarkTest`) | 1.9.0 release audit, PERF-10. Lane 2, 8 Dec, under load: 4,798 ms and 4,935 ms, 24,028 and 24,029 queries, PHP peak 105 to 193 MB. Lane 2, 9 Dec, 1.10.0 with the stem row: 28,016 queries, then 26,018 once the purge deletes through the post it read (D-2727); 55,986 ms, where the wave base took 31,682 ms beside it, then 4,672 ms once a page lists the folder once (D-2729) |
 | The state route with a shopper's graphic placed: the deck step, where the editor shows it, and the trucks step after it, where the picture's layer does, p95 of 40, cold and warm (D-2302) | Under 80 ms; 46 and 15 queries on the deck step, 47 and 20 on the trucks step | `composer test:benchmark:integration` (`StateRouteBenchmarkTest`) | 1.9.0 release audit, PERF-4 |
 | The builder's script, compressed (Brotli, quality 11) | Under 15 kB | `npm run budget` | Milestone 6 |
 | The builder's styles, compressed (Brotli, quality 11) | Under 10 kB | `npm run budget` | Milestone 6 |
@@ -105,7 +108,7 @@ The fit engine alone, with no WordPress: every slot of a generated catalogue jud
 | 1,000 | 17.8 ms | 109.3 ms |
 | 2,000 | 36.3 ms | 224.9 ms |
 
-Four times the candidates took 4.05 times as long, so the time grows in step with them. The state route judges one slot a request, so at 500 candidates the engine takes about 9 ms of the route's 80 ms here. With Xdebug loaded the same run takes 23 ms for that slot, which is why the benchmark turns it off.
+Four times the candidates took 4.05 times as long, so the time grows in step with them. The state route judges one slot a request, so at 500 candidates the engine takes about 9 ms of the route's 80 ms here. With Xdebug loaded the same run takes 23 ms for that slot, which is why the benchmark turns it off. Since 1.10.0 (#272, D-2610) the 40 ms is held against the machine's speed, timed on a fixed piece of PHP work before and after the series (5.2 ms on this Mac), so three lanes' load no longer fails it, and the growth is read from the process's CPU time, which another process's load does not stretch.
 
 The test's two limits were each broken on purpose and seen to fail: the growth limit set to 3.5 ("4.04 is less than 3.5"), and the slot's budget set to 4 ms.
 
@@ -820,3 +823,32 @@ CI's Lighthouse job (newest) in the same run, 47969981602, mobile profile, five 
 - The check: 1.14 s, 134 queries, peak memory 263 MB.
 
 Every query count is the same as v1.8.0's but the deck step with the editor, new, and the add, 52 queries where 1.8.0's lane counted 57.
+
+## v1.10.0
+
+Milestone 20 adds A3's print file, made in the background from the original at the shop's resolution with the bleed (D-2207). A4 (M20's item 6) measures an upload at the pixel cap, a placement, and a print file at 300 and 600 DPI under GD and Imagick (D-2500). Each is held as D-124 and D-171 hold the state route: its queries everywhere, and its time near what it measured, scaled on a shared runner. Measured on lane 2 (OrbStack, Apple silicon), 9 December 2026, with Xdebug off, by `composer test:benchmark:integration`.
+
+### Module A's budgets
+
+| What | Measured | Budget | Queries (budget) | Decision |
+| --- | --- | --- | --- | --- |
+| An upload under GD, at the cap its 256 MB holds (11.9 MP) | median 590 to 612 ms, PHP peak 215 MB | 1,200 ms | 19 (24) | D-2681, D-2696, D-2727 |
+| An upload under Imagick, at the setting's 30 MP | median 2,828 to 2,911 ms, PHP peak 123 MB | 6,000 ms | 22 (24) | D-2681, D-2696, D-2727 |
+| A rotated Display P3 JPEG at 30 MP, under Imagick | median 5,947 to 6,075 ms | 10,000 ms | 22 (24) | D-2681, D-2696, D-2727 |
+| A shop's first upload, which makes the graphics' name key | not timed | none | 24 (26), 2 of them the key's | D-2813 |
+| A placement, 30 in a drag | p95 4.1 to 5.0 ms, median 3.9 to 4.3 ms | p95 10 ms | 10 (10) | D-2682 |
+| A print file, 300 DPI (2,625 by 9,825 px), ImageMagick | 4.0 to 4.2 s, PHP peak 105 MB | 8 s | 17 (17) | D-2683 |
+| A print file, 600 DPI (5,250 by 19,650 px), ImageMagick | 13.9 to 15.1 s, PHP peak 105 MB | 30 s | 17 (17) | D-2683 |
+| A print file, 300 DPI, GD with the 693 MB it asks for | 1.9 s, PHP peak 557 MB | 4 s | 17 (17) | D-2683 |
+| A print file, 600 DPI, GD with the 1,998 MB it asks for | 6.0 to 6.1 s, PHP peak 1,469 MB | 12 s | 17 (17) | D-2683 |
+| The print job refusing GD in a 256 MB shop, either resolution | 1.8 to 4.2 ms | 10 ms | 15 (15) | D-2683 |
+
+The print file's art is a 30-megapixel original (2,800 by 10,714 px) fitted to an 8.5 by 32.5 in deck, from a cold cache as the job's own request has it.
+
+### What the measures changed
+
+- **ImageMagick's print file was held to PHP's memory** (D-2504): with its memory and memory-mapped files held to what a 256 MB shop leaves image work, its pixels went to its disk cache, and the 300 DPI file took 239.8 s and the 600 DPI file 304.2 s, past any request's 30 s. It now runs under its own limits, which the host's `policy.xml` sets (D-2686). A host whose policy holds ImageMagick's memory below what a 600 DPI file needs (Debian and Ubuntu ship 256 MiB) still spills to disk and is slow; 300 DPI, the default, fits.
+- **GD in a 256 MB shop** has room for neither print file, and the job refuses before it draws, saying how much memory it needs (D-2504). A shop on GD that prints at 600 DPI needs about 2 GB for the job.
+- **An upload's queries are counted from a site as activation leaves it** (D-2696): with the upkeep queued, so Action Scheduler's group for it is there. CI's new site, never activated, had the first upload make that group, 25 queries under Imagick, a row no shop's upload makes; the upload still queues the graphics' retention, and that is counted.
+- **An upload's queries are counted on a shop in use** (D-2813): with its graphics' name key, which a bare install lacks and the first file stored makes (D-2807). That first upload writes the key and reads the autoloaded options again, two queries no later upload makes; a test of its own holds it to the budget and those two.
+- **A placement's seven single reads** are `BuildState`'s, one for each part of the kit's build, which every request that works out a build shares. Reading them in one query is a change to the core's read, left to the release audit (D-2682).

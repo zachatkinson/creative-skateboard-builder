@@ -4,6 +4,37 @@ Written 18 November 2026 from Cowork's redesign proposal (`docs/reviews/redesign
 
 Milestone 10 builds the configurator and closes 1.0 (D-236). Milestone 11 adds the motion, as 1.1.0.
 
+## Contents
+
+- [What stays](#what-stays)
+- [The layout](#the-layout)
+  - [Where it renders](#where-it-renders)
+  - [Desktop, 1024 px and wider](#desktop-1024-px-and-wider)
+  - [Tablet, 768 to 1023 px](#tablet-768-to-1023-px)
+  - [Phone, under 768 px](#phone-under-768-px)
+  - [The step rail](#the-step-rail)
+  - [One decision at a time](#one-decision-at-a-time)
+  - [The review](#the-review)
+- [Finding a part](#finding-a-part)
+  - [One card per look (D-240)](#one-card-per-look-d-240)
+  - [The deck's width first, with no All (D-241)](#the-decks-width-first-with-no-all-d-241)
+  - [Only what fits, then the sold-out fold](#only-what-fits-then-the-sold-out-fold)
+  - [The order (D-243)](#the-order-d-243)
+  - [30 at a time (D-244)](#30-at-a-time-d-244)
+  - [Tools that grow with the step](#tools-that-grow-with-the-step)
+  - [Filters from the step's own data (D-247)](#filters-from-the-steps-own-data-d-247)
+  - [Search (D-248)](#search-d-248)
+  - [Ways in that skip the hunt](#ways-in-that-skip-the-hunt)
+- [The steps that appear only when needed](#the-steps-that-appear-only-when-needed)
+  - [Bearings (D-246)](#bearings-d-246)
+  - [Risers (D-246)](#risers-d-246)
+- [A saved build that has changed (D-254)](#a-saved-build-that-has-changed-d-254)
+- [The admin screens it changes](#the-admin-screens-it-changes)
+- [Settings (D-255)](#settings-d-255)
+- [Accessibility](#accessibility)
+- [Speed](#speed)
+- [Milestone 11: the motion](#milestone-11-the-motion)
+
 ## What stays
 
 The redesign replaces the builder's front end and keeps everything under it.

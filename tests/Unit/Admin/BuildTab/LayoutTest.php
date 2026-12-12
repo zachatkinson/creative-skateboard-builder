@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Switches;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\ThreeCard;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeBuilderPosts;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -42,6 +43,25 @@ final class LayoutTest extends TestCase {
 			'fields' => $fields,
 			'card'   => $form['card']->toArray(),
 		);
+	}
+
+	// #294 (D-2731): where no image editor of the site saves a type a shopper may upload, the Layout card says so under
+	// Your own graphic, in the admin kit's form and the form with no script; where each is saved, nothing is said.
+	public function test_where_no_editor_saves_a_type_the_card_says_so_under_your_own_graphic(): void {
+		$layout = new Layout( new Fields(), null, array( GraphicType::Png ) );
+		$form   = $layout->form( array(), array(), 7 );
+		$fields = array();
+		foreach ( $form['fields'] as $field ) {
+			$fields[ (string) $field->toArray()['id'] ] = $field->toArray();
+		}
+		$said = 'No image editor on this site can save a PNG image, so a shopper who uploads one as their own graphic is refused every time. Ask your host to turn on PHP\'s Imagick or GD extension. An image plugin\'s own editor is used only where it extends WordPress\'s Imagick or GD editor.';
+		self::assertSame( array( ...Switches::ids(), 'graphic_editor_said', 'layout_said' ), array_slice( array_keys( $fields ), 6 ) );
+		self::assertSame( array( 'Image editor', $said, true ), array( $fields['graphic_editor_said']['label'], $fields['graphic_editor_said']['value'] ?? null, $fields['graphic_editor_said']['readOnly'] ?? null ) );
+		self::assertContains( 'graphic_editor_said', $form['card']->toArray()['fields'] );
+		$switches = $layout->groups( array(), array(), 7 )[2]['fields'];
+		self::assertSame( 'A deck whose Part specs take your own graphic lets the shopper upload a JPEG or PNG of their own and order it printed on that deck, once they confirm its proof. ' . $said, $switches[6]['note'] );
+		self::assertSame( 'A card whose part a suggested build uses says which, such as "Picked for Street". Off, no card says it.', $switches[1]['note'], 'said under Your own graphic alone' );
+		self::assertNotContains( 'graphic_editor_said', self::form( array(), array() )['card']['fields'], 'nothing where each type is saved' );
 	}
 
 	public function test_each_choice_is_named_for_the_owner(): void {
@@ -105,7 +125,10 @@ final class LayoutTest extends TestCase {
 				'swaps'        => false,
 			)
 		)['fields'];
-		self::assertSame( array( '', '' ), array( $off['start_button']['value'], $off['swaps']['value'] ) );
+		self::assertSame( array( '0', '0' ), array( $off['start_button']['value'], $off['swaps']['value'] ) );
+		$follows = self::form( array(), array( 'shop_switches' => array( 'start_button', 'swaps' ) ) )['fields'];
+		self::assertSame( array( 'shop', 'shop' ), array( $follows['start_button']['value'], $follows['swaps']['value'] ), 'each following the shop (D-2492)' );
+		self::assertSame( array( 'select', 'select' ), array( $follows['start_button']['control'] ?? null, $follows['swaps']['control'] ?? null ) );
 	}
 
 	public function test_the_summary_says_how_the_board_is_shown(): void {
@@ -140,16 +163,18 @@ final class LayoutTest extends TestCase {
 		$found = $groups[1]['fields'];
 		self::assertSame( array( 'cbuild-kit-settings-start_button', 'cbuild-kit-settings-swaps' ), array_column( $found, 'id' ), 'no builder page where none is known' );
 		self::assertSame( array( 'cbuild_kit[settings][start_button]', 'cbuild_kit[settings][swaps]' ), array_column( $found, 'name' ) );
-		self::assertSame( array( '', '1' ), array_column( $found, 'value' ) );
-		self::assertSame( array( 'checkbox', 'checkbox' ), array_column( $found, 'type' ) );
+		self::assertSame( array( '0', '1' ), array_column( $found, 'value' ) );
+		self::assertSame( array( 'select', 'select' ), array_column( $found, 'type' ), 'from 1.10.0 the shop\'s default or the kit\'s own (D-2492)' );
+		self::assertSame( array( 'shop' => 'Shop default (On)', '1' => 'On', '0' => 'Off' ), $found[0]['options'] );
+		self::assertSame( $found[0]['options'], $found[1]['options'] );
 		self::assertSame( array( Layout::label( 'start_button' ), Layout::label( 'swaps' ) ), array_column( $found, 'label' ) );
 		self::assertStringStartsWith( 'Puts "Build a complete with this deck" on the page', $found[0]['note'] );
 		self::assertStringStartsWith( 'On the review and on the chosen card', $found[1]['note'] );
-		self::assertSame( '0', $found[1]['unticked'] ?? null, 'an unticked swaps box sends 0' );
+		self::assertSame( array(), array_column( $found, 'unticked' ), 'a list always sends one' );
 
 		self::assertSame( ( new Switches( new Fields() ) )->groups( array( 'start_button' => false, 'board_view' => 'both' ) ), $groups[2]['fields'] );
 		self::assertSame( ( new ThreeCard( new Fields() ) )->group( array( 'start_button' => false, 'board_view' => 'both' ) ), $groups[3], 'the 3D view\'s controls in a group of their own, as the admin kit\'s card (D-1904)' );
-		self::assertSame( array( '1', '' ), array_column( ( new Layout( new Fields(), null ) )->groups( array(), array( 'swaps' => false ), 7 )[1]['fields'], 'value' ), 'swaps off' );
+		self::assertSame( array( '1', '0' ), array_column( ( new Layout( new Fields(), null ) )->groups( array(), array( 'swaps' => false ), 7 )[1]['fields'], 'value' ), 'swaps off' );
 	}
 
 	public function test_the_builders_page_comes_first_where_shoppers_find_the_builder(): void {

@@ -133,11 +133,15 @@ export function styles(
 }
 
 /**
- * The frame's width and length, from the editor's box, `left top width length`.
+ * The frame's width and length, from the editor's box, `left top width length`. A part that is no number is 0, which
+ * the styles draw as nothing, not as `NaN%` (D-2644).
  *
  * @param box The box.
  */
 export function framed( box: string ): Size {
-	const [ , , width = 0, height = 0 ] = box.split( ' ' ).map( Number );
+	const [ , , width = 0, height = 0 ] = box
+		.split( ' ' )
+		.map( ( part ) => Number( part ) )
+		.map( ( number ) => ( Number.isFinite( number ) ? number : 0 ) );
 	return { width, height };
 }

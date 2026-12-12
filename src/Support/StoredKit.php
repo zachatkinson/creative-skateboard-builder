@@ -22,8 +22,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 0.4.0
  *
  * @deprecated 1.7.0 Read through `Adapter\KitDocuments` and `Domain\Kit\StoredDocument` (the 1.6.0 audit's S2-18, D-1631). It stays,
- *             unchanged, while the previous release's container can build it: 1.7.0's `services.json` lists it,
- *             though no 1.7.0 code calls it (`PreviousContainerTest`, D-1631, D-1838). 1.10.0 removes it.
+ *             unchanged, while the previous release's container can build it: 1.9.0's `services.json` lists it,
+ *             though no 1.9.0 code calls it (`PreviousContainerTest`, D-1631, D-1838), and it has no moved class whose
+ *             members match to alias (D-2581). It goes in 1.11.0 if 1.10.0's list no longer names it (D-2584).
  */
 final class StoredKit {
 

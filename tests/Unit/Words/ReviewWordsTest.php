@@ -1,0 +1,138 @@
+<?php
+/**
+ * What staff and the shopper are told of a graphic's review and its print file.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Words;
+
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewRefusal;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
+use CreativeBranding\SkateboardBuilder\Service\PrintOutcome;
+use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Spec: Proof, rights, approval and the print file (A3): the reasons staff choose from, the shop's own or the plugin's
+ * three; the notes the shopper is told; and the print file's outcome, CMYK not made said plainly (D-2206, D-2207).
+ */
+final class ReviewWordsTest extends TestCase {
+
+	public function test_the_plugins_three_reasons_unless_the_shop_has_its_own(): void {
+		$own = array(
+			'The graphic uses art you don\'t own or have permission to print.',
+			'The graphic is too low in resolution to print well on the deck.',
+			'The graphic shows something the shop doesn\'t print.',
+		);
+		self::assertSame( $own, ReviewWords::kept( PrintSettings::read( null ) ) );
+		self::assertSame( array( 'One', 'Two' ), ReviewWords::kept( PrintSettings::read( array( 'graphic_refusals' => "One\nTwo" ) ) ) );
+		// A4's audit, F4 and F9 (D-2694): each offered by a key of the reason as kept, shown in the request's language.
+		$keys = array_map( ReviewWords::key( ... ), $own );
+		self::assertSame( array_combine( $keys, $own ), ReviewWords::reasons( PrintSettings::read( null ) ) );
+		self::assertSame( 16, strlen( $keys[0] ) );
+		self::assertSame( substr( hash( 'sha256', 'One' ), 0, 16 ), ReviewWords::key( 'One' ) );
+		self::assertSame( $own[1], ReviewWords::chosen( PrintSettings::read( null ), $keys[1] ) );
+		self::assertSame( '', ReviewWords::chosen( PrintSettings::read( array( 'graphic_refusals' => "One\nTwo" ) ), $keys[1] ), 'a key from before the shop changed its reasons' );
+		self::assertSame( 'Two', ReviewWords::chosen( PrintSettings::read( array( 'graphic_refusals' => "One\nTwo" ) ), ReviewWords::key( 'Two' ) ) );
+		foreach ( $own as $kept ) {
+			self::assertSame( $kept, ReviewWords::told( $kept ) );
+		}
+		self::assertSame( 'Our own words.', ReviewWords::told( 'Our own words.' ) );
+	}
+
+	// D-2509: the order's note where the refund is recorded but the gateway can't send it.
+	public function test_the_plugins_reasons_are_told_in_the_readers_language_and_the_shops_as_written(): void {
+		// D-2694: kept in English, translated where read.
+		$kept = ReviewWords::kept( PrintSettings::read( null ) );
+		self::assertCount( 3, $kept );
+		$GLOBALS['cbuild_test_translations'] = array_combine( $kept, array( 'Un', 'Deux', 'Trois' ) );
+		try {
+			self::assertSame( array( 'Un', 'Deux', 'Trois' ), array_map( ReviewWords::told( ... ), $kept ) );
+			self::assertSame( 'Not on our decks.', ReviewWords::told( 'Not on our decks.' ) );
+			self::assertSame( array( 'Un', 'Deux', 'Trois' ), array_values( ReviewWords::reasons( PrintSettings::read( null ) ) ) );
+		} finally {
+			unset( $GLOBALS['cbuild_test_translations'] );
+		}
+	}
+
+	public function test_a_refund_paid_by_hand_is_said_to_staff(): void {
+		self::assertSame( 'The deck\'s refund is recorded, but the payment method can\'t send it. Pay it back to the shopper yourself.', ReviewWords::byHand() );
+	}
+
+	public function test_where_a_review_stands_and_why_a_decision_was_not_taken(): void {
+		self::assertSame( 'Waiting for approval. Nothing prints until you approve it.', ReviewWords::state( ReviewState::Pending ) );
+		self::assertSame( 'Approved for print.', ReviewWords::state( ReviewState::Approved ) );
+		self::assertSame( 'Refused, and the deck refunded.', ReviewWords::state( ReviewState::Refused ) );
+		self::assertSame( 'Refused. Nothing was refunded, as the order isn\'t paid.', ReviewWords::state( ReviewState::Refused, false ) );
+		self::assertSame( 'Approved for print.', ReviewWords::state( ReviewState::Approved, false ) );
+		// Walkthrough D-7 (D-2826): a refund the payment method can't send says plainly nothing was paid back.
+		self::assertSame( 'Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself.', ReviewWords::state( ReviewState::Refused, true, true ) );
+		self::assertSame( 'Refused. Nothing was refunded, as the order isn\'t paid.', ReviewWords::state( ReviewState::Refused, false, true ) );
+		self::assertSame( ReviewWords::state( ReviewState::Refused, true, true ), ReviewWords::paidBack(), 'the notice says the same' );
+		$said = array_map( static fn( ReviewRefusal $refusal ): string => ReviewWords::refused( $refusal ), ReviewRefusal::cases() );
+		self::assertSame(
+			array(
+				'This order has no such deck with a graphic. Reload the order and try again.',
+				'This graphic was decided already. Reload the order to see how.',
+				'Choose a reason to refuse the graphic.',
+				'Approve the graphic before its print file is made.',
+				'WooCommerce couldn\'t refund the deck, so the graphic is still waiting. Check the order\'s notes, then try again.',
+				'This graphic is being approved or refused in another window. Reload the order in a moment to see how it went.',
+				'This order is cancelled, failed or refunded, so its graphic isn\'t printed.',
+			),
+			$said
+		);
+	}
+
+	public function test_the_shoppers_notes(): void {
+		self::assertSame( 'Your own graphic on Deck 8.5 is approved and goes to print.', ReviewWords::approved( 'Deck 8.5' ) );
+		self::assertSame( 'The shop can\'t print your own graphic on Deck 8.5, and has refunded the deck. It is too soft.', ReviewWords::refusedNote( 'Deck 8.5', 'It is too soft.' ) );
+		self::assertSame( 'The shop can\'t print your own graphic on Deck 8.5. Nothing was taken for the deck, so there is nothing to refund. It is too soft.', ReviewWords::refusedNote( 'Deck 8.5', 'It is too soft.', false ) );
+		self::assertSame( 'The shop can\'t print your own graphic on Deck 8.5, and will pay you back for the deck. It is too soft.', ReviewWords::refusedNote( 'Deck 8.5', 'It is too soft.', true, true ), 'paid back by hand (D-2826)' );
+		self::assertSame( 'The shop can\'t print your own graphic on Deck 8.5. Nothing was taken for the deck, so there is nothing to refund. It is too soft.', ReviewWords::refusedNote( 'Deck 8.5', 'It is too soft.', false, true ) );
+		self::assertSame( 'Nothing was refunded, as the order isn\'t paid. Take the deck off the order before it is paid.', ReviewWords::unpaid() );
+		self::assertSame( 'WooCommerce couldn\'t refund the deck, so the graphic is still waiting. It said: Declined.', sprintf( ReviewWords::notRefunded(), 'Declined.' ) );
+	}
+
+	public function test_each_print_outcome_names_the_deck(): void {
+		$said = array();
+		foreach ( PrintOutcome::cases() as $outcome ) {
+			$said[ $outcome->value ] = ReviewWords::printed( $outcome, 'Deck 8.5' );
+		}
+		self::assertSame(
+			array(
+				'made'         => 'The print file for Deck 8.5 is made. Download it from the Your own graphic box.',
+				'not_approved' => 'No print file was made for Deck 8.5, as its graphic isn\'t approved.',
+				'missing'      => 'No print file was made for Deck 8.5: the shopper\'s graphic is gone from the server.',
+				'too_large'    => 'No print file was made for Deck 8.5: at this resolution it is too large to make. Lower the print resolution in the settings, then make it again from the Your own graphic box.',
+				'failed'       => 'No print file was made for Deck 8.5: the server couldn\'t read the graphic or write the file. Make it again from the Your own graphic box.',
+				'no_memory'    => 'No print file was made for Deck 8.5: the server hasn\'t the memory to make it. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box.',
+				'no_space'     => 'No print file was made for Deck 8.5: the server hasn\'t the free space to keep it. Free some space on the host, ask the host for more, or lower Free space to keep in the settings, then make it again from the Your own graphic box.',
+			),
+			$said
+		);
+	}
+
+	// The print file and memory (D-2504): the note says why, the file's size and the memory it needs.
+	public function test_a_file_the_memory_has_no_room_for_is_said_with_its_size(): void {
+		self::assertSame(
+			'No print file was made for Deck 8.5: at 2,625 by 9,825 pixels it needs about 479 MB of memory, more than the server leaves for images. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box.',
+			ReviewWords::noMemory( 'Deck 8.5', 2625, 9825, 479 )
+		);
+	}
+
+	// The 1.10.0 walkthrough's D-3 (D-2818): the Build box and the assembly ticket said nothing of a deck to be printed.
+	public function test_the_workshop_is_told_the_deck_is_custom_printed_and_where_its_review_stands(): void {
+		$custom = 'The deck is custom printed with the shopper\'s own graphic. ';
+		self::assertSame( $custom . 'Waiting for approval. Nothing prints until you approve it.', ReviewWords::workshop( ReviewState::Pending, true, false ) );
+		self::assertSame( $custom . 'Waiting for approval. Nothing prints until you approve it.', ReviewWords::workshop( ReviewState::Pending, true, true ), 'a print file left by an earlier approval says nothing while it waits' );
+		self::assertSame( $custom . 'Approved for print. Its print file isn\'t made yet.', ReviewWords::workshop( ReviewState::Approved, true, false ) );
+		self::assertSame( $custom . 'Approved for print. Its print file is made.', ReviewWords::workshop( ReviewState::Approved, true, true ) );
+		self::assertSame( $custom . 'Refused, and the deck refunded.', ReviewWords::workshop( ReviewState::Refused, true, true ) );
+		self::assertSame( $custom . 'Refused. Nothing was refunded, as the order isn\'t paid.', ReviewWords::workshop( ReviewState::Refused, false, false ) );
+	}
+}

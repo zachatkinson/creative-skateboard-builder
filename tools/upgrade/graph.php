@@ -69,9 +69,15 @@ function cbuild_upgrade_methods( string $class ): array {
 
 if ( 'services' === $cbuild_mode ) {
 	require $cbuild_copy . '/creative-skateboard-builder.php';
+	require_once __DIR__ . '/calls.php';
 	$cbuild_services = array();
 	$cbuild_files    = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $cbuild_copy . '/src', FilesystemIterator::SKIP_DOTS ) );
 	foreach ( $cbuild_files as $cbuild_file ) {
+		// A name that only aliases a class is that class, which is listed under its own name: listed again, the alias
+		// would keep itself, and its file, on every later release's list (D-2608).
+		if ( cbuild_calls_alias_only( (string) file_get_contents( $cbuild_file->getPathname() ) ) ) {
+			continue;
+		}
 		$cbuild_class = 'CreativeBranding\\SkateboardBuilder\\' . str_replace( '/', '\\', substr( $cbuild_file->getPathname(), strlen( $cbuild_copy . '/src/' ), -4 ) );
 		try {
 			// A fresh container each time, as a callback's first ask would find it.

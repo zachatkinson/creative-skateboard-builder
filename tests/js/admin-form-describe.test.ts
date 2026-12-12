@@ -75,6 +75,14 @@ const description: Description = {
 			readOnly: true,
 			source: 'Set below',
 		},
+		{
+			id: 'said',
+			name: '',
+			label: 'Image editor',
+			type: 'text',
+			value: 'No image editor on this site can save a JPEG or PNG image, so a shopper who uploads one is refused. Ask your host to turn on Imagick or GD with JPEG and PNG.',
+			readOnly: true,
+		},
 	],
 	cards: [
 		{
@@ -116,6 +124,7 @@ describe( 'the data', () => {
 			note: '',
 			width: '8.25',
 			state: 'Off',
+			said: at( 6 ).value,
 		} );
 	} );
 
@@ -225,6 +234,13 @@ describe( 'the fields', () => {
 			'From the attribute Width'
 		);
 		expect( field( 'unit' ).isDisabled ).toBeUndefined();
+	} );
+
+	// The walkthrough's D-10 (D-2822): a line the server only says, with nowhere it comes from, is DataForm's own
+	// read-only field, its words drawn in full as text under its label, not cut off in a turned-off one-line input.
+	it( 'draws a line the server only says as its words in full, not a turned-off input', () => {
+		expect( field( 'said' ).readOnly ).toBe( true );
+		expect( field( 'said' ).isDisabled ).toBeUndefined();
 	} );
 
 	it( "draws a field's unit after its control, in the field's own control or its type's", () => {
@@ -349,6 +365,7 @@ describe( 'the form', () => {
 				'note',
 				'width',
 				'state',
+				'said',
 			],
 		} );
 	} );

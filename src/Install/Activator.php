@@ -63,6 +63,8 @@ final class Activator {
 			Plugin::container()->get( UpkeepOwed::class )->ensure();
 			// The graphics' retention too, where any graphic is kept (UPD-1, D-2274).
 			Plugin::container()->get( GraphicPurgeOwed::class )->ensure();
+			// And the print files approved lines are owed, whose jobs it cancelled too (UPD-3, D-2835).
+			Plugin::container()->get( PrintFilesOwed::class )->ensure();
 		}
 	}
 

@@ -22,6 +22,9 @@ export TMPDIR="$work"
 export CBUILD_LOCK_DIR="$work"
 # Run from inside a held lane, as /verify runs it, its own commands would take that lane as theirs already.
 unset CBUILD_LANES_HELD
+# Docker answering with no containers: the real lanes' ports may be held by sites this test has nothing to do with,
+# and the ports' own check is tools/lane-ports-selftest.sh's (D-2600).
+export CBUILD_DOCKER=true
 holders=()
 cleanup() {
 	local p
@@ -150,6 +153,23 @@ for n in 1 2; do
 done
 for p in "${racers[@]}"; do wait "$p" 2> /dev/null || true; done
 check "two waiters on one dead holder's lock take the lane one after the other (B7)" "awk 'NR % 2 == 1 { if (\$1 != \"start\") bad = 1; who = \$2 } NR % 2 == 0 { if (\$1 != \"end\" || \$2 != who) bad = 1 } END { exit bad || NR != 4 }' '$race'"
+check "and the lock goes when both end" '! held 2 && [ ! -d "$work/cbuild-lane-2.lock.breaking" ]'
+
+# ALL-N-10 (D-2865): a lock left with no pid, and two waiters that both judge it so. The first clears it and makes its
+# own; the pause holds it there, its pid not yet written, while the second comes to clear "the lock with no pid" it saw.
+# That is the first's fresh lock now, and it must be left: never both hold the lane.
+mkdir "$work/cbuild-lane-2.lock"
+touch -t 202601010000 "$work/cbuild-lane-2.lock"
+race="$work/pidless.log"
+racers=()
+# shellcheck disable=SC2016 # expanded by the inner shell.
+CBUILD_LOCK_PAUSE=1 CBUILD_LOCK_PID_PAUSE=4 bash tools/lane.sh 2 bash -c 'echo "start $1" >> "$2"; sleep 3; echo "end $1" >> "$2"' lane-selftest 1 "$race" 2> /dev/null &
+racers+=("$!")
+# shellcheck disable=SC2016 # expanded by the inner shell.
+CBUILD_LOCK_PAUSE=3 bash tools/lane.sh 2 bash -c 'echo "start $1" >> "$2"; sleep 3; echo "end $1" >> "$2"' lane-selftest 2 "$race" 2> /dev/null &
+racers+=("$!")
+for p in "${racers[@]}"; do wait "$p" 2> /dev/null || true; done
+check "an old lock with no pid is taken over, and a fresh one is its maker's: two waiters take the lane one after the other (ALL-N-10)" "awk 'NR % 2 == 1 { if (\$1 != \"start\") bad = 1; who = \$2 } NR % 2 == 0 { if (\$1 != \"end\" || \$2 != who) bad = 1 } END { exit bad || NR != 4 }' '$race'"
 check "and the lock goes when both end" '! held 2 && [ ! -d "$work/cbuild-lane-2.lock.breaking" ]'
 
 # The ports are still the lane's.

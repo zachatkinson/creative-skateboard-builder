@@ -11,6 +11,10 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Adapter\KitProduct;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSwitch;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Service\UnsavedTypes;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTabHooks;
 use CreativeBranding\SkateboardBuilder\Admin\PartlySaved;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
@@ -18,6 +22,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings;
 use CreativeBranding\SkateboardBuilder\Port\DocumentSchemas;
+use CreativeBranding\SkateboardBuilder\Port\ShopDefaults;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor;
@@ -60,6 +65,21 @@ final class BuildTabTest extends IntegrationTestCase {
 		$user = self::factory()->user->create( array( 'role' => $role ) );
 		wp_set_current_user( $user );
 		return $user;
+	}
+
+	/**
+	 * The choice a switch's list holds on the page with no script, from 1.10.0 (D-2543): `shop`, `1` or `0`, or the
+	 * board's view; null where the page drew no list for it.
+	 *
+	 * @param string $panel The panel.
+	 * @param string $key   The switch's key.
+	 */
+	private static function chosen( string $panel, string $key ): ?string {
+		$drawn = (string) preg_replace( '#<script type="application/json" class="cbuild-form__description">.*?</script>#s', '', $panel );
+		if ( 1 !== preg_match( '#<select[^>]*id="cbuild-kit-settings-' . $key . '"[^>]*name="cbuild_kit\[settings\]\[' . $key . '\]".*?</select>#s', $drawn, $select ) ) {
+			return null;
+		}
+		return 1 === preg_match( '#<option value="([^"]*)"\s+selected#', $select[0], $value ) ? $value[1] : null;
 	}
 
 	/**
@@ -200,6 +220,94 @@ final class BuildTabTest extends IntegrationTestCase {
 	 */
 	private static function notices(): array {
 		return array_values( \WC_Admin_Meta_Boxes::$meta_box_errors );
+	}
+
+	/**
+	 * The kit's settings document as the database holds it, the shop's values not put in: what 1.9.0 reads after a
+	 * rollback.
+	 *
+	 * @param int $id The kit's ID.
+	 * @return array<string, mixed>
+	 */
+	private static function written( int $id ): array {
+		clean_post_cache( $id );
+		$document = json_decode( (string) get_post_meta( $id, Options::META_KIT_SETTINGS, true ), true );
+		self::assertIsArray( $document );
+		return $document;
+	}
+
+	// The release audit's ALL-A-1 and ALL-T-12 (D-2902): the tab's save put the settings on the product past the
+	// shop's values, so a switch saved as Shop default kept the kit's own value in the database, where 1.9.0 reads it
+	// after a rollback (D-2541), and the tab's own cards read that stale value while the list said Shop default. No
+	// test posted `shop`, and none posted Your own graphic at all.
+	public function test_a_switch_saved_as_shop_default_is_written_and_drawn_with_the_shops_value(): void {
+		$this->as( 'shop_manager' );
+		$defaults = $this->service( ShopDefaults::class );
+		$kit      = KitFactory::kit(
+			'Kit with its own',
+			array(
+				Options::META_KIT_SETTINGS => array(
+					'schema_version' => 1,
+					'board_view'     => 'both',
+					'view_3d'        => true,
+					'tricks'         => false,
+				),
+			)
+		);
+		$graphic  = fn (): bool => GraphicSwitch::on( ( new KitProduct( $kit->get_id() ) )->document( Options::META_KIT_SETTINGS ) ?? array() );
+		$hidden   = '#<p class="form-field" hidden>(?:(?!</p>).)*id="cbuild-kit-settings-trick_ollie"#s';
+		self::assertMatchesRegularExpression( $hidden, $this->panel( $kit ), 'the kit\'s own Trick buttons are off, so each trick is drawn hidden' );
+
+		// Your own graphic, as the kit's own: on, then off.
+		$sent                            = self::form();
+		$sent['settings']['own_graphic'] = '1';
+		$this->send( $kit, $sent );
+		self::assertSame( array(), self::notices() );
+		self::assertSame( array( true, true ), array( self::written( $kit->get_id() )['own_graphic'] ?? null, $graphic() ), 'on, stored and read' );
+		self::assertSame( '1', self::chosen( $this->panel( $kit ), 'own_graphic' ) );
+		$sent['settings']['own_graphic'] = '0';
+		$this->send( $kit, $sent );
+		self::assertSame( array( false, false ), array( self::written( $kit->get_id() )['own_graphic'] ?? null, $graphic() ), 'off, stored and read' );
+		self::assertSame( '0', self::chosen( $this->panel( $kit ), 'own_graphic' ) );
+
+		// Both as Shop default, the shop's defaults the plugin's: each on.
+		$sent['settings']['own_graphic'] = 'shop';
+		$sent['settings']['tricks']      = 'shop';
+		$this->send( $kit, $sent );
+		self::assertSame( array(), self::notices() );
+		$written = self::written( $kit->get_id() );
+		self::assertSame( array( 'tricks', 'own_graphic' ), $written['shop_switches'] ?? null, 'both follow the shop' );
+		self::assertSame( array( true, true ), array( $written['own_graphic'] ?? null, $written['tricks'] ?? null ), 'written with the shop\'s values, which 1.9.0 reads after a rollback (D-2541)' );
+		self::assertTrue( KitSettings::fromDocument( $written )->tricks, 'as 1.9.0 reads it' );
+		self::assertTrue( $graphic(), 'and this release reads the shop\'s' );
+		$panel = $this->panel( $kit );
+		self::assertSame( array( 'shop', 'shop' ), array( self::chosen( $panel, 'own_graphic' ), self::chosen( $panel, 'tricks' ) ) );
+		self::assertDoesNotMatchRegularExpression( $hidden, $panel, 'the shop\'s Trick buttons are on, so each trick is drawn' );
+
+		// The shop turns both off: each kit that follows is written with the new values, and reads them.
+		$defaults->save( $defaults->switches()->with( 'own_graphic', false )->with( 'tricks', false ) );
+		$written = self::written( $kit->get_id() );
+		self::assertSame( array( false, false ), array( $written['own_graphic'] ?? null, $written['tricks'] ?? null ), 'written again by the shop\'s save' );
+		self::assertFalse( $graphic(), 'the kit reads the shop\'s value after the shop\'s default changes' );
+		self::assertMatchesRegularExpression( $hidden, $this->panel( $kit ), 'and the tab draws each trick hidden again' );
+
+		// A default changed past the settings page, as an import of the option would: the tab still reads the shop's.
+		$option = get_option( Options::SETTINGS, array() );
+		self::assertIsArray( $option );
+		update_option( Options::SETTINGS, array( 'switch_defaults' => array( 'tricks' => true ) ) + $option );
+		self::assertFalse( self::written( $kit->get_id() )['tricks'] ?? null, 'the kit was not written' );
+		self::assertDoesNotMatchRegularExpression( $hidden, $this->panel( $kit ), 'and the tab draws each trick, as the builder shows them' );
+
+		// A save that sends neither switch keeps both on the list, and writes the shop's values as they are now.
+		// The product is read again, as the request that saves it reads it: the shop's save wrote it through another.
+		unset( $sent['settings']['own_graphic'], $sent['settings']['tricks'] );
+		clean_post_cache( $kit->get_id() );
+		$again = wc_get_product( $kit->get_id() );
+		self::assertInstanceOf( KitProduct::class, $again );
+		$this->send( $again, $sent );
+		$written = self::written( $kit->get_id() );
+		self::assertSame( array( 'tricks', 'own_graphic' ), $written['shop_switches'] ?? null );
+		self::assertSame( array( true, true ), array( $written['own_graphic'] ?? null, $written['tricks'] ?? null ), 'own_graphic left out of the option is the plugin\'s, on' );
 	}
 
 	public function test_the_tab_is_on_the_product_data_box_and_shows_on_kits_alone(): void {
@@ -716,6 +824,24 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'id="cbuild_build"', $this->panel( $kit ) );
 	}
 
+	// #294's lane audit, 5 (D-2733): the Layout card is built twice a panel, once with no script and once for the admin
+	// kit, and each asked the editors of every type. They are asked once a panel, once a type the shop takes, and both
+	// forms say it.
+	public function test_the_editors_are_asked_once_a_panel_and_both_forms_say_what_they_cant_save(): void {
+		$this->as( 'shop_manager' );
+		$kit                  = KitFactory::kit();
+		$graphics             = new InMemoryGraphics();
+		$graphics->uneditable = array( GraphicType::Png );
+		$tab                  = ( new BuildTab( $this->service( KitEditor::class ), $this->service( ShopSettings::class ) ) )->withEditors( new UnsavedTypes( $graphics, $graphics ) );
+		ob_start();
+		$GLOBALS['product_object'] = wc_get_product( $kit->get_id() );
+		( new BuildTabHooks( static fn(): BuildTab => $tab ) )->panel();
+		$panel = (string) ob_get_clean();
+		self::assertSame( 2, $graphics->editableAsks, 'JPEG and PNG, once each' );
+		self::assertStringContainsString( 'graphic_editor_said', $panel, 'the admin kit\'s line' );
+		self::assertSame( 2, substr_count( $panel, 'No image editor on this site can save a PNG image' ), 'the switch\'s note with no script, and the kit\'s line' );
+	}
+
 	// The M17 second pass's ADMIN-5 (D-1635): each arrow's hidden name was 'Move up' and the row's legend joined with a
 	// space, so a translation could not put the row's name first.
 	public function test_each_arrows_name_is_one_pattern_a_translation_can_reorder(): void {
@@ -988,7 +1114,8 @@ final class BuildTabTest extends IntegrationTestCase {
 		$this->as( 'shop_manager' );
 		$kit   = KitFactory::kit();
 		$panel = $this->panel( $kit );
-		self::assertMatchesRegularExpression( '#<input\s+type="hidden"\s+name="cbuild_kit\[settings\]\[swaps\]"\s+value="0"\s*/>\s*<input\s+type="checkbox"[^>]*id="cbuild-kit-settings-swaps"[^>]*name="cbuild_kit\[settings\]\[swaps\]"[^>]*checked#', $panel, 'ticked, its unticked value before it' );
+		self::assertSame( '1', self::chosen( $panel, 'swaps' ), 'on, the kit\'s own; from 1.10.0 a list (D-2543)' );
+		self::assertStringContainsString( '<option value="shop" >Shop default (On)</option>', $panel );
 		self::assertMatchesRegularExpression( '#<label for="cbuild-kit-settings-swaps">Offer smart swaps</label>#', $panel );
 		self::assertMatchesRegularExpression( '#id="cbuild-kit-settings-swaps"[^>]*aria-describedby="cbuild-kit-settings-swaps-note"#', $panel );
 
@@ -998,7 +1125,7 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertSame( array(), self::notices() );
 		self::assertFalse( self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ]['swaps'] );
 		self::assertFalse( $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() )?->settings->swaps );
-		self::assertDoesNotMatchRegularExpression( '/id="cbuild-kit-settings-swaps"[^>]*checked/', $this->panel( $kit ) );
+		self::assertSame( '0', self::chosen( $this->panel( $kit ), 'swaps' ) );
 
 		unset( $sent['settings']['swaps'] );
 		$this->send( $kit, $sent );
@@ -1025,10 +1152,10 @@ final class BuildTabTest extends IntegrationTestCase {
 			'ratings' => array( 'Ratings on cards', array( false, false, false ) ),
 		) as $key => [ $label, $after ] ) {
 			$id = 'cbuild-kit-settings-' . $key;
-			self::assertMatchesRegularExpression( '#<input\s+type="hidden"\s+name="cbuild_kit\[settings\]\[' . $key . '\]"\s+value="0"\s*/>\s*<input\s+type="checkbox"[^>]*id="' . $id . '"[^>]*name="cbuild_kit\[settings\]\[' . $key . '\]"[^>]*checked#', $panel, $key . ': ticked, its unticked value before it' );
+			self::assertSame( '1', self::chosen( $panel, $key ), $key . ': on, the kit\'s own; from 1.10.0 a list (D-2543)' );
 			self::assertMatchesRegularExpression( '#<label for="' . $id . '">' . preg_quote( $label, '#' ) . '</label>#', $panel, $key . ': labelled' );
 			self::assertMatchesRegularExpression( '#id="' . $id . '"[^>]*aria-describedby="' . $id . '-note"#', $panel, $key . ': described' );
-			self::assertSame( 2, preg_match_all( '/name="cbuild_kit\[settings\]\[' . $key . '\]"/', $panel ), $key . ': one box and its unticked value' );
+			self::assertSame( 1, preg_match_all( '/name="cbuild_kit\[settings\]\[' . $key . '\]"/', (string) preg_replace( '#<script type="application/json" class="cbuild-form__description">.*?</script>#s', '', $panel ) ), $key . ': one list' );
 		}
 		self::assertSame( array( true, true, true ), $on( $read() ), 'a kit saved before 1.3.0 shows all three' );
 
@@ -1040,7 +1167,7 @@ final class BuildTabTest extends IntegrationTestCase {
 			self::assertSame( array(), self::notices() );
 			self::assertFalse( self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ][ $key ], $key . ': stored off' );
 			self::assertSame( array( $at < 0, $at < 1, $at < 2 ), $on( $read() ), $key . ': off, and the rest as they were' );
-			self::assertDoesNotMatchRegularExpression( '/id="cbuild-kit-settings-' . $key . '"[^>]*checked/', $this->panel( $kit ), $key . ': unticked' );
+			self::assertSame( '0', self::chosen( $this->panel( $kit ), $key ), $key . ': off' );
 		}
 
 		unset( $sent['settings']['guide'], $sent['settings']['picks'], $sent['settings']['ratings'] );
@@ -1068,8 +1195,9 @@ final class BuildTabTest extends IntegrationTestCase {
 			)
 		);
 		$panel = $this->panel( $new );
-		self::assertMatchesRegularExpression( '#<option value="both"\s+selected#', $panel, 'a new kit: both' );
-		self::assertMatchesRegularExpression( '/id="cbuild-kit-settings-tricks"[^>]*checked/', $panel, 'and its trick buttons shown, ticked' );
+		self::assertSame( 'shop', self::chosen( $panel, 'board_view' ), 'a new kit: the shop\'s default, both (D-2543)' );
+		self::assertStringContainsString( '<option value="shop"  selected=\'selected\'>Shop default (Both: the 2D picture with View in 3D)</option>', $panel );
+		self::assertSame( 'shop', self::chosen( $panel, 'tricks' ), 'and its trick buttons shown, the shop\'s default' );
 		$sent                           = self::form();
 		$sent['settings']['board_view'] = 'both';
 		$sent['settings']['tricks']     = '1';
@@ -1080,7 +1208,7 @@ final class BuildTabTest extends IntegrationTestCase {
 
 		$old   = KitFactory::kit( 'Saved before 1.4.0', array( Options::META_KIT_SETTINGS => null ) );
 		$panel = $this->panel( $old );
-		self::assertMatchesRegularExpression( '#<option value="2d"\s+selected#', $panel, 'a kit saved before, with no settings: the 2D picture' );
+		self::assertSame( '2d', self::chosen( $panel, 'board_view' ), 'a kit saved before, with no settings: the 2D picture' );
 		self::assertSame( BoardView::Flat, $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $old->get_id() )?->settings->board );
 	}
 
@@ -1215,7 +1343,8 @@ final class BuildTabTest extends IntegrationTestCase {
 			'save_build' => 'Save build',
 			'build_link' => 'Link to this build',
 		) as $key => $label ) {
-			self::assertMatchesRegularExpression( '#<legend id="cbuild-kit-layout-shown-legend">Shown in the builder</legend>.*?<input\s+type="hidden"\s+name="cbuild_kit\[settings\]\[' . $key . '\]"\s+value="0"\s*/>\s*<input\s+type="checkbox"[^>]*id="cbuild-kit-settings-' . $key . '"[^>]*checked#s', $panel, $key . ': in Shown in the builder, ticked, its unticked value before it' );
+			self::assertMatchesRegularExpression( '#<legend id="cbuild-kit-layout-shown-legend">Shown in the builder</legend>.*?<select[^>]*id="cbuild-kit-settings-' . $key . '"#s', $panel, $key . ': in Shown in the builder' );
+			self::assertSame( '1', self::chosen( $panel, $key ), $key . ': on, the kit\'s own; from 1.10.0 a list (D-2543)' );
 			self::assertMatchesRegularExpression( '#<label for="cbuild-kit-settings-' . $key . '">' . $label . '</label>#', $panel );
 		}
 		self::assertSame( array( true, true ), $read() );
@@ -1228,8 +1357,7 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertSame( array( false, false ), array( self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ]['save_build'], self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ]['build_link'] ), 'unticked, stored as false' );
 		self::assertSame( array( false, false ), $read() );
 		$panel = $this->panel( $kit );
-		self::assertDoesNotMatchRegularExpression( '/id="cbuild-kit-settings-save_build"[^>]*checked/', $panel );
-		self::assertDoesNotMatchRegularExpression( '/id="cbuild-kit-settings-build_link"[^>]*checked/', $panel );
+		self::assertSame( array( '0', '0' ), array( self::chosen( $panel, 'save_build' ), self::chosen( $panel, 'build_link' ) ) );
 
 		unset( $sent['settings']['save_build'], $sent['settings']['build_link'] );
 		$this->send( $kit, $sent );
@@ -1310,8 +1438,8 @@ final class BuildTabTest extends IntegrationTestCase {
 		$this->as( 'shop_manager' );
 		$kit   = KitFactory::kit();
 		$panel = $this->panel( $kit );
-		self::assertMatchesRegularExpression( '/name="cbuild_kit\[settings\]\[start_button\]"[^>]*checked/', $panel, 'a kit saved before 1.2.0 places the button' );
-		self::assertMatchesRegularExpression( '#id="cbuild-kit-layout".*?<input\s+type="checkbox"[^>]*id="cbuild-kit-settings-start_button"[^>]*name="cbuild_kit\[settings\]\[start_button\]"#s', $panel, 'in the Layout section' );
+		self::assertSame( '1', self::chosen( $panel, 'start_button' ), 'a kit saved before 1.2.0 places the button; from 1.10.0 a list (D-2543)' );
+		self::assertMatchesRegularExpression( '#id="cbuild-kit-layout".*?<select[^>]*id="cbuild-kit-settings-start_button"[^>]*name="cbuild_kit\[settings\]\[start_button\]"#s', $panel, 'in the Layout section' );
 		self::assertMatchesRegularExpression( '#<label for="cbuild-kit-settings-start_button">Show &quot;Build a complete with this deck&quot; on its parts&\#039; pages</label>#', $panel, 'labelled with what it shows (M12 audit)' );
 		self::assertMatchesRegularExpression( '#id="cbuild-kit-settings-start_button"[^>]*aria-describedby="cbuild-kit-settings-start_button-note"#', $panel, 'and described' );
 		self::assertStringContainsString( 'lowest menu order', $panel, 'the note says which kit wins where several offer a part' );
@@ -1329,7 +1457,7 @@ final class BuildTabTest extends IntegrationTestCase {
 		$read = $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() );
 		self::assertFalse( $read?->settings->startButton, 'the kit the button reads' );
 		self::assertTrue( $read?->layout->showPresets, 'and nothing else' );
-		self::assertDoesNotMatchRegularExpression( '/name="cbuild_kit\[settings\]\[start_button\]"[^>]*checked/', $this->panel( $kit ) );
+		self::assertSame( '0', self::chosen( $this->panel( $kit ), 'start_button' ) );
 
 		// A customer's post is not saved, whatever it says.
 		$this->as( 'customer' );

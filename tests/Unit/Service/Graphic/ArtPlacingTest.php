@@ -19,11 +19,15 @@ use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
+use CreativeBranding\SkateboardBuilder\Service\RemovedGraphics;
+use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\ShopFit;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPrintTerms;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
@@ -232,7 +236,81 @@ final class ArtPlacingTest extends TestCase {
 		$this->placing->remove( self::KIT );
 		self::assertNull( $this->placed->of( self::KIT ) );
 		self::assertNotNull( $this->placed->of( 8 ) );
-		self::assertTrue( isset( $this->graphics->records[ self::TOKEN ] ), 'the graphic stays uploaded' );
+		self::assertTrue( isset( $this->graphics->records[ self::TOKEN ] ), 'the graphic stays uploaded, by a placing an earlier container builds' );
+	}
+
+	// #300 (D-2737): from 1.10.0 Remove graphic deletes the upload, unless a line of the cart, a build the shopper saved
+	// or an order holds it; a kit with nothing on its deck deletes nothing.
+	public function test_removing_deletes_the_graphic_nothing_else_holds(): void {
+		$saved   = new InMemorySavedBuilds();
+		$placing = $this->placing->withRemoved( new RemovedGraphics( new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ) ), $saved, $this->graphics, $this->graphics ) );
+		self::assertNotSame( $this->placing, $placing, 'a copy' );
+		$this->graphics->carted = array( self::TOKEN );
+		$placing->remove( self::KIT );
+		self::assertArrayHasKey( self::TOKEN, $this->graphics->records, 'a line of the cart holds it' );
+		$this->graphics->carted = array();
+		$this->graphics->asking = GraphicOwner::signedIn( 5 );
+		$this->graphics->records[ self::TOKEN ] = new Graphic( self::TOKEN, GraphicOwner::signedIn( 5 )->key, GraphicType::Png, 2550, 9600, 1000, new DateTimeImmutable( '2026-12-06', new DateTimeZone( 'UTC' ) ), 0 );
+		$at = new DateTimeImmutable( '2026-12-06', new DateTimeZone( 'UTC' ) );
+		$saved->put( new SavedBuild( '0b6a9c3e-0f5d-4c1e-9a2b-3c4d5e6f7a8b', 5, self::KIT, array(), false, 'Other', $at, $at ) );
+		$saved->put( new SavedBuild( '1b6a9c3e-0f5d-4c1e-9a2b-3c4d5e6f7a8b', 5, self::KIT, array(), false, 'Mine', $at, $at, null, new SavedArt( self::TOKEN, '0,0,215900,0' ) ) );
+		$this->placed->keep( self::KIT, self::TOKEN, '0,0,215900,0' );
+		$placing->remove( self::KIT );
+		self::assertArrayHasKey( self::TOKEN, $this->graphics->records, 'a build they saved holds it' );
+		$saved->delete( 5, '1b6a9c3e-0f5d-4c1e-9a2b-3c4d5e6f7a8b' );
+		$this->graphics->records[ self::TOKEN ] = new Graphic( self::TOKEN, GraphicOwner::signedIn( 5 )->key, GraphicType::Png, 2550, 9600, 1000, $at, 7, array( 7 ) );
+		$this->placed->keep( self::KIT, self::TOKEN, '0,0,215900,0' );
+		$placing->remove( self::KIT );
+		self::assertArrayHasKey( self::TOKEN, $this->graphics->records, 'an order holds it' );
+		$this->graphics->records[ self::TOKEN ] = new Graphic( self::TOKEN, GraphicOwner::signedIn( 5 )->key, GraphicType::Png, 2550, 9600, 1000, $at, 0 );
+		$placing->remove( self::KIT );
+		self::assertArrayHasKey( self::TOKEN, $this->graphics->records, 'nothing on the deck, nothing deleted' );
+		$this->placed->keep( self::KIT, self::TOKEN, '0,0,215900,0' );
+		$placing->remove( self::KIT );
+		self::assertArrayNotHasKey( self::TOKEN, $this->graphics->records, 'deleted once nothing holds it' );
+		self::assertNull( $this->placed->of( self::KIT ) );
+	}
+
+	// The release audit's SEC-7 (D-2833): "Use another image" places a second graphic where the first was, and the
+	// first is let go under Remove's holds: deleted where nothing holds it, kept where the cart does.
+	public function test_another_graphic_placed_lets_go_of_the_one_it_replaces(): void {
+		$placing = $this->placing->withRemoved( new RemovedGraphics( new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ) ), new InMemorySavedBuilds(), $this->graphics, $this->graphics ) );
+		$at      = new DateTimeImmutable( '2026-12-06', new DateTimeZone( 'UTC' ) );
+		$third   = 'cccccccccccccccccccccccccccccccc';
+		foreach ( array( self::OTHER, $third ) as $token ) {
+			$this->graphics->records[ $token ] = new Graphic( $token, GraphicOwner::session( 'mine' )->key, GraphicType::Png, 2550, 9600, 1000, $at, 0 );
+		}
+		self::assertNotNull( $placing->place( self::KIT, self::DECK, self::TOKEN, Frame::Fill ) );
+		self::assertArrayHasKey( self::TOKEN, $this->graphics->records, 'the same graphic placed again stays' );
+		self::assertNull( $placing->place( self::KIT, self::PLAIN, self::OTHER, Frame::Fit ) );
+		self::assertArrayHasKey( self::TOKEN, $this->graphics->records, 'a placement refused replaces nothing' );
+		self::assertNotNull( $this->placing->place( self::KIT, self::DECK, self::OTHER, Frame::Fit ) );
+		self::assertArrayHasKey( self::TOKEN, $this->graphics->records, 'a placing an earlier container builds keeps it uploaded' );
+		$this->placed->keep( self::KIT, self::TOKEN, '0,0,215900,0' );
+		self::assertNotNull( $placing->place( self::KIT, self::DECK, self::OTHER, Frame::Fit ) );
+		self::assertArrayNotHasKey( self::TOKEN, $this->graphics->records, 'the one replaced is deleted' );
+		self::assertArrayHasKey( self::OTHER, $this->graphics->records, 'the one placed stays' );
+		$this->graphics->carted = array( self::OTHER );
+		self::assertNotNull( $placing->place( self::KIT, self::DECK, $third, Frame::Fit ) );
+		self::assertArrayHasKey( self::OTHER, $this->graphics->records, 'a line of the cart holds the one replaced' );
+		self::assertSame( $third, $this->placed->of( self::KIT )['token'] ?? null );
+		$this->placed->kept = array();
+		$this->graphics->carted = array();
+		self::assertNotNull( $placing->place( self::KIT, self::DECK, $third, Frame::Fit ) );
+		self::assertArrayHasKey( self::OTHER, $this->graphics->records, 'nothing was on the deck, nothing deleted' );
+	}
+
+	// D-2511: given the shop's printing settings, the deck is measured with its bleed, 1/4 in here; the placing it was
+	// made from keeps 1/8 in.
+	public function test_the_deck_is_measured_with_the_shops_bleed_where_given(): void {
+		$terms           = new InMemoryPrintTerms();
+		$terms->settings = array( 'graphic_print_bleed' => '0.25' );
+		$wider           = $this->placing->withPrinting( $terms )->placedOn( $this->state( self::DECK ) );
+		$eighth          = $this->placing->placedOn( $this->state( self::DECK ) );
+		self::assertNotNull( $wider );
+		self::assertNotNull( $eighth );
+		self::assertSame( 215900 + 12700, $wider->size->bleed()->width );
+		self::assertSame( 215900 + 6350, $eighth->size->bleed()->width, 'the placing it came from, as it was' );
 	}
 
 	private function state( int $deck ): State {

@@ -1,0 +1,70 @@
+/**
+ * The proof of the shopper's own graphic at the review, and its two confirmations (1.10.0, Module A, A3, D-2203).
+ *
+ * @see ../style.scss
+ */
+
+/*
+ * The proof's deck is templates/graphic/proof-deck.php, which staff's order screen draws too, and its deck, guides and
+ * wood are assets/src/inline/graphic-deck.css (D-2827); here, smaller, as nothing on it moves.
+ */
+:where(.cbuild-proof) {
+	display: grid;
+	gap: var(--cbuild-gap-small);
+	justify-items: start;
+}
+
+:where(.cbuild-proof__heading) {
+	margin: 0;
+	font-size: inherit;
+}
+
+:where(.cbuild-proof__deck) {
+	max-inline-size: min(12rem, 100%);
+	margin-inline: 0;
+}
+
+:where(.cbuild-proof__note, .cbuild-proof__confirm) {
+	margin: 0;
+}
+
+:where(.cbuild-proof__note) {
+	max-inline-size: var(--cbuild-measure);
+	font-size: var(--cbuild-small);
+}
+
+:where(.cbuild-proof__returns) {
+	font-weight: 600;
+}
+
+:where(.cbuild-proof__confirm:not([hidden])) {
+	display: grid;
+	gap: var(--cbuild-gap-small);
+	padding: 0;
+	border: 0;
+}
+
+:where(.cbuild-proof__legend) {
+	padding: 0;
+	font-weight: 600;
+}
+
+/* Each box is a target the size of the builder's controls, its words wrapping beside it. */
+:where(.cbuild-proof__check) {
+	display: flex;
+	gap: var(--cbuild-gap-small);
+	align-items: flex-start;
+	min-block-size: var(--cbuild-target);
+}
+
+/* The browser brings a box that must be ticked into view, by itself, to say so; its words wrap below it, so it keeps
+   room for them under it, four lines of them, as French on a phone needs, past the bar's room (the walkthrough's D-11,
+   D-2823; #298). In its words' own type, so the room is in their lines. Without the script, the bar's rules add it. */
+:where(.cbuild-proof__check input) {
+	font: inherit;
+	scroll-margin-block-end: 4lh;
+	flex: none;
+	inline-size: var(--cbuild-control);
+	block-size: var(--cbuild-control);
+	margin: 0;
+}

@@ -9,6 +9,12 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
+use CreativeBranding\SkateboardBuilder\Admin\Settings\PrintTermFields;
+use CreativeBranding\SkateboardBuilder\Words\NoGraphicDeckWords;
+use CreativeBranding\SkateboardBuilder\Port\GraphicsUsed;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\GraphicTermFields;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\SiteCount;
+use CreativeBranding\SkateboardBuilder\Service\GraphicCount;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\AssemblyShown;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
@@ -18,17 +24,22 @@ use CreativeBranding\SkateboardBuilder\Admin\Settings\Choices;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Controls;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Refused;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Submission;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\SwitchTermFields;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\TabForm;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\UploadCap;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use CreativeBranding\SkateboardBuilder\Port\ShopDefaults;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use WC_Admin_Settings;
 use WC_Settings_Page;
 
@@ -77,6 +88,43 @@ final class SettingsPage extends WC_Settings_Page {
 	private ?GraphicTerms $graphics = null;
 
 	/**
+	 * Where the shop's defaults for the kits' switches are read (1.10.0, D-2492); null where the page was built without
+	 * it, by the previous release's container during an update.
+	 *
+	 * @var ShopDefaults|null
+	 */
+	private ?ShopDefaults $switches = null;
+
+	/**
+	 * How many graphics no order holds the site keeps (1.10.0, #297, D-2732); null where the page was built without
+	 * it, by the previous release's container during an update.
+	 *
+	 * @var GraphicCount|null
+	 */
+	private ?GraphicCount $count = null;
+
+	/**
+	 * Whether the shop offers a shopper's graphic (1.10.0, D-2770); null where the page was built without it.
+	 *
+	 * @var GraphicsUsed|null
+	 */
+	private ?GraphicsUsed $used = null;
+
+	/**
+	 * Whether no deck takes a graphic and none is stored, read once a request.
+	 *
+	 * @var bool|null
+	 */
+	private ?bool $unused = null;
+
+	/**
+	 * The count, read once a request where the page shows it.
+	 *
+	 * @var SiteCount|null
+	 */
+	private ?SiteCount $counted = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 0.3.0
@@ -112,7 +160,7 @@ final class SettingsPage extends WC_Settings_Page {
 				array(
 					'title' => $about['title'],
 					'type'  => 'title',
-					'desc'  => $about['desc'],
+					'desc'  => in_array( $card, array( GraphicTermFields::CARD, PrintTermFields::CARD ), true ) && $this->unused() ? NoGraphicDeckWords::line() : $about['desc'],
 					'id'    => $id,
 				),
 				...( Cards::SPECS === $card ? array(
@@ -149,6 +197,30 @@ final class SettingsPage extends WC_Settings_Page {
 		echo Mount::open( $this->form() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Mount escapes the form's description and its summary.
 		parent::output();
 		echo Mount::close(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Two closing tags.
+		$this->kitsOwn();
+	}
+
+	/**
+	 * The kits that set a feature of their own, each linked to its Build tab at the first, under the form with a script
+	 * and without (1.10.0, D-2492): the shop's defaults do not reach those features.
+	 *
+	 * @since 1.10.0
+	 */
+	private function kitsOwn(): void {
+		$kits = $this->switches?->overriding() ?? array();
+		if ( array() === $kits ) {
+			return;
+		}
+		$names = Terms::described();
+		$rows  = array();
+		foreach ( $kits as $kit ) {
+			$rows[] = array(
+				'name' => $kit['name'],
+				'edit' => $kit['edit'] . '#cbuild-kit-settings-' . $kit['own'][0],
+				'own'  => ListWords::joined( array_map( static fn( string $key ): string => $names[ SwitchTermFields::PREFIX . $key ]['label'], $kit['own'] ) ),
+			);
+		}
+		require CBUILD_PATH . 'templates/admin/settings-kits-own.php';
 	}
 
 	/**
@@ -159,7 +231,7 @@ final class SettingsPage extends WC_Settings_Page {
 	 */
 	public function form(): Form {
 		$lines = array_values( array_filter( $this->lines(), static fn( array $line ): bool => '' !== $line['attribute'] . $line['spec'] . $line['unit'] ) );
-		return TabForm::of( $this->terms(), $lines, $this->order(), $this->refused?->errors() ?? Errors::none(), self::uploadCap() );
+		return TabForm::of( $this->terms(), $lines, $this->order(), $this->refused?->errors() ?? Errors::none(), self::uploadCap(), $this->counted(), $this->unused() );
 	}
 
 	/**
@@ -172,7 +244,7 @@ final class SettingsPage extends WC_Settings_Page {
 	public function termsField( mixed $field ): void {
 		$card  = is_array( $field ) && is_string( $field['group'] ?? null ) ? $field['group'] : '';
 		$wrong = $this->refused?->terms() ?? array();
-		$all   = Terms::rows( $this->terms(), self::uploadCap() );
+		$all   = Terms::rows( $this->terms(), self::uploadCap(), GraphicTermFields::CARD === $card ? $this->counted() : null );
 		$rows  = array();
 		foreach ( Cards::terms( $card ) as $name ) {
 			$rows[] = $all[ $name ] + array(
@@ -279,7 +351,7 @@ final class SettingsPage extends WC_Settings_Page {
 	 * @return array<string, string>
 	 */
 	private function terms(): array {
-		return ( $this->refused->terms ?? $this->shown( $this->settings->terms() ) ) + $this->graphicsShown();
+		return ( $this->refused->terms ?? $this->shown( $this->settings->terms() ) ) + $this->graphicsShown() + SwitchTermFields::shown( $this->switches?->switches() ?? ShopSwitches::read( get_option( Options::SETTINGS, array() ) ) );
 	}
 
 	/**
@@ -297,14 +369,73 @@ final class SettingsPage extends WC_Settings_Page {
 	}
 
 	/**
+	 * This page, reading the shop's defaults for the kits' switches and the kits that set their own (1.10.0, D-2492).
+	 * Called only from the container's additions (D-208), as `withGraphics()`.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param ShopDefaults $switches Where the shop's defaults are read.
+	 */
+	public function withSwitches( ShopDefaults $switches ): self {
+		$this->switches = $switches;
+		return $this;
+	}
+
+	/**
+	 * This page, saying under Graphics the site keeps how many it keeps now (1.10.0, #297, D-2732). Called only from the
+	 * container's additions (D-208), as `withGraphics()`.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param GraphicCount $count How many graphics no order holds the site keeps.
+	 */
+	public function withCount( GraphicCount $count ): self {
+		$this->count = $count;
+		return $this;
+	}
+
+	/**
+	 * This page, its graphics' cards saying no deck takes a shopper's graphic yet while none does and none is stored
+	 * (1.10.0, D-2770). Called only from the container's additions (D-208), as `withGraphics()`.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param GraphicsUsed $used Whether the shop offers one.
+	 */
+	public function withUsed( GraphicsUsed $used ): self {
+		$this->used = $used;
+		return $this;
+	}
+
+	/**
+	 * Whether no deck takes a graphic and none is stored; false where the page was built without the answer.
+	 */
+	private function unused(): bool {
+		$this->unused ??= null !== $this->used && ! $this->used->inUse();
+		return $this->unused;
+	}
+
+	/**
+	 * The count, read once a request; null where the page was built without it.
+	 */
+	private function counted(): ?SiteCount {
+		if ( null === $this->counted && null !== $this->count ) {
+			$this->counted = $this->count->now();
+		}
+		return $this->counted;
+	}
+
+	/**
 	 * The graphics' settings as their fields show them (1.9.0, D-2112): as `GraphicTerms` reads them, the port their
 	 * save goes through (COH-B2-12, D-2341). A page built without it, by 1.8.0's container during an update, reads
-	 * the stored settings, so a save from it never writes the defaults over the shop's.
+	 * the stored settings, so a save from it never writes the defaults over the shop's. From 1.10.0 the printing's
+	 * settings follow, as stored or each one's default (D-2200).
 	 *
 	 * @return array<string, string>
 	 */
 	private function graphicsShown(): array {
-		return array_map( 'strval', ( $this->graphics?->settings() ?? GraphicSettings::read( get_option( Options::SETTINGS, array() ) ) )->values );
+		$stored = get_option( Options::SETTINGS, array() );
+		return array_map( 'strval', ( $this->graphics?->settings() ?? GraphicSettings::read( $stored ) )->values + PrintSettings::read( $stored )->values );
 	}
 
 	/**

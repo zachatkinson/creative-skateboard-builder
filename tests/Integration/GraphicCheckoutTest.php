@@ -1,0 +1,331 @@
+<?php
+/**
+ * A build with the shopper's own graphic: the proof, the confirmations, the deck's cart line and its order line.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
+
+use Automattic\WooCommerce\StoreApi\Exceptions\RouteException;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Frame;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
+use CreativeBranding\SkateboardBuilder\Front\Builder;
+use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
+use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
+use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
+use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
+use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
+use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
+use WC_Order;
+use WC_Order_Item_Product;
+
+/**
+ * Spec: Proof, rights, approval and the print file (A3). The review shows the proof where a graphic is placed; Add to
+ * cart is refused in words until both confirmations are ticked, on a deck that takes the graphic and sharp enough to
+ * print; then the deck's own cart line carries the graphic and the returns notice, and its order line keeps it with a
+ * review waiting, the order holding the graphic (D-2202 to D-2205).
+ */
+final class GraphicCheckoutTest extends CartTestCase {
+
+	use PlacesGraphics;
+
+	/** The visitor's session token. */
+	private const VISITOR = '0123456789abcdef0123456789abcdef';
+
+	/** Their graphic: an 8.5 by 32 in deck's art at 300 DPI. */
+	private const TOKEN = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+
+	/** A graphic too small to print on a deck: 100 by 400 pixels. */
+	private const SOFT = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+
+	public function set_up(): void {
+		parent::set_up();
+		add_filter( 'woocommerce_set_cookie_enabled', '__return_false' );
+		wp_set_current_user( 0 );
+		WC()->session->set( GraphicKeys::SESSION, self::VISITOR );
+		WC()->session->set( GraphicKeys::PLACED, null );
+		$this->offer( true );
+		$this->takes( $this->parts['deck'] );
+		$owner = GraphicOwner::session( self::VISITOR )->key;
+		$this->graphic( self::TOKEN, $owner, 2550, 9600 );
+		$this->graphic( self::SOFT, $owner, 100, 400 );
+		update_option( 'woocommerce_cheque_settings', array( 'enabled' => 'yes' ) );
+		WC()->payment_gateways()->init();
+	}
+
+	public function tear_down(): void {
+		WC()->session->set( GraphicKeys::SESSION, null );
+		WC()->session->set( GraphicKeys::PLACED, null );
+		delete_option( 'woocommerce_cheque_settings' );
+		WC()->payment_gateways()->init();
+		$_POST = array();
+		unset( $_SERVER['HTTP_SEC_FETCH_SITE'] );
+		parent::tear_down();
+	}
+
+	public function test_the_review_shows_the_proof_where_a_graphic_is_placed_and_nothing_where_none_is(): void {
+		self::assertFalse( $this->proof()['shown'], 'no graphic, no proof' );
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		$proof = $this->proof();
+		self::assertTrue( $proof['shown'] );
+		self::assertFalse( $proof['white'], 'white shows the wood by default (D-2200)' );
+		self::assertStringContainsString( 'cbuild/v1/graphics/' . self::TOKEN, rawurldecode( $proof['src'] ), 'the route to the graphic, whatever the permalinks' );
+		self::assertStringContainsString( 'aspect-ratio', $proof['styles']['frame'] );
+		self::assertSame( 'Your own graphic adds 21 days, for the shop to check it and print the deck.', $proof['lead'] );
+		self::assertSame( 'A one-off deck can\'t be returned unless it arrives faulty.', $proof['returns'] );
+		self::assertSame(
+			array(
+				'proof'  => 'cbuild[proof]',
+				'rights' => 'cbuild[rights]',
+			),
+			$proof['fields']
+		);
+		self::assertFalse( $this->proof( 'deck' )['shown'], 'the proof is the review\'s' );
+		$this->settings( array( 'graphic_white' => 'white', 'graphic_lead_days' => 0 ) );
+		$proof = $this->proof();
+		self::assertTrue( $proof['white'] );
+		self::assertSame( 'White in your graphic prints white.', $proof['prints'] );
+		self::assertFalse( $proof['hasLead'], 'no days added, no line' );
+	}
+
+	public function test_the_store_api_refuses_the_build_in_words_until_both_are_confirmed(): void {
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		foreach ( array( array(), array( 'proof' => true ), array( 'rights' => true ), array( 'proof' => false, 'rights' => true ) ) as $ticked ) {
+			$answer = $this->store( $this->body( $ticked ) );
+			self::assertSame( 400, $answer->get_status() );
+			self::assertSame( 'cbuild_graphic_unconfirmed', $answer->get_data()['code'] ?? null );
+			self::assertStringContainsString( 'tick both boxes', html_entity_decode( (string) wp_json_encode( $answer->get_data() ), ENT_QUOTES ) );
+			self::assertSame( array(), self::builds() );
+		}
+		$added = $this->store( $this->body( array( 'proof' => true, 'rights' => true ) ) );
+		self::assertSame( 201, $added->get_status(), (string) wp_json_encode( $added->get_data() ) );
+		$deck = $this->deckLine();
+		self::assertSame(
+			array(
+				'token'  => self::TOKEN,
+				'kit'    => $this->kit,
+				'deck'   => $this->parts['deck'],
+				'at'     => $this->placed()->written(),
+				'dpi'    => 300,
+				'width'  => $deck[ GraphicLineKeys::CART ]['width'],
+				'length' => $deck[ GraphicLineKeys::CART ]['length'],
+				'holes'  => $deck[ GraphicLineKeys::CART ]['holes'],
+			),
+			$deck[ GraphicLineKeys::CART ]
+		);
+		// The deck's truck holes as sold, which staff's proof draws (walkthrough D-8, D-2827).
+		self::assertCount( 8, $deck[ GraphicLineKeys::CART ]['holes'], 'four a truck' );
+		self::assertGreaterThan( 25400 * 8, $deck[ GraphicLineKeys::CART ]['width'] );
+		$said = wc_get_formatted_cart_item_data( $deck, true );
+		self::assertStringContainsString( 'Your own graphic', $said );
+		// The days the graphic adds, as the proof said them and the order's line will (ALL-S-1, D-2904).
+		self::assertStringContainsString( 'Printed once the shop approves it. A one-off deck can\'t be returned unless it arrives faulty. Your own graphic adds 21 days, for the shop to check it and print the deck.', html_entity_decode( $said, ENT_QUOTES ) );
+		$this->settings( array( 'graphic_lead_days' => 0 ) );
+		$said = html_entity_decode( wc_get_formatted_cart_item_data( $deck, true ), ENT_QUOTES );
+		self::assertStringContainsString( 'A one-off deck can\'t be returned unless it arrives faulty.', $said );
+		self::assertStringNotContainsString( 'Your own graphic adds', $said, 'no days added, none said' );
+		foreach ( WC()->cart->get_cart() as $line ) {
+			if ( 'deck' !== ( $line[ Options::CART_SLOT ] ?? null ) ) {
+				self::assertArrayNotHasKey( GraphicLineKeys::CART, $line, 'only the deck\'s line carries it' );
+			}
+		}
+	}
+
+	// The release audit's ALL-S-1 (D-2904): the proof and the approved email say the days a one-off deck adds, and the
+	// two delivery filters were told nothing of them, so a plugin that dates a build was that many days early. Both are
+	// given `graphic_lead_days`, after 1.4.0's key: the shop's setting where a graphic is placed on the build's deck, at
+	// any step and assembled or not, and 0 where none is.
+	public function test_both_delivery_filters_are_given_the_days_a_placed_graphic_adds(): void {
+		$given = array();
+		self::hearDelivery( $given );
+		$ask = function ( array $more = array() ) use ( &$given ): array {
+			$given   = array();
+			$request = new \WP_REST_Request( 'GET', '/cbuild/v1/kits/' . $this->kit . '/state' );
+			$request->set_query_params( $more + array( 'picks' => $this->picks() ) );
+			self::assertSame( 200, rest_get_server()->dispatch( $request )->get_status() );
+			self::assertSame( $given['cbuild_arrival_estimate'] ?? null, $given['cbuild_delivery_line'] ?? null, 'the same for both' );
+			self::assertIsArray( $given['cbuild_delivery_line'] ?? null );
+			return $given['cbuild_delivery_line'];
+		};
+
+		$context = $ask();
+		self::assertSame( array( 'kit', 'assembly', 'lead_time', 'total', 'decimals', 'lead_days', 'parts', 'quantities', 'replace', 'graphic_lead_days' ), array_keys( $context ), 'the keys as they were, then 1.10.0\'s' );
+		self::assertSame( 0, $context['graphic_lead_days'], 'no graphic placed' );
+
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		self::assertSame( 21, $ask()['graphic_lead_days'], 'a graphic placed: the shop\'s days, 21 unless it sets another' );
+		$apart = $ask( array( 'assembly' => '0' ) );
+		self::assertSame( array( false, '', 21 ), array( $apart['assembly'], $apart['lead_days'], $apart['graphic_lead_days'] ), 'a build not assembled has no assembly time, and the deck is still printed' );
+		self::assertSame( 21, $ask( array( 'step' => 'deck' ) )['graphic_lead_days'], 'at any step' );
+
+		$this->settings( array( 'graphic_lead_days' => 7 ) );
+		self::assertSame( 7, $ask()['graphic_lead_days'], 'the setting as it is now' );
+		$this->settings( array( 'graphic_lead_days' => 0 ) );
+		self::assertSame( 0, $ask()['graphic_lead_days'], 'a shop whose one-off decks add none' );
+
+		$this->settings( array( 'graphic_lead_days' => 7 ) );
+		$this->offer( false );
+		self::assertSame( 0, $ask()['graphic_lead_days'], 'a kit that offers no graphic holds none' );
+	}
+
+	// A build sent with another deck, one that takes no graphic, holds none, as the editor shows none on it (1.9.0's
+	// D-2221): it goes to the cart as any build does, and its deck's line carries no graphic (D-2501).
+	public function test_a_graphic_too_soft_to_print_is_refused_and_a_deck_that_takes_none_goes_without_it(): void {
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::SOFT, Frame::Fill );
+		$soft = $this->store( $this->body( array( 'proof' => true, 'rights' => true ) ) );
+		self::assertSame( 'cbuild_graphic_too_soft', $soft->get_data()['code'] ?? null );
+		self::assertSame( array(), self::builds() );
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		$plain = $this->deck( '8.5000' );
+		$body  = $this->body( array() );
+		$body['cbuild']['picks']['deck'] = $plain;
+		$other = $this->store( $body );
+		self::assertSame( 201, $other->get_status(), (string) wp_json_encode( $other->get_data() ) );
+		self::assertArrayNotHasKey( GraphicLineKeys::CART, $this->deckLine() );
+	}
+
+	public function test_the_form_without_the_script_is_refused_in_a_notice_and_added_once_ticked(): void {
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		$this->form( array( 'picks' => array_map( 'strval', $this->picks() ) ) );
+		self::assertSame( array(), self::builds() );
+		self::assertStringContainsString( 'tick both boxes', html_entity_decode( implode( ' ', array_column( wc_get_notices( 'error' ), 'notice' ) ), ENT_QUOTES ) );
+		wc_clear_notices();
+		$ticked = array(
+			'picks'  => array_map( 'strval', $this->picks() ),
+			'proof'  => '1',
+			'rights' => '1',
+		);
+		// The release audit's SEC-9 (D-2838): the classic form has no nonce, so its ticks count only from the shop's own
+		// pages. A form another site posts with the shopper's session is read as not ticked.
+		$_SERVER['HTTP_SEC_FETCH_SITE'] = 'cross-site';
+		$this->form( $ticked );
+		self::assertSame( array(), self::builds(), 'another site\'s form confirms nothing' );
+		self::assertStringContainsString( 'tick both boxes', html_entity_decode( implode( ' ', array_column( wc_get_notices( 'error' ), 'notice' ) ), ENT_QUOTES ) );
+		wc_clear_notices();
+		$_SERVER['HTTP_SEC_FETCH_SITE'] = 'same-origin';
+		$this->form( $ticked );
+		self::assertCount( 1, self::builds() );
+		self::assertSame( self::TOKEN, $this->deckLine()[ GraphicLineKeys::CART ]['token'] );
+	}
+
+	public function test_the_order_keeps_the_graphic_on_the_decks_line_with_a_review_waiting_and_holds_it(): void {
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		self::assertSame( 201, $this->store( $this->body( array( 'proof' => true, 'rights' => true ) ) )->get_status() );
+		$id = WC()->checkout()->create_order(
+			array(
+				'billing_first_name' => 'Sam',
+				'billing_last_name'  => 'Shopper',
+				'billing_email'      => 'shopper+1@example.com',
+				'payment_method'     => 'cheque',
+			)
+		);
+		self::assertIsInt( $id );
+		$order = wc_get_order( $id );
+		self::assertInstanceOf( WC_Order::class, $order );
+		$kept = array();
+		foreach ( $order->get_items() as $item ) {
+			self::assertInstanceOf( WC_Order_Item_Product::class, $item );
+			$line = $item->get_meta( GraphicLineKeys::LINE, true );
+			if ( '' !== $line ) {
+				$kept[] = array( $item->get_product_id(), $line['token'], $item->get_meta( GraphicLineKeys::REVIEW, true )['state'], count( $line['holes'] ?? array() ) );
+			}
+		}
+		self::assertSame( array( array( $this->parts['deck'], self::TOKEN, 'pending', 8 ) ), $kept, 'with its holes' );
+		self::assertSame( $id, $this->service( GraphicStore::class )->find( self::TOKEN )?->order, 'the order holds the graphic' );
+		$shown = wc_display_item_meta( current( $order->get_items() ), array( 'echo' => false ) );
+		self::assertStringNotContainsString( self::TOKEN, (string) $shown, 'the shopper sees none of it' );
+	}
+
+	// A4's audit, A-1 (D-2684): a graphic carted is held by no order yet, so the shopper's delete, an upload that
+	// replaces it at the count, or the retention may delete it while it waits in the cart. The checkout judges the
+	// deck's line again, the classic checkout's `woocommerce_check_cart_items` and the Store API's per-line check alike,
+	// and refuses it in the cart's words, so no order is made for a one-off deck whose graphic is gone. It does not
+	// cover which path deleted it (`OwnGraphicsTest`, `GraphicPurgeTest`).
+	public function test_the_checkout_refuses_a_deck_whose_carted_graphic_is_gone(): void {
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		self::assertSame( 201, $this->store( $this->body( array( 'proof' => true, 'rights' => true ) ) )->get_status() );
+		wc_clear_notices();
+		do_action( 'woocommerce_check_cart_items' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own, as its checkout fires it.
+		self::assertSame( array(), wc_get_notices( 'error' ), 'a graphic still kept passes' );
+		$deck    = $this->deckLine();
+		$graphic = $this->service( GraphicStore::class )->find( self::TOKEN );
+		self::assertNotNull( $graphic );
+		self::assertTrue( $this->service( GraphicRemoval::class )->remove( $graphic ) );
+		do_action( 'woocommerce_check_cart_items' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own, as its checkout fires it.
+		self::assertSame( array( 'Your graphic isn\'t on this deck any more. Place it again on the deck step, or remove it.' ), array_map( static fn( array $notice ): string => html_entity_decode( (string) $notice['notice'], ENT_QUOTES ), wc_get_notices( 'error' ) ) );
+		wc_clear_notices();
+		try {
+			do_action( 'woocommerce_store_api_validate_cart_item', $deck['data'], $deck ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own, as the Store API's checkout fires it.
+			self::fail( 'The Store API took a deck whose graphic is gone.' );
+		} catch ( RouteException $refused ) {
+			self::assertSame( array( 'cbuild_graphic_not_on_deck', 409 ), array( $refused->getErrorCode(), $refused->getCode() ) );
+		}
+	}
+
+	/**
+	 * The proof's part of the view, for the usual build at a step.
+	 *
+	 * @param string $step The step shown.
+	 * @return array<string, mixed>
+	 */
+	private function proof( string $step = 'review' ): array {
+		$shown = $this->service( Builder::class )->show( $this->kit, new BuildLink( $this->picks(), null, $step ), (string) get_permalink( $this->kit ) );
+		self::assertNotNull( $shown );
+		self::assertIsArray( $shown['view']['proof'] ?? null );
+		return $shown['view']['proof'];
+	}
+
+	/**
+	 * The Store API's body for the usual build, with the ticks given.
+	 *
+	 * @param array<string, bool> $ticked The confirmations.
+	 * @return array<string, mixed>
+	 */
+	private function body( array $ticked ): array {
+		return array(
+			'id'     => $this->kit,
+			'cbuild' => array( 'picks' => $this->picks() ) + $ticked,
+		);
+	}
+
+	/**
+	 * The deck's cart line.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function deckLine(): array {
+		foreach ( WC()->cart->get_cart() as $line ) {
+			if ( 'deck' === ( $line[ Options::CART_SLOT ] ?? null ) ) {
+				return $line;
+			}
+		}
+		self::fail( 'No deck line.' );
+	}
+
+	/**
+	 * The placement kept for the kit.
+	 */
+	private function placed(): Placement {
+		$kept = WC()->session->get( GraphicKeys::PLACED );
+		$at   = Placement::read( is_array( $kept ) ? ( $kept[ $this->kit ]['at'] ?? null ) : null );
+		self::assertNotNull( $at );
+		return $at;
+	}
+
+	/**
+	 * Store printing settings.
+	 *
+	 * @param array<string, mixed> $settings The settings.
+	 */
+	private function settings( array $settings ): void {
+		$stored = get_option( Options::SETTINGS );
+		update_option( Options::SETTINGS, $settings + ( is_array( $stored ) ? $stored : array() ) );
+	}
+}

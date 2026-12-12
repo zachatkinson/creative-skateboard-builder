@@ -69,11 +69,17 @@ final class ArtWords {
 	 * @param SafeEdge $edge The edge.
 	 */
 	private static function edge( SafeEdge $edge ): string {
+		// Each in the safe area sentence's context alone, so a language may put it as that sentence needs, as French's "au
+		// nez" (A4's audit, F14, D-2702).
 		return match ( $edge ) {
-			SafeEdge::Nose  => __( 'the nose', 'creative-skateboard-builder' ),
-			SafeEdge::Tail  => __( 'the tail', 'creative-skateboard-builder' ),
-			SafeEdge::Left  => __( 'the left rail', 'creative-skateboard-builder' ),
-			SafeEdge::Right => __( 'the right rail', 'creative-skateboard-builder' ),
+			/* translators: An edge of the deck, completing "Part of your graphic is outside the safe area at %s". */
+			SafeEdge::Nose  => _x( 'the nose', 'an edge of the deck, after "outside the safe area at"', 'creative-skateboard-builder' ),
+			/* translators: An edge of the deck, completing "Part of your graphic is outside the safe area at %s". */
+			SafeEdge::Tail  => _x( 'the tail', 'an edge of the deck, after "outside the safe area at"', 'creative-skateboard-builder' ),
+			/* translators: An edge of the deck, completing "Part of your graphic is outside the safe area at %s". */
+			SafeEdge::Left  => _x( 'the left rail', 'an edge of the deck, after "outside the safe area at"', 'creative-skateboard-builder' ),
+			/* translators: An edge of the deck, completing "Part of your graphic is outside the safe area at %s". */
+			SafeEdge::Right => _x( 'the right rail', 'an edge of the deck, after "outside the safe area at"', 'creative-skateboard-builder' ),
 		};
 	}
 }

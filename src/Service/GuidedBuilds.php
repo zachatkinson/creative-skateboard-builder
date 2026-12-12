@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildAssembly;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\BudgetCover;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\ReadyBuilds;
@@ -119,7 +120,8 @@ final readonly class GuidedBuilds {
 		$totals     = array();
 		foreach ( ( new ReadyBuilds( $engine ) )->choose( $kit, $candidates, $width, $wheels ) as $build ) {
 			// Priced as the cart prices a build: each part with the quantity the engine gives it.
-			$totals[] = $pricer->quote( $kit, $engine->build( $kit, $build->picks ), $kit->assembled( null ), $state->discount, $decimals )->total;
+			$built    = $engine->build( $kit, $build->picks );
+			$totals[] = $pricer->quote( $kit, $built, BuildAssembly::of( $kit, null, $built ), $state->discount, $decimals )->total;
 			$picks    = array();
 			foreach ( $kit->slots->keys() as $slot ) {
 				$part = $build->picks->part( $slot );

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildAssembly;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotPicks;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
@@ -92,7 +93,8 @@ final class OrderBuilds {
 			'lead_days'       => $build->assembly ? $days : '',
 			// From 1.6.0: who chose assembly as the build was sold, so a never-assembled kit's lines say nothing of it
 			// whatever the kit says later (#204).
-			'assembly_choice' => ( $kit->settings->assembly ?? AssemblyChoice::Shopper )->value,
+			// From 1.10.0 never for a build with nothing to put on the deck, so its lines name no assembly (D-2825).
+			'assembly_choice' => ( null === $kit ? AssemblyChoice::Shopper : BuildAssembly::rule( $kit, BuildAssembly::filled( $build->picks ) ) )->value,
 		);
 	}
 

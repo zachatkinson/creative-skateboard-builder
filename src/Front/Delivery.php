@@ -57,15 +57,18 @@ final class Delivery {
 	 *
 	 * @since 1.4.0 Takes the build an Edit build replaces, for the filters' context (#168).
 	 *
+	 * @since 1.10.0 Takes the days the shopper's own graphic adds, for the filters' context (ALL-S-1, D-2904).
+	 *
 	 * @param int        $kit      The kit product's ID.
 	 * @param bool       $assembly Whether the shop assembles the build.
 	 * @param int        $total    The build's total, in whole minor units.
 	 * @param int        $decimals How many decimals the minor unit is.
 	 * @param list<Line> $lines    The parts the total counts, a line each.
 	 * @param string     $replace  The identifier of the build in the cart this one would replace (`_replace`), or empty.
+	 * @param int        $graphic  The days the shopper's own graphic adds to the build, 0 where it holds none.
 	 * @return array{arrival: string, line: string} Each empty where nobody answered.
 	 */
-	public function said( int $kit, bool $assembly, int $total, int $decimals, array $lines = array(), string $replace = '' ): array {
+	public function said( int $kit, bool $assembly, int $total, int $decimals, array $lines = array(), string $replace = '', int $graphic = 0 ): array {
 		$read       = $assembly ? $this->kits->kit( $kit ) : null;
 		$lead       = $read?->assembly->leadTime ?? '';
 		$parts      = array();
@@ -88,15 +91,20 @@ final class Delivery {
 			// cart leaves that build out rather than counting it beside this one.
 			'replace'    => $this->replaced( $replace ),
 		);
+		// From 1.10.0 (ALL-S-1, D-2904): the days a deck printed with the shopper's own graphic adds, the shop's
+		// `graphic_lead_days`, and 0 for a build with none placed. Days, where `lead_days` is business days as text, and
+		// given whether or not the build is assembled, so a plugin that dates a build counts both.
+		$context['graphic_lead_days'] = $graphic;
 		/**
 		 * When a build arrives, in words a shopper reads under the total, such as "Arrives by Thu, Nov 19,
 		 * assembled". The plugin has no answer of its own.
 		 *
 		 * @since 0.5.0
 		 * @since 1.2.0 `$context` also has `lead_days`, `parts` and `quantities` (#142).
+		 * @since 1.10.0 `$context` also has `graphic_lead_days` (D-2904).
 		 *
 		 * @param string                                                                                                                                                      $estimate The words so far: empty.
-		 * @param array{kit: int, assembly: bool, lead_time: string, total: int, decimals: int, lead_days: string, parts: array<string, int>, quantities: array<string, int>, replace: string} $context  The kit product's ID; whether the shop assembles the build; the kit's lead time in the owner's words, empty for a build that is not assembled; the build's total in whole minor units, with how many decimals that is; the kit's assembly time in business days, "2" or "2-4", empty for a build that is not assembled or a kit with none; the parts the total counts, slot key to part ID; and how many of each one build takes, by the same keys. A slot left empty is in neither. And the cart key of the kit's line of the build this one would replace, from Edit build, or empty.
+		 * @param array{kit: int, assembly: bool, lead_time: string, total: int, decimals: int, lead_days: string, parts: array<string, int>, quantities: array<string, int>, replace: string, graphic_lead_days: int} $context  The kit product's ID; whether the shop assembles the build; the kit's lead time in the owner's words, empty for a build that is not assembled; the build's total in whole minor units, with how many decimals that is; the kit's assembly time in business days, "2" or "2-4", empty for a build that is not assembled or a kit with none; the parts the total counts, slot key to part ID; and how many of each one build takes, by the same keys. A slot left empty is in neither. And the cart key of the kit's line of the build this one would replace, from Edit build, or empty. And the days the shopper's own graphic adds to the build, the shop's `graphic_lead_days`, where one is placed on its deck, assembled or not, and 0 where none is.
 		 */
 		$arrival = apply_filters( 'cbuild_arrival_estimate', '', $context );
 		/**
@@ -105,9 +113,10 @@ final class Delivery {
 		 *
 		 * @since 0.5.0
 		 * @since 1.2.0 `$context` also has `lead_days`, `parts` and `quantities` (#142).
+		 * @since 1.10.0 `$context` also has `graphic_lead_days` (D-2904).
 		 *
 		 * @param string                                                                                                                                                      $line    The words so far: empty.
-		 * @param array{kit: int, assembly: bool, lead_time: string, total: int, decimals: int, lead_days: string, parts: array<string, int>, quantities: array<string, int>, replace: string} $context As `cbuild_arrival_estimate` is given.
+		 * @param array{kit: int, assembly: bool, lead_time: string, total: int, decimals: int, lead_days: string, parts: array<string, int>, quantities: array<string, int>, replace: string, graphic_lead_days: int} $context As `cbuild_arrival_estimate` is given.
 		 */
 		$line = apply_filters( 'cbuild_delivery_line', '', $context );
 		$line = is_string( $line ) ? trim( wp_strip_all_tags( $line ) ) : '';

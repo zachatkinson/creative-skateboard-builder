@@ -1,0 +1,67 @@
+<?php
+/**
+ * What the shopper is told of the proof, the returns and the lead time.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Words;
+
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\OrderRefusal;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
+use CreativeBranding\SkateboardBuilder\Words\ProofWords;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Spec: Proof, rights, approval and the print file (A3): the returns notice before checkout, the lead time's added
+ * days, how white prints, and why Add to cart is refused (D-2202 to D-2204).
+ */
+final class ProofWordsTest extends TestCase {
+
+	public function test_the_returns_notice_and_the_cart_lines_words(): void {
+		self::assertSame( 'A one-off deck can\'t be returned unless it arrives faulty.', ProofWords::returns() );
+		self::assertSame( 'Printed once the shop approves it. A one-off deck can\'t be returned unless it arrives faulty.', ProofWords::line( 0 ) );
+		self::assertSame( 'Your own graphic', ProofWords::own(), 'the line\'s label, and its picture\'s alt text (D-2815)' );
+	}
+
+	// The release audit's ALL-S-1 (D-2904): the cart's deck line says the days too, as the order's line says them
+	// while its review waits, and none where the shop's one-off decks add none.
+	public function test_the_cart_line_says_the_days_as_the_orders_line_does(): void {
+		$said = 'Printed once the shop approves it. A one-off deck can\'t be returned unless it arrives faulty. Your own graphic adds 21 days, for the shop to check it and print the deck.';
+		self::assertSame( $said, ProofWords::line( 21 ) );
+		self::assertSame( ProofWords::ordered( ReviewState::Pending, false, 21 ), ProofWords::line( 21 ), 'one sentence for both' );
+		self::assertSame( ProofWords::line( 0 ), ProofWords::line( -1 ), 'no days said for fewer than one' );
+		self::assertSame( 'The shop approved it, and it goes to print. A one-off deck can\'t be returned unless it arrives faulty.', ProofWords::ordered( ReviewState::Approved, true, 0 ) );
+	}
+
+	public function test_the_days_added_and_none_where_none_are(): void {
+		self::assertSame( 'Your own graphic adds 21 days, for the shop to check it and print the deck.', ProofWords::lead( 21 ) );
+		self::assertSame( 'Your own graphic adds 1 day, for the shop to check it and print the deck.', ProofWords::lead( 1 ) );
+		self::assertSame( '', ProofWords::lead( 0 ) );
+		self::assertSame( '', ProofWords::lead( -1 ) );
+	}
+
+	// The 1.10.0 walkthrough's D-2 (D-2817): the order's deck line read only "Deck: Builder test deck 8.0 × 1".
+	public function test_the_orders_deck_line_says_where_the_graphic_stands_the_returns_notice_and_the_days(): void {
+		$returns = 'A one-off deck can\'t be returned unless it arrives faulty.';
+		$days    = 'Your own graphic adds 21 days, for the shop to check it and print the deck.';
+		self::assertSame( 'Printed once the shop approves it. ' . $returns . ' ' . $days, ProofWords::ordered( ReviewState::Pending, true, 21 ) );
+		self::assertSame( 'The shop approved it, and it goes to print. ' . $returns . ' ' . $days, ProofWords::ordered( ReviewState::Approved, true, 21 ) );
+		self::assertSame( 'Printed once the shop approves it. ' . $returns, ProofWords::ordered( ReviewState::Pending, true, 0 ), 'no days, and no space after' );
+		self::assertSame( 'The shop can\'t print it, and has refunded the deck.', ProofWords::ordered( ReviewState::Refused, true, 21 ), 'a refused deck isn\'t printed: no days and nothing to return' );
+		self::assertSame( 'The shop can\'t print it. Nothing was taken for the deck, so there is nothing to refund.', ProofWords::ordered( ReviewState::Refused, false, 21 ) );
+	}
+
+	public function test_how_white_prints(): void {
+		self::assertSame( 'White in your graphic prints white.', ProofWords::white( true ) );
+		self::assertSame( 'White in your graphic isn\'t printed, so the wood shows through, as the proof shows.', ProofWords::white( false ) );
+	}
+
+	public function test_each_refusal_says_what_to_do(): void {
+		self::assertStringStartsWith( 'Your graphic isn\'t on this deck any more.', ProofWords::refused( OrderRefusal::NotOnDeck ) );
+		self::assertStringStartsWith( 'Your graphic is too low in resolution', ProofWords::refused( OrderRefusal::TooSoft ) );
+		self::assertStringContainsString( 'tick both boxes', ProofWords::refused( OrderRefusal::Unconfirmed ) );
+	}
+}

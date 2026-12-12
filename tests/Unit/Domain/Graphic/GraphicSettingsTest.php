@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Graphic;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\SpaceMargin;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -28,6 +29,7 @@ final class GraphicSettingsTest extends TestCase {
 		'graphic_site_count'     => 200,
 		'graphic_unordered_days' => 7,
 		'graphic_ordered_days'   => 90,
+		'graphic_space_margin'   => 500,
 	);
 
 	public function test_the_ranges_are_the_limits_and_the_retentions(): void {
@@ -40,6 +42,7 @@ final class GraphicSettingsTest extends TestCase {
 				'graphic_site_count'     => array( 10, 10000, 200 ),
 				'graphic_unordered_days' => array( 1, 365, 7 ),
 				'graphic_ordered_days'   => array( 1, 3650, 90 ),
+				'graphic_space_margin'   => array( 20, 50000, 500 ),
 			),
 			GraphicSettings::RANGES
 		);
@@ -56,6 +59,7 @@ final class GraphicSettingsTest extends TestCase {
 			'graphic_site_count'     => 9,
 			'graphic_unordered_days' => '8',
 			'graphic_ordered_days'   => 3650,
+			'graphic_space_margin'   => 2000,
 			'rate_limit'             => 120,
 		);
 		self::assertSame(
@@ -67,6 +71,7 @@ final class GraphicSettingsTest extends TestCase {
 				'graphic_site_count'     => 200,
 				'graphic_unordered_days' => 7,
 				'graphic_ordered_days'   => 3650,
+				'graphic_space_margin'   => 2000,
 			),
 			GraphicSettings::read( $stored )->values,
 			'one out of range, or not a whole number, reads as its default'
@@ -83,6 +88,7 @@ final class GraphicSettingsTest extends TestCase {
 				'graphic_site_count'     => '10000',
 				'graphic_unordered_days' => '365',
 				'graphic_ordered_days'   => '00012',
+				'graphic_space_margin'   => '50000',
 			),
 			$stored
 		);
@@ -96,6 +102,7 @@ final class GraphicSettingsTest extends TestCase {
 				'graphic_site_count'     => 10000,
 				'graphic_unordered_days' => 365,
 				'graphic_ordered_days'   => 12,
+				'graphic_space_margin'   => 50000,
 			),
 			$sent['settings']?->values
 		);
@@ -166,6 +173,7 @@ final class GraphicSettingsTest extends TestCase {
 					UploadLimits::SITE_KEY          => $limits->site,
 					GraphicRetention::UNORDERED_KEY => $kept->unorderedDays,
 					GraphicRetention::ORDERED_KEY   => $kept->orderedDays,
+					SpaceMargin::KEY                => intdiv( SpaceMargin::read( $stored )->margin, UploadLimits::MEGABYTE ),
 				);
 				self::assertSame( $shown, $read, $key . ' at ' . var_export( $value, true ) );
 			}

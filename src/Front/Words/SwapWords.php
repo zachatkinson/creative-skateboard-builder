@@ -1,6 +1,6 @@
 <?php
 /**
- * `Words\SwapWords`, kept at its 1.7.0 name.
+ * `Words\SwapWords`, under the name 1.7.0 gave it.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -15,41 +15,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/**
- * `Words\SwapWords` at the name 1.7.0 gave it.
- *
- * @since 1.7.0
- *
- * @deprecated 1.8.0 Use `Words\SwapWords` (SPEC-12, D-2001). It stays, each method asking the moved class,
- *             for 1.7.0's callers (`tests/Fixtures/previous-release/reaches.json`): a request that began on
- *             1.7.0 can still reach it while the files are replaced (D-208). 1.10.0 removes it.
+/*
+ * The words have been `Words\SwapWords` since 1.8.0 (SPEC-12, D-2001), and this name is that class, with every public
+ * member it had here, each taking what it took. No code of this release or of 1.9.0 reaches it
+ * (`tests/Fixtures/previous-release/reaches.json`), but 1.9.0's container lists it (`services.json`), so the update
+ * checks, PreviousContainerTest and `tools/upgrade/graph.php`, build it from this release's files, as they built
+ * `Order\EmailHooks` (D-1613). It goes in 1.11.0, once the previous release's services list leaves out a name that only
+ * aliases a class (D-2581).
  */
-final class SwapWords {
-
-	/**
-	 * `Words\SwapWords::swap()`.
-	 *
-	 * @since 1.3.0
-	 * @api 1.7.0's classes reach it (reaches.json, D-2001).
-	 *
-	 * @param string $kind   `board`, `less` or `better`.
-	 * @param string $name   The part it swaps in, for a slot's.
-	 * @param int    $change The total's change in minor units: below 0 for less.
-	 * @param string $amount The change with no sign, as the shop writes prices.
-	 */
-	public static function swap( string $kind, string $name, int $change, string $amount ): string {
-		return Moved::swap( $kind, $name, $change, $amount );
-	}
-
-	/**
-	 * `Words\SwapWords::swapped()`.
-	 *
-	 * @since 1.3.0
-	 * @api 1.7.0's classes reach it (reaches.json, D-2001).
-	 *
-	 * @param list<string> $labels The slots' labels.
-	 */
-	public static function swapped( array $labels ): string {
-		return Moved::swapped( $labels );
-	}
-}
+class_alias( Moved::class, __NAMESPACE__ . '\\SwapWords' );

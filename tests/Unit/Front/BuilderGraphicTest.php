@@ -38,6 +38,7 @@ use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
 use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
 use CreativeBranding\SkateboardBuilder\Service\ShopFit;
 use CreativeBranding\SkateboardBuilder\Support\LayerPlace;
+use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeComposedLayers;
@@ -49,6 +50,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerImages;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerRenditions;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPrintTerms;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
@@ -65,6 +67,13 @@ final class BuilderGraphicTest extends TestCase {
 	private const TOKEN = 'abcdefabcdefabcdefabcdefabcdef12';
 
 	private InMemoryKits $kits;
+
+	/**
+	 * The shop's printing settings, where a test gives them (D-2511).
+	 *
+	 * @var InMemoryPrintTerms|null
+	 */
+	private ?InMemoryPrintTerms $printing = null;
 
 	private InMemoryLayerImages $layers;
 
@@ -185,7 +194,7 @@ final class BuilderGraphicTest extends TestCase {
 		self::assertSame( array( 'deck-1', 'graphic-1' ), array_column( $layers, 'key' ) );
 		self::assertSame( array( '', 0, 0, '' ), array( $layers[1]['src'], $layers[1]['width'], $layers[1]['height'], $layers[1]['inner'] ) );
 		self::assertNull( $view['scene']['deck']['art'], 'the 3D deck keeps its own underside' );
-		self::assertSame( '', $view['graphic']['held'], 'nothing placed, nothing held (UX-7, D-2258)' );
+		self::assertArrayNotHasKey( 'held', $view['graphic'], 'the cart hold is lifted, and its line with it (D-2505)' );
 		// The 1.9.0 audit's UX-11 (D-2265): the description says the graphic once one is placed; until then the
 		// editor's script is given the words to say it with.
 		self::assertSame( $this->view( SlotKey::DECK, false )['picture']['description'], $view['picture']['description'] );
@@ -212,6 +221,21 @@ final class BuilderGraphicTest extends TestCase {
 		self::assertStringContainsString( '2.5 megapixels', $view['graphic']['said'] );
 	}
 
+	// D-2511: the legend names the shop's bleed, and the guides draw it, on the deck step; off it, the legend is empty.
+	public function test_the_legend_and_the_guides_take_the_shops_bleed(): void {
+		$this->kept[ self::KIT ] = array(
+			'token' => self::TOKEN,
+			'at'    => '0,0,203200,0',
+		);
+		self::assertStringContainsString( 'the bleed, ⅛″ past', $this->view( SlotKey::DECK )['graphic']['bleed'], 'without the settings, 1/8 in' );
+		$this->printing           = new InMemoryPrintTerms();
+		$this->printing->settings = array( 'graphic_print_bleed' => '0.25' );
+		$graphic                  = $this->view( SlotKey::DECK )['graphic'];
+		self::assertStringContainsString( 'the bleed, ¼″ past', $graphic['bleed'] );
+		self::assertSame( $graphic['art']['guides']['cut']['width'] + 12700, $graphic['art']['guides']['bleed']['width'] );
+		self::assertSame( '', $this->view( SlotKey::TRUCKS )['graphic']['bleed'], 'off the deck step, no legend' );
+	}
+
 	public function test_a_placed_graphic_is_drawn_over_the_deck_and_on_the_3d_underside_on_every_step(): void {
 		$this->kept[ self::KIT ] = array(
 			'token' => self::TOKEN,
@@ -221,7 +245,7 @@ final class BuilderGraphicTest extends TestCase {
 		self::assertTrue( $art['shown'] );
 		self::assertSame( '1000,-2000,203200,90', $art['at'] );
 		// PERF-3 (D-2297): the builder shows the display copy, the layer, the 3D underside and the editor alike.
-		self::assertSame( 'https://shop.test/wp-json/cbuild/v1/graphics/' . self::TOKEN . '?size=view&_wpnonce=nonce-wp_rest', $art['src'] );
+		self::assertSame( 'https://shop.test/wp-json/cbuild/v1/graphics/' . self::TOKEN . '?size=view&nonce=nonce-cbuild_graphic_read_' . self::TOKEN, $art['src'] );
 		$cut    = $art['guides']['cut'];
 		$height = $art['place']['height'];
 		self::assertSame( 812800, $height, 'a 1 by 4 image at 8 in' );
@@ -240,12 +264,33 @@ final class BuilderGraphicTest extends TestCase {
 			self::assertArrayHasKey( 'top', $view['scene']['deck']['texture'], 'the top kept' );
 		}
 		self::assertFalse( $this->view( SlotKey::TRUCKS )['graphic']['art']['shown'], 'the editor is the deck step\'s alone' );
-		// The 1.9.0 audit's UX-7 (D-2258): on every step, the review's above all, the build says it waits out of the cart.
+		// The 1.9.0 audit's UX-7 (D-2258) said on every step that the build waited out of the cart; A3 lifts the hold,
+		// and the line goes with it (D-2505).
 		foreach ( array( SlotKey::DECK, SlotKey::TRUCKS, SlotKey::GRIP ) as $step ) {
-			self::assertSame( GraphicWords::held(), $this->view( $step )['graphic']['held'], "held, said on the {$step} step" );
+			self::assertArrayNotHasKey( 'held', $this->view( $step )['graphic'], "nothing held on the {$step} step" );
 			$picture = $this->view( $step )['picture'];
 			self::assertStringEndsWith( ' Your own graphic is on the deck.', $picture['description'], "the description says it on the {$step} step (UX-11, D-2265)" );
 		}
+	}
+
+	// #288: the review's deck line showed the deck's own picture while the review's large picture showed the graphic.
+	// Its thumbnail is the placed graphic's display copy (D-2297), as the picture's layer is; nothing placed, the deck's.
+	public function test_the_reviews_deck_line_shows_the_placed_graphic_not_the_decks_own_picture(): void {
+		$plain = self::row( $this->view( BuildLink::REVIEW ), SlotKey::DECK );
+		self::assertTrue( $plain['hasImage'] );
+		self::assertStringNotContainsString( '/graphics/', $plain['src'], 'nothing placed, the deck\'s own' );
+		$this->kept[ self::KIT ] = array(
+			'token' => self::TOKEN,
+			'at'    => '1000,-2000,203200,90',
+		);
+		$view = $this->view( BuildLink::REVIEW );
+		$deck = self::row( $view, SlotKey::DECK );
+		self::assertSame(
+			array( true, 'https://shop.test/wp-json/cbuild/v1/graphics/' . self::TOKEN . '?size=view&nonce=nonce-cbuild_graphic_read_' . self::TOKEN, '', '', 2400, 9600 ),
+			array( $deck['hasImage'], $deck['src'], $deck['srcset'], $deck['sizes'], $deck['width'], $deck['height'] )
+		);
+		self::assertStringContainsString( ThemeClasses::CLASS_REVIEW_PHOTO, $deck['photoClasses'] );
+		self::assertStringNotContainsString( ThemeClasses::CLASS_REVIEW_DRAWN, $deck['photoClasses'], 'the graphic, not a layer drawn small' );
 	}
 
 	public function test_a_deck_with_no_layer_image_shows_the_placed_graphic_in_its_photo_s_place(): void {
@@ -303,6 +348,22 @@ final class BuilderGraphicTest extends TestCase {
 		return $shown['view'];
 	}
 
+	/**
+	 * A slot's row of the review.
+	 *
+	 * @param array<string, mixed> $view The builder's view at the review.
+	 * @param string               $slot The slot.
+	 * @return array<string, mixed>
+	 */
+	private static function row( array $view, string $slot ): array {
+		foreach ( $view['review']['items'] as $item ) {
+			if ( $slot === $item['key'] ) {
+				return $item;
+			}
+		}
+		self::fail( "No {$slot} row." );
+	}
+
 	private function builder(): Builder {
 		$states  = new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new ShopFit() );
 		$decks   = new class( $this ) implements GraphicDecks {
@@ -327,13 +388,15 @@ final class BuilderGraphicTest extends TestCase {
 			public function forget( int $kit ): void {}
 		};
 		$own     = new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ) );
-		$placing = new ArtPlacing( $states, $own, $decks, $placed );
+		$placing  = new ArtPlacing( $states, $own, $decks, $placed );
+		$printing = $this->printing;
+		$placing  = null === $printing ? $placing : $placing->withPrinting( $printing );
 		$artwork = new LayerArtwork( $this->layers, $this->renditions );
 		return ( new Builder(
 			$states,
 			( new StateAnswer( new InMemoryPartCards(), new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )->withArtwork( $artwork ),
 			new BuilderView()
-		) )->withScene( new SceneView( $artwork, new FakeComposedLayers() ) )->withGraphic( new GraphicView( static fn(): ArtPlacing => $placing, fn(): InMemoryGraphics => $this->graphics ) );
+		) )->withScene( new SceneView( $artwork, new FakeComposedLayers() ) )->withGraphic( new GraphicView( static fn(): ArtPlacing => $placing, fn(): InMemoryGraphics => $this->graphics, null === $printing ? null : static fn(): InMemoryPrintTerms => $printing ) );
 	}
 
 	/**

@@ -3,7 +3,7 @@
 # that runs each command on this Mac with the machine's home in a folder, and stand-ins for Composer and npm:
 # - it refuses with no orb, and a tree with changes, before it makes anything;
 # - the first run makes the machine, Ubuntu 26.04 on amd64, and sets it up once with .nvmrc's major and the setup
-#   script; a later run does not;
+#   script; a later run does not, unless the setup never finished (ALL-N-7, D-2865);
 # - the command runs in a clone at this checkout's commit, cleaned of what an earlier run left, on the lane's ports and
 #   inside the lane's lock; the packages are installed again only when a lock file changed;
 # - the command's exit code is the run's, and CBUILD_LINUX_ARCH=arm64 makes a machine of its own.
@@ -14,6 +14,9 @@ unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_
 # cases' (D-1095).
 unset CBUILD_PORT CBUILD_TESTS_PORT CBUILD_MYSQL_PORT CBUILD_TESTS_MYSQL_PORT CBUILD_LANES_HELD CBUILD_LINUX_LANE
 cd "$(dirname "$0")/.."
+# Docker answering with no containers: lane.sh's check of its ports (D-2600) would otherwise read the real lanes'
+# sites, which this test has nothing to do with.
+export CBUILD_DOCKER=true
 root="$PWD"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -46,6 +49,8 @@ case "$1" in
 			shift 2
 			echo "$*" > "$dir/setup.args"
 			cat > "$dir/setup.stdin"
+			# A setup that dies part way, as on a mirror that does not answer.
+			[ ! -e "$dir/setup-fails" ] || exit 1
 			exit 0
 		fi
 		HOME="$dir/home" PATH="$dir/bin:$PATH" exec "$@"
@@ -105,6 +110,16 @@ check "the command's exit code is the run's" "lane 3 bash -c 'exit 7'; [ \$? = 7
 check "lane 3 has its own clone and ports" "lane 3 \"\${probe[@]}\" && grep -q '^8902 8903 8912 1| 3|' '$stub/probe' && grep -q '/lane3\$' '$stub/probe'"
 : > "$stub/orb.log"
 check "CBUILD_LINUX_ARCH=arm64 makes a machine of its own" "CBUILD_LINUX_ARCH=arm64 lane 2 true && grep -qx 'create -a arm64 ubuntu:26.04 cbuild-ci-arm64' '$stub/orb.log' && grep -q '^run -m cbuild-ci-arm64 env' '$stub/orb.log'"
+# ALL-N-7 (D-2865): a machine whose first setup died is set up again by the next run, not used half made.
+rm -f "$stub/machines" "$stub/home/.cbuild-linux-lane-setup"
+touch "$stub/setup-fails"
+: > "$stub/orb.log"
+check "a run whose setup fails fails, with the machine made" "! lane 2 true && grep -q '^create' '$stub/orb.log' && grep -qx cbuild-ci '$stub/machines'"
+rm "$stub/setup-fails"
+: > "$stub/orb.log"
+check "the next run sets the machine up again, and passes (ALL-N-7)" "lane 2 true && ! grep -q '^create' '$stub/orb.log' && grep -q 'bash -s' '$stub/orb.log'"
+: > "$stub/orb.log"
+check "and the run after that sets nothing up" "lane 2 true && ! grep -q 'bash -s' '$stub/orb.log'"
 check "a lane that isn't 1, 2 or 3 is a usage error" "lane 4 true; [ \$? = 2 ]"
 
 if [ "$fail" -ne 0 ]; then

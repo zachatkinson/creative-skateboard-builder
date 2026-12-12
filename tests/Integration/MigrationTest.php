@@ -9,7 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\Cursor;
+use CreativeBranding\SkateboardBuilder\Install\Migrations\KitSwitchesMigration;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\Migration;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationRegistry;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationRunner;
@@ -158,7 +160,7 @@ final class MigrationTest extends IntegrationTestCase {
 				$wpdb->query( 'DROP TABLE IF EXISTS ' . $parts ); // phpcs:ignore
 				$states = get_option( Options::MIGRATIONS );
 				self::assertIsArray( $states );
-				self::assertSame( array( 'schema_1', 'noop_1', 'spec_tables_1', 'schema_2', 'reserved_slot_keys_1', 'spec_tables_2', 'layer_renditions_1', 'schema_3', 'layer_renditions_2', 'schema_4', 'upkeep_1', 'schema_5' ), array_keys( $states ) );
+				self::assertSame( array( 'schema_1', 'noop_1', 'spec_tables_1', 'schema_2', 'reserved_slot_keys_1', 'spec_tables_2', 'layer_renditions_1', 'schema_3', 'layer_renditions_2', 'schema_4', 'upkeep_1', 'schema_5', 'kit_switches_1' ), array_keys( $states ) );
 				$later  = array(
 					'schema_2'             => true,
 					'reserved_slot_keys_1' => true,
@@ -468,6 +470,71 @@ final class MigrationTest extends IntegrationTestCase {
 		// Run again, as a second request might: nothing more is renamed.
 		( new ReservedSlotKeysMigration( $this->service( KitMeta::class ), $this->service( Logger::class ) ) )->run( Cursor::start() );
 		self::assertSame( $stored, json_decode( (string) get_post_meta( $kit, Options::META_KIT_SLOTS, true ), true ) );
+	}
+
+	// The release audit's ALL-T-6 (D-2903): each earlier release that changed stored data has a case that starts from
+	// that release's state and runs the real runner, and 1.10.0 had none. 1.9.0 left schema version 11 and its twelve
+	// migrations done. The update writes each set-up kit's switches as its own, with none following the shop, so no
+	// shop default reaches a kit saved before (D-2492, D-2542), and runs nothing else again.
+	public function test_a_site_on_1_9_0_has_each_kits_switches_written_as_its_own_and_nothing_else_is_run_again(): void {
+		// As 1.9.0 saved them: one kit with settings of its own, one with none, and one never set up, with no slots.
+		$own      = array(
+			'schema_version' => 1,
+			'view_3d'        => true,
+			'ratings'        => false,
+		);
+		$kits     = array(
+			'own'   => KitFactory::kit( 'Kit with its own', array( Options::META_KIT_SETTINGS => $own ) )->get_id(),
+			'plain' => KitFactory::kit( 'Kit with no settings' )->get_id(),
+			'new'   => KitFactory::kit( 'Kit never set up', array( Options::META_KIT_SLOTS => null ) )->get_id(),
+		);
+		$stored   = static function ( int $kit ): ?array {
+			$text = get_post_meta( $kit, Options::META_KIT_SETTINGS, true );
+			return is_string( $text ) && '' !== $text ? json_decode( $text, true ) : null;
+		};
+		self::assertSame( array( $own, null, null ), array_map( $stored, array_values( $kits ) ), 'as 1.9.0 left them, with no list' );
+		$before = array_map( static fn( int $kit ): KitSettings => KitSettings::fromDocument( $stored( $kit ) ), $kits );
+		// The shop's defaults, none the plugin's: were one to reach a kit, the kit would read otherwise.
+		$settings = get_option( Options::SETTINGS, array() );
+		self::assertIsArray( $settings );
+		update_option( Options::SETTINGS, array( 'switch_defaults' => array_fill_keys( array( 'guide', 'ratings', 'tricks', 'save_build', 'own_graphic' ), false ) + array( 'board_view' => '3d' ) ) + $settings );
+
+		$states = get_option( Options::MIGRATIONS );
+		self::assertIsArray( $states );
+		self::assertSame( 'kit_switches_1', array_key_last( $states ), '1.10.0\'s one migration is the last' );
+		$earlier = array_diff_key( $states, array( 'kit_switches_1' => true ) );
+		self::assertCount( 12, $earlier, '1.9.0\'s twelve' );
+		update_option( Options::MIGRATIONS, $earlier, false );
+		update_option( Options::DB_VERSION, '11', true );
+
+		$runner = $this->service( MigrationRunner::class );
+		self::assertTrue( $runner->needed(), 'behind' );
+		self::assertSame( RunResult::Finished, $runner->run() );
+		self::assertSame( MigrationRegistry::VERSION, get_option( Options::DB_VERSION ) );
+		$after = get_option( Options::MIGRATIONS );
+		self::assertIsArray( $after );
+		self::assertSame( $earlier, array_diff_key( $after, array( 'kit_switches_1' => true ) ), 'the twelve it had run are as they were' );
+		self::assertSame( MigrationStatus::Done, MigrationState::fromArray( 'kit_switches_1', $after['kit_switches_1'] ?? null )->status );
+		self::assertFalse( $runner->needed() );
+
+		foreach ( array( 'own', 'plain' ) as $name ) {
+			$document = $stored( $kits[ $name ] );
+			self::assertIsArray( $document, $name );
+			self::assertSame( array(), $document['shop_switches'] ?? null, $name . ': none follows the shop' );
+			self::assertFalse( $document['own_graphic'] ?? null, $name . ': Your own graphic stays off (D-2495)' );
+			self::assertEquals( $before[ $name ], KitSettings::fromDocument( $document ), $name . ': as 1.9.0 reads it after a rollback, as it was' );
+			$this->service( Kits::class )->forget();
+			self::assertEquals( $before[ $name ], $this->service( Kits::class )->kit( $kits[ $name ] )?->settings, $name . ': and as this release reads it, no shop default reaching it' );
+		}
+		self::assertSame( array( true, false ), array( $stored( $kits['own'] )['view_3d'] ?? null, $stored( $kits['own'] )['ratings'] ?? null ), 'what the kit set is kept' );
+		self::assertNull( $stored( $kits['new'] ), 'a kit never set up is left, to start on the shop\'s defaults' );
+
+		// A second run, as a second request might make: nothing is written again.
+		$written = array_map( static fn( int $kit ): mixed => get_post_meta( $kit, Options::META_KIT_SETTINGS, true ), $kits );
+		self::assertSame( RunResult::NotNeeded, $runner->run() );
+		self::assertTrue( $this->service( KitSwitchesMigration::class )->run( Cursor::start() )->done, 'and the step itself, run again, finds each kit\'s list there' );
+		self::assertSame( $written, array_map( static fn( int $kit ): mixed => get_post_meta( $kit, Options::META_KIT_SETTINGS, true ), $kits ) );
+		self::assertSame( $after, get_option( Options::MIGRATIONS ), 'and no state changes' );
 	}
 
 	public function test_a_lock_row_holding_junk_is_not_taken_over(): void {

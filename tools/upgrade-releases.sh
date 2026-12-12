@@ -13,7 +13,7 @@
 # Its cases are tools/upgrade-releases-selftest.sh, which gives the script's values through CBUILD_SUPPORT_FLOOR,
 # CBUILD_SUPPORTED_FROM and CBUILD_SCHEMAS, and holds schemas below to each release's tag.
 # Run: printf '%s\n' 1.0.0 1.1.0 | bash tools/upgrade-releases.sh 1.3.0 [--release]
-#      bash tools/upgrade-releases.sh --schemas | --supported-from
+#      bash tools/upgrade-releases.sh --schemas | --supported-from | --published
 #      printf '%s\n' 1.6.0 1.7.0 | bash tools/upgrade-releases.sh --live 1.8.0
 set -euo pipefail
 
@@ -25,12 +25,21 @@ support_floor=''
 supported_from=1.0.0
 # Each release's schema version (`Install\Migrations\MigrationRegistry::VERSION`), from supported_from on, kept by hand
 # as WordPress keeps its own lists. Add each release as it is tagged; the self-test holds the list to the tags.
-schemas='1.0.0:7 1.1.0:7 1.2.0:8 1.3.0:8 1.4.0:8 1.5.0:8 1.6.0:8 1.7.0:10 1.8.0:11'
+schemas='1.0.0:7 1.1.0:7 1.2.0:8 1.3.0:8 1.4.0:8 1.5.0:8 1.6.0:8 1.7.0:10 1.8.0:11 1.9.0:11'
 
 floor="${CBUILD_SUPPORT_FLOOR-$support_floor}"
 from="${CBUILD_SUPPORTED_FROM-$supported_from}"
 known="${CBUILD_SCHEMAS-$schemas}"
 case "${1:-}" in
+	--published)
+		# This plugin's published versions, one a line, as creative-releases lists them: the one place they are read,
+		# for upgrade.sh and upgrade-all.sh alike. The repository holds every plugin's releases, so the limit is well
+		# above their count: upgrade.sh asked for 100 of them, and would have lost this plugin's older releases behind
+		# the others' newer ones (ALL-N-11, D-2866). CBUILD_GH stands in for gh in the self-test.
+		listed="$("${CBUILD_GH:-gh}" release list -R zachatkinson/creative-releases --limit 1000 --json tagName --jq '.[].tagName')"
+		sed -n 's/^creative-skateboard-builder-//p' <<< "$listed"
+		exit 0
+		;;
 	--schemas) printf '%s\n' "$known"; exit 0 ;;
 	--supported-from) printf '%s\n' "$from"; exit 0 ;;
 	--live)

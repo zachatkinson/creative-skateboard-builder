@@ -10,6 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Support\MyBuildsAddress;
+use CreativeBranding\SkateboardBuilder\Support\TakesGraphic;
+use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Port\Upkeep;
 use CreativeBranding\SkateboardBuilder\Port\ImportExpiry;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
@@ -35,6 +37,10 @@ use CreativeBranding\SkateboardBuilder\Service\Health;
 use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable;
 use CreativeBranding\SkateboardBuilder\Health\GraphicMemoryHealth;
+use CreativeBranding\SkateboardBuilder\Health\GraphicHealth;
+use CreativeBranding\SkateboardBuilder\Health\SpaceHealth;
+use CreativeBranding\SkateboardBuilder\Adapter\FolderDiskSpace;
+use CreativeBranding\SkateboardBuilder\Port\DiskSpace;
 use CreativeBranding\SkateboardBuilder\Health\SiteHealth;
 use CreativeBranding\SkateboardBuilder\Port\ImportStore;
 use CreativeBranding\SkateboardBuilder\Port\ReindexStore;
@@ -85,13 +91,29 @@ final class SiteHealthTest extends IntegrationTestCase {
 		return (array) apply_filters( 'site_status_tests', array( 'direct' => array( 'core' => array( 'label' => 'Core' ) ), 'async' => array() ) );
 	}
 
-	public function test_site_health_gains_two_direct_tests_and_two_async_ones_and_keeps_its_own(): void {
+	/**
+	 * A deck that takes a shopper's graphic, so the graphics' checks are added (D-2770).
+	 */
+	private static function offersGraphics(): void {
+		$deck = new \WC_Product_Simple();
+		$deck->set_name( 'Blank deck' );
+		$deck->update_meta_data( GraphicKeys::DECK, TakesGraphic::YES );
+		$deck->save();
+	}
+
+	public function test_site_health_gains_three_direct_tests_and_two_async_ones_and_keeps_its_own(): void {
+		self::offersGraphics();
 		$tests = $this->tests();
 		$ids = array_keys( $tests['direct'] );
 		self::assertSame( 'core', $ids[0] );
 		// WooCommerce adds its own between.
 		// On a network, a fourth: the must-use file that keeps deletions whole (#8, D-220).
-		$ours = is_multisite() ? array( 'cbuild_index', 'cbuild_jobs', 'cbuild_network' ) : array( 'cbuild_index', 'cbuild_jobs' );
+		// From 1.10.0 the free space's (D-2549), then the image editor's (#294, D-2731) and the graphics' count (#297, D-2732),
+		// then the graphics' name key's (D-2705), last, once a deck takes a graphic (D-2770).
+		$ours = is_multisite() ? array( 'cbuild_index', 'cbuild_jobs', 'cbuild_network', 'cbuild_graphic_space', 'cbuild_graphic_editor', 'cbuild_graphic_count', 'cbuild_graphic_name_key' ) : array( 'cbuild_index', 'cbuild_jobs', 'cbuild_graphic_space', 'cbuild_graphic_editor', 'cbuild_graphic_count', 'cbuild_graphic_name_key' );
+		self::assertSame( array( $this->service( GraphicHealth::class ), 'editor' ), $tests['direct']['cbuild_graphic_editor']['test'], 'built when Site Health runs' );
+		self::assertSame( 'good', $this->service( GraphicHealth::class )->editor()['status'], 'GD and Imagick save both types here' );
+		self::assertSame( 'good', $this->service( GraphicHealth::class )->count()['status'], 'none kept here' );
 		self::assertSame( $ours, array_slice( $ids, -count( $ours ) ) );
 		// WooCommerce 11.3.0 adds an async test of its own before them (D-139). The pictures' test reads every drawn
 		// part, so from 1.7.0 it is async too, under the ID 1.6.0 gave it (PERF-4, D-1775).
@@ -111,6 +133,7 @@ final class SiteHealthTest extends IntegrationTestCase {
 
 	// D-2238: where GD's memory holds shoppers' graphics below the setting, a direct test says so; under Imagick none.
 	public function test_site_health_says_when_gds_memory_holds_the_graphics_below_the_setting(): void {
+		self::offersGraphics();
 		$before = (string) ini_get( 'memory_limit' );
 		$given  = static fn(): string => '64M';
 		$gd     = static fn(): array => array( 'WP_Image_Editor_GD' );
@@ -197,6 +220,18 @@ final class SiteHealthTest extends IntegrationTestCase {
 	// The 1.9.0 release audit's UPD-2 (D-2276): the graphics' retention is filed in the upkeep group, which Site Health
 	// left out for the import's expiry (D-1767); its failure is personal data kept past its time, so it is counted. The
 	// upkeep group's other jobs still are not.
+	// The release audit's UPD-3 and UPD-6 (D-2835): the print file's jobs have a group of their own, and a failed one
+	// is counted, with words that fit any of the plugin's jobs.
+	public function test_a_failed_print_job_reaches_site_health_in_words_for_any_job(): void {
+		$jobs = $this->tests()['direct']['cbuild_jobs']['test'];
+		self::assertStringContainsString( 'makes print files in the background', $jobs()['description'] );
+		\ActionScheduler::store()->mark_failure( (string) as_enqueue_async_action( \CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys::JOB, array( 'order' => 1, 'item' => 2 ), \CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys::PRINT_GROUP ) );
+		$result = $jobs();
+		self::assertSame( 'recommended', $result['status'] );
+		self::assertSame( '1 background job of the skateboard builder has failed', $result['label'] );
+		self::assertStringContainsString( 'an approved graphic left without its print file', $result['description'] );
+	}
+
 	public function test_a_failed_graphics_retention_reaches_site_health(): void {
 		$jobs = $this->tests()['direct']['cbuild_jobs']['test'];
 		\ActionScheduler::store()->mark_failure( (string) as_enqueue_async_action( ImportExpiry::JOB, array(), Upkeep::GROUP ) );
@@ -553,6 +588,50 @@ final class SiteHealthTest extends IntegrationTestCase {
 		self::assertSame( 404, rest_get_server()->dispatch( new WP_REST_Request( 'POST', $route ) )->get_status(), 'it changes nothing, and takes no post' );
 	}
 
+	// D-2493, D-2549: the free space's test, as WordPress reads disk_free_space() for its own (class-wp-site-health.php:1852):
+	// with the function there and answering, missing, and answering false; and the figure on the Info tab.
+	public function test_site_health_says_the_free_space_for_graphics_against_the_margin_and_where_it_cant_be_read(): void {
+		self::offersGraphics();
+		// SiteHealth hooks it, given it by the container's additions, and the container builds it only when Site Health
+		// asks (D-2549).
+		$this->service( SiteHealth::class )->register();
+		$tests = (array) apply_filters( 'site_status_tests', array( 'direct' => array() ) );
+		$test  = (array) ( (array) $tests['direct'] )['cbuild_graphic_space'];
+		self::assertSame( array( $this->service( SpaceHealth::class ), 'space' ), $test['test'] );
+		$real = ( new FolderDiskSpace() )->free();
+		self::assertIsInt( $real, 'disk_free_space() answers in wp-env' );
+		self::assertGreaterThan( 0, $real );
+		$cases = array(
+			// The disk as it is: wp-env's has far more than 1,000 MB free.
+			'disk_free_space'          => array( 'good', 'There is room on the disk for shoppers\' graphics' ),
+			// A host that disables it: since PHP 8 a disabled function does not exist.
+			'cbuild_no_such_reader'    => array( 'recommended', 'The free space for shoppers\' graphics could not be read' ),
+			// One that answers false, as an open_basedir that leaves the folder out makes it.
+			'is_file'                  => array( 'recommended', 'The free space for shoppers\' graphics could not be read' ),
+			// One that answers a few bytes: the length of the folder's path.
+			'strlen'                   => array( 'critical', 'Shoppers\' graphics are refused: the disk is nearly full' ),
+		);
+		update_option( Options::SETTINGS, array( 'graphic_space_margin' => 20 ) );
+		try {
+			foreach ( $cases as $reader => [ $status, $label ] ) {
+				$this->container()->set( DiskSpace::class, new FolderDiskSpace( $reader ) );
+				$result = $this->service( SpaceHealth::class )->space();
+				self::assertSame( array( $status, $label ), array( $result['status'], $result['label'] ), $reader );
+			}
+			$this->container()->set( DiskSpace::class, new FolderDiskSpace( 'strlen' ) );
+			$fields = ( (array) apply_filters( 'debug_information', array() ) )['creative-skateboard-builder']['fields'] ?? array();
+			self::assertSame( 'Free space for graphics', $fields['freeSpace']['label'] ?? null );
+			self::assertMatchesRegularExpression( '/^\d+ B$/', (string) ( $fields['freeSpace']['value'] ?? '' ), 'written as WordPress writes sizes' );
+			self::assertIsInt( $fields['freeSpace']['debug'] ?? null, 'in bytes, for support' );
+			self::assertSame( array_key_last( $fields ), 'freeSpace', 'after the plugin\'s own' );
+			$this->container()->set( DiskSpace::class, new FolderDiskSpace( 'is_file' ) );
+			$fields = ( (array) apply_filters( 'debug_information', array() ) )['creative-skateboard-builder']['fields'] ?? array();
+			self::assertSame( array( 'Could not be read', 'unknown' ), array( $fields['freeSpace']['value'] ?? null, $fields['freeSpace']['debug'] ?? null ) );
+		} finally {
+			$this->container()->set( DiskSpace::class, new FolderDiskSpace() );
+		}
+	}
+
 	public function test_wordpress_itself_runs_the_tests_and_takes_their_results(): void {
 		$this->service( SiteHealth::class )->register();
 		require_once ABSPATH . 'wp-admin/includes/class-wp-site-health.php';
@@ -573,12 +652,13 @@ final class SiteHealthTest extends IntegrationTestCase {
 		$section = $info['creative-skateboard-builder'];
 		self::assertSame( 'Creative Skateboard Builder', $section['label'] );
 		self::assertArrayNotHasKey( 'private', $section );
-		self::assertSame( array( 'version', 'schema', 'order', 'mapping', 'discount', 'coupons', 'rate', 'proxy', 'assembly', 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_hourly', 'graphic_site_count', 'graphic_unordered_days', 'graphic_ordered_days', 'myBuilds', 'index', 'failedJobs' ), array_keys( $section['fields'] ) );
+		self::assertSame( array( 'version', 'schema', 'order', 'mapping', 'discount', 'coupons', 'rate', 'proxy', 'assembly', 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_hourly', 'graphic_site_count', 'graphic_unordered_days', 'graphic_ordered_days', 'graphic_space_margin', 'myBuilds', 'index', 'failedJobs', 'freeSpace' ), array_keys( $section['fields'] ) );
 		// The release audit's UPD-10 (D-2279): the graphics' seven settings and My builds' address, at their defaults.
 		self::assertSame(
-			array( 10, 30, 5, 30, 200, 7, 90, 'my-builds' ),
-			array_map( static fn( string $key ): mixed => $section['fields'][ $key ]['value'], array( 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_hourly', 'graphic_site_count', 'graphic_unordered_days', 'graphic_ordered_days', 'myBuilds' ) )
+			array( 10, 30, 5, 30, 200, 7, 90, 500, 'my-builds' ),
+			array_map( static fn( string $key ): mixed => $section['fields'][ $key ]['value'], array( 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_hourly', 'graphic_site_count', 'graphic_unordered_days', 'graphic_ordered_days', 'graphic_space_margin', 'myBuilds' ) )
 		);
+		self::assertSame( 'Free space to keep (MB)', $section['fields']['graphic_space_margin']['label'] );
 		self::assertSame( 'Largest upload (MB)', $section['fields']['graphic_megabytes']['label'] );
 		self::assertSame( 'My builds endpoint', $section['fields']['myBuilds']['label'] );
 		update_option( Options::SETTINGS, array( 'graphic_megabytes' => 12, 'graphic_ordered_days' => 400 ) );

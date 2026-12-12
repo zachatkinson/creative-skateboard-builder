@@ -32,9 +32,11 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Mount;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
+use CreativeBranding\SkateboardBuilder\Service\UnsavedTypes;
 use CreativeBranding\SkateboardBuilder\Support\KitType;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Product;
@@ -148,6 +150,36 @@ final class BuildTab {
 	public function withPlace( BuilderPlace $place ): self {
 		$tab        = clone $this;
 		$tab->place = $place;
+		return $tab;
+	}
+
+	/**
+	 * The types the shop takes that no editor saves, for the Your own graphic switch (#294): none in a copy an earlier
+	 * release's container built, which says nothing of it (D-208).
+	 *
+	 * @var UnsavedTypes|null
+	 */
+	private ?UnsavedTypes $editors = null;
+
+	/**
+	 * The types `$editors` gave, once a panel: the Layout card is built for the page with no script and for the admin
+	 * kit, and the editors are asked once (#294's lane audit, 5, D-2733).
+	 *
+	 * @var list<GraphicType>|null
+	 */
+	private ?array $unsaved = null;
+
+	/**
+	 * The same tab, saying beside the Your own graphic switch where no image editor of the site can save a type the
+	 * shop takes (#294, D-2731). Only this release's container calls it (D-208).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param UnsavedTypes $editors The types the shop takes that no editor saves.
+	 */
+	public function withEditors( UnsavedTypes $editors ): self {
+		$tab          = clone $this;
+		$tab->editors = $editors;
 		return $tab;
 	}
 
@@ -368,7 +400,8 @@ final class BuildTab {
 	 * @param Fields $fields Draws the fields, with what was not saved.
 	 */
 	private function layout( Fields $fields ): Layout {
-		return new Layout( $fields, null === $this->place ? null : new Page( $fields, $this->place ) );
+		$this->unsaved ??= $this->editors?->unsaved() ?? array();
+		return new Layout( $fields, null === $this->place ? null : new Page( $fields, $this->place ), $this->unsaved );
 	}
 
 	/**

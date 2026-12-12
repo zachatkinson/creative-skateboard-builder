@@ -338,6 +338,114 @@ describe( 'a chunk that fails to load', () => {
 		);
 		await expect( fresh.chunk() ).rejects.toThrow();
 		expect( submit ).toHaveBeenCalledTimes( 1 );
+		// D-2749: a file chosen is sent as the plain form too.
+		document.body.innerHTML = '<form><input type="file"></form>';
+		const chosen = document.body.querySelector( 'form' ) as HTMLFormElement;
+		const field = chosen.querySelector( 'input' ) as HTMLInputElement;
+		Object.defineProperty( field, 'files', {
+			configurable: true,
+			get: () => [ new File( [ 'x' ], 'art.png' ) ],
+		} );
+		const sends = vi
+			.spyOn( chosen, 'submit' )
+			.mockImplementation( () => undefined );
+		directive.setElement( field );
+		fresh.graphicActions.graphicChosen();
+		await vi.waitFor( () => expect( sends ).toHaveBeenCalledTimes( 1 ) );
 		vi.doUnmock( '../../assets/src/builder/graphic/index' );
+	} );
+} );
+
+// #295 (D-2736): the picked deck's link to its upload moves focus to the file field, under the list, which the browser
+// brings into view clear of the bar; without a field it is left to the browser, which follows the link.
+describe( 'the way to the upload', () => {
+	// The lane audit (D-2743): the section is found from the link's own address, as the template writes it, and its
+	// file field focused, not an ID the script keeps of its own.
+	it( "focuses the file field in the section the link's address names and keeps the link from the address", () => {
+		document.body.innerHTML =
+			'<a href="#elsewhere">Upload your graphic</a><section id="elsewhere"><input type="text"><input type="file" name="art"></section>';
+		setElement( document.body.querySelector< HTMLElement >( 'a' ) );
+		const event = new MouseEvent( 'click', { cancelable: true } );
+		graphicActions.graphicOpen( event );
+		expect(
+			document.body.ownerDocument.activeElement?.getAttribute( 'name' )
+		).toBe( 'art' );
+		expect( event.defaultPrevented ).toBe( true );
+	} );
+
+	it( 'leaves the link to the browser where its address names no file field', () => {
+		for ( const html of [
+			'<a href="#cbuild-graphic">Upload your graphic</a>',
+			'<a href="#cbuild-graphic">Upload your graphic</a><section id="cbuild-graphic"></section>',
+			'<a>Upload your graphic</a><input type="file">',
+			'<a href="#">Upload your graphic</a><input type="file">',
+		] ) {
+			document.body.innerHTML = html;
+			setElement( document.body.querySelector< HTMLElement >( 'a' ) );
+			const event = new MouseEvent( 'click', { cancelable: true } );
+			graphicActions.graphicOpen( event );
+			expect( event.defaultPrevented ).toBe( false );
+		}
+		setElement( null );
+		const event = new MouseEvent( 'click', { cancelable: true } );
+		graphicActions.graphicOpen( event );
+		expect( event.defaultPrevented ).toBe( false );
+	} );
+} );
+
+describe( 'a file chosen', () => {
+	// D-2749: with the script the upload starts as the file is chosen, through the route, and the field is emptied
+	// after, so the same file chosen again after a refusal is sent again.
+	it( 'starts the upload at once and empties the field after', async () => {
+		document.body.innerHTML =
+			'<form><input type="file" name="graphic"><button type="submit">Upload</button></form>';
+		const form = document.body.querySelector( 'form' ) as HTMLFormElement;
+		const field = form.querySelector( 'input' ) as HTMLInputElement;
+		const file = new File( [ 'x' ], 'art.png', { type: 'image/png' } );
+		Object.defineProperty( field, 'files', {
+			configurable: true,
+			get: () => ( 'cleared' === field.dataset.state ? [] : [ file ] ),
+		} );
+		Object.defineProperty( field, 'value', {
+			configurable: true,
+			get: () => '',
+			set: ( value: string ) => {
+				field.dataset.state = '' === value ? 'cleared' : 'set';
+			},
+		} );
+		setElement( field );
+		graphicActions.graphicChosen();
+		await vi.waitFor( () =>
+			expect( editor.upload ).toHaveBeenCalledWith( shop, form )
+		);
+		await vi.waitFor( () =>
+			expect( field.dataset.state ).toBe( 'cleared' )
+		);
+	} );
+
+	it( 'sends nothing where no file was chosen, the field is in no form or the element is no field', async () => {
+		document.body.innerHTML = '<form><input type="file"></form>';
+		setElement( document.body.querySelector< HTMLElement >( 'input' ) );
+		graphicActions.graphicChosen();
+		document.body.innerHTML = '<input type="file">';
+		const loose = document.body.querySelector(
+			'input'
+		) as HTMLInputElement;
+		Object.defineProperty( loose, 'files', {
+			configurable: true,
+			get: () => [ new File( [ 'x' ], 'art.png' ) ],
+		} );
+		setElement( loose );
+		graphicActions.graphicChosen();
+		setElement( document.body );
+		graphicActions.graphicChosen();
+		// A field that takes no files has none to read.
+		document.body.innerHTML = '<form><input type="text"></form>';
+		setElement( document.body.querySelector< HTMLElement >( 'input' ) );
+		graphicActions.graphicChosen();
+		setElement( null );
+		graphicActions.graphicChosen();
+		await chunk();
+		expect( editor.upload ).not.toHaveBeenCalled();
 	} );
 } );

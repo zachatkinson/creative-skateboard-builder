@@ -63,6 +63,34 @@
 	margin-inline-start: auto;
 }
 
+/*
+ * Where no locale's Back and Next can sit beside the total's 7.5rem anyway, they take their own row from the first
+ * paint, by the bar's own width and not by their words (D-2811): at 320 px in French on CI, the first frame came
+ * before the theme's font had painted any text, Next measured 46 px and shrank beside the total, and as the words
+ * came it grew to its 170 px and the row broke, a layout shift of 0.0157 (runs 48468877396, 48477092194). At this
+ * width the end state was the row of its own already (D-510), so only the first frame changes.
+ */
+:where(.cbuild-bar) {
+	container: cbuild-bar / inline-size;
+}
+
+@include cbuild-at(bar-narrow) {
+	:where(.cbuild-bar__actions) {
+		flex-basis: 100%;
+	}
+}
+
+/* Each line of the total keeps its line's height from the first paint, before its words are drawn, so the bar does
+   not grow as they come (D-2811: 44 px to 82 px on CI). A line that wraps is taller still. */
+:where(
+	.cbuild-bar__label,
+	.cbuild-bar__amount > :first-child,
+	.cbuild-bar__estimate,
+	.cbuild-bar__more
+) {
+	min-block-size: 1lh;
+}
+
 :where(.cbuild-bar__total) {
 	min-block-size: var(--cbuild-target);
 	cursor: pointer;
@@ -346,30 +374,48 @@
 	}
 }
 
-/* Without it, on a phone, room for the bar's tallest: the total over two lines, and Back and Next on a row below. */
+/* A phone's 44 px target for the two links in running text, by their box, not their type (#86). */
 @include cbuild-at(phone-screen) {
-	/* A phone's 44 px target for the two links in running text, by their box, not their type (#86). */
 	.cbuild :where(.cbuild__back, .cbuild-save__sign-in a) {
 		display: inline-flex;
 		align-items: center;
 		min-block-size: var(--cbuild-target);
 	}
+}
 
-	/* The bar, and any bar of the theme's own below it (D-163), kept clear of by each control's margin, read where a
-	   theme sets the bar's height, as the stage's is above (COH-D-8, D-2355). The bar's own controls are in it. */
-	.cbuild:not([data-ready]):has(.cbuild-bar:not([hidden]))
-		#{$focusable}:not(.cbuild-bar *) {
-		scroll-margin-block-end: calc(
-			var(--cbuild-bar-height, 4.25rem) + 3.25rem
-		);
-	}
+/* Without it, at every width, since the bar sticks at the window's foot wherever the step runs on under it, a desktop's
+   narrow column too (#298): room for the bar's tallest, the total over two lines and Back and Next on a row below. The
+   bar, and any bar of the theme's own below it (D-163), kept clear of by each control's margin, read where a theme
+   sets the bar's height, as the stage's is above (COH-D-8, D-2355). The bar's own controls are in it. */
+.cbuild:not([data-ready]):has(.cbuild-bar:not([hidden]))
+	#{$focusable}:not(.cbuild-bar *) {
+	scroll-margin-block-end: calc(var(--cbuild-bar-height, 4.25rem) + 3.25rem);
+}
 
-	/* While the bar gives the estimate (D-230) it is taller: room for the estimate over three lines, as French on the
-	   narrowest phone can need, so focus stays clear of it with or without the script. */
-	.cbuild:not([data-ready]):has(
-			.cbuild-bar:not([hidden]) .cbuild-bar__estimate:not([hidden])
-		)
-		#{$focusable}:not(.cbuild-bar *) {
-		scroll-margin-block-end: 10rem;
-	}
+/* While the bar gives the estimate (D-230) it is taller: room for the estimate over three lines, as French on the
+   narrowest phone can need, so focus stays clear of it with or without the script. */
+.cbuild:not([data-ready]):has(
+		.cbuild-bar:not([hidden]) .cbuild-bar__estimate:not([hidden])
+	)
+	#{$focusable}:not(.cbuild-bar *) {
+	scroll-margin-block-end: 10rem;
+}
+
+/* A confirmation's box keeps its words' four lines past the bar's room too (the walkthrough's D-11, D-2823): as
+   specific as the two rules above, and after them. */
+.cbuild:not([data-ready]):has(.cbuild-bar:not([hidden]))
+	.cbuild-proof__check
+	:where(input) {
+	scroll-margin-block-end: calc(
+		var(--cbuild-bar-height, 4.25rem) + 3.25rem + 4lh
+	);
+}
+
+/* stylelint-disable-next-line selector-max-specificity -- as specific as the estimate's rule above for every control, whose `$focusable` Stylelint can't read, so this one follows it. */
+.cbuild:not([data-ready]):has(
+		.cbuild-bar:not([hidden]) .cbuild-bar__estimate:not([hidden])
+	)
+	.cbuild-proof__check
+	:where(input) {
+	scroll-margin-block-end: calc(10rem + 4lh);
 }

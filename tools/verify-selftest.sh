@@ -10,6 +10,9 @@ set -euo pipefail
 # A hook's git variables would point its worktree commands at the index of the commit being made (D-1048, D-1553).
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
 cd "$(dirname "$0")/.."
+# Docker answering with no containers: lane.sh's check of its ports (D-2600) would otherwise read the real lanes'
+# sites, which this test has nothing to do with.
+export CBUILD_DOCKER=true
 fail=0
 check() {
 	if eval "$2"; then echo "ok: $1"; else echo "FAILED: $1"; fail=1; fi
@@ -218,6 +221,30 @@ focused="$(stub_run "$work/e" "$work/focused-fail.log")"
 kept_focused="$(find "$work/e/tmp" -path '*kept-results*' -name trace.zip | wc -l | tr -d ' ')"
 git worktree remove --force "$work/e"
 check "a failing focused browser step keeps its traces (F4)" '[ "$focused" = 1 ] && [ "$kept_focused" = 1 ] && grep -q "Traces kept" "$work/focused-fail.log"'
+
+# ALL-N-9 (D-2865): --split moves the partner checkout to this commit inside the partner's lane, never before its lock
+# is taken. Lane 2 is held here by another command; the run, whose own sites are down, fails and stops its other half,
+# which is still waiting for the lane: the partner checkout stands where it stood, under whatever runs in it.
+stub_tree "$work/g"
+git -C "$work/g" -c user.name=selftest -c user.email=selftest@example.com commit -q -a -m "selftest: stand-in gates" --no-verify
+git worktree add -q --detach "$work/h" HEAD
+# shellcheck disable=SC2034 # read by check's eval.
+partner_was="$(git -C "$work/h" rev-parse HEAD)"
+sleep 60 &
+lane_holder=$!
+servers+=("$lane_holder")
+mkdir "$work/cbuild-lane-2.lock"
+echo "$lane_holder" > "$work/cbuild-lane-2.lock/pid"
+# shellcheck disable=SC2034 # read by check's eval.
+split_held="$(stub_port="$down_port" stub_run "$work/g" "$work/split-held.log" --full --split 2 "$work/h")"
+# shellcheck disable=SC2034 # read by check's eval.
+partner_is="$(git -C "$work/h" rev-parse HEAD)"
+kill "$lane_holder" 2> /dev/null || true
+wait "$lane_holder" 2> /dev/null || true
+rm -rf "$work/cbuild-lane-2.lock"
+git worktree remove --force "$work/g"
+git worktree remove --force "$work/h"
+check "--split leaves the partner checkout where it stands while its lane is held (ALL-N-9)" '[ "$split_held" = 1 ] && grep -q "chromium-phone runs in" "$work/split-held.log" && [ "$partner_is" = "$partner_was" ]'
 
 # B1 (D-1522): --full fails with a site down, naming it; before a commit one site down fails, and both down skip the
 # site's steps, saying so. On ports no site answers on.

@@ -48,3 +48,30 @@ export function useKits( search: string ): Found[] {
 	}, [ search ] );
 	return found;
 }
+
+/**
+ * The chosen kit's name, as the Store API gives it, for the sidebar to name the kit it links to (D-2492): empty while
+ * none is chosen, it is asked, or the asking fails, and never an answer for a kit the owner has since left.
+ *
+ * @param kit The chosen kit's ID, or 0 for none.
+ */
+export function useKitName( kit: number ): string {
+	const [ name, setName ] = useState( '' );
+	useEffect( () => {
+		let current = true;
+		setName( '' );
+		if ( kit > 0 ) {
+			apiFetch< Found >( { path: `/wc/store/v1/products/${ kit }` } )
+				.then( ( product ) => {
+					if ( current ) {
+						setName( product.name );
+					}
+				} )
+				.catch( () => undefined );
+		}
+		return () => {
+			current = false;
+		};
+	}, [ kit ] );
+	return name;
+}

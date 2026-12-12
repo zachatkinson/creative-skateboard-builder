@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\SiteCount;
+use CreativeBranding\SkateboardBuilder\Words\CountWords;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\AssemblyFields;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
@@ -44,7 +46,7 @@ final class Terms {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}>
+	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<array-key, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}>
 	 */
 	public static function described(): array {
 		$each      = array(
@@ -58,10 +60,10 @@ final class Terms {
 			'rate'           => self::rate( ... ),
 			'header'         => self::header( ... ),
 		);
-		$graphics  = GraphicTermFields::described();
+		$graphics  = GraphicTermFields::described() + PrintTermFields::described() + SwitchTermFields::described();
 		$described = array();
 		// In the cards' order: which card holds a term is said in Cards alone (C-39). The graphics' are described apart
-		// (1.9.0, D-2112).
+		// (1.9.0, D-2112), as their printing's are (1.10.0, D-2200), and the kits' switches' (1.10.0, D-2492).
 		foreach ( Cards::all() as $card ) {
 			foreach ( $card['terms'] as $name ) {
 				$described[ $name ] = isset( $each[ $name ] ) ? $each[ $name ]() : $graphics[ $name ];
@@ -73,7 +75,7 @@ final class Terms {
 	/**
 	 * The build discount, a percentage off each part.
 	 *
-	 * @return array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}
+	 * @return array{label: string, type: string, note: string, help: string, options?: array<array-key, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}
 	 */
 	private static function discount(): array {
 		return array(
@@ -89,7 +91,7 @@ final class Terms {
 	/**
 	 * Where a fixed product discount coupon comes off.
 	 *
-	 * @return array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}
+	 * @return array{label: string, type: string, note: string, help: string, options?: array<array-key, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}
 	 */
 	private static function coupons(): array {
 		return array(
@@ -104,7 +106,7 @@ final class Terms {
 	/**
 	 * The order a step lists its parts in until a shopper sorts them.
 	 *
-	 * @return array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}
+	 * @return array{label: string, type: string, note: string, help: string, options?: array<array-key, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}
 	 */
 	private static function recommended(): array {
 		return array(
@@ -119,7 +121,7 @@ final class Terms {
 	/**
 	 * How many requests a minute one address may send.
 	 *
-	 * @return array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}
+	 * @return array{label: string, type: string, note: string, help: string, options?: array<array-key, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}
 	 */
 	private static function rate(): array {
 		return array(
@@ -142,7 +144,7 @@ final class Terms {
 	/**
 	 * The proxy header that names a visitor's address.
 	 *
-	 * @return array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}
+	 * @return array{label: string, type: string, note: string, help: string, options?: array<array-key, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}
 	 */
 	private static function header(): array {
 		return array(
@@ -159,7 +161,7 @@ final class Terms {
 	 * audit's COH-B2-1, D-2331): its label, control, note, help and longest value.
 	 *
 	 * @param string $name The field, in `AssemblyFields::all()`.
-	 * @return array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}
+	 * @return array{label: string, type: string, note: string, help: string, options?: array<array-key, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}
 	 */
 	private static function assembly( string $name ): array {
 		$field = AssemblyFields::all()[ $name ];
@@ -173,12 +175,14 @@ final class Terms {
 	 *
 	 * @since 1.7.0
 	 * @since 1.9.0 The site's upload limit, `$cap`, and each row's `capped`.
+	 * @since 1.10.0 How many graphics the site keeps, `$kept`, and each row's `kept` (#297, D-2732).
 	 *
 	 * @param array<string, string> $shown What each field shows.
 	 * @param UploadCap|null        $cap   The site's upload limit; null for none.
+	 * @param SiteCount|null        $kept  How many graphics no order holds the site keeps, of its limit; null for none.
 	 * @return array<string, array<string, mixed>>
 	 */
-	public static function rows( array $shown, ?UploadCap $cap = null ): array {
+	public static function rows( array $shown, ?UploadCap $cap = null, ?SiteCount $kept = null ): array {
 		$rows = array();
 		foreach ( self::described() as $name => $term ) {
 			$row = array(
@@ -187,6 +191,7 @@ final class Terms {
 				'value'  => $shown[ $name ] ?? '',
 				'note'   => $term['note'],
 				'capped' => self::capped( $name, $shown[ $name ] ?? '', $cap ),
+				'kept'   => UploadLimits::SITE_KEY === $name && null !== $kept ? CountWords::kept( $kept ) : '',
 			);
 			foreach ( array( 'options', 'max', 'mode' ) as $key ) {
 				if ( isset( $term[ $key ] ) ) {

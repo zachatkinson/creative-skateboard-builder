@@ -1,0 +1,116 @@
+<?php
+/**
+ * What the order screen's Your own graphic box shows.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Order;
+
+use Closure;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PlacedArt;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicShown;
+use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
+use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
+use CreativeBranding\SkateboardBuilder\Port\PrintJobs;
+use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
+use CreativeBranding\SkateboardBuilder\Service\PlacedGraphic;
+use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
+use WC_Order;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Each deck line with the shopper's own graphic (D-2206): the proof, drawn as the shopper saw it, with the original
+ * and its resolution; where its review stands; the forms to approve it or refuse it with a reason; and once approved,
+ * the print file to download or to make again.
+ *
+ * @since 1.10.0
+ */
+final class GraphicReviewView {
+
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param Closure(): GraphicReviews $reviews The orders' graphics.
+	 * @param Closure(): GraphicStore   $store   The graphics' records.
+	 * @param Closure(): PrintTerms     $terms   The shop's printing settings.
+	 * @param Closure(): PrintJobs      $jobs    Whether a line's print file is being made (D-2835).
+	 */
+	public function __construct( private Closure $reviews, private Closure $store, private Closure $terms, private Closure $jobs ) {}
+
+	/**
+	 * Each line's part of the box, in the order's order.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param WC_Order $order The order.
+	 * @return list<array<string, mixed>>
+	 */
+	public function of( WC_Order $order ): array {
+		$settings = ( $this->terms )()->settings();
+		$reasons  = ReviewWords::reasons( $settings );
+		$lines    = array();
+		foreach ( ( $this->reviews )()->lines( $order->get_id() ) as $item => $found ) {
+			// Whether white prints, so the proof shows the wood where it doesn't, as the shopper's did (D-2827).
+			$lines[] = array( 'white' => $settings->whitePrints() ) + $this->line( $order, $item, $found, $reasons, $settings->bleedMicrometres() );
+		}
+		return $lines;
+	}
+
+	/**
+	 * One line's part.
+	 *
+	 * @param WC_Order                                                $order   The order.
+	 * @param int                                                     $item    The line's ID.
+	 * @param array{line: GraphicLine, review: Review, print: string} $found   Its graphic, its review and its print
+	 *                                                                         file's name, or empty.
+	 * @param array<string, string>                                   $reasons The reasons to refuse it for, by key.
+	 * @param int                                                     $bleed   The shop's bleed, in micrometres, which
+	 *                                                                         the proof draws (D-2511).
+	 * @return array<string, mixed>
+	 */
+	private function line( WC_Order $order, int $item, array $found, array $reasons, int $bleed ): array {
+		[ 'line' => $line, 'review' => $review, 'print' => $file ] = $found;
+		$product = $order->get_item( $item );
+		$graphic = ( $this->store )()->find( $line->token );
+		$art     = null;
+		if ( null !== $graphic ) {
+			// With its truck holes as sold, as the shopper's proof drew them (D-2827).
+			$size = $line->size( $bleed );
+			$art  = ArtView::of( new PlacedGraphic( $line->kit, $line->deck, $graphic, $size, PlacedArt::check( $size, new ArtSize( $graphic->width, $graphic->height ), $line->placement ) ) );
+		}
+		$approved = ReviewState::Approved === $review->state;
+		return array(
+			'item'      => $item,
+			'deck'      => false === $product ? '' : $product->get_name(),
+			'state'     => ReviewWords::state( $review->state, $review->refunded, $review->byHand ),
+			'reason'    => ReviewWords::told( $review->reason ),
+			'decided'   => $review->decided(),
+			'approved'  => $approved,
+			'reasons'   => $reasons,
+			'original'  => null === $graphic ? '' : GraphicShown::original( $line->token, $order->get_id() ),
+			// The proof draws the display copy, as the builder does, not the original of up to 30 megapixels (F12, D-2695).
+			'shown'     => null === $graphic ? '' : GraphicShown::address( $line->token, $order->get_id() ),
+			'art'       => $art,
+			'dpi'       => $line->dpi,
+			'action'    => admin_url( 'admin-post.php' ),
+			'nonce'     => wp_create_nonce( GraphicReviewActions::nonce( $order->get_id(), $item ) ),
+			'download'  => $approved && '' !== $file ? GraphicReviewActions::download( $order->get_id(), $item ) : '',
+			'printable' => $approved,
+			// Being made only while its job waits or runs: one that failed or was cancelled says so (UPD-3, D-2835).
+			'making'    => $approved && '' === $file && ( $this->jobs )()->making( $order->get_id(), $item ),
+		);
+	}
+}

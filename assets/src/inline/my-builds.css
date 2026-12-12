@@ -192,3 +192,8 @@ table.cbuild-my-builds.shop_table_responsive tbody tr th[scope="row"] {
 		font-weight: 600;
 	}
 }
+
+/* A build that keeps the shopper's own graphic shows the graphic, whole, in the picture's square (#288, D-2502). */
+.cbuild-my-builds__picture {
+	object-fit: contain;
+}

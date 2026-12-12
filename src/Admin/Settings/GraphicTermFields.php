@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\SpaceMargin;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -37,7 +38,7 @@ final class GraphicTermFields {
 	 *
 	 * @since 1.9.0
 	 *
-	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}>
+	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<array-key, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}>
 	 */
 	public static function described(): array {
 		$words     = self::words();
@@ -137,6 +138,24 @@ final class GraphicTermFields {
 				'note'  => __( 'A graphic an order holds is deleted this many days after the order is completed. A whole number from %1$s to %2$s.', 'creative-skateboard-builder' ),
 				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'A graphic an order holds is deleted this many days after the order is completed.', 'creative-skateboard-builder' ),
 				'unit'  => __( 'days', 'creative-skateboard-builder' ),
+			),
+		) + self::space();
+	}
+
+	/**
+	 * The free space's label, help and unit, from 1.10.0 (D-2546).
+	 *
+	 * @return array<string, array{label: string, note: string, help: string, unit: string}>
+	 */
+	private static function space(): array {
+		return array(
+			SpaceMargin::KEY => array(
+				'label' => __( 'Free space to keep', 'creative-skateboard-builder' ),
+				/* translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50. */
+				'note'  => __( 'A graphic is refused when the disk would have less free space than this after it, and Site Health warns from twice this. A whole number from %1$s to %2$s.', 'creative-skateboard-builder' ),
+				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'A graphic is refused when the disk would have less free space than this after it.', 'creative-skateboard-builder' ),
+				/* translators: Megabytes, shown after a number: 10 MB. */
+				'unit'  => __( 'MB', 'creative-skateboard-builder' ),
 			),
 		);
 	}

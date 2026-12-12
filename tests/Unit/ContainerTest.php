@@ -94,6 +94,11 @@ final class ContainerTest extends TestCase {
 				array( \CreativeBranding\SkateboardBuilder\Admin\SpecTablesScreen::class, 'names', \CreativeBranding\SkateboardBuilder\Port\ChartNames::class ),
 				// 1.5.0's: the Catalogue check's last run (D-880).
 				array( \CreativeBranding\SkateboardBuilder\Admin\CheckScreen::class, 'runs', \CreativeBranding\SkateboardBuilder\Port\CheckRuns::class ),
+				// 1.10.0's: a build with the shopper's own graphic shown by the graphic on its order (D-2815, D-2816).
+				array( \CreativeBranding\SkateboardBuilder\Order\CustomerOrderHooks::class, 'reviews', \Closure::class ),
+				array( \CreativeBranding\SkateboardBuilder\Order\CustomerOrderHooks::class, 'mail', \Closure::class ),
+				array( \CreativeBranding\SkateboardBuilder\Order\CustomerOrderHooks::class, 'said', \Closure::class ),
+				array( \CreativeBranding\SkateboardBuilder\Order\WorkshopView::class, 'reviews', \CreativeBranding\SkateboardBuilder\Port\GraphicReviews::class ),
 			) as [ $id, $property, $type ]
 		) {
 			$service = $container->get( $id );
@@ -153,8 +158,12 @@ final class ContainerTest extends TestCase {
 				array( \CreativeBranding\SkateboardBuilder\Admin\PartSpecsPanel::class, 'packs', static fn( object $earlier ): object => $earlier->withPacks( $container->get( \CreativeBranding\SkateboardBuilder\Port\WheelPacks::class ) ) ),
 				array( \CreativeBranding\SkateboardBuilder\Service\CatalogueCheck::class, 'packs', static fn( object $earlier ): object => $earlier->withPacks( $container->get( \CreativeBranding\SkateboardBuilder\Port\WheelPacks::class ), $container->get( \CreativeBranding\SkateboardBuilder\Port\WheelPackFaces::class ) ) ),
 				array( \CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks::class, 'compare', static fn( object $earlier ): object => $earlier->withCompare( static fn(): object => $container->get( \CreativeBranding\SkateboardBuilder\Front\CompareView::class ) ) ),
-				// 1.9.0's: the editor of the shopper's own graphic (D-208).
+				// 1.9.0's: the graphic's editor; 1.10.0's: its proof at the review (A3).
 				array( \CreativeBranding\SkateboardBuilder\Front\Builder::class, 'graphic', static fn( object $earlier ): object => $earlier->withGraphic( $container->get( \CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView::class ) ) ),
+				array( \CreativeBranding\SkateboardBuilder\Front\Builder::class, 'proof', static fn( object $earlier ): object => $earlier->withProof( $container->get( \CreativeBranding\SkateboardBuilder\Front\BuilderView\ProofView::class ) ) ),
+				// 1.10.0's: a build with the shopper's own graphic shown by the graphic on its order (D-2815, D-2816).
+				array( \CreativeBranding\SkateboardBuilder\Order\CustomerOrderHooks::class, 'mail', static fn( object $earlier ): object => $earlier->withGraphics( $container->lazy( \CreativeBranding\SkateboardBuilder\Port\GraphicReviews::class ), $container->lazy( \CreativeBranding\SkateboardBuilder\Order\GraphicMail::class ), $container->lazy( \CreativeBranding\SkateboardBuilder\Order\GraphicLineSaid::class ) ) ),
+				array( \CreativeBranding\SkateboardBuilder\Order\WorkshopView::class, 'reviews', static fn( object $earlier ): object => $earlier->withGraphics( $container->get( \CreativeBranding\SkateboardBuilder\Port\GraphicReviews::class ) ) ),
 			) as [ $class, $property, $with ]
 		) {
 			$earlier = ( new \ReflectionClass( $class ) )->newInstanceWithoutConstructor();
@@ -176,7 +185,7 @@ final class ContainerTest extends TestCase {
 		foreach ( $ids as $id ) {
 			self::assertInstanceOf( $lists['bindings'][ $id ] ?? $id, ( new Container() )->get( $id ), $id );
 		}
-		self::assertSame( array( 62, 49, 43 ), array( count( $lists['bindings'] ), count( $lists['factories'] ), count( $lists['hookableClasses'] ) ), 'the lists as 1.6.0 had them, the abilities\' limit, the commands, the price context (D-1119), the shopper\'s session (D-1128) and the images by many names, the erasure marks, the picture failure, the renditions\' batches (D-1352), the stored sessions (D-1769) and the parts\' rows by their age (D-1773), the parts\' names (D-1736), the kits\' cache (D-1823), the parts\' colours (D-1953), the wheel packs\' faces (D-1954), the Store API cart\'s check (D-2007), the bushings\' colours (D-2011) and the shoppers\' graphics\' six ports, route, post type and privacy tools (D-2105), and the editor\'s two ports, placement route, view, plain form and cart hold (D-2150, D-2154 to D-2156) and PHP\'s record of uploads (D-2230), and the graphics\' memory note in Site Health (D-2238), and the routes\' one no-store filter (D-2287) aside' );
+		self::assertSame( array( 79, 62, 47 ), array( count( $lists['bindings'] ), count( $lists['factories'] ), count( $lists['hookableClasses'] ) ), 'the lists as 1.6.0 had them, the abilities\' limit, the commands, the price context (D-1119), the shopper\'s session (D-1128) and the images by many names, the erasure marks, the picture failure, the renditions\' batches (D-1352), the stored sessions (D-1769) and the parts\' rows by their age (D-1773), the parts\' names (D-1736), the kits\' cache (D-1823), the parts\' colours (D-1953), the wheel packs\' faces (D-1954), the Store API cart\'s check (D-2007), the bushings\' colours (D-2011) and the shoppers\' graphics\' six ports, route, post type and privacy tools (D-2105), and the editor\'s two ports, placement route, view, plain form and cart hold (D-2150, D-2154 to D-2156) and PHP\'s record of uploads (D-2230), and the graphics\' memory note in Site Health (D-2238), and the routes\' one no-store filter (D-2287), A3\'s printing settings (D-2200), and A3\'s graphic holds, reviews and print images, proof view, order line hooks, review box, actions and hooks and print job (D-2203 to D-2207), the shop\'s defaults for the kits\' switches (D-2492), and the disk\'s free space and its note in Site Health, built when Site Health runs (D-2547, D-2549), and the graphic\'s emails\' hooks (D-2510), and the image editor\'s test in Site Health, built when Site Health runs (#294, D-2731), and whether the shop offers a shopper\'s graphic (D-2770), and whether the cart holds one (#300, D-2737), and a visitor\'s graphics handed to their account as they sign in, its two ports (#296, D-2739, D-2741), and the graphics\' name key\'s test and its action in Site Health, built when Site Health runs (D-2705, D-2715), and the lines\' holds in a repository (D-2830), and the one rule for staff who may see an order\'s graphic (D-2832), and the orders billed to an address, for the export (D-2834), and whether a print file\'s job waits (D-2835), and the graphics\' folder read whole, a batch at a time (D-2836), and a graphic\'s decision said: its notes and its email\'s action (D-2837), and a graphic\'s record written only over what was read (D-2838), and what carries a graphic inside an order\'s email (D-2816), and what the order\'s deck line says of it (D-2817) aside' );
 	}
 
 	// S12-8, D-1113: every request built the migration runner, its registry and the nine migrations to learn that the
@@ -195,7 +204,14 @@ final class ContainerTest extends TestCase {
 		$built = count( (array) ( new \ReflectionProperty( Container::class, 'instances' ) )->getValue( $container ) );
 		$container->get( \CreativeBranding\SkateboardBuilder\Port\Kits::class );
 		self::assertSame( $kept, $lists->getValue( $container ), 'the same closures, kept' );
-		self::assertLessThanOrEqual( 52, $built, 'what every scope\'s hookables build at boot: one more in 1.8.0, the Store API cart\'s check (D-2007), and eight in 1.9.0, the shoppers\' graphics\' hookables, the editor\'s placement route, plain form and cart hold, the graphics\' memory note in Site Health and the routes\' one no-store filter, whose services wait for their first ask (D-2105, D-2150, D-2155, D-2156, D-2238, D-2287)' );
+		// D-2549: the free space's note is built only when Site Health asks for its tests or its Info tab.
+		self::assertFalse( $container->has( \CreativeBranding\SkateboardBuilder\Health\SpaceHealth::class ), 'no SpaceHealth at boot' );
+		// #294 (D-2731): the image editor's test likewise, so the boot ceiling holds (D-2498).
+		self::assertFalse( $container->has( \CreativeBranding\SkateboardBuilder\Health\GraphicHealth::class ), 'no GraphicHealth at boot' );
+		// D-2705: the graphics' name key's test likewise.
+		self::assertFalse( $container->has( \CreativeBranding\SkateboardBuilder\Health\NameKeyHealth::class ), 'no NameKeyHealth at boot' );
+		self::assertFalse( $container->has( \CreativeBranding\SkateboardBuilder\Health\NameKeyAction::class ), 'no NameKeyAction at boot' );
+		self::assertLessThanOrEqual( 56, $built, 'what every scope\'s hookables build at boot: one more in 1.8.0, the Store API cart\'s check (D-2007), eight in 1.9.0, the shoppers\' graphics\' hookables, the editor\'s placement route, plain form and cart hold, the graphics\' memory note in Site Health and the routes\' one no-store filter, and four in 1.10.0, the deck\'s order line, the review box\'s hooks, the print file\'s job and the emails\' hooks, whose services wait for their first ask (D-2105, D-2150, D-2155, D-2156, D-2238, D-2287, D-2205 to D-2207, D-2510)' );
 	}
 
 	public function test_set_replaces_a_service_and_has_reports_it(): void {
@@ -221,7 +237,7 @@ final class ContainerTest extends TestCase {
 	public function test_the_registry_is_built_from_its_classes(): void {
 		$registry = ( new Container() )->get( MigrationRegistry::class );
 		$keys     = $registry->keys();
-		self::assertSame( array( 'schema_1', 'noop_1', 'spec_tables_1', 'schema_2', 'reserved_slot_keys_1', 'spec_tables_2', 'layer_renditions_1', 'schema_3', 'layer_renditions_2', 'schema_4', 'upkeep_1', 'schema_5' ), $keys );
+		self::assertSame( array( 'schema_1', 'noop_1', 'spec_tables_1', 'schema_2', 'reserved_slot_keys_1', 'spec_tables_2', 'layer_renditions_1', 'schema_3', 'layer_renditions_2', 'schema_4', 'upkeep_1', 'schema_5', 'kit_switches_1' ), $keys );
 	}
 
 	public function test_an_unknown_service_throws(): void {
@@ -257,7 +273,7 @@ final class ContainerTest extends TestCase {
 		$container = new Container();
 		$container->set( MigrationStore::class, new InMemoryMigrationStore() );
 		$hookables = $container->hookablesFor( Scope::Everywhere );
-		self::assertCount( 27, $hookables, 'the install\'s, the index\'s, the cards\', the spec tables\', the import\'s, the picture\'s, the kit\'s, the cart\'s nine, the order\'s two, the privacy tools\', the builder\'s, the deck page\'s start button, the saved builds\', the three abilities\' and, from 1.9.0, the shoppers\' graphics\' post type and privacy tools (D-2105) and the cart\'s hold while a graphic is placed (D-2156)' );
+		self::assertCount( 30, $hookables, 'the install\'s, the index\'s, the cards\', the spec tables\', the import\'s, the picture\'s, the kit\'s, the cart\'s nine, the order\'s two, the privacy tools\', the builder\'s, the deck page\'s start button, the saved builds\', the three abilities\' and, from 1.9.0, the shoppers\' graphics\' post type and privacy tools (D-2105) the cart\'s hold while a graphic is placed (D-2156) and, from 1.10.0, the deck\'s order line, the print file\'s job and the graphic\'s emails (D-2205, D-2207, D-2510)' );
 		self::assertContainsOnlyInstancesOf( Hookable::class, $hookables );
 	}
 
@@ -274,8 +290,8 @@ final class ContainerTest extends TestCase {
 	// Claude in Cowork's review of milestone 3, minor 9: mutation testing left the plugin's own scopes unpinned.
 	public function test_each_scope_builds_its_own_hookables_and_no_others(): void {
 		$scopes = array(
-			'Everywhere' => array( 'Hooks\\InstallHooks', 'Hooks\\IndexHooks', 'Hooks\\CardHooks', 'Hooks\\SpecTableHooks', 'Hooks\\ImportHooks', 'Hooks\\PictureHooks', 'Hooks\\KitHooks', 'Cart\\CartHooks', 'Cart\\LineHooks', 'Cart\\StoreHeldHooks', 'Cart\\PriceHooks', 'Cart\\ShowHooks', 'Cart\\ShipHooks', 'Cart\\ExpressHooks', 'Cart\\AgainHooks', 'Cart\\ThumbnailHooks', 'Order\\OrderHooks', 'Order\\CustomerOrderHooks', 'Privacy\\PrivacyHooks', 'Front\\PageHooks', 'Front\\SavedBuildHooks', 'Abilities\\CatalogueCheckAbility', 'Abilities\\CheckBuildAbility', 'Abilities\\PriceBuildAbility', 'Hooks\\GraphicHooks', 'Privacy\\GraphicPrivacyHooks', 'Cart\\GraphicCartHooks' ),
-			'Admin'      => array( 'Order\\WorkshopHooks', 'Admin\\SettingsHooks', 'Admin\\PartSpecsHooks', 'Admin\\BuildTabHooks', 'Admin\\BuilderHooks', 'Health\\SiteHealth', 'Health\\GraphicMemoryHealth' ),
+			'Everywhere' => array( 'Hooks\\InstallHooks', 'Hooks\\IndexHooks', 'Hooks\\CardHooks', 'Hooks\\SpecTableHooks', 'Hooks\\ImportHooks', 'Hooks\\PictureHooks', 'Hooks\\KitHooks', 'Cart\\CartHooks', 'Cart\\LineHooks', 'Cart\\StoreHeldHooks', 'Cart\\PriceHooks', 'Cart\\ShowHooks', 'Cart\\ShipHooks', 'Cart\\ExpressHooks', 'Cart\\AgainHooks', 'Cart\\ThumbnailHooks', 'Order\\OrderHooks', 'Order\\CustomerOrderHooks', 'Privacy\\PrivacyHooks', 'Front\\PageHooks', 'Front\\SavedBuildHooks', 'Abilities\\CatalogueCheckAbility', 'Abilities\\CheckBuildAbility', 'Abilities\\PriceBuildAbility', 'Hooks\\GraphicHooks', 'Privacy\\GraphicPrivacyHooks', 'Cart\\GraphicCartHooks', 'Order\\GraphicOrderHooks', 'Order\\PrintFileHooks', 'Order\\GraphicEmailHooks' ),
+			'Admin'      => array( 'Order\\WorkshopHooks', 'Admin\\SettingsHooks', 'Admin\\PartSpecsHooks', 'Admin\\BuildTabHooks', 'Admin\\BuilderHooks', 'Health\\SiteHealth', 'Health\\GraphicMemoryHealth', 'Order\\GraphicReviewHooks' ),
 			'Cli'        => array( 'Hooks\\CliCommands', 'Health\\SiteHealth', 'Health\\GraphicMemoryHealth' ),
 			// COH-B4-9 (D-2283): the weekly Site Health check runs in cron, the memory's test with it.
 			'Cron'       => array( 'Health\\SiteHealth', 'Health\\GraphicMemoryHealth' ),

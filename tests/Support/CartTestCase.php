@@ -129,6 +129,25 @@ abstract class CartTestCase extends IntegrationTestCase {
 	}
 
 	/**
+	 * Keeps what each delivery filter is given, by the filter's name, and answers each with nothing.
+	 *
+	 * @param array<string, array<string, mixed>> $given Filled as each filter runs.
+	 */
+	protected static function hearDelivery( array &$given ): void {
+		foreach ( array( 'cbuild_arrival_estimate', 'cbuild_delivery_line' ) as $filter ) {
+			add_filter(
+				$filter,
+				static function ( string $said, array $context ) use ( &$given, $filter ): string {
+					$given[ $filter ] = $context;
+					return '';
+				},
+				10,
+				2
+			);
+		}
+	}
+
+	/**
 	 * The picks of a build that fits, with no risers: they are optional.
 	 *
 	 * @return array<string, int>

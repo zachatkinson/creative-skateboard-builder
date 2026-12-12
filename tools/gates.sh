@@ -15,8 +15,12 @@
 #      on a failure that skips them (D-048, D-2465).
 #  11. A string literal with words in it in src/Domain: the domain answers in codes (D-062).
 #  12. An exception of PHP's own made in src/Domain: its refusals are typed, with a reason code (D-062).
+#  13. A statement at the top of a file in src/Domain that runs when the file is requested: a domain file only
+#      declares (D-063).
 #  14. Markup built in the builder's front scripts: every piece is a server template (CLAUDE.md: Markup).
 #  15. A string literal with words in it in the builder's front scripts: every word the shopper reads is the server's.
+#  16. The builder block's version in block.json not the plugin's (the auditor's M10 review).
+#  17. A PHP file under src/ outside the domain without WordPress's direct-access guard.
 #  18. An mbstring case change with no function_exists() fallback on its line (#72).
 #  19. .gitattributes' export-ignore lines and .distignore listing different paths, or a tracked dotfile on neither.
 #  20. A merge's conflict marker left in a file.
@@ -29,18 +33,30 @@
 #      no longer than it lists (D-895, D-1062).
 #  28. The user agent or the platform read in the plugin's TypeScript: a device is asked by feature alone (D-903).
 #  29. An HTML <model> element in a template or in src/: one inline renderer, the 3D view's (D-901).
+#  30. A commit since origin/main not headed i18n: that carries the POT, a .mo, a .l10n.php or languages/*.json
+#      (D-922, D-1080).
 #  31. In SECURITY.md, a file:line, or a file, class method or function cited that is not there (S14-3, D-1252); in
 #      CLAUDE.md, the readmes and docs/ but the history, a path, method or constant of the plugin's that is not (D-1502).
 #  32. A test's quarantine citing an issue that is not open (S9-6, D-1253).
 #  33. A cast through unknown in the plugin's TypeScript (S5-3).
 #  34. An !important in the plugin's stylesheets without its reason in a comment beside it (D-1501).
+#  35. Any entry in tools/size-allowed.txt or phpstan-dead-code-baseline.neon (D-1571).
+#  36. An em dash, or an exclamation mark ending a word, in a tracked Markdown file (D-1572).
+#  37. The shop's name in what the plugin ships (D-1572).
+#  38. An address in the tests or tools outside example.com, .org or .net (D-1572).
+#  39. A type or a typed constant PHP 7.4 cannot parse in a file the main file or uninstall.php loads (D-2002).
 #  40. SECURITY.md without a walk line of the plugin's version under each of A01 to A10 (the 1.8.0 audit's SEC-1, D-2014).
 #  41. The shopper's scripts or styles reaching outside the builder's root, but in a file tools/outside-root-allowed.txt
 #      lists with its decision (the 1.8.0 audit's JS-3, D-2017).
 #  42. A workflow's upload of an artifact named unit-* without overwrite: true (#254, D-2078).
 #  43. A release in CHANGELOG.md from 1.0.0 on, or the plugin's version, without its A11Y.md section and results row or
 #      its BENCHMARK.md section (the 1.9.0 audit's UX-1 and DOCS-5, D-2446).
-# Gate 1 also covers the database's clock in a statement (1c); SQL built from strings is PHPCS's (D-1561). Every gate has snippets it
+#  44. docs/DECISIONS.md out of step: a number given two headings, a heading without exactly one index line or an index
+#      line without its heading, or headings or an area's index lines out of number order (#314, D-2786).
+#  45. In tests/e2e, a test's own option named under the plugin's prefix, but a name tools/e2e-options-allowed.txt
+#      lists with its decision (ALL-M-8, D-2864).
+# Gate 1 also covers the database's clock in a statement (1c), and gate 8 each shipped translation (8b); SQL built from
+# strings is PHPCS's (D-1561). Numbers 25 and 26 are not used. Every gate has snippets it
 # must reject in tests/Fixtures/gates/, run by tools/gates-selftest.sh.
 # Run: composer gates
 set -euo pipefail
@@ -55,9 +71,17 @@ php_files=(src "$main" uninstall.php)
 gate_files=(src templates "$main" uninstall.php)
 comment='^[^:]+:[0-9]+:\s*(<\?php\s+)?(\*|//|#)'
 # CBUILD_GATES_ONLY=<gate> runs that gate alone, named as the self-test's snippets name it (1, 1c, 8b, 24): the self-test
-# proves each gate can fail, and needs no other gate beside it (D-1551). Unset, every gate runs.
+# proves each gate can fail, and needs no other gate beside it (D-1551). Several gates are given with spaces between
+# them, and `docs` stands for the gates that read a document: the Docs workflow and the pre-commit hook run those on a
+# change of documents alone, which CI's paths-ignore and a docs-only commit otherwise leave unchecked (CI-2, D-2864).
+# Unset, every gate runs.
 gates_only="${CBUILD_GATES_ONLY:-}"
-gate() { [ -z "$gates_only" ] || [ "$gates_only" = "$1" ]; }
+if [ "$gates_only" = docs ]; then gates_only='21 31 36 40 43 44'; fi
+gate() {
+	[ -n "$gates_only" ] || return 0
+	case " $gates_only " in *" $1 "*) return 0 ;; esac
+	return 1
+}
 
 # 1. The database outside src/Repository/ and src/Install/: $wpdb by either name (Support\Tables reads its prefix and
 # nothing else), and wpdb's reading methods on any variable, so an alias does not slip by. The class itself, named as a
@@ -363,10 +387,12 @@ fi
 # access; docs/AUDIT.md §2): a repository's SQL is on the plugin's own tables. A file that must read core's in one
 # statement is named in tools/core-tables-allowed.txt with the decision that says why, and each entry there must cite
 # one. M15's audit found a count on posts and postmeta that matched serialized meta (D-800). A table written after
-# $wpdb->prefix or base_prefix is matched too (D-1561).
+# $wpdb->prefix or base_prefix is matched too (D-1561). The comments' tables count by either spelling (ALL-G-6, D-2864), and
+# so does the options table: the migration lock's statements are on the allowed list by D-021, and docs/AUDIT.md names
+# them, which tests/Unit/AuditCoreTablesTest.php holds together (D-2880).
 if gate 22; then
 	allowed="$tools/core-tables-allowed.txt"
-	core='\$wpdb->(posts|postmeta|users|usermeta)([^a-z_]|$)|prefix\}?['"'"'".[:space:]]*(posts|postmeta|users|usermeta|comments|commentmeta|options)([^a-z_]|$)|(wc_orders|wc_orders_meta|wc_order_addresses|wc_order_operational_data|woocommerce_order_items|woocommerce_order_itemmeta)([^a-z_]|$)'
+	core='\$wpdb->(posts|postmeta|users|usermeta|comments|commentmeta|options)([^a-z_]|$)|prefix\}?['"'"'".[:space:]]*(posts|postmeta|users|usermeta|comments|commentmeta|options)([^a-z_]|$)|(wc_orders|wc_orders_meta|wc_order_addresses|wc_order_operational_data|woocommerce_order_items|woocommerce_order_itemmeta)([^a-z_]|$)'
 	hits=""
 	if [ -d src/Repository ] || [ -d src/Install ]; then
 		hits="$(grep -rnE "$core" src/Repository src/Install --include='*.php' 2> /dev/null | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
@@ -811,6 +837,58 @@ if gate 43; then
 	done < <(sort -u <<<"$releases")
 	if [ -n "$hits" ]; then
 		echo "Gate 43: a release without its accessibility section and results row, or its benchmarks; write them with the release:"; printf '%s' "$hits"; status=1
+	fi
+fi
+
+# 44. docs/DECISIONS.md in step (#314, D-2786). On 9 December a lane's branch held two `### D-2720` headings, its own
+# and the lead's, which it had run into past its block of numbers, and every gate passed. Each heading's number is used
+# once; each heading has exactly one index line and each index line its heading; the headings are in number order, and
+# so are the index lines within each area (tools/gate-decisions.php). A tree without the file has nothing to hold.
+# The check exits 1 with its faults; any other failure, or a failure that names no fault, is a check that did not run,
+# and is never read as a file in step (CI-6, D-2864).
+if gate 44 && [ -f docs/DECISIONS.md ]; then
+	code=0
+	hits="$(php "$tools/gate-decisions.php" docs/DECISIONS.md)" || code=$?
+	if [ "$code" -gt 1 ] || { [ "$code" -eq 1 ] && [ -z "$hits" ]; }; then
+		echo "Gate 44: docs/DECISIONS.md could not be checked: php tools/gate-decisions.php exited ${code}."; status=1
+	elif [ -n "$hits" ]; then
+		echo "Gate 44: docs/DECISIONS.md is out of step; a number is never given twice, each decision is listed once in the index, and both are in number order:"; echo "$hits"; status=1
+	fi
+fi
+
+# 45. A test's own option under the plugin's prefix (ALL-M-8, D-2864). tools/zip-lifecycle.sh counts every `cbuild_`
+# option as the plugin's, to be gone on uninstall, and the uninstaller deletes a fixed list, so a note a browser test
+# keeps in `cbuild_e2e_…` fails the lifecycle on any lane site the tests have used. In tests/e2e, an option named
+# `cbuild_…` in get_option(), update_option(), add_option() or delete_option(), after WP-CLI's `option` verbs, or in a
+# PHP constant, is one of the plugin's own (a literal in src/) or is listed in tools/e2e-options-allowed.txt with its
+# decision. The list holds the names the tests had when the gate came on, and only shrinks: a name no test uses any
+# more is taken off.
+if gate 45; then
+	allowed="$tools/e2e-options-allowed.txt"
+	hits=""
+	if [ -d tests/e2e ]; then
+		hits="$(grep -rnoE "(get|update|add|delete)_option\( *['\"\`]cbuild_[A-Za-z0-9_]*|option (get|update|add|delete|patch [a-z]+) (--[a-z=-]+ )*['\"]?cbuild_[A-Za-z0-9_]*|const [A-Z0-9_]+ *= *'cbuild_[A-Za-z0-9_]*" tests/e2e --include='*.ts' --include='*.mjs' --include='*.php' 2> /dev/null || true)"
+	fi
+	unlisted=""
+	used=""
+	while IFS= read -r hit; do
+		[ -n "$hit" ] || continue
+		name="cbuild_${hit##*cbuild_}"
+		used+="$name"$'\n'
+		if [ -d src ] && grep -rqF -- "'${name}'" src; then continue; fi
+		if ! grep -qE "^${name} D-[0-9]+ " "$allowed"; then unlisted+="$hit"$'\n'; fi
+	done <<<"$hits"
+	if [ -n "$unlisted" ]; then
+		echo "Gate 45: a test's own option under the plugin's prefix, which the zip lifecycle counts as the plugin's; name it outside cbuild_ (as e2e_…_for_cbuild):"; printf '%s' "$unlisted"; status=1
+	fi
+	if [ -z "${CBUILD_GATES_ROOT:-}" ]; then
+		stale=""
+		while IFS= read -r entry; do
+			if ! grep -qxF -- "${entry%% *}" <<<"$used"; then stale+="$entry"$'\n'; fi
+		done < <(grep -vE '^(#|$)' "$allowed")
+		if [ -n "$stale" ]; then
+			echo "Gate 45: tools/e2e-options-allowed.txt lists a name no test uses any more; take it off:"; printf '%s' "$stale"; status=1
+		fi
 	fi
 fi
 

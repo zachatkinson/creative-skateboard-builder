@@ -8,7 +8,7 @@
 # - tools/upgrade/upload.mjs keeps the page's picture and HTML when the upload screen fails (F8), on a wait of its own
 #   for the picture, and says why it was not kept when that wait runs out (#275);
 # - tools/build-zip.sh prints the build's own errors when it fails (F9), builds nothing under CBUILD_BUILT=1 and makes
-#   the zip once per tree (S6);
+#   the zip once per tree (S6), from the files git tracks or does not ignore, and build/ (ALL-J-3, D-2866);
 # - tools/visual.sh builds when run on its own, and tools/verify.sh says it has built (B8);
 # - the update's measure of a queue run is made to happen, with no other runner (#232);
 # - the update's measure opens the old release's admin screens as its admin, and records what they load as admin
@@ -23,6 +23,9 @@ set -euo pipefail
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
 unset CBUILD_PORT CBUILD_TESTS_PORT CBUILD_LANES_HELD CBUILD_BUILT
 cd "$(dirname "$0")/.."
+# Docker answering with no containers: lane.sh's check of its ports (D-2600) would otherwise read the real lanes'
+# sites, which this test has nothing to do with.
+export CBUILD_DOCKER=true
 root="$PWD"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -57,6 +60,49 @@ oc_run 8901 up
 oc_run 8903 down
 check "object-cache.sh starts lane 2's server under its own name, on its network, as cbuild-redis (B4)" "grep -q -- '^run -d --name cbuild-redis-8901 --network net-8901 --network-alias cbuild-redis ' '$work/oc.log'"
 check "and lane 3's down removes lane 3's server alone (B4)" "grep -qx 'rm -f cbuild-redis-8903' '$work/oc.log' && ! grep -q 'rm -f cbuild-redis-8901\$' <(sed -n '2,\$p' '$work/oc.log') && ! grep -qx 'rm -f cbuild-redis' '$work/oc.log'"
+
+# ALL-J-4 (D-2867): the integration site is found in one place, tools/wp-env-site.sh, which names its project and its
+# cli container too; what a start adds to that container reaches lane 2's, by that lookup.
+sc="$work/sc"
+mkdir -p "$sc/tools" "$sc/bin"
+cp tools/imagick-coders.sh tools/pcov.sh tools/wp-env-site.sh tools/ports.sh "$sc/tools/"
+cat > "$sc/bin/docker" << 'STUB'
+#!/usr/bin/env bash
+echo "$*" >> "$SC_LOG"
+case "$1 $2" in
+	'ps -q')
+		case "$*" in
+			*"project=proj-${CBUILD_TESTS_PORT} "*service=cli*) echo "cli-${CBUILD_TESTS_PORT}" ;;
+			*service=wordpress*"publish=${CBUILD_TESTS_PORT}"*) echo site ;;
+		esac
+		;;
+	'inspect site')
+		case "$*" in
+			*Mounts*) pwd ;;
+			*compose.project*) echo "proj-${CBUILD_TESTS_PORT}" ;;
+			*) echo "net-${CBUILD_TESTS_PORT}" ;;
+		esac
+		;;
+	'exec site') echo wordpress ;;
+esac
+STUB
+chmod +x "$sc/bin/docker"
+sc_run() { ( cd "$sc" && PATH="$sc/bin:$PATH" SC_LOG="$work/sc.log" CBUILD_TESTS_PORT=8901 bash "tools/$1" ) > /dev/null 2>&1; }
+check "imagick-coders.sh adds the coders to lane 2's cli container (ALL-J-4)" "sc_run imagick-coders.sh && grep -qx 'exec -u root cli-8901 apk add --no-cache --quiet imagemagick imagemagick-webp imagemagick-jpeg' '$work/sc.log'"
+check "pcov.sh loads pcov in lane 2's cli container (ALL-J-4)" "sc_run pcov.sh && grep -q '^exec cli-8901 php -d extension=pcov.so ' '$work/sc.log'"
+check "the integration site is looked for in wp-env-site.sh alone (ALL-J-4)" "[ \"\$(grep -l 'com.docker.compose.service=wordpress --filter \"publish=\$CBUILD_TESTS_PORT\"' tools/*.sh | tr '\n' ' ')\" = 'tools/wp-env-site.sh ' ]"
+
+# ALL-N-12 (D-2867): the Lighthouse summary's gates are lighthouserc.cjs's own, read from it, not a second copy: with
+# the config's LCP gate moved to 3,000 ms, a median of 2,800 ms is not over, and the last line says 3,000.
+lh="$work/lh"
+mkdir -p "$lh/tmp/lhci/builder"
+sed 's/maxNumericValue: 2500,/maxNumericValue: 3000,/' lighthouserc.cjs > "$lh/lighthouserc.cjs"
+echo '{"audits":{"largest-contentful-paint":{"numericValue":2800},"total-blocking-time":{"numericValue":250},"cumulative-layout-shift":{"numericValue":0.02}}}' > "$lh/tmp/lhci/builder/1.report.json"
+php tools/lhci-summary.php "$lh/tmp/lhci" "$lh/lighthouserc.cjs" > "$work/lh.out" 2>&1 || true
+check "the Lighthouse summary marks a median against the config's own gate (ALL-N-12)" "grep -qF '| builder | 1 | 2,800 ms | 250 ms (over) | 0.020 |' '$work/lh.out' && grep -qF 'Gates: LCP 3,000 ms, TBT 200 ms, CLS 0.1' '$work/lh.out'"
+echo 'module.exports = {};' > "$lh/lighthouserc.cjs"
+check "and fails where the config names no gate for a metric (ALL-N-12)" "! php tools/lhci-summary.php '$lh/tmp/lhci' '$lh/lighthouserc.cjs' > '$work/lh.out' 2>&1 && grep -q 'lighthouserc.cjs names no maxNumericValue for largest-contentful-paint' '$work/lh.out'"
+check "with the real config it says today's gates" "php tools/lhci-summary.php '$lh/tmp/lhci' > '$work/lh.out' && grep -qF 'Gates: LCP 2,500 ms, TBT 200 ms, CLS 0.1, each on the median of the runs.' '$work/lh.out'"
 
 # F7: forty requests record at once, each with a class of its own, through loaded.php with WordPress's few calls stood in.
 lp="$work/lp"
@@ -116,19 +162,38 @@ if ! node -e "const fs=require('fs');process.exit(fs.existsSync(require('playwri
 		echo "skipped: upload.mjs keeps the failed page's picture and HTML (F8): no Playwright Chromium here; the update's job runs it"
 	fi
 else
+# The site takes a port the system gives it and writes it down, as the busy page's below does (#285, D-2606): on a fixed
+# 9989 a second checkout's run met the first's server, which then stopped under it, and upload.mjs reached nothing. The
+# run starts only once the site answers, and a site that never does fails the case saying so, not upload.mjs's way.
 up="$work/up"
 mkdir -p "$up/site"
-python3 -m http.server 9989 --bind 127.0.0.1 --directory "$up/site" > /dev/null 2>&1 &
+cat > "$up/server.py" << 'PY'
+import functools, http.server, sys
+Quiet = type('Quiet', (http.server.SimpleHTTPRequestHandler,), {'log_message': lambda self, *args: None})
+server = http.server.HTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=sys.argv[2]))
+open(sys.argv[1] + '.part', 'w').write(str(server.server_address[1]))
+__import__('os').rename(sys.argv[1] + '.part', sys.argv[1])
+server.serve_forever()
+PY
+python3 "$up/server.py" "$up/port" "$up/site" > /dev/null 2>&1 &
 server=$!
-for _ in $(seq 1 50); do curl -sf http://127.0.0.1:9989/ > /dev/null && break; sleep 0.1; done
+site=''
+for _ in $(seq 1 300); do
+	if [ -s "$up/port" ] && curl -s -o /dev/null "http://127.0.0.1:$(cat "$up/port")/"; then
+		site="http://127.0.0.1:$(cat "$up/port")"
+		break
+	fi
+	sleep 0.1
+done
+[ -n "$site" ] || echo "FAILED: the stand-in site for upload.mjs never answered (F8)"
 set +e
-( cd "$up" && CBUILD_UPLOAD_TIMEOUT=2000 node "$root/tools/upgrade/upload.mjs" "$up/none.zip" http://127.0.0.1:9989 ) > "$up/out" 2>&1
+( cd "$up" && CBUILD_UPLOAD_TIMEOUT=2000 node "$root/tools/upgrade/upload.mjs" "$up/none.zip" "${site:-http://127.0.0.1:1}" ) > "$up/out" 2>&1
 # shellcheck disable=SC2034 # read by check's eval.
 code=$?
 set -e
 kill "$server" 2> /dev/null || true
 wait "$server" 2> /dev/null || true
-check "upload.mjs keeps the failed page's picture and HTML, and still fails (F8)" "[ \"\$code\" != 0 ] && [ -s '$up/tmp/upgrade/upload-failure.png' ] && grep -q 'File not found' '$up/tmp/upgrade/upload-failure.html' && grep -q 'upload-failure.png' '$up/out'"
+check "upload.mjs keeps the failed page's picture and HTML, and still fails (F8)" "[ -n '$site' ] && [ \"\$code\" != 0 ] && [ -s '$up/tmp/upgrade/upload-failure.png' ] && grep -q 'File not found' '$up/tmp/upgrade/upload-failure.html' && grep -q 'upload-failure.png' '$up/out'"
 
 # #275: a page whose main thread is busy past the step's wait. The step fails at its 2 s, and the picture is taken once
 # the page answers, on a wait of its own, not the step's; given too short a wait of its own, the run says the picture
@@ -153,7 +218,7 @@ server.serve_forever()
 PY
 python3 "$stall/server.py" "$stall/port" > /dev/null 2>&1 &
 busy=$!
-for _ in $(seq 1 50); do [ -s "$stall/port" ] && break; sleep 0.1; done
+for _ in $(seq 1 300); do [ -s "$stall/port" ] && break; sleep 0.1; done
 mkdir -p "$stall/kept" "$stall/short"
 set +e
 ( cd "$stall/kept" && CBUILD_UPLOAD_TIMEOUT=2000 node "$root/tools/upgrade/upload.mjs" "$stall/none.zip" "http://127.0.0.1:$(cat "$stall/port")" ) > "$stall/kept/out" 2>&1
@@ -180,7 +245,7 @@ printf '{ "version": "1.0.0" }\n' > "$bz/package.json"
 printf '{}\n' > "$bz/composer.json"
 printf '{}\n' > "$bz/composer.lock"
 printf 'tmp\nbin\n' > "$bz/.distignore"
-printf 'tmp/\nbin/\nbuild/\n' > "$bz/.gitignore"
+printf 'tmp/\nbin/\nbuild/\n/coverage/\n*.log\n' > "$bz/.gitignore"
 echo 'built' > "$bz/build/index.js"
 # No empty folder: build-zip.sh refuses a stage with one (D-1555).
 printf '<?php\n' > "$bz/src/Plugin.php"
@@ -208,6 +273,41 @@ check "and a changed build makes it again (S6)" "CBUILD_BUILT=1 bz_run && grep -
 : > "$work/bz.log"
 echo 'more' >> "$bz/readme.txt"
 check "as does a changed file (S6)" "CBUILD_BUILT=1 bz_run && grep -q '^composer install' '$work/bz.log'"
+
+# ALL-J-3 (D-2866): what git ignores never ships, whatever .distignore lists: a run's log and a coverage report left in
+# the tree. build/ is ignored too and ships, built; a new file git does not ignore ships as well.
+echo 'a run left this' > "$bz/infection.log"
+mkdir -p "$bz/coverage" && echo '<html>' > "$bz/coverage/index.html"
+echo '<?php' > "$bz/src/New.php"
+rm -f "$bz/tmp/"*.zip*
+check "a file git ignores, a log or a coverage report, is not in the zip (ALL-J-3)" "CBUILD_BUILT=1 bz_run && unzip -Z1 '$bz/tmp/creative-skateboard-builder-1.0.0.zip' > '$work/bz.list' && ! grep -q -e 'infection.log' -e '/coverage/' '$work/bz.list'"
+check "build/ and a new file git does not ignore still are" "grep -qx 'creative-skateboard-builder/build/index.js' '$work/bz.list' && grep -qx 'creative-skateboard-builder/src/New.php' '$work/bz.list'"
+rm -rf "$bz/infection.log" "$bz/coverage" "$bz/src/New.php"
+
+# ALL-J-2 (D-2867): the domain run's shard count has a name of its own, CBUILD_COVERAGE_DOMAIN_SHARDS, and is a number.
+# CBUILD_COVERAGE_SHARDS is coverage-all.sh's folder of CI's shard reports, which coverage.sh read as its count.
+set +e
+CBUILD_COVERAGE_DOMAIN_SHARDS=tmp/shards bash tools/coverage.sh > "$work/cov.out" 2>&1
+# shellcheck disable=SC2034 # read by check's eval.
+code=$?
+set -e
+check "coverage.sh refuses a shard count that is no number, before it runs anything (ALL-J-2)" "[ \"\$code\" = 2 ] && grep -q 'CBUILD_COVERAGE_DOMAIN_SHARDS is a number of shards from 1 up, not tmp/shards' '$work/cov.out'"
+check "and reads no CBUILD_COVERAGE_SHARDS, the merged run's folder (ALL-J-2)" "! grep -qF '{CBUILD_COVERAGE_SHARDS' tools/coverage.sh && grep -qF '{CBUILD_COVERAGE_SHARDS' tools/coverage-all.sh"
+
+# ALL-N-5 (D-2867): the manifest's changelog is the shop owner's, and a decision number of any length is refused in
+# it, not one of three digits alone, as every decision since D-1000 is longer.
+rm_="$work/rm"
+mkdir -p "$rm_/tools" "$rm_/tmp"
+cp tools/release-manifest.php "$rm_/tools/"
+printf '<?php\n/**\n * Version: 1.0.0\n */\n' > "$rm_/creative-skateboard-builder.php"
+echo zip > "$rm_/tmp/creative-skateboard-builder-1.0.0.zip"
+manifest() { # <changelog line>
+	printf 'Stable tag: 1.0.0\nRequires at least: 7.0\nRequires PHP: 8.5\nTested up to: 7.2\n\n== Changelog ==\n\n= 1.0.0 =\n* %s\n' "$1" > "$rm_/readme.txt"
+	php "$rm_/tools/release-manifest.php" "$rm_/tmp/creative-skateboard-builder-1.0.0.zip" > "$work/rm.out" 2>&1
+}
+check "the manifest takes a changelog line written for a shop owner" "manifest 'A shopper can add a graphic of their own.' && grep -q '\"version\": \"1.0.0\"' '$work/rm.out'"
+check "and refuses one with a four-digit decision number (ALL-N-5)" "! manifest 'A shopper can add a graphic of their own (D-2700).' && grep -q 'no decision numbers' '$work/rm.out'"
+check "and one with a three-digit one, as before" "! manifest 'The fit engine reads each spec (D-123).'"
 
 # The 1.9.0 audit's ALL-H-5 (D-2320): a release's zip, under CBUILD_RELEASE=1 as release.yml's build job sets it, is
 # refused while CHANGELOG.md has no entry for the version or a fragment is left in changelog.d/; any other build is not.
@@ -260,6 +360,55 @@ upkeep="$(php -r 'define( "ABSPATH", "/" ); require "vendor/autoload.php"; echo 
 check "upgrade.sh's queue groups are QueueGroups::all() ($groups) (ALL-H-1)" "[ \"\$(sed -n 's/^groups=(\\(.*\\))\$/\\1/p' tools/upgrade.sh)\" = '$groups' ]"
 check "and its job runs and failed-job checks read each group, not the plugin's alone (ALL-H-1)" "! grep -q 'action list --group=\"\\?\\(\\\$slug\\|creative-skateboard-builder\\)\"\\? ' tools/upgrade.sh && ! grep -q 'action-scheduler run --group=creative-skateboard-builder ' tools/upgrade.sh"
 check "the seed queues each upkeep job ($upkeep), read from Upkeep::jobs(), in its group (ALL-H-1)" "grep -qF 'SkateboardBuilder\\Port\\Upkeep::jobs()' tools/upgrade/seed.php && grep -qF '\$upkeep::GROUP' tools/upgrade/seed.php"
+
+# ALL-N-6 (D-2866): every script in tools/upgrade/ is run by the update or by a tool, none by hand alone, and the update
+# draws the straddling page before the graph checks replace the copy's files.
+unrun=''
+for script in tools/upgrade/*; do
+	name="$(basename "$script")"
+	grep -qF "upgrade/$name" tools/*.sh tools/upgrade/*.sh tools/*.mjs tests/Support/*.php tests/Unit/Tools/*.php package.json composer.json .github/workflows/*.yml 2> /dev/null || unrun="$unrun $name"
+done
+check "nothing in tools/upgrade/ is left for a hand to run:${unrun:- none} (ALL-N-6)" '[ -z "$unrun" ]'
+check "upgrade.sh draws the straddling page on a kit with a deck step, before the graph checks (ALL-N-6)" "awk '/upgrade\\/seed.php\" deck/ { d = NR } /upgrade\\/straddle.php/ && d { s = NR } /upgrade\\/graph.php\" check/ && s { ok = 1 } END { exit !ok }' tools/upgrade.sh && grep -qF \"'deck' === ( \\\$cbuild_args[0]\" tools/upgrade/seed.php"
+
+# ALL-N-8 (D-2866): the zip lifecycle keeps the plugin's data before its first step uninstalls it, and puts it back as
+# it ends, as the update does (D-1022): the browser tests' shop set again, what was kept put back, and the two compared.
+# A stand-in npx answers WP-CLI: five kits read before, nothing where the lifecycle reads the site's state, so the run
+# stops at its first step and what it does on the way out is all there is to read.
+zl="$work/zl"
+mkdir -p "$zl/tools/upgrade" "$zl/bin" "$zl/src/Install/Migrations" "$zl/tmp"
+cp tools/zip-lifecycle.sh tools/docker-retry.sh "$zl/tools/"
+cp tools/upgrade/wp.sh "$zl/tools/upgrade/"
+[ ! -f tools/site-kept.sh ] || cp tools/site-kept.sh "$zl/tools/"
+printf "<?php\nconst VERSION = '12';\n" > "$zl/src/Install/Migrations/MigrationRegistry.php"
+cat > "$zl/tools/build-zip.sh" << 'STUB'
+#!/usr/bin/env bash
+mkdir -p tmp/stage/creative-skateboard-builder && echo '<?php' > tmp/stage/creative-skateboard-builder/creative-skateboard-builder.php
+( cd tmp/stage && zip -qr ../creative-skateboard-builder-1.0.0.zip creative-skateboard-builder )
+echo tmp/creative-skateboard-builder-1.0.0.zip
+STUB
+printf '#!/usr/bin/env bash\necho "e2e-site" >> "$ZL_LOG"\n' > "$zl/tools/e2e-site.sh"
+cat > "$zl/bin/npx" << 'STUB'
+#!/usr/bin/env bash
+echo "$*" >> "$ZL_LOG"
+case "$*" in
+	*'keep.php save '*) echo "${ZL_KITS:-5}" ;;
+	*'keep.php check '*) echo "${ZL_LEFT:-0 5}" ;;
+esac
+STUB
+chmod +x "$zl/bin/npx"
+zl_run() { ( cd "$zl" && PATH="$zl/bin:$PATH" ZL_LOG="$work/zl.log" bash tools/zip-lifecycle.sh ) > "$work/zl.out" 2>&1; }
+: > "$work/zl.log"
+zl_run || true
+check "the zip lifecycle keeps the plugin's data before it uninstalls it (ALL-N-8)" "awk '/keep.php save / { k = NR } /plugin uninstall creative-skateboard-builder / && k { ok = 1 } END { exit !ok }' '$work/zl.log'"
+check "and as it ends sets the browser tests' shop again, puts back what it kept and checks it (ALL-N-8)" "awk '/plugin activate creative-skateboard-builder/ { a = NR } /^e2e-site\$/ && a { e = NR } /keep.php put / && e { p = NR } /keep.php check / && p { ok = 1 } END { exit !ok }' '$work/zl.log'"
+: > "$work/zl.log"
+ZL_LEFT='2 5' zl_run || true
+check "it says so when what it kept is not all back (ALL-N-8)" "grep -q 'zip lifecycle: the site was not left as the run found it: 2 of the plugin.s data missing' '$work/zl.out'"
+: > "$work/zl.log"
+ZL_KITS=0 zl_run || true
+check "a site with no kit that reads, as CI's, has no shop to set again" "grep -q 'keep.php save ' '$work/zl.log' && ! grep -q -e '^e2e-site\$' -e 'keep.php put ' '$work/zl.log'"
+check "upgrade.sh puts the site back through the same lines (ALL-N-8)" "grep -q '^source tools/site-kept.sh' tools/upgrade.sh && grep -q 'put_back ' tools/upgrade.sh && ! grep -q 'keep.php' tools/upgrade.sh tools/zip-lifecycle.sh"
 
 # The 1.9.0 audit's ALL-H-4 (D-2321): the SBOM tools are fetched at run time, after the zip is built and before it is
 # hashed and published; release-dry-run.sh stops if the zip changed while they ran.

@@ -146,6 +146,22 @@ const hold = ( page: Page, on: boolean | null ): Promise< number > =>
 		return made.calls;
 	}, on );
 
+/**
+ * Wait until the page has made this many models, however long the device takes (#276, D-2612): the button shows once
+ * the model is made, and three's exporter on a loaded machine took longer than an expect's 5 s. A make that never
+ * comes still fails, at the test's own limit.
+ *
+ * @param page  The page, with quickLooks()' count.
+ * @param count The models made.
+ */
+const madeModels = ( page: Page, count: number ) =>
+	page.waitForFunction(
+		( least ) =>
+			( ( window as Window & { cbuildAr?: { made: number } } ).cbuildAr
+				?.made ?? 0 ) >= least,
+		count
+	);
+
 const seen = ( page: Page ) =>
 	page.evaluate(
 		() =>
@@ -432,6 +448,7 @@ test.describe( 'See it at real size (milestone 16)', () => {
 			'This browser has no WebGL 2 here; the 3D fallback tests cover it.'
 		);
 		await page.getByRole( 'button', { name: 'View in 3D' } ).click();
+		await madeModels( page, 1 );
 		await expect( button( page ) ).toBeVisible();
 		const anchor = page.locator( '.cbuild-3d__ar-anchor' );
 		await expect( anchor ).toHaveAttribute(
@@ -752,6 +769,9 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		await page.evaluate( () => document.fonts.ready );
 		const at = await page.evaluate( () => performance.now() );
 		await page.getByRole( 'button', { name: 'View in 3D' } ).click();
+		// The button shows once its model is made, on the page's main thread, which a loaded machine slows past an
+		// expect's 5 s (#310, D-2784, as D-2612 found for the banner's test): wait for the model, then look.
+		await madeModels( page, 1 );
 		await expect( button( page ) ).toBeVisible();
 		await page.waitForTimeout( 500 );
 		const shifts = await page.evaluate(

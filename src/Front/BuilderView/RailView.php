@@ -64,10 +64,9 @@ final class RailView {
 	 * @return array{name: string, title: string, count: string, progress: list<array<string, mixed>>}
 	 */
 	public static function rail( State $state, array $steps, array $counted, array $lines, BuildLink $link, callable $url, callable $label ): array {
-		$review = State::REVIEW === $state->step;
-		$all    = array_merge( $steps, array( State::REVIEW ) );
-		$at     = array_flip( $all )[ $state->step ];
-		$name   = $review ? __( 'Review', 'creative-skateboard-builder' ) : $label( $state->step );
+		$all  = array_merge( $steps, array( State::REVIEW ) );
+		$at   = array_flip( $all )[ $state->step ];
+		$name = StepName::of( $state->step, $label );
 		/* translators: 1: the step's number. 2: how many steps there are. 3: the step's name, such as Trucks. */
 		$title = sprintf( __( 'Step %1$s of %2$s: %3$s', 'creative-skateboard-builder' ), number_format_i18n( $at + 1 ), number_format_i18n( count( $all ) ), $name );
 		// The heading shows the step's question and is read with its count; the title keeps the count and the name (D-269).
@@ -85,7 +84,7 @@ final class RailView {
 		foreach ( $all as $number => $key ) {
 			$done   = $number < $at;
 			$linked = $done || ( $number > $at && $number <= $reach );
-			$named  = State::REVIEW === $key ? __( 'Review', 'creative-skateboard-builder' ) : $label( $key );
+			$named  = StepName::of( $key, $label );
 			// A slot has a line of the total only where its pick counts; the current step's is not said.
 			$picked     = Cast::str( $lines[ $key ]['name'] ?? null );
 			$progress[] = array(

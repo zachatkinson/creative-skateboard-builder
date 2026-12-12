@@ -11,7 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Words;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\DeckSize;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\TypeName;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
 
@@ -128,10 +128,13 @@ final class GraphicWords {
 	}
 
 	/**
-	 * Why a build whose deck holds the shopper's graphic waits out of the cart, said in the editor and at the review
-	 * (spec: Module A, A3; the 1.9.0 audit's UX-7, D-2258).
+	 * Why a build whose deck holds the shopper's graphic waited out of the cart, which 1.9.0 said in the editor and at
+	 * the review (spec: Module A, A3; the 1.9.0 audit's UX-7, D-2258).
 	 *
 	 * @since 1.9.0
+	 * @api Nothing of this release calls it: A3 lifts the cart hold and the line goes with it (D-2505). 1.9.0's
+	 *      `Front\BuilderView\GraphicView` and its editor's template do, and a request that began on 1.9.0 still runs
+	 *      them (D-208). It goes in 1.11.0, with 1.9.0's other removals (D-2201).
 	 */
 	public static function held(): string {
 		return __( 'This shop can\'t take orders for your own graphic yet. Remove the graphic from the deck to add this build to your cart.', 'creative-skateboard-builder' );
@@ -226,15 +229,7 @@ final class GraphicWords {
 	 * @param UploadLimits $limits The shop's limits.
 	 */
 	public static function types( UploadLimits $limits ): string {
-		return ListWords::either(
-			array_map(
-				static fn( GraphicType $type ): string => match ( $type ) {
-					GraphicType::Jpeg => 'JPEG',
-					GraphicType::Png  => 'PNG',
-				},
-				$limits->types
-			)
-		);
+		return ListWords::either( array_map( TypeName::of( ... ), $limits->types ) );
 	}
 
 	/**
@@ -279,12 +274,14 @@ final class GraphicWords {
 	 * The legend's bleed: how far past the cut line, through the length's pattern (audit #14, D-2232).
 	 *
 	 * @since 1.9.0
+	 *
+	 * @param int $reach How far past, in micrometres: the shop's bleed from 1.10.0 (D-2511), 1/8 in where not given.
 	 */
-	public static function bleed(): string {
+	public static function bleed( int $reach = DeckSize::BLEED ): string {
 		return sprintf(
 			/* translators: %s: a length, such as ⅛″. */
 			__( 'Dashed line: the bleed, %s past the cut line. Fill to it so no edge is left blank.', 'creative-skateboard-builder' ),
-			self::inches( DeckSize::BLEED )
+			self::inches( $reach )
 		);
 	}
 

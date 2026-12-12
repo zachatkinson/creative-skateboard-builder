@@ -3,6 +3,7 @@
  * a graphic: the keyboard first, then drag; axe on each of its states; the plain form without the script; the cart
  * held while a graphic is placed; and the page in French and right to left.
  */
+import { expectGuidesShow, guideTones } from './support/guides';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -73,7 +74,6 @@ const deckStep = (): string => {
  */
 async function upload( page: Page, scripted = true, image = IMAGE ) {
 	const editor = page.locator( '#cbuild-graphic' );
-	await editor.locator( 'input[type=file]' ).setInputFiles( image );
 	// With the script, the upload is placed by Fit to deck: the editor is the new graphic's once that is answered.
 	const fitted = scripted
 		? page.waitForResponse(
@@ -84,11 +84,26 @@ async function upload( page: Page, scripted = true, image = IMAGE ) {
 					)
 			)
 		: null;
-	await editor
-		.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
-		.click();
+	await choose( page, image, scripted );
 	await fitted;
 	await expect( editor.locator( '.cbuild-graphic__deck' ) ).toBeVisible();
+}
+
+/**
+ * Choose a file in the editor: with the script it is sent as it is chosen (D-2749); without it, Upload sends the form.
+ *
+ * @param page     The page.
+ * @param image    The file.
+ * @param scripted Whether the page runs the script.
+ */
+async function choose( page: Page, image: string, scripted: boolean ) {
+	const editor = page.locator( '#cbuild-graphic' );
+	await editor.locator( 'input[type=file]' ).setInputFiles( image );
+	if ( ! scripted ) {
+		await editor
+			.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
+			.click();
+	}
 }
 
 /**
@@ -111,7 +126,9 @@ async function axeInView( page: Page, name: string, include: string ) {
  * @param page The page.
  */
 const placed = ( page: Page ) =>
-	page.locator( '.cbuild-graphic__art' ).getAttribute( 'style' );
+	page
+		.locator( '.cbuild-graphic .cbuild-graphic__art' )
+		.getAttribute( 'style' );
 
 // The hour's upload counts start empty in each project's run of the file, so a lane's projects on one site never meet
 // the shop's hourly cap for the suite's pace (D-2260).
@@ -144,7 +161,15 @@ test.describe( 'the graphic editor', () => {
 			'the editor before an upload',
 			'#cbuild-graphic'
 		);
+		// #301: one name at a time, the one shown.
+		const file = page.locator( '#cbuild-graphic-file' );
+		await expect( file ).toHaveAccessibleName(
+			/^(Your image|Votre image)$/
+		);
 		await upload( page );
+		await expect( file ).toHaveAccessibleName(
+			/^(Use another image|Utiliser une autre image)$/
+		);
 		await axeInView(
 			page,
 			'the editor with a graphic placed',
@@ -177,37 +202,36 @@ test.describe( 'the graphic editor', () => {
 		await page.keyboard.press( ']' );
 		expect( ( await kept ).status() ).toBe( 200 );
 		await expect.poll( () => placed( page ) ).not.toBe( first );
-		await expect( page.locator( '.cbuild-graphic__art' ) ).toHaveAttribute(
-			'style',
-			/rotate: ?1deg/
-		);
+		await expect(
+			page.locator( '.cbuild-graphic .cbuild-graphic__art' )
+		).toHaveAttribute( 'style', /rotate: ?1deg/ );
 		// What the server kept is drawn again on the next page.
 		await page.reload();
-		await expect( page.locator( '.cbuild-graphic__art' ) ).toHaveAttribute(
-			'style',
-			/rotate: ?1deg/
-		);
+		await expect(
+			page.locator( '.cbuild-graphic .cbuild-graphic__art' )
+		).toHaveAttribute( 'style', /rotate: ?1deg/ );
 		await page
 			.getByRole( 'button', {
 				name: /^(Fill to edges|Remplir jusqu’aux bords)$/,
 			} )
 			.click();
 		// Fill keeps the turn and covers the bleed: wider than the deck.
-		await expect( page.locator( '.cbuild-graphic__art' ) ).toHaveAttribute(
+		await expect(
+			page.locator( '.cbuild-graphic .cbuild-graphic__art' )
+		).toHaveAttribute(
 			'style',
 			/--cbuild-layer-width: ?[1-9]\d{2,}(\.\d+)?%.*rotate: ?1deg/
 		);
 		// A 40 by 30 image, far under 150 DPI at print size: it can't be ordered.
 		await expect(
-			page.locator( '.cbuild-graphic__resolution' )
+			page.locator( '.cbuild-graphic .cbuild-graphic__resolution' )
 		).toHaveAttribute( 'data-band', 'low' );
 		await page
 			.getByRole( 'button', { name: /^(Reset|Réinitialiser)$/ } )
 			.click();
-		await expect( page.locator( '.cbuild-graphic__art' ) ).toHaveAttribute(
-			'style',
-			/rotate: ?0deg/
-		);
+		await expect(
+			page.locator( '.cbuild-graphic .cbuild-graphic__art' )
+		).toHaveAttribute( 'style', /rotate: ?0deg/ );
 		// Reset was scrolled into view to be clicked, which can leave the top row under the stage that sticks on a
 		// phone. Focus moved there is kept clear of the stage by the page's scroll padding (WCAG 2.4.11, D-2239).
 		const down = page.getByRole( 'button', {
@@ -265,10 +289,9 @@ test.describe( 'the graphic editor', () => {
 			} )
 			.click();
 		expect( ( await kept ).status() ).toBe( 200 );
-		await expect( page.locator( '.cbuild-graphic__art' ) ).toHaveAttribute(
-			'style',
-			/rotate: ?90deg/
-		);
+		await expect(
+			page.locator( '.cbuild-graphic .cbuild-graphic__art' )
+		).toHaveAttribute( 'style', /rotate: ?90deg/ );
 		// What lies past the deck's frame is not drawn: the page never scrolls sideways (WCAG 1.4.10).
 		expect(
 			await page.evaluate(
@@ -474,7 +497,7 @@ test.describe( 'the graphic editor', () => {
 		test.skip( false === javaScriptEnabled, 'Drag needs the script.' );
 		await upload( page );
 		const first = await placed( page );
-		const deck = page.locator( '.cbuild-graphic__deck' );
+		const deck = page.locator( '.cbuild-graphic .cbuild-graphic__deck' );
 		await deck.scrollIntoViewIfNeeded();
 		const box = await deck.boundingBox();
 		expect( box ).not.toBeNull();
@@ -613,14 +636,44 @@ test.describe( 'the graphic editor', () => {
 		);
 		// The page is drawn for the shopper as they are signed in: the graphic the routes kept is theirs.
 		await page.reload();
-		await expect( page.locator( '.cbuild-graphic__deck' ) ).toBeVisible();
-		await expect( page.locator( '.cbuild-graphic__art' ) ).toHaveAttribute(
-			'style',
-			/rotate: ?90deg/
-		);
+		await expect(
+			page.locator( '.cbuild-graphic .cbuild-graphic__deck' )
+		).toBeVisible();
+		const art = page.locator( '.cbuild-graphic .cbuild-graphic__art' );
+		await expect( art ).toHaveAttribute( 'style', /rotate: ?90deg/ );
+		// The release audit's SEC-10 (D-2876): the image's address carries the nonce for reading this graphic, never
+		// the REST nonce, and the image loads for the shopper through their cookie.
+		const src = await art.getAttribute( 'src' );
+		expect( src ).toMatch( /[?&]nonce=[0-9a-f]{10}(&|$)/ );
+		expect( src ).not.toContain( '_wpnonce' );
+		await expect
+			.poll( () =>
+				art.evaluate(
+					( drawn ) => ( drawn as HTMLImageElement ).naturalWidth
+				)
+			)
+			.toBeGreaterThan( 0 );
 	} );
 
-	test( 'refuses Add to cart in words while a graphic is placed', async ( {
+	test( 'says beside the upload whose image may be printed, and that the proof comes at the review', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip(
+			false === javaScriptEnabled,
+			'The no-js test sends the form.'
+		);
+		await expect( page.locator( '.cbuild-graphic__rights' ) ).toContainText(
+			/permission to print|permission de l’imprimer/
+		);
+		await upload( page );
+		await expect( page.locator( '.cbuild-graphic__next' ) ).toBeVisible();
+	} );
+
+	// A3 lifts A2's cart hold (D-2156), and the held line goes with it (D-2258, D-2505): with a graphic placed, the
+	// editor says nothing of a hold, nor does the review. The proof and its two boxes at a whole build's review are
+	// proof.spec.ts's.
+	test( 'says no hold while a graphic is placed, in the editor or at the review', async ( {
 		page,
 		javaScriptEnabled,
 	} ) => {
@@ -629,15 +682,34 @@ test.describe( 'the graphic editor', () => {
 			'The no-js test sends the form.'
 		);
 		await upload( page );
-		await expect( page.locator( '#cbuild-graphic' ) ).toContainText(
-			/can't take orders for your own graphic yet|ne peut pas encore/
+		await expect( page.locator( '#cbuild-graphic' ) ).not.toContainText(
+			/can't take orders for your own graphic|ne peut pas encore/
 		);
-		// The 1.9.0 audit's UX-7 (D-2258): the review says it before Add to cart, too.
+		await expect( page.locator( '.cbuild-graphic__held' ) ).toHaveCount(
+			0
+		);
+		// A whole build on the same deck, so the review shows.
 		const review = new URL( deckStep() );
+		const { parts } = fixture();
+		for ( const [ slot, sku ] of Object.entries( {
+			trucks: 'builder-test-trucks-139',
+			wheels: 'builder-test-wheels-52',
+			bearings: 'builder-test-bearings',
+			hardware: 'builder-test-bolts-1',
+			grip: 'builder-test-grip',
+		} ) ) {
+			review.searchParams.set(
+				`cbuild[${ slot }]`,
+				String( parts[ sku ] )
+			);
+		}
 		review.searchParams.set( 'cbuild[step]', 'review' );
 		await page.goto( review.toString() );
-		await expect( page.locator( '.cbuild-review__held' ) ).toHaveText(
-			/can't take orders for your own graphic yet|ne peut pas encore/
+		await expect( page.locator( '.cbuild-review' ) ).toBeVisible();
+		await expect( page.locator( '.cbuild-proof__confirm' ) ).toBeVisible();
+		await expect( page.locator( '.cbuild-review__held' ) ).toHaveCount( 0 );
+		await expect( page.locator( '.cbuild' ) ).not.toContainText(
+			/can't take orders for your own graphic|ne peut pas encore/
 		);
 	} );
 
@@ -710,9 +782,7 @@ test.describe( 'the graphic editor', () => {
 			.evaluate( look );
 		const editor = page.locator( '#cbuild-graphic' );
 		expect(
-			await editor
-				.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
-				.evaluate( look )
+			await editor.locator( '.cbuild-graphic__send' ).evaluate( look )
 		).toEqual( chip );
 		const file = editor.locator( 'input[type=file]' );
 		expect(
@@ -752,7 +822,9 @@ test.describe( 'the graphic editor', () => {
 			await page.setViewportSize( { width, height: 800 } );
 			await page.goto( deckStep() );
 			if (
-				! ( await page.locator( '.cbuild-graphic__deck' ).isVisible() )
+				! ( await page
+					.locator( '.cbuild-graphic .cbuild-graphic__deck' )
+					.isVisible() )
 			) {
 				await upload( page, javaScriptEnabled );
 			}
@@ -776,6 +848,80 @@ test.describe( 'the graphic editor', () => {
 					.map( ( shown ) => shown.className );
 			} );
 			expect( past, `at ${ width } px` ).toEqual( [] );
+		}
+	} );
+
+	// #287: at 390 px, on a deck with no layer image, whose photo takes the board's place, View in 3D's lower edge sat
+	// about 7 px over the photo once the panel was scrolled down to the editor under the stage stuck at the top. The
+	// button's box and the picture's place, the photo's at its widest or the drawn board's, must not meet, on either
+	// deck, before the scroll or after it.
+	test( "keeps View in 3D clear of the deck's photo and of the drawn board on a phone, scrolled or not (#287)", async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip(
+			( page.viewportSize()?.width ?? 1280 ) >= 640,
+			"A phone's stacked stage."
+		);
+		test.skip(
+			false === javaScriptEnabled,
+			'View in 3D shows once the store runs.'
+		);
+		const boxes = () =>
+			page.evaluate( () =>
+				[
+					'.cbuild-3d__open',
+					'.cbuild__stage :is(.cbuild-picture--hero .cbuild-picture__item:first-child, .cbuild-picture:not(.cbuild-picture--hero) .cbuild-board)',
+				].map( ( selector ) => {
+					const r = document
+						.querySelector( selector )!
+						.getBoundingClientRect();
+					return [ r.left, r.top, r.right, r.bottom ];
+				} )
+			);
+		const meet = ( [ a, b ]: number[][] ) =>
+			a![ 0 ]! < b![ 2 ]! - 0.5 &&
+			b![ 0 ]! < a![ 2 ]! - 0.5 &&
+			a![ 1 ]! < b![ 3 ]! - 0.5 &&
+			b![ 1 ]! < a![ 3 ]! - 0.5;
+		const { graphic, parts } = fixture();
+		// The 8.25 in deck has no layer image, so its photo is the picture; the 8.0 in deck is drawn.
+		for ( const deck of [
+			'builder-test-deck-8-25',
+			'builder-test-deck-8-0',
+		] ) {
+			const url = new URL( graphic.page );
+			url.searchParams.set( 'cbuild[deck]', String( parts[ deck ] ) );
+			url.searchParams.set( 'cbuild[step]', 'deck' );
+			for ( const width of [ 320, 390 ] ) {
+				await page.setViewportSize( { width, height: 844 } );
+				await page.goto( url.toString() );
+				await expect(
+					page.locator( '.cbuild[data-ready]' )
+				).toBeVisible();
+				await expect(
+					page.locator( '.cbuild-3d__open' )
+				).toBeVisible();
+				const before = await boxes();
+				expect(
+					meet( before ),
+					`${ deck } at ${ width } px, unscrolled: ${ JSON.stringify( before ) }`
+				).toBe( false );
+				await page.locator( '.cbuild-bar' ).scrollIntoViewIfNeeded();
+				await page.evaluate(
+					() =>
+						new Promise( ( done ) =>
+							requestAnimationFrame( () =>
+								requestAnimationFrame( done )
+							)
+						)
+				);
+				const after = await boxes();
+				expect(
+					meet( after ),
+					`${ deck } at ${ width } px, scrolled down: ${ JSON.stringify( after ) }`
+				).toBe( false );
+			}
 		}
 	} );
 
@@ -811,12 +957,7 @@ test.describe( 'the graphic editor', () => {
 				`the editor's low resolution on ${ theme }, dark`,
 				'#cbuild-graphic'
 			);
-			await editor
-				.locator( 'input[type=file]' )
-				.setInputFiles( DOCUMENT );
-			await editor
-				.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
-				.click();
+			await choose( page, DOCUMENT, true );
 			await expect(
 				editor.locator( '.cbuild-graphic__refused' )
 			).toBeVisible();
@@ -847,59 +988,8 @@ test.describe( 'the graphic editor', () => {
 			.click();
 		const guides = await page
 			.locator( '.cbuild-graphic__guide' )
-			.evaluateAll( ( found ) => {
-				const luminance = ( colour: string ) => {
-					const scale = colour.startsWith( 'color(' ) ? 1 : 255;
-					const [ r, g, b ] = ( colour.match( /[\d.]+/g ) ?? [] )
-						.slice( 0, 3 )
-						.map( ( part ) => {
-							const c = Number( part ) / scale;
-							return c <= 0.04045
-								? c / 12.92
-								: ( ( c + 0.055 ) / 1.055 ) ** 2.4;
-						} );
-					return (
-						0.2126 * ( r ?? 0 ) +
-						0.7152 * ( g ?? 0 ) +
-						0.0722 * ( b ?? 0 )
-					);
-				};
-				const ratio = ( a: number, b: number ) =>
-					( Math.max( a, b ) + 0.05 ) / ( Math.min( a, b ) + 0.05 );
-				return found.map( ( guide ) => {
-					const own = getComputedStyle( guide );
-					const tones = [ own.borderTopColor, own.outlineColor ].map(
-						luminance
-					);
-					return {
-						guide: guide.className,
-						// On the black art, and on white, the better of the two tones.
-						black: Math.max(
-							...tones.map( ( t ) => ratio( t, 0 ) )
-						),
-						white: Math.max(
-							...tones.map( ( t ) => ratio( t, 1 ) )
-						),
-						same: own.outlineStyle === own.borderTopStyle,
-						wide: parseFloat( own.outlineWidth ) >= 2,
-					};
-				} );
-			} );
-		expect( guides.length ).toBeGreaterThanOrEqual( 3 );
-		for ( const one of guides ) {
-			expect(
-				one.black,
-				`${ one.guide } on black`
-			).toBeGreaterThanOrEqual( 3 );
-			expect(
-				one.white,
-				`${ one.guide } on white`
-			).toBeGreaterThanOrEqual( 3 );
-			expect( one.same, `${ one.guide }: one line style` ).toBe( true );
-			expect( one.wide, `${ one.guide }: its light line drawn` ).toBe(
-				true
-			);
-		}
+			.evaluateAll( guideTones );
+		expectGuidesShow( guides );
 	} );
 
 	// Spec review B1 (D-2227): the rights line stands beside the upload button, read with the file field.
@@ -986,12 +1076,11 @@ test.describe( 'the graphic editor', () => {
 		javaScriptEnabled,
 	} ) => {
 		const editor = page.locator( '#cbuild-graphic' );
-		await editor
-			.locator( 'input[type=file]' )
-			.setInputFiles( path.join( path.dirname( IMAGE ), 'image.gif' ) );
-		await editor
-			.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
-			.click();
+		await choose(
+			page,
+			path.join( path.dirname( IMAGE ), 'image.gif' ),
+			false !== javaScriptEnabled
+		);
 		const refused = editor.locator( '.cbuild-graphic__refused' );
 		await expect( refused ).toBeVisible();
 		await expect( refused ).toHaveText( /JPEG or PNG|JPEG ou PNG/ );
@@ -1008,17 +1097,148 @@ test.describe( 'the graphic editor', () => {
 		);
 	} );
 
+	// #295 (D-2736): the picked deck that takes a graphic links to its upload under the list; with the script the link
+	// moves focus to the file field, without it the browser follows it to the editor.
+	test( 'links the picked deck to its upload, under the list, and takes focus there', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		const link = page.locator( '.cbuild-card__upload:visible' );
+		await expect( link ).toHaveCount( 1 );
+		await expect( link ).toHaveText(
+			/^(Upload your graphic|Téléverser votre image)$/
+		);
+		await link.click();
+		if ( false === javaScriptEnabled ) {
+			await expect( page ).toHaveURL( /#cbuild-graphic$/ );
+			await expect( page.locator( '#cbuild-graphic' ) ).toBeInViewport();
+			return;
+		}
+		const file = page.locator( '#cbuild-graphic-file' );
+		await expect( file ).toBeFocused();
+		await expect( file ).toBeInViewport();
+	} );
+
+	// #298 (WCAG 2.4.11): without the script, on a screen wide enough for the bar to stick under the step, the file
+	// field and Upload, each reached by Tab from the control before it, as the browser scrolls it up from below, are
+	// clear of the bar.
+	test( 'keeps the file field and Upload clear of the bar when Tab reaches them without the script', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip( false !== javaScriptEnabled, 'The no-js project alone.' );
+		// A window shorter than the step, as the demo's 65 decks make it, so the bar sticks at its foot.
+		await page.setViewportSize( { width: 1280, height: 560 } );
+		const bar = page.locator( '.cbuild-bar' );
+		const editor = page.locator( '#cbuild-graphic' );
+		for ( const control of [
+			editor.locator( '#cbuild-graphic-file' ),
+			editor.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } ),
+		] ) {
+			await page.evaluate( () => window.scrollTo( 0, 0 ) );
+			await control.evaluate( ( target ) => {
+				const all = Array.from(
+					document.querySelectorAll< HTMLElement >(
+						'.cbuild :is(a[href], button, input:not([type=hidden]), select, textarea, summary)'
+					)
+				).filter( ( one ) => one.checkVisibility() );
+				all[ all.indexOf( target as HTMLElement ) - 1 ]?.focus( {
+					preventScroll: true,
+				} );
+			} );
+			// Its scroll margin is the bar's room, so wherever the step runs on under the bar, as on the demo's 65
+			// decks, the browser brings it up clear of it.
+			const margin = await control.evaluate( ( target ) =>
+				parseFloat( getComputedStyle( target ).scrollMarginBlockEnd )
+			);
+			expect( margin, 'room for the bar' ).toBeGreaterThanOrEqual(
+				( await bar.boundingBox() )?.height ?? Infinity
+			);
+			await page.keyboard.press( 'Tab' );
+			await expect( control ).toBeFocused();
+			const box = await control.boundingBox();
+			const cover = await bar.boundingBox();
+			expect( box ).not.toBeNull();
+			expect( cover ).not.toBeNull();
+			expect(
+				( box?.y ?? 0 ) + ( box?.height ?? 0 ),
+				"its foot above the bar's top"
+			).toBeLessThanOrEqual( cover?.y ?? 0 );
+		}
+	} );
+
 	test( 'uploads through the plain form without the script, placed with Fit to deck', async ( {
 		page,
 		javaScriptEnabled,
 	} ) => {
 		test.skip( false !== javaScriptEnabled, 'The no-js project alone.' );
+		// #301: one name at a time, the one shown.
+		const file = page.locator( '#cbuild-graphic-file' );
+		await expect( file ).toHaveAccessibleName(
+			/^(Your image|Votre image)$/
+		);
 		await upload( page, false );
+		await expect( file ).toHaveAccessibleName(
+			/^(Use another image|Utiliser une autre image)$/
+		);
 		await expect(
 			page.locator( '.cbuild-graphic__controls' )
 		).toBeHidden();
 		await expect(
-			page.locator( '.cbuild-graphic__resolution' )
+			page.locator( '.cbuild-graphic .cbuild-graphic__resolution' )
 		).not.toBeEmpty();
+	} );
+
+	// D-2749 (WCAG 3.2.2 On Input): with the script a file is sent as it is chosen, Upload hidden and focus kept on the
+	// field; a refusal is said, describes the field, and the same file chosen again is sent again. Without the script
+	// Upload is shown and sends the form.
+	test( 'uploads as the file is chosen, focus kept on the field', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		const editor = page.locator( '#cbuild-graphic' );
+		const send = editor.locator( '.cbuild-graphic__send' );
+		if ( false === javaScriptEnabled ) {
+			await expect( send ).toBeVisible();
+			return;
+		}
+		await expect( send ).toBeHidden();
+		const file = editor.locator( '#cbuild-graphic-file' );
+		await file.focus();
+		const gif = path.join( path.dirname( IMAGE ), 'image.gif' );
+		const refusals = () =>
+			page.waitForResponse(
+				( answer ) =>
+					'POST' === answer.request().method() &&
+					/\/graphics(\?|$)/.test( answer.url() ) &&
+					! answer.ok()
+			);
+		let refused = refusals();
+		await file.setInputFiles( gif );
+		await refused;
+		const words = editor.locator( '.cbuild-graphic__refused' );
+		await expect( words ).toHaveText( /JPEG or PNG|JPEG ou PNG/ );
+		await expect( words ).toHaveRole( 'alert' );
+		await expect( file ).toHaveAccessibleDescription(
+			/JPEG or PNG|JPEG ou PNG/
+		);
+		await expect( file ).toBeFocused();
+		await axeInView(
+			page,
+			'the editor refusing a chosen file',
+			'#cbuild-graphic'
+		);
+		// The same file again is sent again: the field was emptied after the try.
+		refused = refusals();
+		await file.setInputFiles( gif );
+		await refused;
+		await upload( page );
+		await expect( file ).toBeFocused();
+		await expect( send ).toBeHidden();
+		await axeInView(
+			page,
+			'the editor with a chosen file placed',
+			'#cbuild-graphic'
+		);
 	} );
 } );

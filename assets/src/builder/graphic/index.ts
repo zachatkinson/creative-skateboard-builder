@@ -146,10 +146,16 @@ export async function placed(
 	if ( made !== moves ) {
 		return;
 	}
-	if ( null === answer || ! answer.ok ) {
+	// An answer that says ok but holds no graphic the editor can draw is a lost one (D-2644).
+	// Stryker disable next-line ArrowFunction: equivalent, as an unread body of undefined is no graphic, as null is.
+	const body = answer?.ok ? await answer.json().catch( () => null ) : null;
+	const art = artOf( body );
+	if ( null === art ) {
 		// Refused or lost, the placement is not kept: the editor says why, and the graphic goes back to where the server
 		// last kept it, which the picture, the 3D view and the cart still hold (D-2253).
-		graphic.said = await refusal( graphic, answer );
+		graphic.said = answer?.ok
+			? graphic.unsaved
+			: await refusal( graphic, answer );
 		if ( null !== kept ) {
 			const back = kept;
 			drawn( graphic.art, back );
@@ -157,12 +163,41 @@ export async function placed(
 		kept = null;
 		return;
 	}
-	const art = ( await answer.json() ) as Art;
 	kept = null;
 	graphic.said = '';
 	graphic.art = art;
 	pictured( state, art );
 	say( state, [ art.resolution, art.safe ].filter( Boolean ).join( ' ' ) );
+}
+
+/**
+ * The placed graphic an answer holds, or null where it holds none the editor can draw: the fields a move, the picture
+ * and the 3D view read, each of its type (D-2644). The server decides the rest.
+ *
+ * @param body The answer, parsed.
+ */
+function artOf( body: unknown ): Art | null {
+	// A value that is not an object reads as no field of any type; null is the one that can't be read at all.
+	if ( null === body ) {
+		return null;
+	}
+	const art = body as Record< string, unknown >;
+	const read = ( value: unknown, key: string ) =>
+		( value as Record< string, unknown > | null | undefined )?.[ key ];
+	const bleed = read( art.guides, 'bleed' );
+	const texts = [ art.src, art.at, art.box, art.token ].concat(
+		[ 'deck', 'shape' ].map( ( key ) => read( art.styles, key ) )
+	);
+	const numbers = [ 'x', 'y', 'width', 'height', 'turn' ]
+		.map( ( key ) => read( art.place, key ) )
+		.concat(
+			[ 'width', 'height' ].map( ( key ) => read( art.pixels, key ) )
+		)
+		.concat( [ 'width', 'height' ].map( ( key ) => read( bleed, key ) ) );
+	return texts.every( ( value ) => 'string' === typeof value ) &&
+		numbers.every( ( value ) => 'number' === typeof value )
+		? ( body as Art )
+		: null;
 }
 
 /**
@@ -295,6 +330,10 @@ export async function upload(
 		clearTimeout( busy );
 		graphic.sending = '';
 		state.graphicSending = false;
+		// Its own words go once the answer comes, so the next upload is said again (#302); words said since are left.
+		if ( graphic.uploading === state.graphicSaid ) {
+			state.graphicSaid = '';
+		}
 	}
 }
 
@@ -314,13 +353,15 @@ async function uploaded(
 ): Promise< void > {
 	const answer = await asked( graphic, graphic.routes.upload, 'POST', body );
 	const read = ( await answer?.json().catch( () => null ) ) as {
-		token?: string;
-		message?: string;
+		token?: unknown;
+		message?: unknown;
 	} | null;
 	if ( ! answer?.ok || 'string' !== typeof read?.token ) {
 		// The server's own words, or the view's where no answer could be read: the network failed, or the host refused
 		// the file before the plugin saw it (D-2222).
-		graphic.said = read?.message ?? graphic.failed;
+		// Words alone: a message of another type is no refusal the editor can say (D-2644).
+		graphic.said =
+			'string' === typeof read?.message ? read.message : graphic.failed;
 		clear( form );
 		return;
 	}
@@ -345,8 +386,9 @@ function clear( form: HTMLFormElement ): void {
 }
 
 /**
- * Take the graphic off the deck. It stays uploaded. The Remove graphic button goes with the editor, so focus moves to
- * the file field, and what happened is said once (D-2226).
+ * Take the graphic off the deck. The server deletes the upload where no saved build, line of the cart or order holds it
+ * (#300, D-2737). The Remove graphic button goes with the editor, so focus moves to the file field, and what happened is
+ * said once (D-2226).
  *
  * @param state The store's state.
  * @param field The upload's file field, where focus goes.

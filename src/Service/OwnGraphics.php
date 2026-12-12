@@ -72,20 +72,7 @@ final class OwnGraphics {
 		if ( null === $graphic ) {
 			return null;
 		}
-		// Where it is asked, the display copy's names first, by the type each is; the print file last, in its own.
-		$files   = $view ? $graphic->views() : array();
-		$files[] = $graphic->fileName();
-		foreach ( $files as $type => $file ) {
-			if ( null !== $this->files->found( $file ) ) {
-				return array(
-					'graphic' => $graphic,
-					'size'    => $this->files->size( $file ),
-					'file'    => $file,
-					'type'    => is_string( $type ) ? $type : $graphic->type->value,
-				);
-			}
-		}
-		return null;
+		return GraphicServed::of( $graphic, $this->files, $view );
 	}
 
 	/**

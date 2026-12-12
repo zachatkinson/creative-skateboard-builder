@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use Closure;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use WP_Image_Editor_GD;
 use WP_Image_Editor_Imagick;
@@ -26,22 +27,43 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class GraphicEditorList {
 
 	/**
-	 * The shop's editors, WordPress's Imagick swapped for the plugin's, and only WordPress's two kept.
+	 * The shop's editors, each one of WordPress's two or a subclass of it: WordPress's Imagick, or an editor that extends
+	 * it, swapped for the plugin's, and WordPress's GD, or an editor that extends it, kept as WordPress's GD, so a graphic
+	 * is saved with code whose handling of metadata is known (D-2100). An image plugin's editor that takes the place of
+	 * one of them, as Interim Fixes for WP Core's `IFWC_GD_Editor` does, no longer leaves no editor that saves (#294,
+	 * D-2730). Any other editor is left out, and each is kept once, in the shop's order.
 	 *
 	 * @since 1.9.0
+	 * @since 1.10.0 A subclass of either stands for it; `$parents` added.
 	 *
-	 * @param mixed $editors The editors' class names, in the shop's order.
+	 * @param mixed                                $editors The editors' class names, in the shop's order.
+	 * @param (Closure(string): list<string>)|null $parents An editor's parent classes; null reads the classes PHP knows.
 	 * @return list<string>
 	 */
-	public static function kept( mixed $editors ): array {
-		$kept = array();
+	public static function kept( mixed $editors, ?Closure $parents = null ): array {
+		$parents ??= self::parents( ... );
+		$kept      = array();
 		foreach ( Cast::strings( $editors ) as $editor ) {
-			if ( WP_Image_Editor_Imagick::class === $editor ) {
+			$line = array( $editor, ...$parents( $editor ) );
+			if ( in_array( WP_Image_Editor_Imagick::class, $line, true ) ) {
 				$kept[] = GraphicImagickEditor::class;
-			} elseif ( WP_Image_Editor_GD::class === $editor ) {
-				$kept[] = $editor;
+			} elseif ( in_array( WP_Image_Editor_GD::class, $line, true ) ) {
+				$kept[] = WP_Image_Editor_GD::class;
 			}
 		}
-		return $kept;
+		return array_values( array_unique( $kept ) );
+	}
+
+	/**
+	 * An editor's parent classes, as PHP knows them: none for a name that is no class. WordPress loads its two editors
+	 * before it asks for the list (wp-includes/media.php:4419 and :4420 in WordPress 7.1.5, the filter at :4430), and
+	 * calls each name's `test()` itself (:4449), which loads a plugin's class the same way.
+	 *
+	 * @param string $editor The editor's class name.
+	 * @return list<string>
+	 */
+	private static function parents( string $editor ): array {
+		$parents = class_exists( $editor ) ? class_parents( $editor ) : false;
+		return false === $parents ? array() : array_values( $parents );
 	}
 }

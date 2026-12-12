@@ -1,0 +1,146 @@
+<?php
+/**
+ * What a shopper is told of their graphic's proof, its confirmations and a one-off deck.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Words;
+
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\OrderRefusal;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * The proof's lines and each refusal of a build with the shopper's own graphic, in plain words that say what to do
+ * (spec: Proof, rights, approval and the print file (A3); D-2202 to D-2204).
+ *
+ * @since 1.10.0
+ */
+final class ProofWords {
+
+	/**
+	 * The one-off deck's returns notice, said at the review and on the deck's cart line before checkout (D-2202).
+	 *
+	 * @since 1.10.0
+	 */
+	public static function returns(): string {
+		return __( 'A one-off deck can\'t be returned unless it arrives faulty.', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * The name of the shopper's own graphic on a build after the review: the deck's cart line's label, and the alt text
+	 * of the graphic's picture in the cart and on the order (D-2205, D-2815).
+	 *
+	 * @since 1.10.0
+	 */
+	public static function own(): string {
+		return __( 'Your own graphic', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * What the deck's cart line says of the graphic on it before checkout: that it is printed once the shop approves
+	 * it, the returns notice (D-2202) and, from the 1.10.0 audit's ALL-S-1, the days it adds, as the proof said them and
+	 * the order's line will (D-2904).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param int $days The days a one-off deck adds; none said where it adds none.
+	 */
+	public static function line( int $days ): string {
+		return self::adding(
+			sprintf(
+				/* translators: %s: the returns notice, "A one-off deck can't be returned unless it arrives faulty." */
+				__( 'Printed once the shop approves it. %s', 'creative-skateboard-builder' ),
+				self::returns()
+			),
+			$days
+		);
+	}
+
+	/**
+	 * What the deck's order line says of the graphic on it, on the order's own page and in its emails (D-2817): where
+	 * its review stands, the returns notice and the days it adds. A refused one says only that it isn't printed, and what
+	 * became of the deck's price.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param ReviewState $state    Where staff's review stands.
+	 * @param bool        $refunded Whether a refusal refunded the deck: not on an order not paid (D-2692).
+	 * @param int         $days     The days a one-off deck adds.
+	 */
+	public static function ordered( ReviewState $state, bool $refunded, int $days ): string {
+		if ( ReviewState::Refused === $state ) {
+			return $refunded
+				? __( 'The shop can\'t print it, and has refunded the deck.', 'creative-skateboard-builder' )
+				: __( 'The shop can\'t print it. Nothing was taken for the deck, so there is nothing to refund.', 'creative-skateboard-builder' );
+		}
+		if ( ReviewState::Approved === $state ) {
+			/* translators: %s: the returns notice, "A one-off deck can't be returned unless it arrives faulty." */
+			return self::adding( sprintf( __( 'The shop approved it, and it goes to print. %s', 'creative-skateboard-builder' ), self::returns() ), $days );
+		}
+		return self::line( $days );
+	}
+
+	/**
+	 * A sentence of the deck's line, with the days a one-off deck adds after it where it adds any.
+	 *
+	 * @param string $said The sentence.
+	 * @param int    $days The days.
+	 */
+	private static function adding( string $said, int $days ): string {
+		$lead = self::lead( $days );
+		return '' === $lead ? $said : ListWords::sentences( $said, $lead );
+	}
+
+	/**
+	 * The days a one-off deck adds, said beside the lead time; empty where it adds none.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param int $days The days.
+	 */
+	public static function lead( int $days ): string {
+		if ( $days < 1 ) {
+			return '';
+		}
+		return sprintf(
+			/* translators: %s: the days a deck with the shopper's own graphic adds, such as 21. */
+			_n( 'Your own graphic adds %s day, for the shop to check it and print the deck.', 'Your own graphic adds %s days, for the shop to check it and print the deck.', $days, 'creative-skateboard-builder' ),
+			number_format_i18n( $days )
+		);
+	}
+
+	/**
+	 * How white in the graphic prints, as the proof shows it.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param bool $white Whether white prints white, rather than showing the wood.
+	 */
+	public static function white( bool $white ): string {
+		return $white
+			? __( 'White in your graphic prints white.', 'creative-skateboard-builder' )
+			: __( 'White in your graphic isn\'t printed, so the wood shows through, as the proof shows.', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * Why a build with the shopper's own graphic can't go to the cart, and what to do.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param OrderRefusal $refusal Why.
+	 */
+	public static function refused( OrderRefusal $refusal ): string {
+		return match ( $refusal ) {
+			OrderRefusal::NotOnDeck   => __( 'Your graphic isn\'t on this deck any more. Place it again on the deck step, or remove it.', 'creative-skateboard-builder' ),
+			OrderRefusal::TooSoft     => __( 'Your graphic is too low in resolution to print at this size. Make it smaller on the deck step, or use a larger image.', 'creative-skateboard-builder' ),
+			OrderRefusal::Unconfirmed => __( 'Check the proof, then tick both boxes under it to add this build to your cart.', 'creative-skateboard-builder' ),
+		};
+	}
+}

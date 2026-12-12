@@ -25,7 +25,9 @@ if ( ! function_exists( 'wp_kses_post' ) ) {
 }
 if ( ! function_exists( '__' ) ) {
 	function __( string $text, string $domain = 'default' ): string {
-		return $text;
+		// A unit test may stand in for a loaded translation.
+		$translations = $GLOBALS['cbuild_test_translations'] ?? array();
+		return is_array( $translations ) && is_string( $translations[ $text ] ?? null ) ? $translations[ $text ] : $text;
 	}
 }
 if ( ! function_exists( 'esc_html__' ) ) {
@@ -330,6 +332,32 @@ if ( ! function_exists( 'wp_create_nonce' ) ) {
 		return 'nonce-' . $action;
 	}
 }
+if ( ! function_exists( 'is_user_logged_in' ) ) {
+	function is_user_logged_in(): bool {
+		return 0 !== get_current_user_id();
+	}
+}
+if ( ! function_exists( 'wp_set_current_user' ) ) {
+	// The user a test's request runs as, and each one set, in order, for a test to read.
+	function wp_set_current_user( int $id ): void {
+		$GLOBALS['cbuild_test_user']        = $id;
+		$GLOBALS['cbuild_test_users_set'][] = $id;
+	}
+}
+if ( ! function_exists( 'wp_validate_auth_cookie' ) ) {
+	// The user the test's sign-in cookie names, or false with none; the scheme asked for is kept for a test to read.
+	function wp_validate_auth_cookie( string $cookie = '', string $scheme = '' ): int|false {
+		$GLOBALS['cbuild_test_cookie_asked'][] = array( $cookie, $scheme );
+		return $GLOBALS['cbuild_test_cookie_user'] ?? false;
+	}
+}
+if ( ! function_exists( 'wp_verify_nonce' ) ) {
+	// Good for the action it names, and only for the user it was made for, as WordPress's.
+	function wp_verify_nonce( string $nonce, string|int $action = -1 ): int|false {
+		$GLOBALS['cbuild_test_nonce_checked_as'][] = get_current_user_id();
+		return 'nonce-' . $action === $nonce ? 1 : false;
+	}
+}
 if ( ! function_exists( 'add_query_arg' ) ) {
 	// Either form, as WordPress's (Tests\Support\WordPressAddress, ALL-H4-8, D-2440).
 	function add_query_arg( array|string $args, mixed $url, mixed $address = null ): string {
@@ -394,8 +422,8 @@ if ( ! function_exists( 'urlencode_deep' ) ) {
 }
 if ( ! function_exists( 'esc_url' ) ) {
 	// As WordPress's in its display context (WordPressAddress, ALL-H4-8, D-2440).
-	function esc_url( string $url ): string {
-		return \CreativeBranding\SkateboardBuilder\Tests\Support\WordPressAddress::url( $url );
+	function esc_url( string $url, ?array $protocols = null ): string {
+		return \CreativeBranding\SkateboardBuilder\Tests\Support\WordPressAddress::url( $url, $protocols );
 	}
 }
 if ( ! function_exists( 'wp_timezone' ) ) {
@@ -520,6 +548,17 @@ if ( ! function_exists( 'wc_price' ) ) {
 if ( ! function_exists( 'get_option' ) ) {
 	function get_option( string $option, mixed $default_value = false ): mixed {
 		return $GLOBALS['cbuild_test_options'][ $option ] ?? $default_value;
+	}
+}
+// WooCommerce's date and its format, as My builds writes a day (includes/class-wc-datetime.php,
+// wc-formatting-functions.php): the date format option, or WordPress's default. For Front\SavedGraphicLine (#299).
+if ( ! class_exists( 'WC_DateTime' ) ) {
+	class WC_DateTime extends \DateTime {} // phpcs:ignore Generic.Files.OneObjectStructurePerFile.MultipleFound, Generic.Classes.OpeningBraceSameLine.ContentAfterBrace -- A shim beside the others.
+}
+if ( ! function_exists( 'wc_format_datetime' ) ) {
+	function wc_format_datetime( mixed $date, string $format = '' ): string {
+		$format = '' !== $format ? $format : (string) get_option( 'date_format', 'F j, Y' );
+		return $date instanceof \DateTimeInterface ? $date->format( $format ) : '';
 	}
 }
 if ( ! function_exists( 'wp_date' ) ) {

@@ -65,7 +65,26 @@ rm -f "$zip.key"
 stage="$(mktemp -d)/creative-skateboard-builder"
 mkdir -p "$stage"
 # No dotfile ships, whatever tool left it: caches and configs are all dot-prefixed. .distignore lists the rest.
-rsync -a --exclude='.*' --exclude-from=.distignore ./ "$stage/"
+# In a git checkout the stage is made from the files git tracks or does not ignore, as they stand in the tree, and
+# build/, which git ignores: a run's log or a coverage report left in the tree, ignored by git and not named in
+# .distignore, used to ship in a local zip, and the reuse key above never read it (ALL-J-3, D-2866). Outside a git
+# checkout the tree is all there is.
+from=.
+if [ -n "$key" ]; then
+	# The files first, by name, into a folder of their own; the leave-outs then read that folder as they read the
+	# tree, since rsync's excludes do not hold the same way for a list of files on every rsync.
+	from="$(dirname "$stage")/tree"
+	mkdir -p "$from"
+	{
+		git ls-files -z --cached --others --exclude-standard
+		find build -type f -print0 2> /dev/null
+	} | while IFS= read -r -d '' file; do
+		# A tracked file deleted in the tree is not there to ship.
+		if [ -e "$file" ] || [ -L "$file" ]; then printf '%s\0' "$file"; fi
+	done | rsync -a --from0 --files-from=- ./ "$from/"
+fi
+rsync -a --exclude='.*' --exclude-from=.distignore "$from/" "$stage/"
+[ "$from" = . ] || rm -rf "$from"
 # Checked as well as excluded, so a change to the line above cannot let one through.
 dotfiles="$(find "$stage" -mindepth 1 -name '.*' -print)"
 if [ -n "$dotfiles" ]; then
@@ -123,7 +142,14 @@ if [ -n "$empty" ]; then
 fi
 mkdir -p tmp
 rm -f "$zip"
-( cd "$(dirname "$stage")" && zip -qr "$OLDPWD/$zip" creative-skateboard-builder )
+# Reproducible (D-2645): every entry at the commit's time in UTC, files 0644 and folders 0755, listed in byte order,
+# and no extra field (-X: no owner, no second clock), so two builds of one tree are the same bytes
+# (tools/zip-reproducible.sh). Outside a git checkout, zip's earliest time, 1980.
+stamp="$(TZ=UTC0 git log -1 --format=%cd --date=format-local:%Y%m%d%H%M.%S 2> /dev/null || echo 198001010000.00)"
+find "$stage" -type d -exec chmod 0755 {} +
+find "$stage" -type f -exec chmod 0644 {} +
+TZ=UTC0 find "$stage" -exec touch -h -t "$stamp" {} +
+( cd "$(dirname "$stage")" && find creative-skateboard-builder -print | LC_ALL=C sort | TZ=UTC0 zip -q -X -@ "$OLDPWD/$zip" )
 rm -rf "$(dirname "$stage")"
 [ -z "$key" ] || echo "$key" > "$zip.key"
 echo "$zip"

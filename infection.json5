@@ -94,6 +94,7 @@
 			"Abilities",
 			"Health/SiteHealth.php",
 			"Health/SiteInfo.php",
+			"Health/SpaceHealth.php",
 			// The state route: WordPress's REST request and response, and its locale switcher.
 			"Rest/StateRoute.php",
 			// Shoppers' graphics (1.9.0, Module A): the graphics' route and the rate limit's answer are WordPress's REST
@@ -108,6 +109,9 @@
 			// The placement route: WordPress's REST request and response. PlacementRouteTest proves each answer, the 429
 			// past PlacementRate's count among them (D-2235); ArtPlacing and PlacementRate, which it asks, are mutated.
 			"Rest/PlacementRoute.php",
+			// The graphics routes' guard (1.10.0, D-2698): RouteGuard, with their mark and line. GraphicRouteTest and
+			// PlacementRouteTest prove each callback's answer; RouteGuard's own failure answer is StateRouteTest's.
+			"Rest/GraphicGuard.php",
 			// The routes' boundary answers with WordPress's WP_Error: StateRouteTest and GraphicRouteTest prove it, each
 			// failure answered and logged once by its class and code (D-2284).
 			"Rest/RouteGuard.php",
@@ -132,6 +136,8 @@
 			"Adapter/KitSchemas.php",
 			"Adapter/OptionImportStore.php",
 			"Adapter/OptionReindexStore.php",
+			"Adapter/FolderDiskSpace.php",
+			"Adapter/OptionShopDefaults.php",
 			"Adapter/OptionShopSettings.php",
 			"Adapter/PostSpecTables.php",
 			"Adapter/Products.php",
@@ -151,8 +157,9 @@
 			"Adapter/GraphicFolder.php",
 			"Adapter/GraphicImagickEditor.php",
 			// The shipped sRGB profile's file, through WordPress's filesystem: SrgbProfileTest (integration) holds its bytes
-			// to upstream's (D-2237).
+			// to upstream's (D-2237); SrgbFile reads it, at the path a constructor gives (D-2735), and the same test holds it.
 			"Support/SrgbProfile.php",
+			"Support/SrgbFile.php",
 			"Adapter/OptionGraphicTerms.php",
 			"Adapter/PostGraphics.php",
 			"Adapter/WooGraphicOrders.php",
@@ -173,7 +180,77 @@
 			// `wp_image_editors` filtered for a piece of work: GraphicEditorsTest, a shop's own editor first; the list it
 			// answers, GraphicEditorList, is mutated (D-2291).
 			"Adapter/GraphicEditors.php",
+			// The editor WordPress would save with, under that list, and the graphics' WP_Query (1.10.0, D-2698), moved out
+			// of WpGdRoom, WpPrintImages and PostGraphics, each excluded above: GraphicEditorsTest, GraphicRouteTest,
+			// PrintFileTest and GraphicKeepingTest prove them in wp-env.
+			"Adapter/ChosenEditor.php",
+			"Adapter/GraphicPosts.php",
 			"Adapter/SettingsOption.php",
+			// A3's printing settings (1.10.0, D-2200) through WordPress's options, as OptionGraphicTerms. SettingsPageTest
+			// proves it; what it reads and keeps is Domain\Graphic\PrintSettings', which is mutated.
+			"Adapter/OptionPrintTerms.php",
+			// A3's proof, confirmations, review and print file (1.10.0, D-2203 to D-2207): the cart's request and notices and
+			// the Store API's RouteException (GraphicCartHooks, until 1.9.0 A2's hold, D-2221), the order's CRUD, refunds and
+			// notes (WooGraphicReviews, GraphicOrderHooks), the graphic's post (PostGraphicHolds), GD and ImageMagick, chosen
+			// as WordPress chooses its image editor, with ImageMagick's resource limits and PHP's memory limit (WpPrintImages,
+			// GdPrintSheet, ImagickPrintSheet, WpImageMemory; D-2504), rest_url() for the proof's picture (ProofView,
+			// GraphicReviewView), and add_meta_box(), admin-post.php, nonces and capabilities (GraphicReviewBox,
+			// GraphicReviewActions, GraphicReviewHooks, PrintFileHooks), and WooCommerce's WC_Email, its mailer and its email
+			// filters (Order/Email, GraphicEmailHooks; D-2510), whose classes the unit suite can't load. GraphicCheckoutTest,
+			// GraphicEditorTest, GraphicEmailsTest, GraphicReviewTest and PrintFileTest prove them in wp-env; what they decide is Service\GraphicCheckout's,
+			// GraphicApproval's and PrintFiles', Domain\Graphic's, and Words\ProofWords' and ReviewWords', which are mutated.
+			"Cart/GraphicCartHooks.php",
+			"Front/BuilderView/ProofView.php",
+			"Adapter/PostGraphicHolds.php",
+			"Adapter/WooGraphicReviews.php",
+			"Adapter/WpPrintImages.php",
+			// Cowork's 1.9.0 review (D-2737, D-2739, D-2770): WooCommerce's cart, its session's graphic token, and the
+			// graphics' posts and decks through WP_Query and wc_get_products(). PlacementRouteTest, GraphicSignInTest,
+			// GraphicsUsedTest and SettingsPageTest prove them in wp-env; what they decide is Service\RemovedGraphics' and
+			// SignInGraphics', which ArtPlacingTest and SignInGraphicsTest mutate (D-2741).
+			"Adapter/WooGraphicsCarted.php",
+			"Adapter/WooGraphicsUsed.php",
+			"Adapter/PostGraphicHandover.php",
+			"Adapter/WooGraphicSessions.php",
+			"Adapter/SessionGraphicToken.php",
+			"Adapter/GdPrintSheet.php",
+			"Adapter/ImagickPrintSheet.php",
+			"Adapter/WpImageMemory.php",
+			"Order/GraphicOrderHooks.php",
+			"Order/GraphicReviewView.php",
+			"Order/GraphicReviewBox.php",
+			"Order/GraphicReviewActions.php",
+			"Order/GraphicReviewHooks.php",
+			"Order/PrintFileHooks.php",
+			// The release audit's group S (D-2830 to D-2837): wp_upload_dir() behind the folder's walk, wc_get_orders() by
+			// billing email, Action Scheduler's group, get_post_type_object() and current_user_can(), and do_action() with
+			// ReviewWords' translated notes. Each is proved in wp-env, by a test that went red when the class was broken
+			// on purpose (lane 2, 12 December): the walk by GraphicKeepingTest's "the walk gives the old graphic files a
+			// batch at a time and stops when told" and "the day's run deletes a file with no record once past the
+			// retention", and GraphicNamesTest's sweeps; the billed orders by GraphicKeepingTest's "the orders billed to an
+			// address are read oldest first a page at a time" and "a guest's ordered graphic is exported through its order
+			// by the billing email"; the queued print jobs by GraphicReviewTest's "the print file is offered once made and
+			// a missing one is refused" and "an approved line whose job is gone says the file was not made"; staff's
+			// capability by GraphicReviewTest's "a role that edits orders without managing WooCommerce gets one answer
+			// everywhere"; the decisions' notes and actions by PrintFileTest's "a decision taken through the service notes
+			// the order and announces it". What they decide is Service\GraphicLeftovers', BilledGraphics', PrintsOwed's
+			// and GraphicApproval's, which are mutated.
+			"Adapter/GraphicFolderWalk.php",
+			"Adapter/WooBilledOrders.php",
+			"Adapter/QueuedPrintJobs.php",
+			"Support/StaffSeesGraphic.php",
+			"Order/ReviewDecisions.php",
+			"Order/Email",
+			"Order/GraphicEmailHooks.php",
+			// The shopper's own graphic in place of the stock deck after the review (#288, D-2815, D-2816): the cart's lines
+			// through WooCommerce's cart, the order's lines through its CRUD, and the email's inline part through PHPMailer
+			// and the private folder; and the deck's order line's meta, as WooCommerce formats and filters it (D-2817).
+			// GraphicBuildShownTest proves them in wp-env; the picture they draw is Front\BuilderView\GraphicShown's, and
+			// the words they say are Words\ProofWords' and Order\NotesWithGraphic's, which are mutated.
+			"Cart/CartGraphic.php",
+			"Order/BuildGraphic.php",
+			"Order/GraphicMail.php",
+			"Order/GraphicLineSaid.php",
 			// TEST-1 (D-2140): WordPress's options, posts, terms, uploads, image editors and object cache, and WooCommerce's
 			// products, sessions, shipping zones and taxes, which the unit suite has no class for. OptionCacheTest,
 			// WooPartCardsTest, KitSchemasTest, CheckScreenTest, OwnedPartsTest, PartSpecsPanelTest, PartPhotoTest,
@@ -226,9 +303,6 @@
 			"Cart/PriceHooks.php",
 			"Cart/ShipHooks.php",
 			"Cart/ShowHooks.php",
-			// The hold on a build with a graphic placed (D-2221): reads WooCommerce's line or form and adds its notice.
-			// The deciding, ArtPlacing::holds(), is mutated (ArtPlacingTest); GraphicEditorTest proves the hook.
-			"Cart/GraphicCartHooks.php",
 			// The Store API cart's answer for a changed build (D-2007): throws WooCommerce's RouteException.
 			"Cart/StoreHeldHooks.php",
 			// WooCommerce's Blocks integration: implements its interface, which loads only with WooCommerce. Nothing
@@ -344,6 +418,14 @@
 			"Support/KitType.php",
 			"Support/LocalDisk.php",
 			"Support/NotOffered.php",
+			// The graphics' name key in WordPress's options, made and read back past the object cache (1.10.0, D-2704), and its
+			// migration's run of it: GraphicNamesTest proves both in wp-env; the stem it keys is Domain\Graphic\GraphicStem's,
+			// mutated (the lane audit of A4's fixes, D-2725).
+			"Support/GraphicNameKey.php",
+			// "Use this site's key": a capability, a nonce, wp_die() and a redirect through admin-post.php, as
+			// GraphicReviewActions (D-2715, D-2725). GraphicNamesTest runs every line; what it decides is
+			// Service\NameKeyHolds', mutated.
+			"Health/NameKeyAction.php",
 			"Support/OptionCache.php",
 			"Support/PartRank.php",
 			"Support/PartSettings.php",
@@ -486,6 +568,13 @@
 				"CreativeBranding\\SkateboardBuilder\\Adapter\\WooPartLooks::names"
 			]
 		},
+		"Coalesce": {
+			"ignore": [
+				// Equivalent (D-2209): the graphics' settings' codes and the print's never share a key, so which of the two is
+				// asked first makes no difference to the words.
+				"CreativeBranding\\SkateboardBuilder\\Admin\\Settings\\ProblemWords::of"
+			]
+		},
 		"ConcatOperandRemoval": {
 			"ignore": [
 				// Equivalent (D-2043): PhotoGrid reads a file with Imagick's JPEG coder only once its first bytes say it is a
@@ -495,6 +584,10 @@
 		},
 		"DecrementInteger": {
 			"ignore": [
+				// Equivalent (D-2838): the order defaults to 0 and is used only where it is above 0, so a default of -1 reads
+				// the same.
+				"CreativeBranding\\SkateboardBuilder\\Front\\BuilderView\\GraphicShown::address",
+				"CreativeBranding\\SkateboardBuilder\\Privacy\\GraphicExportItem::of",
 				// Equivalent (D-2043): BuildLines::tidy() refuses only a line of the cart it reads, whose build reads, so
 				// every refused key has its line and its kit, and no fallback for one without is reached.
 				"CreativeBranding\\SkateboardBuilder\\Cart\\HeldSentences::held",
@@ -513,11 +606,19 @@
 				"\\$canvas = imagecreatetruecolor\\(.+",
 				// The blurred layer's scale, GD's imagescale() handed in since #265 (D-2181, D-2436).
 				"\\$blurred = \\$scale\\(.+",
-				"return array\\( max\\( 1, \\$across \\), max\\( 1, \\$down \\) \\);"
+				"return array\\( max\\( 1, \\$across \\), max\\( 1, \\$down \\) \\);",
+				// Equivalent (D-2616): a swap down's words take no change, so StepRoom's -1 for it says nothing.
+				"'down' => SwapWords::swap\\( 'less', \\$name, -1, \\$price \\),",
+				// Equivalent in English, the suite's language (D-2781): a step up's words take only its change's sign, and
+				// "same price" is shorter than "$1.00 more" or "less", so any change the mutant gives keeps the longest.
+				"'up'   => self::widest\\( array\\( SwapWords::swap\\( 'better', \\$name, 1, \\$price \\),.+"
 			]
 		},
 		"IncrementInteger": {
 			"ignore": [
+				// Equivalent (D-2838): the count of IDs not seen gone before is only asked whether it is above 0, so 2 an
+				// ID counts as 1 does.
+				"CreativeBranding\\SkateboardBuilder\\Install\\QueuePages::drain",
 				// Equivalent (D-2043), as for DecrementInteger.
 				"CreativeBranding\\SkateboardBuilder\\Cart\\HeldSentences::held"
 			],
@@ -525,7 +626,12 @@
 				// Equivalent (D-2043), as for DecrementInteger.
 				"\\$image->resizeImage\\(.+",
 				// Equivalent (D-2140): each side is CELLS (6) cells at least.
-				"return array\\( max\\( 1, \\$across \\), max\\( 1, \\$down \\) \\);"
+				"return array\\( max\\( 1, \\$across \\), max\\( 1, \\$down \\) \\);",
+				// Equivalent (D-2616): a swap down's words take no change, so StepRoom's -1 as -0 says the same words.
+				"'down' => SwapWords::swap\\( 'less', \\$name, -1, \\$price \\),",
+				// Equivalent in English, the suite's language (D-2781): a step up's words take only its change's sign, and
+				// "same price" is shorter than "$1.00 more" or "less", so any change the mutant gives keeps the longest.
+				"'up'   => self::widest\\( array\\( SwapWords::swap\\( 'better', \\$name, 1, \\$price \\),.+"
 			]
 		},
 		"Minus": {
@@ -622,6 +728,13 @@
 			"ignore": [
 				// Equivalent where GD reads AVIF, as on CI's, wp-env's and this Mac's PHP (D-2140): each guard is true.
 				"CreativeBranding\\SkateboardBuilder\\Adapter\\WpLayerFile::gdReads"
+			]
+		},
+		"TrueValue": {
+			"ignore": [
+				// Equivalent (D-2838): the value marks a key in a set read by isset() alone, which false marks as true does.
+				"CreativeBranding\\SkateboardBuilder\\Install\\QueuePages::drain",
+				"CreativeBranding\\SkateboardBuilder\\Service\\BilledGraphics::page"
 			]
 		}
 	},

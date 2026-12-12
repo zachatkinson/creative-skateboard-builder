@@ -44,8 +44,8 @@ final readonly class BuildTerms {
 	 * The route's settings' keys.
 	 *
 	 * @since 0.4.0
-	 * @api 1.7.0's `Service\RouteTerms` reads them (`reaches.json`). From 1.7.0 the route reads `Service\RouteTerms::RATE`
-	 *      and `::PROXY` (S1-17, D-1633); 1.10.0 removes these (D-1956).
+	 * @api 1.9.0's `Service\RouteTerms` reads them (`reaches.json`). From 1.7.0 the route reads `Service\RouteTerms::RATE`
+	 *      and `::PROXY` (S1-17, D-1633); 1.9.0's copy still reads them, so 1.11.0 removes these (D-1956, D-2584).
 	 */
 	public const string RATE  = 'rate_limit';
 	public const string PROXY = 'trusted_proxy_header';
@@ -63,8 +63,8 @@ final readonly class BuildTerms {
 	 * may set.
 	 *
 	 * @since 0.4.0
-	 * @api 1.7.0's `Service\RouteTerms` reads them (`reaches.json`). From 1.7.0 the route reads `Service\RouteTerms`'
-	 *      (S1-17, D-1633); 1.10.0 removes these (D-1956).
+	 * @api 1.9.0's `Service\RouteTerms` reads them (`reaches.json`). From 1.7.0 the route reads `Service\RouteTerms`'
+	 *      (S1-17, D-1633); 1.9.0's copy still reads them, so 1.11.0 removes these (D-1956, D-2584).
 	 */
 	public const int RATE_DEFAULT = 120;
 	public const int RATE_MIN     = 10;
@@ -166,8 +166,8 @@ final readonly class BuildTerms {
 	 * The rate limit, or null when it is not a whole number the shop may set.
 	 *
 	 * @since 0.4.0
-	 * @api 1.7.0's `Service\RouteTerms` calls it (`reaches.json`). From 1.7.0 the route asks
-	 *      `Service\RouteTerms::rateFrom()` (S1-17, D-1633); 1.10.0 removes this (D-1956).
+	 * @api 1.9.0's `Service\RouteTerms` calls it (`reaches.json`). From 1.7.0 the route asks
+	 *      `Service\RouteTerms::rateFrom()` (S1-17, D-1633); 1.9.0's copy still calls it, so 1.11.0 removes this (D-1956, D-2584).
 	 *
 	 * @param mixed $value The setting.
 	 */
@@ -179,8 +179,8 @@ final readonly class BuildTerms {
 	 * The proxy's header, '' for none, or null when it is not a header's name.
 	 *
 	 * @since 0.4.0
-	 * @api 1.7.0's `Service\RouteTerms` calls it (`reaches.json`). From 1.7.0 the route asks
-	 *      `Service\RouteTerms::headerFrom()` (S1-17, D-1633); 1.10.0 removes this (D-1956).
+	 * @api 1.9.0's `Service\RouteTerms` calls it (`reaches.json`). From 1.7.0 the route asks
+	 *      `Service\RouteTerms::headerFrom()` (S1-17, D-1633); 1.9.0's copy still calls it, so 1.11.0 removes this (D-1956, D-2584).
 	 *
 	 * @param mixed $value The setting.
 	 */

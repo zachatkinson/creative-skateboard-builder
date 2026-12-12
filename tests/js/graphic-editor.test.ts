@@ -3,6 +3,7 @@
  * server's answer replaces it and is said politely at most once a second; the upload is placed with Fit to deck; and
  * Remove graphic takes it off. The server decides, so a refusal changes nothing.
  */
+import fc from 'fast-check';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
 	BUSY,
@@ -608,6 +609,35 @@ describe( 'the upload', () => {
 		expect( shop.graphicSending ).toBe( false );
 	} );
 
+	// #302: once a slow upload's answer comes, "Uploading your image." goes from the polite status, so the next one is
+	// said again; words said since are left.
+	it( 'empties the status it filled once the answer comes, so the next upload is said again', async () => {
+		const shop = state( false );
+		let answered: ( value: Response ) => void = () => undefined;
+		sent.mockReturnValueOnce(
+			new Promise< Response >( ( done ) => ( answered = done ) )
+		);
+		const refused = upload(
+			shop,
+			form( new File( [ 'gif' ], 'deck.gif' ) )
+		);
+		await vi.advanceTimersByTimeAsync( BUSY );
+		expect( shop.graphicSaid ).toBe( UPLOADING );
+		answered( answer( 415, { message: 'Not a JPEG or PNG.' } ) );
+		await refused;
+		expect( shop.graphicSaid, "the refusal is the alert's" ).toBe( '' );
+		sent.mockReturnValueOnce(
+			new Promise< Response >( ( done ) => ( answered = done ) )
+		);
+		const next = upload( shop, form( new File( [ 'png' ], 'deck.png' ) ) );
+		shop.graphicSaid = 'said since';
+		answered( answer( 415, { message: 'Not a JPEG or PNG.' } ) );
+		await next;
+		expect( shop.graphicSaid, 'words said since are left' ).toBe(
+			'said since'
+		);
+	} );
+
 	// The refusal above the form is for the file before: it goes as the next one is sent, not once its answer comes.
 	it( 'takes down an earlier refusal as soon as the next file is sent', async () => {
 		const shop = state( false );
@@ -922,5 +952,232 @@ describe( 'the picture and the 3D view (D-2162)', () => {
 		] );
 		expect( again.history ).toBe( 'replace' );
 		expect( again.fallback() ).toBeUndefined();
+	} );
+} );
+
+/**
+ * Properties of the routes' answers, as the editor reads them (M20 item 4, D-2120): whatever comes back, any status and
+ * any body, the editor says words, keeps a graphic it can draw, and nothing escapes as a throw.
+ */
+describe( 'any answer from the graphics routes', () => {
+	/** A body: JSON of any shape, the shapes the editor looks into with fields of any type, or any text. */
+	const body = fc.oneof(
+		fc.jsonValue().map( ( value ) => JSON.stringify( value ) ),
+		fc
+			.record(
+				{
+					token: fc.jsonValue(),
+					message: fc.jsonValue(),
+					src: fc.jsonValue(),
+					at: fc.jsonValue(),
+					pixels: fc.jsonValue(),
+					styles: fc.jsonValue(),
+				},
+				{ requiredKeys: [] }
+			)
+			.map( ( value ) => JSON.stringify( value ) ),
+		fc.string()
+	);
+	const status = fc.constantFrom( 200, 201, 400, 403, 404, 413, 429, 500 );
+
+	/**
+	 * Whether the editor's graphic is one it can draw: the fields a move and the picture read, of their types.
+	 *
+	 * @param of The state.
+	 */
+	function drawable( of: State ): boolean {
+		const shown = editor( of ).art as unknown as ReturnType< typeof art >;
+		return (
+			'string' === typeof shown.src &&
+			'string' === typeof shown.at &&
+			'string' === typeof shown.box &&
+			'number' === typeof shown.pixels?.width &&
+			'number' === typeof shown.place?.x &&
+			'string' === typeof shown.styles?.deck &&
+			'number' === typeof shown.guides?.bleed?.width
+		);
+	}
+
+	it( 'leaves a placement or a framing with words and a graphic to draw', async () => {
+		await fc.assert(
+			fc.asyncProperty( status, body, async ( code, text ) => {
+				const shop = state();
+				sent.mockResolvedValue(
+					new Response( text, { status: code } )
+				);
+				await frame( shop, 'fit' );
+				expect( typeof editor( shop ).said ).toBe( 'string' );
+				expect( drawable( shop ) ).toBe( true );
+			} )
+		);
+	} );
+
+	it( 'leaves an upload with words, and a token only where the server gave one', async () => {
+		await fc.assert(
+			fc.asyncProperty( status, body, async ( code, text ) => {
+				const shop = state( false );
+				const before = editor( shop ).art.token;
+				sent.mockResolvedValueOnce(
+					new Response( text, { status: code } )
+				).mockResolvedValue( answer( 200, art() ) );
+				document.body.innerHTML =
+					'<form><input type="file" name="cbuild_graphic_file"></form>';
+				const sentForm = document.querySelector(
+					'form'
+				) as HTMLFormElement;
+				Object.defineProperty(
+					sentForm.querySelector( 'input' ) as HTMLInputElement,
+					'files',
+					{ value: [ new File( [ 'x' ], 'a.png' ) ] }
+				);
+				await upload( shop, sentForm );
+				expect( typeof editor( shop ).said ).toBe( 'string' );
+				expect( typeof editor( shop ).art.token ).toBe( 'string' );
+				// A refusal leaves the token as it was.
+				expect(
+					code < 300 || editor( shop ).art.token === before
+				).toBe( true );
+				expect( shop.graphicSending ).toBe( false );
+			} )
+		);
+	} );
+
+	// Each field the editor draws from, of the wrong type or missing with what holds it, refuses the answer (D-2644).
+	it( 'takes an answer as lost where any field it draws from is not of its type', async () => {
+		const wrong: [ string, ( drawn: ReturnType< typeof art > ) => void ][] =
+			[
+				...( [ 'src', 'at', 'box', 'token' ] as const ).map(
+					(
+						key
+					): [
+						string,
+						( drawn: ReturnType< typeof art > ) => void,
+					] => [
+						key,
+						( drawn ) => {
+							( drawn as Record< string, unknown > )[ key ] = 7;
+						},
+					]
+				),
+				...( [ 'deck', 'shape' ] as const ).map(
+					(
+						key
+					): [
+						string,
+						( drawn: ReturnType< typeof art > ) => void,
+					] => [
+						`styles.${ key }`,
+						( drawn ) => {
+							( drawn.styles as Record< string, unknown > )[
+								key
+							] = 7;
+						},
+					]
+				),
+				...( [ 'x', 'y', 'width', 'height', 'turn' ] as const ).map(
+					(
+						key
+					): [
+						string,
+						( drawn: ReturnType< typeof art > ) => void,
+					] => [
+						`place.${ key }`,
+						( drawn ) => {
+							( drawn.place as Record< string, unknown > )[
+								key
+							] = '7';
+						},
+					]
+				),
+				...( [ 'width', 'height' ] as const ).flatMap(
+					(
+						key
+					): [
+						string,
+						( drawn: ReturnType< typeof art > ) => void,
+					][] => [
+						[
+							`pixels.${ key }`,
+							( drawn ) => {
+								( drawn.pixels as Record< string, unknown > )[
+									key
+								] = '7';
+							},
+						],
+						[
+							`guides.bleed.${ key }`,
+							( drawn ) => {
+								(
+									drawn.guides.bleed as Record<
+										string,
+										unknown
+									>
+								 )[ key ] = '7';
+							},
+						],
+					]
+				),
+				...( [ 'styles', 'place', 'pixels', 'guides' ] as const ).map(
+					(
+						key
+					): [
+						string,
+						( drawn: ReturnType< typeof art > ) => void,
+					] => [
+						`${ key } missing`,
+						( drawn ) => {
+							delete (
+								drawn as Partial< Record< string, unknown > >
+							 )[ key ];
+						},
+					]
+				),
+				[
+					'guides.bleed missing',
+					( drawn ) => {
+						delete (
+							drawn.guides as Partial< Record< string, unknown > >
+						 ).bleed;
+					},
+				],
+			];
+		const refused: string[] = [];
+		for ( const [ name, spoil ] of wrong ) {
+			const shop = state();
+			const before = editor( shop ).art;
+			const drawn = art( '0,3175,215900,0' );
+			spoil( drawn );
+			sent.mockResolvedValue( answer( 200, drawn ) );
+			await frame( shop, 'fit' );
+			if (
+				UNSAVED === editor( shop ).said &&
+				before === editor( shop ).art
+			) {
+				refused.push( name );
+			}
+		}
+		expect( refused ).toEqual( wrong.map( ( [ name ] ) => name ) );
+		const said: string[] = [];
+		for ( const text of [ 'null', '7', '"art"' ] ) {
+			const shop = state();
+			sent.mockResolvedValue( new Response( text, { status: 200 } ) );
+			await frame( shop, 'fit' );
+			said.push( editor( shop ).said );
+		}
+		expect( said ).toEqual( [ UNSAVED, UNSAVED, UNSAVED ] );
+	} );
+
+	it( 'leaves Remove graphic with words, the graphic kept where it was refused', async () => {
+		await fc.assert(
+			fc.asyncProperty( status, body, async ( code, text ) => {
+				const shop = state();
+				sent.mockResolvedValue(
+					new Response( text, { status: code } )
+				);
+				await remove( shop );
+				expect( typeof editor( shop ).said ).toBe( 'string' );
+				expect( editor( shop ).art.shown ).toBe( code >= 300 );
+			} )
+		);
 	} );
 } );

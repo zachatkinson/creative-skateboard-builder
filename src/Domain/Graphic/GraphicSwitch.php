@@ -10,9 +10,9 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Domain\Graphic;
 
 /**
- * Whether a kit's builder offers a shopper's own graphic (spec: Your own graphic). Off by default, unlike every other
- * shopper feature's switch, until A3 lets the shop approve and print one (D-2076): only a kit whose settings hold
- * `true` offers it.
+ * Whether a kit's builder offers a shopper's own graphic (spec: Your own graphic): only a kit whose settings hold `true`
+ * offers it. In 1.9.0 it was off by default until A3 let the shop approve and print one (D-2076); from 1.10.0 a kit made
+ * after the update has it on, as the shop-wide default does, and a kit saved before keeps it off (D-2495).
  *
  * @since 1.9.0
  */

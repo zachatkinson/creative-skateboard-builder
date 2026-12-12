@@ -220,7 +220,7 @@ final class Field {
 	 * @since 1.5.0
 	 * @since 1.9.0 The choices' conditions.
 	 *
-	 * @param array<string, string>                      $choices Each value and its label, translated.
+	 * @param array<array-key, string>                   $choices Each value and its label, translated; a key PHP holds as a number, such as "1", is sent as text.
 	 * @param array<string, array<string, list<string>>> $when    By a choice's value, the other fields' ids and the
 	 *                                                            values each must hold for it to be offered.
 	 *

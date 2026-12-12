@@ -51,11 +51,24 @@ machine="${CBUILD_LINUX_MACHINE:-cbuild-ci}"
 source_dir="$PWD"
 commit="$(git rev-parse HEAD)"
 
+# The machine is set up once, and counts as set up only when its setup ran to its end: a mark in the user's home, made
+# after the setup script returns. A first run that died in it, on a mirror or a download, used to leave a machine every
+# later run used as it was, to fail on a missing node or browser with nothing saying why (ALL-N-7, D-2865).
+# shellcheck disable=SC2016 # expanded by the machine's shell.
+mark='$HOME/.cbuild-linux-lane-setup'
 machines="$("${orb[@]}" list -q 2> /dev/null || true)"
+setup=0
 if ! grep -qx "$machine" <<< "$machines"; then
 	echo "linux-lane: making ${machine} (Ubuntu 26.04, ${arch}) and setting it up; this takes some minutes once."
 	"${orb[@]}" create -a "$arch" ubuntu:26.04 "$machine"
+	setup=1
+elif ! "${orb[@]}" run -m "$machine" bash -lc "test -f \"$mark\""; then
+	echo "linux-lane: ${machine}'s setup never finished; setting it up again."
+	setup=1
+fi
+if [ "$setup" = 1 ]; then
 	"${orb[@]}" run -m "$machine" -u root bash -s "$(tr -d '[:space:]' < .nvmrc)" "$(id -un)" < tools/linux-lane-setup.sh
+	"${orb[@]}" run -m "$machine" bash -lc "touch \"$mark\""
 fi
 
 # The lane's ports, as tools/lane.sh exported them, and the clone, then the command, all in the machine's login shell.

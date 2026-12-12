@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildAssembly;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildProblem;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildValidator;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
@@ -91,8 +92,9 @@ final class BuildCheck {
 		if ( null === $read ) {
 			return Verdict::refused( CartRefusal::KitNotFound );
 		}
-		// The kit decides where it says always or never, whatever the request sends (B6, D-651).
-		$assembly = $read->assembled( array_key_exists( 'assembly', $request ) ? self::flag( $request['assembly'] ) : null );
+		// The kit decides where it says always or never, whatever the request sends (B6, D-651); a build with nothing to
+		// put on the deck, counting only the slots given a part, is not assembled (walkthrough D-4, D-2825).
+		$assembly = BuildAssembly::of( $read, array_key_exists( 'assembly', $request ) ? self::flag( $request['assembly'] ) : null, BuildAssembly::filled( $asked ) );
 		$replace  = $request['replace'] ?? null;
 		$replace  = is_string( $replace ) && 1 === preg_match( UuidPattern::PATTERN, $replace ) ? $replace : '';
 		$asking   = array( $kit, $asked, $assembly, $quantity, $replace );

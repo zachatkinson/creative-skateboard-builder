@@ -15,6 +15,8 @@
 		"filters",
 		"matching",
 		"more",
+		"dearest",
+		"step_parts",
 		"refused",
 		"problems",
 		"changes",
@@ -356,6 +358,15 @@
 		"more": {
 			"description": "How many options to ask for to list the next 24, or null when every one that matches is listed.",
 			"type": [ "integer", "null" ]
+		},
+		"dearest": {
+			"description": "From 1.10.0: the price of the current step's dearest part, offered or hidden, listed or not, as the shop writes it; empty on the review. It bounds the room a pick's answer may need (D-2781).",
+			"type": "string"
+		},
+		"step_parts": {
+			"description": "From 1.10.0: how many parts the current step holds, offered and hidden, listed or not; 0 on the review. A step that holds one part keeps no room for swaps (D-2781).",
+			"type": "integer",
+			"minimum": 0
 		},
 		"refused": {
 			"description": "The picks sent that were not taken.",
@@ -774,7 +785,7 @@
 				},
 				"step": {
 					"type": "object",
-					"required": ["slot", "options", "after", "back", "before", "empty", "emptyText", "filters", "found", "hasHelp", "hasLead", "help", "hidden", "lead", "leave", "name", "next", "shelf", "stepName", "tail"],
+					"required": ["slot", "options", "after", "back", "before", "empty", "emptyText", "filters", "found", "hasHelp", "hasLead", "help", "hidden", "lead", "leave", "name", "next", "room", "shelf", "stepName", "tail"],
 					"properties": {
 						"slot": { "description": "The step's slot, or empty at the review.", "type": "string" },
 						"options": {
@@ -914,9 +925,10 @@
 						"leave": {
 							"description": "The step's No risers, where the slot may be left empty.",
 							"type": "object",
-							"required": ["shown", "id", "label", "checked", "delta"],
+							"required": ["shown", "onward", "id", "label", "checked", "delta"],
 							"properties": {
 								"shown": { "type": "boolean" },
+								"onward": { "description": "Whether leaving the slot empty moves the builder on to the next step, as risers the wheels don't need are a step only while the build holds some (1.10.0, D-2617).", "type": "boolean" },
 								"id": { "type": "string" },
 								"label": { "type": "string" },
 								"checked": { "description": "Whether it is picked. The store marks it at its press (#47).", "type": "boolean" },
@@ -925,11 +937,18 @@
 							"additionalProperties": true
 						},
 						"name": { "type": "string" },
+						"room": {
+							"description": "The longest words a pick's answer can bring to the step's cards, kept unseen under them from a pick's press to the shopper's next press (1.10.0, D-2616): every change at the step's dearest price, and the picked card's swap down and up naming its longest name. Empty at the review.",
+							"type": "object",
+							"required": ["style"],
+							"properties": { "style": { "description": "The words as the custom properties --cbuild-room-more, -less, -down and -up, each a CSS string, which the step's lists hold once for every card (D-2781); empty where the step lists nothing.", "type": "string" } },
+							"additionalProperties": true
+						},
 						"next": {
 							"description": "The step's own Next, in the form.",
 							"type": "object",
-							"required": ["value", "text"],
-							"properties": { "value": { "description": "The step it goes to, which the store compares with the press.", "type": "string" }, "text": { "type": "string" } },
+							"required": ["value", "text", "ahead"],
+							"properties": { "value": { "description": "The step it goes to, which the store compares with the press.", "type": "string" }, "text": { "type": "string" }, "ahead": { "description": "The next step's own Next, its words and the step it goes to, or both empty where this Next goes to the review (1.10.0, D-2615, D-2780).", "type": "object", "required": ["text", "value"], "properties": { "text": { "type": "string" }, "value": { "type": "string" } } } },
 							"additionalProperties": true
 						},
 						"shelf": {
@@ -1247,8 +1266,9 @@
 						},
 						"next": {
 							"type": "object",
-							"required": ["ready", "missing", "disabled", "name", "onReview", "onStep", "text", "value"],
+							"required": ["ready", "missing", "disabled", "name", "onReview", "onStep", "text", "value", "ahead"],
 							"properties": {
+								"ahead": { "description": "The words the next step's own Next will say and the step it will go to, which the store shows at Next's press, and at No risers' where it moves the builder on, so the answer, a second late, renames nothing and a press goes where it says; both empty where Next goes to the review, and at the review (1.10.0, D-2615, D-2780).", "type": "object", "required": ["text", "value"], "properties": { "text": { "type": "string" }, "value": { "type": "string" } } },
 								"ready": { "description": "Whether the step's Next goes on: the step has a pick, or needs none; true at the review and on the change panel. Until then the store dims Next (1.1.0).", "type": "boolean" },
 								"missing": { "description": "What a press of the dimmed Next says is missing, such as Choose your deck first., or empty where Next is ready (1.1.0).", "type": "string" },
 								"disabled": { "type": "boolean" },
@@ -1293,7 +1313,7 @@
 				"graphic": {
 					"description": "From 1.9.0 (Module A, A2, D-2154): the editor of the shopper's own graphic. Shown on the deck step where the kit's `own_graphic` is on and the deck it counts takes a graphic.",
 					"type": "object",
-					"required": [ "shown", "kit", "deck", "back", "action", "failed", "unsaved", "uploading", "sending", "lead", "accept", "bleed", "safe", "nonce", "gone", "again", "removed", "kept", "held", "said", "art", "routes" ],
+					"required": [ "shown", "kit", "deck", "back", "action", "failed", "unsaved", "uploading", "sending", "lead", "accept", "bleed", "safe", "nonce", "gone", "again", "removed", "kept", "said", "closed", "art", "routes" ],
 					"properties": {
 						"shown": { "description": "Whether the editor shows.", "type": "boolean" },
 						"kit": { "description": "The kit product's ID.", "type": "integer" },
@@ -1312,9 +1332,9 @@
 						"gone": { "description": "From 1.9.0 (D-2150): said once as a saved build opens without the graphic it was saved with, which the shop no longer keeps; empty otherwise.", "type": "string" },
 						"again": { "description": "From 1.9.0 (the walkthrough's D-9, D-2268): with `gone`, a link to the deck step, where the graphic can be uploaded again: its `url` and `text`, both empty otherwise.", "type": "object", "required": [ "url", "text" ], "properties": { "url": { "type": "string" }, "text": { "type": "string" } } },
 						"kept": { "description": "From 1.9.0 (the 1.9.0 audit's D-6, D-2267): on the deck step, where the deck picked takes no graphic and the shopper's is kept for one that does, the sentence that says so; empty otherwise.", "type": "string" },
-						"held": { "description": "From 1.9.0 (the 1.9.0 audit's UX-7, D-2258): why the build waits out of the cart, on every step where a graphic is placed on its deck, the review's above all; empty where none is.", "type": "string" },
 						"removed": { "description": "From 1.9.0 (D-2226): said once by the script as Remove graphic takes the graphic off the deck, focus moved to the file field; empty where the editor is not shown.", "type": "string" },
 						"said": { "description": "Why the last upload without the script was refused, in words, or empty.", "type": "string" },
+						"closed": { "description": "From 1.10.0 (#294's lane audit, 6, D-2734): on the deck step, true where no image editor of the site saves any type the shop takes, so the upload is not offered and the editor says why; false otherwise.", "type": "boolean" },
 						"art": {
 							"description": "The placed graphic as the server checked it, or the same fields empty (`shown` false) where none is placed. Lengths are whole micrometres round the deck's middle, nose up: x across to the right, y along to the tail.",
 							"type": "object",
@@ -1446,6 +1466,44 @@
 							"type": "object",
 							"required": [ "upload", "place", "remove" ],
 							"properties": { "upload": { "type": "string" }, "place": { "type": "string" }, "remove": { "type": "string" } }
+						}
+					}
+				},
+				"proof": {
+					"description": "From 1.10.0 (Module A, A3, D-2203): the proof of the shopper's own graphic at the review, and the two confirmations' field names. The same fields empty (`shown` false) where no graphic is placed on the build's deck, or the step is not the review.",
+					"type": "object",
+					"required": [ "shown", "white", "src", "styles", "resolution", "band", "prints", "hasLead", "lead", "returns", "fields" ],
+					"properties": {
+						"shown": { "description": "Whether the proof shows.", "type": "boolean" },
+						"white": { "description": "Whether white in the graphic prints white; false where it shows the wood, as the proof then draws it.", "type": "boolean" },
+						"src": { "description": "Where the graphic's image is read, by its owner alone.", "type": "string" },
+						"styles": {
+							"description": "Each box's place, as the editor's `art.styles`, with 1.9.0's `deck` and `shape` (D-2250).",
+							"type": "object",
+							"required": [ "frame", "outside", "bleed", "art", "cut", "safe", "deck", "shape", "holes" ],
+							"properties": {
+								"frame": { "type": "string" },
+								"outside": { "type": "string" },
+								"bleed": { "type": "string" },
+								"art": { "type": "string" },
+								"cut": { "type": "string" },
+								"safe": { "type": "string" },
+								"deck": { "type": "string" },
+								"shape": { "type": "string" },
+								"holes": { "type": "array", "items": { "type": "object", "required": [ "key", "style" ], "properties": { "key": { "type": "integer" }, "style": { "type": "string" } } } }
+							}
+						},
+						"resolution": { "description": "The resolution at print size in the shopper's words.", "type": "string" },
+						"band": { "description": "`sharp`, `soft` or `low`, as the editor's; empty where none is placed.", "type": "string", "enum": [ "sharp", "soft", "low", "" ] },
+						"prints": { "description": "How white prints, in words.", "type": "string" },
+						"hasLead": { "description": "Whether the graphic adds days to the lead time.", "type": "boolean" },
+						"lead": { "description": "The days it adds, in words, or empty.", "type": "string" },
+						"returns": { "description": "The one-off deck's returns notice.", "type": "string" },
+						"fields": {
+							"description": "The confirmations' field names, under the build's own `cbuild`.",
+							"type": "object",
+							"required": [ "proof", "rights" ],
+							"properties": { "proof": { "type": "string" }, "rights": { "type": "string" } }
 						}
 					}
 				},
@@ -2771,6 +2829,9 @@
 			"type": "object",
 			"properties": {
 				"graphic": { "description": "From 1.9.0 (the 1.9.0 audit's D-16, D-2267): on the deck step, where the kit offers the shopper's own graphic and the card's deck takes one, the words that say so; empty otherwise.", "type": "string" },
+				"upload": { "description": "From 1.10.0 (#295, D-2736): on the deck step, on each card whose deck takes the shopper's graphic, the words of its link to the upload, on a line of its own, which `hasUpload` shows on the picked card (D-2812, D-2814); empty otherwise.", "type": "string" },
+				"hasUpload": { "description": "From 1.10.0 (D-2812): whether the card shows the line of its link to the upload, `upload`: on the deck step, on the picked card whose deck takes the shopper's graphic where the editor offers an upload; false otherwise.", "type": "boolean" },
+				"uploadHeld": { "description": "The store's, never the server's: whether the card keeps the room of the line of its link to the upload, unseen, from a deck's press to the next press (1.10.0, #228, D-2814).", "type": "boolean" },
 				"id": { "description": "The part's ID.", "type": "integer" },
 				"preload": {
 					"description": "A deck's board image, which the store fetches as the shopper points at its card: the files the picture will draw it with once picked (1.1.0, D-308).",
@@ -2801,6 +2862,7 @@
 				"hasAlso": { "type": "boolean" },
 				"hasBrand": { "type": "boolean" },
 				"hasDelta": { "description": "Whether the card says its price against the pick. The store sets it at a pick's press (D-356).", "type": "boolean" },
+				"deltaHeld": { "description": "The store's, never the server's: whether the card keeps the room of the step's longest change under its price, from a pick's press to the next press (1.10.0, #228, D-2616).", "type": "boolean" },
 				"hasImage": { "type": "boolean" },
 				"hasLook": { "type": "boolean" },
 				"hasPickedFor": { "type": "boolean" },
@@ -2852,7 +2914,7 @@
 				"stock": { "type": "string" },
 				"stockClass": { "type": "string" },
 				"swaps": { "type": "array", "items": { "$ref": "#/definitions/swap" } },
-				"swapsHeld": { "description": "The store's, never the server's: whether the card keeps a line for its swaps from a pick's press to the next press (#228, D-2213).", "type": "boolean" },
+				"swapsHeld": { "description": "The store's, never the server's: whether the card keeps a line for its swaps from a pick's press to the next press (#228, D-2213), at least as tall as the step's `room` says from 1.10.0 (D-2616).", "type": "boolean" },
 				"url": { "type": "string" },
 				"value": { "description": "The radio's value: the part's ID.", "type": "string" },
 				"width": { "type": "integer" }

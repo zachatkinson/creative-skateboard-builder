@@ -30,6 +30,12 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 	 */
 	public function set_up(): void {
 		global $wpdb;
+		// What is on disk before the test, so what it makes goes after it (#284, #289, D-2609).
+		$this->onDisk = self::onDisk();
+		// No REST server from the test before: WordPress's test case keeps one for the run, and each test that registered
+		// a route registered it on that one again, up to 80,589 handlers and a 1.5 GB peak (#274, D-2603). A test
+		// registers the routes it reaches (restRoutes()).
+		$GLOBALS['wp_rest_server'] = null;
 		// The object cache first: it is the last test's, which may hold what that test's rollback took back, so a read
 		// below would see a value the table no longer has (L3-14's shuffled run, D-1960).
 		wp_cache_flush();
@@ -71,9 +77,61 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 		self::clearQueues();
 		parent::set_up();
 		wp_cache_flush();
+		// Whether the shop offers a shopper's graphic is read once a request (D-2746), and each test is a request: the
+		// suite's one container gives it an adapter with no answer yet.
+		$used = new \CreativeBranding\SkateboardBuilder\Adapter\WooGraphicsUsed( $this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicStore::class ) );
+		$this->container()->set( \CreativeBranding\SkateboardBuilder\Port\GraphicsUsed::class, $used );
+		$this->container()->set( \CreativeBranding\SkateboardBuilder\Adapter\WooGraphicsUsed::class, $used );
 		// WordPress loads the suite at its non-debug error level, which hides deprecations and notices. Every level
 		// is reported while a test runs, and phpunit-integration.xml.dist turns each into a failure.
 		$this->errorLevel = error_reporting( E_ALL ); // phpcs:ignore
+	}
+
+	/**
+	 * What was on disk before the test: whether the network's must-use file was there, the shoppers' graphics' folder,
+	 * and the files in it.
+	 *
+	 * @var array{network: bool, folder: string, files: list<string>}
+	 */
+	private array $onDisk = array(
+		'network' => false,
+		'folder'  => '',
+		'files'   => array(),
+	);
+
+	/**
+	 * The network's must-use file and the shoppers' graphics' files as they are now.
+	 *
+	 * @return array{network: bool, folder: string, files: list<string>}
+	 */
+	private static function onDisk(): array {
+		$folder = (string) ( \CreativeBranding\SkateboardBuilder\Adapter\UploadsFolder::of( Options::UPLOADS_FOLDER . '/' . \CreativeBranding\SkateboardBuilder\Support\GraphicKeys::FOLDER )['dir'] ?? '' );
+		$files  = '' === $folder ? false : glob( $folder . '/*' );
+		return array(
+			'network' => is_file( \CreativeBranding\SkateboardBuilder\Install\NetworkFile::path() ),
+			'folder'  => $folder,
+			'files'   => false === $files ? array() : $files,
+		);
+	}
+
+	/**
+	 * Removes what the test made on disk and left: the network's must-use file, which every activation on a network
+	 * writes and the next process on the site loads (#289), and the shoppers' graphics' files, which the purge's
+	 * benchmark met (#284). A lane's site keeps them from run to run; CI's fresh sites never saw them (D-2609).
+	 */
+	private function leftoversRemoved(): void {
+		if ( ! $this->onDisk['network'] && is_file( \CreativeBranding\SkateboardBuilder\Install\NetworkFile::path() ) ) {
+			\CreativeBranding\SkateboardBuilder\Install\NetworkFile::remove();
+		}
+		if ( '' === $this->onDisk['folder'] ) {
+			return;
+		}
+		$now = glob( $this->onDisk['folder'] . '/*' );
+		foreach ( array_diff( false === $now ? array() : $now, $this->onDisk['files'] ) as $made ) {
+			if ( is_file( $made ) ) {
+				unlink( $made ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- the test's own file.
+			}
+		}
 	}
 
 	/**
@@ -125,6 +183,9 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 	public function tear_down(): void {
 		error_reporting( $this->errorLevel ); // phpcs:ignore
 		parent::tear_down();
+		// The test's server goes with it, and its routes with the server (#274, D-2603).
+		$GLOBALS['wp_rest_server'] = null;
+		$this->leftoversRemoved();
 		// Logs hold no names, emails or addresses (docs/AUDIT.md; the 1.6.0 audit's S9-3 and S13-2).
 		self::assertSame( array(), LogCollector::personal(), 'A log line of the plugin\'s names a person.' );
 	}
@@ -166,6 +227,17 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 			add_filter( 'query', array( $this, '_create_temporary_tables' ) );
 			add_filter( 'query', array( $this, '_drop_temporary_tables' ) );
 		}
+	}
+
+	/**
+	 * WooCommerce's mailer built again, with no mail sent yet. It is built once a process, and each test puts back the
+	 * hooks it began with, so a mailer an earlier test built has lost its header, footer and order details and its
+	 * emails their actions; built again, each email reads its settings as they now are.
+	 */
+	protected static function freshMailer(): void {
+		( new \ReflectionProperty( \WC_Emails::class, 'instance' ) )->setValue( null, null );
+		WC()->mailer();
+		reset_phpmailer_instance();
 	}
 
 	/**
@@ -285,6 +357,26 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 	 */
 	protected function service( string $id ) {
 		return $this->container()->get( $id );
+	}
+
+	/**
+	 * Registers the REST routes this test reaches, once each, on its own server (#274, D-2603). The plugin adds its
+	 * routes once a process, at the first `rest_api_init`, and WordPress takes the hooks back after each test, so a
+	 * test registers what it asks for. A server not yet built is built here, which fires `rest_api_init` once; one the
+	 * test already built is given the routes by firing it again.
+	 *
+	 * @param class-string<\CreativeBranding\SkateboardBuilder\Hookable> ...$hookables The routes' classes.
+	 */
+	protected function restRoutes( string ...$hookables ): \WP_REST_Server {
+		foreach ( $hookables as $hookable ) {
+			$this->service( $hookable )->register();
+		}
+		if ( null === ( $GLOBALS['wp_rest_server'] ?? null ) ) {
+			return rest_get_server();
+		}
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, to build the routes.
+		do_action( 'rest_api_init', rest_get_server() );
+		return rest_get_server();
 	}
 
 	/**

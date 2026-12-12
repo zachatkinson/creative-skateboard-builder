@@ -61,6 +61,30 @@ final class GraphicPurgeTest extends TestCase {
 		self::assertSame( array(), $this->graphics->records );
 	}
 
+	// D-2729: a page's deletions run as one batch of the folder, so it is listed once, not twice a graphic.
+	public function test_a_page_of_graphics_is_deleted_in_one_batch_of_the_folder(): void {
+		$this->keep( 'a', -7 * self::DAY );
+		$this->keep( 'b', -7 * self::DAY );
+		$this->keep( 'c', 0 );
+		self::assertSame( 2, $this->purge->withFolder( $this->graphics )->run( 0 ) );
+		self::assertSame( 1, $this->graphics->batches );
+		$this->keep( 'd', -7 * self::DAY );
+		self::assertSame( 1, $this->purge->run( 0 ) );
+		self::assertSame( 1, $this->graphics->batches, 'a copy: the purge it was made from lists nothing' );
+		self::assertSame( array( 'c' ), array_keys( $this->graphics->records ) );
+	}
+
+	// D-2806: the purge reads a graphic's orders through HoldingOrders, the one home: 1.10.0's list, else the one order
+	// 1.9.0 kept, and none for a 1.9.0 graphic kept with no order, which goes by the unordered clock.
+	public function test_a_graphic_of_1_9_0_is_held_by_its_one_order_and_one_with_none_asks_for_none(): void {
+		$this->graphics->orders[9] = null;
+		$this->keep( 'a', -400 * self::DAY, 9 );
+		$this->keep( 'b', -7 * self::DAY );
+		self::assertSame( 1, $this->purge->run( 0 ) );
+		self::assertSame( array( 'a' ), array_keys( $this->graphics->records ), 'its one order, not completed, holds it' );
+		self::assertSame( array( array( 9 ) ), $this->graphics->orderReads, 'and order 0 is never asked for' );
+	}
+
 	public function test_the_days_are_the_shops(): void {
 		$this->graphics->settings = array( 'graphic_unordered_days' => 1 );
 		$this->keep( 'a', -self::DAY );
@@ -85,6 +109,58 @@ final class GraphicPurgeTest extends TestCase {
 	public function test_a_graphic_whose_order_is_gone_ends_as_one_no_order_holds(): void {
 		$this->keep( 'a', -7 * self::DAY, 9 );
 		self::assertSame( 1, $this->purge->run( 0 ) );
+	}
+
+	// A4's audit, A-5 (D-2690): an order that ended, cancelled, failed or refunded, where the status hook never reached
+	// the plugin (it was inactive, or the status was written by an import), lets go of its graphic all the same, from
+	// when the order was last changed: the daily run reads it, so the graphic is not kept for good.
+	public function test_an_order_that_ended_unseen_lets_its_graphic_go_from_its_last_change(): void {
+		$this->graphics->orders[9] = null;
+		$this->graphics->orders[8] = null;
+		$this->graphics->ended[9]  = $this->clock->now()->setTimestamp( $this->clock->timestamp() - 7 * self::DAY );
+		$this->graphics->ended[8]  = $this->clock->now()->setTimestamp( $this->clock->timestamp() - 7 * self::DAY + 1 );
+		$this->keep( 'a', -400 * self::DAY, 9, 'user:1', array( 9 ) );
+		$this->keep( 'b', -400 * self::DAY, 8, 'user:1', array( 8 ) );
+		self::assertSame( 1, $this->purge->run( 0 ) );
+		self::assertSame( array( 'b' ), array_keys( $this->graphics->records ) );
+		// One an open order holds too is kept.
+		$this->graphics->orders[7] = null;
+		$this->keep( 'c', -400 * self::DAY, 8, 'user:1', array( 8, 7 ) );
+		$this->clock->advance( 1 );
+		self::assertSame( 1, $this->purge->run( 0 ) );
+		self::assertSame( array( 'c' ), array_keys( $this->graphics->records ) );
+	}
+
+	public function test_an_order_that_ended_unseen_before_another_let_it_go_keeps_it_from_the_later(): void {
+		// D-2690 with D-2689: the later of the release kept and the unseen end.
+		$this->graphics->orders[9] = null;
+		$this->graphics->ended[9]  = $this->clock->now()->setTimestamp( $this->clock->timestamp() - 30 * self::DAY );
+		$this->keep( 'a', -400 * self::DAY, 9, 'user:1', array( 9 ), -7 * self::DAY + 1 );
+		self::assertSame( 0, $this->purge->run( 0 ), 'kept from its release, a day less than the unordered days ago' );
+		self::assertSame( array( 'a' ), array_keys( $this->graphics->records ) );
+	}
+
+	// D-2448, D-2496 (D-2507): a graphic its orders let go, by an order's end or a refusal, goes the unordered days after
+	// it was let go, not after it came.
+	public function test_a_graphic_let_go_goes_the_unordered_days_after_it_was_let_go(): void {
+		$this->keep( 'a', -400 * self::DAY, 0, 'user:1', array(), -7 * self::DAY );
+		$this->keep( 'b', -400 * self::DAY, 0, 'user:1', array(), -7 * self::DAY + 1 );
+		self::assertSame( 1, $this->purge->run( 0 ) );
+		self::assertSame( array( 'b' ), array_keys( $this->graphics->records ) );
+	}
+
+	// Many orders to one graphic (D-2507): it is kept while any order holding it is open, and goes the ordered days after
+	// the last of them is completed.
+	public function test_a_graphic_two_orders_hold_waits_for_both(): void {
+		$this->graphics->orders[9] = $this->clock->now()->setTimestamp( $this->clock->timestamp() - 400 * self::DAY );
+		$this->graphics->orders[8] = null;
+		$this->keep( 'a', -400 * self::DAY, 9, 'user:1', array( 9, 8 ) );
+		self::assertSame( 0, $this->purge->run( 0 ), 'the second order is open' );
+		$this->graphics->orders[8] = $this->clock->now()->setTimestamp( $this->clock->timestamp() - 90 * self::DAY + 1 );
+		self::assertSame( 0, $this->purge->run( 0 ), 'ninety days after the later, less a second' );
+		$this->clock->advance( 1 );
+		self::assertSame( 1, $this->purge->run( 0 ) );
+		self::assertSame( array( 9, 8 ), $this->graphics->orderReads[ count( $this->graphics->orderReads ) - 1 ] ?? null, 'both orders asked for' );
 	}
 
 	public function test_deleting_as_it_reads_passes_over_none(): void {
@@ -192,6 +268,17 @@ final class GraphicPurgeTest extends TestCase {
 		);
 		self::assertSame( array( 'b', 'c', 'z' ), array_keys( $this->graphics->records ) );
 		self::assertArrayNotHasKey( 'a.png', $this->graphics->files );
+	}
+
+	public function test_a_graphics_print_file_goes_with_it_in_either_type(): void {
+		$privacy = new GraphicPrivacy( $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ), $this->graphics );
+		$this->keep( 'a', -2, 0, 'user:5' );
+		// A line's file each, in either type (D-2685).
+		$this->graphics->files['a.print.7.png'] = 'print';
+		$this->graphics->files['a.print.9.jpg'] = 'print';
+		$this->graphics->files['b.print.7.png'] = 'another\'s';
+		$privacy->erase( 5 );
+		self::assertSame( array( 'b.print.7.png' ), array_keys( $this->graphics->files ) );
 	}
 
 	// Audit #7 (D-2225): the export's archive holds the images themselves, each by its file's name.
@@ -336,8 +423,15 @@ final class GraphicPurgeTest extends TestCase {
 		return new DateTimeImmutable( '@' . ( $this->clock->timestamp() + $age ) );
 	}
 
-	private function keep( string $token, int $age, int $order = 0, string $owner = 'user:1' ): void {
-		$graphic                                    = new Graphic( $token, $owner, GraphicType::Png, 10, 10, 5, new DateTimeImmutable( '@' . ( $this->clock->timestamp() + $age ) ), $order );
+	/**
+	 * A graphic kept.
+	 *
+	 * @param list<int> $orders   The orders that hold it, from 1.10.0.
+	 * @param int|null  $released Seconds from now it was let go, or null.
+	 */
+	private function keep( string $token, int $age, int $order = 0, string $owner = 'user:1', array $orders = array(), ?int $released = null ): void {
+		$let                                        = null === $released ? null : new DateTimeImmutable( '@' . ( $this->clock->timestamp() + $released ) );
+		$graphic                                    = new Graphic( $token, $owner, GraphicType::Png, 10, 10, 5, new DateTimeImmutable( '@' . ( $this->clock->timestamp() + $age ) ), $order, $orders, $let );
 		$this->graphics->records[ $graphic->token ] = $graphic;
 		$this->graphics->files[ $graphic->fileName() ]  = 'bytes';
 	}
