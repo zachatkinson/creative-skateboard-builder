@@ -1786,6 +1786,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2928 · Site Health's free space test is critical wherever an upload is refused · 2026-12-12](#d-2928--site-healths-free-space-test-is-critical-wherever-an-upload-is-refused--2026-12-12)
 - [D-2929 · The Info tab has a row for every setting: the printing's six, the shop's switch defaults and the Recommended order · 2026-12-12](#d-2929--the-info-tab-has-a-row-for-every-setting-the-printings-six-the-shops-switch-defaults-and-the-recommended-order--2026-12-12)
 - [D-2930 · A browser test opens the settings' three cards of 1.10.0, reads them with axe, saves by keyboard and follows a refusal to its field · 2026-12-12](#d-2930--a-browser-test-opens-the-settings-three-cards-of-1100-reads-them-with-axe-saves-by-keyboard-and-follows-a-refusal-to-its-field--2026-12-12)
+- [D-2931 · The describe test builds its fields inside each test, so StrykerJS runs D-2822's mutants against assertions · 2026-12-12](#d-2931--the-describe-test-builds-its-fields-inside-each-test-so-strykerjs-runs-d-2822s-mutants-against-assertions--2026-12-12)
 
 ## The decisions
 
@@ -24932,5 +24933,15 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 **Decision.** One test of `settings.spec.ts` opens the three, runs axe, types a file size, turns a default off with its radio group's arrow key, and types a bleed the server refuses. The summary takes the focus, the refused card is open and the others shut, axe runs again, the summary's link lands on the field, and nothing is saved. A bleed typed with a comma, as a French keypad types it (D-2924), then saves with the rest. A11Y.md cites the test.
 
 **Tests.** The test passes on chromium-desktop, chromium-phone, fr-ca and rtl, and is skipped on no-js with the rest of the spec, since WooCommerce's save button needs a script. Break, the bleed given another field's name: "Locator: getByLabel('Print bleed') Expected: visible. Error: element(s) not found" (`settings.spec.ts:240`).
+
+**Status:** Accepted.
+
+### D-2931 · The describe test builds its fields inside each test, so StrykerJS runs D-2822's mutants against assertions · 2026-12-12
+
+**Context.** The mutants of D-2822's branch in `assets/src/admin/form/describe.ts`, nine by the copy lane's count and eleven in the lines as they stand, passed `npm run mutate:js` only as timeouts. `admin-form-describe.test.ts` built its fields once in the body of a `describe()`, which Vitest runs as it collects the file, outside any test. StrykerJS counts a mutant reached there as static: it cannot say which tests cover it, so it runs it against every test that loads the file, 86 here, inside a time limit, and whether the mutant is killed or times out turns on the machine's load. The copy lane's run timed out all of them; a quiet run of the same lines here killed ten and timed out one. A timeout counts as detected, so the floor never saw it.
+
+**Decision.** The fields are made inside each test. Nothing else in the file calls the code outside a test. No mutant is an equivalent: all eleven in lines 364 to 373 are now killed by an assertion of "shows a read-only field as its control turned off" or "draws a line the server only says as its words in full".
+
+**Tests.** `npx stryker run --mutate assets/src/admin/form/describe.ts:364-373`, read from its JSON report: before, 11 static, 10 killed and 1 timed out; after, 0 static and 11 killed, each by an assertion's message, such as "expected true to be undefined".
 
 **Status:** Accepted.

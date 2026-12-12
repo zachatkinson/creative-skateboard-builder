@@ -18,3 +18,4 @@
 - Site Health's free space test is critical wherever an upload is refused: it read Recommended while the largest file the shop takes no longer fit (D-2928).
 - Site Health's Info tab lists the six printing settings, the shop's defaults for the kits' features and the Recommended order, with the other settings (D-2929).
 - A browser test opens the settings' Kit features, Shoppers' own graphics and Proofs, approval and printing cards, reads them with axe, saves by keyboard and follows a refusal to its field (D-2930).
+- StrykerJS runs the mutants of a line the server only says against the tests that cover them, where it had run them as static mutants that could pass by timing out (D-2931).
