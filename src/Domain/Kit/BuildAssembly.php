@@ -33,7 +33,8 @@ final class BuildAssembly {
 				return true;
 			}
 		}
-		return array() !== array_diff_key( $picked, array( SlotKey::DECK => true ) );
+		unset( $picked[ SlotKey::DECK ] );
+		return array() !== $picked;
 	}
 
 	/**
