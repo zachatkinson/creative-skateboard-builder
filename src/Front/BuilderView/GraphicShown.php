@@ -56,7 +56,7 @@ final class GraphicShown {
 	 * @param string $token The graphic's token.
 	 * @param int    $order The order whose line holds it, where staff who may see that order ask (D-2832).
 	 */
-	public static function original( string $token, int $order = 0 ): string {
+	public static function original( string $token, int $order ): string {
 		return self::read( array(), $token, $order );
 	}
 

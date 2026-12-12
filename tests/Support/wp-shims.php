@@ -332,6 +332,32 @@ if ( ! function_exists( 'wp_create_nonce' ) ) {
 		return 'nonce-' . $action;
 	}
 }
+if ( ! function_exists( 'is_user_logged_in' ) ) {
+	function is_user_logged_in(): bool {
+		return 0 !== get_current_user_id();
+	}
+}
+if ( ! function_exists( 'wp_set_current_user' ) ) {
+	// The user a test's request runs as, and each one set, in order, for a test to read.
+	function wp_set_current_user( int $id ): void {
+		$GLOBALS['cbuild_test_user']        = $id;
+		$GLOBALS['cbuild_test_users_set'][] = $id;
+	}
+}
+if ( ! function_exists( 'wp_validate_auth_cookie' ) ) {
+	// The user the test's sign-in cookie names, or false with none; the scheme asked for is kept for a test to read.
+	function wp_validate_auth_cookie( string $cookie = '', string $scheme = '' ): int|false {
+		$GLOBALS['cbuild_test_cookie_asked'][] = array( $cookie, $scheme );
+		return $GLOBALS['cbuild_test_cookie_user'] ?? false;
+	}
+}
+if ( ! function_exists( 'wp_verify_nonce' ) ) {
+	// Good for the action it names, and only for the user it was made for, as WordPress's.
+	function wp_verify_nonce( string $nonce, string|int $action = -1 ): int|false {
+		$GLOBALS['cbuild_test_nonce_checked_as'][] = get_current_user_id();
+		return 'nonce-' . $action === $nonce ? 1 : false;
+	}
+}
 if ( ! function_exists( 'add_query_arg' ) ) {
 	// Either form, as WordPress's (Tests\Support\WordPressAddress, ALL-H4-8, D-2440).
 	function add_query_arg( array|string $args, mixed $url, mixed $address = null ): string {

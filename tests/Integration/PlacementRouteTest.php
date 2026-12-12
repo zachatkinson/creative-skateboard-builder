@@ -158,10 +158,12 @@ final class PlacementRouteTest extends CartTestCase {
 		self::assertSame( 'aspect-ratio:247650/844550;inline-size:calc(var(--cbuild-graphic-room,70vh)*247650/844550)', $view['styles']['frame'] );
 		self::assertStringEndsWith( ';border-radius:50%/13.2812%', $view['styles']['cut'], 'the ends rounded by half the width' );
 		self::assertCount( 8, $view['styles']['holes'] );
-		// The display copy's address (PERF-3, D-2297).
-		self::assertSame( rest_url( 'cbuild/v1/graphics/' . self::TOKEN ) . '&size=view', rawurldecode( (string) remove_query_arg( '_wpnonce', $view['src'] ) ) );
+		// The display copy's address (PERF-3, D-2297), with the nonce for reading this graphic alone and no REST nonce
+		// (the release audit's SEC-10, D-2876).
+		self::assertSame( rest_url( 'cbuild/v1/graphics/' . self::TOKEN ) . '&size=view', rawurldecode( (string) remove_query_arg( \CreativeBranding\SkateboardBuilder\Rest\GraphicReadNonce::PARAM, $view['src'] ) ) );
 		parse_str( (string) wp_parse_url( $view['src'], PHP_URL_QUERY ), $query );
-		self::assertNotFalse( wp_verify_nonce( (string) ( $query['_wpnonce'] ?? '' ), 'wp_rest' ), 'an image sends no header, so a signed-in shopper is known by the REST nonce in its address' );
+		self::assertArrayNotHasKey( '_wpnonce', $query );
+		self::assertNotFalse( wp_verify_nonce( (string) ( $query[ \CreativeBranding\SkateboardBuilder\Rest\GraphicReadNonce::PARAM ] ?? '' ), \CreativeBranding\SkateboardBuilder\Rest\GraphicReadNonce::action( self::TOKEN ) ), 'an image sends no header, so a signed-in shopper is known by the nonce for this graphic in its address' );
 	}
 
 	public function test_the_placement_is_kept_with_the_visit_and_taken_off_by_delete(): void {
