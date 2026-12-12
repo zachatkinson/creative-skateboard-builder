@@ -51,7 +51,6 @@ final readonly class GraphicKept {
 	 */
 	public function endsAt( array $held ): ?DateTimeImmutable {
 		$last = null;
-		$any  = false;
 		foreach ( $this->orders as $order ) {
 			if ( ! array_key_exists( $order, $held ) ) {
 				continue;
@@ -60,12 +59,12 @@ final readonly class GraphicKept {
 			if ( null === $completed ) {
 				return null;
 			}
-			$any  = true;
 			$last = null === $last ? $completed : max( $last, $completed );
 		}
-		$from     = null === $this->released ? $this->uploaded : max( $this->uploaded, $this->released );
-		$unheld   = $from->setTimestamp( $from->getTimestamp() + $this->retention->unorderedDays * self::DAY );
-		$finished = $any ? $this->retention->endsAt( $this->uploaded, true, $last ) : null;
+		$from   = null === $this->released ? $this->uploaded : max( $this->uploaded, $this->released );
+		$unheld = $from->setTimestamp( $from->getTimestamp() + $this->retention->unorderedDays * self::DAY );
+		// With no order there holding it, the last is null and so is the ordered clock's end.
+		$finished = $this->retention->endsAt( $this->uploaded, true, $last );
 		// The later of the ordered clock and the unordered one from the last to let go (A4's audit, A-4, D-2689): an
 		// order that let go since another was completed may be paid on a second try, and holds it again.
 		return null === $finished ? $unheld : max( $unheld, $finished );

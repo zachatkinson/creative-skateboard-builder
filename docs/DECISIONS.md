@@ -1782,6 +1782,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2904 · The delivery filters are given graphic_lead_days, and the deck's cart line says the days · 2026-12-12](#d-2904--the-delivery-filters-are-given-graphic_lead_days-and-the-decks-cart-line-says-the-days--2026-12-12)
 - [D-2940 · The readme's changelog keeps the releases from 1.0.0, and a unit test holds its length · 2026-12-12](#d-2940--the-readmes-changelog-keeps-the-releases-from-100-and-a-unit-test-holds-its-length--2026-12-12)
 - [D-2941 · colinodell/json5 goes to 3.1.1 for the advisory published on 12 Dec · 2026-12-12](#d-2941--colinodelljson5-goes-to-311-for-the-advisory-published-on-12-dec--2026-12-12)
+- [D-2954 · GraphicKept reads the last completion alone, with no flag beside it · 2026-12-12](#d-2954--graphickept-reads-the-last-completion-alone-with-no-flag-beside-it--2026-12-12)
 
 ## The decisions
 
@@ -24923,5 +24924,15 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 **Decision.** `composer update colinodell/json5`: 3.0.0 to 3.1.1 in `composer.lock`, nothing else moved. No dependency is added, and Dependabot's rule (after the tag) is for its own pull requests; an advisory that fails the audit is fixed where it fails.
 
 **Tests.** Red: CI's "Found 1 security vulnerability advisory affecting 1 package". Green: `composer audit:deps`, "No security vulnerability advisories found." twice and "found 0 vulnerabilities".
+
+**Status:** Accepted.
+
+### D-2954 · GraphicKept reads the last completion alone, with no flag beside it · 2026-12-12
+
+**Context.** The domain's milestone-wide run failed on "Caught by static analysis and by no test: FalseValue src/Domain/Graphic/GraphicKept.php, 1 (allowed 0), at line(s) 54": `$any = false` in `endsAt()`. `$any` was true exactly where `$last` was not null, and `GraphicRetention::endsAt()` answers null for an ordered graphic with no completion, so the flag said nothing `$last` did not, and no test could tell the mutant from the code.
+
+**Decision.** The flag is removed: the ordered clock's end is `GraphicRetention::endsAt( $uploaded, true, $last )`, null with no order there holding it. No mutant is left, and nothing is added to `tools/infection-static-allowed.txt`.
+
+**Tests.** `composer test:coverage`: 100.00 % (2975/2975) of the domain's lines, 3117 of 3117 branches. The domain's Infection run on the file: every mutant killed by a test, none by static analysis alone.
 
 **Status:** Accepted.
