@@ -17,9 +17,6 @@ use CreativeBranding\SkateboardBuilder\Health\NameKeyAction;
 use CreativeBranding\SkateboardBuilder\Health\NameKeyHealth;
 use CreativeBranding\SkateboardBuilder\Health\SiteHealth;
 use CreativeBranding\SkateboardBuilder\Hooks\GraphicHooks;
-use CreativeBranding\SkateboardBuilder\Install\Migrations\Cursor;
-use CreativeBranding\SkateboardBuilder\Install\Migrations\GraphicNameKeyMigration;
-use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationRegistry;
 use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
@@ -78,19 +75,28 @@ final class GraphicNamesTest extends IntegrationTestCase {
 		parent::tear_down();
 	}
 
-	public function test_the_key_is_made_by_the_update_and_activation_once_and_kept(): void {
-		self::assertContains( GraphicNameKeyMigration::class, MigrationRegistry::CLASSES, 'a step of the update and of activation' );
-		$key = GraphicNameKey::current();
-		self::assertIsString( $key, 'the suite\'s site was activated' );
-		self::assertMatchesRegularExpression( '/\A[0-9a-f]{64}\z/', $key, '32 random bytes' );
-		$autoload = wp_load_alloptions();
-		self::assertArrayHasKey( GraphicNameKey::OPTION, $autoload, 'every graphic read needs it, so it costs no query' );
-		self::assertContains( GraphicNameKey::OPTION, Options::names(), 'uninstall deletes it' );
-		$migration = new GraphicNameKeyMigration();
-		self::assertSame( 'graphic_name_key_1', $migration->key() );
-		self::assertTrue( $migration->run( Cursor::start() )->toArray() === Cursor::done()->toArray(), 'it runs whole' );
-		$migration->run( Cursor::start() );
-		self::assertSame( $key, GraphicNameKey::current(), 'run twice, the key is the one files were named by' );
+	// D-2807: the key is made by the first file stored, never by the update or activation, and once made it is autoloaded,
+	// kept, and deleted by uninstall.
+	public function test_the_key_is_made_by_the_first_file_stored_and_kept(): void {
+		$was = get_option( GraphicNameKey::OPTION );
+		try {
+			delete_option( GraphicNameKey::OPTION );
+			self::assertNull( GraphicNameKey::current() );
+			$graphic = $this->kept( 0 );
+			$key     = GraphicNameKey::current();
+			self::assertIsString( $key, 'made by the upload' );
+			self::assertMatchesRegularExpression( '/\A[0-9a-f]{64}\z/', $key, '32 random bytes' );
+			$autoload = wp_load_alloptions( true );
+			self::assertArrayHasKey( GraphicNameKey::OPTION, $autoload, 'every graphic read needs it, so it costs no query' );
+			self::assertContains( GraphicNameKey::OPTION, Options::names(), 'uninstall deletes it' );
+			$this->kept( 0 );
+			self::assertSame( $key, GraphicNameKey::current(), 'the next upload keeps the key the first was named by' );
+			self::assertNotNull( $this->service( GraphicFiles::class )->found( $graphic->fileName() ) );
+		} finally {
+			if ( is_string( $was ) ) {
+				update_option( GraphicNameKey::OPTION, $was, true );
+			}
+		}
 	}
 
 	public function test_a_key_that_is_missing_or_not_a_key_is_made_by_the_first_upload_and_one_that_is_kept(): void {
@@ -220,7 +226,8 @@ final class GraphicNamesTest extends IntegrationTestCase {
 	// A4's lane audit, F2 (D-2705): a database restored from elsewhere brings another key. The folder's mark tells it,
 	// so the sweep keeps every file it can't match, ordered ones among them, says why once, and Site Health says it too.
 	public function test_a_changed_key_keeps_every_file_the_sweep_cannot_match_and_says_so(): void {
-		$was   = (string) get_option( GraphicNameKey::OPTION );
+		// The site's key, as its first stored file makes it; a bare install has none (D-2807).
+		$was   = (string) GraphicNameKey::made();
 		$order = wc_create_order();
 		$order->save();
 		$held   = $this->kept( (int) $order->get_id() );
@@ -373,7 +380,7 @@ final class GraphicNamesTest extends IntegrationTestCase {
 	}
 
 	public function test_a_graphic_uploaded_under_another_key_is_found_once_the_key_is_put_back(): void {
-		$was = (string) get_option( GraphicNameKey::OPTION );
+		$was = (string) GraphicNameKey::made();
 		update_option( GraphicNameKey::OPTION, str_repeat( 'e5', 32 ), true );
 		try {
 			$graphic = $this->upload();
@@ -391,7 +398,7 @@ final class GraphicNamesTest extends IntegrationTestCase {
 	// overwritten after its file is stored under it. The record keeps the stem the file was stored under, so the file is
 	// still read, served and deleted with its graphic.
 	public function test_a_file_stored_under_a_key_another_request_then_overwrote_is_still_read(): void {
-		$was   = (string) get_option( GraphicNameKey::OPTION );
+		$was   = (string) GraphicNameKey::made();
 		$won   = str_repeat( 'f6', 32 );
 		$race  = static function ( mixed $format ) use ( $won ): mixed {
 			update_option( GraphicNameKey::OPTION, $won, true );
@@ -480,7 +487,7 @@ final class GraphicNamesTest extends IntegrationTestCase {
 	// D-2715 settles D-2705's owner call: staff with manage_woocommerce use the site's key from Site Health, and the sweep
 	// starts again, keeping every recorded file whichever key named it and deleting only what no record names.
 	public function test_staff_use_the_sites_key_and_the_sweep_keeps_every_recorded_file(): void {
-		$was    = (string) get_option( GraphicNameKey::OPTION );
+		$was    = (string) GraphicNameKey::made();
 		$before = $this->kept( 0 );
 		$older  = $this->old( 0 );
 		$orphan = $this->kept( 0 );

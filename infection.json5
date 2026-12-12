@@ -406,7 +406,6 @@
 			// migration's run of it: GraphicNamesTest proves both in wp-env; the stem it keys is Domain\Graphic\GraphicStem's,
 			// mutated (the lane audit of A4's fixes, D-2725).
 			"Support/GraphicNameKey.php",
-			"Install/Migrations/GraphicNameKeyMigration.php",
 			// "Use this site's key": a capability, a nonce, wp_die() and a redirect through admin-post.php, as
 			// GraphicReviewActions (D-2715, D-2725). GraphicNamesTest runs every line; what it decides is
 			// Service\NameKeyHolds', mutated.
