@@ -1788,6 +1788,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2953 · The order's graphic keys are read on every line, and each is held to its underscore · 2026-12-12](#d-2953--the-orders-graphic-keys-are-read-on-every-line-and-each-is-held-to-its-underscore--2026-12-12)
 - [D-2954 · GraphicKept reads the last completion alone, with no flag beside it · 2026-12-12](#d-2954--graphickept-reads-the-last-completion-alone-with-no-flag-beside-it--2026-12-12)
 - [D-2955 · A test's French is one helper, which unloads the text domain as one WordPress may load again · 2026-12-12](#d-2955--a-tests-french-is-one-helper-which-unloads-the-text-domain-as-one-wordpress-may-load-again--2026-12-12)
+- [D-2956 · Two assertions that could not fail say something: the kit's focus before it draws, and a route's refusal · 2026-12-12](#d-2956--two-assertions-that-could-not-fail-say-something-the-kits-focus-before-it-draws-and-a-routes-refusal--2026-12-12)
 
 ## The decisions
 
@@ -24991,5 +24992,15 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 The helper also puts WordPress's text-domain registry back. `load_textdomain()` tells the registry where the domain's files are (l10n.php:964), which the suite's site never knows, since the plugin is loaded there and not activated. With the mark gone and the path left, the whole suite's run had two failures: `OrderEmailTest::test_an_email_written_in_french_names_the_build_in_french_in_every_form` and `ShareCardTest::test_the_cards_name_and_total_are_in_the_pages_language` give their own French through a `gettext` filter, and read the catalogue's, loaded just in time ("8.5 po" for the 8.5″ the test's pattern gives). Each passes alone. Until now the mark was what kept the catalogue out of them: they passed by the leak.
 
 **Tests.** Red, the helper without the `true`: `ListWordsTest::test_two_and_three_items_are_joined_in_the_plugins_french_not_cores`, "Failed asserting that an array does not have the key 'creative-skateboard-builder'." The duplication baseline for the tests loses two clones (294 to 292).
+
+**Status:** Accepted.
+
+### D-2956 · Two assertions that could not fail say something: the kit's focus before it draws, and a route's refusal · 2026-12-12
+
+**Context.** ALL-L-5: `part-specs.test.ts` asserted, before the kit's cards were drawn, that the focused element's ID was not `heading-deck`, an element not in the document then. ALL-L-6: `GraphicRouteTest`'s 42 status assertions gave no body, so a wrong status (#318's 503) did not say which refusal answered.
+
+**Decision.** The Vitest line asserts what `land()` has done by then: nothing is focused, the server's own control, hidden behind the kit, not taken in its place. `GraphicRouteTest::assertAnswered()` holds a status and prints the answer's data where it is another; every status assertion in the class goes through it.
+
+**Tests.** Break for ALL-L-5: `land()` taking the first control whether or not it is hidden; "moves focus to the first card's heading, where every card of the kit is shut" fails with four others. ALL-L-6 changes a failure's message alone: with one expectation changed from 413 to 201 by hand the failure reads "It answered: {"code":"cbuild_graphic_bytes","message":"This file is over 10 MB. Save a smaller copy and upload that.","data":{"status":413}} Failed asserting that 413 is identical to 201.".
 
 **Status:** Accepted.
