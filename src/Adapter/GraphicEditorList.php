@@ -36,8 +36,8 @@ final class GraphicEditorList {
 	 * @since 1.9.0
 	 * @since 1.10.0 A subclass of either stands for it; `$parents` added.
 	 *
-	 * @param mixed                                $editors The editors' class names, in the shop's order.
-	 * @param (Closure(string): list<string>)|null $parents An editor's parent classes; null reads the classes PHP knows.
+	 * @param mixed                                 $editors The editors' class names, in the shop's order.
+	 * @param (Closure(string): array<string>)|null $parents An editor's parent classes; null reads the classes PHP knows.
 	 * @return list<string>
 	 */
 	public static function kept( mixed $editors, ?Closure $parents = null ): array {
@@ -59,11 +59,13 @@ final class GraphicEditorList {
 	 * before it asks for the list (wp-includes/media.php:4419 and :4420 in WordPress 7.1.5, the filter at :4430), and
 	 * calls each name's `test()` itself (:4449), which loads a plugin's class the same way.
 	 *
+	 * PHP keys each by its own name, and `kept()` reads the values alone.
+	 *
 	 * @param string $editor The editor's class name.
-	 * @return list<string>
+	 * @return array<string>
 	 */
 	private static function parents( string $editor ): array {
 		$parents = class_exists( $editor ) ? class_parents( $editor ) : false;
-		return false === $parents ? array() : array_values( $parents );
+		return false === $parents ? array() : $parents;
 	}
 }

@@ -1783,6 +1783,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2940 · The readme's changelog keeps the releases from 1.0.0, and a unit test holds its length · 2026-12-12](#d-2940--the-readmes-changelog-keeps-the-releases-from-100-and-a-unit-test-holds-its-length--2026-12-12)
 - [D-2941 · colinodell/json5 goes to 3.1.1 for the advisory published on 12 Dec · 2026-12-12](#d-2941--colinodelljson5-goes-to-311-for-the-advisory-published-on-12-dec--2026-12-12)
 - [D-2950 · A line deleted between a refusal's two reads has a test · 2026-12-12](#d-2950--a-line-deleted-between-a-refusals-two-reads-has-a-test--2026-12-12)
+- [D-2951 · The editor list's two array_values() mutants: one killed, one removed with its call · 2026-12-12](#d-2951--the-editor-lists-two-array_values-mutants-one-killed-one-removed-with-its-call--2026-12-12)
 - [D-2954 · GraphicKept reads the last completion alone, with no flag beside it · 2026-12-12](#d-2954--graphickept-reads-the-last-completion-alone-with-no-flag-beside-it--2026-12-12)
 
 ## The decisions
@@ -24935,6 +24936,16 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 **Decision.** `InMemoryGraphicReviews::$leaves` names a line the fake deletes as its lock is taken, and `GraphicApprovalTest` refuses that line: the answer is Missing, nothing is refunded and the lock is let go.
 
 **Tests.** Red, with the return removed: `test_a_line_deleted_while_its_refusal_waited_for_the_lock_is_missing`, "Error: Call to a member function refuse() on null", `GraphicApproval.php:153`.
+
+**Status:** Accepted.
+
+### D-2951 · The editor list's two array_values() mutants: one killed, one removed with its call · 2026-12-12
+
+**Context.** The same run left two `UnwrapArrayValues` mutants escaped in `Adapter\GraphicEditorList` (:54, :67). The first is real: `array_unique()` keeps the first key of each value, so an editor met twice before another leaves a gap, and the tests' lists had every repeat last. The second is equivalent: `class_parents()` keys each parent by its own name, and `kept()` spreads the answer into a line it reads with `in_array()` alone, so the keys are never read.
+
+**Decision.** A case with the repeat first (`WP_Image_Editor_Imagick`, a subclass of it, then GD's subclass) holds the list's keys. `parents()` answers what `class_parents()` gave, with no `array_values()`, and the lookup's type says `array<string>`, so no mutant is left there to mark.
+
+**Tests.** Red, with `return array_unique( $kept );`: `test_a_subclass_of_wordpresss_gd_or_imagick_editor_stands_for_it`, "Failed asserting that two arrays are identical."
 
 **Status:** Accepted.
 
