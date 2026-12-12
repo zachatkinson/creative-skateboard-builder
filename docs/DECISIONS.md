@@ -1843,6 +1843,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2984 · The release audit's minors in the PHP: one home for each line written twice, and four small wrongs put right · 2026-12-12](#d-2984--the-release-audits-minors-in-the-php-one-home-for-each-line-written-twice-and-four-small-wrongs-put-right--2026-12-12)
 - [D-2985 · The cohesion findings in the PHP that are one line's move: P-4, P-6, P-7, P-14, P-20, and ALL-D-3 · 2026-12-12](#d-2985--the-cohesion-findings-in-the-php-that-are-one-lines-move-p-4-p-6-p-7-p-14-p-20-and-all-d-3--2026-12-12)
 - [D-3020 · The graphics' folder keeps the files; the names, the print files, the key and what a request has read are each a class's own · 2026-12-12](#d-3020--the-graphics-folder-keeps-the-files-the-names-the-print-files-the-key-and-what-a-request-has-read-are-each-a-classs-own--2026-12-12)
+- [D-3021 · The lines' reviews, a line's refund, an order's notes and its standing are each a port and an adapter · 2026-12-12](#d-3021--the-lines-reviews-a-lines-refund-an-orders-notes-and-its-standing-are-each-a-port-and-an-adapter--2026-12-12)
+- [D-3022 · The optional arguments of the three `withLayers()` stay: the previous release's tests refuse them required (COH-P P-13) · 2026-12-12](#d-3022--the-optional-arguments-of-the-three-withlayers-stay-the-previous-releases-tests-refuse-them-required-coh-p-p-13--2026-12-12)
 
 ## The decisions
 
@@ -25833,3 +25835,33 @@ ALL-Q-4, with them: `StateRouteTest::test_a_failure_before_the_kit_is_read_write
 - A refactor otherwise: `GraphicNamesTest`, `GraphicKeepingTest`, `GraphicRouteTest`, `PrintFileTest` and the purge's and privacy's tests pass unchanged. One support file changed: `tests/Support/ServesGraphics.php` builds its folder by hand, and now gives it the container's `GraphicRecordsRead`. Without that, `PrintFileTest::test_under_an_uploads_path_that_holds_a_bracket_a_print_file_is_found_and_goes_with_its_graphic` failed in one order (seed 1797116771): the hand-built folder's own memo kept a fixed token's stem from an earlier test, which the static had hidden by being everyone's.
 
 **Status:** Accepted.
+
+### D-3021 · The lines' reviews, a line's refund, an order's notes and its standing are each a port and an adapter · 2026-12-12
+
+**Context.** The release audit's COH-P P-12, a should-fix. `Port\GraphicReviews` held eight methods of four kinds, and `Adapter\WooGraphicReviews` answered them all: the deck lines' graphics and reviews, a line's refund, the order's notes, and whether the order is paid or ended. The lock the finding also named had already moved to `Port\ReviewLocks` (D-2830). Every service took the whole port for the one or two methods it used: `PrintFileJob` took it for a note, `PrintsOwed` for `ended()`. All of it is new in 1.10.0, so no earlier release reaches any of it.
+
+**Decision.**
+
+- **`Port\GraphicReviews`** keeps `lines()`, `decide()` and `printed()`, and `Adapter\WooGraphicReviews` with it.
+- **`Port\LineRefunds`** (`byHand()`, `refund()`) and `Adapter\WooLineRefunds`. The note for staff where no gateway sends the refund stays in the refund, on the order it has in hand.
+- **`Port\OrderNotes`** (`note()`) and `Adapter\WooOrderNotes`.
+- **`Port\OrderStanding`** (`paid()`, `ended()`) and `Adapter\WooOrderStanding`. `Port\GraphicOrderEnds` stays apart: it is the daily run's one query of many orders with when each ended, and this reads the one order a decision is about.
+- **`Adapter\WooOrderLine::of()`** is the one lookup of a line by its order's ID and its own, for the reviews and the refunds.
+- **Who asks what.** `GraphicApproval` takes the reviews, the standing, the refunds and the notes. `PrintsOwed` takes the reviews and the standing. `ReviewDecisions` takes the reviews and the notes. `PrintFileJob` and `PrintFileHooks` take the notes alone. `GraphicWiring::bindings()` binds the three new ports.
+
+**Tests.** A refactor: `GraphicReviewTest`, `PrintFileTest`, `GraphicApprovalTest`, `PrintsOwedTest` and the rest pass with their cases unchanged. Two tests build a service by hand and pass the fake again for the new arguments (`GraphicApprovalTest`, `PrintsOwedTest`), and `InMemoryGraphicReviews` names the three new ports beside the two it answered. Red first: `ReviewAdaptersTest`, new, which asks each adapter alone and holds each to its port's methods and no other: 'Class "…\Port\LineRefunds" not found' on the code as it was.
+
+**Status:** Accepted.
+
+### D-3022 · The optional arguments of the three `withLayers()` stay: the previous release's tests refuse them required (COH-P P-13) · 2026-12-12
+
+**Context.** The release audit's COH-P P-13, verified as plausible: `ComposedPictures::withLayers()`' `?PictureFailure`, `SpecImport::withLayers()`' `?NamedLayers` and `ImportPlan::withLayers()`' `?LayerNeeds` and `?NamedLayers` are optional for a container that does not pass them, and the finding says 1.9.0's always does. The verifier asked for `PreviousContainerTest` run with them required.
+
+**Decision.** Run, on this tree, with the four arguments required: both tests refuse it.
+
+- `PreviousContainerTest::test_the_previous_releases_container_builds_each_of_its_services_from_these_classes`: "ComposedPictures::withLayers() took (ComposedLayers, ?PictureFailure) and takes (ComposedLayers, PictureFailure), needing 2", and the same for `ImportPlan` (needing 4) and `SpecImport` (needing 3).
+- `PreviousReachesTest::test_a_method_both_releases_have_takes_the_same_arguments_in_both`: the same three (D-1614).
+
+The finding's premise is true: 1.9.0's `Wiring\Additions` passes every one of them (`tests/Fixtures/previous-release/Wiring/Additions.php.txt`). But the two tests hold a method both releases have to the count 1.9.0 declared, not to what 1.9.0 passes, so the arguments stay optional and their null branches stay with them, as D-2584 found. Narrowing them means changing what the update's checks compare, which is the owner's call (D-1956's S2-18 left the same kind of change to Zach). Nothing is changed here.
+
+**Status:** Accepted. For the owner: whether `PreviousReachesTest` and `PreviousContainerTest` should compare a method's needs with what the previous release passes.

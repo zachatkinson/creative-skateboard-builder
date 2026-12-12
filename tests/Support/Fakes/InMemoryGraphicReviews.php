@@ -12,12 +12,15 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Support\Fakes;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
+use CreativeBranding\SkateboardBuilder\Port\LineRefunds;
+use CreativeBranding\SkateboardBuilder\Port\OrderNotes;
+use CreativeBranding\SkateboardBuilder\Port\OrderStanding;
 use CreativeBranding\SkateboardBuilder\Port\ReviewLocks;
 
 /**
  * Each order's lines by ID, the refunds asked for, whether they are made, and the notes added.
  */
-final class InMemoryGraphicReviews implements GraphicReviews, ReviewLocks {
+final class InMemoryGraphicReviews implements GraphicReviews, ReviewLocks, LineRefunds, OrderNotes, OrderStanding {
 
 	/**
 	 * Each order's graphic lines, by the line's ID.

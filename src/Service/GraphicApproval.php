@@ -13,6 +13,9 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
+use CreativeBranding\SkateboardBuilder\Port\LineRefunds;
+use CreativeBranding\SkateboardBuilder\Port\OrderNotes;
+use CreativeBranding\SkateboardBuilder\Port\OrderStanding;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
 use CreativeBranding\SkateboardBuilder\Port\ReviewLocks;
 use CreativeBranding\SkateboardBuilder\Port\ReviewTold;
@@ -49,8 +52,11 @@ final class GraphicApproval {
 	 * @param GraphicRelease $release Lets a refused line's graphic go (D-2496, D-2507).
 	 * @param ReviewLocks    $locks   One decision on a line at a time (D-2691, D-2830).
 	 * @param ReviewTold     $told    Says each decision taken: the order's notes and the emails' actions (P-9, D-2837).
+	 * @param OrderStanding  $orders  Whether the order is paid, or ended (D-2692, D-3021).
+	 * @param LineRefunds    $refunds Refunds a refused line (D-2497, D-3021).
+	 * @param OrderNotes     $notes   The order's notes, for a refund that failed (D-2693, D-3021).
 	 */
-	public function __construct( private GraphicReviews $reviews, private Clock $clock, private Queue $queue, private GraphicRelease $release, private ReviewLocks $locks, private ReviewTold $told ) {}
+	public function __construct( private GraphicReviews $reviews, private Clock $clock, private Queue $queue, private GraphicRelease $release, private ReviewLocks $locks, private ReviewTold $told, private OrderStanding $orders, private LineRefunds $refunds, private OrderNotes $notes ) {}
 
 	/**
 	 * Approve a line's graphic, and queue its print file; or say why not.
@@ -86,7 +92,7 @@ final class GraphicApproval {
 		if ( null === $found ) {
 			return ReviewRefusal::Missing;
 		}
-		if ( $this->reviews->ended( $order ) ) {
+		if ( $this->orders->ended( $order ) ) {
 			return ReviewRefusal::Ended;
 		}
 		$approved = $found['review']->approve( $by, $this->clock->now() );
@@ -203,16 +209,16 @@ final class GraphicApproval {
 			return ReviewRefusal::Missing;
 		}
 		// Nothing was taken on an order not paid, so nothing is refunded (A4's audit, F3, D-2692).
-		$paid = $this->reviews->paid( $order );
+		$paid = $this->orders->paid( $order );
 		// A refund the payment method can't send is recorded, and staff pay it back; the words say so (D-7, D-2826).
-		$refused = in_array( $reason, $reasons, true ) ? $found['review']->refuse( $reason, $by, $this->clock->now(), $paid, $paid && $this->reviews->byHand( $order, $item ) ) : null;
+		$refused = in_array( $reason, $reasons, true ) ? $found['review']->refuse( $reason, $by, $this->clock->now(), $paid, $paid && $this->refunds->byHand( $order, $item ) ) : null;
 		if ( null === $refused ) {
 			return $found['review']->decided() ? ReviewRefusal::Decided : ReviewRefusal::NoReason;
 		}
-		$failure = $paid ? $this->reviews->refund( $order, $item, $reason, $byHand ) : null;
+		$failure = $paid ? $this->refunds->refund( $order, $item, $reason, $byHand ) : null;
 		if ( null !== $failure ) {
 			// What WooCommerce or the gateway said, for staff, whom the refusal's words send to the notes (F5, D-2693).
-			$this->reviews->note( $order, sprintf( $failed, $failure ), false );
+			$this->notes->note( $order, sprintf( $failed, $failure ), false );
 			return ReviewRefusal::NotRefunded;
 		}
 		$this->reviews->decide( $order, $item, $refused );
