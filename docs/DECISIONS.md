@@ -1784,6 +1784,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2941 · colinodell/json5 goes to 3.1.1 for the advisory published on 12 Dec · 2026-12-12](#d-2941--colinodelljson5-goes-to-311-for-the-advisory-published-on-12-dec--2026-12-12)
 - [D-2950 · A line deleted between a refusal's two reads has a test · 2026-12-12](#d-2950--a-line-deleted-between-a-refusals-two-reads-has-a-test--2026-12-12)
 - [D-2951 · The editor list's two array_values() mutants: one killed, one removed with its call · 2026-12-12](#d-2951--the-editor-lists-two-array_values-mutants-one-killed-one-removed-with-its-call--2026-12-12)
+- [D-2952 · The profile's four timed-out mutants: three killed by assertion, the loop's step explained · 2026-12-12](#d-2952--the-profiles-four-timed-out-mutants-three-killed-by-assertion-the-loops-step-explained--2026-12-12)
 - [D-2954 · GraphicKept reads the last completion alone, with no flag beside it · 2026-12-12](#d-2954--graphickept-reads-the-last-completion-alone-with-no-flag-beside-it--2026-12-12)
 
 ## The decisions
@@ -24946,6 +24947,16 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 **Decision.** A case with the repeat first (`WP_Image_Editor_Imagick`, a subclass of it, then GD's subclass) holds the list's keys. `parents()` answers what `class_parents()` gave, with no `array_values()`, and the lookup's type says `array<string>`, so no mutant is left there to mark.
 
 **Tests.** Red, with `return array_unique( $kept );`: `test_a_subclass_of_wordpresss_gd_or_imagick_editor_stands_for_it`, "Failed asserting that two arrays are identical."
+
+**Status:** Accepted.
+
+### D-2952 · The profile's four timed-out mutants: three killed by assertion, the loop's step explained · 2026-12-12
+
+**Context.** The run timed out on four mutants of `Adapter\EmbeddedProfile`: `12 - self::number()` (:74), `$at -= $chunk` (:78), `$number = -1` (:111) and `$number * 256 - ord()` (:113). Each made the PNG loop step backwards or not at all on the tests' images, so it never ended, and a timeout was the only thing that caught it.
+
+**Decision.** `test_a_length_is_read_highest_byte_first_and_added_to_the_bytes_round_it` is the class's first test, and its inputs end under three of the four. A JPEG's JFIF length puts the profile after the header, which fails `number()`'s two mutants before any PNG is read; a PNG whose last chunk holds four bytes fails `12 -`, which reads eight of its sixteen bytes and stops at the end. `$at -= $chunk` (and `$at = $chunk`, which the whole run makes on the same line) is the loop's own step: any input that enters the loop never leaves it, so no assertion can be reached, and a timeout is the kill. Infection counts a timeout as caught.
+
+**Tests.** Red, each mutant by hand: the new test, "Failed asserting that two strings are identical." for all three. `infection --filter=src/Adapter/EmbeddedProfile.php`: two timeouts, both on :78.
 
 **Status:** Accepted.
 
