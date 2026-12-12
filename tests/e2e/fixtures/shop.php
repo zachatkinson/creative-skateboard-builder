@@ -45,65 +45,10 @@ if ( 0 === wc_get_product_id_by_sku( 'panel-test-trucks' ) ) {
 	}
 }
 
-// A kit, for the Build tab (milestone 4). A kit has no SKU field to be found by, so its slug finds it. Its slots are
-// written afresh each run, so every run starts from the same kit. The last slot names the two products above: where
-// a shop has kits, a product no kit takes has no Part specs fields (D-105), and those products' specs are tested. It
-// is not a slot the rules read and takes one unit, so it opens no group on them and asks no set size of them.
-$cbuild_post = get_page_by_path( 'build-tab-test-kit', OBJECT, 'product' );
-$cbuild_kit  = new CreativeBranding\SkateboardBuilder\Adapter\KitProduct( $cbuild_post instanceof WP_Post ? $cbuild_post->ID : 0 );
-$cbuild_kit->set_name( 'Build tab test kit' );
-$cbuild_kit->set_slug( 'build-tab-test-kit' );
-$cbuild_kit->set_status( 'publish' );
-$cbuild_slots = array();
-foreach ( array(
-	'deck'     => array( 'Deck', true, 1 ),
-	'trucks'   => array( 'Trucks', true, 2 ),
-	'wheels'   => array( 'Wheels', true, 4 ),
-	'risers'   => array( 'Risers', false, 2 ),
-	'bearings' => array( 'Bearings', true, 8 ),
-	'hardware' => array( 'Hardware', true, 8 ),
-	'grip'     => array( 'Grip tape', true, 1 ),
-	'extras'   => array( 'Extras', false, 1 ),
-) as $cbuild_key => $cbuild_slot ) {
-	$cbuild_slots[] = array(
-		'key'      => $cbuild_key,
-		'label'    => $cbuild_slot[0],
-		'required' => $cbuild_slot[1],
-		'units'    => $cbuild_slot[2],
-	) + ( 'extras' === $cbuild_key ? array( 'sources' => array( 'products' => array( wc_get_product_id_by_sku( 'smoke-test-deck' ), wc_get_product_id_by_sku( 'panel-test-trucks' ) ) ) ) : array() );
-}
-\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write(
-	$cbuild_kit,
-	'_cbuild_slots',
-	array(
-		'schema_version' => 1,
-		'slots'          => $cbuild_slots,
-	)
-);
-// A kit reads only with every document (D-1058, #194). Without its rules, presets and assembly it read only once a
-// Build tab test had saved it, so on a site where none had, no kit took the two products above and their Part specs
-// panel was empty: the tests on it passed in a full run, where build-tab.spec.ts comes first, and failed alone. What
-// a Build tab test saved is kept: only a document the kit lacks is written.
-$cbuild_held = $cbuild_kit->documents();
-foreach ( array(
-	'_cbuild_rules'    => CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings::DEFAULTS,
-	'_cbuild_presets'  => array(
-		'schema_version' => 1,
-		'presets'        => array(),
-	),
-	'_cbuild_assembly' => array(
-		'schema_version' => 1,
-		'default_on'     => false,
-		'fee'            => '0',
-		'lead_time'      => '',
-		'returns_notice' => '',
-	),
-) as $cbuild_key => $cbuild_document ) {
-	if ( null === $cbuild_held[ $cbuild_key ] ) {
-		\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write( $cbuild_kit, $cbuild_key, $cbuild_document );
-	}
-}
-$cbuild_kit->save();
+// A kit, for the Build tab (milestone 4), written whole by a file of its own, which build-tab.spec.ts runs again before
+// each of its tests (ALL-K-3, D-3000). What a Build tab test saved was kept here until 1.10.0, so a run that was
+// stopped left its change for the next.
+require __DIR__ . '/build-tab-kit.php';
 
 // A kit a visitor can buy, with one part that fits in each slot, for the carts (milestone 5). Each part is found by its
 // SKU and its slot's category by its slug, so a second run makes nothing new. The kit's and the parts' IDs are written
@@ -262,15 +207,7 @@ $cbuild_shop   = array(
 		array( 'Builder test grip', '8', array( 'grip_width' => '9.0000', 'grip_length' => '33.0000' ), '', true ),
 	),
 );
-$cbuild_labels = array(
-	'deck'     => array( 'Deck', true, 1 ),
-	'trucks'   => array( 'Trucks', true, 2 ),
-	'wheels'   => array( 'Wheels', true, 4 ),
-	'risers'   => array( 'Risers', false, 2 ),
-	'bearings' => array( 'Bearings', true, 8 ),
-	'hardware' => array( 'Hardware', true, 8 ),
-	'grip'     => array( 'Grip tape', true, 1 ),
-);
+$cbuild_labels = cbuild_e2e_slots();
 $cbuild_parts = array();
 $cbuild_slots = array();
 foreach ( $cbuild_shop as $cbuild_key => $cbuild_items ) {

@@ -265,7 +265,6 @@
 		"tests/e2e/cart.spec.ts <-> tests/e2e/cart.spec.ts (13 lines)",
 		"tests/e2e/cart.spec.ts <-> tests/e2e/proof.spec.ts (17 lines)",
 		"tests/e2e/fixtures/shop.php <-> tests/e2e/fixtures/shop.php (17 lines)",
-		"tests/e2e/fixtures/shop.php <-> tests/e2e/fixtures/shop.php (8 lines)",
 		"tests/e2e/graphic-editor.spec.ts <-> tests/e2e/proof.spec.ts (25 lines)",
 		"tests/e2e/proof.spec.ts <-> tests/e2e/proof.spec.ts (24 lines)",
 		"tests/e2e/shelf.spec.ts <-> tests/e2e/shelf.spec.ts (16 lines)",

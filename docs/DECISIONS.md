@@ -1806,6 +1806,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2940 · The readme's changelog keeps the releases from 1.0.0, and a unit test holds its length · 2026-12-12](#d-2940--the-readmes-changelog-keeps-the-releases-from-100-and-a-unit-test-holds-its-length--2026-12-12)
 - [D-2941 · colinodell/json5 goes to 3.1.1 for the advisory published on 12 Dec · 2026-12-12](#d-2941--colinodelljson5-goes-to-311-for-the-advisory-published-on-12-dec--2026-12-12)
 - [D-2942 · Gate 17 holds the direct-access guard to a file's first 50 lines, and gate 39 refuses a catch with no variable below the floor · 2026-12-12](#d-2942--gate-17-holds-the-direct-access-guard-to-a-files-first-50-lines-and-gate-39-refuses-a-catch-with-no-variable-below-the-floor--2026-12-12)
+- [D-3000 · The Build tab's kit and the admin kit's fixture are written again before each of their tests · 2026-12-12](#d-3000--the-build-tabs-kit-and-the-admin-kits-fixture-are-written-again-before-each-of-their-tests--2026-12-12)
+- [D-3001 · An admin test's save waits for the page that answers it · 2026-12-12](#d-3001--an-admin-tests-save-waits-for-the-page-that-answers-it--2026-12-12)
 
 ## The decisions
 
@@ -25328,5 +25330,30 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 - Each has a fixture the gates' self-test rejects: `17-the-guard-past-line-50` and `39-catch-with-no-variable-uninstall-loads`.
 
 **Tests.** Red: gate 17 on the tree as it was, "the direct-access guard is past line 50 ... src/Front/StateAnswer.php:52"; gate 39 on `QueuePages` as it was, "src/Install/QueuePages.php:54: } catch ( InvalidArgumentException ) {". Green: "Gates: clean." and "Gates self-test: 200 snippets, each rejected by its gate". PHP 7.4.33 in Docker lints the main file, `uninstall.php`, each file either loads and the e2e must-use plugins with no error; `npm run plugin-check` on a lane's site finds the Update URI header alone.
+
+**Status:** Accepted.
+
+### D-3000 · The Build tab's kit and the admin kit's fixture are written again before each of their tests · 2026-12-12
+
+**Context.** The 1.10.0 audit's ALL-K-3, a should-fix. `build-tab.spec.ts` and `admin-kit.spec.ts` had no `finally` and no `afterEach`: each test saves a change to the one kit and puts it back as its last step, so a test that failed in between left its change for every test after it in the shard, with one worker and no retry. Shown on lane 3: the slots test made to throw after its first save left the kit's slots "Extras, Grip tape" for the 17 tests after it, which all passed on it. And `fixtures/shop.php` kept whatever the tab had saved, writing only a document the kit lacked, so the change outlived the run.
+
+**Decision.**
+
+- **The Build tab's kit has a fixture of its own,** `tests/e2e/fixtures/build-tab-kit.php`, which `shop.php` requires and `build-tab.spec.ts` runs before each test, in the same WP-CLI call that opens the editor's boxes (`openProductBoxes( 'build-tab-kit' )`), so the reset costs no call more.
+- **A fixture's kit is written whole,** by `cbuild_e2e_kit()` in `tests/e2e/fixtures/kit.php`: the documents given, and every other document of a kit taken off. The picture, layout and settings a test saved are gone, as a kit on a fresh site has none.
+- **The admin kit's fixture** has its saved values and its last refusal deleted before each test, so its page shows its defaults.
+- Each test's own putting back stays: it is part of what the test reads.
+
+**Tests.** `build-tab.spec.ts`'s last test, "the kit is the fixture's again before each test, whatever the one before it saved", reads the kit by WP-CLI after the tests above it, dirties it and runs the reset. Break, the `beforeEach` without the fixture: "Expected: … fee 0 \_cbuild_slots,\_cbuild_rules,\_cbuild_presets,\_cbuild_assembly. Received: … \_cbuild_assembly,\_cbuild_picture,\_cbuild_layout,\_cbuild_settings" (`build-tab.spec.ts:1448`). The four admin specs pass on chromium-desktop, chromium-phone and no-js: 80 passed, 52 skipped.
+
+**Status:** Accepted.
+
+### D-3001 · An admin test's save waits for the page that answers it · 2026-12-12
+
+**Context.** The 1.10.0 audit's TEST-4, a should-fix, and ALL-M-10. Four helpers waited for an address the page already had: `update()` in `build-tab.spec.ts` and `part-specs.spec.ts` for `message=`, true after a test's first Update; `save()` in `admin-kit.spec.ts` for the fixture's page; `name-key-health.spec.ts` for `site-health.php`. The audit said each returned on the page the form was on. Run on lane 3, the old `save()` returned once the answer was asked for and before it had loaded: "as it was, at its return: [asked POST, asked GET]", against "[asked POST, asked GET, load]" with `answered()`. What followed read a page still loading, and passed only where its own check waited. In `name-key-health.spec.ts` the check after it was a `not.toContainText` on the critical list, which Site Health's script fills after the load: true of an empty list.
+
+**Decision.** Each helper sends its form inside `answered()` (`support/test.ts`), which waits for the request and the next `load`. `name-key-health.spec.ts` then looks for the key's check among the passed tests, `#health-check-issues-good`, before it reads that the critical list no longer names it.
+
+**Tests.** As D-3000's run. The red line is the one above; no break of the plugin shows it, since each read after a save also waits.
 
 **Status:** Accepted.

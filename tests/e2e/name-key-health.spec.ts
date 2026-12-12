@@ -6,7 +6,7 @@
 import { axe } from './support/axe';
 import { wp } from './support/cli';
 import { login } from './support/login';
-import { expect, test } from './support/test';
+import { answered, expect, test } from './support/test';
 
 const FIXTURE =
 	'eval-file wp-content/plugins/creative-skateboard-builder/tests/e2e/fixtures/name-key-mark.php';
@@ -64,8 +64,16 @@ test.describe( 'the key check in Site Health', () => {
 			} );
 			await page.keyboard.press( 'Tab' );
 			await expect( use ).toBeFocused();
-			await page.keyboard.press( 'Enter' );
-			await page.waitForURL( /site-health\.php$/ );
+			// The page that answers the press is waited for (TEST-4, D-3001): the address was Site Health's before
+			// the press, so a wait for it was over at once. Then the check among the passed tests, which Site Health's
+			// script lists with the rest (ALL-M-10): a critical list not yet drawn names no check either.
+			await answered( page, () => page.keyboard.press( 'Enter' ) );
+			await expect( page ).toHaveURL( /site-health\.php$/ );
+			await expect(
+				page.locator(
+					'#health-check-issues-good [aria-controls="health-check-accordion-block-cbuild_graphic_name_key"]'
+				)
+			).toBeAttached();
 			await expect(
 				page.locator( '#health-check-issues-critical' )
 			).not.toContainText(

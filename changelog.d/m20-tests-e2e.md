@@ -1,0 +1,3 @@
+### Fixed
+
+- For developers: a browser test of the Build tab or of the admin kit that fails after its save no longer leaves its change for the tests after it. The Build tab's kit and the admin kit's fixture are written again before each test (ALL-K-3, D-3000), and each admin test's save waits for the page that answers it (TEST-4, D-3001).

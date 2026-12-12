@@ -1,4 +1,4 @@
-import { test, expect, Page, inLocale } from './support/test';
+import { test, expect, answered, Page, inLocale } from './support/test';
 import { core } from './support/admin-kit/core-words';
 import { axe } from './support/axe';
 import { openProductBoxes, wp } from './support/cli';
@@ -24,11 +24,10 @@ async function edit( page: Page, sku: string, name: string ) {
 	await expect( page.locator( '#woocommerce-product-data' ) ).toBeVisible();
 }
 
+// The page that answers the save is waited for (TEST-4, D-3001): after a test's first Update the address already says
+// `message=`, so a wait for it was over at once.
 async function update( page: Page ) {
-	await Promise.all( [
-		page.waitForURL( /message=/ ),
-		page.locator( '#publish' ).click(),
-	] );
+	await answered( page, () => page.locator( '#publish' ).click() );
 }
 
 // WooCommerce binds its tabs when its script has run, which at phone width can be after the first click.
