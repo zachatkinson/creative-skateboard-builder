@@ -219,7 +219,8 @@ final class GraphicReviewActions {
 		// Refunded unless the order wasn't paid, when nothing was taken (A4's audit, F3, D-2692).
 		$line     = $reviews->lines( $order )[ $item ] ?? null;
 		$refunded = null === $line || $line['review']->refunded;
-		$reviews->note( $order, ReviewWords::refusedNote( $deck, ReviewWords::told( $reason ), $refunded ), false );
+		$byHand   = null !== $line && $line['review']->byHand;
+		$reviews->note( $order, ReviewWords::refusedNote( $deck, ReviewWords::told( $reason ), $refunded, $byHand ), false );
 		if ( ! $refunded ) {
 			$reviews->note( $order, ReviewWords::unpaid(), false );
 		}
@@ -234,7 +235,11 @@ final class GraphicReviewActions {
 		 *                       `ReviewWords::told()` puts in the reader's language (D-2694).
 		 */
 		do_action( 'cbuild_graphic_refused', $order, $item, $reason );
-		return $refunded ? 'refuse' : 'refuse_unpaid';
+		return match ( true ) {
+			! $refunded => 'refuse_unpaid',
+			$byHand     => 'refuse_by_hand',
+			default     => 'refuse',
+		};
 	}
 
 	/**

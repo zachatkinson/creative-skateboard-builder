@@ -115,9 +115,12 @@ final class GraphicCheckoutTest extends CartTestCase {
 				'dpi'    => 300,
 				'width'  => $deck[ GraphicLineKeys::CART ]['width'],
 				'length' => $deck[ GraphicLineKeys::CART ]['length'],
+				'holes'  => $deck[ GraphicLineKeys::CART ]['holes'],
 			),
 			$deck[ GraphicLineKeys::CART ]
 		);
+		// The deck's truck holes as sold, which staff's proof draws (walkthrough D-8, D-2827).
+		self::assertCount( 8, $deck[ GraphicLineKeys::CART ]['holes'], 'four a truck' );
 		self::assertGreaterThan( 25400 * 8, $deck[ GraphicLineKeys::CART ]['width'] );
 		$said = wc_get_formatted_cart_item_data( $deck, true );
 		self::assertStringContainsString( 'Your own graphic', $said );
@@ -181,10 +184,10 @@ final class GraphicCheckoutTest extends CartTestCase {
 			self::assertInstanceOf( WC_Order_Item_Product::class, $item );
 			$line = $item->get_meta( GraphicLineKeys::LINE, true );
 			if ( '' !== $line ) {
-				$kept[] = array( $item->get_product_id(), $line['token'], $item->get_meta( GraphicLineKeys::REVIEW, true )['state'] );
+				$kept[] = array( $item->get_product_id(), $line['token'], $item->get_meta( GraphicLineKeys::REVIEW, true )['state'], count( $line['holes'] ?? array() ) );
 			}
 		}
-		self::assertSame( array( array( $this->parts['deck'], self::TOKEN, 'pending' ) ), $kept );
+		self::assertSame( array( array( $this->parts['deck'], self::TOKEN, 'pending', 8 ) ), $kept, 'with its holes' );
 		self::assertSame( $id, $this->service( GraphicStore::class )->find( self::TOKEN )?->order, 'the order holds the graphic' );
 		$shown = wc_display_item_meta( current( $order->get_items() ), array( 'echo' => false ) );
 		self::assertStringNotContainsString( self::TOKEN, (string) $shown, 'the shopper sees none of it' );

@@ -45,6 +45,17 @@ interface GraphicReviews {
 	public function decide( int $order, int $item, Review $review ): void;
 
 	/**
+	 * Whether a refund of what is left of a line would be recorded but not sent: something is left to refund, and the
+	 * payment's gateway can't send it, so staff pay it back (walkthrough D-7, D-2826). Asked before the refund.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param int $order The order's ID.
+	 * @param int $item  The line's ID.
+	 */
+	public function byHand( int $order, int $item ): bool;
+
+	/**
 	 * Refund what is left of a line, its total and its tax at each rate, and nothing else of the order: through the
 	 * payment's gateway where it refunds, and by hand where it doesn't, with a note for staff saying so (D-2497).
 	 * Whether WooCommerce made the refund.

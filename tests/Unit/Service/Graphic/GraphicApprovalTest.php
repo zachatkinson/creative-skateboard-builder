@@ -68,6 +68,7 @@ final class GraphicApprovalTest extends TestCase {
 				'by'       => 3,
 				'at'       => '2027-01-15 08:00:00',
 				'refunded' => true,
+				'by_hand'  => false,
 			),
 			$this->review()->toArray()
 		);
@@ -150,6 +151,19 @@ final class GraphicApprovalTest extends TestCase {
 		self::assertSame( ReviewState::Refused, $this->review()->state );
 		self::assertFalse( $this->review()->refunded );
 		self::assertCount( 1, $this->holds->calls, 'let go as any refusal' );
+	}
+
+	public function test_a_refusal_whose_refund_the_payment_method_cant_send_is_kept_as_paid_back_by_hand(): void {
+		// Walkthrough D-7 (D-2826): a cheque's refund is recorded, and staff pay it back.
+		$this->reviews->sends = false;
+		self::assertNull( $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 4, self::BY_HAND, self::FAILED ) );
+		self::assertCount( 1, $this->reviews->refunds );
+		self::assertSame( array( true, true ), array( $this->review()->refunded, $this->review()->byHand ) );
+	}
+
+	public function test_a_refusal_whose_refund_the_payment_method_sends_is_not_by_hand(): void {
+		self::assertNull( $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 4, self::BY_HAND, self::FAILED ) );
+		self::assertSame( array( true, false ), array( $this->review()->refunded, $this->review()->byHand ) );
 	}
 
 	public function test_an_order_that_ended_is_not_approved_for_print(): void {

@@ -54,9 +54,11 @@ final class GraphicRefusedEmail extends GraphicEmail {
 			return;
 		}
 		$deck     = $line->get_name();
-		$refunded = Review::read( $line->get_meta( GraphicLineKeys::REVIEW, true ) )->refunded ?? true;
+		$review   = Review::read( $line->get_meta( GraphicLineKeys::REVIEW, true ) );
+		$refunded = $review->refunded ?? true;
+		$byHand   = $review->byHand ?? false;
 		// The reason put in the email's language once WooCommerce has switched to it (A4's audit, F4, D-2694), and the
 		// refund said only where the order was paid (F3, D-2692).
-		$this->deliver( $found, static fn(): array => array( ReviewWords::refusedNote( $deck, ReviewWords::told( $reason ), $refunded ) ) );
+		$this->deliver( $found, static fn(): array => array( ReviewWords::refusedNote( $deck, ReviewWords::told( $reason ), $refunded, $byHand ) ) );
 	}
 }

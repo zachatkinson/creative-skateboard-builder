@@ -7655,10 +7655,6 @@ msgstr "Imprimer la fiche d’assemblage"
 msgid "(opens in a new tab)"
 msgstr "(s’ouvre dans un nouvel onglet)"
 
-#: templates/admin/order-graphic.php:34
-msgid "Proof: the graphic on the deck, nose up, with the cut line, the bleed and the safe area"
-msgstr "Épreuve : l’image sur la planche, nez vers le haut, avec la ligne de coupe, le fond perdu et la zone sûre"
-
 #: templates/admin/order-graphic.php:50
 msgid "The shopper's graphic is gone from the server."
 msgstr "L’image du client n’est plus sur le serveur."
@@ -8248,3 +8244,25 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#: src/Front/BuilderView/PictureView.php:46
+msgid "Your deck"
+msgstr "Votre planche"
+
+#: src/Words/ReviewWords.php:228
+msgid "Refused. Nothing was paid back, as the payment method can't send refunds. Pay the shopper back yourself."
+msgstr "Refusée. Rien n’a été remboursé, car le mode de paiement ne peut pas envoyer de remboursement. Remboursez le client vous-même."
+
+#: src/Order/GraphicReviewBox.php:158
+msgid "Refused. Nothing was paid back, as the payment method can't send refunds. Pay the shopper back yourself. The shopper is emailed why."
+msgstr "Refusée. Rien n’a été remboursé, car le mode de paiement ne peut pas envoyer de remboursement. Remboursez le client vous-même. Le client reçoit un courriel qui dit pourquoi."
+
+#. translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence.
+#: src/Words/ReviewWords.php:186
+#, php-format
+msgid "The shop can't print your own graphic on %1$s, and will pay you back for the deck. %2$s"
+msgstr "La boutique ne peut pas imprimer votre propre image sur %1$s, et vous remboursera la planche. %2$s"
+
+#: templates/admin/order-graphic.php:40
+msgid "Proof: the shopper's graphic as it prints on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes"
+msgstr "Épreuve : l’image du client telle qu’elle s’imprime sur la planche, nez vers le haut, avec la ligne de coupe, le fond perdu, la zone sûre et les trous des trucks"

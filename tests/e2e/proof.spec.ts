@@ -8,6 +8,7 @@ import path from 'node:path';
 import { crc32, deflateSync } from 'node:zlib';
 import { axe } from './support/axe';
 import { addedToCart } from './support/cart';
+import { expectGuidesShow, guideTones } from './support/guides';
 import { wp } from './support/cli';
 import { login } from './support/login';
 import { expect, test, Page } from './support/test';
@@ -75,12 +76,13 @@ const png = ( width: number, height: number ): Buffer => {
  * The kit's page at a step, a whole build picked on the 8.0 in deck, which takes a graphic, so the review shows.
  *
  * @param step The step.
+ * @param deck The deck's SKU: the 8.0 in deck, drawn by its layer, or the 8.25 in deck, whose photo is the picture.
  */
-const at = ( step: string ): string => {
+const at = ( step: string, deck = 'builder-test-deck-8-0' ): string => {
 	const { graphic, parts } = fixture();
 	const url = new URL( graphic.page );
 	for ( const [ slot, sku ] of Object.entries( {
-		deck: 'builder-test-deck-8-0',
+		deck,
 		trucks: 'builder-test-trucks-139',
 		wheels: 'builder-test-wheels-52',
 		bearings: 'builder-test-bearings',
@@ -108,15 +110,61 @@ async function shot( page: Page, name: string, project: string ) {
 	} );
 }
 
+/**
+ * The test image uploaded in the editor, and with the script placed left of the deck's middle, off centre, as the
+ * right-to-left checks need (the audit's UX-3 and ALL-H-1, D-2827, D-2828).
+ *
+ * @param page              The page, at the deck step.
+ * @param javaScriptEnabled Whether the page has its script.
+ */
+async function placedLeft( page: Page, javaScriptEnabled: boolean ) {
+	const editor = page.locator( '#cbuild-graphic' );
+	await editor.locator( 'input[type=file]' ).setInputFiles( IMAGE );
+	// With the script the file is sent as it is chosen (D-2749); without it Upload sends the form.
+	if ( false === javaScriptEnabled ) {
+		await editor
+			.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
+			.click();
+	}
+	await expect( editor.locator( '.cbuild-graphic__deck' ) ).toBeVisible();
+	if ( ! javaScriptEnabled ) {
+		return;
+	}
+	const left = editor.getByRole( 'button', {
+		name: /^(Move graphic left|Déplacer l’image à gauche)$/,
+	} );
+	for ( let press = 0; press < 3; press++ ) {
+		await left.click();
+	}
+	const kept = page.waitForResponse(
+		( answer ) =>
+			answer.url().includes( '/placement' ) &&
+			'PUT' === answer.request().method()
+	);
+	await left.click();
+	expect( ( await kept ).status() ).toBe( 200 );
+	await page.waitForLoadState( 'networkidle' );
+}
+
+/**
+ * The graphic removed, where one is placed on the deck.
+ *
+ * @param page The page.
+ * @param deck The deck's SKU.
+ */
+async function removed( page: Page, deck?: string ) {
+	await page.goto( at( 'deck', deck ) );
+	const remove = page.getByRole( 'button', {
+		name: /^(Remove graphic|Retirer le graphique)$/,
+	} );
+	if ( await remove.isVisible() ) {
+		await remove.click();
+	}
+}
+
 test.describe( 'the proof at the review', () => {
 	test.afterEach( async ( { page } ) => {
-		await page.goto( at( 'deck' ) );
-		const remove = page.getByRole( 'button', {
-			name: /^(Remove graphic|Retirer le graphique)$/,
-		} );
-		if ( await remove.isVisible() ) {
-			await remove.click();
-		}
+		await removed( page );
 	} );
 
 	test( 'shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard', async ( {
@@ -125,15 +173,9 @@ test.describe( 'the proof at the review', () => {
 		javaScriptEnabled,
 	}, info ) => {
 		await page.goto( at( 'deck' ) );
-		const editor = page.locator( '#cbuild-graphic' );
-		await editor.locator( 'input[type=file]' ).setInputFiles( IMAGE );
-		// With the script the file is sent as it is chosen (D-2749); without it Upload sends the form.
-		if ( false === javaScriptEnabled ) {
-			await editor
-				.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
-				.click();
-		}
-		await expect( editor.locator( '.cbuild-graphic__deck' ) ).toBeVisible();
+		// The audit's UX-3 (D-2827): placed left of the deck's middle, the proof draws it there on a right-to-left
+		// page too, as the editor does: the proof is a picture of the deck, never mirrored (D-203).
+		await placedLeft( page, javaScriptEnabled );
 		await page.goto( at( 'review' ) );
 		const proof = page.locator( '.cbuild-proof' );
 		await expect( proof ).toBeVisible();
@@ -141,7 +183,25 @@ test.describe( 'the proof at the review', () => {
 			'src',
 			/\/graphics\/[0-9a-f]{32}/
 		);
-		await expect( proof ).toHaveClass( /cbuild-proof--wood/ );
+		if ( javaScriptEnabled ) {
+			const sides = await proof.evaluate( ( shown ) => {
+				const box = ( selector: string ) =>
+					shown.querySelector( selector )?.getBoundingClientRect();
+				const art = box( '.cbuild-proof__art' );
+				const deck = box( '.cbuild-proof__deck' );
+				return {
+					art: ( art?.left ?? 0 ) + ( art?.width ?? 0 ) / 2,
+					deck: ( deck?.left ?? 0 ) + ( deck?.width ?? 0 ) / 2,
+				};
+			} );
+			expect(
+				sides.art,
+				"the graphic left of the deck's middle, as placed"
+			).toBeLessThan( sides.deck );
+		}
+		await expect( proof.locator( '.cbuild-proof__deck' ) ).toHaveClass(
+			/cbuild-proof--wood/
+		);
 		await expect( proof.locator( '.cbuild-proof__returns' ) ).toHaveText(
 			/can't be returned|ne peut pas être retournée/
 		);
@@ -309,6 +369,64 @@ test.describe( 'the proof at the review', () => {
 	} );
 } );
 
+test.describe( "the graphic on the deck's photo", () => {
+	test.skip(
+		( { javaScriptEnabled } ) => ! javaScriptEnabled,
+		"The graphic is moved off centre by the editor's buttons."
+	);
+
+	const DECK = 'builder-test-deck-8-25';
+
+	test.afterEach( async ( { page, javaScriptEnabled } ) => {
+		// A skipped test's hooks still run, and it ticked nothing to untick.
+		if ( ! javaScriptEnabled ) {
+			return;
+		}
+		await removed( page, DECK );
+		wp(
+			`post meta delete ${ fixture().parts[ DECK ] } _cbuild_takes_graphic`
+		);
+	} );
+
+	// The whole pass's ALL-H-1 (D-2828): on a deck with no layer image, whose photo is the picture, the graphic was
+	// placed from the photo's left, which the right-to-left stylesheet turned into its right, so it was mirrored
+	// against the placement saved. It is placed from its inline start, in a box that is ltr, as every layer is (D-203).
+	test( "places the graphic on the deck's photo where it is saved, on a right-to-left page too", async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		wp(
+			`post meta update ${ fixture().parts[ DECK ] } _cbuild_takes_graphic yes`
+		);
+		await page.goto( at( 'deck', DECK ) );
+		await placedLeft( page, javaScriptEnabled );
+		await page.reload();
+		const art = page.locator(
+			'.cbuild__stage .cbuild-picture--hero .cbuild-picture__art:not([hidden]) > img'
+		);
+		await expect( art ).toBeVisible();
+		const placed = await art.evaluate( ( img ) => {
+			const box = img.getBoundingClientRect();
+			const frame = img.parentElement!.getBoundingClientRect();
+			const own = getComputedStyle( img );
+			const x = parseFloat( own.getPropertyValue( '--cbuild-layer-x' ) );
+			const width = parseFloat(
+				own.getPropertyValue( '--cbuild-layer-width' )
+			);
+			return {
+				from: box.left - frame.left,
+				saved: ( x / 100 ) * frame.width,
+				middle: x + width / 2,
+			};
+		} );
+		expect( placed.middle, 'off centre, to the left' ).toBeLessThan( 50 );
+		expect(
+			Math.abs( placed.from - placed.saved ),
+			'the left edge where the placement puts it'
+		).toBeLessThan( 1 );
+	} );
+} );
+
 test.describe( 'the approval on the order', () => {
 	test.skip(
 		( { javaScriptEnabled } ) => ! javaScriptEnabled,
@@ -338,6 +456,12 @@ test.describe( 'the approval on the order', () => {
 				name: /Reason to refuse|Raison du refus/,
 			} )
 		).toBeVisible();
+		// Walkthrough D-8 (D-2827): staff's guides are the shopper's, each with its halo (ALL-G-4, D-2413).
+		expectGuidesShow(
+			await box
+				.locator( '.cbuild-graphic__guide' )
+				.evaluateAll( guideTones )
+		);
 		await box.scrollIntoViewIfNeeded();
 		await shot( page, 'approval', info.project.name );
 		await axe( page, 'the Your own graphic box', '#cbuild-graphic-review' );

@@ -1747,6 +1747,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2811 · The bar's wrap and its total's height hold from the first paint, before the theme's font draws any words · 2026-12-10](#d-2811--the-bars-wrap-and-its-totals-height-hold-from-the-first-paint-before-the-themes-font-draws-any-words--2026-12-10)
 - [D-2812 · The deck's link to its upload has a line of its own, and the room a pick keeps counts swaps alone · 2026-12-10](#d-2812--the-decks-link-to-its-upload-has-a-line-of-its-own-and-the-room-a-pick-keeps-counts-swaps-alone--2026-12-10)
 - [D-2813 · The upload benchmark starts from a shop in use, with its name key, and the first upload's two queries have a test of their own · 2026-12-11](#d-2813--the-upload-benchmark-starts-from-a-shop-in-use-with-its-name-key-and-the-first-uploads-two-queries-have-a-test-of-their-own--2026-12-11)
+- [D-2825 · A build with nothing to put on the deck is not assembled, and is a deck in its words · 2026-12-11](#d-2825--a-build-with-nothing-to-put-on-the-deck-is-not-assembled-and-is-a-deck-in-its-words--2026-12-11)
+- [D-2826 · A refusal whose refund the payment method can't send says nothing was paid back · 2026-12-11](#d-2826--a-refusal-whose-refund-the-payment-method-cant-send-says-nothing-was-paid-back--2026-12-11)
+- [D-2827 · One proof: the shopper's review and staff's order screen draw one partial, styled by one sheet · 2026-12-11](#d-2827--one-proof-the-shoppers-review-and-staffs-order-screen-draw-one-partial-styled-by-one-sheet--2026-12-11)
+- [D-2828 · The shopper's graphic on a deck's photo is placed from its inline start · 2026-12-11](#d-2828--the-shoppers-graphic-on-a-decks-photo-is-placed-from-its-inline-start--2026-12-11)
 
 ## The decisions
 
@@ -24339,5 +24343,63 @@ The graphic is the shopper's art whole, not cut to the deck: the proof in the Yo
 **Decision.** A build whose deck carries a graphic says so in both places, in bold, from one sentence, `Words\ReviewWords::workshop()`: "The deck is custom printed with the shopper's own graphic.", then where staff's review stands in the Your own graphic box's own words (`ReviewWords::state()`: waiting, approved, refused and refunded, or refused with nothing refunded), and for an approved one whether its print file is made. The spec has no state past the print file, so "printed" is read as the file being made, which is what the workshop can act on. `WorkshopView` gives the build's `graphic` the sentence beside its picture's address (D-2815), from the same reading (`BuildGraphic::of()`). The Build box says it under the line that counts the boards; the ticket lists it in its facts, as "Deck". It is on `ReviewWords`, new in 1.10.0, since `WorkshopWords` shipped before and takes no new static method (D-1351). The ticket's steps and the words of a deck sold alone are group D-4's and are left as they are.
 
 **Tests.** `ReviewWordsTest::test_the_workshop_is_told_the_deck_is_custom_printed_and_where_its_review_stands`, red: "Call to undefined method …ReviewWords::workshop()" at :125. `GraphicBuildShownTest::test_the_build_box_and_the_ticket_say_the_deck_is_custom_printed_and_where_its_review_stands`, the box and the ticket through waiting, approved, its print file made, and refused; red at :246, "Failed asserting that 'Complete 1 board, assembled by the shop. Slot Part SKU …' contains \"The deck is custom printed with the shopper's own graphic. Waiting for approval. …\"". Break: `WorkshopView` saying no print file is made, red at :246 on "Its print file is made." `tests/e2e/proof.spec.ts`, "the order shows the graphic, its deck line says it, and the Build box says the deck is custom printed": a build with a graphic ordered through the classic checkout, the order received page and the order's screen read in the browser, the Build box passing axe. The sentences are joined through `ListWords`, never by a space written in PHP (`JoinedSentencesTest`, D-1635), which failed the first draft at `src/Words/ReviewWords.php:149`; D-2817's `ProofWords::ordered()` joins its days the same way.
+
+**Status:** Accepted.
+
+### D-2825 · A build with nothing to put on the deck is not assembled, and is a deck in its words · 2026-12-11
+
+**Context.** Walkthrough D-4, under D-2771. A kit of the deck slot alone, or with the deck required and the rest optional, sold a bare deck with "Assembly: $15.00", "Assembly time: Two business days", "An assembled board comes back as parts.", the heading "Your board" and trick buttons on a bare deck in 3D, and the order charged the fee (orders 200 and 202). Who chooses assembly is the kit's setting (B6, D-651), and nothing asked whether the build had anything to assemble.
+
+**Decision.**
+
+- `Domain\Kit\BuildAssembly` is the one home. `needed()` is true where the kit requires a part besides the deck, a complete board, assembled as before whatever is picked; otherwise only once the build fills a slot besides the deck. `of()` is whether the build is assembled: the kit's `assembled()` where needed, never where not, whatever a link or a request asks and even where the kit says always. `rule()` is who decides as the lines say it: the kit's choice, or `never` where there is nothing to assemble. `filled()` leaves out a slot asked with no part.
+- Every place that priced or said assembly asks it: the state's quote, estimate and preset tiles (`BuildState`), the cart's check (`BuildCheck`), the guided builds' totals, a saved build, the cart line's words (`KitLineEntries`), the summary's line and its Add assembly button (`SummaryView`), and the order's snapshot, whose `assembly_choice` is kept as `never`, so the order's lines, the emails and the workshop's notes name no assembly, by 1.6.0's rule (#204). The review's assembly time and returns notice follow the quote, as before (D-1288).
+- The picture is headed "Your deck" while the build is a deck, and the 3D view offers no trick buttons and sends the script no tricks (`PictureView`, `ThreeSwitches`).
+- A kit that requires more than the deck is unchanged. The spec leaves a deck-led kit's assembly open; this follows D-2771's finding list and Zach's approval of it, so it is an engineering call, not a new owner's one.
+- The readme's FAQ and `docs/SETTINGS.md` have the recipe for selling a custom deck alone.
+
+**Tests.** `BuildAssemblyTest` (three cases, the domain's lines, branches and mutants). `BuilderViewTest::test_a_deck_alone_is_a_deck_with_no_tricks_and_no_assembly`: red at :1396 with "Your board", the five tricks, the toggle shown and the assembly said. `OrderBuildsTest::test_a_deck_sold_alone_is_kept_as_never_assembled`: red at :141, `shopper` for `never`. `CartAddTest::test_a_deck_alone_is_not_assembled_or_charged_and_its_line_names_no_assembly`: red at :144, `true` and `15.00` for `false` and `0.00`. `BuildStateTest::test_a_deck_alone_is_priced_with_no_assembly_and_so_is_a_preset_of_one` holds the state's quote and its preset tiles. Break, `needed()` true for any build: `BuildAssemblyTest` red at :62 and :77, "Failed asserting that true is false.", with the view's and the snapshot's tests.
+
+**Status:** Accepted.
+
+### D-2826 · A refusal whose refund the payment method can't send says nothing was paid back · 2026-12-11
+
+**Context.** Walkthrough D-7. A refusal on an order paid by a method that sends no refunds, a cheque (order 187, and 189 in French), recorded WooCommerce's refund and said "Refused. The deck is refunded" in the notice and "Refused, and the deck refunded." in the box. Only a staff note said to pay it back (D-2497). SPEC A3 has the refund "by hand where it can't" be made, and staff reading the box would think it done.
+
+**Decision.**
+
+- `Port\GraphicReviews::byHand()` says, before the refund, whether something is left to refund on the line and the order's gateway can't send it. The adapter reads both with the code `refund()` uses, now `left()` and `sends()`, so the two can't differ.
+- The review keeps it: `Review::$byHand`, stored as `by_hand`, true only on a refusal that refunded. A review kept before the key reads as sent.
+- Staff are told plainly. The notice's code is `refuse_by_hand`: "Refused. Nothing was paid back, as the payment method can't send refunds. Pay the shopper back yourself.", with "The shopper is emailed why." where that email is on, and the box's state says the first three sentences for as long as the order is read.
+- The shopper's email and the order's note say the shop "will pay you back for the deck", not that it "has refunded the deck".
+- WooCommerce's refund is still recorded, as D-2497 has it, so the order's totals are right once staff pay.
+
+**Tests.** `ReviewTest::test_a_refusal_whose_refund_is_paid_back_by_hand_says_so` (red at :94, "Failed asserting that null is true."), `GraphicApprovalTest`'s two (red at :161 and :166), `ReviewWordsTest` (red at :73 and :94), and `GraphicReviewTest::test_a_refusal_refunds_the_deck_by_hand_where_the_gateway_cannot_then_tells_the_shopper_why`, red at :186: the address held `cbuild_graphic_said=refuse`, not `refuse_by_hand`. Break, `GraphicApproval::refuse()` never asking `byHand()`: `GraphicApprovalTest` red at :161.
+
+**Status:** Accepted.
+
+### D-2827 · One proof: the shopper's review and staff's order screen draw one partial, styled by one sheet · 2026-12-11
+
+**Context.** Walkthrough D-8 with the audit's COH-T-10 and UX-3. Staff's proof in the order's Your own graphic box was a second template and stylesheet copying the shopper's (`templates/admin/order-graphic.php` with `order-graphic.css`, against `templates/builder/proof.php` with `_graphic.scss` and `_proof.scss`), and had drifted: white drawn white where the shopper's showed the wood, no truck holes, guides of one line with no halo, lost on dark art (ALL-G-4, D-2413; WCAG 1.4.11), and a name that left out the holes. SPEC A3 has staff see the proof (D-2203, D-2206). The shopper's proof had no `dir`, so a right-to-left page mirrored an off-centre placement.
+
+**Decision.**
+
+- `templates/graphic/proof-deck.php` is the proof's deck, and both screens require it: given null it binds each part to the builder's store, and given the server's proof it prints it. It has `dir="ltr"`, as the editor's deck has (D-203).
+- `assets/src/inline/graphic-deck.css` is the one sheet for the deck, its layers, its guides and the wood. `_graphic.scss` takes it in with `@use`, and the order's box prints it inline before its own, which now only lays the proof beside the facts. Outside the builder the tokens are not set, so each has the builder's value as its fallback.
+- The guides are spans. wp-admin's `common.css` has `a, div { outline: 0 }`, which took the halo from a div, and the sheet's rules weigh nothing so that a theme can restyle them. A span keeps the halo with no second rule in the admin.
+- The order's deck line keeps the deck's truck holes as sold (`holes`, 16 at most, pairs of whole numbers; anything else reads as none), since the deck may change after the sale, and `GraphicLine::size()` gives them to the proof. A line kept before the key draws none.
+- The box asks the shop's "white prints" setting as the shopper's proof does, at the time it is read.
+
+**Tests.** `ProofDeckTest`: both screens require the partial once and draw no guide or bleed of their own (red at :37, "Failed asserting that 0 is identical to 1."), and the guides are in one sheet both take (red at :50). `GraphicLineTest::test_the_holes_are_kept_as_sold_for_the_proof` (red at :81). `GraphicReviewTest::test_staffs_proof_is_the_shoppers_with_the_holes_and_the_wood` (red at :124). `proof.spec.ts`, the approval on the order: D-2413's contrast check on the admin box through `support/guides.ts`, which the editor's test shares, red at guides.ts:58 with 0 guides for 3. `proof.spec.ts`, the proof at the review, places the graphic left of the middle with Move left four times and compares the art's middle with the deck's: red on the rtl project at :162, 417.5 where under 409.8 was expected. Break, the guides drawn as divs: the admin's check red at guides.ts:60, "cbuild-graphic__guide--bleed on black", 2.09 for 3. Break, `size()` giving no holes: `GraphicLineTest` red at :81.
+
+**Status:** Accepted.
+
+### D-2828 · The shopper's graphic on a deck's photo is placed from its inline start · 2026-12-11
+
+**Context.** The whole pass's ALL-H-1. `_picture.scss` placed `.cbuild-picture__art > img` with a physical `left: var(--cbuild-layer-x)`, which rtlcss turns into `right:` in the right-to-left build. Its span is `dir="ltr"` (`picture.php`), so on a right-to-left site the graphic on a deck drawn by its photo (D-2250) was mirrored against the placement saved. Every other placed layer uses `inset-inline-start` (D-203).
+
+**Decision.** `inset-inline-start`, which rtlcss leaves alone and the span's `ltr` makes its left. The rule was then the board's graphic layer's line for line (`_board.scss`), which the duplication check refuses, so both take one mixin, `cbuild-placed-art` in `_tokens.scss`, and the next placed graphic can't be given a `left` of its own.
+
+**Tests.** `proof.spec.ts`, "places the graphic on the deck's photo where it is saved, on a right-to-left page too": the 8.25 in deck, which has no layer image, takes a graphic for the test, the graphic is moved left four times, and the art's left edge is compared with `--cbuild-layer-x` of its frame. Red on the rtl project at :252, 9.23 px off where under 1 was expected; the break is the same line put back. It shares `placedLeft()` with D-2827's test.
 
 **Status:** Accepted.

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildAssembly;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildProblem;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildValidator;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\ChangeList;
@@ -233,21 +234,21 @@ final class BuildState {
 		$pricer     = new Pricer();
 		$presets    = array();
 		try {
-			// The kit decides where it says always or never, whatever the link asks (B6, D-651).
-			$assembled = $kit->assembled( $assembly );
-			$quote     = $pricer->quote( $kit, $validation->build, $assembled, $discount, $decimals );
+			// The kit decides where it says always or never, whatever the link asks (B6, D-651), and a build with nothing
+			// to put on the deck is not assembled (walkthrough D-4, D-2825).
+			$quote = $pricer->quote( $kit, $validation->build, BuildAssembly::of( $kit, $assembly, $validation->build ), $discount, $decimals );
 			// The estimate, while a recommendation fills a slot and the board it makes is whole: a board that cannot
 			// be finished from what the shop has is given no price.
 			$estimate = null;
 			if ( $recommends && $started ) {
 				$whole    = $validator->validate( $kit, $estimated, $ids );
-				$estimate = $pricer->quote( $kit, $whole->build, $assembled, $discount, $decimals );
+				$estimate = $pricer->quote( $kit, $whole->build, BuildAssembly::of( $kit, $assembly, $whole->build ), $discount, $decimals );
 			}
 			// Each preset as the build it starts: its tile's total and what keeps it from the cart.
 			foreach ( $kit->presets as $preset ) {
 				$left      = array();
 				$checked   = self::preset( $validator, $kit, $preset->picks, $parts, $left );
-				$presets[] = new PresetState( $checked, $pricer->quote( $kit, $checked->build, $kit->assembled( null ), $discount, $decimals ), $left );
+				$presets[] = new PresetState( $checked, $pricer->quote( $kit, $checked->build, BuildAssembly::of( $kit, null, $checked->build ), $discount, $decimals ), $left );
 			}
 		} catch ( InvalidMoney $unpriced ) {
 			$this->logger->hourly( 'no_price_' . $id, Logger::ERROR, 'A build could not be priced in the shop\'s currency settings.', array( 'kit' => $id ) );

@@ -113,6 +113,12 @@ On a network it writes a small must-use file, so that deleting a site drops the 
 
 It ships in English and French (Canada). Every string goes through the text domain `creative-skateboard-builder`, so a translation plugin or a language pack can add any other language.
 
+= How do I sell a custom deck on its own? =
+
+Make a kit whose Build tab has the deck slot alone, or the deck with **A build must have one** ticked and every other slot left unticked, so the rest are optional. Tick **Takes your own graphic** on the deck's Part specs tab, and leave the kit's **Your own graphic** switch on.
+
+A build of the deck alone has nothing to assemble, so the review neither offers nor charges assembly, whatever the kit's **Who chooses assembly** says. The picture is called your deck, and the 3D view offers no tricks. Once a shopper adds a part besides the deck, the build is assembled as the kit says.
+
 = How does a kit's page look in my theme? =
 
 * **A block theme.** A kit's page takes the plugin's own template, made of your theme's header and footer, which you can edit under Appearance > Editor > Templates.
