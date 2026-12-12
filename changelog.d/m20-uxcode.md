@@ -1,8 +1,11 @@
 ### Added
 
 - `cbuild_graphic_reason`, a filter on a reason a graphic was refused for as its reader is told it, so a shop that writes its own reasons in one language can have each said in the reader's (D-2926).
+- The admin-post actions `cbuild_graphic_review` and `cbuild_graphic_print`, which the order screen's Your own graphic box sends, and Site Health's test `cbuild_graphic_space`: all three arrived in 1.10.0, and no entry named them until the API snapshot read them (D-2927).
 
 ### Changed
+
+- The API snapshot reads every admin-post action the plugin hooks, a Site Health test whose constant is named `TEST` alone, and `switch_defaults` among the settings' keys (D-2927).
 
 ### Fixed
 

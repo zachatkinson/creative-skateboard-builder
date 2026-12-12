@@ -1782,6 +1782,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2924 · The settings' form with no script prints each field's length and its keypad · 2026-12-12](#d-2924--the-settings-form-with-no-script-prints-each-fields-length-and-its-keypad--2026-12-12)
 - [D-2925 · The admin's words say "a file" and "an image", not "JPEG or PNG" · 2026-12-12](#d-2925--the-admins-words-say-a-file-and-an-image-not-jpeg-or-png--2026-12-12)
 - [D-2926 · `cbuild_graphic_reason`: another plugin may say a refusal reason in its reader's language · 2026-12-12](#d-2926--cbuild_graphic_reason-another-plugin-may-say-a-refusal-reason-in-its-readers-language--2026-12-12)
+- [D-2927 · The API snapshot reads every admin-post action, a Site Health test named `TEST` alone and `switch_defaults` · 2026-12-12](#d-2927--the-api-snapshot-reads-every-admin-post-action-a-site-health-test-named-test-alone-and-switch_defaults--2026-12-12)
 
 ## The decisions
 
@@ -24888,5 +24889,15 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 **Decision.** `ReviewWords::told()` asks `cbuild_graphic_reason` with the reason as told and the reason as kept, wherever a reason is read: the list staff choose from, in their language, and the Graphic refused email and the order's note, in the order's, since WooCommerce has switched to it by then. The answer is plain text, tags stripped; one that is not a string or has no words keeps the reason. What is kept on the line and the key the form sends are made from the reason as kept and never pass through the filter, so a translation cannot change which reason was chosen. It is new public API, `@since 1.10.0`, in docs/HOOKS.md, the snapshot and the changelog. `ReviewWords` is new in 1.10.0, so the filter is in the method and not on a class of its own (D-1351).
 
 **Tests.** `ReviewWordsTest::test_another_plugin_may_say_a_reason_in_its_readers_language`: red without the filter, "-'Pas sur nos planches.' +'Not on our decks.'".
+
+**Status:** Accepted.
+
+### D-2927 · The API snapshot reads every admin-post action, a Site Health test named `TEST` alone and `switch_defaults` · 2026-12-12
+
+**Context.** The cause of the 1.10.0 audit's DOCS-1, which D-2885 answered in the documents. `tools/api-surface.php` read one admin-post action by its file's name, Site Health's tests by a constant named `TEST_` and more, and the settings' keys from `Options::settingsKeys()`. So 1.10.0's `cbuild_graphic_review`, `cbuild_graphic_print` and `cbuild_graphic_name_key` actions, its `cbuild_graphic_space` and `cbuild_graphic_name_key` tests, whose constants are `TEST`, and `switch_defaults`, which is `ShopSwitches::SETTING` on a domain class that `Support\Options` may not name (deptrac), were in HOOKS.md and not in the snapshot: renaming one left `composer api:check` green.
+
+**Decision.** The tool finds each `add_action( 'admin_post_…'` in `src/` itself, a literal or a class's constant read from the class's file, so the next action needs no line of its own. The Site Health pattern takes `TEST` with or without a suffix. The settings' keys are `Options::settingsKeys()` and `ShopSwitches::SETTING`. The snapshot gains the six names. The check then found three of them in no changelog entry, the two order actions and the free space test, and the changelog's fragment names them.
+
+**Tests.** `ApiSurfaceTest`: red on the tool as it was, "+ 0 => 'switch_defaults'", "+ 0 => 'cbuild_graphic_review'" with two more, "+ 0 => 'cbuild_graphic_space'" with one more, and `test_every_admin_post_action_the_plugin_hooks_is_in_the_snapshot`, "Failed asserting that actual size 1 matches expected size 4."
 
 **Status:** Accepted.
