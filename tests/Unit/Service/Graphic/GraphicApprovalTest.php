@@ -143,6 +143,17 @@ final class GraphicApprovalTest extends TestCase {
 		self::assertSame( array( 'lock', 'lock', 'unlock' ), $this->reviews->locks, 'the busy one let nothing go' );
 	}
 
+	// The milestone's mutation run (D-2950): the line is read again once it is held, and one deleted between the two
+	// reads, as a refund of the whole order by another request removes it, is missing: nothing is refunded for it and
+	// the lock is let go.
+	public function test_a_line_deleted_while_its_refusal_waited_for_the_lock_is_missing(): void {
+		$this->reviews->leaves = self::ORDER . ':' . self::ITEM;
+		self::assertSame( ReviewRefusal::Missing, $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 4, self::BY_HAND, self::FAILED ) );
+		self::assertSame( array(), $this->reviews->refunds );
+		self::assertSame( array( 'lock', 'unlock' ), $this->reviews->locks );
+		self::assertSame( array(), $this->reviews->locked );
+	}
+
 	public function test_a_refusal_on_an_order_not_paid_refunds_nothing(): void {
 		// A4's audit, F3 (D-2692): nothing was taken, so nothing is refunded; the refusal is kept and says so.
 		$this->reviews->paid = false;

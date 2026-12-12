@@ -1782,6 +1782,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2904 · The delivery filters are given graphic_lead_days, and the deck's cart line says the days · 2026-12-12](#d-2904--the-delivery-filters-are-given-graphic_lead_days-and-the-decks-cart-line-says-the-days--2026-12-12)
 - [D-2940 · The readme's changelog keeps the releases from 1.0.0, and a unit test holds its length · 2026-12-12](#d-2940--the-readmes-changelog-keeps-the-releases-from-100-and-a-unit-test-holds-its-length--2026-12-12)
 - [D-2941 · colinodell/json5 goes to 3.1.1 for the advisory published on 12 Dec · 2026-12-12](#d-2941--colinodelljson5-goes-to-311-for-the-advisory-published-on-12-dec--2026-12-12)
+- [D-2950 · A line deleted between a refusal's two reads has a test · 2026-12-12](#d-2950--a-line-deleted-between-a-refusals-two-reads-has-a-test--2026-12-12)
 - [D-2954 · GraphicKept reads the last completion alone, with no flag beside it · 2026-12-12](#d-2954--graphickept-reads-the-last-completion-alone-with-no-flag-beside-it--2026-12-12)
 
 ## The decisions
@@ -24924,6 +24925,16 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 **Decision.** `composer update colinodell/json5`: 3.0.0 to 3.1.1 in `composer.lock`, nothing else moved. No dependency is added, and Dependabot's rule (after the tag) is for its own pull requests; an advisory that fails the audit is fixed where it fails.
 
 **Tests.** Red: CI's "Found 1 security vulnerability advisory affecting 1 package". Green: `composer audit:deps`, "No security vulnerability advisories found." twice and "found 0 vulnerabilities".
+
+**Status:** Accepted.
+
+### D-2950 · A line deleted between a refusal's two reads has a test · 2026-12-12
+
+**Context.** The milestone-wide mutation run on 0c397821 left one mutant not covered: `ReturnRemoval` on `return ReviewRefusal::Missing;` in `Service\GraphicApproval::refused()` (:151). `refuse()` reads the line, takes the lock and `refused()` reads it again; no unit test deleted the line between the two.
+
+**Decision.** `InMemoryGraphicReviews::$leaves` names a line the fake deletes as its lock is taken, and `GraphicApprovalTest` refuses that line: the answer is Missing, nothing is refunded and the lock is let go.
+
+**Tests.** Red, with the return removed: `test_a_line_deleted_while_its_refusal_waited_for_the_lock_is_missing`, "Error: Call to a member function refuse() on null", `GraphicApproval.php:153`.
 
 **Status:** Accepted.
 
