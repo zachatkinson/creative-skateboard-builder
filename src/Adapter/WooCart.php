@@ -54,13 +54,8 @@ final class WooCart implements Cart {
 	 * @return array<string, CartLine>
 	 */
 	public function held(): array {
-		$cart = self::cart();
-		if ( null !== $cart ) {
-			return self::read( $cart->get_cart() );
-		}
-		// Started by its one starter (COH-B5-8, D-2288).
-		$session = ShopSession::started();
-		return null !== $session ? self::read( Cast::map( $session->get( 'cart', null ) ) ) : array();
+		// The one reader of the request's cart, else the session's (ALL-E3, D-2975): no session holds no line.
+		return self::read( SessionCart::items() ?? array() );
 	}
 
 	/**
@@ -181,7 +176,7 @@ final class WooCart implements Cart {
 	 */
 	public function shopper(): void {
 		// Nobody is asked for where no shown price depends on where they are (Cowork's review of milestone 5, D-139).
-		Shopper::ensure( WooPartCards::byAddress() );
+		Shopper::ensure( ( new WooPriceContext() )->byAddress() );
 	}
 
 	/**

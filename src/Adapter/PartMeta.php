@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * adapters that read parts: its layer image, its Offer in the builder box and its rank. Each reader finds a
  * variation's product its own way, one at a time or many at once, and passes it in; the domain decides what each
  * means (the 1.6.0 audit's S2-18, D-1631). It reads what `Support\LayerMeta`, `NotOffered` and `PartRank` read until
- * 1.7.0, which stay for 1.6.0's callers. Each value is read as stored by `Support\PartSettings`, which the Part specs
+ * 1.7.0, which stay only while 1.9.0's container lists them (D-2584). Each value is read as stored by `Support\PartSettings`, which the Part specs
  * panel asks too (COH-11, D-2056).
  *
  * @since 1.7.0

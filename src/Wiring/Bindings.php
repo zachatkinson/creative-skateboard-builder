@@ -79,7 +79,7 @@ final class Bindings {
 			Port\LayerImages::class      => Adapter\WpLayerImages::class,
 			Port\PartsKeptOut::class     => Adapter\WooPartsKeptOut::class,
 			Port\PartLayers::class       => Adapter\WooPartLayers::class,
-			Port\NamedLayers::class      => Adapter\WooPartLayers::class,
+			Port\NamedLayers::class      => Adapter\WooNamedLayers::class,
 			Port\LayerRenditions::class  => Adapter\WpLayerRenditions::class,
 			Port\PictureFiles::class     => Adapter\WpPictureFiles::class,
 			Port\PictureFailure::class   => Adapter\WpPictureFiles::class,

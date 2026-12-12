@@ -31,6 +31,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  * terms) queues a reindex, which runs 100 parts at a time from a saved place. Every job can run twice and leave the
  * index as running once would.
  *
+ * From 1.10.0 this class is what a job does: one part's, a batch of the reindex, and the command line's run of them.
+ * What queues a job is `IndexTriggers`' (the release audit's ALL-C-4, D-2981). The methods that queue stay here, each
+ * passed on: the hooks and the `Reindex` port ask them of this class, as 1.9.0's do (D-208, D-1610).
+ *
  * @since 0.3.0
  */
 final class IndexJobs implements Reindex {
@@ -87,12 +91,22 @@ final class IndexJobs implements Reindex {
 		private PartCatalogue $catalogue,
 		private Queue $queue,
 		private ReindexStore $store,
-		private ShopSettings $settings,
+		ShopSettings $settings,
 		private Clock $clock,
 		private Logger $logger,
 		private Kits $kits,
-		private SavedSources $saved
-	) {}
+		SavedSources $saved
+	) {
+		$this->triggers = new IndexTriggers( $catalogue, $queue, $store, $settings, $clock, $saved );
+	}
+
+	/**
+	 * What queues a job: a save, a delete, a term, the settings, an update's step and a request for it all again
+	 * (1.10.0, the release audit's ALL-C-4, D-2981). Each of this class's methods that queues passes to it.
+	 *
+	 * @var IndexTriggers
+	 */
+	private IndexTriggers $triggers;
 
 	/**
 	 * Makes the parts' layer images at the picture's sizes, since 0.7.0, given by the container through
@@ -132,17 +146,7 @@ final class IndexJobs implements Reindex {
 	 * @return int How many parts' jobs were asked for.
 	 */
 	public function requestRenditions(): int {
-		return $this->renditionJobs( $this->renditions?->unrenderedParts() ?? array() );
-	}
-
-	/**
-	 * Queue these parts' index jobs, each due AFTER_UPDATE seconds on, and none twice.
-	 *
-	 * @param list<int> $parts The parts.
-	 * @return int How many.
-	 */
-	private function renditionJobs( array $parts ): int {
-		return RenditionBatch::queue( $this->queue, $this->clock, $parts );
+		return $this->triggers->requestRenditions();
 	}
 
 	/**
@@ -155,6 +159,7 @@ final class IndexJobs implements Reindex {
 	public function withRenditions( PartRenditions $renditions ): self {
 		$jobs             = clone $this;
 		$jobs->renditions = $renditions;
+		$jobs->triggers   = $this->triggers->withRenditions( $renditions );
 		return $jobs;
 	}
 
@@ -187,37 +192,29 @@ final class IndexJobs implements Reindex {
 	}
 
 	/**
-	 * A product or variation was saved over what was stored: queue its job, unless the save moved no source of the
-	 * index. An order's stock change is such a save, one for every line (issue #21).
+	 * A product or variation was saved over what was stored (`IndexTriggers::updated()`, D-2981).
 	 *
 	 * @since 0.5.0
 	 *
 	 * @param int $id The product's or variation's ID.
 	 */
 	public function updated( int $id ): void {
-		if ( $this->saved->moved( $id ) ) {
-			$this->changed( $id );
-		}
+		$this->triggers->updated( $id );
 	}
 
 	/**
-	 * A product or variation was saved: queue its job. Nothing is read here, so a save costs one queue check. A
-	 * running reindex is not told, as it is of a delete: a save moves no page under it, and this job indexes the
-	 * part whichever of the two runs last (D-096).
+	 * A product or variation was saved (`IndexTriggers::changed()`, D-2981).
 	 *
 	 * @since 0.3.0
 	 *
 	 * @param int $id The product's or variation's ID.
 	 */
 	public function changed( int $id ): void {
-		$this->queue->enqueueDistinct( self::JOB_PART, array( 'part' => $id ) );
+		$this->triggers->changed( $id );
 	}
 
 	/**
-	 * A post was deleted: when it was a product or a variation, queue its job, which will find nothing and remove
-	 * its rows. A reindex walking the shop's pages is told, since a page just moved under it. An image deleted from
-	 * the Media Library takes its layer renditions with it (D-194, WordPress 7.1.4's `wp_delete_attachment()`
-	 * fires `deleted_post`, wp-includes/post.php:6904).
+	 * A post was deleted (`IndexTriggers::removed()`, D-2981).
 	 *
 	 * @since 0.3.0
 	 *
@@ -225,42 +222,22 @@ final class IndexJobs implements Reindex {
 	 * @param string $postType Its type.
 	 */
 	public function removed( int $id, string $postType ): void {
-		if ( 'attachment' === $postType ) {
-			$this->renditions?->forget( $id );
-		}
-		// An attachment is not a part, so its renditions are all it takes.
-		if ( ! $this->catalogue->holds( $postType ) ) {
-			return;
-		}
-		$this->changed( $id );
-		$state = $this->state();
-		if ( null !== $state && $state->isRunning() && ! $state->again ) {
-			$this->store->save( $state->disturbed()->toArray() );
-		}
+		$this->triggers->removed( $id, $postType );
 	}
 
 	/**
-	 * A term was edited or deleted: when its taxonomy is one the shop mapped, every part with it may read differently.
-	 * The mapping may name the attribute as the shop does, `Width` for `pa_width`, so the catalogue says whether a
-	 * name is read from the taxonomy.
+	 * A term was edited or deleted (`IndexTriggers::termChanged()`, D-2981).
 	 *
 	 * @since 0.3.0
 	 *
 	 * @param string $taxonomy The term's taxonomy.
 	 */
 	public function termChanged( string $taxonomy ): void {
-		foreach ( $this->settings->attributeMapping() as $map ) {
-			if ( $this->catalogue->reads( $map->attribute, $taxonomy ) ) {
-				$this->requestReindex();
-				return;
-			}
-		}
+		$this->triggers->termChanged( $taxonomy );
 	}
 
 	/**
-	 * The settings were saved: ask for a reindex when what the index reads from them changed, which is the mapping
-	 * and the order of the sources. The option's other keys change nothing a part's row holds. Each side is read as
-	 * the settings are read, so a default left out and a default written are the same.
+	 * The settings were saved (`IndexTriggers::settingsChanged()`, D-2981).
 	 *
 	 * @since 0.4.0
 	 *
@@ -268,9 +245,7 @@ final class IndexJobs implements Reindex {
 	 * @param mixed $after  The option as it is.
 	 */
 	public function settingsChanged( mixed $before, mixed $after ): void {
-		if ( $this->settings->indexedFrom( $before ) !== $this->settings->indexedFrom( $after ) ) {
-			$this->requestReindex();
-		}
+		$this->triggers->settingsChanged( $before, $after );
 	}
 
 	/**
@@ -318,14 +293,12 @@ final class IndexJobs implements Reindex {
 	}
 
 	/**
-	 * Ask for everything to be indexed again, from the start. Asked twice, it starts once: a reindex that is running
-	 * goes back to its beginning, and one job is queued.
+	 * Ask for everything to be indexed again, from the start (`IndexTriggers::requestReindex()`, D-2981).
 	 *
 	 * @since 0.3.0
 	 */
 	public function requestReindex(): void {
-		$this->begin();
-		$this->queue->enqueueUnique( self::JOB_REINDEX );
+		$this->triggers->requestReindex();
 	}
 
 	/**
@@ -339,20 +312,12 @@ final class IndexJobs implements Reindex {
 	 */
 	public function reindexNow(): ?ReindexState {
 		$this->queue->cancelAll( self::JOB_REINDEX );
-		$this->begin();
+		$this->triggers->begin();
 		do {
 			$this->runReindex( false );
 			$state = $this->state();
 		} while ( null !== $state && $state->isRunning() && 0 === $state->failures );
 		return $state;
-	}
-
-	/**
-	 * Save a reindex that starts from the beginning, as a run of its own.
-	 */
-	private function begin(): void {
-		$run = ( $this->state()->run ?? 0 ) + 1;
-		$this->store->save( ReindexState::begin( $this->clock->now()->getTimestamp(), $run )->toArray() );
 	}
 
 	/**

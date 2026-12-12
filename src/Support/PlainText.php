@@ -29,6 +29,8 @@ final class PlainText {
 	 * @param string $markup What WordPress or WooCommerce wrote.
 	 */
 	public static function of( string $markup ): string {
-		return html_entity_decode( wp_strip_all_tags( $markup ), ENT_QUOTES, 'UTF-8' );
+		// HTML5's names, a superset of HTML 4's: the titles and the banner decoded with them, the rest without, two
+		// flag sets for one job (the 1.10.0 audit's ALL-E10, D-2984).
+		return html_entity_decode( wp_strip_all_tags( $markup ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 	}
 }

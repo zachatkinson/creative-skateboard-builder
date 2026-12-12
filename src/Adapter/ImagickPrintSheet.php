@@ -32,11 +32,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class ImagickPrintSheet {
 
 	/**
-	 * A JPEG's quality, as GD's.
-	 */
-	private const int QUALITY = 95;
-
-	/**
 	 * The file's bytes with the profile embedded, or null where ImageMagick can't read the original or draw the file.
 	 *
 	 * @since 1.10.0
@@ -55,7 +50,7 @@ final class ImagickPrintSheet {
 		if ( null === $made ) {
 			return null;
 		}
-		return 'jpeg' === $type ? EmbeddedProfile::jpeg( $made, $profile ) : EmbeddedProfile::png( $made, $profile );
+		return EmbeddedProfile::in( $made, $type, $profile );
 	}
 
 	/**
@@ -86,7 +81,7 @@ final class ImagickPrintSheet {
 		$sheet->setImageAlphaChannel( Imagick::ALPHACHANNEL_REMOVE );
 		if ( 'jpeg' === $type ) {
 			$sheet->setImageFormat( 'jpeg' );
-			$sheet->setImageCompressionQuality( self::QUALITY );
+			$sheet->setImageCompressionQuality( GdPrintSheet::QUALITY );
 		} else {
 			$sheet->setImageFormat( 'png' );
 			// Truecolour, as GD writes it, not a palette ImageMagick might choose for a few colours.

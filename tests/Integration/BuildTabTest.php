@@ -2003,4 +2003,51 @@ final class BuildTabTest extends IntegrationTestCase {
 			self::assertSame( $queries( array_slice( $ids, 0, 2 ) ), $queries( $ids ), $method );
 		}
 	}
+
+	// ALL-A-2: a preset's picks and a slot's default are each one product, so Cards::products() never read them together.
+	// The tab reads every one it will name in one go, before it draws: six presets ask what one asks.
+	public function test_the_presets_picks_and_the_slots_defaults_are_read_together_however_many_there_are(): void {
+		$this->as( 'shop_manager' );
+		$parts = array();
+		for ( $n = 0; $n < 24; $n++ ) {
+			$product = new \WC_Product_Simple();
+			$product->set_name( 'Part ' . $n );
+			$parts[] = $product->save();
+		}
+		$slots   = array_column( KitDocuments::slots()['slots'], 'key' );
+		$kit     = static function ( int $presets ) use ( $parts, $slots ): \WC_Product {
+			$rows = array();
+			for ( $n = 0; $n < $presets; $n++ ) {
+				$picks = array();
+				foreach ( array_slice( $slots, 0, 4 ) as $at => $slot ) {
+					$picks[ $slot ] = $parts[ $n * 4 + $at ];
+				}
+				$rows[] = array(
+					'name'  => 'Preset ' . $n,
+					'picks' => $picks,
+				);
+			}
+			return KitFactory::kit(
+				'Complete ' . $presets,
+				array(
+					Options::META_KIT_PRESETS => array(
+						'schema_version' => 1,
+						'presets'        => $rows,
+					),
+				)
+			);
+		};
+		$queries = function ( \WC_Product $product ): int {
+			global $wpdb;
+			wp_cache_flush();
+			$before = $wpdb->num_queries;
+			$panel  = $this->panel( $product );
+			self::assertStringContainsString( 'Part 0', $panel );
+			return $wpdb->num_queries - $before;
+		};
+		$one = $kit( 1 );
+		$six = $kit( 6 );
+		self::assertStringContainsString( 'Part 23', $this->panel( $six ), 'the sixth preset names its parts' );
+		self::assertSame( $queries( $one ), $queries( $six ), 'six presets of four parts ask what one asks' );
+	}
 }

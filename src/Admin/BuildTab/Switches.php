@@ -81,7 +81,6 @@ final class Switches {
 		foreach ( self::KEYS as $key ) {
 			$field = match ( $key ) {
 				// From 1.5.0 the board's view in place of the 3D view's switch (#156, D-690): the 2D picture, the 3D view or
-				// both.
 				// both, or from 1.10.0 the shop's default (D-2492).
 				'board_view'    => Field::of( 'board_view', Cards::name( 'settings.board_view' ), self::boardLabel(), 'text' )
 					->control( 'radio' )

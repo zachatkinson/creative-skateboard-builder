@@ -28,10 +28,11 @@ final class AttributeTaxonomyTest extends TestCase {
 
 	public function test_no_file_writes_the_prefix_or_the_rule_of_its_own(): void {
 		$root = dirname( __DIR__, 4 ) . '/src/';
-		foreach ( array( 'Hooks/CardHooks.php', 'Adapter/WooKits.php' ) as $file ) {
+		// The kits' cache is WooKitCache's from 1.10.0 (ALL-E4, D-2982), so the term's rule is asked there.
+		foreach ( array( 'Hooks/CardHooks.php', 'Adapter/WooKitCache.php' ) as $file ) {
 			self::assertStringContainsString( 'PartTerms::inRows(', (string) file_get_contents( $root . $file ), $file );
 		}
-		foreach ( array( 'Hooks/CardHooks.php', 'Adapter/WooKits.php', 'Adapter/LookParts.php', 'Adapter/WooPartLooks.php', 'Adapter/Products.php', 'Service/SavedSources.php' ) as $file ) {
+		foreach ( array( 'Hooks/CardHooks.php', 'Adapter/WooKits.php', 'Adapter/WooKitCache.php', 'Adapter/WooPartSlots.php', 'Adapter/LookParts.php', 'Adapter/WooPartLooks.php', 'Adapter/Products.php', 'Service/SavedSources.php' ) as $file ) {
 			self::assertStringNotContainsString( "'pa_'", (string) file_get_contents( $root . $file ), $file );
 		}
 	}

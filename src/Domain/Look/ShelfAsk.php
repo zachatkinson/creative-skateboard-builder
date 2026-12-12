@@ -37,7 +37,7 @@ final readonly class ShelfAsk {
 		public string $query = '',
 		public ?array $ranked = null,
 		public ?string $corrected = null,
-		public string $sort = 'recommended',
+		public string $sort = ShelfSort::Recommended->value,
 		public int $from = 0,
 		public int $shown = Shelf::SHOWN
 	) {}

@@ -29,6 +29,21 @@ final class HoldingOrders {
 	 * @return list<int>
 	 */
 	public static function of( Graphic $graphic ): array {
-		return array_values( array_filter( array() === $graphic->orders ? array( $graphic->order ) : $graphic->orders, static fn( int $order ): bool => $order > 0 ) );
+		return self::from( $graphic->orders, $graphic->order );
+	}
+
+	/**
+	 * The same of a record's two fields as they are stored, for the adapter that changes the list on the record itself
+	 * and so reads no `Graphic`: the rule was written there a second time (the 1.10.0 audit's ALL-E1, D-2974).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param list<int> $orders The list 1.10.0 keeps.
+	 * @param int       $order  The one order 1.9.0 kept.
+	 * @return list<int>
+	 */
+	public static function from( array $orders, int $order ): array {
+		$listed = array_values( array_filter( $orders, static fn( int $held ): bool => $held > 0 ) );
+		return array() === $listed && $order > 0 ? array( $order ) : $listed;
 	}
 }

@@ -16,7 +16,6 @@ use CreativeBranding\SkateboardBuilder\Port\PartsUpkeep;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
-use CreativeBranding\SkateboardBuilder\Adapter\WooPartCards;
 use CreativeBranding\SkateboardBuilder\Port\PartFact;
 use CreativeBranding\SkateboardBuilder\Port\PartFacts;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
@@ -105,7 +104,7 @@ final class PartsTableTest extends IntegrationTestCase {
 		$kits = $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class );
 		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Adapter\WooKits::class, $kits );
 		$kits->settle();
-		return array_filter( $this->service( PartFacts::class )->of( WooPartCards::context(), ...$ids ), static fn( \CreativeBranding\SkateboardBuilder\Port\PartFact $fact ): bool => $fact->readAt > 0 );
+		return array_filter( $this->service( PartFacts::class )->of( ( new \CreativeBranding\SkateboardBuilder\Adapter\WooPriceContext() )->key(), ...$ids ), static fn( \CreativeBranding\SkateboardBuilder\Port\PartFact $fact ): bool => $fact->readAt > 0 );
 	}
 
 	/**
@@ -305,7 +304,7 @@ final class PartsTableTest extends IntegrationTestCase {
 		wp_set_object_terms( $this->deck, array( $brand ), 'product_brand' );
 		$this->decks();
 		$facts   = $this->service( PartFacts::class );
-		$context = WooPartCards::context();
+		$context = ( new \CreativeBranding\SkateboardBuilder\Adapter\WooPriceContext() )->key();
 		$facts->keep( $context, 'look', array( $this->deck => array( 'kept' => 'look' ) ) );
 		as_unschedule_all_actions( PartsUpkeep::REFILL );
 
@@ -332,7 +331,7 @@ final class PartsTableTest extends IntegrationTestCase {
 
 		do_action( PartsUpkeep::PURGE ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound
 
-		self::assertSame( array( $this->deck ), array_keys( $this->service( PartFacts::class )->of( WooPartCards::context(), $this->deck, $other ) ) );
+		self::assertSame( array( $this->deck ), array_keys( $this->service( PartFacts::class )->of( ( new \CreativeBranding\SkateboardBuilder\Adapter\WooPriceContext() )->key(), $this->deck, $other ) ) );
 	}
 
 	public function test_the_second_answer_loads_no_part_and_is_the_first(): void {

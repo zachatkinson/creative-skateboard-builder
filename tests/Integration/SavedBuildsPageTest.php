@@ -829,6 +829,40 @@ final class SavedBuildsPageTest extends CartTestCase {
 		return $document;
 	}
 
+	// The release audit's ALL-D-1 (D-2978): each build with the shopper's graphic found the graphic by its token, twice,
+	// and read its orders, a query or more a build. The page's graphics and their orders are read together now.
+	public function test_my_builds_makes_as_many_queries_for_twenty_builds_with_a_graphic_as_for_one(): void {
+		update_option( 'woocommerce_placeholder_image', 0 );
+		wp_set_current_user( $this->ana );
+		$this->offer( true );
+		$this->takes( $this->parts['deck'] );
+		$owner = \CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner::signedIn( $this->ana )->key;
+		$save  = function ( int $n ) use ( $owner ): void {
+			$token = sprintf( '%032x', 0xab00 + $n );
+			$this->graphic( $token, $owner, 2550, 9600 );
+			WC()->session->set( \CreativeBranding\SkateboardBuilder\Support\GraphicKeys::PLACED, array( $this->kit => array( 'token' => $token, 'at' => '0,0,150000,0' ) ) );
+			$this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ), 'Build ' . $n ) );
+		};
+		$count = function (): int {
+			$this->page();
+			wp_cache_flush();
+			$this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->forget();
+			$before = get_num_queries();
+			$html   = $this->page();
+			self::assertStringContainsString( 'Your graphic is kept until', $html );
+			return get_num_queries() - $before;
+		};
+		$save( 1 );
+		$one = $count();
+		for ( $n = 2; $n <= 20; $n++ ) {
+			$save( $n );
+		}
+		$twenty = $count();
+		WC()->session->set( \CreativeBranding\SkateboardBuilder\Support\GraphicKeys::PLACED, null );
+		self::assertSame( 20, substr_count( $this->page(), 'Your graphic is kept until' ), 'each build says until when' );
+		self::assertLessThanOrEqual( $one + 2, $twenty, sprintf( '%d queries for one build with a graphic, %d for twenty', $one, $twenty ) );
+	}
+
 	// Cowork's review of 1.0.0, F19 (#105; D-309): a deck another plugin blurs in the cart's picture, which My builds
 	// shows, is not shown by its photo while that picture is made.
 	public function test_my_builds_shows_no_photo_of_a_deck_another_plugin_blurs_while_its_picture_is_made(): void {

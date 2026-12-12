@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicShown;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\Amounts;
@@ -164,6 +165,56 @@ final class MyBuildsView {
 	}
 
 	/**
+	 * Until when each graphic of the page's builds is kept, read together, by token; null outside `rows()`, where a
+	 * build's graphic is read by itself.
+	 *
+	 * @var array<string, \DateTimeImmutable|false|null>|null
+	 */
+	private ?array $page = null;
+
+	/**
+	 * A copy that has read the graphics of these builds together: one read of the shopper's graphics and one of their
+	 * orders, however many builds keep one (the 1.10.0 audit's ALL-D-1, D-2978). A view with no line to say of a
+	 * graphic reads none.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param list<SavedBuild> $builds The page's builds.
+	 */
+	public function withPage( array $builds ): self {
+		$tokens = array();
+		foreach ( $builds as $build ) {
+			if ( null !== $build->art ) {
+				$tokens[] = $build->art->token;
+			}
+		}
+		if ( null === $this->kept || array() === $tokens ) {
+			return $this;
+		}
+		$copy       = clone $this;
+		$copy->page = $this->kept->read( $tokens );
+		return $copy;
+	}
+
+	/**
+	 * A build's graphic: its display copy's address where the shop still keeps it, and what the row says of it. From
+	 * the page's one read where there was one, else found by itself, as before.
+	 *
+	 * @param SavedArt|null $art The graphic the build keeps, or null.
+	 * @return array{string|null, string}
+	 */
+	private function graphic( ?SavedArt $art ): array {
+		if ( null === $art ) {
+			return array( null, '' );
+		}
+		if ( null === $this->page || ! array_key_exists( $art->token, $this->page ) ) {
+			return array( GraphicShown::saved( $this->graphics, $art ), $this->kept?->row( $art ) ?? GraphicWords::saved() );
+		}
+		$until = $this->page[ $art->token ];
+		return array( false === $until || null === $this->graphics ? null : GraphicShown::address( $art->token ), SavedGraphicLine::said( $until ) );
+	}
+
+	/**
 	 * The customer's builds, the last saved first, as the template prints them.
 	 *
 	 * @since 0.8.0
@@ -177,9 +228,11 @@ final class MyBuildsView {
 			function () use ( $user ): array {
 				$builds = $this->saved->of( $user );
 				BuildPartsMeta::prime( $this->meta, $builds );
+				// The page's graphics and their orders, read together before a row is made (ALL-D-1, D-2978).
+				$view = $this->withPage( $builds );
 				$rows = array();
 				foreach ( $builds as $build ) {
-					$rows[] = $this->row( $build );
+					$rows[] = $view->row( $build );
 				}
 				return $rows;
 			}
@@ -271,7 +324,8 @@ final class MyBuildsView {
 		// The shopper's own graphic, where the shop still keeps it, is the build's picture, as the builder draws it
 		// (#288, D-2502). Else a picture not made yet is asked for as a page asks, once a request, for the next visit
 		// (D-205; C-104).
-		$picture = GraphicShown::saved( $this->graphics, $build->art ) ?? ( $ready ? $this->pictures->wanted( $build->kit, $build->picks, ComposedPictures::CART ) : null );
+		[ $shown, $kept ] = $this->graphic( $build->art );
+		$picture          = $shown ?? ( $ready ? $this->pictures->wanted( $build->kit, $build->picks, ComposedPictures::CART ) : null );
 		// The deck's photo stands in only where another plugin draws it as it is in the cart's picture (D-309).
 		$deck = $build->picks[ SlotKey::DECK ] ?? null;
 		return array(
@@ -285,7 +339,7 @@ final class MyBuildsView {
 			'open'    => $this->open( $build ),
 			// The shopper's own graphic, kept with the build and put back as it opens (D-2150, D-2268): from 1.10.0
 			// until when, or that it is gone (#299, D-2738).
-			'graphic' => null === $build->art ? '' : ( $this->kept?->row( $build->art ) ?? GraphicWords::saved() ),
+			'graphic' => $kept,
 		);
 	}
 

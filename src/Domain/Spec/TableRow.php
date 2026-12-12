@@ -9,9 +9,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Domain\Spec;
 
+use DateTimeImmutable;
+
 use function is_array;
 use function is_string;
-use function preg_match;
 use function strlen;
 use function trim;
 
@@ -66,8 +67,19 @@ final readonly class TableRow {
 		$source = $row['source'] ?? null;
 		$source = is_string( $source ) && strlen( trim( $source ) ) <= self::MAX_SOURCE ? trim( $source ) : '';
 		$readOn = $row['read_on'] ?? null;
-		$readOn = is_string( $readOn ) && 1 === preg_match( '/\A[0-9]{4}-[0-9]{2}-[0-9]{2}\z/', $readOn ) ? $readOn : '';
+		$readOn = is_string( $readOn ) && self::isDay( $readOn ) ? $readOn : '';
 		return new self( $size, $values, $source, $readOn );
+	}
+
+	/**
+	 * Whether a text is a day of the calendar written YYYY-MM-DD: read as one and written back, it is the same text,
+	 * which 2026-02-30, 2026-99-99 and 2026-11-1 are not (the 1.10.0 audit's ALL-B-8, D-2984).
+	 *
+	 * @param string $text The text.
+	 */
+	private static function isDay( string $text ): bool {
+		$day = DateTimeImmutable::createFromFormat( '!Y-m-d', $text );
+		return false !== $day && $text === $day->format( 'Y-m-d' );
 	}
 
 	/**

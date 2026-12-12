@@ -339,4 +339,10 @@ final class StepShelfTest extends TestCase {
 		$view = new ShelfView( $this->wheels(), array(), array(), '', 'recommended', '' );
 		self::assertSame( array( array(), array(), 0 ), array( $view->groups, $view->names, $view->hidden ) );
 	}
+
+	// ALL-B-2 (D-2971): the query's default sort is the enum's case, as the ask's is. Asked here, not in the domain's
+	// test, which the coverage run loads with no WordPress and so no service.
+	public function test_a_query_with_no_sort_asks_for_the_recommended_order(): void {
+		self::assertSame( \CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort::Recommended->value, ( new \CreativeBranding\SkateboardBuilder\Service\ShelfQuery() )->sort );
+	}
 }

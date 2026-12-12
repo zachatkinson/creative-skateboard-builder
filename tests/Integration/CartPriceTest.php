@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
-use CreativeBranding\SkateboardBuilder\Adapter\WooPartCards;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use WC_Coupon;
@@ -395,7 +394,7 @@ final class CartPriceTest extends CartTestCase {
 			$shopper->set_billing_country( $country );
 			$shopper->set_shipping_country( $country );
 			WC()->customer = $shopper;
-			return WooPartCards::context();
+			return ( new \CreativeBranding\SkateboardBuilder\Adapter\WooPriceContext() )->key();
 		};
 		$request = new WP_REST_Request( 'GET', '/cbuild/v1/kits/' . $this->kit . '/state' );
 		$request->set_query_params( array( 'picks' => $this->picks() ) );

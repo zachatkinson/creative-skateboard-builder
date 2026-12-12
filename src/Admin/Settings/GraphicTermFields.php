@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\SpaceMargin;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\TypedWhole;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -70,7 +71,7 @@ final class GraphicTermFields {
 	public static function summary( array $terms ): string {
 		$megabytes = $terms[ UploadLimits::BYTES_KEY ] ?? '';
 		$days      = $terms[ GraphicRetention::UNORDERED_KEY ] ?? '';
-		if ( 1 !== preg_match( '/\A\d{1,5}\z/', $megabytes ) || 1 !== preg_match( '/\A\d{1,5}\z/', $days ) ) {
+		if ( ! TypedWhole::is( $megabytes ) || ! TypedWhole::is( $days ) ) {
 			return '';
 		}
 		return sprintf(

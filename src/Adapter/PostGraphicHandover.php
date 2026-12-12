@@ -24,7 +24,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class PostGraphicHandover implements GraphicHandover {
 
 	/**
-	 * At most as many as PostGraphics reads an owner's: a visitor keeps 20 at most (`UploadLimits::COUNT_MAX`).
+	 * At most as many as PostGraphics reads an owner's, which `OneCartReadTest` holds it equal to, that class's being
+	 * private and 1.9.0's: a visitor keeps 20 at most (`UploadLimits::COUNT_MAX`).
 	 */
 	private const int MOST = 100;
 

@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\HoldingOrders;
 use CreativeBranding\SkateboardBuilder\Domain\Time\Moment;
 use CreativeBranding\SkateboardBuilder\Port\GraphicHolds;
 use CreativeBranding\SkateboardBuilder\Port\GraphicMetaSwap;
@@ -155,15 +156,13 @@ final class PostGraphicHolds implements GraphicHolds {
 	}
 
 	/**
-	 * The orders holding it: from 1.10.0 its list, else the one order 1.9.0 kept.
+	 * The orders holding it, by the one rule the purge and the saved build's date read them by (ALL-E1, D-2974).
 	 *
 	 * @param array<string, mixed> $meta Its meta.
 	 * @return list<int>
 	 */
 	private static function orders( array $meta ): array {
-		$orders = array_values( array_filter( Cast::ints( $meta['orders'] ?? null ), static fn( int $order ): bool => $order > 0 ) );
-		$first  = Cast::int( $meta['order'] ?? null );
-		return array() === $orders && $first > 0 ? array( $first ) : $orders;
+		return HoldingOrders::from( Cast::ints( $meta['orders'] ?? null ), Cast::int( $meta['order'] ?? null ) );
 	}
 
 	/**

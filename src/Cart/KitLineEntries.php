@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Front\KitAddress;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
 use CreativeBranding\SkateboardBuilder\Words\LineWords;
+use CreativeBranding\SkateboardBuilder\Support\PlainText;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -125,7 +126,7 @@ final class KitLineEntries {
 		}
 		return array(
 			'key'     => __( 'Assembly', 'creative-skateboard-builder' ),
-			'value'   => html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES, 'UTF-8' ),
+			'value'   => PlainText::of( $html ),
 			'display' => '<span class="' . ThemeClasses::CLASS_ASSEMBLY . '">' . $html . '</span>',
 			'raw_key' => 'cbuild_assembly',
 		);

@@ -16,7 +16,6 @@ use CreativeBranding\SkateboardBuilder\Support\BrandTaxonomy;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\PlainText;
 use WC_Product;
-use WP_Post;
 use WP_Term;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -240,36 +239,15 @@ final class WooPartCards implements PartCards {
 	}
 
 	/**
-	 * When the part and its parent were last saved (`PartPosts::stamp()`), kept for a 1.6.0 container (D-208).
-	 *
-	 * @since 1.0.0
-	 * @api
-	 *
-	 * @param WP_Post $post The part's post.
-	 */
-	public static function stamp( WP_Post $post ): string {
-		return PartPosts::stamp( $post );
-	}
-
-	/**
-	 * Whether a price the shop shows can depend on where the shopper is (`WooPriceContext::byAddress()`), kept for a
-	 * 1.6.0 container and for `WooCart` until X-1 moves it to the `PriceContext` port.
+	 * Whether a price the shop shows can depend on where the shopper is (`WooPriceContext::byAddress()`).
 	 *
 	 * @since 0.5.0
-	 * @api
+	 * @api Nothing of this release calls it: `WooCart` asks `WooPriceContext` itself (the 1.10.0 audit's ALL-E12,
+	 *      D-2979). 1.9.0's `WooCart` does (`tests/Fixtures/previous-release/reaches.json`), and a request that began
+	 *      on 1.9.0 still runs it (D-208). It goes in 1.11.0, with 1.9.0's other removals (D-2584).
 	 */
 	public static function byAddress(): bool {
 		return ( new WooPriceContext() )->byAddress();
-	}
-
-	/**
-	 * What a price and its words depend on beside the part (`WooPriceContext::key()`), kept for a 1.6.0 container (D-208).
-	 *
-	 * @since 0.4.0
-	 * @api
-	 */
-	public static function context(): string {
-		return ( new WooPriceContext() )->key();
 	}
 
 	/**

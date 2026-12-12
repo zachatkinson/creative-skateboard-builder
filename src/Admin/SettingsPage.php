@@ -31,7 +31,6 @@ use CreativeBranding\SkateboardBuilder\Admin\Settings\UploadCap;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\ShopDefaults;
@@ -42,6 +41,7 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use WC_Admin_Settings;
 use WC_Settings_Page;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\ShopChoice;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -351,7 +351,7 @@ final class SettingsPage extends WC_Settings_Page {
 	 * @return array<string, string>
 	 */
 	private function terms(): array {
-		return ( $this->refused->terms ?? $this->shown( $this->settings->terms() ) ) + $this->graphicsShown() + SwitchTermFields::shown( $this->switches?->switches() ?? ShopSwitches::read( get_option( Options::SETTINGS, array() ) ) );
+		return ( $this->refused->terms ?? $this->shown( $this->settings->terms() ) ) + $this->graphicsShown() + SwitchTermFields::shown( $this->switches?->switches() ?? ShopChoice::shop() );
 	}
 
 	/**

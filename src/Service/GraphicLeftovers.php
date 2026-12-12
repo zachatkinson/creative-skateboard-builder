@@ -131,13 +131,14 @@ final class GraphicLeftovers {
 				$tokens[ $name ] = $token;
 			}
 		}
-		$recorded = $this->store->recorded( array_values( $tokens ) );
-		$left     = array_filter( $tokens, static fn( string $token ): bool => ! in_array( $token, $recorded, true ) );
+		// Looked up by key: a page is up to 2,000 names, each asked of both lists (the 1.10.0 audit's ALL-C-6).
+		$recorded = array_flip( $this->store->recorded( array_values( $tokens ) ) );
+		$left     = array_filter( $tokens, static fn( string $token ): bool => ! isset( $recorded[ $token ] ) );
 		// From 1.10.0 a file is named by its token's stem, which no record names: those that are a record's stay (D-2700).
-		$stems   = GraphicStemsFound::of( $this->store, array_values( array_unique( $left ) ) );
+		$stems   = array_flip( GraphicStemsFound::of( $this->store, array_values( array_unique( $left ) ) ) );
 		$deleted = 0;
 		foreach ( $left as $name => $prefix ) {
-			if ( ! in_array( $prefix, $stems, true ) && $this->deleted( $name ) ) {
+			if ( ! isset( $stems[ $prefix ] ) && $this->deleted( $name ) ) {
 				++$deleted;
 			}
 		}
