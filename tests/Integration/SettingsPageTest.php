@@ -510,7 +510,7 @@ final class SettingsPageTest extends IntegrationTestCase {
 		ob_start();
 		$page->termsField( array( 'group' => 'graphics' ) );
 		self::assertStringNotContainsString( 'notice-warning', (string) ob_get_clean(), 'a network that takes the size says nothing' );
-		self::assertSame( 'A JPEG or PNG larger than this is refused before it is read. From 1 to 50 MB.', self::help( $page, 'graphic_megabytes' ) );
+		self::assertSame( 'A file larger than this is refused before it is read. From 1 to 50 MB.', self::help( $page, 'graphic_megabytes' ) );
 		self::assertSame( 20 * 1048576, $graphics->limits()->bytes );
 	}
 

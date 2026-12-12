@@ -1780,6 +1780,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2922 · The order's "Open the original" is named with its deck and says it opens a new tab · 2026-12-12](#d-2922--the-orders-open-the-original-is-named-with-its-deck-and-says-it-opens-a-new-tab--2026-12-12)
 - [D-2923 · The colon between a kit and the features it sets is the translator's · 2026-12-12](#d-2923--the-colon-between-a-kit-and-the-features-it-sets-is-the-translators--2026-12-12)
 - [D-2924 · The settings' form with no script prints each field's length and its keypad · 2026-12-12](#d-2924--the-settings-form-with-no-script-prints-each-fields-length-and-its-keypad--2026-12-12)
+- [D-2925 · The admin's words say "a file" and "an image", not "JPEG or PNG" · 2026-12-12](#d-2925--the-admins-words-say-a-file-and-an-image-not-jpeg-or-png--2026-12-12)
 
 ## The decisions
 
@@ -24866,5 +24867,15 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 **Decision.** A text field prints `maxlength` where it has a `max`, and `inputmode` for `numeric` and `decimal`. The comma is safe: `PrintSettings` already reads a comma as the point before it checks the bleed, and `SettingsPageTest` saves "0,25" as "0.25". The stored value and the examples keep the point, since the print file's bleed is one number whatever the reader's language (D-2888's judgement on UX-13 stands).
 
 **Tests.** `SettingsPageTest::test_the_printing_settings_are_drawn_saved_and_refused_on_their_fields`: red on the template as it was, the bleed's input not matching `maxlength="5"`.
+
+**Status:** Accepted.
+
+### D-2925 · The admin's words say "a file" and "an image", not "JPEG or PNG" · 2026-12-12
+
+**Context.** The 1.10.0 audit's UX-11. Four admin strings wrote "a JPEG or PNG" out: the Largest file setting's note and help, and the Your own graphic switch's note and help. `cbuild_graphic_limits` may narrow the shop's types to one, and then the four are wrong. The shopper's lines take the types from the limits (`GraphicWords::types()`, D-2232). The four are built by static methods of classes 1.9.0 shipped, which take no limits and may gain no member.
+
+**Decision.** The four say "a file" and "an image". Nothing is lost: the type is not what those settings are about, and the builder's own lead names the types the shop takes. `TypeNamesTest` reads every string literal under `src/` and fails for one that writes the two types out; a translator's comment may still give them as an example.
+
+**Tests.** `TypeNamesTest::test_no_string_writes_the_types_out`: red, "+ 0 => 'GraphicTermFields.php:94'" and three more.
 
 **Status:** Accepted.
