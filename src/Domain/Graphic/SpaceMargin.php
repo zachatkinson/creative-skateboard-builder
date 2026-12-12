@@ -93,18 +93,21 @@ final readonly class SpaceMargin {
 	}
 
 	/**
-	 * What Site Health says of the free space.
+	 * What Site Health says of the free space: critical wherever a file of the most bytes the shop takes does not
+	 * fit, which is when an upload is refused, so the two never disagree (the 1.10.0 audit's DOCS-9, D-2928); low
+	 * under twice the margin.
 	 *
 	 * @since 1.10.0
 	 *
-	 * @param int|null $free The disk's free bytes, or null where they can't be read.
+	 * @param int|null $free  The disk's free bytes, or null where they can't be read.
+	 * @param int      $bytes The most a shopper's file may take.
 	 */
-	public function state( ?int $free ): SpaceState {
+	public function state( ?int $free, int $bytes ): SpaceState {
 		return match ( true ) {
-			null === $free               => SpaceState::Unknown,
-			$free < $this->margin        => SpaceState::Critical,
-			$free < 2 * $this->margin    => SpaceState::Low,
-			default                      => SpaceState::Good,
+			null === $free                => SpaceState::Unknown,
+			! $this->fits( $free, $bytes ) => SpaceState::Critical,
+			$free < 2 * $this->margin     => SpaceState::Low,
+			default                       => SpaceState::Good,
 		};
 	}
 }

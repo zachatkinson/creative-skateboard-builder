@@ -1783,6 +1783,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2925 · The admin's words say "a file" and "an image", not "JPEG or PNG" · 2026-12-12](#d-2925--the-admins-words-say-a-file-and-an-image-not-jpeg-or-png--2026-12-12)
 - [D-2926 · `cbuild_graphic_reason`: another plugin may say a refusal reason in its reader's language · 2026-12-12](#d-2926--cbuild_graphic_reason-another-plugin-may-say-a-refusal-reason-in-its-readers-language--2026-12-12)
 - [D-2927 · The API snapshot reads every admin-post action, a Site Health test named `TEST` alone and `switch_defaults` · 2026-12-12](#d-2927--the-api-snapshot-reads-every-admin-post-action-a-site-health-test-named-test-alone-and-switch_defaults--2026-12-12)
+- [D-2928 · Site Health's free space test is critical wherever an upload is refused · 2026-12-12](#d-2928--site-healths-free-space-test-is-critical-wherever-an-upload-is-refused--2026-12-12)
 
 ## The decisions
 
@@ -24899,5 +24900,15 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 **Decision.** The tool finds each `add_action( 'admin_post_…'` in `src/` itself, a literal or a class's constant read from the class's file, so the next action needs no line of its own. The Site Health pattern takes `TEST` with or without a suffix. The settings' keys are `Options::settingsKeys()` and `ShopSwitches::SETTING`. The snapshot gains the six names. The check then found three of them in no changelog entry, the two order actions and the free space test, and the changelog's fragment names them.
 
 **Tests.** `ApiSurfaceTest`: red on the tool as it was, "+ 0 => 'switch_defaults'", "+ 0 => 'cbuild_graphic_review'" with two more, "+ 0 => 'cbuild_graphic_space'" with one more, and `test_every_admin_post_action_the_plugin_hooks_is_in_the_snapshot`, "Failed asserting that actual size 1 matches expected size 4."
+
+**Status:** Accepted.
+
+### D-2928 · Site Health's free space test is critical wherever an upload is refused · 2026-12-12
+
+**Context.** The code side of the 1.10.0 audit's DOCS-9. An upload is refused once the largest file the shop takes would leave less than the margin (`SpaceMargin::fits()`, D-2547), and Site Health turned critical only once the free space itself was under the margin (`SpaceMargin::state()`). Between the two, a window as wide as the largest file, 10 MB by default and 50 MB at most, every upload was refused while Site Health read Recommended and said the disk "is running low". D-2885 wrote the difference into SETTINGS.md and HOOKS.md and left whether it was meant to this lane. It was not: D-2493 says uploads are refused below a margin and Site Health warns under it, and D-2549 says "critical under the margin, when uploads are refused". Both describe one threshold; the code had two because `state()` was not given the file's size.
+
+**Decision.** `SpaceMargin::state()` takes the most bytes a shopper's file may have and is critical wherever `fits()` says no, so the two cannot differ. `SpaceHealth` passes the shop's byte limit, as the upload does. Low stays under twice the margin. The critical paragraph says "A graphic would leave less than the 100 MB the shop keeps free", true across the window and under the margin, where it said the free space was less than the margin. SETTINGS.md and HOOKS.md say the two ask one question. The print file's job asks `fits()` with its own size for the deck (D-2550) and says a refusal in the order's note; it is not what the test reports. Both classes are new in 1.10.0.
+
+**Tests.** `SpaceMarginTest::test_the_state_is_critical_wherever_a_file_of_the_largest_size_does_not_fit`: red, Low where Critical was expected (`SpaceMarginTest.php:63`). `SpaceHealthTest::test_it_is_critical_wherever_an_upload_is_refused`: red, "- 0 => 'critical' + 0 => 'recommended'".
 
 **Status:** Accepted.

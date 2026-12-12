@@ -16,7 +16,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * D-2493, D-2549: Site Health says the disk's free space against the shop's margin: good from twice it, recommended
- * under that, critical under the margin, and, where the host gives none to read, that no check is made.
+ * under that, critical once the largest file the shop takes would leave less than the margin (D-2928), and, where
+ * the host gives none to read, that no check is made.
  */
 final class SpaceHealthTest extends TestCase {
 
@@ -60,8 +61,18 @@ final class SpaceHealthTest extends TestCase {
 		$result = $this->health( 99 * self::MIB )->space();
 		self::assertSame( array( 'critical', 'red' ), array( $result['status'], $result['badge']['color'] ) );
 		self::assertSame( 'Shoppers\' graphics are refused: the disk is nearly full', $result['label'] );
-		self::assertSame( '<p>Only 99 MB is free on the disk that holds the uploads folder, less than the 100 MB the shop keeps free, so shoppers&#039; graphics are refused until there is more.</p>', $result['description'] );
+		self::assertSame( '<p>Only 99 MB is free on the disk that holds the uploads folder. A graphic would leave less than the 100 MB the shop keeps free, so shoppers&#039; graphics are refused until there is more.</p>', $result['description'] );
 		self::assertNotSame( '', $result['actions'] );
+	}
+
+	// DOCS-9 (D-2928): with 105 MB free and 100 MB to keep, the largest file the shop takes, 10 MB, is refused, so the
+	// test is critical there too, and says why in words true of both cases.
+	public function test_it_is_critical_wherever_an_upload_is_refused(): void {
+		$result = $this->health( 105 * self::MIB )->space();
+		self::assertSame( array( 'critical', 'Shoppers\' graphics are refused: the disk is nearly full' ), array( $result['status'], $result['label'] ) );
+		self::assertSame( '<p>Only 105 MB is free on the disk that holds the uploads folder. A graphic would leave less than the 100 MB the shop keeps free, so shoppers&#039; graphics are refused until there is more.</p>', $result['description'] );
+		self::assertNotSame( '', $result['actions'] );
+		self::assertSame( 'recommended', $this->health( 110 * self::MIB )->space()['status'], 'the largest file fits' );
 	}
 
 	// As core's "Could not determine available disk space for updates." (class-wp-site-health.php:1871).
