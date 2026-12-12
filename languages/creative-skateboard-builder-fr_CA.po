@@ -2801,7 +2801,7 @@ msgstr "Les pixels par pouce du fichier d’impression, comme le demande l’imp
 #. translators: Dots an inch, shown after a number: 300 DPI.
 #: src/Admin/Settings/PrintTermFields.php:69
 msgid "DPI"
-msgstr "ppp"
+msgstr "PPP"
 
 #: src/Admin/Settings/PrintTermFields.php:72
 msgid "Days a one-off deck adds"
@@ -2896,8 +2896,8 @@ msgstr "Une par ligne. L’équipe en choisit une pour refuser une image, et le 
 #, php-format
 msgid "Printed at %1$s DPI, %2$s day more"
 msgid_plural "Printed at %1$s DPI, %2$s days more"
-msgstr[0] "Imprimé à %1$s ppp, %2$s jour de plus"
-msgstr[1] "Imprimé à %1$s ppp, %2$s jours de plus"
+msgstr[0] "Imprimé à %1$s PPP, %2$s jour de plus"
+msgstr[1] "Imprimé à %1$s PPP, %2$s jours de plus"
 
 #. translators: 1: the least the number may be, such as 1. 2: the most it may be, such as 6000.
 #: src/Admin/Settings/PrintTermFields.php:176
@@ -6311,10 +6311,6 @@ msgstr "Image en attente d’approbation"
 msgid "Sent to the shopper when staff approve their own graphic for print, with the days printing adds."
 msgstr "Envoyé au client quand l’équipe approuve son image pour l’impression, avec les jours que l’impression ajoute."
 
-#: src/Words/GraphicEmailWords.php:49
-msgid "Sent to the shopper when staff refuse their own graphic, with the reason, once the deck is refunded."
-msgstr "Envoyé au client quand l’équipe refuse son image, avec la raison, une fois la planche remboursée."
-
 #: src/Words/GraphicEmailWords.php:50
 msgid "Sent to the shop once, when an order with a shopper's own graphic is placed, so staff approve or refuse it."
 msgstr "Envoyé une fois à la boutique, quand une commande avec l’image d’un client est passée, pour que l’équipe l’approuve ou la refuse."
@@ -6611,11 +6607,11 @@ msgstr "Le seul montage que la boutique peut faire avec ces réponses."
 #: src/Words/KeptWords.php:32
 #, php-format
 msgid "Your graphic is kept until %s unless you order this build."
-msgstr "Votre image est conservée jusqu’au %s, à moins que vous commandiez cet ensemble."
+msgstr "Votre image est conservée jusqu’au %s, à moins que vous commandiez ce montage."
 
 #: src/Words/KeptWords.php:41
 msgid "The shop no longer keeps this build's graphic. Open the build to upload it again."
-msgstr "La boutique ne conserve plus l’image de cet ensemble. Ouvrez l’ensemble pour la téléverser de nouveau."
+msgstr "La boutique ne conserve plus l’image de ce montage. Ouvrez le montage pour la téléverser de nouveau."
 
 #. translators: 1: a slot's label, such as Deck. 2: the part's name.
 #: src/Words/LineWords.php:36
@@ -8307,3 +8303,7 @@ msgstr "La taille d’une image qu’un client peut téléverser, combien un cli
 #: templates/builder/graphic.php:29
 msgid "This shop can't take your own graphic right now. This deck is a blank, so it comes with no graphic."
 msgstr "Cette boutique ne peut pas accepter votre propre image pour le moment. Cette planche est vierge, alors elle arrive sans image."
+
+#: src/Words/GraphicEmailWords.php:49
+msgid "Sent to the shopper when staff refuse their own graphic, with the reason and whether the deck is refunded."
+msgstr "Envoyé au client quand l’équipe refuse son image, avec la raison, et indique si la planche est remboursée."

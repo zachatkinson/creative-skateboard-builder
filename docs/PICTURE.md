@@ -1,6 +1,6 @@
 # The picture
 
-How the builder draws a board from its parts, and how to prepare the layer images it draws from. The first half is for a shop owner or the photographer who shoots the parts; the last section is for a developer. Every figure here is the code's, as of 0.8.0.
+How the builder draws a board from its parts, and how to prepare the layer images it draws from. The first half is for a shop owner or the photographer who shoots the parts; the last section is for a developer. Every figure here is the code's, as of 1.10.0; where a release changed one, the line says which.
 
 ## Contents
 
@@ -12,6 +12,7 @@ How the builder draws a board from its parts, and how to prepare the layer image
 - [The kit's Picture section](#the-kits-picture-section)
 - [The renditions](#the-renditions)
 - [The composed pictures](#the-composed-pictures)
+- [The shopper's own graphic](#the-shoppers-own-graphic)
 - [Finding parts without one](#finding-parts-without-one)
 - [For developers](#for-developers)
 
@@ -24,13 +25,13 @@ From 0.8.0 the page also draws the board's top, the same board turned over about
 - **With JavaScript** two buttons by the board, "Underside" and "Top", in a group named by the picture's heading, turn it over on any step. The side shown is pressed (`aria-pressed`), filled in the accent, bold and ticked; the other is a plain button (#128, D-369).
 - **A turn lasts for the step.** The side the shopper chose is kept while they stay on the step, through a pick or a filter, and the next step opens on its own side (#127, D-368).
 - **Without JavaScript** the buttons are not shown, and each step shows its own side.
-- **The phone bar's board** shows the same side as the picture, and the picture's description ends "Seen from underneath." or "Seen from the top.".
+- **The picture's description** ends "Seen from underneath." or "Seen from the top.". Until 1.7.0 the phone's bar drew a small board on the same side; from 1.7.0 the bar draws no board (D-1139, D-1141).
 - **Turning over.** The board turns over in the time of the builder's other movements, and not at all where the shopper asks for reduced motion.
 - **The composed pictures** stay the underside.
 
 It is drawn in two places from one layout:
 
-- **In the page.** Each part that has a layer image is stacked on the board as its own image, to scale. Every other part the total counts shows its product photo underneath, labelled with its slot, brand and size, such as "Wheels: [brand], 54 mm". The phone bar shows the same board, 44 px tall. One sentence describes the build, and the status region reads it out once per pick.
+- **In the page.** Each part that has a layer image is stacked on the board as its own image, to scale. Every other part the total counts shows its product photo underneath, labelled with its slot, brand and size, such as "Wheels: [brand], 54 mm". Until 1.7.0 the phone bar showed the same board, 44 px tall; from 1.7.0 it draws none (D-1139). One sentence describes the build, and the status region reads it out once per pick.
 - **As a composed picture.** One image of the same layout, drawn in the background, for places that cannot stack layers:
   - the kit's line in the cart, from 0.7.0;
   - a build link's share card, from 0.7.0;
@@ -182,6 +183,18 @@ In the page, the deck's layer is fetched first (`fetchpriority="high"`), and eve
 - **Site Health.** Tools > Site Health runs "The skateboard builder's composed pictures". It recommends an action where neither library can make the pictures, where the uploads folder cannot be written, or where drawn parts' layer images have no resized copies, and passes otherwise. From 1.2.0 it names those parts, up to five, and says how to make their copies (D-372).
 
 Uninstall removes `wp-content/uploads/creative-skateboard-builder/`, with the renditions and the composed pictures, and leaves the shop's own uploads.
+
+## The shopper's own graphic
+
+From 1.9.0, on a kit that offers it, a shopper places a graphic of their own on a deck that takes one (see [SETTINGS.md](SETTINGS.md)). The picture then shows it:
+
+- **On the deck's layer.** Where the deck has a layer image, the graphic is drawn over it as a layer of its own, at the place and size the editor kept, on every step and at the review.
+- **In the photo's place.** Where the deck has no layer image and is drawn by its product photo, the graphic takes the photo's place, in the cut line's rounded box, and the photo is hidden while it shows (D-2250). It is placed from the left on a right-to-left page too, so it is never mirrored (D-2828).
+- **In the description.** The picture's description ends "Your own graphic is on the deck." where one is placed (D-2265).
+- **In 3D.** The 3D view draws it on the board's underside, from the graphic's display copy.
+- **Not in the composed pictures.** They are drawn from the parts' own layer images, so they show the stock deck. From 1.10.0 a build that carries a graphic is shown by the graphic itself, whole, in their place: on the cart's and the checkout's kit and deck lines, on the order's pages, in the emails, in the Build box and on the assembly ticket (#288, D-2815).
+
+The graphic is a file of the shopper's, kept apart from the Media Library and from the pictures' folder; [PRIVACY.md](PRIVACY.md) says where and for how long.
 
 ## Finding parts without one
 

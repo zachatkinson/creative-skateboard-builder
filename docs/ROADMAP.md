@@ -10,7 +10,7 @@ Don't start one until Zach approves the last. Milestones 1 to 9 are tagged `v0.1
 2. Build, test first where the spec gives cases. `/verify` before every commit.
 3. `/audit-milestone`: the two reviewer agents, every blocker and should-fix fixed with a test that fails without it, and the review written up.
 4. A draft pull request using the template, with a `CHANGELOG.md` entry, marked ready once the gates pass locally (D-041).
-5. Zach sends the summary to Claude in Cowork for the independent review. Its fixes land, Claude merges once the full CI run is green, and the next milestone's `/plan-milestone` tags the merge (`v0.<n>.0`; `v1.0.0` for milestone 10).
+5. Zach sends the summary to Claude in Cowork for the independent review. Its fixes land, Claude merges once the full CI run is green, and the next milestone's `/plan-milestone` tags the merge (`v0.<n>.0`; `v1.0.0` for milestone 10). From 17 November 2026, Claude merges and tags on the green run, Claude in Cowork reviews the release after it, and its fixes go into the next milestone (D-223).
 
 ## Contents
 
@@ -404,7 +404,7 @@ Planned as 1.0.0. On 18 November 2026 Zach moved 1.0.0 to milestone 10, the conf
 
 - **The layout:**
   - the kit page's full-screen configurator, with the stage, the panel, the step rail and the footer;
-  - the block theme's `single-product-cbuild-kit` template, and the classic themes' full-width placement (D-238);
+  - the block theme's `single-product-cbuild-kit` template, and the classic themes' full-width placement (D-238). As built, the template's slug is `cbuild-kit`, registered as `creative-skateboard-builder//cbuild-kit`, a name no product's own `single-product-<slug>` template can take (`Front\PageHooks::TEMPLATE`);
   - the tablet and phone layouts and the phone's sheet and bar;
   - the Builder block at any width;
   - "Back to the shop".
