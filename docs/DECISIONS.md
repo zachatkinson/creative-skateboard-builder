@@ -1742,6 +1742,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2807 · A bare install makes no graphics' name key, and the migration that made it goes (amends D-2700 and D-2704) · 2026-12-10](#d-2807--a-bare-install-makes-no-graphics-name-key-and-the-migration-that-made-it-goes-amends-d-2700-and-d-2704--2026-12-10)
 - [D-2811 · The bar's wrap and its total's height hold from the first paint, before the theme's font draws any words · 2026-12-10](#d-2811--the-bars-wrap-and-its-totals-height-hold-from-the-first-paint-before-the-themes-font-draws-any-words--2026-12-10)
 - [D-2812 · The deck's link to its upload has a line of its own, and the room a pick keeps counts swaps alone · 2026-12-10](#d-2812--the-decks-link-to-its-upload-has-a-line-of-its-own-and-the-room-a-pick-keeps-counts-swaps-alone--2026-12-10)
+- [D-2813 · The upload benchmark starts from a shop in use, with its name key, and the first upload's two queries have a test of their own · 2026-12-11](#d-2813--the-upload-benchmark-starts-from-a-shop-in-use-with-its-name-key-and-the-first-uploads-two-queries-have-a-test-of-their-own--2026-12-11)
 
 ## The decisions
 
@@ -24270,5 +24271,15 @@ The first run's trace shows why. The server's bar is the same on both pages. The
 - **A test says a swap as `.cbuild-swap`,** with plain counts: the late answer's test and D-2748's five checks drop `:visible` and the shared selector.
 
 **Tests.** Red, the tests and the room's selector on the markup as it was, chromium-desktop: "both swaps shown", expected 2, received 3. Green with the markup: the late answer's test, the three swap tests and the upload link's test on chromium-desktop and -phone, no-js, fr-ca, rtl, webkit-desktop and firefox-desktop; `GraphicEditorTest` says the link is on its own line, not in the swaps'; `UploadLinkTest` says `hasUpload` on the picked deck alone and no `hasSwaps`. Break: the link back in the swaps' line, red again.
+
+**Status:** Accepted.
+
+### D-2813 · The upload benchmark starts from a shop in use, with its name key, and the first upload's two queries have a test of their own · 2026-12-11
+
+**Context.** CI on 05f71a8f, job "The benchmarks at 2,000 parts (newest)": `GraphicUploadBenchmarkTest`'s Imagick case and its rotated P3 photo counted 25 queries against D-2681's 24. It went red with e522c123 (D-2807): a bare install has no graphics' name key, and the first file stored makes it. The upload's queries, logged on lane 3 through the `query` filter, show it: each test's first upload, alone of its three, ran `INSERT INTO wptests_options … 'cbuild_graphic_name_key'` and then `SELECT option_name, option_value FROM wptests_options WHERE autoload IN (…)`, the read past the cache that names the file by the key the table holds (D-2719). Each test's transaction takes the key back, so every test's first upload made it again, and the count kept is the three uploads' most. Lane 3 showed the same: 25 for the photo, with no key before the first upload and one before the next two.
+
+**Decision.** The budget is an upload's on a shop in use, and stays 24. `GraphicUploadBenchmarkTest::set_up()` makes the key, `GraphicNameKey::made()`, beside D-2696's `UpkeepOwed::ensure()`: a shop past its first upload has it. Nothing on the upload's path changes. What the first upload costs is held by a test of its own, `test_a_shops_first_upload_makes_the_name_key_in_two_queries_of_its_own`: with the key deleted, the first upload makes it in two queries (`KEY`), read through the `query` filter, and is held to 24 and those two; the next makes none of them and is held to 24. A cost paid once in a shop's life is no reason to move every upload's budget.
+
+**Tests.** Red on lane 3 at 05f71a8f merged: `test_a_rotated_display_p3_photo_at_the_cap_is_saved_inside_the_budget`, "an upload's queries: Failed asserting that 25 is equal to 24 or is less than 24", as CI. Green after: 19 under GD, 22 under Imagick and for the photo; the first upload 24, two of them the key's, and the next 19. Break (the `made()` call taken out of `set_up()`): 25 again.
 
 **Status:** Accepted.
