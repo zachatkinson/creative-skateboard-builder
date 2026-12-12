@@ -1760,6 +1760,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2865 · The landing's and the lanes' tools hold in their rare cases: the scope job in the handback's drift check, a shared subject, a pidless lock, the partner checkout, a setup that died, and a refusal in its own words · 2026-12-11](#d-2865--the-landings-and-the-lanes-tools-hold-in-their-rare-cases-the-scope-job-in-the-handbacks-drift-check-a-shared-subject-a-pidless-lock-the-partner-checkout-a-setup-that-died-and-a-refusal-in-its-own-words--2026-12-11)
 - [D-2866 · The site runs' tools: the zip lifecycle puts back what it took, the update draws the straddling page, one list of the published releases, and a zip of git's files alone · 2026-12-11](#d-2866--the-site-runs-tools-the-zip-lifecycle-puts-back-what-it-took-the-update-draws-the-straddling-page-one-list-of-the-published-releases-and-a-zip-of-gits-files-alone--2026-12-11)
 - [D-2867 · One home each: a newer builder spec runs whole, the domain's shard count, the integration site's lookup, the manifest's decision numbers, Lighthouse's gates and PHPStan's stand-in versions · 2026-12-11](#d-2867--one-home-each-a-newer-builder-spec-runs-whole-the-domains-shard-count-the-integration-sites-lookup-the-manifests-decision-numbers-lighthouses-gates-and-phpstans-stand-in-versions--2026-12-11)
+- [D-2880 · Gate 22 counts the options table by either spelling, and the migration lock is on its list by D-021 (finishes ALL-G-6) · 2026-12-12](#d-2880--gate-22-counts-the-options-table-by-either-spelling-and-the-migration-lock-is-on-its-list-by-d-021-finishes-all-g-6--2026-12-12)
 
 ## The decisions
 
@@ -24593,5 +24594,15 @@ The login through PATH_INFO was not tried on a site. The refusal does not depend
 - `tools/focused-selftest.sh`: the case "edit assets/src/builder/three/stage.ts" under a map that counts no `cart.spec.ts` "did not print" the run with `cart.spec.ts` in it. Break: the test of the count turned round, 21 lines red. `tests/js/browser-map.test.ts` holds `uncounted()`.
 - `tools/site-tools-selftest.sh`: "FAILED: coverage.sh refuses a shard count that is no number, before it runs anything (ALL-J-2)"; "FAILED: and refuses one with a four-digit decision number (ALL-N-5)"; "FAILED: the Lighthouse summary marks a median against the config's own gate (ALL-N-12)" and "FAILED: and fails where the config names no gate for a metric (ALL-N-12)"; with `pcov.sh` as it was, "FAILED: the integration site is looked for in wp-env-site.sh alone (ALL-J-4)".
 - `tools/phpstan/analyse-selftest.sh`: "FAILED: tools/phpstan-bootstrap.php defines CBUILD_VERSION, and phpstan.neon's dynamicConstantNames lacks it (ALL-N-13)", and the same for `WC_VERSION`.
+
+**Status:** Accepted.
+
+### D-2880 · Gate 22 counts the options table by either spelling, and the migration lock is on its list by D-021 (finishes ALL-G-6) · 2026-12-12
+
+**Context.** D-2864 widened gate 22 to the comments' tables and left `$wpdb->options` out: `MigrationRepository` writes it in five statements, and listing that file needs its line in `docs/AUDIT.md`, which `tests/Unit/AuditCoreTablesTest.php` holds to `tools/core-tables-allowed.txt`. The tools lane could not edit AUDIT.md.
+
+**Decision.** `options` joins the `$wpdb->` alternation in `tools/gates.sh`. `src/Repository/MigrationRepository.php` is on the allowed list with D-021, whose reason stands: the lock is one atomic statement, which `add_option()` and `update_option()` cannot be. AUDIT.md's exception names `MigrationRepository` and D-021 beside the other two. `Uninstaller`, the other file that names the table, was listed already (D-2036).
+
+**Tests.** `tests/Fixtures/gates/22-wpdb-options-in-a-repository.fixture`, in `tools/gates-selftest.sh`. Red before: "Gates self-test: gate 22 did not reject 22-wpdb-options-in-a-repository." Break: the lock's line taken off the allowed list, and gate 22 names the five statements of `MigrationRepository`.
 
 **Status:** Accepted.
