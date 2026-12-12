@@ -5,6 +5,9 @@
  * WooCommerce's own handler. With JavaScript, the store adds it through the Store API and says so here (D-155).
  * The build's link sits under it to copy, as a field without JavaScript and with a Copy link button with it (D-156).
  *
+ * @var bool|null $graphic Whether the kit offers the shopper's own graphic, so the proof's markup is drawn (#304,
+ *                         D-2824); from builder.php, unset by 1.9.0's caller during an update, which draws it.
+ *
  * @package CreativeBranding\SkateboardBuilder
  */
 
@@ -52,7 +55,10 @@ defined( 'ABSPATH' ) || exit;
 	</div>
 	<p class="cbuild-review__lead" data-wp-bind--hidden="!state.view.review.hasLead" data-wp-text="state.view.review.lead"></p>
 	<p class="cbuild-review__arrival" data-wp-bind--hidden="!state.view.review.hasArrival" data-wp-text="state.view.review.arrival"></p>
-	<?php require __DIR__ . '/proof.php'; ?>
+	<?php // The proof, only for a kit that offers the shopper's own graphic, as the editor is (#304; D-2824). ?>
+	<?php if ( $graphic ?? true ) : ?>
+		<?php require __DIR__ . '/proof.php'; ?>
+	<?php endif; ?>
 	<p class="cbuild-review__total" data-wp-text="state.view.review.total"></p>
 	<p class="cbuild-review__notice" data-wp-bind--hidden="!state.view.review.hasNotice" data-wp-text="state.view.review.notice"></p>
 	<?php // A build whose deck holds the shopper's graphic waits out of the cart, and says so before Add to cart (UX-7, D-2258). ?>

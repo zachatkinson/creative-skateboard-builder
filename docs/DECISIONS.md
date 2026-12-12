@@ -1752,6 +1752,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2821 · With no image editor that saves, the deck step says the deck is a blank, and no card claims the graphic (the walkthrough's D-6) · 2026-12-10](#d-2821--with-no-image-editor-that-saves-the-deck-step-says-the-deck-is-a-blank-and-no-card-claims-the-graphic-the-walkthroughs-d-6--2026-12-10)
 - [D-2822 · A line the server only says is drawn as its words in full, not a turned-off input (the walkthrough's D-10) · 2026-12-10](#d-2822--a-line-the-server-only-says-is-drawn-as-its-words-in-full-not-a-turned-off-input-the-walkthroughs-d-10--2026-12-10)
 - [D-2823 · An unticked confirmation and its words stay clear of the bar when Add to cart is refused (the walkthrough's D-11) · 2026-12-10](#d-2823--an-unticked-confirmation-and-its-words-stay-clear-of-the-bar-when-add-to-cart-is-refused-the-walkthroughs-d-11--2026-12-10)
+- [D-2824 · The proof's markup is drawn only for a kit that offers the shopper's own graphic (the #304 polish) · 2026-12-10](#d-2824--the-proofs-markup-is-drawn-only-for-a-kit-that-offers-the-shoppers-own-graphic-the-304-polish--2026-12-10)
 - [D-2825 · A build with nothing to put on the deck is not assembled, and is a deck in its words · 2026-12-11](#d-2825--a-build-with-nothing-to-put-on-the-deck-is-not-assembled-and-is-a-deck-in-its-words--2026-12-11)
 - [D-2826 · A refusal whose refund the payment method can't send says nothing was paid back · 2026-12-11](#d-2826--a-refusal-whose-refund-the-payment-method-cant-send-says-nothing-was-paid-back--2026-12-11)
 - [D-2827 · One proof: the shopper's review and staff's order screen draw one partial, styled by one sheet · 2026-12-11](#d-2827--one-proof-the-shoppers-review-and-staffs-order-screen-draw-one-partial-styled-by-one-sheet--2026-12-11)
@@ -24438,6 +24439,19 @@ The graphic is the shopper's art whole, not cut to the deck: the proof in the Yo
 **What the engines do.** Chromium and WebKit both honour `scroll-margin-block-end` in their own scroll to a box that must be ticked: each fails without the margin and passes with it. Firefox passes with and without it, on desktop and on a phone: its scroll to the box leaves it well above the bar, so the defect was never Firefox's and the margin costs it nothing. No engine needed a script.
 
 **Not held by a test.** The second of the bar's rules, for a bar that gives the estimate without the script: the spec's kit shows no estimate. It repeats the rule for every control, four lines taller.
+
+**Status:** Accepted.
+
+### D-2824 · The proof's markup is drawn only for a kit that offers the shopper's own graphic (the #304 polish) · 2026-12-10
+
+**Context.** #304 left the editor's markup out for a kit whose Your own graphic switch is off. The review still sent the proof's section, 2,087 bytes, hidden.
+
+**Decision.** `review.php` requires `proof.php` only where `$graphic`, which `builder.php` has, is true or unset, as for the editor. 1.9.0's caller during an update leaves it unset and draws it. The confirmations stay in the add form: fields of the form, disabled and hidden without a graphic.
+
+**Tests.** `GraphicEditorTest::test_the_editors_markup_is_drawn_only_for_a_kit_that_offers_a_graphic` holds the proof's section in the page for a kit that offers a graphic and out of it for one that doesn't.
+
+- Red, on `review.php` as it was: "Failed asserting that '<div class="cbuild" data-kit="217" …' does not contain "id="cbuild-proof-heading"".", `GraphicEditorTest.php:192`.
+- Break, the condition turned round (`! ( $graphic ?? true )`): "the proof, for a kit that offers a graphic … contains "id="cbuild-proof-heading"".", `GraphicEditorTest.php:184`.
 
 **Status:** Accepted.
 
