@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicBody;
+use CreativeBranding\SkateboardBuilder\Rest\GraphicReadNonce;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicRoute;
 use CreativeBranding\SkateboardBuilder\Rest\PlacementRoute;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
@@ -29,8 +30,9 @@ use WP_REST_Response;
  * takes. Here each request starts as WordPress starts one: no user, the browser's logged-in cookie, WordPress's
  * `determine_current_user` and then `rest_authentication_errors`, whose `rest_cookie_check_errors()` keeps the user
  * only with a `wp_rest` nonce (wp-includes/rest-api.php:1250 in WordPress 7.2, :1134 in 7.1.5; D-2399). The store sends the nonce in
- * `X-WP-Nonce` (D-2158); the placed image's address carries one in `_wpnonce` (ArtView.php:61), which must be the
- * shopper's, or the browser loading it signed in is refused.
+ * `X-WP-Nonce` (D-2158). An image element sends no header, and from 1.10.0 its address carries no `wp_rest` nonce: it
+ * carries one made for reading that graphic alone, `nonce`, under which the route itself reads the cookie for the read
+ * (the release audit's SEC-10, D-2876).
  */
 final class GraphicSignedInTest extends CartTestCase {
 
@@ -101,34 +103,90 @@ final class GraphicSignedInTest extends CartTestCase {
 		self::assertSame( $this->shopper, get_current_user_id() );
 		$placed = $this->placed();
 		self::assertSame( 200, $placed->get_status(), (string) wp_json_encode( $placed->get_data() ) );
-		$src = $placed->get_data()['src'] ?? null;
-		self::assertIsString( $src );
-		$query = array();
-		wp_parse_str( (string) wp_parse_url( $src, PHP_URL_QUERY ), $query );
-		$image = $query['_wpnonce'] ?? null;
+		$query = self::query( $placed->get_data()['src'] ?? null );
+		// SEC-10 (D-2876): the address carries nothing that signs any other request of the shopper's.
+		self::assertArrayNotHasKey( '_wpnonce', $query, 'no REST nonce in an address' );
+		$image = $query[ GraphicReadNonce::PARAM ] ?? null;
 		self::assertIsString( $image );
-		self::assertSame( 1, wp_verify_nonce( $image, 'wp_rest' ), 'the image\'s nonce is the shopper\'s, made in the answer to them' );
+		self::assertFalse( $this->as( static fn () => wp_verify_nonce( $image, 'wp_rest' ) ), 'it is no REST nonce' );
+		self::assertSame( 1, $this->as( static fn () => wp_verify_nonce( $image, GraphicReadNonce::action( self::TOKEN ) ) ), 'it is the shopper\'s, for this graphic\'s read' );
 
-		// The browser loads the image at that address, signed in: WordPress keeps the shopper, and the image is theirs.
-		self::assertTrue( $this->started( array(), $image ) );
-		self::assertSame( $this->shopper, get_current_user_id() );
-		$read = self::dispatched( new WP_REST_Request( 'GET', '/cbuild/v1/graphics/' . self::TOKEN ) );
+		// The browser loads the image at that address, signed in. WordPress reads the request as no one's, as it does
+		// any with the cookie and no REST nonce; the route reads the cookie for the read alone, and the image is theirs.
+		self::assertTrue( $this->started( array() ) );
+		self::assertSame( 0, get_current_user_id() );
+		$read = self::dispatched( $this->reading( self::TOKEN, $image ) );
 		self::assertSame( 200, $read->get_status() );
 		self::assertStringStartsWith( "\x89PNG", $this->streamed( $read, self::TOKEN ) );
+		self::assertSame( 0, get_current_user_id(), 'and the request is no one\'s again once it is read' );
+
+		// An address a page made before the update still carries the REST nonce, and is read as before.
+		self::assertTrue( $this->started( array(), $rest ) );
+		self::assertSame( $this->shopper, get_current_user_id() );
+		self::assertSame( 200, self::dispatched( new WP_REST_Request( 'GET', '/cbuild/v1/graphics/' . self::TOKEN ) )->get_status() );
+		self::assertSame( $this->shopper, get_current_user_id(), 'a user WordPress kept is left as they are' );
 	}
 
-	public function test_without_the_rest_nonce_a_signed_in_shopper_is_no_one_and_a_guests_image_nonce_is_refused(): void {
+	public function test_without_its_nonce_or_with_another_graphics_or_another_shoppers_the_image_is_not_there(): void {
 		// The fault D-2158 fixed: a request with the cookie and no nonce is read as no one, so the shopper's graphic is
 		// not there for it.
 		self::assertTrue( $this->started( array() ) );
 		self::assertSame( 0, get_current_user_id() );
 		self::assertSame( 404, $this->placed()->get_status() );
+		self::assertSame( 404, self::dispatched( $this->reading( self::TOKEN, null ) )->get_status(), 'no nonce' );
 
-		// And the second: an image address whose nonce was made for no one is refused to the signed-in browser.
-		$guest = wp_create_nonce( 'wp_rest' );
-		$check = $this->started( array(), $guest );
+		// A nonce of the shopper's own for another graphic reads nothing of this one.
+		$other = $this->as( static fn (): string => GraphicReadNonce::of( str_repeat( 'd', 32 ) ) );
+		self::assertSame( 404, self::dispatched( $this->reading( self::TOKEN, $other ) )->get_status(), 'another graphic\'s nonce' );
+		self::assertSame( 0, get_current_user_id() );
+
+		// Nor does a nonce made for no one, or for another account: 404, as a graphic that is not there, never 403.
+		self::assertSame( 404, self::dispatched( $this->reading( self::TOKEN, GraphicReadNonce::of( self::TOKEN ) ) )->get_status(), 'a guest\'s nonce' );
+		$stranger = self::factory()->user->create( array( 'role' => 'customer' ) );
+		wp_set_current_user( $stranger );
+		$theirs = GraphicReadNonce::of( self::TOKEN );
+		wp_set_current_user( 0 );
+		self::assertSame( 404, self::dispatched( $this->reading( self::TOKEN, $theirs ) )->get_status(), 'another account\'s nonce' );
+
+		// The shopper's own nonce with no cookie reads nothing: the nonce alone names no one.
+		$mine = $this->as( static fn (): string => GraphicReadNonce::of( self::TOKEN ) );
+		unset( $_COOKIE[ LOGGED_IN_COOKIE ] );
+		self::assertTrue( $this->started( array() ) );
+		self::assertSame( 404, self::dispatched( $this->reading( self::TOKEN, $mine ) )->get_status(), 'no cookie' );
+
+		// A REST nonce made for no one is still refused by WordPress to the signed-in browser, as any is.
+		$_COOKIE[ LOGGED_IN_COOKIE ] = wp_generate_auth_cookie( $this->shopper, $this->service( Clock::class )->now()->getTimestamp() + HOUR_IN_SECONDS, 'logged_in' );
+		$check                       = $this->started( array(), wp_create_nonce( 'wp_rest' ) );
 		self::assertInstanceOf( WP_Error::class, $check );
 		self::assertSame( 'rest_cookie_invalid_nonce', $check->get_error_code() );
+	}
+
+	/**
+	 * An address's query, by name.
+	 *
+	 * @param mixed $src The address.
+	 * @return array<string, mixed>
+	 */
+	private static function query( mixed $src ): array {
+		self::assertIsString( $src );
+		$query = array();
+		wp_parse_str( (string) wp_parse_url( $src, PHP_URL_QUERY ), $query );
+		return $query;
+	}
+
+	/**
+	 * An image element's request for a graphic.
+	 *
+	 * @param string      $token The graphic's token.
+	 * @param string|null $nonce The read's nonce in the address, or none.
+	 * @return WP_REST_Request<array<string, mixed>>
+	 */
+	private function reading( string $token, ?string $nonce ): WP_REST_Request {
+		$request = new WP_REST_Request( 'GET', '/cbuild/v1/graphics/' . $token );
+		if ( null !== $nonce ) {
+			$request->set_query_params( array( GraphicReadNonce::PARAM => $nonce ) );
+		}
+		return $request;
 	}
 
 	/**

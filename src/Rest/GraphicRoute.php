@@ -48,9 +48,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   code: 404 where the kit takes no graphic (D-2220).
  * - **`GET /graphics/<token>`** serves the file to the shopper who uploaded it and to staff with `manage_woocommerce`,
  *   with its stored type, `Content-Disposition: inline`, `X-Content-Type-Options: nosniff`, `Cache-Control: private,
- *   no-store` and a policy that runs nothing. It takes no nonce, so an `<img>` can ask for it: who may see it is
- *   checked from the session, not the request (D-2104). With `size=view`, its display copy, WebP where it was saved
- *   as one, which the builder shows; the print file where no copy was saved (D-2297).
+ *   no-store` and a policy that runs nothing. It needs no header, so an `<img>` can ask for it: who may see it is
+ *   checked from the session, not the request (D-2104). From 1.10.0 a signed-in asker's address carries `nonce`,
+ *   good for reading that graphic alone, under which the route reads their cookie itself, in place of the `wp_rest`
+ *   nonce WordPress would keep them by (`GraphicReadNonce`, D-2876). With `size=view`, its display copy, WebP where
+ *   it was saved as one, which the builder shows; the print file where no copy was saved (D-2297).
  * - **`DELETE /graphics/<token>`** deletes the shopper's own graphic that no order holds, with the nonce.
  *
  * Anyone else, and a token that names nothing, gets 404, never 403, so a token says nothing to whoever guessed it.
@@ -172,12 +174,16 @@ final class GraphicRoute implements Hookable {
 					'permission_callback' => '__return_true',
 					'args'                => GraphicAnswers::token() + array(
 						// The display copy the builder shows, where one was saved (PERF-3, D-2297).
-						'size'               => array(
+						'size'                  => array(
 							'type' => 'string',
 							'enum' => array( self::VIEW ),
 						),
+						// The nonce for reading this graphic, which an address carries in place of the REST nonce (SEC-10, D-2876).
+						GraphicReadNonce::PARAM => array(
+							'type' => 'string',
+						),
 						// The order whose line holds it, from staff who may see that order (SEC-4, D-2832).
-						OrderGraphics::ORDER => array(
+						OrderGraphics::ORDER    => array(
 							'type'    => 'integer',
 							'minimum' => 1,
 						),
@@ -238,12 +244,10 @@ final class GraphicRoute implements Hookable {
 		if ( null !== $refused ) {
 			return $refused;
 		}
-		$view  = self::VIEW === $request->get_param( 'size' );
-		$found = ( $this->own )()->served( Cast::str( $request['token'] ), $view );
-		if ( null === $found && null !== $this->orders ) {
-			// Staff who may see an order ask on its behalf, and find the graphics its lines hold alone (SEC-4, D-2832).
-			$found = ( $this->orders )()->served( Cast::str( $request['token'] ), Cast::int( $request->get_param( OrderGraphics::ORDER ) ), $view );
-		}
+		$token = Cast::str( $request['token'] );
+		// An image element's request, which WordPress read as no one's, is read as the cookie's user where the address
+		// carries their nonce for this graphic (SEC-10, D-2876).
+		$found = GraphicReadNonce::reading( Cast::str( $request->get_param( GraphicReadNonce::PARAM ) ), $token, fn (): ?array => $this->found( $token, $request ) );
 		if ( null === $found ) {
 			return GraphicAnswers::missing();
 		}
@@ -259,6 +263,23 @@ final class GraphicRoute implements Hookable {
 			)
 		);
 		return $response;
+	}
+
+	/**
+	 * The graphic's file for whoever asks: its owner, or staff who may see the order they ask on behalf of.
+	 *
+	 * @param string                                $token   The graphic's token.
+	 * @param WP_REST_Request<array<string, mixed>> $request The request.
+	 * @return array{graphic: Graphic, file: string, type: string, size: int}|null
+	 */
+	private function found( string $token, WP_REST_Request $request ): ?array {
+		$view  = self::VIEW === $request->get_param( 'size' );
+		$found = ( $this->own )()->served( $token, $view );
+		if ( null === $found && null !== $this->orders ) {
+			// Staff who may see an order ask on its behalf, and find the graphics its lines hold alone (SEC-4, D-2832).
+			$found = ( $this->orders )()->served( $token, Cast::int( $request->get_param( OrderGraphics::ORDER ) ), $view );
+		}
+		return $found;
 	}
 
 	/**

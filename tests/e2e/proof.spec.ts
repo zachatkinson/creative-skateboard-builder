@@ -338,6 +338,26 @@ test.describe( 'the approval on the order', () => {
 				name: /Reason to refuse|Raison du refus/,
 			} )
 		).toBeVisible();
+		// The release audit's SEC-10 (D-2876): the proof's image and the original's link carry the nonce for reading
+		// this graphic, never the REST nonce, and the image loads for staff through their cookie.
+		const art = box.locator( 'img.cbuild-review-graphic__art' );
+		const original = box.getByRole( 'link', {
+			name: /Open the original|Ouvrir l’original|Ouvrir l'original/,
+		} );
+		for ( const address of [
+			await art.getAttribute( 'src' ),
+			await original.getAttribute( 'href' ),
+		] ) {
+			expect( address ).toMatch( /[?&]nonce=[0-9a-f]{10}(&|$)/ );
+			expect( address ).not.toContain( '_wpnonce' );
+		}
+		await expect
+			.poll( () =>
+				art.evaluate(
+					( drawn ) => ( drawn as HTMLImageElement ).naturalWidth
+				)
+			)
+			.toBeGreaterThan( 0 );
 		await box.scrollIntoViewIfNeeded();
 		await shot( page, 'approval', info.project.name );
 		await axe( page, 'the Your own graphic box', '#cbuild-graphic-review' );

@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Order;
 
 use Closure;
-use CreativeBranding\SkateboardBuilder\Service\OrderGraphics;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PlacedArt;
@@ -22,7 +21,6 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\PrintJobs;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
-use CreativeBranding\SkateboardBuilder\Rest\RestNamespace;
 use CreativeBranding\SkateboardBuilder\Service\PlacedGraphic;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
 use WC_Order;
@@ -100,13 +98,7 @@ final class GraphicReviewView {
 			'decided'   => $review->decided(),
 			'approved'  => $approved,
 			'reasons'   => $reasons,
-			'original'  => null === $graphic ? '' : add_query_arg(
-				array(
-					'_wpnonce'           => wp_create_nonce( 'wp_rest' ),
-					OrderGraphics::ORDER => $order->get_id(),
-				),
-				rest_url( RestNamespace::NAME . '/graphics/' . $line->token )
-			),
+			'original'  => null === $graphic ? '' : GraphicShown::original( $line->token, $order->get_id() ),
 			// The proof draws the display copy, as the builder does, not the original of up to 30 megapixels (F12, D-2695).
 			'shown'     => null === $graphic ? '' : GraphicShown::address( $line->token, $order->get_id() ),
 			'art'       => $art,

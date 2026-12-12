@@ -1757,6 +1757,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2837 · One list of the statuses an order ends in, the bin not among them, one reading of a graphic's keeping, and the approval says its own decisions · 2026-12-11](#d-2837--one-list-of-the-statuses-an-order-ends-in-the-bin-not-among-them-one-reading-of-a-graphics-keeping-and-the-approval-says-its-own-decisions--2026-12-11)
 - [D-2838 · Uninstall deletes the uploads before the queue and passes over an action gone, a hold is written only over the list it read, and three minors · 2026-12-11](#d-2838--uninstall-deletes-the-uploads-before-the-queue-and-passes-over-an-action-gone-a-hold-is-written-only-over-the-list-it-read-and-three-minors--2026-12-11)
 - [D-2839 · A graphic's image is read at most five times the rate limit a minute from one address, and its deletion counts against the limit · 2026-12-11](#d-2839--a-graphics-image-is-read-at-most-five-times-the-rate-limit-a-minute-from-one-address-and-its-deletion-counts-against-the-limit--2026-12-11)
+- [D-2876 · A graphic's address carries a nonce for reading that graphic alone, and the route reads the sign-in cookie itself · 2026-12-12](#d-2876--a-graphics-address-carries-a-nonce-for-reading-that-graphic-alone-and-the-route-reads-the-sign-in-cookie-itself--2026-12-12)
 
 ## The decisions
 
@@ -24562,5 +24563,29 @@ The graphic is the shopper's art whole, not cut to the deck: the proof in the Yo
 
 - `GraphicReadRateTest::test_the_read_past_the_most_waits_out_the_minute_and_the_next_minute_counts_again`, `…::test_reads_are_counted_apart_from_placements_under_a_salted_hash_kept_two_minutes` (unit). Red on the code as it was: 'Class "…\Service\GraphicReadRate" not found'.
 - Written with the fix, its runs waiting for a lane (integration): `GraphicRouteTest::test_reads_past_their_own_count_and_deletes_past_the_builders_are_answered_429`.
+
+**Status:** Accepted.
+
+### D-2876 · A graphic's address carries a nonce for reading that graphic alone, and the route reads the sign-in cookie itself · 2026-12-12
+
+**Context.** The 1.10.0 release audit's SEC-10, a minor. An image element sends no header, and WordPress reads a REST request that carries the sign-in cookie and no `wp_rest` nonce as no one's: `rest_cookie_check_errors()` sets the current user to 0 (wp-includes/rest-api.php:1250 to 1283 in WordPress 7.2). So since 1.9.0 every address of a graphic (`GraphicShown::address()`, and the order box's "Open the original") carried `_wpnonce=<wp_rest nonce>`. An address is kept where a header is not: in the web server's log, the browser's history, a proxy, a referrer. And that nonce signs every REST request its user can make with their cookie, a shop manager's among them, for up to a day. D-2104 had the read take no nonce at all, and never said how a signed-in shopper's image element would be known.
+
+**Decision.**
+
+- The address carries `nonce`, made for the action `cbuild_graphic_read_<token>` (`Rest\GraphicReadNonce`). It is good for reading that one graphic, by the user it was made for, with their cookie's session, and for nothing else; no address the plugin writes carries `_wpnonce`.
+- The route's read authenticates the cookie itself, for the read alone (`GraphicReadNonce::reading()`): where WordPress left the request no one's and the address has the nonce, it asks `wp_validate_auth_cookie( '', 'logged_in' )` (wp-includes/pluggable.php:788) for the cookie's user, sets them as the current user, and checks the nonce with `wp_verify_nonce()`, which reads the user and the cookie's session token (pluggable.php:2507, wp-includes/user.php:3721). A nonce that fails reads as no one. Once the graphic is found or not, the current user is 0 again, so nothing after the read, in this request, runs as them. The owner's check and the staff rule (D-2832) are unchanged: they ask who the current user is, and now find them.
+- A wrong, stale or missing nonce is the 404 of a graphic that is not there, as D-2104 has it for anyone who may not see one; never 403. Before, a stale `wp_rest` nonce was WordPress's 403 `rest_cookie_invalid_nonce`.
+- A request WordPress kept a user for is left as it is: the store's, with `X-WP-Nonce` (D-2158), an application password's, and an address a page drawn by 1.9.0 still holds with `_wpnonce`, through the update.
+- A visitor needs no nonce: their graphics are theirs by WooCommerce's session cookie, read whatever the address carries. The address still has one, so one template draws both.
+- The parameter is `nonce`, a new optional argument of `GET cbuild/v1/graphics/<token>`; nothing public is renamed or removed. `GraphicShown::original()` is the one place the original's address is written, where the order's box wrote its own.
+- Why not no nonce at all: the read counts against the address's rate (D-2839) and answers a private image; with the cookie alone, another site's page could have a signed-in browser ask for it and learn from its size that a token is that shopper's. The nonce keeps a request the shop's pages did not write as no one's.
+
+**Tests.**
+
+- `GraphicShownTest::test_the_address_carries_a_nonce_for_reading_that_graphic_alone_and_no_rest_nonce` (unit). Red on the code as it was, GraphicShownTest.php:80: "Failed asserting that '…/graphics/aaaa…?size=view&_wpnonce=nonce-wp_rest' does not contain "_wpnonce"."
+- `GraphicSignedInTest::test_a_signed_in_shopper_places_their_graphic_and_loads_its_image_through_the_cookie`, `…::test_without_its_nonce_or_with_another_graphics_or_another_shoppers_the_image_is_not_there`, `GraphicReviewTest::test_the_proof_draws_the_display_copy_and_links_the_original`, `GraphicEditorTest::test_a_placed_graphic_shows_checked_again_and_a_new_width_keeps_its_centre_and_scale` (integration, lane 2). Red on the code as it was: GraphicSignedInTest.php:108 "no REST nonce in an address. Failed asserting that an array does not have the key '_wpnonce'."; GraphicReviewTest.php:548 and GraphicEditorTest.php:226, "… does not contain "_wpnonce"". Breaks: the route not reading the cookie, GraphicSignedInTest.php:119 "Failed asserting that 404 is identical to 200."; the nonce not checked, GraphicSignedInTest.php:140 "another graphic's nonce. Failed asserting that 200 is identical to 404."; the user not put back, GraphicSignedInTest.php:121 "and the request is no one's again once it is read. Failed asserting that 2 is identical to 0."
+- Browser (chromium-desktop, lane 2): `graphic-editor.spec.ts` "places a signed-in shopper's graphic as theirs, kept across pages" and `proof.spec.ts` "shows the proof to staff and approves it, passing axe" each read the address (`nonce=`, no `_wpnonce`) and wait for the image to have a width. Break, the route not reading the cookie: both red, "Expected: > 0, Received: 0", at graphic-editor.spec.ts:654 and proof.spec.ts:360.
+
+**Amends:** D-2104 (the read takes no header; a signed-in asker's address carries this nonce).
 
 **Status:** Accepted.

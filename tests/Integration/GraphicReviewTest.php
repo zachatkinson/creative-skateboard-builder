@@ -543,6 +543,12 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'size=view', $img[1] );
 		self::assertSame( 1, preg_match( '/<a href="([^"]+)"[^>]*>Open the original/', $box, $link ) );
 		self::assertStringNotContainsString( 'size=view', $link[1] );
+		// SEC-10 (D-2876): neither address carries a REST nonce; each carries the graphic's read nonce and the order.
+		foreach ( array( $img[1], $link[1] ) as $address ) {
+			self::assertStringNotContainsString( '_wpnonce', $address );
+			self::assertStringContainsString( \CreativeBranding\SkateboardBuilder\Rest\GraphicReadNonce::PARAM . '=' . \CreativeBranding\SkateboardBuilder\Rest\GraphicReadNonce::of( self::TOKEN ), $address );
+			self::assertStringContainsString( 'order=' . $this->order->get_id(), $address );
+		}
 	}
 
 	/**
