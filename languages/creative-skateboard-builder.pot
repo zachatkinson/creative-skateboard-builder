@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-12T07:55:07+00:00\n"
+"POT-Creation-Date: 2026-12-12T19:12:58+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.10.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -18,7 +18,7 @@ msgstr ""
 #: creative-skateboard-builder.php:3
 #: src/Abilities/CatalogueCheckAbility.php:65
 #: src/Health/SiteInfo.php:62
-#: src/Privacy/PrivacyHooks.php:208
+#: src/Privacy/PrivacyHooks.php:220
 msgid "Creative Skateboard Builder"
 msgstr ""
 
@@ -167,7 +167,7 @@ msgstr ""
 
 #: src/Admin/BuildTab.php:220
 #: src/Cart/KitLineEntries.php:93
-#: src/Order/BuildBox.php:85
+#: src/Order/BuildBox.php:86
 #: src/Order/OrderLineWords.php:200
 #: src/Order/WorkshopWords.php:246
 #: templates/account/my-builds.php:68
@@ -985,17 +985,17 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: what the shop's default for a kit switch is now, such as On, Off or a board view's name.
-#: src/Admin/BuildTab/ShopChoice.php:90
+#: src/Admin/BuildTab/ShopChoice.php:107
 #, php-format
 msgid "Shop default (%s)"
 msgstr ""
 
-#: src/Admin/BuildTab/ShopChoice.php:135
+#: src/Admin/BuildTab/ShopChoice.php:152
 msgctxt "a kit switch, the kit's own choice"
 msgid "On"
 msgstr ""
 
-#: src/Admin/BuildTab/ShopChoice.php:136
+#: src/Admin/BuildTab/ShopChoice.php:153
 msgctxt "a kit switch, the kit's own choice"
 msgid "Off"
 msgstr ""
@@ -1115,7 +1115,7 @@ msgid "Link to this build"
 msgstr ""
 
 #: src/Admin/BuildTab/Switches.php:139
-#: src/Order/GraphicReviewBox.php:107
+#: src/Order/GraphicReviewBox.php:108
 #: src/Words/ProofWords.php:43
 #: templates/builder/graphic.php:25
 msgid "Your own graphic"
@@ -4982,6 +4982,10 @@ msgstr ""
 msgid "This form has expired. Go back to Site Health and try again."
 msgstr ""
 
+#: src/Health/NameKeyAction.php:62
+msgid "The key could not be used: the server could not make it, or could not write to the folder shoppers' graphics are kept in. Check that the uploads folder can be written to, then go back to Site Health and try again."
+msgstr ""
+
 #: src/Health/NameKeyHealth.php:57
 msgid "The key shoppers' graphics are named by"
 msgstr ""
@@ -5109,7 +5113,7 @@ msgid "No background job of the skateboard builder has failed"
 msgstr ""
 
 #: src/Health/SiteHealth.php:336
-msgid "The builder indexes parts and writes imports in the background. A job that fails is tried again, and shows here if it still fails."
+msgid "The builder indexes parts, writes imports, deletes shoppers' graphics that are due and makes print files in the background. A job that fails shows here."
 msgstr ""
 
 #. translators: %s: a number of jobs.
@@ -5121,7 +5125,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/Health/SiteHealth.php:340
-msgid "A part whose job failed may be indexed with what it held before. The Catalogue check lists what needs fixing, and WooCommerce > Status > Logs has each failure's reason, under creative-skateboard-builder."
+msgid "What a failed job was doing is not done: a part may be indexed with what it held before, a shopper's graphic kept past its time, or an approved graphic left without its print file. The Catalogue check lists the parts that need fixing, an order's notes say how its print file went, and WooCommerce > Status > Logs has each failure's reason, under creative-skateboard-builder."
 msgstr ""
 
 #: src/Health/SiteHealth.php:341
@@ -5317,11 +5321,11 @@ msgstr ""
 msgid "Free space for shoppers' graphics"
 msgstr ""
 
-#: src/Hooks/GraphicHooks.php:101
+#: src/Hooks/GraphicHooks.php:112
 msgid "Shoppers' graphics"
 msgstr ""
 
-#: src/Hooks/GraphicHooks.php:101
+#: src/Hooks/GraphicHooks.php:112
 msgid "Shopper's graphic"
 msgstr ""
 
@@ -5340,48 +5344,48 @@ msgstr ""
 msgid "The build, as drawn"
 msgstr ""
 
-#: src/Order/GraphicReviewActions.php:149
+#: src/Order/GraphicReviewActions.php:148
 msgid "This print file isn't made yet, or is gone. Make it again from the order."
 msgstr ""
 
-#: src/Order/GraphicReviewActions.php:253
+#: src/Order/GraphicReviewActions.php:221
 msgid "You are not allowed to review shoppers' graphics."
 msgstr ""
 
-#: src/Order/GraphicReviewActions.php:261
+#: src/Order/GraphicReviewActions.php:229
 msgid "This form has expired. Go back to the order and try again."
 msgstr ""
 
-#: src/Order/GraphicReviewBox.php:157
+#: src/Order/GraphicReviewBox.php:158
 msgid "Approved. The print file is being made, and the shopper is emailed."
 msgstr ""
 
-#: src/Order/GraphicReviewBox.php:157
+#: src/Order/GraphicReviewBox.php:158
 msgid "Approved. The print file is being made."
 msgstr ""
 
-#: src/Order/GraphicReviewBox.php:158
+#: src/Order/GraphicReviewBox.php:159
 msgid "Refused. The deck is refunded, and the shopper is emailed why."
 msgstr ""
 
-#: src/Order/GraphicReviewBox.php:158
+#: src/Order/GraphicReviewBox.php:159
 msgid "Refused. The deck is refunded."
 msgstr ""
 
-#: src/Order/GraphicReviewBox.php:159
+#: src/Order/GraphicReviewBox.php:160
 msgid "Refused. Nothing was paid back, as the payment method can't send refunds. Pay the shopper back yourself. The shopper is emailed why."
 msgstr ""
 
-#: src/Order/GraphicReviewBox.php:160
+#: src/Order/GraphicReviewBox.php:161
 msgid "Refused. Nothing was refunded, as the order isn't paid, and the shopper is emailed why."
 msgstr ""
 
-#: src/Order/GraphicReviewBox.php:160
+#: src/Order/GraphicReviewBox.php:161
 #: src/Words/ReviewWords.php:129
 msgid "Refused. Nothing was refunded, as the order isn't paid."
 msgstr ""
 
-#: src/Order/GraphicReviewBox.php:161
+#: src/Order/GraphicReviewBox.php:162
 msgid "The print file is being made again."
 msgstr ""
 
@@ -5532,8 +5536,8 @@ msgid "Board %1$s of %2$s"
 msgstr ""
 
 #: src/Privacy/BuildExport.php:47
-#: src/Privacy/PrivacyHooks.php:81
-#: src/Privacy/PrivacyHooks.php:99
+#: src/Privacy/PrivacyHooks.php:82
+#: src/Privacy/PrivacyHooks.php:100
 msgid "Saved builds"
 msgstr ""
 
@@ -5570,50 +5574,54 @@ msgstr ""
 msgid "%1$s at %2$s"
 msgstr ""
 
-#: src/Privacy/GraphicPrivacyAnswers.php:69
-msgid "A graphic that is part of an order is kept with the order, and deleted on the shop's retention once the order is completed."
-msgstr ""
-
-#: src/Privacy/GraphicPrivacyAnswers.php:72
-msgid "A graphic's file could not be deleted from the server, so it is kept and tried again each day. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder."
-msgstr ""
-
-#: src/Privacy/GraphicPrivacyAnswers.php:88
-msgid "Uploaded graphics"
-msgstr ""
-
-#: src/Privacy/GraphicPrivacyAnswers.php:115
-msgid "Images you uploaded to put on a skateboard deck."
-msgstr ""
-
-#: src/Privacy/GraphicPrivacyAnswers.php:119
+#: src/Privacy/GraphicExportItem.php:43
 msgid "File in this export"
 msgstr ""
 
-#: src/Privacy/GraphicPrivacyAnswers.php:120
+#: src/Privacy/GraphicExportItem.php:44
 msgid "Missing from the site, so it is not in this export"
 msgstr ""
 
-#: src/Privacy/GraphicPrivacyAnswers.php:123
+#: src/Privacy/GraphicExportItem.php:47
 msgid "Type"
 msgstr ""
 
-#: src/Privacy/GraphicPrivacyAnswers.php:127
+#: src/Privacy/GraphicExportItem.php:51
 msgid "Size in pixels"
 msgstr ""
 
 #. translators: 1: an image's width in pixels, such as 2700. 2: its height, such as 9900.
-#: src/Privacy/GraphicPrivacyAnswers.php:129
+#: src/Privacy/GraphicExportItem.php:53
 #, php-format
 msgid "%1$s by %2$s"
 msgstr ""
 
-#: src/Privacy/GraphicPrivacyAnswers.php:132
+#: src/Privacy/GraphicExportItem.php:56
 msgid "File size"
 msgstr ""
 
-#: src/Privacy/GraphicPrivacyAnswers.php:136
+#: src/Privacy/GraphicExportItem.php:60
 msgid "Uploaded"
+msgstr ""
+
+#: src/Privacy/GraphicExportItem.php:66
+msgid "Order"
+msgstr ""
+
+#: src/Privacy/GraphicExportItem.php:73
+msgid "Images you uploaded to put on a skateboard deck."
+msgstr ""
+
+#: src/Privacy/GraphicPrivacyAnswers.php:68
+msgid "A graphic that is part of an order is kept with the order, and deleted on the shop's retention once the order is completed."
+msgstr ""
+
+#: src/Privacy/GraphicPrivacyAnswers.php:71
+msgid "A graphic's file could not be deleted from the server, so it is kept and tried again each day. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder."
+msgstr ""
+
+#: src/Privacy/GraphicPrivacyAnswers.php:87
+msgid "Uploaded graphics"
 msgstr ""
 
 #: src/Privacy/PrivacyAnswers.php:68
@@ -5621,7 +5629,7 @@ msgid "A saved build this customer deleted recently stays in their shop session 
 msgstr ""
 
 #. translators: %s: how many minutes a deleted build can be brought back for, such as 15.
-#: src/Privacy/PrivacyHooks.php:185
+#: src/Privacy/PrivacyHooks.php:186
 #, php-format
 msgid "When you delete a saved build, a copy of it stays in your session on this site, so you can undo the delete for %s minute. After that the copy cannot be brought back, and it goes when your session ends, at most a week after your last visit."
 msgid_plural "When you delete a saved build, a copy of it stays in your session on this site, so you can undo the delete for %s minutes. After that the copy cannot be brought back, and it goes when your session ends, at most a week after your last visit."
@@ -5629,7 +5637,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: how many days an uploaded image no order holds is kept, such as 7.
-#: src/Privacy/PrivacyHooks.php:192
+#: src/Privacy/PrivacyHooks.php:193
 #, php-format
 msgid "An image no order holds is deleted %s day after you upload it."
 msgid_plural "An image no order holds is deleted %s days after you upload it."
@@ -5637,38 +5645,58 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: how many days an image that is part of an order is kept after the order is completed, such as 90.
-#: src/Privacy/PrivacyHooks.php:197
+#: src/Privacy/PrivacyHooks.php:198
 #, php-format
 msgid "An image that is part of an order is kept with the order, and deleted %s day after the order is completed."
 msgid_plural "An image that is part of an order is kept with the order, and deleted %s days after the order is completed."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Privacy/PrivacyHooks.php:200
+#. translators: %s: how many days an image is kept after its order ended or the shop refused it, such as 7.
+#: src/Privacy/PrivacyHooks.php:204
+#, php-format
+msgid "Where the order is cancelled, fails or is refunded, or the shop refuses the image, it is deleted %s day after that."
+msgid_plural "Where the order is cancelled, fails or is refunded, or the shop refuses the image, it is deleted %s days after that."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Privacy/PrivacyHooks.php:207
 msgid "When you are signed in, you can save a skateboard build from the builder. We keep each saved build with your account: the parts you picked, whether you asked for assembly, the name you gave it, when you saved it, and what the parts and the build cost then. You find them under My builds in your account, where you can rename or delete them."
 msgstr ""
 
-#: src/Privacy/PrivacyHooks.php:201
+#: src/Privacy/PrivacyHooks.php:208
 msgid "Saved builds are kept until you delete them or your account is deleted. They are included when you ask us for a copy of your personal data, and deleted when you ask us to erase it."
 msgstr ""
 
-#: src/Privacy/PrivacyHooks.php:203
+#: src/Privacy/PrivacyHooks.php:210
 msgid "When we erase your saved builds at your request, we keep the time of that erasure with your account, so a build deleted before it cannot be brought back."
 msgstr ""
 
-#: src/Privacy/PrivacyHooks.php:204
+#: src/Privacy/PrivacyHooks.php:211
 msgid "A link to a build holds only the parts picked, and nothing about you. A picture of a build holds only the parts' images."
 msgstr ""
 
-#: src/Privacy/PrivacyHooks.php:205
-msgid "Where the shop lets you put a graphic of your own on a deck, we keep each image you upload, saved again without its metadata, with the time you uploaded it and its size. It is not in the site's Media Library, and the shop shows it only to you and its staff. Its file is named by a long random code that is never published. If you are not signed in, it is kept with your visit to the shop, through the shop's cart cookie."
+#: src/Privacy/PrivacyHooks.php:213
+msgid "Where the shop lets you put a graphic of your own on a deck, we keep each image you upload, saved again without its metadata, with the time you uploaded it and its size. It is not in the site's Media Library, and the shop shows it only to you and its staff. Its file is named by a long random code that is never published. If you are not signed in, it is kept with your visit to the shop, through the shop's cart cookie, and it becomes your account's if you sign in during that visit."
 msgstr ""
 
-#: src/Privacy/PrivacyHooks.php:206
-msgid "Your images are included when you ask us for a copy of your personal data; those no order holds are deleted when you ask us to erase it or when your account is deleted."
+#: src/Privacy/PrivacyHooks.php:214
+msgid "Remove graphic, or another image put in its place, deletes it at once, unless a build you saved, your cart or an order holds it."
 msgstr ""
 
-#: src/Privacy/PrivacyHooks.php:207
+#: src/Privacy/PrivacyHooks.php:216
+msgid "The shop's staff look at each image on an order before it is printed, and approve or refuse it. The shop can email you its decision. A refused deck is refunded where the order was paid. For an approved image we make a copy at print size, kept and deleted with the image."
+msgstr ""
+
+#: src/Privacy/PrivacyHooks.php:217
+msgid "When you ask us for a copy of your personal data, it holds the images kept with your account and those on orders placed with your email address. The smaller copy the builder shows and the copy made for print are left out, as both are made from those images. An image uploaded without an account that is on no order cannot be found by an email address, and is deleted as said above."
+msgstr ""
+
+#: src/Privacy/PrivacyHooks.php:218
+msgid "When you ask us to erase your personal data, or your account is deleted, your account's images that no order holds are deleted. An image that is part of an order stays with the order until it is deleted as said above."
+msgstr ""
+
+#: src/Privacy/PrivacyHooks.php:219
 msgid "When you use See it at real size, your phone shows the board through its camera. The camera's picture stays on your phone: this site doesn't receive, keep or send it."
 msgstr ""
 
@@ -6791,50 +6819,50 @@ msgid "A one-off deck can't be returned unless it arrives faulty."
 msgstr ""
 
 #. translators: %s: the returns notice, "A one-off deck can't be returned unless it arrives faulty."
-#: src/Words/ProofWords.php:54
+#: src/Words/ProofWords.php:59
 #, php-format
 msgid "Printed once the shop approves it. %s"
 msgstr ""
 
-#: src/Words/ProofWords.php:73
+#: src/Words/ProofWords.php:80
 msgid "The shop can't print it, and has refunded the deck."
 msgstr ""
 
-#: src/Words/ProofWords.php:74
+#: src/Words/ProofWords.php:81
 msgid "The shop can't print it. Nothing was taken for the deck, so there is nothing to refund."
 msgstr ""
 
 #. translators: %s: the returns notice, "A one-off deck can't be returned unless it arrives faulty."
-#: src/Words/ProofWords.php:78
+#: src/Words/ProofWords.php:85
 #, php-format
 msgid "The shop approved it, and it goes to print. %s"
 msgstr ""
 
 #. translators: %s: the days a deck with the shopper's own graphic adds, such as 21.
-#: src/Words/ProofWords.php:99
+#: src/Words/ProofWords.php:114
 #, php-format
 msgid "Your own graphic adds %s day, for the shop to check it and print the deck."
 msgid_plural "Your own graphic adds %s days, for the shop to check it and print the deck."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Words/ProofWords.php:113
+#: src/Words/ProofWords.php:128
 msgid "White in your graphic prints white."
 msgstr ""
 
-#: src/Words/ProofWords.php:114
+#: src/Words/ProofWords.php:129
 msgid "White in your graphic isn't printed, so the wood shows through, as the proof shows."
 msgstr ""
 
-#: src/Words/ProofWords.php:126
+#: src/Words/ProofWords.php:141
 msgid "Your graphic isn't on this deck any more. Place it again on the deck step, or remove it."
 msgstr ""
 
-#: src/Words/ProofWords.php:127
+#: src/Words/ProofWords.php:142
 msgid "Your graphic is too low in resolution to print at this size. Make it smaller on the deck step, or use a larger image."
 msgstr ""
 
-#: src/Words/ProofWords.php:128
+#: src/Words/ProofWords.php:143
 msgid "Check the proof, then tick both boxes under it to add this build to your cart."
 msgstr ""
 
@@ -6989,7 +7017,7 @@ msgid "WooCommerce couldn't refund the deck, so the graphic is still waiting. Ch
 msgstr ""
 
 #: src/Words/ReviewWords.php:168
-msgid "This graphic is being refused in another window. Reload the order in a moment to see how it went."
+msgid "This graphic is being approved or refused in another window. Reload the order in a moment to see how it went."
 msgstr ""
 
 #: src/Words/ReviewWords.php:169
@@ -7718,6 +7746,10 @@ msgid "The print file is being made. Reload the order in a minute."
 msgstr ""
 
 #: templates/admin/order-graphic.php:83
+msgid "The print file was not made. The order's notes say why where the server could say. Make it again below."
+msgstr ""
+
+#: templates/admin/order-graphic.php:85
 msgid "Make the print file again"
 msgstr ""
 
