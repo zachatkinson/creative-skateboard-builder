@@ -188,8 +188,8 @@ defined( 'ABSPATH' ) || exit;
 						</div>
 					</fieldset>
 					<?php // The pick's smart swaps, on its card alone (#135, D-397): links, so they work without the script. From a pick's press until the next press the line keeps its place for them (#228, D-2213), as tall as the step's longest swap (D-2616). ?>
-					<?php // A picked deck that takes the shopper's graphic: the way to its upload, under the list (#295, D-2736), on a line of its own, as it is no swap (D-2812). With the script it moves focus to the file field. ?>
-					<p class="cbuild-card__upload-line" data-wp-bind--hidden="!context.option.hasUpload">
+					<?php // A picked deck that takes the shopper's graphic: the way to its upload, under the list (#295, D-2736), on a line of its own, as it is no swap (D-2812). With the script it moves focus to the file field. From a deck's press until the next press the line keeps its place for it (#228, D-2814). ?>
+					<p class="cbuild-card__upload-line" data-wp-bind--hidden="!context.option.hasUpload" data-wp-class--cbuild-card__upload-line--held="context.option.uploadHeld">
 						<a class="cbuild-card__upload" href="#cbuild-graphic" data-wp-text="context.option.upload" data-wp-on--click="actions.graphicOpen"></a>
 					</p>
 					<p class="cbuild-card__swaps" data-wp-bind--hidden="!context.option.hasSwaps" data-wp-class--cbuild-card__swaps--held="context.option.swapsHeld">

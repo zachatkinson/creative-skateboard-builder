@@ -4771,6 +4771,8 @@ describe( 'what a press foretells', () => {
 				checked: false,
 				hasSwaps: false,
 				swapsHeld: false,
+				hasUpload: false,
+				uploadHeld: false,
 				deltaHeld: false,
 			},
 			{
@@ -4780,6 +4782,8 @@ describe( 'what a press foretells', () => {
 				checked: true,
 				hasSwaps: false,
 				swapsHeld: false,
+				hasUpload: false,
+				uploadHeld: false,
 				deltaHeld: false,
 			},
 			null,

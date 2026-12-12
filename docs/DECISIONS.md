@@ -1743,6 +1743,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2811 · The bar's wrap and its total's height hold from the first paint, before the theme's font draws any words · 2026-12-10](#d-2811--the-bars-wrap-and-its-totals-height-hold-from-the-first-paint-before-the-themes-font-draws-any-words--2026-12-10)
 - [D-2812 · The deck's link to its upload has a line of its own, and the room a pick keeps counts swaps alone · 2026-12-10](#d-2812--the-decks-link-to-its-upload-has-a-line-of-its-own-and-the-room-a-pick-keeps-counts-swaps-alone--2026-12-10)
 - [D-2813 · The upload benchmark starts from a shop in use, with its name key, and the first upload's two queries have a test of their own · 2026-12-11](#d-2813--the-upload-benchmark-starts-from-a-shop-in-use-with-its-name-key-and-the-first-uploads-two-queries-have-a-test-of-their-own--2026-12-11)
+- [D-2814 · A deck's press keeps the room of its link to the upload, with the link's own words · 2026-12-11](#d-2814--a-decks-press-keeps-the-room-of-its-link-to-the-upload-with-the-links-own-words--2026-12-11)
 
 ## The decisions
 
@@ -24283,3 +24284,18 @@ The first run's trace shows why. The server's bar is the same on both pages. The
 **Tests.** Red on lane 3 at 05f71a8f merged: `test_a_rotated_display_p3_photo_at_the_cap_is_saved_inside_the_budget`, "an upload's queries: Failed asserting that 25 is equal to 24 or is less than 24", as CI. Green after: 19 under GD, 22 under Imagick and for the photo; the first upload 24, two of them the key's, and the next 19. Break (the `made()` call taken out of `set_up()`): 25 again.
 
 **Status:** Accepted.
+
+### D-2814 · A deck's press keeps the room of its link to the upload, with the link's own words · 2026-12-11
+
+**Context.** The cohesion review's COH-T-2. `reserve()` kept no room on the deck step, as a deck is never swapped (#135). Since #295 a deck's answer gives the picked card the line of its link to the upload, 44 px and a gap on a phone, so an answer past the 500 ms CLS leaves out after a press moved every card under it: 0.137 on a phone with the answer held a second, the builder's own and the theme's footer together. The brief asked for the room foretold at the press, on a kit that offers the graphic. The brief's numbers were D-2812 and D-2813; D-2813 went to the upload benchmark, which the lead asked for after, so this is D-2814.
+
+**Decision.**
+
+- **The words are on each deck that takes a graphic.** `UploadLink::onto()` gives `upload` to every card whose deck takes one, and `hasUpload` to the picked card alone where the editor offers an upload. The store can then keep the room at the press with the link's own words in it, as tall as the link the answer shows, in any language and any card's width. `upload` is new in 1.10.0, so no released meaning changes.
+- **The store keeps the line at a deck's press,** `uploadHeld` on the picked card whose `upload` has words (`held-room.ts`), and takes the last pick's link off, inside the press's 500 ms. The line is laid out unseen (`cbuild-card__upload-line--held`, `visibility: hidden`, so its link takes no focus and is not read), kept through the answer and given back at the next press, as the swaps' line is (D-2213, D-2781).
+- **No room where the answer brings no link.** A graphic already placed, one waiting for a deck that takes it (`kept`), or an editor that offers no upload (`closed`): the store reads them from the view it has, as `UploadLink` does on the server, and keeps nothing, so no card shows a blank row.
+- **Left, and flagged.** The editor itself comes in under the list with the same answer. Where the list is short enough for the theme's footer to be in view, as the test kit's one 8.0 in deck is on a phone, it pushes the footer down: 0.063, outside the builder, under the 0.1 web.dev counts good. Keeping the editor's room at the press needs its words, routes and nonce before the deck is picked, which the server builds only where the editor shows (D-2160); that is a change to the state route's cost, the lead's to weigh, not made here.
+
+**Tests.** Red, chromium-phone, `builder.spec.ts` "a pick's answer a second late moves nothing on the page: the wheels, a swap and No risers", the new case "a deck that takes a graphic": "layout shift: 0.137 [wp-block-group 680→0; cbuild-step__more 411→542]", expected 0. Green: the builder's own 0 on a phone and under 0.005 on a desktop, the page's under 0.1 (0.063, the footer). `held-room.test.ts` holds the press, the three cases that keep none, the other steps, the answer and the next press; `UploadLinkTest` the words on each such deck and the line on the picked one alone. Break (the store keeping no line): the phone's case red at 0.137 again, and the unit test "keeps the upload's line on the deck picked".
+
+**Status:** Accepted; the editor's own push is flagged to the lead.
