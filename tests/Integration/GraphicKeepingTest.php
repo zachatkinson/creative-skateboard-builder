@@ -425,6 +425,119 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		}
 	}
 
+	// The folder's walk is left out of mutation testing, as it reads the disk (infection.json5, D-2836): its own
+	// rules are held here. Only the folder's graphic files older than the moment, in batches of the size asked, the
+	// last one short, and no further once a batch answers false.
+	public function test_the_walk_gives_the_old_graphic_files_a_batch_at_a_time_and_stops_when_told(): void {
+		$now   = time();
+		$names = array();
+		foreach ( array( 'a', 'b', 'c', 'd', 'e' ) as $letter ) {
+			$names[] = str_repeat( $letter, 32 ) . '.png';
+		}
+		// Each under the name it is stored by, which is what the walk gives.
+		$this->service( GraphicFiles::class )->path( $names[0] );
+		$names = array_map( static fn( string $name ): string => basename( self::stored( $name ) ), $names );
+		sort( $names );
+		foreach ( $names as $name ) {
+			copy( self::FIXTURE, self::folder() . '/' . $name );
+			touch( self::folder() . '/' . $name, $now - 100 );
+		}
+		$young = str_repeat( 'f', 32 ) . '.png';
+		copy( self::FIXTURE, self::stored( $young ) );
+		touch( self::stored( $young ), $now );
+		$edge = str_repeat( '9', 32 ) . '.png';
+		copy( self::FIXTURE, self::stored( $edge ) );
+		touch( self::stored( $edge ), $now - 50 );
+		file_put_contents( self::folder() . '/notes.txt', 'not a graphic' );
+		touch( self::folder() . '/notes.txt', $now - 100 );
+		self::assertFileExists( self::folder() . '/index.php', 'the folder\'s own files are there to be passed over' );
+		touch( self::folder() . '/index.php', $now - 100 );
+		$walk = $this->service( \CreativeBranding\SkateboardBuilder\Port\OldGraphicFiles::class );
+		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Adapter\GraphicFolderWalk::class, $walk );
+		try {
+			$batches = array();
+			$walk->each(
+				$now - 50,
+				2,
+				static function ( array $batch ) use ( &$batches ): bool {
+					$batches[] = $batch;
+					return true;
+				}
+			);
+			self::assertSame( array( 2, 2, 1 ), array_map( 'count', $batches ), 'two a batch, and the last short' );
+			$found = array_merge( ...$batches );
+			sort( $found );
+			self::assertSame( $names, $found, 'the old graphic files alone: none changed at the moment or after, no other file' );
+
+			$first = array();
+			$walk->each(
+				$now - 50,
+				2,
+				static function ( array $batch ) use ( &$first ): bool {
+					$first[] = $batch;
+					return false;
+				}
+			);
+			self::assertCount( 1, $first, 'a batch that answers false ends the walk' );
+
+			$whole = array();
+			$walk->each(
+				$now - 50,
+				5,
+				static function ( array $batch ) use ( &$whole ): bool {
+					$whole[] = $batch;
+					return true;
+				}
+			);
+			self::assertSame( array( 5 ), array_map( 'count', $whole ), 'a last batch that is full is given once, and no empty one after it' );
+			$none = 0;
+			$walk->each(
+				$now - 50,
+				0,
+				static function () use ( &$none ): bool {
+					++$none;
+					return true;
+				}
+			);
+			self::assertSame( 0, $none, 'a batch of no size reads nothing' );
+		} finally {
+			wp_delete_file( self::folder() . '/notes.txt' );
+		}
+	}
+
+	// The billed orders' adapter is left out of mutation testing, as it asks WooCommerce (infection.json5, D-2834):
+	// its own rules are held here. Orders by the billing email, a guest's among them, the oldest first, a page at a
+	// time, and never a refund.
+	public function test_the_orders_billed_to_an_address_are_read_oldest_first_a_page_at_a_time(): void {
+		$ids = array();
+		foreach ( array( 0, $this->ana, 0 ) as $customer ) {
+			$order = wc_create_order( array( 'customer_id' => $customer ) );
+			$order->set_billing_email( 'shopper+197@example.com' );
+			$order->save();
+			$ids[] = (int) $order->get_id();
+		}
+		$other = wc_create_order();
+		$other->set_billing_email( 'shopper+198@example.com' );
+		$other->save();
+		$refund = wc_create_refund(
+			array(
+				'order_id' => $ids[0],
+				'amount'   => '0',
+			)
+		);
+		self::assertInstanceOf( \WC_Order_Refund::class, $refund );
+		$billed = $this->service( \CreativeBranding\SkateboardBuilder\Port\BilledOrders::class );
+		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Adapter\WooBilledOrders::class, $billed );
+		self::assertSame( array( $ids[0], $ids[1] ), $billed->billedTo( 'shopper+197@example.com', 1, 2 ), 'the first page, the oldest first' );
+		self::assertSame( array( $ids[2] ), $billed->billedTo( 'shopper+197@example.com', 2, 2 ), 'the second' );
+		self::assertSame( array(), $billed->billedTo( 'shopper+197@example.com', 3, 2 ) );
+		self::assertSame( $ids, $billed->billedTo( 'shopper+197@example.com', 1, 10 ), 'no refund among them' );
+		self::assertSame( array( (int) $other->get_id() ), $billed->billedTo( 'shopper+198@example.com', 1, 10 ) );
+		self::assertSame( array(), $billed->billedTo( '', 1, 10 ), 'no address' );
+		self::assertSame( array(), $billed->billedTo( 'shopper+197@example.com', 0, 10 ), 'no page' );
+		self::assertSame( array(), $billed->billedTo( 'shopper+197@example.com', 1, 0 ), 'no size' );
+	}
+
 	/**
 	 * Audit SEC-3 (D-2272): on a network with the plugin active on a site alone, the network's admin deletes an account
 	 * where the plugin is not loaded. WordPress deletes the account's posts on that site, its graphics' records among

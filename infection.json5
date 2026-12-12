@@ -224,10 +224,17 @@
 			"Order/PrintFileHooks.php",
 			// The release audit's group S (D-2830 to D-2837): wp_upload_dir() behind the folder's walk, wc_get_orders() by
 			// billing email, Action Scheduler's group, get_post_type_object() and current_user_can(), and do_action() with
-			// ReviewWords' translated notes. LeftoversTest and PrintFileTest (the walk, the print group), GraphicKeepingTest
-			// (the billed orders), GraphicReviewTest (staff's capability, the decisions' notes and actions) prove them in
-			// wp-env; what they decide is Service\GraphicLeftovers', BilledGraphics', PrintsOwed's and GraphicApproval's,
-			// which are mutated.
+			// ReviewWords' translated notes. Each is proved in wp-env, by a test that went red when the class was broken
+			// on purpose (lane 2, 12 December): the walk by GraphicKeepingTest's "the walk gives the old graphic files a
+			// batch at a time and stops when told" and "the day's run deletes a file with no record once past the
+			// retention", and GraphicNamesTest's sweeps; the billed orders by GraphicKeepingTest's "the orders billed to an
+			// address are read oldest first a page at a time" and "a guest's ordered graphic is exported through its order
+			// by the billing email"; the queued print jobs by GraphicReviewTest's "the print file is offered once made and
+			// a missing one is refused" and "an approved line whose job is gone says the file was not made"; staff's
+			// capability by GraphicReviewTest's "a role that edits orders without managing WooCommerce gets one answer
+			// everywhere"; the decisions' notes and actions by PrintFileTest's "a decision taken through the service notes
+			// the order and announces it". What they decide is Service\GraphicLeftovers', BilledGraphics', PrintsOwed's
+			// and GraphicApproval's, which are mutated.
 			"Adapter/GraphicFolderWalk.php",
 			"Adapter/WooBilledOrders.php",
 			"Adapter/QueuedPrintJobs.php",
