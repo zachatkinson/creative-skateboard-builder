@@ -60,7 +60,7 @@ final readonly class ShopSwitches {
 	 *
 	 * @since 1.10.0
 	 */
-	public const string CLOSE_UP = 'view_graphic';
+	public const string CLOSE_UP = ViewControls::VIEWS['graphic'];
 
 	/**
 	 * The switches the shop sets a default for, in the settings card's order.

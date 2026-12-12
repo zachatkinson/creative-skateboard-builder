@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Service;
 
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
+use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -46,7 +47,7 @@ final readonly class ShelfQuery {
 		public string $width = '',
 		public array $chips = array(),
 		public string $query = '',
-		public string $sort = 'recommended',
+		public string $sort = ShelfSort::Recommended->value,
 		public int $from = 0,
 		public int $shown = Shelf::SHOWN,
 		public bool $ranked = true
