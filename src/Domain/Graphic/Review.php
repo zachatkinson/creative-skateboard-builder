@@ -30,8 +30,10 @@ final readonly class Review {
 	 * @param int                    $by     The user who decided it, or 0.
 	 * @param DateTimeImmutable|null $at     When, in UTC, or null while it waits.
 	 * @param bool                   $refunded Whether a refusal refunded the deck: not on an order not paid (D-2692).
+	 * @param bool                   $byHand   Whether the refund is recorded but not sent, as the payment method can't
+	 *                                         send it, so staff pay it back (walkthrough D-7, D-2826).
 	 */
-	private function __construct( public ReviewState $state, public string $reason, public int $by, public ?DateTimeImmutable $at, public bool $refunded = true ) {}
+	private function __construct( public ReviewState $state, public string $reason, public int $by, public ?DateTimeImmutable $at, public bool $refunded = true, public bool $byHand = false ) {}
 
 	/**
 	 * A review waiting for staff.
@@ -65,8 +67,9 @@ final readonly class Review {
 			return null;
 		}
 		// Only false says a refusal refunded nothing; one kept before the flag was refunded (D-2692).
-		$refunded = $stored['refunded'] ?? true;
-		return new self( $state, $reason, $by, $at, false !== $refunded );
+		$refunded = false !== ( $stored['refunded'] ?? true );
+		// Only true says it goes by hand, and only of a refund; one kept before the flag was sent (D-2826).
+		return new self( $state, $reason, $by, $at, $refunded, $refunded && true === ( $stored['by_hand'] ?? false ) );
 	}
 
 	/**
@@ -90,9 +93,10 @@ final readonly class Review {
 	 * @param int               $by     Who refuses it.
 	 * @param DateTimeImmutable $at     When, in UTC.
 	 * @param bool              $refunded Whether the deck was refunded: not on an order not paid (D-2692).
+	 * @param bool              $byHand   Whether the refund is recorded but the payment method can't send it (D-2826).
 	 */
-	public function refuse( string $reason, int $by, DateTimeImmutable $at, bool $refunded = true ): ?self {
-		return $this->decided() || $by < 1 || '' === $reason ? null : new self( ReviewState::Refused, $reason, $by, $at, $refunded );
+	public function refuse( string $reason, int $by, DateTimeImmutable $at, bool $refunded = true, bool $byHand = false ): ?self {
+		return $this->decided() || $by < 1 || '' === $reason ? null : new self( ReviewState::Refused, $reason, $by, $at, $refunded, $refunded && $byHand );
 	}
 
 	/**
@@ -109,7 +113,7 @@ final readonly class Review {
 	 *
 	 * @since 1.10.0
 	 *
-	 * @return array{state: string, reason: string, by: int, at: string}
+	 * @return array{state: string, reason: string, by: int, at: string, refunded: bool, by_hand: bool}
 	 */
 	public function toArray(): array {
 		return array(
@@ -118,6 +122,7 @@ final readonly class Review {
 			'by'       => $this->by,
 			'at'       => null === $this->at ? '' : Moment::write( $this->at ),
 			'refunded' => $this->refunded,
+			'by_hand'  => $this->byHand,
 		);
 	}
 }

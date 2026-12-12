@@ -5,3 +5,4 @@
 ### Fixed
 
 - A deck sold alone, from a kit of the deck slot alone or with the rest optional, has nothing to assemble: the review neither offers nor charges assembly, the cart, a saved build and the order name none, its assembly time and returns notice are left out, the picture is "Your deck" and the 3D view offers no tricks. A build with a part besides the deck is assembled as the kit says (walkthrough D-4, D-2825).
+- A refusal on an order paid by a method that can't send refunds, such as a cheque, said the deck was refunded. The notice and the order's box now say nothing was paid back and staff must pay the shopper themselves, the shopper is told the shop will pay them back, and the review keeps it (`by_hand`; walkthrough D-7, D-2826).

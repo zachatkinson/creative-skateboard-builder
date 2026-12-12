@@ -1733,6 +1733,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2805 · The graphics' name key's Site Health test is added through DirectTests, and only while the shop offers or keeps a graphic · 2026-12-09](#d-2805--the-graphics-name-keys-site-health-test-is-added-through-directtests-and-only-while-the-shop-offers-or-keeps-a-graphic--2026-12-09)
 - [D-2806 · The purge reads a graphic's orders through HoldingOrders, and its own copy goes · 2026-12-09](#d-2806--the-purge-reads-a-graphics-orders-through-holdingorders-and-its-own-copy-goes--2026-12-09)
 - [D-2825 · A build with nothing to put on the deck is not assembled, and is a deck in its words · 2026-12-11](#d-2825--a-build-with-nothing-to-put-on-the-deck-is-not-assembled-and-is-a-deck-in-its-words--2026-12-11)
+- [D-2826 · A refusal whose refund the payment method can't send says nothing was paid back · 2026-12-11](#d-2826--a-refusal-whose-refund-the-payment-method-cant-send-says-nothing-was-paid-back--2026-12-11)
 
 ## The decisions
 
@@ -24112,5 +24113,21 @@ On origin/m20-graphic-orders at 1e1eaccf the gate finds 194 faults, all from bef
 - The readme's FAQ and `docs/SETTINGS.md` have the recipe for selling a custom deck alone.
 
 **Tests.** `BuildAssemblyTest` (three cases, the domain's lines, branches and mutants). `BuilderViewTest::test_a_deck_alone_is_a_deck_with_no_tricks_and_no_assembly`: red at :1396 with "Your board", the five tricks, the toggle shown and the assembly said. `OrderBuildsTest::test_a_deck_sold_alone_is_kept_as_never_assembled`: red at :141, `shopper` for `never`. `CartAddTest::test_a_deck_alone_is_not_assembled_or_charged_and_its_line_names_no_assembly`: red at :144, `true` and `15.00` for `false` and `0.00`. `BuildStateTest::test_a_deck_alone_is_priced_with_no_assembly_and_so_is_a_preset_of_one` holds the state's quote and its preset tiles. Break, `needed()` true for any build: `BuildAssemblyTest` red at :62 and :77, "Failed asserting that true is false.", with the view's and the snapshot's tests.
+
+**Status:** Accepted.
+
+### D-2826 · A refusal whose refund the payment method can't send says nothing was paid back · 2026-12-11
+
+**Context.** Walkthrough D-7. A refusal on an order paid by a method that sends no refunds, a cheque (order 187, and 189 in French), recorded WooCommerce's refund and said "Refused. The deck is refunded" in the notice and "Refused, and the deck refunded." in the box. Only a staff note said to pay it back (D-2497). SPEC A3 has the refund "by hand where it can't" be made, and staff reading the box would think it done.
+
+**Decision.**
+
+- `Port\GraphicReviews::byHand()` says, before the refund, whether something is left to refund on the line and the order's gateway can't send it. The adapter reads both with the code `refund()` uses, now `left()` and `sends()`, so the two can't differ.
+- The review keeps it: `Review::$byHand`, stored as `by_hand`, true only on a refusal that refunded. A review kept before the key reads as sent.
+- Staff are told plainly. The notice's code is `refuse_by_hand`: "Refused. Nothing was paid back, as the payment method can't send refunds. Pay the shopper back yourself.", with "The shopper is emailed why." where that email is on, and the box's state says the first three sentences for as long as the order is read.
+- The shopper's email and the order's note say the shop "will pay you back for the deck", not that it "has refunded the deck".
+- WooCommerce's refund is still recorded, as D-2497 has it, so the order's totals are right once staff pay.
+
+**Tests.** `ReviewTest::test_a_refusal_whose_refund_is_paid_back_by_hand_says_so` (red at :94, "Failed asserting that null is true."), `GraphicApprovalTest`'s two (red at :161 and :166), `ReviewWordsTest` (red at :73 and :94), and `GraphicReviewTest::test_a_refusal_refunds_the_deck_by_hand_where_the_gateway_cannot_then_tells_the_shopper_why`, red at :186: the address held `cbuild_graphic_said=refuse`, not `refuse_by_hand`. Break, `GraphicApproval::refuse()` never asking `byHand()`: `GraphicApprovalTest` red at :161.
 
 **Status:** Accepted.

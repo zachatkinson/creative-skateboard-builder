@@ -169,7 +169,8 @@ final class GraphicReviewTest extends IntegrationTestCase {
 
 	public function test_a_refusal_refunds_the_deck_by_hand_where_the_gateway_cannot_then_tells_the_shopper_why(): void {
 		$back = $this->sent( 'refuse', 1 );
-		self::assertStringContainsString( GraphicReviewActions::SAID . '=refuse', $back );
+		// Walkthrough D-7 (D-2826): nothing was paid back, and the notice and the box say so plainly.
+		self::assertStringContainsString( GraphicReviewActions::SAID . '=refuse_by_hand', $back );
 		$order = wc_get_order( $this->order->get_id() );
 		self::assertInstanceOf( WC_Order::class, $order );
 		self::assertSame( '80.00', wc_format_decimal( $order->get_total_refunded(), 2 ) );
@@ -177,27 +178,32 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		$refund = $order->get_refunds()[0];
 		self::assertSame( 'The graphic is too low in resolution to print well on the deck.', $refund->get_reason() );
 		self::assertFalse( $refund->get_refunded_payment(), 'the cheque gateway refunds nothing itself' );
-		self::assertSame( 'refused', $this->review()['state'] );
-		self::assertContains( 'The shop can\'t print your own graphic on Deck to print, and has refunded the deck. The graphic is too low in resolution to print well on the deck.', $this->notes( false ) );
+		self::assertSame( array( 'refused', true, true ), array( $this->review()['state'], $this->review()['refunded'], $this->review()['by_hand'] ) );
+		self::assertContains( 'The shop can\'t print your own graphic on Deck to print, and will pay you back for the deck. The graphic is too low in resolution to print well on the deck.', $this->notes( false ) );
 		self::assertSame( array(), $this->notes( true ), 'the note is staff\'s: the email tells the shopper (D-2510)' );
 		$ours = array_values( array_filter( $this->mails(), fn( array $mail ): bool => str_contains( $mail['subject'], 'can\'t print your graphic' ) ) );
 		self::assertCount( 1, $ours );
 		self::assertSame( 'The shop can\'t print your graphic on order #' . $this->order->get_order_number(), $ours[0]['subject'] );
-		self::assertStringContainsString( 'and has refunded the deck. The graphic is too low in resolution to print well on the deck.', $ours[0]['body'] );
+		self::assertStringContainsString( 'and will pay you back for the deck. The graphic is too low in resolution to print well on the deck.', $ours[0]['body'] );
 		self::assertCount( 2, $this->mails(), 'and WooCommerce\'s own refund email' );
 		self::assertSame( 'cbuild_graphic_refused', $this->fired[0][0] ?? null );
 		self::assertSame( array(), RefundingGateway::$refunds );
 		self::assertFalse( as_has_scheduled_action( GraphicApproval::PRINT_JOB ), 'nothing prints' );
 		self::assertContains( self::BY_HAND, $this->notes( false ), 'staff are told to pay it back' );
 		self::assertNotContains( self::BY_HAND, $this->notes( true ), 'the shopper is not' );
+		$box = html_entity_decode( $this->box(), ENT_QUOTES );
+		self::assertStringContainsString( 'Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself.', $box );
+		self::assertStringNotContainsString( 'deck refunded', $box );
+		self::assertStringContainsString( 'Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself. The shopper is emailed why.', $this->said( 'refuse_by_hand' ) );
 	}
 
 	public function test_a_refusal_refunds_through_a_gateway_that_refunds(): void {
 		$this->ordered( 'cbuild_refunding' );
 		$this->sent( 'refuse', 0 );
 		self::assertSame( array( array( $this->order->get_id(), '80.00', 'The graphic uses art you don\'t own or have permission to print.' ) ), RefundingGateway::$refunds );
-		self::assertSame( 'refused', $this->review()['state'] );
+		self::assertSame( array( 'refused', true, false ), array( $this->review()['state'], $this->review()['refunded'], $this->review()['by_hand'] ) );
 		self::assertNotContains( self::BY_HAND, $this->notes( false ), 'the gateway sent it' );
+		self::assertStringContainsString( 'Refused, and the deck refunded.', html_entity_decode( $this->box(), ENT_QUOTES ) );
 	}
 
 	// D-2497: the deck's line alone, at its total and its tax; the other parts and the shipping are not refunded.
@@ -470,6 +476,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'Approved. The print file is being made.<', $this->said( 'approve' ) );
 		self::assertStringContainsString( 'Refused. The deck is refunded.<', $this->said( 'refuse' ) );
 		self::assertStringContainsString( 'Refused. Nothing was refunded, as the order isn\'t paid.<', $this->said( 'refuse_unpaid' ) );
+		self::assertStringContainsString( 'Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself.<', $this->said( 'refuse_by_hand' ) );
 	}
 
 	public function test_each_lines_buttons_are_named_by_its_deck_and_the_notice_takes_focus(): void {

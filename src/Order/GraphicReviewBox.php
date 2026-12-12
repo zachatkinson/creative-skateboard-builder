@@ -149,11 +149,12 @@ final class GraphicReviewBox {
 		$refusal = ReviewRefusal::tryFrom( $code );
 		// Each says the shopper is emailed only where the shop sends that email (A4's audit, F10, D-2695).
 		$text = match ( $code ) {
-			'approve'       => self::emailed( GraphicApprovedEmail::class ) ? __( 'Approved. The print file is being made, and the shopper is emailed.', 'creative-skateboard-builder' ) : __( 'Approved. The print file is being made.', 'creative-skateboard-builder' ),
-			'refuse'        => self::emailed( GraphicRefusedEmail::class ) ? __( 'Refused. The deck is refunded, and the shopper is emailed why.', 'creative-skateboard-builder' ) : __( 'Refused. The deck is refunded.', 'creative-skateboard-builder' ),
-			'refuse_unpaid' => self::emailed( GraphicRefusedEmail::class ) ? __( 'Refused. Nothing was refunded, as the order isn\'t paid, and the shopper is emailed why.', 'creative-skateboard-builder' ) : __( 'Refused. Nothing was refunded, as the order isn\'t paid.', 'creative-skateboard-builder' ),
-			'again'         => __( 'The print file is being made again.', 'creative-skateboard-builder' ),
-			default         => null === $refusal ? '' : ReviewWords::refused( $refusal ),
+			'approve'        => self::emailed( GraphicApprovedEmail::class ) ? __( 'Approved. The print file is being made, and the shopper is emailed.', 'creative-skateboard-builder' ) : __( 'Approved. The print file is being made.', 'creative-skateboard-builder' ),
+			'refuse'         => self::emailed( GraphicRefusedEmail::class ) ? __( 'Refused. The deck is refunded, and the shopper is emailed why.', 'creative-skateboard-builder' ) : __( 'Refused. The deck is refunded.', 'creative-skateboard-builder' ),
+			'refuse_by_hand' => self::emailed( GraphicRefusedEmail::class ) ? __( 'Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself. The shopper is emailed why.', 'creative-skateboard-builder' ) : ReviewWords::paidBack(),
+			'refuse_unpaid'  => self::emailed( GraphicRefusedEmail::class ) ? __( 'Refused. Nothing was refunded, as the order isn\'t paid, and the shopper is emailed why.', 'creative-skateboard-builder' ) : __( 'Refused. Nothing was refunded, as the order isn\'t paid.', 'creative-skateboard-builder' ),
+			'again'          => __( 'The print file is being made again.', 'creative-skateboard-builder' ),
+			default          => null === $refusal ? '' : ReviewWords::refused( $refusal ),
 		};
 		return array(
 			'text'  => $text,

@@ -92,7 +92,7 @@ final class GraphicReviewView {
 		return array(
 			'item'      => $item,
 			'deck'      => false === $product ? '' : $product->get_name(),
-			'state'     => ReviewWords::state( $review->state, $review->refunded ),
+			'state'     => ReviewWords::state( $review->state, $review->refunded, $review->byHand ),
 			'reason'    => ReviewWords::told( $review->reason ),
 			'decided'   => $review->decided(),
 			'approved'  => $approved,
