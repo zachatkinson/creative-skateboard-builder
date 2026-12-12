@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-12T06:52:15+00:00\n"
+"PO-Revision-Date: 2026-12-12T07:55:15+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.10.0\n"
@@ -1151,8 +1151,8 @@ msgid "A card whose part has reviews shows its star and score. Off, no card show
 msgstr "Une fiche dont la pièce a des avis affiche son étoile et sa note. Désactivé, aucune fiche ne les affiche. Elles ne sont jamais affichées tant que les évaluations par étoiles de WooCommerce sont désactivées."
 
 #: src/Admin/BuildTab/Switches.php:212
-msgid "A deck whose Part specs take your own graphic lets the shopper upload a JPEG or PNG of their own. A build that holds one can't be added to the cart yet."
-msgstr "Une planche dont les caractéristiques acceptent votre propre image permet au client de téléverser son propre JPEG ou PNG. Un montage qui en contient une ne peut pas encore être ajouté au panier."
+msgid "A deck whose Part specs take your own graphic lets the shopper upload a JPEG or PNG of their own and order it printed on that deck, once they confirm its proof."
+msgstr "Une planche dont les caractéristiques acceptent votre propre image permet au client de téléverser son propre JPEG ou PNG et de le commander imprimé sur cette planche, une fois son épreuve confirmée."
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/BuildTab/Switches.php:224
@@ -1171,8 +1171,8 @@ msgstr "Une carte dont la pièce a des avis montre son étoile et sa note, tant 
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/BuildTab/Switches.php:227
-msgid "A deck that takes one lets the shopper upload a JPEG or PNG of their own. A build with one can't be ordered yet."
-msgstr "Le client peut téléverser son propre JPEG ou PNG sur une planche qui l’accepte. Un montage qui en a un ne peut pas encore être commandé."
+msgid "A deck that takes one lets the shopper upload a JPEG or PNG of their own, printed on the deck once they confirm its proof."
+msgstr "Le client peut téléverser son propre JPEG ou PNG sur une planche qui l’accepte, imprimé une fois son épreuve confirmée."
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/BuildTab/Switches.php:228
@@ -2600,8 +2600,8 @@ msgid "Shoppers' own graphics"
 msgstr "Images des clients"
 
 #: src/Admin/Settings/Cards.php:88
-msgid "How big a graphic a shopper may upload, how many one shopper keeps, and how long each is kept. Only a kit whose Your own graphic switch is on offers an upload, on a deck that takes one. A build that holds a shopper's graphic can't be added to the cart yet."
-msgstr "La taille d’une image qu’un client peut téléverser, combien un client en conserve, et combien de temps chacune est conservée. Seul un ensemble dont l’option Votre propre image est activée propose un téléversement, sur une planche qui l’accepte. Un montage qui porte l’image d’un client ne peut pas encore être ajouté au panier."
+msgid "How big a graphic a shopper may upload, how many one shopper keeps, and how long each is kept. Only a kit whose Your own graphic switch is on offers an upload, on a deck that takes one. A build that holds a shopper's graphic goes to the cart once the shopper confirms its proof, and is printed once staff approve it."
+msgstr "La taille d’une image qu’un client peut téléverser, combien un client en conserve, et combien de temps chacune est conservée. Seul un ensemble dont l’option Votre propre image est activée propose un téléversement, sur une planche qui l’accepte. Un montage qui porte l’image d’un client va au panier une fois que le client en confirme l’épreuve, et il est imprimé une fois que l’équipe l’approuve."
 
 #: src/Admin/Settings/Cards.php:92
 msgid "Proofs, approval and printing"
@@ -2814,7 +2814,7 @@ msgstr "Les pixels par pouce du fichier d’impression, comme le demande l’imp
 #. translators: Dots an inch, shown after a number: 300 DPI.
 #: src/Admin/Settings/PrintTermFields.php:69
 msgid "DPI"
-msgstr "ppp"
+msgstr "PPP"
 
 #: src/Admin/Settings/PrintTermFields.php:72
 msgid "Days a one-off deck adds"
@@ -2909,8 +2909,8 @@ msgstr "Une par ligne. L’équipe en choisit une pour refuser une image, et le 
 #, php-format
 msgid "Printed at %1$s DPI, %2$s day more"
 msgid_plural "Printed at %1$s DPI, %2$s days more"
-msgstr[0] "Imprimé à %1$s ppp, %2$s jour de plus"
-msgstr[1] "Imprimé à %1$s ppp, %2$s jours de plus"
+msgstr[0] "Imprimé à %1$s PPP, %2$s jour de plus"
+msgstr[1] "Imprimé à %1$s PPP, %2$s jours de plus"
 
 #. translators: 1: the least the number may be, such as 1. 2: the most it may be, such as 6000.
 #: src/Admin/Settings/PrintTermFields.php:176
@@ -6333,8 +6333,8 @@ msgid "Sent to the shopper when staff approve their own graphic for print, with 
 msgstr "Envoyé au client quand l’équipe approuve son image pour l’impression, avec les jours que l’impression ajoute."
 
 #: src/Words/GraphicEmailWords.php:49
-msgid "Sent to the shopper when staff refuse their own graphic, with the reason, once the deck is refunded."
-msgstr "Envoyé au client quand l’équipe refuse son image, avec la raison, une fois la planche remboursée."
+msgid "Sent to the shopper when staff refuse their own graphic, with the reason and whether the deck is refunded."
+msgstr "Envoyé au client quand l’équipe refuse son image, avec la raison, et indique si la planche est remboursée."
 
 #: src/Words/GraphicEmailWords.php:50
 msgid "Sent to the shop once, when an order with a shopper's own graphic is placed, so staff approve or refuse it."
@@ -6632,11 +6632,11 @@ msgstr "Le seul montage que la boutique peut faire avec ces réponses."
 #: src/Words/KeptWords.php:32
 #, php-format
 msgid "Your graphic is kept until %s unless you order this build."
-msgstr "Votre image est conservée jusqu’au %s, à moins que vous commandiez cet ensemble."
+msgstr "Votre image est conservée jusqu’au %s, à moins que vous commandiez ce montage."
 
 #: src/Words/KeptWords.php:41
 msgid "The shop no longer keeps this build's graphic. Open the build to upload it again."
-msgstr "La boutique ne conserve plus l’image de cet ensemble. Ouvrez l’ensemble pour la téléverser de nouveau."
+msgstr "La boutique ne conserve plus l’image de ce montage. Ouvrez le montage pour la téléverser de nouveau."
 
 #. translators: 1: a slot's label, such as Deck. 2: the part's name.
 #: src/Words/LineWords.php:36
@@ -7895,8 +7895,8 @@ msgid "Back to the shop"
 msgstr "Retour à la boutique"
 
 #: templates/builder/graphic.php:29
-msgid "This shop can't take your own graphic right now, so your deck comes with its own graphic."
-msgstr "Cette boutique ne peut pas accepter votre propre image pour le moment, donc votre planche garde sa propre image."
+msgid "This shop can't take your own graphic right now. This deck is a blank, so it comes with no graphic."
+msgstr "Cette boutique ne peut pas accepter votre propre image pour le moment. Cette planche est vierge, alors elle arrive sans image."
 
 #: templates/builder/graphic.php:44
 msgid "Your image"
@@ -8006,19 +8006,19 @@ msgstr "Épreuve : votre image telle qu’elle s’imprime sur la planche, nez 
 msgid "Print comes out a little darker than a screen shows it."
 msgstr "L’impression ressort un peu plus foncée que ce que montre un écran."
 
-#: templates/builder/review.php:71
+#: templates/builder/review.php:77
 msgid "Before you add your own graphic"
 msgstr "Avant d’ajouter votre propre image"
 
-#: templates/builder/review.php:72
+#: templates/builder/review.php:78
 msgid "I checked the proof: where my graphic sits, what the cut line trims and how white prints."
 msgstr "J’ai vérifié l’épreuve : où se trouve mon image, ce que la ligne de coupe retranche et comment le blanc s’imprime."
 
-#: templates/builder/review.php:73
+#: templates/builder/review.php:79
 msgid "I own this graphic, or I have permission to print it."
 msgstr "Cette image m’appartient, ou j’ai la permission de l’imprimer."
 
-#: templates/builder/review.php:103
+#: templates/builder/review.php:109
 msgid "View cart"
 msgstr "Voir le panier"
 

@@ -400,7 +400,7 @@ final class BuilderShelfTest extends TestCase {
 	}
 
 	// #294's lane audit, 6 (D-2734): where no editor saves any type the shop takes, every upload would be refused, on
-	// every deck, so the editor offers none: it says so before the upload, and that the deck comes with its own graphic.
+	// every deck, so the editor offers none: it says so before the upload, and that the deck, a blank, comes with no graphic.
 	// Where one type is still saved, the upload is offered as before; off the deck step the editors are not asked.
 	public function test_where_no_type_the_shop_takes_is_saved_the_editor_offers_no_upload_and_says_why(): void {
 		$graphics           = new InMemoryGraphics();
@@ -409,18 +409,26 @@ final class BuilderShelfTest extends TestCase {
 		$placing            = new ArtPlacing( $state, new OwnGraphics( $graphics, $graphics, $graphics, new GraphicRemoval( $graphics, $graphics, new FakeLogger() ) ), $graphics, new InMemoryPlacedArts() );
 		$view               = new GraphicView( static fn(): ArtPlacing => $placing, static fn(): InMemoryGraphics => $graphics, null, static fn(): UnsavedTypes => new UnsavedTypes( $graphics, $graphics ) );
 		$deck               = BuildLink::read( array( 'deck' => '103', 'step' => 'deck' ) );
+		self::assertContains( GraphicWords::takes(), array_column( $this->shown( $deck, null, null, $view )['view']['step']['options'], 'graphic' ), 'a card claims it where the upload is offered' );
 		self::assertSame( array( true, false ), array( $this->shown( $deck, null, null, $view )['view']['graphic']['shown'], $this->shown( $deck, null, null, $view )['view']['graphic']['closed'] ), 'each type saved' );
 		$graphics->uneditable = array( GraphicType::Png );
 		self::assertFalse( $this->shown( $deck, null, null, $view )['view']['graphic']['closed'], 'JPEG is still saved' );
 		$graphics->uneditable = array( GraphicType::Png, GraphicType::Jpeg );
-		$editor               = $this->shown( $deck, null, null, $view )['view']['graphic'];
+		$shown                = $this->shown( $deck, null, null, $view );
+		$editor               = $shown['view']['graphic'];
 		self::assertSame( array( true, true ), array( $editor['shown'], $editor['closed'] ) );
+		// The walkthrough's D-6 (D-2821): where no upload is offered, no deck's card claims it takes your own graphic.
+		self::assertSame( array( '' ), array_values( array_unique( array_column( $shown['view']['step']['options'], 'graphic' ) ) ), 'no card claims the graphic no upload offers' );
 		$graphics->answered   = array( 'types' => array( 'image/png' ) );
 		$graphics->uneditable = array( GraphicType::Png );
 		self::assertTrue( $this->shown( $deck, null, null, $view )['view']['graphic']['closed'], 'the one type the shop takes' );
 		$graphics->editableAsks = 0;
 		self::assertFalse( $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'trucks' ) ), null, null, $view )['view']['graphic']['closed'] );
 		self::assertSame( 0, $graphics->editableAsks, 'not asked off the deck step' );
+		$graphics->offering = array();
+		$this->shown( $deck, null, null, $view );
+		self::assertSame( 0, $graphics->editableAsks, 'nor where no deck takes a graphic' );
+		$graphics->offering = array( self::KIT );
 		$plain = new GraphicView( static fn(): ArtPlacing => $placing, static fn(): InMemoryGraphics => $graphics );
 		self::assertFalse( $this->shown( $deck, null, null, $plain )['view']['graphic']['closed'], 'none where an earlier release\'s container built the view' );
 	}

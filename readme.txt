@@ -39,8 +39,8 @@ This is version 1.10.0.
 * **Order emails, from 1.5.0.** The shop's own new-order email keeps the build's lead time and leaves out the returns notice, which is said to the shopper. A shop can leave the build's picture out of any order email.
 * **Other SEO plugins, from 1.7.0.** A shared build's page is kept out of search results under Rank Math, SEOPress and All in One SEO, as it is under Yoast SEO.
 * **The 3D view's controls, from 1.8.0.** A kit's Build tab turns each trick, zoom, pan and each view button on or off, every one on to start. The 3D view draws the trucks in detail, and the hanger, the bolts and the bearings in the colours their photos show.
-* **Your own graphic, from 1.9.0.** A shopper can upload a JPEG or PNG of their own, kept private to them and the shop's staff, checked and saved again on the server, and deleted on the shop's schedule. It is off until a kit's Build tab turns it on, and a build with one is not added to the cart yet.
-* **Proofs, approval and the print file, from 1.10.0.** A shopper sees their own graphic's proof at the review and confirms it and their right to print it before the build goes to the cart. Staff approve it on the order, or refuse it with a reason and refund the deck, and the print file is made in the background at the shop's resolution and bleed. The shop sets the print file's resolution, bleed, type and colours, whether white prints white or shows the wood, the reasons to refuse one, and the days a one-off deck adds.
+* **Your own graphic, from 1.9.0.** A shopper can upload a JPEG or PNG of their own, kept private to them and the shop's staff, checked and saved again on the server, and deleted on the shop's schedule. In 1.9.0 it was off until a kit's Build tab turned it on. From 1.10.0 a new kit offers it, a kit set up before keeps it off until its Build tab turns it on, and a build with one goes to the cart once its proof is confirmed.
+* **Proofs, approval and the print file, from 1.10.0.** A shopper sees their own graphic's proof at the review and confirms it and their right to print it before the build goes to the cart. Staff approve it on the order, or refuse it with a reason and refund the deck, and the print file is made in the background at the shop's resolution and bleed. The shop sets the print file's resolution, bleed and type, whether white prints white or shows the wood, the reasons to refuse one, and the days a one-off deck adds.
 * **Mixed wheel packs, from 1.8.0.** A wheel product sold as a pack of different wheels can list the wheels in it, or read them from its gallery, so the 3D view gives each wheel its own face. The Catalogue check lists a pack it can't.
 
 = Accessibility and languages =
@@ -146,7 +146,16 @@ Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, C
 
 = 1.10.0 =
 * A3 of a shopper's own graphic: the proof and two confirmations at the review, the graphic on the deck's own cart and order lines, approval or refusal with a refund on the order, and the print file, made in the background. Each value the print supplier decides is a setting, with a default from published custom deck printers' specs.
-* For developers: the removals 1.8.0 announced, and 1.9.0 kept, wait for 1.11.0.
+* Your own graphic is on for a new kit and stays off on each kit set up before, until its Build tab turns it on. A build with one goes to the cart once the shopper confirms its proof.
+* The shopper is emailed when their graphic is approved or refused, and the shop when an order with one is placed. Each is turned on or off and worded at WooCommerce > Settings > Emails.
+* After the review, a build with the shopper's own graphic is shown by the graphic in the cart, at checkout, on the order, in the emails, in the Build box and on the assembly ticket, and the order's deck line says where its review stands.
+* WooCommerce > Settings > Builder has a Kit features card, the shop's default for twelve of each kit's switches. A kit's Build tab offers Shop default on each, and kits that set their own are listed under the form.
+* A shopper's graphic is refused, and a print file is not made, while the disk would keep less free space than the shop sets. Site Health checks the free space, the image editor, how many graphics the site keeps and the key their files are named by.
+* A file is uploaded as it is chosen, a picked deck that takes a graphic links to the upload, a visitor's graphics come into their account when they sign in, and a saved build says until when its graphic is kept.
+* A kit can sell a custom deck on its own: a build of the deck alone has nothing to assemble.
+* A pick's answer that comes late no longer moves the cards, the bar or Next.
+* Fixes from the 1.9.0 review and the 1.10.0 release audit, listed in CHANGELOG.md.
+* For developers: the members 1.9.0's code no longer reads are removed, each listed in CHANGELOG.md; what 1.9.0's code still reaches stays until 1.11.0.
 
 = 1.9.0 =
 * A shopper can upload a graphic of their own, JPEG or PNG, read back only by them and the shop's staff, and deleted 7 days after upload, or 90 days after the order is completed. It is off by default: a kit's Build tab turns it on, and a deck's Part specs say whether it takes one.
@@ -239,7 +248,7 @@ Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, C
 * On a desktop the brand chips sit in one row, the brands with the most decks first, with "N more" to open the rest.
 * The deck step's cards are compact: the deck small and upright, its brand, name and price, two to a row on a desktop.
 * A kit's Layout has Show ready builds. A ready build with a part gone or sold out has no tile; its link still opens it, and the Catalogue check lists it.
-* A theme's own styles for fieldsets, buttons and headings no longer restyle the builder, and Board size holds the board at 60 % or 50 % of a wide screen.
+* A theme's own styles for fieldsets, buttons and headings no longer restyle the builder, and Board size holds the board at 60% or 50% of a wide screen.
 * On a phone, Show the top has a row of its own under the board, and the rail shows every step in one row, the step you are on named.
 * Fixed: a press held while the builder loads goes through.
 * Fixed: a build link keeps a nofollow another plugin set.

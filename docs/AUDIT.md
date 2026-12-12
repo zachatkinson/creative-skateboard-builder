@@ -21,6 +21,27 @@ Twelve dimensions. The first ten are the agency's own list (Zach, 9 November 202
 | 11 | Resilience and error handling | When something fails, does the shopper still get somewhere and does the owner find out? |
 | 12 | UX and content | Is it clear and quick, as the deep dive's patterns ask, in plain words, with motion that helps? |
 
+## Contents
+
+- [When the audit runs](#when-the-audit-runs)
+- [Severity and verdicts](#severity-and-verdicts)
+- [The gates](#the-gates)
+- [The twelve dimensions](#the-twelve-dimensions)
+  - [1. DRY and SOLID](#1-dry-and-solid)
+  - [2. Anti-patterns](#2-anti-patterns)
+  - [3. Security](#3-security)
+  - [4. Privacy and data handling](#4-privacy-and-data-handling)
+  - [5. Accessibility](#5-accessibility)
+  - [6. Internationalisation](#6-internationalisation)
+  - [7. SEO](#7-seo)
+  - [8. Performance](#8-performance)
+  - [9. Testing](#9-testing)
+  - [10. Upgrades and compatibility](#10-upgrades-and-compatibility)
+  - [11. Resilience and error handling](#11-resilience-and-error-handling)
+  - [12. UX and content](#12-ux-and-content)
+- [The review file](#the-review-file)
+- [The release audit](#the-release-audit)
+
 ## When the audit runs
 
 Through the whole build:
@@ -85,7 +106,7 @@ The commands are in `CLAUDE.md`. The fast gates run on every commit through `ver
 - Classes with one reason to change. Dependencies come in through interfaces (catalogue, stock, prices, clock, cache, logger), so tests swap them. No static state outside the bootstrap and the container.
 - Names from the spec's Vocabulary, in code, tables, settings and docs alike.
 
-**Checked automatically:** deptrac's layers; PHPStan; the grep gate for WordPress calls in the domain; the size gate (a class over about 600 lines, a method over about 60, D-895) and jscpd's clones against their baseline (`npm run duplication`, D-1033).
+**Checked automatically:** deptrac's layers; PHPStan; the grep gate for WordPress calls in the domain; the size gate (a class over about 600 lines, a method over about 60, D-895) and jscpd's clones against their baselines (`npm run duplication`): the plugin's code against one list (D-1033) and, from 1.10.0, the tests and the tools against another (D-2882). The size gate stays on shipped code.
 
 **Checked by hand:** every touched file read whole; logic repeated in PHP and JavaScript; a rule or message written twice; a class that knows about two concerns, found by writing each class's job in one sentence; a long method or class (below the gate's ceilings, over about 40 lines or 300 lines it gets a second look). Size and duplication findings are should-fixes by default, and this dimension is never "Pass with notes" while a gate it rests on is red (D-1085).
 
@@ -111,7 +132,7 @@ The commands are in `CLAUDE.md`. The fast gates run on every commit through `ver
 
 The exceptions, and only these (the 1.6.0 audit's S14-6, O15):
 
-- **SQL on WordPress's tables:** `ProductMetaRepository` reads `postmeta`, joined to `posts` for a variation's parent, to prime WooCommerce's own meta cache for several products at once (D-202); `Uninstaller` reads `postmeta`'s distinct keys under the plugin's prefix, which no API lists, to delete each by key, and the options under its prefix (D-2036). Gate 22 holds the list in `tools/core-tables-allowed.txt` (D-800).
+- **SQL on WordPress's tables:** `ProductMetaRepository` reads `postmeta`, joined to `posts` for a variation's parent, to prime WooCommerce's own meta cache for several products at once (D-202); `Uninstaller` reads `postmeta`'s distinct keys under the plugin's prefix, which no API lists, to delete each by key, and the options under its prefix (D-2036); `MigrationRepository` takes, keeps and lets go the migration lock in one statement each on the options table, where the options API would read its cache first (D-021). Gate 22 holds the list in `tools/core-tables-allowed.txt` (D-800).
 - **jQuery on the front end:** the Start button on a variable part's page follows WooCommerce's `found_variation` and `reset_data`, which jQuery alone sends (`StartButton`, its script `Inline::START_FOLLOW`, D-1202).
 - **Outside the builder's root:** what the phone bar, the scroll padding and the motion need of the page, which no rule inside the builder's root can do. `unclip()` in `assets/src/builder/bar.ts` gives each theme ancestor that is a scroll container only by `overflow: hidden` the `clip` it meant, and `flow-root` where it was `block`, so the bar sticks (D-163); the bar's and the stage's measured heights are custom properties on the page's root, which `:root` rules in `_bar.scss` and `_focus.scss` read for the page's scroll padding, only while a builder is on the page (D-160, D-272); and the view transition marks the root with `cbuild-crossing`, `cbuild-calm` and `cbuild-back` while it runs, with its rules in `_motion.scss` holding only under that mark (D-161). The 3D view reads its test probe's attribute there and writes nothing (D-492). Gate 41 holds the list in `tools/outside-root-allowed.txt` (D-2017).
 - **`!important`:** five rules, each against a rule nothing less outweighs. The Build tab's field padding and full width, against WooCommerce's own `!important` and Select2's inline width (`assets/src/inline/admin-build-tab.css`, D-136, D-387); Part specs' field padding, against the same WooCommerce rule (`assets/src/inline/admin-part-specs.css`, D-2065); a kit's page widening a block column, whose width is an inline style (`assets/src/inline/kit-page.css`, D-174); My builds' narrow rows, against WooCommerce's `shop_table_responsive` cells (`assets/src/inline/my-builds.css`, D-528). Each carries its reason in a comment on its line or the line before, and gate 34 refuses one that does not (D-1501); none is printed from PHP since COH-D-10 (D-2368). `AuditImportantTest` holds the count to the code's (COH-D-12, D-2361).

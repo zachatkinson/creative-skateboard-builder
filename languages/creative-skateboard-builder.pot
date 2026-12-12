@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-12T06:52:10+00:00\n"
+"POT-Creation-Date: 2026-12-12T07:55:07+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.10.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -1152,7 +1152,7 @@ msgid "A card whose part has reviews shows its star and score. Off, no card show
 msgstr ""
 
 #: src/Admin/BuildTab/Switches.php:212
-msgid "A deck whose Part specs take your own graphic lets the shopper upload a JPEG or PNG of their own. A build that holds one can't be added to the cart yet."
+msgid "A deck whose Part specs take your own graphic lets the shopper upload a JPEG or PNG of their own and order it printed on that deck, once they confirm its proof."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
@@ -1172,7 +1172,7 @@ msgstr ""
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/BuildTab/Switches.php:227
-msgid "A deck that takes one lets the shopper upload a JPEG or PNG of their own. A build with one can't be ordered yet."
+msgid "A deck that takes one lets the shopper upload a JPEG or PNG of their own, printed on the deck once they confirm its proof."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
@@ -2601,7 +2601,7 @@ msgid "Shoppers' own graphics"
 msgstr ""
 
 #: src/Admin/Settings/Cards.php:88
-msgid "How big a graphic a shopper may upload, how many one shopper keeps, and how long each is kept. Only a kit whose Your own graphic switch is on offers an upload, on a deck that takes one. A build that holds a shopper's graphic can't be added to the cart yet."
+msgid "How big a graphic a shopper may upload, how many one shopper keeps, and how long each is kept. Only a kit whose Your own graphic switch is on offers an upload, on a deck that takes one. A build that holds a shopper's graphic goes to the cart once the shopper confirms its proof, and is printed once staff approve it."
 msgstr ""
 
 #: src/Admin/Settings/Cards.php:92
@@ -6334,7 +6334,7 @@ msgid "Sent to the shopper when staff approve their own graphic for print, with 
 msgstr ""
 
 #: src/Words/GraphicEmailWords.php:49
-msgid "Sent to the shopper when staff refuse their own graphic, with the reason, once the deck is refunded."
+msgid "Sent to the shopper when staff refuse their own graphic, with the reason and whether the deck is refunded."
 msgstr ""
 
 #: src/Words/GraphicEmailWords.php:50
@@ -7896,7 +7896,7 @@ msgid "Back to the shop"
 msgstr ""
 
 #: templates/builder/graphic.php:29
-msgid "This shop can't take your own graphic right now, so your deck comes with its own graphic."
+msgid "This shop can't take your own graphic right now. This deck is a blank, so it comes with no graphic."
 msgstr ""
 
 #: templates/builder/graphic.php:44
@@ -8007,19 +8007,19 @@ msgstr ""
 msgid "Print comes out a little darker than a screen shows it."
 msgstr ""
 
-#: templates/builder/review.php:71
+#: templates/builder/review.php:77
 msgid "Before you add your own graphic"
 msgstr ""
 
-#: templates/builder/review.php:72
+#: templates/builder/review.php:78
 msgid "I checked the proof: where my graphic sits, what the cut line trims and how white prints."
 msgstr ""
 
-#: templates/builder/review.php:73
+#: templates/builder/review.php:79
 msgid "I own this graphic, or I have permission to print it."
 msgstr ""
 
-#: templates/builder/review.php:103
+#: templates/builder/review.php:109
 msgid "View cart"
 msgstr ""
 

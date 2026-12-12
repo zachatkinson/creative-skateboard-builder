@@ -3,3 +3,4 @@
 # reads core's tables fails the gate until it uses WordPress's or WooCommerce's API, or is decided and listed here.
 src/Repository/ProductMetaRepository.php D-202 primes WooCommerce's own meta cache with the rows WC_Data_Store_WP::read_meta() reads, for several products at once
 src/Install/Uninstaller.php D-2036 uninstall reads postmeta's distinct keys under the plugin's prefix, which no API lists, to delete each by key, and the options table's transients by prefix (D-2019)
+src/Repository/MigrationRepository.php D-021 the migration lock is one atomic statement on the options table, taken over by compare-and-swap, which add_option() and update_option() can't be: they read the cache first
