@@ -9,6 +9,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Admin\Settings\PrintTermFields;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\GraphicTermFields;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\SwitchTermFields;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\Cards;
 use CreativeBranding\SkateboardBuilder\Admin\SettingsPage;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
@@ -200,10 +204,14 @@ final class SettingsFormTest extends IntegrationTestCase {
 		foreach ( $page->form()->toArray()['cards'] as $card ) {
 			$cards[ $card['id'] ] = $card['fields'];
 		}
-		foreach ( array( 'pricing', 'kits', 'requests' ) as $card ) {
+		// ALL-T-3 (D-2965): every card that holds terms, 1.9.0's and 1.10.0's three among them, where the first three
+		// alone were read.
+		$with = array_keys( array_filter( Cards::all(), static fn( array $card ): bool => array() !== $card['terms'] ) );
+		self::assertSame( array( 'pricing', 'kits', SwitchTermFields::CARD, GraphicTermFields::CARD, PrintTermFields::CARD, 'requests' ), $with );
+		foreach ( $with as $card ) {
 			ob_start();
 			$page->termsField( array( 'group' => $card ) );
-			preg_match_all( '/(?<![-\w])id="cbuild-terms-([a-z_]+)"/', (string) ob_get_clean(), $drawn );
+			preg_match_all( '/(?<![-\w])id="cbuild-terms-([a-z0-9_]+)"/', (string) ob_get_clean(), $drawn );
 			self::assertSame( $cards[ $card ], $drawn[1], $card . ': the page draws the card\'s terms in its order' );
 		}
 

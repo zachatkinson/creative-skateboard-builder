@@ -1797,6 +1797,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2962 · The page-cache constant is asserted in a process of its own, and a second uninstall's errors are read · 2026-12-12](#d-2962--the-page-cache-constant-is-asserted-in-a-process-of-its-own-and-a-second-uninstalls-errors-are-read--2026-12-12)
 - [D-2963 · The one-home check reads a name without its backslash, and a unit test unsets its own option · 2026-12-12](#d-2963--the-one-home-check-reads-a-name-without-its-backslash-and-a-unit-test-unsets-its-own-option--2026-12-12)
 - [D-2964 · The property tests reach the edges they name, and hold what must be accepted · 2026-12-12](#d-2964--the-property-tests-reach-the-edges-they-name-and-hold-what-must-be-accepted--2026-12-12)
+- [D-2965 · The settings tests read every card with terms, and all six printing settings a form without them keeps · 2026-12-12](#d-2965--the-settings-tests-read-every-card-with-terms-and-all-six-printing-settings-a-form-without-them-keeps--2026-12-12)
 
 ## The decisions
 
@@ -25094,5 +25095,15 @@ ALL-Q-4, with them: `StateRouteTest::test_a_failure_before_the_kit_is_read_write
 **Decision.** Positive properties beside the old ones: every web address loads as itself; any success whose body is a view with an address answers that view; every fragment of the Build tab's and the part's own shapes is named; each key the editor takes is its move. `framed()`'s boxes hold `Infinity`, `-Infinity`, `1e999`, `-1e999` and `NaN`; the editor's answers hold a whole graphic with fields of any type over it, and any status a Response carries with a body. Where the review gives no link, the link is held to an address the parser takes. `chmod +a`'s status is 0 and `ls -led` shows the ACL before the removal.
 
 **Tests.** Breaks: `Number.isFinite` to `! Number.isNaN` in `place.ts`: "reads a width and a length that are numbers from a box of any text", Counterexample ["  Infinity"]. `source()` refusing `https:`: "loads every web address, as itself", "expected undefined to be '<https://a.aa/>'". The six files run three times, 58 tests each.
+
+**Status:** Accepted.
+
+### D-2965 · The settings tests read every card with terms, and all six printing settings a form without them keeps · 2026-12-12
+
+**Context.** ALL-T-3: `SettingsFormTest` held the page's drawn terms to the form's for `pricing`, `kits` and `requests`, not for Kit features, Shoppers' own graphics or Proofs, approval and printing. ALL-T-4: `SettingsPageTest` read "a form without them keeps them" from the first six keys sent, the never-stored `graphic_print_colour` among them, so five were read and `graphic_refusals` was not.
+
+**Decision.** The loop is over every card of `Cards::all()` that holds terms, the six named, and its pattern takes a digit (`switch_view_3d`). The kept settings are read by all the keys sent, the reasons' two lines among them.
+
+**Tests.** Break for ALL-T-3: `termsField()` leaving `graphic_refusals` out: `test_the_page_and_the_kit_hold_the_same_terms_per_card_and_say_each_refusal_alike`, "printing: the page draws the card's terms in its order". ALL-T-4: no break isolates the line: a form that keeps the reasons wrongly fails the test's earlier assertions first.
 
 **Status:** Accepted.

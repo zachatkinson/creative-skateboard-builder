@@ -470,7 +470,9 @@ final class SettingsPageTest extends IntegrationTestCase {
 		self::assertStringContainsString( '<div class="notice notice-error inline" id="cbuild-terms-graphic_print_bleed-problem"><p>Type the bleed in inches, from 0 to 0.5, with up to three decimals, such as 0.125.</p></div>', $drawn );
 
 		$this->terms( 'shop_manager', array( 'discount' => '5' ) );
-		self::assertSame( array( 600, 14, 'white', 'jpeg', '0.25' ), array_values( array_intersect_key( get_option( Options::SETTINGS ), array_slice( $printing, 0, 6 ) ) ), 'a form without them keeps them' );
+		// ALL-T-4 (D-2965): all six stored, the reasons among them; the first six sent held the colour, which is never
+		// stored, so five were read.
+		self::assertSame( array( 600, 14, 'white', 'jpeg', '0.25', "It uses a logo you don't own.\nIt is too soft to print." ), array_values( array_intersect_key( get_option( Options::SETTINGS ), $printing ) ), 'a form without them keeps them' );
 	}
 
 	/**
@@ -541,10 +543,6 @@ final class SettingsPageTest extends IntegrationTestCase {
 		return null;
 	}
 
-	/**
-	 * The 1.9.0 release audit's COH-B2-12 (D-2341): the tab draws the graphics' settings as `GraphicTerms` reads them,
-	 * the port its save goes through, not from the option itself; and the container's page is given it.
-	 */
 	// Cowork's 1.9.0 review, #297 (D-2732): under Graphics the site keeps, the page with no script says how many
 	// graphics no order holds the site keeps now, read with the field; the page the container builds says it, and no
 	// other card does.
@@ -564,6 +562,10 @@ final class SettingsPageTest extends IntegrationTestCase {
 		self::assertStringNotContainsString( '-kept', (string) ob_get_clean(), 'a page built without the count, by 1.9.0\'s container, says nothing' );
 	}
 
+	/**
+	 * The 1.9.0 release audit's COH-B2-12 (D-2341): the tab draws the graphics' settings as `GraphicTerms` reads them,
+	 * the port its save goes through, not from the option itself; and the container's page is given it.
+	 */
 	public function test_the_graphics_fields_show_what_the_graphic_terms_read(): void {
 		$read = GraphicSettings::read( array( 'graphic_megabytes' => 7, 'graphic_ordered_days' => 99 ) );
 		$port = new class( $read ) implements GraphicTerms {
