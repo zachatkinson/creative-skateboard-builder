@@ -89,6 +89,7 @@ final class Additions {
 			// From 1.10.0, the decks measured with the shop's bleed (D-2511).
 			self::adds( Service\ArtPlacing::class, static fn( Service\ArtPlacing $placing, Container $c ): object => $placing->withPrinting( $c->get( Port\PrintTerms::class ) )->withRemoved( $c->get( Service\RemovedGraphics::class ) ) ),
 			// 1.10.0: the purge lists the graphics' folder once a page (D-2729).
+			self::adds( Service\GraphicLeftovers::class, static fn( Service\GraphicLeftovers $leftovers, Container $c ): object => $leftovers->withWalk( $c->get( Port\OldGraphicFiles::class ) ) ),
 			self::adds( Service\GraphicPurge::class, static fn( Service\GraphicPurge $purge, Container $c ): object => $purge->withFolder( $c->get( Port\GraphicFiles::class ) ) ),
 			self::adds( Service\SavedBuilds::class, static fn( Service\SavedBuilds $saved, Container $c ): object => $saved->withArt( $c->get( Service\ArtPlacing::class ) ) ),
 			// 1.10.0: the free space's test and Info tab line (D-2549), the graphics' tests (#294, D-2731) and the graphics'

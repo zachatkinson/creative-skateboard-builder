@@ -294,6 +294,38 @@ final class PrintFileTest extends IntegrationTestCase {
 		self::assertTrue( as_has_scheduled_action( GraphicApproval::PRINT_JOB, $args, GraphicLineKeys::PRINT_GROUP ), 'the walk queues the line\'s print file again' );
 	}
 
+	// The release audit's SEC-11 and ALL-E8 (D-2836): glob() read the uploads path's own bracket as a pattern, so under
+	// such a path a graphic's print files were never found, and stayed when it went.
+	public function test_under_an_uploads_path_that_holds_a_bracket_a_print_file_is_found_and_goes_with_its_graphic(): void {
+		$base  = wp_get_upload_dir()['basedir'] . '/shop [old]';
+		$moved = static fn( array $uploads ): array => array_merge(
+			$uploads,
+			array(
+				'basedir' => $base,
+				'path'    => $base . $uploads['subdir'],
+			)
+		);
+		add_filter( 'upload_dir', $moved );
+		try {
+			$path = $this->service( GraphicFiles::class )->path( self::TOKEN . '.print.' . $this->item . '.png' );
+			self::assertIsString( $path );
+			self::assertStringContainsString( '/shop [old]/', $path );
+			file_put_contents( $path, 'print' );
+			$folder = $this->service( GraphicFiles::class );
+			self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Port\GraphicPrints::class, $folder );
+			self::assertCount( 1, $folder->prints( self::TOKEN ) );
+			$this->service( \CreativeBranding\SkateboardBuilder\Service\GraphicLeftovers::class )->forget( self::TOKEN );
+			self::assertFileDoesNotExist( $path );
+		} finally {
+			remove_filter( 'upload_dir', $moved );
+			$left = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $base, \FilesystemIterator::SKIP_DOTS ), \RecursiveIteratorIterator::CHILD_FIRST );
+			foreach ( $left as $entry ) {
+				$entry->isDir() ? rmdir( (string) $entry ) : unlink( (string) $entry );
+			}
+			rmdir( $base );
+		}
+	}
+
 	public function test_the_print_file_goes_with_its_graphic(): void {
 		$this->approve();
 		$this->make_due_files();

@@ -108,6 +108,28 @@ final class GraphicPurge {
 	}
 
 	/**
+	 * Sweep the folder's leftover files. A sweep that throws is said in the log, by its class and code alone, and the
+	 * day's retention goes on: a folder that can't be read no longer keeps the records past their days (the release
+	 * audit's UPD-5, D-2836).
+	 *
+	 * @param int $before The moment files with no record must be older than, as a UTC timestamp.
+	 */
+	private function sweep( int $before ): void {
+		try {
+			$this->leftovers->sweep( $before );
+		} catch ( Throwable $failed ) {
+			$this->logger->log(
+				Logger::ERROR,
+				'The sweep of shoppers\' graphics\' leftover files failed; the retention went on.',
+				array(
+					'class' => $failed::class,
+					'code'  => $failed->getCode(),
+				)
+			);
+		}
+	}
+
+	/**
 	 * Delete the graphics that are due, from where a run stopped. How many were deleted.
 	 *
 	 * @param int $from Where to start.
@@ -117,7 +139,7 @@ final class GraphicPurge {
 		$now       = $this->clock->now();
 		$from      = max( 0, $from );
 		if ( 0 === $from ) {
-			$this->leftovers->sweep( $now->getTimestamp() - $retention->unorderedDays * DAY_IN_SECONDS );
+			$this->sweep( $now->getTimestamp() - $retention->unorderedDays * DAY_IN_SECONDS );
 		}
 		$deleted = 0;
 		$pages   = 0;

@@ -1738,6 +1738,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2833 · The cart holds a graphic against an upload's freeing, and another image lets go of the one it replaces · 2026-12-11](#d-2833--the-cart-holds-a-graphic-against-an-uploads-freeing-and-another-image-lets-go-of-the-one-it-replaces--2026-12-11)
 - [D-2834 · The export finds a guest's ordered graphics by the billing email, and the policy text says what 1.10.0 keeps · 2026-12-11](#d-2834--the-export-finds-a-guests-ordered-graphics-by-the-billing-email-and-the-policy-text-says-what-1100-keeps--2026-12-11)
 - [D-2835 · An approved line is never left without its print file unsaid, and the print jobs have a group of their own · 2026-12-11](#d-2835--an-approved-line-is-never-left-without-its-print-file-unsaid-and-the-print-jobs-have-a-group-of-their-own--2026-12-11)
+- [D-2836 · The leftover sweep reads the whole folder, a failed sweep doesn't stop the retention, and no folder is read by a pattern · 2026-12-11](#d-2836--the-leftover-sweep-reads-the-whole-folder-a-failed-sweep-doesnt-stop-the-retention-and-no-folder-is-read-by-a-pattern--2026-12-11)
 
 ## The decisions
 
@@ -24232,5 +24233,23 @@ On origin/m20-graphic-orders at 1e1eaccf the gate finds 194 faults, all from bef
 
 - `PrintsOwedTest::test_activation_queues_the_walk_only_where_a_graphic_is_kept`, `…::test_each_approved_line_with_no_print_file_gets_its_job_again`, `…::test_a_site_with_more_graphics_than_a_run_reads_goes_on_in_another_job` (unit). Red on the code as it was: "Class \"CreativeBranding\SkateboardBuilder\Service\PrintsOwed\" not found".
 - Written with the fix, their red, green and break runs waiting for a lane (integration): `PrintFileTest::test_a_job_that_throws_is_logged_noted_and_thrown_again`, `PrintFileTest::test_activation_queues_the_print_file_an_approved_line_is_owed_in_its_own_group`, `GraphicReviewTest::test_an_approved_line_whose_job_is_gone_says_the_file_was_not_made`, `SiteHealthTest::test_a_failed_print_job_reaches_site_health_in_words_for_any_job`.
+
+**Status:** Accepted.
+
+### D-2836 · The leftover sweep reads the whole folder, a failed sweep doesn't stop the retention, and no folder is read by a pattern · 2026-12-11
+
+**Context.** The 1.10.0 release audit's UPD-2, UPD-5 and SEC-11, and the whole pass's ALL-E8. `GraphicLeftovers::sweep()` asked `GraphicFiles::older()` for the first 2,000 old files the folder listed, in the directory's order; the files of graphics that have their records, an order's kept 90 days by default, are old too, so a shop with 2,000 of them could fill that list every day and a file with no record past them was never reached. `GraphicPurge::from()` ran the sweep before it read a record, inside the run's one `try`, so a folder that could not be read ended the day's retention, every day. And five places read a folder under the uploads path with `glob()`, which reads `[`, `*` and `?` in the path itself: under `/srv/sites/shop [old]/` nothing matched, so a graphic's print files were not found, moved to their stems or deleted (`GraphicFolder::keyed()` and `::printed()`, the network's must-use file), an image's old renditions stayed (`WpLayerRenditions::clear()`) and the composed pictures' folder was never pruned (`WpPictureFiles::prune()`).
+
+**Decision.**
+
+- UPD-2: `Port\OldGraphicFiles::each()` (`Adapter\GraphicFolderWalk`, a `DirectoryIterator`) hands the sweep every old graphic's file, 2,000 names at a time, so a folder of any size is read in a fixed memory. `GraphicLeftovers::withWalk()`, called from `Wiring\Additions` alone (D-208), gives the sweep the walk; each batch is matched to its records as before (D-2700) and the names with none deleted. A run stops once it has deleted 2,000 files and the rest go the next day, so a folder of leftovers can't hold one job for long. Reading the whole folder was chosen over a cursor: a directory has no stable order to keep a place in, and a name costs far less to read than a record. A port and an adapter of their own, since `GraphicFiles` and `GraphicFolder` are 1.9.0's (D-1351).
+- UPD-5: `GraphicPurge` runs the sweep in a `try` of its own. A sweep that throws is logged at error, `The sweep of shoppers' graphics' leftover files failed; the retention went on.`, with the exception's class and code alone, since its message could hold the folder's path, and the records are read all the same. It is not thrown again: the retention's own failure is what the queue marks failed (D-2276), and the sweep runs again the next day.
+- SEC-11 and ALL-E8: `Support\FolderFiles::starting()` lists a folder with `scandir()` and keeps the names that start with a prefix, compared as text, in name order as `glob()` gave them. The four PHP places call it, and the must-use file, which loads no class of the plugin's, lists its folder with `scandir()` and compares with `strpos()`. No `glob()` call is left in `src/`, and a unit test holds that.
+
+**Tests.**
+
+- `GraphicLeftoversTest::test_a_leftover_past_a_runs_worth_of_recorded_files_is_swept` (red: "Call to undefined method …GraphicLeftovers::withWalk()"; the test also shows 1.9.0's read deleting none), `…::test_the_whole_folders_sweep_stops_at_a_runs_worth_of_deletions`, `…::test_a_sweep_that_throws_is_logged_and_the_days_retention_goes_on` (unit).
+- `FolderFilesTest::test_a_folder_whose_path_holds_a_bracket_is_listed_where_glob_found_nothing`, `…::test_a_prefix_is_text_and_never_a_pattern`, `…::test_no_file_of_the_plugins_calls_glob` (unit; red on the code as it was, which named `GraphicFolder.php`, `WpLayerRenditions.php` and `WpPictureFiles.php`), and `NetworkFileTest::test_the_file_is_written_as_every_network_holds_it` with the fixture written again.
+- Written with the fix, its runs waiting for a lane (integration): `PrintFileTest::test_under_an_uploads_path_that_holds_a_bracket_a_print_file_is_found_and_goes_with_its_graphic`.
 
 **Status:** Accepted.

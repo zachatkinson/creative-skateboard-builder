@@ -157,6 +157,52 @@ final class GraphicLeftoversTest extends TestCase {
 		self::assertCount( 5, $this->graphics->files, 'the rest the next day' );
 	}
 
+	// The release audit's UPD-2 (D-2836): the files of graphics that have their records, an order's kept 90 days, filled
+	// the first files the folder listed every day, so a leftover past them was never reached. The whole folder is read.
+	public function test_a_leftover_past_a_runs_worth_of_recorded_files_is_swept(): void {
+		$most = GraphicJobs::BATCH * GraphicJobs::PAGES;
+		for ( $i = 1; $i <= $most; ++$i ) {
+			$token                              = sprintf( '%032x', $i );
+			$this->graphics->files[ $token . '.png' ] = 'bytes';
+			$this->graphics->records[ $token ]        = new Graphic( $token, 'user:1', GraphicType::Png, 10, 10, 5, new DateTimeImmutable( '@1' ), 0 );
+		}
+		$this->file( 'ff', 1 );
+		self::assertSame( 0, $this->leftovers->sweep( $this->clock->timestamp() ), 'as 1.9.0 read it: the first files alone' );
+		self::assertSame( 1, $this->leftovers->withWalk( $this->graphics )->sweep( $this->clock->timestamp() ) );
+		self::assertArrayNotHasKey( $this->fileOf( 'ff' ), $this->graphics->files );
+		self::assertCount( $most, $this->graphics->files, 'and no recorded file went' );
+	}
+
+	public function test_the_whole_folders_sweep_stops_at_a_runs_worth_of_deletions(): void {
+		$most = GraphicJobs::BATCH * GraphicJobs::PAGES;
+		for ( $i = 0; $i < $most + 5; ++$i ) {
+			$this->graphics->files[ sprintf( '%032x', $i ) . '.png' ] = 'bytes';
+		}
+		self::assertSame( $most, $this->leftovers->withWalk( $this->graphics )->sweep( $this->clock->timestamp() ) );
+		self::assertCount( 5, $this->graphics->files, 'the rest the next day' );
+	}
+
+	// The release audit's UPD-5 (D-2836): a sweep that threw ended the day's run before any record was read.
+	public function test_a_sweep_that_throws_is_logged_and_the_days_retention_goes_on(): void {
+		$purge                       = new GraphicPurge( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, $this->logger ), $this->clock, new FakeQueue(), $this->leftovers->withWalk( $this->graphics ), $this->logger );
+		$this->graphics->folderFails = new \RuntimeException( '/srv/uploads/shopper', 13 );
+		$this->file( 'aa', $this->clock->timestamp() - 30 * self::DAY, true );
+		self::assertSame( 1, $purge->run( 0 ), 'the graphic past its days is deleted all the same' );
+		self::assertSame(
+			array(
+				array(
+					'level'   => 'error',
+					'message' => 'The sweep of shoppers\' graphics\' leftover files failed; the retention went on.',
+					'context' => array(
+						'class' => 'RuntimeException',
+						'code'  => 13,
+					),
+				),
+			),
+			$this->logger->lines
+		);
+	}
+
 	// A4's audit, Routes F7 (D-2700): from 1.10.0 a file is stored under its token's stem, which no record names. The
 	// sweep keeps a stem-named file whose stem is a record's, deletes one whose is no record's, and stops reading the
 	// records once every name is found.
