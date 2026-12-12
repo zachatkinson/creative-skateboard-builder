@@ -1845,6 +1845,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3020 · The graphics' folder keeps the files; the names, the print files, the key and what a request has read are each a class's own · 2026-12-12](#d-3020--the-graphics-folder-keeps-the-files-the-names-the-print-files-the-key-and-what-a-request-has-read-are-each-a-classs-own--2026-12-12)
 - [D-3021 · The lines' reviews, a line's refund, an order's notes and its standing are each a port and an adapter · 2026-12-12](#d-3021--the-lines-reviews-a-lines-refund-an-orders-notes-and-its-standing-are-each-a-port-and-an-adapter--2026-12-12)
 - [D-3022 · The optional arguments of the three `withLayers()` stay: the previous release's tests refuse them required (COH-P P-13) · 2026-12-12](#d-3022--the-optional-arguments-of-the-three-withlayers-stay-the-previous-releases-tests-refuse-them-required-coh-p-p-13--2026-12-12)
+- [D-3023 · A print file's original is read by its own type's coder, and a file GD can't decode raises no warning · 2026-12-12](#d-3023--a-print-files-original-is-read-by-its-own-types-coder-and-a-file-gd-cant-decode-raises-no-warning--2026-12-12)
 
 ## The decisions
 
@@ -25865,3 +25866,23 @@ ALL-Q-4, with them: `StateRouteTest::test_a_failure_before_the_kit_is_read_write
 The finding's premise is true: 1.9.0's `Wiring\Additions` passes every one of them (`tests/Fixtures/previous-release/Wiring/Additions.php.txt`). But the two tests hold a method both releases have to the count 1.9.0 declared, not to what 1.9.0 passes, so the arguments stay optional and their null branches stay with them, as D-2584 found. Narrowing them means changing what the update's checks compare, which is the owner's call (D-1956's S2-18 left the same kind of change to Zach). Nothing is changed here.
 
 **Status:** Accepted. For the owner: whether `PreviousReachesTest` and `PreviousContainerTest` should compare a method's needs with what the previous release passes.
+
+### D-3023 · A print file's original is read by its own type's coder, and a file GD can't decode raises no warning · 2026-12-12
+
+**Context.** Two findings on the same lines. The release audit's ALL-E7: `ImagickPrintSheet` read the original with `new Imagick( $from )`, which lets ImageMagick choose the coder by the content, with every delegate the host has, against the rule `WpLayerFile` and `PhotoGrid` keep (D-1761). `GdPrintSheet` read it with `imagecreatefromstring()`, which takes any format GD has. And the tests lane's finding: for bytes GD can't decode, `GdPrintSheet::bytes()` raised PHP warnings before it answered null, and a missing file raised `file_get_contents()`'s. The original is the plugin's own re-encode, a PNG or a JPEG, so the risk was low.
+
+**Decision.**
+
+- **`Adapter\PrintOriginal`,** new: `type()` is the file's `GraphicType` by its first bytes (`wp_get_image_mime()`), or null where there is no file or it is neither a PNG nor a JPEG; `coder()` is that type's format name, from `TypeName`, its one home (D-2733).
+- **`GdPrintSheet`** reads a PNG with `imagecreatefrompng()` and a JPEG with `imagecreatefromjpeg()`, by the path, and nothing else. PHP's handler is held for the one decode and put back, as `WpLayerFile::gd()` holds it: a file cut short warns though its type is right. No `@`.
+- **`ImagickPrintSheet`** reads `PNG:<path>` or `JPEG:<path>`.
+- A file of another format under a graphic's name makes no print file, where it made one before. The job's note then says the file was not made, as for any original that can't be read.
+
+**Tests.** `PrintOriginalTest`, new, red on the sheets as they were:
+
+- `test_a_file_gd_cannot_decode_answers_null_and_raises_no_warning`: "Failed asserting that two arrays are identical", with "imagecreatefromstring(): Data is not in a recognized format", four more for a PNG cut short, and "file_get_contents(…): Failed to open stream" for no file.
+- `test_a_file_of_another_format_under_the_graphics_name_is_read_by_neither_library`: "GD: image.gif. Failed asserting that Binary String: 0x89504e47… is null", a print file made from a GIF.
+
+They cover GD and, where the site has it, ImageMagick, for a GIF, a WebP, an SVG and a PDF under a PNG's name. They do not cover an original over the pixel cap, which the upload refuses before.
+
+**Status:** Accepted.

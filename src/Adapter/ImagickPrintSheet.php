@@ -54,15 +54,21 @@ final class ImagickPrintSheet {
 	}
 
 	/**
-	 * The file drawn, without a profile.
+	 * The file drawn, without a profile, or null where the original is no PNG or JPEG.
 	 *
 	 * @param string      $from   The original's path.
 	 * @param PrintLayout $layout Where the graphic sits.
 	 * @param string      $type   `png` or `jpeg`.
 	 * @throws ImagickException Where ImageMagick can't read or draw it.
 	 */
-	private static function drawn( string $from, PrintLayout $layout, string $type ): string {
-		$art = new Imagick( $from );
+	private static function drawn( string $from, PrintLayout $layout, string $type ): ?string {
+		// By the coder of its own type, never one ImageMagick chooses by the content (ALL-E7, D-3023).
+		$coder = PrintOriginal::coder( $from );
+		if ( null === $coder ) {
+			return null;
+		}
+		$art = new Imagick();
+		$art->readImage( $coder . ':' . $from );
 		$art->setImageAlphaChannel( Imagick::ALPHACHANNEL_SET );
 		$art->resizeImage( max( 1, $layout->artWidth ), max( 1, $layout->artHeight ), Imagick::FILTER_LANCZOS, 1 );
 		if ( 0 !== $layout->turn % 360 ) {
