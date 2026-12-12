@@ -146,11 +146,16 @@
 			"Adapter/WooPartCatalogue.php",
 			"Adapter/WooPartSpecs.php",
 			"Adapter/WooKits.php",
+			// Its slots lookup and its cache, split from it (ALL-E4, D-2982): WooPartSlotsTest, WooKitsTest, PartsTableTest.
+			"Adapter/WooPartSlots.php",
+			"Adapter/WooKitCache.php",
 			"Adapter/WooPartCards.php",
 			"Adapter/WooPartNames.php",
 			// A part's own layer image through the product's CRUD, and WP_Query for an image by name (D-287). Proven by
 			// LayerColumnTest; what the column does with them is Service\SpecImport's and LayerCheck's, which are mutated.
 			"Adapter/WooPartLayers.php",
+			// The lookup by name, split from it (ALL-E5, D-2983): WooNamedLayersTest and LayerColumnTest.
+			"Adapter/WooNamedLayers.php",
 			// Shoppers' graphics' adapters (1.9.0): WordPress's posts, uploads, filesystem, image editors and options, and
 			// WooCommerce's orders and session. GraphicRouteTest and GraphicKeepingTest prove them, with the hostile
 			// fixtures in tests/Fixtures/graphics/.

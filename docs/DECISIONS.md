@@ -1803,6 +1803,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2977 · A board layer's sizes say the stacked board too, and a test holds each number to the stylesheet · 2026-12-12](#d-2977--a-board-layers-sizes-say-the-stacked-board-too-and-a-test-holds-each-number-to-the-stylesheet--2026-12-12)
 - [D-2978 · My builds reads its builds' graphics and their orders together · 2026-12-12](#d-2978--my-builds-reads-its-builds-graphics-and-their-orders-together--2026-12-12)
 - [D-2979 · WooPartCards::stamp() and ::context() go, and the 1.6.0 notes say what holds now · 2026-12-12](#d-2979--woopartcardsstamp-and-context-go-and-the-160-notes-say-what-holds-now--2026-12-12)
+- [D-2980 · Whether an upload may come is UploadAdmission's, and GraphicUploads keeps the file · 2026-12-12](#d-2980--whether-an-upload-may-come-is-uploadadmissions-and-graphicuploads-keeps-the-file--2026-12-12)
+- [D-2981 · What queues an index job is IndexTriggers', and IndexJobs is what a job does · 2026-12-12](#d-2981--what-queues-an-index-job-is-indextriggers-and-indexjobs-is-what-a-job-does--2026-12-12)
+- [D-2982 · Which slots take a part is WooPartSlots', what is kept of the parts WooKitCache's, and WooKits reads the kits · 2026-12-12](#d-2982--which-slots-take-a-part-is-woopartslots-what-is-kept-of-the-parts-wookitcaches-and-wookits-reads-the-kits--2026-12-12)
+- [D-2983 · Finding an image by its file's name is WooNamedLayers' · 2026-12-12](#d-2983--finding-an-image-by-its-files-name-is-woonamedlayers--2026-12-12)
 
 ## The decisions
 
@@ -25319,5 +25323,54 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 - **The notes.** `PartMeta` and `KitDocuments` say the four deprecated `Support` classes stay only while 1.9.0's container lists them (D-2584), which is what their own docblocks say.
 
 **Tests.** Three integration tests named `WooPartCards::context()` and are moved to its home, `WooPriceContext::key()`: `KeptLooksTest`, `PartsTableTest` and `CartPriceTest`. `PreviousReachesTest`, `PreviousMembersTest`, `PreviousContainerTest`, `UnusedImportsTest` and `RemovalNotesTest` pass.
+
+**Status:** Accepted.
+
+### D-2980 · Whether an upload may come is UploadAdmission's, and GraphicUploads keeps the file · 2026-12-12
+
+**Context.** The release audit's ALL-C-3. `Service\GraphicUploads` held two jobs behind one public method, with eleven dependencies and two more given: the checks that refuse and write nothing, and keeping the file. Its constructor is 1.9.0's (D-208).
+
+**Decision.**
+
+- **`Service\UploadAdmission`,** new: `sender()` (offered, counted by the hour, a session to own it, held to the limits before it is decoded), `room()` (the site, for a graphic that replaces none, then the disk), `past()` and `full()` for the count taken again once a graphic is recorded, and `withSpace()`. It holds the kit's switch, the rate, the owners, the terms and the disk, which `GraphicUploads` no longer keeps.
+- **`GraphicUploads`** builds it from its own constructor's arguments, passes `withSpace()` to it, and keeps: the file re-encoded and recorded, what it replaces freed (with what a saved build or the cart holds, which is the freeing's question), the count taken again, and the retention queued. Its public members are 1.9.0's and 1.10.0's as they were.
+- **`Service\PurgeDaily::queue()`** is the one line that queues the retention, for the two. `Install\GraphicPurgeOwed` queues the same job and may not reach a service (deptrac), so it keeps its own.
+- The dependency count of `GraphicUploads`' constructor falls only when the constructor may change, in 1.11.0.
+
+**Tests.** A refactor: `GraphicUploadsTest`, unchanged, passes. Red first: `UploadAdmissionTest`, new, 'Class "…\Service\UploadAdmission" not found'. It asks the admission alone: the sender and nothing written; each refusal in its order; a full site refused, said once an hour and its job queued; the disk asked only where it is given, after the site.
+
+**Status:** Accepted.
+
+### D-2981 · What queues an index job is IndexTriggers', and IndexJobs is what a job does · 2026-12-12
+
+**Context.** The release audit's ALL-C-4. `Service\IndexJobs` held what queues a job (a save, a delete, a term, the settings, an update's step, a request for it all again) beside what a job does (one part, a batch of the reindex, the command line's run), sharing only the queue and the reindex's saved place. D-1118 cut its methods and said "one job"; the 1.6.0 audit's S2-16 said three. It answers the `Reindex` port, the hooks hold it, and 1.9.0 reaches its methods.
+
+**Decision.** `Service\IndexTriggers`, new, holds `updated()`, `changed()`, `removed()`, `termChanged()`, `settingsChanged()`, `requestRenditions()`, `requestReindex()` and `begin()`, with the catalogue, the queue, the store, the settings, the clock and the saved sources. `IndexJobs` builds it from its own constructor's arguments, gives it the renditions in `withRenditions()`, and passes each of the seven on in one line (D-1610); `reindexNow()` asks it to begin. `IndexJobs` no longer holds the settings or the saved sources. The hooks and the port are as they were.
+
+**Tests.** A refactor: `IndexJobsTest` and `RenditionsMigrationTest`, unchanged, pass. Red first: `IndexTriggersTest`, new, 'Class "…\Service\IndexTriggers" not found'. It asks the triggers alone, built with no indexer, index, kits or logger.
+
+**Status:** Accepted.
+
+### D-2982 · Which slots take a part is WooPartSlots', what is kept of the parts WooKitCache's, and WooKits reads the kits · 2026-12-12
+
+**Context.** The release audit's ALL-E4. `Adapter\WooKits` read the kits, kept what is kept of their parts and said which slots take a part, beside the offers D-2051 had already moved to `WooKitOffers`. D-1823 and D-1774 have it answer `KitCache` and `PartSlots`, and 1.9.0's container binds them to it.
+
+**Decision.** As D-2051:
+
+- **`Adapter\WooPartSlots`** holds `slotsOf()`, `slotsOfEach()`, `found()` and `takenBy()`, their three private steps and what each slot's sources find for the request. One is made in `WooKits`' constructor and shared by its copies.
+- **`Adapter\WooKitCache`** holds `forget()`, `warm()`, `settle()` and `termMoved()`, and implements `Port\KitCache`. `WooKits` makes one each time it is asked, from the offers, the kept rows and the prices its copy holds, since each with-er changes those.
+- **`WooKits`** keeps its constructor, its with-ers, the kits' reading (`all()`, `kit()`, `ids()`, `isPublic()`, `publicOf()`) and one-line delegates. The container's bindings are unchanged: `publicOf()` is the kits' reading and `PartSlots` declares it, so the port stays the kits'.
+
+**Tests.** A refactor: `WooKitsTest`, `PartsTableTest`, `KeptLooksTest`, `PublicKitsTest` and `NotOfferedTest`, unchanged, pass. Red first: `WooPartSlotsTest`, new, 'Class "…\Adapter\WooPartSlots" not found'. It asks the new class what it asks the kits, and holds `WooKits` to no private step but the two that build.
+
+**Status:** Accepted.
+
+### D-2983 · Finding an image by its file's name is WooNamedLayers' · 2026-12-12
+
+**Context.** The release audit's ALL-E5. `Adapter\WooPartLayers` held a part's own layer image, through its product, and the Media Library's images by file name, with nothing shared between the two. `Port\PartLayers` declares `named()` and `fileName()`, and 1.9.0's container answers `Port\NamedLayers` with the class.
+
+**Decision.** `Adapter\WooNamedLayers`, new, holds `named()`, `allNamed()`, `fileName()`, their private steps and the two constants, and the container answers `Port\NamedLayers` with it. `WooPartLayers` still implements both ports and passes the three on, each in one line; `allNamed()`'s note says it goes in 1.11.0 if 1.10.0's list no longer names it (D-2584).
+
+**Tests.** A refactor: `LayerColumnTest`, `LayerImageFieldTest` and the import's tests, unchanged, pass. Red first: `WooNamedLayersTest`, new, 'Class "…\Adapter\WooNamedLayers" not found'. It finds an uploaded image through either class, and holds `WooPartLayers` to no private step and no constant.
 
 **Status:** Accepted.
