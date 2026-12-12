@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\RunnerSpeed;
+use CreativeBranding\SkateboardBuilder\Tests\Support\BenchmarkReport;
 use WP_REST_Request;
 use WP_REST_Response;
 
@@ -32,6 +33,8 @@ use WP_REST_Response;
  * what it measures instead.
  */
 final class GraphicPlacementBenchmarkTest extends CartTestCase {
+
+	use BenchmarkReport;
 
 	use PlacesGraphics;
 
@@ -62,8 +65,7 @@ final class GraphicPlacementBenchmarkTest extends CartTestCase {
 		parent::set_up();
 		$this->service( PlacementRoute::class )->register();
 		$this->service( PrivateAnswers::class )->register();
-		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, to build the routes.
-		do_action( 'rest_api_init', rest_get_server() );
+		$this->restRoutes();
 		add_filter( 'woocommerce_set_cookie_enabled', '__return_false' );
 		wp_set_current_user( 0 );
 		WC()->session->set( GraphicKeys::SESSION, self::VISITOR );
@@ -124,14 +126,5 @@ final class GraphicPlacementBenchmarkTest extends CartTestCase {
 		$view = $response->get_data();
 		self::assertIsArray( $view );
 		return $view;
-	}
-
-	/**
-	 * Print a line of the run, for docs/BENCHMARK.md.
-	 *
-	 * @param string $line The line.
-	 */
-	private static function say( string $line ): void {
-		fwrite( STDERR, "\n[benchmark] " . $line ); // phpcs:ignore
 	}
 }

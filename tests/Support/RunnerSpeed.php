@@ -36,11 +36,6 @@ final class RunnerSpeed {
 	public const MOST = 2.5;
 
 	/**
-	 * How many times the work is timed, after two runs that warm it.
-	 */
-	private const ROUNDS = 21;
-
-	/**
 	 * The work's slowest median here so far.
 	 *
 	 * @var float|null
@@ -87,14 +82,7 @@ final class RunnerSpeed {
 			self::work();
 			return ( hrtime( true ) - $start ) / 1e6;
 		};
-		$timer();
-		$timer();
-		$times = array();
-		for ( $round = 0; $round < self::ROUNDS; $round++ ) {
-			$times[] = $timer();
-		}
-		sort( $times );
-		self::$took = max( self::$took ?? 0.0, $times[ intdiv( self::ROUNDS, 2 ) ] );
+		self::$took = max( self::$took ?? 0.0, MachineSpeed::median( $timer ) );
 		return self::$took;
 	}
 
@@ -102,7 +90,7 @@ final class RunnerSpeed {
 	 * How much slower than the Mac this machine is, between 1 and MOST.
 	 */
 	public static function scale(): float {
-		return min( self::MOST, max( 1.0, self::took() / self::REFERENCE ) );
+		return MachineSpeed::scaled( self::took(), self::REFERENCE );
 	}
 
 	/**
@@ -137,25 +125,11 @@ final class RunnerSpeed {
 	}
 
 	/**
-	 * The fixed work: 2,000 rows built, sorted and encoded, as a kit's parts are, and 120 prepared reads.
+	 * The fixed work: MachineSpeed's 2,000 rows built, sorted and encoded, as a kit's parts are, and 120 prepared reads.
 	 */
 	private static function work(): void {
 		global $wpdb;
-		$rows = array();
-		for ( $part = 0; $part < 2000; $part++ ) {
-			$rows[] = array(
-				'id'    => $part,
-				'name'  => 'Part ' . ( ( $part * 7919 ) % 2000 ),
-				'width' => ( ( $part * 31 ) % 40 ) / 4,
-				'specs' => array(
-					'a' => $part % 3,
-					'b' => (string) $part,
-				),
-			);
-		}
-		usort( $rows, static fn( array $a, array $b ): int => strcmp( $a['name'], $b['name'] ) ?: $a['id'] <=> $b['id'] );
-		$copy = json_decode( (string) wp_json_encode( $rows ), true );
-		unset( $copy );
+		MachineSpeed::arrays();
 		for ( $read = 0; $read < 120; $read++ ) {
 			$wpdb->get_var( $wpdb->prepare( 'SELECT option_value FROM %i WHERE option_name = %s', $wpdb->options, 'siteurl' ) );
 		}

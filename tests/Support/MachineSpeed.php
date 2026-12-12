@@ -57,14 +57,7 @@ final class MachineSpeed {
 			self::arrays();
 			return ( hrtime( true ) - $start ) / 1e6;
 		};
-		$timer();
-		$timer();
-		$times = array();
-		for ( $round = 0; $round < self::ROUNDS; $round++ ) {
-			$times[] = $timer();
-		}
-		sort( $times );
-		$this->took = max( $this->took ?? 0.0, $times[ intdiv( self::ROUNDS, 2 ) ] );
+		$this->took = max( $this->took ?? 0.0, self::median( $timer ) );
 		return $this->took;
 	}
 
@@ -72,7 +65,34 @@ final class MachineSpeed {
 	 * How much slower than the Mac this machine is, between 1 and MOST, timed once if it has not been.
 	 */
 	public function scale(): float {
-		return min( self::MOST, max( 1.0, ( $this->took ?? $this->time() ) / self::REFERENCE ) );
+		return self::scaled( $this->took ?? $this->time(), self::REFERENCE );
+	}
+
+	/**
+	 * The median of the work's timings, in milliseconds, after two runs that warm it. RunnerSpeed times its work with
+	 * it too (ALL-L-7, D-2958).
+	 *
+	 * @param \Closure(): float $timer What times the work once.
+	 */
+	public static function median( \Closure $timer ): float {
+		$timer();
+		$timer();
+		$times = array();
+		for ( $round = 0; $round < self::ROUNDS; $round++ ) {
+			$times[] = $timer();
+		}
+		sort( $times );
+		return $times[ intdiv( self::ROUNDS, 2 ) ];
+	}
+
+	/**
+	 * How much slower than its reference a timing is, between 1 and MOST.
+	 *
+	 * @param float $took      The work's time here, in milliseconds.
+	 * @param float $reference Its time on the Mac.
+	 */
+	public static function scaled( float $took, float $reference ): float {
+		return min( self::MOST, max( 1.0, $took / $reference ) );
 	}
 
 	/**

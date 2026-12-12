@@ -29,6 +29,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 use CreativeBranding\SkateboardBuilder\Tests\Support\RunnerSpeed;
+use CreativeBranding\SkateboardBuilder\Tests\Support\BenchmarkReport;
 use DateTimeImmutable;
 use DateTimeZone;
 use WC_Product_Simple;
@@ -44,6 +45,8 @@ use WP_REST_Request;
  * one; warm is a request that finds the cache as the last left it. Both find a row kept of each part (D-116).
  */
 final class StateRouteBenchmarkTest extends IntegrationTestCase {
+
+	use BenchmarkReport;
 
 	/**
 	 * The budget, in milliseconds, and how many requests each run times.
@@ -183,28 +186,13 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 		}
 	}
 
-	private static function say( string $line ): void {
-		fwrite( STDERR, "\n[benchmark] " . $line ); // phpcs:ignore
-	}
-
-	/**
-	 * The 95th of a hundred, of times in milliseconds.
-	 *
-	 * @param list<float> $times The times.
-	 */
-	private static function p95( array $times ): float {
-		sort( $times );
-		return $times[ (int) ceil( 0.95 * count( $times ) ) - 1 ];
-	}
-
 	public function test_the_state_route_answers_within_80_ms_at_p95_with_500_candidates_in_a_slot(): void {
 		self::say( RunnerSpeed::line( self::BUDGET ) );
 		$_SERVER['REMOTE_ADDR'] = '203.0.113.7';
 		rest_get_server();
 		$this->service( StateRoute::class )->register();
 		$this->service( \CreativeBranding\SkateboardBuilder\Hooks\CardHooks::class )->register();
-		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, to build the routes.
-		do_action( 'rest_api_init', rest_get_server() );
+		$this->restRoutes();
 
 		$slots = KitDocuments::slots();
 		$ids   = array();
@@ -587,7 +575,8 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 		self::say( sprintf( 'state route, the first request after a reindex of 2,000 parts: %.1f ms, %d queries; the reindex wrote the rows in %d batches, %.2f s in all, a batch %.0f ms at its slowest', $took, $asked, count( $batches ), array_sum( $batches ) / 1000, max( $batches ) ) );
 		self::assertLessThanOrEqual( self::QUERIES['cold'], $asked, 'The state route\'s queries, first after a reindex.' );
 		self::assertLessThan( self::limit(), $took, 'The state route, first after a reindex.' );
-		self::assertLessThan( 1000, max( $batches ), 'a batch is one request of the queue\'s' );
+		// ALL-L-4 (D-2958): scaled on a shared runner as the route's budget is, where a bare second was held before.
+		self::assertLessThan( RunnerSpeed::limit( 1000 ), max( $batches ), 'a batch is one request of the queue\'s' );
 		unset( $_SERVER['REMOTE_ADDR'] );
 	}
 }

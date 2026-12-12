@@ -1790,6 +1790,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2955 · A test's French is one helper, which unloads the text domain as one WordPress may load again · 2026-12-12](#d-2955--a-tests-french-is-one-helper-which-unloads-the-text-domain-as-one-wordpress-may-load-again--2026-12-12)
 - [D-2956 · Two assertions that could not fail say something: the kit's focus before it draws, and a route's refusal · 2026-12-12](#d-2956--two-assertions-that-could-not-fail-say-something-the-kits-focus-before-it-draws-and-a-routes-refusal--2026-12-12)
 - [D-2957 · The unit tests' double of the print files answers as the folder does, by one case run on both · 2026-12-12](#d-2957--the-unit-tests-double-of-the-print-files-answers-as-the-folder-does-by-one-case-run-on-both--2026-12-12)
+- [D-2958 · The benchmarks' report, percentile and speed timing are each written once, and a reindex batch's second is scaled · 2026-12-12](#d-2958--the-benchmarks-report-percentile-and-speed-timing-are-each-written-once-and-a-reindex-batchs-second-is-scaled--2026-12-12)
+- [D-2959 · The upload benchmark's images weigh what heavy art and a photo do · 2026-12-12](#d-2959--the-upload-benchmarks-images-weigh-what-heavy-art-and-a-photo-do--2026-12-12)
 
 ## The decisions
 
@@ -25013,5 +25015,27 @@ The helper also puts WordPress's text-domain registry back. `load_textdomain()` 
 **Decision.** `Tests\Support\PrintsContract` is one test, used by `InMemoryPrintsTest` (the double) and `GraphicNamesTest` (the folder, on the site's own): a token's two print files among a `.png.php`, a line 0, a `.gif`, the upload itself, another token's and a short name's, and no file for text that is no token. The double's `prints()` reads `GraphicToken::is()` and `PrintFile::of()`, and its `unordered()` counts an unread record with no order. `GraphicPurgeTest`'s print-file case runs on tokens of 32 hex characters.
 
 **Tests.** Red, the double's `prints()` as it was: `InMemoryPrintsTest::test_a_graphics_print_files_are_its_tokens_alone_and_text_that_is_no_token_has_none`, "a line's file in either type, and no other name. Failed asserting that two arrays are identical." With the double strict and the purge test not yet changed: `GraphicPurgeTest::test_a_graphics_print_file_goes_with_it_in_either_type`, "+ 0 => 'a.print.7.png'".
+
+**Status:** Accepted.
+
+### D-2958 · The benchmarks' report, percentile and speed timing are each written once, and a reindex batch's second is scaled · 2026-12-12
+
+**Context.** ALL-L-7: `RunnerSpeed::again()`, `scale()` and `work()` wrote `MachineSpeed::time()`, `scale()` and `arrays()` again, `say()` was in nine benchmark classes and `p95()` in two. ALL-L-4: `StateRouteBenchmarkTest` held a reindex batch to a bare 1,000 ms beside `RunnerSpeed::limit()`, and holds three single requests to the p95 budget.
+
+**Decision.** `MachineSpeed::median()` and `scaled()` are the timing and the scale, which both classes call, and `RunnerSpeed::work()` is `MachineSpeed::arrays()` and its 120 reads. `Tests\Support\BenchmarkReport` is a trait with `say()` and `p95()`, used by the nine classes. The batch is held to `RunnerSpeed::limit( 1000 )`: the same second on the Mac, scaled on a shared runner as every other time is (D-171). The three single requests stay held to the p95 budget: a median of several would hold them to less than they are held to now, which is a floor moved and the owner's call; it is a flake risk and no false pass.
+
+**Tests.** `RunnerSpeedTest` and `MachineSpeedTest` unchanged and green; `composer test:benchmark:integration` on lane 1.
+
+**Status:** Accepted.
+
+### D-2959 · The upload benchmark's images weigh what heavy art and a photo do · 2026-12-12
+
+**Context.** ALL-L-2: `GraphicUploadBenchmarkTest` timed uploads at the pixel cap on sixty flat bands (a PNG of some tens of kilobytes) and on a JPEG of two flat fills: a decoder's and an encoder's least work, so the budgets held for flat art alone.
+
+**Decision.** The PNG keeps its bands and takes a strip of noise across its top, a fourteenth of its height: megabytes on disk, asserted over 1 MB, and under the 10 MB size cap, which a PNG of 30 megapixels that is a photo throughout is several times past and is refused by before it is decoded. The JPEG is clouds of colour with grain, made an eighth of the size and enlarged, asserted over 2 MB. Grain in every pixel was tried first: saved again at the plugin's quality 92 it is over the size cap (5.1 MB sent, 19.3 MB at quality 95 in a probe), and the upload refuses it as `cbuild_graphic_saved` (D-2298), which is the plugin doing as decided and is not what the benchmark times. No budget is changed: on lane 1 the PNG's median is 2,819 ms under Imagick (budget 6,000; 2,870 on flat bands) and 753 ms under GD (budget 1,200; 590 on flat bands), and the photo's 6,312 ms (budget 10,000).
+
+**Consequences.** A 30-megapixel phone photo with fine grain is refused for its saved size at the default 10 MB cap. That is D-2298's trade and the owner's setting, named here because the old fixture could not show it.
+
+**Tests.** `composer test:benchmark:integration` on lane 1, the group `own-process`: 3 tests green.
 
 **Status:** Accepted.

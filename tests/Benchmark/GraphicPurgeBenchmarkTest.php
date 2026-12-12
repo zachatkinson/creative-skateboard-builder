@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Service\GraphicPurge;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\RunnerSpeed;
+use CreativeBranding\SkateboardBuilder\Tests\Support\BenchmarkReport;
 use DateTimeImmutable;
 use DateTimeZone;
 
@@ -28,6 +29,8 @@ use DateTimeZone;
  * One run deletes them all, the job's ten pages of 200, inside the budget, and queues nothing after.
  */
 final class GraphicPurgeBenchmarkTest extends IntegrationTestCase {
+
+	use BenchmarkReport;
 
 	/**
 	 * The budget for the run, in milliseconds: Action Scheduler gives a batch 30 s, and the run is held to half of it.
@@ -76,14 +79,5 @@ final class GraphicPurgeBenchmarkTest extends IntegrationTestCase {
 		self::assertFalse( as_has_scheduled_action( GraphicJobs::PURGE, null, Options::QUEUE_GROUP ), 'nothing is left for a run after' );
 		self::assertLessThanOrEqual( self::QUERIES, $asked, 'the run\'s queries' );
 		self::assertLessThanOrEqual( $limit, $took, sprintf( 'the run took %.0f ms, over the %.0f ms budget', $took, $limit ) );
-	}
-
-	/**
-	 * Print a line of the run, for docs/BENCHMARK.md.
-	 *
-	 * @param string $line The line.
-	 */
-	private static function say( string $line ): void {
-		fwrite( STDERR, "\n[benchmark] " . $line ); // phpcs:ignore
 	}
 }
