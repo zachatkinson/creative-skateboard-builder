@@ -22,7 +22,7 @@ final class ProofWordsTest extends TestCase {
 
 	public function test_the_returns_notice_and_the_cart_lines_words(): void {
 		self::assertSame( 'A one-off deck can\'t be returned unless it arrives faulty.', ProofWords::returns() );
-		self::assertSame( 'Printed once the shop approves it. A one-off deck can\'t be returned unless it arrives faulty.', ProofWords::line() );
+		self::assertSame( 'Printed once the shop approves it. A one-off deck can\'t be returned unless it arrives faulty.', ProofWords::line( 0 ) );
 		self::assertSame( 'Your own graphic', ProofWords::own(), 'the line\'s label, and its picture\'s alt text (D-2815)' );
 	}
 
@@ -32,7 +32,7 @@ final class ProofWordsTest extends TestCase {
 		$said = 'Printed once the shop approves it. A one-off deck can\'t be returned unless it arrives faulty. Your own graphic adds 21 days, for the shop to check it and print the deck.';
 		self::assertSame( $said, ProofWords::line( 21 ) );
 		self::assertSame( ProofWords::ordered( ReviewState::Pending, false, 21 ), ProofWords::line( 21 ), 'one sentence for both' );
-		self::assertSame( ProofWords::line(), ProofWords::line( 0 ), 'no days, and no space after' );
+		self::assertSame( ProofWords::line( 0 ), ProofWords::line( -1 ), 'no days said for fewer than one' );
 		self::assertSame( 'The shop approved it, and it goes to print. A one-off deck can\'t be returned unless it arrives faulty.', ProofWords::ordered( ReviewState::Approved, true, 0 ) );
 	}
 

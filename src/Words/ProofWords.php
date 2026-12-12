@@ -52,7 +52,7 @@ final class ProofWords {
 	 *
 	 * @param int $days The days a one-off deck adds; none said where it adds none.
 	 */
-	public static function line( int $days = 0 ): string {
+	public static function line( int $days ): string {
 		return self::adding(
 			sprintf(
 				/* translators: %s: the returns notice, "A one-off deck can't be returned unless it arrives faulty." */
