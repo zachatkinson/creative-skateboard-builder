@@ -55,6 +55,7 @@ final class GraphicWiring {
 			Port\PlacedArts::class      => Adapter\WooPlacedArts::class,
 			Port\PrintTerms::class      => Adapter\OptionPrintTerms::class,
 			Port\GraphicHolds::class    => Adapter\PostGraphicHolds::class,
+			Port\GraphicMetaSwap::class => Repository\GraphicMetaRepository::class,
 			Port\GraphicReviews::class  => Adapter\WooGraphicReviews::class,
 			Port\PrintImages::class     => Adapter\WpPrintImages::class,
 			Port\GraphicsUsed::class    => Adapter\WooGraphicsUsed::class,

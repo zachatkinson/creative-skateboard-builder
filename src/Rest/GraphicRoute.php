@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Time\Moment;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\SentFiles;
+use CreativeBranding\SkateboardBuilder\Service\GraphicReadRate;
 use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
 use CreativeBranding\SkateboardBuilder\Service\OrderGraphics;
 use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
@@ -106,6 +107,28 @@ final class GraphicRoute implements Hookable {
 	public function withOrders( Closure $orders ): self {
 		$copy         = clone $this;
 		$copy->orders = $orders;
+		return $copy;
+	}
+
+	/**
+	 * From 1.10.0, the reads' own count by address, built when a graphic is read; none in a copy an earlier
+	 * release's container built.
+	 *
+	 * @var (Closure(): GraphicReadRate)|null
+	 */
+	private ?Closure $reads = null;
+
+	/**
+	 * The same, counting each read against its address's minute (the whole pass's ALL-O-15, D-2839). Only this
+	 * release's container calls it (D-208).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param Closure(): GraphicReadRate $reads The reads' count, built when a graphic is read.
+	 */
+	public function withReads( Closure $reads ): self {
+		$copy        = clone $this;
+		$copy->reads = $reads;
 		return $copy;
 	}
 
@@ -210,6 +233,11 @@ final class GraphicRoute implements Hookable {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function read( WP_REST_Request $request ) {
+		// Counted before anything is looked up, so a loop over guessed tokens is answered 429 (ALL-O-15, D-2839).
+		$refused = null === $this->reads ? null : LimitAnswer::after( ( $this->reads )()->wait( $this->who( $request ) ) );
+		if ( null !== $refused ) {
+			return $refused;
+		}
 		$view  = self::VIEW === $request->get_param( 'size' );
 		$found = ( $this->own )()->served( Cast::str( $request['token'] ), $view );
 		if ( null === $found && null !== $this->orders ) {
@@ -242,11 +270,22 @@ final class GraphicRoute implements Hookable {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function delete( WP_REST_Request $request ) {
-		$refused = GraphicAnswers::nonce( $request );
+		// Counted as an upload is, against the shop's rate limit, once the nonce holds (ALL-O-15, D-2839).
+		$refused = GraphicAnswers::nonce( $request ) ?? LimitAnswer::past( ( $this->limit )(), $request );
 		if ( null !== $refused ) {
 			return $refused;
 		}
 		return ( $this->own )()->delete( Cast::str( $request['token'] ) ) ? new WP_REST_Response( null, 204 ) : GraphicAnswers::missing();
+	}
+
+	/**
+	 * What the request's sender is counted as, by the header the shop's rate limit reads.
+	 *
+	 * @param WP_REST_Request<array<string, mixed>> $request The request.
+	 */
+	private function who( WP_REST_Request $request ): string {
+		$header = ( $this->limit )()->header();
+		return Sender::who( $header, Cast::str( $request->get_header( $header ) ) );
 	}
 
 	/**

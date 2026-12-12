@@ -100,7 +100,7 @@ final class Additions {
 			// 1.10.0: the disk's free space, checked before a graphic is written (D-2493, D-2547).
 			self::adds( Service\GraphicUploads::class, static fn( Service\GraphicUploads $uploads, Container $c ): object => $uploads->withSpace( $c->get( Port\DiskSpace::class ) )->withSaved( $c->get( Port\SavedBuildStore::class ) )->withCarted( $c->get( Port\GraphicsCarted::class ) ) ),
 			// 1.10.0: staff who may see an order see the graphics its lines hold (the release audit's SEC-4, D-2832).
-			self::adds( Rest\GraphicRoute::class, static fn( Rest\GraphicRoute $route, Container $c ): object => $route->withOrders( $c->lazy( Service\OrderGraphics::class ) ) ),
+			self::adds( Rest\GraphicRoute::class, static fn( Rest\GraphicRoute $route, Container $c ): object => $route->withOrders( $c->lazy( Service\OrderGraphics::class ) )->withReads( $c->lazy( Service\GraphicReadRate::class ) ) ),
 			// 1.10.0: the export finds a guest's ordered graphics by the billing email (the release audit's SEC-6, D-2834).
 			self::adds( Privacy\GraphicPrivacyHooks::class, static fn( Privacy\GraphicPrivacyHooks $hooks, Container $c ): object => $hooks->withBilled( $c->lazy( Service\BilledGraphics::class ) ) ),
 			self::adds( Hooks\GraphicHooks::class, static fn( Hooks\GraphicHooks $hooks, Container $c ): object => $hooks->withSignIn( $c->lazy( Service\SignInGraphics::class ) ) ),

@@ -355,7 +355,9 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 	 */
 	public function adopt(): bool {
 		$mark = $this->path( GraphicNameKey::MARK );
-		$key  = GraphicNameKey::current();
+		// The key is made where the site has none, the case Site Health offers this for: with `current()` a lost key
+		// left "Use this site's key" doing nothing (the release audit's UPD-4, D-2838).
+		$key = GraphicNameKey::made();
 		return null !== $mark && null !== $key && LocalDisk::open()->put_contents( $mark, GraphicStem::mark( $key ), 0644 );
 	}
 

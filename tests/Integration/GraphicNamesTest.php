@@ -529,6 +529,27 @@ final class GraphicNamesTest extends IntegrationTestCase {
 		}
 	}
 
+	// The release audit's UPD-4 (D-2838): with the key's option gone, the case Site Health offers "Use this site's key"
+	// for, adopt() found no key and did nothing, and staff were sent back without a word. It makes one and marks it.
+	public function test_use_this_sites_key_makes_one_where_the_site_lost_its_own(): void {
+		$was  = (string) get_option( GraphicNameKey::OPTION );
+		$mark = self::folder() . '/' . GraphicNameKey::MARK;
+		$this->kept( 0 );
+		delete_option( GraphicNameKey::OPTION );
+		try {
+			wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+			self::assertStringEndsWith( 'site-health.php', $this->adopted( wp_create_nonce( NameKeyAction::ADOPT ) ) );
+			$made = (string) get_option( GraphicNameKey::OPTION );
+			self::assertMatchesRegularExpression( '/\\A' . GraphicNameKey::PATTERN . '\\z/', $made, 'a key was made' );
+			self::assertNotSame( $was, $made );
+			self::assertSame( GraphicStem::mark( $made ), (string) file_get_contents( $mark ), 'and the folder is marked with it' );
+		} finally {
+			wp_set_current_user( 0 );
+			update_option( GraphicNameKey::OPTION, $was, true );
+			file_put_contents( $mark, GraphicStem::mark( $was ) );
+		}
+	}
+
 	/**
 	 * Post "Use this site's key" from Site Health: where it went after, or `refused`.
 	 *

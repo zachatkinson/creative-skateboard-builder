@@ -66,6 +66,7 @@ final class GraphicCheckoutTest extends CartTestCase {
 		delete_option( 'woocommerce_cheque_settings' );
 		WC()->payment_gateways()->init();
 		$_POST = array();
+		unset( $_SERVER['HTTP_SEC_FETCH_SITE'] );
 		parent::tear_down();
 	}
 
@@ -151,13 +152,20 @@ final class GraphicCheckoutTest extends CartTestCase {
 		self::assertSame( array(), self::builds() );
 		self::assertStringContainsString( 'tick both boxes', html_entity_decode( implode( ' ', array_column( wc_get_notices( 'error' ), 'notice' ) ), ENT_QUOTES ) );
 		wc_clear_notices();
-		$this->form(
-			array(
-				'picks'  => array_map( 'strval', $this->picks() ),
-				'proof'  => '1',
-				'rights' => '1',
-			)
+		$ticked = array(
+			'picks'  => array_map( 'strval', $this->picks() ),
+			'proof'  => '1',
+			'rights' => '1',
 		);
+		// The release audit's SEC-9 (D-2838): the classic form has no nonce, so its ticks count only from the shop's own
+		// pages. A form another site posts with the shopper's session is read as not ticked.
+		$_SERVER['HTTP_SEC_FETCH_SITE'] = 'cross-site';
+		$this->form( $ticked );
+		self::assertSame( array(), self::builds(), 'another site\'s form confirms nothing' );
+		self::assertStringContainsString( 'tick both boxes', html_entity_decode( implode( ' ', array_column( wc_get_notices( 'error' ), 'notice' ) ), ENT_QUOTES ) );
+		wc_clear_notices();
+		$_SERVER['HTTP_SEC_FETCH_SITE'] = 'same-origin';
+		$this->form( $ticked );
 		self::assertCount( 1, self::builds() );
 		self::assertSame( self::TOKEN, $this->deckLine()[ GraphicLineKeys::CART ]['token'] );
 	}

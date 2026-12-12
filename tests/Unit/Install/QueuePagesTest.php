@@ -57,4 +57,49 @@ final class QueuePagesTest extends TestCase {
 		self::assertSame( array( array(), 1 ), self::drained( array( null, array( 9 ) ) ) );
 		self::assertSame( array( array( '', 'a', '7' ), 1 ), self::drained( array( array( array( 1 ), 'a', 7 ) ) ) );
 	}
+
+	// The whole pass's ALL-G-1 (D-2838): Action Scheduler's store throws InvalidArgumentException where an action's row
+	// is already gone (ActionScheduler_DBStore::delete_action()), which ended the uninstall before the uploads went.
+	public function test_an_action_already_gone_is_passed_over_and_the_rest_are_deleted(): void {
+		$deleted = array();
+		$pages   = array( array( 1, 2, 3 ) );
+		QueuePages::drain(
+			static function () use ( &$pages ): mixed {
+				return array_shift( $pages );
+			},
+			static function ( string $id ) use ( &$deleted ): void {
+				if ( '1' === $id ) {
+					throw new \InvalidArgumentException( 'Unidentified action 1: we were unable to delete this action.' );
+				}
+				$deleted[] = $id;
+			}
+		);
+		self::assertSame( array( '2', '3' ), $deleted );
+	}
+
+	public function test_a_full_page_of_actions_gone_is_read_on_and_one_read_twice_ends_the_walk(): void {
+		$read  = 0;
+		$gone  = static function ( string $id ): void {
+			throw new \InvalidArgumentException( $id );
+		};
+		$pages = array( range( 1, 500 ), range( 501, 1000 ), range( 501, 1000 ), range( 501, 1000 ) );
+		QueuePages::drain(
+			static function () use ( &$pages, &$read ): mixed {
+				++$read;
+				return array_shift( $pages );
+			},
+			$gone
+		);
+		self::assertSame( 3, $read, 'the second page, new, is followed; the same page again is not' );
+	}
+
+	public function test_any_other_failure_is_thrown(): void {
+		$this->expectException( \RuntimeException::class );
+		QueuePages::drain(
+			static fn(): array => array( 1 ),
+			static function ( string $id ): void {
+				throw new \RuntimeException( $id );
+			}
+		);
+	}
 }

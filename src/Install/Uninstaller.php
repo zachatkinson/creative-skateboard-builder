@@ -96,8 +96,10 @@ final class Uninstaller {
 
 		ErasedTimes::delete();
 		self::deletePreferences();
-		self::deleteJobs();
+		// The folder before the queue: it holds shoppers' images and print files, and nothing would be left to delete
+		// them if clearing the queue stopped the uninstall (the whole pass's ALL-G-1, D-2838).
 		self::deleteUploads();
+		self::deleteJobs();
 
 		// Not every object cache can flush one group; where it cannot, the plugin's entries expire on their own.
 		if ( wp_cache_supports( 'flush_group' ) ) {
@@ -175,17 +177,20 @@ final class Uninstaller {
 	/**
 	 * Take the plugin's post meta off every post: its own keys, and then any other key under its prefix, since a
 	 * release rolled back to, then uninstalled, names only its own keys, and a later release's would stay (UPD-7,
-	 * D-2036).
+	 * D-2036). A key kept on an order is left, with the order.
 	 */
 	private static function deleteMeta(): void {
 		global $wpdb;
-		foreach ( Options::metaKeys() as $key ) {
-			delete_post_meta_by_key( $key );
-		}
+		$like = $wpdb->esc_like( '_cbuild_' ) . '%';
+		// An order's own meta stays with the order, the shop's record, as docs/PRIVACY.md says: where orders are posts
+		// (HPOS off, or its sync on), the prefix would take `_cbuild_graphic_waiting_sent` off them (the release audit's
+		// UPD-7, D-2838). The keys found on an order, a refund or a checkout's draft are left on every post.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$keys = $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT meta_key FROM %i WHERE meta_key LIKE %s', $wpdb->postmeta, $wpdb->esc_like( '_cbuild_' ) . '%' ) );
-		foreach ( $keys as $key ) {
-			delete_post_meta_by_key( (string) $key );
+		$kept = $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT m.meta_key FROM %i m INNER JOIN %i p ON p.ID = m.post_id WHERE m.meta_key LIKE %s AND p.post_type IN ( %s, %s, %s )', $wpdb->postmeta, $wpdb->posts, $like, 'shop_order', 'shop_order_refund', 'shop_order_placehold' ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$keys = $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT meta_key FROM %i WHERE meta_key LIKE %s', $wpdb->postmeta, $like ) );
+		foreach ( array_diff( array_unique( array_merge( Options::metaKeys(), array_map( 'strval', $keys ) ) ), array_map( 'strval', $kept ) ) as $key ) {
+			delete_post_meta_by_key( $key );
 		}
 	}
 

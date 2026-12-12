@@ -1740,6 +1740,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2835 · An approved line is never left without its print file unsaid, and the print jobs have a group of their own · 2026-12-11](#d-2835--an-approved-line-is-never-left-without-its-print-file-unsaid-and-the-print-jobs-have-a-group-of-their-own--2026-12-11)
 - [D-2836 · The leftover sweep reads the whole folder, a failed sweep doesn't stop the retention, and no folder is read by a pattern · 2026-12-11](#d-2836--the-leftover-sweep-reads-the-whole-folder-a-failed-sweep-doesnt-stop-the-retention-and-no-folder-is-read-by-a-pattern--2026-12-11)
 - [D-2837 · One list of the statuses an order ends in, the bin not among them, one reading of a graphic's keeping, and the approval says its own decisions · 2026-12-11](#d-2837--one-list-of-the-statuses-an-order-ends-in-the-bin-not-among-them-one-reading-of-a-graphics-keeping-and-the-approval-says-its-own-decisions--2026-12-11)
+- [D-2838 · Uninstall deletes the uploads before the queue and passes over an action gone, a hold is written only over the list it read, and three minors · 2026-12-11](#d-2838--uninstall-deletes-the-uploads-before-the-queue-and-passes-over-an-action-gone-a-hold-is-written-only-over-the-list-it-read-and-three-minors--2026-12-11)
+- [D-2839 · A graphic's image is read at most five times the rate limit a minute from one address, and its deletion counts against the limit · 2026-12-11](#d-2839--a-graphics-image-is-read-at-most-five-times-the-rate-limit-a-minute-from-one-address-and-its-deletion-counts-against-the-limit--2026-12-11)
 
 ## The decisions
 
@@ -24272,5 +24274,49 @@ On origin/m20-graphic-orders at 1e1eaccf the gate finds 194 faults, all from bef
 - `SavedGraphicLineTest::test_an_order_that_ended_unseen_gives_the_day_the_purge_deletes_it_on` (unit). Red on `GraphicUntil` as it was: expected 'Your graphic is kept until 15 December 2026 unless you order this build.', got 'With your own graphic'.
 - `GraphicApprovalTest::test_each_decision_taken_is_said_once_and_one_not_taken_never`, `…::test_a_refusal_is_said_with_its_reason_and_whether_the_line_was_refunded` (unit). Red on the code as it was: the approval took no `ReviewTold`.
 - Written with the fix, its runs waiting for a lane (integration): `PrintFileTest::test_a_decision_taken_through_the_service_notes_the_order_and_announces_it`; `GraphicReviewTest` and `GraphicEmailsTest` hold the box's notes and emails as they were.
+
+**Status:** Accepted.
+
+### D-2838 · Uninstall deletes the uploads before the queue and passes over an action gone, a hold is written only over the list it read, and three minors · 2026-12-11
+
+**Context.** The whole pass's ALL-G-1 and ALL-E13, and the release audit's UPD-7, UPD-4 and SEC-9; beside UPD-1 (D-2830) and UPD-7 (D-2036) for uninstall.
+
+- ALL-G-1: `ActionScheduler_DBStore::delete_action()` throws `InvalidArgumentException` where the row is already gone (WooCommerce 11.3.1, `packages/action-scheduler/classes/data-stores/ActionScheduler_DBStore.php`, `delete_action()`). `Install\QueuePages::drain()` caught nothing, and `Uninstaller::site()` cleared the queue before it deleted the uploads: an action a queue runner's cleaner removed meanwhile ended the uninstall with `uploads/creative-skateboard-builder/graphics/` still there, and on a network the later sites unvisited.
+- ALL-E13: `Adapter\PostGraphicHolds` read a graphic's list of orders, changed it and wrote it with nothing between, and dropped `wp_update_post()`'s answer. A hold for one order landing between another's read and write was lost, and a write that failed was silent; either way the graphic went on the unordered clock while an order held it.
+- UPD-7: with orders kept as posts, uninstall's sweep of `_cbuild_` post meta took `_cbuild_graphic_waiting_sent` off the orders, which docs/PRIVACY.md says stays with them.
+- UPD-4: `GraphicFolder::adopt()` read the key with `current()`, so where the site had lost its key, the case Site Health's "Use this site's key" is for, it did nothing, and `NameKeyAction` sent staff back without a word.
+- SEC-9: the classic add-to-cart form has no nonce, and a visitor's session cookie goes with a form another site posts (D-2270), so that site could tick the proof's two confirmations for the shopper.
+
+**Decision.**
+
+- ALL-G-1: `QueuePages::drain()` catches `InvalidArgumentException` from each delete, which is how the store says the row was gone, and goes on; any other failure is still thrown. A full page made only of IDs already found gone ends the walk, so a store that kept answering the same rows could not hold it for good. `Uninstaller::site()` deletes the uploads before the jobs, and `deleteJobsBySql()` still finishes what the store left.
+- ALL-E13: a compare-and-swap, with no lock to leave behind. `Port\GraphicMetaSwap` (`Repository\GraphicMetaRepository`) writes `_cbuild_graphic` in one UPDATE whose WHERE holds the value exactly as read, as the review's hold is taken over (D-2830), and drops the post's cached meta, so a write lands only on the row as it was read. In a repository, since PHPStan's rule refuses `update_post_meta()`, whose previous-value argument does the same (`wp-includes/meta.php:279-281`, `:324` in WordPress 7.1.5); the post is the plugin's own type, not a product or an order. The file is listed in `tools/core-tables-allowed.txt` with this decision, as gate 22 asks of a repository that writes one of core's tables, and docs/AUDIT.md's list of SQL on WordPress's tables names it, a third exception there, flagged to Zach: the other way is a lock by token in the options table, as the review's (D-2830), which adds an option to keep and a wait at checkout where this adds neither. One another request got ahead of is read again, past the object cache, and tried again, three times at most. A change that leaves the meta as it is writes nothing, since an UPDATE of the same value changes no row and would read as a failure. The post's parent is written after, only where it changes, and `wp_update_post()`'s answer is checked. A change that can't be written is logged at error with the graphic's post and the order, and thrown as a `PluginException`: an order whose graphic is not held would lose it to the retention, so the request stops where it was silent. `PostGraphicHolds` is new in 1.10.0, so its constructor takes the port and the logger.
+- UPD-7: before it deletes by key, `deleteMeta()` reads which `_cbuild_` keys are on a post of type `shop_order`, `shop_order_refund` or `shop_order_placehold`, and leaves those keys on every post. By the posts' types and not a list of keys, so a later release's order meta, left by a rollback, stays too.
+- UPD-4: `adopt()` asks `GraphicNameKey::made()`, which keeps a key that is there and makes one where there is none. Where the key or its mark can't be written, `NameKeyAction` says so with `wp_die()`, a 500 with a link back, in words that name the uploads folder.
+- SEC-9: `GraphicCartHooks::validate()` reads the form's two confirmations only where `Front\SameOrigin::is()` holds, as the upload form does (D-2270); from anywhere else the build is judged as not ticked and refused in the notice. The Store API's add-item carries its own nonce and is read as before.
+- SEC-10 is not in this decision: see the lane's handback.
+
+**Tests.**
+
+- `QueuePagesTest::test_an_action_already_gone_is_passed_over_and_the_rest_are_deleted` (unit). Red on the code as it was: "InvalidArgumentException: Unidentified action 1: we were unable to delete this action." `…::test_a_full_page_of_actions_gone_is_read_on_and_one_read_twice_ends_the_walk`, `…::test_any_other_failure_is_thrown`.
+- Written with the fixes, their red, green and break runs waiting for a lane (integration): `UninstallTest::test_an_action_gone_while_uninstall_clears_the_queue_is_passed_over_and_the_uploads_still_go`, `UninstallTest::test_uninstall_leaves_an_orders_own_meta_where_orders_are_posts`, `GraphicReleaseTest::test_a_hold_that_lands_between_anothers_read_and_write_is_kept`, `GraphicReleaseTest::test_a_hold_that_cannot_be_written_is_logged_and_thrown`, `GraphicCheckoutTest::test_the_form_without_the_script_is_refused_in_a_notice_and_added_once_ticked` with its cross-site case. For UPD-4, `GraphicNamesTest::test_use_this_sites_key_makes_one_where_the_site_lost_its_own`.
+
+**Status:** Accepted.
+
+### D-2839 · A graphic's image is read at most five times the rate limit a minute from one address, and its deletion counts against the limit · 2026-12-11
+
+**Context.** The whole pass's ALL-O-15. docs/ASSURANCE.md says each public route has a rate limit per address, and argues from it that guessing is limited. Of `cbuild/v1/graphics`' routes only the upload called `LimitAnswer::past()`: `GET` and `DELETE cbuild/v1/graphics/<token>` took none, so a loop over guessed tokens was an uncounted post lookup each time. The code is the safer fix than rewording the claim.
+
+**Decision.**
+
+- `Service\GraphicReadRate` counts each `GET` by address a minute in the rate limit's tally, under its own prefix, `graphic-read|`, before anything is looked up; past the most the answer is 429 `cbuild_rate_limited` with `Retry-After`, as the other routes'. `GraphicRoute::withReads()`, called from `Wiring\Additions` alone (D-208), gives it to the route.
+- **The number, an owner's call, decided here and flagged to Zach: five times `rate_limit` and never fewer than 600 a minute**, `PlacementRate`'s own two constants. A read can't share the builder's count of 120: one page asks for many images at once. My builds shows up to 100 saved builds, each with a thumbnail; the builder shows the layer, the 3D underside and the editor's copy; an order's box two a deck line. At 600 a shopper opens My builds six times in a minute before waiting, and staff working through orders stay far under it, while a loop over tokens gets 600 tries a minute at a space of 2^128, and every miss is the same 404. Responses are `no-store`, so a browser asks again on each view, which is why the number is not lower. It follows the shop's own setting upward and has no setting of its own.
+- `DELETE` is counted against `rate_limit` itself, once its nonce holds, as an upload is: a shopper deletes a graphic rarely, and nothing draws a page of them.
+- docs/HOOKS.md, docs/SETTINGS.md and docs/PRIVACY.md say so; docs/ASSURANCE.md's sentence now holds as written.
+
+**Tests.**
+
+- `GraphicReadRateTest::test_the_read_past_the_most_waits_out_the_minute_and_the_next_minute_counts_again`, `…::test_reads_are_counted_apart_from_placements_under_a_salted_hash_kept_two_minutes` (unit). Red on the code as it was: 'Class "…\Service\GraphicReadRate" not found'.
+- Written with the fix, its runs waiting for a lane (integration): `GraphicRouteTest::test_reads_past_their_own_count_and_deletes_past_the_builders_are_answered_429`.
 
 **Status:** Accepted.

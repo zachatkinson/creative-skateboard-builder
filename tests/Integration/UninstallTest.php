@@ -381,6 +381,43 @@ final class UninstallTest extends IntegrationTestCase {
 		self::assertSame( 'kept', get_option( 'cbuild_refusingx_other' ), 'only the prefix' );
 	}
 
+	// The release audit's UPD-7 (D-2838): where orders are posts, the prefix took the order's own meta with it, which
+	// docs/PRIVACY.md says stays with the order. A key found on an order is left; the plugin's on its own posts goes.
+	public function test_uninstall_leaves_an_orders_own_meta_where_orders_are_posts(): void {
+		$order = self::factory()->post->create( array( 'post_type' => 'shop_order', 'post_status' => 'wc-processing' ) );
+		$part  = self::factory()->post->create( array( 'post_type' => 'product' ) );
+		add_post_meta( $order, '_cbuild_graphic_waiting_sent', '1' );
+		add_post_meta( $part, '_cbuild_later_release', 'x' );
+		$this->withRealTables( static fn() => Uninstaller::site() );
+		self::assertSame( '1', get_post_meta( $order, '_cbuild_graphic_waiting_sent', true ), 'the order keeps its record' );
+		self::assertSame( '', get_post_meta( $part, '_cbuild_later_release', true ), 'a key on no order still goes by the prefix' );
+	}
+
+	// The whole pass's ALL-G-1 (D-2838): Action Scheduler's store throws where an action's row is gone by the time it
+	// is deleted, as when a runner's cleaner took it; uninstall stopped there, before the uploads folder, which held
+	// shoppers' images with no plugin left to remove them. The folder goes first, and a row gone is passed over.
+	public function test_an_action_gone_while_uninstall_clears_the_queue_is_passed_over_and_the_uploads_still_go(): void {
+		global $wpdb;
+		$first  = as_schedule_single_action( time() + HOUR_IN_SECONDS, 'cbuild_index_part', array( 'product' => 1 ), Options::QUEUE_GROUP );
+		$second = as_schedule_single_action( time() + HOUR_IN_SECONDS, 'cbuild_index_part', array( 'product' => 2 ), Options::QUEUE_GROUP );
+		$folder = wp_get_upload_dir()['basedir'] . '/' . Options::UPLOADS_FOLDER . '/graphics';
+		wp_mkdir_p( $folder );
+		file_put_contents( $folder . '/left.png', 'a shopper\'s image' );
+		// The cleaner: once the store has deleted one, the other's row is gone before the store reaches it.
+		$cleaner = static function () use ( $wpdb, $first, $second ): void {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE action_id IN ( %d, %d )', $wpdb->prefix . 'actionscheduler_actions', $first, $second ) );
+		};
+		add_action( 'action_scheduler_deleted_action', $cleaner );
+		try {
+			$this->withRealTables( static fn() => Uninstaller::site() );
+		} finally {
+			remove_action( 'action_scheduler_deleted_action', $cleaner );
+		}
+		self::assertDirectoryDoesNotExist( wp_get_upload_dir()['basedir'] . '/' . Options::UPLOADS_FOLDER );
+		self::assertFalse( as_has_scheduled_action( 'cbuild_index_part', null, Options::QUEUE_GROUP ) );
+	}
+
 	public function test_uninstall_is_idempotent(): void {
 		$this->withRealTables( static fn() => Uninstaller::run() );
 		$this->withRealTables( static fn() => Uninstaller::run() );
