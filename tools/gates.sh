@@ -20,7 +20,8 @@
 #  14. Markup built in the builder's front scripts: every piece is a server template (CLAUDE.md: Markup).
 #  15. A string literal with words in it in the builder's front scripts: every word the shopper reads is the server's.
 #  16. The builder block's version in block.json not the plugin's (the auditor's M10 review).
-#  17. A PHP file under src/ outside the domain without WordPress's direct-access guard.
+#  17. A PHP file under src/ outside the domain without WordPress's direct-access guard, or with it past line 50,
+#      where Plugin Check stops reading (D-2942).
 #  18. An mbstring case change with no function_exists() fallback on its line (#72).
 #  19. .gitattributes' export-ignore lines and .distignore listing different paths, or a tracked dotfile on neither.
 #  20. A merge's conflict marker left in a file.
@@ -44,7 +45,8 @@
 #  36. An em dash, or an exclamation mark ending a word, in a tracked Markdown file (D-1572).
 #  37. The shop's name in what the plugin ships (D-1572).
 #  38. An address in the tests or tools outside example.com, .org or .net (D-1572).
-#  39. A type or a typed constant PHP 7.4 cannot parse in a file the main file or uninstall.php loads (D-2002).
+#  39. A type, a typed constant or a catch with no variable, which PHP 7.4 cannot parse, in a file the main file or
+#      uninstall.php loads (D-2002, D-2942).
 #  40. SECURITY.md without a walk line of the plugin's version under each of A01 to A10 (the 1.8.0 audit's SEC-1, D-2014).
 #  41. The shopper's scripts or styles reaching outside the builder's root, but in a file tools/outside-root-allowed.txt
 #      lists with its decision (the 1.8.0 audit's JS-3, D-2017).
