@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Adapter\KitProduct;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSwitch;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Service\UnsavedTypes;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
@@ -21,6 +22,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings;
 use CreativeBranding\SkateboardBuilder\Port\DocumentSchemas;
+use CreativeBranding\SkateboardBuilder\Port\ShopDefaults;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor;
@@ -218,6 +220,94 @@ final class BuildTabTest extends IntegrationTestCase {
 	 */
 	private static function notices(): array {
 		return array_values( \WC_Admin_Meta_Boxes::$meta_box_errors );
+	}
+
+	/**
+	 * The kit's settings document as the database holds it, the shop's values not put in: what 1.9.0 reads after a
+	 * rollback.
+	 *
+	 * @param int $id The kit's ID.
+	 * @return array<string, mixed>
+	 */
+	private static function written( int $id ): array {
+		clean_post_cache( $id );
+		$document = json_decode( (string) get_post_meta( $id, Options::META_KIT_SETTINGS, true ), true );
+		self::assertIsArray( $document );
+		return $document;
+	}
+
+	// The release audit's ALL-A-1 and ALL-T-12 (D-2902): the tab's save put the settings on the product past the
+	// shop's values, so a switch saved as Shop default kept the kit's own value in the database, where 1.9.0 reads it
+	// after a rollback (D-2541), and the tab's own cards read that stale value while the list said Shop default. No
+	// test posted `shop`, and none posted Your own graphic at all.
+	public function test_a_switch_saved_as_shop_default_is_written_and_drawn_with_the_shops_value(): void {
+		$this->as( 'shop_manager' );
+		$defaults = $this->service( ShopDefaults::class );
+		$kit      = KitFactory::kit(
+			'Kit with its own',
+			array(
+				Options::META_KIT_SETTINGS => array(
+					'schema_version' => 1,
+					'board_view'     => 'both',
+					'view_3d'        => true,
+					'tricks'         => false,
+				),
+			)
+		);
+		$graphic  = fn (): bool => GraphicSwitch::on( ( new KitProduct( $kit->get_id() ) )->document( Options::META_KIT_SETTINGS ) ?? array() );
+		$hidden   = '#<p class="form-field" hidden>(?:(?!</p>).)*id="cbuild-kit-settings-trick_ollie"#s';
+		self::assertMatchesRegularExpression( $hidden, $this->panel( $kit ), 'the kit\'s own Trick buttons are off, so each trick is drawn hidden' );
+
+		// Your own graphic, as the kit's own: on, then off.
+		$sent                            = self::form();
+		$sent['settings']['own_graphic'] = '1';
+		$this->send( $kit, $sent );
+		self::assertSame( array(), self::notices() );
+		self::assertSame( array( true, true ), array( self::written( $kit->get_id() )['own_graphic'] ?? null, $graphic() ), 'on, stored and read' );
+		self::assertSame( '1', self::chosen( $this->panel( $kit ), 'own_graphic' ) );
+		$sent['settings']['own_graphic'] = '0';
+		$this->send( $kit, $sent );
+		self::assertSame( array( false, false ), array( self::written( $kit->get_id() )['own_graphic'] ?? null, $graphic() ), 'off, stored and read' );
+		self::assertSame( '0', self::chosen( $this->panel( $kit ), 'own_graphic' ) );
+
+		// Both as Shop default, the shop's defaults the plugin's: each on.
+		$sent['settings']['own_graphic'] = 'shop';
+		$sent['settings']['tricks']      = 'shop';
+		$this->send( $kit, $sent );
+		self::assertSame( array(), self::notices() );
+		$written = self::written( $kit->get_id() );
+		self::assertSame( array( 'tricks', 'own_graphic' ), $written['shop_switches'] ?? null, 'both follow the shop' );
+		self::assertSame( array( true, true ), array( $written['own_graphic'] ?? null, $written['tricks'] ?? null ), 'written with the shop\'s values, which 1.9.0 reads after a rollback (D-2541)' );
+		self::assertTrue( KitSettings::fromDocument( $written )->tricks, 'as 1.9.0 reads it' );
+		self::assertTrue( $graphic(), 'and this release reads the shop\'s' );
+		$panel = $this->panel( $kit );
+		self::assertSame( array( 'shop', 'shop' ), array( self::chosen( $panel, 'own_graphic' ), self::chosen( $panel, 'tricks' ) ) );
+		self::assertDoesNotMatchRegularExpression( $hidden, $panel, 'the shop\'s Trick buttons are on, so each trick is drawn' );
+
+		// The shop turns both off: each kit that follows is written with the new values, and reads them.
+		$defaults->save( $defaults->switches()->with( 'own_graphic', false )->with( 'tricks', false ) );
+		$written = self::written( $kit->get_id() );
+		self::assertSame( array( false, false ), array( $written['own_graphic'] ?? null, $written['tricks'] ?? null ), 'written again by the shop\'s save' );
+		self::assertFalse( $graphic(), 'the kit reads the shop\'s value after the shop\'s default changes' );
+		self::assertMatchesRegularExpression( $hidden, $this->panel( $kit ), 'and the tab draws each trick hidden again' );
+
+		// A default changed past the settings page, as an import of the option would: the tab still reads the shop's.
+		$option = get_option( Options::SETTINGS, array() );
+		self::assertIsArray( $option );
+		update_option( Options::SETTINGS, array( 'switch_defaults' => array( 'tricks' => true ) ) + $option );
+		self::assertFalse( self::written( $kit->get_id() )['tricks'] ?? null, 'the kit was not written' );
+		self::assertDoesNotMatchRegularExpression( $hidden, $this->panel( $kit ), 'and the tab draws each trick, as the builder shows them' );
+
+		// A save that sends neither switch keeps both on the list, and writes the shop's values as they are now.
+		// The product is read again, as the request that saves it reads it: the shop's save wrote it through another.
+		unset( $sent['settings']['own_graphic'], $sent['settings']['tricks'] );
+		clean_post_cache( $kit->get_id() );
+		$again = wc_get_product( $kit->get_id() );
+		self::assertInstanceOf( KitProduct::class, $again );
+		$this->send( $again, $sent );
+		$written = self::written( $kit->get_id() );
+		self::assertSame( array( 'tricks', 'own_graphic' ), $written['shop_switches'] ?? null );
+		self::assertSame( array( true, true ), array( $written['own_graphic'] ?? null, $written['tricks'] ?? null ), 'own_graphic left out of the option is the plugin\'s, on' );
 	}
 
 	public function test_the_tab_is_on_the_product_data_box_and_shows_on_kits_alone(): void {

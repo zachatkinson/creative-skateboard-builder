@@ -1762,6 +1762,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2867 · One home each: a newer builder spec runs whole, the domain's shard count, the integration site's lookup, the manifest's decision numbers, Lighthouse's gates and PHPStan's stand-in versions · 2026-12-11](#d-2867--one-home-each-a-newer-builder-spec-runs-whole-the-domains-shard-count-the-integration-sites-lookup-the-manifests-decision-numbers-lighthouses-gates-and-phpstans-stand-in-versions--2026-12-11)
 - [D-2900 · The switch list and the settings' choices have no enum, so a later release's value passes 1.10.0's schema after a rollback · 2026-12-12](#d-2900--the-switch-list-and-the-settings-choices-have-no-enum-so-a-later-releases-value-passes-1100s-schema-after-a-rollback--2026-12-12)
 - [D-2901 · RollbackTest is carried to 1.10.0: a kit that follows the shop on every switch, and the shop's settings as each port saves them, through 1.9.0's schemas · 2026-12-12](#d-2901--rollbacktest-is-carried-to-1100-a-kit-that-follows-the-shop-on-every-switch-and-the-shops-settings-as-each-port-saves-them-through-190s-schemas--2026-12-12)
+- [D-2902 · The Build tab reads and saves a kit's settings with the shop's value for each switch that follows it · 2026-12-12](#d-2902--the-build-tab-reads-and-saves-a-kits-settings-with-the-shops-value-for-each-switch-that-follows-it--2026-12-12)
 
 ## The decisions
 
@@ -24631,5 +24632,20 @@ The login through PATH_INFO was not tried on a site. The refusal does not depend
 
 - `SettingsDocument::from()` storing `shop` for a box sent as Shop default: the new kit test fails at "saved with no notice", this release refusing the save first, as it holds each key 1.9.0 knows to the same kind.
 - `UploadLimits::SITE_MAX` and the schema's `graphic_site_count` raised to 20,000, as a later release widening a range would: "cbuild_settings fails the release before's schema: cbuild_settings[graphic_site_count] must be between 10 (inclusive) and 10000 (inclusive)". This is the case D-2900 leaves to this test.
+
+**Status:** Accepted.
+
+### D-2902 · The Build tab reads and saves a kit's settings with the shop's value for each switch that follows it · 2026-12-12
+
+**Context.** The release audit's ALL-A-1, with ALL-T-12. Every reader of a kit goes through `Adapter\KitDocuments`, which puts the shop's value in for each switch on the kit's list (D-2492), and writes with it, so 1.9.0 reads what the shop set after a rollback (D-2541). The Build tab does neither: it shows and saves the kit on the product WooCommerce hands it, through `Admin\BuildTab\HeldDocuments`, which read and put the raw document. `SettingsDocument::from()` keeps the kit's own value for a switch sent as Shop default, "for the write to put the shop's in", and nothing did. So a kit with Trick buttons off, saved as Shop default with the shop's on, stayed `tricks: false` in the database until the shop's defaults were next saved, and the 3D view card drew each trick hidden beside a list that said Shop default (On). No integration test posted `shop`, and none posted Your own graphic at all.
+
+**Decision.** `HeldDocuments::of()` and `::put()` pass the settings through `ShopChoice::followed()`, which applies `ShopChoice::shop()`, the Build tab's reader of the shop's defaults. `HeldDocuments` is a 1.7.0 class and gains no member; `ShopChoice` is 1.10.0's. The admin may not reach `Adapter\KitDocuments` (deptrac), and the cascade itself is the domain's `ShopSwitches::applied()` in both, so nothing is decided twice. The cohesion audit's P-4 gives the five readers of `switch_defaults` one home in another lane; this adds no sixth.
+
+**Tests.**
+
+- `BuildTabTest::test_a_switch_saved_as_shop_default_is_written_and_drawn_with_the_shops_value`: Your own graphic posted as `1`, `0` and `shop`, Trick buttons as `shop`; the stored document, what 1.9.0 and this release read, and the panel; then the shop's default changed through its port, and past it. Red before: "written with the shop's values, which 1.9.0 reads after a rollback (D-2541). Failed asserting that two arrays are identical", false and false for true and true.
+- `RollbackTest`'s kit that follows the shop on every switch (D-2901) now holds what 1.9.0 reads of it to the shop's values.
+- `ShopChoiceTest::test_the_settings_are_followed_with_the_shops_values_and_no_other_document_is`, in the unit suite.
+- Breaks: `put()` without the shop's values, the red line again and RollbackTest's "and so does 1.9.0, which passes the list over"; `of()` without them, "and the tab draws each trick, as the builder shows them".
 
 **Status:** Accepted.

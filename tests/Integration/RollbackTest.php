@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Admin\BuildTabHooks;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
@@ -295,6 +296,10 @@ final class RollbackTest extends IntegrationTestCase {
 		self::assertSame( array(), array_filter( array_intersect_key( $document, array_flip( ShopSwitches::SWITCHES ) ), static fn( mixed $value ): bool => ShopSwitches::SHOP === $value ), 'and none is stored as the word the tab sent' );
 		$read = $this->service( Kits::class )->kit( $kit->get_id() );
 		self::assertSame( array( false, false, false, BoardView::Flat ), array( $read?->settings->guided, $read?->settings->swaps, $read?->settings->saves, $read?->settings->board ), 'this release reads the shop\'s values' );
+		// 1.9.0 reads the values beside the list, so the tab's save writes the shop's there (ALL-A-1, D-2902).
+		$before = KitSettings::fromDocument( $document );
+		self::assertSame( array( false, false, false, BoardView::Flat ), array( $before->guided, $before->swaps, $before->saves, $before->board ), 'and so does 1.9.0, which passes the list over' );
+		self::assertSame( array_fill_keys( array( 'view_graphic', 'own_graphic' ), false ), array_intersect_key( $document, array_flip( array( 'view_graphic', 'own_graphic' ) ) ), 'the two KitSettings does not read, stored off too' );
 	}
 
 	/**
