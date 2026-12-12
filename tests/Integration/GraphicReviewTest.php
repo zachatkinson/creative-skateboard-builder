@@ -561,7 +561,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		$box = html_entity_decode( $this->box(), ENT_QUOTES );
 		self::assertSame( 1, preg_match( '/<img class="cbuild-graphic__art cbuild-proof__art"[^>]*src="([^"]+)"/', $box, $img ) );
 		self::assertStringContainsString( 'size=view', $img[1] );
-		self::assertSame( 1, preg_match( '/<a href="([^"]+)"[^>]*>Open the original/', $box, $link ) );
+		self::assertSame( 1, preg_match( '/<a [^>]*href="([^"]+)"[^>]*>\s*Open the original/', $box, $link ) );
 		self::assertStringNotContainsString( 'size=view', $link[1] );
 		// SEC-10 (D-2876): neither address carries a REST nonce; each carries the graphic's read nonce and the order.
 		foreach ( array( $img[1], $link[1] ) as $address ) {
@@ -569,6 +569,11 @@ final class GraphicReviewTest extends IntegrationTestCase {
 			self::assertStringContainsString( \CreativeBranding\SkateboardBuilder\Rest\GraphicReadNonce::PARAM . '=' . \CreativeBranding\SkateboardBuilder\Rest\GraphicReadNonce::of( self::TOKEN ), $address );
 			self::assertStringContainsString( 'order=' . $this->order->get_id(), $address );
 		}
+		// The 1.10.0 audit's UX-6 (D-2922): two decks give two links, each named with its deck, and each says it
+		// opens a new tab, as the Build box's ticket link does.
+		$id = 'cbuild-review-graphic-' . $this->item;
+		self::assertStringContainsString( 'id="' . $id . '-original" aria-labelledby="' . $id . '-original ' . $id . '" href="', $box );
+		self::assertSame( 1, preg_match( '/target="_blank" rel="noopener">\s*Open the original\s*<span class="screen-reader-text">\(opens in a new tab\)<\/span>\s*<\/a>/', $box ) );
 	}
 
 	/**

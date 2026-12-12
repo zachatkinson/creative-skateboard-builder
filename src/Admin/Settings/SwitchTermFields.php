@@ -105,7 +105,7 @@ final class SwitchTermFields {
 		$on    = count( array_filter( $names, static fn( string $name ): bool => '0' !== ( $terms[ $name ] ?? '1' ) ) );
 		return sprintf(
 			/* translators: 1: how many of the shop's default features are on, such as 10. 2: how many there are, such as 11. */
-			_n( '%1$s of %2$s feature on', '%1$s of %2$s features on', count( $names ), 'creative-skateboard-builder' ),
+			_n( '%1$s of %2$s features is on', '%1$s of %2$s features are on', $on, 'creative-skateboard-builder' ),
 			number_format_i18n( $on ),
 			number_format_i18n( count( $names ) )
 		);

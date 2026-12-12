@@ -92,8 +92,8 @@ final class GraphicTermFields {
 			UploadLimits::BYTES_KEY         => array(
 				'label' => __( 'Largest file', 'creative-skateboard-builder' ),
 				/* translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50. */
-				'note'  => __( 'A JPEG or PNG larger than this is refused before it is read. A whole number from %1$s to %2$s.', 'creative-skateboard-builder' ),
-				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'A JPEG or PNG larger than this is refused before it is read.', 'creative-skateboard-builder' ),
+				'note'  => __( 'A file larger than this is refused before it is read. A whole number from %1$s to %2$s.', 'creative-skateboard-builder' ),
+				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'A file larger than this is refused before it is read.', 'creative-skateboard-builder' ),
 				/* translators: Megabytes, shown after a number: 10 MB. */
 				'unit'  => __( 'MB', 'creative-skateboard-builder' ),
 			),

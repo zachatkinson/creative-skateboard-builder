@@ -51,7 +51,7 @@ final class QueuePages {
 				$new += isset( $missing[ $id ] ) ? 0 : 1;
 				try {
 					$delete( $id );
-				} catch ( InvalidArgumentException ) {
+				} catch ( InvalidArgumentException $gone ) {
 					// Action Scheduler's store throws this where the row is already gone, as when a queue runner's cleaner
 					// deleted it since the page was read: gone is what was asked for, and the rest are still deleted (the
 					// whole pass's ALL-G-1, D-2838).

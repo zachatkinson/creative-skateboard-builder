@@ -39,8 +39,8 @@ final class TermsTest extends TestCase {
 			array(
 				'label' => 'Largest file',
 				'type'  => 'text',
-				'note'  => 'A JPEG or PNG larger than this is refused before it is read. A whole number from 1 to 50.',
-				'help'  => 'A JPEG or PNG larger than this is refused before it is read.',
+				'note'  => 'A file larger than this is refused before it is read. A whole number from 1 to 50.',
+				'help'  => 'A file larger than this is refused before it is read.',
 				'max'   => 2,
 				'min'   => 1,
 				'most'  => 50,
@@ -68,7 +68,7 @@ final class TermsTest extends TestCase {
 		}
 		self::assertSame(
 			array(
-				'graphic_megabytes'      => 'A JPEG or PNG larger than this is refused before it is read. From 1 to 50 MB.',
+				'graphic_megabytes'      => 'A file larger than this is refused before it is read. From 1 to 50 MB.',
 				'graphic_megapixels'     => 'An image whose width times height is more than this is refused before it is decoded. From 1 to 100 MP.',
 				'graphic_count'          => 'One more upload replaces the oldest that no order holds. From 1 to 20.',
 				'graphic_hourly'         => 'More uploads than this from one address in an hour are refused until the hour ends. From 1 to 500.',

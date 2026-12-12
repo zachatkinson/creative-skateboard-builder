@@ -23,7 +23,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * A direct test through `site_status_tests` (`wp-admin/includes/class-wp-site-health.php:3045`): good from twice the
- * shop's margin, recommended under it, critical under the margin, when graphics are refused. Where the host gives no
+ * shop's margin, recommended under it, critical once the largest file the shop takes would leave less than the
+ * margin, which is when graphics are refused (D-2928). Where the host gives no
  * free space to read, it says no check is made, recommended, as core's own "Could not determine available disk space
  * for updates." (`:1871`) (D-2493, D-2549). `SiteHealth` hooks it, and the container builds it only when one of
  * the hooks runs, so no request builds it at boot.
@@ -95,7 +96,8 @@ final class SpaceHealth {
 	public function space(): array {
 		$free   = ( $this->space )()->free();
 		$margin = SpaceMargin::of( ( $this->terms )()->settings() );
-		$state  = $margin->state( $free );
+		// Against the most a shopper's file may take, as the upload asks (D-2928).
+		$state = $margin->state( $free, ( $this->terms )()->limits()->bytes );
 		return HealthResult::of(
 			self::TEST,
 			match ( $state ) {

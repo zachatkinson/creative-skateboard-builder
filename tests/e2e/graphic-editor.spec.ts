@@ -1041,9 +1041,15 @@ test.describe( 'the graphic editor', () => {
 			/^(Upload only an image you own or have permission to print\. The shop can refuse any graphic\.|Téléversez seulement une image qui vous appartient ou que vous avez la permission d’imprimer\. La boutique peut refuser n’importe quelle image\.)$/
 		);
 		await expect( rights ).toBeVisible();
+		// With the lead before it, which says the types and the limits (the 1.10.0 audit's UX-15, D-2921): the picked
+		// deck's link moves focus to the field, past it.
+		const lead = editor.locator( '#cbuild-graphic-lead' );
+		await expect( lead ).toBeVisible();
 		await expect(
 			editor.locator( 'input[type=file]' )
-		).toHaveAccessibleDescription( await rights.innerText() );
+		).toHaveAccessibleDescription(
+			`${ await lead.innerText() } ${ await rights.innerText() }`
+		);
 	} );
 
 	// Audit #8 (D-2226): the button goes with the editor, so focus moves to the file field, and it is said once.

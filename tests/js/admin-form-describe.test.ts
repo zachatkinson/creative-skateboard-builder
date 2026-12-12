@@ -145,9 +145,12 @@ describe( 'the data', () => {
 } );
 
 describe( 'the fields', () => {
-	const fields = fieldsOf( description );
+	// Made inside each test, not as the file is read: what runs outside a test StrykerJS counts as static, and it ran
+	// D-2822's mutants against every test of the file inside a time limit, where a timeout passes (D-2931).
 	const field = ( id: string ) => {
-		const found = fields.find( ( made ) => made.id === id );
+		const found = fieldsOf( description ).find(
+			( made ) => made.id === id
+		);
 		if ( undefined === found ) {
 			throw new Error( `No field ${ id }` );
 		}

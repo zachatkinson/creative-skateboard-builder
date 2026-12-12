@@ -78,8 +78,11 @@ foreach ( $rows as $cbuild_row ) :
 					value="<?php echo esc_attr( $cbuild_value ); ?>"
 					class="regular-text"
 					autocomplete="off"
-					<?php if ( 'numeric' === ( $cbuild_row['mode'] ?? '' ) ) : ?>
-						inputmode="numeric"
+					<?php if ( $cbuild_max > 0 ) : ?>
+						maxlength="<?php echo esc_attr( (string) $cbuild_max ); ?>"
+					<?php endif; ?>
+					<?php if ( in_array( $cbuild_row['mode'] ?? '', array( 'numeric', 'decimal' ), true ) ) : ?>
+						inputmode="<?php echo esc_attr( (string) $cbuild_row['mode'] ); ?>"
 					<?php endif; ?>
 					<?php
 					$cbuild_invalid = '' !== $cbuild_problem;
