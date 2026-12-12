@@ -235,6 +235,11 @@
 			// everywhere"; the decisions' notes and actions by PrintFileTest's "a decision taken through the service notes
 			// the order and announces it". What they decide is Service\GraphicLeftovers', BilledGraphics', PrintsOwed's
 			// and GraphicApproval's, which are mutated.
+			// The release audit's design findings (D-2975, D-2976): WooCommerce's cart and session, read by the one
+			// reader, and the session's cookie and save. PlacementRouteTest's "the cart port and the graphics reader read
+			// the one session only cart" and SessionKeptTest prove them in wp-env, each red on the code as it was broken.
+			"Adapter/SessionCart.php",
+			"Adapter/SessionKept.php",
 			"Adapter/GraphicFolderWalk.php",
 			"Adapter/WooBilledOrders.php",
 			"Adapter/QueuedPrintJobs.php",

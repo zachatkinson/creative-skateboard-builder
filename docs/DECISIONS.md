@@ -1796,6 +1796,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2970 · The Build tab reads every product its Slots and Presets cards name in one go · 2026-12-12](#d-2970--the-build-tab-reads-every-product-its-slots-and-presets-cards-name-in-one-go--2026-12-12)
 - [D-2971 · The close up's key and the shelf's sorts are each written once · 2026-12-12](#d-2971--the-close-ups-key-and-the-shelfs-sorts-are-each-written-once--2026-12-12)
 - [D-2972 · The reasons' field length is worked out from the two limits, and the print limits' words have their cases · 2026-12-12](#d-2972--the-reasons-field-length-is-worked-out-from-the-two-limits-and-the-print-limits-words-have-their-cases--2026-12-12)
+- [D-2973 · The unordered clock is worked out in Domain\Graphic\UnorderedDays alone · 2026-12-12](#d-2973--the-unordered-clock-is-worked-out-in-domaingraphicunordereddays-alone--2026-12-12)
+- [D-2974 · PostGraphicHolds reads a record's orders through HoldingOrders · 2026-12-12](#d-2974--postgraphicholds-reads-a-records-orders-through-holdingorders--2026-12-12)
+- [D-2975 · One reader of the request's cart, else the session's: Adapter\SessionCart · 2026-12-12](#d-2975--one-reader-of-the-requests-cart-else-the-sessions-adaptersessioncart--2026-12-12)
+- [D-2976 · A session's cookie and save are called where the session has them, in Adapter\SessionKept · 2026-12-12](#d-2976--a-sessions-cookie-and-save-are-called-where-the-session-has-them-in-adaptersessionkept--2026-12-12)
 
 ## The decisions
 
@@ -25220,5 +25224,45 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 - **The words.** Six cases in `CountsInWordsTest::printing()`: the reasons' note and refusal against both limits, and the bleed's note and refusal against `PrintSettings::BLEED_MOST`, which is in thousandths of an inch, so "0.5" is 500. The words stay plain numbers (D-2024, D-2293).
 
 **Tests.** `PrintTermFieldsTest` no longer pins 2009: it asserts the sum, for the field and for the schema. That is the one test edited, since the literal it pinned is what the finding removes. Break, `REASONS_MOST` set to 11: `CountsInWordsTest`'s "says 10, and the code holds 11" twice, and "and the schema takes as many (ALL-R-2). Failed asserting that 2009 is identical to 2210." Not covered: "with up to three decimals", which no constant holds; the bleed's pattern does.
+
+**Status:** Accepted.
+
+### D-2973 · The unordered clock is worked out in Domain\Graphic\UnorderedDays alone · 2026-12-12
+
+**Context.** The release audit's ALL-C-2, with what is left of ALL-C-1. "The shop's unordered days after" was worked out three times: `GraphicRetention::endsAt()`, `GraphicKept::endsAt()` with a day's seconds of its own, and `Service\GraphicPurge::from()`, whose cut-off for the sweep of leftover files used WordPress's `DAY_IN_SECONDS`, the one WordPress constant in a service. The owner's answer on C-1: no rule against WordPress functions in `src/Service` (D-2884), and `DAY_IN_SECONDS` goes with C-2's fix.
+
+**Decision.** `Domain\Graphic\UnorderedDays` holds it: `end()`, when a graphic no order holds is deleted, from when it came or was let go; and `began()`, the moment whose days end now, which is the sweep's cut-off. `GraphicRetention::endsAt()`'s unordered branch, `GraphicKept::endsAt()` and `GraphicPurge::from()` ask it. A class of its own, since `GraphicRetention` is 1.9.0's and gains no member (D-1351). `GraphicKept` loses its `DAY` and changes one line, so the tests lane's change to its `$any` flag merges beside it. `GraphicRetention` keeps its `DAY` for the ordered days, its own rule, written once.
+
+**Tests.** A refactor: `GraphicRetentionTest`, `GraphicKeptTest`, `GraphicPurgeTest` and `GraphicLeftoversTest` are unchanged and pass. `UnorderedDaysTest` is new: both to the second, the time zone kept, and `test_the_retention_a_graphics_keeping_and_the_sweeps_cut_off_are_the_one_clock`, which holds the three askers to it for 1, 7 and 365 days. Not covered: daylight saving, which a timestamp's arithmetic passes over, as before.
+
+**Status:** Accepted.
+
+### D-2974 · PostGraphicHolds reads a record's orders through HoldingOrders · 2026-12-12
+
+**Context.** The release audit's ALL-E1. `Adapter\PostGraphicHolds::orders()` wrote `HoldingOrders::of()`'s rule again on the record's raw meta: the list, else the one order 1.9.0 kept where it is above 0.
+
+**Decision.** `HoldingOrders::from( $orders, $order )` is the rule on the two stored fields, and `of()` reads a `Graphic` through it. `PostGraphicHolds::orders()` calls `from()`. `HoldingOrders` is 1.10.0's, so it may gain the entry. One difference in the letter: `of()` took a list holding only numbers below 1 as no order, and now falls to the one order, as the adapter did. No stored record is read differently: `PostGraphics` drops those numbers before it makes the `Graphic`.
+
+**Tests.** `HoldingOrdersTest::test_a_records_two_fields_read_as_the_graphic_made_of_them`: eight records, each read both ways to the same list. Red before the entry: "Call to undefined method HoldingOrders::from()". `GraphicReleaseTest`, `GraphicKeepingTest` and `PlacementRouteTest` unchanged and green.
+
+**Status:** Accepted.
+
+### D-2975 · One reader of the request's cart, else the session's: Adapter\SessionCart · 2026-12-12
+
+**Context.** The release audit's ALL-E3. `WooCart::held()` and `WooGraphicsCarted::items()` each wrote "the request's cart where it loaded one, else the session's `cart`", and differed only in what no session meant: no lines to one, and to the other a cart that can't be read, taken to hold the graphic (D-2740).
+
+**Decision.** `Adapter\SessionCart::items()` answers the items or null where there is neither. `WooCart::held()` reads `?? array()`; `WooGraphicsCarted::carts()` keeps true for null. The session's key for the cart is written once.
+
+**Tests.** `PlacementRouteTest::test_the_cart_port_and_the_graphics_reader_read_the_one_session_only_cart`: a cart only the session holds gives the same line to the reader, the Cart port and the graphics' reader. It passes on the code as it was, since both readers were right: a refactor. `test_remove_on_a_request_with_no_cart_keeps_a_graphic_the_sessions_cart_holds` and `DeliveryTest` unchanged. Not covered: a request with no session at all, which the integration site always has.
+
+**Status:** Accepted.
+
+### D-2976 · A session's cookie and save are called where the session has them, in Adapter\SessionKept · 2026-12-12
+
+**Context.** The release audit's ALL-E2. `WooGraphicOwners::current()` and `WooPlacedArts::save()` each wrote the same two calls, `set_customer_session_cookie( true )` and `save_data()`, behind `instanceof WC_Session_Handler` (D-2773). A handler a site puts in WooCommerce's place through `woocommerce_session_handler` (class-woocommerce.php:1272, WooCommerce 11.3.1) may extend `WC_Session` alone; it was passed over, so a visitor's token and placement were set in memory and gone by the next request. Core calls both methods on whatever handler is there (class-wc-form-handler.php:964, class-wc-checkout.php:1270).
+
+**Decision.** `Adapter\SessionKept::persist()` calls each method where the session has it, whatever its class, and both adapters call it. A subclass of `WC_Session_Handler` is written as before.
+
+**Tests.** `SessionKeptTest`, with a `WC_Session` that is not a `WC_Session_Handler` in the handler's place: a visitor's token, and a placement kept and taken off, each record the cookie then the save. Red on the adapters as they were: "the cookie, then the save. Failed asserting that two arrays are identical", both tests. Not covered: a handler with neither method, which is written in memory alone, as any session was before.
 
 **Status:** Accepted.
