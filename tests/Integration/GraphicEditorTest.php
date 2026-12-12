@@ -154,18 +154,19 @@ final class GraphicEditorTest extends CartTestCase {
 		$dom->loadHTML( '<?xml encoding="utf-8"?>' . $html );
 		libxml_clear_errors();
 		$path  = new \DOMXPath( $dom );
-		$shown = $path->query( '//a[contains(@class, "cbuild-card__upload")][not(@hidden)][not(ancestor::template)]' );
+		$shown = $path->query( '//p[contains(@class, "cbuild-card__upload-line")][not(@hidden)][not(ancestor::template)]/a[contains(@class, "cbuild-card__upload")]' );
 		self::assertNotFalse( $shown );
 		self::assertSame( 1, $shown->length, 'on the picked card alone' );
 		$upload = $shown->item( 0 );
 		self::assertInstanceOf( \DOMElement::class, $upload );
 		self::assertSame( array( 'Upload your graphic', '#cbuild-graphic' ), array( trim( $upload->textContent ), $upload->getAttribute( 'href' ) ) );
-		$card = $path->query( '//li[not(ancestor::template)][.//a[contains(@class, "cbuild-card__upload")][not(@hidden)]]//input[@type="radio"][@checked]' );
+		$card = $path->query( '//li[not(ancestor::template)][.//p[contains(@class, "cbuild-card__upload-line")][not(@hidden)]]//input[@type="radio"][@checked]' );
 		self::assertNotFalse( $card );
 		self::assertSame( 1, $card->length, 'the picked card\'s' );
-		$line = $path->query( '//p[not(ancestor::template)][contains(@class, "cbuild-card__swaps")][.//a[contains(@class, "cbuild-card__upload")][not(@hidden)]][not(@hidden)]' );
+		// On a line of its own: no swap's, which a deck never has (#135), and the room a pick keeps counts swaps alone (D-2812).
+		$line = $path->query( '//p[not(ancestor::template)][contains(@class, "cbuild-card__swaps")][.//a[contains(@class, "cbuild-card__upload")]]' );
 		self::assertNotFalse( $line );
-		self::assertSame( 1, $line->length, 'its line of links shown' );
+		self::assertSame( 0, $line->length, 'not in the line of swaps' );
 		// The status the store says after the press, from the view (the page's own is empty until then).
 		$view = $this->service( Builder::class )->show( $this->kit, $link, (string) get_permalink( $this->kit ) );
 		self::assertNotNull( $view );
