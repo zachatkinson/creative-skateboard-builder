@@ -400,3 +400,22 @@
 	#{$focusable}:not(.cbuild-bar *) {
 	scroll-margin-block-end: 10rem;
 }
+
+/* A confirmation's box keeps its words' four lines past the bar's room too (the walkthrough's D-11, D-2823): as
+   specific as the two rules above, and after them. */
+.cbuild:not([data-ready]):has(.cbuild-bar:not([hidden]))
+	.cbuild-proof__check
+	:where(input) {
+	scroll-margin-block-end: calc(
+		var(--cbuild-bar-height, 4.25rem) + 3.25rem + 4lh
+	);
+}
+
+/* stylelint-disable-next-line selector-max-specificity -- as specific as the estimate's rule above for every control, whose `$focusable` Stylelint can't read, so this one follows it. */
+.cbuild:not([data-ready]):has(
+		.cbuild-bar:not([hidden]) .cbuild-bar__estimate:not([hidden])
+	)
+	.cbuild-proof__check
+	:where(input) {
+	scroll-margin-block-end: calc(10rem + 4lh);
+}

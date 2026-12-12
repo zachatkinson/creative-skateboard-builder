@@ -1751,6 +1751,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2820 · The Build tab and the settings say a build with a shopper's graphic is ordered once its proof is confirmed (the walkthrough's D-5) · 2026-12-10](#d-2820--the-build-tab-and-the-settings-say-a-build-with-a-shoppers-graphic-is-ordered-once-its-proof-is-confirmed-the-walkthroughs-d-5--2026-12-10)
 - [D-2821 · With no image editor that saves, the deck step says the deck is a blank, and no card claims the graphic (the walkthrough's D-6) · 2026-12-10](#d-2821--with-no-image-editor-that-saves-the-deck-step-says-the-deck-is-a-blank-and-no-card-claims-the-graphic-the-walkthroughs-d-6--2026-12-10)
 - [D-2822 · A line the server only says is drawn as its words in full, not a turned-off input (the walkthrough's D-10) · 2026-12-10](#d-2822--a-line-the-server-only-says-is-drawn-as-its-words-in-full-not-a-turned-off-input-the-walkthroughs-d-10--2026-12-10)
+- [D-2823 · An unticked confirmation and its words stay clear of the bar when Add to cart is refused (the walkthrough's D-11) · 2026-12-10](#d-2823--an-unticked-confirmation-and-its-words-stay-clear-of-the-bar-when-add-to-cart-is-refused-the-walkthroughs-d-11--2026-12-10)
 - [D-2825 · A build with nothing to put on the deck is not assembled, and is a deck in its words · 2026-12-11](#d-2825--a-build-with-nothing-to-put-on-the-deck-is-not-assembled-and-is-a-deck-in-its-words--2026-12-11)
 - [D-2826 · A refusal whose refund the payment method can't send says nothing was paid back · 2026-12-11](#d-2826--a-refusal-whose-refund-the-payment-method-cant-send-says-nothing-was-paid-back--2026-12-11)
 - [D-2827 · One proof: the shopper's review and staff's order screen draw one partial, styled by one sheet · 2026-12-11](#d-2827--one-proof-the-shoppers-review-and-staffs-order-screen-draw-one-partial-styled-by-one-sheet--2026-12-11)
@@ -24415,6 +24416,28 @@ The graphic is the shopper's art whole, not cut to the deck: the proof in the Yo
 **Decision.** A read-only field with nowhere it comes from (no `source`) is DataForm's own read-only field. Its words are drawn in full as text under the label, which anyone reads in order. A read-only field with a source stays a turned-off control with the source as its description (D-620). The page without the script already says the words in the switch's note.
 
 **Tests.** `admin-form-describe.test.ts`, "draws a line the server only says as its words in full, not a turned-off input". It was red before the change: `readOnly` undefined.
+
+**Status:** Accepted.
+
+### D-2823 · An unticked confirmation and its words stay clear of the bar when Add to cart is refused (the walkthrough's D-11) · 2026-12-10
+
+**Context.** The M20 walkthrough's D-11. Add to cart with the proof's confirmations unticked: the browser brings the first box into view to say it is required, just clear of the bar (#298). The box's words wrap below it and were cut by the bar, at desktop and on a phone.
+
+**Decision.**
+
+- Each confirmation's box keeps `scroll-margin-block-end: 4lh`, room for four lines of its words below it, as French on a phone needs. Its `font` is inherited, so `lh` is a line of its words.
+- Without the script, the bar's two rules for every control add the same four lines. These are rules of their own, as specific as those and after them, since a custom property would be public API (HOOKS).
+- The estimate's rule takes a Stylelint exception with its reason: its `$focusable` selector is one Stylelint can't read.
+
+**Tests.** `proof.spec.ts`, "keeps an unticked confirmation and its words clear of the bar as Add to cart is refused", with and without the script. It presses the Add to cart the shopper sees, which with the script is the bar's.
+
+- Red, on the stylesheets as they were, on chromium-desktop and no-js: "the first confirmation's foot above the bar's top", expected true, received false.
+- Green on chromium-desktop, chromium-phone, no-js, fr-ca, webkit-desktop, webkit-phone, firefox-desktop and firefox-phone.
+- Break, the box's own `scroll-margin-block-end` set to 0: the same line on chromium-desktop, chromium-phone, webkit-desktop, webkit-phone and fr-ca. no-js passes, as the bar's rules hold it there. Break, the bar's two rules taken out: the same line on no-js.
+
+**What the engines do.** Chromium and WebKit both honour `scroll-margin-block-end` in their own scroll to a box that must be ticked: each fails without the margin and passes with it. Firefox passes with and without it, on desktop and on a phone: its scroll to the box leaves it well above the bar, so the defect was never Firefox's and the margin costs it nothing. No engine needed a script.
+
+**Not held by a test.** The second of the bar's rules, for a bar that gives the estimate without the script: the spec's kit shows no estimate. It repeats the rule for every control, four lines taller.
 
 **Status:** Accepted.
 
