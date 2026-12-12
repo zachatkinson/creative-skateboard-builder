@@ -1784,6 +1784,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2926 · `cbuild_graphic_reason`: another plugin may say a refusal reason in its reader's language · 2026-12-12](#d-2926--cbuild_graphic_reason-another-plugin-may-say-a-refusal-reason-in-its-readers-language--2026-12-12)
 - [D-2927 · The API snapshot reads every admin-post action, a Site Health test named `TEST` alone and `switch_defaults` · 2026-12-12](#d-2927--the-api-snapshot-reads-every-admin-post-action-a-site-health-test-named-test-alone-and-switch_defaults--2026-12-12)
 - [D-2928 · Site Health's free space test is critical wherever an upload is refused · 2026-12-12](#d-2928--site-healths-free-space-test-is-critical-wherever-an-upload-is-refused--2026-12-12)
+- [D-2929 · The Info tab has a row for every setting: the printing's six, the shop's switch defaults and the Recommended order · 2026-12-12](#d-2929--the-info-tab-has-a-row-for-every-setting-the-printings-six-the-shops-switch-defaults-and-the-recommended-order--2026-12-12)
 
 ## The decisions
 
@@ -24910,5 +24911,15 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 **Decision.** `SpaceMargin::state()` takes the most bytes a shopper's file may have and is critical wherever `fits()` says no, so the two cannot differ. `SpaceHealth` passes the shop's byte limit, as the upload does. Low stays under twice the margin. The critical paragraph says "A graphic would leave less than the 100 MB the shop keeps free", true across the window and under the margin, where it said the free space was less than the margin. SETTINGS.md and HOOKS.md say the two ask one question. The print file's job asks `fits()` with its own size for the deck (D-2550) and says a refusal in the order's note; it is not what the test reports. Both classes are new in 1.10.0.
 
 **Tests.** `SpaceMarginTest::test_the_state_is_critical_wherever_a_file_of_the_largest_size_does_not_fit`: red, Low where Critical was expected (`SpaceMarginTest.php:63`). `SpaceHealthTest::test_it_is_critical_wherever_an_upload_is_refused`: red, "- 0 => 'critical' + 0 => 'recommended'".
+
+**Status:** Accepted.
+
+### D-2929 · The Info tab has a row for every setting: the printing's six, the shop's switch defaults and the Recommended order · 2026-12-12
+
+**Context.** The 1.10.0 audit's ALL-G-5. D-2279 set the rule that Site Health's Info tab says what the shop set, and added the graphics' settings. 1.10.0's six printing settings and `switch_defaults` were not on it, and the test written for the finding found one more: `recommended_order`, from 1.5.0.
+
+**Decision.** `SiteInfo` adds a row for each, read from the option as D-2279 has it. A choice (white in a graphic, the print file's type, the Recommended order) is in the settings card's own words, with what is stored as the value that is copied. The shop's own reasons to refuse a graphic are a count, not their words: the tab is copied into support requests. The switch defaults are the Kit features card's summary, with the stored document as JSON for the copy. `SiteHealthTest` holds every key of `Options::settingsKeys()` and `ShopSwitches::SETTING` to a row. HOOKS.md and PRIVACY.md say what the section holds.
+
+**Tests.** `SiteHealthTest::test_the_info_tab_has_a_row_for_every_setting_as_the_shop_set_it`: red, "recommended_order has no row on the Info tab. Failed asserting that an array has the key 'recommended'."
 
 **Status:** Accepted.

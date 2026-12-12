@@ -514,7 +514,7 @@ Two direct tests, three on a network, a fourth where GD's memory holds shoppers'
 | `cbuild/v1/site-health/catalogue-check` | 0.3.0 | `GET` | `view_site_health_checks`, as WordPress's own Site Health routes | The `cbuild_catalogue` test's result, in the shape Site Health takes: `label`, `status` (`good` or `recommended`), `badge` (`label`, `color`), `description`, `actions` and `test`. It reads and changes nothing, and is for Site Health's page; another caller wants the ability above, which gives the findings. |
 | `cbuild/v1/site-health/composed-pictures` | 1.7.0 | `GET` | `view_site_health_checks`, as WordPress's own Site Health routes | The `cbuild_pictures` test's result, in the same shape, `status` `good` or `recommended`. It reads and changes nothing, and is for Site Health's page (PERF-4, D-1775). |
 
-The Info tab's section `creative-skateboard-builder` lists the plugin's version, its database version, which source wins, how many attributes are mapped, the index's state and the count of failed jobs. None of it is marked private, and none of it is about a person.
+The Info tab's section `creative-skateboard-builder` lists the plugin's version, its database version, which source wins, how many attributes are mapped, each of the shop's other settings as it is saved, My builds' endpoint, the index's state, the count of failed jobs and the free space for graphics. From 1.10.0 every key of `cbuild_settings` has a row, the printing's six and `switch_defaults` among them, a choice in the settings card's words with what is stored as the value that is copied; the shop's own reasons to refuse a graphic are a count, never their words (D-2279, D-2929). None of it is marked private, and none of it is about a person.
 
 ## Milestone 4: kits (0.4.0)
 

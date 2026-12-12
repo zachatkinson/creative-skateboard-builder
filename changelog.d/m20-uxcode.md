@@ -16,3 +16,4 @@
 - With no script, the settings' fields keep their length limits, and the print bleed's keypad has its decimal point (D-2924).
 - The Largest file setting and the Your own graphic switch no longer say "JPEG or PNG" where another plugin may have narrowed the types the shop takes (D-2925).
 - Site Health's free space test is critical wherever an upload is refused: it read Recommended while the largest file the shop takes no longer fit (D-2928).
+- Site Health's Info tab lists the six printing settings, the shop's defaults for the kits' features and the Recommended order, with the other settings (D-2929).
