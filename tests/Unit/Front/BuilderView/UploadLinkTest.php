@@ -42,8 +42,8 @@ final class UploadLinkTest extends TestCase {
 	public function test_the_picked_deck_that_takes_a_graphic_links_to_the_upload(): void {
 		$step = UploadLink::onto( self::step(), array( 'shown' => true, 'closed' => false ) );
 		self::assertSame( array( '', 'Upload your graphic', '' ), array_column( (array) $step['options'], 'upload' ) );
-		self::assertTrue( $step['options'][1]['hasSwaps'] ?? null, 'in the picked card\'s line of links' );
-		self::assertArrayNotHasKey( 'hasSwaps', $step['options'][2] );
+		self::assertSame( array( false, true, false ), array_column( (array) $step['options'], 'hasUpload' ), 'on a line of its own, the picked card\'s alone' );
+		self::assertSame( array(), array_column( (array) $step['options'], 'hasSwaps' ), 'no swap\'s line: the room a pick keeps counts swaps alone (D-2812)' );
 		self::assertSame( 'Deck', $step['title'], 'the rest of the step kept' );
 		self::assertSame( 'Upload your graphic', UploadWords::link() );
 		self::assertSame( 'The build so far: Deck: Blank. This deck takes your own graphic: upload it under the list of decks.', UploadLink::said( 'The build so far: Deck: Blank.', array( 'shown' => true, 'closed' => false ), self::picked() ) );
@@ -66,7 +66,7 @@ final class UploadLinkTest extends TestCase {
 			'art'    => array( 'shown' => true ),
 		);
 		self::assertSame( array( '', '', '' ), array_column( (array) UploadLink::onto( self::step(), $placed )['options'], 'upload' ) );
-		self::assertArrayNotHasKey( 'hasSwaps', UploadLink::onto( self::step(), $placed )['options'][1] );
+		self::assertSame( array( false, false, false ), array_column( (array) UploadLink::onto( self::step(), $placed )['options'], 'hasUpload' ) );
 		self::assertSame( 'Built.', UploadLink::said( 'Built.', $placed, self::picked() ) );
 		$open = array(
 			'shown'  => true,

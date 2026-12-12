@@ -8262,3 +8262,29 @@ msgstr "Ce que faisait une tâche qui a échoué n’est pas fait : une pièce 
 
 msgid "The key could not be used: the server could not make it, or could not write to the folder shoppers' graphics are kept in. Check that the uploads folder can be written to, then go back to Site Health and try again."
 msgstr "La clé n’a pas pu être utilisée : le serveur n’a pas pu la créer, ou n’a pas pu écrire dans le dossier où sont conservées les images des clients. Vérifiez que le dossier des téléversements est accessible en écriture, puis retournez à Santé du site et réessayez."
+
+#. translators: %s: the returns notice, "A one-off deck can't be returned unless it arrives faulty."
+#: src/Words/ProofWords.php
+#, php-format
+msgid "The shop approved it, and it goes to print. %s"
+msgstr "La boutique l’a approuvée, et elle part à l’impression. %s"
+
+#: src/Words/ProofWords.php
+msgid "The shop can't print it, and has refunded the deck."
+msgstr "La boutique ne peut pas l’imprimer, et a remboursé la planche."
+
+#: src/Words/ProofWords.php
+msgid "The shop can't print it. Nothing was taken for the deck, so there is nothing to refund."
+msgstr "La boutique ne peut pas l’imprimer. Rien n’a été prélevé pour la planche, il n’y a donc rien à rembourser."
+
+#: src/Words/ReviewWords.php
+msgid "The deck is custom printed with the shopper's own graphic."
+msgstr "La planche est imprimée sur mesure avec la propre image du client."
+
+#: src/Words/ReviewWords.php
+msgid "Its print file is made."
+msgstr "Son fichier d’impression est prêt."
+
+#: src/Words/ReviewWords.php
+msgid "Its print file isn't made yet."
+msgstr "Son fichier d’impression n’est pas encore prêt."

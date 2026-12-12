@@ -14,12 +14,15 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\PictureSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicShown;
 use CreativeBranding\SkateboardBuilder\Front\PageRenderer;
+use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
 use CreativeBranding\SkateboardBuilder\Service\Mismatch;
 use CreativeBranding\SkateboardBuilder\Service\OrderedBuild;
 use CreativeBranding\SkateboardBuilder\Service\OrderReading;
+use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
 use WC_Order;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -41,7 +44,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @phpstan-type Spec array{label: string, value: string}
  * @phpstan-type Row array{slot: string, label: string, name: string, sku: string, quantity: int, specs: list<Spec>, ticket: list<Spec>}
  * @phpstan-type Board array{style: string, layers: list<array{slot: string, style: string, src: string, width: int, height: int, sources: list<array{type: string, srcset: string}>}>}
- * @phpstan-type Shown array{id: string, title: string, boards: int, assembly: bool, assembled: string, rows: list<Row>, problems: list<string>, board: Board|null, description: string, steps: list<string>}
+ * @phpstan-type Graphic array{src: string, said: string}
+ * @phpstan-type Shown array{id: string, title: string, boards: int, assembly: bool, assembled: string, rows: list<Row>, problems: list<string>, board: Board|null, graphic: Graphic|null, description: string, steps: list<string>}
  * @phpstan-type View array{order: int, number: string, customer: string, note: string, problems: list<string>, builds: list<Shown>, assembles: bool}
  */
 final class WorkshopView {
@@ -56,6 +60,28 @@ final class WorkshopView {
 	 * @param PageRenderer $renderer Draws the layout as layers.
 	 */
 	public function __construct( private Kits $kits, private LayerArtwork $artwork, private PageRenderer $renderer ) {}
+
+	/**
+	 * The orders' graphics, from 1.10.0's container alone (D-208); null in a copy an earlier release built, which shows
+	 * each build's picture as before.
+	 *
+	 * @var GraphicReviews|null
+	 */
+	private ?GraphicReviews $reviews = null;
+
+	/**
+	 * A copy that shows a build whose deck carries the shopper's own graphic by the graphic, in place of the board's
+	 * stock picture (#288, D-2815).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param GraphicReviews $reviews The orders' graphics.
+	 */
+	public function withGraphics( GraphicReviews $reviews ): self {
+		$copy          = clone $this;
+		$copy->reviews = $reviews;
+		return $copy;
+	}
 
 	/**
 	 * An order's builds, read from its lines as they are now.
@@ -127,7 +153,8 @@ final class WorkshopView {
 		foreach ( $reading->about( $build->id ) as $mismatch ) {
 			$problems[] = WorkshopWords::mismatch( $mismatch, $labels[ $mismatch->slot ] ?? $mismatch->slot, $build->picks[ $mismatch->slot ]->name ?? '' );
 		}
-		$line = $build->item > 0 ? $order->get_item( $build->item ) : false;
+		$line    = $build->item > 0 ? $order->get_item( $build->item ) : false;
+		$graphic = BuildGraphic::of( $this->reviews, $order, $build );
 		return array(
 			'id'          => $build->id,
 			'title'       => WorkshopWords::title( $at, $of, false === $line ? '' : $line->get_name() ),
@@ -136,7 +163,13 @@ final class WorkshopView {
 			'assembled'   => WorkshopWords::assembled( $build->assembly, $build->boards ),
 			'rows'        => $rows,
 			'problems'    => $problems,
-			'board'       => $build->read ? $this->board( $build, $kit?->picture ) : null,
+			// The graphic stands in the board's place: the board draws the stock deck (#288, D-2815).
+			'board'       => $build->read && null === $graphic ? $this->board( $build, $kit?->picture ) : null,
+			// What the workshop is told of it: custom printed, and where its review stands (D-2818).
+			'graphic'     => null === $graphic ? null : array(
+				'src'  => GraphicShown::address( $graphic['line']->token ),
+				'said' => ReviewWords::workshop( $graphic['review']->state, $graphic['review']->refunded, '' !== $graphic['print'] ),
+			),
 			'description' => WorkshopWords::described( $this->named( $build ) ),
 			'steps'       => WorkshopWords::steps( $parts, $build->assembly, $build->kit, $order->get_id() ),
 		);

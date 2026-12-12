@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
+use CreativeBranding\SkateboardBuilder\Support\GraphicNameKey;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicKit;
 use CreativeBranding\SkateboardBuilder\Tests\Support\RunnerSpeed;
@@ -50,9 +51,16 @@ final class GraphicUploadBenchmarkTest extends CartTestCase {
 
 	/**
 	 * The most queries an upload makes, as measured on 9 December 2026 from a site as activation leaves it: 20 under GD
-	 * and 23 under Imagick (D-2681, D-2696).
+	 * and 23 under Imagick (D-2681, D-2696); and from 11 December on a shop in use, which has its graphics' name key
+	 * (D-2813).
 	 */
 	private const QUERIES = 24;
+
+	/**
+	 * The queries a shop's first upload adds, once in the shop's life: the name key's row written, and the autoloaded
+	 * options read again past the cache, so the file is named by the key the table holds (D-2704, D-2719, D-2813).
+	 */
+	private const KEY = 2;
 
 	/**
 	 * The most memory the request may have taken before the upload: a shop's request, which starts nearer 50 to 80 MB,
@@ -95,6 +103,9 @@ final class GraphicUploadBenchmarkTest extends CartTestCase {
 		// made the group, a row no shop's upload makes; the upload still queues the graphics' retention, counted
 		// (A4, D-2696).
 		$this->service( UpkeepOwed::class )->ensure();
+		// And as a shop in use: its graphics' name key is there. A bare install has none and the first file stored makes
+		// it (D-2807), two queries no later upload makes, which the first upload's own test holds (D-2813).
+		GraphicNameKey::made();
 	}
 
 	public function tear_down(): void {
@@ -225,6 +236,44 @@ final class GraphicUploadBenchmarkTest extends CartTestCase {
 		self::say( sprintf( 'A rotated Display P3 JPEG at 30.0 megapixels, WP_Image_Editor_Imagick: median %.0f ms, slowest %.0f ms, PHP peak %.0f MB, at most %d queries', $median, max( $times ), max( $peaks ) / 1048576, max( $queries ) ) );
 		self::assertLessThanOrEqual( self::QUERIES, max( $queries ), 'an upload\'s queries' );
 		self::assertLessThanOrEqual( $limit, $median, sprintf( 'the median %.0f ms is over the %.0f ms budget', $median, $limit ) );
+	}
+
+	/**
+	 * D-2813: a shop's first upload, on a site with no graphics' name key yet, as a bare install is (D-2807). It makes the
+	 * key in `KEY` queries of its own, which no later upload makes, so the first is held to the budget and those, and
+	 * the next to the budget alone. A small image: the count is the same at any size.
+	 */
+	public function test_a_shops_first_upload_makes_the_name_key_in_two_queries_of_its_own(): void {
+		$uploads = $this->service( GraphicUploads::class );
+		$kit     = self::graphicKit();
+		delete_option( GraphicNameKey::OPTION );
+		self::assertNull( GraphicNameKey::current(), 'no key yet' );
+		$keys  = array();
+		$heard = static function ( string $query ) use ( &$keys ): string {
+			if ( str_contains( $query, GraphicNameKey::OPTION ) || str_contains( $query, 'WHERE autoload IN' ) ) {
+				$keys[] = $query;
+			}
+			return $query;
+		};
+		add_filter( 'query', $heard );
+		$counts = array();
+		$made   = array();
+		for ( $upload = 1; $upload <= 2; ++$upload ) {
+			$path = (string) wp_tempnam( 'first.png' );
+			copy( dirname( __DIR__ ) . '/Fixtures/graphics/plain.png', $path );
+			$this->made[] = $path;
+			$before       = get_num_queries();
+			$graphic      = $uploads->upload( $path, (int) filesize( $path ), $kit, 'benchmark' );
+			$counts[]     = get_num_queries() - $before;
+			$made[]       = count( $keys );
+			$this->service( GraphicRemoval::class )->remove( $graphic );
+		}
+		remove_filter( 'query', $heard );
+		self::say( sprintf( 'A shop\'s first upload: %d queries, %d of them the name key\'s; the next: %d', $counts[0], $made[0], $counts[1] ) );
+		self::assertNotNull( GraphicNameKey::current(), 'the first upload made the key' );
+		self::assertSame( array( self::KEY, self::KEY ), $made, 'the key\'s queries, the first upload\'s alone: ' . implode( ' | ', $keys ) );
+		self::assertLessThanOrEqual( self::QUERIES + self::KEY, $counts[0], 'the first upload\'s queries' );
+		self::assertLessThanOrEqual( self::QUERIES, $counts[1], 'the next upload\'s queries' );
 	}
 
 	/**

@@ -5,7 +5,9 @@
  */
 import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { crc32, deflateSync } from 'node:zlib';
 import { axe } from './support/axe';
+import { addedToCart } from './support/cart';
 import { wp } from './support/cli';
 import { login } from './support/login';
 import { expect, test, Page } from './support/test';
@@ -32,6 +34,42 @@ const IMAGE = path.join(
 );
 
 const SHOTS = path.join( process.cwd(), 'tmp', 'a3-shots' );
+
+/**
+ * A plain RGB PNG of the size given, made here: the fixtures are too small to print on a deck, which the cart refuses.
+ *
+ * @param width  Its width in pixels.
+ * @param height Its height in pixels.
+ */
+const png = ( width: number, height: number ): Buffer => {
+	const chunk = ( type: string, data: Buffer ): Buffer => {
+		const length = Buffer.alloc( 4 );
+		length.writeUInt32BE( data.length );
+		const sum = Buffer.alloc( 4 );
+		sum.writeUInt32BE(
+			crc32( Buffer.concat( [ Buffer.from( type ), data ] ) )
+		);
+		return Buffer.concat( [ length, Buffer.from( type ), data, sum ] );
+	};
+	const header = Buffer.alloc( 13 );
+	header.writeUInt32BE( width, 0 );
+	header.writeUInt32BE( height, 4 );
+	header[ 8 ] = 8;
+	header[ 9 ] = 2;
+	const row = Buffer.alloc( 1 + width * 3 );
+	for ( let x = 0; x < width; x++ ) {
+		row.set( [ 30, 90, 200 ], 1 + x * 3 );
+	}
+	return Buffer.concat( [
+		Buffer.from( [ 137, 80, 78, 71, 13, 10, 26, 10 ] ),
+		chunk( 'IHDR', header ),
+		chunk(
+			'IDAT',
+			deflateSync( Buffer.concat( Array( height ).fill( row ) ) )
+		),
+		chunk( 'IEND', Buffer.alloc( 0 ) ),
+	] );
+};
 
 /**
  * The kit's page at a step, a whole build picked on the 8.0 in deck, which takes a graphic, so the review shows.
@@ -136,6 +174,138 @@ test.describe( 'the proof at the review', () => {
 		if ( javaScriptEnabled ) {
 			await axe( page, 'the review with the proof', '.cbuild' );
 		}
+	} );
+
+	// #288 and the walkthrough's D-1 (D-2815): once confirmed, the Cart block's kit line and deck line show the graphic,
+	// never the stock deck or the placeholder.
+	test( 'the cart shows the graphic on the kit line and the deck line', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip( ! javaScriptEnabled, 'The Cart block needs its script.' );
+		await page.goto( at( 'deck' ) );
+		const editor = page.locator( '#cbuild-graphic' );
+		// Sharp enough to order fitted to the 8.0 in deck: over 150 DPI.
+		await editor.locator( 'input[type=file]' ).setInputFiles( {
+			name: 'deck.png',
+			mimeType: 'image/png',
+			buffer: png( 1300, 5000 ),
+		} );
+		await expect( editor.locator( '.cbuild-graphic__deck' ) ).toBeVisible();
+		await page.goto( at( 'review' ) );
+		const boxes = page
+			.locator( '.cbuild-proof__confirm' )
+			.getByRole( 'checkbox' );
+		await boxes.nth( 0 ).check();
+		await boxes.nth( 1 ).check();
+		await addedToCart( page, () =>
+			page
+				.locator( '.cbuild' )
+				.getByRole( 'button', {
+					name: /^(Add to cart|Ajouter au panier)$/,
+				} )
+				.click()
+		);
+		await page.goto( '/cart/' );
+		const graphic = /graphics(\/|%2F)[0-9a-f]{32}/;
+		const kit = page.locator( '.wc-block-cart-items__row.cbuild-kit' );
+		await expect( kit.locator( 'img' ) ).toHaveAttribute( 'src', graphic );
+		await expect(
+			page
+				.locator( '.wc-block-cart-items__row.cbuild-part' )
+				.first()
+				.locator( 'img' )
+		).toHaveAttribute( 'src', graphic );
+		await kit.locator( '.wc-block-cart-item__remove-link' ).click();
+		await expect( kit ).toHaveCount( 0 );
+	} );
+
+	// The walkthrough's D-1 to D-3 (D-2815, D-2817, D-2818), through the classic checkout: the order received page
+	// shows the graphic and its deck line says it, and the order's Build box tells the workshop the deck is custom
+	// printed and where its review stands.
+	test( 'the order shows the graphic, its deck line says it, and the Build box says the deck is custom printed', async ( {
+		page,
+		context,
+		baseURL,
+		javaScriptEnabled,
+	} ) => {
+		test.skip(
+			! javaScriptEnabled,
+			'The add from the review needs the script, as the cart test above.'
+		);
+		await context.addCookies( [
+			{
+				name: 'cbuild_e2e_classic',
+				value: '1',
+				url: baseURL || 'http://localhost:8898',
+			},
+		] );
+		await page.goto( at( 'deck' ) );
+		const editor = page.locator( '#cbuild-graphic' );
+		await editor.locator( 'input[type=file]' ).setInputFiles( {
+			name: 'deck.png',
+			mimeType: 'image/png',
+			buffer: png( 1300, 5000 ),
+		} );
+		await expect( editor.locator( '.cbuild-graphic__deck' ) ).toBeVisible();
+		await page.goto( at( 'review' ) );
+		const boxes = page
+			.locator( '.cbuild-proof__confirm' )
+			.getByRole( 'checkbox' );
+		await boxes.nth( 0 ).check();
+		await boxes.nth( 1 ).check();
+		await addedToCart( page, () =>
+			page
+				.locator( '.cbuild' )
+				.getByRole( 'button', {
+					name: /^(Add to cart|Ajouter au panier)$/,
+				} )
+				.click()
+		);
+		const redrawn = page.waitForResponse( /wc-ajax=update_order_review/ );
+		await page.goto( '/cart-test-classic-checkout/' );
+		await redrawn;
+		await expect(
+			page.locator( '.woocommerce-checkout .blockUI' )
+		).toHaveCount( 0 );
+		for ( const [ field, value ] of Object.entries( {
+			billing_first_name: 'Sam',
+			billing_last_name: 'Shopper',
+			billing_address_1: '1 Test Street',
+			billing_city: 'Testville',
+			billing_postcode: '90210',
+			billing_phone: '5550100',
+			billing_email: 'shopper+1@example.com',
+		} ) ) {
+			await page.locator( `#${ field }` ).fill( value );
+		}
+		await page.locator( '#payment_method_cheque' ).check( { force: true } );
+		await page.locator( '#place_order' ).click();
+		await page.waitForURL( /order-received/ );
+		const order = page.locator( '.woocommerce-table--order-details' );
+		await expect(
+			order.locator( 'img.cbuild-email-graphic' )
+		).toHaveAttribute( 'src', /graphics(\/|%2F)[0-9a-f]{32}/ );
+		await expect( order ).toContainText(
+			/(Your own graphic|Votre propre image)\s*:/
+		);
+		await expect( order ).toContainText(
+			/A one-off deck can’t be returned|A one-off deck can't be returned|Une planche unique/
+		);
+		const id = Number( /order-received\/(\d+)/.exec( page.url() )?.[ 1 ] );
+		expect( id ).toBeGreaterThan( 0 );
+		await login( page );
+		await page.goto(
+			`/wp-admin/admin.php?page=wc-orders&action=edit&id=${ id }`
+		);
+		const build = page.locator( '.cbuild-order' );
+		await expect( build.locator( '.cbuild-order__custom' ) ).toContainText(
+			/custom printed|imprimée sur mesure/
+		);
+		await expect(
+			build.locator( 'img.cbuild-order__graphic-image' )
+		).toHaveAttribute( 'src', /graphics(\/|%2F)[0-9a-f]{32}/ );
+		await axe( page, 'the Build box with a graphic', '.cbuild-order' );
 	} );
 } );
 

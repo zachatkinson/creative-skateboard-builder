@@ -769,6 +769,9 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		await page.evaluate( () => document.fonts.ready );
 		const at = await page.evaluate( () => performance.now() );
 		await page.getByRole( 'button', { name: 'View in 3D' } ).click();
+		// The button shows once its model is made, on the page's main thread, which a loaded machine slows past an
+		// expect's 5 s (#310, D-2784, as D-2612 found for the banner's test): wait for the model, then look.
+		await madeModels( page, 1 );
 		await expect( button( page ) ).toBeVisible();
 		await page.waitForTimeout( 500 );
 		const shifts = await page.evaluate(

@@ -29,8 +29,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class UploadLink {
 
 	/**
-	 * The step's cards, the picked one that takes a graphic given the link's words in `upload`, in its line of links,
-	 * `hasSwaps`, shown; each other's `upload` empty.
+	 * The step's cards, the picked one that takes a graphic given the link's words in `upload`, on its own line,
+	 * `hasUpload`, shown; each other's `upload` empty and its line hidden (D-2812).
 	 *
 	 * @since 1.10.0
 	 *
@@ -47,12 +47,15 @@ final class UploadLink {
 			static function ( mixed $card ) use ( $open ): array {
 				$card = Cast::map( $card );
 				if ( ! $open || true !== ( $card['checked'] ?? false ) || '' === Cast::str( $card['graphic'] ?? null ) ) {
-					return array( 'upload' => '' ) + $card;
+					return array(
+						'upload'    => '',
+						'hasUpload' => false,
+					) + $card;
 				}
-				// In the line the picked card holds for its swaps from the press, so nothing under it moves (#228).
+				// On a line of its own, apart from the swaps', which a deck never has (#135, D-2812).
 				return array(
-					'upload'   => UploadWords::link(),
-					'hasSwaps' => true,
+					'upload'    => UploadWords::link(),
+					'hasUpload' => true,
 				) + $card;
 			},
 			Cast::items( $step['options'] )

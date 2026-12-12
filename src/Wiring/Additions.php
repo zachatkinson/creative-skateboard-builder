@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Container;
 use CreativeBranding\SkateboardBuilder\Front;
 use CreativeBranding\SkateboardBuilder\Health;
 use CreativeBranding\SkateboardBuilder\Hooks;
+use CreativeBranding\SkateboardBuilder\Order;
 use CreativeBranding\SkateboardBuilder\Port;
 use CreativeBranding\SkateboardBuilder\Privacy;
 use CreativeBranding\SkateboardBuilder\Repository;
@@ -88,15 +89,27 @@ final class Additions {
 			// 1.9.0: a saved build keeps the shopper's own graphic placed on its deck (Zach's answer to S6, D-2150).
 			// From 1.10.0, the decks measured with the shop's bleed (D-2511).
 			self::adds( Service\ArtPlacing::class, static fn( Service\ArtPlacing $placing, Container $c ): object => $placing->withPrinting( $c->get( Port\PrintTerms::class ) )->withRemoved( $c->get( Service\RemovedGraphics::class ) ) ),
-			// 1.10.0: the purge lists the graphics' folder once a page (D-2729).
-			self::adds( Service\GraphicLeftovers::class, static fn( Service\GraphicLeftovers $leftovers, Container $c ): object => $leftovers->withWalk( $c->get( Port\OldGraphicFiles::class ) ) ),
-			self::adds( Service\GraphicPurge::class, static fn( Service\GraphicPurge $purge, Container $c ): object => $purge->withFolder( $c->get( Port\GraphicFiles::class ) ) ),
 			self::adds( Service\SavedBuilds::class, static fn( Service\SavedBuilds $saved, Container $c ): object => $saved->withArt( $c->get( Service\ArtPlacing::class ) ) ),
 			// 1.10.0: the free space's test and Info tab line (D-2549), the graphics' tests (#294, D-2731) and the graphics'
 			// name key's (D-2705), built when Site Health runs, none while the shop offers no graphic (D-2770).
 			self::adds( Health\SiteHealth::class, static fn( Health\SiteHealth $health, Container $c ): object => $health->withSpace( $c->lazy( Health\SpaceHealth::class ) )->withGraphics( $c->lazy( Health\GraphicHealth::class ) )->withUsed( $c->lazy( Port\GraphicsUsed::class ) )->withNameKey( $c->lazy( Health\NameKeyHealth::class ), $c->lazy( Health\NameKeyAction::class ) ) ),
 			// 1.10.0: no graphics' checks while the shop offers no graphic (D-2770).
 			self::adds( Health\GraphicMemoryHealth::class, static fn( Health\GraphicMemoryHealth $health, Container $c ): object => $health->withUsed( $c->lazy( Port\GraphicsUsed::class ) ) ),
+			self::graphics(),
+			self::adds( Abilities\BuildAbility::class, static fn( Abilities\BuildAbility $ability, Container $c ): object => $ability->withLimit( $c->lazy( Service\UserRateLimit::class ) ), Abilities\CheckBuildAbility::class, Abilities\PriceBuildAbility::class ),
+		);
+	}
+
+	/**
+	 * What 1.10.0 adds to the services that keep, show and send a shopper's own graphic.
+	 *
+	 * @return array<class-string, callable(object, Container): object>
+	 */
+	private static function graphics(): array {
+		return array_merge(
+			// 1.10.0: the purge lists the graphics' folder once a page (D-2729).
+			self::adds( Service\GraphicLeftovers::class, static fn( Service\GraphicLeftovers $leftovers, Container $c ): object => $leftovers->withWalk( $c->get( Port\OldGraphicFiles::class ) ) ),
+			self::adds( Service\GraphicPurge::class, static fn( Service\GraphicPurge $purge, Container $c ): object => $purge->withFolder( $c->get( Port\GraphicFiles::class ) ) ),
 			// 1.10.0: the disk's free space, checked before a graphic is written (D-2493, D-2547).
 			self::adds( Service\GraphicUploads::class, static fn( Service\GraphicUploads $uploads, Container $c ): object => $uploads->withSpace( $c->get( Port\DiskSpace::class ) )->withSaved( $c->get( Port\SavedBuildStore::class ) )->withCarted( $c->get( Port\GraphicsCarted::class ) ) ),
 			// 1.10.0: staff who may see an order see the graphics its lines hold (the release audit's SEC-4, D-2832).
@@ -104,7 +117,11 @@ final class Additions {
 			// 1.10.0: the export finds a guest's ordered graphics by the billing email (the release audit's SEC-6, D-2834).
 			self::adds( Privacy\GraphicPrivacyHooks::class, static fn( Privacy\GraphicPrivacyHooks $hooks, Container $c ): object => $hooks->withBilled( $c->lazy( Service\BilledGraphics::class ) ) ),
 			self::adds( Hooks\GraphicHooks::class, static fn( Hooks\GraphicHooks $hooks, Container $c ): object => $hooks->withSignIn( $c->lazy( Service\SignInGraphics::class ) ) ),
-			self::adds( Abilities\BuildAbility::class, static fn( Abilities\BuildAbility $ability, Container $c ): object => $ability->withLimit( $c->lazy( Service\UserRateLimit::class ) ), Abilities\CheckBuildAbility::class, Abilities\PriceBuildAbility::class ),
+			// 1.10.0: a build with the shopper's own graphic shows the graphic, never the stock deck, on the order's page, in
+			// its emails, in the Build box and on the assembly ticket (#288, D-2815, D-2816), and the order's deck line and its
+			// emails' notes say the graphic, its returns notice and the days it adds (D-2817).
+			self::adds( Order\CustomerOrderHooks::class, static fn( Order\CustomerOrderHooks $hooks, Container $c ): object => $hooks->withGraphics( $c->lazy( Port\GraphicReviews::class ), $c->lazy( Order\GraphicMail::class ), $c->lazy( Order\GraphicLineSaid::class ) ) ),
+			self::adds( Order\WorkshopView::class, static fn( Order\WorkshopView $view, Container $c ): object => $view->withGraphics( $c->get( Port\GraphicReviews::class ) ) ),
 		);
 	}
 

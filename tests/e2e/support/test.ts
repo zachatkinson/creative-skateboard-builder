@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 import { SITE } from './site';
 import { recordCoverage, recording } from './coverage';
 import { STATE } from './state';
+import { servedNote, watchServed } from './served';
 
 export { expect } from '@playwright/test';
 export type { Locator, Page } from '@playwright/test';
@@ -112,7 +113,7 @@ export const test = base.extend< {
 	// The builder's pieces are hydrated one region at a time (D-296), and in WebKit, which has no scheduler.yield,
 	// that takes some 100 ms past the load: a press before then is sent as the page would send it without the script.
 	// A page the store runs on waits for the builder's ready mark, set by its last region, as a shopper sees it settle.
-	page: async ( { page, javaScriptEnabled, browserName }, provide ) => {
+	page: async ( { page, javaScriptEnabled, browserName }, provide, info ) => {
 		// CBUILD_CPU_SLOW=<rate> slows the page's CPU that many times in Chromium, as a loaded machine slows it, so a
 		// test that waits on time and not on the state it needs fails on a quiet machine too (D-2611). A test that sets
 		// its own rate sets it over this one. Unset, nothing is slowed.
@@ -142,7 +143,19 @@ export const test = base.extend< {
 					};
 			}
 		}
+		const served = watchServed( page );
 		await provide( page );
+		// A failed test says what page it was last served: its status, title and the body's first 2 KB, so a check that
+		// finds nothing the server always writes tells the builder's page from an error page under load (#292, D-2790).
+		if ( info.status !== info.expectedStatus ) {
+			const title = await page
+				.title()
+				.catch( () => '(the tab was closed)' );
+			await info.attach( 'the page served', {
+				body: servedNote( await served(), title ),
+				contentType: 'text/plain',
+			} );
+		}
 	},
 } );
 

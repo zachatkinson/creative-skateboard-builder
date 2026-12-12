@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { test, expect, Page, SITE } from './support/test';
+import { stateAnswered } from './support/state';
 
 /**
  * The builder's look on the three themes of the spec's Quality bar, light and dark (docs/AUDIT.md: visual snapshots):
@@ -349,17 +350,30 @@ test.describe( 'The end state of each moment, Twenty Twenty-Five, light, desktop
 		}
 		return url.toString();
 	};
-	// The pick's answer awaited, not only aria-busy: busy is still false in the moment between the press and the request,
-	// and CI once took the trucks' picture there, without the trucks drawn (#173, D-542).
+	// A press's answer awaited and drawn, not only aria-busy: busy is still false in the moment between the press and the
+	// request, and CI once took the trucks' picture there (#173, D-542). The answer's arrival is not its drawing either:
+	// a run under load took the trucks' picture with the pick ticked and the board and total still the deck's, and with
+	// each answer held a second the step and No risers were shot before theirs (D-2792). So each waits for the state
+	// route's answer and then for the `cbuild:rendered` the builder sends once it has drawn one.
+	const drawn = async ( on: Page, press: () => Promise< unknown > ) => {
+		await on.evaluate( () => {
+			const seen = window as Window & { cbuildDrawn?: number };
+			seen.cbuildDrawn = 0;
+			document.addEventListener( 'cbuild:rendered', () => {
+				seen.cbuildDrawn = ( seen.cbuildDrawn ?? 0 ) + 1;
+			} );
+		} );
+		await stateAnswered( on, press );
+		await on.waitForFunction(
+			() =>
+				( ( window as Window & { cbuildDrawn?: number } ).cbuildDrawn ??
+					0 ) > 0
+		);
+	};
 	const choose = ( on: Page, name: string ) =>
-		Promise.all( [
-			on.waitForResponse( ( answer ) =>
-				/cbuild(%2F|\/)v1(%2F|\/)kits(%2F|\/)\d+(%2F|\/)state/.test(
-					answer.url()
-				)
-			),
-			on.getByRole( 'radio', { name: `Choose ${ name }` } ).check(),
-		] );
+		drawn( on, () =>
+			on.getByRole( 'radio', { name: `Choose ${ name }` } ).check()
+		);
 	const parts = () => ( {
 		deck: part( 'builder-test-deck-8-0' ),
 		trucks: part( 'builder-test-trucks-139' ),
@@ -381,11 +395,13 @@ test.describe( 'The end state of each moment, Twenty Twenty-Five, light, desktop
 			'step',
 			() => ( { deck: parts().deck, step: 'deck' } ),
 			( on ) =>
-				on
-					.locator( '.cbuild' )
-					.getByRole( 'button', { name: 'Next: Trucks' } )
-					.first()
-					.click(),
+				drawn( on, () =>
+					on
+						.locator( '.cbuild' )
+						.getByRole( 'button', { name: 'Next: Trucks' } )
+						.first()
+						.click()
+				),
 		],
 		[
 			'trucks',
@@ -419,10 +435,12 @@ test.describe( 'The end state of each moment, Twenty Twenty-Five, light, desktop
 				step: 'risers',
 			} ),
 			( on ) =>
-				on
-					.locator( '.cbuild' )
-					.getByRole( 'radio', { name: 'No risers' } )
-					.check(),
+				drawn( on, () =>
+					on
+						.locator( '.cbuild' )
+						.getByRole( 'radio', { name: 'No risers' } )
+						.check()
+				),
 		],
 		[
 			'turn',
