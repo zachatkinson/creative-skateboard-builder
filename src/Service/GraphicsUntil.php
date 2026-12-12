@@ -58,17 +58,21 @@ final class GraphicsUntil {
 		foreach ( $tokens as $token ) {
 			$until[ $token ] = false;
 		}
-		$asked = array_values( array_filter( array_map( 'strval', array_keys( $until ) ), GraphicToken::is( ... ) ) );
-		if ( array() === $asked ) {
-			return $until;
-		}
 		$owner = $this->owners->current( false )?->key;
 		$mine  = array();
 		foreach ( null === $owner ? array() : $this->store->ofOwner( $owner ) as $graphic ) {
 			$mine[ $graphic->token ] = $graphic;
 		}
-		$found = array_intersect_key( $mine, array_flip( $asked ) );
-		$rest  = array_values( array_diff( $asked, array_map( 'strval', array_keys( $found ) ) ) );
+		$found = array();
+		$rest  = array();
+		foreach ( array_keys( $until ) as $token ) {
+			$token = (string) $token;
+			if ( isset( $mine[ $token ] ) ) {
+				$found[ $token ] = $mine[ $token ];
+			} elseif ( GraphicToken::is( $token ) ) {
+				$rest[] = $token;
+			}
+		}
 		foreach ( array() === $rest ? array() : $this->store->recorded( $rest ) as $token ) {
 			$graphic = $this->own->find( $token );
 			if ( null !== $graphic ) {

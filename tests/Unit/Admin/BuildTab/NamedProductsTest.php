@@ -46,6 +46,10 @@ final class NamedProductsTest extends TestCase {
 			),
 		);
 		self::assertSame( array( 11, 12, 21, 22, 31 ), NamedProducts::ids( $slots, $presets ) );
+		// Lists and picks keyed alike in two rows: each row's own, none written over by the next row's key.
+		$keyed = array( 'slots' => array( array( 'sources' => array( 'products' => array( 'a' => 14 ) ) ), array( 'sources' => array( 'products' => array( 'a' => 15 ) ) ) ) );
+		$picks = array( 'presets' => array( array( 'picks' => array( 'deck' => 16 ) ), array( 'picks' => array( 'deck' => 17 ) ) ) );
+		self::assertSame( array( 14, 15, 16, 17 ), NamedProducts::ids( $keyed, $picks ) );
 	}
 
 	public function test_only_whole_numbers_above_zero_as_the_cards_name_them(): void {

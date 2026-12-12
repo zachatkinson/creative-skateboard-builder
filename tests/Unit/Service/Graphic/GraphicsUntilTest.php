@@ -9,20 +9,20 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service\Graphic;
 
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
-use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
+use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
+use CreativeBranding\SkateboardBuilder\Service\KeptUntil;
 use CreativeBranding\SkateboardBuilder\Service\GraphicsUntil;
 use CreativeBranding\SkateboardBuilder\Service\GraphicUntil;
-use CreativeBranding\SkateboardBuilder\Service\KeptUntil;
-use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
+use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
-use DateTimeImmutable;
-use DateTimeZone;
-use PHPUnit\Framework\Attributes\CoversClass;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use DateTimeZone;
+use DateTimeImmutable;
 
 /**
  * The 1.10.0 audit's ALL-D-1 (D-2978): a page of saved builds asks until when each graphic is kept in one read of the
@@ -122,6 +122,33 @@ final class GraphicsUntilTest extends TestCase {
 		self::assertEquals( self::at( '2026-12-13 12:00:00' ), $until[ self::ANOTHER ], 'found by itself, by the one rule for who may see it' );
 		self::assertFalse( $until[ self::GONE ], 'one with no record is not looked for' );
 		self::assertEquals( self::at( '2026-12-13 12:00:00' ), $until[ self::MINE ] );
+	}
+
+	public function test_a_page_of_the_shoppers_own_graphics_asks_for_them_once_and_for_no_other_record(): void {
+		$store = $this->createMock( \CreativeBranding\SkateboardBuilder\Port\GraphicStore::class );
+		$store->expects( self::once() )->method( 'ofOwner' )->with( 'user:5' )->willReturn( array( $this->graphics->records[ self::MINE ], $this->graphics->records[ self::HELD ] ) );
+		$store->expects( self::never() )->method( 'recorded' );
+		$store->expects( self::never() )->method( 'find' );
+		$own   = new OwnGraphics( $store, $this->graphics, $this->graphics, new GraphicRemoval( $store, $this->graphics, new FakeLogger() ) );
+		$until = ( new GraphicsUntil( $store, $this->graphics, $own, $this->graphics, $this->graphics ) )->of( array( self::HELD, 'not a token', self::MINE ) );
+		self::assertSame( array( self::HELD, 'not a token', self::MINE ), array_keys( $until ) );
+		self::assertNull( $until[ self::HELD ] );
+		self::assertFalse( $until['not a token'], 'what is not a token is asked of no record' );
+		self::assertEquals( self::at( '2026-12-13 12:00:00' ), $until[ self::MINE ] );
+	}
+
+	public function test_what_is_not_a_token_is_answered_each_and_no_session_is_started_to_ask(): void {
+		$this->graphics->asking = null;
+		self::assertSame(
+			array(
+				'not a token' => false,
+				'nor this'    => false,
+				'12'          => false,
+			),
+			$this->each()->of( array( 'not a token', 'nor this', '12' ) )
+		);
+		self::assertFalse( $this->each()->of( array( self::MINE ) )[ self::MINE ] );
+		self::assertNull( $this->graphics->asking, 'a page that only reads starts no session' );
 	}
 
 	public function test_the_shops_own_days_are_read(): void {

@@ -49,6 +49,7 @@ final class BoardSizesTest extends TestCase {
 			'four decimals at most'
 		);
 		self::assertSame( '(max-width: 560px) calc(100vw - 48px), (max-width: 1023px) 512px, (min-height: 960px) 576px, 60vh', BoardSizes::of( 1.0 ), 'the whole board' );
+		self::assertSame( '(max-width: 560px) calc(26vw - 12.48px), (max-width: 1023px) 134px, (min-height: 960px) 150px, 15.6vh', BoardSizes::of( 0.26 ), '133.12 is 134: up, not to the nearest' );
 	}
 
 	// On a 390 by 844 phone the stacked board is 342 px long (390 less the edges' 48), and `sizes` said 60vh, 506 px.

@@ -9,24 +9,24 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service\Graphic;
 
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\SpaceRefused;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
-use CreativeBranding\SkateboardBuilder\Port\DiskSpace;
-use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
-use CreativeBranding\SkateboardBuilder\Port\Logger;
-use CreativeBranding\SkateboardBuilder\Service\PurgeDaily;
-use CreativeBranding\SkateboardBuilder\Service\UploadAdmission;
-use CreativeBranding\SkateboardBuilder\Service\UploadRate;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryTally;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use PHPUnit\Framework\TestCase;
+use CreativeBranding\SkateboardBuilder\Service\UploadRate;
+use CreativeBranding\SkateboardBuilder\Service\UploadAdmission;
+use CreativeBranding\SkateboardBuilder\Service\PurgeDaily;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
+use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
+use CreativeBranding\SkateboardBuilder\Port\DiskSpace;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\SpaceRefused;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 
 /**
  * The release audit's ALL-C-3 (D-2980): `GraphicUploads` held two jobs, the checks that refuse and write nothing and

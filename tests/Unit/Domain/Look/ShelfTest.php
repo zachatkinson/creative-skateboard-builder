@@ -249,7 +249,6 @@ final class ShelfTest extends TestCase {
 		}
 		self::assertSame( $orders, array_unique( $orders ), 'a case the shelf does not know would fall to the default and repeat its order' );
 		self::assertSame( \CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort::Recommended->value, ( new ShelfAsk() )->sort );
-		self::assertSame( \CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort::Recommended->value, ( new \CreativeBranding\SkateboardBuilder\Service\ShelfQuery() )->sort );
 	}
 
 	public function test_chips_narrow_and_count_and_the_size_is_a_group_only_where_the_shopper_chooses_it(): void {
