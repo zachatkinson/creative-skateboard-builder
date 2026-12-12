@@ -1799,6 +1799,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2964 · The property tests reach the edges they name, and hold what must be accepted · 2026-12-12](#d-2964--the-property-tests-reach-the-edges-they-name-and-hold-what-must-be-accepted--2026-12-12)
 - [D-2965 · The settings tests read every card with terms, and all six printing settings a form without them keeps · 2026-12-12](#d-2965--the-settings-tests-read-every-card-with-terms-and-all-six-printing-settings-a-form-without-them-keeps--2026-12-12)
 - [D-2966 · The integration suite's default run has HPOS on, as its name says, and the activation test holds it · 2026-12-12](#d-2966--the-integration-suites-default-run-has-hpos-on-as-its-name-says-and-the-activation-test-holds-it--2026-12-12)
+- [D-2967 · No integration test or benchmark fires rest_api_init itself · 2026-12-12](#d-2967--no-integration-test-or-benchmark-fires-rest_api_init-itself--2026-12-12)
 - [D-2968 · WooCommerce's mark that a product's boxes were saved goes after each test, and four docblocks sit on their tests · 2026-12-12](#d-2968--woocommerces-mark-that-a-products-boxes-were-saved-goes-after-each-test-and-four-docblocks-sit-on-their-tests--2026-12-12)
 - [D-2969 · The lock's race says whether both processes were waiting, and is made again where one was late · 2026-12-12](#d-2969--the-locks-race-says-whether-both-processes-were-waiting-and-is-made-again-where-one-was-late--2026-12-12)
 
@@ -25120,6 +25121,16 @@ ALL-Q-4, with them: `StateRouteTest::test_a_failure_before_the_kit_is_read_write
 **Consequences.** The benchmarks stay on orders as posts, set by name in `tools/benchmark-integration.sh` (`CBUILD_HPOS=off`), where they ran until now without saying so. With HPOS on, WooCommerce asks its orders' table four times for every post deleted, of any type (`SELECT id, type FROM wc_orders WHERE id IN (…)` three times and an `EXISTS` once, counted with a `query` filter on lane 1), so the purge of 2,000 graphics takes 34,016 queries against a budget of 26,030 (13 a graphic) measured without them. The queries are WooCommerce's and the plugin deletes through WordPress as the rules ask. Holding the benchmarks to HPOS on means a budget of 17 a graphic, a floor moved: the owner's call, asked in the handback and not made here.
 
 **Tests.** Red before the bootstrap changed: `ActivationTest`'s compatibility case, "Failed asserting that false is true." The whole suite with HPOS on: 1,417 tests, and the only two failures were ALL-T-1's (D-2955), nothing of orders: the plugin's order code reads through WooCommerce's CRUD and holds under HPOS as built.
+
+**Status:** Accepted.
+
+### D-2967 · No integration test or benchmark fires rest_api_init itself · 2026-12-12
+
+**Context.** ALL-T-8: `do_action( 'rest_api_init', rest_get_server() )` builds a server not yet built, which fires the hook, and then fires it again, so every route's handlers are on the server twice. `IntegrationTestCase::restRoutes()` fires it once (D-2603), and fifteen lines under `tests/Integration` and two under `tests/Benchmark` still wrote the call.
+
+**Decision.** All seventeen call `$this->restRoutes()`, which does what each did where the server was already built and fires the hook once where it was not. `tests/Unit/Tools/IntegrationTestsTest.php` refuses the call in either folder.
+
+**Tests.** Red, the fifteen changed and the benchmarks not yet: `test_no_integration_test_or_benchmark_writes_the_call_itself`, "+ 0 => 'tests/Benchmark/GraphicPlacementBenchmarkTest.php:69' + 1 => 'tests/Benchmark/StateRouteBenchmarkTest.php:196'".
 
 **Status:** Accepted.
 

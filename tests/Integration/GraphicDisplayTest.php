@@ -63,8 +63,7 @@ final class GraphicDisplayTest extends CartTestCase {
 		rest_get_server();
 		$this->service( GraphicRoute::class )->register();
 		$this->service( PlacementRoute::class )->register();
-		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, to build the routes.
-		do_action( 'rest_api_init', rest_get_server() );
+		$this->restRoutes();
 		add_filter( 'woocommerce_set_cookie_enabled', '__return_false' );
 		wp_set_current_user( 0 );
 		WC()->session->set( GraphicKeys::SESSION, self::VISITOR );

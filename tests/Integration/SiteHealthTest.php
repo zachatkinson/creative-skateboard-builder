@@ -552,8 +552,7 @@ final class SiteHealthTest extends IntegrationTestCase {
 	 */
 	public function test_the_route_answers_who_may_see_site_health_and_nobody_else( string $route, string $test ): void {
 		$this->service( SiteHealth::class )->register();
-		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, to build the routes.
-		do_action( 'rest_api_init', rest_get_server() );
+		$this->restRoutes();
 		self::assertArrayHasKey( $route, rest_get_server()->get_routes( 'cbuild/v1' ) );
 		$this->truckThatDisagrees();
 
