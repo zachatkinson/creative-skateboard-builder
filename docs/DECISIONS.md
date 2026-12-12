@@ -1765,6 +1765,16 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2865 · The landing's and the lanes' tools hold in their rare cases: the scope job in the handback's drift check, a shared subject, a pidless lock, the partner checkout, a setup that died, and a refusal in its own words · 2026-12-11](#d-2865--the-landings-and-the-lanes-tools-hold-in-their-rare-cases-the-scope-job-in-the-handbacks-drift-check-a-shared-subject-a-pidless-lock-the-partner-checkout-a-setup-that-died-and-a-refusal-in-its-own-words--2026-12-11)
 - [D-2866 · The site runs' tools: the zip lifecycle puts back what it took, the update draws the straddling page, one list of the published releases, and a zip of git's files alone · 2026-12-11](#d-2866--the-site-runs-tools-the-zip-lifecycle-puts-back-what-it-took-the-update-draws-the-straddling-page-one-list-of-the-published-releases-and-a-zip-of-gits-files-alone--2026-12-11)
 - [D-2867 · One home each: a newer builder spec runs whole, the domain's shard count, the integration site's lookup, the manifest's decision numbers, Lighthouse's gates and PHPStan's stand-in versions · 2026-12-11](#d-2867--one-home-each-a-newer-builder-spec-runs-whole-the-domains-shard-count-the-integration-sites-lookup-the-manifests-decision-numbers-lighthouses-gates-and-phpstans-stand-in-versions--2026-12-11)
+- [D-2880 · Gate 22 counts the options table by either spelling, and the migration lock is on its list by D-021 (finishes ALL-G-6) · 2026-12-12](#d-2880--gate-22-counts-the-options-table-by-either-spelling-and-the-migration-lock-is-on-its-list-by-d-021-finishes-all-g-6--2026-12-12)
+- [D-2881 · Issue #95 stays open as the canary's home, and a red run's comment says whether it reached the tests · 2026-12-12](#d-2881--issue-95-stays-open-as-the-canarys-home-and-a-red-runs-comment-says-whether-it-reached-the-tests--2026-12-12)
+- [D-2882 · The duplication gate reads the tests and the tools too, against a baseline of their own that only shrinks; the size ceilings stay on shipped code · 2026-12-12](#d-2882--the-duplication-gate-reads-the-tests-and-the-tools-too-against-a-baseline-of-their-own-that-only-shrinks-the-size-ceilings-stay-on-shipped-code--2026-12-12)
+- [D-2883 · The state route's `view.graphic` and `view.proof` are private, the builder's own · 2026-12-12](#d-2883--the-state-routes-viewgraphic-and-viewproof-are-private-the-builders-own--2026-12-12)
+- [D-2884 · No rule keeps WordPress's functions out of `src/Service` or `src/Port`; D-020 stands · 2026-12-12](#d-2884--no-rule-keeps-wordpresss-functions-out-of-srcservice-or-srcport-d-020-stands--2026-12-12)
+- [D-2885 · The 1.10.0 audit's documentation findings: each doc says what the code does, and the cart's keys are held to PRIVACY.md · 2026-12-12](#d-2885--the-1100-audits-documentation-findings-each-doc-says-what-the-code-does-and-the-carts-keys-are-held-to-privacymd--2026-12-12)
+- [D-2886 · Three lines another lane is editing are corrected after both lanes land · 2026-12-12](#d-2886--three-lines-another-lane-is-editing-are-corrected-after-both-lanes-land--2026-12-12)
+- [D-2887 · The API snapshot reads a pack on a size's row and a layer image's codes · 2026-12-12](#d-2887--the-api-snapshot-reads-a-pack-on-a-sizes-row-and-a-layer-images-codes--2026-12-12)
+- [D-2888 · Words the 1.10.0 audit found wrong: the refused email's description, a note's translator comment, and two French terms · 2026-12-12](#d-2888--words-the-1100-audit-found-wrong-the-refused-emails-description-a-notes-translator-comment-and-two-french-terms--2026-12-12)
+- [D-2889 · Five long documents gain a contents list, PICTURE.md says the shopper's graphic, and five decisions gain their Status line · 2026-12-12](#d-2889--five-long-documents-gain-a-contents-list-picturemd-says-the-shoppers-graphic-and-five-decisions-gain-their-status-line--2026-12-12)
 
 ## The decisions
 
@@ -20805,6 +20815,8 @@ The graphics no order holds build up the same way on a lane's site, which lives 
 
 D-2293 says a limit in whole megapixels where it is whole, so a limit of one megapixel read "1 megapixels" in the Health label, the Health note and the two refusals that name megapixels. They go through `_n()` now, as D-1798 has a counted maximum. `_n()` reads its number as a whole one (WordPress's `NOOP_Translations::translate_plural()` casts it to int, wp-includes/pomo/translations.php:533), so 1.5 passed as a float would pick the singular. `GraphicWords::megapixelForm()` gives `_n()` the whole number where the amount is whole, so one megapixel is singular; for a decimal it gives the next whole number, and never less than two, since 0.5 and 1.5 take the plural in English and in French (whose `plural=(n > 1)` reads two as plural). A size in megabytes is said by its symbol, MB (Mo in French), which has no plural, so those sentences keep `__()`. fr_CA has both forms of each sentence.
 
+**Status:** Accepted.
+
 ### D-2310 · Gate 32 reads a PHPUnit skip called on `self::` as well as on `$this->` · 2026-12-08
 
 **Context.** The 1.9.0 release audit (TEST-1): gate 32's scanner (`tools/gate-exempts.php`, D-1253) matched only `->markTestSkipped(` and `->markTestIncomplete(`, but every PHP skip in `tests/` is written `self::markTestSkipped(`, as PHPUnit's static assertions are. A PHP test quarantined for an issue that later closed would never have been asked about, and its quarantine would have stayed on.
@@ -23667,6 +23679,8 @@ Cowork's 1.9.0 review, #297: once the site kept as many graphics no order holds 
 
 **Tests.** `SiteKeptTest` (the rows and the admin kit's form) and `SettingsPageTest::test_graphics_the_site_keeps_says_how_many_the_site_keeps_now_read_with_the_field`. Red without the code at SiteKeptTest.php:32 and :43 and SettingsPageTest.php:556. Breaks: the row's line left empty, red at SiteKeptTest.php:32; the line dropped from `aria-describedby`, red at SettingsPageTest.php:557.
 
+**Status:** Accepted.
+
 ### D-2733 · #294's lane audit: the editor's check asks only the types the shop takes, a type has one name, a direct test is added in one place, the profile's path is given and the Build tab asks once (#294) · 2026-12-09
 
 The lane audit of #294 and A4's batch (D-2778, 7378d83b..1e1eaccf) found three should-fixes and three minors in #294's code. This decision covers five; the sixth is D-2734.
@@ -23677,11 +23691,15 @@ The lane audit of #294 and A4's batch (D-2778, 7378d83b..1e1eaccf) found three s
 4. **No tracked file moved by a test.** `GraphicRouteTest` renamed `data/sRGB-v4.icc` in the mounted checkout to test a missing profile, so a killed run left the tree dirty and the profile gone. The profile is read from a path a constructor is given, and the test gives one that isn't there (D-2735, which replaced a filter first written here before it landed).
 5. **The Build tab asks once a panel.** The Layout card is built for the page with no script and for the admin kit, and each build asked the editors of each type. `BuildTab::withEditors()` (in place of 1.10.0's unreleased `withImages()`) keeps the answer for the panel.
 
+**Status:** Accepted.
+
 ### D-2734 · Where no editor saves any type the shop takes, the editor offers no upload and says the deck keeps its own graphic (amends D-2731) · 2026-12-09
 
 In #294's lane audit, finding 6: the builder never asked whether any type is saved, so a shop whose host can save neither JPEG nor PNG offered an upload certain to fail, and D-2731's refusal, "Choose another deck, or contact the shop.", sent the shopper to decks that all fail the same way. A control that can't succeed should not be offered; where the action is unavailable, say why where the control would be (Nielsen Norman Group, "Error-Message Guidelines" and "Preventing User Errors", <https://www.nngroup.com/articles/error-message-guidelines/>, <https://www.nngroup.com/articles/slips/>; GOV.UK Design System, "Question pages", on not asking what can't be answered, <https://design-system.service.gov.uk/patterns/question-pages/>).
 
 **Decision.** `view.graphic.closed` (a boolean, as WordPress binds an empty string to `hidden` as present) is true on the deck step where `UnsavedTypes::none()`: the upload form and the lead that names the types are hidden, and one line before them says "This shop can't take your own graphic right now, so your deck comes with its own graphic." The page with no script draws the same, since the server renders the bindings. Where one type the shop takes is still saved, the upload is offered as before, and a file of the other type is refused with D-2731's code and new words: "This shop can't save this type of image right now. Try another type of image, or contact the shop." The editors are asked only where the editor is shown, never off the deck step. Site Health and the Build tab are as D-2731 and D-2733 set them.
+
+**Status:** Accepted.
 
 ### D-2735 · The sRGB profile's path is a constructor's, not a filter (#294) · 2026-12-09
 
@@ -23690,6 +23708,8 @@ In #294's lane audit, finding 6: the builder never asked whether any type is sav
 **Decision.** No filter. `Support\SrgbFile` reads the profile from the path its constructor is given, the shipped `data/sRGB-v4.icc` (`SrgbProfile::FILE`) when it is given none, as the container builds it. `WpGraphicImages` and `WpPrintImages` take it through their constructors, defaulted, and `GraphicImagickEditor::forget()` is handed it by `WpGraphicImages`, its parameter optional as 1.9.0's caller passes none (PreviousReachesTest). `SrgbProfile::bytes()` stays as an `@api` delegate to it, since 1.9.0's editor reaches it across an update. The integration test builds `WpGraphicImages` with an `SrgbFile` on a missing path.
 
 **Tests.** `GraphicRouteTest::test_a_graphic_with_a_profile_is_refused_where_the_shipped_srgb_profile_is_missing`: red before the seam, `Class "…\SrgbFile" not found` at GraphicRouteTest.php:223. Break: the constructor's path ignored, red at :224 (the shipped profile's bytes read where null was expected). `SrgbProfileTest` reads the shipped file through `SrgbFile`.
+
+**Status:** Accepted.
 
 ### D-2736 · The picked deck that takes a graphic links to its upload, and the status says where it is (#295) · 2026-12-09
 
@@ -24678,5 +24698,118 @@ The login through PATH_INFO was not tried on a site. The refusal does not depend
 - `tools/focused-selftest.sh`: the case "edit assets/src/builder/three/stage.ts" under a map that counts no `cart.spec.ts` "did not print" the run with `cart.spec.ts` in it. Break: the test of the count turned round, 21 lines red. `tests/js/browser-map.test.ts` holds `uncounted()`.
 - `tools/site-tools-selftest.sh`: "FAILED: coverage.sh refuses a shard count that is no number, before it runs anything (ALL-J-2)"; "FAILED: and refuses one with a four-digit decision number (ALL-N-5)"; "FAILED: the Lighthouse summary marks a median against the config's own gate (ALL-N-12)" and "FAILED: and fails where the config names no gate for a metric (ALL-N-12)"; with `pcov.sh` as it was, "FAILED: the integration site is looked for in wp-env-site.sh alone (ALL-J-4)".
 - `tools/phpstan/analyse-selftest.sh`: "FAILED: tools/phpstan-bootstrap.php defines CBUILD_VERSION, and phpstan.neon's dynamicConstantNames lacks it (ALL-N-13)", and the same for `WC_VERSION`.
+
+**Status:** Accepted.
+
+### D-2880 · Gate 22 counts the options table by either spelling, and the migration lock is on its list by D-021 (finishes ALL-G-6) · 2026-12-12
+
+**Context.** D-2864 widened gate 22 to the comments' tables and left `$wpdb->options` out: `MigrationRepository` writes it in five statements, and listing that file needs its line in `docs/AUDIT.md`, which `tests/Unit/AuditCoreTablesTest.php` holds to `tools/core-tables-allowed.txt`. The tools lane could not edit AUDIT.md.
+
+**Decision.** `options` joins the `$wpdb->` alternation in `tools/gates.sh`. `src/Repository/MigrationRepository.php` is on the allowed list with D-021, whose reason stands: the lock is one atomic statement, which `add_option()` and `update_option()` cannot be. AUDIT.md's exception names `MigrationRepository` and D-021 beside the other two. `Uninstaller`, the other file that names the table, was listed already (D-2036).
+
+**Tests.** `tests/Fixtures/gates/22-wpdb-options-in-a-repository.fixture`, in `tools/gates-selftest.sh`. Red before: "Gates self-test: gate 22 did not reject 22-wpdb-options-in-a-repository." Break: the lock's line taken off the allowed list, and gate 22 names the five statements of `MigrationRepository`.
+
+**Status:** Accepted.
+
+### D-2881 · Issue #95 stays open as the canary's home, and a red run's comment says whether it reached the tests · 2026-12-12
+
+**Context.** The 1.10.0 audit's ALL-N-1 found the weekly canary had failed at its own start since 7 December, so WordPress trunk went untested while issue #95 read as one more red run. D-2861 fixed the start. The verifier asked whether #95 should be closed and opened again on the first run that reaches the tests. The owner's decision (Zach, 11 December 2026): #95 stays open as the trunk canary's home, and the canary comments on it when a run fails before reaching the tests.
+
+**Decision.** `tools/canary-issue.sh` writes the comment, with `gh`, in place of the workflow's inline script. It comments on the open issue labelled `canary` with the canary's title, which is #95, and opens one only where none is open. `.github/workflows/canary.yml` gives it the outcomes of the three steps before the tests: the override (`pins`), the start (`start`) and the trunk check (`trunk`). Where one did not pass, the comment says the run failed before it reached the tests, that WordPress trunk was not tested that week, and which step stopped it; a step before the override is named as the checkout, the packages or the build. Where all three passed it says the sites ran trunk and a test or a check failed. A list of issues that can't be read fails the step and writes nothing, so no second issue is opened by a failed read. The token is on that one step.
+
+**Tests.** `tools/canary-issue-selftest.sh`, in `composer gates`, 23 cases with a stand-in `gh`. Red before, against the workflow as it was: "FAILED: the canary runs the script when red", "FAILED: the workflow has a step with the id start", "FAILED: the workflow has a step with the id trunk", "FAILED: and gives the script its outcome" three times and "FAILED: the token is named once, on the step that comments". Break: the script made to pass over the three outcomes, and five cases are red, the first "FAILED: and says trunk was not tested, before the tests". actionlint and zizmor are clean (`tools/workflow-lint.sh`). The step itself has not run on GitHub: the canary's next run, or one started by hand, is its first.
+
+**Status:** Accepted. The owner's decision.
+
+### D-2882 · The duplication gate reads the tests and the tools too, against a baseline of their own that only shrinks; the size ceilings stay on shipped code · 2026-12-12
+
+**Context.** The 1.10.0 audit's ALL-J-5 and ALL-K-1 (with Q-6 and T-11, the same class): jscpd read `src`, `assets/src` and `templates` alone (D-1033), so about ten families of clones in `tests/e2e` and more in the PHP tests and `tools/` were held by nothing. Widening a gate's scope was the owner's call. The owner's decision (Zach, 11 December 2026): the duplication gate is widened to `tests/` and `tools/` with a baseline of their own that only shrinks, and the size ceilings stay on shipped code.
+
+**Decision.** `tools/duplication.mjs` reads two scopes in one run, each against its own list: the plugin's, as before, and `tests` and `tools` against `tools/duplication-tests-baseline.json`. The second scope leaves out `tests/Fixtures`, the browser tests' snapshots, any `vendor` or `node_modules` folder and every JSON file: they are data or generated, and no code can share them. Same mode, same 70 tokens, same key (the two files and the length). A new clone fails the run, named; one gone from the code fails it until `--update` takes it off the list. The first list holds 295 clones, 1.51 % of 234,337 lines. They were there when the gate first read them, so the file gives one reason for them all, where the plugin's list gives one beside each clone; a list with no reason fails. Gate 27's size ceilings (`tools/gate-size.php`, `tools/gate-size-ts.mjs`) are not widened.
+
+A change that moves a line count inside a listed clone reads as one clone gone and one new, as it does in the plugin's list. The answer is to make it one piece of code, or where the change only shortened it, `--update`.
+
+**Tests.** `npm run check`'s `duplication` step is the test. Red before: with the new list empty, the run named each of the 295, the first "New clone: tests/Benchmark/ComposerBenchmarkTest.php:40 and tests/Integration/CartPictureTest.php:58 (21 lines). Make it one piece of code." and ended "Duplication, the tests and tools: 295 clones, 1.51 % of 234337 lines (weak mode), against 0 in the baseline."
+
+**Status:** Accepted. The owner's decision. Amends D-1033's scope.
+
+### D-2883 · The state route's `view.graphic` and `view.proof` are private, the builder's own · 2026-12-12
+
+**Context.** The 1.10.0 audit's ALL-S-5: `docs/HOOKS.md` says of the state route's `view` that only `view.scene` and `view.three` are public and "Nothing else under `view` is", and then documents `view.graphic` and `view.proof` in rows of their own with `@since`, saying nowhere that they are private. The audit left the call to the owner.
+
+**Decision.** The owner's decision (Zach, 11 December 2026): both are private, the builder's own. HOOKS.md keeps the two rows, since the builder's templates, scripts and tests are read against them, and each now starts by saying it is private, not for other plugins, and may change in any release. The sentence under `view` names the two and says the same. Nothing in the code changes, and neither key is in the API snapshot, which holds no key under `view` but the two public ones.
+
+**Status:** Accepted. The owner's decision.
+
+### D-2884 · No rule keeps WordPress's functions out of `src/Service` or `src/Port`; D-020 stands · 2026-12-12
+
+**Context.** The 1.10.0 audit's ALL-C-1: gate 6 and PHPStan's domain rule keep WordPress's functions out of `src/Domain` only. `Service\UnitSigns` calls two translation functions, on purpose (D-1321), and `Service\GraphicPurge` read `DAY_IN_SECONDS`. The audit asked whether `Service` and `Port` should have the domain's rule. A new gate was the owner's call.
+
+**Decision.** The owner's decision (Zach, 11 December 2026): no such rule. D-020 stands as written: deptrac keeps WordPress's and WooCommerce's classes out of `Domain`, `Port` and `Service`, and their global functions are refused in the domain alone. `GraphicPurge`'s constant is another lane's fix, under ALL-C-2, and needs no rule to make it.
+
+**Status:** Accepted. The owner's decision.
+
+### D-2885 · The 1.10.0 audit's documentation findings: each doc says what the code does, and the cart's keys are held to PRIVACY.md · 2026-12-12
+
+**Context.** The 1.10.0 release audit's verified documentation findings (DOCS-1, 2, 4, 5, 7 and 9; UX-2 and UX-10; ALL-O-1 to O-6, O-9, O-10, O-12 to O-14, O-16, O-17 and O-19 to O-22; ALL-S-3, S-4, S-6 and S-9 to S-20; ALL-T-2). In each the code was right and a document was behind it.
+
+**Decision.** The documents follow the code, and nothing in the plugin changes.
+
+- **HOOKS.md.** `schema/settings.json` is described through 1.10.0. `switch_defaults` has its row under Settings keys, and `shop_switches` and `own_graphic` theirs with the twelve switches. The graphics' section says the name key as built (D-2807): made by the first file stored, a lost key's files still found by the stem each record keeps, and the print file named by the stem and the order's item. Site Health's rows gain the free space test and the name key's, with its admin action. The deck's button is "Build a complete with this deck" (D-253), and the checkout's refusal of a deck whose graphic is gone is listed with its status.
+- **PRIVACY.md.** The cart's row names `cbuild_graphic`; the review's fields and the six print settings are listed; Site Health's tests are said to send nothing.
+- **SETTINGS.md, readme.txt, A11Y.md.** The capability is `manage_woocommerce`. The readme no longer says a build with a graphic cannot be ordered, gains 1.10.0's lines, and gives the swap's share as STANDARDS.md does. A11Y.md lists the turn keys `[` and `]`, 1.10.0's nine additions and a manual step for the review box.
+- **The rest.** ASSURANCE.md, STANDARDS.md (the layout, the inline style rule and the email templates' exception, D-2510), PROJECT.md, ADMIN-KIT.md, BENCHMARK.md and PICTURE.md's phone bar say what is there.
+- **SPEC.md and ROADMAP.md** keep their words. Where a later decision changed what was built, a dated note under the passage names the decision.
+
+**Tests.** `CartKeysDocsTest` holds each of `Options::cartKeys()` to PRIVACY.md's cart row. Red before the row named it: "Failed asserting that two arrays are identical", the missing key `cbuild_graphic`, at `CartKeysDocsTest.php:39`. Break: the key taken out of the row turns it red again. The other edits are held by gate 31, the API check and markdownlint.
+
+**Status:** Accepted.
+
+### D-2886 · Three lines another lane is editing are corrected after both lanes land · 2026-12-12
+
+**Context.** ALL-O-11 (the upload's 507 where the disk is short, in HOOKS.md's upload row), ALL-O-7 (ImageMagick under its own limits, in the print file's row) and ALL-O-4's second place (SECURITY.md's A01 line, six settings) are each on a long line that group S's lane, not yet landed, rewrites. Two lanes editing one line make a conflict the merge drivers cannot join.
+
+**Decision.** This lane leaves the three lines alone. A script outside the repository holds the three edits and is run on the landing tree once both lanes are in; its edits are then committed as docs. ALL-O-4's first place, SECURITY.md's injection line, is corrected here.
+
+**Status:** Accepted.
+
+### D-2887 · The API snapshot reads a pack on a size's row and a layer image's codes · 2026-12-12
+
+**Context.** The 1.10.0 audit's ALL-S-2: `tools/api-surface.php` read the spec import's codes from five files, so `pack_on_size` (`Service\PackOnSize`), `layer_not_image`, `layer_not_found` and `layer_ambiguous` (`Service\LayerCheck`) and `Domain\Picture\LayerError`'s four cases were in no group of the snapshot. HOOKS.md listed the seven layer codes and gave `pack_on_size` only in the `pack_wheels` column's row.
+
+**Decision.** The three files join the list, with a pattern for an enum's cases beside the one for constants. HOOKS.md's "Why a row is not written" lists `pack_on_size` from 1.9.0. It shipped in 1.9.0 before the snapshot read it, so 1.9.0's released changelog entry is left as it was, as D-2316 left `pack_faces_fall_back`'s. Two rows this lane's D-2885 edited named an item ahead of its own row, which dated it to that row's version; they say it in words.
+
+**Tests.** `composer api:check`, red once the tool read the files: "The public API differs from tests/Fixtures/api-surface.json", `import_codes` gaining eight. Green with the snapshot made again: "API surface: 460 items match the snapshot, docs/HOOKS.md and CHANGELOG.md."
+
+**Status:** Accepted.
+
+### D-2888 · Words the 1.10.0 audit found wrong: the refused email's description, a note's translator comment, and two French terms · 2026-12-12
+
+**Context.** Four findings that are the wording itself, and two comments.
+
+- **UX-14.** The Graphic refused email was described in WooCommerce's list as sent "once the deck is refunded". A refusal on an unpaid order, or one paid by a method that cannot refund, refunds nothing (D-2692), and the email says which.
+- **UX-12.** A product's note under Rank had no translator comment, so make-pot gave it the one beside it, "A field's help, 140 characters at most", and it is 191 characters.
+- **UX-4.** Two French sentences about a saved build's graphic said "ensemble", the kit's word, for the shopper's build, which is "montage" everywhere else.
+- **UX-13.** French wrote the unit "ppp" on the settings card and "PPP" to the shopper.
+- **ALL-G-8, ALL-I-5.** `HealthResult`'s docblock named two of the five classes that build with it, and the media script's said "PNG and WebP alone" where the button's own list decides.
+
+**Decision.** The description reads "with the reason and whether the deck is refunded". The note has its own comment, which says it is drawn whole and has no limit. French says "montage" and "PPP" in every place. The two comments say what the code does. The French is committed alone (D-922), and the POT is the landing tree's.
+
+**Tests.** `GraphicEmailWordsTest` holds the description: red with the old words in the class, "Failed asserting that two arrays are identical". The translator comment is held by the translators gate on the landing tree, where the POT is made.
+
+**Status:** Accepted.
+
+### D-2889 · Five long documents gain a contents list, PICTURE.md says the shopper's graphic, and five decisions gain their Status line · 2026-12-12
+
+**Context.** The 1.10.0 audit's ALL-O-18, ALL-S-7, ALL-S-8, DOCS-6 and DOCS-10.
+
+**Decision.**
+
+- **Contents.** A11Y.md, AUDIT.md, PROJECT.md, SPEC-CONFIGURATOR.md and UX-RESEARCH.md each open with a Contents list of their second and third level headings, as HOOKS.md and SETTINGS.md do. markdownlint's link fragments rule holds each link to a heading.
+- **PICTURE.md** has a section for the shopper's own graphic: on the deck's layer, in the photo's place (D-2250), in the description (D-2265), in 3D, and in place of the composed pictures after the review (D-2815).
+- **UX-RESEARCH.md** keeps its table of options as researched, with a note that the 3D view shipped as a three.js scene (D-470).
+- **Status lines.** D-2306 and D-2732 to D-2735 ended without one. Each gains "Accepted." and no other word of theirs changes: the line is the entry's form, not its content.
+- **The changelog's fragments.** Three bullets of A4's that add a public name, a refusal code, an option and a meta key, move from Fixed to Added, and the defaults' bullet names `switch_defaults` and `shop_switches`. The missing full stop DOCS-6 named was already there.
+- **AUDIT.md** names the second duplication list (D-2882).
 
 **Status:** Accepted.

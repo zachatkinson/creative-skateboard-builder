@@ -20,7 +20,7 @@ A shop that runs a released zip of the plugin on a supported WordPress and WooCo
 
 | Who | What they can do | What they want |
 | --- | --- | --- |
-| A visitor or a bot | Send any request to the shop's pages, the state route (`cbuild/v1/state`), the graphics routes and the plain forms, with any parameters, cookies and files | A part at another price, a build that does not fit, another shopper's builds or graphics, a slow or full site, code run on the server or in another shopper's browser |
+| A visitor or a bot | Send any request to the shop's pages, the state route (`cbuild/v1/kits/<id>/state`), the graphics routes and the plain forms, with any parameters, cookies and files | A part at another price, a build that does not fit, another shopper's builds or graphics, a slow or full site, code run on the server or in another shopper's browser |
 | A signed-in shopper | The same, as their own account | Another customer's saved builds, graphics or orders |
 | Staff below `manage_woocommerce` | wp-admin as their role allows | The plugin's settings, kits, imports or other customers' graphics |
 | Another site | Pages that post forms to the shop or load its addresses in a shopper's browser | A request made as the shopper (cross-site request forgery), the shopper's data read across origins |
@@ -32,7 +32,7 @@ A shop that runs a released zip of the plugin on a supported WordPress and WooCo
 1. **The browser to the server.** Everything the browser sends is untrusted: a build is part, kit and preset IDs, each checked on every use; prices, fit and totals are the server's, from the one fit engine in `src/Domain` (CLAUDE.md, Rules: One engine, Trust). The routes have a `permission_callback`, a schema for their arguments, a rate limit per address and `Cache-Control: no-store`.
 2. **A shopper to another shopper.** Saved builds and graphics belong to an account or a WooCommerce session, checked on every request; anyone else is answered 404 as though there were nothing there (`OwnGraphics::find()`, docs/SECURITY.md A01).
 3. **The shop's front to wp-admin.** Every admin action checks a capability and a nonce; input is sanitised where it arrives and output escaped where it is printed.
-4. **The plugin to the database and the files.** SQL only in `src/Repository/` and `src/Install/`, always prepared; products and orders only through WooCommerce's CRUD. Files only under `uploads/creative-skateboard-builder/`, named by the server's tokens and hashes, never by anything sent.
+4. **The plugin to the database and the files.** SQL only in `src/Repository/` and `src/Install/`, always prepared; products and orders only through WooCommerce's CRUD. Files only under `uploads/creative-skateboard-builder/`, named by the server's tokens and hashes, never by anything sent, and on a network one must-use file the plugin writes itself, `creative-skateboard-builder-network.php` in `wp-content/mu-plugins` (D-220).
 5. **The server to the network.** One outbound request, the update manifest, and the release zip it names, over HTTPS with no redirect followed, the zip's SHA-256 checked before WordPress installs it (gate 5).
 6. **The repository to the shop.** A change reaches `main` only through a pull request with every required CI job green; a release is built by `release.yml` from the tag, signed with SLSA provenance on a runner with no secret, and published to `zachatkinson/creative-releases` (docs/SECURITY.md, The repository).
 
@@ -59,7 +59,7 @@ Each class is mapped to the CWE Top 25 and OWASP's Top 10, with where the code c
 | Cross-site scripting (CWE-79) | Output escaped where it is printed; no markup built in the shopper's JavaScript; a graphic served sandboxed | PHPCS `WordPress.Security.EscapeOutput`, Plugin Check, the template contract tests |
 | Cross-site request forgery (CWE-352) | A nonce on every admin action and every graphics write; the plain form checks its origin (`SameOrigin`) | Integration tests per route and form (docs/SECURITY.md A01, A07) |
 | Missing or broken authorization (CWE-862, CWE-863) | `permission_callback` on every route; ownership checked in each callback; a capability on each admin action | Integration tests that another shopper's and a visitor's requests are answered 404 |
-| Unrestricted upload (CWE-434) | JPEG or PNG by content and header, size and pixel caps before decoding, saved again by WordPress's editor with metadata stripped, named by a random token, served sandboxed | `GraphicRouteTest`, `GraphicUploadsTest`, the upload benchmarks |
+| Unrestricted upload (CWE-434) | JPEG or PNG by content and header, size and pixel caps before decoding, saved again by WordPress's editor with metadata stripped, named by a hash of a random token under the site's own key (D-2700), served sandboxed | `GraphicRouteTest`, `GraphicUploadsTest`, the upload benchmarks |
 | Path traversal (CWE-22) | A file's name is the server's token, and the folder refuses a name that is not its own base name | `GraphicFolder::at()` and its tests |
 | Deserialization and code injection (CWE-502, CWE-94) | `unserialize`, `eval`, `extract` and the shell functions banned; no PHP object stored | Gate 2 |
 | Resource exhaustion (CWE-400, CWE-770) | Rate limits per address on every public route, capped queues and folders, memory checked before an image decodes | Integration tests of each limit; the benchmarks |

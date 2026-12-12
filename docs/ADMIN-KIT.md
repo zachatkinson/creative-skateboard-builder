@@ -27,7 +27,7 @@ M15's screens are built on one kit: a server form, described once in PHP, that D
 ## A screen, in PHP
 
 ```php
-use CreativeBranding\SkateboardBuilder\Admin\Form\{Assets, Card, Errors, Field, Form, Mount};
+use CreativeBranding\SkateboardBuilder\Admin\Form\{Card, Errors, Field, Form, KitAssets, Mount};
 
 $form = Form::of(
     'cbuild-settings',

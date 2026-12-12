@@ -585,8 +585,10 @@ $cbuild_surface['check_codes'] = cbuild_api_sorted( $cbuild_check_codes );
 // The spec import's codes, which HOOKS.md lists as public: why a file is not read and why a row is not written, each a
 // string constant of the import's, the upload's, the writer's, the stored specs' or the pack's, read from its source
 // (the 1.9.0 audit's ALL-A2-5, D-2441). The import's job and the writer's key for a table's problem are names, not codes.
+// From 1.10.0 also a pack on a size's row and a layer image's, the check's constants and the domain's enum, which the
+// list had left out (the 1.10.0 audit's ALL-S-2, D-2887).
 $cbuild_import_codes = array();
-$cbuild_import_files = array( 'Port/UploadRefused', 'Service/SpecImport', 'Service/SpecWriter', 'Domain/Spec/StoredSpecs', 'Service/PackWheels' );
+$cbuild_import_files = array( 'Port/UploadRefused', 'Service/SpecImport', 'Service/SpecWriter', 'Domain/Spec/StoredSpecs', 'Service/PackWheels', 'Service/PackOnSize', 'Service/LayerCheck', 'Domain/Picture/LayerError' );
 foreach ( $cbuild_import_files as $cbuild_import_file ) {
 	$cbuild_import_path   = $cbuild_root . '/src/' . $cbuild_import_file . '.php';
 	$cbuild_import_source = is_readable( $cbuild_import_path ) ? (string) file_get_contents( $cbuild_import_path ) : '';
@@ -597,6 +599,10 @@ foreach ( $cbuild_import_files as $cbuild_import_file ) {
 			}
 		}
 	}
+	// An enum's cases, as the layer image's errors are written.
+	if ( preg_match_all( "/^\\tcase [A-Za-z]+\\s*=\\s*'([a-z_0-9]+)';/m", $cbuild_import_source, $cbuild_found ) > 0 ) {
+		$cbuild_import_codes = array_merge( $cbuild_import_codes, $cbuild_found[1] );
+	}
 }
 $cbuild_surface['import_codes'] = cbuild_api_sorted( array_values( array_unique( $cbuild_import_codes ) ) );
 // When a group joined the snapshot, where its items shipped before it: the changelog is checked from then on.
@@ -605,7 +611,10 @@ $cbuild_joined = array(
 	'import_codes' => '1.9.0',
 );
 // An item that shipped before the snapshot read it: its released entry is left as it was (D-2316).
-$cbuild_joined_items = array( 'pack_faces_fall_back' => '1.9.0' );
+$cbuild_joined_items = array(
+	'pack_faces_fall_back' => '1.9.0',
+	'pack_on_size'         => '1.10.0',
+);
 
 // Groups that describe another group's items, or whose values are too plain a word to look for in the docs, and are
 // held by the snapshot alone.

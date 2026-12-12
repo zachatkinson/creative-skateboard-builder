@@ -387,12 +387,12 @@ fi
 # access; docs/AUDIT.md §2): a repository's SQL is on the plugin's own tables. A file that must read core's in one
 # statement is named in tools/core-tables-allowed.txt with the decision that says why, and each entry there must cite
 # one. M15's audit found a count on posts and postmeta that matched serialized meta (D-800). A table written after
-# $wpdb->prefix or base_prefix is matched too (D-1561). The comments' tables count by either spelling (ALL-G-6, D-2864). The options table
-# counts only after a prefix still: `$wpdb->options` waits for the migration lock's line in the allowed list and in
-# docs/AUDIT.md, which tests/Unit/AuditCoreTablesTest.php holds together.
+# $wpdb->prefix or base_prefix is matched too (D-1561). The comments' tables count by either spelling (ALL-G-6, D-2864), and
+# so does the options table: the migration lock's statements are on the allowed list by D-021, and docs/AUDIT.md names
+# them, which tests/Unit/AuditCoreTablesTest.php holds together (D-2880).
 if gate 22; then
 	allowed="$tools/core-tables-allowed.txt"
-	core='\$wpdb->(posts|postmeta|users|usermeta|comments|commentmeta)([^a-z_]|$)|prefix\}?['"'"'".[:space:]]*(posts|postmeta|users|usermeta|comments|commentmeta|options)([^a-z_]|$)|(wc_orders|wc_orders_meta|wc_order_addresses|wc_order_operational_data|woocommerce_order_items|woocommerce_order_itemmeta)([^a-z_]|$)'
+	core='\$wpdb->(posts|postmeta|users|usermeta|comments|commentmeta|options)([^a-z_]|$)|prefix\}?['"'"'".[:space:]]*(posts|postmeta|users|usermeta|comments|commentmeta|options)([^a-z_]|$)|(wc_orders|wc_orders_meta|wc_order_addresses|wc_order_operational_data|woocommerce_order_items|woocommerce_order_itemmeta)([^a-z_]|$)'
 	hits=""
 	if [ -d src/Repository ] || [ -d src/Install ]; then
 		hits="$(grep -rnE "$core" src/Repository src/Install --include='*.php' 2> /dev/null | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
