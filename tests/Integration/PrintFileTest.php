@@ -278,6 +278,8 @@ final class PrintFileTest extends IntegrationTestCase {
 	// The release audit's UPD-6 and UPD-3 (D-2835): the print job is filed in a group of its own, and each activation
 	// queues the walk that queues it again for an approved line with no file, which deactivation's cancel left so.
 	public function test_activation_queues_the_print_file_an_approved_line_is_owed_in_its_own_group(): void {
+		// The order holds the graphic, as the checkout writes it: the walk finds a graphic's orders by its record.
+		$this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicHolds::class )->hold( self::TOKEN, $this->order->get_id() );
 		$this->approve();
 		$args = array(
 			'order' => $this->order->get_id(),
@@ -340,7 +342,7 @@ final class PrintFileTest extends IntegrationTestCase {
 		self::assertContains( \CreativeBranding\SkateboardBuilder\Words\ReviewWords::approved( 'Deck to print' ), $this->notes() );
 		// The line waits again, as a second deck's would, so it can be refused.
 		$line = $this->line();
-		$line->delete_meta_data( GraphicLineKeys::REVIEW );
+		$line->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->toArray() );
 		$line->save();
 		$reasons = \CreativeBranding\SkateboardBuilder\Words\ReviewWords::kept( $this->service( \CreativeBranding\SkateboardBuilder\Port\PrintTerms::class )->settings() );
 		self::assertNull( $this->service( GraphicApproval::class )->refuse( $this->order->get_id(), $this->item, $reasons[0], $reasons, 1, 'by hand', 'failed %s' ) );

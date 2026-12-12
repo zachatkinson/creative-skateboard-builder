@@ -155,7 +155,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertStringEndsWith( '#' . GraphicReviewBox::SAID_ID, $back, 'the notice, which takes focus (F11, D-2695)' );
 		$review = $this->review();
 		self::assertSame( array( 'approved', '', get_current_user_id() ), array( $review['state'], $review['reason'], $review['by'] ) );
-		self::assertTrue( as_has_scheduled_action( GraphicApproval::PRINT_JOB, array( 'order' => $this->order->get_id(), 'item' => $this->item ), 'creative-skateboard-builder' ) );
+		self::assertTrue( as_has_scheduled_action( GraphicApproval::PRINT_JOB, array( 'order' => $this->order->get_id(), 'item' => $this->item ), \CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys::PRINT_GROUP ), 'in the print jobs\' own group (UPD-6, D-2835)' );
 		self::assertContains( 'Your own graphic on Deck to print is approved and goes to print.', $this->notes( false ) );
 		self::assertSame( array(), $this->notes( true ), 'the note is staff\'s: the email tells the shopper (D-2510)' );
 		$mails = $this->mails();

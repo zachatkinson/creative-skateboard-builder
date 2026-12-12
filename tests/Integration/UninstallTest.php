@@ -160,7 +160,7 @@ final class UninstallTest extends IntegrationTestCase {
 		self::assertNull( get_post( $binned ), 'a spec table in the bin left behind' );
 		self::assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE post_type = %s', $wpdb->posts, Options::POST_TYPE_SPEC_TABLE ) ) );
 		self::assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE post_type = %s', $wpdb->posts, \CreativeBranding\SkateboardBuilder\Support\GraphicKeys::POST_TYPE ) ), 'the shoppers\' graphics\' records' );
-		self::assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE meta_key LIKE %s', $wpdb->postmeta, $wpdb->esc_like( '_cbuild_' ) . '%' ) ), 'meta of the plugin\'s left behind' );
+		self::assertSame( array(), $wpdb->get_results( $wpdb->prepare( 'SELECT m.meta_key, p.post_type FROM %i m LEFT JOIN %i p ON p.ID = m.post_id WHERE m.meta_key LIKE %s', $wpdb->postmeta, $wpdb->posts, $wpdb->esc_like( '_cbuild_' ) . '%' ), ARRAY_A ), 'meta of the plugin\'s left behind' );
 		self::assertNotNull( get_post( $page ), 'the shop\'s pages are never touched' );
 		self::assertFalse( metadata_exists( 'post', $records['product'], Options::META_SPECS ), 'a part\'s specs left behind' );
 		self::assertFalse( metadata_exists( 'post', $records['product'], Options::META_LAYER ), 'a part\'s layer image left behind' );
@@ -388,9 +388,17 @@ final class UninstallTest extends IntegrationTestCase {
 		$part  = self::factory()->post->create( array( 'post_type' => 'product' ) );
 		add_post_meta( $order, '_cbuild_graphic_waiting_sent', '1' );
 		add_post_meta( $part, '_cbuild_later_release', 'x' );
-		$this->withRealTables( static fn() => Uninstaller::site() );
-		self::assertSame( '1', get_post_meta( $order, '_cbuild_graphic_waiting_sent', true ), 'the order keeps its record' );
-		self::assertSame( '', get_post_meta( $part, '_cbuild_later_release', true ), 'a key on no order still goes by the prefix' );
+		try {
+			$this->withRealTables( static fn() => Uninstaller::site() );
+			self::assertSame( '1', get_post_meta( $order, '_cbuild_graphic_waiting_sent', true ), 'the order keeps its record' );
+			self::assertSame( '', get_post_meta( $part, '_cbuild_later_release', true ), 'a key on no order still goes by the prefix' );
+		} finally {
+			// Uninstall drops tables, which ends the test's transaction, so the order it kept would stay for the tests
+			// after it: it is deleted here, and that kept too.
+			wp_delete_post( $order, true );
+			wp_delete_post( $part, true );
+			self::commit_transaction();
+		}
 	}
 
 	// The whole pass's ALL-G-1 (D-2838): Action Scheduler's store throws where an action's row is gone by the time it
