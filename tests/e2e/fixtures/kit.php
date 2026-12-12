@@ -62,3 +62,23 @@ if ( ! function_exists( 'cbuild_e2e_kit' ) ) {
 		return $kit;
 	}
 }
+
+if ( ! function_exists( 'cbuild_e2e_part_meta' ) ) {
+	/**
+	 * Puts the plugin's meta on a fixture's part whole, to be stored when the part is saved (ALL-M-2, D-3003): the keys
+	 * given, and no other of the plugin's. A test that changes a part's specs, its pack, its chart or whether it takes
+	 * a graphic puts it back in a `finally`, which a stopped run never reaches.
+	 *
+	 * @param WC_Product           $part The part.
+	 * @param array<string, mixed> $meta What it holds, by meta key.
+	 * @param list<string>         $keep Keys left as they are: a layer image the fixture makes once and keeps.
+	 */
+	function cbuild_e2e_part_meta( WC_Product $part, array $meta, array $keep = array() ): void {
+		foreach ( array_diff( Options::metaKeys(), Options::kitDocuments(), $keep ) as $key ) {
+			$part->delete_meta_data( $key );
+		}
+		foreach ( $meta as $key => $value ) {
+			$part->update_meta_data( $key, $value );
+		}
+	}
+}

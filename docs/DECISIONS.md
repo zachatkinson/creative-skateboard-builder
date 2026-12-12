@@ -1808,6 +1808,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2942 · Gate 17 holds the direct-access guard to a file's first 50 lines, and gate 39 refuses a catch with no variable below the floor · 2026-12-12](#d-2942--gate-17-holds-the-direct-access-guard-to-a-files-first-50-lines-and-gate-39-refuses-a-catch-with-no-variable-below-the-floor--2026-12-12)
 - [D-3000 · The Build tab's kit and the admin kit's fixture are written again before each of their tests · 2026-12-12](#d-3000--the-build-tabs-kit-and-the-admin-kits-fixture-are-written-again-before-each-of-their-tests--2026-12-12)
 - [D-3001 · An admin test's save waits for the page that answers it · 2026-12-12](#d-3001--an-admin-tests-save-waits-for-the-page-that-answers-it--2026-12-12)
+- [D-3003 · The browser tests' fixture is a reset: it takes off what a stopped run left · 2026-12-12](#d-3003--the-browser-tests-fixture-is-a-reset-it-takes-off-what-a-stopped-run-left--2026-12-12)
 - [D-3004 · The cart test reads that the build in the cart is the one Edit build saved · 2026-12-12](#d-3004--the-cart-test-reads-that-the-build-in-the-cart-is-the-one-edit-build-saved--2026-12-12)
 
 ## The decisions
@@ -25356,6 +25357,23 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 **Decision.** Each helper sends its form inside `answered()` (`support/test.ts`), which waits for the request and the next `load`. `name-key-health.spec.ts` then looks for the key's check among the passed tests, `#health-check-issues-good`, before it reads that the critical list no longer names it.
 
 **Tests.** As D-3000's run. The red line is the one above; no break of the plugin shows it, since each read after a save also waits.
+
+**Status:** Accepted.
+
+### D-3003 · The browser tests' fixture is a reset: it takes off what a stopped run left · 2026-12-12
+
+**Context.** The 1.10.0 audit's ALL-M-2, a should-fix. `tests/e2e/fixtures/shop.php` runs before every run and wrote only what was missing: a kit's document where the kit had none, a part's specs over the ones it had. A run that is stopped, as `verify.sh` stops one at its first failure (D-567), skips every `afterAll` and `finally`, so a lane's site kept a kit's switch off, a layout saved, the shop's settings, a card's accent in the theme's mods, a part with a fixed SKU, and a pack or "not offered" on a part. CI's fresh sites showed none of it, and a lane's next run failed on it or, worse, passed on it.
+
+**Decision.** The fixture resets what the tests write, each time it runs:
+
+- **Options** (`fixtures/reset.php`): the shop's settings are deleted, the theme's mods are put back from the note a test kept, and every option under `cbuild_e2e_` is deleted, with the attachment a note names.
+- **Kits** (`cbuild_e2e_kit()`): each is written whole, the documents given and no other.
+- **Parts** (`cbuild_e2e_part_meta()`): each part's plugin meta is deleted, every key `Options::metaKeys()` names but a kit's documents, and the fixture's own written.
+- **Strays:** a product in a fixture's category, or with a fixture's SKU prefix, that the fixture did not make is deleted. `check.spec.ts`'s product takes a SKU, `check-test-kept`, so it is one.
+
+A fixture run takes about ten seconds on lane 3, as before.
+
+**Tests.** `fixture.spec.ts` dirties the site by WP-CLI as a stopped run does (`fixtures/reset-check.php`), runs `tools/e2e-site.sh` and reads each place. Red, against the fixture as it was: "Expected - 8, Received + 15 … accent true, \_cbuild_layout, \_cbuild_settings, left 1, notes cbuild_e2e_swaps and cbuild_e2e_theme_mods, pack true, shop true, sku true, smoke deck_width 9.0000, unlisted yes" (`fixture.spec.ts:61`). The same run is the break: the fixture without the reset.
 
 **Status:** Accepted.
 

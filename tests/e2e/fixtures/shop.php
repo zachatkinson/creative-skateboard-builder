@@ -11,6 +11,13 @@ declare( strict_types=1 );
 // A new WooCommerce shop shows visitors a "coming soon" page in place of every shop page.
 update_option( 'woocommerce_coming_soon', 'no' );
 
+// What an earlier run left is taken off first, and every kit and part below is written whole, so each run starts from
+// the shop a fresh site has, whatever the run before it changed and did not live to put back (ALL-M-2, D-3003).
+require __DIR__ . '/reset.php';
+require_once __DIR__ . '/kit.php';
+// Every product the fixture makes, so a product a test made and left is told from them at the end.
+$cbuild_made = array();
+
 if ( 0 === wc_get_product_id_by_sku( 'smoke-test-deck' ) ) {
 	$cbuild_product = new WC_Product_Simple();
 	$cbuild_product->set_name( 'Smoke test deck' );
@@ -44,6 +51,15 @@ if ( 0 === wc_get_product_id_by_sku( 'panel-test-trucks' ) ) {
 		$cbuild_variation->save();
 	}
 }
+// The two as they were made, with none of the specs a Part specs test typed into them.
+foreach ( array( 'smoke-test-deck', 'panel-test-trucks', 'panel-test-trucks-139', 'panel-test-trucks-149' ) as $cbuild_sku ) {
+	$cbuild_item = wc_get_product( wc_get_product_id_by_sku( $cbuild_sku ) );
+	if ( $cbuild_item instanceof WC_Product ) {
+		cbuild_e2e_part_meta( $cbuild_item, array() );
+		$cbuild_item->save();
+		$cbuild_made[] = $cbuild_item->get_id();
+	}
+}
 
 // A kit, for the Build tab (milestone 4), written whole by a file of its own, which build-tab.spec.ts runs again before
 // each of its tests (ALL-K-3, D-3000). What a Build tab test saved was kept here until 1.10.0, so a run that was
@@ -74,9 +90,10 @@ foreach ( $cbuild_parts as $cbuild_key => $cbuild_part ) {
 	$cbuild_item->set_regular_price( $cbuild_part[1] );
 	$cbuild_item->set_status( 'publish' );
 	$cbuild_item->set_category_ids( array( $cbuild_term ) );
-	$cbuild_item->update_meta_data( '_cbuild_specs', $cbuild_part[4] );
+	cbuild_e2e_part_meta( $cbuild_item, array( '_cbuild_specs' => $cbuild_part[4] ) );
 	$cbuild_item->save();
 	CreativeBranding\SkateboardBuilder\Plugin::container()->get( CreativeBranding\SkateboardBuilder\Service\SpecIndexer::class )->index( $cbuild_item->get_id() );
+	$cbuild_made[]               = $cbuild_item->get_id();
 	$cbuild_picks[ $cbuild_key ] = $cbuild_item->get_id();
 	$cbuild_slots[]              = array(
 		'key'      => $cbuild_key,
@@ -86,40 +103,33 @@ foreach ( $cbuild_parts as $cbuild_key => $cbuild_part ) {
 		'sources'  => array( 'categories' => array( $cbuild_term ) ),
 	);
 }
-$cbuild_post = get_page_by_path( 'cart-test-kit', OBJECT, 'product' );
-$cbuild_kit  = new CreativeBranding\SkateboardBuilder\Adapter\KitProduct( $cbuild_post instanceof WP_Post ? $cbuild_post->ID : 0 );
-$cbuild_kit->set_name( 'Cart test kit' );
-$cbuild_kit->set_slug( 'cart-test-kit' );
-$cbuild_kit->set_status( 'publish' );
-\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write(
-	$cbuild_kit,
-	'_cbuild_slots',
-	array(
-		'schema_version' => 1,
-		'slots'          => $cbuild_slots,
-	)
-);
-\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write( $cbuild_kit, '_cbuild_rules', CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings::DEFAULTS );
-\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write(
-	$cbuild_kit,
-	'_cbuild_presets',
-	array(
+// Every document the same on each run but the slots, which name this site's categories. The fee is the cart kit's.
+$cbuild_plain = array(
+	'_cbuild_rules'    => CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings::DEFAULTS,
+	'_cbuild_presets'  => array(
 		'schema_version' => 1,
 		'presets'        => array(),
-	)
-);
-\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write(
-	$cbuild_kit,
-	'_cbuild_assembly',
-	array(
+	),
+	'_cbuild_assembly' => array(
 		'schema_version' => 1,
 		'default_on'     => false,
 		'fee'            => '15',
 		'lead_time'      => '',
 		'returns_notice' => '',
-	)
+	),
 );
-$cbuild_kit->save();
+$cbuild_kit   = cbuild_e2e_kit(
+	'cart-test-kit',
+	'Cart test kit',
+	array(
+		'_cbuild_slots' => array(
+			'schema_version' => 1,
+			'slots'          => $cbuild_slots,
+		),
+	) + $cbuild_plain
+);
+// The cart kit's slots, for the two kits below that differ from it by their decks alone.
+$cbuild_cart_slots = $cbuild_slots;
 
 // The pages the carts are tested on: the Mini-Cart on a page of its own, and a classic cart and checkout, which the
 // must-use plugin beside this makes the shop's cart and checkout pages for a browser that sends its cookie.
@@ -208,6 +218,21 @@ $cbuild_shop   = array(
 	),
 );
 $cbuild_labels = cbuild_e2e_slots();
+// The parts with a layer image, each made further down and kept from run to run.
+$cbuild_layers = array(
+	'builder-test-deck-8-0'   => 'deck-8.0-31.5.png',
+	'builder-test-deck-8-5'   => 'deck-8.5-32.png',
+	'builder-test-trucks-139' => 'trucks-8.0.png',
+	'builder-test-trucks-149' => 'trucks-8.5.png',
+	'builder-test-wheels-52'  => 'wheels-52.png',
+	'builder-test-wheels-54'  => 'wheels-54.png',
+	'builder-test-wheels-56'  => 'wheels-56.png',
+	'builder-test-wheels-58'  => 'wheels-58.png',
+	// The board's top (#46): the grip's swatch, and the longer bolts' heads. The 1 in bolts have none, so the hardware's
+	// labelled photo is tested as well; tools/layer-art.php draws a blue grip and black heads too, for a demo's parts.
+	'builder-test-grip'       => 'grip-black.png',
+	'builder-test-bolts-1-25' => 'bolts-1.25.png',
+);
 $cbuild_parts = array();
 $cbuild_slots = array();
 foreach ( $cbuild_shop as $cbuild_key => $cbuild_items ) {
@@ -223,8 +248,15 @@ foreach ( $cbuild_shop as $cbuild_key => $cbuild_items ) {
 		$cbuild_item->set_status( 'publish' );
 		$cbuild_item->set_stock_status( $cbuild_part[4] ? 'instock' : 'outofstock' );
 		$cbuild_item->set_category_ids( array( $cbuild_term ) );
-		$cbuild_item->update_meta_data( '_cbuild_specs', $cbuild_part[2] );
+		// The 8.0 in deck takes the shopper's own graphic (1.9.0, Module A, A2), for the kit that offers one; the other
+		// kits keep the switch off, its default, so the deck's mark changes nothing there.
+		cbuild_e2e_part_meta(
+			$cbuild_item,
+			array( '_cbuild_specs' => $cbuild_part[2] ) + ( 'builder-test-deck-8-0' === $cbuild_sku ? array( \CreativeBranding\SkateboardBuilder\Support\GraphicKeys::DECK => 'yes' ) : array() ),
+			isset( $cbuild_layers[ $cbuild_sku ] ) ? array( '_cbuild_layer' ) : array()
+		);
 		$cbuild_item->save();
+		$cbuild_made[] = $cbuild_item->get_id();
 		if ( '' !== $cbuild_part[3] && taxonomy_exists( 'product_brand' ) ) {
 			$cbuild_brand = get_term_by( 'slug', $cbuild_part[3], 'product_brand' );
 			$cbuild_brand = $cbuild_brand instanceof WP_Term ? $cbuild_brand->term_id : (int) wp_insert_term( ucfirst( $cbuild_part[3] ), 'product_brand', array( 'slug' => $cbuild_part[3] ) )['term_id'];
@@ -241,66 +273,56 @@ foreach ( $cbuild_shop as $cbuild_key => $cbuild_items ) {
 		'sources'  => array( 'categories' => array( $cbuild_term ) ),
 	);
 }
-$cbuild_post = get_page_by_path( 'builder-test-kit', OBJECT, 'product' );
-$cbuild_kit  = new CreativeBranding\SkateboardBuilder\Adapter\KitProduct( $cbuild_post instanceof WP_Post ? $cbuild_post->ID : 0 );
-$cbuild_kit->set_name( 'Builder test kit' );
-$cbuild_kit->set_slug( 'builder-test-kit' );
-$cbuild_kit->set_status( 'publish' );
-\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write(
-	$cbuild_kit,
-	'_cbuild_slots',
-	array(
-		'schema_version' => 1,
-		'slots'          => $cbuild_slots,
-	)
-);
-\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write( $cbuild_kit, '_cbuild_rules', CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings::DEFAULTS );
 // Two presets: Street, all in stock, and Cruiser, whose wheels are the part sold out.
-\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write(
-	$cbuild_kit,
-	'_cbuild_presets',
+$cbuild_kit = cbuild_e2e_kit(
+	'builder-test-kit',
+	'Builder test kit',
 	array(
-		'schema_version' => 1,
-		'presets'        => array(
-			array(
-				'name'        => 'Street',
-				'description' => 'For ledges and stairs.',
-				'picks'       => array(
-					'deck'     => $cbuild_parts['builder-test-deck-8-0'],
-					'trucks'   => $cbuild_parts['builder-test-trucks-139'],
-					'wheels'   => $cbuild_parts['builder-test-wheels-52'],
-					'bearings' => $cbuild_parts['builder-test-bearings'],
-					'hardware' => $cbuild_parts['builder-test-bolts-1'],
-					'grip'     => $cbuild_parts['builder-test-grip'],
+		'_cbuild_slots'    => array(
+			'schema_version' => 1,
+			'slots'          => $cbuild_slots,
+		),
+		'_cbuild_rules'    => CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings::DEFAULTS,
+		'_cbuild_presets'  => array(
+			'schema_version' => 1,
+			'presets'        => array(
+				array(
+					'name'        => 'Street',
+					'description' => 'For ledges and stairs.',
+					'picks'       => array(
+						'deck'     => $cbuild_parts['builder-test-deck-8-0'],
+						'trucks'   => $cbuild_parts['builder-test-trucks-139'],
+						'wheels'   => $cbuild_parts['builder-test-wheels-52'],
+						'bearings' => $cbuild_parts['builder-test-bearings'],
+						'hardware' => $cbuild_parts['builder-test-bolts-1'],
+						'grip'     => $cbuild_parts['builder-test-grip'],
+					),
 				),
-			),
-			array(
-				'name'        => 'Cruiser',
-				'description' => 'For getting about town.',
-				'picks'       => array(
-					'deck'     => $cbuild_parts['builder-test-deck-8-5'],
-					'trucks'   => $cbuild_parts['builder-test-trucks-149'],
-					'wheels'   => $cbuild_parts['builder-test-wheels-56'],
-					'bearings' => $cbuild_parts['builder-test-bearings'],
-					'hardware' => $cbuild_parts['builder-test-bolts-1'],
-					'grip'     => $cbuild_parts['builder-test-grip'],
+				array(
+					'name'        => 'Cruiser',
+					'description' => 'For getting about town.',
+					'picks'       => array(
+						'deck'     => $cbuild_parts['builder-test-deck-8-5'],
+						'trucks'   => $cbuild_parts['builder-test-trucks-149'],
+						'wheels'   => $cbuild_parts['builder-test-wheels-56'],
+						'bearings' => $cbuild_parts['builder-test-bearings'],
+						'hardware' => $cbuild_parts['builder-test-bolts-1'],
+						'grip'     => $cbuild_parts['builder-test-grip'],
+					),
 				),
 			),
 		),
+		'_cbuild_assembly' => array(
+			'schema_version' => 1,
+			'default_on'     => true,
+			'fee'            => '15',
+			'lead_time'      => 'Two business days',
+			'returns_notice' => 'An assembled board comes back as parts.',
+		),
 	)
 );
-\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write(
-	$cbuild_kit,
-	'_cbuild_assembly',
-	array(
-		'schema_version' => 1,
-		'default_on'     => true,
-		'fee'            => '15',
-		'lead_time'      => 'Two business days',
-		'returns_notice' => 'An assembled board comes back as parts.',
-	)
-);
-$cbuild_kit->save();
+// The builder kit's documents, which each copy of it below starts from.
+$cbuild_copied = array_filter( $cbuild_kit->documents() );
 // Reviews (#137): the 139 trucks, Street's, rated 5 and 4, and the 54 mm wheels 3, so a step shows a ready build's pick
 // and a rating, and a part with neither. The shop shows ratings; each part's reviews are made afresh.
 update_option( 'woocommerce_enable_reviews', 'yes' );
@@ -337,20 +359,6 @@ foreach (
 // WordPress keeps the database but not the uploads) or the art has changed; its renditions are made as the part's
 // index job makes them.
 require_once ABSPATH . 'wp-admin/includes/image.php';
-$cbuild_layers = array(
-	'builder-test-deck-8-0'   => 'deck-8.0-31.5.png',
-	'builder-test-deck-8-5'   => 'deck-8.5-32.png',
-	'builder-test-trucks-139' => 'trucks-8.0.png',
-	'builder-test-trucks-149' => 'trucks-8.5.png',
-	'builder-test-wheels-52'  => 'wheels-52.png',
-	'builder-test-wheels-54'  => 'wheels-54.png',
-	'builder-test-wheels-56'  => 'wheels-56.png',
-	'builder-test-wheels-58'  => 'wheels-58.png',
-	// The board's top (#46): the grip's swatch, and the longer bolts' heads. The 1 in bolts have none, so the hardware's
-	// labelled photo is tested as well; tools/layer-art.php draws a blue grip and black heads too, for a demo's parts.
-	'builder-test-grip'       => 'grip-black.png',
-	'builder-test-bolts-1-25' => 'bolts-1.25.png',
-);
 foreach ( $cbuild_layers as $cbuild_sku => $cbuild_art ) {
 	$cbuild_item = wc_get_product( $cbuild_parts[ $cbuild_sku ] );
 	$cbuild_had  = (int) $cbuild_item->get_meta( '_cbuild_layer', true );
@@ -449,54 +457,34 @@ for ( $cbuild_at = 1; $cbuild_at <= 55; ++$cbuild_at ) {
 	$cbuild_item->set_status( 'publish' );
 	$cbuild_item->set_stock_status( in_array( $cbuild_at, array( 47, 48, 49 ), true ) ? 'outofstock' : 'instock' );
 	$cbuild_item->set_category_ids( array( $cbuild_shelf_cat ) );
-	$cbuild_item->update_meta_data(
-		'_cbuild_specs',
+	cbuild_e2e_part_meta(
+		$cbuild_item,
 		array(
-			'deck_width'   => $cbuild_width,
-			'deck_length'  => '32.0000',
-			'hole_pattern' => 'new_school',
+			'_cbuild_specs' => array(
+				'deck_width'   => $cbuild_width,
+				'deck_length'  => '32.0000',
+				'hole_pattern' => 'new_school',
+			),
 		)
 	);
 	$cbuild_item->save();
+	$cbuild_made[] = $cbuild_item->get_id();
 	wp_set_object_terms( $cbuild_item->get_id(), array( $cbuild_brands[ $cbuild_brand ] ), 'product_brand' );
 	CreativeBranding\SkateboardBuilder\Plugin::container()->get( CreativeBranding\SkateboardBuilder\Service\SpecIndexer::class )->index( $cbuild_item->get_id() );
 	$cbuild_shelf[] = $cbuild_item->get_id();
 }
-$cbuild_cart_kit                     = get_page_by_path( 'cart-test-kit', OBJECT, 'product' );
-$cbuild_slots                        = $cbuild_cart_kit instanceof WP_Post ? ( new CreativeBranding\SkateboardBuilder\Adapter\KitProduct( $cbuild_cart_kit->ID ) )->document( '_cbuild_slots' ) : null;
-$cbuild_slots                        = is_array( $cbuild_slots ) ? $cbuild_slots : array(
-	'schema_version' => 1,
-	'slots'          => array(),
-);
-$cbuild_slots['slots'][0]['sources'] = array( 'categories' => array( $cbuild_shelf_cat ) );
-$cbuild_post                         = get_page_by_path( 'shelf-test-kit', OBJECT, 'product' );
-$cbuild_shelf_kit                    = new CreativeBranding\SkateboardBuilder\Adapter\KitProduct( $cbuild_post instanceof WP_Post ? $cbuild_post->ID : 0 );
-$cbuild_shelf_kit->set_name( 'Shelf test kit' );
-$cbuild_shelf_kit->set_slug( 'shelf-test-kit' );
-$cbuild_shelf_kit->set_status( 'publish' );
-\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write( $cbuild_shelf_kit, '_cbuild_slots', $cbuild_slots );
-\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write( $cbuild_shelf_kit, '_cbuild_rules', CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings::DEFAULTS );
-\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write(
-	$cbuild_shelf_kit,
-	'_cbuild_presets',
+$cbuild_slots                        = $cbuild_cart_slots;
+$cbuild_slots[0]['sources'] = array( 'categories' => array( $cbuild_shelf_cat ) );
+$cbuild_shelf_kit                    = cbuild_e2e_kit(
+	'shelf-test-kit',
+	'Shelf test kit',
 	array(
-		'schema_version' => 1,
-		'presets'        => array(),
-	)
+		'_cbuild_slots' => array(
+			'schema_version' => 1,
+			'slots'          => $cbuild_slots,
+		),
+	) + $cbuild_plain
 );
-// A kit reads only with every document, its assembly too.
-\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write(
-	$cbuild_shelf_kit,
-	'_cbuild_assembly',
-	array(
-		'schema_version' => 1,
-		'default_on'     => false,
-		'fee'            => '15',
-		'lead_time'      => '',
-		'returns_notice' => '',
-	)
-);
-$cbuild_shelf_kit->save();
 $cbuild_shelf_page = get_page_by_path( 'shelf-test-page' );
 $cbuild_shelf_page = (int) wp_insert_post(
 	array(
@@ -536,8 +524,9 @@ foreach ( array( 'Beaver Wizard', 'Dragon Wizard', 'Owl Wizard', 'Toad Wizard', 
 	$cbuild_deck->set_status( 'publish' );
 	$cbuild_deck->set_category_ids( array( $cbuild_widths_cat ) );
 	$cbuild_deck->set_image_id( $cbuild_photo );
-	$cbuild_deck->update_meta_data( '_cbuild_layer', $cbuild_layer );
+	cbuild_e2e_part_meta( $cbuild_deck, array( '_cbuild_layer' => $cbuild_layer ) );
 	$cbuild_deck->save();
+	$cbuild_made[] = $cbuild_deck->get_id();
 	wp_set_object_terms( $cbuild_deck->get_id(), array( $cbuild_elm ), 'product_brand' );
 	$cbuild_indexer = CreativeBranding\SkateboardBuilder\Plugin::container()->get( CreativeBranding\SkateboardBuilder\Service\SpecIndexer::class );
 	foreach ( $cbuild_sizes as $cbuild_width ) {
@@ -550,15 +539,18 @@ foreach ( array( 'Beaver Wizard', 'Dragon Wizard', 'Owl Wizard', 'Toad Wizard', 
 		// Counted, as a shop that keeps stock does, so the card says how many are left on a line of its own.
 		$cbuild_variation->set_manage_stock( true );
 		$cbuild_variation->set_stock_quantity( 12 );
-		$cbuild_variation->update_meta_data(
-			'_cbuild_specs',
+		cbuild_e2e_part_meta(
+			$cbuild_variation,
 			array(
-				'deck_width'   => number_format( (float) $cbuild_width, 4, '.', '' ),
-				'deck_length'  => '32.0000',
-				'hole_pattern' => 'new_school',
+				'_cbuild_specs' => array(
+					'deck_width'   => number_format( (float) $cbuild_width, 4, '.', '' ),
+					'deck_length'  => '32.0000',
+					'hole_pattern' => 'new_school',
+				),
 			)
 		);
 		$cbuild_variation->save();
+		$cbuild_made[] = $cbuild_variation->get_id();
 		$cbuild_indexer->index( $cbuild_variation->get_id() );
 		CreativeBranding\SkateboardBuilder\Plugin::container()->get( CreativeBranding\SkateboardBuilder\Service\PartRenditions::class )->make( $cbuild_variation->get_id() );
 	}
@@ -567,34 +559,17 @@ foreach ( array( 'Beaver Wizard', 'Dragon Wizard', 'Owl Wizard', 'Toad Wizard', 
 	CreativeBranding\SkateboardBuilder\Plugin::container()->get( CreativeBranding\SkateboardBuilder\Service\PartRenditions::class )->make( $cbuild_deck->get_id() );
 	$cbuild_widths[] = $cbuild_deck->get_id();
 }
-$cbuild_slots['slots'][0]['sources'] = array( 'categories' => array( $cbuild_widths_cat ) );
-$cbuild_post                         = get_page_by_path( 'widths-test-kit', OBJECT, 'product' );
-$cbuild_widths_kit                   = new CreativeBranding\SkateboardBuilder\Adapter\KitProduct( $cbuild_post instanceof WP_Post ? $cbuild_post->ID : 0 );
-$cbuild_widths_kit->set_name( 'Widths test kit' );
-$cbuild_widths_kit->set_slug( 'widths-test-kit' );
-$cbuild_widths_kit->set_status( 'publish' );
-\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write( $cbuild_widths_kit, '_cbuild_slots', $cbuild_slots );
-\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write( $cbuild_widths_kit, '_cbuild_rules', CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings::DEFAULTS );
-\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write(
-	$cbuild_widths_kit,
-	'_cbuild_presets',
+$cbuild_slots[0]['sources'] = array( 'categories' => array( $cbuild_widths_cat ) );
+$cbuild_widths_kit          = cbuild_e2e_kit(
+	'widths-test-kit',
+	'Widths test kit',
 	array(
-		'schema_version' => 1,
-		'presets'        => array(),
-	)
+		'_cbuild_slots' => array(
+			'schema_version' => 1,
+			'slots'          => $cbuild_slots,
+		),
+	) + $cbuild_plain
 );
-\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write(
-	$cbuild_widths_kit,
-	'_cbuild_assembly',
-	array(
-		'schema_version' => 1,
-		'default_on'     => false,
-		'fee'            => '15',
-		'lead_time'      => '',
-		'returns_notice' => '',
-	)
-);
-$cbuild_widths_kit->save();
 $cbuild_widths_page = get_page_by_path( 'widths-test-page' );
 $cbuild_widths_page = (int) wp_insert_post(
 	array(
@@ -607,30 +582,21 @@ $cbuild_widths_page = (int) wp_insert_post(
 	)
 );
 
-// The 3D view's kit (milestone 14): the builder kit's parts and settings, with View in 3D on, so the shared kit and
-// every other test's page stay as they were. Remade from the builder kit's documents on each run.
-$cbuild_post      = get_page_by_path( 'three-test-kit', OBJECT, 'product' );
-$cbuild_three_kit = new CreativeBranding\SkateboardBuilder\Adapter\KitProduct( $cbuild_post instanceof WP_Post ? $cbuild_post->ID : 0 );
-$cbuild_three_kit->set_name( '3D test kit' );
-$cbuild_three_kit->set_slug( 'three-test-kit' );
-$cbuild_three_kit->set_status( 'publish' );
-// After the builder's test kit by menu order, whatever their IDs, so a deck's page starts that kit's build as it
-// does on a fresh site, where the copies are made after it (D-1042).
-$cbuild_three_kit->set_menu_order( 1 );
-foreach ( $cbuild_kit->documents() as $cbuild_key => $cbuild_document ) {
-	if ( is_array( $cbuild_document ) ) {
-		\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write( $cbuild_three_kit, $cbuild_key, $cbuild_document );
-	}
-}
-\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write(
-	$cbuild_three_kit,
-	'_cbuild_settings',
+// The 3D view's kit (milestone 14): the builder kit's parts and documents, with View in 3D on, so the shared kit and
+// every other test's page stay as they were. Each copy is written whole from the builder kit's documents on each run,
+// after the builder's test kit by menu order (the 1 below), whatever their IDs, so a deck's page starts that kit's build
+// as it does on a fresh site, where the copies are made after it (D-1042).
+$cbuild_three_kit = cbuild_e2e_kit(
+	'three-test-kit',
+	'3D test kit',
 	array(
-		'schema_version' => 1,
-		'view_3d'        => true,
-	)
+		'_cbuild_settings' => array(
+			'schema_version' => 1,
+			'view_3d'        => true,
+		),
+	) + $cbuild_copied,
+	1
 );
-$cbuild_three_kit->save();
 $cbuild_three_page = get_page_by_path( 'three-test-page' );
 $cbuild_three_page = (int) wp_insert_post(
 	array(
@@ -646,32 +612,21 @@ $cbuild_three_page = (int) wp_insert_post(
 
 // The 3D kit with its Trick buttons off (1.4.0): the same parts, View in 3D on, and no trick offered. From 1.5.0 its
 // view opens on the top (the options audit's T2, D-660), so the two settings away from their defaults share one kit.
-$cbuild_post      = get_page_by_path( 'three-quiet-kit', OBJECT, 'product' );
-$cbuild_quiet_kit = new CreativeBranding\SkateboardBuilder\Adapter\KitProduct( $cbuild_post instanceof WP_Post ? $cbuild_post->ID : 0 );
-$cbuild_quiet_kit->set_name( '3D test kit without tricks' );
-$cbuild_quiet_kit->set_slug( 'three-quiet-kit' );
-$cbuild_quiet_kit->set_status( 'publish' );
-// After the builder's test kit by menu order, whatever their IDs, so a deck's page starts that kit's build as it
-// does on a fresh site, where the copies are made after it (D-1042).
-$cbuild_quiet_kit->set_menu_order( 1 );
-foreach ( $cbuild_kit->documents() as $cbuild_key => $cbuild_document ) {
-	if ( is_array( $cbuild_document ) ) {
-		\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write( $cbuild_quiet_kit, $cbuild_key, $cbuild_document );
-	}
-}
-\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write(
-	$cbuild_quiet_kit,
-	'_cbuild_settings',
+$cbuild_quiet_kit = cbuild_e2e_kit(
+	'three-quiet-kit',
+	'3D test kit without tricks',
 	array(
-		'schema_version' => 1,
-		'view_3d'        => true,
-		'tricks'         => false,
-		'view_3d_opens'  => 'top',
-		// See it at real size off (1.6.0, M16): the AR spec's kit without the button.
-		'ar'             => false,
-	)
+		'_cbuild_settings' => array(
+			'schema_version' => 1,
+			'view_3d'        => true,
+			'tricks'         => false,
+			'view_3d_opens'  => 'top',
+			// See it at real size off (1.6.0, M16): the AR spec's kit without the button.
+			'ar'             => false,
+		),
+	) + $cbuild_copied,
+	1
 );
-$cbuild_quiet_kit->save();
 $cbuild_quiet_page = get_page_by_path( 'three-quiet-page' );
 $cbuild_quiet_page = (int) wp_insert_post(
 	array(
@@ -685,29 +640,18 @@ $cbuild_quiet_page = (int) wp_insert_post(
 );
 
 // The 3D kit whose view opens on the graphic (1.5.0, the options audit's T2, D-660): the same parts, View in 3D on.
-$cbuild_post        = get_page_by_path( 'three-graphic-kit', OBJECT, 'product' );
-$cbuild_graphic_kit = new CreativeBranding\SkateboardBuilder\Adapter\KitProduct( $cbuild_post instanceof WP_Post ? $cbuild_post->ID : 0 );
-$cbuild_graphic_kit->set_name( '3D test kit opening on the graphic' );
-$cbuild_graphic_kit->set_slug( 'three-graphic-kit' );
-$cbuild_graphic_kit->set_status( 'publish' );
-// After the builder's test kit by menu order, whatever their IDs, so a deck's page starts that kit's build as it
-// does on a fresh site, where the copies are made after it (D-1042).
-$cbuild_graphic_kit->set_menu_order( 1 );
-foreach ( $cbuild_kit->documents() as $cbuild_key => $cbuild_document ) {
-	if ( is_array( $cbuild_document ) ) {
-		\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write( $cbuild_graphic_kit, $cbuild_key, $cbuild_document );
-	}
-}
-\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write(
-	$cbuild_graphic_kit,
-	'_cbuild_settings',
+$cbuild_graphic_kit = cbuild_e2e_kit(
+	'three-graphic-kit',
+	'3D test kit opening on the graphic',
 	array(
-		'schema_version' => 1,
-		'view_3d'        => true,
-		'view_3d_opens'  => 'graphic',
-	)
+		'_cbuild_settings' => array(
+			'schema_version' => 1,
+			'view_3d'        => true,
+			'view_3d_opens'  => 'graphic',
+		),
+	) + $cbuild_copied,
+	1
 );
-$cbuild_graphic_kit->save();
 $cbuild_graphic_page = get_page_by_path( 'three-graphic-page' );
 $cbuild_graphic_page = (int) wp_insert_post(
 	array(
@@ -721,29 +665,18 @@ $cbuild_graphic_page = (int) wp_insert_post(
 );
 
 // The 3D kit whose board opens in 3D (1.5.0, Board view the 3D view, #156, D-690): the same parts.
-$cbuild_post      = get_page_by_path( 'three-first-kit', OBJECT, 'product' );
-$cbuild_first_kit = new CreativeBranding\SkateboardBuilder\Adapter\KitProduct( $cbuild_post instanceof WP_Post ? $cbuild_post->ID : 0 );
-$cbuild_first_kit->set_name( '3D test kit opening in 3D' );
-$cbuild_first_kit->set_slug( 'three-first-kit' );
-$cbuild_first_kit->set_status( 'publish' );
-// After the builder's test kit by menu order, whatever their IDs, so a deck's page starts that kit's build as it
-// does on a fresh site, where the copies are made after it (D-1042).
-$cbuild_first_kit->set_menu_order( 1 );
-foreach ( $cbuild_kit->documents() as $cbuild_key => $cbuild_document ) {
-	if ( is_array( $cbuild_document ) ) {
-		\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write( $cbuild_first_kit, $cbuild_key, $cbuild_document );
-	}
-}
-\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write(
-	$cbuild_first_kit,
-	'_cbuild_settings',
+$cbuild_first_kit = cbuild_e2e_kit(
+	'three-first-kit',
+	'3D test kit opening in 3D',
 	array(
-		'schema_version' => 1,
-		'view_3d'        => true,
-		'board_view'     => '3d',
-	)
+		'_cbuild_settings' => array(
+			'schema_version' => 1,
+			'view_3d'        => true,
+			'board_view'     => '3d',
+		),
+	) + $cbuild_copied,
+	1
 );
-$cbuild_first_kit->save();
 $cbuild_first_page = get_page_by_path( 'three-first-page' );
 $cbuild_first_page = (int) wp_insert_post(
 	array(
@@ -757,36 +690,21 @@ $cbuild_first_page = (int) wp_insert_post(
 	)
 );
 
-// The kit that offers the shopper's own graphic (1.9.0, Module A, A2): the same parts, its switch and its 3D view on, and the 8.0 in
-// deck taking a graphic. The other kits keep the switch off, its default, so the deck's mark changes nothing there.
-$cbuild_post         = get_page_by_path( 'graphic-editor-kit', OBJECT, 'product' );
-$cbuild_own_kit      = new CreativeBranding\SkateboardBuilder\Adapter\KitProduct( $cbuild_post instanceof WP_Post ? $cbuild_post->ID : 0 );
-$cbuild_own_kit->set_name( 'Test kit with your own graphic' );
-$cbuild_own_kit->set_slug( 'graphic-editor-kit' );
-$cbuild_own_kit->set_status( 'publish' );
-// After the builder's test kit by menu order, as the 3D kits are (D-1042).
-$cbuild_own_kit->set_menu_order( 1 );
-foreach ( $cbuild_kit->documents() as $cbuild_key => $cbuild_document ) {
-	if ( is_array( $cbuild_document ) ) {
-		\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write( $cbuild_own_kit, $cbuild_key, $cbuild_document );
-	}
-}
-\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write(
-	$cbuild_own_kit,
-	'_cbuild_settings',
+// The kit that offers the shopper's own graphic (1.9.0, Module A, A2): the same parts, its switch and its 3D view on. The
+// 8.0 in deck takes a graphic, by the mark it is made with above.
+$cbuild_own_kit = cbuild_e2e_kit(
+	'graphic-editor-kit',
+	'Test kit with your own graphic',
 	array(
-		'schema_version' => 1,
-		'own_graphic'    => true,
-		// With the 3D view, whose deck's underside takes the graphic too (D-2162).
-		'view_3d'        => true,
-	)
+		'_cbuild_settings' => array(
+			'schema_version' => 1,
+			'own_graphic'    => true,
+			// With the 3D view, whose deck's underside takes the graphic too (D-2162).
+			'view_3d'        => true,
+		),
+	) + $cbuild_copied,
+	1
 );
-$cbuild_own_kit->save();
-$cbuild_own_deck = wc_get_product( $cbuild_parts['builder-test-deck-8-0'] );
-if ( $cbuild_own_deck instanceof WC_Product ) {
-	$cbuild_own_deck->update_meta_data( \CreativeBranding\SkateboardBuilder\Support\GraphicKeys::DECK, 'yes' );
-	$cbuild_own_deck->save();
-}
 $cbuild_own_page = get_page_by_path( 'graphic-editor-page' );
 $cbuild_own_page = (int) wp_insert_post(
 	array(
@@ -835,6 +753,42 @@ $cbuild_written = file_put_contents(
 );
 if ( false === $cbuild_written ) {
 	WP_CLI::error( 'The fixture could not write tmp/e2e-builder.json.' );
+}
+
+// A product a test made and left (ALL-M-2, D-3003): one in a fixture's category, or with a SKU the tests' products
+// carry, that the fixture did not make. part-specs.spec.ts's wheel with a fixed SKU stopped the next run at "SKU already
+// in use"; a part left in a slot's category was offered in every build after. Deleted with its variations and its
+// index rows. A shop made by hand for a walkthrough (fixtures/sample-shop.php) has neither and is left.
+$cbuild_any    = array( 'publish', 'draft', 'pending', 'private', 'future', 'trash' );
+$cbuild_strays = wc_get_products(
+	array(
+		'category' => array( 'shelf-test-deck', 'widths-test-deck', ...array_map( static fn ( string $key ): string => 'cart-test-' . $key, array_keys( $cbuild_picks ) ), ...array_map( static fn ( string $key ): string => 'builder-test-' . $key, array_keys( $cbuild_shop ) ) ),
+		'status'   => $cbuild_any,
+		'limit'    => -1,
+		'return'   => 'ids',
+	)
+);
+foreach ( array( 'smoke-test-', 'panel-test-', 'cart-test-', 'builder-test-', 'shelf-test-', 'widths-test-', 'pack-test-', 'check-test-' ) as $cbuild_prefix ) {
+	$cbuild_strays = array_merge(
+		$cbuild_strays,
+		wc_get_products(
+			array(
+				// WooCommerce finds a SKU by a part of it.
+				'sku'    => $cbuild_prefix,
+				'type'   => array_merge( array_keys( wc_get_product_types() ), array( 'variation' ) ),
+				'status' => $cbuild_any,
+				'limit'  => -1,
+				'return' => 'ids',
+			)
+		)
+	);
+}
+foreach ( array_diff( array_unique( $cbuild_strays ), $cbuild_made ) as $cbuild_stray ) {
+	$cbuild_item = wc_get_product( $cbuild_stray );
+	// A variation whose parent went a moment ago is gone with it.
+	if ( $cbuild_item instanceof WC_Product ) {
+		$cbuild_item->delete( true );
+	}
 }
 
 // wp-env's uploads folder does not hold the placeholder image WooCommerce's installer recorded, so every product
