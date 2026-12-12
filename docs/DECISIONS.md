@@ -1761,6 +1761,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2866 · The site runs' tools: the zip lifecycle puts back what it took, the update draws the straddling page, one list of the published releases, and a zip of git's files alone · 2026-12-11](#d-2866--the-site-runs-tools-the-zip-lifecycle-puts-back-what-it-took-the-update-draws-the-straddling-page-one-list-of-the-published-releases-and-a-zip-of-gits-files-alone--2026-12-11)
 - [D-2867 · One home each: a newer builder spec runs whole, the domain's shard count, the integration site's lookup, the manifest's decision numbers, Lighthouse's gates and PHPStan's stand-in versions · 2026-12-11](#d-2867--one-home-each-a-newer-builder-spec-runs-whole-the-domains-shard-count-the-integration-sites-lookup-the-manifests-decision-numbers-lighthouses-gates-and-phpstans-stand-in-versions--2026-12-11)
 - [D-2880 · Gate 22 counts the options table by either spelling, and the migration lock is on its list by D-021 (finishes ALL-G-6) · 2026-12-12](#d-2880--gate-22-counts-the-options-table-by-either-spelling-and-the-migration-lock-is-on-its-list-by-d-021-finishes-all-g-6--2026-12-12)
+- [D-2881 · Issue #95 stays open as the canary's home, and a red run's comment says whether it reached the tests · 2026-12-12](#d-2881--issue-95-stays-open-as-the-canarys-home-and-a-red-runs-comment-says-whether-it-reached-the-tests--2026-12-12)
 
 ## The decisions
 
@@ -24606,3 +24607,13 @@ The login through PATH_INFO was not tried on a site. The refusal does not depend
 **Tests.** `tests/Fixtures/gates/22-wpdb-options-in-a-repository.fixture`, in `tools/gates-selftest.sh`. Red before: "Gates self-test: gate 22 did not reject 22-wpdb-options-in-a-repository." Break: the lock's line taken off the allowed list, and gate 22 names the five statements of `MigrationRepository`.
 
 **Status:** Accepted.
+
+### D-2881 · Issue #95 stays open as the canary's home, and a red run's comment says whether it reached the tests · 2026-12-12
+
+**Context.** The 1.10.0 audit's ALL-N-1 found the weekly canary had failed at its own start since 7 December, so WordPress trunk went untested while issue #95 read as one more red run. D-2861 fixed the start. The verifier asked whether #95 should be closed and opened again on the first run that reaches the tests. The owner's decision (Zach, 11 December 2026): #95 stays open as the trunk canary's home, and the canary comments on it when a run fails before reaching the tests.
+
+**Decision.** `tools/canary-issue.sh` writes the comment, with `gh`, in place of the workflow's inline script. It comments on the open issue labelled `canary` with the canary's title, which is #95, and opens one only where none is open. `.github/workflows/canary.yml` gives it the outcomes of the three steps before the tests: the override (`pins`), the start (`start`) and the trunk check (`trunk`). Where one did not pass, the comment says the run failed before it reached the tests, that WordPress trunk was not tested that week, and which step stopped it; a step before the override is named as the checkout, the packages or the build. Where all three passed it says the sites ran trunk and a test or a check failed. A list of issues that can't be read fails the step and writes nothing, so no second issue is opened by a failed read. The token is on that one step.
+
+**Tests.** `tools/canary-issue-selftest.sh`, in `composer gates`, 23 cases with a stand-in `gh`. Red before, against the workflow as it was: "FAILED: the canary runs the script when red", "FAILED: the workflow has a step with the id start", "FAILED: the workflow has a step with the id trunk", "FAILED: and gives the script its outcome" three times and "FAILED: the token is named once, on the step that comments". Break: the script made to pass over the three outcomes, and five cases are red, the first "FAILED: and says trunk was not tested, before the tests". actionlint and zizmor are clean (`tools/workflow-lint.sh`). The step itself has not run on GitHub: the canary's next run, or one started by hand, is its first.
+
+**Status:** Accepted. The owner's decision.
