@@ -320,12 +320,42 @@ export function grown( map, specs ) {
 }
 
 /**
+ * The builder's specs the map counts no tests for, written since its coverage run: no module's entry names one, so
+ * focused.sh runs each whole (tools/focused.sh's builder_specs(), ALL-J-1).
+ *
+ * @param {{specs?: Record<string, number>}} map The map.
+ * @param {string}                           dir The browser tests' folder.
+ * @return {string[]} The specs.
+ */
+export function uncounted( map, dir = 'tests/e2e' ) {
+	if ( ! existsSync( dir ) ) {
+		return [];
+	}
+	return readdirSync( dir )
+		.filter(
+			( name ) => name.endsWith( '.spec.ts' ) && 'visual.spec.ts' !== name
+		)
+		.map( ( name ) => `${ dir }/${ name }` )
+		.filter(
+			( spec ) =>
+				! ( spec in ( map.specs ?? {} ) ) &&
+				readFileSync( spec, 'utf8' ).includes( 'cbuild__' )
+		)
+		.sort();
+}
+
+/**
  * Names the specs that declare more tests than when the map was made, which focused.sh runs whole until a coverage run
  * makes the map again.
  *
  * @param {{declared?: Record<string, number>}} map The map.
  */
 function report( map ) {
+	for ( const spec of uncounted( map ) ) {
+		console.log(
+			`${ spec } was written after the map was made: it runs whole with any builder module before a commit until a coverage run makes the map again.`
+		);
+	}
 	for ( const spec of grown( map, Object.keys( map.declared ?? {} ) ) ) {
 		console.log(
 			`${ spec } declares more tests, or a title, than when the map was made: it runs whole before a commit until a coverage run makes the map again.`

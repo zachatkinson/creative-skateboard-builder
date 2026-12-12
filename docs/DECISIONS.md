@@ -1739,6 +1739,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2863 · The flake sorter runs a PHPUnit failure again by its class and method, and a rerun that ran no test fails (amends D-920) · 2026-12-11](#d-2863--the-flake-sorter-runs-a-phpunit-failure-again-by-its-class-and-method-and-a-rerun-that-ran-no-test-fails-amends-d-920--2026-12-11)
 - [D-2864 · The gates that pass without having run are closed: the documents' gates on a change of documents alone, a check that crashed, the comments tables in gate 22, and gate 45 on the tests' options · 2026-12-11](#d-2864--the-gates-that-pass-without-having-run-are-closed-the-documents-gates-on-a-change-of-documents-alone-a-check-that-crashed-the-comments-tables-in-gate-22-and-gate-45-on-the-tests-options--2026-12-11)
 - [D-2865 · The landing's and the lanes' tools hold in their rare cases: the scope job in the handback's drift check, a shared subject, a pidless lock, the partner checkout, a setup that died, and a refusal in its own words · 2026-12-11](#d-2865--the-landings-and-the-lanes-tools-hold-in-their-rare-cases-the-scope-job-in-the-handbacks-drift-check-a-shared-subject-a-pidless-lock-the-partner-checkout-a-setup-that-died-and-a-refusal-in-its-own-words--2026-12-11)
+- [D-2866 · The site runs' tools: the zip lifecycle puts back what it took, the update draws the straddling page, one list of the published releases, and a zip of git's files alone · 2026-12-11](#d-2866--the-site-runs-tools-the-zip-lifecycle-puts-back-what-it-took-the-update-draws-the-straddling-page-one-list-of-the-published-releases-and-a-zip-of-gits-files-alone--2026-12-11)
+- [D-2867 · One home each: a newer builder spec runs whole, the domain's shard count, the integration site's lookup, the manifest's decision numbers, Lighthouse's gates and PHPStan's stand-in versions · 2026-12-11](#d-2867--one-home-each-a-newer-builder-spec-runs-whole-the-domains-shard-count-the-integration-sites-lookup-the-manifests-decision-numbers-lighthouses-gates-and-phpstans-stand-in-versions--2026-12-11)
 
 ## The decisions
 
@@ -24236,5 +24238,58 @@ The login through PATH_INFO was not tried on a site. The refusal does not depend
 - `tools/verify-selftest.sh`: "FAILED: --split leaves the partner checkout where it stands while its lane is held (ALL-N-9)".
 - `tools/linux-lane-selftest.sh`: "FAILED: the next run sets the machine up again, and passes (ALL-N-7)".
 - `tools/tidy-selftest.sh`: "FAILED: tidy gives any other refusal in its own words, never as 0 commits not landed (ALL-N-14)".
+
+**Status:** Accepted.
+
+### D-2866 · The site runs' tools: the zip lifecycle puts back what it took, the update draws the straddling page, one list of the published releases, and a zip of git's files alone · 2026-12-11
+
+**Context.** Four minor findings of the 1.10.0 audit in the tools that run on a lane's browser site.
+
+- ALL-N-8: `tools/zip-lifecycle.sh` uninstalls the plugin's data in its first step, and its `restore()` only activated the checkout's copy again. A lane lost its kits, specs and options to it. `tools/upgrade.sh` keeps them with `tools/upgrade/keep.php` and puts them back (D-1022).
+- ALL-N-6: `tools/upgrade/straddle.php` (D-1610, D-1611) was run by hand once, for 1.7.0, and by nothing since.
+- ALL-N-11: `upgrade.sh` listed creative-releases with `--limit 100`, twice, and `upgrade-all.sh` with `--limit 1000`. The repository holds every plugin's releases.
+- ALL-J-3: `tools/build-zip.sh` copied the working tree less dotfiles and `.distignore`, which names neither `/coverage/` nor `*.log`. A local zip shipped a run's log, and the reuse key hashed no ignored file.
+
+**Decision.**
+
+- `tools/site-kept.sh`, sourced by both runs, holds `keep()` and `put_back()`: the browser fixture run again, what was kept put back, and the two compared. The lifecycle keeps before its first step and puts back as it ends, on success or failure. On a site where no kit read, as CI's new one, it sets no shop again. The lifecycle is not added to the handback (TEST-9 is the lead's).
+- `straddle.php` is kept and run. Every member it calls on the previous release is in 1.9.0's source: `Plugin::container()`, `Container::hookablesFor()` and `::get()`, `Scope::atBoot()`, `BuilderPage::render()` with its four arguments, `BuildLink::read()`, `StepShelf` and `Domain\Look\Shelf`. `upgrade.sh` runs it in step 2, after the services are listed and before the graph checks, while the copy still holds the previous release's files on its own schema. It draws a kit that release's own fixture makes, which `seed.php deck` names and step 3's clean install removes. It runs only where the update is live, from the previous release (D-2046). No lane was free, so the step has not run on a site: `bash tools/lane.sh <n> npm run upgrade` is owed before the push.
+- `upgrade-releases.sh --published` is the one list, with `--limit 1000`; `CBUILD_GH` stands in for gh in its self-test.
+- In a git checkout the zip is staged from the files git tracks or does not ignore, as they stand, plus `build/`; the leave-outs then apply as before. The real tree's zip lists the same 1,354 entries either way. Outside a checkout the tree is copied as it was.
+
+**Tests.** `tools/site-tools-selftest.sh` and `tools/upgrade-releases-selftest.sh`, in `composer gates`. Red before:
+
+- "FAILED: the zip lifecycle keeps the plugin's data before it uninstalls it (ALL-N-8)", "FAILED: and as it ends sets the browser tests' shop again, puts back what it kept and checks it (ALL-N-8)" and three more, with a stand-in npx. Break: the put-back taken out of `restore()`, the second red again.
+- "FAILED: nothing in tools/upgrade/ is left for a hand to run: straddle.php (ALL-N-6)" and "FAILED: upgrade.sh draws the straddling page on a kit with a deck step, before the graph checks (ALL-N-6)". These read the scripts; the run itself needs a site.
+- "upgrade-releases, --published past 100 releases of other plugins: got '', want '1.2.0 1.1.0 1.0.0 ' (ALL-N-11)" and "The published releases are listed outside upgrade-releases.sh --published, in: upgrade.sh upgrade-all.sh". Break: the limit at 100, the first red again.
+- "FAILED: a file git ignores, a log or a coverage report, is not in the zip (ALL-J-3)". Break: ignored files listed too, the same red.
+
+**Status:** Accepted.
+
+### D-2867 · One home each: a newer builder spec runs whole, the domain's shard count, the integration site's lookup, the manifest's decision numbers, Lighthouse's gates and PHPStan's stand-in versions · 2026-12-11
+
+**Context.** Six minor findings of the 1.10.0 audit, each a fact written twice or read two ways.
+
+- ALL-J-1: `tools/browser-map.json` counts the specs its coverage run saw. A spec written since is in no module's entry, so a change to a mapped builder module never picked it. On this branch a change to `templates/builder/proof.php` does pick `proof.spec.ts`, by its name; the gap left is `graphic-editor.spec.ts` for the builder's modules.
+- ALL-J-2: `tools/coverage.sh` read `CBUILD_COVERAGE_SHARDS` as a count, and `tools/coverage-all.sh` and CI as a folder.
+- ALL-J-4: the loop that finds the integration site's container was written in `wp-env-site.sh`, `imagick-coders.sh` and `pcov.sh`.
+- ALL-N-5: `tools/release-manifest.php` refused `D-` and three digits in the shop owner's changelog; every decision since D-1000 passed.
+- ALL-N-12: `tools/lhci-summary.php` restated `lighthouserc.cjs`'s 2500, 200 and 0.1.
+- ALL-N-13: `tools/phpstan-bootstrap.php` defines `CBUILD_VERSION` 0.6.0 and `WC_VERSION` 11.2.2, and PHPStan read both as fixed.
+
+**Decision.**
+
+- `focused.sh` runs whole, with any mapped builder module, each builder spec the map counts no tests for, as it does a spec that grew (D-1247). `browser-map.mjs --check` names them and does not fail: failing needs a coverage run on a site to clear, and would stop every lane's `npm run check` on each new spec. The audit asked for a failure; the pick is what closes the gap, and the map is made again by `tools/browser-map-refresh.sh` on a lane.
+- The domain run's count is `CBUILD_COVERAGE_DOMAIN_SHARDS`, a number from 1 up, refused before anything runs. `CBUILD_COVERAGE_SHARDS` is the merged run's folder alone.
+- `wp-env-site.sh` sets `project` and `cli` too, and the two scripts read them.
+- The manifest refuses `\bD-\d+\b`.
+- The summary reads each metric's `maxNumericValue` from `lighthouserc.cjs`, and fails where the config names none.
+- `phpstan.neon`'s `dynamicConstantNames` gains both versions; the analysis is clean with them.
+
+**Tests.** Red before, each in `composer gates` or `npm run check`:
+
+- `tools/focused-selftest.sh`: the case "edit assets/src/builder/three/stage.ts" under a map that counts no `cart.spec.ts` "did not print" the run with `cart.spec.ts` in it. Break: the test of the count turned round, 21 lines red. `tests/js/browser-map.test.ts` holds `uncounted()`.
+- `tools/site-tools-selftest.sh`: "FAILED: coverage.sh refuses a shard count that is no number, before it runs anything (ALL-J-2)"; "FAILED: and refuses one with a four-digit decision number (ALL-N-5)"; "FAILED: the Lighthouse summary marks a median against the config's own gate (ALL-N-12)" and "FAILED: and fails where the config names no gate for a metric (ALL-N-12)"; with `pcov.sh` as it was, "FAILED: the integration site is looked for in wp-env-site.sh alone (ALL-J-4)".
+- `tools/phpstan/analyse-selftest.sh`: "FAILED: tools/phpstan-bootstrap.php defines CBUILD_VERSION, and phpstan.neon's dynamicConstantNames lacks it (ALL-N-13)", and the same for `WC_VERSION`.
 
 **Status:** Accepted.

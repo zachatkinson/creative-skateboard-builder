@@ -4,7 +4,7 @@
  * lighthouserc.cjs. CI writes it to the job's summary whether the gates passed or not, since Lighthouse CI prints
  * values only for an assertion that failed (#74, D-299). It reads the reports `npm run lhci` leaves in tmp/lhci.
  *
- * Run: php tools/lhci-summary.php [tmp/lhci]
+ * Run: php tools/lhci-summary.php [tmp/lhci [lighthouserc.cjs]]
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -13,12 +13,22 @@ declare( strict_types=1 );
 
 $cbuild_dir = rtrim( $argv[1] ?? 'tmp/lhci', '/' );
 
-// The gates in lighthouserc.cjs, for the table's last line.
+// The metrics, and each one's gate as lighthouserc.cjs sets it: read from the config, so the table marks a median
+// against the gate Lighthouse CI held it to, never against a second copy of the number (ALL-N-12, D-2867).
+$cbuild_path   = $argv[2] ?? dirname( __DIR__ ) . '/lighthouserc.cjs';
+$cbuild_config = is_readable( $cbuild_path ) ? (string) file_get_contents( $cbuild_path ) : '';
 $cbuild_audits = array(
-	'largest-contentful-paint' => array( 'LCP', 'ms', 2500 ),
-	'total-blocking-time'      => array( 'TBT', 'ms', 200 ),
-	'cumulative-layout-shift'  => array( 'CLS', '', 0.1 ),
+	'largest-contentful-paint' => array( 'LCP', 'ms' ),
+	'total-blocking-time'      => array( 'TBT', 'ms' ),
+	'cumulative-layout-shift'  => array( 'CLS', '' ),
 );
+foreach ( $cbuild_audits as $cbuild_id => $cbuild_audit ) {
+	if ( 1 !== preg_match( "/'" . preg_quote( $cbuild_id, '/' ) . "'\s*:\s*\[[^\]]*?maxNumericValue:\s*([0-9.]+)/s", $cbuild_config, $cbuild_m ) ) {
+		fwrite( STDERR, "lhci-summary: lighthouserc.cjs names no maxNumericValue for {$cbuild_id}.\n" );
+		exit( 1 );
+	}
+	$cbuild_audits[ $cbuild_id ][2] = (float) $cbuild_m[1];
+}
 
 /**
  * The median of a list of numbers.
@@ -73,5 +83,9 @@ foreach ( $cbuild_rows as $cbuild_page => $cbuild_values ) {
 	}
 	$cbuild_out .= "\n";
 }
-$cbuild_out .= "\nGates: LCP 2,500 ms, TBT 200 ms, CLS 0.1, each on the median of the runs.\n";
+$cbuild_gates = array();
+foreach ( $cbuild_audits as $cbuild_audit ) {
+	$cbuild_gates[] = $cbuild_audit[0] . ' ' . ( '' === $cbuild_audit[1] ? rtrim( rtrim( number_format( $cbuild_audit[2], 3 ), '0' ), '.' ) : number_format( $cbuild_audit[2] ) . ' ' . $cbuild_audit[1] );
+}
+$cbuild_out .= "\nGates: " . implode( ', ', $cbuild_gates ) . ", each on the median of the runs.\n";
 echo $cbuild_out;

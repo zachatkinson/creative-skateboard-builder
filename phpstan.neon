@@ -24,6 +24,10 @@ parameters:
         - CBUILD_URL
         # Whether GD is PHP's bundled one differs between hosts, and CI's PHP from this Mac's (D-2176).
         - GD_BUNDLED
+        # The versions tools/phpstan-bootstrap.php defines are stand-ins, never the site's: a comparison with one is
+        # not always true or always false (ALL-N-13, D-2867; tools/phpstan/analyse-selftest.sh holds the list).
+        - CBUILD_VERSION
+        - WC_VERSION
     scanFiles:
         - vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php
         - vendor/php-stubs/woocommerce-stubs/woocommerce-packages-stubs.php
