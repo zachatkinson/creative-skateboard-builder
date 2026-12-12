@@ -36,6 +36,6 @@ final class NotesWithGraphic {
 		if ( '' === $graphic ) {
 			return $notes;
 		}
-		return array_intersect_key( $notes, array( 'lead_time' => true ) ) + array( 'graphic_lead' => $graphic ) + $notes;
+		return array_intersect_key( $notes, array( 'lead_time' => '' ) ) + array( 'graphic_lead' => $graphic ) + $notes;
 	}
 }

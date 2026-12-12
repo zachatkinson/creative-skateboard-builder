@@ -23,6 +23,7 @@ final class ProofWordsTest extends TestCase {
 	public function test_the_returns_notice_and_the_cart_lines_words(): void {
 		self::assertSame( 'A one-off deck can\'t be returned unless it arrives faulty.', ProofWords::returns() );
 		self::assertSame( 'Printed once the shop approves it. A one-off deck can\'t be returned unless it arrives faulty.', ProofWords::line() );
+		self::assertSame( 'Your own graphic', ProofWords::own(), 'the line\'s label, and its picture\'s alt text (D-2815)' );
 	}
 
 	public function test_the_days_added_and_none_where_none_are(): void {

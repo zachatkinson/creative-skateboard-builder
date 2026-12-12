@@ -94,5 +94,7 @@ final class GraphicShownTest extends TestCase {
 			GraphicShown::img( 'https://shop.test/graphic.webp', 'Your own graphic', 'a b', 480, 300 )
 		);
 		self::assertStringStartsWith( '<img src="cid:cbuild-graphic-aaaa" width="48" height="48" alt=""', GraphicShown::img( 'cid:cbuild-graphic-aaaa', '', '', 48, 48 ) );
+		self::assertStringStartsWith( '<img src="http://shop.test/graphic.webp" ', GraphicShown::img( 'http://shop.test/graphic.webp', '', '', 48, 48 ), 'a shop without TLS' );
+		self::assertStringStartsWith( '<img src="" ', GraphicShown::img( 'javascript:alert(1)', '', '', 48, 48 ), 'no other scheme' );
 	}
 }
