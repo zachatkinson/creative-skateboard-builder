@@ -1763,6 +1763,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2880 · Gate 22 counts the options table by either spelling, and the migration lock is on its list by D-021 (finishes ALL-G-6) · 2026-12-12](#d-2880--gate-22-counts-the-options-table-by-either-spelling-and-the-migration-lock-is-on-its-list-by-d-021-finishes-all-g-6--2026-12-12)
 - [D-2881 · Issue #95 stays open as the canary's home, and a red run's comment says whether it reached the tests · 2026-12-12](#d-2881--issue-95-stays-open-as-the-canarys-home-and-a-red-runs-comment-says-whether-it-reached-the-tests--2026-12-12)
 - [D-2882 · The duplication gate reads the tests and the tools too, against a baseline of their own that only shrinks; the size ceilings stay on shipped code · 2026-12-12](#d-2882--the-duplication-gate-reads-the-tests-and-the-tools-too-against-a-baseline-of-their-own-that-only-shrinks-the-size-ceilings-stay-on-shipped-code--2026-12-12)
+- [D-2883 · The state route's `view.graphic` and `view.proof` are private, the builder's own · 2026-12-12](#d-2883--the-state-routes-viewgraphic-and-viewproof-are-private-the-builders-own--2026-12-12)
+- [D-2884 · No rule keeps WordPress's functions out of `src/Service` or `src/Port`; D-020 stands · 2026-12-12](#d-2884--no-rule-keeps-wordpresss-functions-out-of-srcservice-or-srcport-d-020-stands--2026-12-12)
 
 ## The decisions
 
@@ -24630,3 +24632,19 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 **Tests.** `npm run check`'s `duplication` step is the test. Red before: with the new list empty, the run named each of the 295, the first "New clone: tests/Benchmark/ComposerBenchmarkTest.php:40 and tests/Integration/CartPictureTest.php:58 (21 lines). Make it one piece of code." and ended "Duplication, the tests and tools: 295 clones, 1.51 % of 234337 lines (weak mode), against 0 in the baseline."
 
 **Status:** Accepted. The owner's decision. Amends D-1033's scope.
+
+### D-2883 · The state route's `view.graphic` and `view.proof` are private, the builder's own · 2026-12-12
+
+**Context.** The 1.10.0 audit's ALL-S-5: `docs/HOOKS.md` says of the state route's `view` that only `view.scene` and `view.three` are public and "Nothing else under `view` is", and then documents `view.graphic` and `view.proof` in rows of their own with `@since`, saying nowhere that they are private. The audit left the call to the owner.
+
+**Decision.** The owner's decision (Zach, 11 December 2026): both are private, the builder's own. HOOKS.md keeps the two rows, since the builder's templates, scripts and tests are read against them, and each now starts by saying it is private, not for other plugins, and may change in any release. The sentence under `view` names the two and says the same. Nothing in the code changes, and neither key is in the API snapshot, which holds no key under `view` but the two public ones.
+
+**Status:** Accepted. The owner's decision.
+
+### D-2884 · No rule keeps WordPress's functions out of `src/Service` or `src/Port`; D-020 stands · 2026-12-12
+
+**Context.** The 1.10.0 audit's ALL-C-1: gate 6 and PHPStan's domain rule keep WordPress's functions out of `src/Domain` only. `Service\UnitSigns` calls two translation functions, on purpose (D-1321), and `Service\GraphicPurge` read `DAY_IN_SECONDS`. The audit asked whether `Service` and `Port` should have the domain's rule. A new gate was the owner's call.
+
+**Decision.** The owner's decision (Zach, 11 December 2026): no such rule. D-020 stands as written: deptrac keeps WordPress's and WooCommerce's classes out of `Domain`, `Port` and `Service`, and their global functions are refused in the domain alone. `GraphicPurge`'s constant is another lane's fix, under ALL-C-2, and needs no rule to make it.
+
+**Status:** Accepted. The owner's decision.
