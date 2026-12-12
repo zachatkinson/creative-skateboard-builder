@@ -1776,6 +1776,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2888 · Words the 1.10.0 audit found wrong: the refused email's description, a note's translator comment, and two French terms · 2026-12-12](#d-2888--words-the-1100-audit-found-wrong-the-refused-emails-description-a-notes-translator-comment-and-two-french-terms--2026-12-12)
 - [D-2889 · Five long documents gain a contents list, PICTURE.md says the shopper's graphic, and five decisions gain their Status line · 2026-12-12](#d-2889--five-long-documents-gain-a-contents-list-picturemd-says-the-shoppers-graphic-and-five-decisions-gain-their-status-line--2026-12-12)
 - [D-2920 · The Kit features card's summary takes its plural from how many are on · 2026-12-12](#d-2920--the-kit-features-cards-summary-takes-its-plural-from-how-many-are-on--2026-12-12)
+- [D-2921 · The upload's file field is described by the lead's types and limits · 2026-12-12](#d-2921--the-uploads-file-field-is-described-by-the-leads-types-and-limits--2026-12-12)
 
 ## The decisions
 
@@ -24822,5 +24823,15 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 **Decision.** `_n()` is keyed on the count on. English says "1 of 11 features is on" and "9 of 11 features are on": the noun follows the eleven and the verb follows the count, so both forms are plain English and a test can tell them apart. The French follows in a commit of its own (D-922).
 
 **Tests.** `SwitchTermFieldsTest::test_the_summary_s_plural_follows_how_many_are_on`: red with the key as it was, "-'1 of 11 features is on' +'1 of 11 features are on'".
+
+**Status:** Accepted.
+
+### D-2921 · The upload's file field is described by the lead's types and limits · 2026-12-12
+
+**Context.** The 1.10.0 audit's UX-15. The picked deck's card links to the upload and moves focus to the file field (#295, D-2736), past the lead, the one line that says which types the shop takes and how large a file may be. The field was described by the rights line and the refusal alone, so a screen reader's user heard the limits only in a refusal.
+
+**Decision.** The lead has an ID, and the field's `aria-describedby` names it first, then the rights line, then the refusal. The lead is the server's line from the shop's limits (D-2232), so nothing is said twice in other words.
+
+**Tests.** `GraphicEditorTest::test_the_rights_line_stands_beside_the_upload_button_and_is_read_with_the_file_field`: red on the template as it was, "read with the file field. Failed asserting that 0 is identical to 1." The browser test "says, before the picker opens, that the image must be yours to print" holds the field's description to both lines.
 
 **Status:** Accepted.
