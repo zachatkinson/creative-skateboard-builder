@@ -198,6 +198,64 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		wp_delete_file( $copy );
 	}
 
+	// The release audit's SEC-6 (D-2834): a graphic a guest ordered has no account to find it by. The exporter and the
+	// archive find it through its order, by the billing email, with the order beside it; another address finds none.
+	public function test_a_guests_ordered_graphic_is_exported_through_its_order_by_the_billing_email(): void {
+		$deck = new \WC_Product_Simple();
+		$deck->set_name( 'Deck' );
+		$deck->set_status( 'publish' );
+		$deck->set_regular_price( '80' );
+		$deck->save();
+		$order = wc_create_order();
+		$id    = (int) $order->add_product( $deck, 1 );
+		$order->set_billing_email( 'shopper+195@example.com' );
+		$order->save();
+		$graphic = $this->kept( $order->get_id() );
+		$item    = $order->get_item( $id );
+		self::assertInstanceOf( \WC_Order_Item_Product::class, $item );
+		$item->update_meta_data(
+			\CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys::LINE,
+			array(
+				'token'  => $graphic->token,
+				'kit'    => 1,
+				'deck'   => $deck->get_id(),
+				'at'     => '0,0,203200,0',
+				'dpi'    => 300,
+				'width'  => 215900,
+				'length' => 812800,
+			)
+		);
+		$item->update_meta_data( \CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys::REVIEW, \CreativeBranding\SkateboardBuilder\Domain\Graphic\Review::pending()->toArray() );
+		$item->save();
+		$exporters = apply_filters( 'wp_privacy_personal_data_exporters', array() );
+		$answer    = call_user_func( $exporters[ GraphicPrivacyHooks::ID ]['callback'], 'shopper+195@example.com', 1 );
+		self::assertTrue( $answer['done'] );
+		self::assertCount( 1, $answer['data'], 'the guest\'s ordered graphic' );
+		self::assertSame( 'cbuild-graphic-' . $graphic->token . '-order-' . $order->get_id(), $answer['data'][0]['item_id'] );
+		self::assertContains(
+			array(
+				'name'  => 'Order',
+				'value' => (string) $order->get_id(),
+			),
+			$answer['data'][0]['data']
+		);
+		self::assertSame( array(), call_user_func( $exporters[ GraphicPrivacyHooks::ID ]['callback'], 'shopper+196@example.com', 1 )['data'], 'another address finds none' );
+
+		$request = wp_create_user_request( 'shopper+195@example.com', 'export_personal_data' );
+		self::assertIsInt( $request );
+		$archive = (string) wp_tempnam( 'export.zip' );
+		wp_delete_file( $archive );
+		$zip = new ZipArchive();
+		self::assertTrue( $zip->open( $archive, ZipArchive::CREATE ) );
+		$zip->addFromString( 'index.html', '<p>report</p>' );
+		$zip->close();
+		do_action( 'wp_privacy_personal_data_export_file_created', $archive, '', '', $request, '' );
+		self::assertTrue( $zip->open( $archive ) );
+		self::assertSame( (string) file_get_contents( self::stored( $graphic->fileName() ) ), $zip->getFromName( 'uploaded-graphics/' . $graphic->fileName() ), 'its image is in the archive' );
+		$zip->close();
+		wp_delete_file( $archive );
+	}
+
 	// The 1.9.0 audit's ALL-D-2 (D-2381): a graphic whose file is gone is said to be missing, not named as in the export.
 	public function test_the_exporter_says_a_graphics_file_is_missing_where_it_is_gone(): void {
 		$graphic = $this->upload( $this->ana );

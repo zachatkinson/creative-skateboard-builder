@@ -1736,6 +1736,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2831 · A sign-in another site sent carries no graphics into the account · 2026-12-11](#d-2831--a-sign-in-another-site-sent-carries-no-graphics-into-the-account--2026-12-11)
 - [D-2832 · One rule for staff who may see an order's graphic: the order's own edit capability · 2026-12-11](#d-2832--one-rule-for-staff-who-may-see-an-orders-graphic-the-orders-own-edit-capability--2026-12-11)
 - [D-2833 · The cart holds a graphic against an upload's freeing, and another image lets go of the one it replaces · 2026-12-11](#d-2833--the-cart-holds-a-graphic-against-an-uploads-freeing-and-another-image-lets-go-of-the-one-it-replaces--2026-12-11)
+- [D-2834 · The export finds a guest's ordered graphics by the billing email, and the policy text says what 1.10.0 keeps · 2026-12-11](#d-2834--the-export-finds-a-guests-ordered-graphics-by-the-billing-email-and-the-policy-text-says-what-1100-keeps--2026-12-11)
 
 ## The decisions
 
@@ -24187,5 +24188,28 @@ On origin/m20-graphic-orders at 1e1eaccf the gate finds 194 faults, all from bef
 - `GraphicUploadsTest::test_a_shopper_whose_every_graphic_the_cart_a_saved_build_or_an_order_holds_is_refused_at_the_limit` (unit). Red and break: GraphicUploadsTest.php:308, "The upload was taken."
 - `ArtPlacingTest::test_another_graphic_placed_lets_go_of_the_one_it_replaces` (unit). Red, on the code as it was, and the break, the `letGo()` call taken out of `place()`: ArtPlacingTest.php:291, "the one replaced is deleted. Failed asserting that an array does not have the key 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'."
 - `PlacementRouteTest::test_another_image_placed_deletes_the_one_it_replaces_unless_the_cart_holds_it` (integration), written with the fix; its red, green and break runs wait for a lane.
+
+**Status:** Accepted.
+
+### D-2834 · The export finds a guest's ordered graphics by the billing email, and the policy text says what 1.10.0 keeps · 2026-12-11
+
+**Context.** The 1.10.0 release audit's SEC-5 and SEC-6. The suggested privacy policy text (`Privacy\PrivacyHooks::policy()`) was 1.9.0's: it knew nothing of the sign-in that carries a visit's graphics into the account (D-2739), of Remove graphic (D-2737), of the unordered clock after an order ends or a refusal (D-2507), of staff's review, the emails and the print file (D-2206, D-2510), and it told every shopper their images are in an export. The exporter found graphics by account alone (`Service\GraphicPrivacy`), so a graphic a guest ordered, kept 90 days past the order's completion by default, was in no export, and nothing said the print file is left out.
+
+**Decision.**
+
+- SEC-6: the exporter and the export's archive also find the graphics on the deck lines of the orders billed to the email address asked for. `Port\BilledOrders::billedTo()` (`Adapter\WooBilledOrders`) asks `wc_get_orders()` with `customer` set to the address, as WooCommerce's own exporter finds a person's orders (WooCommerce 11.3.1, includes/class-wc-privacy-exporters.php:60-70), ten orders a page as it does; `Service\BilledGraphics` reads each order's graphic lines (`GraphicReviews::lines()`) and the records, and `Privacy\BilledGraphicAnswers` adds each to the page's answer, with an Order row and an item ID of its own (`cbuild-graphic-<token>-order-<ID>`), since WordPress joins items that share an ID. The export is done when a page of orders is short.
+- A graphic the asking account owns is left to the account's list, so it is exported once. A graphic on an order billed to the address that another account owns is exported: the order is the asker's, as WooCommerce exports the order itself.
+- The archive gathers the files from at most 100 pages, 1,000 orders (`BilledGraphics::PAGES`).
+- `Privacy\GraphicPrivacyHooks` is 1.9.0's, so the orders' graphics come through `withBilled()`, called from the container's additions alone (D-208). The item's shape moved to `Privacy\GraphicExportItem`, 1.10.0's, which `GraphicPrivacyAnswers` and the orders' answers share.
+- The print file and the display copy are left out of the export, and PRIVACY.md and the policy text say so: both are made from the image the archive holds, at another size, and hold nothing more of the person.
+- The eraser is unchanged, as Zach decided on 7 Dec: a graphic an order holds stays with the order on its retention, a guest's as an account's, and an erasure request for a billing email deletes none. PRIVACY.md says it.
+- A visitor's graphic that no order holds can't be found by an email address. It is in no export and goes on the retention; PRIVACY.md and the policy text say that too, where the text had promised every shopper an export.
+- SEC-5: the policy text's two paragraphs on graphics become six, written from docs/PRIVACY.md. Each pair of sentences joined in one paragraph goes through `ListWords::sentences()`, not a space written between two translations. The "named by a long random code" sentence stays as D-2234 left it: the keyed name (D-2700) is one too.
+
+**Tests.**
+
+- `BilledGraphicsTest::test_a_guests_ordered_graphic_is_exported_through_its_order_by_the_billing_email`, `…::test_the_accounts_own_graphic_is_listed_once_and_one_on_two_orders_with_each`, `…::test_the_orders_are_read_a_page_at_a_time_until_a_page_is_short` (unit). Red on the code as it was: "Class \"CreativeBranding\SkateboardBuilder\Service\BilledGraphics\" not found".
+- `PolicyTextTest::test_the_policy_says_what_1_10_0_does_with_a_shoppers_graphic` (unit). Red: PolicyTextTest.php:52, the text held no "and it becomes your account's if you sign in during that visit."; `…::test_the_policy_is_twelve_paragraphs_each_with_its_own_words_and_nothing_between_them`, PolicyTextTest.php:83, "Failed asserting that 8 is identical to 12."
+- `GraphicKeepingTest::test_a_guests_ordered_graphic_is_exported_through_its_order_by_the_billing_email` (integration), written with the fix; its red, green and break runs wait for a lane.
 
 **Status:** Accepted.
