@@ -255,7 +255,7 @@ parameters:
                 - src/Adapter/PostGraphics.php
                 - src/Adapter/PostGraphicHolds.php
                 # The stem a graphic's record keeps, which its files are read and deleted by first (D-2715).
-                - src/Adapter/GraphicPosts.php
+                - src/Adapter/GraphicRecordsRead.php
         -
             function: 'add_post_meta()'
             message: 'products and orders only through WooCommerce CRUD'

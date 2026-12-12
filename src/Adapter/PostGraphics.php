@@ -42,6 +42,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class PostGraphics implements GraphicStore, GraphicRecordNames {
 
 	/**
+	 * What this request has read of the records: each one's stem, for the folder, and its post, for a delete.
+	 *
+	 * @var GraphicRecordsRead
+	 */
+	private GraphicRecordsRead $read;
+
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param GraphicRecordsRead|null $read The records this request has read, the container's one, which the folder
+	 *                                      reads too (D-2726, D-3020); a store built by hand keeps its own.
+	 */
+	public function __construct( ?GraphicRecordsRead $read = null ) {
+		$this->read = $read ?? new GraphicRecordsRead();
+	}
+
+	/**
 	 * The most graphics one owner's list reads.
 	 */
 	private const int MOST = 100;
@@ -95,7 +114,7 @@ final class PostGraphics implements GraphicStore, GraphicRecordNames {
 			add_post_meta( $id, $key, wp_slash( $value ) );
 		}
 		// wp_insert_post() keeps the post where its meta failed: a record that can't be read is none (UPD-3, D-2273).
-		if ( null === self::graphic( get_post( $id ) ) ) {
+		if ( null === $this->graphic( get_post( $id ) ) ) {
 			wp_delete_post( $id, true );
 			throw new GraphicNotKept( 'The graphic\'s details were not recorded.' );
 		}
@@ -176,7 +195,7 @@ final class PostGraphics implements GraphicStore, GraphicRecordNames {
 			)
 		);
 		foreach ( $posts as $post ) {
-			$graphic = self::graphic( $post );
+			$graphic = $this->graphic( $post );
 			if ( null === $graphic ) {
 				$unreadable[] = new UnreadGraphic( $post->ID, Moment::read( $post->post_date_gmt ), $post->post_parent );
 				continue;
@@ -240,7 +259,7 @@ final class PostGraphics implements GraphicStore, GraphicRecordNames {
 		// The post this request read the record from, where it is still that record, as the day's purge has read each
 		// graphic it deletes: a lookup of its own cost a query a graphic (D-2727). A token names one record at most, as
 		// add() refuses a post WordPress renamed.
-		$read = GraphicPosts::postOf( $token );
+		$read = $this->read->postOf( $token );
 		if ( null !== $read ) {
 			wp_delete_post( $read, true );
 			return;
@@ -277,7 +296,7 @@ final class PostGraphics implements GraphicStore, GraphicRecordNames {
 				)
 			);
 			$kept = get_post_meta( $post->ID, GraphicNameKey::STEM, true ) === $stem;
-			GraphicPosts::remember( $token, get_post_meta( $post->ID, GraphicNameKey::STEM, true ) );
+			$this->read->remember( $token, get_post_meta( $post->ID, GraphicNameKey::STEM, true ) );
 		}
 		return $kept;
 	}
@@ -311,7 +330,7 @@ final class PostGraphics implements GraphicStore, GraphicRecordNames {
 	private function query( array $query ): array {
 		$graphics = array();
 		foreach ( $this->posts( $query ) as $post ) {
-			$graphic = self::graphic( $post );
+			$graphic = $this->graphic( $post );
 			if ( null !== $graphic ) {
 				$graphics[] = $graphic;
 			}
@@ -334,14 +353,14 @@ final class PostGraphics implements GraphicStore, GraphicRecordNames {
 	 *
 	 * @param WP_Post|null $post The post.
 	 */
-	private static function graphic( ?WP_Post $post ): ?Graphic {
+	private function graphic( ?WP_Post $post ): ?Graphic {
 		if ( null === $post ) {
 			return null;
 		}
 		$meta = Cast::map( get_post_meta( $post->ID, GraphicKeys::META, true ) );
 		// Its stem, from the same primed cache, so its files are looked up without a query of their own (D-2726).
-		GraphicPosts::remember( $post->post_name, get_post_meta( $post->ID, GraphicNameKey::STEM, true ) );
-		GraphicPosts::read( $post );
+		$this->read->remember( $post->post_name, get_post_meta( $post->ID, GraphicNameKey::STEM, true ) );
+		$this->read->read( $post );
 		$type     = GraphicType::tryFrom( Cast::str( $meta['type'] ?? null ) );
 		$uploaded = Moment::read( $post->post_date_gmt );
 		if ( null === $type || null === $uploaded || ! GraphicToken::is( $post->post_name ) ) {

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Support;
 
 use CreativeBranding\SkateboardBuilder\Adapter\GraphicFolder;
+use CreativeBranding\SkateboardBuilder\Adapter\GraphicRecordsRead;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOwners;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
@@ -27,14 +28,14 @@ trait ServesGraphics {
 	 * Serve past the buffers opened from here on, all but one: the test's capture.
 	 */
 	protected function keepBuffers(): void {
-		$this->serveThrough( new GraphicFolder( ob_get_level() + 1 ) );
+		$this->serveThrough( new GraphicFolder( ob_get_level() + 1, $this->service( GraphicRecordsRead::class ) ) );
 	}
 
 	/**
 	 * Serve as a request does again.
 	 */
 	protected function releaseBuffers(): void {
-		$this->serveThrough( new GraphicFolder() );
+		$this->serveThrough( new GraphicFolder( 0, $this->service( GraphicRecordsRead::class ) ) );
 	}
 
 	/**

@@ -160,6 +160,12 @@
 			// WooCommerce's orders and session. GraphicRouteTest and GraphicKeepingTest prove them, with the hostile
 			// fixtures in tests/Fixtures/graphics/.
 			"Adapter/GraphicFolder.php",
+			// The folder's split by job (COH-P P-11, D-3020): the names, the print files' listing, the key's mark and what
+			// a request has read of the records. GraphicFolderPinnedNamesTest and GraphicNamesTest prove them in wp-env.
+			"Adapter/GraphicFileNames.php",
+			"Adapter/GraphicPrintFiles.php",
+			"Adapter/GraphicFolderKey.php",
+			"Adapter/GraphicRecordsRead.php",
 			"Adapter/GraphicImagickEditor.php",
 			// The shipped sRGB profile's file, through WordPress's filesystem: SrgbProfileTest (integration) holds its bytes
 			// to upstream's (D-2237); SrgbFile reads it, at the path a constructor gives (D-2735), and the same test holds it.

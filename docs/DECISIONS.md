@@ -1842,6 +1842,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2983 · Finding an image by its file's name is WooNamedLayers' · 2026-12-12](#d-2983--finding-an-image-by-its-files-name-is-woonamedlayers--2026-12-12)
 - [D-2984 · The release audit's minors in the PHP: one home for each line written twice, and four small wrongs put right · 2026-12-12](#d-2984--the-release-audits-minors-in-the-php-one-home-for-each-line-written-twice-and-four-small-wrongs-put-right--2026-12-12)
 - [D-2985 · The cohesion findings in the PHP that are one line's move: P-4, P-6, P-7, P-14, P-20, and ALL-D-3 · 2026-12-12](#d-2985--the-cohesion-findings-in-the-php-that-are-one-lines-move-p-4-p-6-p-7-p-14-p-20-and-all-d-3--2026-12-12)
+- [D-3020 · The graphics' folder keeps the files; the names, the print files, the key and what a request has read are each a class's own · 2026-12-12](#d-3020--the-graphics-folder-keeps-the-files-the-names-the-print-files-the-key-and-what-a-request-has-read-are-each-a-classs-own--2026-12-12)
 
 ## The decisions
 
@@ -25808,5 +25809,27 @@ ALL-Q-4, with them: `StateRouteTest::test_a_failure_before_the_kit_is_read_write
 - `EmbeddedProfileTest::test_a_file_of_either_type_takes_the_profile_as_its_type_does`, new.
 - `SizeWordsTest::test_every_slot_with_a_size_spec_is_named_by_it_and_a_slot_with_none_is_a_size`, new; the names are unchanged.
 - The rest are refactors, the tests unchanged: `PrintFileTest`, `GraphicReviewTest`, `ShopDefaultsTest` and the Build tab's in wp-env.
+
+**Status:** Accepted.
+
+### D-3020 · The graphics' folder keeps the files; the names, the print files, the key and what a request has read are each a class's own · 2026-12-12
+
+**Context.** The release audit's COH-P P-11, a should-fix. `Adapter\GraphicFolder`, a class 1.9.0 shipped, kept the folder's files and also decided which name a file has, listed a graphic's print files, and judged and adopted the folder's key. It shared a static memo with `Adapter\GraphicPosts`, which the store filled and the folder read, and kept a batch's listing in a static of its own, against `docs/STANDARDS.md` ("no static state outside the bootstrap and the container"). The names are security-sensitive: a wrong one hides or strands a shopper's file.
+
+**Decision.**
+
+- **`Adapter\GraphicFileNames`,** new, is the one home of which name a file has: the stem its record keeps, then the site's key's, then its token (D-2700, D-2715). It reads and writes nothing.
+- **`Adapter\GraphicPrintFiles`,** new, lists a graphic's print files and keeps a batch's one listing of the folder as its own state (D-2729).
+- **`Adapter\GraphicFolderKey`,** new, says whether the site's key is the folder's, the stem a token has under it, takes the site's key as the folder's and renames an ordered graphic's files (D-2705, D-2715, D-2838).
+- **`Adapter\GraphicRecordsRead`,** new, is what a request has read of the records, each one's stem and post (D-2726, D-2727), as an object. The container builds one and gives it to `PostGraphics` and `GraphicFolder`, each through a last constructor argument that may be left out. 1.9.0's container fills it too, since it builds a class it can make for any typed argument (`PreviousContainerTest`). A store or a folder built by hand keeps one of its own and asks the database what the other read.
+- **`GraphicFolder`** keeps the files (`path()`, `found()`, `size()`, `send()`, `delete()`, `older()`), builds the three from its constructor, and passes `prints()`, `keyHolds()`, `stemOf()`, `keyed()`, `batch()`, `fresh()` and `adopt()` on. Its public members are as they were. `stemOf()` and `adopt()` first make the folder with its mark, which is the files' job, then ask the key.
+- **`GraphicPosts`** keeps its one query. Its four static memo methods, new in 1.10.0 and never released, are gone.
+- **Not changed.** `GraphicStems::batch()` stays on the port it was added to, though the print files answer it. `Front\PageTitle::$asking` stays until 1.11.0 (D-1799).
+
+**Tests.**
+
+- `GraphicFolderPinnedNamesTest`, written and green before the split (23c950c0) and unchanged by it: the key, token, stem, mark, folder and each rule file's digest written out, and the order a file is looked for in.
+- `StaticStateTest::test_no_class_but_the_bootstrap_keeps_a_static_property`, new: red on the code as it was, naming `Adapter/GraphicFolder.php` and `Adapter/GraphicPosts.php`.
+- A refactor otherwise: `GraphicNamesTest`, `GraphicKeepingTest`, `GraphicRouteTest`, `PrintFileTest` and the purge's and privacy's tests pass unchanged. One support file changed: `tests/Support/ServesGraphics.php` builds its folder by hand, and now gives it the container's `GraphicRecordsRead`. Without that, `PrintFileTest::test_under_an_uploads_path_that_holds_a_bracket_a_print_file_is_found_and_goes_with_its_graphic` failed in one order (seed 1797116771): the hand-built folder's own memo kept a fixed token's stem from an earlier test, which the static had hidden by being everyone's.
 
 **Status:** Accepted.
