@@ -1787,6 +1787,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2952 · The profile's four timed-out mutants: three killed by assertion, the loop's step explained · 2026-12-12](#d-2952--the-profiles-four-timed-out-mutants-three-killed-by-assertion-the-loops-step-explained--2026-12-12)
 - [D-2953 · The order's graphic keys are read on every line, and each is held to its underscore · 2026-12-12](#d-2953--the-orders-graphic-keys-are-read-on-every-line-and-each-is-held-to-its-underscore--2026-12-12)
 - [D-2954 · GraphicKept reads the last completion alone, with no flag beside it · 2026-12-12](#d-2954--graphickept-reads-the-last-completion-alone-with-no-flag-beside-it--2026-12-12)
+- [D-2955 · A test's French is one helper, which unloads the text domain as one WordPress may load again · 2026-12-12](#d-2955--a-tests-french-is-one-helper-which-unloads-the-text-domain-as-one-wordpress-may-load-again--2026-12-12)
 
 ## The decisions
 
@@ -24978,5 +24979,17 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 **Decision.** The flag is removed: the ordered clock's end is `GraphicRetention::endsAt( $uploaded, true, $last )`, null with no order there holding it. No mutant is left, and nothing is added to `tools/infection-static-allowed.txt`.
 
 **Tests.** `composer test:coverage`: 100.00 % (2975/2975) of the domain's lines, 3117 of 3117 branches. The domain's Infection run on the file: every mutant killed by a test, none by static analysis alone.
+
+**Status:** Accepted.
+
+### D-2955 · A test's French is one helper, which unloads the text domain as one WordPress may load again · 2026-12-12
+
+**Context.** ALL-T-1, with ALL-P-6's helper: four integration tests (`BuildTabFormTest`, `ThreeViewTest`, `AdminFormMountTest`, `ListWordsTest`) each named fr_CA as a language the site has, replaced `$GLOBALS['wp_locale_switcher']`, switched, loaded the plugin's `.mo` by hand and called `unload_textdomain( 'creative-skateboard-builder' )`. Without its third argument WordPress marks the domain in `$l10n_unloaded` (wp-includes/l10n.php:1036 in WordPress 7.2), `_load_textdomain_just_in_time()` then answers false for it (:1531), and a later `load_textdomain()` does not take the mark off: for the rest of the process the plugin's words could not be loaded just in time. None of the four put the switcher or the language list's filter back.
+
+**Decision.** `Tests\Support\PluginFrench::during()` does it once: the filter, a switcher of its own, the switch, the `.mo`, the work, and in `finally` `unload_textdomain( $domain, true )`, the locale, the filter and the switcher that was there. The four tests call it. `tests/Unit/Tools/IntegrationTestsTest.php` refuses an `unload_textdomain()` with one argument under `tests/Integration` and `tests/Benchmark`. The seven other places that replace the switcher (`StateRouteTest`, `OrderTest`, `OrderEmailTest`, `ShareCardTest`) let the route or the email switch for itself and are ALL-P-6's, not this lane's.
+
+The helper also puts WordPress's text-domain registry back. `load_textdomain()` tells the registry where the domain's files are (l10n.php:964), which the suite's site never knows, since the plugin is loaded there and not activated. With the mark gone and the path left, the whole suite's run had two failures: `OrderEmailTest::test_an_email_written_in_french_names_the_build_in_french_in_every_form` and `ShareCardTest::test_the_cards_name_and_total_are_in_the_pages_language` give their own French through a `gettext` filter, and read the catalogue's, loaded just in time ("8.5 po" for the 8.5″ the test's pattern gives). Each passes alone. Until now the mark was what kept the catalogue out of them: they passed by the leak.
+
+**Tests.** Red, the helper without the `true`: `ListWordsTest::test_two_and_three_items_are_joined_in_the_plugins_french_not_cores`, "Failed asserting that an array does not have the key 'creative-skateboard-builder'." The duplication baseline for the tests loses two clones (294 to 292).
 
 **Status:** Accepted.

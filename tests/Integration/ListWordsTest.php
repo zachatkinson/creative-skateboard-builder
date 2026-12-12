@@ -12,7 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Words\SwapWords;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
-use WP_Locale_Switcher;
+use CreativeBranding\SkateboardBuilder\Tests\Support\PluginFrench;
 
 /**
  * Milestone 13's walkthrough (D-460): the swap notice said "Échangé : wheels et .hardware." in French. The builder
@@ -41,21 +41,24 @@ final class ListWordsTest extends IntegrationTestCase {
 	}
 
 	public function test_two_and_three_items_are_joined_in_the_plugins_french_not_cores(): void {
-		add_filter( 'get_available_languages', static fn( array $languages ): array => array_merge( $languages, array( 'fr_CA' ) ) );
+		$switcher = $GLOBALS['wp_locale_switcher'] ?? null;
 		$core = static fn( string $translation, string $text, string $domain ): string => 'default' === $domain && 'fr_CA' === determine_locale() ? ( self::CORE_FRENCH[ $text ] ?? $translation ) : $translation;
 		add_filter( 'gettext', $core, 10, 3 );
-		$GLOBALS['wp_locale_switcher'] = new WP_Locale_Switcher();
-		$GLOBALS['wp_locale_switcher']->init();
-		self::assertTrue( switch_to_locale( 'fr_CA' ) );
-		self::assertTrue( load_textdomain( 'creative-skateboard-builder', CBUILD_PATH . 'languages/creative-skateboard-builder-fr_CA.mo', 'fr_CA' ) );
 		try {
-			$two   = SwapWords::swapped( array( 'Roues', 'Quincaillerie' ) );
-			$three = SwapWords::swapped( array( 'Roues', 'Roulements', 'Quincaillerie' ) );
+			[ $two, $three ] = PluginFrench::during(
+				static fn(): array => array( SwapWords::swapped( array( 'Roues', 'Quincaillerie' ) ), SwapWords::swapped( array( 'Roues', 'Roulements', 'Quincaillerie' ) ) )
+			);
 		} finally {
-			unload_textdomain( 'creative-skateboard-builder' );
-			restore_previous_locale();
 			remove_filter( 'gettext', $core );
 		}
+		// ALL-T-1: WordPress may still load the plugin's words when they are next asked for, and the switcher is the one
+		// that was there.
+		self::assertArrayNotHasKey( 'creative-skateboard-builder', $GLOBALS['l10n_unloaded'] ?? array(), 'unloaded as a domain that may be loaded again' );
+		// Nor does WordPress's registry keep where the files are, which the suite's site never knows: left there, every
+		// later switch to fr_CA loaded the catalogue over a test's own French (the whole suite's run, D-2955).
+		self::assertFalse( $GLOBALS['wp_textdomain_registry']->get( 'creative-skateboard-builder', 'fr_CA' ), 'the registry as it was' );
+		self::assertSame( $switcher, $GLOBALS['wp_locale_switcher'] ?? null );
+		self::assertFalse( has_filter( 'get_available_languages' ) );
 		// French puts a no-break space before its colon.
 		self::assertSame( "Remplacement\u{00A0}: roues et quincaillerie.", $two, 'no full stop inside the list' );
 		self::assertSame( "Remplacement\u{00A0}: roues, roulements et quincaillerie.", $three, 'no comma before "et"' );
