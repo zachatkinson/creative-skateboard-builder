@@ -55,7 +55,9 @@ src/
   Install/                Schema, migrations, activation, uninstall
   Hooks/                  Hookables: attach WordPress and WooCommerce hooks to services. No logic
   Rest/  Abilities/  Cli/ The state route, the abilities, wp cbuild
-  Block/  Front/          The Builder block; the builder's markup, its SEO tags
+  Front/                  The Builder block's render; the builder's markup, its SEO tags
+  Words/                  The sentences the builder, the cart, the order and the admin say, through the text domain
+  Wiring/                 What the container builds each class with, one file an area
   Cart/  Order/           Cart lines (Store API, blocks, classic); order items, emails, the Build box, the ticket
   Admin/                  The Build tab, Part specs, Spec tables, the Catalogue check, settings
   Privacy/  Health/       Exporter, eraser and policy text; Site Health
@@ -77,7 +79,7 @@ tools/                    gates.sh, integration/ (PHPUnit 9.6), build, release, 
 - `Front` and `Admin` are layers of their own, and `Front` reads nothing of `Admin`'s (D-1743).
 - The words are a layer of their own, `Words` (`src/Words/`): `Front`, `Admin`, the other presentation layers and `Core` may read them, and they read only `Domain` and `Service`, nothing of `Admin`'s or `Front`'s (SPEC-12, D-2001).
 
-**No template overrides in 1.0.** A template a theme copies becomes an API we would have to version. Themes restyle the builder through its documented classes and custom properties; plugins change its content through filters.
+**No template overrides in 1.0.** A template a theme copies becomes an API we would have to version. Themes restyle the builder through its documented classes and custom properties; plugins change its content through filters. From 1.10.0 there is one exception, outside the builder: the graphic's two email templates, which a theme overrides under `creative-skateboard-builder/emails/`, as it overrides WooCommerce's own emails. They are public and listed in `docs/HOOKS.md` (D-2510).
 
 ## PHP
 
@@ -183,7 +185,7 @@ tools/                    gates.sh, integration/ (PHPUnit 9.6), build, release, 
   - `fieldset` and `legend` per slot;
   - real `<button>`s for actions and links for navigation;
   - images with `alt`, `width`, `height`, `decoding` and the right `loading`.
-- No inline event handlers. Inline `style` is used only to set the builder's custom properties.
+- No inline event handlers. Inline `style` is used only to set the builder's custom properties and, in the graphic editor, the picked deck's own shape, which no stylesheet can know: its frame's `aspect-ratio` and `inline-size` and its outline's `border-radius` (`Front\BuilderView\ArtView`).
 
 ### CSS
 

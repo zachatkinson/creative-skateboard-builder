@@ -21,6 +21,27 @@ Twelve dimensions. The first ten are the agency's own list (Zach, 9 November 202
 | 11 | Resilience and error handling | When something fails, does the shopper still get somewhere and does the owner find out? |
 | 12 | UX and content | Is it clear and quick, as the deep dive's patterns ask, in plain words, with motion that helps? |
 
+## Contents
+
+- [When the audit runs](#when-the-audit-runs)
+- [Severity and verdicts](#severity-and-verdicts)
+- [The gates](#the-gates)
+- [The twelve dimensions](#the-twelve-dimensions)
+  - [1. DRY and SOLID](#1-dry-and-solid)
+  - [2. Anti-patterns](#2-anti-patterns)
+  - [3. Security](#3-security)
+  - [4. Privacy and data handling](#4-privacy-and-data-handling)
+  - [5. Accessibility](#5-accessibility)
+  - [6. Internationalisation](#6-internationalisation)
+  - [7. SEO](#7-seo)
+  - [8. Performance](#8-performance)
+  - [9. Testing](#9-testing)
+  - [10. Upgrades and compatibility](#10-upgrades-and-compatibility)
+  - [11. Resilience and error handling](#11-resilience-and-error-handling)
+  - [12. UX and content](#12-ux-and-content)
+- [The review file](#the-review-file)
+- [The release audit](#the-release-audit)
+
 ## When the audit runs
 
 Through the whole build:
@@ -85,7 +106,7 @@ The commands are in `CLAUDE.md`. The fast gates run on every commit through `ver
 - Classes with one reason to change. Dependencies come in through interfaces (catalogue, stock, prices, clock, cache, logger), so tests swap them. No static state outside the bootstrap and the container.
 - Names from the spec's Vocabulary, in code, tables, settings and docs alike.
 
-**Checked automatically:** deptrac's layers; PHPStan; the grep gate for WordPress calls in the domain; the size gate (a class over about 600 lines, a method over about 60, D-895) and jscpd's clones against their baseline (`npm run duplication`, D-1033).
+**Checked automatically:** deptrac's layers; PHPStan; the grep gate for WordPress calls in the domain; the size gate (a class over about 600 lines, a method over about 60, D-895) and jscpd's clones against their baselines (`npm run duplication`): the plugin's code against one list (D-1033) and, from 1.10.0, the tests and the tools against another (D-2882). The size gate stays on shipped code.
 
 **Checked by hand:** every touched file read whole; logic repeated in PHP and JavaScript; a rule or message written twice; a class that knows about two concerns, found by writing each class's job in one sentence; a long method or class (below the gate's ceilings, over about 40 lines or 300 lines it gets a second look). Size and duplication findings are should-fixes by default, and this dimension is never "Pass with notes" while a gate it rests on is red (D-1085).
 
