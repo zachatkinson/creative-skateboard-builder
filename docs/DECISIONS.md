@@ -1763,6 +1763,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2900 · The switch list and the settings' choices have no enum, so a later release's value passes 1.10.0's schema after a rollback · 2026-12-12](#d-2900--the-switch-list-and-the-settings-choices-have-no-enum-so-a-later-releases-value-passes-1100s-schema-after-a-rollback--2026-12-12)
 - [D-2901 · RollbackTest is carried to 1.10.0: a kit that follows the shop on every switch, and the shop's settings as each port saves them, through 1.9.0's schemas · 2026-12-12](#d-2901--rollbacktest-is-carried-to-1100-a-kit-that-follows-the-shop-on-every-switch-and-the-shops-settings-as-each-port-saves-them-through-190s-schemas--2026-12-12)
 - [D-2902 · The Build tab reads and saves a kit's settings with the shop's value for each switch that follows it · 2026-12-12](#d-2902--the-build-tab-reads-and-saves-a-kits-settings-with-the-shops-value-for-each-switch-that-follows-it--2026-12-12)
+- [D-2903 · A site on 1.9.0 has its own case in MigrationTest: the real runner from version 11, and each kit's switches after it · 2026-12-12](#d-2903--a-site-on-190-has-its-own-case-in-migrationtest-the-real-runner-from-version-11-and-each-kits-switches-after-it--2026-12-12)
 
 ## The decisions
 
@@ -24647,5 +24648,15 @@ The login through PATH_INFO was not tried on a site. The refusal does not depend
 - `RollbackTest`'s kit that follows the shop on every switch (D-2901) now holds what 1.9.0 reads of it to the shop's values.
 - `ShopChoiceTest::test_the_settings_are_followed_with_the_shops_values_and_no_other_document_is`, in the unit suite.
 - Breaks: `put()` without the shop's values, the red line again and RollbackTest's "and so does 1.9.0, which passes the list over"; `of()` without them, "and the tab draws each trick, as the builder shows them".
+
+**Status:** Accepted.
+
+### D-2903 · A site on 1.9.0 has its own case in MigrationTest: the real runner from version 11, and each kit's switches after it · 2026-12-12
+
+**Context.** The release audit's ALL-T-6, a minor. MigrationTest starts from 0.3.1's, 0.5.0's, 0.9.0's and 1.7.0's state and runs the real runner. 1.10.0's one migration, `kit_switches_1` (D-2492; the second was removed by D-2807), was run only directly, in ShopSwitchesTest, and the update's run reads the schema version, not a kit.
+
+**Decision.** `MigrationTest::test_a_site_on_1_9_0_has_each_kits_switches_written_as_its_own_and_nothing_else_is_run_again`: three kits as 1.9.0 saved them, one with settings of its own, one with none and one never set up; the shop's defaults set away from the plugin's; version 11 and the twelve states 1.9.0 left. The real runner finishes, the twelve states are as they were, each set-up kit lists no switch and has Your own graphic off, reads as before to 1.9.0 and to this release, and the kit never set up is left. A second run, and the step run again by hand, write nothing.
+
+**Tests.** The test passes on the code as it is; the finding is the gap. Breaks: the migration's write taken out, "own: none follows the shop. Failed asserting that null is identical to Array &0 ()"; `ShopSwitches::owned()` listing every switch, the same line on two arrays.
 
 **Status:** Accepted.
