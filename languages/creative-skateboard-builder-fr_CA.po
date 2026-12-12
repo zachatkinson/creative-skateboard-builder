@@ -1150,10 +1150,6 @@ msgstr "Une fiche dont la pièce sert à un montage suggéré l’indique, par e
 msgid "A card whose part has reviews shows its star and score. Off, no card shows them. They are never shown while WooCommerce's star ratings are off."
 msgstr "Une fiche dont la pièce a des avis affiche son étoile et sa note. Désactivé, aucune fiche ne les affiche. Elles ne sont jamais affichées tant que les évaluations par étoiles de WooCommerce sont désactivées."
 
-#: src/Admin/BuildTab/Switches.php:212
-msgid "A deck whose Part specs take your own graphic lets the shopper upload a JPEG or PNG of their own. A build that holds one can't be added to the cart yet."
-msgstr "Une planche dont les caractéristiques acceptent votre propre image permet au client de téléverser son propre JPEG ou PNG. Un montage qui en contient une ne peut pas encore être ajouté au panier."
-
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/BuildTab/Switches.php:224
 msgid "A few optional questions at the builder's start that lead to suggested builds."
@@ -1168,11 +1164,6 @@ msgstr "Une carte dont un montage suggéré utilise la pièce le dit, par exempl
 #: src/Admin/BuildTab/Switches.php:226
 msgid "A card whose part has reviews shows its star and score, while WooCommerce's star ratings are on."
 msgstr "Une carte dont la pièce a des avis montre son étoile et sa note, tant que les notes par étoiles de WooCommerce sont activées."
-
-#. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Switches.php:227
-msgid "A deck that takes one lets the shopper upload a JPEG or PNG of their own. A build with one can't be ordered yet."
-msgstr "Le client peut téléverser son propre JPEG ou PNG sur une planche qui l’accepte. Un montage qui en a un ne peut pas encore être commandé."
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/BuildTab/Switches.php:228
@@ -2598,10 +2589,6 @@ msgstr "Ce que montre chaque ensemble là où son onglet Montage indique Valeur 
 #: src/Admin/Settings/Cards.php:87
 msgid "Shoppers' own graphics"
 msgstr "Images des clients"
-
-#: src/Admin/Settings/Cards.php:88
-msgid "How big a graphic a shopper may upload, how many one shopper keeps, and how long each is kept. Only a kit whose Your own graphic switch is on offers an upload, on a deck that takes one. A build that holds a shopper's graphic can't be added to the cart yet."
-msgstr "La taille d’une image qu’un client peut téléverser, combien un client en conserve, et combien de temps chacune est conservée. Seul un ensemble dont l’option Votre propre image est activée propose un téléversement, sur une planche qui l’accepte. Un montage qui porte l’image d’un client ne peut pas encore être ajouté au panier."
 
 #: src/Admin/Settings/Cards.php:92
 msgid "Proofs, approval and printing"
@@ -7846,10 +7833,6 @@ msgstr "Aller à l’étape"
 msgid "Back to the shop"
 msgstr "Retour à la boutique"
 
-#: templates/builder/graphic.php:29
-msgid "This shop can't take your own graphic right now, so your deck comes with its own graphic."
-msgstr "Cette boutique ne peut pas accepter votre propre image pour le moment, donc votre planche garde sa propre image."
-
 #: templates/builder/graphic.php:44
 msgid "Your image"
 msgstr "Votre image"
@@ -7958,19 +7941,19 @@ msgstr "Épreuve : votre image telle qu’elle s’imprime sur la planche, nez 
 msgid "Print comes out a little darker than a screen shows it."
 msgstr "L’impression ressort un peu plus foncée que ce que montre un écran."
 
-#: templates/builder/review.php:71
+#: templates/builder/review.php:77
 msgid "Before you add your own graphic"
 msgstr "Avant d’ajouter votre propre image"
 
-#: templates/builder/review.php:72
+#: templates/builder/review.php:78
 msgid "I checked the proof: where my graphic sits, what the cut line trims and how white prints."
 msgstr "J’ai vérifié l’épreuve : où se trouve mon image, ce que la ligne de coupe retranche et comment le blanc s’imprime."
 
-#: templates/builder/review.php:73
+#: templates/builder/review.php:79
 msgid "I own this graphic, or I have permission to print it."
 msgstr "Cette image m’appartient, ou j’ai la permission de l’imprimer."
 
-#: templates/builder/review.php:103
+#: templates/builder/review.php:109
 msgid "View cart"
 msgstr "Voir le panier"
 
@@ -8307,3 +8290,20 @@ msgstr "Refusée. Rien n’a été remboursé, car le mode de paiement ne peut p
 #: templates/admin/order-graphic.php:42
 msgid "Proof: the shopper's graphic as it prints on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes"
 msgstr "Épreuve : l’image du client telle qu’elle s’imprime sur la planche, nez vers le haut, avec la ligne de coupe, le fond perdu, la zone sûre et les trous des trucks"
+
+#: src/Admin/BuildTab/Switches.php:212
+msgid "A deck whose Part specs take your own graphic lets the shopper upload a JPEG or PNG of their own and order it printed on that deck, once they confirm its proof."
+msgstr "Une planche dont les caractéristiques acceptent votre propre image permet au client de téléverser son propre JPEG ou PNG et de le commander imprimé sur cette planche, une fois son épreuve confirmée."
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/BuildTab/Switches.php:227
+msgid "A deck that takes one lets the shopper upload a JPEG or PNG of their own, printed on the deck once they confirm its proof."
+msgstr "Le client peut téléverser son propre JPEG ou PNG sur une planche qui l’accepte, imprimé une fois son épreuve confirmée."
+
+#: src/Admin/Settings/Cards.php:88
+msgid "How big a graphic a shopper may upload, how many one shopper keeps, and how long each is kept. Only a kit whose Your own graphic switch is on offers an upload, on a deck that takes one. A build that holds a shopper's graphic goes to the cart once the shopper confirms its proof, and is printed once staff approve it."
+msgstr "La taille d’une image qu’un client peut téléverser, combien un client en conserve, et combien de temps chacune est conservée. Seul un ensemble dont l’option Votre propre image est activée propose un téléversement, sur une planche qui l’accepte. Un montage qui porte l’image d’un client va au panier une fois que le client en confirme l’épreuve, et il est imprimé une fois que l’équipe l’approuve."
+
+#: templates/builder/graphic.php:29
+msgid "This shop can't take your own graphic right now. This deck is a blank, so it comes with no graphic."
+msgstr "Cette boutique ne peut pas accepter votre propre image pour le moment. Cette planche est vierge, alors elle arrive sans image."

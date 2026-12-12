@@ -367,6 +367,53 @@ test.describe( 'the proof at the review', () => {
 		).toHaveAttribute( 'src', /graphics(\/|%2F)[0-9a-f]{32}/ );
 		await axe( page, 'the Build box with a graphic', '.cbuild-order' );
 	} );
+	// The walkthrough's D-11 (D-2823): Add to cart with a confirmation unticked, the browser brings the first box into
+	// view to say it is required; its words wrap below it, and focus is never under the bar (#298), so the whole
+	// confirmation, words and all, ends above the bar's top, with the script and without it.
+	test( 'keeps an unticked confirmation and its words clear of the bar as Add to cart is refused', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		await page.goto( at( 'deck' ) );
+		const editor = page.locator( '#cbuild-graphic' );
+		await editor.locator( 'input[type=file]' ).setInputFiles( IMAGE );
+		if ( false === javaScriptEnabled ) {
+			await editor
+				.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
+				.click();
+		}
+		await expect( editor.locator( '.cbuild-graphic__deck' ) ).toBeVisible();
+		await page.goto( at( 'review' ) );
+		const first = page.locator( '.cbuild-proof__check' ).first();
+		await expect( first ).toBeVisible();
+		await page.evaluate( () => window.scrollTo( 0, 0 ) );
+		await page
+			.locator( '.cbuild' )
+			.getByRole( 'button', {
+				name: /^(Add to cart|Ajouter au panier)$/,
+			} )
+			.click();
+		await expect( first.getByRole( 'checkbox' ) ).toBeFocused();
+		const bar = page.locator( '.cbuild-bar' );
+		await expect
+			.poll(
+				async () => {
+					const words = await first.boundingBox();
+					const top = await bar.boundingBox();
+					return (
+						( words?.y ?? 0 ) + ( words?.height ?? 0 ) <=
+						( top?.y ?? 0 )
+					);
+				},
+				{ message: "the first confirmation's foot above the bar's top" }
+			)
+			.toBe( true );
+		const words = await first.boundingBox();
+		expect(
+			words?.y ?? -1,
+			'its top on the screen'
+		).toBeGreaterThanOrEqual( 0 );
+	} );
 } );
 
 test.describe( "the graphic on the deck's photo", () => {

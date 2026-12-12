@@ -179,13 +179,18 @@ final class GraphicEditorTest extends CartTestCase {
 		$link = BuildLink::read( array( 'deck' => (string) $this->parts['deck'], 'step' => 'deck' ) );
 		// A page renders once: each from a new container, as each request builds one.
 		$page = fn(): string => ( new \CreativeBranding\SkateboardBuilder\Container() )->get( BuilderPage::class )->render( $this->kit, $link, (string) get_permalink( $this->kit ) );
-		self::assertStringContainsString( 'id="cbuild-graphic"', $page() );
+		$on = $page();
+		self::assertStringContainsString( 'id="cbuild-graphic"', $on );
+		self::assertStringContainsString( 'id="cbuild-proof-heading"', $on, 'the proof, for a kit that offers a graphic' );
 		$this->offer( false );
 		$off = $page();
 		self::assertStringContainsString( 'cbuild-step', $off, 'the builder is drawn' );
 		self::assertStringNotContainsString( 'id="cbuild-graphic"', $off );
 		self::assertStringNotContainsString( 'cbuild-graphic-kept', $off );
 		self::assertStringNotContainsString( 'cbuild-graphic__upload', $off );
+		// The proof's section too, which only a placed graphic shows (the #304 polish, D-2824).
+		self::assertStringNotContainsString( 'id="cbuild-proof-heading"', $off );
+		self::assertStringContainsString( 'cbuild-review', $off, 'the review is drawn' );
 		self::assertStringContainsString( 'id="cbuild-graphic"', ( new BuilderPage( $this->service( Builder::class ), $this->service( Kits::class ), $this->service( Logger::class ) ) )->render( $this->kit, $link, (string) get_permalink( $this->kit ) ), 'a page built without the answer draws it, as 1.9.0\'s did' );
 	}
 
@@ -382,7 +387,7 @@ final class GraphicEditorTest extends CartTestCase {
 		}
 		$closed = $path->query( '//p[contains(@class, "cbuild-graphic__closed")][not(@hidden)]' );
 		self::assertNotFalse( $closed );
-		self::assertSame( 'This shop can\'t take your own graphic right now, so your deck comes with its own graphic.', trim( (string) $closed->item( 0 )?->textContent ) );
+		self::assertSame( 'This shop can\'t take your own graphic right now. This deck is a blank, so it comes with no graphic.', trim( (string) $closed->item( 0 )?->textContent ) );
 		$hidden = $path->query( '//form[contains(@class, "cbuild-graphic__upload")][@hidden] | //p[contains(@class, "cbuild-graphic__lead")][@hidden]' );
 		self::assertNotFalse( $hidden );
 		self::assertSame( 2, $hidden->length, 'the upload and the lead, hidden' );

@@ -57,7 +57,12 @@
 	min-block-size: var(--cbuild-target);
 }
 
+/* The browser brings a box that must be ticked into view, by itself, to say so; its words wrap below it, so it keeps
+   room for them under it, four lines of them, as French on a phone needs, past the bar's room (the walkthrough's D-11,
+   D-2823; #298). In its words' own type, so the room is in their lines. Without the script, the bar's rules add it. */
 :where(.cbuild-proof__check input) {
+	font: inherit;
+	scroll-margin-block-end: 4lh;
 	flex: none;
 	inline-size: var(--cbuild-control);
 	block-size: var(--cbuild-control);

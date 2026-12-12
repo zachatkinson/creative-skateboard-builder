@@ -1748,6 +1748,11 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2812 · The deck's link to its upload has a line of its own, and the room a pick keeps counts swaps alone · 2026-12-10](#d-2812--the-decks-link-to-its-upload-has-a-line-of-its-own-and-the-room-a-pick-keeps-counts-swaps-alone--2026-12-10)
 - [D-2813 · The upload benchmark starts from a shop in use, with its name key, and the first upload's two queries have a test of their own · 2026-12-11](#d-2813--the-upload-benchmark-starts-from-a-shop-in-use-with-its-name-key-and-the-first-uploads-two-queries-have-a-test-of-their-own--2026-12-11)
 - [D-2814 · A deck's press keeps the room of its link to the upload, with the link's own words · 2026-12-11](#d-2814--a-decks-press-keeps-the-room-of-its-link-to-the-upload-with-the-links-own-words--2026-12-11)
+- [D-2820 · The Build tab and the settings say a build with a shopper's graphic is ordered once its proof is confirmed (the walkthrough's D-5) · 2026-12-10](#d-2820--the-build-tab-and-the-settings-say-a-build-with-a-shoppers-graphic-is-ordered-once-its-proof-is-confirmed-the-walkthroughs-d-5--2026-12-10)
+- [D-2821 · With no image editor that saves, the deck step says the deck is a blank, and no card claims the graphic (the walkthrough's D-6) · 2026-12-10](#d-2821--with-no-image-editor-that-saves-the-deck-step-says-the-deck-is-a-blank-and-no-card-claims-the-graphic-the-walkthroughs-d-6--2026-12-10)
+- [D-2822 · A line the server only says is drawn as its words in full, not a turned-off input (the walkthrough's D-10) · 2026-12-10](#d-2822--a-line-the-server-only-says-is-drawn-as-its-words-in-full-not-a-turned-off-input-the-walkthroughs-d-10--2026-12-10)
+- [D-2823 · An unticked confirmation and its words stay clear of the bar when Add to cart is refused (the walkthrough's D-11) · 2026-12-10](#d-2823--an-unticked-confirmation-and-its-words-stay-clear-of-the-bar-when-add-to-cart-is-refused-the-walkthroughs-d-11--2026-12-10)
+- [D-2824 · The proof's markup is drawn only for a kit that offers the shopper's own graphic (the #304 polish) · 2026-12-10](#d-2824--the-proofs-markup-is-drawn-only-for-a-kit-that-offers-the-shoppers-own-graphic-the-304-polish--2026-12-10)
 - [D-2825 · A build with nothing to put on the deck is not assembled, and is a deck in its words · 2026-12-11](#d-2825--a-build-with-nothing-to-put-on-the-deck-is-not-assembled-and-is-a-deck-in-its-words--2026-12-11)
 - [D-2826 · A refusal whose refund the payment method can't send says nothing was paid back · 2026-12-11](#d-2826--a-refusal-whose-refund-the-payment-method-cant-send-says-nothing-was-paid-back--2026-12-11)
 - [D-2827 · One proof: the shopper's review and staff's order screen draw one partial, styled by one sheet · 2026-12-11](#d-2827--one-proof-the-shoppers-review-and-staffs-order-screen-draw-one-partial-styled-by-one-sheet--2026-12-11)
@@ -24378,6 +24383,86 @@ The graphic is the shopper's art whole, not cut to the deck: the proof in the Yo
 **Decision.** A build whose deck carries a graphic says so in both places, in bold, from one sentence, `Words\ReviewWords::workshop()`: "The deck is custom printed with the shopper's own graphic.", then where staff's review stands in the Your own graphic box's own words (`ReviewWords::state()`: waiting, approved, refused and refunded, or refused with nothing refunded), and for an approved one whether its print file is made. The spec has no state past the print file, so "printed" is read as the file being made, which is what the workshop can act on. `WorkshopView` gives the build's `graphic` the sentence beside its picture's address (D-2815), from the same reading (`BuildGraphic::of()`). The Build box says it under the line that counts the boards; the ticket lists it in its facts, as "Deck". It is on `ReviewWords`, new in 1.10.0, since `WorkshopWords` shipped before and takes no new static method (D-1351). The ticket's steps and the words of a deck sold alone are group D-4's and are left as they are.
 
 **Tests.** `ReviewWordsTest::test_the_workshop_is_told_the_deck_is_custom_printed_and_where_its_review_stands`, red: "Call to undefined method …ReviewWords::workshop()" at :125. `GraphicBuildShownTest::test_the_build_box_and_the_ticket_say_the_deck_is_custom_printed_and_where_its_review_stands`, the box and the ticket through waiting, approved, its print file made, and refused; red at :246, "Failed asserting that 'Complete 1 board, assembled by the shop. Slot Part SKU …' contains \"The deck is custom printed with the shopper's own graphic. Waiting for approval. …\"". Break: `WorkshopView` saying no print file is made, red at :246 on "Its print file is made." `tests/e2e/proof.spec.ts`, "the order shows the graphic, its deck line says it, and the Build box says the deck is custom printed": a build with a graphic ordered through the classic checkout, the order received page and the order's screen read in the browser, the Build box passing axe. The sentences are joined through `ListWords`, never by a space written in PHP (`JoinedSentencesTest`, D-1635), which failed the first draft at `src/Words/ReviewWords.php:149`; D-2817's `ProofWords::ordered()` joins its days the same way.
+
+**Status:** Accepted.
+
+### D-2820 · The Build tab and the settings say a build with a shopper's graphic is ordered once its proof is confirmed (the walkthrough's D-5) · 2026-12-10
+
+**Context.** The M20 walkthrough's D-5. On the Build tab, the help under Your own graphic still says "A build with one can't be ordered yet." The note for the page without the script and the settings' card for shoppers' graphics say the same. From 1.10.0 the build is ordered (A3).
+
+**Decision.**
+
+- The help says "A deck that takes one lets the shopper upload a JPEG or PNG of their own, printed on the deck once they confirm its proof." It is within the 140 characters a help may have.
+- The note says the same at length.
+- The settings card says the build goes to the cart once the shopper confirms its proof, and is printed once staff approve it.
+- fr_CA follows in its own commit. readme.txt's 1.9.0 entry stays as history.
+
+**Tests.** `SwitchesTest` and `LayoutTest` hold the new words. `CardsTest::test_the_graphics_card_says_a_build_with_one_is_ordered_once_its_proof_is_confirmed` was red at CardsTest.php:50 on the old sentence.
+
+**Status:** Accepted.
+
+### D-2821 · With no image editor that saves, the deck step says the deck is a blank, and no card claims the graphic (the walkthrough's D-6) · 2026-12-10
+
+**Context.** The M20 walkthrough's D-6. Where no editor saves any type the shop takes (D-2734), the deck step said "so your deck comes with its own graphic". A deck that takes a graphic is a blank (SPEC: Which decks), so it comes with none. The picked card still said "Takes your own graphic", though no upload is offered.
+
+**Decision.**
+
+- The line says "This shop can't take your own graphic right now. This deck is a blank, so it comes with no graphic."
+- `GraphicView::marked()` leaves every card's claim empty where the editors save none. The editors are asked only where a deck on the step takes a graphic, so a kit that offers none still reads nothing more.
+- No method is added to the 1.9.0 class.
+
+**Tests.**
+
+- `BuilderShelfTest::test_where_no_type_the_shop_takes_is_saved_the_editor_offers_no_upload_and_says_why` covers both sides:
+  - a card claims the graphic where the upload is offered;
+  - no card claims it where none is. That assertion was red at :421 before the fix.
+- The editors are not asked where no deck takes a graphic. A break that drops that check is red at :430, 1 ask against 0.
+- `GraphicEditorTest` holds the line's words.
+
+**Status:** Accepted.
+
+### D-2822 · A line the server only says is drawn as its words in full, not a turned-off input (the walkthrough's D-10) · 2026-12-10
+
+**Context.** The M20 walkthrough's D-10. The Build tab's Image editor line, a `Field::says()` line in the card's body, was drawn as a turned-off one-line input (D-620). The host's instructions were cut off, in grey on grey. The other `says()` fields are the cards' closed summaries, drawn by DataForm's card header.
+
+**Decision.** A read-only field with nowhere it comes from (no `source`) is DataForm's own read-only field. Its words are drawn in full as text under the label, which anyone reads in order. A read-only field with a source stays a turned-off control with the source as its description (D-620). The page without the script already says the words in the switch's note.
+
+**Tests.** `admin-form-describe.test.ts`, "draws a line the server only says as its words in full, not a turned-off input". It was red before the change: `readOnly` undefined.
+
+**Status:** Accepted.
+
+### D-2823 · An unticked confirmation and its words stay clear of the bar when Add to cart is refused (the walkthrough's D-11) · 2026-12-10
+
+**Context.** The M20 walkthrough's D-11. Add to cart with the proof's confirmations unticked: the browser brings the first box into view to say it is required, just clear of the bar (#298). The box's words wrap below it and were cut by the bar, at desktop and on a phone.
+
+**Decision.**
+
+- Each confirmation's box keeps `scroll-margin-block-end: 4lh`, room for four lines of its words below it, as French on a phone needs. Its `font` is inherited, so `lh` is a line of its words.
+- Without the script, the bar's two rules for every control add the same four lines. These are rules of their own, as specific as those and after them, since a custom property would be public API (HOOKS).
+- The estimate's rule takes a Stylelint exception with its reason: its `$focusable` selector is one Stylelint can't read.
+
+**Tests.** `proof.spec.ts`, "keeps an unticked confirmation and its words clear of the bar as Add to cart is refused", with and without the script. It presses the Add to cart the shopper sees, which with the script is the bar's.
+
+- Red, on the stylesheets as they were, on chromium-desktop and no-js: "the first confirmation's foot above the bar's top", expected true, received false.
+- Green on chromium-desktop, chromium-phone, no-js, fr-ca, webkit-desktop, webkit-phone, firefox-desktop and firefox-phone.
+- Break, the box's own `scroll-margin-block-end` set to 0: the same line on chromium-desktop, chromium-phone, webkit-desktop, webkit-phone and fr-ca. no-js passes, as the bar's rules hold it there. Break, the bar's two rules taken out: the same line on no-js.
+
+**What the engines do.** Chromium and WebKit both honour `scroll-margin-block-end` in their own scroll to a box that must be ticked: each fails without the margin and passes with it. Firefox passes with and without it, on desktop and on a phone: its scroll to the box leaves it well above the bar, so the defect was never Firefox's and the margin costs it nothing. No engine needed a script.
+
+**Not held by a test.** The second of the bar's rules, for a bar that gives the estimate without the script: the spec's kit shows no estimate. It repeats the rule for every control, four lines taller.
+
+**Status:** Accepted.
+
+### D-2824 · The proof's markup is drawn only for a kit that offers the shopper's own graphic (the #304 polish) · 2026-12-10
+
+**Context.** #304 left the editor's markup out for a kit whose Your own graphic switch is off. The review still sent the proof's section, 2,087 bytes, hidden.
+
+**Decision.** `review.php` requires `proof.php` only where `$graphic`, which `builder.php` has, is true or unset, as for the editor. 1.9.0's caller during an update leaves it unset and draws it. The confirmations stay in the add form: fields of the form, disabled and hidden without a graphic.
+
+**Tests.** `GraphicEditorTest::test_the_editors_markup_is_drawn_only_for_a_kit_that_offers_a_graphic` holds the proof's section in the page for a kit that offers a graphic and out of it for one that doesn't.
+
+- Red, on `review.php` as it was: "Failed asserting that '<div class="cbuild" data-kit="217" …' does not contain "id="cbuild-proof-heading"".", `GraphicEditorTest.php:192`.
+- Break, the condition turned round (`! ( $graphic ?? true )`): "the proof, for a kit that offers a graphic … contains "id="cbuild-proof-heading"".", `GraphicEditorTest.php:184`.
 
 **Status:** Accepted.
 
