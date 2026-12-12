@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice;
+use CreativeBranding\SkateboardBuilder\Support\PlainText;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -79,7 +80,7 @@ final class AssemblyShown {
 	 */
 	public static function summary( string $fee, string $decides, bool $default_on ): string {
 		$plain = str_replace( wc_get_price_decimal_separator(), '.', $fee );
-		$price = is_numeric( $plain ) ? html_entity_decode( wp_strip_all_tags( wc_price( (float) $plain ) ), ENT_QUOTES, 'UTF-8' ) : $fee;
+		$price = is_numeric( $plain ) ? PlainText::of( wc_price( (float) $plain ) ) : $fee;
 		return match ( true ) {
 			AssemblyChoice::Never->value === $decides  => __( 'Never assembled', 'creative-skateboard-builder' ),
 			/* translators: %s: the assembly fee, such as $15.00. */

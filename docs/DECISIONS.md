@@ -1807,6 +1807,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2981 · What queues an index job is IndexTriggers', and IndexJobs is what a job does · 2026-12-12](#d-2981--what-queues-an-index-job-is-indextriggers-and-indexjobs-is-what-a-job-does--2026-12-12)
 - [D-2982 · Which slots take a part is WooPartSlots', what is kept of the parts WooKitCache's, and WooKits reads the kits · 2026-12-12](#d-2982--which-slots-take-a-part-is-woopartslots-what-is-kept-of-the-parts-wookitcaches-and-wookits-reads-the-kits--2026-12-12)
 - [D-2983 · Finding an image by its file's name is WooNamedLayers' · 2026-12-12](#d-2983--finding-an-image-by-its-files-name-is-woonamedlayers--2026-12-12)
+- [D-2984 · The release audit's minors in the PHP: one home for each line written twice, and four small wrongs put right · 2026-12-12](#d-2984--the-release-audits-minors-in-the-php-one-home-for-each-line-written-twice-and-four-small-wrongs-put-right--2026-12-12)
 
 ## The decisions
 
@@ -25372,5 +25373,39 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 **Decision.** `Adapter\WooNamedLayers`, new, holds `named()`, `allNamed()`, `fileName()`, their private steps and the two constants, and the container answers `Port\NamedLayers` with it. `WooPartLayers` still implements both ports and passes the three on, each in one line; `allNamed()`'s note says it goes in 1.11.0 if 1.10.0's list no longer names it (D-2584).
 
 **Tests.** A refactor: `LayerColumnTest`, `LayerImageFieldTest` and the import's tests, unchanged, pass. Red first: `WooNamedLayersTest`, new, 'Class "…\Adapter\WooNamedLayers" not found'. It finds an uploaded image through either class, and holds `WooPartLayers` to no private step and no constant.
+
+**Status:** Accepted.
+
+### D-2984 · The release audit's minors in the PHP: one home for each line written twice, and four small wrongs put right · 2026-12-12
+
+**Context.** The release audit's verified minors in `src/` (ALL-A-4, A-5, B-4, B-5, B-7, B-8, C-5, C-6, D-5, E9, E10, E11, F-1, F-4, F-7, F-8) and its should-fix ALL-F-9. ALL-B-3 was already put right: `Review::toArray()`'s `@return` names `refunded`.
+
+**Decision.**
+
+- **Wrongs.**
+  - **A-4.** The Rules card's count keys its plural on the rules that are on, not on the six there are, so French says "1 règle sur 6 vérifiée".
+  - **A-5.** A kit that does not read is named in the check's rows through `PlainText::of()`, as one that reads is.
+  - **B-7.** `ChartSize::read()` holds the chart's ID above the least whole number before `abs()`, which answers a float for it, a `TypeError` at `ChartSize::of()`.
+  - **B-8.** `TableRow::read()` takes a day only where it reads as one and writes back the same (`2026-99-99` and `2026-02-30` do not).
+- **One home.**
+  - **F-9.** `Order\ScreenOrder::of()` reads the order a screen hands over, for the Build box and the graphic's review box.
+  - **E10.** `PlainText::of()` decodes with HTML5's names, a superset, and the five places that wrote its line call it.
+  - **F-4.** `GraphicCartHooks::checked()` reads the cart through `ShopCart::items()`.
+  - **E9.** `PhotoGrid::size()` asks `PixelCap::of()` for the header's pixels; `WpLayerFile::LIBRARIES` and `WpLayerImages::LIBRARIES` are `PictureRaster`'s. A header that gives a size of nothing now falls back to the Media Library's numbers, as one that gives none did.
+  - **D-5.** `StepView::step()` reads the step's filters once.
+  - **C-6.** `GraphicLeftovers::sweep()` looks its two lists up by key.
+  - **C-5.** `SpecTableEditor` logs at `Logger::ERROR`.
+  - **E11.** `PostGraphicHandover::MOST` is held equal to `PostGraphics::MOST` by a test: that constant is private and its class 1.9.0's, so it gains no public member.
+- **Notes.** B-4 (`ReviewState::Refused` refunds only a paid order, D-2692), B-5 (a layer image may be an AVIF), F-1 (a file is named by its keyed stem from 1.10.0, D-2700), F-7 (`Port\Upkeep` lists 1.9.0's job too), F-8 (a sentence with no verb).
+
+**Tests.** Each wrong failed first:
+
+- `RulesTest::test_the_card_counts_the_rules_that_are_on_and_lists_its_fields`: "-'1 of 6 rule checked' +'1 of 6 rules checked'".
+- `FindingRowsTest::test_a_kit_that_does_not_read_is_named_in_plain_text_as_one_that_does`: `-'Tom’s & Co' +'Tom&#8217;s &amp; <em>Co</em>'`.
+- `ChartSizeTest::test_a_chart_and_a_size_read_back_as_they_were_written`: "Failed asserting that two arrays are identical", the float.
+- `SpecTableTest::test_a_source_too_long_or_a_day_that_is_not_one_reads_as_not_said`: "2026-99-99 … -'' +'2026-99-99'".
+- `ChartListTest::test_a_reading_day_that_is_no_calendar_day_is_not_said` pinned that such a day stayed in the row's field while the list left it unsaid; the row now drops it, and the test expects the field empty.
+- `OneCartReadTest`, new: `test_no_class_but_shop_cart_reads_the_cart_from_woocommerce` failed with "+ 0 => 'Cart/GraphicCartHooks.php'"; `test_a_handover_reads_as_many_graphics_as_an_owners_list_does` holds E11.
+- The rest are refactors, the tests unchanged.
 
 **Status:** Accepted.

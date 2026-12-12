@@ -121,7 +121,8 @@ final class ChartListTest extends TestCase {
 			null,
 			'p'
 		) )->charts();
-		self::assertSame( array( '2026-02-30', '' ), array( $charts[0]['read_on'], $charts[0]['read'] ) );
+		// From 1.10.0 the row itself reads such a day as not said (ALL-B-8, D-2984), so the field is empty too.
+		self::assertSame( array( '', '' ), array( $charts[0]['read_on'], $charts[0]['read'] ) );
 	}
 
 	public function test_the_day_is_read_in_the_sites_zone_and_said_in_the_sites_format(): void {

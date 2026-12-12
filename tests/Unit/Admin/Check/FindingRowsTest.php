@@ -97,6 +97,11 @@ final class FindingRowsTest extends TestCase {
 		);
 	}
 
+	public function test_a_kit_that_does_not_read_is_named_in_plain_text_as_one_that_does(): void {
+		$GLOBALS['cbuild_test_titles'][5] = 'Tom&#8217;s &amp; <em>Co</em>';
+		self::assertSame( 'Tom’s & Co', $this->rows->of( array( new CheckFinding( CatalogueCheck::DISAGREE, 0, 5, 'deck' ) ) )[0]['kit'] );
+	}
+
 	public function test_a_slot_is_named_by_its_kits_label_or_else_by_its_key(): void {
 		self::assertSame( 'Deck', $this->rows->slot( new CheckFinding( 'x', 0, 3, 'deck' ) ) );
 		self::assertSame( 'tail', $this->rows->slot( new CheckFinding( 'x', 0, 3, 'tail' ) ), 'a slot the kit has not' );

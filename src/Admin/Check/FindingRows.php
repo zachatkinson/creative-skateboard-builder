@@ -83,7 +83,9 @@ final class FindingRows {
 		$kit = $this->kits[ $finding->kit ]['name'] ?? '';
 		if ( 0 !== $finding->kit && '' === $kit ) {
 			// A kit that does not read has no name among those that do: its product's, and a link to its Build tab.
-			$kit = get_the_title( $finding->kit );
+			// Plain, as a kit that reads is named (`get_name()`): the title's filters write entities, and the rows are JSON
+			// (the 1.10.0 audit's ALL-A-5, D-2984).
+			$kit = PlainText::of( get_the_title( $finding->kit ) );
 			$row = array(
 				'about' => __( 'The kit\'s Build tab', 'creative-skateboard-builder' ),
 				'name'  => '',

@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 interface PrintTerms {
 
 	/**
-	 * The settings as stored, each one stored wrong its default.
+	 * The settings as stored, each one that is stored wrong read as its default.
 	 *
 	 * @since 1.10.0
 	 */

@@ -24,6 +24,7 @@ use CreativeBranding\SkateboardBuilder\Support\KitType;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Words\ProofWords;
 use WP_REST_Request;
+use CreativeBranding\SkateboardBuilder\Support\ShopCart;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -108,12 +109,8 @@ final class GraphicCartHooks implements Hookable {
 	 * @since 1.10.0
 	 */
 	public function checked(): void {
-		$cart = WC()->cart;
-		if ( null === $cart ) {
-			return;
-		}
-		foreach ( $cart->get_cart() as $item ) {
-			if ( is_array( $item ) && isset( $item[ GraphicLineKeys::CART ] ) && ( $this->checkout )()->gone( $item[ GraphicLineKeys::CART ] ) ) {
+		foreach ( ShopCart::items() as $item ) {
+			if ( isset( $item[ GraphicLineKeys::CART ] ) && ( $this->checkout )()->gone( $item[ GraphicLineKeys::CART ] ) ) {
 				wc_add_notice( esc_html( ProofWords::refused( OrderRefusal::NotOnDeck ) ), 'error' );
 				return;
 			}

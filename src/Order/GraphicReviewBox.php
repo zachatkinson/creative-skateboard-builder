@@ -96,7 +96,7 @@ final class GraphicReviewBox {
 	 * @param mixed $subject The order, or its post.
 	 */
 	public function add( mixed $screen, mixed $subject = null ): void {
-		$order = self::order( $subject );
+		$order = ScreenOrder::of( $subject );
 		if ( wc_get_page_screen_id( 'shop-order' ) !== $screen || null === $order || ! self::allowed( $order ) ) {
 			return;
 		}
@@ -119,7 +119,7 @@ final class GraphicReviewBox {
 	 * @param mixed $subject The order, or its post.
 	 */
 	public function render( mixed $subject = null ): void {
-		$order = self::order( $subject );
+		$order = ScreenOrder::of( $subject );
 		if ( null === $order || ! self::allowed( $order ) ) {
 			return;
 		}
@@ -185,15 +185,5 @@ final class GraphicReviewBox {
 	private static function emailed( string $email ): bool {
 		$found = WC()->mailer()->get_emails()[ $email ] ?? null;
 		return $found instanceof WC_Email && $found->is_enabled();
-	}
-
-	/**
-	 * The order the screen shows.
-	 *
-	 * @param mixed $subject The order, or its post.
-	 */
-	private static function order( mixed $subject ): ?WC_Order {
-		$order = $subject instanceof WC_Order ? $subject : ( is_object( $subject ) && isset( $subject->ID ) ? wc_get_order( $subject->ID ) : false );
-		return $order instanceof WC_Order ? $order : null;
 	}
 }

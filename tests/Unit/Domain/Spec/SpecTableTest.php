@@ -73,6 +73,12 @@ final class SpecTableTest extends TestCase {
 		self::assertSame( '', $read( '', '2026-11-10 late' )['read_on'] );
 		self::assertSame( '', $read( '', '2026-11-1' )['read_on'] );
 		self::assertSame( '', $read( '', '26-11-10' )['read_on'] );
+		// ALL-B-8 (D-2984): the shape alone let a day no calendar has through.
+		foreach ( array( '2026-99-99', '2026-02-30', '2026-13-01', '2026-00-10', '2026-04-31', '2025-02-29', '0000-00-00' ) as $never ) {
+			self::assertSame( '', $read( '', $never )['read_on'], $never );
+		}
+		self::assertSame( '2024-02-29', $read( '', '2024-02-29' )['read_on'], 'a leap day' );
+		self::assertSame( '2026-12-31', $read( '', '2026-12-31' )['read_on'] );
 		self::assertSame( '', $read( '', '2026-1-10' )['read_on'] );
 	}
 

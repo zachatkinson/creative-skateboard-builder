@@ -63,8 +63,9 @@ final class PhotoGrid {
 		$meta   = wp_get_attachment_metadata( $attachment );
 		$width  = is_array( $meta ) && isset( $meta['width'] ) && is_int( $meta['width'] ) ? $meta['width'] : 0;
 		$height = is_array( $meta ) && isset( $meta['height'] ) && is_int( $meta['height'] ) ? $meta['height'] : 0;
-		$size   = wp_getimagesize( $file );
-		return array( $width, $height, is_array( $size ) ? (int) $size[0] * (int) $size[1] : $width * $height );
+		// The header's pixels (`PixelCap::of()`), else the Media Library's (ALL-E9).
+		$pixels = PixelCap::of( $file );
+		return array( $width, $height, $pixels > 0 ? $pixels : $width * $height );
 	}
 
 	/**

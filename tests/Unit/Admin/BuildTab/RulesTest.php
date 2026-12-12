@@ -110,6 +110,9 @@ final class RulesTest extends TestCase {
 		self::assertSame( array( 'r1_on', 'r1_range', 'r1_fit', 'r1_warn', 'r2_on', 'r3_on', 'r3_low', 'r3_mid', 'r3_high', 'r3_risers', 'r4_on', 'r5_on', 'r6_on', 'r6_length', 'rules_said' ), array_keys( $fields ) );
 		self::assertSame( '3 of 6 rules checked', $fields['rules_said']['value'] );
 		self::assertSame( '0 of 6 rules checked', self::byId( Rules::form( array() ) )['rules_said']['value'] );
+		// The plural is the count said, not the six there are: a language whose 1 is singular wrote "1 règles" (the 1.10.0
+		// audit's ALL-A-4, D-2984).
+		self::assertSame( '1 of 6 rule checked', self::byId( Rules::form( array( 'r4' => array( 'enabled' => true ) ) ) )['rules_said']['value'] );
 	}
 
 	public function test_each_rule_is_a_switch_on_its_path_ticked_as_the_kit_has_it(): void {

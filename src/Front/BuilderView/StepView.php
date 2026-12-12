@@ -53,7 +53,8 @@ final class StepView {
 		$width                = WidthQuestion::shown( $shelf ?? array() );
 		// Where the step has filters or Show more, the step the form is on, so that they keep the shopper on it and Next,
 		// which names the next, leaves them behind (D-150).
-		$on = null !== $shelf || FiltersView::filters( $answer, $slot )['shown'] || null !== ( $answer['more'] ?? null );
+		$filters = FiltersView::filters( $answer, $slot );
+		$on      = null !== $shelf || $filters['shown'] || null !== ( $answer['more'] ?? null );
 		return array(
 			'slot'    => $slot,
 			'legend'  => Cast::str( $step['label'] ?? $slot ),
@@ -68,7 +69,7 @@ final class StepView {
 			'compact'   => SlotKey::DECK === $slot,
 			'options'   => $options,
 			'hidden'    => HiddenParts::of( $answer, $step ),
-			'filters'   => null === $shelf ? FiltersView::filters( $answer, $slot ) : FiltersView::filters( array(), '' ),
+			'filters'   => null === $shelf ? $filters : FiltersView::filters( array(), '' ),
 			'more'      => null === $shelf ? ShowMore::more( $answer, count( $options ) ) : ShowMore::page( $shelf, count( $options ), $link ),
 			'shelf'     => ShelfView::shelf( $shelf ?? array(), $slot, $folded, $state->id, $state->kit->settings->guide ),
 			// The deck step asking its width lists nothing yet, and says nothing is missing; a search that lists nothing

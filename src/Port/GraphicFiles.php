@@ -16,7 +16,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * `wp-content/uploads/creative-skateboard-builder/graphics/`, with an `index.php` and server rules that refuse direct
  * requests, never the Media Library (spec: Your own graphic, Storage; D-2075). A file is named by its graphic's token
- * and its type's ending (`Graphic::file()`), never by anything a request sent.
+ * and its type's ending (`Graphic::file()`) until 1.10.0, and from it by the token's keyed stem, which the token
+ * alone does not give (`Domain\Graphic\GraphicStem`, D-2700); never by anything a request sent.
  *
  * @since 1.9.0
  */
@@ -60,8 +61,8 @@ interface GraphicFiles {
 	public function send( string $file ): bool;
 
 	/**
-	 * The names of the graphics' files last written before a moment, at most so many, in no order: each a token and
-	 * its type's ending, nothing else of the folder's (audit SEC-3, D-2272).
+	 * The names of the graphics' files last written before a moment, at most so many, in no order: each a token or,
+	 * from 1.10.0, its keyed stem (D-2700), and its type's ending, nothing else of the folder's (audit SEC-3, D-2272).
 	 *
 	 * @since 1.9.0
 	 *
