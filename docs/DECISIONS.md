@@ -1779,6 +1779,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2921 · The upload's file field is described by the lead's types and limits · 2026-12-12](#d-2921--the-uploads-file-field-is-described-by-the-leads-types-and-limits--2026-12-12)
 - [D-2922 · The order's "Open the original" is named with its deck and says it opens a new tab · 2026-12-12](#d-2922--the-orders-open-the-original-is-named-with-its-deck-and-says-it-opens-a-new-tab--2026-12-12)
 - [D-2923 · The colon between a kit and the features it sets is the translator's · 2026-12-12](#d-2923--the-colon-between-a-kit-and-the-features-it-sets-is-the-translators--2026-12-12)
+- [D-2924 · The settings' form with no script prints each field's length and its keypad · 2026-12-12](#d-2924--the-settings-form-with-no-script-prints-each-fields-length-and-its-keypad--2026-12-12)
 
 ## The decisions
 
@@ -24855,5 +24856,15 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 **Decision.** The line is one pattern, "%1$s: %2$s", with a translator's comment that says what each is and a context of its own, "a kit and the features it sets itself": the same pattern without one is a slot and its part, which `LineWords::named()` alone words (COH-3), and `LineWordsTest` holds it there. The link and the features are escaped before they are put in.
 
 **Tests.** `ShopSwitchesTest::test_the_settings_screen_lists_each_kit_that_sets_its_own_with_a_link_to_its_build_tab` translates the pattern as French does and reads the line: red on the template as it was, at the line's own assertion.
+
+**Status:** Accepted.
+
+### D-2924 · The settings' form with no script prints each field's length and its keypad · 2026-12-12
+
+**Context.** The 1.10.0 audit's ALL-I-8, with UX-13's note on the decimal keypad. `settings-terms.php` printed `inputmode` only for a whole number and `maxlength` only on the textarea, so the bleed's `max` of 5 and its `decimal` mode, and every other field's length, were dropped with no script. A French phone's decimal keypad types a comma.
+
+**Decision.** A text field prints `maxlength` where it has a `max`, and `inputmode` for `numeric` and `decimal`. The comma is safe: `PrintSettings` already reads a comma as the point before it checks the bleed, and `SettingsPageTest` saves "0,25" as "0.25". The stored value and the examples keep the point, since the print file's bleed is one number whatever the reader's language (D-2888's judgement on UX-13 stands).
+
+**Tests.** `SettingsPageTest::test_the_printing_settings_are_drawn_saved_and_refused_on_their_fields`: red on the template as it was, the bleed's input not matching `maxlength="5"`.
 
 **Status:** Accepted.

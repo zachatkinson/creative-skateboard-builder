@@ -454,6 +454,15 @@ final class SettingsPageTest extends IntegrationTestCase {
 		self::assertMatchesRegularExpression( '/id="cbuild-terms-graphic_print_dpi"[^>]*value="300"/', $defaults, 'drawn with its default' );
 		self::assertStringContainsString( '<option value="wood"  selected=\'selected\'>Shows the wood</option>', $defaults );
 		self::assertMatchesRegularExpression( '/id="cbuild-terms-graphic_print_bleed"[^>]*value="0.125"/', $defaults );
+		// ALL-I-8 (D-2924): with no script the bleed's keypad has its decimal point and no field takes more than
+		// its limit, as the admin kit's form has them. A comma, which a French keypad types, is read as the point.
+		self::assertSame( 1, preg_match( '/<input[^>]*id="cbuild-terms-graphic_print_bleed"[^>]*>/s', $defaults, $bleed ) );
+		self::assertMatchesRegularExpression( '/\smaxlength="5"\s/', $bleed[0] );
+		self::assertMatchesRegularExpression( '/\sinputmode="decimal"\s/', $bleed[0] );
+		self::assertSame( 1, preg_match( '/<input[^>]*id="cbuild-terms-graphic_print_dpi"[^>]*>/s', $defaults, $dpi ) );
+		self::assertMatchesRegularExpression( '/\smaxlength="3"\s/', $dpi[0] );
+		self::assertMatchesRegularExpression( '/\sinputmode="numeric"\s/', $dpi[0] );
+		self::assertStringNotContainsString( 'maxlength="0"', $defaults );
 
 		$this->terms( 'shop_manager', $printing );
 		$stored = get_option( Options::SETTINGS );
