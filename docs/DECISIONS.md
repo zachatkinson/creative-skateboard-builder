@@ -1796,6 +1796,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2961 · What the uninstall and the index tests commit is deleted through WooCommerce after them · 2026-12-12](#d-2961--what-the-uninstall-and-the-index-tests-commit-is-deleted-through-woocommerce-after-them--2026-12-12)
 - [D-2962 · The page-cache constant is asserted in a process of its own, and a second uninstall's errors are read · 2026-12-12](#d-2962--the-page-cache-constant-is-asserted-in-a-process-of-its-own-and-a-second-uninstalls-errors-are-read--2026-12-12)
 - [D-2963 · The one-home check reads a name without its backslash, and a unit test unsets its own option · 2026-12-12](#d-2963--the-one-home-check-reads-a-name-without-its-backslash-and-a-unit-test-unsets-its-own-option--2026-12-12)
+- [D-2964 · The property tests reach the edges they name, and hold what must be accepted · 2026-12-12](#d-2964--the-property-tests-reach-the-edges-they-name-and-hold-what-must-be-accepted--2026-12-12)
 
 ## The decisions
 
@@ -25083,5 +25084,15 @@ ALL-Q-4, with them: `StateRouteTest::test_a_failure_before_the_kit_is_read_write
 **Decision.** `OneHomeTest::written()` compares `ltrim( $token->text, '\\' )`, with a test of its own on fixture text: fully qualified, imported, in a comment or a string, another query. `SavedBuildHooksTest` unsets its own key.
 
 **Tests.** Red, the `ltrim()` removed: `OneHomeTest::test_a_name_written_with_its_backslash_is_found`, "fully qualified. Failed asserting that false is true."
+
+**Status:** Accepted.
+
+### D-2964 · The property tests reach the edges they name, and hold what must be accepted · 2026-12-12
+
+**Context.** ALL-R-6: the generators gave `keyed()` a key it takes in 0 runs of 200, `framed()` a part that is not finite in 0, a fragment a reader takes in fewer than one run in three, and the editor's "any answer" eight fixed statuses and no body it can draw. ALL-R-7: four properties passed for a reader that answers nothing at all (`source()`, `ask()`, `field()` and `named()`), and `property-share-link` compared the link with itself where the review gave none. ALL-R-8: the macOS deny-delete case never read `chmod +a`'s status.
+
+**Decision.** Positive properties beside the old ones: every web address loads as itself; any success whose body is a view with an address answers that view; every fragment of the Build tab's and the part's own shapes is named; each key the editor takes is its move. `framed()`'s boxes hold `Infinity`, `-Infinity`, `1e999`, `-1e999` and `NaN`; the editor's answers hold a whole graphic with fields of any type over it, and any status a Response carries with a body. Where the review gives no link, the link is held to an address the parser takes. `chmod +a`'s status is 0 and `ls -led` shows the ACL before the removal.
+
+**Tests.** Breaks: `Number.isFinite` to `! Number.isNaN` in `place.ts`: "reads a width and a length that are numbers from a box of any text", Counterexample ["  Infinity"]. `source()` refusing `https:`: "loads every web address, as itself", "expected undefined to be '<https://a.aa/>'". The six files run three times, 58 tests each.
 
 **Status:** Accepted.

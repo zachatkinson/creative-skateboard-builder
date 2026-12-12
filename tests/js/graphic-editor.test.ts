@@ -976,9 +976,31 @@ describe( 'any answer from the graphics routes', () => {
 				{ requiredKeys: [] }
 			)
 			.map( ( value ) => JSON.stringify( value ) ),
+		// A graphic the editor can draw, whole or with fields of any type in place of its own: without it every
+		// generated answer was one the editor refuses (ALL-R-6, D-2964).
+		fc
+			.record(
+				{
+					token: fc.jsonValue(),
+					at: fc.jsonValue(),
+					place: fc.jsonValue(),
+					pixels: fc.jsonValue(),
+					box: fc.jsonValue(),
+					styles: fc.jsonValue(),
+					guides: fc.jsonValue(),
+				},
+				{ requiredKeys: [] }
+			)
+			.map( ( over ) => JSON.stringify( { ...art(), ...over } ) ),
 		fc.string()
 	);
-	const status = fc.constantFrom( 200, 201, 400, 403, 404, 413, 429, 500 );
+	// Any status a Response can carry with a body, the routes' own among them.
+	const status = fc.oneof(
+		fc.constantFrom( 200, 201, 400, 403, 404, 413, 429, 500 ),
+		fc
+			.integer( { min: 200, max: 599 } )
+			.filter( ( code ) => ! [ 204, 205, 304 ].includes( code ) )
+	);
 
 	/**
 	 * Whether the editor's graphic is one it can draw: the fields a move and the picture read, of their types.

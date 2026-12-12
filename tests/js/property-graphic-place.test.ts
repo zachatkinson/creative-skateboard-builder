@@ -51,6 +51,30 @@ describe( "the editor's numbers, from any input", () => {
 		);
 	} );
 
+	// ALL-R-6 (D-2964): the generator above gives `keyed()` a key it takes in no run of two hundred, since it adds
+	// the moves' names and not the keys. Each key the editor takes is its move.
+	it( 'reads each key the editor takes as its move', () => {
+		const keys = {
+			ArrowUp: 'up',
+			ArrowDown: 'down',
+			ArrowLeft: 'left',
+			ArrowRight: 'right',
+			'+': 'larger',
+			'=': 'larger',
+			'-': 'smaller',
+			'[': 'left1',
+			']': 'right1',
+		} as const;
+		fc.assert(
+			fc.property(
+				fc.constantFrom( ...Object.entries( keys ) ),
+				( [ key, move ] ) => {
+					expect( keyed( key ) ).toBe( move );
+				}
+			)
+		);
+	} );
+
 	it( 'moves any placement to whole numbers, at least 1 wide, its turn within a circle', () => {
 		fc.assert(
 			fc.property(
@@ -81,10 +105,22 @@ describe( "the editor's numbers, from any input", () => {
 			fc.property(
 				fc.oneof(
 					fc.string(),
+					// With parts that read as numbers and are not finite, which no run reached before (ALL-R-6).
 					fc
-						.array( fc.oneof( whole.map( String ), fc.string() ), {
-							maxLength: 6,
-						} )
+						.array(
+							fc.oneof(
+								whole.map( String ),
+								fc.constantFrom(
+									'Infinity',
+									'-Infinity',
+									'1e999',
+									'-1e999',
+									'NaN'
+								),
+								fc.string()
+							),
+							{ maxLength: 6 }
+						)
 						.map( ( parts ) => parts.join( ' ' ) )
 				),
 				( box ) => {

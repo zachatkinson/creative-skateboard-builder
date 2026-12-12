@@ -113,6 +113,36 @@ describe( 'the state route, read from any answer', () => {
 		);
 	} );
 
+	// ALL-R-7 (D-2964): a reader that answers nothing for every status and body passes the property above, so the
+	// view it must give is held here: any success whose body is a view with an address gives that view.
+	it( 'answers the view of any success that carries one with an address', async () => {
+		await fc.assert(
+			fc.asyncProperty(
+				fc
+					.integer( { min: 200, max: 299 } )
+					.filter( ( code ) => ! NO_BODY.includes( code ) ),
+				fc.webUrl(),
+				fc.dictionary( fc.string(), fc.jsonValue() ),
+				async ( code, url, rest ) => {
+					const view = { ...rest, url };
+					const got = await ask(
+						to(
+							async () =>
+								new Response( JSON.stringify( { view } ), {
+									status: code,
+								} )
+						),
+						[ [ 'cbuild[deck]', '5' ] ],
+						new AbortController().signal
+					);
+					expect( got ).toEqual(
+						JSON.parse( JSON.stringify( view ) )
+					);
+				}
+			)
+		);
+	} );
+
 	it( 'answers nothing where the request itself fails', async () => {
 		await fc.assert(
 			fc.asyncProperty( fc.anything(), async ( why ) => {
