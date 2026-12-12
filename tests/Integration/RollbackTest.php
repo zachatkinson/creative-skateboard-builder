@@ -215,13 +215,7 @@ final class RollbackTest extends IntegrationTestCase {
 		);
 		// 1.5.0's question for the deck's slot (C1, D-652), sent with every slot's row as the panel draws it.
 		$fields = array_merge( self::slotFields( $panel ), array( self::named( $panel, 'Question' ) => 'Which deck do you ride?' ), $fields );
-		parse_str( http_build_query( $fields ), $sent );
-		$_POST[ BuildTab::FIELD ] = wp_slash( $sent[ BuildTab::FIELD ] );
-		$this->hooks()->save( $kit );
-		$kit->save();
-		self::assertSame( array(), array_values( \WC_Admin_Meta_Boxes::$meta_box_errors ), 'saved with no notice' );
-
-		self::assertReadByTheReleaseBefore( $kit->get_id() );
+		$this->savedAndRead( $kit, $fields );
 
 		// And this release keeps each setting.
 		$read = $this->service( Kits::class )->kit( $kit->get_id() );
@@ -283,13 +277,7 @@ final class RollbackTest extends IntegrationTestCase {
 			$fields[ $name ] = ShopSwitches::SHOP;
 		}
 		$fields = array_merge( self::slotFields( $panel ), $fields );
-		parse_str( http_build_query( $fields ), $sent );
-		$_POST[ BuildTab::FIELD ] = wp_slash( $sent[ BuildTab::FIELD ] );
-		$this->hooks()->save( $kit );
-		$kit->save();
-		self::assertSame( array(), array_values( \WC_Admin_Meta_Boxes::$meta_box_errors ), 'saved with no notice' );
-
-		self::assertReadByTheReleaseBefore( $kit->get_id() );
+		$this->savedAndRead( $kit, $fields );
 		$document = json_decode( (string) get_post_meta( $kit->get_id(), '_cbuild_settings', true ), true );
 		self::assertIsArray( $document );
 		self::assertSame( ShopSwitches::SWITCHES, $document[ ShopSwitches::FOLLOWS ] ?? null, 'every switch follows the shop, in a list 1.9.0 passes over' );
@@ -300,6 +288,22 @@ final class RollbackTest extends IntegrationTestCase {
 		$before = KitSettings::fromDocument( $document );
 		self::assertSame( array( false, false, false, BoardView::Flat ), array( $before->guided, $before->swaps, $before->saves, $before->board ), 'and so does 1.9.0, which passes the list over' );
 		self::assertSame( array_fill_keys( array( 'view_graphic', 'own_graphic' ), false ), array_intersect_key( $document, array_flip( array( 'view_graphic', 'own_graphic' ) ) ), 'the two KitSettings does not read, stored off too' );
+	}
+
+	/**
+	 * Sends the Build tab's fields for a kit, which saves with no notice and is read by the release before.
+	 *
+	 * @param \WC_Product          $kit    The kit.
+	 * @param array<string, mixed> $fields The tab's fields, by name.
+	 */
+	private function savedAndRead( \WC_Product $kit, array $fields ): void {
+		parse_str( http_build_query( $fields ), $sent );
+		$_POST[ BuildTab::FIELD ] = wp_slash( $sent[ BuildTab::FIELD ] );
+		$this->hooks()->save( $kit );
+		$kit->save();
+		self::assertSame( array(), array_values( \WC_Admin_Meta_Boxes::$meta_box_errors ), 'saved with no notice' );
+
+		self::assertReadByTheReleaseBefore( $kit->get_id() );
 	}
 
 	/**

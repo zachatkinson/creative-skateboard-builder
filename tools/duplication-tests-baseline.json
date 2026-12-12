@@ -54,7 +54,6 @@
 		"tests/Integration/CheckScreenTest.php <-> tests/Integration/CheckScreenTest.php (6 lines)",
 		"tests/Integration/CheckScreenTest.php <-> tests/Integration/SiteHealthTest.php (16 lines)",
 		"tests/Integration/CompareBuildsTest.php <-> tests/Integration/SavedBuildsPageTest.php (9 lines)",
-		"tests/Integration/DeliveryTest.php <-> tests/Integration/DeliveryTest.php (14 lines)",
 		"tests/Integration/GraphicBuildShownTest.php <-> tests/Integration/OrderEmailTest.php (10 lines)",
 		"tests/Integration/GraphicBuildShownTest.php <-> tests/Integration/WorkshopTest.php (17 lines)",
 		"tests/Integration/GraphicCheckoutTest.php <-> tests/Integration/OrderEmailTest.php (12 lines)",

@@ -143,17 +143,7 @@ final class GraphicCheckoutTest extends CartTestCase {
 	// any step and assembled or not, and 0 where none is.
 	public function test_both_delivery_filters_are_given_the_days_a_placed_graphic_adds(): void {
 		$given = array();
-		foreach ( array( 'cbuild_arrival_estimate', 'cbuild_delivery_line' ) as $filter ) {
-			add_filter(
-				$filter,
-				static function ( string $said, array $context ) use ( &$given, $filter ): string {
-					$given[ $filter ] = $context;
-					return '';
-				},
-				10,
-				2
-			);
-		}
+		self::hearDelivery( $given );
 		$ask = function ( array $more = array() ) use ( &$given ): array {
 			$given   = array();
 			$request = new \WP_REST_Request( 'GET', '/cbuild/v1/kits/' . $this->kit . '/state' );

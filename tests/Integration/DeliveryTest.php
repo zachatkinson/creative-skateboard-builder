@@ -270,17 +270,7 @@ final class DeliveryTest extends CartTestCase {
 		);
 		$kit->save();
 		$given = array();
-		foreach ( array( 'cbuild_arrival_estimate', 'cbuild_delivery_line' ) as $filter ) {
-			add_filter(
-				$filter,
-				static function ( string $said, array $context ) use ( &$given, $filter ): string {
-					$given[ $filter ] = $context;
-					return '';
-				},
-				10,
-				2
-			);
-		}
+		self::hearDelivery( $given );
 		$ask = function ( bool $assembly ): void {
 			$request = new \WP_REST_Request( 'GET', '/cbuild/v1/kits/' . $this->kit . '/state' );
 			$request->set_query_params(
@@ -327,17 +317,7 @@ final class DeliveryTest extends CartTestCase {
 		self::assertSame( 201, $this->store( array( 'id' => $this->kit, 'cbuild' => array( 'picks' => $this->picks() ) ) )->get_status() );
 		[ $first, $second ] = self::builds();
 		$given = array();
-		foreach ( array( 'cbuild_arrival_estimate', 'cbuild_delivery_line' ) as $filter ) {
-			add_filter(
-				$filter,
-				static function ( string $said, array $context ) use ( &$given, $filter ): string {
-					$given[ $filter ] = $context;
-					return '';
-				},
-				10,
-				2
-			);
-		}
+		self::hearDelivery( $given );
 		$replacing = function ( ?string $replace ) use ( &$given ): string {
 			$given = array();
 			$link  = array_map( 'strval', $this->picks() ) + array( 'step' => 'review' );
