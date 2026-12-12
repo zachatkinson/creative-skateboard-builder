@@ -1737,6 +1737,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2861 · With the canary's override a start wants a pre-release of WordPress, and the override's WooCommerce as written (amends D-548) · 2026-12-11](#d-2861--with-the-canarys-override-a-start-wants-a-pre-release-of-wordpress-and-the-overrides-woocommerce-as-written-amends-d-548--2026-12-11)
 - [D-2862 · The phones' proxy refuses the back office by a path after its file, by index.php's path and by a form's body (amends D-2326) · 2026-12-11](#d-2862--the-phones-proxy-refuses-the-back-office-by-a-path-after-its-file-by-indexphps-path-and-by-a-forms-body-amends-d-2326--2026-12-11)
 - [D-2863 · The flake sorter runs a PHPUnit failure again by its class and method, and a rerun that ran no test fails (amends D-920) · 2026-12-11](#d-2863--the-flake-sorter-runs-a-phpunit-failure-again-by-its-class-and-method-and-a-rerun-that-ran-no-test-fails-amends-d-920--2026-12-11)
+- [D-2864 · The gates that pass without having run are closed: the documents' gates on a change of documents alone, a check that crashed, the comments tables in gate 22, and gate 45 on the tests' options · 2026-12-11](#d-2864--the-gates-that-pass-without-having-run-are-closed-the-documents-gates-on-a-change-of-documents-alone-a-check-that-crashed-the-comments-tables-in-gate-22-and-gate-45-on-the-tests-options--2026-12-11)
 
 ## The decisions
 
@@ -24174,5 +24175,31 @@ The login through PATH_INFO was not tried on a site. The refusal does not depend
 **Decision.** The reader decodes the attribute's entities and takes the test as its class and method, the name up to ` with data set `. A method is listed once however many of its data sets failed, and the first failed set's name goes before the failure's line. The rerun is `tools/integration.sh --filter '<Class>::<method>( with data set .*)?$'`: the method alone or with any of its sets, and no other method whose name starts with its name. `wp-env run` hands its words to Docker without a shell (`@wordpress/env` 12.2.0, `lib/runtime/docker/index.js:831`), so the pattern arrives whole. A rerun counts as a pass only when its command exits 0 and its output does not say "No tests executed". The suite's own `failOnEmptyTestSuite` is left alone: a shard's config may hold no test for a filter by design.
 
 **Tests.** `tools/sort-failures-selftest.sh`, in `composer gates`, whose stand-in rerun now answers as PHPUnit does: "No tests executed!" and exit 0 for a filter that is not `CartTest::test_sets`. Red before: "FAILED: JUnit: a data provider's case is run again by its class and method, once for the method (ALL-N-4)" (it read "load PPPPP" twice), "FAILED: JUnit: its row keeps the data set's name, entities read" and "FAILED: JUnit: a rerun that ran no test is a failure, never a pass (ALL-N-4)". Break: the name passed whole and the empty run not looked for, the first and third red; restored green. Not run on a site: the rerun's filter was checked against PHPUnit 9.6's wrapping with `preg_match` alone.
+
+**Status:** Accepted.
+
+### D-2864 · The gates that pass without having run are closed: the documents' gates on a change of documents alone, a check that crashed, the comments tables in gate 22, and gate 45 on the tests' options · 2026-12-11
+
+**Context.** Five findings of the 1.10.0 audit are one fault, a gate that says nothing where it should have looked.
+
+- CI-2: CI's `paths-ignore` leaves a change of documents alone to the Docs workflow, which ran markdownlint only, and a docs-only commit skips /verify. So gates 31, 36, 40, 43 and 44, which read documents, ran on no such change before its pull request's next code push.
+- CI-6 and ALL-J-6: gate 44 and `tools/decisions-kept.sh` ran `php tools/gate-decisions.php … || true`. Its exit 2, to stderr, or a missing php left the list of faults empty, read as "in step" and "every decision kept".
+- ALL-G-6: gate 22 matched `$wpdb->posts`, `postmeta`, `users` and `usermeta`; the options and comments tables only after a prefix. `MigrationRepository`'s lock and the uninstaller's transients read `$wpdb->options` unlisted.
+- ALL-M-8: the browser tests keep notes in options named `cbuild_e2e_*`. `tools/zip-lifecycle.sh` counts every `cbuild_` option as the plugin's and the uninstaller deletes a fixed list, so the lifecycle fails "not clean before the install" on any lane site the tests have used.
+
+**Decision.**
+
+- `CBUILD_GATES_ONLY` takes several gates, and `docs` stands for the gates that read a document: 21, 31, 36, 40, 43 and 44. `.github/workflows/docs.yml` gains a job that runs them with PHP alone, and `.githooks/pre-commit` runs them on any staged Markdown file or readme.txt, in about two seconds. The hook's readers run without its `GIT_LITERAL_PATHSPECS`, under which gate 36's `git ls-files -- '*.md'` listed nothing.
+- Gate 44 and `decisions-kept.sh` keep the check's exit code: 1 with its faults is a file out of step, and anything else, or a 1 that names nothing, is a check that did not run. Gate 44 fails saying so, and `decisions-kept.sh` exits 2.
+- Gate 22's `$wpdb->` list gains `comments` and `commentmeta`, and the uninstaller's line names its transients (D-2019). `options` is not added here: it needs `src/Repository/MigrationRepository.php` on `tools/core-tables-allowed.txt` under D-021, and `tests/Unit/AuditCoreTablesTest.php` holds that list to the exception line of `docs/AUDIT.md`, which another lane holds. The three go in together, with a fixture, in one commit by whoever holds that line.
+- Gate 45, new: in `tests/e2e`, an option named `cbuild_…` in `get_option()`, `update_option()`, `add_option()` or `delete_option()`, after WP-CLI's `option` verbs, or in a PHP constant, is the plugin's own (a literal in `src/`) or is listed in `tools/e2e-options-allowed.txt`. The list holds today's four names and only shrinks: a name no test uses is refused too. The rename outside the prefix is the tests group's, whose specs another lane holds; each name comes off the list with it.
+- `tools/gates.sh`'s header names every gate, 13, 16, 17, 30, 35 to 39 and 45 among them.
+
+**Tests.**
+
+- `tools/gates-selftest.sh`, 198 snippets. Red before: "Gates self-test: gate 22 did not reject 22-wpdb-comments-in-a-repository."; "gate 45 did not reject 45-a-tests-option-under-the-plugins-prefix.spec.ts." and `45-a-fixtures-option-under-the-plugins-prefix.e2e.php`; "Gates self-test: gate 44 passed a check of the decisions that could not run." (a php that exits 2 and says nothing); "Gates self-test: a list of gates did not run gate 44." `0-clean-a-tests-option-outside-the-prefix.spec.ts` must pass: an option outside the prefix, and a cookie under it.
+- With `options` in the list and `MigrationRepository` off the allowed one, the real tree failed "Gate 22: SQL on core's tables in a repository" with its five lines, so the widened gate reads them. Break on the real tree: `cbuild_e2e_theme_mods` off gate 45's list and a name no test uses on it, "Gate 45: a test's own option under the plugin's prefix" with four lines and "lists a name no test uses any more".
+- `tools/decisions-kept-selftest.sh`. Red: "FAILED: a comparison that could not run fails, and says so, never that every decision is kept (ALL-J-6)", with "Decisions kept: every decision on main is here" printed for a lane that had dropped one.
+- `tools/pre-commit-selftest.sh`. Red: "FAILED: a staged doc that breaks a gate on the documents stops the commit (CI-2)" (an em dash staged in docs/SETTINGS.md). Break: the hook not marking a staged Markdown file, the same red.
 
 **Status:** Accepted.

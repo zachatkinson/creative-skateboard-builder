@@ -76,6 +76,16 @@ check "a lane that renames a decision fails, naming both titles" "! kept renames
 check "a decision the wave base gained after the lane forked is not lost before the lane merges it" "kept behind"
 check "a lane that gives the lead's number to its own decision fails before it merges" "! kept collides && grep -q '^D-4 is ' '$work/out'"
 check "a lane that merged the wave base and lost the lead's decision fails" "! kept merged && grep -q '^D-4 is ' '$work/out'"
+# A php that cannot compare the files and says nothing, as tools/gate-decisions.php's exit 2 or a missing php (ALL-J-6,
+# D-2864): the lane's drop is then not found, and that must not read as every decision kept.
+mkdir -p "$work/bin"
+printf '#!/usr/bin/env bash\nexit 2\n' > "$work/bin/php"
+chmod +x "$work/bin/php"
+git switch -q drops
+code=0
+PATH="$work/bin:$PATH" bash tools/decisions-kept.sh main > "$work/out" 2>&1 || code=$?
+git switch -q main
+check "a comparison that could not run fails, and says so, never that every decision is kept (ALL-J-6)" "[ '$code' = 2 ] && grep -q 'could not be compared' '$work/out' && ! grep -q 'every decision' '$work/out'"
 git rm -q docs/DECISIONS.md && git commit -qm "No decisions" && git switch -qc after-removal
 check "a lane whose wave base has no decisions file passes" "kept after-removal"
 git switch -q main

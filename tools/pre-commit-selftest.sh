@@ -4,7 +4,8 @@
 # - M15's break (d49f4179): a class row in a table of docs/HOOKS.md that Options::cssClasses() does not hold, staged,
 #   is refused, naming OptionsTest;
 # - a doc no test reads (docs/SETTINGS.md), staged, runs no reader and is let through;
-# - a changelog fragment runs the changelog's own check, and one under a heading Keep a Changelog does not name is refused.
+# - a changelog fragment runs the changelog's own check, and one under a heading Keep a Changelog does not name is refused;
+# - a staged Markdown file runs the gates that read a document, and one that breaks them is refused (CI-2, D-2864).
 # Skipped, saying so, where the hook's own tools are not installed on a developer's machine (D-1041). Under CI it fails
 # instead: the static job installs npm's packages as well as Composer's since D-1477, so a missing tool there is a
 # broken install, not a machine without the hook's tools (D-1566).
@@ -36,6 +37,7 @@ ln -s "$here/node_modules" "$tree/node_modules"
 hook() { # runs this checkout's hook on what is staged in the worktree; echoes its exit code
 	# Copied each time: a reset puts the worktree's own copy back to the commit's.
 	cp "$here/.githooks/pre-commit" "$tree/.githooks/pre-commit"
+	cp "$here/tools/gates.sh" "$tree/tools/gates.sh"
 	set +e
 	( cd "$tree" && unset CBUILD_PRE_COMMIT_READERS && bash .githooks/pre-commit ) > "$tree.out" 2>&1
 	echo $?
@@ -68,6 +70,16 @@ git -C "$tree" add docs/SETTINGS.md
 code="$(hook)"
 check "a doc no test reads is let through" '[ "$code" = 0 ]'
 check "and runs no reader" '! grep -q "which reads a staged doc\|the unit tests that read" "$tree.out"'
+reset
+
+# A doc no test reads, breaking a gate that reads the documents (CI-2, D-2864): CI's paths-ignore leaves a change of
+# documents alone to the Docs workflow, and a docs-only commit skips /verify, so the hook runs those gates itself.
+printf 'A sentence \342\200\224 with an em dash.\n' >> "$tree/docs/SETTINGS.md"
+git -C "$tree" add docs/SETTINGS.md
+# shellcheck disable=SC2034 # read by check's eval.
+code="$(hook)"
+check "a staged doc that breaks a gate on the documents stops the commit (CI-2)" '[ "$code" != 0 ] && grep -q "^Gate 36: " "$tree.out"'
+check "and the hook says which gates it ran" 'grep -q "the gates that read a document" "$tree.out"'
 reset
 
 # A changelog fragment: the changelog's own check runs, and refuses a heading Keep a Changelog does not name.

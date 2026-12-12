@@ -35,7 +35,14 @@ if from="$(git merge-base HEAD "$base")"; then
 	git show "${from}:${file}" > "$work/merged" 2> /dev/null || : > "$work/merged"
 	compared+=("$work/merged")
 fi
-lost="$(php tools/gate-decisions.php --kept "${compared[@]}" || true)"
+# The comparison exits 1 with what is lost; any other failure, or a failure that names nothing, is a comparison that
+# did not run, never a file with every decision kept (ALL-J-6, D-2864).
+code=0
+lost="$(php tools/gate-decisions.php --kept "${compared[@]}")" || code=$?
+if [ "$code" -gt 1 ] || { [ "$code" -eq 1 ] && [ -z "$lost" ]; }; then
+	echo "Decisions kept: ${file} could not be compared with ${base}'s: php tools/gate-decisions.php --kept exited ${code}." >&2
+	exit 2
+fi
 if [ -n "$lost" ]; then
 	echo "Decisions kept: ${file} at HEAD has lost or changed a decision on ${base}. Put each back as it was there, and give a decision of your own the next number in your block:"
 	echo "$lost"

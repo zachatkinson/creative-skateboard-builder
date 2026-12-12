@@ -1,0 +1,5 @@
+import { execSync } from 'node:child_process';
+
+// A test's own note outside the plugin's prefix, and a cookie under it, which no uninstall counts.
+execSync( 'npx wp-env run cli wp option update e2e_probe_for_cbuild 1' );
+export const cookie = { name: 'cbuild_e2e_theme', value: 'storefront' };
