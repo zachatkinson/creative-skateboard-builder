@@ -1,0 +1,384 @@
+<?php
+/**
+ * A build with the shopper's own graphic, wherever it is shown after the review.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
+
+use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Frame;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
+use CreativeBranding\SkateboardBuilder\Order\BuildBox;
+use CreativeBranding\SkateboardBuilder\Order\CustomerOrderHooks;
+use CreativeBranding\SkateboardBuilder\Order\GraphicOrderHooks;
+use CreativeBranding\SkateboardBuilder\Order\TicketPage;
+use CreativeBranding\SkateboardBuilder\Order\WorkshopHooks;
+use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
+use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
+use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
+use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
+use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
+use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
+use CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
+use DateTimeImmutable;
+use DateTimeZone;
+use WC_Email;
+use WC_Order;
+use WC_Order_Item_Product;
+
+/**
+ * #288 and the 1.10.0 walkthrough's D-1 to D-3 (D-2815 to D-2819). Once the shopper has confirmed the proof, no
+ * picture of the build shows the stock deck: the cart's and the checkout's lines, the order's own page, the emails,
+ * the Build box and the assembly ticket each show the graphic, from the one address the review's deck line and My
+ * builds use (D-2502). The deck's order line says the graphic, the time it adds and the returns notice; the emails
+ * say the time; and the workshop is told the deck is custom printed and where its review stands.
+ */
+final class GraphicBuildShownTest extends CartTestCase {
+
+	use PlacesGraphics;
+
+	/** The visitor's session token. */
+	private const VISITOR = '0123456789abcdef0123456789abcdef';
+
+	/** Their graphic. */
+	private const TOKEN = 'cccccccccccccccccccccccccccccccc';
+
+	public function set_up(): void {
+		parent::set_up();
+		require_once ABSPATH . 'wp-admin/includes/admin.php';
+		add_filter( 'woocommerce_set_cookie_enabled', '__return_false' );
+		wp_set_current_user( 0 );
+		WC()->session->set( GraphicKeys::SESSION, self::VISITOR );
+		WC()->session->set( GraphicKeys::PLACED, null );
+		$this->offer( true );
+		$this->takes( $this->parts['deck'] );
+		$this->graphic( self::TOKEN, GraphicOwner::session( self::VISITOR )->key, 2550, 9600 );
+		$kit = wc_get_product( $this->kit );
+		self::assertNotFalse( $kit );
+		KitDocuments::write(
+			$kit,
+			Options::META_KIT_ASSEMBLY,
+			array(
+				'schema_version' => 1,
+				'default_on'     => true,
+				'fee'            => '15',
+				'lead_time'      => 'Two business days',
+				'returns_notice' => 'An assembled board comes back as parts.',
+			)
+		);
+		$kit->save();
+		foreach ( array( CustomerOrderHooks::class, GraphicOrderHooks::class, WorkshopHooks::class ) as $hooks ) {
+			$this->service( $hooks )->register();
+		}
+		$mailer = WC()->mailer();
+		if ( false === has_action( 'woocommerce_email_order_details', array( $mailer, 'order_details' ) ) ) {
+			$mailer->__construct();
+		}
+		update_option( 'woocommerce_ship_to_countries', 'disabled' );
+		update_option( 'woocommerce_cheque_settings', array( 'enabled' => 'yes' ) );
+		WC()->payment_gateways()->init();
+	}
+
+	public function tear_down(): void {
+		global $wp_meta_boxes;
+		$wp_meta_boxes = array(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- WordPress's own, emptied between tests.
+		unset( $_GET['orders'], $_GET['_wpnonce'] );
+		WC()->session->set( GraphicKeys::SESSION, null );
+		WC()->session->set( GraphicKeys::PLACED, null );
+		WC()->session->set( 'order_awaiting_payment', null );
+		delete_option( 'woocommerce_ship_to_countries' );
+		delete_option( 'woocommerce_cheque_settings' );
+		WC()->payment_gateways()->init();
+		$file = $this->service( GraphicFiles::class )->path( self::TOKEN . '-view.png' );
+		if ( null !== $file && file_exists( $file ) ) {
+			wp_delete_file( $file );
+		}
+		reset_phpmailer_instance();
+		parent::tear_down();
+	}
+
+	public function test_the_carts_kit_line_and_deck_line_show_the_graphic_not_the_stock_deck(): void {
+		$this->carted();
+		foreach ( WC()->cart->get_cart() as $key => $line ) {
+			$slot = $line[ Options::CART_SLOT ] ?? ( isset( $line[ Options::CART_BUILD ] ) ? 'kit' : '' );
+			if ( ! in_array( $slot, array( 'kit', 'deck' ), true ) ) {
+				continue;
+			}
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own, as the classic cart and the mini cart fire it.
+			$html = self::read( (string) apply_filters( 'woocommerce_cart_item_thumbnail', '<img src="https://shop.test/stock-deck.png" alt="">', $line, $key ) );
+			self::assertStringContainsString( '/graphics/' . self::TOKEN, $html, 'the ' . $slot . ' line\'s classic thumbnail' );
+			self::assertStringNotContainsString( 'stock-deck', $html );
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own, as the Store API's cart item schema fires it.
+			$images = apply_filters( 'woocommerce_store_api_cart_item_images', array( (object) array( 'id' => 9, 'src' => 'https://shop.test/stock-deck.png' ) ), $line, $key );
+			self::assertIsArray( $images );
+			self::assertCount( 1, $images );
+			self::assertStringContainsString( '/graphics/' . self::TOKEN, self::read( (string) $images[0]->src ), 'the ' . $slot . ' line\'s Store API image' );
+		}
+	}
+
+	public function test_the_order_page_shows_the_graphic_not_the_stock_picture(): void {
+		$order = $this->ordered();
+		ob_start();
+		woocommerce_order_details_table( $order->get_id() );
+		$html = self::read( (string) ob_get_clean() );
+		self::assertMatchesRegularExpression( '#<img[^>]+src="[^"]*/graphics/' . self::TOKEN . '[^"]*size=view#', $html, 'the graphic under the kit\'s line' );
+		self::assertStringNotContainsString( 'The build, as drawn', $html, 'no stock picture' );
+	}
+
+	public function test_the_emails_carry_the_graphic_inline(): void {
+		$order = $this->ordered();
+		$this->file();
+		reset_phpmailer_instance();
+		$email = WC()->mailer()->get_emails()['WC_Email_Customer_On_Hold_Order'] ?? null;
+		self::assertInstanceOf( WC_Email::class, $email );
+		$email->trigger( $order->get_id(), $order );
+		$mailer = tests_retrieve_phpmailer_instance();
+		$sent   = $mailer->get_sent();
+		self::assertNotFalse( $sent );
+		$body = html_entity_decode( (string) $sent->body, ENT_QUOTES );
+		self::assertSame( 1, preg_match( '#<img[^>]+src="cid:([^"]+)"#', $body, $cid ), 'the graphic\'s picture, carried inline' );
+		self::assertStringNotContainsString( '/graphics/', $body, 'no address a mail app can\'t open' );
+		$inline = array_values( array_filter( $mailer->getAttachments(), static fn( array $one ): bool => 'inline' === $one[6] ) );
+		self::assertCount( 1, $inline );
+		self::assertSame( $cid[1], $inline[0][7] );
+		$email->object = $order;
+		self::assertStringNotContainsString( 'cid:', $email->get_content_plain() );
+	}
+
+	public function test_an_email_after_one_with_a_graphic_carries_none_of_it(): void {
+		$order = $this->ordered();
+		$this->file();
+		$email = WC()->mailer()->get_emails()['WC_Email_Customer_On_Hold_Order'] ?? null;
+		self::assertInstanceOf( WC_Email::class, $email );
+		$email->object = $order;
+		$email->get_content_html();
+		reset_phpmailer_instance();
+		wp_mail( 'shopper+2@example.com', 'Another', 'Another email.' );
+		self::assertSame( array(), tests_retrieve_phpmailer_instance()->getAttachments(), 'a graphic drawn for an email never sent goes to no other' );
+	}
+
+	public function test_the_build_box_and_the_ticket_show_the_graphic_not_the_stock_picture(): void {
+		$order = $this->ordered();
+		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$this->drawn();
+		foreach ( array( 'box' => $this->box( $order ), 'ticket' => $this->ticket( $order ) ) as $where => $html ) {
+			$html = self::read( $html );
+			self::assertMatchesRegularExpression( '#<img[^>]+src="[^"]*/graphics/' . self::TOKEN . '#', $html, 'the ' . $where );
+			self::assertStringNotContainsString( '<div class="cbuild-order__board"', $html, 'no stock picture in the ' . $where );
+		}
+	}
+
+	public function test_the_orders_deck_line_says_the_graphic_the_days_it_adds_and_the_returns_notice(): void {
+		$order = $this->ordered();
+		ob_start();
+		woocommerce_order_details_table( $order->get_id() );
+		$page = self::words( (string) ob_get_clean() );
+		$said = 'Your own graphic: Printed once the shop approves it. A one-off deck can\'t be returned unless it arrives faulty. Your own graphic adds 21 days, for the shop to check it and print the deck.';
+		self::assertStringContainsString( $said, $page, 'the order received page and My account\'s view-order' );
+		$email = WC()->mailer()->get_emails()['WC_Email_Customer_On_Hold_Order'] ?? null;
+		self::assertInstanceOf( WC_Email::class, $email );
+		$email->object = $order;
+		self::assertStringContainsString( $said, self::words( $email->get_content_html() ), 'the HTML email' );
+		self::assertStringContainsString( $said, self::words( $email->get_content_plain() ), 'the plain-text email' );
+		// The order screen lists a line's own keys alone: the workshop reads the graphic in its boxes (D-2818).
+		$deck = self::line( $order, 'deck' );
+		self::assertSame( array(), array_filter( $deck->get_all_formatted_meta_data( '' ), static fn( object $meta ): bool => 'Your own graphic' === $meta->display_key ) );
+	}
+
+	public function test_the_orders_deck_line_says_where_the_graphic_stands_once_staff_decide(): void {
+		$order = $this->ordered();
+		$deck  = self::line( $order, 'deck' );
+		$at    = new DateTimeImmutable( '2026-12-10 12:00:00', new DateTimeZone( 'UTC' ) );
+		$said  = static fn(): string => self::words( wc_display_item_meta( $deck, array( 'echo' => false ) ) );
+		$deck->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->approve( 1, $at )?->toArray() );
+		self::assertStringContainsString( 'Your own graphic: The shop approved it, and it goes to print. A one-off deck can\'t be returned unless it arrives faulty. Your own graphic adds 21 days, for the shop to check it and print the deck.', $said() );
+		$deck->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->refuse( 'Not ours.', 1, $at )?->toArray() );
+		self::assertStringContainsString( 'Your own graphic: The shop can\'t print it, and has refunded the deck.', $said() );
+		self::assertStringNotContainsString( 'adds 21 days', $said(), 'a deck that isn\'t printed adds no days' );
+	}
+
+	public function test_the_emails_say_the_days_the_graphic_adds_after_the_assembly_time(): void {
+		$order = $this->ordered();
+		$email = WC()->mailer()->get_emails()['WC_Email_Customer_On_Hold_Order'] ?? null;
+		self::assertInstanceOf( WC_Email::class, $email );
+		$email->object = $order;
+		$notes         = 'Assembly time: Two business days Your own graphic adds 21 days, for the shop to check it and print the deck. An assembled board comes back as parts.';
+		self::assertStringContainsString( $notes, self::words( $email->get_content_html() ), 'the HTML email' );
+		self::assertStringContainsString( $notes, self::words( $email->get_content_plain() ), 'the plain-text email' );
+		$deck = self::line( $order, 'deck' );
+		$deck->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->refuse( 'Not ours.', 1, new DateTimeImmutable( '2026-12-10 12:00:00', new DateTimeZone( 'UTC' ) ) )?->toArray() );
+		$deck->save();
+		$fresh = wc_get_order( $order->get_id() );
+		self::assertInstanceOf( WC_Order::class, $fresh );
+		$email->object = $fresh;
+		$after         = self::words( $email->get_content_html() );
+		self::assertStringContainsString( 'Assembly time: Two business days An assembled board comes back as parts.', $after );
+	}
+
+	public function test_the_build_box_and_the_ticket_say_the_deck_is_custom_printed_and_where_its_review_stands(): void {
+		$order = $this->ordered();
+		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$deck  = self::line( $order, 'deck' );
+		$at    = new DateTimeImmutable( '2026-12-10 12:00:00', new DateTimeZone( 'UTC' ) );
+		$steps = array(
+			'The deck is custom printed with the shopper\'s own graphic. Waiting for approval. Nothing prints until you approve it.' => static function (): void {},
+			'The deck is custom printed with the shopper\'s own graphic. Approved for print. Its print file isn\'t made yet.'        => static function () use ( $deck, $at ): void {
+				$deck->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->approve( 1, $at )?->toArray() );
+			},
+			'The deck is custom printed with the shopper\'s own graphic. Approved for print. Its print file is made.'               => static function () use ( $deck ): void {
+				$deck->update_meta_data( GraphicLineKeys::PRINT, self::TOKEN . '.print.' . $deck->get_id() . '.png' );
+			},
+			'The deck is custom printed with the shopper\'s own graphic. Refused, and the deck refunded.'                           => static function () use ( $deck, $at ): void {
+				$deck->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->refuse( 'Not ours.', 1, $at )?->toArray() );
+			},
+		);
+		foreach ( $steps as $said => $step ) {
+			$step();
+			$deck->save();
+			foreach ( array( 'box' => $this->box( $order ), 'ticket' => $this->ticket( $order ) ) as $where => $html ) {
+				self::assertStringContainsString( $said, self::words( $html ), 'the ' . $where );
+			}
+		}
+	}
+
+	/**
+	 * The usual build, its graphic placed and confirmed, in the cart.
+	 */
+	private function carted(): void {
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		$added = $this->store(
+			array(
+				'id'     => $this->kit,
+				'cbuild' => array(
+					'picks'  => $this->picks(),
+					'proof'  => true,
+					'rights' => true,
+				),
+			)
+		);
+		self::assertSame( 201, $added->get_status(), (string) wp_json_encode( $added->get_data() ) );
+	}
+
+	/**
+	 * The build ordered by the classic checkout.
+	 */
+	private function ordered(): WC_Order {
+		$this->carted();
+		$id = WC()->checkout()->create_order(
+			array(
+				'billing_first_name' => 'Sam',
+				'billing_last_name'  => 'Shopper',
+				'billing_email'      => 'shopper+1@example.com',
+				'payment_method'     => 'cheque',
+			)
+		);
+		self::assertIsInt( $id, is_wp_error( $id ) ? $id->get_error_message() : '' );
+		WC()->cart->empty_cart();
+		$order = wc_get_order( $id );
+		self::assertInstanceOf( WC_Order::class, $order );
+		$order->set_status( 'on-hold' );
+		$order->save();
+		return $order;
+	}
+
+	/**
+	 * The deck drawn by a layer image, so a build without a graphic shows the board's picture.
+	 */
+	private function drawn(): void {
+		$deck = wc_get_product( $this->parts['deck'] );
+		self::assertNotFalse( $deck );
+		$deck->update_meta_data( Options::META_LAYER, (string) LayerFiles::attachment( 420, 1626 ) );
+		$deck->save();
+	}
+
+	/**
+	 * The graphic's display copy in the private folder, as an upload saves it.
+	 */
+	private function file(): void {
+		$graphic = $this->service( GraphicStore::class )->find( self::TOKEN );
+		self::assertNotNull( $graphic );
+		$path = $this->service( GraphicFiles::class )->path( self::TOKEN . '-view.png' );
+		self::assertIsString( $path );
+		$image = imagecreatetruecolor( 60, 220 );
+		self::assertNotFalse( $image );
+		imagepng( $image, $path );
+	}
+
+	/**
+	 * Markup with its entities and its addresses' escapes read, so an address reads the same with pretty permalinks or
+	 * without (`?rest_route=%2Fcbuild%2Fv1%2Fgraphics%2F…`).
+	 *
+	 * @param string $html The markup.
+	 */
+	private static function read( string $html ): string {
+		return rawurldecode( html_entity_decode( $html, ENT_QUOTES ) );
+	}
+
+	/**
+	 * Markup's words alone, each run of space as one.
+	 *
+	 * @param string $html The markup, or plain text.
+	 */
+	private static function words( string $html ): string {
+		return trim( (string) preg_replace( '/\s+/', ' ', html_entity_decode( (string) preg_replace( '/<[^>]+>/', ' ', $html ), ENT_QUOTES ) ) );
+	}
+
+	/**
+	 * A line of the order, by its slot.
+	 *
+	 * @param WC_Order $order The order.
+	 * @param string   $slot  The slot.
+	 */
+	private static function line( WC_Order $order, string $slot ): WC_Order_Item_Product {
+		foreach ( $order->get_items() as $item ) {
+			if ( $item instanceof WC_Order_Item_Product && $slot === $item->get_meta( Options::ORDER_SLOT ) ) {
+				return $item;
+			}
+		}
+		self::fail( 'No ' . $slot . ' line on the order.' );
+	}
+
+	/**
+	 * The Build box, as the order's screen draws it.
+	 *
+	 * @param WC_Order $order The order.
+	 */
+	private function box( WC_Order $order ): string {
+		$fresh = wc_get_order( $order->get_id() );
+		self::assertInstanceOf( WC_Order::class, $fresh );
+		ob_start();
+		$this->service( BuildBox::class )->render( $fresh );
+		return (string) ob_get_clean();
+	}
+
+	/**
+	 * The order's assembly ticket, as admin-post.php runs it.
+	 *
+	 * @param WC_Order $order The order.
+	 */
+	private function ticket( WC_Order $order ): string {
+		$_GET['orders']   = (string) $order->get_id();
+		$_GET['_wpnonce'] = wp_create_nonce( TicketPage::ACTION );
+		$queues           = array( wp_styles(), wp_scripts() );
+		foreach ( array( 'wp_styles', 'wp_scripts' ) as $at => $queue ) {
+			$GLOBALS[ $queue ]       = clone $queues[ $at ];
+			$GLOBALS[ $queue ]->done = array();
+		}
+		ob_start();
+		try {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, as admin-post.php fires it.
+			do_action( 'admin_post_' . TicketPage::ACTION );
+		} finally {
+			$page = (string) ob_get_clean();
+			[ $GLOBALS['wp_styles'], $GLOBALS['wp_scripts'] ] = $queues;
+		}
+		return $page;
+	}
+}

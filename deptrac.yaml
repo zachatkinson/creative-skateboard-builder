@@ -69,7 +69,7 @@ deptrac:
     - name: WordPress
       collectors:
         - type: classLike
-          value: ^(WP_|WC_|WooCommerce$|wpdb$|Automattic\\WooCommerce\\|ActionScheduler)
+          value: ^(WP_|WC_|WooCommerce$|wpdb$|Automattic\\WooCommerce\\|ActionScheduler|PHPMailer\\PHPMailer\\)
   ruleset:
     Domain: []
     Port:

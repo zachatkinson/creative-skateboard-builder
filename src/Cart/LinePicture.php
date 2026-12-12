@@ -10,7 +10,9 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Cart;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicShown;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
+use CreativeBranding\SkateboardBuilder\Words\ProofWords;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -38,15 +40,22 @@ final class LinePicture {
 	public function __construct( private Closure $pictures ) {}
 
 	/**
-	 * The classic cart's and the mini cart's thumbnail of a kit's line, or WooCommerce's as it made it.
+	 * The classic cart's and the mini cart's thumbnail of a kit's line, or WooCommerce's as it made it. A kit's line and
+	 * a deck's line whose build carries the shopper's own graphic show the graphic, never the stock deck (D-2815).
 	 *
 	 * @since 1.8.0
+	 * @since 1.10.0 The shopper's own graphic.
 	 *
 	 * @param mixed $html The product's image, as WooCommerce made it.
 	 * @param mixed $line The cart line.
 	 * @return mixed
 	 */
 	public function html( mixed $html, mixed $line ): mixed {
+		$graphic = CartGraphic::token( $line );
+		if ( null !== $graphic ) {
+			[ $width, $height ] = ComposedPictures::CANVASES[ ComposedPictures::CART ];
+			return GraphicShown::img( GraphicShown::address( $graphic ), ProofWords::own(), 'attachment-woocommerce_thumbnail cbuild-cart-picture', $width, $height );
+		}
 		$picture = $this->picture( $line );
 		if ( null === $picture ) {
 			return $html;
@@ -60,15 +69,21 @@ final class LinePicture {
 
 	/**
 	 * The Store API's images of a kit's line: the composed picture, or the deck's own images, or WooCommerce's as it
-	 * gave them.
+	 * gave them; the shopper's own graphic, for a kit's line or a deck's line whose build carries one (D-2815).
 	 *
 	 * @since 1.8.0
+	 * @since 1.10.0 The shopper's own graphic.
 	 *
 	 * @param mixed $images The kit product's images, as ImageAttachmentSchema's objects.
 	 * @param mixed $line   The cart line.
 	 * @return mixed
 	 */
 	public function images( mixed $images, mixed $line ): mixed {
+		$graphic = CartGraphic::token( $line );
+		if ( null !== $graphic ) {
+			$src = GraphicShown::address( $graphic );
+			return array( CartPicture::image( 0, $src, $src, '', '', ProofWords::own(), ProofWords::own() ) );
+		}
 		$picture = $this->picture( $line );
 		if ( null === $picture ) {
 			return $images;

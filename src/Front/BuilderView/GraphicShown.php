@@ -1,6 +1,7 @@
 <?php
 /**
- * The shopper's own graphic where a build is shown small: the review's deck line and My builds.
+ * The shopper's own graphic where a build is shown: the review's deck line, My builds, the cart, the order and the
+ * workshop.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -47,6 +48,31 @@ final class GraphicShown {
 				'_wpnonce' => wp_create_nonce( 'wp_rest' ),
 			),
 			rest_url( RestNamespace::NAME . '/graphics/' . $token )
+		);
+	}
+
+	/**
+	 * A picture of a build with the shopper's graphic, wherever it is shown after the review: its display copy whole,
+	 * in a box of the size given, never the stock deck (#288, D-2815). The cart's lines, the order's own page, the
+	 * emails, the Build box and the assembly ticket each draw it here, from `address()` or, in an email, its inline
+	 * part (D-2816).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param string $src     Its address: `address()`'s, or `cid:` and its inline part's name in an email.
+	 * @param string $alt     Its alt text, empty where words beside it say what it is.
+	 * @param string $classes Its classes.
+	 * @param int    $width   The box's width, in CSS pixels.
+	 * @param int    $height  The box's height, in CSS pixels.
+	 */
+	public static function img( string $src, string $alt, string $classes, int $width, int $height ): string {
+		return sprintf(
+			'<img src="%1$s" width="%2$d" height="%3$d" alt="%4$s" class="%5$s" style="object-fit:contain" loading="lazy" decoding="async" />',
+			esc_url( $src, array( 'http', 'https', 'cid' ) ),
+			$width,
+			$height,
+			esc_attr( $alt ),
+			esc_attr( $classes )
 		);
 	}
 
