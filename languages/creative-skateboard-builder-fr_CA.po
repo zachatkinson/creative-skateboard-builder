@@ -8299,3 +8299,40 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#, php-format
+msgid "%1$s of %2$s features is on"
+msgid_plural "%1$s of %2$s features are on"
+msgstr[0] "%1$s fonction sur %2$s est activée"
+msgstr[1] "%1$s fonctions sur %2$s sont activées"
+
+#, php-format
+msgctxt "a kit and the features it sets itself"
+msgid "%1$s: %2$s"
+msgstr "%1$s : %2$s"
+
+#, php-format
+msgid "A file larger than this is refused before it is read. A whole number from %1$s to %2$s."
+msgstr "Un fichier plus lourd est refusé avant d’être lu. Un nombre entier de %1$s à %2$s."
+
+msgid "A file larger than this is refused before it is read."
+msgstr "Un fichier plus lourd est refusé avant d’être lu."
+
+msgid "A deck whose Part specs take your own graphic lets the shopper upload an image of their own and order it printed on that deck, once they confirm its proof."
+msgstr "Une planche dont les caractéristiques acceptent votre propre image permet au client de téléverser sa propre image et de la commander imprimée sur cette planche, une fois son épreuve confirmée."
+
+msgid "A deck that takes one lets the shopper upload an image of their own, printed on the deck once they confirm its proof."
+msgstr "Le client peut téléverser sa propre image sur une planche qui l’accepte, imprimée une fois son épreuve confirmée."
+
+#, php-format
+msgid "Only %1$s is free on the disk that holds the uploads folder. A graphic would leave less than the %2$s the shop keeps free, so shoppers' graphics are refused until there is more."
+msgstr "Seulement %1$s sont libres sur le disque du dossier des téléversements. Une image laisserait moins que les %2$s que la boutique garde libres, alors les images des clients sont refusées jusqu’à ce qu’il y en ait plus."
+
+msgid "Print resolution (DPI)"
+msgstr "Résolution d’impression (PPP)"
+
+msgid "Print bleed (in)"
+msgstr "Fond perdu (po)"
+
+msgid "Reasons to refuse a graphic, the shop's own"
+msgstr "Raisons de refuser une image, celles de la boutique"

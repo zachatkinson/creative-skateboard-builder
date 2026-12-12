@@ -235,8 +235,16 @@ final class ShopSwitchesTest extends IntegrationTestCase {
 		$page->output();
 		$html = (string) ob_get_clean();
 		self::assertStringContainsString( '<h2 id="cbuild-kits-own-title">Kits that set their own features</h2>', $html );
-		self::assertStringContainsString( '<a href="' . esc_url( get_edit_post_link( $own->get_id(), 'raw' ) . '#cbuild-kit-settings-guide' ) . '">Kit &amp; its own</a>:', $html );
-		self::assertStringContainsString( 'Help me choose and See it at real size', $html );
+		$link = '<a href="' . esc_url( get_edit_post_link( $own->get_id(), 'raw' ) . '#cbuild-kit-settings-guide' ) . '">Kit &amp; its own</a>';
+		self::assertStringContainsString( $link . ': Help me choose and See it at real size', $html );
+		// The 1.10.0 audit's UX-8 (D-2923): the colon is the translator's, as French sets a space before it.
+		$french = static fn( string $said, string $text, string $context ): string => '%1$s: %2$s' === $text && 'a kit and the features it sets itself' === $context ? '%1$s : %2$s' : $said;
+		add_filter( 'gettext_with_context_creative-skateboard-builder', $french, 10, 3 );
+		ob_start();
+		$page->output();
+		$html = (string) ob_get_clean();
+		remove_filter( 'gettext_with_context_creative-skateboard-builder', $french, 10 );
+		self::assertStringContainsString( $link . ' : Help me choose and See it at real size', $html );
 		self::assertMatchesRegularExpression( '/<input[^>]*id="cbuild-terms-switch_guide"|<select[^>]*id="cbuild-terms-switch_guide"/', $html, 'the card draws each default' );
 	}
 }

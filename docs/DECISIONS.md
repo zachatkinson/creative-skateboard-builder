@@ -1791,6 +1791,18 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2902 · The Build tab reads and saves a kit's settings with the shop's value for each switch that follows it · 2026-12-12](#d-2902--the-build-tab-reads-and-saves-a-kits-settings-with-the-shops-value-for-each-switch-that-follows-it--2026-12-12)
 - [D-2903 · A site on 1.9.0 has its own case in MigrationTest: the real runner from version 11, and each kit's switches after it · 2026-12-12](#d-2903--a-site-on-190-has-its-own-case-in-migrationtest-the-real-runner-from-version-11-and-each-kits-switches-after-it--2026-12-12)
 - [D-2904 · The delivery filters are given graphic_lead_days, and the deck's cart line says the days · 2026-12-12](#d-2904--the-delivery-filters-are-given-graphic_lead_days-and-the-decks-cart-line-says-the-days--2026-12-12)
+- [D-2920 · The Kit features card's summary takes its plural from how many are on · 2026-12-12](#d-2920--the-kit-features-cards-summary-takes-its-plural-from-how-many-are-on--2026-12-12)
+- [D-2921 · The upload's file field is described by the lead's types and limits · 2026-12-12](#d-2921--the-uploads-file-field-is-described-by-the-leads-types-and-limits--2026-12-12)
+- [D-2922 · The order's "Open the original" is named with its deck and says it opens a new tab · 2026-12-12](#d-2922--the-orders-open-the-original-is-named-with-its-deck-and-says-it-opens-a-new-tab--2026-12-12)
+- [D-2923 · The colon between a kit and the features it sets is the translator's · 2026-12-12](#d-2923--the-colon-between-a-kit-and-the-features-it-sets-is-the-translators--2026-12-12)
+- [D-2924 · The settings' form with no script prints each field's length and its keypad · 2026-12-12](#d-2924--the-settings-form-with-no-script-prints-each-fields-length-and-its-keypad--2026-12-12)
+- [D-2925 · The admin's words say "a file" and "an image", not "JPEG or PNG" · 2026-12-12](#d-2925--the-admins-words-say-a-file-and-an-image-not-jpeg-or-png--2026-12-12)
+- [D-2926 · `cbuild_graphic_reason`: another plugin may say a refusal reason in its reader's language · 2026-12-12](#d-2926--cbuild_graphic_reason-another-plugin-may-say-a-refusal-reason-in-its-readers-language--2026-12-12)
+- [D-2927 · The API snapshot reads every admin-post action, a Site Health test named `TEST` alone and `switch_defaults` · 2026-12-12](#d-2927--the-api-snapshot-reads-every-admin-post-action-a-site-health-test-named-test-alone-and-switch_defaults--2026-12-12)
+- [D-2928 · Site Health's free space test is critical wherever an upload is refused · 2026-12-12](#d-2928--site-healths-free-space-test-is-critical-wherever-an-upload-is-refused--2026-12-12)
+- [D-2929 · The Info tab has a row for every setting: the printing's six, the shop's switch defaults and the Recommended order · 2026-12-12](#d-2929--the-info-tab-has-a-row-for-every-setting-the-printings-six-the-shops-switch-defaults-and-the-recommended-order--2026-12-12)
+- [D-2930 · A browser test opens the settings' three cards of 1.10.0, reads them with axe, saves by keyboard and follows a refusal to its field · 2026-12-12](#d-2930--a-browser-test-opens-the-settings-three-cards-of-1100-reads-them-with-axe-saves-by-keyboard-and-follows-a-refusal-to-its-field--2026-12-12)
+- [D-2931 · The describe test builds its fields inside each test, so StrykerJS runs D-2822's mutants against assertions · 2026-12-12](#d-2931--the-describe-test-builds-its-fields-inside-each-test-so-strykerjs-runs-d-2822s-mutants-against-assertions--2026-12-12)
 - [D-2940 · The readme's changelog keeps the releases from 1.0.0, and a unit test holds its length · 2026-12-12](#d-2940--the-readmes-changelog-keeps-the-releases-from-100-and-a-unit-test-holds-its-length--2026-12-12)
 - [D-2941 · colinodell/json5 goes to 3.1.1 for the advisory published on 12 Dec · 2026-12-12](#d-2941--colinodelljson5-goes-to-311-for-the-advisory-published-on-12-dec--2026-12-12)
 
@@ -25154,6 +25166,126 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 - `test_the_store_api_refuses_the_build_in_words_until_both_are_confirmed`: the cart's line "contains" the returns notice and "Your own graphic adds 21 days, for the shop to check it and print the deck."
 - Breaks: the answer passing 0, "a graphic placed: the shop's days, 21 unless it sets another. Failed asserting that 0 is identical to 21"; the cart's line without the days, the second red again.
 - In the unit suite: `GraphicLeadTest`, `ProofWordsTest::test_the_cart_line_says_the_days_as_the_orders_line_does`, and the key lists in `StateAnswerTest` and the integration `DeliveryTest` carried.
+
+**Status:** Accepted.
+
+### D-2920 · The Kit features card's summary takes its plural from how many are on · 2026-12-12
+
+**Context.** The 1.10.0 audit's UX-7. `SwitchTermFields::summary()` keyed `_n()` on how many features there are, eleven, so every language took its plural form whatever the count on: French said "1 fonctions sur 11 activées". The English singular, "1 of 11 feature on", was never shown and would have been wrong.
+
+**Decision.** `_n()` is keyed on the count on. English says "1 of 11 features is on" and "9 of 11 features are on": the noun follows the eleven and the verb follows the count, so both forms are plain English and a test can tell them apart. The French follows in a commit of its own (D-922).
+
+**Tests.** `SwitchTermFieldsTest::test_the_summary_s_plural_follows_how_many_are_on`: red with the key as it was, "-'1 of 11 features is on' +'1 of 11 features are on'".
+
+**Status:** Accepted.
+
+### D-2921 · The upload's file field is described by the lead's types and limits · 2026-12-12
+
+**Context.** The 1.10.0 audit's UX-15. The picked deck's card links to the upload and moves focus to the file field (#295, D-2736), past the lead, the one line that says which types the shop takes and how large a file may be. The field was described by the rights line and the refusal alone, so a screen reader's user heard the limits only in a refusal.
+
+**Decision.** The lead has an ID, and the field's `aria-describedby` names it first, then the rights line, then the refusal. The lead is the server's line from the shop's limits (D-2232), so nothing is said twice in other words.
+
+**Tests.** `GraphicEditorTest::test_the_rights_line_stands_beside_the_upload_button_and_is_read_with_the_file_field`: red on the template as it was, "read with the file field. Failed asserting that 0 is identical to 1." The browser test "says, before the picker opens, that the image must be yours to print" holds the field's description to both lines.
+
+**Status:** Accepted.
+
+### D-2922 · The order's "Open the original" is named with its deck and says it opens a new tab · 2026-12-12
+
+**Context.** The 1.10.0 audit's UX-6. On an order with two printed decks, the Your own graphic box drew two links both named "Open the original", where each button is named with its deck (D-2695), and neither said it opens a new tab, which the Build box's ticket link says.
+
+**Decision.** The link has an ID and is labelled by itself and its deck's heading, as the buttons are, and holds the screen reader's "(opens in a new tab)" the ticket link holds, the same string.
+
+**Tests.** `GraphicReviewTest::test_the_proof_draws_the_display_copy_and_links_the_original`: red on the template as it was, at the assertion of the link's `id` and `aria-labelledby`.
+
+**Status:** Accepted.
+
+### D-2923 · The colon between a kit and the features it sets is the translator's · 2026-12-12
+
+**Context.** The 1.10.0 audit's UX-8. `settings-kits-own.php` wrote ":" between the kit's link and its features outside any string, so French could not set its space before the colon, and a language that orders the two otherwise could not.
+
+**Decision.** The line is one pattern, "%1$s: %2$s", with a translator's comment that says what each is and a context of its own, "a kit and the features it sets itself": the same pattern without one is a slot and its part, which `LineWords::named()` alone words (COH-3), and `LineWordsTest` holds it there. The link and the features are escaped before they are put in.
+
+**Tests.** `ShopSwitchesTest::test_the_settings_screen_lists_each_kit_that_sets_its_own_with_a_link_to_its_build_tab` translates the pattern as French does and reads the line: red on the template as it was, at the line's own assertion.
+
+**Status:** Accepted.
+
+### D-2924 · The settings' form with no script prints each field's length and its keypad · 2026-12-12
+
+**Context.** The 1.10.0 audit's ALL-I-8, with UX-13's note on the decimal keypad. `settings-terms.php` printed `inputmode` only for a whole number and `maxlength` only on the textarea, so the bleed's `max` of 5 and its `decimal` mode, and every other field's length, were dropped with no script. A French phone's decimal keypad types a comma.
+
+**Decision.** A text field prints `maxlength` where it has a `max`, and `inputmode` for `numeric` and `decimal`. The comma is safe: `PrintSettings` already reads a comma as the point before it checks the bleed, and `SettingsPageTest` saves "0,25" as "0.25". The stored value and the examples keep the point, since the print file's bleed is one number whatever the reader's language (D-2888's judgement on UX-13 stands).
+
+**Tests.** `SettingsPageTest::test_the_printing_settings_are_drawn_saved_and_refused_on_their_fields`: red on the template as it was, the bleed's input not matching `maxlength="5"`.
+
+**Status:** Accepted.
+
+### D-2925 · The admin's words say "a file" and "an image", not "JPEG or PNG" · 2026-12-12
+
+**Context.** The 1.10.0 audit's UX-11. Four admin strings wrote "a JPEG or PNG" out: the Largest file setting's note and help, and the Your own graphic switch's note and help. `cbuild_graphic_limits` may narrow the shop's types to one, and then the four are wrong. The shopper's lines take the types from the limits (`GraphicWords::types()`, D-2232). The four are built by static methods of classes 1.9.0 shipped, which take no limits and may gain no member.
+
+**Decision.** The four say "a file" and "an image". Nothing is lost: the type is not what those settings are about, and the builder's own lead names the types the shop takes. `TypeNamesTest` reads every string literal under `src/` and fails for one that writes the two types out; a translator's comment may still give them as an example.
+
+**Tests.** `TypeNamesTest::test_no_string_writes_the_types_out`: red, "+ 0 => 'GraphicTermFields.php:94'" and three more.
+
+**Status:** Accepted.
+
+### D-2926 · `cbuild_graphic_reason`: another plugin may say a refusal reason in its reader's language · 2026-12-12
+
+**Context.** The 1.10.0 audit's UX-5. The plugin's own three reasons are kept in English and translated where they are read (D-2694). The shop's own, from Reasons to refuse a graphic, are one text in one language, and `ReviewWords::told()` passed them on as written, so a shop that sells in two languages emailed every shopper the reason in one. Every other text an owner types passes through a filter (`cbuild_kit_text`, `cbuild_slot_label`, `cbuild_preset_label`).
+
+**Decision.** `ReviewWords::told()` asks `cbuild_graphic_reason` with the reason as told and the reason as kept, wherever a reason is read: the list staff choose from, in their language, and the Graphic refused email and the order's note, in the order's, since WooCommerce has switched to it by then. The answer is plain text, tags stripped; one that is not a string or has no words keeps the reason. What is kept on the line and the key the form sends are made from the reason as kept and never pass through the filter, so a translation cannot change which reason was chosen. It is new public API, `@since 1.10.0`, in docs/HOOKS.md, the snapshot and the changelog. `ReviewWords` is new in 1.10.0, so the filter is in the method and not on a class of its own (D-1351).
+
+**Tests.** `ReviewWordsTest::test_another_plugin_may_say_a_reason_in_its_readers_language`: red without the filter, "-'Pas sur nos planches.' +'Not on our decks.'".
+
+**Status:** Accepted.
+
+### D-2927 · The API snapshot reads every admin-post action, a Site Health test named `TEST` alone and `switch_defaults` · 2026-12-12
+
+**Context.** The cause of the 1.10.0 audit's DOCS-1, which D-2885 answered in the documents. `tools/api-surface.php` read one admin-post action by its file's name, Site Health's tests by a constant named `TEST_` and more, and the settings' keys from `Options::settingsKeys()`. So 1.10.0's `cbuild_graphic_review`, `cbuild_graphic_print` and `cbuild_graphic_name_key` actions, its `cbuild_graphic_space` and `cbuild_graphic_name_key` tests, whose constants are `TEST`, and `switch_defaults`, which is `ShopSwitches::SETTING` on a domain class that `Support\Options` may not name (deptrac), were in HOOKS.md and not in the snapshot: renaming one left `composer api:check` green.
+
+**Decision.** The tool finds each `add_action( 'admin_post_…'` in `src/` itself, a literal or a class's constant read from the class's file, so the next action needs no line of its own. The Site Health pattern takes `TEST` with or without a suffix. The settings' keys are `Options::settingsKeys()` and `ShopSwitches::SETTING`. The snapshot gains the six names. The check then found three of them in no changelog entry, the two order actions and the free space test, and the changelog's fragment names them.
+
+**Tests.** `ApiSurfaceTest`: red on the tool as it was, "+ 0 => 'switch_defaults'", "+ 0 => 'cbuild_graphic_review'" with two more, "+ 0 => 'cbuild_graphic_space'" with one more, and `test_every_admin_post_action_the_plugin_hooks_is_in_the_snapshot`, "Failed asserting that actual size 1 matches expected size 4."
+
+**Status:** Accepted.
+
+### D-2928 · Site Health's free space test is critical wherever an upload is refused · 2026-12-12
+
+**Context.** The code side of the 1.10.0 audit's DOCS-9. An upload is refused once the largest file the shop takes would leave less than the margin (`SpaceMargin::fits()`, D-2547), and Site Health turned critical only once the free space itself was under the margin (`SpaceMargin::state()`). Between the two, a window as wide as the largest file, 10 MB by default and 50 MB at most, every upload was refused while Site Health read Recommended and said the disk "is running low". D-2885 wrote the difference into SETTINGS.md and HOOKS.md and left whether it was meant to this lane. It was not: D-2493 says uploads are refused below a margin and Site Health warns under it, and D-2549 says "critical under the margin, when uploads are refused". Both describe one threshold; the code had two because `state()` was not given the file's size.
+
+**Decision.** `SpaceMargin::state()` takes the most bytes a shopper's file may have and is critical wherever `fits()` says no, so the two cannot differ. `SpaceHealth` passes the shop's byte limit, as the upload does. Low stays under twice the margin. The critical paragraph says "A graphic would leave less than the 100 MB the shop keeps free", true across the window and under the margin, where it said the free space was less than the margin. SETTINGS.md and HOOKS.md say the two ask one question. The print file's job asks `fits()` with its own size for the deck (D-2550) and says a refusal in the order's note; it is not what the test reports. Both classes are new in 1.10.0.
+
+**Tests.** `SpaceMarginTest::test_the_state_is_critical_wherever_a_file_of_the_largest_size_does_not_fit`: red, Low where Critical was expected (`SpaceMarginTest.php:63`). `SpaceHealthTest::test_it_is_critical_wherever_an_upload_is_refused`: red, "- 0 => 'critical' + 0 => 'recommended'".
+
+**Status:** Accepted.
+
+### D-2929 · The Info tab has a row for every setting: the printing's six, the shop's switch defaults and the Recommended order · 2026-12-12
+
+**Context.** The 1.10.0 audit's ALL-G-5. D-2279 set the rule that Site Health's Info tab says what the shop set, and added the graphics' settings. 1.10.0's six printing settings and `switch_defaults` were not on it, and the test written for the finding found one more: `recommended_order`, from 1.5.0.
+
+**Decision.** `SiteInfo` adds a row for each, read from the option as D-2279 has it. A choice (white in a graphic, the print file's type, the Recommended order) is in the settings card's own words, with what is stored as the value that is copied. The shop's own reasons to refuse a graphic are a count, not their words: the tab is copied into support requests. The switch defaults are the Kit features card's summary, with the stored document as JSON for the copy. `SiteHealthTest` holds every key of `Options::settingsKeys()` and `ShopSwitches::SETTING` to a row. HOOKS.md and PRIVACY.md say what the section holds.
+
+**Tests.** `SiteHealthTest::test_the_info_tab_has_a_row_for_every_setting_as_the_shop_set_it`: red, "recommended_order has no row on the Info tab. Failed asserting that an array has the key 'recommended'."
+
+**Status:** Accepted.
+
+### D-2930 · A browser test opens the settings' three cards of 1.10.0, reads them with axe, saves by keyboard and follows a refusal to its field · 2026-12-12
+
+**Context.** The 1.10.0 audit's ALL-M-3, a should-fix. Kit features, Shoppers' own graphics and Proofs, approval and printing had no browser test: `settings.spec.ts` ran axe with them shut, and `admin-layout.spec.ts` opened every card and ran no axe. AUDIT.md's "axe in each state" was unmet for them, and A11Y.md cited only PHP tests.
+
+**Decision.** One test of `settings.spec.ts` opens the three, runs axe, types a file size, turns a default off with its radio group's arrow key, and types a bleed the server refuses. The summary takes the focus, the refused card is open and the others shut, axe runs again, the summary's link lands on the field, and nothing is saved. A bleed typed with a comma, as a French keypad types it (D-2924), then saves with the rest. A11Y.md cites the test.
+
+**Tests.** The test passes on chromium-desktop, chromium-phone, fr-ca and rtl, and is skipped on no-js with the rest of the spec, since WooCommerce's save button needs a script. Break, the bleed given another field's name: "Locator: getByLabel('Print bleed') Expected: visible. Error: element(s) not found" (`settings.spec.ts:240`).
+
+**Status:** Accepted.
+
+### D-2931 · The describe test builds its fields inside each test, so StrykerJS runs D-2822's mutants against assertions · 2026-12-12
+
+**Context.** The mutants of D-2822's branch in `assets/src/admin/form/describe.ts`, nine by the copy lane's count and eleven in the lines as they stand, passed `npm run mutate:js` only as timeouts. `admin-form-describe.test.ts` built its fields once in the body of a `describe()`, which Vitest runs as it collects the file, outside any test. StrykerJS counts a mutant reached there as static: it cannot say which tests cover it, so it runs it against every test that loads the file, 86 here, inside a time limit, and whether the mutant is killed or times out turns on the machine's load. The copy lane's run timed out all of them; a quiet run of the same lines here killed ten and timed out one. A timeout counts as detected, so the floor never saw it.
+
+**Decision.** The fields are made inside each test. Nothing else in the file calls the code outside a test. No mutant is an equivalent: all eleven in lines 364 to 373 are now killed by an assertion of "shows a read-only field as its control turned off" or "draws a line the server only says as its words in full".
+
+**Tests.** `npx stryker run --mutate assets/src/admin/form/describe.ts:364-373`, read from its JSON report: before, 11 static, 10 killed and 1 timed out; after, 0 static and 11 killed, each by an assertion's message, such as "expected true to be undefined".
 
 **Status:** Accepted.
 

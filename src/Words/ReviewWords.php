@@ -50,19 +50,34 @@ final class ReviewWords {
 
 	/**
 	 * A reason as kept, in the language of the request or the email that shows it: the plugin's own translated, the
-	 * shop's own as the shop wrote it (D-2694).
+	 * shop's own as the shop wrote it (D-2694), then as another plugin says it, since the shop writes its own in one
+	 * language (the 1.10.0 audit's UX-5, D-2926).
 	 *
 	 * @since 1.10.0
 	 *
 	 * @param string $kept The reason as kept.
 	 */
 	public static function told( string $kept ): string {
-		return match ( $kept ) {
+		$told = match ( $kept ) {
 			self::OWN_ART  => __( 'The graphic uses art you don\'t own or have permission to print.', 'creative-skateboard-builder' ),
 			self::SOFT     => __( 'The graphic is too low in resolution to print well on the deck.', 'creative-skateboard-builder' ),
 			self::NOT_OURS => __( 'The graphic shows something the shop doesn\'t print.', 'creative-skateboard-builder' ),
 			default        => $kept,
 		};
+		/**
+		 * Filter a reason a graphic was refused for, as its reader is told it: staff choosing one on the order screen,
+		 * in their language, and the shopper in the Graphic refused email and the order's note, in the order's.
+		 *
+		 * @since 1.10.0
+		 *
+		 * @param string $told The reason in the reader's language: the plugin's own translated, the shop's own as the
+		 *                     shop wrote it.
+		 * @param string $kept The reason as kept on the order's line: the shop's own words, or the plugin's own in
+		 *                     English.
+		 */
+		$said = apply_filters( 'cbuild_graphic_reason', $told, $kept );
+		$said = is_string( $said ) ? wp_strip_all_tags( $said ) : '';
+		return '' === $said ? $told : $said;
 	}
 
 	/**

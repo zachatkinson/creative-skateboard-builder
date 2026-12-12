@@ -21,8 +21,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<ul>
 		<?php foreach ( $rows as $cbuild_kit ) : ?>
 			<li>
-				<a href="<?php echo esc_url( $cbuild_kit['edit'] ); ?>"><?php echo esc_html( $cbuild_kit['name'] ); ?></a>:
-				<?php echo esc_html( $cbuild_kit['own'] ); ?>
+				<?php
+				printf(
+					/* translators: 1: a kit's name, linked to its Build tab. 2: the features the kit sets itself, such as Help me choose and See it at real size. */
+					esc_html_x( '%1$s: %2$s', 'a kit and the features it sets itself', 'creative-skateboard-builder' ),
+					'<a href="' . esc_url( $cbuild_kit['edit'] ) . '">' . esc_html( $cbuild_kit['name'] ) . '</a>',
+					esc_html( $cbuild_kit['own'] )
+				);
+				?>
 			</li>
 		<?php endforeach; ?>
 	</ul>

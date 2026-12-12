@@ -212,6 +212,95 @@ test.describe( 'WooCommerce > Settings > Builder', () => {
 		await expect( rate ).toHaveValue( '60' );
 	} );
 
+	// ALL-M-3 (D-2930): the three cards 1.10.0 added had no browser test, so axe never read them open, nothing saved
+	// a field of theirs through the kit, and no refusal was seen to open its card and land on its field.
+	test( "the kits' features, the graphics and the printing open, pass axe, save by keyboard and name a refusal on its field", async ( {
+		page,
+	} ) => {
+		await login( page );
+		await page.goto( TAB );
+		const kit = page.locator( '.cbuild-form__app' );
+		const cards = [
+			'Kit features',
+			"Shoppers' own graphics",
+			'Proofs, approval and printing',
+		];
+		const largest = kit.getByLabel( 'Largest file' );
+		const bleed = kit.getByLabel( 'Print bleed' );
+		const guide = kit.getByRole( 'radiogroup', {
+			name: 'Help me choose',
+		} );
+		for ( const field of [ largest, bleed, guide ] ) {
+			await expect( field ).toBeHidden();
+		}
+		for ( const card of cards ) {
+			await kit.getByRole( 'button', { name: card } ).click();
+		}
+		for ( const field of [ largest, bleed, guide ] ) {
+			await expect( field ).toBeVisible();
+		}
+		await axe( page, 'the three cards of 1.10.0, open', '#mainform' );
+
+		// By keyboard alone: a number typed over, a radio moved by its arrow, and a bleed no parser reads.
+		await largest.focus();
+		await page.keyboard.press( 'ControlOrMeta+a' );
+		await page.keyboard.type( '12' );
+		await guide.getByRole( 'radio', { name: 'On' } ).focus();
+		await page.keyboard.press( 'ArrowDown' );
+		await expect(
+			guide.getByRole( 'radio', { name: 'Off' } )
+		).toBeChecked();
+		await bleed.focus();
+		await page.keyboard.press( 'ControlOrMeta+a' );
+		await page.keyboard.type( '1/8' );
+		await save( page );
+
+		const refusal =
+			'Type the bleed in inches, from 0 to 0.5, with up to three decimals, such as 0.125.';
+		const summary = page.locator( '.cbuild-form__summary' );
+		await expect( summary ).toBeFocused();
+		await expect( summary ).toContainText(
+			'1 field needs a change before the form can be saved.'
+		);
+		// The refusal opens its card; the two with nothing refused are shut again.
+		await expect( kit.getByText( refusal ) ).toBeVisible();
+		await expect( bleed ).toBeVisible();
+		await expect( largest ).toBeHidden();
+		await axe( page, 'a refused print setting', '#mainform' );
+		await summary
+			.getByRole( 'link', { name: `Print bleed: ${ refusal }` } )
+			.click();
+		await expect( bleed ).toBeFocused();
+		await expect( bleed ).toHaveValue( '1/8' );
+		// All or nothing: neither the file's size nor the feature typed beside the refused bleed is saved.
+		expect(
+			wp( 'option list --search=cbuild_settings --format=count' ).trim()
+		).toBe( '0' );
+
+		// A comma, as a French keypad types the decimal point (D-2924).
+		await page.keyboard.press( 'ControlOrMeta+a' );
+		await page.keyboard.type( '0,25' );
+		await expect( kit.getByText( refusal ) ).toHaveCount( 0 );
+		await save( page );
+		await expect( page.locator( '#message.updated' ) ).toBeVisible();
+		const stored = JSON.parse(
+			wp( 'option get cbuild_settings --format=json' )
+		);
+		expect( [
+			stored.graphic_megabytes,
+			stored.graphic_print_bleed,
+			stored.switch_defaults.guide,
+		] ).toEqual( [ 12, '0.25', false ] );
+		for ( const card of cards ) {
+			await kit.getByRole( 'button', { name: card } ).click();
+		}
+		await expect( largest ).toHaveValue( '12' );
+		await expect( bleed ).toHaveValue( '0.25' );
+		await expect(
+			guide.getByRole( 'radio', { name: 'Off' } )
+		).toBeChecked();
+	} );
+
 	test( 'the builds and new kits are saved by keyboard', async ( {
 		page,
 	} ) => {

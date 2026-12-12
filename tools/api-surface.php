@@ -268,6 +268,34 @@ function cbuild_api_source_const( string $file, string $name ): array {
 	return 1 === preg_match( '/const string ' . preg_quote( $name, '/' ) . " = '([^']+)';/", $source, $found ) ? array( $found[1] ) : array();
 }
 
+/**
+ * Every admin-post action hooked in these files: the name after `admin_post_`, a literal, or a class's constant read
+ * from the file that declares the class (the 1.10.0 audit's DOCS-1, D-2927).
+ *
+ * @param string[] $files PHP files.
+ * @return string[]
+ */
+function cbuild_api_admin_actions( array $files ): array {
+	$actions = array();
+	foreach ( $files as $file ) {
+		if ( ! preg_match_all( "/add_action\\(\\s*'admin_post_(?:(cbuild_[a-z0-9_]+)'|'\\s*\\.\\s*([A-Za-z]+)::([A-Z_]+))/", (string) file_get_contents( $file ), $hooks, PREG_SET_ORDER ) ) {
+			continue;
+		}
+		foreach ( $hooks as $hook ) {
+			if ( '' !== $hook[1] ) {
+				$actions[] = $hook[1];
+				continue;
+			}
+			foreach ( $files as $declares ) {
+				if ( basename( $declares ) === $hook[2] . '.php' ) {
+					$actions = array_merge( $actions, cbuild_api_source_const( $declares, $hook[3] ) );
+				}
+			}
+		}
+	}
+	return cbuild_api_sorted( $actions );
+}
+
 $cbuild_php = cbuild_api_php_files( $cbuild_root );
 // Options::names() lists an option this release added, whose name is on StoredNames (D-1351): loaded first, as no
 // autoloader runs here.
@@ -334,7 +362,8 @@ $cbuild_surface = array(
 	// hides above (S10-5, D-1177, D-1705).
 	'shown_order_item_keys' => cbuild_api_sorted( array_values( array_map( 'strval', cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Order\\LineKeys' )?->getConstants() ?? array() ) ) ),
 	'cart_item_fields'      => cbuild_api_list( cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Cart\\CartLineExtension' ), 'fields' ),
-	'settings_keys'         => cbuild_api_list( $cbuild_options, 'settingsKeys' ),
+	// With the shop's switch defaults, the one key kept on a domain class, which Options cannot name (D-2927).
+	'settings_keys'         => cbuild_api_sorted( array_merge( cbuild_api_list( $cbuild_options, 'settingsKeys' ), cbuild_api_source_const( $cbuild_root . '/src/Domain/Kit/ShopSwitches.php', 'SETTING' ) ) ),
 	'rest_routes'           => array_map( static fn( string $r ): string => 'cbuild/v1/' . ltrim( $r, '/' ), cbuild_api_matches( $cbuild_php, "/register_rest_route\\(\\s*(?:self::NAMESPACE|RestNamespace::NAME|'cbuild\\/v1')\\s*,\\s*'([^']+)'/" ) ),
 	// From 1.9.0 also the upload's refusals, an enum of the domain's, and the graphics' stale nonce, a constant the
 	// answers are made from (the 1.9.0 release audit's DOCS-1, D-2316).
@@ -363,7 +392,7 @@ $cbuild_surface = array(
 		cbuild_api_source_const( $cbuild_root . '/src/Front/OverflowedUpload.php', 'SENT' )
 	),
 	'account_endpoints'     => cbuild_api_source_const( $cbuild_root . '/src/Front/SavedBuildHooks.php', 'ENDPOINT' ),
-	'admin_actions'         => cbuild_api_source_const( $cbuild_root . '/src/Order/TicketPage.php', 'ACTION' ),
+	'admin_actions'         => cbuild_api_admin_actions( $cbuild_php ),
 	'list_columns'          => cbuild_api_source_const( $cbuild_root . '/src/Order/OrdersList.php', 'COLUMN' ),
 	'privacy_tools'         => array_merge( cbuild_api_source_const( $cbuild_root . '/src/Privacy/PrivacyHooks.php', 'ID' ), cbuild_api_source_const( $cbuild_root . '/src/Privacy/GraphicPrivacyHooks.php', 'ID' ) ),
 	// The admin screens' script and style handles, which another plugin may load after or take off a screen (M15's
@@ -417,7 +446,7 @@ foreach ( glob( $cbuild_root . '/schema/*.json' ) ?: array() as $cbuild_schema_f
 	$cbuild_digests[ $cbuild_name ] = hash( 'sha256', json_encode( $cbuild_schema, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR ) );
 }
 // Site Health's test ids, which a site's monitoring keys on.
-$cbuild_surface['site_health_tests'] = cbuild_api_matches( (array) glob( $cbuild_root . '/src/Health/*.php' ), "/const (?:string )?TEST_[A-Z_]+\\s*=\\s*'([^']+)'/" ); // Every Site Health test's ID, the graphics' memory note's too (D-2238).
+$cbuild_surface['site_health_tests'] = cbuild_api_matches( (array) glob( $cbuild_root . '/src/Health/*.php' ), "/const (?:string )?TEST(?:_[A-Z_]+)?\\s*=\\s*'([^']+)'/" ); // Every Site Health test's ID, the graphics' memory note's too (D-2238), and one named TEST alone (D-2927).
 
 // Each command's arguments and flags, as its OPTIONS section gives them: `Class::method` to the synopsis.
 $cbuild_synopses = array();
