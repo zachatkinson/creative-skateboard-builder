@@ -14,6 +14,7 @@ use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\OrderRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Front\SameOrigin;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\GraphicCheckout;
 use CreativeBranding\SkateboardBuilder\Service\GraphicLead;
@@ -157,7 +158,11 @@ final class GraphicCartHooks implements Hookable {
 		if ( true !== $passed || ! KitType::is( $id ) || isset( $this->confirmed[ $id ] ) || ! $checkout->holds( $id, self::picks( $id, $item ) ) ) {
 			return $passed;
 		}
-		$refusal = $this->judge( $checkout, $id, PostedBuild::sent() );
+		// The Store API's request carries its own nonce; the classic form's has none, and a visitor's session cookie
+		// goes with a form another site posts, so its ticks count only from the shop's own pages (the release audit's
+		// SEC-9, D-2838).
+		$sent    = null !== LineRoles::build( $item ) || SameOrigin::is() ? PostedBuild::sent() : self::unticked( PostedBuild::sent() );
+		$refusal = $this->judge( $checkout, $id, $sent );
 		if ( null === $refusal ) {
 			return true;
 		}
@@ -253,6 +258,18 @@ final class GraphicCartHooks implements Hookable {
 			$this->confirmed[ $kit ] = $deck;
 		}
 		return $refusal;
+	}
+
+	/**
+	 * The build sent with neither confirmation, as a form that did not come from the shop's own pages is read.
+	 *
+	 * @param mixed $sent The build sent.
+	 * @return array<string, mixed>
+	 */
+	private static function unticked( mixed $sent ): array {
+		$sent = Cast::map( $sent );
+		unset( $sent[ GraphicLineKeys::PROOF ], $sent[ GraphicLineKeys::RIGHTS ] );
+		return $sent;
 	}
 
 	/**

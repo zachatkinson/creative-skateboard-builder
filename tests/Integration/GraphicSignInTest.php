@@ -82,4 +82,46 @@ final class GraphicSignInTest extends CartTestCase {
 		do_action( 'woocommerce_guest_session_to_user_id', 't_0123456789abcdef0123456789abc', (string) $shopper );
 		self::assertSame( GraphicOwner::session( self::VISITOR )->key, $this->service( GraphicStore::class )->find( self::TOKENS[0] )?->owner, 'no token' );
 	}
+
+	// The release audit's SEC-2 (D-2831): wp-login.php takes a sign-in with no nonce, so another site's form can sign
+	// the visitor's browser in to an account that site chose. The graphics stay with the visitor's token.
+	public function test_a_sign_in_sent_from_another_site_leaves_the_graphics_with_the_token(): void {
+		$shopper = self::factory()->user->create( array( 'role' => 'customer', 'user_email' => 'shopper+6@example.com' ) );
+		$user    = get_userdata( $shopper );
+		self::assertInstanceOf( \WP_User::class, $user );
+		$_SERVER['HTTP_SEC_FETCH_SITE'] = 'cross-site';
+		$_SERVER['HTTP_ORIGIN']         = 'https://elsewhere.example.com';
+		try {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own.
+			do_action( 'wp_login', $user->user_login, $user );
+		} finally {
+			unset( $_SERVER['HTTP_SEC_FETCH_SITE'], $_SERVER['HTTP_ORIGIN'] );
+		}
+		wp_set_current_user( $shopper );
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
+		do_action( 'woocommerce_guest_session_to_user_id', 't_0123456789abcdef0123456789abc', (string) $shopper );
+		$store = $this->service( GraphicStore::class );
+		foreach ( self::TOKENS as $token ) {
+			self::assertSame( GraphicOwner::session( self::VISITOR )->key, $store->find( $token )?->owner, $token );
+			self::assertNull( $this->service( OwnGraphics::class )->find( $token ), 'not the account\'s' );
+		}
+		self::assertSame( array(), $store->ofOwner( GraphicOwner::signedIn( $shopper )->key ) );
+	}
+
+	public function test_a_sign_in_sent_from_the_shops_own_pages_carries_them(): void {
+		$shopper = self::factory()->user->create( array( 'role' => 'customer', 'user_email' => 'shopper+7@example.com' ) );
+		$user    = get_userdata( $shopper );
+		self::assertInstanceOf( \WP_User::class, $user );
+		$_SERVER['HTTP_SEC_FETCH_SITE'] = 'same-origin';
+		try {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own.
+			do_action( 'wp_login', $user->user_login, $user );
+		} finally {
+			unset( $_SERVER['HTTP_SEC_FETCH_SITE'] );
+		}
+		wp_set_current_user( $shopper );
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
+		do_action( 'woocommerce_guest_session_to_user_id', 't_0123456789abcdef0123456789abc', (string) $shopper );
+		self::assertCount( 2, $this->service( GraphicStore::class )->ofOwner( GraphicOwner::signedIn( $shopper )->key ) );
+	}
 }

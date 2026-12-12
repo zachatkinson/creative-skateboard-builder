@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
+use CreativeBranding\SkateboardBuilder\Port\OldGraphicFiles;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -46,6 +47,28 @@ final class GraphicLeftovers {
 	public function __construct( private GraphicStore $store, private GraphicFiles $files, private Logger $logger ) {}
 
 	/**
+	 * The whole folder, a batch at a time, from 1.10.0 (the release audit's UPD-2, D-2836); null before.
+	 *
+	 * @var OldGraphicFiles|null
+	 */
+	private ?OldGraphicFiles $walk = null;
+
+	/**
+	 * A copy whose sweep reads the whole folder, a batch at a time, where it read the first files the folder listed:
+	 * the files of graphics an order holds could fill that list every day, and a leftover past them was never
+	 * reached (the release audit's UPD-2, D-2836). Called only from the container's additions (D-208).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param OldGraphicFiles $walk The folder's old files, a batch at a time.
+	 */
+	public function withWalk( OldGraphicFiles $walk ): self {
+		$copy       = clone $this;
+		$copy->walk = $walk;
+		return $copy;
+	}
+
+	/**
 	 * Delete a graphic's file, whatever its type, as its record is deleted.
 	 *
 	 * @since 1.9.0
@@ -76,7 +99,30 @@ final class GraphicLeftovers {
 			$this->logger->hourly( 'graphic_name_key_changed', Logger::ERROR, 'The key shoppers\' graphics are named by is missing or not the one their files were stored under, so those files cannot be read and none is deleted as a leftover. Put back the cbuild_graphic_name_key option from the backup the files came with.' );
 			return 0;
 		}
-		$names  = $this->files->older( $before, GraphicJobs::BATCH * GraphicJobs::PAGES );
+		$most = GraphicJobs::BATCH * GraphicJobs::PAGES;
+		if ( null === $this->walk ) {
+			return $this->swept( $this->files->older( $before, $most ) );
+		}
+		// Every old file is read, a run's worth at a time, and a run stops once it has deleted a run's worth: what is
+		// left goes the next day (UPD-2, D-2836).
+		$deleted = 0;
+		$this->walk->each(
+			$before,
+			$most,
+			function ( array $names ) use ( &$deleted, $most ): bool {
+				$deleted += $this->swept( $names );
+				return $deleted < $most;
+			}
+		);
+		return $deleted;
+	}
+
+	/**
+	 * Delete those of a list of files that have no record. How many were deleted.
+	 *
+	 * @param list<string> $names The files' names.
+	 */
+	private function swept( array $names ): int {
 		$tokens = array();
 		foreach ( $names as $name ) {
 			// The port lists graphics' files alone; a name that is none is never deleted here.

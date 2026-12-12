@@ -165,7 +165,7 @@ final class ReviewWords {
 			ReviewRefusal::NotApproved => __( 'Approve the graphic before its print file is made.', 'creative-skateboard-builder' ),
 			ReviewRefusal::NoReason    => __( 'Choose a reason to refuse the graphic.', 'creative-skateboard-builder' ),
 			ReviewRefusal::NotRefunded => __( 'WooCommerce couldn\'t refund the deck, so the graphic is still waiting. Check the order\'s notes, then try again.', 'creative-skateboard-builder' ),
-			ReviewRefusal::Busy        => __( 'This graphic is being refused in another window. Reload the order in a moment to see how it went.', 'creative-skateboard-builder' ),
+			ReviewRefusal::Busy        => __( 'This graphic is being approved or refused in another window. Reload the order in a moment to see how it went.', 'creative-skateboard-builder' ),
 			ReviewRefusal::Ended       => __( 'This order is cancelled, failed or refunded, so its graphic isn\'t printed.', 'creative-skateboard-builder' ),
 		};
 	}

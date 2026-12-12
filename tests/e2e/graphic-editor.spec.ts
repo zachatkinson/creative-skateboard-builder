@@ -639,9 +639,20 @@ test.describe( 'the graphic editor', () => {
 		await expect(
 			page.locator( '.cbuild-graphic .cbuild-graphic__deck' )
 		).toBeVisible();
-		await expect(
-			page.locator( '.cbuild-graphic .cbuild-graphic__art' )
-		).toHaveAttribute( 'style', /rotate: ?90deg/ );
+		const art = page.locator( '.cbuild-graphic .cbuild-graphic__art' );
+		await expect( art ).toHaveAttribute( 'style', /rotate: ?90deg/ );
+		// The release audit's SEC-10 (D-2876): the image's address carries the nonce for reading this graphic, never
+		// the REST nonce, and the image loads for the shopper through their cookie.
+		const src = await art.getAttribute( 'src' );
+		expect( src ).toMatch( /[?&]nonce=[0-9a-f]{10}(&|$)/ );
+		expect( src ).not.toContain( '_wpnonce' );
+		await expect
+			.poll( () =>
+				art.evaluate(
+					( drawn ) => ( drawn as HTMLImageElement ).naturalWidth
+				)
+			)
+			.toBeGreaterThan( 0 );
 	} );
 
 	test( 'says beside the upload whose image may be printed, and that the proof comes at the review', async ( {

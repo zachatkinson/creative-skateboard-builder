@@ -80,7 +80,8 @@
         "cbuild_purge_graphics",
         "cbuild_purge_parts",
         "cbuild_refill_parts",
-        "cbuild_reindex"
+        "cbuild_reindex",
+        "cbuild_requeue_print_files"
     ],
     "upkeep_group": "creative-skateboard-builder-upkeep",
     "queue_group": "creative-skateboard-builder",

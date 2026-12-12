@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\OrderEnd;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -30,11 +31,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 1.10.0
  */
 final class WooGraphicReviews implements GraphicReviews {
-
-	/**
-	 * How long a refusal holds its line at most, in seconds: past it, the request that held it stopped (D-2691).
-	 */
-	private const int HELD = 300;
 
 	/**
 	 * {@inheritDoc}
@@ -151,43 +147,6 @@ final class WooGraphicReviews implements GraphicReviews {
 	/**
 	 * {@inheritDoc}
 	 *
-	 * An option of the line's own, added only where none is (`add_option()` inserts it or fails), so two requests can't
-	 * both hold it; one older than `HELD` seconds was left by a request that stopped (D-2691).
-	 *
-	 * @since 1.10.0
-	 *
-	 * @param int $order The order's ID.
-	 * @param int $item  The line's ID.
-	 * @param int $now   Now, as a Unix time on the Clock.
-	 */
-	public function lock( int $order, int $item, int $now ): bool {
-		$key = self::held( $order, $item );
-		if ( add_option( $key, $now, '', false ) ) {
-			return true;
-		}
-		$since = get_option( $key );
-		if ( is_numeric( $since ) && $now - (int) $since < self::HELD ) {
-			return false;
-		}
-		// Taken over only from the value read, so of two requests that find it stale one takes it.
-		return update_option( $key, $now, false ) && Cast::int( get_option( $key ) ) === $now;
-	}
-
-	/**
-	 * {@inheritDoc}
-	 *
-	 * @since 1.10.0
-	 *
-	 * @param int $order The order's ID.
-	 * @param int $item  The line's ID.
-	 */
-	public function unlock( int $order, int $item ): void {
-		delete_option( self::held( $order, $item ) );
-	}
-
-	/**
-	 * {@inheritDoc}
-	 *
 	 * @since 1.10.0
 	 *
 	 * @param int $order The order's ID.
@@ -206,17 +165,7 @@ final class WooGraphicReviews implements GraphicReviews {
 	 */
 	public function ended( int $order ): bool {
 		$found = wc_get_order( $order );
-		return $found instanceof WC_Order && $found->has_status( array( 'cancelled', 'failed', 'refunded' ) );
-	}
-
-	/**
-	 * The option that holds a line for a refusal.
-	 *
-	 * @param int $order The order's ID.
-	 * @param int $item  The line's ID.
-	 */
-	private static function held( int $order, int $item ): string {
-		return 'cbuild_refusing_' . $order . '_' . $item;
+		return $found instanceof WC_Order && $found->has_status( OrderEnd::STATUSES );
 	}
 
 	/**

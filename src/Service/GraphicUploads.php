@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\EditorRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicFile;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicHeader;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicsFreed;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
@@ -29,6 +30,7 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicImages;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
 use CreativeBranding\SkateboardBuilder\Port\GraphicNotKept;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOwners;
+use CreativeBranding\SkateboardBuilder\Port\GraphicsCarted;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
@@ -48,7 +50,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   no cookie, which a session can't count, is held all the same (D-2220).
  * - **Held to the limits before it is decoded:** its size, the type its content is and the pixels its header claims.
  * - **Room for it:** a shopper (an account, or a visitor's session) past the shop's count replaces their oldest
- *   graphic no order holds, once the new one is kept; where an order holds each, the upload is refused.
+ *   graphic no order holds, once the new one is kept; where an order holds each, the upload is refused. From 1.10.0
+ *   a build they saved and a line of their cart hold one as an order does (D-2745, D-2833).
  * - **Room on the site:** where the site keeps as many graphics no order holds as the shop allows, one that replaces
  *   none is refused, so the uploads folder can't fill the disk (D-2220).
  * - **Room on the disk:** where the disk would keep less free space than the shop's margin after the most a graphic may
@@ -78,6 +81,14 @@ final class GraphicUploads {
 	 * @var SavedBuildStore|null
 	 */
 	private ?SavedBuildStore $saved = null;
+
+	/**
+	 * The shopper's cart, whose lines' graphics an upload never replaces; null in a copy built as 1.9.0 built it
+	 * (D-2833).
+	 *
+	 * @var GraphicsCarted|null
+	 */
+	private ?GraphicsCarted $carted = null;
 
 	/**
 	 * Constructor.
@@ -127,6 +138,21 @@ final class GraphicUploads {
 	}
 
 	/**
+	 * A copy that never replaces a graphic a line of the shopper's cart carries, which would stop that line at checkout
+	 * (1.10.0, the release audit's P-1, D-2833). Called only from the container's additions (D-208); one built as 1.9.0
+	 * built it reads no cart.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param GraphicsCarted $carted Whether the cart holds a graphic.
+	 */
+	public function withCarted( GraphicsCarted $carted ): self {
+		$copy         = clone $this;
+		$copy->carted = $carted;
+		return $copy;
+	}
+
+	/**
 	 * Take an uploaded file.
 	 *
 	 * @since 1.9.0
@@ -157,8 +183,10 @@ final class GraphicUploads {
 		}
 		// No header to read where no file came, empty or refused by PHP for its size (D-2222).
 		$type = $limits->accepted( $bytes, '' !== $path && $bytes > 0 ? $this->images->header( $path ) : GraphicHeader::none() );
-		// The oldest that neither an order nor a build the shopper saved holds, as many as leave room (D-2745).
-		$freed = GraphicsFreed::of( $this->store->ofOwner( $owner->key ), $limits->count, null === $this->saved ? array() : SavedArtTokens::of( $this->saved, $owner ) );
+		// The oldest that no order, build the shopper saved or line of their cart holds, as many as leave room (D-2745,
+		// D-2833).
+		$own   = $this->store->ofOwner( $owner->key );
+		$freed = GraphicsFreed::of( $own, $limits->count, $this->held( $own, $owner ) );
 		if ( array() === $freed ) {
 			$this->roomOnSite( $limits );
 		}
@@ -175,6 +203,24 @@ final class GraphicUploads {
 		}
 		$this->purgeQueued();
 		return $graphic;
+	}
+
+	/**
+	 * The tokens an upload never replaces though no order holds them: those the builds the shopper saved hold (D-2745)
+	 * and, of their own graphics, those a line of their cart carries (the release audit's P-1, D-2833).
+	 *
+	 * @param list<Graphic> $own   The shopper's graphics.
+	 * @param GraphicOwner  $owner Who is asking.
+	 * @return list<string>
+	 */
+	private function held( array $own, GraphicOwner $owner ): array {
+		$held = null === $this->saved ? array() : SavedArtTokens::of( $this->saved, $owner );
+		foreach ( $own as $graphic ) {
+			if ( true === $this->carted?->carts( $graphic->token ) ) {
+				$held[] = $graphic->token;
+			}
+		}
+		return $held;
 	}
 
 	/**

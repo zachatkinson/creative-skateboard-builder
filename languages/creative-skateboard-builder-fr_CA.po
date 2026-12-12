@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-12T07:55:15+00:00\n"
+"PO-Revision-Date: 2026-12-10T05:06:58+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.10.0\n"
@@ -1150,10 +1150,6 @@ msgstr "Une fiche dont la pièce sert à un montage suggéré l’indique, par e
 msgid "A card whose part has reviews shows its star and score. Off, no card shows them. They are never shown while WooCommerce's star ratings are off."
 msgstr "Une fiche dont la pièce a des avis affiche son étoile et sa note. Désactivé, aucune fiche ne les affiche. Elles ne sont jamais affichées tant que les évaluations par étoiles de WooCommerce sont désactivées."
 
-#: src/Admin/BuildTab/Switches.php:212
-msgid "A deck whose Part specs take your own graphic lets the shopper upload a JPEG or PNG of their own and order it printed on that deck, once they confirm its proof."
-msgstr "Une planche dont les caractéristiques acceptent votre propre image permet au client de téléverser son propre JPEG ou PNG et de le commander imprimé sur cette planche, une fois son épreuve confirmée."
-
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/BuildTab/Switches.php:224
 msgid "A few optional questions at the builder's start that lead to suggested builds."
@@ -1168,11 +1164,6 @@ msgstr "Une carte dont un montage suggéré utilise la pièce le dit, par exempl
 #: src/Admin/BuildTab/Switches.php:226
 msgid "A card whose part has reviews shows its star and score, while WooCommerce's star ratings are on."
 msgstr "Une carte dont la pièce a des avis montre son étoile et sa note, tant que les notes par étoiles de WooCommerce sont activées."
-
-#. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Switches.php:227
-msgid "A deck that takes one lets the shopper upload a JPEG or PNG of their own, printed on the deck once they confirm its proof."
-msgstr "Le client peut téléverser son propre JPEG ou PNG sur une planche qui l’accepte, imprimé une fois son épreuve confirmée."
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/BuildTab/Switches.php:228
@@ -2598,10 +2589,6 @@ msgstr "Ce que montre chaque ensemble là où son onglet Montage indique Valeur 
 #: src/Admin/Settings/Cards.php:87
 msgid "Shoppers' own graphics"
 msgstr "Images des clients"
-
-#: src/Admin/Settings/Cards.php:88
-msgid "How big a graphic a shopper may upload, how many one shopper keeps, and how long each is kept. Only a kit whose Your own graphic switch is on offers an upload, on a deck that takes one. A build that holds a shopper's graphic goes to the cart once the shopper confirms its proof, and is printed once staff approve it."
-msgstr "La taille d’une image qu’un client peut téléverser, combien un client en conserve, et combien de temps chacune est conservée. Seul un ensemble dont l’option Votre propre image est activée propose un téléversement, sur une planche qui l’accepte. Un montage qui porte l’image d’un client va au panier une fois que le client en confirme l’épreuve, et il est imprimé une fois que l’équipe l’approuve."
 
 #: src/Admin/Settings/Cards.php:92
 msgid "Proofs, approval and printing"
@@ -4236,10 +4223,6 @@ msgstr "Taille pour %s"
 msgid "Your board"
 msgstr "Votre planche"
 
-#: src/Front/BuilderView/PictureView.php:47
-msgid "Your deck"
-msgstr "Votre planche"
-
 #: src/Front/BuilderView/PictureView.php:51
 msgid "Pick a deck to start"
 msgstr "Choisissez une planche pour commencer"
@@ -5367,10 +5350,6 @@ msgstr "Refusée. La planche est remboursée, et le client reçoit un courriel q
 msgid "Refused. The deck is refunded."
 msgstr "Refusée. La planche est remboursée."
 
-#: src/Order/GraphicReviewBox.php:159
-msgid "Refused. Nothing was paid back, as the payment method can't send refunds. Pay the shopper back yourself. The shopper is emailed why."
-msgstr "Refusée. Rien n’a été remboursé, car le mode de paiement ne peut pas envoyer de remboursement. Remboursez le client vous-même. Le client reçoit un courriel qui dit pourquoi."
-
 #: src/Order/GraphicReviewBox.php:160
 msgid "Refused. Nothing was refunded, as the order isn't paid, and the shopper is emailed why."
 msgstr "Refusée. Rien n’a été remboursé, car la commande n’est pas payée, et le client reçoit un courriel qui dit pourquoi."
@@ -6332,10 +6311,6 @@ msgstr "Image en attente d’approbation"
 msgid "Sent to the shopper when staff approve their own graphic for print, with the days printing adds."
 msgstr "Envoyé au client quand l’équipe approuve son image pour l’impression, avec les jours que l’impression ajoute."
 
-#: src/Words/GraphicEmailWords.php:49
-msgid "Sent to the shopper when staff refuse their own graphic, with the reason and whether the deck is refunded."
-msgstr "Envoyé au client quand l’équipe refuse son image, avec la raison, et indique si la planche est remboursée."
-
 #: src/Words/GraphicEmailWords.php:50
 msgid "Sent to the shop once, when an order with a shopper's own graphic is placed, so staff approve or refuse it."
 msgstr "Envoyé une fois à la boutique, quand une commande avec l’image d’un client est passée, pour que l’équipe l’approuve ou la refuse."
@@ -6795,20 +6770,6 @@ msgstr "Une planche unique ne peut pas être retournée, sauf si elle arrive dé
 msgid "Printed once the shop approves it. %s"
 msgstr "Imprimée une fois approuvée par la boutique. %s"
 
-#: src/Words/ProofWords.php:73
-msgid "The shop can't print it, and has refunded the deck."
-msgstr "La boutique ne peut pas l’imprimer, et a remboursé la planche."
-
-#: src/Words/ProofWords.php:74
-msgid "The shop can't print it. Nothing was taken for the deck, so there is nothing to refund."
-msgstr "La boutique ne peut pas l’imprimer. Rien n’a été prélevé pour la planche, il n’y a donc rien à rembourser."
-
-#. translators: %s: the returns notice, "A one-off deck can't be returned unless it arrives faulty."
-#: src/Words/ProofWords.php:78
-#, php-format
-msgid "The shop approved it, and it goes to print. %s"
-msgstr "La boutique l’a approuvée, et elle part à l’impression. %s"
-
 #. translators: %s: the days a deck with the shopper's own graphic adds, such as 21.
 #: src/Words/ProofWords.php:99
 #, php-format
@@ -6955,18 +6916,6 @@ msgstr "Approuvée pour l’impression."
 msgid "Refused, and the deck refunded."
 msgstr "Refusée, et la planche remboursée."
 
-#: src/Words/ReviewWords.php:145
-msgid "The deck is custom printed with the shopper's own graphic."
-msgstr "La planche est imprimée sur mesure avec la propre image du client."
-
-#: src/Words/ReviewWords.php:148
-msgid "Its print file is made."
-msgstr "Son fichier d’impression est prêt."
-
-#: src/Words/ReviewWords.php:149
-msgid "Its print file isn't made yet."
-msgstr "Son fichier d’impression n’est pas encore prêt."
-
 #: src/Words/ReviewWords.php:163
 msgid "This order has no such deck with a graphic. Reload the order and try again."
 msgstr "Cette commande n’a pas cette planche avec une image. Rechargez la commande et réessayez."
@@ -7008,12 +6957,6 @@ msgid "The shop can't print your own graphic on %1$s. Nothing was taken for the 
 msgstr "La boutique ne peut pas imprimer votre propre image sur %1$s. Rien n’a été prélevé pour la planche, il n’y a donc rien à rembourser. %2$s"
 
 #. translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence.
-#: src/Words/ReviewWords.php:202
-#, php-format
-msgid "The shop can't print your own graphic on %1$s, and will pay you back for the deck. %2$s"
-msgstr "La boutique ne peut pas imprimer votre propre image sur %1$s, et vous remboursera la planche. %2$s"
-
-#. translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence.
 #: src/Words/ReviewWords.php:205
 #, php-format
 msgid "The shop can't print your own graphic on %1$s, and has refunded the deck. %2$s"
@@ -7028,10 +6971,6 @@ msgstr "Rien n’a été remboursé, car la commande n’est pas payée. Retirez
 #, php-format
 msgid "WooCommerce couldn't refund the deck, so the graphic is still waiting. It said: %s"
 msgstr "WooCommerce n’a pas pu rembourser la planche, l’image attend donc toujours. Son message : %s"
-
-#: src/Words/ReviewWords.php:234
-msgid "Refused. Nothing was paid back, as the payment method can't send refunds. Pay the shopper back yourself."
-msgstr "Refusée. Rien n’a été remboursé, car le mode de paiement ne peut pas envoyer de remboursement. Remboursez le client vous-même."
 
 #: src/Words/ReviewWords.php:243
 msgid "The deck's refund is recorded, but the payment method can't send it. Pay it back to the shopper yourself."
@@ -7674,10 +7613,6 @@ msgstr "Imprimer la fiche d’assemblage"
 msgid "(opens in a new tab)"
 msgstr "(s’ouvre dans un nouvel onglet)"
 
-#: templates/admin/order-graphic.php:42
-msgid "Proof: the shopper's graphic as it prints on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes"
-msgstr "Épreuve : l’image du client telle qu’elle s’imprime sur la planche, nez vers le haut, avec la ligne de coupe, le fond perdu, la zone sûre et les trous des trucks"
-
 #: templates/admin/order-graphic.php:54
 msgid "The shopper's graphic is gone from the server."
 msgstr "L’image du client n’est plus sur le serveur."
@@ -7893,10 +7828,6 @@ msgstr "Aller à l’étape"
 #: templates/builder/builder.php:42
 msgid "Back to the shop"
 msgstr "Retour à la boutique"
-
-#: templates/builder/graphic.php:29
-msgid "This shop can't take your own graphic right now. This deck is a blank, so it comes with no graphic."
-msgstr "Cette boutique ne peut pas accepter votre propre image pour le moment. Cette planche est vierge, alors elle arrive sans image."
 
 #: templates/builder/graphic.php:44
 msgid "Your image"
@@ -8267,3 +8198,112 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+msgid "This graphic is being approved or refused in another window. Reload the order in a moment to see how it went."
+msgstr "Cette image est en train d’être approuvée ou refusée dans une autre fenêtre. Rechargez la commande dans un instant pour voir le résultat."
+
+msgid "Order"
+msgstr "Commande"
+
+msgid "Where the shop lets you put a graphic of your own on a deck, we keep each image you upload, saved again without its metadata, with the time you uploaded it and its size. It is not in the site's Media Library, and the shop shows it only to you and its staff. Its file is named by a long random code that is never published. If you are not signed in, it is kept with your visit to the shop, through the shop's cart cookie, and it becomes your account's if you sign in during that visit."
+msgstr "Lorsque la boutique vous permet de mettre votre propre image sur une planche, nous conservons chaque image que vous téléversez, enregistrée de nouveau sans ses métadonnées, avec le moment du téléversement et sa taille. Elle n’est pas dans la Médiathèque du site, et la boutique ne la montre qu’à vous et à son personnel. Son fichier porte un long code aléatoire qui n’est jamais publié. Si vous n’êtes pas connecté, elle est conservée avec votre visite de la boutique, au moyen du témoin du panier, et elle devient celle de votre compte si vous vous connectez pendant cette visite."
+
+msgid "Remove graphic, or another image put in its place, deletes it at once, unless a build you saved, your cart or an order holds it."
+msgstr "Retirer l’image, ou mettre une autre image à sa place, la supprime tout de suite, sauf si un montage que vous avez enregistré, votre panier ou une commande la retient."
+
+#. translators: %s: how many days an image is kept after its order ended or the shop refused it, such as 7.
+#, php-format
+msgid "Where the order is cancelled, fails or is refunded, or the shop refuses the image, it is deleted %s day after that."
+msgid_plural "Where the order is cancelled, fails or is refunded, or the shop refuses the image, it is deleted %s days after that."
+msgstr[0] "Si la commande est annulée, échoue ou est remboursée, ou si la boutique refuse l’image, celle-ci est supprimée %s jour plus tard."
+msgstr[1] "Si la commande est annulée, échoue ou est remboursée, ou si la boutique refuse l’image, celle-ci est supprimée %s jours plus tard."
+
+msgid "The shop's staff look at each image on an order before it is printed, and approve or refuse it. The shop can email you its decision. A refused deck is refunded where the order was paid. For an approved image we make a copy at print size, kept and deleted with the image."
+msgstr "Le personnel de la boutique regarde chaque image d’une commande avant son impression, et l’approuve ou la refuse. La boutique peut vous envoyer sa décision par courriel. Une planche refusée est remboursée si la commande a été payée. Pour une image approuvée, nous faisons une copie au format d’impression, conservée et supprimée avec l’image."
+
+msgid "When you ask us for a copy of your personal data, it holds the images kept with your account and those on orders placed with your email address. The smaller copy the builder shows and the copy made for print are left out, as both are made from those images. An image uploaded without an account that is on no order cannot be found by an email address, and is deleted as said above."
+msgstr "Lorsque vous nous demandez une copie de vos données personnelles, elle contient les images conservées avec votre compte et celles des commandes passées avec votre adresse courriel. La copie réduite que montre le configurateur et la copie faite pour l’impression n’y sont pas, car toutes deux sont tirées de ces images. Une image téléversée sans compte qui ne fait partie d’aucune commande ne peut pas être retrouvée par une adresse courriel, et elle est supprimée comme indiqué plus haut."
+
+msgid "When you ask us to erase your personal data, or your account is deleted, your account's images that no order holds are deleted. An image that is part of an order stays with the order until it is deleted as said above."
+msgstr "Lorsque vous nous demandez d’effacer vos données personnelles, ou lorsque votre compte est supprimé, les images de votre compte qui ne font partie d’aucune commande sont supprimées. Une image qui fait partie d’une commande reste avec la commande jusqu’à sa suppression, comme indiqué plus haut."
+
+msgid "The print file was not made. The order's notes say why where the server could say. Make it again below."
+msgstr "Le fichier d’impression n’a pas été préparé. Les notes de la commande disent pourquoi lorsque le serveur a pu le dire. Préparez-le de nouveau ci-dessous."
+
+msgid "The builder indexes parts, writes imports, deletes shoppers' graphics that are due and makes print files in the background. A job that fails shows here."
+msgstr "Le configurateur indexe les pièces, écrit les importations, supprime les images des clients arrivées à échéance et prépare les fichiers d’impression en arrière-plan. Une tâche qui échoue apparaît ici."
+
+msgid "What a failed job was doing is not done: a part may be indexed with what it held before, a shopper's graphic kept past its time, or an approved graphic left without its print file. The Catalogue check lists the parts that need fixing, an order's notes say how its print file went, and WooCommerce > Status > Logs has each failure's reason, under creative-skateboard-builder."
+msgstr "Ce que faisait une tâche qui a échoué n’est pas fait : une pièce peut être indexée avec ce qu’elle contenait avant, l’image d’un client conservée au-delà de son délai, ou une image approuvée laissée sans son fichier d’impression. La vérification du catalogue liste les pièces à corriger, les notes d’une commande disent ce qu’il est advenu de son fichier d’impression, et WooCommerce > État > Journaux donne la raison de chaque échec, sous creative-skateboard-builder."
+
+msgid "The key could not be used: the server could not make it, or could not write to the folder shoppers' graphics are kept in. Check that the uploads folder can be written to, then go back to Site Health and try again."
+msgstr "La clé n’a pas pu être utilisée : le serveur n’a pas pu la créer, ou n’a pas pu écrire dans le dossier où sont conservées les images des clients. Vérifiez que le dossier des téléversements est accessible en écriture, puis retournez à Santé du site et réessayez."
+
+#. translators: %s: the returns notice, "A one-off deck can't be returned unless it arrives faulty."
+#: src/Words/ProofWords.php:78
+#, php-format
+msgid "The shop approved it, and it goes to print. %s"
+msgstr "La boutique l’a approuvée, et elle part à l’impression. %s"
+
+#: src/Words/ProofWords.php:73
+msgid "The shop can't print it, and has refunded the deck."
+msgstr "La boutique ne peut pas l’imprimer, et a remboursé la planche."
+
+#: src/Words/ProofWords.php:74
+msgid "The shop can't print it. Nothing was taken for the deck, so there is nothing to refund."
+msgstr "La boutique ne peut pas l’imprimer. Rien n’a été prélevé pour la planche, il n’y a donc rien à rembourser."
+
+#: src/Words/ReviewWords.php:145
+msgid "The deck is custom printed with the shopper's own graphic."
+msgstr "La planche est imprimée sur mesure avec la propre image du client."
+
+#: src/Words/ReviewWords.php:148
+msgid "Its print file is made."
+msgstr "Son fichier d’impression est prêt."
+
+#: src/Words/ReviewWords.php:149
+msgid "Its print file isn't made yet."
+msgstr "Son fichier d’impression n’est pas encore prêt."
+
+#: src/Front/BuilderView/PictureView.php:47
+msgid "Your deck"
+msgstr "Votre planche"
+
+#: src/Order/GraphicReviewBox.php:159
+msgid "Refused. Nothing was paid back, as the payment method can't send refunds. Pay the shopper back yourself. The shopper is emailed why."
+msgstr "Refusée. Rien n’a été remboursé, car le mode de paiement ne peut pas envoyer de remboursement. Remboursez le client vous-même. Le client reçoit un courriel qui dit pourquoi."
+
+#. translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence.
+#: src/Words/ReviewWords.php:202
+#, php-format
+msgid "The shop can't print your own graphic on %1$s, and will pay you back for the deck. %2$s"
+msgstr "La boutique ne peut pas imprimer votre propre image sur %1$s, et vous remboursera la planche. %2$s"
+
+#: src/Words/ReviewWords.php:234
+msgid "Refused. Nothing was paid back, as the payment method can't send refunds. Pay the shopper back yourself."
+msgstr "Refusée. Rien n’a été remboursé, car le mode de paiement ne peut pas envoyer de remboursement. Remboursez le client vous-même."
+
+#: templates/admin/order-graphic.php:42
+msgid "Proof: the shopper's graphic as it prints on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes"
+msgstr "Épreuve : l’image du client telle qu’elle s’imprime sur la planche, nez vers le haut, avec la ligne de coupe, le fond perdu, la zone sûre et les trous des trucks"
+
+#: src/Admin/BuildTab/Switches.php:212
+msgid "A deck whose Part specs take your own graphic lets the shopper upload a JPEG or PNG of their own and order it printed on that deck, once they confirm its proof."
+msgstr "Une planche dont les caractéristiques acceptent votre propre image permet au client de téléverser son propre JPEG ou PNG et de le commander imprimé sur cette planche, une fois son épreuve confirmée."
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/BuildTab/Switches.php:227
+msgid "A deck that takes one lets the shopper upload a JPEG or PNG of their own, printed on the deck once they confirm its proof."
+msgstr "Le client peut téléverser son propre JPEG ou PNG sur une planche qui l’accepte, imprimé une fois son épreuve confirmée."
+
+#: src/Admin/Settings/Cards.php:88
+msgid "How big a graphic a shopper may upload, how many one shopper keeps, and how long each is kept. Only a kit whose Your own graphic switch is on offers an upload, on a deck that takes one. A build that holds a shopper's graphic goes to the cart once the shopper confirms its proof, and is printed once staff approve it."
+msgstr "La taille d’une image qu’un client peut téléverser, combien un client en conserve, et combien de temps chacune est conservée. Seul un ensemble dont l’option Votre propre image est activée propose un téléversement, sur une planche qui l’accepte. Un montage qui porte l’image d’un client va au panier une fois que le client en confirme l’épreuve, et il est imprimé une fois que l’équipe l’approuve."
+
+#: templates/builder/graphic.php:29
+msgid "This shop can't take your own graphic right now. This deck is a blank, so it comes with no graphic."
+msgstr "Cette boutique ne peut pas accepter votre propre image pour le moment. Cette planche est vierge, alors elle arrive sans image."
+
+#: src/Words/GraphicEmailWords.php:49
+msgid "Sent to the shopper when staff refuse their own graphic, with the reason and whether the deck is refunded."
+msgstr "Envoyé au client quand l’équipe refuse son image, avec la raison, et indique si la planche est remboursée."

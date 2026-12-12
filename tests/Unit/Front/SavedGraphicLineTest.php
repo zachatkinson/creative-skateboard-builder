@@ -81,6 +81,16 @@ final class SavedGraphicLineTest extends TestCase {
 		self::assertSame( array( array( 7 ), array( 7 ), array( 7 ) ), $this->graphics->orderReads );
 	}
 
+	// The release audit's P-2 (D-2837): an order that ended with the plugin not hearing it lets its graphic go from its
+	// last change in the purge's reading, and the saved build said no day at all, as if the order still held it.
+	public function test_an_order_that_ended_unseen_gives_the_day_the_purge_deletes_it_on(): void {
+		$this->kept( array( 7 ) );
+		$art                      = new SavedArt( self::TOKEN, '0,0,150000,0' );
+		$this->graphics->orders   = array( 7 => null );
+		$this->graphics->ended[7] = new DateTimeImmutable( '2026-12-08 12:00:00', new DateTimeZone( 'UTC' ) );
+		self::assertSame( 'Your graphic is kept until 15 December 2026 unless you order this build.', $this->line->row( $art ), 'the unordered days from the order\'s last change' );
+	}
+
 	public function test_a_graphic_gone_or_another_shoppers_is_said_gone_and_saving_without_one_says_nothing(): void {
 		$art = new SavedArt( self::TOKEN, '0,0,150000,0' );
 		self::assertSame( 'The shop no longer keeps this build\'s graphic. Open the build to upload it again.', $this->line->row( $art ) );

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Install;
 
 use CreativeBranding\SkateboardBuilder\Port\Upkeep;
+use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -32,7 +33,8 @@ final class QueueGroups {
 	 * @return list<string>
 	 */
 	public static function all(): array {
-		return array( Options::QUEUE_GROUP, Upkeep::GROUP );
+		// From 1.10.0 the print file's too (UPD-6, D-2835).
+		return array( Options::QUEUE_GROUP, Upkeep::GROUP, GraphicLineKeys::PRINT_GROUP );
 	}
 
 	/**

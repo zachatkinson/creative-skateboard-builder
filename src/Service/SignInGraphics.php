@@ -37,6 +37,22 @@ final class SignInGraphics {
 	public function __construct( private GraphicSessions $sessions, private GraphicHandover $handover ) {}
 
 	/**
+	 * A sign-in was taken. One the shop's own pages didn't send lets go of the session's token before WooCommerce
+	 * moves the session, so the graphics stay with the token, for the retention, and none follows the browser into an
+	 * account another site's form chose: wp-login.php takes a sign-in with no nonce (the release audit's SEC-2,
+	 * D-2831).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param bool $fromShop Whether the shop's own pages sent it.
+	 */
+	public function signedIn( bool $fromShop ): void {
+		if ( ! $fromShop ) {
+			$this->sessions->forget();
+		}
+	}
+
+	/**
 	 * Carry the session's graphics into the account. How many came.
 	 *
 	 * @since 1.10.0

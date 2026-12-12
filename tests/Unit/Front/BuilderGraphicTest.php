@@ -245,7 +245,7 @@ final class BuilderGraphicTest extends TestCase {
 		self::assertTrue( $art['shown'] );
 		self::assertSame( '1000,-2000,203200,90', $art['at'] );
 		// PERF-3 (D-2297): the builder shows the display copy, the layer, the 3D underside and the editor alike.
-		self::assertSame( 'https://shop.test/wp-json/cbuild/v1/graphics/' . self::TOKEN . '?size=view&_wpnonce=nonce-wp_rest', $art['src'] );
+		self::assertSame( 'https://shop.test/wp-json/cbuild/v1/graphics/' . self::TOKEN . '?size=view&nonce=nonce-cbuild_graphic_read_' . self::TOKEN, $art['src'] );
 		$cut    = $art['guides']['cut'];
 		$height = $art['place']['height'];
 		self::assertSame( 812800, $height, 'a 1 by 4 image at 8 in' );
@@ -286,7 +286,7 @@ final class BuilderGraphicTest extends TestCase {
 		$view = $this->view( BuildLink::REVIEW );
 		$deck = self::row( $view, SlotKey::DECK );
 		self::assertSame(
-			array( true, 'https://shop.test/wp-json/cbuild/v1/graphics/' . self::TOKEN . '?size=view&_wpnonce=nonce-wp_rest', '', '', 2400, 9600 ),
+			array( true, 'https://shop.test/wp-json/cbuild/v1/graphics/' . self::TOKEN . '?size=view&nonce=nonce-cbuild_graphic_read_' . self::TOKEN, '', '', 2400, 9600 ),
 			array( $deck['hasImage'], $deck['src'], $deck['srcset'], $deck['sizes'], $deck['width'], $deck['height'] )
 		);
 		self::assertStringContainsString( ThemeClasses::CLASS_REVIEW_PHOTO, $deck['photoClasses'] );

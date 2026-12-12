@@ -228,7 +228,8 @@ final class GraphicEditorTest extends CartTestCase {
 		self::assertTrue( $art['shown'] );
 		self::assertSame( '1000,-2000,215900,0', $art['at'] );
 		self::assertSame( 300, $art['dpi'] );
-		self::assertStringContainsString( '_wpnonce=', $art['src'], 'a signed-in shopper\'s image is read with the REST nonce' );
+		self::assertStringNotContainsString( '_wpnonce=', $art['src'], 'no REST nonce in an address (SEC-10, D-2876)' );
+		self::assertStringContainsString( 'nonce=' . \CreativeBranding\SkateboardBuilder\Rest\GraphicReadNonce::of( self::TOKEN ), $art['src'], 'a signed-in shopper\'s image is read with its own nonce' );
 		$narrow = $this->deck( '7.7500' );
 		$this->takes( $narrow );
 		$moved = $this->editor( $narrow )['art'];

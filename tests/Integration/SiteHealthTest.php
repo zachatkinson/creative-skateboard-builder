@@ -220,6 +220,18 @@ final class SiteHealthTest extends IntegrationTestCase {
 	// The 1.9.0 release audit's UPD-2 (D-2276): the graphics' retention is filed in the upkeep group, which Site Health
 	// left out for the import's expiry (D-1767); its failure is personal data kept past its time, so it is counted. The
 	// upkeep group's other jobs still are not.
+	// The release audit's UPD-3 and UPD-6 (D-2835): the print file's jobs have a group of their own, and a failed one
+	// is counted, with words that fit any of the plugin's jobs.
+	public function test_a_failed_print_job_reaches_site_health_in_words_for_any_job(): void {
+		$jobs = $this->tests()['direct']['cbuild_jobs']['test'];
+		self::assertStringContainsString( 'makes print files in the background', $jobs()['description'] );
+		\ActionScheduler::store()->mark_failure( (string) as_enqueue_async_action( \CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys::JOB, array( 'order' => 1, 'item' => 2 ), \CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys::PRINT_GROUP ) );
+		$result = $jobs();
+		self::assertSame( 'recommended', $result['status'] );
+		self::assertSame( '1 background job of the skateboard builder has failed', $result['label'] );
+		self::assertStringContainsString( 'an approved graphic left without its print file', $result['description'] );
+	}
+
 	public function test_a_failed_graphics_retention_reaches_site_health(): void {
 		$jobs = $this->tests()['direct']['cbuild_jobs']['test'];
 		\ActionScheduler::store()->mark_failure( (string) as_enqueue_async_action( ImportExpiry::JOB, array(), Upkeep::GROUP ) );

@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicPrints;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStems;
 use DirectoryIterator;
+use CreativeBranding\SkateboardBuilder\Support\FolderFiles;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicNameKey;
 use CreativeBranding\SkateboardBuilder\Support\LocalDisk;
@@ -271,9 +272,8 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 			return;
 		}
 		$disk = LocalDisk::open();
-		// The token is 32 hexadecimal characters, so the pattern has nothing glob() reads but its own `*`.
-		$found = glob( $folder . '/' . $token . '*' );
-		foreach ( array_map( 'basename', false === $found ? array() : $found ) as $name ) {
+		// Listed and compared as text: the folder's own path may hold what a pattern reads (SEC-11, D-2836).
+		foreach ( array_map( 'basename', FolderFiles::starting( $folder, $token ) ) as $name ) {
 			$to = $stem . substr( $name, strlen( $token ) );
 			if ( GraphicToken::ofFile( $name ) === $token && ! is_file( $folder . '/' . $to ) ) {
 				$disk->move( $folder . '/' . $name, $folder . '/' . $to );
@@ -302,8 +302,8 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 
 	/**
 	 * The print files named by a prefix, the name as stored: from the batch's one listing of the folder where a batch
-	 * runs (D-2729), else looked for by the prefix. The prefix is a token's length in hexadecimal characters, so the
-	 * pattern has nothing glob() reads but its own `*`.
+	 * runs (D-2729), else looked for by the prefix, as text: the folder's own path may hold what a pattern reads
+	 * (SEC-11, D-2836).
 	 *
 	 * @param string $folder The folder.
 	 * @param string $prefix A stem or a token.
@@ -311,8 +311,7 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 	 */
 	private static function printed( string $folder, string $prefix ): array {
 		if ( null === self::$listing ) {
-			$found = glob( $folder . '/' . $prefix . '.print.*' );
-			return array_map( 'basename', false === $found ? array() : $found );
+			return array_map( 'basename', FolderFiles::starting( $folder, $prefix . '.print.' ) );
 		}
 		if ( array() === self::$listing ) {
 			self::$listing = self::listed( $folder );
@@ -356,7 +355,9 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 	 */
 	public function adopt(): bool {
 		$mark = $this->path( GraphicNameKey::MARK );
-		$key  = GraphicNameKey::current();
+		// The key is made where the site has none, the case Site Health offers this for: with `current()` a lost key
+		// left "Use this site's key" doing nothing (the release audit's UPD-4, D-2838).
+		$key = GraphicNameKey::made();
 		return null !== $mark && null !== $key && LocalDisk::open()->put_contents( $mark, GraphicStem::mark( $key ), 0644 );
 	}
 

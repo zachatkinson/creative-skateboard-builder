@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Service;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\HoldingOrders;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicKept;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
@@ -108,6 +107,28 @@ final class GraphicPurge {
 	}
 
 	/**
+	 * Sweep the folder's leftover files. A sweep that throws is said in the log, by its class and code alone, and the
+	 * day's retention goes on: a folder that can't be read no longer keeps the records past their days (the release
+	 * audit's UPD-5, D-2836).
+	 *
+	 * @param int $before The moment files with no record must be older than, as a UTC timestamp.
+	 */
+	private function sweep( int $before ): void {
+		try {
+			$this->leftovers->sweep( $before );
+		} catch ( Throwable $failed ) {
+			$this->logger->log(
+				Logger::ERROR,
+				'The sweep of shoppers\' graphics\' leftover files failed; the retention went on.',
+				array(
+					'class' => $failed::class,
+					'code'  => $failed->getCode(),
+				)
+			);
+		}
+	}
+
+	/**
 	 * Delete the graphics that are due, from where a run stopped. How many were deleted.
 	 *
 	 * @param int $from Where to start.
@@ -117,7 +138,7 @@ final class GraphicPurge {
 		$now       = $this->clock->now();
 		$from      = max( 0, $from );
 		if ( 0 === $from ) {
-			$this->leftovers->sweep( $now->getTimestamp() - $retention->unorderedDays * DAY_IN_SECONDS );
+			$this->sweep( $now->getTimestamp() - $retention->unorderedDays * DAY_IN_SECONDS );
 		}
 		$deleted = 0;
 		$pages   = 0;
@@ -157,7 +178,7 @@ final class GraphicPurge {
 			function () use ( $page, $retention, $ended, $held, $now ): int {
 				$removed = 0;
 				foreach ( $page->graphics as $graphic ) {
-					if ( self::kept( $retention, $graphic, $ended )->due( $held, $now ) && $this->removal->remove( $graphic ) ) {
+					if ( GraphicKept::of( $retention, $graphic, $ended )->due( $held, $now ) && $this->removal->remove( $graphic ) ) {
 						++$removed;
 					}
 				}
@@ -173,27 +194,6 @@ final class GraphicPurge {
 			++$kept;
 		}
 		return array( $deleted, $kept );
-	}
-
-	/**
-	 * When a graphic goes, its orders that ended let go of it from when each was last changed (A4's audit, A-5,
-	 * D-2690).
-	 *
-	 * @param GraphicRetention              $retention The shop's retention.
-	 * @param Graphic                       $graphic   The graphic.
-	 * @param array<int, DateTimeImmutable> $ended     The page's orders that ended, each with when it was last changed.
-	 */
-	private static function kept( GraphicRetention $retention, Graphic $graphic, array $ended ): GraphicKept {
-		$orders   = array();
-		$released = $graphic->released;
-		foreach ( HoldingOrders::of( $graphic ) as $order ) {
-			if ( ! isset( $ended[ $order ] ) ) {
-				$orders[] = $order;
-				continue;
-			}
-			$released = null === $released ? $ended[ $order ] : max( $released, $ended[ $order ] );
-		}
-		return new GraphicKept( $retention, $graphic->uploaded, $released, $orders );
 	}
 
 	/**

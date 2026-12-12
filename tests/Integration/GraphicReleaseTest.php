@@ -125,6 +125,48 @@ final class GraphicReleaseTest extends IntegrationTestCase {
 		self::assertSame( 1, $this->purge( time() + 91 * self::DAY ) );
 	}
 
+	// The whole pass's ALL-E13 (D-2838): a hold read the list of orders, changed it and wrote it with nothing between,
+	// so one that landed from another request between the read and the write was written over, and the graphic went on
+	// the unordered clock while that order held it. The write is held to the meta as read, and tried again.
+	public function test_a_hold_that_lands_between_anothers_read_and_write_is_kept(): void {
+		global $wpdb;
+		$first = $this->ordered();
+		$post  = $this->post();
+		// What this request read, in the cache; then another request's hold, written to the table past it.
+		self::assertSame( array( $first->get_id() ), $this->meta()['orders'] ?? null );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$meta = maybe_unserialize( (string) $wpdb->get_var( $wpdb->prepare( 'SELECT meta_value FROM %i WHERE post_id = %d AND meta_key = %s', $wpdb->postmeta, $post, GraphicKeys::META ) ) );
+		self::assertIsArray( $meta );
+		$meta['orders'][] = 9002;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.SlowDBQuery.slow_db_query_meta_value, WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+		$wpdb->update( $wpdb->postmeta, array( 'meta_value' => maybe_serialize( $meta ) ), array( 'post_id' => $post, 'meta_key' => GraphicKeys::META ) );
+		self::assertSame( array( $first->get_id() ), $this->meta()['orders'] ?? null, 'the cached copy is the one read before' );
+		$this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicHolds::class )->hold( self::TOKEN, 9003 );
+		wp_cache_delete( $post, 'post_meta' );
+		self::assertSame( array( $first->get_id(), 9002, 9003 ), $this->meta()['orders'] ?? null, 'both holds are listed' );
+	}
+
+	public function test_a_hold_that_cannot_be_written_is_logged_and_thrown(): void {
+		global $wpdb;
+		$first  = $this->ordered();
+		$logger = new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger();
+		// The table takes no write of the record.
+		$fails = static fn( string $sql ): string => str_starts_with( $sql, 'UPDATE' ) && str_contains( $sql, $wpdb->postmeta ) && str_contains( $sql, GraphicKeys::META ) ? 'SELECT 1 FROM DUAL WHERE 1 = 0' : $sql;
+		add_filter( 'query', $fails );
+		try {
+			( new \CreativeBranding\SkateboardBuilder\Adapter\PostGraphicHolds( new \CreativeBranding\SkateboardBuilder\Repository\GraphicMetaRepository(), $logger ) )->hold( self::TOKEN, 9003 );
+			self::fail( 'A hold that was not written was passed over in silence.' );
+		} catch ( \CreativeBranding\SkateboardBuilder\Support\PluginException $thrown ) {
+			self::assertSame( 'The orders that hold a graphic could not be written.', $thrown->getMessage() );
+		} finally {
+			remove_filter( 'query', $fails );
+		}
+		wp_cache_delete( $this->post(), 'post_meta' );
+		self::assertSame( array( $first->get_id() ), $this->meta()['orders'] ?? null );
+		self::assertCount( 1, $logger->lines );
+		self::assertSame( 9003, $logger->lines[0]['context']['order'] ?? null );
+	}
+
 	public function test_an_order_let_go_after_another_was_completed_keeps_it_the_unordered_days_from_then(): void {
 		// A4's audit, A-4 (D-2689): the first order was completed 100 days ago; the second fails now. The ordered clock
 		// alone ended ten days ago, so the day's run deleted the graphic the second, paid on a second try, needs.

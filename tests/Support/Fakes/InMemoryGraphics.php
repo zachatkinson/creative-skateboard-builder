@@ -35,6 +35,7 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\GraphicsCarted;
 use CreativeBranding\SkateboardBuilder\Port\GraphicSessions;
 use CreativeBranding\SkateboardBuilder\Port\GraphicHandover;
+use CreativeBranding\SkateboardBuilder\Port\OldGraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\UnreadGraphic;
 use DateTimeImmutable;
 
@@ -42,7 +43,7 @@ use DateTimeImmutable;
  * Every graphic port in one object, so a test reads one state: the records by token, the files by name, the header
  * and the saved size the image editor answers, who is asking, the orders' completion and the settings.
  */
-final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, GraphicFiles, GraphicPrints, GraphicStems, GraphicImages, GraphicOwners, GraphicOrders, GraphicOrderEnds, GraphicTerms, GraphicDecks, GraphicsUsed, GraphicsCarted, GraphicSessions, GraphicHandover {
+final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, GraphicFiles, GraphicPrints, GraphicStems, GraphicImages, GraphicOwners, GraphicOrders, GraphicOrderEnds, GraphicTerms, GraphicDecks, GraphicsUsed, GraphicsCarted, GraphicSessions, GraphicHandover, OldGraphicFiles {
 
 	/**
 	 * Whether a deck takes a graphic or one is stored (D-2770).
@@ -498,6 +499,23 @@ final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, Graphi
 	public function older( int $before, int $most ): array {
 		$names = array_keys( array_filter( $this->files, fn( string $bytes, string $name ): bool => null !== GraphicToken::ofFile( $name ) && ( $this->written[ $name ] ?? 0 ) < $before, ARRAY_FILTER_USE_BOTH ) );
 		return array_slice( $names, 0, $most );
+	}
+
+	/**
+	 * What listing the folder throws, or null.
+	 */
+	public ?\Throwable $folderFails = null;
+
+	public function each( int $before, int $size, \Closure $each ): void {
+		if ( null !== $this->folderFails ) {
+			throw $this->folderFails;
+		}
+		$names = array_keys( array_filter( $this->files, fn( string $bytes, string $name ): bool => null !== GraphicToken::ofFile( $name ) && ( $this->written[ $name ] ?? 0 ) < $before, ARRAY_FILTER_USE_BOTH ) );
+		foreach ( array_chunk( $names, max( 1, $size ) ) as $batch ) {
+			if ( ! $each( $batch ) ) {
+				return;
+			}
+		}
 	}
 
 	public function prints( string $token ): array {

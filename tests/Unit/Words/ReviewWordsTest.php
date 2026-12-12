@@ -81,7 +81,7 @@ final class ReviewWordsTest extends TestCase {
 				'Choose a reason to refuse the graphic.',
 				'Approve the graphic before its print file is made.',
 				'WooCommerce couldn\'t refund the deck, so the graphic is still waiting. Check the order\'s notes, then try again.',
-				'This graphic is being refused in another window. Reload the order in a moment to see how it went.',
+				'This graphic is being approved or refused in another window. Reload the order in a moment to see how it went.',
 				'This order is cancelled, failed or refunded, so its graphic isn\'t printed.',
 			),
 			$said

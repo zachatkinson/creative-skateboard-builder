@@ -469,6 +469,27 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		self::assertSame( 201, $this->upload( $this->copy( 'plain.png' ) )->get_status(), 'another address is counted apart' );
 	}
 
+	// The whole pass's ALL-O-15 (D-2839): docs/ASSURANCE.md says every public route has a rate limit per address, and
+	// the image's read and delete took none: a loop over guessed tokens was an uncounted lookup each time.
+	public function test_reads_past_their_own_count_and_deletes_past_the_builders_are_answered_429(): void {
+		update_option( Options::SETTINGS, array( 'rate_limit' => BuildTerms::RATE_MIN ) );
+		$this->inOneWindow();
+		$guess = str_repeat( 'ab', 16 );
+		for ( $read = 1; $read <= \CreativeBranding\SkateboardBuilder\Service\PlacementRate::LEAST; ++$read ) {
+			self::assertSame( 404, $this->ask( 'GET', $guess )->get_status(), 'read ' . $read );
+		}
+		$refused = $this->ask( 'GET', $guess );
+		self::assertSame( 429, $refused->get_status() );
+		self::assertSame( 'cbuild_rate_limited', $refused->get_data()['code'] ?? null );
+		self::assertGreaterThan( 0, (int) ( $refused->get_headers()['Retry-After'] ?? 0 ) );
+		for ( $delete = 1; $delete <= BuildTerms::RATE_MIN; ++$delete ) {
+			self::assertSame( 404, $this->ask( 'DELETE', $guess )->get_status(), 'delete ' . $delete );
+		}
+		self::assertSame( 429, $this->ask( 'DELETE', $guess )->get_status(), 'the builder\'s own count, apart from the reads\'' );
+		$_SERVER['REMOTE_ADDR'] = '203.0.113.11';
+		self::assertSame( 404, $this->ask( 'GET', $guess )->get_status(), 'another address is counted apart' );
+	}
+
 	public function test_cookieless_uploads_from_one_address_are_refused_past_the_hourly_count(): void {
 		update_option( Options::SETTINGS, array( 'graphic_hourly' => 3 ) );
 		for ( $upload = 1; $upload <= 3; ++$upload ) {

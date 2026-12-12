@@ -20,7 +20,10 @@ use CreativeBranding\SkateboardBuilder\Order\GraphicReviewHooks;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
+use CreativeBranding\SkateboardBuilder\Service\OrderGraphics;
+use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
+use CreativeBranding\SkateboardBuilder\Support\StaffSeesGraphic;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\RefundingGateway;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
@@ -165,7 +168,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertStringEndsWith( '#' . GraphicReviewBox::SAID_ID, $back, 'the notice, which takes focus (F11, D-2695)' );
 		$review = $this->review();
 		self::assertSame( array( 'approved', '', get_current_user_id() ), array( $review['state'], $review['reason'], $review['by'] ) );
-		self::assertTrue( as_has_scheduled_action( GraphicApproval::PRINT_JOB, array( 'order' => $this->order->get_id(), 'item' => $this->item ), 'creative-skateboard-builder' ) );
+		self::assertTrue( as_has_scheduled_action( GraphicApproval::PRINT_JOB, array( 'order' => $this->order->get_id(), 'item' => $this->item ), \CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys::PRINT_GROUP ), 'in the print jobs\' own group (UPD-6, D-2835)' );
 		self::assertContains( 'Your own graphic on Deck to print is approved and goes to print.', $this->notes( false ) );
 		self::assertSame( array(), $this->notes( true ), 'the note is staff\'s: the email tells the shopper (D-2510)' );
 		$mails = $this->mails();
@@ -299,6 +302,42 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertSame( array(), $this->fired );
 	}
 
+	// The release audit's SEC-4 (D-2832): "staff may see this order's graphic" is one rule, the order's own edit
+	// capability. A role that edits orders without managing WooCommerce was shown the box with an image the route
+	// refused; it gets one answer from the image's read, the box, the decisions and the print file's download, and a
+	// plugin that keeps it from this order changes all four.
+	public function test_a_role_that_edits_orders_without_managing_woocommerce_gets_one_answer_everywhere(): void {
+		add_role( 'cbuild_order_clerk', 'Order clerk', array_fill_keys( array( 'read', 'edit_shop_orders', 'edit_others_shop_orders', 'edit_published_shop_orders', 'edit_private_shop_orders', 'read_shop_order', 'read_private_shop_orders' ), true ) );
+		try {
+			$this->as( 'cbuild_order_clerk' );
+			$id  = $this->order->get_id();
+			$own = $this->service( OrderGraphics::class );
+			self::assertFalse( current_user_can( 'manage_woocommerce' ) );
+			self::assertTrue( StaffSeesGraphic::may( $id, $this->order->get_type() ), 'the rule' );
+			self::assertNotNull( $own->find( self::TOKEN, $id ), 'the image, read on the order\'s behalf' );
+			self::assertNull( $this->service( OwnGraphics::class )->find( self::TOKEN ), 'not on no order\'s' );
+			self::assertNull( $own->find( self::TOKEN, $id + 1000 ), 'nor on one that doesn\'t hold it' );
+			self::assertStringContainsString( 'order=' . $id, $this->box(), 'the box asks for its images on the order\'s behalf' );
+			self::assertSame( 404, $this->fetched( wp_create_nonce( GraphicReviewActions::nonce( $id, $this->item ) ) ), 'the download: allowed, and no file made yet' );
+			$this->sent( 'approve' );
+			self::assertSame( 'approved', $this->review()['state'], 'the decision' );
+
+			$deny = static fn( array $caps, string $cap, int $user, array $args ): array => in_array( $cap, array( 'edit_shop_order', 'edit_post' ), true ) && $id === (int) ( $args[0] ?? 0 ) ? array( 'do_not_allow' ) : $caps;
+			add_filter( 'map_meta_cap', $deny, 10, 4 );
+			try {
+				self::assertFalse( StaffSeesGraphic::may( $id, $this->order->get_type() ) );
+				self::assertNull( $own->find( self::TOKEN, $id ) );
+				self::assertFalse( $this->added( $this->order ) );
+				self::assertSame( 403, $this->fetched( wp_create_nonce( GraphicReviewActions::nonce( $id, $this->item ) ) ) );
+				self::assertSame( 403, $this->stopped( 'approve' ) );
+			} finally {
+				remove_filter( 'map_meta_cap', $deny, 10 );
+			}
+		} finally {
+			remove_role( 'cbuild_order_clerk' );
+		}
+	}
+
 	public function test_the_print_file_is_offered_once_made_and_a_missing_one_is_refused(): void {
 		$this->sent( 'approve' );
 		self::assertStringContainsString( 'The print file is being made. Reload the order in a minute.', $this->box() );
@@ -322,6 +361,17 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'Download the print file', $box );
 		self::assertStringContainsString( 'action=' . GraphicReviewActions::FILE, html_entity_decode( $box ) );
 		self::assertStringContainsString( 'value="again"', $box );
+	}
+
+	// The release audit's UPD-3 (D-2835): with no job waiting or running, an approved line with no file says it was not
+	// made, where it said "being made" for good.
+	public function test_an_approved_line_whose_job_is_gone_says_the_file_was_not_made(): void {
+		$this->sent( 'approve' );
+		as_unschedule_all_actions( GraphicApproval::PRINT_JOB );
+		$box = $this->box();
+		self::assertStringNotContainsString( 'The print file is being made.', $box );
+		self::assertStringContainsString( 'The print file was not made.', $box );
+		self::assertStringContainsString( 'value="again"', $box, 'and offers to make it again' );
 	}
 
 	public function test_the_print_file_is_made_again_only_for_an_approved_line(): void {
@@ -356,7 +406,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertFalse( get_option( 'cbuild_refusing_' . $this->order->get_id() . '_' . $this->item ), 'the line let go' );
 		self::assertStringContainsString( GraphicReviewActions::SAID . '=cbuild_graphic_review_decided', $this->sent( 'refuse', 0 ), 'one after the other, decided' );
 		self::assertCount( 1, RefundingGateway::$refunds );
-		self::assertStringContainsString( 'being refused in another window', $this->said( 'cbuild_graphic_review_busy' ) );
+		self::assertStringContainsString( 'being approved or refused in another window', $this->said( 'cbuild_graphic_review_busy' ) );
 	}
 
 	public function test_a_refusal_on_an_order_not_paid_refunds_nothing_and_says_so(): void {
@@ -513,6 +563,12 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'size=view', $img[1] );
 		self::assertSame( 1, preg_match( '/<a href="([^"]+)"[^>]*>Open the original/', $box, $link ) );
 		self::assertStringNotContainsString( 'size=view', $link[1] );
+		// SEC-10 (D-2876): neither address carries a REST nonce; each carries the graphic's read nonce and the order.
+		foreach ( array( $img[1], $link[1] ) as $address ) {
+			self::assertStringNotContainsString( '_wpnonce', $address );
+			self::assertStringContainsString( \CreativeBranding\SkateboardBuilder\Rest\GraphicReadNonce::PARAM . '=' . \CreativeBranding\SkateboardBuilder\Rest\GraphicReadNonce::of( self::TOKEN ), $address );
+			self::assertStringContainsString( 'order=' . $this->order->get_id(), $address );
+		}
 	}
 
 	/**

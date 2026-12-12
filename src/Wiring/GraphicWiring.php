@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Hooks;
 use CreativeBranding\SkateboardBuilder\Order;
 use CreativeBranding\SkateboardBuilder\Port;
 use CreativeBranding\SkateboardBuilder\Privacy;
+use CreativeBranding\SkateboardBuilder\Repository;
 use CreativeBranding\SkateboardBuilder\Rest;
 use CreativeBranding\SkateboardBuilder\Scope;
 
@@ -43,6 +44,8 @@ final class GraphicWiring {
 		return array(
 			Port\GraphicStore::class    => Adapter\PostGraphics::class,
 			Port\GraphicFiles::class    => Adapter\GraphicFolder::class,
+			Port\OldGraphicFiles::class => Adapter\GraphicFolderWalk::class,
+			Port\ReviewTold::class      => Order\ReviewDecisions::class,
 			Port\GraphicImages::class   => Adapter\WpGraphicImages::class,
 			Port\SentFiles::class       => Adapter\PhpSentFiles::class,
 			Port\GraphicOwners::class   => Adapter\WooGraphicOwners::class,
@@ -52,12 +55,17 @@ final class GraphicWiring {
 			Port\PlacedArts::class      => Adapter\WooPlacedArts::class,
 			Port\PrintTerms::class      => Adapter\OptionPrintTerms::class,
 			Port\GraphicHolds::class    => Adapter\PostGraphicHolds::class,
+			Port\GraphicMetaSwap::class => Repository\GraphicMetaRepository::class,
 			Port\GraphicReviews::class  => Adapter\WooGraphicReviews::class,
 			Port\PrintImages::class     => Adapter\WpPrintImages::class,
 			Port\GraphicsUsed::class    => Adapter\WooGraphicsUsed::class,
 			Port\GraphicsCarted::class  => Adapter\WooGraphicsCarted::class,
 			Port\GraphicHandover::class => Adapter\PostGraphicHandover::class,
 			Port\GraphicSessions::class => Adapter\WooGraphicSessions::class,
+			Port\ReviewLocks::class     => Repository\ReviewLockRepository::class,
+			Port\GraphicStaff::class    => Adapter\WooGraphicStaff::class,
+			Port\BilledOrders::class    => Adapter\WooBilledOrders::class,
+			Port\PrintJobs::class       => Adapter\QueuedPrintJobs::class,
 		);
 	}
 

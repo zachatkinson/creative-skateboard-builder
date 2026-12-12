@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Support\PrivatePostType;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
+use CreativeBranding\SkateboardBuilder\Front\SameOrigin;
 use CreativeBranding\SkateboardBuilder\Service\GraphicLeftovers;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPurge;
 use CreativeBranding\SkateboardBuilder\Service\SignInGraphics;
@@ -55,6 +56,16 @@ final class GraphicHooks implements Hookable {
 		add_action( 'before_delete_post', array( $this, 'deleted' ), 10, 2 );
 		$sign_in = $this->signIn;
 		if ( null !== $sign_in ) {
+			// wp-includes/user.php:138 (WordPress 7.2): the request that signs in, before WooCommerce moves the session
+			// on the next. One another site sent carries nothing (the release audit's SEC-2, D-2831).
+			add_action(
+				'wp_login',
+				static function () use ( $sign_in ): void {
+					$sign_in()->signedIn( SameOrigin::is() );
+				},
+				10,
+				0
+			);
 			// includes/class-wc-session-handler.php:254 (WooCommerce 11.3.1, since 8.8.0): a guest's session moved to the
 			// account they signed in to, on the first request that finds them signed in (#296, D-2739).
 			add_action(

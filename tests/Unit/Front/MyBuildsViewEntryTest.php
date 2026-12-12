@@ -163,7 +163,7 @@ final class MyBuildsViewEntryTest extends TestCase {
 		$photo = static fn( int $deck ): string => '<img deck=' . $deck . '>';
 		$kept  = static fn( string $kept ): SavedBuild => new SavedBuild( 'a0000000-0000-4000-8000-000000000001', 7, self::KIT, self::COMPLETE, true, 'Street', $at, $at, null, new SavedArt( $kept, '0,0,150000,0' ) );
 		$row   = $view->entry( $kept( $token ), null, '1 November 2026', $photo );
-		self::assertSame( array( 'https://shop.test/wp-json/cbuild/v1/graphics/' . $token . '?size=view&_wpnonce=nonce-wp_rest', '' ), array( $row['picture'], $row['photo'] ) );
+		self::assertSame( array( 'https://shop.test/wp-json/cbuild/v1/graphics/' . $token . '?size=view&nonce=nonce-cbuild_graphic_read_' . $token, '' ), array( $row['picture'], $row['photo'] ) );
 		self::assertSame( GraphicWords::saved(), $row['graphic'] );
 		foreach ( array( str_repeat( 'e', 32 ) => 'gone', str_repeat( 'd', 32 ) => 'another shopper\'s' ) as $other => $why ) {
 			$row = $view->entry( $kept( $other ), null, '1 November 2026', $photo );
@@ -177,7 +177,7 @@ final class MyBuildsViewEntryTest extends TestCase {
 		$this->pictures->compose( self::KIT, self::COMPLETE );
 		$row = $view->entry( $kept( $token ), $state, '1 November 2026', $photo );
 		self::assertTrue( $row['ready'] );
-		self::assertSame( 'https://shop.test/wp-json/cbuild/v1/graphics/' . $token . '?size=view&_wpnonce=nonce-wp_rest', $row['picture'] );
+		self::assertSame( 'https://shop.test/wp-json/cbuild/v1/graphics/' . $token . '?size=view&nonce=nonce-cbuild_graphic_read_' . $token, $row['picture'] );
 	}
 
 	public function test_a_deck_drawn_otherwise_or_no_deck_has_no_photo(): void {

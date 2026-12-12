@@ -158,10 +158,12 @@ final class PlacementRouteTest extends CartTestCase {
 		self::assertSame( 'aspect-ratio:247650/844550;inline-size:calc(var(--cbuild-graphic-room,70vh)*247650/844550)', $view['styles']['frame'] );
 		self::assertStringEndsWith( ';border-radius:50%/13.2812%', $view['styles']['cut'], 'the ends rounded by half the width' );
 		self::assertCount( 8, $view['styles']['holes'] );
-		// The display copy's address (PERF-3, D-2297).
-		self::assertSame( rest_url( 'cbuild/v1/graphics/' . self::TOKEN ) . '&size=view', rawurldecode( (string) remove_query_arg( '_wpnonce', $view['src'] ) ) );
+		// The display copy's address (PERF-3, D-2297), with the nonce for reading this graphic alone and no REST nonce
+		// (the release audit's SEC-10, D-2876).
+		self::assertSame( rest_url( 'cbuild/v1/graphics/' . self::TOKEN ) . '&size=view', rawurldecode( (string) remove_query_arg( \CreativeBranding\SkateboardBuilder\Rest\GraphicReadNonce::PARAM, $view['src'] ) ) );
 		parse_str( (string) wp_parse_url( $view['src'], PHP_URL_QUERY ), $query );
-		self::assertNotFalse( wp_verify_nonce( (string) ( $query['_wpnonce'] ?? '' ), 'wp_rest' ), 'an image sends no header, so a signed-in shopper is known by the REST nonce in its address' );
+		self::assertArrayNotHasKey( '_wpnonce', $query );
+		self::assertNotFalse( wp_verify_nonce( (string) ( $query[ \CreativeBranding\SkateboardBuilder\Rest\GraphicReadNonce::PARAM ] ?? '' ), \CreativeBranding\SkateboardBuilder\Rest\GraphicReadNonce::action( self::TOKEN ) ), 'an image sends no header, so a signed-in shopper is known by the nonce for this graphic in its address' );
 	}
 
 	public function test_the_placement_is_kept_with_the_visit_and_taken_off_by_delete(): void {
@@ -209,6 +211,26 @@ final class PlacementRouteTest extends CartTestCase {
 		$this->removed( $token );
 		self::assertNull( $this->service( GraphicStore::class )->find( $token ), 'deleted once none holds it' );
 		wp_set_current_user( 0 );
+	}
+
+	// The release audit's SEC-7 (D-2833): "Use another image" places a second graphic where the first was, and the
+	// first is deleted as Remove graphic deletes one; one a line of the cart holds stays.
+	public function test_another_image_placed_deletes_the_one_it_replaces_unless_the_cart_holds_it(): void {
+		$second = 'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc';
+		$third  = 'bdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbd';
+		$this->graphic( $second, GraphicOwner::session( self::VISITOR )->key, 2550, 9600 );
+		$this->graphic( $third, GraphicOwner::session( self::VISITOR )->key, 2550, 9600 );
+		$store = $this->service( GraphicStore::class );
+		self::assertSame( 200, $this->place( array( 'frame' => 'fit' ) )->get_status() );
+		self::assertSame( 200, $this->place( array( 'frame' => 'fill' ) )->get_status() );
+		self::assertNotNull( $store->find( self::TOKEN ), 'the same graphic placed again stays' );
+		self::assertSame( 200, $this->place( array( 'frame' => 'fit' ), $second )->get_status() );
+		self::assertNull( $store->find( self::TOKEN ), 'the one replaced is deleted' );
+		self::assertNotNull( $store->find( $second ), 'the one placed stays' );
+		WC()->cart->add_to_cart( $this->parts['deck'], 1, 0, array(), array( \CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys::CART => array( 'token' => $second ) ) );
+		self::assertSame( 200, $this->place( array( 'frame' => 'fit' ), $third )->get_status() );
+		self::assertNotNull( $store->find( $second ), 'a line of the cart holds the one replaced' );
+		WC()->cart->empty_cart();
 	}
 
 	// The lane audit's blocker (D-2740): WooCommerce loads no cart on a REST request (class-woocommerce.php:1033, 734),
