@@ -44,6 +44,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicKit;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\PrintsContract;
 use CreativeBranding\SkateboardBuilder\Tests\Support\ServesGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\StoredGraphics;
 
@@ -57,8 +58,26 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\StoredGraphics;
 final class GraphicNamesTest extends IntegrationTestCase {
 
 	use GraphicKit;
+	use PrintsContract;
 	use ServesGraphics;
 	use StoredGraphics;
+
+	/**
+	 * The folder itself, with files of these names in it, for the case the unit tests' double runs too (ALL-R-5,
+	 * D-2957).
+	 *
+	 * @param list<string> $names The files' names.
+	 */
+	protected function printsOf( array $names ): GraphicPrints {
+		$files = $this->service( GraphicFiles::class );
+		self::assertInstanceOf( GraphicPrints::class, $files );
+		// The folder made with its rules, then each file under the name given.
+		self::assertNotNull( $files->path( str_repeat( 'a', 32 ) . '.png' ) );
+		foreach ( $names as $name ) {
+			copy( self::FIXTURE, self::folder() . '/' . $name );
+		}
+		return $files;
+	}
 
 	private const FIXTURE = __DIR__ . '/../Fixtures/graphics/plain.png';
 

@@ -1789,6 +1789,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2954 · GraphicKept reads the last completion alone, with no flag beside it · 2026-12-12](#d-2954--graphickept-reads-the-last-completion-alone-with-no-flag-beside-it--2026-12-12)
 - [D-2955 · A test's French is one helper, which unloads the text domain as one WordPress may load again · 2026-12-12](#d-2955--a-tests-french-is-one-helper-which-unloads-the-text-domain-as-one-wordpress-may-load-again--2026-12-12)
 - [D-2956 · Two assertions that could not fail say something: the kit's focus before it draws, and a route's refusal · 2026-12-12](#d-2956--two-assertions-that-could-not-fail-say-something-the-kits-focus-before-it-draws-and-a-routes-refusal--2026-12-12)
+- [D-2957 · The unit tests' double of the print files answers as the folder does, by one case run on both · 2026-12-12](#d-2957--the-unit-tests-double-of-the-print-files-answers-as-the-folder-does-by-one-case-run-on-both--2026-12-12)
 
 ## The decisions
 
@@ -25002,5 +25003,15 @@ The helper also puts WordPress's text-domain registry back. `load_textdomain()` 
 **Decision.** The Vitest line asserts what `land()` has done by then: nothing is focused, the server's own control, hidden behind the kit, not taken in its place. `GraphicRouteTest::assertAnswered()` holds a status and prints the answer's data where it is another; every status assertion in the class goes through it.
 
 **Tests.** Break for ALL-L-5: `land()` taking the first control whether or not it is hidden; "moves focus to the first card's heading, where every card of the kit is shut" fails with four others. ALL-L-6 changes a failure's message alone: with one expectation changed from 413 to 201 by hand the failure reads "It answered: {"code":"cbuild_graphic_bytes","message":"This file is over 10 MB. Save a smaller copy and upload that.","data":{"status":413}} Failed asserting that 413 is identical to 201.".
+
+**Status:** Accepted.
+
+### D-2957 · The unit tests' double of the print files answers as the folder does, by one case run on both · 2026-12-12
+
+**Context.** ALL-R-5, with ALL-L-8: `InMemoryGraphics::prints()` listed every name that starts `<text>.print.` for any text; `GraphicFolder::prints()` answers nothing unless the text is a token, and keeps only names `PrintFile::of()` reads as that token's. `GraphicPurgeTest` ran on the tokens `a` and `b`. `unordered()` left out the records that can't be read, which `PostGraphics::unordered()` counts (every private record with no order). ALL-L-8's other half, that the double's `stemOf()` ignores `$kept`, does not hold: `stemOf()` is the `GraphicStems` port's, the record's own stem, and the folder works its name out from the site's key in `GraphicFolder::stem()`, which the double has no part of.
+
+**Decision.** `Tests\Support\PrintsContract` is one test, used by `InMemoryPrintsTest` (the double) and `GraphicNamesTest` (the folder, on the site's own): a token's two print files among a `.png.php`, a line 0, a `.gif`, the upload itself, another token's and a short name's, and no file for text that is no token. The double's `prints()` reads `GraphicToken::is()` and `PrintFile::of()`, and its `unordered()` counts an unread record with no order. `GraphicPurgeTest`'s print-file case runs on tokens of 32 hex characters.
+
+**Tests.** Red, the double's `prints()` as it was: `InMemoryPrintsTest::test_a_graphics_print_files_are_its_tokens_alone_and_text_that_is_no_token_has_none`, "a line's file in either type, and no other name. Failed asserting that two arrays are identical." With the double strict and the purge test not yet changed: `GraphicPurgeTest::test_a_graphics_print_file_goes_with_it_in_either_type`, "+ 0 => 'a.print.7.png'".
 
 **Status:** Accepted.

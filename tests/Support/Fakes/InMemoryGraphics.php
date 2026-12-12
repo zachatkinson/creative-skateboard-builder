@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicStem;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintFile;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Port\GraphicDecks;
@@ -382,7 +383,10 @@ final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, Graphi
 	}
 
 	public function unordered(): int {
-		return count( array_filter( $this->records, static fn( Graphic $graphic ): bool => ! $graphic->ordered() ) );
+		// As the store counts them (`PostGraphics::unordered()`): every record no order holds, one that can't be read
+		// among them (ALL-R-5, D-2957).
+		return count( array_filter( $this->records, static fn( Graphic $graphic ): bool => ! $graphic->ordered() ) )
+			+ count( array_filter( $this->unread, static fn( UnreadGraphic $record ): bool => 0 === $record->order ) );
 	}
 
 	public function page( int $from, int $size ): GraphicPage {
@@ -501,7 +505,12 @@ final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, Graphi
 	}
 
 	public function prints( string $token ): array {
-		return array_values( array_filter( array_keys( $this->files ), static fn( string $name ): bool => str_starts_with( $name, $token . '.print.' ) ) );
+		// As the folder (`GraphicFolder::prints()`): nothing for text that is no token, and only names that are a print
+		// file's of that token (ALL-R-5, D-2957).
+		if ( ! GraphicToken::is( $token ) ) {
+			return array();
+		}
+		return array_values( array_filter( array_keys( $this->files ), static fn( string $name ): bool => PrintFile::of( $name ) === $token ) );
 	}
 
 	public function delete( string $file ): bool {
