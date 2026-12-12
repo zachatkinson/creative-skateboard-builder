@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-10T05:06:58+00:00\n"
+"PO-Revision-Date: 2026-12-12T07:44:01+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.10.0\n"
@@ -4236,6 +4236,10 @@ msgstr "Taille pour %s"
 msgid "Your board"
 msgstr "Votre planche"
 
+#: src/Front/BuilderView/PictureView.php:47
+msgid "Your deck"
+msgstr "Votre planche"
+
 #: src/Front/BuilderView/PictureView.php:51
 msgid "Pick a deck to start"
 msgstr "Choisissez une planche pour commencer"
@@ -5362,6 +5366,10 @@ msgstr "Refusée. La planche est remboursée, et le client reçoit un courriel q
 #: src/Order/GraphicReviewBox.php:158
 msgid "Refused. The deck is refunded."
 msgstr "Refusée. La planche est remboursée."
+
+#: src/Order/GraphicReviewBox.php:159
+msgid "Refused. Nothing was paid back, as the payment method can't send refunds. Pay the shopper back yourself. The shopper is emailed why."
+msgstr "Refusée. Rien n’a été remboursé, car le mode de paiement ne peut pas envoyer de remboursement. Remboursez le client vous-même. Le client reçoit un courriel qui dit pourquoi."
 
 #: src/Order/GraphicReviewBox.php:160
 msgid "Refused. Nothing was refunded, as the order isn't paid, and the shopper is emailed why."
@@ -6787,6 +6795,20 @@ msgstr "Une planche unique ne peut pas être retournée, sauf si elle arrive dé
 msgid "Printed once the shop approves it. %s"
 msgstr "Imprimée une fois approuvée par la boutique. %s"
 
+#: src/Words/ProofWords.php:73
+msgid "The shop can't print it, and has refunded the deck."
+msgstr "La boutique ne peut pas l’imprimer, et a remboursé la planche."
+
+#: src/Words/ProofWords.php:74
+msgid "The shop can't print it. Nothing was taken for the deck, so there is nothing to refund."
+msgstr "La boutique ne peut pas l’imprimer. Rien n’a été prélevé pour la planche, il n’y a donc rien à rembourser."
+
+#. translators: %s: the returns notice, "A one-off deck can't be returned unless it arrives faulty."
+#: src/Words/ProofWords.php:78
+#, php-format
+msgid "The shop approved it, and it goes to print. %s"
+msgstr "La boutique l’a approuvée, et elle part à l’impression. %s"
+
 #. translators: %s: the days a deck with the shopper's own graphic adds, such as 21.
 #: src/Words/ProofWords.php:99
 #, php-format
@@ -6933,6 +6955,18 @@ msgstr "Approuvée pour l’impression."
 msgid "Refused, and the deck refunded."
 msgstr "Refusée, et la planche remboursée."
 
+#: src/Words/ReviewWords.php:145
+msgid "The deck is custom printed with the shopper's own graphic."
+msgstr "La planche est imprimée sur mesure avec la propre image du client."
+
+#: src/Words/ReviewWords.php:148
+msgid "Its print file is made."
+msgstr "Son fichier d’impression est prêt."
+
+#: src/Words/ReviewWords.php:149
+msgid "Its print file isn't made yet."
+msgstr "Son fichier d’impression n’est pas encore prêt."
+
 #: src/Words/ReviewWords.php:163
 msgid "This order has no such deck with a graphic. Reload the order and try again."
 msgstr "Cette commande n’a pas cette planche avec une image. Rechargez la commande et réessayez."
@@ -6974,6 +7008,12 @@ msgid "The shop can't print your own graphic on %1$s. Nothing was taken for the 
 msgstr "La boutique ne peut pas imprimer votre propre image sur %1$s. Rien n’a été prélevé pour la planche, il n’y a donc rien à rembourser. %2$s"
 
 #. translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence.
+#: src/Words/ReviewWords.php:202
+#, php-format
+msgid "The shop can't print your own graphic on %1$s, and will pay you back for the deck. %2$s"
+msgstr "La boutique ne peut pas imprimer votre propre image sur %1$s, et vous remboursera la planche. %2$s"
+
+#. translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence.
 #: src/Words/ReviewWords.php:205
 #, php-format
 msgid "The shop can't print your own graphic on %1$s, and has refunded the deck. %2$s"
@@ -6988,6 +7028,10 @@ msgstr "Rien n’a été remboursé, car la commande n’est pas payée. Retirez
 #, php-format
 msgid "WooCommerce couldn't refund the deck, so the graphic is still waiting. It said: %s"
 msgstr "WooCommerce n’a pas pu rembourser la planche, l’image attend donc toujours. Son message : %s"
+
+#: src/Words/ReviewWords.php:234
+msgid "Refused. Nothing was paid back, as the payment method can't send refunds. Pay the shopper back yourself."
+msgstr "Refusée. Rien n’a été remboursé, car le mode de paiement ne peut pas envoyer de remboursement. Remboursez le client vous-même."
 
 #: src/Words/ReviewWords.php:243
 msgid "The deck's refund is recorded, but the payment method can't send it. Pay it back to the shopper yourself."
@@ -7630,6 +7674,10 @@ msgstr "Imprimer la fiche d’assemblage"
 msgid "(opens in a new tab)"
 msgstr "(s’ouvre dans un nouvel onglet)"
 
+#: templates/admin/order-graphic.php:42
+msgid "Proof: the shopper's graphic as it prints on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes"
+msgstr "Épreuve : l’image du client telle qu’elle s’imprime sur la planche, nez vers le haut, avec la ligne de coupe, le fond perdu, la zone sûre et les trous des trucks"
+
 #: templates/admin/order-graphic.php:54
 msgid "The shopper's graphic is gone from the server."
 msgstr "L’image du client n’est plus sur le serveur."
@@ -7958,19 +8006,19 @@ msgstr "Épreuve : votre image telle qu’elle s’imprime sur la planche, nez 
 msgid "Print comes out a little darker than a screen shows it."
 msgstr "L’impression ressort un peu plus foncée que ce que montre un écran."
 
-#: templates/builder/review.php:71
+#: templates/builder/review.php:77
 msgid "Before you add your own graphic"
 msgstr "Avant d’ajouter votre propre image"
 
-#: templates/builder/review.php:72
+#: templates/builder/review.php:78
 msgid "I checked the proof: where my graphic sits, what the cut line trims and how white prints."
 msgstr "J’ai vérifié l’épreuve : où se trouve mon image, ce que la ligne de coupe retranche et comment le blanc s’imprime."
 
-#: templates/builder/review.php:73
+#: templates/builder/review.php:79
 msgid "I own this graphic, or I have permission to print it."
 msgstr "Cette image m’appartient, ou j’ai la permission de l’imprimer."
 
-#: templates/builder/review.php:103
+#: templates/builder/review.php:109
 msgid "View cart"
 msgstr "Voir le panier"
 
@@ -8219,51 +8267,3 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
-
-#: src/Front/BuilderView/PictureView.php:47
-msgid "Your deck"
-msgstr "Votre planche"
-
-#: src/Order/GraphicReviewBox.php:159
-msgid "Refused. Nothing was paid back, as the payment method can't send refunds. Pay the shopper back yourself. The shopper is emailed why."
-msgstr "Refusée. Rien n’a été remboursé, car le mode de paiement ne peut pas envoyer de remboursement. Remboursez le client vous-même. Le client reçoit un courriel qui dit pourquoi."
-
-#: src/Words/ProofWords.php:73
-msgid "The shop can't print it, and has refunded the deck."
-msgstr "La boutique ne peut pas l’imprimer, et a remboursé la planche."
-
-#: src/Words/ProofWords.php:74
-msgid "The shop can't print it. Nothing was taken for the deck, so there is nothing to refund."
-msgstr "La boutique ne peut pas l’imprimer. Rien n’a été prélevé pour la planche, il n’y a donc rien à rembourser."
-
-#. translators: %s: the returns notice, "A one-off deck can't be returned unless it arrives faulty."
-#: src/Words/ProofWords.php:78
-#, php-format
-msgid "The shop approved it, and it goes to print. %s"
-msgstr "La boutique l’a approuvée, et elle part à l’impression. %s"
-
-#: src/Words/ReviewWords.php:145
-msgid "The deck is custom printed with the shopper's own graphic."
-msgstr "La planche est imprimée sur mesure avec la propre image du client."
-
-#: src/Words/ReviewWords.php:148
-msgid "Its print file is made."
-msgstr "Son fichier d’impression est prêt."
-
-#: src/Words/ReviewWords.php:149
-msgid "Its print file isn't made yet."
-msgstr "Son fichier d’impression n’est pas encore prêt."
-
-#. translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence.
-#: src/Words/ReviewWords.php:202
-#, php-format
-msgid "The shop can't print your own graphic on %1$s, and will pay you back for the deck. %2$s"
-msgstr "La boutique ne peut pas imprimer votre propre image sur %1$s, et vous remboursera la planche. %2$s"
-
-#: src/Words/ReviewWords.php:234
-msgid "Refused. Nothing was paid back, as the payment method can't send refunds. Pay the shopper back yourself."
-msgstr "Refusée. Rien n’a été remboursé, car le mode de paiement ne peut pas envoyer de remboursement. Remboursez le client vous-même."
-
-#: templates/admin/order-graphic.php:42
-msgid "Proof: the shopper's graphic as it prints on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes"
-msgstr "Épreuve : l’image du client telle qu’elle s’imprime sur la planche, nez vers le haut, avec la ligne de coupe, le fond perdu, la zone sûre et les trous des trucks"
