@@ -45,16 +45,26 @@ case "${1:-}" in
 esac
 read -r -a wp_env <<< "${CBUILD_WP_ENV_COMMAND:-npx wp-env}"
 
-# pin <pattern>: the version a URL in the site's pins names, from its override where `npm run env:oldest` wrote one.
+# pin <pattern>: the version a URL in the site's pins names, from its override where `npm run env:oldest` or the canary
+# wrote one. A pre-release is read whole (11.4.0-beta.1), as the canary's override names WooCommerce's (D-2861).
 pin() {
 	local file="${config%.json}.override.json"
 	if ! [ -f "$file" ] || ! grep -q "$1" "$file"; then
 		file="$config"
 	fi
-	sed -n "s#.*${1}\\([0-9][0-9.]*[0-9]\\)\\.zip.*#\\1#p" "$file" | sed -n 1p
+	sed -n "s#.*${1}\\([0-9][0-9.]*[0-9]\\(-[0-9A-Za-z.]*\\)\\{0,1\\}\\)\\.zip.*#\\1#p" "$file" | sed -n 1p
 }
 
-# running <command…>: the version a WP-CLI command prints in the site, the last line that is one. Straight after a fresh
+# trunk: the branch the site's override names as WordPress, where it names one in place of a release's zip, as the
+# weekly canary's does (WordPress/WordPress#master, tools/wp-env-canary.sh). Nothing otherwise.
+trunk() {
+	local file="${config%.json}.override.json"
+	[ -f "$file" ] || return 0
+	sed -n 's/.*"core"[[:space:]]*:[[:space:]]*"\(WordPress\/WordPress#[^"]*\)".*/\1/p' "$file" | sed -n 1p
+}
+
+# running <command…>: the version a WP-CLI command prints in the site, the last line that is one, a pre-release's
+# included (7.3-alpha-61234, 11.4.0-beta.1). Straight after a fresh
 # start the site can print none for a moment, so an empty answer is asked again, up to three times in all, waiting
 # CBUILD_WP_ENV_READ_WAIT seconds between (5; the self-test's 0) (D-1088). When the third answer is still empty, what the
 # last try printed, stderr included, goes to stderr, so "no version" comes with WP-CLI's reason (F6, D-1526).
@@ -63,7 +73,7 @@ running() {
 	out="$(mktemp)"
 	while [ "$tries" -lt 3 ]; do
 		"${wp_env[@]}" run cli ${site[@]+"${site[@]}"} "$@" > "$out" 2>&1 || true
-		said="$(tr -d '\r' < "$out" | grep -E '^[0-9]+(\.[0-9]+)+$' | tail -n 1 || true)"
+		said="$(tr -d '\r' < "$out" | grep -E '^[0-9]+(\.[0-9]+)+(-[0-9A-Za-z.-]+)?$' | tail -n 1 || true)"
 		if [ -n "$said" ]; then break; fi
 		tries=$(( tries + 1 ))
 		if [ "$tries" -lt 3 ]; then sleep "${CBUILD_WP_ENV_READ_WAIT:-5}"; fi
@@ -79,12 +89,25 @@ running() {
 # After a start, the site's WordPress and WooCommerce must be its pins (D-548): in milestone 14 a start straight after
 # `npm run env:oldest` left the running site on the newest pair, and the oldest leg's tests ran on 7.1.5.
 versions() {
-	local want have fail=0
-	want="$(pin 'wordpress-')"
+	local want have branch fail=0
 	have="$(running wp core version)"
-	if [ "$want" != "$have" ]; then
-		echo "The site runs WordPress ${have:-of no version}, not ${want}, the pin in force. Run npm run env:start again, or env:clean then start." >&2
-		fail=1
+	branch="$(trunk)"
+	if [ -n "$branch" ]; then
+		# The canary (ALL-N-1, D-2861): a branch has no number to hold the site to, and trunk is always a pre-release
+		# (7.3-alpha-61234, then -beta and -RC), so a release's number means the override was not used.
+		case "$have" in
+			*-alpha* | *-beta* | *-RC*) ;;
+			*)
+				echo "The site runs WordPress ${have:-of no version}, not a pre-release, which the override's ${branch} is. Run npm run env:start again, or env:clean then start." >&2
+				fail=1
+				;;
+		esac
+	else
+		want="$(pin 'wordpress-')"
+		if [ "$want" != "$have" ]; then
+			echo "The site runs WordPress ${have:-of no version}, not ${want}, the pin in force. Run npm run env:start again, or env:clean then start." >&2
+			fail=1
+		fi
 	fi
 	want="$(pin 'woocommerce\.')"
 	have="$(running wp plugin get woocommerce --field=version)"

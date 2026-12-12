@@ -5,9 +5,8 @@
  */
 
 /*
- * The proof reuses the editor's deck, layers and guides (_graphic.scss), smaller, as nothing on it moves. Where the shop
- * leaves white unprinted, the print sits on maple and multiplies with it, so white shows the wood and dark colours keep
- * their own, as a print on a natural deck does. The wood is a picture's colour, not the theme's.
+ * The proof's deck is templates/graphic/proof-deck.php, which staff's order screen draws too, and its deck, guides and
+ * wood are assets/src/inline/graphic-deck.css (D-2827); here, smaller, as nothing on it moves.
  */
 :where(.cbuild-proof) {
 	display: grid;
@@ -23,14 +22,6 @@
 :where(.cbuild-proof__deck) {
 	max-inline-size: min(12rem, 100%);
 	margin-inline: 0;
-}
-
-:where(.cbuild-proof--wood .cbuild-proof__print) {
-	background: #e3c79a;
-}
-
-:where(.cbuild-proof--wood .cbuild-proof__art) {
-	mix-blend-mode: multiply;
 }
 
 :where(.cbuild-proof__note, .cbuild-proof__confirm) {

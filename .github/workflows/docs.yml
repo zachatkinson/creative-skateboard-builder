@@ -2,8 +2,11 @@ name: Docs
 
 # Markdown lint for a change CI leaves out (#111, D-345 addendum). CI's paths-ignore skips docs/, Markdown and LICENSE,
 # so a push or pull request of docs alone ran no lint at all: this workflow runs `npm run lint:md` on exactly those. A
-# change that also touches code runs CI, whose `npm run check` lints the Markdown too. Every action is pinned to a
-# commit SHA (docs/STANDARDS.md: CI hygiene).
+# change that also touches code runs CI, whose `npm run check` lints the Markdown too. The gates that read a document
+# (tools/gates.sh's `docs` list: the readme's features, the living documents' citations, the copy rules, SECURITY.md's
+# walk, A11Y.md and BENCHMARK.md, and the decisions in step) run here as well, since CI's `composer gates` never sees a
+# change of documents alone (the 1.10.0 audit's CI-2, D-2864). Every action is pinned to a commit SHA
+# (docs/STANDARDS.md: CI hygiene).
 on:
   push:
     branches: [main]
@@ -34,3 +37,19 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run lint:md
+
+  gates:
+    name: The gates on the documents
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          coverage: none
+      # The gates of tools/gates.sh's `docs` list alone: they read the documents and the plugin's files with PHP and
+      # grep, and need no package.
+      - run: CBUILD_GATES_ONLY=docs bash tools/gates.sh

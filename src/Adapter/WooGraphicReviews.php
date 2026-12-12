@@ -86,6 +86,24 @@ final class WooGraphicReviews implements GraphicReviews {
 	 *
 	 * @since 1.10.0
 	 *
+	 * @param int $order The order's ID.
+	 * @param int $item  The line's ID.
+	 */
+	public function byHand( int $order, int $item ): bool {
+		$found = wc_get_order( $order );
+		$line  = self::item( $order, $item );
+		if ( ! $found instanceof WC_Order || null === $line ) {
+			return false;
+		}
+		[ $total, $left ] = self::left( $found, $line, $item );
+		return $total + array_sum( $left ) > 0 && ! self::sends( $found );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.10.0
+	 *
 	 * @param int    $order  The order's ID.
 	 * @param int    $item   The line's ID.
 	 * @param string $reason Why.
@@ -97,22 +115,14 @@ final class WooGraphicReviews implements GraphicReviews {
 		if ( ! $found instanceof WC_Order || null === $line ) {
 			return '';
 		}
-		// What is left of the line after any refund made before: its total, and its tax keyed by the rate's ID, as
-		// wc_create_refund() takes them, so the line is refunded once in all (D-2497).
-		$total = (float) $line->get_total() - abs( (float) $found->get_total_refunded_for_item( $item ) );
-		$taxes = $line->get_taxes()['total'] ?? null;
-		$left  = array();
-		foreach ( is_array( $taxes ) ? $taxes : array() as $rate => $tax ) {
-			$left[ $rate ] = ( is_numeric( $tax ) ? (float) $tax : 0.0 ) - abs( (float) $found->get_tax_refunded_for_item( $item, (int) $rate ) );
-		}
-		$amount = $total + array_sum( $left );
+		[ $total, $left ] = self::left( $found, $line, $item );
+		$amount           = $total + array_sum( $left );
 		if ( $amount <= 0 ) {
 			// Nothing to give back: a free deck, or one refunded already.
 			return null;
 		}
-		$gateway = WC()->payment_gateways()->payment_gateways()[ $found->get_payment_method() ] ?? null;
-		$sends   = $gateway instanceof WC_Payment_Gateway && $gateway->can_refund_order( $found );
-		$refund  = wc_create_refund(
+		$sends  = self::sends( $found );
+		$refund = wc_create_refund(
 			array(
 				'amount'         => wc_format_decimal( $amount, wc_get_price_decimals() ),
 				'reason'         => $reason,
@@ -240,6 +250,35 @@ final class WooGraphicReviews implements GraphicReviews {
 		if ( $found instanceof WC_Order ) {
 			$found->add_order_note( $note, $customer ? 1 : 0 );
 		}
+	}
+
+	/**
+	 * What is left of the line after any refund made before: its total, and its tax keyed by the rate's ID, as
+	 * wc_create_refund() takes them, so the line is refunded once in all (D-2497).
+	 *
+	 * @param WC_Order              $found The order.
+	 * @param WC_Order_Item_Product $line  The line.
+	 * @param int                   $item  The line's ID.
+	 * @return array{0: float, 1: array<int|string, float>}
+	 */
+	private static function left( WC_Order $found, WC_Order_Item_Product $line, int $item ): array {
+		$total = (float) $line->get_total() - abs( (float) $found->get_total_refunded_for_item( $item ) );
+		$taxes = $line->get_taxes()['total'] ?? null;
+		$left  = array();
+		foreach ( is_array( $taxes ) ? $taxes : array() as $rate => $tax ) {
+			$left[ $rate ] = ( is_numeric( $tax ) ? (float) $tax : 0.0 ) - abs( (float) $found->get_tax_refunded_for_item( $item, (int) $rate ) );
+		}
+		return array( $total, $left );
+	}
+
+	/**
+	 * Whether the order's payment gateway sends a refund itself.
+	 *
+	 * @param WC_Order $found The order.
+	 */
+	private static function sends( WC_Order $found ): bool {
+		$gateway = WC()->payment_gateways()->payment_gateways()[ $found->get_payment_method() ] ?? null;
+		return $gateway instanceof WC_Payment_Gateway && $gateway->can_refund_order( $found );
 	}
 
 	/**

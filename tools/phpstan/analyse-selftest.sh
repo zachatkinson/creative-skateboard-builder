@@ -20,4 +20,15 @@ check() {
 check ok 0 'says [OK] No errors'
 check silent 1 'ends with code 0 and says nothing'
 check error 1 'finds an error'
+# ALL-N-13 (D-2867): a version the bootstrap defines is a stand-in, not the site's: PHPStan must not reason from its
+# value, or a comparison with it reads as always true or always false and the branch behind it as dead.
+dynamic="$(awk '/^    dynamicConstantNames:/ { f = 1; next } f && /^    [a-zA-Z]/ { f = 0 } f' phpstan.neon)"
+# shellcheck disable=SC2013 # A constant's name is one word.
+for name in $(sed -n "s/^define( '\([A-Z_]*VERSION\)', .*/\1/p" tools/phpstan-bootstrap.php); do
+	if grep -qx "        - $name" <<< "$dynamic"; then
+		echo "ok: $name is a dynamic constant"
+	else
+		echo "FAILED: tools/phpstan-bootstrap.php defines $name, and phpstan.neon's dynamicConstantNames lacks it (ALL-N-13)"; status=1
+	fi
+done
 exit "$status"

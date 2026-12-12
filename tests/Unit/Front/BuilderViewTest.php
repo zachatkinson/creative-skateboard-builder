@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
+use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Span;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Tier;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
@@ -1364,6 +1365,36 @@ final class BuilderViewTest extends TestCase {
 		);
 		self::assertNull( $banner( array( 'view_3d' => false ), $ready ), 'none without the 3D view' );
 		unset( $GLOBALS['cbuild_test_titles'] );
+	}
+
+	// Walkthrough D-4 (D-2771, D-2825): a deck sold from a kit with the deck required and the rest optional is a deck
+	// until a part besides it is picked: the picture is "Your deck", the 3D view offers no tricks, and the summary
+	// neither offers nor names assembly. With wheels on it, it is a board again.
+	public function test_a_deck_alone_is_a_deck_with_no_tricks_and_no_assembly(): void {
+		$slots = KitDocuments::slots();
+		foreach ( $slots['slots'] as $at => $slot ) {
+			$slots['slots'][ $at ]['required'] = 'deck' === $slot['key'];
+		}
+		$kit = Kit::fromDocuments( $slots, KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, array( 'schema_version' => 1, 'view_3d' => true ) );
+		$this->kits->add( self::KIT, $kit, Shop::parts() );
+		$seen = function ( array $picks ): array {
+			$link  = new BuildLink( $picks, null, SlotKey::DECK );
+			$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, $link->picks, null, SlotKey::DECK );
+			self::assertNotNull( $state );
+			$lines = array();
+			foreach ( $picks as $slot => $part ) {
+				$lines[] = array(
+					'slot' => $slot,
+					'part' => $part,
+				);
+			}
+			$view = ( new BuilderView() )->of( $state, array( 'total' => array( 'lines' => $lines, 'assembly' => true, 'fee' => array( 'amount' => 1500, 'text' => '$15.00' ) ) ), $link, self::BASE, $state->kit->slots->keys(), null );
+			$three   = Cast::map( $view['three'] ?? null );
+			$summary = Cast::map( $view['summary'] ?? null );
+			return array( Cast::map( $view['picture'] ?? null )['heading'] ?? null, $three['tricks'] ?? null, Cast::map( $three['controls'] ?? null )['tricks'] ?? null, Cast::map( $summary['toggle'] ?? null )['shown'] ?? null, $summary['hasAssembly'] ?? null );
+		};
+		self::assertSame( array( 'Your deck', false, array(), false, false ), $seen( array( 'deck' => 103 ) ), 'the deck alone' );
+		self::assertSame( array( 'Your board', true, array( 'ollie', 'kickflip', 'heelflip', 'pop-shove-it', '360-flip' ), true, true ), $seen( array( 'deck' => 103, 'wheels' => 301 ) ), 'with wheels on it' );
 	}
 
 	// Milestone 14 (#139, D-497): the view says whether the kit offers the 3D view, the trick buttons only with it, and

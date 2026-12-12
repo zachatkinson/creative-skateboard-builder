@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Cart;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildAssembly;
 use CreativeBranding\SkateboardBuilder\Front\BuilderAddress;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\KitAddress;
@@ -53,8 +54,9 @@ final class KitLineEntries {
 		$url   = add_query_arg( array( BuildLink::PARAM => urlencode_deep( $query ) ), KitAddress::of( $address, $build->kit, $kit ) );
 		$value = __( 'Edit build', 'creative-skateboard-builder' );
 		/* translators: %s: the kit's name, such as Street complete. */
-		$label    = sprintf( __( 'Edit build: %s', 'creative-skateboard-builder' ), $name );
-		$assembly = self::assembly( $kit->settings->assembly->said( $build->assembly, ! $priced ), $fee );
+		$label = sprintf( __( 'Edit build: %s', 'creative-skateboard-builder' ), $name );
+		// Nothing of assembly for a build with nothing to put on the deck (walkthrough D-4, D-2825).
+		$assembly = self::assembly( BuildAssembly::rule( $kit, BuildAssembly::filled( $build->picks ) )->said( $build->assembly, ! $priced ), $fee );
 		$link     = '<a class="' . ThemeClasses::CLASS_EDIT . '" href="' . esc_url( $url ) . '" aria-label="' . esc_attr( $label ) . '">' . esc_html( $value ) . '</a>';
 		return array_merge( $data, self::placed( $value, $link, $assembly ) );
 	}

@@ -63,13 +63,7 @@
 }
 
 :where(.cbuild-board__layer--graphic > .cbuild-board__image) {
-	position: absolute;
-	inset-block-start: var(--cbuild-layer-y);
-	inset-inline-start: var(--cbuild-layer-x);
-	inline-size: var(--cbuild-layer-width);
-	max-inline-size: none;
-	block-size: var(--cbuild-layer-height);
-	object-fit: fill;
+	@include cbuild-placed-art;
 }
 
 /*

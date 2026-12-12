@@ -224,6 +224,15 @@
 			"Order/PrintFileHooks.php",
 			"Order/Email",
 			"Order/GraphicEmailHooks.php",
+			// The shopper's own graphic in place of the stock deck after the review (#288, D-2815, D-2816): the cart's lines
+			// through WooCommerce's cart, the order's lines through its CRUD, and the email's inline part through PHPMailer
+			// and the private folder; and the deck's order line's meta, as WooCommerce formats and filters it (D-2817).
+			// GraphicBuildShownTest proves them in wp-env; the picture they draw is Front\BuilderView\GraphicShown's, and
+			// the words they say are Words\ProofWords' and Order\NotesWithGraphic's, which are mutated.
+			"Cart/CartGraphic.php",
+			"Order/BuildGraphic.php",
+			"Order/GraphicMail.php",
+			"Order/GraphicLineSaid.php",
 			// TEST-1 (D-2140): WordPress's options, posts, terms, uploads, image editors and object cache, and WooCommerce's
 			// products, sessions, shipping zones and taxes, which the unit suite has no class for. OptionCacheTest,
 			// WooPartCardsTest, KitSchemasTest, CheckScreenTest, OwnedPartsTest, PartSpecsPanelTest, PartPhotoTest,

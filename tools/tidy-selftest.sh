@@ -154,9 +154,14 @@ cat << PS
 PS
 STUB
 chmod +x "$CBUILD_PS"
+# A worktree worktree-done refuses for a reason that is neither changes nor commits (ALL-N-14, D-2865): its folder
+# is no checkout any more.
+git -C "$repo" worktree add -q "$work/broken" -b broken origin/m20-x 2> /dev/null
+rm "$work/broken/.git"
 check 'tidy refuses anything but --report' '! run tidy.sh && grep -q "Usage" "$work/out"'
 run tidy.sh --report || true
 check 'tidy names the worktree that has not landed' 'grep -q "lane-c: not landed" "$work/out"'
+check 'tidy gives any other refusal in its own words, never as 0 commits not landed (ALL-N-14)' 'grep -q "broken: Refused: .* is not a git checkout" "$work/out" && ! grep -q "broken: not landed" "$work/out"'
 check 'tidy names the branches in neither main nor the milestone branch' 'grep -q "open-branch" "$work/out" && ! grep -q "done-branch" "$work/out"'
 check 'tidy says the main checkout is not on main' 'grep -q "main checkout.*m16-old" "$work/out"'
 check 'tidy lists the sites, containers and volumes of a checkout that is gone' 'grep -q "wp-env-gone-9c0d1e2f" "$work/out" && grep -q "wp-env-gone-tests-5e6f7a8b_mysql-test" "$work/out" && grep -q "wp-env-gone-9c0d1e2f-wordpress-1" "$work/out"'

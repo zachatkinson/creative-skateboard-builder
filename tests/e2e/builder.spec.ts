@@ -43,6 +43,8 @@ interface Fixture {
 	parts: Record< string, number >;
 	/** The shelf kit (tests/e2e/shelf.spec.ts): 46 decks at 8.25″ in stock over four brands. */
 	shelf: { kit: number; page: string };
+	/** The kit that offers the shopper's own graphic (tests/e2e/graphic-editor.spec.ts): its 8.0 in deck takes one. */
+	graphic: { kit: number; page: string };
 }
 
 const fixture = (): Fixture =>
@@ -70,9 +72,13 @@ const id = ( sku: string ): number => {
  * The builder page's address with a build in it, written as the spec fixes it.
  *
  * @param build The build's parameters, by name under `cbuild`.
+ * @param base  The kit's page: the builder's test kit's, unless another is given.
  */
-const linkTo = ( build: Record< string, string | number > ): string => {
-	const url = new URL( fixture().page );
+const linkTo = (
+	build: Record< string, string | number >,
+	base = fixture().page
+): string => {
+	const url = new URL( base );
 	for ( const [ key, value ] of Object.entries( build ) ) {
 		url.searchParams.set( `cbuild[${ key }]`, String( value ) );
 	}
@@ -6852,8 +6858,23 @@ test.describe( 'Motion', () => {
 			Record< string, string | number >,
 			string,
 			number,
-			( ( answer: Answer ) => void )?,
+			( ( ( answer: Answer ) => void ) | undefined )?,
+			string?,
 		][] = [
+			// COH-T-2 (D-2814): on a kit that offers the shopper's graphic, the deck's answer gives the picked card
+			// the line of its link to the upload (#295), 44 px on a phone, which moved every card under it: 0.137 on
+			// a phone. The builder's own cards now move by nothing. Left, and outside the builder: the editor comes
+			// in under the list with the same answer, and where the list is short enough for the theme's footer to be
+			// in view, as this kit's one 8.0 in deck is on a phone, it pushes the footer down (0.063), under the 0.1
+			// web.dev counts good.
+			[
+				'a deck that takes a graphic',
+				{ _width: '8in', step: 'deck' },
+				'Choose Builder test deck 8.0',
+				phone ? 0 : 0.005,
+				undefined,
+				fixture().graphic.page,
+			],
 			[
 				'the wheels',
 				{ deck: parts.deck, trucks: parts.trucks, step: 'wheels' },
@@ -6885,8 +6906,8 @@ test.describe( 'Motion', () => {
 			],
 		];
 		const measured: string[] = [];
-		for ( const [ name, link, radio, most, edit ] of picks ) {
-			await page.goto( linkTo( link ) );
+		for ( const [ name, link, radio, most, edit, kit ] of picks ) {
+			await page.goto( linkTo( link, kit ) );
 			await expect( builder ).toHaveAttribute( 'data-ready', '' );
 			await emojiDone( page );
 			await holdAnswers( page, edit ? { edit } : {} );
@@ -6903,6 +6924,12 @@ test.describe( 'Motion', () => {
 			await expect( builder ).toHaveAttribute( 'aria-busy', 'false' );
 			// The answer drawn and its pictures painted.
 			await page.waitForTimeout( 1000 );
+			if ( kit ) {
+				await expect(
+					builder.locator( '.cbuild-card__upload:visible' ),
+					'the link to the upload shown'
+				).toHaveCount( 1 );
+			}
 			if ( edit ) {
 				await expect(
 					builder.locator(
@@ -6926,7 +6953,15 @@ test.describe( 'Motion', () => {
 				counted +
 				outside.reduce( ( sum, shift ) => sum + shift.value, 0 );
 			measured.push( `${ name }: ${ said }` );
-			if ( 0 === most ) {
+			if ( kit ) {
+				// The builder's own, held to the case's most; the page's, with the editor's push, to web.dev's good.
+				expect
+					.soft( counted, `${ name }'s layout shift: ${ said }` )
+					.toBeLessThanOrEqual( most );
+				expect
+					.soft( all, `${ name }'s layout shift: ${ said }` )
+					.toBeLessThan( 0.1 );
+			} else if ( 0 === most ) {
 				expect
 					.soft( all, `${ name }'s layout shift: ${ said }` )
 					.toBe( 0 );
@@ -10092,9 +10127,9 @@ test.describe( 'Saved builds', () => {
 	// narrowest account column, and with its fresh-install widgets (D-519) it covered My builds' Open, which had run
 	// out of the column under it. Each build's controls stay in the column, and each takes its own press.
 	const columnNames = [ 'Column setup', 'Column setup two' ];
-	const clearColumn = () =>
+	const clearColumn = ( index?: number ) =>
 		runPhp(
-			`$u = get_user_by( 'login', 'e2e-saver' ); if ( $u ) { $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( $s->of( $u->ID ) as $b ) { if ( in_array( $b->name, ${ JSON.stringify(
+			`$u = get_user_by( 'login', '${ saver( index ) }' ); if ( $u ) { $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( $s->of( $u->ID ) as $b ) { if ( in_array( $b->name, ${ JSON.stringify(
 				columnNames
 			) }, true ) ) { $s->delete( $u->ID, $b->uuid ); } } }`
 		);
@@ -10125,7 +10160,7 @@ test.describe( 'Saved builds', () => {
 				};
 				// Two builds, so each row has its Compare box too: the row at its widest.
 				runPhp(
-					`$u = get_user_by( 'login', 'e2e-saver' ); $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( json_decode( '${ JSON.stringify(
+					`$u = get_user_by( 'login', '${ saver() }' ); $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( json_decode( '${ JSON.stringify(
 						columnNames
 					) }', true ) as $n ) { if ( 'saved' !== $s->save( $u->ID, ${
 						fixture().kit
@@ -10446,15 +10481,20 @@ test.describe( "A slot's question (C1)", () => {
 test.describe( 'Compare saved builds (#136)', () => {
 	const names = [ 'Street setup', 'Park setup', 'Bowl setup' ];
 
-	/** The test's own builds of the saved builds customer, taken away. */
-	const clear = () =>
+	/**
+	 * The test's own builds of the saved builds customer, taken away.
+	 *
+	 * @param index The worker's place, where no test runs: the running test's by default.
+	 */
+	const clear = ( index?: number ) =>
 		runPhp(
-			`$u = get_user_by( 'login', 'e2e-saver' ); if ( $u ) { $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( $s->of( $u->ID ) as $b ) { if ( in_array( $b->name, ${ JSON.stringify(
+			`$u = get_user_by( 'login', '${ saver( index ) }' ); if ( $u ) { $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( $s->of( $u->ID ) as $b ) { if ( in_array( $b->name, ${ JSON.stringify(
 				names
 			) }, true ) ) { $s->delete( $u->ID, $b->uuid ); } } }`
 		);
 
-	test.afterAll( clear );
+	// This worker's customer's: a hook runs outside a test, where test.info() has none.
+	test.afterAll( ( {}, worker ) => clear( worker.parallelIndex ) );
 
 	// The real-theme runs (Zach, 26 November; D-466): in 1.3.0 the compare's lost rules (D-450) and F32 and F33 all
 	// passed on Twenty Twenty-Five and broke on a real theme, so this runs on Kadence and Storefront too. And on each
@@ -10502,7 +10542,7 @@ test.describe( 'Compare saved builds (#136)', () => {
 				},
 			];
 			runPhp(
-				`$u = get_user_by( 'login', 'e2e-saver' ); $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( json_decode( '${ JSON.stringify(
+				`$u = get_user_by( 'login', '${ saver() }' ); $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( json_decode( '${ JSON.stringify(
 					builds.map( ( picks, at ) => ( {
 						name: names[ at ],
 						picks,
@@ -10700,7 +10740,7 @@ test.describe( 'Compare saved builds (#136)', () => {
 				},
 			];
 			runPhp(
-				`$u = get_user_by( 'login', 'e2e-saver' ); $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( json_decode( '${ JSON.stringify(
+				`$u = get_user_by( 'login', '${ saver() }' ); $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( json_decode( '${ JSON.stringify(
 					builds.map( ( picks, at ) => ( {
 						name: names[ at ],
 						picks,
@@ -10998,16 +11038,32 @@ function slotQuestions( questions: Record< string, string > | null ): void {
 }
 
 /**
- * Makes the page's browser the saved builds test's own customer, made on the first run, with a password set for this
- * run alone: no other test signs in as them, so their cart is theirs (#145).
+ * The saved builds customer of a worker: one each where workers run side by side on one site (#308, D-2800). Setting
+ * a customer's password signs out every other browser signed in as them, since WordPress's auth cookie holds a piece
+ * of the password's hash (`wp_validate_auth_cookie()`), and one worker's builds, cleared and saved by name, were
+ * another's to find or lose.
+ *
+ * @param index The worker's place among those running at once: the running test's by default.
+ * @return The customer's login.
+ */
+function saver( index = test.info().parallelIndex ): string {
+	return `e2e-saver-${ index }`;
+}
+
+/**
+ * Makes the page's browser the saved builds test's own customer, this worker's (saver()), made on the first run, with
+ * a password set for this run alone: no other test signs in as them, so their cart is theirs (#145).
  *
  * @param page The page.
  */
 async function customer( page: Page ): Promise< void > {
-	const user = 'e2e-saver';
+	const index = test.info().parallelIndex;
+	const user = saver( index );
 	const pass = randomUUID();
 	runPhp(
-		`$u = get_user_by( 'login', '${ user }' ); if ( ! $u ) { wp_insert_user( array( 'user_login' => '${ user }', 'user_email' => 'shopper+40@example.com', 'user_pass' => '${ pass }', 'role' => 'customer' ) ); } else { wp_set_password( '${ pass }', $u->ID ); }`
+		`$u = get_user_by( 'login', '${ user }' ); if ( ! $u ) { wp_insert_user( array( 'user_login' => '${ user }', 'user_email' => 'shopper+${
+			400 + index
+		}@example.com', 'user_pass' => '${ pass }', 'role' => 'customer' ) ); } else { wp_set_password( '${ pass }', $u->ID ); }`
 	);
 	expect(
 		await signedIn( page, user, pass ),
@@ -14146,8 +14202,7 @@ test.describe( 'Smart swaps (#135)', () => {
 
 		await page.goto( linkTo( { ...picks, step: 'wheels' } ) );
 		const chosen = page.locator( '.cbuild-card--chosen' );
-		// The swaps shown: the card's line also holds the upload's link, hidden off a deck that takes a graphic (#295, D-2748).
-		const swap = chosen.locator( '.cbuild-swap:visible' );
+		const swap = chosen.locator( '.cbuild-swap' );
 		await expect( swap ).toHaveCount( 1 );
 		await expect( swap ).toHaveAttribute( 'id', 'cbuild-swap-wheels-less' );
 		await expect(
@@ -14189,7 +14244,7 @@ test.describe( 'Smart swaps (#135)', () => {
 		offerSwaps( true );
 		await page.goto( linkTo( { ...picks, step: 'wheels' } ) );
 		await expect(
-			page.locator( '.cbuild-card--chosen .cbuild-swap:visible' )
+			page.locator( '.cbuild-card--chosen .cbuild-swap' )
 		).toHaveCount( 1 );
 		const plainBeside = await height( page, 'wheels 58' );
 
@@ -14647,9 +14702,9 @@ test.describe( 'A hostile theme', () => {
 		return url.toString();
 	};
 	const saved = [ 'Hostile street', 'Hostile park' ];
-	const unsave = () =>
+	const unsave = ( index?: number ) =>
 		runPhp(
-			`$u = get_user_by( 'login', 'e2e-saver' ); if ( $u ) { $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( $s->of( $u->ID ) as $b ) { if ( in_array( $b->name, ${ JSON.stringify(
+			`$u = get_user_by( 'login', '${ saver( index ) }' ); if ( $u ) { $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( $s->of( $u->ID ) as $b ) { if ( in_array( $b->name, ${ JSON.stringify(
 				saved
 			) }, true ) ) { $s->delete( $u->ID, $b->uuid ); } } }`
 		);
@@ -14929,7 +14984,7 @@ test.describe( 'A hostile theme', () => {
 			{ ...street, wheels: id( 'builder-test-wheels-52' ) },
 		];
 		runPhp(
-			`$u = get_user_by( 'login', 'e2e-saver' ); $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( json_decode( '${ JSON.stringify(
+			`$u = get_user_by( 'login', '${ saver() }' ); $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( json_decode( '${ JSON.stringify(
 				builds.map( ( picks, at ) => ( { name: saved[ at ], picks } ) )
 			) }', true ) as $b ) { if ( 'saved' !== $s->save( $u->ID, ${
 				fixture().kit

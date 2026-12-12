@@ -34,6 +34,7 @@ final class GraphicLineTest extends TestCase {
 		'dpi'    => 300,
 		'width'  => 215900,
 		'length' => 812800,
+		'holes'  => array( array( 1, 2 ) ),
 	);
 
 	public function test_a_placed_graphic_is_written_as_the_line_keeps_it_and_read_back(): void {
@@ -42,7 +43,7 @@ final class GraphicLineTest extends TestCase {
 		$line   = GraphicLine::of( 900, 103, self::TOKEN, $placed, $size );
 		self::assertSame( self::STORED, $line->toArray() );
 		self::assertEquals( $line, GraphicLine::read( self::STORED ) );
-		self::assertEquals( new DeckSize( 215900, 812800, array() ), $line->size(), 'the print file needs no holes' );
+		self::assertEquals( $size, $line->size(), 'the deck as sold, its holes with it (D-2827)' );
 	}
 
 	/**
@@ -70,6 +71,20 @@ final class GraphicLineTest extends TestCase {
 	#[DataProvider( 'wrongs' )]
 	public function test_a_line_stored_wrong_reads_as_none( mixed $stored ): void {
 		self::assertNull( GraphicLine::read( $stored ) );
+	}
+
+	// Walkthrough D-8 (D-2827): the line keeps the deck's truck holes as sold, so staff's proof draws them as the
+	// shopper's did; a line kept before them, or with them written wrong, reads with none.
+	public function test_the_holes_are_kept_as_sold_for_the_proof(): void {
+		$line = GraphicLine::read( self::STORED );
+		self::assertNotNull( $line );
+		self::assertEquals( new DeckSize( 215900, 812800, array( array( 1, 2 ) ), 6350 ), $line->size( 6350 ) );
+		self::assertEquals( new DeckSize( 215900, 812800, array( array( 1, 2 ) ) ), $line->size() );
+		self::assertSame( array(), GraphicLine::read( array_diff_key( self::STORED, array( 'holes' => 0 ) ) )?->holes, 'kept before them' );
+		foreach ( array( 'x', array( 'x' ), array( array( 1 ) ), array( array( 1, '2' ) ), array( array( '1', 2 ) ), array( array( 1, 2, 3 ) ), array( 'a' => array( 1, 2 ) ), array_fill( 0, 17, array( 1, 2 ) ) ) as $wrong ) {
+			self::assertSame( array(), GraphicLine::read( array( 'holes' => $wrong ) + self::STORED )?->holes, (string) json_encode( $wrong ) );
+		}
+		self::assertCount( 16, GraphicLine::read( array( 'holes' => array_fill( 0, 16, array( -1, 0 ) ) ) + self::STORED )?->holes ?? array(), 'as many as a deck has' );
 	}
 
 	public function test_the_least_deck_and_the_least_numbers_are_taken(): void {

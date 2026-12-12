@@ -32,6 +32,7 @@ final class ReviewTest extends TestCase {
 				'by'       => 0,
 				'at'       => '',
 				'refunded' => true,
+				'by_hand'  => false,
 			),
 			$pending->toArray()
 		);
@@ -45,6 +46,7 @@ final class ReviewTest extends TestCase {
 				'by'       => 3,
 				'at'       => '2026-12-07 10:00:00',
 				'refunded' => true,
+				'by_hand'  => false,
 			),
 			$approved->toArray()
 		);
@@ -85,6 +87,22 @@ final class ReviewTest extends TestCase {
 		self::assertTrue( Review::pending()->refunded );
 	}
 
+	public function test_a_refusal_whose_refund_is_paid_back_by_hand_says_so(): void {
+		// Walkthrough D-7 (D-2826): a refund the payment method can't send is recorded, and staff pay it back.
+		$at      = new DateTimeImmutable( '2026-12-07 10:00:00', new DateTimeZone( 'UTC' ) );
+		$refused = Review::pending()->refuse( 'Why', 4, $at, true, true );
+		self::assertTrue( $refused?->byHand );
+		self::assertTrue( $refused?->toArray()['by_hand'] ?? null );
+		self::assertEquals( $refused, Review::read( $refused?->toArray() ) );
+		self::assertFalse( Review::pending()->refuse( 'Why', 4, $at, false, true )?->byHand, 'nothing to pay back where nothing was taken' );
+		self::assertFalse( Review::pending()->refuse( 'Why', 4, $at )?->byHand, 'sent by the gateway' );
+		self::assertFalse( Review::pending()->approve( 4, $at )?->byHand );
+		$stored = (array) $refused?->toArray();
+		self::assertFalse( Review::read( array_diff_key( $stored, array( 'by_hand' => 0 ) ) )?->byHand, 'one kept before the flag was sent' );
+		self::assertFalse( Review::read( array( 'by_hand' => 'yes' ) + $stored )?->byHand, 'only true says so' );
+		self::assertFalse( Review::read( array( 'refunded' => false ) + $stored )?->byHand, 'nor where nothing was refunded' );
+	}
+
 	/**
 	 * @return array<string, array{mixed}>
 	 */
@@ -121,6 +139,7 @@ final class ReviewTest extends TestCase {
 			'by'       => 1,
 			'at'       => '2026-12-07 10:00:00',
 			'refunded' => true,
+			'by_hand'  => false,
 		);
 		self::assertSame( $stored, Review::read( $stored )?->toArray() );
 		// Kept before the flag, as A3's own tests made them: refunded, as a refusal then always was.

@@ -177,10 +177,15 @@ fi
 # The readers read the working tree, which holds what is staged unless the doc is staged in part.
 # Never inside a reader: a reader that commits would run the hook again (D-1034). tools/pre-commit-selftest.sh runs this
 # hook, so it is no reader, and it clears the mark for the hook runs it makes.
+# The gates that read a document run too, on any staged Markdown file or readme.txt (CI-2, D-2864): they take two
+# seconds, and nothing else holds them for a change of documents alone before it is pushed. They are tools/gates.sh's
+# own list (CBUILD_GATES_ONLY=docs), so it is not named as left to /verify for them.
 docs=()
+gated=0
 [ -n "${CBUILD_PRE_COMMIT_READERS:-}" ] || while IFS= read -r -d '' file; do
 	case "$file" in
-		*.md | readme.txt | languages/*.po | changelog.d/*) docs+=("$file") ;;
+		*.md | readme.txt) docs+=("$file"); gated=1 ;;
+		languages/*.po | changelog.d/*) docs+=("$file") ;;
 	esac
 done < <(git diff --cached --name-only -z --diff-filter=ACMR)
 if [ ${#docs[@]} -gt 0 ]; then
@@ -211,7 +216,8 @@ if [ ${#docs[@]} -gt 0 ]; then
 						}' "$reader")
 					if [ "$named" -eq 0 ]; then
 						case "$reader" in
-							*-selftest.sh) selftests+=("$reader") ;;
+							tools/gates.sh) [ "$gated" -eq 1 ] || left+=("$reader") ;;
+								*-selftest.sh) selftests+=("$reader") ;;
 							*) left+=("$reader") ;;
 						esac
 					fi ;;
@@ -221,7 +227,7 @@ if [ ${#docs[@]} -gt 0 ]; then
 			| grep -vE '^(tests/Fixtures/|\.githooks/|tools/pre-commit-selftest\.sh:)' \
 			| cut -d: -f1 | sort -u)
 	done
-	if [ ${#unit[@]} -gt 0 ] || [ ${#scripts[@]} -gt 0 ] || [ ${#selftests[@]} -gt 0 ]; then
+	if [ ${#unit[@]} -gt 0 ] || [ ${#scripts[@]} -gt 0 ] || [ ${#selftests[@]} -gt 0 ] || [ "$gated" -eq 1 ]; then
 		# Each reader's output, whole, in tmp/pre-commit/reader-<n>.log, and its last lines printed when it fails: never
 		# Composer's quiet flag, which hid a failing test's reason behind "returned with error code 1" (F1, D-1520).
 		rm -rf tmp/pre-commit
@@ -233,14 +239,18 @@ if [ ${#docs[@]} -gt 0 ]; then
 			readers=$((readers + 1))
 			log="tmp/pre-commit/reader-${readers}.log"
 			echo "pre-commit: ${label}" >&2
-			# Without git's variables for the hook: a reader that makes its own repository would work on this one (D-1048).
+			# Without git's variables for the hook: a reader that makes its own repository would work on this one (D-1048),
+			# and one that lists files by a pattern would list none under the hook's literal pathspecs.
 			if ! env -u GIT_DIR -u GIT_INDEX_FILE -u GIT_WORK_TREE -u GIT_PREFIX -u GIT_COMMON_DIR -u GIT_OBJECT_DIRECTORY \
-				-u GIT_ALTERNATE_OBJECT_DIRECTORIES CBUILD_PRE_COMMIT_READERS=1 "$@" > "$log" 2>&1; then
+				-u GIT_ALTERNATE_OBJECT_DIRECTORIES -u GIT_LITERAL_PATHSPECS CBUILD_PRE_COMMIT_READERS=1 "$@" > "$log" 2>&1; then
 				tail -n 60 "$log" >&2
 				echo "pre-commit: ${label} failed on the staged docs (D-921); its whole output: ${log}" >&2
 				failed=1
 			fi
 		}
+		if [ "$gated" -eq 1 ]; then
+			readers_run "the gates that read a document (tools/gates.sh, CBUILD_GATES_ONLY=docs)" env CBUILD_GATES_ONLY=docs bash tools/gates.sh
+		fi
 		if [ ${#unit[@]} -gt 0 ]; then
 			# shellcheck disable=SC2046 # one word a test file, none with spaces
 			readers_run "the unit tests that read the staged docs: $(printf '%s\n' "${unit[@]}" | sort -u | paste -sd ' ' -)" \

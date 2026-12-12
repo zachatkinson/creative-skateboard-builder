@@ -101,10 +101,28 @@ $button-inline: 0.625rem;
 	border-radius: calc(var(--cbuild-radius) / 2);
 }
 
+// The shopper's graphic, placed in its frame as the placement says: from the frame's inline start, in a frame that is
+// ltr, never a physical `left`, which the right-to-left stylesheet turns into `right` and so mirrors the graphic
+// (D-203; ALL-H-1, D-2828). The board's graphic layer and the deck's photo's place take it.
+@mixin cbuild-placed-art {
+	position: absolute;
+	inset-block-start: var(--cbuild-layer-y);
+	inset-inline-start: var(--cbuild-layer-x);
+	inline-size: var(--cbuild-layer-width);
+	max-inline-size: none;
+	block-size: var(--cbuild-layer-height);
+	object-fit: fill;
+}
+
 @mixin cbuild-focus-ring {
 	outline: 2px solid var(--cbuild-focus);
 	outline-offset: 2px;
 	box-shadow: 0 0 0 var(--cbuild-focus-ring) var(--cbuild-focus-contrast);
+	// The ring comes whole as focus does (#309, D-2791). A theme's transition on every property, as Kadence's button
+	// has, moved the ring's two tones through colours under 3:1 with each other, seen for as long as it ran. A list of
+	// transitions can't leave out four properties of a theme's `all`, so the focused control takes none; its own move
+	// back, as focus leaves, is the theme's again.
+	transition: none;
 }
 
 // The focus ring's light band over what a control already shows inside its edge: a chosen card's line or a pressed
@@ -129,7 +147,8 @@ $button-inline: 0.625rem;
 $board-places: ".cbuild-board, .cbuild-picture__empty, .cbuild-picture--hero .cbuild-picture__items";
 
 // The builder's named breakpoints (D-1298), the one place their widths are written. Each is the builder's own width
-// (its container, cbuild) or, ending in "-screen", the screen's, where the rule is about the page, not the builder.
+// (its container, cbuild), the bar's own (its container, cbuild-bar, D-2811), or, ending in "-screen", the screen's,
+// where the rule is about the page, not the builder.
 // The desktop's two columns start at 64rem and a phone's single column ends at 48rem. A cramped screen, narrower than
 // 320 px or lower than 20rem, as 400 % zoom makes a laptop's 1280 by 720 (320 by 180), has no room for what sticks.
 $-breakpoints: (
@@ -139,6 +158,7 @@ $-breakpoints: (
 	phone: container "(width < 48rem)",
 	compact: container "(width <= 30rem)",
 	small: container "(width < 26rem)",
+	bar-narrow: bar "(width <= 16.25rem)",
 	short-screen: media "(orientation: landscape) and (max-height: 30rem)",
 	tall-screen: media "not ((orientation: landscape) and (max-height: 30rem))",
 	stacked-screen: media "(320px <= width < 64rem) and (height >= 20rem)",
@@ -155,6 +175,10 @@ $-breakpoints: (
 	}
 	@if list.nth($query, 1) == container {
 		@container cbuild #{list.nth($query, 2)} {
+			@content;
+		}
+	} @else if list.nth($query, 1) == bar {
+		@container cbuild-bar #{list.nth($query, 2)} {
 			@content;
 		}
 	} @else {

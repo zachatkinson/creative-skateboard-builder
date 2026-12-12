@@ -19,7 +19,10 @@ lock_holder() {
 }
 
 # lock_clear <dir> <seen>: removes the lock if its holder is still the one judged gone ('' for none written) and is not
-# running. Another clearer at work is left to it; one that died at it, its lock a minute old, is taken over.
+# running. Another clearer at work is left to it; one that died at it, its lock a minute old, is taken over. A lock
+# with no pid is removed only once it is over a minute old: its maker writes the pid straight after making it, so a
+# fresh one is a lock being made, not the pidless one a waiter saw before another waiter cleared that and made its own
+# (ALL-N-10, D-2865). A lock left pidless by a maker that died there is so taken over a minute or two late.
 lock_clear() {
 	local dir="$1" seen="$2" clearing="$1.breaking" now
 	if ! mkdir "$clearing" 2> /dev/null; then
@@ -29,8 +32,12 @@ lock_clear() {
 		return 0
 	fi
 	now="$(lock_holder "$dir")"
-	if [ "$now" = "$seen" ] && { [ -z "$now" ] || ! kill -0 "$now" 2> /dev/null; }; then
-		rm -rf "$dir"
+	if [ "$now" = "$seen" ]; then
+		if [ -z "$now" ]; then
+			[ -z "$(find "$dir" -maxdepth 0 -mmin +1 2> /dev/null)" ] || rm -rf "$dir"
+		elif ! kill -0 "$now" 2> /dev/null; then
+			rm -rf "$dir"
+		fi
 	fi
 	rm -rf "$clearing"
 }

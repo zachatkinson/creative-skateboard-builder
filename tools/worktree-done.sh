@@ -77,7 +77,9 @@ say "remove worktree" "$path"
 case "$branch" in
 	HEAD) echo "No branch to delete: ${path} is detached." ;;
 	main) echo "Kept: the branch main." ;;
-	*) say "delete branch" "$branch" ;;
+	# With the commit it was at: the branch is deleted whether or not git counts it merged, as a cherry-picked one is
+	# not, and `git branch <name> <commit>` brings it back (CI-5, D-2865).
+	*) say "delete branch" "$branch (was $(git -C "$path" rev-parse --short HEAD))" ;;
 esac
 if [ "$dry" = 0 ]; then
 	clear_acls "$path"

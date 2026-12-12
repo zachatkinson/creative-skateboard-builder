@@ -53,10 +53,15 @@ final class GraphicReviewBox {
 	public const string STYLE = 'cbuild-graphic-review';
 
 	/**
-	 * Its stylesheet in assets/src/inline/, read through `Support\Inline::text()` (COH-D-10, D-2368): the proof's boxes,
-	 * placed as the builder's stylesheet places them, and the guides told apart by their line.
+	 * Its stylesheet in assets/src/inline/, read through `Support\Inline::text()` (COH-D-10, D-2368): each line's proof
+	 * beside its facts and controls.
 	 */
 	private const string SHEET = 'order-graphic.css';
+
+	/**
+	 * The proof's deck and guides, the shopper's own sheet, which the builder's stylesheet takes in (D-2827).
+	 */
+	private const string DECK = 'graphic-deck.css';
 
 	/**
 	 * Each order's lines, as worked out when the box is added.
@@ -101,7 +106,7 @@ final class GraphicReviewBox {
 		$this->shown[ $order->get_id() ] = $lines;
 		add_meta_box( self::ID, __( 'Your own graphic', 'creative-skateboard-builder' ), array( $this, 'render' ), $screen, 'normal', 'high' );
 		wp_register_style( self::STYLE, false, array(), CBUILD_VERSION );
-		wp_add_inline_style( self::STYLE, Inline::text( self::SHEET ) );
+		wp_add_inline_style( self::STYLE, Inline::text( self::DECK ) . Inline::text( self::SHEET ) );
 		wp_enqueue_style( self::STYLE );
 	}
 
@@ -149,11 +154,12 @@ final class GraphicReviewBox {
 		$refusal = ReviewRefusal::tryFrom( $code );
 		// Each says the shopper is emailed only where the shop sends that email (A4's audit, F10, D-2695).
 		$text = match ( $code ) {
-			'approve'       => self::emailed( GraphicApprovedEmail::class ) ? __( 'Approved. The print file is being made, and the shopper is emailed.', 'creative-skateboard-builder' ) : __( 'Approved. The print file is being made.', 'creative-skateboard-builder' ),
-			'refuse'        => self::emailed( GraphicRefusedEmail::class ) ? __( 'Refused. The deck is refunded, and the shopper is emailed why.', 'creative-skateboard-builder' ) : __( 'Refused. The deck is refunded.', 'creative-skateboard-builder' ),
-			'refuse_unpaid' => self::emailed( GraphicRefusedEmail::class ) ? __( 'Refused. Nothing was refunded, as the order isn\'t paid, and the shopper is emailed why.', 'creative-skateboard-builder' ) : __( 'Refused. Nothing was refunded, as the order isn\'t paid.', 'creative-skateboard-builder' ),
-			'again'         => __( 'The print file is being made again.', 'creative-skateboard-builder' ),
-			default         => null === $refusal ? '' : ReviewWords::refused( $refusal ),
+			'approve'        => self::emailed( GraphicApprovedEmail::class ) ? __( 'Approved. The print file is being made, and the shopper is emailed.', 'creative-skateboard-builder' ) : __( 'Approved. The print file is being made.', 'creative-skateboard-builder' ),
+			'refuse'         => self::emailed( GraphicRefusedEmail::class ) ? __( 'Refused. The deck is refunded, and the shopper is emailed why.', 'creative-skateboard-builder' ) : __( 'Refused. The deck is refunded.', 'creative-skateboard-builder' ),
+			'refuse_by_hand' => self::emailed( GraphicRefusedEmail::class ) ? __( 'Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself. The shopper is emailed why.', 'creative-skateboard-builder' ) : ReviewWords::paidBack(),
+			'refuse_unpaid'  => self::emailed( GraphicRefusedEmail::class ) ? __( 'Refused. Nothing was refunded, as the order isn\'t paid, and the shopper is emailed why.', 'creative-skateboard-builder' ) : __( 'Refused. Nothing was refunded, as the order isn\'t paid.', 'creative-skateboard-builder' ),
+			'again'          => __( 'The print file is being made again.', 'creative-skateboard-builder' ),
+			default          => null === $refusal ? '' : ReviewWords::refused( $refusal ),
 		};
 		return array(
 			'text'  => $text,

@@ -47,7 +47,7 @@ if ( array() === $changelog ) {
 	exit( 1 );
 }
 foreach ( $changelog as $line ) {
-	if ( 1 === preg_match( '/\bD-\d{3}\b|`|\\\\|\bsrc\//', $line ) ) {
+	if ( 1 === preg_match( '/\bD-\d+\b|`|\\\\|\bsrc\//', $line ) ) {
 		fwrite( STDERR, "readme.txt's changelog is the shop owner's: no decision numbers, code or paths. Found: {$line}\n" );
 		exit( 1 );
 	}
