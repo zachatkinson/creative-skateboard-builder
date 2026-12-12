@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-10T05:06:58+00:00\n"
+"PO-Revision-Date: 2026-12-12T06:12:40+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.10.0\n"
@@ -165,7 +165,7 @@ msgid "Builder"
 msgstr "Configurateur"
 
 #: src/Admin/BuildTab.php:220
-#: src/Cart/KitLineEntries.php:91
+#: src/Cart/KitLineEntries.php:93
 #: src/Order/BuildBox.php:85
 #: src/Order/OrderLineWords.php:200
 #: src/Order/WorkshopWords.php:246
@@ -318,6 +318,7 @@ msgstr "Les deux : l’image 2D avec Voir en 3D"
 
 #: src/Admin/BuildTab/Cards.php:181
 #: src/Admin/PartSpecs/Groups.php:182
+#: templates/admin/tickets.php:81
 msgid "Deck"
 msgstr "Planche"
 
@@ -379,7 +380,7 @@ msgid "Layout"
 msgstr "Disposition"
 
 #: src/Admin/BuildTab/CardTitles.php:41
-#: src/Cart/KitLineEntries.php:125
+#: src/Cart/KitLineEntries.php:127
 #: src/Front/CompareView.php:293
 #: src/Order/OrderLineWords.php:199
 #: src/Order/OrdersList.php:47
@@ -1113,8 +1114,8 @@ msgid "Link to this build"
 msgstr "Lien vers ce montage"
 
 #: src/Admin/BuildTab/Switches.php:139
-#: src/Cart/GraphicCartHooks.php:211
-#: src/Order/GraphicReviewBox.php:102
+#: src/Order/GraphicReviewBox.php:107
+#: src/Words/ProofWords.php:43
 #: templates/builder/graphic.php:25
 msgid "Your own graphic"
 msgstr "Votre propre image"
@@ -3340,7 +3341,7 @@ msgstr "Un tableau donne aux trucks leur largeur d’essieu et leurs planches pa
 
 #: src/Admin/SpecTables/ChartTable.php:89
 #: src/Privacy/BuildExport.php:60
-#: templates/admin/tickets.php:91
+#: templates/admin/tickets.php:95
 msgid "Parts"
 msgstr "Pièces"
 
@@ -3570,18 +3571,18 @@ msgstr "Pour une pièce, son nom avec le libellé de son emplacement."
 msgid "For a part, what the cart says when its build is removed."
 msgstr "Pour une pièce, ce que le panier affiche quand son montage est retiré."
 
-#: src/Cart/KitLineEntries.php:54
+#: src/Cart/KitLineEntries.php:55
 msgid "Edit build"
 msgstr "Modifier le montage"
 
 #. translators: %s: the kit's name, such as Street complete.
-#: src/Cart/KitLineEntries.php:56
+#: src/Cart/KitLineEntries.php:57
 #, php-format
 msgid "Edit build: %s"
 msgstr "Modifier le montage : %s"
 
 #. translators: 1: what a build's assembly costs, such as $15.00; 2: the Edit build link.
-#: src/Cart/KitLineEntries.php:103
+#: src/Cart/KitLineEntries.php:105
 #, php-format
 msgctxt "a kit's line: its assembly, then Edit build"
 msgid "%1$s %2$s"
@@ -4231,37 +4232,41 @@ msgstr "%s, en rupture de stock"
 msgid "Size for %s"
 msgstr "Taille pour %s"
 
-#: src/Front/BuilderView/PictureView.php:45
+#: src/Front/BuilderView/PictureView.php:47
 msgid "Your board"
 msgstr "Votre planche"
 
-#: src/Front/BuilderView/PictureView.php:49
+#: src/Front/BuilderView/PictureView.php:47
+msgid "Your deck"
+msgstr "Votre planche"
+
+#: src/Front/BuilderView/PictureView.php:51
 msgid "Pick a deck to start"
 msgstr "Choisissez une planche pour commencer"
 
-#: src/Front/BuilderView/PictureView.php:62
+#: src/Front/BuilderView/PictureView.php:64
 msgctxt "the side of the board shown"
 msgid "Underside"
 msgstr "Dessous"
 
-#: src/Front/BuilderView/PictureView.php:63
+#: src/Front/BuilderView/PictureView.php:65
 msgctxt "the side of the board shown"
 msgid "Top"
 msgstr "Dessus"
 
-#: src/Front/BuilderView/PictureView.php:67
+#: src/Front/BuilderView/PictureView.php:69
 msgid "Seen from underneath."
 msgstr "Vue du dessous."
 
-#: src/Front/BuilderView/PictureView.php:68
+#: src/Front/BuilderView/PictureView.php:70
 msgid "Seen from the top."
 msgstr "Vue du dessus."
 
-#: src/Front/BuilderView/PictureView.php:72
+#: src/Front/BuilderView/PictureView.php:74
 msgid "Seen from underneath"
 msgstr "Vue de dessous"
 
-#: src/Front/BuilderView/PictureView.php:73
+#: src/Front/BuilderView/PictureView.php:75
 msgid "Seen from the top"
 msgstr "Vue de dessus"
 
@@ -4621,48 +4626,48 @@ msgstr "%s : faites d’abord un choix."
 msgid "Back: %s"
 msgstr "Retour : %s"
 
-#: src/Front/BuilderView/SummaryView.php:58
+#: src/Front/BuilderView/SummaryView.php:59
 msgid "Your build"
 msgstr "Votre montage"
 
-#: src/Front/BuilderView/SummaryView.php:61
+#: src/Front/BuilderView/SummaryView.php:62
 #: src/Words/NameWords.php:96
 msgid "Nothing is chosen yet."
 msgstr "Rien n’est encore choisi."
 
-#: src/Front/BuilderView/SummaryView.php:69
+#: src/Front/BuilderView/SummaryView.php:70
 msgid "Remove assembly"
 msgstr "Retirer l’assemblage"
 
-#: src/Front/BuilderView/SummaryView.php:69
+#: src/Front/BuilderView/SummaryView.php:70
 msgid "Add assembly"
 msgstr "Ajouter l’assemblage"
 
 #. translators: %s: an amount of money, such as $12.00.
-#: src/Front/BuilderView/SummaryView.php:73
+#: src/Front/BuilderView/SummaryView.php:74
 #, php-format
 msgid "Build discount: %s"
 msgstr "Rabais sur le montage : %s"
 
-#: src/Front/BuilderView/SummaryView.php:74
+#: src/Front/BuilderView/SummaryView.php:75
 #: templates/builder/bar.php:21
 msgid "Total"
 msgstr "Total"
 
 #. translators: %s: an amount of money, such as $184.00.
-#: src/Front/BuilderView/SummaryView.php:80
+#: src/Front/BuilderView/SummaryView.php:81
 #, php-format
 msgid "A complete board from about %s"
 msgstr "Une planche complète à partir d’environ %s"
 
 #. translators: %s: how many of a part a build takes.
-#: src/Front/BuilderView/SummaryView.php:107
+#: src/Front/BuilderView/SummaryView.php:108
 #, php-format
 msgid "× %s"
 msgstr "× %s"
 
 #. translators: %s: the build's total, such as $184.00.
-#: src/Front/BuilderView/SummaryView.php:136
+#: src/Front/BuilderView/SummaryView.php:138
 #: src/Front/ShareCard.php:144
 #, php-format
 msgid "Total: %s"
@@ -5330,7 +5335,7 @@ msgstr "Tableau de caractéristiques"
 msgid "%1$s: %2$s × %3$s"
 msgstr "%1$s : %2$s × %3$s"
 
-#: src/Order/EmailPicture.php:79
+#: src/Order/EmailPicture.php:91
 msgid "The build, as drawn"
 msgstr "Le montage, tel que dessiné"
 
@@ -5338,40 +5343,44 @@ msgstr "Le montage, tel que dessiné"
 msgid "This print file isn't made yet, or is gone. Make it again from the order."
 msgstr "Ce fichier d’impression n’est pas encore prêt, ou il n’existe plus. Préparez-le de nouveau depuis la commande."
 
-#: src/Order/GraphicReviewActions.php:248
+#: src/Order/GraphicReviewActions.php:253
 msgid "You are not allowed to review shoppers' graphics."
 msgstr "Vous n’avez pas le droit d’examiner les images des clients."
 
-#: src/Order/GraphicReviewActions.php:256
+#: src/Order/GraphicReviewActions.php:261
 msgid "This form has expired. Go back to the order and try again."
 msgstr "Ce formulaire a expiré. Revenez à la commande et réessayez."
 
-#: src/Order/GraphicReviewBox.php:152
+#: src/Order/GraphicReviewBox.php:157
 msgid "Approved. The print file is being made, and the shopper is emailed."
 msgstr "Approuvée. Le fichier d’impression est en préparation, et le client en est avisé par courriel."
 
-#: src/Order/GraphicReviewBox.php:152
+#: src/Order/GraphicReviewBox.php:157
 msgid "Approved. The print file is being made."
 msgstr "Approuvée. Le fichier d’impression est en préparation."
 
-#: src/Order/GraphicReviewBox.php:153
+#: src/Order/GraphicReviewBox.php:158
 msgid "Refused. The deck is refunded, and the shopper is emailed why."
 msgstr "Refusée. La planche est remboursée, et le client reçoit un courriel qui dit pourquoi."
 
-#: src/Order/GraphicReviewBox.php:153
+#: src/Order/GraphicReviewBox.php:158
 msgid "Refused. The deck is refunded."
 msgstr "Refusée. La planche est remboursée."
 
-#: src/Order/GraphicReviewBox.php:154
+#: src/Order/GraphicReviewBox.php:159
+msgid "Refused. Nothing was paid back, as the payment method can't send refunds. Pay the shopper back yourself. The shopper is emailed why."
+msgstr "Refusée. Rien n’a été remboursé, car le mode de paiement ne peut pas envoyer de remboursement. Remboursez le client vous-même. Le client reçoit un courriel qui dit pourquoi."
+
+#: src/Order/GraphicReviewBox.php:160
 msgid "Refused. Nothing was refunded, as the order isn't paid, and the shopper is emailed why."
 msgstr "Refusée. Rien n’a été remboursé, car la commande n’est pas payée, et le client reçoit un courriel qui dit pourquoi."
 
-#: src/Order/GraphicReviewBox.php:154
-#: src/Words/ReviewWords.php:127
+#: src/Order/GraphicReviewBox.php:160
+#: src/Words/ReviewWords.php:129
 msgid "Refused. Nothing was refunded, as the order isn't paid."
 msgstr "Refusée. Rien n’a été remboursé, car la commande n’est pas payée."
 
-#: src/Order/GraphicReviewBox.php:155
+#: src/Order/GraphicReviewBox.php:161
 msgid "The print file is being made again."
 msgstr "Le fichier d’impression est de nouveau en préparation."
 
@@ -6776,55 +6785,55 @@ msgstr "+%s de plus que votre choix"
 msgid "%s less"
 msgstr "%s de moins"
 
-#: src/Words/ProofWords.php:32
+#: src/Words/ProofWords.php:33
 msgid "A one-off deck can't be returned unless it arrives faulty."
 msgstr "Une planche unique ne peut pas être retournée, sauf si elle arrive défectueuse."
 
 #. translators: %s: the returns notice, "A one-off deck can't be returned unless it arrives faulty."
-#: src/Words/ProofWords.php:43
+#: src/Words/ProofWords.php:54
 #, php-format
 msgid "Printed once the shop approves it. %s"
 msgstr "Imprimée une fois approuvée par la boutique. %s"
 
+#: src/Words/ProofWords.php:73
+msgid "The shop can't print it, and has refunded the deck."
+msgstr "La boutique ne peut pas l’imprimer, et a remboursé la planche."
+
+#: src/Words/ProofWords.php:74
+msgid "The shop can't print it. Nothing was taken for the deck, so there is nothing to refund."
+msgstr "La boutique ne peut pas l’imprimer. Rien n’a été prélevé pour la planche, il n’y a donc rien à rembourser."
+
 #. translators: %s: the returns notice, "A one-off deck can't be returned unless it arrives faulty."
-#: src/Words/ProofWords.php
+#: src/Words/ProofWords.php:78
 #, php-format
 msgid "The shop approved it, and it goes to print. %s"
 msgstr "La boutique l’a approuvée, et elle part à l’impression. %s"
 
-#: src/Words/ProofWords.php
-msgid "The shop can't print it, and has refunded the deck."
-msgstr "La boutique ne peut pas l’imprimer, et a remboursé la planche."
-
-#: src/Words/ProofWords.php
-msgid "The shop can't print it. Nothing was taken for the deck, so there is nothing to refund."
-msgstr "La boutique ne peut pas l’imprimer. Rien n’a été prélevé pour la planche, il n’y a donc rien à rembourser."
-
 #. translators: %s: the days a deck with the shopper's own graphic adds, such as 21.
-#: src/Words/ProofWords.php:61
+#: src/Words/ProofWords.php:99
 #, php-format
 msgid "Your own graphic adds %s day, for the shop to check it and print the deck."
 msgid_plural "Your own graphic adds %s days, for the shop to check it and print the deck."
 msgstr[0] "Votre propre image ajoute %s jour, le temps que la boutique la vérifie et imprime la planche."
 msgstr[1] "Votre propre image ajoute %s jours, le temps que la boutique la vérifie et imprime la planche."
 
-#: src/Words/ProofWords.php:75
+#: src/Words/ProofWords.php:113
 msgid "White in your graphic prints white."
 msgstr "Le blanc de votre image s’imprime en blanc."
 
-#: src/Words/ProofWords.php:76
+#: src/Words/ProofWords.php:114
 msgid "White in your graphic isn't printed, so the wood shows through, as the proof shows."
 msgstr "Le blanc de votre image n’est pas imprimé, donc le bois paraît, comme le montre l’épreuve."
 
-#: src/Words/ProofWords.php:88
+#: src/Words/ProofWords.php:126
 msgid "Your graphic isn't on this deck any more. Place it again on the deck step, or remove it."
 msgstr "Votre image n’est plus sur cette planche. Placez-la de nouveau à l’étape de la planche, ou retirez-la."
 
-#: src/Words/ProofWords.php:89
+#: src/Words/ProofWords.php:127
 msgid "Your graphic is too low in resolution to print at this size. Make it smaller on the deck step, or use a larger image."
 msgstr "La résolution de votre image est trop basse pour l’imprimer à cette taille. Réduisez-la à l’étape de la planche, ou utilisez une image plus grande."
 
-#: src/Words/ProofWords.php:90
+#: src/Words/ProofWords.php:128
 msgid "Check the proof, then tick both boxes under it to add this build to your cart."
 msgstr "Vérifiez l’épreuve, puis cochez les deux cases en dessous pour ajouter ce montage à votre panier."
 
@@ -6934,134 +6943,144 @@ msgstr "La résolution de l’image est trop basse pour bien l’imprimer sur la
 msgid "The graphic shows something the shop doesn't print."
 msgstr "L’image montre quelque chose que la boutique n’imprime pas."
 
-#: src/Words/ReviewWords.php:124
+#: src/Words/ReviewWords.php:125
 msgid "Waiting for approval. Nothing prints until you approve it."
 msgstr "En attente d’approbation. Rien n’est imprimé avant que vous l’approuviez."
 
-#: src/Words/ReviewWords.php:125
+#: src/Words/ReviewWords.php:126
 msgid "Approved for print."
 msgstr "Approuvée pour l’impression."
 
-#: src/Words/ReviewWords.php:126
+#: src/Words/ReviewWords.php:128
 msgid "Refused, and the deck refunded."
 msgstr "Refusée, et la planche remboursée."
 
-#: src/Words/ReviewWords.php
+#: src/Words/ReviewWords.php:145
 msgid "The deck is custom printed with the shopper's own graphic."
 msgstr "La planche est imprimée sur mesure avec la propre image du client."
 
-#: src/Words/ReviewWords.php
+#: src/Words/ReviewWords.php:148
 msgid "Its print file is made."
 msgstr "Son fichier d’impression est prêt."
 
-#: src/Words/ReviewWords.php
+#: src/Words/ReviewWords.php:149
 msgid "Its print file isn't made yet."
 msgstr "Son fichier d’impression n’est pas encore prêt."
 
-#: src/Words/ReviewWords.php:140
+#: src/Words/ReviewWords.php:163
 msgid "This order has no such deck with a graphic. Reload the order and try again."
 msgstr "Cette commande n’a pas cette planche avec une image. Rechargez la commande et réessayez."
 
-#: src/Words/ReviewWords.php:141
+#: src/Words/ReviewWords.php:164
 msgid "This graphic was decided already. Reload the order to see how."
 msgstr "Une décision a déjà été prise pour cette image. Rechargez la commande pour la voir."
 
-#: src/Words/ReviewWords.php:142
+#: src/Words/ReviewWords.php:165
 msgid "Approve the graphic before its print file is made."
 msgstr "Approuvez l’image avant que son fichier d’impression soit préparé."
 
-#: src/Words/ReviewWords.php:143
+#: src/Words/ReviewWords.php:166
 msgid "Choose a reason to refuse the graphic."
 msgstr "Choisissez une raison de refuser l’image."
 
-#: src/Words/ReviewWords.php:144
+#: src/Words/ReviewWords.php:167
 msgid "WooCommerce couldn't refund the deck, so the graphic is still waiting. Check the order's notes, then try again."
 msgstr "WooCommerce n’a pas pu rembourser la planche, donc l’image est toujours en attente. Consultez les notes de la commande, puis réessayez."
 
-#: src/Words/ReviewWords.php:145
+#: src/Words/ReviewWords.php:168
 msgid "This graphic is being refused in another window. Reload the order in a moment to see how it went."
 msgstr "Cette image est en train d’être refusée dans une autre fenêtre. Rechargez la commande dans un instant pour voir le résultat."
 
-#: src/Words/ReviewWords.php:146
+#: src/Words/ReviewWords.php:169
 msgid "This order is cancelled, failed or refunded, so its graphic isn't printed."
 msgstr "Cette commande est annulée, échouée ou remboursée ; son image n’est donc pas imprimée."
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:159
+#: src/Words/ReviewWords.php:182
 #, php-format
 msgid "Your own graphic on %s is approved and goes to print."
 msgstr "Votre propre image sur %s est approuvée et part à l’impression."
 
 #. translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence.
-#: src/Words/ReviewWords.php:174
+#: src/Words/ReviewWords.php:198
 #, php-format
 msgid "The shop can't print your own graphic on %1$s. Nothing was taken for the deck, so there is nothing to refund. %2$s"
 msgstr "La boutique ne peut pas imprimer votre propre image sur %1$s. Rien n’a été prélevé pour la planche, il n’y a donc rien à rembourser. %2$s"
 
 #. translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence.
-#: src/Words/ReviewWords.php:177
+#: src/Words/ReviewWords.php:202
+#, php-format
+msgid "The shop can't print your own graphic on %1$s, and will pay you back for the deck. %2$s"
+msgstr "La boutique ne peut pas imprimer votre propre image sur %1$s, et vous remboursera la planche. %2$s"
+
+#. translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence.
+#: src/Words/ReviewWords.php:205
 #, php-format
 msgid "The shop can't print your own graphic on %1$s, and has refunded the deck. %2$s"
 msgstr "La boutique ne peut pas imprimer votre propre image sur %1$s, et a remboursé la planche. %2$s"
 
-#: src/Words/ReviewWords.php:186
+#: src/Words/ReviewWords.php:214
 msgid "Nothing was refunded, as the order isn't paid. Take the deck off the order before it is paid."
 msgstr "Rien n’a été remboursé, car la commande n’est pas payée. Retirez la planche de la commande avant qu’elle soit payée."
 
 #. translators: %s: what WooCommerce or the payment method said, which may be empty.
-#: src/Words/ReviewWords.php:196
+#: src/Words/ReviewWords.php:224
 #, php-format
 msgid "WooCommerce couldn't refund the deck, so the graphic is still waiting. It said: %s"
 msgstr "WooCommerce n’a pas pu rembourser la planche, l’image attend donc toujours. Son message : %s"
 
-#: src/Words/ReviewWords.php:205
+#: src/Words/ReviewWords.php:234
+msgid "Refused. Nothing was paid back, as the payment method can't send refunds. Pay the shopper back yourself."
+msgstr "Refusée. Rien n’a été remboursé, car le mode de paiement ne peut pas envoyer de remboursement. Remboursez le client vous-même."
+
+#: src/Words/ReviewWords.php:243
 msgid "The deck's refund is recorded, but the payment method can't send it. Pay it back to the shopper yourself."
 msgstr "Le remboursement de la planche est enregistré, mais le mode de paiement ne peut pas l’envoyer. Remboursez vous-même le client."
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:219
+#: src/Words/ReviewWords.php:257
 #, php-format
 msgid "The print file for %s is made. Download it from the Your own graphic box."
 msgstr "Le fichier d’impression de %s est prêt. Téléchargez-le depuis la boîte Votre propre image."
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:221
+#: src/Words/ReviewWords.php:259
 #, php-format
 msgid "No print file was made for %s, as its graphic isn't approved."
 msgstr "Aucun fichier d’impression n’a été préparé pour %s, car son image n’est pas approuvée."
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:223
+#: src/Words/ReviewWords.php:261
 #, php-format
 msgid "No print file was made for %s: the shopper's graphic is gone from the server."
 msgstr "Aucun fichier d’impression n’a été préparé pour %s : l’image du client n’est plus sur le serveur."
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:225
+#: src/Words/ReviewWords.php:263
 #, php-format
 msgid "No print file was made for %s: at this resolution it is too large to make. Lower the print resolution in the settings, then make it again from the Your own graphic box."
 msgstr "Aucun fichier d’impression n’a été préparé pour %s : à cette résolution, il est trop grand. Baissez la résolution d’impression dans les réglages, puis préparez-le de nouveau depuis la boîte Votre propre image."
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:227
+#: src/Words/ReviewWords.php:265
 #, php-format
 msgid "No print file was made for %s: the server couldn't read the graphic or write the file. Make it again from the Your own graphic box."
 msgstr "Aucun fichier d’impression n’a été préparé pour %s : le serveur n’a pas pu lire l’image ou écrire le fichier. Préparez-le de nouveau depuis la boîte Votre propre image."
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:229
+#: src/Words/ReviewWords.php:267
 #, php-format
 msgid "No print file was made for %s: the server hasn't the memory to make it. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box."
 msgstr "Aucun fichier d’impression n’a été préparé pour %s : le serveur n’a pas la mémoire nécessaire. Baissez la résolution d’impression dans les réglages, ou demandez à l’hébergeur plus de mémoire ou ImageMagick, puis préparez-le de nouveau depuis la boîte Votre propre image."
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:231
+#: src/Words/ReviewWords.php:269
 #, php-format
 msgid "No print file was made for %s: the server hasn't the free space to keep it. Free some space on the host, ask the host for more, or lower Free space to keep in the settings, then make it again from the Your own graphic box."
 msgstr "Aucun fichier d’impression n’a été préparé pour %s : le serveur n’a pas l’espace libre pour le garder. Libérez de l’espace chez l’hébergeur, demandez-lui-en plus, ou baissez Espace libre à garder dans les réglages, puis préparez-le de nouveau depuis la boîte Votre propre image."
 
 #. translators: 1: the deck's name. 2: the print file's width in pixels. 3: its height. 4: the memory it needs, in megabytes.
-#: src/Words/ReviewWords.php:249
+#: src/Words/ReviewWords.php:287
 #, php-format
 msgid "No print file was made for %1$s: at %2$s by %3$s pixels it needs about %4$s MB of memory, more than the server leaves for images. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box."
 msgstr "Aucun fichier d’impression n’a été préparé pour %1$s : à %2$s sur %3$s pixels, il demande environ %4$s Mo de mémoire, plus que ce que le serveur laisse aux images. Baissez la résolution d’impression dans les réglages, ou demandez à l’hébergeur plus de mémoire ou ImageMagick, puis préparez-le de nouveau depuis la boîte Votre propre image."
@@ -7639,61 +7658,65 @@ msgstr "Télécharger le fichier CSV"
 msgid "The order's lines no longer match the build. Check them before you print the assembly ticket."
 msgstr "Les lignes de la commande ne correspondent plus au montage. Vérifiez-les avant d’imprimer la fiche d’assemblage."
 
-#: templates/admin/order-build.php:43
+#: templates/admin/order-build.php:46
 msgid "A board takes"
 msgstr "Par planche"
 
-#: templates/admin/order-build.php:44
+#: templates/admin/order-build.php:47
 msgid "Specs as sold"
 msgstr "Caractéristiques à la vente"
 
-#: templates/admin/order-build.php:68
+#: templates/admin/order-build.php:67
 msgid "Print assembly ticket"
 msgstr "Imprimer la fiche d’assemblage"
 
-#: templates/admin/order-build.php:69
+#: templates/admin/order-build.php:68
 msgid "(opens in a new tab)"
 msgstr "(s’ouvre dans un nouvel onglet)"
 
-#: templates/admin/order-graphic.php:50
+#: templates/admin/order-graphic.php:42
+msgid "Proof: the shopper's graphic as it prints on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes"
+msgstr "Épreuve : l’image du client telle qu’elle s’imprime sur la planche, nez vers le haut, avec la ligne de coupe, le fond perdu, la zone sûre et les trous des trucks"
+
+#: templates/admin/order-graphic.php:54
 msgid "The shopper's graphic is gone from the server."
 msgstr "L’image du client n’est plus sur le serveur."
 
 #. translators: %s: the graphic's resolution at its printed size, such as 300.
-#: templates/admin/order-graphic.php:55
+#: templates/admin/order-graphic.php:59
 #, php-format
 msgid "Printed at %s DPI at its placed size."
 msgstr "Imprimée à %s PPP à la taille où elle est placée."
 
-#: templates/admin/order-graphic.php:57
+#: templates/admin/order-graphic.php:61
 msgid "Open the original"
 msgstr "Ouvrir l’original"
 
-#: templates/admin/order-graphic.php:61
+#: templates/admin/order-graphic.php:65
 msgid "Approve for print"
 msgstr "Approuver pour l’impression"
 
-#: templates/admin/order-graphic.php:63
+#: templates/admin/order-graphic.php:67
 msgid "Reason to refuse"
 msgstr "Raison du refus"
 
-#: templates/admin/order-graphic.php:65
+#: templates/admin/order-graphic.php:69
 msgid "Choose a reason"
 msgstr "Choisir une raison"
 
-#: templates/admin/order-graphic.php:70
+#: templates/admin/order-graphic.php:74
 msgid "Refuse and refund the deck"
 msgstr "Refuser et rembourser la planche"
 
-#: templates/admin/order-graphic.php:75
+#: templates/admin/order-graphic.php:79
 msgid "Download the print file"
 msgstr "Télécharger le fichier d’impression"
 
-#: templates/admin/order-graphic.php:77
+#: templates/admin/order-graphic.php:81
 msgid "The print file is being made. Reload the order in a minute."
 msgstr "Le fichier d’impression est en préparation. Rechargez la commande dans une minute."
 
-#: templates/admin/order-graphic.php:79
+#: templates/admin/order-graphic.php:83
 msgid "Make the print file again"
 msgstr "Préparer de nouveau le fichier d’impression"
 
@@ -7842,15 +7865,15 @@ msgstr "Client"
 msgid "Board"
 msgstr "Planche"
 
-#: templates/admin/tickets.php:83
+#: templates/admin/tickets.php:87
 msgid "The order's lines no longer match this build. Check the order before you start."
 msgstr "Les lignes de la commande ne correspondent plus à ce montage. Vérifiez la commande avant de commencer."
 
-#: templates/admin/tickets.php:96
+#: templates/admin/tickets.php:100
 msgid "How many"
 msgstr "Quantité"
 
-#: templates/admin/tickets.php:97
+#: templates/admin/tickets.php:101
 msgid "Specs"
 msgstr "Caractéristiques"
 
@@ -7975,11 +7998,11 @@ msgstr "Vous vérifiez l’épreuve et la confirmez au récapitulatif, avant d�
 msgid "Your graphic's proof"
 msgstr "L’épreuve de votre image"
 
-#: templates/builder/proof.php:18
+#: templates/builder/proof.php:21
 msgid "Proof: your graphic as it prints on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes"
 msgstr "Épreuve : votre image telle qu’elle s’imprime sur la planche, nez vers le haut, avec la ligne de coupe, le fond perdu, la zone sûre et les trous des trucks"
 
-#: templates/builder/proof.php:31
+#: templates/builder/proof.php:26
 msgid "Print comes out a little darker than a screen shows it."
 msgstr "L’impression ressort un peu plus foncée que ce que montre un écran."
 
@@ -8244,25 +8267,3 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
-
-#: src/Front/BuilderView/PictureView.php:46
-msgid "Your deck"
-msgstr "Votre planche"
-
-#: src/Words/ReviewWords.php:228
-msgid "Refused. Nothing was paid back, as the payment method can't send refunds. Pay the shopper back yourself."
-msgstr "Refusée. Rien n’a été remboursé, car le mode de paiement ne peut pas envoyer de remboursement. Remboursez le client vous-même."
-
-#: src/Order/GraphicReviewBox.php:158
-msgid "Refused. Nothing was paid back, as the payment method can't send refunds. Pay the shopper back yourself. The shopper is emailed why."
-msgstr "Refusée. Rien n’a été remboursé, car le mode de paiement ne peut pas envoyer de remboursement. Remboursez le client vous-même. Le client reçoit un courriel qui dit pourquoi."
-
-#. translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence.
-#: src/Words/ReviewWords.php:186
-#, php-format
-msgid "The shop can't print your own graphic on %1$s, and will pay you back for the deck. %2$s"
-msgstr "La boutique ne peut pas imprimer votre propre image sur %1$s, et vous remboursera la planche. %2$s"
-
-#: templates/admin/order-graphic.php:40
-msgid "Proof: the shopper's graphic as it prints on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes"
-msgstr "Épreuve : l’image du client telle qu’elle s’imprime sur la planche, nez vers le haut, avec la ligne de coupe, le fond perdu, la zone sûre et les trous des trucks"
