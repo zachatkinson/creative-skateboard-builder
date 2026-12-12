@@ -161,8 +161,11 @@ final class GraphicView {
 		}
 		$cards = Cast::items( $step['options'] ?? null );
 		$ids   = array_map( static fn( mixed $card ): int => Cast::int( Cast::map( $card )['id'] ?? null ), $cards );
-		// The kit asked once for the step's decks, not once for each card (D-2451).
-		$taking  = array_flip( ( $this->placing )()->taking( $state->id, ...$ids ) );
+		// The kit asked once for the step's decks, not once for each card (D-2451). Where no editor saves any type the
+		// shop takes, no upload is offered (D-2734), so no card claims one (the walkthrough's D-6, D-2821): the editors
+		// asked only where a deck takes one.
+		$taking  = ( $this->placing )()->taking( $state->id, ...$ids );
+		$taking  = array() !== $taking && null !== $this->editors && ( $this->editors )()->none() ? array() : array_flip( $taking );
 		$options = array();
 		foreach ( $cards as $at => $option ) {
 			$options[] = array( 'graphic' => isset( $taking[ $ids[ $at ] ] ) ? GraphicWords::takes() : '' ) + Cast::map( $option );

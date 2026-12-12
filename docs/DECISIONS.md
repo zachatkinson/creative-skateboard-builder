@@ -1733,6 +1733,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2805 · The graphics' name key's Site Health test is added through DirectTests, and only while the shop offers or keeps a graphic · 2026-12-09](#d-2805--the-graphics-name-keys-site-health-test-is-added-through-directtests-and-only-while-the-shop-offers-or-keeps-a-graphic--2026-12-09)
 - [D-2806 · The purge reads a graphic's orders through HoldingOrders, and its own copy goes · 2026-12-09](#d-2806--the-purge-reads-a-graphics-orders-through-holdingorders-and-its-own-copy-goes--2026-12-09)
 - [D-2820 · The Build tab and the settings say a build with a shopper's graphic is ordered once its proof is confirmed (the walkthrough's D-5) · 2026-12-10](#d-2820--the-build-tab-and-the-settings-say-a-build-with-a-shoppers-graphic-is-ordered-once-its-proof-is-confirmed-the-walkthroughs-d-5--2026-12-10)
+- [D-2821 · With no image editor that saves, the deck step says the deck is a blank, and no card claims the graphic (the walkthrough's D-6) · 2026-12-10](#d-2821--with-no-image-editor-that-saves-the-deck-step-says-the-deck-is-a-blank-and-no-card-claims-the-graphic-the-walkthroughs-d-6--2026-12-10)
 - [D-2822 · A line the server only says is drawn as its words in full, not a turned-off input (the walkthrough's D-10) · 2026-12-10](#d-2822--a-line-the-server-only-says-is-drawn-as-its-words-in-full-not-a-turned-off-input-the-walkthroughs-d-10--2026-12-10)
 
 ## The decisions
@@ -24112,6 +24113,26 @@ On origin/m20-graphic-orders at 1e1eaccf the gate finds 194 faults, all from bef
 - fr_CA follows in its own commit. readme.txt's 1.9.0 entry stays as history.
 
 **Tests.** `SwitchesTest` and `LayoutTest` hold the new words. `CardsTest::test_the_graphics_card_says_a_build_with_one_is_ordered_once_its_proof_is_confirmed` was red at CardsTest.php:50 on the old sentence.
+
+**Status:** Accepted.
+
+### D-2821 · With no image editor that saves, the deck step says the deck is a blank, and no card claims the graphic (the walkthrough's D-6) · 2026-12-10
+
+**Context.** The M20 walkthrough's D-6. Where no editor saves any type the shop takes (D-2734), the deck step said "so your deck comes with its own graphic". A deck that takes a graphic is a blank (SPEC: Which decks), so it comes with none. The picked card still said "Takes your own graphic", though no upload is offered.
+
+**Decision.**
+
+- The line says "This shop can't take your own graphic right now. This deck is a blank, so it comes with no graphic."
+- `GraphicView::marked()` leaves every card's claim empty where the editors save none. The editors are asked only where a deck on the step takes a graphic, so a kit that offers none still reads nothing more.
+- No method is added to the 1.9.0 class.
+
+**Tests.**
+
+- `BuilderShelfTest::test_where_no_type_the_shop_takes_is_saved_the_editor_offers_no_upload_and_says_why` covers both sides:
+  - a card claims the graphic where the upload is offered;
+  - no card claims it where none is. That assertion was red at :421 before the fix.
+- The editors are not asked where no deck takes a graphic. A break that drops that check is red at :430, 1 ask against 0.
+- `GraphicEditorTest` holds the line's words.
 
 **Status:** Accepted.
 

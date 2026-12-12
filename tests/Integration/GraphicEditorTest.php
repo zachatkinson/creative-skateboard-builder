@@ -380,7 +380,7 @@ final class GraphicEditorTest extends CartTestCase {
 		}
 		$closed = $path->query( '//p[contains(@class, "cbuild-graphic__closed")][not(@hidden)]' );
 		self::assertNotFalse( $closed );
-		self::assertSame( 'This shop can\'t take your own graphic right now, so your deck comes with its own graphic.', trim( (string) $closed->item( 0 )?->textContent ) );
+		self::assertSame( 'This shop can\'t take your own graphic right now. This deck is a blank, so it comes with no graphic.', trim( (string) $closed->item( 0 )?->textContent ) );
 		$hidden = $path->query( '//form[contains(@class, "cbuild-graphic__upload")][@hidden] | //p[contains(@class, "cbuild-graphic__lead")][@hidden]' );
 		self::assertNotFalse( $hidden );
 		self::assertSame( 2, $hidden->length, 'the upload and the lead, hidden' );

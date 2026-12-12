@@ -25,8 +25,8 @@ use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 	<h3 class="cbuild-graphic__heading" id="cbuild-graphic-heading"><?php esc_html_e( 'Your own graphic', 'creative-skateboard-builder' ); ?></h3>
 	<?php // The types the shop takes, from its limits (D-2232). ?>
 	<p class="cbuild-graphic__lead" data-wp-bind--hidden="state.view.graphic.closed" data-wp-text="state.view.graphic.lead"></p>
-	<?php // Where no image editor of the site saves any type the shop takes, said in place of the upload, which is not offered (D-2734). ?>
-	<p class="cbuild-graphic__closed" data-wp-bind--hidden="!state.view.graphic.closed"><?php esc_html_e( 'This shop can\'t take your own graphic right now, so your deck comes with its own graphic.', 'creative-skateboard-builder' ); ?></p>
+	<?php // Where no image editor of the site saves any type the shop takes, said in place of the upload, which is not offered (D-2734): the deck is a blank (the walkthrough's D-6, D-2821). ?>
+	<p class="cbuild-graphic__closed" data-wp-bind--hidden="!state.view.graphic.closed"><?php esc_html_e( 'This shop can\'t take your own graphic right now. This deck is a blank, so it comes with no graphic.', 'creative-skateboard-builder' ); ?></p>
 	<p class="cbuild-graphic__refused" id="cbuild-graphic-refused" role="alert" data-wp-bind--hidden="!state.view.graphic.said" data-wp-text="state.view.graphic.said"></p>
 	<?php
 	// Said politely, at most once a second, by the editor's script as the shopper moves the graphic, and once as Remove
