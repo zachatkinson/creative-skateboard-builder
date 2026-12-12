@@ -51,6 +51,35 @@ refused "$(printf 'git \\\nstash list')"
 refused "$(printf 'cat <<EOF\nnotes\nEOF\ngit stash')"
 refused "$(printf 'echo one # a comment\ngit stash drop')"
 refused 'git commit -m "a message" && git stash'
+# A line that only names a here-document's start, in quotes, a comment or a shift, starts none (CI-1, D-2860): the
+# lines after it run.
+refused "$(printf 'echo "<<EOF"\ngit stash')"
+refused "$(printf "echo '<<EOF'\\ngit stash list")"
+refused "$(printf "grep -n '<<-EOF' tools/x.sh\\ngit stash pop")"
+refused "$(printf 'ls # see <<EOF\ngit stash')"
+refused "$(printf 'echo $((1<<n))\ngit stash drop')"
+# git behind a command that runs it, a redirection before or against it, an option of git's with a value, a variable in
+# braces, and the quoting of $'…' (ALL-N-3, D-2860).
+refused 'timeout 30 git stash list'
+refused 'timeout -k 5 30 git stash'
+refused 'xargs git stash'
+refused 'xargs -I{} git -C {} stash list'
+refused 'time -p git stash'
+refused '/usr/bin/env git stash'
+refused 'sudo -u zach timeout 30 git stash'
+refused '2>/dev/null git stash list'
+refused 'find . -exec git stash list \;'
+refused 'git stash>x'
+refused 'git --attr-source HEAD stash'
+refused 'git -C ${dir} stash'
+refused "echo \$'a\\'b'; git stash; echo 'x'"
+# A here-document a shell reads and the text after a shell's -c are code, and are read as code (D-2860, which closes
+# what D-2785 left).
+refused "$(printf 'bash <<EOF\ngit stash pop\nEOF')"
+refused "$(printf "bash -s <<'SH'\\ngit stash pop\\nSH")"
+refused "$(printf 'cat <<EOF | sh\ngit stash\nEOF')"
+refused "bash -c 'git stash'"
+refused 'sh -c "cd ../csb-k && git stash list"'
 
 allowed 'git status'
 allowed 'git stash-like-name-is-not-a-command'
@@ -66,6 +95,21 @@ allowed 'echo "the hook refuses: git stash | git stash pop"'
 allowed "grep -nE '(^|;) *git stash' tools/*.sh"
 allowed "$(printf '# then: git stash\ngit status')"
 allowed 'gh issue create --title "A hook" --body "It refused (git stash list) in a heredoc"'
+# The same commands with nothing of the stash in them, and the words as text behind them, still run (D-2860).
+allowed 'echo "<<EOF starts a here-document"'
+allowed "$(printf 'echo $((1<<2))\ngit status')"
+allowed 'timeout 30 git status'
+allowed '2>/dev/null git status >out.txt'
+allowed "find tools -name '*.sh' -exec grep -l 'git stash' {} +"
+allowed "git ls-files | xargs grep -n 'git stash'"
+allowed 'git log --grep stash'
+allowed "bash -c 'echo \"never git stash; here\"'"
+allowed "$(printf "bash tools/x.sh <<'EOF'\\nnotes: git stash is refused\\nEOF")"
+allowed "$(printf "cat > notes.sh <<'EOF'\\ngit stash list\\nEOF")"
+# The limit D-2490 and D-2785 decided and D-2860 keeps: a git behind a variable or eval is not read. The rule still
+# holds there; these cases only record that the hook does not see it.
+allowed 'g=git; $g stash list'
+allowed 'eval "$cmd"'
 
 # A call with no command, as another tool's would be, is let through.
 rc=0
