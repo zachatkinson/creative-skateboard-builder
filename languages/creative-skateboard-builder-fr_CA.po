@@ -6786,6 +6786,20 @@ msgstr "Une planche unique ne peut pas être retournée, sauf si elle arrive dé
 msgid "Printed once the shop approves it. %s"
 msgstr "Imprimée une fois approuvée par la boutique. %s"
 
+#. translators: %s: the returns notice, "A one-off deck can't be returned unless it arrives faulty."
+#: src/Words/ProofWords.php
+#, php-format
+msgid "The shop approved it, and it goes to print. %s"
+msgstr "La boutique l’a approuvée, et elle part à l’impression. %s"
+
+#: src/Words/ProofWords.php
+msgid "The shop can't print it, and has refunded the deck."
+msgstr "La boutique ne peut pas l’imprimer, et a remboursé la planche."
+
+#: src/Words/ProofWords.php
+msgid "The shop can't print it. Nothing was taken for the deck, so there is nothing to refund."
+msgstr "La boutique ne peut pas l’imprimer. Rien n’a été prélevé pour la planche, il n’y a donc rien à rembourser."
+
 #. translators: %s: the days a deck with the shopper's own graphic adds, such as 21.
 #: src/Words/ProofWords.php:61
 #, php-format
@@ -6931,6 +6945,18 @@ msgstr "Approuvée pour l’impression."
 #: src/Words/ReviewWords.php:126
 msgid "Refused, and the deck refunded."
 msgstr "Refusée, et la planche remboursée."
+
+#: src/Words/ReviewWords.php
+msgid "The deck is custom printed with the shopper's own graphic."
+msgstr "La planche est imprimée sur mesure avec la propre image du client."
+
+#: src/Words/ReviewWords.php
+msgid "Its print file is made."
+msgstr "Son fichier d’impression est prêt."
+
+#: src/Words/ReviewWords.php
+msgid "Its print file isn't made yet."
+msgstr "Son fichier d’impression n’est pas encore prêt."
 
 #: src/Words/ReviewWords.php:140
 msgid "This order has no such deck with a graphic. Reload the order and try again."

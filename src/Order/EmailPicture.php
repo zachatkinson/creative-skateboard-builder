@@ -10,8 +10,11 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Order;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicShown;
+use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Service\OrderedBuild;
+use CreativeBranding\SkateboardBuilder\Words\ProofWords;
 use WC_Order;
 use WC_Order_Item_Product;
 
@@ -36,10 +39,13 @@ final class EmailPicture {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param Closure(): ComposedPictures $pictures The builds' pictures, built when an order has a build in it.
-	 * @param Closure(): WorkshopView     $view     How a build is named, as the Build box names it.
+	 * @param Closure(): ComposedPictures      $pictures The builds' pictures, built when an order has a build in it.
+	 * @param Closure(): WorkshopView          $view     How a build is named, as the Build box names it.
+	 * @param (Closure(): GraphicReviews)|null $reviews  @since 1.10.0. The orders' graphics; null from a copy of
+	 *                                                  `CustomerOrderHooks` an earlier release built (D-208).
+	 * @param (Closure(): GraphicMail)|null    $mail     @since 1.10.0. What carries a graphic inside an email.
 	 */
-	public function __construct( private Closure $pictures, private Closure $view ) {}
+	public function __construct( private Closure $pictures, private Closure $view, private ?Closure $reviews = null, private ?Closure $mail = null ) {}
 
 	/**
 	 * Print the picture, or the words, under a kit's line.
@@ -66,6 +72,12 @@ final class EmailPicture {
 		if ( ! self::shown( $item, $order, $email ) ) {
 			return;
 		}
+		$sold    = $order instanceof WC_Order ? $order : ( $item instanceof WC_Order_Item_Product ? $item->get_order() : null );
+		$graphic = $sold instanceof WC_Order ? BuildGraphic::of( null === $this->reviews ? null : ( $this->reviews )(), $sold, $build ) : null;
+		if ( null !== $graphic ) {
+			$this->graphic( $graphic['line']->token, $email );
+			return;
+		}
 		$url = $this->url( $build );
 		if ( null === $url ) {
 			return;
@@ -78,6 +90,22 @@ final class EmailPicture {
 			esc_url( $url ),
 			esc_attr__( 'The build, as drawn', 'creative-skateboard-builder' )
 		);
+	}
+
+	/**
+	 * A build with the shopper's own graphic shows the graphic, never the stock deck (#288, D-2815): on the order's own
+	 * page from its address, for its owner and staff; in an email inside it, since a mail app can open no private
+	 * address (D-2816), or nothing where it can't be carried.
+	 *
+	 * @param string      $token The graphic's token.
+	 * @param string|null $email The email being written, its ID; null outside an email.
+	 */
+	private function graphic( string $token, ?string $email ): void {
+		$src = null === $email ? GraphicShown::address( $token ) : ( null === $this->mail ? null : ( $this->mail )()->cid( $token ) );
+		if ( null === $src ) {
+			return;
+		}
+		echo '<div class="cbuild-email-picture" style="margin-top:8px">' . GraphicShown::img( $src, ProofWords::own(), 'cbuild-email-graphic', 300, 300 ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by GraphicShown::img().
 	}
 
 	/**

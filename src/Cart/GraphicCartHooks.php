@@ -208,7 +208,7 @@ final class GraphicCartHooks implements Hookable {
 			return $data;
 		}
 		$data[] = array(
-			'key'   => __( 'Your own graphic', 'creative-skateboard-builder' ),
+			'key'   => ProofWords::own(),
 			'value' => ProofWords::line(),
 		);
 		return $data;

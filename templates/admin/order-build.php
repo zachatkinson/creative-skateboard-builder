@@ -5,7 +5,7 @@
  *
  * @package CreativeBranding\SkateboardBuilder
  *
- * @var array{order: int, number: string, customer: string, note: string, problems: list<string>, builds: list<array{id: string, title: string, boards: int, assembly: bool, assembled: string, rows: list<array{slot: string, label: string, name: string, sku: string, quantity: int, specs: list<array{label: string, value: string}>, ticket: list<array{label: string, value: string}>}>, problems: list<string>, board: array{style: string, layers: list<array{slot: string, style: string, src: string, width: int, height: int, sources: list<array{type: string, srcset: string}>}>}|null, description: string, steps: list<string>}>, assembles: bool} $view   What the box shows.
+ * @var array{order: int, number: string, customer: string, note: string, problems: list<string>, builds: list<array{id: string, title: string, boards: int, assembly: bool, assembled: string, rows: list<array{slot: string, label: string, name: string, sku: string, quantity: int, specs: list<array{label: string, value: string}>, ticket: list<array{label: string, value: string}>}>, problems: list<string>, board: array{style: string, layers: list<array{slot: string, style: string, src: string, width: int, height: int, sources: list<array{type: string, srcset: string}>}>}|null, graphic?: array{src: string, said: string}|null, description: string, steps: list<string>}>, assembles: bool} $view   What the box shows.
  * @var list<string> $problems What no longer matches: the order's, then each build's.
  * @var string                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               $print  The ticket's address, empty where there is no build to print.
  * @var string                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               $refund The refund help, empty where no build is assembled.
@@ -34,6 +34,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<section class="cbuild-order__build" aria-labelledby="<?php echo esc_attr( $cbuild_heading ); ?>">
 			<h3 id="<?php echo esc_attr( $cbuild_heading ); ?>"><?php echo esc_html( $cbuild_build['title'] ); ?></h3>
 			<p><?php echo esc_html( $cbuild_build['assembled'] ); ?></p>
+			<?php if ( null !== ( $cbuild_build['graphic'] ?? null ) ) : ?>
+				<p class="cbuild-order__custom"><strong><?php echo esc_html( $cbuild_build['graphic']['said'] ); ?></strong></p>
+			<?php endif; ?>
 			<div class="cbuild-order__parts">
 				<div class="cbuild-order__scroll" role="region" aria-labelledby="<?php echo esc_attr( $cbuild_heading ); ?>" tabindex="0">
 					<?php
@@ -50,11 +53,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					?>
 				</div>
 				<?php
-				if ( null !== $cbuild_build['board'] ) {
-					$cbuild_board     = $cbuild_build['board'];
-					$cbuild_described = $cbuild_build['description'];
-					require __DIR__ . '/order-board.php';
-				}
+				require __DIR__ . '/order-picture.php';
 				?>
 			</div>
 		</section>
