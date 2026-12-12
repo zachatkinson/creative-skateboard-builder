@@ -79,7 +79,8 @@ final class ProofWords {
 		} else {
 			$said = self::line();
 		}
-		return trim( $said . ' ' . self::lead( $days ) );
+		$lead = self::lead( $days );
+		return '' === $lead ? $said : ListWords::sentences( $said, $lead );
 	}
 
 	/**
