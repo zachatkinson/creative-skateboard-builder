@@ -3,14 +3,35 @@
 # tools/release-tidy.sh and tools/tidy.sh read "landed" the one way, here.
 
 # unlanded <checkout> <rev> <ref>...: the subject of each commit on <rev> that is on none of the refs, one a line. A
-# commit counts by its subject, so one that landed as a cherry-pick or through a lane's merge counts as landed.
+# commit counts by its subject, so one that landed as a cherry-pick or through a lane's merge counts as landed. A
+# subject more than one landed commit carries, as tools/land-i18n.sh's fixed one, says nothing by itself: such a commit
+# counts only when one of them made the very change it makes (CI-5, D-2865).
 unlanded() {
-	local dir="$1" rev="$2" landed
+	local dir="$1" rev="$2" landed sha subject
 	shift 2
 	landed="$(git -C "$dir" log "$@" --format=%s)"
-	git -C "$dir" log --format=%s "$rev" --not "$@" | while IFS= read -r subject; do
-		grep -qxF -- "$subject" <<< "$landed" || printf '%s\n' "$subject"
-	done
+	while read -r sha subject; do
+		if ! grep -qxF -- "$subject" <<< "$landed"; then
+			printf '%s\n' "$subject"
+		elif [ "$(grep -cxF -- "$subject" <<< "$landed")" -gt 1 ] && ! same_change "$dir" "$sha" "$subject" "$@"; then
+			printf '%s\n' "$subject"
+		fi
+	done < <(git -C "$dir" log --format='%H %s' "$rev" --not "$@")
+}
+
+# same_change <checkout> <commit> <subject> <ref>...: whether a commit on the refs with that subject makes the change
+# the commit makes, by git's patch id. A commit with no change of its own, an empty one or a merge, has none to lose.
+same_change() {
+	local dir="$1" mine theirs sha subject
+	mine="$(git -C "$dir" show "$2" | git patch-id --stable | cut -d' ' -f1)"
+	[ -n "$mine" ] || return 0
+	subject="$3"
+	shift 3
+	while read -r sha; do
+		theirs="$(git -C "$dir" show "$sha" | git patch-id --stable | cut -d' ' -f1)"
+		[ "$theirs" != "$mine" ] || return 0
+	done < <(git -C "$dir" log "$@" --format='%H %s' | awk -v subject="$subject" '{ sha = $1; sub(/^[^ ]+ /, ""); if ($0 == subject) print sha }')
+	return 1
 }
 
 # clear_acls <folder>: on macOS, every ACL under the folder removed, so nothing in it refuses to be deleted. Firefox's

@@ -7,6 +7,15 @@
 # to meet (D-059).
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# The path run's shard count, when set: a number from 1 up, checked before anything runs. Its name is its own:
+# CBUILD_COVERAGE_SHARDS is tools/coverage-all.sh's, the folder of CI's shard reports, and was read here as the count
+# (ALL-J-2, D-2867).
+case "${CBUILD_COVERAGE_DOMAIN_SHARDS:-1}" in
+	'' | 0* | *[!0-9]*)
+		echo "CBUILD_COVERAGE_DOMAIN_SHARDS is a number of shards from 1 up, not ${CBUILD_COVERAGE_DOMAIN_SHARDS}." >&2
+		exit 2
+		;;
+esac
 # shellcheck source=tools/domain-present.sh
 source tools/domain-present.sh
 mkdir -p tmp
@@ -21,10 +30,10 @@ if ! has xdebug; then
 fi
 # The path run is most of the time (some 270 s on one core), and its tests are independent, so it runs as shards, one a
 # core up to eight, each with its own files, and their coverage is merged (tools/coverage-domain-merge.php). Files go
-# to the shard with the least so far, largest first, by size. CBUILD_COVERAGE_SHARDS=1 runs it as one.
+# to the shard with the least so far, largest first, by size. CBUILD_COVERAGE_DOMAIN_SHARDS=1 runs it as one.
 rm -f tmp/coverage-domain.xml tmp/coverage-domain-*.cov tmp/coverage-domain-*.txt tmp/coverage-domain-*.log
 cores="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"
-shards="${CBUILD_COVERAGE_SHARDS:-$(( cores < 8 ? cores : 8 ))}"
+shards="${CBUILD_COVERAGE_DOMAIN_SHARDS:-$(( cores < 8 ? cores : 8 ))}"
 # Every shard loads the domain in one order first, so each compiles it alike (tests/bootstrap-domain.php).
 domain=(env CBUILD_COVERAGE_PRELOAD=1 php -d pcov.enabled=0 -d xdebug.mode=coverage vendor/bin/phpunit -c phpunit-domain.xml.dist --testsuite unit --exclude-group benchmark --exclude-group invariant --exclude-group cap --exclude-group exhaustive --do-not-record-test-run-history)
 # A read loop, not mapfile: macOS's bash is 3.2.

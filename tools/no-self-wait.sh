@@ -4,12 +4,14 @@
 # line, the waiting shell's own among them, and that line holds the name it waits for, so the loop never ends: about
 # 40 such waits ran for up to six days before 9 December.
 #
-# It reads the tool call's JSON on stdin and exits 2, which blocks the call and hands stderr to Claude, when pgrep is
-# run in a command position with -f among its flags (-f, -fl, -lf, --full) anywhere inside an until or while loop: in
-# its condition, its body, a subshell or $( ) in either, or a loop nested in a for. It reads only the code:
-# tools/hook-code.awk, shared with tools/no-git-stash.sh, drops what never runs first, here-document bodies, comments,
-# and quoted text but for the $( ) and backquotes inside double quotes. So a one-off pgrep -f, pgrep -x or a kill -0
-# loop, and the words in an echo, a grep or a commit message, are let through. tools/no-self-wait-selftest.sh holds the cases.
+# It reads the tool call's JSON on stdin and exits 2, which blocks the call and hands stderr to Claude, when a command
+# is pgrep with -f among its flags (-f, -fl, -lf, --full) anywhere inside an until or while loop, or a for (( )) with
+# no condition, which is a while: in its condition, its body, a subshell or $( ) in either, or a loop nested in a for.
+# It reads only what runs: tools/hook-code.awk, shared with tools/no-git-stash.sh, drops what never runs first
+# (here-document bodies no shell reads, comments, and quoted text but for the $( ) and backquotes inside double quotes
+# and the text after a shell's -c), and what stands before a command's name, timeout and a redirection among them
+# (CI-1, ALL-N-3, D-2860). So a one-off pgrep -f, pgrep -x or a kill -0 loop, a for loop that ends, and the words in
+# an echo, a grep or a commit message, are let through. tools/no-self-wait-selftest.sh holds the cases.
 set -euo pipefail
 command="$(jq -r '.tool_input.command // empty')"
 [ -n "$command" ] || exit 0
@@ -18,26 +20,29 @@ command="$(jq -r '.tool_input.command // empty')"
 code="$(awk -f "$(dirname "$0")/hook-code.awk" <<<"$command")" || exit 0
 rc=0
 awk '
-function separator(w) { return w == ";" }
 {
 	nt = split($0, tok, /[ \t]+/)
-	# Walk the words: a loop keyword in a command position opens a loop, done closes the innermost.
+	# Walk the commands: a loop keyword opens a loop, done closes the innermost.
 	cmdpos = 1; sp = 0; waits = 0
 	for (k = 1; k <= nt; k++) {
 		w = tok[k]
 		if (w == "") continue
-		if (separator(w)) { cmdpos = 1; continue }
+		if (w == ";") { cmdpos = 1; continue }
 		if (!cmdpos) continue
-		if (w ~ /^[A-Za-z_][A-Za-z0-9_]*=/ || w ~ /^(!|sudo|command|exec|env|time|then|else|do|if|elif)$/) continue
+		cmdpos = 0
 		if (w == "while" || w == "until") { kind[++sp] = 1; waits++; continue }
-		if (w == "for" || w == "select") { kind[++sp] = 0; cmdpos = 0; continue }
-		if (w == "done") { if (sp > 0) { waits -= kind[sp]; sp-- }; cmdpos = 0; continue }
+		if (w == "for" || w == "select") {
+			# for ((;;)) has no condition and never ends by itself: its three parts are in the word after it.
+			kind[++sp] = (k < nt && tok[k + 1] ~ /^__arith__[^:]*::/) ? 1 : 0
+			waits += kind[sp]
+			continue
+		}
+		if (w == "done") { if (sp > 0) { waits -= kind[sp]; sp-- }; continue }
 		if (waits > 0 && (w == "pgrep" || w ~ /\/pgrep$/)) {
-			for (m = k + 1; m <= nt && !separator(tok[m]); m++) {
+			for (m = k + 1; m <= nt && tok[m] != ";"; m++) {
 				if (tok[m] ~ /^-[A-Za-z]*f/ || tok[m] == "--full") exit 3
 			}
 		}
-		cmdpos = 0
 	}
 }' <<<"$code" || rc=$?
 if [ "$rc" -eq 3 ]; then

@@ -157,6 +157,25 @@ if ( 'kits' === ( $cbuild_args[0] ?? '' ) ) {
 	return;
 }
 
+// A published kit with a step keyed `deck`, for tools/upgrade/straddle.php to draw (ALL-N-6, D-2866): "deck:<ID>",
+// or "deck:0" when the release's fixture made none.
+if ( 'deck' === ( $cbuild_args[0] ?? '' ) ) {
+	$port  = 'CreativeBranding\\SkateboardBuilder\\Port\\Kits';
+	$found = 0;
+	if ( interface_exists( $port ) ) {
+		$kits = CreativeBranding\SkateboardBuilder\Plugin::container()->get( $port );
+		foreach ( wc_get_products( array( 'type' => 'cbuild_kit', 'limit' => 50, 'return' => 'ids', 'status' => 'publish', 'orderby' => 'ID', 'order' => 'ASC' ) ) as $id ) {
+			$kit = method_exists( $kits, 'kit' ) ? $kits->kit( (int) $id ) : null;
+			if ( null !== $kit && isset( $kit->slots ) && method_exists( $kit->slots, 'get' ) && null !== $kit->slots->get( 'deck' ) ) {
+				$found = (int) $id;
+				break;
+			}
+		}
+	}
+	echo "deck:{$found}\n";
+	return;
+}
+
 // After the run: the seed's products, orders and customers deleted. The kits the old fixture made are the browser
 // suite's own, which its setup writes afresh.
 if ( 'clean' === ( $cbuild_args[0] ?? '' ) ) {

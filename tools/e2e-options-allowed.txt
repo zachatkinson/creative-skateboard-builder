@@ -1,0 +1,9 @@
+# The options the browser tests keep under the plugin's own prefix (gate 45 in tools/gates.sh, ALL-M-8). One a line:
+# the name as the test writes it, the decision, and what it is. tools/zip-lifecycle.sh counts every `cbuild_` option as
+# the plugin's, so each of these fails it on a lane site the tests have used until it is renamed outside the prefix
+# (as fixtures/shop.php's e2e_classic_pages_for_cbuild). The list only shrinks: a new name fails the gate, and a name
+# no test uses any more is taken off.
+cbuild_e2e_ D-2864 builder.spec.ts keeps each layer sheet's attachment under cbuild_e2e_<sheet>
+cbuild_e2e_theme_mods D-2864 builder.spec.ts keeps the theme's mods while a test changes them
+cbuild_e2e_admin_kit D-2864 mu-plugins/admin-kit/fixture-page.php keeps the admin kit fixture's saved values
+cbuild_e2e_classic_pages D-2864 fixtures/shop.php deletes the name it used before it moved outside the prefix

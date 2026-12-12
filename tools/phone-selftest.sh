@@ -58,13 +58,17 @@ code=$?
 set -e
 check "the proxy refuses to listen on every address" '[ "$code" = 2 ] && grep -q "refusing to listen" <<< "$out"'
 
-# A stand-in for the lane's site, which answers with the headers it was sent.
+# A stand-in for the lane's site, which answers with the headers and the body it was sent.
 cat > "$work/site.mjs" << 'EOF'
 import { writeFileSync } from 'node:fs';
 import http from 'node:http';
 const server = http.createServer( ( request, response ) => {
-	response.writeHead( 200, { 'content-type': 'application/json' } );
-	response.end( JSON.stringify( request.headers ) );
+	const chunks = [];
+	request.on( 'data', ( chunk ) => chunks.push( chunk ) );
+	request.on( 'end', () => {
+		response.writeHead( 200, { 'content-type': 'application/json' } );
+		response.end( JSON.stringify( { ...request.headers, sent: Buffer.concat( chunks ).toString( 'latin1' ) } ) );
+	} );
 } );
 server.listen( 0, '127.0.0.1', () => writeFileSync( process.argv[ 2 ], String( server.address().port ) ) );
 EOF
@@ -108,5 +112,13 @@ check "wp-login.php, wp-admin and xmlrpc.php are refused (ALL-H2-4)" '[ "$(fetch
 check "spelt otherwise too: encoded, doubled or climbed to (ALL-H2-4)" '[ "$(fetch /%77p-login.php)" = 403 ] && [ "$(fetch //wp-admin/)" = 403 ] && [ "$(fetch /shop/../wp-admin/)" = 403 ] && [ "$(fetch /WP-ADMIN/)" = 403 ]'
 check "a REST write outside the shopper's namespaces is refused (ALL-H2-4)" '[ "$(send -X POST "$at/wp-json/wp/v2/users")" = 403 ] && [ "$(send -X POST "$at/?rest_route=/wp/v2/plugins")" = 403 ] && [ "$(send -X DELETE "$at/wp-json/wp/v2/posts/1")" = 403 ] && [ "$(send "$at/wp-json/wp/v2/users?_method=POST")" = 403 ] && [ "$(send -H "X-HTTP-Method-Override: PUT" "$at/wp-json/wp/v2/users/1")" = 403 ]'
 check "a REST read, and a write to the Store API or the builder, still reach the site (ALL-H2-4)" '[ "$(send "$at/wp-json/wp/v2/posts")" = 200 ] && [ "$(send -X POST "$at/wp-json/wc/store/v1/cart/add-item")" = 200 ] && [ "$(send -X POST "$at/?rest_route=/cbuild/v1/state")" = 200 ] && [ "$(send -X POST "$at/shop/?add-to-cart=12")" = 200 ]'
+# The 1.10.0 audit's ALL-N-2 (D-2862): the same three by other spellings. Apache runs wp-login.php and xmlrpc.php with
+# a path after them, WordPress registers /index.php/wp-json/, and it takes rest_route from a form's body, whose names
+# PHP reads with a space, a dot or an encoded character as the same name.
+check "wp-login.php and xmlrpc.php with a path after them are refused (ALL-N-2)" '[ "$(send -X POST "$at/wp-login.php/")" = 403 ] && [ "$(fetch /wp-login.php/)" = 403 ] && [ "$(fetch /wp-login.php/x)" = 403 ] && [ "$(send -X POST "$at/xmlrpc.php/")" = 403 ]'
+check "a REST write through index.php's path is refused (ALL-N-2)" '[ "$(send -X POST "$at/index.php/wp-json/wp/v2/users")" = 403 ] && [ "$(send -X POST "$at/INDEX.php/wp-json/wp/v2/users")" = 403 ] && [ "$(send -X POST "$at/index.php?rest_route=/wp/v2/users")" = 403 ]'
+check "a write whose body names the REST route is refused (ALL-N-2)" '[ "$(send -X POST -d "rest_route=/wp/v2/users" "$at/")" = 403 ] && [ "$(send -X POST -d "a=1&rest%5Froute=/wp/v2/users" "$at/")" = 403 ] && [ "$(send -X POST -d "rest.route=/wp/v2/users" "$at/shop/")" = 403 ] && [ "$(send -X POST -F "rest_route=/wp/v2/users" "$at/")" = 403 ]'
+head -c 3000000 /dev/zero > "$work/art.png"
+check "the shopper's writes by those spellings still reach the site, body and all (ALL-N-2)" '[ "$(send -X POST "$at/index.php/wp-json/wc/store/v1/cart/add-item")" = 200 ] && [ "$(send -X POST -d "rest_route=/cbuild/v1/state" "$at/")" = 200 ] && [ "$(send -X POST -d "quantity=2&add-to-cart=12" "$at/shop/")" = 200 ] && grep -q "\"sent\":\"quantity=2&add-to-cart=12\"" "$work/body" && [ "$(send -X POST -d "product_id=12" "$at/?wc-ajax=add_to_cart")" = 200 ] && [ "$(send -X POST -F "cbuild_graphic=@$work/art.png" "$at/build/")" = 200 ] && [ "$(wc -c < "$work/body")" -gt 3000000 ]'
 
 [ "$fail" -eq 0 ] && echo "phone.sh: every case holds." || exit 1

@@ -34,6 +34,16 @@ refused 'while true; do pgrep -f verify.sh > /dev/null || break; sleep 30; done'
 refused 'for i in $(seq 1 58); do while pgrep -f x; do sleep 1; done; done'
 refused "$(printf 'cd /tmp\nuntil ! pgrep -f "focused.sh"\ndo\n  sleep 30\ndone')"
 refused 'until ! /usr/bin/pgrep -f playwright; do sleep 10; done'
+# pgrep behind a command that runs it or a redirection, a loop after a line that only names a here-document's start,
+# a loop a shell reads from its -c or a here-document, and a for with no condition, which is a while (CI-1, ALL-N-3,
+# D-2860).
+refused 'while timeout 5 pgrep -f verify.sh; do sleep 5; done'
+refused 'while 2>/dev/null pgrep -f verify.sh; do sleep 5; done'
+refused "$(printf 'echo "<<EOF"\nuntil ! pgrep -f x; do sleep 1; done')"
+refused "bash -c 'until ! pgrep -f verify.sh; do sleep 10; done'"
+refused "$(printf 'bash <<EOF\nwhile pgrep -f x; do sleep 1; done\nEOF')"
+refused 'for ((;;)); do pgrep -f x || break; sleep 5; done'
+refused 'for (( i = 0; ; i++ )); do pgrep -f x || break; sleep 5; done'
 
 # One-off checks, other waits and mentions.
 allowed 'pgrep -f "wp-env start"'
@@ -50,6 +60,11 @@ allowed "$(printf 'git commit -F - <<'"'"'EOF'"'"'\nThe hook refuses\nwhile pgre
 allowed "grep -n 'while pgrep -f' docs/DECISIONS.md"
 allowed '# until pgrep -f x; do sleep 1; done
 pgrep -f x'
+allowed 'timeout 5 pgrep -f verify.sh'
+allowed 'for (( i = 0; i < 5; i++ )); do pgrep -f "worker-$i"; done'
+allowed "bash -c 'pgrep -f verify.sh || echo none'"
+# The limit D-2776 decided and D-2860 keeps: a pgrep behind a variable or eval is not read.
+allowed 'p=pgrep; while $p -f x; do sleep 1; done'
 
 # A call with no command, as another tool's would be, is let through.
 rc=0

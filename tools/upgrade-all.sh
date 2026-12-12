@@ -16,8 +16,7 @@ slug=creative-skateboard-builder
 releases=zachatkinson/creative-releases
 version="$(sed -n "s/^define( 'CBUILD_VERSION', '\([^']*\)' );/\1/p" "$slug.php")"
 mkdir -p tmp/releases
-# Every release the repository holds, of every plugin, so the limit is well above their count.
-published="$(gh release list -R "$releases" --limit 1000 --json tagName --jq '.[].tagName' | sed -n "s/^$slug-//p")"
+published="$(bash tools/upgrade-releases.sh --published)"
 # shellcheck disable=SC2086 # The mode is one word or none.
 tags="$(printf '%s\n' "$published" | bash tools/upgrade-releases.sh "$version" $mode)"
 echo "upgrade:all updates from: $(printf '%s' "$tags" | tr '\n' ' ')"

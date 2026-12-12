@@ -27,14 +27,27 @@ rm -f "tmp/$copy.zip"
 ( cd "$stage" && zip -qr "$OLDPWD/tmp/$copy.zip" "$copy" )
 rm -rf "$stage"
 
+# quiet(), which cuts WP-CLI's own deprecation out of an answer; its wp() and fail() give way to this script's below.
+# shellcheck source=tools/upgrade/wp.sh
+source tools/upgrade/wp.sh
+# keep() and put_back(): the plugin's data kept before step 1 uninstalls it, and put back as the run ends, as
+# tools/upgrade.sh does. The run used to activate the checkout's copy again and leave the lane's kits, specs and
+# options gone (ALL-N-8, D-2866).
+# shellcheck source=tools/site-kept.sh
+source tools/site-kept.sh
+kept="wp-content/plugins/$slug/tmp/lifecycle-kept.txt"
 # wp-env's own progress lines go to stderr; WP-CLI's answer is stdout.
 wp() { npx wp-env run cli -- wp "$@" 2>/dev/null | tr -d '\r' || true; }
 fail() { echo "zip lifecycle: $1" >&2; exit 1; }
+found=''
 restore() {
 	wp plugin deactivate "$copy" >/dev/null
 	npx wp-env run cli -- bash -c "rm -rf wp-content/plugins/$copy" >/dev/null 2>&1 || true
 	wp plugin activate "$slug" >/dev/null
 	rm -f "tmp/$copy.zip" tmp/old-php.env
+	# A site with no kit that read, as CI's new one, had no shop to set again.
+	[ -n "$found" ] && [ "$found" -gt 0 ] || return 0
+	put_back "$found" 'zip lifecycle' "$kept"
 }
 trap restore EXIT
 
@@ -45,6 +58,9 @@ state='global $wpdb; spl_autoload_register( static function ( $c ) { $b = chr( 9
 read_state() { wp eval "$state" | tail -n 1; }
 active() { wp plugin get "$copy" --field=status | tail -n 1; }
 
+counted="$(keep save "$kept")"
+case "$counted" in '' | *[!0-9]*) fail "the plugin's data on the site could not be kept: '$counted'" ;; esac
+found="$counted"
 echo "1. A site with none of the plugin's data."
 wp plugin deactivate "$slug" >/dev/null
 wp plugin uninstall "$slug" --skip-delete >/dev/null
