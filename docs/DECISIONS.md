@@ -1785,6 +1785,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2950 · A line deleted between a refusal's two reads has a test · 2026-12-12](#d-2950--a-line-deleted-between-a-refusals-two-reads-has-a-test--2026-12-12)
 - [D-2951 · The editor list's two array_values() mutants: one killed, one removed with its call · 2026-12-12](#d-2951--the-editor-lists-two-array_values-mutants-one-killed-one-removed-with-its-call--2026-12-12)
 - [D-2952 · The profile's four timed-out mutants: three killed by assertion, the loop's step explained · 2026-12-12](#d-2952--the-profiles-four-timed-out-mutants-three-killed-by-assertion-the-loops-step-explained--2026-12-12)
+- [D-2953 · The order's graphic keys are read on every line, and each is held to its underscore · 2026-12-12](#d-2953--the-orders-graphic-keys-are-read-on-every-line-and-each-is-held-to-its-underscore--2026-12-12)
 - [D-2954 · GraphicKept reads the last completion alone, with no flag beside it · 2026-12-12](#d-2954--graphickept-reads-the-last-completion-alone-with-no-flag-beside-it--2026-12-12)
 
 ## The decisions
@@ -24957,6 +24958,16 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 **Decision.** `test_a_length_is_read_highest_byte_first_and_added_to_the_bytes_round_it` is the class's first test, and its inputs end under three of the four. A JPEG's JFIF length puts the profile after the header, which fails `number()`'s two mutants before any PNG is read; a PNG whose last chunk holds four bytes fails `12 -`, which reads eight of its sixteen bytes and stops at the end. `$at -= $chunk` (and `$at = $chunk`, which the whole run makes on the same line) is the loop's own step: any input that enters the loop never leaves it, so no assertion can be reached, and a timeout is the kill. Infection counts a timeout as caught.
 
 **Tests.** Red, each mutant by hand: the new test, "Failed asserting that two strings are identical." for all three. `infection --filter=src/Adapter/EmbeddedProfile.php`: two timeouts, both on :78.
+
+**Status:** Accepted.
+
+### D-2953 · The order's graphic keys are read on every line, and each is held to its underscore · 2026-12-12
+
+**Context.** ALL-L-1: `GraphicCheckoutTest` read `wc_display_item_meta( current( $order->get_items() ) )`, the kit's line, where the graphic is on the deck's. And WooCommerce prints no array value whatever its key (`WC_Order_Item::get_formatted_meta_data()` skips what is not scalar), so the token could not have been printed from the line's meta on any line: what keeps the graphic's meta from a shopper is each key's leading underscore, which a later scalar under a bare key would lack.
+
+**Decision.** The test reads every line: what each shows, and each key holding `cbuild_graphic`. The keys are the deck's line's alone, `_cbuild_graphic_line` and `_cbuild_graphic_review` by name.
+
+**Tests.** Break: `GraphicLineKeys::LINE` without its underscore. Red: `test_the_order_keeps_the_graphic_on_the_decks_line_with_a_review_waiting_and_holds_it`, "Failed asserting that two arrays are identical. - 0 => '_cbuild_graphic_line' + 0 => 'cbuild_graphic_line'".
 
 **Status:** Accepted.
 

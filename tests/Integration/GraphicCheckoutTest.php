@@ -221,18 +221,29 @@ final class GraphicCheckoutTest extends CartTestCase {
 		self::assertIsInt( $id );
 		$order = wc_get_order( $id );
 		self::assertInstanceOf( WC_Order::class, $order );
-		$kept = array();
+		$kept  = array();
+		$keys  = array();
+		$shown = '';
 		foreach ( $order->get_items() as $item ) {
 			self::assertInstanceOf( WC_Order_Item_Product::class, $item );
 			$line = $item->get_meta( GraphicLineKeys::LINE, true );
 			if ( '' !== $line ) {
 				$kept[] = array( $item->get_product_id(), $line['token'], $item->get_meta( GraphicLineKeys::REVIEW, true )['state'], count( $line['holes'] ?? array() ) );
 			}
+			// ALL-L-1 (D-2953): every line is read, the deck's among them, where the first is the kit's. WooCommerce
+			// shows a shopper no array, whatever its key, so what holds the graphic's meta out of the order's pages
+			// and emails is each key's underscore: a file name or a reason kept under a bare key would be printed.
+			$shown .= wc_display_item_meta( $item, array( 'echo' => false ) );
+			foreach ( $item->get_meta_data() as $meta ) {
+				if ( str_contains( $meta->key, 'cbuild_graphic' ) ) {
+					$keys[ $item->get_product_id() ][] = $meta->key;
+				}
+			}
 		}
 		self::assertSame( array( array( $this->parts['deck'], self::TOKEN, 'pending', 8 ) ), $kept, 'with its holes' );
 		self::assertSame( $id, $this->service( GraphicStore::class )->find( self::TOKEN )?->order, 'the order holds the graphic' );
-		$shown = wc_display_item_meta( current( $order->get_items() ), array( 'echo' => false ) );
-		self::assertStringNotContainsString( self::TOKEN, (string) $shown, 'the shopper sees none of it' );
+		self::assertSame( array( $this->parts['deck'] => array( '_cbuild_graphic_line', '_cbuild_graphic_review' ) ), $keys, 'on the deck\'s line alone, each key hidden' );
+		self::assertStringNotContainsString( self::TOKEN, $shown, 'the shopper sees none of it' );
 	}
 
 	// A4's audit, A-1 (D-2684): a graphic carted is held by no order yet, so the shopper's delete, an upload that
