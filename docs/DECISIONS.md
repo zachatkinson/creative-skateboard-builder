@@ -1781,6 +1781,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2903 · A site on 1.9.0 has its own case in MigrationTest: the real runner from version 11, and each kit's switches after it · 2026-12-12](#d-2903--a-site-on-190-has-its-own-case-in-migrationtest-the-real-runner-from-version-11-and-each-kits-switches-after-it--2026-12-12)
 - [D-2904 · The delivery filters are given graphic_lead_days, and the deck's cart line says the days · 2026-12-12](#d-2904--the-delivery-filters-are-given-graphic_lead_days-and-the-decks-cart-line-says-the-days--2026-12-12)
 - [D-2940 · The readme's changelog keeps the releases from 1.0.0, and a unit test holds its length · 2026-12-12](#d-2940--the-readmes-changelog-keeps-the-releases-from-100-and-a-unit-test-holds-its-length--2026-12-12)
+- [D-2941 · colinodell/json5 goes to 3.1.1 for the advisory published on 12 Dec · 2026-12-12](#d-2941--colinodelljson5-goes-to-311-for-the-advisory-published-on-12-dec--2026-12-12)
 
 ## The decisions
 
@@ -24912,5 +24913,15 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 - **Not changed.** `tools/release-manifest.php` reads only the version being released, which stays.
 
 **Tests.** Red on the readme as it was: "Failed asserting that 5209 is equal to 4500 or is less than 4500." and the last line's "contains "CHANGELOG.md"". Green after: 2 tests, 6 assertions.
+
+**Status:** Accepted.
+
+### D-2941 · colinodell/json5 goes to 3.1.1 for the advisory published on 12 Dec · 2026-12-12
+
+**Context.** CI's `composer audit:deps` failed on e424e6fe: PKSA-s9y9-sdrj-61sj (GHSA-3xg7-cw94-2qmp), "Quadratic-time parsing of JSON5 input allows denial of service", low, affecting `colinodell/json5` 3.0.0 and earlier, reported 2026-12-12. Infection requires the package (`^3.0`) to read `infection.json5`; it is a dev dependency, never in the zip, and reads only the repository's own file.
+
+**Decision.** `composer update colinodell/json5`: 3.0.0 to 3.1.1 in `composer.lock`, nothing else moved. No dependency is added, and Dependabot's rule (after the tag) is for its own pull requests; an advisory that fails the audit is fixed where it fails.
+
+**Tests.** Red: CI's "Found 1 security vulnerability advisory affecting 1 package". Green: `composer audit:deps`, "No security vulnerability advisories found." twice and "found 0 vulnerabilities".
 
 **Status:** Accepted.
