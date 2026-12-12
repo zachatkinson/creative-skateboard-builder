@@ -1734,6 +1734,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2806 · The purge reads a graphic's orders through HoldingOrders, and its own copy goes · 2026-12-09](#d-2806--the-purge-reads-a-graphics-orders-through-holdingorders-and-its-own-copy-goes--2026-12-09)
 - [D-2825 · A build with nothing to put on the deck is not assembled, and is a deck in its words · 2026-12-11](#d-2825--a-build-with-nothing-to-put-on-the-deck-is-not-assembled-and-is-a-deck-in-its-words--2026-12-11)
 - [D-2826 · A refusal whose refund the payment method can't send says nothing was paid back · 2026-12-11](#d-2826--a-refusal-whose-refund-the-payment-method-cant-send-says-nothing-was-paid-back--2026-12-11)
+- [D-2827 · One proof: the shopper's review and staff's order screen draw one partial, styled by one sheet · 2026-12-11](#d-2827--one-proof-the-shoppers-review-and-staffs-order-screen-draw-one-partial-styled-by-one-sheet--2026-12-11)
 
 ## The decisions
 
@@ -24129,5 +24130,21 @@ On origin/m20-graphic-orders at 1e1eaccf the gate finds 194 faults, all from bef
 - WooCommerce's refund is still recorded, as D-2497 has it, so the order's totals are right once staff pay.
 
 **Tests.** `ReviewTest::test_a_refusal_whose_refund_is_paid_back_by_hand_says_so` (red at :94, "Failed asserting that null is true."), `GraphicApprovalTest`'s two (red at :161 and :166), `ReviewWordsTest` (red at :73 and :94), and `GraphicReviewTest::test_a_refusal_refunds_the_deck_by_hand_where_the_gateway_cannot_then_tells_the_shopper_why`, red at :186: the address held `cbuild_graphic_said=refuse`, not `refuse_by_hand`. Break, `GraphicApproval::refuse()` never asking `byHand()`: `GraphicApprovalTest` red at :161.
+
+**Status:** Accepted.
+
+### D-2827 · One proof: the shopper's review and staff's order screen draw one partial, styled by one sheet · 2026-12-11
+
+**Context.** Walkthrough D-8 with the audit's COH-T-10 and UX-3. Staff's proof in the order's Your own graphic box was a second template and stylesheet copying the shopper's (`templates/admin/order-graphic.php` with `order-graphic.css`, against `templates/builder/proof.php` with `_graphic.scss` and `_proof.scss`), and had drifted: white drawn white where the shopper's showed the wood, no truck holes, guides of one line with no halo, lost on dark art (ALL-G-4, D-2413; WCAG 1.4.11), and a name that left out the holes. SPEC A3 has staff see the proof (D-2203, D-2206). The shopper's proof had no `dir`, so a right-to-left page mirrored an off-centre placement.
+
+**Decision.**
+
+- `templates/graphic/proof-deck.php` is the proof's deck, and both screens require it: given null it binds each part to the builder's store, and given the server's proof it prints it. It has `dir="ltr"`, as the editor's deck has (D-203).
+- `assets/src/inline/graphic-deck.css` is the one sheet for the deck, its layers, its guides and the wood. `_graphic.scss` takes it in with `@use`, and the order's box prints it inline before its own, which now only lays the proof beside the facts. Outside the builder the tokens are not set, so each has the builder's value as its fallback.
+- The guides are spans. wp-admin's `common.css` has `a, div { outline: 0 }`, which took the halo from a div, and the sheet's rules weigh nothing so that a theme can restyle them. A span keeps the halo with no second rule in the admin.
+- The order's deck line keeps the deck's truck holes as sold (`holes`, 16 at most, pairs of whole numbers; anything else reads as none), since the deck may change after the sale, and `GraphicLine::size()` gives them to the proof. A line kept before the key draws none.
+- The box asks the shop's "white prints" setting as the shopper's proof does, at the time it is read.
+
+**Tests.** `ProofDeckTest`: both screens require the partial once and draw no guide or bleed of their own (red at :37, "Failed asserting that 0 is identical to 1."), and the guides are in one sheet both take (red at :50). `GraphicLineTest::test_the_holes_are_kept_as_sold_for_the_proof` (red at :81). `GraphicReviewTest::test_staffs_proof_is_the_shoppers_with_the_holes_and_the_wood` (red at :124). `proof.spec.ts`, the approval on the order: D-2413's contrast check on the admin box through `support/guides.ts`, which the editor's test shares, red at guides.ts:58 with 0 guides for 3. `proof.spec.ts`, the proof at the review, places the graphic left of the middle with Move left four times and compares the art's middle with the deck's: red on the rtl project at :162, 417.5 where under 409.8 was expected. Break, the guides drawn as divs: the admin's check red at guides.ts:60, "cbuild-graphic__guide--bleed on black", 2.09 for 3. Break, `size()` giving no holes: `GraphicLineTest` red at :81.
 
 **Status:** Accepted.

@@ -3,6 +3,7 @@
  * a graphic: the keyboard first, then drag; axe on each of its states; the plain form without the script; the cart
  * held while a graphic is placed; and the page in French and right to left.
  */
+import { expectGuidesShow, guideTones } from './support/guides';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -976,59 +977,8 @@ test.describe( 'the graphic editor', () => {
 			.click();
 		const guides = await page
 			.locator( '.cbuild-graphic__guide' )
-			.evaluateAll( ( found ) => {
-				const luminance = ( colour: string ) => {
-					const scale = colour.startsWith( 'color(' ) ? 1 : 255;
-					const [ r, g, b ] = ( colour.match( /[\d.]+/g ) ?? [] )
-						.slice( 0, 3 )
-						.map( ( part ) => {
-							const c = Number( part ) / scale;
-							return c <= 0.04045
-								? c / 12.92
-								: ( ( c + 0.055 ) / 1.055 ) ** 2.4;
-						} );
-					return (
-						0.2126 * ( r ?? 0 ) +
-						0.7152 * ( g ?? 0 ) +
-						0.0722 * ( b ?? 0 )
-					);
-				};
-				const ratio = ( a: number, b: number ) =>
-					( Math.max( a, b ) + 0.05 ) / ( Math.min( a, b ) + 0.05 );
-				return found.map( ( guide ) => {
-					const own = getComputedStyle( guide );
-					const tones = [ own.borderTopColor, own.outlineColor ].map(
-						luminance
-					);
-					return {
-						guide: guide.className,
-						// On the black art, and on white, the better of the two tones.
-						black: Math.max(
-							...tones.map( ( t ) => ratio( t, 0 ) )
-						),
-						white: Math.max(
-							...tones.map( ( t ) => ratio( t, 1 ) )
-						),
-						same: own.outlineStyle === own.borderTopStyle,
-						wide: parseFloat( own.outlineWidth ) >= 2,
-					};
-				} );
-			} );
-		expect( guides.length ).toBeGreaterThanOrEqual( 3 );
-		for ( const one of guides ) {
-			expect(
-				one.black,
-				`${ one.guide } on black`
-			).toBeGreaterThanOrEqual( 3 );
-			expect(
-				one.white,
-				`${ one.guide } on white`
-			).toBeGreaterThanOrEqual( 3 );
-			expect( one.same, `${ one.guide }: one line style` ).toBe( true );
-			expect( one.wide, `${ one.guide }: its light line drawn` ).toBe(
-				true
-			);
-		}
+			.evaluateAll( guideTones );
+		expectGuidesShow( guides );
 	} );
 
 	// Spec review B1 (D-2227): the rights line stands beside the upload button, read with the file field.

@@ -62,7 +62,8 @@ final class GraphicReviewView {
 		$reasons  = ReviewWords::reasons( $settings );
 		$lines    = array();
 		foreach ( ( $this->reviews )()->lines( $order->get_id() ) as $item => $found ) {
-			$lines[] = $this->line( $order, $item, $found, $reasons, $settings->bleedMicrometres() );
+			// Whether white prints, so the proof shows the wood where it doesn't, as the shopper's did (D-2827).
+			$lines[] = array( 'white' => $settings->whitePrints() ) + $this->line( $order, $item, $found, $reasons, $settings->bleedMicrometres() );
 		}
 		return $lines;
 	}
@@ -85,6 +86,7 @@ final class GraphicReviewView {
 		$graphic = ( $this->store )()->find( $line->token );
 		$art     = null;
 		if ( null !== $graphic ) {
+			// With its truck holes as sold, as the shopper's proof drew them (D-2827).
 			$size = $line->size( $bleed );
 			$art  = ArtView::of( new PlacedGraphic( $line->kit, $line->deck, $graphic, $size, PlacedArt::check( $size, new ArtSize( $graphic->width, $graphic->height ), $line->placement ) ) );
 		}

@@ -53,10 +53,15 @@ final class GraphicReviewBox {
 	public const string STYLE = 'cbuild-graphic-review';
 
 	/**
-	 * Its stylesheet in assets/src/inline/, read through `Support\Inline::text()` (COH-D-10, D-2368): the proof's boxes,
-	 * placed as the builder's stylesheet places them, and the guides told apart by their line.
+	 * Its stylesheet in assets/src/inline/, read through `Support\Inline::text()` (COH-D-10, D-2368): each line's proof
+	 * beside its facts and controls.
 	 */
 	private const string SHEET = 'order-graphic.css';
+
+	/**
+	 * The proof's deck and guides, the shopper's own sheet, which the builder's stylesheet takes in (D-2827).
+	 */
+	private const string DECK = 'graphic-deck.css';
 
 	/**
 	 * Each order's lines, as worked out when the box is added.
@@ -101,7 +106,7 @@ final class GraphicReviewBox {
 		$this->shown[ $order->get_id() ] = $lines;
 		add_meta_box( self::ID, __( 'Your own graphic', 'creative-skateboard-builder' ), array( $this, 'render' ), $screen, 'normal', 'high' );
 		wp_register_style( self::STYLE, false, array(), CBUILD_VERSION );
-		wp_add_inline_style( self::STYLE, Inline::text( self::SHEET ) );
+		wp_add_inline_style( self::STYLE, Inline::text( self::DECK ) . Inline::text( self::SHEET ) );
 		wp_enqueue_style( self::STYLE );
 	}
 

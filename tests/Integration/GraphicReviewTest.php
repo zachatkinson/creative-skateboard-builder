@@ -116,6 +116,19 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertSame( array( 6350, 6350 ), array( (int) $quarter[1] - (int) $eighth[1], (int) $quarter[2] - (int) $eighth[2] ) );
 	}
 
+	// Walkthrough D-8 (D-2827): staff's proof is the shopper's, drawn by the one partial: left to right whatever the
+	// page's direction, with the truck holes, and over the wood where the shop leaves white unprinted.
+	public function test_staffs_proof_is_the_shoppers_with_the_holes_and_the_wood(): void {
+		update_option( 'cbuild_settings', array( 'graphic_white' => 'wood' ) + (array) get_option( 'cbuild_settings', array() ) );
+		$box = html_entity_decode( $this->box(), ENT_QUOTES );
+		self::assertSame( 1, preg_match( '/<div class="cbuild-graphic__deck cbuild-proof__deck([^"]*)" dir="ltr" role="img" aria-label="([^"]+)"/', $box, $deck ), $box );
+		self::assertStringContainsString( 'cbuild-proof--wood', $deck[1], 'white shows the wood, as the shopper saw it' );
+		self::assertStringContainsString( 'the truck holes', $deck[2] );
+		self::assertSame( 4, substr_count( $box, 'cbuild-graphic__guide--hole' ), 'the truck holes drawn, as sold' );
+		update_option( 'cbuild_settings', array( 'graphic_white' => 'white' ) + (array) get_option( 'cbuild_settings', array() ) );
+		self::assertStringNotContainsString( 'cbuild-proof--wood', $this->box(), 'where the shop prints white' );
+	}
+
 	public function test_the_box_shows_the_proof_and_the_forms_to_staff_on_an_order_with_a_graphic_alone(): void {
 		$box = $this->box();
 		self::assertStringContainsString( 'Waiting for approval. Nothing prints until you approve it.', $box );
@@ -496,7 +509,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 	public function test_the_proof_draws_the_display_copy_and_links_the_original(): void {
 		// A4's audit, F12 (D-2695): not the original of up to 30 megapixels on each load of the order.
 		$box = html_entity_decode( $this->box(), ENT_QUOTES );
-		self::assertSame( 1, preg_match( '/<img class="cbuild-review-graphic__art"[^>]*src="([^"]+)"/', $box, $img ) );
+		self::assertSame( 1, preg_match( '/<img class="cbuild-graphic__art cbuild-proof__art"[^>]*src="([^"]+)"/', $box, $img ) );
 		self::assertStringContainsString( 'size=view', $img[1] );
 		self::assertSame( 1, preg_match( '/<a href="([^"]+)"[^>]*>Open the original/', $box, $link ) );
 		self::assertStringNotContainsString( 'size=view', $link[1] );
@@ -577,6 +590,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 				'dpi'    => 300,
 				'width'  => 215900,
 				'length' => 812800,
+				'holes'  => array( array( -20638, 177800 ), array( 20638, 177800 ), array( -20638, -177800 ), array( 20638, -177800 ) ),
 			)
 		);
 		$item->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->toArray() );
