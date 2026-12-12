@@ -1792,6 +1792,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2957 · The unit tests' double of the print files answers as the folder does, by one case run on both · 2026-12-12](#d-2957--the-unit-tests-double-of-the-print-files-answers-as-the-folder-does-by-one-case-run-on-both--2026-12-12)
 - [D-2958 · The benchmarks' report, percentile and speed timing are each written once, and a reindex batch's second is scaled · 2026-12-12](#d-2958--the-benchmarks-report-percentile-and-speed-timing-are-each-written-once-and-a-reindex-batchs-second-is-scaled--2026-12-12)
 - [D-2959 · The upload benchmark's images weigh what heavy art and a photo do · 2026-12-12](#d-2959--the-upload-benchmarks-images-weigh-what-heavy-art-and-a-photo-do--2026-12-12)
+- [D-2960 · A photo and a kit taking given products come from the tests' support · 2026-12-12](#d-2960--a-photo-and-a-kit-taking-given-products-come-from-the-tests-support--2026-12-12)
 
 ## The decisions
 
@@ -25037,5 +25038,15 @@ The helper also puts WordPress's text-domain registry back. `load_textdomain()` 
 **Consequences.** A 30-megapixel phone photo with fine grain is refused for its saved size at the default 10 MB cap. That is D-2298's trade and the owner's setting, named here because the old fixture could not show it.
 
 **Tests.** `composer test:benchmark:integration` on lane 1, the group `own-process`: 3 tests green.
+
+**Status:** Accepted.
+
+### D-2960 · A photo and a kit taking given products come from the tests' support · 2026-12-12
+
+**Context.** ALL-Q-6: `photo()` was the same in `WooPartCardsTest` and `WooPartLooksTest` (and inline in `BuildTabTest`), and `kit()` in `WheelPackTest` and `WheelFaceCheckTest`. The duplication gate now reads the tests (D-2882's baseline), so a third copy would fail it, and these were under its token count.
+
+**Decision.** `LayerFiles::photo()` and `KitFactory::taking( array<slot, products> )`. `WheelPackTest::kit()` stays as one line over it, for its two arguments. The other pairs ALL-Q-6 and ALL-T-11 list (the Part specs and Spec tables harnesses, the Build tab's and the Settings' posts) are whole-class helpers and are not moved here: they are in the tests' duplication baseline, which only shrinks.
+
+**Tests.** The four classes and `BuildTabTest` green on lane 1.
 
 **Status:** Accepted.
