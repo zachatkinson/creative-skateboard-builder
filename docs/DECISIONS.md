@@ -1780,6 +1780,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2902 · The Build tab reads and saves a kit's settings with the shop's value for each switch that follows it · 2026-12-12](#d-2902--the-build-tab-reads-and-saves-a-kits-settings-with-the-shops-value-for-each-switch-that-follows-it--2026-12-12)
 - [D-2903 · A site on 1.9.0 has its own case in MigrationTest: the real runner from version 11, and each kit's switches after it · 2026-12-12](#d-2903--a-site-on-190-has-its-own-case-in-migrationtest-the-real-runner-from-version-11-and-each-kits-switches-after-it--2026-12-12)
 - [D-2904 · The delivery filters are given graphic_lead_days, and the deck's cart line says the days · 2026-12-12](#d-2904--the-delivery-filters-are-given-graphic_lead_days-and-the-decks-cart-line-says-the-days--2026-12-12)
+- [D-2940 · The readme's changelog keeps the releases from 1.0.0, and a unit test holds its length · 2026-12-12](#d-2940--the-readmes-changelog-keeps-the-releases-from-100-and-a-unit-test-holds-its-length--2026-12-12)
 
 ## The decisions
 
@@ -24897,5 +24898,19 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 - `test_the_store_api_refuses_the_build_in_words_until_both_are_confirmed`: the cart's line "contains" the returns notice and "Your own graphic adds 21 days, for the shop to check it and print the deck."
 - Breaks: the answer passing 0, "a graphic placed: the shop's days, 21 unless it sets another. Failed asserting that 0 is identical to 21"; the cart's line without the days, the second red again.
 - In the unit suite: `GraphicLeadTest`, `ProofWordsTest::test_the_cart_line_says_the_days_as_the_orders_line_does`, and the key lists in `StateAnswerTest` and the integration `DeliveryTest` carried.
+
+**Status:** Accepted.
+
+### D-2940 · The readme's changelog keeps the releases from 1.0.0, and a unit test holds its length · 2026-12-12
+
+**Context.** CI's Plugin Check failed on e424e6fe with `readme_parser_warnings_trimmed_section_changelog`: "The "Changelog" section is too long and was truncated." WordPress.org's readme parser keeps a changelog's first 5,000 words (the message says characters; the section was 25,133 characters and passed at 4,897 words). 1.10.0's lines (D-2885) took it to 5,209. Nothing local said so: `npm run plugin-check` runs in CI and in the full /verify, not before a commit.
+
+**Decision.**
+
+- **The section.** `readme.txt`'s changelog keeps 1.0.0 and later, 3,037 words, and ends "Releases before 1.0.0 are listed in CHANGELOG.md.", which the zip carries. 1.0.0 is the release a shop can update from (D-2046), so a shop owner reads every release that concerns them. The Upgrade Notice section is left whole; the parser has not warned of it.
+- **The hold.** `tests/Unit/Docs/ReadmeChangelogLengthTest`, in `composer check` and the pre-commit hook's docs tests: the section is at most 4,500 words, counted between spaces, and its last line names CHANGELOG.md. The 500 words under the parser's limit are a release's lines and the difference in how the parser counts. A release that passes it moves the oldest release's lines out.
+- **Not changed.** `tools/release-manifest.php` reads only the version being released, which stays.
+
+**Tests.** Red on the readme as it was: "Failed asserting that 5209 is equal to 4500 or is less than 4500." and the last line's "contains "CHANGELOG.md"". Green after: 2 tests, 6 assertions.
 
 **Status:** Accepted.
