@@ -1762,6 +1762,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2867 · One home each: a newer builder spec runs whole, the domain's shard count, the integration site's lookup, the manifest's decision numbers, Lighthouse's gates and PHPStan's stand-in versions · 2026-12-11](#d-2867--one-home-each-a-newer-builder-spec-runs-whole-the-domains-shard-count-the-integration-sites-lookup-the-manifests-decision-numbers-lighthouses-gates-and-phpstans-stand-in-versions--2026-12-11)
 - [D-2880 · Gate 22 counts the options table by either spelling, and the migration lock is on its list by D-021 (finishes ALL-G-6) · 2026-12-12](#d-2880--gate-22-counts-the-options-table-by-either-spelling-and-the-migration-lock-is-on-its-list-by-d-021-finishes-all-g-6--2026-12-12)
 - [D-2881 · Issue #95 stays open as the canary's home, and a red run's comment says whether it reached the tests · 2026-12-12](#d-2881--issue-95-stays-open-as-the-canarys-home-and-a-red-runs-comment-says-whether-it-reached-the-tests--2026-12-12)
+- [D-2882 · The duplication gate reads the tests and the tools too, against a baseline of their own that only shrinks; the size ceilings stay on shipped code · 2026-12-12](#d-2882--the-duplication-gate-reads-the-tests-and-the-tools-too-against-a-baseline-of-their-own-that-only-shrinks-the-size-ceilings-stay-on-shipped-code--2026-12-12)
 
 ## The decisions
 
@@ -24617,3 +24618,15 @@ The login through PATH_INFO was not tried on a site. The refusal does not depend
 **Tests.** `tools/canary-issue-selftest.sh`, in `composer gates`, 23 cases with a stand-in `gh`. Red before, against the workflow as it was: "FAILED: the canary runs the script when red", "FAILED: the workflow has a step with the id start", "FAILED: the workflow has a step with the id trunk", "FAILED: and gives the script its outcome" three times and "FAILED: the token is named once, on the step that comments". Break: the script made to pass over the three outcomes, and five cases are red, the first "FAILED: and says trunk was not tested, before the tests". actionlint and zizmor are clean (`tools/workflow-lint.sh`). The step itself has not run on GitHub: the canary's next run, or one started by hand, is its first.
 
 **Status:** Accepted. The owner's decision.
+
+### D-2882 · The duplication gate reads the tests and the tools too, against a baseline of their own that only shrinks; the size ceilings stay on shipped code · 2026-12-12
+
+**Context.** The 1.10.0 audit's ALL-J-5 and ALL-K-1 (with Q-6 and T-11, the same class): jscpd read `src`, `assets/src` and `templates` alone (D-1033), so about ten families of clones in `tests/e2e` and more in the PHP tests and `tools/` were held by nothing. Widening a gate's scope was the owner's call. The owner's decision (Zach, 11 December 2026): the duplication gate is widened to `tests/` and `tools/` with a baseline of their own that only shrinks, and the size ceilings stay on shipped code.
+
+**Decision.** `tools/duplication.mjs` reads two scopes in one run, each against its own list: the plugin's, as before, and `tests` and `tools` against `tools/duplication-tests-baseline.json`. The second scope leaves out `tests/Fixtures`, the browser tests' snapshots, any `vendor` or `node_modules` folder and every JSON file: they are data or generated, and no code can share them. Same mode, same 70 tokens, same key (the two files and the length). A new clone fails the run, named; one gone from the code fails it until `--update` takes it off the list. The first list holds 295 clones, 1.51 % of 234,337 lines. They were there when the gate first read them, so the file gives one reason for them all, where the plugin's list gives one beside each clone; a list with no reason fails. Gate 27's size ceilings (`tools/gate-size.php`, `tools/gate-size-ts.mjs`) are not widened.
+
+A change that moves a line count inside a listed clone reads as one clone gone and one new, as it does in the plugin's list. The answer is to make it one piece of code, or where the change only shortened it, `--update`.
+
+**Tests.** `npm run check`'s `duplication` step is the test. Red before: with the new list empty, the run named each of the 295, the first "New clone: tests/Benchmark/ComposerBenchmarkTest.php:40 and tests/Integration/CartPictureTest.php:58 (21 lines). Make it one piece of code." and ended "Duplication, the tests and tools: 295 clones, 1.51 % of 234337 lines (weak mode), against 0 in the baseline."
+
+**Status:** Accepted. The owner's decision. Amends D-1033's scope.
