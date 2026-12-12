@@ -11,7 +11,9 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Adapter\KitProduct;
 use CreativeBranding\SkateboardBuilder\Admin\SettingsPage;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
+use CreativeBranding\SkateboardBuilder\Port\DocumentSchemas;
 use CreativeBranding\SkateboardBuilder\Port\ShopDefaults;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
@@ -33,7 +35,7 @@ final class ShopSwitchesTest extends IntegrationTestCase {
 		unset( $_POST['cbuild_terms'], $_POST['cbuild_order'], $_REQUEST['_wpnonce'] );
 		$settings = get_option( Options::SETTINGS, array() );
 		if ( is_array( $settings ) ) {
-			unset( $settings['switch_defaults'] );
+			unset( $settings['switch_defaults'], $settings['graphic_white'], $settings['graphic_print_type'] );
 			update_option( Options::SETTINGS, $settings );
 		}
 		parent::tear_down();
@@ -88,6 +90,53 @@ final class ShopSwitchesTest extends IntegrationTestCase {
 		self::assertTrue( $built->settings->guided, 'the builder reads it' );
 		self::assertFalse( $built->settings->view3d );
 		self::assertFalse( $built->settings->cardPicks );
+	}
+
+	// The release audit's ALL-S-21 (D-2900): 1.10.0's schema is fixed at its tag, and a new kit lists every switch, so
+	// the release that adds a thirteenth writes a list this one must read after a rollback. The name it does not know
+	// is passed over, and the rest of the list still follows the shop.
+	public function test_a_kit_whose_list_names_a_later_releases_switch_is_read_and_the_name_passed_over(): void {
+		self::shop( array( 'guide' => false ) );
+		$later = 'a_later_switch';
+		$kit   = KitFactory::kit(
+			'Kit of a later release',
+			array(
+				Options::META_KIT_SETTINGS => array(
+					'schema_version' => 1,
+					'shop_switches'  => array( ...ShopSwitches::SWITCHES, $later ),
+					$later           => 'sideways',
+					'guide'          => true,
+				),
+			)
+		);
+		self::assertContains( $later, self::stored( $kit )['shop_switches'], 'stored as the later release wrote it' );
+		self::assertNull( $this->service( DocumentSchemas::class )->refusal( 'settings', self::stored( $kit ) ), 'the schema lets the later name through' );
+		$built = $this->service( Kits::class )->kit( $kit->get_id() );
+		self::assertNotNull( $built, 'the kit is read' );
+		self::assertFalse( $built->settings->guided, 'and the switches it knows still follow the shop' );
+		self::assertSame( ShopSwitches::SWITCHES, ShopSwitches::follows( self::stored( $kit ) ), 'the later name is passed over' );
+		self::assertNotContains( $kit->get_id(), array_keys( $this->service( ShopDefaults::class )->overriding() ), 'and the kit sets nothing of its own' );
+	}
+
+	// ALL-S-21's other half (D-2900): a board view, a white or a print file's type a later release adds is in the
+	// option after a rollback, and `SettingsOption::write()` checks the whole option, so the settings page's save must
+	// not be refused for it. Each is kept as stored and read as this release's default.
+	public function test_the_shops_settings_save_with_a_later_releases_choices_in_the_option(): void {
+		self::shop( array( 'board_view' => 'exploded', 'guide' => false ) );
+		$settings = get_option( Options::SETTINGS, array() );
+		self::assertIsArray( $settings );
+		update_option( Options::SETTINGS, array( 'graphic_white' => 'clear', 'graphic_print_type' => 'tiff' ) + $settings );
+
+		$shop = $this->service( ShopSettings::class );
+		$shop->save( $shop->attributeMapping(), $shop->sourceOrder() );
+
+		$stored = get_option( Options::SETTINGS );
+		self::assertIsArray( $stored );
+		self::assertSame( array( 'exploded', 'clear', 'tiff' ), array( $stored['switch_defaults']['board_view'] ?? null, $stored['graphic_white'] ?? null, $stored['graphic_print_type'] ?? null ), 'kept as the later release stored them' );
+		$switches = $this->service( ShopDefaults::class )->switches();
+		self::assertSame( array( 'both', false ), array( $switches->value( 'board_view' ), $switches->value( 'guide' ) ), 'the board\'s view reads as the plugin\'s, the rest as stored' );
+		$print = PrintSettings::read( $stored );
+		self::assertSame( array( 'wood', 'png' ), array( $print->values['graphic_white'], $print->values['graphic_print_type'] ), 'and each choice as its default' );
 	}
 
 	public function test_the_update_writes_each_kits_switches_as_its_own_and_1_9_0_reads_them_as_before(): void {

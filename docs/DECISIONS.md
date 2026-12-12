@@ -1786,6 +1786,11 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2887 · The API snapshot reads a pack on a size's row and a layer image's codes · 2026-12-12](#d-2887--the-api-snapshot-reads-a-pack-on-a-sizes-row-and-a-layer-images-codes--2026-12-12)
 - [D-2888 · Words the 1.10.0 audit found wrong: the refused email's description, a note's translator comment, and two French terms · 2026-12-12](#d-2888--words-the-1100-audit-found-wrong-the-refused-emails-description-a-notes-translator-comment-and-two-french-terms--2026-12-12)
 - [D-2889 · Five long documents gain a contents list, PICTURE.md says the shopper's graphic, and five decisions gain their Status line · 2026-12-12](#d-2889--five-long-documents-gain-a-contents-list-picturemd-says-the-shoppers-graphic-and-five-decisions-gain-their-status-line--2026-12-12)
+- [D-2900 · The switch list and the settings' choices have no enum, so a later release's value passes 1.10.0's schema after a rollback · 2026-12-12](#d-2900--the-switch-list-and-the-settings-choices-have-no-enum-so-a-later-releases-value-passes-1100s-schema-after-a-rollback--2026-12-12)
+- [D-2901 · RollbackTest is carried to 1.10.0: a kit that follows the shop on every switch, and the shop's settings as each port saves them, through 1.9.0's schemas · 2026-12-12](#d-2901--rollbacktest-is-carried-to-1100-a-kit-that-follows-the-shop-on-every-switch-and-the-shops-settings-as-each-port-saves-them-through-190s-schemas--2026-12-12)
+- [D-2902 · The Build tab reads and saves a kit's settings with the shop's value for each switch that follows it · 2026-12-12](#d-2902--the-build-tab-reads-and-saves-a-kits-settings-with-the-shops-value-for-each-switch-that-follows-it--2026-12-12)
+- [D-2903 · A site on 1.9.0 has its own case in MigrationTest: the real runner from version 11, and each kit's switches after it · 2026-12-12](#d-2903--a-site-on-190-has-its-own-case-in-migrationtest-the-real-runner-from-version-11-and-each-kits-switches-after-it--2026-12-12)
+- [D-2904 · The delivery filters are given graphic_lead_days, and the deck's cart line says the days · 2026-12-12](#d-2904--the-delivery-filters-are-given-graphic_lead_days-and-the-decks-cart-line-says-the-days--2026-12-12)
 
 ## The decisions
 
@@ -25066,5 +25071,86 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 - **Status lines.** D-2306 and D-2732 to D-2735 ended without one. Each gains "Accepted." and no other word of theirs changes: the line is the entry's form, not its content.
 - **The changelog's fragments.** Three bullets of A4's that add a public name, a refusal code, an option and a meta key, move from Fixed to Added, and the defaults' bullet names `switch_defaults` and `shop_switches`. The missing full stop DOCS-6 named was already there.
 - **AUDIT.md** names the second duplication list (D-2882).
+
+**Status:** Accepted.
+
+### D-2900 · The switch list and the settings' choices have no enum, so a later release's value passes 1.10.0's schema after a rollback · 2026-12-12
+
+**Context.** The release audit's ALL-S-21, a should-fix that cannot wait for 1.10.1: a release's schemas are fixed at its tag. `schema/kit-settings.json` held `shop_switches` to `maxItems: 12` and an enum of this release's twelve switches, and a new kit lists every switch (`ShopSwitches::fresh()`). The first release with a thirteenth would write a list 1.10.0 refuses, and 1.10.0 reads a kit only when each document passes its schema, so a rollback would lose every kit made there: milestone 12's blocker again (D-354). `schema/settings.json` had the same trap three times, each new in 1.10.0: `switch_defaults.board_view`, `graphic_white` and `graphic_print_type` each had an enum, and `SettingsOption::write()` checks the whole option, so one value of a later release in the option refused every save of the settings page after a rollback. The audit named the first two; the two graphics choices are the same case and were found reading the file.
+
+**Decision.** The plugin's own rule, as `board_view` and `view_3d_opens` (D-660, D-690) and the Recommended order (D-661) already follow it: the schema says the kind, and the code decides what it knows.
+
+- `shop_switches`: each item a string of the settings' key pattern (`^[a-z][a-z0-9_]{0,31}$`), each once, up to 64. No enum. The cap stays, as every list in the kit's documents has one, with room for five times this release's twelve.
+- `switch_defaults.board_view`, `graphic_white` and `graphic_print_type`: strings, no enum.
+- The strictness is the code's, and was already there: `ShopSwitches::follows()` keeps only the names in `SWITCHES`, `SettingsDocument::from()` writes the list from `SWITCHES` alone, so a save drops a name it does not know, `ShopSwitches::read()` reads a board view it does not know as both, and `PrintSettings::read()` a choice it does not know as its default. `PrintSettings::sent()` and `ShopSwitches::with()` still refuse one from a form. No code changed.
+- A value of a later release is kept in the option until its own card is saved, which writes this release's value over it, as 1.4.0's save dropped `board_view` (D-690).
+- The ranges of the whole numbers stay: a later release that widens one is stopped by its own RollbackTest, which sends each at its most through this release's schema (D-2901).
+
+**Flagged for Zach:** this is an owner's kind of call, taken because the tag closes it. It changes two public schemas' digests, and it widens what the settings schema accepts for the two graphics choices beyond what the audit asked.
+
+**Tests.** `ShopSwitchesTest::test_a_kit_whose_list_names_a_later_releases_switch_is_read_and_the_name_passed_over` and `::test_the_shops_settings_save_with_a_later_releases_choices_in_the_option`, in the integration suite. The names passed over and dropped are held in the unit suite by `ShopSwitchesTest::test_only_the_switches_a_kit_names_follow_the_shop` and `SettingsDocumentTest::test_a_form_that_sends_no_shop_default_adds_no_list`.
+
+**Status:** Accepted.
+
+### D-2901 · RollbackTest is carried to 1.10.0: a kit that follows the shop on every switch, and the shop's settings as each port saves them, through 1.9.0's schemas · 2026-12-12
+
+**Context.** The release audit's ALL-Q-1. The fixtures in `tests/Fixtures/previous-schemas/` are 1.9.0's, and PreviousSchemasTest holds them to the tag. RollbackTest's words still named 1.8.0, and what it sent stopped at 1.9.0: the kit test posts each switch as the kit's own, so no stored document held a list of switches that follow the shop, and the settings test wrote the uploads' ranges alone with `update_option()`, none of 1.10.0's six print settings and no `switch_defaults`. Both pass today, since 1.9.0's two schemas are open at the top. What stayed green: a save that stores the tab's word `shop` in a switch, which 1.9.0 holds to a boolean.
+
+**Decision.**
+
+- The words name 1.9.0, and the docblock says where the release is read from.
+- A second kit test: the shop's defaults each off and the board's view the 2D picture, every one of the twelve switches posted as Shop default from the tab's own controls, and the kit's documents held to 1.9.0's schemas. The list is stored whole, no switch is stored as the word, and this release reads the shop's values.
+- The settings test saves through the ports the settings page uses (`GraphicTerms`, `PrintTerms`, `ShopDefaults`): each range at its most, each print choice at its last, the bleed and the reasons at their most, and every switch's default off. It refuses a print setting it does not send, and one left at its default, so the next setting joins it or fails it.
+- The schema check is one helper, `assertReadByTheReleaseBefore()`, for both kit tests.
+
+**Tests.** The tests pass on the code as it is; the finding is the gap. Breaks:
+
+- `SettingsDocument::from()` storing `shop` for a box sent as Shop default: the new kit test fails at "saved with no notice", this release refusing the save first, as it holds each key 1.9.0 knows to the same kind.
+- `UploadLimits::SITE_MAX` and the schema's `graphic_site_count` raised to 20,000, as a later release widening a range would: "cbuild_settings fails the release before's schema: cbuild_settings[graphic_site_count] must be between 10 (inclusive) and 10000 (inclusive)". This is the case D-2900 leaves to this test.
+
+**Status:** Accepted.
+
+### D-2902 · The Build tab reads and saves a kit's settings with the shop's value for each switch that follows it · 2026-12-12
+
+**Context.** The release audit's ALL-A-1, with ALL-T-12. Every reader of a kit goes through `Adapter\KitDocuments`, which puts the shop's value in for each switch on the kit's list (D-2492), and writes with it, so 1.9.0 reads what the shop set after a rollback (D-2541). The Build tab does neither: it shows and saves the kit on the product WooCommerce hands it, through `Admin\BuildTab\HeldDocuments`, which read and put the raw document. `SettingsDocument::from()` keeps the kit's own value for a switch sent as Shop default, "for the write to put the shop's in", and nothing did. So a kit with Trick buttons off, saved as Shop default with the shop's on, stayed `tricks: false` in the database until the shop's defaults were next saved, and the 3D view card drew each trick hidden beside a list that said Shop default (On). No integration test posted `shop`, and none posted Your own graphic at all.
+
+**Decision.** `HeldDocuments::of()` and `::put()` pass the settings through `ShopChoice::followed()`, which applies `ShopChoice::shop()`, the Build tab's reader of the shop's defaults. `HeldDocuments` is a 1.7.0 class and gains no member; `ShopChoice` is 1.10.0's. The admin may not reach `Adapter\KitDocuments` (deptrac), and the cascade itself is the domain's `ShopSwitches::applied()` in both, so nothing is decided twice. The cohesion audit's P-4 gives the five readers of `switch_defaults` one home in another lane; this adds no sixth.
+
+**Tests.**
+
+- `BuildTabTest::test_a_switch_saved_as_shop_default_is_written_and_drawn_with_the_shops_value`: Your own graphic posted as `1`, `0` and `shop`, Trick buttons as `shop`; the stored document, what 1.9.0 and this release read, and the panel; then the shop's default changed through its port, and past it. Red before: "written with the shop's values, which 1.9.0 reads after a rollback (D-2541). Failed asserting that two arrays are identical", false and false for true and true.
+- `RollbackTest`'s kit that follows the shop on every switch (D-2901) now holds what 1.9.0 reads of it to the shop's values.
+- `ShopChoiceTest::test_the_settings_are_followed_with_the_shops_values_and_no_other_document_is`, in the unit suite.
+- Breaks: `put()` without the shop's values, the red line again and RollbackTest's "and so does 1.9.0, which passes the list over"; `of()` without them, "and the tab draws each trick, as the builder shows them".
+
+**Status:** Accepted.
+
+### D-2903 · A site on 1.9.0 has its own case in MigrationTest: the real runner from version 11, and each kit's switches after it · 2026-12-12
+
+**Context.** The release audit's ALL-T-6, a minor. MigrationTest starts from 0.3.1's, 0.5.0's, 0.9.0's and 1.7.0's state and runs the real runner. 1.10.0's one migration, `kit_switches_1` (D-2492; the second was removed by D-2807), was run only directly, in ShopSwitchesTest, and the update's run reads the schema version, not a kit.
+
+**Decision.** `MigrationTest::test_a_site_on_1_9_0_has_each_kits_switches_written_as_its_own_and_nothing_else_is_run_again`: three kits as 1.9.0 saved them, one with settings of its own, one with none and one never set up; the shop's defaults set away from the plugin's; version 11 and the twelve states 1.9.0 left. The real runner finishes, the twelve states are as they were, each set-up kit lists no switch and has Your own graphic off, reads as before to 1.9.0 and to this release, and the kit never set up is left. A second run, and the step run again by hand, write nothing.
+
+**Tests.** The test passes on the code as it is; the finding is the gap. Breaks: the migration's write taken out, "own: none follows the shop. Failed asserting that null is identical to Array &0 ()"; `ShopSwitches::owned()` listing every switch, the same line on two arrays.
+
+**Status:** Accepted.
+
+### D-2904 · The delivery filters are given graphic_lead_days, and the deck's cart line says the days · 2026-12-12
+
+**Context.** The release audit's ALL-S-1, the builder's side of the walkthrough's D-2. A deck printed with the shopper's own graphic takes the shop's `graphic_lead_days` longer (D-2200). The proof says so, and the order's line and the approved email. `cbuild_arrival_estimate` and `cbuild_delivery_line` were given the kit's `lead_time` and `lead_days` alone, both empty for a build not assembled, so a plugin that dates a build was that many days early beside a proof that said them. And the deck's cart line said the returns notice without the days.
+
+**Decision.**
+
+- **The key.** Both filters' context gains `graphic_lead_days`, last, an integer: the shop's setting where a graphic is placed on the build's deck (`ArtPlacing::placedOn()`, at any step, assembled or not), 0 where none is. The name is Zach's (11 December). It is a key of its own because the kit's `lead_days` is business days as text, and this is days as a number.
+- **Where it is read.** `Service\GraphicLead`, new: `shop()`, the setting, and `of( State )`, the build's. `Delivery::said()` takes the days as a trailing argument, 0 by default, so 1.9.0's copy of `StateAnswer` still calls it across an update. `StateAnswer::withLead()` and `GraphicCartHooks::withLead()` are called by `Wiring\Additions` alone, each with the service lazily, so nothing is built until an answer or a line is made.
+- **The cart.** `ProofWords::line()` takes the days and says them after the returns notice, and `ProofWords::ordered()` says a waiting review's line through it: one sentence for the cart and the order, no new string, so nothing to translate. The cart reads the shop's setting as it is when the line is shown, as the order's line does (D-2510).
+- **Not changed.** The snapshot holds hook names, not context keys, so `composer api:check` reads no change; the key has its row in `docs/HOOKS.md` with `@since 1.10.0`, both docblocks and a changelog line. Creative Checkout, if it dates a build, needs its own change in its own repository.
+
+**Tests.** Red before, in the integration suite's GraphicCheckoutTest:
+
+- `test_both_delivery_filters_are_given_the_days_a_placed_graphic_adds`: "the keys as they were, then 1.10.0's. Failed asserting that two arrays are identical."
+- `test_the_store_api_refuses_the_build_in_words_until_both_are_confirmed`: the cart's line "contains" the returns notice and "Your own graphic adds 21 days, for the shop to check it and print the deck."
+- Breaks: the answer passing 0, "a graphic placed: the shop's days, 21 unless it sets another. Failed asserting that 0 is identical to 21"; the cart's line without the days, the second red again.
+- In the unit suite: `GraphicLeadTest`, `ProofWordsTest::test_the_cart_line_says_the_days_as_the_orders_line_does`, and the key lists in `StateAnswerTest` and the integration `DeliveryTest` carried.
 
 **Status:** Accepted.

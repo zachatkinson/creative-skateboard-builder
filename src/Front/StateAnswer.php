@@ -39,6 +39,7 @@ use CreativeBranding\SkateboardBuilder\Front\StateAnswer\TotalAnswer;
 use CreativeBranding\SkateboardBuilder\Port\Money;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Service\BuildSwaps;
+use CreativeBranding\SkateboardBuilder\Service\GraphicLead;
 use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
 use CreativeBranding\SkateboardBuilder\Service\Phases;
 use CreativeBranding\SkateboardBuilder\Service\Reopened;
@@ -132,6 +133,27 @@ final class StateAnswer {
 	 * @var BuildSwaps|null
 	 */
 	private ?BuildSwaps $swaps = null;
+
+	/**
+	 * Knows the days a shopper's own graphic adds to a build, since 1.10.0, given by the container through
+	 * `withLead()`. Without it the delivery filters are told 0.
+	 *
+	 * @var (Closure(): GraphicLead)|null
+	 */
+	private ?Closure $lead = null;
+
+	/**
+	 * The same answer, telling the delivery filters the days a shopper's own graphic adds (ALL-S-1, D-2904).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param Closure(): GraphicLead $lead Knows the days, asked only as an answer is made.
+	 */
+	public function withLead( Closure $lead ): self {
+		$answer       = clone $this;
+		$answer->lead = $lead;
+		return $answer;
+	}
 
 	/**
 	 * The same answer, with the swaps a build is offered (#135).
@@ -310,7 +332,8 @@ final class StateAnswer {
 			'swaps'             => SwapsAnswer::of( $made['swaps'], $made['cards'], $made['amounts'] ),
 			'total'             => TotalAnswer::of( $state, $made['cards'], $made['amounts'] ),
 			'picture'           => ( new PictureAnswer( $this->artwork, $this->renderer ) )->of( $state, $made['counted'], $labels, $made['brands'], $made['cards'] ),
-			'delivery'          => $this->delivery->said( $state->id, $state->quote->assembly, $state->quote->total, $made['amounts']->decimals, $state->quote->lines, $link->replace ),
+			// From 1.10.0 the days the shopper's own graphic adds go to the filters too (ALL-S-1, D-2904).
+			'delivery'          => $this->delivery->said( $state->id, $state->quote->assembly, $state->quote->total, $made['amounts']->decimals, $state->quote->lines, $link->replace, null === $this->lead ? 0 : ( $this->lead )()->of( $state ) ),
 			'notes'             => SummaryNotes::of( $state, $made['amounts']->decimals ),
 			// The shelf is the step's, so a view comes with the step it lists.
 			'shelf'             => null === $made['view'] || null === $made['current'] ? null : ShelfAnswer::of( $made['view'], $state->step, $made['listed'], $made['current'] ),

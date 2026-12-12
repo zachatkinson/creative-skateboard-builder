@@ -101,13 +101,13 @@ export interface CbuildSettings {
 	 */
 	graphic_lead_days?: number;
 	/**
-	 * Whether white in a shopper's graphic prints white or shows the wood, from 1.10.0; the proof follows it. Left out, wood.
+	 * Whether white in a shopper's graphic prints white or shows the wood, from 1.10.0: wood or white; the proof follows it. Left out, wood. Any other string, such as a choice a later release adds, reads as wood; it has no enum for that reason (D-2900).
 	 */
-	graphic_white?: 'wood' | 'white';
+	graphic_white?: string;
 	/**
-	 * The print file's type, from 1.10.0. Left out, png.
+	 * The print file's type, from 1.10.0: png or jpeg. Left out, png. Any other string, such as a type a later release adds, reads as png; it has no enum for that reason (D-2900).
 	 */
-	graphic_print_type?: 'png' | 'jpeg';
+	graphic_print_type?: string;
 	/**
 	 * How far the print file runs past the cut line, in inches as typed, from 1.10.0. Left out, 0.125.
 	 */
@@ -141,7 +141,10 @@ export interface CbuildSettings {
 		guide?: boolean;
 		picks?: boolean;
 		ratings?: boolean;
-		board_view?: '2d' | '3d' | 'both';
+		/**
+		 * 2d, 3d or both. Any other string, such as a view a later release adds, reads as both; it has no enum for that reason (D-2900).
+		 */
+		board_view?: string;
 		tricks?: boolean;
 		view_graphic?: boolean;
 		ar?: boolean;

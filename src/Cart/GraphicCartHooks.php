@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\SameOrigin;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\GraphicCheckout;
+use CreativeBranding\SkateboardBuilder\Service\GraphicLead;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\KitType;
@@ -57,6 +58,27 @@ final class GraphicCartHooks implements Hookable {
 	 * @param Closure(): GraphicCheckout $checkout Judges a build with a graphic, and makes its deck's line.
 	 */
 	public function __construct( private Closure $checkout ) {}
+
+	/**
+	 * Knows the days a one-off deck adds, since 1.10.0's audit, given by the container through `withLead()`. Without
+	 * it the deck's line says none.
+	 *
+	 * @var (Closure(): GraphicLead)|null
+	 */
+	private ?Closure $lead = null;
+
+	/**
+	 * These hooks, with the deck's cart line saying the days its graphic adds (ALL-S-1, D-2904).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param Closure(): GraphicLead $lead Knows the days, asked only where a line is shown.
+	 */
+	public function withLead( Closure $lead ): self {
+		$hooks       = clone $this;
+		$hooks->lead = $lead;
+		return $hooks;
+	}
 
 	/**
 	 * Attach hooks.
@@ -200,7 +222,8 @@ final class GraphicCartHooks implements Hookable {
 
 	/**
 	 * What the deck's line says in the cart, the mini-cart and the checkout: that the graphic is the shopper's own and
-	 * printed once the shop approves it, and the one-off deck's returns notice, before checkout (D-2202).
+	 * printed once the shop approves it, the one-off deck's returns notice, before checkout (D-2202), and the days it
+	 * adds, as the proof and the order's line say them (ALL-S-1, D-2904).
 	 *
 	 * @since 1.10.0
 	 *
@@ -214,7 +237,7 @@ final class GraphicCartHooks implements Hookable {
 		}
 		$data[] = array(
 			'key'   => ProofWords::own(),
-			'value' => ProofWords::line(),
+			'value' => ProofWords::line( null === $this->lead ? 0 : ( $this->lead )()->shop() ),
 		);
 		return $data;
 	}
