@@ -222,7 +222,8 @@ $-deck-block: 7rem;
 	.cbuild-cards:has(
 			.cbuild-card__swaps:not([hidden]),
 			.cbuild-card__swaps--held,
-			.cbuild-card__upload-line:not([hidden])
+			.cbuild-card__upload-line:not([hidden]),
+			.cbuild-card__upload-line--held
 		)
 		> li
 ) {
@@ -464,6 +465,13 @@ $-deck-block: 7rem;
 }
 
 .cbuild .cbuild-card__swaps--held[hidden] {
+	visibility: hidden;
+}
+
+/* The line of a deck's link to its upload, kept from the deck's press: laid out with the link's own words, unseen, so
+   the answer that shows it moves nothing under the card (#228, D-2814). Over the builder's own `[hidden]`. */
+.cbuild .cbuild-card__upload-line--held[hidden] {
+	display: flex;
 	visibility: hidden;
 }
 

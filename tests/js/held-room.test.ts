@@ -20,6 +20,9 @@ interface Card {
 	hasSwaps?: boolean;
 	swapsHeld?: boolean;
 	deltaHeld?: boolean;
+	upload?: string;
+	hasUpload?: boolean;
+	uploadHeld?: boolean;
 }
 
 /**
@@ -70,7 +73,118 @@ describe( 'the room a pick’s answer may need (#228)', () => {
 		const view = viewOf( 'deck', [ { value: '8', hasSwaps: true } ], true );
 		reserve( view, '8' );
 		expect( cardsOf( view ) ).toEqual( [
-			{ value: '8', hasSwaps: false, swapsHeld: false, deltaHeld: false },
+			{
+				value: '8',
+				hasSwaps: false,
+				swapsHeld: false,
+				deltaHeld: false,
+				hasUpload: false,
+				uploadHeld: false,
+			},
+		] );
+	} );
+
+	// COH-T-2 (D-2814): the deck's answer gave the picked card the line of its link to the upload, 44 px on a phone,
+	// which moved every card under it.
+	it( 'keeps the upload’s line on the deck picked where its deck takes a graphic, and takes the last pick’s link off', () => {
+		const decks = (): Card[] => [
+			{ value: '7', upload: 'Upload your graphic', hasUpload: true },
+			{ value: '8', upload: 'Upload your graphic', hasUpload: false },
+			{ value: '9', upload: '', hasUpload: false },
+			{ value: '10' },
+		];
+		const held = ( view: Shown ) =>
+			cardsOf( view ).map( ( card ) => [
+				card.hasUpload,
+				card.uploadHeld,
+			] );
+		const view = viewOf( 'deck', decks(), true );
+		reserve( view, '8' );
+		expect( held( view ) ).toEqual( [
+			[ false, false ],
+			[ false, true ],
+			[ false, false ],
+			[ false, false ],
+		] );
+		// A deck that takes no graphic keeps none, with words or with none sent.
+		for ( const plain of [ '9', '10' ] ) {
+			const other = viewOf( 'deck', decks(), true );
+			reserve( other, plain );
+			expect( held( other ) ).toEqual( [
+				[ false, false ],
+				[ false, false ],
+				[ false, false ],
+				[ false, false ],
+			] );
+		}
+		// The editor shown with nothing on the deck, as after a first pick: the next deck's answer brings the link too.
+		const open = {
+			...viewOf( 'deck', decks(), true ),
+			graphic: { art: { shown: false }, kept: '', closed: false },
+		} as unknown as Shown;
+		reserve( open, '8' );
+		expect( cardsOf( open )[ 1 ]?.uploadHeld ).toBe( true );
+	} );
+
+	it.each( [
+		[ 'is placed on the deck', { art: { shown: true }, kept: '' } ],
+		[
+			'waits for a deck that takes one',
+			{ art: { shown: false }, kept: 'Your graphic is kept.' },
+		],
+		[
+			'can’t be uploaded, no editor saving it',
+			{ art: { shown: false }, kept: '', closed: true },
+		],
+	] )(
+		'keeps no upload’s line where the shopper’s graphic %s, as the answer brings no link',
+		( _name, graphic ) => {
+			const view = {
+				...viewOf(
+					'deck',
+					[ { value: '8', upload: 'Upload your graphic' } ],
+					true
+				),
+				graphic,
+			} as unknown as Shown;
+			reserve( view, '8' );
+			expect( cardsOf( view )[ 0 ]?.uploadHeld ).toBe( false );
+		}
+	);
+
+	it( 'keeps the upload’s line off every other step’s cards, which have none', () => {
+		const view = viewOf( 'wheels', [
+			{ value: '8', upload: 'Upload your graphic', hasUpload: true },
+		] );
+		reserve( view, '8' );
+		expect( cardsOf( view )[ 0 ] ).toEqual( {
+			value: '8',
+			upload: 'Upload your graphic',
+			hasUpload: true,
+			hasSwaps: false,
+			swapsHeld: true,
+			deltaHeld: true,
+		} );
+	} );
+
+	it( 'keeps the upload’s line through the answer, shown or not, and gives it back at the next press', () => {
+		const before = viewOf( 'deck', [
+			{ value: '7', uploadHeld: false },
+			{ value: '8', uploadHeld: true },
+		] );
+		const after = viewOf( 'deck', [
+			{ value: '7', hasUpload: false },
+			{ value: '8', hasUpload: true },
+		] );
+		carry( before, after );
+		expect( cardsOf( after ) ).toEqual( [
+			{ value: '7', hasUpload: false },
+			{ value: '8', hasUpload: true, uploadHeld: true },
+		] );
+		roomGone( after );
+		expect( cardsOf( after ) ).toEqual( [
+			{ value: '7', hasUpload: false },
+			{ value: '8', hasUpload: true, uploadHeld: false },
 		] );
 	} );
 

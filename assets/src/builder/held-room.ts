@@ -10,6 +10,10 @@
  *   as they are the picked card's alone. An answer with swaps fills the line; one without keeps it empty. From 1.10.0
  *   the line is as tall as the step's longest swap (D-2616), in two rows, a swap down's and a swap up's, which an
  *   answer's swaps fill and keep until the next press, one swap or two (D-2781).
+ * - **The upload's line:** from 1.10.0, at a deck's press on a kit that offers the shopper's graphic, the picked card
+ *   whose deck takes one keeps the line of its link to the upload, unseen, which its answer shows (#295, D-2814). A
+ *   build that already has a graphic, placed or waiting for a deck, or a shop whose editor offers no upload, keeps
+ *   none, as the answer brings no link.
  * - **The change under each price:** from 1.10.0, at a part's press, every card but a deck's keeps the room of the
  *   step's longest change, which the answer's own words take (D-2616): "+$2.00 over your pick" took two lines where
  *   one was kept.
@@ -30,8 +34,24 @@ import { cards } from './step-cards';
 let estimateRoom = '';
 
 /**
+ * Whether a deck's answer may bring the link to the upload: no graphic of the shopper's is placed or waits for a deck,
+ * and the editor, where it is shown, offers an upload. As the server's `UploadLink` decides it.
+ *
+ * @param view The view shown.
+ */
+function offered( view: Shown ): boolean {
+	const editor = view.graphic;
+	return (
+		true !== editor?.art.shown &&
+		'' === ( editor?.kept ?? '' ) &&
+		true !== editor?.closed
+	);
+}
+
+/**
  * At a pick's press: the card picked keeps a line for its swaps, and every other card's swaps go. A slot left empty,
- * by No risers, keeps none, as no card has its value, and nor does the deck step's. Each card keeps the room of the
+ * by No risers, keeps none, as no card has its value, and nor does the deck step's, whose picked card keeps the line
+ * of its link to the upload where its deck takes a graphic. Each card keeps the room of the
  * step's longest change, but where the slot is left empty, whose answer says no change, and on the deck step, whose
  * compact cards keep their own; and the bar's estimate keeps its height.
  *
@@ -42,9 +62,16 @@ export function reserve( view: Shown, value: string ): void {
 	// A deck is never swapped (#135, D-394).
 	const swapped = 'deck' !== view.step.slot;
 	const changed = '0' !== value && true !== view.step.compact;
+	const upload = ! swapped && offered( view );
 	for ( const card of cards( view ) ) {
 		card.swapsHeld = swapped && card.value === value;
 		card.hasSwaps = false;
+		if ( ! swapped ) {
+			// The words are on each card whose deck takes a graphic; the line shown is the last pick's, and goes.
+			card.uploadHeld =
+				upload && card.value === value && '' !== ( card.upload ?? '' );
+			card.hasUpload = false;
+		}
 		card.deltaHeld = changed;
 	}
 	const estimate = estimateOf();
@@ -91,7 +118,11 @@ export function carry( before: Shown, after: Shown ): void {
 	const kept = cards( before );
 	const swaps = held( kept, ( card ) => card.swapsHeld );
 	const changes = held( kept, ( card ) => card.deltaHeld );
+	const uploads = held( kept, ( card ) => card.uploadHeld );
 	for ( const card of cards( after ) ) {
+		if ( uploads.has( card.value ) ) {
+			card.uploadHeld = true;
+		}
 		if ( swaps.has( card.value ) ) {
 			card.swapsHeld = true;
 		}
@@ -153,6 +184,9 @@ export function roomGone( view: Shown ): void {
 		}
 		if ( true === card.deltaHeld ) {
 			card.deltaHeld = false;
+		}
+		if ( true === card.uploadHeld ) {
+			card.uploadHeld = false;
 		}
 	}
 	stepOf()?.style.removeProperty( 'min-block-size' );
