@@ -396,8 +396,8 @@ if ( ! function_exists( 'urlencode_deep' ) ) {
 }
 if ( ! function_exists( 'esc_url' ) ) {
 	// As WordPress's in its display context (WordPressAddress, ALL-H4-8, D-2440).
-	function esc_url( string $url ): string {
-		return \CreativeBranding\SkateboardBuilder\Tests\Support\WordPressAddress::url( $url );
+	function esc_url( string $url, ?array $protocols = null ): string {
+		return \CreativeBranding\SkateboardBuilder\Tests\Support\WordPressAddress::url( $url, $protocols );
 	}
 }
 if ( ! function_exists( 'wp_timezone' ) ) {

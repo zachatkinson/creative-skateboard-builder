@@ -33,6 +33,16 @@ final class ProofWords {
 	}
 
 	/**
+	 * The name of the shopper's own graphic on a build after the review: the deck's cart line's label, and the alt text
+	 * of the graphic's picture in the cart and on the order (D-2205, D-2815).
+	 *
+	 * @since 1.10.0
+	 */
+	public static function own(): string {
+		return __( 'Your own graphic', 'creative-skateboard-builder' );
+	}
+
+	/**
 	 * What the deck's cart line says of the graphic on it, with the returns notice, before checkout (D-2202).
 	 *
 	 * @since 1.10.0

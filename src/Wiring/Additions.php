@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Container;
 use CreativeBranding\SkateboardBuilder\Front;
 use CreativeBranding\SkateboardBuilder\Health;
 use CreativeBranding\SkateboardBuilder\Hooks;
+use CreativeBranding\SkateboardBuilder\Order;
 use CreativeBranding\SkateboardBuilder\Port;
 use CreativeBranding\SkateboardBuilder\Repository;
 use CreativeBranding\SkateboardBuilder\Rest;
@@ -98,6 +99,10 @@ final class Additions {
 			// 1.10.0: the disk's free space, checked before a graphic is written (D-2493, D-2547).
 			self::adds( Service\GraphicUploads::class, static fn( Service\GraphicUploads $uploads, Container $c ): object => $uploads->withSpace( $c->get( Port\DiskSpace::class ) )->withSaved( $c->get( Port\SavedBuildStore::class ) ) ),
 			self::adds( Hooks\GraphicHooks::class, static fn( Hooks\GraphicHooks $hooks, Container $c ): object => $hooks->withSignIn( $c->lazy( Service\SignInGraphics::class ) ) ),
+			// 1.10.0: a build with the shopper's own graphic shows the graphic, never the stock deck, on the order's page, in
+			// its emails, in the Build box and on the assembly ticket (#288, D-2815, D-2816).
+			self::adds( Order\CustomerOrderHooks::class, static fn( Order\CustomerOrderHooks $hooks, Container $c ): object => $hooks->withGraphics( $c->lazy( Port\GraphicReviews::class ), $c->lazy( Order\GraphicMail::class ) ) ),
+			self::adds( Order\WorkshopView::class, static fn( Order\WorkshopView $view, Container $c ): object => $view->withGraphics( $c->get( Port\GraphicReviews::class ) ) ),
 			self::adds( Abilities\BuildAbility::class, static fn( Abilities\BuildAbility $ability, Container $c ): object => $ability->withLimit( $c->lazy( Service\UserRateLimit::class ) ), Abilities\CheckBuildAbility::class, Abilities\PriceBuildAbility::class ),
 		);
 	}

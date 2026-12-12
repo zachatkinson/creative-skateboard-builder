@@ -5,7 +5,9 @@
  */
 import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { crc32, deflateSync } from 'node:zlib';
 import { axe } from './support/axe';
+import { addedToCart } from './support/cart';
 import { wp } from './support/cli';
 import { login } from './support/login';
 import { expect, test, Page } from './support/test';
@@ -32,6 +34,42 @@ const IMAGE = path.join(
 );
 
 const SHOTS = path.join( process.cwd(), 'tmp', 'a3-shots' );
+
+/**
+ * A plain RGB PNG of the size given, made here: the fixtures are too small to print on a deck, which the cart refuses.
+ *
+ * @param width  Its width in pixels.
+ * @param height Its height in pixels.
+ */
+const png = ( width: number, height: number ): Buffer => {
+	const chunk = ( type: string, data: Buffer ): Buffer => {
+		const length = Buffer.alloc( 4 );
+		length.writeUInt32BE( data.length );
+		const sum = Buffer.alloc( 4 );
+		sum.writeUInt32BE(
+			crc32( Buffer.concat( [ Buffer.from( type ), data ] ) )
+		);
+		return Buffer.concat( [ length, Buffer.from( type ), data, sum ] );
+	};
+	const header = Buffer.alloc( 13 );
+	header.writeUInt32BE( width, 0 );
+	header.writeUInt32BE( height, 4 );
+	header[ 8 ] = 8;
+	header[ 9 ] = 2;
+	const row = Buffer.alloc( 1 + width * 3 );
+	for ( let x = 0; x < width; x++ ) {
+		row.set( [ 30, 90, 200 ], 1 + x * 3 );
+	}
+	return Buffer.concat( [
+		Buffer.from( [ 137, 80, 78, 71, 13, 10, 26, 10 ] ),
+		chunk( 'IHDR', header ),
+		chunk(
+			'IDAT',
+			deflateSync( Buffer.concat( Array( height ).fill( row ) ) )
+		),
+		chunk( 'IEND', Buffer.alloc( 0 ) ),
+	] );
+};
 
 /**
  * The kit's page at a step, a whole build picked on the 8.0 in deck, which takes a graphic, so the review shows.
@@ -136,6 +174,50 @@ test.describe( 'the proof at the review', () => {
 		if ( javaScriptEnabled ) {
 			await axe( page, 'the review with the proof', '.cbuild' );
 		}
+	} );
+
+	// #288 and the walkthrough's D-1 (D-2815): once confirmed, the Cart block's kit line and deck line show the graphic,
+	// never the stock deck or the placeholder.
+	test( 'the cart shows the graphic on the kit line and the deck line', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip( ! javaScriptEnabled, 'The Cart block needs its script.' );
+		await page.goto( at( 'deck' ) );
+		const editor = page.locator( '#cbuild-graphic' );
+		// Sharp enough to order fitted to the 8.0 in deck: over 150 DPI.
+		await editor.locator( 'input[type=file]' ).setInputFiles( {
+			name: 'deck.png',
+			mimeType: 'image/png',
+			buffer: png( 1300, 5000 ),
+		} );
+		await expect( editor.locator( '.cbuild-graphic__deck' ) ).toBeVisible();
+		await page.goto( at( 'review' ) );
+		const boxes = page
+			.locator( '.cbuild-proof__confirm' )
+			.getByRole( 'checkbox' );
+		await boxes.nth( 0 ).check();
+		await boxes.nth( 1 ).check();
+		await addedToCart( page, () =>
+			page
+				.locator( '.cbuild' )
+				.getByRole( 'button', {
+					name: /^(Add to cart|Ajouter au panier)$/,
+				} )
+				.click()
+		);
+		await page.goto( '/cart/' );
+		const graphic = /graphics(\/|%2F)[0-9a-f]{32}/;
+		const kit = page.locator( '.wc-block-cart-items__row.cbuild-kit' );
+		await expect( kit.locator( 'img' ) ).toHaveAttribute( 'src', graphic );
+		await expect(
+			page
+				.locator( '.wc-block-cart-items__row.cbuild-part' )
+				.first()
+				.locator( 'img' )
+		).toHaveAttribute( 'src', graphic );
+		await kit.locator( '.wc-block-cart-item__remove-link' ).click();
+		await expect( kit ).toHaveCount( 0 );
 	} );
 } );
 

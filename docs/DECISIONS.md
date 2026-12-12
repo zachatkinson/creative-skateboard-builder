@@ -669,6 +669,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2205 · The deck's own cart line and order line carry the graphic, under keys of their own, and the order holds it · 2026-12-07](#d-2205--the-decks-own-cart-line-and-order-line-carry-the-graphic-under-keys-of-their-own-and-the-order-holds-it--2026-12-07)
 - [D-2206 · Staff approve or refuse a graphic on the order, a refusal refunding the deck's line through WooCommerce · 2026-12-07](#d-2206--staff-approve-or-refuse-a-graphic-on-the-order-a-refusal-refunding-the-decks-line-through-woocommerce--2026-12-07)
 - [D-2334 · The Store API refuses an add and a change of a build's quantity alike: every sentence, the refusal's code, 404 for a kit not found · 2026-12-08](#d-2334--the-store-api-refuses-an-add-and-a-change-of-a-builds-quantity-alike-every-sentence-the-refusals-code-404-for-a-kit-not-found--2026-12-08)
+- [D-2815 · A build with the shopper's own graphic is shown by the graphic after the review, from GraphicShown, never by the stock deck · 2026-12-10](#d-2815--a-build-with-the-shoppers-own-graphic-is-shown-by-the-graphic-after-the-review-from-graphicshown-never-by-the-stock-deck--2026-12-10)
+- [D-2816 · An order's email carries the shopper's graphic as an inline part, since a mail app can open no private address · 2026-12-10](#d-2816--an-orders-email-carries-the-shoppers-graphic-as-an-inline-part-since-a-mail-app-can-open-no-private-address--2026-12-10)
 
 ### Saved builds and privacy
 
@@ -24097,3 +24099,31 @@ On origin/m20-graphic-orders at 1e1eaccf the gate finds 194 faults, all from bef
 **Tests.** `GraphicPurgeTest::test_a_graphic_of_1_9_0_is_held_by_its_one_order_and_one_with_none_asks_for_none`: a 1.9.0 graphic held by its one order, not completed, is kept; one with none goes on the unordered clock; only order 9 is asked for. It passes before and after the switch, as a refactor's test does. Break: HoldingOrders without 1.9.0's one order, red at :80, "Failed asserting that 2 is identical to 1." The rest of `GraphicPurgeTest` and `HoldingOrdersTest` stay green.
 
 **Status:** Accepted.
+
+### D-2815 · A build with the shopper's own graphic is shown by the graphic after the review, from GraphicShown, never by the stock deck · 2026-12-10
+
+**Context.** #288's owner call (Zach): no order or email ever shows the stock deck. D-2502 made the review's deck line and My builds show the graphic's display copy, but the 1.10.0 walkthrough (D-1) found every later picture of the build still drew the stock deck: the cart's kit line (the composed picture, or the placeholder for a deck sold alone) and its deck line, the checkout's summary (the Store API's images), the order received page and My account's view-order, the emails, the Build box and the assembly ticket.
+
+**Decision.** Each of them shows the graphic's display copy whole, at the address D-2502 uses (`Front\BuilderView\GraphicShown::address()`), drawn by one new method, `GraphicShown::img()`, in a box of the place's size with `object-fit: contain`. Which graphic a build carries is read once a side: in the cart from the deck line's `cbuild_graphic` (`Cart\CartGraphic::token()`, the kit's line through its children's keys), and on an order from the one reading the Your own graphic box makes, `Port\GraphicReviews::lines()`, matched to the build by its ID (`Order\BuildGraphic::of()`).
+
+- **Cart and checkout.** `Cart\LinePicture` draws the graphic for the kit's line and the deck's line, as the classic cart's thumbnail and the Store API's image, so the Cart and Checkout blocks show it too.
+- **The order's own page** (order received, view-order): `EmailPicture` draws it under the kit's line in place of the composed picture.
+- **The Build box and the ticket:** `WorkshopView` gives the build a `graphic` and no `board`, and `templates/admin/order-picture.php`, shared by both, draws it in the board's place with the build's sentence as its caption.
+- **Releases.** `CustomerOrderHooks::withGraphics()` and `WorkshopView::withGraphics()` take the readings through `Wiring\Additions` (D-208); a copy an earlier release's container built shows the build as before, in the update's request alone.
+- **A graphic the shop no longer keeps** (its retention ran out after the order completed): the order still carries the line, so its picture is the graphic's address, which then answers 404 and shows its alt text; never the stock deck.
+
+The graphic is the shopper's art whole, not cut to the deck: the proof in the Your own graphic box shows it placed. A tall graphic makes a tall thumbnail in the Cart block, whose image column has no fixed height.
+
+**Test.** `GraphicBuildShownTest`: the cart's two lines as the classic cart and the Store API give them, the order's page, the email, the Build box and the ticket. Red before the fix at :112, :127, :142 and :170 ("Failed asserting that '<img src=\"…/placeholder.webp\" …' contains \"/graphics/cccc…\""). Break: `BuildGraphic::of()` matching no line and `CartGraphic::token()` giving none turn the four red again.
+
+**Status:** Accepted.
+
+### D-2816 · An order's email carries the shopper's graphic as an inline part, since a mail app can open no private address · 2026-12-10
+
+**Context.** D-2815 shows the graphic in the emails too. The graphic is private (spec: Who sees it): its address answers its owner's session and staff alone, and a mail app or its image proxy has neither, so an `<img>` of the address shows nothing. The spec leaves how an email shows it open; it is the owner's call, decided here by the spec's intent and flagged.
+
+**Decision.** The email carries the graphic's display copy inside it as an inline part (`Content-ID`), named in its HTML by `cid:`, and goes only where WooCommerce sends the order's emails (the billing address and the shop's own recipients), so no new way to reach the private file is opened. `Order\GraphicMail` keeps the parts named while an email is written (`cid()`), and on `phpmailer_init` (wp-includes/pluggable.php, where `wp_mail()` hands PHPMailer over with the body set), which `CustomerOrderHooks` hears for it so no hookable more is built at boot, adds each one the mail's body names with `addEmbeddedImage()`, then empties its list: a part named for an email never sent goes to no other mail. It draws the graphic under the kit's line (300 pixels square) and as the deck line's thumbnail where WooCommerce's emails show one (48). The display copy is WebP where the upload saved one (D-2297); a mail app that shows no WebP, such as Outlook for Windows' classic app, shows the alt text, "Your own graphic". A plain-text email says the build in words, as before. The shop may still turn the picture off with `cbuild_email_picture`.
+
+**Test.** `GraphicBuildShownTest::test_the_emails_carry_the_graphic_inline`, red before the fix at :142 ("Failed asserting that 0 is identical to 1."), and `::test_an_email_after_one_with_a_graphic_carries_none_of_it`.
+
+**Status:** Accepted. Owner's call, flagged to Zach.

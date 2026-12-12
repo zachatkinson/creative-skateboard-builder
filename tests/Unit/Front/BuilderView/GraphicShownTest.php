@@ -85,4 +85,14 @@ final class GraphicShownTest extends TestCase {
 		);
 		self::assertSame( $view, GraphicShown::reviewed( $view, array( 'src' => 'x' ) ) );
 	}
+
+	// #288 (D-2815, D-2816): the graphic's picture wherever a build is shown after the review, whole in its box, from its
+	// address or, in an email, its inline part.
+	public function test_the_picture_is_the_graphic_whole_in_its_box_from_an_address_or_an_inline_part(): void {
+		self::assertSame(
+			'<img src="https://shop.test/graphic.webp" width="480" height="300" alt="Your own graphic" class="a b" style="object-fit:contain" loading="lazy" decoding="async" />',
+			GraphicShown::img( 'https://shop.test/graphic.webp', 'Your own graphic', 'a b', 480, 300 )
+		);
+		self::assertStringStartsWith( '<img src="cid:cbuild-graphic-aaaa" width="48" height="48" alt=""', GraphicShown::img( 'cid:cbuild-graphic-aaaa', '', '', 48, 48 ) );
+	}
 }

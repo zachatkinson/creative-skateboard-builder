@@ -1,0 +1,54 @@
+<?php
+/**
+ * The shopper's own graphic a build's deck carries on its order.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Order;
+
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
+use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
+use CreativeBranding\SkateboardBuilder\Service\OrderedBuild;
+use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\Options;
+use WC_Order;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Where an order shows a build, its deck's line may carry the shopper's own graphic (D-2205). The order's own page, the
+ * emails, the Build box and the assembly ticket ask here, from the one reading of the order's graphics the Your own
+ * graphic box makes (`Port\GraphicReviews`), and draw the graphic in place of the stock deck (#288, D-2815).
+ *
+ * @since 1.10.0
+ */
+final class BuildGraphic {
+
+	/**
+	 * The graphic the build's deck line carries, its review and its print file's name, or null: no deck, no graphic,
+	 * or a container of an earlier release, which reads no graphics (D-208).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param GraphicReviews|null $reviews The orders' graphics.
+	 * @param WC_Order            $order   The order.
+	 * @param OrderedBuild        $build   The build.
+	 * @return array{line: GraphicLine, review: Review, print: string}|null
+	 */
+	public static function of( ?GraphicReviews $reviews, WC_Order $order, OrderedBuild $build ): ?array {
+		foreach ( null === $reviews ? array() : $reviews->lines( $order->get_id() ) as $id => $found ) {
+			$item = $order->get_item( $id );
+			// Only a deck's line carries a graphic (D-2205): the build's is the one written with the build's ID.
+			if ( false !== $item && Cast::str( $item->get_meta( Options::ORDER_BUILD ) ) === $build->id ) {
+				return $found;
+			}
+		}
+		return null;
+	}
+}

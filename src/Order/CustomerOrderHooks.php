@@ -10,9 +10,15 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Order;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicShown;
 use CreativeBranding\SkateboardBuilder\Hookable;
+use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
+use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
+use CreativeBranding\SkateboardBuilder\Words\ProofWords;
 use WC_Email;
+use WC_Order_Item_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -52,6 +58,20 @@ final class CustomerOrderHooks implements Hookable {
 	private ?string $email = null;
 
 	/**
+	 * The orders' graphics, from 1.10.0's container alone (D-208); null in a copy an earlier release built.
+	 *
+	 * @var (Closure(): GraphicReviews)|null
+	 */
+	private ?Closure $reviews = null;
+
+	/**
+	 * What carries a graphic inside an email, from 1.10.0's container alone; null in a copy an earlier release built.
+	 *
+	 * @var (Closure(): GraphicMail)|null
+	 */
+	private ?Closure $mail = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 0.8.0
@@ -61,6 +81,21 @@ final class CustomerOrderHooks implements Hookable {
 	 */
 	public function __construct( private Closure $pictures, private Closure $view ) {}
 
+	/**
+	 * A copy that shows a build with the shopper's own graphic by the graphic, never the stock deck: on the order's own
+	 * page from its address, and in an email inside it (#288, D-2815, D-2816).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param Closure(): GraphicReviews $reviews The orders' graphics.
+	 * @param Closure(): GraphicMail    $mail    What carries a graphic inside an email.
+	 */
+	public function withGraphics( Closure $reviews, Closure $mail ): self {
+		$copy          = clone $this;
+		$copy->reviews = $reviews;
+		$copy->mail    = $mail;
+		return $copy;
+	}
 
 	/**
 	 * Attach hooks.
@@ -79,6 +114,21 @@ final class CustomerOrderHooks implements Hookable {
 		add_filter( 'woocommerce_order_item_thumbnail', array( $this, 'thumbnail' ), 10, 2 );
 		add_filter( 'woocommerce_email_styles', array( $this, 'styles' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'pageStyles' ), 20 );
+		// wp-includes/pluggable.php, wp_mail(): the mail's body is set before PHPMailer is handed over (D-2816).
+		add_action( 'phpmailer_init', array( $this, 'mailed' ), 10, 1 );
+	}
+
+	/**
+	 * A mail is about to go: the graphics an order's email drew go inside it, and with no other (D-2816).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param mixed $mailer WordPress's PHPMailer.
+	 */
+	public function mailed( mixed $mailer ): void {
+		if ( null !== $this->mail ) {
+			( $this->mail )()->attach( $mailer );
+		}
 	}
 
 	/**
@@ -128,7 +178,7 @@ final class CustomerOrderHooks implements Hookable {
 	 */
 	public function picture( mixed $id, mixed $item, mixed $order = null, mixed $plain = false ): void {
 		unset( $id );
-		( new EmailPicture( $this->pictures, $this->view ) )->under( $item, $order, $plain, $this->email );
+		( new EmailPicture( $this->pictures, $this->view, $this->reviews, $this->mail ) )->under( $item, $order, $plain, $this->email );
 	}
 
 	/**
@@ -148,16 +198,24 @@ final class CustomerOrderHooks implements Hookable {
 
 	/**
 	 * An email's thumbnail of the kit's line: none where the kit has no photo of its own, since the build's picture
-	 * follows it, where WooCommerce would draw its placeholder, alt "Placeholder" (Cowork's review of 0.9.0, F4).
+	 * follows it, where WooCommerce would draw its placeholder, alt "Placeholder" (Cowork's review of 0.9.0, F4). A
+	 * deck's line that carries the shopper's own graphic shows the graphic, carried inside the email, or nothing where
+	 * it can't be, never the stock deck (D-2815).
 	 *
 	 * @since 1.0.0
+	 * @since 1.10.0 A deck's line with the shopper's own graphic.
 	 *
 	 * @param mixed $image The thumbnail's HTML.
 	 * @param mixed $item  The order's line.
 	 * @return mixed
 	 */
 	public function thumbnail( mixed $image, mixed $item = null ): mixed {
-		return KitThumbnail::of( $image, $item );
+		$line = $item instanceof WC_Order_Item_Product ? GraphicLine::read( $item->get_meta( GraphicLineKeys::LINE, true ) ) : null;
+		if ( null === $line ) {
+			return KitThumbnail::of( $image, $item );
+		}
+		$cid = null === $this->mail ? null : ( $this->mail )()->cid( $line->token );
+		return null === $cid ? '' : GraphicShown::img( $cid, ProofWords::own(), 'cbuild-email-graphic', 48, 48 );
 	}
 
 	/**
