@@ -335,7 +335,7 @@ In WooCommerce > Settings > Advanced > Account endpoints, last, after Logout, as
 
 ### Kit features (D-2492)
 
-From 1.10.0 twelve of a kit's switches follow a shop-wide default until the kit sets its own, as a WooCommerce product's stock threshold follows the store's. The defaults are a card of their own at WooCommerce > Settings > Builder, **Kit features**, shut with a summary such as "11 of 11 features on", between New kits and Shoppers' own graphics. They are saved with the rest of the tab: one wrong field elsewhere and none is saved. A form that sends none of them, as one drawn before 1.10.0, keeps them as they are.
+From 1.10.0 twelve of a kit's switches follow a shop-wide default until the kit sets its own, as a WooCommerce product's stock threshold follows the store's. The defaults are a card of their own at WooCommerce > Settings > Builder, **Kit features**, shut with a summary such as "11 of 11 features are on", between New kits and Shoppers' own graphics. They are saved with the rest of the tab: one wrong field elsewhere and none is saved. A form that sends none of them, as one drawn before 1.10.0, keeps them as they are.
 
 | Setting | Key | Choices | Default | Who can change it | What it does |
 | --- | --- | --- | --- | --- | --- |

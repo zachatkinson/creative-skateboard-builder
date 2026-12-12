@@ -1775,6 +1775,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2887 · The API snapshot reads a pack on a size's row and a layer image's codes · 2026-12-12](#d-2887--the-api-snapshot-reads-a-pack-on-a-sizes-row-and-a-layer-images-codes--2026-12-12)
 - [D-2888 · Words the 1.10.0 audit found wrong: the refused email's description, a note's translator comment, and two French terms · 2026-12-12](#d-2888--words-the-1100-audit-found-wrong-the-refused-emails-description-a-notes-translator-comment-and-two-french-terms--2026-12-12)
 - [D-2889 · Five long documents gain a contents list, PICTURE.md says the shopper's graphic, and five decisions gain their Status line · 2026-12-12](#d-2889--five-long-documents-gain-a-contents-list-picturemd-says-the-shoppers-graphic-and-five-decisions-gain-their-status-line--2026-12-12)
+- [D-2920 · The Kit features card's summary takes its plural from how many are on · 2026-12-12](#d-2920--the-kit-features-cards-summary-takes-its-plural-from-how-many-are-on--2026-12-12)
 
 ## The decisions
 
@@ -24811,5 +24812,15 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 - **Status lines.** D-2306 and D-2732 to D-2735 ended without one. Each gains "Accepted." and no other word of theirs changes: the line is the entry's form, not its content.
 - **The changelog's fragments.** Three bullets of A4's that add a public name, a refusal code, an option and a meta key, move from Fixed to Added, and the defaults' bullet names `switch_defaults` and `shop_switches`. The missing full stop DOCS-6 named was already there.
 - **AUDIT.md** names the second duplication list (D-2882).
+
+**Status:** Accepted.
+
+### D-2920 · The Kit features card's summary takes its plural from how many are on · 2026-12-12
+
+**Context.** The 1.10.0 audit's UX-7. `SwitchTermFields::summary()` keyed `_n()` on how many features there are, eleven, so every language took its plural form whatever the count on: French said "1 fonctions sur 11 activées". The English singular, "1 of 11 feature on", was never shown and would have been wrong.
+
+**Decision.** `_n()` is keyed on the count on. English says "1 of 11 features is on" and "9 of 11 features are on": the noun follows the eleven and the verb follows the count, so both forms are plain English and a test can tell them apart. The French follows in a commit of its own (D-922).
+
+**Tests.** `SwitchTermFieldsTest::test_the_summary_s_plural_follows_how_many_are_on`: red with the key as it was, "-'1 of 11 features is on' +'1 of 11 features are on'".
 
 **Status:** Accepted.
