@@ -1736,6 +1736,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2860 · The Bash hooks read each command from its own name on: wrappers, redirections, a shell's here-document and -c, and a for with no condition (amends D-2776 and D-2785) · 2026-12-11](#d-2860--the-bash-hooks-read-each-command-from-its-own-name-on-wrappers-redirections-a-shells-here-document-and--c-and-a-for-with-no-condition-amends-d-2776-and-d-2785--2026-12-11)
 - [D-2861 · With the canary's override a start wants a pre-release of WordPress, and the override's WooCommerce as written (amends D-548) · 2026-12-11](#d-2861--with-the-canarys-override-a-start-wants-a-pre-release-of-wordpress-and-the-overrides-woocommerce-as-written-amends-d-548--2026-12-11)
 - [D-2862 · The phones' proxy refuses the back office by a path after its file, by index.php's path and by a form's body (amends D-2326) · 2026-12-11](#d-2862--the-phones-proxy-refuses-the-back-office-by-a-path-after-its-file-by-indexphps-path-and-by-a-forms-body-amends-d-2326--2026-12-11)
+- [D-2863 · The flake sorter runs a PHPUnit failure again by its class and method, and a rerun that ran no test fails (amends D-920) · 2026-12-11](#d-2863--the-flake-sorter-runs-a-phpunit-failure-again-by-its-class-and-method-and-a-rerun-that-ran-no-test-fails-amends-d-920--2026-12-11)
 
 ## The decisions
 
@@ -24163,5 +24164,15 @@ On origin/m20-graphic-orders at 1e1eaccf the gate finds 194 faults, all from bef
 The login through PATH_INFO was not tried on a site. The refusal does not depend on it.
 
 **Tests.** `tools/phone-selftest.sh`, in `composer gates`, whose stand-in site now answers with the body it was sent. Red before: "FAILED: wp-login.php and xmlrpc.php with a path after them are refused (ALL-N-2)", "FAILED: a REST write through index.php's path is refused (ALL-N-2)" and "FAILED: a write whose body names the REST route is refused (ALL-N-2)" (plain, `rest%5Froute`, `rest.route` and multipart). A fourth case holds what must still pass: the Store API through `/index.php/wp-json/`, a body naming `cbuild/v1`, an add-to-cart form whose body reaches the site unchanged, wc-ajax, and a 3 MB multipart upload. Break: the three patterns as they were and the body's route not checked, the same three red; restored green.
+
+**Status:** Accepted.
+
+### D-2863 · The flake sorter runs a PHPUnit failure again by its class and method, and a rerun that ran no test fails (amends D-920) · 2026-12-11
+
+**Context.** `tools/sort-failures.sh` passed a JUnit case's name to `--filter` as written (ALL-N-4). A data provider's case is named `testX with data set "a"` or `… #0`: the attribute holds `&quot;`, which matches no quote, and PHPUnit 9.6 reads `#0` as its own data-set syntax, so the filter matched nothing. The integration suite sets no `failOnEmptyTestSuite`, so "No tests executed!" exits 0: five passes, and a real failure in one of the 13 integration classes with data providers was labelled load.
+
+**Decision.** The reader decodes the attribute's entities and takes the test as its class and method, the name up to ` with data set `. A method is listed once however many of its data sets failed, and the first failed set's name goes before the failure's line. The rerun is `tools/integration.sh --filter '<Class>::<method>( with data set .*)?$'`: the method alone or with any of its sets, and no other method whose name starts with its name. `wp-env run` hands its words to Docker without a shell (`@wordpress/env` 12.2.0, `lib/runtime/docker/index.js:831`), so the pattern arrives whole. A rerun counts as a pass only when its command exits 0 and its output does not say "No tests executed". The suite's own `failOnEmptyTestSuite` is left alone: a shard's config may hold no test for a filter by design.
+
+**Tests.** `tools/sort-failures-selftest.sh`, in `composer gates`, whose stand-in rerun now answers as PHPUnit does: "No tests executed!" and exit 0 for a filter that is not `CartTest::test_sets`. Red before: "FAILED: JUnit: a data provider's case is run again by its class and method, once for the method (ALL-N-4)" (it read "load PPPPP" twice), "FAILED: JUnit: its row keeps the data set's name, entities read" and "FAILED: JUnit: a rerun that ran no test is a failure, never a pass (ALL-N-4)". Break: the name passed whole and the empty run not looked for, the first and third red; restored green. Not run on a site: the rerun's filter was checked against PHPUnit 9.6's wrapping with `preg_match` alone.
 
 **Status:** Accepted.
