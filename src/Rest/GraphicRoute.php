@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\SentFiles;
 use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
+use CreativeBranding\SkateboardBuilder\Service\OrderGraphics;
 use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
 use CreativeBranding\SkateboardBuilder\Service\RateLimit;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -87,6 +88,28 @@ final class GraphicRoute implements Hookable {
 	public function __construct( private Closure $uploads, private Closure $own, private Closure $limit, private Closure $terms, private Closure $sent, private Closure $logger ) {}
 
 	/**
+	 * From 1.10.0, an order's graphics for the staff who may see them, built when one is read; none in a copy an
+	 * earlier release's container built.
+	 *
+	 * @var (Closure(): OrderGraphics)|null
+	 */
+	private ?Closure $orders = null;
+
+	/**
+	 * The same, answering staff who may see an order the graphics its lines hold (the release audit's SEC-4, D-2832).
+	 * Only this release's container calls it (D-208).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param Closure(): OrderGraphics $orders An order's graphics, built when one is read.
+	 */
+	public function withOrders( Closure $orders ): self {
+		$copy         = clone $this;
+		$copy->orders = $orders;
+		return $copy;
+	}
+
+	/**
 	 * Add the hooks.
 	 *
 	 * @since 1.9.0
@@ -126,9 +149,14 @@ final class GraphicRoute implements Hookable {
 					'permission_callback' => '__return_true',
 					'args'                => GraphicAnswers::token() + array(
 						// The display copy the builder shows, where one was saved (PERF-3, D-2297).
-						'size' => array(
+						'size'               => array(
 							'type' => 'string',
 							'enum' => array( self::VIEW ),
+						),
+						// The order whose line holds it, from staff who may see that order (SEC-4, D-2832).
+						OrderGraphics::ORDER => array(
+							'type'    => 'integer',
+							'minimum' => 1,
 						),
 					),
 				),
@@ -182,7 +210,12 @@ final class GraphicRoute implements Hookable {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function read( WP_REST_Request $request ) {
-		$found = ( $this->own )()->served( Cast::str( $request['token'] ), self::VIEW === $request->get_param( 'size' ) );
+		$view  = self::VIEW === $request->get_param( 'size' );
+		$found = ( $this->own )()->served( Cast::str( $request['token'] ), $view );
+		if ( null === $found && null !== $this->orders ) {
+			// Staff who may see an order ask on its behalf, and find the graphics its lines hold alone (SEC-4, D-2832).
+			$found = ( $this->orders )()->served( Cast::str( $request['token'] ), Cast::int( $request->get_param( OrderGraphics::ORDER ) ), $view );
+		}
 		if ( null === $found ) {
 			return GraphicAnswers::missing();
 		}

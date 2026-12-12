@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Order;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Service\OrderGraphics;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PlacedArt;
@@ -97,9 +98,15 @@ final class GraphicReviewView {
 			'decided'   => $review->decided(),
 			'approved'  => $approved,
 			'reasons'   => $reasons,
-			'original'  => null === $graphic ? '' : add_query_arg( '_wpnonce', wp_create_nonce( 'wp_rest' ), rest_url( RestNamespace::NAME . '/graphics/' . $line->token ) ),
+			'original'  => null === $graphic ? '' : add_query_arg(
+				array(
+					'_wpnonce'           => wp_create_nonce( 'wp_rest' ),
+					OrderGraphics::ORDER => $order->get_id(),
+				),
+				rest_url( RestNamespace::NAME . '/graphics/' . $line->token )
+			),
 			// The proof draws the display copy, as the builder does, not the original of up to 30 megapixels (F12, D-2695).
-			'shown'     => null === $graphic ? '' : GraphicShown::address( $line->token ),
+			'shown'     => null === $graphic ? '' : GraphicShown::address( $line->token, $order->get_id() ),
 			'art'       => $art,
 			'dpi'       => $line->dpi,
 			'action'    => admin_url( 'admin-post.php' ),

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Order;
 
+use CreativeBranding\SkateboardBuilder\Support\StaffSeesGraphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewRefusal;
 use CreativeBranding\SkateboardBuilder\Support\Inline;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
@@ -130,7 +131,7 @@ final class GraphicReviewBox {
 	 * @since 1.10.0
 	 */
 	public function forms(): void {
-		if ( array() === $this->drawn || ! current_user_can( 'edit_shop_orders' ) ) {
+		if ( array() === $this->drawn ) {
 			return;
 		}
 		$shown       = $this->drawn;
@@ -162,12 +163,12 @@ final class GraphicReviewBox {
 	}
 
 	/**
-	 * Whether the user may edit this order, as the decisions ask (A4's audit, F8, D-2695).
+	 * Whether the user may see this order's graphics, by the one rule the decisions ask too (SEC-4, D-2832).
 	 *
 	 * @param WC_Order $order The order.
 	 */
 	private static function allowed( WC_Order $order ): bool {
-		return current_user_can( 'edit_shop_orders' ) && current_user_can( 'edit_shop_order', $order->get_id() );
+		return StaffSeesGraphic::may( $order->get_id(), $order->get_type() );
 	}
 
 	/**

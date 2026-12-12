@@ -97,6 +97,8 @@ final class Additions {
 			self::adds( Health\GraphicMemoryHealth::class, static fn( Health\GraphicMemoryHealth $health, Container $c ): object => $health->withUsed( $c->lazy( Port\GraphicsUsed::class ) ) ),
 			// 1.10.0: the disk's free space, checked before a graphic is written (D-2493, D-2547).
 			self::adds( Service\GraphicUploads::class, static fn( Service\GraphicUploads $uploads, Container $c ): object => $uploads->withSpace( $c->get( Port\DiskSpace::class ) )->withSaved( $c->get( Port\SavedBuildStore::class ) ) ),
+			// 1.10.0: staff who may see an order see the graphics its lines hold (the release audit's SEC-4, D-2832).
+			self::adds( Rest\GraphicRoute::class, static fn( Rest\GraphicRoute $route, Container $c ): object => $route->withOrders( $c->lazy( Service\OrderGraphics::class ) ) ),
 			self::adds( Hooks\GraphicHooks::class, static fn( Hooks\GraphicHooks $hooks, Container $c ): object => $hooks->withSignIn( $c->lazy( Service\SignInGraphics::class ) ) ),
 			self::adds( Abilities\BuildAbility::class, static fn( Abilities\BuildAbility $ability, Container $c ): object => $ability->withLimit( $c->lazy( Service\UserRateLimit::class ) ), Abilities\CheckBuildAbility::class, Abilities\PriceBuildAbility::class ),
 		);

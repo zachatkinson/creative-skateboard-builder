@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Order;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Support\StaffSeesGraphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewRefusal;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
@@ -238,13 +239,13 @@ final class GraphicReviewActions {
 	}
 
 	/**
-	 * Refuse anyone but staff who may edit this order: WooCommerce's capability for orders, and the order's own, which a
-	 * plugin that gives staff some orders alone answers (A4's audit, F8, D-2695).
+	 * Refuse anyone but staff who may see this order's graphics, by the one rule (SEC-4, D-2832): the order's own edit
+	 * capability, which a plugin that gives staff some orders alone answers (A4's audit, F8, D-2695).
 	 *
 	 * @param int $order The order's ID.
 	 */
 	private static function allowed( int $order ): void {
-		if ( ! current_user_can( 'edit_shop_orders' ) || ! current_user_can( 'edit_shop_order', $order ) ) {
+		if ( ! StaffSeesGraphic::may( $order ) ) {
 			wp_die( esc_html__( 'You are not allowed to review shoppers\' graphics.', 'creative-skateboard-builder' ), '', array( 'response' => 403 ) );
 		}
 	}

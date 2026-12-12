@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
+use CreativeBranding\SkateboardBuilder\Service\OrderGraphics;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicRoute;
@@ -39,13 +40,14 @@ final class GraphicShown {
 	 * @since 1.10.0 Until 1.9.0, `ArtView::shown()`.
 	 *
 	 * @param string $token The graphic's token.
+	 * @param int    $order From 1.10.0, the order whose line holds it, where staff who may see that order ask (D-2832).
 	 */
-	public static function address( string $token ): string {
+	public static function address( string $token, int $order = 0 ): string {
 		return add_query_arg(
 			array(
 				'size'     => GraphicRoute::VIEW,
 				'_wpnonce' => wp_create_nonce( 'wp_rest' ),
-			),
+			) + ( $order > 0 ? array( OrderGraphics::ORDER => $order ) : array() ),
 			rest_url( RestNamespace::NAME . '/graphics/' . $token )
 		);
 	}

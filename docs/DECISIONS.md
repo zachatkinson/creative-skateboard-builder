@@ -1734,6 +1734,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2806 · The purge reads a graphic's orders through HoldingOrders, and its own copy goes · 2026-12-09](#d-2806--the-purge-reads-a-graphics-orders-through-holdingorders-and-its-own-copy-goes--2026-12-09)
 - [D-2830 · A line's hold is taken in one statement in a repository, approval takes it too, and uninstall finds any left behind · 2026-12-10](#d-2830--a-lines-hold-is-taken-in-one-statement-in-a-repository-approval-takes-it-too-and-uninstall-finds-any-left-behind--2026-12-10)
 - [D-2831 · A sign-in another site sent carries no graphics into the account · 2026-12-11](#d-2831--a-sign-in-another-site-sent-carries-no-graphics-into-the-account--2026-12-11)
+- [D-2832 · One rule for staff who may see an order's graphic: the order's own edit capability · 2026-12-11](#d-2832--one-rule-for-staff-who-may-see-an-orders-graphic-the-orders-own-edit-capability--2026-12-11)
 
 ## The decisions
 
@@ -24143,5 +24144,24 @@ On origin/m20-graphic-orders at 1e1eaccf the gate finds 194 faults, all from bef
 
 - `SignInGraphicsTest::test_a_sign_in_sent_from_another_site_lets_go_of_the_token_so_nothing_is_carried` and `…::test_a_sign_in_sent_from_the_shops_own_pages_keeps_the_token_to_carry` (unit). Red: "Error: Call to undefined method …\SignInGraphics::signedIn()" at SignInGraphicsTest.php:86.
 - `GraphicSignInTest::test_a_sign_in_sent_from_another_site_leaves_the_graphics_with_the_token` and `…::test_a_sign_in_sent_from_the_shops_own_pages_carries_them` (integration).
+
+**Status:** Accepted.
+
+### D-2832 · One rule for staff who may see an order's graphic: the order's own edit capability · 2026-12-11
+
+**Context.** The 1.10.0 release audit's SEC-4, with P-15. "Staff may see this order's graphic" was asked three ways: the image's route let in `manage_woocommerce` alone; the review box, the decisions and the print file's download asked `edit_shop_orders` and the order's own `edit_shop_order` (D-2695); the build's box asked `edit_shop_orders` alone. A role that edits orders without managing WooCommerce was shown the box with an image the route answered 404. docs/PRIVACY.md said `manage_woocommerce` for the image and "staff alone" for the print file. The spec says "staff who can manage orders" and leaves the capability to the owner; this is decided by best practice and flagged for him.
+
+**Decision.**
+
+- One rule, `Support\StaffSeesGraphic::may( $order )`: the order type's own edit capability for this order, `edit_shop_order`. It is what WooCommerce asks before it shows the order's screen (src/Internal/Admin/Orders/PageController.php:67 in 11.3.1), it is the narrowest capability that already lets someone refund the order, and it is the one a plugin that gives staff some orders alone answers (D-2695). The `manage_woocommerce` half of WooCommerce's own check is left out of the rule on purpose: with it, a shop manager such a plugin keeps from an order would still decide its graphic, which `GraphicReviewTest::test_the_print_file_goes_to_staff_who_may_edit_the_order_alone_with_its_lines_own_nonce` refuses.
+- It is asked by the review box (`GraphicReviewBox`), the decisions and the print file's download (`GraphicReviewActions`), the build's box (`BuildBox`), and the image's route, through `Port\GraphicStaff` (`Adapter\WooGraphicStaff`).
+- The route's read takes `order`, the order on whose behalf staff ask. `Service\OrderGraphics`, a class of its own since `OwnGraphics` is 1.9.0's (D-1351), finds the graphic where the rule passes for that order and one of its lines holds the graphic's token, read from the lines and not from the graphic's list of orders, so a refused line's image is still shown in its box. The box's two addresses carry the order (`GraphicShown::address()`'s second argument).
+- What stays beside the rule: who has `manage_woocommerce` reads any graphic by its token with no order named, as since 1.9.0 (D-2102). They can read the database and the folder too, and no screen lists tokens. The ticket keeps WooCommerce's whole check; it prints no graphic.
+- docs/PRIVACY.md's "Who sees it" and the print file's line say the rule.
+
+**Tests.**
+
+- `OrderGraphicsTest` (unit): staff who may see an order find the graphic one of its lines holds; no order, an order they may not see, one that holds another graphic and a graphic with no record or file find nothing. Break, the rule not asked: `::test_no_order_an_order_they_may_not_see_and_one_that_holds_another_graphic_find_nothing` red at OrderGraphicsTest.php:84, "an order they may not see. Failed asserting that an instance of class …\Graphic is null."
+- `GraphicReviewTest::test_a_role_that_edits_orders_without_managing_woocommerce_gets_one_answer_everywhere` (integration): a role with the orders' capabilities and no `manage_woocommerce` reads the image on the order's behalf, sees the box, decides and reaches the download; kept from the order by `map_meta_cap`, it is refused by all four.
 
 **Status:** Accepted.
