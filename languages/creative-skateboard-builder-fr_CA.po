@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-12T07:44:01+00:00\n"
+"PO-Revision-Date: 2026-12-12T07:55:15+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.10.0\n"
@@ -6333,8 +6333,8 @@ msgid "Sent to the shopper when staff approve their own graphic for print, with 
 msgstr "Envoyé au client quand l’équipe approuve son image pour l’impression, avec les jours que l’impression ajoute."
 
 #: src/Words/GraphicEmailWords.php:49
-msgid "Sent to the shopper when staff refuse their own graphic, with the reason, once the deck is refunded."
-msgstr "Envoyé au client quand l’équipe refuse son image, avec la raison, une fois la planche remboursée."
+msgid "Sent to the shopper when staff refuse their own graphic, with the reason and whether the deck is refunded."
+msgstr "Envoyé au client quand l’équipe refuse son image, avec la raison, et indique si la planche est remboursée."
 
 #: src/Words/GraphicEmailWords.php:50
 msgid "Sent to the shop once, when an order with a shopper's own graphic is placed, so staff approve or refuse it."
@@ -8267,6 +8267,3 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
-
-msgid "Sent to the shopper when staff refuse their own graphic, with the reason and whether the deck is refunded."
-msgstr "Envoyé au client quand l’équipe refuse son image, avec la raison, et indique si la planche est remboursée."
