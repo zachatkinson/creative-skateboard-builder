@@ -1733,6 +1733,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2805 · The graphics' name key's Site Health test is added through DirectTests, and only while the shop offers or keeps a graphic · 2026-12-09](#d-2805--the-graphics-name-keys-site-health-test-is-added-through-directtests-and-only-while-the-shop-offers-or-keeps-a-graphic--2026-12-09)
 - [D-2806 · The purge reads a graphic's orders through HoldingOrders, and its own copy goes · 2026-12-09](#d-2806--the-purge-reads-a-graphics-orders-through-holdingorders-and-its-own-copy-goes--2026-12-09)
 - [D-2830 · A line's hold is taken in one statement in a repository, approval takes it too, and uninstall finds any left behind · 2026-12-10](#d-2830--a-lines-hold-is-taken-in-one-statement-in-a-repository-approval-takes-it-too-and-uninstall-finds-any-left-behind--2026-12-10)
+- [D-2831 · A sign-in another site sent carries no graphics into the account · 2026-12-11](#d-2831--a-sign-in-another-site-sent-carries-no-graphics-into-the-account--2026-12-11)
 
 ## The decisions
 
@@ -24123,5 +24124,24 @@ On origin/m20-graphic-orders at 1e1eaccf the gate finds 194 faults, all from bef
 - `GraphicApprovalTest::test_an_approval_while_a_refusal_holds_the_line_is_busy_and_queues_nothing`.
 - `UninstallTest::test_uninstall_deletes_a_lines_hold_left_behind`.
 - `GraphicReviewTest::test_a_second_refusal_while_the_first_refunds_refunds_nothing` still passes through the repository.
+
+**Status:** Accepted.
+
+### D-2831 · A sign-in another site sent carries no graphics into the account · 2026-12-11
+
+**Context.** The 1.10.0 release audit's SEC-2 and SEC-3. D-2739 carries the graphics a visitor's session token owns into whichever account the browser signs in to. wp-login.php takes a sign-in with no nonce, so another site's form can sign a visitor's browser in to an account that site chose (login CSRF), and the visitor's uploads followed it there. docs/SECURITY.md's A07 line for 1.10.0 said no sign-in hook was added, though D-2739 added one.
+
+**Decision.** This amends D-2739.
+
+- `GraphicHooks` hears `wp_login` (wp-includes/user.php:138 in WordPress 7.2), which fires in the request that signs in, one request before WooCommerce moves the session, and hands `SignInGraphics::signedIn()` what `Front\SameOrigin::is()` says of it, the same rule a visitor's forms are held to (D-2270).
+- A sign-in the shop's own pages didn't send lets go of the session's token at once (`GraphicSessions::forget()`). The move on the next request then finds no token and carries nothing. The graphics stay with the token, which nothing holds any more, and the retention deletes them on the unordered clock. Nothing new is stored.
+- A sign-in that fires no `wp_login` (WooCommerce's registration, which its own session-bound nonce guards) carries as before.
+- What stays: on a shared device, a visitor who uploads and leaves without closing the browser hands their graphics to whoever signs in next in that session, as they hand over the cart. docs/PRIVACY.md and docs/SECURITY.md say so; a shop with a kiosk sets the unordered days low.
+- docs/SECURITY.md's 1.10.0 walk is corrected: A07 names the two hooks and their tests, A01 the name key's admin-post action, and A09 the third log line, `graphic_site_full`.
+
+**Tests.**
+
+- `SignInGraphicsTest::test_a_sign_in_sent_from_another_site_lets_go_of_the_token_so_nothing_is_carried` and `…::test_a_sign_in_sent_from_the_shops_own_pages_keeps_the_token_to_carry` (unit). Red: "Error: Call to undefined method …\SignInGraphics::signedIn()" at SignInGraphicsTest.php:86.
+- `GraphicSignInTest::test_a_sign_in_sent_from_another_site_leaves_the_graphics_with_the_token` and `…::test_a_sign_in_sent_from_the_shops_own_pages_carries_them` (integration).
 
 **Status:** Accepted.
