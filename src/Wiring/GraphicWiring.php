@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Hooks;
 use CreativeBranding\SkateboardBuilder\Order;
 use CreativeBranding\SkateboardBuilder\Port;
 use CreativeBranding\SkateboardBuilder\Privacy;
+use CreativeBranding\SkateboardBuilder\Repository;
 use CreativeBranding\SkateboardBuilder\Rest;
 use CreativeBranding\SkateboardBuilder\Scope;
 
@@ -58,6 +59,7 @@ final class GraphicWiring {
 			Port\GraphicsCarted::class  => Adapter\WooGraphicsCarted::class,
 			Port\GraphicHandover::class => Adapter\PostGraphicHandover::class,
 			Port\GraphicSessions::class => Adapter\WooGraphicSessions::class,
+			Port\ReviewLocks::class     => Repository\ReviewLockRepository::class,
 		);
 	}
 

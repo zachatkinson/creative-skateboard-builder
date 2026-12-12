@@ -337,7 +337,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertFalse( get_option( 'cbuild_refusing_' . $this->order->get_id() . '_' . $this->item ), 'the line let go' );
 		self::assertStringContainsString( GraphicReviewActions::SAID . '=cbuild_graphic_review_decided', $this->sent( 'refuse', 0 ), 'one after the other, decided' );
 		self::assertCount( 1, RefundingGateway::$refunds );
-		self::assertStringContainsString( 'being refused in another window', $this->said( 'cbuild_graphic_review_busy' ) );
+		self::assertStringContainsString( 'being approved or refused in another window', $this->said( 'cbuild_graphic_review_busy' ) );
 	}
 
 	public function test_a_refusal_on_an_order_not_paid_refunds_nothing_and_says_so(): void {

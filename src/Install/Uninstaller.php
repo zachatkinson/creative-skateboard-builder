@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Install;
 
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PhotoReadings;
+use CreativeBranding\SkateboardBuilder\Support\ReviewLockKey;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 use CreativeBranding\SkateboardBuilder\Support\LocalDisk;
 
@@ -70,6 +71,11 @@ final class Uninstaller {
 
 		foreach ( Options::names() as $option ) {
 			delete_option( $option );
+		}
+		// Each line's hold a request that stopped left behind, named by its order and line (D-2830).
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		foreach ( $wpdb->get_col( $wpdb->prepare( 'SELECT option_name FROM %i WHERE option_name LIKE %s', $wpdb->options, $wpdb->esc_like( ReviewLockKey::PREFIX ) . '%' ) ) as $hold ) {
+			delete_option( (string) $hold );
 		}
 		// Every transient the options table holds, by prefix, through delete_transient(). A persistent object cache
 		// keeps them in its own transient group instead, which the flush below does not reach: the photo readings are

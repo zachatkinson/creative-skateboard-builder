@@ -1732,6 +1732,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2796 · The ray test of a mesh's faces walks a tree of boxes round its triangles · 2026-12-09](#d-2796--the-ray-test-of-a-meshs-faces-walks-a-tree-of-boxes-round-its-triangles--2026-12-09)
 - [D-2805 · The graphics' name key's Site Health test is added through DirectTests, and only while the shop offers or keeps a graphic · 2026-12-09](#d-2805--the-graphics-name-keys-site-health-test-is-added-through-directtests-and-only-while-the-shop-offers-or-keeps-a-graphic--2026-12-09)
 - [D-2806 · The purge reads a graphic's orders through HoldingOrders, and its own copy goes · 2026-12-09](#d-2806--the-purge-reads-a-graphics-orders-through-holdingorders-and-its-own-copy-goes--2026-12-09)
+- [D-2830 · A line's hold is taken in one statement in a repository, approval takes it too, and uninstall finds any left behind · 2026-12-10](#d-2830--a-lines-hold-is-taken-in-one-statement-in-a-repository-approval-takes-it-too-and-uninstall-finds-any-left-behind--2026-12-10)
 
 ## The decisions
 
@@ -24095,5 +24096,32 @@ On origin/m20-graphic-orders at 1e1eaccf the gate finds 194 faults, all from bef
 **Decision.** `GraphicPurge` calls `HoldingOrders::of()` in `kept()` and `held()`, and its private `orders()` is deleted, so there is one home (the landing's note 2). Nothing a purge keeps or deletes changes, and no order 0 is asked for, as before.
 
 **Tests.** `GraphicPurgeTest::test_a_graphic_of_1_9_0_is_held_by_its_one_order_and_one_with_none_asks_for_none`: a 1.9.0 graphic held by its one order, not completed, is kept; one with none goes on the unordered clock; only order 9 is asked for. It passes before and after the switch, as a refactor's test does. Break: HoldingOrders without 1.9.0's one order, red at :80, "Failed asserting that 2 is identical to 1." The rest of `GraphicPurgeTest` and `HoldingOrdersTest` stay green.
+
+**Status:** Accepted.
+
+### D-2830 · A line's hold is taken in one statement in a repository, approval takes it too, and uninstall finds any left behind · 2026-12-10
+
+**Context.** The 1.10.0 release audit's SEC-1, SEC-8, UPD-1 and TEST-6. D-2691 held a line for a refusal with `add_option()`, and said it was atomic by the options table's unique name. It isn't: core adds an option with `INSERT … ON DUPLICATE KEY UPDATE` (wp-includes/option.php:1144), so two requests that both find no row both "add" it and both hold the line, and refund it twice. The stale takeover's `update_option()` then `get_option()` was no compare-and-swap either, and had no test. Approval took no hold, so Approve and Refuse at once could queue a print file for a deck being refunded and send both emails. And the option, named for each line, was in no list uninstall deletes, though D-2691 said its prefix took it.
+
+**Decision.** This amends D-2691.
+
+- The hold moves out of `WooGraphicReviews` into `Repository\ReviewLockRepository`, behind a port of its own, `Port\ReviewLocks`, as the migration runner's lock is taken (D-021):
+  - an `INSERT IGNORE` of `cbuild_refusing_<order>_<line>`, not autoloaded, held where it added one row;
+  - a hold older than 300 seconds taken over by `UPDATE … WHERE option_name = %s AND option_value = <the value read>`, held where it changed one row;
+  - then the option's cached copy dropped (`OptionCache::forget()`).
+- `unlock()` deletes the row only while it still has this request's value, so a request that stopped and came back can't let go of a hold taken over since.
+- `GraphicApproval::approve()` takes the same hold as `refuse()`, through one private `held()`. A second decision while one is under way is Busy, and the box now says "being approved or refused in another window".
+- `Support\ReviewLockKey::PREFIX` names the prefix, on a class of its own since 1.9.0's `Options` takes no new member (D-1351), and `Uninstaller::site()` deletes every option under it. docs/PRIVACY.md lists the option.
+
+**Tests.**
+
+- `ReviewLockTest` (integration):
+  - `::test_a_hold_another_request_adds_at_the_same_moment_is_held_by_that_request_alone` adds the row from the `query` filter just before the statement;
+  - `::test_a_hold_left_301_seconds_ago_is_taken_over_and_one_left_299_seconds_ago_is_not`;
+  - `::test_of_two_requests_that_find_a_hold_stale_one_takes_it_over` changes the row just before the compare-and-swap;
+  - `::test_a_request_lets_go_of_its_own_hold_and_not_one_taken_over_since`.
+- `GraphicApprovalTest::test_an_approval_while_a_refusal_holds_the_line_is_busy_and_queues_nothing`.
+- `UninstallTest::test_uninstall_deletes_a_lines_hold_left_behind`.
+- `GraphicReviewTest::test_a_second_refusal_while_the_first_refunds_refunds_nothing` still passes through the repository.
 
 **Status:** Accepted.

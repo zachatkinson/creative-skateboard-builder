@@ -1,0 +1,3 @@
+### Fixed
+
+- Two requests at once could both hold an order's graphic line and refund its deck twice: the hold is now taken in one statement, a stale one is taken over by one request alone, and Approve takes it as Refuse does. Uninstall deletes any hold left behind (`cbuild_refusing_<order>_<line>`; the release audit's SEC-1, SEC-8 and UPD-1, D-2830).

@@ -55,7 +55,7 @@ final class GraphicApprovalTest extends TestCase {
 		);
 		$this->queue    = new FakeQueue();
 		$this->holds    = new FakeGraphicHolds();
-		$this->approval = new GraphicApproval( $this->reviews, new FakeClock(), $this->queue, new GraphicRelease( $this->reviews, $this->holds, new FakeClock() ) );
+		$this->approval = new GraphicApproval( $this->reviews, new FakeClock(), $this->queue, new GraphicRelease( $this->reviews, $this->holds, new FakeClock() ), $this->reviews );
 	}
 
 	public function test_approval_is_kept_with_who_and_when_and_queues_the_print_file_once(): void {
@@ -138,6 +138,19 @@ final class GraphicApprovalTest extends TestCase {
 		self::assertFalse( $this->review()->decided() );
 		unset( $this->reviews->locked[ self::ORDER . ':' . self::ITEM ] );
 		self::assertNull( $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 4, self::BY_HAND, self::FAILED ) );
+		self::assertSame( array(), $this->reviews->locked, 'let go after' );
+		self::assertSame( array( 'lock', 'lock', 'unlock' ), $this->reviews->locks, 'the busy one let nothing go' );
+	}
+
+	public function test_an_approval_while_a_refusal_holds_the_line_is_busy_and_queues_nothing(): void {
+		// The release audit's SEC-8 (D-2830): Approve sent while a refusal refunds the line decides nothing, sends no
+		// email and queues no print file for a deck being refunded.
+		$this->reviews->locked[ self::ORDER . ':' . self::ITEM ] = true;
+		self::assertSame( ReviewRefusal::Busy, $this->approval->approve( self::ORDER, self::ITEM, 3 ) );
+		self::assertFalse( $this->review()->decided() );
+		self::assertSame( array(), $this->queue->distinct );
+		unset( $this->reviews->locked[ self::ORDER . ':' . self::ITEM ] );
+		self::assertNull( $this->approval->approve( self::ORDER, self::ITEM, 3 ) );
 		self::assertSame( array(), $this->reviews->locked, 'let go after' );
 		self::assertSame( array( 'lock', 'lock', 'unlock' ), $this->reviews->locks, 'the busy one let nothing go' );
 	}

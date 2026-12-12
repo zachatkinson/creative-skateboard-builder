@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationRegistry;
 use CreativeBranding\SkateboardBuilder\Install\Uninstaller;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PackMeta;
+use CreativeBranding\SkateboardBuilder\Support\ReviewLockKey;
 use CreativeBranding\SkateboardBuilder\Support\StoredNames;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
@@ -368,6 +369,16 @@ final class UninstallTest extends IntegrationTestCase {
 		$this->withRealTables( static fn() => Uninstaller::site() );
 		self::assertNull( get_post( $later ) );
 		self::assertNotNull( get_post( $kept ), 'only the prefix with its underscore' );
+	}
+
+	// The release audit's UPD-1 (D-2830): a line's hold, left by a request that stopped mid-refusal, has a name of its
+	// own for each line, so no fixed list names it; uninstall finds it by its prefix. Another plugin's option stays.
+	public function test_uninstall_deletes_a_lines_hold_left_behind(): void {
+		add_option( ReviewLockKey::PREFIX . '41_7', '1765000000', '', false );
+		add_option( 'cbuild_refusingx_other', 'kept', '', false );
+		$this->withRealTables( static fn() => Uninstaller::site() );
+		self::assertFalse( get_option( ReviewLockKey::PREFIX . '41_7' ) );
+		self::assertSame( 'kept', get_option( 'cbuild_refusingx_other' ), 'only the prefix' );
 	}
 
 	public function test_uninstall_is_idempotent(): void {
