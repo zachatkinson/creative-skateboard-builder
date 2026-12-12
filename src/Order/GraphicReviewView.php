@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicShown;
 use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
+use CreativeBranding\SkateboardBuilder\Port\PrintJobs;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Rest\RestNamespace;
 use CreativeBranding\SkateboardBuilder\Service\PlacedGraphic;
@@ -47,8 +48,9 @@ final class GraphicReviewView {
 	 * @param Closure(): GraphicReviews $reviews The orders' graphics.
 	 * @param Closure(): GraphicStore   $store   The graphics' records.
 	 * @param Closure(): PrintTerms     $terms   The shop's printing settings.
+	 * @param Closure(): PrintJobs      $jobs    Whether a line's print file is being made (D-2835).
 	 */
-	public function __construct( private Closure $reviews, private Closure $store, private Closure $terms ) {}
+	public function __construct( private Closure $reviews, private Closure $store, private Closure $terms, private Closure $jobs ) {}
 
 	/**
 	 * Each line's part of the box, in the order's order.
@@ -113,6 +115,8 @@ final class GraphicReviewView {
 			'nonce'     => wp_create_nonce( GraphicReviewActions::nonce( $order->get_id(), $item ) ),
 			'download'  => $approved && '' !== $file ? GraphicReviewActions::download( $order->get_id(), $item ) : '',
 			'printable' => $approved,
+			// Being made only while its job waits or runs: one that failed or was cancelled says so (UPD-3, D-2835).
+			'making'    => $approved && '' === $file && ( $this->jobs )()->making( $order->get_id(), $item ),
 		);
 	}
 }

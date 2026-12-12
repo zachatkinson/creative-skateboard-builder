@@ -344,6 +344,17 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'value="again"', $box );
 	}
 
+	// The release audit's UPD-3 (D-2835): with no job waiting or running, an approved line with no file says it was not
+	// made, where it said "being made" for good.
+	public function test_an_approved_line_whose_job_is_gone_says_the_file_was_not_made(): void {
+		$this->sent( 'approve' );
+		as_unschedule_all_actions( GraphicApproval::PRINT_JOB );
+		$box = $this->box();
+		self::assertStringNotContainsString( 'The print file is being made.', $box );
+		self::assertStringContainsString( 'The print file was not made.', $box );
+		self::assertStringContainsString( 'value="again"', $box, 'and offers to make it again' );
+	}
+
 	public function test_the_print_file_is_made_again_only_for_an_approved_line(): void {
 		self::assertStringContainsString( GraphicReviewActions::SAID . '=cbuild_graphic_review_not_approved', $this->sent( 'again' ) );
 		$this->sent( 'approve' );

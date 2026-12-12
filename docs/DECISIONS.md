@@ -1737,6 +1737,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2832 · One rule for staff who may see an order's graphic: the order's own edit capability · 2026-12-11](#d-2832--one-rule-for-staff-who-may-see-an-orders-graphic-the-orders-own-edit-capability--2026-12-11)
 - [D-2833 · The cart holds a graphic against an upload's freeing, and another image lets go of the one it replaces · 2026-12-11](#d-2833--the-cart-holds-a-graphic-against-an-uploads-freeing-and-another-image-lets-go-of-the-one-it-replaces--2026-12-11)
 - [D-2834 · The export finds a guest's ordered graphics by the billing email, and the policy text says what 1.10.0 keeps · 2026-12-11](#d-2834--the-export-finds-a-guests-ordered-graphics-by-the-billing-email-and-the-policy-text-says-what-1100-keeps--2026-12-11)
+- [D-2835 · An approved line is never left without its print file unsaid, and the print jobs have a group of their own · 2026-12-11](#d-2835--an-approved-line-is-never-left-without-its-print-file-unsaid-and-the-print-jobs-have-a-group-of-their-own--2026-12-11)
 
 ## The decisions
 
@@ -24211,5 +24212,25 @@ On origin/m20-graphic-orders at 1e1eaccf the gate finds 194 faults, all from bef
 - `BilledGraphicsTest::test_a_guests_ordered_graphic_is_exported_through_its_order_by_the_billing_email`, `…::test_the_accounts_own_graphic_is_listed_once_and_one_on_two_orders_with_each`, `…::test_the_orders_are_read_a_page_at_a_time_until_a_page_is_short` (unit). Red on the code as it was: "Class \"CreativeBranding\SkateboardBuilder\Service\BilledGraphics\" not found".
 - `PolicyTextTest::test_the_policy_says_what_1_10_0_does_with_a_shoppers_graphic` (unit). Red: PolicyTextTest.php:52, the text held no "and it becomes your account's if you sign in during that visit."; `…::test_the_policy_is_twelve_paragraphs_each_with_its_own_words_and_nothing_between_them`, PolicyTextTest.php:83, "Failed asserting that 8 is identical to 12."
 - `GraphicKeepingTest::test_a_guests_ordered_graphic_is_exported_through_its_order_by_the_billing_email` (integration), written with the fix; its red, green and break runs wait for a lane.
+
+**Status:** Accepted.
+
+### D-2835 · An approved line is never left without its print file unsaid, and the print jobs have a group of their own · 2026-12-11
+
+**Context.** The 1.10.0 release audit's UPD-3 and UPD-6. Deactivation cancels `cbuild_make_print_file` with every job (D-2207), and nothing queued it again on activation, as `GraphicPurgeOwed` does for the retention (D-2274): a line approved just before stayed approved with no file. `Order\PrintFileHooks::make()` caught nothing, so a job that threw left no note on the order and no log line. The order's box said "The print file is being made" for every approved line with no file, whatever became of the job. Site Health's failed-job words spoke of indexing alone. And the job was filed in the plugin's own Action Scheduler group, which 1.9.0 counts whole in Site Health and has no callback for, so one left by a rollback would show there as a failed job, the case D-1767 gave the upkeep a group for.
+
+**Decision.**
+
+- UPD-3, activation: `Install\Activator::site()` calls `Install\PrintFilesOwed::ensure()`, beside `GraphicPurgeOwed`, which queues `cbuild_requeue_print_files` once where any graphic is kept. The job (`PrintFileHooks::owed()`, `PrintsOwed::run()`) walks the graphics' records as the retention does, 200 a page and 10 pages a run, going on in another job from where it stopped; for each order a graphic's record names, not ended, it queues `cbuild_make_print_file` for each approved line of that graphic with no print file. In the background, since activation is a request staff wait on and a shop may keep thousands of graphics. A line whose record names a file that is gone from the disk is not queued: the download says "Make it again".
+- UPD-3, a job that throws: `make()` catches, logs `A print file's job failed; the file was not made.` with the exception's class and code and the order's and the line's IDs, never its message, adds the order note of a file not made (`PrintOutcome::Failed`'s words), and throws again, so Action Scheduler marks the action failed and Site Health counts it, as the retention's run does (D-2276).
+- UPD-3, the box: `Port\PrintJobs::making()` (`Adapter\QueuedPrintJobs`, `as_has_scheduled_action()` with the job's arguments and group, pending or running; WooCommerce 11.3.1, packages/action-scheduler/functions.php:399-411) says whether the line's job waits. With none, the box says "The print file was not made. The order's notes say why where the server could say. Make it again below." above "Make the print file again", which was already there. A port of its own, since `Queue` shipped before 1.10.0 (D-1351).
+- UPD-3, Site Health: the good verdict's words name the four kinds of background work, and the failed verdict's say what each leaves undone and where to look: the Catalogue check, the order's notes, the logs.
+- UPD-6: the two print jobs are filed in `creative-skateboard-builder-print` (`Support\GraphicLineKeys::PRINT_GROUP`). `ActionSchedulerQueue::group()` names it for them, `failed()` counts its failed actions, `Install\QueueGroups::all()` lists it, so uninstall deletes its actions, logs and row, and deactivation cancels both jobs by name (`Options::jobs()`). 1.10.0 is the first release with the job, so no action of the old group is left to move.
+- `cbuild_requeue_print_files` is public, as each scheduled action is: docs/HOOKS.md, the API snapshot and the changelog name it. docs/PRIVACY.md has the group, the job and the log line.
+
+**Tests.**
+
+- `PrintsOwedTest::test_activation_queues_the_walk_only_where_a_graphic_is_kept`, `…::test_each_approved_line_with_no_print_file_gets_its_job_again`, `…::test_a_site_with_more_graphics_than_a_run_reads_goes_on_in_another_job` (unit). Red on the code as it was: "Class \"CreativeBranding\SkateboardBuilder\Service\PrintsOwed\" not found".
+- Written with the fix, their red, green and break runs waiting for a lane (integration): `PrintFileTest::test_a_job_that_throws_is_logged_noted_and_thrown_again`, `PrintFileTest::test_activation_queues_the_print_file_an_approved_line_is_owed_in_its_own_group`, `GraphicReviewTest::test_an_approved_line_whose_job_is_gone_says_the_file_was_not_made`, `SiteHealthTest::test_a_failed_print_job_reaches_site_health_in_words_for_any_job`.
 
 **Status:** Accepted.

@@ -345,15 +345,17 @@ final class Options {
 	}
 
 	/**
-	 * Every Action Scheduler action the plugin schedules in its own group. The upkeep group's three, the import's
-	 * expiry and the parts table's refill and purge, are `Port\Upkeep::jobs()` (D-1767, D-1773).
+	 * Every Action Scheduler action the plugin schedules in its own group, and from 1.10.0 the print file's two, filed
+	 * in `GraphicLineKeys::PRINT_GROUP` (D-2835), which deactivation cancels by their names with these. The upkeep
+	 * group's three, the import's expiry and the parts table's refill and purge, are `Port\Upkeep::jobs()` (D-1767,
+	 * D-1773).
 	 *
 	 * @since 0.1.0
 	 *
 	 * @return string[]
 	 */
 	public static function jobs(): array {
-		return array( self::JOB_MIGRATE, self::JOB_INDEX_PART, self::JOB_REINDEX, self::JOB_IMPORT, self::JOB_COMPOSE_PICTURE, self::JOB_PRUNE_PICTURES, GraphicLineKeys::JOB );
+		return array( self::JOB_MIGRATE, self::JOB_INDEX_PART, self::JOB_REINDEX, self::JOB_IMPORT, self::JOB_COMPOSE_PICTURE, self::JOB_PRUNE_PICTURES, GraphicLineKeys::JOB, GraphicLineKeys::OWED );
 	}
 
 	/**

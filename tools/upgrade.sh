@@ -16,9 +16,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 slug=creative-skateboard-builder
 # Every queue group the plugin files jobs in, as Install\QueueGroups::all() names them: its own and, from 1.7.0, the
-# upkeep jobs' (D-1767). The update runs and checks both; it read the plugin's own alone (the 1.9.0 audit's ALL-H-1,
-# D-2322). tools/site-tools-selftest.sh holds the list to the class's.
-groups=(creative-skateboard-builder creative-skateboard-builder-upkeep)
+# upkeep jobs' (D-1767), and from 1.10.0 the print files' (D-2835). The update runs and checks each; it read the
+# plugin's own alone (the 1.9.0 audit's ALL-H-1, D-2322). tools/site-tools-selftest.sh holds the list to the class's.
+groups=(creative-skateboard-builder creative-skateboard-builder-upkeep creative-skateboard-builder-print)
 copy=cbuild-zip
 releases=zachatkinson/creative-releases
 version="$(sed -n "s/^define( 'CBUILD_VERSION', '\([^']*\)' );/\1/p" "$slug.php")"

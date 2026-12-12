@@ -62,6 +62,7 @@ final class GraphicWiring {
 			Port\ReviewLocks::class     => Repository\ReviewLockRepository::class,
 			Port\GraphicStaff::class    => Adapter\WooGraphicStaff::class,
 			Port\BilledOrders::class    => Adapter\WooBilledOrders::class,
+			Port\PrintJobs::class       => Adapter\QueuedPrintJobs::class,
 		);
 	}
 

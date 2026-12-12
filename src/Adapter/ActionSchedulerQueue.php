@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
 use CreativeBranding\SkateboardBuilder\Port\Upkeep;
+use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -227,7 +228,10 @@ final class ActionSchedulerQueue implements Queue {
 			'group' => Upkeep::GROUP,
 			'hook'  => GraphicJobs::PURGE,
 		) + $query;
-		return count( as_get_scheduled_actions( $query, 'ids' ) ) + count( as_get_scheduled_actions( $purge, 'ids' ) );
+		// The print file's jobs too, in their own group from 1.10.0: an approved line then has no file (UPD-3, UPD-6,
+		// D-2835).
+		$prints = array( 'group' => GraphicLineKeys::PRINT_GROUP ) + $query;
+		return count( as_get_scheduled_actions( $query, 'ids' ) ) + count( as_get_scheduled_actions( $purge, 'ids' ) ) + count( as_get_scheduled_actions( $prints, 'ids' ) );
 	}
 
 	/**
@@ -280,6 +284,10 @@ final class ActionSchedulerQueue implements Queue {
 	 * @param string $hook The action.
 	 */
 	private function group( string $hook ): string {
+		if ( in_array( $hook, array( GraphicLineKeys::JOB, GraphicLineKeys::OWED ), true ) ) {
+			// The print file's jobs have a group of their own, for the same reason (UPD-6, D-2835).
+			return GraphicLineKeys::PRINT_GROUP;
+		}
 		return in_array( $hook, Upkeep::jobs(), true ) ? Upkeep::GROUP : Options::QUEUE_GROUP;
 	}
 }
