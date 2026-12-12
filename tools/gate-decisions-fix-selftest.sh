@@ -16,8 +16,15 @@ fix() { php "$root/tools/gate-decisions.php" --fix "$1" > "$work/out" 2>&1; }
 in_step() { [ -z "$(php "$root/tools/gate-decisions.php" "$1" || true)" ]; }
 # shellcheck disable=SC2329,SC2317 # run through check's eval
 same_lines() { # <before> <after> <added>: the after's non-blank lines are the before's and the added, as multisets
-	diff <(grep -v '^$' "$1" | LC_ALL=C sort) <(grep -v '^$' "$2" | grep -vxFf "$3" | LC_ALL=C sort) > /dev/null \
-		&& [ "$(grep -v '^$' "$2" | grep -cxFf "$3" || true)" = "$(grep -c . "$3" || true)" ]
+	# GNU grep given an empty pattern file prints no count at all where BSD grep prints 0, so an empty <added> takes
+	# no grep -f, and each count is wc -l's, which both print alike (D-2789).
+	if [ -s "$3" ]; then
+		# shellcheck disable=SC2126 # grep -c is the count that differs between GNU and BSD with -f; wc -l doesn't
+		diff <(grep -v '^$' "$1" | LC_ALL=C sort) <(grep -v '^$' "$2" | grep -vxFf "$3" | LC_ALL=C sort) > /dev/null \
+			&& [ "$(grep -v '^$' "$2" | { grep -xFf "$3" || true; } | wc -l)" -eq "$(grep -v '^$' "$3" | wc -l)" ]
+	else
+		diff <(grep -v '^$' "$1" | LC_ALL=C sort) <(grep -v '^$' "$2" | LC_ALL=C sort) > /dev/null
+	fi
 }
 # shellcheck disable=SC2329,SC2317 # run through check's eval
 added() { # <before> <after>: the lines the after has and the before hasn't

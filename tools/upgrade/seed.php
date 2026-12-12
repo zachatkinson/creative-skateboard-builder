@@ -331,7 +331,8 @@ if ( 'graphic' === ( $cbuild_args[0] ?? '' ) || 'graphic-read' === ( $cbuild_arg
 	$said[] = $files->found( $graphic->fileName() ) === $folder . $token . '.png' ? 'found by its token' : 'not found by its token';
 	$key    = CreativeBranding\SkateboardBuilder\Support\GraphicNameKey::current();
 	$stem   = null === $key ? null : CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicStem::of( $token, $key );
-	$said[] = null !== $stem && ! is_file( $folder . $stem . '.png' ) ? 'no new name' : 'renamed, or no key';
+	// From D-2807 the update makes no key; one is made by the first file stored, so none is here yet, and no new name.
+	$said[] = null === $stem || ! is_file( $folder . $stem . '.png' ) ? 'no new name' : 'renamed';
 	wp_set_current_user( (int) ( get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) )[0] ?? 0 ) );
 	$own    = $container->get( CreativeBranding\SkateboardBuilder\Service\OwnGraphics::class );
 	$served = $own->served( $token );
