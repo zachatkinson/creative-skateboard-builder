@@ -1761,6 +1761,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2866 · The site runs' tools: the zip lifecycle puts back what it took, the update draws the straddling page, one list of the published releases, and a zip of git's files alone · 2026-12-11](#d-2866--the-site-runs-tools-the-zip-lifecycle-puts-back-what-it-took-the-update-draws-the-straddling-page-one-list-of-the-published-releases-and-a-zip-of-gits-files-alone--2026-12-11)
 - [D-2867 · One home each: a newer builder spec runs whole, the domain's shard count, the integration site's lookup, the manifest's decision numbers, Lighthouse's gates and PHPStan's stand-in versions · 2026-12-11](#d-2867--one-home-each-a-newer-builder-spec-runs-whole-the-domains-shard-count-the-integration-sites-lookup-the-manifests-decision-numbers-lighthouses-gates-and-phpstans-stand-in-versions--2026-12-11)
 - [D-2900 · The switch list and the settings' choices have no enum, so a later release's value passes 1.10.0's schema after a rollback · 2026-12-12](#d-2900--the-switch-list-and-the-settings-choices-have-no-enum-so-a-later-releases-value-passes-1100s-schema-after-a-rollback--2026-12-12)
+- [D-2901 · RollbackTest is carried to 1.10.0: a kit that follows the shop on every switch, and the shop's settings as each port saves them, through 1.9.0's schemas · 2026-12-12](#d-2901--rollbacktest-is-carried-to-1100-a-kit-that-follows-the-shop-on-every-switch-and-the-shops-settings-as-each-port-saves-them-through-190s-schemas--2026-12-12)
 
 ## The decisions
 
@@ -24612,5 +24613,23 @@ The login through PATH_INFO was not tried on a site. The refusal does not depend
 **Flagged for Zach:** this is an owner's kind of call, taken because the tag closes it. It changes two public schemas' digests, and it widens what the settings schema accepts for the two graphics choices beyond what the audit asked.
 
 **Tests.** `ShopSwitchesTest::test_a_kit_whose_list_names_a_later_releases_switch_is_read_and_the_name_passed_over` and `::test_the_shops_settings_save_with_a_later_releases_choices_in_the_option`, in the integration suite. The names passed over and dropped are held in the unit suite by `ShopSwitchesTest::test_only_the_switches_a_kit_names_follow_the_shop` and `SettingsDocumentTest::test_a_form_that_sends_no_shop_default_adds_no_list`.
+
+**Status:** Accepted.
+
+### D-2901 · RollbackTest is carried to 1.10.0: a kit that follows the shop on every switch, and the shop's settings as each port saves them, through 1.9.0's schemas · 2026-12-12
+
+**Context.** The release audit's ALL-Q-1. The fixtures in `tests/Fixtures/previous-schemas/` are 1.9.0's, and PreviousSchemasTest holds them to the tag. RollbackTest's words still named 1.8.0, and what it sent stopped at 1.9.0: the kit test posts each switch as the kit's own, so no stored document held a list of switches that follow the shop, and the settings test wrote the uploads' ranges alone with `update_option()`, none of 1.10.0's six print settings and no `switch_defaults`. Both pass today, since 1.9.0's two schemas are open at the top. What stayed green: a save that stores the tab's word `shop` in a switch, which 1.9.0 holds to a boolean.
+
+**Decision.**
+
+- The words name 1.9.0, and the docblock says where the release is read from.
+- A second kit test: the shop's defaults each off and the board's view the 2D picture, every one of the twelve switches posted as Shop default from the tab's own controls, and the kit's documents held to 1.9.0's schemas. The list is stored whole, no switch is stored as the word, and this release reads the shop's values.
+- The settings test saves through the ports the settings page uses (`GraphicTerms`, `PrintTerms`, `ShopDefaults`): each range at its most, each print choice at its last, the bleed and the reasons at their most, and every switch's default off. It refuses a print setting it does not send, and one left at its default, so the next setting joins it or fails it.
+- The schema check is one helper, `assertReadByTheReleaseBefore()`, for both kit tests.
+
+**Tests.** The tests pass on the code as it is; the finding is the gap. Breaks:
+
+- `SettingsDocument::from()` storing `shop` for a box sent as Shop default: the new kit test fails at "saved with no notice", this release refusing the save first, as it holds each key 1.9.0 knows to the same kind.
+- `UploadLimits::SITE_MAX` and the schema's `graphic_site_count` raised to 20,000, as a later release widening a range would: "cbuild_settings fails the release before's schema: cbuild_settings[graphic_site_count] must be between 10 (inclusive) and 10000 (inclusive)". This is the case D-2900 leaves to this test.
 
 **Status:** Accepted.
