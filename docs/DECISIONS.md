@@ -1795,6 +1795,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2960 · A photo and a kit taking given products come from the tests' support · 2026-12-12](#d-2960--a-photo-and-a-kit-taking-given-products-come-from-the-tests-support--2026-12-12)
 - [D-2961 · What the uninstall and the index tests commit is deleted through WooCommerce after them · 2026-12-12](#d-2961--what-the-uninstall-and-the-index-tests-commit-is-deleted-through-woocommerce-after-them--2026-12-12)
 - [D-2962 · The page-cache constant is asserted in a process of its own, and a second uninstall's errors are read · 2026-12-12](#d-2962--the-page-cache-constant-is-asserted-in-a-process-of-its-own-and-a-second-uninstalls-errors-are-read--2026-12-12)
+- [D-2963 · The one-home check reads a name without its backslash, and a unit test unsets its own option · 2026-12-12](#d-2963--the-one-home-check-reads-a-name-without-its-backslash-and-a-unit-test-unsets-its-own-option--2026-12-12)
 
 ## The decisions
 
@@ -25072,5 +25073,15 @@ The helper also puts WordPress's text-domain registry back. `load_textdomain()` 
 ALL-Q-4, with them: `StateRouteTest::test_a_failure_before_the_kit_is_read_writes_one_mark_whatever_kit_is_named` called the route's private `unavailable()` by reflection, so the route's own call was not run. It asks the route for three kits that are none with the shop's settings throwing, which the limit reads before any kit: each answer is `cbuild_unavailable`, one mark, one line.
 
 **Tests.** Red, `SaveBuildState`'s define removed: the new test, "Failed asserting that two strings are identical. -'[false,true,true]' +'[false,true,false]'".
+
+**Status:** Accepted.
+
+### D-2963 · The one-home check reads a name without its backslash, and a unit test unsets its own option · 2026-12-12
+
+**Context.** ALL-R-1: `OneHomeTest` compared a token's text with `WP_Query`; `new \WP_Query(` is one token, `\WP_Query`, the form the plugin writes, so a second graphics query written that way passed. ALL-R-4: `SavedBuildHooksTest` unset the whole `cbuild_test_options`.
+
+**Decision.** `OneHomeTest::written()` compares `ltrim( $token->text, '\\' )`, with a test of its own on fixture text: fully qualified, imported, in a comment or a string, another query. `SavedBuildHooksTest` unsets its own key.
+
+**Tests.** Red, the `ltrim()` removed: `OneHomeTest::test_a_name_written_with_its_backslash_is_found`, "fully qualified. Failed asserting that false is true."
 
 **Status:** Accepted.
