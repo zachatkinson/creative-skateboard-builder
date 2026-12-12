@@ -1800,6 +1800,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2974 · PostGraphicHolds reads a record's orders through HoldingOrders · 2026-12-12](#d-2974--postgraphicholds-reads-a-records-orders-through-holdingorders--2026-12-12)
 - [D-2975 · One reader of the request's cart, else the session's: Adapter\SessionCart · 2026-12-12](#d-2975--one-reader-of-the-requests-cart-else-the-sessions-adaptersessioncart--2026-12-12)
 - [D-2976 · A session's cookie and save are called where the session has them, in Adapter\SessionKept · 2026-12-12](#d-2976--a-sessions-cookie-and-save-are-called-where-the-session-has-them-in-adaptersessionkept--2026-12-12)
+- [D-2977 · A board layer's sizes say the stacked board too, and a test holds each number to the stylesheet · 2026-12-12](#d-2977--a-board-layers-sizes-say-the-stacked-board-too-and-a-test-holds-each-number-to-the-stylesheet--2026-12-12)
+- [D-2978 · My builds reads its builds' graphics and their orders together · 2026-12-12](#d-2978--my-builds-reads-its-builds-graphics-and-their-orders-together--2026-12-12)
+- [D-2979 · WooPartCards::stamp() and ::context() go, and the 1.6.0 notes say what holds now · 2026-12-12](#d-2979--woopartcardsstamp-and-context-go-and-the-160-notes-say-what-holds-now--2026-12-12)
 
 ## The decisions
 
@@ -25264,5 +25267,57 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 **Decision.** `Adapter\SessionKept::persist()` calls each method where the session has it, whatever its class, and both adapters call it. A subclass of `WC_Session_Handler` is written as before.
 
 **Tests.** `SessionKeptTest`, with a `WC_Session` that is not a `WC_Session_Handler` in the handler's place: a visitor's token, and a placement kept and taken off, each record the cookie then the save. Red on the adapters as they were: "the cookie, then the save. Failed asserting that two arrays are identical", both tests. Not covered: a handler with neither method, which is written in memory alone, as any session was before.
+
+**Status:** Accepted.
+
+### D-2977 · A board layer's sizes say the stacked board too, and a test holds each number to the stylesheet · 2026-12-12
+
+**Context.** The release audit's ALL-D-2. `Front\BuilderView\BoardPicture`'s 960, 576 and 60 restate `_board.scss`'s `min(60vh, 36rem)` with no test holding them, and `sizes()` knew nothing of the stacked layout, where the board is turned and as long as the stage is wide, less 3rem, at most 32rem (`_picture.scss`, D-280). On a 390 by 844 phone the board is 342 pixels long and `sizes` said 60vh, 506 pixels, so a larger rendition was fetched.
+
+**Decision.**
+
+- **The clause.** `Front\BuilderView\BoardSizes::of()` writes four sizes: `(max-width: 560px) calc(S x 100vw - S x 48px)`, `(max-width: 1023px)` the share of 512 pixels, then the two it had. `BoardPicture::sizes()` passes to it, so the picture's layers and a deck card's preload ask the same. A class of its own, `BoardPicture` being 1.9.0's (D-1351); its three constants stay.
+- **The window, not the builder.** `sizes` takes media conditions, and the stylesheet stacks the builder by its own width (a container query). Wherever the window is under 64rem the builder is too, so the clause is right there; a builder stacked in a narrow column of a wide window keeps the first rule, which is larger and never too small.
+- **Rounding.** Each pixel count is rounded up; the `calc()`'s two numbers are written to four decimals, as the layers' places are.
+
+**Tests.**
+
+- `BoardSizesTest`, new: the four sizes for three shares; a 390 pixel phone asks for 342 pixels of a whole board; and `test_each_number_is_the_stylesheets`, which reads `_board.scss`, `_picture.scss` and `_tokens.scss` against the six constants.
+- Red before: `BuilderTest::test_each_layer_is_placed_and_sized_by_its_share_of_the_board_rounded_up`, "Failed asserting that two arrays are identical", the seven layers' sizes; and `test_the_board_places_each_layer_as_a_share_of_it_and_the_bar_shows_the_same_board`, "starts with "(min-height: 960px) "". Both pinned the string the fix changes, and are edited to the new one, with `BuilderPageTest`'s line.
+- Not covered: which rendition a browser then fetches. The clause is checked by arithmetic, and CI's browser set draws the picture at each width.
+
+**Status:** Accepted.
+
+### D-2978 · My builds reads its builds' graphics and their orders together · 2026-12-12
+
+**Context.** The release audit's ALL-D-1. `MyBuildsView::entry()` found each build's graphic by its token twice (`GraphicShown::saved()` for the picture, `SavedGraphicLine::row()` for the date) and read its orders, for each of up to 100 builds. Twenty builds with a graphic drew the page in 136 queries where one took 119.
+
+**Decision.**
+
+- **The rule, for many.** `Service\KeptUntil::each()` is `GraphicUntil::of()`'s rule for any number of graphics: the orders of them all read once, those that ended once, then `GraphicKept` for each. `GraphicUntil::of()` asks it for its one.
+- **The page.** `Service\GraphicsUntil::of()` reads the shopper's graphics in one query (`GraphicStore::ofOwner()`), asks which of the rest still have a record in one more (`recorded()`), and finds by itself only a token with a record that is not the shopper's own, by `OwnGraphics`' rule, so staff see what they saw. Both are existing methods of the port: no new port and no new query in an adapter.
+- **The view.** `SavedGraphicLine::read()` gives the page's answers and `::said()` the words for one. `MyBuildsView::rows()` makes its rows on a copy that holds them (`withPage()`), and `entry()` draws the picture and the line from it; a build not of the page, and a view with no page, read one at a time as before. `SavedGraphicLine` takes the page's reader as a second, optional argument, which the container fills.
+
+**Tests.**
+
+- `SavedBuildsPageTest::test_my_builds_makes_as_many_queries_for_twenty_builds_with_a_graphic_as_for_one`. Red before: "119 queries for one build with a graphic, 136 for twenty. Failed asserting that 136 is equal to 121 or is less than 121."
+- `GraphicsUntilTest`, new: each token answered as `GraphicUntil::of()` answers it alone (no order, an order not completed, completed, ended, gone, another's, not a token); the orders read once, each order once; staff; the shop's days.
+- `MyBuildsViewTest`: a page's rows equal the rows read one at a time, nothing is asked again as they are drawn, and a page with no graphic or a view with no line reads nothing.
+- Break: `withPage()` returning the view itself, the red line again.
+- Not covered: a shopper with more graphics than `ofOwner()` reads (100); those past it are found one at a time, as before.
+
+**Status:** Accepted.
+
+### D-2979 · WooPartCards::stamp() and ::context() go, and the 1.6.0 notes say what holds now · 2026-12-12
+
+**Context.** The release audit's ALL-E12, with the owner's answer that removals need no ask before the first outside shop. Six notes said a member or a class was "kept for a 1.6.0 container" or "stays for 1.6.0's callers". The release a shop updates from is 1.9.0 (D-2580). Of the three delegates on `WooPartCards`, 1.9.0's `reaches.json` names `byAddress()` alone, called by its `WooCart`; nothing reaches `stamp()` or `context()`. This release's `WooCart` still called `byAddress()` on the cards' adapter.
+
+**Decision.**
+
+- **Removed.** `Adapter\WooPartCards::stamp()` and `::context()`. Their homes are `PartPosts::stamp()` and `WooPriceContext::key()`. Neither is in `docs/HOOKS.md` or the API snapshot, which list no adapter; the changelog's fragment names them.
+- **Kept.** `WooPartCards::byAddress()`, with a note that says who reaches it and that it goes in 1.11.0 (D-2584); `WooCart::shopper()` asks `WooPriceContext` itself. And `WooPartLooks::key()`: `reaches.json` does not name it, but 1.9.0's `services.json` lists it among the methods called on that service, and `PreviousContainerTest` failed with "WooPartLooks::key() is gone" when it was taken out. Its note names that list.
+- **The notes.** `PartMeta` and `KitDocuments` say the four deprecated `Support` classes stay only while 1.9.0's container lists them (D-2584), which is what their own docblocks say.
+
+**Tests.** Three integration tests named `WooPartCards::context()` and are moved to its home, `WooPriceContext::key()`: `KeptLooksTest`, `PartsTableTest` and `CartPriceTest`. `PreviousReachesTest`, `PreviousMembersTest`, `PreviousContainerTest`, `UnusedImportsTest` and `RemovalNotesTest` pass.
 
 **Status:** Accepted.

@@ -232,18 +232,6 @@ final class WooPartLooks implements PartLooks {
 	}
 
 	/**
-	 * The entry's key for a part (`KeptByStamp::key()`), kept for a 1.6.0 container (D-208).
-	 *
-	 * @since 1.0.0
-	 * @api
-	 *
-	 * @param int $id The part's ID.
-	 */
-	public static function key( int $id ): string {
-		return KeptByStamp::key( 'look', $id );
-	}
-
-	/**
 	 * A kept look, when it is one: a cache can hand back anything.
 	 *
 	 * @param mixed $kept What the entry holds.
@@ -314,5 +302,20 @@ final class WooPartLooks implements PartLooks {
 			}
 		}
 		return $names;
+	}
+
+	/**
+	 * The entry's key for a part (`KeptByStamp::key()`).
+	 *
+	 * @since 1.0.0
+	 * @api Nothing of this release calls it. 1.9.0's container lists it among the methods its code calls on this
+	 *      service (`tests/Fixtures/previous-release/services.json`, `PreviousContainerTest`), and a request that
+	 *      began on 1.9.0 still runs that code (D-208). It goes in 1.11.0 if 1.10.0's list no longer names it (D-2584;
+	 *      the 1.10.0 audit's ALL-E12, D-2979).
+	 *
+	 * @param int $id The part's ID.
+	 */
+	public static function key( int $id ): string {
+		return KeptByStamp::key( 'look', $id );
 	}
 }

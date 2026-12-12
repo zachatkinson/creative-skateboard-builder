@@ -130,7 +130,7 @@ final class KeptLooksTest extends IntegrationTestCase {
 		$cards->settle();
 		$kits->settle();
 		// A row, as the state route writes one before it asks for cards.
-		$this->service( PartFacts::class )->replace( WooPartCards::context(), array( $id ), array( self::fact( $id ) ) );
+		$this->service( PartFacts::class )->replace( ( new \CreativeBranding\SkateboardBuilder\Adapter\WooPriceContext() )->key(), array( $id ), array( self::fact( $id ) ) );
 		$looks = $this->service( PartLooks::class );
 		$card  = $cards->cards( array( $id ) );
 		$look  = $looks->looks( array( $id ) );
@@ -154,7 +154,7 @@ final class KeptLooksTest extends IntegrationTestCase {
 		// A sale tells of a move: the card shows a new price, so its look and card are forgotten with its facts.
 		do_action( 'wc_after_products_starting_sales', array( $id ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
 		$cards->settle();
-		self::assertSame( array( $id => array( 'look' => null, 'card' => null ) ), $this->service( PartFacts::class )->kept( WooPartCards::context(), $id ) );
+		self::assertSame( array( $id => array( 'look' => null, 'card' => null ) ), $this->service( PartFacts::class )->kept( ( new \CreativeBranding\SkateboardBuilder\Adapter\WooPriceContext() )->key(), $id ) );
 		wp_cache_flush();
 		$cards->cards( array( $id ) );
 		self::assertContains( $id, $this->read, 'read from the shop again' );

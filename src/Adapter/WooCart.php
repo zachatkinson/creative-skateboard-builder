@@ -176,7 +176,7 @@ final class WooCart implements Cart {
 	 */
 	public function shopper(): void {
 		// Nobody is asked for where no shown price depends on where they are (Cowork's review of milestone 5, D-139).
-		Shopper::ensure( WooPartCards::byAddress() );
+		Shopper::ensure( ( new WooPriceContext() )->byAddress() );
 	}
 
 	/**
