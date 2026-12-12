@@ -163,11 +163,14 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		self::assertSame( array(), call_user_func( $exporters[ GraphicPrivacyHooks::ID ]['callback'], 'shopper+199@example.com', 1 )['data'], 'an address with no account' );
 	}
 
-	// Audit #7 (D-2225): the archive WordPress sends holds the images themselves, at the path the report lists.
-	public function test_the_exports_archive_holds_the_accounts_images_and_no_one_elses(): void {
-		$graphic = $this->upload( $this->ana );
-		$other   = $this->upload( self::factory()->user->create( array( 'user_email' => 'shopper+193@example.com' ) ) );
-		$request = wp_create_user_request( 'shopper+191@example.com', 'export_personal_data' );
+	/**
+	 * The archive of an export asked for by an address, as WordPress made it with its report, once the plugin has
+	 * heard that it was made.
+	 *
+	 * @param string $email The address the export is for.
+	 */
+	private function archived( string $email ): string {
+		$request = wp_create_user_request( $email, 'export_personal_data' );
 		self::assertIsInt( $request );
 		$archive = (string) wp_tempnam( 'export.zip' );
 		wp_delete_file( $archive );
@@ -175,9 +178,16 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		self::assertTrue( $zip->open( $archive, ZipArchive::CREATE ) );
 		$zip->addFromString( 'index.html', '<p>report</p>' );
 		$zip->close();
-
 		do_action( 'wp_privacy_personal_data_export_file_created', $archive, '', '', $request, '' );
+		return $archive;
+	}
 
+	// Audit #7 (D-2225): the archive WordPress sends holds the images themselves, at the path the report lists.
+	public function test_the_exports_archive_holds_the_accounts_images_and_no_one_elses(): void {
+		$graphic = $this->upload( $this->ana );
+		$other   = $this->upload( self::factory()->user->create( array( 'user_email' => 'shopper+193@example.com' ) ) );
+		$archive = $this->archived( 'shopper+191@example.com' );
+		$zip     = new ZipArchive();
 		self::assertTrue( $zip->open( $archive ) );
 		self::assertSame( (string) file_get_contents( self::stored( $graphic->fileName() ) ), $zip->getFromName( 'uploaded-graphics/' . $graphic->fileName() ) );
 		self::assertFalse( $zip->getFromName( 'uploaded-graphics/' . $other->fileName() ), 'no one else\'s' );
@@ -241,15 +251,8 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		);
 		self::assertSame( array(), call_user_func( $exporters[ GraphicPrivacyHooks::ID ]['callback'], 'shopper+196@example.com', 1 )['data'], 'another address finds none' );
 
-		$request = wp_create_user_request( 'shopper+195@example.com', 'export_personal_data' );
-		self::assertIsInt( $request );
-		$archive = (string) wp_tempnam( 'export.zip' );
-		wp_delete_file( $archive );
-		$zip = new ZipArchive();
-		self::assertTrue( $zip->open( $archive, ZipArchive::CREATE ) );
-		$zip->addFromString( 'index.html', '<p>report</p>' );
-		$zip->close();
-		do_action( 'wp_privacy_personal_data_export_file_created', $archive, '', '', $request, '' );
+		$archive = $this->archived( 'shopper+195@example.com' );
+		$zip     = new ZipArchive();
 		self::assertTrue( $zip->open( $archive ) );
 		self::assertSame( (string) file_get_contents( self::stored( $graphic->fileName() ) ), $zip->getFromName( 'uploaded-graphics/' . $graphic->fileName() ), 'its image is in the archive' );
 		$zip->close();

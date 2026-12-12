@@ -9,17 +9,13 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service\Graphic;
 
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStaff;
 use CreativeBranding\SkateboardBuilder\Service\GraphicServed;
 use CreativeBranding\SkateboardBuilder\Service\OrderGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphicReviews;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
-use DateTimeImmutable;
+use CreativeBranding\SkateboardBuilder\Tests\Support\KeptGraphics;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -43,16 +39,12 @@ final class OrderGraphicsTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->graphics = new InMemoryGraphics();
-		$graphic        = new Graphic( self::TOKEN, 'user:1', GraphicType::Png, 10, 10, 5, new DateTimeImmutable( '@1800000000' ), 0 );
+		$graphic        = KeptGraphics::png( self::TOKEN, 'user:1', 10, 10, 5 );
 		$this->graphics->records[ self::TOKEN ]        = $graphic;
 		$this->graphics->files[ $graphic->fileName() ] = 'bytes';
 		$reviews                                       = new InMemoryGraphicReviews();
 		foreach ( array( 11 => self::TOKEN, 12 => self::TOKEN, 13 => str_repeat( 'e', 32 ) ) as $order => $token ) {
-			$reviews->orders[ $order ][7] = array(
-				'line'   => new GraphicLine( $token, 1, 2, new Placement( 0, 0, 150000, 0 ), 300, 2000, 8000 ),
-				'review' => Review::pending(),
-				'print'  => '',
-			);
+			$reviews->orders[ $order ][7] = KeptGraphics::line( $token, 1, 2, 150000, 800000, Review::pending() );
 		}
 		$staff        = new class( $this->asked ) implements GraphicStaff {
 			/**

@@ -9,10 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service\Graphic;
 
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Install\PrintFilesOwed;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
@@ -22,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphicReviews;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
+use CreativeBranding\SkateboardBuilder\Tests\Support\KeptGraphics;
 use DateTimeImmutable;
 use DateTimeZone;
 use PHPUnit\Framework\TestCase;
@@ -101,14 +98,10 @@ final class PrintsOwedTest extends TestCase {
 
 	private function keep( string $token, int ...$orders ): void {
 		$held                             = array_values( array_filter( $orders ) );
-		$this->graphics->records[ $token ] = new Graphic( $token, 'user:5', GraphicType::Png, 2700, 9900, 2048, new DateTimeImmutable( '@1800000000' ), $held[0] ?? 0, $held );
+		$this->graphics->records[ $token ] = KeptGraphics::png( $token, 'user:5', 2700, 9900, 2048, $held );
 	}
 
 	private function line( int $order, int $item, string $token, Review $review, string $print ): void {
-		$this->reviews->orders[ $order ][ $item ] = array(
-			'line'   => new GraphicLine( $token, 7, 101, new Placement( 0, 0, 215900, 0 ), 300, 215900, 812800 ),
-			'review' => $review,
-			'print'  => $print,
-		);
+		$this->reviews->orders[ $order ][ $item ] = KeptGraphics::line( $token, 7, 101, 215900, 812800, $review, $print );
 	}
 }

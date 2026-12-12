@@ -24,6 +24,7 @@ use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphicReviews;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
+use CreativeBranding\SkateboardBuilder\Tests\Support\KeptGraphics;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 
@@ -84,15 +85,7 @@ final class BilledGraphicsTest extends TestCase {
 		$item = $answer['data'][0];
 		self::assertSame( 'cbuild-graphics', $item['group_id'] );
 		self::assertSame( 'cbuild-graphic-' . self::GUEST . '-order-31', $item['item_id'] );
-		self::assertSame(
-			array(
-				array( 'File in this export', 'uploaded-graphics/' . self::GUEST . '.png' ),
-				array( 'Type', 'image/png' ),
-				array( 'Size in pixels', '2,700 by 9,900' ),
-				array( 'File size', '2 KB' ),
-			),
-			array_map( static fn( array $row ): array => array( $row['name'], $row['value'] ), array_slice( $item['data'], 0, 4 ) )
-		);
+		self::assertSame( KeptGraphics::pngFacts( self::GUEST . '.png' ), KeptGraphics::facts( $item ) );
 		self::assertSame(
 			array(
 				'name'  => 'Order',
