@@ -1760,6 +1760,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2865 · The landing's and the lanes' tools hold in their rare cases: the scope job in the handback's drift check, a shared subject, a pidless lock, the partner checkout, a setup that died, and a refusal in its own words · 2026-12-11](#d-2865--the-landings-and-the-lanes-tools-hold-in-their-rare-cases-the-scope-job-in-the-handbacks-drift-check-a-shared-subject-a-pidless-lock-the-partner-checkout-a-setup-that-died-and-a-refusal-in-its-own-words--2026-12-11)
 - [D-2866 · The site runs' tools: the zip lifecycle puts back what it took, the update draws the straddling page, one list of the published releases, and a zip of git's files alone · 2026-12-11](#d-2866--the-site-runs-tools-the-zip-lifecycle-puts-back-what-it-took-the-update-draws-the-straddling-page-one-list-of-the-published-releases-and-a-zip-of-gits-files-alone--2026-12-11)
 - [D-2867 · One home each: a newer builder spec runs whole, the domain's shard count, the integration site's lookup, the manifest's decision numbers, Lighthouse's gates and PHPStan's stand-in versions · 2026-12-11](#d-2867--one-home-each-a-newer-builder-spec-runs-whole-the-domains-shard-count-the-integration-sites-lookup-the-manifests-decision-numbers-lighthouses-gates-and-phpstans-stand-in-versions--2026-12-11)
+- [D-2900 · The switch list and the settings' choices have no enum, so a later release's value passes 1.10.0's schema after a rollback · 2026-12-12](#d-2900--the-switch-list-and-the-settings-choices-have-no-enum-so-a-later-releases-value-passes-1100s-schema-after-a-rollback--2026-12-12)
 
 ## The decisions
 
@@ -24593,5 +24594,23 @@ The login through PATH_INFO was not tried on a site. The refusal does not depend
 - `tools/focused-selftest.sh`: the case "edit assets/src/builder/three/stage.ts" under a map that counts no `cart.spec.ts` "did not print" the run with `cart.spec.ts` in it. Break: the test of the count turned round, 21 lines red. `tests/js/browser-map.test.ts` holds `uncounted()`.
 - `tools/site-tools-selftest.sh`: "FAILED: coverage.sh refuses a shard count that is no number, before it runs anything (ALL-J-2)"; "FAILED: and refuses one with a four-digit decision number (ALL-N-5)"; "FAILED: the Lighthouse summary marks a median against the config's own gate (ALL-N-12)" and "FAILED: and fails where the config names no gate for a metric (ALL-N-12)"; with `pcov.sh` as it was, "FAILED: the integration site is looked for in wp-env-site.sh alone (ALL-J-4)".
 - `tools/phpstan/analyse-selftest.sh`: "FAILED: tools/phpstan-bootstrap.php defines CBUILD_VERSION, and phpstan.neon's dynamicConstantNames lacks it (ALL-N-13)", and the same for `WC_VERSION`.
+
+**Status:** Accepted.
+
+### D-2900 · The switch list and the settings' choices have no enum, so a later release's value passes 1.10.0's schema after a rollback · 2026-12-12
+
+**Context.** The release audit's ALL-S-21, a should-fix that cannot wait for 1.10.1: a release's schemas are fixed at its tag. `schema/kit-settings.json` held `shop_switches` to `maxItems: 12` and an enum of this release's twelve switches, and a new kit lists every switch (`ShopSwitches::fresh()`). The first release with a thirteenth would write a list 1.10.0 refuses, and 1.10.0 reads a kit only when each document passes its schema, so a rollback would lose every kit made there: milestone 12's blocker again (D-354). `schema/settings.json` had the same trap three times, each new in 1.10.0: `switch_defaults.board_view`, `graphic_white` and `graphic_print_type` each had an enum, and `SettingsOption::write()` checks the whole option, so one value of a later release in the option refused every save of the settings page after a rollback. The audit named the first two; the two graphics choices are the same case and were found reading the file.
+
+**Decision.** The plugin's own rule, as `board_view` and `view_3d_opens` (D-660, D-690) and the Recommended order (D-661) already follow it: the schema says the kind, and the code decides what it knows.
+
+- `shop_switches`: each item a string of the settings' key pattern (`^[a-z][a-z0-9_]{0,31}$`), each once, up to 64. No enum. The cap stays, as every list in the kit's documents has one, with room for five times this release's twelve.
+- `switch_defaults.board_view`, `graphic_white` and `graphic_print_type`: strings, no enum.
+- The strictness is the code's, and was already there: `ShopSwitches::follows()` keeps only the names in `SWITCHES`, `SettingsDocument::from()` writes the list from `SWITCHES` alone, so a save drops a name it does not know, `ShopSwitches::read()` reads a board view it does not know as both, and `PrintSettings::read()` a choice it does not know as its default. `PrintSettings::sent()` and `ShopSwitches::with()` still refuse one from a form. No code changed.
+- A value of a later release is kept in the option until its own card is saved, which writes this release's value over it, as 1.4.0's save dropped `board_view` (D-690).
+- The ranges of the whole numbers stay: a later release that widens one is stopped by its own RollbackTest, which sends each at its most through this release's schema (D-2901).
+
+**Flagged for Zach:** this is an owner's kind of call, taken because the tag closes it. It changes two public schemas' digests, and it widens what the settings schema accepts for the two graphics choices beyond what the audit asked.
+
+**Tests.** `ShopSwitchesTest::test_a_kit_whose_list_names_a_later_releases_switch_is_read_and_the_name_passed_over` and `::test_the_shops_settings_save_with_a_later_releases_choices_in_the_option`, in the integration suite. The names passed over and dropped are held in the unit suite by `ShopSwitchesTest::test_only_the_switches_a_kit_names_follow_the_shop` and `SettingsDocumentTest::test_a_form_that_sends_no_shop_default_adds_no_list`.
 
 **Status:** Accepted.
