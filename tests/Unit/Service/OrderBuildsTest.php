@@ -129,6 +129,22 @@ final class OrderBuildsTest extends TestCase {
 		self::assertSame( 'shopper', $this->orders->snapshot( $loose, array(), array(), array(), '', '' )['assembly_choice'], 'a kit that no longer reads' );
 	}
 
+	// Walkthrough D-4 (D-2825): a deck sold alone, from a kit with the deck required and the rest optional, is kept as
+	// never assembled, so the order's lines name no assembly; with a part besides the deck, as the kit decides.
+	public function test_a_deck_sold_alone_is_kept_as_never_assembled(): void {
+		$slots = KitDocuments::slots();
+		foreach ( $slots['slots'] as $at => $slot ) {
+			$slots['slots'][ $at ]['required'] = 'deck' === $slot['key'];
+		}
+		$this->kits->add( self::KIT, Kit::fromDocuments( $slots, KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly() ), Shop::parts() );
+		$deck = new Build( 'a', self::KIT, array( 'deck' => 103 ), array( 'deck' => 1 ), false );
+		self::assertSame( 'never', $this->orders->snapshot( $deck, array(), array(), array(), '', '' )['assembly_choice'] );
+		$asked = new Build( 'a', self::KIT, array( 'deck' => 103, 'trucks' => 0 ), array( 'deck' => 1, 'trucks' => 0 ), false );
+		self::assertSame( 'never', $this->orders->snapshot( $asked, array(), array(), array(), '', '' )['assembly_choice'], 'a slot asked with no part' );
+		$more = new Build( 'a', self::KIT, array( 'deck' => 103, 'trucks' => 201 ), array( 'deck' => 1, 'trucks' => 2 ), true );
+		self::assertSame( 'shopper', $this->orders->snapshot( $more, array(), array(), array(), '', '' )['assembly_choice'] );
+	}
+
 	public function test_a_part_or_a_kit_the_shop_no_longer_reads_is_kept_with_no_specs(): void {
 		$build                = new Build( 'a', self::KIT, array( 'deck' => 103, 'trucks' => 149 ), array( 'deck' => 1, 'trucks' => 2 ), true );
 		$this->kits->now[149] = false;

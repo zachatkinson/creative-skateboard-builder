@@ -112,6 +112,60 @@ final class CartAddTest extends CartTestCase {
 		}
 	}
 
+	// Walkthrough D-4 (D-2771, D-2825): a deck sold alone, from a kit with the deck required and the rest optional, has
+	// nothing to assemble. Asked for, assembly is neither charged nor named on its line, even where the kit says always;
+	// a build with a part besides the deck is assembled as the kit decides.
+	public function test_a_deck_alone_is_not_assembled_or_charged_and_its_line_names_no_assembly(): void {
+		$product = wc_get_product( $this->kit );
+		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Adapter\KitProduct::class, $product );
+		$slots = KitDocuments::read( $product, \CreativeBranding\SkateboardBuilder\Support\Options::META_KIT_SLOTS );
+		self::assertIsArray( $slots );
+		self::assertIsArray( $slots['slots'] );
+		foreach ( $slots['slots'] as $at => $slot ) {
+			$slots['slots'][ $at ]['required'] = 'deck' === $slot['key'];
+		}
+		KitDocuments::write( $product, \CreativeBranding\SkateboardBuilder\Support\Options::META_KIT_SLOTS, $slots );
+		$product->save();
+		$deck = array( 'deck' => $this->picks()['deck'] );
+		foreach ( array( 'shopper', 'always' ) as $choice ) {
+			KitDocuments::write( $product, \CreativeBranding\SkateboardBuilder\Support\Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'assembly' => $choice ) );
+			$product->save();
+			WC()->cart->empty_cart();
+			$response = $this->store(
+				array(
+					'id'     => $this->kit,
+					'cbuild' => array(
+						'picks'    => $deck,
+						'assembly' => true,
+					),
+				)
+			);
+			self::assertSame( 201, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
+			self::assertSame( array( false, '0.00' ), array( self::builds()[0]['build']->assembly, self::builds()[0]['price'] ), $choice . ': the deck alone' );
+			$line = null;
+			foreach ( WC()->cart->get_cart() as $item ) {
+				if ( \CreativeBranding\SkateboardBuilder\Support\Options::PRODUCT_TYPE_KIT === $item['data']->get_type() ) {
+					$line = $item;
+				}
+			}
+			self::assertNotNull( $line );
+			$data = apply_filters( 'woocommerce_get_item_data', array(), $line ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
+			self::assertStringNotContainsString( 'Assembly', (string) wp_json_encode( $data ), $choice . ': its line names no assembly' );
+		}
+		WC()->cart->empty_cart();
+		$response = $this->store(
+			array(
+				'id'     => $this->kit,
+				'cbuild' => array(
+					'picks'    => $this->picks(),
+					'assembly' => true,
+				),
+			)
+		);
+		self::assertSame( 201, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
+		self::assertSame( array( true, '15.00' ), array( self::builds()[0]['build']->assembly, self::builds()[0]['price'] ), 'with its parts, it is assembled' );
+	}
+
 	public function test_two_builds_alike_are_two_lines_each_with_parts_of_its_own(): void {
 		$body = array(
 			'id'     => $this->kit,

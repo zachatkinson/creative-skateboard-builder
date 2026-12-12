@@ -1732,6 +1732,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2796 · The ray test of a mesh's faces walks a tree of boxes round its triangles · 2026-12-09](#d-2796--the-ray-test-of-a-meshs-faces-walks-a-tree-of-boxes-round-its-triangles--2026-12-09)
 - [D-2805 · The graphics' name key's Site Health test is added through DirectTests, and only while the shop offers or keeps a graphic · 2026-12-09](#d-2805--the-graphics-name-keys-site-health-test-is-added-through-directtests-and-only-while-the-shop-offers-or-keeps-a-graphic--2026-12-09)
 - [D-2806 · The purge reads a graphic's orders through HoldingOrders, and its own copy goes · 2026-12-09](#d-2806--the-purge-reads-a-graphics-orders-through-holdingorders-and-its-own-copy-goes--2026-12-09)
+- [D-2825 · A build with nothing to put on the deck is not assembled, and is a deck in its words · 2026-12-11](#d-2825--a-build-with-nothing-to-put-on-the-deck-is-not-assembled-and-is-a-deck-in-its-words--2026-12-11)
 
 ## The decisions
 
@@ -24095,5 +24096,21 @@ On origin/m20-graphic-orders at 1e1eaccf the gate finds 194 faults, all from bef
 **Decision.** `GraphicPurge` calls `HoldingOrders::of()` in `kept()` and `held()`, and its private `orders()` is deleted, so there is one home (the landing's note 2). Nothing a purge keeps or deletes changes, and no order 0 is asked for, as before.
 
 **Tests.** `GraphicPurgeTest::test_a_graphic_of_1_9_0_is_held_by_its_one_order_and_one_with_none_asks_for_none`: a 1.9.0 graphic held by its one order, not completed, is kept; one with none goes on the unordered clock; only order 9 is asked for. It passes before and after the switch, as a refactor's test does. Break: HoldingOrders without 1.9.0's one order, red at :80, "Failed asserting that 2 is identical to 1." The rest of `GraphicPurgeTest` and `HoldingOrdersTest` stay green.
+
+**Status:** Accepted.
+
+### D-2825 · A build with nothing to put on the deck is not assembled, and is a deck in its words · 2026-12-11
+
+**Context.** Walkthrough D-4, under D-2771. A kit of the deck slot alone, or with the deck required and the rest optional, sold a bare deck with "Assembly: $15.00", "Assembly time: Two business days", "An assembled board comes back as parts.", the heading "Your board" and trick buttons on a bare deck in 3D, and the order charged the fee (orders 200 and 202). Who chooses assembly is the kit's setting (B6, D-651), and nothing asked whether the build had anything to assemble.
+
+**Decision.**
+
+- `Domain\Kit\BuildAssembly` is the one home. `needed()` is true where the kit requires a part besides the deck, a complete board, assembled as before whatever is picked; otherwise only once the build fills a slot besides the deck. `of()` is whether the build is assembled: the kit's `assembled()` where needed, never where not, whatever a link or a request asks and even where the kit says always. `rule()` is who decides as the lines say it: the kit's choice, or `never` where there is nothing to assemble. `filled()` leaves out a slot asked with no part.
+- Every place that priced or said assembly asks it: the state's quote, estimate and preset tiles (`BuildState`), the cart's check (`BuildCheck`), the guided builds' totals, a saved build, the cart line's words (`KitLineEntries`), the summary's line and its Add assembly button (`SummaryView`), and the order's snapshot, whose `assembly_choice` is kept as `never`, so the order's lines, the emails and the workshop's notes name no assembly, by 1.6.0's rule (#204). The review's assembly time and returns notice follow the quote, as before (D-1288).
+- The picture is headed "Your deck" while the build is a deck, and the 3D view offers no trick buttons and sends the script no tricks (`PictureView`, `ThreeSwitches`).
+- A kit that requires more than the deck is unchanged. The spec leaves a deck-led kit's assembly open; this follows D-2771's finding list and Zach's approval of it, so it is an engineering call, not a new owner's one.
+- The readme's FAQ and `docs/SETTINGS.md` have the recipe for selling a custom deck alone.
+
+**Tests.** `BuildAssemblyTest` (three cases, the domain's lines, branches and mutants). `BuilderViewTest::test_a_deck_alone_is_a_deck_with_no_tricks_and_no_assembly`: red at :1396 with "Your board", the five tricks, the toggle shown and the assembly said. `OrderBuildsTest::test_a_deck_sold_alone_is_kept_as_never_assembled`: red at :141, `shopper` for `never`. `CartAddTest::test_a_deck_alone_is_not_assembled_or_charged_and_its_line_names_no_assembly`: red at :144, `true` and `15.00` for `false` and `0.00`. `BuildStateTest::test_a_deck_alone_is_priced_with_no_assembly_and_so_is_a_preset_of_one` holds the state's quote and its preset tiles. Break, `needed()` true for any build: `BuildAssemblyTest` red at :62 and :77, "Failed asserting that true is false.", with the view's and the snapshot's tests.
 
 **Status:** Accepted.
