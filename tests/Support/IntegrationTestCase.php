@@ -186,6 +186,11 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 		// The test's server goes with it, and its routes with the server (#274, D-2603).
 		$GLOBALS['wp_rest_server'] = null;
 		$this->leftoversRemoved();
+		// WooCommerce's mark that a product's boxes were saved is a static, kept for the process: a save by a later test
+		// would do nothing and say nothing (ALL-T-9, D-2968).
+		if ( class_exists( \WC_Admin_Meta_Boxes::class, false ) ) {
+			( new \ReflectionProperty( \WC_Admin_Meta_Boxes::class, 'saved_meta_boxes' ) )->setValue( null, false );
+		}
 		// Logs hold no names, emails or addresses (docs/AUDIT.md; the 1.6.0 audit's S9-3 and S13-2).
 		self::assertSame( array(), LogCollector::personal(), 'A log line of the plugin\'s names a person.' );
 	}

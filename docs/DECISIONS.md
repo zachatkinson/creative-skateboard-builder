@@ -1799,6 +1799,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2964 · The property tests reach the edges they name, and hold what must be accepted · 2026-12-12](#d-2964--the-property-tests-reach-the-edges-they-name-and-hold-what-must-be-accepted--2026-12-12)
 - [D-2965 · The settings tests read every card with terms, and all six printing settings a form without them keeps · 2026-12-12](#d-2965--the-settings-tests-read-every-card-with-terms-and-all-six-printing-settings-a-form-without-them-keeps--2026-12-12)
 - [D-2966 · The integration suite's default run has HPOS on, as its name says, and the activation test holds it · 2026-12-12](#d-2966--the-integration-suites-default-run-has-hpos-on-as-its-name-says-and-the-activation-test-holds-it--2026-12-12)
+- [D-2968 · WooCommerce's mark that a product's boxes were saved goes after each test, and four docblocks sit on their tests · 2026-12-12](#d-2968--woocommerces-mark-that-a-products-boxes-were-saved-goes-after-each-test-and-four-docblocks-sit-on-their-tests--2026-12-12)
 - [D-2969 · The lock's race says whether both processes were waiting, and is made again where one was late · 2026-12-12](#d-2969--the-locks-race-says-whether-both-processes-were-waiting-and-is-made-again-where-one-was-late--2026-12-12)
 
 ## The decisions
@@ -25119,6 +25120,16 @@ ALL-Q-4, with them: `StateRouteTest::test_a_failure_before_the_kit_is_read_write
 **Consequences.** The benchmarks stay on orders as posts, set by name in `tools/benchmark-integration.sh` (`CBUILD_HPOS=off`), where they ran until now without saying so. With HPOS on, WooCommerce asks its orders' table four times for every post deleted, of any type (`SELECT id, type FROM wc_orders WHERE id IN (…)` three times and an `EXISTS` once, counted with a `query` filter on lane 1), so the purge of 2,000 graphics takes 34,016 queries against a budget of 26,030 (13 a graphic) measured without them. The queries are WooCommerce's and the plugin deletes through WordPress as the rules ask. Holding the benchmarks to HPOS on means a budget of 17 a graphic, a floor moved: the owner's call, asked in the handback and not made here.
 
 **Tests.** Red before the bootstrap changed: `ActivationTest`'s compatibility case, "Failed asserting that false is true." The whole suite with HPOS on: 1,417 tests, and the only two failures were ALL-T-1's (D-2955), nothing of orders: the plugin's order code reads through WooCommerce's CRUD and holds under HPOS as built.
+
+**Status:** Accepted.
+
+### D-2968 · WooCommerce's mark that a product's boxes were saved goes after each test, and four docblocks sit on their tests · 2026-12-12
+
+**Context.** ALL-T-9: `WC_Admin_Meta_Boxes::$saved_meta_boxes` is a static; `BuildTabTest`'s last save left it true, and a later test that saves without resetting it saves nothing and says nothing. ALL-T-10: issue #62's docblock sat on the preset photo's test, COH-B2-12's on #297's, a CI run's note on `builder()`, Undo's on a helper, and `DeprecatedCopiesTest` said the copies go in 1.8.0.
+
+**Decision.** `IntegrationTestCase::tear_down()` sets the static false, and `LeftoversTest` holds it: a test that saves a product's boxes, and the next finds the mark gone. Each docblock is moved to its test, and the deprecated copies' says 1.11.0 (D-2584).
+
+**Tests.** `LeftoversTest::test_the_next_test_finds_neither`, red without the reset: "WooCommerce's mark that the boxes were saved goes with it (ALL-T-9)".
 
 **Status:** Accepted.
 
