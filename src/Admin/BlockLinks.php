@@ -46,17 +46,15 @@ final class BlockLinks {
 		if ( ! wp_script_is( $handle, 'registered' ) ) {
 			return;
 		}
-		wp_add_inline_script( $handle, 'var ' . self::GLOBAL . ' = ' . (string) wp_json_encode( self::ids() ) . ';', 'before' );
+		wp_add_inline_script( $handle, sprintf( 'var %s = %s;', self::GLOBAL, wp_json_encode( self::ids() ) ), 'before' );
 	}
 
 	/**
 	 * The two controls' IDs: the kit's first feature on its Build tab, and the shop's default for it.
 	 *
-	 * @since 1.10.0
-	 *
 	 * @return array{kit: string, shop: string}
 	 */
-	public static function ids(): array {
+	private static function ids(): array {
 		return array(
 			'kit'  => Cards::at( 'settings.' . SettingsKeys::START_BUTTON ),
 			'shop' => Controls::term( ShopSwitches::FIELD . SettingsKeys::START_BUTTON ),
