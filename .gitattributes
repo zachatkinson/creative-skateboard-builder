@@ -36,6 +36,7 @@ docs/** linguist-documentation
 .editorconfig export-ignore
 .gitattributes export-ignore
 .gitignore export-ignore
+.gitleaks.toml export-ignore
 .markdownlint-cli2.jsonc export-ignore
 .nvmrc export-ignore
 .prettierrc.js export-ignore

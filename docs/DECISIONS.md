@@ -1891,6 +1891,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3107 · No risers' press reads the stage before it writes the room it keeps · 2026-12-13](#d-3107--no-risers-press-reads-the-stage-before-it-writes-the-room-it-keeps--2026-12-13)
 - [D-3120 · The update run's browser logs in only once the login page's own focus has landed · 2026-12-13](#d-3120--the-update-runs-browser-logs-in-only-once-the-login-pages-own-focus-has-landed--2026-12-13)
 - [D-3121 · The tests' wait for an answer's pictures leaves out a picture the browser is not rendering · 2026-12-13](#d-3121--the-tests-wait-for-an-answers-pictures-leaves-out-a-picture-the-browser-is-not-rendering--2026-12-13)
+- [D-3122 · gitleaks allows the tests' made-up hex tokens · 2026-12-13](#d-3122--gitleaks-allows-the-tests-made-up-hex-tokens--2026-12-13)
 
 ## The decisions
 
@@ -26535,5 +26536,15 @@ Each module's state stays in the module that changes it, so nothing is shared by
 **Context.** CI's chromium-tablet project timed out twice, and here 3 of 3, in "a pick's answer a second late moves nothing on the page" (builder.spec.ts:6833), inside `painted()` (tests/e2e/support/held.ts). A probe wrote down the one picture it waited for: the sold-out wheels card's photo, lazy and never loaded, its box at 52, 1079 on an 820 by 1180 screen, inside the closed "Show 1 sold out" `<details>`. Chrome does not render a closed `<details>`'s content and so never asks for a lazy picture in it, though `getBoundingClientRect()` places it on the screen. `painted()`'s picture wait (D-3007) and the held editor room (#320, D-3100) landed together in 1.10.0's last two lanes, each green alone; with both, the wheels answer's list sits where the closed list's box reads as on the screen.
 
 **Decision.** `painted()` leaves out a lazy picture that `checkVisibility()` says is not rendered, as it leaves out one off the screen. The shopper's page is right as it is: the sold-out photo loads when the list is opened.
+
+**Status:** Accepted.
+
+### D-3122 · gitleaks allows the tests' made-up hex tokens · 2026-12-13
+
+**Context.** The pull request's gitleaks scan on 93f10e96 failed on `generic-api-key` at tests/Unit/Service/Graphic/OrderGraphicsTest.php:35 (commit 1ab5988f), and a local scan since that commit found the same in tests/Integration/GraphicFolderPinnedNamesTest.php:27 (23c950c0). Both are `'0123456789abcdef0123456789abcdef'`, the made-up session token a dozen graphic tests use, and a scan of the whole branch found a third, `fedcba9876543210` four times in tests/Unit/Domain/Graphic/GraphicStemTest.php:23 (79d36bb5). None opens anything. The commits stay in the branch's history, so changing the lines would not clear the scan.
+
+**Decision.** `.gitleaks.toml` extends gitleaks' default rules and allows a secret made only of the counting digits, forwards or backwards, repeated whole, and nothing else; gitleaks reads it from the repository's root. It is on `.distignore` and export-ignored, as every tracked dotfile is (D-346). A list of fingerprints was tried first and dropped: each new test using the value would have needed one.
+
+**Evidence.** gitleaks 8.24.3 over origin/main..HEAD: 3 findings without the file, none with it; a made-up `ghp_` token in a scratch folder is still found with it.
 
 **Status:** Accepted.
