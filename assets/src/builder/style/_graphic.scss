@@ -36,7 +36,6 @@
 	.cbuild-graphic__resolution,
 	.cbuild-graphic__safe,
 	.cbuild-graphic__refused,
-	.cbuild-graphic__rights,
 	.cbuild-graphic__next
 ) {
 	margin: 0;
@@ -48,12 +47,15 @@
 	gap: var(--cbuild-gap-small);
 }
 
-/* Its words are the builder's, not a theme's field colour on a dark page, and it takes its row's width, as the rights
-   line does: a file field is as wide as its words, which on Kadence at 360 px was wider than the screen's column and
-   pushed the editor past the sticky stage's edge (the 1.9.0 walkthrough's D-13 and D-15, D-2266). */
+/* It takes its row's width, as the rights line does: a file field is as wide as its words, which on Kadence at 360 px
+   was wider than the screen's column and pushed the editor past the sticky stage's edge (the 1.9.0 walkthrough's D-13
+   and D-15, D-2266). Its words ("No file chosen") are the builder's text, not a theme's field colour on a dark page: a
+   classic theme colours inputs for its light fields, as Storefront's #43454b, which read at 1.8:1 on its dark scheme's
+   ground (WCAG 1.4.3; ALL-G-3, D-2428). Two classes, over a theme's rule for an input by its type. One rule, where two
+   had given the colour twice (COH-T-6, D-3101). */
 .cbuild .cbuild-graphic__file {
 	inline-size: 100%;
-	color: var(--cbuild-text);
+	color: inherit;
 }
 
 /* The rights line has a row of its own in the upload's form, above the field and the button (D-2227). */
@@ -72,13 +74,6 @@
  * the 1.9.0 audit's ALL-H5-3). Chromium drew it 21 px tall. */
 :where(.cbuild-graphic__file) {
 	min-block-size: var(--cbuild-target);
-}
-
-/* Its words ("No file chosen") in the builder's text: a classic theme colours inputs for its light fields, as
-   Storefront's #43454b, which read at 1.8:1 on its dark scheme's ground (WCAG 1.4.3; ALL-G-3, D-2428). Two classes,
-   over a theme's rule for an input by its type. */
-.cbuild .cbuild-graphic__file {
-	color: inherit;
 }
 
 /*

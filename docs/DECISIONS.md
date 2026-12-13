@@ -1865,6 +1865,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3059 · The cart benchmark holds an add with a graphic after the process's first, at 42 queries · 2026-12-12](#d-3059--the-cart-benchmark-holds-an-add-with-a-graphic-after-the-processs-first-at-42-queries--2026-12-12)
 - [D-3060 · GD writes the print file to the disk, at the fastest deflate level · 2026-12-12](#d-3060--gd-writes-the-print-file-to-the-disk-at-the-fastest-deflate-level--2026-12-12)
 - [D-3061 · GD draws a print file with no flood fill, and a graphic that is not turned straight onto the sheet · 2026-12-12](#d-3061--gd-draws-a-print-file-with-no-flood-fill-and-a-graphic-that-is-not-turned-straight-onto-the-sheet--2026-12-12)
+- [D-3101 · Stylelint refuses a selector written twice in one file · 2026-12-13](#d-3101--stylelint-refuses-a-selector-written-twice-in-one-file--2026-12-13)
 
 ## The decisions
 
@@ -26179,5 +26180,15 @@ They do not cover the tickets' sentence drawn on the page in a browser, nor a ph
 **Consequences.** On lane 2 on 12 December, beside other lanes' suites, the benchmark's 300 DPI file rises 241 MB where it rose 454 MB, and the 600 DPI file 768 MB where it rose 1,361 MB. The times are in docs/BENCHMARK.md with the load they were taken under.
 
 **Tests.** `GraphicPrintBenchmarkTest`, GD at 300 DPI, on D-3060's code: "PHP's memory rose 453.9 MB making the file. Failed asserting that 453.882080078125 is equal to 266.0266160964966 or is less than 266.0266160964966." With the scaled copy back: 355.5 MB. With the flood fill back: 339.5 MB. `PrintFileTest::test_gd_draws_a_turned_graphic_and_the_bleed_on_every_side`, new, holds the turned path, which no test drew under GD.
+
+**Status:** Accepted.
+
+### D-3101 · Stylelint refuses a selector written twice in one file · 2026-12-13
+
+**Context.** The 1.10.0 cohesion review's COH-T-6: a rule's selector written twice, its declarations apart, so a reader of one misses the other. `_graphic.scss` gave the file field its colour twice, `var(--cbuild-text)` then `inherit`, the second winning; `_frame.scss` set the stage's `order` in a rule of its own beside the stage's rule; `_bar.scss` made the bar a container in a second rule. `_graphic.scss`'s list of pieces with no margin named the rights line twice inside one `:where()`. The finding named `admin/form/style.css:28/32` too, which the review's verifier found to be no duplicate: a selector and the same selector with a state, which the rule does not count.
+
+**Decision.** `no-duplicate-selectors` is on in `.stylelintrc.json`, a rule of the Stylelint the docs already name, at its defaults: a selector list counted as one, as `disallowInList` would refuse a rule that names one selector alone and in a list beside others, a pattern the stylesheets use on purpose (16 hits, each a hover or a pseudo-element shared on purpose). Each duplicate is joined into its first rule with both reasons, and the file field keeps `inherit`, the colour it had. The name repeated inside one `:where()` is taken out; the rule does not read inside a pseudo-class's list.
+
+**Tests.** Red: `npm run lint:css` with the rule on and the stylesheets as they were: "_bar.scss 73:1 Duplicate selector ":where(.cbuild-bar)", first used at line 30", "_frame.scss 42:1 Duplicate selector ":where(.cbuild__stage)"", "_graphic.scss 80:1 Duplicate selector ".cbuild .cbuild-graphic__file"". Break: the stage's `order` written apart again, "181:1 Duplicate selector ":where(.cbuild__stage)", first used at line 38".
 
 **Status:** Accepted.

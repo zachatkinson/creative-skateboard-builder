@@ -39,6 +39,8 @@
 	min-block-size: var(--cbuild-bar-height);
 	margin-block-start: var(--cbuild-gap);
 	padding: var(--cbuild-gap-small);
+	// The bar is the container its narrow rule below asks of (D-2811).
+	container: cbuild-bar / inline-size;
 	@include -ground;
 }
 
@@ -68,12 +70,9 @@
  * paint, by the bar's own width and not by their words (D-2811): at 320 px in French on CI, the first frame came
  * before the theme's font had painted any text, Next measured 46 px and shrank beside the total, and as the words
  * came it grew to its 170 px and the row broke, a layout shift of 0.0157 (runs 48468877396, 48477092194). At this
- * width the end state was the row of its own already (D-510), so only the first frame changes.
+ * width the end state was the row of its own already (D-510), so only the first frame changes. The bar is the
+ * container (above).
  */
-:where(.cbuild-bar) {
-	container: cbuild-bar / inline-size;
-}
-
 @include cbuild-at(bar-narrow) {
 	:where(.cbuild-bar__actions) {
 		flex-basis: 100%;

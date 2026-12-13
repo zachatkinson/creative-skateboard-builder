@@ -27,10 +27,6 @@ $-panel-min: 23.75rem;
 	display: contents;
 }
 
-:where(.cbuild__stage) {
-	order: -1;
-}
-
 /* The step form's default button, pressed by Enter alone: kept out of sight, as a screen reader's text is. */
 .cbuild .cbuild-step__default {
 	@extend %cbuild-hidden;
@@ -40,6 +36,8 @@ $-panel-min: 23.75rem;
 }
 
 :where(.cbuild__stage) {
+	// First in the builder's grid, as the layout's comment above has it.
+	order: -1;
 	position: sticky;
 	inset-block-start: var(--cbuild-top, 0px);
 	z-index: 2;
