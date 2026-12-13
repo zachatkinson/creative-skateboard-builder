@@ -1807,6 +1807,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2941 · colinodell/json5 goes to 3.1.1 for the advisory published on 12 Dec · 2026-12-12](#d-2941--colinodelljson5-goes-to-311-for-the-advisory-published-on-12-dec--2026-12-12)
 - [D-2942 · Gate 17 holds the direct-access guard to a file's first 50 lines, and gate 39 refuses a catch with no variable below the floor · 2026-12-12](#d-2942--gate-17-holds-the-direct-access-guard-to-a-files-first-50-lines-and-gate-39-refuses-a-catch-with-no-variable-below-the-floor--2026-12-12)
 - [D-2943 · CI's static job has 25 minutes, since its coverage step alone takes 9 to 11 · 2026-12-12](#d-2943--cis-static-job-has-25-minutes-since-its-coverage-step-alone-takes-9-to-11--2026-12-12)
+- [D-2944 · Two visual baselines are remade for the smaller board rendition a phone now fetches · 2026-12-12](#d-2944--two-visual-baselines-are-remade-for-the-smaller-board-rendition-a-phone-now-fetches--2026-12-12)
 - [D-2950 · A line deleted between a refusal's two reads has a test · 2026-12-12](#d-2950--a-line-deleted-between-a-refusals-two-reads-has-a-test--2026-12-12)
 - [D-2951 · The editor list's two array_values() mutants: one killed, one removed with its call · 2026-12-12](#d-2951--the-editor-lists-two-array_values-mutants-one-killed-one-removed-with-its-call--2026-12-12)
 - [D-2952 · The profile's four timed-out mutants: three killed by assertion, the loop's step explained · 2026-12-12](#d-2952--the-profiles-four-timed-out-mutants-three-killed-by-assertion-the-loops-step-explained--2026-12-12)
@@ -25382,6 +25383,16 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 **Decision.** The static job's limit is 25 minutes. The limit is there to stop a hung job, not to hold a speed: no budget or floor is moved, and the step's own tests and floors are unchanged. Splitting the coverage run from the job, or running it on pcov with Xdebug for the branches alone, would bring the time down and is a pipeline item for the next milestone.
 
 **Tests.** Red: run 49036589407, the static job "cancelled" at 15 minutes 17 seconds, every step before it passed. Green is CI's own run on this commit. `composer gates` (actionlint and zizmor among them) is clean.
+
+**Status:** Accepted.
+
+### D-2944 · Two visual baselines are remade for the smaller board rendition a phone now fetches · 2026-12-12
+
+**Context.** CI's full browser set on 2a2a53ac failed two of the visual run's 38 pictures: the review step at phone width on Twenty Twenty-Five, light and dark, 34 pixels each, all on the front truck in the board's picture. The cause is D-2977 (ALL-D-2): a board layer's `sizes` now says the stacked board's length, so a 390 pixel phone fetches a smaller rendition of each layer than it did, and the browser scales the truck's layer from a different file. With `BoardPicture::sizes()` put back as it was, both pictures pass against the old baselines; with D-2977's, both differ by the same 34 pixels, in CI and in the container on a Mac alike. The start step's pictures, which draw no truck, and every other theme's and width's are unchanged.
+
+**Decision.** The two baselines are remade (`bash tools/visual.sh -g 'twentytwentyfive.*phone' --update-snapshots`), and no other. The change is D-2977's purpose showing in the picture, not a fault: the same layer, the same place, drawn from the rendition that fits.
+
+**Tests.** Red: "34 pixels (ratio 0.01 of all image pixels) are different. Snapshot: twentytwentyfive-light-phone-review.png" and the same for `-dark-`, run 49051846520. Proof of the cause: the old `sizes` in the tree, "2 passed". Green after: "2 passed" against the new baselines.
 
 **Status:** Accepted.
 
