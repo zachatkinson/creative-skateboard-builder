@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Benchmark;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Frame;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
+use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
@@ -56,7 +57,9 @@ final class CartBenchmarkTest extends CartTestCase {
 
 	/**
 	 * The queries a request may ask. These do not move with the machine. An add with the shopper's own graphic asked 71
-	 * while it worked the build out three more times; worked out once it asks 57, as an add with none (PERF-5, D-3054).
+	 * while it worked the build out three more times; worked out once it asks 57, as an add with none (PERF-5, D-3054):
+	 * the first of the run, and 42 each after it. The parts' rows are kept before it, as the builder's page keeps them;
+	 * with none kept the first asks 104, the state's read of every slot, as the state route's first does.
 	 */
 	private const QUERIES = array(
 		'add'     => 58,
@@ -146,6 +149,9 @@ final class CartBenchmarkTest extends CartTestCase {
 		$this->graphic( self::TOKEN, GraphicOwner::session( self::VISITOR )->key, 2550, 9600 );
 		try {
 			self::assertNotNull( $this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit ) );
+			// The parts' rows as the builder's page kept them, where the shopper picked these parts and placed the graphic:
+			// a placement itself reads the one deck (D-3055), so the page's own answer is asked for here.
+			self::assertNotNull( $this->service( BuildState::class )->of( $this->kit, $this->parts ) );
 			$request = $this->adding( array( GraphicLineKeys::PROOF => true, GraphicLineKeys::RIGHTS => true ) );
 			$times   = array();
 			$queries = array();
@@ -160,7 +166,7 @@ final class CartBenchmarkTest extends CartTestCase {
 			self::assertCount( 1, $carried, 'the deck\'s line carries the graphic' );
 			$p95 = self::p95( $times );
 			sort( $times );
-			self::say( sprintf( 'cart, adding a 7-part build with the shopper\'s own graphic by the Store API: p95 %.1f ms, median %.1f ms, slowest %.1f ms, %d queries at most', $p95, $times[ (int) ( count( $times ) / 2 ) ], max( $times ), max( $queries ) ) );
+			self::say( sprintf( 'cart, adding a 7-part build with the shopper\'s own graphic by the Store API: p95 %.1f ms, median %.1f ms, slowest %.1f ms, %d queries at most, %d in the last', $p95, $times[ (int) ( count( $times ) / 2 ) ], max( $times ), max( $queries ), end( $queries ) ) );
 			self::assertLessThanOrEqual( self::QUERIES['graphic'], max( $queries ), 'The queries of an add with a graphic.' );
 			self::assertLessThan( self::limit(), $p95, 'Adding a 7-part build with a graphic.' );
 		} finally {
