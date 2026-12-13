@@ -25,7 +25,7 @@ down() {
 case "${1:-}" in
 	up)
 		if ! site "set -e
-			curl -sSfL -o /tmp/wordpress-seo.zip https://downloads.wordpress.org/plugin/wordpress-seo.${plugin_version}.zip
+			curl -sSfL --retry 4 --retry-all-errors --retry-delay 5 -o /tmp/wordpress-seo.zip https://downloads.wordpress.org/plugin/wordpress-seo.${plugin_version}.zip
 			echo '${plugin_sha256}  /tmp/wordpress-seo.zip' | sha256sum -c - >/dev/null
 			rm -rf wp-content/plugins/wordpress-seo
 			unzip -q /tmp/wordpress-seo.zip -d wp-content/plugins

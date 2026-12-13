@@ -50,7 +50,7 @@ case "${1:-}" in
 			exit 1
 		fi
 		if ! site "set -e
-			curl -sSfL -o /tmp/redis-cache.zip https://downloads.wordpress.org/plugin/redis-cache.${plugin_version}.zip
+			curl -sSfL --retry 4 --retry-all-errors --retry-delay 5 -o /tmp/redis-cache.zip https://downloads.wordpress.org/plugin/redis-cache.${plugin_version}.zip
 			echo '${plugin_sha256}  /tmp/redis-cache.zip' | sha256sum -c - >/dev/null
 			rm -rf wp-content/plugins/redis-cache
 			unzip -q /tmp/redis-cache.zip -d wp-content/plugins

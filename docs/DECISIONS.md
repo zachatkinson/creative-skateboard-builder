@@ -1808,6 +1808,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2942 · Gate 17 holds the direct-access guard to a file's first 50 lines, and gate 39 refuses a catch with no variable below the floor · 2026-12-12](#d-2942--gate-17-holds-the-direct-access-guard-to-a-files-first-50-lines-and-gate-39-refuses-a-catch-with-no-variable-below-the-floor--2026-12-12)
 - [D-2943 · CI's static job has 25 minutes, since its coverage step alone takes 9 to 11 · 2026-12-12](#d-2943--cis-static-job-has-25-minutes-since-its-coverage-step-alone-takes-9-to-11--2026-12-12)
 - [D-2944 · Two visual baselines are remade for the smaller board rendition a phone now fetches · 2026-12-12](#d-2944--two-visual-baselines-are-remade-for-the-smaller-board-rendition-a-phone-now-fetches--2026-12-12)
+- [D-2945 · The object cache's and Yoast's downloads are tried again on an error · 2026-12-12](#d-2945--the-object-caches-and-yoasts-downloads-are-tried-again-on-an-error--2026-12-12)
+- [D-2946 · The graphic's two images keep their given size on a theme that sizes every image · 2026-12-13](#d-2946--the-graphics-two-images-keep-their-given-size-on-a-theme-that-sizes-every-image--2026-12-13)
 - [D-2950 · A line deleted between a refusal's two reads has a test · 2026-12-12](#d-2950--a-line-deleted-between-a-refusals-two-reads-has-a-test--2026-12-12)
 - [D-2951 · The editor list's two array_values() mutants: one killed, one removed with its call · 2026-12-12](#d-2951--the-editor-lists-two-array_values-mutants-one-killed-one-removed-with-its-call--2026-12-12)
 - [D-2952 · The profile's four timed-out mutants: three killed by assertion, the loop's step explained · 2026-12-12](#d-2952--the-profiles-four-timed-out-mutants-three-killed-by-assertion-the-loops-step-explained--2026-12-12)
@@ -25405,6 +25407,26 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 **Decision.** The two baselines are remade (`bash tools/visual.sh -g 'twentytwentyfive.*phone' --update-snapshots`), and no other. The change is D-2977's purpose showing in the picture, not a fault: the same layer, the same place, drawn from the rendition that fits.
 
 **Tests.** Red: "34 pixels (ratio 0.01 of all image pixels) are different. Snapshot: twentytwentyfive-light-phone-review.png" and the same for `-dark-`, run 49051846520. Proof of the cause: the old `sizes` in the tree, "2 passed". Green after: "2 passed" against the new baselines.
+
+**Status:** Accepted.
+
+### D-2945 · The object cache's and Yoast's downloads are tried again on an error · 2026-12-12
+
+**Context.** On 12 Dec 2026 WordPress.org answered 502 to some downloads for about an hour. CI's integration variants leg failed twice on it (run 49051848925): "curl: (22) The requested URL returned error: 502", then "Variant object-cache: FAILED" and "Variant yoast: FAILED", while the suite's own two variants in the same job passed. A site's start is already tried again under CI (D-565); these two downloads, made by `curl` inside the container, were not.
+
+**Decision.** `tools/object-cache.sh` and `tools/yoast.sh` fetch their plugin with `--retry 4 --retry-all-errors --retry-delay 5`: four more tries, five seconds apart, on any error. A long outage still fails the leg, in words, as it should. Nothing a test checks is changed.
+
+**Tests.** Red: the run above, twice. Green is the leg's next run. `composer gates` (ShellCheck among them) is clean.
+
+**Status:** Accepted.
+
+### D-2946 · The graphic's two images keep their given size on a theme that sizes every image · 2026-12-13
+
+**Context.** Issue #321, from the owner's screenshot of the demo under Kadence (12 Dec 2026): after Fill to edges the editor drew the graphic small, in its top left corner, with its faded copy beside it, while the 3D board showed it filled. `assets/src/inline/graphic-deck.css` sets each image's size from the server's percentages in a `:where()` rule, at no weight, so a theme may restyle the builder. Kadence's `img{display:block;height:auto;max-width:100%}` and WooCommerce's `.woocommerce img,.woocommerce-page img{height:auto;max-width:100%}` outweigh it: a graphic wider than its box is drawn no wider than the box, its height dropped, at the offset of the wider one. The solid image (sized against the bleed's box) and the faded one (against the deck's frame) shrink by different amounts and part. The proof at the review is drawn by the same sheet. The red run shows it under Storefront too, through WooCommerce's rule: 142 px drawn where 651 were given.
+
+**Decision.** `.cbuild-graphic__deck img:is(.cbuild-graphic__outside, .cbuild-graphic__art)` sets `inline-size`, `block-size` and `max-inline-size: none` and `max-block-size: none`, at one class and one element more than WooCommerce's rule, so neither a theme's `img` rule nor WooCommerce's wins. Only the picture's geometry is held; its look stays at no weight in `:where()`, as D-203's direction rule and the builder's other rules are. No `!important` (gate 34): weight enough to beat a plain theme rule is the practice the builder's other geometry follows. A theme that targets the builder's own classes with more weight still can, as it can anything.
+
+**Tests.** `graphic-editor.spec.ts` "draws the graphic at the size and place it is given on kadence, filled to the edges" and "on storefront": after Fill to edges each of the two images is laid out at the width, height and offset the server's percentages give against its box, within 1.5 px, in the browser's fractional used sizes. Red without the rule, chromium-desktop: "cbuild-graphic__outside's width: 95.7344 drawn, 438.1359488832 given" and "142.344 drawn, 651.448418832 given". Green with it: 24 passed on chromium, webkit and firefox at desktop, chromium and webkit at phone width, and rtl, each twice; no-js skipped, as the editor's other controls' tests are (the controls need the script). Earlier, with the rule: graphic-editor and proof specs, 126 passed on five projects.
 
 **Status:** Accepted.
 

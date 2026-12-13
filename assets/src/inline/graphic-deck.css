@@ -26,6 +26,20 @@
 	max-inline-size: none;
 }
 
+/*
+ * The graphic's two images keep the size they are given on a theme that sizes every image. Kadence's
+ * `img{display:block;height:auto;max-width:100%}` and WooCommerce's `.woocommerce img{height:auto;max-width:100%}`
+ * outweigh the rule above, which `:where()` leaves at no weight so a theme may restyle the builder: a graphic filled
+ * to the edges, wider than its box, was drawn no wider than the box, at the offset of the wider one. These three are
+ * the picture's geometry, not its look, so they are held with a class more than WooCommerce's rule has (D-2946).
+ */
+.cbuild-graphic__deck img:is(.cbuild-graphic__outside, .cbuild-graphic__art) {
+	inline-size: var(--cbuild-layer-width, auto);
+	block-size: var(--cbuild-layer-height, auto);
+	max-inline-size: none;
+	max-block-size: none;
+}
+
 :where(.cbuild-graphic__bleed) {
 	overflow: hidden;
 	background: var(--cbuild-surface, #fff);
