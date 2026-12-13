@@ -61,7 +61,11 @@ final class WpPrintImages implements PrintImages {
 		if ( null === $profile ) {
 			return false;
 		}
-		$made = self::imagick( $type ) ? ImagickPrintSheet::bytes( $from, $layout, $type, $profile ) : GdPrintSheet::bytes( $from, $layout, $type, $profile );
+		if ( self::imagick( $type ) ) {
+			// ImageMagick writes the file itself, so PHP holds none of it (PERF-1, D-3051).
+			return ImagickPrintSheet::write( $from, $layout, $to, $type, $profile );
+		}
+		$made = GdPrintSheet::bytes( $from, $layout, $type, $profile );
 		return null !== $made && LocalDisk::open()->put_contents( $to, $made, 0644 );
 	}
 

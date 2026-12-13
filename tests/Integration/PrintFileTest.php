@@ -128,6 +128,46 @@ final class PrintFileTest extends IntegrationTestCase {
 		self::assertSame( self::profile(), gzuncompress( substr( $png, 47, $length - 6 ) ) );
 	}
 
+	// The release audit's PERF-1 (D-3051): ImageMagick writes the file to the disk itself, under another name until
+	// it is whole, and the profile goes into it there, so PHP never holds the file. The file is the one the bytes
+	// made: the profile's chunk straight after the header, no colour chunk of ImageMagick's own beside it, readable
+	// by the web server as WordPress writes a file, and nothing else left in the folder.
+	public function test_imagemagick_writes_the_file_itself_with_the_profile_its_one_colour_chunk(): void {
+		$this->approve();
+		$this->make_due_files();
+		$name  = self::TOKEN . '.print.' . $this->item . '.png';
+		$path  = (string) $this->service( GraphicFiles::class )->path( $name );
+		$png   = (string) file_get_contents( $path );
+		$types = array();
+		for ( $at = 8; $at < strlen( $png ); $at += 12 + (int) unpack( 'N', substr( $png, $at, 4 ) )[1] ) {
+			$types[] = substr( $png, $at + 4, 4 );
+		}
+		self::assertSame( array( 'IHDR', 'iCCP', 'pHYs', 'IDAT', 'IEND' ), array_values( array_unique( $types ) ), 'the header, the profile, the resolution and the picture' );
+		self::assertSame( 1, array_count_values( $types )['iCCP'] );
+		self::assertSame( 0644, fileperms( $path ) & 0777 );
+		$folder = $this->service( GraphicFiles::class );
+		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Port\GraphicPrints::class, $folder );
+		self::assertSame( array( $name ), $folder->prints( self::TOKEN ), 'no file half written is left beside it' );
+	}
+
+	// A file ImageMagick can't write whole leaves the line's last file as it was, and none half written (D-3051).
+	public function test_a_file_imagemagick_cant_draw_leaves_the_last_one_as_it_was(): void {
+		$this->approve();
+		$this->make_due_files();
+		$name = self::TOKEN . '.print.' . $this->item . '.png';
+		$path = (string) $this->service( GraphicFiles::class )->path( $name );
+		$made = hash_file( 'sha256', $path );
+		// The original is corrupt now: ImageMagick reads none of it.
+		file_put_contents( (string) $this->service( GraphicFiles::class )->path( self::TOKEN . '.png' ), 'not a picture' );
+		self::assertNull( $this->service( GraphicApproval::class )->again( $this->order->get_id(), $this->item ) );
+		$this->make_due_files();
+		self::assertContains( 'No print file was made for Deck to print: the server couldn\'t read the graphic or write the file. Make it again from the Your own graphic box.', $this->notes() );
+		self::assertSame( $made, hash_file( 'sha256', $path ), 'the file made before is whole' );
+		$folder = $this->service( GraphicFiles::class );
+		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Port\GraphicPrints::class, $folder );
+		self::assertSame( array( $name ), $folder->prints( self::TOKEN ), 'and none half written beside it' );
+	}
+
 	private static function profile(): string {
 		return (string) file_get_contents( CBUILD_PATH . 'data/sRGB-v4.icc' );
 	}

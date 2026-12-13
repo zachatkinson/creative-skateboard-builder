@@ -1843,6 +1843,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2983 · Finding an image by its file's name is WooNamedLayers' · 2026-12-12](#d-2983--finding-an-image-by-its-files-name-is-woonamedlayers--2026-12-12)
 - [D-2984 · The release audit's minors in the PHP: one home for each line written twice, and four small wrongs put right · 2026-12-12](#d-2984--the-release-audits-minors-in-the-php-one-home-for-each-line-written-twice-and-four-small-wrongs-put-right--2026-12-12)
 - [D-2985 · The cohesion findings in the PHP that are one line's move: P-4, P-6, P-7, P-14, P-20, and ALL-D-3 · 2026-12-12](#d-2985--the-cohesion-findings-in-the-php-that-are-one-lines-move-p-4-p-6-p-7-p-14-p-20-and-all-d-3--2026-12-12)
+- [D-3050 · The print benchmark's original is a photo, and PHP's memory is held for each file · 2026-12-12](#d-3050--the-print-benchmarks-original-is-a-photo-and-phps-memory-is-held-for-each-file--2026-12-12)
+- [D-3051 · ImageMagick writes the print file to the disk, and the profile goes into it there · 2026-12-12](#d-3051--imagemagick-writes-the-print-file-to-the-disk-and-the-profile-goes-into-it-there--2026-12-12)
 
 ## The decisions
 
@@ -25819,5 +25821,39 @@ ALL-Q-4, with them: `StateRouteTest::test_a_failure_before_the_kit_is_read_write
 - `EmbeddedProfileTest::test_a_file_of_either_type_takes_the_profile_as_its_type_does`, new.
 - `SizeWordsTest::test_every_slot_with_a_size_spec_is_named_by_it_and_a_slot_with_none_is_a_size`, new; the names are unchanged.
 - The rest are refactors, the tests unchanged: `PrintFileTest`, `GraphicReviewTest`, `ShopDefaultsTest` and the Build tab's in wp-env.
+
+**Status:** Accepted.
+
+### D-3050 · The print benchmark's original is a photo, and PHP's memory is held for each file · 2026-12-12
+
+**Context.** The release audit's PERF-2, verified: `GraphicPrintBenchmarkTest` made its file from sixty flat bands, an 84 KB file at 300 DPI where a photo's is tens of megabytes, and asserted nothing of PHP's memory. So D-2683's times and the "PHP peak 105 MB" in docs/BENCHMARK.md held for flat art alone, and PERF-1 could not show.
+
+**Decision.** The original is a photo: clouds of colour with grain, made a quarter of the size and enlarged to 2,800 by 10,714 pixels, as D-2959's photo is made for the upload. It is written straight into the private folder, as an original stored before a shop lowered its size cap, so the cap does not hold it. Its 300 DPI file is 33 to 35 MB and its 600 DPI file 99 to 102 MB. The benchmark measures how far PHP's memory rises while the job runs (`memory_get_peak_usage()` over the usage before it, after `memory_reset_peak_usage()`), and holds it: under ImageMagick to 4 MB (D-3051), and under GD to the memory the job asked for first (D-2504). Memory moves with neither the machine nor its load.
+
+**Consequences.** A photo's file takes longer to write than flat bands did, since deflate has work to do: on lane 1 on 12 December, beside two other lanes' suites, ImageMagick's 300 DPI file took 11.1 to 13.4 s against its 8 s and its 600 DPI file 75.2 s against its 30 s; GD's took 8.7 s against 4 s and 47.6 s against 12 s. ImageMagick's are D-3053's. GD's are in `GdPrintSheet`, another lane's file, and are flagged for the owner: no budget is moved here.
+
+**Tests.** Red, on the tree as it was with the photo: "A print file at 300 DPI, 2625 by 9825 pixels, ImageMagick under its own limits: 13361 ms, 17 queries, PHP's memory up 103.5 MB at its peak, 34.5 MB on disk", three times the file, and at 600 DPI "Fatal error: Allowed memory size of 268435456 bytes exhausted (tried to allocate 31469568 bytes) in src/Adapter/EmbeddedProfile.php on line 89".
+
+**Status:** Accepted.
+
+### D-3051 · ImageMagick writes the print file to the disk, and the profile goes into it there · 2026-12-12
+
+**Context.** The release audit's PERF-1, measured by the verifier at 3.00 times the file: `ImagickPrintSheet` took the file from ImageMagick as a string (`getImageBlob()`), and `EmbeddedProfile` built the chunks it kept and then the two joined, so the file was in PHP's memory three times over, with no check of the memory as GD's path has. D-3050's photo shows it: 103.5 MB for a 34.5 MB file, and a 256 MB shop's job ended by PHP at 600 DPI.
+
+**Decision.**
+
+- `ImagickPrintSheet::write()` has ImageMagick write the file itself (`writeImage()`, the type named before the path), and `Adapter\ProfiledFile::embed()` puts the profile into it where it lies: the file's end moves up by the chunk's or segment's length a megabyte at a time, its last block first, and the profile goes into the room that leaves. PHP holds one block and the profile. WordPress's filesystem reads and writes a file whole, so PHP's own `SplFileObject` does this.
+- The bytes are the same. `EmbeddedProfile::piece()` gives the offset and the bytes `png()` and `jpeg()` join, so there is one home for where a profile goes. ImageMagick is told to write no colour chunk of its own (`png:exclude-chunk` gains `iCCP,sRGB,gAMA,cHRM`), which `EmbeddedProfile::png()` took out before. A one-off run in the integration site made four files the old way and the new, PNG and JPEG, turned and not: each pair had the same SHA-256.
+- The nearest the Imagick API allows was weighed and left: `setImageProfile()` with `writeImage()` needs no second pass, but names a PNG's chunk `icc` where GD's file, and `PrintFileTest`, have `sRGB`, so the two libraries' files would differ.
+- The file is written as `<name>.part` and moved into place once whole, so staff never download a file half written, and a file that can't be made leaves the line's last one as it was. A part a stopped job left is named by the graphic's token and goes with the graphic (`GraphicFolder::prints()` lists by the token's prefix), and the next job for the line writes over it.
+- No memory check is added under ImageMagick: PHP's memory rises 1.2 MB whatever the file's size. ImageMagick's own limits are D-3052's.
+- `GdPrintSheet` still holds its file as a string: it is another lane's file this wave. GD's images are in PHP's memory too, and the job asks for them first (D-2504); the benchmark holds its rise to what it asked for.
+
+**Tests.**
+
+- `ProfiledFileTest` (unit), new: ten files, shorter than a block to two blocks and some, each byte for byte what `EmbeddedProfile::in()` gives; a file not of the type, cut short or not there; and three megabytes taking the profile in under two of memory. Break, the end not moved: "longer by the profile's chunk or segment alone. Failed asserting that 367 is identical to 391."
+- `PrintFileTest::test_imagemagick_writes_the_file_itself_with_the_profile_its_one_colour_chunk` and `…::test_a_file_imagemagick_cant_draw_leaves_the_last_one_as_it_was`, new. Break, ImageMagick's colour chunks not excluded: "the header, the profile, the resolution and the picture … + 2 => 'cHRM'".
+- The benchmark (D-3050): "PHP's memory up 1.1 MB at its peak, 33.2 MB on disk" at 300 DPI and "up 1.2 MB at its peak, 102.2 MB on disk" at 600, where it was 103.5 MB and a fatal error.
+- `PrintFileTest`'s other tests and `EmbeddedProfileTest` pass unchanged.
 
 **Status:** Accepted.
