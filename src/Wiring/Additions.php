@@ -88,8 +88,8 @@ final class Additions {
 			// defaults for the kits' switches (D-2492).
 			self::adds( Service\SettingsEditor::class, static fn( Service\SettingsEditor $editor, Container $c ): object => $editor->withGraphics( $c->get( Port\GraphicTerms::class ) )->withPrinting( $c->get( Port\PrintTerms::class ) )->withSwitches( $c->get( Port\ShopDefaults::class ) ) ),
 			// 1.9.0: a saved build keeps the shopper's own graphic placed on its deck (Zach's answer to S6, D-2150).
-			// From 1.10.0, the decks measured with the shop's bleed (D-2511).
-			self::adds( Service\ArtPlacing::class, static fn( Service\ArtPlacing $placing, Container $c ): object => $placing->withPrinting( $c->get( Port\PrintTerms::class ) )->withRemoved( $c->get( Service\RemovedGraphics::class ) ) ),
+			// From 1.10.0, the decks measured with the shop's bleed (D-2511), and a placement's deck read alone (D-3055).
+			self::adds( Service\ArtPlacing::class, static fn( Service\ArtPlacing $placing, Container $c ): object => $placing->withPrinting( $c->get( Port\PrintTerms::class ) )->withRemoved( $c->get( Service\RemovedGraphics::class ) )->withOffered( $c->get( Service\OfferedDeck::class ) ) ),
 			self::saved(),
 			// 1.10.0: the free space's test and Info tab line (D-2549), the graphics' tests (#294, D-2731) and the graphics'
 			// name key's (D-2705), built when Site Health runs, none while the shop offers no graphic (D-2770).

@@ -54,9 +54,7 @@ final readonly class PrintLayout {
 	 * @param int         $thousandths The bleed past the cut line, in thousandths of an inch.
 	 */
 	public static function of( GraphicLine $line, ArtSize $art, int $dpi, int $thousandths ): ?self {
-		$bleed  = 2 * $thousandths * ArtSize::INCH;
-		$width  = self::pixels( 1000 * $line->width + $bleed, $dpi, 1000 );
-		$height = self::pixels( 1000 * $line->length + $bleed, $dpi, 1000 );
+		[ $width, $height ] = self::sheet( $line->width, $line->length, $dpi, $thousandths );
 		if ( $width * $height > self::MOST ) {
 			return null;
 		}
@@ -77,6 +75,39 @@ final readonly class PrintLayout {
 			intdiv( $height, 2 ) + self::pixels( $at->y, $dpi ),
 			$at->turn,
 			$dpi
+		);
+	}
+
+	/**
+	 * A deck's sheet in pixels, rail to rail and nose to tail, with the bleed on every side.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param int $width       The deck's width, in micrometres.
+	 * @param int $length      Its length.
+	 * @param int $dpi         The file's pixels an inch.
+	 * @param int $thousandths The bleed past the cut line, in thousandths of an inch.
+	 * @return array{0: int, 1: int}
+	 */
+	public static function sheet( int $width, int $length, int $dpi, int $thousandths ): array {
+		$bleed = 2 * $thousandths * ArtSize::INCH;
+		return array( self::pixels( 1000 * $width + $bleed, $dpi, 1000 ), self::pixels( 1000 * $length + $bleed, $dpi, 1000 ) );
+	}
+
+	/**
+	 * The graphic's box once turned, in pixels across and down: |w cos| + |h sin| by |w sin| + |h cos|, rounded up, as
+	 * GD's `imagerotate()` and ImageMagick's `rotateImage()` make it; its own size where it is not turned. Rounded to
+	 * a millionth first, so a quarter turn's cosine, a float a hair from nought, adds no pixel.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @return array{0: int, 1: int}
+	 */
+	public function box(): array {
+		[ $cos, $sin ] = ArtSize::turned( $this->turn );
+		return array(
+			(int) ceil( round( $this->artWidth * $cos + $this->artHeight * $sin, 6 ) ),
+			(int) ceil( round( $this->artWidth * $sin + $this->artHeight * $cos, 6 ) ),
 		);
 	}
 

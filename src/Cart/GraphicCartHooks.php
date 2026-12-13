@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Front\SameOrigin;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\GraphicCheckout;
 use CreativeBranding\SkateboardBuilder\Service\GraphicLead;
+use CreativeBranding\SkateboardBuilder\Service\PlacedGraphic;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\KitType;
@@ -43,10 +44,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class GraphicCartHooks implements Hookable {
 
 	/**
-	 * The deck each kit's add confirmed in this request, by kit: the deck's line, added after the kit's, carries the
-	 * graphic only then.
+	 * What each kit's add confirmed in this request, by kit: what its deck's line carries. The deck's line, added after
+	 * the kit's, carries the graphic only then, as it was judged, with no build worked out again (PERF-5, D-3054).
 	 *
-	 * @var array<int, int>
+	 * @var array<int, GraphicLine>
 	 */
 	private array $confirmed = array();
 
@@ -153,14 +154,18 @@ final class GraphicCartHooks implements Hookable {
 		unset( $quantity, $variation, $chosen );
 		$id       = is_numeric( $product ) ? (int) $product : 0;
 		$checkout = ( $this->checkout )();
-		if ( true !== $passed || ! KitType::is( $id ) || isset( $this->confirmed[ $id ] ) || ! $checkout->holds( $id, self::picks( $id, $item ) ) ) {
+		if ( true !== $passed || ! KitType::is( $id ) || isset( $this->confirmed[ $id ] ) ) {
+			return $passed;
+		}
+		$placed = $checkout->placed( $id, self::picks( $id, $item ) );
+		if ( null === $placed ) {
 			return $passed;
 		}
 		// The Store API's request carries its own nonce; the classic form's has none, and a visitor's session cookie
 		// goes with a form another site posts, so its ticks count only from the shop's own pages (the release audit's
 		// SEC-9, D-2838).
 		$sent    = null !== LineRoles::build( $item ) || SameOrigin::is() ? PostedBuild::sent() : self::unticked( PostedBuild::sent() );
-		$refusal = $this->judge( $checkout, $id, $sent );
+		$refusal = $this->judge( $checkout, $placed, $sent );
 		if ( null === $refusal ) {
 			return true;
 		}
@@ -185,11 +190,12 @@ final class GraphicCartHooks implements Hookable {
 		if ( ! $request instanceof WP_REST_Request || ! KitType::is( $id ) ) {
 			return $data;
 		}
-		$sent = $request->get_param( CartHooks::REQUEST );
-		if ( ! $checkout->holds( $id, Cast::map( Cast::map( $sent )['picks'] ?? null ) ) ) {
+		$sent   = $request->get_param( CartHooks::REQUEST );
+		$placed = $checkout->placed( $id, Cast::map( Cast::map( $sent )['picks'] ?? null ) );
+		if ( null === $placed ) {
 			return $data;
 		}
-		$refusal = $this->judge( $checkout, $id, $sent );
+		$refusal = $this->judge( $checkout, $placed, $sent );
 		if ( null !== $refusal ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- The status is an integer of GraphicRefusalStatus's map, no output.
 			throw new RouteException( esc_html( $refusal->value ), esc_html( ProofWords::refused( $refusal ) ), GraphicRefusalStatus::of( $refusal ) );
@@ -208,14 +214,11 @@ final class GraphicCartHooks implements Hookable {
 	 */
 	public function itemData( mixed $item, mixed $product, mixed $variation = 0 ): mixed {
 		$part = Cast::int( $variation ) > 0 ? Cast::int( $variation ) : Cast::int( $product );
-		$kit  = array_search( $part, $this->confirmed, true );
-		if ( ! is_array( $item ) || false === $kit || SlotKey::DECK !== ( $item[ Options::CART_SLOT ] ?? null ) ) {
+		$line = array_find( $this->confirmed, static fn( GraphicLine $line ): bool => $line->deck === $part );
+		if ( ! is_array( $item ) || null === $line || SlotKey::DECK !== ( $item[ Options::CART_SLOT ] ?? null ) ) {
 			return $item;
 		}
-		$line = ( $this->checkout )()->line( $kit, $part );
-		if ( null !== $line ) {
-			$item[ GraphicLineKeys::CART ] = $line->toArray();
-		}
+		$item[ GraphicLineKeys::CART ] = $line->toArray();
 		return $item;
 	}
 
@@ -242,19 +245,19 @@ final class GraphicCartHooks implements Hookable {
 	}
 
 	/**
-	 * Why the build sent can't go to the cart with its graphic, or null where it can, the deck it confirmed kept for its
-	 * line.
+	 * Why the build sent can't go to the cart with its graphic, or null where it can, what its deck's line carries kept
+	 * for that line.
 	 *
 	 * @param GraphicCheckout $checkout Judges it.
-	 * @param int             $kit      The kit product's ID.
+	 * @param PlacedGraphic   $placed   The graphic as placed on the deck the build counts, worked out once.
 	 * @param mixed           $sent     The build sent: its picks and its confirmations.
 	 */
-	private function judge( GraphicCheckout $checkout, int $kit, mixed $sent ): ?OrderRefusal {
+	private function judge( GraphicCheckout $checkout, PlacedGraphic $placed, mixed $sent ): ?OrderRefusal {
 		$sent    = Cast::map( $sent );
 		$deck    = Cast::int( Cast::map( $sent['picks'] ?? null )[ SlotKey::DECK ] ?? null );
-		$refusal = $checkout->refusal( $kit, $deck, Cast::bool( $sent[ GraphicLineKeys::PROOF ] ?? null ), Cast::bool( $sent[ GraphicLineKeys::RIGHTS ] ?? null ) );
+		$refusal = $checkout->refusal( $placed, $deck, Cast::bool( $sent[ GraphicLineKeys::PROOF ] ?? null ), Cast::bool( $sent[ GraphicLineKeys::RIGHTS ] ?? null ) );
 		if ( null === $refusal ) {
-			$this->confirmed[ $kit ] = $deck;
+			$this->confirmed[ $placed->kit ] = $checkout->line( $placed );
 		}
 		return $refusal;
 	}

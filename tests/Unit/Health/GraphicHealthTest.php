@@ -10,7 +10,11 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Health;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLimits;
 use CreativeBranding\SkateboardBuilder\Health\GraphicHealth;
+use CreativeBranding\SkateboardBuilder\Health\PrintHealth;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakePrintImages;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPrintTerms;
 use CreativeBranding\SkateboardBuilder\Service\GraphicCount;
 use CreativeBranding\SkateboardBuilder\Service\UnsavedTypes;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
@@ -37,13 +41,17 @@ final class GraphicHealthTest extends TestCase {
 
 	private InMemoryGraphics $graphics;
 
+	private FakePrintImages $images;
+
 	protected function setUp(): void {
 		$this->graphics = new InMemoryGraphics();
+		$this->images   = new FakePrintImages();
 	}
 
 	private function health(): GraphicHealth {
 		$graphics = $this->graphics;
-		return new GraphicHealth( static fn(): UnsavedTypes => new UnsavedTypes( $graphics, $graphics ), static fn(): GraphicCount => new GraphicCount( $graphics, $graphics ), static fn(): InMemoryGraphics => $graphics );
+		$images   = $this->images;
+		return new GraphicHealth( static fn(): UnsavedTypes => new UnsavedTypes( $graphics, $graphics ), static fn(): GraphicCount => new GraphicCount( $graphics, $graphics ), static fn(): InMemoryGraphics => $graphics, static fn(): PrintHealth => new PrintHealth( static fn(): FakePrintImages => $images, static fn(): InMemoryPrintTerms => new InMemoryPrintTerms() ) );
 	}
 
 	public function test_the_test_is_added_to_the_direct_ones(): void {
@@ -57,6 +65,14 @@ final class GraphicHealthTest extends TestCase {
 		self::assertSame( 'How many shoppers\' graphics the site keeps', $tests['direct']['cbuild_graphic_count']['label'] );
 		self::assertSame( array( 'direct' => array( 'cbuild_graphic_editor' => $tests['direct']['cbuild_graphic_editor'], 'cbuild_graphic_count' => $tests['direct']['cbuild_graphic_count'] ) ), $health->tests( array() ) );
 		self::assertSame( 'not tests', $health->tests( 'not tests' ) );
+	}
+
+	// PERF-3 (D-3052): where ImageMagick makes the print file, its test against the host's limits follows.
+	public function test_the_print_files_test_follows_where_imagemagick_makes_it(): void {
+		$this->images->limits = new PrintLimits( 16000, 16000, 128000000, 268435456, 1073741824, 8 );
+		$tests                = $this->health()->tests( array() );
+		self::assertIsArray( $tests );
+		self::assertSame( array( 'cbuild_graphic_editor', 'cbuild_graphic_count', 'cbuild_graphic_print' ), array_keys( $tests['direct'] ) );
 	}
 
 	public function test_where_each_type_is_saved_it_is_good(): void {

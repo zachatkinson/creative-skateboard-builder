@@ -235,6 +235,10 @@
 			"Adapter/SessionGraphicToken.php",
 			"Adapter/GdPrintSheet.php",
 			"Adapter/ImagickPrintSheet.php",
+			// ImageMagick's resource limits and depth, read by its own static calls (1.10.0, PERF-3, D-3052): PrintFileTest
+			// proves it in wp-env with the limits lowered; what it reads them into, Domain\Graphic\PrintLimits::given(), is
+			// mutated in the domain's run.
+			"Adapter/ImagickLimits.php",
 			// The coder both sheets read the original with, by wp_get_image_mime() (ALL-E7, D-3023): PrintOriginalTest.
 			"Adapter/PrintOriginal.php",
 			"Adapter/WpImageMemory.php",

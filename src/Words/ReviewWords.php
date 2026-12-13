@@ -282,6 +282,10 @@ final class ReviewWords {
 			PrintOutcome::NoMemory    => sprintf( __( 'No print file was made for %s: the server hasn\'t the memory to make it. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box.', 'creative-skateboard-builder' ), $deck ),
 			/* translators: %s: the deck's name. */
 			PrintOutcome::NoSpace     => sprintf( __( 'No print file was made for %s: the server hasn\'t the free space to keep it. Free some space on the host, ask the host for more, or lower Free space to keep in the settings, then make it again from the Your own graphic box.', 'creative-skateboard-builder' ), $deck ),
+			/* translators: %s: the deck's name. */
+			PrintOutcome::PastSide    => sprintf( __( 'No print file was made for %s: it is larger than ImageMagick may draw on this server. Lower the print resolution in the settings, or ask the host to raise ImageMagick\'s width and height limits, then make it again from the Your own graphic box. Site Health says what the limits are.', 'creative-skateboard-builder' ), $deck ),
+			/* translators: %s: the deck's name. */
+			PrintOutcome::PastRoom    => sprintf( __( 'No print file was made for %s: it takes more memory and disk space to draw than ImageMagick may use on this server. Lower the print resolution in the settings, or ask the host to raise ImageMagick\'s memory and disk limits, then make it again from the Your own graphic box. Site Health says more.', 'creative-skateboard-builder' ), $deck ),
 		};
 	}
 

@@ -9,7 +9,13 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Benchmark;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Frame;
+use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
+use CreativeBranding\SkateboardBuilder\Service\BuildState;
+use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
+use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\RunnerSpeed;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BenchmarkReport;
 use ReflectionMethod;
@@ -36,6 +42,12 @@ final class CartBenchmarkTest extends CartTestCase {
 
 	use BenchmarkReport;
 
+	use PlacesGraphics;
+
+	/** A visitor's session token, and their graphic: an 8.5 by 32 in deck's art at 300 DPI. */
+	private const VISITOR = '0123456789abcdef0123456789abcdef';
+	private const TOKEN   = 'cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd';
+
 	/**
 	 * The budget, in milliseconds, and how many requests each run times.
 	 */
@@ -43,10 +55,14 @@ final class CartBenchmarkTest extends CartTestCase {
 	private const REQUESTS = 40;
 
 	/**
-	 * The queries a request may ask. These do not move with the machine.
+	 * The queries a request may ask. These do not move with the machine. An add with the shopper's own graphic is held
+	 * after the process's first add, with the parts' rows kept as the builder's page keeps them: 42, where it asked 56
+	 * while it worked the build out three more times (PERF-5, D-3054). With no rows kept the first asks 104, the state's
+	 * read of every slot, as the state route's first does.
 	 */
 	private const QUERIES = array(
 		'add'     => 58,
+		'graphic' => 42,
 		'read'    => 30,
 		'session' => 1,
 	);
@@ -79,8 +95,10 @@ final class CartBenchmarkTest extends CartTestCase {
 
 	/**
 	 * The request that adds the fixture's build with every slot filled: seven parts.
+	 *
+	 * @param array<string, bool> $confirmed The proof's confirmations, where the deck holds a graphic.
 	 */
-	private function adding(): WP_REST_Request {
+	private function adding( array $confirmed = array() ): WP_REST_Request {
 		$request = new WP_REST_Request( 'POST', '/wc/store/v1/cart/add-item' );
 		$request->set_header( 'Content-Type', 'application/json' );
 		$request->set_body(
@@ -91,7 +109,7 @@ final class CartBenchmarkTest extends CartTestCase {
 					'cbuild'   => array(
 						'picks'    => $this->parts,
 						'assembly' => true,
-					),
+					) + $confirmed,
 				)
 			)
 		);
@@ -115,6 +133,43 @@ final class CartBenchmarkTest extends CartTestCase {
 		self::say( sprintf( 'cart, adding a 7-part build by the Store API: p95 %.1f ms, median %.1f ms, slowest %.1f ms, %d queries at most', $p95, $times[ (int) ( count( $times ) / 2 ) ], max( $times ), max( $queries ) ) );
 		self::assertLessThanOrEqual( self::QUERIES['add'], max( $queries ), 'The add\'s queries.' );
 		self::assertLessThan( self::limit(), $p95, 'Adding a 7-part build.' );
+	}
+
+	// The release audit's PERF-5 (D-3054): an add of a build whose deck holds the shopper's own graphic judges the
+	// graphic too. It worked the build out three more times to do so, once to see the graphic, once to judge it and
+	// once for the deck's line; it is worked out once, and the queries the graphic adds are held.
+	public function test_adding_a_build_with_the_shoppers_own_graphic_is_inside_its_queries(): void {
+		$this->visitorWith( self::VISITOR, self::TOKEN );
+		try {
+			self::assertNotNull( $this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit ) );
+			// The parts' rows as the builder's page kept them, where the shopper picked these parts and placed the graphic:
+			// a placement itself reads the one deck (D-3055), so the page's own answer is asked for here.
+			self::assertNotNull( $this->service( BuildState::class )->of( $this->kit, $this->parts ) );
+			$request = $this->adding( array( GraphicLineKeys::PROOF => true, GraphicLineKeys::RIGHTS => true ) );
+			// A process's first add pays WooCommerce's own first-time work, its shipping and term-count transients, 15 to
+			// 21 queries by what ran before it, which the add's own test above holds. It is asked here and not counted, so
+			// that what is held is the add with a graphic, the same in any order.
+			self::timed( $request, 201 );
+			$times   = array();
+			$queries = array();
+			for ( $n = 0; $n < self::REQUESTS; $n++ ) {
+				WC()->cart->empty_cart();
+				[ $took, $asked ] = self::timed( $request, 201 );
+				self::assertCount( 8, WC()->cart->get_cart(), 'the kit and seven parts' );
+				$times[]   = $took;
+				$queries[] = $asked;
+			}
+			$carried = array_filter( WC()->cart->get_cart(), static fn( array $line ): bool => isset( $line[ GraphicLineKeys::CART ] ) );
+			self::assertCount( 1, $carried, 'the deck\'s line carries the graphic' );
+			$p95 = self::p95( $times );
+			sort( $times );
+			self::say( sprintf( 'cart, adding a 7-part build with the shopper\'s own graphic by the Store API: p95 %.1f ms, median %.1f ms, slowest %.1f ms, %d queries at most', $p95, $times[ (int) ( count( $times ) / 2 ) ], max( $times ), max( $queries ) ) );
+			self::assertLessThanOrEqual( self::QUERIES['graphic'], max( $queries ), 'The queries of an add with a graphic.' );
+			self::assertLessThan( self::limit(), $p95, 'Adding a 7-part build with a graphic.' );
+		} finally {
+			WC()->session->set( GraphicKeys::SESSION, null );
+			WC()->session->set( GraphicKeys::PLACED, null );
+		}
 	}
 
 	public function test_reading_a_cart_with_a_build_in_it_costs_what_is_printed(): void {

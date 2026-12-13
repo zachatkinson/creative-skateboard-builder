@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLayout;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLimits;
 use CreativeBranding\SkateboardBuilder\Port\PrintImages;
 use CreativeBranding\SkateboardBuilder\Support\LocalDisk;
 use CreativeBranding\SkateboardBuilder\Support\SrgbFile;
@@ -51,6 +52,17 @@ final class WpPrintImages implements PrintImages {
 	 *
 	 * @since 1.10.0
 	 *
+	 * @param string $type `png` or `jpeg`.
+	 */
+	public function limits( string $type ): ?PrintLimits {
+		return self::imagick( $type ) ? ImagickLimits::read() : null;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.10.0
+	 *
 	 * @param string      $from   The original's path.
 	 * @param PrintLayout $layout Where the graphic sits.
 	 * @param string      $to     The file's path.
@@ -61,7 +73,11 @@ final class WpPrintImages implements PrintImages {
 		if ( null === $profile ) {
 			return false;
 		}
-		$made = self::imagick( $type ) ? ImagickPrintSheet::bytes( $from, $layout, $type, $profile ) : GdPrintSheet::bytes( $from, $layout, $type, $profile );
+		if ( self::imagick( $type ) ) {
+			// ImageMagick writes the file itself, so PHP holds none of it (PERF-1, D-3051).
+			return ImagickPrintSheet::write( $from, $layout, $to, $type, $profile );
+		}
+		$made = GdPrintSheet::bytes( $from, $layout, $type, $profile );
 		return null !== $made && LocalDisk::open()->put_contents( $to, $made, 0644 );
 	}
 

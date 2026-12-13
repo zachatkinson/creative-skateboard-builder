@@ -104,12 +104,15 @@ final class PrintOriginalTest extends IntegrationTestCase {
 
 	public function test_a_file_of_another_format_under_the_graphics_name_is_read_by_neither_library(): void {
 		$profile = (string) ( new SrgbFile() )->bytes();
+		$to      = get_temp_dir() . 'cbuild-print-original-made.png';
 		foreach ( array( 'image.gif', 'animated.webp', 'svg.png', 'document.pdf' ) as $fixture ) {
 			$file = self::file( 'named.png', (string) file_get_contents( self::FIXTURES . $fixture ) );
 			self::assertNull( PrintOriginal::coder( $file ), $fixture );
 			self::assertNull( $this->quietly( static fn(): ?string => GdPrintSheet::bytes( $file, self::layout(), 'png', $profile ) ), 'GD: ' . $fixture );
 			if ( class_exists( \Imagick::class ) ) {
-				self::assertNull( $this->quietly( static fn(): ?string => ImagickPrintSheet::bytes( $file, self::layout(), 'png', $profile ) ), 'ImageMagick: ' . $fixture );
+				// ImageMagick writes the file itself since PERF-1 (D-3051): none is made, and no part of one is left.
+				self::assertFalse( $this->quietly( static fn(): bool => ImagickPrintSheet::write( $file, self::layout(), $to, 'png', $profile ) ), 'ImageMagick: ' . $fixture );
+				self::assertSame( array(), glob( $to . '*' ), 'ImageMagick leaves no file: ' . $fixture );
 			}
 		}
 		self::assertSame( array(), $this->raised );
@@ -122,8 +125,9 @@ final class PrintOriginalTest extends IntegrationTestCase {
 		self::assertSame( GraphicType::Jpeg, PrintOriginal::type( self::FIXTURES . 'plain.jpg' ) );
 		self::assertNull( PrintOriginal::type( self::FIXTURES . 'image.gif' ) );
 		if ( class_exists( \Imagick::class ) ) {
-			self::assertNotNull( ImagickPrintSheet::bytes( self::FIXTURES . 'plain.png', self::layout(), 'png', $profile ), 'ImageMagick reads a PNG' );
-			self::assertNotNull( ImagickPrintSheet::bytes( self::FIXTURES . 'plain.jpg', self::layout(), 'jpeg', $profile ), 'and a JPEG' );
+			self::assertTrue( ImagickPrintSheet::write( self::FIXTURES . 'plain.png', self::layout(), $to, 'png', $profile ), 'ImageMagick reads a PNG' );
+			self::assertTrue( ImagickPrintSheet::write( self::FIXTURES . 'plain.jpg', self::layout(), $to, 'jpeg', $profile ), 'and a JPEG' );
+			unlink( $to );
 		}
 	}
 }

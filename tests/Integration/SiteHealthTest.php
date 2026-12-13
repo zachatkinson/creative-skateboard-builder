@@ -109,8 +109,9 @@ final class SiteHealthTest extends IntegrationTestCase {
 		// WooCommerce adds its own between.
 		// On a network, a fourth: the must-use file that keeps deletions whole (#8, D-220).
 		// From 1.10.0 the free space's (D-2549), then the image editor's (#294, D-2731) and the graphics' count (#297, D-2732),
-		// then the graphics' name key's (D-2705), last, once a deck takes a graphic (D-2770).
-		$ours = is_multisite() ? array( 'cbuild_index', 'cbuild_jobs', 'cbuild_network', 'cbuild_graphic_space', 'cbuild_graphic_editor', 'cbuild_graphic_count', 'cbuild_graphic_name_key' ) : array( 'cbuild_index', 'cbuild_jobs', 'cbuild_graphic_space', 'cbuild_graphic_editor', 'cbuild_graphic_count', 'cbuild_graphic_name_key' );
+		// then the graphics' name key's (D-2705), last, once a deck takes a graphic (D-2770), and before it the print file's
+		// against ImageMagick's limits, the image library here (PERF-3, D-3052).
+		$ours = is_multisite() ? array( 'cbuild_index', 'cbuild_jobs', 'cbuild_network', 'cbuild_graphic_space', 'cbuild_graphic_editor', 'cbuild_graphic_count', 'cbuild_graphic_print', 'cbuild_graphic_name_key' ) : array( 'cbuild_index', 'cbuild_jobs', 'cbuild_graphic_space', 'cbuild_graphic_editor', 'cbuild_graphic_count', 'cbuild_graphic_print', 'cbuild_graphic_name_key' );
 		self::assertSame( array( $this->service( GraphicHealth::class ), 'editor' ), $tests['direct']['cbuild_graphic_editor']['test'], 'built when Site Health runs' );
 		self::assertSame( 'good', $this->service( GraphicHealth::class )->editor()['status'], 'GD and Imagick save both types here' );
 		self::assertSame( 'good', $this->service( GraphicHealth::class )->count()['status'], 'none kept here' );

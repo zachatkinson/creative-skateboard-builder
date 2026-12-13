@@ -36,6 +36,14 @@ final class EmbeddedProfile {
 	private const int HEADER = 25;
 
 	/**
+	 * How many of a file's first bytes say where its profile goes: a PNG's signature and header, which a JPEG's start
+	 * and its JFIF header's length are well inside.
+	 *
+	 * @since 1.10.0
+	 */
+	public const int START = 33;
+
+	/**
 	 * The colour chunks the profile replaces.
 	 */
 	private const array COLOURS = array( 'iCCP', 'sRGB', 'gAMA', 'cHRM' );
@@ -69,6 +77,22 @@ final class EmbeddedProfile {
 	}
 
 	/**
+	 * Where the profile goes in a file of either type and the bytes that hold it there, a PNG's chunk or a JPEG's
+	 * segment, read from the file's first `START` bytes or more; null where they are not the type's or there is no
+	 * profile. `ProfiledFile` puts them into a file on the disk, which is then never held whole in PHP (PERF-1, D-3051).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param string $start   The file's first bytes, `START` of them or more.
+	 * @param string $type    `jpeg`, or anything else for a PNG.
+	 * @param string $profile The ICC profile's bytes.
+	 * @return array{0: int, 1: string}|null The offset, and the bytes to put there.
+	 */
+	public static function piece( string $start, string $type, string $profile ): ?array {
+		return 'jpeg' === $type ? self::segment( $start, $profile ) : self::chunk( $start, $profile );
+	}
+
+	/**
 	 * A PNG with the profile in an `iCCP` chunk after its header, or null where it is not a PNG or there is no profile.
 	 *
 	 * @since 1.10.0
@@ -77,21 +101,36 @@ final class EmbeddedProfile {
 	 * @param string $profile The ICC profile's bytes.
 	 */
 	public static function png( string $png, string $profile ): ?string {
-		$start = strlen( self::PNG );
-		$end   = strlen( $png );
-		if ( '' === $profile || ! str_starts_with( $png, self::PNG ) || 'IHDR' !== substr( $png, $start + 4, 4 ) || $end < $start + self::HEADER ) {
+		$piece = self::chunk( $png, $profile );
+		if ( null === $piece ) {
 			return null;
 		}
+		$end  = strlen( $png );
 		$rest = '';
-		for ( $at = $start + self::HEADER; $at + 12 <= $end; ) {
+		for ( $at = $piece[0]; $at + 12 <= $end; ) {
 			$chunk = 12 + self::number( substr( $png, $at, 4 ) );
 			if ( ! in_array( substr( $png, $at + 4, 4 ), self::COLOURS, true ) ) {
 				$rest .= substr( $png, $at, $chunk );
 			}
 			$at += $chunk;
 		}
+		return substr( $png, 0, $piece[0] ) . $piece[1] . $rest;
+	}
+
+	/**
+	 * A PNG's `iCCP` chunk and the offset after its header, or null where it is not a PNG or there is no profile.
+	 *
+	 * @param string $png     The PNG's bytes, its signature and header at least.
+	 * @param string $profile The ICC profile's bytes.
+	 * @return array{0: int, 1: string}|null
+	 */
+	private static function chunk( string $png, string $profile ): ?array {
+		$start = strlen( self::PNG );
+		if ( '' === $profile || ! str_starts_with( $png, self::PNG ) || 'IHDR' !== substr( $png, $start + 4, 4 ) || strlen( $png ) < $start + self::HEADER ) {
+			return null;
+		}
 		$data = "sRGB\0\0" . gzcompress( $profile );
-		return substr( $png, 0, $start + self::HEADER ) . pack( 'N', strlen( $data ) ) . 'iCCP' . $data . pack( 'N', crc32( 'iCCP' . $data ) ) . $rest;
+		return array( $start + self::HEADER, pack( 'N', strlen( $data ) ) . 'iCCP' . $data . pack( 'N', crc32( 'iCCP' . $data ) ) );
 	}
 
 	/**
@@ -104,6 +143,19 @@ final class EmbeddedProfile {
 	 * @param string $profile The ICC profile's bytes.
 	 */
 	public static function jpeg( string $jpeg, string $profile ): ?string {
+		$piece = self::segment( $jpeg, $profile );
+		return null === $piece ? null : substr( $jpeg, 0, $piece[0] ) . $piece[1] . substr( $jpeg, $piece[0] );
+	}
+
+	/**
+	 * A JPEG's `APP2` segment and the offset after its start and its JFIF header, or null where it is not a JPEG,
+	 * there is no profile, or the profile is more than one segment holds.
+	 *
+	 * @param string $jpeg    The JPEG's bytes, its start and its JFIF header's length at least.
+	 * @param string $profile The ICC profile's bytes.
+	 * @return array{0: int, 1: string}|null
+	 */
+	private static function segment( string $jpeg, string $profile ): ?array {
 		$segment = self::APP2 . $profile;
 		if ( '' === $profile || ! str_starts_with( $jpeg, self::JPEG ) || strlen( $jpeg ) < 4 || strlen( $segment ) + 2 > self::SEGMENT ) {
 			return null;
@@ -112,7 +164,7 @@ final class EmbeddedProfile {
 		if ( "\xFF\xE0" === substr( $jpeg, $at, 2 ) ) {
 			$at += 2 + self::number( substr( $jpeg, $at + 2, 2 ) );
 		}
-		return substr( $jpeg, 0, $at ) . "\xFF\xE2" . pack( 'n', strlen( $segment ) + 2 ) . $segment . substr( $jpeg, $at );
+		return array( $at, "\xFF\xE2" . pack( 'n', strlen( $segment ) + 2 ) . $segment );
 	}
 
 	/**

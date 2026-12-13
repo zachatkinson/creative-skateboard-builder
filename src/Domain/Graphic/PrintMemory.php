@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Domain\Graphic;
 
 use function ceil;
-use function round;
 
 /**
  * The print file and memory (M20's plan, D-2504): GD holds every image it draws the file from at once, the original
@@ -48,9 +47,8 @@ final class PrintMemory {
 	}
 
 	/**
-	 * The turned copy GD's `imagerotate()` makes, the turned graphic's box, |w cos| + |h sin| by |w sin| + |h cos|,
-	 * rounded up; none where the graphic is not turned. Rounded to a millionth first, so a quarter turn's cosine, a
-	 * float a hair from nought, adds no pixel.
+	 * The turned copy GD's `imagerotate()` makes, the turned graphic's box (`PrintLayout::box()`); none where the
+	 * graphic is not turned.
 	 *
 	 * @param PrintLayout $layout The file's layout.
 	 */
@@ -58,7 +56,7 @@ final class PrintMemory {
 		if ( 0 === $layout->turn % 360 ) {
 			return 0;
 		}
-		[ $cos, $sin ] = ArtSize::turned( $layout->turn );
-		return (int) ceil( round( $layout->artWidth * $cos + $layout->artHeight * $sin, 6 ) ) * (int) ceil( round( $layout->artWidth * $sin + $layout->artHeight * $cos, 6 ) );
+		[ $across, $down ] = $layout->box();
+		return $across * $down;
 	}
 }
