@@ -65,14 +65,14 @@ final class SpaceHealthTest extends TestCase {
 		self::assertNotSame( '', $result['actions'] );
 	}
 
-	// DOCS-9 (D-2928): with 105 MB free and 100 MB to keep, the largest file the shop takes, 10 MB, is refused, so the
+	// DOCS-9 (D-2928): with 120 MB free and 100 MB to keep, the largest file the shop takes, 25 MB (D-3080), is refused, so the
 	// test is critical there too, and says why in words true of both cases.
 	public function test_it_is_critical_wherever_an_upload_is_refused(): void {
-		$result = $this->health( 105 * self::MIB )->space();
+		$result = $this->health( 120 * self::MIB )->space();
 		self::assertSame( array( 'critical', 'Shoppers\' graphics are refused: the disk is nearly full' ), array( $result['status'], $result['label'] ) );
-		self::assertSame( '<p>Only 105 MB is free on the disk that holds the uploads folder. A graphic would leave less than the 100 MB the shop keeps free, so shoppers&#039; graphics are refused until there is more.</p>', $result['description'] );
+		self::assertSame( '<p>Only 120 MB is free on the disk that holds the uploads folder. A graphic would leave less than the 100 MB the shop keeps free, so shoppers&#039; graphics are refused until there is more.</p>', $result['description'] );
 		self::assertNotSame( '', $result['actions'] );
-		self::assertSame( 'recommended', $this->health( 110 * self::MIB )->space()['status'], 'the largest file fits' );
+		self::assertSame( 'recommended', $this->health( 125 * self::MIB )->space()['status'], 'the largest file fits' );
 	}
 
 	// As core's "Could not determine available disk space for updates." (class-wp-site-health.php:1871).

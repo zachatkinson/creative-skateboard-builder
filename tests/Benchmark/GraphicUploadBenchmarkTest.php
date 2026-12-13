@@ -28,14 +28,14 @@ use ImagickDraw;
 use ImagickPixel;
 
 /**
- * M19's plan, Performance, and its spec review (M4): a shopper's upload at the pixel cap, 30 megapixels by default,
- * decoded and saved again by the image editor inside the request, under each editor WordPress may choose. Run by
+ * M19's plan, Performance, and its spec review (M4): a shopper's upload at the pixel cap, 50 megapixels by default
+ * from 1.10.0 (30 before; D-3080), decoded and saved again by the image editor inside the request, under each editor WordPress may choose. Run by
  * `composer test:benchmark:integration`, with Xdebug off.
  *
  * The time is held near what each editor measured, the median of three uploads, scaled on a shared runner as the
  * other budgets are (D-124, D-171), and never past 10 seconds; and the queries everywhere (A4, D-2681). Under GD the request runs as a shop's would, in WordPress's own limit for image work,
  * `WP_MAX_MEMORY_LIMIT`'s 256 MB: there the cap is what that memory leaves room for (`GdMemory`, D-2238), an image at
- * the setting's 30 megapixels is refused with its own reason, and one at the held cap is saved with PHP's peak inside
+ * the setting's 50 megapixels is refused with its own reason, and one at the held cap is saved with PHP's peak inside
  * the 256 MB (D-2236). Imagick's memory is ImageMagick's, outside PHP's count, so it takes the setting's full size and
  * only its time is held.
  */
@@ -47,9 +47,10 @@ final class GraphicUploadBenchmarkTest extends CartTestCase {
 
 	/**
 	 * The most time any upload may take, in milliseconds, and the memory GD may reach, in bytes. Each case is held
-	 * nearer its own figure (`editors()`, A4, D-2681).
+	 * nearer its own figure (`editors()`, A4, D-2681). 15 s from 1.10.0, at the 50 megapixels' default, the owner's
+	 * (D-3082): the rotated photo's time grows with its pixels.
 	 */
-	private const BUDGET = 10000.0;
+	private const BUDGET = 15000.0;
 	private const MEMORY = 256 * 1048576;
 
 	/**
@@ -77,10 +78,10 @@ final class GraphicUploadBenchmarkTest extends CartTestCase {
 	private const UPLOADS = 3;
 
 	/**
-	 * The image at the cap: 5,000 by 6,000 pixels, 30 megapixels.
+	 * The image at the cap: 6,250 by 8,000 pixels, 50 megapixels (5,000 by 6,000, 30, before D-3080).
 	 */
-	private const WIDTH  = 5000;
-	private const HEIGHT = 6000;
+	private const WIDTH  = 6250;
+	private const HEIGHT = 8000;
 
 	/**
 	 * PHP's memory limit before the test, put back after it.
@@ -206,7 +207,7 @@ final class GraphicUploadBenchmarkTest extends CartTestCase {
 	}
 
 	/**
-	 * The 1.9.0 release audit's PERF-8 (D-2303): the costliest photo a phone sends, at the setting's 30 megapixels: a
+	 * The 1.9.0 release audit's PERF-8 (D-2303): the costliest photo a phone sends, at the setting's 50 megapixels: a
 	 * JPEG turned on its side by its EXIF orientation (6) and in Display P3, so the upload rotates it and converts it to
 	 * sRGB through its profile (D-2237) before it is saved, and makes its display copy (D-2297). Under Imagick, as a
 	 * shop with it runs; its time is held to the same budget.
@@ -236,7 +237,7 @@ final class GraphicUploadBenchmarkTest extends CartTestCase {
 		sort( $times );
 		$median = $times[ intdiv( self::UPLOADS, 2 ) ];
 		self::say( RunnerSpeed::line( self::BUDGET ) );
-		self::say( sprintf( 'A rotated Display P3 JPEG at 30.0 megapixels, WP_Image_Editor_Imagick: median %.0f ms, slowest %.0f ms, PHP peak %.0f MB, at most %d queries', $median, max( $times ), max( $peaks ) / 1048576, max( $queries ) ) );
+		self::say( sprintf( 'A rotated Display P3 JPEG at %.1f megapixels, WP_Image_Editor_Imagick: median %.0f ms, slowest %.0f ms, PHP peak %.0f MB, at most %d queries', self::WIDTH * self::HEIGHT / UploadLimits::MEGAPIXEL, $median, max( $times ), max( $peaks ) / 1048576, max( $queries ) ) );
 		self::assertLessThanOrEqual( self::QUERIES, max( $queries ), 'an upload\'s queries' );
 		self::assertLessThanOrEqual( $limit, $median, sprintf( 'the median %.0f ms is over the %.0f ms budget', $median, $limit ) );
 	}
@@ -280,7 +281,7 @@ final class GraphicUploadBenchmarkTest extends CartTestCase {
 	}
 
 	/**
-	 * A 30-megapixel JPEG as a phone saves one held sideways: 6,000 by 5,000 pixels stored, EXIF orientation 6, with the
+	 * A JPEG at the pixels' default as a phone saves one held sideways: 8,000 by 6,250 pixels stored, EXIF orientation 6, with the
 	 * Display P3 profile of the `p3.png` fixture.
 	 */
 	private function photo(): string {
@@ -290,7 +291,7 @@ final class GraphicUploadBenchmarkTest extends CartTestCase {
 		$p3->clear();
 		// A photo's content, where two flat fills were a JPEG's least work and a few hundred kilobytes (ALL-L-2,
 		// D-2959): clouds of colour with grain over them, megabytes on disk. The grain is made an eighth of the size
-		// and enlarged: grain in every pixel of 30 megapixels, saved again at print quality, is past the size cap,
+		// and enlarged: grain in every pixel of 30 megapixels, saved again at print quality, was past the size cap,
 		// and the upload refuses it as saved too large (D-2298), which is not what this test times.
 		$image = new Imagick();
 		$image->newPseudoImage( intdiv( self::HEIGHT, 8 ), intdiv( self::WIDTH, 8 ), 'plasma:fractal' );
@@ -344,9 +345,9 @@ final class GraphicUploadBenchmarkTest extends CartTestCase {
 	}
 
 	/**
-	 * A PNG 5,000 pixels wide, as PHP would leave an upload: sixty bands of colour, and across its top a strip of
+	 * A PNG 6,250 pixels wide, as PHP would leave an upload: sixty bands of colour, and across its top a strip of
 	 * noise a fourteenth of its height. A PNG of this many pixels that is a photo throughout is several times the
-	 * size cap, 10 MB by default, and is refused before it is decoded; the strip is what the cap leaves room for, so
+	 * size cap, 25 MB by default, and is refused before it is decoded; the strip is what the cap leaves room for, so
 	 * the file is megabytes, as heavy art is, where the bands alone were some tens of kilobytes and a decoder's and an
 	 * encoder's least work (ALL-L-2, D-2959). ImageMagick makes it, whose memory is outside PHP's, so the room GD's
 	 * cap is worked out from is the upload's alone.

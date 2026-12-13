@@ -1865,6 +1865,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3059 · The cart benchmark holds an add with a graphic after the process's first, at 42 queries · 2026-12-12](#d-3059--the-cart-benchmark-holds-an-add-with-a-graphic-after-the-processs-first-at-42-queries--2026-12-12)
 - [D-3060 · GD writes the print file to the disk, at the fastest deflate level · 2026-12-12](#d-3060--gd-writes-the-print-file-to-the-disk-at-the-fastest-deflate-level--2026-12-12)
 - [D-3061 · GD draws a print file with no flood fill, and a graphic that is not turned straight onto the sheet · 2026-12-12](#d-3061--gd-draws-a-print-file-with-no-flood-fill-and-a-graphic-that-is-not-turned-straight-onto-the-sheet--2026-12-12)
+- [D-3080 · The upload caps' defaults are 50 megapixels and 25 MB · 2026-12-13](#d-3080--the-upload-caps-defaults-are-50-megapixels-and-25-mb--2026-12-13)
+- [D-3081 · A JPEG is saved again at its own quality, never above 92 nor below 70 · 2026-12-13](#d-3081--a-jpeg-is-saved-again-at-its-own-quality-never-above-92-nor-below-70--2026-12-13)
+- [D-3082 · The rotated photo's upload at 50 megapixels is held to 15 seconds · 2026-12-13](#d-3082--the-rotated-photos-upload-at-50-megapixels-is-held-to-15-seconds--2026-12-13)
 
 ## The decisions
 
@@ -26179,5 +26182,55 @@ They do not cover the tickets' sentence drawn on the page in a browser, nor a ph
 **Consequences.** On lane 2 on 12 December, beside other lanes' suites, the benchmark's 300 DPI file rises 241 MB where it rose 454 MB, and the 600 DPI file 768 MB where it rose 1,361 MB. The times are in docs/BENCHMARK.md with the load they were taken under.
 
 **Tests.** `GraphicPrintBenchmarkTest`, GD at 300 DPI, on D-3060's code: "PHP's memory rose 453.9 MB making the file. Failed asserting that 453.882080078125 is equal to 266.0266160964966 or is less than 266.0266160964966." With the scaled copy back: 355.5 MB. With the flood fill back: 339.5 MB. `PrintFileTest::test_gd_draws_a_turned_graphic_and_the_bleed_on_every_side`, new, holds the turned path, which no test drew under GD.
+
+**Status:** Accepted.
+
+### D-3080 · The upload caps' defaults are 50 megapixels and 25 MB · 2026-12-13
+
+**Context.** `graphic_megapixels` defaulted to 30 and `graphic_megabytes` to 10 (D-2079). A deck is about 1 to 3.75, so Fill to edges prints only the strip of a photo that the deck's length covers. At 30 megapixels a 4:3 photo filled reaches about 193 DPI, under the 300 DPI pass band, and at 50 about 249. A 50-megapixel JPEG is commonly over 10 MB.
+
+**Decision (Zach, 13 December 2026).** `UploadLimits::MEGAPIXELS_DEFAULT` is 50 and `MEGABYTES_DEFAULT` 25. The ranges stay 1 to 100 MP and 1 to 50 MB. A shop that saved either setting keeps its value; a shop that never saved it reads the new default. GD's memory still holds the pixels below the setting where PHP's memory can't hold the image (`GdMemory`, D-2238), so a GD server takes no more than before, about 15 to 25 megapixels in WordPress's 256 MB. Imagick is never held to GD's room. At the defaults `graphic_site_count` times the largest file bounds the folder at 5,000 MB, where it was 2,000, plus a display copy each (D-2298).
+
+**Tests.** The pinned defaults changed, with no assertion weakened: `UploadLimitsTest`, `GraphicSettingsTest`, `GraphicWordsTest`, `SpaceHealthTest` (the largest file now 25 MB: critical at 120 MB free and recommended at 125, with 100 to keep), `GraphicMemoryHealthTest`, `GraphicUploadsTest` and, in the integration suite, `GraphicEditorTest`, `SettingsFormTest`, `SiteHealthTest` and `GraphicRouteTest` (a file over 25 MB). `GraphicEditorsTest::test_at_the_default_gd_is_held_to_its_memory_and_imagick_takes_the_whole_setting` is new: in a shop's 256 MB, GD is held below 30 megapixels and the setting is kept, and Imagick has no memory hold and takes all 50. `GraphicUploadBenchmarkTest` is built at 6,250 by 8,000, the new default's pixels. Red, before the constants moved: "UploadLimitsTest::test_the_defaults_are_the_briefs: Failed asserting that 10485760 is identical to 26214400."
+
+**Status:** Accepted (the owner's decision).
+
+### D-3081 · A JPEG is saved again at its own quality, never above 92 nor below 70 · 2026-12-13
+
+**Context.** Every JPEG a shopper uploaded was saved again at a fixed 92 (`WpGraphicImages::QUALITY`). A phone saves at 80 to 90, so a fixed 92 made the file larger and gained no detail, since detail the source's own quantization dropped doesn't come back. The PHP tests lane measured a 5.1 MB photo coming out at over 10 MB (D-2959), and D-2298 holds the saved file to the byte cap.
+
+**Decision (Zach, 13 December 2026; the floor is the lane's).**
+
+- **Under Imagick** the source's quality is read and the file is saved at `min( source, 92 )`, never below 70 (`Domain\Graphic\SaveQuality`, `Adapter\SourceQuality`). `Imagick::getImageCompressionQuality()` answers `image->quality`, which ImageMagick's JPEG reader sets from the quantization tables (`JPEGSetImageQuality()`, coders/jpeg.c). It sets the value before the ping returns, so the file is pinged, not decoded. It answers 0 (`UndefinedCompressionQuality`) where no tables were read or none matched. The value is read from the file sent, not from the editor's image: WordPress's Imagick editor sets its own default on the image as it loads it (wp-includes/class-wp-image-editor-imagick.php:386 and :410, WordPress 7.1.5).
+- **The floor, 70.** A damaged or unusual table can give a low estimate that is no choice of the shopper's. 70 is still a print quality and keeps a damaged estimate from degrading a deck. A file truly sent below 70 is saved at 70, a little larger than sent, and the byte cap still holds it (D-2298).
+- **Not known** (0, or past 100): 92, as before.
+- **Under GD**, which reads no quality: 92, as before. The same applies to any editor that isn't Imagick's.
+- **Unchanged:** a PNG, the display copy (WebP at 80, D-2297) and the print file (D-2207).
+
+**Sources.** ImageMagick's coders/jpeg.c (`JPEGSetImageQuality()`, `image->quality=UndefinedCompressionQuality` first); PHP's manual, `Imagick::getImageCompressionQuality()` and `Imagick::pingImage()`; WordPress 7.1.5's `WP_Image_Editor_Imagick::load()` and `set_quality()`.
+
+**Tests.** Unit: `SaveQualityTest`, each bound and the unknown answers. Integration: `GraphicDisplayTest::test_a_jpeg_sent_at_80_is_saved_at_80_and_no_larger` (within 2 % of the bytes sent), `test_a_jpeg_sent_at_98_is_saved_at_92` and `test_under_gd_a_jpeg_is_saved_at_92`. D-2298's `test_a_photo_whose_print_file_is_past_the_byte_limit_is_refused` sends a noise JPEG at 50. Under Imagick it is now saved at 70 and comes in under its 1 MB limit, so the test runs under GD, which still saves at 92, with its assertions unchanged.
+
+**Measured.** On lane 1 on 13 December, the bytes sent, then saved before and after the change. A 12 MP photo at 85: 1,441,730 sent, 1,688,575 at 92 before and 1,438,898 at 85 after. A 30 MP photo with grain at 80: 8,599,189 sent, 10,795,238 before and 8,542,523 after. A 12 MP photo at 95: 3,851,907 sent and 3,283,994 at 92 both before and after.
+
+**Status:** Accepted.
+
+### D-3082 · The rotated photo's upload at 50 megapixels is held to 15 seconds · 2026-12-13
+
+**Context.** D-3080 moves the pixels' default to 50, and `GraphicUploadBenchmarkTest` is built at the default (6,250 by 8,000). The budgets are the owner's (D-2681), and this lane raises none.
+
+**Measured.** Lane 1, 13 December 2026, each run alone on the lane, with the other two lanes running suites (the runner's fixed work at a scale of 1.23 to the quiet Mac). These are the medians of three uploads:
+
+| Case | Budget | At 30 MP, before | At 50 MP |
+| --- | --- | --- | --- |
+| Heavy-art PNG, Imagick | 6,000 ms | 3,221, 3,168, 3,333 ms; peak 119 to 125 MB | 3,213, 4,101, 5,068 ms; peak 123 to 125 MB |
+| Heavy-art PNG, GD, held to 11.4 to 11.9 MP | 1,200 ms | 1,262 (over), 801, 789 ms; peak 213 to 215 MB | 895, 777, 887 ms; peak 225 MB |
+| Rotated Display P3 JPEG, Imagick | 10,000 ms | 7,100, 6,809, 6,533 ms; peak 119 to 125 MB | 9,915, 11,485, 11,315 ms; peak 119 to 125 MB |
+
+The 50 MP figures include D-3081: the JPEG is saved at 80, its own quality. Queries are unchanged: 22 under Imagick and 19 under GD (24 allowed).
+
+**Proposed.** The photo's time grows with its pixels, 1.67 times at 1.67 times the pixels. Hold it to 15,000 ms, and raise the test's overall ceiling (`BUDGET`, 10 s since D-2236) to 15 s with it. That is about 1.3 times the loaded median and 1.5 times the quieter one, as the other cases are held near their measures. The Imagick PNG's 6,000 ms holds at 50 MP, but under load its third run was within a second of it. The GD case is unchanged, since GD is held to its memory's 11 to 12 MP whatever the setting.
+
+**Decision.** The owner's, 13 December 2026, asked with these numbers: the photo is held to 15,000 ms and the test's overall ceiling (`BUDGET`) is 15 s, as proposed. The other cases keep their own budgets. Cart and display are unchanged; a 12 MP photo still uploads in 1 to 2 s.
 
 **Status:** Accepted.

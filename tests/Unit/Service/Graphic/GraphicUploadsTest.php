@@ -141,7 +141,7 @@ final class GraphicUploadsTest extends TestCase {
 	}
 
 	public function test_a_file_over_the_limit_is_refused(): void {
-		$this->refused( UploadRefusal::Bytes, 10485761 );
+		$this->refused( UploadRefusal::Bytes, 26214401 );
 	}
 
 	// Audit #4, spec review S2 (D-2222): a file PHP refused as over the host's or the form's size comes with no path and
@@ -432,11 +432,11 @@ final class GraphicUploadsTest extends TestCase {
 	// SEC-4 (D-2298): a re-encode can be larger than the file sent, 3.2 times for a noisy JPEG at 92. One saved past the
 	// shop's byte limit is refused and deleted, so the site's count times that limit bounds the folder.
 	public function test_a_file_saved_past_the_byte_limit_is_refused_and_leaves_nothing(): void {
-		$this->graphics->savedSize = 10485761;
+		$this->graphics->savedSize = 26214401;
 		$this->refused( UploadRefusal::Saved, 5000 );
 		self::assertSame( array(), $this->graphics->files, 'neither the file nor its copy is kept' );
 		self::assertSame( array(), $this->graphics->records );
-		$this->graphics->savedSize = 10485760;
+		$this->graphics->savedSize = 26214400;
 		$this->upload( '/tmp/a', 5000 );
 		self::assertCount( 1, $this->graphics->records, 'at the limit it is kept' );
 	}

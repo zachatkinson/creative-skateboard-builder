@@ -35,19 +35,16 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   whose header claims too many pixels is refused before it is decoded. Its own type must agree.
  * - **`wp_get_image_editor()`** (wp-includes/media.php:4354), Imagick else GD, decodes the image and saves it again at
  *   full size: turned upright by its EXIF orientation, which is then dropped with every other profile. While it saves,
- *   the editors offered are `GraphicEditors`' list, the one `WpGdRoom` chooses under (D-2100, D-2291); the shop's output format for the type is set aside, so a JPEG is saved as a JPEG
- *   (as D-209 does for renditions). JPEG is saved at 92: print, not the page. Then a display copy, WebP
- *   where the editor writes it, 1,600 px on its longest side, for the page (D-2297). Each save is `EditorSave`'s, which
- *   deletes any other file the editor wrote (D-2299).
+ *   the editors offered are `GraphicEditors`' list, the one `WpGdRoom` chooses under (D-2100, D-2291); the shop's
+ *   output format for the type is set aside, so a JPEG is saved as a JPEG (as D-209 does for renditions). From 1.10.0
+ *   a JPEG is saved at its own quality, never above 92 nor below 70, where Imagick saves it, and at 92 under GD, which
+ *   reads none (`SourceQuality`, D-3081); a PNG loses nothing. Then a display copy, WebP where the editor writes it,
+ *   1,600 px on its longest side, for the page (D-2297). Each save is `EditorSave`'s, which deletes any other file the
+ *   editor wrote (D-2299).
  *
  * @since 1.9.0
  */
 final class WpGraphicImages implements GraphicImages {
-
-	/**
-	 * The quality a JPEG is saved at.
-	 */
-	private const int QUALITY = 92;
 
 	/**
 	 * The quality the display copy is saved at: the screen, not print (PERF-3, D-2297).
@@ -156,8 +153,9 @@ final class WpGraphicImages implements GraphicImages {
 		if ( $editor instanceof GraphicImagickEditor && ! $editor->forget( $this->srgb ) ) {
 			return 'not_stripped';
 		}
-		// No file but the ones asked for is kept: one the editor wrote elsewhere is deleted.
-		$failed = EditorSave::to( $editor, $to, $type->value, self::QUALITY, static fn(): bool => false );
+		// No file but the ones asked for is kept: one the editor wrote elsewhere is deleted. A JPEG at its own quality,
+		// at most 92 (D-3081).
+		$failed = EditorSave::to( $editor, $to, $type->value, SourceQuality::of( $from, $type, $editor ), static fn(): bool => false );
 		if ( null !== $failed ) {
 			return '' === $failed[1] || 'type' === $failed[0] ? 'not_saved' : $failed[1];
 		}

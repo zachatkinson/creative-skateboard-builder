@@ -28,13 +28,14 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\ServesGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\StoredGraphics;
+use Imagick;
 use WP_Image_Editor_GD;
 use WP_REST_Request;
 use WP_REST_Response;
 
 /**
  * The 1.9.0 release audit's PERF-3 (the display copy, D-2297), SEC-4 (the bytes kept, D-2298), COH-B5-7 (one save,
- * D-2299) and PERF-9 (a graphic sent past the output buffers, D-2301).
+ * D-2299) and PERF-9 (a graphic sent past the output buffers, D-2301); and the quality a JPEG is saved at (D-3081).
  */
 final class GraphicDisplayTest extends CartTestCase {
 
@@ -118,16 +119,21 @@ final class GraphicDisplayTest extends CartTestCase {
 	}
 
 	// SEC-4 (D-2298): a JPEG sent under the shop's byte limit whose save at print quality is past it is refused, and
-	// nothing is kept.
+	// nothing is kept. Under GD, which saves every JPEG at 92: under Imagick one sent at 50 is saved at 70 from 1.10.0
+	// (D-3081), under the limit.
 	public function test_a_photo_whose_print_file_is_past_the_byte_limit_is_refused(): void {
 		update_option( Options::SETTINGS, array( 'graphic_megabytes' => 1 ) );
 		$noisy = $this->noise( 1500, 1240, 50 );
 		self::assertLessThan( 1048576, (int) filesize( $noisy ), 'sent under the limit' );
+		$gd = static fn(): array => array( WP_Image_Editor_GD::class );
+		add_filter( 'wp_image_editors', $gd );
 		try {
 			$this->uploaded( $noisy );
 			self::fail( 'The upload was taken.' );
 		} catch ( GraphicRefused $refused ) {
 			self::assertSame( UploadRefusal::Saved, $refused->reason );
+		} finally {
+			remove_filter( 'wp_image_editors', $gd );
 		}
 		self::assertSame( array(), self::kept() );
 		self::assertSame( 0, $this->service( GraphicStore::class )->unordered() );
@@ -215,6 +221,50 @@ final class GraphicDisplayTest extends CartTestCase {
 		self::assertSame( 6 + $size, strlen( $sent ) );
 	}
 
+	// D-3081: a JPEG is saved again at its own quality under Imagick, as ImageMagick estimates it, so a phone's photo
+	// at 80 comes back at 80 and no larger than it was sent, where a fixed 92 made it larger with nothing gained.
+	public function test_a_jpeg_sent_at_80_is_saved_at_80_and_no_larger(): void {
+		$sent    = $this->photo( 2400, 1800, 80 );
+		$graphic = $this->uploaded( $sent );
+		$saved   = self::stored( $graphic->fileName() );
+		self::assertSame( array( 80, 80 ), array( self::quality( $sent ), self::quality( $saved ) ), 'saved at the quality it was sent at' );
+		// Decoded and encoded again with the same tables: within 2 % of what was sent, by a little either way.
+		self::assertLessThanOrEqual( (int) ( filesize( $sent ) * 1.02 ), (int) filesize( $saved ), sprintf( '%d bytes sent, %d saved', filesize( $sent ), filesize( $saved ) ) );
+	}
+
+	// D-3081: above 92 a print gains nothing, so a JPEG sent at 98 is saved at 92.
+	public function test_a_jpeg_sent_at_98_is_saved_at_92(): void {
+		$sent    = $this->photo( 1200, 900, 98 );
+		$graphic = $this->uploaded( $sent );
+		self::assertSame( array( 98, 92 ), array( self::quality( $sent ), self::quality( self::stored( $graphic->fileName() ) ) ) );
+	}
+
+	// D-3081: GD reads no quality, so under GD a JPEG is saved at 92 as before, whatever it was sent at.
+	public function test_under_gd_a_jpeg_is_saved_at_92(): void {
+		$gd = static fn(): array => array( WP_Image_Editor_GD::class );
+		add_filter( 'wp_image_editors', $gd );
+		try {
+			$graphic = $this->uploaded( $this->photo( 1200, 900, 80 ) );
+		} finally {
+			remove_filter( 'wp_image_editors', $gd );
+		}
+		self::assertSame( 92, self::quality( self::stored( $graphic->fileName() ) ) );
+	}
+
+	/**
+	 * A JPEG's quality, as ImageMagick estimates it from its tables.
+	 *
+	 * @param string $path The file.
+	 */
+	private static function quality( string $path ): int {
+		self::assertTrue( class_exists( Imagick::class ), 'the integration site has Imagick, which reads the quality' );
+		$probe = new Imagick();
+		$probe->pingImage( 'jpeg:' . $path );
+		$quality = $probe->getImageCompressionQuality();
+		$probe->clear();
+		return $quality;
+	}
+
 	/**
 	 * Upload a file as the visitor.
 	 *
@@ -227,10 +277,11 @@ final class GraphicDisplayTest extends CartTestCase {
 	/**
 	 * A photo-like JPEG: smooth colour with a little grain.
 	 *
-	 * @param int $width  Its width.
-	 * @param int $height Its height.
+	 * @param int $width   Its width.
+	 * @param int $height  Its height.
+	 * @param int $quality Its quality.
 	 */
-	private function photo( int $width, int $height ): string {
+	private function photo( int $width, int $height, int $quality = 85 ): string {
 		$image = imagecreatetruecolor( $width, $height );
 		self::assertNotFalse( $image );
 		for ( $y = 0; $y < $height; $y += 4 ) {
@@ -241,7 +292,7 @@ final class GraphicDisplayTest extends CartTestCase {
 			imagesetpixel( $image, wp_rand( 0, $width - 1 ), wp_rand( 0, $height - 1 ), (int) imagecolorallocate( $image, wp_rand( 0, 255 ), wp_rand( 0, 255 ), wp_rand( 0, 255 ) ) );
 		}
 		$path = (string) wp_tempnam( 'photo.jpg' );
-		imagejpeg( $image, $path, 85 );
+		imagejpeg( $image, $path, $quality );
 		$this->made[] = $path;
 		return $path;
 	}

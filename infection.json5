@@ -185,6 +185,9 @@
 			// has none, and GraphicRouteTest and PlacementRouteTest own and place a graphic through it (D-2461).
 			"Adapter/ShopSession.php",
 			"Adapter/WpGraphicImages.php",
+			// ImageMagick's ping of the file sent and the editor's class: GraphicDisplayTest, a JPEG at 80 saved at 80, one
+			// at 98 at 92 and one under GD at 92; the bounds, SaveQuality, are mutated (D-3081).
+			"Adapter/SourceQuality.php",
 			// WordPress's image editor's save, its filters and the file it wrote: GraphicDisplayTest, an editor that writes
 			// elsewhere leaving no file, and LayerRenditionsTest; the check of what it returned, SavedImage, is mutated (D-2299).
 			"Adapter/EditorSave.php",

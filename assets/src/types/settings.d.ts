@@ -69,11 +69,11 @@ export interface CbuildSettings {
 	 */
 	rate_limit?: number;
 	/**
-	 * The largest file a shopper may upload as their own graphic, in MiB, from 1.9.0 (D-2079, D-2112). Left out, 10.
+	 * The largest file a shopper may upload as their own graphic, in MiB, from 1.9.0 (D-2079, D-2112). Left out, 25 (10 before 1.10.0, D-3080).
 	 */
 	graphic_megabytes?: number;
 	/**
-	 * The most pixels a shopper's graphic may claim in its header, in millions, from 1.9.0. Left out, 30.
+	 * The most pixels a shopper's graphic may claim in its header, in millions, from 1.9.0. Left out, 50 (30 before 1.10.0, D-3080).
 	 */
 	graphic_megapixels?: number;
 	/**

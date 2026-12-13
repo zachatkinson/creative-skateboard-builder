@@ -655,7 +655,7 @@ final class SiteHealthTest extends IntegrationTestCase {
 		self::assertSame( array( 'version', 'schema', 'order', 'mapping', 'discount', 'coupons', 'rate', 'proxy', 'assembly', 'recommended', 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_hourly', 'graphic_site_count', 'graphic_unordered_days', 'graphic_ordered_days', 'graphic_space_margin', 'myBuilds', 'graphic_print_dpi', 'graphic_lead_days', 'graphic_white', 'graphic_print_type', 'graphic_print_bleed', 'graphic_refusals', 'switch_defaults', 'index', 'failedJobs', 'freeSpace' ), array_keys( $section['fields'] ) );
 		// The release audit's UPD-10 (D-2279): the graphics' seven settings and My builds' address, at their defaults.
 		self::assertSame(
-			array( 10, 30, 5, 30, 200, 7, 90, 500, 'my-builds' ),
+			array( 25, 50, 5, 30, 200, 7, 90, 500, 'my-builds' ),
 			array_map( static fn( string $key ): mixed => $section['fields'][ $key ]['value'], array( 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_hourly', 'graphic_site_count', 'graphic_unordered_days', 'graphic_ordered_days', 'graphic_space_margin', 'myBuilds' ) )
 		);
 		self::assertSame( 'Free space to keep (MB)', $section['fields']['graphic_space_margin']['label'] );

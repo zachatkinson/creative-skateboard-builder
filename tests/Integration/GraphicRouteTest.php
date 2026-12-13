@@ -148,9 +148,9 @@ final class GraphicRouteTest extends IntegrationTestCase {
 			self::assertSame( $code, $refused->get_data()['code'] ?? null, $file );
 		}
 		$big = $this->copy( 'plain.png' );
-		file_put_contents( $big, str_repeat( "\0", 10 * 1048576 ), FILE_APPEND ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- A file over 10 MB, made for the test.
+		file_put_contents( $big, str_repeat( "\0", 25 * 1048576 ), FILE_APPEND ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- A file over 25 MB, the default (D-3080), made for the test.
 		self::assertAnswered( 413, $this->upload( $big ) );
-		self::assertSame( 'cbuild_graphic_bytes', $this->upload( $big )->get_data()['code'] ?? null, 'over 10 MB' );
+		self::assertSame( 'cbuild_graphic_bytes', $this->upload( $big )->get_data()['code'] ?? null, 'over 25 MB' );
 		self::assertSame( 0, self::records(), 'nothing refused is kept' );
 
 		foreach ( array( 'payload.png' => 'cbuild-payload', 'polyglot.jpg' => 'cbuild-polyglot', 'exif.jpg' => 'cbuild-camera-secret' ) as $file => $hidden ) {

@@ -22,8 +22,8 @@ use PHPUnit\Framework\TestCase;
 final class GraphicSettingsTest extends TestCase {
 
 	private const DEFAULTS = array(
-		'graphic_megabytes'      => 10,
-		'graphic_megapixels'     => 30,
+		'graphic_megabytes'      => 25,
+		'graphic_megapixels'     => 50,
 		'graphic_count'          => 5,
 		'graphic_hourly'         => 30,
 		'graphic_site_count'     => 200,
@@ -35,8 +35,8 @@ final class GraphicSettingsTest extends TestCase {
 	public function test_the_ranges_are_the_limits_and_the_retentions(): void {
 		self::assertSame(
 			array(
-				'graphic_megabytes'      => array( 1, 50, 10 ),
-				'graphic_megapixels'     => array( 1, 100, 30 ),
+				'graphic_megabytes'      => array( 1, 50, 25 ),
+				'graphic_megapixels'     => array( 1, 100, 50 ),
 				'graphic_count'          => array( 1, 20, 5 ),
 				'graphic_hourly'         => array( 1, 500, 30 ),
 				'graphic_site_count'     => array( 10, 10000, 200 ),
