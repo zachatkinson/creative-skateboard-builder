@@ -285,7 +285,6 @@
 		"tools/upgrade/calls.php <-> tools/upgrade/calls.php (8 lines)",
 		"tools/upgrade/calls.php <-> tools/upgrade/calls.php (9 lines)",
 		"tools/upgrade/graph.php <-> tools/upgrade/straddle.php (15 lines)",
-		"tools/upgrade/screens.mjs <-> tools/upgrade/upload.mjs (10 lines)",
 		"tools/upgrade/seed.php <-> tools/upgrade/seed.php (10 lines)"
 	]
 }
