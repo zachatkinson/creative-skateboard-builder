@@ -88,6 +88,7 @@ final class Bindings {
 			Port\ChartNames::class       => Repository\ChartNamesRepository::class,
 			Port\PartRanks::class        => Adapter\WooPartRanks::class,
 			Port\SavedBuildStore::class  => Repository\SavedBuildRepository::class,
+			Port\LastSavedBuild::class   => Repository\LastSavedBuildRepository::class,
 			Port\ErasureMarks::class     => Repository\SavedBuildRepository::class,
 			Port\WheelPacks::class       => Adapter\WooWheelPacks::class,
 		) + GraphicWiring::bindings();

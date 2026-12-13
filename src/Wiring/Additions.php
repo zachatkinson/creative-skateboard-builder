@@ -90,7 +90,7 @@ final class Additions {
 			// 1.9.0: a saved build keeps the shopper's own graphic placed on its deck (Zach's answer to S6, D-2150).
 			// From 1.10.0, the decks measured with the shop's bleed (D-2511).
 			self::adds( Service\ArtPlacing::class, static fn( Service\ArtPlacing $placing, Container $c ): object => $placing->withPrinting( $c->get( Port\PrintTerms::class ) )->withRemoved( $c->get( Service\RemovedGraphics::class ) ) ),
-			self::adds( Service\SavedBuilds::class, static fn( Service\SavedBuilds $saved, Container $c ): object => $saved->withArt( $c->get( Service\ArtPlacing::class ) ) ),
+			self::saved(),
 			// 1.10.0: the free space's test and Info tab line (D-2549), the graphics' tests (#294, D-2731) and the graphics'
 			// name key's (D-2705), built when Site Health runs, none while the shop offers no graphic (D-2770).
 			self::adds( Health\SiteHealth::class, static fn( Health\SiteHealth $health, Container $c ): object => $health->withSpace( $c->lazy( Health\SpaceHealth::class ) )->withGraphics( $c->lazy( Health\GraphicHealth::class ) )->withUsed( $c->lazy( Port\GraphicsUsed::class ) )->withNameKey( $c->lazy( Health\NameKeyHealth::class ), $c->lazy( Health\NameKeyAction::class ) ) ),
@@ -123,6 +123,19 @@ final class Additions {
 			// emails' notes say the graphic, its returns notice and the days it adds (D-2817).
 			self::adds( Order\CustomerOrderHooks::class, static fn( Order\CustomerOrderHooks $hooks, Container $c ): object => $hooks->withGraphics( $c->lazy( Port\GraphicReviews::class ), $c->lazy( Order\GraphicMail::class ), $c->lazy( Order\GraphicLineSaid::class ) ) ),
 			self::adds( Order\WorkshopView::class, static fn( Order\WorkshopView $view, Container $c ): object => $view->withGraphics( $c->get( Port\GraphicReviews::class ) ) ),
+		);
+	}
+
+	/**
+	 * The saved builds' additions: a saved build keeps the graphic placed on its deck (1.9.0, D-2150), and the deck
+	 * step's question reads the one build it asks for (1.10.0, the release audit's ALL-D-4, D-3026).
+	 *
+	 * @return array<class-string, callable(object, Container): object>
+	 */
+	private static function saved(): array {
+		return array_merge(
+			self::adds( Service\SavedBuilds::class, static fn( Service\SavedBuilds $saved, Container $c ): object => $saved->withArt( $c->get( Service\ArtPlacing::class ) ) ),
+			self::adds( Front\RememberedWidth::class, static fn( Front\RememberedWidth $width, Container $c ): object => $width->withLast( $c->get( Port\LastSavedBuild::class ) ) ),
 		);
 	}
 
