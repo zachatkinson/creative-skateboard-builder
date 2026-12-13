@@ -130,6 +130,7 @@ final class GraphicCartHooks implements Hookable {
 	public function validated( mixed $product, mixed $item = null ): void {
 		unset( $product );
 		if ( is_array( $item ) && isset( $item[ GraphicLineKeys::CART ] ) && ( $this->checkout )()->gone( $item[ GraphicLineKeys::CART ] ) ) {
+			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- The status is an integer of GraphicRefusalStatus's map, no output.
 			throw new RouteException( esc_html( OrderRefusal::NotOnDeck->value ), esc_html( ProofWords::refused( OrderRefusal::NotOnDeck ) ), GraphicRefusalStatus::of( OrderRefusal::NotOnDeck ) );
 		}
 	}
@@ -190,6 +191,7 @@ final class GraphicCartHooks implements Hookable {
 		}
 		$refusal = $this->judge( $checkout, $id, $sent );
 		if ( null !== $refusal ) {
+			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- The status is an integer of GraphicRefusalStatus's map, no output.
 			throw new RouteException( esc_html( $refusal->value ), esc_html( ProofWords::refused( $refusal ) ), GraphicRefusalStatus::of( $refusal ) );
 		}
 		return $data;

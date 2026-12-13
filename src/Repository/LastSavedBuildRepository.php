@@ -44,6 +44,7 @@ final class LastSavedBuildRepository implements LastSavedBuild {
 	 */
 	public function last( int $user ): ?SavedBuild {
 		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A repository: SQL lives here (docs/STANDARDS.md). The plugin's own table, read once a request for the deck step; a cache over it would be a second thing to keep current.
 		$uuid = $wpdb->get_var( $wpdb->prepare( 'SELECT uuid FROM %i WHERE user_id = %d ORDER BY updated_at DESC, id DESC LIMIT 1', Tables::builds(), $user ) );
 		if ( ! is_string( $uuid ) ) {
 			return null;
