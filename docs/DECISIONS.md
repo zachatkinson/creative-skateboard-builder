@@ -1869,6 +1869,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3102 · The text's lightness is written once in the builder's tokens · 2026-12-13](#d-3102--the-texts-lightness-is-written-once-in-the-builders-tokens--2026-12-13)
 - [D-3103 · The link a saved build opened without its graphic shows is a state link, as the rail's · 2026-12-13](#d-3103--the-link-a-saved-build-opened-without-its-graphic-shows-is-a-state-link-as-the-rails--2026-12-13)
 - [D-3104 · The graphic editor's chunk is split by job · 2026-12-13](#d-3104--the-graphic-editors-chunk-is-split-by-job--2026-12-13)
+- [D-3105 · The Builder block's sidebar links by the IDs the server hands it · 2026-12-13](#d-3105--the-builder-blocks-sidebar-links-by-the-ids-the-server-hands-it--2026-12-13)
 - [D-3106 · The editor's script and the server draw a move from one fixture · 2026-12-13](#d-3106--the-editors-script-and-the-server-draw-a-move-from-one-fixture--2026-12-13)
 - [D-3107 · No risers' press reads the stage before it writes the room it keeps · 2026-12-13](#d-3107--no-risers-press-reads-the-stage-before-it-writes-the-room-it-keeps--2026-12-13)
 
@@ -26233,6 +26234,16 @@ They do not cover the tickets' sentence drawn on the page in a browser, nor a ph
 Each module's state stays in the module that changes it, so nothing is shared by a second copy. The browser map lists the new modules as new until the next coverage run.
 
 **Tests.** A split changes no behaviour, so none is red: `graphic-editor.test.ts` and `graphic-actions.test.ts` pass unchanged against the entry (52 tests), and the TypeScript, ESLint and the size gate pass.
+
+**Status:** Accepted.
+
+### D-3105 · The Builder block's sidebar links by the IDs the server hands it · 2026-12-13
+
+**Context.** The 1.10.0 cohesion review's COH-T-9: `assets/src/builder/index.ts`, the block's editor script, wrote the IDs of the two controls its sidebar's links lead to (D-2492), `cbuild-kit-settings-start_button` on the kit's Build tab and `cbuild-terms-switch_start_button` in the settings, which the server makes (`Admin\BuildTab\Cards::at()`, `Admin\Settings\Controls::term()`). A renamed control would leave the links at the page's top with no test failing. `Admin\SettingsPage::kitsOwn()` wrote the first of them by hand as well.
+
+**Decision.** `Admin\BlockLinks` makes the two IDs from the forms' own helpers and hands them to the block's editor script before it runs, as `var cbuildBlockLinks = {"kit":…,"shop":…};` (`wp_add_inline_script()`, `before`), on `enqueue_block_editor_assets`. `BuilderHooks` hooks it, so no hookable more is built at boot (the container's caps on what each scope builds are unchanged). The script reads them, and leads to the page's top where none is handed, as on a site whose editor runs an older copy. `SettingsPage::kitsOwn()` makes its link with `Cards::at()`. The global is new in 1.10.0 and no API: it is the editor script's alone.
+
+**Tests.** Red, `block.test.ts` "leads to the controls whose IDs the server hands it, and to each page’s top where it hands none", handed `kit-control` and `shop-control`: received `post.php?post=7&action=edit#cbuild-kit-settings-start_button`, the hard-coded ID. `BlockLinksTest` (integration) holds the inline script to the IDs the Build tab and the settings draw (`BuildTabTest` and `TermsTest` hold those), and the hook to `BuilderHooks`. Break: the script's links back to the written IDs, the same red.
 
 **Status:** Accepted.
 

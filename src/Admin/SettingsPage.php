@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards as KitCards;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\PrintTermFields;
 use CreativeBranding\SkateboardBuilder\Words\NoGraphicDeckWords;
 use CreativeBranding\SkateboardBuilder\Port\GraphicsUsed;
@@ -217,7 +218,7 @@ final class SettingsPage extends WC_Settings_Page {
 		foreach ( $kits as $kit ) {
 			$rows[] = array(
 				'name' => $kit['name'],
-				'edit' => $kit['edit'] . '#cbuild-kit-settings-' . $kit['own'][0],
+				'edit' => $kit['edit'] . '#' . KitCards::at( 'settings.' . $kit['own'][0] ),
 				'own'  => ListWords::joined( array_map( static fn( string $key ): string => $names[ ShopSwitches::FIELD . $key ]['label'], $kit['own'] ) ),
 			);
 		}

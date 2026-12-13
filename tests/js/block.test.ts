@@ -2,7 +2,7 @@
  * The Builder block in the editor (D-144): a kit chosen in the sidebar from the shop's products, searched as the owner
  * types, and the server's own render as the preview. The block is dynamic, so it saves nothing.
  */
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { mount, registered, type Element } from './support/editor';
 import { answers, asked } from './support/api-fetch';
 import { plain } from '../../assets/src/builder/index';
@@ -242,6 +242,40 @@ describe( "a product's title", () => {
 // D-2492: the sidebar names the chosen kit, with links to where its features are set: its Build tab, and the shop's
 // defaults a feature set to Shop default follows.
 describe( "the chosen kit's features", () => {
+	// The controls' IDs are the server's, handed before the script runs (COH-T-9, D-3105): the Build tab's and the
+	// settings' own, as Admin\BlockLinks gives them.
+	beforeEach( () => {
+		window.cbuildBlockLinks = {
+			kit: 'cbuild-kit-settings-start_button',
+			shop: 'cbuild-terms-switch_start_button',
+		};
+	} );
+
+	afterEach( () => {
+		delete window.cbuildBlockLinks;
+	} );
+
+	it( 'leads to the controls whose IDs the server hands it, and to each page’s top where it hands none', () => {
+		window.cbuildBlockLinks = { kit: 'kit-control', shop: 'shop-control' };
+		expect(
+			links( edit( 7 ).render() ).map( ( [ href ] ) => href )
+		).toEqual( [
+			'post.php?post=7&action=edit#kit-control',
+			'admin.php?page=wc-settings&tab=cbuild#shop-control',
+		] );
+		delete window.cbuildBlockLinks;
+		expect(
+			links( edit( 7 ).render() ).map( ( [ href ] ) => href )
+		).toEqual( [
+			'post.php?post=7&action=edit',
+			'admin.php?page=wc-settings&tab=cbuild',
+		] );
+		window.cbuildBlockLinks = { kit: '', shop: 'shop-control' };
+		expect( links( edit( 7 ).render() )[ 0 ]?.[ 0 ] ).toBe(
+			'post.php?post=7&action=edit'
+		);
+	} );
+
 	function links( tree: unknown ) {
 		return find( tree, 'a' ).map( ( link ) => [
 			link.props.href,
