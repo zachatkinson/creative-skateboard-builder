@@ -7904,6 +7904,14 @@ msgid_plural "One page prints the first %1$s orders. %2$s more were picked: prin
 msgstr[0] "Une page imprime les %1$s premières commandes. %2$s autre commande a été choisie : imprimez-la à partir de la page suivante de la liste."
 msgstr[1] "Une page imprime les %1$s premières commandes. %2$s autres commandes ont été choisies : imprimez-les à partir de la page suivante de la liste."
 
+#. translators: 1: how many tickets one page prints, such as 500; 2: how many more boards the orders hold.
+#: templates/admin/tickets.php:54
+#, php-format
+msgid "One page prints the first %1$s tickets. %2$s more board is on these orders: print fewer orders at a time."
+msgid_plural "One page prints the first %1$s tickets. %2$s more boards are on these orders: print fewer orders at a time."
+msgstr[0] "Une page imprime les %1$s premières fiches. Ces commandes comptent %2$s planche de plus : imprimez moins de commandes à la fois."
+msgstr[1] "Une page imprime les %1$s premières fiches. Ces commandes comptent %2$s planches de plus : imprimez moins de commandes à la fois."
+
 #. translators: %s: the order's number.
 #: templates/admin/tickets.php:66
 #, php-format
