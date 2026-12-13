@@ -25960,7 +25960,7 @@ They do not cover a browser stopping a paste at the field's limit (ALL-R-3), whi
 
 **Tests.** Red first:
 
-- ALL-D-4: `LastSavedBuildTest::test_the_deck_steps_question_reads_one_build_and_not_the_customers_list`, "never the whole list. Failed asserting that 'SELECT uuid, user_id, kit_id, picks, … LIMIT 100' does not match PCRE pattern". `RememberedWidthTest` holds the with-er and the copy without it.
+- ALL-D-4: `SavedBuildRepositoryTest::test_the_deck_steps_question_reads_one_build_and_not_the_customers_list` (written as `LastSavedBuildTest`, and moved beside the repository's own cases so their set-up is written once), "never the whole list. Failed asserting that 'SELECT uuid, user_id, kit_id, picks, … LIMIT 100' does not match PCRE pattern". `RememberedWidthTest` holds the with-er and the copy without it.
 - ALL-E6: `WheelFacesTest::test_a_photo_still_missing_after_the_hour_is_looked_for_again_and_not_logged_again`, "logged once, not once an hour. Failed asserting that actual size 3 matches expected size 1."
 - ALL-F-6: `TicketPageTest::test_one_page_prints_at_most_five_hundred_tickets`, "Failed asserting that actual size 10499 matches expected size 500."
 - P-17: `PreviousMethodsRuleTest::test_a_value_narrowed_to_a_new_interface_that_has_the_method_is_not_reported`, lines 29 and 31 of `data/Narrowed.php` reported for `GraphicFiles`.

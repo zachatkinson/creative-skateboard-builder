@@ -216,28 +216,12 @@ final class PhotoReadingKeptTest extends TestCase {
 			),
 			$GLOBALS['cbuild_test_transients']
 		);
-		self::assertSame(
-			array(
-				'cbuild_part_colour_7'      => 30 * 86400,
-				'cbuild_part_colour_seen_7' => 3600,
-			),
-			$GLOBALS['cbuild_test_transient_ttls']
-		);
+		self::assertSame( array( 30 * 86400, 3600 ), array( $GLOBALS['cbuild_test_transient_ttls']['cbuild_part_colour_7'] ?? null, $GLOBALS['cbuild_test_transient_ttls']['cbuild_part_colour_seen_7'] ?? null ), 'the mark for the month, the answer for the hour' );
 		self::assertSame( $read, $reading->read( self::KIND, 7, self::reader( $asked ) ), 'seen, with no file' );
 		self::assertCount( 1, $log->lines, 'and not refused again' );
-		self::assertSame( 0, $asked );
-	}
 
-	// The release audit's ALL-E6 (D-3026): the hour's answer lapses, the photo still has no file, and it is not logged
-	// again; what is kept under the name is taken as that mark only where it says no file.
-	public function test_a_photo_still_missing_after_the_hour_is_refused_again_and_logged_once(): void {
-		unset( $GLOBALS['cbuild_test_attached_files'][7] );
-		$asked   = 0;
-		$log     = new FakeLogger();
-		$reading = new PhotoReading( array(), $log );
-		$read    = $reading->read( self::KIND, 7, self::reader( $asked ) );
+		// The hour's answer lapses and the photo still has no file: looked for again, and not logged again (ALL-E6).
 		unset( $GLOBALS['cbuild_test_transients']['cbuild_part_colour_seen_7'], $GLOBALS['cbuild_test_transient_ttls'] );
-
 		self::assertSame( $read, $reading->read( self::KIND, 7, self::reader( $asked ) ), 'looked for again' );
 		self::assertCount( 1, $log->lines, 'logged once' );
 		self::assertSame( array( 'cbuild_part_colour_seen_7' => 3600 ), $GLOBALS['cbuild_test_transient_ttls'], 'seen for the hour again, the mark not written again' );

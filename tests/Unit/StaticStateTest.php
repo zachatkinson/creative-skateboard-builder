@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit;
 
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -19,8 +20,6 @@ use PHPUnit\Framework\TestCase;
  */
 final class StaticStateTest extends TestCase {
 
-	private const SRC = __DIR__ . '/../../src/';
-
 	/**
 	 * The files that may: the bootstrap, which holds whether it booted and the container, and the title's guard for
 	 * 1.6.0's static callers, which 1.9.0's container still lists and which goes in 1.11.0 (D-1799, D-2584).
@@ -28,23 +27,7 @@ final class StaticStateTest extends TestCase {
 	private const MAY = array( 'Front/PageTitle.php', 'Plugin.php' );
 
 	public function test_no_class_but_the_bootstrap_keeps_a_static_property(): void {
-		$found = array();
-		$files = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::SRC, \FilesystemIterator::SKIP_DOTS ) );
-		foreach ( $files as $file ) {
-			if ( ! $file instanceof \SplFileInfo || 'php' !== $file->getExtension() ) {
-				continue;
-			}
-			// Code alone: a comment may name one.
-			$code = '';
-			foreach ( \PhpToken::tokenize( (string) file_get_contents( $file->getPathname() ) ) as $token ) {
-				$code .= $token->is( array( T_COMMENT, T_DOC_COMMENT ) ) ? '' : $token->text;
-			}
-			// A property declared static, with or without its type, and a static variable of a function.
-			if ( 1 === preg_match( '/\bstatic\s+(?:\??[\w\\\\|]+\s+)?\$\w+\s*(?:=|;)/', $code ) ) {
-				$found[] = substr( $file->getPathname(), strlen( self::SRC ) );
-			}
-		}
-		sort( $found );
-		self::assertSame( self::MAY, $found );
+		// A property declared static, with or without its type, and a static variable of a function.
+		self::assertSame( self::MAY, SourceCode::matching( '/\bstatic\s+(?:\??[\w\\\\|]+\s+)?\$\w+\s*(?:=|;)/' ) );
 	}
 }
