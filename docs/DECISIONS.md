@@ -1865,6 +1865,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3059 · The cart benchmark holds an add with a graphic after the process's first, at 42 queries · 2026-12-12](#d-3059--the-cart-benchmark-holds-an-add-with-a-graphic-after-the-processs-first-at-42-queries--2026-12-12)
 - [D-3060 · GD writes the print file to the disk, at the fastest deflate level · 2026-12-12](#d-3060--gd-writes-the-print-file-to-the-disk-at-the-fastest-deflate-level--2026-12-12)
 - [D-3061 · GD draws a print file with no flood fill, and a graphic that is not turned straight onto the sheet · 2026-12-12](#d-3061--gd-draws-a-print-file-with-no-flood-fill-and-a-graphic-that-is-not-turned-straight-onto-the-sheet--2026-12-12)
+- [D-3070 · Under a persistent object cache the lane's reset deletes the log keys it can name, and My builds' query count starts from a cold request · 2026-12-13](#d-3070--under-a-persistent-object-cache-the-lanes-reset-deletes-the-log-keys-it-can-name-and-my-builds-query-count-starts-from-a-cold-request--2026-12-13)
 
 ## The decisions
 
@@ -26179,5 +26180,21 @@ They do not cover the tickets' sentence drawn on the page in a browser, nor a ph
 **Consequences.** On lane 2 on 12 December, beside other lanes' suites, the benchmark's 300 DPI file rises 241 MB where it rose 454 MB, and the 600 DPI file 768 MB where it rose 1,361 MB. The times are in docs/BENCHMARK.md with the load they were taken under.
 
 **Tests.** `GraphicPrintBenchmarkTest`, GD at 300 DPI, on D-3060's code: "PHP's memory rose 453.9 MB making the file. Failed asserting that 453.882080078125 is equal to 266.0266160964966 or is less than 266.0266160964966." With the scaled copy back: 355.5 MB. With the flood fill back: 339.5 MB. `PrintFileTest::test_gd_draws_a_turned_graphic_and_the_bleed_on_every_side`, new, holds the turned path, which no test drew under GD.
+
+**Status:** Accepted.
+
+### D-3070 · Under a persistent object cache the lane's reset deletes the log keys it can name, and My builds' query count starts from a cold request · 2026-12-13
+
+**Context.** Issue #322: CI's object cache leg failed two integration tests that pass without one. With a persistent object cache, `set_transient()` puts a transient in the cache's `transient` group and writes no options row (`wp-includes/option.php`:1541, `set_transient()`), so `tools/lane-reset.php`, which found the `cbuild_logged_` keys by their rows, found none and left them. And `SavedBuildsPageTest`'s two query counts read 99 queries for one build with a graphic and 104 for twenty. The queries, logged for both counts with the cache and without, differ in two things only, neither a build's: the term meta of the kit's parts' eleven categories, read in one query when an earlier step of the test process had left them all in WordPress's lazy-load queue and in six when it had not (a fresh request has an empty queue and reads them a part's categories at a time: four, two, then one each, seven queries); and WooCommerce's `wc_term_counts` transient, which `wp_cache_flush()` empties under the cache and leaves in the options table without one, so one count paid for making it again (twenty queries without the cache) and the other did not. The page's own queries (the builds' posts and their meta, each one query for any number of builds) were the same.
+
+**Decision.**
+
+- The reset also deletes by name, with `delete_transient()`, every log key that is a whole name (`cbuild_lane_reset_logged()`), which takes it off wherever it lives, as it already did the counts and the renditions' wait. `LogKeysDocsTest` holds the list to the keys `src/` writes, so a new whole-name key cannot be missed.
+- A key that ends in a value (a kit's ID, a rendition's step, an editor's error code, a failure's hash) is still found by its row alone. WordPress's object cache API has no call that lists keys (`wp-includes/cache.php` in WordPress 7.2: add, replace, set, get, delete, each with its `_multiple`, incr, decr, flush, flush_runtime, flush_group and the group and blog calls), a failure's hash cannot be named in advance, and `wp_cache_flush_group( 'transient' )` would take a kit's draft and every other plugin's transients. So under a persistent cache such a key stays until its hour ends. The lanes' sites have no persistent cache, which is where the reset runs; `LaneResetTest` checks a failure's key only without one, and says why.
+- Each count in `SavedBuildsPageTest` starts from what a cold request meets (`cold()`): the page drawn once, the cache flushed, `wc_term_counts` deleted and the term meta queue emptied. With that the counts are equal both ways: 105 queries for one build and for twenty with the cache, 121 without. The allowance of two stays.
+
+**Tests.** `LaneResetTest` under the cache, on the old reset: "Failed asserting that 1 is false" at :87 (the issue's), and with the new test "the log lines and the renditions' wait, each counted once. Failed asserting that 1 is identical to 2" at :83. `SavedBuildsPageTest::test_my_builds_makes_as_many_queries_for_twenty_builds_with_a_graphic_as_for_one` under the cache, before: "99 queries for one build with a graphic, 104 for twenty. Failed asserting that 104 is equal to 101 or is less than 101." Deliberate break: one query added to `SavedGraphicLine::said()`, which runs for each build, fails it both ways: "106 queries for one build with a graphic, 125 for twenty" with the cache and "122 … 141" without.
+
+**Consequences.** A persistent object cache's site keeps a value-named log key through a reset for up to an hour; that only holds back a log line. My builds reads its parts' category meta in seven queries on a cold request, a fixed number for the kit, not for the builds; priming it in one is left as a note for the owner.
 
 **Status:** Accepted.

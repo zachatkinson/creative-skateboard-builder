@@ -67,7 +67,9 @@ final class LaneResetTest extends IntegrationTestCase {
 			$tally->add( hash( 'sha256', $key ), 3600 );
 		}
 		$tally->add( hash( 'sha256', 'graphic|a' ), 3600 );
-		set_transient( Options::TRANSIENT_PREFIX . 'logged_upload_refused', 1, HOUR_IN_SECONDS );
+		set_transient( Options::TRANSIENT_PREFIX . 'logged_graphic_site_full', 1, HOUR_IN_SECONDS );
+		$route = Options::TRANSIENT_PREFIX . 'logged_route_' . md5( \RuntimeException::class );
+		set_transient( $route, 1, HOUR_IN_SECONDS );
 		set_transient( Options::RENDITIONS_FAILED, 1, DAY_IN_SECONDS );
 		$draft = Options::TRANSIENT_PREFIX . 'kit_draft_7_1';
 		set_transient( $draft, array( 'kept' ), HOUR_IN_SECONDS );
@@ -78,13 +80,19 @@ final class LaneResetTest extends IntegrationTestCase {
 		$said = cbuild_lane_reset();
 
 		self::assertSame( 3, $said['graphics'], 'the three graphics no order holds' );
+		self::assertSame( wp_using_ext_object_cache() ? 2 : 3, $said['held'], 'the log lines and the renditions\' wait, each counted once' );
 		foreach ( $unordered as $id ) {
 			self::assertNull( get_post( $id ), 'an unordered graphic is deleted' );
 		}
 		self::assertNotNull( get_post( $ordered ), 'an order\'s graphic is kept' );
 		self::assertSame( 0, self::countRows(), 'no upload, placement or minute count is left' );
 		self::assertSame( 1, $tally->add( hash( 'sha256', 'graphic|a' ), 3600 ), 'so an address\'s count starts again' );
-		self::assertFalse( get_transient( Options::TRANSIENT_PREFIX . 'logged_upload_refused' ), 'the hour\'s once-only log lines go' );
+		self::assertFalse( get_transient( Options::TRANSIENT_PREFIX . 'logged_graphic_site_full' ), 'the hour\'s once-only log lines go' );
+		// A key that ends in a failure's hash is found by its row alone; a persistent object cache keeps no row and its
+		// API lists no key, so the reset cannot name it there (D-3070).
+		if ( ! wp_using_ext_object_cache() ) {
+			self::assertFalse( get_transient( $route ), 'a failure\'s too, found by its row' );
+		}
 		self::assertFalse( get_transient( Options::RENDITIONS_FAILED ), 'and the renditions\' wait after a failure' );
 		self::assertSame( array( 'kept' ), get_transient( $draft ), 'a transient that is no count is kept' );
 		self::assertSame( 0, cbuild_lane_reset()['graphics'], 'a second reset finds nothing' );

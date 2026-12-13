@@ -793,6 +793,23 @@ final class SavedBuildsPageTest extends CartTestCase {
 	}
 
 	/**
+	 * The site as a cold request to My builds meets it, the same before each count (D-3070): the page drawn once, for
+	 * what a PHP process does only the first time, then nothing cached. Two things outlive `wp_cache_flush()` unevenly
+	 * and are put right here. WooCommerce's term counts are a transient, `wc_term_counts`, which the flush empties
+	 * under a persistent object cache and leaves in the options table without one, so one count paid for making them
+	 * again and the next did not. And the terms whose meta WordPress has yet to read wait in a queue the process keeps,
+	 * so the first count read every term's meta in one query and the next read them a part's categories at a time, as a
+	 * request in a process of its own does.
+	 */
+	private function cold(): void {
+		$this->page();
+		wp_cache_flush();
+		delete_transient( 'wc_term_counts' );
+		wp_metadata_lazyloader()->reset_queue( 'term' );
+		$this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->forget();
+	}
+
+	/**
 	 * Audit 2 and 8: My builds' queries do not grow with the builds on it.
 	 */
 	public function test_my_builds_makes_as_many_queries_for_twenty_builds_as_for_one(): void {
@@ -800,18 +817,14 @@ final class SavedBuildsPageTest extends CartTestCase {
 		update_option( 'woocommerce_placeholder_image', 0 );
 		wp_set_current_user( $this->ana );
 		$this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ), 'Build 1' ) );
-		$this->page();
-		wp_cache_flush();
-		$this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->forget();
+		$this->cold();
 		$before = get_num_queries();
 		$this->page();
 		$one = get_num_queries() - $before;
 		for ( $i = 2; $i <= 20; $i++ ) {
 			$this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ), 'Build ' . $i ) );
 		}
-		$this->page();
-		wp_cache_flush();
-		$this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->forget();
+		$this->cold();
 		$before = get_num_queries();
 		$this->page();
 		$twenty = get_num_queries() - $before;
@@ -844,9 +857,7 @@ final class SavedBuildsPageTest extends CartTestCase {
 			$this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ), 'Build ' . $n ) );
 		};
 		$count = function (): int {
-			$this->page();
-			wp_cache_flush();
-			$this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->forget();
+			$this->cold();
 			$before = get_num_queries();
 			$html   = $this->page();
 			self::assertStringContainsString( 'Your graphic is kept until', $html );
