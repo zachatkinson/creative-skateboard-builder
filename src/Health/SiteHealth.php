@@ -187,7 +187,7 @@ final class SiteHealth implements Hookable {
 		add_filter( 'debug_information', array( $this, 'info' ) );
 		add_action( 'rest_api_init', array( $this, 'routes' ) );
 		$used  = $this->used;
-		$on    = static fn(): bool => null === $used || $used()->inUse();
+		$on    = static fn(): bool => WhileGraphicsUsed::holds( $used );
 		$space = $this->space;
 		if ( null !== $space ) {
 			add_filter( 'site_status_tests', static fn( mixed $tests ): mixed => $on() ? $space()->tests( $tests ) : $tests );
