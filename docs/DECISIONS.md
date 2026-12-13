@@ -1808,6 +1808,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2942 · Gate 17 holds the direct-access guard to a file's first 50 lines, and gate 39 refuses a catch with no variable below the floor · 2026-12-12](#d-2942--gate-17-holds-the-direct-access-guard-to-a-files-first-50-lines-and-gate-39-refuses-a-catch-with-no-variable-below-the-floor--2026-12-12)
 - [D-2943 · CI's static job has 25 minutes, since its coverage step alone takes 9 to 11 · 2026-12-12](#d-2943--cis-static-job-has-25-minutes-since-its-coverage-step-alone-takes-9-to-11--2026-12-12)
 - [D-2944 · Two visual baselines are remade for the smaller board rendition a phone now fetches · 2026-12-12](#d-2944--two-visual-baselines-are-remade-for-the-smaller-board-rendition-a-phone-now-fetches--2026-12-12)
+- [D-2945 · The object cache's and Yoast's downloads are tried again on an error · 2026-12-12](#d-2945--the-object-caches-and-yoasts-downloads-are-tried-again-on-an-error--2026-12-12)
 - [D-2950 · A line deleted between a refusal's two reads has a test · 2026-12-12](#d-2950--a-line-deleted-between-a-refusals-two-reads-has-a-test--2026-12-12)
 - [D-2951 · The editor list's two array_values() mutants: one killed, one removed with its call · 2026-12-12](#d-2951--the-editor-lists-two-array_values-mutants-one-killed-one-removed-with-its-call--2026-12-12)
 - [D-2952 · The profile's four timed-out mutants: three killed by assertion, the loop's step explained · 2026-12-12](#d-2952--the-profiles-four-timed-out-mutants-three-killed-by-assertion-the-loops-step-explained--2026-12-12)
@@ -25403,6 +25404,16 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 **Decision.** The two baselines are remade (`bash tools/visual.sh -g 'twentytwentyfive.*phone' --update-snapshots`), and no other. The change is D-2977's purpose showing in the picture, not a fault: the same layer, the same place, drawn from the rendition that fits.
 
 **Tests.** Red: "34 pixels (ratio 0.01 of all image pixels) are different. Snapshot: twentytwentyfive-light-phone-review.png" and the same for `-dark-`, run 49051846520. Proof of the cause: the old `sizes` in the tree, "2 passed". Green after: "2 passed" against the new baselines.
+
+**Status:** Accepted.
+
+### D-2945 · The object cache's and Yoast's downloads are tried again on an error · 2026-12-12
+
+**Context.** On 12 Dec 2026 WordPress.org answered 502 to some downloads for about an hour. CI's integration variants leg failed twice on it (run 49051848925): "curl: (22) The requested URL returned error: 502", then "Variant object-cache: FAILED" and "Variant yoast: FAILED", while the suite's own two variants in the same job passed. A site's start is already tried again under CI (D-565); these two downloads, made by `curl` inside the container, were not.
+
+**Decision.** `tools/object-cache.sh` and `tools/yoast.sh` fetch their plugin with `--retry 4 --retry-all-errors --retry-delay 5`: four more tries, five seconds apart, on any error. A long outage still fails the leg, in words, as it should. Nothing a test checks is changed.
+
+**Tests.** Red: the run above, twice. Green is the leg's next run. `composer gates` (ShellCheck among them) is clean.
 
 **Status:** Accepted.
 
