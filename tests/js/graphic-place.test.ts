@@ -179,10 +179,10 @@ describe( 'a move drawn before the answer', () => {
 	it( 'is drawn with the styles the server answers it with', () => {
 		expect( Object.keys( cases ).length ).toBeGreaterThan( 3 );
 		for ( const [ name, given ] of Object.entries( cases ) ) {
-			expect(
-				styles( framed( given.box ), given.bleed, given.place ),
-				name
-			).toEqual( { outside: given.outside, art: given.art } );
+			expect( {
+				name,
+				...styles( framed( given.box ), given.bleed, given.place ),
+			} ).toEqual( { name, outside: given.outside, art: given.art } );
 		}
 	} );
 } );
