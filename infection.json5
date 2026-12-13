@@ -197,6 +197,9 @@
 			"Adapter/ChosenEditor.php",
 			"Adapter/GraphicPosts.php",
 			"Adapter/SettingsOption.php",
+			// The option read as an array and some keys stored over the rest (P-18, D-3025), through SettingsOption above:
+			// SettingsPageTest proves each adapter's save in wp-env.
+			"Adapter/StoredSettings.php",
 			// A3's printing settings (1.10.0, D-2200) through WordPress's options, as OptionGraphicTerms. SettingsPageTest
 			// proves it; what it reads and keeps is Domain\Graphic\PrintSettings', which is mutated.
 			"Adapter/OptionPrintTerms.php",

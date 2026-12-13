@@ -59,9 +59,7 @@ final class OptionShopDefaults implements ShopDefaults {
 	 * @throws PluginException Where the settings would no longer match the schema.
 	 */
 	public function save( ShopSwitches $switches ): void {
-		$stored = get_option( Options::SETTINGS, array() );
-		$stored = array( ShopSwitches::SETTING => $switches->toArray() ) + ( is_array( $stored ) ? $stored : array() );
-		SettingsOption::write( $stored );
+		StoredSettings::over( array( ShopSwitches::SETTING => $switches->toArray() ) );
 		foreach ( WooKitMeta::live() as $kit ) {
 			$product  = wc_get_product( $kit );
 			$settings = $product instanceof WC_Product ? KitDocuments::read( $product, Options::META_KIT_SETTINGS ) : null;
