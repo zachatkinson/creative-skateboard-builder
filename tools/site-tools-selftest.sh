@@ -367,8 +367,8 @@ unrun=''
 for script in tools/upgrade/*; do
 	name="$(basename "$script")"
 	# A module another of these scripts imports is run by that script (D-3120).
-	grep -qF "upgrade/$name" tools/*.sh tools/upgrade/*.sh tools/*.mjs tests/Support/*.php tests/Unit/Tools/*.php package.json composer.json .github/workflows/*.yml 2> /dev/null \
-		|| grep -qF "from './$name'" tools/upgrade/*.mjs 2> /dev/null || unrun="$unrun $name"
+	if grep -qF "upgrade/$name" tools/*.sh tools/upgrade/*.sh tools/*.mjs tests/Support/*.php tests/Unit/Tools/*.php package.json composer.json .github/workflows/*.yml 2> /dev/null; then continue; fi
+	grep -qF "from './$name'" tools/upgrade/*.mjs 2> /dev/null || unrun="$unrun $name"
 done
 check "nothing in tools/upgrade/ is left for a hand to run:${unrun:- none} (ALL-N-6)" '[ -z "$unrun" ]'
 check "upgrade.sh draws the straddling page on a kit with a deck step, before the graph checks (ALL-N-6)" "awk '/upgrade\\/seed.php\" deck/ { d = NR } /upgrade\\/straddle.php/ && d { s = NR } /upgrade\\/graph.php\" check/ && s { ok = 1 } END { exit !ok }' tools/upgrade.sh && grep -qF \"'deck' === ( \\\$cbuild_args[0]\" tools/upgrade/seed.php"
