@@ -41,22 +41,30 @@ test( 'the fixture takes off what a stopped run left on its kits, its parts and 
 		unlisted: '',
 		smoke: '',
 	};
-	wp( `${ CHECK } dirty` );
-	// Read before, so the read is shown to see each thing left.
-	expect( read() ).toEqual( {
-		builder: [ ...fresh.builder, '_cbuild_layout', '_cbuild_settings' ],
-		three: false,
-		fee: '99',
-		shop: true,
-		notes: [ 'cbuild_e2e_swaps', 'cbuild_e2e_theme_mods' ],
-		accent: true,
-		sku: true,
-		left: 1,
-		pack: true,
-		unlisted: 'yes',
-		smoke: { deck_width: '9.0000' },
-	} );
-	// As the global setup runs it.
-	locked( 'bash tools/e2e-site.sh' );
+	// Whatever the read finds, the fixture runs again, so a failure here leaves the site as the tests expect it.
+	try {
+		wp( `${ CHECK } dirty` );
+		// Read before, so the read is shown to see each thing left. The notes are those two at least: a test
+		// before this one may have left its own, which the fixture takes off as well.
+		expect( read() ).toEqual( {
+			builder: [ ...fresh.builder, '_cbuild_layout', '_cbuild_settings' ],
+			three: false,
+			fee: '99',
+			shop: true,
+			notes: expect.arrayContaining( [
+				'e2e_swaps_for_cbuild',
+				'e2e_theme_mods_for_cbuild',
+			] ),
+			accent: true,
+			sku: true,
+			left: 1,
+			pack: true,
+			unlisted: 'yes',
+			smoke: { deck_width: '9.0000' },
+		} );
+	} finally {
+		// As the global setup runs it.
+		locked( 'bash tools/e2e-site.sh' );
+	}
 	expect( read() ).toEqual( fresh );
 } );

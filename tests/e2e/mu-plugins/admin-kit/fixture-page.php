@@ -22,7 +22,11 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Mount;
 use CreativeBranding\SkateboardBuilder\Admin\Form\RowEdits;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Rows;
 
-const CBUILD_E2E_KIT = 'cbuild_e2e_admin_kit';
+const CBUILD_E2E_KIT = 'e2e_admin_kit_for_cbuild';
+
+// The last refusal's transient. Neither name starts with the plugin's prefix or holds it before an underscore, so
+// the zip's lifecycle does not count them as the plugin's (ALL-M-8, D-3009).
+const CBUILD_E2E_KIT_REFUSED = 'e2e_admin_kit_refused_for_cbuild';
 
 /**
  * The fixture's saved values, and the errors of the last refused save.
@@ -87,9 +91,9 @@ add_action(
 		}
 		if ( array() === $errors ) {
 			update_option( CBUILD_E2E_KIT, $values, false );
-			delete_transient( CBUILD_E2E_KIT . '_refused' );
+			delete_transient( CBUILD_E2E_KIT_REFUSED );
 		} else {
-			set_transient( CBUILD_E2E_KIT . '_refused', array( 'errors' => $errors, 'values' => $values ), 60 );
+			set_transient( CBUILD_E2E_KIT_REFUSED, array( 'errors' => $errors, 'values' => $values ), 60 );
 		}
 		wp_safe_redirect( admin_url( 'tools.php?page=cbuild-e2e-admin-kit' . ( array() === $errors ? '&saved=1' : '' ) ) );
 		exit;
@@ -100,8 +104,8 @@ add_action(
  * The page: the server's form, inside the kit's mount.
  */
 function cbuild_e2e_kit_page(): void {
-	$refused = get_transient( CBUILD_E2E_KIT . '_refused' );
-	delete_transient( CBUILD_E2E_KIT . '_refused' );
+	$refused = get_transient( CBUILD_E2E_KIT_REFUSED );
+	delete_transient( CBUILD_E2E_KIT_REFUSED );
 	$values = is_array( $refused ) ? $refused['values'] : cbuild_e2e_kit_values();
 	$errors = Errors::none();
 	foreach ( is_array( $refused ) ? $refused['errors'] : array() as $id => $message ) {

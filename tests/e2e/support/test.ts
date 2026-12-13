@@ -498,9 +498,12 @@ export async function noticeFocusDone( page: Page ) {
 export async function settled( page: Page ) {
 	await page.waitForLoadState( 'load' );
 	const fetched = () =>
-		page.evaluate(
-			() => performance.getEntriesByType( 'resource' ).length
-		);
+		page.evaluate( () => {
+			// The browser keeps 250 entries unless told otherwise, so a page past that read as quiet after one
+			// turn (ALL-K-9, D-3008).
+			performance.setResourceTimingBufferSize( 10_000 );
+			return performance.getEntriesByType( 'resource' ).length;
+		} );
 	let before = -1;
 	let now = await fetched();
 	while ( now !== before ) {

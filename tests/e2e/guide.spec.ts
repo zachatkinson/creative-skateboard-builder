@@ -91,13 +91,6 @@ async function open( page: Page ) {
 }
 
 test.describe( 'Help me choose', () => {
-	test.beforeEach( ( {}, info ) => {
-		test.skip(
-			'visual' === info.project.name,
-			'The visual project has its own spec'
-		);
-	} );
-
 	test( 'recommends builds from the answers with why, each starting at the review, and the answers live in the link', async ( {
 		page,
 		javaScriptEnabled,
@@ -676,11 +669,7 @@ test.describe( "A build's tile shows its whole picture", () => {
 			page,
 			context,
 			baseURL,
-		}, info ) => {
-			test.skip(
-				'visual' === info.project.name,
-				'The visual project has its own spec'
-			);
+		} ) => {
 			await context.addCookies( [
 				{
 					name: 'cbuild_e2e_theme',

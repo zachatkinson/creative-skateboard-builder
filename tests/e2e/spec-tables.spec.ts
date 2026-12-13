@@ -69,10 +69,8 @@ test.describe( 'WooCommerce > Builder, Spec tables', () => {
 			javaScriptEnabled,
 			"The server's forms, which the admin kit stands in front of with a script."
 		);
-		// axe is a script in the page, so it cannot run in the project with scripts off.
-		const clean = async ( name: string ) => {
-			void name;
-		};
+		// axe is a script in the page, so it cannot run in the project with scripts off: the tests with a script
+		// below run it on these pages as the admin kit draws them.
 		await login( page );
 		await reset( page );
 
@@ -86,7 +84,6 @@ test.describe( 'WooCommerce > Builder, Spec tables', () => {
 		await expect(
 			page.getByRole( 'columnheader', { name: 'Parts using it' } )
 		).toBeVisible();
-		await clean( 'the list of charts' );
 
 		// A chart with no name is refused beside its field.
 		await submit( page, 'Add chart' );
@@ -95,7 +92,6 @@ test.describe( 'WooCommerce > Builder, Spec tables', () => {
 		await expect( name ).toHaveAccessibleDescription(
 			"Type the maker's name."
 		);
-		await clean( 'the list of charts, a name refused' );
 
 		// By keyboard alone: the name, and Enter sends the form.
 		await name.focus();
@@ -108,7 +104,6 @@ test.describe( 'WooCommerce > Builder, Spec tables', () => {
 		await expect(
 			page.getByRole( 'heading', { level: 1, name: NAME } )
 		).toBeVisible();
-		await clean( 'a chart with no sizes' );
 
 		// The size, Tab to the axle width as a fraction, Tab to the narrowest deck, which is not a measurement.
 		await field( page, 1, 'Size' ).focus();
@@ -136,7 +131,6 @@ test.describe( 'WooCommerce > Builder, Spec tables', () => {
 			'aria-invalid',
 			'true'
 		);
-		await clean( 'a chart, refused' );
 
 		await wrong.fill( '8.375' );
 		await submit( page, 'Save chart' );
@@ -151,7 +145,6 @@ test.describe( 'WooCommerce > Builder, Spec tables', () => {
 			'8.375'
 		);
 		await expect( field( page, 4, 'Size' ) ).toHaveValue( '' );
-		await clean( 'a chart with a size' );
 
 		// The page asks before it deletes, and "Keep it" goes back to the chart.
 		await page.getByRole( 'link', { name: 'Delete this chart' } ).click();
@@ -163,7 +156,6 @@ test.describe( 'WooCommerce > Builder, Spec tables', () => {
 		await expect(
 			page.getByText( 'No part names this chart.' )
 		).toBeVisible();
-		await clean( 'the question before a chart is deleted' );
 		await page.getByRole( 'link', { name: 'Keep it' } ).click();
 		await expect( field( page, 1, 'Size' ) ).toHaveValue( '149' );
 

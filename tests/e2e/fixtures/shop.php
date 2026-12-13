@@ -151,7 +151,6 @@ foreach ( array(
 	);
 }
 // Not under the plugin's prefix: the zip's lifecycle counts every `cbuild_` option as the plugin's own, to be gone on uninstall.
-delete_option( 'cbuild_e2e_classic_pages' );
 update_option( 'e2e_classic_pages_for_cbuild', array( 'cart' => $cbuild_pages['cart-test-classic-cart'], 'checkout' => $cbuild_pages['cart-test-classic-checkout'] ) );
 
 // An order can be placed: an offline payment method, and a shipping method wherever the shopper is.

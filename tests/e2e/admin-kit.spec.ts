@@ -25,7 +25,7 @@ test.describe( 'The admin kit', () => {
 	// D-3000): with none saved the page shows its defaults, and a refusal a test left is gone with them.
 	test.beforeEach( () => {
 		wp(
-			`eval "delete_option( 'cbuild_e2e_admin_kit' ); delete_transient( 'cbuild_e2e_admin_kit_refused' );"`
+			`eval "delete_option( 'e2e_admin_kit_for_cbuild' ); delete_transient( 'e2e_admin_kit_refused_for_cbuild' );"`
 		);
 	} );
 

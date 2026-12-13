@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Creative Skateboard Builder e2e scene
- * Description: Test fixture, mapped as a must-use plugin by .wp-env.json: with the cookie cbuild_e2e_scene, a builder view with no scene gets the scene contract's fixture (tests/e2e/fixtures/scene.json), with the deck's graphic, a printed grip from the layer images and black-shielded bearings, so the 3D view's browser tests draw the same board on every run. The cookie's value `pinned` answers `cbuild_scene` with the fixture, for the visual tests. The value `faces` is `pinned` with the wheels' faces from a photo (fixtures/layers/wheel-face.jpg, M15), and `cdn` is `pinned` with the deck's graphic on another host: the address in the cookie cbuild_e2e_cdn, or https://cdn.cbuild.test, which the browser test answers (F54). The cookie's value `wheels` gives the fixture other wheels, 4 mm larger, for the test that a part's change swaps that part alone. Never shipped.
+ * Description: Test fixture, mapped as a must-use plugin by .wp-env.json: with the cookie cbuild_e2e_scene, a builder view with no scene gets the scene contract's fixture (tests/js/support/scene.json, the one file the unit tests read too, ALL-M-4), with the deck's graphic, a printed grip from the layer images and black-shielded bearings, so the 3D view's browser tests draw the same board on every run. The cookie's value `pinned` answers `cbuild_scene` with the fixture, for the visual tests. The value `faces` is `pinned` with the wheels' faces from a photo (fixtures/layers/wheel-face.jpg, M15), and `cdn` is `pinned` with the deck's graphic on another host: the address in the cookie cbuild_e2e_cdn, or https://cdn.cbuild.test, which the browser test answers (F54). The cookie's value `wheels` gives the fixture other wheels, 4 mm larger, for the test that a part's change swaps that part alone. Never shipped.
  *
  * @package CreativeBranding\SkateboardBuilder\Tests
  */
@@ -12,7 +12,7 @@ declare( strict_types=1 );
 
 if ( isset( $_COOKIE['cbuild_e2e_scene'] ) ) {
 	$cbuild_e2e_scene = static function (): array {
-		$scene = json_decode( (string) file_get_contents( WP_CONTENT_DIR . '/plugins/creative-skateboard-builder/tests/e2e/fixtures/scene.json' ), true );
+		$scene = json_decode( (string) file_get_contents( WP_CONTENT_DIR . '/plugins/creative-skateboard-builder/tests/js/support/scene.json' ), true );
 		// The deck's graphic and the grip's sheet from the layer images beside it, on the shop's own origin.
 		$layers                           = content_url( 'plugins/creative-skateboard-builder/tests/e2e/fixtures/layers/' );
 		$scene['deck']['texture']['bottom'] = $layers . 'deck-8.0-31.5.png';

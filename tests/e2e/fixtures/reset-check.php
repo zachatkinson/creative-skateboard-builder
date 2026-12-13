@@ -71,13 +71,13 @@ if ( 'dirty' === ( $cbuild_args[0] ?? '' ) ) {
 	update_option( 'cbuild_settings', array( 'schema_version' => 1 ) );
 	// The notes builder.spec.ts keeps: what a setting held, and the theme's mods before a card's accent.
 	update_option(
-		'cbuild_e2e_swaps',
+		'e2e_swaps_for_cbuild',
 		array(
 			'had'   => true,
 			'value' => false,
 		)
 	);
-	update_option( 'cbuild_e2e_theme_mods', array( 'mods' => get_option( $cbuild_mods, null ) ), false );
+	update_option( 'e2e_theme_mods_for_cbuild', array( 'mods' => get_option( $cbuild_mods, null ) ), false );
 	update_option( $cbuild_mods, array( 'buttons_background' => array( 'color' => '#F7C948' ) ) + (array) get_option( $cbuild_mods, array() ) );
 	// A product with part-specs.spec.ts's fixed SKU, and a part with none in a slot's category.
 	$cbuild_stray = new WC_Product_Simple( wc_get_product_id_by_sku( 'pack-test-wheels-party-yellow-54' ) );
@@ -101,7 +101,7 @@ if ( 'dirty' === ( $cbuild_args[0] ?? '' ) ) {
 
 global $wpdb;
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- a test fixture: WordPress has no way to list options by a prefix.
-$cbuild_notes = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s ORDER BY option_name", $wpdb->esc_like( 'cbuild_e2e_' ) . '%' ) );
+$cbuild_notes = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s AND option_name <> %s ORDER BY option_name", 'e2e\\_%\\_for\\_cbuild', 'e2e_classic_pages_for_cbuild' ) );
 $cbuild_theme = get_option( $cbuild_mods, array() );
 echo wp_json_encode( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON, for the spec.
 	array(
