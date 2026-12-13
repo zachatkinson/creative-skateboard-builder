@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Order;
 
 use CreativeBranding\SkateboardBuilder\Order\TicketPage;
+use CreativeBranding\SkateboardBuilder\Order\TicketPages;
 use CreativeBranding\SkateboardBuilder\Order\WorkshopWords;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -68,6 +69,33 @@ final class TicketPageTest extends TestCase {
 		self::assertSame( array( 'A loose kit.', 'The Grip line is no longer on the order.' ), $pages[0]['problems'] );
 		self::assertSame( array( 'A loose kit.' ), $pages[1]['problems'] );
 		self::assertSame( array(), $pages[3]['problems'] );
+	}
+
+	// The release audit's ALL-F-6 (D-3026): a page was made for every board, so one line of 9,999 boards made 9,999.
+	public function test_one_page_prints_at_most_five_hundred_tickets(): void {
+		$orders = array(
+			self::order( '1001', array(), array( self::build( 'a', 'Street', 499, array() ) ) ),
+			self::order( '1002', array(), array( self::build( 'b', 'Cruiser', 9999, array() ), self::build( 'c', 'Complete', 1, array() ) ) ),
+		);
+		$pages  = TicketPage::pages( $orders );
+		self::assertCount( 500, $pages );
+		self::assertSame( array( 'Board 499 of 499', 'Board 1 of 9,999' ), array( $pages[498]['which'], $pages[499]['which'] ) );
+		self::assertSame( 'cbuild-ticket-500', $pages[499]['id'] );
+		self::assertSame( $pages, TicketPages::of( $orders ) );
+		self::assertSame( 9999, TicketPages::left( $orders ), 'the boards with no ticket: 9,998 of the second build and the one of the third' );
+		self::assertSame( 500, TicketPages::MOST );
+	}
+
+	public function test_orders_of_no_more_boards_than_a_page_prints_leave_none_out(): void {
+		$exact = array( self::order( '1001', array(), array( self::build( 'a', 'Street', 500, array() ) ) ) );
+		self::assertSame( array( 500, 0 ), array( count( TicketPages::of( $exact ) ), TicketPages::left( $exact ) ) );
+		$over = array( self::order( '1001', array(), array( self::build( 'a', 'Street', 250, array() ) ) ), self::order( '1002', array(), array( self::build( 'a', 'Street', 251, array() ) ) ) );
+		self::assertSame( array( 500, 1 ), array( count( TicketPages::of( $over ) ), TicketPages::left( $over ) ) );
+		$none = array( self::order( '1001', array(), array( self::build( 'a', 'Street', 0, array() ), self::build( 'b', 'Gone', -2, array() ), self::build( 'c', 'Complete', 1, array() ) ) ) );
+		self::assertSame( array( array( 'cbuild-ticket-1' ), 0 ), array( array_column( TicketPages::of( $none ), 'id' ), TicketPages::left( $none ) ), 'a build with no board has no ticket and leaves none out' );
+		$many = array( self::order( '1001', array(), array( self::build( 'a', 'Street', -2, array() ), self::build( 'b', 'Cruiser', 501, array() ) ) ) );
+		self::assertSame( 1, TicketPages::left( $many ), 'a count below none takes none away' );
+		self::assertSame( array( array(), 0 ), array( TicketPages::of( array() ), TicketPages::left( array() ) ) );
 	}
 
 	public function test_an_order_with_no_build_has_no_page(): void {

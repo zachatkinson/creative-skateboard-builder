@@ -113,7 +113,8 @@ final class TicketPage {
 	}
 
 	/**
-	 * The page's tickets, one to a board: each build of each order, as many times as the order has boards of it.
+	 * The page's tickets, one to a board: each build of each order, as many times as the order has boards of it, up to
+	 * the most one page prints (`TicketPages`, from 1.10.0; ALL-F-6, D-3026).
 	 *
 	 * @since 0.8.0
 	 *
@@ -121,21 +122,7 @@ final class TicketPage {
 	 * @return list<array{id: string, order: View, build: Shown, which: string, problems: list<string>}>
 	 */
 	public static function pages( array $orders ): array {
-		$pages = array();
-		foreach ( $orders as $order ) {
-			foreach ( $order['builds'] as $build ) {
-				for ( $at = 1; $at <= $build['boards']; $at++ ) {
-					$pages[] = array(
-						'id'       => 'cbuild-ticket-' . ( count( $pages ) + 1 ),
-						'order'    => $order,
-						'build'    => $build,
-						'which'    => WorkshopWords::board( $at, $build['boards'] ),
-						'problems' => array( ...$order['problems'], ...$build['problems'] ),
-					);
-				}
-			}
-		}
-		return $pages;
+		return TicketPages::of( $orders );
 	}
 
 	/**
@@ -158,6 +145,7 @@ final class TicketPage {
 		);
 		[ $orders, $skipped ] = $this->views( $ids );
 		$pages                = self::pages( $orders );
+		$unprinted            = TicketPages::left( $orders );
 		$most                 = self::MOST;
 		$back                 = self::back();
 		if ( ! headers_sent() ) {

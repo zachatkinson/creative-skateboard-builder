@@ -9,6 +9,8 @@
  * @var list<array{id: string, order: array{order: int, number: string, customer: string, note: string, problems: list<string>, builds: list<mixed>, assembles: bool}, build: array{id: string, title: string, boards: int, assembly: bool, assembled: string, rows: list<array{slot: string, label: string, name: string, sku: string, quantity: int, specs: list<array{label: string, value: string}>, ticket: list<array{label: string, value: string}>}>, problems: list<string>, board: array{style: string, layers: list<array{slot: string, style: string, src: string, width: int, height: int, sources: list<array{type: string, srcset: string}>}>}|null, graphic?: array{src: string, said: string}|null, description: string, steps: list<string>}, which: string, problems: list<string>}> $pages The tickets, one to a board.
  * @var list<string> $skipped The numbers of the orders with no build to print.
  * @var int          $more    How many more orders were picked than one page prints.
+ * @var int|null     $unprinted How many more boards the orders hold than one page prints tickets for, from 1.10.0;
+ *                              unset where 1.9.0's page draws it.
  * @var int          $most    How many orders one page prints.
  * @var string       $back    Where the link back goes.
  * @var string       $handle  The page's style and script handle.
@@ -44,6 +46,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<?php
 				/* translators: %s: the order numbers, as a list, such as "1042, 1043 and 1050". */
 				echo esc_html( sprintf( _n( 'Order %s has no build to print.', 'Orders %s have no build to print.', count( $skipped ), 'creative-skateboard-builder' ), \CreativeBranding\SkateboardBuilder\Words\ListWords::joined( $skipped ) ) );
+				?>
+			</p>
+		<?php endif; ?>
+		<?php $cbuild_unprinted = $unprinted ?? 0; ?>
+		<?php if ( $cbuild_unprinted > 0 ) : ?>
+			<p>
+				<?php
+				/* translators: 1: how many tickets one page prints, such as 500; 2: how many more boards the orders hold. */
+				echo esc_html( sprintf( _n( 'One page prints the first %1$s tickets. %2$s more board is on these orders: print fewer orders at a time.', 'One page prints the first %1$s tickets. %2$s more boards are on these orders: print fewer orders at a time.', $cbuild_unprinted, 'creative-skateboard-builder' ), number_format_i18n( \CreativeBranding\SkateboardBuilder\Order\TicketPages::MOST ), number_format_i18n( $cbuild_unprinted ) ) );
 				?>
 			</p>
 		<?php endif; ?>
