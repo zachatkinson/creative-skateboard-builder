@@ -1845,6 +1845,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2985 · The cohesion findings in the PHP that are one line's move: P-4, P-6, P-7, P-14, P-20, and ALL-D-3 · 2026-12-12](#d-2985--the-cohesion-findings-in-the-php-that-are-one-lines-move-p-4-p-6-p-7-p-14-p-20-and-all-d-3--2026-12-12)
 - [D-3050 · The print benchmark's original is a photo, and PHP's memory is held for each file · 2026-12-12](#d-3050--the-print-benchmarks-original-is-a-photo-and-phps-memory-is-held-for-each-file--2026-12-12)
 - [D-3051 · ImageMagick writes the print file to the disk, and the profile goes into it there · 2026-12-12](#d-3051--imagemagick-writes-the-print-file-to-the-disk-and-the-profile-goes-into-it-there--2026-12-12)
+- [D-3053 · ImageMagick deflates a print file's PNG at the fastest level · 2026-12-12](#d-3053--imagemagick-deflates-a-print-files-png-at-the-fastest-level--2026-12-12)
 
 ## The decisions
 
@@ -25855,5 +25856,17 @@ ALL-Q-4, with them: `StateRouteTest::test_a_failure_before_the_kit_is_read_write
 - `PrintFileTest::test_imagemagick_writes_the_file_itself_with_the_profile_its_one_colour_chunk` and `…::test_a_file_imagemagick_cant_draw_leaves_the_last_one_as_it_was`, new. Break, ImageMagick's colour chunks not excluded: "the header, the profile, the resolution and the picture … + 2 => 'cHRM'".
 - The benchmark (D-3050): "PHP's memory up 1.1 MB at its peak, 33.2 MB on disk" at 300 DPI and "up 1.2 MB at its peak, 102.2 MB on disk" at 600, where it was 103.5 MB and a fatal error.
 - `PrintFileTest`'s other tests and `EmbeddedProfileTest` pass unchanged.
+
+**Status:** Accepted.
+
+### D-3053 · ImageMagick deflates a print file's PNG at the fastest level · 2026-12-12
+
+**Context.** D-3050's photo showed what flat bands hid: at ImageMagick's own deflate level, 7, a photo's PNG is slow to write and little smaller for it. On lane 1 on 12 December, beside two other lanes' suites, the 600 DPI file took 75.2 s, 66 s of it the write, past the 30 s a request has (D-2683), and the 300 DPI file 11.1 s against its 8 s. A probe of the same sheet at each level, the write alone: 66.4 s and 105.7 MB at ImageMagick's own; 16.4 s and 117.8 MB at level 3; 11.5 s and 126.1 MB at level 1. With the Sub filter alone it was 12.9 s and 267.4 MB, so the filter stays ImageMagick's choice.
+
+**Decision.** `ImagickPrintSheet` sets `png:compression-level` to 1. The picture is the same, as a PNG's is at any level; the file is about a fifth larger for a photo, and flat art, which was tens of kilobytes, is larger by more and still small. `PrintFile::most()`, four bytes a pixel, is past either. The time is what a background job has least of, and staff download the file once. A JPEG is not changed.
+
+**Consequences.** The 600 DPI photo now takes 26.7 s beside the other lanes' suites, inside the 30 s and not far inside. GD's file is `GdPrintSheet`'s `imagepng()` at level 6, another lane's file this wave: with the photo it took 8.7 s against its 4 s at 300 DPI and 47.6 s against its 12 s at 600 DPI. The same change there is one argument, and is flagged for the owner with the budgets, which are not moved here.
+
+**Tests.** `PrintFileTest::test_imagemagick_deflates_the_png_at_the_fastest_level`, new, red: "the picture's zlib stream, made at the fastest level. Failed asserting that 3 is identical to 0." The benchmark: "A print file at 300 DPI … ImageMagick under its own limits: 6464 ms, … 39.7 MB on disk" and "at 600 DPI … 26720 ms, … 121.5 MB on disk", where they were 11,127 ms and 75,240 ms.
 
 **Status:** Accepted.

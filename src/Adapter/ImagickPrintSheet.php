@@ -34,6 +34,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class ImagickPrintSheet {
 
 	/**
+	 * The level a PNG is deflated at, zlib's fastest, with ImageMagick's own choice of filter. A photo is most of what
+	 * a shopper sends, and deflate at ImageMagick's own level, 7, shrinks one little and slowly: a 600 DPI photo's
+	 * file took 66 s to write, past any request's 30 s, where at this level it takes 11 s and is a fifth larger,
+	 * 126 MB for 106 MB (D-3053).
+	 */
+	private const string DEFLATE = '1';
+
+	/**
 	 * What a file being written is named after until it is whole: the line's file's name with this after it, so a
 	 * file half written is never the one staff download, and one a stopped job left goes with its graphic, whose
 	 * token its name starts with.
@@ -107,6 +115,7 @@ final class ImagickPrintSheet {
 			$sheet->setImageFormat( 'png' );
 			// Truecolour, as GD writes it, not a palette ImageMagick might choose for a few colours.
 			$sheet->setOption( 'png:color-type', '2' );
+			$sheet->setOption( 'png:compression-level', self::DEFLATE );
 		}
 		// The type named before the path, so ImageMagick reads nothing of the path as one.
 		$sheet->writeImage( $type . ':' . $to );

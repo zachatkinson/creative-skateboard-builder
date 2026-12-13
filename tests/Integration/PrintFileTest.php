@@ -150,6 +150,21 @@ final class PrintFileTest extends IntegrationTestCase {
 		self::assertSame( array( $name ), $folder->prints( self::TOKEN ), 'no file half written is left beside it' );
 	}
 
+	// D-3053: a photo's PNG deflated at ImageMagick's own level took 66 s to write at 600 DPI, past any request's
+	// time, and 11 s at the fastest level, a fifth larger. A zlib stream's second byte says the level it was made
+	// at in its two highest bits: 0 is the fastest.
+	public function test_imagemagick_deflates_the_png_at_the_fastest_level(): void {
+		$this->approve();
+		$this->make_due_files();
+		$png = (string) file_get_contents( (string) $this->service( GraphicFiles::class )->path( self::TOKEN . '.print.' . $this->item . '.png' ) );
+		$at  = strpos( $png, 'IDAT' );
+		self::assertIsInt( $at );
+		self::assertSame( 0, ord( $png[ $at + 5 ] ) >> 6, 'the picture\'s zlib stream, made at the fastest level' );
+		$image = imagecreatefromstring( $png );
+		self::assertNotFalse( $image, 'and it reads' );
+		self::assertSame( array( 255, 0, 0 ), self::rgb( $image, 637 + 150, 2400 + 300 ) );
+	}
+
 	// A file ImageMagick can't write whole leaves the line's last file as it was, and none half written (D-3051).
 	public function test_a_file_imagemagick_cant_draw_leaves_the_last_one_as_it_was(): void {
 		$this->approve();
