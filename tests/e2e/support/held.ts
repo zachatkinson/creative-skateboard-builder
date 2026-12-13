@@ -254,7 +254,7 @@ export async function shiftsSince(
  * transitions that end is still running, and the page's clock is past `least` ms after `from`. Under load a picture
  * came after the second and its shift went unread; on a quiet machine the second waited for nothing.
  *
- * A lazy picture outside the viewport is not waited for: the browser does not ask for it. `least` is for a reading
+ * A lazy picture outside the viewport, or not rendered (in a closed `<details>`), is not waited for: the browser does not ask for it. `least` is for a reading
  * of layout shifts, which leaves out the 500 ms after a press: a wait that ended sooner would have measured nothing.
  *
  * @param page  The page.
@@ -272,6 +272,11 @@ export async function painted(
 			const wanted = ( picture: HTMLImageElement ): boolean => {
 				if ( 'lazy' !== picture.loading || picture.complete ) {
 					return true;
+				}
+				// A picture in a closed <details>, such as the sold-out parts', is not rendered, so the browser does not
+				// ask for it, though its box reads as on the screen (D-3121).
+				if ( ! picture.checkVisibility() ) {
+					return false;
 				}
 				const box = picture.getBoundingClientRect();
 				return (

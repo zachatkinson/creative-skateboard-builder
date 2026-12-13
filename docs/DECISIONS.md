@@ -1890,6 +1890,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3106 · The editor's script and the server draw a move from one fixture · 2026-12-13](#d-3106--the-editors-script-and-the-server-draw-a-move-from-one-fixture--2026-12-13)
 - [D-3107 · No risers' press reads the stage before it writes the room it keeps · 2026-12-13](#d-3107--no-risers-press-reads-the-stage-before-it-writes-the-room-it-keeps--2026-12-13)
 - [D-3120 · The update run's browser logs in only once the login page's own focus has landed · 2026-12-13](#d-3120--the-update-runs-browser-logs-in-only-once-the-login-pages-own-focus-has-landed--2026-12-13)
+- [D-3121 · The tests' wait for an answer's pictures leaves out a picture the browser is not rendering · 2026-12-13](#d-3121--the-tests-wait-for-an-answers-pictures-leaves-out-a-picture-the-browser-is-not-rendering--2026-12-13)
 
 ## The decisions
 
@@ -26526,5 +26527,13 @@ Each module's state stays in the module that changes it, so nothing is shared by
 **Decision.** `tools/upgrade/login.mjs` logs in for both update tools (`upload.mjs` and `screens.mjs`). It waits until the username or password field has focus, at most 5 s, so a site whose filter turns the script off still logs in, and then fills both fields. The two copies of the login are one.
 
 **Evidence.** With the helper the run logs in at `/wp-admin/`. The race itself could not be forced on a quiet machine (a fill straight after the page's DOM was ready kept both values), so there is no red run; the failure's picture and HTML are the evidence.
+
+**Status:** Accepted.
+
+### D-3121 · The tests' wait for an answer's pictures leaves out a picture the browser is not rendering · 2026-12-13
+
+**Context.** CI's chromium-tablet project timed out twice, and here 3 of 3, in "a pick's answer a second late moves nothing on the page" (builder.spec.ts:6833), inside `painted()` (tests/e2e/support/held.ts). A probe wrote down the one picture it waited for: the sold-out wheels card's photo, lazy and never loaded, its box at 52, 1079 on an 820 by 1180 screen, inside the closed "Show 1 sold out" `<details>`. Chrome does not render a closed `<details>`'s content and so never asks for a lazy picture in it, though `getBoundingClientRect()` places it on the screen. `painted()`'s picture wait (D-3007) and the held editor room (#320, D-3100) landed together in 1.10.0's last two lanes, each green alone; with both, the wheels answer's list sits where the closed list's box reads as on the screen.
+
+**Decision.** `painted()` leaves out a lazy picture that `checkVisibility()` says is not rendered, as it leaves out one off the screen. The shopper's page is right as it is: the sold-out photo loads when the list is opened.
 
 **Status:** Accepted.
