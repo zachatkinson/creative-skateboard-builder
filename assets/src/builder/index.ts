@@ -87,6 +87,26 @@ function heading( { attributes, setAttributes }: EditProps ) {
 }
 
 /**
+ * The IDs of the controls the sidebar's links lead to, the server's: the kit's first feature on its Build tab, and the
+ * shop's default for it, handed to this script before it runs (`Admin\BlockLinks`, COH-T-9, D-3105). A link with none
+ * leads to the page's top.
+ */
+function ids(): { kit: string; shop: string } {
+	const handed = window.cbuildBlockLinks;
+	return { kit: handed?.kit ?? '', shop: handed?.shop ?? '' };
+}
+
+/**
+ * A page's address with the ID of the control it leads to, where one is known.
+ *
+ * @param address The page's address.
+ * @param id      The control's ID, or empty.
+ */
+function at( address: string, id: string ): string {
+	return '' === id ? address : `${ address }#${ id }`;
+}
+
+/**
  * Where the chosen kit's features are set (D-2492): the kit's Build tab, named, and the shop's defaults its Shop
  * default features follow. Nothing while no kit is chosen.
  *
@@ -98,15 +118,17 @@ function features( kit: number, name: string ) {
 		return null;
 	}
 	const named = plain( name );
+	const to = ids();
 	return el(
 		'p',
 		null,
 		el(
 			'a',
 			{
-				href:
-					addQueryArgs( 'post.php', { post: kit, action: 'edit' } ) +
-					'#cbuild-kit-settings-start_button',
+				href: at(
+					addQueryArgs( 'post.php', { post: kit, action: 'edit' } ),
+					to.kit
+				),
 			},
 			'' === named
 				? __( "Edit the kit's features", 'creative-skateboard-builder' )
@@ -123,11 +145,13 @@ function features( kit: number, name: string ) {
 		el(
 			'a',
 			{
-				href:
+				href: at(
 					addQueryArgs( 'admin.php', {
 						page: 'wc-settings',
 						tab: 'cbuild',
-					} ) + '#cbuild-terms-switch_start_button',
+					} ),
+					to.shop
+				),
 			},
 			__(
 				"Edit the shop's default features",

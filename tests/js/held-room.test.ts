@@ -188,6 +188,92 @@ describe( 'the room a pick’s answer may need (#228)', () => {
 		] );
 	} );
 
+	// #320 (D-3100): the answer that shows the link shows the editor under the list too, and on a tablet whose list is
+	// short it pushed the theme's footer down by 0.131.
+	describe( 'the editor’s room', () => {
+		type Editor = { shown: boolean; held?: boolean };
+		const deckView = ( shown: boolean, slot = 'deck' ): Shown =>
+			( {
+				...viewOf(
+					slot,
+					[
+						{ value: '8', upload: 'Upload your graphic' },
+						{ value: '9', upload: '' },
+					],
+					true
+				),
+				graphic: {
+					shown,
+					art: { shown: false },
+					kept: '',
+					closed: false,
+				},
+			} ) as unknown as Shown;
+		const editorOf = ( view: Shown ): Editor =>
+			view.graphic as unknown as Editor;
+
+		it( 'is kept at the press of a deck whose answer shows it, and not of one whose answer does not', () => {
+			const taking = deckView( false );
+			reserve( taking, '8' );
+			expect( editorOf( taking ).held, 'a deck that takes one' ).toBe(
+				true
+			);
+			const plain = deckView( false );
+			reserve( plain, '9' );
+			expect( editorOf( plain ).held, 'a deck that takes none' ).toBe(
+				false
+			);
+			// After a pick that held it, a press of a deck that takes none gives it back.
+			reserve( taking, '9' );
+			expect( editorOf( taking ).held, 'pressed again' ).toBe( false );
+		} );
+
+		it( 'is not kept where the editor shows already, or the answer brings no link', () => {
+			const open = deckView( true );
+			reserve( open, '8' );
+			expect( editorOf( open ).held, 'shown already' ).toBe( false );
+			const placed = deckView( false );
+			(
+				placed.graphic as unknown as { art: { shown: boolean } }
+			 ).art.shown = true;
+			reserve( placed, '8' );
+			expect( editorOf( placed ).held, 'a graphic placed' ).toBe( false );
+		} );
+
+		it( 'is left alone at another step’s press', () => {
+			const wheels = deckView( false, 'wheels' );
+			reserve( wheels, '8' );
+			expect( editorOf( wheels ).held ).toBeUndefined();
+			// A view with no editor, as a kit that offers none, is left alone too.
+			const none = viewOf(
+				'deck',
+				[ { value: '8', upload: 'x' } ],
+				true
+			);
+			reserve( none, '8' );
+			expect( none.graphic ).toBeUndefined();
+		} );
+
+		it( 'is kept through the answer and given back at the next press', () => {
+			const before = deckView( false );
+			reserve( before, '8' );
+			const after = deckView( true );
+			carry( before, after );
+			expect( editorOf( after ).held ).toBe( true );
+			roomGone( after );
+			expect( editorOf( after ).held ).toBe( false );
+			// An answer from a press that kept none keeps none.
+			const none = deckView( true );
+			carry( deckView( false ), none );
+			expect( editorOf( none ).held ).toBeUndefined();
+			// Nor does a view with no editor, given back or carried to.
+			const bare = viewOf( 'deck', [] );
+			carry( before, bare );
+			roomGone( bare );
+			expect( bare.graphic ).toBeUndefined();
+		} );
+	} );
+
 	it( 'keeps the change on cards that are not compact, whatever their step', () => {
 		const view = viewOf( 'deck', [ { value: '8' } ] );
 		reserve( view, '8' );

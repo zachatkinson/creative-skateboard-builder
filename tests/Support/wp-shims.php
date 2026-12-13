@@ -205,6 +205,24 @@ if ( ! function_exists( 'wp_add_inline_style' ) ) {
 		return true;
 	}
 }
+// Scripts, for Admin\BlockLinks::hand() (D-3105): a unit test names the handles WordPress registers in
+// $GLOBALS['cbuild_test_scripts'] and reads back each inline script in $GLOBALS['cbuild_test_script_calls'].
+if ( ! function_exists( 'generate_block_asset_handle' ) ) {
+	function generate_block_asset_handle( string $block_name, string $field_name, int $index = 0 ): string {
+		return str_replace( '/', '-', $block_name ) . '-' . strtolower( (string) preg_replace( '/(?<!^)[A-Z]/', '-$0', $field_name ) );
+	}
+}
+if ( ! function_exists( 'wp_script_is' ) ) {
+	function wp_script_is( string $handle, string $status = 'enqueued' ): bool {
+		return 'registered' === $status && in_array( $handle, $GLOBALS['cbuild_test_scripts'] ?? array(), true );
+	}
+}
+if ( ! function_exists( 'wp_add_inline_script' ) ) {
+	function wp_add_inline_script( string $handle, string $data, string $position = 'after' ): bool {
+		$GLOBALS['cbuild_test_script_calls'][] = array( $handle, $data, $position );
+		return true;
+	}
+}
 if ( ! function_exists( 'wp_enqueue_style' ) ) {
 	function wp_enqueue_style( string $handle ): void {
 		$GLOBALS['cbuild_test_style_calls'][] = array( 'enqueue', $handle );

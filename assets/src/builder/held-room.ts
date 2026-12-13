@@ -14,6 +14,9 @@
  *   whose deck takes one keeps the line of its link to the upload, unseen, which its answer shows (#295, D-2814). A
  *   build that already has a graphic, placed or waiting for a deck, or a shop whose editor offers no upload, keeps
  *   none, as the answer brings no link.
+ * - **The editor's room:** from 1.10.0, at the same press, where the editor is not shown yet, the editor keeps its room
+ *   under the list, unseen, with its words, which the answer shows it in: on a phone or a tablet whose list is short
+ *   it pushed the theme's footer down by 0.131 (#320, D-3100).
  * - **The change under each price:** from 1.10.0, at a part's press, every card but a deck's keeps the room of the
  *   step's longest change, which the answer's own words take (D-2616): "+$2.00 over your pick" took two lines where
  *   one was kept.
@@ -74,10 +77,29 @@ export function reserve( view: Shown, value: string ): void {
 		}
 		card.deltaHeld = changed;
 	}
+	holdEditor( view, ! swapped );
 	const estimate = estimateOf();
 	if ( estimate ) {
 		estimate.style.minBlockSize = estimateRoom;
 	}
+}
+
+/**
+ * At a deck's press, the editor keeps its room where the picked card keeps its link's line and the editor is not shown
+ * yet: the answer that shows the link shows the editor under the list (#320, D-3100). Its words, the lead among them,
+ * are the view's, which the server gives on the deck step whether or not the editor shows.
+ *
+ * @param view The view shown.
+ * @param deck Whether the press is a deck's.
+ */
+function holdEditor( view: Shown, deck: boolean ): void {
+	const editor = view.graphic;
+	if ( ! deck || ! editor ) {
+		return;
+	}
+	editor.held =
+		true !== editor.shown &&
+		cards( view ).some( ( card ) => true === card.uploadHeld );
 }
 
 /**
@@ -119,6 +141,9 @@ export function carry( before: Shown, after: Shown ): void {
 	const swaps = held( kept, ( card ) => card.swapsHeld );
 	const changes = held( kept, ( card ) => card.deltaHeld );
 	const uploads = held( kept, ( card ) => card.uploadHeld );
+	if ( true === before.graphic?.held && after.graphic ) {
+		after.graphic.held = true;
+	}
 	for ( const card of cards( after ) ) {
 		if ( uploads.has( card.value ) ) {
 			card.uploadHeld = true;
@@ -188,6 +213,9 @@ export function roomGone( view: Shown ): void {
 		if ( true === card.uploadHeld ) {
 			card.uploadHeld = false;
 		}
+	}
+	if ( true === view.graphic?.held ) {
+		view.graphic.held = false;
 	}
 	stepOf()?.style.removeProperty( 'min-block-size' );
 	estimateOf()?.style.removeProperty( 'min-block-size' );

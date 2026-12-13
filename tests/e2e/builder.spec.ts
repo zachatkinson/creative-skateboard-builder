@@ -6872,10 +6872,10 @@ test.describe( 'Motion', () => {
 		][] = [
 			// COH-T-2 (D-2814): on a kit that offers the shopper's graphic, the deck's answer gives the picked card
 			// the line of its link to the upload (#295), 44 px on a phone, which moved every card under it: 0.137 on
-			// a phone. The builder's own cards now move by nothing. Left, and outside the builder: the editor comes
-			// in under the list with the same answer, and where the list is short enough for the theme's footer to be
-			// in view, as this kit's one 8.0 in deck is on a phone, it pushes the footer down (0.063), under the 0.1
-			// web.dev counts good.
+			// a phone. The builder's own cards now move by nothing. #320 (D-3100): the editor comes in under the list
+			// with the same answer, and where the list is short enough for the theme's footer to be in view, as this
+			// kit's one 8.0 in deck is on a phone or a tablet, it pushed the footer down (0.063 on a phone, 0.131 on a
+			// tablet); the press now keeps the editor's room too.
 			[
 				'a deck that takes a graphic',
 				{ _width: '8in', step: 'deck' },

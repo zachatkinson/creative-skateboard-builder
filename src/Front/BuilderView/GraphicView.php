@@ -102,6 +102,7 @@ final class GraphicView {
 		// The limits the words name, without GD's room, which only the memory refusal names (PERF-5, D-2292).
 		$limits = $shown ? ( $this->terms )()->shown() : null;
 		$words  = self::words( $limits, $shown && null !== $this->printing ? ( $this->printing )()->settings()->bleedMicrometres() : DeckSize::BLEED );
+		$lead   = $this->lead( null !== $placing, $words['lead'] );
 		return array(
 			'shown'     => $shown,
 			'kit'       => $state->id,
@@ -115,7 +116,7 @@ final class GraphicView {
 			'unsaved'   => $words['unsaved'],
 			'uploading' => $words['uploading'],
 			'sending'   => '',
-			'lead'      => $words['lead'],
+			'lead'      => $lead,
 			'accept'    => $words['accept'],
 			'bleed'     => $words['bleed'],
 			'safe'      => $words['safe'],
@@ -143,6 +144,18 @@ final class GraphicView {
 				'remove' => '',
 			),
 		);
+	}
+
+	/**
+	 * The editor's lead, from 1.10.0 on the deck step whether or not the editor shows: a deck's press keeps the editor's
+	 * room with its words, so the answer that shows it moves nothing under it (#320, D-3100). The limits are an option
+	 * the site loads with every page, so the step asks the database nothing more.
+	 *
+	 * @param bool   $deck  Whether the build is on the deck step.
+	 * @param string $shown The lead the editor's words have, empty where it is not shown.
+	 */
+	private function lead( bool $deck, string $shown ): string {
+		return '' === $shown && $deck ? GraphicWords::lead( ( $this->terms )()->shown() ) : $shown;
 	}
 
 	/**

@@ -1222,6 +1222,46 @@ describe( 'the store', () => {
 		expect( keys(), 'No risers’ press' ).toEqual( [ 'wheels' ] );
 	} );
 
+	// COH-T-3 (D-3107): No risers' press measured the stage's photos after the room it keeps was written to the bar's
+	// estimate, so the browser laid the page out again inside the press to answer the read.
+	it( 'measures the stage’s photos at No risers’ press before it writes the room it keeps', () => {
+		const { radio } = form();
+		const div = document.createElement( 'div' );
+		div.className = 'cbuild';
+		div.innerHTML =
+			'<div class="cbuild-picture"><div class="cbuild-picture__item"></div></div><p class="cbuild-bar__estimate"></p>';
+		document.body.append( div );
+		rooted( div );
+		const done: string[] = [];
+		div.querySelector( '.cbuild-picture__item' )!.getBoundingClientRect =
+			() => {
+				done.push( 'read' );
+				return new DOMRect();
+			};
+		Object.defineProperty(
+			div.querySelector< HTMLElement >( '.cbuild-bar__estimate' )!.style,
+			'minBlockSize',
+			{
+				configurable: true,
+				get: () => '',
+				set: () => done.push( 'write' ),
+			}
+		);
+		state.view = {
+			...START,
+			picture: { items: [ { key: 'wheels' }, { key: 'risers' } ] },
+			step: {
+				slot: 'risers',
+				options: [ { value: '31', checked: false } ],
+				leave: { checked: false, onward: false },
+			},
+		};
+		radio.value = '0';
+		actions.pick( { target: radio } as unknown as Event );
+		rooted( null );
+		expect( done ).toEqual( [ 'read', 'write' ] );
+	} );
+
 	// The lane audit (D-2780): No risers that moves the builder on said the next step's Next, "Next: Hardware", while the
 	// button still went to Bearings, the step the answer shows; a press of it before the answer went where it did not say.
 	it( 'gives Next the next step’s words and step at No risers’ press, and both back at a limit', () => {

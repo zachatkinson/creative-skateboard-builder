@@ -21,7 +21,8 @@ use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 // Outside the editor, which a deck that takes no graphic hides: the shopper's graphic waits for one that does (D-2267).
 ?>
 <p class="cbuild-graphic-kept" data-wp-interactive="creative-skateboard-builder" data-wp-bind--hidden="!state.view.graphic.kept" data-wp-text="state.view.graphic.kept"></p>
-<section class="cbuild-graphic" id="cbuild-graphic" aria-labelledby="cbuild-graphic-heading" data-wp-interactive="creative-skateboard-builder" data-wp-bind--hidden="!state.view.graphic.shown">
+<?php // From the press of a deck whose answer shows the editor until the next press, its room is kept, unseen (#320, D-3100). ?>
+<section class="cbuild-graphic" id="cbuild-graphic" aria-labelledby="cbuild-graphic-heading" data-wp-interactive="creative-skateboard-builder" data-wp-bind--hidden="!state.view.graphic.shown" data-wp-class--cbuild-graphic--held="state.view.graphic.held">
 	<h3 class="cbuild-graphic__heading" id="cbuild-graphic-heading"><?php esc_html_e( 'Your own graphic', 'creative-skateboard-builder' ); ?></h3>
 	<?php // The types the shop takes, from its limits (D-2232). ?>
 	<p class="cbuild-graphic__lead" id="cbuild-graphic-lead" data-wp-bind--hidden="state.view.graphic.closed" data-wp-text="state.view.graphic.lead"></p>

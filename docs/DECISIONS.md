@@ -1881,6 +1881,14 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3081 · A JPEG is saved again at its own quality, never above 92 nor below 70 · 2026-12-13](#d-3081--a-jpeg-is-saved-again-at-its-own-quality-never-above-92-nor-below-70--2026-12-13)
 - [D-3082 · The rotated photo's upload at 50 megapixels is held to 15 seconds · 2026-12-13](#d-3082--the-rotated-photos-upload-at-50-megapixels-is-held-to-15-seconds--2026-12-13)
 - [D-3090 · Site Health's key check is reached by Option-Tab in WebKit, as Safari's keyboard users reach it · 2026-12-13](#d-3090--site-healths-key-check-is-reached-by-option-tab-in-webkit-as-safaris-keyboard-users-reach-it--2026-12-13)
+- [D-3100 · A deck's press keeps the editor's room, with its words, until the next press · 2026-12-13](#d-3100--a-decks-press-keeps-the-editors-room-with-its-words-until-the-next-press--2026-12-13)
+- [D-3101 · Stylelint refuses a selector written twice in one file · 2026-12-13](#d-3101--stylelint-refuses-a-selector-written-twice-in-one-file--2026-12-13)
+- [D-3102 · The text's lightness is written once in the builder's tokens · 2026-12-13](#d-3102--the-texts-lightness-is-written-once-in-the-builders-tokens--2026-12-13)
+- [D-3103 · The link a saved build opened without its graphic shows is a state link, as the rail's · 2026-12-13](#d-3103--the-link-a-saved-build-opened-without-its-graphic-shows-is-a-state-link-as-the-rails--2026-12-13)
+- [D-3104 · The graphic editor's chunk is split by job · 2026-12-13](#d-3104--the-graphic-editors-chunk-is-split-by-job--2026-12-13)
+- [D-3105 · The Builder block's sidebar links by the IDs the server hands it · 2026-12-13](#d-3105--the-builder-blocks-sidebar-links-by-the-ids-the-server-hands-it--2026-12-13)
+- [D-3106 · The editor's script and the server draw a move from one fixture · 2026-12-13](#d-3106--the-editors-script-and-the-server-draw-a-move-from-one-fixture--2026-12-13)
+- [D-3107 · No risers' press reads the stage before it writes the room it keeps · 2026-12-13](#d-3107--no-risers-press-reads-the-stage-before-it-writes-the-room-it-keeps--2026-12-13)
 
 ## The decisions
 
@@ -26415,5 +26423,97 @@ The 50 MP figures include D-3081: the JPEG is saved at 80, its own quality. Quer
 **Not reproduced.** The brief's report of chromium-desktop failing three in three at the same line: at fde974e3 (3 runs) and on the tip after the merge (1, 4, then 1 more, and once in the run of every spec the lane changed) the test passed on chromium-desktop each time. The lane's own logs show only webkit-desktop failing it.
 
 **Tests.** Red: the test as it was on webkit-desktop, `--repeat-each=3`: 3 failed, `expect(locator).toBeFocused() failed`, "Received: inactive" (name-key-health.spec.ts:48). Green: chromium-desktop and webkit-desktop pass. Deliberate break: "Use this site's key" given `tabindex="-1"` in `NameKeyHealth`: the corrected test failed on both engines, "Received: inactive" at `expect( use ).toBeFocused()` (line 70). Put back, both pass.
+
+**Status:** Accepted.
+
+### D-3100 · A deck's press keeps the editor's room, with its words, until the next press · 2026-12-13
+
+**Context.** #320 (should-fix): CI's full set on 2a2a53ac failed `builder.spec.ts` "a pick’s answer a second late moves nothing on the page" on chromium-tablet, and it failed every run on lane 2: "a deck that takes a graphic's layout shift: 0.000 (outside the builder, not counted: +1279 ms 0.131 [wp-block-group 801→0])". The answer to a deck that takes the shopper's graphic shows the editor under the deck list; on a tablet, whose list of the test kit's one 8.0 in deck is short, the theme's footer was in view and the editor pushed it down. D-2814 kept the card's line for its link to the upload and flagged the editor's own push (0.063 on a phone), since its room needed its words before the deck was picked, which the server built only where the editor shows (D-2160). The tablet project runs only in CI's full set.
+
+**Decision.**
+
+- **The server gives the lead on the deck step whether or not the editor shows.** The editor's only words whose length the server decides, in an answer to a first pick with nothing placed, are the lead (the types and limits the shop takes); the heading, the rights line, the field's label and the field are the template's. `GraphicView::lead()` gives it on the deck step from the shop's limits, an option the site loads with every page, so the step asks the database nothing more; off the deck step it stays empty (D-2160). Every other word of the editor's stays empty where it does not show.
+- **The store keeps the editor's room from the press** (`held-room.ts`, `view.graphic.held`, the store's, never the server's): at a deck's press where the picked card keeps its upload's line (D-2814: a deck that takes a graphic, nothing placed or waiting, an upload offered) and the editor is not shown yet. The template marks it `cbuild-graphic--held`, and the stylesheet lays it out while hidden, `visibility: hidden`, so it takes its room with the answer's words and nothing in it is focused or read. It is kept through the answer and given back at the next press, inside that press's 500 ms, as D-2213 gives back the swaps' line.
+- **Left.** A press that hides an editor already shown (a deck that takes a graphic, then one that takes none) gives its room back with the answer, as before: keeping an editor that may hold a placed graphic, 70 % of the window tall, as a blank until the next press is worse than the shift. No test covers that order yet; flagged.
+
+**Tests.** Red, chromium-tablet, the case above: "Expected: < 0.1, Received: 0.13104966020899167", every run. Green: the case's layout shift 0.000, the page's too, on chromium-tablet, chromium-phone and chromium-desktop. `held-room.test.ts` holds the press, a deck that takes none, an editor already shown, a graphic placed, another step, a view with no editor, the answer and the next press; `BuilderGraphicTest` the lead on the deck step with no editor shown, the same as the editor's, nothing else of the editor's, and none off the deck step (red without the server's change: "Failed asserting that two strings are identical", BuilderGraphicTest.php:160). Break: the store not keeping the room: the tablet's case red at 0.131 again, and the three unit tests of the room. D-2814's comment on the test is brought up to date; the test's thresholds are unchanged.
+
+**Status:** Accepted. COH-T-3 is not covered by this (D-3107).
+
+### D-3101 · Stylelint refuses a selector written twice in one file · 2026-12-13
+
+**Context.** The 1.10.0 cohesion review's COH-T-6: a rule's selector written twice, its declarations apart, so a reader of one misses the other. `_graphic.scss` gave the file field its colour twice, `var(--cbuild-text)` then `inherit`, the second winning; `_frame.scss` set the stage's `order` in a rule of its own beside the stage's rule; `_bar.scss` made the bar a container in a second rule. `_graphic.scss`'s list of pieces with no margin named the rights line twice inside one `:where()`. The finding named `admin/form/style.css:28/32` too, which the review's verifier found to be no duplicate: a selector and the same selector with a state, which the rule does not count.
+
+**Decision.** `no-duplicate-selectors` is on in `.stylelintrc.json`, a rule of the Stylelint the docs already name, at its defaults: a selector list counted as one, as `disallowInList` would refuse a rule that names one selector alone and in a list beside others, a pattern the stylesheets use on purpose (16 hits, each a hover or a pseudo-element shared on purpose). Each duplicate is joined into its first rule with both reasons, and the file field keeps `inherit`, the colour it had. The name repeated inside one `:where()` is taken out; the rule does not read inside a pseudo-class's list.
+
+**Tests.** Red: `npm run lint:css` with the rule on and the stylesheets as they were: "_bar.scss 73:1 Duplicate selector ":where(.cbuild-bar)", first used at line 30", "_frame.scss 42:1 Duplicate selector ":where(.cbuild__stage)"", "_graphic.scss 80:1 Duplicate selector ".cbuild .cbuild-graphic__file"". Break: the stage's `order` written apart again, "181:1 Duplicate selector ":where(.cbuild__stage)", first used at line 38".
+
+**Status:** Accepted.
+
+### D-3102 · The text's lightness is written once in the builder's tokens · 2026-12-13
+
+**Context.** The 1.10.0 cohesion review's COH-T-7: `_tokens.scss` wrote the lightness of a colour from its channels, `0.2126 * r + 0.7152 * g + 0.0722 * b`, three times: twice in the muted colour (D-380) and once in the accent's guard, `-side()` (D-2411). A change to one would leave the others.
+
+**Decision.** One Sass function, `-lightness($r, $g, $b)`, writes it; the muted colour reads it through `$-y` and `-side()` calls it. The stylesheet the build writes is the same, byte for byte (`build/builder/style-index.css` compared before and after with `cmp`). The inline start-match script works the same weights out in TypeScript on linear channels, a different sum for a different job, and is left.
+
+**Tests.** None can fail on a stylesheet that is the same: the compiled CSS compared byte for byte is the check.
+
+**Status:** Accepted.
+
+### D-3103 · The link a saved build opened without its graphic shows is a state link, as the rail's · 2026-12-13
+
+**Context.** The 1.10.0 cohesion review's COH-T-8: the sentence a saved build that opens without its graphic says (D-2150) links to the deck step (D-2268), at the rail's own address, a link into a state. Every other such link in the builder carries `rel="nofollow"` (spec: SEO and sharing) and the store's `actions.follow`, so it is followed in place; this one had neither, so a crawler was free to follow it and a shopper's press reloaded the page.
+
+**Decision.** `templates/builder/builder.php` gives it `rel="nofollow"` and `data-wp-on--click="actions.follow"`. Without the script it is the plain link it was.
+
+**Tests.** `GraphicEditorTest::test_a_saved_build_keeps_its_graphic_and_opens_with_it_or_says_it_is_gone` reads the rendered link: its address into the deck step's state, its `rel` and its click. Red, the template as it was: "Failed asserting that two strings are identical", GraphicEditorTest.php:672, the `rel`. Green with the fix. Break: the `rel` taken off again, the same line red. The test's lines went in by mistake with D-3104's commit, bff0915d, which was not amended (the brief forbids it): that commit's integration run is red on this test until this one.
+
+**Status:** Accepted.
+
+### D-3104 · The graphic editor's chunk is split by job · 2026-12-13
+
+**Context.** The 1.10.0 cohesion review's COH-T-5 (should-fix): `assets/src/builder/graphic/index.ts`, 553 lines, held three jobs: the moves, drawn at once and sent once the shopper pauses; the client of the graphics routes; and the pointer's gestures on the deck. Under the 600-line gate, but not one job a module (Zach, 2 Dec: a split ends at one job a module, not at the ceiling).
+
+**Decision.** The chunk keeps its entry, `graphic/index.ts`, which exports what it did and nothing else, so `graphic-actions.ts` and the tests import it as before and the chunk is still one file (`build/builder/graphic.js`, 2,253 B compressed against its 5,120 B line). Behind it, one module a job:
+
+- `client.ts`: asking a route with the editor's nonce, and reading a placed graphic or a refusal's words from its answer.
+- `moves.ts`: a move drawn at once, the placement sent once the shopper pauses, the server's answer in the editor, the picture and the 3D view, and the view asked again.
+- `files.ts`: the upload, placed with Fit to deck, and Remove graphic.
+- `gestures.ts`: one pointer drags, two pinch.
+- `said.ts`: what the editor says, at most once a second.
+
+Each module's state stays in the module that changes it, so nothing is shared by a second copy. The browser map lists the new modules as new until the next coverage run.
+
+**Tests.** A split changes no behaviour, so none is red: `graphic-editor.test.ts` and `graphic-actions.test.ts` pass unchanged against the entry (52 tests), and the TypeScript, ESLint and the size gate pass.
+
+**Status:** Accepted.
+
+### D-3105 · The Builder block's sidebar links by the IDs the server hands it · 2026-12-13
+
+**Context.** The 1.10.0 cohesion review's COH-T-9: `assets/src/builder/index.ts`, the block's editor script, wrote the IDs of the two controls its sidebar's links lead to (D-2492), `cbuild-kit-settings-start_button` on the kit's Build tab and `cbuild-terms-switch_start_button` in the settings, which the server makes (`Admin\BuildTab\Cards::at()`, `Admin\Settings\Controls::term()`). A renamed control would leave the links at the page's top with no test failing. `Admin\SettingsPage::kitsOwn()` wrote the first of them by hand as well.
+
+**Decision.** `Admin\BlockLinks` makes the two IDs from the forms' own helpers and hands them to the block's editor script before it runs, as `var cbuildBlockLinks = {"kit":…,"shop":…};` (`wp_add_inline_script()`, `before`), on `enqueue_block_editor_assets`. `BuilderHooks` hooks it, so no hookable more is built at boot (the container's caps on what each scope builds are unchanged). The script reads them, and leads to the page's top where none is handed, as on a site whose editor runs an older copy. `SettingsPage::kitsOwn()` makes its link with `Cards::at()`. The global is new in 1.10.0 and no API: it is the editor script's alone.
+
+**Tests.** Red, `block.test.ts` "leads to the controls whose IDs the server hands it, and to each page’s top where it hands none", handed `kit-control` and `shop-control`: received `post.php?post=7&action=edit#cbuild-kit-settings-start_button`, the hard-coded ID. `BlockLinksTest` (integration) holds the inline script to the IDs the Build tab and the settings draw (`BuildTabTest` and `TermsTest` hold those), and the hook to `BuilderHooks`. Break: the script's links back to the written IDs, the same red.
+
+**Status:** Accepted.
+
+### D-3106 · The editor's script and the server draw a move from one fixture · 2026-12-13
+
+**Context.** The 1.10.0 cohesion review's COH-T-4: `assets/src/builder/graphic/place.ts` draws a move at once, before the server answers, by restating `Front\BuilderView\ArtView`'s styles and their rounding (`LayerPlace::of()` and `decimal()`, `intdiv()` as `Math.trunc()`), and nothing held the two to each other: each side's tests had numbers of their own. The script can't ask the server for a move it has not sent, and building the styles needs no markup, so the restating stays; what was missing is the tie.
+
+**Decision.** A contract, as the presses have (D-356): `ArtViewTest` writes the server's `outside` and `art` styles for five placements, with the box, the bleed and the place each is drawn from, to `tests/Fixtures/art-styles.json`, and fails where the server's no longer match the file (`CBUILD_WRITE_ART_STYLES=1` writes it again, on purpose only). `graphic-place.test.ts` draws each placement with the script's `styles()` and `framed()` and holds them to the file to the character. The cases cover the middle, an offset, an odd width, a 1 degree turn and a graphic past the bleed, so a rounding or a truncation that parts the two shows.
+
+**Tests.** No case parts them today, so nothing is red before the fix: the two agree on every case. Break: the script's left edge with `Math.round()` in place of `Math.trunc()`, "an odd width, turned 1 degree: expected { …(2) } to deeply equal { …(2) }".
+
+**Status:** Accepted.
+
+### D-3107 · No risers' press reads the stage before it writes the room it keeps · 2026-12-13
+
+**Context.** The 1.10.0 cohesion review's COH-T-3: in `card-actions.ts`'s `pick()`, `reserve()` wrote the room the bar's estimate keeps (`min-block-size`, D-2616), and then, for No risers, `leave()` read the stage's photos' boxes (`photoBoxes()`, D-2783) to close the gap after: a read after a write, so the browser laid the page out again inside the press to answer it.
+
+**Decision.** No risers' `leave()` runs first and `reserve()` after, so the press reads before it writes. Neither reads what the other writes: `reserve()` marks the cards and sets the estimate's height, `leave()` takes the slot's photo off the stage and holds the undo. The radio's own check still changes the page's style before the press, which the browser lays out once for the read, as it did; what goes is the second layout the builder's own write caused. The review asked whether #320's fix (D-3100) covers it: it does not touch this path.
+
+**Tests.** Red, `store.test.ts` "measures the stage’s photos at No risers’ press before it writes the room it keeps": expected `[ "read", "write" ]`, received `[ "write", "read" ]`. Green with the two swapped; `press-leave.test.ts`, `held-room.test.ts` and the press contract pass unchanged. Break: the two put back, the same red.
 
 **Status:** Accepted.

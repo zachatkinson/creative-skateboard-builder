@@ -1,0 +1,82 @@
+{
+    "in the middle, square": {
+        "box": "-120650 -422275 241300 844550",
+        "bleed": {
+            "width": 215900,
+            "height": 819150
+        },
+        "place": {
+            "x": 0,
+            "y": 0,
+            "width": 203200,
+            "height": 812800,
+            "turn": 0
+        },
+        "outside": "--cbuild-layer-x:7.8947%;--cbuild-layer-y:1.8797%;--cbuild-layer-width:84.2105%;--cbuild-layer-height:96.2406%;rotate:0deg",
+        "art": "--cbuild-layer-x:2.9412%;--cbuild-layer-y:0.3876%;--cbuild-layer-width:94.1176%;--cbuild-layer-height:99.2248%;rotate:0deg"
+    },
+    "off the middle, turned a quarter": {
+        "box": "-120650 -422275 241300 844550",
+        "bleed": {
+            "width": 215900,
+            "height": 819150
+        },
+        "place": {
+            "x": 1000,
+            "y": -2000,
+            "width": 203200,
+            "height": 812800,
+            "turn": 90
+        },
+        "outside": "--cbuild-layer-x:8.3092%;--cbuild-layer-y:1.6429%;--cbuild-layer-width:84.2105%;--cbuild-layer-height:96.2406%;rotate:90deg",
+        "art": "--cbuild-layer-x:3.4044%;--cbuild-layer-y:0.1434%;--cbuild-layer-width:94.1176%;--cbuild-layer-height:99.2248%;rotate:90deg"
+    },
+    "an odd width, turned 1 degree": {
+        "box": "-127000 -434975 254000 869950",
+        "bleed": {
+            "width": 228600,
+            "height": 844550
+        },
+        "place": {
+            "x": -12345,
+            "y": 67891,
+            "width": 198437,
+            "height": 793748,
+            "turn": 1
+        },
+        "outside": "--cbuild-layer-x:6.0776%;--cbuild-layer-y:12.1837%;--cbuild-layer-width:78.1248%;--cbuild-layer-height:91.2406%;rotate:1deg",
+        "art": "--cbuild-layer-x:1.1973%;--cbuild-layer-y:11.0464%;--cbuild-layer-width:86.8053%;--cbuild-layer-height:93.9847%;rotate:1deg"
+    },
+    "small, toward the tail, turned back": {
+        "box": "-127000 -434975 254000 869950",
+        "bleed": {
+            "width": 228600,
+            "height": 844550
+        },
+        "place": {
+            "x": 30001,
+            "y": 300003,
+            "width": 50801,
+            "height": 203204,
+            "turn": 359
+        },
+        "outside": "--cbuild-layer-x:51.8114%;--cbuild-layer-y:72.806%;--cbuild-layer-width:20.0004%;--cbuild-layer-height:23.3581%;rotate:359deg",
+        "art": "--cbuild-layer-x:52.0127%;--cbuild-layer-y:73.4919%;--cbuild-layer-width:22.2227%;--cbuild-layer-height:24.0606%;rotate:359deg"
+    },
+    "past the bleed, larger than the deck": {
+        "box": "-120650 -422275 241300 844550",
+        "bleed": {
+            "width": 215900,
+            "height": 819150
+        },
+        "place": {
+            "x": -7,
+            "y": 5,
+            "width": 254001,
+            "height": 1016004,
+            "turn": 180
+        },
+        "outside": "--cbuild-layer-x:-2.6345%;--cbuild-layer-y:-10.15%;--cbuild-layer-width:105.2636%;--cbuild-layer-height:120.3012%;rotate:180deg",
+        "art": "--cbuild-layer-x:-8.8268%;--cbuild-layer-y:-12.0151%;--cbuild-layer-width:117.6475%;--cbuild-layer-height:124.0315%;rotate:180deg"
+    }
+}

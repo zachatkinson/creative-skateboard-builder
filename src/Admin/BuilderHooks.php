@@ -113,6 +113,8 @@ final class BuilderHooks implements Hookable {
 	public function register(): void {
 		// After WooCommerce adds its own menu and its settings, at 9 and 50.
 		add_action( 'admin_menu', array( $this, 'menu' ), 60, 0 );
+		// The Builder block's sidebar, in the block editor: the IDs its links lead to (COH-T-9, D-3105).
+		add_action( 'enqueue_block_editor_assets', array( BlockLinks::class, 'hand' ), 10, 0 );
 	}
 
 	/**

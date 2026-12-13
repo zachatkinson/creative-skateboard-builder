@@ -1324,7 +1324,7 @@
 						"unsaved": { "description": "From 1.9.0 (D-2253): what the script says where a placement or Remove graphic got no answer it can read; empty where the editor is not shown.", "type": "string" },
 						"uploading": { "description": "From 1.9.0 (D-2254): what the script shows and says politely while an upload is on its way, past a moment; empty where the editor is not shown.", "type": "string" },
 						"sending": { "description": "From 1.9.0 (D-2254): the line the editor shows while an upload is on its way: empty from the server, `uploading` once the script has waited a moment.", "type": "string" },
-						"lead": { "description": "From 1.9.0 (D-2232): the editor's lead, naming the image types the shop takes; empty where the editor is not shown.", "type": "string" },
+						"lead": { "description": "From 1.9.0 (D-2232): the editor's lead, naming the image types the shop takes. From 1.10.0 on the deck step whether or not the editor shows, so a deck's press keeps the editor's room with its words (#320, D-3100); empty off the deck step.", "type": "string" },
 						"accept": { "description": "From 1.9.0 (D-2232): the file field's types, the MIME types the shop takes joined by commas, such as image/jpeg,image/png; empty where the editor is not shown.", "type": "string" },
 						"bleed": { "description": "From 1.9.0 (D-2232): the legend's line for the bleed, its length through the inch's pattern; empty where the editor is not shown.", "type": "string" },
 						"safe": { "description": "From 1.9.0 (D-2232): the legend's line for the safe area, its length through the inch's pattern; empty where the editor is not shown.", "type": "string" },
@@ -1334,6 +1334,7 @@
 						"kept": { "description": "From 1.9.0 (the 1.9.0 audit's D-6, D-2267): on the deck step, where the deck picked takes no graphic and the shopper's is kept for one that does, the sentence that says so; empty otherwise.", "type": "string" },
 						"removed": { "description": "From 1.9.0 (D-2226): said once by the script as Remove graphic takes the graphic off the deck, focus moved to the file field; empty where the editor is not shown.", "type": "string" },
 						"said": { "description": "Why the last upload without the script was refused, in words, or empty.", "type": "string" },
+						"held": { "description": "The store's, never the server's: whether the editor keeps its room, unseen, from the press of a deck whose answer shows it to the next press (1.10.0, #320, D-3100).", "type": "boolean" },
 						"closed": { "description": "From 1.10.0 (#294's lane audit, 6, D-2734): on the deck step, true where no image editor of the site saves any type the shop takes, so the upload is not offered and the editor says why; false otherwise.", "type": "boolean" },
 						"art": {
 							"description": "The placed graphic as the server checked it, or the same fields empty (`shown` false) where none is placed. Lengths are whole micrometres round the deck's middle, nose up: x across to the right, y along to the tail.",
