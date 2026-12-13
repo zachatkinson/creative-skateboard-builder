@@ -1866,6 +1866,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3060 · GD writes the print file to the disk, at the fastest deflate level · 2026-12-12](#d-3060--gd-writes-the-print-file-to-the-disk-at-the-fastest-deflate-level--2026-12-12)
 - [D-3061 · GD draws a print file with no flood fill, and a graphic that is not turned straight onto the sheet · 2026-12-12](#d-3061--gd-draws-a-print-file-with-no-flood-fill-and-a-graphic-that-is-not-turned-straight-onto-the-sheet--2026-12-12)
 - [D-3101 · Stylelint refuses a selector written twice in one file · 2026-12-13](#d-3101--stylelint-refuses-a-selector-written-twice-in-one-file--2026-12-13)
+- [D-3102 · The text's lightness is written once in the builder's tokens · 2026-12-13](#d-3102--the-texts-lightness-is-written-once-in-the-builders-tokens--2026-12-13)
 
 ## The decisions
 
@@ -26190,5 +26191,15 @@ They do not cover the tickets' sentence drawn on the page in a browser, nor a ph
 **Decision.** `no-duplicate-selectors` is on in `.stylelintrc.json`, a rule of the Stylelint the docs already name, at its defaults: a selector list counted as one, as `disallowInList` would refuse a rule that names one selector alone and in a list beside others, a pattern the stylesheets use on purpose (16 hits, each a hover or a pseudo-element shared on purpose). Each duplicate is joined into its first rule with both reasons, and the file field keeps `inherit`, the colour it had. The name repeated inside one `:where()` is taken out; the rule does not read inside a pseudo-class's list.
 
 **Tests.** Red: `npm run lint:css` with the rule on and the stylesheets as they were: "_bar.scss 73:1 Duplicate selector ":where(.cbuild-bar)", first used at line 30", "_frame.scss 42:1 Duplicate selector ":where(.cbuild__stage)"", "_graphic.scss 80:1 Duplicate selector ".cbuild .cbuild-graphic__file"". Break: the stage's `order` written apart again, "181:1 Duplicate selector ":where(.cbuild__stage)", first used at line 38".
+
+**Status:** Accepted.
+
+### D-3102 · The text's lightness is written once in the builder's tokens · 2026-12-13
+
+**Context.** The 1.10.0 cohesion review's COH-T-7: `_tokens.scss` wrote the lightness of a colour from its channels, `0.2126 * r + 0.7152 * g + 0.0722 * b`, three times: twice in the muted colour (D-380) and once in the accent's guard, `-side()` (D-2411). A change to one would leave the others.
+
+**Decision.** One Sass function, `-lightness($r, $g, $b)`, writes it; the muted colour reads it through `$-y` and `-side()` calls it. The stylesheet the build writes is the same, byte for byte (`build/builder/style-index.css` compared before and after with `cmp`). The inline start-match script works the same weights out in TypeScript on linear channels, a different sum for a different job, and is left.
+
+**Tests.** None can fail on a stylesheet that is the same: the compiled CSS compared byte for byte is the check.
 
 **Status:** Accepted.

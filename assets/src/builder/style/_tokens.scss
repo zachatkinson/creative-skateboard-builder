@@ -220,16 +220,22 @@ $-breakpoints: (
 /*
  * Muted words are the text at 72 %, unless that would read under WCAG's 4.5:1 (1.4.3; D-380). A theme whose text is
  * near the limit already, as Storefront's #6d6d6d is at 5.2:1 on white, leaves no room: at 72 % it read at 2.95:1.
- * `Y` is the text's lightness from its channels, 0 to 255, and the opacity is the least that keeps the words on
+ * `Y` is the text's lightness from its channels, 0 to 255 (`-lightness()`, the one place it is written), and the opacity is the least that keeps the words on
  * their side of the middle: dark words no lighter than 45 % laid on white, about 4.7:1, and light words no darker
  * than 50 % laid on black, about 5.3:1. Of the two, the smaller is the one for the text's side. Words with room, as
  * every block theme's, Kadence's and a dark scheme's have, keep 72 %; where the browser has no relative colours, so
  * do Storefront's.
  */
+@function -lightness($r, $g, $b) {
+	@return "0.2126 * #{$r} + 0.7152 * #{$g} + 0.0722 * #{$b}";
+}
+
+$-y: -lightness(r, g, b);
+
 @supports (color: rgb(from red r g b / clamp(0.5 * alpha, alpha, alpha))) {
 	.cbuild {
 		// prettier-ignore
-		--cbuild-muted: rgb(from currentcolor r g b / clamp(0.72 * alpha, alpha * min(140.25 / max(255 - (0.2126 * r + 0.7152 * g + 0.0722 * b), 1), 127.5 / max(0.2126 * r + 0.7152 * g + 0.0722 * b, 1)), alpha));
+		--cbuild-muted: rgb(from currentcolor r g b / clamp(0.72 * alpha, alpha * min(140.25 / max(255 - (#{$-y}), 1), 127.5 / max(#{$-y}, 1)), alpha));
 	}
 }
 
@@ -245,7 +251,7 @@ $-breakpoints: (
  * browser has no relative colours, the accent is the preset, as before.
  */
 @function -side($r, $g, $b) {
-	@return "clamp(0, (0.2126 * #{$r} + 0.7152 * #{$g} + 0.0722 * #{$b} - 127.5) * 1000, 1)";
+	@return "clamp(0, (#{-lightness($r, $g, $b)} - 127.5) * 1000, 1)";
 }
 
 // A colour whole, with the other's side in the alpha.
