@@ -1867,6 +1867,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3061 · GD draws a print file with no flood fill, and a graphic that is not turned straight onto the sheet · 2026-12-12](#d-3061--gd-draws-a-print-file-with-no-flood-fill-and-a-graphic-that-is-not-turned-straight-onto-the-sheet--2026-12-12)
 - [D-3101 · Stylelint refuses a selector written twice in one file · 2026-12-13](#d-3101--stylelint-refuses-a-selector-written-twice-in-one-file--2026-12-13)
 - [D-3102 · The text's lightness is written once in the builder's tokens · 2026-12-13](#d-3102--the-texts-lightness-is-written-once-in-the-builders-tokens--2026-12-13)
+- [D-3103 · The link a saved build opened without its graphic shows is a state link, as the rail's · 2026-12-13](#d-3103--the-link-a-saved-build-opened-without-its-graphic-shows-is-a-state-link-as-the-rails--2026-12-13)
 - [D-3104 · The graphic editor's chunk is split by job · 2026-12-13](#d-3104--the-graphic-editors-chunk-is-split-by-job--2026-12-13)
 - [D-3106 · The editor's script and the server draw a move from one fixture · 2026-12-13](#d-3106--the-editors-script-and-the-server-draw-a-move-from-one-fixture--2026-12-13)
 - [D-3107 · No risers' press reads the stage before it writes the room it keeps · 2026-12-13](#d-3107--no-risers-press-reads-the-stage-before-it-writes-the-room-it-keeps--2026-12-13)
@@ -26204,6 +26205,16 @@ They do not cover the tickets' sentence drawn on the page in a browser, nor a ph
 **Decision.** One Sass function, `-lightness($r, $g, $b)`, writes it; the muted colour reads it through `$-y` and `-side()` calls it. The stylesheet the build writes is the same, byte for byte (`build/builder/style-index.css` compared before and after with `cmp`). The inline start-match script works the same weights out in TypeScript on linear channels, a different sum for a different job, and is left.
 
 **Tests.** None can fail on a stylesheet that is the same: the compiled CSS compared byte for byte is the check.
+
+**Status:** Accepted.
+
+### D-3103 · The link a saved build opened without its graphic shows is a state link, as the rail's · 2026-12-13
+
+**Context.** The 1.10.0 cohesion review's COH-T-8: the sentence a saved build that opens without its graphic says (D-2150) links to the deck step (D-2268), at the rail's own address, a link into a state. Every other such link in the builder carries `rel="nofollow"` (spec: SEO and sharing) and the store's `actions.follow`, so it is followed in place; this one had neither, so a crawler was free to follow it and a shopper's press reloaded the page.
+
+**Decision.** `templates/builder/builder.php` gives it `rel="nofollow"` and `data-wp-on--click="actions.follow"`. Without the script it is the plain link it was.
+
+**Tests.** `GraphicEditorTest::test_a_saved_build_keeps_its_graphic_and_opens_with_it_or_says_it_is_gone` reads the rendered link: its address into the deck step's state, its `rel` and its click. Red, the template as it was: "Failed asserting that two strings are identical", GraphicEditorTest.php:672, the `rel`. Green with the fix. Break: the `rel` taken off again, the same line red. The test's lines went in by mistake with D-3104's commit, bff0915d, which was not amended (the brief forbids it): that commit's integration run is red on this test until this one.
 
 **Status:** Accepted.
 
