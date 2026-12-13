@@ -28,9 +28,8 @@ use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
 use CreativeBranding\SkateboardBuilder\Service\PrintFiles;
 use CreativeBranding\SkateboardBuilder\Service\PrintsOwed;
 use CreativeBranding\SkateboardBuilder\Order\GraphicOrderHooks;
-use CreativeBranding\SkateboardBuilder\Port\GraphicHolds;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRelease;
-use CreativeBranding\SkateboardBuilder\Service\OrderedNames;
+use CreativeBranding\SkateboardBuilder\Service\GraphicTaken;
 use CreativeBranding\SkateboardBuilder\Container;
 use CreativeBranding\SkateboardBuilder\Order\BuildBox;
 use CreativeBranding\SkateboardBuilder\Order\CustomerOrderHooks;
@@ -65,7 +64,7 @@ final class OrderWiring {
 		return array(
 			OrderHooks::class           => static fn( Container $c ): object => new OrderHooks( $c->lazy( OrderBuilds::class ), $c->lazy( Kits::class ) ),
 			WorkshopHooks::class        => static fn( Container $c ): object => new WorkshopHooks( $c->lazy( BuildBox::class ), $c->lazy( TicketPage::class ), $c->lazy( OrdersList::class ) ),
-			GraphicOrderHooks::class    => static fn( Container $c ): object => new GraphicOrderHooks( $c->lazy( GraphicHolds::class ), $c->lazy( GraphicRelease::class ), $c->lazy( OrderedNames::class ) ),
+			GraphicOrderHooks::class    => static fn( Container $c ): object => new GraphicOrderHooks( $c->lazy( GraphicTaken::class ), $c->lazy( GraphicRelease::class ) ),
 			GraphicReviewView::class    => static fn( Container $c ): object => new GraphicReviewView( $c->lazy( GraphicReviews::class ), $c->lazy( GraphicStore::class ), $c->lazy( PrintTerms::class ), $c->lazy( PrintJobs::class ) ),
 			GraphicReviewActions::class => static fn( Container $c ): object => new GraphicReviewActions( $c->lazy( GraphicApproval::class ), $c->lazy( GraphicReviews::class ), $c->lazy( GraphicFiles::class ), $c->lazy( PrintTerms::class ) ),
 			GraphicReviewHooks::class   => static fn( Container $c ): object => new GraphicReviewHooks( $c->lazy( GraphicReviewBox::class ), $c->lazy( GraphicReviewActions::class ) ),
