@@ -1,4 +1,4 @@
-import { test, expect, Page } from './support/test';
+import { test, expect, answered, Page } from './support/test';
 import { axe } from './support/axe';
 import { login } from './support/login';
 import { wp } from './support/cli';
@@ -12,14 +12,23 @@ import { wp } from './support/cli';
 
 const PAGE = '/wp-admin/tools.php?page=cbuild-e2e-admin-kit';
 
+// The page that answers the save is waited for (TEST-4, D-3001): the address is the fixture's before the press and
+// after it, so a wait for the address was over at once, and what followed read the page the form was on.
 async function save( page: Page ) {
-	await Promise.all( [
-		page.waitForURL( /page=cbuild-e2e-admin-kit/ ),
-		page.getByRole( 'button', { name: 'Save', exact: true } ).click(),
-	] );
+	await answered( page, () =>
+		page.getByRole( 'button', { name: 'Save', exact: true } ).click()
+	);
 }
 
 test.describe( 'The admin kit', () => {
+	// The fixture's own values before each test, whatever one before it saved and did not live to put back (ALL-K-3,
+	// D-3000): with none saved the page shows its defaults, and a refusal a test left is gone with them.
+	test.beforeEach( () => {
+		wp(
+			`eval "delete_option( 'e2e_admin_kit_for_cbuild' ); delete_transient( 'e2e_admin_kit_refused_for_cbuild' );"`
+		);
+	} );
+
 	test( 'DataForm stands for the server form, and an edit saves through it', async ( {
 		page,
 		javaScriptEnabled,

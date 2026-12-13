@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { axe } from './support/axe';
 import { expect, test, Page } from './support/test';
+import { drawsWebGL } from './support/webgl';
 
 /**
  * Board view (1.5.0, #156, D-690): the kit's 2D picture, 3D view or both. The 3D view's kit is the 3D test kit's parts
@@ -109,16 +110,6 @@ const boxes = ( page: Page ): Promise< Record< string, number[] > > =>
 		}
 		return found;
 	} );
-
-/**
- * Whether the engine draws WebGL 2 here.
- *
- * @param page The page.
- */
-const drawsWebGL = ( page: Page ): Promise< boolean > =>
-	page.evaluate(
-		() => null !== document.createElement( 'canvas' ).getContext( 'webgl2' )
-	);
 
 test.describe( 'Board view (1.5.0)', () => {
 	test.skip(

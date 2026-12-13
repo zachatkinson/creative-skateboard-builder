@@ -1,6 +1,13 @@
-import { test, expect, inLocale, Locator, Page } from './support/test';
+import {
+	test,
+	expect,
+	answered,
+	inLocale,
+	Locator,
+	Page,
+} from './support/test';
 import { axe } from './support/axe';
-import { openProductBoxes } from './support/cli';
+import { openProductBoxes, wp } from './support/cli';
 import { login } from './support/login';
 
 /**
@@ -30,11 +37,10 @@ async function edit( page: Page ) {
 	} );
 }
 
+// The page that answers the save is waited for (TEST-4, D-3001): after a test's first Update the address already says
+// `message=`, so a wait for it was over at once, and what followed read the page the form was on.
 async function update( page: Page ) {
-	await Promise.all( [
-		page.waitForURL( /message=/ ),
-		page.locator( '#publish' ).click(),
-	] );
+	await answered( page, () => page.locator( '#publish' ).click() );
 }
 
 // WooCommerce binds its tabs when its script has run, which at phone width can be after the first click. A click that
@@ -155,9 +161,11 @@ async function slots( page: Page ) {
 	).filter( ( label ) => label !== '' );
 }
 
-// Every box of the product editor open, whatever a test before left (#282, D-2454).
+// Every box of the product editor open, whatever a test before left (#282, D-2454), and the kit written again as the
+// fixture makes it (ALL-K-3, D-3000): each test saves the kit and puts it back as its last step, so one that failed in
+// between left its change for every test after it.
 test.beforeEach( () => {
-	openProductBoxes();
+	openProductBoxes( 'build-tab-kit' );
 } );
 
 // With no script, WooCommerce's product data box shows no tab, and the Build tab's form is posted as the server drew it:
@@ -1425,4 +1433,26 @@ test.describe( 'The Build tab', () => {
 			page.locator( '#post [name^="cbuild_kit"]' )
 		).toHaveCount( 0 );
 	} );
+} );
+
+// Last in the file, so it meets what the tests above saved (ALL-K-3, D-3000): the kit's slots in order, its fee, and
+// the documents it holds, read from the site.
+const stored = (): string =>
+	wp(
+		`eval '$p = get_page_by_path( "build-tab-test-kit", OBJECT, "product" ); $k = new CreativeBranding\\SkateboardBuilder\\Adapter\\KitProduct( $p->ID ); $d = array_filter( $k->documents() ); echo implode( ",", array_column( $d["_cbuild_slots"]["slots"], "key" ) ), " fee ", $d["_cbuild_assembly"]["fee"], " ", implode( ",", array_keys( $d ) );'`
+	);
+
+test( 'the kit is the fixture’s again before each test, whatever the one before it saved', () => {
+	const made =
+		'deck,trucks,wheels,risers,bearings,hardware,grip,extras fee 0 _cbuild_slots,_cbuild_rules,_cbuild_presets,_cbuild_assembly';
+	expect( stored() ).toBe( made );
+	// As a test that failed after its save leaves it: the slots in another order, a fee, and the settings saved.
+	wp(
+		`eval '$p = get_page_by_path( "build-tab-test-kit", OBJECT, "product" ); $k = new CreativeBranding\\SkateboardBuilder\\Adapter\\KitProduct( $p->ID ); $s = $k->document( "_cbuild_slots" ); $s["slots"] = array_reverse( $s["slots"] ); $a = $k->document( "_cbuild_assembly" ); $a["fee"] = "12"; foreach ( array( "_cbuild_slots" => $s, "_cbuild_assembly" => $a, "_cbuild_settings" => array( "schema_version" => 1, "view_3d" => true ) ) as $key => $document ) { CreativeBranding\\SkateboardBuilder\\Adapter\\KitDocuments::write( $k, $key, $document ); } $k->save();'`
+	);
+	expect( stored() ).toBe(
+		'extras,grip,hardware,bearings,risers,wheels,trucks,deck fee 12 _cbuild_slots,_cbuild_rules,_cbuild_presets,_cbuild_assembly,_cbuild_settings'
+	);
+	openProductBoxes( 'build-tab-kit' );
+	expect( stored() ).toBe( made );
 } );

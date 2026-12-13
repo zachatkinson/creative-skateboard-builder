@@ -1846,6 +1846,17 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2983 · Finding an image by its file's name is WooNamedLayers' · 2026-12-12](#d-2983--finding-an-image-by-its-files-name-is-woonamedlayers--2026-12-12)
 - [D-2984 · The release audit's minors in the PHP: one home for each line written twice, and four small wrongs put right · 2026-12-12](#d-2984--the-release-audits-minors-in-the-php-one-home-for-each-line-written-twice-and-four-small-wrongs-put-right--2026-12-12)
 - [D-2985 · The cohesion findings in the PHP that are one line's move: P-4, P-6, P-7, P-14, P-20, and ALL-D-3 · 2026-12-12](#d-2985--the-cohesion-findings-in-the-php-that-are-one-lines-move-p-4-p-6-p-7-p-14-p-20-and-all-d-3--2026-12-12)
+- [D-3000 · The Build tab's kit and the admin kit's fixture are written again before each of their tests · 2026-12-12](#d-3000--the-build-tabs-kit-and-the-admin-kits-fixture-are-written-again-before-each-of-their-tests--2026-12-12)
+- [D-3001 · An admin test's save waits for the page that answers it · 2026-12-12](#d-3001--an-admin-tests-save-waits-for-the-page-that-answers-it--2026-12-12)
+- [D-3002 · An AR test waits for the model before it looks for the button · 2026-12-12](#d-3002--an-ar-test-waits-for-the-model-before-it-looks-for-the-button--2026-12-12)
+- [D-3003 · The browser tests' fixture is a reset: it takes off what a stopped run left · 2026-12-12](#d-3003--the-browser-tests-fixture-is-a-reset-it-takes-off-what-a-stopped-run-left--2026-12-12)
+- [D-3004 · The cart test reads that the build in the cart is the one Edit build saved · 2026-12-12](#d-3004--the-cart-test-reads-that-the-build-in-the-cart-is-the-one-edit-build-saved--2026-12-12)
+- [D-3005 · A spec that uploads deletes its graphics by WP-CLI after each test · 2026-12-12](#d-3005--a-spec-that-uploads-deletes-its-graphics-by-wp-cli-after-each-test--2026-12-12)
+- [D-3006 · A browser test that makes an order deletes it · 2026-12-12](#d-3006--a-browser-test-that-makes-an-order-deletes-it--2026-12-12)
+- [D-3007 · A layout-shift test waits for the builder's pictures and moves, not for a second · 2026-12-12](#d-3007--a-layout-shift-test-waits-for-the-builders-pictures-and-moves-not-for-a-second--2026-12-12)
+- [D-3008 · The browser tests' minor findings of the 1.10.0 audit · 2026-12-12](#d-3008--the-browser-tests-minor-findings-of-the-1100-audit--2026-12-12)
+- [D-3009 · The tests' own options and transient are named outside the plugin's prefix · 2026-12-12](#d-3009--the-tests-own-options-and-transient-are-named-outside-the-plugins-prefix--2026-12-12)
+- [D-3010 · The French editor test listens for the answer before it chooses the file · 2026-12-12](#d-3010--the-french-editor-test-listens-for-the-answer-before-it-chooses-the-file--2026-12-12)
 - [D-3020 · The graphics' folder keeps the files; the names, the print files, the key and what a request has read are each a class's own · 2026-12-12](#d-3020--the-graphics-folder-keeps-the-files-the-names-the-print-files-the-key-and-what-a-request-has-read-are-each-a-classs-own--2026-12-12)
 - [D-3021 · The lines' reviews, a line's refund, an order's notes and its standing are each a port and an adapter · 2026-12-12](#d-3021--the-lines-reviews-a-lines-refund-an-orders-notes-and-its-standing-are-each-a-port-and-an-adapter--2026-12-12)
 - [D-3022 · The optional arguments of the three `withLayers()` stay: the previous release's tests refuse them required (COH-P P-13) · 2026-12-12](#d-3022--the-optional-arguments-of-the-three-withlayers-stay-the-previous-releases-tests-refuse-them-required-coh-p-p-13--2026-12-12)
@@ -1869,6 +1880,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3080 · The upload caps' defaults are 50 megapixels and 25 MB · 2026-12-13](#d-3080--the-upload-caps-defaults-are-50-megapixels-and-25-mb--2026-12-13)
 - [D-3081 · A JPEG is saved again at its own quality, never above 92 nor below 70 · 2026-12-13](#d-3081--a-jpeg-is-saved-again-at-its-own-quality-never-above-92-nor-below-70--2026-12-13)
 - [D-3082 · The rotated photo's upload at 50 megapixels is held to 15 seconds · 2026-12-13](#d-3082--the-rotated-photos-upload-at-50-megapixels-is-held-to-15-seconds--2026-12-13)
+- [D-3090 · Site Health's key check is reached by Option-Tab in WebKit, as Safari's keyboard users reach it · 2026-12-13](#d-3090--site-healths-key-check-is-reached-by-option-tab-in-webkit-as-safaris-keyboard-users-reach-it--2026-12-13)
 
 ## The decisions
 
@@ -25878,6 +25890,148 @@ ALL-Q-4, with them: `StateRouteTest::test_a_failure_before_the_kit_is_read_write
 
 **Status:** Accepted.
 
+### D-3000 · The Build tab's kit and the admin kit's fixture are written again before each of their tests · 2026-12-12
+
+**Context.** The 1.10.0 audit's ALL-K-3, a should-fix. `build-tab.spec.ts` and `admin-kit.spec.ts` had no `finally` and no `afterEach`: each test saves a change to the one kit and puts it back as its last step, so a test that failed in between left its change for every test after it in the shard, with one worker and no retry. Shown on lane 3: the slots test made to throw after its first save left the kit's slots "Extras, Grip tape" for the 17 tests after it, which all passed on it. And `fixtures/shop.php` kept whatever the tab had saved, writing only a document the kit lacked, so the change outlived the run.
+
+**Decision.**
+
+- **The Build tab's kit has a fixture of its own,** `tests/e2e/fixtures/build-tab-kit.php`, which `shop.php` requires and `build-tab.spec.ts` runs before each test, in the same WP-CLI call that opens the editor's boxes (`openProductBoxes( 'build-tab-kit' )`), so the reset costs no call more.
+- **A fixture's kit is written whole,** by `cbuild_e2e_kit()` in `tests/e2e/fixtures/kit.php`: the documents given, and every other document of a kit taken off. The picture, layout and settings a test saved are gone, as a kit on a fresh site has none.
+- **The admin kit's fixture** has its saved values and its last refusal deleted before each test, so its page shows its defaults.
+- Each test's own putting back stays: it is part of what the test reads.
+
+**Tests.** `build-tab.spec.ts`'s last test, "the kit is the fixture's again before each test, whatever the one before it saved", reads the kit by WP-CLI after the tests above it, dirties it and runs the reset. Break, the `beforeEach` without the fixture: "Expected: … fee 0 \_cbuild_slots,\_cbuild_rules,\_cbuild_presets,\_cbuild_assembly. Received: … \_cbuild_assembly,\_cbuild_picture,\_cbuild_layout,\_cbuild_settings" (`build-tab.spec.ts:1448`). The four admin specs pass on chromium-desktop, chromium-phone and no-js: 80 passed, 52 skipped.
+
+**Status:** Accepted.
+
+### D-3001 · An admin test's save waits for the page that answers it · 2026-12-12
+
+**Context.** The 1.10.0 audit's TEST-4, a should-fix, and ALL-M-10. Four helpers waited for an address the page already had: `update()` in `build-tab.spec.ts` and `part-specs.spec.ts` for `message=`, true after a test's first Update; `save()` in `admin-kit.spec.ts` for the fixture's page; `name-key-health.spec.ts` for `site-health.php`. The audit said each returned on the page the form was on. Run on lane 3, the old `save()` returned once the answer was asked for and before it had loaded: "as it was, at its return: [asked POST, asked GET]", against "[asked POST, asked GET, load]" with `answered()`. What followed read a page still loading, and passed only where its own check waited. In `name-key-health.spec.ts` the check after it was a `not.toContainText` on the critical list, which Site Health's script fills after the load: true of an empty list.
+
+**Decision.** Each helper sends its form inside `answered()` (`support/test.ts`), which waits for the request and the next `load`. `name-key-health.spec.ts` then looks for the key's check among the passed tests, `#health-check-issues-good`, before it reads that the critical list no longer names it.
+
+**Tests.** As D-3000's run. The red line is the one above; no break of the plugin shows it, since each read after a save also waits.
+
+**Status:** Accepted.
+
+### D-3002 · An AR test waits for the model before it looks for the button · 2026-12-12
+
+**Context.** The 1.10.0 audit's TEST-1, a should-fix (#276, #310, #316). Nine places in `ar.spec.ts`'s Quick Look tests waited five seconds for the "See it at real size" button, which the page shows once the board's model is made. Under load the model took longer, and the test failed on a page that was right. #310 fixed one of them, at :772, with `madeModels()`.
+
+**Decision.** One helper, `offered( page )`, waits for the model with `madeModels( page, 1 )` and then for the button, and stands at all nine.
+
+**Tests.** The Quick Look tests pass on lane 3 at a load average near 30, where the bare wait is the one #276 and #316 record failing. No red run of the plugin: the defect is the test's wait, and no break of the plugin shows it.
+
+**Status:** Accepted.
+
+### D-3003 · The browser tests' fixture is a reset: it takes off what a stopped run left · 2026-12-12
+
+**Context.** The 1.10.0 audit's ALL-M-2, a should-fix. `tests/e2e/fixtures/shop.php` runs before every run and wrote only what was missing: a kit's document where the kit had none, a part's specs over the ones it had. A run that is stopped, as `verify.sh` stops one at its first failure (D-567), skips every `afterAll` and `finally`, so a lane's site kept a kit's switch off, a layout saved, the shop's settings, a card's accent in the theme's mods, a part with a fixed SKU, and a pack or "not offered" on a part. CI's fresh sites showed none of it, and a lane's next run failed on it or, worse, passed on it.
+
+**Decision.** The fixture resets what the tests write, each time it runs:
+
+- **Options** (`fixtures/reset.php`): the shop's settings are deleted, the theme's mods are put back from the note a test kept, and every option under `cbuild_e2e_` is deleted, with the attachment a note names.
+- **Kits** (`cbuild_e2e_kit()`): each is written whole, the documents given and no other.
+- **Parts** (`cbuild_e2e_part_meta()`): each part's plugin meta is deleted, every key `Options::metaKeys()` names but a kit's documents, and the fixture's own written.
+- **Strays:** a product in a fixture's category, or with a fixture's SKU prefix, that the fixture did not make is deleted. `check.spec.ts`'s product takes a SKU, `check-test-kept`, so it is one.
+
+A fixture run takes about ten seconds on lane 3, as before.
+
+**Tests.** `fixture.spec.ts` dirties the site by WP-CLI as a stopped run does (`fixtures/reset-check.php`), runs `tools/e2e-site.sh` and reads each place. Red, against the fixture as it was: "Expected - 8, Received + 15 … accent true, \_cbuild_layout, \_cbuild_settings, left 1, notes cbuild_e2e_swaps and cbuild_e2e_theme_mods, pack true, shop true, sku true, smoke deck_width 9.0000, unlisted yes" (`fixture.spec.ts:61`). The same run is the break: the fixture without the reset.
+
+**Status:** Accepted.
+
+### D-3004 · The cart test reads that the build in the cart is the one Edit build saved · 2026-12-12
+
+**Context.** The 1.10.0 audit's ALL-M-1, a should-fix. `cart.spec.ts`'s "Edit build reopens the builder at the review, and its add takes the build's place" read, after Save changes, that the cart held one build of seven lines, which was true before the press. With no script it waited for `load`, already true of the review, so the cart was opened with the post on its way. The test passed with the replacement refused: run on lane 3 with `BuildAttach::attach()` made to refuse a build that replaces one, the old test passed in no-js.
+
+**Decision.** The test reads the build's identifier from Edit build's link (`cbuild[_replace]`) before and after, and the one after is another. With no script the save is sent inside `answered()`, so the cart is read after the post's answer.
+
+**Tests.** Red, the old test with that break: 1 passed. Break, the new test with it: "the build in the cart is the one saved … Expected: not "698be253-…"" (`cart.spec.ts:654`).
+
+**Status:** Accepted.
+
+### D-3005 · A spec that uploads deletes its graphics by WP-CLI after each test · 2026-12-12
+
+**Context.** The 1.10.0 audit's UX-9 (TEST-8) and ALL-M-6. `proof.spec.ts` and `graphic-editor.spec.ts` cleaned up by pressing the editor's Remove button where it was seen, never waiting for it. `proof.spec.ts` looked for it in French as "Retirer le graphique", which the plugin does not say ("Retirer l’image", D-2406), so in fr-ca nothing was removed. A test that ended on another page left its graphic too, and `proof.spec.ts` never emptied the hour's upload counts, so a lane's later runs met the limit.
+
+**Decision.** `graphicsRemoved()` in `support/uploads.ts` deletes every graphic no order holds, by WP-CLI, whose deletion takes the file. Both specs call it after each test, and `proof.spec.ts` starts each project's run with `uploadsCleared()`, as `graphic-editor.spec.ts` does. The Remove button is still pressed and read where a test is about it.
+
+**Tests.** Both specs pass on chromium-desktop and fr-ca, and the site holds no graphic without an order after them. No red run: the wrong name removed nothing and failed nothing, which was the defect.
+
+**Status:** Accepted.
+
+### D-3006 · A browser test that makes an order deletes it · 2026-12-12
+
+**Context.** The 1.10.0 audit's ALL-M-9. `fixtures/graphic-order.php` made a product, an order and a graphic at each run of `proof.spec.ts`'s approval test, and `workshop.spec.ts` placed an order at each run; neither deleted them, so a lane's site grew by one of each for every project's every run. The fixture's line also named kit 1, a post that is no kit.
+
+**Decision.** `graphic-order.php` prints the order's ID and the deck's, takes the kit from the shop's fixture file, and with `gone <order> <deck>` deletes the two and the order's graphic. Both tests delete what they made in `finally`.
+
+**Tests.** After `proof.spec.ts` and `workshop.spec.ts` the site lists the graphics of earlier runs' orders alone. No red run: nothing failed on the leftovers.
+
+**Status:** Accepted.
+
+### D-3007 · A layout-shift test waits for the builder's pictures and moves, not for a second · 2026-12-12
+
+**Context.** The 1.10.0 audit's TEST-3, a should-fix, and ALL-K-8. `builder.spec.ts`'s layout-shift tests waited a fixed 1,000 ms after a press for "the answer drawn and its pictures painted", 600 ms for the cart's moment and 1,500 ms for the outline. Under load a picture came after the wait and its shift went unread; on a quiet machine the wait was for nothing.
+
+**Decision.** `painted( page, from, least )` in `support/held.ts` waits until every picture of the builder's that the browser will load is loaded and decoded, none of its animations that end is running, and the page's clock is `least` ms past the press, then two frames. The three 1,000 ms waits take `painted( page, from, 600 )`, past the 500 ms after a press that CLS leaves out; the 600 ms wait takes `painted( page )`, and the 1,500 ms one waits for the outline to be seen, then gone, then `painted( page )`.
+
+**Not done, and why.** TEST-3 also names waits this lane left: `builder.spec.ts` 3155 and 3209 (the verifier called their timers defensible), 2405 and 2855, `shelf.spec.ts` 895 and 992, `3d.spec.ts` 327, `ar.spec.ts` 929 and `focus.spec.ts` 150. Each stands for a moment the page gives no signal of, so a fix needs a signal from the builder's script, which is outside the browser tests. ALL-K-5's negative reads after a fixed wait are the same class.
+
+**Tests.** The layout-shift tests pass on lane 3 under load. No red run of the plugin.
+
+**Status:** Accepted.
+
+### D-3008 · The browser tests' minor findings of the 1.10.0 audit · 2026-12-12
+
+**Context.** The verified minors about `tests/e2e`, each small.
+
+**Decision.**
+
+- **ALL-K-2.** The WebGL 2 probe, copied in `ar.spec.ts` (four times), `board-view.spec.ts` and `french.spec.ts`, is `drawsWebGL()` of `support/webgl.ts`.
+- **ALL-K-4.** `3d.spec.ts`'s reduced-motion test reads that the camera is at the side when the view opens and above the board after Top, with one or two frames drawn; it read the frame count alone, which a view that never moved also passed.
+- **ALL-K-6.** `builder.spec.ts` and `3d.spec.ts` match the state route with `STATE` (`support/state.ts`); `url.pathname.endsWith( '/state' )` is false under plain permalinks, where the route is in the query.
+- **ALL-K-7.** With a script the turn button is expected visible where a test returned without it; with none the test reads that it is hidden and ends, since the picture then draws both sides.
+- **ALL-K-9.** `settled()` raises the resource timing buffer, which stops at 250 entries.
+- **ALL-M-4.** The scene mu-plugin reads `tests/js/support/scene.json`; its copy in `tests/e2e/fixtures` is deleted.
+- **ALL-M-5.** `french.spec.ts`'s count pattern refuses "1 pièces" and "0 pièces", which the old one took: `/^\S.*, [01] pièce$|^\S.*, [0-9]+ pièces$/` answered true for both.
+- **ALL-M-11.** Two tests opened `browser()!.newPage()`, a page outside the test's context, its options and its trace; they open one in the context, with its cookies cleared, closed in `finally`.
+- **ALL-M-12.** The one-line assertion runs at 1,024 px and wider and reads that the two differ.
+- **ALL-M-13.** Five `describe.configure( { mode: 'serial' } )` are gone: the config runs one worker.
+- **ALL-M-14.** `spec-tables.spec.ts`'s `clean()`, which did nothing, is gone with its six calls.
+- **ALL-M-16.** `visual.spec.ts` reads the site's address from the project's `baseURL`.
+- **ALL-M-17.** `shelf.spec.ts` reads the rendered events once more after the page is quiet.
+- **ALL-M-18.** `focus.spec.ts` runs on webkit-desktop with Option-Tab, as `guide.spec.ts` presses it (D-408).
+- **ALL-M-19.** Two skips in `guide.spec.ts` that were never true are gone.
+
+**Not done, and why.** ALL-M-7 (the import's running state behind an `if`): holding the queue needs a hook in the import's worker. ALL-M-15: `visual.spec.ts` runs only in the Linux container, which this lane did not run. TEST-10, TEST-11 and TEST-12 are new tests or a new way to measure, not fixes.
+
+**Tests.** ALL-K-4's red, the old test with `Director::go()` leaving the camera where it was under reduced motion: 1 passed. Its break, the new test: "over the board … Expected: < 0.1, Received: 1.5500889942697724" (`3d.spec.ts:712`). The changed specs pass on chromium-desktop, chromium-phone and no-js, and `focus.spec.ts` on webkit-desktop and firefox-desktop.
+
+**Status:** Accepted.
+
+### D-3009 · The tests' own options and transient are named outside the plugin's prefix · 2026-12-12
+
+**Context.** The 1.10.0 audit's ALL-M-8. D-2864 added gate 45 and a list of the names the tests still kept under `cbuild_`, which `tools/zip-lifecycle.sh` counts as the plugin's, so the lifecycle fails "not clean before the install" on any lane site the tests have used.
+
+**Decision.** Each is renamed `e2e_…_for_cbuild`: the layer sheets' attachments, the theme's mods, the kit's settings' notes, the admin kit fixture's values and its refusal's transient, which is `e2e_admin_kit_refused_for_cbuild` since the lifecycle also counts a transient whose name holds `cbuild_`. `fixtures/reset.php` deletes both the new names and the old. `tools/e2e-options-allowed.txt` is empty.
+
+**Tests.** Gate 45 passes with the list empty; `fixture.spec.ts` reads the notes by the new names.
+
+**Status:** Accepted.
+
+### D-3010 · The French editor test listens for the answer before it chooses the file · 2026-12-12
+
+**Context.** Found on lane 3 while running the changed specs. `french.spec.ts`'s "places your own graphic in French" chose a file and then pressed Téléverser. With a script the chosen file is sent at once and Upload is hidden, so the press landed only where it beat the upload; at a load average near 30 it failed three runs of three: "locator.click: Test timeout of 60000ms exceeded … waiting for getByRole('button', { name: 'Téléverser' })" (`french.spec.ts:75`).
+
+**Decision.** The test starts listening for the fitted answer, then chooses the file, and presses nothing, as `graphic-editor.spec.ts`'s `upload()` does with a script.
+
+**Tests.** `french.spec.ts` on fr-ca three times over: 24 passed.
+
+**Status:** Accepted.
+
 ### D-3020 · The graphics' folder keeps the files; the names, the print files, the key and what a request has read are each a class's own · 2026-12-12
 
 **Context.** The release audit's COH-P P-11, a should-fix. `Adapter\GraphicFolder`, a class 1.9.0 shipped, kept the folder's files and also decided which name a file has, listed a graphic's print files, and judged and adopted the folder's key. It shared a static memo with `Adapter\GraphicPosts`, which the store filled and the folder read, and kept a batch's listing in a static of its own, against `docs/STANDARDS.md` ("no static state outside the bootstrap and the container"). The names are security-sensitive: a wrong one hides or strands a shopper's file.
@@ -26249,5 +26403,17 @@ The 50 MP figures include D-3081: the JPEG is saved at 80, its own quality. Quer
 **Proposed.** The photo's time grows with its pixels, 1.67 times at 1.67 times the pixels. Hold it to 15,000 ms, and raise the test's overall ceiling (`BUDGET`, 10 s since D-2236) to 15 s with it. That is about 1.3 times the loaded median and 1.5 times the quieter one, as the other cases are held near their measures. The Imagick PNG's 6,000 ms holds at 50 MP, but under load its third run was within a second of it. The GD case is unchanged, since GD is held to its memory's 11 to 12 MP whatever the setting.
 
 **Decision.** The owner's, 13 December 2026, asked with these numbers: the photo is held to 15,000 ms and the test's overall ceiling (`BUDGET`) is 15 s, as proposed. The other cases keep their own budgets. Cart and display are unchanged; a 12 MP photo still uploads in 1 to 2 s.
+
+**Status:** Accepted.
+
+### D-3090 · Site Health's key check is reached by Option-Tab in WebKit, as Safari's keyboard users reach it · 2026-12-13
+
+**Context.** `name-key-health.spec.ts`, "says a changed key is critical, with what to do, passing axe, and uses the site's key", failed on webkit-desktop in the lane's run of every engine, at `expect( result ).toBeFocused()` (line 48), "Received: inactive", and again three times in three on lane 3. A probe of the same page in WebKit logged the focused element and `document.hasFocus()` after each press: the body and `false` from the first Tab on, for 250 presses. On the dashboard the same probe went to the draft's title, its content and out of the page again; on Site Health and Tools, which have no text field, every Tab took focus out of the page. Safari's Tab reaches text fields and a few controls, and buttons and links only with Option-Tab, and Playwright's WebKit on macOS keeps that default (D-408), so the loop of 200 Tabs never reached the check's accordion button. Chromium reached it in 100 presses each time. On CI's Linux WebKit Tab reaches buttons too, which is why the spec passed there. It is neither the lane's change (commit 1bb6ab62 touched only the press of "Use this site's key" and the wait after it; the loop is the landing branch's) nor the site's state, and Site Health's check is not at fault.
+
+**Decision.** The test presses Alt+Tab in WebKit and Tab elsewhere, for the walk to the check's button and the step on to "Use this site's key", as `guide.spec.ts`, `builder.spec.ts` and `focus.spec.ts` do. WebKit is not skipped: it checks the order a Safari keyboard user gets.
+
+**Not reproduced.** The brief's report of chromium-desktop failing three in three at the same line: at fde974e3 (3 runs) and on the tip after the merge (1, 4, then 1 more, and once in the run of every spec the lane changed) the test passed on chromium-desktop each time. The lane's own logs show only webkit-desktop failing it.
+
+**Tests.** Red: the test as it was on webkit-desktop, `--repeat-each=3`: 3 failed, `expect(locator).toBeFocused() failed`, "Received: inactive" (name-key-health.spec.ts:48). Green: chromium-desktop and webkit-desktop pass. Deliberate break: "Use this site's key" given `tabindex="-1"` in `NameKeyHealth`: the corrected test failed on both engines, "Received: inactive" at `expect( use ).toBeFocused()` (line 70). Put back, both pass.
 
 **Status:** Accepted.

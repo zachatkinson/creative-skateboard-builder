@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { APIResponse, Route } from '@playwright/test';
-import { test, expect, Page, inLocale } from './support/test';
+import { test, expect, Page, inLocale, settled } from './support/test';
 import { axe } from './support/axe';
 import { SITE } from './support/site';
 import { stateAnswered } from './support/state';
@@ -1053,6 +1053,10 @@ test.describe( 'The rendered event on a search (#143)', () => {
 			'false'
 		);
 		await expect.poll( rendered ).toEqual( [ once, once ] );
+		// Read again once the page has asked for nothing more (ALL-M-17, D-3008): the poll passed at the first
+		// moment the list was two long, so a third event after it went unread.
+		await settled( page );
+		expect( await rendered() ).toEqual( [ once, once ] );
 		expect( await kept() ).toEqual( [ true, true ] );
 	} );
 } );

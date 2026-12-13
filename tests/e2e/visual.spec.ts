@@ -303,7 +303,7 @@ for ( const size of [ WIDTHS[ 0 ], WIDTHS[ 2 ] ] ) {
 		context,
 		baseURL,
 	} ) => {
-		const url = baseURL || 'http://localhost:8898';
+		const url = baseURL || SITE;
 		await context.addCookies( [
 			{ name: 'cbuild_e2e_theme', value: 'kadence', url },
 			{ name: 'cbuild_e2e_scheme', value: 'light', url },

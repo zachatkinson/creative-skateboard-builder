@@ -122,8 +122,9 @@ test.describe( 'WooCommerce > Builder, Catalogue check', () => {
 		wp(
 			`post meta update ${ deck } _cbuild_spec_table '{"table":999999,"size":"1"}' --format=json`
 		);
+		// A SKU the shop's fixture knows as a test's own, so one left by a stopped run is gone by the next (D-3003).
 		const kept = wp(
-			`wc product create --name="Kept for the check" --regular_price=40 --status=publish --meta_data='[{"key":"_cbuild_not_offered","value":"yes"}]' --porcelain --user=1`
+			`wc product create --name="Kept for the check" --sku=check-test-kept --regular_price=40 --status=publish --meta_data='[{"key":"_cbuild_not_offered","value":"yes"}]' --porcelain --user=1`
 		);
 		try {
 			await login( page );

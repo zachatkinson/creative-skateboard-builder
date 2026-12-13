@@ -112,9 +112,17 @@ export function wp( command: string ): string {
  * click that lands on a box's heading, as one on webkit-phone did when the page moved under it (CI run 48152508532),
  * shuts the box, and WordPress keeps that for the user: every test after it found Product data shut and its tabs
  * hidden. So each test that opens the editor starts with none shut or hidden.
+ *
+ * @param fixture A file of tests/e2e/fixtures to run in the same call, by its name without `.php`: the product the
+ *                test edits, written again as the fixture makes it, so the test starts from that whatever the one
+ *                before it saved (ALL-K-3, D-3000). One call, as each `wp-env run` costs a second or two.
  */
-export function openProductBoxes(): void {
+export function openProductBoxes( fixture = '' ): void {
+	const again =
+		'' === fixture
+			? ''
+			: ` require WP_PLUGIN_DIR . '/creative-skateboard-builder/tests/e2e/fixtures/${ fixture }.php';`;
 	wp(
-		`eval "delete_user_meta( 1, 'closedpostboxes_product' ); delete_user_meta( 1, 'metaboxhidden_product' );"`
+		`eval "delete_user_meta( 1, 'closedpostboxes_product' ); delete_user_meta( 1, 'metaboxhidden_product' );${ again }"`
 	);
 }

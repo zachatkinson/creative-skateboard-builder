@@ -247,3 +247,85 @@ export async function shiftsSince(
 		}`,
 	};
 }
+
+/**
+ * Waits until the builder has painted what it was given, where a fixed second stood (the 1.10.0 audit's TEST-3 and
+ * ALL-K-8, D-3007): every picture of it that the browser will load is loaded and decoded, none of its animations or
+ * transitions that end is still running, and the page's clock is past `least` ms after `from`. Under load a picture
+ * came after the second and its shift went unread; on a quiet machine the second waited for nothing.
+ *
+ * A lazy picture outside the viewport is not waited for: the browser does not ask for it. `least` is for a reading
+ * of layout shifts, which leaves out the 500 ms after a press: a wait that ended sooner would have measured nothing.
+ *
+ * @param page  The page.
+ * @param from  The page's time the press was made at, where `least` is given.
+ * @param least How long after the press the wait lasts at least, in the page's milliseconds.
+ */
+export async function painted(
+	page: Page,
+	from = 0,
+	least = 0
+): Promise< void > {
+	await page.evaluate(
+		async ( [ since, atLeast ] ) => {
+			const builder = document.querySelector( '.cbuild' );
+			const wanted = ( picture: HTMLImageElement ): boolean => {
+				if ( 'lazy' !== picture.loading || picture.complete ) {
+					return true;
+				}
+				const box = picture.getBoundingClientRect();
+				return (
+					box.width > 0 &&
+					box.height > 0 &&
+					box.bottom > 0 &&
+					box.top < window.innerHeight
+				);
+			};
+			const pictures = [
+				...( builder?.querySelectorAll( 'img' ) ?? [] ),
+			].filter( wanted );
+			await Promise.all(
+				pictures.map( ( picture ) =>
+					picture.complete
+						? picture.decode().catch( () => undefined )
+						: new Promise< void >( ( done ) => {
+								picture.addEventListener(
+									'load',
+									() => done(),
+									{
+										once: true,
+									}
+								);
+								picture.addEventListener(
+									'error',
+									() => done(),
+									{
+										once: true,
+									}
+								);
+							} )
+				)
+			);
+			await Promise.all(
+				( builder?.getAnimations( { subtree: true } ) ?? [] )
+					.filter(
+						( moving ) =>
+							Number.isFinite(
+								moving.effect?.getComputedTiming().endTime
+							) && 'running' === moving.playState
+					)
+					.map( ( moving ) =>
+						moving.finished.catch( () => undefined )
+					)
+			);
+			const left = since + atLeast - performance.now();
+			if ( left > 0 ) {
+				await new Promise( ( done ) => setTimeout( done, left ) );
+			}
+			await new Promise( ( done ) =>
+				requestAnimationFrame( () => requestAnimationFrame( done ) )
+			);
+		},
+		[ from, least ] as const
+	);
+}
