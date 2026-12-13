@@ -1849,6 +1849,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3053 · ImageMagick deflates a print file's PNG at the fastest level · 2026-12-12](#d-3053--imagemagick-deflates-a-print-files-png-at-the-fastest-level--2026-12-12)
 - [D-3054 · A cart add with a graphic works the build out once for it · 2026-12-12](#d-3054--a-cart-add-with-a-graphic-works-the-build-out-once-for-it--2026-12-12)
 - [D-3055 · A placement reads the one deck it names · 2026-12-12](#d-3055--a-placement-reads-the-one-deck-it-names--2026-12-12)
+- [D-3056 · The benchmarks run with orders in WooCommerce's own tables, and the purge is held to 17 queries a graphic · 2026-12-12](#d-3056--the-benchmarks-run-with-orders-in-woocommerces-own-tables-and-the-purge-is-held-to-17-queries-a-graphic--2026-12-12)
+- [D-3057 · A single cold request held to a p95 budget is the median of three · 2026-12-12](#d-3057--a-single-cold-request-held-to-a-p95-budget-is-the-median-of-three--2026-12-12)
+- [D-3058 · The settings' page of the docs says a shop that prints photos should raise the size cap · 2026-12-12](#d-3058--the-settings-page-of-the-docs-says-a-shop-that-prints-photos-should-raise-the-size-cap--2026-12-12)
 
 ## The decisions
 
@@ -25907,5 +25910,37 @@ ALL-Q-4, with them: `StateRouteTest::test_a_failure_before_the_kit_is_read_write
 **Consequences.** After, three runs: the first placement 24.8 to 44.2 ms and 25 queries, the 30 after it 2.7 to 6.1 ms at the median, 9.5 ms at the slowest, 1 query each. The deck is read from the shop as it is now and not from the parts' kept rows, so a deck unpublished a moment ago is refused a moment sooner. The priceability check is narrower than a state's in one way and wider in another: a state with the deck alone priced the kit's presets, and asked for the fee only where a preset or the build had assembly, so a kit with no preset and a fee the currency can't hold placed a graphic that could never be ordered; it now places none. Flagged for the owner with this entry.
 
 **Tests.** `StateRouteBenchmarkTest::test_a_placement_on_a_kit_of_2000_parts_reads_the_one_deck`, new, held by its queries, 25 for the first and 1 for each after, the times printed. Red before: "A placement's queries, with nothing kept. Failed asserting that 35 is equal to 25 or is less than 25." Unit: `OfferedDeckTest`, and `ArtPlacingTest`, whose placing is now the container's, with `test_a_placement_reads_the_one_deck_and_works_no_build_out`, `test_a_shop_whose_builds_cannot_be_priced_places_nothing_and_reads_no_deck` and `test_an_earlier_containers_placing_refuses_the_same_decks` holding both paths to the same answers.
+
+**Status:** Accepted.
+
+### D-3056 · The benchmarks run with orders in WooCommerce's own tables, and the purge is held to 17 queries a graphic · 2026-12-12
+
+**Context.** D-2966 made HPOS on the integration suite's default and left `CBUILD_HPOS=off` on `tools/benchmark-integration.sh`, since the budgets were measured with orders as posts and one moved: with HPOS on WooCommerce asks its orders' table four times for every post deleted, of any type, so the purge of 2,000 graphics asks 34,016 queries against 26,030. Moving a budget is the owner's.
+
+**Decision (Zach, 12 December 2026).** The benchmarks run with HPOS on, as a new shop has it, and `GraphicPurgeBenchmarkTest` holds 17 queries a graphic and 30: 34,030. `CBUILD_HPOS=off` is off the script. Any other count that moved with HPOS on was to be reported and not raised.
+
+**Consequences.** None other moved. The whole set on lane 1 on 12 December, once with `CBUILD_HPOS=off` and once without: the purge 26,017 and 34,017 (34,018 and 34,023 in two more runs); the state route 44 cold and 20 warm in both, a session's build 47 and 46, My builds 103, the reindex 319 a batch, the export 2,106, the check 136, the import's job 8,222, the renditions' run 629, a placement 3, and on 2,000 parts 25 and 1. The cart's add was 58 with HPOS off and 52 with it on in those two runs and 57 in others with it on: it is the first request of its test, and what ran before it decides it, not the orders' tables. A shop's first upload was 24 and 19 in both.
+
+**Tests.** `composer test:benchmark:integration` on lane 1. The purge red with the old count: "the run's queries. Failed asserting that 34023 is equal to 26030 or is less than 26030."
+
+**Status:** Accepted. Supersedes D-2966's `CBUILD_HPOS=off` on the benchmarks.
+
+### D-3057 · A single cold request held to a p95 budget is the median of three · 2026-12-12
+
+**Context.** ALL-L-4 (D-2958): `StateRouteBenchmarkTest` timed three requests once each, the request after the aged rows were read again, the request after the one with nothing kept, and the first after a reindex, and held each to the budget set for a 95th percentile of forty. One slow request on a busy runner failed it. D-2958 left it: a median holds each to less than one request did, which is a floor moved.
+
+**Decision (Zach, 12 December 2026).** Each of the three is the median of three cold requests, the object cache emptied before each, against the same budget. The queries held are the most of the three.
+
+**Consequences.** A request that is slow every time still fails; one slow request of three no longer does. The first request after a reindex is one of its three, and its queries are still held, with the other two's.
+
+**Tests.** `StateRouteBenchmarkTest::test_the_state_route_answers_within_80_ms_at_p95_with_500_candidates_in_a_slot`.
+
+**Status:** Accepted.
+
+### D-3058 · The settings' page of the docs says a shop that prints photos should raise the size cap · 2026-12-12
+
+**Context.** D-2959: a 30-megapixel photo with grain in every pixel, 5.1 MB as sent, saves again at the plugin's quality 92 at over the 10 MiB default of `graphic_megabytes` and is refused, `cbuild_graphic_saved`; at quality 95 it was 19.3 MB in a probe. D-2298 holds the saved file to the cap so that the bytes the site keeps are bounded.
+
+**Decision (Zach, 12 December 2026).** D-2298 stands: the saved file is held to the cap. `docs/SETTINGS.md` says, at `graphic_megabytes`, that a shop that prints photos should raise it, with D-2959's numbers.
 
 **Status:** Accepted.

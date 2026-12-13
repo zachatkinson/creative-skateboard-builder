@@ -551,6 +551,19 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 		self::assertLessThanOrEqual( self::QUERIES['moved'], max( $moved ), 'The state route\'s queries, after one part moves.' );
 		self::assertLessThan( self::limit(), self::p95( $times ), 'The state route, after one part moves.' );
 
+		// Three requests, each with nothing in the object cache: the median's time and the most queries of the three.
+		$thrice = static function ( int $deck ) use ( $ask ): array {
+			$times = array();
+			$most  = 0;
+			for ( $n = 0; $n < 3; $n++ ) {
+				wp_cache_flush();
+				[ $times[], $asked ] = $ask( $deck );
+				$most                = max( $most, $asked );
+			}
+			sort( $times );
+			return array( $times[1], $most );
+		};
+
 		// The release audit's PERF-3 (D-1778): a row is believed for one to two hours (D-116), so on a quiet shop the
 		// first request into a step after two idle hours reads every candidate again. Not held to the budget, as the
 		// request with nothing kept below is not; printed so that it is known, and the request after it is held.
@@ -561,8 +574,9 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 		wp_cache_flush();
 		[ $took, $asked ] = $ask( $ids['deck'][0] );
 		self::say( sprintf( 'state route, the first request after two idle hours, every row aged: %.1f ms, %d queries', $took, $asked ) );
-		wp_cache_flush();
-		[ $took, $asked ] = $ask( $ids['deck'][0] );
+		// ALL-L-4 (Zach, 12 Dec, D-3057): the median of three cold requests, where one request was held to a budget
+		// set for a 95th percentile and one slow request on a busy runner failed it.
+		[ $took, $asked ] = $thrice( $ids['deck'][0] );
 		self::assertLessThanOrEqual( self::QUERIES['cold'], $asked, 'The state route\'s queries, the request after the aged rows were read again.' );
 		self::assertLessThan( self::limit(), $took, 'The state route, the request after the aged rows were read again.' );
 
@@ -572,8 +586,7 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 		wp_cache_flush();
 		[ $took, $asked ] = $ask( $ids['deck'][0] );
 		self::say( sprintf( 'state route, with nothing kept, 2,000 parts read from the shop: %.1f ms, %d queries', $took, $asked ) );
-		wp_cache_flush();
-		self::assertLessThan( self::limit(), $ask( $ids['deck'][0] )[0], 'The request after it.' );
+		self::assertLessThan( self::limit(), $thrice( $ids['deck'][0] )[0], 'The request after it.' );
 
 		// Issue #28: a reindex forgets every part's row, a batch at a time, and writes each batch's rows again itself.
 		// The first request after it is held as any other is: it reads rows, and loads no product for a slot's parts.
@@ -592,9 +605,8 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 		$kits = $this->service( Kits::class );
 		self::assertInstanceOf( WooKits::class, $kits );
 		$kits->settle();
-		wp_cache_flush();
-		[ $took, $asked ] = $ask( $ids['deck'][0] );
-		self::say( sprintf( 'state route, the first request after a reindex of 2,000 parts: %.1f ms, %d queries; the reindex wrote the rows in %d batches, %.2f s in all, a batch %.0f ms at its slowest', $took, $asked, count( $batches ), array_sum( $batches ) / 1000, max( $batches ) ) );
+		[ $took, $asked ] = $thrice( $ids['deck'][0] );
+		self::say( sprintf( 'state route, cold after a reindex of 2,000 parts, the median of three: %.1f ms, %d queries at most; the reindex wrote the rows in %d batches, %.2f s in all, a batch %.0f ms at its slowest', $took, $asked, count( $batches ), array_sum( $batches ) / 1000, max( $batches ) ) );
 		self::assertLessThanOrEqual( self::QUERIES['cold'], $asked, 'The state route\'s queries, first after a reindex.' );
 		self::assertLessThan( self::limit(), $took, 'The state route, first after a reindex.' );
 		// ALL-L-4 (D-2958): scaled on a shared runner as the route's budget is, where a bare second was held before.

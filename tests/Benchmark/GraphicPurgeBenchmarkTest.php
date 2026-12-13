@@ -42,10 +42,12 @@ final class GraphicPurgeBenchmarkTest extends IntegrationTestCase {
 	 * The graphics due, and the queries the run may ask: as measured on lane 2, 8 Dec, twelve a graphic as WordPress
 	 * deletes its post, and 28 or 29 for the pages, the retention and the cache, held to 30 (D-2304). From 1.10.0
 	 * thirteen: WordPress deletes the stem's meta row as it does each, a read and a delete, and the purge no longer looks
-	 * up the post it read (D-2727, D-2728; approved by Zach, 9 Dec).
+	 * up the post it read (D-2727, D-2728; approved by Zach, 9 Dec). Seventeen with orders in WooCommerce's own tables,
+	 * as a new shop has them and the benchmarks now run: WooCommerce asks its orders' table four times for every post
+	 * deleted, of any type. 34,016 and 34,023 measured on lane 1, 12 Dec (Zach, 12 Dec 2026, D-3056).
 	 */
 	private const DUE     = 2000;
-	private const QUERIES = 13 * self::DUE + 30;
+	private const QUERIES = 17 * self::DUE + 30;
 
 	public function test_a_run_deletes_two_thousand_due_graphics_inside_the_budget(): void {
 		$store = $this->service( GraphicStore::class );

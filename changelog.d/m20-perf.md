@@ -8,4 +8,6 @@
 
 ### Changed
 
+- The benchmarks run with orders in WooCommerce's own tables, as a new shop has them, and the graphics' purge is held to 17 queries a graphic there, where it was 13 with orders as posts (D-3056). Three single cold requests of the state route's benchmark are each the median of three (D-3057).
+- docs/SETTINGS.md says that a shop that prints photos should raise the largest file's size, with the numbers (D-3058).
 - The print file's benchmark makes its file from a photo, as shoppers send, and holds how far PHP's memory rises for each file (docs/BENCHMARK.md, D-3050).
