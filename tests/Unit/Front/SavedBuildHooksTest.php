@@ -34,7 +34,8 @@ final class SavedBuildHooksTest extends TestCase {
 		try {
 			self::assertSame( array( SavedBuildHooks::ENDPOINT => 'mes-montages' ), self::hooks()->vars( array() ) );
 		} finally {
-			unset( $GLOBALS['cbuild_test_options'] );
+			// ALL-R-4: its own key, where the whole store was unset.
+			unset( $GLOBALS['cbuild_test_options'][ MyBuildsAddress::OPTION ] );
 		}
 	}
 

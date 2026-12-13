@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Domain\Spec;
 
 use function abs;
 use function explode;
+use function max;
 
 /**
  * A maker's chart's ID and a size in it, with a colon between: what a reading from a chart names, and what the part's
@@ -45,7 +46,8 @@ final class ChartSize {
 	public static function read( string $named ): array {
 		$parts = explode( ':', $named, 2 );
 		return array(
-			'table' => abs( (int) $parts[0] ),
+			// The least whole number has no positive twin, and abs() answers a float for it (the 1.10.0 audit's ALL-B-7).
+			'table' => abs( max( -PHP_INT_MAX, (int) $parts[0] ) ),
 			'size'  => $parts[1] ?? '',
 		);
 	}

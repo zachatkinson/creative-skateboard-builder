@@ -84,12 +84,6 @@ final class SettingsEditor {
 	private ?ShopDefaults $switches = null;
 
 	/**
-	 * Each switch's field among the terms: `switch_` and the switch's key, as `Admin\Settings\SwitchTermFields::PREFIX`
-	 * names it (D-2492). Private, as a release adds no constant to a class the previous one shipped (D-1351).
-	 */
-	private const SWITCH_PREFIX = 'switch_';
-
-	/**
 	 * Constructor.
 	 *
 	 * @since 0.3.0
@@ -333,7 +327,7 @@ final class SettingsEditor {
 		$switches = $port->switches();
 		$sent     = false;
 		foreach ( ShopSwitches::SWITCHES as $key ) {
-			$name = self::SWITCH_PREFIX . $key;
+			$name = ShopSwitches::FIELD . $key;
 			if ( ! array_key_exists( $name, $terms ) ) {
 				continue;
 			}

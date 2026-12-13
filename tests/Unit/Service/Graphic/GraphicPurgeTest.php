@@ -272,13 +272,16 @@ final class GraphicPurgeTest extends TestCase {
 
 	public function test_a_graphics_print_file_goes_with_it_in_either_type(): void {
 		$privacy = new GraphicPrivacy( $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ), $this->graphics );
-		$this->keep( 'a', -2, 0, 'user:5' );
+		// Tokens as they are, 32 hex characters: the print files are found by a token alone (ALL-R-5, D-2957).
+		$mine   = str_repeat( 'a', 32 );
+		$others = str_repeat( 'b', 32 );
+		$this->keep( $mine, -2, 0, 'user:5' );
 		// A line's file each, in either type (D-2685).
-		$this->graphics->files['a.print.7.png'] = 'print';
-		$this->graphics->files['a.print.9.jpg'] = 'print';
-		$this->graphics->files['b.print.7.png'] = 'another\'s';
+		$this->graphics->files[ $mine . '.print.7.png' ]   = 'print';
+		$this->graphics->files[ $mine . '.print.9.jpg' ]   = 'print';
+		$this->graphics->files[ $others . '.print.7.png' ] = 'another\'s';
 		$privacy->erase( 5 );
-		self::assertSame( array( 'b.print.7.png' ), array_keys( $this->graphics->files ) );
+		self::assertSame( array( $others . '.print.7.png' ), array_keys( $this->graphics->files ) );
 	}
 
 	// Audit #7 (D-2225): the export's archive holds the images themselves, each by its file's name.

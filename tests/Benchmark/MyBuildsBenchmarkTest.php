@@ -15,12 +15,15 @@ use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\RunnerSpeed;
+use CreativeBranding\SkateboardBuilder\Tests\Support\BenchmarkReport;
 
 /**
  * The audit of milestone 8, should-fix 4: My builds at the 100 builds a customer may keep (D-217), each checked and
  * priced as the builder would, with the kit's parts read once for the page and the caches emptied before each view.
  */
 final class MyBuildsBenchmarkTest extends CartTestCase {
+
+	use BenchmarkReport;
 
 	/**
 	 * A view's budget, in milliseconds: an account page a customer opens now and then: about 1.6 times what 100 builds took when it was set (368 ms).
@@ -37,10 +40,6 @@ final class MyBuildsBenchmarkTest extends CartTestCase {
 	 * has a placeholder image; the test site's, which WordPress cannot cache, is turned off.
 	 */
 	private const QUERIES = 130;
-
-	private static function say( string $line ): void {
-		fwrite( STDERR, "\n[benchmark] " . $line ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- The benchmark's report, to the runner's console.
-	}
 
 	public function test_my_builds_with_a_hundred_builds_is_inside_the_budget(): void {
 		global $wpdb;

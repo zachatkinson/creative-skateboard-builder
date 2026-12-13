@@ -20,7 +20,7 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
-use WP_Locale_Switcher;
+use CreativeBranding\SkateboardBuilder\Tests\Support\PluginFrench;
 
 /**
  * M15's Build tab (#156, D-609; docs/research/admin-ux-2026.md, "2. The kit's Build tab"): the tab's server form, drawn
@@ -197,17 +197,7 @@ final class BuildTabFormTest extends IntegrationTestCase {
 	public function test_the_tab_draws_in_french_with_every_help_140_characters_at_most(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
 		$kit = KitFactory::kit();
-		add_filter( 'get_available_languages', static fn( array $languages ): array => array_merge( $languages, array( 'fr_CA' ) ) );
-		$GLOBALS['wp_locale_switcher'] = new WP_Locale_Switcher();
-		$GLOBALS['wp_locale_switcher']->init();
-		self::assertTrue( switch_to_locale( 'fr_CA' ) );
-		self::assertTrue( load_textdomain( 'creative-skateboard-builder', CBUILD_PATH . 'languages/creative-skateboard-builder-fr_CA.mo', 'fr_CA' ) );
-		try {
-			$described = self::described( $this->panel( $kit ) );
-		} finally {
-			unload_textdomain( 'creative-skateboard-builder' );
-			restore_previous_locale();
-		}
+		$described = PluginFrench::during( fn(): array => self::described( $this->panel( $kit ) ) );
 		self::assertStringStartsWith( 'La vue 3D', (string) self::field( $described, 'board_view' )['description'], 'in the plugin\'s French' );
 		// M15's audit: each unit after a field in the plugin's French, "po" for inches, never English's "in".
 		self::assertSame( 'po', self::field( $described, 'wheelbase' )['suffix'] ?? null, 'the wheelbase, in inches' );

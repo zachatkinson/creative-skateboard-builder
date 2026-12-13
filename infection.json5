@@ -146,15 +146,26 @@
 			"Adapter/WooPartCatalogue.php",
 			"Adapter/WooPartSpecs.php",
 			"Adapter/WooKits.php",
+			// Its slots lookup and its cache, split from it (ALL-E4, D-2982): WooPartSlotsTest, WooKitsTest, PartsTableTest.
+			"Adapter/WooPartSlots.php",
+			"Adapter/WooKitCache.php",
 			"Adapter/WooPartCards.php",
 			"Adapter/WooPartNames.php",
 			// A part's own layer image through the product's CRUD, and WP_Query for an image by name (D-287). Proven by
 			// LayerColumnTest; what the column does with them is Service\SpecImport's and LayerCheck's, which are mutated.
 			"Adapter/WooPartLayers.php",
+			// The lookup by name, split from it (ALL-E5, D-2983): WooNamedLayersTest and LayerColumnTest.
+			"Adapter/WooNamedLayers.php",
 			// Shoppers' graphics' adapters (1.9.0): WordPress's posts, uploads, filesystem, image editors and options, and
 			// WooCommerce's orders and session. GraphicRouteTest and GraphicKeepingTest prove them, with the hostile
 			// fixtures in tests/Fixtures/graphics/.
 			"Adapter/GraphicFolder.php",
+			// The folder's split by job (COH-P P-11, D-3020): the names, the print files' listing, the key's mark and what
+			// a request has read of the records. GraphicFolderPinnedNamesTest and GraphicNamesTest prove them in wp-env.
+			"Adapter/GraphicFileNames.php",
+			"Adapter/GraphicPrintFiles.php",
+			"Adapter/GraphicFolderKey.php",
+			"Adapter/GraphicRecordsRead.php",
 			"Adapter/GraphicImagickEditor.php",
 			// The shipped sRGB profile's file, through WordPress's filesystem: SrgbProfileTest (integration) holds its bytes
 			// to upstream's (D-2237); SrgbFile reads it, at the path a constructor gives (D-2735), and the same test holds it.
@@ -186,6 +197,9 @@
 			"Adapter/ChosenEditor.php",
 			"Adapter/GraphicPosts.php",
 			"Adapter/SettingsOption.php",
+			// The option read as an array and some keys stored over the rest (P-18, D-3025), through SettingsOption above:
+			// SettingsPageTest proves each adapter's save in wp-env.
+			"Adapter/StoredSettings.php",
 			// A3's printing settings (1.10.0, D-2200) through WordPress's options, as OptionGraphicTerms. SettingsPageTest
 			// proves it; what it reads and keeps is Domain\Graphic\PrintSettings', which is mutated.
 			"Adapter/OptionPrintTerms.php",
@@ -203,6 +217,12 @@
 			"Front/BuilderView/ProofView.php",
 			"Adapter/PostGraphicHolds.php",
 			"Adapter/WooGraphicReviews.php",
+			// Split from it by job (COH-P P-12, D-3021): a line's refund, the order's notes, whether it is paid or ended,
+			// and the one lookup of a line. GraphicReviewTest and PrintFileTest prove them in wp-env.
+			"Adapter/WooLineRefunds.php",
+			"Adapter/WooOrderNotes.php",
+			"Adapter/WooOrderStanding.php",
+			"Adapter/WooOrderLine.php",
 			"Adapter/WpPrintImages.php",
 			// Cowork's 1.9.0 review (D-2737, D-2739, D-2770): WooCommerce's cart, its session's graphic token, and the
 			// graphics' posts and decks through WP_Query and wc_get_products(). PlacementRouteTest, GraphicSignInTest,
@@ -215,13 +235,23 @@
 			"Adapter/SessionGraphicToken.php",
 			"Adapter/GdPrintSheet.php",
 			"Adapter/ImagickPrintSheet.php",
+			// The coder both sheets read the original with, by wp_get_image_mime() (ALL-E7, D-3023): PrintOriginalTest.
+			"Adapter/PrintOriginal.php",
 			"Adapter/WpImageMemory.php",
 			"Order/GraphicOrderHooks.php",
+			// The line's meta, written and read on WooCommerce's order item (P-8, D-3025): GraphicReleaseTest, GraphicNamesTest
+			// and GraphicReviewTest prove it in wp-env.
+			"Order/GraphicOrderLine.php",
 			"Order/GraphicReviewView.php",
 			"Order/GraphicReviewBox.php",
 			"Order/GraphicReviewActions.php",
 			"Order/GraphicReviewHooks.php",
 			"Order/PrintFileHooks.php",
+			// Its job and the two WooCommerce reads split out in 1.10.0's design fixes (ALL-F-9, COH-P's P-7; D-2984,
+			// D-2985): wc_get_order() and the order's items. PrintFileTest, GraphicReviewTest and WorkshopTest.
+			"Order/PrintFileJob.php",
+			"Order/DeckLineName.php",
+			"Order/ScreenOrder.php",
 			// The release audit's group S (D-2830 to D-2837): wp_upload_dir() behind the folder's walk, wc_get_orders() by
 			// billing email, Action Scheduler's group, get_post_type_object() and current_user_can(), and do_action() with
 			// ReviewWords' translated notes. Each is proved in wp-env, by a test that went red when the class was broken
@@ -235,6 +265,11 @@
 			// everywhere"; the decisions' notes and actions by PrintFileTest's "a decision taken through the service notes
 			// the order and announces it". What they decide is Service\GraphicLeftovers', BilledGraphics', PrintsOwed's
 			// and GraphicApproval's, which are mutated.
+			// The release audit's design findings (D-2975, D-2976): WooCommerce's cart and session, read by the one
+			// reader, and the session's cookie and save. PlacementRouteTest's "the cart port and the graphics reader read
+			// the one session only cart" and SessionKeptTest prove them in wp-env, each red on the code as it was broken.
+			"Adapter/SessionCart.php",
+			"Adapter/SessionKept.php",
 			"Adapter/GraphicFolderWalk.php",
 			"Adapter/WooBilledOrders.php",
 			"Adapter/QueuedPrintJobs.php",

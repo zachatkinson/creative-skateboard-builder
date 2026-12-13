@@ -32,11 +32,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class ImagickPrintSheet {
 
 	/**
-	 * A JPEG's quality, as GD's.
-	 */
-	private const int QUALITY = 95;
-
-	/**
 	 * The file's bytes with the profile embedded, or null where ImageMagick can't read the original or draw the file.
 	 *
 	 * @since 1.10.0
@@ -55,19 +50,25 @@ final class ImagickPrintSheet {
 		if ( null === $made ) {
 			return null;
 		}
-		return 'jpeg' === $type ? EmbeddedProfile::jpeg( $made, $profile ) : EmbeddedProfile::png( $made, $profile );
+		return EmbeddedProfile::in( $made, $type, $profile );
 	}
 
 	/**
-	 * The file drawn, without a profile.
+	 * The file drawn, without a profile, or null where the original is no PNG or JPEG.
 	 *
 	 * @param string      $from   The original's path.
 	 * @param PrintLayout $layout Where the graphic sits.
 	 * @param string      $type   `png` or `jpeg`.
 	 * @throws ImagickException Where ImageMagick can't read or draw it.
 	 */
-	private static function drawn( string $from, PrintLayout $layout, string $type ): string {
-		$art = new Imagick( $from );
+	private static function drawn( string $from, PrintLayout $layout, string $type ): ?string {
+		// By the coder of its own type, never one ImageMagick chooses by the content (ALL-E7, D-3023).
+		$coder = PrintOriginal::coder( $from );
+		if ( null === $coder ) {
+			return null;
+		}
+		$art = new Imagick();
+		$art->readImage( $coder . ':' . $from );
 		$art->setImageAlphaChannel( Imagick::ALPHACHANNEL_SET );
 		$art->resizeImage( max( 1, $layout->artWidth ), max( 1, $layout->artHeight ), Imagick::FILTER_LANCZOS, 1 );
 		if ( 0 !== $layout->turn % 360 ) {
@@ -86,7 +87,7 @@ final class ImagickPrintSheet {
 		$sheet->setImageAlphaChannel( Imagick::ALPHACHANNEL_REMOVE );
 		if ( 'jpeg' === $type ) {
 			$sheet->setImageFormat( 'jpeg' );
-			$sheet->setImageCompressionQuality( self::QUALITY );
+			$sheet->setImageCompressionQuality( GdPrintSheet::QUALITY );
 		} else {
 			$sheet->setImageFormat( 'png' );
 			// Truecolour, as GD writes it, not a palette ImageMagick might choose for a few colours.

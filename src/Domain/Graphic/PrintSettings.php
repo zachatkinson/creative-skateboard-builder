@@ -264,9 +264,7 @@ final readonly class PrintSettings {
 	private static function typed( string $key, string $typed ): int|string|null {
 		if ( isset( self::WHOLE[ $key ] ) ) {
 			[ $least, $most ] = self::WHOLE[ $key ];
-			// Named in full, as in `GraphicSettings`: PHP looks a frameless function's unqualified name up in the
-			// namespace first, a branch no input takes.
-			return 1 === \preg_match( '/\A\d{1,5}\z/', $typed ) ? UploadLimits::whole( (int) $typed, $least, $most ) : null;
+			return TypedWhole::within( $typed, $least, $most );
 		}
 		if ( isset( self::CHOICES[ $key ] ) ) {
 			return \in_array( $typed, self::CHOICES[ $key ], true ) ? $typed : null;
@@ -275,8 +273,10 @@ final readonly class PrintSettings {
 			$typed = \str_replace( ',', '.', \trim( $typed ) );
 			return null === self::thousandths( $typed ) ? null : $typed;
 		}
-		$typed = \trim( \str_replace( "\r", '', $typed ) );
-		return null === self::lines( $typed ) ? null : $typed;
+		// Stored one a line, as `lines()` reads them: at most the most lines, each the longest, and the breaks between
+		// them, which is the schema's `maxLength`, however many blank lines were typed (ALL-R-3, ALL-R-9, D-3025).
+		$lines = self::lines( \str_replace( "\r", '', $typed ) );
+		return null === $lines ? null : \implode( "\n", $lines );
 	}
 
 	/**

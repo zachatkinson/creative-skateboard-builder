@@ -1431,9 +1431,10 @@ describe( 'the admin kit', () => {
 		open( document, '#cbuild_part_specs', $, () =>
 			Promise.resolve( true )
 		);
-		// The kit draws its cards some frames after its script loads.
+		// The kit draws its cards some frames after its script loads. Until then nothing is focused: the server's own
+		// control is hidden behind the kit, and is not taken in its place (ALL-L-5, D-2956).
 		await new Promise( ( done ) => setTimeout( done, 60 ) );
-		expect( focus()?.id ).not.toBe( 'heading-deck' );
+		expect( focus() ).toBe( document.body );
 		app.innerHTML = drawnLater;
 		await vi.waitFor( () => expect( focus()?.id ).toBe( 'heading-deck' ) );
 	} );

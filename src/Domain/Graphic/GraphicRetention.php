@@ -78,7 +78,8 @@ final readonly class GraphicRetention {
 	 */
 	public function endsAt( DateTimeImmutable $uploaded, bool $ordered, ?DateTimeImmutable $completed ): ?DateTimeImmutable {
 		if ( ! $ordered ) {
-			return $uploaded->setTimestamp( $uploaded->getTimestamp() + $this->unorderedDays * self::DAY );
+			// The unordered clock, worked out in its one place (ALL-C-2, D-2973).
+			return UnorderedDays::end( $this, $uploaded );
 		}
 		return $completed?->setTimestamp( $completed->getTimestamp() + $this->orderedDays * self::DAY );
 	}

@@ -35,6 +35,17 @@ final class OptionShopDefaults implements ShopDefaults {
 	 * @since 1.10.0
 	 */
 	public function switches(): ShopSwitches {
+		return self::stored();
+	}
+
+	/**
+	 * The shop's defaults as the option holds them, for an adapter with no container to ask: `KitDocuments`, whose
+	 * readers are static. It and `Admin\BuildTab\ShopChoice::shop()`, the Build tab's and the settings page's static
+	 * reader, are the two places the option is read as switches; five wrote the line (COH-P's P-4, D-2985).
+	 *
+	 * @since 1.10.0
+	 */
+	public static function stored(): ShopSwitches {
 		return ShopSwitches::read( get_option( Options::SETTINGS, array() ) );
 	}
 
@@ -48,9 +59,7 @@ final class OptionShopDefaults implements ShopDefaults {
 	 * @throws PluginException Where the settings would no longer match the schema.
 	 */
 	public function save( ShopSwitches $switches ): void {
-		$stored = get_option( Options::SETTINGS, array() );
-		$stored = array( ShopSwitches::SETTING => $switches->toArray() ) + ( is_array( $stored ) ? $stored : array() );
-		SettingsOption::write( $stored );
+		StoredSettings::over( array( ShopSwitches::SETTING => $switches->toArray() ) );
 		foreach ( WooKitMeta::live() as $kit ) {
 			$product  = wc_get_product( $kit );
 			$settings = $product instanceof WC_Product ? KitDocuments::read( $product, Options::META_KIT_SETTINGS ) : null;

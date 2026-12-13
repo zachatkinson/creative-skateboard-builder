@@ -368,7 +368,8 @@ final class BuilderPageTest extends IntegrationTestCase {
 		$sources = $dom->query( './/source', $layers->item( 0 ) );
 		self::assertSame( array( 'image/avif', 'image/webp' ), array( $sources->item( 0 )->getAttribute( 'type' ), $sources->item( 1 )->getAttribute( 'type' ) ) );
 		self::assertMatchesRegularExpression( '#/creative-skateboard-builder/layers/[0-9]+-[0-9a-f]{20}-108x407\.avif 108w, .+ 216w, .+ 432w$#', $sources->item( 0 )->getAttribute( 'srcset' ) );
-		self::assertStringStartsWith( '(min-height: 960px) ', $sources->item( 0 )->getAttribute( 'sizes' ) );
+		self::assertStringContainsString( ', (min-height: 960px) ', $sources->item( 0 )->getAttribute( 'sizes' ) );
+		self::assertStringStartsWith( '(max-width: 560px) calc(', $sources->item( 0 )->getAttribute( 'sizes' ), 'the stacked board first (ALL-D-2, D-2977)' );
 		$deck = $dom->query( './/img', $layers->item( 0 ) )->item( 0 );
 		self::assertSame( array( 'high', 'eager', '', '432', '1626' ), array( $deck->getAttribute( 'fetchpriority' ), $deck->getAttribute( 'loading' ), $deck->getAttribute( 'alt' ), $deck->getAttribute( 'width' ), $deck->getAttribute( 'height' ) ) );
 		self::assertSame( 0, $dom->query( './/source', $layers->item( 1 ) )->length, 'the trucks\' renditions are not made: the master alone' );
@@ -558,8 +559,7 @@ final class BuilderPageTest extends IntegrationTestCase {
 
 		rest_get_server();
 		$this->service( \CreativeBranding\SkateboardBuilder\Rest\StateRoute::class )->register();
-		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, to build the routes.
-		do_action( 'rest_api_init', rest_get_server() );
+		$this->restRoutes();
 		$deck  = (string) $this->parts['deck 8.0'];
 		$cold  = function (): void {
 			$this->service( Kits::class )->forget();

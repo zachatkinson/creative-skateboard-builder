@@ -43,6 +43,17 @@ final class FindingRowsTest extends TestCase {
 		unset( $GLOBALS['cbuild_test_titles'], $GLOBALS['cbuild_test_gone_posts'] );
 	}
 
+	// The release audit's ALL-A-6 (D-3025): the page asks for a finding's row twice, and it is built once.
+	public function test_a_findings_row_is_built_once(): void {
+		$finding = new CheckFinding( CatalogueCheck::KIT_UNREAD, 0, 4 );
+		$first   = $this->rows->of( array( $finding ) );
+		self::assertSame( 'Alpha kit', $first[0]['kit'] );
+		$GLOBALS['cbuild_test_titles'] = array( 4 => 'Named since' );
+		self::assertSame( $first, $this->rows->of( array( $finding ) ), 'the row as it was built' );
+		self::assertSame( 'Named since', $this->rows->of( array( new CheckFinding( CatalogueCheck::KIT_UNREAD, 0, 4 ) ) )[0]['kit'], 'another finding is its own row' );
+		self::assertSame( 'Alpha kit', $this->rows->of( array( $finding ) )[0]['kit'] );
+	}
+
 	public function test_a_broken_preset_leads_to_the_kits_presets_unless_its_part_is_sold_out(): void {
 		$broken = new CheckFinding( CatalogueCheck::PRESET, 0, 3 );
 		$sold   = new CheckFinding( CatalogueCheck::PRESET, 0, 3, '', '', array( 'problem' => 'part_sold_out' ) );
@@ -95,6 +106,11 @@ final class FindingRowsTest extends TestCase {
 			),
 			$this->rows->of( array( $finding ) )[0]
 		);
+	}
+
+	public function test_a_kit_that_does_not_read_is_named_in_plain_text_as_one_that_does(): void {
+		$GLOBALS['cbuild_test_titles'][5] = 'Tom&#8217;s &amp; <em>Co</em>';
+		self::assertSame( 'Tom’s & Co', $this->rows->of( array( new CheckFinding( CatalogueCheck::DISAGREE, 0, 5, 'deck' ) ) )[0]['kit'] );
 	}
 
 	public function test_a_slot_is_named_by_its_kits_label_or_else_by_its_key(): void {

@@ -79,7 +79,7 @@ final class Bindings {
 			Port\LayerImages::class      => Adapter\WpLayerImages::class,
 			Port\PartsKeptOut::class     => Adapter\WooPartsKeptOut::class,
 			Port\PartLayers::class       => Adapter\WooPartLayers::class,
-			Port\NamedLayers::class      => Adapter\WooPartLayers::class,
+			Port\NamedLayers::class      => Adapter\WooNamedLayers::class,
 			Port\LayerRenditions::class  => Adapter\WpLayerRenditions::class,
 			Port\PictureFiles::class     => Adapter\WpPictureFiles::class,
 			Port\PictureFailure::class   => Adapter\WpPictureFiles::class,
@@ -88,6 +88,7 @@ final class Bindings {
 			Port\ChartNames::class       => Repository\ChartNamesRepository::class,
 			Port\PartRanks::class        => Adapter\WooPartRanks::class,
 			Port\SavedBuildStore::class  => Repository\SavedBuildRepository::class,
+			Port\LastSavedBuild::class   => Repository\LastSavedBuildRepository::class,
 			Port\ErasureMarks::class     => Repository\SavedBuildRepository::class,
 			Port\WheelPacks::class       => Adapter\WooWheelPacks::class,
 		) + GraphicWiring::bindings();

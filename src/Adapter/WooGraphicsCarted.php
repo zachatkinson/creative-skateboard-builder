@@ -12,7 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 use CreativeBranding\SkateboardBuilder\Port\GraphicsCarted;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
-use CreativeBranding\SkateboardBuilder\Support\ShopCart;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -30,11 +29,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class WooGraphicsCarted implements GraphicsCarted {
 
 	/**
-	 * WooCommerce's key for the cart in the session (WC_Cart_Session::set_session()).
-	 */
-	private const string SESSION_CART = 'cart';
-
-	/**
 	 * Whether a line of the shopper's cart carries the graphic; true where no cart can be read.
 	 *
 	 * @since 1.10.0
@@ -42,7 +36,8 @@ final class WooGraphicsCarted implements GraphicsCarted {
 	 * @param string $token The graphic's token.
 	 */
 	public function carts( string $token ): bool {
-		$items = self::items();
+		// The one reader of the request's cart, else the session's (ALL-E3, D-2975).
+		$items = SessionCart::items();
 		if ( null === $items ) {
 			return true;
 		}
@@ -53,18 +48,5 @@ final class WooGraphicsCarted implements GraphicsCarted {
 			}
 		}
 		return false;
-	}
-
-	/**
-	 * The cart's lines: the request's cart where it has one, else the session's; null where neither is there.
-	 *
-	 * @return array<mixed>|null
-	 */
-	private static function items(): ?array {
-		if ( null !== ShopCart::held() ) {
-			return ShopCart::items();
-		}
-		$session = ShopSession::started();
-		return null === $session ? null : Cast::map( $session->get( self::SESSION_CART ) );
 	}
 }

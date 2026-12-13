@@ -35,7 +35,7 @@ final class NameKeyHolds {
 	 * @param GraphicFiles $files The graphics' folder.
 	 */
 	public static function of( GraphicFiles $files ): bool {
-		return ! $files instanceof GraphicStems || self::held( $files );
+		return ! $files instanceof GraphicStems || $files->keyHolds();
 	}
 
 	/**
@@ -46,24 +46,6 @@ final class NameKeyHolds {
 	 * @param GraphicFiles $files The graphics' folder.
 	 */
 	public static function adopted( GraphicFiles $files ): bool {
-		return $files instanceof GraphicStems && self::marked( $files );
-	}
-
-	/**
-	 * Through the port that has it (D-1351).
-	 *
-	 * @param GraphicStems $stems The folder.
-	 */
-	private static function held( GraphicStems $stems ): bool {
-		return $stems->keyHolds();
-	}
-
-	/**
-	 * Through the port that has it (D-1351).
-	 *
-	 * @param GraphicStems $stems The folder.
-	 */
-	private static function marked( GraphicStems $stems ): bool {
-		return $stems->adopt();
+		return $files instanceof GraphicStems && $files->adopt();
 	}
 }

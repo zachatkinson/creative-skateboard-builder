@@ -61,8 +61,7 @@ final class CartInvariantTest extends IntegrationTestCase {
 		// The state route the tests ask, registered here: the plugin adds its own once a process, and a server an earlier
 		// test left is not this one's to lean on (D-2443).
 		$this->service( StateRoute::class )->register();
-		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, to build the routes.
-		do_action( 'rest_api_init', rest_get_server() );
+		$this->restRoutes();
 		// The walks ask the route some hundreds of times from one address.
 		update_option( Options::SETTINGS, array( 'rate_limit' => 6000 ) );
 

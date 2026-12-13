@@ -13,7 +13,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
 use CreativeBranding\SkateboardBuilder\Port\PlacedArts;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use WC_Session;
-use WC_Session_Handler;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -106,9 +105,7 @@ final class WooPlacedArts implements PlacedArts {
 	 */
 	private static function save( WC_Session $session, array $all ): void {
 		$session->set( GraphicKeys::PLACED, $all );
-		if ( $session instanceof WC_Session_Handler ) {
-			$session->set_customer_session_cookie( true );
-			$session->save_data();
-		}
+		// The cookie and the save, where the session has them, whatever its class (ALL-E2, D-2976).
+		SessionKept::persist( $session );
 	}
 }

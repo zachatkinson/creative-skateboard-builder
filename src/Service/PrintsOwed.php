@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\HoldingOrders;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
 use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
+use CreativeBranding\SkateboardBuilder\Port\OrderStanding;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
 
@@ -47,8 +48,9 @@ final class PrintsOwed {
 	 * @param GraphicStore   $store   The graphics' records, which name the orders holding each.
 	 * @param GraphicReviews $reviews Each order's graphic lines.
 	 * @param Queue          $queue   The background jobs.
+	 * @param OrderStanding  $orders  Whether an order ended, so nothing of it prints (D-2692, D-3021).
 	 */
-	public function __construct( private GraphicStore $store, private GraphicReviews $reviews, private Queue $queue ) {}
+	public function __construct( private GraphicStore $store, private GraphicReviews $reviews, private Queue $queue, private OrderStanding $orders ) {}
 
 	/**
 	 * Queue the print job for each approved line with no print file, from the graphic a run stopped at. How many
@@ -86,7 +88,7 @@ final class PrintsOwed {
 	 * @param string $token The graphic's token.
 	 */
 	private function owed( int $order, string $token ): int {
-		if ( $this->reviews->ended( $order ) ) {
+		if ( $this->orders->ended( $order ) ) {
 			return 0;
 		}
 		$queued = 0;

@@ -27,7 +27,7 @@ enum ReviewState: string {
 	case Approved = 'approved';
 
 	/**
-	 * Refused, with a reason, and the deck's line refunded.
+	 * Refused, with a reason. The deck's line is refunded where the order was paid, and only then (D-2692).
 	 */
 	case Refused = 'refused';
 }

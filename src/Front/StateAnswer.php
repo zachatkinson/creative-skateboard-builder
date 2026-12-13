@@ -73,6 +73,8 @@ use CreativeBranding\SkateboardBuilder\Service\StepShelf;
  * - **What others add under the total:** the delivery line's two filters, and `cbuild_summary_notes`.
  *
  * @since 0.4.0
+ *
+ * @phpstan-import-type Card from PartCards
  */
 final class StateAnswer {
 
@@ -317,9 +319,9 @@ final class StateAnswer {
 	 * The answer's second half: what keeps the build from the cart, its changes, swaps, total, picture and delivery,
 	 * and the step's shelf.
 	 *
-	 * @param State                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        $state The build's state.
-	 * @param BuildLink                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    $link  The address.
-	 * @param array{view: ShelfView|null, current: StateStep|null, counted: array<string, Part>, labels: array<string, string>, cards: array<int, array{name: string, url: string, price: string, stock: string, stock_class: string, image: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, photo: bool, large?: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, rating?: array{average: float, count: int}|null}>, brands: array<string, string>, amounts: Amounts, swaps: list<array{swap: Swap, change: int}>, listed: Closure(Option): array<string, mixed>, options: OptionAnswer} $made What the first half made.
+	 * @param State                                                                                                                                                                                                                                                                                                          $state The build's state.
+	 * @param BuildLink                                                                                                                                                                                                                                                                                                      $link  The address.
+	 * @param array{view: ShelfView|null, current: StateStep|null, counted: array<string, Part>, labels: array<string, string>, cards: array<int, Card>, brands: array<string, string>, amounts: Amounts, swaps: list<array{swap: Swap, change: int}>, listed: Closure(Option): array<string, mixed>, options: OptionAnswer} $made What the first half made.
 	 * @return array<string, mixed>
 	 */
 	private function rest( State $state, BuildLink $link, array $made ): array {

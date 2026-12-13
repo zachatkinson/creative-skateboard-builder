@@ -18,6 +18,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * and its stock, each as the shop shows it. Fit is the engine's, and is not here.
  *
  * @since 0.4.0
+ *
+ * @phpstan-type Card array{name: string, url: string, price: string, stock: string, stock_class: string, image: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, photo: bool, large?: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, rating?: array{average: float, count: int}|null}
  */
 interface PartCards {
 
@@ -28,7 +30,7 @@ interface PartCards {
 	 * @since 0.4.0
 	 *
 	 * @param list<int> $ids Parts' IDs.
-	 * @return array<int, array{name: string, url: string, price: string, stock: string, stock_class: string, image: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, photo: bool, large?: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, rating?: array{average: float, count: int}|null}>
+	 * @return array<int, Card>
 	 *         `name` is plain text; `price` is the price of one as the shop formats it, in plain text; `stock` is the shop's own words for the
 	 *         part's availability, empty where the shop says nothing of a part in stock.
 	 *         `large`, from 1.1.0, is the photo uncropped at the shop's single-product size, for the picture's deck

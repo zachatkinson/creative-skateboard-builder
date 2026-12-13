@@ -42,6 +42,27 @@ final class UninstallTest extends IntegrationTestCase {
 	}
 
 	/**
+	 * The order and the product a test made that the uninstall commits, since it drops real tables: WordPress's suite
+	 * empties its own tables after the class, and none of WooCommerce's, so the order's lines and the product's lookup
+	 * row would stay for the rest of the run (ALL-Q-2, D-2961).
+	 *
+	 * @var list<int>
+	 */
+	private array $kept = array();
+
+	public function tear_down(): void {
+		foreach ( $this->kept as $id ) {
+			$record = wc_get_order( $id );
+			$record = false === $record ? wc_get_product( $id ) : $record;
+			if ( $record instanceof \WC_Data ) {
+				$record->delete( true );
+			}
+		}
+		$this->kept = array();
+		parent::tear_down();
+	}
+
+	/**
 	 * An order with one line carrying a builder meta key, and a product: the shop's records.
 	 *
 	 * @return array{order: int, item: int, product: int}
@@ -103,7 +124,8 @@ final class UninstallTest extends IntegrationTestCase {
 		$graphic = new \CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic( str_repeat( 'ab', 16 ), 'user:1', \CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType::Png, 1, 1, 1, new \DateTimeImmutable( '2026-12-06 00:00:00', new \DateTimeZone( 'UTC' ) ), 0 );
 		file_put_contents( (string) $this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicFiles::class )->path( $graphic->fileName() ), 'x' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- A file the plugin would have made.
 		$this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicStore::class )->add( $graphic );
-		$records  = self::shopRecords();
+		$records    = self::shopRecords();
+		$this->kept = array( $records['order'], $records['product'] );
 		// 1.8.0's wheel pack, and what a later release might write under the plugin's prefix, which a rollback's own list
 		// of keys does not name (UPD-5, UPD-7, D-2036).
 		update_post_meta( $records['product'], PackMeta::KEY, '{"wheels":[1,2]}' );
@@ -427,9 +449,13 @@ final class UninstallTest extends IntegrationTestCase {
 	}
 
 	public function test_uninstall_is_idempotent(): void {
+		global $wpdb;
 		$this->withRealTables( static fn() => Uninstaller::run() );
+		$wpdb->last_error = '';
 		$this->withRealTables( static fn() => Uninstaller::run() );
-		self::assertFalse( get_option( Options::DB_VERSION ), 'a second run on an empty site raises nothing' );
+		// ALL-Q-5 (c): "raises nothing" is read, as the network's test reads it.
+		self::assertSame( '', $wpdb->last_error, 'a second run on an empty site raises nothing' );
+		self::assertFalse( get_option( Options::DB_VERSION ) );
 	}
 
 	// M15's saved views (D-580): a scope of the plugin's own in core's preferences, which core keeps in each user's

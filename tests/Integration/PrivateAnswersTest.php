@@ -64,8 +64,7 @@ final class PrivateAnswersTest extends IntegrationTestCase {
 		self::assertSame( 1, $ours, 'one filter, hooked once' );
 
 		// The routes' paths are literal where they are registered, for the API snapshot, and are GraphicAnswers' (COH-12).
-		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, to build the routes.
-		do_action( 'rest_api_init', rest_get_server() );
+		$this->restRoutes();
 		$routes = array_keys( rest_get_server()->get_routes( RestNamespace::NAME ) );
 		$one = GraphicAnswers::UPLOADS . '/(?P<token>' . GraphicToken::ROUTE . ')';
 		foreach ( array( GraphicAnswers::UPLOADS, $one, $one . GraphicAnswers::PLACEMENT, GraphicAnswers::UPLOADS . GraphicAnswers::PLACEMENT ) as $path ) {

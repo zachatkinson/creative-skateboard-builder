@@ -163,7 +163,7 @@ final class SpecTableEditor {
 	 * @param RuntimeException $refused Why: the charts' `PluginException`.
 	 */
 	private function notSaved( int $id, RuntimeException $refused ): TableDraft {
-		$this->log?->log( 'error', $refused->getMessage() );
+		$this->log?->log( Logger::ERROR, $refused->getMessage() );
 		return new TableDraft( $id, array( self::problem( 0, self::NAME, ChartNotSaved::CODE ) ) );
 	}
 

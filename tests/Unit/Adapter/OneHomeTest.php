@@ -34,6 +34,37 @@ final class OneHomeTest extends TestCase {
 		// Health test.
 		yield 'a type\'s format name' => array( "'JPEG'", 'src/Domain/Graphic/TypeName.php|src/Adapter/PictureRaster.php|src/Adapter/PhotoGrid.php|src/Admin/Settings/PrintTermFields.php' );
 		yield 'a direct Site Health test, added' => array( "'direct'", 'src/Health/DirectTests.php' );
+		// The cohesion review's P-5 (D-3025): the prefix of a shop default's field among the terms.
+		yield 'a shop default\'s field' => array( "'switch_'", 'src/Domain/Kit/ShopSwitches.php' );
+	}
+
+	/**
+	 * Whether a file's code holds the piece of code: one of its tokens, a name read without the backslash it may be
+	 * written with. The graphics' query is looked for only in a file that names the graphics' post type.
+	 *
+	 * @param string $code The piece of code.
+	 * @param string $php  The file's text.
+	 */
+	private static function written( string $code, string $php ): bool {
+		if ( 'WP_Query' === $code && ! str_contains( $php, 'GraphicKeys::POST_TYPE' ) ) {
+			return false;
+		}
+		foreach ( \PhpToken::tokenize( $php ) as $token ) {
+			if ( ! $token->isIgnorable() && ltrim( $token->text, '\\' ) === $code ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	// ALL-R-1 (D-2963): `new \WP_Query(` is one token, `\WP_Query`, the form the plugin writes (Uninstaller, WooKits),
+	// and the check compared a token's text with `WP_Query`, so a second graphics query written that way passed.
+	public function test_a_name_written_with_its_backslash_is_found(): void {
+		$query = "<?php\n\$found = new %s( array( 'post_type' => GraphicKeys::POST_TYPE ) );";
+		self::assertTrue( self::written( 'WP_Query', sprintf( $query, '\\WP_Query' ) ), 'fully qualified' );
+		self::assertTrue( self::written( 'WP_Query', sprintf( $query, 'WP_Query' ) ), 'imported' );
+		self::assertFalse( self::written( 'WP_Query', "<?php\n// WP_Query, GraphicKeys::POST_TYPE.\n\$found = 'WP_Query';" ), 'in a comment or a string' );
+		self::assertFalse( self::written( 'WP_Query', "<?php\n\$found = new \\WP_Query( array( 'post_type' => 'product' ) );" ), 'another query' );
 	}
 
 	#[DataProvider( 'homes' )]
@@ -45,13 +76,8 @@ final class OneHomeTest extends TestCase {
 				continue;
 			}
 			$path = substr( (string) $file, strlen( $root ) );
-			if ( 'WP_Query' === $code && ! str_contains( (string) file_get_contents( (string) $file ), 'GraphicKeys::POST_TYPE' ) ) {
-				continue;
-			}
-			foreach ( \PhpToken::tokenize( (string) file_get_contents( (string) $file ) ) as $token ) {
-				if ( ! $token->isIgnorable() && $code === $token->text ) {
-					$found[ $path ] = true;
-				}
+			if ( self::written( $code, (string) file_get_contents( (string) $file ) ) ) {
+				$found[ $path ] = true;
 			}
 		}
 		$found = array_keys( $found );

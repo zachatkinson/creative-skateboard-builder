@@ -58,6 +58,15 @@ final class LayerFiles {
 	}
 
 	/**
+	 * A photo in the Media Library, WordPress's own test image (ALL-Q-6, D-2960).
+	 *
+	 * @return int The attachment's ID.
+	 */
+	public static function photo(): int {
+		return (int) ( new \WP_UnitTest_Factory_For_Attachment() )->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
+	}
+
+	/**
 	 * A photo of one wheel, face on, on white, in the Media Library: a red tread round a grey hub, the face the 3D
 	 * view reads from a wheel's photo (D-807).
 	 *

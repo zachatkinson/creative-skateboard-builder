@@ -166,6 +166,7 @@ final class ShareCardTest extends CartTestCase {
 		// may have defined it, so the answer and the headers say what this page did.
 		$build = array_map( 'strval', $this->picks() ) + array( 'step' => 'review' );
 		$sent  = 0;
+		$said  = defined( 'DONOTCACHEPAGE' );
 		add_filter(
 			'nocache_headers',
 			static function ( array $headers ) use ( &$sent ): array {
@@ -187,7 +188,9 @@ final class ShareCardTest extends CartTestCase {
 		$tags  = $this->head( $build, $falls );
 		self::assertSame( array( (string) wp_get_attachment_url( $this->layer ) ), $tags['og:image'], 'the card falls back' );
 		self::assertTrue( ( new \ReflectionMethod( $falls, 'keptUncached' ) )->invoke( $falls ) );
-		self::assertTrue( defined( 'DONOTCACHEPAGE' ) && DONOTCACHEPAGE );
+		// ALL-Q-5 (a), D-2962: where an earlier test's page said it, this line shows nothing, and the answer above and
+		// the headers below are what hold; where none did, as the random order often has it, the page said it itself.
+		self::assertTrue( defined( 'DONOTCACHEPAGE' ) && DONOTCACHEPAGE, $said ? 'said before this page' : 'this page said it' );
 		self::assertSame( headers_sent() ? 0 : 1, $sent, 'the no-cache headers, where they can still be sent' );
 	}
 
@@ -292,8 +295,7 @@ final class ShareCardTest extends CartTestCase {
 		$_SERVER['REMOTE_ADDR'] = '203.0.113.9';
 		rest_get_server();
 		$this->service( StateRoute::class )->register();
-		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, to build the routes.
-		do_action( 'rest_api_init', rest_get_server() );
+		$this->restRoutes();
 		$ask = function ( string $step ): void {
 			$request = new \WP_REST_Request( 'GET', '/cbuild/v1/kits/' . $this->kit . '/state' );
 			// As the store asks it: with the build link it moves to.

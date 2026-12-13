@@ -10,9 +10,9 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Order;
 
 use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
+use CreativeBranding\SkateboardBuilder\Port\OrderNotes;
 use CreativeBranding\SkateboardBuilder\Port\ReviewTold;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
-use WC_Order;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -31,9 +31,10 @@ final class ReviewDecisions implements ReviewTold {
 	 *
 	 * @since 1.10.0
 	 *
-	 * @param GraphicReviews $reviews The orders' graphics, which keep the notes.
+	 * @param GraphicReviews $reviews The orders' graphics, for how a refused line's refund went.
+	 * @param OrderNotes     $notes   The orders' notes.
 	 */
-	public function __construct( private GraphicReviews $reviews ) {}
+	public function __construct( private GraphicReviews $reviews, private OrderNotes $notes ) {}
 
 	/**
 	 * {@inheritDoc}
@@ -44,7 +45,7 @@ final class ReviewDecisions implements ReviewTold {
 	 * @param int $item  The deck's line's ID.
 	 */
 	public function approved( int $order, int $item ): void {
-		$this->reviews->note( $order, ReviewWords::approved( self::deck( $order, $item ) ), false );
+		$this->notes->note( $order, ReviewWords::approved( DeckLineName::of( $order, $item ) ), false );
 		/**
 		 * Fires once a shopper's own graphic is approved for print, before its print file is made.
 		 *
@@ -69,9 +70,9 @@ final class ReviewDecisions implements ReviewTold {
 	public function refused( int $order, int $item, string $reason, bool $refunded ): void {
 		// Whether the shop pays the refund back by hand, read from the line as kept (D-2826).
 		$review = ( $this->reviews->lines( $order )[ $item ] ?? null )['review'] ?? null;
-		$this->reviews->note( $order, ReviewWords::refusedNote( self::deck( $order, $item ), ReviewWords::told( $reason ), $refunded, $refunded && true === $review?->byHand ), false );
+		$this->notes->note( $order, ReviewWords::refusedNote( DeckLineName::of( $order, $item ), ReviewWords::told( $reason ), $refunded, $refunded && true === $review?->byHand ), false );
 		if ( ! $refunded ) {
-			$this->reviews->note( $order, ReviewWords::unpaid(), false );
+			$this->notes->note( $order, ReviewWords::unpaid(), false );
 		}
 		/**
 		 * Fires once a shopper's own graphic is refused, its deck's line refunded where the order was paid.
@@ -84,17 +85,5 @@ final class ReviewDecisions implements ReviewTold {
 		 *                       `ReviewWords::told()` puts in the reader's language (D-2694).
 		 */
 		do_action( 'cbuild_graphic_refused', $order, $item, $reason );
-	}
-
-	/**
-	 * The deck's name on its line, or empty where the line is gone.
-	 *
-	 * @param int $order The order's ID.
-	 * @param int $item  The line's ID.
-	 */
-	private static function deck( int $order, int $item ): string {
-		$found   = wc_get_order( $order );
-		$product = $found instanceof WC_Order ? $found->get_item( $item ) : false;
-		return false === $product ? '' : $product->get_name();
 	}
 }

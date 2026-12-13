@@ -129,7 +129,7 @@ Each part with its fit tick, price and Change; the assembly choice with its fee 
 - Sold-out looks fold into one line at the end, "Show 68 sold out", which opens them, each linking to Notify me as today.
 - Parts that don't fit stay in the hidden-parts disclosure with their reasons (P1), as today.
 - Wheels over the trucks' limit move into the hidden parts when the kit can't supply a riser that clears them together with bolts R4 allows for that riser. R3 still only warns; it is the step that hides them (D-245). The reason says which:
-  - "Needs ½″ risers, and none are in stock."
+  - "Needs ½″ risers, and not enough are in stock." where they are sold out, or the shop has fewer than the build takes (D-3025).
   - "Needs ½″ risers, and no bolts here are long enough for them."
   - "Needs ½″ risers, and this kit has none." where the kit has no Risers slot.
 

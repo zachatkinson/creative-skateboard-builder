@@ -41,6 +41,15 @@ final readonly class ShopSwitches {
 	public const string SETTING = 'switch_defaults';
 
 	/**
+	 * What a shop default's field among the settings is named with, before its switch's key: `switch_guide`. The one
+	 * home of the prefix, which the fields' description and the service that reads them both ask (the cohesion
+	 * review's P-5, D-3025).
+	 *
+	 * @since 1.10.0
+	 */
+	public const string FIELD = 'switch_';
+
+	/**
 	 * What the Build tab sends for a switch that follows the shop.
 	 *
 	 * @since 1.10.0
@@ -60,7 +69,7 @@ final readonly class ShopSwitches {
 	 *
 	 * @since 1.10.0
 	 */
-	public const string CLOSE_UP = 'view_graphic';
+	public const string CLOSE_UP = ViewControls::VIEWS['graphic'];
 
 	/**
 	 * The switches the shop sets a default for, in the settings card's order.

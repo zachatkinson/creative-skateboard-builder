@@ -38,18 +38,6 @@ final class FolderBatch {
 	 * @return T
 	 */
 	public static function over( ?GraphicFiles $files, Closure $work ): mixed {
-		return $files instanceof GraphicStems ? self::batched( $files, $work ) : $work();
-	}
-
-	/**
-	 * Through the port that has it (D-1351).
-	 *
-	 * @template T
-	 * @param GraphicStems $stems The folder.
-	 * @param Closure(): T $work  The work.
-	 * @return T
-	 */
-	private static function batched( GraphicStems $stems, Closure $work ): mixed {
-		return $stems->batch( $work );
+		return $files instanceof GraphicStems ? $files->batch( $work ) : $work();
 	}
 }

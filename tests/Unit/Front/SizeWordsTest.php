@@ -32,4 +32,27 @@ final class SizeWordsTest extends TestCase {
 		self::assertSame( '⅛″', SizeWords::measured( SlotKey::RISERS, Measure::inches( 1250 ) )['text'], 'risers' );
 		self::assertSame( '0.875″', SizeWords::measured( SlotKey::DECK, Measure::inches( 8750 ) )['text'], 'not a deck' );
 	}
+
+	public function test_every_slot_with_a_size_spec_is_named_by_it_and_a_slot_with_none_is_a_size(): void {
+		// ALL-D-3 (D-2985): the names follow the domain's map of slots to size specs, so none it knows is left "Size".
+		$named = array();
+		foreach ( array( 'deck', 'trucks', 'wheels', 'risers', 'bearings', 'hardware', 'grip' ) as $slot ) {
+			self::assertNotNull( \CreativeBranding\SkateboardBuilder\Domain\Fit\SlotSize::spec( $slot ), $slot );
+			$named[ $slot ] = SizeWords::sizeName( $slot );
+			self::assertNotSame( 'Size', $named[ $slot ], $slot );
+		}
+		self::assertSame(
+			array(
+				'deck'     => 'Width',
+				'trucks'   => 'Axle width',
+				'wheels'   => 'Diameter',
+				'risers'   => 'Thickness',
+				'bearings' => 'Bore',
+				'hardware' => 'Length',
+				'grip'     => 'Width',
+			),
+			$named
+		);
+		self::assertSame( 'Size', SizeWords::sizeName( 'stickers' ) );
+	}
 }

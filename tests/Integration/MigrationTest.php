@@ -367,7 +367,7 @@ final class MigrationTest extends IntegrationTestCase {
 				try {
 					// The route registered here, as StateRouteTest does: an earlier test may have left the plugin's hooks off.
 					$this->service( \CreativeBranding\SkateboardBuilder\Rest\StateRoute::class )->register();
-					do_action( 'rest_api_init', rest_get_server() );
+					$this->restRoutes();
 					foreach ( array( array(), array( 'picks' => array( 'deck' => $deck->get_id() ) ) ) as $query ) {
 						$request = new \WP_REST_Request( 'GET', '/cbuild/v1/kits/' . $kit . '/state' );
 						$request->set_query_params( $query );
@@ -549,43 +549,60 @@ final class MigrationTest extends IntegrationTestCase {
 		}
 		// Two calls in one PHPUnit process pass even with a broken lock, and the test transaction hides one
 		// connection's writes from another (D-021), so two `wp` processes race on the integration site.
-		self::wp( 'option', 'delete', Options::MIGRATION_LOCK );
-		$this->raceForTheLock( 'fresh' );
+		$this->raceForTheLock( 'fresh', static fn() => self::wp( 'option', 'delete', Options::MIGRATION_LOCK ) );
 
 		// An expired lock: both see it expired, one compare-and-swap wins.
-		$old = self::wpEval( 'global $wpdb; $wpdb->insert( $wpdb->options, array( "option_name" => "' . Options::MIGRATION_LOCK . '", "option_value" => (string) ( time() - 301 ), "autoload" => "off" ) ); echo "seeded";' );
-		self::assertSame( 'seeded', $old['out'], $old['err'] );
-		$this->raceForTheLock( 'expired' );
+		$this->raceForTheLock(
+			'expired',
+			static function (): void {
+				self::wp( 'option', 'delete', Options::MIGRATION_LOCK );
+				$old = self::wpEval( 'global $wpdb; $wpdb->insert( $wpdb->options, array( "option_name" => "' . Options::MIGRATION_LOCK . '", "option_value" => (string) ( time() - 301 ), "autoload" => "off" ) ); echo "seeded";' );
+				self::assertSame( 'seeded', $old['out'], $old['err'] );
+			}
+		);
 	}
 
 	/**
-	 * Start two processes that take the lock at the same second, and assert exactly one did.
+	 * Start two processes that take the lock at the same moment, and assert exactly one did. Each says whether it was
+	 * up and waiting before the moment came: a process that boots after it takes the lock when it gets there, the two
+	 * one after the other, and "lost, won" is then what a lock that is not atomic answers too (ALL-T-7, D-2969). A
+	 * try in which either was late proves nothing, so it is made again with a later moment, the lock put back first.
 	 *
-	 * @param string $case For the message.
+	 * @param string           $case For the message.
+	 * @param callable(): void $seed Puts the lock as the case starts from.
 	 */
-	private function raceForTheLock( string $case ): void {
-		$at    = time() + 4;
-		$code  = 'use CreativeBranding\SkateboardBuilder\Plugin; use CreativeBranding\SkateboardBuilder\Port\MigrationStore;';
-		$code .= 'while ( microtime( true ) < ' . $at . ' ) { usleep( 2000 ); }';
-		$code .= 'echo Plugin::container()->get( MigrationStore::class )->acquireLock( ' . $at . ', 300 ) ? "won" : "lost";';
-		$file  = tempnam( sys_get_temp_dir(), 'cbuild-race-' );
-		file_put_contents( $file, "<?php\n" . $code ); // phpcs:ignore
-		try {
-			$a = self::startWp( array( 'eval-file', $file, '--skip-themes' ) );
-			$b = self::startWp( array( 'eval-file', $file, '--skip-themes' ) );
-			$x = self::finishWp( $a );
-			$y = self::finishWp( $b );
-		} finally {
-			unlink( $file ); // phpcs:ignore
+	private function raceForTheLock( string $case, callable $seed ): void {
+		foreach ( array( 4, 8, 16 ) as $wait ) {
+			$seed();
+			$at    = time() + $wait;
+			$code  = 'use CreativeBranding\SkateboardBuilder\Plugin; use CreativeBranding\SkateboardBuilder\Port\MigrationStore;';
+			$code .= '$store = Plugin::container()->get( MigrationStore::class ); $early = microtime( true ) < ' . $at . ';';
+			$code .= 'while ( microtime( true ) < ' . $at . ' ) { usleep( 2000 ); }';
+			$code .= 'echo ( $early ? "waited " : "late " ) . ( $store->acquireLock( ' . $at . ', 300 ) ? "won" : "lost" );';
+			$file  = tempnam( sys_get_temp_dir(), 'cbuild-race-' );
+			file_put_contents( $file, "<?php\n" . $code ); // phpcs:ignore
+			try {
+				$a = self::startWp( array( 'eval-file', $file, '--skip-themes' ) );
+				$b = self::startWp( array( 'eval-file', $file, '--skip-themes' ) );
+				$x = self::finishWp( $a );
+				$y = self::finishWp( $b );
+			} finally {
+				unlink( $file ); // phpcs:ignore
+			}
+			self::assertSame( 0, $x['code'], $x['err'] );
+			self::assertSame( 0, $y['code'], $y['err'] );
+			$outcomes = array( $x['out'], $y['out'] );
+			sort( $outcomes );
+			$value = self::wpEval( 'global $wpdb; echo (string) $wpdb->get_var( "SELECT option_value FROM {$wpdb->options} WHERE option_name = \'' . Options::MIGRATION_LOCK . '\'" );' );
+			self::wp( 'option', 'delete', Options::MIGRATION_LOCK );
+			if ( array() !== preg_grep( '/^late /', $outcomes ) ) {
+				continue;
+			}
+			self::assertSame( array( 'waited lost', 'waited won' ), $outcomes, $case . ' lock: ' . implode( ', ', $outcomes ) );
+			self::assertStringStartsWith( $at . ':', $value['out'], 'the winner\'s timestamp is in the row' );
+			return;
 		}
-		self::assertSame( 0, $x['code'], $x['err'] );
-		self::assertSame( 0, $y['code'], $y['err'] );
-		$outcomes = array( $x['out'], $y['out'] );
-		sort( $outcomes );
-		self::assertSame( array( 'lost', 'won' ), $outcomes, $case . ' lock: ' . implode( ', ', $outcomes ) );
-		$value = self::wpEval( 'global $wpdb; echo (string) $wpdb->get_var( "SELECT option_value FROM {$wpdb->options} WHERE option_name = \'' . Options::MIGRATION_LOCK . '\'" );' );
-		self::assertStringStartsWith( $at . ':', $value['out'], 'the winner\'s timestamp is in the row' );
-		self::wp( 'option', 'delete', Options::MIGRATION_LOCK );
+		self::fail( $case . ' lock: in three tries, up to sixteen seconds ahead, a process was not waiting when the moment came, so nothing raced.' );
 	}
 
 	public function test_the_fresh_version_is_read_past_the_object_cache(): void {

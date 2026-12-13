@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Abilities\CatalogueCheckAbility;
 use CreativeBranding\SkateboardBuilder\Adapter\PixelCap;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Adapter\WpLayerRenditions;
@@ -67,6 +68,7 @@ final class CountsInWordsTest extends TestCase {
 		yield 'a picture kept, in Site Health' => array( 'src/Health/SiteHealth.php', 'Pictures not shown for 30 days are deleted.', 30, ComposedPictures::KEPT_DAYS );
 		yield from self::measures();
 		yield from self::counts();
+		yield from self::printing();
 	}
 
 	/**
@@ -117,6 +119,26 @@ final class CountsInWordsTest extends TestCase {
 		yield 'a reindex asked for, on the check' => array( 'templates/admin/check.php', 'in the background, 100 at a time. Tools > Site Health', 100, IndexJobs::BATCH );
 		yield 'a reindex queued, in WP-CLI' => array( 'src/Cli/ReindexCommand.php', 'in the background, 100 parts at a time.', 100, IndexJobs::BATCH );
 		yield 'the check ability\'s findings' => array( 'src/Abilities/CatalogueCheckAbility.php', 'The findings, the first 500 where there are more.', 500, CatalogueCheckAbility::MOST );
+	}
+
+	/**
+	 * The 1.10.0 release audit's ALL-A-7 and ALL-R-2 (D-2972): the print settings' limits, in each field's note and
+	 * its refusal. The bleed is held in thousandths of an inch, so "0.5" is 500.
+	 *
+	 * @return iterable<string, array{0: string, 1: string, 2: int, 3: int}>
+	 */
+	private static function printing(): iterable {
+		$file    = 'src/Admin/Settings/PrintTermFields.php';
+		$reasons = array(
+			'the reasons\' note'   => 'up to 10 lines of 200 characters.',
+			'the reasons refused' => 'Type up to 10 reasons, one a line, each 200 characters or fewer.',
+		);
+		foreach ( $reasons as $name => $words ) {
+			yield $name . ', its lines' => array( $file, $words, 10, PrintSettings::REASONS_MOST );
+			yield $name . ', a line\'s length' => array( $file, $words, 200, PrintSettings::REASON_LONGEST );
+		}
+		yield 'the bleed\'s note' => array( $file, 'From 0 to 0.5, with up to three decimals.', 500, PrintSettings::BLEED_MOST );
+		yield 'the bleed refused' => array( $file, 'Type the bleed in inches, from 0 to 0.5, with up to three decimals', 500, PrintSettings::BLEED_MOST );
 	}
 
 	/**

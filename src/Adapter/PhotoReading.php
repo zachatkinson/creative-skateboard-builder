@@ -27,6 +27,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   no readable file, missing or offloaded, is refused as `missing`, kept for the hour and logged once (PERF-3).
  * - A file whose header gives no size, or more pixels than the cap, is refused before it is decoded and logged once;
  *   so is one no library reads.
+ * - A photo with no file is looked for again each hour and logged once in the 30 days an answer is kept (ALL-E6,
+ *   D-3026).
  * - The answer is kept for 30 days by the photo's ID with the file and its time, so a photo written over in place, or
  *   edited in the Media Library, which keeps its file under a new name, is read again. It is also kept for the hour
  *   with the photo's address, read without asking for the photo's post or meta, so an answer reads it in one query
@@ -102,7 +104,7 @@ final class PhotoReading {
 		if ( null === $file ) {
 			$read = array(
 				'url'    => null,
-				'answer' => $this->refused( self::MISSING, $kind, $attachment, 0 ),
+				'answer' => $this->missing( $kind, $attachment, $version ),
 			);
 			set_transient(
 				self::seenKey( $kind, $attachment ),
@@ -262,6 +264,35 @@ final class PhotoReading {
 		// Such a file is unsized, not unreadable (COH-2, D-2012).
 		$type = wp_get_image_mime( $file );
 		return $this->refused( is_string( $type ) && 'image/jpeg' !== $type && 0 === PixelCap::of( $file ) ? WpWheelFaces::UNSIZED : WpWheelFaces::UNREADABLE, $kind, $attachment, $pixels );
+	}
+
+	/**
+	 * A photo with no file this site can read, logged the first time. The hour's answer lapses and the photo is looked
+	 * for again, as its file may be back; that it was said is kept for the month an answer is kept, under the name a
+	 * read answer has, which a photo with no file has none of, so it is logged once and not once an hour (the release
+	 * audit's ALL-E6, D-3026). A file that comes back is read over it, and one that goes again is said again.
+	 *
+	 * @param string $kind       What was read.
+	 * @param int    $attachment The photo's attachment ID.
+	 * @param int    $version    The reader's version.
+	 * @return array{refused: string}
+	 */
+	private function missing( string $kind, int $attachment, int $version ): array {
+		$key  = self::keptKey( $kind, $attachment );
+		$kept = get_transient( $key );
+		if ( is_array( $kept ) && array_key_exists( 'file', $kept ) && null === $kept['file'] ) {
+			return array( 'refused' => self::MISSING );
+		}
+		set_transient(
+			$key,
+			array(
+				'file'   => null,
+				'reader' => $version,
+				'answer' => array( 'refused' => self::MISSING ),
+			),
+			self::KEEP
+		);
+		return $this->refused( self::MISSING, $kind, $attachment, 0 );
 	}
 
 	/**

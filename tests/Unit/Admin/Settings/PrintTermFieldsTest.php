@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Settings\Cards;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\PrintTermFields;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\ProblemWords;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -53,7 +54,10 @@ final class PrintTermFieldsTest extends TestCase {
 		self::assertStringContainsString( 'in sRGB with its colour profile', $described['graphic_print_type']['note'] );
 		self::assertSame( array( 'select', 'select' ), array( $described['graphic_white']['type'], $described['graphic_print_type']['type'] ) );
 		self::assertSame( array( 'text', 5, 'decimal', 'in' ), array( $described['graphic_print_bleed']['type'], $described['graphic_print_bleed']['max'], $described['graphic_print_bleed']['mode'], $described['graphic_print_bleed']['unit'] ) );
-		self::assertSame( array( 'textarea', 2009 ), array( $described['graphic_refusals']['type'], $described['graphic_refusals']['max'] ) );
+		$longest = PrintSettings::REASONS_MOST * PrintSettings::REASON_LONGEST + PrintSettings::REASONS_MOST - 1;
+		self::assertSame( array( 'textarea', $longest ), array( $described['graphic_refusals']['type'], $described['graphic_refusals']['max'] ), 'the most lines, each the longest, and their breaks' );
+		$schema = json_decode( (string) file_get_contents( __DIR__ . '/../../../../schema/settings.json' ), true );
+		self::assertSame( $longest, $schema['properties']['graphic_refusals']['maxLength'] ?? null, 'and the schema takes as many (ALL-R-2)' );
 		foreach ( $described as $name => $term ) {
 			self::assertLessThanOrEqual( 140, mb_strlen( $term['help'] ), $name . '\'s help' );
 		}

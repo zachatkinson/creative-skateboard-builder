@@ -10,12 +10,9 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Order;
 
 use Closure;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Hookable;
-use CreativeBranding\SkateboardBuilder\Port\GraphicHolds;
-use CreativeBranding\SkateboardBuilder\Service\OrderedNames;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRelease;
+use CreativeBranding\SkateboardBuilder\Service\GraphicTaken;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use WC_Order;
 use WC_Order_Item_Product;
@@ -39,11 +36,11 @@ final class GraphicOrderHooks implements Hookable {
 	 *
 	 * @since 1.10.0
 	 *
-	 * @param Closure(): GraphicHolds   $holds   Ties a graphic to its order.
+	 * @param Closure(): GraphicTaken   $taken   Holds each graphic an order's lines carry for the order, and names one
+	 *                                           uploaded before 1.10.0 by its stem (D-2103, D-2707).
 	 * @param Closure(): GraphicRelease $release Lets an order's graphics go when it ends, and holds them when it comes back.
-	 * @param Closure(): OrderedNames   $names   Names a graphic uploaded before 1.10.0 by its stem as it is taken (D-2707).
 	 */
-	public function __construct( private Closure $holds, private Closure $release, private Closure $names ) {}
+	public function __construct( private Closure $taken, private Closure $release ) {}
 
 	/**
 	 * Attach hooks.
@@ -87,12 +84,9 @@ final class GraphicOrderHooks implements Hookable {
 	 */
 	public function item( mixed $item, mixed $key = '', mixed $values = null ): void {
 		unset( $key );
-		$line = is_array( $values ) ? GraphicLine::read( $values[ GraphicLineKeys::CART ] ?? null ) : null;
-		if ( ! $item instanceof WC_Order_Item_Product || null === $line ) {
-			return;
+		if ( $item instanceof WC_Order_Item_Product && is_array( $values ) ) {
+			GraphicOrderLine::keep( $item, $values[ GraphicLineKeys::CART ] ?? null );
 		}
-		$item->add_meta_data( GraphicLineKeys::LINE, $line->toArray(), true );
-		$item->add_meta_data( GraphicLineKeys::REVIEW, Review::pending()->toArray(), true );
 	}
 
 	/**
@@ -103,15 +97,8 @@ final class GraphicOrderHooks implements Hookable {
 	 * @param mixed $order The order.
 	 */
 	public function hold( mixed $order ): void {
-		if ( ! $order instanceof WC_Order ) {
-			return;
-		}
-		foreach ( $order->get_items() as $item ) {
-			$line = GraphicLine::read( $item->get_meta( GraphicLineKeys::LINE, true ) );
-			if ( null !== $line ) {
-				( $this->holds )()->hold( $line->token, $order->get_id() );
-				( $this->names )()->taken( $line->token );
-			}
+		if ( $order instanceof WC_Order ) {
+			( $this->taken )()->by( $order->get_id(), GraphicOrderLine::tokens( $order ) );
 		}
 	}
 }

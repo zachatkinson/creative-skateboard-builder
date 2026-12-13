@@ -80,8 +80,7 @@ final class StateRouteTest extends IntegrationTestCase {
 		$this->service( StateRoute::class )->register();
 		// Every route's answers kept out of caches by one filter (D-2287).
 		$this->service( \CreativeBranding\SkateboardBuilder\Rest\PrivateAnswers::class )->register();
-		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, to build the routes.
-		do_action( 'rest_api_init', rest_get_server() );
+		$this->restRoutes();
 
 		$decks  = self::factory()->term->create( array( 'taxonomy' => 'product_cat' ) );
 		$trucks = self::factory()->term->create( array( 'taxonomy' => 'product_cat' ) );
@@ -471,11 +470,21 @@ final class StateRouteTest extends IntegrationTestCase {
 	// The release audit's SEC-7: the once-an-hour mark was keyed by the kit ID the request named, before it is checked,
 	// so while the route failed each ID asked wrote an options row of its own. It is keyed by the failure's class.
 	public function test_a_failure_before_the_kit_is_read_writes_one_mark_whatever_kit_is_named(): void {
-		$route = Plugin::container()->get( \CreativeBranding\SkateboardBuilder\Rest\StateRoute::class );
-		$fail  = new \ReflectionMethod( $route, 'unavailable' );
+		// ALL-Q-4 (D-2962): asked through the route, where the private method was called by reflection and the route's
+		// own call was not run. The limit reads the shop's settings before any kit is read, so settings that throw fail
+		// each request there: a kit that is not one would otherwise be a 404.
+		$broken = static function (): never {
+			throw new \RuntimeException( 'The limiter broke.' );
+		};
+		add_filter( 'pre_option_' . Options::SETTINGS, $broken );
 		\CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$lines = array();
-		foreach ( array( 900000001, 900000002, 900000003 ) as $kit ) {
-			$fail->invoke( $route, $kit, new \RuntimeException( 'The limiter broke.' ) );
+		try {
+			foreach ( array( 900000001, 900000002, 900000003 ) as $kit ) {
+				$answer = $this->ask( array(), $kit );
+				self::assertSame( array( 500, 'cbuild_unavailable' ), array( $answer->get_status(), $answer->get_data()['code'] ?? null ), 'failed before the kit was read' );
+			}
+		} finally {
+			remove_filter( 'pre_option_' . Options::SETTINGS, $broken );
 		}
 		// The marks' rows are counted where transients are options; with a persistent object cache they are in the
 		// cache, and the one line logged for three IDs is what shows one mark.
@@ -868,8 +877,7 @@ final class StateRouteTest extends IntegrationTestCase {
 		// The other route is registered here, not left to whichever test ran before, and on a network Site Health
 		// is the super admin's.
 		$this->service( \CreativeBranding\SkateboardBuilder\Health\SiteHealth::class )->register();
-		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, to build the routes.
-		do_action( 'rest_api_init', rest_get_server() );
+		$this->restRoutes();
 		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
 		wp_set_current_user( $admin );
 		if ( is_multisite() ) {

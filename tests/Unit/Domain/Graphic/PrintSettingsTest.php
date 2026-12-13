@@ -170,7 +170,7 @@ final class PrintSettingsTest extends TestCase {
 		self::assertSame( 600, $settings->values['graphic_print_dpi'], 'not sent, kept' );
 		self::assertSame( 0, $settings->values['graphic_lead_days'] );
 		self::assertSame( 'white', $settings->values['graphic_white'] );
-		self::assertSame( "It uses a logo you don't own.\n\nIt is too soft.", $settings->values['graphic_refusals'] );
+		self::assertSame( "It uses a logo you don't own.\nIt is too soft.", $settings->values['graphic_refusals'], 'one a line, the blank line between not kept (ALL-R-9, D-3025)' );
 		self::assertArrayNotHasKey( 'graphic_print_colour', $settings->values, 'sRGB only: a colour sent is no setting (D-2503)' );
 	}
 
@@ -221,6 +221,19 @@ final class PrintSettingsTest extends TestCase {
 		self::assertSame( array(), $padded['wrong'], 'a reason is measured without the spaces round it' );
 		$spaced = PrintSettings::sent( array( 'graphic_refusals' => implode( "\n\n", array_fill( 0, 10, 'A reason' ) ) ), PrintSettings::read( null ) );
 		self::assertSame( array(), $spaced['wrong'], 'ten reasons with blank lines between are ten' );
+	}
+
+	// The release audit's ALL-R-3 and ALL-R-9 (D-3025): what is stored is the reasons one a line, so its length is at
+	// most the most lines, each the longest, and the breaks between them, which the schema's `maxLength` is.
+	public function test_the_reasons_are_stored_one_a_line_without_blank_lines_or_the_spaces_round_them(): void {
+		$stored = static fn( string $typed ): mixed => PrintSettings::sent( array( 'graphic_refusals' => $typed ), PrintSettings::read( null ) )['settings']?->values['graphic_refusals'];
+		self::assertSame( "First\nSecond\nLast", $stored( "  First \r\n\r\n\t Second\n\n\n  Last\n\n" ) );
+		self::assertSame( 'Too soft', $stored( "Too\r soft" ), 'a carriage return inside a line is taken out, as before the lines were joined' );
+		self::assertSame( '', $stored( " \n\t\n" ) );
+		$reason  = str_repeat( 'é', PrintSettings::REASON_LONGEST );
+		$longest = $stored( implode( "\n \n", array_fill( 0, PrintSettings::REASONS_MOST, ' ' . $reason . ' ' ) ) );
+		self::assertSame( PrintSettings::REASONS_MOST * PrintSettings::REASON_LONGEST + PrintSettings::REASONS_MOST - 1, mb_strlen( (string) $longest ) );
+		self::assertSame( array_fill( 0, PrintSettings::REASONS_MOST, $reason ), PrintSettings::read( array( 'graphic_refusals' => $longest ) )->reasons() );
 	}
 
 	public function test_a_key_of_another_setting_is_left_alone(): void {

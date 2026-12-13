@@ -35,7 +35,6 @@ use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
 use CreativeBranding\SkateboardBuilder\Service\ThingsToFix;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PackMeta;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
@@ -79,23 +78,14 @@ final class WheelPackTest extends IntegrationTestCase {
 	}
 
 	/**
-	 * A kit whose wheels slot names these products, and whose deck slot names those.
+	 * A kit whose wheels slot takes the products given, and its deck slot too where any are given.
 	 *
 	 * @param list<int> $wheels The wheels slot's products.
 	 * @param list<int> $decks  The deck slot's products.
 	 * @return int The kit product's ID.
 	 */
 	private static function kit( array $wheels, array $decks = array() ): int {
-		$documents = KitDocuments::slots();
-		foreach ( $documents['slots'] as $index => $row ) {
-			if ( 'wheels' === $row['key'] ) {
-				$documents['slots'][ $index ]['sources'] = array( 'products' => $wheels );
-			}
-			if ( 'deck' === $row['key'] && array() !== $decks ) {
-				$documents['slots'][ $index ]['sources'] = array( 'products' => $decks );
-			}
-		}
-		return KitFactory::kit( 'Complete', array( Options::META_KIT_SLOTS => $documents ) )->get_id();
+		return KitFactory::taking( array() === $decks ? array( 'wheels' => $wheels ) : array( 'wheels' => $wheels, 'deck' => $decks ) );
 	}
 
 	private function hooks(): PartSpecsHooks {

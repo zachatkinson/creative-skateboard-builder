@@ -17,6 +17,7 @@ use PHPStan\Analyser\Scope;
 use PHPStan\Node\MethodCallableNode;
 use PHPStan\Reflection\ClassReflection;
 use PHPStan\Type\Type;
+use PHPStan\Type\UnionType;
 use PHPStan\Rules\IdentifierRuleError;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
@@ -129,7 +130,32 @@ final class PreviousMethodsRule implements Rule {
 	 */
 	private function reached( Type $type, string $method, string $from ): array {
 		$errors = array();
-		foreach ( $type->getObjectClassReflections() as $class ) {
+		foreach ( $type instanceof UnionType ? $type->getTypes() : array( $type ) as $one ) {
+			$errors = array_merge( $errors, $this->lacking( $one->getObjectClassReflections(), $method, $from ) );
+		}
+		return $errors;
+	}
+
+	/**
+	 * Each of the previous release's classes that one value is of and that lacks the method; none where the value is
+	 * known to be of a class that has it and that the previous release's object can't lack it on. A value narrowed
+	 * with `instanceof` to an interface new in this release is of every class listed at once, and an object the
+	 * previous release built is none of an interface it did not have, so the call never reaches it (the cohesion
+	 * review's P-17, D-3026).
+	 *
+	 * @param list<ClassReflection> $classes The classes the value is of, all at once.
+	 * @param string                $method  The method's name.
+	 * @param string                $from    The class the code is in, lower case, or ''.
+	 * @return list<IdentifierRuleError>
+	 */
+	private function lacking( array $classes, string $method, string $from ): array {
+		foreach ( $classes as $class ) {
+			if ( $class->hasNativeMethod( $method ) && ( ! isset( $this->previous[ strtolower( $class->getName() ) ] ) || $this->had( $class, $method ) ) ) {
+				return array();
+			}
+		}
+		$errors = array();
+		foreach ( $classes as $class ) {
 			$name = strtolower( $class->getName() );
 			if ( $name === $from || ! isset( $this->previous[ $name ] ) || isset( $this->never[ $name ] ) || $this->had( $class, $method ) ) {
 				continue;

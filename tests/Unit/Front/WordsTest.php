@@ -153,7 +153,7 @@ final class WordsTest extends TestCase {
 		);
 		yield 'wheels that need a riser' => array( MessageCode::WheelNeedsRiser, $wheels + array( 'riser' => self::in( '0.25' ) ), 'Wheels of 58 mm are 2 mm over what the trucks clear, which is 56 mm. A riser of ¼″ or thicker makes the room.' );
 		yield 'wheels no riser makes room for' => array( MessageCode::WheelNoRiser, $wheels, 'Wheels of 58 mm are 2 mm over what the trucks clear, which is 56 mm. That is more than a riser makes up for.' );
-		yield 'wheels whose riser is not in stock' => array( MessageCode::RiserNotInStock, $wheels + array( 'riser' => self::in( '0.5' ) ), 'Needs ½″ risers, and none are in stock.' );
+		yield 'wheels whose riser is not in stock' => array( MessageCode::RiserNotInStock, $wheels + array( 'riser' => self::in( '0.5' ) ), 'Needs ½″ risers, and not enough are in stock.' );
 		yield 'wheels whose riser no bolts reach through' => array( MessageCode::RiserNoBolts, $wheels + array( 'riser' => self::in( '0.5' ) ), 'Needs ½″ risers, and no bolts here are long enough for them.' );
 		yield 'wheels in a kit with no risers' => array( MessageCode::RiserNoSlot, $wheels + array( 'riser' => self::in( '0.5' ) ), 'Needs ½″ risers, and this kit has none.' );
 		yield 'a riser no bolts reach through' => array(

@@ -27,6 +27,10 @@ final class ChartSizeTest extends TestCase {
 		self::assertSame( array( 'table' => 0, 'size' => '149' ), ChartSize::read( 'x:149' ) );
 		self::assertSame( array( 'table' => 4, 'size' => '' ), ChartSize::read( '4' ) );
 		self::assertSame( array( 'table' => 4, 'size' => '' ), ChartSize::read( '-4:' ), 'never a negative chart: its digits, as absint() reads them' );
+		// ALL-B-7 (D-2984): abs() of the least whole number is a float, which of() then refused with a TypeError.
+		self::assertSame( array( 'table' => PHP_INT_MAX, 'size' => 'x' ), ChartSize::read( '-9223372036854775808:x' ) );
+		self::assertSame( PHP_INT_MAX . ':x', ChartSize::of( ...array_values( ChartSize::read( '-9223372036854775808:x' ) ) ) );
+		self::assertSame( PHP_INT_MAX, ChartSize::read( '-9223372036854775807' )['table'] );
 	}
 
 	public function test_no_file_joins_or_splits_them_of_its_own(): void {

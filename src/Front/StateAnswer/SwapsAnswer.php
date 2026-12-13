@@ -20,6 +20,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * C-70).
  *
  * @since 1.7.0
+ *
+ * @phpstan-import-type Card from \CreativeBranding\SkateboardBuilder\Port\PartCards
  */
 final class SwapsAnswer {
 
@@ -28,9 +30,9 @@ final class SwapsAnswer {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param list<array{swap: Swap, change: int}>                                                                                                                                                                                                                                                                                                           $swaps   The swaps, each with what it does to the total.
-	 * @param array<int, array{name: string, url: string, price: string, stock: string, stock_class: string, image: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, photo: bool, large?: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, rating?: array{average: float, count: int}|null}> $cards The cards.
-	 * @param Amounts                                                                                                                                                                                                                                                                                                                                        $amounts Writes an amount as the shop does.
+	 * @param list<array{swap: Swap, change: int}> $swaps   The swaps, each with what it does to the total.
+	 * @param array<int, Card>                     $cards The cards.
+	 * @param Amounts                              $amounts Writes an amount as the shop does.
 	 * @return list<array{kind: string, parts: list<array{slot: string, was: int, part: int, name: string}>, change: array{amount: int, text: string}}>
 	 */
 	public static function of( array $swaps, array $cards, Amounts $amounts ): array {

@@ -32,6 +32,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments as StoredDocuments;
+use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 
 /**
  * Spec, Admin, The kit's Build tab: a product data tab on kit products, saved through the product's own CRUD by who
@@ -683,16 +684,10 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertMatchesRegularExpression( '/id="cbuild-kit-slots-0-sources-products"[^>]*multiple="multiple"[^>]*>\s*<option value="' . $deck->get_id() . '" selected="selected">/', $panel );
 	}
 
-	/**
-	 * Issue #62 (Cowork, on the demo): the test kit's presets name trucks the shop hides, so every save said the
-	 * presets were not saved, though nothing in them had changed and nothing was lost. Presets sent as they are
-	 * stored are kept without a failure, and the tab says which preset holds which part the slot doesn't offer now.
-	 * A preset that was edited is still held to the slots.
-	 */
 	// D-252: a preset's Photo, by its media library ID, with the modal's button where the page has it.
 	public function test_a_presets_photo_is_a_field_with_a_choose_button_and_its_preview(): void {
 		$this->as( 'shop_manager' );
-		$photo = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
+		$photo = LayerFiles::photo();
 		$kit   = KitFactory::kit(
 			'Complete',
 			array(
@@ -717,6 +712,12 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'aria-label="Choose a photo for Preset 2"', $panel );
 	}
 
+	/**
+	 * Issue #62 (Cowork, on the demo): the test kit's presets name trucks the shop hides, so every save said the
+	 * presets were not saved, though nothing in them had changed and nothing was lost. Presets sent as they are
+	 * stored are kept without a failure, and the tab says which preset holds which part the slot doesn't offer now.
+	 * A preset that was edited is still held to the slots.
+	 */
 	public function test_unchanged_presets_naming_a_part_the_shop_hides_are_kept_and_named_not_refused(): void {
 		$this->as( 'shop_manager' );
 		$deck = new \WC_Product_Simple();
@@ -2001,5 +2002,52 @@ final class BuildTabTest extends IntegrationTestCase {
 			};
 			self::assertSame( $queries( array_slice( $ids, 0, 2 ) ), $queries( $ids ), $method );
 		}
+	}
+
+	// ALL-A-2: a preset's picks and a slot's default are each one product, so Cards::products() never read them together.
+	// The tab reads every one it will name in one go, before it draws: six presets ask what one asks.
+	public function test_the_presets_picks_and_the_slots_defaults_are_read_together_however_many_there_are(): void {
+		$this->as( 'shop_manager' );
+		$parts = array();
+		for ( $n = 0; $n < 24; $n++ ) {
+			$product = new \WC_Product_Simple();
+			$product->set_name( 'Part ' . $n );
+			$parts[] = $product->save();
+		}
+		$slots   = array_column( KitDocuments::slots()['slots'], 'key' );
+		$kit     = static function ( int $presets ) use ( $parts, $slots ): \WC_Product {
+			$rows = array();
+			for ( $n = 0; $n < $presets; $n++ ) {
+				$picks = array();
+				foreach ( array_slice( $slots, 0, 4 ) as $at => $slot ) {
+					$picks[ $slot ] = $parts[ $n * 4 + $at ];
+				}
+				$rows[] = array(
+					'name'  => 'Preset ' . $n,
+					'picks' => $picks,
+				);
+			}
+			return KitFactory::kit(
+				'Complete ' . $presets,
+				array(
+					Options::META_KIT_PRESETS => array(
+						'schema_version' => 1,
+						'presets'        => $rows,
+					),
+				)
+			);
+		};
+		$queries = function ( \WC_Product $product ): int {
+			global $wpdb;
+			wp_cache_flush();
+			$before = $wpdb->num_queries;
+			$panel  = $this->panel( $product );
+			self::assertStringContainsString( 'Part 0', $panel );
+			return $wpdb->num_queries - $before;
+		};
+		$one = $kit( 1 );
+		$six = $kit( 6 );
+		self::assertStringContainsString( 'Part 23', $this->panel( $six ), 'the sixth preset names its parts' );
+		self::assertSame( $queries( $one ), $queries( $six ), 'six presets of four parts ask what one asks' );
 	}
 }

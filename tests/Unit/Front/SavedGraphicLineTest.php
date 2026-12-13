@@ -61,6 +61,37 @@ final class SavedGraphicLineTest extends TestCase {
 		$this->graphics->records[ self::TOKEN ] = new Graphic( self::TOKEN, GraphicOwner::signedIn( $owner )->key, GraphicType::Png, 2550, 9600, 1000, new DateTimeImmutable( '2026-12-06 12:00:00', new DateTimeZone( 'UTC' ) ), $orders[0] ?? 0, $orders );
 	}
 
+	// ALL-D-1 (D-2978): a page's graphics are read by the page's reader where the line was given one, and one at a
+	// time, every one, where it was not.
+	public function test_a_pages_tokens_are_each_answered_by_the_pages_reader_where_there_is_one(): void {
+		$this->kept();
+		$other = 'cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd';
+		$day   = new DateTimeImmutable( '2026-12-13 12:00:00', new DateTimeZone( 'UTC' ) );
+		self::assertEquals(
+			array(
+				self::TOKEN => $day,
+				$other      => false,
+			),
+			$this->line->read( array( self::TOKEN, $other ) ),
+			'with no reader for the page, each is asked alone'
+		);
+
+		// A reader over another shop's records answers differently, so whose answer it is shows.
+		$page         = new InMemoryGraphics();
+		$page->asking = GraphicOwner::signedIn( 5 );
+		$own          = new OwnGraphics( $page, $page, $page, new GraphicRemoval( $page, $page, new FakeLogger() ) );
+		$line         = new SavedGraphicLine( new GraphicUntil( new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ) ), $this->graphics, $this->graphics ), new \CreativeBranding\SkateboardBuilder\Service\GraphicsUntil( $page, $page, $own, $page, $page ) );
+		self::assertSame(
+			array(
+				self::TOKEN => false,
+				$other      => false,
+			),
+			$line->read( array( self::TOKEN, $other ) ),
+			'the page\'s reader, which keeps neither'
+		);
+		self::assertSame( 'Your graphic is kept until 13 December 2026 unless you order this build.', $line->row( new SavedArt( self::TOKEN, '0,0,150000,0' ) ), 'one line alone is still asked alone' );
+	}
+
 	public function test_an_unordered_graphic_is_kept_the_shops_days_from_its_upload(): void {
 		$this->kept();
 		$art = new SavedArt( self::TOKEN, '0,0,150000,0' );

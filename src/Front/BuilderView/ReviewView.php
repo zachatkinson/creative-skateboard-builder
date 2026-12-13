@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Words\OwnerWords;
 use CreativeBranding\SkateboardBuilder\Words\AssemblyWords;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\PlainText;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -178,7 +179,7 @@ final class ReviewView {
 	 * @return array{action: string, title: string, price: string}
 	 */
 	private static function banner( string $add, int $kit, string $total ): array {
-		$plain = static fn( string $text ): string => html_entity_decode( wp_strip_all_tags( $text ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		$plain = PlainText::of( ... );
 		return array(
 			'action' => $plain( $add ),
 			'title'  => $plain( get_the_title( $kit ) ),

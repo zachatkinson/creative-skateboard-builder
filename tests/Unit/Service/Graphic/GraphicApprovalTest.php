@@ -59,7 +59,7 @@ final class GraphicApprovalTest extends TestCase {
 		$this->queue    = new FakeQueue();
 		$this->told     = new FakeReviewTold();
 		$this->holds    = new FakeGraphicHolds();
-		$this->approval = new GraphicApproval( $this->reviews, new FakeClock(), $this->queue, new GraphicRelease( $this->reviews, $this->holds, new FakeClock() ), $this->reviews, $this->told );
+		$this->approval = new GraphicApproval( $this->reviews, new FakeClock(), $this->queue, new GraphicRelease( $this->reviews, $this->holds, new FakeClock() ), $this->reviews, $this->told, $this->reviews, $this->reviews, $this->reviews );
 	}
 
 	public function test_approval_is_kept_with_who_and_when_and_queues_the_print_file_once(): void {
@@ -167,6 +167,27 @@ final class GraphicApprovalTest extends TestCase {
 		self::assertNull( $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 4, self::BY_HAND, self::FAILED ) );
 		self::assertSame( array(), $this->reviews->locked, 'let go after' );
 		self::assertSame( array( 'lock', 'lock', 'unlock' ), $this->reviews->locks, 'the busy one let nothing go' );
+	}
+
+	// The milestone's mutation run (D-2950): the line is read again once it is held, and one deleted between the two
+	// reads, as a refund of the whole order by another request removes it, is missing: nothing is refunded for it and
+	// the lock is let go.
+	public function test_a_line_deleted_while_its_refusal_waited_for_the_lock_is_missing(): void {
+		$this->reviews->leaves = self::ORDER . ':' . self::ITEM;
+		self::assertSame( ReviewRefusal::Missing, $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 4, self::BY_HAND, self::FAILED ) );
+		self::assertSame( array(), $this->reviews->refunds );
+		self::assertSame( array( 'lock', 'unlock' ), $this->reviews->locks );
+		self::assertSame( array(), $this->reviews->locked );
+	}
+
+	// The milestone's mutation run on the merged tip: the approval reads the line again once it is held too (D-2830),
+	// and one deleted between the two reads is missing: nothing is decided, queued or said, and the lock is let go.
+	public function test_a_line_deleted_while_its_approval_waited_for_the_lock_is_missing(): void {
+		$this->reviews->leaves = self::ORDER . ':' . self::ITEM;
+		self::assertSame( ReviewRefusal::Missing, $this->approval->approve( self::ORDER, self::ITEM, 3 ) );
+		self::assertSame( array(), $this->queue->distinct );
+		self::assertSame( array( 'lock', 'unlock' ), $this->reviews->locks );
+		self::assertSame( array(), $this->reviews->locked );
 	}
 
 	public function test_an_approval_while_a_refusal_holds_the_line_is_busy_and_queues_nothing(): void {

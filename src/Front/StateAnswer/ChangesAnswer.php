@@ -20,6 +20,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * its closest part (S3-8).
  *
  * @since 1.7.0
+ *
+ * @phpstan-import-type Card from \CreativeBranding\SkateboardBuilder\Port\PartCards
  */
 final class ChangesAnswer {
 	/**
@@ -27,10 +29,10 @@ final class ChangesAnswer {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param State                                                                                                                                                                                                                                                                                                                                          $state   The build's state.
-	 * @param array<string, string>                                                                                                                                                                                                                                                                                                                          $labels  The slots' labels.
-	 * @param array<int, array{name: string, url: string, price: string, stock: string, stock_class: string, image: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, photo: bool, large?: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, rating?: array{average: float, count: int}|null}> $cards The cards.
-	 * @param OptionAnswer                                                                                                                                                                                                                                                                                                                                   $options Carries a change's closest part.
+	 * @param State                 $state   The build's state.
+	 * @param array<string, string> $labels  The slots' labels.
+	 * @param array<int, Card>      $cards The cards.
+	 * @param OptionAnswer          $options Carries a change's closest part.
 	 * @return array{kept: list<string>, proposed: list<array{slot: string, part: int}>, changes: list<array<string, mixed>>}|null
 	 */
 	public static function of( State $state, array $labels, array $cards, OptionAnswer $options ): ?array {

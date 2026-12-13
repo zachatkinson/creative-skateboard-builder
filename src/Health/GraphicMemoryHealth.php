@@ -84,7 +84,7 @@ final class GraphicMemoryHealth implements Hookable {
 	 * @return mixed
 	 */
 	public function tests( mixed $tests ): mixed {
-		if ( ! is_array( $tests ) || ( null !== $this->used && ! ( $this->used )()->inUse() ) || null === ( $this->terms )()->limits()->memory ) {
+		if ( ! is_array( $tests ) || ! WhileGraphicsUsed::holds( $this->used ) || null === ( $this->terms )()->limits()->memory ) {
 			return $tests;
 		}
 		return DirectTests::add( $tests, self::TEST_MEMORY, __( 'The skateboard builder\'s graphics and PHP\'s memory', 'creative-skateboard-builder' ), array( $this, 'memory' ) );
