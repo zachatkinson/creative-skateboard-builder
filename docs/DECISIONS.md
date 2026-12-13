@@ -1867,6 +1867,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3061 · GD draws a print file with no flood fill, and a graphic that is not turned straight onto the sheet · 2026-12-12](#d-3061--gd-draws-a-print-file-with-no-flood-fill-and-a-graphic-that-is-not-turned-straight-onto-the-sheet--2026-12-12)
 - [D-3101 · Stylelint refuses a selector written twice in one file · 2026-12-13](#d-3101--stylelint-refuses-a-selector-written-twice-in-one-file--2026-12-13)
 - [D-3102 · The text's lightness is written once in the builder's tokens · 2026-12-13](#d-3102--the-texts-lightness-is-written-once-in-the-builders-tokens--2026-12-13)
+- [D-3104 · The graphic editor's chunk is split by job · 2026-12-13](#d-3104--the-graphic-editors-chunk-is-split-by-job--2026-12-13)
 
 ## The decisions
 
@@ -26201,5 +26202,23 @@ They do not cover the tickets' sentence drawn on the page in a browser, nor a ph
 **Decision.** One Sass function, `-lightness($r, $g, $b)`, writes it; the muted colour reads it through `$-y` and `-side()` calls it. The stylesheet the build writes is the same, byte for byte (`build/builder/style-index.css` compared before and after with `cmp`). The inline start-match script works the same weights out in TypeScript on linear channels, a different sum for a different job, and is left.
 
 **Tests.** None can fail on a stylesheet that is the same: the compiled CSS compared byte for byte is the check.
+
+**Status:** Accepted.
+
+### D-3104 · The graphic editor's chunk is split by job · 2026-12-13
+
+**Context.** The 1.10.0 cohesion review's COH-T-5 (should-fix): `assets/src/builder/graphic/index.ts`, 553 lines, held three jobs: the moves, drawn at once and sent once the shopper pauses; the client of the graphics routes; and the pointer's gestures on the deck. Under the 600-line gate, but not one job a module (Zach, 2 Dec: a split ends at one job a module, not at the ceiling).
+
+**Decision.** The chunk keeps its entry, `graphic/index.ts`, which exports what it did and nothing else, so `graphic-actions.ts` and the tests import it as before and the chunk is still one file (`build/builder/graphic.js`, 2,253 B compressed against its 5,120 B line). Behind it, one module a job:
+
+- `client.ts`: asking a route with the editor's nonce, and reading a placed graphic or a refusal's words from its answer.
+- `moves.ts`: a move drawn at once, the placement sent once the shopper pauses, the server's answer in the editor, the picture and the 3D view, and the view asked again.
+- `files.ts`: the upload, placed with Fit to deck, and Remove graphic.
+- `gestures.ts`: one pointer drags, two pinch.
+- `said.ts`: what the editor says, at most once a second.
+
+Each module's state stays in the module that changes it, so nothing is shared by a second copy. The browser map lists the new modules as new until the next coverage run.
+
+**Tests.** A split changes no behaviour, so none is red: `graphic-editor.test.ts` and `graphic-actions.test.ts` pass unchanged against the entry (52 tests), and the TypeScript, ESLint and the size gate pass.
 
 **Status:** Accepted.

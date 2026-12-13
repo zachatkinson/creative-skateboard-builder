@@ -38,7 +38,10 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\ReceivedFiles;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
+use DOMDocument;
+use DOMElement;
 use DomainException;
+use DOMXPath;
 use CreativeBranding\SkateboardBuilder\Adapter\FolderDiskSpace;
 use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
 use CreativeBranding\SkateboardBuilder\Words\EditorWords;
@@ -657,6 +660,17 @@ final class GraphicEditorTest extends CartTestCase {
 		$this->service( GraphicStore::class )->remove( $token );
 		$html = ( new BuilderPage( $this->service( Builder::class ), $this->service( Kits::class ), $this->service( Logger::class ) ) )->render( $this->kit, $link, (string) get_permalink( $this->kit ) );
 		self::assertStringContainsString( 'The shop no longer keeps the graphic this build was saved with, so it opens without it.', $html );
+		// Its link to the deck step leads into a state, as the rail's does: crawlers are asked not to follow it, and the
+		// store follows it in place, the page kept (COH-T-8, D-3103).
+		$page = new DOMDocument();
+		libxml_use_internal_errors( true );
+		$page->loadHTML( $html );
+		libxml_clear_errors();
+		$again = ( new DOMXPath( $page ) )->query( '//p[contains(@class,"cbuild-graphic-gone")]/a' )->item( 0 );
+		self::assertInstanceOf( DOMElement::class, $again );
+		self::assertStringContainsString( 'cbuild', rawurldecode( $again->getAttribute( 'href' ) ), 'a link into the deck step\'s state' );
+		self::assertSame( 'nofollow', $again->getAttribute( 'rel' ), 'crawlers are asked not to follow it (spec: SEO and sharing)' );
+		self::assertSame( 'actions.follow', $again->getAttribute( 'data-wp-on--click' ), 'the store follows it in place' );
 		self::assertNull( WC()->session->get( GraphicKeys::PLACED )[ $this->kit ] ?? null, 'and nothing is placed' );
 		self::assertSame( '', $this->editor( $this->parts['deck'] )['gone'], 'said once: the next view says nothing' );
 	}
