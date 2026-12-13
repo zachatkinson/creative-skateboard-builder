@@ -71,14 +71,15 @@ export const cardActions = {
 		narrows( false );
 		chosen( state.view, input.value );
 		foretell( state.view, input.value );
-		// The picked card keeps a line for the swaps its answer may bring, and each card the room of its change (#228,
-		// D-2213, D-2616).
-		reserve( state.view, input.value );
 		// No risers takes the slot's photo off the stage now, and where it moves the builder on, its "Showing" line
-		// (#228, D-2617).
+		// (#228, D-2617). First: it measures the stage's photos, which the room written below would make the browser
+		// lay out again to answer (COH-T-3, D-3107).
 		if ( '0' === input.value ) {
 			leaveSlot( state.view );
 		}
+		// The picked card keeps a line for the swaps its answer may bring, and each card the room of its change (#228,
+		// D-2213, D-2616).
+		reserve( state.view, input.value );
 		// The stylesheet settles the card picked under this mark alone, never as a page or a step is drawn. The
 		// phone's stage does not stick at this mark: it starts to stick at the answer (D-303, D-356).
 		root?.setAttribute( 'data-picked', '' );

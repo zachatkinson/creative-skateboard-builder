@@ -1869,6 +1869,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3102 · The text's lightness is written once in the builder's tokens · 2026-12-13](#d-3102--the-texts-lightness-is-written-once-in-the-builders-tokens--2026-12-13)
 - [D-3104 · The graphic editor's chunk is split by job · 2026-12-13](#d-3104--the-graphic-editors-chunk-is-split-by-job--2026-12-13)
 - [D-3106 · The editor's script and the server draw a move from one fixture · 2026-12-13](#d-3106--the-editors-script-and-the-server-draw-a-move-from-one-fixture--2026-12-13)
+- [D-3107 · No risers' press reads the stage before it writes the room it keeps · 2026-12-13](#d-3107--no-risers-press-reads-the-stage-before-it-writes-the-room-it-keeps--2026-12-13)
 
 ## The decisions
 
@@ -26231,5 +26232,15 @@ Each module's state stays in the module that changes it, so nothing is shared by
 **Decision.** A contract, as the presses have (D-356): `ArtViewTest` writes the server's `outside` and `art` styles for five placements, with the box, the bleed and the place each is drawn from, to `tests/Fixtures/art-styles.json`, and fails where the server's no longer match the file (`CBUILD_WRITE_ART_STYLES=1` writes it again, on purpose only). `graphic-place.test.ts` draws each placement with the script's `styles()` and `framed()` and holds them to the file to the character. The cases cover the middle, an offset, an odd width, a 1 degree turn and a graphic past the bleed, so a rounding or a truncation that parts the two shows.
 
 **Tests.** No case parts them today, so nothing is red before the fix: the two agree on every case. Break: the script's left edge with `Math.round()` in place of `Math.trunc()`, "an odd width, turned 1 degree: expected { …(2) } to deeply equal { …(2) }".
+
+**Status:** Accepted.
+
+### D-3107 · No risers' press reads the stage before it writes the room it keeps · 2026-12-13
+
+**Context.** The 1.10.0 cohesion review's COH-T-3: in `card-actions.ts`'s `pick()`, `reserve()` wrote the room the bar's estimate keeps (`min-block-size`, D-2616), and then, for No risers, `leave()` read the stage's photos' boxes (`photoBoxes()`, D-2783) to close the gap after: a read after a write, so the browser laid the page out again inside the press to answer it.
+
+**Decision.** No risers' `leave()` runs first and `reserve()` after, so the press reads before it writes. Neither reads what the other writes: `reserve()` marks the cards and sets the estimate's height, `leave()` takes the slot's photo off the stage and holds the undo. The radio's own check still changes the page's style before the press, which the browser lays out once for the read, as it did; what goes is the second layout the builder's own write caused. The review asked whether #320's fix (D-3100) covers it: it does not touch this path.
+
+**Tests.** Red, `store.test.ts` "measures the stage’s photos at No risers’ press before it writes the room it keeps": expected `[ "read", "write" ]`, received `[ "write", "read" ]`. Green with the two swapped; `press-leave.test.ts`, `held-room.test.ts` and the press contract pass unchanged. Break: the two put back, the same red.
 
 **Status:** Accepted.
