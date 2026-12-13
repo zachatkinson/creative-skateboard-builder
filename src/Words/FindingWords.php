@@ -153,8 +153,10 @@ final class FindingWords {
 				/* translators: 1: the wheels' diameter. 2: how far over the trucks' limit they are. 3: the limit. */
 				return sprintf( __( 'Wheels of %1$s are %2$s over what the trucks clear, which is %3$s. That is more than a riser makes up for.', 'creative-skateboard-builder' ), $v( 'wheel_diameter' ), $v( 'over' ), $v( 'limit' ) );
 			case MessageCode::RiserNotInStock:
+				// The kit's risers that would clear the wheels may be sold out, or in stock with fewer than the build
+				// takes: "none" was wrong for the second (the 1.10.0 audit's ALL-B-6, D-3025).
 				/* translators: %s: a riser's thickness. */
-				return sprintf( __( 'Needs %s risers, and none are in stock.', 'creative-skateboard-builder' ), $v( 'riser' ) );
+				return sprintf( __( 'Needs %s risers, and not enough are in stock.', 'creative-skateboard-builder' ), $v( 'riser' ) );
 			case MessageCode::RiserNoBolts:
 				/* translators: %s: a riser's thickness. */
 				return sprintf( __( 'Needs %s risers, and no bolts here are long enough for them.', 'creative-skateboard-builder' ), $v( 'riser' ) );
