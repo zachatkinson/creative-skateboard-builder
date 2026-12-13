@@ -19,7 +19,11 @@ test.describe( 'the key check in Site Health', () => {
 
 	test( "says a changed key is critical, with what to do, passing axe, and uses the site's key", async ( {
 		page,
+		browserName,
 	} ) => {
+		// Safari's Tab reaches text fields alone, buttons and links with Option-Tab, and Playwright's WebKit on macOS
+		// keeps that default (D-408): Site Health has no text field, so each Tab took focus out of the page (D-3090).
+		const tab = 'webkit' === browserName ? 'Alt+Tab' : 'Tab';
 		// Another key's mark in the folder, and the one there put back after.
 		const kept = wp( `${ FIXTURE } other` ).trim();
 		try {
@@ -34,7 +38,7 @@ test.describe( 'the key check in Site Health', () => {
 			).toContainText(
 				/The key shoppers' graphics are named by is missing or has changed|La clé qui nomme les images des clients manque ou a changé/
 			);
-			// By the keyboard alone: Tab until the result's button has focus, as a keyboard user reaches it.
+			// By the keyboard alone: Tab (Option-Tab in WebKit) until the result's button has focus, as a keyboard user reaches it.
 			for (
 				let presses = 0;
 				presses < 200 &&
@@ -43,7 +47,7 @@ test.describe( 'the key check in Site Health', () => {
 				) );
 				presses++
 			) {
-				await page.keyboard.press( 'Tab' );
+				await page.keyboard.press( tab );
 			}
 			await expect( result ).toBeFocused();
 			await page.keyboard.press( 'Enter' );
@@ -62,7 +66,7 @@ test.describe( 'the key check in Site Health', () => {
 			const use = page.getByRole( 'button', {
 				name: /Use this site's key|Utiliser la clé de ce site/,
 			} );
-			await page.keyboard.press( 'Tab' );
+			await page.keyboard.press( tab );
 			await expect( use ).toBeFocused();
 			// The page that answers the press is waited for (TEST-4, D-3001): the address was Site Health's before
 			// the press, so a wait for it was over at once. Then the check among the passed tests, which Site Health's

@@ -1876,6 +1876,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3059 · The cart benchmark holds an add with a graphic after the process's first, at 42 queries · 2026-12-12](#d-3059--the-cart-benchmark-holds-an-add-with-a-graphic-after-the-processs-first-at-42-queries--2026-12-12)
 - [D-3060 · GD writes the print file to the disk, at the fastest deflate level · 2026-12-12](#d-3060--gd-writes-the-print-file-to-the-disk-at-the-fastest-deflate-level--2026-12-12)
 - [D-3061 · GD draws a print file with no flood fill, and a graphic that is not turned straight onto the sheet · 2026-12-12](#d-3061--gd-draws-a-print-file-with-no-flood-fill-and-a-graphic-that-is-not-turned-straight-onto-the-sheet--2026-12-12)
+- [D-3090 · Site Health's key check is reached by Option-Tab in WebKit, as Safari's keyboard users reach it · 2026-12-13](#d-3090--site-healths-key-check-is-reached-by-option-tab-in-webkit-as-safaris-keyboard-users-reach-it--2026-12-13)
 
 ## The decisions
 
@@ -26332,5 +26333,17 @@ They do not cover the tickets' sentence drawn on the page in a browser, nor a ph
 **Consequences.** On lane 2 on 12 December, beside other lanes' suites, the benchmark's 300 DPI file rises 241 MB where it rose 454 MB, and the 600 DPI file 768 MB where it rose 1,361 MB. The times are in docs/BENCHMARK.md with the load they were taken under.
 
 **Tests.** `GraphicPrintBenchmarkTest`, GD at 300 DPI, on D-3060's code: "PHP's memory rose 453.9 MB making the file. Failed asserting that 453.882080078125 is equal to 266.0266160964966 or is less than 266.0266160964966." With the scaled copy back: 355.5 MB. With the flood fill back: 339.5 MB. `PrintFileTest::test_gd_draws_a_turned_graphic_and_the_bleed_on_every_side`, new, holds the turned path, which no test drew under GD.
+
+**Status:** Accepted.
+
+### D-3090 · Site Health's key check is reached by Option-Tab in WebKit, as Safari's keyboard users reach it · 2026-12-13
+
+**Context.** `name-key-health.spec.ts`, "says a changed key is critical, with what to do, passing axe, and uses the site's key", failed on webkit-desktop in the lane's run of every engine, at `expect( result ).toBeFocused()` (line 48), "Received: inactive", and again three times in three on lane 3. A probe of the same page in WebKit logged the focused element and `document.hasFocus()` after each press: the body and `false` from the first Tab on, for 250 presses. On the dashboard the same probe went to the draft's title, its content and out of the page again; on Site Health and Tools, which have no text field, every Tab took focus out of the page. Safari's Tab reaches text fields and a few controls, and buttons and links only with Option-Tab, and Playwright's WebKit on macOS keeps that default (D-408), so the loop of 200 Tabs never reached the check's accordion button. Chromium reached it in 100 presses each time. On CI's Linux WebKit Tab reaches buttons too, which is why the spec passed there. It is neither the lane's change (commit 1bb6ab62 touched only the press of "Use this site's key" and the wait after it; the loop is the landing branch's) nor the site's state, and Site Health's check is not at fault.
+
+**Decision.** The test presses Alt+Tab in WebKit and Tab elsewhere, for the walk to the check's button and the step on to "Use this site's key", as `guide.spec.ts`, `builder.spec.ts` and `focus.spec.ts` do. WebKit is not skipped: it checks the order a Safari keyboard user gets.
+
+**Not reproduced.** The brief's report of chromium-desktop failing three in three at the same line: at fde974e3 (3 runs) and on the tip after the merge (1, 4, then 1 more, and once in the run of every spec the lane changed) the test passed on chromium-desktop each time. The lane's own logs show only webkit-desktop failing it.
+
+**Tests.** Red: the test as it was on webkit-desktop, `--repeat-each=3`: 3 failed, `expect(locator).toBeFocused() failed`, "Received: inactive" (name-key-health.spec.ts:48). Green: chromium-desktop and webkit-desktop pass. Deliberate break: "Use this site's key" given `tabindex="-1"` in `NameKeyHealth`: the corrected test failed on both engines, "Received: inactive" at `expect( use ).toBeFocused()` (line 70). Put back, both pass.
 
 **Status:** Accepted.
