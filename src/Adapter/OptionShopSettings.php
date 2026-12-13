@@ -35,7 +35,7 @@ final class OptionShopSettings implements ShopSettings {
 	 * @since 0.3.0
 	 */
 	public function sourceOrder(): SourceOrder {
-		return SourceOrder::read( $this->stored()[ Options::SETTING_SOURCE_ORDER ] ?? null );
+		return SourceOrder::read( StoredSettings::read()[ Options::SETTING_SOURCE_ORDER ] ?? null );
 	}
 
 	/**
@@ -46,7 +46,7 @@ final class OptionShopSettings implements ShopSettings {
 	 * @return list<AttributeMap>
 	 */
 	public function attributeMapping(): array {
-		return self::mapping( $this->stored() );
+		return self::mapping( StoredSettings::read() );
 	}
 
 	/**
@@ -55,7 +55,7 @@ final class OptionShopSettings implements ShopSettings {
 	 * @since 0.4.0
 	 */
 	public function terms(): BuildTerms {
-		return BuildTerms::read( $this->stored() );
+		return BuildTerms::read( StoredSettings::read() );
 	}
 
 	/**
@@ -118,7 +118,9 @@ final class OptionShopSettings implements ShopSettings {
 	 * @throws PluginException When the schema refuses the document.
 	 */
 	public function save( array $mapping, SourceOrder $order, ?BuildTerms $terms = null ): void {
-		$stored                                       = $this->stored();
+		// Its own keys set in place, so the option keeps the order of its keys; the three adapters of one group of keys
+		// each lay theirs over the rest (`StoredSettings::over()`).
+		$stored                                       = StoredSettings::read();
 		$stored[ Options::SETTING_ATTRIBUTE_MAPPING ] = array_map( static fn( AttributeMap $map ): array => $map->toArray(), $mapping );
 		$stored[ Options::SETTING_SOURCE_ORDER ]      = $order->names();
 		if ( null !== $terms ) {
@@ -126,15 +128,5 @@ final class OptionShopSettings implements ShopSettings {
 		}
 
 		SettingsOption::write( $stored );
-	}
-
-	/**
-	 * The option, as an array.
-	 *
-	 * @return array<mixed>
-	 */
-	private function stored(): array {
-		$stored = get_option( Options::SETTINGS, array() );
-		return is_array( $stored ) ? $stored : array();
 	}
 }

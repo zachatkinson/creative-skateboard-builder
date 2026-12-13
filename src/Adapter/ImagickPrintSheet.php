@@ -67,8 +67,7 @@ final class ImagickPrintSheet {
 		$part = $to . self::PART;
 		$disk = LocalDisk::open();
 		try {
-			self::drawn( $from, $layout, $type, $part );
-			$made = ProfiledFile::embed( $part, $type, $profile );
+			$made = self::drawn( $from, $layout, $type, $part ) && ProfiledFile::embed( $part, $type, $profile );
 		} catch ( ImagickException ) {
 			$made = false;
 		}
@@ -81,7 +80,7 @@ final class ImagickPrintSheet {
 	}
 
 	/**
-	 * The file drawn and written, without a profile.
+	 * The file drawn and written, without a profile. Whether it was: not where the original is no PNG or JPEG.
 	 *
 	 * @param string      $from   The original's path.
 	 * @param PrintLayout $layout Where the graphic sits.
@@ -89,8 +88,14 @@ final class ImagickPrintSheet {
 	 * @param string      $to     Where to write it.
 	 * @throws ImagickException Where ImageMagick can't read, draw or write it.
 	 */
-	private static function drawn( string $from, PrintLayout $layout, string $type, string $to ): void {
-		$art = new Imagick( $from );
+	private static function drawn( string $from, PrintLayout $layout, string $type, string $to ): bool {
+		// By the coder of its own type, never one ImageMagick chooses by the content (ALL-E7, D-3023).
+		$coder = PrintOriginal::coder( $from );
+		if ( null === $coder ) {
+			return false;
+		}
+		$art = new Imagick();
+		$art->readImage( $coder . ':' . $from );
 		$art->setImageAlphaChannel( Imagick::ALPHACHANNEL_SET );
 		$art->resizeImage( max( 1, $layout->artWidth ), max( 1, $layout->artHeight ), Imagick::FILTER_LANCZOS, 1 );
 		if ( 0 !== $layout->turn % 360 ) {
@@ -120,5 +125,6 @@ final class ImagickPrintSheet {
 		// The type named before the path, so ImageMagick reads nothing of the path as one.
 		$sheet->writeImage( $type . ':' . $to );
 		$sheet->clear();
+		return true;
 	}
 }

@@ -45,7 +45,6 @@ final class OptionPrintTerms implements PrintTerms {
 	 * @throws PluginException Where the settings would no longer match the schema.
 	 */
 	public function save( PrintSettings $settings ): void {
-		$stored = get_option( Options::SETTINGS, array() );
-		SettingsOption::write( $settings->values + ( is_array( $stored ) ? $stored : array() ) );
+		StoredSettings::over( $settings->values );
 	}
 }

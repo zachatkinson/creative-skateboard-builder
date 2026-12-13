@@ -23,6 +23,7 @@ use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Scope;
 use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PluginException;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
@@ -434,6 +435,17 @@ final class SettingsPageTest extends IntegrationTestCase {
 		ob_start();
 		$this->page()->termsField( array( 'group' => 'graphics' ) );
 		self::assertMatchesRegularExpression( '/id="cbuild-terms-graphic_megabytes"[^>]*value="20"/', (string) ob_get_clean(), 'drawn as stored' );
+	}
+
+	// The release audit's ALL-R-9 (D-3025): ten reasons of 200 characters with a blank line between each are 2,018
+	// characters, which the domain took and the schema's `maxLength` then refused with an exception nothing caught,
+	// after the shop's own settings were saved. The reasons are stored one a line, so they always fit.
+	public function test_the_most_reasons_with_blank_lines_between_are_saved_one_a_line(): void {
+		$reason = str_repeat( 'é', PrintSettings::REASON_LONGEST );
+		$this->terms( 'shop_manager', array( 'graphic_refusals' => '  ' . implode( "\r\n\r\n", array_fill( 0, PrintSettings::REASONS_MOST, $reason ) ) . "\n" ) );
+		$stored = get_option( Options::SETTINGS );
+		self::assertSame( implode( "\n", array_fill( 0, PrintSettings::REASONS_MOST, $reason ) ), $stored['graphic_refusals'] ?? null );
+		self::assertCount( PrintSettings::REASONS_MOST, PrintSettings::read( $stored )->reasons() );
 	}
 
 	// A3 (D-2200, D-2503): the printing's six settings are drawn in their own card, saved with the terms, the reasons with

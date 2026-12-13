@@ -43,17 +43,6 @@ final class GraphicStemsFound {
 		if ( array() === $prefixes ) {
 			return array();
 		}
-		return $store instanceof GraphicRecordNames ? self::stemmed( $store, $prefixes ) : $prefixes;
-	}
-
-	/**
-	 * Asked through the port that has it (D-1351).
-	 *
-	 * @param GraphicRecordNames $records  The records.
-	 * @param list<string>       $prefixes The names' prefixes.
-	 * @return list<string>
-	 */
-	private static function stemmed( GraphicRecordNames $records, array $prefixes ): array {
-		return $records->stemmed( $prefixes );
+		return $store instanceof GraphicRecordNames ? $store->stemmed( $prefixes ) : $prefixes;
 	}
 }

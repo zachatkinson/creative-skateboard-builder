@@ -9,8 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLayout;
-use CreativeBranding\SkateboardBuilder\Support\LocalDisk;
 use GdImage;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -47,9 +47,8 @@ final class GdPrintSheet {
 	 */
 	public static function bytes( string $from, PrintLayout $layout, string $type, string $profile ): ?string {
 		wp_raise_memory_limit( 'image' );
-		$bytes = LocalDisk::open()->get_contents( $from );
-		$art   = is_string( $bytes ) && '' !== $bytes ? imagecreatefromstring( $bytes ) : false;
-		if ( false === $art ) {
+		$art = self::original( $from );
+		if ( null === $art ) {
 			return null;
 		}
 		$sheet = self::sheet( $art, $layout );
@@ -58,6 +57,27 @@ final class GdPrintSheet {
 			return null;
 		}
 		return EmbeddedProfile::in( $made, $type, $profile );
+	}
+
+	/**
+	 * The original, read by its own type's function, or null where it is no PNG or JPEG or GD can't decode it. A file
+	 * cut short raises a warning though its type is right, so PHP's handler is held for the one decode, as
+	 * `WpLayerFile::gd()` holds it (ALL-E7 and the tests lane's finding, D-3023).
+	 *
+	 * @param string $from The original's path.
+	 */
+	private static function original( string $from ): ?GdImage {
+		$kind = PrintOriginal::type( $from );
+		if ( null === $kind ) {
+			return null;
+		}
+		set_error_handler( static fn(): bool => true ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- Held for one decode, and put back below.
+		try {
+			$art = GraphicType::Png === $kind ? imagecreatefrompng( $from ) : imagecreatefromjpeg( $from );
+		} finally {
+			restore_error_handler();
+		}
+		return $art instanceof GdImage ? $art : null;
 	}
 
 	/**

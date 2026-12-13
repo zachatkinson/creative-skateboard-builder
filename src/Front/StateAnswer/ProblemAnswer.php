@@ -21,6 +21,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Carries a problem that keeps a build, or a ready build, from the cart, with its sentence (S3-8).
  *
  * @since 1.7.0
+ *
+ * @phpstan-import-type Card from \CreativeBranding\SkateboardBuilder\Port\PartCards
  */
 final class ProblemAnswer {
 	/**
@@ -63,8 +65,8 @@ final class ProblemAnswer {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param State                                                                                                                                                                                                                                                                                                                                          $state The build.
-	 * @param array<int, array{name: string, url: string, price: string, stock: string, stock_class: string, image: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, photo: bool, large?: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, rating?: array{average: float, count: int}|null}> $cards The cards.
+	 * @param State            $state The build.
+	 * @param array<int, Card> $cards The cards.
 	 * @return array<int, string>
 	 */
 	public static function held( State $state, array $cards ): array {

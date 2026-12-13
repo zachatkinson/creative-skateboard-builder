@@ -41,7 +41,7 @@ final class PrintsOwedTest extends TestCase {
 		$this->graphics = new InMemoryGraphics();
 		$this->reviews  = new InMemoryGraphicReviews();
 		$this->queue    = new FakeQueue();
-		$this->owed     = new PrintsOwed( $this->graphics, $this->reviews, $this->queue );
+		$this->owed     = new PrintsOwed( $this->graphics, $this->reviews, $this->queue, $this->reviews );
 	}
 
 	public function test_activation_queues_the_walk_only_where_a_graphic_is_kept(): void {

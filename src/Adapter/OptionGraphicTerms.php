@@ -87,8 +87,6 @@ final class OptionGraphicTerms implements GraphicTerms {
 	 * @throws PluginException Where the settings would no longer match the schema.
 	 */
 	public function save( GraphicSettings $settings ): void {
-		$stored = get_option( Options::SETTINGS, array() );
-		$stored = $settings->values + ( is_array( $stored ) ? $stored : array() );
-		SettingsOption::write( $stored );
+		StoredSettings::over( $settings->values );
 	}
 }

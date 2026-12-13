@@ -11,7 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Order;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
-use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
+use CreativeBranding\SkateboardBuilder\Port\OrderNotes;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
 use CreativeBranding\SkateboardBuilder\Service\PrintFiles;
@@ -37,12 +37,12 @@ final class PrintFileHooks implements Hookable {
 	 *
 	 * @since 1.10.0
 	 *
-	 * @param Closure(): PrintFiles     $files   Makes the file.
-	 * @param Closure(): GraphicReviews $reviews The orders' graphics, for the note.
-	 * @param Closure(): PrintsOwed     $owed    Queues the job again for the approved lines with no file (D-2835).
-	 * @param Closure(): Logger         $logger  Where a job that threw is said (D-2835).
+	 * @param Closure(): PrintFiles $files  Makes the file.
+	 * @param Closure(): OrderNotes $notes  The order's notes, for how it went.
+	 * @param Closure(): PrintsOwed $owed   Queues the job again for the approved lines with no file (D-2835).
+	 * @param Closure(): Logger     $logger Where a job that threw is said (D-2835).
 	 */
-	public function __construct( private Closure $files, private Closure $reviews, private Closure $owed, private Closure $logger ) {}
+	public function __construct( private Closure $files, private Closure $notes, private Closure $owed, private Closure $logger ) {}
 
 	/**
 	 * Attach hooks.
@@ -76,6 +76,6 @@ final class PrintFileHooks implements Hookable {
 	 * @throws Throwable What making it threw, once logged and noted.
 	 */
 	public function make( mixed $order, mixed $item = 0 ): void {
-		( new PrintFileJob( ( $this->files )(), ( $this->reviews )(), ( $this->logger )() ) )->run( Cast::int( $order ), Cast::int( $item ) );
+		( new PrintFileJob( ( $this->files )(), ( $this->notes )(), ( $this->logger )() ) )->run( Cast::int( $order ), Cast::int( $item ) );
 	}
 }

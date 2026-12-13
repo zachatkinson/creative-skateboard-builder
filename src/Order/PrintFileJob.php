@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Order;
 
-use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
+use CreativeBranding\SkateboardBuilder\Port\OrderNotes;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Service\PrintFiles;
 use CreativeBranding\SkateboardBuilder\Service\PrintOutcome;
@@ -37,11 +37,11 @@ final class PrintFileJob {
 	 *
 	 * @since 1.10.0
 	 *
-	 * @param PrintFiles     $files   Makes the file.
-	 * @param GraphicReviews $reviews The orders' graphics, for the note.
-	 * @param Logger         $logger  Where a job that threw is said.
+	 * @param PrintFiles $files  Makes the file.
+	 * @param OrderNotes $notes  The order's notes, for how it went.
+	 * @param Logger     $logger Where a job that threw is said.
 	 */
-	public function __construct( private PrintFiles $files, private GraphicReviews $reviews, private Logger $logger ) {}
+	public function __construct( private PrintFiles $files, private OrderNotes $notes, private Logger $logger ) {}
 
 	/**
 	 * Make a line's print file, and note how it went.
@@ -67,12 +67,12 @@ final class PrintFileJob {
 					'item'  => $item,
 				)
 			);
-			$this->reviews->note( $order, ReviewWords::printed( PrintOutcome::Failed, $deck ), false );
+			$this->notes->note( $order, ReviewWords::printed( PrintOutcome::Failed, $deck ), false );
 			throw $failed;
 		}
 		// Where GD has no room, the note says the file's size and the memory it needs (D-2504).
 		$needs = PrintOutcome::NoMemory === $outcome ? $this->files->needs( $order, $item ) : null;
 		$said  = null === $needs ? ReviewWords::printed( $outcome, $deck ) : ReviewWords::noMemory( $deck, $needs['width'], $needs['height'], $needs['megabytes'] );
-		$this->reviews->note( $order, $said, false );
+		$this->notes->note( $order, $said, false );
 	}
 }

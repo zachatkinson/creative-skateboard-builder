@@ -1843,6 +1843,13 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2983 · Finding an image by its file's name is WooNamedLayers' · 2026-12-12](#d-2983--finding-an-image-by-its-files-name-is-woonamedlayers--2026-12-12)
 - [D-2984 · The release audit's minors in the PHP: one home for each line written twice, and four small wrongs put right · 2026-12-12](#d-2984--the-release-audits-minors-in-the-php-one-home-for-each-line-written-twice-and-four-small-wrongs-put-right--2026-12-12)
 - [D-2985 · The cohesion findings in the PHP that are one line's move: P-4, P-6, P-7, P-14, P-20, and ALL-D-3 · 2026-12-12](#d-2985--the-cohesion-findings-in-the-php-that-are-one-lines-move-p-4-p-6-p-7-p-14-p-20-and-all-d-3--2026-12-12)
+- [D-3020 · The graphics' folder keeps the files; the names, the print files, the key and what a request has read are each a class's own · 2026-12-12](#d-3020--the-graphics-folder-keeps-the-files-the-names-the-print-files-the-key-and-what-a-request-has-read-are-each-a-classs-own--2026-12-12)
+- [D-3021 · The lines' reviews, a line's refund, an order's notes and its standing are each a port and an adapter · 2026-12-12](#d-3021--the-lines-reviews-a-lines-refund-an-orders-notes-and-its-standing-are-each-a-port-and-an-adapter--2026-12-12)
+- [D-3022 · The optional arguments of the three `withLayers()` stay: the previous release's tests refuse them required (COH-P P-13) · 2026-12-12](#d-3022--the-optional-arguments-of-the-three-withlayers-stay-the-previous-releases-tests-refuse-them-required-coh-p-p-13--2026-12-12)
+- [D-3023 · A print file's original is read by its own type's coder, and a file GD can't decode raises no warning · 2026-12-12](#d-3023--a-print-files-original-is-read-by-its-own-types-coder-and-a-file-gd-cant-decode-raises-no-warning--2026-12-12)
+- [D-3024 · One status for each refusal of a build's graphic in the Store API: 409 not on the deck, 400 too soft or unconfirmed · 2026-12-12](#d-3024--one-status-for-each-refusal-of-a-builds-graphic-in-the-store-api-409-not-on-the-deck-400-too-soft-or-unconfirmed--2026-12-12)
+- [D-3025 · The release audit's minors in the PHP, second lane: a row built once, the reasons stored one a line, and one home for four things written twice · 2026-12-12](#d-3025--the-release-audits-minors-in-the-php-second-lane-a-row-built-once-the-reasons-stored-one-a-line-and-one-home-for-four-things-written-twice--2026-12-12)
+- [D-3026 · The release audit's minors in the PHP, second lane, part two: one build read for the remembered width, the card's shape named once, a missing photo logged once, tickets capped, and the update rule that knows a narrowed value · 2026-12-12](#d-3026--the-release-audits-minors-in-the-php-second-lane-part-two-one-build-read-for-the-remembered-width-the-cards-shape-named-once-a-missing-photo-logged-once-tickets-capped-and-the-update-rule-that-knows-a-narrowed-value--2026-12-12)
 - [D-3050 · The print benchmark's original is a photo, and PHP's memory is held for each file · 2026-12-12](#d-3050--the-print-benchmarks-original-is-a-photo-and-phps-memory-is-held-for-each-file--2026-12-12)
 - [D-3051 · ImageMagick writes the print file to the disk, and the profile goes into it there · 2026-12-12](#d-3051--imagemagick-writes-the-print-file-to-the-disk-and-the-profile-goes-into-it-there--2026-12-12)
 - [D-3052 · ImageMagick's limits are read before a print file is drawn, and a file past one is refused by name · 2026-12-12](#d-3052--imagemagicks-limits-are-read-before-a-print-file-is-drawn-and-a-file-past-one-is-refused-by-name--2026-12-12)
@@ -25829,6 +25836,147 @@ ALL-Q-4, with them: `StateRouteTest::test_a_failure_before_the_kit_is_read_write
 - `EmbeddedProfileTest::test_a_file_of_either_type_takes_the_profile_as_its_type_does`, new.
 - `SizeWordsTest::test_every_slot_with_a_size_spec_is_named_by_it_and_a_slot_with_none_is_a_size`, new; the names are unchanged.
 - The rest are refactors, the tests unchanged: `PrintFileTest`, `GraphicReviewTest`, `ShopDefaultsTest` and the Build tab's in wp-env.
+
+**Status:** Accepted.
+
+### D-3020 · The graphics' folder keeps the files; the names, the print files, the key and what a request has read are each a class's own · 2026-12-12
+
+**Context.** The release audit's COH-P P-11, a should-fix. `Adapter\GraphicFolder`, a class 1.9.0 shipped, kept the folder's files and also decided which name a file has, listed a graphic's print files, and judged and adopted the folder's key. It shared a static memo with `Adapter\GraphicPosts`, which the store filled and the folder read, and kept a batch's listing in a static of its own, against `docs/STANDARDS.md` ("no static state outside the bootstrap and the container"). The names are security-sensitive: a wrong one hides or strands a shopper's file.
+
+**Decision.**
+
+- **`Adapter\GraphicFileNames`,** new, is the one home of which name a file has: the stem its record keeps, then the site's key's, then its token (D-2700, D-2715). It reads and writes nothing.
+- **`Adapter\GraphicPrintFiles`,** new, lists a graphic's print files and keeps a batch's one listing of the folder as its own state (D-2729).
+- **`Adapter\GraphicFolderKey`,** new, says whether the site's key is the folder's, the stem a token has under it, takes the site's key as the folder's and renames an ordered graphic's files (D-2705, D-2715, D-2838).
+- **`Adapter\GraphicRecordsRead`,** new, is what a request has read of the records, each one's stem and post (D-2726, D-2727), as an object. The container builds one and gives it to `PostGraphics` and `GraphicFolder`, each through a last constructor argument that may be left out. 1.9.0's container fills it too, since it builds a class it can make for any typed argument (`PreviousContainerTest`). A store or a folder built by hand keeps one of its own and asks the database what the other read.
+- **`GraphicFolder`** keeps the files (`path()`, `found()`, `size()`, `send()`, `delete()`, `older()`), builds the three from its constructor, and passes `prints()`, `keyHolds()`, `stemOf()`, `keyed()`, `batch()`, `fresh()` and `adopt()` on. Its public members are as they were. `stemOf()` and `adopt()` first make the folder with its mark, which is the files' job, then ask the key.
+- **`GraphicPosts`** keeps its one query. Its four static memo methods, new in 1.10.0 and never released, are gone.
+- **Not changed.** `GraphicStems::batch()` stays on the port it was added to, though the print files answer it. `Front\PageTitle::$asking` stays until 1.11.0 (D-1799).
+
+**Tests.**
+
+- `GraphicFolderPinnedNamesTest`, written and green before the split (23c950c0) and unchanged by it: the key, token, stem, mark, folder and each rule file's digest written out, and the order a file is looked for in.
+- `StaticStateTest::test_no_class_but_the_bootstrap_keeps_a_static_property`, new: red on the code as it was, naming `Adapter/GraphicFolder.php` and `Adapter/GraphicPosts.php`.
+- A refactor otherwise: `GraphicNamesTest`, `GraphicKeepingTest`, `GraphicRouteTest`, `PrintFileTest` and the purge's and privacy's tests pass unchanged. One support file changed: `tests/Support/ServesGraphics.php` builds its folder by hand, and now gives it the container's `GraphicRecordsRead`. Without that, `PrintFileTest::test_under_an_uploads_path_that_holds_a_bracket_a_print_file_is_found_and_goes_with_its_graphic` failed in one order (seed 1797116771): the hand-built folder's own memo kept a fixed token's stem from an earlier test, which the static had hidden by being everyone's.
+
+**Status:** Accepted.
+
+### D-3021 · The lines' reviews, a line's refund, an order's notes and its standing are each a port and an adapter · 2026-12-12
+
+**Context.** The release audit's COH-P P-12, a should-fix. `Port\GraphicReviews` held eight methods of four kinds, and `Adapter\WooGraphicReviews` answered them all: the deck lines' graphics and reviews, a line's refund, the order's notes, and whether the order is paid or ended. The lock the finding also named had already moved to `Port\ReviewLocks` (D-2830). Every service took the whole port for the one or two methods it used: `PrintFileJob` took it for a note, `PrintsOwed` for `ended()`. All of it is new in 1.10.0, so no earlier release reaches any of it.
+
+**Decision.**
+
+- **`Port\GraphicReviews`** keeps `lines()`, `decide()` and `printed()`, and `Adapter\WooGraphicReviews` with it.
+- **`Port\LineRefunds`** (`byHand()`, `refund()`) and `Adapter\WooLineRefunds`. The note for staff where no gateway sends the refund stays in the refund, on the order it has in hand.
+- **`Port\OrderNotes`** (`note()`) and `Adapter\WooOrderNotes`.
+- **`Port\OrderStanding`** (`paid()`, `ended()`) and `Adapter\WooOrderStanding`. `Port\GraphicOrderEnds` stays apart: it is the daily run's one query of many orders with when each ended, and this reads the one order a decision is about.
+- **`Adapter\WooOrderLine::of()`** is the one lookup of a line by its order's ID and its own, for the reviews and the refunds.
+- **Who asks what.** `GraphicApproval` takes the reviews, the standing, the refunds and the notes. `PrintsOwed` takes the reviews and the standing. `ReviewDecisions` takes the reviews and the notes. `PrintFileJob` and `PrintFileHooks` take the notes alone. `GraphicWiring::bindings()` binds the three new ports.
+
+**Tests.** A refactor: `GraphicReviewTest`, `PrintFileTest`, `GraphicApprovalTest`, `PrintsOwedTest` and the rest pass with their cases unchanged. Two tests build a service by hand and pass the fake again for the new arguments (`GraphicApprovalTest`, `PrintsOwedTest`), and `InMemoryGraphicReviews` names the three new ports beside the two it answered. Red first: `ReviewAdaptersTest`, new, which asks each adapter alone and holds each to its port's methods and no other: 'Class "…\Port\LineRefunds" not found' on the code as it was.
+
+**Status:** Accepted.
+
+### D-3022 · The optional arguments of the three `withLayers()` stay: the previous release's tests refuse them required (COH-P P-13) · 2026-12-12
+
+**Context.** The release audit's COH-P P-13, verified as plausible: `ComposedPictures::withLayers()`' `?PictureFailure`, `SpecImport::withLayers()`' `?NamedLayers` and `ImportPlan::withLayers()`' `?LayerNeeds` and `?NamedLayers` are optional for a container that does not pass them, and the finding says 1.9.0's always does. The verifier asked for `PreviousContainerTest` run with them required.
+
+**Decision.** Run, on this tree, with the four arguments required: both tests refuse it.
+
+- `PreviousContainerTest::test_the_previous_releases_container_builds_each_of_its_services_from_these_classes`: "ComposedPictures::withLayers() took (ComposedLayers, ?PictureFailure) and takes (ComposedLayers, PictureFailure), needing 2", and the same for `ImportPlan` (needing 4) and `SpecImport` (needing 3).
+- `PreviousReachesTest::test_a_method_both_releases_have_takes_the_same_arguments_in_both`: the same three (D-1614).
+
+The finding's premise is true: 1.9.0's `Wiring\Additions` passes every one of them (`tests/Fixtures/previous-release/Wiring/Additions.php.txt`). But the two tests hold a method both releases have to the count 1.9.0 declared, not to what 1.9.0 passes, so the arguments stay optional and their null branches stay with them, as D-2584 found. Narrowing them means changing what the update's checks compare, which is the owner's call (D-1956's S2-18 left the same kind of change to Zach). Nothing is changed here.
+
+**Status:** Accepted. For the owner: whether `PreviousReachesTest` and `PreviousContainerTest` should compare a method's needs with what the previous release passes.
+
+### D-3023 · A print file's original is read by its own type's coder, and a file GD can't decode raises no warning · 2026-12-12
+
+**Context.** Two findings on the same lines. The release audit's ALL-E7: `ImagickPrintSheet` read the original with `new Imagick( $from )`, which lets ImageMagick choose the coder by the content, with every delegate the host has, against the rule `WpLayerFile` and `PhotoGrid` keep (D-1761). `GdPrintSheet` read it with `imagecreatefromstring()`, which takes any format GD has. And the tests lane's finding: for bytes GD can't decode, `GdPrintSheet::bytes()` raised PHP warnings before it answered null, and a missing file raised `file_get_contents()`'s. The original is the plugin's own re-encode, a PNG or a JPEG, so the risk was low.
+
+**Decision.**
+
+- **`Adapter\PrintOriginal`,** new: `type()` is the file's `GraphicType` by its first bytes (`wp_get_image_mime()`), or null where there is no file or it is neither a PNG nor a JPEG; `coder()` is that type's format name, from `TypeName`, its one home (D-2733).
+- **`GdPrintSheet`** reads a PNG with `imagecreatefrompng()` and a JPEG with `imagecreatefromjpeg()`, by the path, and nothing else. PHP's handler is held for the one decode and put back, as `WpLayerFile::gd()` holds it: a file cut short warns though its type is right. No `@`.
+- **`ImagickPrintSheet`** reads `PNG:<path>` or `JPEG:<path>`.
+- A file of another format under a graphic's name makes no print file, where it made one before. The job's note then says the file was not made, as for any original that can't be read.
+
+**Tests.** `PrintOriginalTest`, new, red on the sheets as they were:
+
+- `test_a_file_gd_cannot_decode_answers_null_and_raises_no_warning`: "Failed asserting that two arrays are identical", with "imagecreatefromstring(): Data is not in a recognized format", four more for a PNG cut short, and "file_get_contents(…): Failed to open stream" for no file.
+- `test_a_file_of_another_format_under_the_graphics_name_is_read_by_neither_library`: "GD: image.gif. Failed asserting that Binary String: 0x89504e47… is null", a print file made from a GIF.
+
+They cover GD and, where the site has it, ImageMagick, for a GIF, a WebP, an SVG and a PDF under a PNG's name. They do not cover an original over the pixel cap, which the upload refuses before.
+
+**Status:** Accepted.
+
+### D-3024 · One status for each refusal of a build's graphic in the Store API: 409 not on the deck, 400 too soft or unconfirmed · 2026-12-12
+
+**Context.** The release audit's ALL-F-2. `GraphicCartHooks` answered `cbuild_graphic_not_on_deck` with 400 where a build is added (`sent()`) and 409 where the cart's lines are checked (`validated()`), each written where it was thrown. A client that reads the status met two for one code. All three codes are new in 1.10.0, so no release has shipped either status.
+
+**Decision.**
+
+- **`Cart\GraphicRefusalStatus::of( OrderRefusal ): int`,** new, the one map, and both hooks ask it.
+- **`cbuild_graphic_not_on_deck` is 409 in both places.** The request is well formed; it conflicts with what the shop holds now, a graphic gone or placed on another deck, and the shopper can put that right and send the same request again. That is what RFC 9110 gives 409 for (section 15.5.10, "a conflict with the current state of the target resource", where "the user might be able to resolve the conflict and resubmit"), and what the cart already answers for a build that lost a part since it was carted (`cbuild_build_incomplete`). WooCommerce 11.3.1's Store API answers 409 itself for a cart whose lines no longer stand: `validate_cart_items()` gathers each line's `RouteException` into an `InvalidCartException` thrown with 409 (src/StoreApi/Utilities/CartController.php:582 and :601 to :605), so at the cart's check a client meets 409 whatever the line's own exception carried.
+- **`cbuild_graphic_too_soft` and `cbuild_graphic_unconfirmed` stay 400:** what was sent can't be taken as it is, as a build with problems is refused (`cbuild_build_refused`).
+- `docs/HOOKS.md` says each code's status, and `GraphicRefusalStatusTest` holds the document to the map.
+
+**For the owner.** A changed status of the public Store API, decided here by the HTTP standard and the plugin's own use. Say if 400 everywhere is wanted instead: the map is one line.
+
+**Tests.** `GraphicRefusalStatusTest` (unit). **Red run:** `test_the_cart_hooks_write_no_status_of_their_own`, "a status is the map's. Failed asserting that 1 is identical to 0." at GraphicRefusalStatusTest.php:34, with the hooks as they were. `GraphicCheckoutTest` (integration) holds 409 at the cart's check, 400 for a build not confirmed and, new, 400 for one too soft. It does not send an add-item the route answers `cbuild_graphic_not_on_deck`: a build whose deck is not the graphic's goes to the cart without it (D-2501), so that refusal is reached only by a build the shop can't price, which the unit test of the map and the hooks' source stands in for.
+
+**Status:** Accepted.
+
+### D-3025 · The release audit's minors in the PHP, second lane: a row built once, the reasons stored one a line, and one home for four things written twice · 2026-12-12
+
+**Context.** Minors of the 1.10.0 release audit and its cohesion review that the first lane left (D-2984), each small, none changing what a shop or a shopper may do but the two said below.
+
+**Decision.**
+
+- **ALL-A-6.** `Admin\Check\FindingRows` keeps each finding's row once it is built, by the finding itself (a `WeakMap`): the Catalogue check asked for a row for its list and again for the kit's table, and each asking read the part and its links anew.
+- **ALL-R-3 and ALL-R-9.** `PrintSettings` stores the reasons staff may refuse a graphic for one a line, without blank lines or the spaces round a reason, as it already read them. Ten reasons of 200 characters with a blank line between each are 2,018 characters: the domain took them, `schema/settings.json`'s `maxLength` of 2,009 then refused them, and `SettingsOption::write()` threw after the shop's own settings were saved. What is stored is now at most the most lines, each the longest, and the breaks between them, by construction. The field's `maxlength` stays that number, which a browser counts as typed: a list pasted with blank lines stops at the limit, and `PrintTermFields` says so beside the constant. ALL-R-2 was closed by D-2972.
+- **ALL-B-6.** A build whose wheels need a riser the kit has too few of in stock said "Needs ½″ risers, and none are in stock." It says "and not enough are in stock.", true of none and of too few. `docs/SPEC-CONFIGURATOR.md` says the same.
+- **COH-P P-5.** `ShopSwitches::FIELD`, `switch_`, is the one home of the prefix of a shop default's field; `SettingsEditor` and `SwitchTermFields` each wrote it. `SwitchTermFields::PREFIX`, new in 1.10.0 and never released, is gone.
+- **COH-P P-18.** `Adapter\StoredSettings`, new: the option read as an array, and some keys stored over the rest through `SettingsOption::write()`. The graphics', the printing's and the shop's defaults' adapters each wrote those lines. `OptionShopSettings` reads through it and keeps its own write, which sets its keys in place so the option's keys keep their order (`SettingsPageTest` holds the order).
+- **COH-P P-16.** `Health\WhileGraphicsUsed::holds()`, new, is the one home of D-2770's question, which `SiteHealth` and `GraphicMemoryHealth` each asked in their own words.
+- **COH-P P-8.** `GraphicOrderHooks` calls and decides nothing: `Order\GraphicOrderLine`, new, writes the graphic and its waiting review on an order's line and reads the graphics an order's lines carry, and `Service\GraphicTaken`, new, holds each for the order and names it by its stem. The hooks' class is new in 1.10.0, so its constructor could change.
+- **Already put right:** ALL-A-4's `SwitchTermFields` half, by D-2920.
+
+**Tests.** Red first where behaviour changed:
+
+- ALL-A-6: `CheckScreenTest::test_a_findings_row_is_built_once_however_often_it_is_asked_for`, "and nothing read again for it. Failed asserting that 4 is identical to 2."; `FindingRowsTest::test_a_findings_row_is_built_once` holds it for the mutation run.
+- ALL-R-9: `SettingsPageTest::test_the_most_reasons_with_blank_lines_between_are_saved_one_a_line`, "PluginException: The settings do not match schema/settings.json: cbuild_settings[graphic_refusals] must be at most 2,009 characters long."; `PrintSettingsTest::test_the_reasons_are_stored_one_a_line_without_blank_lines_or_the_spaces_round_them`, "Failed asserting that two strings are identical." One assertion of `PrintSettingsTest` pinned the blank line kept, the literal the finding removes, and now says it is not kept.
+- ALL-B-6: `WordsTest`, "wheels whose riser is not in stock", "-'Needs ½″ risers, and not enough are in stock.' +'Needs ½″ risers, and none are in stock.'", the pinned sentence moved first.
+- P-5: `OneHomeTest`, "a shop default's field", "+0 => 'src/Admin/Settings/SwitchTermFields.php' +1 => 'src/Service/SettingsEditor.php'".
+- P-16: `WhileGraphicsUsedTest::test_both_of_site_healths_classes_ask_here`, failed on `SiteHealth` as it was.
+- P-18 and P-8 are refactors, the tests unchanged; `GraphicTakenTest`, new, covers the new service for the mutation run.
+
+They do not cover a browser stopping a paste at the field's limit (ALL-R-3), which no test here drives.
+
+**Status:** Accepted.
+
+### D-3026 · The release audit's minors in the PHP, second lane, part two: one build read for the remembered width, the card's shape named once, a missing photo logged once, tickets capped, and the update rule that knows a narrowed value · 2026-12-12
+
+**Context.** The rest of the minors the first lane left (D-2984), after D-3025.
+
+**Decision.**
+
+- **ALL-D-4.** The deck step's question (`Front\RememberedWidth`) read a customer's whole list, up to a hundred builds with their picks, for the first. `Port\LastSavedBuild` and `Repository\LastSavedBuildRepository`, new, read the newest row's UUID by the customer's index and that one build through `SavedBuildStore::find()`, which reads a row as a build in one place. `RememberedWidth::withLast()` takes it, called from `Wiring\Additions` (D-208), in a helper, `saved()`, as `of()` is at its 60 lines; a copy 1.9.0's container built has none and reads the list as before. A port of its own, as `SavedBuildStore` shipped in 1.9.0 (D-1351). No fallback to the list where the newest row does not read: the table's columns are typed, so a row that is no build can't be made by the plugin, and the fallback was code no test could reach.
+- **ALL-D-6.** The card's array shape is `Port\PartCards`' `@phpstan-type Card`, imported where a card is taken: it was written 13 times in 10 files. `CardShapeTest` holds it to the port.
+- **ALL-E6.** A part photo with no file is looked for again each hour, as its file may be back, and logged once in the 30 days an answer is kept: `PhotoReading` keeps that it was said under the name a read answer has, which a photo with no file has none of. It was logged each hour the photo was asked for. A file that comes back is read over the mark, and one that goes again is said again. No new transient name.
+- **ALL-F-6.** One page of assembly tickets prints at most 500, five boards an order for the hundred orders a page takes: `Order\TicketPages`, new, `MOST`, `of()` and `left()`. One line of 9,999 boards made 9,999 tickets, each with its picture. The page says how many more boards the orders hold. `TicketPage::pages()` stays and asks it; the template defaults the new variable, as 1.9.0's page may draw it (D-1611).
+- **COH-P P-17.** `PreviousMethodsRule` no longer reports a call on a value narrowed with `instanceof` to an interface new in this release that has the method: the value is of both types at once, and an object the previous release built is none of an interface that release did not have. It read each class of the intersection alone, so nine private methods typed to the new interface existed only to pass it (`FolderBatch`, `OrderedNames`, `RecordStem`, `NameKeyHolds`, `GraphicStemsFound`); they are gone, the calls made where they are narrowed. A value narrowed to another of the previous release's interfaces that lacks the method is still reported, for both.
+
+**Tests.** Red first:
+
+- ALL-D-4: `SavedBuildRepositoryTest::test_the_deck_steps_question_reads_one_build_and_not_the_customers_list` (written as `LastSavedBuildTest`, and moved beside the repository's own cases so their set-up is written once), "never the whole list. Failed asserting that 'SELECT uuid, user_id, kit_id, picks, … LIMIT 100' does not match PCRE pattern". `RememberedWidthTest` holds the with-er and the copy without it.
+- ALL-E6: `WheelFacesTest::test_a_photo_still_missing_after_the_hour_is_looked_for_again_and_not_logged_again`, "logged once, not once an hour. Failed asserting that actual size 3 matches expected size 1."
+- ALL-F-6: `TicketPageTest::test_one_page_prints_at_most_five_hundred_tickets`, "Failed asserting that actual size 10499 matches expected size 500."
+- P-17: `PreviousMethodsRuleTest::test_a_value_narrowed_to_a_new_interface_that_has_the_method_is_not_reported`, lines 29 and 31 of `data/Narrowed.php` reported for `GraphicFiles`.
+- ALL-D-6 is a refactor of docblocks, the tests unchanged; `CardShapeTest` is new.
+
+They do not cover the tickets' sentence drawn on the page in a browser, nor a photo whose file is offloaded to another host, which reads as missing the same way.
 
 **Status:** Accepted.
 

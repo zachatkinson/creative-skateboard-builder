@@ -181,6 +181,7 @@ final class GraphicCheckoutTest extends CartTestCase {
 		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::SOFT, Frame::Fill );
 		$soft = $this->store( $this->body( array( 'proof' => true, 'rights' => true ) ) );
 		self::assertSame( 'cbuild_graphic_too_soft', $soft->get_data()['code'] ?? null );
+		self::assertSame( 400, $soft->get_status(), 'what was sent can\'t be taken as it is (D-3024)' );
 		self::assertSame( array(), self::builds() );
 		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
 		$plain = $this->deck( '8.5000' );

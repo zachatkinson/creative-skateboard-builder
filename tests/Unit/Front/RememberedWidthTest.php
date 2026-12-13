@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Front\RememberedWidth;
+use CreativeBranding\SkateboardBuilder\Port\LastSavedBuild;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
@@ -61,6 +62,35 @@ final class RememberedWidthTest extends TestCase {
 	public function test_the_width_is_the_deck_of_the_build_saved_last(): void {
 		$this->saved( 102 );
 		self::assertSame( '8.25in', $this->remembered->of( self::KIT ) );
+	}
+
+	// The release audit's ALL-D-4 (D-3026): given the port that reads one build, the list is not asked.
+	public function test_given_the_last_build_alone_the_width_is_its_decks_and_the_list_is_not_read(): void {
+		$this->saved( 101 );
+		$at   = new DateTimeImmutable( '2026-11-03', new DateTimeZone( 'UTC' ) );
+		$last = new class( new SavedBuild( 'b', self::USER, self::KIT, array( SlotKey::DECK => 102 ), true, 'Last', $at, $at ) ) implements LastSavedBuild {
+
+			/**
+			 * The users asked for.
+			 *
+			 * @var list<int>
+			 */
+			public array $asked = array();
+
+			public function __construct( private SavedBuild $build ) {}
+
+			public function last( int $user ): ?SavedBuild {
+				$this->asked[] = $user;
+				return $this->build;
+			}
+		};
+		$remembered = $this->remembered->withLast( $last );
+		self::assertSame( '8.25in', $remembered->of( self::KIT ), 'the last build\'s deck, not the list\'s' );
+		self::assertSame( array( self::USER ), $last->asked );
+		self::assertSame( '8in', $this->remembered->of( self::KIT ), 'the copy without it reads the list, as 1.9.0\'s container builds it' );
+		$GLOBALS['cbuild_test_user'] = 0;
+		self::assertSame( '', $remembered->of( self::KIT ), 'a visitor signed out' );
+		self::assertSame( array( self::USER ), $last->asked, 'and nothing is asked for them' );
 	}
 
 	public function test_a_customer_with_no_saved_build_has_no_width(): void {

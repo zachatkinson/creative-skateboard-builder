@@ -160,6 +160,12 @@
 			// WooCommerce's orders and session. GraphicRouteTest and GraphicKeepingTest prove them, with the hostile
 			// fixtures in tests/Fixtures/graphics/.
 			"Adapter/GraphicFolder.php",
+			// The folder's split by job (COH-P P-11, D-3020): the names, the print files' listing, the key's mark and what
+			// a request has read of the records. GraphicFolderPinnedNamesTest and GraphicNamesTest prove them in wp-env.
+			"Adapter/GraphicFileNames.php",
+			"Adapter/GraphicPrintFiles.php",
+			"Adapter/GraphicFolderKey.php",
+			"Adapter/GraphicRecordsRead.php",
 			"Adapter/GraphicImagickEditor.php",
 			// The shipped sRGB profile's file, through WordPress's filesystem: SrgbProfileTest (integration) holds its bytes
 			// to upstream's (D-2237); SrgbFile reads it, at the path a constructor gives (D-2735), and the same test holds it.
@@ -191,6 +197,9 @@
 			"Adapter/ChosenEditor.php",
 			"Adapter/GraphicPosts.php",
 			"Adapter/SettingsOption.php",
+			// The option read as an array and some keys stored over the rest (P-18, D-3025), through SettingsOption above:
+			// SettingsPageTest proves each adapter's save in wp-env.
+			"Adapter/StoredSettings.php",
 			// A3's printing settings (1.10.0, D-2200) through WordPress's options, as OptionGraphicTerms. SettingsPageTest
 			// proves it; what it reads and keeps is Domain\Graphic\PrintSettings', which is mutated.
 			"Adapter/OptionPrintTerms.php",
@@ -208,6 +217,12 @@
 			"Front/BuilderView/ProofView.php",
 			"Adapter/PostGraphicHolds.php",
 			"Adapter/WooGraphicReviews.php",
+			// Split from it by job (COH-P P-12, D-3021): a line's refund, the order's notes, whether it is paid or ended,
+			// and the one lookup of a line. GraphicReviewTest and PrintFileTest prove them in wp-env.
+			"Adapter/WooLineRefunds.php",
+			"Adapter/WooOrderNotes.php",
+			"Adapter/WooOrderStanding.php",
+			"Adapter/WooOrderLine.php",
 			"Adapter/WpPrintImages.php",
 			// Cowork's 1.9.0 review (D-2737, D-2739, D-2770): WooCommerce's cart, its session's graphic token, and the
 			// graphics' posts and decks through WP_Query and wc_get_products(). PlacementRouteTest, GraphicSignInTest,
@@ -224,8 +239,13 @@
 			// proves it in wp-env with the limits lowered; what it reads them into, Domain\Graphic\PrintLimits::given(), is
 			// mutated in the domain's run.
 			"Adapter/ImagickLimits.php",
+			// The coder both sheets read the original with, by wp_get_image_mime() (ALL-E7, D-3023): PrintOriginalTest.
+			"Adapter/PrintOriginal.php",
 			"Adapter/WpImageMemory.php",
 			"Order/GraphicOrderHooks.php",
+			// The line's meta, written and read on WooCommerce's order item (P-8, D-3025): GraphicReleaseTest, GraphicNamesTest
+			// and GraphicReviewTest prove it in wp-env.
+			"Order/GraphicOrderLine.php",
 			"Order/GraphicReviewView.php",
 			"Order/GraphicReviewBox.php",
 			"Order/GraphicReviewActions.php",

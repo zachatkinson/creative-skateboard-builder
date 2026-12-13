@@ -201,13 +201,14 @@ final class WheelFacesTest extends IntegrationTestCase {
 		self::assertSame( 0, $log->lines[1]['context']['pixels'] ?? null );
 	}
 
-	// The release audit's PERF-3 (D-2012): a photo whose file is gone or offloaded was looked for on every answer, and
-	// said nothing. It is refused as missing, kept for the hour, and logged once.
-	public function test_a_photo_with_no_file_is_refused_as_missing_kept_for_the_hour_and_logged_once(): void {
-		$part  = self::wheel();
-		$photo = (int) get_post_thumbnail_id( $part );
-		$file  = (string) get_attached_file( $photo );
-		$meta  = wp_get_attachment_metadata( $photo );
+	/**
+	 * Take a photo's file and its sizes' files away, leaving the attachment: a file missing or offloaded.
+	 *
+	 * @param int $photo The attachment's ID.
+	 */
+	private static function unfiled( int $photo ): void {
+		$file = (string) get_attached_file( $photo );
+		$meta = wp_get_attachment_metadata( $photo );
 		self::assertIsArray( $meta );
 		foreach ( (array) ( $meta['sizes'] ?? array() ) as $size ) {
 			if ( is_array( $size ) && is_string( $size['file'] ?? null ) && is_file( dirname( $file ) . '/' . $size['file'] ) ) {
@@ -215,6 +216,14 @@ final class WheelFacesTest extends IntegrationTestCase {
 			}
 		}
 		unlink( $file );
+	}
+
+	// The release audit's PERF-3 (D-2012): a photo whose file is gone or offloaded was looked for on every answer, and
+	// said nothing. It is refused as missing, kept for the hour, and logged once.
+	public function test_a_photo_with_no_file_is_refused_as_missing_kept_for_the_hour_and_logged_once(): void {
+		$part  = self::wheel();
+		$photo = (int) get_post_thumbnail_id( $part );
+		self::unfiled( $photo );
 		$log = new FakeLogger();
 
 		self::assertSame( array( 'refused' => 'missing' ), ( new WpWheelFaces( array( 'gd' ), $log ) )->of( $part ) );
@@ -227,6 +236,32 @@ final class WheelFacesTest extends IntegrationTestCase {
 			self::assertGreaterThan( time(), $until );
 			self::assertLessThanOrEqual( time() + HOUR_IN_SECONDS, $until, 'for the hour' );
 		}
+	}
+
+	// The release audit's ALL-E6 (D-3026): the hour's answer lapses and the photo still has no file. It is looked for
+	// again, as the file may be back, and not logged again: once for the month an answer is kept.
+	public function test_a_photo_still_missing_after_the_hour_is_looked_for_again_and_not_logged_again(): void {
+		$part  = self::wheel();
+		$photo = (int) get_post_thumbnail_id( $part );
+		$file  = (string) get_attached_file( $photo );
+		$bytes = (string) file_get_contents( $file );
+		self::unfiled( $photo );
+		$log = new FakeLogger();
+		self::assertSame( array( 'refused' => 'missing' ), ( new WpWheelFaces( array( 'gd' ), $log ) )->of( $part ) );
+		foreach ( array( 1, 2 ) as $hour ) {
+			delete_transient( 'cbuild_wheel_face_seen_' . $photo );
+			self::assertSame( array( 'refused' => 'missing' ), ( new WpWheelFaces( array( 'gd' ), $log ) )->of( $part ), 'hour ' . $hour );
+		}
+		self::assertCount( 1, $log->lines, 'logged once, not once an hour' );
+
+		// The file is back: it is read, and should it go again that is said again.
+		file_put_contents( $file, $bytes ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- the test's own file.
+		delete_transient( 'cbuild_wheel_face_seen_' . $photo );
+		self::assertArrayNotHasKey( 'refused', ( new WpWheelFaces( array( 'gd' ), $log ) )->of( $part ) ?? array() );
+		unlink( $file );
+		delete_transient( 'cbuild_wheel_face_seen_' . $photo );
+		self::assertSame( array( 'refused' => 'missing' ), ( new WpWheelFaces( array( 'gd' ), $log ) )->of( $part ) );
+		self::assertCount( 2, $log->lines, 'missing again, said again' );
 	}
 
 	/**

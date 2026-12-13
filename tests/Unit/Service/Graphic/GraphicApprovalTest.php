@@ -59,7 +59,7 @@ final class GraphicApprovalTest extends TestCase {
 		$this->queue    = new FakeQueue();
 		$this->told     = new FakeReviewTold();
 		$this->holds    = new FakeGraphicHolds();
-		$this->approval = new GraphicApproval( $this->reviews, new FakeClock(), $this->queue, new GraphicRelease( $this->reviews, $this->holds, new FakeClock() ), $this->reviews, $this->told );
+		$this->approval = new GraphicApproval( $this->reviews, new FakeClock(), $this->queue, new GraphicRelease( $this->reviews, $this->holds, new FakeClock() ), $this->reviews, $this->told, $this->reviews, $this->reviews, $this->reviews );
 	}
 
 	public function test_approval_is_kept_with_who_and_when_and_queues_the_print_file_once(): void {

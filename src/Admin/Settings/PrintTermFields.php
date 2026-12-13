@@ -35,6 +35,12 @@ final class PrintTermFields {
 	 * The longest the reasons may be typed: the most lines, each the longest a reason may be, and the breaks between
 	 * them. Worked out from the two limits the domain holds, as `schema/settings.json`'s `maxLength` is held to them
 	 * (the 1.10.0 audit's ALL-A-7 and ALL-R-2, D-2972).
+	 *
+	 * It is the field's `maxlength`, which a browser counts as typed: blank lines and the spaces round a reason count
+	 * there, though the server drops them and stores the reasons one a line (ALL-R-3, D-3025). So the longest list the
+	 * shop may keep fits when typed one a line, and one pasted with blank lines between stops at the limit, where the
+	 * shop takes the blank lines out. A limit that counted as the server does would need a script, and the server
+	 * says what is wrong either way.
 	 */
 	private const int REASONS_LENGTH = PrintSettings::REASONS_MOST * PrintSettings::REASON_LONGEST + PrintSettings::REASONS_MOST - 1;
 

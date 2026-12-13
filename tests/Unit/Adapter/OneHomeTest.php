@@ -34,6 +34,8 @@ final class OneHomeTest extends TestCase {
 		// Health test.
 		yield 'a type\'s format name' => array( "'JPEG'", 'src/Domain/Graphic/TypeName.php|src/Adapter/PictureRaster.php|src/Adapter/PhotoGrid.php|src/Admin/Settings/PrintTermFields.php' );
 		yield 'a direct Site Health test, added' => array( "'direct'", 'src/Health/DirectTests.php' );
+		// The cohesion review's P-5 (D-3025): the prefix of a shop default's field among the terms.
+		yield 'a shop default\'s field' => array( "'switch_'", 'src/Domain/Kit/ShopSwitches.php' );
 	}
 
 	/**

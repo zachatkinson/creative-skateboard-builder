@@ -273,8 +273,10 @@ final readonly class PrintSettings {
 			$typed = \str_replace( ',', '.', \trim( $typed ) );
 			return null === self::thousandths( $typed ) ? null : $typed;
 		}
-		$typed = \trim( \str_replace( "\r", '', $typed ) );
-		return null === self::lines( $typed ) ? null : $typed;
+		// Stored one a line, as `lines()` reads them: at most the most lines, each the longest, and the breaks between
+		// them, which is the schema's `maxLength`, however many blank lines were typed (ALL-R-3, ALL-R-9, D-3025).
+		$lines = self::lines( \str_replace( "\r", '', $typed ) );
+		return null === $lines ? null : \implode( "\n", $lines );
 	}
 
 	/**

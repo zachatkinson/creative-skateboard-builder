@@ -199,8 +199,14 @@ final class PhotoReadingKeptTest extends TestCase {
 			$log->lines[0]['context'],
 			'no file, no pixels'
 		);
+		// That it was said is kept for the month under the name a read answer has (ALL-E6, D-3026).
 		self::assertSame(
 			array(
+				'cbuild_part_colour_7'      => array(
+					'file'   => null,
+					'reader' => 2,
+					'answer' => array( 'refused' => PhotoReading::MISSING ),
+				),
 				'cbuild_part_colour_seen_7' => array(
 					'file'   => null,
 					'reader' => 2,
@@ -210,9 +216,23 @@ final class PhotoReadingKeptTest extends TestCase {
 			),
 			$GLOBALS['cbuild_test_transients']
 		);
-		self::assertSame( array( 'cbuild_part_colour_seen_7' => 3600 ), $GLOBALS['cbuild_test_transient_ttls'] );
+		self::assertSame( array( 30 * 86400, 3600 ), array( $GLOBALS['cbuild_test_transient_ttls']['cbuild_part_colour_7'] ?? null, $GLOBALS['cbuild_test_transient_ttls']['cbuild_part_colour_seen_7'] ?? null ), 'the mark for the month, the answer for the hour' );
 		self::assertSame( $read, $reading->read( self::KIND, 7, self::reader( $asked ) ), 'seen, with no file' );
 		self::assertCount( 1, $log->lines, 'and not refused again' );
+
+		// The hour's answer lapses and the photo still has no file: looked for again, and not logged again (ALL-E6).
+		unset( $GLOBALS['cbuild_test_transients']['cbuild_part_colour_seen_7'], $GLOBALS['cbuild_test_transient_ttls'] );
+		self::assertSame( $read, $reading->read( self::KIND, 7, self::reader( $asked ) ), 'looked for again' );
+		self::assertCount( 1, $log->lines, 'logged once' );
+		self::assertSame( array( 'cbuild_part_colour_seen_7' => 3600 ), $GLOBALS['cbuild_test_transient_ttls'], 'seen for the hour again, the mark not written again' );
+
+		// An answer read from a file that is gone since is no mark that it was said: it is said, and the mark kept.
+		foreach ( array( array( 'file' => '/gone.jpg', 'answer' => array( 'sides' => '2x1' ) ), array( 'answer' => array( 'refused' => PhotoReading::MISSING ) ), 'kept' ) as $at => $kept ) {
+			$GLOBALS['cbuild_test_transients'] = array( 'cbuild_part_colour_7' => $kept );
+			self::assertSame( $read, $reading->read( self::KIND, 7, self::reader( $asked ) ) );
+			self::assertCount( 2 + $at, $log->lines, 'said for what was kept: ' . $at );
+			self::assertNull( $GLOBALS['cbuild_test_transients']['cbuild_part_colour_7']['file'] );
+		}
 		self::assertSame( 0, $asked );
 	}
 

@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-12T23:09:08+00:00\n"
+"POT-Creation-Date: 2026-12-13T01:48:03+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.10.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -157,7 +157,7 @@ msgstr ""
 
 #: src/Admin/BuilderHooks.php:126
 #: src/Admin/BuilderHooks.php:127
-#: src/Admin/SettingsPage.php:137
+#: src/Admin/SettingsPage.php:138
 #: templates/admin/builder-header.php:56
 #: templates/admin/check.php:38
 #: templates/admin/import.php:38
@@ -172,7 +172,7 @@ msgstr ""
 #: src/Order/WorkshopWords.php:246
 #: templates/account/my-builds.php:68
 #: templates/account/my-builds.php:79
-#: templates/admin/tickets.php:72
+#: templates/admin/tickets.php:83
 msgid "Build"
 msgstr ""
 
@@ -319,7 +319,7 @@ msgstr ""
 
 #: src/Admin/BuildTab/Cards.php:181
 #: src/Admin/PartSpecs/Groups.php:182
-#: templates/admin/tickets.php:81
+#: templates/admin/tickets.php:92
 msgid "Deck"
 msgstr ""
 
@@ -386,7 +386,7 @@ msgstr ""
 #: src/Order/OrderLineWords.php:199
 #: src/Order/OrdersList.php:47
 #: src/Privacy/BuildExport.php:64
-#: templates/admin/tickets.php:78
+#: templates/admin/tickets.php:89
 msgid "Assembly"
 msgstr ""
 
@@ -1457,7 +1457,7 @@ msgstr ""
 msgid "The kit's slots"
 msgstr ""
 
-#: src/Admin/Check/FindingRows.php:90
+#: src/Admin/Check/FindingRows.php:112
 msgid "The kit's Build tab"
 msgstr ""
 
@@ -2762,7 +2762,7 @@ msgstr ""
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Settings/GraphicTermFields.php:134
 #: src/Admin/Settings/GraphicTermFields.php:141
-#: src/Admin/Settings/PrintTermFields.php:84
+#: src/Admin/Settings/PrintTermFields.php:90
 msgid "days"
 msgstr ""
 
@@ -2797,116 +2797,116 @@ msgstr ""
 msgid "A graphic is refused when the disk would have less free space than this after it."
 msgstr ""
 
-#: src/Admin/Settings/PrintTermFields.php:62
+#: src/Admin/Settings/PrintTermFields.php:68
 msgid "Print resolution"
 msgstr ""
 
 #. translators: 1: the least the setting may be, such as 150. 2: the most it may be, such as 600.
-#: src/Admin/Settings/PrintTermFields.php:65
+#: src/Admin/Settings/PrintTermFields.php:71
 #, php-format
 msgid "The pixels an inch of the print file, as the print supplier asks. A whole number from %1$d to %2$d."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/PrintTermFields.php:66
+#: src/Admin/Settings/PrintTermFields.php:72
 msgid "The pixels an inch of the print file, as the print supplier asks."
 msgstr ""
 
 #. translators: Dots an inch, shown after a number: 300 DPI.
-#: src/Admin/Settings/PrintTermFields.php:72
+#: src/Admin/Settings/PrintTermFields.php:78
 msgid "DPI"
 msgstr ""
 
-#: src/Admin/Settings/PrintTermFields.php:75
+#: src/Admin/Settings/PrintTermFields.php:81
 msgid "Days a one-off deck adds"
 msgstr ""
 
 #. translators: 1: the least the setting may be, such as 0. 2: the most it may be, such as 120.
-#: src/Admin/Settings/PrintTermFields.php:78
+#: src/Admin/Settings/PrintTermFields.php:84
 #, php-format
 msgid "Added to the build's lead time where the shopper puts their own graphic on the deck, for approval and printing. A whole number from %1$d to %2$d."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/PrintTermFields.php:79
+#: src/Admin/Settings/PrintTermFields.php:85
 msgid "Added to the lead time of a build with the shopper's own graphic, for approval and printing."
 msgstr ""
 
-#: src/Admin/Settings/PrintTermFields.php:97
+#: src/Admin/Settings/PrintTermFields.php:103
 msgid "White in a graphic"
 msgstr ""
 
-#: src/Admin/Settings/PrintTermFields.php:99
+#: src/Admin/Settings/PrintTermFields.php:105
 msgid "Whether the print supplier prints white areas white, or leaves them clear so the wood shows. The shopper's proof shows it the same way."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/PrintTermFields.php:100
+#: src/Admin/Settings/PrintTermFields.php:106
 msgid "Whether white areas print white or show the wood. The proof shows it the same way."
 msgstr ""
 
-#: src/Admin/Settings/PrintTermFields.php:102
+#: src/Admin/Settings/PrintTermFields.php:108
 msgid "Shows the wood"
 msgstr ""
 
-#: src/Admin/Settings/PrintTermFields.php:103
+#: src/Admin/Settings/PrintTermFields.php:109
 msgid "Prints white"
 msgstr ""
 
-#: src/Admin/Settings/PrintTermFields.php:107
+#: src/Admin/Settings/PrintTermFields.php:113
 msgid "Print file type"
 msgstr ""
 
-#: src/Admin/Settings/PrintTermFields.php:109
+#: src/Admin/Settings/PrintTermFields.php:115
 msgid "The type of file made for the print supplier once a graphic is approved, in sRGB with its colour profile. A PNG loses nothing; a JPEG is smaller."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/PrintTermFields.php:110
+#: src/Admin/Settings/PrintTermFields.php:116
 msgid "The file made for the print supplier once a graphic is approved."
 msgstr ""
 
-#: src/Admin/Settings/PrintTermFields.php:112
+#: src/Admin/Settings/PrintTermFields.php:118
 msgid "PNG"
 msgstr ""
 
-#: src/Admin/Settings/PrintTermFields.php:113
+#: src/Admin/Settings/PrintTermFields.php:119
 msgid "JPEG"
 msgstr ""
 
-#: src/Admin/Settings/PrintTermFields.php:127
+#: src/Admin/Settings/PrintTermFields.php:133
 msgid "Print bleed"
 msgstr ""
 
-#: src/Admin/Settings/PrintTermFields.php:129
+#: src/Admin/Settings/PrintTermFields.php:135
 msgid "How far the print file runs past the cut line on every side, in inches, such as 0.125 for 1/8 in. From 0 to 0.5, with up to three decimals."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/PrintTermFields.php:130
+#: src/Admin/Settings/PrintTermFields.php:136
 msgid "How far the print file runs past the cut line on every side, such as 0.125 for 1/8 in."
 msgstr ""
 
 #. translators: Inches, shown after a number: 0.125 in.
-#: src/Admin/Settings/PrintTermFields.php:134
+#: src/Admin/Settings/PrintTermFields.php:140
 msgid "in"
 msgstr ""
 
-#: src/Admin/Settings/PrintTermFields.php:137
+#: src/Admin/Settings/PrintTermFields.php:143
 msgid "Reasons to refuse a graphic"
 msgstr ""
 
-#: src/Admin/Settings/PrintTermFields.php:139
+#: src/Admin/Settings/PrintTermFields.php:145
 msgid "One reason a line, up to 10 lines of 200 characters. Staff choose one when they refuse a graphic, and the shopper is told it. Left empty, staff choose from the plugin's own: the shopper doesn't own the art, it is too soft to print, or it shows something the shop doesn't print."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/PrintTermFields.php:140
+#: src/Admin/Settings/PrintTermFields.php:146
 msgid "One a line. Staff choose one when they refuse a graphic, and the shopper is told it. Empty keeps the plugin's own."
 msgstr ""
 
 #. translators: 1: the print file's dots an inch, such as 300. 2: the days a one-off deck adds to the lead time, such as 21.
-#: src/Admin/Settings/PrintTermFields.php:162
+#: src/Admin/Settings/PrintTermFields.php:168
 #, php-format
 msgid "Printed at %1$s DPI, %2$s day more"
 msgid_plural "Printed at %1$s DPI, %2$s days more"
@@ -2914,20 +2914,20 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: the least the number may be, such as 1. 2: the most it may be, such as 6000.
-#: src/Admin/Settings/PrintTermFields.php:179
+#: src/Admin/Settings/PrintTermFields.php:185
 #, php-format
 msgid "Type a whole number from %1$d to %2$d."
 msgstr ""
 
-#: src/Admin/Settings/PrintTermFields.php:184
+#: src/Admin/Settings/PrintTermFields.php:190
 msgid "Choose one from the list."
 msgstr ""
 
-#: src/Admin/Settings/PrintTermFields.php:188
+#: src/Admin/Settings/PrintTermFields.php:194
 msgid "Type the bleed in inches, from 0 to 0.5, with up to three decimals, such as 0.125."
 msgstr ""
 
-#: src/Admin/Settings/PrintTermFields.php:189
+#: src/Admin/Settings/PrintTermFields.php:195
 msgid "Type up to 10 reasons, one a line, each 200 characters or fewer."
 msgstr ""
 
@@ -3008,18 +3008,18 @@ msgstr ""
 msgid "Line %1$d: %2$s"
 msgstr ""
 
-#: src/Admin/Settings/SwitchTermFields.php:64
+#: src/Admin/Settings/SwitchTermFields.php:57
 msgctxt "a kit switch, the shop's default"
 msgid "On"
 msgstr ""
 
-#: src/Admin/Settings/SwitchTermFields.php:65
+#: src/Admin/Settings/SwitchTermFields.php:58
 msgctxt "a kit switch, the shop's default"
 msgid "Off"
 msgstr ""
 
 #. translators: 1: how many of the shop's default features are on, such as 10. 2: how many there are, such as 11.
-#: src/Admin/Settings/SwitchTermFields.php:108
+#: src/Admin/Settings/SwitchTermFields.php:101
 #, php-format
 msgid "%1$s of %2$s features is on"
 msgid_plural "%1$s of %2$s features are on"
@@ -3217,19 +3217,19 @@ msgstr ""
 msgid "Shoppers' files are held to %s MB, the most this site takes in one upload."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:297
+#: src/Admin/SettingsPage.php:298
 msgid "First"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:298
+#: src/Admin/SettingsPage.php:299
 msgid "Second"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:299
+#: src/Admin/SettingsPage.php:300
 msgid "Third"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:320
+#: src/Admin/SettingsPage.php:321
 msgid "The settings were not saved. Each problem is shown beside its field."
 msgstr ""
 
@@ -3343,7 +3343,7 @@ msgstr ""
 
 #: src/Admin/SpecTables/ChartTable.php:89
 #: src/Privacy/BuildExport.php:60
-#: templates/admin/tickets.php:95
+#: templates/admin/tickets.php:106
 msgid "Parts"
 msgstr ""
 
@@ -5411,11 +5411,11 @@ msgstr ""
 msgid "Print assembly tickets"
 msgstr ""
 
-#: src/Order/TicketPage.php:149
+#: src/Order/TicketPage.php:136
 msgid "You are not allowed to print assembly tickets."
 msgstr ""
 
-#: src/Order/TicketPage.php:153
+#: src/Order/TicketPage.php:140
 msgid "This link to the assembly tickets has expired. Go back to the order and print it again."
 msgstr ""
 
@@ -6140,97 +6140,97 @@ msgid "Wheels of %1$s are %2$s over what the trucks clear, which is %3$s. That i
 msgstr ""
 
 #. translators: %s: a riser's thickness.
-#: src/Words/FindingWords.php:157
+#: src/Words/FindingWords.php:159
 #, php-format
-msgid "Needs %s risers, and none are in stock."
+msgid "Needs %s risers, and not enough are in stock."
 msgstr ""
 
 #. translators: %s: a riser's thickness.
-#: src/Words/FindingWords.php:160
+#: src/Words/FindingWords.php:162
 #, php-format
 msgid "Needs %s risers, and no bolts here are long enough for them."
 msgstr ""
 
 #. translators: %s: a riser's thickness.
-#: src/Words/FindingWords.php:163
+#: src/Words/FindingWords.php:165
 #, php-format
 msgid "Needs %s risers, and this kit has none."
 msgstr ""
 
 #. translators: 1: the trucks' height, such as Low. 2: a wheel diameter.
-#: src/Words/FindingWords.php:166
+#: src/Words/FindingWords.php:168
 #, php-format
 msgid "The trucks give no largest wheel, so the usual one for their height (%1$s) is taken: %2$s."
 msgstr ""
 
 #. translators: 1: the bolts' length. 2: a riser's thickness. 3: the shortest bolts that reach.
-#: src/Words/FindingWords.php:181
+#: src/Words/FindingWords.php:183
 #, php-format
 msgid "Bolts of %1$s are too short with a %2$s riser. Use %3$s or longer."
 msgstr ""
 
 #. translators: 1: the bolts' length. 2: the shortest bolts that reach.
-#: src/Words/FindingWords.php:184
+#: src/Words/FindingWords.php:186
 #, php-format
 msgid "Bolts of %1$s are too short. Use %2$s or longer."
 msgstr ""
 
 #. translators: 1: the bolts' length. 2: a riser's thickness. 3: the usual length.
-#: src/Words/FindingWords.php:188
+#: src/Words/FindingWords.php:190
 #, php-format
 msgid "Bolts of %1$s are longer than a %2$s riser needs. The usual length is %3$s."
 msgstr ""
 
 #. translators: 1: the bolts' length. 2: the usual length.
-#: src/Words/FindingWords.php:191
+#: src/Words/FindingWords.php:193
 #, php-format
 msgid "Bolts of %1$s are longer than a board with no riser needs. The usual length is %2$s."
 msgstr ""
 
 #. translators: 1: a riser's thickness. 2: the shortest bolts that reach through it.
-#: src/Words/FindingWords.php:194
+#: src/Words/FindingWords.php:196
 #, php-format
 msgid "No bolts here are long enough for a %1$s riser. It takes %2$s or longer."
 msgstr ""
 
 #. translators: 1: the bearings' bore. 2: the axle's diameter.
-#: src/Words/FindingWords.php:208
+#: src/Words/FindingWords.php:210
 #, php-format
 msgid "The bearings' bore is %1$s and the trucks' axle is %2$s."
 msgstr ""
 
 #. translators: %s: an axle's diameter.
-#: src/Words/FindingWords.php:211
+#: src/Words/FindingWords.php:213
 #, php-format
 msgid "The trucks give no axle size, so the usual one is taken: %s."
 msgstr ""
 
-#: src/Words/FindingWords.php:213
+#: src/Words/FindingWords.php:215
 msgid "The bearings have spacers built in, so they take no others."
 msgstr ""
 
-#: src/Words/FindingWords.php:215
+#: src/Words/FindingWords.php:217
 msgid "The wheels come with their bearings, so they take no others."
 msgstr ""
 
 #. translators: 1: the grip's width. 2: the deck's width.
-#: src/Words/FindingWords.php:229
+#: src/Words/FindingWords.php:231
 #, php-format
 msgid "The grip is %1$s wide and the deck is %2$s."
 msgstr ""
 
 #. translators: 1: the grip's length. 2: the deck's length.
-#: src/Words/FindingWords.php:232
+#: src/Words/FindingWords.php:234
 #, php-format
 msgid "The grip is %1$s long and the deck is %2$s."
 msgstr ""
 
-#: src/Words/FindingWords.php:234
+#: src/Words/FindingWords.php:236
 msgid "The deck gives no length, so the grip's length is not checked."
 msgstr ""
 
 #. translators: %s: a number of parts.
-#: src/Words/FindingWords.php:263
+#: src/Words/FindingWords.php:265
 #, php-format
 msgid "%s part hidden: a spec its fit is checked by is not filled in."
 msgid_plural "%s parts hidden: a spec their fit is checked by is not filled in."
@@ -6238,7 +6238,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of parts.
-#: src/Words/FindingWords.php:267
+#: src/Words/FindingWords.php:269
 #, php-format
 msgid "%s part hidden: the trucks are made for another width of deck."
 msgid_plural "%s parts hidden: the trucks are made for another width of deck."
@@ -6246,7 +6246,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of parts.
-#: src/Words/FindingWords.php:270
+#: src/Words/FindingWords.php:272
 #, php-format
 msgid "%s part hidden: the trucks would be too narrow for the deck."
 msgid_plural "%s parts hidden: the trucks would be too narrow for the deck."
@@ -6254,7 +6254,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of parts.
-#: src/Words/FindingWords.php:273
+#: src/Words/FindingWords.php:275
 #, php-format
 msgid "%s part hidden: the trucks would be too wide for the deck."
 msgid_plural "%s parts hidden: the trucks would be too wide for the deck."
@@ -6262,7 +6262,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of parts.
-#: src/Words/FindingWords.php:276
+#: src/Words/FindingWords.php:278
 #, php-format
 msgid "%s part hidden: the mounting holes would not line up."
 msgid_plural "%s parts hidden: the mounting holes would not line up."
@@ -6270,7 +6270,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of parts.
-#: src/Words/FindingWords.php:279
+#: src/Words/FindingWords.php:281
 #, php-format
 msgid "%s part hidden: the bolts would be too short."
 msgid_plural "%s parts hidden: the bolts would be too short."
@@ -6278,7 +6278,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of parts.
-#: src/Words/FindingWords.php:282
+#: src/Words/FindingWords.php:284
 #, php-format
 msgid "%s part hidden: the risers it needs are not in stock."
 msgid_plural "%s parts hidden: the risers they need are not in stock."
@@ -6286,7 +6286,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of parts.
-#: src/Words/FindingWords.php:285
+#: src/Words/FindingWords.php:287
 #, php-format
 msgid "%s part hidden: no bolts here are long enough for the risers it needs."
 msgid_plural "%s parts hidden: no bolts here are long enough for the risers they need."
@@ -6294,7 +6294,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of parts.
-#: src/Words/FindingWords.php:288
+#: src/Words/FindingWords.php:290
 #, php-format
 msgid "%s part hidden: it needs risers, and this kit has none."
 msgid_plural "%s parts hidden: they need risers, and this kit has none."
@@ -6302,7 +6302,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of parts.
-#: src/Words/FindingWords.php:291
+#: src/Words/FindingWords.php:293
 #, php-format
 msgid "%s part hidden: no bolts here are long enough for it."
 msgid_plural "%s parts hidden: no bolts here are long enough for them."
@@ -6310,7 +6310,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of parts.
-#: src/Words/FindingWords.php:294
+#: src/Words/FindingWords.php:296
 #, php-format
 msgid "%s part hidden: the bearings would not fit the axle."
 msgid_plural "%s parts hidden: the bearings would not fit the axle."
@@ -6318,7 +6318,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of parts.
-#: src/Words/FindingWords.php:297
+#: src/Words/FindingWords.php:299
 #, php-format
 msgid "%s part hidden: the bearings have spacers built in."
 msgid_plural "%s parts hidden: the bearings have spacers built in."
@@ -6326,7 +6326,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of parts.
-#: src/Words/FindingWords.php:300
+#: src/Words/FindingWords.php:302
 #, php-format
 msgid "%s part hidden: the wheels come with their bearings."
 msgid_plural "%s parts hidden: the wheels come with their bearings."
@@ -6334,7 +6334,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of parts.
-#: src/Words/FindingWords.php:303
+#: src/Words/FindingWords.php:305
 #, php-format
 msgid "%s part hidden: the grip would be narrower than the deck."
 msgid_plural "%s parts hidden: the grip would be narrower than the deck."
@@ -6342,7 +6342,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of parts.
-#: src/Words/FindingWords.php:306
+#: src/Words/FindingWords.php:308
 #, php-format
 msgid "%s part hidden: the grip would be shorter than the deck."
 msgid_plural "%s parts hidden: the grip would be shorter than the deck."
@@ -6350,7 +6350,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of parts.
-#: src/Words/FindingWords.php:309
+#: src/Words/FindingWords.php:311
 #, php-format
 msgid "%s part hidden: it does not fit the rest of the build."
 msgid_plural "%s parts hidden: they do not fit the rest of the build."
@@ -7871,33 +7871,41 @@ msgstr ""
 msgid "Add chart"
 msgstr ""
 
-#: templates/admin/tickets.php:29
-#: templates/admin/tickets.php:34
+#: templates/admin/tickets.php:31
+#: templates/admin/tickets.php:36
 msgid "Assembly tickets"
 msgstr ""
 
-#: templates/admin/tickets.php:36
+#: templates/admin/tickets.php:38
 msgid "Print the tickets"
 msgstr ""
 
-#: templates/admin/tickets.php:37
+#: templates/admin/tickets.php:39
 msgid "Back to the orders"
 msgstr ""
 
-#: templates/admin/tickets.php:40
+#: templates/admin/tickets.php:42
 msgid "None of these orders has a build to print."
 msgstr ""
 
 #. translators: %s: the order numbers, as a list, such as "1042, 1043 and 1050".
-#: templates/admin/tickets.php:46
+#: templates/admin/tickets.php:48
 #, php-format
 msgid "Order %s has no build to print."
 msgid_plural "Orders %s have no build to print."
 msgstr[0] ""
 msgstr[1] ""
 
+#. translators: 1: how many tickets one page prints, such as 500; 2: how many more boards the orders hold.
+#: templates/admin/tickets.php:57
+#, php-format
+msgid "One page prints the first %1$s tickets. %2$s more board is on these orders: print fewer orders at a time."
+msgid_plural "One page prints the first %1$s tickets. %2$s more boards are on these orders: print fewer orders at a time."
+msgstr[0] ""
+msgstr[1] ""
+
 #. translators: 1: how many orders one page prints; 2: how many more were picked.
-#: templates/admin/tickets.php:54
+#: templates/admin/tickets.php:65
 #, php-format
 msgid "One page prints the first %1$s orders. %2$s more was picked: print it from the next page of the list."
 msgid_plural "One page prints the first %1$s orders. %2$s more were picked: print them from the next page of the list."
@@ -7905,36 +7913,36 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: the order's number.
-#: templates/admin/tickets.php:66
+#: templates/admin/tickets.php:77
 #, php-format
 msgid "Order %s"
 msgstr ""
 
-#: templates/admin/tickets.php:70
+#: templates/admin/tickets.php:81
 msgid "Customer"
 msgstr ""
 
-#: templates/admin/tickets.php:75
+#: templates/admin/tickets.php:86
 msgid "Board"
 msgstr ""
 
-#: templates/admin/tickets.php:87
+#: templates/admin/tickets.php:98
 msgid "The order's lines no longer match this build. Check the order before you start."
 msgstr ""
 
-#: templates/admin/tickets.php:100
+#: templates/admin/tickets.php:111
 msgid "How many"
 msgstr ""
 
-#: templates/admin/tickets.php:101
+#: templates/admin/tickets.php:112
 msgid "Specs"
 msgstr ""
 
-#: templates/admin/tickets.php:112
+#: templates/admin/tickets.php:123
 msgid "Notes"
 msgstr ""
 
-#: templates/admin/tickets.php:116
+#: templates/admin/tickets.php:127
 #: templates/builder/progress.php:13
 msgid "Steps"
 msgstr ""

@@ -12,16 +12,12 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicStem;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintFile;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicPrints;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStems;
 use DirectoryIterator;
-use CreativeBranding\SkateboardBuilder\Support\FolderFiles;
-use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicNameKey;
 use CreativeBranding\SkateboardBuilder\Support\LocalDisk;
-use CreativeBranding\SkateboardBuilder\Support\Options;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -37,18 +33,14 @@ if ( ! defined( 'ABSPATH' ) ) {
  * finds either (A4's audit, Routes F7, D-2700; Zach, 9 Dec). Callers name files by token alone. WordPress's direct
  * filesystem is used, whatever the site's method: the folder is the web server's own uploads, as the pictures' are.
  *
+ * This class keeps the files: written, found, sized, sent, deleted and listed by age. Which name a file has is
+ * `GraphicFileNames`', a graphic's print files `GraphicPrintFiles`', and the key the names are made under
+ * `GraphicFolderKey`'s; it answers `GraphicPrints` and `GraphicStems` by passing each on, as the services ask the
+ * folder they hold whether it is one (D-1351; the release audit's COH-P P-11, D-3020).
+ *
  * @since 1.9.0
  */
 final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
-
-	/**
-	 * The folder's print files by prefix while a batch runs, listed on the first need; empty until then, and null
-	 * outside a batch (D-2729).
-	 *
-	 * @var array<string, list<string>>|null
-	 */
-	private static ?array $listing = null;
-
 
 	/**
 	 * The rules each server reads, by file.
@@ -64,10 +56,37 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 	 *
 	 * @since 1.9.0
 	 *
-	 * @param int $floor The output buffers a file is sent past: those above it are flushed and closed first. None on a
-	 *                   request; a test keeps its own runner's (PERF-9, D-2301).
+	 * @param int                     $floor The output buffers a file is sent past: those above it are flushed and closed
+	 *                                       first. None on a request; a test keeps its own runner's (PERF-9, D-2301).
+	 * @param GraphicRecordsRead|null $read  @since 1.10.0. The records this request has read, the container's one, which
+	 *                                       the store fills; a folder built by hand keeps its own (D-3020).
 	 */
-	public function __construct( private int $floor = 0 ) {}
+	public function __construct( private int $floor = 0, ?GraphicRecordsRead $read = null ) {
+		$this->names  = new GraphicFileNames( $read ?? new GraphicRecordsRead() );
+		$this->prints = new GraphicPrintFiles( $this->names );
+		$this->key    = new GraphicFolderKey( $this->names );
+	}
+
+	/**
+	 * The names a graphic's files have in the folder.
+	 *
+	 * @var GraphicFileNames
+	 */
+	private GraphicFileNames $names;
+
+	/**
+	 * Each graphic's print files.
+	 *
+	 * @var GraphicPrintFiles
+	 */
+	private GraphicPrintFiles $prints;
+
+	/**
+	 * The key the folder's files are named under.
+	 *
+	 * @var GraphicFolderKey
+	 */
+	private GraphicFolderKey $key;
 
 	/**
 	 * {@inheritDoc}
@@ -77,7 +96,7 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 	 * @param string $file The file's name.
 	 */
 	public function path( string $file ): ?string {
-		$folder = self::folder();
+		$folder = $this->names->folder();
 		// A name with a path in it, or one that names a folder, is no file of the folder's, as `one()` says for a read
 		// (A4's routes audit, F4, D-2710).
 		if ( null === $folder || basename( $file ) !== $file || in_array( $file, array( '', '.', '..' ), true ) || ! wp_mkdir_p( $folder ) ) {
@@ -91,7 +110,7 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 		}
 		// A file that is there is written in place, by whichever name; a new one goes under its stem, the key made where
 		// it is missing (A4's lane audit, F3, D-2704).
-		$found = self::at( $file );
+		$found = $this->names->at( $file );
 		if ( null !== $found ) {
 			return $found;
 		}
@@ -102,7 +121,7 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 		}
 		// Under the stem its record keeps, where it keeps one, so a graphic's files share a name whatever the key since
 		// (D-2715); else under the site's key.
-		return $folder . '/' . ( self::recorded( $file ) ?? self::stored( $file, $key ) );
+		return $folder . '/' . $this->names->written( $file, $key );
 	}
 
 	/**
@@ -113,7 +132,7 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 	 * @param string $file The file's name.
 	 */
 	public function found( string $file ): ?string {
-		return self::at( $file );
+		return $this->names->at( $file );
 	}
 
 	/**
@@ -124,7 +143,7 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 	 * @param string $file The file's name.
 	 */
 	public function size( string $file ): int {
-		$path = self::at( $file );
+		$path = $this->names->at( $file );
 		$size = null === $path ? false : filesize( $path );
 		return false === $size ? 0 : $size;
 	}
@@ -137,7 +156,7 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 	 * @param string $file The file's name.
 	 */
 	public function send( string $file ): bool {
-		$path = self::at( $file );
+		$path = $this->names->at( $file );
 		if ( null === $path ) {
 			return false;
 		}
@@ -162,8 +181,8 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 	public function delete( string $file ): bool {
 		$gone = true;
 		// By both names: a file written before 1.10.0 has its token's (D-2700).
-		foreach ( self::names( $file ) as $name ) {
-			$path = self::one( $name );
+		foreach ( $this->names->names( $file ) as $name ) {
+			$path = $this->names->one( $name );
 			if ( null === $path ) {
 				continue;
 			}
@@ -186,7 +205,7 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 	 * @return list<string>
 	 */
 	public function older( int $before, int $most ): array {
-		$folder = self::folder();
+		$folder = $this->names->folder();
 		$names  = array();
 		if ( null === $folder || ! is_dir( $folder ) || $most < 1 ) {
 			return $names;
@@ -210,21 +229,7 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 	 * @param string $token The graphic's token.
 	 */
 	public function prints( string $token ): array {
-		$folder = self::folder();
-		if ( null === $folder || ! GraphicToken::is( $token ) ) {
-			return array();
-		}
-		$names = array();
-		// Under the stem its record keeps, the site's key's, or the token where the graphic was uploaded before 1.10.0
-		// (D-2700, D-2715); named by the token either way.
-		foreach ( array_unique( array( GraphicPosts::stemOf( $token ) ?? $token, $this->stem( $token ) ?? $token, $token ) ) as $prefix ) {
-			foreach ( self::printed( $folder, $prefix ) as $name ) {
-				if ( PrintFile::of( $name ) === $prefix ) {
-					$names[] = GraphicStem::named( $name, $token );
-				}
-			}
-		}
-		return array_values( array_unique( $names ) );
+		return $this->prints->prints( $token );
 	}
 
 	/**
@@ -233,16 +238,7 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 	 * @since 1.10.0
 	 */
 	public function keyHolds(): bool {
-		$folder = self::folder();
-		$file   = null === $folder ? null : $folder . '/' . GraphicNameKey::MARK;
-		if ( null === $file || ! is_file( $file ) ) {
-			// No file was stored under a key yet.
-			return true;
-		}
-		// A mark that can't be read can't say the key is the files', so they are kept.
-		$mark = LocalDisk::open()->get_contents( $file );
-		$key  = GraphicNameKey::current();
-		return false !== $mark && null !== $key && hash_equals( GraphicStem::mark( $key ), trim( $mark ) );
+		return $this->key->holds();
 	}
 
 	/**
@@ -255,7 +251,7 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 	public function stemOf( string $token ): ?string {
 		// The folder made, with its rules, its key and the key's mark, as for any file stored now.
 		$mark = GraphicToken::is( $token ) ? $this->path( GraphicNameKey::MARK ) : null;
-		return null === $mark || ! $this->keyHolds() ? null : $this->stem( $token );
+		return null === $mark ? null : $this->key->stemOf( $token );
 	}
 
 	/**
@@ -267,18 +263,7 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 	 * @param string $stem  The stem its record keeps.
 	 */
 	public function keyed( string $token, string $stem ): void {
-		$folder = self::folder();
-		if ( null === $folder || ! GraphicToken::is( $token ) || ! GraphicToken::is( $stem ) ) {
-			return;
-		}
-		$disk = LocalDisk::open();
-		// Listed and compared as text: the folder's own path may hold what a pattern reads (SEC-11, D-2836).
-		foreach ( array_map( 'basename', FolderFiles::starting( $folder, $token ) ) as $name ) {
-			$to = $stem . substr( $name, strlen( $token ) );
-			if ( GraphicToken::ofFile( $name ) === $token && ! is_file( $folder . '/' . $to ) ) {
-				$disk->move( $folder . '/' . $name, $folder . '/' . $to );
-			}
-		}
+		$this->key->keyed( $token, $stem );
 	}
 
 	/**
@@ -291,50 +276,7 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 	 * @return T
 	 */
 	public function batch( Closure $work ): mixed {
-		$was           = self::$listing;
-		self::$listing = array();
-		try {
-			return $work();
-		} finally {
-			self::$listing = $was;
-		}
-	}
-
-	/**
-	 * The print files named by a prefix, the name as stored: from the batch's one listing of the folder where a batch
-	 * runs (D-2729), else looked for by the prefix, as text: the folder's own path may hold what a pattern reads
-	 * (SEC-11, D-2836).
-	 *
-	 * @param string $folder The folder.
-	 * @param string $prefix A stem or a token.
-	 * @return list<string>
-	 */
-	private static function printed( string $folder, string $prefix ): array {
-		if ( null === self::$listing ) {
-			return array_map( 'basename', FolderFiles::starting( $folder, $prefix . '.print.' ) );
-		}
-		if ( array() === self::$listing ) {
-			self::$listing = self::listed( $folder );
-		}
-		return self::$listing[ $prefix ] ?? array();
-	}
-
-	/**
-	 * The folder's print files by the prefix they are named by, in one pass, and an entry no prefix has, so a folder
-	 * with none is not listed again.
-	 *
-	 * @param string $folder The folder.
-	 * @return array<string, list<string>>
-	 */
-	private static function listed( string $folder ): array {
-		$listed = array( '' => array() );
-		$names  = scandir( $folder );
-		foreach ( false === $names ? array() : $names as $name ) {
-			if ( str_contains( $name, '.print.' ) ) {
-				$listed[ substr( $name, 0, 32 ) ][] = $name;
-			}
-		}
-		return $listed;
+		return $this->prints->batch( $work );
 	}
 
 	/**
@@ -345,7 +287,7 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 	 * @param string $token The new graphic's token.
 	 */
 	public function fresh( string $token ): void {
-		GraphicPosts::remember( $token, null );
+		$this->names->fresh( $token );
 	}
 
 	/**
@@ -354,89 +296,6 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 	 * @since 1.10.0
 	 */
 	public function adopt(): bool {
-		$mark = $this->path( GraphicNameKey::MARK );
-		// The key is made where the site has none, the case Site Health offers this for: with `current()` a lost key
-		// left "Use this site's key" doing nothing (the release audit's UPD-4, D-2838).
-		$key = GraphicNameKey::made();
-		return null !== $mark && null !== $key && LocalDisk::open()->put_contents( $mark, GraphicStem::mark( $key ), 0644 );
-	}
-
-
-	/**
-	 * The stem a token's files are stored under, or null where the site has no key.
-	 *
-	 * @param string $token The graphic's token.
-	 */
-	private function stem( string $token ): ?string {
-		$key = GraphicNameKey::current();
-		return null === $key || ! GraphicToken::is( $token ) ? null : GraphicStem::of( $token, $key );
-	}
-
-	/**
-	 * A file of the folder that is there, under its stem or its own name, or null.
-	 *
-	 * @param string $file The file's name.
-	 */
-	private static function at( string $file ): ?string {
-		foreach ( self::names( $file ) as $name ) {
-			$path = self::one( $name );
-			if ( null !== $path ) {
-				return $path;
-			}
-		}
-		return null;
-	}
-
-	/**
-	 * A file of the folder by exactly this name that is there, or null. A name with a path in it is no file of the
-	 * folder's.
-	 *
-	 * @param string $name The name.
-	 */
-	private static function one( string $name ): ?string {
-		$folder = self::folder();
-		if ( null === $folder || basename( $name ) !== $name || ! is_file( $folder . '/' . $name ) ) {
-			return null;
-		}
-		return $folder . '/' . $name;
-	}
-
-	/**
-	 * The names a file may be stored under: its stem's first, then its own.
-	 *
-	 * @param string $file The file's name.
-	 * @return list<string>
-	 */
-	private static function names( string $file ): array {
-		$recorded = self::recorded( $file );
-		return array_values( array_unique( null === $recorded ? array( self::stored( $file, GraphicNameKey::current() ), $file ) : array( $recorded, self::stored( $file, GraphicNameKey::current() ), $file ) ) );
-	}
-
-	/**
-	 * The name a graphic's file has under the stem its record keeps, or null where it keeps none (D-2715).
-	 *
-	 * @param string $file The file's name, by its token.
-	 */
-	private static function recorded( string $file ): ?string {
-		$token = GraphicToken::ofFile( $file );
-		$stem  = null === $token ? null : GraphicPosts::stemOf( $token );
-		return null === $stem ? null : $stem . substr( $file, strlen( (string) $token ) );
-	}
-
-	/**
-	 * The name a file is written under from 1.10.0: by its token's stem, where the site has its key.
-	 *
-	 * @param string      $file The file's name.
-	 * @param string|null $key  The site's key, or null where it has none.
-	 */
-	private static function stored( string $file, ?string $key ): string {
-		return null === $key ? $file : GraphicStem::name( $file, $key );
-	}
-
-	/**
-	 * The folder, or null where the site has no uploads folder.
-	 */
-	private static function folder(): ?string {
-		return UploadsFolder::of( Options::UPLOADS_FOLDER . '/' . GraphicKeys::FOLDER )['dir'] ?? null;
+		return $this->key->adopt( $this->path( GraphicNameKey::MARK ) );
 	}
 }
