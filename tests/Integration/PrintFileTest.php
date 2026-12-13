@@ -96,6 +96,14 @@ final class PrintFileTest extends IntegrationTestCase {
 		$this->assert_turned_with_the_bleed();
 	}
 
+	// Under GD too, which draws a turned graphic by a path of its own: scaled apart, turned, and copied onto the
+	// sheet, where one that is not turned is resampled straight onto it (D-3061).
+	public function test_gd_draws_a_turned_graphic_and_the_bleed_on_every_side(): void {
+		$this->under_gd();
+		$this->with_memory( 256 );
+		$this->assert_turned_with_the_bleed();
+	}
+
 	/**
 	 * A graphic 4 in wide and 2 in high, turned a quarter, on a sheet with half an inch of bleed.
 	 */

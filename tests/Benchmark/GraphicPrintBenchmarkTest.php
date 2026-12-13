@@ -86,6 +86,18 @@ final class GraphicPrintBenchmarkTest extends IntegrationTestCase {
 	private const PEAK = 4.0;
 
 	/**
+	 * The most of PHP's memory a pixel of a GD image takes, in bytes: four for its colour, and its row's own
+	 * allocation, 4.4 to 4.7 as measured on 12 December 2026.
+	 */
+	private const PIXEL = 5;
+
+	/**
+	 * The bytes a pixel GD's PNG writer holds beside the image while it writes one: its red, green and blue, every
+	 * row at once, as measured on 12 December 2026 (76.8 MB for the 300 DPI sheet, 307.2 MB for the 600 DPI one).
+	 */
+	private const ROWS = 3;
+
+	/**
 	 * A shop's memory for image work: WordPress's 256 MB.
 	 */
 	private const SHOP = 256 * 1048576;
@@ -191,9 +203,23 @@ final class GraphicPrintBenchmarkTest extends IntegrationTestCase {
 		self::say( sprintf( 'A print file at %d DPI, %s pixels, %s: %.0f ms, %d queries, PHP\'s memory up %.1f MB at its peak, %.1f MB on disk', $dpi, $size, $gd ? 'GD with ' . $needs['megabytes'] . ' MB' : 'ImageMagick under its own limits', $took, $queries, $rose, filesize( $path ) / 1048576 ) );
 		self::assertLessThanOrEqual( self::QUERIES, $queries, 'the job\'s queries' );
 		// PHP's memory moves with neither the machine nor its load. Under GD the images are PHP's own, and the job
-		// asked for the memory first: the rise must be inside what it asked for (D-2504).
-		self::assertLessThanOrEqual( $gd ? (float) $needs['megabytes'] : self::PEAK, $rose, sprintf( 'PHP\'s memory rose %.1f MB making the file', $rose ) );
+		// asked for the memory first: the rise must be inside what it asked for (D-2504), and no more than the images
+		// GD holds to draw the file and write it (D-3061).
+		self::assertLessThanOrEqual( $gd ? min( (float) $needs['megabytes'], self::images( $needs['width'] * $needs['height'] ) ) : self::PEAK, $rose, sprintf( 'PHP\'s memory rose %.1f MB making the file', $rose ) );
 		self::assertLessThanOrEqual( $limit, $took, sprintf( 'the file took %.0f ms, over the %.0f ms budget', $took, $limit ) );
+	}
+
+	/**
+	 * The most PHP's memory may rise while GD makes a file whose graphic is not turned, in megabytes: the original
+	 * decoded and the sheet it is drawn on, or the sheet and the rows GD's PNG writer holds, whichever is more;
+	 * 240.9 MB at 300 DPI and 767.9 MB at 600 DPI as measured on 12 December 2026. Until D-3061 GD held a second
+	 * image the sheet's size as well, filled both with `imagefill()`, whose stack is four bytes a pixel more, and
+	 * rose 453.8 MB and 1,361.3 MB.
+	 *
+	 * @param int $sheet The sheet's pixels.
+	 */
+	private static function images( int $sheet ): float {
+		return max( ( self::WIDTH * self::HEIGHT + $sheet ) * self::PIXEL, $sheet * ( self::PIXEL + self::ROWS ) ) / 1048576;
 	}
 
 	/**

@@ -23,7 +23,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * sheet's edges; a PNG, or a JPEG at quality 95, with the resolution written in (D-2207). WordPress's image editors
  * scale and crop one image, but none lays one on another, so GD's own functions draw it, as `PictureRaster` draws the
  * build's picture. GD writes the file to the disk itself, as ImageMagick does, and the sRGB profile is put into it
- * there (`ProfiledFile`, D-2503, D-3060). The memory was asked first (D-2504).
+ * there (`ProfiledFile`, D-2503, D-3060). The memory was asked first (D-2504); a graphic that is not turned is drawn
+ * with less than was asked, the original and the sheet alone (D-3061).
  *
  * @since 1.10.0
  */
@@ -114,26 +115,49 @@ final class GdPrintSheet {
 	 * @param PrintLayout $layout Where it sits.
 	 */
 	private static function sheet( GdImage $art, PrintLayout $layout ): ?GdImage {
-		$sheet  = imagecreatetruecolor( max( 1, $layout->width ), max( 1, $layout->height ) );
-		$scaled = imagecreatetruecolor( max( 1, $layout->artWidth ), max( 1, $layout->artHeight ) );
-		$white  = imagecolorallocate( $sheet, 255, 255, 255 );
-		$clear  = imagecolorallocatealpha( $scaled, 255, 255, 255, 127 );
-		if ( false === $white || false === $clear ) {
+		$sheet = imagecreatetruecolor( max( 1, $layout->width ), max( 1, $layout->height ) );
+		$white = imagecolorallocate( $sheet, 255, 255, 255 );
+		if ( false === $white ) {
 			return null;
 		}
-		imagefill( $sheet, 0, 0, $white );
-		imagealphablending( $scaled, false );
-		imagesavealpha( $scaled, true );
-		imagefill( $scaled, 0, 0, $clear );
-		imagecopyresampled( $scaled, $art, 0, 0, 0, 0, $layout->artWidth, $layout->artHeight, imagesx( $art ), imagesy( $art ) );
-		// GD turns counter-clockwise; the placement's turn is clockwise.
-		$turned = 0 === $layout->turn % 360 ? $scaled : imagerotate( $scaled, -$layout->turn, $clear );
-		if ( false === $turned ) {
-			return null;
-		}
+		// A rectangle, not `imagefill()`: a flood fill keeps a stack of four bytes for every pixel of the image while
+		// it runs, 393 MB more for a 600 DPI sheet, and takes half as long again (D-3061).
+		imagefilledrectangle( $sheet, 0, 0, imagesx( $sheet ) - 1, imagesy( $sheet ) - 1, $white );
 		imagealphablending( $sheet, true );
+		if ( 0 === $layout->turn % 360 ) {
+			// A graphic that is not turned is resampled straight onto the sheet, each pixel blended as it is set, which
+			// is what a copy of the scaled graphic does a pixel at a time: the same pixels, with no second image the
+			// sheet's size held and copied (D-3061).
+			imagecopyresampled( $sheet, $art, $layout->x - intdiv( $layout->artWidth, 2 ), $layout->y - intdiv( $layout->artHeight, 2 ), 0, 0, $layout->artWidth, $layout->artHeight, imagesx( $art ), imagesy( $art ) );
+			return $sheet;
+		}
+		$turned = self::turned( $art, $layout );
+		if ( null === $turned ) {
+			return null;
+		}
 		imagecopy( $sheet, $turned, $layout->x - intdiv( imagesx( $turned ), 2 ), $layout->y - intdiv( imagesy( $turned ), 2 ), 0, 0, imagesx( $turned ), imagesy( $turned ) );
 		return $sheet;
+	}
+
+	/**
+	 * The graphic at its placed size, turned into the turned box, clear round it, or null where GD can't make it.
+	 *
+	 * @param GdImage     $art    The original.
+	 * @param PrintLayout $layout Where it sits.
+	 */
+	private static function turned( GdImage $art, PrintLayout $layout ): ?GdImage {
+		$scaled = imagecreatetruecolor( max( 1, $layout->artWidth ), max( 1, $layout->artHeight ) );
+		$clear  = imagecolorallocatealpha( $scaled, 255, 255, 255, 127 );
+		if ( false === $clear ) {
+			return null;
+		}
+		// The scaled copy needs no fill: the resampled original is written over every pixel of it, its alpha with it.
+		imagealphablending( $scaled, false );
+		imagesavealpha( $scaled, true );
+		imagecopyresampled( $scaled, $art, 0, 0, 0, 0, $layout->artWidth, $layout->artHeight, imagesx( $art ), imagesy( $art ) );
+		// GD turns counter-clockwise; the placement's turn is clockwise.
+		$turned = imagerotate( $scaled, -$layout->turn, $clear );
+		return false === $turned ? null : $turned;
 	}
 
 	/**

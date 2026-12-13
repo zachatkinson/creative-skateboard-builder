@@ -1862,6 +1862,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3058 · The settings' page of the docs says a shop that prints photos should raise the size cap · 2026-12-12](#d-3058--the-settings-page-of-the-docs-says-a-shop-that-prints-photos-should-raise-the-size-cap--2026-12-12)
 - [D-3059 · The cart benchmark holds an add with a graphic after the process's first, at 42 queries · 2026-12-12](#d-3059--the-cart-benchmark-holds-an-add-with-a-graphic-after-the-processs-first-at-42-queries--2026-12-12)
 - [D-3060 · GD writes the print file to the disk, at the fastest deflate level · 2026-12-12](#d-3060--gd-writes-the-print-file-to-the-disk-at-the-fastest-deflate-level--2026-12-12)
+- [D-3061 · GD draws a print file with no flood fill, and a graphic that is not turned straight onto the sheet · 2026-12-12](#d-3061--gd-draws-a-print-file-with-no-flood-fill-and-a-graphic-that-is-not-turned-straight-onto-the-sheet--2026-12-12)
 
 ## The decisions
 
@@ -26133,8 +26134,28 @@ They do not cover the tickets' sentence drawn on the page in a browser, nor a ph
 
 **The picture is the same.** A one-off run in the integration site made ten files with the code as it was and as it is, PNG and JPEG, a photo and a graphic with alpha, straight, turned, cropped by the sheet's edges and a few pixels wide, at 150 DPI and the benchmark's two sheets at 300 and 600 DPI. Each pair was decoded twice, by GD with every pixel's colour hashed, and by ImageMagick's signature of the pixels: all ten pairs the same by both, with the same resolution and the same chunks. The four JPEGs are the same bytes, by their SHA-256.
 
-**Consequences.** A photo's PNG is about a fifth larger under GD, as under ImageMagick: 39.5 MB for 33.7 MB at 300 DPI, 118.4 MB for 99.4 MB at 600 DPI. Flat art, which was tens of kilobytes, is larger by more and still small: a sheet with a graphic a few pixels wide went from 30 KB to 96 KB. A JPEG is not changed. PHP's rise in memory did not move, 453.7 MB before and after at 300 DPI: the file held as a string was never what set it, since GD's images while it draws are more than the sheet and the file's copies while it writes.
+**Consequences.** A photo's PNG is about a fifth larger under GD, as under ImageMagick: 39.5 MB for 33.7 MB at 300 DPI, 118.4 MB for 99.4 MB at 600 DPI. Flat art, which was tens of kilobytes, is larger by more and still small: a sheet with a graphic a few pixels wide went from 30 KB to 96 KB. A JPEG is not changed. PHP's rise in memory did not move, 453.7 MB before and after at 300 DPI: the file held as a string was never what set it, since GD's images while it draws are more than the sheet and the file's copies while it writes. That is D-3061's.
 
 **Tests.** `PrintFileTest::test_gd_writes_the_file_itself_at_the_fastest_level_with_the_profile_its_one_colour_chunk`, new; with level 6: "the picture's zlib stream, made at the fastest level. Failed asserting that 2 is identical to 0." `test_a_file_gd_cant_draw_leaves_the_last_one_as_it_was`. `PrintOriginalTest::test_a_file_gd_cant_make_whole_leaves_no_part_and_the_file_that_was_there`, new; with the part not deleted: "no part is left … + 1 => '/tmp/cbuild-print-original-made.png.part'"; with the write's warning not held: "+ 0 => 'imagepng(/tmp/cbuild-print-original-no-folder/made.png.part): Failed to open stream: No such file or directory'". The benchmark, red on the code as it was: "the file took 8758 ms, over the 4000 ms budget" and, at 600 DPI, 58,439 ms.
+
+**Status:** Accepted.
+
+### D-3061 · GD draws a print file with no flood fill, and a graphic that is not turned straight onto the sheet · 2026-12-12
+
+**Context.** With D-3060 in, PHP's memory still rose 453.9 MB for the 300 DPI file and 1,361 MB for the 600 DPI one, and the times were at their budgets on a loaded machine, not inside them. A probe of each of GD's calls on the two sheets showed where both went. `imagefill()` is a flood fill, and keeps a stack of four bytes for every pixel of the image while it runs: 98.4 MB for the 300 DPI sheet and 393.5 MB for the 600 DPI one, twice, for the white sheet and for the clear copy the graphic is scaled into, 0.3 s and 1.1 s in all. That copy is an image the sheet's size, 115 MB and 461 MB, made (0.15 s, 0.2 s) and then copied onto the sheet a pixel at a time (0.2 s, 0.8 s). `imagepng()` holds every row's red, green and blue beside the image while it writes, 76.8 MB and 307.2 MB, which is GD's own.
+
+**Decision.**
+
+- The sheet is made white with `imagefilledrectangle()`, which keeps nothing. The scaled copy is not filled at all: `imagecopyresampled()` with blending off writes every pixel of it, its alpha with it.
+- A graphic that is not turned is resampled straight onto the sheet with blending on. `imagecopyresampled()` works each pixel out from the original alone and sets it with `gdImageSetPixel()`, which blends it over what is there; `imagecopy()` of a scaled copy reads the same pixel and sets it the same way. So there is no second image and no copy. A turned graphic is still scaled apart, turned by `imagerotate()` and copied, since GD turns a whole image.
+- The original is let go before the file is written, so the rows `imagepng()` holds are beside the sheet alone.
+- The benchmark holds GD's rise to the images it now holds, five bytes a pixel (4.4 to 4.7 measured): the original and the sheet, or the sheet and the PNG writer's three bytes a pixel, whichever is more; 266 MB at 300 DPI and 787 MB at 600 DPI. It is still held inside what the job asked for as well.
+- `Domain\Graphic\PrintMemory` is not changed: it asks for the original, the placed copy, the turned copy and the sheet at nine bytes a pixel, 693 MB and 1,998 MB for these files, which is now well over what an unturned graphic takes and still about right for a turned one. Asking for less is a call for the owner, flagged.
+
+**The picture is the same.** D-3060's ten pairs were made again with this drawing and compared the same two ways: all ten the same, the JPEGs the same bytes.
+
+**Consequences.** On lane 2 on 12 December, beside other lanes' suites, the benchmark's 300 DPI file rises 241 MB where it rose 454 MB, and the 600 DPI file 768 MB where it rose 1,361 MB. The times are in docs/BENCHMARK.md with the load they were taken under.
+
+**Tests.** `GraphicPrintBenchmarkTest`, GD at 300 DPI, on D-3060's code: "PHP's memory rose 453.9 MB making the file. Failed asserting that 453.882080078125 is equal to 266.0266160964966 or is less than 266.0266160964966." With the scaled copy back: 355.5 MB. With the flood fill back: 339.5 MB. `PrintFileTest::test_gd_draws_a_turned_graphic_and_the_bleed_on_every_side`, new, holds the turned path, which no test drew under GD.
 
 **Status:** Accepted.
