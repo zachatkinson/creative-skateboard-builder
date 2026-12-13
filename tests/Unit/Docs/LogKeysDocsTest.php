@@ -1,6 +1,6 @@
 <?php
 /**
- * PRIVACY.md's `cbuild_logged_<what>` row names each once-an-hour log key the code writes.
+ * PRIVACY.md's `cbuild_logged_<what>` row names each once-an-hour log key the code writes, and so does the lane's reset.
  *
  * @package CreativeBranding\SkateboardBuilder\Tests
  */
@@ -23,6 +23,39 @@ final class LogKeysDocsTest extends TestCase {
 
 	public function test_the_logged_transients_row_names_each_hourly_key(): void {
 		self::assertSame( 1, preg_match( '/^\| Transient \| `cbuild_logged_<what>` \|[^\n]*$/m', (string) file_get_contents( self::ROOT . 'docs/PRIVACY.md' ), $row ), 'PRIVACY.md\'s cbuild_logged_ row' );
+		$keys = $this->keys();
+		self::assertGreaterThan( 10, count( $keys ) );
+		$missing = array();
+		foreach ( $keys as $key ) {
+			if ( ! str_contains( $row[0], $key ) ) {
+				$missing[] = $key;
+			}
+		}
+		self::assertSame( array(), array_values( $missing ) );
+	}
+
+	/**
+	 * D-3070: the lane's reset (`tools/lane-reset.php`) deletes by name each key that is a whole name, since a
+	 * persistent object cache keeps no row to find one by. Its list is those keys, no more and no fewer.
+	 */
+	public function test_the_lanes_reset_names_each_hourly_key_that_is_a_whole_name(): void {
+		require_once self::ROOT . 'tools/lane-reset.php';
+		$whole = array();
+		foreach ( $this->keys() as $key ) {
+			if ( str_ends_with( $key, '`' ) ) {
+				$whole[] = trim( $key, '`' );
+			}
+		}
+		sort( $whole );
+		self::assertSame( $whole, cbuild_lane_reset_logged() );
+	}
+
+	/**
+	 * Each key `src/` writes, as the row holds it: `` `key` `` for a whole name, `` `prefix `` for a name's start.
+	 *
+	 * @return list<string>
+	 */
+	private function keys(): array {
 		$keys = array();
 		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::ROOT . 'src', \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
 			$path = (string) $file;
@@ -42,14 +75,7 @@ final class LogKeysDocsTest extends TestCase {
 				}
 			}
 		}
-		self::assertGreaterThan( 10, count( $keys ) );
-		$missing = array();
-		foreach ( array_unique( $keys ) as $key ) {
-			if ( ! str_contains( $row[0], $key ) ) {
-				$missing[] = $key;
-			}
-		}
-		self::assertSame( array(), array_values( $missing ) );
+		return array_values( array_unique( $keys ) );
 	}
 
 	/**

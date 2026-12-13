@@ -15,6 +15,13 @@
  *
  * Nothing else: a kit's draft, a part's refusals and the photo readings are no count.
  *
+ * A transient is a row of the options table only where the site has no persistent object cache; with one it is an
+ * entry of the cache's `transient` group and has no row (D-3070). So each transient the reset can name goes by
+ * `delete_transient()`, which takes it off wherever it lives: the count rows, the renditions' wait, and the log keys
+ * that are whole names (`cbuild_lane_reset_logged()`). A log key that ends in a kit's ID, a failure's hash or a
+ * rendition's step is found by its row, so under a persistent cache it stays until its hour ends: WordPress's cache has
+ * no list of its keys, and emptying the `transient` group would take the kit's draft and every other plugin's.
+ *
  * @package CreativeBranding\SkateboardBuilder
  */
 
@@ -25,6 +32,28 @@ use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 
 if ( ! function_exists( 'cbuild_lane_reset' ) ) {
+	/**
+	 * The once-an-hour log keys that are whole names, each a `cbuild_logged_<key>` transient. LogKeysDocsTest holds
+	 * the list to the keys `src/` writes.
+	 *
+	 * @return list<string>
+	 */
+	function cbuild_lane_reset_logged(): array {
+		return array(
+			'graphic_file_not_deleted',
+			'graphic_name_key_changed',
+			'graphic_no_editor',
+			'graphic_no_folder',
+			'graphic_no_space',
+			'graphic_not_deleted',
+			'graphic_not_recorded',
+			'graphic_not_saved',
+			'graphic_site_full',
+			'graphic_view_not_saved',
+			'graphic_view_resize',
+		);
+	}
+
 	/**
 	 * Empties the site's graphics no order holds and its rate transients.
 	 *
@@ -55,6 +84,10 @@ if ( ! function_exists( 'cbuild_lane_reset' ) ) {
 		$logged = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( '_transient_' . Options::TRANSIENT_PREFIX . 'logged_' ) . '%' ) );
 		foreach ( $logged as $name ) {
 			$held += delete_transient( substr( (string) $name, strlen( '_transient_' ) ) ) ? 1 : 0;
+		}
+		// By name too: under a persistent object cache none of them has a row to be found by.
+		foreach ( cbuild_lane_reset_logged() as $key ) {
+			$held += delete_transient( Options::TRANSIENT_PREFIX . 'logged_' . $key ) ? 1 : 0;
 		}
 		$held += delete_transient( Options::RENDITIONS_FAILED ) ? 1 : 0;
 		return array(
