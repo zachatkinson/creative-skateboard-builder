@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Support\Fakes;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLayout;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLimits;
 use CreativeBranding\SkateboardBuilder\Port\PrintImages;
 
 /**
@@ -34,8 +35,25 @@ final class FakePrintImages implements PrintImages {
 	 */
 	public array $made = array();
 
+	/**
+	 * The limits it says its library draws under, or null for none of its own.
+	 */
+	public ?PrintLimits $limits = null;
+
+	/**
+	 * Each type its limits were asked for.
+	 *
+	 * @var list<string>
+	 */
+	public array $limited = array();
+
 	public function room(): ?int {
 		return $this->room;
+	}
+
+	public function limits( string $type ): ?PrintLimits {
+		$this->limited[] = $type;
+		return $this->limits;
 	}
 
 	public function make( string $from, PrintLayout $layout, string $to, string $type ): bool {

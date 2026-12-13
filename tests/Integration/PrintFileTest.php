@@ -36,6 +36,8 @@ use WP_Image_Editor_GD;
  */
 final class PrintFileTest extends IntegrationTestCase {
 
+	private const PAST_SIDE = 'No print file was made for Deck to print: it is larger than ImageMagick may draw on this server. Lower the print resolution in the settings, or ask the host to raise ImageMagick\'s width and height limits, then make it again from the Your own graphic box. Site Health says what the limits are.';
+
 	private const TOKEN = 'dddddddddddddddddddddddddddddddd';
 
 	private WC_Order $order;
@@ -246,11 +248,51 @@ final class PrintFileTest extends IntegrationTestCase {
 		$this->approve();
 		$this->make_due_files();
 		self::assertSame( '', $this->line()->get_meta( GraphicLineKeys::PRINT, true ), 'ImageMagick, the library here, drew nothing' );
-		self::assertContains( 'No print file was made for Deck to print: the server couldn\'t read the graphic or write the file. Make it again from the Your own graphic box.', $this->notes() );
+		// PERF-3 (D-3052): the limit is read first and named, where ImageMagick's own refusal said only that it failed.
+		self::assertContains( self::PAST_SIDE, $this->notes() );
 		$this->under_gd();
 		self::assertNull( $this->service( GraphicApproval::class )->again( $this->order->get_id(), $this->item ) );
 		$this->make_due_files();
 		self::assertSame( self::TOKEN . '.print.' . $this->item . '.png', $this->line()->get_meta( GraphicLineKeys::PRINT, true ), 'GD drew it' );
+	}
+
+	// The release audit's PERF-3 (D-3052): Debian 12's and Ubuntu 24.04's ImageMagick 6 takes 16,000 pixels a side, and
+	// a 600 DPI sheet is 19,650 tall. The limits are read before anything is drawn: the order's note names the limit
+	// and Site Health says the numbers, where the job failed with "couldn't read the graphic or write the file".
+	public function test_a_file_taller_than_imagemagick_may_draw_is_refused_by_name_and_site_health_says_so(): void {
+		update_option( 'cbuild_settings', array( 'graphic_print_dpi' => 600 ) );
+		foreach ( array( Imagick::RESOURCETYPE_WIDTH, Imagick::RESOURCETYPE_HEIGHT ) as $type ) {
+			$was             = Imagick::getResourceLimit( $type );
+			$this->restore[] = static fn(): bool => Imagick::setResourceLimit( $type, $was );
+			Imagick::setResourceLimit( $type, 16000 );
+		}
+		$this->approve();
+		$this->make_due_files();
+		self::assertSame( '', $this->line()->get_meta( GraphicLineKeys::PRINT, true ) );
+		self::assertContains( self::PAST_SIDE, $this->notes() );
+		$health = $this->service( \CreativeBranding\SkateboardBuilder\Health\PrintHealth::class );
+		$tests  = $health->tests( array( 'direct' => array() ) );
+		self::assertIsArray( $tests );
+		self::assertSame( array( $health, 'limited' ), $tests['direct']['cbuild_graphic_print']['test'] ?? null, 'Site Health has the test where ImageMagick makes the file' );
+		$result = $health->limited();
+		self::assertSame( 'recommended', $result['status'] );
+		self::assertSame( '<p>This site makes print files with ImageMagick, which the server holds to images of 16,000 by 16,000 pixels. At the shop&#039;s 600 DPI, a full-size deck&#039;s print file is 5,250 by 19,650 pixels, so it is not made, and the order&#039;s note says so.</p>', $result['description'] );
+		$this->under_gd();
+		self::assertSame( array( 'direct' => array() ), $health->tests( array( 'direct' => array() ) ), 'GD has no such limits' );
+	}
+
+	// The memory and the disk ImageMagick may use between them, less than the sheet and the graphic on it take.
+	public function test_a_file_past_imagemagicks_memory_and_disk_is_refused_by_name(): void {
+		update_option( 'cbuild_settings', array() );
+		foreach ( array( Imagick::RESOURCETYPE_MEMORY, Imagick::RESOURCETYPE_DISK ) as $type ) {
+			$was             = Imagick::getResourceLimit( $type );
+			$this->restore[] = static fn(): bool => Imagick::setResourceLimit( $type, $was );
+			Imagick::setResourceLimit( $type, 32 * 1048576 );
+		}
+		$this->approve();
+		$this->make_due_files();
+		self::assertSame( '', $this->line()->get_meta( GraphicLineKeys::PRINT, true ) );
+		self::assertContains( 'No print file was made for Deck to print: it takes more memory and disk space to draw than ImageMagick may use on this server. Lower the print resolution in the settings, or ask the host to raise ImageMagick\'s memory and disk limits, then make it again from the Your own graphic box. Site Health says more.', $this->notes() );
 	}
 
 	// #294 (D-2730): an image plugin's own editor in the place of WordPress's is the library it extends, for the print
@@ -301,6 +343,10 @@ final class PrintFileTest extends IntegrationTestCase {
 		$logged    = $container->get( \CreativeBranding\SkateboardBuilder\Port\Logger::class );
 		$images    = new class() implements \CreativeBranding\SkateboardBuilder\Port\PrintImages {
 			public function room(): ?int {
+				return null;
+			}
+
+			public function limits( string $type ): ?\CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLimits {
 				return null;
 			}
 

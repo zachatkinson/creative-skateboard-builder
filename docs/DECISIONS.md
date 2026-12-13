@@ -1845,6 +1845,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2985 · The cohesion findings in the PHP that are one line's move: P-4, P-6, P-7, P-14, P-20, and ALL-D-3 · 2026-12-12](#d-2985--the-cohesion-findings-in-the-php-that-are-one-lines-move-p-4-p-6-p-7-p-14-p-20-and-all-d-3--2026-12-12)
 - [D-3050 · The print benchmark's original is a photo, and PHP's memory is held for each file · 2026-12-12](#d-3050--the-print-benchmarks-original-is-a-photo-and-phps-memory-is-held-for-each-file--2026-12-12)
 - [D-3051 · ImageMagick writes the print file to the disk, and the profile goes into it there · 2026-12-12](#d-3051--imagemagick-writes-the-print-file-to-the-disk-and-the-profile-goes-into-it-there--2026-12-12)
+- [D-3052 · ImageMagick's limits are read before a print file is drawn, and a file past one is refused by name · 2026-12-12](#d-3052--imagemagicks-limits-are-read-before-a-print-file-is-drawn-and-a-file-past-one-is-refused-by-name--2026-12-12)
 - [D-3053 · ImageMagick deflates a print file's PNG at the fastest level · 2026-12-12](#d-3053--imagemagick-deflates-a-print-files-png-at-the-fastest-level--2026-12-12)
 
 ## The decisions
@@ -25856,6 +25857,18 @@ ALL-Q-4, with them: `StateRouteTest::test_a_failure_before_the_kit_is_read_write
 - `PrintFileTest::test_imagemagick_writes_the_file_itself_with_the_profile_its_one_colour_chunk` and `…::test_a_file_imagemagick_cant_draw_leaves_the_last_one_as_it_was`, new. Break, ImageMagick's colour chunks not excluded: "the header, the profile, the resolution and the picture … + 2 => 'cHRM'".
 - The benchmark (D-3050): "PHP's memory up 1.1 MB at its peak, 33.2 MB on disk" at 300 DPI and "up 1.2 MB at its peak, 102.2 MB on disk" at 600, where it was 103.5 MB and a fatal error.
 - `PrintFileTest`'s other tests and `EmbeddedProfileTest` pass unchanged.
+
+**Status:** Accepted.
+
+### D-3052 · ImageMagick's limits are read before a print file is drawn, and a file past one is refused by name · 2026-12-12
+
+**Context.** The release audit's PERF-3. A 600 DPI sheet for an 8.5 by 32.5 in deck is 5,250 by 19,650 pixels. Debian 12's and Ubuntu 24.04's ImageMagick 6 ships a policy.xml that holds an image to 16,000 pixels a side, 128 MP in memory, 256 MiB of memory and 1 GiB of disk. Past the side `newImage()` throws, `PrintFileJob` noted "the server couldn't read the graphic or write the file", and the shop had nothing to act on: the same words a missing file gets.
+
+**Decision.** `PrintImages::limits( $type )` answers the limits the library draws under, null for GD, whose memory `room()` holds (D-2504). `ImagickLimits::read()` reads width, height, area, memory and disk with `Imagick::getResourceLimit()`, a limit no policy sets read as the largest whole number, and the bytes a pixel from the build's depth, four channels: 8 at Q16, the fewest it is held in. `Domain\Graphic\PrintLimits::past()` answers `PrintLimit::Side` where the sheet or the turned graphic is wider or taller than an image may be, and `PrintLimit::Room` where the two, which are both held as one is set on the other, take more than the memory and the disk together, or the ones past the area take more than the disk. `PrintFiles::make()` asks after GD's room and before the disk's space, and the outcomes are `PrintOutcome::PastSide` and `PastRoom`, each with its note: which limit, to lower the resolution or ask the host to raise it, and that Site Health says more. `Health\PrintHealth` adds `cbuild_graphic_print` after the graphics' count where ImageMagick makes the file: good with the file's size at the shop's resolution and bleed for the longest popsicle deck, recommended past a limit, naming it, the numbers and policy.xml. It is recommended and not critical: the shop takes orders, and smaller decks at a lower resolution print.
+
+**Consequences.** Only what is sure to fail is refused: a file inside the limits may still fail for what else ImageMagick holds, and then the note is the general one, as before. The map limit is not counted, as it adds no room: a cache on the disk is counted against the disk whether or not it is mapped. `PrintLayout::sheet()` is the sheet's size from a deck's, which `of()` uses, and `box()` the turned graphic's, which `PrintMemory` now uses in place of its own sum. The port is 1.10.0's, so its new method breaks no one.
+
+**Tests.** `PrintFileTest::test_a_file_taller_than_imagemagick_may_draw_is_refused_by_name_and_site_health_says_so` and `test_a_file_past_imagemagicks_memory_and_disk_is_refused_by_name`, new, with `Imagick::setResourceLimit()` at Debian's 16,000 and at 32 MiB, and `test_the_library_wordpress_saves_with_draws_the_file`, whose note is now the named one. Red with the check off: "Failed asserting that an array contains 'No print file was made for Deck to print: it is larger than ImageMagick may draw on this server. …'" (PrintFileTest.php:272). Unit: `PrintLimitsTest`, `PrintHealthTest`, `PrintFilesTest::test_where_imagemagicks_limits_are_past_nothing_is_drawn_and_the_limit_is_named`, `GraphicHealthTest`, `ReviewWordsTest`, `SiteHealthTest`.
 
 **Status:** Accepted.
 

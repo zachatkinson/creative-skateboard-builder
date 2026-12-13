@@ -27,7 +27,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * an image editor the graphics are saved with can save each type a shopper may upload. Where one can't, every upload of
  * that type is refused, whatever the shopper does, so the test is critical (Cowork's 1.9.0 review, #294, D-2731). And
  * how many graphics no order holds the site keeps against Graphics the site keeps: recommended from four fifths, so the
- * shop hears before uploads are refused, and critical at the limit (#297, D-2732).
+ * shop hears before uploads are refused, and critical at the limit (#297, D-2732). The print file's test against
+ * ImageMagick's limits is `PrintHealth`'s, added here (the release audit's PERF-3, D-3052).
  * `SiteHealth` hooks it, and the container builds it only when Site Health asks for its tests, so no request builds
  * it at boot (D-2498, D-2549).
  *
@@ -57,8 +58,9 @@ final class GraphicHealth {
 	 * @param Closure(): UnsavedTypes $types  The types the shop takes no editor saves, built when a test runs.
 	 * @param Closure(): GraphicCount $count  How many graphics no order holds the site keeps, of how many it may.
 	 * @param Closure(): GraphicTerms $terms  How long a graphic no order holds is kept.
+	 * @param Closure(): PrintHealth  $printing The print file's test against ImageMagick's limits (PERF-3, D-3052).
 	 */
-	public function __construct( private Closure $types, private Closure $count, private Closure $terms ) {}
+	public function __construct( private Closure $types, private Closure $count, private Closure $terms, private Closure $printing ) {}
 
 	/**
 	 * Add the tests.
@@ -70,7 +72,8 @@ final class GraphicHealth {
 	 */
 	public function tests( mixed $tests ): mixed {
 		$tests = DirectTests::add( $tests, self::TEST_EDITOR, __( 'An image editor for shoppers\' graphics', 'creative-skateboard-builder' ), array( $this, 'editor' ) );
-		return DirectTests::add( $tests, self::TEST_COUNT, __( 'How many shoppers\' graphics the site keeps', 'creative-skateboard-builder' ), array( $this, 'count' ) );
+		$tests = DirectTests::add( $tests, self::TEST_COUNT, __( 'How many shoppers\' graphics the site keeps', 'creative-skateboard-builder' ), array( $this, 'count' ) );
+		return ( $this->printing )()->tests( $tests );
 	}
 
 	/**

@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Service;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintFile;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLayout;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLimit;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintMemory;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\SpaceMargin;
@@ -54,7 +55,8 @@ final class PrintFiles {
 
 	/**
 	 * Make a line's print file, and say how it went. Where GD makes it, the memory is asked first, and where it has no
-	 * room for every image GD holds at once, nothing is made (D-2504). Nor is it where the disk would keep less than the
+	 * room for every image GD holds at once, nothing is made (D-2504). Where ImageMagick makes it, nothing is made
+	 * where the file is past the limits its host sets (PERF-3, D-3052). Nor is it where the disk would keep less than the
 	 * shop's free space after the largest the file may be (D-2493, D-2550).
 	 *
 	 * @since 1.10.0
@@ -71,6 +73,11 @@ final class PrintFiles {
 		$room                                      = $this->images->room();
 		if ( null !== $room && $room < $pixels ) {
 			return PrintOutcome::NoMemory;
+		}
+		// Where ImageMagick makes it, its host's limits are read first: a file past one fails with no reason given.
+		$past = $this->images->limits( $type )?->past( $layout );
+		if ( null !== $past ) {
+			return PrintLimit::Side === $past ? PrintOutcome::PastSide : PrintOutcome::PastRoom;
 		}
 		if ( ! SpaceMargin::of( $this->graphics->settings() )->fits( $this->space->free(), PrintFile::most( $layout ) ) ) {
 			return PrintOutcome::NoSpace;

@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintFile;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLayout;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintMemory;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Service\PrintFiles;
@@ -127,6 +128,24 @@ final class PrintFilesTest extends TestCase {
 		$this->reviews->orders[40][7]['print'] = '';
 		self::assertSame( PrintOutcome::Failed, $this->files()->make( 40, 7 ) );
 		self::assertSame( '', $this->reviews->orders[40][7]['print'] );
+	}
+
+	// The release audit's PERF-3 (D-3052): where ImageMagick makes the file, the job reads the limits its host sets
+	// first, and a file past one is not drawn: the outcome names the limit, where ImageMagick's own refusal said only
+	// that the file was not made. Debian 12's ImageMagick 6 takes 16,000 pixels a side, and this deck's file at 600 DPI
+	// is 19,350 tall.
+	public function test_where_imagemagicks_limits_are_past_nothing_is_drawn_and_the_limit_is_named(): void {
+		$this->images->limits  = new PrintLimits( 16000, 16000, 128000000, 268435456, 1073741824, 8 );
+		self::assertSame( PrintOutcome::Made, $this->files()->make( 40, 7 ), 'the default 300 DPI is inside them' );
+		self::assertSame( array( 'png' ), $this->images->limited, 'asked of the library that makes the type' );
+		$this->images->made    = array();
+		$this->terms->settings = array( 'graphic_print_dpi' => 600, 'graphic_print_type' => 'jpeg' );
+		self::assertSame( PrintOutcome::PastSide, $this->files()->make( 40, 7 ) );
+		self::assertSame( array( 'png', 'jpeg' ), $this->images->limited );
+		$this->terms->settings = array();
+		$this->images->limits  = new PrintLimits( 16000, 16000, 128000000, 268435456, 0, 8 );
+		self::assertSame( PrintOutcome::PastRoom, $this->files()->make( 40, 7 ), 'more than its memory, and no disk' );
+		self::assertSame( array(), $this->images->made, 'nothing drawn' );
 	}
 
 	// The print file and memory (D-2504): where GD makes the file, the job asks first how many pixels the memory leaves

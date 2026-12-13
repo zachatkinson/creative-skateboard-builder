@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLayout;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLimits;
 use CreativeBranding\SkateboardBuilder\Port\PrintImages;
 use CreativeBranding\SkateboardBuilder\Support\LocalDisk;
 use CreativeBranding\SkateboardBuilder\Support\SrgbFile;
@@ -44,6 +45,17 @@ final class WpPrintImages implements PrintImages {
 	 */
 	public function room(): ?int {
 		return WpGdRoom::pixels();
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param string $type `png` or `jpeg`.
+	 */
+	public function limits( string $type ): ?PrintLimits {
+		return self::imagick( $type ) ? ImagickLimits::read() : null;
 	}
 
 	/**
