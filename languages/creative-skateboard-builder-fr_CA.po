@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-13T18:59:52+00:00\n"
+"PO-Revision-Date: 2026-12-13T19:39:52+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.10.0\n"
@@ -154,9 +154,9 @@ msgstr "Importation et exportation"
 msgid "Catalogue check"
 msgstr "Vérification du catalogue"
 
-#: src/Admin/BuilderHooks.php:126
-#: src/Admin/BuilderHooks.php:127
-#: src/Admin/SettingsPage.php:138
+#: src/Admin/BuilderHooks.php:128
+#: src/Admin/BuilderHooks.php:129
+#: src/Admin/SettingsPage.php:139
 #: templates/admin/builder-header.php:56
 #: templates/admin/check.php:38
 #: templates/admin/import.php:38
@@ -1116,7 +1116,7 @@ msgstr "Lien vers ce montage"
 #: src/Admin/BuildTab/Switches.php:138
 #: src/Order/GraphicReviewBox.php:108
 #: src/Words/ProofWords.php:43
-#: templates/builder/graphic.php:25
+#: templates/builder/graphic.php:26
 msgid "Your own graphic"
 msgstr "Votre propre image"
 
@@ -3216,19 +3216,19 @@ msgstr "Les fichiers des clients sont limités à %s Mo, le maximum que ce rése
 msgid "Shoppers' files are held to %s MB, the most this site takes in one upload."
 msgstr "Les fichiers des clients sont limités à %s Mo, le maximum que ce site accepte par téléversement."
 
-#: src/Admin/SettingsPage.php:298
+#: src/Admin/SettingsPage.php:299
 msgid "First"
 msgstr "Première"
 
-#: src/Admin/SettingsPage.php:299
+#: src/Admin/SettingsPage.php:300
 msgid "Second"
 msgstr "Deuxième"
 
-#: src/Admin/SettingsPage.php:300
+#: src/Admin/SettingsPage.php:301
 msgid "Third"
 msgstr "Troisième"
 
-#: src/Admin/SettingsPage.php:321
+#: src/Admin/SettingsPage.php:322
 msgid "The settings were not saved. Each problem is shown beside its field."
 msgstr "Les réglages n’ont pas été enregistrés. Chaque problème est indiqué à côté de son champ."
 
@@ -8004,103 +8004,103 @@ msgstr "Aller à l’étape"
 msgid "Back to the shop"
 msgstr "Retour à la boutique"
 
-#: templates/builder/graphic.php:29
+#: templates/builder/graphic.php:30
 msgid "This shop can't take your own graphic right now. This deck is a blank, so it comes with no graphic."
 msgstr "Cette boutique ne peut pas accepter votre propre image pour le moment. Cette planche est vierge, alors elle arrive sans image."
 
-#: templates/builder/graphic.php:44
+#: templates/builder/graphic.php:45
 msgid "Your image"
 msgstr "Votre image"
 
-#: templates/builder/graphic.php:44
+#: templates/builder/graphic.php:45
 msgid "Use another image"
 msgstr "Utiliser une autre image"
 
-#: templates/builder/graphic.php:46
+#: templates/builder/graphic.php:47
 msgid "Upload only an image you own or have permission to print. The shop can refuse any graphic."
 msgstr "Téléversez seulement une image qui vous appartient ou que vous avez la permission d’imprimer. La boutique peut refuser n’importe quelle image."
 
-#: templates/builder/graphic.php:49
+#: templates/builder/graphic.php:50
 msgid "Upload"
 msgstr "Téléverser"
 
-#: templates/builder/graphic.php:58
+#: templates/builder/graphic.php:59
 msgid "Your graphic on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes"
 msgstr "Votre image sur la planche, nez vers le haut, avec la ligne de coupe, le fond perdu, la zone sûre et les trous des trucks"
 
-#: templates/builder/graphic.php:78
+#: templates/builder/graphic.php:79
 msgid "Place your graphic. Arrow keys move it, plus and minus scale it, and [ and ] turn it 1°."
 msgstr "Placez votre image. Les flèches la déplacent, plus et moins changent sa taille, et [ et ] la tournent de 1°."
 
-#: templates/builder/graphic.php:78
+#: templates/builder/graphic.php:79
 msgid "Place your graphic. Drag it to move it, pinch it to scale it, and turn it with the buttons."
 msgstr "Placez votre image. Faites-la glisser pour la déplacer, pincez-la pour changer sa taille, et tournez-la avec les boutons."
 
-#: templates/builder/graphic.php:80
+#: templates/builder/graphic.php:81
 msgid "Move graphic up"
 msgstr "Déplacer l’image vers le haut"
 
-#: templates/builder/graphic.php:81
+#: templates/builder/graphic.php:82
 msgid "Move graphic down"
 msgstr "Déplacer l’image vers le bas"
 
-#: templates/builder/graphic.php:82
+#: templates/builder/graphic.php:83
 msgid "Move graphic left"
 msgstr "Déplacer l’image à gauche"
 
-#: templates/builder/graphic.php:83
+#: templates/builder/graphic.php:84
 msgid "Move graphic right"
 msgstr "Déplacer l’image à droite"
 
-#: templates/builder/graphic.php:86
+#: templates/builder/graphic.php:87
 msgid "Larger"
 msgstr "Plus grand"
 
-#: templates/builder/graphic.php:87
+#: templates/builder/graphic.php:88
 msgid "Smaller"
 msgstr "Plus petit"
 
-#: templates/builder/graphic.php:88
+#: templates/builder/graphic.php:89
 msgid "Turn left 90°"
 msgstr "Tourner à gauche de 90°"
 
-#: templates/builder/graphic.php:89
+#: templates/builder/graphic.php:90
 msgid "Turn right 90°"
 msgstr "Tourner à droite de 90°"
 
-#: templates/builder/graphic.php:90
+#: templates/builder/graphic.php:91
 msgid "Turn left 1°"
 msgstr "Tourner à gauche de 1°"
 
-#: templates/builder/graphic.php:91
+#: templates/builder/graphic.php:92
 msgid "Turn right 1°"
 msgstr "Tourner à droite de 1°"
 
-#: templates/builder/graphic.php:94
+#: templates/builder/graphic.php:95
 msgid "Fit to deck"
 msgstr "Ajuster à la planche"
 
-#: templates/builder/graphic.php:95
+#: templates/builder/graphic.php:96
 msgid "Fill to edges"
 msgstr "Remplir jusqu’aux bords"
 
-#: templates/builder/graphic.php:96
+#: templates/builder/graphic.php:97
 msgid "Reset"
 msgstr "Réinitialiser"
 
-#: templates/builder/graphic.php:102
+#: templates/builder/graphic.php:103
 msgid "Solid line: the cut line, where the deck is cut"
 msgstr "Ligne pleine : la ligne de coupe, où la planche est découpée"
 
-#: templates/builder/graphic.php:105
+#: templates/builder/graphic.php:106
 msgid "Rings: the truck holes"
 msgstr "Anneaux : les trous des trucks"
 
-#: templates/builder/graphic.php:112
+#: templates/builder/graphic.php:113
 msgid "Remove graphic"
 msgstr "Retirer l’image"
 
-#: templates/builder/graphic.php:114
+#: templates/builder/graphic.php:115
 msgid "You check the proof and confirm it at the review, before you add the build to your cart."
 msgstr "Vous vérifiez l’épreuve et la confirmez au récapitulatif, avant d’ajouter le montage à votre panier."
 

@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-13T18:59:47+00:00\n"
+"POT-Creation-Date: 2026-12-13T19:39:48+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.10.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -155,9 +155,9 @@ msgstr ""
 msgid "Catalogue check"
 msgstr ""
 
-#: src/Admin/BuilderHooks.php:126
-#: src/Admin/BuilderHooks.php:127
-#: src/Admin/SettingsPage.php:138
+#: src/Admin/BuilderHooks.php:128
+#: src/Admin/BuilderHooks.php:129
+#: src/Admin/SettingsPage.php:139
 #: templates/admin/builder-header.php:56
 #: templates/admin/check.php:38
 #: templates/admin/import.php:38
@@ -1117,7 +1117,7 @@ msgstr ""
 #: src/Admin/BuildTab/Switches.php:138
 #: src/Order/GraphicReviewBox.php:108
 #: src/Words/ProofWords.php:43
-#: templates/builder/graphic.php:25
+#: templates/builder/graphic.php:26
 msgid "Your own graphic"
 msgstr ""
 
@@ -3217,19 +3217,19 @@ msgstr ""
 msgid "Shoppers' files are held to %s MB, the most this site takes in one upload."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:298
+#: src/Admin/SettingsPage.php:299
 msgid "First"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:299
+#: src/Admin/SettingsPage.php:300
 msgid "Second"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:300
+#: src/Admin/SettingsPage.php:301
 msgid "Third"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:321
+#: src/Admin/SettingsPage.php:322
 msgid "The settings were not saved. Each problem is shown beside its field."
 msgstr ""
 
@@ -8005,103 +8005,103 @@ msgstr ""
 msgid "Back to the shop"
 msgstr ""
 
-#: templates/builder/graphic.php:29
+#: templates/builder/graphic.php:30
 msgid "This shop can't take your own graphic right now. This deck is a blank, so it comes with no graphic."
 msgstr ""
 
-#: templates/builder/graphic.php:44
+#: templates/builder/graphic.php:45
 msgid "Your image"
 msgstr ""
 
-#: templates/builder/graphic.php:44
+#: templates/builder/graphic.php:45
 msgid "Use another image"
 msgstr ""
 
-#: templates/builder/graphic.php:46
+#: templates/builder/graphic.php:47
 msgid "Upload only an image you own or have permission to print. The shop can refuse any graphic."
 msgstr ""
 
-#: templates/builder/graphic.php:49
+#: templates/builder/graphic.php:50
 msgid "Upload"
 msgstr ""
 
-#: templates/builder/graphic.php:58
+#: templates/builder/graphic.php:59
 msgid "Your graphic on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes"
 msgstr ""
 
-#: templates/builder/graphic.php:78
+#: templates/builder/graphic.php:79
 msgid "Place your graphic. Arrow keys move it, plus and minus scale it, and [ and ] turn it 1°."
 msgstr ""
 
-#: templates/builder/graphic.php:78
+#: templates/builder/graphic.php:79
 msgid "Place your graphic. Drag it to move it, pinch it to scale it, and turn it with the buttons."
 msgstr ""
 
-#: templates/builder/graphic.php:80
+#: templates/builder/graphic.php:81
 msgid "Move graphic up"
 msgstr ""
 
-#: templates/builder/graphic.php:81
+#: templates/builder/graphic.php:82
 msgid "Move graphic down"
 msgstr ""
 
-#: templates/builder/graphic.php:82
+#: templates/builder/graphic.php:83
 msgid "Move graphic left"
 msgstr ""
 
-#: templates/builder/graphic.php:83
+#: templates/builder/graphic.php:84
 msgid "Move graphic right"
 msgstr ""
 
-#: templates/builder/graphic.php:86
+#: templates/builder/graphic.php:87
 msgid "Larger"
 msgstr ""
 
-#: templates/builder/graphic.php:87
+#: templates/builder/graphic.php:88
 msgid "Smaller"
 msgstr ""
 
-#: templates/builder/graphic.php:88
+#: templates/builder/graphic.php:89
 msgid "Turn left 90°"
 msgstr ""
 
-#: templates/builder/graphic.php:89
+#: templates/builder/graphic.php:90
 msgid "Turn right 90°"
 msgstr ""
 
-#: templates/builder/graphic.php:90
+#: templates/builder/graphic.php:91
 msgid "Turn left 1°"
 msgstr ""
 
-#: templates/builder/graphic.php:91
+#: templates/builder/graphic.php:92
 msgid "Turn right 1°"
 msgstr ""
 
-#: templates/builder/graphic.php:94
+#: templates/builder/graphic.php:95
 msgid "Fit to deck"
 msgstr ""
 
-#: templates/builder/graphic.php:95
+#: templates/builder/graphic.php:96
 msgid "Fill to edges"
 msgstr ""
 
-#: templates/builder/graphic.php:96
+#: templates/builder/graphic.php:97
 msgid "Reset"
 msgstr ""
 
-#: templates/builder/graphic.php:102
+#: templates/builder/graphic.php:103
 msgid "Solid line: the cut line, where the deck is cut"
 msgstr ""
 
-#: templates/builder/graphic.php:105
+#: templates/builder/graphic.php:106
 msgid "Rings: the truck holes"
 msgstr ""
 
-#: templates/builder/graphic.php:112
+#: templates/builder/graphic.php:113
 msgid "Remove graphic"
 msgstr ""
 
-#: templates/builder/graphic.php:114
+#: templates/builder/graphic.php:115
 msgid "You check the proof and confirm it at the review, before you add the build to your cart."
 msgstr ""
 
