@@ -1848,6 +1848,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3052 · ImageMagick's limits are read before a print file is drawn, and a file past one is refused by name · 2026-12-12](#d-3052--imagemagicks-limits-are-read-before-a-print-file-is-drawn-and-a-file-past-one-is-refused-by-name--2026-12-12)
 - [D-3053 · ImageMagick deflates a print file's PNG at the fastest level · 2026-12-12](#d-3053--imagemagick-deflates-a-print-files-png-at-the-fastest-level--2026-12-12)
 - [D-3054 · A cart add with a graphic works the build out once for it · 2026-12-12](#d-3054--a-cart-add-with-a-graphic-works-the-build-out-once-for-it--2026-12-12)
+- [D-3055 · A placement reads the one deck it names · 2026-12-12](#d-3055--a-placement-reads-the-one-deck-it-names--2026-12-12)
 
 ## The decisions
 
@@ -25894,5 +25895,17 @@ ALL-Q-4, with them: `StateRouteTest::test_a_failure_before_the_kit_is_read_write
 **Consequences.** The deck judged is the one the whole build counts, where `refusal()` and `line()` read a state with the deck alone. They are the same deck: a state counts the pick that is one of its slot's parts, whatever else is picked. A deck sent that differs from the one counted was `NotOnDeck` before by the state's own check and is `NotOnDeck` now by the comparison.
 
 **Tests.** `CartBenchmarkTest::test_adding_a_build_with_the_shoppers_own_graphic_is_inside_its_queries`, new, 58 queries at most. Red before the change: "The queries of an add with a graphic. Failed asserting that 71 is equal to 58 or is less than 58." After, four runs: 57 queries each, medians 41.7, 41.7, 43.1 and 42.3 ms. `GraphicCheckoutTest::test_the_build_is_worked_out_once_for_the_judging_and_the_line` (unit) holds the kit read once. The integration `GraphicCheckoutTest` and `CartAddTest` are unchanged and green.
+
+**Status:** Accepted.
+
+### D-3055 · A placement reads the one deck it names · 2026-12-12
+
+**Context.** The release audit's PERF-4. `ArtPlacing::deckOf()` asked `BuildState::of()` with the deck alone to learn that the deck is one the kit's deck step offers, for every placement of a drag, one each 150 ms, and for the plain form's check. A state reads every slot's candidates and walks the fit engine over them. The placement benchmark's kit has seven parts, one a slot, so it showed 10 queries and 4 ms. On the state route's kit of 2,000 parts, on lane 1 on 12 December beside other lanes' suites, two runs: the first placement with nothing kept 126.7 and 72.9 ms and 35 queries, and the 30 after it 80.7 and 54.0 ms at the median, 155.7 ms at the slowest, 8 queries each. That is over half the editor's beat, and at the slowest all of it.
+
+**Decision.** `Service\OfferedDeck::of( $kit, $deck )`, new in 1.10.0, reads the kit, its deck slot and the one part through `Kits::picked()`, which answers a part only where it is one of the slot's and one a shopper could be shown and could buy, as the cart reads a build's parts (D-134). `ArtPlacing::withOffered()` takes it, wired in `Wiring\Additions` beside `withPrinting()` and `withRemoved()`, and `deckOf()` asks it; a placing an earlier container builds has none and works the build out as 1.9.0 did. A build the shop can't price placed nothing, since the state threw, and still places nothing: `OfferedDeck` asks the pricer for the kit's quote with no part and assembly on, which throws for the two causes that are the shop's, a discount out of range and more price decimals than a fee has.
+
+**Consequences.** After, three runs: the first placement 24.8 to 44.2 ms and 25 queries, the 30 after it 2.7 to 6.1 ms at the median, 9.5 ms at the slowest, 1 query each. The deck is read from the shop as it is now and not from the parts' kept rows, so a deck unpublished a moment ago is refused a moment sooner. The priceability check is narrower than a state's in one way and wider in another: a state with the deck alone priced the kit's presets, and asked for the fee only where a preset or the build had assembly, so a kit with no preset and a fee the currency can't hold placed a graphic that could never be ordered; it now places none. Flagged for the owner with this entry.
+
+**Tests.** `StateRouteBenchmarkTest::test_a_placement_on_a_kit_of_2000_parts_reads_the_one_deck`, new, held by its queries, 25 for the first and 1 for each after, the times printed. Red before: "A placement's queries, with nothing kept. Failed asserting that 35 is equal to 25 or is less than 25." Unit: `OfferedDeckTest`, and `ArtPlacingTest`, whose placing is now the container's, with `test_a_placement_reads_the_one_deck_and_works_no_build_out`, `test_a_shop_whose_builds_cannot_be_priced_places_nothing_and_reads_no_deck` and `test_an_earlier_containers_placing_refuses_the_same_decks` holding both paths to the same answers.
 
 **Status:** Accepted.

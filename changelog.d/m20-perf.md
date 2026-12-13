@@ -4,6 +4,7 @@
 - ImageMagick writes a print file's PNG at the fastest deflate level: a photo's 600 DPI file took over a minute to write, past a background job's 30 seconds, and now takes about 12 seconds and is a fifth larger. The picture is the same (D-3053).
 - A print file larger than the server lets ImageMagick draw is refused before it is drawn, and the order's note says which limit it is past and what to ask the host, where it said only that the file could not be read or written. Debian 12's and Ubuntu 24.04's ImageMagick 6 takes 16,000 pixels a side, and a 600 DPI file is 19,650 tall. Site Health gains a test, `cbuild_graphic_print`, with the numbers (D-3052).
 - Adding a build with the shopper's own graphic to the cart works the build out once for the graphic, where it did three times: 57 queries in place of 71 on a seven-part build, as many as an add with no graphic (D-3054).
+- A placement in the graphic editor reads the one deck it names, where it worked the whole build out: on a kit of 2,000 parts a drag's placement takes about 5 ms and one query, where it took 54 to 81 ms and eight, against the editor's 150 ms beat (D-3055).
 
 ### Changed
 

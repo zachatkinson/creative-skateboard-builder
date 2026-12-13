@@ -44,11 +44,11 @@ final class GraphicPlacementBenchmarkTest extends CartTestCase {
 	private const BUDGET = 10.0;
 
 	/**
-	 * The most queries a placement makes, as measured on 9 December 2026: the placements' count read and written (2),
-	 * the kit's build worked out to check the deck is its deck step's (7, one part each, as `BuildState` reads a build's
-	 * parts) and the visit's session written (1) (D-2682).
+	 * The most queries a placement makes: the placements' count read and written (2) and the visit's session written
+	 * (1). Ten as measured on 9 December 2026 (D-2682), seven of them the kit's build worked out to check the deck is
+	 * its deck step's; from the release audit's PERF-4 the one deck is read, here from what the request keeps (D-3055).
 	 */
-	private const QUERIES = 10;
+	private const QUERIES = 3;
 
 	/**
 	 * The placements timed, as a drag of four and a half seconds sends.

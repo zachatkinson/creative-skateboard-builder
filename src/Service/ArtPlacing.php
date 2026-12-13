@@ -286,8 +286,30 @@ final class ArtPlacing {
 	}
 
 	/**
+	 * Reads the one deck a placement names, since 1.10.0's audit, given by the container through `withOffered()`.
+	 * Without it the deck is found by working the whole build out, as 1.9.0 did.
+	 *
+	 * @var OfferedDeck|null
+	 */
+	private ?OfferedDeck $offered = null;
+
+	/**
+	 * This placing, reading the one deck a placement names and not every slot's parts (the release audit's PERF-4,
+	 * D-3055).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param OfferedDeck $offered Reads a deck as the kit's deck step offers it.
+	 */
+	public function withOffered( OfferedDeck $offered ): self {
+		$placing          = clone $this;
+		$placing->offered = $offered;
+		return $placing;
+	}
+
+	/**
 	 * The deck's sizes, where the kit offers a graphic and the part is one its deck step takes that takes one; null
-	 * otherwise, and where the build cannot be priced.
+	 * otherwise, and where the build cannot be priced. The one deck is read where the container gave `OfferedDeck`.
 	 *
 	 * @param int $kit  The kit product's ID.
 	 * @param int $deck The deck's part ID.
@@ -295,6 +317,10 @@ final class ArtPlacing {
 	private function deckOf( int $kit, int $deck ): ?DeckSize {
 		if ( ! $this->decks->offered( $kit ) || ! $this->decks->takes( $deck ) ) {
 			return null;
+		}
+		if ( null !== $this->offered ) {
+			$found = $this->offered->of( $kit, $deck );
+			return null === $found ? null : $this->sizeOf( $found[0], $found[1]->picture );
 		}
 		try {
 			$state = $this->states->of( $kit, array( SlotKey::DECK => $deck ) );

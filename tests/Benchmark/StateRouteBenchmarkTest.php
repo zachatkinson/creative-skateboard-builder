@@ -13,6 +13,8 @@ use CreativeBranding\SkateboardBuilder\Adapter\WooKits;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
+use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\PlacedArts;
@@ -113,6 +115,16 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 	);
 
 	/**
+	 * The queries a placement on the kit that offers a graphic may ask, the first with nothing kept and each after it
+	 * in a drag, each its measured count on lane 1, 12 Dec: 25 and 1, where working the build out asked 35 and 8
+	 * (PERF-4, D-3055).
+	 */
+	private const PLACING = array(
+		'cold' => 25,
+		'warm' => 1,
+	);
+
+	/**
 	 * The time a request is held to here: the budget, scaled by the runner's speed on a shared runner (D-124, D-171).
 	 */
 	private static function limit(): float {
@@ -186,18 +198,16 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 		}
 	}
 
-	public function test_the_state_route_answers_within_80_ms_at_p95_with_500_candidates_in_a_slot(): void {
-		self::say( RunnerSpeed::line( self::BUDGET ) );
-		$_SERVER['REMOTE_ADDR'] = '203.0.113.7';
-		rest_get_server();
-		$this->service( StateRoute::class )->register();
-		$this->service( \CreativeBranding\SkateboardBuilder\Hooks\CardHooks::class )->register();
-		$this->restRoutes();
-
+	/**
+	 * The shop's 2,000 parts, each indexed, and the kit's slots, each fed by its parts' category.
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<string, list<int>>}
+	 */
+	private function stocked(): array {
 		$slots = KitDocuments::slots();
 		$ids   = array();
 		foreach ( $slots['slots'] as $at => $slot ) {
-			$category                        = self::factory()->term->create( array( 'taxonomy' => 'product_cat' ) );
+			$category                         = self::factory()->term->create( array( 'taxonomy' => 'product_cat' ) );
 			$slots['slots'][ $at ]['sources'] = array( 'categories' => array( $category ) );
 			for ( $n = 0; $n < self::PARTS[ $slot['key'] ]; $n++ ) {
 				$product = new WC_Product_Simple();
@@ -213,6 +223,18 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 				$ids[ $slot['key'] ][] = $product->get_id();
 			}
 		}
+		return array( $slots, $ids );
+	}
+
+	public function test_the_state_route_answers_within_80_ms_at_p95_with_500_candidates_in_a_slot(): void {
+		self::say( RunnerSpeed::line( self::BUDGET ) );
+		$_SERVER['REMOTE_ADDR'] = '203.0.113.7';
+		rest_get_server();
+		$this->service( StateRoute::class )->register();
+		$this->service( \CreativeBranding\SkateboardBuilder\Hooks\CardHooks::class )->register();
+		$this->restRoutes();
+
+		[ $slots, $ids ] = $this->stocked();
 		// The most presets a kit has, six, each worked out as a build on every answer (D-151).
 		$presets = array();
 		for ( $n = 0; $n < 6; $n++ ) {
@@ -578,5 +600,53 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 		// ALL-L-4 (D-2958): scaled on a shared runner as the route's budget is, where a bare second was held before.
 		self::assertLessThan( RunnerSpeed::limit( 1000 ), max( $batches ), 'a batch is one request of the queue\'s' );
 		unset( $_SERVER['REMOTE_ADDR'] );
+	}
+
+	// The release audit's PERF-4 (D-3055): a placement checks that the deck is one the kit's deck step offers, once
+	// for each of a drag's, one every 150 ms. It worked the whole build out to learn it, every slot's parts read and
+	// walked; it reads the one deck. Cold, as the first of a drag is, and the ones after it. Held by its queries,
+	// which do not move with the machine; the time is printed.
+	public function test_a_placement_on_a_kit_of_2000_parts_reads_the_one_deck(): void {
+		[ $slots, $ids ] = $this->stocked();
+		$own             = KitFactory::kit(
+			'Complete with your own graphic',
+			array(
+				Options::META_KIT_SLOTS    => $slots,
+				Options::META_KIT_SETTINGS => array(
+					'schema_version' => 1,
+					'own_graphic'    => true,
+				),
+			)
+		)->get_id();
+		$deck            = wc_get_product( $ids['deck'][0] );
+		$deck->update_meta_data( GraphicKeys::DECK, 'yes' );
+		$deck->save();
+		add_filter( 'woocommerce_set_cookie_enabled', '__return_false' );
+		WC()->initialize_session();
+		WC()->session->set( GraphicKeys::SESSION, '0123456789abcdef0123456789abcdef' );
+		$this->service( GraphicStore::class )->add( new Graphic( 'abcdefabcdefabcdefabcdefabcdef34', GraphicOwner::session( '0123456789abcdef0123456789abcdef' )->key, GraphicType::Png, 2550, 9600, 1000, new DateTimeImmutable( '2026-12-08 12:00:00', new DateTimeZone( 'UTC' ) ), 0 ) );
+		// The parts' rows as a shop's are between changes, kept by the answer the editor opened on.
+		self::assertNotNull( $this->service( \CreativeBranding\SkateboardBuilder\Service\BuildState::class )->of( $own, array( 'deck' => $ids['deck'][0] ) ) );
+		$placing = $this->service( ArtPlacing::class );
+		$place   = static function ( int $step ) use ( $placing, $own, $ids ): array {
+			$before  = get_num_queries();
+			$started = hrtime( true );
+			$placed  = $placing->place( $own, $ids['deck'][0], 'abcdefabcdefabcdefabcdefabcdef34', new Placement( 254 * $step, 2540 * $step, 215900 - 1270 * $step, $step ) );
+			$took    = ( hrtime( true ) - $started ) / 1e6;
+			self::assertSame( $ids['deck'][0], $placed?->deck, 'placed on the deck' );
+			return array( $took, get_num_queries() - $before );
+		};
+		wp_cache_flush();
+		[ $first, $cold ] = $place( 1 );
+		$times            = array();
+		$warm             = array();
+		for ( $step = 2; $step <= 31; ++$step ) {
+			[ $times[], $warm[] ] = $place( $step );
+		}
+		sort( $times );
+		self::say( sprintf( 'a placement on the kit of 2,000 parts, the first with nothing kept: %.1f ms, %d queries; the 30 after it: median %.1f ms, slowest %.1f ms, %d queries at most', $first, $cold, $times[15], max( $times ), max( $warm ) ) );
+		self::assertNull( $placing->place( $own, $ids['trucks'][0], 'abcdefabcdefabcdefabcdefabcdef34', new Placement( 0, 0, 215900, 0 ) ), 'a truck is no deck of the kit\'s' );
+		self::assertLessThanOrEqual( self::PLACING['cold'], $cold, 'A placement\'s queries, with nothing kept.' );
+		self::assertLessThanOrEqual( self::PLACING['warm'], max( $warm ), 'A placement\'s queries, in a drag.' );
 	}
 }

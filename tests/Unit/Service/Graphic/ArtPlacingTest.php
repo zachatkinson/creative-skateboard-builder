@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
+use CreativeBranding\SkateboardBuilder\Service\OfferedDeck;
 use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
 use CreativeBranding\SkateboardBuilder\Service\RemovedGraphics;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
@@ -60,6 +61,9 @@ final class ArtPlacingTest extends TestCase {
 
 	private ArtPlacing $placing;
 
+	/** The placing as 1.9.0's container builds it, with no deck read alone. */
+	private ArtPlacing $earlier;
+
 	private InMemoryKits $kits;
 
 	private FakeMoney $money;
@@ -86,7 +90,9 @@ final class ArtPlacingTest extends TestCase {
 		$this->placed  = new InMemoryPlacedArts();
 		$placed        = $this->placed;
 		$own           = new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ) );
-		$this->placing = new ArtPlacing( new BuildState( $kits, new InMemoryShopSettings(), new FakeLogger(), $this->money, new ShopFit() ), $own, $this->graphics, $placed );
+		$this->earlier = new ArtPlacing( new BuildState( $kits, new InMemoryShopSettings(), new FakeLogger(), $this->money, new ShopFit() ), $own, $this->graphics, $placed );
+		// As the container builds it: a placement's deck read alone (PERF-4, D-3055).
+		$this->placing = $this->earlier->withOffered( new OfferedDeck( $kits, new InMemoryShopSettings(), $this->money ) );
 		$placed->keep( self::KIT, self::TOKEN, '0,0,215900,0' );
 	}
 
@@ -217,6 +223,38 @@ final class ArtPlacingTest extends TestCase {
 			self::assertNull( $this->placing->place( self::KIT, $deck, self::TOKEN, Frame::Fit ), (string) $deck );
 		}
 		self::assertSame( '0,0,215900,0', $this->placed->of( self::KIT )['at'] ?? null, 'what was kept stays' );
+	}
+
+	// The release audit's PERF-4 (D-3055): a placement read every slot's parts and walked the fit engine to learn that
+	// its deck is one the kit's deck step offers. It reads the one deck, and the answer is the same.
+	public function test_a_placement_reads_the_one_deck_and_works_no_build_out(): void {
+		$sent   = new Placement( 10, -20, 100000, 45 );
+		$placed = $this->placing->place( self::KIT, self::DECK, self::TOKEN, $sent );
+		self::assertNotNull( $placed );
+		self::assertSame( 0, $this->kits->offered, 'no slot\'s parts are read' );
+		self::assertSame( array( self::DECK ), $this->kits->picked, 'the deck alone is' );
+		self::assertEquals( $this->earlier->place( self::KIT, self::DECK, self::TOKEN, $sent ), $placed, 'as working the build out answers' );
+		self::assertGreaterThan( 0, $this->kits->offered, 'which an earlier container\'s placing still does' );
+	}
+
+	public function test_a_shop_whose_builds_cannot_be_priced_places_nothing_and_reads_no_deck(): void {
+		$this->money->decimals = 9;
+		self::assertNull( $this->placing->place( self::KIT, self::DECK, self::TOKEN, Frame::Fit ) );
+		self::assertSame( array(), $this->kits->picked, 'refused before the deck is read' );
+		self::assertTrue( $this->placing->refusesDeck( self::KIT, self::DECK ) );
+		self::assertNull( $this->earlier->place( self::KIT, self::DECK, self::TOKEN, Frame::Fit ), 'as before' );
+	}
+
+	public function test_an_earlier_containers_placing_refuses_the_same_decks(): void {
+		$this->graphics->takers = array( self::DECK, self::UNMEASURED, 999 );
+		foreach ( array( self::PLAIN, self::UNMEASURED, 999 ) as $deck ) {
+			self::assertNull( $this->earlier->place( self::KIT, $deck, self::TOKEN, Frame::Fit ), (string) $deck );
+			self::assertNull( $this->placing->place( self::KIT, $deck, self::TOKEN, Frame::Fit ), (string) $deck );
+		}
+		$this->graphics->offering = array( self::KIT, 8 );
+		self::assertTrue( $this->earlier->refusesDeck( 8, self::DECK ), 'a kit the shop no longer has' );
+		self::assertFalse( $this->earlier->refusesDeck( self::KIT, self::DECK ) );
+		self::assertFalse( $this->placing->refusesDeck( self::KIT, self::DECK ) );
 	}
 
 	public function test_a_deck_with_no_width_shows_no_graphic(): void {
