@@ -77,6 +77,14 @@ final class PreviousMethodsRuleTest extends RuleTestCase {
 		}
 	}
 
+	// The cohesion review's P-17 (D-3026): a value narrowed to a new interface that has the method was reported for
+	// the previous release's interface it was declared as, so each such call went through a private method typed to
+	// the new interface, nine of them.
+	public function test_a_value_narrowed_to_a_new_interface_that_has_the_method_is_not_reported(): void {
+		$said = static fn( string $port ): string => 'CreativeBranding\\SkateboardBuilder\\Port\\' . $port . '::fresh() is not a method of the previous release\'s CreativeBranding\\SkateboardBuilder\\Port\\' . $port . '. ' . PreviousMethodsRule::RULE;
+		$this->analyse( array( __DIR__ . '/data/Narrowed.php' ), array( array( $said( 'GraphicFiles' ), 41 ), array( $said( 'GraphicStore' ), 41 ), array( $said( 'GraphicFiles' ), 51 ) ) );
+	}
+
 	public function test_a_call_on_a_class_the_previous_release_never_loads_is_not_reported(): void {
 		$this->never = (string) tempnam( sys_get_temp_dir(), 'never' );
 		file_put_contents( $this->never, '{"CreativeBranding\\\\SkateboardBuilder\\\\Domain\\\\Saved\\\\SavedBuild": "measured", "CreativeBranding\\\\SkateboardBuilder\\\\Adapter\\\\WooPartLooks": "measured"}' );

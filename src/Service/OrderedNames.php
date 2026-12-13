@@ -49,23 +49,12 @@ final class OrderedNames {
 		if ( ! $this->files instanceof GraphicStems || ! $this->store instanceof GraphicRecordNames ) {
 			return;
 		}
-		self::rename( $this->files, $this->store, $token );
-	}
-
-	/**
-	 * Through the ports that have it (D-1351).
-	 *
-	 * @param GraphicStems       $stems   The folder.
-	 * @param GraphicRecordNames $records The records.
-	 * @param string             $token   The graphic's token.
-	 */
-	private static function rename( GraphicStems $stems, GraphicRecordNames $records, string $token ): void {
-		$stem = $stems->stemOf( $token );
+		$stem = $this->files->stemOf( $token );
 		// The record first: a file renamed to a stem no record names is one the day's sweep deletes, though an order holds
 		// it. Where the record can't keep it, the file keeps its token's name, which the record does name (the lane audit
 		// of A4's fixes, should-fix 1, D-2714).
-		if ( null !== $stem && $records->keep( $token, $stem ) ) {
-			$stems->keyed( $token, $stem );
+		if ( null !== $stem && $this->store->keep( $token, $stem ) ) {
+			$this->files->keyed( $token, $stem );
 		}
 	}
 }

@@ -46,7 +46,7 @@ final class RecordStem {
 		// Under the key the table holds, the record made the same stem, so nothing is asked of it: every upload but a
 		// lost race's.
 		if ( $store instanceof GraphicRecordNames && $stem !== $token && GraphicToken::is( $stem ) && self::current( $files, $token ) !== $stem ) {
-			self::kept( $store, $token, $stem );
+			$store->keep( $token, $stem );
 		}
 	}
 
@@ -60,48 +60,17 @@ final class RecordStem {
 	 */
 	public static function fresh( GraphicFiles $files, string $token ): void {
 		if ( $files instanceof GraphicStems ) {
-			self::freshly( $files, $token );
+			$files->fresh( $token );
 		}
 	}
 
 	/**
-	 * Through the port that has it (D-1351).
-	 *
-	 * @param GraphicStems $stems The folder.
-	 * @param string       $token The new graphic's token.
-	 */
-	private static function freshly( GraphicStems $stems, string $token ): void {
-		$stems->fresh( $token );
-	}
-
-	/**
-	 * The stem under the site's key, through the port that has it (D-1351), or null.
+	 * The stem under the site's key, or null where the folder is 1.9.0's, which keeps none.
 	 *
 	 * @param GraphicFiles $files The graphics' folder.
 	 * @param string       $token The graphic's token.
 	 */
 	private static function current( GraphicFiles $files, string $token ): ?string {
-		return $files instanceof GraphicStems ? self::stemmed( $files, $token ) : null;
-	}
-
-	/**
-	 * Through the port that has it (D-1351).
-	 *
-	 * @param GraphicStems $stems The folder.
-	 * @param string       $token The graphic's token.
-	 */
-	private static function stemmed( GraphicStems $stems, string $token ): ?string {
-		return $stems->stemOf( $token );
-	}
-
-	/**
-	 * Through the port that has it (D-1351).
-	 *
-	 * @param GraphicRecordNames $records The records.
-	 * @param string             $token   The graphic's token.
-	 * @param string             $stem    The stem.
-	 */
-	private static function kept( GraphicRecordNames $records, string $token, string $stem ): void {
-		$records->keep( $token, $stem );
+		return $files instanceof GraphicStems ? $files->stemOf( $token ) : null;
 	}
 }
