@@ -1865,6 +1865,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3059 · The cart benchmark holds an add with a graphic after the process's first, at 42 queries · 2026-12-12](#d-3059--the-cart-benchmark-holds-an-add-with-a-graphic-after-the-processs-first-at-42-queries--2026-12-12)
 - [D-3060 · GD writes the print file to the disk, at the fastest deflate level · 2026-12-12](#d-3060--gd-writes-the-print-file-to-the-disk-at-the-fastest-deflate-level--2026-12-12)
 - [D-3061 · GD draws a print file with no flood fill, and a graphic that is not turned straight onto the sheet · 2026-12-12](#d-3061--gd-draws-a-print-file-with-no-flood-fill-and-a-graphic-that-is-not-turned-straight-onto-the-sheet--2026-12-12)
+- [D-3100 · A deck's press keeps the editor's room, with its words, until the next press · 2026-12-13](#d-3100--a-decks-press-keeps-the-editors-room-with-its-words-until-the-next-press--2026-12-13)
 - [D-3101 · Stylelint refuses a selector written twice in one file · 2026-12-13](#d-3101--stylelint-refuses-a-selector-written-twice-in-one-file--2026-12-13)
 - [D-3102 · The text's lightness is written once in the builder's tokens · 2026-12-13](#d-3102--the-texts-lightness-is-written-once-in-the-builders-tokens--2026-12-13)
 - [D-3103 · The link a saved build opened without its graphic shows is a state link, as the rail's · 2026-12-13](#d-3103--the-link-a-saved-build-opened-without-its-graphic-shows-is-a-state-link-as-the-rails--2026-12-13)
@@ -26188,6 +26189,20 @@ They do not cover the tickets' sentence drawn on the page in a browser, nor a ph
 **Tests.** `GraphicPrintBenchmarkTest`, GD at 300 DPI, on D-3060's code: "PHP's memory rose 453.9 MB making the file. Failed asserting that 453.882080078125 is equal to 266.0266160964966 or is less than 266.0266160964966." With the scaled copy back: 355.5 MB. With the flood fill back: 339.5 MB. `PrintFileTest::test_gd_draws_a_turned_graphic_and_the_bleed_on_every_side`, new, holds the turned path, which no test drew under GD.
 
 **Status:** Accepted.
+
+### D-3100 · A deck's press keeps the editor's room, with its words, until the next press · 2026-12-13
+
+**Context.** #320 (should-fix): CI's full set on 2a2a53ac failed `builder.spec.ts` "a pick’s answer a second late moves nothing on the page" on chromium-tablet, and it failed every run on lane 2: "a deck that takes a graphic's layout shift: 0.000 (outside the builder, not counted: +1279 ms 0.131 [wp-block-group 801→0])". The answer to a deck that takes the shopper's graphic shows the editor under the deck list; on a tablet, whose list of the test kit's one 8.0 in deck is short, the theme's footer was in view and the editor pushed it down. D-2814 kept the card's line for its link to the upload and flagged the editor's own push (0.063 on a phone), since its room needed its words before the deck was picked, which the server built only where the editor shows (D-2160). The tablet project runs only in CI's full set.
+
+**Decision.**
+
+- **The server gives the lead on the deck step whether or not the editor shows.** The editor's only words whose length the server decides, in an answer to a first pick with nothing placed, are the lead (the types and limits the shop takes); the heading, the rights line, the field's label and the field are the template's. `GraphicView::lead()` gives it on the deck step from the shop's limits, an option the site loads with every page, so the step asks the database nothing more; off the deck step it stays empty (D-2160). Every other word of the editor's stays empty where it does not show.
+- **The store keeps the editor's room from the press** (`held-room.ts`, `view.graphic.held`, the store's, never the server's): at a deck's press where the picked card keeps its upload's line (D-2814: a deck that takes a graphic, nothing placed or waiting, an upload offered) and the editor is not shown yet. The template marks it `cbuild-graphic--held`, and the stylesheet lays it out while hidden, `visibility: hidden`, so it takes its room with the answer's words and nothing in it is focused or read. It is kept through the answer and given back at the next press, inside that press's 500 ms, as D-2213 gives back the swaps' line.
+- **Left.** A press that hides an editor already shown (a deck that takes a graphic, then one that takes none) gives its room back with the answer, as before: keeping an editor that may hold a placed graphic, 70 % of the window tall, as a blank until the next press is worse than the shift. No test covers that order yet; flagged.
+
+**Tests.** Red, chromium-tablet, the case above: "Expected: < 0.1, Received: 0.13104966020899167", every run. Green: the case's layout shift 0.000, the page's too, on chromium-tablet, chromium-phone and chromium-desktop. `held-room.test.ts` holds the press, a deck that takes none, an editor already shown, a graphic placed, another step, a view with no editor, the answer and the next press; `BuilderGraphicTest` the lead on the deck step with no editor shown, the same as the editor's, nothing else of the editor's, and none off the deck step (red without the server's change: "Failed asserting that two strings are identical", BuilderGraphicTest.php:160). Break: the store not keeping the room: the tablet's case red at 0.131 again, and the three unit tests of the room. D-2814's comment on the test is brought up to date; the test's thresholds are unchanged.
+
+**Status:** Accepted. COH-T-3 is not covered by this (D-3107).
 
 ### D-3101 · Stylelint refuses a selector written twice in one file · 2026-12-13
 

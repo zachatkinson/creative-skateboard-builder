@@ -1215,7 +1215,7 @@ export interface CbuildState {
 			 */
 			sending: string;
 			/**
-			 * From 1.9.0 (D-2232): the editor's lead, naming the image types the shop takes; empty where the editor is not shown.
+			 * From 1.9.0 (D-2232): the editor's lead, naming the image types the shop takes. From 1.10.0 on the deck step whether or not the editor shows, so a deck's press keeps the editor's room with its words (#320, D-3100); empty off the deck step.
 			 */
 			lead: string;
 			/**
@@ -1257,6 +1257,10 @@ export interface CbuildState {
 			 * Why the last upload without the script was refused, in words, or empty.
 			 */
 			said: string;
+			/**
+			 * The store's, never the server's: whether the editor keeps its room, unseen, from the press of a deck whose answer shows it to the next press (1.10.0, #320, D-3100).
+			 */
+			held?: boolean;
 			/**
 			 * From 1.10.0 (#294's lane audit, 6, D-2734): on the deck step, true where no image editor of the site saves any type the shop takes, so the upload is not offered and the editor says why; false otherwise.
 			 */

@@ -41,6 +41,14 @@
 	margin: 0;
 }
 
+/* The editor's room, kept from the press of a deck whose answer shows it: laid out with its words, unseen, so the answer
+   moves nothing under it, the theme's footer among them (#320, D-3100), as a deck's link to its upload is (D-2814).
+   Over the builder's own `[hidden]`; what is hidden inside it stays hidden. */
+.cbuild .cbuild-graphic--held[hidden] {
+	display: grid;
+	visibility: hidden;
+}
+
 /* The controls' rows, apart as the editor's other pieces are; hidden until the script runs. */
 :where(.cbuild-graphic__controls:not([hidden])) {
 	display: grid;

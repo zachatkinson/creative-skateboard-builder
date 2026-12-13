@@ -150,6 +150,18 @@ final class BuilderGraphicTest extends TestCase {
 		self::assertSame( array( '' ), array_values( array_unique( array_column( $this->view( SlotKey::TRUCKS )['step']['options'], 'graphic' ) ) ), 'the deck step\'s cards alone' );
 	}
 
+	// #320 (D-3100): the press of a deck whose answer shows the editor keeps the editor's room with its words, so the
+	// lead is on the deck step before a deck that takes one is picked; off the deck step nothing of the editor is built.
+	public function test_the_lead_is_on_the_deck_step_before_the_editor_shows_and_not_off_it(): void {
+		$lead  = $this->view( SlotKey::DECK )['graphic']['lead'];
+		$other = $this->view( SlotKey::DECK, true, 102 )['graphic'];
+		self::assertFalse( $other['shown'], 'a deck that takes none' );
+		self::assertNotSame( '', $lead );
+		self::assertSame( $lead, $other['lead'], 'the same words the editor shows' );
+		self::assertSame( array( '', '', '' ), array( $other['accept'], $other['failed'], $other['said'] ), 'nothing else of the editor\'s' );
+		self::assertSame( '', $this->view( SlotKey::TRUCKS )['graphic']['lead'], 'off the deck step' );
+	}
+
 	public function test_off_the_deck_step_with_nothing_placed_there_is_no_editor_and_no_graphic(): void {
 		$view = $this->view( SlotKey::TRUCKS );
 		self::assertFalse( $view['graphic']['shown'] );
