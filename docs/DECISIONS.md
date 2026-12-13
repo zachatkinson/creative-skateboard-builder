@@ -1847,6 +1847,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3051 · ImageMagick writes the print file to the disk, and the profile goes into it there · 2026-12-12](#d-3051--imagemagick-writes-the-print-file-to-the-disk-and-the-profile-goes-into-it-there--2026-12-12)
 - [D-3052 · ImageMagick's limits are read before a print file is drawn, and a file past one is refused by name · 2026-12-12](#d-3052--imagemagicks-limits-are-read-before-a-print-file-is-drawn-and-a-file-past-one-is-refused-by-name--2026-12-12)
 - [D-3053 · ImageMagick deflates a print file's PNG at the fastest level · 2026-12-12](#d-3053--imagemagick-deflates-a-print-files-png-at-the-fastest-level--2026-12-12)
+- [D-3054 · A cart add with a graphic works the build out once for it · 2026-12-12](#d-3054--a-cart-add-with-a-graphic-works-the-build-out-once-for-it--2026-12-12)
 
 ## The decisions
 
@@ -25881,5 +25882,17 @@ ALL-Q-4, with them: `StateRouteTest::test_a_failure_before_the_kit_is_read_write
 **Consequences.** The 600 DPI photo now takes 26.7 s beside the other lanes' suites, inside the 30 s and not far inside. GD's file is `GdPrintSheet`'s `imagepng()` at level 6, another lane's file this wave: with the photo it took 8.7 s against its 4 s at 300 DPI and 47.6 s against its 12 s at 600 DPI. The same change there is one argument, and is flagged for the owner with the budgets, which are not moved here.
 
 **Tests.** `PrintFileTest::test_imagemagick_deflates_the_png_at_the_fastest_level`, new, red: "the picture's zlib stream, made at the fastest level. Failed asserting that 3 is identical to 0." The benchmark: "A print file at 300 DPI … ImageMagick under its own limits: 6464 ms, … 39.7 MB on disk" and "at 600 DPI … 26720 ms, … 121.5 MB on disk", where they were 11,127 ms and 75,240 ms.
+
+**Status:** Accepted.
+
+### D-3054 · A cart add with a graphic works the build out once for it · 2026-12-12
+
+**Context.** The release audit's PERF-5. `GraphicCartHooks` asked `GraphicCheckout::holds()`, which built the build's state, then `refusal()`, which built the state again with the deck alone, and for the deck's line `line()`, which built it a third time. Each state reads the kit, every slot's candidates and walks the fit engine. On the fixture's seven-part build the add asked 71 queries and took 58.0 ms at the median, where an add with no graphic asks 51 to 57 and takes about 42 ms.
+
+**Decision.** `GraphicCheckout::placed( $kit, $picks )` answers the graphic as placed on the deck the build counts, or null: it asks the visit's placements first, so a build with no graphic builds no state, then builds the one state, with all the picks, as `holds()` did. `refusal()` takes that `PlacedGraphic` and the deck sent, and refuses `NotOnDeck` where the deck sent is not the one the build counts. `line()` takes the `PlacedGraphic` and reads nothing. `GraphicCartHooks::judge()` keeps the line it made for the kit, and `itemData()` puts it on the deck's line by the line's deck. `GraphicCheckout` is 1.10.0's, so its members may change; `holds()` is gone from it. `ArtPlacing::holds()` is 1.9.0's and stays, marked `@api` with its reason: 1.9.0's cart hooks call it, and it goes with 1.9.0's other removals (D-2201).
+
+**Consequences.** The deck judged is the one the whole build counts, where `refusal()` and `line()` read a state with the deck alone. They are the same deck: a state counts the pick that is one of its slot's parts, whatever else is picked. A deck sent that differs from the one counted was `NotOnDeck` before by the state's own check and is `NotOnDeck` now by the comparison.
+
+**Tests.** `CartBenchmarkTest::test_adding_a_build_with_the_shoppers_own_graphic_is_inside_its_queries`, new, 58 queries at most. Red before the change: "The queries of an add with a graphic. Failed asserting that 71 is equal to 58 or is less than 58." After, four runs: 57 queries each, medians 41.7, 41.7, 43.1 and 42.3 ms. `GraphicCheckoutTest::test_the_build_is_worked_out_once_for_the_judging_and_the_line` (unit) holds the kit read once. The integration `GraphicCheckoutTest` and `CartAddTest` are unchanged and green.
 
 **Status:** Accepted.

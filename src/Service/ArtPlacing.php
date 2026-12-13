@@ -201,6 +201,9 @@ final class ArtPlacing {
 	 * owner, holds nothing, as the editor then shows no graphic to remove (audit #3, D-2221).
 	 *
 	 * @since 1.9.0
+	 * @api Nothing of this release calls it: `GraphicCheckout::placed()` works the build out once and answers what is
+	 *      placed, where this answered only whether (PERF-5, D-3054). 1.9.0's `Cart\GraphicCartHooks` calls it, and a
+	 *      request that began on 1.9.0 still runs that (D-208). It goes in 1.11.0, with 1.9.0's other removals (D-2201).
 	 *
 	 * @param int          $kit   The kit product's ID.
 	 * @param array<mixed> $picks The build's picks: slot key to part ID.
