@@ -837,9 +837,9 @@ The release audit's performance findings (PERF-1 to PERF-5) and the owner's thre
 
 | What | Where | Measured | Budget | Queries (budget) | Decision |
 | --- | --- | --- | --- | --- | --- |
-| An upload under GD, at the cap its 256 MB holds (11.9 MP), heavy art (D-2959) | `GraphicUploadBenchmarkTest` | median 590 to 612 ms on flat bands, 753 ms on heavy art, PHP peak 215 MB | 1,200 ms | 19 (24) | D-2681, D-2696, D-2727, D-2959 |
-| An upload under Imagick, at the setting's 30 MP, heavy art | `GraphicUploadBenchmarkTest` | median 2,819 to 2,911 ms, PHP peak 123 MB | 6,000 ms | 22 (24) | D-2681, D-2696, D-2727, D-2959 |
-| A rotated Display P3 JPEG at 30 MP, a photo, under Imagick | `GraphicUploadBenchmarkTest` | median 5,947 to 6,312 ms | 10,000 ms | 22 (24) | D-2681, D-2696, D-2727, D-2959 |
+| An upload under GD, at the cap its 256 MB holds (11.9 MP), heavy art (D-2959) | `GraphicUploadBenchmarkTest` | median 590 to 612 ms on flat bands, 753 ms on heavy art, PHP peak 215 MB; 13 Dec with the setting at 50 MP (D-3080), held to 11.6 to 11.9 MP: median 777 to 895 ms, PHP peak 225 MB (789 to 1,262 ms at 30 MP the same hour) | 1,200 ms | 19 (24) | D-2681, D-2696, D-2727, D-2959 |
+| An upload under Imagick, at the setting's 50 MP from 1.10.0 (30 before, D-3080), heavy art | `GraphicUploadBenchmarkTest` | at 30 MP median 2,819 to 2,911 ms, PHP peak 123 MB (3,168 to 3,333 ms on 13 Dec); at 50 MP, 13 Dec, median 3,213, 4,101 and 5,068 ms, PHP peak 125 MB | 6,000 ms | 22 (24) | D-2681, D-2696, D-2727, D-2959 |
+| A rotated Display P3 JPEG at the setting's pixels, a photo, under Imagick | `GraphicUploadBenchmarkTest` | at 30 MP median 5,947 to 6,312 ms (6,533 to 7,100 ms on 13 Dec); at 50 MP, 13 Dec, median 9,915, 11,485 and 11,315 ms, two of three over the budget, which is the owner's call (D-3082) | 10,000 ms | 22 (24) | D-2681, D-2696, D-2727, D-2959 |
 | A shop's first upload, which makes the graphics' name key | `GraphicUploadBenchmarkTest` | not timed | none | 24 or 25 (26), 2 of them the key's | D-2813 |
 | A placement by the route, 30 in a drag, on a kit of seven parts | `GraphicPlacementBenchmarkTest` | p95 5.7 to 6.6 ms, median 4.2 to 5.2 ms (4.1 to 5.0 and 3.9 to 4.3 ms on 9 Dec, quiet) | p95 10 ms | 3 (3); 10 (10) until the one deck was read | D-2682, D-3055 |
 | A placement on a kit of 2,000 parts, the first cold and 30 after it | `StateRouteBenchmarkTest` | the first 15 to 44 ms, the rest 2.2 to 6.1 ms at the median; before, 70 to 127 ms, then 53 to 81 ms | recorded | 25 and 1 (25 and 1); before, 35 and 8 | D-3055 |

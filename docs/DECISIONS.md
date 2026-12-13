@@ -1865,6 +1865,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3059 · The cart benchmark holds an add with a graphic after the process's first, at 42 queries · 2026-12-12](#d-3059--the-cart-benchmark-holds-an-add-with-a-graphic-after-the-processs-first-at-42-queries--2026-12-12)
 - [D-3080 · The upload caps' defaults are 50 megapixels and 25 MB · 2026-12-13](#d-3080--the-upload-caps-defaults-are-50-megapixels-and-25-mb--2026-12-13)
 - [D-3081 · A JPEG is saved again at its own quality, never above 92 nor below 70 · 2026-12-13](#d-3081--a-jpeg-is-saved-again-at-its-own-quality-never-above-92-nor-below-70--2026-12-13)
+- [D-3082 · The rotated photo's upload at 50 megapixels is over its 10-second budget · 2026-12-13](#d-3082--the-rotated-photos-upload-at-50-megapixels-is-over-its-10-second-budget--2026-12-13)
 
 ## The decisions
 
@@ -26165,6 +26166,26 @@ They do not cover the tickets' sentence drawn on the page in a browser, nor a ph
 
 **Sources.** ImageMagick's coders/jpeg.c (`JPEGSetImageQuality()`, `image->quality=UndefinedCompressionQuality` first); PHP's manual, `Imagick::getImageCompressionQuality()` and `Imagick::pingImage()`; WordPress 7.1.5's `WP_Image_Editor_Imagick::load()` and `set_quality()`.
 
-**Tests.** Unit: `SaveQualityTest`, each bound and the unknown answers. Integration: `GraphicDisplayTest::test_a_jpeg_sent_at_80_is_saved_at_80_and_no_larger` (within 2 % of the bytes sent), `test_a_jpeg_sent_at_98_is_saved_at_92` and `test_under_gd_a_jpeg_is_saved_at_92`.
+**Tests.** Unit: `SaveQualityTest`, each bound and the unknown answers. Integration: `GraphicDisplayTest::test_a_jpeg_sent_at_80_is_saved_at_80_and_no_larger` (within 2 % of the bytes sent), `test_a_jpeg_sent_at_98_is_saved_at_92` and `test_under_gd_a_jpeg_is_saved_at_92`. D-2298's `test_a_photo_whose_print_file_is_past_the_byte_limit_is_refused` sends a noise JPEG at 50. Under Imagick it is now saved at 70 and comes in under its 1 MB limit, so the test runs under GD, which still saves at 92, with its assertions unchanged.
+
+**Measured.** On lane 1 on 13 December, the bytes sent, then saved before and after the change. A 12 MP photo at 85: 1,441,730 sent, 1,688,575 at 92 before and 1,438,898 at 85 after. A 30 MP photo with grain at 80: 8,599,189 sent, 10,795,238 before and 8,542,523 after. A 12 MP photo at 95: 3,851,907 sent and 3,283,994 at 92 both before and after.
 
 **Status:** Accepted.
+
+### D-3082 · The rotated photo's upload at 50 megapixels is over its 10-second budget · 2026-12-13
+
+**Context.** D-3080 moves the pixels' default to 50, and `GraphicUploadBenchmarkTest` is built at the default (6,250 by 8,000). The budgets are the owner's (D-2681), and this lane raises none.
+
+**Measured.** Lane 1, 13 December 2026, each run alone on the lane, with the other two lanes running suites (the runner's fixed work at a scale of 1.23 to the quiet Mac). These are the medians of three uploads:
+
+| Case | Budget | At 30 MP, before | At 50 MP |
+| --- | --- | --- | --- |
+| Heavy-art PNG, Imagick | 6,000 ms | 3,221, 3,168, 3,333 ms; peak 119 to 125 MB | 3,213, 4,101, 5,068 ms; peak 123 to 125 MB |
+| Heavy-art PNG, GD, held to 11.4 to 11.9 MP | 1,200 ms | 1,262 (over), 801, 789 ms; peak 213 to 215 MB | 895, 777, 887 ms; peak 225 MB |
+| Rotated Display P3 JPEG, Imagick | 10,000 ms | 7,100, 6,809, 6,533 ms; peak 119 to 125 MB | 9,915, 11,485, 11,315 ms; peak 119 to 125 MB |
+
+The 50 MP figures include D-3081: the JPEG is saved at 80, its own quality. Queries are unchanged: 22 under Imagick and 19 under GD (24 allowed).
+
+**Proposed.** The photo's time grows with its pixels, 1.67 times at 1.67 times the pixels. Hold it to 15,000 ms, and raise the test's overall ceiling (`BUDGET`, 10 s since D-2236) to 15 s with it. That is about 1.3 times the loaded median and 1.5 times the quieter one, as the other cases are held near their measures. The Imagick PNG's 6,000 ms holds at 50 MP, but under load its third run was within a second of it. The GD case is unchanged, since GD is held to its memory's 11 to 12 MP whatever the setting.
+
+**Status:** Proposed. The open question is the owner's: the photo's budget at 50 megapixels. Until it is answered, `test_a_rotated_display_p3_photo_at_the_cap_is_saved_inside_the_budget` fails on a loaded Mac.
