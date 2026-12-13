@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Port;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLayout;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLimits;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -29,6 +30,16 @@ interface PrintImages {
 	 * @since 1.10.0
 	 */
 	public function room(): ?int;
+
+	/**
+	 * The limits the image library draws a file of a type under, where its host sets them apart from PHP's memory, as
+	 * ImageMagick's policy does; null where it has none of its own, as GD, which `room()` holds (PERF-3, D-3052).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param string $type `png` or `jpeg`.
+	 */
+	public function limits( string $type ): ?PrintLimits;
 
 	/**
 	 * Make the print file, in sRGB with the sRGB profile embedded (D-2503). Whether it was made.

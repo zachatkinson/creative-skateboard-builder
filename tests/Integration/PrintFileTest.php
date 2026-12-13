@@ -36,6 +36,8 @@ use WP_Image_Editor_GD;
  */
 final class PrintFileTest extends IntegrationTestCase {
 
+	private const PAST_SIDE = 'No print file was made for Deck to print: it is larger than ImageMagick may draw on this server. Lower the print resolution in the settings, or ask the host to raise ImageMagick\'s width and height limits, then make it again from the Your own graphic box. Site Health says what the limits are.';
+
 	private const TOKEN = 'dddddddddddddddddddddddddddddddd';
 
 	private WC_Order $order;
@@ -91,6 +93,21 @@ final class PrintFileTest extends IntegrationTestCase {
 	}
 
 	public function test_a_turned_graphic_and_the_bleed_on_every_side(): void {
+		$this->assert_turned_with_the_bleed();
+	}
+
+	// Under GD too, which draws a turned graphic by a path of its own: scaled apart, turned, and copied onto the
+	// sheet, where one that is not turned is resampled straight onto it (D-3061).
+	public function test_gd_draws_a_turned_graphic_and_the_bleed_on_every_side(): void {
+		$this->under_gd();
+		$this->with_memory( 256 );
+		$this->assert_turned_with_the_bleed();
+	}
+
+	/**
+	 * A graphic 4 in wide and 2 in high, turned a quarter, on a sheet with half an inch of bleed.
+	 */
+	private function assert_turned_with_the_bleed(): void {
 		update_option( 'cbuild_settings', array( 'graphic_print_dpi' => 150, 'graphic_print_bleed' => '0.5' ) );
 		$this->graphic( 200, 100 );
 		$this->ordered( '0,0,101600,90' );
@@ -128,6 +145,87 @@ final class PrintFileTest extends IntegrationTestCase {
 		self::assertSame( self::profile(), gzuncompress( substr( $png, 47, $length - 6 ) ) );
 	}
 
+	// The release audit's PERF-1 (D-3051): ImageMagick writes the file to the disk itself, under another name until
+	// it is whole, and the profile goes into it there, so PHP never holds the file. The file is the one the bytes
+	// made: the profile's chunk straight after the header, no colour chunk of ImageMagick's own beside it, readable
+	// by the web server as WordPress writes a file, and nothing else left in the folder.
+	public function test_imagemagick_writes_the_file_itself_with_the_profile_its_one_colour_chunk(): void {
+		$this->approve();
+		$this->make_due_files();
+		$this->assert_written_whole_with_the_profile();
+	}
+
+	// D-3053: a photo's PNG deflated at ImageMagick's own level took 66 s to write at 600 DPI, past any request's
+	// time, and 11 s at the fastest level, a fifth larger. A zlib stream's second byte says the level it was made
+	// at in its two highest bits: 0 is the fastest.
+	public function test_imagemagick_deflates_the_png_at_the_fastest_level(): void {
+		$this->approve();
+		$this->make_due_files();
+		$this->assert_deflated_at_the_fastest_level();
+	}
+
+	// A file ImageMagick can't write whole leaves the line's last file as it was, and none half written (D-3051).
+	public function test_a_file_imagemagick_cant_draw_leaves_the_last_one_as_it_was(): void {
+		$this->assert_a_file_not_drawn_leaves_the_last();
+	}
+
+	/**
+	 * The line's PNG is the one the library wrote: the profile's chunk straight after the header, no colour chunk of
+	 * the library's own beside it, readable by the web server as WordPress writes a file, and nothing else left in
+	 * the folder.
+	 */
+	private function assert_written_whole_with_the_profile(): void {
+		$name  = self::TOKEN . '.print.' . $this->item . '.png';
+		$path  = (string) $this->service( GraphicFiles::class )->path( $name );
+		$png   = (string) file_get_contents( $path );
+		$types = array();
+		for ( $at = 8; $at < strlen( $png ); $at += 12 + (int) unpack( 'N', substr( $png, $at, 4 ) )[1] ) {
+			$types[] = substr( $png, $at + 4, 4 );
+		}
+		self::assertSame( array( 'IHDR', 'iCCP', 'pHYs', 'IDAT', 'IEND' ), array_values( array_unique( $types ) ), 'the header, the profile, the resolution and the picture' );
+		self::assertSame( 1, array_count_values( $types )['iCCP'] );
+		self::assertSame( 0644, fileperms( $path ) & 0777 );
+		$folder = $this->service( GraphicFiles::class );
+		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Port\GraphicPrints::class, $folder );
+		self::assertSame( array( $name ), $folder->prints( self::TOKEN ), 'no file half written is left beside it' );
+	}
+
+	/**
+	 * The line's PNG was deflated at zlib's fastest level, and reads, the graphic where it was placed.
+	 */
+	private function assert_deflated_at_the_fastest_level(): void {
+		$png = (string) file_get_contents( (string) $this->service( GraphicFiles::class )->path( self::TOKEN . '.print.' . $this->item . '.png' ) );
+		$at  = strpos( $png, 'IDAT' );
+		self::assertIsInt( $at );
+		self::assertSame( 0, ord( $png[ $at + 5 ] ) >> 6, 'the picture\'s zlib stream, made at the fastest level' );
+		$image = imagecreatefromstring( $png );
+		self::assertNotFalse( $image, 'and it reads' );
+		self::assertSame( array( 255, 0, 0 ), self::rgb( $image, 637 + 150, 2400 + 300 ) );
+		self::assertSame( array( 255, 255, 255 ), self::rgb( $image, 10, 10 ) );
+		self::assertSame( array( 150, 150 ), imageresolution( $image ) );
+	}
+
+	/**
+	 * A file made, then made again from an original the library reads none of: the first is whole, and none half
+	 * written is beside it.
+	 */
+	private function assert_a_file_not_drawn_leaves_the_last(): void {
+		$this->approve();
+		$this->make_due_files();
+		$name = self::TOKEN . '.print.' . $this->item . '.png';
+		$path = (string) $this->service( GraphicFiles::class )->path( $name );
+		$made = hash_file( 'sha256', $path );
+		self::assertIsString( $made );
+		file_put_contents( (string) $this->service( GraphicFiles::class )->path( self::TOKEN . '.png' ), 'not a picture' );
+		self::assertNull( $this->service( GraphicApproval::class )->again( $this->order->get_id(), $this->item ) );
+		$this->make_due_files();
+		self::assertContains( 'No print file was made for Deck to print: the server couldn\'t read the graphic or write the file. Make it again from the Your own graphic box.', $this->notes() );
+		self::assertSame( $made, hash_file( 'sha256', $path ), 'the file made before is whole' );
+		$folder = $this->service( GraphicFiles::class );
+		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Port\GraphicPrints::class, $folder );
+		self::assertSame( array( $name ), $folder->prints( self::TOKEN ), 'and none half written beside it' );
+	}
+
 	private static function profile(): string {
 		return (string) file_get_contents( CBUILD_PATH . 'data/sRGB-v4.icc' );
 	}
@@ -155,6 +253,26 @@ final class PrintFileTest extends IntegrationTestCase {
 		self::assertNotFalse( $image );
 		self::assertSame( array( 255, 0, 0 ), self::rgb( $image, 637 + 150, 2400 + 300 ), 'the graphic where it was placed' );
 		self::assertSame( array( 255, 255, 255 ), self::rgb( $image, 10, 10 ) );
+	}
+
+	// D-3060: GD writes the file to the disk itself, as ImageMagick does (D-3051), under another name until it is
+	// whole, at zlib's fastest level (D-3053), and the profile goes into it there. Until then `imagepng()` ran at
+	// level 6 into PHP's output buffer: a 300 DPI photo's file took 6.1 s to write where it takes 1.3 s. A zlib
+	// stream's second byte says the level it was made at in its two highest bits: 0 is the fastest.
+	public function test_gd_writes_the_file_itself_at_the_fastest_level_with_the_profile_its_one_colour_chunk(): void {
+		$this->under_gd();
+		$this->with_memory( 256 );
+		$this->approve();
+		$this->make_due_files();
+		$this->assert_written_whole_with_the_profile();
+		$this->assert_deflated_at_the_fastest_level();
+	}
+
+	// A file GD can't draw leaves the line's last file as it was, and none half written (D-3060).
+	public function test_a_file_gd_cant_draw_leaves_the_last_one_as_it_was(): void {
+		$this->under_gd();
+		$this->with_memory( 256 );
+		$this->assert_a_file_not_drawn_leaves_the_last();
 	}
 
 	// Where ImageMagick is the image library it makes the file instead, under its own limits, which it leaves as they
@@ -191,11 +309,51 @@ final class PrintFileTest extends IntegrationTestCase {
 		$this->approve();
 		$this->make_due_files();
 		self::assertSame( '', $this->line()->get_meta( GraphicLineKeys::PRINT, true ), 'ImageMagick, the library here, drew nothing' );
-		self::assertContains( 'No print file was made for Deck to print: the server couldn\'t read the graphic or write the file. Make it again from the Your own graphic box.', $this->notes() );
+		// PERF-3 (D-3052): the limit is read first and named, where ImageMagick's own refusal said only that it failed.
+		self::assertContains( self::PAST_SIDE, $this->notes() );
 		$this->under_gd();
 		self::assertNull( $this->service( GraphicApproval::class )->again( $this->order->get_id(), $this->item ) );
 		$this->make_due_files();
 		self::assertSame( self::TOKEN . '.print.' . $this->item . '.png', $this->line()->get_meta( GraphicLineKeys::PRINT, true ), 'GD drew it' );
+	}
+
+	// The release audit's PERF-3 (D-3052): Debian 12's and Ubuntu 24.04's ImageMagick 6 takes 16,000 pixels a side, and
+	// a 600 DPI sheet is 19,650 tall. The limits are read before anything is drawn: the order's note names the limit
+	// and Site Health says the numbers, where the job failed with "couldn't read the graphic or write the file".
+	public function test_a_file_taller_than_imagemagick_may_draw_is_refused_by_name_and_site_health_says_so(): void {
+		update_option( 'cbuild_settings', array( 'graphic_print_dpi' => 600 ) );
+		foreach ( array( Imagick::RESOURCETYPE_WIDTH, Imagick::RESOURCETYPE_HEIGHT ) as $type ) {
+			$was             = Imagick::getResourceLimit( $type );
+			$this->restore[] = static fn(): bool => Imagick::setResourceLimit( $type, $was );
+			Imagick::setResourceLimit( $type, 16000 );
+		}
+		$this->approve();
+		$this->make_due_files();
+		self::assertSame( '', $this->line()->get_meta( GraphicLineKeys::PRINT, true ) );
+		self::assertContains( self::PAST_SIDE, $this->notes() );
+		$health = $this->service( \CreativeBranding\SkateboardBuilder\Health\PrintHealth::class );
+		$tests  = $health->tests( array( 'direct' => array() ) );
+		self::assertIsArray( $tests );
+		self::assertSame( array( $health, 'limited' ), $tests['direct']['cbuild_graphic_print']['test'] ?? null, 'Site Health has the test where ImageMagick makes the file' );
+		$result = $health->limited();
+		self::assertSame( 'recommended', $result['status'] );
+		self::assertSame( '<p>This site makes print files with ImageMagick, which the server holds to images of 16,000 by 16,000 pixels. At the shop&#039;s 600 DPI, a full-size deck&#039;s print file is 5,250 by 19,650 pixels, so it is not made, and the order&#039;s note says so.</p>', $result['description'] );
+		$this->under_gd();
+		self::assertSame( array( 'direct' => array() ), $health->tests( array( 'direct' => array() ) ), 'GD has no such limits' );
+	}
+
+	// The memory and the disk ImageMagick may use between them, less than the sheet and the graphic on it take.
+	public function test_a_file_past_imagemagicks_memory_and_disk_is_refused_by_name(): void {
+		update_option( 'cbuild_settings', array() );
+		foreach ( array( Imagick::RESOURCETYPE_MEMORY, Imagick::RESOURCETYPE_DISK ) as $type ) {
+			$was             = Imagick::getResourceLimit( $type );
+			$this->restore[] = static fn(): bool => Imagick::setResourceLimit( $type, $was );
+			Imagick::setResourceLimit( $type, 32 * 1048576 );
+		}
+		$this->approve();
+		$this->make_due_files();
+		self::assertSame( '', $this->line()->get_meta( GraphicLineKeys::PRINT, true ) );
+		self::assertContains( 'No print file was made for Deck to print: it takes more memory and disk space to draw than ImageMagick may use on this server. Lower the print resolution in the settings, or ask the host to raise ImageMagick\'s memory and disk limits, then make it again from the Your own graphic box. Site Health says more.', $this->notes() );
 	}
 
 	// #294 (D-2730): an image plugin's own editor in the place of WordPress's is the library it extends, for the print
@@ -246,6 +404,10 @@ final class PrintFileTest extends IntegrationTestCase {
 		$logged    = $container->get( \CreativeBranding\SkateboardBuilder\Port\Logger::class );
 		$images    = new class() implements \CreativeBranding\SkateboardBuilder\Port\PrintImages {
 			public function room(): ?int {
+				return null;
+			}
+
+			public function limits( string $type ): ?\CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLimits {
 				return null;
 			}
 

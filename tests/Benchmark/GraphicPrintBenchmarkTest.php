@@ -26,8 +26,6 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\RunnerSpeed;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BenchmarkReport;
 use DateTimeImmutable;
 use Imagick;
-use ImagickDraw;
-use ImagickPixel;
 use WC_Order_Item_Product;
 use WC_Product_Simple;
 
@@ -44,6 +42,10 @@ use WC_Product_Simple;
  * 256 MB. GD holds every image at once in PHP's memory, which a
  * 256 MB shop has no room for at either resolution: there the job refuses before it draws, which is timed too, and
  * the drawing is timed with the memory the job asks for, as a host that gives image work that much runs it.
+ *
+ * The original is a photo, as shoppers send (the release audit's PERF-2, D-3050): until 12 December 2026 it was sixty
+ * flat bands, whose 300 DPI file was 84 KB where a photo's is 34 MB, so neither the time a photo's file takes to
+ * write nor PHP's memory while it is made was seen. PHP's rise in memory is now held for each file.
  */
 final class GraphicPrintBenchmarkTest extends IntegrationTestCase {
 
@@ -73,6 +75,27 @@ final class GraphicPrintBenchmarkTest extends IntegrationTestCase {
 	 * The most a refusal for the memory makes, which reads the same and writes nothing.
 	 */
 	private const REFUSED = 15;
+
+	/**
+	 * The most PHP's memory may rise while ImageMagick makes a file, in megabytes: ImageMagick's own memory is outside
+	 * PHP's, and the file is written to the disk and takes its profile there a megabyte at a time (PERF-1, D-3051), so
+	 * what rises is the order, the graphic's record, that block and the profile, 1.2 MB as measured on 12 December
+	 * 2026 whatever the file's size. Held as it was, a photo's file was in PHP three times over: 103.5 MB for a
+	 * 34.5 MB file at 300 DPI, and at 600 DPI its 99 MB ended the 256 MB shop's job.
+	 */
+	private const PEAK = 4.0;
+
+	/**
+	 * The most of PHP's memory a pixel of a GD image takes, in bytes: four for its colour, and its row's own
+	 * allocation, 4.4 to 4.7 as measured on 12 December 2026.
+	 */
+	private const PIXEL = 5;
+
+	/**
+	 * The bytes a pixel GD's PNG writer holds beside the image while it writes one: its red, green and blue, every
+	 * row at once, as measured on 12 December 2026 (76.8 MB for the 300 DPI sheet, 307.2 MB for the 600 DPI one).
+	 */
+	private const ROWS = 3;
 
 	/**
 	 * A shop's memory for image work: WordPress's 256 MB.
@@ -163,12 +186,13 @@ final class GraphicPrintBenchmarkTest extends IntegrationTestCase {
 		// The job runs in a request of its own, so nothing of the order or the graphic is in WordPress's cache.
 		wp_cache_flush();
 		memory_reset_peak_usage();
+		$held    = memory_get_usage();
 		$before  = get_num_queries();
 		$started = hrtime( true );
 		$made    = $jobs->make( $this->order, $this->item );
 		$took    = ( hrtime( true ) - $started ) / 1e6;
 		$queries = get_num_queries() - $before;
-		$peak    = memory_get_peak_usage( true );
+		$rose    = ( memory_get_peak_usage() - $held ) / 1048576;
 		self::assertSame( PrintOutcome::Made, $made );
 		$name = $this->line()->get_meta( GraphicLineKeys::PRINT );
 		self::assertIsString( $name );
@@ -176,9 +200,26 @@ final class GraphicPrintBenchmarkTest extends IntegrationTestCase {
 		$info = getimagesize( $path );
 		self::assertIsArray( $info );
 		self::assertSame( $size, $info[0] . ' by ' . $info[1], 'the file at the shop\'s resolution' );
-		self::say( sprintf( 'A print file at %d DPI, %s pixels, %s: %.0f ms, %d queries, PHP peak %.0f MB, %.1f MB on disk', $dpi, $size, $gd ? 'GD with ' . $needs['megabytes'] . ' MB' : 'ImageMagick under its own limits', $took, $queries, $peak / 1048576, filesize( $path ) / 1048576 ) );
+		self::say( sprintf( 'A print file at %d DPI, %s pixels, %s: %.0f ms, %d queries, PHP\'s memory up %.1f MB at its peak, %.1f MB on disk', $dpi, $size, $gd ? 'GD with ' . $needs['megabytes'] . ' MB' : 'ImageMagick under its own limits', $took, $queries, $rose, filesize( $path ) / 1048576 ) );
 		self::assertLessThanOrEqual( self::QUERIES, $queries, 'the job\'s queries' );
+		// PHP's memory moves with neither the machine nor its load. Under GD the images are PHP's own, and the job
+		// asked for the memory first: the rise must be inside what it asked for (D-2504), and no more than the images
+		// GD holds to draw the file and write it (D-3061).
+		self::assertLessThanOrEqual( $gd ? min( (float) $needs['megabytes'], self::images( $needs['width'] * $needs['height'] ) ) : self::PEAK, $rose, sprintf( 'PHP\'s memory rose %.1f MB making the file', $rose ) );
 		self::assertLessThanOrEqual( $limit, $took, sprintf( 'the file took %.0f ms, over the %.0f ms budget', $took, $limit ) );
+	}
+
+	/**
+	 * The most PHP's memory may rise while GD makes a file whose graphic is not turned, in megabytes: the original
+	 * decoded and the sheet it is drawn on, or the sheet and the rows GD's PNG writer holds, whichever is more;
+	 * 240.9 MB at 300 DPI and 767.9 MB at 600 DPI as measured on 12 December 2026. Until D-3061 GD held a second
+	 * image the sheet's size as well, filled both with `imagefill()`, whose stack is four bytes a pixel more, and
+	 * rose 453.8 MB and 1,361.3 MB.
+	 *
+	 * @param int $sheet The sheet's pixels.
+	 */
+	private static function images( int $sheet ): float {
+		return max( ( self::WIDTH * self::HEIGHT + $sheet ) * self::PIXEL, $sheet * ( self::PIXEL + self::ROWS ) ) / 1048576;
 	}
 
 	/**
@@ -194,7 +235,7 @@ final class GraphicPrintBenchmarkTest extends IntegrationTestCase {
 
 	/**
 	 * An order for an 8.5 by 32.5 in deck whose line holds the graphic fitted to it, approved, the original in the
-	 * private folder: sixty bands of colour, so the file is not one flat colour a codec makes light work of.
+	 * private folder: a photo, so the file weighs what a shopper's does.
 	 */
 	private function ordered(): void {
 		$deck = new WC_Product_Simple();
@@ -228,15 +269,13 @@ final class GraphicPrintBenchmarkTest extends IntegrationTestCase {
 		$graphic = new Graphic( self::TOKEN, GraphicOwner::signedIn( 1 )->key, GraphicType::Png, self::WIDTH, self::HEIGHT, 1000, new DateTimeImmutable( '2026-12-09 11:00:00' ), $this->order );
 		$this->service( GraphicStore::class )->add( $graphic );
 		self::assertTrue( class_exists( Imagick::class ), 'the integration site has Imagick, which makes the test\'s images' );
+		// A photo's content (PERF-2, D-3050), as the upload's benchmark has it (D-2959): clouds of colour with grain,
+		// made a quarter of the size and enlarged. It is written straight into the folder, as an original stored
+		// before the shop lowered its size cap, so the cap does not hold it.
 		$image = new Imagick();
-		$image->newImage( self::WIDTH, self::HEIGHT, new ImagickPixel( 'black' ), 'png' );
-		$tall = intdiv( self::HEIGHT + 59, 60 );
-		for ( $band = 0; $band < 60; ++$band ) {
-			$draw = new ImagickDraw();
-			$draw->setFillColor( new ImagickPixel( sprintf( 'rgb(%d,%d,%d)', ( $band * 37 ) % 256, ( $band * 71 ) % 256, ( $band * 113 ) % 256 ) ) );
-			$draw->rectangle( 0, $band * $tall, self::WIDTH - 1, $band * $tall + $tall - 1 );
-			$image->drawImage( $draw );
-		}
+		$image->newPseudoImage( intdiv( self::WIDTH, 4 ), intdiv( self::HEIGHT, 4 ), 'plasma:fractal' );
+		$image->addNoiseImage( Imagick::NOISE_GAUSSIAN );
+		$image->resizeImage( self::WIDTH, self::HEIGHT, Imagick::FILTER_TRIANGLE, 1 );
 		$image->setImageType( Imagick::IMGTYPE_TRUECOLOR );
 		$image->writeImage( 'png24:' . $this->service( GraphicFiles::class )->path( $graphic->fileName() ) );
 		$image->clear();

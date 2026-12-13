@@ -844,6 +844,90 @@ test.describe( 'the graphic editor', () => {
 		}
 	} );
 
+	// The owner's screenshot of the demo, 12 Dec 2026 (D-2946): Kadence sizes every image, `img{display:block;
+	// height:auto;max-width:100%}`, and the sheet's rule for the graphic, in `:where()`, lost to it. A graphic filled
+	// to the edges, wider than its box, was drawn as wide as the box and no wider, at the offset of the wider one:
+	// small, in the editor's top left corner, while the board beside it showed it whole. The box drawn must be the box
+	// the server gave, on a theme that sizes images and on one that doesn't, in the editor and in the proof.
+	for ( const theme of [ 'kadence', 'storefront' ] ) {
+		test( `draws the graphic at the size and place it is given on ${ theme }, filled to the edges`, async ( {
+			page,
+			context,
+			baseURL,
+			javaScriptEnabled,
+		} ) => {
+			test.skip(
+				false === javaScriptEnabled,
+				'The controls need the script; the no-js test covers the form.'
+			);
+			await context.addCookies( [
+				{ name: 'cbuild_e2e_theme', value: theme, url: baseURL ?? '' },
+			] );
+			await page.goto( deckStep() );
+			if (
+				! ( await page
+					.locator( '.cbuild-graphic .cbuild-graphic__deck' )
+					.isVisible() )
+			) {
+				await upload( page, javaScriptEnabled );
+			}
+			await page
+				.getByRole( 'button', {
+					name: /^(Fill to edges|Remplir jusqu’aux bords)$/,
+				} )
+				.click();
+			const art = page.locator( '.cbuild-graphic .cbuild-graphic__art' );
+			await expect( art ).toHaveAttribute(
+				'style',
+				/--cbuild-layer-width: ?[1-9]\d{2,}(\.\d+)?%/
+			);
+			// Each image of the graphic against the box its percentages are of, its parent's, in the used sizes the browser
+			// lays out, which are fractional: a rounded box's width times a share past 1 would be off by more than a pixel.
+			const drawn = await page.evaluate( () =>
+				[
+					...document.querySelectorAll< HTMLElement >(
+						'#cbuild-graphic .cbuild-graphic__art, #cbuild-graphic .cbuild-graphic__outside'
+					),
+				].map( ( image ) => {
+					const used = getComputedStyle( image );
+					const box = getComputedStyle( image.parentElement! );
+					const share = ( name: string ) =>
+						parseFloat( image.style.getPropertyValue( name ) ) /
+						100;
+					const wide = parseFloat( box.width );
+					const tall = parseFloat( box.height );
+					return {
+						name: image.className,
+						width: parseFloat( used.width ),
+						height: parseFloat( used.height ),
+						left: parseFloat( used.left ),
+						top: parseFloat( used.top ),
+						given: {
+							width: wide * share( '--cbuild-layer-width' ),
+							height: tall * share( '--cbuild-layer-height' ),
+							left: wide * share( '--cbuild-layer-x' ),
+							top: tall * share( '--cbuild-layer-y' ),
+						},
+					};
+				} )
+			);
+			expect( drawn ).toHaveLength( 2 );
+			for ( const image of drawn ) {
+				for ( const side of [
+					'width',
+					'height',
+					'left',
+					'top',
+				] as const ) {
+					expect(
+						Math.abs( image[ side ] - image.given[ side ] ),
+						`${ image.name }'s ${ side }: ${ image[ side ] } drawn, ${ image.given[ side ] } given`
+					).toBeLessThanOrEqual( 1.5 );
+				}
+			}
+		} );
+	}
+
 	// #287: at 390 px, on a deck with no layer image, whose photo takes the board's place, View in 3D's lower edge sat
 	// about 7 px over the photo once the panel was scrolled down to the editor under the stage stuck at the top. The
 	// button's box and the picture's place, the photo's at its widest or the drawn board's, must not meet, on either

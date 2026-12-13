@@ -70,12 +70,12 @@ final class GraphicCheckoutTest extends TestCase {
 
 	public function test_a_placed_graphic_confirmed_on_a_deck_that_takes_it_goes_with_its_line(): void {
 		$checkout = $this->checkout();
-		self::assertTrue( $checkout->holds( self::KIT, array( SlotKey::DECK => self::DECK ) ) );
-		self::assertNull( $checkout->refusal( self::KIT, self::DECK, true, true ) );
-		self::assertSame( OrderRefusal::Unconfirmed, $checkout->refusal( self::KIT, self::DECK, true, false ) );
-		self::assertSame( OrderRefusal::Unconfirmed, $checkout->refusal( self::KIT, self::DECK, false, true ) );
-		$line = $checkout->line( self::KIT, self::DECK );
-		self::assertNotNull( $line );
+		$placed   = $checkout->placed( self::KIT, array( SlotKey::DECK => self::DECK ) );
+		self::assertNotNull( $placed );
+		self::assertNull( $checkout->refusal( $placed, self::DECK, true, true ) );
+		self::assertSame( OrderRefusal::Unconfirmed, $checkout->refusal( $placed, self::DECK, true, false ) );
+		self::assertSame( OrderRefusal::Unconfirmed, $checkout->refusal( $placed, self::DECK, false, true ) );
+		$line = $checkout->line( $placed );
 		self::assertSame( self::TOKEN, $line->token );
 		self::assertSame( self::KIT, $line->kit );
 		self::assertSame( self::DECK, $line->deck );
@@ -85,37 +85,53 @@ final class GraphicCheckoutTest extends TestCase {
 		self::assertSame( 812800, $line->length, '32 in' );
 	}
 
-	public function test_the_line_is_the_decks_sent_read_through_the_kits_own_state(): void {
+	// The release audit's PERF-5 (D-3054): the cart's add worked the build out to learn it held a graphic, again to
+	// judge it and again for the deck's line. It is worked out once, and the judging and the line read what it gave.
+	public function test_the_build_is_worked_out_once_for_the_judging_and_the_line(): void {
 		$checkout = $this->checkout();
-		self::assertSame( 203200, $checkout->line( self::KIT, 101 )?->width, 'the 8.0 in deck' );
-		self::assertNull( $checkout->line( self::KIT, 0 ) );
-		self::assertNull( $checkout->line( self::KIT, -1 ) );
-		self::assertNull( $checkout->line( self::KIT, 139 ), 'a truck is no deck' );
-		self::assertNull( $checkout->line( self::KIT, 999 ), 'not the shop\'s' );
-		self::assertSame( OrderRefusal::NotOnDeck, $checkout->refusal( self::KIT, 999, true, true ) );
-		self::assertNull( $checkout->line( 901, self::DECK ), 'no such kit' );
+		$placed   = $checkout->placed( self::KIT, array( SlotKey::DECK => (string) self::DECK ) );
+		self::assertNotNull( $placed, 'a form\'s IDs are text' );
+		$read = $this->kits->read;
+		self::assertSame( 1, $read, 'the kit read once' );
+		self::assertNull( $checkout->refusal( $placed, self::DECK, true, true ) );
+		self::assertSame( self::DECK, $checkout->line( $placed )->deck );
+		self::assertSame( $read, $this->kits->read, 'and not again' );
+	}
+
+	public function test_the_line_is_the_deck_the_build_counts_read_through_the_kits_own_state(): void {
+		$checkout = $this->checkout();
+		$placed   = $checkout->placed( self::KIT, array( SlotKey::DECK => 101 ) );
+		self::assertNotNull( $placed );
+		self::assertSame( 203200, $checkout->line( $placed )->width, 'the 8.0 in deck' );
+		self::assertSame( OrderRefusal::NotOnDeck, $checkout->refusal( $placed, self::DECK, true, true ), 'another deck sent than the one the build counts' );
+		self::assertNull( $checkout->placed( self::KIT, array() ), 'no deck' );
+		self::assertNull( $checkout->placed( self::KIT, array( SlotKey::DECK => 0 ) ) );
+		self::assertNull( $checkout->placed( self::KIT, array( SlotKey::DECK => 'x' ) ), 'what is no ID is no pick' );
+		self::assertNull( $checkout->placed( self::KIT, array( SlotKey::DECK => 139 ) ), 'a truck is no deck' );
+		self::assertNull( $checkout->placed( self::KIT, array( SlotKey::DECK => 999 ) ), 'not the shop\'s' );
+		self::assertNull( $checkout->placed( 901, array( SlotKey::DECK => self::DECK ) ), 'no such kit' );
 	}
 
 	public function test_nothing_goes_where_nothing_is_placed_the_kit_offers_none_or_the_deck_takes_none(): void {
+		$picks        = array( SlotKey::DECK => self::DECK );
 		$this->taking = array( 101, 102 );
-		self::assertSame( OrderRefusal::NotOnDeck, $this->checkout()->refusal( self::KIT, self::DECK, true, true ) );
+		self::assertNull( $this->checkout()->placed( self::KIT, $picks ) );
 		$this->taking  = array( 101, 102, 103 );
 		$this->offered = false;
-		self::assertFalse( $this->checkout()->holds( self::KIT, array( SlotKey::DECK => self::DECK ) ) );
-		self::assertNull( $this->checkout()->line( self::KIT, self::DECK ) );
+		self::assertNull( $this->checkout()->placed( self::KIT, $picks ) );
 		$this->offered = true;
 		$this->placed  = array();
-		self::assertFalse( $this->checkout()->holds( self::KIT, array( SlotKey::DECK => self::DECK ) ) );
-		self::assertNull( $this->checkout()->line( self::KIT, self::DECK ) );
+		$read          = $this->kits->read;
+		self::assertNull( $this->checkout()->placed( self::KIT, $picks ) );
+		self::assertSame( $read, $this->kits->read, 'with nothing kept for the kit, no kit is read' );
 	}
 
-	public function test_a_build_the_shop_cannot_price_has_no_line(): void {
+	public function test_a_build_the_shop_cannot_price_holds_none(): void {
 		$this->kits->add( self::KIT, Shop::kit( array(), true ), Shop::parts() );
 		$money           = new FakeMoney();
 		$money->decimals = 99;
 		$states          = new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), $money, new ShopFit() );
-		self::assertNull( $this->checkout( $states )->line( self::KIT, self::DECK ) );
-		self::assertSame( OrderRefusal::NotOnDeck, $this->checkout( $states )->refusal( self::KIT, self::DECK, true, true ) );
+		self::assertNull( $this->checkout( $states )->placed( self::KIT, array( SlotKey::DECK => self::DECK ) ) );
 	}
 
 	// A4's audit, A-1 (D-2684): a deck's cart line whose graphic was deleted after it was carted, or is no longer the
@@ -186,6 +202,6 @@ final class GraphicCheckoutTest extends TestCase {
 				unset( $this->placed[ $kit ] );
 			}
 		};
-		return new GraphicCheckout( $states, new ArtPlacing( $states, $own, $decks, $placed ), $own );
+		return new GraphicCheckout( $states, new ArtPlacing( $states, $own, $decks, $placed ), $own, $placed );
 	}
 }

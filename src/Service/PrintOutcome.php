@@ -51,6 +51,18 @@ enum PrintOutcome: string {
 	case NoMemory = 'no_memory';
 
 	/**
+	 * Not made: ImageMagick is the image library and the file, or the graphic on it, is wider or taller than its host
+	 * lets an image be (PERF-3, D-3052).
+	 */
+	case PastSide = 'past_side';
+
+	/**
+	 * Not made: ImageMagick is the image library and the file takes more memory and disk to draw than its host lets
+	 * it use (D-3052).
+	 */
+	case PastRoom = 'past_room';
+
+	/**
 	 * Not made: the disk would keep less free space than the shop's margin after it (D-2493, D-2550).
 	 */
 	case NoSpace = 'no_space';

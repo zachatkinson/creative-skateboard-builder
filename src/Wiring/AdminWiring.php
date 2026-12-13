@@ -24,12 +24,15 @@ use CreativeBranding\SkateboardBuilder\Health\GraphicHealth;
 use CreativeBranding\SkateboardBuilder\Health\GraphicMemoryHealth;
 use CreativeBranding\SkateboardBuilder\Health\NameKeyAction;
 use CreativeBranding\SkateboardBuilder\Health\NameKeyHealth;
+use CreativeBranding\SkateboardBuilder\Health\PrintHealth;
 use CreativeBranding\SkateboardBuilder\Health\SpaceHealth;
 use CreativeBranding\SkateboardBuilder\Health\SiteHealth;
 use CreativeBranding\SkateboardBuilder\Port\DiskSpace;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\MigrationStore;
+use CreativeBranding\SkateboardBuilder\Port\PrintImages;
+use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
@@ -65,7 +68,9 @@ final class AdminWiring {
 			SiteHealth::class          => static fn( Container $c ): object => new SiteHealth( $c->lazy( Health::class ), $c->lazy( ShopSettings::class ), $c->lazy( MigrationStore::class ), $c->lazy( CatalogueCheck::class ), $c->lazy( ComposedPictures::class ), $c->lazy( PartRenditions::class ) ),
 			// Nothing is built until Site Health runs its tests (D-2238).
 			GraphicMemoryHealth::class => static fn( Container $c ): object => new GraphicMemoryHealth( $c->lazy( GraphicTerms::class ) ),
-			GraphicHealth::class       => static fn( Container $c ): object => new GraphicHealth( $c->lazy( UnsavedTypes::class ), $c->lazy( GraphicCount::class ), $c->lazy( GraphicTerms::class ) ),
+			GraphicHealth::class       => static fn( Container $c ): object => new GraphicHealth( $c->lazy( UnsavedTypes::class ), $c->lazy( GraphicCount::class ), $c->lazy( GraphicTerms::class ), $c->lazy( PrintHealth::class ) ),
+			// 1.10.0: the print file against ImageMagick's limits (PERF-3, D-3052), built when Site Health asks for its tests.
+			PrintHealth::class         => static fn( Container $c ): object => new PrintHealth( $c->lazy( PrintImages::class ), $c->lazy( PrintTerms::class ) ),
 			NameKeyHealth::class       => static fn( Container $c ): object => new NameKeyHealth( $c->lazy( GraphicFiles::class ) ),
 			NameKeyAction::class       => static fn( Container $c ): object => new NameKeyAction( $c->lazy( GraphicFiles::class ) ),
 			SpaceHealth::class         => static fn( Container $c ): object => new SpaceHealth( $c->lazy( DiskSpace::class ), $c->lazy( GraphicTerms::class ) ),

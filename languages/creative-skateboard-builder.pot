@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-13T01:48:03+00:00\n"
+"POT-Creation-Date: 2026-12-13T03:34:49+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.10.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -4919,19 +4919,19 @@ msgstr ""
 msgid "%s and wider"
 msgstr ""
 
-#: src/Health/GraphicHealth.php:72
+#: src/Health/GraphicHealth.php:74
 msgid "An image editor for shoppers' graphics"
 msgstr ""
 
-#: src/Health/GraphicHealth.php:73
+#: src/Health/GraphicHealth.php:75
 msgid "How many shoppers' graphics the site keeps"
 msgstr ""
 
-#: src/Health/GraphicHealth.php:87
+#: src/Health/GraphicHealth.php:90
 msgid "Shoppers' graphics can be saved"
 msgstr ""
 
-#: src/Health/GraphicHealth.php:92
+#: src/Health/GraphicHealth.php:95
 msgid "Shoppers' graphics are refused: no image editor can save them"
 msgstr ""
 
@@ -5012,6 +5012,44 @@ msgstr ""
 
 #: src/Health/NameKeyHealth.php:92
 msgid "Use this site's key"
+msgstr ""
+
+#: src/Health/PrintHealth.php:65
+msgid "The skateboard builder's print files and ImageMagick's limits"
+msgstr ""
+
+#: src/Health/PrintHealth.php:88
+msgid "Print files are inside ImageMagick's limits"
+msgstr ""
+
+#. translators: 1: the print resolution, such as 300. 2: the print file's width in pixels. 3: its height.
+#: src/Health/PrintHealth.php:91
+#, php-format
+msgid "This site makes print files with ImageMagick. At the shop's %1$s DPI, a full-size deck's print file is %2$s by %3$s pixels, inside the limits the server sets for ImageMagick."
+msgstr ""
+
+#: src/Health/PrintHealth.php:102
+msgid "Print files at this resolution are past ImageMagick's limits"
+msgstr ""
+
+#. translators: 1: the most pixels wide an image may be, such as 16,000. 2: the most pixels tall. 3: the print resolution, such as 600. 4: the print file's width in pixels. 5: its height.
+#: src/Health/PrintHealth.php:106
+#, php-format
+msgid "This site makes print files with ImageMagick, which the server holds to images of %1$s by %2$s pixels. At the shop's %3$s DPI, a full-size deck's print file is %4$s by %5$s pixels, so it is not made, and the order's note says so."
+msgstr ""
+
+#. translators: 1: the print resolution, such as 600. 2: the print file's width in pixels. 3: its height.
+#: src/Health/PrintHealth.php:115
+#, php-format
+msgid "This site makes print files with ImageMagick, which the server holds to less memory and disk space than the file takes to draw. At the shop's %1$s DPI, a full-size deck's print file is %2$s by %3$s pixels, so it is not made, and the order's note says so."
+msgstr ""
+
+#: src/Health/PrintHealth.php:121
+msgid "Lower the print resolution in the builder's settings, or ask your host to raise ImageMagick's width and height limits in its policy.xml."
+msgstr ""
+
+#: src/Health/PrintHealth.php:122
+msgid "Lower the print resolution in the builder's settings, or ask your host to raise ImageMagick's memory and disk limits in its policy.xml."
 msgstr ""
 
 #: src/Health/SiteHealth.php:255
@@ -7120,8 +7158,20 @@ msgstr ""
 msgid "No print file was made for %s: the server hasn't the free space to keep it. Free some space on the host, ask the host for more, or lower Free space to keep in the settings, then make it again from the Your own graphic box."
 msgstr ""
 
+#. translators: %s: the deck's name.
+#: src/Words/ReviewWords.php:286
+#, php-format
+msgid "No print file was made for %s: it is larger than ImageMagick may draw on this server. Lower the print resolution in the settings, or ask the host to raise ImageMagick's width and height limits, then make it again from the Your own graphic box. Site Health says what the limits are."
+msgstr ""
+
+#. translators: %s: the deck's name.
+#: src/Words/ReviewWords.php:288
+#, php-format
+msgid "No print file was made for %s: it takes more memory and disk space to draw than ImageMagick may use on this server. Lower the print resolution in the settings, or ask the host to raise ImageMagick's memory and disk limits, then make it again from the Your own graphic box. Site Health says more."
+msgstr ""
+
 #. translators: 1: the deck's name. 2: the print file's width in pixels. 3: its height. 4: the memory it needs, in megabytes.
-#: src/Words/ReviewWords.php:302
+#: src/Words/ReviewWords.php:306
 #, php-format
 msgid "No print file was made for %1$s: at %2$s by %3$s pixels it needs about %4$s MB of memory, more than the server leaves for images. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box."
 msgstr ""

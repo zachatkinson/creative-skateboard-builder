@@ -1807,6 +1807,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2941 · colinodell/json5 goes to 3.1.1 for the advisory published on 12 Dec · 2026-12-12](#d-2941--colinodelljson5-goes-to-311-for-the-advisory-published-on-12-dec--2026-12-12)
 - [D-2942 · Gate 17 holds the direct-access guard to a file's first 50 lines, and gate 39 refuses a catch with no variable below the floor · 2026-12-12](#d-2942--gate-17-holds-the-direct-access-guard-to-a-files-first-50-lines-and-gate-39-refuses-a-catch-with-no-variable-below-the-floor--2026-12-12)
 - [D-2943 · CI's static job has 25 minutes, since its coverage step alone takes 9 to 11 · 2026-12-12](#d-2943--cis-static-job-has-25-minutes-since-its-coverage-step-alone-takes-9-to-11--2026-12-12)
+- [D-2944 · Two visual baselines are remade for the smaller board rendition a phone now fetches · 2026-12-12](#d-2944--two-visual-baselines-are-remade-for-the-smaller-board-rendition-a-phone-now-fetches--2026-12-12)
+- [D-2945 · The object cache's and Yoast's downloads are tried again on an error · 2026-12-12](#d-2945--the-object-caches-and-yoasts-downloads-are-tried-again-on-an-error--2026-12-12)
+- [D-2946 · The graphic's two images keep their given size on a theme that sizes every image · 2026-12-13](#d-2946--the-graphics-two-images-keep-their-given-size-on-a-theme-that-sizes-every-image--2026-12-13)
 - [D-2950 · A line deleted between a refusal's two reads has a test · 2026-12-12](#d-2950--a-line-deleted-between-a-refusals-two-reads-has-a-test--2026-12-12)
 - [D-2951 · The editor list's two array_values() mutants: one killed, one removed with its call · 2026-12-12](#d-2951--the-editor-lists-two-array_values-mutants-one-killed-one-removed-with-its-call--2026-12-12)
 - [D-2952 · The profile's four timed-out mutants: three killed by assertion, the loop's step explained · 2026-12-12](#d-2952--the-profiles-four-timed-out-mutants-three-killed-by-assertion-the-loops-step-explained--2026-12-12)
@@ -1861,6 +1864,18 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3024 · One status for each refusal of a build's graphic in the Store API: 409 not on the deck, 400 too soft or unconfirmed · 2026-12-12](#d-3024--one-status-for-each-refusal-of-a-builds-graphic-in-the-store-api-409-not-on-the-deck-400-too-soft-or-unconfirmed--2026-12-12)
 - [D-3025 · The release audit's minors in the PHP, second lane: a row built once, the reasons stored one a line, and one home for four things written twice · 2026-12-12](#d-3025--the-release-audits-minors-in-the-php-second-lane-a-row-built-once-the-reasons-stored-one-a-line-and-one-home-for-four-things-written-twice--2026-12-12)
 - [D-3026 · The release audit's minors in the PHP, second lane, part two: one build read for the remembered width, the card's shape named once, a missing photo logged once, tickets capped, and the update rule that knows a narrowed value · 2026-12-12](#d-3026--the-release-audits-minors-in-the-php-second-lane-part-two-one-build-read-for-the-remembered-width-the-cards-shape-named-once-a-missing-photo-logged-once-tickets-capped-and-the-update-rule-that-knows-a-narrowed-value--2026-12-12)
+- [D-3050 · The print benchmark's original is a photo, and PHP's memory is held for each file · 2026-12-12](#d-3050--the-print-benchmarks-original-is-a-photo-and-phps-memory-is-held-for-each-file--2026-12-12)
+- [D-3051 · ImageMagick writes the print file to the disk, and the profile goes into it there · 2026-12-12](#d-3051--imagemagick-writes-the-print-file-to-the-disk-and-the-profile-goes-into-it-there--2026-12-12)
+- [D-3052 · ImageMagick's limits are read before a print file is drawn, and a file past one is refused by name · 2026-12-12](#d-3052--imagemagicks-limits-are-read-before-a-print-file-is-drawn-and-a-file-past-one-is-refused-by-name--2026-12-12)
+- [D-3053 · ImageMagick deflates a print file's PNG at the fastest level · 2026-12-12](#d-3053--imagemagick-deflates-a-print-files-png-at-the-fastest-level--2026-12-12)
+- [D-3054 · A cart add with a graphic works the build out once for it · 2026-12-12](#d-3054--a-cart-add-with-a-graphic-works-the-build-out-once-for-it--2026-12-12)
+- [D-3055 · A placement reads the one deck it names · 2026-12-12](#d-3055--a-placement-reads-the-one-deck-it-names--2026-12-12)
+- [D-3056 · The benchmarks run with orders in WooCommerce's own tables, and the purge is held to 17 queries a graphic · 2026-12-12](#d-3056--the-benchmarks-run-with-orders-in-woocommerces-own-tables-and-the-purge-is-held-to-17-queries-a-graphic--2026-12-12)
+- [D-3057 · A single cold request held to a p95 budget is the median of three · 2026-12-12](#d-3057--a-single-cold-request-held-to-a-p95-budget-is-the-median-of-three--2026-12-12)
+- [D-3058 · The settings' page of the docs says a shop that prints photos should raise the size cap · 2026-12-12](#d-3058--the-settings-page-of-the-docs-says-a-shop-that-prints-photos-should-raise-the-size-cap--2026-12-12)
+- [D-3059 · The cart benchmark holds an add with a graphic after the process's first, at 42 queries · 2026-12-12](#d-3059--the-cart-benchmark-holds-an-add-with-a-graphic-after-the-processs-first-at-42-queries--2026-12-12)
+- [D-3060 · GD writes the print file to the disk, at the fastest deflate level · 2026-12-12](#d-3060--gd-writes-the-print-file-to-the-disk-at-the-fastest-deflate-level--2026-12-12)
+- [D-3061 · GD draws a print file with no flood fill, and a graphic that is not turned straight onto the sheet · 2026-12-12](#d-3061--gd-draws-a-print-file-with-no-flood-fill-and-a-graphic-that-is-not-turned-straight-onto-the-sheet--2026-12-12)
 
 ## The decisions
 
@@ -25396,6 +25411,36 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 
 **Status:** Accepted.
 
+### D-2944 · Two visual baselines are remade for the smaller board rendition a phone now fetches · 2026-12-12
+
+**Context.** CI's full browser set on 2a2a53ac failed two of the visual run's 38 pictures: the review step at phone width on Twenty Twenty-Five, light and dark, 34 pixels each, all on the front truck in the board's picture. The cause is D-2977 (ALL-D-2): a board layer's `sizes` now says the stacked board's length, so a 390 pixel phone fetches a smaller rendition of each layer than it did, and the browser scales the truck's layer from a different file. With `BoardPicture::sizes()` put back as it was, both pictures pass against the old baselines; with D-2977's, both differ by the same 34 pixels, in CI and in the container on a Mac alike. The start step's pictures, which draw no truck, and every other theme's and width's are unchanged.
+
+**Decision.** The two baselines are remade (`bash tools/visual.sh -g 'twentytwentyfive.*phone' --update-snapshots`), and no other. The change is D-2977's purpose showing in the picture, not a fault: the same layer, the same place, drawn from the rendition that fits.
+
+**Tests.** Red: "34 pixels (ratio 0.01 of all image pixels) are different. Snapshot: twentytwentyfive-light-phone-review.png" and the same for `-dark-`, run 49051846520. Proof of the cause: the old `sizes` in the tree, "2 passed". Green after: "2 passed" against the new baselines.
+
+**Status:** Accepted.
+
+### D-2945 · The object cache's and Yoast's downloads are tried again on an error · 2026-12-12
+
+**Context.** On 12 Dec 2026 WordPress.org answered 502 to some downloads for about an hour. CI's integration variants leg failed twice on it (run 49051848925): "curl: (22) The requested URL returned error: 502", then "Variant object-cache: FAILED" and "Variant yoast: FAILED", while the suite's own two variants in the same job passed. A site's start is already tried again under CI (D-565); these two downloads, made by `curl` inside the container, were not.
+
+**Decision.** `tools/object-cache.sh` and `tools/yoast.sh` fetch their plugin with `--retry 4 --retry-all-errors --retry-delay 5`: four more tries, five seconds apart, on any error. A long outage still fails the leg, in words, as it should. Nothing a test checks is changed.
+
+**Tests.** Red: the run above, twice. Green is the leg's next run. `composer gates` (ShellCheck among them) is clean.
+
+**Status:** Accepted.
+
+### D-2946 · The graphic's two images keep their given size on a theme that sizes every image · 2026-12-13
+
+**Context.** Issue #321, from the owner's screenshot of the demo under Kadence (12 Dec 2026): after Fill to edges the editor drew the graphic small, in its top left corner, with its faded copy beside it, while the 3D board showed it filled. `assets/src/inline/graphic-deck.css` sets each image's size from the server's percentages in a `:where()` rule, at no weight, so a theme may restyle the builder. Kadence's `img{display:block;height:auto;max-width:100%}` and WooCommerce's `.woocommerce img,.woocommerce-page img{height:auto;max-width:100%}` outweigh it: a graphic wider than its box is drawn no wider than the box, its height dropped, at the offset of the wider one. The solid image (sized against the bleed's box) and the faded one (against the deck's frame) shrink by different amounts and part. The proof at the review is drawn by the same sheet. The red run shows it under Storefront too, through WooCommerce's rule: 142 px drawn where 651 were given.
+
+**Decision.** `.cbuild-graphic__deck img:is(.cbuild-graphic__outside, .cbuild-graphic__art)` sets `inline-size`, `block-size` and `max-inline-size: none` and `max-block-size: none`, at one class and one element more than WooCommerce's rule, so neither a theme's `img` rule nor WooCommerce's wins. Only the picture's geometry is held; its look stays at no weight in `:where()`, as D-203's direction rule and the builder's other rules are. No `!important` (gate 34): weight enough to beat a plain theme rule is the practice the builder's other geometry follows. A theme that targets the builder's own classes with more weight still can, as it can anything.
+
+**Tests.** `graphic-editor.spec.ts` "draws the graphic at the size and place it is given on kadence, filled to the edges" and "on storefront": after Fill to edges each of the two images is laid out at the width, height and offset the server's percentages give against its box, within 1.5 px, in the browser's fractional used sizes. Red without the rule, chromium-desktop: "cbuild-graphic__outside's width: 95.7344 drawn, 438.1359488832 given" and "142.344 drawn, 651.448418832 given". Green with it: 24 passed on chromium, webkit and firefox at desktop, chromium and webkit at phone width, and rtl, each twice; no-js skipped, as the editor's other controls' tests are (the controls need the script). Earlier, with the rule: graphic-editor and proof specs, 126 passed on five projects.
+
+**Status:** Accepted.
+
 ### D-2950 · A line deleted between a refusal's two reads has a test · 2026-12-12
 
 **Context.** The milestone-wide mutation run on 0c397821 left one mutant not covered: `ReturnRemoval` on `return ReviewRefusal::Missing;` in `Service\GraphicApproval::refused()` (:151). `refuse()` reads the line, takes the lock and `refused()` reads it again; no unit test deleted the line between the two.
@@ -26120,5 +26165,172 @@ They do not cover a browser stopping a paste at the field's limit (ALL-R-3), whi
 - ALL-D-6 is a refactor of docblocks, the tests unchanged; `CardShapeTest` is new.
 
 They do not cover the tickets' sentence drawn on the page in a browser, nor a photo whose file is offloaded to another host, which reads as missing the same way.
+
+**Status:** Accepted.
+
+### D-3050 · The print benchmark's original is a photo, and PHP's memory is held for each file · 2026-12-12
+
+**Context.** The release audit's PERF-2, verified: `GraphicPrintBenchmarkTest` made its file from sixty flat bands, an 84 KB file at 300 DPI where a photo's is tens of megabytes, and asserted nothing of PHP's memory. So D-2683's times and the "PHP peak 105 MB" in docs/BENCHMARK.md held for flat art alone, and PERF-1 could not show.
+
+**Decision.** The original is a photo: clouds of colour with grain, made a quarter of the size and enlarged to 2,800 by 10,714 pixels, as D-2959's photo is made for the upload. It is written straight into the private folder, as an original stored before a shop lowered its size cap, so the cap does not hold it. Its 300 DPI file is 33 to 35 MB and its 600 DPI file 99 to 102 MB. The benchmark measures how far PHP's memory rises while the job runs (`memory_get_peak_usage()` over the usage before it, after `memory_reset_peak_usage()`), and holds it: under ImageMagick to 4 MB (D-3051), and under GD to the memory the job asked for first (D-2504). Memory moves with neither the machine nor its load.
+
+**Consequences.** A photo's file takes longer to write than flat bands did, since deflate has work to do: on lane 1 on 12 December, beside two other lanes' suites, ImageMagick's 300 DPI file took 11.1 to 13.4 s against its 8 s and its 600 DPI file 75.2 s against its 30 s; GD's took 8.7 s against 4 s and 47.6 s against 12 s. ImageMagick's are D-3053's. GD's are in `GdPrintSheet`, another lane's file, and are flagged for the owner: no budget is moved here.
+
+**Tests.** Red, on the tree as it was with the photo: "A print file at 300 DPI, 2625 by 9825 pixels, ImageMagick under its own limits: 13361 ms, 17 queries, PHP's memory up 103.5 MB at its peak, 34.5 MB on disk", three times the file, and at 600 DPI "Fatal error: Allowed memory size of 268435456 bytes exhausted (tried to allocate 31469568 bytes) in src/Adapter/EmbeddedProfile.php on line 89".
+
+**Status:** Accepted.
+
+### D-3051 · ImageMagick writes the print file to the disk, and the profile goes into it there · 2026-12-12
+
+**Context.** The release audit's PERF-1, measured by the verifier at 3.00 times the file: `ImagickPrintSheet` took the file from ImageMagick as a string (`getImageBlob()`), and `EmbeddedProfile` built the chunks it kept and then the two joined, so the file was in PHP's memory three times over, with no check of the memory as GD's path has. D-3050's photo shows it: 103.5 MB for a 34.5 MB file, and a 256 MB shop's job ended by PHP at 600 DPI.
+
+**Decision.**
+
+- `ImagickPrintSheet::write()` has ImageMagick write the file itself (`writeImage()`, the type named before the path), and `Adapter\ProfiledFile::embed()` puts the profile into it where it lies: the file's end moves up by the chunk's or segment's length a megabyte at a time, its last block first, and the profile goes into the room that leaves. PHP holds one block and the profile. WordPress's filesystem reads and writes a file whole, so PHP's own `SplFileObject` does this.
+- The bytes are the same. `EmbeddedProfile::piece()` gives the offset and the bytes `png()` and `jpeg()` join, so there is one home for where a profile goes. ImageMagick is told to write no colour chunk of its own (`png:exclude-chunk` gains `iCCP,sRGB,gAMA,cHRM`), which `EmbeddedProfile::png()` took out before. A one-off run in the integration site made four files the old way and the new, PNG and JPEG, turned and not: each pair had the same SHA-256.
+- The nearest the Imagick API allows was weighed and left: `setImageProfile()` with `writeImage()` needs no second pass, but names a PNG's chunk `icc` where GD's file, and `PrintFileTest`, have `sRGB`, so the two libraries' files would differ.
+- The file is written as `<name>.part` and moved into place once whole, so staff never download a file half written, and a file that can't be made leaves the line's last one as it was. A part a stopped job left is named by the graphic's token and goes with the graphic (`GraphicFolder::prints()` lists by the token's prefix), and the next job for the line writes over it.
+- No memory check is added under ImageMagick: PHP's memory rises 1.2 MB whatever the file's size. ImageMagick's own limits are D-3052's.
+- `GdPrintSheet` still holds its file as a string: it is another lane's file this wave. GD's images are in PHP's memory too, and the job asks for them first (D-2504); the benchmark holds its rise to what it asked for.
+
+**Tests.**
+
+- `ProfiledFileTest` (unit), new: ten files, shorter than a block to two blocks and some, each byte for byte what `EmbeddedProfile::in()` gives; a file not of the type, cut short or not there; and three megabytes taking the profile in under two of memory. Break, the end not moved: "longer by the profile's chunk or segment alone. Failed asserting that 367 is identical to 391."
+- `PrintFileTest::test_imagemagick_writes_the_file_itself_with_the_profile_its_one_colour_chunk` and `…::test_a_file_imagemagick_cant_draw_leaves_the_last_one_as_it_was`, new. Break, ImageMagick's colour chunks not excluded: "the header, the profile, the resolution and the picture … + 2 => 'cHRM'".
+- The benchmark (D-3050): "PHP's memory up 1.1 MB at its peak, 33.2 MB on disk" at 300 DPI and "up 1.2 MB at its peak, 102.2 MB on disk" at 600, where it was 103.5 MB and a fatal error.
+- `PrintFileTest`'s other tests and `EmbeddedProfileTest` pass unchanged.
+
+**Status:** Accepted.
+
+### D-3052 · ImageMagick's limits are read before a print file is drawn, and a file past one is refused by name · 2026-12-12
+
+**Context.** The release audit's PERF-3. A 600 DPI sheet for an 8.5 by 32.5 in deck is 5,250 by 19,650 pixels. Debian 12's and Ubuntu 24.04's ImageMagick 6 ships a policy.xml that holds an image to 16,000 pixels a side, 128 MP in memory, 256 MiB of memory and 1 GiB of disk. Past the side `newImage()` throws, `PrintFileJob` noted "the server couldn't read the graphic or write the file", and the shop had nothing to act on: the same words a missing file gets.
+
+**Decision.** `PrintImages::limits( $type )` answers the limits the library draws under, null for GD, whose memory `room()` holds (D-2504). `ImagickLimits::read()` asks `Imagick::getResourceLimit()` for width, height, area, memory and disk and `getQuantumDepth()` for the depth, and `PrintLimits::given()` reads them: a limit no policy sets, which ImageMagick answers past a whole number's range or below nothing, is the largest whole number, and a pixel is four channels of the depth, 8 bytes at Q16, the fewest it is held in. `ImagickLimits` holds ImageMagick's calls alone and is left out of the mutation run with its reason, as `ImagickPrintSheet` is; `given()` is the domain's, mutated at 100 %. `Domain\Graphic\PrintLimits::past()` answers `PrintLimit::Side` where the sheet or the turned graphic is wider or taller than an image may be, and `PrintLimit::Room` where the two, which are both held as one is set on the other, take more than the memory and the disk together, or the ones past the area take more than the disk. `PrintFiles::make()` asks after GD's room and before the disk's space, and the outcomes are `PrintOutcome::PastSide` and `PastRoom`, each with its note: which limit, to lower the resolution or ask the host to raise it, and that Site Health says more. `Health\PrintHealth` adds `cbuild_graphic_print` after the graphics' count where ImageMagick makes the file: good with the file's size at the shop's resolution and bleed for the longest popsicle deck, recommended past a limit, naming it, the numbers and policy.xml. It is recommended and not critical: the shop takes orders, and smaller decks at a lower resolution print.
+
+**Consequences.** Only what is sure to fail is refused: a file inside the limits may still fail for what else ImageMagick holds, and then the note is the general one, as before. The map limit is not counted, as it adds no room: a cache on the disk is counted against the disk whether or not it is mapped. `PrintLayout::sheet()` is the sheet's size from a deck's, which `of()` uses, and `box()` the turned graphic's, which `PrintMemory` now uses in place of its own sum. The port is 1.10.0's, so its new method breaks no one.
+
+**Tests.** `PrintFileTest::test_a_file_taller_than_imagemagick_may_draw_is_refused_by_name_and_site_health_says_so` and `test_a_file_past_imagemagicks_memory_and_disk_is_refused_by_name`, new, with `Imagick::setResourceLimit()` at Debian's 16,000 and at 32 MiB, and `test_the_library_wordpress_saves_with_draws_the_file`, whose note is now the named one. Red with the check off: "Failed asserting that an array contains 'No print file was made for Deck to print: it is larger than ImageMagick may draw on this server. …'" (PrintFileTest.php:272). Unit: `PrintLimitsTest` (with `test_the_limits_imagemagick_answers_are_read_as_whole_numbers`), `PrintHealthTest`, `PrintFilesTest::test_where_imagemagicks_limits_are_past_nothing_is_drawn_and_the_limit_is_named`, `GraphicHealthTest`, `ReviewWordsTest`, `SiteHealthTest`.
+
+**Status:** Accepted.
+
+### D-3053 · ImageMagick deflates a print file's PNG at the fastest level · 2026-12-12
+
+**Context.** D-3050's photo showed what flat bands hid: at ImageMagick's own deflate level, 7, a photo's PNG is slow to write and little smaller for it. On lane 1 on 12 December, beside two other lanes' suites, the 600 DPI file took 75.2 s, 66 s of it the write, past the 30 s a request has (D-2683), and the 300 DPI file 11.1 s against its 8 s. A probe of the same sheet at each level, the write alone: 66.4 s and 105.7 MB at ImageMagick's own; 16.4 s and 117.8 MB at level 3; 11.5 s and 126.1 MB at level 1. With the Sub filter alone it was 12.9 s and 267.4 MB, so the filter stays ImageMagick's choice.
+
+**Decision.** `ImagickPrintSheet` sets `png:compression-level` to 1. The picture is the same, as a PNG's is at any level; the file is about a fifth larger for a photo, and flat art, which was tens of kilobytes, is larger by more and still small. `PrintFile::most()`, four bytes a pixel, is past either. The time is what a background job has least of, and staff download the file once. A JPEG is not changed.
+
+**Consequences.** The 600 DPI photo now takes 26.7 s beside the other lanes' suites, inside the 30 s and not far inside. GD's file is `GdPrintSheet`'s `imagepng()` at level 6, another lane's file this wave: with the photo it took 8.7 s against its 4 s at 300 DPI and 47.6 s against its 12 s at 600 DPI. The same change there is one argument, and is flagged for the owner with the budgets, which are not moved here.
+
+**Tests.** `PrintFileTest::test_imagemagick_deflates_the_png_at_the_fastest_level`, new, red: "the picture's zlib stream, made at the fastest level. Failed asserting that 3 is identical to 0." The benchmark: "A print file at 300 DPI … ImageMagick under its own limits: 6464 ms, … 39.7 MB on disk" and "at 600 DPI … 26720 ms, … 121.5 MB on disk", where they were 11,127 ms and 75,240 ms.
+
+**Status:** Accepted.
+
+### D-3054 · A cart add with a graphic works the build out once for it · 2026-12-12
+
+**Context.** The release audit's PERF-5. `GraphicCartHooks` asked `GraphicCheckout::holds()`, which built the build's state, then `refusal()`, which built the state again with the deck alone, and for the deck's line `line()`, which built it a third time. Each state reads the kit, every slot's candidates and walks the fit engine. On the fixture's seven-part build the add asked 71 queries and took 58.0 ms at the median, where an add with no graphic asks 51 to 57 and takes about 42 ms.
+
+**Decision.** `GraphicCheckout::placed( $kit, $picks )` answers the graphic as placed on the deck the build counts, or null: it asks the visit's placements first, so a build with no graphic builds no state, then builds the one state, with all the picks, as `holds()` did. `refusal()` takes that `PlacedGraphic` and the deck sent, and refuses `NotOnDeck` where the deck sent is not the one the build counts. `line()` takes the `PlacedGraphic` and reads nothing. `GraphicCartHooks::judge()` keeps the line it made for the kit, and `itemData()` puts it on the deck's line by the line's deck. `GraphicCheckout` is 1.10.0's, so its members may change; `holds()` is gone from it. `ArtPlacing::holds()` is 1.9.0's and stays, marked `@api` with its reason: 1.9.0's cart hooks call it, and it goes with 1.9.0's other removals (D-2201).
+
+**Consequences.** The deck judged is the one the whole build counts, where `refusal()` and `line()` read a state with the deck alone. They are the same deck: a state counts the pick that is one of its slot's parts, whatever else is picked. A deck sent that differs from the one counted was `NotOnDeck` before by the state's own check and is `NotOnDeck` now by the comparison.
+
+**Tests.** `CartBenchmarkTest::test_adding_a_build_with_the_shoppers_own_graphic_is_inside_its_queries`, new, 58 queries at most. Red before the change: "The queries of an add with a graphic. Failed asserting that 71 is equal to 58 or is less than 58." After, four runs: 57 queries each, medians 41.7, 41.7, 43.1 and 42.3 ms. `GraphicCheckoutTest::test_the_build_is_worked_out_once_for_the_judging_and_the_line` (unit) holds the kit read once. The integration `GraphicCheckoutTest` and `CartAddTest` are unchanged and green.
+
+**Status:** Accepted.
+
+### D-3055 · A placement reads the one deck it names · 2026-12-12
+
+**Context.** The release audit's PERF-4. `ArtPlacing::deckOf()` asked `BuildState::of()` with the deck alone to learn that the deck is one the kit's deck step offers, for every placement of a drag, one each 150 ms, and for the plain form's check. A state reads every slot's candidates and walks the fit engine over them. The placement benchmark's kit has seven parts, one a slot, so it showed 10 queries and 4 ms. On the state route's kit of 2,000 parts, on lane 1 on 12 December beside other lanes' suites, two runs: the first placement with nothing kept 126.7 and 72.9 ms and 35 queries, and the 30 after it 80.7 and 54.0 ms at the median, 155.7 ms at the slowest, 8 queries each. That is over half the editor's beat, and at the slowest all of it.
+
+**Decision.** `Service\OfferedDeck::of( $kit, $deck )`, new in 1.10.0, reads the kit, its deck slot and the one part through `Kits::picked()`, which answers a part only where it is one of the slot's and one a shopper could be shown and could buy, as the cart reads a build's parts (D-134). `ArtPlacing::withOffered()` takes it, wired in `Wiring\Additions` beside `withPrinting()` and `withRemoved()`, and `deckOf()` asks it; a placing an earlier container builds has none and works the build out as 1.9.0 did. A build the shop can't price placed nothing, since the state threw, and still places nothing: `OfferedDeck` asks the pricer for the kit's quote with no part and assembly on, which throws for the two causes that are the shop's, a discount out of range and more price decimals than a fee has.
+
+**Consequences.** After, three runs: the first placement 24.8 to 44.2 ms and 25 queries, the 30 after it 2.7 to 6.1 ms at the median, 9.5 ms at the slowest, 1 query each. The deck is read from the shop as it is now and not from the parts' kept rows, so a deck unpublished a moment ago is refused a moment sooner. The priceability check is narrower than a state's in one way and wider in another: a state with the deck alone priced the kit's presets, and asked for the fee only where a preset or the build had assembly, so a kit with no preset and a fee the currency can't hold placed a graphic that could never be ordered; it now places none. Flagged for the owner with this entry.
+
+**Tests.** `StateRouteBenchmarkTest::test_a_placement_on_a_kit_of_2000_parts_reads_the_one_deck`, new, held by its queries, 25 for the first and 1 for each after, the times printed. Red before: "A placement's queries, with nothing kept. Failed asserting that 35 is equal to 25 or is less than 25." Unit: `OfferedDeckTest`, and `ArtPlacingTest`, whose placing is now the container's, with `test_a_placement_reads_the_one_deck_and_works_no_build_out`, `test_a_shop_whose_builds_cannot_be_priced_places_nothing_and_reads_no_deck` and `test_an_earlier_containers_placing_refuses_the_same_decks` holding both paths to the same answers.
+
+**Status:** Accepted.
+
+### D-3056 · The benchmarks run with orders in WooCommerce's own tables, and the purge is held to 17 queries a graphic · 2026-12-12
+
+**Context.** D-2966 made HPOS on the integration suite's default and left `CBUILD_HPOS=off` on `tools/benchmark-integration.sh`, since the budgets were measured with orders as posts and one moved: with HPOS on WooCommerce asks its orders' table four times for every post deleted, of any type, so the purge of 2,000 graphics asks 34,016 queries against 26,030. Moving a budget is the owner's.
+
+**Decision (Zach, 12 December 2026).** The benchmarks run with HPOS on, as a new shop has it, and `GraphicPurgeBenchmarkTest` holds 17 queries a graphic and 30: 34,030. `CBUILD_HPOS=off` is off the script. Any other count that moved with HPOS on was to be reported and not raised.
+
+**Consequences.** None other moved. The whole set on lane 1 on 12 December, once with `CBUILD_HPOS=off` and once without: the purge 26,017 and 34,017 (34,018 and 34,023 in two more runs); the state route 44 cold and 20 warm in both, a session's build 47 and 46, My builds 103, the reindex 319 a batch, the export 2,106, the check 136, the import's job 8,222, the renditions' run 629, a placement 3, and on 2,000 parts 25 and 1. The cart's add was 58 with HPOS off and 52 with it on in those two runs and 57 in others with it on: it is the first request of its test, and what ran before it decides it, not the orders' tables. A shop's first upload was 24 and 19 in both.
+
+**Tests.** `composer test:benchmark:integration` on lane 1. The purge red with the old count: "the run's queries. Failed asserting that 34023 is equal to 26030 or is less than 26030."
+
+**Status:** Accepted. Supersedes D-2966's `CBUILD_HPOS=off` on the benchmarks.
+
+### D-3057 · A single cold request held to a p95 budget is the median of three · 2026-12-12
+
+**Context.** ALL-L-4 (D-2958): `StateRouteBenchmarkTest` timed three requests once each, the request after the aged rows were read again, the request after the one with nothing kept, and the first after a reindex, and held each to the budget set for a 95th percentile of forty. One slow request on a busy runner failed it. D-2958 left it: a median holds each to less than one request did, which is a floor moved.
+
+**Decision (Zach, 12 December 2026).** Each of the three is the median of three cold requests, the object cache emptied before each, against the same budget. The queries held are the most of the three.
+
+**Consequences.** A request that is slow every time still fails; one slow request of three no longer does. The first request after a reindex is one of its three, and its queries are still held, with the other two's.
+
+**Tests.** `StateRouteBenchmarkTest::test_the_state_route_answers_within_80_ms_at_p95_with_500_candidates_in_a_slot`.
+
+**Status:** Accepted.
+
+### D-3058 · The settings' page of the docs says a shop that prints photos should raise the size cap · 2026-12-12
+
+**Context.** D-2959: a 30-megapixel photo with grain in every pixel, 5.1 MB as sent, saves again at the plugin's quality 92 at over the 10 MiB default of `graphic_megabytes` and is refused, `cbuild_graphic_saved`; at quality 95 it was 19.3 MB in a probe. D-2298 holds the saved file to the cap so that the bytes the site keeps are bounded.
+
+**Decision (Zach, 12 December 2026).** D-2298 stands: the saved file is held to the cap. `docs/SETTINGS.md` says, at `graphic_megabytes`, that a shop that prints photos should raise it, with D-2959's numbers.
+
+**Status:** Accepted.
+
+### D-3059 · The cart benchmark holds an add with a graphic after the process's first, at 42 queries · 2026-12-12
+
+**Context.** D-3054's benchmark held every add of its forty to 58 queries. The first add a PHP process makes pays WooCommerce's own first-time work, the shipping method count's and the term counts' transients and an Action Scheduler group among it: 15 queries when the cart's other benchmarks ran before it and 21 when the test ran alone, 57 and 63 in all, so the test passed in the set and failed alone ("Failed asserting that 63 is equal to 58 or is less than 58."). Each add after the first asked 42. The add's own test, with no graphic, already holds a first add to 58.
+
+**Decision.** The test makes one add that it does not count, then holds the forty after it to 42 queries, the same in any order. The code as it was before D-3054 asks 56 measured this way, so the test is red without the change by 14 queries, not by 13 that the order could hide.
+
+**Why.** A count that moves with what ran before it holds nothing. The ceiling is lower than the one it replaces and no other test is changed.
+
+**Tests.** `CartBenchmarkTest::test_adding_a_build_with_the_shoppers_own_graphic_is_inside_its_queries`: 42 queries in its set and alone, lane 1, 12 December. With `GraphicCheckout` and `GraphicCartHooks` as they were before D-3054: "Failed asserting that 56 is equal to 42 or is less than 42."
+
+**Status:** Accepted.
+
+### D-3060 · GD writes the print file to the disk, at the fastest deflate level · 2026-12-12
+
+**Context.** D-3050's photo left GD's two print budgets red, and D-3051 and D-3053 left `GdPrintSheet` as it was, another lane's file that wave: `imagepng()` at level 6 into PHP's output buffer, the file taken from it as a string, copied again as `EmbeddedProfile` joined the profile in, and handed whole to WordPress's filesystem. On lane 2 on 12 December, beside other lanes' suites, the 300 DPI file took 8.8 s against its 4 s and the 600 DPI file 58.4 s against its 12 s. A probe of the same sheets, the write alone: at 300 DPI 7.2 s and 33.7 MB at level 6, 1.8 s and 39.5 MB at level 1; at 600 DPI 43.8 s and 99.4 MB at level 6, 6.3 s and 118.4 MB at level 1. With the Sub filter at level 1 the write was a quarter faster again and the file a seventh larger, 45.1 MB and 146.1 MB.
+
+**Decision.**
+
+- `GdPrintSheet::write()` takes the place of `bytes()`, as `ImagickPrintSheet::write()` took its own (D-3051): GD writes the file itself, `imagepng()` or `imagejpeg()` with the path, and `ProfiledFile::embed()` puts the profile into it where it lies. GD writes no colour chunk of its own, so there is none to take out: the file's chunks are the header, the profile, the resolution and the picture, as before. The class is 1.10.0's own, so no public member a shop has is lost.
+- A PNG is deflated at level 1, as ImageMagick's is and for D-3053's reason: the time is what a background job has least of, staff download the file once, and the picture is the same. The filter stays GD's choice, as ImageMagick's stayed its own: Sub is faster again, but the file is larger again, and the level alone is enough.
+- The part's name and the move into place are `Adapter\PartFile::whole()`, split from `ImagickPrintSheet` so both libraries' files are written under `<name>.part`, moved once whole, readable as WordPress writes a file, and deleted where they can't be made (D-3051's fourth point, now in one place).
+- GD raises a PHP warning for a path it can't open, where ImageMagick throws. The write is made with PHP's handler held, as the decode is (D-3023), and answers false.
+- `WpPrintImages::make()` calls one sheet's `write()` or the other's.
+- `EmbeddedProfile`'s `in()`, `png()` and `jpeg()`, which joined the profile into a file held as a string, have no caller left and are removed, with the list of colour chunks `png()` took out: neither library writes one. The class is 1.10.0's own. `piece()` stays, the one home of where the profile goes, and its tests now hold the offset and the bytes for each type, with a JFIF header whose length is in both its bytes.
+
+**The picture is the same.** A one-off run in the integration site made ten files with the code as it was and as it is, PNG and JPEG, a photo and a graphic with alpha, straight, turned, cropped by the sheet's edges and a few pixels wide, at 150 DPI and the benchmark's two sheets at 300 and 600 DPI. Each pair was decoded twice, by GD with every pixel's colour hashed, and by ImageMagick's signature of the pixels: all ten pairs the same by both, with the same resolution and the same chunks. The four JPEGs are the same bytes, by their SHA-256.
+
+**Consequences.** A photo's PNG is about a fifth larger under GD, as under ImageMagick: 39.5 MB for 33.7 MB at 300 DPI, 118.4 MB for 99.4 MB at 600 DPI. Flat art, which was tens of kilobytes, is larger by more and still small: a sheet with a graphic a few pixels wide went from 30 KB to 96 KB. A JPEG is not changed. PHP's rise in memory did not move, 453.7 MB before and after at 300 DPI: the file held as a string was never what set it, since GD's images while it draws are more than the sheet and the file's copies while it writes. That is D-3061's.
+
+**Tests.** `PrintFileTest::test_gd_writes_the_file_itself_at_the_fastest_level_with_the_profile_its_one_colour_chunk`, new; with level 6: "the picture's zlib stream, made at the fastest level. Failed asserting that 2 is identical to 0." `test_a_file_gd_cant_draw_leaves_the_last_one_as_it_was`. `PrintOriginalTest::test_a_file_gd_cant_make_whole_leaves_no_part_and_the_file_that_was_there`, new; with the part not deleted: "no part is left … + 1 => '/tmp/cbuild-print-original-made.png.part'"; with the write's warning not held: "+ 0 => 'imagepng(/tmp/cbuild-print-original-no-folder/made.png.part): Failed to open stream: No such file or directory'". The benchmark, red on the code as it was: "the file took 8758 ms, over the 4000 ms budget" and, at 600 DPI, 58,439 ms.
+
+**Status:** Accepted.
+
+### D-3061 · GD draws a print file with no flood fill, and a graphic that is not turned straight onto the sheet · 2026-12-12
+
+**Context.** With D-3060 in, PHP's memory still rose 453.9 MB for the 300 DPI file and 1,361 MB for the 600 DPI one, and the times were at their budgets on a loaded machine, not inside them. A probe of each of GD's calls on the two sheets showed where both went. `imagefill()` is a flood fill, and keeps a stack of four bytes for every pixel of the image while it runs: 98.4 MB for the 300 DPI sheet and 393.5 MB for the 600 DPI one, twice, for the white sheet and for the clear copy the graphic is scaled into, 0.3 s and 1.1 s in all. That copy is an image the sheet's size, 115 MB and 461 MB, made (0.15 s, 0.2 s) and then copied onto the sheet a pixel at a time (0.2 s, 0.8 s). `imagepng()` holds every row's red, green and blue beside the image while it writes, 76.8 MB and 307.2 MB, which is GD's own.
+
+**Decision.**
+
+- The sheet is made white with `imagefilledrectangle()`, which keeps nothing. The scaled copy is not filled at all: `imagecopyresampled()` with blending off writes every pixel of it, its alpha with it.
+- A graphic that is not turned is resampled straight onto the sheet with blending on. `imagecopyresampled()` works each pixel out from the original alone and sets it with `gdImageSetPixel()`, which blends it over what is there; `imagecopy()` of a scaled copy reads the same pixel and sets it the same way. So there is no second image and no copy. A turned graphic is still scaled apart, turned by `imagerotate()` and copied, since GD turns a whole image.
+- The original is let go before the file is written, so the rows `imagepng()` holds are beside the sheet alone.
+- The benchmark holds GD's rise to the images it now holds, five bytes a pixel (4.4 to 4.7 measured): the original and the sheet, or the sheet and the PNG writer's three bytes a pixel, whichever is more; 266 MB at 300 DPI and 787 MB at 600 DPI. It is still held inside what the job asked for as well.
+- `Domain\Graphic\PrintMemory` is not changed: it asks for the original, the placed copy, the turned copy and the sheet at nine bytes a pixel, 693 MB and 1,998 MB for these files, which is now well over what an unturned graphic takes and still about right for a turned one. Asking for less is a call for the owner, flagged.
+
+**The picture is the same.** D-3060's ten pairs were made again with this drawing and compared the same two ways: all ten the same, the JPEGs the same bytes.
+
+**Consequences.** On lane 2 on 12 December, beside other lanes' suites, the benchmark's 300 DPI file rises 241 MB where it rose 454 MB, and the 600 DPI file 768 MB where it rose 1,361 MB. The times are in docs/BENCHMARK.md with the load they were taken under.
+
+**Tests.** `GraphicPrintBenchmarkTest`, GD at 300 DPI, on D-3060's code: "PHP's memory rose 453.9 MB making the file. Failed asserting that 453.882080078125 is equal to 266.0266160964966 or is less than 266.0266160964966." With the scaled copy back: 355.5 MB. With the flood fill back: 339.5 MB. `PrintFileTest::test_gd_draws_a_turned_graphic_and_the_bleed_on_every_side`, new, holds the turned path, which no test drew under GD.
 
 **Status:** Accepted.
