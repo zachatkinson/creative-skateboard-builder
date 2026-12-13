@@ -1806,6 +1806,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2940 · The readme's changelog keeps the releases from 1.0.0, and a unit test holds its length · 2026-12-12](#d-2940--the-readmes-changelog-keeps-the-releases-from-100-and-a-unit-test-holds-its-length--2026-12-12)
 - [D-2941 · colinodell/json5 goes to 3.1.1 for the advisory published on 12 Dec · 2026-12-12](#d-2941--colinodelljson5-goes-to-311-for-the-advisory-published-on-12-dec--2026-12-12)
 - [D-2942 · Gate 17 holds the direct-access guard to a file's first 50 lines, and gate 39 refuses a catch with no variable below the floor · 2026-12-12](#d-2942--gate-17-holds-the-direct-access-guard-to-a-files-first-50-lines-and-gate-39-refuses-a-catch-with-no-variable-below-the-floor--2026-12-12)
+- [D-2943 · CI's static job has 25 minutes, since its coverage step alone takes 9 to 11 · 2026-12-12](#d-2943--cis-static-job-has-25-minutes-since-its-coverage-step-alone-takes-9-to-11--2026-12-12)
 - [D-2950 · A line deleted between a refusal's two reads has a test · 2026-12-12](#d-2950--a-line-deleted-between-a-refusals-two-reads-has-a-test--2026-12-12)
 - [D-2951 · The editor list's two array_values() mutants: one killed, one removed with its call · 2026-12-12](#d-2951--the-editor-lists-two-array_values-mutants-one-killed-one-removed-with-its-call--2026-12-12)
 - [D-2952 · The profile's four timed-out mutants: three killed by assertion, the loop's step explained · 2026-12-12](#d-2952--the-profiles-four-timed-out-mutants-three-killed-by-assertion-the-loops-step-explained--2026-12-12)
@@ -25371,6 +25372,16 @@ A change that moves a line count inside a listed clone reads as one clone gone a
 - Each has a fixture the gates' self-test rejects: `17-the-guard-past-line-50` and `39-catch-with-no-variable-uninstall-loads`.
 
 **Tests.** Red: gate 17 on the tree as it was, "the direct-access guard is past line 50 ... src/Front/StateAnswer.php:52"; gate 39 on `QueuePages` as it was, "src/Install/QueuePages.php:54: } catch ( InvalidArgumentException ) {". Green: "Gates: clean." and "Gates self-test: 200 snippets, each rejected by its gate". PHP 7.4.33 in Docker lints the main file, `uninstall.php`, each file either loads and the e2e must-use plugins with no error; `npm run plugin-check` on a lane's site finds the Update URI header alone.
+
+**Status:** Accepted.
+
+### D-2943 · CI's static job has 25 minutes, since its coverage step alone takes 9 to 11 · 2026-12-12
+
+**Context.** CI's run on 2510e1d2 was cancelled, not failed: the static job reached its `timeout-minutes: 15` inside "Unit tests with the domain's coverage floors", 10 minutes 27 seconds into the step. The green run before it, on 47f63b8d, spent 9 minutes 4 seconds in that step and finished the job in 14 minutes 8 seconds. Xdebug's path coverage of 5,000 unit tests is what takes the time on the runner (1 minute 36 on the Mac); the release audit's test findings added about 100 tests (D-2950 to D-2969), and the job went over.
+
+**Decision.** The static job's limit is 25 minutes. The limit is there to stop a hung job, not to hold a speed: no budget or floor is moved, and the step's own tests and floors are unchanged. Splitting the coverage run from the job, or running it on pcov with Xdebug for the branches alone, would bring the time down and is a pipeline item for the next milestone.
+
+**Tests.** Red: run 49036589407, the static job "cancelled" at 15 minutes 17 seconds, every step before it passed. Green is CI's own run on this commit. `composer gates` (actionlint and zizmor among them) is clean.
 
 **Status:** Accepted.
 
