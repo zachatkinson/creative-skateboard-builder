@@ -1889,6 +1889,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3105 · The Builder block's sidebar links by the IDs the server hands it · 2026-12-13](#d-3105--the-builder-blocks-sidebar-links-by-the-ids-the-server-hands-it--2026-12-13)
 - [D-3106 · The editor's script and the server draw a move from one fixture · 2026-12-13](#d-3106--the-editors-script-and-the-server-draw-a-move-from-one-fixture--2026-12-13)
 - [D-3107 · No risers' press reads the stage before it writes the room it keeps · 2026-12-13](#d-3107--no-risers-press-reads-the-stage-before-it-writes-the-room-it-keeps--2026-12-13)
+- [D-3120 · The update run's browser logs in only once the login page's own focus has landed · 2026-12-13](#d-3120--the-update-runs-browser-logs-in-only-once-the-login-pages-own-focus-has-landed--2026-12-13)
 
 ## The decisions
 
@@ -26515,5 +26516,15 @@ Each module's state stays in the module that changes it, so nothing is shared by
 **Decision.** No risers' `leave()` runs first and `reserve()` after, so the press reads before it writes. Neither reads what the other writes: `reserve()` marks the cards and sets the estimate's height, `leave()` takes the slot's photo off the stage and holds the undo. The radio's own check still changes the page's style before the press, which the browser lays out once for the read, as it did; what goes is the second layout the builder's own write caused. The review asked whether #320's fix (D-3100) covers it: it does not touch this path.
 
 **Tests.** Red, `store.test.ts` "measures the stage’s photos at No risers’ press before it writes the room it keeps": expected `[ "read", "write" ]`, received `[ "write", "read" ]`. Green with the two swapped; `press-leave.test.ts`, `held-room.test.ts` and the press contract pass unchanged. Break: the two put back, the same red.
+
+**Status:** Accepted.
+
+### D-3120 · The update run's browser logs in only once the login page's own focus has landed · 2026-12-13
+
+**Context.** The last lane's landing failed `npm run upgrade` twice at the 1.9.0 admin screens' login: the picture showed "password" in the username field and an empty password. WordPress 7.2's `wp_attempt_focus()` (wp-login.php:1619 to 1636) focuses the username and selects its text 200 ms after the page runs it; under load that landed while Playwright typed the password, so the password replaced the username.
+
+**Decision.** `tools/upgrade/login.mjs` logs in for both update tools (`upload.mjs` and `screens.mjs`). It waits until the username or password field has focus, at most 5 s, so a site whose filter turns the script off still logs in, and then fills both fields. The two copies of the login are one.
+
+**Evidence.** With the helper the run logs in at `/wp-admin/`. The race itself could not be forced on a quiet machine (a fill straight after the page's DOM was ready kept both values), so there is no red run; the failure's picture and HTML are the evidence.
 
 **Status:** Accepted.
