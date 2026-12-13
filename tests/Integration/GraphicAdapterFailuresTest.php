@@ -61,10 +61,13 @@ final class GraphicAdapterFailuresTest extends IntegrationTestCase {
 		self::assertNotNull( $layout );
 		$profile = (string) ( new SrgbFile() )->bytes();
 		self::assertNotSame( '', $profile );
-		self::assertNull( GdPrintSheet::bytes( get_temp_dir() . 'cbuild-no-such-file.png', $layout, 'png', $profile ), 'no file' );
-		self::assertNotNull( GdPrintSheet::bytes( self::FIXTURES . 'plain.png', $layout, 'png', $profile ), 'and made from one it reads' );
-
 		$to = $this->path( 'print.png' );
+		self::assertFalse( GdPrintSheet::write( get_temp_dir() . 'cbuild-no-such-file.png', $layout, $to, 'png', $profile ), 'no file' );
+		self::assertFileDoesNotExist( $to );
+		self::assertTrue( GdPrintSheet::write( self::FIXTURES . 'plain.png', $layout, $to, 'png', $profile ), 'and made from one it reads' );
+		self::assertFileExists( $to );
+		wp_delete_file( $to );
+
 		self::assertFalse( ( new WpPrintImages( new SrgbFile( get_temp_dir() . 'cbuild-no-such-profile.icc' ) ) )->make( self::FIXTURES . 'plain.png', $layout, $to, 'png' ), 'no profile to embed' );
 		self::assertFileDoesNotExist( $to );
 		self::assertFalse( ( new WpPrintImages() )->make( get_temp_dir() . 'cbuild-no-such-file.png', $layout, $to, 'png' ), 'no original' );

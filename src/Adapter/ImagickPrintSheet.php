@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLayout;
-use CreativeBranding\SkateboardBuilder\Support\LocalDisk;
 use Imagick;
 use ImagickException;
 use ImagickPixel;
@@ -42,18 +41,11 @@ final class ImagickPrintSheet {
 	private const string DEFLATE = '1';
 
 	/**
-	 * What a file being written is named after until it is whole: the line's file's name with this after it, so a
-	 * file half written is never the one staff download, and one a stopped job left goes with its graphic, whose
-	 * token its name starts with.
-	 */
-	private const string PART = '.part';
-
-	/**
 	 * Draw the file and write it at a path with the profile embedded. Whether it was made: not where ImageMagick
 	 * can't read the original, draw the file or write it. ImageMagick writes it to the disk itself and the profile
 	 * goes into it there (`ProfiledFile`), so PHP never holds the file: held as a string it was in PHP's memory three
 	 * times over, and a 600 DPI photo's 99 MB ended a 256 MB shop's job (the release audit's PERF-1, D-3051). It is
-	 * written under another name and moved into place once whole.
+	 * written under another name and moved into place once whole (`PartFile`).
 	 *
 	 * @since 1.10.0
 	 *
@@ -64,19 +56,16 @@ final class ImagickPrintSheet {
 	 * @param string      $profile The sRGB profile's bytes.
 	 */
 	public static function write( string $from, PrintLayout $layout, string $to, string $type, string $profile ): bool {
-		$part = $to . self::PART;
-		$disk = LocalDisk::open();
-		try {
-			$made = self::drawn( $from, $layout, $type, $part ) && ProfiledFile::embed( $part, $type, $profile );
-		} catch ( ImagickException ) {
-			$made = false;
-		}
-		if ( $made && $disk->move( $part, $to, true ) ) {
-			$disk->chmod( $to, 0644 );
-			return true;
-		}
-		$disk->delete( $part );
-		return false;
+		return PartFile::whole(
+			$to,
+			static function ( string $part ) use ( $from, $layout, $type, $profile ): bool {
+				try {
+					return self::drawn( $from, $layout, $type, $part ) && ProfiledFile::embed( $part, $type, $profile );
+				} catch ( ImagickException ) {
+					return false;
+				}
+			}
+		);
 	}
 
 	/**

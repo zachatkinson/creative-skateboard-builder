@@ -12,7 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLayout;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLimits;
 use CreativeBranding\SkateboardBuilder\Port\PrintImages;
-use CreativeBranding\SkateboardBuilder\Support\LocalDisk;
 use CreativeBranding\SkateboardBuilder\Support\SrgbFile;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -73,12 +72,10 @@ final class WpPrintImages implements PrintImages {
 		if ( null === $profile ) {
 			return false;
 		}
-		if ( self::imagick( $type ) ) {
-			// ImageMagick writes the file itself, so PHP holds none of it (PERF-1, D-3051).
-			return ImagickPrintSheet::write( $from, $layout, $to, $type, $profile );
-		}
-		$made = GdPrintSheet::bytes( $from, $layout, $type, $profile );
-		return null !== $made && LocalDisk::open()->put_contents( $to, $made, 0644 );
+		// Either library writes the file itself, so PHP holds none of it (PERF-1, D-3051, D-3060).
+		return self::imagick( $type )
+			? ImagickPrintSheet::write( $from, $layout, $to, $type, $profile )
+			: GdPrintSheet::write( $from, $layout, $to, $type, $profile );
 	}
 
 	/**

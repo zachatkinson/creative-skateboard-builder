@@ -1861,6 +1861,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3057 · A single cold request held to a p95 budget is the median of three · 2026-12-12](#d-3057--a-single-cold-request-held-to-a-p95-budget-is-the-median-of-three--2026-12-12)
 - [D-3058 · The settings' page of the docs says a shop that prints photos should raise the size cap · 2026-12-12](#d-3058--the-settings-page-of-the-docs-says-a-shop-that-prints-photos-should-raise-the-size-cap--2026-12-12)
 - [D-3059 · The cart benchmark holds an add with a graphic after the process's first, at 42 queries · 2026-12-12](#d-3059--the-cart-benchmark-holds-an-add-with-a-graphic-after-the-processs-first-at-42-queries--2026-12-12)
+- [D-3060 · GD writes the print file to the disk, at the fastest deflate level · 2026-12-12](#d-3060--gd-writes-the-print-file-to-the-disk-at-the-fastest-deflate-level--2026-12-12)
 
 ## The decisions
 
@@ -26114,5 +26115,26 @@ They do not cover the tickets' sentence drawn on the page in a browser, nor a ph
 **Why.** A count that moves with what ran before it holds nothing. The ceiling is lower than the one it replaces and no other test is changed.
 
 **Tests.** `CartBenchmarkTest::test_adding_a_build_with_the_shoppers_own_graphic_is_inside_its_queries`: 42 queries in its set and alone, lane 1, 12 December. With `GraphicCheckout` and `GraphicCartHooks` as they were before D-3054: "Failed asserting that 56 is equal to 42 or is less than 42."
+
+**Status:** Accepted.
+
+### D-3060 · GD writes the print file to the disk, at the fastest deflate level · 2026-12-12
+
+**Context.** D-3050's photo left GD's two print budgets red, and D-3051 and D-3053 left `GdPrintSheet` as it was, another lane's file that wave: `imagepng()` at level 6 into PHP's output buffer, the file taken from it as a string, copied again as `EmbeddedProfile` joined the profile in, and handed whole to WordPress's filesystem. On lane 2 on 12 December, beside other lanes' suites, the 300 DPI file took 8.8 s against its 4 s and the 600 DPI file 58.4 s against its 12 s. A probe of the same sheets, the write alone: at 300 DPI 7.2 s and 33.7 MB at level 6, 1.8 s and 39.5 MB at level 1; at 600 DPI 43.8 s and 99.4 MB at level 6, 6.3 s and 118.4 MB at level 1. With the Sub filter at level 1 the write was a quarter faster again and the file a seventh larger, 45.1 MB and 146.1 MB.
+
+**Decision.**
+
+- `GdPrintSheet::write()` takes the place of `bytes()`, as `ImagickPrintSheet::write()` took its own (D-3051): GD writes the file itself, `imagepng()` or `imagejpeg()` with the path, and `ProfiledFile::embed()` puts the profile into it where it lies. GD writes no colour chunk of its own, so there is none to take out: the file's chunks are the header, the profile, the resolution and the picture, as before. The class is 1.10.0's own, so no public member a shop has is lost.
+- A PNG is deflated at level 1, as ImageMagick's is and for D-3053's reason: the time is what a background job has least of, staff download the file once, and the picture is the same. The filter stays GD's choice, as ImageMagick's stayed its own: Sub is faster again, but the file is larger again, and the level alone is enough.
+- The part's name and the move into place are `Adapter\PartFile::whole()`, split from `ImagickPrintSheet` so both libraries' files are written under `<name>.part`, moved once whole, readable as WordPress writes a file, and deleted where they can't be made (D-3051's fourth point, now in one place).
+- GD raises a PHP warning for a path it can't open, where ImageMagick throws. The write is made with PHP's handler held, as the decode is (D-3023), and answers false.
+- `WpPrintImages::make()` calls one sheet's `write()` or the other's.
+- `EmbeddedProfile`'s `in()`, `png()` and `jpeg()`, which joined the profile into a file held as a string, have no caller left and are removed, with the list of colour chunks `png()` took out: neither library writes one. The class is 1.10.0's own. `piece()` stays, the one home of where the profile goes, and its tests now hold the offset and the bytes for each type, with a JFIF header whose length is in both its bytes.
+
+**The picture is the same.** A one-off run in the integration site made ten files with the code as it was and as it is, PNG and JPEG, a photo and a graphic with alpha, straight, turned, cropped by the sheet's edges and a few pixels wide, at 150 DPI and the benchmark's two sheets at 300 and 600 DPI. Each pair was decoded twice, by GD with every pixel's colour hashed, and by ImageMagick's signature of the pixels: all ten pairs the same by both, with the same resolution and the same chunks. The four JPEGs are the same bytes, by their SHA-256.
+
+**Consequences.** A photo's PNG is about a fifth larger under GD, as under ImageMagick: 39.5 MB for 33.7 MB at 300 DPI, 118.4 MB for 99.4 MB at 600 DPI. Flat art, which was tens of kilobytes, is larger by more and still small: a sheet with a graphic a few pixels wide went from 30 KB to 96 KB. A JPEG is not changed. PHP's rise in memory did not move, 453.7 MB before and after at 300 DPI: the file held as a string was never what set it, since GD's images while it draws are more than the sheet and the file's copies while it writes.
+
+**Tests.** `PrintFileTest::test_gd_writes_the_file_itself_at_the_fastest_level_with_the_profile_its_one_colour_chunk`, new; with level 6: "the picture's zlib stream, made at the fastest level. Failed asserting that 2 is identical to 0." `test_a_file_gd_cant_draw_leaves_the_last_one_as_it_was`. `PrintOriginalTest::test_a_file_gd_cant_make_whole_leaves_no_part_and_the_file_that_was_there`, new; with the part not deleted: "no part is left … + 1 => '/tmp/cbuild-print-original-made.png.part'"; with the write's warning not held: "+ 0 => 'imagepng(/tmp/cbuild-print-original-no-folder/made.png.part): Failed to open stream: No such file or directory'". The benchmark, red on the code as it was: "the file took 8758 ms, over the 4000 ms budget" and, at 600 DPI, 58,439 ms.
 
 **Status:** Accepted.

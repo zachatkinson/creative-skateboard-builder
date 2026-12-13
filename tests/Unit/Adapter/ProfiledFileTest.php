@@ -17,8 +17,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The release audit's PERF-1 (D-3051): ImageMagick writes the print file to the disk, and the sRGB profile goes into
- * it there, the file's end moved up a block at a time, so PHP never holds the file. The bytes are the ones
- * `EmbeddedProfile::in()` gives, which `EmbeddedProfileTest` holds.
+ * it there, the file's end moved up a block at a time, so PHP never holds the file. The bytes are the file's with
+ * the piece `EmbeddedProfile::piece()` gives put in at its place, which `EmbeddedProfileTest` holds.
  */
 final class ProfiledFileTest extends TestCase {
 
@@ -62,6 +62,18 @@ final class ProfiledFileTest extends TestCase {
 		return "\x89PNG\r\n\x1a\n" . pack( 'N', 13 ) . $header . pack( 'N', crc32( $header ) ) . pack( 'N', $length ) . 'IDAT' . $data . pack( 'N', crc32( 'IDAT' . $data ) ) . pack( 'N', 0 ) . 'IEND' . pack( 'N', crc32( 'IEND' ) );
 	}
 
+	/**
+	 * The bytes with the profile's piece put in at its place: what the file on the disk must come to.
+	 *
+	 * @param string $bytes The file's bytes.
+	 * @param string $type  `png` or `jpeg`.
+	 */
+	private static function wanted( string $bytes, string $type ): string {
+		$piece = EmbeddedProfile::piece( $bytes, $type, self::profile() );
+		self::assertNotNull( $piece );
+		return substr( $bytes, 0, $piece[0] ) . $piece[1] . substr( $bytes, $piece[0] );
+	}
+
 	private function written( string $bytes ): string {
 		$path         = (string) tempnam( sys_get_temp_dir(), 'cbuild-profiled-' );
 		$this->made[] = $path;
@@ -89,8 +101,7 @@ final class ProfiledFileTest extends TestCase {
 		$bytes = self::image( $type, $length );
 		$path  = $this->written( $bytes );
 		self::assertTrue( ProfiledFile::embed( $path, $type, self::profile() ) );
-		$wanted = EmbeddedProfile::in( $bytes, $type, self::profile() );
-		self::assertNotNull( $wanted );
+		$wanted = self::wanted( $bytes, $type );
 		// Hashes, so a failure says which file and not three megabytes of it.
 		self::assertSame( strlen( $wanted ), filesize( $path ), 'longer by the profile\'s chunk or segment alone' );
 		self::assertSame( hash( 'sha256', $wanted ), hash_file( 'sha256', $path ), 'byte for byte' );
@@ -115,7 +126,7 @@ final class ProfiledFileTest extends TestCase {
 		self::assertSame( 1, ShortDisk::$writes, 'nothing is written after the block the disk refused' );
 		self::assertFalse( ProfiledFile::embed( ShortDisk::with( $image, 1 ), 'png', self::profile() ), 'nor where the profile itself is not written whole' );
 		self::assertTrue( ProfiledFile::embed( ShortDisk::with( $image, -1 ), 'png', self::profile() ), 'the same stream with room' );
-		self::assertSame( EmbeddedProfile::in( $image, 'png', self::profile() ), ShortDisk::$bytes );
+		self::assertSame( self::wanted( $image, 'png' ), ShortDisk::$bytes );
 	}
 
 	public function test_a_file_that_is_not_there_takes_none(): void {

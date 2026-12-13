@@ -235,6 +235,9 @@
 			"Adapter/SessionGraphicToken.php",
 			"Adapter/GdPrintSheet.php",
 			"Adapter/ImagickPrintSheet.php",
+			// The part's name both sheets write a file under and its move into place, through WP_Filesystem_Direct, split
+			// from ImagickPrintSheet for GD's file (1.10.0, D-3060): PrintFileTest and PrintOriginalTest prove it in wp-env.
+			"Adapter/PartFile.php",
 			// ImageMagick's resource limits and depth, read by its own static calls (1.10.0, PERF-3, D-3052): PrintFileTest
 			// proves it in wp-env with the limits lowered; what it reads them into, Domain\Graphic\PrintLimits::given(), is
 			// mutated in the domain's run.

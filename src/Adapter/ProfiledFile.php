@@ -17,13 +17,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The print file ImageMagick wrote takes its profile where it lies (the release audit's PERF-1, D-3051). Held as a
- * string to take it, a photo's file was in PHP three times over, its bytes, the chunks kept and the two joined: a
- * 600 DPI sheet of a photo, 99 MB, ended a 256 MB shop's job. Here the file's end moves up by the profile's length a
- * block at a time, its last block first, so no byte is written over before it is read, and the profile goes into the
- * room that leaves: PHP holds one block and the profile. The bytes are those `EmbeddedProfile::in()` gives for a file
- * with no colour chunk of its own, which is how `ImagickPrintSheet` writes it. WordPress's filesystem reads and
- * writes a file whole, so PHP's own file object does this.
+ * The print file an image library wrote takes its profile where it lies (the release audit's PERF-1, D-3051; GD's
+ * file too, D-3060). Held as a string to take it, a photo's file was in PHP three times over, its bytes, the chunks
+ * kept and the two joined: a 600 DPI sheet of a photo, 99 MB, ended a 256 MB shop's job. Here the file's end moves up
+ * by the profile's length a block at a time, its last block first, so no byte is written over before it is read, and
+ * the profile goes into the room that leaves: PHP holds one block and the profile. The file has no colour chunk of
+ * its own, which is how `ImagickPrintSheet` and `GdPrintSheet` write it, so none is taken out. WordPress's filesystem
+ * reads and writes a file whole, so PHP's own file object does this.
  *
  * @since 1.10.0
  */

@@ -16,10 +16,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * The print file carries the sRGB profile 1.9.0 ships (`data/sRGB-v4.icc`, D-2237), so a print service reads its
  * colours as sRGB and turns them with its own press profile (sRGB only, D-2491, D-2503). GD writes no profile and has
- * no call to add one, so the profile is written into the file's bytes as each format holds one: a PNG's in an `iCCP`
- * chunk straight after its header, the colour chunks GD might have written left out, as a PNG holds one colour space
- * (PNG specification, 11.3.3); a JPEG's in one `APP2` segment, `ICC_PROFILE` its first of one, after the start and the
- * JFIF header (ICC.1:2022, annex B.4).
+ * no call to add one, so the profile is written into the file as each format holds one: a PNG's in an `iCCP` chunk
+ * straight after its header, the one colour chunk the file has, as a PNG holds one colour space (PNG specification,
+ * 11.3.3), since GD writes none and ImageMagick is told to write none; a JPEG's in one `APP2` segment, `ICC_PROFILE`
+ * its first of one, after the start and the JFIF header (ICC.1:2022, annex B.4). This class says where the profile
+ * goes and the bytes that hold it; `ProfiledFile` puts them into the file on the disk, which either library wrote
+ * there itself (D-3051, D-3060).
  *
  * @since 1.10.0
  */
@@ -44,11 +46,6 @@ final class EmbeddedProfile {
 	public const int START = 33;
 
 	/**
-	 * The colour chunks the profile replaces.
-	 */
-	private const array COLOURS = array( 'iCCP', 'sRGB', 'gAMA', 'cHRM' );
-
-	/**
 	 * A JPEG's start of image.
 	 */
 	private const string JPEG = "\xFF\xD8";
@@ -64,22 +61,10 @@ final class EmbeddedProfile {
 	private const string APP2 = "ICC_PROFILE\0\x01\x01";
 
 	/**
-	 * A print file of either type with the profile in it, as each library's sheet ends (COH-P's P-14, D-2985).
-	 *
-	 * @since 1.10.0
-	 *
-	 * @param string $made    The file's bytes.
-	 * @param string $type    `jpeg`, or anything else for a PNG.
-	 * @param string $profile The ICC profile's bytes.
-	 */
-	public static function in( string $made, string $type, string $profile ): ?string {
-		return 'jpeg' === $type ? self::jpeg( $made, $profile ) : self::png( $made, $profile );
-	}
-
-	/**
 	 * Where the profile goes in a file of either type and the bytes that hold it there, a PNG's chunk or a JPEG's
 	 * segment, read from the file's first `START` bytes or more; null where they are not the type's or there is no
-	 * profile. `ProfiledFile` puts them into a file on the disk, which is then never held whole in PHP (PERF-1, D-3051).
+	 * profile. `ProfiledFile` puts them into a file on the disk, which is then never held whole in PHP (PERF-1, D-3051,
+	 * D-3060).
 	 *
 	 * @since 1.10.0
 	 *
@@ -90,31 +75,6 @@ final class EmbeddedProfile {
 	 */
 	public static function piece( string $start, string $type, string $profile ): ?array {
 		return 'jpeg' === $type ? self::segment( $start, $profile ) : self::chunk( $start, $profile );
-	}
-
-	/**
-	 * A PNG with the profile in an `iCCP` chunk after its header, or null where it is not a PNG or there is no profile.
-	 *
-	 * @since 1.10.0
-	 *
-	 * @param string $png     The PNG's bytes.
-	 * @param string $profile The ICC profile's bytes.
-	 */
-	public static function png( string $png, string $profile ): ?string {
-		$piece = self::chunk( $png, $profile );
-		if ( null === $piece ) {
-			return null;
-		}
-		$end  = strlen( $png );
-		$rest = '';
-		for ( $at = $piece[0]; $at + 12 <= $end; ) {
-			$chunk = 12 + self::number( substr( $png, $at, 4 ) );
-			if ( ! in_array( substr( $png, $at + 4, 4 ), self::COLOURS, true ) ) {
-				$rest .= substr( $png, $at, $chunk );
-			}
-			$at += $chunk;
-		}
-		return substr( $png, 0, $piece[0] ) . $piece[1] . $rest;
 	}
 
 	/**
@@ -131,20 +91,6 @@ final class EmbeddedProfile {
 		}
 		$data = "sRGB\0\0" . gzcompress( $profile );
 		return array( $start + self::HEADER, pack( 'N', strlen( $data ) ) . 'iCCP' . $data . pack( 'N', crc32( 'iCCP' . $data ) ) );
-	}
-
-	/**
-	 * A JPEG with the profile in an `APP2` segment after its start and its JFIF header, or null where it is not a
-	 * JPEG, there is no profile, or the profile is more than one segment holds.
-	 *
-	 * @since 1.10.0
-	 *
-	 * @param string $jpeg    The JPEG's bytes.
-	 * @param string $profile The ICC profile's bytes.
-	 */
-	public static function jpeg( string $jpeg, string $profile ): ?string {
-		$piece = self::segment( $jpeg, $profile );
-		return null === $piece ? null : substr( $jpeg, 0, $piece[0] ) . $piece[1] . substr( $jpeg, $piece[0] );
 	}
 
 	/**
@@ -168,7 +114,7 @@ final class EmbeddedProfile {
 	}
 
 	/**
-	 * A length as a PNG or JPEG writes it, its bytes highest first.
+	 * A length as a JPEG writes it, its bytes highest first.
 	 *
 	 * @param string $bytes The bytes.
 	 */

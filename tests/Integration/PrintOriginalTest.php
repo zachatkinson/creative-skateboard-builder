@@ -85,20 +85,40 @@ final class PrintOriginalTest extends IntegrationTestCase {
 		parent::tear_down();
 	}
 
-	public function test_a_file_gd_cannot_decode_answers_null_and_raises_no_warning(): void {
+	public function test_a_file_gd_cannot_decode_makes_no_file_and_raises_no_warning(): void {
 		$profile = (string) ( new SrgbFile() )->bytes();
 		$png     = (string) file_get_contents( self::FIXTURES . 'plain.png' );
+		$to      = get_temp_dir() . 'cbuild-print-original-made.png';
 		$files   = array(
 			'bytes that are no image'              => self::file( 'text.png', 'not an image' ),
 			'a PNG cut short after its first rows' => self::file( 'cut.png', substr( $png, 0, 60 ) ),
 			'no file'                              => get_temp_dir() . 'cbuild-print-original-none.png',
 		);
+		// GD writes the file itself since D-3060: none is made, and no part of one is left.
 		foreach ( $files as $what => $file ) {
-			self::assertNull( $this->quietly( static fn(): ?string => GdPrintSheet::bytes( $file, self::layout(), 'png', $profile ) ), $what );
+			self::assertFalse( $this->quietly( static fn(): bool => GdPrintSheet::write( $file, self::layout(), $to, 'png', $profile ) ), $what );
+			self::assertSame( array(), glob( $to . '*' ), 'GD leaves no file: ' . $what );
 		}
 		self::assertSame( array(), $this->raised );
-		self::assertNotNull( $this->quietly( static fn(): ?string => GdPrintSheet::bytes( self::FIXTURES . 'plain.png', self::layout(), 'png', $profile ) ), 'a PNG it reads' );
-		self::assertNotNull( $this->quietly( static fn(): ?string => GdPrintSheet::bytes( self::FIXTURES . 'plain.jpg', self::layout(), 'jpeg', $profile ) ), 'a JPEG it reads' );
+		self::assertTrue( $this->quietly( static fn(): bool => GdPrintSheet::write( self::FIXTURES . 'plain.png', self::layout(), $to, 'png', $profile ) ), 'a PNG it reads' );
+		self::assertSame( array( $to ), glob( $to . '*' ), 'the file whole, and no part beside it' );
+		self::assertTrue( $this->quietly( static fn(): bool => GdPrintSheet::write( self::FIXTURES . 'plain.jpg', self::layout(), $to, 'jpeg', $profile ) ), 'a JPEG it reads, written over the last' );
+		self::assertSame( IMAGETYPE_JPEG, ( (array) getimagesize( $to ) )[2] );
+		self::assertSame( array(), $this->raised );
+	}
+
+	// D-3060: a file GD drew but that can't be made whole, here for want of a profile to put into it or of a folder
+	// to write it in, is not left half written under its part's name, the file that was at the path stays, and GD's
+	// warning for a path it can't open is not raised.
+	public function test_a_file_gd_cant_make_whole_leaves_no_part_and_the_file_that_was_there(): void {
+		$profile = (string) ( new SrgbFile() )->bytes();
+		$to      = self::file( 'made.png', 'the file made before' );
+		self::assertFalse( $this->quietly( static fn(): bool => GdPrintSheet::write( self::FIXTURES . 'plain.png', self::layout(), $to, 'png', '' ) ), 'no profile' );
+		self::assertSame( array( $to ), glob( $to . '*' ), 'no part is left' );
+		self::assertSame( 'the file made before', file_get_contents( $to ) );
+		$nowhere = get_temp_dir() . 'cbuild-print-original-no-folder/made.png';
+		self::assertFalse( $this->quietly( static fn(): bool => GdPrintSheet::write( self::FIXTURES . 'plain.png', self::layout(), $nowhere, 'png', $profile ) ), 'no folder to write in' );
+		self::assertFalse( $this->quietly( static fn(): bool => GdPrintSheet::write( self::FIXTURES . 'plain.jpg', self::layout(), $nowhere, 'jpeg', $profile ) ), 'nor for a JPEG' );
 		self::assertSame( array(), $this->raised );
 	}
 
@@ -108,7 +128,8 @@ final class PrintOriginalTest extends IntegrationTestCase {
 		foreach ( array( 'image.gif', 'animated.webp', 'svg.png', 'document.pdf' ) as $fixture ) {
 			$file = self::file( 'named.png', (string) file_get_contents( self::FIXTURES . $fixture ) );
 			self::assertNull( PrintOriginal::coder( $file ), $fixture );
-			self::assertNull( $this->quietly( static fn(): ?string => GdPrintSheet::bytes( $file, self::layout(), 'png', $profile ) ), 'GD: ' . $fixture );
+			self::assertFalse( $this->quietly( static fn(): bool => GdPrintSheet::write( $file, self::layout(), $to, 'png', $profile ) ), 'GD: ' . $fixture );
+			self::assertSame( array(), glob( $to . '*' ), 'GD leaves no file: ' . $fixture );
 			if ( class_exists( \Imagick::class ) ) {
 				// ImageMagick writes the file itself since PERF-1 (D-3051): none is made, and no part of one is left.
 				self::assertFalse( $this->quietly( static fn(): bool => ImagickPrintSheet::write( $file, self::layout(), $to, 'png', $profile ) ), 'ImageMagick: ' . $fixture );
