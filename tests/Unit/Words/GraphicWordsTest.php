@@ -60,8 +60,8 @@ final class GraphicWordsTest extends TestCase {
 		self::assertSame( 'JPEG', GraphicWords::types( $both->filtered( array( 'types' => array( 'image/jpeg' ) ) ) ) );
 		// The walkthrough's D-13 (the 1.9.0 audit, D-2266): the lead states the size and the pixels the shop takes, as
 		// the refusals word them, before a file is chosen.
-		self::assertSame( 'Print your own image on the underside of this deck. Upload a PNG of up to 10 MB and 30 megapixels, then place it.', GraphicWords::lead( $png ) );
-		self::assertSame( 'Print your own image on the underside of this deck. Upload a JPEG or PNG of up to 10 MB and 30 megapixels, then place it.', GraphicWords::lead( $both ) );
+		self::assertSame( 'Print your own image on the underside of this deck. Upload a PNG of up to 25 MB and 50 megapixels, then place it.', GraphicWords::lead( $png ) );
+		self::assertSame( 'Print your own image on the underside of this deck. Upload a JPEG or PNG of up to 25 MB and 50 megapixels, then place it.', GraphicWords::lead( $both ) );
 		self::assertSame( 'Print your own image on the underside of this deck. Upload a JPEG or PNG of up to 2.5 MB and 19.5 megapixels, then place it.', GraphicWords::lead( $both->filtered( array( 'bytes' => (int) ( 2.5 * UploadLimits::MEGABYTE ), 'pixels' => 19500000 ) ) ) );
 		self::assertSame( 'Print your own image on the underside of this deck. Upload a JPEG or PNG of up to 25 MB and 25 megapixels, then place it.', GraphicWords::lead( $both->filtered( array( 'bytes' => 25 * UploadLimits::MEGABYTE, 'pixels' => 25 * UploadLimits::MEGAPIXEL ) ) ) );
 		// One megapixel is singular, as the refusals say it (D-2306); the merge with S2 gave the lead `_n()` (D-2266).
@@ -133,7 +133,7 @@ final class GraphicWordsTest extends TestCase {
 
 	// Audit #4, spec review S2 (D-2222): where the script can read no answer, the view's fixed sentence names the limit.
 	public function test_an_upload_with_no_answer_to_read_says_to_check_the_connection_and_the_size(): void {
-		self::assertSame( "Your image didn't reach the shop. Check your connection and that the file is 10 MB or less, then try again.", GraphicWords::failed( UploadLimits::read( array() ) ) );
+		self::assertSame( "Your image didn't reach the shop. Check your connection and that the file is 25 MB or less, then try again.", GraphicWords::failed( UploadLimits::read( array() ) ) );
 		self::assertSame( "Your image didn't reach the shop. Check your connection and that the file is 1.5 MB or less, then try again.", GraphicWords::failed( UploadLimits::read( array() )->within( 1572864 ) ) );
 		self::assertSame( "Your image didn't reach the shop. Check your connection and that the file is 2 MB or less, then try again.", GraphicWords::failed( UploadLimits::read( array() )->within( 2097152 ) ) );
 	}

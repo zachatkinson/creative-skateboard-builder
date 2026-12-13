@@ -21,16 +21,16 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The shop's limits on a shopper's graphic (spec: Your own graphic, Uploads (A1)): JPEG and PNG, 10 MB, 30 megapixels
- * and five a session by default, each read from the settings, and a file held to them before it is decoded.
+ * The shop's limits on a shopper's graphic (spec: Your own graphic, Uploads (A1)): JPEG and PNG, 25 MB, 50 megapixels
+ * and five a session by default (the owner's, 13 Dec 2026, D-3080), each read from the settings, and a file held to them before it is decoded.
  */
 final class UploadLimitsTest extends TestCase {
 
 	public function test_the_defaults_are_the_briefs(): void {
 		$limits = UploadLimits::read( null );
 		self::assertSame( array( GraphicType::Jpeg, GraphicType::Png ), $limits->types );
-		self::assertSame( 10 * 1048576, $limits->bytes );
-		self::assertSame( 30000000, $limits->pixels );
+		self::assertSame( 25 * 1048576, $limits->bytes );
+		self::assertSame( 50000000, $limits->pixels );
 		self::assertSame( 5, $limits->count );
 		self::assertSame( 30, $limits->hourly );
 		self::assertSame( 200, $limits->site );
@@ -218,8 +218,8 @@ final class UploadLimitsTest extends TestCase {
 		self::assertSame(
 			array(
 				'types'  => array( 'image/jpeg', 'image/png' ),
-				'bytes'  => 10485760,
-				'pixels' => 30000000,
+				'bytes'  => 26214400,
+				'pixels' => 50000000,
 				'count'  => 5,
 				'hourly' => 30,
 				'site'   => 200,
@@ -302,14 +302,14 @@ final class UploadLimitsTest extends TestCase {
 	 */
 	public static function files(): iterable {
 		yield 'a JPEG within every limit' => array( 1000, GraphicType::Jpeg, 2700, 9900, null );
-		yield 'a PNG at the limits exactly' => array( 10485760, GraphicType::Png, 5000, 6000, null );
+		yield 'a PNG at the limits exactly' => array( 26214400, GraphicType::Png, 6250, 8000, null );
 		yield 'an empty file' => array( 0, GraphicType::Png, 10, 10, UploadRefusal::Missing );
-		yield 'a byte over 10 MB' => array( 10485761, GraphicType::Png, 10, 10, UploadRefusal::Bytes );
-		yield 'over 10 MB and no image' => array( 10485761, null, 0, 0, UploadRefusal::Bytes );
+		yield 'a byte over 25 MB' => array( 26214401, GraphicType::Png, 10, 10, UploadRefusal::Bytes );
+		yield 'over 25 MB and no image' => array( 26214401, null, 0, 0, UploadRefusal::Bytes );
 		yield 'not JPEG or PNG' => array( 1000, null, 10, 10, UploadRefusal::Type );
 		yield 'no size in its header' => array( 1000, GraphicType::Png, 0, 10, UploadRefusal::Unreadable );
 		yield 'no height in its header' => array( 1000, GraphicType::Png, 10, 0, UploadRefusal::Unreadable );
-		yield 'a pixel over 30 megapixels' => array( 1000, GraphicType::Png, 30000001, 1, UploadRefusal::Pixels );
+		yield 'a pixel over 50 megapixels' => array( 1000, GraphicType::Png, 50000001, 1, UploadRefusal::Pixels );
 		yield 'a bomb, 20,000 pixels square' => array( 1000, GraphicType::Png, 20000, 20000, UploadRefusal::Pixels );
 	}
 

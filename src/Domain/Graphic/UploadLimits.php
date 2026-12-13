@@ -17,8 +17,8 @@ use function is_string;
 /**
  * The types a shop takes, the most bytes and pixels a file may have, how many graphics one shopper keeps (an account,
  * or a visitor's session), how many one address may upload in an hour and how many no order holds the site keeps (spec:
- * Your own graphic, Uploads (A1)). JPEG and PNG, 10 MB, 30 megapixels, five, 30 an hour and 200 by default (D-2079,
- * D-2220). Each limit but the types is a setting, and `cbuild_graphic_limits` answers last: it may narrow the types and
+ * Your own graphic, Uploads (A1)). JPEG and PNG, 25 MB, 50 megapixels, five, 30 an hour and 200 by default (D-2079,
+ * D-2220; the bytes and the pixels from 1.10.0, the owner's, D-3080). Each limit but the types is a setting, and `cbuild_graphic_limits` answers last: it may narrow the types and
  * set each limit within its range, never add a type. A file is held to them before it is decoded, from its size and its
  * header alone.
  *
@@ -50,10 +50,10 @@ final readonly class UploadLimits {
 	 *
 	 * @since 1.9.0
 	 */
-	public const int MEGABYTES_DEFAULT  = 10;
+	public const int MEGABYTES_DEFAULT  = 25;
 	public const int MEGABYTES_MIN      = 1;
 	public const int MEGABYTES_MAX      = 50;
-	public const int MEGAPIXELS_DEFAULT = 30;
+	public const int MEGAPIXELS_DEFAULT = 50;
 	public const int MEGAPIXELS_MIN     = 1;
 	public const int MEGAPIXELS_MAX     = 100;
 	public const int COUNT_DEFAULT      = 5;

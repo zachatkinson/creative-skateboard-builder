@@ -26,13 +26,13 @@ final class GraphicMemoryHealthTest extends TestCase {
 		self::assertArrayHasKey( GraphicMemoryHealth::TEST_MEMORY, (array) ( (array) $health->tests( array() ) )['direct'] );
 		$result = $health->memory();
 		self::assertSame( 'Shoppers\' graphics can hardly be taken: PHP\'s memory for image work is nearly used up', $result['label'] );
-		self::assertSame( '<p>This site saves images with GD, which holds a whole image in PHP&#039;s memory. The memory WordPress gives image work is nearly used up, so a shopper&#039;s graphic of less than a megapixel can be taken, not the 30 the shop&#039;s setting allows. Larger ones are refused before they are read, asking the shopper to try again later or with a smaller image.</p>', $result['description'] );
+		self::assertSame( '<p>This site saves images with GD, which holds a whole image in PHP&#039;s memory. The memory WordPress gives image work is nearly used up, so a shopper&#039;s graphic of less than a megapixel can be taken, not the 50 the shop&#039;s setting allows. Larger ones are refused before they are read, asking the shopper to try again later or with a smaller image.</p>', $result['description'] );
 		self::assertSame( 'recommended', $result['status'] );
 		$graphics->room = 1000000;
 		// D-2306: one megapixel is said in the singular, here and in the note.
 		$result = $health->memory();
 		self::assertSame( 'Shoppers\' graphics are held to 1 megapixel by PHP\'s memory', $result['label'], 'a megapixel is named' );
-		self::assertStringContainsString( 'can have up to 1 megapixel, fewer than the 30', $result['description'] );
+		self::assertStringContainsString( 'can have up to 1 megapixel, fewer than the 50', $result['description'] );
 	}
 
 	public function test_nothing_is_added_where_the_memory_holds_nothing(): void {
@@ -56,7 +56,7 @@ final class GraphicMemoryHealthTest extends TestCase {
 		$result = $health->memory();
 		self::assertSame( 'Shoppers\' graphics are held to 19.5 megapixels by PHP\'s memory', $result['label'] );
 		self::assertSame( array( 'recommended', 'cbuild_graphic_memory', 'orange', 'Skateboard builder' ), array( $result['status'], $result['test'], $result['badge']['color'], $result['badge']['label'] ) );
-		self::assertSame( '<p>This site saves images with GD, which holds a whole image in PHP&#039;s memory. With the memory WordPress gives image work, a shopper&#039;s graphic can have up to 19.5 megapixels, fewer than the 30 the shop&#039;s setting allows. Larger ones are refused before they are read, with the size the shop takes.</p>', $result['description'] );
+		self::assertSame( '<p>This site saves images with GD, which holds a whole image in PHP&#039;s memory. With the memory WordPress gives image work, a shopper&#039;s graphic can have up to 19.5 megapixels, fewer than the 50 the shop&#039;s setting allows. Larger ones are refused before they are read, with the size the shop takes.</p>', $result['description'] );
 		self::assertSame( '<p>To take the setting&#039;s full size, ask your host for the Imagick PHP extension, or for more memory for image work (WP_MAX_MEMORY_LIMIT).</p>', $result['actions'] );
 	}
 
