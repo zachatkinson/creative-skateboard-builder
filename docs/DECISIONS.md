@@ -1847,6 +1847,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3022 · The optional arguments of the three `withLayers()` stay: the previous release's tests refuse them required (COH-P P-13) · 2026-12-12](#d-3022--the-optional-arguments-of-the-three-withlayers-stay-the-previous-releases-tests-refuse-them-required-coh-p-p-13--2026-12-12)
 - [D-3023 · A print file's original is read by its own type's coder, and a file GD can't decode raises no warning · 2026-12-12](#d-3023--a-print-files-original-is-read-by-its-own-types-coder-and-a-file-gd-cant-decode-raises-no-warning--2026-12-12)
 - [D-3024 · One status for each refusal of a build's graphic in the Store API: 409 not on the deck, 400 too soft or unconfirmed · 2026-12-12](#d-3024--one-status-for-each-refusal-of-a-builds-graphic-in-the-store-api-409-not-on-the-deck-400-too-soft-or-unconfirmed--2026-12-12)
+- [D-3025 · The release audit's minors in the PHP, second lane: a row built once, the reasons stored one a line, and one home for four things written twice · 2026-12-12](#d-3025--the-release-audits-minors-in-the-php-second-lane-a-row-built-once-the-reasons-stored-one-a-line-and-one-home-for-four-things-written-twice--2026-12-12)
 
 ## The decisions
 
@@ -25902,5 +25903,33 @@ They cover GD and, where the site has it, ImageMagick, for a GIF, a WebP, an SVG
 **For the owner.** A changed status of the public Store API, decided here by the HTTP standard and the plugin's own use. Say if 400 everywhere is wanted instead: the map is one line.
 
 **Tests.** `GraphicRefusalStatusTest` (unit). **Red run:** `test_the_cart_hooks_write_no_status_of_their_own`, "a status is the map's. Failed asserting that 1 is identical to 0." at GraphicRefusalStatusTest.php:34, with the hooks as they were. `GraphicCheckoutTest` (integration) holds 409 at the cart's check, 400 for a build not confirmed and, new, 400 for one too soft. It does not send an add-item the route answers `cbuild_graphic_not_on_deck`: a build whose deck is not the graphic's goes to the cart without it (D-2501), so that refusal is reached only by a build the shop can't price, which the unit test of the map and the hooks' source stands in for.
+
+**Status:** Accepted.
+
+### D-3025 · The release audit's minors in the PHP, second lane: a row built once, the reasons stored one a line, and one home for four things written twice · 2026-12-12
+
+**Context.** Minors of the 1.10.0 release audit and its cohesion review that the first lane left (D-2984), each small, none changing what a shop or a shopper may do but the two said below.
+
+**Decision.**
+
+- **ALL-A-6.** `Admin\Check\FindingRows` keeps each finding's row once it is built, by the finding itself (a `WeakMap`): the Catalogue check asked for a row for its list and again for the kit's table, and each asking read the part and its links anew.
+- **ALL-R-3 and ALL-R-9.** `PrintSettings` stores the reasons staff may refuse a graphic for one a line, without blank lines or the spaces round a reason, as it already read them. Ten reasons of 200 characters with a blank line between each are 2,018 characters: the domain took them, `schema/settings.json`'s `maxLength` of 2,009 then refused them, and `SettingsOption::write()` threw after the shop's own settings were saved. What is stored is now at most the most lines, each the longest, and the breaks between them, by construction. The field's `maxlength` stays that number, which a browser counts as typed: a list pasted with blank lines stops at the limit, and `PrintTermFields` says so beside the constant. ALL-R-2 was closed by D-2972.
+- **ALL-B-6.** A build whose wheels need a riser the kit has too few of in stock said "Needs ½″ risers, and none are in stock." It says "and not enough are in stock.", true of none and of too few. `docs/SPEC-CONFIGURATOR.md` says the same.
+- **COH-P P-5.** `ShopSwitches::FIELD`, `switch_`, is the one home of the prefix of a shop default's field; `SettingsEditor` and `SwitchTermFields` each wrote it. `SwitchTermFields::PREFIX`, new in 1.10.0 and never released, is gone.
+- **COH-P P-18.** `Adapter\StoredSettings`, new: the option read as an array, and some keys stored over the rest through `SettingsOption::write()`. The graphics', the printing's and the shop's defaults' adapters each wrote those lines. `OptionShopSettings` reads through it and keeps its own write, which sets its keys in place so the option's keys keep their order (`SettingsPageTest` holds the order).
+- **COH-P P-16.** `Health\WhileGraphicsUsed::holds()`, new, is the one home of D-2770's question, which `SiteHealth` and `GraphicMemoryHealth` each asked in their own words.
+- **COH-P P-8.** `GraphicOrderHooks` calls and decides nothing: `Order\GraphicOrderLine`, new, writes the graphic and its waiting review on an order's line and reads the graphics an order's lines carry, and `Service\GraphicTaken`, new, holds each for the order and names it by its stem. The hooks' class is new in 1.10.0, so its constructor could change.
+- **Already put right:** ALL-A-4's `SwitchTermFields` half, by D-2920.
+
+**Tests.** Red first where behaviour changed:
+
+- ALL-A-6: `CheckScreenTest::test_a_findings_row_is_built_once_however_often_it_is_asked_for`, "and nothing read again for it. Failed asserting that 4 is identical to 2."; `FindingRowsTest::test_a_findings_row_is_built_once` holds it for the mutation run.
+- ALL-R-9: `SettingsPageTest::test_the_most_reasons_with_blank_lines_between_are_saved_one_a_line`, "PluginException: The settings do not match schema/settings.json: cbuild_settings[graphic_refusals] must be at most 2,009 characters long."; `PrintSettingsTest::test_the_reasons_are_stored_one_a_line_without_blank_lines_or_the_spaces_round_them`, "Failed asserting that two strings are identical." One assertion of `PrintSettingsTest` pinned the blank line kept, the literal the finding removes, and now says it is not kept.
+- ALL-B-6: `WordsTest`, "wheels whose riser is not in stock", "-'Needs ½″ risers, and not enough are in stock.' +'Needs ½″ risers, and none are in stock.'", the pinned sentence moved first.
+- P-5: `OneHomeTest`, "a shop default's field", "+0 => 'src/Admin/Settings/SwitchTermFields.php' +1 => 'src/Service/SettingsEditor.php'".
+- P-16: `WhileGraphicsUsedTest::test_both_of_site_healths_classes_ask_here`, failed on `SiteHealth` as it was.
+- P-18 and P-8 are refactors, the tests unchanged; `GraphicTakenTest`, new, covers the new service for the mutation run.
+
+They do not cover a browser stopping a paste at the field's limit (ALL-R-3), which no test here drives.
 
 **Status:** Accepted.
