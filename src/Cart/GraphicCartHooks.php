@@ -130,7 +130,7 @@ final class GraphicCartHooks implements Hookable {
 	public function validated( mixed $product, mixed $item = null ): void {
 		unset( $product );
 		if ( is_array( $item ) && isset( $item[ GraphicLineKeys::CART ] ) && ( $this->checkout )()->gone( $item[ GraphicLineKeys::CART ] ) ) {
-			throw new RouteException( esc_html( OrderRefusal::NotOnDeck->value ), esc_html( ProofWords::refused( OrderRefusal::NotOnDeck ) ), 409 );
+			throw new RouteException( esc_html( OrderRefusal::NotOnDeck->value ), esc_html( ProofWords::refused( OrderRefusal::NotOnDeck ) ), GraphicRefusalStatus::of( OrderRefusal::NotOnDeck ) );
 		}
 	}
 
@@ -169,7 +169,7 @@ final class GraphicCartHooks implements Hookable {
 
 	/**
 	 * The Store API's add-item: a kit whose deck holds a graphic is refused with the route's own kind of error unless it
-	 * may be ordered.
+	 * may be ordered, each refusal with its one status (`GraphicRefusalStatus`, ALL-F-2, D-3024).
 	 *
 	 * @since 1.10.0
 	 *
@@ -190,7 +190,7 @@ final class GraphicCartHooks implements Hookable {
 		}
 		$refusal = $this->judge( $checkout, $id, $sent );
 		if ( null !== $refusal ) {
-			throw new RouteException( esc_html( $refusal->value ), esc_html( ProofWords::refused( $refusal ) ), 400 );
+			throw new RouteException( esc_html( $refusal->value ), esc_html( ProofWords::refused( $refusal ) ), GraphicRefusalStatus::of( $refusal ) );
 		}
 		return $data;
 	}

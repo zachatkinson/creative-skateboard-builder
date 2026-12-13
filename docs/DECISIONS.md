@@ -1846,6 +1846,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3021 · The lines' reviews, a line's refund, an order's notes and its standing are each a port and an adapter · 2026-12-12](#d-3021--the-lines-reviews-a-lines-refund-an-orders-notes-and-its-standing-are-each-a-port-and-an-adapter--2026-12-12)
 - [D-3022 · The optional arguments of the three `withLayers()` stay: the previous release's tests refuse them required (COH-P P-13) · 2026-12-12](#d-3022--the-optional-arguments-of-the-three-withlayers-stay-the-previous-releases-tests-refuse-them-required-coh-p-p-13--2026-12-12)
 - [D-3023 · A print file's original is read by its own type's coder, and a file GD can't decode raises no warning · 2026-12-12](#d-3023--a-print-files-original-is-read-by-its-own-types-coder-and-a-file-gd-cant-decode-raises-no-warning--2026-12-12)
+- [D-3024 · One status for each refusal of a build's graphic in the Store API: 409 not on the deck, 400 too soft or unconfirmed · 2026-12-12](#d-3024--one-status-for-each-refusal-of-a-builds-graphic-in-the-store-api-409-not-on-the-deck-400-too-soft-or-unconfirmed--2026-12-12)
 
 ## The decisions
 
@@ -25884,5 +25885,22 @@ The finding's premise is true: 1.9.0's `Wiring\Additions` passes every one of th
 - `test_a_file_of_another_format_under_the_graphics_name_is_read_by_neither_library`: "GD: image.gif. Failed asserting that Binary String: 0x89504e47… is null", a print file made from a GIF.
 
 They cover GD and, where the site has it, ImageMagick, for a GIF, a WebP, an SVG and a PDF under a PNG's name. They do not cover an original over the pixel cap, which the upload refuses before.
+
+**Status:** Accepted.
+
+### D-3024 · One status for each refusal of a build's graphic in the Store API: 409 not on the deck, 400 too soft or unconfirmed · 2026-12-12
+
+**Context.** The release audit's ALL-F-2. `GraphicCartHooks` answered `cbuild_graphic_not_on_deck` with 400 where a build is added (`sent()`) and 409 where the cart's lines are checked (`validated()`), each written where it was thrown. A client that reads the status met two for one code. All three codes are new in 1.10.0, so no release has shipped either status.
+
+**Decision.**
+
+- **`Cart\GraphicRefusalStatus::of( OrderRefusal ): int`,** new, the one map, and both hooks ask it.
+- **`cbuild_graphic_not_on_deck` is 409 in both places.** The request is well formed; it conflicts with what the shop holds now, a graphic gone or placed on another deck, and the shopper can put that right and send the same request again. That is what RFC 9110 gives 409 for (section 15.5.10, "a conflict with the current state of the target resource", where "the user might be able to resolve the conflict and resubmit"), and what the cart already answers for a build that lost a part since it was carted (`cbuild_build_incomplete`). WooCommerce 11.3.1's Store API answers 409 itself for a cart whose lines no longer stand: `validate_cart_items()` gathers each line's `RouteException` into an `InvalidCartException` thrown with 409 (src/StoreApi/Utilities/CartController.php:582 and :601 to :605), so at the cart's check a client meets 409 whatever the line's own exception carried.
+- **`cbuild_graphic_too_soft` and `cbuild_graphic_unconfirmed` stay 400:** what was sent can't be taken as it is, as a build with problems is refused (`cbuild_build_refused`).
+- `docs/HOOKS.md` says each code's status, and `GraphicRefusalStatusTest` holds the document to the map.
+
+**For the owner.** A changed status of the public Store API, decided here by the HTTP standard and the plugin's own use. Say if 400 everywhere is wanted instead: the map is one line.
+
+**Tests.** `GraphicRefusalStatusTest` (unit). **Red run:** `test_the_cart_hooks_write_no_status_of_their_own`, "a status is the map's. Failed asserting that 1 is identical to 0." at GraphicRefusalStatusTest.php:34, with the hooks as they were. `GraphicCheckoutTest` (integration) holds 409 at the cart's check, 400 for a build not confirmed and, new, 400 for one too soft. It does not send an add-item the route answers `cbuild_graphic_not_on_deck`: a build whose deck is not the graphic's goes to the cart without it (D-2501), so that refusal is reached only by a build the shop can't price, which the unit test of the map and the hooks' source stands in for.
 
 **Status:** Accepted.
