@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { test, expect, type Page } from './support/test';
 import { axe } from './support/axe';
+import { wp } from './support/cli';
 import { login } from './support/login';
 
 /**
@@ -82,50 +83,60 @@ test.describe( 'The workshop', () => {
 	} ) => {
 		await login( page );
 		const order = await ordered( page );
-		await page.goto(
-			`/wp-admin/admin.php?page=wc-orders&action=edit&id=${ order }`
-		);
-		const box = page.locator( '#cbuild-build' );
-		await expect( box ).toBeVisible();
-		await expect(
-			box.getByRole( 'heading', { level: 3 } ).first()
-		).toBeVisible();
-		await axe( page, 'the Build box', '#cbuild-build' );
-
-		// The parts table scrolls on its own and is reached by the keyboard; the ticket's link opens from it.
-		const print = box.getByRole( 'link', {
-			name: /Print assembly ticket/,
-		} );
-		await print.focus();
-		await expect( print ).toBeFocused();
-		const [ ticket ] = await Promise.all( [
-			context.waitForEvent( 'page' ),
-			page.keyboard.press( 'Enter' ),
-		] );
-		await ticket.waitForLoadState();
-		await expect( ticket.locator( 'article.cbuild-ticket' ) ).toHaveCount(
-			2
-		);
-		await expect( ticket.locator( 'main' ) ).toContainText(
-			'Tight trucks, please.'
-		);
-		await axe( ticket, 'the assembly ticket', 'body' );
-		const boxes = ticket.getByRole( 'checkbox' );
-		await boxes.first().focus();
-		await ticket.keyboard.press( 'Space' );
-		await expect( boxes.first() ).toBeChecked();
-
-		await ticket.emulateMedia( { media: 'print' } );
-		await expect( ticket.locator( '.cbuild-tickets__tools' ) ).toBeHidden();
-		const breaks = await ticket
-			.locator( 'article.cbuild-ticket' )
-			.evaluateAll( ( tickets ) =>
-				tickets.map( ( one ) => getComputedStyle( one ).breakAfter )
+		// The order goes once it is read, however the test ends (ALL-M-9, D-3006): a lane's site kept one of every
+		// project's every run.
+		try {
+			await page.goto(
+				`/wp-admin/admin.php?page=wc-orders&action=edit&id=${ order }`
 			);
-		expect( breaks, 'one board to a page, no blank page after' ).toEqual( [
-			'page',
-			'auto',
-		] );
-		await ticket.close();
+			const box = page.locator( '#cbuild-build' );
+			await expect( box ).toBeVisible();
+			await expect(
+				box.getByRole( 'heading', { level: 3 } ).first()
+			).toBeVisible();
+			await axe( page, 'the Build box', '#cbuild-build' );
+
+			// The parts table scrolls on its own and is reached by the keyboard; the ticket's link opens from it.
+			const print = box.getByRole( 'link', {
+				name: /Print assembly ticket/,
+			} );
+			await print.focus();
+			await expect( print ).toBeFocused();
+			const [ ticket ] = await Promise.all( [
+				context.waitForEvent( 'page' ),
+				page.keyboard.press( 'Enter' ),
+			] );
+			await ticket.waitForLoadState();
+			await expect(
+				ticket.locator( 'article.cbuild-ticket' )
+			).toHaveCount( 2 );
+			await expect( ticket.locator( 'main' ) ).toContainText(
+				'Tight trucks, please.'
+			);
+			await axe( ticket, 'the assembly ticket', 'body' );
+			const boxes = ticket.getByRole( 'checkbox' );
+			await boxes.first().focus();
+			await ticket.keyboard.press( 'Space' );
+			await expect( boxes.first() ).toBeChecked();
+
+			await ticket.emulateMedia( { media: 'print' } );
+			await expect(
+				ticket.locator( '.cbuild-tickets__tools' )
+			).toBeHidden();
+			const breaks = await ticket
+				.locator( 'article.cbuild-ticket' )
+				.evaluateAll( ( tickets ) =>
+					tickets.map( ( one ) => getComputedStyle( one ).breakAfter )
+				);
+			expect(
+				breaks,
+				'one board to a page, no blank page after'
+			).toEqual( [ 'page', 'auto' ] );
+			await ticket.close();
+		} finally {
+			wp(
+				`eval '$o = wc_get_order( ${ order } ); if ( $o ) { $o->delete( true ); }'`
+			);
+		}
 	} );
 } );

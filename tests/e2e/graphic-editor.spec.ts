@@ -12,7 +12,7 @@ import { wp } from './support/cli';
 import { uncovered } from './support/covers';
 import { signedIn } from './support/login';
 import { drawsWebGL } from './support/webgl';
-import { uploadsCleared } from './support/uploads';
+import { graphicsRemoved, uploadsCleared } from './support/uploads';
 import { expect, test, Page, SITE } from './support/test';
 
 interface Fixture {
@@ -139,14 +139,7 @@ test.describe( 'the graphic editor', () => {
 		await page.goto( deckStep() );
 	} );
 
-	test.afterEach( async ( { page } ) => {
-		const remove = page.getByRole( 'button', {
-			name: /^(Remove graphic|Retirer l’image)$/,
-		} );
-		if ( await remove.isVisible() ) {
-			await remove.click();
-		}
-	} );
+	test.afterEach( () => graphicsRemoved() );
 
 	test( 'places, scales and turns the graphic by its buttons and keys, the server keeping each', async ( {
 		page,

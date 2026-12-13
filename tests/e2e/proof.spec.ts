@@ -12,6 +12,7 @@ import { expectGuidesShow, guideTones } from './support/guides';
 import { wp } from './support/cli';
 import { login } from './support/login';
 import { expect, test, Page } from './support/test';
+import { graphicsRemoved, uploadsCleared } from './support/uploads';
 
 interface Fixture {
 	parts: Record< string, number >;
@@ -146,26 +147,12 @@ async function placedLeft( page: Page, javaScriptEnabled: boolean ) {
 	await page.waitForLoadState( 'networkidle' );
 }
 
-/**
- * The graphic removed, where one is placed on the deck.
- *
- * @param page The page.
- * @param deck The deck's SKU.
- */
-async function removed( page: Page, deck?: string ) {
-	await page.goto( at( 'deck', deck ) );
-	const remove = page.getByRole( 'button', {
-		name: /^(Remove graphic|Retirer le graphique)$/,
-	} );
-	if ( await remove.isVisible() ) {
-		await remove.click();
-	}
-}
+// The hour's upload counts start empty in each project's run of the file, and no graphic an earlier run left counts
+// against the site's limit (ALL-M-6, D-3005), as graphic-editor.spec.ts starts.
+test.beforeAll( () => uploadsCleared() );
 
 test.describe( 'the proof at the review', () => {
-	test.afterEach( async ( { page } ) => {
-		await removed( page );
-	} );
+	test.afterEach( () => graphicsRemoved() );
 
 	test( 'shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard', async ( {
 		page,
@@ -431,12 +418,12 @@ test.describe( "the graphic on the deck's photo", () => {
 
 	const DECK = 'builder-test-deck-8-25';
 
-	test.afterEach( async ( { page, javaScriptEnabled } ) => {
+	test.afterEach( ( { javaScriptEnabled } ) => {
 		// A skipped test's hooks still run, and it ticked nothing to untick.
 		if ( ! javaScriptEnabled ) {
 			return;
 		}
-		await removed( page, DECK );
+		graphicsRemoved();
 		wp(
 			`post meta delete ${ fixture().parts[ DECK ] } _cbuild_takes_graphic`
 		);
@@ -490,79 +477,86 @@ test.describe( 'the approval on the order', () => {
 	test( 'shows the proof to staff and approves it, passing axe', async ( {
 		page,
 	}, info ) => {
-		const order = Number(
-			wp(
-				'eval-file wp-content/plugins/creative-skateboard-builder/tests/e2e/fixtures/graphic-order.php'
-			)
-		);
+		const ORDER =
+			'eval-file wp-content/plugins/creative-skateboard-builder/tests/e2e/fixtures/graphic-order.php';
+		const [ order = 0, deck = 0 ] = wp( ORDER ).split( ' ' ).map( Number );
 		expect( order ).toBeGreaterThan( 0 );
-		await login( page );
-		await page.goto(
-			`/wp-admin/admin.php?page=wc-orders&action=edit&id=${ order }`
-		);
-		const box = page.locator( '#cbuild-graphic-review' );
-		await expect( box ).toBeVisible();
-		await expect(
-			box.locator( '.cbuild-review-graphic__proof' )
-		).toBeVisible();
-		await expect(
-			box.getByRole( 'combobox', {
-				name: /Reason to refuse|Raison du refus/,
-			} )
-		).toBeVisible();
-		// The release audit's SEC-10 (D-2876): the proof's image and the original's link carry the nonce for reading
-		// this graphic, never the REST nonce, and the image loads for staff through their cookie.
-		const art = box.locator( 'img.cbuild-proof__art' );
-		const original = box.getByRole( 'link', {
-			name: /Open the original|Ouvrir l’original|Ouvrir l'original/,
-		} );
-		for ( const address of [
-			await art.getAttribute( 'src' ),
-			await original.getAttribute( 'href' ),
-		] ) {
-			expect( address ).toMatch( /[?&]nonce=[0-9a-f]{10}(&|$)/ );
-			expect( address ).not.toContain( '_wpnonce' );
-		}
-		await expect
-			.poll( () =>
-				art.evaluate(
-					( drawn ) => ( drawn as HTMLImageElement ).naturalWidth
-				)
-			)
-			.toBeGreaterThan( 0 );
-		// Walkthrough D-8 (D-2827): staff's guides are the shopper's, each with its halo (ALL-G-4, D-2413).
-		expectGuidesShow(
-			await box
-				.locator( '.cbuild-graphic__guide' )
-				.evaluateAll( guideTones )
-		);
-		await box.scrollIntoViewIfNeeded();
-		await shot( page, 'approval', info.project.name );
-		await axe( page, 'the Your own graphic box', '#cbuild-graphic-review' );
-		// Each line's buttons are named with its deck (A4's audit, F11, D-2695). The click posts the form and the
-		// order's screen comes back with the notice: the test waits for that page to load, however slowly a runner
-		// draws it, not for a fixed time (#311, D-2701).
-		await Promise.all( [
-			page.waitForURL( /cbuild_graphic_said=approve/, {
-				waitUntil: 'load',
-			} ),
-			box
-				.getByRole( 'button', {
-					name: /^(Approve for print|Approuver pour l’impression) \S.*$/,
+		// The order, its deck and its graphic go once they are read, however the test ends (ALL-M-9, D-3006).
+		try {
+			await login( page );
+			await page.goto(
+				`/wp-admin/admin.php?page=wc-orders&action=edit&id=${ order }`
+			);
+			const box = page.locator( '#cbuild-graphic-review' );
+			await expect( box ).toBeVisible();
+			await expect(
+				box.locator( '.cbuild-review-graphic__proof' )
+			).toBeVisible();
+			await expect(
+				box.getByRole( 'combobox', {
+					name: /Reason to refuse|Raison du refus/,
 				} )
-				.click(),
-		] );
-		const said = page.locator( '#cbuild-graphic-said' );
-		await expect( said ).toContainText(
-			/Approved\. The print file is being made|Approuvée\. Le fichier/
-		);
-		// The notice takes focus, so a screen reader reads how it went.
-		await expect( said ).toBeFocused();
-		await expect(
-			page.locator( '#cbuild-graphic-review' ).getByRole( 'button', {
-				name: /^(Make the print file again|Préparer de nouveau le fichier d’impression) \S.*$/,
-			} )
-		).toBeVisible();
-		await shot( page, 'approved', info.project.name );
+			).toBeVisible();
+			// The release audit's SEC-10 (D-2876): the proof's image and the original's link carry the nonce for reading
+			// this graphic, never the REST nonce, and the image loads for staff through their cookie.
+			const art = box.locator( 'img.cbuild-proof__art' );
+			const original = box.getByRole( 'link', {
+				name: /Open the original|Ouvrir l’original|Ouvrir l'original/,
+			} );
+			for ( const address of [
+				await art.getAttribute( 'src' ),
+				await original.getAttribute( 'href' ),
+			] ) {
+				expect( address ).toMatch( /[?&]nonce=[0-9a-f]{10}(&|$)/ );
+				expect( address ).not.toContain( '_wpnonce' );
+			}
+			await expect
+				.poll( () =>
+					art.evaluate(
+						( drawn ) => ( drawn as HTMLImageElement ).naturalWidth
+					)
+				)
+				.toBeGreaterThan( 0 );
+			// Walkthrough D-8 (D-2827): staff's guides are the shopper's, each with its halo (ALL-G-4, D-2413).
+			expectGuidesShow(
+				await box
+					.locator( '.cbuild-graphic__guide' )
+					.evaluateAll( guideTones )
+			);
+			await box.scrollIntoViewIfNeeded();
+			await shot( page, 'approval', info.project.name );
+			await axe(
+				page,
+				'the Your own graphic box',
+				'#cbuild-graphic-review'
+			);
+			// Each line's buttons are named with its deck (A4's audit, F11, D-2695). The click posts the form and the
+			// order's screen comes back with the notice: the test waits for that page to load, however slowly a runner
+			// draws it, not for a fixed time (#311, D-2701).
+			await Promise.all( [
+				page.waitForURL( /cbuild_graphic_said=approve/, {
+					waitUntil: 'load',
+				} ),
+				box
+					.getByRole( 'button', {
+						name: /^(Approve for print|Approuver pour l’impression) \S.*$/,
+					} )
+					.click(),
+			] );
+			const said = page.locator( '#cbuild-graphic-said' );
+			await expect( said ).toContainText(
+				/Approved\. The print file is being made|Approuvée\. Le fichier/
+			);
+			// The notice takes focus, so a screen reader reads how it went.
+			await expect( said ).toBeFocused();
+			await expect(
+				page.locator( '#cbuild-graphic-review' ).getByRole( 'button', {
+					name: /^(Make the print file again|Préparer de nouveau le fichier d’impression) \S.*$/,
+				} )
+			).toBeVisible();
+			await shot( page, 'approved', info.project.name );
+		} finally {
+			wp( `${ ORDER } gone ${ order } ${ deck }` );
+		}
 	} );
 } );
