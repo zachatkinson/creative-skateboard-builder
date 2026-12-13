@@ -9,7 +9,6 @@
 		"tests/Benchmark/GraphicPlacementBenchmarkTest.php <-> tests/Integration/GraphicEditorTest.php (11 lines)",
 		"tests/Benchmark/GraphicPlacementBenchmarkTest.php <-> tests/Integration/GraphicEditorTest.php (8 lines)",
 		"tests/Benchmark/GraphicPlacementBenchmarkTest.php <-> tests/Integration/PlacementRouteTest.php (12 lines)",
-		"tests/Benchmark/GraphicPrintBenchmarkTest.php <-> tests/Benchmark/GraphicUploadBenchmarkTest.php (8 lines)",
 		"tests/Benchmark/GraphicPrintBenchmarkTest.php <-> tests/Integration/PrintFileTest.php (8 lines)",
 		"tests/Benchmark/SpecsBenchmarkTest.php <-> tests/Benchmark/SpecsBenchmarkTest.php (6 lines)",
 		"tests/Benchmark/SpecsBenchmarkTest.php <-> tests/Benchmark/SpecsBenchmarkTest.php (6 lines)",

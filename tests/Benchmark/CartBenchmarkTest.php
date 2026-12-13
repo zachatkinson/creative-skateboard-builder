@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Benchmark;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Frame;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
@@ -56,14 +55,14 @@ final class CartBenchmarkTest extends CartTestCase {
 	private const REQUESTS = 40;
 
 	/**
-	 * The queries a request may ask. These do not move with the machine. An add with the shopper's own graphic asked 71
-	 * while it worked the build out three more times; worked out once it asks 57, as an add with none (PERF-5, D-3054):
-	 * the first of the run, and 42 each after it. The parts' rows are kept before it, as the builder's page keeps them;
-	 * with none kept the first asks 104, the state's read of every slot, as the state route's first does.
+	 * The queries a request may ask. These do not move with the machine. An add with the shopper's own graphic is held
+	 * after the process's first add, with the parts' rows kept as the builder's page keeps them: 42, where it asked 56
+	 * while it worked the build out three more times (PERF-5, D-3054). With no rows kept the first asks 104, the state's
+	 * read of every slot, as the state route's first does.
 	 */
 	private const QUERIES = array(
 		'add'     => 58,
-		'graphic' => 58,
+		'graphic' => 42,
 		'read'    => 30,
 		'session' => 1,
 	);
@@ -140,19 +139,17 @@ final class CartBenchmarkTest extends CartTestCase {
 	// graphic too. It worked the build out three more times to do so, once to see the graphic, once to judge it and
 	// once for the deck's line; it is worked out once, and the queries the graphic adds are held.
 	public function test_adding_a_build_with_the_shoppers_own_graphic_is_inside_its_queries(): void {
-		add_filter( 'woocommerce_set_cookie_enabled', '__return_false' );
-		wp_set_current_user( 0 );
-		WC()->session->set( GraphicKeys::SESSION, self::VISITOR );
-		WC()->session->set( GraphicKeys::PLACED, null );
-		$this->offer( true );
-		$this->takes( $this->parts['deck'] );
-		$this->graphic( self::TOKEN, GraphicOwner::session( self::VISITOR )->key, 2550, 9600 );
+		$this->visitorWith( self::VISITOR, self::TOKEN );
 		try {
 			self::assertNotNull( $this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit ) );
 			// The parts' rows as the builder's page kept them, where the shopper picked these parts and placed the graphic:
 			// a placement itself reads the one deck (D-3055), so the page's own answer is asked for here.
 			self::assertNotNull( $this->service( BuildState::class )->of( $this->kit, $this->parts ) );
 			$request = $this->adding( array( GraphicLineKeys::PROOF => true, GraphicLineKeys::RIGHTS => true ) );
+			// A process's first add pays WooCommerce's own first-time work, its shipping and term-count transients, 15 to
+			// 21 queries by what ran before it, which the add's own test above holds. It is asked here and not counted, so
+			// that what is held is the add with a graphic, the same in any order.
+			self::timed( $request, 201 );
 			$times   = array();
 			$queries = array();
 			for ( $n = 0; $n < self::REQUESTS; $n++ ) {
@@ -166,7 +163,7 @@ final class CartBenchmarkTest extends CartTestCase {
 			self::assertCount( 1, $carried, 'the deck\'s line carries the graphic' );
 			$p95 = self::p95( $times );
 			sort( $times );
-			self::say( sprintf( 'cart, adding a 7-part build with the shopper\'s own graphic by the Store API: p95 %.1f ms, median %.1f ms, slowest %.1f ms, %d queries at most, %d in the last', $p95, $times[ (int) ( count( $times ) / 2 ) ], max( $times ), max( $queries ), end( $queries ) ) );
+			self::say( sprintf( 'cart, adding a 7-part build with the shopper\'s own graphic by the Store API: p95 %.1f ms, median %.1f ms, slowest %.1f ms, %d queries at most', $p95, $times[ (int) ( count( $times ) / 2 ) ], max( $times ), max( $queries ) ) );
 			self::assertLessThanOrEqual( self::QUERIES['graphic'], max( $queries ), 'The queries of an add with a graphic.' );
 			self::assertLessThan( self::limit(), $p95, 'Adding a 7-part build with a graphic.' );
 		} finally {
