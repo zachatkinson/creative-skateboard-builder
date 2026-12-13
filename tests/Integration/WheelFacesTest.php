@@ -229,6 +229,38 @@ final class WheelFacesTest extends IntegrationTestCase {
 		}
 	}
 
+	// The release audit's ALL-E6 (D-3026): the hour's answer lapses and the photo still has no file. It is looked for
+	// again, as the file may be back, and not logged again: once for the month an answer is kept.
+	public function test_a_photo_still_missing_after_the_hour_is_looked_for_again_and_not_logged_again(): void {
+		$part  = self::wheel();
+		$photo = (int) get_post_thumbnail_id( $part );
+		$file  = (string) get_attached_file( $photo );
+		$bytes = (string) file_get_contents( $file );
+		$meta  = wp_get_attachment_metadata( $photo );
+		foreach ( (array) ( is_array( $meta ) ? $meta['sizes'] ?? array() : array() ) as $size ) {
+			if ( is_array( $size ) && is_string( $size['file'] ?? null ) && is_file( dirname( $file ) . '/' . $size['file'] ) ) {
+				unlink( dirname( $file ) . '/' . $size['file'] );
+			}
+		}
+		unlink( $file );
+		$log = new FakeLogger();
+		self::assertSame( array( 'refused' => 'missing' ), ( new WpWheelFaces( array( 'gd' ), $log ) )->of( $part ) );
+		foreach ( array( 1, 2 ) as $hour ) {
+			delete_transient( 'cbuild_wheel_face_seen_' . $photo );
+			self::assertSame( array( 'refused' => 'missing' ), ( new WpWheelFaces( array( 'gd' ), $log ) )->of( $part ), 'hour ' . $hour );
+		}
+		self::assertCount( 1, $log->lines, 'logged once, not once an hour' );
+
+		// The file is back: it is read, and should it go again that is said again.
+		file_put_contents( $file, $bytes ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- the test's own file.
+		delete_transient( 'cbuild_wheel_face_seen_' . $photo );
+		self::assertArrayNotHasKey( 'refused', ( new WpWheelFaces( array( 'gd' ), $log ) )->of( $part ) ?? array() );
+		unlink( $file );
+		delete_transient( 'cbuild_wheel_face_seen_' . $photo );
+		self::assertSame( array( 'refused' => 'missing' ), ( new WpWheelFaces( array( 'gd' ), $log ) )->of( $part ) );
+		self::assertCount( 2, $log->lines, 'missing again, said again' );
+	}
+
 	/**
 	 * Gives a wheel's photo a header PHP's getimagesize() can't size, an empty APP1 segment after the JPEG's start,
 	 * which libjpeg skips, so GD still decodes it. Its medium size goes, so the whole photo is the file read, and the
