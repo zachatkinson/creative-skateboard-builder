@@ -49,6 +49,33 @@ final readonly class PrintLimits {
 	public function __construct( public int $width, public int $height, public int $area, public int $memory, public int $disk, public int $bytes ) {}
 
 	/**
+	 * The limits as ImageMagick answers them. One no policy sets is its largest number, past a whole number's range,
+	 * or below nothing, and is read as the largest whole number. A pixel is counted at four channels of the build's
+	 * depth, the fewest bytes it is held in: an HDRI build holds more.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param int|float $width  The most pixels an image may be wide.
+	 * @param int|float $height The most it may be tall.
+	 * @param int|float $area   The most pixels of an image kept in memory.
+	 * @param int|float $memory The bytes of memory.
+	 * @param int|float $disk   The bytes of disk.
+	 * @param int       $depth  The bits a channel is held in: 8, 16 or 32.
+	 */
+	public static function given( int|float $width, int|float $height, int|float $area, int|float $memory, int|float $disk, int $depth ): self {
+		return new self( self::whole( $width ), self::whole( $height ), self::whole( $area ), self::whole( $memory ), self::whole( $disk ), intdiv( $depth, 2 ) );
+	}
+
+	/**
+	 * One limit, as a whole number.
+	 *
+	 * @param int|float $limit What ImageMagick answered.
+	 */
+	private static function whole( int|float $limit ): int {
+		return $limit < 0 || $limit >= PHP_INT_MAX ? PHP_INT_MAX : (int) $limit;
+	}
+
+	/**
 	 * Which limit a layout's file is past, or null where it is inside them all: its sheet and its graphic, turned.
 	 *
 	 * @since 1.10.0
@@ -73,10 +100,11 @@ final readonly class PrintLimits {
 			if ( $width > $this->width || $height > $this->height ) {
 				return PrintLimit::Side;
 			}
-			$bytes = (float) $width * $height * $this->bytes;
+			// Past a whole number's range PHP counts on in a float, so no sum here wraps.
+			$bytes = $width * $height * $this->bytes;
 			$all  += $bytes;
 			$disk += $width * $height > $this->area ? $bytes : 0.0;
 		}
-		return $disk > $this->disk || $all > (float) $this->memory + $this->disk ? PrintLimit::Room : null;
+		return $disk > $this->disk || $all > $this->memory + $this->disk ? PrintLimit::Room : null;
 	}
 }

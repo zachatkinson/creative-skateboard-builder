@@ -25,29 +25,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class ImagickLimits {
 
 	/**
-	 * The limits now. A limit no policy sets is ImageMagick's largest number, past a whole number's range, and is read
-	 * as the largest whole number. A pixel is counted at four channels of the build's depth, the fewest bytes it is
-	 * held in: an HDRI build holds more.
+	 * The limits now, read as `PrintLimits::given()` reads what ImageMagick answers.
 	 *
 	 * @since 1.10.0
 	 */
 	public static function read(): PrintLimits {
-		return new PrintLimits(
-			self::whole( Imagick::getResourceLimit( Imagick::RESOURCETYPE_WIDTH ) ),
-			self::whole( Imagick::getResourceLimit( Imagick::RESOURCETYPE_HEIGHT ) ),
-			self::whole( Imagick::getResourceLimit( Imagick::RESOURCETYPE_AREA ) ),
-			self::whole( Imagick::getResourceLimit( Imagick::RESOURCETYPE_MEMORY ) ),
-			self::whole( Imagick::getResourceLimit( Imagick::RESOURCETYPE_DISK ) ),
-			intdiv( Imagick::getQuantumDepth()['quantumDepthLong'], 2 )
+		return PrintLimits::given(
+			Imagick::getResourceLimit( Imagick::RESOURCETYPE_WIDTH ),
+			Imagick::getResourceLimit( Imagick::RESOURCETYPE_HEIGHT ),
+			Imagick::getResourceLimit( Imagick::RESOURCETYPE_AREA ),
+			Imagick::getResourceLimit( Imagick::RESOURCETYPE_MEMORY ),
+			Imagick::getResourceLimit( Imagick::RESOURCETYPE_DISK ),
+			Imagick::getQuantumDepth()['quantumDepthLong']
 		);
-	}
-
-	/**
-	 * One limit, as a whole number.
-	 *
-	 * @param int|float $limit What `Imagick::getResourceLimit()` answered.
-	 */
-	private static function whole( int|float $limit ): int {
-		return $limit < 0 || $limit >= PHP_INT_MAX ? PHP_INT_MAX : (int) $limit;
 	}
 }

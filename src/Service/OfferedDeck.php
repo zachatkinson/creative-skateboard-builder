@@ -61,7 +61,8 @@ final class OfferedDeck {
 	public function of( int $kit, int $deck ): ?array {
 		$read = $this->kits->kit( $kit );
 		$slot = $read?->slots->get( SlotKey::DECK );
-		if ( null === $read || null === $slot ) {
+		// A kit that reads has a deck step, its first (`Slots`), so no slot is no kit.
+		if ( null === $slot ) {
 			return null;
 		}
 		try {

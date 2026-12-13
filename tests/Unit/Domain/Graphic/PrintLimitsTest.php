@@ -50,6 +50,17 @@ final class PrintLimitsTest extends TestCase {
 		self::assertSame( PrintLimit::Side, self::debian()->past( $sheet ), '19,650 pixels tall, past 16,000' );
 	}
 
+	// What `Imagick::getResourceLimit()` answers: a whole number, or a float for one past a whole number's range, which
+	// is how ImageMagick says a limit no policy sets; some builds answer below nothing for the same.
+	public function test_the_limits_imagemagick_answers_are_read_as_whole_numbers(): void {
+		$limits = PrintLimits::given( 16000, 16000.0, 1.28e8, 268435456, 0, 16 );
+		self::assertSame( array( 16000, 16000, 128000000, 268435456, 0, 8 ), array( $limits->width, $limits->height, $limits->area, $limits->memory, $limits->disk, $limits->bytes ) );
+		$unset = PrintLimits::given( 3.602879701896397e16, -1, 9.223372036854776e18, PHP_INT_MAX, 1.0e30, 8 );
+		self::assertSame( array( 36028797018963968, PHP_INT_MAX, PHP_INT_MAX, PHP_INT_MAX, PHP_INT_MAX, 4 ), array( $unset->width, $unset->height, $unset->area, $unset->memory, $unset->disk, $unset->bytes ) );
+		self::assertSame( array( PHP_INT_MAX - 1, 16 ), array( PrintLimits::given( PHP_INT_MAX - 1, 0, 0, 0, 0, 32 )->width, PrintLimits::given( 0, 0, 0, 0, 0, 32 )->bytes ) );
+		self::assertSame( PHP_INT_MAX, PrintLimits::given( -0.5, 0, 0, 0, 0, 16 )->width, 'below nothing' );
+	}
+
 	public function test_a_side_is_held_to_the_pixel(): void {
 		self::assertNull( self::debian( 2625, 9825 )->past( self::layout() ), 'the sheet, to the pixel' );
 		self::assertSame( PrintLimit::Side, self::debian( 2624, 9825 )->past( self::layout() ), 'a pixel too wide' );

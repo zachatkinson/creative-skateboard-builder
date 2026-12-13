@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Adapter\EmbeddedProfile;
 use CreativeBranding\SkateboardBuilder\Adapter\ProfiledFile;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\ShortDisk;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -104,6 +105,17 @@ final class ProfiledFileTest extends TestCase {
 		$short = $this->written( substr( $png, 0, 20 ) );
 		self::assertFalse( ProfiledFile::embed( $short, 'png', self::profile() ), 'cut off inside its header' );
 		self::assertSame( substr( $png, 0, 20 ), file_get_contents( $short ) );
+	}
+
+	// A disk that takes no more part way: the file's end is moved up first, and the first block that is not written
+	// whole ends it there, with the profile not put in, so the job deletes the part and says the file was not made.
+	public function test_a_disk_that_takes_no_more_while_the_end_moves_up_ends_it(): void {
+		$image = self::image( 'png', 5000 );
+		self::assertFalse( ProfiledFile::embed( ShortDisk::with( $image, 0 ), 'png', self::profile() ) );
+		self::assertSame( 1, ShortDisk::$writes, 'nothing is written after the block the disk refused' );
+		self::assertFalse( ProfiledFile::embed( ShortDisk::with( $image, 1 ), 'png', self::profile() ), 'nor where the profile itself is not written whole' );
+		self::assertTrue( ProfiledFile::embed( ShortDisk::with( $image, -1 ), 'png', self::profile() ), 'the same stream with room' );
+		self::assertSame( EmbeddedProfile::in( $image, 'png', self::profile() ), ShortDisk::$bytes );
 	}
 
 	public function test_a_file_that_is_not_there_takes_none(): void {
