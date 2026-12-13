@@ -6142,8 +6142,8 @@ msgstr "Des roues de %1$s dépassent de %2$s la limite des trucks, qui est de %3
 #. translators: %s: a riser's thickness.
 #: src/Words/FindingWords.php:157
 #, php-format
-msgid "Needs %s risers, and none are in stock."
-msgstr "Il faut des risers de %s, et aucun n’est en stock."
+msgid "Needs %s risers, and not enough are in stock."
+msgstr "Il faut des risers de %s, et il n’y en a pas assez en stock."
 
 #. translators: %s: a riser's thickness.
 #: src/Words/FindingWords.php:160
