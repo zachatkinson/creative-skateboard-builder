@@ -1865,7 +1865,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3059 · The cart benchmark holds an add with a graphic after the process's first, at 42 queries · 2026-12-12](#d-3059--the-cart-benchmark-holds-an-add-with-a-graphic-after-the-processs-first-at-42-queries--2026-12-12)
 - [D-3080 · The upload caps' defaults are 50 megapixels and 25 MB · 2026-12-13](#d-3080--the-upload-caps-defaults-are-50-megapixels-and-25-mb--2026-12-13)
 - [D-3081 · A JPEG is saved again at its own quality, never above 92 nor below 70 · 2026-12-13](#d-3081--a-jpeg-is-saved-again-at-its-own-quality-never-above-92-nor-below-70--2026-12-13)
-- [D-3082 · The rotated photo's upload at 50 megapixels is over its 10-second budget · 2026-12-13](#d-3082--the-rotated-photos-upload-at-50-megapixels-is-over-its-10-second-budget--2026-12-13)
+- [D-3082 · The rotated photo's upload at 50 megapixels is held to 15 seconds · 2026-12-13](#d-3082--the-rotated-photos-upload-at-50-megapixels-is-held-to-15-seconds--2026-12-13)
 
 ## The decisions
 
@@ -26172,7 +26172,7 @@ They do not cover the tickets' sentence drawn on the page in a browser, nor a ph
 
 **Status:** Accepted.
 
-### D-3082 · The rotated photo's upload at 50 megapixels is over its 10-second budget · 2026-12-13
+### D-3082 · The rotated photo's upload at 50 megapixels is held to 15 seconds · 2026-12-13
 
 **Context.** D-3080 moves the pixels' default to 50, and `GraphicUploadBenchmarkTest` is built at the default (6,250 by 8,000). The budgets are the owner's (D-2681), and this lane raises none.
 
@@ -26188,4 +26188,6 @@ The 50 MP figures include D-3081: the JPEG is saved at 80, its own quality. Quer
 
 **Proposed.** The photo's time grows with its pixels, 1.67 times at 1.67 times the pixels. Hold it to 15,000 ms, and raise the test's overall ceiling (`BUDGET`, 10 s since D-2236) to 15 s with it. That is about 1.3 times the loaded median and 1.5 times the quieter one, as the other cases are held near their measures. The Imagick PNG's 6,000 ms holds at 50 MP, but under load its third run was within a second of it. The GD case is unchanged, since GD is held to its memory's 11 to 12 MP whatever the setting.
 
-**Status:** Proposed. The open question is the owner's: the photo's budget at 50 megapixels. Until it is answered, `test_a_rotated_display_p3_photo_at_the_cap_is_saved_inside_the_budget` fails on a loaded Mac.
+**Decision.** The owner's, 13 December 2026, asked with these numbers: the photo is held to 15,000 ms and the test's overall ceiling (`BUDGET`) is 15 s, as proposed. The other cases keep their own budgets. Cart and display are unchanged; a 12 MP photo still uploads in 1 to 2 s.
+
+**Status:** Accepted.

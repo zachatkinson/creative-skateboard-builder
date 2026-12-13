@@ -47,9 +47,10 @@ final class GraphicUploadBenchmarkTest extends CartTestCase {
 
 	/**
 	 * The most time any upload may take, in milliseconds, and the memory GD may reach, in bytes. Each case is held
-	 * nearer its own figure (`editors()`, A4, D-2681).
+	 * nearer its own figure (`editors()`, A4, D-2681). 15 s from 1.10.0, at the 50 megapixels' default, the owner's
+	 * (D-3082): the rotated photo's time grows with its pixels.
 	 */
-	private const BUDGET = 10000.0;
+	private const BUDGET = 15000.0;
 	private const MEMORY = 256 * 1048576;
 
 	/**
