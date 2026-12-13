@@ -1863,6 +1863,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3058 · The settings' page of the docs says a shop that prints photos should raise the size cap · 2026-12-12](#d-3058--the-settings-page-of-the-docs-says-a-shop-that-prints-photos-should-raise-the-size-cap--2026-12-12)
 - [D-3059 · The cart benchmark holds an add with a graphic after the process's first, at 42 queries · 2026-12-12](#d-3059--the-cart-benchmark-holds-an-add-with-a-graphic-after-the-processs-first-at-42-queries--2026-12-12)
 - [D-3080 · The upload caps' defaults are 50 megapixels and 25 MB · 2026-12-13](#d-3080--the-upload-caps-defaults-are-50-megapixels-and-25-mb--2026-12-13)
+- [D-3081 · A JPEG is saved again at its own quality, never above 92 nor below 70 · 2026-12-13](#d-3081--a-jpeg-is-saved-again-at-its-own-quality-never-above-92-nor-below-70--2026-12-13)
 
 ## The decisions
 
@@ -26138,3 +26139,21 @@ They do not cover the tickets' sentence drawn on the page in a browser, nor a ph
 **Tests.** The pinned defaults changed, with no assertion weakened: `UploadLimitsTest`, `GraphicSettingsTest`, `GraphicWordsTest`, `SpaceHealthTest` (the largest file now 25 MB: critical at 120 MB free and recommended at 125, with 100 to keep), `GraphicMemoryHealthTest`, `GraphicUploadsTest` and, in the integration suite, `GraphicEditorTest`, `SettingsFormTest`, `SiteHealthTest` and `GraphicRouteTest` (a file over 25 MB). `GraphicEditorsTest::test_at_the_default_gd_is_held_to_its_memory_and_imagick_takes_the_whole_setting` is new: in a shop's 256 MB, GD is held below 30 megapixels and the setting is kept, and Imagick has no memory hold and takes all 50. `GraphicUploadBenchmarkTest` is built at 6,250 by 8,000, the new default's pixels. Red, before the constants moved: "UploadLimitsTest::test_the_defaults_are_the_briefs: Failed asserting that 10485760 is identical to 26214400."
 
 **Status:** Accepted (the owner's decision).
+
+### D-3081 · A JPEG is saved again at its own quality, never above 92 nor below 70 · 2026-12-13
+
+**Context.** Every JPEG a shopper uploaded was saved again at a fixed 92 (`WpGraphicImages::QUALITY`). A phone saves at 80 to 90, so a fixed 92 made the file larger and gained no detail, since detail the source's own quantization dropped doesn't come back. The PHP tests lane measured a 5.1 MB photo coming out at over 10 MB (D-2959), and D-2298 holds the saved file to the byte cap.
+
+**Decision (Zach, 13 December 2026; the floor is the lane's).**
+
+- **Under Imagick** the source's quality is read and the file is saved at `min( source, 92 )`, never below 70 (`Domain\Graphic\SaveQuality`, `Adapter\SourceQuality`). `Imagick::getImageCompressionQuality()` answers `image->quality`, which ImageMagick's JPEG reader sets from the quantization tables (`JPEGSetImageQuality()`, coders/jpeg.c). It sets the value before the ping returns, so the file is pinged, not decoded. It answers 0 (`UndefinedCompressionQuality`) where no tables were read or none matched. The value is read from the file sent, not from the editor's image: WordPress's Imagick editor sets its own default on the image as it loads it (wp-includes/class-wp-image-editor-imagick.php:386 and :410, WordPress 7.1.5).
+- **The floor, 70.** A damaged or unusual table can give a low estimate that is no choice of the shopper's. 70 is still a print quality and keeps a damaged estimate from degrading a deck. A file truly sent below 70 is saved at 70, a little larger than sent, and the byte cap still holds it (D-2298).
+- **Not known** (0, or past 100): 92, as before.
+- **Under GD**, which reads no quality: 92, as before. The same applies to any editor that isn't Imagick's.
+- **Unchanged:** a PNG, the display copy (WebP at 80, D-2297) and the print file (D-2207).
+
+**Sources.** ImageMagick's coders/jpeg.c (`JPEGSetImageQuality()`, `image->quality=UndefinedCompressionQuality` first); PHP's manual, `Imagick::getImageCompressionQuality()` and `Imagick::pingImage()`; WordPress 7.1.5's `WP_Image_Editor_Imagick::load()` and `set_quality()`.
+
+**Tests.** Unit: `SaveQualityTest`, each bound and the unknown answers. Integration: `GraphicDisplayTest::test_a_jpeg_sent_at_80_is_saved_at_80_and_no_larger` (within 2 % of the bytes sent), `test_a_jpeg_sent_at_98_is_saved_at_92` and `test_under_gd_a_jpeg_is_saved_at_92`.
+
+**Status:** Accepted.
