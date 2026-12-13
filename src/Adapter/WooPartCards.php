@@ -34,6 +34,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The posts are primed in one query (`PartPosts`), and the products that missed in one more.
  *
  * @since 0.4.0
+ *
+ * @phpstan-import-type Card from PartCards
  */
 final class WooPartCards implements PartCards {
 
@@ -107,7 +109,7 @@ final class WooPartCards implements PartCards {
 	 * @since 0.4.0
 	 *
 	 * @param list<int> $ids Parts' IDs.
-	 * @return array<int, array{name: string, url: string, price: string, stock: string, stock_class: string, image: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, photo: bool, large?: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, rating?: array{average: float, count: int}|null}>
+	 * @return array<int, Card>
 	 */
 	public function cards( array $ids ): array {
 		if ( array() === array_filter( $ids, static fn( int $id ): bool => $id > 0 ) ) {
@@ -290,7 +292,7 @@ final class WooPartCards implements PartCards {
 	 * @param WC_Product $product  The part.
 	 * @param int        $layer    Its layer image, its own or its parent's, or 0.
 	 * @param WC_Product $reviewed The product its reviews are of: itself, or a variation's parent.
-	 * @return array{name: string, url: string, price: string, stock: string, stock_class: string, image: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, photo: bool, large?: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, rating?: array{average: float, count: int}|null}
+	 * @return Card
 	 */
 	private static function card( WC_Product $product, int $layer, WC_Product $reviewed ): array {
 		$availability = $product->get_availability();
@@ -363,7 +365,7 @@ final class WooPartCards implements PartCards {
 	 * A kept card, when it is one: a cache can hand back anything.
 	 *
 	 * @param mixed $kept What the entry holds for a context.
-	 * @return array{name: string, url: string, price: string, stock: string, stock_class: string, image: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, photo: bool, large?: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, rating?: array{average: float, count: int}|null}|null
+	 * @return Card|null
 	 */
 	private static function read( mixed $kept ): ?array {
 		if ( ! is_array( $kept ) ) {

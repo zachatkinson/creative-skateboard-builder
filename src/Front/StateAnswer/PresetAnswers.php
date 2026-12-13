@@ -26,6 +26,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * the cart (spec: Presets; S3-8).
  *
  * @since 1.7.0
+ *
+ * @phpstan-import-type Card from PartCards
  */
 final class PresetAnswers {
 	/**
@@ -46,11 +48,11 @@ final class PresetAnswers {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param State                                                                                                                                                                                                                                                                                                                                          $state   The build's state.
-	 * @param array<string, string>                                                                                                                                                                                                                                                                                                                          $labels  The slots' labels.
-	 * @param array<int, array{name: string, url: string, price: string, stock: string, stock_class: string, image: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, photo: bool, large?: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, rating?: array{average: float, count: int}|null}> $cards The cards.
-	 * @param Amounts                                                                                                                                                                                                                                                                                                                                        $amounts Writes an amount as the shop does.
-	 * @param BuildLink|null                                                                                                                                                                                                                                                                                                                                 $link    The address, whose start `BuildStart::is()` reads as the page does (from 1.9.0); none for one with nothing in it.
+	 * @param State                 $state   The build's state.
+	 * @param array<string, string> $labels  The slots' labels.
+	 * @param array<int, Card>      $cards The cards.
+	 * @param Amounts               $amounts Writes an amount as the shop does.
+	 * @param BuildLink|null        $link    The address, whose start `BuildStart::is()` reads as the page does (from 1.9.0); none for one with nothing in it.
 	 * @return list<array<string, mixed>>
 	 */
 	public function of( State $state, array $labels, array $cards, Amounts $amounts, ?BuildLink $link = null ): array {

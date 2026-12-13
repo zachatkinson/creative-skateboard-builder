@@ -19,6 +19,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Carries a build's total, each line's amounts with the shop's way of writing them (spec: The total; S3-8).
  *
  * @since 1.7.0
+ *
+ * @phpstan-import-type Card from \CreativeBranding\SkateboardBuilder\Port\PartCards
  */
 final class TotalAnswer {
 	/**
@@ -26,9 +28,9 @@ final class TotalAnswer {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param State                                                                                                                                                                                                                                                                                                                                          $state   The build's state.
-	 * @param array<int, array{name: string, url: string, price: string, stock: string, stock_class: string, image: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, photo: bool, large?: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, rating?: array{average: float, count: int}|null}> $cards The cards.
-	 * @param Amounts                                                                                                                                                                                                                                                                                                                                        $amounts Writes an amount as the shop does.
+	 * @param State            $state   The build's state.
+	 * @param array<int, Card> $cards The cards.
+	 * @param Amounts          $amounts Writes an amount as the shop does.
 	 * @return array<string, mixed>
 	 */
 	public static function of( State $state, array $cards, Amounts $amounts ): array {
