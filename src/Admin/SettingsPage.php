@@ -42,6 +42,7 @@ use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use WC_Admin_Settings;
 use WC_Settings_Page;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\ShopChoice;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -217,7 +218,7 @@ final class SettingsPage extends WC_Settings_Page {
 			$rows[] = array(
 				'name' => $kit['name'],
 				'edit' => $kit['edit'] . '#cbuild-kit-settings-' . $kit['own'][0],
-				'own'  => ListWords::joined( array_map( static fn( string $key ): string => $names[ SwitchTermFields::PREFIX . $key ]['label'], $kit['own'] ) ),
+				'own'  => ListWords::joined( array_map( static fn( string $key ): string => $names[ ShopSwitches::FIELD . $key ]['label'], $kit['own'] ) ),
 			);
 		}
 		require CBUILD_PATH . 'templates/admin/settings-kits-own.php';

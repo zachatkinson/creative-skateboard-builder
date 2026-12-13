@@ -35,13 +35,6 @@ final class SwitchTermFields {
 	public const string CARD = 'switches';
 
 	/**
-	 * Each term's name before its switch's key.
-	 *
-	 * @since 1.10.0
-	 */
-	public const string PREFIX = 'switch_';
-
-	/**
 	 * Each switch's term's name, in the switches' order.
 	 *
 	 * @since 1.10.0
@@ -49,7 +42,7 @@ final class SwitchTermFields {
 	 * @return list<string>
 	 */
 	public static function names(): array {
-		return array_map( static fn( string $key ): string => self::PREFIX . $key, ShopSwitches::SWITCHES );
+		return array_map( static fn( string $key ): string => ShopSwitches::FIELD . $key, ShopSwitches::SWITCHES );
 	}
 
 	/**
@@ -66,7 +59,7 @@ final class SwitchTermFields {
 		);
 		$described = array();
 		foreach ( ShopSwitches::SWITCHES as $key ) {
-			$described[ self::PREFIX . $key ] = array(
+			$described[ ShopSwitches::FIELD . $key ] = array(
 				'label'   => self::label( $key ),
 				'type'    => 'select',
 				'note'    => '',
@@ -88,7 +81,7 @@ final class SwitchTermFields {
 	public static function shown( ShopSwitches $switches ): array {
 		$shown = array();
 		foreach ( $switches->toArray() as $key => $value ) {
-			$shown[ self::PREFIX . $key ] = is_bool( $value ) ? ( $value ? '1' : '0' ) : $value;
+			$shown[ ShopSwitches::FIELD . $key ] = is_bool( $value ) ? ( $value ? '1' : '0' ) : $value;
 		}
 		return $shown;
 	}
@@ -101,7 +94,7 @@ final class SwitchTermFields {
 	 * @param array<string, string> $terms The terms as shown.
 	 */
 	public static function summary( array $terms ): string {
-		$names = array_diff( self::names(), array( self::PREFIX . ShopSwitches::BOARD ) );
+		$names = array_diff( self::names(), array( ShopSwitches::FIELD . ShopSwitches::BOARD ) );
 		$on    = count( array_filter( $names, static fn( string $name ): bool => '0' !== ( $terms[ $name ] ?? '1' ) ) );
 		return sprintf(
 			/* translators: 1: how many of the shop's default features are on, such as 10. 2: how many there are, such as 11. */
