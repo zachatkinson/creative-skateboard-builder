@@ -625,6 +625,33 @@ final class CheckScreenTest extends IntegrationTestCase {
 		self::assertSame( $queries( array_slice( $parts, 0, 2 ) ), $queries( $parts ) );
 	}
 
+	// The release audit's ALL-A-6 (D-3025): the page asks for a finding's row for its list and again for the kit's table,
+	// and each asking read the part and its links anew.
+	public function test_a_findings_row_is_built_once_however_often_it_is_asked_for(): void {
+		$this->as( 'administrator' );
+		$part = new \WC_Product_Simple();
+		$part->set_name( 'Deck once' );
+		$part->save();
+		$kit   = self::factory()->post->create( array( 'post_type' => 'product' ) );
+		$links = 0;
+		$count = static function ( mixed $link ) use ( &$links ): mixed {
+			++$links;
+			return $link;
+		};
+		add_filter( 'get_edit_post_link', $count );
+		$finding = new \CreativeBranding\SkateboardBuilder\Service\CheckFinding( CatalogueCheck::SPEC_MISSING, $part->get_id(), $kit, 'deck', 'deck_width' );
+		$rows    = new FindingRows( array(), CheckScreen::url() );
+		$first   = $rows->of( array( $finding ) );
+		$asked   = $links;
+		self::assertGreaterThan( 0, $asked, 'the row holds links' );
+		self::assertSame( $first, $rows->of( array( $finding ) ), 'the same row' );
+		self::assertSame( $asked, $links, 'and nothing read again for it' );
+		$again = new \CreativeBranding\SkateboardBuilder\Service\CheckFinding( CatalogueCheck::SPEC_MISSING, $part->get_id(), $kit, 'deck', 'deck_width' );
+		self::assertSame( $first, $rows->of( array( $again ) ), 'another finding is its own row' );
+		self::assertSame( 2 * $asked, $links );
+		remove_filter( 'get_edit_post_link', $count );
+	}
+
 	/**
 	 * The kit's table the page drawn last described, or null (D-633).
 	 *

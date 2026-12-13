@@ -33,6 +33,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class FindingRows {
 
 	/**
+	 * Each finding's row, once built: the page asks for a finding's row for its list and again for the kit's table (the
+	 * 1.10.0 audit's ALL-A-6, D-3025). Kept by the finding itself, so a finding let go lets its row go.
+	 *
+	 * @var \WeakMap<CheckFinding, Row>|null
+	 */
+	private ?\WeakMap $built = null;
+
+	/**
 	 * The rows' kits, and the Catalogue check's own address.
 	 *
 	 * @param array<int, array{name: string, kit: Kit}> $kits The kits that read, by ID.
@@ -51,7 +59,21 @@ final class FindingRows {
 	 */
 	public function of( array $found ): array {
 		Owners::prime( array_map( static fn( CheckFinding $finding ): int => $finding->part, $found ) );
-		return array_map( $this->row( ... ), $found );
+		return array_map( $this->once( ... ), $found );
+	}
+
+	/**
+	 * A finding's row, built the first time it is asked for.
+	 *
+	 * @param CheckFinding $finding The finding.
+	 * @return Row
+	 */
+	private function once( CheckFinding $finding ): array {
+		$this->built ??= new \WeakMap();
+		if ( ! isset( $this->built[ $finding ] ) ) {
+			$this->built[ $finding ] = $this->row( $finding );
+		}
+		return $this->built[ $finding ];
 	}
 
 	/**
