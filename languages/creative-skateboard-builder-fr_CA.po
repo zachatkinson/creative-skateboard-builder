@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-12T23:09:14+00:00\n"
+"PO-Revision-Date: 2026-12-13T03:34:53+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.10.0\n"
@@ -4918,19 +4918,19 @@ msgstr "%s et plus"
 msgid "%s and wider"
 msgstr "%s et plus large"
 
-#: src/Health/GraphicHealth.php:72
+#: src/Health/GraphicHealth.php:74
 msgid "An image editor for shoppers' graphics"
 msgstr "Un éditeur d’images pour les images des clients"
 
-#: src/Health/GraphicHealth.php:73
+#: src/Health/GraphicHealth.php:75
 msgid "How many shoppers' graphics the site keeps"
 msgstr "Combien d’images de clients le site conserve"
 
-#: src/Health/GraphicHealth.php:87
+#: src/Health/GraphicHealth.php:90
 msgid "Shoppers' graphics can be saved"
 msgstr "Les images des clients peuvent être enregistrées"
 
-#: src/Health/GraphicHealth.php:92
+#: src/Health/GraphicHealth.php:95
 msgid "Shoppers' graphics are refused: no image editor can save them"
 msgstr "Les images des clients sont refusées : aucun éditeur d’images ne peut les enregistrer"
 
@@ -5012,6 +5012,44 @@ msgstr "Remettez l’option cbuild_graphic_name_key à partir de la sauvegarde d
 #: src/Health/NameKeyHealth.php:92
 msgid "Use this site's key"
 msgstr "Utiliser la clé de ce site"
+
+#: src/Health/PrintHealth.php:65
+msgid "The skateboard builder's print files and ImageMagick's limits"
+msgstr "Les fichiers d’impression du configurateur de planches à roulettes et les limites d’ImageMagick"
+
+#: src/Health/PrintHealth.php:88
+msgid "Print files are inside ImageMagick's limits"
+msgstr "Les fichiers d’impression respectent les limites d’ImageMagick"
+
+#. translators: 1: the print resolution, such as 300. 2: the print file's width in pixels. 3: its height.
+#: src/Health/PrintHealth.php:91
+#, php-format
+msgid "This site makes print files with ImageMagick. At the shop's %1$s DPI, a full-size deck's print file is %2$s by %3$s pixels, inside the limits the server sets for ImageMagick."
+msgstr "Ce site prépare les fichiers d’impression avec ImageMagick. Aux %1$s PPP de la boutique, le fichier d’impression d’une planche pleine grandeur fait %2$s sur %3$s pixels, dans les limites que le serveur fixe à ImageMagick."
+
+#: src/Health/PrintHealth.php:102
+msgid "Print files at this resolution are past ImageMagick's limits"
+msgstr "À cette résolution, les fichiers d’impression dépassent les limites d’ImageMagick"
+
+#. translators: 1: the most pixels wide an image may be, such as 16,000. 2: the most pixels tall. 3: the print resolution, such as 600. 4: the print file's width in pixels. 5: its height.
+#: src/Health/PrintHealth.php:106
+#, php-format
+msgid "This site makes print files with ImageMagick, which the server holds to images of %1$s by %2$s pixels. At the shop's %3$s DPI, a full-size deck's print file is %4$s by %5$s pixels, so it is not made, and the order's note says so."
+msgstr "Ce site prépare les fichiers d’impression avec ImageMagick, que le serveur limite à des images de %1$s sur %2$s pixels. Aux %3$s PPP de la boutique, le fichier d’impression d’une planche pleine grandeur fait %4$s sur %5$s pixels : il n’est donc pas préparé, et la note de la commande le dit."
+
+#. translators: 1: the print resolution, such as 600. 2: the print file's width in pixels. 3: its height.
+#: src/Health/PrintHealth.php:115
+#, php-format
+msgid "This site makes print files with ImageMagick, which the server holds to less memory and disk space than the file takes to draw. At the shop's %1$s DPI, a full-size deck's print file is %2$s by %3$s pixels, so it is not made, and the order's note says so."
+msgstr "Ce site prépare les fichiers d’impression avec ImageMagick, auquel le serveur laisse moins de mémoire et d’espace disque qu’il n’en faut pour dessiner le fichier. Aux %1$s PPP de la boutique, le fichier d’impression d’une planche pleine grandeur fait %2$s sur %3$s pixels : il n’est donc pas préparé, et la note de la commande le dit."
+
+#: src/Health/PrintHealth.php:121
+msgid "Lower the print resolution in the builder's settings, or ask your host to raise ImageMagick's width and height limits in its policy.xml."
+msgstr "Baissez la résolution d’impression dans les réglages du configurateur, ou demandez à votre hébergeur de relever les limites de largeur et de hauteur d’ImageMagick dans son policy.xml."
+
+#: src/Health/PrintHealth.php:122
+msgid "Lower the print resolution in the builder's settings, or ask your host to raise ImageMagick's memory and disk limits in its policy.xml."
+msgstr "Baissez la résolution d’impression dans les réglages du configurateur, ou demandez à votre hébergeur de relever les limites de mémoire et de disque d’ImageMagick dans son policy.xml."
 
 #: src/Health/SiteHealth.php:255
 msgid "The skateboard builder's specs index"
@@ -6139,6 +6177,12 @@ msgid "Wheels of %1$s are %2$s over what the trucks clear, which is %3$s. That i
 msgstr "Des roues de %1$s dépassent de %2$s la limite des trucks, qui est de %3$s. C’est plus qu’un riser ne peut compenser."
 
 #. translators: %s: a riser's thickness.
+#: src/Words/FindingWords.php:159
+#, php-format
+msgid "Needs %s risers, and not enough are in stock."
+msgstr "Il faut des risers de %s, et il n’y en a pas assez en stock."
+
+#. translators: %s: a riser's thickness.
 #: src/Words/FindingWords.php:162
 #, php-format
 msgid "Needs %s risers, and no bolts here are long enough for them."
@@ -7113,8 +7157,20 @@ msgstr "Aucun fichier d’impression n’a été préparé pour %s : le serveur
 msgid "No print file was made for %s: the server hasn't the free space to keep it. Free some space on the host, ask the host for more, or lower Free space to keep in the settings, then make it again from the Your own graphic box."
 msgstr "Aucun fichier d’impression n’a été préparé pour %s : le serveur n’a pas l’espace libre pour le garder. Libérez de l’espace chez l’hébergeur, demandez-lui-en plus, ou baissez Espace libre à garder dans les réglages, puis préparez-le de nouveau depuis la boîte Votre propre image."
 
+#. translators: %s: the deck's name.
+#: src/Words/ReviewWords.php:286
+#, php-format
+msgid "No print file was made for %s: it is larger than ImageMagick may draw on this server. Lower the print resolution in the settings, or ask the host to raise ImageMagick's width and height limits, then make it again from the Your own graphic box. Site Health says what the limits are."
+msgstr "Aucun fichier d’impression n’a été préparé pour %s : il est plus grand que ce qu’ImageMagick peut dessiner sur ce serveur. Baissez la résolution d’impression dans les réglages, ou demandez à l’hébergeur de relever les limites de largeur et de hauteur d’ImageMagick, puis préparez-le de nouveau depuis la boîte Votre propre image. Santé du site donne les limites."
+
+#. translators: %s: the deck's name.
+#: src/Words/ReviewWords.php:288
+#, php-format
+msgid "No print file was made for %s: it takes more memory and disk space to draw than ImageMagick may use on this server. Lower the print resolution in the settings, or ask the host to raise ImageMagick's memory and disk limits, then make it again from the Your own graphic box. Site Health says more."
+msgstr "Aucun fichier d’impression n’a été préparé pour %s : le dessiner demande plus de mémoire et d’espace disque que ce qu’ImageMagick peut utiliser sur ce serveur. Baissez la résolution d’impression dans les réglages, ou demandez à l’hébergeur de relever les limites de mémoire et de disque d’ImageMagick, puis préparez-le de nouveau depuis la boîte Votre propre image. Santé du site en dit plus."
+
 #. translators: 1: the deck's name. 2: the print file's width in pixels. 3: its height. 4: the memory it needs, in megabytes.
-#: src/Words/ReviewWords.php:302
+#: src/Words/ReviewWords.php:306
 #, php-format
 msgid "No print file was made for %1$s: at %2$s by %3$s pixels it needs about %4$s MB of memory, more than the server leaves for images. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box."
 msgstr "Aucun fichier d’impression n’a été préparé pour %1$s : à %2$s sur %3$s pixels, il demande environ %4$s Mo de mémoire, plus que ce que le serveur laisse aux images. Baissez la résolution d’impression dans les réglages, ou demandez à l’hébergeur plus de mémoire ou ImageMagick, puis préparez-le de nouveau depuis la boîte Votre propre image."
@@ -7889,6 +7945,14 @@ msgid_plural "Orders %s have no build to print."
 msgstr[0] "La commande %s n’a aucun montage à imprimer."
 msgstr[1] "Les commandes %s n’ont aucun montage à imprimer."
 
+#. translators: 1: how many tickets one page prints, such as 500; 2: how many more boards the orders hold.
+#: templates/admin/tickets.php:57
+#, php-format
+msgid "One page prints the first %1$s tickets. %2$s more board is on these orders: print fewer orders at a time."
+msgid_plural "One page prints the first %1$s tickets. %2$s more boards are on these orders: print fewer orders at a time."
+msgstr[0] "Une page imprime les %1$s premières fiches. Ces commandes comptent %2$s planche de plus : imprimez moins de commandes à la fois."
+msgstr[1] "Une page imprime les %1$s premières fiches. Ces commandes comptent %2$s planches de plus : imprimez moins de commandes à la fois."
+
 #. translators: 1: how many orders one page prints; 2: how many more were picked.
 #: templates/admin/tickets.php:65
 #, php-format
@@ -8313,52 +8377,3 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
-
-#, php-format
-msgid "No print file was made for %s: it is larger than ImageMagick may draw on this server. Lower the print resolution in the settings, or ask the host to raise ImageMagick's width and height limits, then make it again from the Your own graphic box. Site Health says what the limits are."
-msgstr "Aucun fichier d’impression n’a été préparé pour %s : il est plus grand que ce qu’ImageMagick peut dessiner sur ce serveur. Baissez la résolution d’impression dans les réglages, ou demandez à l’hébergeur de relever les limites de largeur et de hauteur d’ImageMagick, puis préparez-le de nouveau depuis la boîte Votre propre image. Santé du site donne les limites."
-
-#, php-format
-msgid "No print file was made for %s: it takes more memory and disk space to draw than ImageMagick may use on this server. Lower the print resolution in the settings, or ask the host to raise ImageMagick's memory and disk limits, then make it again from the Your own graphic box. Site Health says more."
-msgstr "Aucun fichier d’impression n’a été préparé pour %s : le dessiner demande plus de mémoire et d’espace disque que ce qu’ImageMagick peut utiliser sur ce serveur. Baissez la résolution d’impression dans les réglages, ou demandez à l’hébergeur de relever les limites de mémoire et de disque d’ImageMagick, puis préparez-le de nouveau depuis la boîte Votre propre image. Santé du site en dit plus."
-
-msgid "The skateboard builder's print files and ImageMagick's limits"
-msgstr "Les fichiers d’impression du configurateur de planches à roulettes et les limites d’ImageMagick"
-
-msgid "Print files are inside ImageMagick's limits"
-msgstr "Les fichiers d’impression respectent les limites d’ImageMagick"
-
-#, php-format
-msgid "This site makes print files with ImageMagick. At the shop's %1$s DPI, a full-size deck's print file is %2$s by %3$s pixels, inside the limits the server sets for ImageMagick."
-msgstr "Ce site prépare les fichiers d’impression avec ImageMagick. Aux %1$s PPP de la boutique, le fichier d’impression d’une planche pleine grandeur fait %2$s sur %3$s pixels, dans les limites que le serveur fixe à ImageMagick."
-
-msgid "Print files at this resolution are past ImageMagick's limits"
-msgstr "À cette résolution, les fichiers d’impression dépassent les limites d’ImageMagick"
-
-#, php-format
-msgid "This site makes print files with ImageMagick, which the server holds to images of %1$s by %2$s pixels. At the shop's %3$s DPI, a full-size deck's print file is %4$s by %5$s pixels, so it is not made, and the order's note says so."
-msgstr "Ce site prépare les fichiers d’impression avec ImageMagick, que le serveur limite à des images de %1$s sur %2$s pixels. Aux %3$s PPP de la boutique, le fichier d’impression d’une planche pleine grandeur fait %4$s sur %5$s pixels : il n’est donc pas préparé, et la note de la commande le dit."
-
-#, php-format
-msgid "This site makes print files with ImageMagick, which the server holds to less memory and disk space than the file takes to draw. At the shop's %1$s DPI, a full-size deck's print file is %2$s by %3$s pixels, so it is not made, and the order's note says so."
-msgstr "Ce site prépare les fichiers d’impression avec ImageMagick, auquel le serveur laisse moins de mémoire et d’espace disque qu’il n’en faut pour dessiner le fichier. Aux %1$s PPP de la boutique, le fichier d’impression d’une planche pleine grandeur fait %2$s sur %3$s pixels : il n’est donc pas préparé, et la note de la commande le dit."
-
-msgid "Lower the print resolution in the builder's settings, or ask your host to raise ImageMagick's width and height limits in its policy.xml."
-msgstr "Baissez la résolution d’impression dans les réglages du configurateur, ou demandez à votre hébergeur de relever les limites de largeur et de hauteur d’ImageMagick dans son policy.xml."
-
-msgid "Lower the print resolution in the builder's settings, or ask your host to raise ImageMagick's memory and disk limits in its policy.xml."
-msgstr "Baissez la résolution d’impression dans les réglages du configurateur, ou demandez à votre hébergeur de relever les limites de mémoire et de disque d’ImageMagick dans son policy.xml."
-
-#. translators: %s: a riser's thickness.
-#: src/Words/FindingWords.php:159
-#, php-format
-msgid "Needs %s risers, and not enough are in stock."
-msgstr "Il faut des risers de %s, et il n’y en a pas assez en stock."
-
-#. translators: 1: how many tickets one page prints, such as 500; 2: how many more boards the orders hold.
-#: templates/admin/tickets.php:57
-#, php-format
-msgid "One page prints the first %1$s tickets. %2$s more board is on these orders: print fewer orders at a time."
-msgid_plural "One page prints the first %1$s tickets. %2$s more boards are on these orders: print fewer orders at a time."
-msgstr[0] "Une page imprime les %1$s premières fiches. Ces commandes comptent %2$s planche de plus : imprimez moins de commandes à la fois."
-msgstr[1] "Une page imprime les %1$s premières fiches. Ces commandes comptent %2$s planches de plus : imprimez moins de commandes à la fois."
