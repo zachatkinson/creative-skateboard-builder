@@ -99,6 +99,10 @@ final class ContainerTest extends TestCase {
 				array( \CreativeBranding\SkateboardBuilder\Order\CustomerOrderHooks::class, 'mail', \Closure::class ),
 				array( \CreativeBranding\SkateboardBuilder\Order\CustomerOrderHooks::class, 'said', \Closure::class ),
 				array( \CreativeBranding\SkateboardBuilder\Order\WorkshopView::class, 'reviews', \CreativeBranding\SkateboardBuilder\Port\GraphicReviews::class ),
+				// The saved builds' additions, in a helper of their own (ALL-D-4, D-3026): the graphic a saved build keeps (1.9.0),
+				// and the one build the deck step's question reads (1.10.0).
+				array( \CreativeBranding\SkateboardBuilder\Service\SavedBuilds::class, 'art', \CreativeBranding\SkateboardBuilder\Service\ArtPlacing::class ),
+				array( \CreativeBranding\SkateboardBuilder\Front\RememberedWidth::class, 'last', \CreativeBranding\SkateboardBuilder\Port\LastSavedBuild::class ),
 			) as [ $id, $property, $type ]
 		) {
 			$service = $container->get( $id );

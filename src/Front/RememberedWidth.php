@@ -70,7 +70,7 @@ final class RememberedWidth {
 	 * @param int $kit The kit product's ID.
 	 */
 	public function of( int $kit ): string {
-		$deck = $this->lastSaved( get_current_user_id() )?->picks[ SlotKey::DECK ] ?? null;
+		$deck = $this->lastSaved( get_current_user_id() )->picks[ SlotKey::DECK ] ?? null;
 		$slot = null === $deck ? null : $this->kits->kit( $kit )?->slots->get( SlotKey::DECK );
 		if ( null === $deck || null === $slot ) {
 			return '';

@@ -21,6 +21,7 @@ use PHPUnit\Framework\TestCase;
  * the bulk print of a long list prints the first hundred orders and says how many it left.
  */
 #[CoversClass( TicketPage::class )]
+#[CoversClass( TicketPages::class )]
 #[UsesClass( WorkshopWords::class )]
 final class TicketPageTest extends TestCase {
 

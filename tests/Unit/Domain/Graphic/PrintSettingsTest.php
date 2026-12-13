@@ -228,6 +228,7 @@ final class PrintSettingsTest extends TestCase {
 	public function test_the_reasons_are_stored_one_a_line_without_blank_lines_or_the_spaces_round_them(): void {
 		$stored = static fn( string $typed ): mixed => PrintSettings::sent( array( 'graphic_refusals' => $typed ), PrintSettings::read( null ) )['settings']?->values['graphic_refusals'];
 		self::assertSame( "First\nSecond\nLast", $stored( "  First \r\n\r\n\t Second\n\n\n  Last\n\n" ) );
+		self::assertSame( 'Too soft', $stored( "Too\r soft" ), 'a carriage return inside a line is taken out, as before the lines were joined' );
 		self::assertSame( '', $stored( " \n\t\n" ) );
 		$reason  = str_repeat( 'é', PrintSettings::REASON_LONGEST );
 		$longest = $stored( implode( "\n \n", array_fill( 0, PrintSettings::REASONS_MOST, ' ' . $reason . ' ' ) ) );
