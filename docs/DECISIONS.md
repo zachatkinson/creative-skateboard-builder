@@ -1868,6 +1868,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3101 · Stylelint refuses a selector written twice in one file · 2026-12-13](#d-3101--stylelint-refuses-a-selector-written-twice-in-one-file--2026-12-13)
 - [D-3102 · The text's lightness is written once in the builder's tokens · 2026-12-13](#d-3102--the-texts-lightness-is-written-once-in-the-builders-tokens--2026-12-13)
 - [D-3104 · The graphic editor's chunk is split by job · 2026-12-13](#d-3104--the-graphic-editors-chunk-is-split-by-job--2026-12-13)
+- [D-3106 · The editor's script and the server draw a move from one fixture · 2026-12-13](#d-3106--the-editors-script-and-the-server-draw-a-move-from-one-fixture--2026-12-13)
 
 ## The decisions
 
@@ -26220,5 +26221,15 @@ They do not cover the tickets' sentence drawn on the page in a browser, nor a ph
 Each module's state stays in the module that changes it, so nothing is shared by a second copy. The browser map lists the new modules as new until the next coverage run.
 
 **Tests.** A split changes no behaviour, so none is red: `graphic-editor.test.ts` and `graphic-actions.test.ts` pass unchanged against the entry (52 tests), and the TypeScript, ESLint and the size gate pass.
+
+**Status:** Accepted.
+
+### D-3106 · The editor's script and the server draw a move from one fixture · 2026-12-13
+
+**Context.** The 1.10.0 cohesion review's COH-T-4: `assets/src/builder/graphic/place.ts` draws a move at once, before the server answers, by restating `Front\BuilderView\ArtView`'s styles and their rounding (`LayerPlace::of()` and `decimal()`, `intdiv()` as `Math.trunc()`), and nothing held the two to each other: each side's tests had numbers of their own. The script can't ask the server for a move it has not sent, and building the styles needs no markup, so the restating stays; what was missing is the tie.
+
+**Decision.** A contract, as the presses have (D-356): `ArtViewTest` writes the server's `outside` and `art` styles for five placements, with the box, the bleed and the place each is drawn from, to `tests/Fixtures/art-styles.json`, and fails where the server's no longer match the file (`CBUILD_WRITE_ART_STYLES=1` writes it again, on purpose only). `graphic-place.test.ts` draws each placement with the script's `styles()` and `framed()` and holds them to the file to the character. The cases cover the middle, an offset, an odd width, a 1 degree turn and a graphic past the bleed, so a rounding or a truncation that parts the two shows.
+
+**Tests.** No case parts them today, so nothing is red before the fix: the two agree on every case. Break: the script's left edge with `Math.round()` in place of `Math.trunc()`, "an odd width, turned 1 degree: expected { …(2) } to deeply equal { …(2) }".
 
 **Status:** Accepted.
