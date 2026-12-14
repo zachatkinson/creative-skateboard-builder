@@ -134,7 +134,6 @@
 		"tests/Unit/ClassSinceTest.php <-> tests/Unit/ClassSinceTest.php (7 lines)",
 		"tests/Unit/CountsInSentencesTest.php <-> tests/Unit/JoinedSentencesTest.php (8 lines)",
 		"tests/Unit/CountsInSentencesTest.php <-> tests/Unit/JoinedSentencesTest.php (8 lines)",
-		"tests/Unit/CountsInSentencesTest.php <-> tests/Unit/UnusedImportsTest.php (7 lines)",
 		"tests/Unit/Domain/Fit/ChangePlannerTest.php <-> tests/Unit/Domain/Fit/ChangePlannerTest.php (6 lines)",
 		"tests/Unit/Domain/Fit/ChangePlannerTest.php <-> tests/Unit/Domain/Fit/ChangePlannerTest.php (9 lines)",
 		"tests/Unit/Domain/Fit/ChangePlannerTest.php <-> tests/Unit/Domain/Fit/ChangePlannerTest.php (9 lines)",
