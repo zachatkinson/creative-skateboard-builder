@@ -106,7 +106,7 @@ final class LineShownTest extends TestCase {
 				array(
 					'key'     => 'Part of',
 					'value'   => 'Street <complete> (Trucks & co)',
-					'display' => '<span class="cbuild-part">Street &lt;complete&gt; <span class="cbuild-part__slot">(Trucks &amp; co)</span></span>',
+					'display' => '<span class="cbuild-part">Street &lt;complete&gt;<span class="cbuild-part__slot"> (Trucks &amp; co)</span></span>',
 					'raw_key' => Options::CART_SLOT,
 				),
 			),
@@ -116,6 +116,49 @@ final class LineShownTest extends TestCase {
 		self::assertSame( array(), self::shown()->data( array(), self::OTHER, $kit ) );
 		self::assertSame( 'none', self::shown()->data( 'none', self::PART, $kit ) );
 		self::assertSame( array(), self::shown()->data( array(), null, $kit ) );
+	}
+
+	// Cowork's check of 1.11.0 (D-3503): the slot's span is hidden where the part's name already says its slot, so the
+	// space the pattern sets between the kit and the slot goes inside the span, and hiding the slot hides its space. Left
+	// outside, a phone's summary wrapped at it and the dot after "Complete skateboard" sat on a line of its own.
+	public function test_the_slots_span_holds_the_space_beside_it_so_hiding_the_slot_hides_its_space(): void {
+		$kit  = static fn( array $data ): array => $data;
+		$slot = '<span class="cbuild-part__slot">';
+		$part = static fn(): string => (string) ( self::shown()->data( array(), self::PART, $kit )[0]['display'] ?? '' );
+
+		$display = $part();
+		self::assertStringContainsString( 'Street &lt;complete&gt;' . $slot, $display, 'nothing between the kit and the slot\'s span' );
+		self::assertStringContainsString( $slot . ' (Trucks &amp; co)</span>', $display, 'the span\'s text starts with the space' );
+
+		// A language that puts the slot first keeps the space after it, inside the span.
+		$GLOBALS['cbuild_test_translated'] = array( 'a part is part of: its kit, then its slot' => array( '%1$s %2$s' => '%2$s %1$s' ) );
+		try {
+			$data = self::shown()->data( array(), self::PART, $kit );
+		} finally {
+			unset( $GLOBALS['cbuild_test_translated'] );
+		}
+		self::assertSame( '(Trucks & co) Street <complete>', $data[0]['value'] ?? null, 'the text as the pattern has it' );
+		self::assertSame( '<span class="cbuild-part">' . $slot . '(Trucks &amp; co) </span>Street &lt;complete&gt;</span>', $data[0]['display'] ?? null );
+	}
+
+	// D-3503: the space moved is the pattern's own, of any kind and on one side alone; a pattern with none, or with no
+	// slot, is shown as it is.
+	public function test_the_slots_span_takes_the_patterns_own_space_on_one_side_and_none_where_it_has_none(): void {
+		$slot  = '<span class="cbuild-part__slot">';
+		$shown = static function ( string $pattern ): string {
+			$GLOBALS['cbuild_test_translated'] = array( 'a part is part of: its kit, then its slot' => array( '%1$s %2$s' => $pattern ) );
+			try {
+				return (string) ( self::shown()->data( array(), self::PART, static fn( array $data ): array => $data )[0]['display'] ?? '' );
+			} finally {
+				unset( $GLOBALS['cbuild_test_translated'] );
+			}
+		};
+		$part = static fn( string $inner ): string => '<span class="cbuild-part">' . $inner . '</span>';
+		self::assertSame( $part( 'Street &lt;complete&gt;' . $slot . "\u{a0}(Trucks &amp; co)</span>" ), $shown( "%1\$s\u{a0}%2\$s" ), 'a no-break space' );
+		self::assertSame( $part( 'Street &lt;complete&gt;' . $slot . '  (Trucks &amp; co)</span> x' ), $shown( '%1$s  %2$s x' ), 'the space before it alone, where there is one' );
+		self::assertSame( $part( 'Street &lt;complete&gt;' . $slot . '(Trucks &amp; co)</span>' ), $shown( '%1$s%2$s' ), 'no space' );
+		self::assertSame( $part( $slot . '(Trucks &amp; co)</span>Street &lt;complete&gt;' ), $shown( '%2$s%1$s' ), 'no space, the slot first' );
+		self::assertSame( $part( 'Street &lt;complete&gt;' ), $shown( '%1$s' ), 'no slot' );
 	}
 
 	public function test_the_store_api_has_a_parts_name_and_removal_and_empty_fields_for_any_other_line(): void {

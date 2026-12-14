@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Port\Cart;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOwners;
 use CreativeBranding\SkateboardBuilder\Port\PlacedArts;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
@@ -70,5 +71,12 @@ final class SessionKeptTest extends IntegrationTestCase {
 		self::assertSame( array( 'cookie:1', 'save' ), WC()->session->calls );
 		$this->service( PlacedArts::class )->forget( 77 );
 		self::assertSame( array( 'cookie:1', 'save', 'cookie:1', 'save' ), WC()->session->calls, 'and taking it off' );
+	}
+
+	// The 1.11.0 audit's ALL-E-1 (D-3423): the cart written before the REST answer goes out (#51, #108) is written on a
+	// handler of another class too, and sets no cookie, as before.
+	public function test_a_kept_cart_saves_a_handler_of_another_class_and_sets_no_cookie(): void {
+		$this->service( Cart::class )->keep();
+		self::assertSame( array( 'save' ), WC()->session->calls );
 	}
 }

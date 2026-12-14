@@ -59,7 +59,7 @@ final class JobsVerdict {
 			/* translators: 1: an update's name, as the log names it. 2: how many times it has failed. */
 			$label = sprintf( _n( 'The skateboard builder\'s data update %1$s has failed %2$s time', 'The skateboard builder\'s data update %1$s has failed %2$s times', $stuck->attempts, 'creative-skateboard-builder' ), $stuck->key, number_format_i18n( $stuck->attempts ) );
 			$logs  = sprintf( '<a href="%s">%s</a>', esc_url( admin_url( 'admin.php?page=wc-status&tab=logs' ) ), esc_html__( 'Open the logs', 'creative-skateboard-builder' ) );
-			return HealthResult::of( SiteHealth::TEST_JOBS, 'recommended', $label, __( 'An update to the builder\'s data is tried again each hour until it finishes. Until then, the builder may show what it held before. WooCommerce > Status > Logs has each failure\'s reason, under creative-skateboard-builder.', 'creative-skateboard-builder' ), $logs );
+			return HealthResult::of( SiteHealth::TEST_JOBS, Health::RECOMMENDED, $label, __( 'An update to the builder\'s data is tried again each hour until it finishes. Until then, the builder may show what it held before. WooCommerce > Status > Logs has each failure\'s reason, under creative-skateboard-builder.', 'creative-skateboard-builder' ), $logs );
 		}
 		if ( Health::JOBS_FAILED !== $verdict['code'] ) {
 			return HealthResult::of( SiteHealth::TEST_JOBS, $verdict['status'], __( 'No background job of the skateboard builder has failed', 'creative-skateboard-builder' ), __( 'The builder indexes parts, writes imports, deletes shoppers\' graphics that are due and makes print files in the background. A job that fails shows here.', 'creative-skateboard-builder' ), '' );

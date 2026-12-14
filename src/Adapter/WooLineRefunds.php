@@ -41,8 +41,7 @@ final class WooLineRefunds implements LineRefunds {
 		if ( ! $found instanceof WC_Order || null === $line ) {
 			return false;
 		}
-		[ $total, $left ] = LineRefund::left( $found, $line, $item );
-		return $total + array_sum( $left ) > 0 && ! self::sends( $found );
+		return LineRefund::owed( $found, $line, $item ) > 0 && ! self::sends( $found );
 	}
 
 	/**
@@ -61,8 +60,7 @@ final class WooLineRefunds implements LineRefunds {
 		if ( ! $found instanceof WC_Order || null === $line ) {
 			return '';
 		}
-		[ $total, $left ] = LineRefund::left( $found, $line, $item );
-		if ( $total + array_sum( $left ) <= 0 ) {
+		if ( LineRefund::owed( $found, $line, $item ) <= 0 ) {
 			// Nothing to give back: a free deck, or one refunded already.
 			return null;
 		}

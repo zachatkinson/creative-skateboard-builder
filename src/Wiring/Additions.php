@@ -63,7 +63,8 @@ final class Additions {
 			self::adds( Service\SpecExport::class, static fn( Service\SpecExport $export, Container $c ): object => $export->withLayers( $c->get( Port\PartLayers::class ) )->withPacks( $c->get( Port\WheelPacks::class ) ) ),
 			self::adds( Adapter\WooKits::class, static fn( Adapter\WooKits $kits, Container $c ): object => $kits->withMeta( $c->get( Port\ProductMeta::class ) )->withPrices( $c->get( Port\PriceContext::class ) )->withQueue( $c->get( Port\Queue::class ) ) ),
 			// 1.7.0: what a price depends on, as a port (S4-7, D-1119).
-			self::adds( Adapter\WooPartCards::class, static fn( Adapter\WooPartCards $cards, Container $c ): object => $cards->withPrices( $c->get( Port\PriceContext::class ) ) ),
+			// 1.11.0: the missed cards' meta in one query (ALL-L4-4, D-3500).
+			self::adds( Adapter\WooPartCards::class, static fn( Adapter\WooPartCards $cards, Container $c ): object => $cards->withPrices( $c->get( Port\PriceContext::class ) )->withMeta( $c->get( Port\ProductMeta::class ) ) ),
 			self::adds( Adapter\WooPartLooks::class, static fn( Adapter\WooPartLooks $looks, Container $c ): object => $looks->withPrices( $c->get( Port\PriceContext::class ) ) ),
 			self::adds( Service\ComposedPictures::class, static fn( Service\ComposedPictures $pictures, Container $c ): object => $pictures->withLayers( $c->get( Port\ComposedLayers::class ), $c->get( Port\PictureFailure::class ) ) ),
 			// 1.2.0: the Builder page each kit's Build tab chose (#113, D-348).

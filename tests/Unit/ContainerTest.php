@@ -78,6 +78,8 @@ final class ContainerTest extends TestCase {
 				array( \CreativeBranding\SkateboardBuilder\Service\CatalogueCheck::class, 'kept', \CreativeBranding\SkateboardBuilder\Port\PartsKeptOut::class ),
 				array( \CreativeBranding\SkateboardBuilder\Port\Kits::class, 'meta', \CreativeBranding\SkateboardBuilder\Port\ProductMeta::class ),
 				array( \CreativeBranding\SkateboardBuilder\Front\MyBuildsView::class, 'meta', \CreativeBranding\SkateboardBuilder\Port\ProductMeta::class ),
+				// 1.11.0's: a step's cards read their parts' meta in one query (the 1.11.0 audit's ALL-L4-4, D-3500).
+				array( \CreativeBranding\SkateboardBuilder\Port\PartCards::class, 'meta', \CreativeBranding\SkateboardBuilder\Port\ProductMeta::class ),
 				array( \CreativeBranding\SkateboardBuilder\Service\ComposedPictures::class, 'layers', \CreativeBranding\SkateboardBuilder\Port\ComposedLayers::class ),
 				array( \CreativeBranding\SkateboardBuilder\Front\Builder::class, 'guided', \CreativeBranding\SkateboardBuilder\Front\GuidedStart::class ),
 				array( \CreativeBranding\SkateboardBuilder\Front\StateAnswer::class, 'swaps', \CreativeBranding\SkateboardBuilder\Service\BuildSwaps::class ),
@@ -168,6 +170,8 @@ final class ContainerTest extends TestCase {
 				// 1.10.0's: a build with the shopper's own graphic shown by the graphic on its order (D-2815, D-2816).
 				array( \CreativeBranding\SkateboardBuilder\Order\CustomerOrderHooks::class, 'mail', static fn( object $earlier ): object => $earlier->withGraphics( $container->lazy( \CreativeBranding\SkateboardBuilder\Port\GraphicReviews::class ), $container->lazy( \CreativeBranding\SkateboardBuilder\Order\GraphicMail::class ), $container->lazy( \CreativeBranding\SkateboardBuilder\Order\GraphicLineSaid::class ) ) ),
 				array( \CreativeBranding\SkateboardBuilder\Order\WorkshopView::class, 'reviews', static fn( object $earlier ): object => $earlier->withGraphics( $container->get( \CreativeBranding\SkateboardBuilder\Port\GraphicReviews::class ) ) ),
+				// 1.11.0's: a step's cards read their parts' meta in one query (ALL-L4-4, D-3500).
+				array( \CreativeBranding\SkateboardBuilder\Adapter\WooPartCards::class, 'meta', static fn( object $earlier ): object => $earlier->withMeta( $meta ) ),
 			) as [ $class, $property, $with ]
 		) {
 			$earlier = ( new \ReflectionClass( $class ) )->newInstanceWithoutConstructor();

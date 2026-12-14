@@ -71,7 +71,7 @@ final class StepView {
 			'hidden'    => HiddenParts::of( $answer, $step ),
 			'filters'   => null === $shelf ? $filters : FiltersView::filters( array(), '' ),
 			'more'      => null === $shelf ? ShowMore::more( $answer, count( $options ) ) : ShowMore::page( $shelf, count( $options ), $link ),
-			'shelf'     => ShelfView::shelf( $shelf ?? array(), $slot, $folded, $state->id, $state->kit->settings->guide ),
+			'shelf'     => ShelfView::shelf( $shelf ?? array(), $slot, $folded, $state->id, $state->kit->settings->guide, Cast::str( $step['label'] ?? $slot ) ),
 			// The deck step asking its width lists nothing yet, and says nothing is missing; a search that lists nothing
 			// says so itself, so the fit rule is not given as the reason (#83).
 			'empty'     => array() === $options && ! ( null !== $shelf && SlotKey::DECK === $slot && '' === $link->shelf->width ) && true !== $found['shown'],
@@ -104,6 +104,7 @@ final class StepView {
 			'before'    => array(),
 			'after'     => array(),
 			'tail'      => array(),
+			'compact'   => false,
 			'options'   => array(),
 			'hidden'    => HiddenParts::of( array(), array() ),
 			'filters'   => FiltersView::filters( array(), '' ),

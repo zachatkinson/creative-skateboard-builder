@@ -120,8 +120,9 @@ final class GraphicPrintFiles implements GraphicPrints {
 		$listed = array( '' => array() );
 		$names  = scandir( $folder );
 		foreach ( false === $names ? array() : $names as $name ) {
+			// By the one reading of a print file's name (the 1.11.0 audit's ALL-E-6, D-3416); prints() checks it again.
 			if ( str_contains( $name, '.print.' ) ) {
-				$listed[ substr( $name, 0, 32 ) ][] = $name;
+				$listed[ PrintFile::of( $name ) ?? '' ][] = $name;
 			}
 		}
 		return $listed;

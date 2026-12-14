@@ -211,7 +211,7 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 			return $names;
 		}
 		foreach ( new DirectoryIterator( $folder ) as $entry ) {
-			if ( $entry->isFile() && null !== GraphicToken::ofFile( $entry->getFilename() ) && $entry->getMTime() < $before ) {
+			if ( OldGraphicFile::is( $entry, $before ) ) {
 				$names[] = $entry->getFilename();
 				if ( count( $names ) >= $most ) {
 					break;

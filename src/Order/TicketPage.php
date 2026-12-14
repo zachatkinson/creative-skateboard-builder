@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Support\Inline;
 use CreativeBranding\SkateboardBuilder\Support\Sheets;
 use WC_Order;
 use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
+use CreativeBranding\SkateboardBuilder\Support\StaffSeesOrder;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -203,8 +204,7 @@ final class TicketPage {
 	 * @param WC_Order $order The order.
 	 */
 	private static function mayOpen( WC_Order $order ): bool {
-		$type = get_post_type_object( $order->get_type() );
-		$cap  = null === $type ? 'edit_shop_orders' : Cast::str( $type->cap->edit_post ?? null, 'edit_shop_orders' );
-		return current_user_can( $cap, $order->get_id() ) || StaffCapability::held(); // phpcs:ignore WordPress.WP.Capabilities.Undetermined -- The order type's own edit capability, as WooCommerce asks it (PageController.php:67).
+		// The one reading of the order type's edit capability, StaffSeesGraphic's (the 1.11.0 audit's ALL-F-3, D-3414).
+		return StaffSeesOrder::of( $order ) || StaffCapability::held();
 	}
 }

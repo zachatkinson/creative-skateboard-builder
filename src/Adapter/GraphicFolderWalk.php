@@ -10,10 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use Closure;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
 use CreativeBranding\SkateboardBuilder\Port\OldGraphicFiles;
-use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
-use CreativeBranding\SkateboardBuilder\Support\Options;
 use DirectoryIterator;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -30,6 +27,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class GraphicFolderWalk implements OldGraphicFiles {
 
 	/**
+	 * Constructor.
+	 *
+	 * @since 1.11.0 Until 1.10.0 it had none, and found the folder itself (the 1.11.0 audit's ALL-E-3, D-3404).
+	 *
+	 * @param GraphicFileNames $names Where the folder is.
+	 */
+	public function __construct( private GraphicFileNames $names ) {}
+
+	/**
 	 * {@inheritDoc}
 	 *
 	 * @since 1.10.0
@@ -39,13 +45,13 @@ final class GraphicFolderWalk implements OldGraphicFiles {
 	 * @param Closure(list<string>): bool $each   Takes a batch; false stops the walk.
 	 */
 	public function each( int $before, int $size, Closure $each ): void {
-		$folder = UploadsFolder::of( Options::UPLOADS_FOLDER . '/' . GraphicKeys::FOLDER )['dir'] ?? null;
+		$folder = $this->names->folder();
 		if ( null === $folder || ! is_dir( $folder ) || $size < 1 ) {
 			return;
 		}
 		$names = array();
 		foreach ( new DirectoryIterator( $folder ) as $entry ) {
-			if ( ! $entry->isFile() || null === GraphicToken::ofFile( $entry->getFilename() ) || $entry->getMTime() >= $before ) {
+			if ( ! OldGraphicFile::is( $entry, $before ) ) {
 				continue;
 			}
 			$names[] = $entry->getFilename();

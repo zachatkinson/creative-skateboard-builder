@@ -556,17 +556,18 @@ final class BuilderViewTest extends TestCase {
 	 * @return iterable<string, array{string, string, string, string}>
 	 */
 	public static function slots(): iterable {
-		yield 'deck' => array( 'deck', 'Choose your deck', 'Search decks', 'No decks match zzz.' );
-		yield 'trucks' => array( 'trucks', 'Choose your trucks', 'Search trucks', 'No trucks match zzz.' );
+		yield 'deck' => array( 'deck', 'Choose your deck', 'Search deck', 'No decks match zzz.' );
+		yield 'trucks' => array( 'trucks', 'Choose your trucks', 'Search truck set', 'No trucks match zzz.' );
 		yield 'wheels' => array( 'wheels', 'Choose your wheels', 'Search wheels', 'No wheels match zzz.' );
 		yield 'risers' => array( 'risers', 'Choose your risers', 'Search risers', 'No risers match zzz.' );
 		yield 'bearings' => array( 'bearings', 'Choose your bearings', 'Search bearings', 'No bearings match zzz.' );
 		yield 'hardware' => array( 'hardware', 'Choose your hardware', 'Search hardware', 'No hardware matches zzz.' );
-		yield 'grip' => array( 'grip', 'Choose your grip tape', 'Search grip tape', 'No grip tape matches zzz.' );
-		yield 'a slot of another kind' => array( 'stickers', 'Stickers', 'Search parts', 'No parts match zzz.' );
+		yield 'grip' => array( 'grip', 'Choose your grip tape', 'Search grip', 'No grip tape matches zzz.' );
+		yield 'a slot of another kind' => array( 'stickers', 'Stickers', 'Search stickers', 'No parts match zzz.' );
 	}
 
-	// D-269 and Spec: Search, "When nothing is found". Each step asks, searches and finds nothing in its own words.
+	// D-269 and Spec: Search, "When nothing is found". Each step asks, searches and finds nothing in its own words; its
+	// search box is named by the step's label as the kit names it, the trucks' "Truck set" here (ALL-D-12, D-3406).
 	#[DataProvider( 'slots' )]
 	public function test_each_step_asks_and_searches_in_its_own_words( string $slot, string $heading, string $search, string $none ): void {
 		$view = $this->view(
@@ -1619,5 +1620,24 @@ final class BuilderViewTest extends TestCase {
 		self::assertNotSame( array(), BuilderView::changedWords( $reopened )['changes'] );
 		self::assertSame( ChangesView::reopened( $view, $reopened, $state, true ), ( new BuilderView() )->reopened( $view, $reopened, $state, true ) );
 		self::assertTrue( ( new BuilderView() )->reopened( $view, $reopened, $state, true )['isChanges'] );
+	}
+
+	// The 1.11.0 audit's ALL-D-6 (D-3408): the review, which has no step, gives the step's part every field a step's has,
+	// at every depth, so the template binds the same paths.
+	public function test_the_reviews_empty_step_has_every_field_a_step_has(): void {
+		self::assertSame( self::shape( $this->view( array(), SlotKey::DECK )['step'] ), self::shape( $this->view( array(), 'review' )['step'] ) );
+	}
+
+	/**
+	 * A view's fields, by key at every depth, a list counted as one: what a template binds.
+	 *
+	 * @param mixed $view The view, or a value of it.
+	 * @return mixed
+	 */
+	private static function shape( mixed $view ): mixed {
+		if ( ! is_array( $view ) ) {
+			return 'leaf';
+		}
+		return array_is_list( $view ) ? array() : array_map( self::shape( ... ), $view );
 	}
 }

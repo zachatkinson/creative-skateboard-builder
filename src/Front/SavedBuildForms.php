@@ -86,9 +86,6 @@ final class SavedBuildForms {
 		return isset( $_POST[ $field ] ) && is_string( $_POST[ $field ] ) ? sanitize_text_field( wp_unslash( $_POST[ $field ] ) ) : '';
 	}
 
-
-
-
 	/**
 	 * The UUID sent, or empty.
 	 */

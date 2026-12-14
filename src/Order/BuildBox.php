@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Order;
 
-use CreativeBranding\SkateboardBuilder\Support\StaffSeesGraphic;
+use CreativeBranding\SkateboardBuilder\Support\StaffSeesOrder;
 use CreativeBranding\SkateboardBuilder\Support\Inline;
 use CreativeBranding\SkateboardBuilder\Support\Sheets;
 
@@ -75,7 +75,7 @@ final class BuildBox {
 			return;
 		}
 		$order = ScreenOrder::of( $subject );
-		if ( null === $order || ! StaffSeesGraphic::may( $order->get_id(), $order->get_type() ) ) {
+		if ( null === $order || ! StaffSeesOrder::of( $order ) ) {
 			return;
 		}
 		$view = $this->view->of( $order );
@@ -98,7 +98,7 @@ final class BuildBox {
 	 */
 	public function render( mixed $subject = null ): void {
 		$order = ScreenOrder::of( $subject );
-		if ( null === $order || ! StaffSeesGraphic::may( $order->get_id(), $order->get_type() ) ) {
+		if ( null === $order || ! StaffSeesOrder::of( $order ) ) {
 			return;
 		}
 		$view     = $this->shown[ $order->get_id() ] ?? $this->view->of( $order );

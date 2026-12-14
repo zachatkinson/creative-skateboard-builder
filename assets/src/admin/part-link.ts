@@ -34,6 +34,7 @@ export interface Query {
 // How many frames focus waits for a field to be drawn: half a second at 60 a second.
 const FRAMES = 30;
 
+// The part's stock's anchor: `StockPlace::ANCHOR`, which FindingPlaceTest holds this to (ALL-A-4, D-3501).
 const STOCK = 'cbuild_stock';
 
 const INVENTORY = 'inventory_product_data';
