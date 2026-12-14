@@ -1964,6 +1964,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3362 · The i18n check reads every printf placeholder · 2026-12-14](#d-3362--the-i18n-check-reads-every-printf-placeholder--2026-12-14)
 - [D-3363 · The inline stylesheets' minifier leaves a quoted string as written · 2026-12-14](#d-3363--the-inline-stylesheets-minifier-leaves-a-quoted-string-as-written--2026-12-14)
 - [D-3364 · The browser map follows every interface, and its refresh finds its run by GitHub's numbers · 2026-12-14](#d-3364--the-browser-map-follows-every-interface-and-its-refresh-finds-its-run-by-githubs-numbers--2026-12-14)
+- [D-3365 · The tools read the plugin's version, its schema and a POT's strings one way each · 2026-12-14](#d-3365--the-tools-read-the-plugins-version-its-schema-and-a-pots-strings-one-way-each--2026-12-14)
 - [D-3366 · Gate 9 holds a job whose token can write, not only one that names a secret · 2026-12-14](#d-3366--gate-9-holds-a-job-whose-token-can-write-not-only-one-that-names-a-secret--2026-12-14)
 - [D-3367 · A gate whose scanner dies says so, and the gates after it still run · 2026-12-14](#d-3367--a-gate-whose-scanner-dies-says-so-and-the-gates-after-it-still-run--2026-12-14)
 - [D-3368 · The update's seed gives a part its photo in one function, and the update's call reader walks the tokens once · 2026-12-14](#d-3368--the-updates-seed-gives-a-part-its-photo-in-one-function-and-the-updates-call-reader-walks-the-tokens-once--2026-12-14)
@@ -27435,6 +27436,16 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** `usersOf()` reads each interface under `src/` by its short name, and gives a class that implements one that interface's users, a port or not. The refresh takes the newest manual run's number before it dispatches, then the newest run past it on the branch's pushed head; its `gh` is `CBUILD_GH` where set, as `canary-issue.sh`'s is, and its wait `CBUILD_REFRESH_WAIT`.
 
 **Tests.** `tests/js/browser-php.test.ts` "counts an interface outside src/Port as the user of each class that implements it" (red before: the adapter's users were empty). `tools/focused-selftest.sh`'s refresh case, with a stand-in gh that dates every run in 2000 and lists a newer run on another commit (red before: "No coverage run started on coverage within five minutes.").
+
+**Status:** Accepted.
+
+### D-3365 · The tools read the plugin's version, its schema and a POT's strings one way each · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-I-8 and ALL-I-9. Seven reads of `CBUILD_VERSION`, in gates.sh, upgrade.sh, upgrade-all.sh and build-zip.sh, used three patterns between them, and the schema was read by its own sed in upgrade.sh and zip-lifecycle.sh. Gates 8 and 8b read a POT's and a .po's strings with two inline awk programs the same but for their first pattern, and gates.sh wrote its comment filter out at thirteen sites beside the `$comment` it defines.
+
+**Decision.** `tools/plugin-version.sh`, sourced, gives `plugin_version`, `plugin_release` (the version where it is x.y.z, as gates 40 and 43 read it) and `plugin_schema`; every caller uses it, zip-lifecycle.sh by its one schema line. `tools/po-strings.awk` reads the strings, the keywords whose strings it reads given as `fields`. The PHP sites use `$comment`, and the TypeScript and stylesheet sites a `$ts_comment` beside it. The self-tests that copy build-zip.sh, zip-lifecycle.sh and gates.sh into a tree of their own copy the helper too.
+
+**Tests.** No test, a tidy. The awk file gives the same strings, byte for byte, on the committed POT and fr_CA .po; the helper reads 1.11.0 and 12 from the tree; gates-selftest, site-tools-selftest and pre-commit-selftest pass.
 
 **Status:** Accepted.
 
