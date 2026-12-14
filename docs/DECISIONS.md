@@ -1943,6 +1943,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3255 · Approve for print stays on an order not paid, with a warning first, and the email says printing waits for payment · 2026-12-14](#d-3255--approve-for-print-stays-on-an-order-not-paid-with-a-warning-first-and-the-email-says-printing-waits-for-payment--2026-12-14)
 - [D-3256 · The staff box gives the print resolution once approved, what it would be while waiting, and none once refused · 2026-12-14](#d-3256--the-staff-box-gives-the-print-resolution-once-approved-what-it-would-be-while-waiting-and-none-once-refused--2026-12-14)
 - [D-3257 · The deck's note in the cart sits in a span with a class of the builder's own, for Creative Checkout to style · 2026-12-14](#d-3257--the-decks-note-in-the-cart-sits-in-a-span-with-a-class-of-the-builders-own-for-creative-checkout-to-style--2026-12-14)
+- [D-3290 · Mark as paid back keeps its mark before WooCommerce records the refund, so the refund email says the deck is refunded · 2026-12-14](#d-3290--mark-as-paid-back-keeps-its-mark-before-woocommerce-records-the-refund-so-the-refund-email-says-the-deck-is-refunded--2026-12-14)
 
 ## The decisions
 
@@ -27186,5 +27187,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 - **Creative Checkout** styles it in its own repository; the issue text is in lane D's handback.
 
 **Tests.** `GraphicCheckoutTest::test_the_store_api_refuses_the_build_in_words_until_both_are_confirmed`: the span in the classic cart's item data and in the Store API's `item_data[].display`. Red before: "the classic cart. Failed asserting that '`<dl class="variation">`…' contains '`<span class="cbuild-graphic-note">`Printed once the shop approves it.'". Break: the display left out, the same red.
+
+**Status:** Accepted.
+
+### D-3290 · Mark as paid back keeps its mark before WooCommerce records the refund, so the refund email says the deck is refunded · 2026-12-14
+
+**Context.** The pre-audit walkthrough of milestone 21, defect 5. On a paid cheque order whose graphic was refused, Mark as paid back recorded WooCommerce's refund, and WooCommerce's "Your order has been partially refunded" email showed the deck's line as "The shop can't print it, and will pay you back for the deck." beside "Refund: -$60.00". `wc_create_refund()` sends that email while it records the refund (`woocommerce_order_partially_refunded`, includes/wc-order-functions.php:735 in WooCommerce 11.3.1), and `Service\GraphicPayBack` kept the mark only after, so the line read no mark. D-3252 says the shopper's deck line says the deck is refunded once marked.
+
+**Decision.** The mark is kept first, then the refund recorded. Where WooCommerce records none, the mark is taken back (`Port\PaidBackLines::forget()`, new in 1.11.0 as the port is), the failure is noted for staff as before, and the line is owed again. A refund made another way while the mark is held (`woocommerce_order_refunded` during the record) finds the line marked and marks nothing more. Nothing public changes.
+
+**Tests.** `GraphicReviewTest::test_marking_a_refusal_paid_back_records_its_refund_then_and_the_box_says_when` reads the refund email's deck line. Red before: "the refund email's deck line. Failed asserting that '…' contains "The shop can't print it, and has refunded the deck."" (the body held "will pay you back for the deck"). Unit: `GraphicPayBackTest` records whether the line held its mark when the refund was recorded; red before: "marked before the refund is recorded. Failed asserting that two arrays are identical." `ReviewAdaptersTest::test_a_lines_paid_back_mark_is_kept_and_taken_back`. Break: the mark left on where WooCommerce records no refund: "the mark kept for the refund is taken back. Failed asserting that an instance of class …PaidBack is null."
 
 **Status:** Accepted.

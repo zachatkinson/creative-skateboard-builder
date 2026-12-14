@@ -45,6 +45,16 @@ interface PaidBackLines {
 	public function keep( int $order, int $item, PaidBack $paid ): void;
 
 	/**
+	 * Take a line's mark back, where the refund kept with it wasn't recorded (D-3290).
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param int $order The order's ID.
+	 * @param int $item  The line's ID.
+	 */
+	public function forget( int $order, int $item ): void;
+
+	/**
 	 * Record the refund of what is left of a line, its total and its tax at each rate, as paid back by hand: never
 	 * sent through the payment method, and putting nothing back in stock, which the refusal did (D-3251).
 	 *

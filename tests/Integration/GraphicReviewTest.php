@@ -244,6 +244,11 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		$mails = $this->mails();
 		self::assertCount( 1, $mails, 'WooCommerce\'s refund email, now the money has moved' );
 		self::assertStringContainsString( 'refunded', strtolower( $mails[0]['subject'] ) );
+		// The pre-audit walkthrough's defect 5 (D-3290): the refund's email reads the mark, so its deck line says the deck
+		// is refunded, not that the shop will pay it back.
+		$refunded = html_entity_decode( $mails[0]['body'], ENT_QUOTES );
+		self::assertStringContainsString( 'The shop can\'t print it, and has refunded the deck.', $refunded, 'the refund email\'s deck line' );
+		self::assertStringNotContainsString( 'will pay you back', $refunded );
 		self::assertContains( 'The shopper was paid back for the deck by hand, and its refund is recorded.', $this->notes( false ) );
 		$kept = wc_get_order( $this->order->get_id() )?->get_item( $this->item )?->get_meta( '_cbuild_graphic_paid_back', true );
 		self::assertIsArray( $kept );

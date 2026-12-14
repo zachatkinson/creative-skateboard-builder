@@ -33,6 +33,13 @@ final class FakePaidBackLines implements PaidBackLines {
 	public array $recorded = array();
 
 	/**
+	 * Whether the line held its mark when each refund was recorded: the refund's email reads it (D-3290).
+	 *
+	 * @var list<bool>
+	 */
+	public array $markedAtRecord = array();
+
+	/**
 	 * What WooCommerce says when it won't record a refund; null records it.
 	 */
 	public ?string $failure = null;
@@ -52,8 +59,13 @@ final class FakePaidBackLines implements PaidBackLines {
 		$this->marks[ $order . ':' . $item ] = $paid;
 	}
 
+	public function forget( int $order, int $item ): void {
+		unset( $this->marks[ $order . ':' . $item ] );
+	}
+
 	public function record( int $order, int $item, string $reason ): ?string {
-		$this->recorded[] = array( $order, $item, $reason );
+		$this->recorded[]       = array( $order, $item, $reason );
+		$this->markedAtRecord[] = null !== $this->paidBack( $order, $item );
 		return $this->failure;
 	}
 
