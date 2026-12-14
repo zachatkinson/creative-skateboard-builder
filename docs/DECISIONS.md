@@ -839,6 +839,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2304 · The graphics' purge benchmarked at 2,000 due · 2026-12-08](#d-2304--the-graphics-purge-benchmarked-at-2000-due--2026-12-08)
 - [D-2305 · The GD upload benchmark reads the cap before each upload · 2026-12-08](#d-2305--the-gd-upload-benchmark-reads-the-cap-before-each-upload--2026-12-08)
 - [D-2374 · A page's own layer images are read with it, so their file names cost no query a row · 2026-12-08](#d-2374--a-pages-own-layer-images-are-read-with-it-so-their-file-names-cost-no-query-a-row--2026-12-08)
+- [D-3500 · A step's cards read their parts' meta in one query · 2026-12-14](#d-3500--a-steps-cards-read-their-parts-meta-in-one-query--2026-12-14)
 
 ### Compatibility, upgrades and uninstall
 
@@ -28123,5 +28124,19 @@ And `tools/integration-shards.php` and `tools/e2e-shards.mjs` are the same greed
 - **The gate.** Gate 24 also refuses, in a workflow step or a script under pipefail, a command whose errors go to `/dev/null` and whose output is piped on, unless the pipeline ends in `|| true` or `|| :` or the line says why in a `# pipe-safe:` comment. Sending the errors away is the sign the writer is expected to fail; it is the shape of both failed steps and of every one the sweep found.
 
 **Tests.** `tools/gates-selftest.sh`: a script and a step each counting a silenced find are refused, and a clean snippet with the folder looked for first, a silenced `docker port` ended `|| true` and a silenced find read whole passes. Red, with gate 24 as it was: "Gates self-test: gate 24 did not reject 24-a-silenced-find-into-a-count.sh." and "… 24-a-step-silenced-find.yml.". Gate 24 on the tree is clean; ShellCheck, the workflows' lint and the self-tests of the scripts changed (gates, lane-reset, apt-mirror, pre-commit, site-tools, canary-issue, tidy, wp-env-retry, upgrade-releases) pass.
+
+**Status:** Accepted.
+
+### D-3500 · A step's cards read their parts' meta in one query · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-L4-4, found by lane J's integration fork (`work/m21/ALL-L4-4.md`). On a site with no persistent object cache, a whole-cache cold read of a step's cards cost a query a part: 16 queries for four parts and 36 for twenty-four. Each extra one was WooCommerce's own read of a product's meta, `WC_Data_Store_WP::read_meta()` (WooCommerce 11.3.1, includes/data-stores/class-wc-data-store-wp.php:83), a `SELECT meta_id, meta_key, meta_value` on one `post_id`, which `WC_Data::read_meta_data()` (includes/abstracts/abstract-wc-data.php:698) runs for each product whose meta is not in its cache. `WooPartCards::fresh()` reads a card's layer image with `PartMeta::drawn()`, so each missed card asked it. `WooPartCardsTest::test_a_steps_cards_cost_a_few_queries_however_many_and_none_once_kept` held only `< 24` at twenty-four parts.
+
+**Decision.** `WooPartCards::fresh()` hands `Port\ProductMeta` to `OwnedParts::of()`, as `WooPartLooks` does (D-202), so the missed cards' parts' meta and their owners' are read into WooCommerce's cache in one prepared query in `Repository\ProductMetaRepository`, and each product then reads it from there through WooCommerce's CRUD.
+
+- **Not `update_meta_cache()` or `_prime_post_caches()`.** The brief named either. Both fill WordPress's `post_meta` cache, which `read_meta()` never asks: it keeps rows with their `meta_id`, under `WC_Data::generate_meta_cache_key()` in the `products` group, because `get_metadata()` gives no IDs (abstract-wc-data.php:628, :664). WordPress's post meta is primed already, by `wc_get_products()`' query (`update_post_caches()`, includes/data-stores/class-wc-product-data-store-cpt.php:2581). Priming it again would leave the query a part where it is. The repository's priming is the one WooCommerce uses for orders (class-wc-order-data-store-cpt.php:1259), and the SQL stays in `src/Repository/`.
+- **Through a with-er.** `WooPartCards` is a class an earlier release's container built, so the port comes through `withMeta()`, which only 1.11.0's container calls (`Wiring\Additions`, D-208). A copy without it reads each part's meta as WooCommerce does, as before.
+- **A part alone.** `ProductMeta::prime()` reads nothing for a single cold product, which costs one query either way.
+
+**Tests.** `WooPartCardsTest::test_a_steps_cards_cost_a_few_queries_however_many_and_none_once_kept` reads four parts and twenty-four with the plugin's cards, WordPress's posts and meta and WooCommerce's products' meta all cold, and holds each to the same fixed count. `ContainerTest` holds that 1.11.0's container gives the cards the port and that `withMeta()` leaves the copy it was called on without it.
 
 **Status:** Accepted.
