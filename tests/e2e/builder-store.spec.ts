@@ -36,16 +36,20 @@ import {
  */
 
 /**
- * Pick a deck as `pickDeck` does, for a test that holds the pick's answer on purpose: nothing is waited for past the
- * check.
+ * Pick a deck as `pickDeck` does, its width pressed first where the deck is not listed, for a test that holds the
+ * pick's answer on purpose: nothing is waited for past the check.
  *
  * @param page  The page.
  * @param width The deck's width as its name ends.
  */
 async function pickDeckHeld( page: Page, width: '8.0' | '8.25' | '8.5' ) {
-	await page
-		.getByRole( 'radio', { name: `Choose Builder test deck ${ width }` } )
-		.check();
+	const radio = page.getByRole( 'radio', {
+		name: `Choose Builder test deck ${ width }`,
+	} );
+	if ( ! ( await radio.isVisible() ) ) {
+		await ride( page, `${ '8.0' === width ? '8' : width }″` );
+	}
+	await radio.check();
 }
 
 test.describe( 'The builder with JavaScript', () => {
