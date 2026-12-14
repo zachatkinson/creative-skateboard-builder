@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit;
 
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -108,13 +109,14 @@ final class RemovalNotesTest extends TestCase {
 		self::assertIsArray( $reaches );
 		self::assertIsString( $reaches['release'] );
 		$stale = array();
-		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::ROOT . 'templates', \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-			$text = (string) preg_replace( '/\n\s*(?:\*|\/\/)\s*/', ' ', (string) file_get_contents( (string) $file ) );
+		// The files by SourceCode (the 1.11.0 release audit's ALL-K4-11), each read whole: the notes are comments.
+		foreach ( SourceCode::files( 'templates' ) as $file ) {
+			$text = (string) preg_replace( '/\n\s*(?:\*|\/\/)\s*/', ' ', (string) file_get_contents( SourceCode::path( $file ) ) );
 			preg_match_all( "/\\b(?:began|begun) on (\\d+\\.\\d+\\.\\d+)\\b|\\b(\\d+\\.\\d+\\.\\d+)'s (?:[A-Z]\\w+|classes) (?:gives|passes|sets|drew)\\b/", $text, $found, PREG_SET_ORDER );
 			foreach ( $found as $match ) {
 				$release = '' !== $match[1] ? $match[1] : (string) ( $match[2] ?? '' );
 				if ( version_compare( $release, $reaches['release'], '<' ) ) {
-					$stale[] = substr( (string) $file, strlen( self::ROOT ) ) . ': ' . $release;
+					$stale[] = $file . ': ' . $release;
 				}
 			}
 		}
@@ -125,11 +127,7 @@ final class RemovalNotesTest extends TestCase {
 		self::assertSame( 1, preg_match( "/define\\( 'CBUILD_VERSION', '([0-9.]+)' \\);/", (string) file_get_contents( self::ROOT . 'creative-skateboard-builder.php' ), $version ) );
 		$files = array( 'creative-skateboard-builder.php', 'uninstall.php' );
 		foreach ( array( 'src', 'templates', 'assets/src' ) as $folder ) {
-			foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::ROOT . $folder, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-				if ( 1 === preg_match( '/\.(php|ts|tsx|scss|css|json)$/', (string) $file ) ) {
-					$files[] = substr( (string) $file, strlen( self::ROOT ) );
-				}
-			}
+			$files = array_merge( $files, SourceCode::files( $folder, array( 'php', 'ts', 'tsx', 'scss', 'css', 'json' ) ) );
 		}
 		self::assertGreaterThan( 500, count( $files ) );
 		$stale = array();
