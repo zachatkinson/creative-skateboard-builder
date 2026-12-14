@@ -2832,7 +2832,7 @@ msgstr "Résolution minimale pour commander"
 #: src/Admin/Settings/PrintTermFields.php:89
 #, php-format
 msgid "The fewest dots an inch a shopper's graphic may have at its printed size. Under it the cart refuses the graphic; from it to %3$s the shopper confirms that it may print a little soft. A whole number from %1$s to %2$s."
-msgstr "Le moins de points par pouce qu’une image de client peut avoir à sa taille d’impression. En dessous, le panier refuse l’image ; de ce nombre à %3$s, le client confirme qu’elle pourrait s’imprimer un peu floue. Un nombre entier de %1$s à %2$s."
+msgstr "Le moins de points par pouce qu’une image de client peut avoir à sa taille d’impression. En dessous, le panier refuse l’image ; de ce nombre à %3$s, le client confirme qu’elle pourrait s’imprimer un peu floue. Un nombre entier de %1$s à %2$s."
 
 #. translators: A field's help, 140 characters at most. %s: the most a graphic that may print a little soft has, such as 199.
 #: src/Admin/Settings/PrintTermFields.php:91
