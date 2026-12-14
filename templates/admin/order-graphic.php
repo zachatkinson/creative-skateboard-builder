@@ -56,8 +56,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<?php else : ?>
 					<p>
 						<?php
-						/* translators: %s: the graphic's resolution at its printed size, such as 300. */
-						echo esc_html( sprintf( __( 'Printed at %s DPI at its placed size.', 'creative-skateboard-builder' ), number_format_i18n( (int) $cbuild_line['dpi'] ) ) );
+						// What it prints at once approved, what it would print at while it waits, and none once refused,
+						// as nothing prints (Cowork's 1.10.0 review, #348, D-3256).
+						$cbuild_dpi = number_format_i18n( (int) $cbuild_line['dpi'] );
+						if ( $cbuild_line['approved'] ) {
+							/* translators: %s: the graphic's resolution at its printed size, such as 300. */
+							echo esc_html( sprintf( __( 'Prints at %s DPI at its placed size.', 'creative-skateboard-builder' ), $cbuild_dpi ) );
+						} elseif ( ! $cbuild_line['decided'] ) {
+							/* translators: %s: the graphic's resolution at its printed size, such as 300. */
+							echo esc_html( sprintf( __( 'Would print at %s DPI at its placed size, once approved.', 'creative-skateboard-builder' ), $cbuild_dpi ) );
+						}
 						?>
 						<?php // Named with its deck, as the buttons are, and said to open a new tab (the 1.10.0 audit's UX-6, D-2922). ?>
 						<a id="<?php echo esc_attr( $cbuild_id . '-original' ); ?>" aria-labelledby="<?php echo esc_attr( $cbuild_id . '-original ' . $cbuild_id ); ?>" href="<?php echo esc_url( (string) $cbuild_line['original'] ); ?>" target="_blank" rel="noopener">

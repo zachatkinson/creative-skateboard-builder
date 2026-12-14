@@ -1928,6 +1928,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3253 · The graphic's emails name the deck once and say the days once · 2026-12-14](#d-3253--the-graphics-emails-name-the-deck-once-and-say-the-days-once--2026-12-14)
 - [D-3254 · The refusal email says the rest of the order goes ahead, and how to get a deck · 2026-12-14](#d-3254--the-refusal-email-says-the-rest-of-the-order-goes-ahead-and-how-to-get-a-deck--2026-12-14)
 - [D-3255 · Approve for print stays on an order not paid, with a warning first, and the email says printing waits for payment · 2026-12-14](#d-3255--approve-for-print-stays-on-an-order-not-paid-with-a-warning-first-and-the-email-says-printing-waits-for-payment--2026-12-14)
+- [D-3256 · The staff box gives the print resolution once approved, what it would be while waiting, and none once refused · 2026-12-14](#d-3256--the-staff-box-gives-the-print-resolution-once-approved-what-it-would-be-while-waiting-and-none-once-refused--2026-12-14)
 
 ## The decisions
 
@@ -27003,5 +27004,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 - **Words on a new class** (`Words\UnpaidWords`), as `ReviewWords` is 1.10.0's (D-1351).
 
 **Tests.** `GraphicReviewTest::test_approving_an_order_not_paid_warns_staff_first_and_tells_the_shopper_printing_waits_for_payment`: a paid order's plain button and no warning; an unpaid one's warning before the button, the button's words, approval still taken, and the email's line. Unit: `UnpaidWordsTest`. Red before: the box did not contain the warning. Break: the email taking every order as paid: red at its line.
+
+**Status:** Accepted.
+
+### D-3256 · The staff box gives the print resolution once approved, what it would be while waiting, and none once refused · 2026-12-14
+
+**Context.** Cowork's 1.10.0 review (#348). The Your own graphic box said "Printed at 309 DPI at its placed size." while the graphic waited and after a refusal, which read as if the deck had been printed.
+
+**Decision.** Approved: "Prints at 309 DPI at its placed size." Waiting: "Would print at 309 DPI at its placed size, once approved.", labelled as what it would be. Refused: no resolution, as nothing prints; the Open the original link stays, so staff can still look at what was refused. The review's own state words lead the box, as before.
+
+**Tests.** `GraphicReviewTest::test_the_box_gives_the_print_resolution_once_approved_what_it_would_be_while_waiting_and_none_refused`. Red before: the box did not contain "Would print at 300 DPI at its placed size, once approved.". Break: the resolution said for every state not approved: "refused: no resolution. Failed asserting that 1 is identical to 0.".
 
 **Status:** Accepted.

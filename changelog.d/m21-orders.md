@@ -4,6 +4,8 @@
 
 ### Fixed
 
+- The Your own graphic box says the resolution a graphic prints at once approved, what it would print at while it waits, and none once refused, in place of "Printed at" in every state (#348, D-3256).
+
 - On an order not paid yet, the Your own graphic box warns before Approve for print, whose button says the order isn't paid, and the "Graphic approved" email says the deck goes to print once payment is received (#349, D-3255).
 
 - The "Graphic refused" email says the rest of the order goes ahead as ordered, and how to get a deck: reply to choose one of the shop's decks, or upload another graphic in the builder and order the deck again (#346, D-3254).

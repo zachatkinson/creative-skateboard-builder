@@ -324,6 +324,24 @@ final class GraphicReviewTest extends IntegrationTestCase {
 	}
 
 	// D-2497: the deck's line alone, at its total and its tax; the other parts and the shipping are not refunded.
+	// Cowork's 1.10.0 review (#348, D-3256): "Printed at 309 DPI" read as if the deck were printed, while it waited and
+	// after a refusal. Waiting, it says what it would print at, labelled so; approved, what it prints at; refused, none.
+	public function test_the_box_gives_the_print_resolution_once_approved_what_it_would_be_while_waiting_and_none_refused(): void {
+		$dpi = static fn( string $box ): int => (int) preg_match( '/\d+ DPI/', $box );
+		$box = html_entity_decode( $this->box(), ENT_QUOTES );
+		self::assertStringContainsString( 'Would print at 300 DPI at its placed size, once approved.', $box );
+		self::assertStringNotContainsString( 'Printed at', $box );
+		$this->sent( 'approve' );
+		$box = html_entity_decode( $this->box(), ENT_QUOTES );
+		self::assertStringContainsString( 'Prints at 300 DPI at its placed size.', $box );
+		self::assertStringNotContainsString( 'Would print', $box );
+		$this->ordered( 'cbuild_refunding' );
+		$this->sent( 'refuse', 1 );
+		$box = html_entity_decode( $this->box(), ENT_QUOTES );
+		self::assertSame( 0, $dpi( $box ), 'refused: no resolution' );
+		self::assertStringContainsString( 'Open the original', $box, 'the original still opens' );
+	}
+
 	// Cowork's 1.10.0 review (#349, D-3255): Approve for print stays on an order not paid, but staff are warned first,
 	// on the button as the refusal's says it (D-3161), and the shopper's email says printing starts once payment is
 	// received.
