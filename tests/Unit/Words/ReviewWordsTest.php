@@ -165,5 +165,8 @@ final class ReviewWordsTest extends TestCase {
 		self::assertSame( $custom . 'Approved for print. Its print file is made.', ReviewWords::workshop( ReviewState::Approved, true, true ) );
 		self::assertSame( $custom . 'Refused, and the deck refunded.', ReviewWords::workshop( ReviewState::Refused, true, true ) );
 		self::assertSame( $custom . 'Refused. Nothing was refunded, as the order isn\'t paid.', ReviewWords::workshop( ReviewState::Refused, false, false ) );
+		// The walkthrough's D-7 (D-3133): a refund recorded but not sent, which staff pay back, as the Your own graphic box says.
+		self::assertSame( $custom . 'Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself.', ReviewWords::workshop( ReviewState::Refused, true, false, true ) );
+		self::assertSame( $custom . 'Refused, and the deck refunded.', ReviewWords::workshop( ReviewState::Refused, true, false, false ) );
 	}
 }

@@ -54,6 +54,13 @@ final class ProofWordsTest extends TestCase {
 		self::assertSame( 'The shop can\'t print it. Nothing was taken for the deck, so there is nothing to refund.', ProofWords::ordered( ReviewState::Refused, false, 21 ) );
 	}
 
+	// The walkthrough's D-7 (D-3133): a refusal on a payment method that can't send refunds, which the shop pays back.
+	public function test_a_refused_deck_the_shop_pays_back_by_hand_says_so(): void {
+		self::assertSame( 'The shop can\'t print it, and will pay you back for the deck.', ProofWords::ordered( ReviewState::Refused, true, 21, true ) );
+		self::assertSame( 'The shop can\'t print it. Nothing was taken for the deck, so there is nothing to refund.', ProofWords::ordered( ReviewState::Refused, false, 21, true ), 'nothing taken, nothing to pay back' );
+		self::assertSame( ProofWords::line( 21 ), ProofWords::ordered( ReviewState::Pending, true, 21, true ) );
+	}
+
 	public function test_how_white_prints(): void {
 		self::assertSame( 'White in your graphic prints white.', ProofWords::white( true ) );
 		self::assertSame( 'White in your graphic isn\'t printed, so the wood shows through, as the proof shows.', ProofWords::white( false ) );

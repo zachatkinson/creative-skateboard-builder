@@ -168,7 +168,7 @@ final class WorkshopView {
 			// What the workshop is told of it: custom printed, and where its review stands (D-2818).
 			'graphic'     => null === $graphic ? null : array(
 				'src'  => GraphicShown::address( $graphic['line']->token ),
-				'said' => ReviewWords::workshop( $graphic['review']->state, $graphic['review']->refunded, '' !== $graphic['print'] ),
+				'said' => ReviewWords::workshop( $graphic['review']->state, $graphic['review']->refunded, '' !== $graphic['print'], $graphic['review']->byHand ),
 			),
 			'description' => WorkshopWords::described( $this->named( $build ) ),
 			'steps'       => WorkshopWords::steps( $parts, $build->assembly, $build->kit, $order->get_id() ),

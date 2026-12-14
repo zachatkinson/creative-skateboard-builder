@@ -1895,6 +1895,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3130 · The board picture's graphic keeps its given size on a theme that sizes every image · 2026-12-13](#d-3130--the-board-pictures-graphic-keeps-its-given-size-on-a-theme-that-sizes-every-image--2026-12-13)
 - [D-3131 · The graphic's picture after the review keeps its box's shape by aspect-ratio · 2026-12-13](#d-3131--the-graphics-picture-after-the-review-keeps-its-boxs-shape-by-aspect-ratio--2026-12-13)
 - [D-3132 · An email's pictures of the graphic keep their `cid:` and the art's shape · 2026-12-13](#d-3132--an-emails-pictures-of-the-graphic-keep-their-cid-and-the-arts-shape--2026-12-13)
+- [D-3133 · A refusal the shop pays back by hand says so in the Build box, the ticket and the deck's order line · 2026-12-13](#d-3133--a-refusal-the-shop-pays-back-by-hand-says-so-in-the-build-box-the-ticket-and-the-decks-order-line--2026-12-13)
 
 ## The decisions
 
@@ -26583,5 +26584,15 @@ Each module's state stays in the module that changes it, so nothing is shared by
 - Considered and not taken: adding `cid` to `kses_allowed_protocols` for the whole site, which would change every `wp_kses()` call of every plugin to fix one email; dropping the thumbnail, which D-2815 shows; and a template override, which the plugin keeps none of.
 
 **Tests.** `GraphicBuildShownTest::test_the_emails_pictures_name_their_inline_part_and_keep_the_graphics_shape`: the on-hold email, sent with line images shown, has two pictures of the graphic, each `src="cid:cbuild-graphic-<token>"`, each at the 2550 by 9600 graphic's shape, 300 and 48 tall. Red without the fix: "each named by its inline part", the second `'cbuild-graphic-cccc…'`; with the scheme put back but the square box: "300 by 300, Failed asserting that 1 matches expected 0.265625". Each is a deliberate break of its half.
+
+**Status:** Accepted.
+
+### D-3133 · A refusal the shop pays back by hand says so in the Build box, the ticket and the deck's order line · 2026-12-13
+
+**Context.** The 1.10.0 walkthrough's D-7, not fixed by D-2826. Order 241, paid by cheque, whose gateway sends no refunds, then refused: the Your own graphic box, its notice and the refusal email's lead said nothing was paid back and the shop pays the shopper, but four places said the deck was refunded. The Build box and the assembly ticket ("Refused, and the deck refunded.") read `ReviewWords::workshop()`, which called `state()` without `byHand`; the shopper's view-order and every email's deck line ("The shop can't print it, and has refunded the deck.") read `ProofWords::ordered()`, which had no `byHand` at all.
+
+**Decision.** `workshop()` and `ordered()` take the review's `byHand` and say what happened: to staff, the box's own words, "Refused. Nothing was paid back, as the payment method can't send refunds. Pay the shopper back yourself."; to the shopper, "The shop can't print it, and will pay you back for the deck.", as the refusal email's lead says it. `WorkshopView` and `GraphicLineSaid` pass it. A refusal that took nothing still says there is nothing to refund.
+
+**Tests.** `GraphicBuildShownTest::test_a_refusal_the_shop_pays_back_by_hand_is_said_so_wherever_the_deck_is_named`: the Build box, the ticket, the order details table (order received and view-order) and the on-hold, processing, completed and new order emails, HTML and plain text. Red: "the box", the box's words holding "Refused, and the deck refunded."; break of the shopper's half (`GraphicLineSaid` as it was): "the order received page and My account's view-order", "has refunded the deck". Unit: `ProofWordsTest`, `ReviewWordsTest`.
 
 **Status:** Accepted.

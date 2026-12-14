@@ -61,7 +61,7 @@ final class GraphicLineSaid {
 		if ( in_array( Options::ORDER_ROLE, $keys, true ) ) {
 			return $listed;
 		}
-		$said                            = ProofWords::ordered( $review->state, $review->refunded, $this->days() );
+		$said                            = ProofWords::ordered( $review->state, $review->refunded, $this->days(), $review->byHand );
 		$listed[ GraphicLineKeys::LINE ] = (object) array(
 			'key'           => ProofWords::own(),
 			'value'         => $said,

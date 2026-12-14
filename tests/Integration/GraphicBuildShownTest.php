@@ -266,6 +266,41 @@ final class GraphicBuildShownTest extends CartTestCase {
 		self::assertStringContainsString( 'Assembly time: Two business days An assembled board comes back as parts.', $after );
 	}
 
+	/**
+	 * The 1.10.0 walkthrough's D-7 (D-3133): order 241, paid by cheque, a gateway that sends no refunds, then refused.
+	 * The Your own graphic box said nothing was paid back and the shop pays the shopper, but the Build box, the ticket,
+	 * the shopper's view-order and every email's deck line said the deck was refunded. Each says what happened.
+	 */
+	public function test_a_refusal_the_shop_pays_back_by_hand_is_said_so_wherever_the_deck_is_named(): void {
+		$order = $this->ordered();
+		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$deck = self::line( $order, 'deck' );
+		$deck->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->refuse( 'Not ours.', 1, new DateTimeImmutable( '2026-12-10 12:00:00', new DateTimeZone( 'UTC' ) ), true, true )?->toArray() );
+		$deck->save();
+		$staff = 'The deck is custom printed with the shopper\'s own graphic. Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself.';
+		foreach ( array( 'box' => $this->box( $order ), 'ticket' => $this->ticket( $order ) ) as $where => $html ) {
+			self::assertStringContainsString( $staff, self::words( $html ), 'the ' . $where );
+			self::assertStringNotContainsString( 'the deck refunded', self::words( $html ), 'the ' . $where );
+		}
+		$fresh = wc_get_order( $order->get_id() );
+		self::assertInstanceOf( WC_Order::class, $fresh );
+		$shopper = 'Your own graphic: The shop can\'t print it, and will pay you back for the deck.';
+		ob_start();
+		woocommerce_order_details_table( $fresh->get_id() );
+		$said = array( 'the order received page and My account\'s view-order' => self::words( (string) ob_get_clean() ) );
+		foreach ( array( 'WC_Email_Customer_On_Hold_Order', 'WC_Email_Customer_Processing_Order', 'WC_Email_Customer_Completed_Order', 'WC_Email_New_Order' ) as $class ) {
+			$email = WC()->mailer()->get_emails()[ $class ] ?? null;
+			self::assertInstanceOf( WC_Email::class, $email );
+			$email->object                = $fresh;
+			$said[ $class . ' as HTML' ]  = self::words( $email->get_content_html() );
+			$said[ $class . ' as text' ]  = self::words( $email->get_content_plain() );
+		}
+		foreach ( $said as $where => $words ) {
+			self::assertStringContainsString( $shopper, $words, $where );
+			self::assertStringNotContainsString( 'has refunded the deck', $words, $where );
+		}
+	}
+
 	public function test_the_build_box_and_the_ticket_say_the_deck_is_custom_printed_and_where_its_review_stands(): void {
 		$order = $this->ordered();
 		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
