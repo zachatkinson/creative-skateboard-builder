@@ -6,3 +6,4 @@
 - For developers: `GraphicEditorTest` is four integration classes by job (the editor, the plain form, the cart's hold and a saved build), and six tests set up a visitor with a graphic through one shared helper (D-3513).
 - For developers: `CheckScreenTest` is four integration classes by job (the screen, its findings, its actions and the shared count), and the check and its screen are built in one place for all of them (D-3514).
 - For developers: `GraphicRouteTest` and `PlacementRouteTest` are each three integration classes by job, and the graphics routes' tests dispatch, stream and send in one place (D-3515).
+- For developers: the Mixed pack card's browser tests are `part-specs-mixed-pack.spec.ts`, and the focused run picks a spec split from another with it (D-3516).

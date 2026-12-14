@@ -2030,6 +2030,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3513 · GraphicEditorTest is split by job, and a visitor with a graphic is set up in one place · 2026-12-14](#d-3513--graphiceditortest-is-split-by-job-and-a-visitor-with-a-graphic-is-set-up-in-one-place--2026-12-14)
 - [D-3514 · CheckScreenTest is split by job, and the check's screen is built in one place · 2026-12-14](#d-3514--checkscreentest-is-split-by-job-and-the-checks-screen-is-built-in-one-place--2026-12-14)
 - [D-3515 · GraphicRouteTest and PlacementRouteTest are split by job, and the graphics routes' tests send and stream in one place · 2026-12-14](#d-3515--graphicroutetest-and-placementroutetest-are-split-by-job-and-the-graphics-routes-tests-send-and-stream-in-one-place--2026-12-14)
+- [D-3516 · The Mixed pack's browser tests are a spec of their own, picked with the Part specs panel's · 2026-12-14](#d-3516--the-mixed-packs-browser-tests-are-a-spec-of-their-own-picked-with-the-part-specs-panels--2026-12-14)
 
 ## The decisions
 
@@ -28221,5 +28222,21 @@ What they share, the two customers, My builds' hooks, the posted form and the pa
 - `tools/integration-shards.json` gives each new class its share of the old class's time by its count of tests.
 
 **Tests.** 21 tests before and after (8 + 6 + 7), with the provider's four rows in `GraphicCleaningTest` as before; `PlacementRouteTest`'s 20 before and after (8 + 7 + 5); `GraphicSignedInTest` 2 and `GraphicDisplayTest` 9, unchanged. `infection.json5`, `docs/ASSURANCE.md`, `docs/PRIVACY.md` and `docs/SECURITY.md` name the class that now holds each test.
+
+**Status:** Accepted.
+
+### D-3516 · The Mixed pack's browser tests are a spec of their own, picked with the Part specs panel's · 2026-12-14
+
+**Context.** `part-specs.spec.ts` held the Part specs panel's tests and, from 1.8.0, the Mixed pack card's three, some 188 s a project in CI (`work/m21/SPLIT-CANDIDATES.md`, item 7, which named the new file `wheel-pack.spec.ts`). Before a commit, `tools/browser-php.mjs` picks a spec for a PHP class by the class's name or its folder's, and `tools/focused.sh` picks one for an admin script by its name or an importer's. The pack's classes are `PackForm`, `PackCard` and `PackSave` under `src/Admin/PartSpecs/`, and its script `pack-order.ts` is imported by `part-specs.ts`: no name of theirs is `wheel-pack`, so a spec of that name would not be picked for a change to the pack's save or its script, and the reach the tools hold to, more than they must and never less (D-1531), would shrink.
+
+**Decision.**
+
+- **The three tests move to `tests/e2e/part-specs-mixed-pack.spec.ts`**, under `The Mixed pack card`, each with its title, body and comment; the panel's skip without a script goes with them.
+- **A spec split from another is picked with it.** `tools/browser-php.mjs` picks `<folder>-<x>.spec.ts` wherever a class's folder below its layer names `<folder>.spec.ts` (`src/Admin/PartSpecs/PackSave.php`: both specs; `src/Admin/X.php` picks no `admin-*.spec.ts`), and `tools/focused.sh` picks `<entry>-<x>.spec.ts` with `<entry>.spec.ts` for an admin script; a visual spec, which runs only in its container, is never picked so. `tests/js/browser-php.test.ts` holds both cases, each red with its rule broken.
+- **The product editor's helpers are one module**, `tests/e2e/support/product-editor.ts` (`edit`, `update`, `tab`, `kit`, `open`), which both specs import, so nothing is copied.
+- `tools/e2e-shards.json` gives the new spec three elevenths of the old spec's seconds in each project that ran it, and 1 s in no-js, where it skips. `tools/browser-map.json` is unchanged: no builder module reaches either spec, and `part-specs.spec.ts` now declares the tests and titles the map holds for it, so `--stale` no longer names it.
+- What it saves is the CI shards' balance and a spec of a third the length; a commit that changes a class or script of the panel still runs both, as it must.
+
+**Tests.** `npx playwright test --list`: 99 before in `part-specs.spec.ts`; 72 and 27 after (99), over the nine projects. `docs/A11Y.md`, the fixtures' comments and `tests/js/pack-order.test.ts` name the new spec.
 
 **Status:** Accepted.
