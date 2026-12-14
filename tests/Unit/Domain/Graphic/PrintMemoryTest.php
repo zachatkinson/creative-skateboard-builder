@@ -15,21 +15,27 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLayout;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintMemory;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Decks;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The print file and memory (M20's plan; D-2504): GD holds every image it draws the file from at once, the original
- * decoded, the graphic at its placed size, the same turned where it is turned, and the sheet, each at the bytes a pixel
- * `GdMemory` measured (D-2238). An 8.5 by 32.5 in deck with its 1/8 in bleed at 300 DPI is about 25.8 megapixels, and
- * with a 30-megapixel original the job needs about 500 million bytes.
+ * The print file and memory (M20's plan; D-2504, D-3177): GD holds the images it draws the file from at once, each at
+ * the bytes a pixel `GdMemory` measured (D-2238). An unturned graphic is resampled straight onto the sheet, so the job
+ * holds the original and the sheet, or the sheet and the PNG writer's rows; a turned one holds the original, the graphic
+ * at its placed size, the same turned, and the sheet. An 8.5 by 32.5 in deck with its 1/8 in bleed at 300 DPI is about
+ * 25.8 megapixels, and with a 30-megapixel original an unturned graphic's job asks 267 MB.
  */
 final class PrintMemoryTest extends TestCase {
 
-	private static function layout( int $turn, int $dpi = 300, int $width = 215900, int $length = 825500, int $placed = 215900 ): PrintLayout {
-		$layout = PrintLayout::of( new GraphicLine( str_repeat( 'a', 32 ), 1, 2, new Placement( 0, 0, $placed, $turn ), 300, $width, $length ), new ArtSize( 2000, 4000 ), $dpi, 125 );
-		self::assertNotNull( $layout );
-		return $layout;
+	/**
+	 * A layout of the graphic placed the deck's full width.
+	 *
+	 * @param int $turn Its turn.
+	 * @param int $dpi  The print's DPI.
+	 */
+	private static function layout( int $turn, int $dpi = 300 ): PrintLayout {
+		return Decks::layout( 215900, $turn, $dpi );
 	}
 
 	/**

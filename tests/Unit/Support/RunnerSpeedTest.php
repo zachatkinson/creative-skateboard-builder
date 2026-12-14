@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Support;
 
 use CreativeBranding\SkateboardBuilder\Tests\Support\RunnerSpeed;
+use CreativeBranding\SkateboardBuilder\Tests\Support\TimedFigures;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -17,36 +18,18 @@ use PHPUnit\Framework\TestCase;
  */
 final class RunnerSpeedTest extends TestCase {
 
-	/**
-	 * What the timer gives, one figure a call, the last repeated.
-	 *
-	 * @var list<float>
-	 */
-	private array $figures = array();
+	use TimedFigures;
 
 	protected function setUp(): void {
 		parent::setUp();
 		putenv( 'CBUILD_BENCHMARK_SHARED=1' );
-		RunnerSpeed::timeWith(
-			function (): float {
-				return count( $this->figures ) > 1 ? (float) array_shift( $this->figures ) : (float) ( $this->figures[0] ?? 0.0 );
-			}
-		);
+		RunnerSpeed::timeWith( $this->timer() );
 	}
 
 	protected function tearDown(): void {
 		putenv( 'CBUILD_BENCHMARK_SHARED' );
 		RunnerSpeed::timeWith( null );
 		parent::tearDown();
-	}
-
-	/**
-	 * Sets the work's time for the next timing: two warming runs and 21 timed.
-	 *
-	 * @param float $ms The work's time, in milliseconds.
-	 */
-	private function runs( float $ms ): void {
-		$this->figures = array_merge( $this->figures, array_fill( 0, 23, $ms ) );
 	}
 
 	public function test_a_runner_as_fast_as_the_mac_holds_the_budget_itself(): void {

@@ -117,4 +117,16 @@ final class UploadLinkTest extends TestCase {
 		self::assertSame( array( false, true ), array_column( (array) UploadLink::onto( $step, array( 'shown' => true ) )['options'], 'hasUpload' ) );
 		self::assertSame( UploadWords::below(), UploadLink::said( '', array( 'shown' => true ), self::picked() ) );
 	}
+
+	// The 1.11.0 audit's ALL-D-2 (D-3402): the status and the upload's sentence are two sentences, put together as the
+	// page's language puts two, so a language that writes no space between them takes it out of the pattern.
+	public function test_the_status_and_the_uploads_sentence_are_joined_as_the_language_joins_two_sentences(): void {
+		try {
+			$GLOBALS['cbuild_test_translations'] = array( '%1$s %2$s' => '%1$s%2$s' );
+			self::assertSame( 'Deck picked.' . UploadWords::below(), UploadLink::said( 'Deck picked.', array( 'shown' => true ), self::picked() ) );
+			self::assertSame( UploadWords::below(), UploadLink::said( '', array( 'shown' => true ), self::picked() ), 'no status, the sentence alone' );
+		} finally {
+			unset( $GLOBALS['cbuild_test_translations'] );
+		}
+	}
 }

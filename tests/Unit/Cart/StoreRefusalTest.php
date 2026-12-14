@@ -51,7 +51,11 @@ final class StoreRefusalTest extends TestCase {
 
 	public function test_a_kit_not_found_is_404_and_the_rest_400(): void {
 		self::assertSame( 404, StoreRefusal::of( Verdict::refused( CartRefusal::KitNotFound ), array( 'Gone.' ) )['status'] );
-		foreach ( array( CartRefusal::NoBuild, CartRefusal::NoPrice, CartRefusal::NotAdded, CartRefusal::PartLocked ) as $refusal ) {
+		// Every case of the enum but the kit's, where a hand list of four left out BuildRefused and BuildIncomplete (the
+		// 1.11.0 release audit's ALL-K3-12).
+		$rest = array_filter( CartRefusal::cases(), static fn( CartRefusal $refusal ): bool => CartRefusal::KitNotFound !== $refusal );
+		self::assertCount( count( CartRefusal::cases() ) - 1, $rest );
+		foreach ( $rest as $refusal ) {
 			$said = StoreRefusal::of( Verdict::refused( $refusal ), array( 'No.' ) );
 			self::assertSame( array( $refusal->value, 'No.', 400, array() ), array_values( $said ), $refusal->value );
 		}

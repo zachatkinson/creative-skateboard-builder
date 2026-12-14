@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -18,16 +19,12 @@ use PHPUnit\Framework\TestCase;
  */
 final class StateAnswerForwardersTest extends TestCase {
 
+	/**
+	 * The one guard of the four forwarders, over all of `src/`, read by `SourceCode` (the 1.11.0 release audit's
+	 * ALL-K4-9, ALL-K5-3): OneOwnerTest held a copy over the front and the cart alone.
+	 */
 	public function test_no_code_asks_the_state_answer_for_words(): void {
-		$root  = dirname( __DIR__, 3 ) . '/src';
-		$found = array();
-		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-			if ( $file instanceof \SplFileInfo && 'php' === $file->getExtension() && 1 === preg_match( '/\bStateAnswer::(sizeName|size|label|text)\(/', (string) file_get_contents( $file->getPathname() ) ) ) {
-				$found[] = substr( $file->getPathname(), strlen( $root ) + 1 );
-			}
-		}
-		sort( $found );
-		self::assertSame( array(), $found );
+		self::assertSame( array(), SourceCode::matching( '/\bStateAnswer::(sizeName|size|label|text)\(/' ), 'C-72: StateAnswer\\OwnerWords and StateAnswer\\SizeWords' );
 	}
 
 	public function test_a_caller_from_1_6_0_still_reads_a_slots_label_as_a_translation_plugin_says_it(): void {

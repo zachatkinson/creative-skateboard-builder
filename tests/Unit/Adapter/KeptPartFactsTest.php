@@ -44,6 +44,8 @@ final class KeptPartFactsTest extends TestCase {
 	private FakeClock $clock;
 
 	protected function setUp(): void {
+		// Cleared before as well as after, so the records the tests read exactly hold their own calls alone (ALL-K-5).
+		unset( $GLOBALS['cbuild_test_actions'], $GLOBALS['cbuild_test_post_parents'], $GLOBALS['cbuild_test_primed'] );
 		$this->rows  = new class() implements PartRows {
 			/** @var list<int> */
 			public array $aged = array();

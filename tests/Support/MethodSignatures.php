@@ -101,7 +101,7 @@ final class MethodSignatures {
 			} elseif ( $token->is( T_USE ) && null === $class ) {
 				$uses = cbuild_calls_uses( $tokens, $i + 1 ) + $uses;
 			} elseif ( $token->is( array( T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM ) ) && null !== $next && $next->is( T_STRING ) && ! ( $tokens[ $i - 1 ] ?? null )?->is( T_DOUBLE_COLON ) ) {
-				$class = strtolower( str_ireplace( 'CreativeBranding\\SkateboardBuilder\\', '', $space . '\\' . $next->text ) );
+				$class = strtolower( str_ireplace( PreviousReaches::ROOT, '', $space . '\\' . $next->text ) );
 			} elseif ( null !== $class && $token->is( T_FUNCTION ) && null !== $next && $next->is( T_STRING ) && self::isPublic( $tokens, $i ) ) {
 				$found[ $class . '::' . strtolower( $next->text ) ] = self::parameters( $tokens, $i + 2, $space, $uses );
 			}

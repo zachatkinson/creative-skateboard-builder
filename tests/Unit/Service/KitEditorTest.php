@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Service\KitEditor;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KeyPattern;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\SlotsDocument;
+use CreativeBranding\SkateboardBuilder\Service\ShopFit;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
@@ -68,7 +69,7 @@ final class KitEditorTest extends TestCase {
 				public function refusal( string $key, mixed $document ): ?string {
 					return $this->refuses[ $key ] ?? null;
 				}
-			}, new \CreativeBranding\SkateboardBuilder\Service\ShopFit()
+			}, new ShopFit()
 		);
 	}
 

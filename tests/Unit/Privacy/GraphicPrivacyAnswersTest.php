@@ -9,18 +9,12 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Privacy;
 
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Privacy\GraphicArchive;
 use CreativeBranding\SkateboardBuilder\Privacy\GraphicPrivacyAnswers;
 use CreativeBranding\SkateboardBuilder\Privacy\RunningSites;
-use CreativeBranding\SkateboardBuilder\Service\GraphicPrivacy;
-use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KeptGraphics;
-use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
@@ -42,7 +36,7 @@ final class GraphicPrivacyAnswersTest extends TestCase {
 	public function test_an_accounts_graphics_are_exported_one_item_each_on_the_first_page(): void {
 		$this->keep( 'a', 5 );
 		$this->keep( 'b', 6 );
-		$answer = GraphicPrivacyAnswers::exported( $this->privacy( ... ), 5, 1 );
+		$answer = GraphicPrivacyAnswers::exported( KeptGraphics::privacy( $this->graphics ), 5, 1 );
 		self::assertTrue( $answer['done'] );
 		self::assertCount( 1, $answer['data'] );
 		$item = $answer['data'][0];
@@ -53,8 +47,8 @@ final class GraphicPrivacyAnswersTest extends TestCase {
 		self::assertSame( 'cbuild-graphic-a', $item['item_id'] );
 		self::assertSame( KeptGraphics::pngFacts( 'a.png' ), KeptGraphics::facts( $item ) );
 		self::assertSame( 'Uploaded', $item['data'][4]['name'] );
-		self::assertSame( array(), GraphicPrivacyAnswers::exported( $this->privacy( ... ), 5, 2 )['data'], 'one page' );
-		self::assertSame( array(), GraphicPrivacyAnswers::exported( $this->privacy( ... ), null, 1 )['data'], 'no account' );
+		self::assertSame( array(), GraphicPrivacyAnswers::exported( KeptGraphics::privacy( $this->graphics ), 5, 2 )['data'], 'one page' );
+		self::assertSame( array(), GraphicPrivacyAnswers::exported( KeptGraphics::privacy( $this->graphics ), null, 1 )['data'], 'no account' );
 	}
 
 	public function test_an_accounts_graphics_no_order_holds_are_erased_and_the_kept_ones_said(): void {
@@ -65,17 +59,17 @@ final class GraphicPrivacyAnswersTest extends TestCase {
 				'messages'       => array(),
 				'done'           => true,
 			),
-			GraphicPrivacyAnswers::erased( $this->privacy( ... ), 5, 1 ),
+			GraphicPrivacyAnswers::erased( KeptGraphics::privacy( $this->graphics ), 5, 1 ),
 			'none'
 		);
 		$this->keep( 'a', 5 );
 		$this->keep( 'b', 5, 3 );
 		$this->keep( 'c', 5 );
 		$this->graphics->undeletable[] = 'c.png';
-		self::assertSame( array( 'items_removed' => false, 'items_retained' => false, 'messages' => array(), 'done' => true ), GraphicPrivacyAnswers::erased( $this->privacy( ... ), 5, 2 ), 'one page' );
-		self::assertSame( array( 'items_removed' => false, 'items_retained' => false, 'messages' => array(), 'done' => true ), GraphicPrivacyAnswers::erased( $this->privacy( ... ), null, 1 ), 'no account' );
+		self::assertSame( array( 'items_removed' => false, 'items_retained' => false, 'messages' => array(), 'done' => true ), GraphicPrivacyAnswers::erased( KeptGraphics::privacy( $this->graphics ), 5, 2 ), 'one page' );
+		self::assertSame( array( 'items_removed' => false, 'items_retained' => false, 'messages' => array(), 'done' => true ), GraphicPrivacyAnswers::erased( KeptGraphics::privacy( $this->graphics ), null, 1 ), 'no account' );
 		self::assertSame( array( 'a', 'b', 'c' ), array_keys( $this->graphics->records ) );
-		$answer = GraphicPrivacyAnswers::erased( $this->privacy( ... ), 5, 1 );
+		$answer = GraphicPrivacyAnswers::erased( KeptGraphics::privacy( $this->graphics ), 5, 1 );
 		self::assertTrue( $answer['items_removed'] );
 		self::assertTrue( $answer['items_retained'] );
 		self::assertSame(
@@ -89,7 +83,7 @@ final class GraphicPrivacyAnswersTest extends TestCase {
 
 	public function test_a_graphic_kept_only_for_its_order_is_retained_and_none_removed(): void {
 		$this->keep( 'b', 5, 3 );
-		$answer = GraphicPrivacyAnswers::erased( $this->privacy( ... ), 5, 1 );
+		$answer = GraphicPrivacyAnswers::erased( KeptGraphics::privacy( $this->graphics ), 5, 1 );
 		self::assertFalse( $answer['items_removed'] );
 		self::assertTrue( $answer['items_retained'] );
 		self::assertCount( 1, $answer['messages'] );
@@ -98,7 +92,7 @@ final class GraphicPrivacyAnswersTest extends TestCase {
 	public function test_a_graphic_whose_file_stays_is_retained_and_said(): void {
 		$this->keep( 'c', 5 );
 		$this->graphics->undeletable[] = 'c.png';
-		$answer                        = GraphicPrivacyAnswers::erased( $this->privacy( ... ), 5, 1 );
+		$answer                        = GraphicPrivacyAnswers::erased( KeptGraphics::privacy( $this->graphics ), 5, 1 );
 		self::assertFalse( $answer['items_removed'] );
 		self::assertTrue( $answer['items_retained'] );
 		self::assertSame( array( 'A graphic\'s file could not be deleted from the server, so it is kept and tried again each day. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder.' ), $answer['messages'] );
@@ -164,16 +158,7 @@ final class GraphicPrivacyAnswersTest extends TestCase {
 		self::assertSame( array( 'get_sites:ids:0', 'switch:1', 'restore', 'switch:2', 'restore' ), $GLOBALS['cbuild_test_walk'] );
 	}
 
-	/**
-	 * The service, as the hook's closure builds it.
-	 */
-	private function privacy(): GraphicPrivacy {
-		return new GraphicPrivacy( $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ), $this->graphics );
-	}
-
 	private function keep( string $token, int $user, int $order = 0 ): void {
-		$graphic                                       = new Graphic( $token, 'user:' . $user, GraphicType::Png, 2700, 9900, 2048, new DateTimeImmutable( '@1800000000' ), $order );
-		$this->graphics->records[ $graphic->token ]    = $graphic;
-		$this->graphics->files[ $graphic->fileName() ] = 'bytes';
+		KeptGraphics::keep( $this->graphics, KeptGraphics::png( $token, 'user:' . $user, 2700, 9900, 2048, order: $order ) );
 	}
 }

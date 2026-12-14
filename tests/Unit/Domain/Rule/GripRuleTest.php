@@ -36,7 +36,7 @@ final class GripRuleTest extends TestCase {
 	 * @return list<Finding>
 	 */
 	private static function check( array $parts, ?RuleSettings $settings = null ): array {
-		return ( new GripRule() )->check( Parts::picks( array_filter( $parts ) ), $settings ?? RuleSettings::fromDocument( RuleSettings::DEFAULTS ) );
+		return \CreativeBranding\SkateboardBuilder\Tests\Support\Domain\RuleChecks::of( new GripRule(), $parts, $settings );
 	}
 
 	private static function deck( ?string $width, ?string $length = null ): Part {

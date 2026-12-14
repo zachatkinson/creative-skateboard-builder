@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit;
 
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -17,8 +18,6 @@ use PHPUnit\Framework\TestCase;
  * template, a PHP class or a script, or is one of the modifiers below, which the code builds from a constant.
  */
 final class StylesheetClassesTest extends TestCase {
-
-	private const ROOT = __DIR__ . '/../../';
 
 	/**
 	 * Modifiers written as a constant, two hyphens and a value.
@@ -32,16 +31,17 @@ final class StylesheetClassesTest extends TestCase {
 	public function test_each_class_the_stylesheets_name_is_printed(): void {
 		$named = array();
 		// From 1.9.0 the admin's and the shop pages' inline stylesheets too (COH-D-17, D-2361).
-		foreach ( array_merge( self::files( 'assets/src/builder', '.scss' ), self::files( 'assets/src/inline', '.css' ) ) as $sheet ) {
+		foreach ( array_merge( SourceCode::files( 'assets/src/builder', array( 'scss' ) ), SourceCode::files( 'assets/src/inline', array( 'css' ) ) ) as $sheet ) {
 			// A name Sass finishes from a variable (`.cbuild-3d__#{$row}`) is not one.
-			preg_match_all( '/\.(cbuild-[a-z0-9_-]++)(?!#\{)/', (string) file_get_contents( $sheet ), $found );
+			preg_match_all( '/\.(cbuild-[a-z0-9_-]++)(?!#\{)/', SourceCode::code( $sheet ), $found );
 			$named = array_merge( $named, $found[1] );
 		}
 		self::assertNotSame( array(), $named );
 		$code = '';
-		foreach ( array( array( 'templates', '.php' ), array( 'src', '.php' ), array( 'assets/src', '.ts' ), array( 'assets/src', '.tsx' ) ) as $where ) {
-			foreach ( self::files( ...$where ) as $file ) {
-				$code .= (string) file_get_contents( $file );
+		// Read by SourceCode, a PHP file's comments left out: a class a comment names is not printed (ALL-K5-3).
+		foreach ( array( array( 'templates', array( 'php' ) ), array( 'src', array( 'php' ) ), array( 'assets/src', array( 'ts', 'tsx' ) ) ) as $where ) {
+			foreach ( SourceCode::files( ...$where ) as $file ) {
+				$code .= SourceCode::code( $file );
 			}
 		}
 		// The Interactivity API's class directive names the class after two hyphens: data-wp-class--cbuild-bar--started.
@@ -53,20 +53,5 @@ final class StylesheetClassesTest extends TestCase {
 			}
 		}
 		self::assertSame( array(), $unprinted );
-	}
-
-	/**
-	 * The files under a folder with an ending.
-	 *
-	 * @return list<string>
-	 */
-	private static function files( string $folder, string $ending ): array {
-		$files = array();
-		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::ROOT . $folder, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-			if ( str_ends_with( (string) $file, $ending ) ) {
-				$files[] = (string) $file;
-			}
-		}
-		return $files;
 	}
 }

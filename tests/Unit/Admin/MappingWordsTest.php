@@ -65,4 +65,19 @@ final class MappingWordsTest extends TestCase {
 		self::assertSame( 'cbuild-mapping-problem-2 cbuild-mapping-problem cbuild-mapping-help', $described['cbuild-mapping-2-attribute'] ?? null );
 		self::assertSame( 'cbuild-mapping-problem-2', $described['cbuild-mapping-2-spec'] ?? null );
 	}
+
+	// The 1.11.0 audit's ALL-D-11: a line's and a row's number is written in the page's numbers, as the import's are,
+	// through one placeholder a translation keeps, not `%d`.
+	public function test_a_lines_and_a_rows_number_is_put_in_as_the_locale_writes_it(): void {
+		try {
+			$GLOBALS['cbuild_test_translations'] = array( 'Line %s' => 'Ligne %s' );
+			$drawn                               = self::drawn( array() );
+		} finally {
+			unset( $GLOBALS['cbuild_test_translations'] );
+		}
+		self::assertStringContainsString( 'Ligne 2', $drawn );
+		$chart = (string) file_get_contents( __DIR__ . '/../../../templates/admin/spec-table.php' );
+		self::assertStringContainsString( "sprintf( __( 'Row %s', 'creative-skateboard-builder' ), number_format_i18n( \$cbuild_number ) )", $chart );
+		self::assertStringContainsString( "sprintf( __( 'Row %1\$s: size %2\$s', 'creative-skateboard-builder' ), number_format_i18n( \$cbuild_number ),", $chart );
+	}
 }

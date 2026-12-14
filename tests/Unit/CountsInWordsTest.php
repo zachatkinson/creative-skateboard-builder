@@ -11,13 +11,11 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit;
 
 use CreativeBranding\SkateboardBuilder\Abilities\CatalogueCheckAbility;
 use CreativeBranding\SkateboardBuilder\Adapter\PixelCap;
+use CreativeBranding\SkateboardBuilder\Adapter\WpLayerRenditions;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Cards as SettingsCards;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
-use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
-use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
-use CreativeBranding\SkateboardBuilder\Adapter\WpLayerRenditions;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\WheelGuide;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Assembly;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
@@ -36,6 +34,9 @@ use CreativeBranding\SkateboardBuilder\Service\PackWheels;
 use CreativeBranding\SkateboardBuilder\Service\ReindexState;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
+use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
+use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -123,7 +124,6 @@ final class CountsInWordsTest extends TestCase {
 		yield 'a reindex running, in Site Health' => array( 'src/Health/IndexVerdict.php', 'in the background, 100 at a time: %s so far.', 100, IndexJobs::BATCH );
 		yield 'a reindex asked for, on the check' => array( 'templates/admin/check.php', 'in the background, 100 at a time. Tools > Site Health', 100, IndexJobs::BATCH );
 		yield 'a reindex queued, in WP-CLI' => array( 'src/Cli/ReindexCommand.php', 'in the background, 100 parts at a time.', 100, IndexJobs::BATCH );
-		yield 'the check ability\'s findings' => array( 'src/Abilities/CatalogueCheckAbility.php', 'The findings, the first 500 where there are more.', 500, CatalogueCheckAbility::MOST );
 	}
 
 	/**
@@ -243,18 +243,12 @@ final class CountsInWordsTest extends TestCase {
 	 * is held by a case above, so the next one cannot be missed.
 	 */
 	public function test_each_batch_or_cut_written_in_words_has_its_case(): void {
-		$root     = __DIR__ . '/../../';
 		$cases    = iterator_to_array( self::written() );
 		$unheld   = array();
 		$sentence = "/\\b(?:__|_e|_n|_x|esc_html__|esc_html_e|esc_attr__|esc_attr_e)\\(\\s*'((?:[^'\\\\]|\\\\.)*)'/";
 		foreach ( array( 'src', 'templates' ) as $folder ) {
-			foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root . $folder, \FilesystemIterator::SKIP_DOTS ) ) as $found ) {
-				$path = (string) $found;
-				if ( ! str_ends_with( $path, '.php' ) ) {
-					continue;
-				}
-				$file = substr( $path, strlen( $root ) );
-				preg_match_all( $sentence, (string) file_get_contents( $path ), $said );
+			foreach ( SourceCode::files( $folder ) as $file ) {
+				preg_match_all( $sentence, (string) file_get_contents( SourceCode::path( $file ) ), $said );
 				foreach ( $said[1] as $words ) {
 					if ( 1 !== preg_match( '/\\b\\d[\\d,]* (?:[a-z]+ )?at a time\\b|\\bthe first \\d/', $words ) ) {
 						continue;
@@ -289,5 +283,19 @@ final class CountsInWordsTest extends TestCase {
 		$value = ( new \ReflectionClassConstant( $owner, $name ) )->getValue();
 		self::assertIsInt( $value );
 		return $value;
+	}
+
+	// The 1.11.0 audit's ALL-F-9: the check ability's "the first 500" is one pattern with the number put in from its
+	// constant, in the asker's numbers, not a number written into the words.
+	public function test_the_check_abilitys_findings_say_their_most_from_its_constant(): void {
+		try {
+			$GLOBALS['cbuild_test_translations'] = array( 'The findings, the first %s where there are more.' => 'Les %s premiers constats, au plus.' );
+			$findings                            = CatalogueCheckAbility::outputSchema()['properties']['findings'] ?? null;
+		} finally {
+			unset( $GLOBALS['cbuild_test_translations'] );
+		}
+		self::assertIsArray( $findings );
+		self::assertSame( 'Les ' . number_format_i18n( CatalogueCheckAbility::MOST ) . ' premiers constats, au plus.', $findings['description'] ?? null );
+		self::assertSame( CatalogueCheckAbility::MOST, $findings['maxItems'] ?? null );
 	}
 }

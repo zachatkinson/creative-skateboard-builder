@@ -154,7 +154,8 @@ function cbuild_calls_uses( array $tokens, int $at ): array {
 }
 
 /**
- * A file's tokens without whitespace, comments and the tags around its PHP.
+ * A file's code as the readers walk it: its tokens without whitespace, comments, the open and close tags or the HTML
+ * between them. Each reader here and `Tests\Support\PreviousReaches` asks it (the 1.11.0 release audit's ALL-K-9).
  *
  * @param string $code The file's code.
  * @return list<PhpToken>

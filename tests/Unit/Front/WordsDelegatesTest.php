@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
 use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -53,12 +54,12 @@ final class WordsDelegatesTest extends TestCase {
 		// The short name, or the class named in full.
 		$pattern = '/(?:(?<![\w\\\\])|\\\\Front\\\\)Words::(?:' . implode( '|', self::delegates() ) . ')\(/';
 		foreach ( array( 'src', 'templates' ) as $folder ) {
-			foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::ROOT . $folder, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-				$name = str_replace( '\\', '/', substr( (string) $file, strlen( self::ROOT ) ) );
-				if ( 'src/Front/Words.php' === $name || ! str_ends_with( $name, '.php' ) ) {
+			// Read by SourceCode, comments left out (the 1.11.0 release audit's ALL-K4-11).
+			foreach ( SourceCode::files( $folder ) as $name ) {
+				if ( 'src/Front/Words.php' === $name ) {
 					continue;
 				}
-				$code = (string) file_get_contents( (string) $file );
+				$code = SourceCode::code( $name );
 				if ( preg_match_all( $pattern, $code, $found ) > 0 ) {
 					$callers[] = $name . ': ' . implode( ', ', $found[0] );
 				}

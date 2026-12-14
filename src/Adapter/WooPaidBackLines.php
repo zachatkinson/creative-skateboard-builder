@@ -115,8 +115,7 @@ final class WooPaidBackLines implements PaidBackLines {
 			if ( null === $line ) {
 				continue;
 			}
-			[ $total, $left ] = LineRefund::left( $found, $line, $item );
-			if ( $total + array_sum( $left ) <= 0 ) {
+			if ( LineRefund::owed( $found, $line, $item ) <= 0 ) {
 				$settled[] = $item;
 			}
 		}

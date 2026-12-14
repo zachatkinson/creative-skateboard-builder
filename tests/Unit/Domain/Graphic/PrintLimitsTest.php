@@ -9,12 +9,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Graphic;
 
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLayout;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLimit;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLimits;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Decks;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,9 +29,7 @@ final class PrintLimitsTest extends TestCase {
 	 * wide and 4 in tall, 600 by 1,200 pixels there.
 	 */
 	private static function layout( int $dpi = 300, int $turn = 0, int $placed = 50800 ): PrintLayout {
-		$layout = PrintLayout::of( new GraphicLine( str_repeat( 'a', 32 ), 1, 2, new Placement( 0, 0, $placed, $turn ), 300, PrintLimits::DECK[0], PrintLimits::DECK[1] ), new ArtSize( 2000, 4000 ), $dpi, 125 );
-		self::assertNotNull( $layout );
-		return $layout;
+		return Decks::layout( $placed, $turn, $dpi );
 	}
 
 	/**

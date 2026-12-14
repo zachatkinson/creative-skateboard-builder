@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin;
 
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -18,18 +19,9 @@ use PHPUnit\Framework\TestCase;
 final class LabelPatternsTest extends TestCase {
 
 	public function test_each_pattern_is_written_by_its_own_class_alone(): void {
-		$root  = dirname( __DIR__, 3 ) . '/src/';
 		$found = array();
-		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-			if ( 'php' !== $file->getExtension() ) {
-				continue;
-			}
-			$code = (string) file_get_contents( $file->getPathname() );
-			foreach ( array( "'the label of a field, with its unit'", "'a label and why it was refused'" ) as $context ) {
-				if ( str_contains( $code, $context ) ) {
-					$found[ $context ][] = substr( $file->getPathname(), strlen( $root ) );
-				}
-			}
+		foreach ( array( "'the label of a field, with its unit'", "'a label and why it was refused'" ) as $context ) {
+			$found[ $context ] = SourceCode::holding( $context );
 		}
 		ksort( $found );
 		self::assertSame(

@@ -348,6 +348,13 @@ final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, Graphi
 	public ?array $takers = null;
 
 	/**
+	 * Each batch of decks asked which take a graphic, in order (D-2451).
+	 *
+	 * @var list<list<int>>
+	 */
+	public array $decksAsked = array();
+
+	/**
 	 * What was encoded: from, to, type and the display copy's paths by type.
 	 *
 	 * @var list<array{string, string, GraphicType, array<string, string>}>
@@ -508,9 +515,18 @@ final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, Graphi
 		return true;
 	}
 
+	/**
+	 * The graphics' files written before a moment, in the folder's order: what older() and each() both read.
+	 *
+	 * @param int $before The moment.
+	 * @return list<string>
+	 */
+	private function filesBefore( int $before ): array {
+		return array_keys( array_filter( $this->files, fn( string $bytes, string $name ): bool => null !== GraphicToken::ofFile( $name ) && ( $this->written[ $name ] ?? 0 ) < $before, ARRAY_FILTER_USE_BOTH ) );
+	}
+
 	public function older( int $before, int $most ): array {
-		$names = array_keys( array_filter( $this->files, fn( string $bytes, string $name ): bool => null !== GraphicToken::ofFile( $name ) && ( $this->written[ $name ] ?? 0 ) < $before, ARRAY_FILTER_USE_BOTH ) );
-		return array_slice( $names, 0, $most );
+		return array_slice( $this->filesBefore( $before ), 0, $most );
 	}
 
 	/**
@@ -522,7 +538,7 @@ final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, Graphi
 		if ( null !== $this->folderFails ) {
 			throw $this->folderFails;
 		}
-		$names = array_keys( array_filter( $this->files, fn( string $bytes, string $name ): bool => null !== GraphicToken::ofFile( $name ) && ( $this->written[ $name ] ?? 0 ) < $before, ARRAY_FILTER_USE_BOTH ) );
+		$names = $this->filesBefore( $before );
 		foreach ( array_chunk( $names, max( 1, $size ) ) as $batch ) {
 			if ( ! $each( $batch ) ) {
 				return;
@@ -599,6 +615,7 @@ final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, Graphi
 	}
 
 	public function taking( int ...$decks ): array {
+		$this->decksAsked[] = $decks;
 		return array_values( array_filter( $decks, $this->takes( ... ) ) );
 	}
 

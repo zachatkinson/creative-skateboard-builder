@@ -93,6 +93,6 @@ final class ListWords {
 		if ( array() === $values ) {
 			return $last;
 		}
-		return sprintf( $last_two, implode( _x( ', ', 'between values in a list', 'creative-skateboard-builder' ), $values ), $last );
+		return sprintf( $last_two, Listed::of( $values ), $last );
 	}
 }

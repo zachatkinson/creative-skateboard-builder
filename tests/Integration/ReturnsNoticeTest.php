@@ -2,7 +2,7 @@
 /**
  * The returns notice at the review: said only for a build the shop will assemble.
  *
- * @package CreativeBranding\SkateboardBuilder
+ * @package CreativeBranding\SkateboardBuilder\Tests
  */
 
 declare( strict_types=1 );

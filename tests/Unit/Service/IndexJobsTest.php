@@ -86,17 +86,11 @@ final class IndexJobsTest extends TestCase {
 		$this->saved     = new SavedSources( array( '_cbuild_specs' ) );
 		$this->layers     = new InMemoryLayerImages();
 		$this->renditions = new InMemoryLayerRenditions();
-		$this->jobs      = ( new IndexJobs(
-			new SpecIndexer( $this->index, $this->settings, $this->clock, $this->source ),
-			$this->index,
-			$this->catalogue,
-			$this->queue,
-			$this->store,
-			$this->settings,
-			$this->clock,
-			$this->logger,
-			$this->kits,
-			$this->saved ) )->withRenditions( $this->made() );
+		$this->jobs       = $this->jobsOver( $this->source );
+	}
+
+	private function jobsOver( \CreativeBranding\SkateboardBuilder\Port\SpecSource $source ): IndexJobs {
+		return ( new IndexJobs( new SpecIndexer( $this->index, $this->settings, $this->clock, $source ), $this->index, $this->catalogue, $this->queue, $this->store, $this->settings, $this->clock, $this->logger, $this->kits, $this->saved ) )->withRenditions( $this->made() );
 	}
 
 	private function made(): PartRenditions {
@@ -318,13 +312,21 @@ final class IndexJobsTest extends TestCase {
 		self::assertSame( array( 7 ), array_map( static fn( array $queued ): int => $queued[1]['part'], $this->queue->distinct ) );
 	}
 
-	public function test_a_parts_job_that_fails_is_logged_and_tried_again_after_a_longer_wait_each_time(): void {
+	/**
+	 * The jobs over a spec source that fails every read, once for the two cases that need it (the 1.11.0 release
+	 * audit's ALL-K5-24).
+	 */
+	private function failingJobs(): IndexJobs {
 		$failing = new class() implements \CreativeBranding\SkateboardBuilder\Port\SpecSource {
 			public function read( int ...$partIds ): array {
 				throw new RuntimeException( 'the database went away' );
 			}
 		};
-		$jobs    = ( new IndexJobs( new SpecIndexer( $this->index, $this->settings, $this->clock, $failing ), $this->index, $this->catalogue, $this->queue, $this->store, $this->settings, $this->clock, $this->logger, $this->kits, $this->saved ) )->withRenditions( $this->made() );
+		return $this->jobsOver( $failing );
+	}
+
+	public function test_a_parts_job_that_fails_is_logged_and_tried_again_after_a_longer_wait_each_time(): void {
+		$jobs = $this->failingJobs();
 		$this->catalogue->products[7] = array( 7 );
 		$now                          = $this->clock->now()->getTimestamp();
 
@@ -448,7 +450,7 @@ final class IndexJobsTest extends TestCase {
 
 		// The process dies: the same batch runs again when the queue retries the action, and the place is still there.
 		$halfway     = $this->index->rows;
-		$fresh       = ( new IndexJobs( new SpecIndexer( $this->index, $this->settings, $this->clock, $this->source ), $this->index, $this->catalogue, $this->queue, $this->store, $this->settings, $this->clock, $this->logger, $this->kits, $this->saved ) )->withRenditions( $this->made() );
+		$fresh       = $this->jobsOver( $this->source );
 		$fresh->runReindex();
 		self::assertSame( 2, $fresh->state()?->position );
 		self::assertSame( array_keys( $halfway ), range( 1, 100 ) );
@@ -533,7 +535,7 @@ final class IndexJobsTest extends TestCase {
 				return array_fill_keys( $partIds, array() );
 			}
 		};
-		$jobs         = ( new IndexJobs( new SpecIndexer( $this->index, $this->settings, $this->clock, $asking ), $this->index, $this->catalogue, $this->queue, $this->store, $this->settings, $this->clock, $this->logger, $this->kits, $this->saved ) )->withRenditions( $this->made() );
+		$jobs         = $this->jobsOver( $asking );
 		$asking->jobs = $jobs;
 		$this->queue->running['cbuild_reindex'] = true;
 		unset( $this->queue->pending['cbuild_reindex'] );
@@ -564,12 +566,7 @@ final class IndexJobsTest extends TestCase {
 
 	public function test_a_reindex_run_now_stops_at_a_batch_that_fails_and_leaves_its_retry_to_the_queue(): void {
 		$this->parts( 1, 2, 3 );
-		$failing = new class() implements \CreativeBranding\SkateboardBuilder\Port\SpecSource {
-			public function read( int ...$partIds ): array {
-				throw new RuntimeException( 'the database went away' );
-			}
-		};
-		$jobs    = ( new IndexJobs( new SpecIndexer( $this->index, $this->settings, $this->clock, $failing ), $this->index, $this->catalogue, $this->queue, $this->store, $this->settings, $this->clock, $this->logger, $this->kits, $this->saved ) )->withRenditions( $this->made() );
+		$jobs = $this->failingJobs();
 		$state   = $jobs->reindexNow();
 		self::assertSame( 1, $state?->failures );
 		self::assertTrue( $state->isRunning() );
@@ -663,7 +660,7 @@ final class IndexJobsTest extends TestCase {
 				throw new RuntimeException( 'gone' );
 			}
 		};
-		$jobs           = ( new IndexJobs( new SpecIndexer( $this->index, $this->settings, $this->clock, $deleting ), $this->index, $this->catalogue, $this->queue, $this->store, $this->settings, $this->clock, $this->logger, $this->kits, $this->saved ) )->withRenditions( $this->made() );
+		$jobs           = $this->jobsOver( $deleting );
 		$deleting->jobs = $jobs;
 		$jobs->runReindex();
 		$state = $jobs->state();

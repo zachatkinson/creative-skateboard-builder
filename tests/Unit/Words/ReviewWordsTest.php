@@ -73,7 +73,6 @@ final class ReviewWordsTest extends TestCase {
 		}
 	}
 
-	// D-2509: the order's note where the refund is recorded but the gateway can't send it.
 	public function test_the_plugins_reasons_are_told_in_the_readers_language_and_the_shops_as_written(): void {
 		// D-2694: kept in English, translated where read.
 		$kept = ReviewWords::kept( PrintSettings::read( null ) );
@@ -88,6 +87,7 @@ final class ReviewWordsTest extends TestCase {
 		}
 	}
 
+	// D-2509: the order's note where the refund is recorded but the gateway can't send it.
 	public function test_a_refund_paid_by_hand_is_said_to_staff(): void {
 		// #330 (D-3176): no refund is recorded at the refusal; staff pay it, then mark it.
 		self::assertSame( 'The deck isn\'t refunded yet, as the payment method can\'t send refunds. Pay the shopper back yourself, then press Mark as paid back in the Your own graphic box, which records the refund.', ReviewWords::byHand() );

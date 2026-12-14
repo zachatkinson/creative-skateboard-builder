@@ -16,12 +16,10 @@ use CreativeBranding\SkateboardBuilder\Service\BuildCart;
 use CreativeBranding\SkateboardBuilder\Service\BuildLines;
 use CreativeBranding\SkateboardBuilder\Service\CartRefusal;
 use CreativeBranding\SkateboardBuilder\Service\Verdict;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\CountingUuids;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryCart;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -56,7 +54,7 @@ final class BuildLinesTest extends TestCase {
 	protected function setUp(): void {
 		$this->kits   = new InMemoryKits();
 		$this->cart   = new InMemoryCart();
-		$this->builds = new BuildCart( $this->kits, $this->cart, new InMemoryShopSettings(), new CountingUuids(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
+		$this->builds = Answers::buildCart( $this->kits, $this->cart );
 		$this->lines  = new BuildLines( $this->cart, $this->kits, $this->builds );
 		$this->kits->add( self::KIT, Shop::kit(), Shop::parts() );
 		// The cart tells the service of each change, as WooCommerce's hooks do, the service's own among them.

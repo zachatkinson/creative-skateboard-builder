@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Hooks\CardHooks;
 use CreativeBranding\SkateboardBuilder\Port\CheckRuns;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryCheckRuns;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use PHPUnit\Framework\TestCase;
 
@@ -22,21 +23,7 @@ use PHPUnit\Framework\TestCase;
 final class CardHooksTermTest extends TestCase {
 
 	public function test_only_a_product_category_a_brand_or_an_attribute_term_moves_anything(): void {
-		$runs  = new class() implements CheckRuns {
-			public int $changed = 0;
-
-			public function last(): ?array {
-				return null;
-			}
-
-			public function keep( int $ran, array $findings ): void {
-				unset( $ran, $findings );
-			}
-
-			public function changed(): void {
-				++$this->changed;
-			}
-		};
+		$runs  = new InMemoryCheckRuns();
 		$built = 0;
 		$kits  = new InMemoryKits();
 		$hooks = new CardHooks(

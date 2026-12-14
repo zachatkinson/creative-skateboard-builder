@@ -2,7 +2,7 @@
 /**
  * A changelog fragment is text: no control byte gets into the release's entry.
  *
- * @package CreativeBranding\SkateboardBuilder
+ * @package CreativeBranding\SkateboardBuilder\Tests
  */
 
 declare( strict_types=1 );

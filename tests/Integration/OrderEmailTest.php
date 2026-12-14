@@ -105,6 +105,22 @@ final class OrderEmailTest extends CartTestCase {
 		return $plain ? $email->get_content_plain() : $email->get_content_html();
 	}
 
+	/**
+	 * CI's HPOS sync leg on f7f23ac9 (D-3415): where the mailer the suite began with kept its hooks, `freshMailer()` left
+	 * them on beside the new mailer's, so the order's details, and the notes after them, were said twice. A mailer made
+	 * again within a test stands for it on every leg.
+	 */
+	public function test_the_mailer_made_again_hooks_the_orders_details_once(): void {
+		self::freshMailer();
+		$hooked = 0;
+		foreach ( $GLOBALS['wp_filter']['woocommerce_email_order_details']->callbacks ?? array() as $callbacks ) {
+			foreach ( $callbacks as $callback ) {
+				$hooked += is_array( $callback['function'] ) && $callback['function'][0] instanceof \WC_Emails && 'order_details' === $callback['function'][1] ? 1 : 0;
+			}
+		}
+		self::assertSame( 1, $hooked );
+	}
+
 	public function test_a_plain_text_email_says_the_build_in_words_and_its_lead_time_and_notice_once(): void {
 		$order = $this->order( true );
 		$text  = self::email( $order, true );

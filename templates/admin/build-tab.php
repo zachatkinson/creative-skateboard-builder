@@ -7,7 +7,7 @@
  * @var string $marker The name of the panel's last field.
  * @var array{string, string} $mount The admin kit's mount around the sections, its start and its end; empty on a product
  *                                   that is not a kit (D-609).
- * @var list<array{id: string, title: string, intro: string, refused: bool, problems: list<array{error: string, field: string, text: string}>, groups: list<array{id: string, legend: string, moves: bool, fold: string, open: bool, fields: list<array<string, mixed>>, more: list<array<string, mixed>>, hidden?: bool, remove?: string, card?: array{count: string}}>, add: string}> $sections The tab's sections. None on a product that is not a kit.
+ * @var list<array{id: string, title: string, intro: string, refused: bool, problems: list<array{error: string, field: string, text: string}>, groups: list<array{id: string, legend: string, moves: bool, fold: string, open: bool, fields: list<array<string, mixed>>, more: list<array<string, mixed>>, hidden?: bool, remove?: string, removeNamed?: string, card?: array{count: string}}>, add: string}> $sections The tab's sections. None on a product that is not a kit.
  */
 
 declare( strict_types=1 );
@@ -244,7 +244,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						<?php endif; ?>
 						<?php if ( $cbuild_adds ) : ?>
 							<?php // Shown by the script, which empties the row and hides it; without it, a row emptied is not saved. Named by one pattern with the row's name (UX-4, D-1800). ?>
-							<p class="cbuild-kit-remove"><button type="button" class="button" data-cbuild-remove id="<?php echo esc_attr( $cbuild_group['id'] . '-remove' ); ?>" hidden><span aria-hidden="true"><?php echo esc_html( $cbuild_group['remove'] ?? '' ); ?></span><span class="screen-reader-text"><?php echo esc_html( $cbuild_group['removeNamed'] ); ?></span></button></p>
+							<p class="cbuild-kit-remove"><button type="button" class="button" data-cbuild-remove id="<?php echo esc_attr( $cbuild_group['id'] . '-remove' ); ?>" hidden><span aria-hidden="true"><?php echo esc_html( $cbuild_group['remove'] ?? '' ); ?></span><span class="screen-reader-text"><?php echo esc_html( $cbuild_group['removeNamed'] ?? '' ); ?></span></button></p>
 						<?php endif; ?>
 					</<?php echo esc_html( $cbuild_tag ); ?>>
 				<?php endforeach; ?>

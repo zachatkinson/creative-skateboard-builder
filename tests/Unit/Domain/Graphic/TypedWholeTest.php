@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Graphic;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\TypedWhole;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -38,15 +39,11 @@ final class TypedWholeTest extends TestCase {
 		self::assertNull( TypedWhole::within( '', 0, 20 ), 'nothing typed is not 0' );
 	}
 
+	/**
+	 * Read by `SourceCode`, comments left out, in any of the pattern's spellings: `\d`, `[0-9]` or `[\d]` (the 1.11.0
+	 * release audit's ALL-K3-15).
+	 */
 	public function test_no_file_writes_the_pattern_of_its_own(): void {
-		$src   = dirname( __DIR__, 4 ) . '/src/';
-		$found = array();
-		$files = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $src, \FilesystemIterator::SKIP_DOTS ) );
-		foreach ( $files as $file ) {
-			if ( $file instanceof \SplFileInfo && 'php' === $file->getExtension() && 'TypedWhole.php' !== $file->getFilename() && str_contains( (string) file_get_contents( $file->getPathname() ), '\d{1,5}' ) ) {
-				$found[] = substr( $file->getPathname(), strlen( $src ) );
-			}
-		}
-		self::assertSame( array(), $found );
+		self::assertSame( array( 'Domain/Graphic/TypedWhole.php' ), SourceCode::matching( '/(?:\\\\d|\[0-9\]|\[\\\\d\])\{1,5\}/' ) );
 	}
 }

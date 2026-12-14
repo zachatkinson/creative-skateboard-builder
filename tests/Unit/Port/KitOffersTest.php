@@ -22,7 +22,8 @@ use ReflectionClass;
  * The 1.8.0 release audit's COH-16 (D-2051): `Port\Kits` held three jobs, reading the kits, what their slots offer,
  * and what is kept of the parts, and `WooKits` answered all three in 583 lines. The cache is `Port\KitCache` (D-1823);
  * the offers are `Port\KitOffers`, answered by `Adapter\WooKitOffers`. `Kits` extends `KitOffers`, so it keeps every
- * method 1.7.0 calls through it until 1.10.0, and a caller that needs only the offers is given the narrower port.
+ * method a caller of the previous release reaches through it (its container, `tests/Fixtures/previous-release`, lists
+ * `Adapter\WooKits` as `Kits`), and a caller that needs only the offers is given the narrower port.
  */
 final class KitOffersTest extends TestCase {
 
@@ -33,11 +34,11 @@ final class KitOffersTest extends TestCase {
 		self::assertSame( self::OFFERS, $methods );
 	}
 
-	public function test_kits_stays_whole_until_1_9_0_and_is_the_narrower_port_too(): void {
+	public function test_kits_stays_whole_for_the_previous_releases_container_and_is_the_narrower_port_too(): void {
 		$kits = new ReflectionClass( Kits::class );
 		self::assertTrue( $kits->isSubclassOf( KitOffers::class ) );
 		foreach ( self::OFFERS as $method ) {
-			self::assertTrue( $kits->hasMethod( $method ), $method . ' is still a method of Kits, which 1.7.0 calls it through' );
+			self::assertTrue( $kits->hasMethod( $method ), $method . ' is still a method of Kits, which the previous release\'s callers reach it through' );
 		}
 	}
 

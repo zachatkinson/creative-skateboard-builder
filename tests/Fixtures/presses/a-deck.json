@@ -322,7 +322,7 @@
                 },
                 "search": {
                     "shown": false,
-                    "label": "Search decks",
+                    "label": "Search deck",
                     "hint": "Brand or graphic",
                     "name": "cbuild[_q]",
                     "value": "",
@@ -764,7 +764,7 @@
                 },
                 "search": {
                     "shown": false,
-                    "label": "Search decks",
+                    "label": "Search deck",
                     "hint": "Brand or graphic",
                     "name": "cbuild[_q]",
                     "value": "",

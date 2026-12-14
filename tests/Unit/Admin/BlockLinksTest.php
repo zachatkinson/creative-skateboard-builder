@@ -2,7 +2,7 @@
 /**
  * The IDs the Builder block's sidebar links lead to, handed to its editor script (COH-T-9, D-3105).
  *
- * @package CreativeBranding\SkateboardBuilder
+ * @package CreativeBranding\SkateboardBuilder\Tests
  */
 
 declare( strict_types=1 );
@@ -18,6 +18,11 @@ use PHPUnit\Framework\TestCase;
 final class BlockLinksTest extends TestCase {
 
 	private const string HANDLE = 'creative-skateboard-builder-builder-editor-script';
+
+	// Cleared before as well as after, so a record a test reads exactly holds its own calls alone (ALL-K-5).
+	protected function setUp(): void {
+		unset( $GLOBALS['cbuild_test_scripts'], $GLOBALS['cbuild_test_script_calls'] );
+	}
 
 	protected function tearDown(): void {
 		unset( $GLOBALS['cbuild_test_scripts'], $GLOBALS['cbuild_test_script_calls'] );

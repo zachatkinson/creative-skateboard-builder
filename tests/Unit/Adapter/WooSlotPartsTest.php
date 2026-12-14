@@ -26,6 +26,11 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass( WooSlotParts::class )]
 final class WooSlotPartsTest extends TestCase {
 
+	// Cleared before as well as after, so a record a test reads exactly holds its own calls alone (ALL-K-5).
+	protected function setUp(): void {
+		unset( $GLOBALS['cbuild_test_terms'], $GLOBALS['cbuild_test_term_queries'] );
+	}
+
 	protected function tearDown(): void {
 		unset( $GLOBALS['cbuild_test_terms'], $GLOBALS['cbuild_test_term_queries'] );
 	}

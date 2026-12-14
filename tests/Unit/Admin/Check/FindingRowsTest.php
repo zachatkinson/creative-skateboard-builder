@@ -61,8 +61,8 @@ final class FindingRowsTest extends TestCase {
 		self::assertSame(
 			array(
 				'kit'   => 'Street kit',
-				'about' => 'The kit\'s slots',
-				'name'  => 'The kit\'s slots',
+				'about' => 'The kit\'s presets',
+				'name'  => 'The kit\'s presets',
 				'sku'   => '',
 				'link'  => 'https://shop.test/wp-admin/post.php?post=3&action=edit#cbuild-kit-presets',
 				'says'  => FindingSentence::of( $broken ),
@@ -70,7 +70,7 @@ final class FindingRowsTest extends TestCase {
 			),
 			$first
 		);
-		self::assertSame( 'https://shop.test/wp-admin/post.php?post=3&action=edit#cbuild-kit-slots', $second['link'] );
+		self::assertSame( array( 'The kit\'s slots', 'https://shop.test/wp-admin/post.php?post=3&action=edit#cbuild-kit-slots' ), array( $second['about'], $second['link'] ), 'the words name where the link leads (ALL-K2-2)' );
 		self::assertSame( '', $this->rows->of( array( new CheckFinding( CatalogueCheck::PRESET ) ) )[0]['sku'] );
 	}
 

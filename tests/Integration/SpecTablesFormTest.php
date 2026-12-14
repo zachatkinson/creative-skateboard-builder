@@ -694,7 +694,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 		self::assertNull( $next );
 		$form = self::described( $screen, 'cbuild-chart', array( 'table' => $id ) );
 		self::assertNotNull( $form );
-		self::assertSame( 'WordPress did not save the chart. The rows are still here to save again. If it happens again, WooCommerce > Status > Logs says why.', $form['errors']['name'] );
+		self::assertSame( 'WordPress did not save the chart, and the rows are still here. Save them again, and if it happens again, look in WooCommerce > Status > Logs for why.', $form['errors']['name'] );
 		self::assertSame( array( '159' ), array_column( self::field( $form, 'sizes' )['rows'], 'size' ), 'the rows as they were typed' );
 		self::assertCount( 1, $logger->entries );
 		self::assertSame( 'error', $logger->entries[0]['level'] );

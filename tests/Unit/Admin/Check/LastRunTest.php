@@ -11,9 +11,9 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\Check;
 
 use CreativeBranding\SkateboardBuilder\Admin\Check\CheckAnswer;
 use CreativeBranding\SkateboardBuilder\Admin\Check\LastRun;
-use CreativeBranding\SkateboardBuilder\Port\CheckRuns;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryCheckRuns;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -26,7 +26,7 @@ use PHPUnit\Framework\TestCase;
 final class LastRunTest extends TestCase {
 
 	public function test_a_run_is_kept_as_its_time_and_its_findings_codes_and_ids(): void {
-		$runs = self::runs();
+		$runs = new InMemoryCheckRuns();
 		( new LastRun( $runs ) )->keep(
 			new \DateTimeImmutable( '@1796500000' ),
 			array(
@@ -61,11 +61,11 @@ final class LastRunTest extends TestCase {
 	}
 
 	public function test_no_run_kept_is_none_read(): void {
-		self::assertNull( ( new LastRun( self::runs() ) )->recalled() );
+		self::assertNull( ( new LastRun( new InMemoryCheckRuns() ) )->recalled() );
 	}
 
 	public function test_a_kept_run_is_read_back_as_its_findings_its_time_and_whether_it_is_stale(): void {
-		$runs       = self::runs();
+		$runs       = new InMemoryCheckRuns();
 		$runs->last = array(
 			'ran'      => 1796500000,
 			'fresh'    => true,
@@ -91,7 +91,7 @@ final class LastRunTest extends TestCase {
 	}
 
 	public function test_a_kept_finding_with_no_code_is_dropped_and_what_is_not_its_type_is_nothing(): void {
-		$runs       = self::runs();
+		$runs       = new InMemoryCheckRuns();
 		$runs->last = array(
 			'ran'      => 1796500000,
 			'fresh'    => true,
@@ -134,38 +134,5 @@ final class LastRunTest extends TestCase {
 		self::assertFalse( $answer->stale );
 		self::assertFalse( $answer->asked );
 		self::assertNull( $answer->offered );
-	}
-
-	/**
-	 * Runs kept in memory.
-	 */
-	private static function runs(): CheckRuns {
-		return new class() implements CheckRuns {
-
-			/**
-			 * The last run kept.
-			 *
-			 * @var array{ran: int, findings: list<array<mixed>>, fresh: bool}|null
-			 */
-			public ?array $last = null;
-
-			/**
-			 * What keep() was given.
-			 *
-			 * @var array<mixed>
-			 */
-			public array $kept = array();
-
-			public function last(): ?array {
-				return $this->last;
-			}
-
-			public function keep( int $ran, array $findings ): void {
-				$this->kept = array( $ran, $findings );
-			}
-
-			public function changed(): void {
-			}
-		};
 	}
 }

@@ -2,7 +2,7 @@
 /**
  * "Build a complete with this deck" on a deck's own page.
  *
- * @package CreativeBranding\SkateboardBuilder
+ * @package CreativeBranding\SkateboardBuilder\Tests
  */
 
 declare( strict_types=1 );

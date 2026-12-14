@@ -9,10 +9,12 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
+use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintBand;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintFloor;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\TypedWhole;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -178,8 +180,7 @@ final class PrintTermFields {
 				// The longest bleed typed, under 1/2 in: a nought, a point and three decimals, thousandths as it is kept.
 				'max'   => strlen( '0.000' ),
 				'mode'  => 'decimal',
-				/* translators: Inches, shown after a number: 0.125 in. */
-				'unit'  => __( 'in', 'creative-skateboard-builder' ),
+				'unit'  => Labels::sign( Unit::Inch ),
 			),
 			PrintSettings::REASONS_KEY => array(
 				'label'       => __( 'Reasons to refuse a graphic', 'creative-skateboard-builder' ),
