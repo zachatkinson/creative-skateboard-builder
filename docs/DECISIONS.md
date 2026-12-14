@@ -1943,6 +1943,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3255 · Approve for print stays on an order not paid, with a warning first, and the email says printing waits for payment · 2026-12-14](#d-3255--approve-for-print-stays-on-an-order-not-paid-with-a-warning-first-and-the-email-says-printing-waits-for-payment--2026-12-14)
 - [D-3256 · The staff box gives the print resolution once approved, what it would be while waiting, and none once refused · 2026-12-14](#d-3256--the-staff-box-gives-the-print-resolution-once-approved-what-it-would-be-while-waiting-and-none-once-refused--2026-12-14)
 - [D-3257 · The deck's note in the cart sits in a span with a class of the builder's own, for Creative Checkout to style · 2026-12-14](#d-3257--the-decks-note-in-the-cart-sits-in-a-span-with-a-class-of-the-builders-own-for-creative-checkout-to-style--2026-12-14)
+- [D-3340 · One placement rule for every placed layer and graphic, and one held geometry for every placed image · 2026-12-14](#d-3340--one-placement-rule-for-every-placed-layer-and-graphic-and-one-held-geometry-for-every-placed-image--2026-12-14)
 
 ## The decisions
 
@@ -27186,5 +27187,19 @@ The builder's own script gains nothing: every signal was already there, or is th
 - **Creative Checkout** styles it in its own repository; the issue text is in lane D's handback.
 
 **Tests.** `GraphicCheckoutTest::test_the_store_api_refuses_the_build_in_words_until_both_are_confirmed`: the span in the classic cart's item data and in the Store API's `item_data[].display`. Red before: "the classic cart. Failed asserting that '`<dl class="variation">`…' contains '`<span class="cbuild-graphic-note">`Printed once the shop approves it.'". Break: the display left out, the same red.
+
+**Status:** Accepted.
+
+### D-3340 · One placement rule for every placed layer and graphic, and one held geometry for every placed image · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-H-1 (should-fix). A layer placed from `--cbuild-layer-x/y/width/height` at its inline start was written three times: `inline/board-layer.css` (the board's layers), the `cbuild-placed-art` mixin in `_tokens.scss` (the board's graphic and the deck's photo's place) and `inline/graphic-deck.css` (the editor's deck and staff's proof). The geometry a theme's `img{height:auto}` undoes was held twice, in `_board.scss` (D-3130) and `graphic-deck.css` (D-2946). 1.10.0's ALL-H-1 was one of those copies given a physical `left`.
+
+**Decision.**
+
+- **One home, `inline/board-layer.css`.** Not the mixin: the order's screens and staff's Your own graphic box print the inline sheets as they are, and a Sass mixin can't reach them. Its `:where()` rule names the six selectors (the board's and an order's layers, the board's graphic image, the deck's photo's place, the deck's pieces and the art), with the `auto` fallbacks and `box-sizing` the deck's copy had; without a value a size was `auto` already, so the board's layers draw as before. The mixin and the deck's copy go.
+- **One held geometry.** One rule names the three images, each selector at the weight it had (a selector list keeps each one's own), and sets `object-fit: fill`, as the mixin did, over the board's own `contain`.
+- **Staff's box prints `Sheets::BOARD_LAYER` before the deck's sheet**, as the builder's stylesheet takes it in (`_board.scss`) before the editor's (`_graphic.scss`), so later rules still win as they did.
+
+**Tests.** `tests/js/style-one-home.test.ts`: `inset-inline-start: var(--cbuild-layer-x)` in one sheet, and the held geometry there. Red before: "places a layer from --cbuild-layer-x in one rule" received `builder/style/_tokens.scss: 1, inline/graphic-deck.css: 1` beside board-layer.css. `GraphicReviewTest::test_the_proofs_sheet_places_its_pieces_by_the_one_placement_rule` holds the box's sheet. The visual set is unchanged (`tools/visual.sh`).
 
 **Status:** Accepted.

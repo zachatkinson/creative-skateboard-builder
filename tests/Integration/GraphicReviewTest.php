@@ -136,6 +136,16 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertStringNotContainsString( 'cbuild-proof--wood', $this->box(), 'where the shop prints white' );
 	}
 
+	// ALL-H-1 (D-3340): the proof's art and guides are placed by the one placement rule, which the box prints before the
+	// deck's own sheet, as the builder's stylesheet takes it in before the editor's.
+	public function test_the_proofs_sheet_places_its_pieces_by_the_one_placement_rule(): void {
+		$this->box();
+		$after  = implode( '', (array) wp_styles()->get_data( GraphicReviewBox::STYLE, 'after' ) );
+		$placed = strpos( $after, 'inset-inline-start:var(--cbuild-layer-x)' );
+		self::assertNotFalse( $placed, 'the placement rule is printed' );
+		self::assertLessThan( (int) strpos( $after, '.cbuild-graphic__bleed' ), $placed, 'before the deck\'s own sheet' );
+	}
+
 	public function test_the_box_shows_the_proof_and_the_forms_to_staff_on_an_order_with_a_graphic_alone(): void {
 		$box = $this->box();
 		self::assertStringContainsString( 'Waiting for approval. Nothing prints until you approve it.', $box );
