@@ -15,7 +15,18 @@ use CreativeBranding\SkateboardBuilder\Admin\Check\FindingSentence;
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 use CreativeBranding\SkateboardBuilder\Admin\SpecProblem;
 use CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartWords;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\MeasureError;
+use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerError;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecError;
+use CreativeBranding\SkateboardBuilder\Port\UploadRefused;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
+use CreativeBranding\SkateboardBuilder\Service\ChartNotSaved;
+use CreativeBranding\SkateboardBuilder\Service\LayerCheck;
+use CreativeBranding\SkateboardBuilder\Service\PackOnSize;
+use CreativeBranding\SkateboardBuilder\Service\PackWheels;
+use CreativeBranding\SkateboardBuilder\Service\SpecImport;
+use CreativeBranding\SkateboardBuilder\Service\SpecTableEditor;
+use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -41,7 +52,7 @@ final class SentencesTest extends TestCase {
 			'rows_too_many'      => 'The file has more than 5,000 rows. Split it into smaller files.',
 			'key_column_missing' => 'The file has no column for what parts are matched by. Add an id or a sku column, or change the choice below.',
 			'column_twice'       => 'A column is in the file twice. Keep one of each.',
-			'no_spec_columns'    => 'The file has no spec columns, so there is nothing to import.',
+			'no_spec_columns'    => 'The file has no spec columns, so there is nothing to import. Add a column for each spec, and choose the file again.',
 			'import_running'     => 'An import is running. Wait for it to finish.',
 			'something_new'      => 'something_new',
 			''                   => '',
@@ -55,27 +66,27 @@ final class SentencesTest extends TestCase {
 		self::assertSame( array( '8.6 in', '8.375 in' ), Sentences::ends( "8.6000\t8.3750" ) );
 		self::assertSame( array( '9 in', '0 in' ), Sentences::ends( '9.0000' ), 'a text with one end is not an error' );
 		$GLOBALS['cbuild_test_decimal'] = ',';
-		self::assertSame( 'The narrowest deck, 8,6 in, is wider than the widest deck, 8,375 in.', Sentences::rowProblem( 'deck_range_reversed', "8.6000\t8.3750" ) );
+		self::assertSame( 'The narrowest deck, 8,6 in, is wider than the widest deck, 8,375 in. Check the two widths on this row.', Sentences::rowProblem( 'deck_range_reversed', "8.6000\t8.3750" ) );
 	}
 
 	public function test_each_problem_with_a_row_has_its_sentence_and_names_what_the_row_held(): void {
 		$sentences = array(
 			'key_missing'              => 'The row does not say which part it is for. Fill in its id or sku.',
 			'key_twice'                => '"YEA-DK" is in the file more than once. Keep one row for it.',
-			'part_missing'             => 'No product is "YEA-DK".',
+			'part_missing'             => 'No product is "YEA-DK". Check the id or sku in the row.',
 			'sku_mismatch'             => 'The product with this ID does not have the SKU "YEA-DK". Check the row is for this shop, or match parts by SKU.',
 			'table_unknown'            => 'There is no chart named "YEA-DK". Add it under Spec tables first.',
 			'table_ambiguous'          => 'More than one chart is named "YEA-DK". Rename one under Spec tables.',
 			'size_missing'             => 'The chart has no size "YEA-DK". Add it under Spec tables, or use a size the chart has.',
 			'size_long'                => 'The size is too long. Use 40 characters or fewer.',
 			'table_missing'            => 'That chart is no longer there. Choose another.',
-			'deck_range_reversed'      => 'The narrowest deck, 8.6 in, is wider than the widest deck, 8.375 in.',
+			'deck_range_reversed'      => 'The narrowest deck, 8.6 in, is wider than the widest deck, 8.375 in. Check the two widths on this row.',
 			'measure_malformed'        => '"YEA-DK" is not a measurement. Use a number, or a fraction such as 8 1/4.',
 			'measure_zero_denominator' => '"YEA-DK" has a fraction that divides by zero. Use a number, or a fraction such as 8 1/4.',
 			'measure_negative'         => '"YEA-DK" is below zero. Use 0 or more.',
-			'spec_not_positive'        => '"YEA-DK" must be more than 0.',
+			'spec_not_positive'        => '"YEA-DK" must be more than 0. Use a number above 0.',
 			'spec_too_many'            => '"YEA-DK" is too large a number. Use a smaller one.',
-			'something_new'            => '"YEA-DK" is not a value this field takes.',
+			'something_new'            => '"YEA-DK" is not a value this field takes. Use one of the choices it offers.',
 			'pack_on_size'             => 'A pack is listed on its product\'s row, not on a size\'s. Put these wheels on the row of YEA-DK.',
 		);
 		foreach ( $sentences as $code => $sentence ) {
@@ -95,7 +106,7 @@ final class SentencesTest extends TestCase {
 			self::assertSame( 'Deck width was not saved: ' . $said, ProblemWords::of( 'deck_width', $code, '0' ), 'Part specs: ' . $code );
 			self::assertSame( 'Deck width: ' . $said, ChartWords::figure( 'Deck width', '0', $code ), 'Spec tables: ' . $code );
 		}
-		self::assertSame( '"0" must be more than 0.', Sentences::rowProblem( 'spec_not_positive', '0' ), 'a set size of 0 in a CSV' );
+		self::assertSame( '"0" must be more than 0. Use a number above 0.', Sentences::rowProblem( 'spec_not_positive', '0' ), 'a set size of 0 in a CSV' );
 		// The bushings' colour, no SpecKey case, by its own name; a key this version has no name for, by the key (D-2011).
 		$unknown = SpecProblem::sentence( 'spec_unknown_choice', 'teal' );
 		self::assertSame( 'Bushing colour was not saved: ' . $unknown, ProblemWords::of( 'bushing_colour', 'spec_unknown_choice', 'teal' ) );
@@ -106,19 +117,19 @@ final class SentencesTest extends TestCase {
 	// is not a layer image's.
 	public function test_each_reason_a_layer_image_is_refused_has_its_sentence(): void {
 		$sentences = array(
-			'layer_not_image'  => array( '4o4', 'Layer image was not saved: "4o4" is not the ID of an image in the Media Library.' ),
-			'layer_not_found'  => array( 'deck.png', 'Layer image was not saved: no image in the Media Library has the file name "deck.png".' ),
+			'layer_not_image'  => array( '4o4', 'Layer image was not saved: "4o4" is not the ID of an image in the Media Library. Use the ID or the file name of an image there.' ),
+			'layer_not_found'  => array( 'deck.png', 'Layer image was not saved: no image in the Media Library has the file name "deck.png". Upload the image first, or check its file name.' ),
 			'layer_ambiguous'  => array( "deck.png\t11, 12, 40", 'Layer image was not saved: more than one image in the Media Library has the file name "deck.png" (IDs 11, 12 and 40). Use the ID of the one you mean.' ),
-			'layer_wrong_type' => array( 'image/jpeg', 'Layer image was not saved: it is image/jpeg, and a layer must be a PNG, WebP or AVIF with a transparent background.' ),
+			'layer_wrong_type' => array( 'image/jpeg', 'Layer image was not saved: it is image/jpeg, and a layer must be a PNG, WebP or AVIF with a transparent background. Export the cut-out as one of those.' ),
 			'layer_unreadable' => array( 'image/avif', 'Layer image was not saved: it is image/avif, and this server\'s image library cannot read that type. Upload the cut-out as a PNG or WebP, or ask your host to turn on AVIF in GD or Imagick.' ),
 			'layer_opaque'     => array( 'image/png', 'Layer image was not saved: its corners are not transparent. Export the cut-out with a transparent background.' ),
-			'layer_too_small'  => array( "image/png\t1200\t3400", 'Layer image was not saved: it is too small for the size the picture draws this part. It needs at least 1,200 pixels across or 3,400 along.' ),
+			'layer_too_small'  => array( "image/png\t1200\t3400", 'Layer image was not saved: it is too small for the size the picture draws this part. It needs at least 1,200 pixels across or 3,400 along. Upload a larger cut-out.' ),
 		);
 		foreach ( $sentences as $code => [ $text, $sentence ] ) {
 			self::assertSame( $sentence, Sentences::layer( $code, $text ), $code );
 			self::assertSame( $sentence, Sentences::rowProblem( $code, $text ), 'the import says the same: ' . $code );
 		}
-		self::assertSame( 'Layer image was not saved: it is too small for the size the picture draws this part. It needs at least 0 pixels across or 0 along.', Sentences::layer( 'layer_too_small', 'image/png' ), 'pixels not given are none' );
+		self::assertSame( 'Layer image was not saved: it is too small for the size the picture draws this part. It needs at least 0 pixels across or 0 along. Upload a larger cut-out.', Sentences::layer( 'layer_too_small', 'image/png' ), 'pixels not given are none' );
 		self::assertSame( 'Layer image was not saved: more than one image in the Media Library has the file name "deck.png" (IDs ). Use the ID of the one you mean.', Sentences::layer( 'layer_ambiguous', 'deck.png' ), 'IDs not given are none' );
 		self::assertNull( Sentences::layer( 'measure_negative', 'x' ) );
 	}
@@ -197,30 +208,69 @@ final class SentencesTest extends TestCase {
 			self::assertSame( $sentence, Sentences::rowProblem( $code, 'WH-A' ), 'the import says the same: ' . $code );
 		}
 		self::assertNull( PackWords::problem( 'part_missing', 'WH-A' ), 'not a pack\'s code' );
-		self::assertSame( 'No product is "WH-A".', Sentences::rowProblem( 'part_missing', 'WH-A' ) );
+		self::assertSame( 'No product is "WH-A". Check the id or sku in the row.', Sentences::rowProblem( 'part_missing', 'WH-A' ) );
 	}
 
 	/**
 	 * The 1.8.0 release audit's UX-8 (D-2024), as D-1793 holds the builder's: each refusal a maker reads on the import,
-	 * Part specs or Spec tables ends with what to do, a sentence of its own that starts with the verb.
+	 * Part specs or Spec tables ends with what to do, a sentence of its own that starts with the verb. Every code each
+	 * reader knows, not a hand list of them (the 1.11.0 release audit's ALL-K3-5).
 	 */
 	public function test_each_refusal_ends_with_what_to_do(): void {
-		$said = array(
-			'measure_malformed'        => SpecProblem::sentence( 'measure_malformed', 'x' ),
-			'measure_zero_denominator' => SpecProblem::sentence( 'measure_zero_denominator', '1/0' ),
-			'measure_negative'         => SpecProblem::sentence( 'measure_negative', '-1' ),
-			'spec_too_many'            => SpecProblem::sentence( 'spec_too_many', '9999999' ),
-			'file_empty'               => Sentences::fileRefused( 'file_empty' ),
-			'key_missing'              => Sentences::rowProblem( 'key_missing', '' ),
-			'size_missing'             => Sentences::rowProblem( 'size_missing', '9' ),
-			'table_missing'            => Sentences::rowProblem( 'table_missing', '' ),
-			'pack_not_wheel'           => (string) PackWords::problem( 'pack_not_wheel', 'DECK' ),
-			'pack_itself'              => (string) PackWords::problem( 'pack_itself', 'PACK' ),
-			'pack_too_many'            => (string) PackWords::problem( 'pack_too_many', 'WH-E' ),
+		$said  = array();
+		$codes = array_merge(
+			array_map( static fn( MeasureError $error ): string => $error->value, MeasureError::cases() ),
+			array_map( static fn( SpecError $error ): string => $error->value, SpecError::cases() ),
+			array( 'something_new' )
 		);
-		foreach ( $said as $code => $sentence ) {
-			self::assertMatchesRegularExpression( '/\. (?:Use|Add|Fill|Choose|Remove) [^.]+(?:\.[^ .][^.]*)*\.\z/', $sentence, $code );
+		foreach ( $codes as $code ) {
+			$said[ 'spec: ' . $code ]       = SpecProblem::sentence( $code, 'x' );
+			$said[ 'part specs: ' . $code ] = ProblemWords::of( 'deck_width', $code, 'x' );
+			$said[ 'chart: ' . $code ]      = ChartWords::figure( 'Width', 'x', $code );
 		}
+		$rows = array_merge( $codes, array_map( static fn( LayerError $error ): string => $error->value, LayerError::cases() ) );
+		foreach ( array( SpecImport::class, SpecWriter::class, LayerCheck::class, PackWheels::class, PackOnSize::class ) as $class ) {
+			$rows = array_merge( $rows, self::codes( $class ) );
+		}
+		foreach ( $rows as $code ) {
+			$said[ 'row: ' . $code ] = Sentences::rowProblem( $code, "deck.png\t11, 12\t40" );
+		}
+		foreach ( array_merge( self::codes( UploadRefused::class ), self::codes( SpecImport::class ) ) as $code ) {
+			$said[ 'file: ' . $code ] = Sentences::fileRefused( $code );
+		}
+		foreach ( array_merge( self::codes( SpecTableEditor::class ), array( ChartNotSaved::CODE ) ) as $code ) {
+			$said[ 'chart: ' . $code ] = ChartWords::problem( $code );
+		}
+		$said['chart: range']                       = ChartWords::figure( 'Width', 'x', SpecTableEditor::RANGE );
+		$said['part specs: range']                  = ProblemWords::of( 'deck_min', SpecWriter::RANGE, "8\t7" );
+		$said['part specs: table missing']          = ProblemWords::of( SpecWriter::TABLE, SpecWriter::TABLE_MISSING, '' );
+		$said['part specs: size missing']           = ProblemWords::of( SpecWriter::TABLE, SpecWriter::SIZE_MISSING, '9' );
+		$said['part specs: another chart problem'] = ProblemWords::of( SpecWriter::TABLE, 'something_new', '' );
+		$wrong = array();
+		foreach ( $said as $code => $sentence ) {
+			$code = (string) $code;
+			// A code a reader has no sentence for comes back as itself, and is not one of its refusals.
+			if ( str_ends_with( $code, ': ' . $sentence ) ) {
+				continue;
+			}
+			$sentences = preg_split( '/(?<=[.?]) (?=[A-Z])/', $sentence );
+			$last      = (string) end( $sentences );
+			if ( 1 !== preg_match( '/\A(?:Use|Add|Fill|Choose|Remove|Keep|Check|Rename|Split|Wait|Save|Put|Upload|Export|Type|Clear|Give) [^.]+(?:\.[^ .][^.]*)*\.\z/', $last ) ) {
+				$wrong[] = $code . ': ' . $sentence;
+			}
+		}
+		self::assertGreaterThan( 50, count( $said ) );
+		self::assertSame( array(), $wrong );
+	}
+
+	/**
+	 * A class's string constants: the codes it may refuse with, among names that are not codes, which no reader knows.
+	 *
+	 * @param class-string $class The class.
+	 * @return list<string>
+	 */
+	private static function codes( string $class ): array {
+		return array_values( array_filter( ( new \ReflectionClass( $class ) )->getConstants(), 'is_string' ) );
 	}
 
 	// UX-6 (D-2024): how many wheels a pack lists is a count, so a language with other plural forms can say it.

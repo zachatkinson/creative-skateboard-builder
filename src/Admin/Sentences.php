@@ -72,7 +72,7 @@ final class Sentences {
 			SpecImport::ROWS_MANY    => __( 'The file has more than 5,000 rows. Split it into smaller files.', 'creative-skateboard-builder' ),
 			SpecImport::KEY_COLUMN   => __( 'The file has no column for what parts are matched by. Add an id or a sku column, or change the choice below.', 'creative-skateboard-builder' ),
 			SpecImport::COLUMN_TWICE => __( 'A column is in the file twice. Keep one of each.', 'creative-skateboard-builder' ),
-			SpecImport::NO_SPECS     => __( 'The file has no spec columns, so there is nothing to import.', 'creative-skateboard-builder' ),
+			SpecImport::NO_SPECS     => __( 'The file has no spec columns, so there is nothing to import. Add a column for each spec, and choose the file again.', 'creative-skateboard-builder' ),
 			SpecImport::BUSY         => __( 'An import is running. Wait for it to finish.', 'creative-skateboard-builder' ),
 		);
 		return $problems[ $code ] ?? $code;
@@ -105,7 +105,7 @@ final class Sentences {
 			/* translators: %s: an ID or a SKU. */
 			SpecImport::KEY_TWICE => sprintf( __( '"%s" is in the file more than once. Keep one row for it.', 'creative-skateboard-builder' ), $text ),
 			/* translators: %s: an ID or a SKU. */
-			SpecImport::PART_MISSING => sprintf( __( 'No product is "%s".', 'creative-skateboard-builder' ), $text ),
+			SpecImport::PART_MISSING => sprintf( __( 'No product is "%s". Check the id or sku in the row.', 'creative-skateboard-builder' ), $text ),
 			/* translators: %s: a SKU. */
 			SpecImport::SKU_MISMATCH => sprintf( __( 'The product with this ID does not have the SKU "%s". Check the row is for this shop, or match parts by SKU.', 'creative-skateboard-builder' ), $text ),
 			/* translators: %s: a chart's name. */
@@ -117,7 +117,7 @@ final class Sentences {
 			/* translators: %s: the most characters a size holds, 40. */
 			SpecWriter::SIZE_LONG => sprintf( _n( 'The size is too long. Use %s character or fewer.', 'The size is too long. Use %s characters or fewer.', TableRow::MAX_SIZE, 'creative-skateboard-builder' ), number_format_i18n( TableRow::MAX_SIZE ) ),
 			/* translators: 1: a deck's width with its unit, such as 8.6 in. 2: another, such as 8.375 in. */
-			SpecWriter::RANGE => sprintf( __( 'The narrowest deck, %1$s, is wider than the widest deck, %2$s.', 'creative-skateboard-builder' ), ...self::ends( $text ) ),
+			SpecWriter::RANGE => sprintf( __( 'The narrowest deck, %1$s, is wider than the widest deck, %2$s. Check the two widths on this row.', 'creative-skateboard-builder' ), ...self::ends( $text ) ),
 			SpecWriter::TABLE_MISSING => __( 'That chart is no longer there. Choose another.', 'creative-skateboard-builder' ),
 			PackWheels::NOT_WHEEL, PackWheels::ITSELF, PackWheels::TOO_MANY => PackWords::problem( $code, $text ) ?? $code,
 			/* translators: %s: the SKU of the product a size belongs to, or id: and its ID. */
@@ -140,18 +140,18 @@ final class Sentences {
 		$parts = explode( "\t", $text );
 		return match ( $code ) {
 			/* translators: %s: what was typed in the Layer image field. */
-			LayerCheck::NOT_IMAGE => sprintf( __( 'Layer image was not saved: "%s" is not the ID of an image in the Media Library.', 'creative-skateboard-builder' ), $parts[0] ),
+			LayerCheck::NOT_IMAGE => sprintf( __( 'Layer image was not saved: "%s" is not the ID of an image in the Media Library. Use the ID or the file name of an image there.', 'creative-skateboard-builder' ), $parts[0] ),
 			/* translators: %s: a file's name. */
-			LayerCheck::NOT_FOUND => sprintf( __( 'Layer image was not saved: no image in the Media Library has the file name "%s".', 'creative-skateboard-builder' ), $parts[0] ),
+			LayerCheck::NOT_FOUND => sprintf( __( 'Layer image was not saved: no image in the Media Library has the file name "%s". Upload the image first, or check its file name.', 'creative-skateboard-builder' ), $parts[0] ),
 			/* translators: 1: a file's name. 2: the attachment IDs of the images with that name, such as 12, 40. */
 			LayerCheck::AMBIGUOUS => sprintf( __( 'Layer image was not saved: more than one image in the Media Library has the file name "%1$s" (IDs %2$s). Use the ID of the one you mean.', 'creative-skateboard-builder' ), $parts[0], IdList::of( $parts[1] ?? '' ) ),
 			/* translators: %s: a file's media type, such as image/jpeg. */
-			LayerError::WrongType->value => sprintf( __( 'Layer image was not saved: it is %s, and a layer must be a PNG, WebP or AVIF with a transparent background.', 'creative-skateboard-builder' ), $parts[0] ),
+			LayerError::WrongType->value => sprintf( __( 'Layer image was not saved: it is %s, and a layer must be a PNG, WebP or AVIF with a transparent background. Export the cut-out as one of those.', 'creative-skateboard-builder' ), $parts[0] ),
 			/* translators: %s: a file's media type, such as image/avif. */
 			LayerError::Unreadable->value => sprintf( __( 'Layer image was not saved: it is %s, and this server\'s image library cannot read that type. Upload the cut-out as a PNG or WebP, or ask your host to turn on AVIF in GD or Imagick.', 'creative-skateboard-builder' ), $parts[0] ),
 			LayerError::Opaque->value => __( 'Layer image was not saved: its corners are not transparent. Export the cut-out with a transparent background.', 'creative-skateboard-builder' ),
 			/* translators: 1: a number of pixels. 2: another. */
-			LayerError::TooSmall->value => sprintf( __( 'Layer image was not saved: it is too small for the size the picture draws this part. It needs at least %1$s pixels across or %2$s along.', 'creative-skateboard-builder' ), number_format_i18n( (int) ( $parts[1] ?? 0 ) ), number_format_i18n( (int) ( $parts[2] ?? 0 ) ) ),
+			LayerError::TooSmall->value => sprintf( __( 'Layer image was not saved: it is too small for the size the picture draws this part. It needs at least %1$s pixels across or %2$s along. Upload a larger cut-out.', 'creative-skateboard-builder' ), number_format_i18n( (int) ( $parts[1] ?? 0 ) ), number_format_i18n( (int) ( $parts[2] ?? 0 ) ) ),
 			default => null,
 		};
 	}

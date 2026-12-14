@@ -256,7 +256,7 @@ final class ReportTablesTest extends TestCase {
 				'row'     => '4',
 				'part'    => '',
 				'column'  => 'ID',
-				'problem' => 'No product is "5".',
+				'problem' => 'No product is "5". Check the id or sku in the row.',
 			),
 			$wrong['rows'][1]
 		);
