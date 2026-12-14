@@ -10,8 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Domain\Pricing;
 
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\MoneyError;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Rounding;
 

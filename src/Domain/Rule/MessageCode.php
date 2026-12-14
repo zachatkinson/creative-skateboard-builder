@@ -62,7 +62,7 @@ enum MessageCode: string {
 	 * these names, so they are public API and never renamed in place. A finding may leave one out (a maker's range
 	 * with one end has no other), and may not add one.
 	 */
-	private const VALUES = array(
+	private const array VALUES = array(
 		'spec_missing'       => array( 'spec' ),
 		'deck_below_range'   => array( 'deck_width', 'deck_min', 'deck_max' ),
 		'deck_above_range'   => array( 'deck_width', 'deck_min', 'deck_max' ),

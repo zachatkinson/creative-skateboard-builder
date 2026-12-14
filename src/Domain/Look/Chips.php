@@ -9,8 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Domain\Look;
 
-use function array_keys;
 use function array_intersect;
+use function array_keys;
 use function array_map;
 use function count;
 use function in_array;

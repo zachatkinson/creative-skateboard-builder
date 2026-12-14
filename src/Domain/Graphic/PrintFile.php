@@ -40,6 +40,18 @@ final class PrintFile {
 	public const string PRINTED = '\.print\.[1-9][0-9]{0,19}\.(?:png|jpg)';
 
 	/**
+	 * The bytes a pixel the largest print file may take: three for its 8-bit RGB, and one more for what a PNG that
+	 * deflate cannot shrink adds, a filter byte a row and a block's few, which a JPEG at quality 95 stays well under
+	 * (D-2550).
+	 */
+	private const int BYTES_PER_PIXEL = 4;
+
+	/**
+	 * The bytes on top for the file's headers and its embedded sRGB profile, about 3 KB (D-2503, D-2550).
+	 */
+	private const int HEADERS = 65536;
+
+	/**
 	 * A line's print file's name, in a type: PNG for any other.
 	 *
 	 * @since 1.10.0
@@ -62,18 +74,6 @@ final class PrintFile {
 	public static function of( string $name ): ?string {
 		return 1 === preg_match( '/\A(' . GraphicToken::ROUTE . ')' . self::PRINTED . '\z/', $name, $found ) ? $found[1] : null;
 	}
-
-	/**
-	 * The bytes a pixel the largest print file may take: three for its 8-bit RGB, and one more for what a PNG that
-	 * deflate cannot shrink adds, a filter byte a row and a block's few, which a JPEG at quality 95 stays well under
-	 * (D-2550).
-	 */
-	private const int BYTES_PER_PIXEL = 4;
-
-	/**
-	 * The bytes on top for the file's headers and its embedded sRGB profile, about 3 KB (D-2503, D-2550).
-	 */
-	private const int HEADERS = 65536;
 
 	/**
 	 * The most bytes a print file of this layout may take, which the job asks the disk's margin for before it draws

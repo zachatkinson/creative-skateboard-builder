@@ -67,8 +67,6 @@ final readonly class PrintSettings {
 	 * the floor, 100 dots an inch from 50 to the sharp line (`PrintFloor`, D-3182).
 	 *
 	 * @since 1.10.0
-	 *
-	 * @var array<string, array{0: int, 1: int, 2: int}>
 	 */
 	public const array WHOLE = array(
 		self::DPI_KEY   => array( 150, 600, 300 ),
@@ -81,8 +79,6 @@ final readonly class PrintSettings {
 	 * deck; a PNG, which loses nothing and both of WordPress's image editors write (D-2200). The file is sRGB alone (D-2503).
 	 *
 	 * @since 1.10.0
-	 *
-	 * @var array<string, list<string>>
 	 */
 	public const array CHOICES = array(
 		self::WHITE_KEY => array( 'wood', 'white' ),

@@ -25,8 +25,6 @@ final class SizeTarget {
 
 	/**
 	 * Each slot whose size is measured to another pick's: that pick's slot and the spec read from it.
-	 *
-	 * @var array<string, array{string, SpecKey}>
 	 */
 	private const array TARGETS = array(
 		SlotKey::TRUCKS => array( SlotKey::DECK, SpecKey::DeckWidth ),

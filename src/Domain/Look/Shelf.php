@@ -19,13 +19,12 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
-
 use function array_filter;
 use function array_flip;
 use function array_keys;
 use function array_map;
-use function array_values;
 use function array_slice;
+use function array_values;
 use function count;
 use function in_array;
 use function strnatcasecmp;

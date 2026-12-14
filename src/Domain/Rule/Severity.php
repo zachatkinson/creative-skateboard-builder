@@ -24,7 +24,7 @@ enum Severity: string {
 	/**
 	 * Each severity's rank. A table, not a match, so the branch floor counts no case that cannot happen (D-052).
 	 */
-	private const RANKS = array(
+	private const array RANKS = array(
 		'fits'  => 0,
 		'warn'  => 1,
 		'block' => 2,
@@ -33,7 +33,7 @@ enum Severity: string {
 	/**
 	 * The severities by rank.
 	 */
-	private const BY_RANK = array( self::Fits, self::Warn, self::Block );
+	private const array BY_RANK = array( self::Fits, self::Warn, self::Block );
 
 	/**
 	 * The worse of this and another.

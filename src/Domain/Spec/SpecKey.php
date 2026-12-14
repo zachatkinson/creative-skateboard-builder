@@ -52,7 +52,7 @@ enum SpecKey: string {
 	/**
 	 * Each measure's unit. A key that is not here is not a measure.
 	 */
-	private const UNITS = array(
+	private const array UNITS = array(
 		'deck_width'      => Unit::Inch,
 		'deck_length'     => Unit::Inch,
 		'wheelbase'       => Unit::Inch,
@@ -76,10 +76,8 @@ enum SpecKey: string {
 
 	/**
 	 * Each choice's enum, whose values are the choice's. A key that is not here is not a choice.
-	 *
-	 * @var array<string, class-string<HolePattern>|class-string<HeightClass>>
 	 */
-	private const CHOICES = array(
+	private const array CHOICES = array(
 		'hole_pattern' => HolePattern::class,
 		'baseplate'    => HolePattern::class,
 		'height_class' => HeightClass::class,
@@ -88,7 +86,7 @@ enum SpecKey: string {
 	/**
 	 * Each key's kind. A table, as the units and the choices are (D-052).
 	 */
-	private const KINDS = array(
+	private const array KINDS = array(
 		'deck_width'        => SpecKind::Measure,
 		'deck_length'       => SpecKind::Measure,
 		'wheelbase'         => SpecKind::Measure,

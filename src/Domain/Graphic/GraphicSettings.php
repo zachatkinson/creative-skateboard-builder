@@ -22,8 +22,6 @@ final readonly class GraphicSettings {
 	 * Each setting's key, with its least, its most and its default.
 	 *
 	 * @since 1.9.0
-	 *
-	 * @var array<string, array{0: int, 1: int, 2: int}>
 	 */
 	public const array RANGES = array(
 		UploadLimits::BYTES_KEY         => array( UploadLimits::MEGABYTES_MIN, UploadLimits::MEGABYTES_MAX, UploadLimits::MEGABYTES_DEFAULT ),
