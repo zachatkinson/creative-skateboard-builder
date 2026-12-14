@@ -324,6 +324,29 @@ final class GraphicReviewTest extends IntegrationTestCase {
 	}
 
 	// D-2497: the deck's line alone, at its total and its tax; the other parts and the shipping are not refunded.
+	// Cowork's 1.10.0 review (#349, D-3255): Approve for print stays on an order not paid, but staff are warned first,
+	// on the button as the refusal's says it (D-3161), and the shopper's email says printing starts once payment is
+	// received.
+	public function test_approving_an_order_not_paid_warns_staff_first_and_tells_the_shopper_printing_waits_for_payment(): void {
+		$warning = 'This order isn\'t paid yet. A deck printed for an order that is never paid can\'t be sold to anyone else.';
+		$box     = html_entity_decode( $this->box(), ENT_QUOTES );
+		self::assertStringContainsString( 'value="approve">Approve for print</button>', $box, 'a paid order' );
+		self::assertStringNotContainsString( $warning, $box );
+		$this->ordered( 'cheque', false, false );
+		$box = html_entity_decode( $this->box(), ENT_QUOTES );
+		self::assertStringContainsString( $warning, $box );
+		self::assertStringContainsString( 'value="approve">Approve for print; the order isn\'t paid yet</button>', $box );
+		self::assertLessThan( strpos( $box, 'value="approve"' ), strpos( $box, $warning ), 'before the button' );
+		reset_phpmailer_instance();
+		self::assertStringContainsString( GraphicReviewActions::SAID . '=approve', $this->sent( 'approve' ), 'still offered' );
+		$mails = $this->mails();
+		self::assertCount( 1, $mails );
+		$body = html_entity_decode( $mails[0]['body'], ENT_QUOTES );
+		self::assertStringContainsString( 'The shop approved your graphic. Your deck goes to print once your payment is received.', $body );
+		self::assertStringNotContainsString( 'your deck goes to print.', $body );
+		self::assertStringNotContainsString( $warning, html_entity_decode( $this->box(), ENT_QUOTES ), 'decided' );
+	}
+
 	// Cowork's 1.10.0 review, F3 (#346, D-3254): the refusal email said only that the deck won't be printed. It says the
 	// rest of the order goes ahead, as D-2206 keeps it, and how to get a deck.
 	public function test_the_refusal_email_says_the_rest_of_the_order_goes_ahead_and_how_to_get_a_deck(): void {

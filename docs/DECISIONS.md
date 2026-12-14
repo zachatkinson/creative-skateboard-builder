@@ -1927,6 +1927,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3252 · A refusal the gateway can't refund records no refund until staff mark it paid back · 2026-12-14](#d-3252--a-refusal-the-gateway-cant-refund-records-no-refund-until-staff-mark-it-paid-back--2026-12-14)
 - [D-3253 · The graphic's emails name the deck once and say the days once · 2026-12-14](#d-3253--the-graphics-emails-name-the-deck-once-and-say-the-days-once--2026-12-14)
 - [D-3254 · The refusal email says the rest of the order goes ahead, and how to get a deck · 2026-12-14](#d-3254--the-refusal-email-says-the-rest-of-the-order-goes-ahead-and-how-to-get-a-deck--2026-12-14)
+- [D-3255 · Approve for print stays on an order not paid, with a warning first, and the email says printing waits for payment · 2026-12-14](#d-3255--approve-for-print-stays-on-an-order-not-paid-with-a-warning-first-and-the-email-says-printing-waits-for-payment--2026-12-14)
 
 ## The decisions
 
@@ -26987,5 +26988,20 @@ The builder's own script gains nothing: every signal was already there, or is th
 - **No setting yet.** The review suggests a setting for a shop that cancels the whole build on a refusal. The plugin never cancels the rest (D-2206), so the line says what it does; a shop that wants other words needs an owner call (flagged in lane D's handback).
 
 **Tests.** `GraphicReviewTest::test_the_refusal_email_says_the_rest_of_the_order_goes_ahead_and_how_to_get_a_deck` (a whole order: both lines, above the details), and the by-hand refusal of a deck alone (the deck line, no rest). Unit: `GraphicEmailLinesTest::test_the_refused_email_says_what_comes_next`. Red before: the email did not contain "The rest of your order goes ahead as ordered.". Break: the rest never said, the same red.
+
+**Status:** Accepted.
+
+### D-3255 · Approve for print stays on an order not paid, with a warning first, and the email says printing waits for payment · 2026-12-14
+
+**Context.** Cowork's 1.10.0 review (#349). Order 5297, on hold and unpaid, offered Approve for print as the primary button beside "Refuse; nothing to refund, as the order isn't paid". Pressing it made the print file and told the shopper the deck "goes to print". A one-off deck printed for an order never paid can't be sold to anyone else.
+
+**Decision.**
+
+- **Still offered.** A shop may print before payment, for a customer it trusts or an order paid offline, so the plugin doesn't refuse it.
+- **Warned first.** On an order not paid, the box shows a warning before the button, "This order isn't paid yet. A deck printed for an order that is never paid can't be sold to anyone else.", in WooCommerce's inline warning notice, and the button reads "Approve for print; the order isn't paid yet", as the refusal button says how it pays back (D-3161). Paid is what the refusal reads (`GraphicApproval::payBack()`), asked once for both buttons.
+- **The shopper told printing waits.** The approved email reads "The shop approved your graphic. Your deck goes to print once your payment is received." where WooCommerce says the order isn't paid (`WC_Order::is_paid()`), and the email's line of D-3253 where it is.
+- **Words on a new class** (`Words\UnpaidWords`), as `ReviewWords` is 1.10.0's (D-1351).
+
+**Tests.** `GraphicReviewTest::test_approving_an_order_not_paid_warns_staff_first_and_tells_the_shopper_printing_waits_for_payment`: a paid order's plain button and no warning; an unpaid one's warning before the button, the button's words, approval still taken, and the email's line. Unit: `UnpaidWordsTest`. Red before: the box did not contain the warning. Break: the email taking every order as paid: red at its line.
 
 **Status:** Accepted.

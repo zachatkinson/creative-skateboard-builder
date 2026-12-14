@@ -4,6 +4,8 @@
 
 ### Fixed
 
+- On an order not paid yet, the Your own graphic box warns before Approve for print, whose button says the order isn't paid, and the "Graphic approved" email says the deck goes to print once payment is received (#349, D-3255).
+
 - The "Graphic refused" email says the rest of the order goes ahead as ordered, and how to get a deck: reply to choose one of the shop's decks, or upload another graphic in the builder and order the deck again (#346, D-3254).
 
 - The graphic's approved and refused emails no longer put the deck's name inside their opening sentence, since the order's details name it, and the approved email says the days printing adds once, on the deck's line (#351, D-3253).

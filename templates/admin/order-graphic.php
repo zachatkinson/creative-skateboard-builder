@@ -67,7 +67,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 					</p>
 				<?php endif; ?>
 				<?php if ( ! $cbuild_line['decided'] ) : ?>
-					<p><button class="button button-primary" type="submit" form="<?php echo esc_attr( $cbuild_id . '-approve' ); ?>" id="<?php echo esc_attr( $cbuild_id . '-approve-button' ); ?>" aria-labelledby="<?php echo esc_attr( $cbuild_id . '-approve-button ' . $cbuild_id ); ?>" name="decision" value="approve"><?php esc_html_e( 'Approve for print', 'creative-skateboard-builder' ); ?></button></p>
+					<?php if ( '' !== ( $cbuild_line['unpaid'] ?? '' ) ) : ?>
+						<?php // Before the button: an order not paid is warned of, and the button says so too (#349, D-3255). ?>
+						<div class="notice notice-warning inline"><p><?php echo esc_html( (string) $cbuild_line['unpaid'] ); ?></p></div>
+					<?php endif; ?>
+					<p><button class="button button-primary" type="submit" form="<?php echo esc_attr( $cbuild_id . '-approve' ); ?>" id="<?php echo esc_attr( $cbuild_id . '-approve-button' ); ?>" aria-labelledby="<?php echo esc_attr( $cbuild_id . '-approve-button ' . $cbuild_id ); ?>" name="decision" value="approve"><?php echo esc_html( (string) ( $cbuild_line['approve'] ?? __( 'Approve for print', 'creative-skateboard-builder' ) ) ); ?></button></p>
 					<p>
 						<label for="<?php echo esc_attr( $cbuild_id . '-reason' ); ?>"><?php esc_html_e( 'Reason to refuse', 'creative-skateboard-builder' ); ?></label><br>
 						<select id="<?php echo esc_attr( $cbuild_id . '-reason' ); ?>" form="<?php echo esc_attr( $cbuild_id . '-refuse' ); ?>" name="reason" required>

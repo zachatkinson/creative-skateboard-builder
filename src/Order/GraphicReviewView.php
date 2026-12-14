@@ -25,6 +25,7 @@ use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
 use CreativeBranding\SkateboardBuilder\Service\PlacedGraphic;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
+use CreativeBranding\SkateboardBuilder\Words\UnpaidWords;
 use WC_Order;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -96,6 +97,8 @@ final class GraphicReviewView {
 		}
 		$approved = ReviewState::Approved === $review->state;
 		$decided  = $review->decided();
+		// Whether the order is paid and how a refusal pays the deck back, asked only while the decision is offered.
+		[ $paid, $byHand ] = $decided ? array( true, false ) : ( $this->approval )()->payBack( $order->get_id(), $item );
 		return array(
 			'item'      => $item,
 			'deck'      => false === $product ? '' : $product->get_name(),
@@ -106,7 +109,10 @@ final class GraphicReviewView {
 			'reason'    => ReviewWords::told( $review->reason ),
 			'decided'   => $decided,
 			// The refusal button says how the deck is paid back, asked only while it is offered (D-3161).
-			'refuse'    => $decided ? '' : ReviewWords::refuse( ...( $this->approval )()->payBack( $order->get_id(), $item ) ),
+			'refuse'    => $decided ? '' : ReviewWords::refuse( $paid, $byHand ),
+			// Approve for print stays on an order not paid, said on the button with a warning before it (#349, D-3255).
+			'approve'   => UnpaidWords::approve( $paid ),
+			'unpaid'    => UnpaidWords::warning( $paid ),
 			'approved'  => $approved,
 			'reasons'   => $reasons,
 			'original'  => null === $graphic ? '' : GraphicShown::original( $line->token, $order->get_id() ),

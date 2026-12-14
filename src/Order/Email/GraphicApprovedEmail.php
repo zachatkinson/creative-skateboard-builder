@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Order\Email;
 
 use CreativeBranding\SkateboardBuilder\Words\GraphicEmailLines;
+use CreativeBranding\SkateboardBuilder\Words\UnpaidWords;
 use WC_Order;
 use WC_Order_Item;
 
@@ -52,6 +53,8 @@ final class GraphicApprovedEmail extends GraphicEmail {
 			return;
 		}
 		// The deck named once, in the order's details, and the days said once, on its line (#351, D-3253).
-		$this->deliver( $found, static fn(): array => array( GraphicEmailLines::approved() ) );
+		// On an order not paid yet, printing waits for the payment (#349, D-3255).
+		$paid = $found->is_paid();
+		$this->deliver( $found, static fn(): array => array( $paid ? GraphicEmailLines::approved() : UnpaidWords::approved() ) );
 	}
 }
