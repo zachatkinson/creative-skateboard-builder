@@ -7,8 +7,8 @@ import { builderFixture, partId } from './fixture';
 import { kitSettings } from './kit-settings';
 import { signedIn } from './login';
 import { php } from './php';
-import { STATE } from './state';
-import { test, expect, answered, Page } from './test';
+import { STATE, answerDrawn } from './state';
+import { test, expect, answered, Page, type Locator } from './test';
 import { randomUUID } from 'node:crypto';
 
 export const fixture = builderFixture;
@@ -52,6 +52,32 @@ export async function next( page: Page, name: string ) {
 }
 
 /**
+ * Whether the test's project runs the builder's script.
+ */
+export const scripted = (): boolean =>
+	false !== test.info().project.use.javaScriptEnabled;
+
+/**
+ * Pick by a card's radio, and with the script on wait for the pick's own answer drawn, so a Next pressed after it
+ * meets the step the answer drew: pressed as the answer landed, the bar grew under a slow runner's click and the click
+ * missed (#319, D-3206). Each caller gets the wait (the 1.11.0 audit's ALL-J2-1, D-3432). A test that holds the
+ * pick's answer on purpose, for Next to overtake, checks the radio itself.
+ *
+ * @param page  The page.
+ * @param radio The card's radio.
+ */
+export async function pickAnswered(
+	page: Page,
+	radio: Locator
+): Promise< void > {
+	if ( ! scripted() ) {
+		await radio.check();
+		return;
+	}
+	await answerDrawn( page, () => radio.check() );
+}
+
+/**
  * Pick a part on the step shown, by its card's radio. Nothing is picked for the shopper (D-213), so a walk to the
  * review picks each part.
  *
@@ -59,7 +85,10 @@ export async function next( page: Page, name: string ) {
  * @param name The part's product name.
  */
 export async function choose( page: Page, name: string ) {
-	await page.getByRole( 'radio', { name: `Choose ${ name }` } ).check();
+	await pickAnswered(
+		page,
+		page.getByRole( 'radio', { name: `Choose ${ name }` } )
+	);
 }
 
 /**
@@ -104,7 +133,7 @@ export async function pickDeck( page: Page, width: '8.0' | '8.25' | '8.5' ) {
 	if ( ! ( await radio.isVisible() ) ) {
 		await ride( page, `${ '8.0' === width ? '8' : width }″` );
 	}
-	await radio.check();
+	await pickAnswered( page, radio );
 }
 
 /**

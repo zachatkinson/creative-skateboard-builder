@@ -7,7 +7,8 @@ import {
 	type Page,
 } from './support/test';
 import { PLUGIN } from './support/net';
-import { answerDrawn } from './support/state';
+import { answerDrawn, STATE } from './support/state';
+import { fixture, pickDeck, ride } from './support/builder';
 
 /**
  * The suites' own support, tested where a test leans on it to be right.
@@ -15,6 +16,7 @@ import { answerDrawn } from './support/state';
  * - The net for the plugin's failures (support/net.ts, D-3430): what it must fail, and what it lets through. A test
  *   the net fails is marked `test.fail()`, so it passes only where the net threw.
  * - `answerDrawn` (support/state.ts, D-3431): the press's own answer drawn, not a drawing still due before it.
+ * - The shared picks (support/builder.ts, D-3432): a pick returns with its answer drawn.
  */
 
 /** A file under the plugin's folder that the server doesn't have. */
@@ -143,6 +145,30 @@ test.describe( 'Waiting for the answer a press asked for (D-3431)', () => {
 				() => ( window as Window & { own?: boolean } ).own
 			),
 			'the press’s own answer was drawn'
+		).toBe( true );
+	} );
+} );
+
+test.describe( 'A shared pick (D-3432)', () => {
+	test.beforeEach( ( { javaScriptEnabled } ) => {
+		test.skip( ! javaScriptEnabled, 'The answer is drawn by the script.' );
+	} );
+
+	test( 'returns once the pick’s own answer is drawn, however late it comes', async ( {
+		page,
+	} ) => {
+		await page.goto( fixture().page );
+		await ride( page, '8″' );
+		// A slow site: the pick's answer a second and a half after the press.
+		await page.route( STATE, async ( route ) => {
+			await new Promise( ( done ) => setTimeout( done, 1500 ) );
+			await route.continue().catch( () => undefined );
+		} );
+		await pickDeck( page, '8.0' );
+		// Read once, at once: the answer puts the deck in the page's address.
+		expect(
+			new URL( page.url() ).searchParams.has( 'cbuild[deck]' ),
+			'the pick’s answer is in the page'
 		).toBe( true );
 	} );
 } );

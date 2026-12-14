@@ -68,6 +68,19 @@ const LOOK_DECK: VariableDeck = {
 };
 
 /**
+ * Pick a deck as `pickDeck` does, for a test that holds the pick's answer on purpose: nothing is waited for past the
+ * check.
+ *
+ * @param page  The page.
+ * @param width The deck's width as its name ends.
+ */
+async function pickDeckHeld( page: Page, width: '8.0' | '8.25' | '8.5' ) {
+	await page
+		.getByRole( 'radio', { name: `Choose Builder test deck ${ width }` } )
+		.check();
+}
+
+/**
  * Spec (configurator): The review and Risers (D-246). "Add risers" sits under the parts when the build has none, and
  * opens the step though nothing asks for it: the same with the script and without it, each project running it once
  * (ALL-J2-2).
@@ -1257,7 +1270,7 @@ test.describe( 'The builder with JavaScript', () => {
 	} ) => {
 		await ride( page, '8″' );
 		await page.route( isRoute, ( route ) => route.abort() );
-		await pickDeck( page, '8.0' );
+		await pickDeckHeld( page, '8.0' );
 		await answered( page, () =>
 			page.getByRole( 'button', { name: 'Next: Trucks' } ).click()
 		);
@@ -1435,7 +1448,7 @@ test.describe( 'The builder with JavaScript', () => {
 		// The pick's answer drawn before Next, as the ring is what this test reads: on webkit-phone in CI the answer
 		// landed inside Playwright's click and Next's press came to nothing (#319, D-3206). A press across an answer is
 		// the test of #251's own.
-		await answerDrawn( page, () => pickDeck( page, '8.25' ) );
+		await pickDeck( page, '8.25' );
 		await page.getByRole( 'button', { name: 'Next: Trucks' } ).click();
 		await expect( heading( page ) ).toBeFocused();
 		expect(
@@ -1720,7 +1733,7 @@ test.describe( 'The builder with JavaScript', () => {
 		const picking = ( url: URL ) =>
 			isRoute( url ) && url.searchParams.get( 'cbuild[step]' ) === 'deck';
 		await page.route( picking, () => undefined );
-		await pickDeck( page, '8.5' );
+		await pickDeckHeld( page, '8.5' );
 		await page.getByRole( 'button', { name: 'Next: Trucks' } ).click();
 
 		const panel = page.locator( '.cbuild-changes' );
@@ -2201,7 +2214,7 @@ test.describe( 'The builder with JavaScript', () => {
 		await page.waitForLoadState( 'load' );
 		// The hosts are what this test reads, so the pick's answer is drawn before Next (#319, D-3206).
 		await ride( page, '8″' );
-		await answerDrawn( page, () => pickDeck( page, '8.0' ) );
+		await pickDeck( page, '8.0' );
 		await page.getByRole( 'button', { name: 'Next: Trucks' } ).click();
 		await expect( heading( page ) ).toHaveText(
 			'Step 2 of 7: Choose your trucks'
@@ -2377,7 +2390,7 @@ test.describe( 'The builder with JavaScript', () => {
 		const picking = ( url: URL ) =>
 			isRoute( url ) && url.searchParams.get( 'cbuild[step]' ) === 'deck';
 		await page.route( picking, () => undefined );
-		await pickDeck( page, '8.5' );
+		await pickDeckHeld( page, '8.5' );
 		await page
 			.locator( '.cbuild' )
 			.getByRole( 'button', { name: 'Next: Trucks' } )

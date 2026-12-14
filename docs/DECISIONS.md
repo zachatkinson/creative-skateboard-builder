@@ -1969,6 +1969,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3300 · The review says why a graphic under the floor can't go to the cart, and holds Add to cart · 2026-12-14](#d-3300--the-review-says-why-a-graphic-under-the-floor-cant-go-to-the-cart-and-holds-add-to-cart--2026-12-14)
 - [D-3430 · The browser tests fail on the plugin's own failed requests and console warnings, and a test declares each one it expects · 2026-12-14](#d-3430--the-browser-tests-fail-on-the-plugins-own-failed-requests-and-console-warnings-and-a-test-declares-each-one-it-expects--2026-12-14)
 - [D-3431 · answerDrawn waits for the drawing of the last state answer asked since the press, not for any drawing · 2026-12-14](#d-3431--answerdrawn-waits-for-the-drawing-of-the-last-state-answer-asked-since-the-press-not-for-any-drawing--2026-12-14)
+- [D-3432 · The builder spec's shared picks wait for their drawn answer, and three tests that hold the answer on purpose pick without it · 2026-12-14](#d-3432--the-builder-specs-shared-picks-wait-for-their-drawn-answer-and-three-tests-that-hold-the-answer-on-purpose-pick-without-it--2026-12-14)
 - [D-3434 · Contrast and layout shifts are worked out once, in the tests' support, with the maths in Node · 2026-12-14](#d-3434--contrast-and-layout-shifts-are-worked-out-once-in-the-tests-support-with-the-maths-in-node--2026-12-14)
 - [D-3437 · The browser tests' copied plumbing has one home each under tests/e2e/support · 2026-12-14](#d-3437--the-browser-tests-copied-plumbing-has-one-home-each-under-testse2esupport--2026-12-14)
 - [D-3438 · The integration site's address is read from the lane, and a lane that sets only the browser port is refused · 2026-12-14](#d-3438--the-integration-sites-address-is-read-from-the-lane-and-a-lane-that-sets-only-the-browser-port-is-refused--2026-12-14)
@@ -27507,6 +27508,14 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Context.** The 1.11.0 release audit's ALL-J-9. `answerDrawn()` resolved on the first `cbuild:rendered` after a press. A render already on its way when the press came, an earlier step's or the hydration's, ended the wait before the press's own answer was drawn.
 
 **Decision.** The helper notes each state request sent from the press on and waits for each to finish. It then waits for a drawing whose time is at or after the end of the last answer that came back 200. Refused and failed requests are not waited for; where every request failed or was refused, it returns. The `support.spec.ts` case sends a stale `cbuild:rendered` 50 ms after a click whose answer takes 400 ms, and checks the press's own drawing came first.
+
+**Status:** Accepted.
+
+### D-3432 · The builder spec's shared picks wait for their drawn answer, and three tests that hold the answer on purpose pick without it · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-J2-1. `choose()` and `pickDeck()` checked a radio and returned, and some callers wrapped them in `answerDrawn()` while most did not. A check after the pick could read the step before the store drew the answer.
+
+**Decision.** `pickAnswered()` wraps the check in `answerDrawn()` with a script, and checks plainly without one. `choose()` and `pickDeck()` use it, so every caller gets the drawn answer. The three tests that hold or abort the state route on purpose call `pickDeckHeld()`, which doesn't wait: the two that route the pick to nothing, and the one that aborts it.
 
 **Status:** Accepted.
 
