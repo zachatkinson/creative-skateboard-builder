@@ -1943,6 +1943,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3255 · Approve for print stays on an order not paid, with a warning first, and the email says printing waits for payment · 2026-12-14](#d-3255--approve-for-print-stays-on-an-order-not-paid-with-a-warning-first-and-the-email-says-printing-waits-for-payment--2026-12-14)
 - [D-3256 · The staff box gives the print resolution once approved, what it would be while waiting, and none once refused · 2026-12-14](#d-3256--the-staff-box-gives-the-print-resolution-once-approved-what-it-would-be-while-waiting-and-none-once-refused--2026-12-14)
 - [D-3257 · The deck's note in the cart sits in a span with a class of the builder's own, for Creative Checkout to style · 2026-12-14](#d-3257--the-decks-note-in-the-cart-sits-in-a-span-with-a-class-of-the-builders-own-for-creative-checkout-to-style--2026-12-14)
+- [D-3387 · The static job loads Imagick too, so the unit tests of Imagick's branch run on every push · 2026-12-14](#d-3387--the-static-job-loads-imagick-too-so-the-unit-tests-of-imagicks-branch-run-on-every-push--2026-12-14)
 
 ## The decisions
 
@@ -27186,5 +27187,13 @@ The builder's own script gains nothing: every signal was already there, or is th
 - **Creative Checkout** styles it in its own repository; the issue text is in lane D's handback.
 
 **Tests.** `GraphicCheckoutTest::test_the_store_api_refuses_the_build_in_words_until_both_are_confirmed`: the span in the classic cart's item data and in the Store API's `item_data[].display`. Red before: "the classic cart. Failed asserting that '`<dl class="variation">`…' contains '`<span class="cbuild-graphic-note">`Printed once the shop approves it.'". Break: the display left out, the same red.
+
+**Status:** Accepted.
+
+### D-3387 · The static job loads Imagick too, so the unit tests of Imagick's branch run on every push · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-K-6: the unit tests of the Imagick branch (`PictureRasterTest`, three in `PhotoGridTest`, `PixelCapTest`'s) skip without Imagick. D-1666 gave Imagick to the mutation job alone, which runs only on a full and heavy run, so a draft, the static job and every `/verify` on the Macs skipped them, though D-1666's own reason, "the branch the shops take", is the unit run's as much.
+
+**Decision.** The static job's setup-php step adds `extensions: imagick`, as the mutation job's does. It is an extension of the PHP the job already sets up, not a new tool. The Macs still skip the tests, as they have no Imagick; CI now runs them on every push.
 
 **Status:** Accepted.

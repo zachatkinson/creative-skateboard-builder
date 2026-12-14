@@ -311,6 +311,9 @@ jobs:
         with:
           php-version: '8.5'
           coverage: xdebug
+          # Imagick with its PNG coder, as the mutation job has it (D-1666): the unit tests of the branch most hosts
+          # take run here too, where they skipped (the 1.11.0 release audit's ALL-K-6, D-3387).
+          extensions: imagick
           tools: composer:v2
       - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
       # composer gates runs tools/focused-selftest.sh, whose browser map reads a module's imports through TypeScript
