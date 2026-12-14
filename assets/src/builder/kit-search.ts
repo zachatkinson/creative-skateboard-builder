@@ -23,10 +23,8 @@ export interface Found {
 export function useKits( search: string ): Found[] {
 	const [ found, setFound ] = useState< Found[] >( [] );
 	useEffect( () => {
+		// With none handed, there is nothing to ask for, and the list stays empty.
 		const types = window.cbuildBlockLinks?.types ?? [];
-		if ( types.length === 0 ) {
-			return undefined;
-		}
 		let current = true;
 		Promise.all(
 			types.map( ( type ) =>
