@@ -123,9 +123,12 @@ final class PrintTermFields {
 				'type'    => 'select',
 				'note'    => __( 'Whether the print supplier prints white areas white, or leaves them clear so the wood shows. The shopper\'s proof shows it the same way.', 'creative-skateboard-builder' ),
 				'help'    => /* translators: A field's help, 140 characters at most. */ __( 'Whether white areas print white or show the wood. The proof shows it the same way.', 'creative-skateboard-builder' ),
-				'options' => array(
-					'wood'  => __( 'Shows the wood', 'creative-skateboard-builder' ),
-					'white' => __( 'Prints white', 'creative-skateboard-builder' ),
+				'options' => self::offered(
+					PrintSettings::WHITE_KEY,
+					array(
+						'wood'  => __( 'Shows the wood', 'creative-skateboard-builder' ),
+						'white' => __( 'Prints white', 'creative-skateboard-builder' ),
+					)
 				),
 			),
 			PrintSettings::TYPE_KEY  => array(
@@ -133,12 +136,31 @@ final class PrintTermFields {
 				'type'    => 'select',
 				'note'    => __( 'The type of file made for the print supplier once a graphic is approved, in sRGB with its colour profile. A PNG loses nothing; a JPEG is smaller.', 'creative-skateboard-builder' ),
 				'help'    => /* translators: A field's help, 140 characters at most. */ __( 'The file made for the print supplier once a graphic is approved.', 'creative-skateboard-builder' ),
-				'options' => array(
-					'png'  => __( 'PNG', 'creative-skateboard-builder' ),
-					'jpeg' => __( 'JPEG', 'creative-skateboard-builder' ),
+				'options' => self::offered(
+					PrintSettings::TYPE_KEY,
+					array(
+						'png'  => __( 'PNG', 'creative-skateboard-builder' ),
+						'jpeg' => __( 'JPEG', 'creative-skateboard-builder' ),
+					)
 				),
 			),
 		);
+	}
+
+	/**
+	 * A choice's options, in the order and with the keys `PrintSettings::CHOICES` holds (the 1.11.0 audit's ALL-A-5,
+	 * D-3312): a choice the settings add is offered under its own key until it has words here.
+	 *
+	 * @param string                $key   The choice's key.
+	 * @param array<string, string> $words Each option's words, by its key.
+	 * @return array<string, string>
+	 */
+	private static function offered( string $key, array $words ): array {
+		$options = array();
+		foreach ( PrintSettings::CHOICES[ $key ] ?? array() as $choice ) {
+			$options[ $choice ] = $words[ $choice ] ?? $choice;
+		}
+		return $options;
 	}
 
 	/**
@@ -153,7 +175,8 @@ final class PrintTermFields {
 				'type'  => 'text',
 				'note'  => __( 'How far the print file runs past the cut line on every side, in inches, such as 0.125 for 1/8 in. From 0 to 0.5, with up to three decimals.', 'creative-skateboard-builder' ),
 				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'How far the print file runs past the cut line on every side, such as 0.125 for 1/8 in.', 'creative-skateboard-builder' ),
-				'max'   => 5,
+				// A whole number of inches, a point and three decimals: thousandths, as the bleed is kept.
+				'max'   => strlen( (string) intdiv( PrintSettings::BLEED_MOST, 1000 ) ) + 4,
 				'mode'  => 'decimal',
 				/* translators: Inches, shown after a number: 0.125 in. */
 				'unit'  => __( 'in', 'creative-skateboard-builder' ),

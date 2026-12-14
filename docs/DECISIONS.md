@@ -1945,6 +1945,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3257 · The deck's note in the cart sits in a span with a class of the builder's own, for Creative Checkout to style · 2026-12-14](#d-3257--the-decks-note-in-the-cart-sits-in-a-span-with-a-class-of-the-builders-own-for-creative-checkout-to-style--2026-12-14)
 - [D-3310 · The admin's limits in words are held to their constants, and the floor's note says the soft band's top from the band · 2026-12-14](#d-3310--the-admins-limits-in-words-are-held-to-their-constants-and-the-floors-note-says-the-soft-bands-top-from-the-band--2026-12-14)
 - [D-3311 · The Catalogue check reads the fit engine's problem codes from Problem, not as literals · 2026-12-14](#d-3311--the-catalogue-check-reads-the-fit-engines-problem-codes-from-problem-not-as-literals--2026-12-14)
+- [D-3312 · The admin builds the 3D views, the Part specs groups and pairs, and the printing card's choices and bleed from the domain · 2026-12-14](#d-3312--the-admin-builds-the-3d-views-the-part-specs-groups-and-pairs-and-the-printing-cards-choices-and-bleed-from-the-domain--2026-12-14)
 
 ## The decisions
 
@@ -27208,5 +27209,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** Both read `Problem::PartNotInSlot->value` and `Problem::PartSoldOut->value`. A unit test sweeps `src/Admin` for any `Problem` case's value written as a literal. `CatalogueCheck::SLOT_EMPTY` shares a value with `Problem::SlotEmpty` but is a finding code, in `src/Service`, so the sweep stays in the admin.
 
 **Tests.** `FindingSentenceTest::test_no_admin_file_writes_a_fit_problems_code_of_its_own`. Red before: "Failed asserting that two arrays are identical." with FindingRows.php and FindingSentence.php listed. Break: `'part_sold_out'` written back in FindingRows: the same red, FindingRows.php alone.
+
+**Status:** Accepted.
+
+### D-3312 · The admin builds the 3D views, the Part specs groups and pairs, and the printing card's choices and bleed from the domain · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-5 (should-fix). `BuildTab\Cards::SOLID` wrote `BoardView`'s values `'3d'` and `'both'`; `PartSpecs\Groups::SLOTS` wrote spec keys and slot keys as strings; `SpecsForm::PAIRS` wrote spec keys; `PrintTermFields` keyed its two lists `'wood'`, `'white'`, `'png'` and `'jpeg'` beside `PrintSettings::CHOICES`, and gave the bleed's field `'max' => 5` beside `PrintSettings::BLEED_MOST`. A choice added to `CHOICES` would not have been offered.
+
+**Decision.** Each reads its home: `BoardView::Solid->value`, `SlotKey::*`, `SpecKey::*->value`. The printing card's options come from `CHOICES` in its order through a private `offered()`, each with its words, and a choice with none yet offered under its key rather than left out. The bleed's length is the whole inches' digits of `BLEED_MOST`, a point and three decimals. The values are unchanged, so nothing a request on 1.10.0 reads moves.
+
+**Tests.** `Tests\Unit\Admin\DomainValuesTest`: a sweep of the three files for any `BoardView`, `SlotKey` or `SpecKey` value as a literal, the values read from their homes, and the printing card offering exactly `CHOICES` in words with the bleed's length from `BLEED_MOST`. Red before: `test_no_admin_file_writes_a_view_a_slot_or_a_spec_of_its_own`, "Failed asserting that two arrays are identical.". Break: `'3d'` written back in `Cards::SOLID`: the same red, `BuildTab/Cards.php: 3d`.
 
 **Status:** Accepted.
