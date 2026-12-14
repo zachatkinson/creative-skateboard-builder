@@ -457,17 +457,17 @@ final class BuildCartTest extends TestCase {
 		self::assertArrayHasKey( $old, $this->cart->lines() );
 	}
 
-
-
-
-
 	// The previous release's container calls these on BuildCart (D-208): each answers as CartPricing does.
 	public function test_the_carts_prices_asked_of_the_build_service_are_cart_pricings(): void {
 		$this->settings->terms = BuildTerms::read( array( BuildTerms::DISCOUNT => '10', BuildTerms::COUPONS => BuildTerms::ON_PARTS ) );
 		$pricing               = new CartPricing( $this->kits, $this->settings, new FakeMoney() );
 		$build                 = new Build( 'a', self::KIT, self::PICKS, self::QUANTITIES, true );
-		self::assertSame( array( '70', '63.00' ), $this->builds->repriced( '70', null, 2 ) );
-		self::assertTrue( $this->builds->couponTakes( true, false, true, false, false ) );
+		self::assertSame( array( '70', '63.00' ), $pricing->repriced( '70', null, 2 ) );
+		self::assertSame( $pricing->repriced( '70', null, 2 ), $this->builds->repriced( '70', null, 2 ) );
+		self::assertSame( $pricing->repriced( '63.00', array( '70', '63.00' ), 2 ), $this->builds->repriced( '63.00', array( '70', '63.00' ), 2 ), 'given the line\'s price before' );
+		foreach ( array( array( true, false, true, false, false ), array( false, true, false, true, true ), array( true, true, false, false, false ) ) as $asked ) {
+			self::assertSame( $pricing->couponTakes( ...$asked ), $this->builds->couponTakes( ...$asked ), implode( ',', array_map( 'json_encode', $asked ) ) );
+		}
 		self::assertSame( $pricing->fee( $build ), $this->builds->fee( $build ) );
 		self::assertGreaterThan( 0, $this->builds->fee( $build ) );
 	}
@@ -492,11 +492,11 @@ final class BuildCartTest extends TestCase {
 				array( 'kit' => 0 ) + $stored,
 				array( 'kit' => '77' ) + $stored,
 				array( 'assembly' => 1 ) + $stored,
-				array( 'picks' => array() , 'quantities' => array() ) + $stored,
+				array( 'picks' => array(), 'quantities' => array() ) + $stored,
 				array( 'picks' => 'deck' ) + $stored,
 				array( 'picks' => array( 'deck' => 0 ) ) + $stored,
 				array( 'picks' => array( 'deck' => '103' ) ) + $stored,
-				array( 'picks' => array( 103 ) , 'quantities' => array( 1 ) ) + $stored,
+				array( 'picks' => array( 103 ), 'quantities' => array( 1 ) ) + $stored,
 				array( 'quantities' => array( 'deck' => 0 ) ) + $stored,
 				array( 'quantities' => array( 'trucks' => 1 ) ) + $stored,
 				array( 'quantities' => null ) + $stored,
