@@ -207,9 +207,9 @@ final class FindingSentence {
 			// A preset with no name is not named, so the sentence has no hole (the 1.11.0 release audit's ALL-K2-8).
 			$problems = array(
 				/* translators: %s: a slot's label. */
-				'part_not_in_slot' => __( 'A preset names it for the slot "%s", and it is not one of that slot\'s parts now. Choose another on the kit\'s Build tab under Presets.', 'creative-skateboard-builder' ),
+				Problem::PartNotInSlot->value => __( 'A preset names it for the slot "%s", and it is not one of that slot\'s parts now. Choose another on the kit\'s Build tab under Presets.', 'creative-skateboard-builder' ),
 				/* translators: %s: a slot's label. */
-				'part_sold_out'    => __( 'A preset names it for the slot "%s", and it is sold out. Restock it, or choose another on the kit\'s Build tab under Presets.', 'creative-skateboard-builder' ),
+				Problem::PartSoldOut->value   => __( 'A preset names it for the slot "%s", and it is sold out. Restock it, or choose another on the kit\'s Build tab under Presets.', 'creative-skateboard-builder' ),
 			);
 			/* translators: %s: a slot's label. */
 			$fits = __( 'A preset names it for the slot "%s", and it no longer fits the preset\'s other parts. Choose parts that fit on the kit\'s Build tab under Presets.', 'creative-skateboard-builder' );

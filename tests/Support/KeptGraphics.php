@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPrivacy;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphicReviews;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use DateTimeImmutable;
 use PHPUnit\Framework\Assert;
@@ -74,6 +75,22 @@ final class KeptGraphics {
 	 */
 	public static function deckLine( int $width = 215900, int $length = 812800 ): GraphicLine {
 		return new GraphicLine( str_repeat( 'a', 32 ), 1, 2, new Placement( 0, 0, 215900, 0 ), 300, $width, $length );
+	}
+
+	/**
+	 * An order's item holding deckLine(), its review waiting and no print file: GraphicApprovalTest and LineRefusalTest
+	 * each wrote it (the 1.11.0 release audit's ALL-K5-24).
+	 *
+	 * @param InMemoryGraphicReviews $reviews The reviews.
+	 * @param int                    $order   The order.
+	 * @param int                    $item    The item.
+	 */
+	public static function waiting( InMemoryGraphicReviews $reviews, int $order, int $item ): void {
+		$reviews->orders[ $order ][ $item ] = array(
+			'line'   => self::deckLine(),
+			'review' => Review::pending(),
+			'print'  => '',
+		);
 	}
 
 	/**

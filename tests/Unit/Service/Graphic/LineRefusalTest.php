@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Service\LineRefusal;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeGraphicHolds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphicReviews;
+use CreativeBranding\SkateboardBuilder\Tests\Support\KeptGraphics;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -39,12 +40,8 @@ final class LineRefusalTest extends TestCase {
 	private LineRefusal $refusal;
 
 	protected function setUp(): void {
-		$this->reviews                                      = new InMemoryGraphicReviews();
-		$this->reviews->orders[ self::ORDER ][ self::ITEM ] = array(
-			'line'   => GraphicApprovalTest::line(),
-			'review' => Review::pending(),
-			'print'  => '',
-		);
+		$this->reviews = new InMemoryGraphicReviews();
+		KeptGraphics::waiting( $this->reviews, self::ORDER, self::ITEM );
 		$this->holds   = new FakeGraphicHolds();
 		$this->refusal = new LineRefusal( $this->reviews, $this->reviews, $this->reviews, new GraphicRelease( $this->reviews, $this->holds, new FakeClock() ), $this->reviews );
 	}

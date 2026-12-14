@@ -50,12 +50,8 @@ final class GraphicApprovalTest extends TestCase {
 	private FakeGraphicHolds $holds;
 
 	protected function setUp(): void {
-		$this->reviews                                   = new InMemoryGraphicReviews();
-		$this->reviews->orders[ self::ORDER ][ self::ITEM ] = array(
-			'line'   => KeptGraphics::deckLine(),
-			'review' => Review::pending(),
-			'print'  => '',
-		);
+		$this->reviews = new InMemoryGraphicReviews();
+		KeptGraphics::waiting( $this->reviews, self::ORDER, self::ITEM );
 		$this->queue    = new FakeQueue();
 		$this->told     = new FakeReviewTold();
 		$this->holds    = new FakeGraphicHolds();

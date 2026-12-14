@@ -78,7 +78,7 @@ final class PanelLookupsTest extends TestCase {
 	// The 1.11.0 audit's ALL-A-7 (D-3315): one draw asks for a part's slots about five times; the kits are asked once
 	// a part until a save.
 	public function test_a_parts_slots_are_asked_once_until_a_save(): void {
-		$kit = self::kit();
+		$kit = KitDocuments::kit( presets: array( 'schema_version' => 1, 'presets' => array() ) );
 		$this->kits->add( 9, $kit, array() );
 		$this->kits->slotsOf[7] = array( 'deck' );
 		$lookups                = $this->lookups();
@@ -93,7 +93,7 @@ final class PanelLookupsTest extends TestCase {
 	}
 
 	public function test_each_parts_slots_are_kept_beside_the_others(): void {
-		$this->kits->add( 9, self::kit(), array() );
+		$this->kits->add( 9, KitDocuments::kit( presets: array( 'schema_version' => 1, 'presets' => array() ) ), array() );
 		$this->kits->slotsOf[7] = array( 'deck' );
 		$this->kits->slotsOf[8] = array( 'grip' );
 		$lookups                = $this->lookups();
@@ -104,7 +104,7 @@ final class PanelLookupsTest extends TestCase {
 	}
 
 	public function test_kits_that_say_several_parts_slots_together_are_asked_for_the_part(): void {
-		$this->kits->add( 9, self::kit(), array() );
+		$this->kits->add( 9, KitDocuments::kit( presets: array( 'schema_version' => 1, 'presets' => array() ) ), array() );
 		$kits           = new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartSlotKits( $this->kits );
 		$kits->slots[7] = array( 'deck' );
 		$lookups        = $this->lookups( null, $kits );
