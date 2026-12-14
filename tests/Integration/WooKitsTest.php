@@ -512,6 +512,12 @@ final class WooKitsTest extends IntegrationTestCase {
 		};
 		add_filter( 'query', $spy );
 		try {
+			// The spy sees a post read alone: one read here counts one, so the 0 below is not a spy that sees nothing
+			// (the 1.11.0 audit's ALL-L3-4).
+			get_post( $ids[0] );
+			self::assertSame( 1, $one, 'the spy counts a post read alone' );
+			clean_post_cache( $ids[0] );
+			$one = 0;
 			$this->service( Kits::class )->warm( ...$ids );
 		} finally {
 			remove_filter( 'query', $spy );
