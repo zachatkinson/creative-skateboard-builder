@@ -1948,6 +1948,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3342 · A hint's wording by the pointer in one mixin · 2026-12-14](#d-3342--a-hints-wording-by-the-pointer-in-one-mixin--2026-12-14)
 - [D-3343 · A refusal in the admin in one red, by one property · 2026-12-14](#d-3343--a-refusal-in-the-admin-in-one-red-by-one-property--2026-12-14)
 - [D-3344 · A value put into a selector is escaped at every site · 2026-12-14](#d-3344--a-value-put-into-a-selector-is-escaped-at-every-site--2026-12-14)
+- [D-3345 · Each admin form and table mounts by itself, and a form that can't be drawn is given back · 2026-12-14](#d-3345--each-admin-form-and-table-mounts-by-itself-and-a-form-that-cant-be-drawn-is-given-back--2026-12-14)
 
 ## The decisions
 
@@ -27245,5 +27246,18 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** `CSS.escape()` on the value at each, as `inputs.ts`, `offered.ts` and `drawn.ts` already do. The swap keeps its selector inside the builder's root, which `getElementById` would not.
 
 **Tests.** One Vitest a site with a value holding `"` and `\`: `store.test.ts` "puts focus back on the swap pressed after its Undo, whatever its ID holds" (red before: "expected [Function] to not throw an error but DOMException{ stack: 'SyntaxError: I…' } was thrown"), `pack-order.test.ts` "keeps focus on the wheel moved, whatever its value holds" (red: "SyntaxError: Invalid selector"), `part-specs.test.ts` "finds Choose and Remove by the field, whatever its ID holds" (red: "expected true to be false").
+
+**Status:** Accepted.
+
+### D-3345 · Each admin form and table mounts by itself, and a form that can't be drawn is given back · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-H-7. `mountAll()` and `mountTables()` mounted every kit of a screen in one `map()`, though each mount throws by design on a description it can't read: one bad form stopped every later form, and on the Catalogue check, the import and the charts' screens the tables and steps after it too. In `mount()` the stand-in hid the server's controls before DataForm was drawn, so a throw there left the form hidden and undrawn. The variations already isolated each kit (D-2425).
+
+**Decision.**
+
+- **`eachKit()`** (`admin/form/each-kit.ts`), which both use: each kit mounted in its own `try`, a throw reported with `reportError()` and the kit left as the server drew it, which works alone (principle 1).
+- **`mount()` gives the page back** where preparing or drawing throws: the lists released, the server's controls shown, the warning before leaving taken off, then the throw goes on to be reported. The stand-in and the give-back moved to `standInHeld()`, so `mount()` stays under gate 27's 60 lines.
+
+**Tests.** `admin-form-draw.test.ts`: "mounts the forms after one that throws, and reports why" (red before: "Error: The form a has no description the script can read.") and "gives the server's form back where DataForm can't be drawn" (red: "Error: not drawn"); `admin-form-table-view.test.ts` "mounts the tables after one that throws, and reports why" (red: "Error: The table a has no description the script can read.").
 
 **Status:** Accepted.

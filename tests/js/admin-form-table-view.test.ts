@@ -277,6 +277,26 @@ describe( 'drawing and giving back', () => {
 		expect( props.start ).toMatchObject( { perPage: 2 } );
 	} );
 
+	// ALL-H-7 (D-3345): one table that can't be read costs that table alone, and why is reported; the tables after it
+	// mount.
+	it( 'mounts the tables after one that throws, and reports why', () => {
+		const reported = vi.fn();
+		vi.stubGlobal( 'reportError', reported );
+		const kit = ( id: string, json = JSON.stringify( { ...table, id } ) ) =>
+			`<div class="cbuild-table" data-cbuild-table="${ id }"><script type="application/json" class="cbuild-table__description">${ json }</script><div class="cbuild-table__server"></div></div>`;
+		document.body.innerHTML = `${ kit( 'a', '{' ) }${ kit( 'b' ) }`;
+		const back = mountTables();
+		expect( back ).toHaveLength( 1 );
+		expect( reported ).toHaveBeenCalledOnce();
+		expect(
+			document
+				.querySelector( '.cbuild-table__app' )
+				?.closest< HTMLElement >( '.cbuild-table' )?.dataset.cbuildTable
+		).toBe( 'b' );
+		back.forEach( ( one ) => one() );
+		vi.unstubAllGlobals();
+	} );
+
 	it( 'mounts every described table inside a part of the page, and gives each back', () => {
 		const kit = ( id: string ) =>
 			`<div class="cbuild-table" data-cbuild-table="${ id }"><script type="application/json" class="cbuild-table__description">${ JSON.stringify(

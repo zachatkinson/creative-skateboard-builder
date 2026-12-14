@@ -22,6 +22,7 @@ import {
 	type TableDescription,
 } from './table';
 import { actionsOf } from './table-actions';
+import { eachKit } from './each-kit';
 import { mountTable, type TableDraw } from './table-mount';
 
 /**
@@ -228,7 +229,7 @@ export const drawTable: TableDraw = ( where, table, kept ) => {
 };
 
 /**
- * Mounts every described table inside a part of the page.
+ * Mounts every described table inside a part of the page, each by itself (ALL-H-7, D-3345).
  *
  * @param within Where to look.
  * @return What gives each back.
@@ -236,7 +237,8 @@ export const drawTable: TableDraw = ( where, table, kept ) => {
 export function mountTables(
 	within: ParentNode = document
 ): Array< () => void > {
-	return Array.from(
-		within.querySelectorAll< HTMLElement >( '.cbuild-table' )
-	).map( ( kit ) => mountTable( kit, drawTable ) );
+	return eachKit(
+		within.querySelectorAll< HTMLElement >( '.cbuild-table' ),
+		( kit ) => mountTable( kit, drawTable )
+	);
 }
