@@ -1914,6 +1914,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3176 · A refusal paid back by hand records WooCommerce's refund only when staff mark it paid back · 2026-12-14](#d-3176--a-refusal-paid-back-by-hand-records-woocommerces-refund-only-when-staff-mark-it-paid-back--2026-12-14)
 - [D-3177 · The lanes' calls of 1.10.0 are kept, and PrintMemory asks by the turn · 2026-12-14](#d-3177--the-lanes-calls-of-1100-are-kept-and-printmemory-asks-by-the-turn--2026-12-14)
 - [D-3180 · The plugin moves to 1.11.0 on lane A's branch: the previous release's fixture is 1.10.0's, the removals wait for 1.12.0, and the release's documents are written as plans · 2026-12-14](#d-3180--the-plugin-moves-to-1110-on-lane-as-branch-the-previous-releases-fixture-is-1100s-the-removals-wait-for-1120-and-the-releases-documents-are-written-as-plans--2026-12-14)
+- [D-3220 · css-what is held at 8.1 by an npm override, and svgo reads it as before · 2026-12-14](#d-3220--css-what-is-held-at-81-by-an-npm-override-and-svgo-reads-it-as-before--2026-12-14)
 
 ## The decisions
 
@@ -26803,5 +26804,15 @@ This amends D-2774's row for 21.
 - **The removals wait for 1.12.0.** Each of the 40 notes is "goes in 1.11.0 if 1.10.0's list no longer names it" or alike. No lane of M21 does that removal work, so by D-2110's rule each member stays and its note names 1.12.0, as D-2201 moved them from 1.10.0 to 1.11.0. readme.txt's 1.11.0 entry says so.
 - **The release's documents are plans until its audit.** readme's Features gain a "from 1.11.0" bullet naming what M21 brings. SECURITY.md has a `v1.11.0` line under each of A01 to A10 naming what the check must hold, each "(planned; walked at the release audit)". A11Y.md has "What 1.11.0 draws" with the planned controls and a results row "not yet walked". BENCHMARK.md's `v1.11.0` names what changes and says its measurements are taken at the audit. No result is written before it is taken; the release audit replaces each.
 - **The rest:** the header, `CBUILD_VERSION`, `package.json`, `package-lock.json`, the block's `block.json` and readme.txt's stable tag, changelog and upgrade notice say 1.11.0; the French `.po` header's `Project-Id-Version` says 1.11.0, as A3's lane moved it (b8d2aac8); `tools/upgrade-releases.sh` lists `1.10.0:12`, the v1.10.0 tag's schema.
+
+**Status:** Accepted.
+
+### D-3220 · css-what is held at 8.1 by an npm override, and svgo reads it as before · 2026-12-14
+
+**Context.** D-3174: Dependabot alert 17, css-what before 8.1.0, reached in development only through `@wordpress/scripts` 37.2.0, `@svgr/webpack` 8.1.0, `@svgr/plugin-svgo` 8.1.0, `svgo` 3.3.5 and `css-select` 5.2.2, at 6.2.2. css-what 8 is an ES module alone (`"type": "module"`, one `exports` entry), where svgo 3.3.5 and css-select 5.2.2 load it with `require()`.
+
+**Decision.** `package.json`'s `overrides` pins `css-what` to `^8.1.0`; `npm ls css-what` shows 8.1.0 under both svgo and css-select, deduped. Node 24 (the pinned runtime, v24.22.2 here) loads an ES module through `require()`, so svgo runs on it. The plugin's build holds no SVG for svgo to read, so svgo was run on its own: an SVG whose `<style>` holds `.a > rect:not(.b), g[data-x="1"] circle:first-child` through `optimize()` with `preset-default` and `multipass` gave the same output, byte for byte, on 6.2.2 (the base checkout) and 8.1.0, the first rule matched and inlined on the rect, the second kept. `npm run build` (the one warning, postcss-calc's, as before), `npm run budget` (every line as before: the stylesheet 9,982 B, the script 14,985 B) and `npm run check` (Vitest 1,871 of 1,871) pass. The alert is met; nothing is dismissed.
+
+**Not chosen.** Dismissing the alert as code not used: svgo runs on 8.1.0, so D-3174's fallback is not needed.
 
 **Status:** Accepted.
