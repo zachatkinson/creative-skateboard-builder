@@ -119,7 +119,12 @@ final class ArtPlacingTest extends TestCase {
 
 	public function test_a_graphic_deleted_or_replaced_holds_nothing(): void {
 		unset( $this->graphics->records[ self::TOKEN ] );
-		self::assertFalse( $this->placing->holds( self::KIT, array( 'deck' => self::DECK ) ) );
+		self::assertFalse( $this->placing->holds( self::KIT, array( 'deck' => self::DECK ) ), 'deleted' );
+		// Replaced: the placement names a file that is now another shopper's (the 1.11.0 release audit's ALL-K5-11).
+		$this->graphics->records[ self::TOKEN ] = KeptGraphics::png( self::TOKEN, GraphicOwner::session( 'theirs' )->key, 2550, 9600, 1000, uploaded: self::uploaded() );
+		self::assertFalse( $this->placing->holds( self::KIT, array( 'deck' => self::DECK ) ), 'replaced' );
+		$this->graphics->records[ self::TOKEN ] = KeptGraphics::png( self::TOKEN, GraphicOwner::session( 'mine' )->key, 2550, 9600, 1000, uploaded: self::uploaded() );
+		self::assertTrue( $this->placing->holds( self::KIT, array( 'deck' => self::DECK ) ), 'and the shopper\'s own again holds' );
 	}
 
 	public function test_a_shopper_who_signed_in_mid_build_is_not_held_by_their_visits_graphic(): void {
