@@ -10,3 +10,4 @@
 
 - The graphic editor's drag and drop, where its code fails to load mid-drag, is lost as a press is, with no error left unhandled in the page (the 1.10.0 audit's ALL-H-3, #328).
 - An admin table's row action finds the form's field by its name, not by a selector built from it, so a name with quotes or brackets in it no longer stops the action (the 1.10.0 audit's ALL-I-12, #328).
+- A link to a part's stock on a product screen with no Inventory panel leaves the screen as it is, where it stopped the page's script (the 1.10.0 audit's ALL-I-13, #328).

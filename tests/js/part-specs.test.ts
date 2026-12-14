@@ -273,6 +273,15 @@ describe( "the part's stock", () => {
 		expect( focus() ).toBe( panel );
 	} );
 
+	// The 1.10.0 audit's ALL-I-13: a screen with no Inventory panel, as a product type that hides it, is left as it is.
+	it( 'leaves the screen as it is where it has no Inventory panel', () => {
+		screen();
+		const { $ } = jQuery();
+		const before = focus();
+		expect( () => open( document, '#cbuild_stock', $ ) ).not.toThrow();
+		expect( focus() ).toBe( before );
+	} );
+
 	it( 'is not a field of the panel, a variation or the panel', () => {
 		expect( field( '#cbuild_stock' ) ).toBeNull();
 		expect( named( '#cbuild_stock' ) ).toBeNull();
