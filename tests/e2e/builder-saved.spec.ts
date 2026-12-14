@@ -13,9 +13,9 @@ import {
 	test,
 	expect,
 	answered,
+	Page,
 	inLocale,
 	noticeFocusDone,
-	Page,
 } from './support/test';
 import { type TestInfo } from '@playwright/test';
 import { randomUUID } from 'node:crypto';

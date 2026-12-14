@@ -1,10 +1,10 @@
 import { axe } from './support/axe';
 import { fullBuild } from './support/builds';
 import { BUILDER_KIT_PAGE, CART_KIT_PAGE } from './support/fixture';
-import { editKitSettings, kitSettings } from './support/kit-settings';
+import { kitSettings, editKitSettings } from './support/kit-settings';
 import { withLook } from './support/look';
 import { phpValue } from './support/php';
-import { test, expect, inLocale, Page } from './support/test';
+import { test, expect, Page, inLocale } from './support/test';
 import {
 	fixture,
 	id,

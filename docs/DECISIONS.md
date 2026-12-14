@@ -1976,7 +1976,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3436 · A test's skips, loads and assertions say what they mean · 2026-12-14](#d-3436--a-tests-skips-loads-and-assertions-say-what-they-mean--2026-12-14)
 - [D-3437 · The browser tests' copied plumbing has one home each under tests/e2e/support · 2026-12-14](#d-3437--the-browser-tests-copied-plumbing-has-one-home-each-under-testse2esupport--2026-12-14)
 - [D-3438 · The integration site's address is read from the lane, and a lane that sets only the browser port is refused · 2026-12-14](#d-3438--the-integration-sites-address-is-read-from-the-lane-and-a-lane-that-sets-only-the-browser-port-is-refused--2026-12-14)
-- [D-3439 · builder.spec.ts is split by job into eight specs, its shared helpers in support/builder.ts · 2026-12-14](#d-3439--builderspects-is-split-by-job-into-eight-specs-its-shared-helpers-in-supportbuilderts--2026-12-14)
+- [D-3439 · builder.spec.ts is split by job into fourteen specs, each under 2,000 lines, its shared helpers in support/builder.ts · 2026-12-14](#d-3439--builderspects-is-split-by-job-into-fourteen-specs-each-under-2000-lines-its-shared-helpers-in-supportbuilderts--2026-12-14)
 - [D-3440 · The integration suite has one rule for ImageMagick: a test that needs it fails where it is missing · 2026-12-14](#d-3440--the-integration-suite-has-one-rule-for-imagemagick-a-test-that-needs-it-fails-where-it-is-missing--2026-12-14)
 - [D-3450 · The builder's init listeners end at reset(), and the tests no longer step around them · 2026-12-14](#d-3450--the-builders-init-listeners-end-at-reset-and-the-tests-no-longer-step-around-them--2026-12-14)
 - [D-3451 · Vitest puts back each test's spies, globals and environment, and what it can't is put back in afterEach or finally · 2026-12-14](#d-3451--vitest-puts-back-each-tests-spies-globals-and-environment-and-what-it-cant-is-put-back-in-aftereach-or-finally--2026-12-14)
@@ -27624,22 +27624,32 @@ The admin kit fixture's guide limit and message are held once. jscpd's tests bas
 
 **Status:** Accepted.
 
-### D-3439 · builder.spec.ts is split by job into eight specs, its shared helpers in support/builder.ts · 2026-12-14
+### D-3439 · builder.spec.ts is split by job into fourteen specs, each under 2,000 lines, its shared helpers in support/builder.ts · 2026-12-14
 
-**Context.** The 1.11.0 release audit's ALL-J-12. builder.spec.ts had grown to some 15,300 lines and 204 tests. The focused runner and the browser map read a spec as one unit, so a change to one step ran the whole file. No reader could hold it whole, and the audit's own reader could not either.
+**Context.** The 1.11.0 release audit's ALL-J-12. builder.spec.ts had grown to some 15,300 lines and 204 tests. The focused runner and the browser map read a spec as one unit, so a change to one step ran the whole file. No reader could hold it whole, and the audit's own reader could not either. A first split into eight specs left four over the 2,000 lines lane M's gate 46 allows a test file.
 
-**Decision.** The file's describes go by job into eight specs:
+**Decision.** The describes go by what they test into fourteen specs:
 
-- `builder.spec.ts` keeps the steps from a shopper's side.
+- `builder.spec.ts` keeps the steps from a shopper's side, with and without the script: every way in, the review, the width guide, the steps that appear only when needed, a deck in a new width, smart swaps and the review's thumbnails.
+- `builder-store.spec.ts` holds the steps with the store: picks, Next and Back answered in place.
 - `builder-hydration.spec.ts` holds the store before and while it hydrates, and the keyboard.
-- `builder-theme.spec.ts` holds the builder on a shop's theme.
-- `builder-layout.spec.ts` holds the layout and styles.
-- `builder-motion.spec.ts` holds motion and timing, and keeps the motion traces CI uploads.
+- `builder-theme.spec.ts` holds the builder on a shop's theme, and `builder-hostile-theme.spec.ts` a hostile one.
+- `builder-layout.spec.ts` holds the stylesheet's states and the board's size on a desktop.
+- `builder-cards.spec.ts` holds the step's cards: the brand chips, compact cards, and cards side by side.
+- `builder-bar.spec.ts` holds the phone bar and the bar's and stage's sizes.
+- `builder-motion.spec.ts` holds the moments, and keeps the motion traces CI uploads.
+- `builder-late.spec.ts` holds what an answer a second late moves. These tests sat inside Motion's describe but share none of its helpers; they test layout shift, not motion. They now form a describe of their own, 'An answer a second late', with Motion's no-js skip.
+- `builder-deck.spec.ts` holds the deck swap, the deck drawn at its press, and the largest paint.
 - `builder-board.spec.ts` holds the board picture.
 - `builder-saved.spec.ts` holds saved builds.
 - `builder-kit.spec.ts` holds a kit's own settings.
 
-A helper two specs use goes to `support/builder.ts`; one spec's own helper stays in it. The split is a script's, which moves every line and test title unchanged. The state route held until a test lets it go, which the split showed as a clone across two files, has one home in `support/state.ts`'s `holdState()`, and jscpd's tests baseline drops to 259. The browser map's titles and the shards' seconds follow each describe to its file until the next coverage run makes the map again.
+A helper two specs use goes to `support/builder.ts`; one spec's own helper stays in it. Scripts do the split: they join the specs back and split them again, and every line and test title is kept but the late-answer tests' describe. The state route held until a test lets it go, which the first split showed as a clone across two files, has one home in `support/state.ts`'s `holdState()`. The browser map's titles and the shards' seconds follow each describe to its file until the next coverage run makes the map again.
+
+**Clones.** jscpd's tests baseline holds 239, none new. Its keys moved with the code, and this decision admits the moved keys:
+
+- the builder specs' clones now name their new files, and one of them, inside the store's specs, is 14 lines where it was 15;
+- `3d.spec.ts` with `board-view.spec.ts` (22 lines, was 20) and with `french.spec.ts` (17, was 16) grew by the net's declaration (D-3430), written into both copies of the no-WebGL test.
 
 **Status:** Accepted.
 
