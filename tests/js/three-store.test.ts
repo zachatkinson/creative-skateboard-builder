@@ -108,10 +108,17 @@ beforeEach( () => {
 	Element.prototype.scrollIntoView = vi.fn();
 } );
 
-afterEach( () => {
+afterEach( async () => {
+	vi.useRealTimers();
+	// A view that opened asks a frame to bring its canvas on to the screen (D-523). Run the frames a test left while its
+	// scrollIntoView is still the stub: putBack() takes the stub away once the test is over (D-3453), and jsdom has
+	// none, so a frame that ran after it threw, uncaught, in about four runs in five. jsdom runs frames in the order
+	// they were asked for, so one asked now runs after them.
+	await new Promise< void >( ( done ) =>
+		window.requestAnimationFrame( () => done() )
+	);
 	document.body.innerHTML = '';
 	vi.restoreAllMocks();
-	vi.useRealTimers();
 } );
 
 describe( 'View in 3D', () => {
