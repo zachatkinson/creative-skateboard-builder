@@ -1966,6 +1966,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3409 · The 3D view's hint and moves group, and the review box's DPI sentence, are decided outside their templates · 2026-12-14](#d-3409--the-3d-views-hint-and-moves-group-and-the-review-boxs-dpi-sentence-are-decided-outside-their-templates--2026-12-14)
 - [D-3410 · The review box's decisions on a line are one list, which its buttons and its forms both read · 2026-12-14](#d-3410--the-review-boxs-decisions-on-a-line-are-one-list-which-its-buttons-and-its-forms-both-read--2026-12-14)
 - [D-3411 · SameOrigin compares the scheme too, and takes a scheme's own port written out as none · 2026-12-14](#d-3411--sameorigin-compares-the-scheme-too-and-takes-a-schemes-own-port-written-out-as-none--2026-12-14)
+- [D-3412 · The editor's plain form is taken by GraphicFormAnswer, and GraphicForm's hook calls it · 2026-12-14](#d-3412--the-editors-plain-form-is-taken-by-graphicformanswer-and-graphicforms-hook-calls-it--2026-12-14)
 
 ## The decisions
 
@@ -27455,5 +27456,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** An address's origin is its scheme, host and port, the scheme's own port (80 for http, 443 for https) where it leaves one out. The scheme's port is a private method's match, not a constant, as `SameOrigin` is a shipped class (D-1351).
 
 **Tests.** `SameOriginTest::test_the_scheme_counts_and_a_default_port_written_out_is_the_same_as_none`. Red before: "http beside https. Failed asserting that true is false."
+
+**Status:** Accepted.
+
+### D-3412 · The editor's plain form is taken by GraphicFormAnswer, and GraphicForm's hook calls it · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-D-8. `GraphicForm::taken()` held the nonce and origin check, the rate limit and the choice between remove and upload, inside the class that registers the hook. STANDARDS.md says a callback is one line into a service, and the same area already splits that work out (`SavedBuildHooks`, `SavedBuildForms`, `SavedBuildActs`).
+
+**Decision.** `Front\GraphicFormAnswer`, new in 1.11.0, holds what `taken()`, `upload()`, `posted()` and `address()` did, unchanged; `GraphicForm::answer()` asks it and redirects. It sits in Front, not Service, as it reads the request's fields. `GraphicForm`'s constructor and constants are as 1.9.0 had them, so the previous release's container builds it as before (D-1450), and the answer is made from the same four closures.
+
+**Tests.** None new: the move changes no behaviour. `GraphicEditorTest`'s plain-form cases (`GraphicForm::answer()`, stale nonce, another origin, the rate limit, remove and upload) hold it.
 
 **Status:** Accepted.
