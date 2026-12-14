@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-14T20:45:28+00:00\n"
+"PO-Revision-Date: 2026-12-14T21:37:38+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.11.0\n"
@@ -1446,24 +1446,24 @@ msgid "The 3D view could not read its photo's file, so it draws the wheel with a
 msgstr "La vue 3D n’a pas pu lire le fichier de sa photo, donc elle dessine la roue avec une face unie. Téléversez la photo de nouveau, en 4 096 sur 4 096 pixels au plus."
 
 #. translators: 1: a part's name. 2: its SKU.
-#: src/Admin/Check/FindingPlace.php:57
+#: src/Admin/Check/FindingPlace.php:58
 #, php-format
 msgctxt "a part's name and its SKU"
 msgid "%1$s (%2$s)"
 msgstr "%1$s (%2$s)"
 
 #. translators: %s: a product's ID.
-#: src/Admin/Check/FindingPlace.php:119
+#: src/Admin/Check/FindingPlace.php:120
 #: src/Admin/PartSpecs/PackSave.php:68
 #, php-format
 msgid "Product %s"
 msgstr "Produit %s"
 
-#: src/Admin/Check/FindingPlace.php:121
+#: src/Admin/Check/FindingPlace.php:122
 msgid "Background work"
 msgstr "Tâches en arrière-plan"
 
-#: src/Admin/Check/FindingPlace.php:129
+#: src/Admin/Check/FindingPlace.php:130
 msgid "The kit's slots"
 msgstr "Les emplacements de l’ensemble"
 
@@ -3711,7 +3711,7 @@ msgid "Part of"
 msgstr "Fait partie de"
 
 #. translators: %s: the kit's name, such as Street complete.
-#: src/Cart/LineShown.php:173
+#: src/Cart/LineShown.php:195
 #, php-format
 msgid "%s was removed from your cart."
 msgstr "Article retiré de votre panier : %s."

@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-14T20:45:24+00:00\n"
+"POT-Creation-Date: 2026-12-14T21:37:34+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.11.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -1447,24 +1447,24 @@ msgid "The 3D view could not read its photo's file, so it draws the wheel with a
 msgstr ""
 
 #. translators: 1: a part's name. 2: its SKU.
-#: src/Admin/Check/FindingPlace.php:57
+#: src/Admin/Check/FindingPlace.php:58
 #, php-format
 msgctxt "a part's name and its SKU"
 msgid "%1$s (%2$s)"
 msgstr ""
 
 #. translators: %s: a product's ID.
-#: src/Admin/Check/FindingPlace.php:119
+#: src/Admin/Check/FindingPlace.php:120
 #: src/Admin/PartSpecs/PackSave.php:68
 #, php-format
 msgid "Product %s"
 msgstr ""
 
-#: src/Admin/Check/FindingPlace.php:121
+#: src/Admin/Check/FindingPlace.php:122
 msgid "Background work"
 msgstr ""
 
-#: src/Admin/Check/FindingPlace.php:129
+#: src/Admin/Check/FindingPlace.php:130
 msgid "The kit's slots"
 msgstr ""
 
@@ -3712,7 +3712,7 @@ msgid "Part of"
 msgstr ""
 
 #. translators: %s: the kit's name, such as Street complete.
-#: src/Cart/LineShown.php:173
+#: src/Cart/LineShown.php:195
 #, php-format
 msgid "%s was removed from your cart."
 msgstr ""
