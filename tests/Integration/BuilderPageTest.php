@@ -507,33 +507,44 @@ final class BuilderPageTest extends IntegrationTestCase {
 		self::assertSame( 'nofollow', $back->getAttribute( 'rel' ) );
 	}
 
-	// Audit 13, milestone 6: the plan's risk 8 promised a query count on the page's render, as the route has one.
+	// Audit 13, milestone 6: the plan's risk 8 promised a query count on the page's render, as the route has one. The
+	// count is of a render that draws deck cards (D-3462): with no picks the page opens on the width question and lists
+	// no deck, so a query a card asked could not show. At the added decks' width, 10 are drawn whole, under a page of
+	// the shelf's 30 (`BuildLink::PAGE`, D-244), and 30 and 60 fill it: a query a drawn card asked would make 30 cost
+	// more than 10, where 30 against 60, both a full page, would hide it.
 	public function test_the_page_renders_with_the_same_number_of_queries_however_many_parts_a_step_has(): void {
 		$decks = (int) wp_get_object_terms( $this->parts['deck 8.0'], 'product_cat', array( 'fields' => 'ids' ) )[0];
-		$count = function ( bool $cold ): int {
+		$sent  = array( '_width' => '8.25in' );
+		$added = 0;
+		$count = function ( bool $cold ) use ( $sent ): array {
 			// Once for whatever is read the first time a part is met, then the render that is counted.
-			$this->kitPage();
+			$this->kitPage( $sent );
 			if ( $cold ) {
 				wp_cache_flush();
 			}
 			$GLOBALS['wp_interactivity'] = new WP_Interactivity_API();
 			$before                      = get_num_queries();
-			$this->kitPage();
-			return get_num_queries() - $before;
+			$html                        = $this->kitPage( $sent );
+			$asked                       = get_num_queries() - $before;
+			return array( $asked, self::dom( $html )->query( '//input[@type="radio" and @name="cbuild[deck]"][not(@value="0")]' )->length );
 		};
-		$more  = function ( int $upTo ) use ( $decks ): void {
-			for ( $at = count( $this->parts ); $at < $upTo; $at++ ) {
-				$this->parts[ 'deck ' . $at ] = $this->part( 'Deck ' . $at, '65', array( 'deck_width' => '8.2500' ), $decks );
+		$more  = function ( int $upTo ) use ( $decks, &$added ): void {
+			for ( ; $added < $upTo; $added++ ) {
+				$this->parts[ 'deck 8.25 ' . $added ] = $this->part( 'Deck 8.25 ' . $added, '65', array( 'deck_width' => '8.2500' ), $decks );
 			}
 		};
 
-		// More decks than a step lists, and then twice as many.
-		$more( 30 );
-		$warm = $count( false );
-		$cold = $count( true );
-		$more( 60 );
-		self::assertSame( $warm, $count( false ), 'warm' );
-		self::assertSame( $cold, $count( true ), 'cold' );
+		// Fewer decks than a step lists, all of them drawn; then more than it lists, and twice as many again.
+		$more( 10 );
+		[ $warm, $cards ] = $count( false );
+		self::assertSame( 10, $cards, 'every deck at the width is drawn' );
+		[ $cold, $cards ] = $count( true );
+		self::assertSame( 10, $cards, 'every deck at the width is drawn, cold' );
+		foreach ( array( 30, 60 ) as $upTo ) {
+			$more( $upTo );
+			self::assertSame( array( $warm, BuildLink::PAGE ), $count( false ), "warm, {$upTo} decks: as many queries as for 10, the step's cards drawn" );
+			self::assertSame( array( $cold, BuildLink::PAGE ), $count( true ), "cold, {$upTo} decks: as many queries as for 10, the step's cards drawn" );
+		}
 		self::assertLessThanOrEqual( 15, $warm, 'warm, as the state route' );
 		self::assertLessThanOrEqual( 60, $cold, 'cold, as the state route' );
 	}

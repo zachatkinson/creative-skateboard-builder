@@ -2131,6 +2131,8 @@ WooCommerce 11.2 is the first release with the Store API filters the cart relies
 - the weekly canary.
 
 **Why:** each one is evidence one of the twelve dimensions asks for: architecture, mutation in the script, lab Core Web Vitals, layout regressions, the server-to-script contract, supply chain, and future compatibility.
+**The page's count (lane J's finding, 14 December).** `BuilderPageTest::test_the_page_renders_with_the_same_number_of_queries_however_many_parts_a_step_has` counted a render with no picks, which opens on the width question and draws no deck, so a query asked per card could not show; and it compared 30 parts against 60, both a full page. It now renders at the added decks' width (`_width` 8.25in), checks how many deck cards each render draws, and holds 30 and 60 decks, a full page of the shelf's 30 (`BuildLink::PAGE`, D-244), to the queries of 10 drawn whole, warm and cold. Break: a query per drawn card in `PartCard` fails it at 30 decks, 35 queries against 15.
+
 **Status:** Accepted.
 
 ### D-006 · The picture in 1.0: layered 2D, with 3D later · 2026-11-09
