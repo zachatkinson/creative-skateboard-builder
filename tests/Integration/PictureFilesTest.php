@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerArt;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layer;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Adapter\WpLayerFile;
+use CreativeBranding\SkateboardBuilder\Support\StoredNames;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 
@@ -260,7 +261,7 @@ final class PictureFilesTest extends IntegrationTestCase {
 		$drawn = (int) filesize( wp_get_upload_dir()['basedir'] . '/' . WpPictureFiles::FOLDER . '/' . $composition->name() );
 		self::assertGreaterThan( 0, $drawn );
 		self::assertSame( 200 + $drawn, $files->bytes(), 'the count grows by the picture drawn' );
-		delete_option( \CreativeBranding\SkateboardBuilder\Support\StoredNames::PICTURE_BYTES );
+		delete_option( StoredNames::PICTURE_BYTES );
 		self::assertNull( $files->bytes(), 'none counted: unknown' );
 		wp_delete_file( wp_get_upload_dir()['basedir'] . '/' . WpPictureFiles::FOLDER . '/' . $composition->name() );
 	}

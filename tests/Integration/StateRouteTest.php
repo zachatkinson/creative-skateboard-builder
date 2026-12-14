@@ -9,11 +9,20 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Adapter\WooPartCards;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\MoneyError;
+use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
+use CreativeBranding\SkateboardBuilder\Health\SiteHealth;
+use CreativeBranding\SkateboardBuilder\Hooks\CardHooks;
+use CreativeBranding\SkateboardBuilder\Port\Cart;
+use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Port\Tally;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Rest\PrivateAnswers;
 use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
@@ -31,6 +40,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Plugin;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
+use CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector;
 use WC_Product_Simple;
 use WP_Locale_Switcher;
 use WP_REST_Request;
@@ -86,13 +96,13 @@ final class StateRouteTest extends IntegrationTestCase {
 		$this->switcher = $GLOBALS['wp_locale_switcher'] ?? null;
 		parent::set_up();
 		// What keeps each slot's kept parts current (D-116).
-		$this->service( \CreativeBranding\SkateboardBuilder\Hooks\CardHooks::class )->register();
+		$this->service( CardHooks::class )->register();
 		$_SERVER['REMOTE_ADDR'] = '203.0.113.7';
 		// WordPress's test case puts the hooks back as they were after each test, and the plugin adds its own once.
 		rest_get_server();
 		$this->service( StateRoute::class )->register();
 		// Every route's answers kept out of caches by one filter (D-2287).
-		$this->service( \CreativeBranding\SkateboardBuilder\Rest\PrivateAnswers::class )->register();
+		$this->service( PrivateAnswers::class )->register();
 		$this->restRoutes();
 
 		$decks  = self::factory()->term->create( array( 'taxonomy' => 'product_cat' ) );
@@ -421,7 +431,7 @@ final class StateRouteTest extends IntegrationTestCase {
 	// `cbuild_unavailable` and logged once, and a build the shop's currency cannot price keeps its own answer.
 	public function test_a_failure_the_route_did_not_expect_is_answered_unavailable_and_logged_once(): void {
 		$unpriced = static function (): never {
-			throw \CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney::because( \CreativeBranding\SkateboardBuilder\Domain\Kit\MoneyError::TooManyDecimals );
+			throw InvalidMoney::because( MoneyError::TooManyDecimals );
 		};
 		add_filter( 'cbuild_price_context', $unpriced );
 		try {
@@ -435,7 +445,7 @@ final class StateRouteTest extends IntegrationTestCase {
 			throw new \RuntimeException( 'A plugin of the shop broke.' );
 		};
 		add_filter( 'cbuild_price_context', $broken );
-		\CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$lines = array();
+		LogCollector::$lines = array();
 		try {
 			$first  = $this->ask();
 			$second = $this->ask();
@@ -447,7 +457,7 @@ final class StateRouteTest extends IntegrationTestCase {
 			self::assertSame( 'cbuild_unavailable', $answer->get_data()['code'] ?? null );
 			self::assertSame( 'The builder could not answer just now. Try again in a moment.', $answer->get_data()['message'] ?? null, 'nothing of the failure' );
 		}
-		$logged = array_values( array_filter( \CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$lines, static fn( string $line ): bool => str_starts_with( $line, 'The state route could not answer.' ) ) );
+		$logged = array_values( array_filter( LogCollector::$lines, static fn( string $line ): bool => str_starts_with( $line, 'The state route could not answer.' ) ) );
 		self::assertCount( 1, $logged, 'logged once' );
 		self::assertStringContainsString( 'RuntimeException', $logged[0] );
 		self::assertStringNotContainsString( 'A plugin of the shop broke.', $logged[0], 'the class and the code, not the message (SEC-4)' );
@@ -462,14 +472,14 @@ final class StateRouteTest extends IntegrationTestCase {
 			throw new \RuntimeException( 'no row for shopper+1@example.com from 203.0.113.7', 28 );
 		};
 		add_filter( 'cbuild_price_context', $broken );
-		\CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$entries = array();
+		LogCollector::$entries = array();
 		try {
 			$answer = $this->ask();
 		} finally {
 			remove_filter( 'cbuild_price_context', $broken );
 		}
 		self::assertSame( 'cbuild_unavailable', $answer->get_data()['code'] ?? null );
-		$entries = array_values( array_filter( \CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$entries, static fn( array $entry ): bool => 'The state route could not answer.' === $entry['message'] ) );
+		$entries = array_values( array_filter( LogCollector::$entries, static fn( array $entry ): bool => 'The state route could not answer.' === $entry['message'] ) );
 		self::assertCount( 1, $entries, 'the failure is logged' );
 		self::assertSame( array( \RuntimeException::class, 28 ), array( $entries[0]['context']['class'] ?? null, $entries[0]['context']['code'] ?? null ) );
 		self::assertStringNotContainsString( 'example.com', (string) wp_json_encode( $entries[0] ), 'the message stays out of the log' );
@@ -485,7 +495,7 @@ final class StateRouteTest extends IntegrationTestCase {
 			throw new \RuntimeException( 'The limiter broke.' );
 		};
 		add_filter( 'pre_option_' . Options::SETTINGS, $broken );
-		\CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$lines = array();
+		LogCollector::$lines = array();
 		try {
 			foreach ( array( 900000001, 900000002, 900000003 ) as $kit ) {
 				$answer = $this->ask( array(), $kit );
@@ -501,7 +511,7 @@ final class StateRouteTest extends IntegrationTestCase {
 			$marks = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE option_name LIKE %s', $wpdb->options, $wpdb->esc_like( '_transient_cbuild_logged_route' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The test reads the marks' rows.
 			self::assertSame( 1, $marks, 'one mark for the failure, not one for each ID a visitor names' );
 		}
-		$logged = array_values( array_filter( \CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$lines, static fn( string $line ): bool => str_starts_with( $line, 'The state route could not answer.' ) ) );
+		$logged = array_values( array_filter( LogCollector::$lines, static fn( string $line ): bool => str_starts_with( $line, 'The state route could not answer.' ) ) );
 		self::assertCount( 1, $logged );
 		self::assertStringContainsString( '900000001', $logged[0], 'the kit asked about stays in the line' );
 	}
@@ -541,7 +551,7 @@ final class StateRouteTest extends IntegrationTestCase {
 		self::assertNotNull( $shown );
 		self::assertSame( json_decode( (string) wp_json_encode( $shown['view'] ), true ), $answer['view'], 'the kit\'s own builder, not the page with a password' );
 		self::assertNotContains( array( 'name' => 'page_id', 'value' => (string) $page ), $answer['view']['carry'] );
-		self::assertFalse( Plugin::container()->get( \CreativeBranding\SkateboardBuilder\Front\BuilderPlace::class )->opens( $page, $this->kit ), 'nor is it offered on the Build tab' );
+		self::assertFalse( Plugin::container()->get( BuilderPlace::class )->opens( $page, $this->kit ), 'nor is it offered on the Build tab' );
 	}
 
 	public function test_a_build_link_is_answered_with_the_view_the_page_would_show(): void {
@@ -827,9 +837,9 @@ final class StateRouteTest extends IntegrationTestCase {
 			},
 			fn (): StateAnswer => $this->service( StateAnswer::class ),
 			fn (): RateLimit => $this->service( RateLimit::class ),
-			fn (): \CreativeBranding\SkateboardBuilder\Port\Cart => $this->service( \CreativeBranding\SkateboardBuilder\Port\Cart::class ),
+			fn (): Cart => $this->service( Cart::class ),
 			fn (): Builder => $this->service( Builder::class ),
-			$this->service( \CreativeBranding\SkateboardBuilder\Front\BuilderPlace::class )
+			$this->service( BuilderPlace::class )
 		);
 		foreach ( array(
 			array( 'picks' => array( 'sail' => '5' ) ),
@@ -884,7 +894,7 @@ final class StateRouteTest extends IntegrationTestCase {
 		// Another plugin's route, and one of this plugin's own that is not the state route, are left as they are.
 		// The other route is registered here, not left to whichever test ran before, and on a network Site Health
 		// is the super admin's.
-		$this->service( \CreativeBranding\SkateboardBuilder\Health\SiteHealth::class )->register();
+		$this->service( SiteHealth::class )->register();
 		$this->restRoutes();
 		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
 		wp_set_current_user( $admin );
@@ -1247,8 +1257,8 @@ final class StateRouteTest extends IntegrationTestCase {
 		// The saves' own request ends, and forgets the cards they moved, before a shopper's comes: in one process, the
 		// first read of a card would forget them, and the looks read beside it, part way through the request counted.
 		$settled = function (): void {
-			$cards = $this->service( \CreativeBranding\SkateboardBuilder\Port\PartCards::class );
-			self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Adapter\WooPartCards::class, $cards );
+			$cards = $this->service( PartCards::class );
+			self::assertInstanceOf( WooPartCards::class, $cards );
 			$cards->settle();
 		};
 		$more = function ( int $upTo ) use ( $decks, $layered, $settled ): void {

@@ -9,6 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Admin\Check\OfferedWords;
+use CreativeBranding\SkateboardBuilder\Admin\Check\RunResult;
+use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 
 /**
@@ -23,7 +26,7 @@ final class PreviousTemplatesTest extends IntegrationTestCase {
 		$none = self::render( 'templates/admin/check.php', self::checkScope( '' ) );
 		self::assertStringNotContainsString( 'notice-success', $none, '1.10.0 gives an empty sentence when nothing was offered: no empty notice' );
 
-		$said = \CreativeBranding\SkateboardBuilder\Admin\Check\OfferedWords::said( 3, 2, 100 );
+		$said = OfferedWords::said( 3, 2, 100 );
 		$some = self::render( 'templates/admin/check.php', self::checkScope( $said ) );
 		self::assertStringContainsString( '3 parts are offered in the builder again.', $some, 'the sentence 1.10.0 made' );
 		self::assertStringContainsString( '2 more parts picked were left for the next press: one press offers 100 at most.', $some );
@@ -48,7 +51,7 @@ final class PreviousTemplatesTest extends IntegrationTestCase {
 					),
 				),
 				'list'    => array(),
-				'adding'  => \CreativeBranding\SkateboardBuilder\Admin\Form\Form::of( 'cbuild-add', array(), array() ),
+				'adding'  => Form::of( 'cbuild-add', array(), array() ),
 				'notice'  => '',
 				'failed'  => false,
 				'name'    => '',
@@ -93,7 +96,7 @@ final class PreviousTemplatesTest extends IntegrationTestCase {
 			'unlaid'    => 0,
 			'table'     => null,
 			'others'    => 0,
-			'result'    => \CreativeBranding\SkateboardBuilder\Admin\Check\RunResult::of( 0, 0 ),
+			'result'    => RunResult::of( 0, 0 ),
 			'tabs'      => array(),
 			'nonce'     => 'cbuild_check',
 			'back'      => 'https://example.com/check',

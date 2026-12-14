@@ -9,6 +9,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Adapter\KeptPartFacts;
+use CreativeBranding\SkateboardBuilder\Adapter\KitProduct;
+use CreativeBranding\SkateboardBuilder\Adapter\WooKits;
+use CreativeBranding\SkateboardBuilder\Adapter\WooPriceContext;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Hooks\CardHooks;
 use CreativeBranding\SkateboardBuilder\Hooks\IndexHooks;
@@ -20,6 +24,7 @@ use CreativeBranding\SkateboardBuilder\Port\PartFact;
 use CreativeBranding\SkateboardBuilder\Port\PartFacts;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\Tables;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
@@ -101,10 +106,10 @@ final class PartsTableTest extends IntegrationTestCase {
 	private function rows( int ...$ids ): array {
 		// As the request's end does: what moved is forgotten once, then. A forgotten row is kept for its look and card
 		// and read again from the shop, as one an hour old is (D-289): it is not what is believed of the part.
-		$kits = $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class );
-		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Adapter\WooKits::class, $kits );
+		$kits = $this->service( Kits::class );
+		self::assertInstanceOf( WooKits::class, $kits );
 		$kits->settle();
-		return array_filter( $this->service( PartFacts::class )->of( ( new \CreativeBranding\SkateboardBuilder\Adapter\WooPriceContext() )->key(), ...$ids ), static fn( \CreativeBranding\SkateboardBuilder\Port\PartFact $fact ): bool => $fact->readAt > 0 );
+		return array_filter( $this->service( PartFacts::class )->of( ( new WooPriceContext() )->key(), ...$ids ), static fn( PartFact $fact ): bool => $fact->readAt > 0 );
 	}
 
 	/**
@@ -236,7 +241,7 @@ final class PartsTableTest extends IntegrationTestCase {
 				),
 			),
 		);
-		$kit                          = new \CreativeBranding\SkateboardBuilder\Adapter\KitProduct( $this->kit );
+		$kit                          = new KitProduct( $this->kit );
 		StoredDocuments::write( $kit, Options::META_KIT_SLOTS, $slots );
 		$kit->save();
 		$this->watch();
@@ -260,7 +265,7 @@ final class PartsTableTest extends IntegrationTestCase {
 		$until = HOUR_IN_SECONDS + ( $this->deck % 60 ) * MINUTE_IN_SECONDS;
 		$aged  = static function ( int $age ) use ( $wpdb, $read ): void {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The test ages a row, as time would.
-			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET read_at = %d', \CreativeBranding\SkateboardBuilder\Support\Tables::parts(), $read - $age ) );
+			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET read_at = %d', Tables::parts(), $read - $age ) );
 		};
 		$aged( $until - 5 );
 		self::assertSame( 6000, $this->decks()[ $this->deck ]->price, 'seconds before its time' );
@@ -307,7 +312,7 @@ final class PartsTableTest extends IntegrationTestCase {
 		wp_set_object_terms( $this->deck, array( $brand ), 'product_brand' );
 		$this->decks();
 		$facts   = $this->service( PartFacts::class );
-		$context = ( new \CreativeBranding\SkateboardBuilder\Adapter\WooPriceContext() )->key();
+		$context = ( new WooPriceContext() )->key();
 		$facts->keep( $context, 'look', array( $this->deck => array( 'kept' => 'look' ) ) );
 		as_unschedule_all_actions( PartsUpkeep::REFILL );
 
@@ -330,11 +335,11 @@ final class PartsTableTest extends IntegrationTestCase {
 		$other = $this->part( 'Deck 8.5', '65' );
 		$this->decks();
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The test ages a row, as time would.
-		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET read_at = %d WHERE part_id = %d', \CreativeBranding\SkateboardBuilder\Support\Tables::parts(), $this->now() - DAY_IN_SECONDS - 60, $other ) );
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET read_at = %d WHERE part_id = %d', Tables::parts(), $this->now() - DAY_IN_SECONDS - 60, $other ) );
 
 		do_action( PartsUpkeep::PURGE ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound
 
-		self::assertSame( array( $this->deck ), array_keys( $this->service( PartFacts::class )->of( ( new \CreativeBranding\SkateboardBuilder\Adapter\WooPriceContext() )->key(), $this->deck, $other ) ) );
+		self::assertSame( array( $this->deck ), array_keys( $this->service( PartFacts::class )->of( ( new WooPriceContext() )->key(), $this->deck, $other ) ) );
 	}
 
 	public function test_the_second_answer_loads_no_part_and_is_the_first(): void {
@@ -390,7 +395,7 @@ final class PartsTableTest extends IntegrationTestCase {
 		$state = $this->service( BuildState::class )->of( $kit, array() );
 		self::assertNotNull( $state );
 		$offered = static fn( object $state ): array => array_map( static fn( $step ): array => array_map( static fn( $option ): int => $option->part->id, array( ...$step->options->offered, ...$step->options->hidden ) ), $state->steps );
-		$table   = \CreativeBranding\SkateboardBuilder\Support\Tables::parts();
+		$table   = Tables::parts();
 		$read    = 0;
 		add_filter(
 			'query',
@@ -518,7 +523,7 @@ final class PartsTableTest extends IntegrationTestCase {
 			static function ( self $test ): void {
 				$slots                        = KitDocuments::slots();
 				$slots['slots'][0]['sources'] = array( 'categories' => array( self::factory()->term->create( array( 'taxonomy' => 'product_cat' ) ) ) );
-				$kit                          = new \CreativeBranding\SkateboardBuilder\Adapter\KitProduct( $test->kit );
+				$kit                          = new KitProduct( $test->kit );
 				StoredDocuments::write( $kit, Options::META_KIT_SLOTS, $slots );
 				$kit->save();
 			},
@@ -572,13 +577,13 @@ final class PartsTableTest extends IntegrationTestCase {
 	public function test_a_products_save_forgets_its_rows_once_and_another_posts_terms_cost_nothing(): void {
 		global $wpdb;
 		$this->decks();
-		$kits = $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class );
-		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Adapter\WooKits::class, $kits );
+		$kits = $this->service( Kits::class );
+		self::assertInstanceOf( WooKits::class, $kits );
 		$kits->settle();
 		self::settling( true );
 		$asked = array();
 		$count = static function ( string $query ) use ( &$asked ): string {
-			if ( str_contains( $query, \CreativeBranding\SkateboardBuilder\Support\Tables::parts() ) ) {
+			if ( str_contains( $query, Tables::parts() ) ) {
 				$asked[] = $query;
 			}
 			return $query;
@@ -621,7 +626,7 @@ final class PartsTableTest extends IntegrationTestCase {
 		foreach ( $hooks instanceof \WP_Hook ? $hooks->callbacks : array() as $callbacks ) {
 			foreach ( $callbacks as $callback ) {
 				$function = $callback['function'];
-				if ( is_array( $function ) && $function[0] instanceof \CreativeBranding\SkateboardBuilder\Adapter\KeptPartFacts && 'settle' === $function[1] ) {
+				if ( is_array( $function ) && $function[0] instanceof KeptPartFacts && 'settle' === $function[1] ) {
 					++$found;
 					if ( $remove ) {
 						remove_action( 'shutdown', $function );

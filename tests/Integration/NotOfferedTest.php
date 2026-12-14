@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecsHooks;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecsPanel;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
+use CreativeBranding\SkateboardBuilder\Hooks\CardHooks;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\LayerImages;
 use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
@@ -48,7 +49,7 @@ final class NotOfferedTest extends IntegrationTestCase {
 		require_once WC_ABSPATH . 'includes/admin/class-wc-admin-meta-boxes.php';
 		\WC_Admin_Meta_Boxes::$meta_box_errors = array();
 		// What keeps each slot's parts current (D-116).
-		$this->service( \CreativeBranding\SkateboardBuilder\Hooks\CardHooks::class )->register();
+		$this->service( CardHooks::class )->register();
 		$this->decks                  = self::factory()->term->create( array( 'taxonomy' => 'product_cat' ) );
 		$slots                        = KitDocuments::slots();
 		$slots['slots'][0]['sources'] = array( 'categories' => array( $this->decks ) );

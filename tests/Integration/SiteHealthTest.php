@@ -9,6 +9,11 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
+use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
+use CreativeBranding\SkateboardBuilder\Service\ShopFit;
+use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\MyBuildsAddress;
 use CreativeBranding\SkateboardBuilder\Support\TakesGraphic;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
@@ -56,9 +61,11 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Service\PartRenditions;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerImages;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerRenditions;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartLooks;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecIndex;
 use CreativeBranding\SkateboardBuilder\Port\LayerImages;
 use CreativeBranding\SkateboardBuilder\Port\PartCatalogue;
@@ -68,6 +75,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use WP_REST_Request;
 
 /**
@@ -226,7 +234,7 @@ final class SiteHealthTest extends IntegrationTestCase {
 	public function test_a_failed_print_job_reaches_site_health_in_words_for_any_job(): void {
 		$jobs = $this->tests()['direct']['cbuild_jobs']['test'];
 		self::assertStringContainsString( 'makes print files in the background', $jobs()['description'] );
-		\ActionScheduler::store()->mark_failure( (string) as_enqueue_async_action( \CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys::JOB, array( 'order' => 1, 'item' => 2 ), \CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys::PRINT_GROUP ) );
+		\ActionScheduler::store()->mark_failure( (string) as_enqueue_async_action( GraphicLineKeys::JOB, array( 'order' => 1, 'item' => 2 ), GraphicLineKeys::PRINT_GROUP ) );
 		$result = $jobs();
 		self::assertSame( 'recommended', $result['status'] );
 		self::assertSame( '1 background job of the skateboard builder has failed', $result['label'] );
@@ -338,7 +346,7 @@ final class SiteHealthTest extends IntegrationTestCase {
 				$this->real->failed( $reason );
 			}
 		};
-		$pictures            = ( new ComposedPictures( $kits, new BuildState( $kits, $this->service( ShopSettings::class ), $this->service( Logger::class ), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ), new LayerArtwork( $layers, new InMemoryLayerRenditions() ), $files, $this->service( Queue::class ), $this->service( Clock::class ), $this->service( Logger::class ) ) )->withLayers( $this->service( ComposedLayers::class ), $files );
+		$pictures            = ( new ComposedPictures( $kits, new BuildState( $kits, $this->service( ShopSettings::class ), $this->service( Logger::class ), new FakeMoney(), new ShopFit() ), new LayerArtwork( $layers, new InMemoryLayerRenditions() ), $files, $this->service( Queue::class ), $this->service( Clock::class ), $this->service( Logger::class ) ) )->withLayers( $this->service( ComposedLayers::class ), $files );
 		$health              = new SiteHealth(
 			fn (): Health => $this->service( Health::class ),
 			fn (): ShopSettings => $this->service( ShopSettings::class ),
@@ -471,8 +479,8 @@ final class SiteHealthTest extends IntegrationTestCase {
 	// The auditor's 1.0.0 minor 11: the test counts no shared cards (D-281), so it doesn't work them out.
 	public function test_the_catalogue_test_does_not_work_out_which_variations_share_a_card(): void {
 		$this->truckThatDisagrees();
-		\CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory::kit();
-		$looks = new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartLooks();
+		KitFactory::kit();
+		$looks = new InMemoryPartLooks();
 		$check = $this->service( CatalogueCheck::class )->withLooks( $looks );
 		$check->run();
 		self::assertNotSame( array(), $looks->asked, 'the check\'s own screen does' );
@@ -510,7 +518,7 @@ final class SiteHealthTest extends IntegrationTestCase {
 	/**
 	 * Site Health over one kit whose decks are these, and whose other parts have no layer image either.
 	 *
-	 * @param list<\CreativeBranding\SkateboardBuilder\Domain\Kit\Part> $decks The decks.
+	 * @param list<Part> $decks The decks.
 	 * @return array{label: string, status: string, badge: array{label: string, color: string}, description: string, actions: string, test: string}
 	 */
 	private function catalogueOver( array $decks ): array {
@@ -529,7 +537,7 @@ final class SiteHealthTest extends IntegrationTestCase {
 			),
 			'Complete'
 		);
-		$check = ( new CatalogueCheck( $kits, $this->service( PartCatalogue::class ), $this->service( SpecIndexer::class ), $this->service( ReindexStore::class ), $this->service( ImportStore::class ), $this->service( Queue::class ), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->withLayers( $this->service( LayerImages::class ) );
+		$check = ( new CatalogueCheck( $kits, $this->service( PartCatalogue::class ), $this->service( SpecIndexer::class ), $this->service( ReindexStore::class ), $this->service( ImportStore::class ), $this->service( Queue::class ), new ShopFit() ) )->withLayers( $this->service( LayerImages::class ) );
 		return ( new SiteHealth(
 			fn (): Health => $this->service( Health::class ),
 			fn (): ShopSettings => $this->service( ShopSettings::class ),
@@ -696,7 +704,7 @@ final class SiteHealthTest extends IntegrationTestCase {
 			'recommended_order'    => 'recommended',
 		);
 		$fields = ( (array) apply_filters( 'debug_information', array() ) )['creative-skateboard-builder']['fields'];
-		foreach ( array( ...Options::settingsKeys(), \CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches::SETTING ) as $key ) {
+		foreach ( array( ...Options::settingsKeys(), ShopSwitches::SETTING ) as $key ) {
 			self::assertArrayHasKey( $named[ $key ] ?? $key, $fields, $key . ' has no row on the Info tab' );
 		}
 		$rows = static fn( array $fields ): array => array_map(
@@ -713,7 +721,7 @@ final class SiteHealthTest extends IntegrationTestCase {
 				array( 'Print file type', 'PNG', 'png' ),
 				array( 'Print bleed (in)', '0.125', null ),
 				array( 'Reasons to refuse a graphic, the shop\'s own', 0, null ),
-				array( 'Kit features', '11 of 11 features are on', (string) wp_json_encode( \CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches::read( null )->toArray() ) ),
+				array( 'Kit features', '11 of 11 features are on', (string) wp_json_encode( ShopSwitches::read( null )->toArray() ) ),
 			),
 			$rows( $fields ),
 			'at their defaults'
@@ -743,7 +751,7 @@ final class SiteHealthTest extends IntegrationTestCase {
 				array( 'Print file type', 'JPEG', 'jpeg' ),
 				array( 'Print bleed (in)', '0.25', null ),
 				array( 'Reasons to refuse a graphic, the shop\'s own', 2, null ),
-				array( 'Kit features', '10 of 11 features are on', (string) wp_json_encode( \CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches::read( array( 'switch_defaults' => array( 'guide' => false, 'board_view' => '2d' ) ) )->toArray() ) ),
+				array( 'Kit features', '10 of 11 features are on', (string) wp_json_encode( ShopSwitches::read( array( 'switch_defaults' => array( 'guide' => false, 'board_view' => '2d' ) ) )->toArray() ) ),
 			),
 			$rows( $fields ),
 			'the shop\'s own'
@@ -767,15 +775,15 @@ final class SiteHealthTest extends IntegrationTestCase {
 		if ( ! is_multisite() ) {
 			self::markTestSkipped( 'The multisite leg (composer test:integration:multisite).' );
 		}
-		\CreativeBranding\SkateboardBuilder\Install\NetworkFile::remove();
+		NetworkFile::remove();
 		$missing = $this->service( SiteHealth::class )->network();
 		self::assertSame( 'recommended', $missing['status'] );
-		self::assertStringContainsString( \CreativeBranding\SkateboardBuilder\Install\NetworkFile::NAME, $missing['description'] );
-		self::assertTrue( \CreativeBranding\SkateboardBuilder\Install\NetworkFile::ensure() );
+		self::assertStringContainsString( NetworkFile::NAME, $missing['description'] );
+		self::assertTrue( NetworkFile::ensure() );
 		try {
 			self::assertSame( 'good', $this->service( SiteHealth::class )->network()['status'] );
 		} finally {
-			\CreativeBranding\SkateboardBuilder\Install\NetworkFile::remove();
+			NetworkFile::remove();
 		}
 	}
 }

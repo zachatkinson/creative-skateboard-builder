@@ -9,19 +9,28 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Adapter\PartMeta;
 use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecsHooks;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecsPanel;
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Chart;
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelLookups;
+use CreativeBranding\SkateboardBuilder\Container;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable;
+use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\LayerImages;
+use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
+use CreativeBranding\SkateboardBuilder\Port\SpecIndex;
+use CreativeBranding\SkateboardBuilder\Port\SpecSource;
 use CreativeBranding\SkateboardBuilder\Port\SpecTables;
 use CreativeBranding\SkateboardBuilder\Scope;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 
@@ -164,7 +173,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 	}
 
 	public function test_the_panel_hangs_on_woocommerces_hooks_in_the_admin_alone(): void {
-		$built = static fn( array $scopes ): array => array_map( 'get_class', ( new \CreativeBranding\SkateboardBuilder\Container() )->hookablesFor( ...$scopes ) );
+		$built = static fn( array $scopes ): array => array_map( 'get_class', ( new Container() )->hookablesFor( ...$scopes ) );
 		self::assertContains( PartSpecsHooks::class, $built( Scope::atBoot( true, false, false ) ) );
 		self::assertNotContains( PartSpecsHooks::class, $built( Scope::atBoot( false, false, false ) ), 'a storefront request builds nothing of the panel' );
 
@@ -415,7 +424,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 			$variation->save();
 			$ids[] = $variation->get_id();
 		}
-		$counting = new class() implements \CreativeBranding\SkateboardBuilder\Port\SpecSource {
+		$counting = new class() implements SpecSource {
 			/** @var list<list<int>> */
 			public array $asked = array();
 			public function read( int ...$partIds ): array {
@@ -423,13 +432,13 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 				return array_fill_keys( $partIds, array() );
 			}
 		};
-		$kits     = new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits();
+		$kits     = new InMemoryKits();
 		$kits->add( 5, KitDocuments::kit(), array() );
 		// The kit takes each of them, so each has its fields.
 		$kits->slotsOf = array_fill_keys( array( ...$ids, $parent->get_id() ), array( 'trucks' ) );
 		$panel    = ( new PartSpecsPanel(
 			$this->service( SpecWriter::class ),
-			new SpecIndexer( $this->service( \CreativeBranding\SkateboardBuilder\Port\SpecIndex::class ), $this->service( \CreativeBranding\SkateboardBuilder\Port\ShopSettings::class ), $this->service( \CreativeBranding\SkateboardBuilder\Port\Clock::class ), $counting ),
+			new SpecIndexer( $this->service( SpecIndex::class ), $this->service( ShopSettings::class ), $this->service( Clock::class ), $counting ),
 			$this->service( SpecTables::class ),
 			$kits
 		) )->withImages( $this->service( LayerImages::class ) );
@@ -448,7 +457,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		$panel->product();
 		ob_end_clean();
 		self::assertSame( array( $ids, array( $parent->get_id() ) ), $counting->asked );
-		self::assertSame( 50, \CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelLookups::TOGETHER );
+		self::assertSame( 50, PanelLookups::TOGETHER );
 	}
 
 	public function test_the_charts_are_asked_for_once_however_many_variations_are_drawn(): void {
@@ -619,7 +628,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		$panel = $this->panel( $product );
 		self::assertStringContainsString( '<option value="keep"  selected=\'selected\'>Leave as it is</option>', $panel, 'a chart with no size, as an import may store' );
 
-		$kept = $this->send( $product, array(), \CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Chart::KEEP );
+		$kept = $this->send( $product, array(), Chart::KEEP );
 		self::assertSame(
 			array(
 				'table' => $chart,
@@ -702,20 +711,20 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 
 		$tab = wc_get_product( $parent->get_id() );
 		self::assertSame( array( 'deck_width' => '8.2500' ), $tab->get_meta( Options::META_SPECS, true ) );
-		self::assertSame( 4, \CreativeBranding\SkateboardBuilder\Adapter\PartMeta::rank( $tab, null ) );
-		self::assertFalse( \CreativeBranding\SkateboardBuilder\Adapter\PartMeta::notOffered( $tab ), 'the tab was sent unticked' );
+		self::assertSame( 4, PartMeta::rank( $tab, null ) );
+		self::assertFalse( PartMeta::notOffered( $tab ), 'the tab was sent unticked' );
 		$row = wc_get_product( $variation->get_id() );
 		self::assertSame( '', $row->get_meta( Options::META_SPECS, true ), 'row 2 sent nothing; row 3 and the tab are not its' );
-		self::assertNull( \CreativeBranding\SkateboardBuilder\Adapter\PartMeta::rank( $row, null ) );
-		self::assertFalse( \CreativeBranding\SkateboardBuilder\Adapter\PartMeta::notOffered( $row ) );
+		self::assertNull( PartMeta::rank( $row, null ) );
+		self::assertFalse( PartMeta::notOffered( $row ) );
 
 		$row = wc_get_product( $variation->get_id() );
 		$this->hooks()->saveVariation( $row, 3 );
 		$row->save();
 		$row = wc_get_product( $variation->get_id() );
 		self::assertSame( array( 'deck_width' => '9.0000' ), $row->get_meta( Options::META_SPECS, true ) );
-		self::assertSame( 7, \CreativeBranding\SkateboardBuilder\Adapter\PartMeta::rank( $row, null ) );
-		self::assertTrue( \CreativeBranding\SkateboardBuilder\Adapter\PartMeta::notOffered( $row ) );
+		self::assertSame( 7, PartMeta::rank( $row, null ) );
+		self::assertTrue( PartMeta::notOffered( $row ) );
 	}
 
 	public function test_a_variation_saves_its_own_row_of_fields_and_names_itself_in_a_notice(): void {

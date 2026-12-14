@@ -21,9 +21,9 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
  */
 final class OptionCacheTest extends IntegrationTestCase {
 
-	protected function tearDown(): void {
+	public function tear_down(): void {
 		delete_option( Options::REINDEX );
-		parent::tearDown();
+		parent::tear_down();
 	}
 
 	public function test_a_state_another_process_wrote_is_read_from_the_table_not_the_cache(): void {

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
+use CreativeBranding\SkateboardBuilder\Port\SpecTables;
 use CreativeBranding\SkateboardBuilder\Service\SentFields;
 use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
 use CreativeBranding\SkateboardBuilder\Service\TypedChart;
@@ -46,7 +47,7 @@ final class UnitSignsTest extends IntegrationTestCase {
 		self::assertSame( '8.25', SentFields::measure( '8,25PO', Unit::Inch, ',' ) );
 		self::assertSame( 'po', SentFields::measure( 'po', Unit::Inch, ',' ), 'a sign alone is no measure' );
 
-		$writer = new SpecWriter( $this->service( \CreativeBranding\SkateboardBuilder\Port\SpecTables::class ) );
+		$writer = new SpecWriter( $this->service( SpecTables::class ) );
 		$draft  = $writer->draft( array( 'deck_width' => '8,25 po' ), array(), ',' );
 		self::assertSame( array(), $draft->problems, 'a part\'s specs' );
 		self::assertSame( $writer->draft( array( 'deck_width' => '8,25' ), array(), ',' )->fields, $draft->fields, 'as the number alone' );

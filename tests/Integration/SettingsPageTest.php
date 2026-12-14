@@ -11,8 +11,11 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Admin\SettingsHooks;
 use CreativeBranding\SkateboardBuilder\Admin\SettingsPage;
+use CreativeBranding\SkateboardBuilder\Container;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintBand;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
@@ -20,6 +23,8 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SourceOrder;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
+use CreativeBranding\SkateboardBuilder\Port\ShopDefaults;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Scope;
 use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
@@ -28,6 +33,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PluginException;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 
 /**
  * Spec, Admin: the settings tab, who may save it, and what it stores. Audit, Security: a state change needs the
@@ -92,7 +98,7 @@ final class SettingsPageTest extends IntegrationTestCase {
 	public function test_the_tab_is_added_to_woocommerces_settings_in_the_admin_alone(): void {
 		$admin = Scope::atBoot( true, false, false );
 		$front = Scope::atBoot( false, false, false );
-		$built = static fn( array $scopes ): array => array_map( 'get_class', ( new \CreativeBranding\SkateboardBuilder\Container() )->hookablesFor( ...$scopes ) );
+		$built = static fn( array $scopes ): array => array_map( 'get_class', ( new Container() )->hookablesFor( ...$scopes ) );
 		self::assertContains( SettingsHooks::class, $built( $admin ) );
 		self::assertNotContains( SettingsHooks::class, $built( $front ), 'a storefront request builds nothing of the settings screen' );
 
@@ -418,8 +424,8 @@ final class SettingsPageTest extends IntegrationTestCase {
 		$this->terms( 'shop_manager', $graphics );
 		$stored = get_option( Options::SETTINGS );
 		self::assertSame( array( 20, 40, 8, 14, 120 ), array_values( array_intersect_key( $stored, $graphics ) ) );
-		self::assertSame( 20 * 1048576, $this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicTerms::class )->limits()->bytes );
-		self::assertSame( 120, $this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicTerms::class )->retention()->orderedDays );
+		self::assertSame( 20 * 1048576, $this->service( GraphicTerms::class )->limits()->bytes );
+		self::assertSame( 120, $this->service( GraphicTerms::class )->retention()->orderedDays );
 
 		$page = $this->terms( 'shop_manager', array( 'graphic_count' => '21' ) + $graphics );
 		self::assertSame( $stored, get_option( Options::SETTINGS ), 'nothing saved' );
@@ -503,7 +509,7 @@ final class SettingsPageTest extends IntegrationTestCase {
 		$stored = get_option( Options::SETTINGS );
 		self::assertSame( $expected, $kept( $stored ) );
 		self::assertArrayNotHasKey( 'graphic_print_colour', $stored, 'sRGB only: a colour sent is not kept (D-2503)' );
-		self::assertSame( $expected, $kept( $this->service( \CreativeBranding\SkateboardBuilder\Port\PrintTerms::class )->settings()->values ), 'read back as stored' );
+		self::assertSame( $expected, $kept( $this->service( PrintTerms::class )->settings()->values ), 'read back as stored' );
 
 		$page = $this->terms( 'shop_manager', array( 'graphic_print_bleed' => '1/8' ) + $printing );
 		self::assertSame( $stored, get_option( Options::SETTINGS ), 'nothing saved' );
@@ -628,16 +634,16 @@ final class SettingsPageTest extends IntegrationTestCase {
 			 */
 			public function __construct( private GraphicSettings $read ) {}
 
-			public function limits(): \CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits {
-				return \CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits::read( array() );
+			public function limits(): UploadLimits {
+				return UploadLimits::read( array() );
 			}
 
-			public function shown(): \CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits {
+			public function shown(): UploadLimits {
 				return $this->limits();
 			}
 
-			public function retention(): \CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention {
-				return \CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention::read( array() );
+			public function retention(): GraphicRetention {
+				return GraphicRetention::read( array() );
 			}
 
 			public function settings(): GraphicSettings {
@@ -868,9 +874,9 @@ final class SettingsPageTest extends IntegrationTestCase {
 	// Cowork's 1.10.0 review, #347 (D-3270): the settings screen says why a kit isn't on the shop's defaults, and where
 	// the box that puts it on them is.
 	public function test_the_settings_screen_says_why_a_kit_is_not_on_the_defaults_and_where_to_put_it_on_them(): void {
-		\CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory::kit( 'Kit of its own', array( Options::META_KIT_SETTINGS => array( 'shop_switches' => array() ) ) );
+		KitFactory::kit( 'Kit of its own', array( Options::META_KIT_SETTINGS => array( 'shop_switches' => array() ) ) );
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
-		$page = $this->page()->withSwitches( $this->service( \CreativeBranding\SkateboardBuilder\Port\ShopDefaults::class ) );
+		$page = $this->page()->withSwitches( $this->service( ShopDefaults::class ) );
 		ob_start();
 		$page->output();
 		$html = (string) ob_get_clean();

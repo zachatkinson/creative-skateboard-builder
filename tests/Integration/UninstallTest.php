@@ -9,8 +9,19 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable;
+use CreativeBranding\SkateboardBuilder\Install\Activator;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationRegistry;
+use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
 use CreativeBranding\SkateboardBuilder\Install\Uninstaller;
+use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
+use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
+use CreativeBranding\SkateboardBuilder\Port\ImportExpiry;
+use CreativeBranding\SkateboardBuilder\Port\SpecTables;
+use CreativeBranding\SkateboardBuilder\Port\Upkeep;
+use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PackMeta;
 use CreativeBranding\SkateboardBuilder\Support\ReviewLockKey;
@@ -116,14 +127,14 @@ final class UninstallTest extends IntegrationTestCase {
 		wp_cache_set( 'fit:1', array( 1 ), Options::CACHE_GROUP );
 		// 1.8.0 dropped the source columns: an insert that names one fails, and the table would be dropped empty (UPD-5).
 		self::assertSame( 1, $wpdb->insert( Tables::specs(), array( 'part_id' => 1, 'spec' => 'width', 'number' => '8.25', 'indexed_at' => '2026-11-09 00:00:00' ) ), 'the specs table takes the row' );
-		$spec_table = $this->service( \CreativeBranding\SkateboardBuilder\Port\SpecTables::class )->create( 'Independent', \CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable::read( array( array( 'size' => '149' ) ) ), 'independent' );
-		$binned     = $this->service( \CreativeBranding\SkateboardBuilder\Port\SpecTables::class )->create( 'Binned', \CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable::read( array() ) );
+		$spec_table = $this->service( SpecTables::class )->create( 'Independent', SpecTable::read( array( array( 'size' => '149' ) ) ), 'independent' );
+		$binned     = $this->service( SpecTables::class )->create( 'Binned', SpecTable::read( array() ) );
 		wp_trash_post( $binned );
 		$page = self::factory()->post->create( array( 'post_type' => 'page' ) );
 		// 1.9.0's shopper's graphic: its record and its file, in the graphics' folder with its rules (A1, D-2101).
-		$graphic = new \CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic( str_repeat( 'ab', 16 ), 'user:1', \CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType::Png, 1, 1, 1, new \DateTimeImmutable( '2026-12-06 00:00:00', new \DateTimeZone( 'UTC' ) ), 0 );
-		file_put_contents( (string) $this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicFiles::class )->path( $graphic->fileName() ), 'x' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- A file the plugin would have made.
-		$this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicStore::class )->add( $graphic );
+		$graphic = new Graphic( str_repeat( 'ab', 16 ), 'user:1', GraphicType::Png, 1, 1, 1, new \DateTimeImmutable( '2026-12-06 00:00:00', new \DateTimeZone( 'UTC' ) ), 0 );
+		file_put_contents( (string) $this->service( GraphicFiles::class )->path( $graphic->fileName() ), 'x' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- A file the plugin would have made.
+		$this->service( GraphicStore::class )->add( $graphic );
 		$records    = self::shopRecords();
 		$this->kept = array( $records['order'], $records['product'] );
 		// 1.8.0's wheel pack, and what a later release might write under the plugin's prefix, which a rollback's own list
@@ -181,7 +192,7 @@ final class UninstallTest extends IntegrationTestCase {
 		self::assertNull( get_post( $spec_table ), 'a spec table left behind' );
 		self::assertNull( get_post( $binned ), 'a spec table in the bin left behind' );
 		self::assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE post_type = %s', $wpdb->posts, Options::POST_TYPE_SPEC_TABLE ) ) );
-		self::assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE post_type = %s', $wpdb->posts, \CreativeBranding\SkateboardBuilder\Support\GraphicKeys::POST_TYPE ) ), 'the shoppers\' graphics\' records' );
+		self::assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE post_type = %s', $wpdb->posts, GraphicKeys::POST_TYPE ) ), 'the shoppers\' graphics\' records' );
 		self::assertSame( array(), $wpdb->get_results( $wpdb->prepare( 'SELECT m.meta_key, p.post_type FROM %i m LEFT JOIN %i p ON p.ID = m.post_id WHERE m.meta_key LIKE %s', $wpdb->postmeta, $wpdb->posts, $wpdb->esc_like( '_cbuild_' ) . '%' ), ARRAY_A ), 'meta of the plugin\'s left behind' );
 		self::assertNotNull( get_post( $page ), 'the shop\'s pages are never touched' );
 		self::assertFalse( metadata_exists( 'post', $records['product'], Options::META_SPECS ), 'a part\'s specs left behind' );
@@ -219,11 +230,11 @@ final class UninstallTest extends IntegrationTestCase {
 	}
 
 	public function test_delete_jobs_removes_the_import_expirys_group_too(): void {
-		as_schedule_single_action( $this->now() + 3600, \CreativeBranding\SkateboardBuilder\Port\ImportExpiry::JOB, array(), \CreativeBranding\SkateboardBuilder\Port\Upkeep::GROUP );
+		as_schedule_single_action( $this->now() + 3600, ImportExpiry::JOB, array(), Upkeep::GROUP );
 		Uninstaller::deleteJobs();
 		global $wpdb;
-		self::assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE slug = %s', $wpdb->prefix . 'actionscheduler_groups', \CreativeBranding\SkateboardBuilder\Port\Upkeep::GROUP ) ), 'its group gone' ); // phpcs:ignore
-		self::assertSame( array(), as_get_scheduled_actions( array( 'hook' => \CreativeBranding\SkateboardBuilder\Port\ImportExpiry::JOB, 'status' => '', 'per_page' => 5 ), 'ids' ), 'and its action' );
+		self::assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE slug = %s', $wpdb->prefix . 'actionscheduler_groups', Upkeep::GROUP ) ), 'its group gone' ); // phpcs:ignore
+		self::assertSame( array(), as_get_scheduled_actions( array( 'hook' => ImportExpiry::JOB, 'status' => '', 'per_page' => 5 ), 'ids' ), 'and its action' );
 	}
 
 	public function test_uninstall_with_woocommerce_deactivated_removes_the_actions_too(): void {
@@ -290,7 +301,7 @@ final class UninstallTest extends IntegrationTestCase {
 		$site = (int) self::factory()->blog->create();
 		$this->withRealTables(
 			static function () use ( $site, $wpdb ): void {
-				\CreativeBranding\SkateboardBuilder\Install\Activator::activate( true );
+				Activator::activate( true );
 				switch_to_blog( $site );
 				$specs = Tables::specs();
 				self::assertNotNull( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $specs ) ), 'installed on the second site first' );
@@ -298,11 +309,11 @@ final class UninstallTest extends IntegrationTestCase {
 				set_transient( Options::TRANSIENT_PREFIX . 'x', 'x', HOUR_IN_SECONDS );
 				restore_current_blog();
 
-				self::assertTrue( \CreativeBranding\SkateboardBuilder\Install\NetworkFile::ensure(), 'the network\'s must-use file, written on activation' );
+				self::assertTrue( NetworkFile::ensure(), 'the network\'s must-use file, written on activation' );
 				$wpdb->last_error = '';
 				Uninstaller::run();
 				self::assertSame( '', $wpdb->last_error, 'a site with no Action Scheduler tables raises nothing' );
-				self::assertFileDoesNotExist( \CreativeBranding\SkateboardBuilder\Install\NetworkFile::path(), 'and the must-use file goes with the plugin (#8)' );
+				self::assertFileDoesNotExist( NetworkFile::path(), 'and the must-use file goes with the plugin (#8)' );
 
 				switch_to_blog( $site );
 				try {
@@ -356,9 +367,9 @@ final class UninstallTest extends IntegrationTestCase {
 	// a post a plugin's `pre_delete_post` refused came back on every page, and uninstall went round until PHP stopped
 	// it, with the tables, options and graphics never removed. A refused post is passed over, and asked once.
 	public function test_uninstall_passes_over_a_spec_table_a_plugin_refuses_to_delete_and_removes_the_rest(): void {
-		$tables = $this->service( \CreativeBranding\SkateboardBuilder\Port\SpecTables::class );
-		$kept   = $tables->create( 'Kept', \CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable::read( array() ) );
-		$gone   = $tables->create( 'Gone', \CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable::read( array() ) );
+		$tables = $this->service( SpecTables::class );
+		$kept   = $tables->create( 'Kept', SpecTable::read( array() ) );
+		$gone   = $tables->create( 'Gone', SpecTable::read( array() ) );
 		update_option( Options::DB_VERSION, '1' );
 		$asked  = 0;
 		$refuse = static function ( mixed $check, \WP_Post $post ) use ( $kept, &$asked ): mixed {

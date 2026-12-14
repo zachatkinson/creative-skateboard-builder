@@ -9,6 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Adapter\KitProduct;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
+use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Front\MyBuildsField;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderAddress;
@@ -17,16 +20,25 @@ use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\MyBuildsView;
 use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
 use CreativeBranding\SkateboardBuilder\Front\SaveBuildState;
+use CreativeBranding\SkateboardBuilder\Front\StartAddress;
+use CreativeBranding\SkateboardBuilder\Plugin;
+use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
+use CreativeBranding\SkateboardBuilder\Port\SavedBuildStore;
+use CreativeBranding\SkateboardBuilder\Port\ShopperSession;
+use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Service\ErasedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
+use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\MyBuildsAddress;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments;
+use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
+use CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
 
 /**
  * Roadmap, milestone 8: "saved builds under My builds: save, rename, delete and open, with nonces; owner-only;
@@ -34,7 +46,7 @@ use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments;
  */
 final class SavedBuildsPageTest extends CartTestCase {
 
-	use \CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
+	use PlacesGraphics;
 
 	private int $ana;
 
@@ -106,15 +118,15 @@ final class SavedBuildsPageTest extends CartTestCase {
 		$this->offer( true );
 		$this->takes( $this->parts['deck'] );
 		// Uploaded 6 December 2026 at noon, UTC: on the unordered clock's 7 days, kept until the 13th.
-		$this->graphic( $token, \CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner::signedIn( $this->ana )->key, 2550, 9600 );
-		WC()->session->set( \CreativeBranding\SkateboardBuilder\Support\GraphicKeys::PLACED, array( $this->kit => array( 'token' => $token, 'at' => '0,0,150000,0' ) ) );
+		$this->graphic( $token, GraphicOwner::signedIn( $this->ana )->key, 2550, 9600 );
+		WC()->session->set( GraphicKeys::PLACED, array( $this->kit => array( 'token' => $token, 'at' => '0,0,150000,0' ) ) );
 		$this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ), 'Mine' ) );
 		self::assertSame( array( 'The build is saved. It is listed below.', 'Your graphic is kept until 13 December 2026 unless you order this build.' ), self::notices(), implode( ' | ', self::notices( 'error' ) ) );
-		$view = $this->service( \CreativeBranding\SkateboardBuilder\Front\MyBuildsView::class );
+		$view = $this->service( MyBuildsView::class );
 		self::assertSame( array( 'Your graphic is kept until 13 December 2026 unless you order this build.' ), array_column( $view->rows( $this->ana ), 'graphic' ), 'beside the build' );
-		$this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicStore::class )->remove( $token );
+		$this->service( GraphicStore::class )->remove( $token );
 		self::assertSame( array( 'The shop no longer keeps this build\'s graphic. Open the build to upload it again.' ), array_column( $view->rows( $this->ana ), 'graphic' ), 'once it is gone' );
-		WC()->session->set( \CreativeBranding\SkateboardBuilder\Support\GraphicKeys::PLACED, null );
+		WC()->session->set( GraphicKeys::PLACED, null );
 		$this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ), 'Plain' ) );
 		self::assertSame( array( 'The build is saved. It is listed below.' ), self::notices(), 'a build with no graphic says nothing of one' );
 	}
@@ -314,8 +326,8 @@ final class SavedBuildsPageTest extends CartTestCase {
 		$this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ), 'Before' ) );
 		self::assertCount( 1, $this->service( SavedBuilds::class )->of( $this->ana ) );
 		$product = wc_get_product( $this->kit );
-		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Adapter\KitProduct::class, $product );
-		KitDocuments::write( $product, \CreativeBranding\SkateboardBuilder\Support\Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'save_build' => false ) );
+		self::assertInstanceOf( KitProduct::class, $product );
+		KitDocuments::write( $product, Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'save_build' => false ) );
 		$product->save();
 
 		$link = BuildLink::read( array_map( 'strval', $this->picks() ) + array( 'step' => 'review' ) );
@@ -437,7 +449,7 @@ final class SavedBuildsPageTest extends CartTestCase {
 	 * Delete Ana's one build and give back the Undo form's fields, as the page after the delete draws them.
 	 *
 	 * @param string $name The build's name.
-	 * @return array{0: \CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild, 1: array<string, mixed>, 2: string}
+	 * @return array{0: SavedBuild, 1: array<string, mixed>, 2: string}
 	 */
 	private function deleteAndOfferUndo( string $name ): array {
 		WC()->initialize_session();
@@ -522,8 +534,8 @@ final class SavedBuildsPageTest extends CartTestCase {
 				fn(): MyBuildsView => $this->service( MyBuildsView::class ),
 				$clock,
 				fn(): ErasedBuilds => $this->service( ErasedBuilds::class ),
-				fn(): \CreativeBranding\SkateboardBuilder\Front\StartAddress => $this->service( \CreativeBranding\SkateboardBuilder\Front\StartAddress::class )
-			) )->withSession( fn(): \CreativeBranding\SkateboardBuilder\Port\ShopperSession => $this->service( \CreativeBranding\SkateboardBuilder\Port\ShopperSession::class ) )
+				fn(): StartAddress => $this->service( StartAddress::class )
+			) )->withSession( fn(): ShopperSession => $this->service( ShopperSession::class ) )
 		);
 		try {
 			[ , $fields, $page ] = $this->deleteAndOfferUndo( 'Street setup' );
@@ -549,7 +561,7 @@ final class SavedBuildsPageTest extends CartTestCase {
 	public function test_undo_brings_back_a_build_whose_part_went_since_as_it_was(): void {
 		[ $build, $fields ] = $this->deleteAndOfferUndo( 'Old wheels' );
 		wp_trash_post( $this->parts['wheels'] );
-		$this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->forget();
+		$this->service( Kits::class )->forget();
 		$this->post( $fields );
 		self::assertSame( array( 'The build is back in My builds.' ), self::notices() );
 		self::assertSame( array(), self::notices( 'error' ) );
@@ -592,10 +604,10 @@ final class SavedBuildsPageTest extends CartTestCase {
 
 	public function test_undo_on_a_full_account_says_so_and_keeps_nothing_over_the_most(): void {
 		[ , $fields ] = $this->deleteAndOfferUndo( 'One too many' );
-		$store = $this->service( \CreativeBranding\SkateboardBuilder\Port\SavedBuildStore::class );
+		$store = $this->service( SavedBuildStore::class );
 		$now   = new \DateTimeImmutable( '2026-11-18 03:00:00', new \DateTimeZone( 'UTC' ) );
 		for ( $i = 0; $i < SavedBuilds::MOST; $i++ ) {
-			$store->put( new \CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild( sprintf( '00000000-0000-4000-8000-%012d', $i ), $this->ana, $this->kit, $this->picks(), true, 'Full ' . $i, $now, $now ) );
+			$store->put( new SavedBuild( sprintf( '00000000-0000-4000-8000-%012d', $i ), $this->ana, $this->kit, $this->picks(), true, 'Full ' . $i, $now, $now ) );
 		}
 		$this->post( $fields );
 		self::assertSame( array( 'You have 100 saved builds, the most you can keep. Delete one to save another.' ), self::notices( 'error' ) );
@@ -640,7 +652,7 @@ final class SavedBuildsPageTest extends CartTestCase {
 		// A part gone since: listed, and said to have changed (re-checked on opening, by the builder).
 		wp_set_current_user( $this->ana );
 		wp_trash_post( $this->parts['wheels'] );
-		$this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->forget();
+		$this->service( Kits::class )->forget();
 		ob_start();
 		$this->service( SavedBuildHooks::class )->page();
 		self::assertStringContainsString( 'A part has changed since you saved it. Open the build to see which.', (string) ob_get_clean() );
@@ -786,7 +798,7 @@ final class SavedBuildsPageTest extends CartTestCase {
 		}
 		$said = self::wpEval(
 			'$before = defined( "DONOTCACHEPAGE" );' .
-			'$state = ( new \\' . SaveBuildState::class . '( \\' . \CreativeBranding\SkateboardBuilder\Plugin::class . '::container()->get( \\' . SavedBuilds::class . '::class ) ) )->of();' .
+			'$state = ( new \\' . SaveBuildState::class . '( \\' . Plugin::class . '::container()->get( \\' . SavedBuilds::class . '::class ) ) )->of();' .
 			'echo wp_json_encode( array( $before, "" !== $state["nonce"], defined( "DONOTCACHEPAGE" ) && true === DONOTCACHEPAGE ) );',
 			array( '--user=1' )
 		);
@@ -821,15 +833,15 @@ final class SavedBuildsPageTest extends CartTestCase {
 	public function test_my_builds_asks_for_pictures_as_a_page_does(): void {
 		wp_set_current_user( $this->ana );
 		$this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ), 'Street' ) );
-		as_unschedule_all_actions( \CreativeBranding\SkateboardBuilder\Service\ComposedPictures::JOB, array(), Options::QUEUE_GROUP );
-		for ( $i = 1; $i <= \CreativeBranding\SkateboardBuilder\Service\ComposedPictures::PAGE_MOST; $i++ ) {
-			as_enqueue_async_action( \CreativeBranding\SkateboardBuilder\Service\ComposedPictures::JOB, array( array( 'kit' => 9000 + $i, 'picks' => array( 'deck' => $i ) ) ), Options::QUEUE_GROUP );
+		as_unschedule_all_actions( ComposedPictures::JOB, array(), Options::QUEUE_GROUP );
+		for ( $i = 1; $i <= ComposedPictures::PAGE_MOST; $i++ ) {
+			as_enqueue_async_action( ComposedPictures::JOB, array( array( 'kit' => 9000 + $i, 'picks' => array( 'deck' => $i ) ) ), Options::QUEUE_GROUP );
 		}
 		try {
 			$this->page();
-			self::assertCount( \CreativeBranding\SkateboardBuilder\Service\ComposedPictures::PAGE_MOST, self::waiting( \CreativeBranding\SkateboardBuilder\Service\ComposedPictures::JOB ) );
+			self::assertCount( ComposedPictures::PAGE_MOST, self::waiting( ComposedPictures::JOB ) );
 		} finally {
-			as_unschedule_all_actions( \CreativeBranding\SkateboardBuilder\Service\ComposedPictures::JOB, array(), Options::QUEUE_GROUP );
+			as_unschedule_all_actions( ComposedPictures::JOB, array(), Options::QUEUE_GROUP );
 		}
 	}
 
@@ -847,7 +859,7 @@ final class SavedBuildsPageTest extends CartTestCase {
 		wp_cache_flush();
 		delete_transient( 'wc_term_counts' );
 		wp_metadata_lazyloader()->reset_queue( 'term' );
-		$this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->forget();
+		$this->service( Kits::class )->forget();
 	}
 
 	/**
@@ -890,11 +902,11 @@ final class SavedBuildsPageTest extends CartTestCase {
 		wp_set_current_user( $this->ana );
 		$this->offer( true );
 		$this->takes( $this->parts['deck'] );
-		$owner = \CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner::signedIn( $this->ana )->key;
+		$owner = GraphicOwner::signedIn( $this->ana )->key;
 		$save  = function ( int $n ) use ( $owner ): void {
 			$token = sprintf( '%032x', 0xab00 + $n );
 			$this->graphic( $token, $owner, 2550, 9600 );
-			WC()->session->set( \CreativeBranding\SkateboardBuilder\Support\GraphicKeys::PLACED, array( $this->kit => array( 'token' => $token, 'at' => '0,0,150000,0' ) ) );
+			WC()->session->set( GraphicKeys::PLACED, array( $this->kit => array( 'token' => $token, 'at' => '0,0,150000,0' ) ) );
 			$this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ), 'Build ' . $n ) );
 		};
 		$count = function (): int {
@@ -910,7 +922,7 @@ final class SavedBuildsPageTest extends CartTestCase {
 			$save( $n );
 		}
 		$twenty = $count();
-		WC()->session->set( \CreativeBranding\SkateboardBuilder\Support\GraphicKeys::PLACED, null );
+		WC()->session->set( GraphicKeys::PLACED, null );
 		self::assertSame( 20, substr_count( $this->page(), 'Your graphic is kept until' ), 'each build says until when' );
 		self::assertLessThanOrEqual( $one + 2, $twenty, sprintf( '%d queries for one build with a graphic, %d for twenty', $one, $twenty ) );
 	}
@@ -918,7 +930,7 @@ final class SavedBuildsPageTest extends CartTestCase {
 	// Cowork's review of 1.0.0, F19 (#105; D-309): a deck another plugin blurs in the cart's picture, which My builds
 	// shows, is not shown by its photo while that picture is made.
 	public function test_my_builds_shows_no_photo_of_a_deck_another_plugin_blurs_while_its_picture_is_made(): void {
-		$photo = \CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles::attachment( 400, 400, false, 'jpeg' );
+		$photo = LayerFiles::attachment( 400, 400, false, 'jpeg' );
 		$deck  = wc_get_product( $this->parts['deck'] );
 		$deck->set_image_id( $photo );
 		$deck->save();
