@@ -72,6 +72,8 @@ final class Additions {
 			self::adds( Front\MyBuildsView::class, static fn( Front\MyBuildsView $view, Container $c ): object => $view->withAddress( $c->get( Front\BuilderAddress::class ) )->withMeta( $c->get( Port\ProductMeta::class ) )->withGraphics( $c->get( Service\OwnGraphics::class ) )->withKept( $c->get( Front\SavedGraphicLine::class ) ) ),
 			self::adds( Cart\ShowHooks::class, static fn( Cart\ShowHooks $hooks, Container $c ): object => $hooks->withAddress( $c->get( Front\BuilderAddress::class ) ) ),
 			self::adds( Cart\GraphicCartHooks::class, static fn( Cart\GraphicCartHooks $hooks, Container $c ): object => $hooks->withLead( $c->lazy( Service\GraphicLead::class ) ) ),
+			// 1.11.0: the deck's order line keeps the days its graphic adds (#344, D-3250).
+			self::adds( Order\GraphicOrderHooks::class, static fn( Order\GraphicOrderHooks $hooks, Container $c ): object => $hooks->withLead( $c->lazy( Service\GraphicLead::class ) ) ),
 			// 1.7.0: the parts table's look and card columns left alone while their migration waits (S13-12, D-1126).
 			self::adds( Repository\PartFactsRepository::class, static fn( Repository\PartFactsRepository $repository, Container $c ): object => $repository->withSchema( $c->get( Port\MigrationStore::class ) ) ),
 			self::adds( Rest\StateRoute::class, static fn( Rest\StateRoute $route, Container $c ): object => $route->withAddress( $c->get( Front\BuilderAddress::class ) )->withPhases( $c->get( Service\Phases::class ) )->withLogger( $c->lazy( Port\Logger::class ) ) ),

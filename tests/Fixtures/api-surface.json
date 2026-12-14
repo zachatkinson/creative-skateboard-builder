@@ -122,6 +122,7 @@
     ],
     "order_item_keys": [
         "_cbuild_children",
+        "_cbuild_graphic_lead_days",
         "_cbuild_graphic_line",
         "_cbuild_graphic_print",
         "_cbuild_graphic_review",

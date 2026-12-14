@@ -47,7 +47,7 @@ final class OptionsTest extends TestCase {
 		self::assertSame( array( 'cbuild_kit' ), Options::productTypes() );
 		self::assertSame( array( 'cbuild', 'cbuild_children', 'cbuild_parent', 'cbuild_slot', 'cbuild_graphic' ), Options::cartKeys() );
 		self::assertSame( array( 'role', 'build', 'parent', 'slot', 'name', 'removed' ), CartLineExtension::fields() );
-		self::assertSame( array( '_cbuild_id', '_cbuild_role', '_cbuild_parent', '_cbuild_children', '_cbuild_slot', '_cbuild_snapshot', '_cbuild_graphic_line', '_cbuild_graphic_review', '_cbuild_graphic_print' ), Options::orderItemKeys() );
+		self::assertSame( array( '_cbuild_id', '_cbuild_role', '_cbuild_parent', '_cbuild_children', '_cbuild_slot', '_cbuild_snapshot', '_cbuild_graphic_line', '_cbuild_graphic_review', '_cbuild_graphic_print', '_cbuild_graphic_lead_days' ), Options::orderItemKeys() );
 		self::assertLessThanOrEqual( 32, strlen( Options::PRODUCT_TYPE_KIT ), 'a term\'s slug, well inside its 200 characters' );
 		self::assertSame( array( 'cbuild_spec_table', 'cbuild_graphic' ), Options::postTypes() );
 		self::assertStringStartsWith( 'cbuild_', \CreativeBranding\SkateboardBuilder\Support\GraphicKeys::POST_TYPE );

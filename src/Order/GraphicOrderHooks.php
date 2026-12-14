@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Order;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
+use CreativeBranding\SkateboardBuilder\Service\GraphicLead;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRelease;
 use CreativeBranding\SkateboardBuilder\Service\GraphicTaken;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
@@ -41,6 +42,27 @@ final class GraphicOrderHooks implements Hookable {
 	 * @param Closure(): GraphicRelease $release Lets an order's graphics go when it ends, and holds them when it comes back.
 	 */
 	public function __construct( private Closure $taken, private Closure $release ) {}
+
+	/**
+	 * Knows the days a one-off deck adds, from 1.11.0, given by the container through `withLead()`. Without it the
+	 * deck's line keeps no days.
+	 *
+	 * @var (Closure(): GraphicLead)|null
+	 */
+	private ?Closure $lead = null;
+
+	/**
+	 * These hooks, with the deck's order line keeping the days its graphic adds (#344, D-3250).
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param Closure(): GraphicLead $lead Knows the days, asked only where a line keeps a graphic.
+	 */
+	public function withLead( Closure $lead ): self {
+		$hooks       = clone $this;
+		$hooks->lead = $lead;
+		return $hooks;
+	}
 
 	/**
 	 * Attach hooks.
@@ -74,9 +96,11 @@ final class GraphicOrderHooks implements Hookable {
 	}
 
 	/**
-	 * An order line made from a deck's cart line that carries a graphic keeps it, with its review waiting.
+	 * An order line made from a deck's cart line that carries a graphic keeps it, with its review waiting, and from
+	 * 1.11.0 the days it adds.
 	 *
 	 * @since 1.10.0
+	 * @since 1.11.0 The days it adds (#344, D-3250).
 	 *
 	 * @param mixed $item   The order item.
 	 * @param mixed $key    The line's cart key.
@@ -86,6 +110,9 @@ final class GraphicOrderHooks implements Hookable {
 		unset( $key );
 		if ( $item instanceof WC_Order_Item_Product && is_array( $values ) ) {
 			GraphicOrderLine::keep( $item, $values[ GraphicLineKeys::CART ] ?? null );
+			if ( null !== $this->lead ) {
+				GraphicLineLead::keep( $item, ( $this->lead )()->shop() );
+			}
 		}
 	}
 

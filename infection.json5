@@ -249,6 +249,10 @@
 			"Adapter/PrintOriginal.php",
 			"Adapter/WpImageMemory.php",
 			"Order/GraphicOrderHooks.php",
+			// 1.11.0: the days a deck's own graphic adds, kept on its order line through the order item's CRUD (#344,
+			// D-3250). GraphicCheckoutTest's "the deck's order line keeps the days its graphic adds as promised at
+			// checkout" proves it in wp-env, red with the days written as 0.
+			"Order/GraphicLineLead.php",
 			// The line's meta, written and read on WooCommerce's order item (P-8, D-3025): GraphicReleaseTest, GraphicNamesTest
 			// and GraphicReviewTest prove it in wp-env.
 			"Order/GraphicOrderLine.php",

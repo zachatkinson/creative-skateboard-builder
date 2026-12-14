@@ -306,6 +306,8 @@ cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\P
 cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\GraphicKeys' );
 // Options::cartKeys() and ::orderItemKeys() list a deck's graphic's keys, on GraphicLineKeys from 1.10.0 (D-2205).
 cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\GraphicLineKeys' );
+// ::orderItemKeys() lists the deck's line's days, on DeckLineKeys from 1.11.0 (D-3250).
+cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\DeckLineKeys' );
 // Options::names() lists My builds' address, on MyBuildsAddress from 1.9.0 (#208, D-2192).
 cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\MyBuildsAddress' );
 // Options::names() lists the key graphics' stored names are made with, on GraphicNameKey from 1.10.0 (D-2700).

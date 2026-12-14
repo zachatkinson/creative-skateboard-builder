@@ -420,7 +420,7 @@ final class Options {
 	 * @return list<string>
 	 */
 	public static function orderItemKeys(): array {
-		return array( self::ORDER_BUILD, self::ORDER_ROLE, self::ORDER_PARENT, self::ORDER_CHILDREN, self::ORDER_SLOT, self::ORDER_SNAPSHOT, GraphicLineKeys::LINE, GraphicLineKeys::REVIEW, GraphicLineKeys::PRINT );
+		return array( self::ORDER_BUILD, self::ORDER_ROLE, self::ORDER_PARENT, self::ORDER_CHILDREN, self::ORDER_SLOT, self::ORDER_SNAPSHOT, GraphicLineKeys::LINE, GraphicLineKeys::REVIEW, GraphicLineKeys::PRINT, DeckLineKeys::LEAD_DAYS );
 	}
 
 	/**

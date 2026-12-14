@@ -1922,6 +1922,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3206 · Two WebKit phone tests wait for the pick's answer drawn before Next (#319) · 2026-12-14](#d-3206--two-webkit-phone-tests-wait-for-the-picks-answer-drawn-before-next-319--2026-12-14)
 - [D-3207 · The motion tests wait for their recorder's own end, not a 5 s poll (#277) · 2026-12-14](#d-3207--the-motion-tests-wait-for-their-recorders-own-end-not-a-5-s-poll-277--2026-12-14)
 - [D-3240 · The update keeps a graphic's file under the name the old release wrote, its token's or its stem's · 2026-12-14](#d-3240--the-update-keeps-a-graphics-file-under-the-name-the-old-release-wrote-its-tokens-or-its-stems--2026-12-14)
+- [D-3250 · The deck's order line keeps the days its graphic adds, for a plugin that dates the order after checkout · 2026-12-14](#d-3250--the-decks-order-line-keeps-the-days-its-graphic-adds-for-a-plugin-that-dates-the-order-after-checkout--2026-12-14)
 
 ## The decisions
 
@@ -26906,5 +26907,20 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Context.** 1.11.0's first update run from 1.10.0, on CI (run 49260382755): "upgrade: the graphic was not recorded on 1.10.0: graphic:not written by its token". `tools/upgrade/seed.php` recorded a graphic on the old release and looked for its file under the token's name, as 1.9.0 wrote it (D-2700). From 1.10.0 a file is written under its stem, the token keyed by the site's name key (D-2807), so the seed's check, not the release, was wrong.
 
 **Decision.** The seed reports the name the old release wrote the file under (`graphic:<token> <name>`), and the read after the update holds that name: found by it, no copy under another name, served, and gone with the record when the retention runs. A 1.9.0 file keeps its token's name and a 1.10.0 file its stem's, and no update renames either.
+
+**Status:** Accepted.
+
+### D-3250 · The deck's order line keeps the days its graphic adds, for a plugin that dates the order after checkout · 2026-12-14
+
+**Context.** Cowork's 1.10.0 review, F1 (#344). Orders 5297 and 5298 on the demo, placed on 14 December with a graphic on the deck, said "Arrives Wed, Dec 16" on the order-received page, whose "What happens next" is Creative Checkout's. 1.10.0 gives `graphic_lead_days` to `cbuild_arrival_estimate` and `cbuild_delivery_line`, which date a build before it is ordered (D-2904); once the order is placed nothing the builder keeps on it says the days, so a plugin dating the order can't add them.
+
+**Decision.**
+
+- **The key.** The deck's order line that keeps `_cbuild_graphic_line` keeps `_cbuild_graphic_lead_days` too: the shop's `graphic_lead_days` as the checkout reads it when the line is made (`woocommerce_checkout_create_order_line_item`, `Order\GraphicLineLead`), a whole number from 0, 0 kept where the shop's decks add none, so a reader adds nothing. WooCommerce reads a number back as a numeric string, so HOOKS.md says to read it with `(int)`. A later change of the setting leaves an order's days as they were: they are the days the shopper was promised.
+- **A key of its own**, on a new class (`Support\DeckLineKeys`), not a field of `_cbuild_graphic_line`: a reader takes one scalar, and `GraphicLineKeys` is 1.10.0's, which a request that began on 1.10.0 still holds (D-1351). `GraphicOrderHooks` takes `GraphicLead` through `withLead()`, which only this release's container calls (D-208).
+- **Not changed.** The order's own words, the deck's line and the emails, still read the shop's setting as it is when the order is read (D-2510); only a reader after checkout needs the promise kept. Creative Checkout reads the key in its own repository: the issue text is in lane D's handback.
+- **Documented** in HOOKS.md (the key, how to read it, and an order placed before 1.11.0 that has none), PRIVACY.md (nothing about a person), `Options::orderItemKeys()` and the API snapshot.
+
+**Tests.** `GraphicCheckoutTest::test_the_decks_order_line_keeps_the_days_its_graphic_adds_as_promised_at_checkout`: 21 on the deck's line alone, 0 for a shop that adds none, and the first order's 21 kept after the setting changed; the key list of `test_the_order_keeps_the_graphic_on_the_decks_line_with_a_review_waiting_and_holds_it` gains it. Red before: "the shop's days at checkout, 21 unless it sets another. Failed asserting that '' is identical to 21." Break: the days written as 0, the same test red at the first assertion ("Failed asserting that two strings are identical").
 
 **Status:** Accepted.

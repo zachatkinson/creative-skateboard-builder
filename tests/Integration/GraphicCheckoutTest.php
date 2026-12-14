@@ -251,8 +251,45 @@ final class GraphicCheckoutTest extends CartTestCase {
 		}
 		self::assertSame( array( array( $this->parts['deck'], self::TOKEN, 'pending', 8 ) ), $kept, 'with its holes' );
 		self::assertSame( $id, $this->service( GraphicStore::class )->find( self::TOKEN )?->order, 'the order holds the graphic' );
-		self::assertSame( array( $this->parts['deck'] => array( '_cbuild_graphic_line', '_cbuild_graphic_review' ) ), $keys, 'on the deck\'s line alone, each key hidden' );
+		self::assertSame( array( $this->parts['deck'] => array( '_cbuild_graphic_line', '_cbuild_graphic_review', '_cbuild_graphic_lead_days' ) ), $keys, 'on the deck\'s line alone, each key hidden' );
 		self::assertStringNotContainsString( self::TOKEN, $shown, 'the shopper sees none of it' );
+	}
+
+	// Cowork's 1.10.0 review, F1 (#344): the order-received page dated the order three weeks early, as nothing kept on
+	// the order said the days the graphic adds. The deck's line keeps them as the checkout promised them, a whole
+	// number under a documented key, for a plugin that dates the order after checkout; the shop's later change of
+	// the setting leaves an order's days as they were.
+	public function test_the_decks_order_line_keeps_the_days_its_graphic_adds_as_promised_at_checkout(): void {
+		$order = function (): int {
+			$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+			self::assertSame( 201, $this->store( $this->body( array( 'proof' => true, 'rights' => true ) ) )->get_status() );
+			$id = WC()->checkout()->create_order(
+				array(
+					'billing_email'  => 'shopper+1@example.com',
+					'payment_method' => 'cheque',
+				)
+			);
+			self::assertIsInt( $id );
+			WC()->cart->empty_cart();
+			return $id;
+		};
+		$days  = static function ( int $id ): array {
+			$kept = array();
+			foreach ( wc_get_order( $id ) instanceof WC_Order ? wc_get_order( $id )->get_items() : array() as $item ) {
+				self::assertInstanceOf( WC_Order_Item_Product::class, $item );
+				$kept[ $item->get_product_id() ] = $item->get_meta( '_cbuild_graphic_lead_days', true );
+			}
+			return $kept;
+		};
+		$first = $order();
+		$kept  = $days( $first );
+		// A whole number, which WooCommerce reads back from its tables as a numeric string, as it does any number.
+		self::assertSame( '21', $kept[ $this->parts['deck'] ] ?? null, 'the shop\'s days at checkout, 21 unless it sets another' );
+		unset( $kept[ $this->parts['deck'] ] );
+		self::assertSame( array( '' ), array_values( array_unique( $kept ) ), 'no other line keeps them' );
+		$this->settings( array( 'graphic_lead_days' => 0 ) );
+		self::assertSame( '0', $days( $order() )[ $this->parts['deck'] ] ?? null, 'a shop whose one-off decks add none keeps 0, so a reader adds nothing' );
+		self::assertSame( '21', $days( $first )[ $this->parts['deck'] ] ?? null, 'an order placed before keeps the days it was promised' );
 	}
 
 	// A4's audit, A-1 (D-2684): a graphic carted is held by no order yet, so the shopper's delete, an upload that
