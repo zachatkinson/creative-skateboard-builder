@@ -480,6 +480,12 @@ if ( ! function_exists( 'remove_accents' ) ) {
 		return (string) preg_replace( '/\p{Mn}/u', '', (string) \Normalizer::normalize( $text, \Normalizer::FORM_D ) );
 	}
 }
+// WooCommerce's product by its ID: none unless a test puts one under its global.
+if ( ! function_exists( 'wc_get_product' ) ) {
+	function wc_get_product( mixed $product = false ): mixed {
+		return $GLOBALS['cbuild_test_wc_products'][ $product ] ?? false;
+	}
+}
 if ( ! function_exists( 'determine_locale' ) ) {
 	function determine_locale(): string {
 		return $GLOBALS['cbuild_test_locale'] ?? 'en_US';

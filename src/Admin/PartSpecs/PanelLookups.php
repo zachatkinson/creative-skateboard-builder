@@ -110,7 +110,7 @@ final class PanelLookups {
 		if ( ! isset( $this->slotted[ $product ] ) ) {
 			$kits          = $this->kits();
 			$this->slotted = $this->kits instanceof PartSlots
-				? array_replace( $this->slotted, $this->kits->slotsOfEach( $this->page( $product ), ...$kits ) )
+				? array_replace( $this->slotted, $this->kits->slotsOfEach( self::page( $product ), ...$kits ) )
 				: array_replace( $this->slotted, array( $product => $this->kits->slotsOf( $product, ...$kits ) ) );
 		}
 		return $this->slotted[ $product ] ?? array();
@@ -122,11 +122,22 @@ final class PanelLookups {
 	 * @param int $product The product's or variation's ID.
 	 * @return list<int>
 	 */
-	private function page( int $product ): array {
-		$found    = wc_get_product( $product );
-		$together = array( $product );
-		foreach ( array_chunk( $found instanceof WC_Product ? self::siblings( $found ) : array(), self::TOGETHER ) as $batch ) {
-			if ( in_array( $product, $batch, true ) ) {
+	private static function page( int $product ): array {
+		$found = wc_get_product( $product );
+		return self::batch( $product, $found instanceof WC_Product ? self::siblings( $found ) : array() );
+	}
+
+	/**
+	 * The batch of TOGETHER among a part's siblings that holds it, or the part alone.
+	 *
+	 * @param int       $id       The product's or variation's ID.
+	 * @param list<int> $siblings The variations of its product, or none.
+	 * @return list<int>
+	 */
+	private static function batch( int $id, array $siblings ): array {
+		$together = array( $id );
+		foreach ( array_chunk( $siblings, self::TOGETHER ) as $batch ) {
+			if ( in_array( $id, $batch, true ) ) {
 				$together = $batch;
 			}
 		}
@@ -192,13 +203,7 @@ final class PanelLookups {
 			return array();
 		}
 		if ( ! isset( $this->sourced[ $id ] ) ) {
-			$together = array( $id );
-			foreach ( array_chunk( $siblings(), self::TOGETHER ) as $batch ) {
-				if ( in_array( $id, $batch, true ) ) {
-					$together = $batch;
-				}
-			}
-			$this->sourced = array_replace( $this->sourced, $this->indexer->resolve( ...$together ) );
+			$this->sourced = array_replace( $this->sourced, $this->indexer->resolve( ...self::batch( $id, $siblings() ) ) );
 		}
 		$found = array();
 		foreach ( $this->sourced[ $id ]->resolution->kept as $reading ) {
