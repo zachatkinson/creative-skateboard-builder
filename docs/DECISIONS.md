@@ -1963,6 +1963,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3406 · A step's search box is named by the step's label, as its legend and the review's Change are · 2026-12-14](#d-3406--a-steps-search-box-is-named-by-the-steps-label-as-its-legend-and-the-reviews-change-are--2026-12-14)
 - [D-3407 · The list's separator, the brand facet's legend and the mapping's described-by list each have one home · 2026-12-14](#d-3407--the-lists-separator-the-brand-facets-legend-and-the-mappings-described-by-list-each-have-one-home--2026-12-14)
 - [D-3408 · An empty view is held to its full view's shape by a test, and the review's step gains the compact field it lacked · 2026-12-14](#d-3408--an-empty-view-is-held-to-its-full-views-shape-by-a-test-and-the-reviews-step-gains-the-compact-field-it-lacked--2026-12-14)
+- [D-3409 · The 3D view's hint and moves group, and the review box's DPI sentence, are decided outside their templates · 2026-12-14](#d-3409--the-3d-views-hint-and-moves-group-and-the-review-boxs-dpi-sentence-are-decided-outside-their-templates--2026-12-14)
 
 ## The decisions
 
@@ -27422,5 +27423,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** Each empty view is held to its full view's shape by a test that compares their keys at every depth, a list counted as one: `ArtViewTest` compares `none()` with a placed graphic's `of()` and checks every leaf is empty, in place of its third copy; `BuilderViewTest` compares the review's step with a step's. The test found `StepView::none()` without `compact`, which `step.php` binds on both lists of cards, and it is added as false; `BuilderTest`'s copy gains it. `none()` stays written out rather than derived from a shape constant: both are shipped classes, which may gain no constant (D-1351), and `of()` needs a placed graphic to give a shape.
 
 **Tests.** `BuilderViewTest::test_the_reviews_empty_step_has_every_field_a_step_has`. Red before: "-'compact' => 'leaf'" at `BuilderViewTest.php:1632`. `ArtViewTest::test_with_nothing_placed_the_editor_binds_the_same_fields_empty` passed as written; break: `bare` taken out of `ArtView::none()`, "-'bare' => 'leaf'".
+
+**Status:** Accepted.
+
+### D-3409 · The 3D view's hint and moves group, and the review box's DPI sentence, are decided outside their templates · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-D-7. `three.php` picked one of four hint pairs and four names for the moves' group by branching on the kit's zoom and pan, and `order-graphic.php` picked the line's DPI sentence from `approved` and `decided` (#348, D-3256). Templates print; the rest of the builder's and the order screen's words come from a view or a Words class, where a unit test reads them.
+
+**Decision.** `Front\BuilderView\ThreeWords::hint()` and `::moves()` hold the 3D view's words; `three.php` asks them with the kit's zoom and pan, read as before, so a view a cache kept from 1.7.0 still gets every control 1.7.0 showed. The review box's line gains `prints` from `GraphicReviewView`, worded by `Words\PrintsAtWords::of()`, and `order-graphic.php` prints it. Both Words classes are new in 1.11.0, since `ThreeButtons` and the shipped Words classes may gain no static member (D-1351), and each method a template alone calls is `@api` for the dead-code detector, which does not read templates (D-1196).
+
+**Tests.** `ThreeWordsTest`: the four cases, and the template asking `ThreeWords` and branching on pan no more. Red before: "Class "CreativeBranding\SkateboardBuilder\Front\BuilderView\ThreeWords" not found". `PrintsAtWordsTest` for the DPI sentence (in its own commit).
 
 **Status:** Accepted.
