@@ -478,6 +478,18 @@ final class SavedBuildsPageTest extends CartTestCase {
 		$this->post( $fields );
 		self::assertSame( array( 'That form has expired. Try again.' ), self::notices( 'error' ) );
 		self::assertSame( array(), $this->service( SavedBuilds::class )->of( $this->ben ) );
+		// His own valid nonce for her UUID, as Rename and Delete are tried: the nonce passes, the owner check does not
+		// (the 1.11.0 audit's ALL-L-9).
+		$this->post(
+			array(
+				SavedBuildHooks::FIELD => SavedBuildHooks::RESTORE,
+				SavedBuildHooks::UUID  => $build->uuid,
+				SavedBuildHooks::NONCE => wp_create_nonce( SavedBuildHooks::RESTORE . '_' . $build->uuid ),
+			)
+		);
+		self::assertSame( array( 'That build can no longer be brought back.' ), self::notices( 'error' ) );
+		self::assertSame( array(), $this->service( SavedBuilds::class )->of( $this->ben ) );
+		self::assertSame( array(), $this->service( SavedBuilds::class )->of( $this->ana ) );
 		// No nonce at all.
 		wp_set_current_user( $this->ana );
 		$this->post( array( SavedBuildHooks::NONCE => '' ) + $fields );
