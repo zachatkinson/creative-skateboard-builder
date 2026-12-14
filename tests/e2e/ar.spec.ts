@@ -344,6 +344,8 @@ test.describe( 'See it at real size (milestone 16)', () => {
 			1
 		);
 		await hold( page, false );
+		// The second model's export, waited for however long it takes, not an expect's 5 s (TEST-1, D-3002, D-3433).
+		await madeModels( page, 2 );
 		await expect( button( page ) ).toHaveAttribute(
 			'aria-disabled',
 			'false'
@@ -400,6 +402,7 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		);
 		holding = false;
 		await held!.continue();
+		await madeModels( page, 2 );
 		await expect( button( page ) ).toHaveAttribute(
 			'aria-disabled',
 			'false'
