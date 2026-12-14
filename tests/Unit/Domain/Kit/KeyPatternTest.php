@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Kit;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Fields;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KeyPattern;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -90,15 +91,7 @@ final class KeyPatternTest extends TestCase {
 	}
 
 	public function test_no_class_but_the_pattern_writes_the_rule(): void {
-		$found = array();
-		$files = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( dirname( __DIR__, 4 ) . '/src', \FilesystemIterator::SKIP_DOTS ) );
-		foreach ( $files as $file ) {
-			$path = (string) $file;
-			if ( str_ends_with( $path, '.php' ) && ! str_ends_with( $path, '/Domain/Kit/KeyPattern.php' ) && str_contains( (string) file_get_contents( $path ), '[a-z][a-z0-9_]{0,31}' ) ) {
-				$found[] = substr( $path, strlen( dirname( __DIR__, 4 ) ) + 1 );
-			}
-		}
-		sort( $found );
-		self::assertSame( array(), $found );
+		// Every file of src/, read by SourceCode, comments left out (the 1.11.0 release audit's ALL-K5-3).
+		self::assertSame( array( 'Domain/Kit/KeyPattern.php' ), SourceCode::holding( '[a-z][a-z0-9_]{0,31}' ) );
 	}
 }
