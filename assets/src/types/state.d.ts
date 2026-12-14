@@ -1215,6 +1215,18 @@ export interface CbuildState {
 			 */
 			uploading: string;
 			/**
+			 * From 1.11.0 (#350, D-3271): what the script says where a second file is chosen while one is on its way, and sends nothing; empty where the editor is not shown.
+			 */
+			busy: string;
+			/**
+			 * From 1.11.0 (#354, D-3272): the most bytes a file may have, the shop's limit, which the script compares a file with before it sends it; the server checks again. 0 where the editor is not shown.
+			 */
+			most: number;
+			/**
+			 * From 1.11.0 (#354, D-3272): what the script says of a file over `most`, the server's own refusal; empty where the editor is not shown.
+			 */
+			over: string;
+			/**
 			 * From 1.9.0 (D-2254): the line the editor shows while an upload is on its way: empty from the server, `uploading` once the script has waited a moment.
 			 */
 			sending: string;

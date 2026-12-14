@@ -5,3 +5,8 @@
 ### Changed
 
 - The Kit features card says which kits its defaults reach, and that a kit set up before them keeps its own and is listed under the cards; that list says how to put a kit on them (#347, D-3270).
+
+### Fixed
+
+- A second file chosen while one uploads is refused in plain words, "One image is uploading. Choose another once it is placed.", where it went unsent and unsaid; the first is placed as before (Cowork's 1.10.0 review, #350, D-3271).
+- A file over the shop's size limit is refused in the editor before it is sent, in the server's own words, where it was sent whole and then refused; the server still checks it. The state route's private `view.graphic` gains `busy`, `most` and `over` for it (Cowork's 1.10.0 review, #354, D-3272).
