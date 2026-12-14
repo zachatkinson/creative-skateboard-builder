@@ -76,10 +76,15 @@ final class GraphicPurgeBenchmarkTest extends IntegrationTestCase {
 		self::assertSame( 0, $store->unordered() );
 		// Its own files alone: a file another test left in the site's folder is not this run's to count (#284, D-2609).
 		self::assertSame( array(), array_values( array_filter( $made, 'file_exists' ) ), 'with their files' );
-		// Asked where the queue files the purge, the upkeep's group: the plugin's never holds it (ALL-K2-1).
-		self::assertSame( array(), self::pendingJobs( GraphicJobs::PURGE ), 'nothing is left for a run after' );
 		self::assertLessThanOrEqual( self::QUERIES, $asked, 'the run\'s queries' );
 		self::assertLessThanOrEqual( $limit, $took, sprintf( 'the run took %.0f ms, over the %.0f ms budget', $took, $limit ) );
+		// Asked where the queue files the purge, the upkeep's group, where the plugin's never held it (ALL-K2-1). Two
+		// thousand fill the run's ten pages to the last, and a full last page can't tell the run that none are left, so it
+		// queues one more from where it stopped; that run reads nothing and queues none.
+		self::assertCount( 1, self::pendingJobs( GraphicJobs::PURGE ), 'one run queued after a full last page' );
+		as_unschedule_all_actions( GraphicJobs::PURGE );
+		self::assertSame( 0, $this->service( GraphicPurge::class )->run( 0 ), 'the run after deletes none' );
+		self::assertSame( array(), self::pendingJobs( GraphicJobs::PURGE ), 'nothing is left for a run after' );
 	}
 
 	/**
