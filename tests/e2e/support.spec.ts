@@ -102,6 +102,20 @@ test.describe( "The suites' net for the plugin's own failures (D-3430)", () => {
 		expectedWarnings( info, /^console: The 3D view stopped/ );
 		await warnFromPlugin( page );
 	} );
+
+	// Another plugin's script that warns when the builder's script calls it, as WooCommerce's settings script warned
+	// through jQuery Migrate on a change event the builder fired: the warning is that script's.
+	test( 'lets through a warning another plugin’s script logs, when the plugin’s script called it', async ( {
+		page,
+	} ) => {
+		await page.goto( `${ SITE }/` );
+		await page.addScriptTag( {
+			content: `window.cbuildNetOther = () => console.warn( 'Another plugin warns.' );\n//# sourceURL=${ SITE }/wp-content/plugins/another-plugin/net-test.js`,
+		} );
+		await page.addScriptTag( {
+			content: `window.cbuildNetOther();\n//# sourceURL=${ SITE }/wp-content${ PLUGIN }build/net-test-caller.js`,
+		} );
+	} );
 } );
 
 test.describe( 'Waiting for the answer a press asked for (D-3431)', () => {

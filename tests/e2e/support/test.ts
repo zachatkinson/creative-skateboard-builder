@@ -50,7 +50,15 @@ export const test = base.extend< {
 					// eslint-disable-next-line no-console -- as above.
 					console[ kind ] = ( ...said: unknown[] ) => {
 						const stack = new Error().stack ?? '';
-						if ( stack.includes( plugin ) ) {
+						// The warning is the file's that logged it: the stack's first frame in a file, past this
+						// wrapper. A plugin file lower in the stack does not make it the plugin's: jQuery Migrate's
+						// notice on WooCommerce's settings script, which answered a change the builder's script fired,
+						// or WordPress components' on a drag the admin kit set up, is that library's. What the plugin's
+						// own files log, three.js among them in its bundle, is the plugin's.
+						const by = stack
+							.split( '\n' )
+							.find( ( frame ) => /https?:\/\//.test( frame ) );
+						if ( by?.includes( plugin ) ) {
 							(
 								window as unknown as {
 									cbuildPluginError: (
