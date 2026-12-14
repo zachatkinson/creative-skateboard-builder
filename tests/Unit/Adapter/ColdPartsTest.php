@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Adapter\ColdParts;
 use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -56,8 +57,9 @@ final class ColdPartsTest extends TestCase {
 	}
 
 	public function test_the_layer_images_read_the_sizes_products_as_they_read_the_parts(): void {
-		$code = (string) file_get_contents( dirname( __DIR__, 3 ) . '/src/Adapter/WpLayerImages.php' );
-		self::assertSame( 2, substr_count( $code, 'ColdParts::prime( $this->meta, ' ), 'the parts and the sizes\' products' );
-		self::assertStringNotContainsString( "'post_meta'", $code );
+		// Read by SourceCode, comments left out, in any spacing (the 1.11.0 release audit's ALL-K2-26).
+		$code = SourceCode::code( 'src/Adapter/WpLayerImages.php' );
+		self::assertSame( 2, preg_match_all( '/ColdParts::prime\(\s*\$this->meta\s*,/', $code ), 'the parts and the sizes\' products' );
+		self::assertDoesNotMatchRegularExpression( '/[\'"]post_meta[\'"]/', $code );
 	}
 }
