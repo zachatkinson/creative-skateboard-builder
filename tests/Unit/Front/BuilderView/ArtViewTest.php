@@ -175,76 +175,35 @@ final class ArtViewTest extends TestCase {
 		self::assertSame( LayerPlace::of( 22225, 22225, -12700, -12700, 31750, 31750 ) . ';border-radius:50%/-635000%', $styles['safe'] );
 	}
 
+	// The 1.11.0 audit's ALL-D-6 (D-3408): the empty view has every field the placed one has, at every depth, so the
+	// template binds the same paths; each is empty, and the box is a frame of nothing.
 	public function test_with_nothing_placed_the_editor_binds_the_same_fields_empty(): void {
-		$rect = array(
-			'x'      => 0,
-			'y'      => 0,
-			'width'  => 0,
-			'height' => 0,
-			'rx'     => 0,
-		);
-		self::assertSame(
-			array(
-				'shown'      => false,
-				'kit'        => 0,
-				'deck'       => 0,
-				'token'      => '',
-				'src'        => '',
-				'at'         => '',
-				'place'      => array(
-					'x'      => 0,
-					'y'      => 0,
-					'width'  => 0,
-					'height' => 0,
-					'turn'   => 0,
-				),
-				'pixels'     => array(
-					'width'  => 0,
-					'height' => 0,
-				),
-				'dpi'        => 0,
-				'band'       => '',
-				'orderable'  => false,
-				'resolution' => '',
-				'edges'      => array(),
-				'safe'       => '',
-				'bare'       => '',
-				'box'        => '0 0 0 0',
-				'image'      => array(
-					'x'         => 0,
-					'y'         => 0,
-					'width'     => 0,
-					'height'    => 0,
-					'transform' => '',
-				),
-				'styles'     => array(
-					'frame'   => '',
-					'outside' => '',
-					'bleed'   => '',
-					'art'     => '',
-					'cut'     => '',
-					'safe'    => '',
-					'deck'    => '',
-					'shape'   => '',
-					'holes'   => array(),
-				),
-				'guides'     => array(
-					'cut'   => $rect,
-					'bleed' => $rect,
-					'safe'  => $rect,
-					'holes' => array(),
-				),
-			),
-			ArtView::none()
+		$placed = ArtView::of( $this->placed( new DeckSize( 209550, 812800, array( array( 0, 160000 ) ) ), new Placement( 0, 0, 203200, 0 ) ) );
+		$none   = ArtView::none();
+		self::assertSame( self::shape( $placed ), self::shape( $none ) );
+		self::assertSame( '0 0 0 0', $none['box'] );
+		unset( $none['box'] );
+		array_walk_recursive(
+			$none,
+			static function ( mixed $leaf, string|int $key ): void {
+				self::assertContains( $leaf, array( 0, '', false ), (string) $key );
+			}
 		);
 	}
 
 	/**
-	 * A 1 by 4 graphic placed on a deck, as the server checks it.
+	 * A view's fields, by key at every depth, a list counted as one: what a template binds.
 	 *
-	 * @param DeckSize  $deck The deck.
-	 * @param Placement $sent Where the shopper put it.
+	 * @param array<mixed> $view The view.
+	 * @return array<mixed>
 	 */
+	private static function shape( array $view ): array {
+		if ( array_is_list( $view ) ) {
+			return array();
+		}
+		return array_map( static fn( mixed $value ): mixed => is_array( $value ) ? self::shape( $value ) : 'leaf', $view );
+	}
+
 	/**
 	 * The 1.10.0 cohesion review's COH-T-4 (D-3106): the editor's script draws a move at once as the server will answer
 	 * it (`assets/src/builder/graphic/place.ts`), restating these styles and their rounding. Each case here, the
@@ -289,6 +248,12 @@ final class ArtViewTest extends TestCase {
 		self::assertSame( file_get_contents( $file ), $json, 'The server\'s styles changed: CBUILD_WRITE_ART_STYLES=1 writes the file again, and tests/js/graphic-place.test.ts holds the editor\'s script to it' );
 	}
 
+	/**
+	 * A 1 by 4 graphic placed on a deck, as the server checks it.
+	 *
+	 * @param DeckSize  $deck The deck.
+	 * @param Placement $sent Where the shopper put it.
+	 */
 	private function placed( DeckSize $deck, Placement $sent ): PlacedGraphic {
 		$graphic = new Graphic( self::TOKEN, GraphicOwner::signedIn( 1 )->key, GraphicType::Png, 2400, 9600, 5, new DateTimeImmutable( '@1800000000' ), 0 );
 		return new PlacedGraphic( 7, 101, $graphic, $deck, PlacedArt::check( $deck, new ArtSize( 2400, 9600 ), $sent ) );

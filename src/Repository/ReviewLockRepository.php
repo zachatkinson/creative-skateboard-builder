@@ -52,22 +52,14 @@ final class ReviewLockRepository implements ReviewLocks {
 	 * @param int $now   Now, as a Unix time on the Clock.
 	 */
 	public function lock( int $order, int $item, int $now ): bool {
-		global $wpdb;
 		$key  = self::key( $order, $item );
 		$mine = (string) $now;
-		if ( 1 === $wpdb->query( $wpdb->prepare( 'INSERT IGNORE INTO %i (option_name, option_value, autoload) VALUES (%s, %s, %s)', $wpdb->options, $key, $mine, 'off' ) ) ) {
-			return $this->taken( $key, $mine );
-		}
-		$since = $wpdb->get_var( $wpdb->prepare( 'SELECT option_value FROM %i WHERE option_name = %s', $wpdb->options, $key ) );
-		if ( ! is_string( $since ) || ! is_numeric( $since ) || $now - (int) $since < self::HELD ) {
-			// Held, or let go between the two statements: the request that let it go decided the line.
+		// Taken over once the hold is older than it lasts (D-2691), by the one rule (ALL-F-11, D-3420).
+		if ( ! OptionLock::take( $key, $mine, static fn( string $since ): bool => is_numeric( $since ) && $now - (int) $since >= self::HELD ) ) {
 			return false;
 		}
-		// Taken over only from the value read, so of two requests that find it stale, one changes the row.
-		if ( 1 === $wpdb->query( $wpdb->prepare( 'UPDATE %i SET option_value = %s WHERE option_name = %s AND option_value = %s', $wpdb->options, $mine, $key, $since ) ) ) {
-			return $this->taken( $key, $mine );
-		}
-		return false;
+		$this->held[ $key ] = $mine;
+		return true;
 	}
 
 	/**
@@ -87,18 +79,6 @@ final class ReviewLockRepository implements ReviewLocks {
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE option_name = %s AND option_value = %s', $wpdb->options, $key, $this->held[ $key ] ) );
 		unset( $this->held[ $key ] );
 		OptionCache::forget( $key );
-	}
-
-	/**
-	 * Note a hold taken, and drop any cached copy of the option, so the options API reads the table's.
-	 *
-	 * @param string $key  The option's name.
-	 * @param string $mine The value written.
-	 */
-	private function taken( string $key, string $mine ): bool {
-		$this->held[ $key ] = $mine;
-		OptionCache::forget( $key );
-		return true;
 	}
 
 	/**

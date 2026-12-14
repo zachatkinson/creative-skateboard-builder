@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Cart\CartLineExtension;
 use CreativeBranding\SkateboardBuilder\Support\GraphicNoteClass;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -92,11 +93,9 @@ final class OptionsTest extends TestCase {
 		$root    = dirname( __DIR__, 3 );
 		$printed = array_fill_keys( ThemeClasses::all(), true );
 		foreach ( array( 'templates', 'src' ) as $folder ) {
-			foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root . '/' . $folder, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-				if ( ! str_ends_with( (string) $file, '.php' ) ) {
-					continue;
-				}
-				$code = (string) file_get_contents( (string) $file );
+			// Code alone, read by SourceCode: a class a comment names is not printed (the 1.11.0 release audit's ALL-K5-3).
+			foreach ( SourceCode::files( $folder ) as $file ) {
+				$code = SourceCode::code( $file );
 				preg_match_all( '/class="([^"]*)"|data-wp-class--([a-z0-9_-]+)|\$[a-z_]*class[a-z_]*\s*=\s*\'([^\']*)\'/', $code, $found );
 				foreach ( array_merge( $found[1], $found[2], $found[3] ) as $value ) {
 					foreach ( preg_split( '/\s+/', $value ) ?: array() as $class ) {
@@ -125,16 +124,15 @@ final class OptionsTest extends TestCase {
 	// a word in templates/, src/ or assets/src/ (a class attribute, an Interactivity class directive, the store's
 	// script), or as its constant, `ThemeClasses::NAME`, anywhere but in ThemeClasses itself.
 	public function test_every_class_promised_a_theme_is_printed_somewhere_but_its_own_list(): void {
-		$root  = dirname( __DIR__, 3 );
 		$found = '';
 		foreach ( array( 'templates', 'src', 'assets/src' ) as $folder ) {
-			foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root . '/' . $folder, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-				$path = (string) $file;
+			// Read by SourceCode, a PHP file's comments left out (the 1.11.0 release audit's ALL-K5-3).
+			foreach ( SourceCode::files( $folder, array( 'php', 'ts' ) ) as $path ) {
 				// The lists themselves left out: ThemeClasses' and, from 1.11.0, the deck note's class of its own (D-3257).
-				if ( str_ends_with( $path, '/Support/ThemeClasses.php' ) || str_ends_with( $path, '/Support/GraphicNoteClass.php' ) || ! preg_match( '/\.(php|ts)$/', $path ) ) {
+				if ( str_ends_with( $path, '/Support/ThemeClasses.php' ) || str_ends_with( $path, '/Support/GraphicNoteClass.php' ) ) {
 					continue;
 				}
-				$found .= (string) file_get_contents( $path ) . "\n";
+				$found .= SourceCode::code( $path ) . "\n";
 			}
 		}
 		$printed = array();

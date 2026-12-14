@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit;
 
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -17,15 +18,22 @@ use PHPUnit\Framework\TestCase;
  */
 final class UnusedImportsTest extends TestCase {
 
-	private const ROOT = __DIR__ . '/../../';
+	/**
+	 * Held for the lead: taking these imports out reshapes file-head clones `tools/duplication-tests-baseline.json`
+	 * lists (the rule tests' heads beside each other; StateAnswerDetailTest's beside BuilderShelfTest's and
+	 * CompareViewTableTest's), and the baseline only shrinks. They go with the rule tests' shared `check()` (the 1.11.0
+	 * release audit's ALL-K3-11) and the test factories (ALL-K4-2), which take those heads apart, and this list empties.
+	 */
+	private const HELD = array(
+		'tests/Unit/Domain/Rule/BearingRuleTest.php: DataProvider',
+		'tests/Unit/Domain/Rule/GripRuleTest.php: DataProvider',
+		'tests/Unit/Front/StateAnswerDetailTest.php: SizeWords',
+	);
 
 	/**
-	 * Held for the lead: taking this import out reshapes the file-head clones `tools/duplication-baseline.json` lists
-	 * (ChangePlanner beside ClosestPart, RiserClearance, SizePicker and Swapper), and the baseline is not this lane's.
-	 * The lead removes it with `node tools/duplication.mjs --update` and empties this list (D-1634).
+	 * The tests too, which PHPCS leaves out (the 1.11.0 release audit's ALL-K5-19); each read by SourceCode, as a
+	 * docblock that names an import uses it.
 	 */
-	private const HELD = array();
-
 	public function test_each_imported_class_is_named_in_its_file(): void {
 		self::assertSame( self::HELD, self::unused( '(?!function |const )', static fn( string $short ): string => '/(?<![\w$\\\\])' . $short . '(?!\w)/' ) );
 	}
@@ -47,13 +55,9 @@ final class UnusedImportsTest extends TestCase {
 	 */
 	private static function unused( string $kind, \Closure $named ): array {
 		$unused = array();
-		foreach ( array( 'src', 'templates' ) as $folder ) {
-			foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::ROOT . $folder, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-				$name = str_replace( '\\', '/', substr( (string) $file, strlen( self::ROOT ) ) );
-				if ( ! str_ends_with( $name, '.php' ) ) {
-					continue;
-				}
-				$code = (string) file_get_contents( (string) $file );
+		foreach ( array( 'src', 'templates', 'tests' ) as $folder ) {
+			foreach ( SourceCode::files( $folder ) as $name ) {
+				$code = (string) file_get_contents( SourceCode::path( $name ) );
 				preg_match_all( '/^use ' . $kind . '[\w\\\\]*?(\w+)(?: as (\w+))?;$/m', $code, $imports, PREG_SET_ORDER );
 				$rest = (string) preg_replace( '/^use [^;]+;$/m', '', $code );
 				foreach ( $imports as $import ) {

@@ -19,10 +19,14 @@ use PHPUnit\Framework\TestCase;
  */
 final class GridSplitTest extends TestCase {
 
+	public function test_each_cell_is_read_at_the_wheel_faces_64_samples_a_side(): void {
+		self::assertSame( 64, GridSplit::CELL );
+	}
+
 	private const WHITE = array( 255, 255, 255, 255 );
 
 	/**
-	 * A photo's grid: a wheel in each 64-sample cell, each tread its own colour, on white.
+	 * A photo's grid: a wheel in each cell of `GridSplit::CELL` samples, each tread its own colour, on white.
 	 *
 	 * @param int                             $across Cells across.
 	 * @param int                             $down   Cells down.
@@ -32,12 +36,14 @@ final class GridSplitTest extends TestCase {
 	 */
 	private static function photo( int $across, int $down, array $treads, ?int $empty = null ): array {
 		$grid = array();
-		for ( $y = 0; $y < 64 * $down; $y++ ) {
+		$size = GridSplit::CELL;
+		$half = intdiv( $size, 2 );
+		for ( $y = 0; $y < $size * $down; $y++ ) {
 			$row = array();
-			for ( $x = 0; $x < 64 * $across; $x++ ) {
-				$cell  = intdiv( $y, 64 ) * $across + intdiv( $x, 64 );
+			for ( $x = 0; $x < $size * $across; $x++ ) {
+				$cell  = intdiv( $y, $size ) * $across + intdiv( $x, $size );
 				// The last cell's wheel a sample higher, so its top is at an even ten-thousandth and the others' an odd one.
-				$d     = ( ( $x % 64 - 32 ) ** 2 + ( $y % 64 - ( 3 === $cell ? 31 : 32 ) ) ** 2 ) / ( 28 ** 2 );
+				$d     = ( ( $x % $size - $half ) ** 2 + ( $y % $size - ( 3 === $cell ? $half - 1 : $half ) ) ** 2 ) / ( 28 ** 2 );
 				$row[] = $cell === $empty || $d > 1 ? self::WHITE : ( $d > 0.6 ? $treads[ $cell ] : array( 60, 60, 60, 255 ) );
 			}
 			$grid[] = $row;

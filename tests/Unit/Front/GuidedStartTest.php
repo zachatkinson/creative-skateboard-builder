@@ -12,14 +12,13 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\GuideAnswers;
 use CreativeBranding\SkateboardBuilder\Front\GuidedStart;
-use CreativeBranding\SkateboardBuilder\Service\BuildState;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use PHPUnit\Framework\TestCase;
+use CreativeBranding\SkateboardBuilder\Service\ShopFit;
 
 /**
  * Issue #134, Help me choose: the shoe size answered is the width guide's row, which comes to a deck width among the
@@ -45,14 +44,14 @@ final class GuidedStartTest extends TestCase {
 	private static function recommended( array $sent, ?callable $answer = null ): array {
 		$kits = new InMemoryKits();
 		$kits->add( self::KIT, Shop::kit(), Shop::parts() );
-		$state = ( new BuildState( $kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, array(), null, SlotKey::DECK );
+		$state = ( Answers::buildState( $kits ) )->of( self::KIT, array(), null, SlotKey::DECK );
 		self::assertNotNull( $state );
 		$asked = array();
 		$GLOBALS['cbuild_test_filters']['cbuild_guided_start'] = static function ( array $recommended, array $answers, int $kit ) use ( &$asked, $answer ): mixed {
 			$asked[] = array( $recommended, $answers, $kit );
 			return null === $answer ? $recommended : $answer( $recommended );
 		};
-		$made = ( new GuidedStart( new InMemoryPartCards(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( $state, GuideAnswers::read( $sent ) );
+		$made = ( new GuidedStart( new InMemoryPartCards(), new FakeMoney(), new ShopFit() ) )->of( $state, GuideAnswers::read( $sent ) );
 		return array(
 			'asked'  => $asked,
 			'shoe'   => $made['shoe'],

@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Graphic;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\DeckSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Outline;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Decks;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -19,37 +20,32 @@ use PHPUnit\Framework\TestCase;
  */
 final class DeckGuidesTest extends TestCase {
 
-	/** An 8.25 by 32 in deck, in micrometres. */
-	private const int WIDTH = 209550;
-
-	private const int LENGTH = 812800;
-
 	public function test_the_cut_line_is_the_decks_own_outline_and_the_bleed_and_safe_area_follow_it(): void {
-		$deck = new DeckSize( self::WIDTH, self::LENGTH, array() );
-		self::assertEquals( new Outline( self::WIDTH, self::LENGTH ), $deck->cut() );
-		self::assertEquals( new Outline( self::WIDTH + 6350, self::LENGTH + 6350 ), $deck->bleed(), '1/8 in past the cut line on every side' );
-		self::assertEquals( new Outline( self::WIDTH - 12700, self::LENGTH - 12700 ), $deck->safe(), '1/4 in inside it on every side' );
+		$deck = Decks::usual();
+		self::assertEquals( new Outline( Decks::WIDTH, Decks::LENGTH ), $deck->cut() );
+		self::assertEquals( new Outline( Decks::WIDTH + 6350, Decks::LENGTH + 6350 ), $deck->bleed(), '1/8 in past the cut line on every side' );
+		self::assertEquals( new Outline( Decks::WIDTH - 12700, Decks::LENGTH - 12700 ), $deck->safe(), '1/4 in inside it on every side' );
 		self::assertSame( 3175, DeckSize::BLEED );
 		self::assertSame( 6350, DeckSize::SAFE );
 	}
 
 	// D-2511: the bleed is the shop's `graphic_print_bleed`, in micrometres, where it is given; 1/8 in where not.
 	public function test_the_bleed_is_the_one_given_and_an_eighth_of_an_inch_otherwise(): void {
-		self::assertEquals( new Outline( self::WIDTH + 12700, self::LENGTH + 12700 ), ( new DeckSize( self::WIDTH, self::LENGTH, array(), 6350 ) )->bleed() );
-		self::assertEquals( new Outline( self::WIDTH, self::LENGTH ), ( new DeckSize( self::WIDTH, self::LENGTH, array(), 0 ) )->bleed(), 'none: the cut line' );
-		self::assertEquals( new Outline( self::WIDTH + 6350, self::LENGTH + 6350 ), ( new DeckSize( self::WIDTH, self::LENGTH, array() ) )->bleed() );
+		self::assertEquals( new Outline( Decks::WIDTH + 12700, Decks::LENGTH + 12700 ), ( new DeckSize( Decks::WIDTH, Decks::LENGTH, array(), 6350 ) )->bleed() );
+		self::assertEquals( new Outline( Decks::WIDTH, Decks::LENGTH ), ( new DeckSize( Decks::WIDTH, Decks::LENGTH, array(), 0 ) )->bleed(), 'none: the cut line' );
+		self::assertEquals( new Outline( Decks::WIDTH + 6350, Decks::LENGTH + 6350 ), ( Decks::usual() )->bleed() );
 		$scene = array(
-			'width'  => self::WIDTH,
-			'length' => self::LENGTH,
+			'width'  => Decks::WIDTH,
+			'length' => Decks::LENGTH,
 			'middle' => 0,
 			'holes'  => array( 'points' => array() ),
 		);
-		self::assertEquals( new DeckSize( self::WIDTH, self::LENGTH, array(), 6350 ), DeckSize::ofScene( $scene, 6350 ) );
-		self::assertEquals( new DeckSize( self::WIDTH, self::LENGTH, array() ), DeckSize::ofScene( $scene ) );
+		self::assertEquals( new DeckSize( Decks::WIDTH, Decks::LENGTH, array(), 6350 ), DeckSize::ofScene( $scene, 6350 ) );
+		self::assertEquals( Decks::usual(), DeckSize::ofScene( $scene ) );
 	}
 
 	public function test_an_outlines_ends_are_round_as_the_3d_views_are(): void {
-		self::assertSame( 104775, ( new Outline( self::WIDTH, self::LENGTH ) )->round() );
+		self::assertSame( 104775, ( new Outline( Decks::WIDTH, Decks::LENGTH ) )->round() );
 		self::assertSame( 50, ( new Outline( 300, 100 ) )->round(), 'a shape wider than it is long rounds by its length' );
 		self::assertSame( 50, ( new Outline( 101, 100 ) )->round() );
 		self::assertSame( 50, ( new Outline( 100, 101 ) )->round() );
@@ -78,8 +74,8 @@ final class DeckGuidesTest extends TestCase {
 		// The 3D view's deck: the holes from the trucks' midpoint, +x to the nose; a 7 in nose and a 6.5 in tail.
 		$deck = DeckSize::ofScene(
 			array(
-				'width'  => self::WIDTH,
-				'length' => self::LENGTH,
+				'width'  => Decks::WIDTH,
+				'length' => Decks::LENGTH,
 				'nose'   => 177800,
 				// The scene's: 186,689 + 177,800 - 406,400 (COH-13, D-2295).
 				'middle' => -41911,
@@ -88,8 +84,8 @@ final class DeckGuidesTest extends TestCase {
 				),
 			)
 		);
-		self::assertSame( self::WIDTH, $deck->width );
-		self::assertSame( self::LENGTH, $deck->length );
+		self::assertSame( Decks::WIDTH, $deck->width );
+		self::assertSame( Decks::LENGTH, $deck->length );
 		// The nose's tip is 186,689 + 177,800 = 364,489 from the trucks' midpoint, so the middle, 406,400 behind it, is
 		// 41,911 toward the tail of the midpoint. A hole toward the nose is up, its along negative.
 		self::assertSame(
@@ -101,23 +97,23 @@ final class DeckGuidesTest extends TestCase {
 	public function test_a_deck_with_no_holes_is_centred_on_the_trucks_midpoint(): void {
 		$deck = DeckSize::ofScene(
 			array(
-				'width'  => self::WIDTH,
-				'length' => self::LENGTH,
+				'width'  => Decks::WIDTH,
+				'length' => Decks::LENGTH,
 				'nose'   => 177800,
 				'middle' => -41911,
 				'holes'  => array( 'points' => array() ),
 			)
 		);
 		// Its sizes as the scene gives them, and no holes for the middle to place (D-2455).
-		self::assertEquals( new DeckSize( self::WIDTH, self::LENGTH, array() ), $deck );
+		self::assertEquals( Decks::usual(), $deck );
 	}
 
 	// COH-13 (D-2295): the editor's holes are placed from the middle the scene gives, the one the 3D view draws from.
 	public function test_the_holes_are_placed_from_the_middle_the_scene_gives(): void {
 		$deck = DeckSize::ofScene(
 			array(
-				'width'  => self::WIDTH,
-				'length' => self::LENGTH,
+				'width'  => Decks::WIDTH,
+				'length' => Decks::LENGTH,
 				'nose'   => 177800,
 				'middle' => 0,
 				'holes'  => array( 'points' => array( array( 186689, -26987 ) ) ),

@@ -2,7 +2,7 @@
 /**
  * The name of the option that holds a line while its decision is taken.
  *
- * @package CreativeBranding\SkateboardBuilder
+ * @package CreativeBranding\SkateboardBuilder\Tests
  */
 
 declare( strict_types=1 );

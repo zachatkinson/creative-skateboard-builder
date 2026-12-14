@@ -22,12 +22,11 @@ use CreativeBranding\SkateboardBuilder\Service\PrintOutcome;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
-use CreativeBranding\SkateboardBuilder\Tests\Support\RunnerSpeed;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BenchmarkReport;
+use CreativeBranding\SkateboardBuilder\Tests\Support\DeckOrder;
 use DateTimeImmutable;
 use Imagick;
 use WC_Order_Item_Product;
-use WC_Product_Simple;
 
 /**
  * M20's item 6, A4 (D-2683): the print file's job, at 300 and 600 DPI, under ImageMagick and under GD, from a
@@ -170,8 +169,6 @@ final class GraphicPrintBenchmarkTest extends IntegrationTestCase {
 		// The graphic is not turned, so the job asks for the images GD holds to draw it straight onto the sheet, the
 		// lower figure, and no more (D-3177); the rise is held inside it below.
 		self::assertSame( (int) ceil( self::images( $needs['width'] * $needs['height'] ) ), $needs['megabytes'], 'an unturned graphic asks the lower figure' );
-		$limit = min( RunnerSpeed::limit( $budget ), RunnerSpeed::limit( self::CEILING ) );
-		self::say( RunnerSpeed::line( $budget ) );
 		if ( $gd ) {
 			// In a 256 MB shop GD has no room for it, and the job says so before it draws anything.
 			wp_cache_flush();
@@ -181,7 +178,7 @@ final class GraphicPrintBenchmarkTest extends IntegrationTestCase {
 			$took    = ( hrtime( true ) - $started ) / 1e6;
 			$queries = get_num_queries() - $before;
 			self::say( sprintf( 'A print file at %d DPI, %s pixels, GD in a 256 MB shop: refused for the memory, %d MB needed, in %.1f ms and %d queries', $dpi, $size, $needs['megabytes'], $took, $queries ) );
-			self::assertLessThanOrEqual( RunnerSpeed::limit( self::REFUSAL ), $took, 'the refusal draws nothing' );
+			self::assertLessThanOrEqual( self::limit( self::REFUSAL ), $took, 'the refusal draws nothing' );
 			self::assertLessThanOrEqual( self::REFUSED, $queries, 'the refusal\'s queries' );
 			// The memory the job asks for, with the request's own on top, as a host that gives image work that much.
 			$this->memory( memory_get_usage( true ) + ( $needs['megabytes'] + 64 ) * 1048576 );
@@ -209,6 +206,7 @@ final class GraphicPrintBenchmarkTest extends IntegrationTestCase {
 		// asked for the memory first: the rise must be inside what it asked for (D-2504), and no more than the images
 		// GD holds to draw the file and write it (D-3061).
 		self::assertLessThanOrEqual( $gd ? min( (float) $needs['megabytes'], self::images( $needs['width'] * $needs['height'] ) ) : self::PEAK, $rose, sprintf( 'PHP\'s memory rose %.1f MB making the file', $rose ) );
+		$limit = self::limit( min( $budget, self::CEILING ) );
 		self::assertLessThanOrEqual( $limit, $took, sprintf( 'the file took %.0f ms, over the %.0f ms budget', $took, $limit ) );
 	}
 
@@ -241,24 +239,16 @@ final class GraphicPrintBenchmarkTest extends IntegrationTestCase {
 	 * private folder: a photo, so the file weighs what a shopper's does.
 	 */
 	private function ordered(): void {
-		$deck = new WC_Product_Simple();
-		$deck->set_name( 'Deck to print' );
-		$deck->set_regular_price( '80' );
-		$deck->save();
-		$order      = wc_create_order();
-		$this->item = (int) $order->add_product( $deck, 1 );
-		$order->set_billing_email( 'shopper+3@example.com' );
-		$order->save();
-		$this->order = $order->get_id();
-		$line        = $order->get_item( $this->item );
-		self::assertInstanceOf( WC_Order_Item_Product::class, $line );
+		[ $order, $line, $deck ] = DeckOrder::placed( 'shopper+3@example.com' );
+		$this->order             = $order->get_id();
+		$this->item              = $line->get_id();
 		// Fitted to the 8.5 in deck: its 10,714 pixels at 8.5 in wide are 32.52 in long.
 		$line->update_meta_data(
 			GraphicLineKeys::LINE,
 			array(
 				'token'  => self::TOKEN,
 				'kit'    => 1,
-				'deck'   => $deck->get_id(),
+				'deck'   => $deck,
 				'at'     => '0,0,215900,0',
 				'dpi'    => 329,
 				'width'  => 215900,
@@ -275,6 +265,8 @@ final class GraphicPrintBenchmarkTest extends IntegrationTestCase {
 		// A photo's content (PERF-2, D-3050), as the upload's benchmark has it (D-2959): clouds of colour with grain,
 		// made a quarter of the size and enlarged. It is written straight into the folder, as an original stored
 		// before the shop lowered its size cap, so the cap does not hold it.
+		// Seeded, so each run draws the same photo (ALL-K2-11).
+		Imagick::setSeed( 3 );
 		$image = new Imagick();
 		$image->newPseudoImage( intdiv( self::WIDTH, 4 ), intdiv( self::HEIGHT, 4 ), 'plasma:fractal' );
 		$image->addNoiseImage( Imagick::NOISE_GAUSSIAN );

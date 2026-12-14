@@ -49,13 +49,24 @@ final class SwapperTest extends TestCase {
 	 * @return array{Picks, array<string, list<Part>>}
 	 */
 	private static function build( Part $wheels, array $others ): array {
-		$build      = Builds::complete( array( SlotKey::WHEELS => $wheels ) );
+		$build                         = Builds::complete( array( SlotKey::WHEELS => $wheels ) );
+		$candidates                    = self::each( $build );
+		$candidates[ SlotKey::WHEELS ] = array_merge( array( $wheels ), $others );
+		return array( $build, $candidates );
+	}
+
+	/**
+	 * Each slot's part in the build as its one candidate (the 1.11.0 release audit's ALL-K3-11).
+	 *
+	 * @param Picks $build The build.
+	 * @return array<string, list<Part>>
+	 */
+	private static function each( Picks $build ): array {
 		$candidates = array();
 		foreach ( $build->slots() as $slot ) {
 			$candidates[ $slot ] = array( $build->part( $slot ) ?? Builds::deck() );
 		}
-		$candidates[ SlotKey::WHEELS ] = array_merge( array( $wheels ), $others );
-		return array( $build, $candidates );
+		return $candidates;
 	}
 
 	/**
@@ -308,10 +319,7 @@ final class SwapperTest extends TestCase {
 				SlotKey::HARDWARE => $bolts( 600, '1.25', 1000 ),
 			)
 		);
-		$candidates = array();
-		foreach ( $build->slots() as $slot ) {
-			$candidates[ $slot ] = array( $build->part( $slot ) ?? Builds::deck() );
-		}
+		$candidates = self::each( $build );
 		$candidates[ SlotKey::RISERS ][]   = $riser( 401, '0.25', 500 );
 		$candidates[ SlotKey::HARDWARE ][] = $bolts( 602, '1', 300 );
 		$swapper                           = new Swapper( FitEngine::standard(), 0 );

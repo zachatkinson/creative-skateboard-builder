@@ -46,7 +46,7 @@ final class InMemoryWheelPacks implements WheelPacks, PackHolders {
 	public array $parents = array();
 
 	/**
-	 * Each write, as [pack, wheels, the tick or null].
+	 * Each write, as [pack, wheels].
 	 *
 	 * @var list<array{0: int, 1: list<int>}>
 	 */

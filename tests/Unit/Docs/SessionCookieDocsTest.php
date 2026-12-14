@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Docs;
 
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -23,11 +24,9 @@ final class SessionCookieDocsTest extends TestCase {
 	public function test_privacy_names_each_class_that_sets_a_cookie(): void {
 		$privacy = (string) file_get_contents( self::ROOT . 'docs/PRIVACY.md' );
 		$setters = array();
-		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::ROOT . 'src', \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-			$path = (string) $file;
-			if ( str_ends_with( $path, '.php' ) && 1 === preg_match( '/\b(?:set_customer_session_cookie|setcookie|setrawcookie)\s*\(/', (string) file_get_contents( $path ) ) ) {
-				$setters[] = str_replace( '/', '\\', substr( $path, strlen( self::ROOT . 'src/' ), -4 ) );
-			}
+		// Read by SourceCode, comments left out; WooCommerce's wc_setcookie() too (the 1.11.0 release audit's ALL-K3-10).
+		foreach ( SourceCode::matching( '/\b(?:set_customer_session_cookie|setcookie|setrawcookie|wc_setcookie)\s*\(/' ) as $path ) {
+			$setters[] = str_replace( '/', '\\', substr( $path, 0, -4 ) );
 		}
 		sort( $setters );
 		self::assertNotSame( array(), $setters, 'the 1.9.0 graphics set WooCommerce\'s session cookie' );

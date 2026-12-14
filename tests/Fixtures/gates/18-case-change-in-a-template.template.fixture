@@ -2,7 +2,7 @@
 /**
  * A template with an unguarded case change.
  *
- * @package CreativeBranding\SkateboardBuilder
+ * @package CreativeBranding\SkateboardBuilder\Tests
  */
 
 declare( strict_types=1 );

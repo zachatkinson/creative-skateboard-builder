@@ -25,14 +25,11 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderView\ProblemText;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ShowMore;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangesView;
 use CreativeBranding\SkateboardBuilder\Front\BuildStart;
-use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\State;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use PHPUnit\Framework\Attributes\DataProvider;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\ShelfAnswer;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
@@ -64,7 +61,7 @@ final class BuilderViewTest extends TestCase {
 	}
 
 	protected function tearDown(): void {
-		unset( $GLOBALS['cbuild_test_filters'] );
+		unset( $GLOBALS['cbuild_test_filters'], $GLOBALS['cbuild_test_titles'] );
 	}
 
 	/**
@@ -94,7 +91,7 @@ final class BuilderViewTest extends TestCase {
 	 */
 	private function view( array $answer, string $step, ?BuildLink $link = null ): array {
 		$link ??= new BuildLink( array(), null, $step );
-		$state  = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, $link->picks, null, $step );
+		$state  = ( Answers::buildState( $this->kits ) )->of( self::KIT, $link->picks, null, $step );
 		self::assertNotNull( $state );
 		return ( new BuilderView() )->of( $state->at( $step ), $answer + array( 'steps' => self::steps() ), $link, self::BASE, $state->kit->slots->keys(), null );
 	}
@@ -318,7 +315,7 @@ final class BuilderViewTest extends TestCase {
 	// photo (D-282). That picture is marked drawn, as the card's is, so a plugin that flags the layer image alone finds
 	// it; a photo is not, and a part's classes are merged either way (D-309).
 	public function test_a_guide_tile_showing_a_decks_layer_image_is_marked_drawn_and_a_photo_is_not(): void {
-		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, array(), null, SlotKey::DECK );
+		$state = ( Answers::buildState( $this->kits ) )->of( self::KIT, array(), null, SlotKey::DECK );
 		self::assertNotNull( $state );
 		$image = array(
 			'src'    => 'https://shop.test/deck.png',
@@ -559,17 +556,18 @@ final class BuilderViewTest extends TestCase {
 	 * @return iterable<string, array{string, string, string, string}>
 	 */
 	public static function slots(): iterable {
-		yield 'deck' => array( 'deck', 'Choose your deck', 'Search decks', 'No decks match zzz.' );
-		yield 'trucks' => array( 'trucks', 'Choose your trucks', 'Search trucks', 'No trucks match zzz.' );
+		yield 'deck' => array( 'deck', 'Choose your deck', 'Search deck', 'No decks match zzz.' );
+		yield 'trucks' => array( 'trucks', 'Choose your trucks', 'Search truck set', 'No trucks match zzz.' );
 		yield 'wheels' => array( 'wheels', 'Choose your wheels', 'Search wheels', 'No wheels match zzz.' );
 		yield 'risers' => array( 'risers', 'Choose your risers', 'Search risers', 'No risers match zzz.' );
 		yield 'bearings' => array( 'bearings', 'Choose your bearings', 'Search bearings', 'No bearings match zzz.' );
 		yield 'hardware' => array( 'hardware', 'Choose your hardware', 'Search hardware', 'No hardware matches zzz.' );
-		yield 'grip' => array( 'grip', 'Choose your grip tape', 'Search grip tape', 'No grip tape matches zzz.' );
-		yield 'a slot of another kind' => array( 'stickers', 'Stickers', 'Search parts', 'No parts match zzz.' );
+		yield 'grip' => array( 'grip', 'Choose your grip tape', 'Search grip', 'No grip tape matches zzz.' );
+		yield 'a slot of another kind' => array( 'stickers', 'Stickers', 'Search stickers', 'No parts match zzz.' );
 	}
 
-	// D-269 and Spec: Search, "When nothing is found". Each step asks, searches and finds nothing in its own words.
+	// D-269 and Spec: Search, "When nothing is found". Each step asks, searches and finds nothing in its own words; its
+	// search box is named by the step's label as the kit names it, the trucks' "Truck set" here (ALL-D-12, D-3406).
 	#[DataProvider( 'slots' )]
 	public function test_each_step_asks_and_searches_in_its_own_words( string $slot, string $heading, string $search, string $none ): void {
 		$view = $this->view(
@@ -737,7 +735,7 @@ final class BuilderViewTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function reopened( array $changes ): array {
-		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, array(), null, State::REVIEW );
+		$state = ( Answers::buildState( $this->kits ) )->of( self::KIT, array(), null, State::REVIEW );
 		self::assertNotNull( $state );
 		$view = array(
 			'isStep'    => true,
@@ -810,7 +808,6 @@ final class BuilderViewTest extends TestCase {
 		);
 	}
 
-	// "0 of 0 parts shown" is not said: the step says why it lists nothing (#124). One part is counted as it is.
 	/**
 	 * The 1.9.0 release audit's COH-B3-5 (D-2344): the Show more button asks for the page after the one the answer
 	 * pages the shelf at, at any size the link sends.
@@ -826,6 +823,7 @@ final class BuilderViewTest extends TestCase {
 		}
 	}
 
+	// "0 of 0 parts shown" is not said: the step says why it lists nothing (#124). One part is counted as it is.
 	public function test_show_more_counts_what_is_shown_only_where_something_matches(): void {
 		self::assertSame( '', ShowMore::more( array( 'matching' => 0 ), 0 )['count'] );
 		self::assertSame( '1 of 1 part shown', ShowMore::more( array( 'matching' => 1 ), 1 )['count'] );
@@ -893,7 +891,7 @@ final class BuilderViewTest extends TestCase {
 			$kit              = Kit::fromDocuments( $slots, KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, array( 'schema_version' => 1 ) + $settings );
 			$this->kits->add( self::KIT, $kit, Shop::parts() + array( 'stickers' => array() ) );
 		}
-		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, $link->picks, null, $link->step );
+		$state = ( Answers::buildState( $this->kits ) )->of( self::KIT, $link->picks, null, $link->step );
 		self::assertNotNull( $state );
 		return GuideView::guide( $state, array( 'currency' => array( 'symbol' => '$' ) ), $link, self::BASE, $recommended );
 	}
@@ -1005,7 +1003,7 @@ final class BuilderViewTest extends TestCase {
 	// #134: the builder is at its start on the kit's first step with nothing picked and no ready build.
 	public function test_the_builder_is_at_its_start_on_the_first_step_with_nothing_picked_and_no_ready_build(): void {
 		$at = function ( BuildLink $link ): bool {
-			$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, $link->picks, null, $link->step );
+			$state = ( Answers::buildState( $this->kits ) )->of( self::KIT, $link->picks, null, $link->step );
 			self::assertNotNull( $state );
 			return BuildStart::is( $state, $link );
 		};
@@ -1308,7 +1306,7 @@ final class BuilderViewTest extends TestCase {
 			),
 			ChangedWords::of( $reopened )
 		);
-		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, array(), null, State::REVIEW );
+		$state = ( Answers::buildState( $this->kits ) )->of( self::KIT, array(), null, State::REVIEW );
 		self::assertNotNull( $state );
 		$view = ChangesView::reopened(
 			array(),
@@ -1327,10 +1325,10 @@ final class BuilderViewTest extends TestCase {
 	// build can go to the cart: the add's own words, the kit's name and the total, each plain text for a URL's fragment.
 	public function test_quick_looks_banner_is_the_adds_words_the_kits_name_and_the_total_where_the_build_can_go_to_the_cart(): void {
 		$banner = function ( ?array $settings, array $answer, ?BuildLink $link = null ): mixed {
-			$kit = Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, null === $settings ? null : array( 'schema_version' => 1 ) + $settings );
+			$kit = KitDocuments::kit( settings: null === $settings ? null : array( 'schema_version' => 1 ) + $settings );
 			$this->kits->add( self::KIT, $kit, Shop::parts() );
 			$link ??= new BuildLink( array( SlotKey::DECK => 101 ), null, State::REVIEW );
-			$state  = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, $link->picks, null, State::REVIEW );
+			$state  = ( Answers::buildState( $this->kits ) )->of( self::KIT, $link->picks, null, State::REVIEW );
 			self::assertNotNull( $state );
 			$view = ( new BuilderView() )->of( $state->at( State::REVIEW ), $answer + array( 'steps' => self::steps() ), $link, self::BASE, $state->kit->slots->keys(), null );
 			self::assertIsArray( $view['review'] );
@@ -1364,7 +1362,6 @@ final class BuilderViewTest extends TestCase {
 			'none where the kit offers no AR'
 		);
 		self::assertNull( $banner( array( 'view_3d' => false ), $ready ), 'none without the 3D view' );
-		unset( $GLOBALS['cbuild_test_titles'] );
 	}
 
 	// Walkthrough D-4 (D-2771, D-2825): a deck sold from a kit with the deck required and the rest optional is a deck
@@ -1379,7 +1376,7 @@ final class BuilderViewTest extends TestCase {
 		$this->kits->add( self::KIT, $kit, Shop::parts() );
 		$seen = function ( array $picks ): array {
 			$link  = new BuildLink( $picks, null, SlotKey::DECK );
-			$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, $link->picks, null, SlotKey::DECK );
+			$state = ( Answers::buildState( $this->kits ) )->of( self::KIT, $link->picks, null, SlotKey::DECK );
 			self::assertNotNull( $state );
 			$lines = array();
 			foreach ( $picks as $slot => $part ) {
@@ -1404,7 +1401,7 @@ final class BuilderViewTest extends TestCase {
 			$slots = KitDocuments::slots();
 			$kit   = Kit::fromDocuments( $slots, KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, null === $settings ? null : array( 'schema_version' => 1 ) + $settings );
 			$this->kits->add( self::KIT, $kit, Shop::parts() );
-			$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, $link->picks, null, (string) $link->step );
+			$state = ( Answers::buildState( $this->kits ) )->of( self::KIT, $link->picks, null, (string) $link->step );
 			self::assertNotNull( $state );
 			// The answer's total counts the deck picked, as the route's does.
 			$lines = array();
@@ -1590,7 +1587,7 @@ final class BuilderViewTest extends TestCase {
 	// TEST-1 (D-2140): the members BuilderView keeps for the previous release's container (D-208) answer as the pieces
 	// they moved to.
 	public function test_the_members_kept_for_the_previous_release_answer_as_their_pieces(): void {
-		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, array(), null, State::REVIEW );
+		$state = ( Answers::buildState( $this->kits ) )->of( self::KIT, array(), null, State::REVIEW );
 		self::assertNotNull( $state );
 		$link     = new BuildLink();
 		$answer   = array( 'currency' => array( 'symbol' => '$' ) );
@@ -1623,5 +1620,24 @@ final class BuilderViewTest extends TestCase {
 		self::assertNotSame( array(), BuilderView::changedWords( $reopened )['changes'] );
 		self::assertSame( ChangesView::reopened( $view, $reopened, $state, true ), ( new BuilderView() )->reopened( $view, $reopened, $state, true ) );
 		self::assertTrue( ( new BuilderView() )->reopened( $view, $reopened, $state, true )['isChanges'] );
+	}
+
+	// The 1.11.0 audit's ALL-D-6 (D-3408): the review, which has no step, gives the step's part every field a step's has,
+	// at every depth, so the template binds the same paths.
+	public function test_the_reviews_empty_step_has_every_field_a_step_has(): void {
+		self::assertSame( self::shape( $this->view( array(), SlotKey::DECK )['step'] ), self::shape( $this->view( array(), 'review' )['step'] ) );
+	}
+
+	/**
+	 * A view's fields, by key at every depth, a list counted as one: what a template binds.
+	 *
+	 * @param mixed $view The view, or a value of it.
+	 * @return mixed
+	 */
+	private static function shape( mixed $view ): mixed {
+		if ( ! is_array( $view ) ) {
+			return 'leaf';
+		}
+		return array_is_list( $view ) ? array() : array_map( self::shape( ... ), $view );
 	}
 }

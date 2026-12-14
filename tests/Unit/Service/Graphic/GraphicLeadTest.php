@@ -10,15 +10,9 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service\Graphic;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
-use CreativeBranding\SkateboardBuilder\Front\Delivery;
-use CreativeBranding\SkateboardBuilder\Front\PageRenderer;
-use CreativeBranding\SkateboardBuilder\Front\ShippingWords;
-use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 use CreativeBranding\SkateboardBuilder\Service\GraphicLead;
 use CreativeBranding\SkateboardBuilder\Service\State;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeShippingZones;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPrintTerms;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\PlacedShop;
 use PHPUnit\Framework\TestCase;
@@ -84,7 +78,7 @@ final class GraphicLeadTest extends TestCase {
 			},
 		);
 		try {
-			$bare  = new StateAnswer( new InMemoryPartCards(), new FakeMoney(), new Delivery( $this->shop->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() );
+			$bare  = Answers::state( $this->shop->kits );
 			$lead  = $this->lead();
 			$asked = 0;
 			$given = $bare->withLead(

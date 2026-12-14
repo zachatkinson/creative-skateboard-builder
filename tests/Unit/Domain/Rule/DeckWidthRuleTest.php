@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Rule\Source;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\RuleChecks;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -37,14 +38,14 @@ final class DeckWidthRuleTest extends TestCase {
 	 * @return list<Finding>
 	 */
 	private static function check( ?Part $deck, ?Part $truck, ?RuleSettings $settings = null ): array {
-		$parts = array();
-		if ( null !== $deck ) {
-			$parts[ SlotKey::DECK ] = $deck;
-		}
-		if ( null !== $truck ) {
-			$parts[ SlotKey::TRUCKS ] = $truck;
-		}
-		return ( new DeckWidthRule() )->check( Parts::picks( $parts ), $settings ?? RuleSettings::fromDocument( RuleSettings::DEFAULTS ) );
+		return RuleChecks::of(
+			new DeckWidthRule(),
+			array(
+				SlotKey::DECK   => $deck,
+				SlotKey::TRUCKS => $truck,
+			),
+			$settings
+		);
 	}
 
 	private static function deck( string $width ): Part {

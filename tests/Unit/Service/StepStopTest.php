@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 
 use CreativeBranding\SkateboardBuilder\Service\StepStop;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -25,8 +26,7 @@ final class StepStopTest extends TestCase {
 	}
 
 	public function test_the_landing_and_the_steps_next_ask_the_rule(): void {
-		foreach ( array( 'Front/Builder.php', 'Front/BuilderView/StepView.php' ) as $file ) {
-			self::assertStringContainsString( 'StepStop::stops(', (string) file_get_contents( dirname( __DIR__, 3 ) . '/src/' . $file ), $file );
-		}
+		// Every file of src/, read by SourceCode, comments left out (the 1.11.0 release audit's ALL-K5-16).
+		self::assertSame( array( 'Front/Builder.php', 'Front/BuilderView/StepView.php' ), SourceCode::holding( 'StepStop::stops(' ) );
 	}
 }

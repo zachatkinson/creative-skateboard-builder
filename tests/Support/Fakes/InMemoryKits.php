@@ -1,4 +1,10 @@
 <?php
+/**
+ * Kits made from documents, as the tests give them.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
 declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Support\Fakes;
@@ -74,9 +80,19 @@ final class InMemoryKits implements Kits, KitCache {
 
 	public array $warmed = array();
 
+	/**
+	 * Whether each ID warmed must have been forgotten first, as an index run does; the refill job reads aged rows
+	 * again with nothing forgotten (ALL-K2-19).
+	 */
+	public bool $warmsForgotten = true;
+
 	public function warm( int ...$ids ): void {
-		// Kept as the order of the calls: a row is written after the old one is forgotten.
-		\PHPUnit\Framework\Assert::assertNotSame( array(), $this->forgotten );
+		// Kept as the order of the calls: a row is written after the old one is forgotten, each ID warmed among those
+		// forgotten before.
+		if ( $this->warmsForgotten ) {
+			$gone = array_merge( ...$this->forgotten );
+			\PHPUnit\Framework\Assert::assertSame( array(), array_values( array_diff( $ids, $gone ) ), 'warmed before it was forgotten' );
+		}
 		$this->warmed[] = $ids;
 	}
 

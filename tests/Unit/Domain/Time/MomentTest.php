@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Time;
 
 use CreativeBranding\SkateboardBuilder\Domain\Time\Moment;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use DateTimeImmutable;
 use DateTimeZone;
 use PHPUnit\Framework\TestCase;
@@ -39,10 +40,8 @@ final class MomentTest extends TestCase {
 		}
 	}
 
+	// Every file of src/, read by SourceCode, where a hand list of two was (the 1.11.0 release audit's ALL-K4-10).
 	public function test_no_class_writes_a_time_its_own_way(): void {
-		$root = dirname( __DIR__, 4 ) . '/src/';
-		foreach ( array( 'Repository/SpecIndexRepository.php', 'Domain/Saved/KeptBuild.php' ) as $file ) {
-			self::assertStringNotContainsString( "'Y-m-d H:i:s'", (string) file_get_contents( $root . $file ), $file );
-		}
+		self::assertSame( array( 'Domain/Time/Moment.php' ), SourceCode::holding( "'Y-m-d H:i:s'" ) );
 	}
 }

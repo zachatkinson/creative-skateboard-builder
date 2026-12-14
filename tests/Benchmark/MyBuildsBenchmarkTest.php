@@ -14,7 +14,6 @@ use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
-use CreativeBranding\SkateboardBuilder\Tests\Support\RunnerSpeed;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BenchmarkReport;
 
 /**
@@ -52,8 +51,6 @@ final class MyBuildsBenchmarkTest extends CartTestCase {
 		}
 		wp_set_current_user( $user );
 		$hooks = $this->service( SavedBuildHooks::class );
-		$limit = RunnerSpeed::limit( self::BUDGET );
-		self::say( RunnerSpeed::line( self::BUDGET ) );
 		// One view first, not measured: the products set_up() saved emptied WooCommerce's `wc_term_counts` transient
 		// (includes/wc-term-functions.php:595), which the first get_terms() fills again in the options table
 		// (:677), past wp_cache_flush(). A shop pays that once after a product changes, not on each view, and as its
@@ -77,10 +74,10 @@ final class MyBuildsBenchmarkTest extends CartTestCase {
 			$queries[] = get_num_queries() - $before;
 			self::assertSame( SavedBuilds::MOST, substr_count( $html, 'class="cbuild-my-builds__build"' ) );
 		}
-		sort( $times );
-		$p95 = $times[ (int) ceil( 0.95 * count( $times ) ) - 1 ];
-		self::say( sprintf( 'My builds, %d builds: p95 %.0f ms, median %.0f ms, %d queries at most', SavedBuilds::MOST, $p95, $times[ (int) floor( count( $times ) / 2 ) ], max( $queries ) ) );
-		self::assertLessThan( $limit, $p95 );
-		self::assertLessThanOrEqual( self::QUERIES, max( $queries ) );
+		$p95   = self::p95( $times );
+		$limit = self::limit( self::BUDGET );
+		self::say( sprintf( 'My builds, %d builds: p95 %.0f ms, median %.0f ms, %d queries at most', SavedBuilds::MOST, $p95, self::median( $times ), max( $queries ) ) );
+		self::assertLessThan( $limit, $p95, sprintf( 'My builds\' p95 %.0f ms is over the %.0f ms budget', $p95, $limit ) );
+		self::assertLessThanOrEqual( self::QUERIES, max( $queries ), 'My builds\' queries' );
 	}
 }

@@ -2,7 +2,7 @@
 /**
  * "Is this a kit?", answered in one place (S4-12).
  *
- * @package CreativeBranding\SkateboardBuilder
+ * @package CreativeBranding\SkateboardBuilder\Tests
  */
 
 declare( strict_types=1 );

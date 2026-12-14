@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Repository;
 
 use CreativeBranding\SkateboardBuilder\Repository\SavedBuildColumns;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -29,7 +30,17 @@ final class SavedBuildColumnsTest extends TestCase {
 	}
 
 	public function test_the_repository_writes_no_list_of_its_own(): void {
-		$source = (string) file_get_contents( self::SRC . 'Repository/SavedBuildRepository.php' );
-		self::assertStringNotContainsString( 'picks, assembly', $source );
+		// Read by tokens, where one spelling of two names was (the 1.11.0 release audit's ALL-K4-6): no literal of the
+		// repository writes a list of three of the columns or more, in any order or spacing, and each SELECT or INSERT of
+		// the row's columns joins in the list. A WHERE's or an UPDATE's `name = %s` pairs are not a list.
+		$name    = '(?:' . str_replace( ', ', '|', SavedBuildColumns::LIST ) . ')';
+		$written = array();
+		foreach ( \PhpToken::tokenize( SourceCode::code( 'src/Repository/SavedBuildRepository.php' ) ) as $token ) {
+			if ( $token->is( array( T_CONSTANT_ENCAPSED_STRING, T_ENCAPSED_AND_WHITESPACE ) ) && 1 === preg_match( '/\b' . $name . '\s*,\s*' . $name . '\s*,\s*' . $name . '\b/', $token->text ) ) {
+				$written[] = $token->text;
+			}
+		}
+		self::assertSame( array(), $written );
+		self::assertSame( 3, substr_count( SourceCode::code( 'src/Repository/SavedBuildRepository.php' ), 'SavedBuildColumns::LIST . ' ), 'the two reads and the write' );
 	}
 }

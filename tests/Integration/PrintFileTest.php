@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
+use CreativeBranding\SkateboardBuilder\Tests\Support\DeckOrder;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\OwnGdEditor;
 use CreativeBranding\SkateboardBuilder\Tests\Support\OwnImagickEditor;
@@ -25,7 +26,6 @@ use DateTimeImmutable;
 use Imagick;
 use WC_Order;
 use WC_Order_Item_Product;
-use WC_Product_Simple;
 use WP_Image_Editor_GD;
 
 /**
@@ -588,22 +588,14 @@ final class PrintFileTest extends IntegrationTestCase {
 	 * @param string $at The placement.
 	 */
 	private function ordered( string $at ): void {
-		$deck = new WC_Product_Simple();
-		$deck->set_name( 'Deck to print' );
-		$deck->set_regular_price( '80' );
-		$deck->save();
-		$order      = wc_create_order();
-		$this->item = (int) $order->add_product( $deck, 1 );
-		$order->set_billing_email( 'shopper+2@example.com' );
-		$order->save();
-		$item = $order->get_item( $this->item );
-		self::assertInstanceOf( WC_Order_Item_Product::class, $item );
+		[ $order, $item, $deck ] = DeckOrder::placed( 'shopper+2@example.com' );
+		$this->item              = $item->get_id();
 		$item->update_meta_data(
 			GraphicLineKeys::LINE,
 			array(
 				'token'  => self::TOKEN,
 				'kit'    => 1,
-				'deck'   => $deck->get_id(),
+				'deck'   => $deck,
 				'at'     => $at,
 				'dpi'    => 300,
 				'width'  => 215900,

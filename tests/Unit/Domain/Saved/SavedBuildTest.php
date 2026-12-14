@@ -79,8 +79,6 @@ final class SavedBuildTest extends TestCase {
 		self::assertNull( $prices->total( 'EUR' ) );
 	}
 
-	// The cohesion review's C-80 (D-1128): the Undo copy and the table each had a serialiser of their own. A build
-	// is kept as a plain array, its times in UTC to the second, and read back whole or not at all.
 	// Spec review S6 (D-2150): a build keeps its placed graphic, written only where one is placed, and saving it again
 	// keeps it unless the save says otherwise: false keeps it, null takes it off, another replaces it.
 	public function test_a_build_keeps_its_placed_graphic_and_a_save_keeps_replaces_or_drops_it(): void {
@@ -98,6 +96,8 @@ final class SavedBuildTest extends TestCase {
 		self::assertSame( $other, $build->with( 9, array(), true, 'Mine', $now, null, $other )->art, 'replaced' );
 	}
 
+	// The cohesion review's C-80 (D-1128): the Undo copy and the table each had a serialiser of their own. A build
+	// is kept as a plain array, its times in UTC to the second, and read back whole or not at all.
 	public function test_a_build_is_kept_as_a_plain_array_and_read_back_only_when_whole(): void {
 		$then   = new DateTimeImmutable( '2026-11-01 08:30:15', new DateTimeZone( 'America/Toronto' ) );
 		$prices = new SavedPrices( 'CAD', array( 'deck' => 6000 ), 6000 );

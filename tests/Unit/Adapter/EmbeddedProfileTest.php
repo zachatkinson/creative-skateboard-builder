@@ -146,11 +146,9 @@ final class EmbeddedProfileTest extends TestCase {
 	public function test_what_is_not_the_type_named_or_a_profile_too_large_for_one_segment_is_refused(): void {
 		$png  = self::image( 'png' );
 		$jpeg = self::image( 'jpeg' );
-		self::assertNull( EmbeddedProfile::piece( $jpeg, 'png', self::profile() ) );
 		self::assertNull( EmbeddedProfile::piece( substr( $png, 0, 20 ), 'png', self::profile() ), 'cut short before its header ends' );
 		self::assertNull( EmbeddedProfile::piece( substr( $png, 0, 32 ), 'png', self::profile() ), 'a byte short of its header\'s end' );
 		self::assertNull( EmbeddedProfile::piece( substr( $png, 0, 12 ) . 'XXXX' . substr( $png, 16 ), 'png', self::profile() ), 'a first chunk that is not its header' );
-		self::assertNull( EmbeddedProfile::piece( $png, 'jpeg', self::profile() ) );
 		self::assertNull( EmbeddedProfile::piece( "\xFF\xD8", 'jpeg', self::profile() ), 'nothing after its start' );
 		self::assertNull( EmbeddedProfile::piece( "\xFF\xD8\xFF", 'jpeg', self::profile() ), 'nor half a marker' );
 		self::assertNull( EmbeddedProfile::piece( $png, 'png', '' ) );

@@ -29,6 +29,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 		$cbuild_item = (int) $cbuild_line['item'];
 		$cbuild_art  = is_array( $cbuild_line['art'] ) ? $cbuild_line['art'] : null;
 		$cbuild_id   = 'cbuild-review-graphic-' . $cbuild_item;
+		// The decisions the line offers, the forms order-graphic-forms.php prints (the 1.11.0 audit's ALL-D-3, D-3410);
+		// from the line's state where the previous release's view, which a request begun on it still runs, gives none.
+		$cbuild_forms = $cbuild_line['forms'] ?? \CreativeBranding\SkateboardBuilder\Order\ReviewForms::of( (bool) $cbuild_line['decided'], (bool) $cbuild_line['printable'], ! empty( $cbuild_line['owed'] ) );
 		?>
 		<section class="cbuild-review-graphic" aria-labelledby="<?php echo esc_attr( $cbuild_id ); ?>">
 			<?php if ( null !== $cbuild_art ) : ?>
@@ -57,16 +60,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<p>
 						<?php
 						// What it prints at once approved, what it would print at while it waits, and none once refused,
-						// as nothing prints (Cowork's 1.10.0 review, #348, D-3256).
-						$cbuild_dpi   = number_format_i18n( (int) $cbuild_line['dpi'] );
-						$cbuild_print = '';
-						if ( $cbuild_line['approved'] ) {
-							/* translators: %s: the graphic's resolution at its printed size, such as 300. */
-							$cbuild_print = sprintf( __( 'Prints at %s DPI at its placed size.', 'creative-skateboard-builder' ), $cbuild_dpi );
-						} elseif ( ! $cbuild_line['decided'] ) {
-							/* translators: %s: the graphic's resolution at its printed size, such as 300. */
-							$cbuild_print = sprintf( __( 'Would print at %s DPI at its placed size, once approved.', 'creative-skateboard-builder' ), $cbuild_dpi );
-						}
+						// as nothing prints (Cowork's 1.10.0 review, #348, D-3256), as the view words it (ALL-D-7, D-3409).
+						$cbuild_print = (string) ( $cbuild_line['prints'] ?? \CreativeBranding\SkateboardBuilder\Words\PrintsAtWords::of( (bool) $cbuild_line['approved'], (bool) $cbuild_line['decided'], (int) $cbuild_line['dpi'] ) );
 						// In the soft band, the shopper ticked the cart's third box: staff are told so (the pre-audit
 						// walkthrough's defect 12, D-3293).
 						if ( '' !== $cbuild_print && ! empty( $cbuild_line['soft'] ) ) {
@@ -81,7 +76,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						</a>
 					</p>
 				<?php endif; ?>
-				<?php if ( ! $cbuild_line['decided'] ) : ?>
+				<?php if ( in_array( 'approve', $cbuild_forms, true ) ) : ?>
 					<?php if ( '' !== ( $cbuild_line['unpaid'] ?? '' ) ) : ?>
 						<?php // Before the button: an order not paid is warned of, and the button says so too (#349, D-3255). ?>
 						<div class="notice notice-warning inline"><p><?php echo esc_html( (string) $cbuild_line['unpaid'] ); ?></p></div>
@@ -98,7 +93,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						<button class="button" type="submit" form="<?php echo esc_attr( $cbuild_id . '-refuse' ); ?>" id="<?php echo esc_attr( $cbuild_id . '-refuse-button' ); ?>" aria-labelledby="<?php echo esc_attr( $cbuild_id . '-refuse-button ' . $cbuild_id ); ?>" name="decision" value="refuse"><?php echo esc_html( (string) $cbuild_line['refuse'] ); ?></button>
 					</p>
 				<?php endif; ?>
-				<?php if ( ! empty( $cbuild_line['owed'] ) ) : ?>
+				<?php if ( in_array( 'paid_back', $cbuild_forms, true ) ) : ?>
 					<?php // Once staff have paid the shopper back, the refund is recorded (#330, #331, D-3176). ?>
 					<?php // Confirmed first, as WooCommerce's own refund asks before it records one, here with no script (D-2208, D-3295). ?>
 					<p>
@@ -110,7 +105,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						<span class="description"><?php esc_html_e( 'Press it once you have paid the shopper back for the deck. It records the deck\'s refund in WooCommerce.', 'creative-skateboard-builder' ); ?></span>
 					</p>
 				<?php endif; ?>
-				<?php if ( $cbuild_line['printable'] ) : ?>
+				<?php if ( in_array( 'again', $cbuild_forms, true ) ) : ?>
 					<?php if ( '' !== $cbuild_line['download'] ) : ?>
 						<p><a class="button" id="<?php echo esc_attr( $cbuild_id . '-download' ); ?>" aria-labelledby="<?php echo esc_attr( $cbuild_id . '-download ' . $cbuild_id ); ?>" href="<?php echo esc_url( (string) $cbuild_line['download'] ); ?>"><?php esc_html_e( 'Download the print file', 'creative-skateboard-builder' ); ?></a></p>
 					<?php elseif ( $cbuild_line['making'] ) : ?>

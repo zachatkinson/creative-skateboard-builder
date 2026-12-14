@@ -44,7 +44,7 @@ final class InUseWordsTest extends TestCase {
 		self::assertSame( 'In use: 8.5 in, from Independent\'s chart, size 149.', self::says( Reading::of( SpecKey::AxleWidth, Measure::inches( 85000 ), Origin::Table, '12:149' ) ) );
 		self::assertSame( 'In use: 8.5 in, from Independent\'s chart, size 149.', self::says( Reading::of( SpecKey::AxleWidth, Measure::inches( 85000 ), Origin::Table, '012:149' ) ), 'the ID read as a number' );
 		self::assertSame( 'In use: 8.5 in, from 13\'s chart, size 139:a.', self::says( Reading::of( SpecKey::AxleWidth, Measure::inches( 85000 ), Origin::Table, '13:139:a' ) ) );
-		self::assertSame( 'In use: 8.5 in, from 12\'s chart, size .', InUseWords::of( Reading::of( SpecKey::AxleWidth, Measure::inches( 85000 ), Origin::Table, '12' ), static fn(): array => array(), static fn( string $taxonomy ): string => self::fail( 'no attribute' ) ) );
+		self::assertSame( 'In use: 8.5 in, from 12\'s chart.', InUseWords::of( Reading::of( SpecKey::AxleWidth, Measure::inches( 85000 ), Origin::Table, '12' ), static fn(): array => array(), static fn( string $taxonomy ): string => self::fail( 'no attribute' ) ) );
 	}
 
 	public function test_the_charts_are_asked_only_for_a_charts_value(): void {

@@ -21,8 +21,15 @@ use PHPUnit\Framework\TestCase;
  */
 final class ReviewTest extends TestCase {
 
+	/**
+	 * The time each review in these tests is decided at (the 1.11.0 release audit's ALL-K3-11).
+	 */
+	private static function at(): DateTimeImmutable {
+		return new DateTimeImmutable( '2026-12-07 10:00:00', new DateTimeZone( 'UTC' ) );
+	}
+
 	public function test_a_review_waits_then_is_approved_once(): void {
-		$at      = new DateTimeImmutable( '2026-12-07 10:00:00', new DateTimeZone( 'UTC' ) );
+		$at      = self::at();
 		$pending = Review::pending();
 		self::assertFalse( $pending->decided() );
 		self::assertSame(
@@ -59,7 +66,7 @@ final class ReviewTest extends TestCase {
 	}
 
 	public function test_a_review_is_refused_once_with_a_reason(): void {
-		$at      = new DateTimeImmutable( '2026-12-07 10:00:00', new DateTimeZone( 'UTC' ) );
+		$at      = self::at();
 		$refused = Review::pending()->refuse( 'It is too soft to print.', 4, $at );
 		self::assertNotNull( $refused );
 		self::assertSame( ReviewState::Refused, $refused->state );
@@ -78,7 +85,7 @@ final class ReviewTest extends TestCase {
 
 	public function test_a_refusal_on_an_order_not_paid_refunds_nothing_and_says_so(): void {
 		// A4's audit, F3 (D-2692): nothing was taken, so nothing is refunded, and the words say so.
-		$at      = new DateTimeImmutable( '2026-12-07 10:00:00', new DateTimeZone( 'UTC' ) );
+		$at      = self::at();
 		$refused = Review::pending()->refuse( 'Why', 4, $at, false );
 		self::assertFalse( $refused?->refunded );
 		self::assertFalse( $refused?->toArray()['refunded'] ?? null );
@@ -89,7 +96,7 @@ final class ReviewTest extends TestCase {
 
 	public function test_a_refusal_whose_refund_is_paid_back_by_hand_says_so(): void {
 		// Walkthrough D-7 (D-2826): a refund the payment method can't send is recorded, and staff pay it back.
-		$at      = new DateTimeImmutable( '2026-12-07 10:00:00', new DateTimeZone( 'UTC' ) );
+		$at      = self::at();
 		$refused = Review::pending()->refuse( 'Why', 4, $at, true, true );
 		self::assertTrue( $refused?->byHand );
 		self::assertTrue( $refused?->toArray()['by_hand'] ?? null );

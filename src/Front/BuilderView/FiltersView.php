@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\SizeWords;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Words\BrandWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -38,7 +39,7 @@ final class FiltersView {
 		$filters = Cast::map( $answer['filters'] ?? null );
 		$brand   = array(
 			'key'    => 'brand',
-			'legend' => __( 'Brand', 'creative-skateboard-builder' ),
+			'legend' => BrandWords::legend(),
 			'name'   => LinkKeys::field( LinkKeys::BRAND ),
 			'any'    => __( 'Any brand', 'creative-skateboard-builder' ),
 			'values' => Cast::items( $filters['brands'] ?? null ),

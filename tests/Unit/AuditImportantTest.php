@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit;
 
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,19 +34,36 @@ final class AuditImportantTest extends TestCase {
 		$audit = (string) file_get_contents( self::ROOT . 'docs/AUDIT.md' );
 		self::assertSame( 1, preg_match( '/\*\*`!important`:\*\* (\w+) rules?/', $audit, $said ) );
 		$found = array();
-		foreach ( array( 'assets/src', 'src' ) as $folder ) {
-			foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::ROOT . $folder, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-				if ( ! in_array( pathinfo( (string) $file, PATHINFO_EXTENSION ), array( 'css', 'scss', 'php' ), true ) ) {
-					continue;
-				}
-				// Comments say why a rule needs it, and name it.
-				$code = (string) preg_replace( '~/\*.*?\*/|^\s*(?://|\*).*$~ms', '', (string) file_get_contents( (string) $file ) );
-				$hits = preg_match_all( '/!important/', $code );
+		// Read whole through SourceCode (the 1.11.0 release audit's ALL-K5-3): rules() leaves out the comments of both
+		// languages itself. The templates too, where a page's own <style> would print one.
+		foreach ( array( 'assets/src', 'src', 'templates' ) as $folder ) {
+			foreach ( SourceCode::files( $folder, array( 'css', 'scss', 'php' ) ) as $file ) {
+				$hits = self::rules( (string) file_get_contents( SourceCode::path( $file ) ) );
 				for ( $hit = 0; $hit < $hits; $hit++ ) {
-					$found[] = substr( (string) $file, strlen( self::ROOT ) );
+					$found[] = $file;
 				}
 			}
 		}
 		self::assertSame( self::NUMBERS[ strtolower( $said[1] ) ] ?? -1, count( $found ), implode( "\n", $found ) );
+	}
+
+	/**
+	 * ALL-K3-1 (the 1.11.0 release audit): a line comment ends at its line, so a rule below one is still counted.
+	 */
+	public function test_a_rule_below_a_line_comment_is_counted(): void {
+		$sample = "// A comment.\n * A docblock's line.\n.x { color: red !important; }\n/* !important named in a comment */\n";
+		self::assertSame( 1, self::rules( $sample ) );
+	}
+
+	/**
+	 * How many `!important` rules a file's code holds, its comments left out: comments say why a rule needs it,
+	 * and name it.
+	 *
+	 * @param string $text The file.
+	 */
+	private static function rules( string $text ): int {
+		$code = (string) preg_replace( '~/\*.*?\*/~s', '', $text );
+		$code = (string) preg_replace( '~^\s*(?://|\*).*$~m', '', $code );
+		return (int) preg_match_all( '/!important/', $code );
 	}
 }

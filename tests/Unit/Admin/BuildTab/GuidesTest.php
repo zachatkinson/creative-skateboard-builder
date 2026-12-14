@@ -13,7 +13,7 @@ use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fields;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Guides;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\WheelGuideCard;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\WidthGuideCard;
-use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
+use CreativeBranding\SkateboardBuilder\Tests\Support\FormFields;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -51,23 +51,9 @@ final class GuidesTest extends TestCase {
 		),
 	);
 
-	/**
-	 * A form's fields as the script reads them, by ID.
-	 *
-	 * @param list<Field> $fields The fields.
-	 * @return array<string, array<string, mixed>>
-	 */
-	private static function byId( array $fields ): array {
-		$found = array();
-		foreach ( $fields as $field ) {
-			$found[ (string) $field->toArray()['id'] ] = $field->toArray() + array( 'at' => $field->controlId() );
-		}
-		return $found;
-	}
-
 	public function test_the_width_guide_shows_the_builders_rows_until_the_kit_keeps_its_own(): void {
 		$form   = WidthGuideCard::form( array() );
-		$fields = self::byId( $form['fields'] );
+		$fields = FormFields::byId( $form['fields'] );
 		self::assertSame( array( 'guide_shown', 'guide_plugins', 'guide_rows', 'guide_said' ), array_keys( $fields ) );
 		self::assertSame( array( '1', '1' ), array( $fields['guide_shown']['value'], $fields['guide_plugins']['value'] ) );
 		self::assertSame( 'cbuild_kit[settings][width_guide][shown]', $fields['guide_shown']['name'] );
@@ -97,7 +83,7 @@ final class GuidesTest extends TestCase {
 				),
 			),
 		);
-		$fields = self::byId( WidthGuideCard::form( $own )['fields'] );
+		$fields = FormFields::byId( WidthGuideCard::form( $own )['fields'] );
 		self::assertSame( '', $fields['guide_plugins']['value'] );
 		self::assertSame(
 			array(
@@ -115,17 +101,17 @@ final class GuidesTest extends TestCase {
 			$fields['guide_rows']['rows']
 		);
 		self::assertSame( '2 rows of your own', $fields['guide_said']['value'] );
-		self::assertSame( '1 row of your own', self::byId( WidthGuideCard::form( array( 'width_guide' => array( 'rows' => array( array( 'shoe' => '9' ) ) ) ) )['fields'] )['guide_said']['value'] );
-		self::assertSame( '0 rows of your own', self::byId( WidthGuideCard::form( array( 'width_guide' => array( 'rows' => array() ) ) )['fields'] )['guide_said']['value'] );
+		self::assertSame( '1 row of your own', FormFields::byId( WidthGuideCard::form( array( 'width_guide' => array( 'rows' => array( array( 'shoe' => '9' ) ) ) ) )['fields'] )['guide_said']['value'] );
+		self::assertSame( '0 rows of your own', FormFields::byId( WidthGuideCard::form( array( 'width_guide' => array( 'rows' => array() ) ) )['fields'] )['guide_said']['value'] );
 
-		$hidden = self::byId( WidthGuideCard::form( array( 'width_guide' => array( 'shown' => false ) ) )['fields'] );
+		$hidden = FormFields::byId( WidthGuideCard::form( array( 'width_guide' => array( 'shown' => false ) ) )['fields'] );
 		self::assertSame( '', $hidden['guide_shown']['value'] );
 		self::assertSame( 'Hidden', $hidden['guide_said']['value'] );
-		self::assertSame( '1', self::byId( WidthGuideCard::form( array( 'width_guide' => 'not a guide' ) )['fields'] )['guide_shown']['value'] );
+		self::assertSame( '1', FormFields::byId( WidthGuideCard::form( array( 'width_guide' => 'not a guide' ) )['fields'] )['guide_shown']['value'] );
 	}
 
 	public function test_the_rows_are_a_list_of_shoe_sizes_shown_while_the_builders_rows_are_off(): void {
-		$rows = self::byId( WidthGuideCard::form( array() )['fields'] )['guide_rows'];
+		$rows = FormFields::byId( WidthGuideCard::form( array() )['fields'] )['guide_rows'];
 		self::assertSame( 'cbuild_kit[settings][width_guide][rows]', $rows['name'] );
 		self::assertSame( 'Your rows', $rows['label'] );
 		self::assertSame( array( 'shoe', 'from', 'to' ), array_column( (array) $rows['columns'], 'id' ) );
@@ -162,7 +148,7 @@ final class GuidesTest extends TestCase {
 				),
 			)
 		);
-		$fields = self::byId( $form['fields'] );
+		$fields = FormFields::byId( $form['fields'] );
 		self::assertSame(
 			array( 'wheels_street_from', 'wheels_street_to', 'wheels_park_from', 'wheels_park_to', 'wheels_bowl_from', 'wheels_bowl_to', 'wheels_cruising_from', 'wheels_cruising_to', 'wheels_said' ),
 			array_keys( $fields )
@@ -184,7 +170,7 @@ final class GuidesTest extends TestCase {
 		self::assertSame( array( 'wheels_card', 'Wheel guide', 'wheels_said' ), array( $card['id'], $card['label'], $card['summary'] ) );
 		self::assertSame( 'Leave a style empty for the builder\'s sizes, from published wheel guides.', $card['description'] );
 
-		self::assertSame( 'The builder\'s sizes', self::byId( WheelGuideCard::form( array() )['fields'] )['wheels_said']['value'] );
+		self::assertSame( 'The builder\'s sizes', FormFields::byId( WheelGuideCard::form( array() )['fields'] )['wheels_said']['value'] );
 		$two = array(
 			'wheel_guide' => array(
 				'rows' => array(
@@ -199,7 +185,7 @@ final class GuidesTest extends TestCase {
 				),
 			),
 		);
-		self::assertSame( 'Your own sizes for 2 styles', self::byId( WheelGuideCard::form( $two )['fields'] )['wheels_said']['value'] );
+		self::assertSame( 'Your own sizes for 2 styles', FormFields::byId( WheelGuideCard::form( $two )['fields'] )['wheels_said']['value'] );
 	}
 
 	public function test_rows_sent_with_the_builders_rows_on_are_typed_over_only_where_they_differ(): void {

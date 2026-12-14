@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Service\GraphicPayBack;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakePaidBackLines;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphicReviews;
+use CreativeBranding\SkateboardBuilder\Tests\Support\KeptGraphics;
 use DateTimeImmutable;
 use DateTimeZone;
 use PHPUnit\Framework\TestCase;
@@ -117,7 +118,7 @@ final class GraphicPayBackTest extends TestCase {
 	private function line( int $item, ?Review $review ): void {
 		self::assertNotNull( $review );
 		$this->reviews->orders[ self::ORDER ][ $item ] = array(
-			'line'   => GraphicApprovalTest::line(),
+			'line'   => KeptGraphics::deckLine(),
 			'review' => $review,
 			'print'  => '',
 		);

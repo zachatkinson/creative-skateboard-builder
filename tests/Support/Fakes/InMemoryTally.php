@@ -35,7 +35,23 @@ final class InMemoryTally implements Tally {
 	 *
 	 * @var string
 	 */
-	public string $salt = 'a secret of the site';
+	public string $salt = self::SALT;
+
+	/**
+	 * The secret a tally starts with.
+	 */
+	public const SALT = 'a secret of the site';
+
+	/**
+	 * The key a count is kept under, as the port's callers make it: the text's salted hash, cut to 40 (the 1.11.0
+	 * release audit's ALL-K5-24, once for the rate tests that each wrote it out).
+	 *
+	 * @param string $text What is hashed, the window's number and who among it.
+	 * @param string $salt The secret.
+	 */
+	public static function keyOf( string $text, string $salt = self::SALT ): string {
+		return substr( hash_hmac( 'sha256', $text, $salt ), 0, 40 );
+	}
 
 	public function salt(): string {
 		return $this->salt;

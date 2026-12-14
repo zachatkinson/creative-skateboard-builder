@@ -2,7 +2,7 @@
 /**
  * The review held where the shopper's own graphic can't be ordered as placed.
  *
- * @package CreativeBranding\SkateboardBuilder
+ * @package CreativeBranding\SkateboardBuilder\Tests
  */
 
 declare( strict_types=1 );

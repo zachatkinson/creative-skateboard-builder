@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\Form;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\MountShell;
 use CreativeBranding\SkateboardBuilder\Admin\Form\TableShell;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -24,17 +25,14 @@ final class ScreenScriptsTest extends TestCase {
 	public function test_a_tables_mount_is_opened_one_way(): void {
 		$description = array( 'id' => 't' );
 		self::assertSame( MountShell::open( TableShell::CLASS_NAME, 't', $description, '' ), TableShell::open( 't', $description ) );
-		$root = dirname( __DIR__, 4 ) . '/src/Admin/Form/';
-		foreach ( array( 'TableMount.php', 'TableExtras.php' ) as $file ) {
-			$code = (string) file_get_contents( $root . $file );
-			self::assertStringContainsString( 'TableShell::open(', $code, $file );
-			self::assertStringNotContainsString( "'cbuild-table'", $code, $file );
-		}
+		// Every file of src/, read by SourceCode (the 1.11.0 release audit's ALL-K2-26).
+		self::assertSame( array( 'Admin/Form/TableExtras.php', 'Admin/Form/TableMount.php' ), SourceCode::holding( 'TableShell::open(' ) );
+		self::assertSame( array( 'Admin/Form/TableShell.php' ), SourceCode::matching( '/[\'"]cbuild-table[\'"]/' ) );
 	}
 
 	public function test_a_screens_scripts_are_joined_by_the_builds_rule(): void {
-		$code = (string) file_get_contents( dirname( __DIR__, 4 ) . '/src/Admin/Form/KitAssets.php' );
-		self::assertStringNotContainsString( 'array_values( array_unique( array_merge(', $code );
+		$code = SourceCode::code( 'src/Admin/Form/KitAssets.php' );
+		self::assertDoesNotMatchRegularExpression( '/array_unique\(\s*array_merge\(/', $code, 'in any spacing' );
 		self::assertSame( 3, substr_count( $code, 'BuiltScript::needs(' ) );
 		self::assertSame( 1, substr_count( $code, "'cbuild-admin-'" ), 'the screen\'s handle made once' );
 	}

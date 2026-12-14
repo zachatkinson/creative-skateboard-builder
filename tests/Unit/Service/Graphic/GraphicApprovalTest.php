@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service\Graphic;
 
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
@@ -20,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeGraphicHolds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeReviewTold;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphicReviews;
+use CreativeBranding\SkateboardBuilder\Tests\Support\KeptGraphics;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -50,12 +50,8 @@ final class GraphicApprovalTest extends TestCase {
 	private FakeGraphicHolds $holds;
 
 	protected function setUp(): void {
-		$this->reviews                                   = new InMemoryGraphicReviews();
-		$this->reviews->orders[ self::ORDER ][ self::ITEM ] = array(
-			'line'   => self::line(),
-			'review' => Review::pending(),
-			'print'  => '',
-		);
+		$this->reviews = new InMemoryGraphicReviews();
+		KeptGraphics::waiting( $this->reviews, self::ORDER, self::ITEM );
 		$this->queue    = new FakeQueue();
 		$this->told     = new FakeReviewTold();
 		$this->holds    = new FakeGraphicHolds();
@@ -303,27 +299,5 @@ final class GraphicApprovalTest extends TestCase {
 	 */
 	private function review(): Review {
 		return $this->reviews->orders[ self::ORDER ][ self::ITEM ]['review'];
-	}
-
-	/**
-	 * A deck's line.
-	 *
-	 * @param int $width  The deck's width.
-	 * @param int $length Its length.
-	 */
-	public static function line( int $width = 215900, int $length = 812800 ): GraphicLine {
-		$line = GraphicLine::read(
-			array(
-				'token'  => 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
-				'kit'    => 1,
-				'deck'   => 2,
-				'at'     => '0,0,215900,0',
-				'dpi'    => 300,
-				'width'  => $width,
-				'length' => $length,
-			)
-		);
-		self::assertNotNull( $line );
-		return $line;
 	}
 }

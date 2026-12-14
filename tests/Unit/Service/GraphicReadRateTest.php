@@ -36,7 +36,7 @@ final class GraphicReadRateTest extends TestCase {
 	 */
 	public static function limits(): array {
 		return array(
-			'the least, whatever the shop set' => array( BuildTerms::RATE_MIN, 600 ),
+			'the least, whatever the shop set' => array( \CreativeBranding\SkateboardBuilder\Service\RouteTerms::RATE_MIN, 600 ),
 			'five times a higher limit'        => array( 300, 1500 ),
 		);
 	}
@@ -44,7 +44,7 @@ final class GraphicReadRateTest extends TestCase {
 	#[DataProvider( 'limits' )]
 	public function test_the_read_past_the_most_waits_out_the_minute_and_the_next_minute_counts_again( int $limit, int $most ): void {
 		$settings        = new InMemoryShopSettings();
-		$settings->terms = BuildTerms::read( array( BuildTerms::RATE => $limit ) );
+		$settings->terms = BuildTerms::read( array( \CreativeBranding\SkateboardBuilder\Service\RouteTerms::RATE => $limit ) );
 		$clock           = new FakeClock( self::NOW );
 		$rate            = new GraphicReadRate( new InMemoryTally(), $clock, $settings );
 		$waits           = array();
@@ -63,7 +63,7 @@ final class GraphicReadRateTest extends TestCase {
 		$clock    = new FakeClock( self::NOW );
 		( new GraphicReadRate( $tally, $clock, $settings ) )->wait( 'an address' );
 		$read = (string) array_key_first( $tally->counts );
-		self::assertSame( substr( hash_hmac( 'sha256', 'graphic-read|' . intdiv( self::NOW, 60 ) . '|an address', 'a secret of the site' ), 0, 40 ), $read );
+		self::assertSame( InMemoryTally::keyOf( 'graphic-read|' . intdiv( self::NOW, 60 ) . '|an address' ), $read );
 		self::assertSame( array( $read => 120 ), $tally->kept );
 		( new PlacementRate( $tally, $clock, $settings ) )->wait( 'an address' );
 		self::assertCount( 2, $tally->counts, 'a placement is another count' );

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Docs;
 
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -57,12 +58,9 @@ final class LogKeysDocsTest extends TestCase {
 	 */
 	private function keys(): array {
 		$keys = array();
-		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::ROOT . 'src', \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-			$path = (string) $file;
-			if ( ! str_ends_with( $path, '.php' ) ) {
-				continue;
-			}
-			$source = (string) file_get_contents( $path );
+		foreach ( SourceCode::files() as $file ) {
+			$path   = SourceCode::path( $file );
+			$source = (string) file_get_contents( $path ); // Whole: a key's literal union is in its @param.
 			preg_match_all( "/->hourly\\(\\s*([^,]+),|RouteGuard::(?:around|failed)\\([^;]*?,\\s*('[a-z0-9_]+')\\s*,/", $source, $calls, PREG_SET_ORDER );
 			foreach ( $calls as $call ) {
 				// A route's mark is a prefix: RouteGuard joins the failure's hash to it.
