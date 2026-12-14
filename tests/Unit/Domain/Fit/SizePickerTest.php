@@ -176,15 +176,8 @@ final class SizePickerTest extends TestCase {
 	}
 
 	public function test_a_slot_the_rules_do_not_know_comes_in_the_first_given_that_fits(): void {
-		$slots            = KitDocuments::slots();
-		$slots['slots'][] = array(
-			'key'      => 'tool',
-			'label'    => 'Skate tool',
-			'required' => false,
-			'units'    => 1,
-		);
 		$tools            = array( Shop::stocked( Parts::of( array(), 901 ), 0 ), Parts::of( array(), 902 ), Parts::of( array(), 903 ) );
-		$option           = ( new SizePicker( FitEngine::standard() ) )->pick( KitDocuments::kit( $slots ), 'tool', $tools, Builds::complete(), Measure::inches( 10000 ) );
+		$option           = ( new SizePicker( FitEngine::standard() ) )->pick( KitDocuments::kit( KitDocuments::withTool() ), 'tool', $tools, Builds::complete(), Measure::inches( 10000 ) );
 		self::assertSame( 902, $option?->part->id );
 	}
 

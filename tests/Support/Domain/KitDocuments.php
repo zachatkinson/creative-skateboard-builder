@@ -72,6 +72,23 @@ final class KitDocuments {
 	}
 
 	/**
+	 * The slots' document with a skate tool last, a slot no rule reads and no size names (the 1.11.0 release audit's
+	 * ALL-K3-11).
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function withTool(): array {
+		$document            = self::slots();
+		$document['slots'][] = array(
+			'key'      => 'tool',
+			'label'    => 'Skate tool',
+			'required' => false,
+			'units'    => 1,
+		);
+		return $document;
+	}
+
+	/**
 	 * @return array<string, mixed>
 	 */
 	public static function assembly(): array {
