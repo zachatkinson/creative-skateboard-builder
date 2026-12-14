@@ -1962,6 +1962,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3326 · A length's pixels at a density are worked out once, in whole numbers · 2026-12-14](#d-3326--a-lengths-pixels-at-a-density-are-worked-out-once-in-whole-numbers--2026-12-14)
 - [D-3327 · A chart's size and source are held to characters, not bytes · 2026-12-14](#d-3327--a-charts-size-and-source-are-held-to-characters-not-bytes--2026-12-14)
 - [D-3328 · The domain's tables keyed by an enum read the enum's values · 2026-12-14](#d-3328--the-domains-tables-keyed-by-an-enum-read-the-enums-values--2026-12-14)
+- [D-3329 · The staff box's art is banded against the shop's floor · 2026-12-14](#d-3329--the-staff-boxs-art-is-banded-against-the-shops-floor--2026-12-14)
 
 ## The decisions
 
@@ -27395,5 +27396,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** Each key is `Case->value`, a constant expression since PHP 8.2, so a renamed case fails analysis. The values do not change, and `WheelGuide::DEFAULTS`, which is public, keeps its keys. The tables in a class were typed already; the four in an enum stay untyped, as PHPCompatibility 9's ForbiddenNames sniff reads `const array` inside an enum as a constant named `array`, while `const string` passes (`BushingColour::KEY`).
 
 **Tests.** `Tests\Unit\Domain\EnumTablesTest`: no table writes any of its enum's values as a string. Red before: all six. Break: `WheelGuide::DEFAULTS` keyed `'bowl'` again: "+ 0 => 'bowl'".
+
+**Status:** Accepted.
+
+### D-3329 · The staff box's art is banded against the shop's floor · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-B-1 (minor, latent). `GraphicReviewView::line()` called `PlacedArt::check()` with no floor, so the staff box's `ArtView` worked out `band` and `orderable` against the plugin's 100, not the shop's `graphic_least_dpi` (D-3182). No template reads `band` there today; the stored `dpi` line, which #348 is about, is not this.
+
+**Decision.** `of()` reads the floor once with `PrintFloor::of()` from the print settings it already has and passes it to `line()`, private, which passes it to `check()`. The default on `check()` stays: 1.10.0's callers in the update's request still call it without one (D-1351). Lane F changes the staff box's words in the same file; this change keeps to the two lines that work out the art.
+
+**Tests.** `GraphicReviewTest::test_the_staff_boxs_art_is_banded_against_the_shops_floor`: a graphic placed at 120 DPI is soft against 100 and low against a floor of 150. Red before: "against the shop's floor of 150. Failed asserting that two arrays are identical. - 'low' + 'soft'". Break: the floor not passed to `check()`: the same red.
 
 **Status:** Accepted.

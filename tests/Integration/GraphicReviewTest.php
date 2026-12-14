@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Order\GraphicReviewActions;
 use CreativeBranding\SkateboardBuilder\Order\GraphicReviewBox;
+use CreativeBranding\SkateboardBuilder\Order\GraphicReviewView;
 use CreativeBranding\SkateboardBuilder\Order\GraphicReviewHooks;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
@@ -340,6 +341,21 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		$box = html_entity_decode( $this->box(), ENT_QUOTES );
 		self::assertSame( 0, $dpi( $box ), 'refused: no resolution' );
 		self::assertStringContainsString( 'Open the original', $box, 'the original still opens' );
+	}
+
+	// The 1.11.0 audit's ALL-B-1 (D-3329): the staff box's art is worked out against the shop's floor, not the plugin's
+	// own, so a graphic at 120 DPI under a floor of 150 is low there as it was in the builder.
+	public function test_the_staff_boxs_art_is_banded_against_the_shops_floor(): void {
+		$item = $this->order->get_item( $this->item );
+		self::assertInstanceOf( WC_Order_Item_Product::class, $item );
+		$item->update_meta_data( GraphicLineKeys::LINE, array( 'at' => '0,0,508000,0', 'dpi' => 120 ) + (array) $item->get_meta( GraphicLineKeys::LINE, true ) );
+		$item->save();
+		$order = wc_get_order( $this->order->get_id() );
+		self::assertInstanceOf( WC_Order::class, $order );
+		$art = fn(): array => (array) ( $this->service( GraphicReviewView::class )->of( $order )[0]['art'] ?? array() );
+		self::assertSame( array( 120, 'soft' ), array( $art()['dpi'] ?? null, $art()['band'] ?? null ), 'against the plugin\'s floor of 100' );
+		update_option( 'cbuild_settings', array( 'graphic_least_dpi' => 150 ) + (array) get_option( 'cbuild_settings', array() ) );
+		self::assertSame( array( 120, 'low' ), array( $art()['dpi'] ?? null, $art()['band'] ?? null ), 'against the shop\'s floor of 150' );
 	}
 
 	// Cowork's 1.10.0 review (#349, D-3255): Approve for print stays on an order not paid, but staff are warned first,
