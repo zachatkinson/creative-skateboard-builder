@@ -14,6 +14,7 @@ use function array_filter;
 use function array_values;
 use function cos;
 use function deg2rad;
+use function in_array;
 use function max;
 use function min;
 use function round;
@@ -108,6 +109,21 @@ final class Covering {
 			}
 		}
 		return array_values( array_filter( SafeEdge::cases(), static fn( SafeEdge $edge ): bool => $bare[ $edge->value ] ) );
+	}
+
+	/**
+	 * The safe area's edges worth saying a graphic may be cut off at: those it passes the safe area at and covers. At an
+	 * edge it leaves bare, as Fit to deck leaves each, the blank is what the shopper can put right, with Fill to edges,
+	 * and is said alone, not that the same edge may be cut off too (the pre-audit walkthrough's defect 9, D-3298).
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param list<SafeEdge> $past The safe area's edges the graphic passes, as `PlacedArt::check()` finds them.
+	 * @param list<SafeEdge> $bare The bleed's edges it leaves bare, as `bare()` finds them.
+	 * @return list<SafeEdge>
+	 */
+	public static function cutOff( array $past, array $bare ): array {
+		return array_values( array_filter( $past, static fn( SafeEdge $edge ): bool => ! in_array( $edge, $bare, true ) ) );
 	}
 
 	/**

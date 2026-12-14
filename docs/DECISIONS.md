@@ -1950,6 +1950,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3294 · A refused deck's Build box and assembly ticket say the deck waits for the shopper's choice · 2026-12-14](#d-3294--a-refused-decks-build-box-and-assembly-ticket-say-the-deck-waits-for-the-shoppers-choice--2026-12-14)
 - [D-3295 · Mark as paid back needs staff to tick that they have paid the shopper back · 2026-12-14](#d-3295--mark-as-paid-back-needs-staff-to-tick-that-they-have-paid-the-shopper-back--2026-12-14)
 - [D-3296 · A whole number past its range is sent as typed and refused on its field, not brought within it unsaid · 2026-12-14](#d-3296--a-whole-number-past-its-range-is-sent-as-typed-and-refused-on-its-field-not-brought-within-it-unsaid--2026-12-14)
+- [D-3297 · The band's advice names Fit to deck only where it would make the graphic sharper · 2026-12-14](#d-3297--the-bands-advice-names-fit-to-deck-only-where-it-would-make-the-graphic-sharper--2026-12-14)
+- [D-3298 · Where the graphic leaves an edge bare, the editor says it is blank, not also that it may be cut off · 2026-12-14](#d-3298--where-the-graphic-leaves-an-edge-bare-the-editor-says-it-is-blank-not-also-that-it-may-be-cut-off--2026-12-14)
 
 ## The decisions
 
@@ -27274,3 +27276,23 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Tests.** `settings.spec.ts`, "a whole number past its range is refused on its field, not brought within it unsaid": 250 kept as typed when left, refused on save with "Type a whole number from 50 to 200.", nothing stored, then 120 saved. `admin-form-describe.test.ts`: a number's rules keep `required` and leave out `min` and `max`. Red before: "kept as typed. Expected: "250" Received: "200"" (settings.spec.ts:230, chromium-desktop). The settings, admin kit and Build tab specs pass on chromium-desktop (33). Break: `min` and `max` given back to DataForm: the unit test red ("AssertionError: expected { required: true, min: +0, max: 30 } to strictly equal { required: true }").
 
 **Status:** Accepted. Replaces D-571's "a number field clamps to its limits" and D-2259's reason to keep DataForm's clamp. Owner flag: the brief's "as the other clamped settings do" found none that do; the walkthrough's first expectation, the field's own error, was taken.
+
+### D-3297 · The band's advice names Fit to deck only where it would make the graphic sharper · 2026-12-14
+
+**Context.** The pre-audit walkthrough of milestone 21, defect 10. A 1,000 by 4,000 px image as uploaded, which the editor places at Fit to deck, read "It may print a little soft: 126 DPI at print size. Smaller or Fit to deck makes it sharper"; with the floor at 130, "Make it smaller with Smaller or Fit to deck." Pressing Fit to deck changed nothing. D-3182 named both controls whatever the placement.
+
+**Decision.** `ArtWords::resolution()` takes, as a last argument true unless given (D-3182 allows it on a 1.10.0 method), whether Fit to deck would make the graphic sharper. `Front\BuilderView\ArtView` says it is where Fit to deck's width at the graphic's turn (`Framing::fit()`) is less than the placed width: at Fit to deck or smaller, Fit to deck makes it no smaller, so no sharper. Then the soft band reads "… Smaller makes it sharper, or you can order it as it is." and the low band "… Make it smaller with Smaller." Smaller is always named: a graphic in either band is far wider than the narrowest a placement may be (`Placement::NARROWEST`, 1/4 in). The cart's refusal (`ProofWords::refused()`) keeps both names, as it is said where the placement isn't.
+
+**Tests.** `ArtWordsTest::test_the_advice_names_fit_to_deck_only_where_it_would_make_the_graphic_sharper`; `ArtViewTest::test_the_editor_names_only_what_would_help_and_says_one_thing_of_each_edge` (fitted: Smaller alone; larger than Fit: both; filled: both). `proof.spec.ts` and `french.spec.ts` read the uploaded graphic's line. Red before: "Failed asserting that two strings are identical." (ArtWordsTest), and ArtViewTest's "+'It may print a little soft: 125 DPI at print size. Smaller or Fit to deck makes it sharper, …'". Break: Fit to deck named where its width equals the placed one (`<=`): the same ArtViewTest red (ArtViewTest.php:156).
+
+**Status:** Accepted.
+
+### D-3298 · Where the graphic leaves an edge bare, the editor says it is blank, not also that it may be cut off · 2026-12-14
+
+**Context.** The pre-audit walkthrough of milestone 21, defect 9. After every upload, which the editor places at Fit to deck, it said "Part of your graphic is outside the safe area at the nose, the tail, the left rail and the right rail. It may be cut off there." and "Your graphic leaves the nose, the tail, the left rail and the right rail blank." Both are true. Fit to deck fits the whole picture inside the deck's cut line (`Framing::fit()`): the picture's rectangle runs past the safe area, and its corners past the round nose and tail, so those parts are trimmed; and it stops at the cut line, so the bleed past it, and for a picture shorter or narrower than the deck the deck itself, is bare. Told the same four edges are cut off and blank, the shopper reads opposites.
+
+**Decision.** Of the safe area's edges the graphic passes, the editor's line names only those it also covers (`Domain\Graphic\Covering::cutOff()`, new on the 1.11.0 class). Where an edge is bare, the bare line says so alone, with what puts it right, Fill to edges. The proof shows what the cut takes, the copy past the bleed drawn faint (D-3183), so the shopper still sees the corners go. Once filled, the graphic covers the deck and the safe area's line names each edge it may be cut off at, as before. The view's `edges`, the safe area's edges the graphic passes, are unchanged, as are the proof and the print file. Announced the same way.
+
+**Tests.** `CoveringTest::test_the_safe_areas_line_names_only_edges_the_graphic_covers` (the poster at Fit to deck: past the safe area, every edge bare, none said cut off); `ArtViewTest`'s two tests; `PlacementRouteTest::test_art_past_the_safe_area_is_named_in_words_by_its_edges` (Fit to deck: the bare line alone; Fill to edges: the safe line alone). Red before: "Error: Call to undefined method …Covering::cutOff()", and ArtViewTest "Failed asserting that two arrays are identical." at `safe`. Break: `cutOff()` returning every edge passed: "Fit to deck: every edge bare, none said cut off" (CoveringTest.php:164).
+
+**Status:** Accepted.

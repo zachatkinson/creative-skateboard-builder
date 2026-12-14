@@ -7,6 +7,8 @@
 - The order's Your own graphic box says when the shopper confirmed the graphic may print a little soft, under 200 DPI (D-3293).
 - A refused deck's Build box and assembly ticket say the deck waits for the shopper to choose one of the shop's decks or order another graphic (D-3294).
 - Mark as paid back asks staff to tick "I have paid the shopper back for this deck." first, as WooCommerce's own refund asks before it records one; a press without it records nothing (D-3295).
+- The graphic editor's advice names Fit to deck only where it would make the graphic sharper: as uploaded, a graphic is at Fit to deck already, and the advice names Smaller alone (D-3297).
+- Where a graphic leaves an edge of the deck blank, as Fit to deck does each, the editor says so alone, not also that the same edge may be cut off (D-3298).
 
 ### Changed
 

@@ -65,7 +65,9 @@ final class ArtViewTest extends TestCase {
 				'orderable'  => true,
 				'resolution' => ArtWords::resolution( $placed->placed ),
 				'edges'      => array( 'left', 'right' ),
-				'safe'       => ArtWords::safe( $placed->placed ),
+				// Past the safe area at both rails, but leaving them bare near the ends: the blank is said, not the cut (the
+				// pre-audit walkthrough's defect 9, D-3298).
+				'safe'       => '',
 				// Turned a quarter, 8 in along the deck: short of the ends and, near them, of the rails (#343, D-3181).
 				'bare'       => 'Your graphic leaves the nose, the tail, the left rail and the right rail blank. Fill to edges covers the whole deck.',
 				'box'        => '-120650 -422275 241300 844550',
@@ -137,11 +139,32 @@ final class ArtViewTest extends TestCase {
 		);
 		self::assertSame( 'left', $view['edges'][0], 'the safe area\'s edges as their codes, not the cases' );
 		self::assertNotSame( '', $view['resolution'] );
-		self::assertNotSame( '', $view['safe'] );
+		self::assertNotSame( '', $view['bare'], 'the rails bare near the ends: the blank is said, and the cut held back (D-3298)' );
 	}
 
 	// A frame or an outline with no size is drawn against one of a micrometre, and its ends' share of nought, so a deck
 	// whose size the scene doesn't know yet draws its graphic and guides rather than dividing by nought.
+	// The pre-audit walkthrough's defects 9 and 10 (D-3297, D-3298): a 1,000 by 4,000 px graphic as uploaded, at Fit to
+	// deck on an 8.0 by 32 in deck, is 126 DPI. Fit to deck makes it no sharper, so the advice names Smaller alone; and
+	// it leaves every edge bare, so the editor says that, not that the same edges may be cut off. Larger than Fit, the
+	// advice names both; filled, it covers the deck and says where it may be cut off.
+	public function test_the_editor_names_only_what_would_help_and_says_one_thing_of_each_edge(): void {
+		$deck   = new DeckSize( 203200, 812800, array() );
+		$art    = new ArtSize( 1000, 4000 );
+		$view   = static fn( Placement $at ): array => ArtView::of( new PlacedGraphic( 7, 101, new Graphic( self::TOKEN, GraphicOwner::signedIn( 1 )->key, GraphicType::Png, 1000, 4000, 5, new DateTimeImmutable( '@1800000000' ), 0 ), $deck, PlacedArt::check( $deck, $art, $at ) ) );
+		$fitted = $view( \CreativeBranding\SkateboardBuilder\Domain\Graphic\Framing::fit( $deck, $art, 0 ) );
+		self::assertSame( 'It may print a little soft: 125 DPI at print size. Smaller makes it sharper, or you can order it as it is.', $fitted['resolution'] );
+		self::assertSame( '', $fitted['safe'] );
+		self::assertSame( 'Your graphic leaves the nose, the tail, the left rail and the right rail blank. Fill to edges covers the whole deck.', $fitted['bare'] );
+		self::assertSame( array( 'nose', 'tail', 'left', 'right' ), $fitted['edges'], 'the edges past the safe area, as before' );
+		$larger = $view( new Placement( 0, 0, 220000, 0 ) );
+		self::assertStringContainsString( 'Smaller or Fit to deck makes it sharper', $larger['resolution'] );
+		$filled = $view( \CreativeBranding\SkateboardBuilder\Domain\Graphic\Framing::fill( $deck, $art, 0 ) );
+		self::assertSame( '', $filled['bare'] );
+		self::assertSame( 'Part of your graphic is outside the safe area at the nose, the tail, the left rail and the right rail. It may be cut off there.', $filled['safe'] );
+		self::assertStringContainsString( 'Fit to deck', $filled['resolution'], 'filled, Fit to deck makes it smaller' );
+	}
+
 	public function test_a_deck_with_no_size_draws_without_dividing_by_nought(): void {
 		$styles = ArtView::of( $this->placed( new DeckSize( 0, 0, array() ), new Placement( 0, 0, 6350, 0 ) ) )['styles'];
 		// The graphic, 6350 by 25400, on the deck's own box of nought by nought, measured against one by one.

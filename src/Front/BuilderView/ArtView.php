@@ -12,6 +12,8 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Covering;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\DeckSize;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Framing;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PlacedArt;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Outline;
 use CreativeBranding\SkateboardBuilder\Service\PlacedGraphic;
 use CreativeBranding\SkateboardBuilder\Support\LayerPlace;
@@ -54,6 +56,7 @@ final class ArtView {
 		$size   = $placed->size;
 		$bleed  = $size->bleed();
 		$frame  = array( $bleed->width + 2 * self::MARGIN, $bleed->length + 2 * self::MARGIN );
+		$bare   = Covering::bare( $size, $art, $at );
 		return array(
 			'shown'      => true,
 			'kit'        => $placed->kit,
@@ -75,11 +78,13 @@ final class ArtView {
 			'dpi'        => $placed->placed->dpi,
 			'band'       => $placed->placed->band->value,
 			'orderable'  => $placed->placed->band->orderable(),
-			'resolution' => ArtWords::resolution( $placed->placed ),
+			// Fit to deck named only where it makes the graphic smaller, and so sharper (D-3297).
+			'resolution' => ArtWords::resolution( $placed->placed, Framing::fit( $size, $art, $at->turn )->width < $at->width ),
 			'edges'      => array_map( static fn( $edge ): string => $edge->value, $placed->placed->edges ),
-			'safe'       => ArtWords::safe( $placed->placed ),
+			// The safe area's edges it covers: at one it leaves bare, the blank is said alone (D-3298).
+			'safe'       => ArtWords::safe( new PlacedArt( $at, $placed->placed->dpi, $placed->placed->band, Covering::cutOff( $placed->placed->edges, $bare ) ) ),
 			// From 1.11.0, the edges the graphic leaves bare, which the covering rule may now leave (#343, D-3181).
-			'bare'       => BareWords::of( Covering::bare( $size, $art, $at ) ),
+			'bare'       => BareWords::of( $bare ),
 			'box'        => sprintf( '%d %d %d %d', -intdiv( $frame[0], 2 ), -intdiv( $frame[1], 2 ), $frame[0], $frame[1] ),
 			'image'      => array(
 				'x'         => -intdiv( $at->width, 2 ),

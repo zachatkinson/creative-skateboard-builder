@@ -517,7 +517,8 @@ test.describe( 'the proof at the review', () => {
 		await expect(
 			editor.locator( '.cbuild-graphic__resolution' )
 		).toHaveText(
-			/^(It may print a little soft: \d+ DPI at print size\. Smaller or Fit to deck makes it sharper, or you can order it as it is\.|L’impression pourrait être un peu floue\s:\s\d+\sPPP à la taille d’impression\. Plus petit ou Ajuster à la planche la rend plus nette, ou vous pouvez la commander telle quelle\.)$/
+			// As uploaded it is at Fit to deck, which makes it no sharper: Smaller alone (D-3297).
+			/^(It may print a little soft: \d+ DPI at print size\. Smaller makes it sharper, or you can order it as it is\.|L’impression pourrait être un peu floue\s:\s\d+\sPPP à la taille d’impression\. Plus petit la rend plus nette, ou vous pouvez la commander telle quelle\.)$/
 		);
 		await page.goto( at( 'review' ) );
 		const boxes = page

@@ -156,6 +156,24 @@ final class CoveringTest extends TestCase {
 		self::assertSame( $edges, Covering::bare( self::deck(), self::poster(), $placement ) );
 	}
 
+	// The pre-audit walkthrough's defect 9 (D-3298): at Fit to deck the editor said the same edges "may be cut off" and
+	// were left "blank". Where an edge is bare, its blank is what the shopper can put right, with Fill to edges; the
+	// safe area's line names only the edges the graphic passes it at and covers.
+	public function test_the_safe_areas_line_names_only_edges_the_graphic_covers(): void {
+		$all = SafeEdge::cases();
+		self::assertSame( array(), Covering::cutOff( $all, $all ), 'Fit to deck: every edge bare, none said cut off' );
+		self::assertSame( array( SafeEdge::Left, SafeEdge::Right ), Covering::cutOff( $all, array( SafeEdge::Nose, SafeEdge::Tail ) ) );
+		self::assertSame( $all, Covering::cutOff( $all, array() ), 'Fill to edges: covered, each edge may be cut off' );
+		self::assertSame( array( SafeEdge::Tail ), Covering::cutOff( array( SafeEdge::Tail ), array( SafeEdge::Nose ) ) );
+		self::assertSame( array(), Covering::cutOff( array(), $all ) );
+		// The poster at Fit to deck, as the editor places an upload: past the safe area at each edge, and each left bare.
+		$deck = self::deck();
+		$fit  = \CreativeBranding\SkateboardBuilder\Domain\Graphic\Framing::fit( $deck, self::poster(), 0 );
+		$past = PlacedArt::check( $deck, self::poster(), $fit )->edges;
+		self::assertNotSame( array(), $past );
+		self::assertSame( array(), Covering::cutOff( $past, Covering::bare( $deck, self::poster(), $fit ) ) );
+	}
+
 	public function test_a_graphic_smaller_than_the_deck_leaves_each_edge_it_doesnt_reach_bare(): void {
 		self::assertSame( SafeEdge::cases(), Covering::bare( self::deck(), new ArtSize( 600, 600 ), new Placement( 0, 0, 50800, 0 ) ), 'a small graphic, all four' );
 		self::assertSame( array( SafeEdge::Nose, SafeEdge::Tail ), Covering::bare( self::deck(), new ArtSize( 1000, 3600 ), new Placement( 0, 0, 220000, 0 ) ), 'past the rails, short of the tips' );
