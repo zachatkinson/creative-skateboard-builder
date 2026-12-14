@@ -1904,6 +1904,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3161 · Staff's refusal button says how the deck is paid back · 2026-12-13](#d-3161--staffs-refusal-button-says-how-the-deck-is-paid-back--2026-12-13)
 - [D-3162 · The Cart and Checkout thumbnail test reads the first copy of the kit's line · 2026-12-14](#d-3162--the-cart-and-checkout-thumbnail-test-reads-the-first-copy-of-the-kits-line--2026-12-14)
 - [D-3163 · 1.10.0 ships with the audit's open findings first in M21, and CI's runner judges the print budgets · 2026-12-14](#d-3163--1100-ships-with-the-audits-open-findings-first-in-m21-and-cis-runner-judges-the-print-budgets--2026-12-14)
+- [D-3164 · StrykerJS's sandbox carries the art's styles fixture its unit test reads · 2026-12-14](#d-3164--strykerjss-sandbox-carries-the-arts-styles-fixture-its-unit-test-reads--2026-12-14)
 - [D-3170 · The bar's and the stage's sizes are read together and kept in the frame after a press · 2026-12-13](#d-3170--the-bars-and-the-stages-sizes-are-read-together-and-kept-in-the-frame-after-a-press--2026-12-13)
 
 ## The decisions
@@ -26685,6 +26686,14 @@ Each module's state stays in the module that changes it, so nothing is shared by
 **Context.** The release audit's write-up (`docs/AUDIT-1.10.0.md`) found three should-fixes not fully done at facf67f2, all in the tests: TEST-2 (the 3D tests wait on the frame count), TEST-3's nine fixed waits, which need signals from the builder's script, and TEST-5's #277 and its label. About twenty minors no lane took are open too, none seen by a shopper. Fixing them before the tag would take two more lanes, a landing and a full CI run, about four hours. Separately, no local run of `composer test:benchmark:integration` could be made quiet: at a load of 6 to 7 the state route read 172 ms where CI's runner read 89, and the print files ran over their budgets by 3 to 12 %.
 
 **Decision.** The owner chose to ship 1.10.0 on facf67f2's green CI, with every open finding the audit lists going into M21's first wave. Deferring the should-fixes is the owner's call, asked on 14 Dec. The print budgets are judged by CI's runner, which on facf67f2 measured ImageMagick's 300 and 600 DPI files at 4.8 and 14.7 s against 8 and 30, and GD's refusals at 2.8 and 3.5 ms against 10. No budget moved.
+
+**Status:** Accepted.
+
+### D-3164 · StrykerJS's sandbox carries the art's styles fixture its unit test reads · 2026-12-14
+
+**Context.** D-3106 (COH-T-4) has `tests/js/graphic-place.test.ts` read `tests/Fixtures/art-styles.json`, the fixture the server's tests draw from too. `stryker.config.mjs` leaves every fixture out of the sandbox but the presses, so the pull request's mutation run on 69229966 stopped in its first test run: "ENOENT: no such file or directory, open '…/.stryker-tmp/sandbox-pjaSQz/tests/Fixtures/art-styles.json'". The lanes' runs against the milestone branch never mutated that test's sources, so none met it. The milestone-wide run against main before `gh pr ready`, which would have, was skipped.
+
+**Decision.** The fixture is let into the sandbox beside the presses. `npm run mutate:js -- --diff origin/main` then scores 100 % on 791 mutants, `composer infection:diff` against main 100 %, and `tools/release-dry-run.sh` passes.
 
 **Status:** Accepted.
 

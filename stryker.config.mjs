@@ -29,6 +29,8 @@ export default {
 		// The fixtures but the presses, which tests/js/press-contract.test.ts reads (S5-2, D-1207, D-1208).
 		'tests/Fixtures/*',
 		'!tests/Fixtures/presses',
+		// And the art's styles, which tests/js/graphic-place.test.ts reads with the server's tests (COH-T-4, D-3106, D-3164).
+		'!tests/Fixtures/art-styles.json',
 		'tests/Support',
 		// The browser tests but their lock, which tests/js/e2e-lock.test.ts imports and runs (D-422, D-426).
 		'tests/e2e/*',
