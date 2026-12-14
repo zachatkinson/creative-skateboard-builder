@@ -1953,6 +1953,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3347 · Every texture is asked for anonymously, as it already was · 2026-12-14](#d-3347--every-texture-is-asked-for-anonymously-as-it-already-was--2026-12-14)
 - [D-3348 · The block's kit chooser takes the kit's type from the server · 2026-12-14](#d-3348--the-blocks-kit-chooser-takes-the-kits-type-from-the-server--2026-12-14)
 - [D-3349 · The zip lifecycle's last step no longer takes the name of the file the run puts back · 2026-12-14](#d-3349--the-zip-lifecycles-last-step-no-longer-takes-the-name-of-the-file-the-run-puts-back--2026-12-14)
+- [D-3350 · The shard times are weighed again, the browser's by a tool of their own, and a plan fails once they are a quarter stale · 2026-12-14](#d-3350--the-shard-times-are-weighed-again-the-browsers-by-a-tool-of-their-own-and-a-plan-fails-once-they-are-a-quarter-stale--2026-12-14)
 
 ## The decisions
 
@@ -27303,5 +27304,19 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** Step 5's value is `prefs_left`, with a comment saying why it must not be `kept`. `readonly` on `kept` was tried and refused: `put_back()` in `site-kept.sh` takes a local of the same name.
 
 **Tests.** `tools/site-tools-selftest.sh`: a stand-in run through all five steps, with WP-CLI's and Docker's answers in turn and five kits found, "ends green" and "puts back the file it kept, not the preferences step 5 read". Red before: "FAILED: and puts back the file it kept, not the preferences step 5 read (ALL-I-1)".
+
+**Status:** Accepted.
+
+### D-3350 · The shard times are weighed again, the browser's by a tool of their own, and a plan fails once they are a quarter stale · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-I2-1 (minor, as the verifier regraded it). `tools/integration-shards.json` was last written on 23 Nov: 61 weights for 146 classes, 85 counted as the median. `tools/e2e-shards.json` was last changed on 3 Dec, and four of the 28 specs (fixture, graphic-editor, name-key-health, proof) were listed by no project. D-1539 asks for `weigh` once a milestone, and nothing checked it. The browser times had no `weigh` at all; they were read by hand from the list reporter's timestamps (D-1479).
+
+**Decision.**
+
+- **Weighed.** No green CI run on `m21-ux` had run the integration suite's shards (the manual runs had chosen other jobs), so the suite job alone was run on it by hand (run 49315276892, 5f62bdcf, green), and `php tools/integration-shards.php weigh` wrote every class's time from its three shards' JUnit reports: 146 classes, 1,674 s. The browser times are from run 49303385546 (5f62bdcf, green, every browser project).
+- **`node tools/e2e-shards.mjs weigh <dir>`**, beside `verify`, reads the same shard folders' `report.json`: a file's tests' results summed in each shard, the longest of the legs that ran the project kept (as the first times were the longest of two runs), whole seconds, none under one. It writes nothing unless every project has a report. Summed durations stand in for the wall clock the first times read; only the ratios split the shards.
+- **A quarter stale fails the plan.** `integration-shards.php plan`, which CI's suite job runs, and `e2e-shards.mjs plan`, which its self-test runs in `composer gates`, fail where more than a quarter of the classes, or of the spec files, have no time, saying to weigh a green run. A milestone's lanes add fewer than that (about 15 % a milestone since November), so the lapse D-1539 forbids is caught at the next milestone, not three later.
+
+**Tests.** `site-tools-selftest.sh` "the plan fails where more than a quarter of the classes have no time" (red before: "FAILED: the plan fails where more than a quarter of the classes have no time, saying to weigh a green run (ALL-I2-1)") and its passing case. `e2e-shards-selftest.sh`: weigh writes each file's seconds, the longest leg kept; a run missing a project writes nothing; the plan fails a quarter unlisted. Red before: three "FAILED" lines, the first "the plan fails where more than a quarter of the specs are listed by no project, saying to weigh (ALL-I2-1)".
 
 **Status:** Accepted.

@@ -643,6 +643,18 @@ cp "$sh9/tools/integration-shards.json" "$sh9/before.json"
 check "a part run's reports write nothing, naming the class with no time (S9)" \
 	'! php "$sh9/tools/integration-shards.php" weigh "$sh9/f" 2> "$sh9/err" && grep -q "tests/Integration/CTest.php" "$sh9/err" && cmp -s "$sh9/before.json" "$sh9/tools/integration-shards.json"'
 
+# The 1.11.0 audit's ALL-I2-1 (D-3350): the weights went stale for three weeks, 85 of 146 classes at the median, and
+# nothing said so. The plan, which CI's suite job runs, fails where more than a quarter of the classes have no time.
+sh10="$work/stale"
+cp -R "$sh9" "$sh10"
+printf '<?php\n' > "$sh10/tests/Integration/DTest.php"
+printf '{ "about": "old", "shards": 2, "seconds": { "ATest": 1, "BTest": 1 } }\n' > "$sh10/tools/integration-shards.json"
+check "the plan fails where more than a quarter of the classes have no time, saying to weigh a green run (ALL-I2-1)" \
+	'! php "$sh10/tools/integration-shards.php" plan > "$sh10/out" 2>&1 && grep -q "2 of 4 classes have no time" "$sh10/out" && grep -q "weigh" "$sh10/out"'
+printf '{ "about": "old", "shards": 2, "seconds": { "ATest": 1, "BTest": 1, "CTest": 1 } }\n' > "$sh10/tools/integration-shards.json"
+check "and passes with a quarter or fewer, naming those counted as the median (ALL-I2-1)" \
+	'php "$sh10/tools/integration-shards.php" plan > "$sh10/out" 2>&1 && grep -q "DTest" "$sh10/out"'
+
 if [ "$fail" -ne 0 ]; then
 	echo "site-tools selftest: FAILED"
 	exit 1
