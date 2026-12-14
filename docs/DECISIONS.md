@@ -27482,10 +27482,12 @@ The builder's own script gains nothing: every signal was already there, or is th
 
 ### D-3369 · The update's admin screens keep a failed page as the upload does, and the two shard splitters are held to one plan · 2026-12-14
 
-**Context.** The 1.11.0 release audit's ALL-I2-3. `tools/upgrade/screens.mjs` took a failed screen's picture on the step's own wait, dropped a failure to take it, and then said its picture was in place; `upload.mjs` had its own wait for the picture and said when it was not kept (#275, D-2447), in a copy of the same steps.
+**Context.** The 1.11.0 release audit's ALL-I2-3 and ALL-I2-6, two tools whose claims no self-test held. `tools/upgrade/screens.mjs` took a failed screen's picture on the step's own wait, dropped a failure to take it, and then said its picture was in place; `upload.mjs` had its own wait for the picture and said when it was not kept (#275, D-2447), in a copy of the same steps.
 
-**Decision.** `tools/upgrade/capture.mjs`'s `keepFailed()` keeps the picture, on CBUILD_CAPTURE_TIMEOUT, and the HTML, and says where, or that the picture was not kept and why. Both scripts call it.
+And `tools/integration-shards.php` and `tools/e2e-shards.mjs` are the same greedy split, heaviest first to the lightest shard with the median for a file not weighed, written once in PHP and once in JavaScript, with nothing holding them to one plan.
 
-**Tests.** `tools/site-tools-selftest.sh`: screens.mjs on the busy page, with a 500 ms wait for its picture. Red before: "FAILED: screens.mjs says when the failed screen's picture was not kept, and still fails (ALL-I2-3)".
+**Decision.** `tools/upgrade/capture.mjs`'s `keepFailed()` keeps the picture, on CBUILD_CAPTURE_TIMEOUT, and the HTML, and says where, or that the picture was not kept and why. Both scripts call it. The splitters keep their own keys, a class's name and a spec's path, as each suite's reports name them; a self-test gives both the same eight files and weights, with ties, a file not weighed and a weight at the median, and compares their plans. Their name-order tie-break differs on mixed case (PHP's byte order against `localeCompare()`), which no class or spec name of the suites meets; the case uses names in one case.
+
+**Tests.** `tools/site-tools-selftest.sh`: screens.mjs on the busy page, with a 500 ms wait for its picture. Red before: "FAILED: screens.mjs says when the failed screen's picture was not kept, and still fails (ALL-I2-3)". And the two plans compared; with e2e-shards.mjs's name order reversed in a copy, its plan put EchoTest in shard 1 where the PHP plan puts DeltaTest, so the case fails on a drift.
 
 **Status:** Accepted.

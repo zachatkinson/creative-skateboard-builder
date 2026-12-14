@@ -662,6 +662,27 @@ printf '{ "about": "old", "shards": 2, "seconds": { "ATest": 1, "BTest": 1, "CTe
 check "and passes with a quarter or fewer, naming those counted as the median (ALL-I2-1)" \
 	'php "$sh10/tools/integration-shards.php" plan > "$sh10/out" 2>&1 && grep -q "DTest" "$sh10/out"'
 
+# ALL-I2-6 (D-3369): the integration suite's splitter and the browser projects' are the same greedy split, written once
+# in PHP and once in JavaScript. Given the same files and the same weights, a class not weighed among them, ties in
+# weight and a weight that is the median, they place each file in the same shard, so one cannot drift from the other.
+xs="$work/cross"
+mkdir -p "$xs/tools" "$xs/tests/Integration" "$xs/tests/e2e"
+cp tools/integration-shards.php tools/e2e-shards.mjs "$xs/tools/"
+printf '<phpunit><testsuites><testsuite name="integration"><directory suffix="Test.php">tests/Integration</directory></testsuite></testsuites></phpunit>\n' > "$xs/phpunit-integration.xml.dist"
+weights='{"AlphaTest":30,"BravoTest":20,"CharlieTest":20,"DeltaTest":10,"EchoTest":10,"GolfTest":5,"HotelTest":15}'
+for class in AlphaTest BravoTest CharlieTest DeltaTest EchoTest FoxtrotTest GolfTest HotelTest; do
+	printf '<?php\n' > "$xs/tests/Integration/$class.php"
+	: > "$xs/tests/e2e/$class.spec.ts"
+done
+jq -n --argjson w "$weights" '{shards: 3, seconds: $w}' > "$xs/tools/integration-shards.json"
+jq -n --argjson w "$weights" '{shards: {p: 3}, elsewhere: [], seconds: {p: ($w | with_entries(.key = "tests/e2e/" + .key + ".spec.ts"))}}' > "$xs/tools/e2e-shards.json"
+# shellcheck disable=SC2034 # read by check's eval.
+php_plan="$(php "$xs/tools/integration-shards.php" plan | awk '/^Shard / { k = $2 } /^  / { sub( /.*\//, "" ); sub( /\.php$/, "" ); print k, $0 }')"
+# shellcheck disable=SC2034 # read by check's eval.
+js_plan="$(cd "$xs" && for k in 1 2 3; do node tools/e2e-shards.mjs filters p "$k" | sed -e 's|.*/||' -e 's|\\.*||' -e "s|^|$k |"; done)"
+check "the two shard splitters place the same files in the same shards on the same weights (ALL-I2-6)" \
+	'[ -n "$php_plan" ] && [ "$(sort <<< "$php_plan")" = "$(sort <<< "$js_plan")" ]'
+
 if [ "$fail" -ne 0 ]; then
 	echo "site-tools selftest: FAILED"
 	exit 1
