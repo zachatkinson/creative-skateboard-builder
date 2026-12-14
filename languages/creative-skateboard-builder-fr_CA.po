@@ -2824,13 +2824,14 @@ msgstr "Résolution minimale pour commander"
 #. translators: 1: the least the setting may be, such as 50. 2: the most it may be, such as 200.
 #: src/Admin/Settings/PrintTermFields.php:87
 #, php-format
-msgid "The fewest dots an inch a shopper's graphic may have at its printed size. Under it the cart refuses the graphic; from it to 199 the shopper confirms that it may print a little soft. A whole number from %1$d to %2$d."
-msgstr "Le moins de points par pouce qu’une image de client peut avoir à sa taille d’impression. En dessous, le panier refuse l’image ; de ce nombre à 199, le client confirme qu’elle pourrait s’imprimer un peu floue. Un nombre entier de %1$d à %2$d."
+msgid "The fewest dots an inch a shopper's graphic may have at its printed size. Under it the cart refuses the graphic; from it to %3$s the shopper confirms that it may print a little soft. A whole number from %1$d to %2$d."
+msgstr "Le moins de points par pouce qu’une image de client peut avoir à sa taille d’impression. En dessous, le panier refuse l’image ; de ce nombre à %3$s, le client confirme qu’elle pourrait s’imprimer un peu floue. Un nombre entier de %1$d à %2$d."
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Settings/PrintTermFields.php:88
-msgid "Under it the cart refuses a graphic; from it to 199 the shopper confirms it may print a little soft."
-msgstr "En dessous, le panier refuse l’image ; de ce nombre à 199, le client confirme qu’elle pourrait être un peu floue."
+#, php-format
+msgid "Under it the cart refuses a graphic; from it to %s the shopper confirms it may print a little soft."
+msgstr "En dessous, le panier refuse l’image ; de ce nombre à %s, le client confirme qu’elle pourrait être un peu floue."
 
 #: src/Admin/Settings/PrintTermFields.php:97
 msgid "Days a one-off deck adds"
