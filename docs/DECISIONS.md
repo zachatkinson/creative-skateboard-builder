@@ -1962,6 +1962,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3404 · The graphics' walk asks GraphicFileNames for the folder, and one class says which of its files are old · 2026-12-14](#d-3404--the-graphics-walk-asks-graphicfilenames-for-the-folder-and-one-class-says-which-of-its-files-are-old--2026-12-14)
 - [D-3406 · A step's search box is named by the step's label, as its legend and the review's Change are · 2026-12-14](#d-3406--a-steps-search-box-is-named-by-the-steps-label-as-its-legend-and-the-reviews-change-are--2026-12-14)
 - [D-3407 · The list's separator, the brand facet's legend and the mapping's described-by list each have one home · 2026-12-14](#d-3407--the-lists-separator-the-brand-facets-legend-and-the-mappings-described-by-list-each-have-one-home--2026-12-14)
+- [D-3408 · An empty view is held to its full view's shape by a test, and the review's step gains the compact field it lacked · 2026-12-14](#d-3408--an-empty-view-is-held-to-its-full-views-shape-by-a-test-and-the-reviews-step-gains-the-compact-field-it-lacked--2026-12-14)
 
 ## The decisions
 
@@ -27411,5 +27412,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** `Words\Listed::of()` holds the separator and `Words\BrandWords::legend()` the legend, each a class new in 1.11.0, since `ListWords` is a shipped class and may gain no static member (D-1351). `ListWords`, `PartCard`, `FiltersView` and `ShelfAnswer` call them. The mapping template builds both its described-by lists through `Described::by()`, whose `@api` note names it.
 
 **Tests.** Two `OneReaderTest` cases: the separator in `src/Words/Listed.php` alone, and `__( 'Brand',` in `src/Words/BrandWords.php` alone, across `src` and `templates`. Red before: "+'src/Front/BuilderView/PartCard.php', +'src/Words/ListWords.php'" and "+'src/Front/BuilderView/FiltersView.php', +'src/Front/StateAnswer/ShelfAnswer.php'". `MappingWordsTest` holds the mapping's described-by lists as they were.
+
+**Status:** Accepted.
+
+### D-3408 · An empty view is held to its full view's shape by a test, and the review's step gains the compact field it lacked · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-D-6. `ArtView::none()` and `StepView::none()` restate every key of `of()` and `step()` by hand, so the template binds the same paths, and `ArtViewTest` restated `none()` a third time without comparing it with `of()`. A key added to one and not the other leaves a binding unset.
+
+**Decision.** Each empty view is held to its full view's shape by a test that compares their keys at every depth, a list counted as one: `ArtViewTest` compares `none()` with a placed graphic's `of()` and checks every leaf is empty, in place of its third copy; `BuilderViewTest` compares the review's step with a step's. The test found `StepView::none()` without `compact`, which `step.php` binds on both lists of cards, and it is added as false; `BuilderTest`'s copy gains it. `none()` stays written out rather than derived from a shape constant: both are shipped classes, which may gain no constant (D-1351), and `of()` needs a placed graphic to give a shape.
+
+**Tests.** `BuilderViewTest::test_the_reviews_empty_step_has_every_field_a_step_has`. Red before: "-'compact' => 'leaf'" at `BuilderViewTest.php:1632`. `ArtViewTest::test_with_nothing_placed_the_editor_binds_the_same_fields_empty` passed as written; break: `bare` taken out of `ArtView::none()`, "-'bare' => 'leaf'".
 
 **Status:** Accepted.

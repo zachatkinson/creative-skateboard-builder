@@ -104,6 +104,7 @@ final class StepView {
 			'before'    => array(),
 			'after'     => array(),
 			'tail'      => array(),
+			'compact'   => false,
 			'options'   => array(),
 			'hidden'    => HiddenParts::of( array(), array() ),
 			'filters'   => FiltersView::filters( array(), '' ),

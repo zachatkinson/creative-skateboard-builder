@@ -1625,4 +1625,23 @@ final class BuilderViewTest extends TestCase {
 		self::assertSame( ChangesView::reopened( $view, $reopened, $state, true ), ( new BuilderView() )->reopened( $view, $reopened, $state, true ) );
 		self::assertTrue( ( new BuilderView() )->reopened( $view, $reopened, $state, true )['isChanges'] );
 	}
+
+	// The 1.11.0 audit's ALL-D-6 (D-3408): the review, which has no step, gives the step's part every field a step's has,
+	// at every depth, so the template binds the same paths.
+	public function test_the_reviews_empty_step_has_every_field_a_step_has(): void {
+		self::assertSame( self::shape( $this->view( array(), SlotKey::DECK )['step'] ), self::shape( $this->view( array(), 'review' )['step'] ) );
+	}
+
+	/**
+	 * A view's fields, by key at every depth, a list counted as one: what a template binds.
+	 *
+	 * @param mixed $view The view, or a value of it.
+	 * @return mixed
+	 */
+	private static function shape( mixed $view ): mixed {
+		if ( ! is_array( $view ) ) {
+			return 'leaf';
+		}
+		return array_is_list( $view ) ? array() : array_map( self::shape( ... ), $view );
+	}
 }

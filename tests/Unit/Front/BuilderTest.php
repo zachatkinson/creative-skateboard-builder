@@ -1303,6 +1303,7 @@ final class BuilderTest extends TestCase {
 				'before'    => array(),
 				'after'     => array(),
 				'tail'      => array(),
+				'compact'   => false,
 				'options'   => array(),
 				'hidden'    => array(
 					'shown'   => false,
