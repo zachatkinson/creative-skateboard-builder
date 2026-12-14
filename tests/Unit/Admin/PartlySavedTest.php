@@ -14,7 +14,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * TEST-1 (D-2018, D-2140). The filter mark() adds is WordPress's, proven by BuildTabTest in wp-env.
+ * TEST-1 (D-2018, D-2140). The filter mark() adds is WordPress's, proven by BuildTabSaveTest in wp-env.
  */
 #[CoversClass( PartlySaved::class )]
 final class PartlySavedTest extends TestCase {

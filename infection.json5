@@ -40,7 +40,7 @@
 			"Admin/BuildTab/Slots.php",
 			// The Build tab's documents as the kit product holds them, and the hooks that add the tab, the Part specs panel and
 			// the Settings tab to WooCommerce's screens: the product's CRUD, add_action(), add_filter() and get_current_screen().
-			// BuildTabTest, PartSpecsPanelTest and SettingsPageTest prove them (TEST-1, D-2140).
+			// The BuildTab*Test classes, PartSpecsPanelTest and SettingsPageTest prove them (TEST-1, D-2140).
 			"Admin/BuildTab/HeldDocuments.php",
 			"Admin/BuildTabHooks.php",
 			"Admin/PartSpecsHooks.php",
@@ -537,7 +537,7 @@
 			"CreativeBranding\\SkateboardBuilder\\Admin\\BuilderHooks::render",
 			// Each screen's own handling of the request: BuilderRequestTest.
 			"CreativeBranding\\SkateboardBuilder\\Admin\\BuilderRequest::answer",
-			// WordPress's redirect after a product's save, and WooCommerce's meta box notices: BuildTabTest.
+			// WordPress's redirect after a product's save, and WooCommerce's meta box notices: BuildTabSaveTest.
 			"CreativeBranding\\SkateboardBuilder\\Admin\\PartlySaved::mark",
 			"CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\RefusalPlaces::notice",
 			// The product's pack and its wheels through WooCommerce's CRUD: PackSaveTest, WheelPackTest.

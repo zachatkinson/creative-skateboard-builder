@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The 1.10.0 audit's ALL-A-2 (D-2970): every product the Slots and Presets cards name, each once, so the tab reads
- * them together. BuildTabTest counts the queries.
+ * them together. BuildTabQueriesTest counts the queries.
  */
 final class NamedProductsTest extends TestCase {
 
