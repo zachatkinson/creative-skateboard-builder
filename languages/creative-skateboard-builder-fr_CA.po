@@ -8578,7 +8578,7 @@ msgstr "Les constats, les %s premiers s’il y en a plus."
 #: src/Front/BuilderView/ShelfView.php:151
 #, php-format
 msgid "Search %s"
-msgstr "Rechercher : %s"
+msgstr "Rechercher : %s"
 
 #. translators: %s: the row's number in the chart.
 #: templates/admin/spec-table.php:92
@@ -8590,7 +8590,7 @@ msgstr "Ligne %s"
 #: templates/admin/spec-table.php:95
 #, php-format
 msgid "Row %1$s: size %2$s"
-msgstr "Ligne %1$s : taille %2$s"
+msgstr "Ligne %1$s : taille %2$s"
 
 #. translators: %s: the line's number in the attribute mapping.
 #: templates/admin/settings-mapping.php:56
