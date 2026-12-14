@@ -646,10 +646,27 @@ describe( 'the upload', () => {
 		const shop = state( false );
 		const over = new File( [ 'x' ], 'big.png' );
 		Object.defineProperty( over, 'size', { value: MOST + 1 } );
-		await upload( shop, form( over ) );
+		const overForm = form( over );
+		const control = document.createElement( 'button' );
+		overForm.append( control );
+		document.body.append( overForm );
+		const brought = vi.fn();
+		control.scrollIntoView = brought;
+		control.focus();
+		vi.stubGlobal(
+			'requestAnimationFrame',
+			( drawn: FrameRequestCallback ) => drawn( 0 )
+		);
+		await upload( shop, overForm );
 		expect( sent ).not.toHaveBeenCalled();
 		expect( editor( shop ).said ).toBe( OVER );
 		expect( shop.graphicSending ).toBe( false );
+		// The refusal is drawn above the form as the server's is, so the control in focus is brought clear (D-2428).
+		expect(
+			brought,
+			'the control in focus is brought clear'
+		).toHaveBeenCalledWith( { block: 'nearest' } );
+		overForm.remove();
 		const most = new File( [ 'x' ], 'most.png' );
 		Object.defineProperty( most, 'size', { value: MOST } );
 		sent.mockResolvedValueOnce(
