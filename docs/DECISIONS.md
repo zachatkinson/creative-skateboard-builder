@@ -1967,6 +1967,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3410 · The review box's decisions on a line are one list, which its buttons and its forms both read · 2026-12-14](#d-3410--the-review-boxs-decisions-on-a-line-are-one-list-which-its-buttons-and-its-forms-both-read--2026-12-14)
 - [D-3411 · SameOrigin compares the scheme too, and takes a scheme's own port written out as none · 2026-12-14](#d-3411--sameorigin-compares-the-scheme-too-and-takes-a-schemes-own-port-written-out-as-none--2026-12-14)
 - [D-3412 · The editor's plain form is taken by GraphicFormAnswer, and GraphicForm's hook calls it · 2026-12-14](#d-3412--the-editors-plain-form-is-taken-by-graphicformanswer-and-graphicforms-hook-calls-it--2026-12-14)
+- [D-3413 · One call with PHP's warnings held off the page is Support\Quietly::run() · 2026-12-14](#d-3413--one-call-with-phps-warnings-held-off-the-page-is-supportquietlyrun--2026-12-14)
 
 ## The decisions
 
@@ -27466,5 +27467,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** `Front\GraphicFormAnswer`, new in 1.11.0, holds what `taken()`, `upload()`, `posted()` and `address()` did, unchanged; `GraphicForm::answer()` asks it and redirects. It sits in Front, not Service, as it reads the request's fields. `GraphicForm`'s constructor and constants are as 1.9.0 had them, so the previous release's container builds it as before (D-1450), and the answer is made from the same four closures.
 
 **Tests.** None new: the move changes no behaviour. `GraphicEditorTest`'s plain-form cases (`GraphicForm::answer()`, stale nonce, another origin, the rate limit, remove and upload) hold it.
+
+**Status:** Accepted.
+
+### D-3413 · One call with PHP's warnings held off the page is Support\Quietly::run() · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-E-4, graded minor. `set_error_handler( static fn(): bool => true )`, with its `try` and `restore_error_handler()`, was written in four adapters, `FolderDiskSpace`, `GdPrintSheet` (already a private `quietly()`), `PhotoGrid` and `WpLayerFile`, each with its own suppression and its own reason.
+
+**Decision.** `Support\Quietly::run()`, new in 1.11.0, holds `GdPrintSheet::quietly()`'s body, and the four call it; `GdPrintSheet`'s private copy goes. The one `phpcs:ignore` and its reason are in it.
+
+**Tests.** `QuietlyTest`: a warning held off with the answer back, the site's handler put back after an answer and after a throw, and `set_error_handler(` in `src/Support/Quietly.php` alone. Red before: "Error: Class "CreativeBranding\SkateboardBuilder\Support\Quietly" not found". The adapters' own tests hold their reads.
 
 **Status:** Accepted.
