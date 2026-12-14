@@ -1229,6 +1229,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2774 · 1.10.0 stays a minor release; 2.0.0 is the milestone before the first outside shop · 2026-12-09](#d-2774--1100-stays-a-minor-release-200-is-the-milestone-before-the-first-outside-shop--2026-12-09)
 - [D-2775 · What's left before the first outside shop is one list in the roadmap · 2026-12-09](#d-2775--whats-left-before-the-first-outside-shop-is-one-list-in-the-roadmap--2026-12-09)
 - [D-3464 · slevomat/coding-standard types every class constant, puts constants first and sorts the use lines · 2026-12-14](#d-3464--slevomatcoding-standard-types-every-class-constant-puts-constants-first-and-sorts-the-use-lines--2026-12-14)
+- [D-3466 · The six test files over 2,000 lines are split by what they test, each test keeping its name · 2026-12-14](#d-3466--the-six-test-files-over-2000-lines-are-split-by-what-they-test-each-test-keeping-its-name--2026-12-14)
 - [D-3468 · The duplication lists only shrink, but by a decision: the gate reads them at the merge base with main · 2026-12-14](#d-3468--the-duplication-lists-only-shrink-but-by-a-decision-the-gate-reads-them-at-the-merge-base-with-main--2026-12-14)
 - [D-3469 · The update's call reader hands both passes each token's neighbours, and the clone it left goes · 2026-12-14](#d-3469--the-updates-call-reader-hands-both-passes-each-tokens-neighbours-and-the-clone-it-left-goes--2026-12-14)
 - [D-3470 · A clone that lies wholly in two files' heads is no clone · 2026-12-14](#d-3470--a-clone-that-lies-wholly-in-two-files-heads-is-no-clone--2026-12-14)
@@ -27800,6 +27801,24 @@ And `tools/integration-shards.php` and `tools/e2e-shards.mjs` are the same greed
 - phpcbf typed 526 constants and sorted 160 `use` blocks. The 54 it could not type, each set from an expression, were typed by hand from their values. It moved three private constants and one enum's cases to the top. By hand: `SpecImport`'s `$reader` and `$planner` move above the constructor (ALL-C-12's two that no wither sets), and `SavedSources` gets its blank line. PresetCheck's `$at_` is `$found_at` (ALL-C-15).
 
 **Tests.** `LintScopeTest::test_the_constant_type_sniff_leaves_out_the_files_loaded_below_the_floor_and_no_other`. Red, with `src/Support/Tables.php` dropped from the sniff's exclusions: "phpcs.xml leaves out of the constant type sniff exactly the files gate 39 reads. Failed asserting that two arrays are identical." The rest is a tidy that `composer lint`, `composer analyse`, gate 39 and the unit suite (5,323 tests) hold.
+
+**Status:** Accepted.
+
+### D-3466 · The six test files over 2,000 lines are split by what they test, each test keeping its name · 2026-12-14
+
+**Context.** Six test files had passed 2,000 lines, each holding many jobs: `tests/js/store.test.ts` (6,541), `tests/js/three-stage.test.ts` (2,817), `tests/e2e/3d.spec.ts` (2,708), `tests/Integration/StateRouteTest.php` (2,456), `tests/Unit/Front/BuilderTest.php` (2,445) and `tests/Integration/BuildTabTest.php` (2,053). A failure there names a file that says little about what broke, a reader has to hold the whole file to change one case, and the integration shards and the browser map weigh and pick by file. Zach asked for them to be split, by what each tests, one job a file (14 December, the lead's item 7 for lane M). `tests/e2e/builder.spec.ts` is lane J's split.
+
+**Decision.**
+
+- Each file is split by job, not by line count, and every test keeps its name: the describe and the title for Vitest and Playwright, the method for PHPUnit.
+  - The store's tests become 14 files (the route, the deck swap, a pick, what an answer moves, the cart, focus kept clear, the control held in place, the turn, what a width's and a pick's press foretell, the rendered event, motion, Show builds overtaken, the store to the letter), the stage's 7 (framing, drawing, the camera, light, the tricks, the stage to the letter, the probe's still).
+  - The 3D spec becomes 6 (drawing, the look, the camera, the tricks, the page around the view, the fallbacks), each under the describe `3D view (milestone 14)`.
+  - BuilderTest becomes 9 unit classes, StateRouteTest 9 integration classes and BuildTabTest 7.
+- What the pieces share moves to one place, not into copies: `tests/js/support/store.ts`, `stage.ts` and `foretell.ts`; `tests/e2e/support/three-d.ts`, which the AR, board view and French specs now take their fixture, build and no-WebGL stand-in from too; and `tests/Support/BuilderTestCase.php`, `StateRouteCase.php` and `BuildTabCase.php`. The integration bases are named `…Case`, not `…TestCase`, so `tools/focused.sh` still finds each split class by the class it names (`Rest\StateRoute`, `Admin\BuildTab`).
+- The tooling follows the files. `tools/browser-map.json` moves each of `3d.spec.ts`'s entries to the file that now holds the title, "whole" where more than half that file's tests are listed (D-1247). `tools/e2e-shards.json` and `tools/integration-shards.json` share each old file's seconds over its pieces by test count, until the next weigh.
+- A clone the old files held against another file is now held by the piece or the base it moved to. Those re-paired entries come onto the tests' list admitted by this decision (D-3468). The split adds no new copy: the pieces' own repeats are the old files' own, and the shared modules removed seven clones of the 3D fixture and the store's own repeats moved with their tests. Each file is its own commit, so each commit says its own counts.
+
+**Tests.** The counts before and after, from the runners' own lists: Vitest 1,906 and 1,906 for the whole suite (the store's file 228 and its 14 pieces 228, the stage's 126 and its 7 pieces 126, the same full names); Playwright on chromium-desktop 57 and 57 for the 3D spec, 513 and 513 over every project; PHPUnit's unit suite 81 and 81 for BuilderTest; the integration classes counted without a site, StateRouteTest 77 cases (51 methods, two data providers) and 77, BuildTabTest 49 and 49. `node tools/browser-map.mjs --check`, `node tools/e2e-shards.mjs plan`, `php tools/integration-shards.php plan` and `bash tools/focused-selftest.sh` pass.
 
 **Status:** Accepted.
 
