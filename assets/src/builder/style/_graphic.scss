@@ -105,8 +105,10 @@
 	min-inline-size: 0;
 }
 
+/* What the cut takes off, faint: at 45 % the art that stands out on the page, white on a dark theme or black on a light
+   one, still stands out by 3:1 or better, and is told from the full art beside it by as much (#324, D-3183). */
 :where(.cbuild-graphic__outside) {
-	opacity: 0.3;
+	opacity: 0.45;
 }
 
 :where(.cbuild-graphic__legend) {

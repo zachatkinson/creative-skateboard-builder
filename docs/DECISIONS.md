@@ -1916,6 +1916,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3180 · The plugin moves to 1.11.0 on lane A's branch: the previous release's fixture is 1.10.0's, the removals wait for 1.12.0, and the release's documents are written as plans · 2026-12-14](#d-3180--the-plugin-moves-to-1110-on-lane-as-branch-the-previous-releases-fixture-is-1100s-the-removals-wait-for-1120-and-the-releases-documents-are-written-as-plans--2026-12-14)
 - [D-3181 · The covering rule keeps a placement within a micrometre and a half of covering, and its blank-edge warning names the edges and Fill to edges · 2026-12-14](#d-3181--the-covering-rule-keeps-a-placement-within-a-micrometre-and-a-half-of-covering-and-its-blank-edge-warning-names-the-edges-and-fill-to-edges--2026-12-14)
 - [D-3182 · The floor is a print setting of its own, the soft band's third box is its own key, and the advice names Smaller and Fit to deck · 2026-12-14](#d-3182--the-floor-is-a-print-setting-of-its-own-the-soft-bands-third-box-is-its-own-key-and-the-advice-names-smaller-and-fit-to-deck--2026-12-14)
+- [D-3183 · The copy past the bleed is drawn at 45 %, the art that stands out on the page standing out by 3:1 faint and from the full art · 2026-12-14](#d-3183--the-copy-past-the-bleed-is-drawn-at-45--the-art-that-stands-out-on-the-page-standing-out-by-31-faint-and-from-the-full-art--2026-12-14)
 
 ## The decisions
 
@@ -26833,5 +26834,18 @@ This amends D-2774's row for 21.
 - **The third box** is `cbuild[soft]` on the plain form and `soft` in the Store API's `cbuild`, its key on a new class, `Support\GraphicSoftKey`. It is drawn only in the soft band, `view.proof.soft`, hidden and disabled otherwise, so it is neither sent nor required for a sharp graphic, with the script or without it. The server reads it only in the soft band and refuses without it as without the other two, `cbuild_graphic_unconfirmed`, so the refusal says "tick each box". A form from another site is read with all three unticked, as SEC-9 has it (D-2838). The box's words say what it confirms: "I have seen that this image may print a little soft, and I want it printed as it is."
 - **The words** say the band first, then the figure: "It will print sharp: 309 DPI at print size." The soft and low lines name Smaller and Fit to deck, the two controls that raise the figure, and the cart's refusal does the same. No advice buttons beside the line: the builder's script has 368 bytes left, and the controls are a line above.
 - The print file stays at the shop's `graphic_print_dpi`, 300 unless it sets another.
+
+**Status:** Accepted.
+
+### D-3183 · The copy past the bleed is drawn at 45 %, the art that stands out on the page standing out by 3:1 faint and from the full art · 2026-12-14
+
+**Context.** #324. The editor draws the part of the shopper's graphic past the bleed at 30 % (`.cbuild-graphic__outside`), so they see what the cut takes off. WCAG 1.4.11 asks 3:1 of what the shopper must see. The copy is the shopper's own art, so its tone is theirs; what the stylesheet sets is how faint it is over the page.
+
+**Decision.**
+
+- The browser test works the copy's tone out from the stylesheet's opacity and the page's own background, on Twenty Twenty-Five, Storefront and Kadence, each light, dark and in the demo's near-black scheme. On each, the art that stands out on the page (white on a dark one, black on a light one) must stand out faint by 3:1 or better, and be told from the full art beside it by 3:1 or better, so the copy still reads as faint.
+- Measured at 30 %, every theme failed the first: 2.11:1 on the light themes, 2.61 to 2.71:1 on the dark ones. Each light page holds black art only 2.1:1 faint, so the issue was not the dark theme's alone.
+- At 45 % the figures are 3.35:1 on the light pages and 4.37 to 4.51:1 on the dark ones, and 3.73 to 6.27:1 from the full art. 50 %, measured the same way, gives the light pages 3.98:1 but leaves the dark ones 3.22 to 3.69:1 from the full art. 45 % has the larger least margin of the two, 3.35:1 against 3.22:1.
+- Art the same tone as the page, black on a dark one, shows no more faint than it does full. That is the art against the page, not the copy; the cut line and the bleed's guides mark the edge on any art (D-2413).
 
 **Status:** Accepted.
