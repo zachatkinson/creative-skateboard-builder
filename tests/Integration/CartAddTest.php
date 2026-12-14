@@ -653,6 +653,9 @@ final class CartAddTest extends CartTestCase {
 		WC()->cart->cart_contents = array();
 		WC()->cart->get_cart_from_session();
 		self::assertSame( array(), self::builds() );
-		self::assertCount( 1, self::errors() );
+		// Which error, not only how many: WooCommerce's own, for a kit with no build to price it (ALL-L2-11).
+		$errors = self::errors();
+		self::assertCount( 1, $errors );
+		self::assertStringContainsString( 'has been removed from your cart because it can no longer be purchased', $errors[0] );
 	}
 }
