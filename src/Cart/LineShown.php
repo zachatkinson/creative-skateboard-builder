@@ -145,10 +145,32 @@ final class LineShown {
 		$data[]  = array(
 			'key'     => __( 'Part of', 'creative-skateboard-builder' ),
 			'value'   => sprintf( $pattern, $told['kit'], $slot ),
-			'display' => '<span class="' . ThemeClasses::CLASS_PART . '">' . sprintf( $pattern, esc_html( $told['kit'] ), '<span class="' . ThemeClasses::CLASS_PART_SLOT . '">' . esc_html( $slot ) . '</span>' ) . '</span>',
+			'display' => '<span class="' . ThemeClasses::CLASS_PART . '">' . self::slotted( $pattern, $told['kit'], $slot ) . '</span>',
 			'raw_key' => Options::CART_SLOT,
 		);
 		return $data;
+	}
+
+	/**
+	 * "Part of" as HTML: the pattern with the kit's name and the slot, the slot in a span of its own, which a cart hides
+	 * where the part's name already says its slot. The pattern's space beside the slot goes inside that span, so hiding
+	 * the slot hides its space too: the space before it, where the kit comes first, else the one after it. Left outside,
+	 * a phone's summary wrapped at it, and the dot after "Complete skateboard" sat on a line of its own (Cowork's check
+	 * of 1.11.0, D-3503). A pattern a language writes without the slot is shown as it is.
+	 *
+	 * @param string $pattern The translated pattern: the kit, then the slot, in the language's order.
+	 * @param string $kit     The kit's name, as text.
+	 * @param string $slot    The slot in brackets, as text.
+	 */
+	private static function slotted( string $pattern, string $kit, string $slot ): string {
+		$parts = explode( "\0", sprintf( $pattern, esc_html( $kit ), "\0" ), 2 );
+		if ( 2 !== count( $parts ) ) {
+			return $parts[0];
+		}
+		[ $before, $after ] = $parts;
+		$lead               = 1 === preg_match( '/[\s\p{Zs}]+$/u', $before, $found ) ? $found[0] : '';
+		$trail              = '' === $lead && 1 === preg_match( '/^[\s\p{Zs}]+/u', $after, $found ) ? $found[0] : '';
+		return substr( $before, 0, strlen( $before ) - strlen( $lead ) ) . '<span class="' . ThemeClasses::CLASS_PART_SLOT . '">' . $lead . esc_html( $slot ) . $trail . '</span>' . substr( $after, strlen( $trail ) );
 	}
 
 	/**

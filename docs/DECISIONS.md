@@ -674,6 +674,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2816 · An order's email carries the shopper's graphic as an inline part, since a mail app can open no private address · 2026-12-10](#d-2816--an-orders-email-carries-the-shoppers-graphic-as-an-inline-part-since-a-mail-app-can-open-no-private-address--2026-12-10)
 - [D-2817 · The order's deck line says the graphic, where its review stands, the returns notice and the days it adds, and the emails' notes say the days · 2026-12-11](#d-2817--the-orders-deck-line-says-the-graphic-where-its-review-stands-the-returns-notice-and-the-days-it-adds-and-the-emails-notes-say-the-days--2026-12-11)
 - [D-2818 · The Build box and the assembly ticket say the deck is custom printed and where its review stands · 2026-12-11](#d-2818--the-build-box-and-the-assembly-ticket-say-the-deck-is-custom-printed-and-where-its-review-stands--2026-12-11)
+- [D-3503 · The space beside a part's slot in "Part of" sits inside the slot's span · 2026-12-14](#d-3503--the-space-beside-a-parts-slot-in-part-of-sits-inside-the-slots-span--2026-12-14)
 
 ### Saved builds and privacy
 
@@ -28162,5 +28163,17 @@ And `tools/integration-shards.php` and `tools/e2e-shards.mjs` are the same greed
 **Decision.** Docs only. Each place in `docs/HOOKS.md` and `docs/SETTINGS.md` that describes `graphic_lead_days` or `_cbuild_graphic_lead_days` says calendar days, not business days, and the places that describe `lead_days` beside it say business days, where `graphic_lead_days` is calendar days. The note on dating a delivery counts `lead_days` business days and adds `graphic_lead_days` calendar days. No item's name, type or version changes, so the API snapshot doesn't move.
 
 **Tests.** None, a docs change. `composer api:check` and gate 31 pass.
+
+**Status:** Accepted.
+
+### D-3503 · The space beside a part's slot in "Part of" sits inside the slot's span · 2026-12-14
+
+**Context.** Cowork's check of Creative Checkout 1.8.2 against 1.11.0. A part's cart line says "Part of: Complete skateboard (Deck)". `Cart\LineShown::data()` built its `display` as `sprintf( '%1$s %2$s', kit, '<span class="cbuild-part__slot">(Deck)</span>' )`, so the pattern's space stood outside the slot's span. The carts hide that span where the part's name already says its slot (`assets/src/inline/cart-lines.css`, Cowork's minor 11 of 1.1.0), and the space stayed. On a phone the order summary wrapped at it, and the dot after "Complete skateboard" sat on a line of its own.
+
+**Decision.** `LineShown::slotted()` writes the pattern with the kit's name and a marker for the slot, then moves the pattern's own space beside the slot into the slot's span: the space before it, where the kit comes first as in English, else the one after it, where a language puts the slot first. Any space counts, a no-break space too. Hiding the slot then hides its space, and the kit's name ends where its text does. The text `value` keeps the translatable `'%1$s %2$s'` pattern as it was, and so does `display`'s order and spacing. Only the span's edge moves. A pattern written with no space moves none, and one a language writes without the slot is shown as it is.
+
+**Where else.** The slot's span is built only here. The Store API's fields (`LineShown::extension()`) give the slot as a key and the part's name as "Deck: …" (`LineWords::named()`), with no span, and an order's lines carry no "Part of" entry. No template prints the class.
+
+**Tests.** `LineShownTest::test_the_slots_span_holds_the_space_beside_it_so_hiding_the_slot_hides_its_space`, red on the old code: `Failed asserting that '<span class="cbuild-part">Street &lt;complete&gt; <span class="cbuild-part__slot">(Trucks &amp; co)</span></span>' contains "Street &lt;complete&gt;<span class="cbuild-part__slot">".` (LineShownTest.php:130). `…_takes_the_patterns_own_space_on_one_side_and_none_where_it_has_none` covers a no-break space, a space on both sides, none, the slot first with none, and no slot. `CartShowTest`'s three expectations of the display, one with the slot first, now expect the space inside the span. The browser's `cart.spec.ts` reads the summary's text, which is the same with the slot hidden or shown.
 
 **Status:** Accepted.
