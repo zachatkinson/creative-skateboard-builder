@@ -72,8 +72,8 @@ final class Layout {
 		$found = null === $this->page ? array() : array( $this->page->field( $settings, $kit ) );
 		// From 1.10.0 each is the shop's default or the kit's own (D-2492), a list that always sends one.
 		$found[] = $this->fields->field(
-			Cards::IDS . '-settings-start_button',
-			Cards::FIELD . '[settings][start_button]',
+			Cards::at( 'settings.start_button' ),
+			Cards::name( 'settings.start_button' ),
 			self::label( 'start_button' ),
 			'select',
 			ShopChoice::value( $settings, 'start_button' ),
@@ -84,8 +84,8 @@ final class Layout {
 		);
 		// Smart swaps (#135, D-397): a form that sends nothing keeps the kit's.
 		$found[] = $this->fields->field(
-			Cards::IDS . '-settings-swaps',
-			Cards::FIELD . '[settings][swaps]',
+			Cards::at( 'settings.swaps' ),
+			Cards::name( 'settings.swaps' ),
 			self::label( 'swaps' ),
 			'select',
 			ShopChoice::value( $settings, 'swaps' ),

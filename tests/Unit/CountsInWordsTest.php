@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit;
 
 use CreativeBranding\SkateboardBuilder\Abilities\CatalogueCheckAbility;
 use CreativeBranding\SkateboardBuilder\Adapter\PixelCap;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\Cards as SettingsCards;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
@@ -158,6 +159,7 @@ final class CountsInWordsTest extends TestCase {
 		yield 'a pack with no faces' => array( 'src/Admin/Check/FindingSentence.php', 'add four photos to its gallery, one of each wheel, or give it a product photo of all four,', 4, PackFaces::WHEELS );
 		yield 'the tricks after the two named' => array( 'src/Admin/BuildTab/ThreeCard.php', 'an ollie, a kickflip and three more tricks.', 3, count( ViewControls::TRICKS ) - 2 );
 		yield 'the large board' => array( 'src/Admin/BuildTab/Layout.php', 'Large, 60% of the width', 60, 100 - self::panelShare( 'minmax(0, 1fr) max($-panel-min, ' ) );
+		yield 'the settings\' cards' => array( 'src/Admin/Settings/Cards.php', 'The tab\'s seven cards', 7, count( SettingsCards::all() ) );
 		yield 'the balanced board' => array( 'src/Admin/BuildTab/Layout.php', 'Balanced, 50% of the width', 50, 100 - self::panelShare( ':where(.cbuild--balanced .cbuild__layout) {' . "\n\t\tgrid-template-columns: minmax(0, 1fr) max($-panel-min, " ) );
 	}
 

@@ -1954,6 +1954,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3318 · A part's name and SKU are joined by a translatable pattern, and the printing card says its ranges as the other settings do · 2026-12-14](#d-3318--a-parts-name-and-sku-are-joined-by-a-translatable-pattern-and-the-printing-card-says-its-ranges-as-the-other-settings-do--2026-12-14)
 - [D-3319 · The import's filters sort translated labels in the reader's alphabet, and the discount's unit is translated · 2026-12-14](#d-3319--the-imports-filters-sort-translated-labels-in-the-readers-alphabet-and-the-discounts-unit-is-translated--2026-12-14)
 - [D-3320 · A refused preset photo is named by its field, and the import says "Nothing was changed." both times · 2026-12-14](#d-3320--a-refused-preset-photo-is-named-by-its-field-and-the-import-says-nothing-was-changed-both-times--2026-12-14)
+- [D-3321 · The settings' docblocks name all seven cards, and the Layout card and chart page build their IDs and form once · 2026-12-14](#d-3321--the-settings-docblocks-name-all-seven-cards-and-the-layout-card-and-chart-page-build-their-ids-and-form-once--2026-12-14)
 
 ## The decisions
 
@@ -27307,5 +27308,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** `image` is labelled `ControlLabels::preset( 'photo' )`, the label its field already has, so the notice reads "Preset 2, Photo". The import says "Nothing was changed." both times.
 
 **Tests.** `BuildTabLabelsTest::test_each_field_of_a_preset_is_named_in_a_notice`, over every field the presets' schema holds but the picks, which their slots name. Red before: "image. Failed asserting that two strings are not identical.". `ImportScreenTest` and `import.spec.ts` assert the one wording; red before: "Failed asserting that '<div class="wrap">…' contains "…Nothing was changed."". Break: the label left out: the first red.
+
+**Status:** Accepted.
+
+### D-3321 · The settings' docblocks name all seven cards, and the Layout card and chart page build their IDs and form once · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-16 and ALL-A-17 (minors). `SettingsPage`'s class docblock listed only the early terms, its `output_card()` docblock said a card is `pricing`, `requests` or `kits`, and `Settings\Cards` said "The tab's five cards" while `all()` returns seven. `BuildTab\Layout` built the start button's and smart swaps' IDs and names by hand where `Cards::at()` and `Cards::name()` make them (D-3105), and `SpecTablesScreen` built a chart's form expression twice, once in `editing()` and once in the `@api` `form()` kept for 1.10.0's container.
+
+**Decision.** The three docblocks name the seven cards, and `CountsInWordsTest` holds "The tab's seven cards" to `count( Cards::all() )`. Layout calls `Cards::at()` and `Cards::name()` with the setting's path. A private `chartForm()` builds the chart's form once for both. The IDs and names are unchanged.
+
+**Tests.** A tidy with no change of behaviour: `BuildTabTest` and `SpecTablesScreenTest` draw the same controls and form as before, and the new `CountsInWordsTest` case holds the count; no red run.
 
 **Status:** Accepted.

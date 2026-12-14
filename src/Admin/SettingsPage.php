@@ -52,14 +52,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * The shop's settings, through WooCommerce's settings API (spec: Admin, Settings): the attribute mapping, which
  * source wins, the build discount, where a fixed-product coupon lands, the state route's rate limit and proxy
- * header, and what a new kit's assembly starts from. WooCommerce checks `manage_woocommerce` and its nonce before it asks a tab to save
- * (includes/admin/class-wc-admin-settings.php:87 and :91 in 11.2.2); this checks both again, since any code can fire
+ * header, what a new kit's assembly starts from, the kits' features (1.10.0), shoppers' own graphics (1.9.0) and their
+ * proofs, approval and printing (1.10.0). WooCommerce checks `manage_woocommerce` and its nonce before it asks a tab
+ * to save (includes/admin/class-wc-admin-settings.php:87 and :91 in 11.2.2); this checks both again, since any code can fire
  * the hook. What is sent goes to `Service\SettingsEditor`, which saves all of it or none. When it saves none, what
  * the person typed is shown again with each problem beside its line.
  *
  * From 1.5.0 the tab's form is drawn inside the admin kit (docs/ADMIN-KIT.md, D-608), which DataForm stands in front
  * of in its cards: Where specs come from and Builds open, New kits and Advanced: visitor requests shut with a summary,
- * and from 1.9.0 Shoppers' own graphics shut (D-2112).
+ * and from 1.9.0 Shoppers' own graphics shut (D-2112), as are from 1.10.0 Kit features and Proofs, approval and
+ * printing. `Settings\Cards` lists the seven in their order.
  * The form with no script is the page, as it was.
  *
  * The class answers WooCommerce's settings API for the tab and holds nothing else: the cards are `Settings\Cards`,
@@ -237,7 +239,7 @@ final class SettingsPage extends WC_Settings_Page {
 	}
 
 	/**
-	 * Draw one card's terms: `pricing`, `requests` or `kits`.
+	 * Draw one card's terms: any of `Settings\Cards`' seven, such as `pricing`, `requests` or `kits`.
 	 *
 	 * @since 0.4.0
 	 *
