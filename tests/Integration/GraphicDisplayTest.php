@@ -81,7 +81,6 @@ final class GraphicDisplayTest extends CartTestCase {
 		foreach ( $this->made as $file ) {
 			wp_delete_file( $file );
 		}
-		unset( $_SERVER['REMOTE_ADDR'] );
 		WC()->session->set( GraphicKeys::SESSION, null );
 		WC()->session->set( GraphicKeys::PLACED, null );
 		self::empty();
@@ -368,19 +367,6 @@ final class GraphicDisplayTest extends CartTestCase {
 		self::assertSame( (string) strlen( $bytes ), $read->get_headers()['Content-Length'] ?? null );
 		return $bytes;
 	}
-
-	/**
-	 * Dispatch a request as the server would, its headers added.
-	 *
-	 * @param WP_REST_Request<array<string, mixed>> $request The request.
-	 */
-	private static function dispatched( WP_REST_Request $request ): WP_REST_Response {
-		$server   = rest_get_server();
-		$response = apply_filters( 'rest_post_dispatch', rest_ensure_response( $server->dispatch( $request ) ), $server, $request );
-		self::assertInstanceOf( WP_REST_Response::class, $response );
-		return $response;
-	}
-
 
 	/**
 	 * The graphics' files in the folder, by name, its rules and its key's mark (D-2705) left out.

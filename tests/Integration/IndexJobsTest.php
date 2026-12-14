@@ -172,10 +172,9 @@ final class IndexJobsTest extends IntegrationTestCase {
 		self::assertSame( $job, self::waiting( Options::JOB_INDEX_PART ), 'an attribute' );
 		self::work();
 
-		register_taxonomy( 'pa_cbuild_test_width', array( 'product' ) );
+		$this->registerTaxonomy( 'pa_cbuild_test_width', array( 'product' ) );
 		wp_set_object_terms( $id, array( '8.5' ), 'pa_cbuild_test_width' );
 		wc_get_product( $id )->save();
-		unregister_taxonomy( 'pa_cbuild_test_width' );
 		self::assertSame( $job, self::waiting( Options::JOB_INDEX_PART ), "an attribute's terms set past WooCommerce, then a save" );
 		self::work();
 
@@ -474,7 +473,7 @@ final class IndexJobsTest extends IntegrationTestCase {
 		$jobs = $this->service( IndexJobs::class );
 		self::assertNull( $jobs->state() );
 
-		register_taxonomy( 'pa_cbuild_test_width', array( 'product' ) );
+		$this->registerTaxonomy( 'pa_cbuild_test_width', array( 'product' ) );
 		$term  = wp_insert_term( '8.25', 'pa_cbuild_test_width' );
 		$other = wp_insert_term( 'Decks', 'product_cat' );
 		self::assertIsArray( $term );
@@ -505,12 +504,11 @@ final class IndexJobsTest extends IntegrationTestCase {
 		wp_update_term( $term['term_id'], 'pa_cbuild_test_width', array( 'name' => '8.75' ) );
 		self::assertSame( ReindexState::ROWS, $jobs->state()?->phase, 'every part with the term may read differently' );
 		self::assertCount( 1, self::waiting( Options::JOB_REINDEX ) );
-		unregister_taxonomy( 'pa_cbuild_test_width' );
 	}
 
 	public function test_a_deleted_term_and_an_attribute_mapped_by_its_name_ask_for_a_reindex(): void {
 		$jobs = $this->service( IndexJobs::class );
-		register_taxonomy( 'pa_cbuild-test-width', array( 'product' ) );
+		$this->registerTaxonomy( 'pa_cbuild-test-width', array( 'product' ) );
 		$term  = wp_insert_term( '8.25', 'pa_cbuild-test-width' );
 		$gone  = wp_insert_term( '8.5', 'pa_cbuild-test-width' );
 		$other = wp_insert_term( 'Decks to delete', 'product_cat' );
@@ -535,6 +533,5 @@ final class IndexJobsTest extends IntegrationTestCase {
 		wp_delete_term( $gone['term_id'], 'pa_cbuild-test-width' );
 		self::assertSame( $run + 2, $jobs->state()?->run, 'a deleted term: no product is saved when its term goes' );
 		self::assertCount( 1, self::waiting( Options::JOB_REINDEX ) );
-		unregister_taxonomy( 'pa_cbuild-test-width' );
 	}
 }

@@ -161,7 +161,7 @@ final class WooKitsTest extends IntegrationTestCase {
 		$decks  = self::term( 'product_cat', 'Decks' );
 		$brand  = self::term( 'product_brand', 'Rascals' );
 		$other  = self::term( 'product_brand', 'Others' );
-		register_taxonomy( 'pa_shape', 'product' );
+		$this->registerTaxonomy( 'pa_shape', 'product' );
 		$popsicle = self::term( 'pa_shape', 'Popsicle' );
 		$cruiser  = self::term( 'pa_shape', 'Cruiser' );
 		$match    = $this->part( 'Ours, popsicle', array(), array( 'product_cat' => array( $decks ), 'product_brand' => array( $brand ), 'pa_shape' => array( $popsicle ) ) );
@@ -225,7 +225,7 @@ final class WooKitsTest extends IntegrationTestCase {
 
 	public function test_a_variable_product_gives_its_variations_and_each_is_narrowed_by_its_own_value(): void {
 		$trucks = self::term( 'product_cat', 'Trucks' );
-		register_taxonomy( 'pa_size', array( 'product', 'product_variation' ) );
+		$this->registerTaxonomy( 'pa_size', array( 'product', 'product_variation' ) );
 		$small = self::factory()->term->create(
 			array(
 				'taxonomy' => 'pa_size',
@@ -321,7 +321,7 @@ final class WooKitsTest extends IntegrationTestCase {
 	// The 1.6.0 audit's S12-4: the values a slot asks of an attribute are read once, not once for each variation.
 	public function test_a_slot_narrowed_by_an_attribute_reads_its_values_once_however_many_variations_hold_them(): void {
 		$trucks = self::term( 'product_cat', 'Trucks' );
-		register_taxonomy( 'pa_size', array( 'product', 'product_variation' ) );
+		$this->registerTaxonomy( 'pa_size', array( 'product', 'product_variation' ) );
 		$sizes = array();
 		foreach ( range( 1, 8 ) as $n ) {
 			$sizes[ $n ] = self::factory()->term->create(
@@ -512,6 +512,12 @@ final class WooKitsTest extends IntegrationTestCase {
 		};
 		add_filter( 'query', $spy );
 		try {
+			// The spy sees a post read alone: one read here counts one, so the 0 below is not a spy that sees nothing
+			// (the 1.11.0 audit's ALL-L3-4).
+			get_post( $ids[0] );
+			self::assertSame( 1, $one, 'the spy counts a post read alone' );
+			clean_post_cache( $ids[0] );
+			$one = 0;
 			$this->service( Kits::class )->warm( ...$ids );
 		} finally {
 			remove_filter( 'query', $spy );

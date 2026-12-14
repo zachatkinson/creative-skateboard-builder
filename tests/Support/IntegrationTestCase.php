@@ -30,6 +30,10 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 	 */
 	public function set_up(): void {
 		global $wpdb;
+		// `$_SERVER` as the test found it, put back after: WordPress's test case resets it only for core's own tests
+		// (abstract-testcase.php, WP_RUN_CORE_TESTS), so an address a test set outlived it, a failed one's too (the
+		// 1.11.0 audit's ALL-L2-6).
+		$this->server = $_SERVER;
 		// What is on disk before the test, so what it makes goes after it (#284, #289, D-2609).
 		$this->onDisk = self::onDisk();
 		// No REST server from the test before: WordPress's test case keeps one for the run, and each test that registered
@@ -135,6 +139,20 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The taxonomies the test registered, taken back after it (registerTaxonomy()).
+	 *
+	 * @var list<string>
+	 */
+	private array $taxonomies = array();
+
+	/**
+	 * `$_SERVER` before the test.
+	 *
+	 * @var array<mixed>
+	 */
+	private array $server = array();
+
+	/**
 	 * The error level before the test.
 	 *
 	 * @var int
@@ -182,6 +200,11 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 	 */
 	public function tear_down(): void {
 		error_reporting( $this->errorLevel ); // phpcs:ignore
+		$_SERVER = $this->server;
+		foreach ( $this->taxonomies as $taxonomy ) {
+			unregister_taxonomy( $taxonomy );
+		}
+		$this->taxonomies = array();
 		parent::tear_down();
 		// The test's server goes with it, and its routes with the server (#274, D-2603).
 		$GLOBALS['wp_rest_server'] = null;
@@ -243,6 +266,51 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 		( new \ReflectionProperty( \WC_Emails::class, 'instance' ) )->setValue( null, null );
 		WC()->mailer();
 		reset_phpmailer_instance();
+	}
+
+	/**
+	 * Now, in seconds, from the Clock the plugin reads (UTC), not the wall clock's `time()` (the 1.11.0 audit's
+	 * ALL-L3-14).
+	 */
+	protected function now(): int {
+		return $this->service( \CreativeBranding\SkateboardBuilder\Port\Clock::class )->now()->getTimestamp();
+	}
+
+	/**
+	 * Registers a taxonomy for this test alone: WordPress's test case takes back what core's tests register, not a
+	 * plugin's, so a taxonomy taken back at the end of a test's body stayed for every later test once an assertion
+	 * before it failed (the 1.11.0 audit's ALL-L2-6).
+	 *
+	 * @param string              $taxonomy The taxonomy.
+	 * @param string|list<string> $types    The object types it is for.
+	 */
+	protected function registerTaxonomy( string $taxonomy, string|array $types ): void {
+		register_taxonomy( $taxonomy, $types );
+		$this->taxonomies[] = $taxonomy;
+	}
+
+	/**
+	 * A new user with this role, signed in (the 1.11.0 audit's ALL-L-2: eleven tests each wrote it).
+	 *
+	 * @param string $role The role.
+	 * @return int The user's ID.
+	 */
+	protected function signedInAs( string $role ): int {
+		$user = (int) self::factory()->user->create( array( 'role' => $role ) );
+		wp_set_current_user( $user );
+		return $user;
+	}
+
+	/**
+	 * Dispatch a request as the server would, its headers added (ALL-L-2: written in five tests).
+	 *
+	 * @param \WP_REST_Request<array<string, mixed>> $request The request.
+	 */
+	protected static function dispatched( \WP_REST_Request $request ): \WP_REST_Response {
+		$server   = rest_get_server();
+		$response = apply_filters( 'rest_post_dispatch', rest_ensure_response( $server->dispatch( $request ) ), $server, $request );
+		self::assertInstanceOf( \WP_REST_Response::class, $response );
+		return $response;
 	}
 
 	/**

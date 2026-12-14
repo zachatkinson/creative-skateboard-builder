@@ -111,7 +111,7 @@ final class PartColoursTest extends IntegrationTestCase {
 		self::assertNotFalse( $black );
 		imagefill( $black, 0, 0, (int) imagecolorallocate( $black, 34, 34, 38 ) );
 		imagejpeg( $black, $kept['file'], 90 );
-		touch( $kept['file'], time() + 5 );
+		touch( $kept['file'], $this->now() + 5 );
 		clearstatcache();
 		self::assertSame( 'black', $colours->of( $part )['finish'] ?? null, 'the file written over is read again at once' );
 		// Kept for the hour too, with the photo's address (PhotoReading, D-2012): each kept answer, made no colour.

@@ -41,10 +41,6 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 		return ( new SpecTablesScreen( $this->service( SpecTables::class ), $this->service( SpecTableEditor::class ) ) )->withNames( $this->service( ChartNames::class ) );
 	}
 
-	private function as( string $role ): void {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => $role ) ) );
-	}
-
 	/**
 	 * A chart.
 	 *
@@ -210,7 +206,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 	}
 
 	public function test_the_list_names_each_chart_with_its_sizes_the_parts_that_name_it_and_the_last_day_it_was_read(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$indy    = $this->independent();
 		$thunder = $this->chart( 'Thunder </script><b>', array( array( 'size' => '147' ) ) );
 		$this->naming( $indy, 3 );
@@ -260,13 +256,13 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 		self::assertMatchesRegularExpression( '#<form method="post" action="[^"]*" id="cbuild-chart-delete" hidden>\s*<input type="hidden" name="_wpnonce" value="[0-9a-f]{10}" />#', $page, "the script sends the server's own delete form" );
 		self::assertSame( 1, substr_count( $page, 'id="_wpnonce"' ), 'one nonce has an id: the add form\'s' );
 
-		$this->as( 'subscriber' );
+		$this->signedInAs( 'subscriber' );
 		self::assertSame( '', self::drawn( $this->screen() ), 'nothing for who cannot manage the shop' );
 	}
 
 	// The 1.6.0 audit's S3-28: the list reads the charts once, not again for its description.
 	public function test_the_list_reads_the_charts_once(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$this->independent();
 		$tables  = $this->service( SpecTables::class );
 		$counted = new class( $tables ) implements SpecTables {
@@ -319,7 +315,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 	}
 
 	public function test_delete_asks_once_saying_how_many_parts_name_the_chart(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$id = $this->independent();
 		self::assertSame( 'No part names this chart.', self::charts( $this->screen() )[0]['lose'] );
 
@@ -334,7 +330,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 	// (D-208). Such a copy is built, counts nothing and claims no count: Delete asks without saying how many parts
 	// name the chart, and still says what deleting does.
 	public function test_a_copy_built_with_the_constructor_of_1_4_0_asks_before_delete_without_a_count(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$id = $this->independent();
 		$this->naming( $id, 12 );
 		$before = new SpecTablesScreen( $this->service( SpecTables::class ), $this->service( SpecTableEditor::class ) );
@@ -361,7 +357,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 	// its meta, whether or not the index takes a figure from it; a variation that names it itself counts, one that
 	// takes its product's does not count again; the trash and another chart's parts are left out; each part once.
 	public function test_the_parts_that_name_a_chart_are_counted_from_their_meta(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$id    = $this->independent();
 		$other = $this->chart( 'Thunder', array( array( 'size' => '147' ) ) );
 		$this->naming( $id, 1 );
@@ -398,7 +394,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 	}
 
 	public function test_the_add_form_is_the_makers_name_with_its_refusal_on_the_field(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$form = self::described( $this->screen(), 'cbuild-chart-add' );
 		self::assertNotNull( $form );
 		self::assertSame( 'cbuild-chart-add', $form['id'] );
@@ -423,7 +419,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 
 	public function test_a_chart_is_a_card_for_its_name_and_a_table_of_its_sizes_with_the_deck_range_one_field(): void {
 		update_option( 'woocommerce_price_decimal_sep', ',' );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$id   = $this->independent();
 		$form = self::described( $this->screen(), 'cbuild-chart', array( 'table' => $id ) );
 		self::assertNotNull( $form );
@@ -533,7 +529,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 	}
 
 	public function test_what_the_kit_posts_saves_as_the_form_with_no_script_does(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$id = $this->independent();
 		// The kit posts each row as it stands, every column, a carried one only where it holds a value (rows.ts).
 		[ , $next ] = $this->send(
@@ -589,7 +585,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 	}
 
 	public function test_a_refused_chart_names_each_problem_on_its_field_in_one_summary(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$this->chart( 'Thunder', array( array( 'size' => '147' ) ) );
 		$id                = $this->independent();
 		[ $screen, $next ] = $this->send(
@@ -652,7 +648,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 	// wp_insert_post_empty_content (wp-includes/post.php), gives the form its problem with the rows as typed and one line in
 	// the log, not a critical error page.
 	public function test_a_chart_wordpress_refuses_to_save_keeps_the_rows_and_logs_one_line(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$id     = $this->independent();
 		$logger = new class() implements \WC_Logger_Interface {
 			/**
@@ -701,7 +697,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 	}
 
 	public function test_a_hostile_post_saves_nothing_and_echoes_nothing_unescaped(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$id     = $this->independent();
 		$before = $this->service( SpecTables::class )->all()[ $id ]['table']->toArray();
 		$post   = self::factory()->post->create( array( 'post_title' => 'A post' ) );

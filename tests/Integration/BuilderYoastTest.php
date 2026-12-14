@@ -171,7 +171,7 @@ final class BuilderYoastTest extends IntegrationTestCase {
 
 	/**
 	 * #141: with Yoast SEO and WooCommerce's structured data both, a kit's page and the Builder block's page print no
-	 * Product, and a part's page keeps WooCommerce's. Yoast SEO 28.8 makes no Product piece of its own (its pieces are
+	 * Product, and a part's page keeps WooCommerce's. Yoast SEO 28.9 makes no Product piece of its own (its pieces are
 	 * `src/generators/schema/`), so the kit's comes only from WooCommerce, which `KitHooks::markup()` empties (D-100).
 	 */
 	public function test_with_yoast_a_kits_page_and_the_builder_page_print_no_product_and_a_parts_page_keeps_it(): void {

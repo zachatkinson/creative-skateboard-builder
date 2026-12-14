@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecsHooks;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecsPanel;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
+use CreativeBranding\SkateboardBuilder\Hooks\CardHooks;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\LayerImages;
 use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
@@ -48,7 +49,7 @@ final class NotOfferedTest extends IntegrationTestCase {
 		require_once WC_ABSPATH . 'includes/admin/class-wc-admin-meta-boxes.php';
 		\WC_Admin_Meta_Boxes::$meta_box_errors = array();
 		// What keeps each slot's parts current (D-116).
-		$this->service( \CreativeBranding\SkateboardBuilder\Hooks\CardHooks::class )->register();
+		$this->service( CardHooks::class )->register();
 		$this->decks                  = self::factory()->term->create( array( 'taxonomy' => 'product_cat' ) );
 		$slots                        = KitDocuments::slots();
 		$slots['slots'][0]['sources'] = array( 'categories' => array( $this->decks ) );
@@ -68,10 +69,6 @@ final class NotOfferedTest extends IntegrationTestCase {
 	private function hooks(): PartSpecsHooks {
 		$panel = $this->panel();
 		return new PartSpecsHooks( static fn(): PartSpecsPanel => $panel );
-	}
-
-	private function as( string $role ): void {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => $role ) ) );
 	}
 
 	/**
@@ -187,7 +184,7 @@ final class NotOfferedTest extends IntegrationTestCase {
 		[ $parent, $first, $second ] = $this->variable();
 		self::assertSame( array( $first, $second ), $this->offered() );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$_POST['cbuild_variation_not_offered'] = array( 3 => '1' );
 		$variation                             = wc_get_product( $first );
 		$this->hooks()->saveVariation( $variation, 3 );
@@ -212,11 +209,11 @@ final class NotOfferedTest extends IntegrationTestCase {
 		$deck    = $this->deck();
 		$changed = did_action( 'cbuild_parts_changed' );
 
-		$this->as( 'subscriber' );
+		$this->signedInAs( 'subscriber' );
 		$this->send( $deck, '1' );
 		self::assertSame( '', self::stored( $deck ), 'who may not edit products changes nothing' );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		foreach ( array( 'yes', 'on', '2', '' ) as $other ) {
 			$this->send( $deck, $other );
 			self::assertSame( '', self::stored( $deck ), $other . ' is not a tick' );
@@ -261,7 +258,7 @@ final class NotOfferedTest extends IntegrationTestCase {
 	}
 
 	public function test_the_panel_draws_the_box_on_a_product_and_on_each_variation(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$deck = $this->deck( true );
 		$GLOBALS['product_object'] = wc_get_product( $deck );
 		ob_start();

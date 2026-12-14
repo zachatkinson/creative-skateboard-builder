@@ -9,19 +9,28 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Adapter\PartMeta;
 use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecsHooks;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecsPanel;
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Chart;
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelLookups;
+use CreativeBranding\SkateboardBuilder\Container;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable;
+use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\LayerImages;
+use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
+use CreativeBranding\SkateboardBuilder\Port\SpecIndex;
+use CreativeBranding\SkateboardBuilder\Port\SpecSource;
 use CreativeBranding\SkateboardBuilder\Port\SpecTables;
 use CreativeBranding\SkateboardBuilder\Scope;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 
@@ -57,10 +66,6 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 			$this->hooks = new PartSpecsHooks( static fn(): PartSpecsPanel => $panel );
 		}
 		return $this->hooks;
-	}
-
-	private function as( string $role ): void {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => $role ) ) );
 	}
 
 	/**
@@ -168,7 +173,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 	}
 
 	public function test_the_panel_hangs_on_woocommerces_hooks_in_the_admin_alone(): void {
-		$built = static fn( array $scopes ): array => array_map( 'get_class', ( new \CreativeBranding\SkateboardBuilder\Container() )->hookablesFor( ...$scopes ) );
+		$built = static fn( array $scopes ): array => array_map( 'get_class', ( new Container() )->hookablesFor( ...$scopes ) );
 		self::assertContains( PartSpecsHooks::class, $built( Scope::atBoot( true, false, false ) ) );
 		self::assertNotContains( PartSpecsHooks::class, $built( Scope::atBoot( false, false, false ) ), 'a storefront request builds nothing of the panel' );
 
@@ -195,43 +200,46 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		$added  = static fn(): string => implode( '', (array) wp_styles()->get_data( 'cbuild-part-specs', 'after' ) );
 		$inline = static fn(): string => implode( '', (array) wp_scripts()->get_data( 'wc-admin-variation-meta-boxes', 'after' ) );
 
-		set_current_screen( 'dashboard' );
-		$this->hooks()->styles();
-		self::assertSame( '', $added() );
-		self::assertFalse( wp_script_is( 'cbuild-part-specs', 'enqueued' ) );
+		// What the test registers and queues is taken back whatever fails: WordPress's test case keeps the process's
+		// registrations (the 1.11.0 audit's ALL-L3-9).
+		try {
+			set_current_screen( 'dashboard' );
+			$this->hooks()->styles();
+			self::assertSame( '', $added() );
+			self::assertFalse( wp_script_is( 'cbuild-part-specs', 'enqueued' ) );
 
-		set_current_screen( 'product' );
-		$this->hooks()->styles();
-		self::assertStringContainsString( '.cbuild-part-specs summary{padding:8px 12px;', $added(), 'a target 34 pixels high' );
-		self::assertStringContainsString( '.cbuild-layer__box{box-sizing:content-box;border:1px dashed #757575;background:repeating-conic-gradient(', $added(), 'the layer\'s preview, on a chequer' );
-		// The Catalogue check's links open the tab, or the variation, they name: the built script, in the footer,
-		// after the last of WooCommerce's product scripts, with the build's own version (D-086).
-		self::assertTrue( wp_script_is( 'cbuild-part-specs', 'enqueued' ) );
-		$script = wp_scripts()->registered['cbuild-part-specs'];
-		$built  = require CBUILD_PATH . 'build/admin/part-specs.asset.php';
-		self::assertSame( CBUILD_URL . 'build/admin/part-specs.js', $script->src );
-		self::assertSame( array( 'jquery', 'wc-admin-variation-meta-boxes', 'media-views' ), array_slice( $script->deps, 0, 3 ), 'the Layer image field\'s button opens the media modal (0.7.0)' );
-		self::assertNotContains( 'wp-components', $script->deps, 'left as it was registered (S3-31)' );
-		self::assertContains( 'wp-components', wp_scripts()->registered['cbuild-admin-part-specs-form-needs']->deps, 'and what the admin kit it loads needs, before it (D-621)' );
-		self::assertLessThan( array_search( 'cbuild-part-specs', wp_scripts()->queue, true ), array_search( 'cbuild-admin-part-specs-form-needs', wp_scripts()->queue, true ), 'enqueued first' );
-		self::assertTrue( wp_style_is( KitAssets::STYLE, 'enqueued' ), 'with the kit\'s styles' );
-		self::assertTrue( did_action( 'wp_enqueue_media' ) > 0, 'with its templates and settings' );
-		self::assertSame( $built['version'], $script->ver );
-		self::assertMatchesRegularExpression( '/^[0-9a-f]{20}$/', $script->ver );
-		self::assertSame( 1, $script->extra['group'], 'in the footer' );
-		self::assertSame( '', $inline(), 'no inline script (docs/STANDARDS.md: TypeScript)' );
-		self::assertFileExists( CBUILD_PATH . 'build/admin/part-specs.js' );
-
-		wp_dequeue_script( 'cbuild-part-specs' );
-		wp_deregister_script( 'cbuild-part-specs' );
-		wp_dequeue_script( 'cbuild-admin-part-specs-form-needs' );
-		wp_deregister_script( 'cbuild-admin-part-specs-form-needs' );
-		wp_dequeue_style( KitAssets::STYLE );
-		wp_deregister_style( KitAssets::STYLE );
-
-		wp_deregister_style( 'woocommerce_admin_styles' );
-		wp_deregister_script( 'wc-admin-variation-meta-boxes' );
-		set_current_screen( 'front' );
+			set_current_screen( 'product' );
+			$this->hooks()->styles();
+			self::assertStringContainsString( '.cbuild-part-specs summary{padding:8px 12px;', $added(), 'a target 34 pixels high' );
+			self::assertStringContainsString( '.cbuild-layer__box{box-sizing:content-box;border:1px dashed #757575;background:repeating-conic-gradient(', $added(), 'the layer\'s preview, on a chequer' );
+			// The Catalogue check's links open the tab, or the variation, they name: the built script, in the footer,
+			// after the last of WooCommerce's product scripts, with the build's own version (D-086).
+			self::assertTrue( wp_script_is( 'cbuild-part-specs', 'enqueued' ) );
+			$script = wp_scripts()->registered['cbuild-part-specs'];
+			$built  = require CBUILD_PATH . 'build/admin/part-specs.asset.php';
+			self::assertSame( CBUILD_URL . 'build/admin/part-specs.js', $script->src );
+			self::assertSame( array( 'jquery', 'wc-admin-variation-meta-boxes', 'media-views' ), array_slice( $script->deps, 0, 3 ), 'the Layer image field\'s button opens the media modal (0.7.0)' );
+			self::assertNotContains( 'wp-components', $script->deps, 'left as it was registered (S3-31)' );
+			self::assertContains( 'wp-components', wp_scripts()->registered['cbuild-admin-part-specs-form-needs']->deps, 'and what the admin kit it loads needs, before it (D-621)' );
+			self::assertLessThan( array_search( 'cbuild-part-specs', wp_scripts()->queue, true ), array_search( 'cbuild-admin-part-specs-form-needs', wp_scripts()->queue, true ), 'enqueued first' );
+			self::assertTrue( wp_style_is( KitAssets::STYLE, 'enqueued' ), 'with the kit\'s styles' );
+			self::assertTrue( did_action( 'wp_enqueue_media' ) > 0, 'with its templates and settings' );
+			self::assertSame( $built['version'], $script->ver );
+			self::assertMatchesRegularExpression( '/^[0-9a-f]{20}$/', $script->ver );
+			self::assertSame( 1, $script->extra['group'], 'in the footer' );
+			self::assertSame( '', $inline(), 'no inline script (docs/STANDARDS.md: TypeScript)' );
+			self::assertFileExists( CBUILD_PATH . 'build/admin/part-specs.js' );
+		} finally {
+			wp_dequeue_script( 'cbuild-part-specs' );
+			wp_deregister_script( 'cbuild-part-specs' );
+			wp_dequeue_script( 'cbuild-admin-part-specs-form-needs' );
+			wp_deregister_script( 'cbuild-admin-part-specs-form-needs' );
+			wp_dequeue_style( KitAssets::STYLE );
+			wp_deregister_style( KitAssets::STYLE );
+			wp_deregister_style( 'woocommerce_admin_styles' );
+			wp_deregister_script( 'wc-admin-variation-meta-boxes' );
+			set_current_screen( 'front' );
+		}
 	}
 
 	public function test_the_panel_draws_every_spec_once_each_with_a_label_its_unit_and_the_parts_own_value(): void {
@@ -291,7 +299,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		self::assertSame( 10, preg_match_all( '/<option value="(black|white|grey|red|orange|yellow|green|blue|purple|pink)"/', $panel ) );
 		self::assertLessThan( strpos( $panel, 'cbuild-spec-bushing-colour' ), strpos( $panel, 'cbuild-spec-axle-diameter' ), 'the trucks\' last field' );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$saved = $this->send( $product, array( 'bushing_colour' => ' Blue ' ) );
 		self::assertSame( array( 'bushing_colour' => 'blue' ), $saved->get_meta( Options::META_SPECS, true ) );
 		$saved = $this->send( $product, array( 'bushing_colour' => 'teal' ) );
@@ -416,7 +424,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 			$variation->save();
 			$ids[] = $variation->get_id();
 		}
-		$counting = new class() implements \CreativeBranding\SkateboardBuilder\Port\SpecSource {
+		$counting = new class() implements SpecSource {
 			/** @var list<list<int>> */
 			public array $asked = array();
 			public function read( int ...$partIds ): array {
@@ -424,13 +432,13 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 				return array_fill_keys( $partIds, array() );
 			}
 		};
-		$kits     = new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits();
+		$kits     = new InMemoryKits();
 		$kits->add( 5, KitDocuments::kit(), array() );
 		// The kit takes each of them, so each has its fields.
 		$kits->slotsOf = array_fill_keys( array( ...$ids, $parent->get_id() ), array( 'trucks' ) );
 		$panel    = ( new PartSpecsPanel(
 			$this->service( SpecWriter::class ),
-			new SpecIndexer( $this->service( \CreativeBranding\SkateboardBuilder\Port\SpecIndex::class ), $this->service( \CreativeBranding\SkateboardBuilder\Port\ShopSettings::class ), $this->service( \CreativeBranding\SkateboardBuilder\Port\Clock::class ), $counting ),
+			new SpecIndexer( $this->service( SpecIndex::class ), $this->service( ShopSettings::class ), $this->service( Clock::class ), $counting ),
 			$this->service( SpecTables::class ),
 			$kits
 		) )->withImages( $this->service( LayerImages::class ) );
@@ -449,7 +457,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		$panel->product();
 		ob_end_clean();
 		self::assertSame( array( $ids, array( $parent->get_id() ) ), $counting->asked );
-		self::assertSame( 50, \CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelLookups::TOGETHER );
+		self::assertSame( 50, PanelLookups::TOGETHER );
 	}
 
 	public function test_the_charts_are_asked_for_once_however_many_variations_are_drawn(): void {
@@ -472,7 +480,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 
 	public function test_who_can_edit_products_saves_the_fields_as_the_index_writes_them_and_the_part_is_queued(): void {
 		update_option( 'woocommerce_price_decimal_sep', ',' );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$chart   = $this->chart();
 		$product = self::simple( array( 'wheelbase' => '14.0000' ) );
 		self::work();
@@ -516,7 +524,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 	}
 
 	public function test_a_value_that_is_wrong_is_not_saved_what_was_there_is_kept_and_the_notice_says_which(): void {
-		$this->as( 'administrator' );
+		$this->signedInAs( 'administrator' );
 		$chart   = $this->chart();
 		$product = self::simple( array( 'deck_width' => '8.2500' ) );
 		$saved   = $this->send(
@@ -552,7 +560,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 	// controls say it: the refused field is aria-invalid, tied to its problem, and the problem is printed beside it.
 	// The refusals are read once, for both the admin kit's form and these fields.
 	public function test_a_refused_field_with_no_script_is_marked_invalid_and_tied_to_its_problem(): void {
-		$this->as( 'administrator' );
+		$this->signedInAs( 'administrator' );
 		$product = self::simple( array( 'deck_width' => '8.2500' ) );
 		$this->send( $product, array( 'deck_width' => 'wide' ) );
 		$html = $this->panel( $product );
@@ -582,7 +590,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 
 	// Claude in Cowork's review of milestone 3, minor 1.
 	public function test_a_narrowest_deck_wider_than_the_widest_is_not_saved_and_the_notice_names_both(): void {
-		$this->as( 'administrator' );
+		$this->signedInAs( 'administrator' );
 		$product = self::simple( array( 'deck_min' => '8.0000' ) );
 		$saved   = $this->send(
 			$product,
@@ -606,7 +614,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 	}
 
 	public function test_the_chart_field_leaves_what_it_cannot_show_and_a_chart_that_is_gone_is_refused(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$chart   = $this->chart();
 		$product = self::simple();
 		$product->update_meta_data(
@@ -620,7 +628,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		$panel = $this->panel( $product );
 		self::assertStringContainsString( '<option value="keep"  selected=\'selected\'>Leave as it is</option>', $panel, 'a chart with no size, as an import may store' );
 
-		$kept = $this->send( $product, array(), \CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Chart::KEEP );
+		$kept = $this->send( $product, array(), Chart::KEEP );
 		self::assertSame(
 			array(
 				'table' => $chart,
@@ -635,12 +643,12 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 
 	public function test_who_cannot_edit_products_saves_nothing_and_a_save_without_the_fields_changes_nothing(): void {
 		$product = self::simple( array( 'deck_width' => '8.2500' ) );
-		$this->as( 'subscriber' );
+		$this->signedInAs( 'subscriber' );
 		$same = $this->send( $product, array( 'deck_width' => '9' ), '' );
 		self::assertSame( array( 'deck_width' => '8.2500' ), $same->get_meta( Options::META_SPECS, true ) );
 
 		// A quick edit, or another plugin's save: the hook fires and the panel's fields are not in the request.
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		unset( $_POST['cbuild_specs'], $_POST['cbuild_spec_table'] );
 		$quick = wc_get_product( $product->get_id() );
 		$this->hooks()->saveProduct( $quick );
@@ -685,7 +693,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 	 */
 	public function test_the_tab_and_each_variations_row_read_only_their_own_names(): void {
 		[ $parent, $variation ] = self::variable();
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$_POST = array(
 			'product-type'                  => 'variable',
 			'cbuild_specs'                  => array( 'deck_width' => '8.25' ),
@@ -703,20 +711,20 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 
 		$tab = wc_get_product( $parent->get_id() );
 		self::assertSame( array( 'deck_width' => '8.2500' ), $tab->get_meta( Options::META_SPECS, true ) );
-		self::assertSame( 4, \CreativeBranding\SkateboardBuilder\Adapter\PartMeta::rank( $tab, null ) );
-		self::assertFalse( \CreativeBranding\SkateboardBuilder\Adapter\PartMeta::notOffered( $tab ), 'the tab was sent unticked' );
+		self::assertSame( 4, PartMeta::rank( $tab, null ) );
+		self::assertFalse( PartMeta::notOffered( $tab ), 'the tab was sent unticked' );
 		$row = wc_get_product( $variation->get_id() );
 		self::assertSame( '', $row->get_meta( Options::META_SPECS, true ), 'row 2 sent nothing; row 3 and the tab are not its' );
-		self::assertNull( \CreativeBranding\SkateboardBuilder\Adapter\PartMeta::rank( $row, null ) );
-		self::assertFalse( \CreativeBranding\SkateboardBuilder\Adapter\PartMeta::notOffered( $row ) );
+		self::assertNull( PartMeta::rank( $row, null ) );
+		self::assertFalse( PartMeta::notOffered( $row ) );
 
 		$row = wc_get_product( $variation->get_id() );
 		$this->hooks()->saveVariation( $row, 3 );
 		$row->save();
 		$row = wc_get_product( $variation->get_id() );
 		self::assertSame( array( 'deck_width' => '9.0000' ), $row->get_meta( Options::META_SPECS, true ) );
-		self::assertSame( 7, \CreativeBranding\SkateboardBuilder\Adapter\PartMeta::rank( $row, null ) );
-		self::assertTrue( \CreativeBranding\SkateboardBuilder\Adapter\PartMeta::notOffered( $row ) );
+		self::assertSame( 7, PartMeta::rank( $row, null ) );
+		self::assertTrue( PartMeta::notOffered( $row ) );
 	}
 
 	public function test_a_variation_saves_its_own_row_of_fields_and_names_itself_in_a_notice(): void {
@@ -733,13 +741,13 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		);
 		$_POST['cbuild_variation_spec_table'] = array( 2 => $chart . ':159' );
 
-		$this->as( 'subscriber' );
+		$this->signedInAs( 'subscriber' );
 		$loaded = wc_get_product( $variation->get_id() );
 		$this->hooks()->saveVariation( $loaded, 2 );
 		$loaded->save();
 		self::assertSame( '', wc_get_product( $variation->get_id() )->get_meta( Options::META_SPECS, true ), 'WooCommerce checks no nonce here, so the plugin checks the capability' );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$loaded = wc_get_product( $variation->get_id() );
 		$this->hooks()->saveVariation( $loaded, 2 );
 		$this->hooks()->saveVariation( $loaded, 7 );
@@ -877,7 +885,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 	}
 
 	public function test_a_save_that_sends_no_field_of_a_group_keeps_what_the_part_has(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$deck = self::simple(
 			array(
 				'deck_width'   => '8.2500',

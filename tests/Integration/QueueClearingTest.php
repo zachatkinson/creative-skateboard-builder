@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Install\QueueGroups;
+use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\Upkeep;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
@@ -23,10 +24,16 @@ final class QueueClearingTest extends IntegrationTestCase {
 
 	public function test_a_test_leaves_an_action_in_each_group(): void {
 		as_enqueue_async_action( Options::JOB_MIGRATE, array(), Options::QUEUE_GROUP );
-		as_schedule_single_action( time() + DAY_IN_SECONDS, Upkeep::jobs()[0], array(), Upkeep::GROUP );
+		$later = $this->service( Clock::class )->now()->getTimestamp() + DAY_IN_SECONDS;
+		foreach ( QueueGroups::all() as $group ) {
+			as_schedule_single_action( $later, Upkeep::jobs()[0], array(), $group );
+		}
 		global $wpdb;
 		$wpdb->query( 'COMMIT' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- as a DDL statement's implicit commit does.
-		self::assertNotSame( array(), as_get_scheduled_actions( array( 'group' => Upkeep::GROUP, 'status' => '', 'per_page' => 5 ), 'ids' ) );
+		// Each group the next test finds empty holds an action here, or its emptiness proves nothing (ALL-L3-1).
+		foreach ( QueueGroups::all() as $group ) {
+			self::assertNotSame( array(), as_get_scheduled_actions( array( 'group' => $group, 'status' => '', 'per_page' => 5 ), 'ids' ), "{$group} holds an action" );
+		}
 	}
 
 	/**

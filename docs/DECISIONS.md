@@ -1971,6 +1971,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3437 · The browser tests' copied plumbing has one home each under tests/e2e/support · 2026-12-14](#d-3437--the-browser-tests-copied-plumbing-has-one-home-each-under-testse2esupport--2026-12-14)
 - [D-3438 · The integration site's address is read from the lane, and a lane that sets only the browser port is refused · 2026-12-14](#d-3438--the-integration-sites-address-is-read-from-the-lane-and-a-lane-that-sets-only-the-browser-port-is-refused--2026-12-14)
 - [D-3439 · builder.spec.ts is split by job into eight specs, its shared helpers in support/builder.ts · 2026-12-14](#d-3439--builderspects-is-split-by-job-into-eight-specs-its-shared-helpers-in-supportbuilderts--2026-12-14)
+- [D-3440 · The integration suite has one rule for ImageMagick: a test that needs it fails where it is missing · 2026-12-14](#d-3440--the-integration-suite-has-one-rule-for-imagemagick-a-test-that-needs-it-fails-where-it-is-missing--2026-12-14)
 - [D-3450 · The builder's init listeners end at reset(), and the tests no longer step around them · 2026-12-14](#d-3450--the-builders-init-listeners-end-at-reset-and-the-tests-no-longer-step-around-them--2026-12-14)
 - [D-3451 · Vitest puts back each test's spies, globals and environment, and what it can't is put back in afterEach or finally · 2026-12-14](#d-3451--vitest-puts-back-each-tests-spies-globals-and-environment-and-what-it-cant-is-put-back-in-aftereach-or-finally--2026-12-14)
 - [D-3452 · A Build tab row is named one way, by its label trimmed or else its key, for its heading and its move · 2026-12-14](#d-3452--a-build-tab-row-is-named-one-way-by-its-label-trimmed-or-else-its-key-for-its-heading-and-its-move--2026-12-14)
@@ -27559,6 +27560,14 @@ The admin kit fixture's guide limit and message are held once. jscpd's tests bas
 - `builder-kit.spec.ts` holds a kit's own settings.
 
 A helper two specs use goes to `support/builder.ts`; one spec's own helper stays in it. The split is a script's, which moves every line and test title unchanged. The state route held until a test lets it go, which the split showed as a clone across two files, has one home in `support/state.ts`'s `holdState()`, and jscpd's tests baseline drops to 259. The browser map's titles and the shards' seconds follow each describe to its file until the next coverage run makes the map again.
+
+**Status:** Accepted.
+
+### D-3440 · The integration suite has one rule for ImageMagick: a test that needs it fails where it is missing · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-L3-8. Two rules stood: `PrintFileTest` asserted that the site has ImageMagick and failed without it, while `PrintOriginalTest` passed over its ImageMagick half with an `if` and `WheelFacesTest` skipped. A site that lost ImageMagick, or its JPEG coder, ran half of two tests' checks and said nothing.
+
+**Decision.** wp-env's integration site and CI's have ImageMagick with its JPEG coder (D-191), so a test that needs it fails where it is missing. One helper holds the rule, `Tests\Support\ImageMagick::required()`, and the three tests call it; the `if` and the skip are gone. A host without ImageMagick fails these tests by name, which is what it should learn.
 
 **Status:** Accepted.
 

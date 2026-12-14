@@ -13,7 +13,11 @@ use Automattic\WooCommerce\Utilities\OrderUtil;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\HoldingOrders;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
+use CreativeBranding\SkateboardBuilder\Adapter\GraphicPosts;
+use CreativeBranding\SkateboardBuilder\Domain\Time\Moment;
+use CreativeBranding\SkateboardBuilder\Order\GraphicOrderHooks;
 use CreativeBranding\SkateboardBuilder\Order\GraphicReviewActions;
 use CreativeBranding\SkateboardBuilder\Order\GraphicReviewBox;
 use CreativeBranding\SkateboardBuilder\Order\GraphicReviewHooks;
@@ -22,6 +26,7 @@ use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
 use CreativeBranding\SkateboardBuilder\Service\OrderGraphics;
 use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
+use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\StaffSeesGraphic;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
@@ -88,7 +93,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		// which builds the mailer where none is, and a second built after would hear each graphic action twice (D-2699).
 		self::freshMailer();
 		$this->ordered( 'cheque' );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		reset_phpmailer_instance();
 	}
 
@@ -167,7 +172,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertStringNotContainsString( 'Download the print file', $box );
 		$plain = wc_create_order();
 		self::assertFalse( $this->added( $plain ), 'an order with no graphic has no box' );
-		$this->as( 'customer' );
+		$this->signedInAs( 'customer' );
 		self::assertFalse( $this->added( $this->order ), 'nor does a shopper see one' );
 	}
 
@@ -265,7 +270,12 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertIsArray( $kept );
 		self::assertSame( get_current_user_id(), $kept['by'] ?? null );
 		$box = html_entity_decode( $this->box(), ENT_QUOTES );
-		self::assertStringContainsString( 'Refused. Paid back on ' . wc_format_datetime( new \WC_DateTime() ) . '.', $box );
+		// The day the mark kept, not the wall clock's after it: a run across midnight read the next day (ALL-L-5).
+		$at = Moment::read( $kept['at'] ?? null );
+		self::assertNotNull( $at );
+		$day = new \WC_DateTime( '@' . $at->getTimestamp() );
+		$day->setTimezone( wp_timezone() );
+		self::assertStringContainsString( 'Refused. Paid back on ' . wc_format_datetime( $day ) . '.', $box );
 		self::assertStringNotContainsString( 'Pay the shopper back yourself', $box );
 		self::assertStringNotContainsString( 'value="paid_back"', $box, 'marked once' );
 		self::assertStringNotContainsString( '-paid_back"', $this->forms() );
@@ -304,15 +314,16 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		$this->sent( 'refuse', 1 );
 		self::assertSame( 403, $this->stopped( 'paid_back', null, 'stale' ) );
 		self::assertSame( 403, $this->stopped( 'paid_back', null, wp_create_nonce( GraphicReviewActions::nonce( $this->order->get_id(), $this->item + 1 ) ) ), 'another line\'s nonce' );
-		$this->as( 'customer' );
+		$this->signedInAs( 'customer' );
 		self::assertSame( 403, $this->stopped( 'paid_back' ) );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		self::assertSame( array(), wc_get_order( $this->order->get_id() )?->get_refunds() );
 		self::assertSame( '', (string) wc_get_order( $this->order->get_id() )?->get_item( $this->item )?->get_meta( '_cbuild_graphic_paid_back', true ) );
 		self::assertStringContainsString( 'This deck isn\'t one the shop pays back by hand. Reload the order to see where it stands.', $this->said( 'cbuild_graphic_payback_missing' ) );
 		foreach ( array( 'a gateway that refunds' => array( 'cbuild_refunding', true ), 'an order not paid' => array( 'cheque', false ) ) as $case => [ $gateway, $paid ] ) {
 			$this->ordered( $gateway, false, $paid );
 			$this->sent( 'refuse', 1 );
+			self::assertNotContains( $this->order->get_id(), self::holders(), $case . ': the refusal lets the graphic go' );
 			self::assertStringNotContainsString( 'value="paid_back"', $this->box(), $case );
 			self::assertStringContainsString( GraphicReviewActions::SAID . '=cbuild_graphic_payback_missing', $this->sent( 'paid_back' ), $case );
 		}
@@ -514,7 +525,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 	public function test_a_stale_nonce_another_lines_nonce_or_a_user_who_cannot_edit_orders_is_refused(): void {
 		self::assertSame( 403, $this->stopped( 'approve', null, 'stale' ) );
 		self::assertSame( 403, $this->stopped( 'approve', null, wp_create_nonce( GraphicReviewActions::nonce( $this->order->get_id(), $this->item + 1 ) ) ) );
-		$this->as( 'customer' );
+		$this->signedInAs( 'customer' );
 		self::assertSame( 403, $this->stopped( 'approve' ) );
 		self::assertSame( 'pending', $this->review()['state'] );
 		self::assertSame( array(), $this->fired );
@@ -527,7 +538,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 	public function test_a_role_that_edits_orders_without_managing_woocommerce_gets_one_answer_everywhere(): void {
 		add_role( 'cbuild_order_clerk', 'Order clerk', array_fill_keys( array( 'read', 'edit_shop_orders', 'edit_others_shop_orders', 'edit_published_shop_orders', 'edit_private_shop_orders', 'read_shop_order', 'read_private_shop_orders' ), true ) );
 		try {
-			$this->as( 'cbuild_order_clerk' );
+			$this->signedInAs( 'cbuild_order_clerk' );
 			$id  = $this->order->get_id();
 			$own = $this->service( OrderGraphics::class );
 			self::assertFalse( current_user_can( 'manage_woocommerce' ) );
@@ -660,6 +671,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 			self::assertSame( 9, wc_get_product( $deck )?->get_stock_quantity(), $case . ': the order took one' );
 			$this->sent( 'refuse', 1 );
 			self::assertSame( 'refused', $this->review()['state'], $case );
+			self::assertNotContains( $this->order->get_id(), self::holders(), $case . ': the refusal lets the graphic go' );
 			self::assertSame( 10, wc_get_product( $deck )?->get_stock_quantity(), $case . ': the blank is back on the shelf' );
 			self::assertContains( 'Item #' . $deck . ' stock increased from 9 to 10.', $this->notes( false ), $case . ': noted for staff' );
 			$item = wc_get_order( $this->order->get_id() )?->get_item( $this->item );
@@ -750,7 +762,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertFalse( $this->added( $this->order ), 'nor see the box' );
 		remove_filter( 'map_meta_cap', $deny, 10 );
 		self::assertSame( 404, $this->fetched( wp_create_nonce( GraphicReviewActions::nonce( $this->order->get_id(), $this->item ) ) ), 'staff reach the file, here not on disk' );
-		$this->as( 'customer' );
+		$this->signedInAs( 'customer' );
 		self::assertSame( 403, $this->fetched( wp_create_nonce( GraphicReviewActions::nonce( $this->order->get_id(), $this->item ) ) ), 'a shopper' );
 	}
 
@@ -819,8 +831,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 	}
 
 	/**
-	 * Ask for the print file, and why it was stopped: 403 for a refusal of who asks or of the nonce, 404 for anything
-	 * else, as a file not made.
+	 * Ask for the print file, and the status it was stopped with (refusal()).
 	 *
 	 * @param string $nonce The nonce sent.
 	 */
@@ -834,8 +845,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, as admin-post.php fires it.
 			do_action( 'admin_post_' . GraphicReviewActions::FILE );
 		} catch ( WPDieException $stopped ) {
-			$said = html_entity_decode( $stopped->getMessage(), ENT_QUOTES );
-			return str_contains( $said, 'not allowed to review' ) || str_contains( $said, 'This form has expired' ) ? 403 : 404;
+			return self::refusal( $stopped );
 		} finally {
 			$_GET = array();
 		}
@@ -902,6 +912,26 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		if ( null === $this->service( GraphicStore::class )->find( self::TOKEN ) ) {
 			$this->service( GraphicStore::class )->add( new Graphic( self::TOKEN, GraphicOwner::signedIn( 1 )->key, GraphicType::Png, 2400, 9600, 1000, new DateTimeImmutable( '2026-12-06 12:00:00' ), $order->get_id() ) );
 		}
+		// Each order holds the graphic, as checkout's hook has it hold it: a second order in a test made its line name a
+		// graphic only the first held, so a refusal's release on it was never seen (the 1.11.0 audit's ALL-L-6).
+		// Read again, as checkout's hook reads the order it is handed: the line's meta saved above is in it.
+		$this->service( GraphicOrderHooks::class )->hold( wc_get_order( $order->get_id() ) );
+		self::assertContains( $order->get_id(), self::holders(), 'the order holds its graphic' );
+	}
+
+	/**
+	 * The orders that hold the graphic, as kept on its post.
+	 *
+	 * @return list<int>
+	 */
+	private static function holders(): array {
+		$posts = GraphicPosts::found( array( 'name' => self::TOKEN ) );
+		self::assertCount( 1, $posts );
+		wp_cache_delete( $posts[0]->ID, 'post_meta' );
+		$meta = get_post_meta( $posts[0]->ID, GraphicKeys::META, true );
+		self::assertIsArray( $meta );
+		// By the one rule the plugin reads them by: the list, or the first order alone where none is listed.
+		return HoldingOrders::from( is_array( $meta['orders'] ?? null ) ? array_map( 'intval', array_values( $meta['orders'] ) ) : array(), (int) ( $meta['order'] ?? 0 ) );
 	}
 
 	/**
@@ -970,15 +1000,6 @@ final class GraphicReviewTest extends IntegrationTestCase {
 	}
 
 	/**
-	 * Sign in as a new user with a role.
-	 *
-	 * @param string $role The role.
-	 */
-	private function as( string $role ): void {
-		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => $role ) ) );
-	}
-
-	/**
 	 * The line's review as kept.
 	 *
 	 * @return array<string, mixed>
@@ -1027,6 +1048,24 @@ final class GraphicReviewTest extends IntegrationTestCase {
 	}
 
 	/**
+	 * The status a stop answered, held to its words: 403 says who may review or that the form expired, 404 that the
+	 * print file isn't made yet. Any other stop, WordPress's own denial among them, fails here rather than passing as
+	 * a refusal or as a file not made (the 1.11.0 audit's ALL-L-4 and ALL-L2-4).
+	 *
+	 * @param WPDieException $stopped The stop.
+	 */
+	private static function refusal( WPDieException $stopped ): int {
+		$said  = html_entity_decode( $stopped->getMessage(), ENT_QUOTES );
+		$words = array(
+			403 => array( 'You are not allowed to review shoppers\' graphics.', 'This form has expired. Go back to the order and try again.' ),
+			404 => array( 'This print file isn\'t made yet, or is gone. Make it again from the order.' ),
+		);
+		$code  = (int) $stopped->getCode();
+		self::assertContains( $said, $words[ $code ] ?? array(), 'It was stopped with ' . $code . ': ' . $said );
+		return $code;
+	}
+
+	/**
 	 * Send a decision and the status it was stopped with.
 	 *
 	 * @param string      $decision The decision.
@@ -1039,7 +1078,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, as admin-post.php fires it.
 			do_action( 'admin_post_' . GraphicReviewActions::ACTION );
 		} catch ( WPDieException $stopped ) {
-			return 403;
+			return self::refusal( $stopped );
 		} finally {
 			$_POST = array();
 		}

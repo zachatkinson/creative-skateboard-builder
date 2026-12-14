@@ -528,9 +528,9 @@ final class GraphicNamesTest extends IntegrationTestCase {
 			$this->service( SiteHealth::class )->register();
 			self::assertNotFalse( has_action( 'admin_post_' . NameKeyAction::ADOPT ), 'admin-post.php hears it' );
 			wp_set_current_user( self::factory()->user->create( array( 'role' => 'customer' ) ) );
-			self::assertSame( 'refused', $this->adopted( wp_create_nonce( NameKeyAction::ADOPT ) ), 'a customer' );
+			self::assertSame( '403 Sorry, you are not allowed to change the key shoppers\' graphics are named by.', $this->adopted( wp_create_nonce( NameKeyAction::ADOPT ) ), 'a customer' );
 			wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
-			self::assertSame( 'refused', $this->adopted( 'stale' ), 'a stale nonce' );
+			self::assertSame( '403 This form has expired. Go back to Site Health and try again.', $this->adopted( 'stale' ), 'a stale nonce' );
 			self::assertSame( GraphicStem::mark( $was ), (string) file_get_contents( $mark ), 'neither changes the mark' );
 			self::assertStringEndsWith( 'site-health.php', $this->adopted( wp_create_nonce( NameKeyAction::ADOPT ) ) );
 			self::assertSame( GraphicStem::mark( $new ), (string) file_get_contents( $mark ) );
@@ -577,7 +577,8 @@ final class GraphicNamesTest extends IntegrationTestCase {
 	}
 
 	/**
-	 * Post "Use this site's key" from Site Health: where it went after, or `refused`.
+	 * Post "Use this site's key" from Site Health: where it went after, or the refusal's status and words, so a stop for
+	 * another reason is not read as this one (the 1.11.0 audit's ALL-L-4).
 	 *
 	 * @param string $nonce The nonce sent.
 	 */
@@ -594,8 +595,8 @@ final class GraphicNamesTest extends IntegrationTestCase {
 			$this->service( NameKeyAction::class )->adopt();
 		} catch ( \DomainException $redirect ) {
 			return $redirect->getMessage();
-		} catch ( \WPDieException ) {
-			return 'refused';
+		} catch ( \WPDieException $stopped ) {
+			return $stopped->getCode() . ' ' . html_entity_decode( $stopped->getMessage(), ENT_QUOTES );
 		} finally {
 			remove_filter( 'wp_redirect', $catch );
 			$_POST = array();

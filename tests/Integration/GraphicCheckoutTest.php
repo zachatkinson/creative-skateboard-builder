@@ -250,7 +250,10 @@ final class GraphicCheckoutTest extends CartTestCase {
 		self::assertSame( 201, $added->get_status(), (string) wp_json_encode( $added->get_data() ) );
 		self::assertSame( self::MID, $this->deckLine()[ GraphicLineKeys::CART ]['token'] );
 		self::assertLessThan( 200, $this->deckLine()[ GraphicLineKeys::CART ]['dpi'] );
-		self::assertArrayNotHasKey( 'soft', $this->deckLine()['cbuild'] ?? array(), 'the box is the request\'s, not the line\'s' );
+		// Read where the box would be kept: the deck line carries the graphic, the kit line the build. The deck line has
+		// no build, so the check this replaced read an empty list and could not fail (the 1.11.0 audit's ALL-L2-3).
+		self::assertArrayNotHasKey( 'soft', $this->deckLine()[ GraphicLineKeys::CART ], 'the box is the request\'s, not the graphic\'s' );
+		self::assertArrayNotHasKey( 'soft', $this->kitLine()[ Options::CART_BUILD ], 'nor the build\'s' );
 		WC()->cart->empty_cart();
 
 		$this->settings( array( 'graphic_least_dpi' => 199 ) );
@@ -440,6 +443,20 @@ final class GraphicCheckoutTest extends CartTestCase {
 			'id'     => $this->kit,
 			'cbuild' => array( 'picks' => $this->picks() ) + $ticked,
 		);
+	}
+
+	/**
+	 * The cart's kit line, its build there.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function kitLine(): array {
+		foreach ( WC()->cart->get_cart() as $line ) {
+			if ( is_array( $line[ Options::CART_BUILD ] ?? null ) ) {
+				return $line;
+			}
+		}
+		self::fail( 'No kit line.' );
 	}
 
 	/**

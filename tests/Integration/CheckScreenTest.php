@@ -59,10 +59,6 @@ final class CheckScreenTest extends IntegrationTestCase {
 		parent::tear_down();
 	}
 
-	private function as( string $role ): void {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => $role ) ) );
-	}
-
 	/**
 	 * The screen, over the shop's own kits or these.
 	 *
@@ -117,7 +113,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 	}
 
 	public function test_the_check_is_the_pages_third_tab_and_runs_only_when_asked(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$_GET['tab'] = 'check';
 		ob_start();
 		$this->service( BuilderHooks::class )->render();
@@ -187,7 +183,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 		);
 		$lost->save();
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$page = self::checked( $this->screen() );
 		self::assertStringContainsString( 'The check found 3 things to fix.', $page );
 		self::assertStringContainsString( 'role="region" aria-labelledby="cbuild-found" tabindex="0"', $page );
@@ -218,7 +214,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 		$found = $check->run();
 		self::assertEqualsCanonicalizing( array( CatalogueCheck::REINDEX_FAILED, CatalogueCheck::NOT_OFFERED ), array_map( static fn ( $finding ): string => $finding->code, $found ) );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$page = self::checked( ( new CheckScreen( $check, $kits, $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock() ) )->withRuns( $this->service( CheckRuns::class ) ) );
 		self::assertStringContainsString( 'The check found 1 thing to fix.', $page, 'the Catalogue check' );
 		self::assertSame( 1, Health::catalogue( $found )['findings'], 'Site Health' );
@@ -236,7 +232,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 		as_enqueue_async_action( Options::JOB_INDEX_PART, array( 'part' => 9 ), Options::QUEUE_GROUP );
 		self::assertSame( 2, $queue->failed(), 'the plugin\'s own failed actions, and no other\'s' );
 
-		$this->as( 'administrator' );
+		$this->signedInAs( 'administrator' );
 		$page = self::checked( $this->screen() );
 		self::assertStringContainsString( 'The check found 3 things to fix.', $page );
 		self::assertStringContainsString( 'Reading every part again stopped after five failures.', $page );
@@ -277,7 +273,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 		);
 		$kits->add( 5, KitDocuments::kit( presets: $presets ), $parts, 'Complete & co' );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$page = self::checked( $this->screen( $kits ) );
 		self::assertStringNotContainsString( 'The shop has no kit yet.', $page );
 		self::assertStringContainsString( '<td>Complete &amp; co</td>', $page );
@@ -335,7 +331,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 			'Complete'
 		);
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$page = self::checked( $this->screen( $kits ) );
 		self::assertStringContainsString( 'It has no layer image, so the picture shows its labelled photo in the slot &quot;Deck&quot;. Add one on its Part specs, under Picture.', $page );
 		self::assertStringContainsString( 'It has no layer image, so the picture shows its labelled photo in the slot &quot;Trucks&quot;.', $page, 'an image no longer in the Media Library is none' );
@@ -361,7 +357,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 		);
 		$check = ( new CatalogueCheck( $kits, $this->service( PartCatalogue::class ), $this->service( SpecIndexer::class ), $this->service( ReindexStore::class ), $this->service( ImportStore::class ), $this->service( Queue::class ), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->withLooks( $looks );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$page = self::checked( ( new CheckScreen( $check, $kits, $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock() ) )->withRuns( $this->service( CheckRuns::class ) ) );
 		self::assertStringContainsString( '<h2 id="cbuild-shared">Variations that share a card</h2>', $page );
 		self::assertStringContainsString( 'Its variations 11 and 12 share a photo, so the builder shows them as one card in the slot &quot;Deck&quot; and asks for the rest after the pick.', $page );
@@ -387,7 +383,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 		$kits  = new InMemoryKits();
 		$check = ( new CatalogueCheck( $kits, $this->service( PartCatalogue::class ), $this->service( SpecIndexer::class ), $this->service( ReindexStore::class ), $this->service( ImportStore::class ), $this->service( Queue::class ), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->withKeptOut( $this->service( PartsKeptOut::class ) );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$page = self::checked( ( new CheckScreen( $check, $kits, $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock() ) )->withRuns( $this->service( CheckRuns::class ) ) );
 		self::assertStringContainsString( '<h2 id="cbuild-kept">Parts kept out of the builder</h2>', $page );
 		self::assertStringContainsString( 'The check found nothing to fix.', $page );
@@ -407,7 +403,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 		$kept  = self::keptPart( 'Philly&#8217;s deck' );
 		$kits  = new InMemoryKits();
 		$check = ( new CatalogueCheck( $kits, $this->service( PartCatalogue::class ), $this->service( SpecIndexer::class ), $this->service( ReindexStore::class ), $this->service( ImportStore::class ), $this->service( Queue::class ), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->withKeptOut( $this->service( PartsKeptOut::class ) );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$page = self::checked( ( new CheckScreen( $check, $kits, $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock() ) )->withRuns( $this->service( CheckRuns::class ) ) );
 		$rows = array_column( is_array( self::table()['rows'] ?? null ) ? self::table()['rows'] : array(), null, 'id' );
 		self::assertSame( "Philly\u{2019}s deck", $rows[ (string) $kept->get_id() ]['part'] ?? null, 'the name as the builder\'s card reads it' );
@@ -427,7 +423,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 		$kits->add( 5, $kit, array( 'deck' => array( Builds::deck( '8.0', 11 ), Parts::of( array( 'deck_width' => '8.25', 'deck_length' => '32', 'set_size' => 1, 'nose_length' => '7', 'tail_length' => '6.5', 'concave_depth' => '0.5', 'kick_angle' => 20 ), 12 ) ) ) );
 		$check = ( new CatalogueCheck( $kits, $this->service( PartCatalogue::class ), $this->service( SpecIndexer::class ), $this->service( ReindexStore::class ), $this->service( ImportStore::class ), $this->service( Queue::class ), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$page = self::checked( ( new CheckScreen( $check, $kits, $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock() ) )->withRuns( $this->service( CheckRuns::class ) ) );
 		self::assertStringContainsString( 'The check found 1 thing to fix.', $page, 'the hole pattern, and not the 3D view\'s four sizes' );
 		self::assertSame( 1, Health::catalogue( $check->run() )['findings'], 'Site Health counts the same' );
@@ -447,7 +443,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 		);
 		$kits->add( 5, Kit::fromDocuments( $deck, KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, array( 'schema_version' => 1, 'view_3d' => true ) ), array( 'deck' => array( Builds::deck( '8.0', 11 ) ) ) );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$page = self::checked( $this->screen( $kits ) );
 		self::assertStringContainsString( '<h2 id="cbuild-scene">Sizes the 3D view assumes</h2>', $page );
 		self::assertDoesNotMatchRegularExpression( '/found (\d+ things?|nothing) to fix/', $page, 'no count, and no "nothing to fix" above a list to look at' );
@@ -476,7 +472,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 		);
 		$check = ( new CatalogueCheck( $kits, $this->service( PartCatalogue::class ), $this->service( SpecIndexer::class ), $this->service( ReindexStore::class ), $this->service( ImportStore::class ), $this->service( Queue::class ), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->withLooks( $looks )->withKeptOut( $this->service( PartsKeptOut::class ) );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$page = self::checked( ( new CheckScreen( $check, $kits, $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock() ) )->withRuns( $this->service( CheckRuns::class ) ) );
 		self::assertStringContainsString( '<h2 id="cbuild-shared">Variations that share a card</h2>', $page );
 		self::assertStringContainsString( '<h2 id="cbuild-kept">Parts kept out of the builder</h2>', $page );
@@ -505,7 +501,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 			),
 			'Complete'
 		);
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$page    = self::checked( $this->screen( $kits ) );
 		$section = substr( $page, (int) strpos( $page, 'id="cbuild-unlaid"' ) );
 		self::assertStringContainsString( number_format_i18n( CheckScreen::SHOWN + 2 + 3 ) . ' parts the picture draws have no layer image.', $section, 'the decks, then the trucks, wheels and grip' );
@@ -525,7 +521,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 				)
 			);
 		}
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$page = self::checked( $this->screen() );
 		self::assertStringContainsString( 'The check found ' . number_format_i18n( CheckScreen::SHOWN + 2 ) . ' things to fix.', $page );
 		self::assertSame( CheckScreen::SHOWN + 1, substr_count( $page, '<tr>' ) );
@@ -544,18 +540,18 @@ final class CheckScreenTest extends IntegrationTestCase {
 		};
 		// A reindex that stopped for good: the check says where to start it again, and the page has the button.
 		$this->service( ReindexStore::class )->save( ( new ReindexState( ReindexState::FAILED, 0, 0, 1, null, false, ReindexState::MAX_FAILURES, 'gone' ) )->toArray() );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$page = self::checked( $this->screen() );
 		self::assertStringContainsString( 'Start it again with &quot;Read every part again&quot; on this page', $page );
 		self::assertStringContainsString( '<input type="hidden" name="cbuild_action" value="reindex" />', $page );
 		self::assertStringContainsString( 'id="cbuild-reindex" class="button" value="Read every part again"', $page );
 		self::assertStringNotContainsString( 'Every part is being read again in the background', $page );
 
-		$this->as( 'editor' );
+		$this->signedInAs( 'editor' );
 		self::assertSame( '', $sent( $this->screen() ) );
 		self::assertSame( ReindexState::FAILED, get_option( Options::REINDEX )['phase'], 'not for who cannot manage the shop' );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		try {
 			$sent( $this->screen(), false );
 			self::fail( 'The reindex was asked for without its nonce.' );
@@ -575,11 +571,11 @@ final class CheckScreenTest extends IntegrationTestCase {
 	}
 
 	public function test_who_cannot_manage_the_shop_runs_nothing_and_sees_nothing_and_the_form_needs_its_nonce(): void {
-		$this->as( 'editor' );
+		$this->signedInAs( 'editor' );
 		$screen = $this->screen();
 		self::assertSame( '', self::checked( $screen ) );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		try {
 			self::checked( $this->screen(), false );
 			self::fail( 'The check ran without its nonce.' );
@@ -628,7 +624,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 	// The release audit's ALL-A-6 (D-3025): the page asks for a finding's row for its list and again for the kit's table,
 	// and each asking read the part and its links anew.
 	public function test_a_findings_row_is_built_once_however_often_it_is_asked_for(): void {
-		$this->as( 'administrator' );
+		$this->signedInAs( 'administrator' );
 		$part = new \WC_Product_Simple();
 		$part->set_name( 'Deck once' );
 		$part->save();
@@ -696,7 +692,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 		// The first deck gives none of the 3D view's sizes; the second gives them all, and no hole pattern.
 		$kits->add( 5, self::deckKit( true ), array( 'deck' => array( Builds::deck( '8.0', 11 ), Parts::of( array( 'deck_width' => '8.25', 'deck_length' => '32', 'set_size' => 1, 'nose_length' => '7', 'tail_length' => '6.5', 'concave_depth' => '0.5', 'kick_angle' => 20 ), 12 ) ) ), 'Complete & co' );
 		$check = ( new CatalogueCheck( $kits, $this->service( PartCatalogue::class ), $this->service( SpecIndexer::class ), $this->service( ReindexStore::class ), $this->service( ImportStore::class ), $this->service( Queue::class ), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->withKeptOut( $this->service( PartsKeptOut::class ) );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$screen = ( new CheckScreen( $check, $kits, $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock( 1795946520 ) ) )->withRuns( $this->service( CheckRuns::class ) );
 		self::drawn( $screen );
 		self::assertNull( self::table(), 'nothing to list before a run' );
@@ -764,7 +760,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 	public function test_the_last_runs_findings_stay_until_the_next_run_and_say_when_the_catalogue_changed(): void {
 		$kits = new InMemoryKits();
 		$kits->add( 5, KitDocuments::kit(), array( 'deck' => array( Builds::deck( '8.0', 11 ) ) ), 'Complete & co' );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$screen = fn(): CheckScreen => ( new CheckScreen( $this->checkOf( $kits ), $kits, $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock( 1795946520 ) ) )->withRuns( $this->service( CheckRuns::class ) );
 		$first  = self::drawn( $screen() );
 		self::assertStringContainsString( 'value="Run the check"', $first );
@@ -810,7 +806,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 	public function test_a_copy_built_with_the_constructor_of_1_4_0_keeps_and_shows_no_last_run(): void {
 		$kits = new InMemoryKits();
 		$kits->add( 5, KitDocuments::kit(), array( 'deck' => array( Builds::deck( '8.0', 11 ) ) ), 'Complete & co' );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$runs = $this->service( CheckRuns::class );
 		$runs->keep( 1795946520, array( array( 'code' => CatalogueCheck::SLOT_EMPTY, 'part' => 0, 'kit' => 5, 'slot' => 'risers', 'spec' => '', 'values' => array() ) ) );
 		$before = new CheckScreen( $this->checkOf( $kits ), $kits, $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock( 1795950000 ) );
@@ -877,7 +873,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 			),
 			'Complete'
 		);
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		self::checked( ( new CheckScreen( $this->checkOf( $kits ), $kits, $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock() ) )->withRuns( $this->service( CheckRuns::class ) ) );
 		$rows  = is_array( self::table()['rows'] ?? null ) ? self::table()['rows'] : array();
 		$where = array();
@@ -906,7 +902,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 	public function test_a_parts_sizes_the_3d_view_assumes_are_one_row_that_names_them_all(): void {
 		$kits = new InMemoryKits();
 		$kits->add( 5, self::deckKit( true ), array( 'deck' => array( Builds::deck( '8.0', 11 ), Builds::deck( '8.25', 12 ) ) ) );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$page    = self::checked( $this->screen( $kits ) );
 		$section = substr( $page, (int) strpos( $page, 'id="cbuild-scene"' ) );
 		self::assertSame( 2, substr_count( $section, 'are not filled in, so the 3D view draws the usual ones. The part is still offered.' ), 'a row a deck' );
@@ -923,7 +919,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 		$said = 'The 3D view&#039;s images are on another host, cdn.example.com.';
 		$kits = new InMemoryKits();
 		$kits->add( 5, self::deckKit( true ), array( 'deck' => array() ) );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		self::assertStringNotContainsString( 'another host', self::drawn( $this->screen( $kits ) ), 'the shop\'s own host' );
 		$cdn = static function ( array $uploads ): array {
 			$uploads['baseurl'] = 'https://cdn.example.com/wp-content/uploads';
@@ -961,7 +957,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 		$check = ( new CatalogueCheck( $kits, $this->service( PartCatalogue::class ), $this->service( SpecIndexer::class ), $this->service( ReindexStore::class ), $this->service( ImportStore::class ), $this->service( Queue::class ), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->withKeptOut( $this->service( PartsKeptOut::class ) );
 		$screen = fn(): CheckScreen => ( new CheckScreen( $check, $kits, $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock() ) )->withRuns( $this->service( CheckRuns::class ) );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$page = self::checked( $screen() );
 		self::assertMatchesRegularExpression( '#<input type="checkbox" name="cbuild_parts\[\]" value="' . $own->get_id() . '" id="cbuild-pick-' . $own->get_id() . '" />\s*<label for="cbuild-pick-' . $own->get_id() . '" class="screen-reader-text">Kept deck</label>#', $page );
 		self::assertStringContainsString( '<th scope="col">Pick</th>', $page );
@@ -999,7 +995,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 		$kits   = new InMemoryKits();
 		$check  = ( new CatalogueCheck( $kits, $this->service( PartCatalogue::class ), $this->service( SpecIndexer::class ), $this->service( ReindexStore::class ), $this->service( ImportStore::class ), $this->service( Queue::class ), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->withKeptOut( $this->service( PartsKeptOut::class ) );
 		$screen = fn(): CheckScreen => ( new CheckScreen( $check, $kits, $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock() ) )->withRuns( $this->service( CheckRuns::class ) );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 
 		self::assertSame( 100, Offer::LIMIT );
 		$page  = self::offered( $screen(), array_map( static fn( \WC_Product $part ): string => (string) $part->get_id(), $parts ) );
@@ -1041,11 +1037,11 @@ final class CheckScreenTest extends IntegrationTestCase {
 		$screen = fn(): CheckScreen => ( new CheckScreen( $check, $kits, $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock() ) )->withRuns( $this->service( CheckRuns::class ) );
 		$still  = static fn( \WC_Product $part ): string => (string) get_post_meta( $part->get_id(), Options::META_NOT_OFFERED, true );
 
-		$this->as( 'customer' );
+		$this->signedInAs( 'customer' );
 		self::assertSame( '', self::offered( $screen(), array( (string) $kept->get_id() ) ) );
 		self::assertSame( 'yes', $still( $kept ), 'not for who cannot manage the shop' );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		try {
 			self::offered( $screen(), array( (string) $kept->get_id() ), false );
 			self::fail( 'The parts were offered without the nonce.' );

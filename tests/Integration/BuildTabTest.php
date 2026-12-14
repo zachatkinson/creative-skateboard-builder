@@ -29,6 +29,7 @@ use CreativeBranding\SkateboardBuilder\Service\KitEditor;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
+use CreativeBranding\SkateboardBuilder\Tests\Support\FormDescription;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments as StoredDocuments;
@@ -62,12 +63,6 @@ final class BuildTabTest extends IntegrationTestCase {
 		return new BuildTabHooks( static fn(): BuildTab => $tab );
 	}
 
-	private function as( string $role ): int {
-		$user = self::factory()->user->create( array( 'role' => $role ) );
-		wp_set_current_user( $user );
-		return $user;
-	}
-
 	/**
 	 * The choice a switch's list holds on the page with no script, from 1.10.0 (D-2543): `shop`, `1` or `0`, or the
 	 * board's view; null where the page drew no list for it.
@@ -76,7 +71,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	 * @param string $key   The switch's key.
 	 */
 	private static function chosen( string $panel, string $key ): ?string {
-		$drawn = (string) preg_replace( '#<script type="application/json" class="cbuild-form__description">.*?</script>#s', '', $panel );
+		$drawn = FormDescription::without( $panel );
 		if ( 1 !== preg_match( '#<select[^>]*id="cbuild-kit-settings-' . $key . '"[^>]*name="cbuild_kit\[settings\]\[' . $key . '\]".*?</select>#s', $drawn, $select ) ) {
 			return null;
 		}
@@ -242,7 +237,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	// after a rollback (D-2541), and the tab's own cards read that stale value while the list said Shop default. No
 	// test posted `shop`, and none posted Your own graphic at all.
 	public function test_a_switch_saved_as_shop_default_is_written_and_drawn_with_the_shops_value(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$defaults = $this->service( ShopDefaults::class );
 		$kit      = KitFactory::kit(
 			'Kit with its own',
@@ -312,7 +307,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	}
 
 	public function test_the_tab_is_on_the_product_data_box_and_shows_on_kits_alone(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$this->hooks()->register();
 		$tabs = apply_filters( 'woocommerce_product_data_tabs', array() );
 		self::assertSame( 'Build', $tabs[ BuildTab::PANEL ]['label'] );
@@ -324,7 +319,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	}
 
 	public function test_a_product_that_is_not_a_kit_gets_no_fields_so_its_form_grows_by_nothing(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$simple = new \WC_Product_Simple();
 		$simple->set_name( 'Deck' );
 		$simple->save();
@@ -341,7 +336,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	}
 
 	public function test_a_new_kit_starts_from_the_seven_parts_of_a_complete_and_the_seeded_rules(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit = new KitProduct();
 		$kit->set_name( 'New kit' );
 		$kit->save();
@@ -383,7 +378,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	}
 
 	public function test_a_new_kits_assembly_starts_from_the_shops_settings_and_a_kit_that_has_its_own_keeps_it(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit = new KitProduct();
 		$kit->set_name( 'New kit' );
 		$kit->save();
@@ -422,7 +417,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	}
 
 	public function test_a_shop_manager_saves_each_section_through_the_kits_own_crud(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		update_option( 'woocommerce_price_decimal_sep', ',' );
 		$kit  = KitFactory::kit();
 		$sent = self::form(
@@ -478,7 +473,7 @@ final class BuildTabTest extends IntegrationTestCase {
 		$sent   = self::form( array( 'assembly' => array( 'fee' => '99' ) ) );
 
 		// May edit products, and may not manage the shop.
-		$user = new \WP_User( $this->as( 'author' ) );
+		$user = new \WP_User( $this->signedInAs( 'author' ) );
 		$user->add_cap( 'edit_products' );
 		$user->add_cap( 'edit_others_products' );
 		$this->send( $kit, $sent );
@@ -488,7 +483,7 @@ final class BuildTabTest extends IntegrationTestCase {
 		$this->send( $kit, $sent );
 		self::assertSame( $before, self::stored( $kit->get_id() ) );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		// What is not a product, and a tab that was not sent, change nothing.
 		$this->hooks()->save( 'not a product' );
 		unset( $_POST[ BuildTab::FIELD ] );
@@ -504,7 +499,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	// link did nothing; the refusal was listed twice, in WooCommerce's notice and in the kit's summary under another
 	// label; and WordPress's "Product updated." said the save had all gone through (D-772).
 	public function test_a_refused_fee_is_named_once_its_sections_link_leads_to_it_and_the_update_is_said_to_be_partial(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$this->hooks()->register();
 		$kit = KitFactory::kit();
 		$this->send( $kit, self::form( array( 'assembly' => array( 'fee' => 'abc' ) ) ) );
@@ -529,7 +524,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	}
 
 	public function test_a_save_with_nothing_refused_leaves_wordpress_message_as_it_is(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$this->hooks()->register();
 		$kit = KitFactory::kit();
 		$this->send( $kit, self::form( array( 'assembly' => array( 'fee' => '12' ) ) ) );
@@ -539,7 +534,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	}
 
 	public function test_a_section_that_fails_is_not_saved_the_rest_is_and_each_problem_links_to_its_field(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit    = KitFactory::kit();
 		$before = self::stored( $kit->get_id() );
 		$sent   = self::form( array( 'assembly' => array( 'fee' => '12' ) ) );
@@ -580,7 +575,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	}
 
 	public function test_what_one_person_typed_is_shown_to_that_person_alone(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit                       = KitFactory::kit();
 		$sent                      = self::form();
 		$sent['slots'][0]['units'] = '0';
@@ -588,7 +583,7 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'The Deck slot, Units per build: type a whole number from 1 to 99.', self::notices()[1] );
 
 		$typist = get_current_user_id();
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		self::assertStringNotContainsString( 'aria-invalid', $this->panel( $kit ) );
 		wp_set_current_user( $typist );
 		self::assertStringContainsString( 'aria-invalid', $this->panel( $kit ) );
@@ -601,7 +596,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	}
 
 	public function test_a_preset_is_saved_only_when_its_slots_take_its_parts(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$deck = new \WC_Product_Simple();
 		$deck->set_name( 'Plain deck' );
 		$deck->set_regular_price( '60' );
@@ -686,7 +681,7 @@ final class BuildTabTest extends IntegrationTestCase {
 
 	// D-252: a preset's Photo, by its media library ID, with the modal's button where the page has it.
 	public function test_a_presets_photo_is_a_field_with_a_choose_button_and_its_preview(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$photo = LayerFiles::photo();
 		$kit   = KitFactory::kit(
 			'Complete',
@@ -719,7 +714,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	 * A preset that was edited is still held to the slots.
 	 */
 	public function test_unchanged_presets_naming_a_part_the_shop_hides_are_kept_and_named_not_refused(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$deck = new \WC_Product_Simple();
 		$deck->set_name( 'Plain deck' );
 		$deck->set_regular_price( '60' );
@@ -784,7 +779,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	// Claude in Cowork's review of milestone 4, should-fix 1: PHP drops the fields past max_input_vars with no error,
 	// and a field that is not sent read as a choice.
 	public function test_a_post_cut_short_saves_nothing_says_why_and_keeps_what_arrived(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit    = KitFactory::kit();
 		$before = self::stored( $kit->get_id() );
 		// Then the admin kit's mount closes, then the panel (D-609).
@@ -815,12 +810,12 @@ final class BuildTabTest extends IntegrationTestCase {
 	// Minor 2 of the same review: the tab was drawn for anyone who may edit the product and saved for a manager alone.
 	public function test_the_tab_is_drawn_only_for_who_can_save_it(): void {
 		$kit  = KitFactory::kit();
-		$user = new \WP_User( $this->as( 'author' ) );
+		$user = new \WP_User( $this->signedInAs( 'author' ) );
 		$user->add_cap( 'edit_products' );
 		$user->add_cap( 'edit_others_products' );
 		self::assertArrayNotHasKey( BuildTab::PANEL, $this->hooks()->tab( array() ) );
 		self::assertSame( '', $this->panel( $kit ) );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		self::assertArrayHasKey( BuildTab::PANEL, $this->hooks()->tab( array() ) );
 		self::assertStringContainsString( 'id="cbuild_build"', $this->panel( $kit ) );
 	}
@@ -829,7 +824,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	// kit, and each asked the editors of every type. They are asked once a panel, once a type the shop takes, and both
 	// forms say it.
 	public function test_the_editors_are_asked_once_a_panel_and_both_forms_say_what_they_cant_save(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit                  = KitFactory::kit();
 		$graphics             = new InMemoryGraphics();
 		$graphics->uneditable = array( GraphicType::Png );
@@ -846,7 +841,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	// The M17 second pass's ADMIN-5 (D-1635): each arrow's hidden name was 'Move up' and the row's legend joined with a
 	// space, so a translation could not put the row's name first.
 	public function test_each_arrows_name_is_one_pattern_a_translation_can_reorder(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$reorder = static fn( string $translated, string $text ): string => match ( $text ) {
 			'Move up %s'   => '%s, up',
 			'Move down %s' => '%s, down',
@@ -864,7 +859,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	}
 
 	public function test_each_slot_is_a_card_headed_by_its_label_and_units_and_moved_by_icon_buttons_named_with_it(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		// A slot has its attribute fold once the shop has an attribute. The row is rolled back after the test; the
 		// taxonomy registered in this process is not, and WooCommerce refuses a slug whose taxonomy is registered.
 		if ( 0 === wc_attribute_taxonomy_id_by_name( 'pa_cbuildfold' ) ) {
@@ -898,7 +893,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	// The 1.6.0 audit's S3-30 (D-1176): a label with a unit takes the unit's sign from one place, so a translation that
 	// writes a sign its own way writes it so in every label, the Rules, Guides and Picture cards' among them.
 	public function test_every_label_with_a_unit_takes_the_units_sign_as_it_is_translated(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$signs = static function ( string $translation, string $text, string $context ): string {
 			$ours = array(
 				'inches, in the label of a field'      => 'IN-SIGN',
@@ -922,7 +917,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	// Cowork's review of 1.5.0, F1 (#200): each search's label has an ID, which the tab's script names WooCommerce's
 	// box by, and no other field's label has one.
 	public function test_each_searchs_label_has_an_id_that_names_the_box_woocommerce_draws(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$panel = $this->panel( KitFactory::kit() );
 		foreach ( array( 'sources-categories' => 'Categories', 'sources-products' => 'Products', 'default' => 'Default part' ) as $field => $label ) {
 			self::assertSame( 1, preg_match_all( '#<label for="cbuild-kit-slots-1-' . $field . '" id="cbuild-kit-slots-1-' . $field . '-label">' . $label . '</label>#', $panel ), $field );
@@ -936,7 +931,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	}
 
 	public function test_a_slot_is_removed_when_ticked_and_the_rows_keep_the_order_they_are_sent_in(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit  = KitFactory::kit();
 		$sent = self::form();
 		// Grip moved up to second, as the browser sends a moved row: its own index, in its new place.
@@ -971,7 +966,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	}
 
 	public function test_saving_says_which_parts_of_a_slot_have_no_set_size(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$wheels = new \WC_Product_Simple();
 		$wheels->set_name( 'Wheels' );
 		$wheels->set_regular_price( '40' );
@@ -1007,7 +1002,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	 * the kit needs to move." D-192.
 	 */
 	public function test_the_picture_section_sets_the_layer_order_and_where_the_trucks_sit_on_a_deck_with_no_wheelbase(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit   = KitFactory::kit();
 		$panel = $this->panel( $kit );
 		self::assertStringContainsString( 'id="cbuild-kit-picture"', $panel );
@@ -1054,7 +1049,7 @@ final class BuildTabTest extends IntegrationTestCase {
 
 	// Spec (configurator): Settings (D-255): the Build tab's Layout section, kept in `_cbuild_layout`.
 	public function test_the_layout_section_sets_the_stage_side_the_board_size_and_the_search(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit   = KitFactory::kit();
 		$panel = $this->panel( $kit );
 		self::assertStringContainsString( 'id="cbuild-kit-layout"', $panel );
@@ -1085,7 +1080,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	// #104 (R1): Show ready builds, in the Presets section and kept in `_cbuild_layout`. Ticked on a kit saved before
 	// 1.1.0; unticked, the kit's ready builds are hidden and kept as they are. All from wp-admin, with no WP-CLI.
 	public function test_show_ready_builds_is_ticked_for_a_kit_saved_before_and_unticking_keeps_the_presets(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit   = KitFactory::kit();
 		$panel = $this->panel( $kit );
 		self::assertMatchesRegularExpression( '/name="cbuild_kit\[layout\]\[show_presets\]"[^>]*checked/', $panel, 'a kit saved before 1.1.0 shows its ready builds' );
@@ -1112,7 +1107,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	// saved before 1.3.0; the box sends 0 under its 1, so a form that sends neither, as another plugin's save may,
 	// keeps what the kit has.
 	public function test_offer_smart_swaps_is_ticked_for_a_kit_saved_before_and_unticked_turns_them_off(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit   = KitFactory::kit();
 		$panel = $this->panel( $kit );
 		self::assertSame( '1', self::chosen( $panel, 'swaps' ), 'on, the kit\'s own; from 1.10.0 a list (D-2543)' );
@@ -1141,7 +1136,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	// the builder", kept in `_cbuild_settings`. Each is ticked on a kit saved before 1.3.0, and sends 0 under its 1, so a
 	// form that sends neither, as another plugin's save may, keeps what the kit has.
 	public function test_the_three_switches_are_ticked_for_a_kit_saved_before_and_each_unticked_turns_its_feature_off(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit   = KitFactory::kit();
 		$panel = $this->panel( $kit );
 		self::assertMatchesRegularExpression( '#id="cbuild-kit-layout".*?<legend id="cbuild-kit-layout-shown-legend">Shown in the builder</legend>#s', $panel, 'a group of the Layout section' );
@@ -1156,7 +1151,7 @@ final class BuildTabTest extends IntegrationTestCase {
 			self::assertSame( '1', self::chosen( $panel, $key ), $key . ': on, the kit\'s own; from 1.10.0 a list (D-2543)' );
 			self::assertMatchesRegularExpression( '#<label for="' . $id . '">' . preg_quote( $label, '#' ) . '</label>#', $panel, $key . ': labelled' );
 			self::assertMatchesRegularExpression( '#id="' . $id . '"[^>]*aria-describedby="' . $id . '-note"#', $panel, $key . ': described' );
-			self::assertSame( 1, preg_match_all( '/name="cbuild_kit\[settings\]\[' . $key . '\]"/', (string) preg_replace( '#<script type="application/json" class="cbuild-form__description">.*?</script>#s', '', $panel ) ), $key . ': one list' );
+			self::assertSame( 1, preg_match_all( '/name="cbuild_kit\[settings\]\[' . $key . '\]"/', FormDescription::without( $panel ) ), $key . ': one list' );
 		}
 		self::assertSame( array( true, true, true ), $on( $read() ), 'a kit saved before 1.3.0 shows all three' );
 
@@ -1185,7 +1180,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	// first save stores it so. One saved before 1.4.0, with its slots stored and no settings at all, has the 2D picture,
 	// so an update changes no live page.
 	public function test_a_new_kit_has_both_views_and_one_saved_before_has_the_2d_picture(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$new   = KitFactory::kit(
 			'New kit',
 			array(
@@ -1218,7 +1213,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	// no builder. Each save writes view_3d beside it, false only for the 2D picture, so a rollback to 1.4.0 reads the kit.
 	// The trick buttons show with no script once the view includes 3D; a form without the fields keeps the kit's.
 	public function test_the_board_view_is_read_from_the_3d_view_and_saved_with_it_and_its_tricks_show_once_it_has_3d(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit      = KitFactory::kit();
 		$panel    = $this->panel( $kit );
 		$read     = fn(): ?\CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings => $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() )?->settings;
@@ -1268,7 +1263,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	// Rollback (D-690): a kit saved in 1.5.0 is read by 1.4.0 from view_3d, which 1.5.0 writes beside board_view; one
 	// that 1.4.0 then saved, which writes view_3d alone and keeps no key it does not know, reads in 1.5.0 as 1.4.0 left it.
 	public function test_a_kit_saved_in_this_release_reads_after_a_rollback_and_back(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit  = KitFactory::kit();
 		$sent = self::form();
 		$sent['settings']['board_view'] = '3d';
@@ -1293,7 +1288,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	// with no script once the 3D view is saved on. Only a place it offers is stored; a form without it keeps the kit's,
 	// and anything else sent is left out, so the kit opens on the build.
 	public function test_where_the_3d_view_opens_is_the_build_for_a_kit_saved_before_and_stores_only_a_place_it_offers(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit    = KitFactory::kit();
 		$panel  = $this->panel( $kit );
 		$opens  = fn(): ?string => $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() )?->settings->view3dOpens;
@@ -1333,7 +1328,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	// The options audit's S1 and S2 (D-650): Save build and Link to this build, in Shown in the builder, each ticked on a
 	// kit saved before 1.5.0 and sending 0 unticked, so a form without it keeps the kit's.
 	public function test_save_build_and_the_build_link_are_ticked_on_a_kit_saved_before_and_stored_as_sent(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit   = KitFactory::kit( 'Saved before 1.5.0', array( Options::META_KIT_SETTINGS => null ) );
 		$panel = $this->panel( $kit );
 		$read  = fn(): array => array(
@@ -1371,7 +1366,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	// The options audit's B6 (D-651): Who chooses assembly, first in the Assembly section, the shopper's for a kit saved
 	// before 1.5.0, kept in `_cbuild_settings`; a choice it does not know keeps the kit's.
 	public function test_who_chooses_assembly_is_the_shoppers_on_a_kit_saved_before_and_stored_as_chosen(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit    = KitFactory::kit( 'Saved before 1.5.0', array( Options::META_KIT_SETTINGS => null ) );
 		$panel  = $this->panel( $kit );
 		$choice = fn(): ?\CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice => $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() )?->settings->assembly;
@@ -1400,7 +1395,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	// The options audit's C1 (D-652): a Question in each slot's row, after its Label, kept in `_cbuild_settings` by the
 	// slot's key, so `_cbuild_slots` stays as 1.4.0 reads it; the builder's heading asks it. Saved through the product form.
 	public function test_a_slots_question_is_typed_in_its_row_and_kept_in_the_settings(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit   = KitFactory::kit( 'Saved before 1.5.0', array( Options::META_KIT_SETTINGS => null ) );
 		$panel = $this->panel( $kit );
 		self::assertMatchesRegularExpression( '#<label for="cbuild-kit-slots-0-question">Question</label>#', $panel );
@@ -1436,7 +1431,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	// saved before 1.2.0; unticked, the kit places no "Build a complete with this deck". Saved by who may manage the
 	// shop alone, through WooCommerce's product save, from wp-admin with no WP-CLI.
 	public function test_show_on_its_parts_pages_is_ticked_for_a_kit_saved_before_and_saved_by_who_may_manage_the_shop(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit   = KitFactory::kit();
 		$panel = $this->panel( $kit );
 		self::assertSame( '1', self::chosen( $panel, 'start_button' ), 'a kit saved before 1.2.0 places the button; from 1.10.0 a list (D-2543)' );
@@ -1446,7 +1441,7 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'lowest menu order', $panel, 'the note says which kit wins where several offer a part' );
 		// One switch, in the Layout section: a second, in Picture, sent `cbuild_kit[picture][start_button]` and did nothing (M12's walkthrough).
 		// Counted in the page with no script, not in the admin kit's description of it (D-609).
-		$drawn = (string) preg_replace( '#<script type="application/json" class="cbuild-form__description">.*?</script>#s', '', $panel );
+		$drawn = FormDescription::without( $panel );
 		self::assertSame( 1, preg_match_all( '/\[start_button\]"/', $drawn ), 'one Show on its parts\' pages' );
 		self::assertSame( 1, substr_count( $panel, 'Where shoppers find it' ), 'one Where shoppers find it' );
 
@@ -1461,12 +1456,12 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertSame( '0', self::chosen( $this->panel( $kit ), 'start_button' ) );
 
 		// A customer's post is not saved, whatever it says.
-		$this->as( 'customer' );
+		$this->signedInAs( 'customer' );
 		$sent['settings']['start_button'] = '1';
 		$this->send( $kit, $sent );
 		self::assertFalse( self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ]['start_button'], 'not saved by a customer' );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$sent['settings']['start_button'] = '<b>yes</b>';
 		$this->send( $kit, $sent );
 		self::assertTrue( self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ]['start_button'], 'any value ticked is on, stored as true and never as what was sent' );
@@ -1493,7 +1488,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	// block, the kit's own page first and chosen on a kit saved before 1.2.0. Only a page it lists is saved; one that
 	// has since been taken down is shown as not in use, and kept while the owner leaves it.
 	public function test_the_builder_page_lists_the_pages_that_hold_the_kits_block_and_saves_only_one_of_them(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit     = KitFactory::kit();
 		$other   = KitFactory::kit( 'Cruiser complete' );
 		$listed  = $this->builderPage( $kit->get_id() );
@@ -1566,7 +1561,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	// #115 and #113: the kit's settings go through WooCommerce's own product save, which checks its nonce and who may
 	// edit the product before the tab's hook fires (includes/admin/class-wc-admin-meta-boxes.php:228 and :238).
 	public function test_the_layout_is_saved_through_woocommerces_product_save_and_only_with_its_nonce(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit = KitFactory::kit();
 		$this->hooks()->register();
 		$page = $this->builderPage( $kit->get_id() );
@@ -1613,7 +1608,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	// the editor starts from; the shop's own rows are kept as plain text in `_cbuild_settings`, "Use the builder's rows"
 	// stores none again, and unticking Show takes the guide away. All from wp-admin, with no WP-CLI.
 	public function test_the_width_guide_section_keeps_the_shops_rows_restores_the_plugins_and_hides_the_guide(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit   = KitFactory::kit();
 		$panel = $this->panel( $kit );
 		self::assertMatchesRegularExpression( '#<div class="options_group" id="cbuild-kit-settings-width_guide"[^>]*>\s*<h3>Width guide</h3>#', $panel );
@@ -1679,7 +1674,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	// M12's audit: without the script, rows typed while "Use the builder's rows" is ticked are not saved, and the tab
 	// says so with a link to the box. Rows sent as the tab drew them, the builder's own, say nothing.
 	public function test_rows_typed_while_the_builders_rows_are_ticked_are_not_saved_and_the_tab_says_so(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		update_option( 'woocommerce_price_decimal_sep', ',' );
 		$kit   = KitFactory::kit();
 		$panel = $this->panel( $kit );
@@ -1717,7 +1712,7 @@ final class BuildTabTest extends IntegrationTestCase {
 
 	// #114: a row that is wrong is named at its field, in the Width guide section, and the settings in force stay.
 	public function test_a_width_guide_row_that_is_wrong_is_not_saved_and_the_notice_names_its_field(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit                           = KitFactory::kit();
 		$sent                          = self::form();
 		$sent['settings']['width_guide'] = array(
@@ -1765,7 +1760,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	// empty and its note says the builder's sizes; the shop's sizes are kept in `_cbuild_settings` with its separator,
 	// and a row emptied again is the builder's. All from wp-admin, with no WP-CLI.
 	public function test_the_wheel_guide_section_keeps_the_shops_sizes_a_style_and_the_builders_for_the_rest(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit   = KitFactory::kit();
 		$panel = $this->panel( $kit );
 		self::assertMatchesRegularExpression( '#<div class="options_group" id="cbuild-kit-settings-wheel_guide"[^>]*>\s*<h3>Wheel guide</h3>#', $panel );
@@ -1809,7 +1804,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	// #134: a size that is wrong is named at its style's field in the Wheel guide section, and the guide alone is not
 	// saved (D-385).
 	public function test_a_wheel_guide_size_that_is_wrong_is_not_saved_and_the_notice_names_its_field(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit                              = KitFactory::kit();
 		$sent                             = self::form();
 		$sent['settings']['wheel_guide']  = array(
@@ -1847,7 +1842,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	// `_cbuild_settings` (D-354). Each form an owner types is kept as "2-4"; left empty there is none; a kit saved
 	// before 1.2.0 shows it empty.
 	public function test_the_assembly_time_is_beside_the_lead_time_and_kept_as_business_days_in_the_settings(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit   = KitFactory::kit();
 		$panel = $this->panel( $kit );
 		self::assertSame( '', self::daysField( $panel ), 'a kit saved before 1.2.0' );
@@ -1874,7 +1869,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	// #142: an assembly time that is not business days from 0 to 60 is not saved; the notice leads to the field in
 	// the Assembly section, which shows it as typed, and the rest of the kit is saved.
 	public function test_an_assembly_time_that_is_not_business_days_is_not_saved_and_the_notice_names_its_field(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit = KitFactory::kit();
 		foreach ( array(
 			'61'       => 'Assembly time in business days: type business days from 0 to 60, such as 2 or 2-4.',
@@ -1933,20 +1928,20 @@ final class BuildTabTest extends IntegrationTestCase {
 			( new \WC_Admin_Meta_Boxes() )->save_meta_boxes( $kit->get_id(), get_post( $kit->get_id() ) );
 		};
 		try {
-			$this->as( 'shop_manager' );
+			$this->signedInAs( 'shop_manager' );
 			$save( null );
 			self::assertNull( self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ], 'no nonce, nothing saved' );
 			$save( 'not-a-nonce' );
 			self::assertNull( self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ], 'a wrong nonce, nothing saved' );
 
-			$user = new \WP_User( $this->as( 'author' ) );
+			$user = new \WP_User( $this->signedInAs( 'author' ) );
 			$user->add_cap( 'edit_products' );
 			$user->add_cap( 'edit_others_products' );
 			$user->add_cap( 'edit_published_products' );
 			$save( wp_create_nonce( 'woocommerce_save_data' ) );
 			self::assertNull( self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ], 'who may edit products and not manage the shop saves nothing' );
 
-			$this->as( 'shop_manager' );
+			$this->signedInAs( 'shop_manager' );
 			$save( wp_create_nonce( 'woocommerce_save_data' ) );
 			self::assertSame( 'EU 40', self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ]['width_guide']['rows'][0]['shoe'] ?? null );
 		} finally {
@@ -1955,7 +1950,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	}
 
 	public function test_a_wheelbase_outside_what_a_deck_has_is_not_saved_and_the_notice_says_the_range(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit                          = KitFactory::kit();
 		$sent                         = self::form();
 		$sent['picture']['wheelbase'] = '25';
@@ -2005,17 +2000,25 @@ final class BuildTabTest extends IntegrationTestCase {
 	}
 
 	// ALL-A-2: a preset's picks and a slot's default are each one product, so Cards::products() never read them together.
-	// The tab reads every one it will name in one go, before it draws: six presets ask what one asks.
+	// The tab reads every one it will name in one go, before it draws: six presets ask what one asks, and five slots'
+	// defaults what one slot's asks. The fixture's slots had no default, so a query for each went unseen (the 1.11.0
+	// audit's ALL-L2-1).
 	public function test_the_presets_picks_and_the_slots_defaults_are_read_together_however_many_there_are(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$parts = array();
 		for ( $n = 0; $n < 24; $n++ ) {
 			$product = new \WC_Product_Simple();
 			$product->set_name( 'Part ' . $n );
 			$parts[] = $product->save();
 		}
+		$defaults = array();
+		for ( $n = 0; $n < 5; $n++ ) {
+			$product = new \WC_Product_Simple();
+			$product->set_name( 'Default ' . $n );
+			$defaults[] = $product->save();
+		}
 		$slots   = array_column( KitDocuments::slots()['slots'], 'key' );
-		$kit     = static function ( int $presets ) use ( $parts, $slots ): \WC_Product {
+		$kit     = static function ( int $presets, int $defaulted ) use ( $parts, $defaults, $slots ): \WC_Product {
 			$rows = array();
 			for ( $n = 0; $n < $presets; $n++ ) {
 				$picks = array();
@@ -2027,9 +2030,14 @@ final class BuildTabTest extends IntegrationTestCase {
 					'picks' => $picks,
 				);
 			}
+			$document = KitDocuments::slots();
+			for ( $n = 0; $n < $defaulted; $n++ ) {
+				$document['slots'][ $n ]['default'] = $defaults[ $n ];
+			}
 			return KitFactory::kit(
-				'Complete ' . $presets,
+				'Complete ' . $presets . ' ' . $defaulted,
 				array(
+					Options::META_KIT_SLOTS   => $document,
 					Options::META_KIT_PRESETS => array(
 						'schema_version' => 1,
 						'presets'        => $rows,
@@ -2043,11 +2051,15 @@ final class BuildTabTest extends IntegrationTestCase {
 			$before = $wpdb->num_queries;
 			$panel  = $this->panel( $product );
 			self::assertStringContainsString( 'Part 0', $panel );
+			self::assertStringContainsString( 'Default 0', $panel );
 			return $wpdb->num_queries - $before;
 		};
-		$one = $kit( 1 );
-		$six = $kit( 6 );
+		$one  = $kit( 1, 1 );
+		$six  = $kit( 6, 1 );
+		$five = $kit( 1, 5 );
 		self::assertStringContainsString( 'Part 23', $this->panel( $six ), 'the sixth preset names its parts' );
+		self::assertStringContainsString( 'Default 4', $this->panel( $five ), 'the fifth slot names its default' );
 		self::assertSame( $queries( $one ), $queries( $six ), 'six presets of four parts ask what one asks' );
+		self::assertSame( $queries( $one ), $queries( $five ), 'five slots\' defaults ask what one asks' );
 	}
 }

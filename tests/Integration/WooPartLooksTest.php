@@ -27,6 +27,12 @@ use WC_Product_Variation;
  */
 final class WooPartLooksTest extends IntegrationTestCase {
 
+	/**
+	 * When something that fires none of WooCommerce's hooks saves the part: a fixed time later than any run's own
+	 * save, where `time() + 60` read the wall clock (the 1.11.0 audit's ALL-L4-5).
+	 */
+	private const string SAVED_SINCE = '2036-01-01 00:00:00';
+
 	private function looks(): PartLooks {
 		return $this->service( PartLooks::class );
 	}
@@ -182,7 +188,7 @@ final class WooPartLooksTest extends IntegrationTestCase {
 			$wpdb->posts,
 			array(
 				'post_title'        => 'After',
-				'post_modified_gmt' => gmdate( 'Y-m-d H:i:s', time() + 60 ),
+				'post_modified_gmt' => self::SAVED_SINCE,
 			),
 			array( 'ID' => $id )
 		);

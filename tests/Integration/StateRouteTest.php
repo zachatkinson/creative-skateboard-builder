@@ -9,10 +9,20 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Adapter\WooPartCards;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\MoneyError;
+use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
+use CreativeBranding\SkateboardBuilder\Health\SiteHealth;
+use CreativeBranding\SkateboardBuilder\Hooks\CardHooks;
+use CreativeBranding\SkateboardBuilder\Port\Cart;
+use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
+use CreativeBranding\SkateboardBuilder\Port\Tally;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Rest\PrivateAnswers;
 use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
@@ -22,6 +32,7 @@ use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PackMeta;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderUrl;
@@ -29,6 +40,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Plugin;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
+use CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector;
 use WC_Product_Simple;
 use WP_Locale_Switcher;
 use WP_REST_Request;
@@ -41,6 +53,11 @@ use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments as StoredDocuments;
  * rate limit with its 429 and `Retry-After`.
  */
 final class StateRouteTest extends IntegrationTestCase {
+
+	/**
+	 * The rate limit's still clock: twenty seconds into a minute (ALL-L3-15).
+	 */
+	private const int STILL = 1_800_000_020;
 
 	/**
 	 * The kit.
@@ -79,13 +96,13 @@ final class StateRouteTest extends IntegrationTestCase {
 		$this->switcher = $GLOBALS['wp_locale_switcher'] ?? null;
 		parent::set_up();
 		// What keeps each slot's kept parts current (D-116).
-		$this->service( \CreativeBranding\SkateboardBuilder\Hooks\CardHooks::class )->register();
+		$this->service( CardHooks::class )->register();
 		$_SERVER['REMOTE_ADDR'] = '203.0.113.7';
 		// WordPress's test case puts the hooks back as they were after each test, and the plugin adds its own once.
 		rest_get_server();
 		$this->service( StateRoute::class )->register();
 		// Every route's answers kept out of caches by one filter (D-2287).
-		$this->service( \CreativeBranding\SkateboardBuilder\Rest\PrivateAnswers::class )->register();
+		$this->service( PrivateAnswers::class )->register();
 		$this->restRoutes();
 
 		$decks  = self::factory()->term->create( array( 'taxonomy' => 'product_cat' ) );
@@ -157,7 +174,6 @@ final class StateRouteTest extends IntegrationTestCase {
 	}
 
 	public function tear_down(): void {
-		unset( $_SERVER['REMOTE_ADDR'] );
 		remove_all_filters( 'get_available_languages' );
 		$GLOBALS['wp_locale_switcher'] = $this->switcher;
 		parent::tear_down();
@@ -266,10 +282,7 @@ final class StateRouteTest extends IntegrationTestCase {
 		foreach ( $headers as $name => $value ) {
 			$request->set_header( $name, $value );
 		}
-		$server   = rest_get_server();
-		$response = apply_filters( 'rest_post_dispatch', rest_ensure_response( $server->dispatch( $request ) ), $server, $request );
-		self::assertInstanceOf( WP_REST_Response::class, $response );
-		return $response;
+		return self::dispatched( $request );
 	}
 
 	/**
@@ -418,7 +431,7 @@ final class StateRouteTest extends IntegrationTestCase {
 	// `cbuild_unavailable` and logged once, and a build the shop's currency cannot price keeps its own answer.
 	public function test_a_failure_the_route_did_not_expect_is_answered_unavailable_and_logged_once(): void {
 		$unpriced = static function (): never {
-			throw \CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney::because( \CreativeBranding\SkateboardBuilder\Domain\Kit\MoneyError::TooManyDecimals );
+			throw InvalidMoney::because( MoneyError::TooManyDecimals );
 		};
 		add_filter( 'cbuild_price_context', $unpriced );
 		try {
@@ -432,7 +445,7 @@ final class StateRouteTest extends IntegrationTestCase {
 			throw new \RuntimeException( 'A plugin of the shop broke.' );
 		};
 		add_filter( 'cbuild_price_context', $broken );
-		\CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$lines = array();
+		LogCollector::$lines = array();
 		try {
 			$first  = $this->ask();
 			$second = $this->ask();
@@ -444,7 +457,7 @@ final class StateRouteTest extends IntegrationTestCase {
 			self::assertSame( 'cbuild_unavailable', $answer->get_data()['code'] ?? null );
 			self::assertSame( 'The builder could not answer just now. Try again in a moment.', $answer->get_data()['message'] ?? null, 'nothing of the failure' );
 		}
-		$logged = array_values( array_filter( \CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$lines, static fn( string $line ): bool => str_starts_with( $line, 'The state route could not answer.' ) ) );
+		$logged = array_values( array_filter( LogCollector::$lines, static fn( string $line ): bool => str_starts_with( $line, 'The state route could not answer.' ) ) );
 		self::assertCount( 1, $logged, 'logged once' );
 		self::assertStringContainsString( 'RuntimeException', $logged[0] );
 		self::assertStringNotContainsString( 'A plugin of the shop broke.', $logged[0], 'the class and the code, not the message (SEC-4)' );
@@ -459,14 +472,14 @@ final class StateRouteTest extends IntegrationTestCase {
 			throw new \RuntimeException( 'no row for shopper+1@example.com from 203.0.113.7', 28 );
 		};
 		add_filter( 'cbuild_price_context', $broken );
-		\CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$entries = array();
+		LogCollector::$entries = array();
 		try {
 			$answer = $this->ask();
 		} finally {
 			remove_filter( 'cbuild_price_context', $broken );
 		}
 		self::assertSame( 'cbuild_unavailable', $answer->get_data()['code'] ?? null );
-		$entries = array_values( array_filter( \CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$entries, static fn( array $entry ): bool => 'The state route could not answer.' === $entry['message'] ) );
+		$entries = array_values( array_filter( LogCollector::$entries, static fn( array $entry ): bool => 'The state route could not answer.' === $entry['message'] ) );
 		self::assertCount( 1, $entries, 'the failure is logged' );
 		self::assertSame( array( \RuntimeException::class, 28 ), array( $entries[0]['context']['class'] ?? null, $entries[0]['context']['code'] ?? null ) );
 		self::assertStringNotContainsString( 'example.com', (string) wp_json_encode( $entries[0] ), 'the message stays out of the log' );
@@ -482,7 +495,7 @@ final class StateRouteTest extends IntegrationTestCase {
 			throw new \RuntimeException( 'The limiter broke.' );
 		};
 		add_filter( 'pre_option_' . Options::SETTINGS, $broken );
-		\CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$lines = array();
+		LogCollector::$lines = array();
 		try {
 			foreach ( array( 900000001, 900000002, 900000003 ) as $kit ) {
 				$answer = $this->ask( array(), $kit );
@@ -498,7 +511,7 @@ final class StateRouteTest extends IntegrationTestCase {
 			$marks = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE option_name LIKE %s', $wpdb->options, $wpdb->esc_like( '_transient_cbuild_logged_route' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The test reads the marks' rows.
 			self::assertSame( 1, $marks, 'one mark for the failure, not one for each ID a visitor names' );
 		}
-		$logged = array_values( array_filter( \CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$lines, static fn( string $line ): bool => str_starts_with( $line, 'The state route could not answer.' ) ) );
+		$logged = array_values( array_filter( LogCollector::$lines, static fn( string $line ): bool => str_starts_with( $line, 'The state route could not answer.' ) ) );
 		self::assertCount( 1, $logged );
 		self::assertStringContainsString( '900000001', $logged[0], 'the kit asked about stays in the line' );
 	}
@@ -538,7 +551,7 @@ final class StateRouteTest extends IntegrationTestCase {
 		self::assertNotNull( $shown );
 		self::assertSame( json_decode( (string) wp_json_encode( $shown['view'] ), true ), $answer['view'], 'the kit\'s own builder, not the page with a password' );
 		self::assertNotContains( array( 'name' => 'page_id', 'value' => (string) $page ), $answer['view']['carry'] );
-		self::assertFalse( Plugin::container()->get( \CreativeBranding\SkateboardBuilder\Front\BuilderPlace::class )->opens( $page, $this->kit ), 'nor is it offered on the Build tab' );
+		self::assertFalse( Plugin::container()->get( BuilderPlace::class )->opens( $page, $this->kit ), 'nor is it offered on the Build tab' );
 	}
 
 	public function test_a_build_link_is_answered_with_the_view_the_page_would_show(): void {
@@ -824,9 +837,9 @@ final class StateRouteTest extends IntegrationTestCase {
 			},
 			fn (): StateAnswer => $this->service( StateAnswer::class ),
 			fn (): RateLimit => $this->service( RateLimit::class ),
-			fn (): \CreativeBranding\SkateboardBuilder\Port\Cart => $this->service( \CreativeBranding\SkateboardBuilder\Port\Cart::class ),
+			fn (): Cart => $this->service( Cart::class ),
 			fn (): Builder => $this->service( Builder::class ),
-			$this->service( \CreativeBranding\SkateboardBuilder\Front\BuilderPlace::class )
+			$this->service( BuilderPlace::class )
 		);
 		foreach ( array(
 			array( 'picks' => array( 'sail' => '5' ) ),
@@ -881,7 +894,7 @@ final class StateRouteTest extends IntegrationTestCase {
 		// Another plugin's route, and one of this plugin's own that is not the state route, are left as they are.
 		// The other route is registered here, not left to whichever test ran before, and on a network Site Health
 		// is the super admin's.
-		$this->service( \CreativeBranding\SkateboardBuilder\Health\SiteHealth::class )->register();
+		$this->service( SiteHealth::class )->register();
 		$this->restRoutes();
 		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
 		wp_set_current_user( $admin );
@@ -890,14 +903,12 @@ final class StateRouteTest extends IntegrationTestCase {
 		}
 		foreach ( array( '/wp/v2/types', '/cbuild/v1/site-health/catalogue-check' ) as $route ) {
 			$request  = new WP_REST_Request( 'GET', $route );
-			$response = apply_filters( 'rest_post_dispatch', rest_ensure_response( rest_get_server()->dispatch( $request ) ), rest_get_server(), $request );
+			$response = self::dispatched( $request );
 			self::assertSame( 200, $response->get_status() );
 			self::assertArrayNotHasKey( 'Cache-Control', $response->get_headers(), $route );
 		}
 	}
 
-	// Spec review of milestone 7, should-fix: the picture's written description had no test in French. Spec, The
-	// picture: "a written description of the build"; Internationalisation: no sentence is built by joining words.
 	/**
 	 * #90: the route's own time and queries, in a Server-Timing header, to a signed-in user who can manage WooCommerce
 	 * alone, so the priming work can be measured on a real host (Zach, 22 November: shop managers only, no filter).
@@ -947,6 +958,8 @@ final class StateRouteTest extends IntegrationTestCase {
 		wp_set_current_user( 0 );
 	}
 
+	// Spec review of milestone 7, should-fix: the picture's written description had no test in French. Spec, The
+	// picture: "a written description of the build"; Internationalisation: no sentence is built by joining words.
 	public function test_the_pictures_description_and_the_status_after_it_are_in_the_language_asked_for(): void {
 		add_filter( 'get_available_languages', static fn( array $languages ): array => array_merge( $languages, array( 'fr_CA' ) ) );
 		$GLOBALS['wp_locale_switcher'] = new WP_Locale_Switcher();
@@ -1055,36 +1068,44 @@ final class StateRouteTest extends IntegrationTestCase {
 		return $statuses;
 	}
 
+	/**
+	 * Runs the work with the route's rate limit on a clock held still, twenty seconds into a minute of its own, so no
+	 * minute turns between the requests (the 1.11.0 audit's ALL-L3-15). Each test takes its own minute, so a count
+	 * another left is never this one's. The route builds its limit through the container each request; the limit
+	 * it had is put back after.
+	 *
+	 * @template T
+	 * @param int           $minute Which minute after the fixed clock's start.
+	 * @param callable(): T $work   The requests.
+	 * @return T
+	 */
+	private function onStillClock( int $minute, callable $work ): mixed {
+		$was = $this->service( RateLimit::class );
+		$this->container()->set( RateLimit::class, new RateLimit( $this->service( Tally::class ), new FakeClock( self::STILL + 60 * $minute ), $this->service( ShopSettings::class ) ) );
+		try {
+			return $work();
+		} finally {
+			$this->container()->set( RateLimit::class, $was );
+		}
+	}
+
 	public function test_an_address_over_the_limit_is_told_to_wait_and_another_address_is_not(): void {
 		$this->terms( 10 );
-
-		// The clock is the real one, so a minute may turn during the run: 25 requests cross at most one such turn,
-		// and a limit of 10 is passed on one side of it or the other.
-		$statuses = $this->statuses( 25 );
-		self::assertSame( array_fill( 0, 10, 200 ), array_slice( $statuses, 0, 10 ), 'The first ten are answered.' );
-		self::assertContains( 429, array_slice( $statuses, 10, 11 ), 'By the twenty-first at the latest, one is refused.' );
-
-		$refused = $this->ask();
-		if ( 429 !== $refused->get_status() ) {
-			// The minute turned just now: this one has ten more.
-			$this->statuses( 10 );
-			$refused = $this->ask();
-		}
-		self::assertSame( 429, $refused->get_status() );
+		[ $statuses, $refused ] = $this->onStillClock( 0, fn (): array => array( $this->statuses( 10 ), $this->ask() ) );
+		self::assertSame( array_fill( 0, 10, 200 ), $statuses, 'The first ten are answered.' );
+		self::assertSame( 429, $refused->get_status(), 'and the eleventh is refused' );
 		$wait = $refused->get_headers()['Retry-After'] ?? null;
-		self::assertIsString( $wait );
-		self::assertMatchesRegularExpression( '/\A[1-9][0-9]?\z/', $wait );
-		self::assertLessThanOrEqual( 60, (int) $wait );
+		self::assertSame( '40', $wait, 'the seconds left in the minute, twenty seconds in' );
 		self::assertSame( 'no-store', $refused->get_headers()['Cache-Control'] ?? null );
 		$body = self::body( $refused );
 		self::assertSame( array( 'code', 'message', 'data' ), array_keys( $body ), 'The shape of any REST error.' );
 		self::assertSame( 'cbuild_rate_limited', $body['code'] );
 		self::assertSame( 429, $body['data']['status'] );
 		// Spec (configurator): Search, "After a 429 the step keeps its last results and says when to try again."
-		self::assertSame( sprintf( 1 === (int) $wait ? 'Too many requests. Try again in %s second.' : 'Too many requests. Try again in %s seconds.', $wait ), $body['message'] );
+		self::assertSame( 'Too many requests. Try again in 40 seconds.', $body['message'] );
 
 		$_SERVER['REMOTE_ADDR'] = '203.0.113.8';
-		self::assertSame( 200, $this->ask()->get_status() );
+		self::assertSame( 200, $this->onStillClock( 0, fn (): int => $this->ask()->get_status() ), 'another address, the same minute' );
 	}
 
 	// The 1.6.0 audit's S10-4: the limit's refusal is worded in the language asked for, as every other answer is.
@@ -1098,15 +1119,15 @@ final class StateRouteTest extends IntegrationTestCase {
 			return $translation;
 		};
 		$this->terms( 10 );
-		$this->statuses( 21 );
-		// The refusal counts its seconds, so it is worded through _n().
-		add_filter( 'ngettext_creative-skateboard-builder', $spy );
-		$refused = $this->ask( array( 'locale' => 'fr_CA' ) );
-		if ( 429 !== $refused->get_status() ) {
-			$this->statuses( 10 );
-			$during  = array();
-			$refused = $this->ask( array( 'locale' => 'fr_CA' ) );
-		}
+		$refused = $this->onStillClock(
+			1,
+			function () use ( $spy ): WP_REST_Response {
+				$this->statuses( 10 );
+				// The refusal counts its seconds, so it is worded through _n().
+				add_filter( 'ngettext_creative-skateboard-builder', $spy );
+				return $this->ask( array( 'locale' => 'fr_CA' ) );
+			}
+		);
 		remove_filter( 'ngettext_creative-skateboard-builder', $spy );
 		self::assertSame( 429, $refused->get_status() );
 		self::assertSame( array( 'fr_CA' ), array_keys( $during ), 'the refusal was worded in French' );
@@ -1115,12 +1136,13 @@ final class StateRouteTest extends IntegrationTestCase {
 
 	public function test_a_request_over_the_limit_reads_no_kit(): void {
 		$this->terms( 10 );
-		$this->statuses( 21 );
-		$refused = $this->ask( array(), 999999 );
-		if ( 429 !== $refused->get_status() ) {
-			$this->statuses( 10 );
-			$refused = $this->ask( array(), 999999 );
-		}
+		$refused = $this->onStillClock(
+			2,
+			function (): WP_REST_Response {
+				$this->statuses( 10 );
+				return $this->ask( array(), 999999 );
+			}
+		);
 		self::assertSame( 429, $refused->get_status(), 'Refused before the kit is looked for: a 404 would have cost a product read.' );
 	}
 
@@ -1235,8 +1257,8 @@ final class StateRouteTest extends IntegrationTestCase {
 		// The saves' own request ends, and forgets the cards they moved, before a shopper's comes: in one process, the
 		// first read of a card would forget them, and the looks read beside it, part way through the request counted.
 		$settled = function (): void {
-			$cards = $this->service( \CreativeBranding\SkateboardBuilder\Port\PartCards::class );
-			self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Adapter\WooPartCards::class, $cards );
+			$cards = $this->service( PartCards::class );
+			self::assertInstanceOf( WooPartCards::class, $cards );
 			$cards->settle();
 		};
 		$more = function ( int $upTo ) use ( $decks, $layered, $settled ): void {
@@ -1462,11 +1484,10 @@ final class StateRouteTest extends IntegrationTestCase {
 			WC()->customer = null;
 			WC()->session  = null;
 		};
-		$timed = function () use ( $fresh ): float {
+		// Timed no more: the three timings went to STDERR on every run and held nothing (the 1.11.0 audit's ALL-L3-20).
+		$timed = function () use ( $fresh ): void {
 			$fresh();
-			$started = hrtime( true );
 			self::assertSame( 200, $this->ask()->get_status() );
-			return ( hrtime( true ) - $started ) / 1e6;
 		};
 		$services = array( 'api64.ipify.org', 'ipecho.net', 'ident.me', 'tnedi.me' );
 		try {
@@ -1478,22 +1499,21 @@ final class StateRouteTest extends IntegrationTestCase {
 			// Shown with tax, and no MaxMind database: the first request asks one service, as any page would.
 			update_option( 'woocommerce_tax_display_shop', 'incl' );
 			delete_transient( 'external_ip_address_203.0.113.7' );
-			$first = $timed();
+			$timed();
 			self::assertCount( 1, $asked );
 			self::assertContains( $asked[0], $services );
 
 			$asked = array();
-			$next  = $timed();
+			$timed();
 			self::assertSame( array(), $asked, "the next: the address WooCommerce kept for this guest's" );
 
 			// With MaxMind's database, which answers WooCommerce's own filter: nothing goes out.
 			delete_transient( 'external_ip_address_203.0.113.7' );
 			$maxmind = static fn (): string => 'CA';
 			add_filter( 'woocommerce_geolocate_ip', $maxmind );
-			$local = $timed();
+			$timed();
 			remove_filter( 'woocommerce_geolocate_ip', $maxmind );
 			self::assertSame( array(), $asked, 'MaxMind: no request' );
-			fwrite( STDERR, sprintf( "\nGeolocation: a guest's first request %.1f ms with the service answering at once, the next %.1f ms, with MaxMind %.1f ms.\n", $first, $next, $local ) );
 		} finally {
 			remove_filter( 'pre_http_request', $answer, 10 );
 			delete_transient( 'external_ip_address_203.0.113.7' );
@@ -1513,7 +1533,7 @@ final class StateRouteTest extends IntegrationTestCase {
 		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( '_transient_cbuild_rate_' ) . '%', $wpdb->esc_like( '_transient_timeout_cbuild_rate_' ) . '%' ) );
 		wp_cache_flush();
 		$this->terms( 10 );
-		$this->statuses( 3 );
+		$this->onStillClock( 3, fn (): array => $this->statuses( 3 ) );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- the test reads what the route left behind.
 		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT option_name, option_value FROM {$wpdb->options} WHERE option_name LIKE %s OR option_value LIKE %s", '%203.0.113.7%', '%203.0.113.7%' ) );
@@ -1536,14 +1556,11 @@ final class StateRouteTest extends IntegrationTestCase {
 					$counts[] = $entry[0];
 				}
 				$expires = (int) get_option( '_transient_timeout_' . substr( $name, strlen( '_transient_' ) ) );
-				self::assertLessThanOrEqual( time() + 120, $expires, 'Gone within two minutes.' );
-				self::assertGreaterThan( time(), $expires );
+				self::assertLessThanOrEqual( $this->now() + 120, $expires, 'Gone within two minutes.' );
+				self::assertGreaterThan( $this->now(), $expires );
 			}
-			// The three requests are counted under the minute each was made in (Service\RateLimit), and the clock is the
-			// real one: a minute that turns between them splits them over two keys, 2 and 1 (CI run 44174950072,
-			// hpos-off). Together the counts are the three requests, every one.
-			self::assertSame( 3, array_sum( $counts ) );
-			self::assertLessThanOrEqual( 2, count( $counts ), 'One minute, or two when one turns between the requests.' );
+			// The three requests are counted under the one minute the still clock is in (Service\RateLimit).
+			self::assertSame( array( 3 ), $counts, 'One key, counting the three requests' );
 		}
 	}
 
@@ -2439,7 +2456,7 @@ final class StateRouteTest extends IntegrationTestCase {
 		self::assertIsArray( $kept, 'the save\'s index job read the photo' );
 		self::assertSame( 'raw', $kept['answer']['finish'] ?? null );
 		if ( ! wp_using_ext_object_cache() ) {
-			self::assertGreaterThan( time() + 29 * DAY_IN_SECONDS, (int) get_option( '_transient_timeout_cbuild_part_colour_' . $photo ), 'kept as long as a wheel\'s face' );
+			self::assertGreaterThan( $this->now() + 29 * DAY_IN_SECONDS, (int) get_option( '_transient_timeout_cbuild_part_colour_' . $photo ), 'kept as long as a wheel\'s face' );
 		}
 
 		// The photo's bytes made black, the file's time kept: a decode would now read the trucks black.

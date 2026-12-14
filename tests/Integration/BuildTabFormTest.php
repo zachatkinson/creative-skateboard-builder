@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
+use CreativeBranding\SkateboardBuilder\Tests\Support\FormDescription;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PluginFrench;
@@ -67,10 +68,7 @@ final class BuildTabFormTest extends IntegrationTestCase {
 	 * @return array<string, mixed>
 	 */
 	private static function described( string $panel ): array {
-		self::assertSame( 1, preg_match( '#<script type="application/json" class="cbuild-form__description">(.*?)</script>#s', $panel, $found ), 'the panel carries its description' );
-		$described = json_decode( $found[1], true );
-		self::assertIsArray( $described );
-		return $described;
+		return FormDescription::one( $panel );
 	}
 
 	/**

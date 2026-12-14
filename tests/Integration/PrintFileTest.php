@@ -12,15 +12,35 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLayout;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
+use CreativeBranding\SkateboardBuilder\Health\PrintHealth;
+use CreativeBranding\SkateboardBuilder\Install\Activator;
+use CreativeBranding\SkateboardBuilder\Install\Deactivator;
+use CreativeBranding\SkateboardBuilder\Plugin;
+use CreativeBranding\SkateboardBuilder\Port\DiskSpace;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
+use CreativeBranding\SkateboardBuilder\Port\GraphicHolds;
+use CreativeBranding\SkateboardBuilder\Port\GraphicPrints;
+use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
+use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
+use CreativeBranding\SkateboardBuilder\Port\PrintImages;
+use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
+use CreativeBranding\SkateboardBuilder\Service\GraphicLeftovers;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
+use CreativeBranding\SkateboardBuilder\Service\PrintFiles;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
+use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
+use CreativeBranding\SkateboardBuilder\Tests\Support\ImageMagick;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\OwnGdEditor;
 use CreativeBranding\SkateboardBuilder\Tests\Support\OwnImagickEditor;
+use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
 use DateTimeImmutable;
 use Imagick;
 use WC_Order;
@@ -186,7 +206,7 @@ final class PrintFileTest extends IntegrationTestCase {
 		self::assertSame( 1, array_count_values( $types )['iCCP'] );
 		self::assertSame( 0644, fileperms( $path ) & 0777 );
 		$folder = $this->service( GraphicFiles::class );
-		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Port\GraphicPrints::class, $folder );
+		self::assertInstanceOf( GraphicPrints::class, $folder );
 		self::assertSame( array( $name ), $folder->prints( self::TOKEN ), 'no file half written is left beside it' );
 	}
 
@@ -222,7 +242,7 @@ final class PrintFileTest extends IntegrationTestCase {
 		self::assertContains( 'No print file was made for Deck to print: the server couldn\'t read the graphic or write the file. Make it again from the Your own graphic box.', $this->notes() );
 		self::assertSame( $made, hash_file( 'sha256', $path ), 'the file made before is whole' );
 		$folder = $this->service( GraphicFiles::class );
-		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Port\GraphicPrints::class, $folder );
+		self::assertInstanceOf( GraphicPrints::class, $folder );
 		self::assertSame( array( $name ), $folder->prints( self::TOKEN ), 'and none half written beside it' );
 	}
 
@@ -277,9 +297,9 @@ final class PrintFileTest extends IntegrationTestCase {
 	}
 
 	// Where ImageMagick is the image library it makes the file instead, under its own limits, which it leaves as they
-	// were (D-2686): the 222 MB file GD has no room for above is made.
+	// were (D-2686): the 194 MB file GD has no room for above is made.
 	public function test_imagemagick_makes_the_file_gd_has_no_room_for_and_puts_its_limits_back(): void {
-		self::assertTrue( class_exists( Imagick::class ), 'the integration site has ImageMagick' );
+		ImageMagick::required();
 		update_option( 'cbuild_settings', array() );
 		$this->with_memory( 64 );
 		$memory = Imagick::getResourceLimit( Imagick::RESOURCETYPE_MEMORY );
@@ -332,7 +352,7 @@ final class PrintFileTest extends IntegrationTestCase {
 		$this->make_due_files();
 		self::assertSame( '', $this->line()->get_meta( GraphicLineKeys::PRINT, true ) );
 		self::assertContains( self::PAST_SIDE, $this->notes() );
-		$health = $this->service( \CreativeBranding\SkateboardBuilder\Health\PrintHealth::class );
+		$health = $this->service( PrintHealth::class );
 		$tests  = $health->tests( array( 'direct' => array() ) );
 		self::assertIsArray( $tests );
 		self::assertSame( array( $health, 'limited' ), $tests['direct']['cbuild_graphic_print']['test'] ?? null, 'Site Health has the test where ImageMagick makes the file' );
@@ -399,27 +419,27 @@ final class PrintFileTest extends IntegrationTestCase {
 	// being made. It is logged by class and code, noted on the order as not made, and thrown again for the queue.
 	public function test_a_job_that_throws_is_logged_noted_and_thrown_again(): void {
 		$this->approve();
-		$container = \CreativeBranding\SkateboardBuilder\Plugin::container();
-		$was       = $container->get( \CreativeBranding\SkateboardBuilder\Service\PrintFiles::class );
-		$logger    = new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger();
-		$logged    = $container->get( \CreativeBranding\SkateboardBuilder\Port\Logger::class );
-		$images    = new class() implements \CreativeBranding\SkateboardBuilder\Port\PrintImages {
+		$container = Plugin::container();
+		$was       = $container->get( PrintFiles::class );
+		$logger    = new FakeLogger();
+		$logged    = $container->get( Logger::class );
+		$images    = new class() implements PrintImages {
 			public function room(): ?int {
 				return null;
 			}
 
-			public function limits( string $type ): ?\CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLimits {
+			public function limits( string $type ): ?PrintLimits {
 				return null;
 			}
 
-			public function make( string $from, \CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLayout $layout, string $to, string $type ): bool {
+			public function make( string $from, PrintLayout $layout, string $to, string $type ): bool {
 				throw new \RuntimeException( 'shopper+7@example.com', 7 );
 			}
 		};
-		$container->set( \CreativeBranding\SkateboardBuilder\Port\Logger::class, $logger );
+		$container->set( Logger::class, $logger );
 		$container->set(
-			\CreativeBranding\SkateboardBuilder\Service\PrintFiles::class,
-			new \CreativeBranding\SkateboardBuilder\Service\PrintFiles( $this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicReviews::class ), $this->service( GraphicStore::class ), $this->service( GraphicFiles::class ), $images, $this->service( \CreativeBranding\SkateboardBuilder\Port\PrintTerms::class ), $this->service( \CreativeBranding\SkateboardBuilder\Port\DiskSpace::class ), $this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicTerms::class ) )
+			PrintFiles::class,
+			new PrintFiles( $this->service( GraphicReviews::class ), $this->service( GraphicStore::class ), $this->service( GraphicFiles::class ), $images, $this->service( PrintTerms::class ), $this->service( DiskSpace::class ), $this->service( GraphicTerms::class ) )
 		);
 		try {
 			$this->make_due_files();
@@ -427,8 +447,8 @@ final class PrintFileTest extends IntegrationTestCase {
 		} catch ( \RuntimeException $thrown ) {
 			self::assertSame( 7, $thrown->getCode() );
 		} finally {
-			$container->set( \CreativeBranding\SkateboardBuilder\Service\PrintFiles::class, $was );
-			$container->set( \CreativeBranding\SkateboardBuilder\Port\Logger::class, $logged );
+			$container->set( PrintFiles::class, $was );
+			$container->set( Logger::class, $logged );
 		}
 		self::assertContains( 'No print file was made for Deck to print: the server couldn\'t read the graphic or write the file. Make it again from the Your own graphic box.', $this->notes() );
 		self::assertSame( '', $this->line()->get_meta( GraphicLineKeys::PRINT, true ) );
@@ -442,17 +462,17 @@ final class PrintFileTest extends IntegrationTestCase {
 	// queues the walk that queues it again for an approved line with no file, which deactivation's cancel left so.
 	public function test_activation_queues_the_print_file_an_approved_line_is_owed_in_its_own_group(): void {
 		// The order holds the graphic, as the checkout writes it: the walk finds a graphic's orders by its record.
-		$this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicHolds::class )->hold( self::TOKEN, $this->order->get_id() );
+		$this->service( GraphicHolds::class )->hold( self::TOKEN, $this->order->get_id() );
 		$this->approve();
 		$args = array(
 			'order' => $this->order->get_id(),
 			'item'  => $this->item,
 		);
 		self::assertTrue( as_has_scheduled_action( GraphicApproval::PRINT_JOB, $args, GraphicLineKeys::PRINT_GROUP ), 'filed in its own group' );
-		self::assertFalse( as_has_scheduled_action( GraphicApproval::PRINT_JOB, $args, \CreativeBranding\SkateboardBuilder\Support\Options::QUEUE_GROUP ) );
-		\CreativeBranding\SkateboardBuilder\Install\Deactivator::site();
+		self::assertFalse( as_has_scheduled_action( GraphicApproval::PRINT_JOB, $args, Options::QUEUE_GROUP ) );
+		Deactivator::site();
 		self::assertFalse( as_has_scheduled_action( GraphicApproval::PRINT_JOB, $args ), 'deactivation cancels it' );
-		\CreativeBranding\SkateboardBuilder\Install\Activator::site();
+		Activator::site();
 		self::assertTrue( as_has_scheduled_action( GraphicLineKeys::OWED, array( 'from' => 0 ), GraphicLineKeys::PRINT_GROUP ), 'activation queues the walk' );
 		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- the plugin's own job.
 		do_action_ref_array( GraphicLineKeys::OWED, array( 0 ) );
@@ -477,9 +497,9 @@ final class PrintFileTest extends IntegrationTestCase {
 			self::assertStringContainsString( '/shop [old]/', $path );
 			file_put_contents( $path, 'print' );
 			$folder = $this->service( GraphicFiles::class );
-			self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Port\GraphicPrints::class, $folder );
+			self::assertInstanceOf( GraphicPrints::class, $folder );
 			self::assertCount( 1, $folder->prints( self::TOKEN ) );
-			$this->service( \CreativeBranding\SkateboardBuilder\Service\GraphicLeftovers::class )->forget( self::TOKEN );
+			$this->service( GraphicLeftovers::class )->forget( self::TOKEN );
 			self::assertFileDoesNotExist( $path );
 		} finally {
 			remove_filter( 'upload_dir', $moved );
@@ -502,15 +522,15 @@ final class PrintFileTest extends IntegrationTestCase {
 		add_action( 'cbuild_graphic_refused', $hears, 10, 2 );
 		$this->approve();
 		self::assertSame( array( array( 'cbuild_graphic_approved', $this->order->get_id(), $this->item ) ), $heard );
-		self::assertContains( \CreativeBranding\SkateboardBuilder\Words\ReviewWords::approved( 'Deck to print' ), $this->notes() );
+		self::assertContains( ReviewWords::approved( 'Deck to print' ), $this->notes() );
 		// The line waits again, as a second deck's would, so it can be refused.
 		$line = $this->line();
 		$line->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->toArray() );
 		$line->save();
-		$reasons = \CreativeBranding\SkateboardBuilder\Words\ReviewWords::kept( $this->service( \CreativeBranding\SkateboardBuilder\Port\PrintTerms::class )->settings() );
+		$reasons = ReviewWords::kept( $this->service( PrintTerms::class )->settings() );
 		self::assertNull( $this->service( GraphicApproval::class )->refuse( $this->order->get_id(), $this->item, $reasons[0], $reasons, 1, 'by hand', 'failed %s' ) );
 		self::assertSame( array( 'cbuild_graphic_refused', $this->order->get_id(), $this->item ), $heard[1] ?? null );
-		self::assertContains( \CreativeBranding\SkateboardBuilder\Words\ReviewWords::unpaid(), $this->notes(), 'the order was not paid, and the note says nothing was refunded' );
+		self::assertContains( ReviewWords::unpaid(), $this->notes(), 'the order was not paid, and the note says nothing was refunded' );
 	}
 
 	public function test_the_print_file_goes_with_its_graphic(): void {

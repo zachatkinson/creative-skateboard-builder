@@ -261,16 +261,4 @@ final class GraphicSignedInTest extends CartTestCase {
 		self::assertSame( (string) strlen( $bytes ), $read->get_headers()['Content-Length'] ?? null );
 		return $bytes;
 	}
-
-	/**
-	 * Dispatch a request as the server would, its headers added.
-	 *
-	 * @param WP_REST_Request<array<string, mixed>> $request The request.
-	 */
-	private static function dispatched( WP_REST_Request $request ): WP_REST_Response {
-		$server   = rest_get_server();
-		$response = apply_filters( 'rest_post_dispatch', rest_ensure_response( $server->dispatch( $request ) ), $server, $request );
-		self::assertInstanceOf( WP_REST_Response::class, $response );
-		return $response;
-	}
 }
