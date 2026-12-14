@@ -1939,6 +1939,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3274 · The refusal reasons' setting shows the plugin's three it falls back to · 2026-12-14](#d-3274--the-refusal-reasons-setting-shows-the-plugins-three-it-falls-back-to--2026-12-14)
 - [D-3275 · The graphic editor is a grid at the builder's weight, so its held room is its height on Storefront too · 2026-12-14](#d-3275--the-graphic-editor-is-a-grid-at-the-builders-weight-so-its-held-room-is-its-height-on-storefront-too--2026-12-14)
 - [D-3276 · A JPEG kept at its own quality may be a few hundred bytes larger than the one sent · 2026-12-14](#d-3276--a-jpeg-kept-at-its-own-quality-may-be-a-few-hundred-bytes-larger-than-the-one-sent--2026-12-14)
+- [D-3277 · A visual shot waits for the fonts after the page is laid out at its full height, and again while a face loads · 2026-12-14](#d-3277--a-visual-shot-waits-for-the-fonts-after-the-page-is-laid-out-at-its-full-height-and-again-while-a-face-loads--2026-12-14)
 
 ## The decisions
 
@@ -27095,5 +27096,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Context.** #332, walk2 in the 1.10.0 release audit: a JPEG at 85 is kept at 85 (D-3081) and came back 140 B larger than the upload. The owner asked for a fix only if it was small.
 
 **Decision.** Accepted and recorded, with no code. Saving a JPEG again decodes it and encodes it anew. Even at the source's quality the encoder writes its own headers, Huffman tables and segment markers (ImageMagick or libgd's, not the camera's), so the byte count moves by a little either way. D-3081 measured a 12 MP photo at 85 coming in 2,832 B smaller and a 30 MP one 56,666 B smaller, and walk2's was 140 B larger, about 0.01 % of a photo of a megabyte. Keeping the sent bytes would take a lossless path (no re-encode), which the plugin can't take: the save strips the file's metadata, its location among it (D-2100), and turns a profiled image to sRGB (D-2237). The byte cap holds the saved file whatever its size (D-2298), and `GraphicDisplayTest::test_a_jpeg_sent_at_80_is_saved_at_80_and_no_larger` already allows 2 %.
+
+**Status:** Accepted.
+
+### D-3277 · A visual shot waits for the fonts after the page is laid out at its full height, and again while a face loads · 2026-12-14
+
+**Context.** #317: Storefront dark's start shots at tablet and phone width differed in whole runs of `tools/visual.sh` (13,250 and 13,071 pixels, every word a shade off and every box in place), then passed alone. `still()` read `document.fonts.ready` once, after it grew the screen to the page's height. That promise holds the faces loading when it is read. A face the page first asks for at the next layout (Storefront loads Source Sans Pro at 300, 400, 600 and 700, each a face of its own, and a word lower on a page grown to its height can be the first to use one) is not among them, so on a loaded runner the shot could be taken with the fallback's metrics.
+
+**Decision.** `still()` reads the page's layout and lets two frames be drawn before it awaits `document.fonts.ready`, and does it again while `document.fonts.status` is still `loading`. A face the grown page needs has then been asked for before the wait. No timeout is raised and no baseline changes.
+
+**Tests.** A flake, with no red on demand: on a quiet lane every face Storefront dark's start uses was loaded at the first `ready` (probe, 14 December). The whole visual set, `bash tools/lane.sh 1 bash tools/visual.sh` on a freshly reset site, 38 of 38 passed with the change.
 
 **Status:** Accepted.
