@@ -1967,6 +1967,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3298 · Where the graphic leaves an edge bare, the editor says it is blank, not also that it may be cut off · 2026-12-14](#d-3298--where-the-graphic-leaves-an-edge-bare-the-editor-says-it-is-blank-not-also-that-it-may-be-cut-off--2026-12-14)
 - [D-3299 · A placement past covering is brought back only along the axis that broke cover, not to the old hold sideways · 2026-12-14](#d-3299--a-placement-past-covering-is-brought-back-only-along-the-axis-that-broke-cover-not-to-the-old-hold-sideways--2026-12-14)
 - [D-3300 · The review says why a graphic under the floor can't go to the cart, and holds Add to cart · 2026-12-14](#d-3300--the-review-says-why-a-graphic-under-the-floor-cant-go-to-the-cart-and-holds-add-to-cart--2026-12-14)
+- [D-3450 · The builder's init listeners end at reset(), and the tests no longer step around them · 2026-12-14](#d-3450--the-builders-init-listeners-end-at-reset-and-the-tests-no-longer-step-around-them--2026-12-14)
 
 ## The decisions
 
@@ -27477,3 +27478,13 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Tests.** `GraphicCheckoutTest::test_the_review_says_why_a_graphic_under_the_floor_cant_go_to_the_cart_and_holds_add_to_cart`; `GraphicHeldTest`'s two; `proof.spec.ts`, "says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart", on chromium-desktop, chromium-phone and no-js. Red before: `Undefined array key "refused"` (GraphicCheckoutTest.php:219); the spec, with the template and the builder as they were, "expect(locator).toBeVisible() failed … Received: hidden" at the error summary (proof.spec.ts:586, chromium-desktop). Break: `onto()` leaving every view as it was: `GraphicHeldTest`'s first test red.
 
 **Status:** Accepted. Owner flag: the brief asked that the cart say it too "if they get there". With Add to cart held they no longer get there with it; a notice WooCommerce keeps from a crafted add is printed where the theme prints WooCommerce's notices, which the lane's block cart doesn't. Nothing was added there.
+
+### D-3450 · The builder's init listeners end at reset(), and the tests no longer step around them · 2026-12-14
+
+**Context.** ALL-L5-4 (the 1.11.0 release audit): init put seven listeners on the builder and two on its document, and `reset()` removed none. With Vitest's shuffle on, the listeners alive in a test depended on the tests before it, and two tests in `store.test.ts` stopped their events short to step around an earlier test's builder.
+
+**Decision.** init's listeners take the signal of an `AbortController` the module keeps. The next init aborts it first, and `reset()` aborts it through `forgetListeners()`, so a test's new page hears only its own builder. The two `stopPropagation` workarounds are gone. On a shopper's page init runs once, so nothing changes there; a second init no longer doubles the listeners.
+
+**Tests.** `reset.test.ts`, "forgets the listeners init put on the builder and its page". Red before the fix: "expected null to be '12'", the settle heard by the forgotten builder's listener.
+
+**Status:** Accepted.

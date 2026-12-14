@@ -4,7 +4,7 @@
  * that never had it.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { setConfig, setElement } from './support/interactivity';
+import { setConfig, setElement, stores } from './support/interactivity';
 import { NAME } from '../../assets/src/builder/name';
 import '../../assets/src/builder/view';
 import { reset } from '../../assets/src/builder/reset';
@@ -223,5 +223,32 @@ describe( 'reset()', () => {
 		button.dispatchEvent( up );
 		vi.runAllTimers();
 		expect( clicked ).not.toHaveBeenCalled();
+	} );
+
+	// ALL-L5-4 (the 1.11.0 release audit): init's listeners on the builder and its document stayed after reset(), so
+	// each test heard every earlier test's builder, and two tests stopped the event short to step around them.
+	it( 'forgets the listeners init put on the builder and its page', () => {
+		document.body.innerHTML =
+			'<div class="cbuild" data-picked="12"><button type="button">Next</button></div>';
+		const builder = document.querySelector< HTMLElement >( '.cbuild' )!;
+		setElement( builder );
+		Object.defineProperty( document, 'elementsFromPoint', {
+			value: () => [],
+			configurable: true,
+		} );
+		(
+			stores.get( NAME )!.definition as {
+				callbacks: { init: () => void };
+			}
+		 ).callbacks.init();
+		reset();
+		const settle = new Event( 'animationend', { bubbles: true } );
+		Object.defineProperty( settle, 'animationName', {
+			value: 'cbuild-settle',
+		} );
+		builder.dispatchEvent( settle );
+		expect( builder.getAttribute( 'data-picked' ) ).toBe( '12' );
+		delete ( document as { elementsFromPoint?: unknown } )
+			.elementsFromPoint;
 	} );
 } );

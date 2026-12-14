@@ -13,6 +13,21 @@ import { scrollReady } from './early-scroll';
 import { rendered } from './show';
 import { root, rooted } from './root';
 import { state } from './store-state';
+
+/**
+ * What ends the listeners init put on the builder and its page: aborted by the next init, and by reset() for a test's
+ * new page (ALL-L5-4, D-3450).
+ */
+let heard: AbortController | null = null;
+
+/**
+ * End the listeners init put on the builder and its page.
+ */
+export function forgetListeners(): void {
+	heard?.abort();
+	heard = null;
+}
+
 export const builderCallbacks = {
 	/**
 	 * Say on the builder whether an answer is awaited: its root is no region, so no directive binds it (D-296).
@@ -46,24 +61,35 @@ export const builderCallbacks = {
 		state.live = true;
 		// On a phone the cards come first, and the filters wait behind their button (spec: Phone).
 		state.folded = true;
+		forgetListeners();
 		if ( root ) {
+			heard = new AbortController();
+			const listening = { signal: heard.signal };
 			fit( root );
 			measure( root );
-			root.addEventListener( 'focusin', reveal );
-			root.addEventListener( 'pointerdown', press );
+			root.addEventListener( 'focusin', reveal, listening );
+			root.addEventListener( 'pointerdown', press, listening );
 			// The room a pick kept for its answer goes at the next press, inside the 500 ms CLS leaves out (#228, D-2213):
 			// at its click, not as the pointer goes down, or the page would move under the pointer and the click land elsewhere.
 			// The estimate's height, for the first press to keep without a layout of its own (D-2782).
 			measureEstimate();
 			const gone = (): void => roomGone( state.view );
-			root.addEventListener( 'click', gone );
-			root.addEventListener( 'keydown', gone );
-			root.addEventListener( 'mousedown', steadyPress );
+			root.addEventListener( 'click', gone, listening );
+			root.addEventListener( 'keydown', gone, listening );
+			root.addEventListener( 'mousedown', steadyPress, listening );
 			// The card picked has settled: its mark goes, so the ended settle is not restyled at each press (#268, D-2472).
-			root.addEventListener( 'animationend', settled );
-			root.addEventListener( 'animationcancel', settled );
-			root.ownerDocument.addEventListener( 'pointerup', release );
-			root.ownerDocument.addEventListener( 'pointercancel', release );
+			root.addEventListener( 'animationend', settled, listening );
+			root.addEventListener( 'animationcancel', settled, listening );
+			root.ownerDocument.addEventListener(
+				'pointerup',
+				release,
+				listening
+			);
+			root.ownerDocument.addEventListener(
+				'pointercancel',
+				release,
+				listening
+			);
 		}
 	},
 };

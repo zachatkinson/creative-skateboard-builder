@@ -2949,11 +2949,6 @@ describe( 'keeping focus clear of the phone bar', () => {
 		(
 			defined.definition as { callbacks: { init: () => void } }
 		 ).callbacks.init();
-		// An earlier test's listener on the document would hear the focus after the builder: stopped short of it.
-		const stop = ( event: Event ) => event.stopPropagation();
-		document
-			.querySelector( '.cbuild' )!
-			.addEventListener( 'focusin', stop );
 		below.dispatchEvent( new FocusEvent( 'focusin', { bubbles: true } ) );
 		expect( scrolled.length ).toBeGreaterThan( 0 );
 		expect(
@@ -2962,7 +2957,6 @@ describe( 'keeping focus clear of the phone bar', () => {
 		// A focus outside the builder is no concern of its own.
 		const outside = document.createElement( 'button' );
 		const main = document.createElement( 'main' );
-		main.addEventListener( 'focusin', stop );
 		main.append( outside );
 		document.body.append( main );
 		outside.scrollIntoView = () => scrolled.push( 'outside' );
@@ -4068,13 +4062,6 @@ describe( 'keeping the control in use where it was', () => {
 		(
 			defined.definition as { callbacks: { init: () => void } }
 		 ).callbacks.init();
-		// Two earlier tests drew the builder on the body itself, and their listener stays there: the press stops at the
-		// page's main, past this builder's own listener, as the page's other listeners are none of this test's.
-		document
-			.querySelector( 'main' )!
-			.addEventListener( 'mousedown', ( event ) =>
-				event.stopPropagation()
-			);
 		const prevented = ( element: Element ): boolean =>
 			! element.dispatchEvent(
 				new Event( 'mousedown', { bubbles: true, cancelable: true } )

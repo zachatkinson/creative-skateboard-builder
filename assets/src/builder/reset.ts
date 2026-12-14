@@ -20,12 +20,13 @@ import { landCount } from './count';
 import { dropOutlines } from './board-moments';
 import { forgetRow } from './chips';
 import { forgetEarly } from './early-press';
+import { forgetListeners } from './builder-callbacks';
 
 /**
  * Forget the navigator, the builder's element, the press held, the side kept, the board images, the 3D view and AR,
  * the deck drawn at a press and the card pressed; and each module's own (TEST-3, D-2023): a press's undo, a width
  * folded, an add on its way, a search waiting, a swap's control, the moments and the crossing, a count, the calm
- * outlines, a row of chips waiting and the press noted early.
+ * outlines, a row of chips waiting, the press noted early and the listeners init put on the builder and its page.
  */
 export function reset(): void {
 	resetNav();
@@ -47,4 +48,5 @@ export function reset(): void {
 	dropOutlines();
 	forgetRow();
 	forgetEarly();
+	forgetListeners();
 }
