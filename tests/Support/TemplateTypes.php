@@ -115,7 +115,7 @@ final class TemplateTypes {
 		$length = strlen( $rest );
 		for ( $i = 0; $i < $length; $i++ ) {
 			$c      = $rest[ $i ];
-			$depth += (int) str_contains( '<{(', $c ) - (int) str_contains( '>})', $c );
+			$depth += self::nesting( $c );
 			if ( 0 === $depth && ' ' === $c && str_starts_with( ltrim( substr( $rest, $i ) ), '$' ) ) {
 				return substr( $rest, 0, $i );
 			}
@@ -181,7 +181,7 @@ final class TemplateTypes {
 		$length = strlen( $text );
 		for ( $i = 0; $i < $length; $i++ ) {
 			$c      = $text[ $i ];
-			$depth += (int) str_contains( '<{(', $c ) - (int) str_contains( '>})', $c );
+			$depth += self::nesting( $c );
 			if ( 0 === $depth && $separator === $c ) {
 				$parts[] = substr( $text, $start, $i - $start );
 				$start   = $i + 1;
@@ -264,5 +264,14 @@ final class TemplateTypes {
 			}
 		}
 		return true;
+	}
+
+	/**
+	 * How a character moves the depth of brackets a type is read at: up at an opening one, down at a closing one.
+	 *
+	 * @param string $c The character.
+	 */
+	private static function nesting( string $c ): int {
+		return (int) str_contains( '<{(', $c ) - (int) str_contains( '>})', $c );
 	}
 }
