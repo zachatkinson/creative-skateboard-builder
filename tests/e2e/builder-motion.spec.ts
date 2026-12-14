@@ -897,6 +897,7 @@ test.describe( 'Motion', () => {
 		test( `under ${ calm } every moment is a fade of 150 ms or less, opacity alone`, async ( {
 			page,
 		} ) => {
+			await atStart( page );
 			await page.emulateMedia( {
 				reducedMotion:
 					'reduced motion' === calm ? 'reduce' : 'no-preference',
