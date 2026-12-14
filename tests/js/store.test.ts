@@ -171,6 +171,11 @@ afterEach( () => {
 	vi.unstubAllGlobals();
 	vi.restoreAllMocks();
 	setElement( null );
+	// What a test set on the page goes after it, passed or not (ALL-L-12, ALL-L5-6): the bar's and the stage's sizes,
+	// and the layout jsdom has none of.
+	document.documentElement.style.removeProperty( '--cbuild-bar-size' );
+	document.documentElement.style.removeProperty( '--cbuild-stage-size' );
+	delete ( document as { elementsFromPoint?: unknown } ).elementsFromPoint;
 } );
 
 describe( 'the store', () => {
@@ -3350,8 +3355,6 @@ describe( 'measuring the bar and the stage', () => {
 		).toBe( '' );
 		resized( bar, stage );
 		expect( page.getPropertyValue( '--cbuild-bar-size' ) ).toBe( '121px' );
-		page.removeProperty( '--cbuild-bar-size' );
-		page.removeProperty( '--cbuild-stage-size' );
 	} );
 
 	// #338 (D-3173, D-3221): the two sizes are registered not to inherit, so the graphic editor, whose room reads both
@@ -3408,8 +3411,6 @@ describe( 'measuring the bar and the stage', () => {
 			'0px',
 		] );
 		expect( kept( page ) ).toEqual( [ '', '0px' ] );
-		page.removeProperty( '--cbuild-bar-size' );
-		page.removeProperty( '--cbuild-stage-size' );
 	} );
 
 	// D-3170: the sizes are kept in the frame after the one the resize is drawn in, so the press's own frame paints
@@ -3453,8 +3454,6 @@ describe( 'measuring the bar and the stage', () => {
 		expect( write, 'the bar alone, heard again' ).toHaveBeenCalledTimes(
 			3
 		);
-		page.removeProperty( '--cbuild-bar-size' );
-		page.removeProperty( '--cbuild-stage-size' );
 	} );
 
 	// D-3170: a focus that comes while the sizes wait for their frame is brought clear with them kept first, so the
@@ -3493,8 +3492,6 @@ describe( 'measuring the bar and the stage', () => {
 		expect( write ).not.toHaveBeenCalled();
 		reveal( { target: card } as unknown as FocusEvent );
 		expect( write, 'nothing waits' ).not.toHaveBeenCalled();
-		page.removeProperty( '--cbuild-bar-size' );
-		page.removeProperty( '--cbuild-stage-size' );
 	} );
 
 	// D-3170: a part's first press grows a bare stage as the bar changes (D-3150). Each size written is a custom
@@ -3529,8 +3526,6 @@ describe( 'measuring the bar and the stage', () => {
 		expect( said.indexOf( 'write' ), 'the first write' ).toBe(
 			said.lastIndexOf( 'read' ) + 1
 		);
-		page.removeProperty( '--cbuild-bar-size' );
-		page.removeProperty( '--cbuild-stage-size' );
 	} );
 
 	it( 'measures the bar again when what the dimmed Next says over it changes size', () => {
@@ -3554,7 +3549,6 @@ describe( 'measuring the bar and the stage', () => {
 			'cbuild-bar__missing',
 			'cbuild__stage',
 		] );
-		document.documentElement.style.removeProperty( '--cbuild-stage-size' );
 	} );
 
 	// The auditor's third pass on M12: the limit's line comes 10 s after a press, over a card picked with Space just
@@ -3640,8 +3634,6 @@ describe( 'measuring the bar and the stage', () => {
 		expect( scrolled ).toHaveLength( 1 );
 		delete ( document as unknown as { activeElement?: Element } )
 			.activeElement;
-		document.documentElement.style.removeProperty( '--cbuild-bar-size' );
-		document.documentElement.style.removeProperty( '--cbuild-stage-size' );
 	} );
 
 	it( 'measures once, and watches nothing, where the browser has no resize observer', () => {
@@ -3657,7 +3649,6 @@ describe( 'measuring the bar and the stage', () => {
 				'--cbuild-stage-size'
 			)
 		).toBe( '0px' );
-		document.documentElement.style.removeProperty( '--cbuild-stage-size' );
 	} );
 
 	it( "measures the bar's height once the script runs", () => {
@@ -3678,8 +3669,6 @@ describe( 'measuring the bar and the stage', () => {
 		 ).callbacks.init();
 		const page = document.documentElement.style;
 		expect( page.getPropertyValue( '--cbuild-bar-size' ) ).toBe( '70px' );
-		page.removeProperty( '--cbuild-bar-size' );
-		page.removeProperty( '--cbuild-stage-size' );
 	} );
 
 	it( 'watches only the bar or the stage the page has', () => {
@@ -3704,7 +3693,6 @@ describe( 'measuring the bar and the stage', () => {
 			expect( () => init() ).not.toThrow();
 		}
 		expect( watched ).toEqual( [ 'cbuild__stage', 'cbuild-bar' ] );
-		document.documentElement.style.removeProperty( '--cbuild-stage-size' );
 	} );
 
 	// D-163: a theme's `overflow: hidden` around the builder would keep the bar from sticking.
@@ -3730,7 +3718,6 @@ describe( 'measuring the bar and the stage', () => {
 		site.style.overflowX = 'hidden';
 		actions.fit();
 		expect( site.style.overflowX ).toBe( 'clip' );
-		document.documentElement.style.removeProperty( '--cbuild-stage-size' );
 	} );
 
 	it( 'fits nothing, and throws nothing, when the screen changes where no builder was found', () => {
@@ -3758,7 +3745,6 @@ describe( 'measuring the bar and the stage', () => {
 				'--cbuild-bar-size'
 			)
 		).toBe( '70px' );
-		document.documentElement.style.removeProperty( '--cbuild-bar-size' );
 	} );
 } );
 
@@ -6419,6 +6405,8 @@ describe( 'the store, to the letter', () => {
 		expect( document.body.ownerDocument.activeElement ).toBe(
 			document.querySelector( '.cbuild__heading' )
 		);
+		// Focus stays on Show builds (ALL-L5-1).
+		show.focus();
 		setElement( guide );
 		actions.submit(
 			new SubmitEvent( 'submit', { submitter: show, cancelable: true } )
@@ -6426,6 +6414,9 @@ describe( 'the store, to the letter', () => {
 		await settle();
 		reset();
 		expect( () => vi.advanceTimersToNextFrame() ).not.toThrow();
+		expect( show.ownerDocument.activeElement, 'the builder gone' ).toBe(
+			show
+		);
 		// Nor where the heading is gone.
 		document.querySelector( '.cbuild__heading' )!.remove();
 		setElement( document.querySelector< HTMLElement >( '.cbuild' ) );
@@ -6436,6 +6427,9 @@ describe( 'the store, to the letter', () => {
 		);
 		await settle();
 		expect( () => vi.advanceTimersToNextFrame() ).not.toThrow();
+		expect( show.ownerDocument.activeElement, 'the heading gone' ).toBe(
+			show
+		);
 	} );
 
 	it( 'says the total for a step’s own form that stays on the step, as no guide’s press', async () => {
@@ -6467,27 +6461,50 @@ describe( 'the store, to the letter', () => {
 			[ '#cbuild-swap-7', false ],
 		] as const ) {
 			const div = page( swaps );
+			// Focus stays on the link pressed (ALL-L5-1).
+			const link = div.querySelector< HTMLElement >( which )!;
+			link.focus();
 			reply = () => answer( { ...START, swapped: { shown: swapped } } );
-			await follow( div.querySelector( which )! );
+			await follow( link );
 			reset();
 			expect(
 				() => vi.advanceTimersToNextFrame(),
 				`${ which } ${ swapped }`
 			).not.toThrow();
+			expect(
+				link.ownerDocument.activeElement,
+				`${ which } ${ swapped }`
+			).toBe( link );
 		}
 		// A notice the view says but the page lacks, and no heading: focus stays where it was.
 		const div = page( swaps );
 		div.querySelector( '.cbuild__heading' )!.remove();
 		const swap = div.querySelector< HTMLElement >( '#cbuild-swap-7' )!;
+		swap.focus();
 		reply = () => answer( { ...START, swapped: { shown: true } } );
 		await follow( swap );
 		expect( () => vi.advanceTimersToNextFrame() ).not.toThrow();
+		expect( swap.ownerDocument.activeElement, 'no notice' ).toBe( swap );
 		reply = () => answer( { ...START, swapped: { shown: false } } );
 		await follow( swap );
 		expect( () => vi.advanceTimersToNextFrame() ).not.toThrow();
+		expect( swap.ownerDocument.activeElement, 'no heading' ).toBe( swap );
 	} );
 
 	it( 'shows a view whose deck has no image without fetching one', async () => {
+		// Each image the store would fetch is counted (ALL-L5-1).
+		let fetchedImages = 0;
+		vi.stubGlobal(
+			'Image',
+			class {
+				constructor() {
+					fetchedImages++;
+				}
+				decode(): Promise< void > {
+					return Promise.resolve();
+				}
+			}
+		);
 		page();
 		const deck = ( src: string ) => ( {
 			board: { layers: [ { key: 'deck-1', src } ] },
@@ -6497,6 +6514,7 @@ describe( 'the store, to the letter', () => {
 			answer( { ...START, status: 'Bare.', picture: deck( '' ) } );
 		const assigned = vi.spyOn( browser, 'assign' );
 		await follow( document.querySelector( '.cbuild-plain' )! );
+		expect( fetchedImages ).toBe( 0 );
 		expect( assigned ).not.toHaveBeenCalled();
 		expect( state.view.status ).toBe( 'Bare.' );
 	} );
