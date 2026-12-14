@@ -101,6 +101,12 @@ final class FindingRows {
 		// card; one that names a part sold out, on the part's stock (#5).
 		if ( CatalogueCheck::PRESET === $finding->code && 'part_sold_out' !== ( $finding->values['problem'] ?? '' ) && '' !== $build ) {
 			$row['link'] = $build . '#' . Cards::IDS . '-' . Codes::PRESETS;
+			if ( 0 === $finding->part ) {
+				// With no part to name, the words name where the link leads, as FindingPlace's name the Slots card (the
+				// 1.11.0 release audit's ALL-K2-2).
+				$row['about'] = __( 'The kit\'s presets', 'creative-skateboard-builder' );
+				$row['name']  = '';
+			}
 		}
 		$kit = $this->kits[ $finding->kit ]['name'] ?? '';
 		if ( 0 !== $finding->kit && '' === $kit ) {
