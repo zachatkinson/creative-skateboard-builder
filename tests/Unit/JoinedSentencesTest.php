@@ -41,9 +41,17 @@ final class JoinedSentencesTest extends TestCase {
 					$listed = 1 === preg_match( "/implode\\( ' ',/", $line ) && 0 === preg_match( '/class|data-cbuild-|\\$wpdb|aria-describedby/i', $name . ' ' . $line ) && ! str_starts_with( $name, 'src/Domain/' );
 					// A space echoed on its own between two printed translations (UX-3).
 					$spaced = 1 === preg_match( "/^\\s*echo ' ';\\s*$/", $line );
-					if ( $before || $after || $echoed || $listed || $spaced ) {
+					// A space written beside a sentence a Words class gives (the 1.11.0 audit's ALL-D-2, D-3402).
+					$worded = 1 === preg_match( "/' ' \\. \\\\?[A-Za-z]+Words::|Words::\\w+\\([^;]*\\) \\. ' '/", $line );
+					if ( $before || $after || $echoed || $listed || $spaced || $worded ) {
 						$joined[] = $name . ':' . ( $number + 1 );
 					}
+				}
+				// A list joined by a space whose separator stands on the line after `implode(` (the audit's ALL-F-8, D-3402).
+				$text = (string) file_get_contents( (string) $file );
+				preg_match_all( "/implode\\(\\s*\\n\\s*' ',/", str_starts_with( $name, 'src/Domain/' ) ? '' : $text, $found, PREG_OFFSET_CAPTURE );
+				foreach ( $found[0] as $at ) {
+					$joined[] = $name . ':' . ( substr_count( substr( $text, 0, $at[1] ), "\n" ) + 1 );
 				}
 			}
 		}

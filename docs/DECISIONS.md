@@ -1957,6 +1957,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3281 · Staff's refusal of a graphic is driven in a browser, by keyboard, with its notice's focus and axe · 2026-12-14](#d-3281--staffs-refusal-of-a-graphic-is-driven-in-a-browser-by-keyboard-with-its-notices-focus-and-axe--2026-12-14)
 - [D-3282 · A first deck's answer is checked on every engine by where the theme's footer stands · 2026-12-14](#d-3282--a-first-decks-answer-is-checked-on-every-engine-by-where-the-themes-footer-stands--2026-12-14)
 - [D-3400 · A link made from another is built in one place, BuildLink::with(), which leaves the request's own fields behind · 2026-12-14](#d-3400--a-link-made-from-another-is-built-in-one-place-buildlinkwith-which-leaves-the-requests-own-fields-behind--2026-12-14)
+- [D-3402 · The upload's sentence after the status, and the specs command's summaries, are joined as the language joins sentences · 2026-12-14](#d-3402--the-uploads-sentence-after-the-status-and-the-specs-commands-summaries-are-joined-as-the-language-joins-sentences--2026-12-14)
 
 ## The decisions
 
@@ -27356,5 +27357,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** One private `with()` builds every copy. It keeps the picks, `_was`, the step, assembly, the preset, the filters, Show more, `_replace`, the slots left empty and the shelf unless the wither names them, and leaves behind what belongs to the request that sent the link: the step asked by name, the saved build, the guided start's answers and a swap's Undo, unless the wither names the last two. Each wither names only what it changes. `with()` is an instance method and private, so D-1351's rule on a shipped class's constants and static methods is kept. `shared()` and `read()` still call the constructor, as each builds a link from nothing.
 
 **Tests.** `BuildLinkTest::test_no_link_made_from_another_carries_the_saved_build_or_the_asked_step`. Red before: "guided. Failed asserting that two strings are identical. -'' +'0f8fad5b-d9cb-469f-a165-70867728950e'" at `BuildLinkTest.php:644`.
+
+**Status:** Accepted.
+
+### D-3402 · The upload's sentence after the status, and the specs command's summaries, are joined as the language joins sentences · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-D-2 and ALL-F-8, both against D-1794: `UploadLink::said()` joined the status and "This deck takes your own graphic" with `' '`, and `SpecsCommand`'s dry run and import summaries joined four translated sentences with `implode( ' ', … )`. A language that writes no space between sentences, as Chinese and Japanese do, could not take it out. `JoinedSentencesTest`'s gate read neither: the one joined a variable to a Words class's sentence, not to `__()`, and the other's separator stood on the line after `implode(`.
+
+**Decision.** Both go through `ListWords::sentencesOf()`. The upload's sentence stands alone where the status is empty, as before. The gate also refuses a space written beside a `…Words::` call, and an `implode(` whose `' '` separator is on the next line, outside the domain.
+
+**Tests.** `UploadLinkTest::test_the_status_and_the_uploads_sentence_are_joined_as_the_language_joins_two_sentences`, with `%1$s %2$s` translated as `%1$s%2$s`. Red before: "-'Deck picked.This deck takes your own graphic: upload it under the list of decks.' +'Deck picked. This deck takes…'" at `UploadLinkTest.php:126`. `JoinedSentencesTest` red before: `src/Cli/SpecsCommand.php:161`, `:183` and `src/Front/BuilderView/UploadLink.php:75`.
 
 **Status:** Accepted.

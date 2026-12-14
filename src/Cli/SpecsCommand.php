@@ -158,8 +158,7 @@ final class SpecsCommand {
 			$refused = $summary['refused'];
 			$this->import->discard();
 			self::listRefused( $refused, $format );
-			$said = implode(
-				' ',
+			$said = ListWords::sentencesOf(
 				array(
 					__( 'Dry run: nothing was written.', 'creative-skateboard-builder' ),
 					/* translators: %s: a number of parts. */
@@ -180,8 +179,7 @@ final class SpecsCommand {
 		}
 		self::listRefused( $state->refused, $format );
 		$unwritten = self::rows( $state->refused );
-		$said      = implode(
-			' ',
+		$said      = ListWords::sentencesOf(
 			array(
 				__( 'Imported.', 'creative-skateboard-builder' ),
 				/* translators: %s: how many parts the import changed. */
