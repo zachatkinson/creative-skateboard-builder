@@ -25,6 +25,9 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerRenditio
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecIndex;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * The renditions a part's layer image is made in, and the parts whose layer images need them.
+ */
 final class PartRenditionsTest extends TestCase {
 
 	private InMemoryKits $kits;
@@ -62,7 +65,7 @@ final class PartRenditionsTest extends TestCase {
 	 *
 	 * @param int       $part       The part.
 	 * @param int       $attachment Its image.
-	 * @param bool|null $readable   Whether its facts can be read.
+	 * @param bool      $readable   Whether its facts can be read.
 	 */
 	private function layer( int $part, int $attachment, bool $readable = true ): void {
 		$this->layers->attachments[ $part ] = $attachment;

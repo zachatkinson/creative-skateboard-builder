@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Admin\ImportScreen;
 use CreativeBranding\SkateboardBuilder\Admin\ScreenNotice;
 use CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartAddress;
 use CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartWords;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -58,20 +59,16 @@ final class ScreenAddressesTest extends TestCase {
 	}
 
 	public function test_no_screen_writes_a_code_or_a_key_of_its_own(): void {
-		$root   = dirname( __DIR__, 3 ) . '/src/Admin/';
 		$chart  = array( "'notice'", "_GET['table']", "_GET['delete']", "'table' ", "'delete' => 1", "'added'", "'saved'", "'deleted'", "'missing'" );
 		$import = array( "'notice'", "'started'", "'discarded'", "'stale'", "'id' ", "'sku' " );
-		$files  = array(
-			'SpecTablesScreen.php'        => $chart,
-			'SpecTables/ChartList.php'    => $chart,
-			'SpecTables/ChartActions.php' => $chart,
-			'SpecTables/ChartWords.php'   => $chart,
-			'ImportScreen.php'            => $import,
-			'Import/ImportActions.php'    => $import,
-		);
-		$found  = array();
+		// Every file of each screen, read by SourceCode, where a hand list of six was (the 1.11.0 release audit's
+		// ALL-K3-12): the addresses' homes left out, and the import report's tables, whose rows have an `id` of their own.
+		$files = array_fill_keys( array_merge( SourceCode::files( 'src/Admin/SpecTables' ), array( 'src/Admin/SpecTablesScreen.php' ) ), $chart )
+			+ array_fill_keys( array_merge( SourceCode::files( 'src/Admin/Import' ), array( 'src/Admin/ImportScreen.php' ) ), $import );
+		unset( $files['src/Admin/SpecTables/ChartAddress.php'], $files['src/Admin/Import/ReportTables.php'] );
+		$found = array();
 		foreach ( $files as $file => $copies ) {
-			$code = (string) file_get_contents( $root . $file );
+			$code = SourceCode::code( $file );
 			foreach ( $copies as $copy ) {
 				if ( str_contains( $code, $copy ) ) {
 					$found[] = $file . ': ' . $copy;

@@ -16,7 +16,6 @@ use CreativeBranding\SkateboardBuilder\Rest\PrivateAnswers;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
-use CreativeBranding\SkateboardBuilder\Tests\Support\RunnerSpeed;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BenchmarkReport;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -94,7 +93,6 @@ final class GraphicPlacementBenchmarkTest extends CartTestCase {
 	}
 
 	public function test_a_placement_is_answered_inside_the_editors_beat(): void {
-		$limit = RunnerSpeed::limit( self::BUDGET );
 		$nonce = wp_create_nonce( GraphicAnswers::NONCE );
 		// The first placement fills WordPress's and WooCommerce's caches, as the editor's upload has by then.
 		$this->place( '0,0,215900,0', $nonce );
@@ -104,10 +102,9 @@ final class GraphicPlacementBenchmarkTest extends CartTestCase {
 			// A drag toward the tail with a slow turn: each placement differs, so nothing is answered from the last.
 			[ $times[], $queries[] ] = $this->timed( sprintf( '%d,%d,%d,%d', 254 * $step, 2540 * $step, 215900 - 1270 * $step, $step % 360 ), $nonce );
 		}
-		sort( $times );
-		$p95 = $times[ (int) ceil( 0.95 * self::PLACEMENTS ) - 1 ];
-		self::say( RunnerSpeed::line( self::BUDGET ) );
-		self::say( sprintf( 'A placement, %d in a drag: p95 %.1f ms, median %.1f ms, at most %d queries', self::PLACEMENTS, $p95, $times[ intdiv( self::PLACEMENTS, 2 ) ], max( $queries ) ) );
+		$p95   = self::p95( $times );
+		$limit = self::limit( self::BUDGET );
+		self::say( sprintf( 'A placement, %d in a drag: p95 %.1f ms, median %.1f ms, at most %d queries', self::PLACEMENTS, $p95, self::median( $times ), max( $queries ) ) );
 		self::assertLessThanOrEqual( self::QUERIES, max( $queries ), 'a placement\'s queries' );
 		self::assertLessThanOrEqual( $limit, $p95, sprintf( 'the p95 %.1f ms is over the %.0f ms budget', $p95, $limit ) );
 	}
@@ -124,8 +121,7 @@ final class GraphicPlacementBenchmarkTest extends CartTestCase {
 			wp_cache_flush();
 			[ $times[], $queries[] ] = $this->timed( sprintf( '%d,%d,%d,%d', 254 * $run, 2540 * $run, 215900 - 1270 * $run, $run ), $nonce );
 		}
-		sort( $times );
-		self::say( sprintf( 'The first placement with every cache empty, %d runs: median %.1f ms, slowest %.1f ms, at most %d queries', self::COLD_RUNS, $times[ intdiv( self::COLD_RUNS, 2 ) ], max( $times ), max( $queries ) ) );
+		self::say( sprintf( 'The first placement with every cache empty, %d runs: median %.1f ms, slowest %.1f ms, at most %d queries', self::COLD_RUNS, self::median( $times ), max( $times ), max( $queries ) ) );
 		self::assertLessThanOrEqual( self::COLD_QUERIES, max( $queries ), 'the first placement\'s queries, with every cache empty' );
 	}
 

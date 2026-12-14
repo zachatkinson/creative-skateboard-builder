@@ -2034,6 +2034,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3367 · A gate whose scanner dies says so, and the gates after it still run · 2026-12-14](#d-3367--a-gate-whose-scanner-dies-says-so-and-the-gates-after-it-still-run--2026-12-14)
 - [D-3368 · The update's seed gives a part its photo in one function, and the update's call reader walks the tokens once · 2026-12-14](#d-3368--the-updates-seed-gives-a-part-its-photo-in-one-function-and-the-updates-call-reader-walks-the-tokens-once--2026-12-14)
 - [D-3369 · The update's admin screens keep a failed page as the upload does, and the two shard splitters are held to one plan · 2026-12-14](#d-3369--the-updates-admin-screens-keep-a-failed-page-as-the-upload-does-and-the-two-shard-splitters-are-held-to-one-plan--2026-12-14)
+- [D-3370 · The selftest's split case commits every tool it copies, new ones too · 2026-12-14](#d-3370--the-selftests-split-case-commits-every-tool-it-copies-new-ones-too--2026-12-14)
+- [D-3387 · The static job loads Imagick too, so the unit tests of Imagick's branch run on every push · 2026-12-14](#d-3387--the-static-job-loads-imagick-too-so-the-unit-tests-of-imagicks-branch-run-on-every-push--2026-12-14)
+- [D-3388 · The upload benchmark's budgets stand at 50 megapixels, measured again, and its images are seeded · 2026-12-14](#d-3388--the-upload-benchmarks-budgets-stand-at-50-megapixels-measured-again-and-its-images-are-seeded--2026-12-14)
 - [D-3471 · A workflow step or a script under pipefail pipes on no command whose failure is expected · 2026-12-14](#d-3471--a-workflow-step-or-a-script-under-pipefail-pipes-on-no-command-whose-failure-is-expected--2026-12-14)
 
 ## The decisions
@@ -28122,6 +28125,35 @@ And `tools/integration-shards.php` and `tools/e2e-shards.mjs` are the same greed
 **Decision.** `tools/upgrade/capture.mjs`'s `keepFailed()` keeps the picture, on CBUILD_CAPTURE_TIMEOUT, and the HTML, and says where, or that the picture was not kept and why. Both scripts call it. The splitters keep their own keys, a class's name and a spec's path, as each suite's reports name them; a self-test gives both the same eight files and weights, with ties, a file not weighed and a weight at the median, and compares their plans. Their name-order tie-break differs on mixed case (PHP's byte order against `localeCompare()`), which no class or spec name of the suites meets; the case uses names in one case.
 
 **Tests.** `tools/site-tools-selftest.sh`: screens.mjs on the busy page, with a 500 ms wait for its picture. Red before: "FAILED: screens.mjs says when the failed screen's picture was not kept, and still fails (ALL-I2-3)". And the two plans compared; with e2e-shards.mjs's name order reversed in a copy, its plan put EchoTest in shard 1 where the PHP plan puts DeltaTest, so the case fails on a drift.
+
+**Status:** Accepted.
+
+### D-3370 · The selftest's split case commits every tool it copies, new ones too · 2026-12-14
+
+**Context.** Lane K's merge of `m21-ux` (lanes E, F and I) was refused by its own pre-commit hook: `tools/verify-selftest.sh` failed its ALL-N-9 case on the merge's tree, three runs in three, and passed on each parent. The case's stand-in tree is a worktree of HEAD with the checkout's tools copied in, committed with `commit -a`. Lane I added `tools/deps-digest.sh`, which the copy names. Before the merge is committed it is no file of HEAD's, so `commit -a` left it untracked, and `verify.sh --split` refused the stand-in tree ("FAILED: --split needs a clean tree") before it reached its split. The case leaned on every copied tool being committed already, which a merge, or any change that adds a tool, breaks.
+
+**Decision.** The case runs `git add -A` in the stand-in tree before its commit, so the tools copied in, new or changed, are all committed.
+
+**Tests.** The red run, on the merge's staged tree: "FAILED: --split leaves the partner checkout where it stands while its lane is held (ALL-N-9)", its run's log ending "FAILED: --split needs a clean tree: the other checkout can only stand on a commit. Commit, or run --full alone." The same tree with the fix passes the case (the merge's commit, after this one).
+
+**Status:** Accepted.
+
+### D-3387 · The static job loads Imagick too, so the unit tests of Imagick's branch run on every push · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-K-6: the unit tests of the Imagick branch (`PictureRasterTest`, three in `PhotoGridTest`, `PixelCapTest`'s) skip without Imagick. D-1666 gave Imagick to the mutation job alone, which runs only on a full and heavy run, so a draft, the static job and every `/verify` on the Macs skipped them, though D-1666's own reason, "the branch the shops take", is the unit run's as much.
+
+**Decision.** The static job's setup-php step adds `extensions: imagick`, as the mutation job's does. It is an extension of the PHP the job already sets up, not a new tool. The Macs still skip the tests, as they have no Imagick; CI now runs them on every push.
+
+**Status:** Accepted.
+
+### D-3388 · The upload benchmark's budgets stand at 50 megapixels, measured again, and its images are seeded · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-K2-10 and ALL-K2-11: Imagick's 6,000 ms budget in `GraphicUploadBenchmarkTest` came from a 30-megapixel measurement (D-2681), and the image has been 50 megapixels since D-3080, which listed no new measurement. And the images ImageMagick draws for the upload's and the print file's benchmarks, `plasma:fractal` and its noise, were unseeded, so a file's weight and the time to save it moved from run to run.
+
+**Decision.**
+
+- Each image is drawn after `Imagick::setSeed()`, a seed of its own. On the integration site's ImageMagick 7.1.2, two processes seeded alike give the same pixel signature, and two unseeded give different ones.
+- Measured on lane 1 on 14 December 2026 with the seeded images, the median of three: 2,848 ms under Imagick at 50 megapixels (2,870 ms at 30 on 9 December) and 749 ms under GD at the 11.4 megapixels its memory holds (590 ms). Imagick's is 47 % of its 6,000 ms and GD's 62 % of its 1,200 ms, so neither budget moves; the docblock gives the new figures.
 
 **Status:** Accepted.
 

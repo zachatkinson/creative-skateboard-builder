@@ -37,7 +37,7 @@ final class BearingRuleTest extends TestCase {
 	 * @return list<Finding>
 	 */
 	private static function check( array $parts, ?RuleSettings $settings = null ): array {
-		return ( new BearingRule() )->check( Parts::picks( array_filter( $parts ) ), $settings ?? RuleSettings::fromDocument( RuleSettings::DEFAULTS ) );
+		return \CreativeBranding\SkateboardBuilder\Tests\Support\Domain\RuleChecks::of( new BearingRule(), $parts, $settings );
 	}
 
 	private static function bearings( ?string $bore, bool $spacers = false ): Part {
@@ -125,7 +125,7 @@ final class BearingRuleTest extends TestCase {
 		self::assertContains( SlotKey::WHEELS, ( new BearingRule() )->slots(), 'R5 reads the wheels' );
 	}
 
-	// The 1.6.0 audit's S1-16: the validator and the ready builds ask fills() whether the Bearings slot is filled by
+	// The 1.6.0 audit's S1-16: the validator and the ready builds ask `BearingSlot::filled()` whether the Bearings slot is filled by
 	// the wheels; included() stays public, as the release before this one's container calls it while an update runs.
 	public function test_wheels_that_come_with_their_bearings_fill_the_bearings_slot_and_no_other(): void {
 		$with    = Parts::picks( array( SlotKey::WHEELS => Parts::of( array( 'wheel_diameter' => '54', 'bearings_included' => true ) ) ) );

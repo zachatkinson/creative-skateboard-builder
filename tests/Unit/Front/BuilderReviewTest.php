@@ -324,6 +324,8 @@ final class BuilderReviewTest extends BuilderTestCase {
 		}
 	}
 
+	// The options audit's B6 (D-651): who decides assembly. Always: no toggle, and the fee on whatever the link asks.
+	// Never: no toggle, no fee, no lead time and no returns notice, whatever the link asks. The shopper: as before.
 	public function test_the_review_follows_who_decides_assembly_whatever_the_link_asks(): void {
 		$kit = function ( string $choice ): void {
 			$this->kits->add(

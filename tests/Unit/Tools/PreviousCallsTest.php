@@ -2,7 +2,7 @@
 /**
  * The previous release's services, narrowed to the methods its own code reaches across classes (C-57).
  *
- * @package CreativeBranding\SkateboardBuilder
+ * @package CreativeBranding\SkateboardBuilder\Tests
  */
 
 declare( strict_types=1 );

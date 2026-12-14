@@ -14,23 +14,13 @@ use CreativeBranding\SkateboardBuilder\Admin\Import\ImportReport;
 use CreativeBranding\SkateboardBuilder\Admin\Import\LabelOrder;
 use CreativeBranding\SkateboardBuilder\Admin\Import\ReportTables;
 use CreativeBranding\SkateboardBuilder\Service\ImportState;
-use CreativeBranding\SkateboardBuilder\Service\LayerNeeds;
 use CreativeBranding\SkateboardBuilder\Service\PackColumn;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
-use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Service\SpecSheet;
-use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryImportStore;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartSpecs;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecIndex;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecSource;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecTables;
 use PHPUnit\Framework\Attributes\CoversClass;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SpecImports;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -47,7 +37,7 @@ final class ReportTablesTest extends TestCase {
 	protected function setUp(): void {
 		$parts        = new InMemoryPartSpecs();
 		$tables       = new InMemorySpecTables();
-		$this->import = new SpecImport( $parts, $tables, new SpecWriter( $tables ), new InMemoryImportStore(), new FakeQueue(), new FakeClock(), new FakeLogger(), new LayerNeeds( new SpecIndexer( new InMemorySpecIndex(), new InMemoryShopSettings(), new FakeClock(), new InMemorySpecSource( array() ) ), new InMemoryKits() ) );
+		$this->import = SpecImports::of( $parts, $tables );
 		$parts->add( 7, 'DK-7750', array( 'deck_width' => '7.7500' ), 0, '', 'Katie 7.75' );
 		$parts->add( 9, 'TR-149', array(), 0, '', 'Stage 11' );
 		$parts->add( 8, 'TR-8', array( 'wheelbase' => '14.0000' ), 0, '', '' );
@@ -283,7 +273,7 @@ final class ReportTablesTest extends TestCase {
 				'row'     => '4',
 				'part'    => '',
 				'column'  => 'ID',
-				'problem' => 'No product is "5".',
+				'problem' => 'No product is "5". Check the id or sku in the row.',
 			),
 			$wrong['rows'][1]
 		);

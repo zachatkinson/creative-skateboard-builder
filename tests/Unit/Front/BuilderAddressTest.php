@@ -43,7 +43,7 @@ final class BuilderAddressTest extends TestCase {
 			'schema_version' => 1,
 			'builder_page'   => $page,
 		);
-		return Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, $settings );
+		return KitDocuments::kit( settings: $settings );
 	}
 
 	/**

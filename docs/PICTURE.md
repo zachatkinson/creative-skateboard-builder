@@ -120,11 +120,11 @@ When a file fails, nothing is stored: the image the part had before is kept, and
 
 | Problem | The notice |
 | --- | --- |
-| Not the ID of an image in the Media Library | Layer image was not saved: "…" is not the ID of an image in the Media Library. |
-| Not a PNG, WebP or AVIF | Layer image was not saved: it is (its type), and a layer must be a PNG, WebP or AVIF with a transparent background. |
+| Not the ID of an image in the Media Library | Layer image was not saved: "…" is not the ID of an image in the Media Library. Use the ID or the file name of an image there. |
+| Not a PNG, WebP or AVIF | Layer image was not saved: it is (its type), and a layer must be a PNG, WebP or AVIF with a transparent background. Export the cut-out as one of those. |
 | A type the server cannot read | Layer image was not saved: it is (its type), and this server's image library cannot read that type. Upload the cut-out as a PNG or WebP, or ask your host to turn on AVIF in GD or Imagick. |
 | A corner not transparent | Layer image was not saved: its corners are not transparent. Export the cut-out with a transparent background. |
-| Too small both ways | Layer image was not saved: it is too small for the size the picture draws this part. It needs at least (pixels) across or (pixels) along. |
+| Too small both ways | Layer image was not saved: it is too small for the size the picture draws this part. It needs at least (pixels) across or (pixels) along. Upload a larger cut-out. |
 
 ## Where to set it
 

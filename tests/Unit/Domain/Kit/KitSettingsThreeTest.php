@@ -15,28 +15,11 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
 use PHPUnit\Framework\TestCase;
 
 /**
- * #139: the 3D view's two switches in `_cbuild_settings`. "3D view" is off unless the kit turns it on, so a kit saved
- * before 1.4.0 shows the builder as it did; "Trick buttons" is on unless the kit turns it off.
+ * #139: the 3D view's settings in `_cbuild_settings`: where it opens, the board's view, See it at real size and
+ * the switches' types. Whether the 3D view and its trick buttons are on is KitSettingsTest's (the 1.11.0 release
+ * audit's ALL-K3-14).
  */
 final class KitSettingsThreeTest extends TestCase {
-
-	public function test_the_3d_view_is_off_and_the_tricks_on_unless_the_kit_says_otherwise(): void {
-		foreach ( array(
-			'a kit with no settings'      => null,
-			'settings saved before 1.4.0' => array( 'schema_version' => 1, 'guide' => false ),
-		) as $case => $document ) {
-			$settings = KitSettings::fromDocument( $document );
-			self::assertFalse( $settings->view3d, $case . ': the 3D view' );
-			self::assertTrue( $settings->tricks, $case . ': the tricks' );
-		}
-		$on = KitSettings::fromDocument( array( 'schema_version' => 1, 'view_3d' => true ) );
-		self::assertTrue( $on->view3d );
-		self::assertTrue( $on->tricks );
-		self::assertTrue( $on->guided, 'and nothing else changes' );
-		$off = KitSettings::fromDocument( array( 'schema_version' => 1, 'view_3d' => false, 'tricks' => false ) );
-		self::assertFalse( $off->view3d );
-		self::assertFalse( $off->tricks );
-	}
 
 	// The options audit's T2 (D-660): where the 3D view opens, the build's place unless the kit names the graphic or the
 	// top. A place this release does not know, as a later one might add, or anything not a place reads as the build,

@@ -15,14 +15,10 @@ use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 use CreativeBranding\SkateboardBuilder\Service\ImportPlan;
 use CreativeBranding\SkateboardBuilder\Service\ImportState;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
-use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryImportStore;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartSpecs;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecTables;
 use PHPUnit\Framework\Attributes\CoversMethod;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SpecImports;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -35,7 +31,7 @@ final class ImportReportTest extends TestCase {
 
 	public function test_the_rows_that_cannot_be_read_are_worded_once(): void {
 		$tables  = new InMemorySpecTables();
-		$import  = new SpecImport( new InMemoryPartSpecs(), $tables, new SpecWriter( $tables ), new InMemoryImportStore(), new FakeQueue(), new FakeClock(), new FakeLogger(), new \CreativeBranding\SkateboardBuilder\Service\LayerNeeds( new \CreativeBranding\SkateboardBuilder\Service\SpecIndexer( new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecIndex(), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings(), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock(), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecSource( array() ) ), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits() ) );
+		$import  = SpecImports::of( new InMemoryPartSpecs(), $tables );
 		$refused = array(
 			array(
 				'row'  => 4,

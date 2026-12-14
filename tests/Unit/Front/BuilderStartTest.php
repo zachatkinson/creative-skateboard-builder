@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\GuidedStart;
+use CreativeBranding\SkateboardBuilder\Service\ShopFit;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BuilderTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
@@ -206,7 +207,7 @@ final class BuilderStartTest extends BuilderTestCase {
 	 * The builder with the guided start (#134).
 	 */
 	private function guided(): Builder {
-		return $this->builder()->withGuide( new GuidedStart( new InMemoryPartCards(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) );
+		return $this->builder()->withGuide( new GuidedStart( new InMemoryPartCards(), new FakeMoney(), new ShopFit() ) );
 	}
 
 	/**

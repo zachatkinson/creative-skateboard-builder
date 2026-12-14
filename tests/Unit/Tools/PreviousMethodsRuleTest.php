@@ -44,9 +44,23 @@ final class PreviousMethodsRuleTest extends RuleTestCase {
 			$found['methods']  = array_values( array_diff( (array) $found['methods'], array( strtolower( $method ) ) ) );
 			$members[ $class ] = $found;
 		}
-		$file = sys_get_temp_dir() . '/cbuild-members-' . getmypid() . '.json';
+		$file = self::membersFile();
 		file_put_contents( $file, (string) json_encode( $members ) );
 		return $file;
+	}
+
+	private static function membersFile(): string {
+		return sys_get_temp_dir() . '/cbuild-members-' . getmypid() . '.json';
+	}
+
+	// The members file and a never-loaded list are removed whether a case passes or fails (ALL-K5-26).
+	protected function tearDown(): void {
+		foreach ( array( self::membersFile(), $this->never ) as $file ) {
+			if ( '' !== $file && is_file( $file ) ) {
+				unlink( $file );
+			}
+		}
+		parent::tearDown();
 	}
 
 	protected function getRule(): Rule {
@@ -89,6 +103,5 @@ final class PreviousMethodsRuleTest extends RuleTestCase {
 		$this->never = (string) tempnam( sys_get_temp_dir(), 'never' );
 		file_put_contents( $this->never, '{"CreativeBranding\\\\SkateboardBuilder\\\\Domain\\\\Saved\\\\SavedBuild": "measured", "CreativeBranding\\\\SkateboardBuilder\\\\Adapter\\\\WooPartLooks": "measured"}' );
 		$this->analyse( array( __DIR__ . '/data/Caller.php' ), array() );
-		unlink( $this->never );
 	}
 }

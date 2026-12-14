@@ -372,8 +372,6 @@ final class BuilderStepsTest extends BuilderTestCase {
 		self::assertSame( 'Step 4 of 7:', $shown['view']['count'] );
 	}
 
-	// The options audit's B6 (D-651): who decides assembly. Always: no toggle, and the fee on whatever the link asks.
-	// Never: no toggle, no fee, no lead time and no returns notice, whatever the link asks. The shopper: as before.
 	// The options audit's C1 (D-652): a step's heading is its slot's own question where the kit gives one, and the
 	// builder's words otherwise; `cbuild_kit_text` answers it as `slot_question`, and an empty answer keeps the words.
 	public function test_a_steps_heading_is_its_slots_question_or_the_builders_words(): void {

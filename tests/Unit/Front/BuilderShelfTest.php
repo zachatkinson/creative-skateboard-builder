@@ -2,7 +2,7 @@
 /**
  * The step's shelf in the builder's view.
  *
- * @package CreativeBranding\SkateboardBuilder
+ * @package CreativeBranding\SkateboardBuilder\Tests
  */
 
 declare( strict_types=1 );
@@ -24,33 +24,21 @@ use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
-use CreativeBranding\SkateboardBuilder\Front\Delivery;
 use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
-use CreativeBranding\SkateboardBuilder\Front\PageRenderer;
 use CreativeBranding\SkateboardBuilder\Front\RememberedWidth;
-use CreativeBranding\SkateboardBuilder\Front\ShippingWords;
-use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 use CreativeBranding\SkateboardBuilder\Port\LookFact;
-use CreativeBranding\SkateboardBuilder\Port\TextFolding;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Rest\BuildArguments;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
-use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
-use CreativeBranding\SkateboardBuilder\Service\StepShelf;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\CountingUuids;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeRanking;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeShippingZones;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartLooks;
@@ -64,6 +52,8 @@ use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Words\SpaceWords;
 use DateTimeImmutable;
 use DateTimeZone;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -131,18 +121,8 @@ final class BuilderShelfTest extends TestCase {
 	 * @return array{state: mixed, answer: array<string, mixed>, view: array<string, mixed>}
 	 */
 	private function shown( BuildLink $link, ?RememberedWidth $remembered = null, ?SavedBuilds $saved = null, ?GraphicView $graphic = null ): array {
-		$folding = new class() implements TextFolding {
-			public function fold( string $text ): string {
-				return strtolower( $text );
-			}
-		};
-		$settings = new InMemoryShopSettings();
-		$cards    = new InMemoryPartCards();
-		$shelf    = new StepShelf( $this->looks, $cards, new FakeRanking(), $folding, $settings, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
-		$answer   = ( new StateAnswer( $cards, new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )
-			->withShelf( $shelf );
-		$shown    = ( new Builder( new BuildState( $this->kits, $settings, new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ), $answer, new BuilderView() ) )->withSaved( $remembered, $saved )->withShelf( $shelf );
-		$shown    = ( null === $graphic ? $shown : $shown->withGraphic( $graphic ) )->show( self::KIT, $link, self::BASE );
+		$shown = Answers::shelvedBuilder( $this->kits, $this->looks )->withSaved( $remembered, $saved );
+		$shown = ( null === $graphic ? $shown : $shown->withGraphic( $graphic ) )->show( self::KIT, $link, self::BASE );
 		self::assertNotNull( $shown );
 		return $shown;
 	}
@@ -230,7 +210,7 @@ final class BuilderShelfTest extends TestCase {
 	// #114: a kit's own width guide. Its own rows are its shoe sizes as the shop writes them, so the column says no
 	// country's sizes; hidden, the guide is gone from the view, which the page and the state route's answer both draw.
 	public function test_a_kits_width_guide_shows_its_own_rows_or_is_gone_from_the_view(): void {
-		$kit = static fn( array $guide ): Kit => Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, array( 'schema_version' => 1, 'width_guide' => $guide ) );
+		$kit = static fn( array $guide ): Kit => KitDocuments::kit( settings: array( 'schema_version' => 1, 'width_guide' => $guide ) );
 		$this->kits->add( self::KIT, $kit( array( 'rows' => array( array( 'shoe' => 'EU 38 to 40', 'from' => '7.75', 'to' => '8' ) ) ) ), Shop::parts() );
 		$guide = $this->step( new BuildLink() )['shelf']['width']['guide'];
 		self::assertTrue( $guide['shown'] );
@@ -260,7 +240,7 @@ final class BuilderShelfTest extends TestCase {
 	// build. Nothing is stored on the device (D-242)."
 	public function test_a_signed_in_customers_width_comes_from_their_most_recent_saved_build(): void {
 		$store = new InMemorySavedBuilds();
-		$saved = new SavedBuilds( $store, new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ), new CountingUuids(), new FakeClock(), new FakeLogger(), null, $this->kits );
+		$saved = Answers::savedBuilds( $store, $this->kits, null );
 		$at    = static fn( string $when ): DateTimeImmutable => new DateTimeImmutable( $when, new DateTimeZone( 'UTC' ) );
 		$store->put( new SavedBuild( 'a', 7, self::KIT, array( SlotKey::DECK => 103 ), true, 'Old', $at( '2026-11-01' ), $at( '2026-11-01' ) ) );
 		$store->put( new SavedBuild( 'b', 7, self::KIT, array( SlotKey::DECK => 102 ), true, 'New', $at( '2026-11-02' ), $at( '2026-11-10' ) ) );
@@ -287,9 +267,9 @@ final class BuilderShelfTest extends TestCase {
 	// With no width to bring, the address is left whole: the guided start's answers are kept, where a width brought in
 	// would make the address again without them.
 	public function test_no_width_remembered_leaves_the_address_as_it_was(): void {
-		$state = new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
-		$saved = new SavedBuilds( new InMemorySavedBuilds(), $state, new CountingUuids(), new FakeClock(), new FakeLogger(), null, $this->kits );
-		$given = ( new Builder( $state, new StateAnswer( new InMemoryPartCards(), new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ), new BuilderView() ) )
+		$state = Answers::buildState( $this->kits );
+		$saved = Answers::savedBuilds( new InMemorySavedBuilds(), $this->kits, null, state: $state );
+		$given = ( new Builder( $state, Answers::state( $this->kits ), new BuilderView() ) )
 			->withSaved( new RememberedWidth( $saved, $this->kits ), $saved );
 		$link  = BuildLink::read( array( '_guide' => array( 'shoe' => '2' ) ) );
 		self::assertSame( $link, ( new \ReflectionMethod( Builder::class, 'remembering' ) )->invoke( $given, self::KIT, $link ) );
@@ -298,11 +278,11 @@ final class BuilderShelfTest extends TestCase {
 	// D-208: only this release's container asks the saved builds; a builder made without them still asks the width.
 	public function test_a_builder_given_the_saved_builds_leaves_the_one_it_came_from_as_it_was(): void {
 		$store = new InMemorySavedBuilds();
-		$state = new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
-		$saved = new SavedBuilds( $store, $state, new CountingUuids(), new FakeClock(), new FakeLogger(), null, $this->kits );
+		$state = Answers::buildState( $this->kits );
+		$saved = Answers::savedBuilds( $store, $this->kits, null, state: $state );
 		$at    = new DateTimeImmutable( '2026-11-02', new DateTimeZone( 'UTC' ) );
 		$store->put( new SavedBuild( 'b', 7, self::KIT, array( SlotKey::DECK => 102 ), true, 'Mine', $at, $at ) );
-		$plain = new Builder( $state, new StateAnswer( new InMemoryPartCards(), new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ), new BuilderView() );
+		$plain = new Builder( $state, Answers::state( $this->kits ), new BuilderView() );
 		$given = $plain->withSaved( new RememberedWidth( $saved, $this->kits ), $saved );
 		try {
 			$GLOBALS['cbuild_test_user'] = 7;
@@ -321,7 +301,7 @@ final class BuilderShelfTest extends TestCase {
 	public function test_the_editor_gives_its_marked_address_and_its_fallback_words_on_the_deck_step_alone(): void {
 		$graphics           = new InMemoryGraphics();
 		$graphics->offering = array( self::KIT );
-		$state              = new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
+		$state              = Answers::buildState( $this->kits );
 		$placing            = new ArtPlacing( $state, new OwnGraphics( $graphics, $graphics, $graphics, new GraphicRemoval( $graphics, $graphics, new FakeLogger() ) ), $graphics, new InMemoryPlacedArts() );
 		$read               = 0;
 		$view               = new GraphicView(
@@ -411,7 +391,7 @@ final class BuilderShelfTest extends TestCase {
 	public function test_where_no_type_the_shop_takes_is_saved_the_editor_offers_no_upload_and_says_why(): void {
 		$graphics           = new InMemoryGraphics();
 		$graphics->offering = array( self::KIT );
-		$state              = new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
+		$state              = Answers::buildState( $this->kits );
 		$placing            = new ArtPlacing( $state, new OwnGraphics( $graphics, $graphics, $graphics, new GraphicRemoval( $graphics, $graphics, new FakeLogger() ) ), $graphics, new InMemoryPlacedArts() );
 		$view               = new GraphicView( static fn(): ArtPlacing => $placing, static fn(): InMemoryGraphics => $graphics, null, static fn(): UnsavedTypes => new UnsavedTypes( $graphics, $graphics ) );
 		$deck               = BuildLink::read( array( 'deck' => '103', 'step' => 'deck' ) );
@@ -449,11 +429,11 @@ final class BuilderShelfTest extends TestCase {
 		$graphics->asking   = GraphicOwner::signedIn( 7 );
 		$graphics->records[ $token ] = new Graphic( $token, GraphicOwner::signedIn( 7 )->key, GraphicType::Png, 2550, 9600, 1000, new DateTimeImmutable( '2026-12-06', new DateTimeZone( 'UTC' ) ), 0 );
 		$placed   = new InMemoryPlacedArts();
-		$state    = new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
+		$state    = Answers::buildState( $this->kits );
 		$placing  = new ArtPlacing( $state, new OwnGraphics( $graphics, $graphics, $graphics, new GraphicRemoval( $graphics, $graphics, new FakeLogger() ) ), $graphics, $placed );
 		$view     = new GraphicView( static fn(): ArtPlacing => $placing, static fn(): InMemoryGraphics => $graphics );
 		$store    = new InMemorySavedBuilds();
-		$saved    = new SavedBuilds( $store, $state, new CountingUuids(), new FakeClock(), new FakeLogger(), new FakeMoney(), $this->kits );
+		$saved    = Answers::savedBuilds( $store, $this->kits, new FakeMoney(), state: $state );
 		$picks    = array( SlotKey::DECK => 103, SlotKey::TRUCKS => 149, SlotKey::WHEELS => 302, SlotKey::BEARINGS => 501, SlotKey::HARDWARE => 601, SlotKey::GRIP => 701 );
 		$at       = new DateTimeImmutable( '2026-11-01', new DateTimeZone( 'UTC' ) );
 		$art      = new SavedArt( $token, '0,0,150000,0' );
@@ -500,7 +480,7 @@ final class BuilderShelfTest extends TestCase {
 	public function test_a_saved_build_that_changed_opens_on_what_changed_before_its_review(): void {
 		$store  = new InMemorySavedBuilds();
 		$money  = new FakeMoney();
-		$saved  = new SavedBuilds( $store, new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ), new CountingUuids(), new FakeClock(), new FakeLogger(), $money, $this->kits );
+		$saved  = Answers::savedBuilds( $store, $this->kits, $money );
 		$picks  = array( SlotKey::DECK => 103, SlotKey::TRUCKS => 149, SlotKey::WHEELS => 302, SlotKey::BEARINGS => 501, SlotKey::HARDWARE => 601, SlotKey::GRIP => 701 );
 		$at     = new DateTimeImmutable( '2026-11-01', new DateTimeZone( 'UTC' ) );
 		$prices = new SavedPrices( 'CAD', array( SlotKey::TRUCKS => 5000 ), 30000 );
@@ -941,16 +921,11 @@ final class BuilderShelfTest extends TestCase {
 		foreach ( array( 101, 103 ) as $part ) {
 			$this->looks->facts[ $part ] = new LookFact( 900, 5, 0, 'Hard Hat', array(), array(), false, 0, 0 );
 		}
-		$folding  = new class() implements TextFolding {
-			public function fold( string $text ): string {
-				return strtolower( $text );
-			}
-		};
 		$settings = new InMemoryShopSettings();
 		$cards    = new InMemoryPartCards();
-		$shelf    = new StepShelf( $this->looks, $cards, new FakeRanking(), $folding, $settings, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
-		$answer   = new StateAnswer( $cards, new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() );
-		$plain    = new Builder( new BuildState( $this->kits, $settings, new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ), $answer, new BuilderView() );
+		$shelf    = Answers::shelf( $this->looks, $cards, $settings );
+		$answer   = Answers::state( $this->kits, $cards );
+		$plain    = new Builder( Answers::buildState( $this->kits, $settings ), $answer, new BuilderView() );
 		$link     = BuildLink::read(
 			array(
 				'deck'   => '101',
@@ -979,16 +954,11 @@ final class BuilderShelfTest extends TestCase {
 	 * @param SavedBuilds|null $saved The customer's saved builds.
 	 */
 	private function vanishing( VanishingKits $kits, ?SavedBuilds $saved = null ): Builder {
-		$folding = new class() implements TextFolding {
-			public function fold( string $text ): string {
-				return strtolower( $text );
-			}
-		};
 		$settings = new InMemoryShopSettings();
 		$cards    = new InMemoryPartCards();
-		$shelf    = new StepShelf( $this->looks, $cards, new FakeRanking(), $folding, $settings, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
-		$answer   = ( new StateAnswer( $cards, new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )->withShelf( $shelf );
-		return ( new Builder( new BuildState( $kits, $settings, new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ), $answer, new BuilderView() ) )->withSaved( null, $saved )->withShelf( $shelf );
+		$shelf    = Answers::shelf( $this->looks, $cards, $settings );
+		$answer   = Answers::state( $this->kits, $cards )->withShelf( $shelf );
+		return ( new Builder( Answers::buildState( $kits, $settings ), $answer, new BuilderView() ) )->withSaved( null, $saved )->withShelf( $shelf );
 	}
 
 	// TEST-1 (D-2140): a kit gone between the build's first reading and its reading with the deck moved to the width
@@ -1005,7 +975,7 @@ final class BuilderShelfTest extends TestCase {
 			)
 		);
 		$count = new VanishingKits( $this->kits );
-		( new BuildState( $count, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, $link->picks, $link->was, $link->step, $link->assembly, $link->none );
+		( Answers::buildState( $count ) )->of( self::KIT, $link->picks, $link->was, $link->step, $link->assembly, $link->none );
 		self::assertNotNull( $this->vanishing( new VanishingKits( $this->kits, PHP_INT_MAX ) )->show( self::KIT, $link, self::BASE ), 'with the kit there, it moves' );
 		self::assertNull( $this->vanishing( new VanishingKits( $this->kits, $count->read ) )->show( self::KIT, $link, self::BASE ) );
 	}
@@ -1017,7 +987,7 @@ final class BuilderShelfTest extends TestCase {
 		$picks = array( SlotKey::DECK => 103, SlotKey::TRUCKS => 149, SlotKey::WHEELS => 302, SlotKey::BEARINGS => 501, SlotKey::HARDWARE => 601, SlotKey::GRIP => 701 );
 		$at    = new DateTimeImmutable( '2026-11-01', new DateTimeZone( 'UTC' ) );
 		$store->put( new SavedBuild( $uuid, 7, self::KIT, $picks, false, '', $at, $at, new SavedPrices( 'CAD', array( SlotKey::TRUCKS => 5000 ), 30000 ) ) );
-		$saved = static fn( VanishingKits $kits ): SavedBuilds => new SavedBuilds( $store, new BuildState( $kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ), new CountingUuids(), new FakeClock(), new FakeLogger(), new FakeMoney(), $kits );
+		$saved = static fn( VanishingKits $kits ): SavedBuilds => Answers::savedBuilds( $store, $kits, new FakeMoney() );
 		$link  = BuildLink::read( array_map( 'strval', $picks ) + array( 'step' => 'review', '_saved' => $uuid ) );
 		try {
 			$GLOBALS['cbuild_test_user'] = 7;

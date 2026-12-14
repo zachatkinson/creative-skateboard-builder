@@ -45,30 +45,10 @@ final class ShippingWordsTest extends TestCase {
 
 	public function test_the_flat_rate_where_there_is_no_free_shipping(): void {
 		self::assertSame( 'Shipping to Alberta: $12.00.', self::line( new ShippingRates( 'Alberta', false, null, 1200, 2 ), 18200 ) );
-		self::assertSame( 'Shipping to Japan: ¥900.', ( new ShippingWords( new class() implements \CreativeBranding\SkateboardBuilder\Port\Money {
-			public function text( int $amount, int $decimals ): string {
-				return '¥' . $amount;
-			}
-
-			public function currency(): string {
-				return 'JPY';
-			}
-
-			public function decimals(): int {
-				return 0;
-			}
-
-			public function settings(): array {
-				return array(
-					'code'               => 'JPY',
-					'symbol'             => '¥',
-					'decimals'           => 0,
-					'decimal_separator'  => '.',
-					'thousand_separator' => ',',
-					'format'             => '%1$s%2$s',
-				);
-			}
-		} ) )->line( new ShippingRates( 'Japan', false, null, 900, 0 ), 5000 ), 'the shop\'s own decimals' );
+		// The zone's rates are in the shop's own decimals, which a money set to two would read wrong (the 1.11.0 release
+		// audit's ALL-K4-1): 900 yen is "$900", not "$9.00".
+		self::assertSame( 'Shipping to Japan: $900.', self::line( new ShippingRates( 'Japan', false, null, 900, 0 ), 5000 ), 'the zone\'s own decimals' );
+		self::assertSame( 'Spend $4,000 more for free shipping to Japan.', self::line( new ShippingRates( 'Japan', false, 9000, 900, 0 ), 5000 ), 'and for free shipping' );
 	}
 
 	public function test_nothing_where_no_address_is_held_or_the_zone_gives_nothing_to_say(): void {

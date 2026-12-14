@@ -26,6 +26,9 @@ final class WordPressAddress {
 	/** The shop's host under the unit suite (`home_url()`'s shim). */
 	public const HOST = 'shop.test';
 
+	/** The shop's home under the unit suite, every shim's address built from it (ALL-K2-21). */
+	public const HOME = 'https://' . self::HOST;
+
 	/** `wp_allowed_protocols()`. */
 	private const PROTOCOLS = array( 'http', 'https', 'ftp', 'ftps', 'mailto', 'news', 'irc', 'irc6', 'ircs', 'gopher', 'nntp', 'feed', 'telnet', 'mms', 'rtsp', 'sms', 'svn', 'tel', 'fax', 'xmpp', 'webcal', 'urn' );
 

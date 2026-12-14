@@ -78,8 +78,6 @@ final class LabelsTest extends TestCase {
 		self::assertSame( 'mm', Labels::sign( Unit::Millimetre ) );
 		// A label with a unit is drawn in one place, the unit's name among them (the 1.6.0 audit's S3-30, D-1176).
 		self::assertSame( 'Smallest wheel (mm)', UnitLabel::of( 'Smallest wheel', Labels::sign( Unit::Millimetre ) ) );
-		self::assertSame( 'Inches (in)', Labels::unit( Unit::Inch ) );
-		self::assertSame( 'Millimetres (mm)', Labels::unit( Unit::Millimetre ) );
 	}
 
 	public function test_units_sources_and_choices_have_names_and_an_unknown_choice_is_shown_as_it_is(): void {

@@ -9,6 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Install;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Domain\Rule\DeckWidthRule;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Reading;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
@@ -17,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\TableRow;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\Cursor;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\SeedSpecTables;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\SpecTablesMigration;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecTables;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -117,15 +121,26 @@ final class SpecTablesMigrationTest extends TestCase {
 		}
 	}
 
+	// R1 itself is asked, the truck given its seed row's deck range, so the seeds are held to the rule, not to a copy of
+	// it (the 1.11.0 release audit's ALL-K4-8).
 	public function test_the_specs_two_r1_cases_hold_on_the_seeds(): void {
-		$indy  = SeedSpecTables::all()['independent']['table'];
-		$fits = static function ( string $size, float $deck ) use ( $indy ): bool {
+		$indy = SeedSpecTables::all()['independent']['table'];
+		$fits = static function ( string $size, string $deck ) use ( $indy ): bool {
 			$row = $indy->row( $size );
 			self::assertNotNull( $row );
-			return (float) $row->values['deck_min'] <= $deck && $deck <= (float) $row->values['deck_max'];
+			$parts = array(
+				SlotKey::DECK   => Parts::of( array( 'deck_width' => $deck ) ),
+				SlotKey::TRUCKS => Parts::of(
+					array(
+						'deck_min' => $row->values['deck_min'],
+						'deck_max' => $row->values['deck_max'],
+					)
+				),
+			);
+			return array() === ( new DeckWidthRule() )->check( Parts::picks( $parts ), RuleSettings::fromDocument( RuleSettings::DEFAULTS ) );
 		};
-		self::assertTrue( $fits( '139', 8.0 ), 'an 8.0 in deck with Indy 139 fits' );
-		self::assertFalse( $fits( '144', 8.5 ), 'an 8.5 in deck with Indy 144 is outside 8.2 to 8.375' );
+		self::assertTrue( $fits( '139', '8.0' ), 'an 8.0 in deck with Indy 139 fits' );
+		self::assertFalse( $fits( '144', '8.5' ), 'an 8.5 in deck with Indy 144 is outside 8.2 to 8.375' );
 	}
 
 	public function test_the_migration_makes_each_table_once_with_its_seed(): void {

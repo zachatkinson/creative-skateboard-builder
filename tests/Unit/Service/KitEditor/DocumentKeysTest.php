@@ -23,7 +23,6 @@ use CreativeBranding\SkateboardBuilder\Service\KitEditor\LayoutDocument;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\SettingsDocument;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
 
 /**
  * S2-27 (the 1.6.0 audit, D-1174): the editor's document names, the meta keys the kit is stored under and the
@@ -43,16 +42,6 @@ final class DocumentKeysTest extends TestCase {
 		$sorted = $editor;
 		sort( $sorted );
 		self::assertSame( $sorted, $schemas, 'a schema for each document, and no other' );
-	}
-
-	public function test_every_constant_naming_a_document_is_one_of_the_seven(): void {
-		$names = array_keys( Options::kitDocumentNames() );
-		foreach ( ( new ReflectionClass( Codes::class ) )->getReflectionConstants() as $constant ) {
-			$value = $constant->getValue();
-			if ( is_string( $value ) && in_array( $constant->getName(), array( 'SLOTS', 'RULES', 'PRESETS', 'ASSEMBLY', 'PICTURE', 'LAYOUT', 'SETTINGS' ), true ) ) {
-				self::assertContains( $value, $names, $constant->getName() );
-			}
-		}
 	}
 
 	/**

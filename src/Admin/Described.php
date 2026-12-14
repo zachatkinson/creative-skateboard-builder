@@ -25,8 +25,8 @@ final class Described {
 	 * The IDs with a space between them, each one empty left out; empty for none.
 	 *
 	 * @since 1.9.0
-	 * @api Called by name from `templates/admin/part-specs.php`, `settings-terms.php` and `build-tab.php`, which the
-	 *      dead-code detector does not read (D-1196).
+	 * @api Called by name from `templates/admin/part-specs.php`, `settings-terms.php`, `settings-mapping.php` and
+	 *      `build-tab.php`, which the dead-code detector does not read (D-1196).
 	 *
 	 * @param string ...$ids The IDs, in the order they are read: the note before the problem.
 	 */

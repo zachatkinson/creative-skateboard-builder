@@ -146,7 +146,11 @@ final class FakeQueue implements Queue {
 	 * @param string $hook Hook.
 	 */
 	public function cancelAll( string $hook ): void {
+		// Every action of the hook, the distinct ones too, as `as_unschedule_all_actions()` (ALL-K2-18).
 		unset( $this->pending[ $hook ] );
+		$other                   = static fn( array $action ): bool => $hook !== $action[0];
+		$this->distinct          = array_values( array_filter( $this->distinct, $other ) );
+		$this->scheduledDistinct = array_values( array_filter( $this->scheduledDistinct, $other ) );
 	}
 
 	/**

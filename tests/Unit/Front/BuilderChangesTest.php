@@ -14,22 +14,14 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
-use CreativeBranding\SkateboardBuilder\Front\Delivery;
-use CreativeBranding\SkateboardBuilder\Front\PageRenderer;
-use CreativeBranding\SkateboardBuilder\Front\ShippingWords;
-use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 use CreativeBranding\SkateboardBuilder\Port\PartRanks;
-use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\BuildSwaps;
+use CreativeBranding\SkateboardBuilder\Service\ShopFit;
 use CreativeBranding\SkateboardBuilder\Service\State;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BuilderTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeShippingZones;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 
 /**
  * Spec, How it fits: a change that breaks a later pick is a panel with Use these and Undo, and each swap a link with its
@@ -97,8 +89,8 @@ final class BuilderChangesTest extends BuilderTestCase {
 			}
 		};
 		return new Builder(
-			new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ),
-			( new StateAnswer( new InMemoryPartCards(), new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )->withSwaps( new BuildSwaps( $ranks, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) ),
+			Answers::buildState( $this->kits ),
+			( Answers::state( $this->kits ) )->withSwaps( new BuildSwaps( $ranks, new ShopFit() ) ),
 			new BuilderView()
 		);
 	}
@@ -116,20 +108,12 @@ final class BuilderChangesTest extends BuilderTestCase {
 	/**
 	 * A complete of the shop's parts that fits: an 8.5 deck on 149s with 54 mm wheels.
 	 */
-	private const array COMPLETE = array(
-		SlotKey::DECK     => 103,
-		SlotKey::TRUCKS   => 149,
-		SlotKey::WHEELS   => 302,
-		SlotKey::BEARINGS => 501,
-		SlotKey::HARDWARE => 601,
-		SlotKey::GRIP     => 701,
-	);
 
 	// Issue #135 (D-397): each swap is a link, so it works without the script, to the build with the swap in place at
 	// the same step, carrying the picks before it; the swap's notice says what it swapped and holds Undo, a link back.
 	public function test_each_swap_is_a_link_to_the_build_swapped_and_its_notice_undoes_it_until_the_next_move(): void {
-		$view = $this->swapping()->show( self::KIT, new BuildLink( self::COMPLETE, null, State::REVIEW ), self::BASE )['view'] ?? array();
-		$undo = array_map( 'strval', self::COMPLETE );
+		$view = $this->swapping()->show( self::KIT, new BuildLink( Shop::COMPLETE, null, State::REVIEW ), self::BASE )['view'] ?? array();
+		$undo = array_map( 'strval', Shop::COMPLETE );
 		self::assertSame(
 			array(
 				'shown' => true,
@@ -155,7 +139,7 @@ final class BuilderChangesTest extends BuilderTestCase {
 		// the swap is not heard twice (the auditor's 1.3.0 should-fix 3).
 		self::assertStringNotContainsString( 'Swapped', $swapped['status'], 'the status does not say the swap the focused notice says' );
 		self::assertStringContainsString( 'Part 301', $swapped['status'], 'the status says the build' );
-		self::assertSame( self::url( array_map( 'strval', self::COMPLETE ) + array( 'step' => 'review' ) ), $swapped['swapped']['undo']['url'], 'Undo: the picks before, and nothing to undo after it' );
+		self::assertSame( self::url( array_map( 'strval', Shop::COMPLETE ) + array( 'step' => 'review' ) ), $swapped['swapped']['undo']['url'], 'Undo: the picks before, and nothing to undo after it' );
 		self::assertSame( 'Undo swap', $swapped['swapped']['undo']['text'] );
 		self::assertFalse( $swapped['board']['shown'], 'nothing left for less on the board' );
 
@@ -164,7 +148,7 @@ final class BuilderChangesTest extends BuilderTestCase {
 		self::assertFalse( $moved['swapped']['shown'] );
 
 		// On a step: the picked card alone has the pick's swaps, the plain cards none.
-		$step  = $this->swapping()->show( self::KIT, new BuildLink( self::COMPLETE, null, SlotKey::WHEELS ), self::BASE )['view'] ?? array();
+		$step  = $this->swapping()->show( self::KIT, new BuildLink( Shop::COMPLETE, null, SlotKey::WHEELS ), self::BASE )['view'] ?? array();
 		$cards = array_column( $step['step']['options'], null, 'id' );
 		self::assertSame( array( 'For less: Part 301, $2.00 less' ), array_column( $cards[302]['swaps'], 'text' ) );
 		self::assertSame( self::url( array_replace( $undo, array( SlotKey::WHEELS => '301' ) ) + array( 'step' => SlotKey::WHEELS, '_undo' => $undo ) ), $cards[302]['swaps'][0]['url'], 'at the same step' );

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Adapter\PackHolder;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -39,11 +40,10 @@ final class PackHolderTest extends TestCase {
 	}
 
 	public function test_the_view_and_the_check_both_ask_here(): void {
-		$src = dirname( __DIR__, 3 ) . '/src/Adapter/';
-		foreach ( array( 'WpWheelPacks.php', 'WooWheelPacks.php' ) as $file ) {
-			$code = (string) file_get_contents( $src . $file );
-			self::assertStringContainsString( 'PackHolder::of(', $code, $file );
-			self::assertDoesNotMatchRegularExpression( '/post_parent|get_parent_id\(|is_type\( \'variation\' \)/', $code, $file );
+		// Read by SourceCode, comments left out, in any spacing (the 1.11.0 release audit's ALL-K2-26).
+		self::assertSame( array( 'Adapter/WooWheelPacks.php', 'Adapter/WpWheelPacks.php' ), SourceCode::holding( 'PackHolder::of(' ) );
+		foreach ( array( 'src/Adapter/WpWheelPacks.php', 'src/Adapter/WooWheelPacks.php' ) as $file ) {
+			self::assertDoesNotMatchRegularExpression( '/\bpost_parent\b|get_parent_id\s*\(|is_type\(\s*[\'"]variation[\'"]\s*\)/', SourceCode::code( $file ), $file );
 		}
 	}
 }

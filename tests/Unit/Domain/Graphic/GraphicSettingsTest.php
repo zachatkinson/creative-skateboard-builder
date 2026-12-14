@@ -17,7 +17,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The shop's five settings for shoppers' graphics, each a whole number in its range (spec: Your own graphic; D-2112).
+ * The shop's eight settings for shoppers' graphics, each a whole number in its range (spec: Your own graphic; D-2112).
  */
 final class GraphicSettingsTest extends TestCase {
 

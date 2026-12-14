@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Admin\BuildTab\ShopChoice;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\ThreeCard;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewControls;
+use CreativeBranding\SkateboardBuilder\Tests\Support\FormFields;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -35,11 +36,7 @@ final class ThreeCardTest extends TestCase {
 	 * @return array<string, array<string, mixed>>
 	 */
 	private static function form( array $settings ): array {
-		$fields = array();
-		foreach ( ThreeCard::form( $settings )['fields'] as $field ) {
-			$fields[ (string) $field->toArray()['id'] ] = $field->toArray() + array( 'at' => $field->controlId() );
-		}
-		return $fields;
+		return FormFields::byId( ThreeCard::form( $settings )['fields'] );
 	}
 
 	/**
@@ -268,8 +265,22 @@ final class ThreeCardTest extends TestCase {
 		self::assertSame( 64, $checked );
 	}
 
+	// The 1.11.0 release audit's ALL-K2-7: a kit that follows the shop's close up offers the close up, as the script's
+	// rule reads each value a place's `when` lists.
+	public function test_a_kit_following_the_shops_close_up_offers_the_close_up(): void {
+		$document = array(
+			'schema_version' => 1,
+			'view_3d'        => true,
+			'board_view'     => '3d',
+			'shop_switches'  => array( 'view_graphic' ),
+		);
+		self::assertSame( 'shop', self::form( $document )['view_graphic']['value'] );
+		self::assertSame( array( 'build', 'graphic', 'top' ), self::offered( $document ) );
+	}
+
 	/**
-	 * The places the admin kit lists for a document, as it reads the form: each whose buttons are on.
+	 * The places the admin kit lists for a document, as it reads the form: each whose buttons hold a value its `when`
+	 * lists, a switch read as the script's data holds it, `true` or `false` (holds.ts, ALL-K2-7).
 	 *
 	 * @param array<mixed> $settings The settings document.
 	 * @return list<string>
@@ -281,8 +292,10 @@ final class ThreeCardTest extends TestCase {
 		foreach ( is_array( $elements ) ? $elements : array() as $element ) {
 			$when = is_array( $element ) && is_array( $element['when'] ?? null ) ? $element['when'] : array();
 			$on   = true;
-			foreach ( array_keys( $when ) as $button ) {
-				$on = $on && '1' === ( $form[ $button ]['value'] ?? null );
+			foreach ( $when as $button => $values ) {
+				$value = $form[ $button ]['value'] ?? null;
+				$data  = 'boolean' === ( $form[ $button ]['type'] ?? null ) ? ( '1' === $value ? 'true' : 'false' ) : (string) $value;
+				$on    = $on && in_array( $data, (array) $values, true );
 			}
 			if ( $on && is_array( $element ) ) {
 				$offered[] = (string) $element['value'];

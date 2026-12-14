@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Tools;
 
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -60,12 +61,10 @@ final class InfectionIgnoresTest extends TestCase {
 	 * @param string $pattern The pattern.
 	 */
 	private static function anyLine( string $pattern ): bool {
-		$files = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::ROOT . 'src', \FilesystemIterator::SKIP_DOTS ) );
-		foreach ( $files as $file ) {
-			if ( 'php' !== $file->getExtension() ) {
-				continue;
-			}
-			foreach ( file( $file->getPathname() ) ?: array() as $line ) {
+		// Code alone, read by SourceCode: a comment that names the line is not the line (the 1.11.0 release audit's
+		// ALL-K5-3).
+		foreach ( SourceCode::files() as $file ) {
+			foreach ( explode( "\n", SourceCode::code( $file ) ) as $line ) {
 				if ( 1 === preg_match( $pattern, trim( $line ) ) ) {
 					return true;
 				}

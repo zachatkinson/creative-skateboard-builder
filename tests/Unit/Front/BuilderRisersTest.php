@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
-use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BuilderTestCase;
@@ -25,8 +24,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 final class BuilderRisersTest extends BuilderTestCase {
 
 	public function test_risers_are_a_step_once_the_build_holds_some_and_can_be_left_out(): void {
-		$state = $this->show( new BuildLink( array( SlotKey::DECK => 101 ) ) )['state'];
-		self::assertNotContains( SlotKey::RISERS, ( new \ReflectionMethod( Builder::class, 'steps' ) )->invoke( null, $state ) );
+		self::assertNotContains( SlotKey::RISERS, $this->steps( new BuildLink( array( SlotKey::DECK => 101 ) ) ) );
 
 		$view = $this->show( new BuildLink( array( SlotKey::DECK => 101, SlotKey::TRUCKS => 139, SlotKey::WHEELS => 301, SlotKey::RISERS => 401 ), null, SlotKey::RISERS ) )['view'];
 		self::assertSame( 'Choose your risers', $view['heading'] );
@@ -40,7 +38,7 @@ final class BuilderRisersTest extends BuilderTestCase {
 		$kit                         = KitDocuments::slots();
 		$kit['slots'][3]['required'] = true;
 		$this->kits->add( self::KIT, KitDocuments::kit( $kit ), Shop::parts() );
-		self::assertContains( SlotKey::RISERS, ( new \ReflectionMethod( Builder::class, 'steps' ) )->invoke( null, $this->show( new BuildLink() )['state'] ), 'A kit that requires risers asks for them.' );
+		self::assertContains( SlotKey::RISERS, $this->steps( new BuildLink() ), 'A kit that requires risers asks for them.' );
 	}
 
 	// Spec (configurator): Bearings (D-246). Wheels sold with their bearings take the step off the rail, the slot
@@ -50,12 +48,11 @@ final class BuilderRisersTest extends BuilderTestCase {
 		$parts[ SlotKey::WHEELS ][] = Shop::priced( Parts::of( array( 'wheel_diameter' => '52', 'set_size' => 4, 'bearings_included' => true ), 304 ), 4500 );
 		$this->kits->add( self::KIT, Shop::kit(), $parts );
 		$plain = array( SlotKey::DECK => 101, SlotKey::TRUCKS => 139, SlotKey::WHEELS => 301 );
-		self::assertContains( SlotKey::BEARINGS, ( new \ReflectionMethod( Builder::class, 'steps' ) )->invoke( null, $this->show( new BuildLink( $plain ) )['state'] ), 'plain wheels still ask' );
+		self::assertContains( SlotKey::BEARINGS, $this->steps( new BuildLink( $plain ) ), 'plain wheels still ask' );
 
 		$picks = array( SlotKey::WHEELS => 304 ) + $plain;
 		$shown = $this->show( new BuildLink( $picks, null, SlotKey::BEARINGS ) );
-		self::assertNotContains( SlotKey::BEARINGS, ( new \ReflectionMethod( Builder::class, 'steps' ) )->invoke( null, $shown['state'] ), 'the bearings step leaves the rail' );
-		self::assertNotContains( SlotKey::BEARINGS, array_column( $shown['view']['progress'], 'key' ), 'and the rail' );
+		self::assertNotContains( SlotKey::BEARINGS, array_column( $shown['view']['progress'], 'key' ), 'the bearings step leaves the rail' );
 		self::assertSame( 'Choose your hardware', $shown['view']['heading'], 'a link to it goes on to the next step' );
 		self::assertTrue( $shown['answer']['bearings_included'], 'the route says so (M10\'s route additions)' );
 		self::assertFalse( $this->show( new BuildLink( $plain ) )['answer']['bearings_included'] );
@@ -136,8 +133,7 @@ final class BuilderRisersTest extends BuilderTestCase {
 			SlotKey::TRUCKS => 139,
 			SlotKey::WHEELS => 303,
 		);
-		$state = $this->show( new BuildLink( $picks, null, SlotKey::WHEELS ) )['state'];
-		self::assertContains( SlotKey::RISERS, ( new \ReflectionMethod( Builder::class, 'steps' ) )->invoke( null, $state ), '58 mm wheels want a riser under these trucks, so one is recommended.' );
+		self::assertContains( SlotKey::RISERS, $this->steps( new BuildLink( $picks, null, SlotKey::WHEELS ) ), '58 mm wheels want a riser under these trucks, so one is recommended.' );
 
 		$view = $this->show( new BuildLink( $picks, null, SlotKey::RISERS, none: array( SlotKey::RISERS ) ) )['view'];
 		self::assertSame( 'Choose your risers', $view['heading'], 'Left out, they are still asked about while the wheels need them.' );

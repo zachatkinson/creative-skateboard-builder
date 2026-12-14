@@ -126,7 +126,8 @@ final class ChartListTest extends TestCase {
 	}
 
 	public function test_the_day_is_read_in_the_sites_zone_and_said_in_the_sites_format(): void {
-		$GLOBALS['cbuild_test_timezone']               = 'Pacific/Kiritimati';
+		// West of UTC, so a day read at UTC's midnight is the day before here (the 1.11.0 release audit's ALL-K3-4).
+		$GLOBALS['cbuild_test_timezone']               = 'Pacific/Pago_Pago';
 		$GLOBALS['cbuild_test_options']['date_format'] = 'Y-m-d';
 		try {
 			$charts = ( new ChartList(

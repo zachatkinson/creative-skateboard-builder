@@ -34,14 +34,14 @@ final class ChartWordsTest extends TestCase {
 			SpecTableEditor::NAME_MISSING   => 'Type the maker\'s name.',
 			SpecTableEditor::NAME_LONG      => 'The maker\'s name is too long. Use 190 characters or fewer.',
 			SpecTableEditor::NAME_TAKEN     => 'Another chart has this name. Give this one a name of its own.',
-			SpecTableEditor::TABLE_MISSING  => 'That chart is no longer there.',
+			SpecTableEditor::TABLE_MISSING  => 'That chart is no longer there. Choose another from the list.',
 			SpecTableEditor::SIZE_MISSING   => 'Type the size this row is for, or clear the row.',
 			SpecTableEditor::SIZE_LONG      => 'The size is too long. Use 40 characters or fewer.',
 			SpecTableEditor::SIZE_DUPLICATE => 'This size is on a row above. Clear one of the two.',
 			SpecTableEditor::SOURCE_LONG    => 'The source is too long. Use 200 characters or fewer.',
 			SpecTableEditor::DATE_INVALID   => 'The day it was read is not a date. Choose one, or clear it.',
 			SpecTableEditor::TOO_MANY       => 'A chart holds 100 sizes at most. Clear some rows.',
-			ChartNotSaved::CODE             => 'WordPress did not save the chart. The rows are still here to save again. If it happens again, WooCommerce > Status > Logs says why.',
+			ChartNotSaved::CODE             => 'WordPress did not save the chart, and the rows are still here. Save them again, and if it happens again, look in WooCommerce > Status > Logs for why.',
 		);
 		foreach ( $said as $code => $words ) {
 			self::assertSame( $words, ChartWords::problem( $code ), $code );
