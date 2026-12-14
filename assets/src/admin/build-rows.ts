@@ -21,6 +21,18 @@ export const LIST = '.cbuild-kit-rows';
 export const ROW = '.cbuild-kit-row';
 
 /**
+ * A slot row's name, as its heading and the words for its move both give it: its label trimmed, or its key where the
+ * label is empty or only spaces (ALL-L4-11, D-3452).
+ *
+ * @param row The row.
+ */
+export function rowName( row: Element ): string {
+	const value = ( selector: string ): string =>
+		row.querySelector< HTMLInputElement >( selector )?.value.trim() ?? '';
+	return value( 'input[id$="-label"]' ) || value( 'input[name$="[key]"]' );
+}
+
+/**
  * The rows of a list, in the order they stand in.
  *
  * @param list The list.
@@ -88,18 +100,13 @@ export function move( pressed: HTMLButtonElement, speak?: Speak ): void {
 
 	const said = list.dataset.cbuildMoved;
 	if ( said && speak ) {
+		// A row with no key, the guide's, is named by its legend.
 		const label =
-			row.querySelector< HTMLInputElement >( 'input[id$="-label"]' )
-				?.value ||
-			row.querySelector( 'legend' )?.textContent ||
+			rowName( row ) ||
+			row.querySelector( 'legend' )?.textContent.trim() ||
 			'';
 		speak(
-			placed(
-				said,
-				label.trim(),
-				rowsOf( list ).indexOf( row ) + 1,
-				all.length
-			)
+			placed( said, label, rowsOf( list ).indexOf( row ) + 1, all.length )
 		);
 	}
 }

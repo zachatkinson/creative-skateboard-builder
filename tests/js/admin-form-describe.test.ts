@@ -524,12 +524,16 @@ describe( 'what each field gives DataForm, and nothing more', () => {
 		expect( helped!.description ).toBe( 'Shoe sizes.' );
 	} );
 
+	// ALL-L4-7: both halves of the name, each refused alone.
 	it( 'refuses a list with nothing to draw it, or no words to draw it with', () => {
+		const refused =
+			'The form cbuild-settings has the list guide, and nothing to draw it with.';
+		expect( () =>
+			fieldsOf( { ...description, fields: [ list ], kit: {} as never } )
+		).toThrow( refused );
 		expect( () =>
 			fieldsOf( { ...description, fields: [ list ] }, () => () => null )
-		).toThrow(
-			'The form cbuild-settings has the list guide, and nothing to draw it with.'
-		);
+		).toThrow( refused );
 	} );
 
 	it( "reads a row's column it lacks as empty", () => {

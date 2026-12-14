@@ -94,6 +94,11 @@ it( 'keeps its own address where it carries no variations', async () => {
 } );
 
 it( 'does nothing on a page with no jQuery', async () => {
+	document.body.innerHTML =
+		'<a class="cbuild-start__link" href="/own" data-cbuild-start="/own" data-cbuild-starts="">Build</a>';
+	const before = document.body.innerHTML;
 	vi.stubGlobal( 'jQuery', undefined );
-	await expect( run() ).resolves.toBeUndefined();
+	await run();
+	// ALL-L5-2: the link is left as the server drew it, not only nothing thrown.
+	expect( document.body.innerHTML ).toBe( before );
 } );

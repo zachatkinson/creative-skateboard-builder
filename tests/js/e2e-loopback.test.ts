@@ -53,17 +53,18 @@ function resolverThatStalls(): Lookup {
 
 describe( "the test runner's lookup of localhost", () => {
 	it( "gives a Playwright request context's read the loopback address without the system's resolver", async () => {
-		promises.lookup = resolverThatStalls();
+		const stalling = vi.fn( resolverThatStalls() );
+		promises.lookup = stalling;
 		answerLocalhost( dns );
 		const context = await request.newContext();
 		try {
-			const started = Date.now();
 			const answer = await context.get( `http://localhost:${ port }/` );
 			expect( await answer.text() ).toBe( 'ok' );
+			// What happened, not how long it took (ALL-L-11): the system's resolver was never asked for localhost.
 			expect(
-				Date.now() - started,
-				'the read waited on the resolver'
-			).toBeLessThan( STALL / 3 );
+				stalling.mock.calls.map( ( [ hostname ] ) => hostname ),
+				'the read asked the resolver'
+			).not.toContain( 'localhost' );
 		} finally {
 			await context.dispose();
 		}
@@ -138,7 +139,12 @@ describe( 'the loopback names and addresses', () => {
 		expect( isLoopbackName( '127.0.0.1' ) ).toBe( false );
 	} );
 
+	// The order is the one handed in, verbatim where none is, whatever the runtime's own (ALL-L4-6).
 	it( "gives the addresses in Node's result order", () => {
+		expect( loopback( {}, 'verbatim' ) ).toEqual( [
+			{ address: '::1', family: 6 },
+			{ address: '127.0.0.1', family: 4 },
+		] );
 		expect( loopback() ).toEqual( [
 			{ address: '::1', family: 6 },
 			{ address: '127.0.0.1', family: 4 },

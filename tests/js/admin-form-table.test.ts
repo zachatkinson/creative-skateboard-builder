@@ -28,6 +28,7 @@ import {
 	type Record_,
 	type TableDescription,
 } from '../../assets/src/admin/form/table';
+import { FINDINGS, FINDINGS_TABLE } from './support/findings';
 import {
 	mountTable,
 	type TableDraw,
@@ -48,32 +49,22 @@ const picked = {
 };
 
 const table: TableDescription = {
-	id: 'cbuild-findings',
-	label: 'What the check found',
-	columns: [
-		{ id: 'part', label: 'Part', search: true, link: 'link' },
-		{
-			id: 'kind',
-			label: 'Kind',
-			search: false,
-			elements: [
-				{ value: 'out', label: 'Keeps a part out' },
-				{ value: 'kept', label: 'Kept out on purpose' },
-			],
-			shown: [ 'out' ],
-		},
-		{ id: 'says', label: 'What to fix', search: false },
-	],
-	rows: [
-		{ id: '1', part: 'Katie (DK-1)', link: '/a', kind: 'out', says: 'A' },
-		{ id: '2', part: 'Indy (TR-2)', link: '/b', kind: 'kept', says: 'B' },
-		{ id: '3', part: 'Spitfire', link: '', kind: 'out', says: 'C' },
-	],
+	...FINDINGS_TABLE,
+	// The server asks for the findings that keep a part out, at first.
+	columns: FINDINGS_TABLE.columns.map( ( column ) =>
+		'kind' === column.id ? { ...column, shown: [ 'out' ] } : column
+	),
+	rows: FINDINGS,
 	perPage: 20,
 	search: 'Search by name or SKU',
 	picked,
 	kept: 'creative-skateboard-builder/check',
 };
+
+// The page's language a test sets goes back after it, passed or not (ALL-L4-1).
+afterEach( () => {
+	document.documentElement.lang = '';
+} );
 
 describe( 'the view and fields of a table', () => {
 	it( 'opens on every column, its first page, filtered as the server asked', () => {
@@ -476,7 +467,6 @@ describe( 'a column and its values', () => {
 		expect( fieldsOfTable( numbers, () => drawn )[ 0 ]!.render ).toBe(
 			drawn
 		);
-		document.documentElement.lang = '';
 	} );
 
 	// D-1826: the Spec tables' Read on shows the day as the site writes it, and sorts by the day as kept.
@@ -605,7 +595,6 @@ describe( 'a table without its parts', () => {
 			[ 'checkbox', '2', false ],
 			[ 'hidden', '7', false ],
 		] );
-		vi.restoreAllMocks();
 	} );
 } );
 

@@ -3,12 +3,21 @@
  * own test says Quick Look, AR's chunk is loaded and its model made before the button shows (D-903, D-908, D-1038);
  * the press opens it; the view's close gives everything back; a chunk that fails says so (D-912).
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+	afterEach,
+	beforeEach,
+	describe,
+	expect,
+	it,
+	onTestFinished,
+	vi,
+} from 'vitest';
 import { setConfig, setElement, stores } from './support/interactivity';
 import { NAME } from '../../assets/src/builder/name';
 import { reset } from '../../assets/src/builder/reset';
 import '../../assets/src/builder/view';
 import { scene } from './support/scene';
+import { putBack } from './support/put-back';
 
 const quick = {
 	changed: vi.fn(),
@@ -33,13 +42,32 @@ const back = vi.fn();
  */
 function hear(): unknown[] {
 	const heard: unknown[] = [];
-	document.addEventListener( 'cbuild:ar', ( event ) =>
-		heard.push( ( event as CustomEvent ).detail )
+	// Taken off once the test has finished, so a later test hears only its own (ALL-L5-6).
+	const listening = new AbortController();
+	onTestFinished( () => listening.abort() );
+	document.addEventListener(
+		'cbuild:ar',
+		( event ) => heard.push( ( event as CustomEvent ).detail ),
+		{ signal: listening.signal }
 	);
 	return heard;
 }
 
 const board = { name: 'board' };
+
+/**
+ * The page, its review offering Quick Look's banner to add the build to the cart (ALL-L-1).
+ */
+function bannered(): { action: string; title: string; price: string } {
+	page();
+	const banner = {
+		action: 'Add to cart',
+		title: 'Complete',
+		price: '$184.00',
+	};
+	( state.view.review as Record< string, unknown > ).banner = banner;
+	return banner;
+}
 
 /** Whether the device's pointer is fine, as a mouse is: a desktop's. */
 let fine = false;
@@ -214,6 +242,8 @@ beforeEach( () => {
 		said: '',
 	};
 	coder.qr.mockReturnValue( 'data:image/svg+xml;base64,QR' );
+	putBack( window, 'matchMedia' );
+	putBack( HTMLDialogElement.prototype, 'showModal' );
 	window.matchMedia = vi.fn( ( query: string ) => ( {
 		matches: '(pointer: fine)' === query && fine,
 	} ) ) as never;
@@ -455,7 +485,7 @@ describe( 'See it at real size', () => {
 		expect(
 			state.status,
 			'made: the press opens it, and says nothing of waiting'
-		).not.toBe( 'Getting the board ready.' );
+		).toBe( '' );
 	} );
 
 	it( 'gives everything back and hides the button when the view closes', async () => {
@@ -644,13 +674,7 @@ describe( 'See it at real size', () => {
 	} );
 
 	it( 'offers Quick Look’s banner where the build can go to the cart, and each new view’s offer (D-1044)', async () => {
-		page();
-		const banner = {
-			action: 'Add to cart',
-			title: 'Complete',
-			price: '$184.00',
-		};
-		( state.view.review as Record< string, unknown > ).banner = banner;
+		const banner = bannered();
 		await actions.three();
 		await settle();
 		expect( needs().offer.banner ).toBe( banner );
@@ -669,13 +693,7 @@ describe( 'See it at real size', () => {
 	// F4 (#214, D-1853): once the build is in the cart, the banner's Add to cart would add a second; it goes until the
 	// build changes, whose new view brings it back.
 	it( 'leaves the banner off once the build is in the cart, until a new view', async () => {
-		page();
-		const banner = {
-			action: 'Add to cart',
-			title: 'Complete',
-			price: '$184.00',
-		};
-		( state.view.review as Record< string, unknown > ).banner = banner;
+		const banner = bannered();
 		( state as unknown as { added: boolean } ).added = true;
 		await actions.three();
 		await settle();
@@ -693,13 +711,7 @@ describe( 'See it at real size', () => {
 
 	// TEST-2 (the 1.8.0 release audit): F4 was held only by the browser test; this one adds as the review's form does.
 	it( 'offers Quick Look the build again once the add answers, its banner off', async () => {
-		page();
-		const banner = {
-			action: 'Add to cart',
-			title: 'Complete',
-			price: '$184.00',
-		};
-		( state.view.review as Record< string, unknown > ).banner = banner;
+		const banner = bannered();
 		await actions.three();
 		await settle();
 		expect( needs().offer.banner ).toBe( banner );
@@ -943,6 +955,7 @@ describe( 'See it at real size', () => {
 			page();
 			state.ar.link = 'https://shop.test/b/';
 			const written = vi.fn( () => Promise.resolve() );
+			putBack( window.navigator, 'clipboard' );
 			Object.defineProperty( window.navigator, 'clipboard', {
 				configurable: true,
 				value: { writeText: written },
@@ -1194,6 +1207,7 @@ describe( 'See it at real size', () => {
 			const heard = hear();
 			page();
 			const permissions = { query: vi.fn() };
+			putBack( window.navigator, 'permissions' );
 			Object.defineProperty( window.navigator, 'permissions', {
 				configurable: true,
 				value: permissions,
@@ -1224,8 +1238,6 @@ describe( 'See it at real size', () => {
 			xrNeeds().denied();
 			await actions.three();
 			expect( state.ar.denied ).toBe( false );
-			delete ( window.navigator as { permissions?: unknown } )
-				.permissions;
 		} );
 
 		it( 'says nothing where the page has no line for a declined camera', async () => {

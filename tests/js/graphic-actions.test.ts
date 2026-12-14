@@ -12,7 +12,8 @@ import {
 import { hold } from '../../assets/src/builder/store-state';
 import type { State } from '../../assets/src/builder/shape';
 
-vi.mock( '../../assets/src/builder/graphic/index', () => ( {
+/** The editor's chunk as the tests stand it in, given again once a test made it fail (ALL-L-12). */
+const standIn = vi.hoisted( () => () => ( {
 	move: vi.fn(),
 	frame: vi.fn(),
 	upload: vi.fn(),
@@ -22,7 +23,12 @@ vi.mock( '../../assets/src/builder/graphic/index', () => ( {
 	drop: vi.fn(),
 } ) );
 
+vi.mock( '../../assets/src/builder/graphic/index', standIn );
+
 const shop = { view: {} } as unknown as State;
+
+/** Whether a test made the chunk fail to load, for the afterEach to load it again. */
+let failing = false;
 
 /**
  * An element the directive runs on.
@@ -43,27 +49,31 @@ beforeEach( () => {
 afterEach( () => {
 	vi.clearAllMocks();
 	setElement( null );
+	// A chunk a test made fail loads again for the next, passed or not (ALL-L-12): the stand-in, not the real
+	// editor, which doUnmock would leave a later fresh import to load.
+	if ( failing ) {
+		vi.doMock( '../../assets/src/builder/graphic/index', standIn );
+		failing = false;
+	}
 } );
 
 describe( 'before the chunk is in', () => {
+	// ALL-L4-9: the move and the lift are lost, not handed to the chunk once it comes in.
 	it( 'leaves a pointer moving or lifting alone, as a drag starts with a pointer down', async () => {
 		vi.resetModules();
 		const fresh =
 			await import( '../../assets/src/builder/graphic-actions' );
-		expect( () =>
-			fresh.graphicActions.graphicDrag( {
-				pointerId: 1,
-				clientX: 0,
-				clientY: 0,
-			} as PointerEvent )
-		).not.toThrow();
-		expect( () =>
-			fresh.graphicActions.graphicDrop( {
-				pointerId: 1,
-				clientX: 0,
-				clientY: 0,
-			} as PointerEvent )
-		).not.toThrow();
+		const pointer = {
+			pointerId: 1,
+			clientX: 0,
+			clientY: 0,
+		} as PointerEvent;
+		fresh.graphicActions.graphicDrag( pointer );
+		fresh.graphicActions.graphicDrop( pointer );
+		const loaded = await fresh.chunk();
+		await Promise.resolve();
+		expect( loaded.drag ).not.toHaveBeenCalled();
+		expect( loaded.drop ).not.toHaveBeenCalled();
 	} );
 } );
 
@@ -283,6 +293,7 @@ describe( 'a chunk that fails to load', () => {
 		await chunk();
 		vi.resetModules();
 		let fails = 2;
+		failing = true;
 		vi.doMock( '../../assets/src/builder/graphic/index', () => {
 			if ( fails > 0 ) {
 				fails--;
@@ -307,7 +318,6 @@ describe( 'a chunk that fails to load', () => {
 		await vi.waitFor( () => expect( submit ).toHaveBeenCalledTimes( 1 ) );
 		const loaded = await fresh.chunk();
 		expect( loaded.upload ).toBeDefined();
-		vi.doUnmock( '../../assets/src/builder/graphic/index' );
 	} );
 
 	// The 1.10.0 audit's ALL-H-3: a pointer moving or lifted while the chunk is on its way, which then fails to load,
@@ -315,6 +325,7 @@ describe( 'a chunk that fails to load', () => {
 	it( 'loses a drag and a drop on a chunk that fails to load, with no rejection unhandled', async () => {
 		await chunk();
 		vi.resetModules();
+		failing = true;
 		vi.doMock( '../../assets/src/builder/graphic/index', () => {
 			throw new Error( 'The chunk did not load.' );
 		} );
@@ -325,24 +336,27 @@ describe( 'a chunk that fails to load', () => {
 			unhandled.push( reason );
 		};
 		process.on( 'unhandledRejection', heard );
-		const pointer = {
-			pointerId: 1,
-			clientX: 0,
-			clientY: 0,
-		} as PointerEvent;
-		fresh.graphicActions.graphicGrab( pointer );
-		fresh.graphicActions.graphicDrag( pointer );
-		fresh.graphicActions.graphicDrop( pointer );
-		await expect( fresh.chunk() ).rejects.toThrow();
-		await new Promise( ( done ) => setTimeout( done, 0 ) );
-		process.off( 'unhandledRejection', heard );
+		try {
+			const pointer = {
+				pointerId: 1,
+				clientX: 0,
+				clientY: 0,
+			} as PointerEvent;
+			fresh.graphicActions.graphicGrab( pointer );
+			fresh.graphicActions.graphicDrag( pointer );
+			fresh.graphicActions.graphicDrop( pointer );
+			await expect( fresh.chunk() ).rejects.toThrow();
+			await new Promise( ( done ) => setTimeout( done, 0 ) );
+		} finally {
+			process.off( 'unhandledRejection', heard );
+		}
 		expect( unhandled ).toEqual( [] );
-		vi.doUnmock( '../../assets/src/builder/graphic/index' );
 	} );
 
 	it( 'sends Remove graphic as its plain form, and nothing where its element is no form', async () => {
 		await chunk();
 		vi.resetModules();
+		failing = true;
 		vi.doMock( '../../assets/src/builder/graphic/index', () => {
 			throw new Error( 'The chunk did not load.' );
 		} );
@@ -382,7 +396,6 @@ describe( 'a chunk that fails to load', () => {
 		directive.setElement( field );
 		fresh.graphicActions.graphicChosen();
 		await vi.waitFor( () => expect( sends ).toHaveBeenCalledTimes( 1 ) );
-		vi.doUnmock( '../../assets/src/builder/graphic/index' );
 	} );
 } );
 

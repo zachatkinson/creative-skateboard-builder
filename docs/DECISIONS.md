@@ -1971,6 +1971,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3437 · The browser tests' copied plumbing has one home each under tests/e2e/support · 2026-12-14](#d-3437--the-browser-tests-copied-plumbing-has-one-home-each-under-testse2esupport--2026-12-14)
 - [D-3438 · The integration site's address is read from the lane, and a lane that sets only the browser port is refused · 2026-12-14](#d-3438--the-integration-sites-address-is-read-from-the-lane-and-a-lane-that-sets-only-the-browser-port-is-refused--2026-12-14)
 - [D-3439 · builder.spec.ts is split by job into eight specs, its shared helpers in support/builder.ts · 2026-12-14](#d-3439--builderspects-is-split-by-job-into-eight-specs-its-shared-helpers-in-supportbuilderts--2026-12-14)
+- [D-3450 · The builder's init listeners end at reset(), and the tests no longer step around them · 2026-12-14](#d-3450--the-builders-init-listeners-end-at-reset-and-the-tests-no-longer-step-around-them--2026-12-14)
+- [D-3451 · Vitest puts back each test's spies, globals and environment, and what it can't is put back in afterEach or finally · 2026-12-14](#d-3451--vitest-puts-back-each-tests-spies-globals-and-environment-and-what-it-cant-is-put-back-in-aftereach-or-finally--2026-12-14)
+- [D-3452 · A Build tab row is named one way, by its label trimmed or else its key, for its heading and its move · 2026-12-14](#d-3452--a-build-tab-row-is-named-one-way-by-its-label-trimmed-or-else-its-key-for-its-heading-and-its-move--2026-12-14)
+- [D-3453 · A property a Vitest test gives the page is put back by its own descriptor, and the store's state starts each test from its first values · 2026-12-14](#d-3453--a-property-a-vitest-test-gives-the-page-is-put-back-by-its-own-descriptor-and-the-stores-state-starts-each-test-from-its-first-values--2026-12-14)
 
 ## The decisions
 
@@ -27555,5 +27559,45 @@ The admin kit fixture's guide limit and message are held once. jscpd's tests bas
 - `builder-kit.spec.ts` holds a kit's own settings.
 
 A helper two specs use goes to `support/builder.ts`; one spec's own helper stays in it. The split is a script's, which moves every line and test title unchanged. The state route held until a test lets it go, which the split showed as a clone across two files, has one home in `support/state.ts`'s `holdState()`, and jscpd's tests baseline drops to 259. The browser map's titles and the shards' seconds follow each describe to its file until the next coverage run makes the map again.
+
+**Status:** Accepted.
+
+### D-3450 · The builder's init listeners end at reset(), and the tests no longer step around them · 2026-12-14
+
+**Context.** ALL-L5-4 (the 1.11.0 release audit): init put seven listeners on the builder and two on its document, and `reset()` removed none. With Vitest's shuffle on, the listeners alive in a test depended on the tests before it, and two tests in `store.test.ts` stopped their events short to step around an earlier test's builder.
+
+**Decision.** init's listeners take the signal of an `AbortController` the module keeps. The next init aborts it first, and `reset()` aborts it through `forgetListeners()`, so a test's new page hears only its own builder. The two `stopPropagation` workarounds are gone. On a shopper's page init runs once, so nothing changes there; a second init no longer doubles the listeners.
+
+**Tests.** `reset.test.ts`, "forgets the listeners init put on the builder and its page". Red before the fix: "expected null to be '12'", the settle heard by the forgotten builder's listener.
+
+**Status:** Accepted.
+
+### D-3451 · Vitest puts back each test's spies, globals and environment, and what it can't is put back in afterEach or finally · 2026-12-14
+
+**Context.** ALL-L4-1, ALL-L4-2, ALL-L-12 and ALL-L5-6 (the 1.11.0 release audit): with `sequence.shuffle` on, a test that restored a spy, a stubbed global, a fake clock or an environment variable at the end of its body left it for the next test when an assertion above failed.
+
+**Decision.** `vitest.config.mts` sets `restoreMocks`, `unstubGlobals` and `unstubEnvs`, so every `vi.spyOn`, `vi.stubGlobal` and `vi.stubEnv` is put back after each test, passed or not. What those can't reach is put back in an `afterEach` or a `finally`: a hand-swapped frame becomes a `vi.spyOn`, and the page's language, the document's own properties, the builder's custom properties, fake timers, a mocked chunk, a process listener, a Quick Look left open and temporary folders go in the file's `afterEach`. The end-of-body copies are gone.
+
+**Tests.** The suite, 118 files, passes in three shuffled orders. This moves clean-up; no assertion changes, so there is no red run.
+
+**Status:** Accepted.
+
+### D-3452 · A Build tab row is named one way, by its label trimmed or else its key, for its heading and its move · 2026-12-14
+
+**Context.** ALL-L4-11 (the 1.11.0 release audit): `build-rows.ts` named a moved row by its label if the label was not empty, then trimmed it, so a label of spaces gave " is now slot 2 of 3." with no name. Its heading, in `build-headings.ts`, named the same row by its label trimmed or else its key. Two rules for one row's name, and a test held the empty announcement as right.
+
+**Decision.** One exported `rowName( row )` in `build-rows.ts`: the label trimmed, or the key where the label is empty or only spaces. The heading and the announcement both use it. A row with no key, the guide's, is still named by its legend in the announcement, as before. The test that pinned the two selectors to literals now reads `build-headings.ts` and holds that it imports both from `build-rows` and copies neither (ALL-L4-9).
+
+**Tests.** `build-tab.test.ts`, "names a row with no label by its key, as its heading does, …". Red before the fix: `expected "vi.fn()" to be called with arguments: [ 'k2 is now slot 2 of 3.' ]`, received `" is now slot 2 of 3."`. Break for the selectors' test: `build-headings.ts` writing `'.cbuild-kit-row'` itself, "expected '/**…' not to contain '.cbuild-kit-row'".
+
+**Status:** Accepted.
+
+### D-3453 · A property a Vitest test gives the page is put back by its own descriptor, and the store's state starts each test from its first values · 2026-12-14
+
+**Context.** ALL-L5-5 and ALL-L5-6 (the 1.11.0 release audit): the 3D, AR and start tests set `devicePixelRatio`, `matchMedia`, `scrollIntoView`, `toBlob`, `showModal`, `URL.createObjectURL`, the navigator's `clipboard` and `permissions` and the document's `currentScript` by hand, and put few of them back, some at the end of the body. `store.test.ts` reset five of the state's fields, so the rest carried from test to test under the shuffle, and `store-start.test.ts` handed every test one `START` the store changes in place.
+
+**Decision.** `tests/js/support/put-back.ts`'s `putBack( target, key )` keeps the property's own descriptor, or its absence, and puts it back with `onTestFinished`, from a test or its `beforeEach`. Each site above calls it before it writes. `start-match` deletes the document's own `currentScript`, so the browser's answers again, where it defined a second one. The AR tests' `cbuild:ar` listener and three-stage's stages end with their test, and three-open's canvases go in its `afterEach`. `store.test.ts` keeps the state's writable fields as the store starts them, before any test, and every test starts from a copy; `store-start.test.ts` gives each test its own copy of `START`.
+
+**Tests.** The suite passes in two shuffled runs. This puts state back and changes no assertion, so there is no red run.
 
 **Status:** Accepted.

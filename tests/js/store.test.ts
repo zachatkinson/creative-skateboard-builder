@@ -136,6 +136,48 @@ function wrapped(): HTMLElement {
 	return root;
 }
 
+/**
+ * The route's answer to too many requests in a minute, with its message (ALL-L5-8).
+ *
+ * @param message What the route says.
+ */
+function limited( message: string ): Response {
+	return new Response( JSON.stringify( { message } ), {
+		status: 429,
+		headers: { 'Content-Type': 'application/json' },
+	} );
+}
+
+/**
+ * The phone bar shown, 70 pixels tall and stuck to the top, with nothing over it (ALL-L-1).
+ *
+ * @param root The builder.
+ */
+function stuck( root: HTMLElement ): void {
+	const bar = root.querySelector< HTMLElement >( '.cbuild-bar' )!;
+	bar.getClientRects = () => [ {} ] as unknown as DOMRectList;
+	bar.getBoundingClientRect = () => ( { height: 70 } ) as DOMRect;
+	Object.defineProperty( document, 'elementsFromPoint', {
+		value: () => [],
+		configurable: true,
+	} );
+	vi.spyOn( window, 'getComputedStyle' ).mockImplementation(
+		() => ( { position: 'sticky', top: '0px' } ) as CSSStyleDeclaration
+	);
+}
+
+/**
+ * The state's own fields as the store starts them, before any test: each test starts from them, not from what the
+ * tests before it left (ALL-L5-5). A field read through a getter is the store's to work out, and is left alone.
+ */
+const INITIAL = Object.entries(
+	Object.getOwnPropertyDescriptors( state )
+).flatMap( ( [ key, field ] ) =>
+	'value' in field && field.writable
+		? [ [ key, structuredClone( field.value ) ] as const ]
+		: []
+);
+
 beforeEach( () => {
 	vi.useFakeTimers();
 	reset();
@@ -146,11 +188,11 @@ beforeEach( () => {
 		locale: 'fr_CA',
 		title: TITLE,
 	} );
+	for ( const [ key, value ] of INITIAL ) {
+		( state as unknown as Record< string, unknown > )[ key ] =
+			structuredClone( value );
+	}
 	state.view = START;
-	state.pending = false;
-	state.status = '';
-	state.added = false;
-	state.missing = '';
 	document.title = 'Build a complete - Shop';
 	fetched = [];
 	reply = () => answer( NEXT );
@@ -171,6 +213,11 @@ afterEach( () => {
 	vi.unstubAllGlobals();
 	vi.restoreAllMocks();
 	setElement( null );
+	// What a test set on the page goes after it, passed or not (ALL-L-12, ALL-L5-6): the bar's and the stage's sizes,
+	// and the layout jsdom has none of.
+	document.documentElement.style.removeProperty( '--cbuild-bar-size' );
+	document.documentElement.style.removeProperty( '--cbuild-stage-size' );
+	delete ( document as { elementsFromPoint?: unknown } ).elementsFromPoint;
 } );
 
 describe( 'the store', () => {
@@ -2289,13 +2336,7 @@ describe( 'the store', () => {
 
 	// Spec (configurator): Search, past the rate limit the step keeps what it shows and says when to try again.
 	it( "says the route's rate limit in its own words, and forgets it once a view comes", async () => {
-		reply = () =>
-			new Response(
-				JSON.stringify( {
-					message: 'Too many searches. Try again in a minute.',
-				} ),
-				{ status: 429, headers: { 'Content-Type': 'application/json' } }
-			);
+		reply = () => limited( 'Too many searches. Try again in a minute.' );
 		actions.back();
 		await settle();
 		expect( state.limited ).toBe(
@@ -2981,11 +3022,6 @@ describe( 'keeping focus clear of the phone bar', () => {
 		(
 			defined.definition as { callbacks: { init: () => void } }
 		 ).callbacks.init();
-		// An earlier test's listener on the document would hear the focus after the builder: stopped short of it.
-		const stop = ( event: Event ) => event.stopPropagation();
-		document
-			.querySelector( '.cbuild' )!
-			.addEventListener( 'focusin', stop );
 		below.dispatchEvent( new FocusEvent( 'focusin', { bubbles: true } ) );
 		expect( scrolled.length ).toBeGreaterThan( 0 );
 		expect(
@@ -2994,7 +3030,6 @@ describe( 'keeping focus clear of the phone bar', () => {
 		// A focus outside the builder is no concern of its own.
 		const outside = document.createElement( 'button' );
 		const main = document.createElement( 'main' );
-		main.addEventListener( 'focusin', stop );
 		main.append( outside );
 		document.body.append( main );
 		outside.scrollIntoView = () => scrolled.push( 'outside' );
@@ -3119,7 +3154,11 @@ describe( 'narrowing the step', () => {
 
 	it( 'asks for the same step with a chip or a sort, at once, and replaces the history entry', async () => {
 		const replaced = vi.spyOn( window.history, 'replaceState' );
-		for ( const target of [ chips().chip, chips().sort ] ) {
+		// The page drawn afresh for each, so the chip is on it when it is changed, not
+		// taken off by the sort's page (ALL-L5-7).
+		for ( const which of [ 'chip', 'sort' ] as const ) {
+			const target = chips()[ which ];
+			expect( target.isConnected ).toBe( true );
 			fetched = [];
 			state.view = START;
 			actions.narrow( { target } as unknown as Event );
@@ -3388,8 +3427,6 @@ describe( 'measuring the bar and the stage', () => {
 		).toBe( '' );
 		resized( bar, stage );
 		expect( page.getPropertyValue( '--cbuild-bar-size' ) ).toBe( '121px' );
-		page.removeProperty( '--cbuild-bar-size' );
-		page.removeProperty( '--cbuild-stage-size' );
 	} );
 
 	// #338 (D-3173, D-3221): the two sizes are registered not to inherit, so the graphic editor, whose room reads both
@@ -3446,8 +3483,6 @@ describe( 'measuring the bar and the stage', () => {
 			'0px',
 		] );
 		expect( kept( page ) ).toEqual( [ '', '0px' ] );
-		page.removeProperty( '--cbuild-bar-size' );
-		page.removeProperty( '--cbuild-stage-size' );
 	} );
 
 	// D-3170: the sizes are kept in the frame after the one the resize is drawn in, so the press's own frame paints
@@ -3491,8 +3526,6 @@ describe( 'measuring the bar and the stage', () => {
 		expect( write, 'the bar alone, heard again' ).toHaveBeenCalledTimes(
 			3
 		);
-		page.removeProperty( '--cbuild-bar-size' );
-		page.removeProperty( '--cbuild-stage-size' );
 	} );
 
 	// D-3170: a focus that comes while the sizes wait for their frame is brought clear with them kept first, so the
@@ -3531,8 +3564,6 @@ describe( 'measuring the bar and the stage', () => {
 		expect( write ).not.toHaveBeenCalled();
 		reveal( { target: card } as unknown as FocusEvent );
 		expect( write, 'nothing waits' ).not.toHaveBeenCalled();
-		page.removeProperty( '--cbuild-bar-size' );
-		page.removeProperty( '--cbuild-stage-size' );
 	} );
 
 	// D-3170: a part's first press grows a bare stage as the bar changes (D-3150). Each size written is a custom
@@ -3567,8 +3598,6 @@ describe( 'measuring the bar and the stage', () => {
 		expect( said.indexOf( 'write' ), 'the first write' ).toBe(
 			said.lastIndexOf( 'read' ) + 1
 		);
-		page.removeProperty( '--cbuild-bar-size' );
-		page.removeProperty( '--cbuild-stage-size' );
 	} );
 
 	it( 'measures the bar again when what the dimmed Next says over it changes size', () => {
@@ -3592,7 +3621,6 @@ describe( 'measuring the bar and the stage', () => {
 			'cbuild-bar__missing',
 			'cbuild__stage',
 		] );
-		document.documentElement.style.removeProperty( '--cbuild-stage-size' );
 	} );
 
 	// The auditor's third pass on M12: the limit's line comes 10 s after a press, over a card picked with Space just
@@ -3678,8 +3706,6 @@ describe( 'measuring the bar and the stage', () => {
 		expect( scrolled ).toHaveLength( 1 );
 		delete ( document as unknown as { activeElement?: Element } )
 			.activeElement;
-		document.documentElement.style.removeProperty( '--cbuild-bar-size' );
-		document.documentElement.style.removeProperty( '--cbuild-stage-size' );
 	} );
 
 	it( 'measures once, and watches nothing, where the browser has no resize observer', () => {
@@ -3695,29 +3721,17 @@ describe( 'measuring the bar and the stage', () => {
 				'--cbuild-stage-size'
 			)
 		).toBe( '0px' );
-		document.documentElement.style.removeProperty( '--cbuild-stage-size' );
 	} );
 
 	it( "measures the bar's height once the script runs", () => {
 		const root = builder();
 		vi.stubGlobal( 'ResizeObserver', undefined );
-		const bar = root.querySelector< HTMLElement >( '.cbuild-bar' )!;
-		bar.getClientRects = () => [ {} ] as unknown as DOMRectList;
-		bar.getBoundingClientRect = () => ( { height: 70 } ) as DOMRect;
-		Object.defineProperty( document, 'elementsFromPoint', {
-			value: () => [],
-			configurable: true,
-		} );
-		vi.spyOn( window, 'getComputedStyle' ).mockImplementation(
-			() => ( { position: 'sticky', top: '0px' } ) as CSSStyleDeclaration
-		);
+		stuck( root );
 		(
 			defined.definition as { callbacks: { init: () => void } }
 		 ).callbacks.init();
 		const page = document.documentElement.style;
 		expect( page.getPropertyValue( '--cbuild-bar-size' ) ).toBe( '70px' );
-		page.removeProperty( '--cbuild-bar-size' );
-		page.removeProperty( '--cbuild-stage-size' );
 	} );
 
 	it( 'watches only the bar or the stage the page has', () => {
@@ -3742,7 +3756,6 @@ describe( 'measuring the bar and the stage', () => {
 			expect( () => init() ).not.toThrow();
 		}
 		expect( watched ).toEqual( [ 'cbuild__stage', 'cbuild-bar' ] );
-		document.documentElement.style.removeProperty( '--cbuild-stage-size' );
 	} );
 
 	// D-163: a theme's `overflow: hidden` around the builder would keep the bar from sticking.
@@ -3768,7 +3781,6 @@ describe( 'measuring the bar and the stage', () => {
 		site.style.overflowX = 'hidden';
 		actions.fit();
 		expect( site.style.overflowX ).toBe( 'clip' );
-		document.documentElement.style.removeProperty( '--cbuild-stage-size' );
 	} );
 
 	it( 'fits nothing, and throws nothing, when the screen changes where no builder was found', () => {
@@ -3780,23 +3792,13 @@ describe( 'measuring the bar and the stage', () => {
 		(
 			defined.definition as { callbacks: { init: () => void } }
 		 ).callbacks.init();
-		const bar = root.querySelector< HTMLElement >( '.cbuild-bar' )!;
-		bar.getClientRects = () => [ {} ] as unknown as DOMRectList;
-		bar.getBoundingClientRect = () => ( { height: 70 } ) as DOMRect;
-		Object.defineProperty( document, 'elementsFromPoint', {
-			value: () => [],
-			configurable: true,
-		} );
-		vi.spyOn( window, 'getComputedStyle' ).mockImplementation(
-			() => ( { position: 'sticky', top: '0px' } ) as CSSStyleDeclaration
-		);
+		stuck( root );
 		actions.fit();
 		expect(
 			document.documentElement.style.getPropertyValue(
 				'--cbuild-bar-size'
 			)
 		).toBe( '70px' );
-		document.documentElement.style.removeProperty( '--cbuild-bar-size' );
 	} );
 } );
 
@@ -4100,13 +4102,6 @@ describe( 'keeping the control in use where it was', () => {
 		(
 			defined.definition as { callbacks: { init: () => void } }
 		 ).callbacks.init();
-		// Two earlier tests drew the builder on the body itself, and their listener stays there: the press stops at the
-		// page's main, past this builder's own listener, as the page's other listeners are none of this test's.
-		document
-			.querySelector( 'main' )!
-			.addEventListener( 'mousedown', ( event ) =>
-				event.stopPropagation()
-			);
 		const prevented = ( element: Element ): boolean =>
 			! element.dispatchEvent(
 				new Event( 'mousedown', { bubbles: true, cancelable: true } )
@@ -4422,6 +4417,22 @@ describe( 'what a press foretells', () => {
 	/**
 	 * A builder with the step's form and the bar's Next, started, the form the element its directives run on.
 	 */
+	/**
+	 * A search typed into the step's box, its answer drawn, with nothing fetched before it (ALL-L-1).
+	 */
+	async function searched(): Promise< void > {
+		const { sheet } = builder();
+		fetched = [];
+		reply = () => answer( READY );
+		const box = document.createElement( 'input' );
+		box.type = 'search';
+		box.name = 'cbuild[_q]';
+		sheet.append( box );
+		actions.narrow( { target: box } as unknown as Event );
+		await settle();
+		vi.advanceTimersToNextFrame();
+	}
+
 	function builder(): {
 		root: HTMLElement;
 		sheet: HTMLFormElement;
@@ -4563,11 +4574,7 @@ describe( 'what a press foretells', () => {
 			};
 			view.step.hasLead = led;
 			state.view = view as unknown as typeof state.view;
-			reply = () =>
-				new Response( JSON.stringify( { message: 'Later.' } ), {
-					status: 429,
-					headers: { 'Content-Type': 'application/json' },
-				} );
+			reply = () => limited( 'Later.' );
 			actions.submit(
 				new SubmitEvent( 'submit', {
 					submitter: button,
@@ -4587,11 +4594,7 @@ describe( 'what a press foretells', () => {
 		// No guide: none is made.
 		const { width: button } = builder();
 		state.view = structuredClone( ASKING );
-		reply = () =>
-			new Response( JSON.stringify( { message: 'Later.' } ), {
-				status: 429,
-				headers: { 'Content-Type': 'application/json' },
-			} );
+		reply = () => limited( 'Later.' );
 		actions.submit(
 			new SubmitEvent( 'submit', { submitter: button, cancelable: true } )
 		);
@@ -4612,11 +4615,7 @@ describe( 'what a press foretells', () => {
 				undo: { url: '/kit/?_undo[deck]=7', text: 'Undo swap' },
 			},
 		} as unknown as typeof state.view;
-		reply = () =>
-			new Response( JSON.stringify( { message: 'Later.' } ), {
-				status: 429,
-				headers: { 'Content-Type': 'application/json' },
-			} );
+		reply = () => limited( 'Later.' );
 		actions.submit(
 			new SubmitEvent( 'submit', { submitter: button, cancelable: true } )
 		);
@@ -4662,11 +4661,7 @@ describe( 'what a press foretells', () => {
 	it( 'takes the deck step’s width line and its count away at the press of Next, and puts them back at a limit', async () => {
 		const { root, next } = builder();
 		state.view = structuredClone( CHOSEN ) as unknown as typeof state.view;
-		reply = () =>
-			new Response( JSON.stringify( { message: 'Later.' } ), {
-				status: 429,
-				headers: { 'Content-Type': 'application/json' },
-			} );
+		reply = () => limited( 'Later.' );
 		actions.submit(
 			new SubmitEvent( 'submit', { submitter: next, cancelable: true } )
 		);
@@ -4728,11 +4723,7 @@ describe( 'what a press foretells', () => {
 	it( 'shows the next step’s Back at the press of the first step’s Next, and hides it again at a limit', async () => {
 		const { next } = builder();
 		state.view = structuredClone( FIRST ) as unknown as typeof state.view;
-		reply = () =>
-			new Response( JSON.stringify( { message: 'Later.' } ), {
-				status: 429,
-				headers: { 'Content-Type': 'application/json' },
-			} );
+		reply = () => limited( 'Later.' );
 		actions.submit(
 			new SubmitEvent( 'submit', { submitter: next, cancelable: true } )
 		);
@@ -4765,11 +4756,7 @@ describe( 'what a press foretells', () => {
 		named.bar.next.value = 'trucks';
 		named.bar.next.ahead = { text: 'Next: Wheels', value: 'wheels' };
 		state.view = named as unknown as typeof state.view;
-		reply = () =>
-			new Response( JSON.stringify( { message: 'Later.' } ), {
-				status: 429,
-				headers: { 'Content-Type': 'application/json' },
-			} );
+		reply = () => limited( 'Later.' );
 		const words = (): string | undefined =>
 			( state.view as unknown as typeof named ).bar.next.text;
 		const to = (): string | undefined =>
@@ -4896,13 +4883,7 @@ describe( 'what a press foretells', () => {
 	it( 'asks the width question again, its options open and the pressed one focused, when the press hits a limit', async () => {
 		const { root, width: button } = builder();
 		state.view = structuredClone( ASKING );
-		reply = () =>
-			new Response(
-				JSON.stringify( {
-					message: 'Too many searches. Try again in a minute.',
-				} ),
-				{ status: 429, headers: { 'Content-Type': 'application/json' } }
-			);
+		reply = () => limited( 'Too many searches. Try again in a minute.' );
 		button.focus();
 		actions.submit(
 			new SubmitEvent( 'submit', { submitter: button, cancelable: true } )
@@ -4931,11 +4912,7 @@ describe( 'what a press foretells', () => {
 		actions.back();
 		await settle();
 		state.view = structuredClone( ASKING );
-		reply = () =>
-			new Response( JSON.stringify( { message: 'Later.' } ), {
-				status: 429,
-				headers: { 'Content-Type': 'application/json' },
-			} );
+		reply = () => limited( 'Later.' );
 		actions.back();
 		await settle();
 		expect( width().asking ).toBe( true );
@@ -4972,11 +4949,7 @@ describe( 'what a press foretells', () => {
 			state.view = structuredClone(
 				view
 			) as unknown as typeof state.view;
-			reply = () =>
-				new Response( JSON.stringify( { message: 'Later.' } ), {
-					status: 429,
-					headers: { 'Content-Type': 'application/json' },
-				} );
+			reply = () => limited( 'Later.' );
 			actions.submit(
 				new SubmitEvent( 'submit', {
 					submitter: button,
@@ -5369,31 +5342,13 @@ describe( 'what a press foretells', () => {
 			expect( [ what, fetched.length ] ).toEqual( [ what, 1 ] );
 		}
 
-		const { sheet } = builder();
-		fetched = [];
-		reply = () => answer( READY );
-		const box = document.createElement( 'input' );
-		box.type = 'search';
-		box.name = 'cbuild[_q]';
-		sheet.append( box );
-		actions.narrow( { target: box } as unknown as Event );
-		await settle();
-		vi.advanceTimersToNextFrame();
+		await searched();
 		expect( fetched, 'a search asks nothing ahead' ).toHaveLength( 1 );
 	} );
 
 	it( 'asks ahead again after a link, Back or a form sent, once a search went before', async () => {
 		for ( const move of [ 'follow', 'back', 'submit' ] as const ) {
-			const { sheet } = builder();
-			fetched = [];
-			reply = () => answer( READY );
-			const box = document.createElement( 'input' );
-			box.type = 'search';
-			box.name = 'cbuild[_q]';
-			sheet.append( box );
-			actions.narrow( { target: box } as unknown as Event );
-			await settle();
-			vi.advanceTimersToNextFrame();
+			await searched();
 			expect( fetched ).toHaveLength( 1 );
 			if ( 'follow' === move ) {
 				const link = document.createElement( 'a' );
@@ -5443,11 +5398,7 @@ describe( 'what a press foretells', () => {
 
 		// A press the limit stops leaves no fold to keep: the next answer folds them.
 		state.view = structuredClone( ASKING );
-		reply = () =>
-			new Response( JSON.stringify( { message: 'Later.' } ), {
-				status: 429,
-				headers: { 'Content-Type': 'application/json' },
-			} );
+		reply = () => limited( 'Later.' );
 		actions.submit(
 			new SubmitEvent( 'submit', { submitter: button, cancelable: true } )
 		);
@@ -5476,11 +5427,7 @@ describe( 'what a press foretells', () => {
 		const elsewhere =
 			root.querySelector< HTMLElement >( '.cbuild-bar__next' )!;
 		elsewhere.focus();
-		reply = () =>
-			new Response( JSON.stringify( { message: 'Later.' } ), {
-				status: 429,
-				headers: { 'Content-Type': 'application/json' },
-			} );
+		reply = () => limited( 'Later.' );
 		setElement( root.querySelector( 'form' )! );
 		actions.submit( new SubmitEvent( 'submit', { cancelable: true } ) );
 		await settle();
@@ -5514,11 +5461,7 @@ describe( 'what a press foretells', () => {
 			...structuredClone( ASKING ),
 			swapped: { shown: false, text: '', undo: { url: '', text: '' } },
 		} as unknown as typeof state.view;
-		reply = () =>
-			new Response( JSON.stringify( { message: 'Later.' } ), {
-				status: 429,
-				headers: { 'Content-Type': 'application/json' },
-			} );
+		reply = () => limited( 'Later.' );
 		actions.submit(
 			new SubmitEvent( 'submit', { submitter: button, cancelable: true } )
 		);
@@ -5562,11 +5505,7 @@ describe( 'what a press foretells', () => {
 			new SubmitEvent( 'submit', { submitter: button, cancelable: true } )
 		);
 		expect( width().asking ).toBe( false );
-		reply = () =>
-			new Response( JSON.stringify( { message: 'Later.' } ), {
-				status: 429,
-				headers: { 'Content-Type': 'application/json' },
-			} );
+		reply = () => limited( 'Later.' );
 		actions.submit(
 			new SubmitEvent( 'submit', { submitter: next, cancelable: true } )
 		);
@@ -5583,11 +5522,7 @@ describe( 'what a press foretells', () => {
 		};
 		delete view.step.more.count;
 		state.view = view as unknown as typeof state.view;
-		reply = () =>
-			new Response( JSON.stringify( { message: 'Later.' } ), {
-				status: 429,
-				headers: { 'Content-Type': 'application/json' },
-			} );
+		reply = () => limited( 'Later.' );
 		actions.submit(
 			new SubmitEvent( 'submit', { submitter: next, cancelable: true } )
 		);
@@ -6334,15 +6269,11 @@ describe( 'Show builds overtaken', () => {
 		// Skip where the questions are gone already: the step's heading all the same.
 		ask.remove();
 		document.body.focus();
-		await expect(
-			( async () => {
-				actions.follow(
-					new MouseEvent( 'click', { cancelable: true, button: 0 } )
-				);
-				await settle();
-				vi.advanceTimersToNextFrame();
-			} )()
-		).resolves.toBeUndefined();
+		actions.follow(
+			new MouseEvent( 'click', { cancelable: true, button: 0 } )
+		);
+		await settle();
+		vi.advanceTimersToNextFrame();
 		expect( guide.ownerDocument.activeElement ).toBe(
 			document.querySelector( '.cbuild__heading' )
 		);
@@ -6361,11 +6292,7 @@ describe( 'Show builds overtaken', () => {
 
 	it( 'says the count of the pick after a press a limit answered', async () => {
 		const { guide, show, radio } = guided();
-		reply = () =>
-			new Response( JSON.stringify( { message: 'Wait a moment.' } ), {
-				status: 429,
-				headers: { 'Content-Type': 'application/json' },
-			} );
+		reply = () => limited( 'Wait a moment.' );
 		press( guide, show );
 		await settle();
 		expect( state.limited ).toBe( 'Wait a moment.' );
@@ -6375,11 +6302,7 @@ describe( 'Show builds overtaken', () => {
 
 	it( 'takes Back after a press a limit answered to the step’s heading, not the builds', async () => {
 		const { guide, show } = guided();
-		reply = () =>
-			new Response( JSON.stringify( { message: 'Wait a moment.' } ), {
-				status: 429,
-				headers: { 'Content-Type': 'application/json' },
-			} );
+		reply = () => limited( 'Wait a moment.' );
 		press( guide, show );
 		await settle();
 		reply = () => answer( BACK );
@@ -6464,6 +6387,8 @@ describe( 'the store, to the letter', () => {
 		expect( document.body.ownerDocument.activeElement ).toBe(
 			document.querySelector( '.cbuild__heading' )
 		);
+		// Focus stays on Show builds (ALL-L5-1).
+		show.focus();
 		setElement( guide );
 		actions.submit(
 			new SubmitEvent( 'submit', { submitter: show, cancelable: true } )
@@ -6471,6 +6396,9 @@ describe( 'the store, to the letter', () => {
 		await settle();
 		reset();
 		expect( () => vi.advanceTimersToNextFrame() ).not.toThrow();
+		expect( show.ownerDocument.activeElement, 'the builder gone' ).toBe(
+			show
+		);
 		// Nor where the heading is gone.
 		document.querySelector( '.cbuild__heading' )!.remove();
 		setElement( document.querySelector< HTMLElement >( '.cbuild' ) );
@@ -6481,6 +6409,9 @@ describe( 'the store, to the letter', () => {
 		);
 		await settle();
 		expect( () => vi.advanceTimersToNextFrame() ).not.toThrow();
+		expect( show.ownerDocument.activeElement, 'the heading gone' ).toBe(
+			show
+		);
 	} );
 
 	it( 'says the total for a step’s own form that stays on the step, as no guide’s press', async () => {
@@ -6512,27 +6443,50 @@ describe( 'the store, to the letter', () => {
 			[ '#cbuild-swap-7', false ],
 		] as const ) {
 			const div = page( swaps );
+			// Focus stays on the link pressed (ALL-L5-1).
+			const link = div.querySelector< HTMLElement >( which )!;
+			link.focus();
 			reply = () => answer( { ...START, swapped: { shown: swapped } } );
-			await follow( div.querySelector( which )! );
+			await follow( link );
 			reset();
 			expect(
 				() => vi.advanceTimersToNextFrame(),
 				`${ which } ${ swapped }`
 			).not.toThrow();
+			expect(
+				link.ownerDocument.activeElement,
+				`${ which } ${ swapped }`
+			).toBe( link );
 		}
 		// A notice the view says but the page lacks, and no heading: focus stays where it was.
 		const div = page( swaps );
 		div.querySelector( '.cbuild__heading' )!.remove();
 		const swap = div.querySelector< HTMLElement >( '#cbuild-swap-7' )!;
+		swap.focus();
 		reply = () => answer( { ...START, swapped: { shown: true } } );
 		await follow( swap );
 		expect( () => vi.advanceTimersToNextFrame() ).not.toThrow();
+		expect( swap.ownerDocument.activeElement, 'no notice' ).toBe( swap );
 		reply = () => answer( { ...START, swapped: { shown: false } } );
 		await follow( swap );
 		expect( () => vi.advanceTimersToNextFrame() ).not.toThrow();
+		expect( swap.ownerDocument.activeElement, 'no heading' ).toBe( swap );
 	} );
 
 	it( 'shows a view whose deck has no image without fetching one', async () => {
+		// Each image the store would fetch is counted (ALL-L5-1).
+		let fetchedImages = 0;
+		vi.stubGlobal(
+			'Image',
+			class {
+				constructor() {
+					fetchedImages++;
+				}
+				decode(): Promise< void > {
+					return Promise.resolve();
+				}
+			}
+		);
 		page();
 		const deck = ( src: string ) => ( {
 			board: { layers: [ { key: 'deck-1', src } ] },
@@ -6542,6 +6496,7 @@ describe( 'the store, to the letter', () => {
 			answer( { ...START, status: 'Bare.', picture: deck( '' ) } );
 		const assigned = vi.spyOn( browser, 'assign' );
 		await follow( document.querySelector( '.cbuild-plain' )! );
+		expect( fetchedImages ).toBe( 0 );
 		expect( assigned ).not.toHaveBeenCalled();
 		expect( state.view.status ).toBe( 'Bare.' );
 	} );

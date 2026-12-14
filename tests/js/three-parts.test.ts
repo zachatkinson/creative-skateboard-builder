@@ -475,10 +475,17 @@ describe( 'trucks', () => {
 			[ 207963, 0, -12000 ],
 			[ -207963, 0, -12000 ],
 		];
-		for ( const one of meshes( trucks( low ) ) ) {
+		const pieces = meshes( trucks( low ) );
+		expect( pieces.length ).toBeGreaterThan( 0 );
+		for ( const one of pieces ) {
 			const box = new Box3().setFromObject( one );
 			expect( Number.isFinite( box.min.z ) ).toBe( true );
 		}
+		// Every piece a truck of the usual height has, in the order it builds them (ALL-L5-3).
+		const names = ( made: Mesh[] ) => made.map( ( one ) => one.name );
+		expect( names( pieces ) ).toEqual(
+			names( meshes( trucks( scene() ) ) )
+		);
 	} );
 } );
 

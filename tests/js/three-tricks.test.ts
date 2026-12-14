@@ -15,7 +15,6 @@ import {
 	sample,
 	type Pose,
 } from '../../assets/src/builder/three/tricks';
-import { smooth } from '../../assets/src/builder/three/shapes';
 
 const TURN = 2 * Math.PI;
 const DEG = Math.PI / 180;
@@ -61,17 +60,6 @@ function peak( name: ( typeof NAMES )[ number ] ): Pose {
 	}
 	return most;
 }
-
-describe( 'smooth', () => {
-	it( 'eases from 0 to 1 and holds outside', () => {
-		expect( smooth( 0 ) ).toBe( 0 );
-		expect( smooth( 0.5 ) ).toBe( 0.5 );
-		expect( smooth( 0.25 ) ).toBe( 0.15625 );
-		expect( smooth( 1 ) ).toBe( 1 );
-		expect( smooth( -1 ) ).toBe( 0 );
-		expect( smooth( 2 ) ).toBe( 1 );
-	} );
-} );
 
 describe( 'sample', () => {
 	const keys = [

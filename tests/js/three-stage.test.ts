@@ -35,6 +35,7 @@ import type { Drawing, Needs } from '../../assets/src/builder/three/needs';
 import { stage } from '../../assets/src/builder/three/stage';
 import { COLOURS } from '../../assets/src/builder/three/materials';
 import { scene } from './support/scene';
+import { putBack } from './support/put-back';
 
 type Seen = ( entries: { isIntersecting: boolean }[] ) => void;
 
@@ -118,6 +119,11 @@ function pointer(
  *
  * @param more What the test changes.
  */
+/**
+ * Each stage a test opened, closed after it, so its listener on the page goes with it (ALL-L5-6).
+ */
+const stages: Array< { close: () => void } > = [];
+
 function open( more: Partial< Needs > = {} ) {
 	const renderer = drawing();
 	const failed = vi.fn();
@@ -130,6 +136,7 @@ function open( more: Partial< Needs > = {} ) {
 		failed,
 		...more,
 	} );
+	stages.push( shown );
 	return {
 		shown,
 		renderer,
@@ -190,6 +197,7 @@ beforeEach( () => {
 } );
 
 afterEach( () => {
+	stages.splice( 0 ).forEach( ( shown ) => shown.close() );
 	vi.useRealTimers();
 	document.body.innerHTML = '';
 	Object.defineProperty( document, 'hidden', {
@@ -572,6 +580,7 @@ describe( 'stage', () => {
 		Object.defineProperty( renderer.domElement, 'clientHeight', {
 			value: 300,
 		} );
+		putBack( window, 'devicePixelRatio' );
 		Object.defineProperty( window, 'devicePixelRatio', {
 			configurable: true,
 			value: 3,
@@ -579,10 +588,6 @@ describe( 'stage', () => {
 		resized!();
 		expect( renderer.sizes.at( -1 ) ).toEqual( [ 400, 300, false ] );
 		expect( renderer.ratios.at( -1 ) ).toBe( 1.5 );
-		Object.defineProperty( window, 'devicePixelRatio', {
-			configurable: true,
-			value: 1,
-		} );
 	} );
 
 	it( 'sizes nothing again for a size that has not changed', () => {
@@ -1153,6 +1158,8 @@ describe( 'stage', () => {
 			other.shown.close();
 			expect( cancelled ).toEqual( [ 7 ] );
 		} finally {
+			// Closed while the window still has its idle callbacks, which the stage hands back.
+			stages.splice( 0 ).forEach( ( shown ) => shown.close() );
 			window.requestIdleCallback = was.request;
 			window.cancelIdleCallback = was.cancel;
 		}
@@ -1771,8 +1778,10 @@ describe( 'play', () => {
 		expect( camera().distanceTo( landed ) ).toBeGreaterThan( 1 );
 	} );
 
-	// F14: Chrome hands the controls a swipe's first moves before it takes the page's pan.
-	it( 'turns the camera about its upright alone under one finger, and freely under two or a mouse', () => {
+	/**
+	 * A board shown, on a canvas the controls read pointers from, and a way to send them a pointer (ALL-L-1).
+	 */
+	const touched = () => {
 		const { shown, camera, renderer } = open();
 		shown.show( scene(), false );
 		frame();
@@ -1794,6 +1803,12 @@ describe( 'play', () => {
 			canvas.dispatchEvent(
 				pointer( type, pointerId, x, y, pointerType )
 			);
+		return { camera, send };
+	};
+
+	// F14: Chrome hands the controls a swipe's first moves before it takes the page's pan.
+	it( 'turns the camera about its upright alone under one finger, and freely under two or a mouse', () => {
+		const { camera, send } = touched();
 		const height = (): number => camera().y;
 		// One finger, down with a little drift sideways, as Chrome's swipe gives: the page's. The camera holds, its
 		// turn as well as its pitch, from the first move under `SWIPE` pixels to the last.
@@ -1856,23 +1871,7 @@ describe( 'play', () => {
 	} );
 
 	it( 'lets two fingers pinch the camera in, as before', () => {
-		const { shown, camera, renderer } = open();
-		shown.show( scene(), false );
-		frame();
-		const canvas = renderer.domElement as HTMLCanvasElement & {
-			setPointerCapture: () => void;
-			releasePointerCapture: () => void;
-		};
-		canvas.setPointerCapture = () => undefined;
-		canvas.releasePointerCapture = () => undefined;
-		// The controls turn by a drag's share of the canvas's height.
-		Object.defineProperty( canvas, 'clientHeight', { value: 600 } );
-		const send = (
-			type: string,
-			pointerId: number,
-			x: number,
-			y: number
-		) => canvas.dispatchEvent( pointer( type, pointerId, x, y, 'touch' ) );
+		const { camera, send } = touched();
 		// Spread up and down, which one finger's drag would leave to the page.
 		const before = camera().length();
 		send( 'pointerdown', 1, 100, 150 );
@@ -2559,8 +2558,6 @@ describe( 'stage, to the letter', () => {
 		const off = controls.mock.calls.map( ( [ type ] ) => type );
 		expect( off ).toContain( 'start' );
 		expect( off ).toContain( 'change' );
-		page.mockRestore();
-		controls.mockRestore();
 	} );
 
 	it( 'keeps no part once closed, an empty slot among them, and draws none after', () => {
@@ -2645,11 +2642,18 @@ describe( 'stage, to the letter', () => {
 		expect( camera().length() ).toBeGreaterThan( square * 1.5 );
 	} );
 
+	// ALL-L5-2: the board's own parts are read, as well as the console.
 	it( 'adds nothing to the board for a slot left empty', () => {
 		const said = vi.spyOn( console, 'error' );
-		const { shown } = open();
+		const { shown, board } = open();
 		shown.show( { ...scene(), wheels: null }, false );
+		frame();
 		expect( said ).not.toHaveBeenCalled();
+		expect( board().children.map( ( child ) => child.name ) ).toEqual( [
+			'deck',
+			'trucks',
+			'bolts',
+		] );
 	} );
 } );
 

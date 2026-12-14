@@ -135,6 +135,13 @@ describe( 'taking over the form', () => {
 		expect( form.noValidate ).toBe( true );
 		second();
 		expect( form.noValidate ).toBe( false );
+		// ALL-L4-7: and the other way round, the later kit giving them back first.
+		const third = takeOver( form );
+		const fourth = takeOver( form );
+		fourth();
+		expect( form.noValidate ).toBe( true );
+		third();
+		expect( form.noValidate ).toBe( false );
 	} );
 
 	it( 'leaves a form that had them off as it was', () => {

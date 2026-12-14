@@ -10,14 +10,10 @@ import { NAME } from '../../assets/src/builder/name';
 import { reset } from '../../assets/src/builder/reset';
 import '../../assets/src/builder/view';
 import { scene } from './support/scene';
+import { putBack } from './support/put-back';
+import { drawnView } from './support/drawn';
 
-const drawn = {
-	show: vi.fn(),
-	look: vi.fn(),
-	nudge: vi.fn(),
-	play: vi.fn( () => Promise.resolve( true ) ),
-	close: vi.fn(),
-};
+const drawn = drawnView();
 
 const opened = vi.hoisted( () => ( {
 	open: vi.fn(),
@@ -94,6 +90,23 @@ const settled = async (): Promise< void > => {
 
 let idle: ReturnType< typeof vi.fn< Idle > >;
 
+/**
+ * The page's 3D view opened in an idle moment, then its context lost (ALL-L-1).
+ *
+ * @return The view's canvas.
+ */
+async function lost(): Promise< HTMLCanvasElement > {
+	const canvas = page();
+	callbacks.scene();
+	idle.mock.calls[ 0 ]![ 0 ]();
+	await settled();
+	const { failed } = opened.open.mock.calls[ 0 ]![ 0 ] as {
+		failed: ( why: unknown ) => void;
+	};
+	failed( new Event( 'webglcontextlost' ) );
+	return canvas;
+}
+
 beforeEach( () => {
 	reset();
 	vi.clearAllMocks();
@@ -117,6 +130,8 @@ beforeEach( () => {
 	(
 		window as unknown as { requestIdleCallback?: Idle }
 	 ).requestIdleCallback = idle;
+	putBack( window, 'matchMedia' );
+	putBack( Element.prototype, 'scrollIntoView' );
 	window.matchMedia = vi.fn( () => ( { matches: false } ) ) as never;
 	Element.prototype.scrollIntoView = vi.fn();
 } );
@@ -309,14 +324,7 @@ describe( 'the board opening in 3D', () => {
 
 	it( 'opens again once the browser restores a lost context, as a lost canvas can draw nothing till then (#269)', async () => {
 		vi.spyOn( console, 'warn' ).mockImplementation( () => undefined );
-		const canvas = page();
-		callbacks.scene();
-		idle.mock.calls[ 0 ]![ 0 ]();
-		await settled();
-		const { failed } = opened.open.mock.calls[ 0 ]![ 0 ] as {
-			failed: ( why: unknown ) => void;
-		};
-		failed( new Event( 'webglcontextlost' ) );
+		const canvas = await lost();
 		expect( state.three ).toMatchObject( { open: false, failed: true } );
 		// Not on the next view while the canvas is still lost: that open would fail as no WebGL, and stay.
 		callbacks.scene();
@@ -358,14 +366,7 @@ describe( 'the board opening in 3D', () => {
 
 	it( 'opens nothing on a restored context where the view is shown with both views, or a scene is gone (#269)', async () => {
 		vi.spyOn( console, 'warn' ).mockImplementation( () => undefined );
-		const canvas = page();
-		callbacks.scene();
-		idle.mock.calls[ 0 ]![ 0 ]();
-		await settled();
-		const { failed } = opened.open.mock.calls[ 0 ]![ 0 ] as {
-			failed: ( why: unknown ) => void;
-		};
-		failed( new Event( 'webglcontextlost' ) );
+		const canvas = await lost();
 		state.view = { ...state.view, scene: null };
 		idle.mockClear();
 		canvas.dispatchEvent( new Event( 'webglcontextrestored' ) );

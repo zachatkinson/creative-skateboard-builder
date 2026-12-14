@@ -83,10 +83,8 @@ beforeEach( () => {
 afterEach( () => {
 	vi.unstubAllGlobals();
 	document.body.innerHTML = '';
-	Object.defineProperty( document, 'currentScript', {
-		configurable: true,
-		get: () => null,
-	} );
+	// The document's own currentScript goes, so the browser's answers again (ALL-L5-6).
+	Reflect.deleteProperty( document, 'currentScript' );
 } );
 
 it( "copies Add to cart's font, and its padding with the borders' difference made up", async () => {
@@ -144,7 +142,10 @@ it( 'does nothing where the button or Add to cart is missing', async () => {
 	).toBe( '' );
 	document.body.innerHTML =
 		'<button class="single_add_to_cart_button">Add</button><p class="cbuild-start"><span>Build</span></p>';
-	await expect( run() ).resolves.toBeUndefined();
+	const before = document.body.innerHTML;
+	await run();
+	// ALL-L5-2: Add to cart and the start are left as they were, not only nothing thrown.
+	expect( document.body.innerHTML ).toBe( before );
 } );
 
 it( 'finds Add to cart outside a product too', async () => {
@@ -388,9 +389,12 @@ it( 'matches every button where the script is not after one', async () => {
 		get: () => script,
 	} );
 	await run();
-	for ( const link of document.querySelectorAll< HTMLElement >(
+	const links = document.querySelectorAll< HTMLElement >(
 		'.cbuild-start__link'
-	) ) {
+	);
+	// Both buttons, the page's and the one added after it (ALL-L5-3).
+	expect( links ).toHaveLength( 2 );
+	for ( const link of links ) {
 		expect( link.style.fontFamily ).toBe( 'Theme Sans' );
 	}
 } );

@@ -4,7 +4,7 @@
  * move reorders the select's options, which the form posts in order, and redraws the chips. The browser tests press
  * them on the real screen and read the order saved (tests/e2e/part-specs.spec.ts).
  */
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { order, type PackQuery } from '../../assets/src/admin/pack-order';
 
 const SAID = '%1$s is now wheel %2$d of %3$d.';
@@ -108,7 +108,12 @@ describe( "the Mixed pack's order", () => {
 		const { $ } = jQuery();
 		const speak = vi.fn();
 		const changed = vi.fn();
-		document.body.addEventListener( 'change', changed );
+		// The test's own listener, taken off after it, passed or not (ALL-L4-10).
+		const heard = new AbortController();
+		onTestFinished( () => heard.abort() );
+		document.body.addEventListener( 'change', changed, {
+			signal: heard.signal,
+		} );
 		order( document, $, speak );
 		button( 0, 'down' ).click();
 		expect( posted() ).toEqual( [ '11', '10', '12' ] );
