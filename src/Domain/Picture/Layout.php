@@ -135,17 +135,17 @@ final readonly class Layout {
 	 * @return array{int, int}|null
 	 */
 	public static function drawn( string $slot, Specs $specs ): ?array {
-		$usual = self::mm( Measure::inches( Board::USUAL_LENGTH ) );
+		$usual = Board::mm( Measure::inches( Board::USUAL_LENGTH ) );
 		switch ( $slot ) {
 			case SlotKey::DECK:
 				$width  = $specs->measure( SpecKey::DeckWidth );
 				$length = $specs->measure( SpecKey::DeckLength );
-				return null === $width ? null : array( self::mm( $width ), null === $length ? $usual : self::mm( $length ) );
+				return null === $width ? null : array( Board::mm( $width ), null === $length ? $usual : Board::mm( $length ) );
 			case SlotKey::GRIP:
 				return self::sheet( $specs );
 			case SlotKey::TRUCKS:
 				$axle = $specs->measure( SpecKey::AxleWidth );
-				return null === $axle ? null : array( self::mm( $axle ), Board::HOLE_SPACING + Board::BASEPLATE_MARGIN );
+				return null === $axle ? null : array( Board::mm( $axle ), Board::HOLE_SPACING + Board::BASEPLATE_MARGIN );
 			case SlotKey::WHEELS:
 				return array( Board::wheelWidth( $specs ), Board::wheelDiameter( $specs ) );
 		}
@@ -243,17 +243,8 @@ final readonly class Layout {
 	 */
 	private static function sheet( Specs $specs ): array {
 		return array(
-			self::mm( $specs->measure( SpecKey::GripWidth ) ?? Measure::inches( self::USUAL_GRIP_WIDTH ) ),
-			self::mm( $specs->measure( SpecKey::GripLength ) ?? Measure::inches( self::USUAL_GRIP_LENGTH ) ),
+			Board::mm( $specs->measure( SpecKey::GripWidth ) ?? Measure::inches( self::USUAL_GRIP_WIDTH ) ),
+			Board::mm( $specs->measure( SpecKey::GripLength ) ?? Measure::inches( self::USUAL_GRIP_LENGTH ) ),
 		);
-	}
-
-	/**
-	 * A length in ten-thousandths of a millimetre.
-	 *
-	 * @param Measure $length The length.
-	 */
-	private static function mm( Measure $length ): int {
-		return Board::mm( $length );
 	}
 }

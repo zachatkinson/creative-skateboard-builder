@@ -62,4 +62,24 @@ final class PostIdTest extends TestCase {
 		self::assertSame( array(), $copies, 'COH-3, COH-10: Domain\\Kit\\PostId::of()' );
 		self::assertFileDoesNotExist( __DIR__ . '/../../../../src/Support/PositiveId.php', 'the rule\'s copy in Support, which no service could reach' );
 	}
+
+	/**
+	 * The 1.11.0 audit's ALL-C-2 (D-3331): the sweep above read three files and `[0-9]` alone, so `SentFields::id()`'s
+	 * `\d` copy and `BuildLink`'s passed. No file in src/ writes the rule but PostId, PackMeta, which Support can't reach
+	 * the domain from and PackMetaTest holds equal (D-2020), and the state route's pattern, which WordPress reads.
+	 */
+	public function test_no_file_in_src_writes_the_rule_of_its_own(): void {
+		$root   = __DIR__ . '/../../../../src/';
+		$kept   = array( 'Domain/Kit/PostId.php', 'Support/PackMeta.php', 'Rest/StateRoute.php' );
+		$copies = array();
+		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
+			$name = str_replace( '\\', '/', substr( (string) $file, strlen( $root ) ) );
+			if ( ! in_array( $name, $kept, true ) && 1 === preg_match( '/\[1-9\](?:\[0-9\]|\\\\d)\{0,1[78]\}/', (string) file_get_contents( (string) $file ) ) ) {
+				$copies[] = $name;
+			}
+		}
+		sort( $copies );
+		self::assertSame( array(), $copies );
+	}
 }
+

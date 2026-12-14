@@ -206,7 +206,8 @@ case "$said" in *Success:*) ;; *) fail "the services were not listed" ;; esac
 same_wiring() {
 	local old="tmp/upgrade/old/$copy/src/Wiring" kept=tests/Fixtures/previous-release/Wiring file
 	[ -d "$old" ] || { [ ! -d "$kept" ] && return 0; return 1; }
-	[ "$(find "$old" -name '*.php' | wc -l)" -eq "$(find "$kept" -name '*.php.txt' 2>/dev/null | wc -l)" ] || return 1
+	[ -d "$kept" ] || return 1
+	[ "$(find "$old" -name '*.php' | wc -l)" -eq "$(find "$kept" -name '*.php.txt' | wc -l)" ] || return 1
 	for file in "$old"/*.php; do
 		cmp -s "$file" "$kept/$(basename "$file").txt" || return 1
 	done

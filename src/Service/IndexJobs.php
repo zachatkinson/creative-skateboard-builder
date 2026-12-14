@@ -64,8 +64,9 @@ final class IndexJobs implements Reindex {
 	/**
 	 * Seconds after an update's step asks for a part's job before the job is due: longer than a queue runner that the
 	 * earlier release started before its files were replaced keeps claiming due actions with that release's code (30 s
-	 * by default, WooCommerce 11.3.1, packages/action-scheduler/classes/abstracts/ActionScheduler_Abstract_QueueRunner.php:317),
-	 * with room for a host that raises it (D-378).
+	 * by default, WooCommerce 11.3.1,
+	 * packages/action-scheduler/classes/abstracts/ActionScheduler_Abstract_QueueRunner.php:317), with room for a host
+	 * that raises it (D-378).
 	 */
 	public const int AFTER_UPDATE = 300;
 

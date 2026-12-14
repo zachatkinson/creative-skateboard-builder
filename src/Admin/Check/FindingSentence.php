@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Admin\IdList;
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 use CreativeBranding\SkateboardBuilder\Admin\SpecByName;
+use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
 use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
@@ -189,9 +190,9 @@ final class FindingSentence {
 	private static function preset( CheckFinding $finding, string $slot ): string {
 		$problems = array(
 			/* translators: 1: a preset's name. 2: a slot's label. */
-			'part_not_in_slot' => __( 'The preset "%1$s" names it for the slot "%2$s", and it is not one of that slot\'s parts now. Choose another on the kit\'s Build tab under Presets.', 'creative-skateboard-builder' ),
+			Problem::PartNotInSlot->value => __( 'The preset "%1$s" names it for the slot "%2$s", and it is not one of that slot\'s parts now. Choose another on the kit\'s Build tab under Presets.', 'creative-skateboard-builder' ),
 			/* translators: 1: a preset's name. 2: a slot's label. */
-			'part_sold_out'    => __( 'The preset "%1$s" names it for the slot "%2$s", and it is sold out. Restock it, or choose another on the kit\'s Build tab under Presets.', 'creative-skateboard-builder' ),
+			Problem::PartSoldOut->value   => __( 'The preset "%1$s" names it for the slot "%2$s", and it is sold out. Restock it, or choose another on the kit\'s Build tab under Presets.', 'creative-skateboard-builder' ),
 		);
 		/* translators: 1: a preset's name. 2: a slot's label. */
 		$fits = __( 'The preset "%1$s" names it for the slot "%2$s", and it no longer fits the preset\'s other parts. Choose parts that fit on the kit\'s Build tab under Presets.', 'creative-skateboard-builder' );

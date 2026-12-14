@@ -34,6 +34,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
 use CreativeBranding\SkateboardBuilder\Port\GraphicsUsed;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Port\ShopDefaults;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\GraphicCount;
@@ -52,14 +53,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * The shop's settings, through WooCommerce's settings API (spec: Admin, Settings): the attribute mapping, which
  * source wins, the build discount, where a fixed-product coupon lands, the state route's rate limit and proxy
- * header, and what a new kit's assembly starts from. WooCommerce checks `manage_woocommerce` and its nonce before it asks a tab to save
- * (includes/admin/class-wc-admin-settings.php:87 and :91 in 11.2.2); this checks both again, since any code can fire
+ * header, what a new kit's assembly starts from, the kits' features (1.10.0), shoppers' own graphics (1.9.0) and their
+ * proofs, approval and printing (1.10.0). WooCommerce checks `manage_woocommerce` and its nonce before it asks a tab
+ * to save (includes/admin/class-wc-admin-settings.php:87 and :91 in 11.2.2); this checks both again, since any code can fire
  * the hook. What is sent goes to `Service\SettingsEditor`, which saves all of it or none. When it saves none, what
  * the person typed is shown again with each problem beside its line.
  *
  * From 1.5.0 the tab's form is drawn inside the admin kit (docs/ADMIN-KIT.md, D-608), which DataForm stands in front
  * of in its cards: Where specs come from and Builds open, New kits and Advanced: visitor requests shut with a summary,
- * and from 1.9.0 Shoppers' own graphics shut (D-2112).
+ * and from 1.9.0 Shoppers' own graphics shut (D-2112), as are from 1.10.0 Kit features and Proofs, approval and
+ * printing. `Settings\Cards` lists the seven in their order.
  * The form with no script is the page, as it was.
  *
  * The class answers WooCommerce's settings API for the tab and holds nothing else: the cards are `Settings\Cards`,
@@ -111,6 +114,14 @@ final class SettingsPage extends WC_Settings_Page {
 	 * @var GraphicsUsed|null
 	 */
 	private ?GraphicsUsed $used = null;
+
+	/**
+	 * Where the printing's settings are read, from 1.11.0 (the 1.11.0 audit's ALL-A-2, D-3322); null where the page
+	 * was built by 1.10.0's container, which reads the stored settings.
+	 *
+	 * @var PrintTerms|null
+	 */
+	private ?PrintTerms $printing = null;
 
 	/**
 	 * Whether no deck takes a graphic and none is stored, read once a request.
@@ -237,7 +248,7 @@ final class SettingsPage extends WC_Settings_Page {
 	}
 
 	/**
-	 * Draw one card's terms: `pricing`, `requests` or `kits`.
+	 * Draw one card's terms: any of `Settings\Cards`' seven, such as `pricing`, `requests` or `kits`.
 	 *
 	 * @since 0.4.0
 	 *
@@ -410,6 +421,19 @@ final class SettingsPage extends WC_Settings_Page {
 	}
 
 	/**
+	 * This page, reading the printing's settings through `PrintTerms`, the port the save goes through (the 1.11.0
+	 * audit's ALL-A-2, D-3322). Called only from the container's additions (D-208), as `withGraphics()`.
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param PrintTerms $printing Where the printing's settings are read.
+	 */
+	public function withPrinting( PrintTerms $printing ): self {
+		$this->printing = $printing;
+		return $this;
+	}
+
+	/**
 	 * Whether no deck takes a graphic and none is stored; false where the page was built without the answer.
 	 */
 	private function unused(): bool {
@@ -431,13 +455,14 @@ final class SettingsPage extends WC_Settings_Page {
 	 * The graphics' settings as their fields show them (1.9.0, D-2112): as `GraphicTerms` reads them, the port their
 	 * save goes through (COH-B2-12, D-2341). A page built without it, by 1.8.0's container during an update, reads
 	 * the stored settings, so a save from it never writes the defaults over the shop's. From 1.10.0 the printing's
-	 * settings follow, as stored or each one's default (D-2200).
+	 * settings follow, as stored or each one's default (D-2200), and from 1.11.0 through `PrintTerms` where the container
+	 * gave it (D-3322).
 	 *
 	 * @return array<string, string>
 	 */
 	private function graphicsShown(): array {
 		$stored = get_option( Options::SETTINGS, array() );
-		return array_map( 'strval', ( $this->graphics?->settings() ?? GraphicSettings::read( $stored ) )->values + PrintSettings::read( $stored )->values );
+		return array_map( 'strval', ( $this->graphics?->settings() ?? GraphicSettings::read( $stored ) )->values + ( $this->printing?->settings() ?? PrintSettings::read( $stored ) )->values );
 	}
 
 	/**

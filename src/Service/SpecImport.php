@@ -31,6 +31,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * the shop holds when it runs. SheetReader reads the file and ImportPlan says what each row would do (the cohesion
  * review's C-45, D-1224); nothing is written until the import is confirmed.
  *
+ * @phpstan-import-type PlanRow from ImportPlan
+ *
  * @since 0.3.0
  */
 final class SpecImport {
@@ -311,7 +313,7 @@ final class SpecImport {
 	 * @param ImportState $state The import.
 	 * @param int         $from  The first row, from 0.
 	 * @param int         $count How many rows.
-	 * @return list<array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, pack?: list<int>|null, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}>
+	 * @return list<PlanRow>
 	 *         A row is counted from 2: the heading is row 1.
 	 */
 	public function plan( ImportState $state, int $from, int $count ): array {
@@ -376,8 +378,8 @@ final class SpecImport {
 	 *
 	 * @since 0.4.0
 	 *
-	 * @param list<array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, pack?: list<int>|null, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}> $plan Rows, as `plan()` gives them.
-	 * @return array{changed: list<array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, pack?: list<int>|null, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}>, same: int, refused: list<array{row: int, part: string, key: string, code: string, text: string}>, rows: int}
+	 * @param list<PlanRow> $plan Rows, as `plan()` gives them.
+	 * @return array{changed: list<PlanRow>, same: int, refused: list<array{row: int, part: string, key: string, code: string, text: string}>, rows: int}
 	 */
 	public static function summary( array $plan ): array {
 		return ImportPlan::summary( $plan );

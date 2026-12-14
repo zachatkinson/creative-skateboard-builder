@@ -37,4 +37,15 @@ final class PrintFloorTest extends TestCase {
 		self::assertSame( array( 'graphic_least_dpi' => 'graphic_least_dpi_invalid' ), PrintSettings::sent( array( 'graphic_least_dpi' => '201' ), $stored )['wrong'] );
 		self::assertSame( array( 'graphic_least_dpi' => 'graphic_least_dpi_invalid' ), PrintSettings::sent( array( 'graphic_least_dpi' => '49' ), $stored )['wrong'] );
 	}
+
+	// The 1.11.0 audit's ALL-B-2 (D-3324): in the update's request, 1.10.0's PrintSettings, whose WHOLE lacks the floor,
+	// may already be loaded when this release's PrintFloor is. Its settings then hold no floor, which reads as the band's
+	// own, not as 0, which would take every graphic.
+	public function test_settings_that_hold_no_floor_read_as_the_bands_own(): void {
+		$class    = new \ReflectionClass( PrintSettings::class );
+		$settings = $class->newInstanceWithoutConstructor();
+		$class->getConstructor()?->invoke( $settings, array( 'graphic_print_dpi' => 300 ) );
+		self::assertSame( 100, PrintFloor::of( $settings ) );
+	}
 }
+

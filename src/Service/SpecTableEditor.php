@@ -101,7 +101,7 @@ final class SpecTableEditor {
 	 */
 	public function save( int $id, string $name, array $rows, string $separator = '.' ): TableDraft {
 		if ( ! isset( $this->tables->all()[ $id ] ) ) {
-			return new TableDraft( $id, array( self::problem( 0, self::NAME, self::TABLE_MISSING ) ) );
+			return new TableDraft( $id, array( ChartProblem::of( 0, self::NAME, self::TABLE_MISSING ) ) );
 		}
 		$typed    = TypedChart::read( $rows, $separator );
 		$problem  = $this->nameRefused( trim( $name ), $id );
@@ -141,15 +141,15 @@ final class SpecTableEditor {
 	 */
 	private function nameRefused( string $name, ?int $id = null ): ?array {
 		if ( '' === $name ) {
-			return self::problem( 0, self::NAME, self::NAME_MISSING );
+			return ChartProblem::of( 0, self::NAME, self::NAME_MISSING );
 		}
 		if ( strlen( $name ) > self::MAX_NAME ) {
-			return self::problem( 0, self::NAME, self::NAME_LONG );
+			return ChartProblem::of( 0, self::NAME, self::NAME_LONG );
 		}
 		foreach ( $this->tables->all() as $other => $chart ) {
 			// Whatever its case: an import names a chart as a person typed it into a sheet.
 			if ( $other !== $id && ChartNames::same( $chart['name'], $name ) ) {
-				return self::problem( 0, self::NAME, self::NAME_TAKEN );
+				return ChartProblem::of( 0, self::NAME, self::NAME_TAKEN );
 			}
 		}
 		return null;
@@ -164,22 +164,6 @@ final class SpecTableEditor {
 	 */
 	private function notSaved( int $id, RuntimeException $refused ): TableDraft {
 		$this->log?->log( Logger::ERROR, $refused->getMessage() );
-		return new TableDraft( $id, array( self::problem( 0, self::NAME, ChartNotSaved::CODE ) ) );
-	}
-
-	/**
-	 * A problem.
-	 *
-	 * @param int    $row   The row, from 1; 0 for the table.
-	 * @param string $field The field.
-	 * @param string $code  The code.
-	 * @return array{row: int, field: string, code: string}
-	 */
-	private static function problem( int $row, string $field, string $code ): array {
-		return array(
-			'row'   => $row,
-			'field' => $field,
-			'code'  => $code,
-		);
+		return new TableDraft( $id, array( ChartProblem::of( 0, self::NAME, ChartNotSaved::CODE ) ) );
 	}
 }

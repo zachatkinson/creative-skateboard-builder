@@ -125,4 +125,15 @@ final class TermsTest extends TestCase {
 	public function test_terms_describes_and_reads_nothing_back(): void {
 		self::assertSame( array( 'described', 'rows', 'field' ), array_values( array_map( static fn( \ReflectionMethod $method ): string => $method->getName(), ( new \ReflectionClass( Terms::class ) )->getMethods( \ReflectionMethod::IS_PUBLIC ) ) ) );
 	}
+
+	// The 1.11.0 audit's ALL-A-12 (D-3319): the discount's unit is a word a language may write otherwise, such as with
+	// a narrow no-break space before it.
+	public function test_the_discounts_unit_is_translated(): void {
+		$GLOBALS['cbuild_test_translated'] = array( 'the percent sign, shown after a number' => array( '%' => "\u{202f}%" ) );
+		try {
+			self::assertSame( "\u{202f}%", Terms::described()['discount']['unit'] ?? null );
+		} finally {
+			unset( $GLOBALS['cbuild_test_translated'] );
+		}
+	}
 }

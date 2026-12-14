@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\TableRow;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\TextLength;
 use CreativeBranding\SkateboardBuilder\Port\SpecTables;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -70,8 +71,8 @@ final class SpecWriter {
 	 *                                                        not know is passed over.
 	 * @param array<string, string>                $stored    The part's own values now.
 	 * @param string                               $separator The shop's decimal separator.
-	 * @param array{table: int, size: string}|null $named    The table and the size sent, null to leave them as they
-	 *                                                       are.
+	 * @param array{table: int, size: string}|null $named     The table and the size sent, null to leave them as they
+	 *                                                        are.
 	 * @param array{table: int, size: string}      $naming    The table and the size the part names now.
 	 */
 	public function draft( array $sent, array $stored, string $separator = '.', ?array $named = null, array $naming = array(
@@ -134,11 +135,7 @@ final class SpecWriter {
 		if ( '' === $text ) {
 			return '';
 		}
-		$problems[] = array(
-			'key'  => BushingColour::KEY,
-			'code' => SpecError::UnknownChoice->value,
-			'text' => $text,
-		);
+		$problems[] = ImportProblem::of( BushingColour::KEY, SpecError::UnknownChoice->value, $text );
 		return $kept;
 	}
 
@@ -160,11 +157,7 @@ final class SpecWriter {
 		if ( $reading instanceof Reading ) {
 			return $reading->text;
 		}
-		$problems[] = array(
-			'key'  => $key->value,
-			'code' => $reading->reason,
-			'text' => $text,
-		);
+		$problems[] = ImportProblem::of( $key->value, $reading->reason, $text );
 		return $kept;
 	}
 
@@ -196,11 +189,7 @@ final class SpecWriter {
 		if ( ! self::reversed( $fields[ SpecKey::DeckMin->value ] ?? '', $fields[ SpecKey::DeckMax->value ] ?? '' ) ) {
 			return null;
 		}
-		$problem = array(
-			'key'  => SpecKey::DeckMin->value,
-			'code' => self::RANGE,
-			'text' => $fields[ SpecKey::DeckMin->value ] . "\t" . $fields[ SpecKey::DeckMax->value ],
-		);
+		$problem = ImportProblem::of( SpecKey::DeckMin->value, self::RANGE, $fields[ SpecKey::DeckMin->value ] . "\t" . $fields[ SpecKey::DeckMax->value ] );
 		foreach ( array( SpecKey::DeckMin->value, SpecKey::DeckMax->value ) as $end ) {
 			if ( '' === trim( $stored[ $end ] ?? '' ) ) {
 				unset( $fields[ $end ] );
@@ -227,11 +216,7 @@ final class SpecWriter {
 			return array(
 				$naming['table'],
 				$naming['size'],
-				array(
-					'key'  => self::TABLE,
-					'code' => $problem,
-					'text' => $asked,
-				),
+				ImportProblem::of( self::TABLE, $problem, $asked ),
 			);
 		}
 		// Under the chart's own name for the size: a spreadsheet writes Venture's 5.0 as 5 (D-091).
@@ -260,7 +245,7 @@ final class SpecWriter {
 	 * @param SpecTable|null $found The table of that ID, null when there is none.
 	 */
 	private function refused( int $table, string $size, ?SpecTable $found ): ?string {
-		if ( strlen( $size ) > TableRow::MAX_SIZE ) {
+		if ( TextLength::over( $size, TableRow::MAX_SIZE ) ) {
 			return self::SIZE_LONG;
 		}
 		if ( $table <= 0 ) {

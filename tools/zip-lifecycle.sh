@@ -124,7 +124,7 @@ old_wp() {
 	docker_retried run --rm --volumes-from "$cli" --network "$network" --env-file tmp/old-php.env \
 		--user "$(docker inspect "$cli" --format '{{.Config.User}}')" -w /var/www/html "wordpress:cli-php$old_php" wp "$@"
 }
-ran_on="$(old_wp eval 'echo PHP_VERSION;' 2>/dev/null | tail -n 1)"
+ran_on="$({ old_wp eval 'echo PHP_VERSION;' 2>/dev/null || true; } | tail -n 1)"
 case "$ran_on" in "$old_php".*) ;; *) fail "WP-CLI did not run on PHP $old_php: '$ran_on'" ;; esac
 if ! old_wp plugin uninstall "$copy" > tmp/old-php-uninstall.log 2>&1; then
 	tail -n 5 tmp/old-php-uninstall.log >&2

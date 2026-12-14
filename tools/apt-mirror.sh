@@ -104,7 +104,7 @@ Signed-By: $keyring"
 			;;
 	esac
 	target="$apt/sources.list.d/ubuntu.sources"
-	read_files="$(find "$apt" -maxdepth 2 \( -name sources.list -o -name '*.list' -o -name '*.sources' \) 2> /dev/null | sort | tr '\n' ' ')"
+	read_files="$({ find "$apt" -maxdepth 2 \( -name sources.list -o -name '*.list' -o -name '*.sources' \) 2> /dev/null || true; } | sort | tr '\n' ' ')"
 	${sudo[@]+"${sudo[@]}"} mkdir -p "$apt/sources.list.d"
 	if [ -e "$target" ]; then
 		${sudo[@]+"${sudo[@]}"} cp "$target" "$target.orig"

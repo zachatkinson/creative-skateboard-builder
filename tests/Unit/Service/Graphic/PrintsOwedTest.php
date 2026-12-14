@@ -96,6 +96,19 @@ final class PrintsOwedTest extends TestCase {
 		self::assertSame( array(), $this->queue->distinct, 'the last page is short, so the walk ends' );
 	}
 
+	// The 1.11.0 audit's ALL-C-18: an order holding three graphics was read three times, once for each. A page's
+	// graphics are gathered by order, and each order read once.
+	public function test_each_order_a_page_holds_is_read_once_however_many_graphics_it_holds(): void {
+		$approved = Review::pending()->approve( 2, new DateTimeImmutable( '2026-12-06', new DateTimeZone( 'UTC' ) ) );
+		self::assertNotNull( $approved );
+		foreach ( array( 'a', 'b', 'c' ) as $at => $token ) {
+			$this->keep( $token, 31, 32 );
+			$this->line( 31, $at + 1, $token, $approved, '' );
+		}
+		self::assertSame( 3, $this->owed->run( 0 ) );
+		self::assertSame( array( 31, 32 ), $this->reviews->read );
+	}
+
 	private function keep( string $token, int ...$orders ): void {
 		$held                             = array_values( array_filter( $orders ) );
 		$this->graphics->records[ $token ] = KeptGraphics::png( $token, 'user:5', 2700, 9900, 2048, $held );

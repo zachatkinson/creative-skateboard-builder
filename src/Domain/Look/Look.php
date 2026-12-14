@@ -13,7 +13,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 
-use function array_keys;
 use function array_map;
 use function count;
 use function in_array;

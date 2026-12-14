@@ -46,10 +46,10 @@ final readonly class WheelGuide {
 	 * @since 1.3.0
 	 */
 	public const array DEFAULTS = array(
-		'street'   => array( 500000, 540000 ),
-		'park'     => array( 530000, 560000 ),
-		'bowl'     => array( 550000, 580000 ),
-		'cruising' => array( 590000, 650000 ),
+		RidingStyle::Street->value   => array( 500000, 540000 ),
+		RidingStyle::Park->value     => array( 530000, 560000 ),
+		RidingStyle::Bowl->value     => array( 550000, 580000 ),
+		RidingStyle::Cruising->value => array( 590000, 650000 ),
 	);
 
 	/**

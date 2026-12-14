@@ -57,11 +57,13 @@ final class TabForm {
 	 * @param bool                                                       $unused From 1.10.0, whether no deck takes a shopper's graphic and none is stored: the graphics' cards then say so in their summaries (D-2770).
 	 */
 	public static function of( array $terms, array $lines, array $order, Errors $errors, ?UploadCap $cap = null, ?SiteCount $kept = null, bool $unused = false ): Form {
-		$cards  = Cards::all();
-		$fields = array( self::mapping( $lines ), self::order( $order ) );
+		$cards     = Cards::all();
+		$fields    = array( self::mapping( $lines ), self::order( $order ) );
+		$described = Terms::described();
 		foreach ( $cards as $card ) {
 			foreach ( $card['terms'] as $name ) {
-				$fields[] = Terms::field( $name, $terms[ $name ] ?? '', $cap );
+				// Each from the terms described once, not described again a field (the 1.11.0 audit's ALL-A-8, D-3316).
+				$fields[] = TermField::of( $name, $described[ $name ], $terms[ $name ] ?? '', $cap );
 			}
 		}
 		// What a shut card says it holds, in words with their units (the walkthrough of M15, finding 10).

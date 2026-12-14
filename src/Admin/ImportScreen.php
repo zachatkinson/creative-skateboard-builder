@@ -203,7 +203,7 @@ final class ImportScreen {
 	 */
 	private static function said( bool $resumed, string $status, bool $refused ): array {
 		if ( $refused ) {
-			return array( __( 'The file was not read. Nothing has changed.', 'creative-skateboard-builder' ), true );
+			return array( __( 'The file was not read. Nothing was changed.', 'creative-skateboard-builder' ), true );
 		}
 		if ( ImportState::FAILED === $status ) {
 			return array( __( 'The import stopped: a batch failed four times. The parts before it were written. WooCommerce > Status > Logs has the reason.', 'creative-skateboard-builder' ), true );

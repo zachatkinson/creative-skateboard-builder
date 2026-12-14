@@ -229,7 +229,7 @@ final class SpecTablesScreen {
 			'size'   => TableRow::MAX_SIZE,
 			'source' => TableRow::MAX_SOURCE,
 		);
-		$form    = ChartForms::chart( $name, $rows, $this->refused );
+		$form    = $this->chartForm( $chart );
 		include CBUILD_PATH . 'templates/admin/spec-table.php';
 	}
 
@@ -246,7 +246,17 @@ final class SpecTablesScreen {
 		if ( ! isset( $tables[ $id ] ) ) {
 			return null;
 		}
-		return ChartForms::chart( $this->refused->name ?? $tables[ $id ]['name'], $this->refused->rows ?? TypedRows::of( $tables[ $id ]['table']->rows ), $this->refused );
+		return $this->chartForm( $tables[ $id ] );
+	}
+
+	/**
+	 * A chart's form, as saved or as typed when a save was refused: built once for the page and for `form()` (the
+	 * 1.11.0 audit's ALL-A-17, D-3321).
+	 *
+	 * @param array{name: string, table: SpecTable} $chart The chart.
+	 */
+	private function chartForm( array $chart ): Form {
+		return ChartForms::chart( $this->refused->name ?? $chart['name'], $this->refused->rows ?? TypedRows::of( $chart['table']->rows ), $this->refused );
 	}
 
 	/**

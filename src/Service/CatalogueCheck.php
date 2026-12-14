@@ -60,8 +60,9 @@ final class CatalogueCheck {
 	public const string JOBS_FAILED    = 'jobs_failed';
 
 	/**
-	 * What it finds in a kit: settings that do not read (since 0.4.0), a slot with no parts or none in stock, a part that lacks a spec a rule needs, a part
-	 * a rule had to assume something of (from 1.4.0, or the 3D view), and a preset that can no longer be bought as it is.
+	 * What it finds in a kit: settings that do not read (since 0.4.0), a slot with no parts or none in stock, a part
+	 * that lacks a spec a rule needs, a part a rule had to assume something of (from 1.4.0, or the 3D view), and a
+	 * preset that can no longer be bought as it is.
 	 */
 	public const string KIT_UNREAD    = 'kit_unread';
 	public const string SLOT_EMPTY    = 'slot_empty';
