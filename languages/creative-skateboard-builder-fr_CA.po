@@ -6873,6 +6873,10 @@ msgstr "Une planche unique ne peut pas être retournée, sauf si elle arrive dé
 msgid "Printed once the shop approves it. %s"
 msgstr "Imprimée une fois approuvée par la boutique. %s"
 
+#: src/Words/ProofWords.php:82
+msgid "The shop can't print it, and will pay you back for the deck."
+msgstr "La boutique ne peut pas l’imprimer, et vous remboursera la planche."
+
 #: src/Words/ProofWords.php:80
 msgid "The shop can't print it, and has refunded the deck."
 msgstr "La boutique ne peut pas l’imprimer, et a remboursé la planche."
