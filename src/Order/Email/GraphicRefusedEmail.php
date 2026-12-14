@@ -59,7 +59,9 @@ final class GraphicRefusedEmail extends GraphicEmail {
 		$byHand   = $review->byHand ?? false;
 		// The reason put in the email's language once WooCommerce has switched to it (A4's audit, F4, D-2694), and the
 		// refund said only where the order was paid (F3, D-2692).
-		// The deck named once, in the order's details below (#351, D-3253).
-		$this->deliver( $found, static fn(): array => array( GraphicEmailLines::refused( ReviewWords::told( $reason ), $refunded, $byHand ) ) );
+		// The deck named once, in the order's details below (#351, D-3253), then what comes next: the rest of the order,
+		// where there is more than the deck, and how to get a deck (#346, D-3254).
+		$rest = count( $found->get_items() ) > 1;
+		$this->deliver( $found, static fn(): array => array( GraphicEmailLines::refused( ReviewWords::told( $reason ), $refunded, $byHand ), ...GraphicEmailLines::next( $rest ) ) );
 	}
 }

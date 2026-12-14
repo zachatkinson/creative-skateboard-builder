@@ -1926,6 +1926,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3251 · Every refusal puts the blank deck back in stock, reversing D-2206's "never restocking" · 2026-12-14](#d-3251--every-refusal-puts-the-blank-deck-back-in-stock-reversing-d-2206s-never-restocking--2026-12-14)
 - [D-3252 · A refusal the gateway can't refund records no refund until staff mark it paid back · 2026-12-14](#d-3252--a-refusal-the-gateway-cant-refund-records-no-refund-until-staff-mark-it-paid-back--2026-12-14)
 - [D-3253 · The graphic's emails name the deck once and say the days once · 2026-12-14](#d-3253--the-graphics-emails-name-the-deck-once-and-say-the-days-once--2026-12-14)
+- [D-3254 · The refusal email says the rest of the order goes ahead, and how to get a deck · 2026-12-14](#d-3254--the-refusal-email-says-the-rest-of-the-order-goes-ahead-and-how-to-get-a-deck--2026-12-14)
 
 ## The decisions
 
@@ -26974,3 +26975,17 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Tests.** `GraphicReviewTest`'s approval and by-hand refusal: the new lines, the deck's name once and "21 days" once in the email. `GraphicBuildShownTest::test_the_emails_say_the_days_the_graphic_adds_once_on_the_decks_line`, in the HTML and plain-text emails. Unit: `GraphicEmailLinesTest`. Red before: the email body did not contain "The shop approved your graphic, and your deck goes to print.", and the on-hold email did not contain "Assembly time: Two business days An assembled board comes back as parts.". Break: the days passed to the notes again, the same red.
 
 **Status:** Accepted. D-2817's sentence after the assembly time is withdrawn from the emails.
+
+### D-3254 · The refusal email says the rest of the order goes ahead, and how to get a deck · 2026-12-14
+
+**Context.** Cowork's 1.10.0 review, F3 (#346, should-fix). A shopper who ordered a complete board read only that the deck won't be printed. D-2206 keeps the rest of the build as sold, and the shop refunds more by hand if it chooses, but nothing told the shopper whether the trucks, wheels and grip still ship, or how to get a deck.
+
+**Decision.**
+
+- **Two lines after the refusal's**, above the order's details (`GraphicEmailLines::next()`): "The rest of your order goes ahead as ordered." where the order holds more than the deck, and "To get a deck, reply to this email to choose one of the shop's decks, or upload another graphic in the builder and order the deck again." A deck ordered alone gets the second only.
+- **Reply, not a link.** WooCommerce sends the email from the shop's own address, so a reply reaches the shop, which can swap a stock deck onto the order; a new graphic is a new order of the deck, as the builder takes one only before checkout.
+- **No setting yet.** The review suggests a setting for a shop that cancels the whole build on a refusal. The plugin never cancels the rest (D-2206), so the line says what it does; a shop that wants other words needs an owner call (flagged in lane D's handback).
+
+**Tests.** `GraphicReviewTest::test_the_refusal_email_says_the_rest_of_the_order_goes_ahead_and_how_to_get_a_deck` (a whole order: both lines, above the details), and the by-hand refusal of a deck alone (the deck line, no rest). Unit: `GraphicEmailLinesTest::test_the_refused_email_says_what_comes_next`. Red before: the email did not contain "The rest of your order goes ahead as ordered.". Break: the rest never said, the same red.
+
+**Status:** Accepted.

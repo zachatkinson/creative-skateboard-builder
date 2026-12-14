@@ -24,4 +24,10 @@ final class GraphicEmailLinesTest extends TestCase {
 		self::assertSame( 'The shop can\'t print your graphic. Nothing was taken for the deck, so there is nothing to refund. Too soft.', GraphicEmailLines::refused( 'Too soft.', false, false ) );
 		self::assertSame( 'The shop can\'t print your graphic. Nothing was taken for the deck, so there is nothing to refund. Too soft.', GraphicEmailLines::refused( 'Too soft.', false, true ), 'nothing taken, nothing to pay back' );
 	}
+
+	public function test_the_refused_email_says_what_comes_next(): void {
+		$deck = 'To get a deck, reply to this email to choose one of the shop\'s decks, or upload another graphic in the builder and order the deck again.';
+		self::assertSame( array( 'The rest of your order goes ahead as ordered.', $deck ), GraphicEmailLines::next( true ) );
+		self::assertSame( array( $deck ), GraphicEmailLines::next( false ), 'a deck ordered alone' );
+	}
 }

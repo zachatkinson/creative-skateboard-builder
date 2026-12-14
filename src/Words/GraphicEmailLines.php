@@ -53,4 +53,18 @@ final class GraphicEmailLines {
 		/* translators: %s: why the shop refused the graphic, a sentence. */
 		return sprintf( __( 'The shop can\'t print your graphic, and has refunded the deck. %s', 'creative-skateboard-builder' ), $reason );
 	}
+
+	/**
+	 * What the refused email says comes next, after its line: whether the rest of the order goes ahead, and how to get a
+	 * deck (Cowork's 1.10.0 review, F3, #346, D-3254).
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param bool $rest Whether the order holds more than the refused deck.
+	 * @return list<string>
+	 */
+	public static function next( bool $rest ): array {
+		$deck = __( 'To get a deck, reply to this email to choose one of the shop\'s decks, or upload another graphic in the builder and order the deck again.', 'creative-skateboard-builder' );
+		return $rest ? array( __( 'The rest of your order goes ahead as ordered.', 'creative-skateboard-builder' ), $deck ) : array( $deck );
+	}
 }

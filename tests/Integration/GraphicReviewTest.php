@@ -49,6 +49,8 @@ final class GraphicReviewTest extends IntegrationTestCase {
 
 	private const BY_HAND = 'The deck isn\'t refunded yet, as the payment method can\'t send refunds. Pay the shopper back yourself, then press Mark as paid back in the Your own graphic box, which records the refund.';
 
+	private const NEXT = 'To get a deck, reply to this email to choose one of the shop\'s decks, or upload another graphic in the builder and order the deck again.';
+
 	private const OWED = 'Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself, then mark it paid back.';
 
 	private WC_Order $order;
@@ -207,6 +209,9 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertSame( 'The shop can\'t print your graphic on order #' . $this->order->get_order_number(), $ours[0]['subject'] );
 		self::assertStringContainsString( 'The shop can\'t print your graphic, and will pay you back for the deck. The graphic is too low in resolution to print well on the deck.', html_entity_decode( $ours[0]['body'], ENT_QUOTES ) );
 		self::assertSame( 1, substr_count( $ours[0]['body'], 'Deck to print' ), 'the deck named once, in the order\'s details (#351, D-3253)' );
+		// #346 (D-3254): how to get a deck; an order of the deck alone has no rest to go ahead.
+		self::assertStringContainsString( self::NEXT, html_entity_decode( $ours[0]['body'], ENT_QUOTES ) );
+		self::assertStringNotContainsString( 'The rest of your order', $ours[0]['body'] );
 		self::assertCount( 1, $this->mails(), 'and not WooCommerce\'s refund email: nothing is refunded yet' );
 		self::assertSame( 'cbuild_graphic_refused', $this->fired[0][0] ?? null );
 		self::assertSame( array(), RefundingGateway::$refunds );
@@ -319,6 +324,20 @@ final class GraphicReviewTest extends IntegrationTestCase {
 	}
 
 	// D-2497: the deck's line alone, at its total and its tax; the other parts and the shipping are not refunded.
+	// Cowork's 1.10.0 review, F3 (#346, D-3254): the refusal email said only that the deck won't be printed. It says the
+	// rest of the order goes ahead, as D-2206 keeps it, and how to get a deck.
+	public function test_the_refusal_email_says_the_rest_of_the_order_goes_ahead_and_how_to_get_a_deck(): void {
+		$this->ordered( 'cbuild_refunding', true );
+		$this->sent( 'refuse', 0 );
+		$ours = array_values( array_filter( $this->mails(), fn( array $mail ): bool => str_contains( $mail['subject'], 'can\'t print your graphic' ) ) );
+		self::assertCount( 1, $ours );
+		$body = html_entity_decode( $ours[0]['body'], ENT_QUOTES );
+		self::assertStringContainsString( 'The shop can\'t print your graphic, and has refunded the deck.', $body );
+		self::assertStringContainsString( 'The rest of your order goes ahead as ordered.', $body );
+		self::assertStringContainsString( self::NEXT, $body );
+		self::assertLessThan( strpos( $body, 'Wheels' ), strpos( $body, self::NEXT ), 'above the order\'s details' );
+	}
+
 	// From 1.11.0 the same refund is made at the refusal where the gateway sends it, and when staff mark a refusal paid
 	// back by hand (D-3252): both through Adapter\LineRefund.
 	public function test_a_refusal_refunds_the_decks_line_and_its_tax_and_nothing_else(): void {
