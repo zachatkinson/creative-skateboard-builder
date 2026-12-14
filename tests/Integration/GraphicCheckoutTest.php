@@ -230,17 +230,7 @@ final class GraphicCheckoutTest extends CartTestCase {
 	}
 
 	public function test_the_order_keeps_the_graphic_on_the_decks_line_with_a_review_waiting_and_holds_it(): void {
-		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
-		self::assertSame( 201, $this->store( $this->body( array( 'proof' => true, 'rights' => true ) ) )->get_status() );
-		$id = WC()->checkout()->create_order(
-			array(
-				'billing_first_name' => 'Sam',
-				'billing_last_name'  => 'Shopper',
-				'billing_email'      => 'shopper+1@example.com',
-				'payment_method'     => 'cheque',
-			)
-		);
-		self::assertIsInt( $id );
+		$id    = $this->checkedOut();
 		$order = wc_get_order( $id );
 		self::assertInstanceOf( WC_Order::class, $order );
 		$kept  = array();
@@ -274,15 +264,7 @@ final class GraphicCheckoutTest extends CartTestCase {
 	// the setting leaves an order's days as they were.
 	public function test_the_decks_order_line_keeps_the_days_its_graphic_adds_as_promised_at_checkout(): void {
 		$order = function (): int {
-			$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
-			self::assertSame( 201, $this->store( $this->body( array( 'proof' => true, 'rights' => true ) ) )->get_status() );
-			$id = WC()->checkout()->create_order(
-				array(
-					'billing_email'  => 'shopper+1@example.com',
-					'payment_method' => 'cheque',
-				)
-			);
-			self::assertIsInt( $id );
+			$id = $this->checkedOut();
 			WC()->cart->empty_cart();
 			return $id;
 		};
@@ -389,5 +371,25 @@ final class GraphicCheckoutTest extends CartTestCase {
 	private function settings( array $settings ): void {
 		$stored = get_option( Options::SETTINGS );
 		update_option( Options::SETTINGS, $settings + ( is_array( $stored ) ? $stored : array() ) );
+	}
+
+	/**
+	 * Place the graphic on the deck, add the build with both confirmed, and check out by cheque.
+	 *
+	 * @return int The order's ID.
+	 */
+	private function checkedOut(): int {
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		self::assertSame( 201, $this->store( $this->body( array( 'proof' => true, 'rights' => true ) ) )->get_status() );
+		$id = WC()->checkout()->create_order(
+			array(
+				'billing_first_name' => 'Sam',
+				'billing_last_name'  => 'Shopper',
+				'billing_email'      => 'shopper+1@example.com',
+				'payment_method'     => 'cheque',
+			)
+		);
+		self::assertIsInt( $id );
+		return $id;
 	}
 }
