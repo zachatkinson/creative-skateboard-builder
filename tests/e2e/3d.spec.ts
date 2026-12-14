@@ -1,12 +1,16 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
+import { builderFixture } from './support/fixture';
+import { atWheels } from './support/builds';
+import { drawsWebGL, middlePixel, paperPng, scanShot } from './support/webgl';
+import { readKitSettings, writeKitSettings } from './support/kit-settings';
+import { testsSite } from './support/site';
+import { withLook } from './support/look';
 import type { BrowserContext } from '@playwright/test';
 import { axe } from './support/axe';
 import { addedToCart } from './support/cart';
 import { wp } from './support/cli';
 import { frames, onScreen, probe, probing, still } from './support/probe';
 import { answerDrawn, stateAnswered } from './support/state';
-import { drawsWebGL } from './support/webgl';
+import { shiftsOf, recordShifts, shiftTotal } from './support/shifts';
 import { expect, test, Page, SITE } from './support/test';
 import { tab } from './support/keys';
 
@@ -19,45 +23,10 @@ import { tab } from './support/keys';
  * its root: `frames` is three.js's own count of renders, so a test reads what was drawn, not what was asked.
  */
 
-interface Fixture {
-	kit: number;
-	page: string;
-	parts: Record< string, number >;
-	three: {
-		kit: number;
-		page: string;
-		quiet: string;
-		graphic: string;
-		first: string;
-	};
-}
+const fixture = builderFixture;
 
-const fixture = (): Fixture =>
-	JSON.parse(
-		readFileSync(
-			path.join( process.cwd(), 'tmp', 'e2e-builder.json' ),
-			'utf8'
-		)
-	);
-
-/**
- * A page's address with a build on the wheels step: a deck, trucks and wheels picked, so the scene has each part.
- *
- * @param page The page's address.
- */
-const build = ( page: string ): string => {
-	const url = new URL( page );
-	const { parts } = fixture();
-	for ( const [ slot, sku ] of [
-		[ 'deck', 'builder-test-deck-8-0' ],
-		[ 'trucks', 'builder-test-trucks-139' ],
-		[ 'wheels', 'builder-test-wheels-52' ],
-	] as const ) {
-		url.searchParams.set( `cbuild[${ slot }]`, String( parts[ sku ] ) );
-	}
-	url.searchParams.set( 'cbuild[step]', 'wheels' );
-	return url.toString();
-};
+/** A kit's page on the wheels' step with a deck, trucks and wheels (support/builds.ts). */
+const build = atWheels;
 
 /**
  * Give the page's requests the e2e scene.
@@ -66,9 +35,7 @@ const build = ( page: string ): string => {
  * @param value   `fixture`, or `wheels` for the fixture with other wheels.
  */
 async function scene( context: BrowserContext, value = 'fixture' ) {
-	await context.addCookies( [
-		{ name: 'cbuild_e2e_scene', value, url: SITE },
-	] );
+	await withLook( context, { scene: value } );
 }
 
 /**
@@ -320,30 +287,15 @@ test.describe( '3D view (milestone 14)', () => {
 				: 'in its colour where the host refuses it'
 		}`, async ( { page, context } ) => {
 			await scene( context, 'cdn' );
-			const elsewhere = `http://localhost:${
-				process.env.CBUILD_TESTS_PORT ?? '8899'
-			}/wp-content/plugins/creative-skateboard-builder/tests/e2e/fixtures/layers/grip-sheet-printed.png`;
+			const elsewhere = `${ testsSite() }/wp-content/plugins/creative-skateboard-builder/tests/e2e/fixtures/layers/grip-sheet-printed.png`;
 			if ( ! allowed ) {
-				await context.addCookies( [
-					{ name: 'cbuild_e2e_cdn', value: elsewhere, url: SITE },
-				] );
+				await withLook( context, { cdn: elsewhere } );
 			}
 			// A graphic of one blue, so the underside reads blue where it is drawn and maple where it is not.
 			await page.goto( SITE );
-			const blue = await page.evaluate( async () => {
-				const paper = new OffscreenCanvas( 40, 160 );
-				const pen = paper.getContext( '2d' )!;
-				pen.fillStyle = '#1040e0';
-				pen.fillRect( 0, 0, 40, 160 );
-				const bytes = new Uint8Array(
-					await ( await paper.convertToBlob() ).arrayBuffer()
-				);
-				let text = '';
-				for ( const byte of bytes ) {
-					text += String.fromCharCode( byte );
-				}
-				return btoa( text );
-			} );
+			const blue = await paperPng( page, 40, 160, [
+				{ colour: '#1040e0', x: 0, y: 0, width: 40, height: 160 },
+			] );
 			const asked: ( string | null )[] = [];
 			page.on( 'request', ( request ) => {
 				if ( request.url() === elsewhere ) {
@@ -378,27 +330,10 @@ test.describe( '3D view (milestone 14)', () => {
 			expect( asked[ 0 ], 'a CORS request' ).toBe(
 				new URL( SITE ).origin
 			);
-			const shot = (
-				await page.locator( '.cbuild-3d__canvas' ).screenshot()
-			).toString( 'base64' );
-			const [ r, , b ] = await page.evaluate( async ( png ) => {
-				const image = new Image();
-				image.src = `data:image/png;base64,${ png }`;
-				await image.decode();
-				const sheet = document.createElement( 'canvas' );
-				sheet.width = image.width;
-				sheet.height = image.height;
-				const pen = sheet.getContext( '2d' )!;
-				pen.drawImage( image, 0, 0 );
-				return Array.from(
-					pen.getImageData(
-						Math.floor( image.width / 2 ),
-						Math.floor( image.height / 2 ),
-						1,
-						1
-					).data
-				);
-			}, shot );
+			const [ r, , b ] = await middlePixel(
+				page,
+				page.locator( '.cbuild-3d__canvas' )
+			);
 			if ( allowed ) {
 				// The graphic's blue, between the trucks.
 				expect( b!, 'the graphic, drawn' ).toBeGreaterThan( r! + 60 );
@@ -422,19 +357,8 @@ test.describe( '3D view (milestone 14)', () => {
 		context,
 	} ) => {
 		await scene( context, 'pinned' );
-		const clear = await page.evaluate( async () => {
-			const paper = new OffscreenCanvas( 40, 160 );
-			// Nothing drawn: every pixel transparent, each storing black.
-			paper.getContext( '2d' )!.clearRect( 0, 0, 40, 160 );
-			const bytes = new Uint8Array(
-				await ( await paper.convertToBlob() ).arrayBuffer()
-			);
-			let text = '';
-			for ( const byte of bytes ) {
-				text += String.fromCharCode( byte );
-			}
-			return btoa( text );
-		} );
+		// Nothing drawn: every pixel transparent, each storing black.
+		const clear = await paperPng( page, 40, 160 );
 		await page.route(
 			( url ) => /\/fixtures\/layers\/deck-/.test( url.pathname ),
 			( route ) =>
@@ -449,28 +373,11 @@ test.describe( '3D view (milestone 14)', () => {
 			.getByRole( 'button', { name: 'Underside', exact: true } )
 			.click();
 		await still( page );
-		const shot = (
-			await page.locator( '.cbuild-3d__canvas' ).screenshot()
-		).toString( 'base64' );
 		// The middle of the underside, between the trucks: the maple (#dcbf8f), lit, as with no texture at all.
-		const [ r, g, b ] = await page.evaluate( async ( png ) => {
-			const image = new Image();
-			image.src = `data:image/png;base64,${ png }`;
-			await image.decode();
-			const sheet = document.createElement( 'canvas' );
-			sheet.width = image.width;
-			sheet.height = image.height;
-			const pen = sheet.getContext( '2d' )!;
-			pen.drawImage( image, 0, 0 );
-			return Array.from(
-				pen.getImageData(
-					Math.floor( image.width / 2 ),
-					Math.floor( image.height / 2 ),
-					1,
-					1
-				).data
-			);
-		}, shot );
+		const [ r, g, b ] = await middlePixel(
+			page,
+			page.locator( '.cbuild-3d__canvas' )
+		);
 		expect( r! + g! + b!, 'not the stored black' ).toBeGreaterThan(
 			3 * 110
 		);
@@ -493,26 +400,8 @@ test.describe( '3D view (milestone 14)', () => {
 			.click();
 		await still( page );
 		const canvas = page.locator( '.cbuild-3d__canvas' );
-		const shot = ( await canvas.screenshot() ).toString( 'base64' );
 		// The middle of the underside, between the trucks: the deck's bottom, in maple (#dcbf8f), lit.
-		const [ r, g, b ] = await page.evaluate( async ( png ) => {
-			const image = new Image();
-			image.src = `data:image/png;base64,${ png }`;
-			await image.decode();
-			const sheet = document.createElement( 'canvas' );
-			sheet.width = image.width;
-			sheet.height = image.height;
-			const pen = sheet.getContext( '2d' )!;
-			pen.drawImage( image, 0, 0 );
-			return Array.from(
-				pen.getImageData(
-					Math.floor( image.width / 2 ),
-					Math.floor( image.height / 2 ),
-					1,
-					1
-				).data
-			);
-		}, shot );
+		const [ r, g, b ] = await middlePixel( page, canvas );
 		expect( r! + g! + b! ).toBeGreaterThan( 3 * 110 );
 		expect( r! ).toBeGreaterThan( b! );
 	} );
@@ -707,73 +596,18 @@ test.describe( '3D view (milestone 14)', () => {
 			await canvas.evaluate( ( shown ) =>
 				shown.scrollIntoView( { block: 'center' } )
 			);
-			const shot = ( await canvas.screenshot() ).toString( 'base64' );
-			return page.evaluate(
-				async ( [ png, bare ] ) => {
-					const image = await createImageBitmap(
-						await (
-							await fetch( `data:image/png;base64,${ png }` )
-						).blob()
-					);
-					const paper = new OffscreenCanvas(
-						image.width,
-						image.height
-					);
-					const pen = paper.getContext( '2d' )!;
-					pen.drawImage( image, 0, 0 );
-					const { data } = pen.getImageData(
-						0,
-						0,
-						image.width,
-						image.height
-					);
-					const at = ( image.width - 1 ) * 4;
-					const ground = [
-						data[ at ]!,
-						data[ at + 1 ]!,
-						data[ at + 2 ]!,
-					];
-					let [ left, top, right, bottom ] = [
-						image.width,
-						image.height,
-						-1,
-						-1,
-					];
-					const grey = ( i: number ) =>
-						Math.max( data[ i ]!, data[ i + 1 ]!, data[ i + 2 ]! ) -
-							Math.min(
-								data[ i ]!,
-								data[ i + 1 ]!,
-								data[ i + 2 ]!
-							) <=
-						8;
-					for ( let y = 0; y < image.height; y++ ) {
-						for ( let x = 0; x < image.width; x++ ) {
-							const i = ( y * image.width + x ) * 4;
-							if (
-								Math.abs( data[ i ]! - ground[ 0 ]! ) +
-									Math.abs( data[ i + 1 ]! - ground[ 1 ]! ) +
-									Math.abs( data[ i + 2 ]! - ground[ 2 ]! ) >
-									24 &&
-								! ( bare && grey( i ) )
-							) {
-								left = Math.min( left, x );
-								right = Math.max( right, x );
-								top = Math.min( top, y );
-								bottom = Math.max( bottom, y );
-							}
-						}
-					}
-					return {
-						height: image.height,
-						above: top,
-						below: image.height - 1 - bottom,
-						before: left,
-						after: image.width - 1 - right,
-					};
-				},
-				[ shot, floorless ] as const
+			const { height, width, box } = await scanShot(
+				page,
+				canvas,
+				floorless
 			);
+			return {
+				height,
+				above: box[ 1 ],
+				below: height - 1 - box[ 3 ],
+				before: box[ 0 ],
+				after: width - 1 - box[ 2 ],
+			};
 		};
 		const places = page.getByRole( 'group', {
 			name: 'Views of the board',
@@ -816,24 +650,11 @@ test.describe( '3D view (milestone 14)', () => {
 	} ) => {
 		await page.emulateMedia( { reducedMotion: 'reduce' } );
 		await scene( context, 'pinned' );
-		const art = await page.evaluate( async () => {
-			const paper = new OffscreenCanvas( 200, 800 );
-			const pen = paper.getContext( '2d' )!;
-			pen.fillStyle = '#ffffff';
-			pen.fillRect( 0, 0, 200, 800 );
-			pen.fillStyle = '#ff0000';
-			pen.fillRect( 0, 0, 50, 800 );
-			pen.fillStyle = '#0000ff';
-			pen.fillRect( 50, 0, 150, 160 );
-			const bytes = new Uint8Array(
-				await ( await paper.convertToBlob() ).arrayBuffer()
-			);
-			let text = '';
-			for ( const byte of bytes ) {
-				text += String.fromCharCode( byte );
-			}
-			return btoa( text );
-		} );
+		const art = await paperPng( page, 200, 800, [
+			{ colour: '#ffffff', x: 0, y: 0, width: 200, height: 800 },
+			{ colour: '#ff0000', x: 0, y: 0, width: 50, height: 800 },
+			{ colour: '#0000ff', x: 50, y: 0, width: 150, height: 160 },
+		] );
 		await page.route(
 			( url ) =>
 				/\/fixtures\/layers\/(deck-|grip-sheet-)/.test( url.pathname ),
@@ -852,68 +673,8 @@ test.describe( '3D view (milestone 14)', () => {
 			await canvas.evaluate( ( shown ) =>
 				shown.scrollIntoView( { block: 'center' } )
 			);
-			const shot = ( await canvas.screenshot() ).toString( 'base64' );
-			return page.evaluate( async ( png ) => {
-				const image = await createImageBitmap(
-					await (
-						await fetch( `data:image/png;base64,${ png }` )
-					).blob()
-				);
-				const paper = new OffscreenCanvas( image.width, image.height );
-				const pen = paper.getContext( '2d' )!;
-				pen.drawImage( image, 0, 0 );
-				const { data } = pen.getImageData(
-					0,
-					0,
-					image.width,
-					image.height
-				);
-				const corner = ( image.width - 1 ) * 4;
-				const ground = [ 0, 1, 2 ].map( ( c ) => data[ corner + c ]! );
-				const box = [ image.width, image.height, -1, -1 ];
-				const sums = { red: [ 0, 0, 0 ], blue: [ 0, 0, 0 ] };
-				for ( let y = 0; y < image.height; y++ ) {
-					for ( let x = 0; x < image.width; x++ ) {
-						const i = ( y * image.width + x ) * 4;
-						const [ r, g, b ] = [
-							data[ i ]!,
-							data[ i + 1 ]!,
-							data[ i + 2 ]!,
-						];
-						if (
-							Math.abs( r - ground[ 0 ]! ) +
-								Math.abs( g - ground[ 1 ]! ) +
-								Math.abs( b - ground[ 2 ]! ) >
-							24
-						) {
-							box[ 0 ] = Math.min( box[ 0 ]!, x );
-							box[ 1 ] = Math.min( box[ 1 ]!, y );
-							box[ 2 ] = Math.max( box[ 2 ]!, x );
-							box[ 3 ] = Math.max( box[ 3 ]!, y );
-						}
-						let colour: number[] | null = null;
-						if ( r > 100 && r > 2 * g && r > 2 * b ) {
-							colour = sums.red;
-						} else if ( b > 100 && b > 2 * r && b > 1.5 * g ) {
-							colour = sums.blue;
-						}
-						if ( colour ) {
-							colour[ 0 ]! += x;
-							colour[ 1 ]! += y;
-							colour[ 2 ]! += 1;
-						}
-					}
-				}
-				const middle = [
-					( box[ 0 ]! + box[ 2 ]! ) / 2,
-					( box[ 1 ]! + box[ 3 ]! ) / 2,
-				];
-				const from = ( [ x, y, n ]: number[] ) =>
-					n! > 0
-						? [ x! / n! - middle[ 0 ]!, y! / n! - middle[ 1 ]! ]
-						: null;
-				return { bar: from( sums.red ), band: from( sums.blue ) };
-			}, shot );
+			const { red, blue } = await scanShot( page, canvas );
+			return { bar: red, band: blue };
 		};
 		const places = page.getByRole( 'group', {
 			name: 'Views of the board',
@@ -1018,19 +779,9 @@ test.describe( '3D view (milestone 14)', () => {
 	} ) => {
 		await page.emulateMedia( { reducedMotion: 'reduce' } );
 		const { kit } = fixture().three;
-		// The document is kept as JSON in the meta, which WP-CLI writes as JSON again.
-		const stored: unknown = JSON.parse(
-			wp( `post meta get ${ kit } _cbuild_settings --format=json` )
-		);
-		const settings = (
-			'string' === typeof stored ? JSON.parse( stored ) : stored
-		) as Record< string, unknown >;
+		const settings = readKitSettings( kit );
 		const keep = ( document: Record< string, unknown > ) =>
-			wp(
-				`eval '$kit = new \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitProduct( ${ kit } ); \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitDocuments::write( $kit, "_cbuild_settings", json_decode( base64_decode( "${ Buffer.from(
-					JSON.stringify( document )
-				).toString( 'base64' ) }" ), true ) ); $kit->save();'`
-			);
+			writeKitSettings( kit, document );
 		const off = Object.fromEntries(
 			[
 				'trick_ollie',
@@ -1784,13 +1535,7 @@ test.describe( '3D view (milestone 14)', () => {
 			[ 'wheels', 'builder-test-wheels-52' ],
 		] as const ) {
 			await context.clearCookies( { name: 'cbuild_e2e_veil' } );
-			await context.addCookies( [
-				{
-					name: 'cbuild_e2e_veil',
-					value: String( parts[ sku ] ),
-					url: SITE,
-				},
-			] );
+			await withLook( context, { veil: String( parts[ sku ] ) } );
 			const url = new URL( build( fixture().three.page ) );
 			url.searchParams.set(
 				'cbuild[grip]',
@@ -1810,13 +1555,9 @@ test.describe( '3D view (milestone 14)', () => {
 		page,
 		context,
 	} ) => {
-		await context.addCookies( [
-			{
-				name: 'cbuild_e2e_veil',
-				value: String( fixture().parts[ 'builder-test-deck-8-0' ] ),
-				url: SITE,
-			},
-		] );
+		await withLook( context, {
+			veil: String( fixture().parts[ 'builder-test-deck-8-0' ] ),
+		} );
 		await open( page );
 		const canvas = page.locator( '.cbuild-3d__canvas' );
 		const veil = page.locator( '.cbuild-3d__frame > .cbuild-e2e-veil' );
@@ -2331,14 +2072,12 @@ test.describe( '3D view (milestone 14)', () => {
 				await expect(
 					page.locator( '.cbuild[data-ready]' )
 				).toBeVisible();
-				return page.evaluate(
+				const read = await page.evaluate(
 					() =>
 						new Promise< {
 							boxes: Record< string, number[] >;
 							turns: number[][];
 							inside: string[];
-							shifts: number;
-							moved: string[];
 						} >( ( done ) => {
 							const box = ( element: Element | null ) => {
 								const r = element?.getBoundingClientRect();
@@ -2392,69 +2131,6 @@ test.describe( '3D view (milestone 14)', () => {
 								.map( ( element ) =>
 									String( element.className )
 								);
-							// The builder's own layout shifts from the first paint to ready, and what moved in each, from where to
-							// where, for the failure's message (#253).
-							let shifts = 0;
-							const moved: string[] = [];
-							new PerformanceObserver( ( list ) => {
-								for ( const entry of list.getEntries() as ( PerformanceEntry & {
-									value: number;
-									hadRecentInput: boolean;
-									sources?: {
-										node?: Node | null;
-										previousRect: DOMRectReadOnly;
-										currentRect: DOMRectReadOnly;
-									}[];
-								} )[] ) {
-									const ours = ( entry.sources ?? [] ).some(
-										( source ) => {
-											const node = source.node;
-											const element =
-												node instanceof Element
-													? node
-													: ( node?.parentElement ??
-														null );
-											return (
-												null !==
-												element?.closest( '.cbuild' )
-											);
-										}
-									);
-									if ( entry.hadRecentInput || ! ours ) {
-										continue;
-									}
-									shifts += entry.value;
-									const rect = ( r: DOMRectReadOnly ) =>
-										[ r.x, r.y, r.width, r.height ]
-											.map( Math.round )
-											.join( ',' );
-									for ( const source of entry.sources ??
-										[] ) {
-										const node = source.node;
-										moved.push(
-											`${ entry.value.toFixed( 5 ) } at ${ Math.round(
-												entry.startTime
-											) } ms: ${
-												node instanceof Element
-													? `${ node.tagName.toLowerCase() }.${ String(
-															node.className
-														).replace(
-															/ /g,
-															'.'
-														) }`
-													: String( node?.nodeName )
-											} ${ rect(
-												source.previousRect
-											) } to ${ rect(
-												source.currentRect
-											) }`
-										);
-									}
-								}
-							} ).observe( {
-								type: 'layout-shift',
-								buffered: true,
-							} );
 							setTimeout(
 								() =>
 									done( {
@@ -2476,13 +2152,20 @@ test.describe( '3D view (milestone 14)', () => {
 											),
 										].map( box ),
 										inside,
-										shifts,
-										moved,
 									} ),
 								500
 							);
 						} )
 				);
+				// The builder's own layout shifts from the first paint to ready, and what moved in each, for the
+				// failure's message (#253; support/shifts.ts, D-3434).
+				await page.evaluate( recordShifts, [ '.cbuild' ] );
+				const ours = await shiftsOf( page, { within: '.cbuild' } );
+				return {
+					...read,
+					shifts: shiftTotal( ours ),
+					moved: ours.flatMap( ( shift ) => shift.moved ),
+				};
 			};
 			const off = await measured( fixture().page );
 			const on = await measured( fixture().three.page );
@@ -2613,11 +2296,11 @@ test.describe( '3D view (milestone 14)', () => {
 			page.on( 'response', heard );
 			await page.goto( address );
 			await page.waitForLoadState( 'networkidle' );
+			await page.evaluate( recordShifts, [ '.cbuild' ] );
 			const seen = await page.evaluate(
 				() =>
-					new Promise< { lcp: string; cls: number } >( ( done ) => {
+					new Promise< { lcp: string } >( ( done ) => {
 						let lcp = '';
-						let cls = 0;
 						new PerformanceObserver( ( list ) => {
 							for ( const entry of list.getEntries() as ( PerformanceEntry & {
 								element?: Element | null;
@@ -2631,15 +2314,7 @@ test.describe( '3D view (milestone 14)', () => {
 							type: 'largest-contentful-paint',
 							buffered: true,
 						} );
-						new PerformanceObserver( ( list ) => {
-							for ( const entry of list.getEntries() as ( PerformanceEntry & {
-								value: number;
-								hadRecentInput: boolean;
-							} )[] ) {
-								cls += entry.hadRecentInput ? 0 : entry.value;
-							}
-						} ).observe( { type: 'layout-shift', buffered: true } );
-						setTimeout( () => done( { lcp, cls } ), 500 );
+						setTimeout( () => done( { lcp } ), 500 );
 					} )
 			);
 			page.off( 'response', heard );
@@ -2649,7 +2324,12 @@ test.describe( '3D view (milestone 14)', () => {
 					size: await size,
 				} ) )
 			);
-			return { ...seen, sizes };
+			// The page's CLS, every shift with no recent input (support/shifts.ts, D-3434).
+			return {
+				...seen,
+				cls: shiftTotal( await shiftsOf( page ) ),
+				sizes,
+			};
 		};
 		// #196: a part's layer copies are made in the background, and one made between the two loads changes the
 		// board's sources, not the 3D view. Every missing copy is made first, so both pages are read with the same.

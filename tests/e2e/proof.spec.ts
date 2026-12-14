@@ -3,7 +3,10 @@
  * Your own graphic (Module A), Proof, rights, approval and the print file (A3); D-2203, D-2204, D-2206): axe on each,
  * the confirmations by keyboard, and a picture of each for the milestone's review, at the project's width.
  */
-import { mkdirSync, readFileSync } from 'node:fs';
+import { deleteOrdersPlaced, placeClassic } from './support/checkout';
+import { builderFixture } from './support/fixture';
+import { withLook } from './support/look';
+import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { crc32, deflateSync } from 'node:zlib';
 import { axe } from './support/axe';
@@ -15,18 +18,7 @@ import { expect, test, Page } from './support/test';
 import { graphicsRemoved, uploadsCleared } from './support/uploads';
 import { tab } from './support/keys';
 
-interface Fixture {
-	parts: Record< string, number >;
-	graphic: { kit: number; page: string };
-}
-
-const fixture = (): Fixture =>
-	JSON.parse(
-		readFileSync(
-			path.join( process.cwd(), 'tmp', 'e2e-builder.json' ),
-			'utf8'
-		)
-	);
+const fixture = builderFixture;
 
 const IMAGE = path.join(
 	process.cwd(),
@@ -254,6 +246,8 @@ function square( drawn: Thumb[], where: string ) {
 test.beforeAll( () => uploadsCleared() );
 
 test.describe( 'the proof at the review', () => {
+	test.afterEach( () => deleteOrdersPlaced() );
+
 	test.afterEach( () => graphicsRemoved() );
 
 	test( 'shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard', async ( {
@@ -358,16 +352,13 @@ test.describe( 'the proof at the review', () => {
 	test( 'the Cart and Checkout blocks draw the graphic in a square thumbnail on each theme', async ( {
 		page,
 		context,
-		baseURL,
 		javaScriptEnabled,
 	} ) => {
 		test.skip( ! javaScriptEnabled, 'The Cart block needs its script.' );
 		await graphicInCart( page );
 		const graphic = /graphics(\/|%2F)[0-9a-f]{32}/;
 		for ( const theme of [ 'twentytwentyfive', 'kadence', 'storefront' ] ) {
-			await context.addCookies( [
-				{ name: 'cbuild_e2e_theme', value: theme, url: baseURL ?? '' },
-			] );
+			await withLook( context, { theme } );
 			await page.goto( '/cart/' );
 			// WooCommerce 11.2's blocks can draw a line twice while they settle, so the first is read; square() below
 			// still measures every image on a build's lines (D-3162).
@@ -413,20 +404,13 @@ test.describe( 'the proof at the review', () => {
 	test( 'the order shows the graphic, its deck line says it, and the Build box says the deck is custom printed', async ( {
 		page,
 		context,
-		baseURL,
 		javaScriptEnabled,
 	} ) => {
 		test.skip(
 			! javaScriptEnabled,
 			'The add from the review needs the script, as the cart test above.'
 		);
-		await context.addCookies( [
-			{
-				name: 'cbuild_e2e_classic',
-				value: '1',
-				url: baseURL || 'http://localhost:8898',
-			},
-		] );
+		await withLook( context, { classic: '1' } );
 		await graphicInCart( page );
 		const redrawn = page.waitForResponse( /wc-ajax=update_order_review/ );
 		await page.goto( '/cart-test-classic-checkout/' );
@@ -434,20 +418,7 @@ test.describe( 'the proof at the review', () => {
 		await expect(
 			page.locator( '.woocommerce-checkout .blockUI' )
 		).toHaveCount( 0 );
-		for ( const [ field, value ] of Object.entries( {
-			billing_first_name: 'Sam',
-			billing_last_name: 'Shopper',
-			billing_address_1: '1 Test Street',
-			billing_city: 'Testville',
-			billing_postcode: '90210',
-			billing_phone: '5550100',
-			billing_email: 'shopper+1@example.com',
-		} ) ) {
-			await page.locator( `#${ field }` ).fill( value );
-		}
-		await page.locator( '#payment_method_cheque' ).check( { force: true } );
-		await page.locator( '#place_order' ).click();
-		await page.waitForURL( /order-received/ );
+		const id = await placeClassic( page );
 		const order = page.locator( '.woocommerce-table--order-details' );
 		await expect(
 			order.locator( 'img.cbuild-email-graphic' )
@@ -477,7 +448,6 @@ test.describe( 'the proof at the review', () => {
 		await expect( order ).toContainText(
 			/A one-off deck can’t be returned|A one-off deck can't be returned|Une planche unique/
 		);
-		const id = Number( /order-received\/(\d+)/.exec( page.url() )?.[ 1 ] );
 		expect( id ).toBeGreaterThan( 0 );
 		await login( page );
 		await page.goto(

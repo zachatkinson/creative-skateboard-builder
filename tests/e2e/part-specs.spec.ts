@@ -1,5 +1,6 @@
-import { test, expect, answered, Page, inLocale } from './support/test';
+import { test, expect, Page, inLocale } from './support/test';
 import { core } from './support/admin-kit/core-words';
+import { editProduct, updateProduct } from './support/product-editor';
 import { axe } from './support/axe';
 import { openProductBoxes, wp } from './support/cli';
 import { login } from './support/login';
@@ -14,21 +15,8 @@ import { forgetView } from './support/admin-kit/views';
  */
 
 // The product is found by its SKU, which the fixture sets; its ID differs from site to site.
-async function edit( page: Page, sku: string, name: string ) {
-	await page.goto( `/wp-admin/edit.php?post_type=product&s=${ sku }` );
-	await page
-		.locator( '#the-list' )
-		.getByRole( 'link', { name, exact: true } )
-		.first()
-		.click();
-	await expect( page.locator( '#woocommerce-product-data' ) ).toBeVisible();
-}
-
-// The page that answers the save is waited for (TEST-4, D-3001): after a test's first Update the address already says
-// `message=`, so a wait for it was over at once.
-async function update( page: Page ) {
-	await answered( page, () => page.locator( '#publish' ).click() );
-}
+const edit = editProduct;
+const update = updateProduct;
 
 // WooCommerce binds its tabs when its script has run, which at phone width can be after the first click.
 async function tab( page: Page, target: string ) {

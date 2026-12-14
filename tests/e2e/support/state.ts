@@ -61,3 +61,34 @@ export async function answerDrawn(
 				0 ) > 0
 	);
 }
+
+/**
+ * Count the page's moves from a press on: each load of the page itself and each state request. A press that moved
+ * nothing counts 0. Two tests held the same counter (the 1.11.0 audit's ALL-J2-11, D-3437).
+ *
+ * @param page The page.
+ * @return `start()`, called at the press, and `count()`, the moves since.
+ */
+export function movesFrom( page: Page ): {
+	start: () => void;
+	count: () => number;
+} {
+	let moved = 0;
+	let counting = false;
+	page.on( 'request', ( request ) => {
+		if (
+			counting &&
+			( ( request.isNavigationRequest() &&
+				request.frame() === page.mainFrame() ) ||
+				STATE.test( request.url() ) )
+		) {
+			moved++;
+		}
+	} );
+	return {
+		start: () => {
+			counting = true;
+		},
+		count: () => moved,
+	};
+}

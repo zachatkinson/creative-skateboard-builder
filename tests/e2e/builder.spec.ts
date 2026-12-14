@@ -1,5 +1,24 @@
 import { randomUUID } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+	STREET,
+	type VariableDeck,
+	deleteVariableDeck,
+	fullBuild,
+	idOf,
+	makeVariableDeck,
+} from './support/builds';
+import { billing, deleteOrdersPlaced, orderReceived } from './support/checkout';
+import { clearBuilds, saveBuilds } from './support/saved-builds';
+import { editKitSettings, kitSettings } from './support/kit-settings';
+import { php, phpValue } from './support/php';
+import {
+	BUILDER_KIT_PAGE,
+	CART_KIT_PAGE,
+	builderFixture,
+	partId,
+} from './support/fixture';
+import { withLook } from './support/look';
+import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import {
 	test,
@@ -12,7 +31,7 @@ import {
 	type Locator,
 	SITE,
 } from './support/test';
-import type { BrowserContext } from '@playwright/test';
+import type { BrowserContext, TestInfo } from '@playwright/test';
 import { axe } from './support/axe';
 import {
 	type Answer,
@@ -24,9 +43,26 @@ import {
 	watchShifts,
 } from './support/held';
 import { addedToCart } from './support/cart';
+import {
+	contrastOf,
+	groundOf,
+	groundSaid,
+	luminance,
+	over as overlay,
+	paintContrast,
+	paintOf,
+	parse,
+	ratio as contrastRatio,
+} from './support/contrast';
 import * as runnerSpeed from './support/runner-speed';
 import { uncovered } from './support/covers';
-import { STATE, answerDrawn, stateAnswered } from './support/state';
+import { STATE, answerDrawn, movesFrom, stateAnswered } from './support/state';
+import {
+	shiftsOf,
+	movedSaid,
+	recordShifts,
+	shiftTotal,
+} from './support/shifts';
 import { wp } from './support/cli';
 import { login, signedIn } from './support/login';
 import { tab } from './support/keys';
@@ -38,36 +74,37 @@ import { tab } from './support/keys';
  * JavaScript, the store takes each move through the state route without loading the page (D-148), tested after them.
  */
 
-interface Fixture {
-	kit: number;
-	page: string;
-	drawer: string;
-	parts: Record< string, number >;
-	/** The shelf kit (tests/e2e/shelf.spec.ts): 46 decks at 8.25″ in stock over four brands. */
-	shelf: { kit: number; page: string };
-	/** The kit that offers the shopper's own graphic (tests/e2e/graphic-editor.spec.ts): its 8.0 in deck takes one. */
-	graphic: { kit: number; page: string };
-}
+const fixture = builderFixture;
 
-const fixture = (): Fixture =>
-	JSON.parse(
-		readFileSync(
-			path.join( process.cwd(), 'tmp', 'e2e-builder.json' ),
-			'utf8'
-		)
-	);
+/** A part's ID by its SKU (support/fixture.ts). */
+const id = partId;
 
-/**
- * A part's ID by its SKU.
- *
- * @param sku The part's SKU, such as builder-test-deck-8-0.
- */
-const id = ( sku: string ): number => {
-	const found = fixture().parts[ sku ];
-	if ( found === undefined ) {
-		throw new Error( `The fixture has no part ${ sku }.` );
-	}
-	return found;
+/** A variable deck of two widths, for its page's button (the spec reviewer's M10 minor M3). */
+const VARIABLE_DECK: VariableDeck = {
+	sku: 'builder-test-deck-variable',
+	name: 'Builder test variable deck',
+	widths: {
+		'8.0': { deck_width: '8.0000' },
+		'8.5': { deck_width: '8.5000' },
+	},
+};
+
+/** A variable deck of two widths of one look, for a picked deck moved to a new width (#81). */
+const LOOK_DECK: VariableDeck = {
+	sku: 'builder-test-deck-look',
+	name: 'Builder test look deck',
+	widths: {
+		'8.0': {
+			deck_width: '8.0000',
+			deck_length: '31.5000',
+			hole_pattern: 'new_school',
+		},
+		'8.5': {
+			deck_width: '8.5000',
+			deck_length: '32.0000',
+			hole_pattern: 'new_school',
+		},
+	},
 };
 
 /**
@@ -184,6 +221,32 @@ async function settled( page: Page ): Promise< void > {
 		.toEqual( [ 'cbuild[deck]', 'cbuild[step]', 'cbuild[_width]' ] );
 }
 
+/**
+ * Spec (configurator): The review and Risers (D-246). "Add risers" sits under the parts when the build has none, and
+ * opens the step though nothing asks for it: the same with the script and without it, each project running it once
+ * (ALL-J2-2).
+ *
+ * @param page The page.
+ */
+async function addRisersOpensStep( page: Page ): Promise< void > {
+	await page.goto(
+		linkTo( {
+			...fullBuild( {
+				wheels: 'builder-test-wheels-52',
+				hardware: 'builder-test-bolts-1',
+			} ),
+			step: 'review',
+		} )
+	);
+	await page.getByRole( 'link', { name: 'Add risers' } ).click();
+	await expect( heading( page ) ).toHaveText(
+		'Step 4 of 8: Choose your risers'
+	);
+	await expect(
+		page.getByRole( 'radio', { name: 'No risers' } )
+	).toBeVisible();
+}
+
 test.describe( 'The builder without JavaScript', () => {
 	test.beforeEach( ( {}, info ) => {
 		test.skip(
@@ -218,40 +281,19 @@ test.describe( 'The builder without JavaScript', () => {
 	// never follows it (spec: SEO and sharing), and the review stays where it was. It is on the review (D-271).
 	// Spec (configurator): The review and Risers (D-246). "Add risers" sits under the parts when the build has none,
 	// and opens the step though nothing asks for it.
-	test( 'Add risers at the review opens the risers step for a build that has none', async ( {
+	test( 'Add risers at the review opens the risers step for a build that has none', ( {
 		page,
-	} ) => {
-		await page.goto(
-			linkTo( {
-				deck: id( 'builder-test-deck-8-0' ),
-				trucks: id( 'builder-test-trucks-139' ),
-				wheels: id( 'builder-test-wheels-52' ),
-				bearings: id( 'builder-test-bearings' ),
-				hardware: id( 'builder-test-bolts-1' ),
-				grip: id( 'builder-test-grip' ),
-				step: 'review',
-			} )
-		);
-		await page.getByRole( 'link', { name: 'Add risers' } ).click();
-		await expect( heading( page ) ).toHaveText(
-			'Step 4 of 8: Choose your risers'
-		);
-		await expect(
-			page.getByRole( 'radio', { name: 'No risers' } )
-		).toBeVisible();
-	} );
+	} ) => addRisersOpensStep( page ) );
 
 	test( 'switches assembly with a button in a form, on the review', async ( {
 		page,
 	} ) => {
 		await page.goto(
 			linkTo( {
-				deck: id( 'builder-test-deck-8-0' ),
-				trucks: id( 'builder-test-trucks-139' ),
-				wheels: id( 'builder-test-wheels-52' ),
-				bearings: id( 'builder-test-bearings' ),
-				hardware: id( 'builder-test-bolts-1' ),
-				grip: id( 'builder-test-grip' ),
+				...fullBuild( {
+					wheels: 'builder-test-wheels-52',
+					hardware: 'builder-test-bolts-1',
+				} ),
 				step: 'review',
 			} )
 		);
@@ -477,7 +519,6 @@ test.describe( 'The builder without JavaScript', () => {
 	test( 'opens the deck step on the width question alone, with no count until a width is picked', async ( {
 		page,
 	}, info ) => {
-		await page.goto( fixture().page );
 		await expect( page.locator( '.cbuild-width' ) ).toBeVisible();
 		await expect( page.locator( '.cbuild-step__fieldset' ) ).toBeHidden();
 		await expect(
@@ -618,12 +659,12 @@ test.describe( 'The builder without JavaScript', () => {
 		// F6: a link with cbuild[preset] still opens it.
 		await page.goto(
 			linkTo( {
-				deck: id( 'builder-test-deck-8-5' ),
-				trucks: id( 'builder-test-trucks-149' ),
-				wheels: id( 'builder-test-wheels-56' ),
-				bearings: id( 'builder-test-bearings' ),
-				hardware: id( 'builder-test-bolts-1' ),
-				grip: id( 'builder-test-grip' ),
+				...fullBuild( {
+					deck: 'builder-test-deck-8-5',
+					trucks: 'builder-test-trucks-149',
+					wheels: 'builder-test-wheels-56',
+					hardware: 'builder-test-bolts-1',
+				} ),
 				step: 'review',
 				preset: 1,
 			} )
@@ -714,7 +755,7 @@ test.describe( 'The builder without JavaScript', () => {
 	} );
 
 	test( "the kit's own page shows the same builder", async ( { page } ) => {
-		await page.goto( '/product/builder-test-kit/' );
+		await page.goto( BUILDER_KIT_PAGE );
 		await expect( heading( page ) ).toHaveText(
 			'Step 1 of 7: Choose your deck'
 		);
@@ -987,12 +1028,7 @@ test.describe( 'The board in either direction', () => {
 		// Every part picked: the picture draws the picks alone (D-213).
 		await page.goto(
 			linkTo( {
-				deck: id( 'builder-test-deck-8-0' ),
-				trucks: id( 'builder-test-trucks-139' ),
-				wheels: id( 'builder-test-wheels-54' ),
-				bearings: id( 'builder-test-bearings' ),
-				hardware: id( 'builder-test-bolts-1' ),
-				grip: id( 'builder-test-grip' ),
+				...fullBuild( { hardware: 'builder-test-bolts-1' } ),
 				step: 'review',
 			} )
 		);
@@ -1694,15 +1730,8 @@ test.describe( 'The builder with JavaScript', () => {
 	test( 'draws no ring on the heading it moves focus to after a press, on a block theme', async ( {
 		page,
 		context,
-		baseURL,
 	} ) => {
-		await context.addCookies( [
-			{
-				name: 'cbuild_e2e_theme',
-				value: 'twentytwentyfive',
-				url: baseURL || SITE,
-			},
-		] );
+		await withLook( context, { theme: 'twentytwentyfive' } );
 		await ride( page, '8.25″' );
 		// The pick's answer drawn before Next, as the ring is what this test reads: on webkit-phone in CI the answer
 		// landed inside Playwright's click and Next's press came to nothing (#319, D-3206). A press across an answer is
@@ -1956,12 +1985,10 @@ test.describe( 'The builder with JavaScript', () => {
 		// The switch is on the review at every width (D-271).
 		await page.goto(
 			linkTo( {
-				deck: id( 'builder-test-deck-8-0' ),
-				trucks: id( 'builder-test-trucks-139' ),
-				wheels: id( 'builder-test-wheels-52' ),
-				bearings: id( 'builder-test-bearings' ),
-				hardware: id( 'builder-test-bolts-1' ),
-				grip: id( 'builder-test-grip' ),
+				...fullBuild( {
+					wheels: 'builder-test-wheels-52',
+					hardware: 'builder-test-bolts-1',
+				} ),
 				step: 'review',
 			} )
 		);
@@ -1985,7 +2012,6 @@ test.describe( 'The builder with JavaScript', () => {
 	test( 'a wider deck opens the change panel with focus on its heading, and Use these and Undo stay on the page', async ( {
 		page,
 	} ) => {
-		await ride( page, '8.5″' );
 		await page.goto(
 			linkTo( {
 				deck: id( 'builder-test-deck-8-0' ),
@@ -2725,19 +2751,12 @@ test.describe( "The builder's store, before its regions are hydrated (#93)", () 
 		test( `is ready on ${ theme } when the runtime hydrates before DOMContentLoaded and the builder's script comes late`, async ( {
 			page,
 			context,
-			baseURL,
 		}, info ) => {
 			test.skip(
 				info.project.name === 'no-js',
 				"The ready mark is the builder's script's."
 			);
-			await context.addCookies( [
-				{
-					name: 'cbuild_e2e_theme',
-					value: theme,
-					url: baseURL || SITE,
-				},
-			] );
+			await withLook( context, { theme } );
 			await page.addInitScript( earlyTiming );
 			// The builder's script a little after the theme's and WooCommerce's modules, as a slow request has it.
 			await page.route( /\/build\/builder\/view\.js/, async ( route ) => {
@@ -2759,15 +2778,11 @@ test.describe( "The builder's store, before its regions are hydrated (#93)", () 
 } );
 
 test.describe( 'The keyboard alone', () => {
-	test.beforeEach( async ( { context, baseURL } ) => {
+	test.afterEach( () => deleteOrdersPlaced() );
+
+	test.beforeEach( async ( { context } ) => {
 		// The shop's cart and checkout pages are the classic ones, a form a page the keyboard walks without a script.
-		await context.addCookies( [
-			{
-				name: 'cbuild_e2e_classic',
-				value: '1',
-				url: baseURL || SITE,
-			},
-		] );
+		await withLook( context, { classic: '1' } );
 	} );
 
 	// Spec (configurator): Accessibility, keyboard order. A skip link first, to the step, and the first deck reached in at
@@ -2921,15 +2936,7 @@ test.describe( 'The keyboard alone', () => {
 		await press( page.locator( 'a.checkout-button' ) );
 		await expect( page ).toHaveURL( /cart-test-classic-checkout/ );
 
-		for ( const [ field, value ] of Object.entries( {
-			billing_first_name: 'Sam',
-			billing_last_name: 'Shopper',
-			billing_address_1: '1 Test Street',
-			billing_city: 'Testville',
-			billing_postcode: '90210',
-			billing_phone: '5550100',
-			billing_email: 'shopper+2@example.com',
-		} ) ) {
+		for ( const [ field, value ] of Object.entries( billing( 2 ) ) ) {
 			// WooCommerce covers the form while it works the totals out again; a shopper waits for it.
 			await expect(
 				page.locator( '.woocommerce-checkout .blockUI' )
@@ -2951,7 +2958,7 @@ test.describe( 'The keyboard alone', () => {
 		}
 		await press( page.locator( '#place_order' ) );
 
-		await page.waitForURL( /order-received/ );
+		await orderReceived( page );
 		await expect(
 			page.locator( '.woocommerce-table--order-details' )
 		).toContainText( 'Builder test kit' );
@@ -2961,28 +2968,9 @@ test.describe( 'The keyboard alone', () => {
 test.describe( 'The review with JavaScript', () => {
 	// Spec (configurator): The review and Risers (D-246). "Add risers" sits under the parts when the build has none,
 	// and opens the step though nothing asks for it.
-	test( 'Add risers at the review opens the risers step for a build that has none', async ( {
+	test( 'Add risers at the review opens the risers step for a build that has none', ( {
 		page,
-	} ) => {
-		await page.goto(
-			linkTo( {
-				deck: id( 'builder-test-deck-8-0' ),
-				trucks: id( 'builder-test-trucks-139' ),
-				wheels: id( 'builder-test-wheels-52' ),
-				bearings: id( 'builder-test-bearings' ),
-				hardware: id( 'builder-test-bolts-1' ),
-				grip: id( 'builder-test-grip' ),
-				step: 'review',
-			} )
-		);
-		await page.getByRole( 'link', { name: 'Add risers' } ).click();
-		await expect( heading( page ) ).toHaveText(
-			'Step 4 of 8: Choose your risers'
-		);
-		await expect(
-			page.getByRole( 'radio', { name: 'No risers' } )
-		).toBeVisible();
-	} );
+	} ) => addRisersOpensStep( page ) );
 
 	// Issues #51 and #108: WooCommerce saves the session as a request ends, and the add's answer had gone out before,
 	// so a cart asked for as soon as the add said so read empty. Here the add's request ends a second late, as a loaded
@@ -2990,26 +2978,19 @@ test.describe( 'The review with JavaScript', () => {
 	test( 'the cart holds the build as soon as the add says it is in', async ( {
 		page,
 		context,
-		baseURL,
 		javaScriptEnabled,
 	} ) => {
 		test.skip(
 			! javaScriptEnabled,
 			'Without a script the add is a form post, and its answer is a page WooCommerce sends after the session is saved.'
 		);
-		const url = baseURL || SITE;
-		await context.addCookies( [
-			{ name: 'cbuild_e2e_slow_end', value: '1', url },
-			{ name: 'cbuild_e2e_classic', value: '1', url },
-		] );
+		await withLook( context, { slow_end: '1', classic: '1' } );
 		await page.goto(
 			linkTo( {
-				deck: id( 'builder-test-deck-8-0' ),
-				trucks: id( 'builder-test-trucks-139' ),
-				wheels: id( 'builder-test-wheels-52' ),
-				bearings: id( 'builder-test-bearings' ),
-				hardware: id( 'builder-test-bolts-1' ),
-				grip: id( 'builder-test-grip' ),
+				...fullBuild( {
+					wheels: 'builder-test-wheels-52',
+					hardware: 'builder-test-bolts-1',
+				} ),
 				step: 'review',
 			} )
 		);
@@ -3438,17 +3419,12 @@ test.describe( 'Fills in the accent on a classic theme', () => {
 		test( `passes axe on the blank start on ${ theme }, ${ scheme }, its muted words included`, async ( {
 			page,
 			context,
-			baseURL,
 		}, info ) => {
 			test.skip(
 				info.project.name === 'no-js',
 				"axe runs as a script in the page; the colours are the stylesheet's, the same with JavaScript."
 			);
-			const url = baseURL || SITE;
-			await context.addCookies( [
-				{ name: 'cbuild_e2e_theme', value: theme, url },
-				{ name: 'cbuild_e2e_scheme', value: scheme, url },
-			] );
+			await withLook( context, { theme, scheme } );
 			// The colours are the same at every width. The bar sticks over the screen's foot, and whatever the first
 			// screen leaves under it, "Back to the shop" under Storefront's tall header, axe reads as a covered target;
 			// the bar's own tests hold focus clear of it (D-160). So a desktop, scrolled to the panel's head.
@@ -3470,53 +3446,12 @@ test.describe( 'Fills in the accent on a classic theme', () => {
 		test( `the current step and a pressed width read on ${ theme }, ${ scheme }, and the rail has no list numbers`, async ( {
 			page,
 			context,
-			baseURL,
 		} ) => {
-			const url = baseURL || SITE;
-			await context.addCookies( [
-				{ name: 'cbuild_e2e_theme', value: theme, url },
-				{ name: 'cbuild_e2e_scheme', value: scheme, url },
-			] );
+			await withLook( context, { theme, scheme } );
 			await page.goto( linkTo( { _width: '8in' } ) );
-			// The contrast between a fill's words, as painted, and its ground.
+			// The contrast between a fill's words, as painted, and its ground (support/contrast.ts, D-3434).
 			const contrast = ( selector: string ) =>
-				page
-					.locator( selector )
-					.first()
-					.evaluate( ( element ) => {
-						const luminance = ( colour: string ) => {
-							const [ r, g, b ] = (
-								colour.match( /[\d.]+/g ) ?? []
-							)
-								.slice( 0, 3 )
-								.map( ( part ) => {
-									// A relative colour, as the accent is from 1.9.0 (D-2411), is given as
-									// `color(srgb …)`, its channels 0 to 1.
-									const c =
-										Number( part ) /
-										( colour.startsWith( 'color(' )
-											? 1
-											: 255 );
-									return c <= 0.04045
-										? c / 12.92
-										: ( ( c + 0.055 ) / 1.055 ) ** 2.4;
-								} );
-							return (
-								0.2126 * ( r ?? 0 ) +
-								0.7152 * ( g ?? 0 ) +
-								0.0722 * ( b ?? 0 )
-							);
-						};
-						const own = getComputedStyle( element );
-						const words = luminance(
-							own.webkitTextFillColor || own.color
-						);
-						const ground = luminance( own.backgroundColor );
-						return (
-							( Math.max( words, ground ) + 0.05 ) /
-							( Math.min( words, ground ) + 0.05 )
-						);
-					} );
+				paintContrast( page.locator( selector ).first() );
 			expect(
 				await contrast(
 					'.cbuild-progress__step--current .cbuild-progress__label'
@@ -3607,58 +3542,52 @@ test.describe( 'Radios on a dark theme whose contrast colour is dark', () => {
 	test( 'an unpicked radio is a ring and a picked one has its dot, each standing out from its ground', async ( {
 		page,
 		context,
-		baseURL,
 	} ) => {
-		const url = baseURL || SITE;
-		await context.addCookies( [
-			{ name: 'cbuild_e2e_theme', value: 'kadence', url },
-			{ name: 'cbuild_e2e_scheme', value: 'demo-dark', url },
-		] );
+		await withLook( context, { theme: 'kadence', scheme: 'demo-dark' } );
 		await page.goto( linkTo( { _width: '8in' } ) );
 		const radio = page.getByRole( 'radio', {
 			name: 'Choose Builder test deck 8.0',
 		} );
-		// The radio's ground, its ring and its dot, each as a relative luminance, and whether the dot is drawn.
-		const drawn = () =>
-			radio.evaluate( ( input ) => {
-				const luminance = ( colour: string ) => {
-					const [ r, g, b ] = ( colour.match( /[\d.]+/g ) ?? [] )
-						.slice( 0, 3 )
-						.map( ( part ) => {
-							const c = Number( part ) / 255;
-							return c <= 0.04045
-								? c / 12.92
-								: ( ( c + 0.055 ) / 1.055 ) ** 2.4;
-						} );
-					return (
-						0.2126 * ( r ?? 0 ) +
-						0.7152 * ( g ?? 0 ) +
-						0.0722 * ( b ?? 0 )
-					);
-				};
+		// The radio's ground, its ring and its dot, each as a relative luminance laid over the ground (support/contrast.ts,
+		// D-3434), and whether the dot is drawn.
+		const drawn = async () => {
+			const read = await radio.evaluate( ( input ) => {
 				const own = getComputedStyle( input );
 				const dot = getComputedStyle( input, '::before' );
+				const grounds: string[] = [];
+				for (
+					let at: Element | null = input;
+					at;
+					at = at.parentElement
+				) {
+					grounds.push( getComputedStyle( at ).backgroundColor );
+				}
 				return {
-					opaque: ! /^rgba\(.*,\s*0\)$|^transparent$/.test(
-						own.backgroundColor
-					),
-					ground: luminance( own.backgroundColor ),
-					ring: luminance( own.borderTopColor ),
-					dot: luminance( dot.backgroundColor ),
+					own: own.backgroundColor,
+					grounds,
+					ring: own.borderTopColor,
+					dot: dot.backgroundColor,
 					shown:
 						dot.content !== 'none' &&
 						dot.transform !== 'matrix(0, 0, 0, 0, 0, 0)',
 				};
 			} );
-		const contrast = ( a: number, b: number ) =>
-			( Math.max( a, b ) + 0.05 ) / ( Math.min( a, b ) + 0.05 );
+			const ground = groundOf( read.grounds );
+			return {
+				opaque: 1 === parse( read.own ).a,
+				ground: luminance( ground ),
+				ring: luminance( overlay( parse( read.ring ), ground ) ),
+				dot: luminance( overlay( parse( read.dot ), ground ) ),
+				shown: read.shown,
+			};
+		};
 		const unpicked = await drawn();
 		expect( unpicked.shown, 'no dot before a pick' ).toBe( false );
 		expect( unpicked.opaque, 'a ground of its own, over any photo' ).toBe(
 			true
 		);
 		expect(
-			contrast( unpicked.ring, unpicked.ground ),
+			contrastRatio( unpicked.ring, unpicked.ground ),
 			'its ring stands out from its own ground (WCAG 1.4.11)'
 		).toBeGreaterThanOrEqual( 3 );
 		expect(
@@ -3666,12 +3595,21 @@ test.describe( 'Radios on a dark theme whose contrast colour is dark', () => {
 			'a dark disc on a dark theme, not a white one'
 		).toBeLessThan( 0.2 );
 		await radio.check();
-		const picked = await drawn();
-		expect( picked.shown, 'the dot once picked' ).toBe( true );
-		expect(
-			contrast( picked.dot, picked.ground ),
-			'the dot stands out from the ground'
-		).toBeGreaterThanOrEqual( 3 );
+		// Read until the dot has grown in: straight after the check it is mid-transition (ALL-J2-7, D-3435).
+		await expect
+			.poll( async () => ( await drawn() ).shown, {
+				message: 'the dot once picked',
+			} )
+			.toBe( true );
+		await expect
+			.poll(
+				async () => {
+					const picked = await drawn();
+					return contrastRatio( picked.dot, picked.ground );
+				},
+				{ message: 'the dot stands out from the ground' }
+			)
+			.toBeGreaterThanOrEqual( 3 );
 	} );
 } );
 
@@ -3682,17 +3620,12 @@ test.describe( 'The accent on a dark theme whose contrast colour is dark', () =>
 	test( 'passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out', async ( {
 		page,
 		context,
-		baseURL,
 	}, info ) => {
 		test.skip(
 			info.project.name === 'no-js',
 			"axe runs as a script in the page; the colours are the stylesheet's, the same with JavaScript."
 		);
-		const url = baseURL || SITE;
-		await context.addCookies( [
-			{ name: 'cbuild_e2e_theme', value: 'kadence', url },
-			{ name: 'cbuild_e2e_scheme', value: 'demo-dark', url },
-		] );
+		await withLook( context, { theme: 'kadence', scheme: 'demo-dark' } );
 		await page.goto( fixture().page );
 		await pickDeck( page, '8.0' );
 		await expect( page.locator( '.cbuild-card--chosen' ) ).toHaveCount( 1 );
@@ -3709,37 +3642,12 @@ test.describe( 'The accent on a dark theme whose contrast colour is dark', () =>
 			'the demo-dark builder with a card chosen and a width pressed',
 			'.cbuild'
 		);
-		// The chosen card's border against the page, which axe does not measure (WCAG 1.4.11).
-		const contrast = await page
-			.locator( '.cbuild-card--chosen' )
-			.evaluate( ( card ) => {
-				const luminance = ( colour: string ) => {
-					const scale = colour.startsWith( 'color(' ) ? 1 : 255;
-					const [ r, g, b ] = ( colour.match( /[\d.]+/g ) ?? [] )
-						.slice( 0, 3 )
-						.map( ( part ) => {
-							const c = Number( part ) / scale;
-							return c <= 0.04045
-								? c / 12.92
-								: ( ( c + 0.055 ) / 1.055 ) ** 2.4;
-						} );
-					return (
-						0.2126 * ( r ?? 0 ) +
-						0.7152 * ( g ?? 0 ) +
-						0.0722 * ( b ?? 0 )
-					);
-				};
-				const border = luminance(
-					getComputedStyle( card ).borderTopColor
-				);
-				const ground = luminance(
-					getComputedStyle( document.body ).backgroundColor
-				);
-				return (
-					( Math.max( border, ground ) + 0.05 ) /
-					( Math.min( border, ground ) + 0.05 )
-				);
-			} );
+		// The chosen card's border against the page, which axe does not measure (WCAG 1.4.11): the ground its parent
+		// and the page paint, a see-through one mixed with what is under it (D-3434).
+		const contrast = await paintContrast(
+			page.locator( '.cbuild-card--chosen' ),
+			{ part: 'border', from: 'parent' }
+		);
 		expect(
 			contrast,
 			"the chosen card's border on the page"
@@ -3772,67 +3680,39 @@ test.describe( 'The primary button on its own fill (D-2429)', () => {
 	] as const ) {
 		test( `Next and Add to cart read on their own fill on ${ theme }, ${ scheme }${
 			style ? ', its contrast preset dark' : ''
-		}`, async ( { page, context, baseURL }, info ) => {
-			const url = baseURL || SITE;
-			await context.addCookies( [
-				{ name: 'cbuild_e2e_theme', value: theme, url },
-				{ name: 'cbuild_e2e_scheme', value: scheme, url },
-			] );
+		}`, async ( { page, context }, info ) => {
+			await withLook( context, { theme, scheme } );
 			/**
-			 * The contrast between each shown primary button's words, as painted, and its own fill.
+			 * The contrast between each shown primary button's words, as painted, and its own fill (D-3434).
 			 */
-			const read = () =>
-				page
-					.locator( '.cbuild-button--primary, .cbuild-step__next' )
-					.filter( { visible: true } )
-					.evaluateAll( ( buttons ) =>
-						buttons.map( ( button ) => {
-							const luminance = ( colour: string ) => {
-								const scale = colour.startsWith( 'color(' )
-									? 1
-									: 255;
-								const [ r, g, b ] = (
-									colour.match( /[\d.]+/g ) ?? []
-								)
-									.slice( 0, 3 )
-									.map( ( part ) => {
-										const c = Number( part ) / scale;
-										return c <= 0.04045
-											? c / 12.92
-											: ( ( c + 0.055 ) / 1.055 ) ** 2.4;
-									} );
-								return (
-									0.2126 * ( r ?? 0 ) +
-									0.7152 * ( g ?? 0 ) +
-									0.0722 * ( b ?? 0 )
-								);
-							};
-							const own = getComputedStyle( button );
-							const words = luminance(
-								own.webkitTextFillColor || own.color
-							);
-							const ground = luminance( own.backgroundColor );
-							return {
-								name: button.textContent?.trim() ?? '',
-								fill: own.backgroundColor,
-								ratio:
-									( Math.max( words, ground ) + 0.05 ) /
-									( Math.min( words, ground ) + 0.05 ),
-							};
-						} )
-					);
+			const read = async () =>
+				Promise.all(
+					(
+						await page
+							.locator(
+								'.cbuild-button--primary, .cbuild-step__next'
+							)
+							.filter( { visible: true } )
+							.all()
+					).map( async ( button ) => ( {
+						name: ( ( await button.textContent() ) ?? '' ).trim(),
+						fill: await button.evaluate(
+							( element ) =>
+								getComputedStyle( element ).backgroundColor
+						),
+						ratio: await paintContrast( button ),
+					} ) )
+				);
 			const steps = [
 				{
 					deck: id( 'builder-test-deck-8-0' ),
 					step: 'deck',
 				},
 				{
-					deck: id( 'builder-test-deck-8-0' ),
-					trucks: id( 'builder-test-trucks-139' ),
-					wheels: id( 'builder-test-wheels-52' ),
-					bearings: id( 'builder-test-bearings' ),
-					hardware: id( 'builder-test-bolts-1' ),
-					grip: id( 'builder-test-grip' ),
+					...fullBuild( {
+						wheels: 'builder-test-wheels-52',
+						hardware: 'builder-test-bolts-1',
+					} ),
 					step: 'review',
 				},
 			];
@@ -3881,19 +3761,12 @@ test.describe( 'The dimmed Next on a theme (#100)', () => {
 		test( `is dimmed on ${ theme } at rest, focused and under the pointer, and lit by a pick`, async ( {
 			page,
 			context,
-			baseURL,
 		}, info ) => {
 			test.skip(
 				info.project.name === 'no-js',
 				'Next is dimmed by the script alone (D-310).'
 			);
-			await context.addCookies( [
-				{
-					name: 'cbuild_e2e_theme',
-					value: theme,
-					url: baseURL || SITE,
-				},
-			] );
+			await withLook( context, { theme } );
 			await page.goto(
 				linkTo( {
 					deck: id( 'builder-test-deck-8-0' ),
@@ -3973,19 +3846,10 @@ test.describe( 'The dimmed Next on a theme (#100)', () => {
 				info.project.name === 'no-js',
 				'Next is dimmed by the script alone (D-310).'
 			);
-			await context.addCookies( [
-				{
-					name: 'cbuild_e2e_theme',
-					value: theme,
-					url: baseURL || SITE,
-				},
-			] );
+			await withLook( context, { theme } );
 			await page.setViewportSize( { width: 390, height: 844 } );
 			// On the kit's own page, in the theme's content width, where Back and Next take a row under the total.
-			const kit = new URL(
-				'/product/builder-test-kit/',
-				baseURL || SITE
-			);
+			const kit = new URL( BUILDER_KIT_PAGE, baseURL || SITE );
 			kit.searchParams.set(
 				'cbuild[deck]',
 				String( id( 'builder-test-deck-8-0' ) )
@@ -4072,12 +3936,8 @@ test.describe( "A theme's own fieldset, button and heading rules (#96)", () => {
 		test( `leave the builder's fieldsets, plain buttons and step heading as the builder draws them on ${ theme }`, async ( {
 			page,
 			context,
-			baseURL,
 		} ) => {
-			const url = baseURL || 'http://localhost:8898';
-			await context.addCookies( [
-				{ name: 'cbuild_e2e_theme', value: theme, url },
-			] );
+			await withLook( context, { theme } );
 			await page.setViewportSize( { width: 1280, height: 900 } );
 			// The deck step with a width picked: the width line, the brand chips and the step's cards, each a fieldset.
 			await page.goto( linkTo( { _width: '8in' } ) );
@@ -4193,16 +4053,12 @@ test.describe( "A theme's own fieldset, button and heading rules (#96)", () => {
 	test( 'leave Filters a plain button on a phone, on kadence', async ( {
 		page,
 		context,
-		baseURL,
 	} ) => {
 		test.skip(
 			test.info().project.name === 'no-js',
 			'Filters is the script’s: without it the chips are open.'
 		);
-		const url = baseURL || 'http://localhost:8898';
-		await context.addCookies( [
-			{ name: 'cbuild_e2e_theme', value: 'kadence', url },
-		] );
+		await withLook( context, { theme: 'kadence' } );
 		await page.setViewportSize( { width: 390, height: 844 } );
 		// The shelf kit's deck step, with enough decks to have chips behind Filters.
 		const shelf = new URL( fixture().shelf.page );
@@ -4228,7 +4084,7 @@ test.describe( 'Board size on a desktop (#97)', () => {
 		} ) => {
 			await page.setViewportSize( { width, height: 900 } );
 			// The kit's own page gives the builder the screen's width (D-283).
-			await page.goto( '/product/builder-test-kit/' );
+			await page.goto( BUILDER_KIT_PAGE );
 			await expect( page.locator( '.cbuild__layout' ) ).toHaveCSS(
 				'display',
 				'grid'
@@ -4496,12 +4352,10 @@ test.describe( "The builder's styles", () => {
 			},
 			// Six links and the review.
 			{
-				deck: id( 'builder-test-deck-8-0' ),
-				trucks: id( 'builder-test-trucks-139' ),
-				wheels: id( 'builder-test-wheels-52' ),
-				bearings: id( 'builder-test-bearings' ),
-				hardware: id( 'builder-test-bolts-1' ),
-				grip: id( 'builder-test-grip' ),
+				...fullBuild( {
+					wheels: 'builder-test-wheels-52',
+					hardware: 'builder-test-bolts-1',
+				} ),
 				step: 'review',
 			},
 		];
@@ -4548,7 +4402,7 @@ test.describe( "The builder's styles", () => {
 		}
 		// The kit's own page gives the builder a desktop's width; the test page's column is a phone's.
 		await page.setViewportSize( { width: 1280, height: 900 } );
-		await page.goto( '/product/builder-test-kit/' );
+		await page.goto( BUILDER_KIT_PAGE );
 		const desktop = await rail();
 		expect(
 			desktop.steps
@@ -4564,15 +4418,8 @@ test.describe( "The builder's styles", () => {
 		test( `keeps the phone rail inside the gutter, and the step's name above its border, on ${ theme }`, async ( {
 			page,
 			context,
-			baseURL,
 		} ) => {
-			await context.addCookies( [
-				{
-					name: 'cbuild_e2e_theme',
-					value: theme,
-					url: baseURL || SITE,
-				},
-			] );
+			await withLook( context, { theme } );
 			const builds = [
 				{ step: 'deck' },
 				// The widest name, which from 26rem sits in its pill.
@@ -5117,12 +4964,7 @@ test.describe( "The builder's styles", () => {
 		const maple = async () => {
 			await page.goto(
 				linkTo( {
-					deck: id( 'builder-test-deck-8-0' ),
-					trucks: id( 'builder-test-trucks-139' ),
-					wheels: id( 'builder-test-wheels-54' ),
-					bearings: id( 'builder-test-bearings' ),
-					hardware: id( 'builder-test-bolts-1-25' ),
-					grip: id( 'builder-test-grip' ),
+					...fullBuild(),
 					step: 'grip',
 				} )
 			);
@@ -5184,7 +5026,6 @@ test.describe( "The builder's styles", () => {
 	test( 'dims a width with no deck in stock and a sold-out size of the wheels picked', async ( {
 		page,
 		context,
-		baseURL,
 	}, info ) => {
 		// The width as the language writes it: fr-ca's decimal comma, its words in English.
 		const width = ( name: string ) =>
@@ -5220,13 +5061,7 @@ test.describe( "The builder's styles", () => {
 			// On Storefront, whose text is the lightest of the themes the builder is tried on (D-380). axe runs as a
 			// script in the page; with no script the colours are the stylesheet's, the same.
 			if ( info.project.name !== 'no-js' ) {
-				await context.addCookies( [
-					{
-						name: 'cbuild_e2e_theme',
-						value: 'storefront',
-						url: baseURL || SITE,
-					},
-				] );
+				await withLook( context, { theme: 'storefront' } );
 				await page.goto( linkTo( { step: 'deck' } ) );
 				await expect( width( '8.25″, 0 in stock' ) ).toBeVisible();
 				// Stacked, the bar sticks at the window's foot, and axe counts a target it covers in part as too small
@@ -5668,20 +5503,30 @@ test.describe( 'Motion', () => {
 		];
 	};
 
-	test.beforeEach( async ( { page }, info ) => {
+	test.beforeEach( ( {}, info ) => {
 		test.skip(
 			info.project.name === 'no-js',
 			"The moments are the store's; without it the page changes at once."
 		);
+	} );
+
+	/**
+	 * The builder's start, loaded. Only the tests that begin there load it: the rest open a build of their own, and
+	 * a load in the hook before each of them was thrown away (ALL-J2-15).
+	 *
+	 * @param page The page.
+	 */
+	const atStart = async ( page: Page ) => {
 		await page.goto( fixture().page );
 		await page.waitForLoadState( 'load' );
-	} );
+	};
 
 	// The 1.7.0 audit's UX-1 (D-1801): the old panel and the new one slide the same way, toward the page's start edge
 	// going on and toward its end going back, in a right-to-left page as in a left-to-right one.
 	test( "the old panel and the new one slide the same way, in the page's direction", async ( {
 		page,
 	} ) => {
+		await atStart( page );
 		const slides = await page.evaluate( () => {
 			const root = document.documentElement;
 			const probe = document.createElement( 'div' );
@@ -5732,6 +5577,7 @@ test.describe( 'Motion', () => {
 	test( 'the deck settles onto the stage in 280 ms, the total counts to the server’s, and the step crosses over', async ( {
 		page,
 	} ) => {
+		await atStart( page );
 		await page.emulateMedia( { reducedMotion: 'no-preference' } );
 		await watch( page );
 		await pickAndStep( page );
@@ -6247,6 +6093,7 @@ test.describe( 'Motion', () => {
 	test( 'a step changes at once where the browser has no view transitions', async ( {
 		page,
 	} ) => {
+		await atStart( page );
 		await page.emulateMedia( { reducedMotion: 'no-preference' } );
 		await page.evaluate( () => {
 			Object.defineProperty( document, 'startViewTransition', {
@@ -6514,16 +6361,15 @@ test.describe( 'Motion', () => {
 			await devtools.send( 'Emulation.setCPUThrottlingRate', {
 				rate: 4,
 			} );
+			// The shifts with no recent input, and what moved, from here (support/shifts.ts, D-3434).
+			await page.evaluate( recordShifts, [ '.cbuild' ] );
+			const since = await pageNow( page );
 			await page.evaluate( () => {
 				const recorded = window as unknown as {
 					interactions: number[];
-					shifts: number[];
-					moved: string[];
 					frames: number[];
 				};
 				recorded.interactions = [];
-				recorded.shifts = [];
-				recorded.moved = [];
 				recorded.frames = [];
 				new PerformanceObserver( ( list ) => {
 					for ( const entry of list.getEntries() as PerformanceEventTiming[] ) {
@@ -6535,43 +6381,6 @@ test.describe( 'Motion', () => {
 					type: 'event',
 					durationThreshold: 16,
 				} as PerformanceObserverInit );
-				new PerformanceObserver( ( list ) => {
-					for ( const entry of list.getEntries() as unknown as {
-						value: number;
-						hadRecentInput: boolean;
-						startTime: number;
-						sources?: {
-							node?: Node | null;
-							previousRect: DOMRectReadOnly;
-							currentRect: DOMRectReadOnly;
-						}[];
-					}[] ) {
-						if ( ! entry.hadRecentInput ) {
-							recorded.shifts.push( entry.value );
-							// What moved, from where to where, for the failure's message (#278, #228, as #253's).
-							const rect = ( r: DOMRectReadOnly ) =>
-								[ r.x, r.y, r.width, r.height ]
-									.map( Math.round )
-									.join( ',' );
-							for ( const source of entry.sources ?? [] ) {
-								const node = source.node;
-								recorded.moved.push(
-									`${ entry.value.toFixed( 4 ) } at ${ Math.round(
-										entry.startTime
-									) } ms: ${
-										node instanceof Element
-											? `${ node.tagName.toLowerCase() }.${ String(
-													node.className
-												).replace( / /g, '.' ) }`
-											: String( node?.nodeName )
-									} ${ rect( source.previousRect ) } to ${ rect(
-										source.currentRect
-									) }`
-								);
-							}
-						}
-					}
-				} ).observe( { type: 'layout-shift' } );
 				// Recorded, not held: the frames over 50 ms, the page's work and WooCommerce's as well as the builder's.
 				new PerformanceObserver( ( list ) => {
 					for ( const entry of list.getEntries() ) {
@@ -6614,22 +6423,19 @@ test.describe( 'Motion', () => {
 			// report (TEST-3, D-3007).
 			await painted( page );
 			await browser.stopTracing();
-			const { interactions, shifts, moved, frames } = await page.evaluate(
-				() => {
-					const recorded = window as unknown as {
-						interactions: number[];
-						shifts: number[];
-						moved: string[];
-						frames: number[];
-					};
-					return {
-						interactions: recorded.interactions,
-						shifts: recorded.shifts,
-						moved: recorded.moved,
-						frames: recorded.frames,
-					};
-				}
-			);
+			const { interactions, frames } = await page.evaluate( () => {
+				const recorded = window as unknown as {
+					interactions: number[];
+					frames: number[];
+				};
+				return {
+					interactions: recorded.interactions,
+					frames: recorded.frames,
+				};
+			} );
+			const ours = await shiftsOf( page, { since } );
+			const shifts = ours.map( ( shift ) => shift.value );
+			const moved = ours.flatMap( ( shift ) => shift.moved );
 			await devtools.send( 'Emulation.setCPUThrottlingRate', {
 				rate: 1,
 			} );
@@ -6811,8 +6617,6 @@ test.describe( 'Motion', () => {
 			type: 'layout shift, answers a second late',
 			description: measured.join( '\n' ),
 		} );
-		// eslint-disable-next-line no-console
-		console.log( measured.join( '\n' ) );
 	} );
 
 	// #228: the Motion moments' "cart" measured a shift of 0.013 on a phone under load. The add's answer came past the
@@ -6829,12 +6633,7 @@ test.describe( 'Motion', () => {
 		const builder = page.locator( '.cbuild' );
 		await page.goto(
 			linkTo( {
-				deck: id( 'builder-test-deck-8-0' ),
-				trucks: id( 'builder-test-trucks-139' ),
-				wheels: id( 'builder-test-wheels-54' ),
-				bearings: id( 'builder-test-bearings' ),
-				hardware: id( 'builder-test-bolts-1' ),
-				grip: id( 'builder-test-grip' ),
+				...fullBuild( { hardware: 'builder-test-bolts-1' } ),
 				step: 'review',
 			} )
 		);
@@ -7043,18 +6842,11 @@ test.describe( 'Motion', () => {
 		test( `a first deck’s answer a second late moves nothing on ${ theme }, the stage in view`, async ( {
 			page,
 			context,
-			baseURL,
 		}, info ) => {
 			// Only Chromium reports layout shift (the Layout Instability API). The footer's place is read on every
 			// engine (the 1.10.0 audit's TEST-12, D-3282).
 			const shifts = info.project.name.startsWith( 'chromium' );
-			await context.addCookies( [
-				{
-					name: 'cbuild_e2e_theme',
-					value: theme,
-					url: baseURL || SITE,
-				},
-			] );
+			await withLook( context, { theme } );
 			const builder = page.locator( '.cbuild' );
 			const kits: [ string, string ][] = [
 				[ 'the kit with no graphic', fixture().page ],
@@ -7288,8 +7080,6 @@ test.describe( 'Motion', () => {
 			type: 'layout shift, Next a second late',
 			description: measured.join( '\n' ),
 		} );
-		// eslint-disable-next-line no-console
-		console.log( measured.join( '\n' ) );
 	} );
 } );
 
@@ -7878,15 +7668,8 @@ test.describe( 'The board on the stage', () => {
 		test( `is drawn whole inside the stage on ${ theme } at ${ width } by ${ height }`, async ( {
 			page,
 			context,
-			baseURL,
 		} ) => {
-			await context.addCookies( [
-				{
-					name: 'cbuild_e2e_theme',
-					value: theme,
-					url: baseURL || SITE,
-				},
-			] );
+			await withLook( context, { theme } );
 			await page.setViewportSize( { width, height } );
 			// At the review, with the whole build on the board and the parts that have no layer named above it.
 			await page.goto( fixture().page );
@@ -7988,12 +7771,7 @@ test.describe( 'The board turned over', () => {
 		// With the grip picked: by its link, so the page is drawn with it with the script or without.
 		await page.goto(
 			linkTo( {
-				deck: id( 'builder-test-deck-8-0' ),
-				trucks: id( 'builder-test-trucks-139' ),
-				wheels: id( 'builder-test-wheels-54' ),
-				bearings: id( 'builder-test-bearings' ),
-				hardware: id( 'builder-test-bolts-1-25' ),
-				grip: id( 'builder-test-grip' ),
+				...fullBuild(),
 				step: 'grip',
 			} )
 		);
@@ -8041,12 +7819,7 @@ test.describe( 'The board turned over', () => {
 		page,
 	} ) => {
 		const picks = {
-			deck: id( 'builder-test-deck-8-0' ),
-			trucks: id( 'builder-test-trucks-139' ),
-			wheels: id( 'builder-test-wheels-54' ),
-			bearings: id( 'builder-test-bearings' ),
-			hardware: id( 'builder-test-bolts-1-25' ),
-			grip: id( 'builder-test-grip' ),
+			...fullBuild(),
 		};
 		const sides: Record< string, string > = {};
 		for ( const step of [
@@ -8518,19 +8291,12 @@ test.describe( 'The board turned over', () => {
 		test( `draws the board clear of the button on a phone held sideways on ${ theme }`, async ( {
 			page,
 			context,
-			baseURL,
 		}, info ) => {
 			test.skip(
 				info.project.name === 'no-js',
 				"The button is the script's: without it there is nothing to turn."
 			);
-			await context.addCookies( [
-				{
-					name: 'cbuild_e2e_theme',
-					value: theme,
-					url: baseURL || SITE,
-				},
-			] );
+			await withLook( context, { theme } );
 			await page.setViewportSize( { width: 844, height: 390 } );
 			await page.goto(
 				linkTo( {
@@ -8587,16 +8353,9 @@ test.describe( 'The board turned over', () => {
 			test( `draws the board at least 261 by 69 with no words over each other, held sideways at ${ width } by ${ height } on ${ theme }`, async ( {
 				page,
 				context,
-				baseURL,
 				javaScriptEnabled,
 			} ) => {
-				await context.addCookies( [
-					{
-						name: 'cbuild_e2e_theme',
-						value: theme,
-						url: baseURL || SITE,
-					},
-				] );
+				await withLook( context, { theme } );
 				await page.setViewportSize( { width, height } );
 				await page.goto(
 					linkTo( {
@@ -8766,19 +8525,12 @@ test.describe( 'The board turned over', () => {
 			test( `keeps the button under either side of the board on ${ theme } at ${ width } by ${ height }`, async ( {
 				page,
 				context,
-				baseURL,
 			}, info ) => {
 				test.skip(
 					info.project.name === 'no-js',
 					"The button is the script's: without it there is nothing to turn."
 				);
-				await context.addCookies( [
-					{
-						name: 'cbuild_e2e_theme',
-						value: theme,
-						url: baseURL || SITE,
-					},
-				] );
+				await withLook( context, { theme } );
 				await page.setViewportSize( { width, height } );
 				await page.goto( fixture().page );
 				await expect( page.locator( '.cbuild' ) ).toHaveAttribute(
@@ -8903,14 +8655,10 @@ test.describe( "A kit's own page", () => {
 		test( `gives the builder the content's width on ${ theme }, with no gallery and no price under the title, and one h1`, async ( {
 			page,
 			context,
-			baseURL,
 		} ) => {
-			const url = baseURL || SITE;
-			await context.addCookies( [
-				{ name: 'cbuild_e2e_theme', value: theme, url },
-			] );
+			await withLook( context, { theme } );
 			await page.setViewportSize( { width: 1280, height: 900 } );
-			await page.goto( '/product/cart-test-kit/' );
+			await page.goto( CART_KIT_PAGE );
 			const builder = page.locator( '.cbuild' ).first();
 			await expect( builder ).toBeVisible();
 			// One h1, the builder's, where it takes the place of the theme's title, and a way back to the shop (spec:
@@ -9005,15 +8753,13 @@ test.describe( "A kit's own page", () => {
 		test( `gives the builder the row under Shop Kit's product template, with no gallery, on a ${ size.name }`, async ( {
 			page,
 			context,
-			baseURL,
 		} ) => {
-			const url = baseURL || SITE;
-			await context.addCookies( [
-				{ name: 'cbuild_e2e_theme', value: 'kadence', url },
-				{ name: 'cbuild_e2e_template', value: 'shop-kit', url },
-			] );
+			await withLook( context, {
+				theme: 'kadence',
+				template: 'shop-kit',
+			} );
 			await page.setViewportSize( size );
-			await page.goto( '/product/cart-test-kit/' );
+			await page.goto( CART_KIT_PAGE );
 			const row = page.locator( '.kt-row-column-wrap' );
 			await expect( row ).toHaveCount( 1 );
 			await expect(
@@ -9058,12 +8804,8 @@ test.describe( "A kit's own page", () => {
 	test( 'draws the widths second to Next, under Kadence', async ( {
 		page,
 		context,
-		baseURL,
 	} ) => {
-		const url = baseURL || SITE;
-		await context.addCookies( [
-			{ name: 'cbuild_e2e_theme', value: 'kadence', url },
-		] );
+		await withLook( context, { theme: 'kadence' } );
 		await page.setViewportSize( { width: 1280, height: 900 } );
 		await page.goto( fixture().page );
 		const width = page.locator( '.cbuild-width__option' ).first();
@@ -9125,16 +8867,9 @@ test.describe( 'The phone bar', () => {
 		test( `says "Show the parts" whole under the total on ${ theme }, with no marker, and keeps its height`, async ( {
 			page,
 			context,
-			baseURL,
 			javaScriptEnabled,
 		} ) => {
-			await context.addCookies( [
-				{
-					name: 'cbuild_e2e_theme',
-					value: theme,
-					url: baseURL || SITE,
-				},
-			] );
+			await withLook( context, { theme } );
 			await page.setViewportSize( { width: 412, height: 900 } );
 			await page.goto( fixture().page );
 			const bar = page.locator( '.cbuild-bar' );
@@ -9229,18 +8964,13 @@ test.describe( 'The phone bar', () => {
 		test( `keeps its words readable on ${ theme }'s dark colours, and its open parts list too`, async ( {
 			page,
 			context,
-			baseURL,
 		}, info ) => {
 			test.skip(
 				info.project.name === 'no-js',
 				"axe runs as a script in the page; the bar's colours are its stylesheet's, the same with JavaScript."
 			);
 			// The e2e theme mu-plugin answers these for this request alone (D-162).
-			const url = baseURL || SITE;
-			await context.addCookies( [
-				{ name: 'cbuild_e2e_theme', value: theme, url },
-				{ name: 'cbuild_e2e_scheme', value: 'dark', url },
-			] );
+			await withLook( context, { theme, scheme: 'dark' } );
 			await page.setViewportSize( PHONE );
 			await page.goto( fixture().page );
 			const bar = page.locator( '.cbuild-bar' );
@@ -9263,19 +8993,12 @@ test.describe( 'The phone bar', () => {
 		test( `stays at the foot of the screen on ${ theme }, with nothing of the theme's over it`, async ( {
 			page,
 			context,
-			baseURL,
 		}, info ) => {
 			test.skip(
 				info.project.name === 'no-js' && theme === 'storefront',
 				"Storefront's hidden overflow is undone by the builder's script; without it the bar stays at the builder's end (D-163)."
 			);
-			await context.addCookies( [
-				{
-					name: 'cbuild_e2e_theme',
-					value: theme,
-					url: baseURL || SITE,
-				},
-			] );
+			await withLook( context, { theme } );
 			await page.setViewportSize( PHONE );
 			await page.goto( fixture().page );
 			await expect( page.locator( '.cbuild-bar' ) ).toBeVisible();
@@ -9485,7 +9208,7 @@ test.describe( 'The phone bar', () => {
 		await page.setViewportSize( PHONE );
 		let release = (): void => {};
 		const held = new Promise< void >( ( done ) => ( release = done ) );
-		await page.route( /\/cbuild\/v1\/kits\/\d+\/state/, async ( route ) => {
+		await page.route( STATE, async ( route ) => {
 			await held;
 			// A request the store has given up on, as the one asked ahead for Next once a pick is made, is gone.
 			await route.continue().catch( () => undefined );
@@ -9493,13 +9216,13 @@ test.describe( 'The phone bar', () => {
 		await page.goto( linkTo( { _width: '8in' } ) );
 		const bar = page.locator( '.cbuild-bar' );
 		// Listened for first: a press asks at once (D-308), so the request leaves with the click.
-		const asked = page.waitForRequest( /\/cbuild\/v1\/kits\/\d+\/state/ );
+		const asked = page.waitForRequest( STATE );
 		await page.locator( '.cbuild-card' ).first().click();
 		await asked;
 		await bar.locator( 'summary' ).click();
 		const lines = bar.locator( '.cbuild-bar__lines' );
 		await expect( lines ).toBeVisible();
-		const reply = page.waitForResponse( /\/cbuild\/v1\/kits\/\d+\/state/ );
+		const reply = page.waitForResponse( STATE );
 		release();
 		await reply;
 		await settled( page );
@@ -9517,14 +9240,14 @@ test.describe( 'The phone bar', () => {
 		await page.setViewportSize( PHONE );
 		let release = (): void => {};
 		const held = new Promise< void >( ( done ) => ( release = done ) );
-		await page.route( /\/cbuild\/v1\/kits\/\d+\/state/, async ( route ) => {
+		await page.route( STATE, async ( route ) => {
 			await held;
 			// A request the store has given up on, as the one asked ahead for Next once a pick is made, is gone.
 			await route.continue().catch( () => undefined );
 		} );
 		await page.goto( linkTo( { _width: '8in' } ) );
 		// Listened for first: a press asks at once (D-308), so the request leaves with the click.
-		const asked = page.waitForRequest( /\/cbuild\/v1\/kits\/\d+\/state/ );
+		const asked = page.waitForRequest( STATE );
 		await page.locator( '.cbuild-card' ).first().click();
 		await asked;
 		const total = await page.locator( '.cbuild-bar summary' ).boundingBox();
@@ -9533,7 +9256,7 @@ test.describe( 'The phone bar', () => {
 			( total?.y ?? 0 ) + ( total?.height ?? 0 ) / 2
 		);
 		await page.mouse.down();
-		const reply = page.waitForResponse( /\/cbuild\/v1\/kits\/\d+\/state/ );
+		const reply = page.waitForResponse( STATE );
 		release();
 		await reply;
 		await settled( page );
@@ -9674,9 +9397,7 @@ test.describe( 'The full-width builder on a theme', () => {
 		baseURL: string | undefined,
 		screen: { width: number; height: number } = PHONE
 	): Promise< void > {
-		await context.addCookies( [
-			{ name: 'cbuild_e2e_theme', value: theme, url: baseURL || SITE },
-		] );
+		await withLook( context, { theme } );
 		await page.setViewportSize( screen );
 		await page.goto(
 			linkTo( {
@@ -9734,18 +9455,11 @@ test.describe( 'The full-width builder on a theme', () => {
 		test( `says the limit in view at the card pressed, in the panel's column, on a ${ size } (D-364)`, async ( {
 			page,
 			context,
-			baseURL,
 			javaScriptEnabled,
 		} ) => {
 			test.skip( ! javaScriptEnabled, "The limit is the store's." );
 			test.slow();
-			await context.addCookies( [
-				{
-					name: 'cbuild_e2e_theme',
-					value: 'kadence',
-					url: baseURL || SITE,
-				},
-			] );
+			await withLook( context, { theme: 'kadence' } );
 			await page.setViewportSize( screen );
 			await page.goto( linkTo( { _width: '8in' } ) );
 			await expect( page.locator( '.cbuild[data-ready]' ) ).toHaveCount(
@@ -9760,22 +9474,9 @@ test.describe( 'The full-width builder on a theme', () => {
 					block: 'center',
 				} )
 			);
-			await page.evaluate( () => {
-				const shifts: number[] = [];
-				(
-					window as unknown as { cbuildShifts: number[] }
-				 ).cbuildShifts = shifts;
-				new PerformanceObserver( ( list ) => {
-					for ( const entry of list.getEntries() as unknown as {
-						value: number;
-						hadRecentInput: boolean;
-					}[] ) {
-						if ( ! entry.hadRecentInput ) {
-							shifts.push( entry.value );
-						}
-					}
-				} ).observe( { type: 'layout-shift' } );
-			} );
+			// The shifts with no recent input from here (support/shifts.ts, D-3434).
+			await page.evaluate( recordShifts, [ '.cbuild' ] );
+			const since = await pageNow( page );
 			let release: () => void = () => undefined;
 			const held = new Promise< void >( ( done ) => {
 				release = done;
@@ -9815,11 +9516,9 @@ test.describe( 'The full-width builder on a theme', () => {
 					to: Math.round( words.right ),
 					screen: window.innerHeight,
 					drawn: !! at && element.contains( at ),
-					shift: (
-						window as unknown as { cbuildShifts: number[] }
-					 ).cbuildShifts.reduce( ( sum, value ) => sum + value, 0 ),
 				};
 			} );
+			const shift = shiftTotal( await shiftsOf( page, { since } ) );
 			release();
 			await page.unroute( isRoute );
 			expect(
@@ -9831,7 +9530,7 @@ test.describe( 'The full-width builder on a theme', () => {
 				seen.left >= seen.from - 1 && seen.right <= seen.to + 1,
 				`in the panel's column, ${ seen.from } to ${ seen.to } px: ${ seen.left } to ${ seen.right } px`
 			).toBe( true );
-			expect( seen.shift, 'nothing moved as it came' ).toBe( 0 );
+			expect( shift, 'nothing moved as it came' ).toBe( 0 );
 		} );
 	}
 
@@ -9847,18 +9546,11 @@ test.describe( 'The full-width builder on a theme', () => {
 		test( `keeps the card in focus clear of the limit's line on a ${ size } (D-383)`, async ( {
 			page,
 			context,
-			baseURL,
 			javaScriptEnabled,
 		} ) => {
 			test.skip( ! javaScriptEnabled, "The limit is the store's." );
 			test.slow();
-			await context.addCookies( [
-				{
-					name: 'cbuild_e2e_theme',
-					value: 'kadence',
-					url: baseURL || SITE,
-				},
-			] );
+			await withLook( context, { theme: 'kadence' } );
 			await page.setViewportSize( screen );
 			if ( long ) {
 				const at = new URL( fixture().shelf.page );
@@ -10034,7 +9726,7 @@ test.describe( 'The full-width builder on a theme', () => {
 		page,
 	} ) => {
 		await page.setViewportSize( PHONE );
-		await page.goto( '/product/builder-test-kit/' );
+		await page.goto( BUILDER_KIT_PAGE );
 		await expect(
 			page.locator( '.cbuild[class~="alignfull"]' )
 		).toHaveCount( 1 );
@@ -10120,12 +9812,7 @@ test.describe( 'Every control a name of its own (P11)', () => {
 test.describe( 'Saved builds', () => {
 	const full = () =>
 		linkTo( {
-			deck: id( 'builder-test-deck-8-0' ),
-			trucks: id( 'builder-test-trucks-139' ),
-			wheels: id( 'builder-test-wheels-54' ),
-			bearings: id( 'builder-test-bearings' ),
-			hardware: id( 'builder-test-bolts-1-25' ),
-			grip: id( 'builder-test-grip' ),
+			...fullBuild(),
 			step: 'review',
 		} );
 
@@ -10175,16 +9862,9 @@ test.describe( 'Saved builds', () => {
 		test( `a customer saves, opens, saves over and deletes a build under My builds, on ${ theme }`, async ( {
 			page,
 			context,
-			baseURL,
 			javaScriptEnabled,
 		}, info ) => {
-			await context.addCookies( [
-				{
-					name: 'cbuild_e2e_theme',
-					value: theme,
-					url: baseURL || SITE,
-				},
-			] );
+			await withLook( context, { theme } );
 			// A customer of this test's own, with a cart nothing else writes. The administrator's session is also saved
 			// whole by requests the test doesn't make, each with the cart it read as it started: WordPress's heartbeat on
 			// an admin screen, and Action Scheduler's queue runner, sent with the administrator's cookies. Under load one
@@ -10322,45 +10002,25 @@ test.describe( 'Saved builds', () => {
 	// out of the column under it. Each build's controls stay in the column, and each takes its own press.
 	const columnNames = [ 'Column setup', 'Column setup two' ];
 	const clearColumn = ( index?: number ) =>
-		runPhp(
-			`$u = get_user_by( 'login', '${ saver( index ) }' ); if ( $u ) { $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( $s->of( $u->ID ) as $b ) { if ( in_array( $b->name, ${ JSON.stringify(
-				columnNames
-			) }, true ) ) { $s->delete( $u->ID, $b->uuid ); } } }`
-		);
+		clearBuilds( saver( index ), columnNames );
 	for ( const theme of [ 'twentytwentyfive', 'storefront', 'kadence' ] ) {
 		for ( const width of [ 768, 1024 ] ) {
 			test( `My builds stays in its column beside the theme's sidebar at ${ width } px, on ${ theme }`, async ( {
 				page,
 				context,
-				baseURL,
 			} ) => {
-				await context.addCookies( [
-					{
-						name: 'cbuild_e2e_theme',
-						value: theme,
-						url: baseURL || SITE,
-					},
-				] );
+				await withLook( context, { theme } );
 				await page.setViewportSize( { width, height: 1024 } );
 				await customer( page );
 				clearColumn();
 				const picks = {
-					deck: id( 'builder-test-deck-8-0' ),
-					trucks: id( 'builder-test-trucks-139' ),
-					wheels: id( 'builder-test-wheels-54' ),
-					bearings: id( 'builder-test-bearings' ),
-					hardware: id( 'builder-test-bolts-1-25' ),
-					grip: id( 'builder-test-grip' ),
+					...fullBuild(),
 				};
 				// Two builds, so each row has its Compare box too: the row at its widest.
-				runPhp(
-					`$u = get_user_by( 'login', '${ saver() }' ); $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( json_decode( '${ JSON.stringify(
-						columnNames
-					) }', true ) as $n ) { if ( 'saved' !== $s->save( $u->ID, ${
-						fixture().kit
-					}, json_decode( '${ JSON.stringify(
-						picks
-					) }', true ), true, $n )['code'] ) { throw new RuntimeException( $n ); } }`
+				saveBuilds(
+					saver(),
+					fixture().kit,
+					columnNames.map( ( name ) => ( { name, picks } ) )
 				);
 				try {
 					await page.goto( '/my-account/my-builds/' );
@@ -10447,12 +10107,7 @@ test.describe( "The review's Save build and link, each switched off (S1, S2)", (
 	test.afterAll( () => reviewSwitches( null, null ) );
 	const full = () =>
 		linkTo( {
-			deck: id( 'builder-test-deck-8-0' ),
-			trucks: id( 'builder-test-trucks-139' ),
-			wheels: id( 'builder-test-wheels-54' ),
-			bearings: id( 'builder-test-bearings' ),
-			hardware: id( 'builder-test-bolts-1-25' ),
-			grip: id( 'builder-test-grip' ),
+			...fullBuild(),
 			step: 'review',
 		} );
 	// The review by a build link, then, with the script, as the store draws it after a press.
@@ -10540,12 +10195,7 @@ test.describe( 'Who decides assembly (B6)', () => {
 	test.afterAll( () => assemblyChoice( null ) );
 	const full = ( assembly: string ) =>
 		linkTo( {
-			deck: id( 'builder-test-deck-8-0' ),
-			trucks: id( 'builder-test-trucks-139' ),
-			wheels: id( 'builder-test-wheels-54' ),
-			bearings: id( 'builder-test-bearings' ),
-			hardware: id( 'builder-test-bolts-1-25' ),
-			grip: id( 'builder-test-grip' ),
+			...fullBuild(),
 			assembly,
 			step: 'review',
 		} );
@@ -10682,15 +10332,54 @@ test.describe( 'Compare saved builds (#136)', () => {
 	 *
 	 * @param index The worker's place, where no test runs: the running test's by default.
 	 */
-	const clear = ( index?: number ) =>
-		runPhp(
-			`$u = get_user_by( 'login', '${ saver( index ) }' ); if ( $u ) { $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( $s->of( $u->ID ) as $b ) { if ( in_array( $b->name, ${ JSON.stringify(
-				names
-			) }, true ) ) { $s->delete( $u->ID, $b->uuid ); } } }`
-		);
+	const clear = ( index?: number ) => clearBuilds( saver( index ), names );
 
 	// This worker's customer's: a hook runs outside a test, where test.info() has none.
 	test.afterAll( ( {}, worker ) => clear( worker.parallelIndex ) );
+
+	/**
+	 * Sign in as this worker's customer and save the three builds compared, street, park and bowl, in the shopper's
+	 * language: two tests began the same (D-3437).
+	 *
+	 * @param page The page.
+	 * @param info The test's info, for its project.
+	 * @return The words to read, by their English and French.
+	 */
+	const threeSaved = async (
+		page: Page,
+		info: TestInfo
+	): Promise< ( english: string, inFrench: string ) => string > => {
+		await customer( page );
+		clear();
+		const street = fullBuild();
+		// Park: wheels $2 cheaper. Bowl: a wider deck and its trucks, dearer.
+		const builds = [
+			street,
+			{ ...street, wheels: id( 'builder-test-wheels-52' ) },
+			{
+				...street,
+				deck: id( 'builder-test-deck-8-5' ),
+				trucks: id( 'builder-test-trucks-149' ),
+			},
+		];
+		saveBuilds(
+			saver(),
+			fixture().kit,
+			builds.map( ( picks, at ) => ( {
+				name: names[ at ]!,
+				picks,
+			} ) )
+		);
+		const french = 'fr-ca' === info.project.name;
+		if ( french ) {
+			await page.setExtraHTTPHeaders( {
+				'x-cbuild-e2e-locale': 'fr_CA',
+				'x-cbuild-e2e-translated': '1',
+			} );
+		}
+		return ( english: string, inFrench: string ) =>
+			french ? inFrench : english;
+	};
 
 	// The real-theme runs (Zach, 26 November; D-466): in 1.3.0 the compare's lost rules (D-450) and F32 and F33 all
 	// passed on Twenty Twenty-Five and broke on a real theme, so this runs on Kadence and Storefront too. And on each
@@ -10704,58 +10393,9 @@ test.describe( 'Compare saved builds (#136)', () => {
 	] as const ) {
 		test( `three builds compared by keyboard in a table that says what differs in words, on ${ theme }${
 			'dark' === scheme ? ', dark' : ''
-		}`, async ( { page, context, baseURL, javaScriptEnabled }, info ) => {
-			await context.addCookies( [
-				{
-					name: 'cbuild_e2e_theme',
-					value: theme,
-					url: baseURL || SITE,
-				},
-				{
-					name: 'cbuild_e2e_scheme',
-					value: scheme,
-					url: baseURL || SITE,
-				},
-			] );
-			await customer( page );
-			clear();
-			const street = {
-				deck: id( 'builder-test-deck-8-0' ),
-				trucks: id( 'builder-test-trucks-139' ),
-				wheels: id( 'builder-test-wheels-54' ),
-				bearings: id( 'builder-test-bearings' ),
-				hardware: id( 'builder-test-bolts-1-25' ),
-				grip: id( 'builder-test-grip' ),
-			};
-			// Park: wheels $2 cheaper. Bowl: a wider deck and its trucks, dearer.
-			const builds = [
-				street,
-				{ ...street, wheels: id( 'builder-test-wheels-52' ) },
-				{
-					...street,
-					deck: id( 'builder-test-deck-8-5' ),
-					trucks: id( 'builder-test-trucks-149' ),
-				},
-			];
-			runPhp(
-				`$u = get_user_by( 'login', '${ saver() }' ); $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( json_decode( '${ JSON.stringify(
-					builds.map( ( picks, at ) => ( {
-						name: names[ at ],
-						picks,
-					} ) )
-				) }', true ) as $b ) { if ( 'saved' !== $s->save( $u->ID, ${
-					fixture().kit
-				}, $b['picks'], true, $b['name'] )['code'] ) { throw new RuntimeException( $b['name'] ); } }`
-			);
-			const french = 'fr-ca' === info.project.name;
-			if ( french ) {
-				await page.setExtraHTTPHeaders( {
-					'x-cbuild-e2e-locale': 'fr_CA',
-					'x-cbuild-e2e-translated': '1',
-				} );
-			}
-			const say = ( english: string, inFrench: string ) =>
-				french ? inFrench : english;
+		}`, async ( { page, context, javaScriptEnabled }, info ) => {
+			await withLook( context, { theme, scheme } );
+			const say = await threeSaved( page, info );
 			await page.goto( '/my-account/my-builds/' );
 
 			// Each row names its build on a phone too, where WooCommerce's small-screen styles hide a responsive table's
@@ -10914,53 +10554,9 @@ test.describe( 'Compare saved builds (#136)', () => {
 		test( `every build's column is reached in the compare's region on a phone, on ${ theme }`, async ( {
 			page,
 			context,
-			baseURL,
 		}, info ) => {
-			await customer( page );
-			clear();
-			const street = {
-				deck: id( 'builder-test-deck-8-0' ),
-				trucks: id( 'builder-test-trucks-139' ),
-				wheels: id( 'builder-test-wheels-54' ),
-				bearings: id( 'builder-test-bearings' ),
-				hardware: id( 'builder-test-bolts-1-25' ),
-				grip: id( 'builder-test-grip' ),
-			};
-			const builds = [
-				street,
-				{ ...street, wheels: id( 'builder-test-wheels-52' ) },
-				{
-					...street,
-					deck: id( 'builder-test-deck-8-5' ),
-					trucks: id( 'builder-test-trucks-149' ),
-				},
-			];
-			runPhp(
-				`$u = get_user_by( 'login', '${ saver() }' ); $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( json_decode( '${ JSON.stringify(
-					builds.map( ( picks, at ) => ( {
-						name: names[ at ],
-						picks,
-					} ) )
-				) }', true ) as $b ) { if ( 'saved' !== $s->save( $u->ID, ${
-					fixture().kit
-				}, $b['picks'], true, $b['name'] )['code'] ) { throw new RuntimeException( $b['name'] ); } }`
-			);
-			const french = 'fr-ca' === info.project.name;
-			if ( french ) {
-				await page.setExtraHTTPHeaders( {
-					'x-cbuild-e2e-locale': 'fr_CA',
-					'x-cbuild-e2e-translated': '1',
-				} );
-			}
-			const say = ( english: string, inFrench: string ) =>
-				french ? inFrench : english;
-			await context.addCookies( [
-				{
-					name: 'cbuild_e2e_theme',
-					value: theme,
-					url: baseURL || SITE,
-				},
-			] );
+			const say = await threeSaved( page, info );
+			await withLook( context, { theme } );
 			await page.setViewportSize( { width: 390, height: 844 } );
 			await page.goto( '/my-account/my-builds/' );
 			for ( const name of names ) {
@@ -11105,16 +10701,8 @@ async function moveTo( page: Page, name: string | RegExp, titled: RegExp ) {
  * @param code The PHP.
  */
 function runPhp( code: string ): void {
-	const index =
-		'$cbuild_index = static function ( WC_Product $p ): void { $p->save(); CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SpecIndexer::class )->index( $p->get_id() ); };';
-	// A file per worker: two workers writing one file could each run the other's code.
-	const name = `e2e-eval-${ process.pid }.php`;
-	writeFileSync(
-		path.join( process.cwd(), 'tmp', name ),
-		`<?php\n${ index }\n${ code }\n`
-	);
-	wp(
-		`eval-file wp-content/plugins/creative-skateboard-builder/tmp/${ name }`
+	php(
+		`$cbuild_index = static function ( WC_Product $p ): void { $p->save(); CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SpecIndexer::class )->index( $p->get_id() ); };\n${ code }`
 	);
 }
 
@@ -11129,10 +10717,9 @@ function runPhp( code: string ): void {
  * @param value  Its value, as PHP.
  */
 function settingKept( option: string, key: string, value: string ): void {
-	runPhp(
-		`$k = wc_get_product( ${
-			fixture().kit
-		} ); $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); if ( false === get_option( '${ option }' ) ) { update_option( '${ option }', array( 'had' => array_key_exists( '${ key }', $d ), 'value' => $d['${ key }'] ?? null ) ); } $d['${ key }'] = ${ value }; \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitDocuments::write( $k, '_cbuild_settings', $d ); $k->save();`
+	editKitSettings(
+		fixture().kit,
+		`if ( false === get_option( '${ option }' ) ) { update_option( '${ option }', array( 'had' => array_key_exists( '${ key }', $d ), 'value' => $d['${ key }'] ?? null ) ); } $d['${ key }'] = ${ value };`
 	);
 }
 
@@ -11143,10 +10730,9 @@ function settingKept( option: string, key: string, value: string ): void {
  * @param key    The key, in `_cbuild_settings`.
  */
 function settingPutBack( option: string, key: string ): void {
-	runPhp(
-		`$k = wc_get_product( ${
-			fixture().kit
-		} ); $o = get_option( '${ option }' ); if ( is_array( $o ) ) { $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); if ( true === ( $o['had'] ?? false ) ) { $d['${ key }'] = $o['value']; } else { unset( $d['${ key }'] ); } \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitDocuments::write( $k, '_cbuild_settings', $d ); $k->save(); } delete_option( '${ option }' );`
+	editKitSettings(
+		fixture().kit,
+		`$o = get_option( '${ option }' ); if ( is_array( $o ) ) { if ( true === ( $o['had'] ?? false ) ) { $d['${ key }'] = $o['value']; } else { unset( $d['${ key }'] ); } } delete_option( '${ option }' );`
 	);
 }
 
@@ -11158,19 +10744,7 @@ function settingPutBack( option: string, key: string ): void {
  * @param ratings Whether a card shows its part's rating.
  */
 function cardSwitches( picks: boolean | null, ratings: boolean | null ): void {
-	const set = ( key: string, on: boolean | null ): string =>
-		null === on ? `unset( $d['${ key }'] );` : `$d['${ key }'] = ${ on };`;
-	runPhp(
-		`$k = wc_get_product( ${
-			fixture().kit
-		} ); $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); ${ set(
-			'picks',
-			picks
-		) } ${ set(
-			'ratings',
-			ratings
-		) } \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitDocuments::write( $k, '_cbuild_settings', $d ); $k->save();`
-	);
+	kitSettings( fixture().kit, { picks, ratings } );
 }
 
 /**
@@ -11181,19 +10755,7 @@ function cardSwitches( picks: boolean | null, ratings: boolean | null ): void {
  * @param link Whether the review offers the build's link.
  */
 function reviewSwitches( save: boolean | null, link: boolean | null ): void {
-	const set = ( key: string, on: boolean | null ): string =>
-		null === on ? `unset( $d['${ key }'] );` : `$d['${ key }'] = ${ on };`;
-	runPhp(
-		`$k = wc_get_product( ${
-			fixture().kit
-		} ); $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); ${ set(
-			'save_build',
-			save
-		) } ${ set(
-			'build_link',
-			link
-		) } \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitDocuments::write( $k, '_cbuild_settings', $d ); $k->save();`
-	);
+	kitSettings( fixture().kit, { save_build: save, build_link: link } );
 }
 
 /**
@@ -11203,15 +10765,7 @@ function reviewSwitches( save: boolean | null, link: boolean | null ): void {
  * @param choice `shopper`, `always` or `never`.
  */
 function assemblyChoice( choice: string | null ): void {
-	runPhp(
-		`$k = wc_get_product( ${
-			fixture().kit
-		} ); $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); ${
-			null === choice
-				? "unset( $d['assembly'] );"
-				: `$d['assembly'] = '${ choice }';`
-		} \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitDocuments::write( $k, '_cbuild_settings', $d ); $k->save();`
-	);
+	kitSettings( fixture().kit, { assembly: choice } );
 }
 
 /**
@@ -11220,17 +10774,7 @@ function assemblyChoice( choice: string | null ): void {
  * @param questions Each slot's question by its key, or null for none.
  */
 function slotQuestions( questions: Record< string, string > | null ): void {
-	runPhp(
-		`$k = wc_get_product( ${
-			fixture().kit
-		} ); $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); ${
-			null === questions
-				? "unset( $d['slot_questions'] );"
-				: `$d['slot_questions'] = json_decode( '${ JSON.stringify(
-						questions
-					) }', true );`
-		} \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitDocuments::write( $k, '_cbuild_settings', $d ); $k->save();`
-	);
+	kitSettings( fixture().kit, { slot_questions: questions } );
 }
 
 /**
@@ -11480,12 +11024,7 @@ test.describe( 'A saved build that has changed, and the deck page', () => {
 		try {
 			await page.goto(
 				linkTo( {
-					deck: id( 'builder-test-deck-8-0' ),
-					trucks: id( 'builder-test-trucks-139' ),
-					wheels: id( 'builder-test-wheels-54' ),
-					bearings: id( 'builder-test-bearings' ),
-					hardware: id( 'builder-test-bolts-1-25' ),
-					grip: id( 'builder-test-grip' ),
+					...fullBuild(),
 					step: 'review',
 				} )
 			);
@@ -11564,12 +11103,8 @@ test.describe( 'A saved build that has changed, and the deck page', () => {
 			! javaScriptEnabled,
 			"WooCommerce's variation form needs a script; without one the button opens the first in stock."
 		);
-		runPhp(
-			`$a = new WC_Product_Attribute(); $a->set_name( 'width' ); $a->set_options( array( '8.0', '8.5' ) ); $a->set_variation( true ); $p = new WC_Product_Variable( wc_get_product_id_by_sku( 'builder-test-deck-variable' ) ); $p->set_name( 'Builder test variable deck' ); $p->set_sku( 'builder-test-deck-variable' ); $p->set_status( 'publish' ); $p->set_attributes( array( $a ) ); $p->set_category_ids( array( get_term_by( 'slug', 'builder-test-deck', 'product_cat' )->term_id ) ); $p->save(); foreach ( array( '8.0' => '8.0000', '8.5' => '8.5000' ) as $o => $w ) { $v = new WC_Product_Variation( wc_get_product_id_by_sku( 'builder-test-deck-variable-' . $o ) ); $v->set_parent_id( $p->get_id() ); $v->set_sku( 'builder-test-deck-variable-' . $o ); $v->set_attributes( array( 'width' => $o ) ); $v->set_regular_price( '60' ); $v->update_meta_data( '_cbuild_specs', array( 'deck_width' => $w ) ); $cbuild_index( $v ); } $cbuild_index( wc_get_product( $p->get_id() ) );`
-		);
+		makeVariableDeck( VARIABLE_DECK );
 		try {
-			const idOf = ( sku: string ) =>
-				wp( `eval "echo wc_get_product_id_by_sku( '${ sku }' );"` );
 			const wide = idOf( 'builder-test-deck-variable-8.5' );
 			await page.goto( `/?p=${ idOf( 'builder-test-deck-variable' ) }` );
 			const start = page.getByRole( 'link', {
@@ -11607,9 +11142,7 @@ test.describe( 'A saved build that has changed, and the deck page', () => {
 			);
 			expect( page.url() ).toContain( `cbuild%5Bdeck%5D=${ wide }` );
 		} finally {
-			runPhp(
-				`foreach ( array( 'builder-test-deck-variable-8.0', 'builder-test-deck-variable-8.5', 'builder-test-deck-variable' ) as $s ) { $i = wc_get_product_id_by_sku( $s ); if ( $i ) { wc_get_product( $i )->delete( true ); } }`
-			);
+			deleteVariableDeck( VARIABLE_DECK );
 		}
 	} );
 
@@ -11664,9 +11197,7 @@ test.describe( 'The start button on a theme (#133)', () => {
 		engine: string,
 		styles = ''
 	): Promise< void > => {
-		await context.addCookies( [
-			{ name: 'cbuild_e2e_theme', value: theme, url: baseURL || SITE },
-		] );
+		await withLook( context, { theme } );
 		await page.goto( `/?p=${ id( 'builder-test-deck-8-25' ) }` );
 		if ( styles ) {
 			await page.addStyleTag( { content: styles } );
@@ -11700,16 +11231,9 @@ test.describe( 'The start button on a theme (#133)', () => {
 		test( `is ${ theme }'s button, second to Add to cart, with its weight and height`, async ( {
 			page,
 			context,
-			baseURL,
 			javaScriptEnabled,
 		}, info ) => {
-			await context.addCookies( [
-				{
-					name: 'cbuild_e2e_theme',
-					value: theme,
-					url: baseURL || SITE,
-				},
-			] );
+			await withLook( context, { theme } );
 			if ( ! info.project.name.includes( 'phone' ) ) {
 				await page.setViewportSize( { width: 1280, height: 900 } );
 			}
@@ -11813,7 +11337,6 @@ test.describe( 'The start button on a theme (#133)', () => {
 		test( `keeps Add to cart's weight and height on ${ theme } from 1280 to 390 px`, async ( {
 			page,
 			context,
-			baseURL,
 			javaScriptEnabled,
 		}, info ) => {
 			test.skip( ! javaScriptEnabled, 'The copy is the script (D-377).' );
@@ -11821,13 +11344,7 @@ test.describe( 'The start button on a theme (#133)', () => {
 				info.project.name.includes( 'phone' ),
 				'A desktop window, narrowed.'
 			);
-			await context.addCookies( [
-				{
-					name: 'cbuild_e2e_theme',
-					value: theme,
-					url: baseURL || SITE,
-				},
-			] );
+			await withLook( context, { theme } );
 			await page.setViewportSize( { width: 1280, height: 900 } );
 			await page.goto( `/?p=${ id( 'builder-test-deck-8-25' ) }` );
 			const start = page.locator( '.cbuild-start__link' );
@@ -11979,20 +11496,13 @@ test.describe( 'The start button on a light accent', () => {
 	test( 'reads against the page on Kadence, and is still second to Add to cart', async ( {
 		page,
 		context,
-		baseURL,
 		javaScriptEnabled,
 	} ) => {
 		test.skip(
 			! javaScriptEnabled,
 			"The outline is the script's (D-377); without it the button is the theme's own."
 		);
-		await context.addCookies( [
-			{
-				name: 'cbuild_e2e_theme',
-				value: 'kadence',
-				url: baseURL || SITE,
-			},
-		] );
+		await withLook( context, { theme: 'kadence' } );
 		await page.goto( `/?p=${ id( 'builder-test-deck-8-25' ) }` );
 		const start = page.locator( '.cbuild-start__link' );
 		const add = page.locator( 'form.cart .single_add_to_cart_button' );
@@ -12027,25 +11537,13 @@ test.describe( "The start button under a row's link colour (#149)", () => {
 		test( `reads at 4.5:1 on ${ theme }, and is still second to Add to cart`, async ( {
 			page,
 			context,
-			baseURL,
 			javaScriptEnabled,
 		} ) => {
 			test.skip(
 				! javaScriptEnabled,
 				"Add to cart's colours are read by the script (D-377); without it the button is the theme's own."
 			);
-			await context.addCookies( [
-				{
-					name: 'cbuild_e2e_theme',
-					value: theme,
-					url: baseURL || SITE,
-				},
-				{
-					name: 'cbuild_e2e_hostile',
-					value: '1',
-					url: baseURL || SITE,
-				},
-			] );
+			await withLook( context, { theme, hostile: '1' } );
 			await page.goto( `/?p=${ id( 'builder-test-deck-8-25' ) }` );
 			const start = page.locator( '.cbuild-start__link' );
 			const add = page.locator( 'form.cart .single_add_to_cart_button' );
@@ -12054,53 +11552,19 @@ test.describe( "The start button under a row's link colour (#149)", () => {
 				page.locator( '.cbuild-e2e-row .cbuild-start__link' ),
 				"the fixture's row is round the button"
 			).toHaveCount( 1 );
-			// The words against the fill they sit on: the button's own, or the first one behind it that is not
-			// transparent.
-			const contrast = () =>
-				start.evaluate( ( link ) => {
-					const channels = ( colour: string ) =>
-						( colour.match( /[\d.]+/g ) ?? [] ).map( Number );
-					const luminance = ( colour: string ) =>
-						channels( colour )
-							.slice( 0, 3 )
-							.map( ( part ) => {
-								const c = part / 255;
-								return c <= 0.04045
-									? c / 12.92
-									: ( ( c + 0.055 ) / 1.055 ) ** 2.4;
-							} )
-							.reduce(
-								( sum, c, at ) =>
-									sum + [ 0.2126, 0.7152, 0.0722 ][ at ]! * c,
-								0
-							);
-					let fill = 'rgb(255, 255, 255)';
-					for (
-						let element: Element | null = link;
-						element;
-						element = element.parentElement
-					) {
-						const ground =
-							getComputedStyle( element ).backgroundColor;
-						const parts = channels( ground );
-						if ( 3 === parts.length || ( parts[ 3 ] ?? 0 ) > 0 ) {
-							fill = ground;
-							break;
-						}
-					}
-					const words = getComputedStyle( link ).color;
-					const [ a, b ] = [ luminance( words ), luminance( fill ) ];
-					return {
-						words,
-						fill,
-						ratio:
-							Math.round(
-								( ( Math.max( a, b ) + 0.05 ) /
-									( Math.min( a, b ) + 0.05 ) ) *
-									100
-							) / 100,
-					};
+			// The words against the fill they sit on: the button's own, laid over each behind it by its alpha
+			// (D-3434).
+			const contrast = async () => {
+				const paint = await start.evaluate( paintOf, {
+					part: 'words' as const,
+					from: 'own' as const,
 				} );
+				return {
+					words: paint.colour,
+					fill: groundSaid( paint ),
+					ratio: Math.round( contrastOf( paint ) * 100 ) / 100,
+				};
+			};
 			const read = await contrast();
 			expect(
 				read.ratio,
@@ -12141,13 +11605,7 @@ test.describe( "A kit's Show on its parts' pages", () => {
 	 * @param on True or false, or null to take the setting off.
 	 */
 	const startButton = ( on: boolean | null ): void =>
-		runPhp(
-			`foreach ( wc_get_products( array( 'type' => 'cbuild_kit', 'limit' => -1, 'status' => 'any' ) ) as $k ) { $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); if ( null === ${ JSON.stringify(
-				on
-			) } ) { unset( $d['start_button'] ); } else { $d['start_button'] = ${ JSON.stringify(
-				on
-			) }; } \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitDocuments::write( $k, '_cbuild_settings', $d ); $k->save(); }`
-		);
+		kitSettings( 'every', { start_button: on } );
 
 	test.afterAll( () => startButton( null ) );
 
@@ -12185,10 +11643,11 @@ test.describe( "A kit's Builder page", () => {
 	 * @param url The page's address, or null.
 	 */
 	const builderPage = ( url: string | null ): void =>
-		runPhp(
-			`$k = wc_get_product( ${ fixture().kit } ); $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); $u = ${ JSON.stringify(
+		editKitSettings(
+			fixture().kit,
+			`$u = ${ phpValue(
 				url
-			) }; if ( null === $u ) { unset( $d['builder_page'] ); } else { $d['builder_page'] = url_to_postid( $u ); } \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitDocuments::write( $k, '_cbuild_settings', $d ); $k->save();`
+			) }; if ( null === $u ) { unset( $d['builder_page'] ); } else { $d['builder_page'] = url_to_postid( $u ); }`
 		);
 
 	test.afterAll( () => builderPage( null ) );
@@ -12264,16 +11723,9 @@ test.describe( 'No Product markup for a kit (#141)', () => {
 		test( `on ${ theme } a kit's page and the Builder page print no Product, and a part's page keeps it`, async ( {
 			page,
 			context,
-			baseURL,
 		} ) => {
-			await context.addCookies( [
-				{
-					name: 'cbuild_e2e_theme',
-					value: theme,
-					url: baseURL || SITE,
-				},
-			] );
-			await page.goto( '/product/builder-test-kit/' );
+			await withLook( context, { theme } );
+			await page.goto( BUILDER_KIT_PAGE );
 			await expect( page.locator( '.cbuild' ).first() ).toBeAttached();
 			expect( await types( page ), "the kit's page" ).not.toContain(
 				'Product'
@@ -12305,24 +11757,16 @@ test.describe( 'A picked deck in a new width (#81)', () => {
 	} );
 
 	test.beforeAll( () => {
-		runPhp(
-			`$a = new WC_Product_Attribute(); $a->set_name( 'width' ); $a->set_options( array( '8.0', '8.5' ) ); $a->set_variation( true ); $p = new WC_Product_Variable( wc_get_product_id_by_sku( 'builder-test-deck-look' ) ); $p->set_name( 'Builder test look deck' ); $p->set_sku( 'builder-test-deck-look' ); $p->set_status( 'publish' ); $p->set_attributes( array( $a ) ); $p->set_category_ids( array( get_term_by( 'slug', 'builder-test-deck', 'product_cat' )->term_id ) ); $p->save(); foreach ( array( '8.0' => array( '8.0000', '31.5000' ), '8.5' => array( '8.5000', '32.0000' ) ) as $o => $w ) { $v = new WC_Product_Variation( wc_get_product_id_by_sku( 'builder-test-deck-look-' . $o ) ); $v->set_parent_id( $p->get_id() ); $v->set_sku( 'builder-test-deck-look-' . $o ); $v->set_attributes( array( 'width' => $o ) ); $v->set_regular_price( '60' ); $v->set_stock_status( 'instock' ); $v->update_meta_data( '_cbuild_specs', array( 'deck_width' => $w[0], 'deck_length' => $w[1], 'hole_pattern' => 'new_school' ) ); $cbuild_index( $v ); } WC_Product_Variable::sync( $p->get_id() ); $cbuild_index( wc_get_product( $p->get_id() ) );`
-		);
+		makeVariableDeck( LOOK_DECK );
 	} );
 
 	test.afterAll( () => {
-		runPhp(
-			`foreach ( array( 'builder-test-deck-look-8.0', 'builder-test-deck-look-8.5', 'builder-test-deck-look' ) as $s ) { $i = wc_get_product_id_by_sku( $s ); if ( $i ) { wc_get_product( $i )->delete( true ); } }`
-		);
+		deleteVariableDeck( LOOK_DECK );
 	} );
 
 	test( 'moves the deck to its look in the width asked, says so, and the cart gets that width', async ( {
 		page,
 	} ) => {
-		const idOf = ( sku: string ) =>
-			Number(
-				wp( `eval "echo wc_get_product_id_by_sku( '${ sku }' );"` )
-			);
 		const narrow = idOf( 'builder-test-deck-look-8.0' );
 		const wide = idOf( 'builder-test-deck-look-8.5' );
 		expect( narrow ).toBeGreaterThan( 0 );
@@ -12415,18 +11859,7 @@ test.describe( 'A mouse press held while the builder hydrates', () => {
 					},
 				} );
 			} );
-			let moved = 0;
-			let pressed = false;
-			page.on( 'request', ( request ) => {
-				if (
-					pressed &&
-					( ( request.isNavigationRequest() &&
-						request.frame() === page.mainFrame() ) ||
-						/cbuild\/v1\/kits\/\d+\/state/.test( request.url() ) )
-				) {
-					moved++;
-				}
-			} );
+			const moves = movesFrom( page );
 			await page.goto( fixture().page + query, {
 				waitUntil: 'domcontentloaded',
 			} );
@@ -12442,7 +11875,7 @@ test.describe( 'A mouse press held while the builder hydrates', () => {
 				( box?.x ?? 0 ) + ( box?.width ?? 0 ) / 2,
 				( box?.y ?? 0 ) + ( box?.height ?? 0 ) / 2
 			);
-			pressed = true;
+			moves.start();
 			await page.mouse.down();
 			await page.locator( '.cbuild[data-ready]' ).waitFor( {
 				state: 'attached',
@@ -12450,7 +11883,7 @@ test.describe( 'A mouse press held while the builder hydrates', () => {
 			} );
 			await page.mouse.up();
 			await expect
-				.poll( () => moved, {
+				.poll( moves.count, {
 					message: "a page load or the store's answer",
 					timeout: 5000,
 				} )
@@ -12487,18 +11920,7 @@ test.describe( "A mouse press that starts before the builder's script runs", () 
 			served = true;
 			await route.continue();
 		} );
-		let moved = 0;
-		let pressed = false;
-		page.on( 'request', ( request ) => {
-			if (
-				pressed &&
-				( ( request.isNavigationRequest() &&
-					request.frame() === page.mainFrame() ) ||
-					/cbuild\/v1\/kits\/\d+\/state/.test( request.url() ) )
-			) {
-				moved++;
-			}
-		} );
+		const moves = movesFrom( page );
 		await page.goto( fixture().page, { waitUntil: 'commit' } );
 		const control = page.locator( '.cbuild-width__option' ).first();
 		await control.waitFor();
@@ -12508,7 +11930,7 @@ test.describe( "A mouse press that starts before the builder's script runs", () 
 			( box?.x ?? 0 ) + ( box?.width ?? 0 ) / 2,
 			( box?.y ?? 0 ) + ( box?.height ?? 0 ) / 2
 		);
-		pressed = true;
+		moves.start();
 		await page.mouse.down();
 		expect( served, "pressed before the store's script came" ).toBe(
 			false
@@ -12520,7 +11942,7 @@ test.describe( "A mouse press that starts before the builder's script runs", () 
 		} );
 		await page.mouse.up();
 		await expect
-			.poll( () => moved, {
+			.poll( moves.count, {
 				message: "a page load or the store's answer",
 				timeout: 5000,
 			} )
@@ -12635,18 +12057,9 @@ test.describe( 'A deck with no layer image on the stage (#82)', () => {
 					info.project.name === 'no-js',
 					"Without the script the photo stands in for no board: the picture lists each part as a tile of its own, the deck's caption under it."
 				);
-				await context.addCookies( [
-					{
-						name: 'cbuild_e2e_theme',
-						value: theme,
-						url: baseURL || SITE,
-					},
-				] );
+				await withLook( context, { theme } );
 				await page.setViewportSize( { width, height } );
-				const kit = new URL(
-					'/product/builder-test-kit/',
-					baseURL || SITE
-				);
+				const kit = new URL( BUILDER_KIT_PAGE, baseURL || SITE );
 				kit.searchParams.set(
 					'cbuild[deck]',
 					String( id( 'builder-test-deck-8-25' ) )
@@ -12802,15 +12215,8 @@ test.describe( 'Compact deck cards (F14)', () => {
 		test( `keeps 16 px or more between the deck and its words on ${ theme }, clear of the tick`, async ( {
 			page,
 			context,
-			baseURL,
 		}, info ) => {
-			await context.addCookies( [
-				{
-					name: 'cbuild_e2e_theme',
-					value: theme,
-					url: baseURL || SITE,
-				},
-			] );
+			await withLook( context, { theme } );
 			if ( ! info.project.name.includes( 'phone' ) ) {
 				await page.setViewportSize( { width: 1440, height: 900 } );
 			}
@@ -13121,7 +12527,6 @@ test.describe( 'Cards side by side on every step (#131)', () => {
 		test( `holds as many whole cards in a screen on every step on ${ theme }`, async ( {
 			page,
 			context,
-			baseURL,
 		}, info ) => {
 			test.skip(
 				'chromium-desktop' !== info.project.name &&
@@ -13129,13 +12534,7 @@ test.describe( 'Cards side by side on every step (#131)', () => {
 				'A layout count, one engine at each width.'
 			);
 			const phone = info.project.name.includes( 'phone' );
-			await context.addCookies( [
-				{
-					name: 'cbuild_e2e_theme',
-					value: theme,
-					url: baseURL || SITE,
-				},
-			] );
+			await withLook( context, { theme } );
 			await page.setViewportSize(
 				phone
 					? { width: 390, height: 844 }
@@ -13157,7 +12556,6 @@ test.describe( 'Cards side by side on every step (#131)', () => {
 		test( `holds as many whole cards with the kit's picks and ratings off on ${ theme }`, async ( {
 			page,
 			context,
-			baseURL,
 		}, info ) => {
 			test.skip(
 				'chromium-desktop' !== info.project.name &&
@@ -13165,13 +12563,7 @@ test.describe( 'Cards side by side on every step (#131)', () => {
 				'A layout count, one engine at each width.'
 			);
 			const phone = info.project.name.includes( 'phone' );
-			await context.addCookies( [
-				{
-					name: 'cbuild_e2e_theme',
-					value: theme,
-					url: baseURL || SITE,
-				},
-			] );
+			await withLook( context, { theme } );
 			await page.setViewportSize(
 				phone
 					? { width: 390, height: 844 }
@@ -13198,20 +12590,13 @@ test.describe( 'Cards side by side on every step (#131)', () => {
 		test( `a card with a ready build's pick and a rating is a line taller at most on ${ theme }`, async ( {
 			page,
 			context,
-			baseURL,
 		}, info ) => {
 			test.skip(
 				'chromium-desktop' !== info.project.name &&
 					'chromium-phone' !== info.project.name,
 				'A layout measure, one engine at each width.'
 			);
-			await context.addCookies( [
-				{
-					name: 'cbuild_e2e_theme',
-					value: theme,
-					url: baseURL || SITE,
-				},
-			] );
+			await withLook( context, { theme } );
 			await page.setViewportSize(
 				info.project.name.includes( 'phone' )
 					? { width: 390, height: 844 }
@@ -13293,55 +12678,8 @@ test.describe( 'Cards side by side on every step (#131)', () => {
 				await route.continue();
 			}
 		);
-		await page.addInitScript( () => {
-			( window as unknown as { shifted: number } ).shifted = 0;
-			( window as unknown as { moved: string[] } ).moved = [];
-			new PerformanceObserver( ( list ) => {
-				for ( const entry of list.getEntries() as Array<
-					PerformanceEntry & {
-						value: number;
-						hadRecentInput: boolean;
-						sources: Array< {
-							node: Node | null;
-							previousRect: DOMRectReadOnly;
-							currentRect: DOMRectReadOnly;
-						} >;
-					}
-				> ) {
-					// The step's own shifts: a theme's header settling as its font arrives is the theme's.
-					const ours = entry.sources.some(
-						( source ) =>
-							source.node instanceof Element &&
-							null !== source.node.closest( '.cbuild-step' )
-					);
-					// From the gate's release on, once the fonts are in, as the review's thumbnails are counted (D-424): the
-					// theme's font arriving moves a rating beside its price, before any picture could load (#177, D-2212).
-					const from = (
-						window as unknown as { shiftsFrom?: number }
-					 ).shiftsFrom;
-					const loading =
-						undefined !== from && entry.startTime >= from;
-					if ( ! entry.hadRecentInput && ours && loading ) {
-						( window as unknown as { shifted: number } ).shifted +=
-							entry.value;
-						// What moved, and from where to where, for the failure's message (#177).
-						for ( const source of entry.sources ) {
-							(
-								window as unknown as { moved: string[] }
-							 ).moved.push(
-								`${ entry.value }: ${
-									source.node instanceof Element
-										? source.node.outerHTML.slice( 0, 120 )
-										: String( source.node?.nodeName )
-								} ${ JSON.stringify(
-									source.previousRect
-								) } to ${ JSON.stringify( source.currentRect ) }`
-							);
-						}
-					}
-				}
-			} ).observe( { type: 'layout-shift', buffered: true } );
-		} );
+		// The step's own shifts (support/shifts.ts, D-3434): a theme's header settling as its font arrives is the theme's.
+		await page.addInitScript( recordShifts, [ '.cbuild-step' ] );
 		// Not the load event: it waits on the pictures above the fold, which the gate holds until after this, so on a
 		// phone, where some cards are above the fold, it never came. The builder's ready mark instead, which the support's
 		// goto waits for (#177, D-2212).
@@ -13370,10 +12708,9 @@ test.describe( 'Cards side by side on every step (#131)', () => {
 					.map( ( font ) => font.loaded )
 			)
 		);
-		await page.evaluate( () => {
-			( window as unknown as { shiftsFrom?: number } ).shiftsFrom =
-				performance.now();
-		} );
+		// From the gate's release on, once the fonts are in, as the review's thumbnails are counted (D-424): the theme's
+		// font arriving moves a rating beside its price, before any picture could load (#177, D-2212).
+		const from = await pageNow( page );
 		release();
 		await expect
 			.poll( () =>
@@ -13395,12 +12732,12 @@ test.describe( 'Cards side by side on every step (#131)', () => {
 					)
 				)
 		);
-		const shifted = await page.evaluate(
-			() => ( window as unknown as { shifted: number } ).shifted
-		);
-		const moved = await page.evaluate(
-			() => ( window as unknown as { moved: string[] } ).moved
-		);
+		const ours = await shiftsOf( page, {
+			since: from,
+			within: '.cbuild-step',
+		} );
+		const shifted = shiftTotal( ours );
+		const moved = ours.flatMap( ( shift ) => shift.moved );
 		expect(
 			shifted,
 			`the step's layout shift as the pictures load; what moved: ${ moved.join(
@@ -13955,15 +13292,11 @@ test.describe( 'What another plugin may rely on (#143)', () => {
  * there too (spec: "A flagged part blurs on its card in a step, in the parts picture and in the review").
  */
 test.describe( 'Thumbnails in the review (#132)', () => {
-	const picks = {
-		deck: id( 'builder-test-deck-8-0' ),
-		trucks: id( 'builder-test-trucks-139' ),
-		wheels: id( 'builder-test-wheels-52' ),
-		bearings: id( 'builder-test-bearings' ),
-		// The 1 in bolts have no photo and no layer image: their row has no picture.
-		hardware: id( 'builder-test-bolts-1' ),
-		grip: id( 'builder-test-grip' ),
-	};
+	// The 1 in bolts have no photo and no layer image: their row has no picture.
+	const picks = fullBuild( {
+		wheels: 'builder-test-wheels-52',
+		hardware: 'builder-test-bolts-1',
+	} );
 	const row = ( page: Page, slot: string ) =>
 		page.locator( '.cbuild-review__items > li' ).filter( {
 			has: page.locator( '.cbuild-review__slot', { hasText: slot } ),
@@ -14090,43 +13423,9 @@ test.describe( 'Thumbnails in the review (#132)', () => {
 				await route.continue();
 			}
 		);
-		await page.addInitScript( () => {
-			( window as unknown as { shifted: number } ).shifted = 0;
-			if (
-				! PerformanceObserver.supportedEntryTypes.includes(
-					'layout-shift'
-				)
-			) {
-				return;
-			}
-			new PerformanceObserver( ( list ) => {
-				for ( const entry of list.getEntries() as Array<
-					PerformanceEntry & {
-						value: number;
-						hadRecentInput: boolean;
-						sources: Array< { node: Node | null } >;
-					}
-				> ) {
-					// The review's own shifts: a theme's header settling as its font arrives is the theme's.
-					const ours = entry.sources.some(
-						( source ) =>
-							source.node instanceof Element &&
-							null !== source.node.closest( '.cbuild-review' )
-					);
-					// From the gate's release on, once the fonts are in: the theme's font arriving reflows the review's
-					// own words too, before any thumbnail could load (D-424).
-					const from = (
-						window as unknown as { shiftsFrom?: number }
-					 ).shiftsFrom;
-					const loading =
-						undefined !== from && entry.startTime >= from;
-					if ( ! entry.hadRecentInput && ours && loading ) {
-						( window as unknown as { shifted: number } ).shifted +=
-							entry.value;
-					}
-				}
-			} ).observe( { type: 'layout-shift', buffered: true } );
-		} );
+		// The review's own shifts (support/shifts.ts, D-3434): a theme's header settling as its font arrives is the
+		// theme's.
+		await page.addInitScript( recordShifts, [ '.cbuild-review' ] );
 		// The page's own pictures are held too, so its load event waits on the gate: the builder's ready mark instead.
 		await page.goto( linkTo( { ...picks, step: 'review' } ), {
 			waitUntil: 'domcontentloaded',
@@ -14149,10 +13448,9 @@ test.describe( 'Thumbnails in the review (#132)', () => {
 			)
 		);
 		const before = await height();
-		await page.evaluate( () => {
-			( window as unknown as { shiftsFrom?: number } ).shiftsFrom =
-				performance.now();
-		} );
+		// From the gate's release on, once the fonts are in: the theme's font arriving reflows the review's own words
+		// too, before any thumbnail could load (D-424).
+		const from = await pageNow( page );
 		release();
 		const photos = page.locator( '.cbuild-review__photo:not([hidden])' );
 		const count = await photos.count();
@@ -14186,10 +13484,11 @@ test.describe( 'Thumbnails in the review (#132)', () => {
 			1
 		);
 		if ( 'chromium' === browserName ) {
-			const shifted = await page.evaluate(
-				() => ( window as unknown as { shifted: number } ).shifted
-			);
-			expect( shifted, "the review's layout shift" ).toBe( 0 );
+			const ours = await shiftsOf( page, {
+				since: from,
+				within: '.cbuild-review',
+			} );
+			expect( shiftTotal( ours ), movedSaid( ours ) ).toBe( 0 );
 		}
 	} );
 
@@ -14285,12 +13584,7 @@ test.describe( 'Smart swaps (#135)', () => {
 	// The 54s and the 1.25 in bolts: the 52s are $2 less and the 1 in bolts $1 less, and both fit; nothing better fits
 	// (the 56s are sold out, the 58s need risers, and no bolt is longer).
 	const picks = {
-		deck: id( 'builder-test-deck-8-0' ),
-		trucks: id( 'builder-test-trucks-139' ),
-		wheels: id( 'builder-test-wheels-54' ),
-		bearings: id( 'builder-test-bearings' ),
-		hardware: id( 'builder-test-bolts-1-25' ),
-		grip: id( 'builder-test-grip' ),
+		...fullBuild(),
 	};
 	// An amount of money in a text, in minor units, in either language's way of writing it.
 	const money = ( text: string ): number => {
@@ -14486,15 +13780,7 @@ test.describe( 'The bar on a phone (#153)', () => {
 			deck: 'builder-test-deck-8-0',
 			step: 'trucks',
 		},
-		review: {
-			deck: 'builder-test-deck-8-0',
-			trucks: 'builder-test-trucks-139',
-			wheels: 'builder-test-wheels-54',
-			bearings: 'builder-test-bearings',
-			hardware: 'builder-test-bolts-1-25',
-			grip: 'builder-test-grip',
-			step: 'review',
-		},
+		review: { ...STREET, step: 'review' },
 	};
 	const places: [ string, keyof typeof builds, boolean ][] = [
 		[ 'the trucks step', 'step', false ],
@@ -14519,20 +13805,12 @@ test.describe( 'The bar on a phone (#153)', () => {
 				await page.setViewportSize( { width: 390, height: 844 } );
 				for ( const [ name, where, delivery ] of places ) {
 					await context.clearCookies();
-					await context.addCookies( [
-						{ name: 'cbuild_e2e_theme', value: theme, url },
-						...( delivery
-							? [
-									{
-										name: 'cbuild_e2e_delivery',
-										value: '1',
-										url,
-									},
-								]
-							: [] ),
-					] );
+					await withLook( context, {
+						theme,
+						...( delivery ? { delivery: '1' } : {} ),
+					} );
 					// On the kit's own page, in the theme's content width.
-					const kit = new URL( '/product/builder-test-kit/', url );
+					const kit = new URL( BUILDER_KIT_PAGE, url );
 					for ( const [ key, value ] of Object.entries(
 						builds[ where ]
 					) ) {
@@ -14710,24 +13988,16 @@ test.describe( 'A hostile theme', () => {
 		baseURL: string | undefined,
 		on: boolean
 	): Promise< void > => {
-		const url = baseURL || SITE;
 		await context.clearCookies( { name: 'cbuild_e2e_hostile' } );
-		await context.addCookies( [
-			{ name: 'cbuild_e2e_delivery', value: '1', url },
-			...( on
-				? [ { name: 'cbuild_e2e_hostile', value: '1', url } ]
-				: [] ),
-		] );
+		await withLook( context, {
+			delivery: '1',
+			...( on ? { hostile: '1' } : {} ),
+		} );
 	};
 
 	const review = () =>
 		linkTo( {
-			deck: id( 'builder-test-deck-8-0' ),
-			trucks: id( 'builder-test-trucks-139' ),
-			wheels: id( 'builder-test-wheels-54' ),
-			bearings: id( 'builder-test-bearings' ),
-			hardware: id( 'builder-test-bolts-1-25' ),
-			grip: id( 'builder-test-grip' ),
+			...fullBuild(),
 			step: 'review',
 		} );
 
@@ -14782,13 +14052,7 @@ test.describe( 'A hostile theme', () => {
 			context,
 			baseURL,
 		}, info ) => {
-			await context.addCookies( [
-				{
-					name: 'cbuild_e2e_theme',
-					value: theme,
-					url: baseURL || SITE,
-				},
-			] );
+			await withLook( context, { theme } );
 			await phone( page, info.project.name );
 			const bar = page.locator( '.cbuild-bar' );
 			const lines = page.locator( '.cbuild-bar__more-lines' );
@@ -14825,9 +14089,9 @@ test.describe( 'A hostile theme', () => {
 		} );
 	}
 
-	// The sweep: the builder's start, a step, the review and a deck's page, each with the fixture off and then on. The
-	// bar and the first card or ready build may differ by no more than LIMIT px, a rounding's worth, and axe finds no
-	// failure, colour contrast among them, with the fixture on.
+	// The sweep: the builder's start, a step and the review, each with the fixture off and then on. The bar and the
+	// first card or ready build may differ by no more than LIMIT px, a rounding's worth, and axe finds no failure, colour
+	// contrast among them, with the fixture on. A deck's page has no bar or cards: its test below runs axe alone.
 	const LIMIT = 2;
 	const sweep: [ string, () => string ][] = [
 		[ 'the start', () => fixture().page ],
@@ -14902,13 +14166,7 @@ test.describe( 'A hostile theme', () => {
 				! javaScriptEnabled,
 				"The button's colours are the script's (D-377, D-416); without it the button is the theme's own."
 			);
-			await context.addCookies( [
-				{
-					name: 'cbuild_e2e_theme',
-					value: theme,
-					url: baseURL || SITE,
-				},
-			] );
+			await withLook( context, { theme } );
 			await hostile( context, baseURL, true );
 			await page.goto( `/?p=${ id( 'builder-test-deck-8-25' ) }` );
 			await expect( page.locator( '.cbuild-start__link' ) ).toBeVisible();
@@ -14959,12 +14217,7 @@ test.describe( 'A hostile theme', () => {
 		return url.toString();
 	};
 	const saved = [ 'Hostile street', 'Hostile park' ];
-	const unsave = ( index?: number ) =>
-		runPhp(
-			`$u = get_user_by( 'login', '${ saver( index ) }' ); if ( $u ) { $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( $s->of( $u->ID ) as $b ) { if ( in_array( $b->name, ${ JSON.stringify(
-				saved
-			) }, true ) ) { $s->delete( $u->ID, $b->uuid ); } } }`
-		);
+	const unsave = ( index?: number ) => clearBuilds( saver( index ), saved );
 	const screens: [
 		string,
 		string,
@@ -15025,12 +14278,12 @@ test.describe( 'A hostile theme', () => {
 			async ( page ) => {
 				await page.goto(
 					linkTo( {
-						deck: id( 'builder-test-deck-8-5' ),
-						trucks: id( 'builder-test-trucks-149' ),
-						wheels: id( 'builder-test-wheels-56' ),
-						bearings: id( 'builder-test-bearings' ),
-						hardware: id( 'builder-test-bolts-1' ),
-						grip: id( 'builder-test-grip' ),
+						...fullBuild( {
+							deck: 'builder-test-deck-8-5',
+							trucks: 'builder-test-trucks-149',
+							wheels: 'builder-test-wheels-56',
+							hardware: 'builder-test-bolts-1',
+						} ),
 						step: 'review',
 						preset: 1,
 					} )
@@ -15229,23 +14482,16 @@ test.describe( 'A hostile theme', () => {
 		await customer( page );
 		unsave();
 		const street = {
-			deck: id( 'builder-test-deck-8-0' ),
-			trucks: id( 'builder-test-trucks-139' ),
-			wheels: id( 'builder-test-wheels-54' ),
-			bearings: id( 'builder-test-bearings' ),
-			hardware: id( 'builder-test-bolts-1-25' ),
-			grip: id( 'builder-test-grip' ),
+			...fullBuild(),
 		};
 		const builds = [
 			street,
 			{ ...street, wheels: id( 'builder-test-wheels-52' ) },
 		];
-		runPhp(
-			`$u = get_user_by( 'login', '${ saver() }' ); $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( json_decode( '${ JSON.stringify(
-				builds.map( ( picks, at ) => ( { name: saved[ at ], picks } ) )
-			) }', true ) as $b ) { if ( 'saved' !== $s->save( $u->ID, ${
-				fixture().kit
-			}, $b['picks'], true, $b['name'] )['code'] ) { throw new RuntimeException( $b['name'] ); } }`
+		saveBuilds(
+			saver(),
+			fixture().kit,
+			builds.map( ( picks, at ) => ( { name: saved[ at ]!, picks } ) )
 		);
 		try {
 			await hostile( context, baseURL, false );

@@ -1967,6 +1967,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3298 · Where the graphic leaves an edge bare, the editor says it is blank, not also that it may be cut off · 2026-12-14](#d-3298--where-the-graphic-leaves-an-edge-bare-the-editor-says-it-is-blank-not-also-that-it-may-be-cut-off--2026-12-14)
 - [D-3299 · A placement past covering is brought back only along the axis that broke cover, not to the old hold sideways · 2026-12-14](#d-3299--a-placement-past-covering-is-brought-back-only-along-the-axis-that-broke-cover-not-to-the-old-hold-sideways--2026-12-14)
 - [D-3300 · The review says why a graphic under the floor can't go to the cart, and holds Add to cart · 2026-12-14](#d-3300--the-review-says-why-a-graphic-under-the-floor-cant-go-to-the-cart-and-holds-add-to-cart--2026-12-14)
+- [D-3434 · Contrast and layout shifts are worked out once, in the tests' support, with the maths in Node · 2026-12-14](#d-3434--contrast-and-layout-shifts-are-worked-out-once-in-the-tests-support-with-the-maths-in-node--2026-12-14)
+- [D-3437 · The browser tests' copied plumbing has one home each under tests/e2e/support · 2026-12-14](#d-3437--the-browser-tests-copied-plumbing-has-one-home-each-under-testse2esupport--2026-12-14)
+- [D-3438 · The integration site's address is read from the lane, and a lane that sets only the browser port is refused · 2026-12-14](#d-3438--the-integration-sites-address-is-read-from-the-lane-and-a-lane-that-sets-only-the-browser-port-is-refused--2026-12-14)
 
 ## The decisions
 
@@ -27477,3 +27480,60 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Tests.** `GraphicCheckoutTest::test_the_review_says_why_a_graphic_under_the_floor_cant_go_to_the_cart_and_holds_add_to_cart`; `GraphicHeldTest`'s two; `proof.spec.ts`, "says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart", on chromium-desktop, chromium-phone and no-js. Red before: `Undefined array key "refused"` (GraphicCheckoutTest.php:219); the spec, with the template and the builder as they were, "expect(locator).toBeVisible() failed … Received: hidden" at the error summary (proof.spec.ts:586, chromium-desktop). Break: `onto()` leaving every view as it was: `GraphicHeldTest`'s first test red.
 
 **Status:** Accepted. Owner flag: the brief asked that the cart say it too "if they get there". With Add to cart held they no longer get there with it; a notice WooCommerce keeps from a crafted add is printed where the theme prints WooCommerce's notices, which the lane's block cart doesn't. Nothing was added there.
+
+### D-3434 · Contrast and layout shifts are worked out once, in the tests' support, with the maths in Node · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-J-3 and ALL-J2-6.
+
+- Contrast was worked out in eight places in four specs, each in-page, with two sRGB thresholds (0.03928 and 0.04045). Some took the nearest painted ground and ignored its alpha, so a see-through ground read as black.
+- Layout shifts were recorded by six observers of their own, some unbuffered, each with its own filter.
+
+**Decision.**
+
+- `tests/e2e/support/contrast.ts` holds contrast. The page returns its colour strings (`paintOf()`), and Node parses them, lays the grounds from the root down over white with their alpha, and gives the WCAG ratio.
+- `tests/e2e/support/shifts.ts` holds shifts. `recordShifts()` is one buffered observer installed once, and each entry keeps its time, its input flag and the scopes its sources lie in. `shiftsOf()` filters by time, scope and input in Node.
+- `tests/js/e2e-contrast.test.ts` holds the maths: the see-through ground, half alpha, 21 and 1, and every colour form the browsers write. It also has a guard that no spec carries a threshold or a `layout-shift` observer of its own.
+
+**Status:** Accepted.
+
+### D-3437 · The browser tests' copied plumbing has one home each under tests/e2e/support · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-J-4, ALL-J2-8 to ALL-J2-12, ALL-J-5 and ALL-J-7. Plumbing was copied between specs:
+
+- 19 reads of the fixture's JSON through 8 interfaces of their own;
+- three eval-in-a-file helpers that never removed their file;
+- three classic checkouts, none of which deleted its order;
+- the product editor's `edit` and `update` twice;
+- the missing-chart meta four times;
+- about 75 cookie blocks;
+- nine read-modify-writes of a kit's settings;
+- seven saved-build evals;
+- the state route's pattern beside its imported `STATE`;
+- the six-part build 36 times, with `idOf` and the variable deck twice;
+- the 3D pixel readers five times.
+
+**Decision.** Each has one home under `tests/e2e/support`:
+
+- `fixture.ts`, typed from what `shop.php` writes;
+- `php.ts`, which removes its file in a `finally`;
+- `checkout.ts`, whose orders an `afterEach` deletes;
+- `product-editor.ts`;
+- `spec-table.ts`;
+- `look.ts`;
+- `kit-settings.ts`;
+- `saved-builds.ts`;
+- `state.ts`'s `STATE` and `movesFrom()`;
+- `builds.ts`'s `STREET`, `fullBuild()`, `idOf()` and the variable deck;
+- `webgl.ts`'s `paperPng()`, `middlePixel()` and `scanShot()`.
+
+The admin kit fixture's guide limit and message are held once. jscpd's tests baseline is written again as the clones go, and it only shrinks.
+
+**Status:** Accepted.
+
+### D-3438 · The integration site's address is read from the lane, and a lane that sets only the browser port is refused · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-J2-13. Two specs wrote `localhost:8898` as a fallback, and the 3D spec reached the integration site at a fixed `:8899`. In lane 2 or 3 they reached lane 1's sites.
+
+**Decision.** `testsSite()` in `support/site.ts` reads `CBUILD_TESTS_PORT`, or 8899 where neither port is set. It throws where `CBUILD_PORT` names another lane and the tests port is unset. The `localhost:8898` fallbacks go, as Playwright's `baseURL` is always set.
+
+**Status:** Accepted.

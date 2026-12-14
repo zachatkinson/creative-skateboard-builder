@@ -1,8 +1,9 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
+import { builderFixture } from './support/fixture';
+import { atWheels } from './support/builds';
 import { axe } from './support/axe';
 import { expect, test, Page } from './support/test';
 import { drawsWebGL } from './support/webgl';
+import { shiftsOf, movedSaid, recordShifts } from './support/shifts';
 
 /**
  * Board view (1.5.0, #156, D-690): the kit's 2D picture, 3D view or both. The 3D view's kit is the 3D test kit's parts
@@ -14,42 +15,14 @@ import { drawsWebGL } from './support/webgl';
  * run, so what moved as the view opened is read whatever the engine's timing.
  */
 
-interface Fixture {
-	page: string;
-	parts: Record< string, number >;
-	three: { page: string; first: string };
-}
+const fixture = builderFixture;
 
-const fixture = (): Fixture =>
-	JSON.parse(
-		readFileSync(
-			path.join( process.cwd(), 'tmp', 'e2e-builder.json' ),
-			'utf8'
-		)
-	);
+/** A kit's page on the wheels' step with a deck, trucks and wheels (support/builds.ts). */
+const build = atWheels;
 
 /**
- * A page's address with a build on the wheels step: a deck, trucks and wheels picked, so the scene has each part.
- *
- * @param page The page's address.
- */
-const build = ( page: string ): string => {
-	const url = new URL( page );
-	const { parts } = fixture();
-	for ( const [ slot, sku ] of [
-		[ 'deck', 'builder-test-deck-8-0' ],
-		[ 'trucks', 'builder-test-trucks-139' ],
-		[ 'wheels', 'builder-test-wheels-52' ],
-	] as const ) {
-		url.searchParams.set( `cbuild[${ slot }]`, String( parts[ sku ] ) );
-	}
-	url.searchParams.set( 'cbuild[step]', 'wheels' );
-	return url.toString();
-};
-
-/**
- * Hold the page's idle callbacks until `cbuildIdle()` runs them, and count the layout shifts where the engine reports
- * them (Chromium), so a test reads the page before the view opens and what moved as it did.
+ * Hold the page's idle callbacks until `cbuildIdle()` runs them, and record the layout shifts where the engine reports
+ * them (Chromium, support/shifts.ts), so a test reads the page before the view opens and what moved as it did.
  *
  * @param page The page.
  */
@@ -58,29 +31,14 @@ async function holding( page: Page ) {
 		const held: Array< () => void > = [];
 		const win = window as Window & {
 			cbuildIdle?: () => void;
-			cbuildShifts?: Array< { at: number; value: number } >;
 		};
 		win.requestIdleCallback = ( ( go: () => void ) => {
 			held.push( go );
 			return held.length;
 		} ) as typeof window.requestIdleCallback;
 		win.cbuildIdle = () => held.splice( 0 ).forEach( ( go ) => go() );
-		win.cbuildShifts = [];
-		if (
-			PerformanceObserver.supportedEntryTypes?.includes( 'layout-shift' )
-		) {
-			new PerformanceObserver( ( list ) => {
-				for ( const entry of list.getEntries() as Array<
-					PerformanceEntry & { value: number }
-				> ) {
-					win.cbuildShifts!.push( {
-						at: entry.startTime,
-						value: entry.value,
-					} );
-				}
-			} ).observe( { type: 'layout-shift', buffered: true } );
-		}
 	} );
+	await page.addInitScript( recordShifts, [ '.cbuild' ] );
 }
 
 /**
@@ -160,15 +118,12 @@ test.describe( 'Board view (1.5.0)', () => {
 		await expect( page.locator( '.cbuild-picture__sides' ) ).toBeHidden();
 		await page.waitForTimeout( 500 );
 		expect( await boxes( page ) ).toEqual( before );
-		const shifts = await page.evaluate(
-			() =>
-				(
-					window as Window & {
-						cbuildShifts?: Array< { at: number; value: number } >;
-					}
-				 ).cbuildShifts ?? []
-		);
-		expect( shifts.filter( ( shift ) => shift.at >= at ) ).toEqual( [] );
+		// Every shift as it opened, one within 500 ms of an input too: the view opens on an idle callback, not a press.
+		const moved = await shiftsOf( page, { since: at, withInput: true } );
+		expect(
+			moved.map( ( shift ) => shift.value ),
+			movedSaid( moved )
+		).toEqual( [] );
 		// Nothing scrolled as it opened.
 		expect( await page.evaluate( () => window.scrollY ) ).toBe( 0 );
 		// As 3d.spec's open view is checked: on a phone the open view is taller than the screen, so its controls are

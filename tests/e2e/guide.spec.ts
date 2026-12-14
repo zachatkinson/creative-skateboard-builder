@@ -1,8 +1,8 @@
-import { readFileSync, writeFileSync } from 'node:fs';
-import path from 'node:path';
+import { kitSettings } from './support/kit-settings';
+import { builderFixture } from './support/fixture';
+import { withLook } from './support/look';
 import { test, expect, answered, inLocale, Page, SITE } from './support/test';
 import { axe } from './support/axe';
-import { wp } from './support/cli';
 import { tab } from './support/keys';
 
 /*
@@ -12,13 +12,7 @@ import { tab } from './support/keys';
  * inches, wheels of 52 and 54 mm in stock and 56 mm sold out, and one bearing, bolt and grip in the sizes a build takes.
  */
 
-const fixture = () =>
-	JSON.parse(
-		readFileSync(
-			path.join( process.cwd(), 'tmp', 'e2e-builder.json' ),
-			'utf8'
-		)
-	) as { page: string };
+const fixture = builderFixture;
 
 /**
  * The builder's address with the guided start's answers.
@@ -427,29 +421,8 @@ test.describe( 'Help me choose', () => {
  *
  * @param on True or false, or null to take the setting off.
  */
-const helpMeChoose = ( on: boolean | null ): void => {
-	// A file per worker, as builder.spec's runPhp() (D-422).
-	const name = `e2e-eval-${ process.pid }.php`;
-	const file = path.join( process.cwd(), 'tmp', name );
-	writeFileSync(
-		file,
-		`<?php\n$k = wc_get_product( ${
-			JSON.parse(
-				readFileSync(
-					path.join( process.cwd(), 'tmp', 'e2e-builder.json' ),
-					'utf8'
-				)
-			).kit
-		} ); $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); if ( null === ${ JSON.stringify(
-			on
-		) } ) { unset( $d['guide'] ); } else { $d['guide'] = ${ JSON.stringify(
-			on
-		) }; } \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitDocuments::write( $k, '_cbuild_settings', $d ); $k->save();\n`
-	);
-	wp(
-		`eval-file wp-content/plugins/creative-skateboard-builder/tmp/${ name }`
-	);
-};
+const helpMeChoose = ( on: boolean | null ): void =>
+	kitSettings( builderFixture().kit, { guide: on } );
 
 // D-409: the kit's Help me choose, in its Build tab. Off, the page draws none of the guide, with JavaScript or without:
 // no disclosure, no form, no label, no builds, even for answers in the link, and the step follows the lead at the gap
@@ -569,13 +542,7 @@ test.describe( 'Help me choose turned off', () => {
 // recommends three builds: the 8 in deck, whose tile shows its layer image since it has no photo, the 8.25 in deck, its
 // photo, and the 8.5 in deck (D-408).
 test.describe( "A flagged deck in the guide's builds", () => {
-	const parts = () =>
-		JSON.parse(
-			readFileSync(
-				path.join( process.cwd(), 'tmp', 'e2e-builder.json' ),
-				'utf8'
-			)
-		).parts as Record< string, number >;
+	const parts = () => builderFixture().parts as Record< string, number >;
 	for ( const [ flag, cookie ] of [
 		[ 'as a whole', 'cbuild_e2e_flag' ],
 		[ 'in its layer image alone', 'cbuild_e2e_flag_layer' ],
@@ -664,15 +631,8 @@ test.describe( "A build's tile shows its whole picture", () => {
 		test( `on ${ theme }, the guide's and the ready builds' tiles`, async ( {
 			page,
 			context,
-			baseURL,
 		} ) => {
-			await context.addCookies( [
-				{
-					name: 'cbuild_e2e_theme',
-					value: theme,
-					url: baseURL || SITE,
-				},
-			] );
+			await withLook( context, { theme } );
 			await page.goto( asked( {} ) );
 			const guide = page.locator( '.cbuild-guide__tiles .cbuild-preset' );
 			await expect( guide ).toHaveCount( 3 );

@@ -1,8 +1,8 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
+import { builderFixture } from './support/fixture';
+import { withLook } from './support/look';
 import type { BrowserContext } from '@playwright/test';
 import { probing, still } from './support/probe';
-import { test, expect, Page, SITE } from './support/test';
+import { test, expect, Page } from './support/test';
 
 /**
  * Milestone 14: the 3D view's canvas at its fixed places, top, underside, three-quarter and the graphic close-up; side
@@ -18,13 +18,7 @@ import { test, expect, Page, SITE } from './support/test';
  */
 const EXACT = { maxDiffPixels: 0 } as const;
 
-const fixture = () =>
-	JSON.parse(
-		readFileSync(
-			path.join( process.cwd(), 'tmp', 'e2e-builder.json' ),
-			'utf8'
-		)
-	) as { parts: Record< string, number >; three: { page: string } };
+const fixture = builderFixture;
 
 /**
  * Open the 3D view on the 3D kit's page, with the probe on and reduced motion, and wait until it is still.
@@ -40,10 +34,7 @@ async function opened(
 	scheme: 'light' | 'dark' = 'light',
 	scene: 'pinned' | 'faces' = 'pinned'
 ) {
-	await context.addCookies( [
-		{ name: 'cbuild_e2e_scene', value: scene, url: SITE },
-		{ name: 'cbuild_e2e_scheme', value: scheme, url: SITE },
-	] );
+	await withLook( context, { scene, scheme } );
 	await probing( page );
 	await page.emulateMedia( { reducedMotion: 'reduce', colorScheme: scheme } );
 	await page.setViewportSize( { width: 1280, height: 900 } );

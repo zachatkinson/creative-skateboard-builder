@@ -1,5 +1,4 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
+import { cartFixture } from './support/fixture';
 import { test, expect, type Page } from './support/test';
 import { axe } from './support/axe';
 import { wp } from './support/cli';
@@ -11,18 +10,7 @@ import { login } from './support/login';
  * the ticket's print styles"). The order is placed through the Store API with the fixture's build, two boards of it.
  */
 
-interface Fixture {
-	kit: number;
-	picks: Record< string, number >;
-}
-
-const fixture = (): Fixture =>
-	JSON.parse(
-		readFileSync(
-			path.join( process.cwd(), 'tmp', 'e2e-cart.json' ),
-			'utf8'
-		)
-	);
+const fixture = cartFixture;
 
 /**
  * An order of two boards of the fixture's build, assembled, placed with the browser's session; its ID.
