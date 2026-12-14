@@ -1900,6 +1900,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3134 · The deck's order line is written without an entity a plain-text email drops · 2026-12-13](#d-3134--the-decks-order-line-is-written-without-an-entity-a-plain-text-email-drops--2026-12-13)
 - [D-3135 · The Build box and the ticket say a deck sold alone is a deck · 2026-12-13](#d-3135--the-build-box-and-the-ticket-say-a-deck-sold-alone-is-a-deck--2026-12-13)
 - [D-3150 · A part's first press gives a bare stage the strip its answer makes it · 2026-12-13](#d-3150--a-parts-first-press-gives-a-bare-stage-the-strip-its-answer-makes-it--2026-12-13)
+- [D-3160 · A build's lines in the Cart and Checkout blocks draw their image in a square box · 2026-12-13](#d-3160--a-builds-lines-in-the-cart-and-checkout-blocks-draw-their-image-in-a-square-box--2026-12-13)
 
 ## The decisions
 
@@ -26642,5 +26643,17 @@ Each module's state stays in the module that changes it, so nothing is shared by
 **Not chosen.** A stage at the strip's height from the first paint: it takes back the third of a phone's screen #82 freed for a shopper who has picked nothing, as D-356 said.
 
 **Tests.** Red, builder.spec.ts "a first deck’s answer a second late moves nothing on kadence, the stage in view" (and on storefront and twentytwentyfive; each kit, with no graphic and with one, the stage's top 12 px under the screen's): chromium-tablet "the kit with no graphic's layout shift on kadence: 0.134 [cbuild__panel 263→472; site-footer 926→1136]", "the kit that offers a graphic's layout shift on kadence: 0.147"; failing on chromium-tablet and -phone for all three themes and chromium-desktop for Storefront. Green on all nine. Break: the `holdStage()` call taken out of `reserve()`, and chromium-tablet on Kadence failed again with 0.134 and 0.147. `held-room.test.ts`'s "the stage’s room" holds the press, the carry and the give-back.
+
+**Status:** Accepted.
+
+### D-3160 · A build's lines in the Cart and Checkout blocks draw their image in a square box · 2026-12-13
+
+**Context.** The 1.10.0 walkthrough's third pass, its new defect (minor; the owner: fix now). In the Cart block a build's graphic, 1300 by 5000, was drawn as tall as the art: the kit line's image 80 by 308 on Storefront and Twenty Twenty-Five and 70 by 267 on Kadence, the deck line's 45 by 171 to 56 by 215, each row about 300 px tall, and the Checkout block's summary 48 by 185. The image reaches the block as the Store API's cart item images (`LinePicture::images()`, from `woocommerce_store_api_cart_item_images`), which the block writes itself as `<img width="80" height="80">`: WooCommerce 11.3.1's cart.css gives it `width:100%` and checkout.css the summary's `width:48px`, and each theme's `img{height:auto}` then lets the height follow the art. N1's fix (D-3131) puts `aspect-ratio` on the `<img>` the plugin writes, which the block never asks for. On Storefront the kit line's image looked to stick out of the deck line's column; that was the part's indent (D-2471), 1.5 em, not an overflow.
+
+**Decision.** The carts' stylesheet, which a page with a build in its cart already prints (`CartAssets`), gives each image of a build's lines in the Cart block (and so the Mini-Cart's drawer) and the Checkout block's summary `aspect-ratio:1; height:auto; object-fit:contain`, found by the rows' `cbuild-kit` and `cbuild-part` classes the line filters already give. A composed picture is 480 by 480 and a part's thumbnail is square by WooCommerce's default, so both are drawn as they were; a part's photo of another shape is contained in the same box, so a build's column keeps one size.
+
+**Not chosen.** An attribute selector on the graphic's route in the image's `src`: the route's address takes another form under plain permalinks. A row class for a line with a graphic: a new field in the Store API's extension data, public, for what the row classes already reach. A square copy of the graphic for the cart: one more image made and kept for each upload.
+
+**Tests.** proof.spec.ts "the Cart and Checkout blocks draw the graphic in a square thumbnail on each theme": one build with the 1300 by 5000 graphic, then on Twenty Twenty-Five, Kadence and Storefront (the `cbuild_e2e_theme` cookie) every image of the build's lines in the Cart block and the Checkout block's summary, once loaded, is square within a pixel, no wider than its cell inside its padding, and `object-fit: contain`. Red (chromium-desktop): "twentytwentyfive, the Cart block: {"width":80,"height":307.6875,"cell":80,"fit":"fill"}", 227.6875 against at most 1. Break: the rule without `aspect-ratio`, "twentytwentyfive, the Cart block: {"width":80,"height":307.6875,"cell":80,"fit":"contain"}". The add to the cart is the earlier cart test's, shared as `graphicInCart()`.
 
 **Status:** Accepted.

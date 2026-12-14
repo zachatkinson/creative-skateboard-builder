@@ -147,6 +147,102 @@ async function placedLeft( page: Page, javaScriptEnabled: boolean ) {
 	await page.waitForLoadState( 'networkidle' );
 }
 
+/**
+ * A whole build on the 8.0 in deck with a tall graphic, 1300 by 5000, sharp enough to order fitted to the deck (over
+ * 150 DPI), confirmed at the review and added to the cart from there.
+ *
+ * @param page The page.
+ */
+async function graphicInCart( page: Page ) {
+	await page.goto( at( 'deck' ) );
+	const editor = page.locator( '#cbuild-graphic' );
+	await editor.locator( 'input[type=file]' ).setInputFiles( {
+		name: 'deck.png',
+		mimeType: 'image/png',
+		buffer: png( 1300, 5000 ),
+	} );
+	await expect( editor.locator( '.cbuild-graphic__deck' ) ).toBeVisible();
+	await page.goto( at( 'review' ) );
+	const boxes = page
+		.locator( '.cbuild-proof__confirm' )
+		.getByRole( 'checkbox' );
+	await boxes.nth( 0 ).check();
+	await boxes.nth( 1 ).check();
+	await addedToCart( page, () =>
+		page
+			.locator( '.cbuild' )
+			.getByRole( 'button', {
+				name: /^(Add to cart|Ajouter au panier)$/,
+			} )
+			.click()
+	);
+}
+
+interface Thumb {
+	width: number;
+	height: number;
+	cell: number;
+	fit: string;
+}
+
+/**
+ * Each image of a build's lines the selector finds, once all are loaded and the art is drawn: its box, the width its
+ * cell gives it, inside the cell's padding and its indent, and how the art is fitted in it.
+ *
+ * @param page     The page.
+ * @param selector The images.
+ */
+async function thumbs( page: Page, selector: string ): Promise< Thumb[] > {
+	await page.waitForFunction(
+		( images ) =>
+			[
+				...document.querySelectorAll< HTMLImageElement >( images ),
+			].every( ( image ) => image.complete && image.naturalWidth > 0 ),
+		selector
+	);
+	return page.locator( selector ).evaluateAll( ( images ) =>
+		images.map( ( image ) => {
+			const box = image.getBoundingClientRect();
+			const cell = image.closest(
+				'.wc-block-cart-item__image, .wc-block-components-order-summary-item__image'
+			);
+			const style = cell ? getComputedStyle( cell ) : null;
+			return {
+				width: box.width,
+				height: box.height,
+				cell:
+					( cell?.clientWidth ?? 0 ) -
+					parseFloat( style?.paddingLeft ?? '0' ) -
+					parseFloat( style?.paddingRight ?? '0' ),
+				fit: getComputedStyle( image ).objectFit,
+			};
+		} )
+	);
+}
+
+/**
+ * The images of a build's lines are square boxes, the art contained in each, no wider than its cell gives it.
+ *
+ * @param drawn Each image, as `thumbs()` measures it.
+ * @param where The theme and the block, for the failure's message.
+ */
+function square( drawn: Thumb[], where: string ) {
+	expect(
+		drawn.length,
+		`${ where }: the kit's line and its parts' `
+	).toBeGreaterThanOrEqual( 2 );
+	for ( const thumb of drawn ) {
+		const said = `${ where }: ${ JSON.stringify( thumb ) }`;
+		expect( thumb.width, said ).toBeGreaterThan( 30 );
+		expect(
+			Math.abs( thumb.height - thumb.width ),
+			said
+		).toBeLessThanOrEqual( 1 );
+		expect( thumb.width, said ).toBeLessThanOrEqual( thumb.cell + 1 );
+		expect( thumb.fit, said ).toBe( 'contain' );
+	}
+}
+
 // The hour's upload counts start empty in each project's run of the file, and no graphic an earlier run left counts
 // against the site's limit (ALL-M-6, D-3005), as graphic-editor.spec.ts starts.
 test.beforeAll( () => uploadsCleared() );
@@ -230,29 +326,7 @@ test.describe( 'the proof at the review', () => {
 		javaScriptEnabled,
 	} ) => {
 		test.skip( ! javaScriptEnabled, 'The Cart block needs its script.' );
-		await page.goto( at( 'deck' ) );
-		const editor = page.locator( '#cbuild-graphic' );
-		// Sharp enough to order fitted to the 8.0 in deck: over 150 DPI.
-		await editor.locator( 'input[type=file]' ).setInputFiles( {
-			name: 'deck.png',
-			mimeType: 'image/png',
-			buffer: png( 1300, 5000 ),
-		} );
-		await expect( editor.locator( '.cbuild-graphic__deck' ) ).toBeVisible();
-		await page.goto( at( 'review' ) );
-		const boxes = page
-			.locator( '.cbuild-proof__confirm' )
-			.getByRole( 'checkbox' );
-		await boxes.nth( 0 ).check();
-		await boxes.nth( 1 ).check();
-		await addedToCart( page, () =>
-			page
-				.locator( '.cbuild' )
-				.getByRole( 'button', {
-					name: /^(Add to cart|Ajouter au panier)$/,
-				} )
-				.click()
-		);
+		await graphicInCart( page );
 		await page.goto( '/cart/' );
 		const graphic = /graphics(\/|%2F)[0-9a-f]{32}/;
 		const kit = page.locator( '.wc-block-cart-items__row.cbuild-kit' );
@@ -272,6 +346,58 @@ test.describe( 'the proof at the review', () => {
 		);
 		await kit.locator( '.wc-block-cart-item__remove-link' ).click();
 		await expect( kit ).toHaveCount( 0 );
+	} );
+
+	// The 1.10.0 walkthrough's third pass (D-3160): the Cart block drew the graphic, 1300 by 5000, as tall as the art,
+	// the kit line's image 80 by 308 on Storefront and Twenty Twenty-Five and 70 by 267 on Kadence, each row about 300
+	// px tall, and the Checkout block's summary 48 by 185. Each image of a build's line keeps a square box, the art
+	// contained in it, inside its cell, on each theme.
+	test( 'the Cart and Checkout blocks draw the graphic in a square thumbnail on each theme', async ( {
+		page,
+		context,
+		baseURL,
+		javaScriptEnabled,
+	} ) => {
+		test.skip( ! javaScriptEnabled, 'The Cart block needs its script.' );
+		await graphicInCart( page );
+		const graphic = /graphics(\/|%2F)[0-9a-f]{32}/;
+		for ( const theme of [ 'twentytwentyfive', 'kadence', 'storefront' ] ) {
+			await context.addCookies( [
+				{ name: 'cbuild_e2e_theme', value: theme, url: baseURL ?? '' },
+			] );
+			await page.goto( '/cart/' );
+			const kit = page.locator(
+				'.wc-block-cart-items__row.cbuild-kit img'
+			);
+			await expect( kit ).toHaveAttribute( 'src', graphic );
+			square(
+				await thumbs(
+					page,
+					'.wc-block-cart-items__row:is(.cbuild-kit, .cbuild-part) .wc-block-cart-item__image img'
+				),
+				`${ theme }, the Cart block`
+			);
+			await page.goto( '/checkout/' );
+			// Where the summary is folded, on a narrow screen, it is opened.
+			const folded = page.locator(
+				'.wc-block-components-checkout-order-summary__title[aria-expanded="false"]'
+			);
+			if ( await folded.isVisible() ) {
+				await folded.click();
+			}
+			const line = page.locator(
+				'.wc-block-components-order-summary-item.cbuild-kit img'
+			);
+			await expect( line ).toBeVisible();
+			await expect( line ).toHaveAttribute( 'src', graphic );
+			square(
+				await thumbs(
+					page,
+					'.wc-block-components-order-summary-item:is(.cbuild-kit, .cbuild-part) .wc-block-components-order-summary-item__image img'
+				),
+				`${ theme }, the Checkout block's summary`
+			);
+		}
 	} );
 
 	// The walkthrough's D-1 to D-3 (D-2815, D-2817, D-2818), through the classic checkout: the order received page
