@@ -1965,6 +1965,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3329 · The staff box's art is banded against the shop's floor · 2026-12-14](#d-3329--the-staff-boxs-art-is-banded-against-the-shops-floor--2026-12-14)
 - [D-3330 · The placement route's ceiling is worked out once · 2026-12-14](#d-3330--the-placement-routes-ceiling-is-worked-out-once--2026-12-14)
 - [D-3331 · A positive ID is read by PostId alone, and its sweep reads all of src/ · 2026-12-14](#d-3331--a-positive-id-is-read-by-postid-alone-and-its-sweep-reads-all-of-src--2026-12-14)
+- [D-3332 · A line's print job is queued in one place · 2026-12-14](#d-3332--a-lines-print-job-is-queued-in-one-place--2026-12-14)
 
 ## The decisions
 
@@ -27428,5 +27429,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** `SentFields::id()`, public since 1.7.0, keeps its signature and calls `PostId::of()`. `BuildLink::number()` keeps its 0 for "0", which a shelf link sends for a slot left empty, and reads the rest through `PostId::of()`. The sweep reads every file in `src/`, `\d` as well as `[0-9]`, with the three kept named.
 
 **Tests.** `PostIdTest::test_no_file_in_src_writes_the_rule_of_its_own`. Red before: "+ 0 => 'Front/BuildLink.php', + 1 => 'Service/SentFields.php'". Break: `SentFields::id()` writing the pattern again: "+ 0 => 'Service/SentFields.php'". `SentFieldsTest` and `BuildLinkTest` pass unchanged.
+
+**Status:** Accepted.
+
+### D-3332 · A line's print job is queued in one place · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-C-3 (should-fix). `GraphicApproval::approve()`, `again()` and `PrintsOwed::owed()` each wrote `enqueueDistinct( PRINT_JOB, array( 'order' => …, 'item' => … ) )`. `Order\PrintFileHooks::make()` reads those two arguments, and `enqueueDistinct` tells jobs apart by them, so a key renamed in one place would queue a job the hook can't read and could make the same file twice.
+
+**Decision.** A new `Service\PrintJob::queue( Queue, $order, $item )` holds the arguments, and the three call it. A class of its own, as `GraphicApproval` is 1.10.0's (D-1351); `PRINT_JOB` stays where it is, public since 1.10.0. The two calls in `GraphicApproval` also lose the trailing spaces ALL-C-10 counted.
+
+**Tests.** `PrintJobTest`: a line queued twice is queued once with its order and line, and no other file queues `PRINT_JOB`. Red before: "Class "…\Service\PrintJob" not found", and "+ 0 => 'GraphicApproval.php', + 1 => 'PrintsOwed.php'". Break: `PrintsOwed` queuing it itself again: "+ 0 => 'PrintsOwed.php'".
 
 **Status:** Accepted.

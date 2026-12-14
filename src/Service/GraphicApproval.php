@@ -125,13 +125,7 @@ final class GraphicApproval {
 			return ReviewRefusal::Decided;
 		}
 		$this->reviews->decide( $order, $item, $approved );
-		$this->queue->enqueueDistinct(
-			self::PRINT_JOB,
-			array(
-				'order' => $order,
-				'item'  => $item,
-			) 
-		);
+		PrintJob::queue( $this->queue, $order, $item );
 		return null;
 	}
 
@@ -151,13 +145,7 @@ final class GraphicApproval {
 		if ( ReviewState::Approved !== $found['review']->state ) {
 			return ReviewRefusal::NotApproved;
 		}
-		$this->queue->enqueueDistinct(
-			self::PRINT_JOB,
-			array(
-				'order' => $order,
-				'item'  => $item,
-			) 
-		);
+		PrintJob::queue( $this->queue, $order, $item );
 		return null;
 	}
 

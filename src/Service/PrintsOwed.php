@@ -94,13 +94,7 @@ final class PrintsOwed {
 		$queued = 0;
 		foreach ( $this->reviews->lines( $order ) as $item => $line ) {
 			if ( $line['line']->token === $token && ReviewState::Approved === $line['review']->state && '' === $line['print'] ) {
-				$this->queue->enqueueDistinct(
-					GraphicApproval::PRINT_JOB,
-					array(
-						'order' => $order,
-						'item'  => $item,
-					)
-				);
+				PrintJob::queue( $this->queue, $order, $item );
 				++$queued;
 			}
 		}
