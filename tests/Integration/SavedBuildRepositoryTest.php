@@ -188,8 +188,11 @@ final class SavedBuildRepositoryTest extends IntegrationTestCase {
 		$this->service( RememberedWidth::class )->of( 12 );
 		remove_filter( 'query', $note );
 		self::assertNotSame( array(), $asked, 'the saved builds were asked' );
+		// Each read bounded to one build: the newest by LIMIT 1, then that build by its UUID. A read of 50, or of
+		// every build, failed none of the check this replaced (the 1.11.0 audit's ALL-L3-2).
+		self::assertMatchesRegularExpression( '/ORDER BY .* LIMIT 1$/', trim( $asked[0] ), 'the newest alone' );
 		foreach ( $asked as $sql ) {
-			self::assertDoesNotMatchRegularExpression( '/LIMIT 100\b/', $sql, 'never the whole list' );
+			self::assertMatchesRegularExpression( '/(LIMIT 1|AND uuid = \'[^\']+\')$/', trim( $sql ), 'one build at a time' );
 		}
 	}
 }
