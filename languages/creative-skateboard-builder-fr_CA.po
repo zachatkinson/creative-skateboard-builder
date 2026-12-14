@@ -8540,3 +8540,55 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#: src/Order/GraphicReviewBox.php:164
+msgid "Refused. The shopper is emailed why."
+msgstr "Refusée. Le client reçoit un courriel qui dit pourquoi."
+
+#: src/Order/GraphicReviewBox.php:164
+msgid "Refused."
+msgstr "Refusée."
+
+#: src/Words/ApprovedWords.php:38
+msgid "The shop approved it, and it goes to print."
+msgstr "La boutique l’a approuvée, et elle part à l’impression."
+
+#: src/Words/ApprovedWords.php:39
+msgid "The shop approved it. It goes to print once your payment is received."
+msgstr "La boutique l’a approuvée. Elle part à l’impression une fois votre paiement reçu."
+
+#. translators: %s: dots an inch, such as 150. "Smaller" is the editor's button.
+#: src/Words/ArtWords.php:45
+#, php-format
+msgid "It may print a little soft: %s DPI at print size. Smaller makes it sharper, or you can order it as it is."
+msgstr "L’impression pourrait être un peu floue : %s PPP à la taille d’impression. Plus petit la rend plus nette, ou vous pouvez la commander telle quelle."
+
+#. translators: %s: dots an inch, such as 80. "Smaller" is the editor's button.
+#: src/Words/ArtWords.php:49
+#, php-format
+msgid "It is too low in resolution to print: %s DPI at print size. Make it smaller with Smaller."
+msgstr "C’est trop peu pour l’imprimer : %s PPP à la taille d’impression. Réduisez-la avec Plus petit."
+
+#: src/Words/PaidBackWords.php:72
+msgid "I have paid the shopper back for this deck."
+msgstr "J’ai remboursé le client pour cette planche."
+
+#: src/Words/PaidBackWords.php:88
+msgid "Tick the box to say you have paid the shopper back, then press Mark as paid back."
+msgstr "Cochez la case pour dire que vous avez remboursé le client, puis appuyez sur Marquer comme remboursée."
+
+#: src/Words/ReviewWords.php:169
+msgid "The deck waits for the shopper to choose one of the shop's decks or order another graphic."
+msgstr "La planche attend que le client choisisse l’une des planches de la boutique ou commande une autre image."
+
+#: templates/admin/order-graphic.php:73
+msgid "The shopper confirmed it may print a little soft, and wants it printed as it is."
+msgstr "Le client a confirmé qu’elle pourrait s’imprimer un peu floue, et veut qu’elle soit imprimée telle quelle."
+
+#. translators: %s: the days printing a deck with the shopper's own graphic adds, such as 21.
+#: src/Words/ApprovedWords.php:45
+#, php-format
+msgid "Your own graphic adds %s day, for the shop to print the deck."
+msgid_plural "Your own graphic adds %s days, for the shop to print the deck."
+msgstr[0] "Votre propre image ajoute %s jour, le temps que la boutique imprime la planche."
+msgstr[1] "Votre propre image ajoute %s jours, le temps que la boutique imprime la planche."
