@@ -2067,7 +2067,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	// Cards::terms() read alone, so the tab's queries grew with its slots. Every term the Slots card names is read in
 	// one go before it draws: seven slots naming three terms each ask what one slot naming one asks.
 	public function test_the_terms_every_slot_names_are_read_together_however_many_slots_name_one(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		if ( 0 === wc_attribute_taxonomy_id_by_name( 'pa_cbuildply' ) ) {
 			unregister_taxonomy( 'pa_cbuildply' );
 			self::assertIsInt( wc_create_attribute( array( 'name' => 'Ply', 'slug' => 'cbuildply' ) ) );
