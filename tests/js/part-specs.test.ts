@@ -1437,15 +1437,28 @@ describe( 'the admin kit', () => {
 		const app = document.querySelector( '.cbuild-form__app' )!;
 		const drawnLater = app.innerHTML;
 		app.innerHTML = '';
+		// Frames run by hand, so the wait is counted in frames and not in a real time (ALL-L4-6).
+		const frames: FrameRequestCallback[] = [];
+		vi.spyOn( window, 'requestAnimationFrame' ).mockImplementation(
+			( run: FrameRequestCallback ) => frames.push( run )
+		);
+		const flush = (): void =>
+			frames.splice( 0 ).forEach( ( run ) => run( 0 ) );
 		const { $ } = jQuery();
 		open( document, '#cbuild_part_specs', $, () =>
 			Promise.resolve( true )
 		);
 		// The kit draws its cards some frames after its script loads. Until then nothing is focused: the server's own
 		// control is hidden behind the kit, and is not taken in its place (ALL-L-5, D-2956).
-		await new Promise( ( done ) => setTimeout( done, 60 ) );
+		await vi.waitFor( () => expect( frames.length ).toBeGreaterThan( 0 ) );
+		for ( let frame = 0; frame < 5; frame++ ) {
+			flush();
+			await Promise.resolve();
+		}
+		expect( frames, 'still waiting for the cards' ).not.toHaveLength( 0 );
 		expect( focus() ).toBe( document.body );
 		app.innerHTML = drawnLater;
+		flush();
 		await vi.waitFor( () => expect( focus()?.id ).toBe( 'heading-deck' ) );
 	} );
 
