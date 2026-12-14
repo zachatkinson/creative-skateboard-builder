@@ -1963,6 +1963,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3327 · A chart's size and source are held to characters, not bytes · 2026-12-14](#d-3327--a-charts-size-and-source-are-held-to-characters-not-bytes--2026-12-14)
 - [D-3328 · The domain's tables keyed by an enum read the enum's values · 2026-12-14](#d-3328--the-domains-tables-keyed-by-an-enum-read-the-enums-values--2026-12-14)
 - [D-3329 · The staff box's art is banded against the shop's floor · 2026-12-14](#d-3329--the-staff-boxs-art-is-banded-against-the-shops-floor--2026-12-14)
+- [D-3330 · The placement route's ceiling is worked out once · 2026-12-14](#d-3330--the-placement-routes-ceiling-is-worked-out-once--2026-12-14)
 
 ## The decisions
 
@@ -27406,5 +27407,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** `of()` reads the floor once with `PrintFloor::of()` from the print settings it already has and passes it to `line()`, private, which passes it to `check()`. The default on `check()` stays: 1.10.0's callers in the update's request still call it without one (D-1351). Lane F changes the staff box's words in the same file; this change keeps to the two lines that work out the art.
 
 **Tests.** `GraphicReviewTest::test_the_staff_boxs_art_is_banded_against_the_shops_floor`: a graphic placed at 120 DPI is soft against 100 and low against a floor of 150. Red before: "against the shop's floor of 150. Failed asserting that two arrays are identical. - 'low' + 'soft'". Break: the floor not passed to `check()`: the same red.
+
+**Status:** Accepted.
+
+### D-3330 · The placement route's ceiling is worked out once · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-C-1 (should-fix). `PlacementRate::wait()` and `GraphicReadRate::wait()` each wrote `max( PlacementRate::LEAST, PlacementRate::TIMES * RouteTerms::read( … )->rateLimit )`; only the counter's prefix differed. A change to the read ceiling had two homes and nothing held them together.
+
+**Decision.** A new `Service\PlacementCeiling::of( ShopSettings )` works the ceiling out, and both counters call it. A class of its own, as `PlacementRate` is 1.9.0's and `GraphicReadRate` 1.10.0's (D-1351). The constants stay on `PlacementRate`, public since 1.9.0.
+
+**Tests.** `PlacementCeilingTest`: the ceiling at the least limit, 120, 121 and the most, and no file but the new class writes `TIMES *`. Red before: "Class "…\Service\PlacementCeiling" not found". Break: `PlacementRate` working it out again: "+ 0 => 'PlacementRate.php'".
 
 **Status:** Accepted.
