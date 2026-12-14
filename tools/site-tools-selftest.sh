@@ -227,9 +227,16 @@ kept=$?
 ( cd "$stall/short" && CBUILD_UPLOAD_TIMEOUT=2000 CBUILD_CAPTURE_TIMEOUT=500 node "$root/tools/upgrade/upload.mjs" "$stall/none.zip" "http://127.0.0.1:$(cat "$stall/port")" ) > "$stall/short/out" 2>&1
 # shellcheck disable=SC2034 # read by check's eval.
 short=$?
+# screens.mjs on the same busy page, with too short a wait for its picture: it says the picture was not kept, and does
+# not say it is in place (ALL-I2-3, D-3369).
+mkdir -p "$stall/screens"
+( cd "$stall/screens" && CBUILD_PORT="$(cat "$stall/port")" CBUILD_UPLOAD_TIMEOUT=2000 CBUILD_CAPTURE_TIMEOUT=500 node "$root/tools/upgrade/screens.mjs" plugins.php ) > "$stall/screens/out" 2>&1
+# shellcheck disable=SC2034 # read by check's eval.
+screens=$?
 set -e
 kill "$busy" 2> /dev/null || true
 wait "$busy" 2> /dev/null || true
+check "screens.mjs says when the failed screen's picture was not kept, and still fails (ALL-I2-3)" "[ \"\$screens\" != 0 ] && [ ! -e '$stall/screens/tmp/upgrade/screens-failure.png' ] && grep -q 'The failed page.s picture was not kept' '$stall/screens/out' && ! grep -q 'its picture and HTML are in' '$stall/screens/out'"
 check "upload.mjs keeps the picture of a page busy past the step's wait, on a wait of its own (#275)" "[ \"\$kept\" != 0 ] && [ -s '$stall/kept/tmp/upgrade/upload-failure.png' ] && grep -q 'A busy page' '$stall/kept/tmp/upgrade/upload-failure.html'"
 check "and says why when the picture's own wait runs out, and still fails (#275)" "[ \"\$short\" != 0 ] && [ ! -e '$stall/short/tmp/upgrade/upload-failure.png' ] && grep -q 'The failed page.s picture was not kept' '$stall/short/out'"
 fi

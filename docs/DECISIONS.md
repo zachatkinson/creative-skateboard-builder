@@ -1968,6 +1968,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3366 · Gate 9 holds a job whose token can write, not only one that names a secret · 2026-12-14](#d-3366--gate-9-holds-a-job-whose-token-can-write-not-only-one-that-names-a-secret--2026-12-14)
 - [D-3367 · A gate whose scanner dies says so, and the gates after it still run · 2026-12-14](#d-3367--a-gate-whose-scanner-dies-says-so-and-the-gates-after-it-still-run--2026-12-14)
 - [D-3368 · The update's seed gives a part its photo in one function, and the update's call reader walks the tokens once · 2026-12-14](#d-3368--the-updates-seed-gives-a-part-its-photo-in-one-function-and-the-updates-call-reader-walks-the-tokens-once--2026-12-14)
+- [D-3369 · The update's admin screens keep a failed page as the upload does, and the two shard splitters are held to one plan · 2026-12-14](#d-3369--the-updates-admin-screens-keep-a-failed-page-as-the-upload-does-and-the-two-shard-splitters-are-held-to-one-plan--2026-12-14)
 
 ## The decisions
 
@@ -27476,5 +27477,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** `cbuild_seed_photo()` does the seed's step once, the part's role, the fixture and the name its arguments; `bolts` and `wheel` print what it returns as before. `cbuild_calls_walk()`, a generator over `cbuild_calls_tokens()`, keeps the walk's state and yields every other token with where it stands, a declaration with the class it declares; the two passes read only what each records. The baseline loses the clones that are gone (`--update`); one stays, `tests/Support/LayerFiles.php` and the seed drawing the same fixture photo, since the integration tests' support and a script `wp eval-file` runs on an old release share no file.
 
 **Tests.** No test, a tidy. The two call readers give the same result as before on all 1,302 PHP files of the tree (each compared against the previous copy), and PreviousCallsTest, PreviousReachesTest, PreviousMembersTest and PreviousContainerTest pass. The seed is run by `npm run upgrade`, in CI's update leg.
+
+**Status:** Accepted.
+
+### D-3369 · The update's admin screens keep a failed page as the upload does, and the two shard splitters are held to one plan · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-I2-3. `tools/upgrade/screens.mjs` took a failed screen's picture on the step's own wait, dropped a failure to take it, and then said its picture was in place; `upload.mjs` had its own wait for the picture and said when it was not kept (#275, D-2447), in a copy of the same steps.
+
+**Decision.** `tools/upgrade/capture.mjs`'s `keepFailed()` keeps the picture, on CBUILD_CAPTURE_TIMEOUT, and the HTML, and says where, or that the picture was not kept and why. Both scripts call it.
+
+**Tests.** `tools/site-tools-selftest.sh`: screens.mjs on the busy page, with a 500 ms wait for its picture. Red before: "FAILED: screens.mjs says when the failed screen's picture was not kept, and still fails (ALL-I2-3)".
 
 **Status:** Accepted.
