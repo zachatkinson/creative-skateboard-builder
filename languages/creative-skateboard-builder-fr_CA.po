@@ -1456,6 +1456,10 @@ msgstr "Tâches en arrière-plan"
 msgid "The kit's slots"
 msgstr "Les emplacements de l’ensemble"
 
+#: src/Admin/Check/FindingRows.php:107
+msgid "The kit's presets"
+msgstr "Les modèles prêts de l’ensemble"
+
 #: src/Admin/Check/FindingRows.php:112
 msgid "The kit's Build tab"
 msgstr "L’onglet Montage de l’ensemble"
