@@ -127,6 +127,19 @@ final class GraphicCheckoutTest extends CartTestCase {
 		self::assertStringContainsString( 'Your own graphic', $said );
 		// The days the graphic adds, as the proof said them and the order's line will (ALL-S-1, D-2904).
 		self::assertStringContainsString( 'Printed once the shop approves it. A one-off deck can\'t be returned unless it arrives faulty. Your own graphic adds 21 days, for the shop to check it and print the deck.', html_entity_decode( $said, ENT_QUOTES ) );
+		// Cowork's 1.10.0 review (#352, D-3257): the note is marked up with a class of the builder's own, which a theme or
+		// Creative Checkout styles, in the classic cart and through the Store API, whatever the label's language.
+		$note = '<span class="cbuild-graphic-note">Printed once the shop approves it.';
+		self::assertStringContainsString( $note, html_entity_decode( wc_get_formatted_cart_item_data( $deck ), ENT_QUOTES ), 'the classic cart' );
+		$store = rest_get_server()->dispatch( new \WP_REST_Request( 'GET', '/wc/store/v1/cart' ) )->get_data();
+		self::assertIsArray( $store );
+		$shown = array();
+		foreach ( (array) $store['items'] as $item ) {
+			foreach ( (array) ( $item['item_data'] ?? array() ) as $data ) {
+				$shown[] = html_entity_decode( (string) ( ( (array) $data )['display'] ?? '' ), ENT_QUOTES );
+			}
+		}
+		self::assertNotSame( array(), array_filter( $shown, static fn( string $display ): bool => str_starts_with( $display, $note ) ), 'the Store API, for the Cart and Checkout blocks' );
 		$this->settings( array( 'graphic_lead_days' => 0 ) );
 		$said = html_entity_decode( wc_get_formatted_cart_item_data( $deck, true ), ENT_QUOTES );
 		self::assertStringContainsString( 'A one-off deck can\'t be returned unless it arrives faulty.', $said );

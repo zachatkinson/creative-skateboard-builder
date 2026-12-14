@@ -308,6 +308,7 @@
         "cbuild-chips__more--idle",
         "cbuild-chips__options--row",
         "cbuild-edit",
+        "cbuild-graphic-note",
         "cbuild-guide__above-builds",
         "cbuild-kit",
         "cbuild-part",

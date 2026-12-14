@@ -730,6 +730,7 @@ A kit's line raised past what the shop has of a part is refused as `cbuild_build
 | `cbuild-assembly` | 0.6.0 | The `<span>` holding what a kit's line charges for assembly, in its item data. The plugin's styles hide the line's own price and total in the Cart and Checkout blocks and the Mini-Cart by it, or by `cbuild-edit` on a kit that never assembles, which has no such span (#204). |
 | `cbuild-part__slot` | 0.6.0 | The slot's label in a part's Part of words. |
 | `cbuild-cart-picture` | 0.7.0 | A kit's composed picture, as a classic cart's or the mini-cart widget's thumbnail. |
+| `cbuild-graphic-note` | 1.11.0 | **@since 1.11.0.** The `<span>` holding the note of a deck that carries the shopper's own graphic, the value of its "Your own graphic" item data, in a classic cart, checkout or mini-cart widget and through the Store API's `item_data[].display` for the Cart and Checkout blocks. The blocks class the row by its label's words, which change with the language, so style the row by this span, for example `li:has(> .cbuild-graphic-note)` or the span itself, to keep the label on one line with the note beside or under it (#352, D-3257). |
 
 **Builder classes.** The places a part is shown in the builder, which `cbuild_part_classes` adds to and a theme may style:
 

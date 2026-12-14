@@ -263,6 +263,8 @@ final class ThemeClasses {
 			self::CLASS_AR_FAILED,
 			self::CLASS_AR_OVERLAY,
 			self::CLASS_AR_QR,
+			// 1.11.0: the deck's note in the cart (#352, D-3257).
+			GraphicNoteClass::NOTE,
 		);
 	}
 }
