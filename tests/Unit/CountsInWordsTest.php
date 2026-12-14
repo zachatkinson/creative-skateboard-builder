@@ -61,11 +61,11 @@ final class CountsInWordsTest extends TestCase {
 		yield 'the returns notice' => array( 'src/Admin/Settings/ProblemWords.php', 'Use 1,000 characters or fewer.', 1000, Assembly::MAX_RETURNS_NOTICE );
 		yield 'the proxy header' => array( 'src/Admin/Settings/ProblemWords.php', '64 characters at most.', 64, self::headerLength() );
 		yield 'a reindex stopped, on the check' => array( 'src/Admin/Check/FindingSentence.php', 'stopped after five failures', 5, ReindexState::MAX_FAILURES );
-		yield 'a reindex stopped, in Site Health' => array( 'src/Health/SiteHealth.php', 'stopped after five failures', 5, ReindexState::MAX_FAILURES );
-		yield 'a copy failed, in Site Health' => array( 'src/Health/SiteHealth.php', 'Making a copy failed in the last 30 days.', 30, self::held( WpLayerRenditions::class, 'FAILED_DAYS' ) );
+		yield 'a reindex stopped, in Site Health' => array( 'src/Health/IndexVerdict.php', 'stopped after five failures', 5, ReindexState::MAX_FAILURES );
+		yield 'a copy failed, in Site Health' => array( 'src/Health/PicturesVerdict.php', 'Making a copy failed in the last 30 days.', 30, self::held( WpLayerRenditions::class, 'FAILED_DAYS' ) );
 		// UX-10 of the 1.9.0 release audit (D-2293): the wheel face's refusal on the Catalogue check names the pixel cap.
 		yield 'a wheel photo read, on the check' => array( 'src/Admin/Check/FaceSentence.php', 'no larger than 4,096 by 4,096 pixels', 4096 * 4096, PixelCap::MOST );
-		yield 'a picture kept, in Site Health' => array( 'src/Health/SiteHealth.php', 'Pictures not shown for 30 days are deleted.', 30, ComposedPictures::KEPT_DAYS );
+		yield 'a picture kept, in Site Health' => array( 'src/Health/PicturesVerdict.php', 'Pictures not shown for 30 days are deleted.', 30, ComposedPictures::KEPT_DAYS );
 		yield from self::measures();
 		yield from self::counts();
 		yield from self::printing();
@@ -102,7 +102,7 @@ final class CountsInWordsTest extends TestCase {
 		yield 'the assembly days\' note' => array( 'src/Admin/BuildTab/AssemblyFields.php', 'such as 2-4, from 0 to 60.', 60, LeadDays::MAX );
 		yield 'the assembly days\' help' => array( 'src/Admin/BuildTab/AssemblyFields.php', 'such as 2 or 2-4, from 0 to 60,', 60, LeadDays::MAX );
 		yield 'an import stopped, on its screen' => array( 'src/Admin/ImportScreen.php', 'a batch failed four times.', 4, ImportState::MAX_FAILURES );
-		yield 'an import stopped, in Site Health' => array( 'src/Health/SiteHealth.php', 'A batch of the import failed four times,', 4, ImportState::MAX_FAILURES );
+		yield 'an import stopped, in Site Health' => array( 'src/Health/JobsVerdict.php', 'A batch of the import failed four times,', 4, ImportState::MAX_FAILURES );
 		yield 'an import started' => array( 'src/Admin/ImportScreen.php', 'in the background, 100 rows at a time.', 100, SpecImport::BATCH );
 		foreach ( array( 'src/Admin/Settings/ProblemWords.php' => 'Type a percentage below 100 with up to two decimals', 'src/Admin/Settings/Terms.php' => 'Below 100, with up to two decimals.' ) as $file => $words ) {
 			yield 'the discount in ' . $file . ', below' => array( $file, $words, 100, self::percentBelow() );
@@ -115,7 +115,7 @@ final class CountsInWordsTest extends TestCase {
 		yield 'the printing\'s settings keys listed' => array( 'src/Support/Options.php', '@since 1.10.0 Their printing\'s six', 6, count( GraphicLineKeys::PRINTING ) );
 		yield 'the sources\' order refused' => array( 'src/Admin/Settings/ProblemWords.php', 'Put each source in one place: first, second and third.', 3, count( Origin::cases() ) );
 		// COH-B-3, with ALL-B-6 and ALL-D-3 (D-2449): the reindex's batch and the check ability's cut.
-		yield 'a reindex running, in Site Health' => array( 'src/Health/SiteHealth.php', 'in the background, 100 at a time: %s so far.', 100, IndexJobs::BATCH );
+		yield 'a reindex running, in Site Health' => array( 'src/Health/IndexVerdict.php', 'in the background, 100 at a time: %s so far.', 100, IndexJobs::BATCH );
 		yield 'a reindex asked for, on the check' => array( 'templates/admin/check.php', 'in the background, 100 at a time. Tools > Site Health', 100, IndexJobs::BATCH );
 		yield 'a reindex queued, in WP-CLI' => array( 'src/Cli/ReindexCommand.php', 'in the background, 100 parts at a time.', 100, IndexJobs::BATCH );
 		yield 'the check ability\'s findings' => array( 'src/Abilities/CatalogueCheckAbility.php', 'The findings, the first 500 where there are more.', 500, CatalogueCheckAbility::MOST );

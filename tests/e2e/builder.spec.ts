@@ -14587,6 +14587,60 @@ test.describe( 'The bar on a phone (#153)', () => {
 // A theme's rules that outrank the builder's own (Cowork's review of 1.2.0, F32 and F33, D-416): the hostile theme
 // fixture (tests/e2e/mu-plugins/cbuild-e2e-hostile.php) prints, after every stylesheet, a row's link colour, a
 // paragraph's and a heading's margins at a class and an element, and every button in its own padding and colours.
+// #338 (D-3173, D-3221): the bar's and the stage's sizes are registered not to inherit, so the script's write after a
+// press restyles the page's root alone, not every element under it. A theme reads them on the root; the graphic
+// editor, whose room reads both, is given them where it reads them.
+test.describe( "The bar's and the stage's sizes (#338)", () => {
+	test( "are kept on the page's root and the graphic editor, and inherited by nothing under them", async ( {
+		page,
+	}, info ) => {
+		test.skip(
+			'no-js' === info.project.name,
+			'The script keeps the sizes.'
+		);
+		await page.setViewportSize( { width: 390, height: 844 } );
+		await page.goto(
+			linkTo( { deck: id( 'builder-test-deck-8-0' ), step: 'trucks' } )
+		);
+		await expect( page.locator( '.cbuild' ) ).toHaveAttribute(
+			'data-ready',
+			''
+		);
+		const read = () =>
+			page.evaluate( () => {
+				const sizes = ( element: Element | null ): string[] =>
+					element
+						? [ '--cbuild-bar-size', '--cbuild-stage-size' ].map(
+								( name ) =>
+									getComputedStyle( element )
+										.getPropertyValue( name )
+										.trim()
+							)
+						: [];
+				return {
+					root: sizes( document.documentElement ),
+					body: sizes( document.body ),
+					builder: sizes( document.querySelector( '.cbuild' ) ),
+					editor: sizes(
+						document.querySelector( '.cbuild-graphic__editor' )
+					),
+				};
+			} );
+		// On a phone the bar sticks at the foot and the stage at the top, so both have a size on the root.
+		await expect
+			.poll( async () =>
+				( await read() ).root.map( ( one ) => parseFloat( one ) > 0 )
+			)
+			.toEqual( [ true, true ] );
+		const kept = await read();
+		expect( kept.body, 'the body' ).toEqual( [ '0px', '0px' ] );
+		expect( kept.builder, 'the builder' ).toEqual( [ '0px', '0px' ] );
+		if ( kept.editor.length > 0 ) {
+			expect( kept.editor, 'the graphic editor' ).toEqual( kept.root );
+		}
+	} );
+} );
+
 test.describe( 'A hostile theme', () => {
 	/**
 	 * The fixture on or off for the next page, with the bar's delivery and arrival lines said, as another plugin says

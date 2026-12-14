@@ -110,17 +110,16 @@ export function post(
 	submit: ( form: HTMLFormElement ) => void = ( form ) => form.submit()
 ): void {
 	const form = document.getElementById( asks.form );
-	const field =
-		form instanceof HTMLFormElement
-			? form.querySelector< HTMLInputElement >(
-					`input[name="${ asks.field }"]`
-				)
-			: null;
-	if ( null === field ) {
+	if ( ! ( form instanceof HTMLFormElement ) ) {
+		return;
+	}
+	// Found by its name, whatever the name holds, not by a selector built from it (the 1.10.0 audit's ALL-I-12).
+	const field = form.elements.namedItem( asks.field );
+	if ( ! ( field instanceof HTMLInputElement ) ) {
 		return;
 	}
 	field.value = row.id;
-	submit( field.form! );
+	submit( form );
 }
 
 /**

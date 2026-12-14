@@ -97,7 +97,7 @@ defined( 'ABSPATH' ) || exit;
 			<input type="hidden" name="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks::NONCE ); ?>" data-wp-bind--value="state.account.nonce">
 			<input type="hidden" name="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks::UUID ); ?>" data-wp-bind--value="state.account.saved">
 			<label class="cbuild-save__label" for="cbuild-save-name" data-wp-text="state.view.review.saveName"></label>
-			<input class="cbuild-save__name" id="cbuild-save-name" type="text" maxlength="100" name="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks::NAME ); ?>">
+			<input class="cbuild-save__name" id="cbuild-save-name" type="text" maxlength="<?php echo esc_attr( (string) \CreativeBranding\SkateboardBuilder\Service\SavedBuilds::NAME ); ?>" name="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks::NAME ); ?>">
 			<button class="cbuild-button" type="submit" data-wp-bind--disabled="!state.view.review.ready" data-wp-text="state.view.review.save"></button>
 		</form>
 		<p class="cbuild-save__sign-in" data-wp-bind--hidden="state.account.signedIn">

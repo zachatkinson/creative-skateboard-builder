@@ -35,6 +35,7 @@ use Throwable;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
+use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -200,7 +201,7 @@ final class StateRoute implements Hookable {
 		// host (#90): `cbuild-route` in milliseconds, from the callback's start, and `cbuild-queries`. Then each phase
 		// of the answer that ran, in milliseconds, in the order it first ran: the shelf, the cards and the decks'
 		// boards (#125, D-365).
-		if ( null !== $this->clock && null !== $start && $answer instanceof WP_REST_Response && current_user_can( 'manage_woocommerce' ) ) {
+		if ( null !== $this->clock && null !== $start && $answer instanceof WP_REST_Response && StaffCapability::held() ) {
 			$timing = sprintf( 'cbuild-route;dur=%.1F, cbuild-queries;desc="%d"', Phases::between( $start, $this->clock->now() ), get_num_queries() - $queries );
 			foreach ( $this->phases?->took() ?? array() as $phase => $took ) {
 				$timing .= sprintf( ', cbuild-%s;dur=%.1F', $phase, $took );

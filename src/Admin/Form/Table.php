@@ -396,14 +396,16 @@ final class Table {
 	}
 
 	/**
-	 * The table's view kept for each user, in core's preferences under the screen's scope (views.ts, D-580).
+	 * The table's view kept for each user, in core's preferences under the screen's scope (views.ts, D-580). From
+	 * 1.11.0 the scope is named in full, the plugin's (`Options::PREFERENCES_SCOPE`, which the uninstaller takes out)
+	 * and the screen's, so the script keeps no copy of the plugin's (the 1.10.0 audit's ALL-I-10).
 	 *
 	 * @since 1.5.0
 	 *
-	 * @param string $screen The screen, as its entry is named.
+	 * @param string $scope The scope, `creative-skateboard-builder/<screen>`.
 	 */
-	public function kept( string $screen ): self {
-		return $this->with( 'kept', $screen );
+	public function kept( string $scope ): self {
+		return $this->with( 'kept', $scope );
 	}
 
 	/**

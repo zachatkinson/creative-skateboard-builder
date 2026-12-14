@@ -4,7 +4,7 @@
  * the bushings' barrel and cone, the cup washers, the hex nuts with their chamfers, the rounded seat, the threaded
  * kingpin and the pivot's tapered pin. Each is made from the sizes it is given, and none comes out wider or taller than them.
  */
-import { BufferGeometry, LatheGeometry, Vector2 } from 'three';
+import { BufferGeometry, LatheGeometry, type Object3D, Vector2 } from 'three';
 
 /** A profile: radius and height pairs. */
 export type Profile = [ number, number ][];
@@ -225,6 +225,32 @@ export function pin( foot: number, tip: number, length: number ): Profile {
 }
 
 /**
+ * A profile turned about its y: the one lathe the wheels, the bearings and the turned pieces are made by (the 1.10.0
+ * audit's ALL-H-2).
+ *
+ * @param profile The profile.
+ * @param sides   How many steps round.
+ */
+export function lathed( profile: Profile, sides: number ): LatheGeometry {
+	return new LatheGeometry(
+		profile.map( ( [ r, y ] ) => new Vector2( r, y ) ),
+		sides
+	);
+}
+
+/**
+ * Stand a piece that stands on its y, as a lathe or a cylinder does, on the scene's z, as the bolts and the truck's
+ * stack stand (ALL-H-2).
+ *
+ * @param piece The piece.
+ * @return The piece, stood.
+ */
+export function stood< T extends Object3D >( piece: T ): T {
+	piece.rotation.x = Math.PI / 2;
+	return piece;
+}
+
+/**
  * A lathe of a profile, turned about its y.
  *
  * @param profile The profile.
@@ -236,10 +262,7 @@ export function turned(
 	sides: number,
 	flat = false
 ): BufferGeometry {
-	const made = new LatheGeometry(
-		profile.map( ( [ r, y ] ) => new Vector2( r, y ) ),
-		sides
-	);
+	const made = lathed( profile, sides );
 	if ( ! flat ) {
 		return made;
 	}

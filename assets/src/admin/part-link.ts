@@ -189,13 +189,16 @@ function reachField( at: Opening, own: HTMLElement ): void {
  */
 function reachStock( doc: Document ): void {
 	openTab( doc, INVENTORY );
-	reachServer(
-		doc,
+	// A screen with no Inventory panel, as a product type that hides it, is left as it is (the 1.10.0 audit's
+	// ALL-I-13).
+	const stock =
 		STOCKS.map( ( one ) =>
 			doc.querySelector< HTMLElement >( `#${ INVENTORY } ${ one }` )
 		).find( ( one ) => null !== one && shown( one ) ) ??
-			( doc.getElementById( INVENTORY ) as HTMLElement )
-	);
+		doc.getElementById( INVENTORY );
+	if ( stock ) {
+		reachServer( doc, stock );
+	}
 }
 
 /**

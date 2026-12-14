@@ -13,6 +13,7 @@ use Closure;
 use CreativeBranding\SkateboardBuilder\Admin\Check\FindingSentence;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
+use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -150,7 +151,7 @@ final class CatalogueCheckAbility implements Hookable {
 	 * @since 0.3.0
 	 */
 	public static function allowed(): bool {
-		return current_user_can( 'manage_woocommerce' );
+		return StaffCapability::held();
 	}
 
 	/**

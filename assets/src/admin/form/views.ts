@@ -2,7 +2,8 @@
  * The admin kit's saved views (D-580): a table's view, kept for each user in core's preferences. Core gives the
  * `core/preferences` store a persistence layer on every admin page (`wp-includes/script-loader.php:381` in WordPress
  * 7.1.5), saved to the user's `{prefix}persisted_preferences` meta, so the plugin stores nothing of its own beyond a
- * scope there, `creative-skateboard-builder/<screen>`, which the uninstaller takes out.
+ * scope there, `creative-skateboard-builder/<screen>`, which the uninstaller takes out. The server names it in full
+ * (`Table::kept()`, from `Options::PREFERENCES_SCOPE`), so the script keeps no copy of it (the 1.10.0 audit's ALL-I-10).
  *
  * What is kept is what the user chose: the columns, sort, filters and page size. The page they were on and what they
  * searched are left out, so the table opens at its first page and unfiltered by a search.
@@ -11,9 +12,6 @@
  * depend on `wp-preferences`, so the store is registered first.
  */
 import { dispatch, select } from '@wordpress/data';
-
-/** The scope's start: Options::PREFERENCES_SCOPE in PHP. */
-const SCOPE = 'creative-skateboard-builder';
 
 /** Core's preferences store, by name. */
 const STORE = 'core/preferences';
@@ -54,17 +52,16 @@ const data: Registry = {
 /**
  * A screen's saved view.
  *
- * @param screen   The screen, as its entry is named.
+ * @param scope    The screen's scope in core's preferences, as the server names it.
  * @param fallback The view it opens with until the user changes it.
  * @param registry What reads and writes core's preferences.
  * @return Its view as kept, and what keeps a new one.
  */
 export function savedView< V extends { page?: number; search?: string } >(
-	screen: string,
+	scope: string,
 	fallback: V,
 	registry: Registry = data
 ): { load: () => V; save: ( view: V ) => void } {
-	const scope = `${ SCOPE }/${ screen }`;
 	return {
 		load: () => {
 			const kept = registry.select( STORE ).get( scope, 'view' );

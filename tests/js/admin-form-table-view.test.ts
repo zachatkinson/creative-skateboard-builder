@@ -596,6 +596,22 @@ describe( 'the row action that asks first', () => {
 		);
 	} );
 
+	// The 1.10.0 audit's ALL-I-12: the field is found by its name, whatever it holds, not by a selector built from it.
+	it( 'posts the row through a field whose name a selector would read as its own syntax', () => {
+		const submit = vi.fn();
+		const named = { ...asks, field: 'cbuild_rows["7"]' };
+		document.body.innerHTML = `<form id="cbuild-chart-delete"><input name='cbuild_rows["7"]'></form>`;
+		post( named, chart, submit );
+		expect( submit ).toHaveBeenCalledExactlyOnceWith(
+			document.querySelector( 'form' )
+		);
+		expect( document.querySelector( 'input' )!.value ).toBe( '7' );
+		// A control of that name that is no field the row's id can be written into posts nothing.
+		document.body.innerHTML = `<form id="cbuild-chart-delete"><fieldset name='cbuild_rows["7"]'></fieldset></form>`;
+		post( named, chart, submit );
+		expect( submit ).toHaveBeenCalledOnce();
+	} );
+
 	it( 'is not there where the table has none', () => {
 		expect(
 			drawn( without( 'picked' ) ).props.actions.map(

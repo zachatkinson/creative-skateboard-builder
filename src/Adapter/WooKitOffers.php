@@ -41,6 +41,15 @@ final class WooKitOffers implements KitOffers {
 	private ?array $held = null;
 
 	/**
+	 * Each of a kit's stored slots' sources and offered parts, read together while work is done together, by kit and
+	 * price context, so a build's slots read their kept parts in one query, not one a slot (the 1.10.0 audit's
+	 * PERF-6); null outside it.
+	 *
+	 * @var array<int, array<string, array<string, array{SlotSources, list<Part>}>>>|null
+	 */
+	private ?array $batch = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 1.8.0
@@ -75,7 +84,8 @@ final class WooKitOffers implements KitOffers {
 	 */
 	public function drop(): void {
 		if ( null !== $this->held ) {
-			$this->held = array();
+			$this->held  = array();
+			$this->batch = array();
 		}
 	}
 
@@ -123,7 +133,10 @@ final class WooKitOffers implements KitOffers {
 		if ( null !== $this->held ) {
 			$price = $this->prices->key();
 			if ( ! isset( $this->held[ $kit ][ $slot->key ][ $price ] ) ) {
-				$this->held[ $kit ][ $slot->key ][ $price ] = $this->offeredNow( $slot );
+				$this->batch[ $kit ][ $price ] ??= $this->kitNow( $kit );
+				// The kit's stored slot, read with the others; a slot whose sources are not the stored ones, as a draft's,
+				// is read alone.
+				$this->held[ $kit ][ $slot->key ][ $price ] = KitSlotOffers::taken( $this->batch[ $kit ][ $price ][ $slot->key ] ?? null, $slot, fn(): array => $this->offeredNow( $slot ) );
 			}
 			return $this->held[ $kit ][ $slot->key ][ $price ];
 		}
@@ -143,12 +156,28 @@ final class WooKitOffers implements KitOffers {
 		if ( null !== $this->held ) {
 			return $work();
 		}
-		$this->held = array();
+		$this->held  = array();
+		$this->batch = array();
 		try {
 			return $work();
 		} finally {
-			$this->held = null;
+			$this->held  = null;
+			$this->batch = null;
 		}
+	}
+
+	/**
+	 * Each of a stored kit's slots' sources and parts, read now, the kept parts of them all in one read (PERF-6): the
+	 * kit read through WooCommerce, what `KitSlotOffers` reads of it.
+	 *
+	 * @param int $kit The kit product's ID.
+	 * @return array<string, array{SlotSources, list<Part>}>
+	 */
+	private function kitNow( int $kit ): array {
+		$product = $this->products->load( $kit )[ $kit ] ?? null;
+		$slots   = null === $product ? null : WooKitReading::of( $product, $this->schemas )?->slots->all();
+		$now     = $this->clock->now()->getTimestamp();
+		return null === $slots ? array() : ( new KitSlotOffers( $this->kept, $this->clock, $this->prices, fn( array $missing ): array => $this->says( $now, ...$missing ) ) )->of( $slots );
 	}
 
 	/**

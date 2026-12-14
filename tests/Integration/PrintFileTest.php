@@ -231,8 +231,9 @@ final class PrintFileTest extends IntegrationTestCase {
 	}
 
 	// The print file and memory (D-2504): where GD is the image library, the job asks first how many pixels the memory
-	// leaves room for. At 300 DPI with the 1/8 in bleed the sheet is 2625 by 9675 pixels, about 222 MB under GD; with
-	// 64 MB left above what the request has taken, nothing is made and the note says why and how big.
+	// leaves room for. At 300 DPI with the 1/8 in bleed the sheet is 2625 by 9675 pixels; the graphic is not turned, so
+	// GD holds the sheet and its PNG writer's rows, about 194 MB (222 MB before D-3177, D-3224); with 64 MB left above
+	// what the request has taken, nothing is made and the note says why and how big.
 	public function test_where_gd_has_no_room_nothing_is_made_and_the_note_says_the_size(): void {
 		update_option( 'cbuild_settings', array() );
 		$this->under_gd();
@@ -241,7 +242,7 @@ final class PrintFileTest extends IntegrationTestCase {
 		$this->make_due_files();
 		self::assertSame( '', $this->line()->get_meta( GraphicLineKeys::PRINT, true ) );
 		self::assertFileDoesNotExist( (string) $this->service( GraphicFiles::class )->path( self::TOKEN . '.print.' . $this->item . '.png' ) );
-		self::assertContains( 'No print file was made for Deck to print: at 2,625 by 9,675 pixels it needs about 222 MB of memory, more than the server leaves for images. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box.', $this->notes() );
+		self::assertContains( 'No print file was made for Deck to print: at 2,625 by 9,675 pixels it needs about 194 MB of memory, more than the server leaves for images. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box.', $this->notes() );
 	}
 
 	public function test_where_gd_has_room_it_makes_the_file(): void {

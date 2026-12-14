@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\UserRateLimit;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use WP_Error;
+use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -149,7 +150,7 @@ abstract class BuildAbility implements Hookable {
 	 * @return array<string, mixed>|WP_Error
 	 */
 	final protected function answer( mixed $input ): array|WP_Error {
-		$wait = null === $this->limit || current_user_can( 'manage_woocommerce' ) ? 0 : ( $this->limit )()->wait( get_current_user_id() );
+		$wait = null === $this->limit || StaffCapability::held() ? 0 : ( $this->limit )()->wait( get_current_user_id() );
 		if ( $wait > 0 ) {
 			return new WP_Error( 'rest_too_many_requests', BuildArguments::tooMany( $wait ), array( 'status' => 429 ) );
 		}

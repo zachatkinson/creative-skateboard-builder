@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Domain\Graphic;
 
 use function ceil;
+use function max;
 
 /**
  * The print file and memory (M20's plan, D-2504): GD holds every image it draws the file from at once, the original
@@ -18,9 +19,23 @@ use function ceil;
  * megapixels, so a 30-megapixel original placed across it at about 21.7 megapixels needs 30 + 21.7 + 25.8 megapixels
  * at 9 bytes each, about 700 million bytes, past a 256 MB `WP_MAX_MEMORY_LIMIT`. The job asks first, and makes nothing where the memory has no room.
  *
+ * Since 1.11.0 it asks by the turn (D-3177): an unturned graphic is resampled straight onto the sheet (D-3061), so GD
+ * holds the original and the sheet, or the sheet and the PNG writer's rows, and the job asks for that lower figure.
+ *
  * @since 1.10.0
  */
 final class PrintMemory {
+
+	/**
+	 * The bytes a pixel of a GD image takes in PHP's memory: four for its colour and its row's own allocation, 4.4 to
+	 * 4.7 as measured on 12 December 2026 (D-3061).
+	 */
+	private const int IMAGE = 5;
+
+	/**
+	 * The bytes a pixel GD's PNG writer holds beside the image while it writes it: its red, green and blue (D-3061).
+	 */
+	private const int ROWS = 3;
 
 	/**
 	 * The pixels GD holds at once to make the file.
@@ -31,8 +46,15 @@ final class PrintMemory {
 	 * @param ArtSize     $art    The original's own pixels.
 	 */
 	public static function pixels( PrintLayout $layout, ArtSize $art ): int {
-		$placed = $layout->artWidth * $layout->artHeight;
-		return $art->width * $art->height + $placed + self::turned( $layout ) + $layout->width * $layout->height;
+		$sheet    = $layout->width * $layout->height;
+		$original = $art->width * $art->height;
+		if ( 0 === $layout->turn % 360 ) {
+			// Drawn straight onto the sheet (D-3061, D-3177): the two images at GD's own bytes a pixel, or the sheet and
+			// the rows its PNG writer holds, said at the nine bytes a pixel the room is counted in.
+			$bytes = max( ( $original + $sheet ) * self::IMAGE, $sheet * ( self::IMAGE + self::ROWS ) );
+			return (int) ceil( $bytes / GdMemory::BYTES_PER_PIXEL );
+		}
+		return $original + $layout->artWidth * $layout->artHeight + self::turned( $layout ) + $sheet;
 	}
 
 	/**
@@ -47,15 +69,11 @@ final class PrintMemory {
 	}
 
 	/**
-	 * The turned copy GD's `imagerotate()` makes, the turned graphic's box (`PrintLayout::box()`); none where the
-	 * graphic is not turned.
+	 * The turned copy GD's `imagerotate()` makes, the turned graphic's box (`PrintLayout::box()`).
 	 *
-	 * @param PrintLayout $layout The file's layout.
+	 * @param PrintLayout $layout The file's layout, its graphic turned.
 	 */
 	private static function turned( PrintLayout $layout ): int {
-		if ( 0 === $layout->turn % 360 ) {
-			return 0;
-		}
 		[ $across, $down ] = $layout->box();
 		return $across * $down;
 	}

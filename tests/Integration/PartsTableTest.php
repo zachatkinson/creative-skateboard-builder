@@ -373,6 +373,38 @@ final class PartsTableTest extends IntegrationTestCase {
 		self::assertSame( 'answer', $kits->together( static fn(): string => $kits->together( static fn(): string => 'answer' ) ), 'work inside work' );
 	}
 
+	/**
+	 * The 1.10.0 audit's PERF-6: a build's state read each slot's kept parts with a query of its own, seven for a kit
+	 * whose seven slots each find parts. The kit's slots' parts are read from the parts table together, once, and each
+	 * slot offers what it offered.
+	 */
+	public function test_a_builds_state_reads_its_slots_kept_parts_in_one_query(): void {
+		$slots = KitDocuments::slots();
+		foreach ( array_keys( $slots['slots'] ) as $at ) {
+			$slots['slots'][ $at ]['sources'] = array( 'categories' => array( $this->category ) );
+		}
+		$kit   = KitFactory::kit( 'Every slot sourced', array( Options::META_KIT_SLOTS => $slots ) )->get_id();
+		$state = $this->service( BuildState::class )->of( $kit, array() );
+		self::assertNotNull( $state );
+		$offered = static fn( object $state ): array => array_map( static fn( $step ): array => array_map( static fn( $option ): int => $option->part->id, array( ...$step->options->offered, ...$step->options->hidden ) ), $state->steps );
+		$table   = \CreativeBranding\SkateboardBuilder\Support\Tables::parts();
+		$read    = 0;
+		add_filter(
+			'query',
+			static function ( string $query ) use ( $table, &$read ): string {
+				if ( str_contains( $query, $table ) && str_contains( $query, 'part_id IN' ) ) {
+					++$read;
+				}
+				return $query;
+			}
+		);
+		$again = $this->service( BuildState::class )->of( $kit, array() );
+		self::assertNotNull( $again );
+		self::assertSame( 1, $read, 'the slots\' kept parts are read once' );
+		self::assertSame( $offered( $state ), $offered( $again ), 'and each slot offers what it did' );
+		self::assertGreaterThan( 1, count( array_filter( $offered( $again ) ) ), 'more than one slot finds parts' );
+	}
+
 	public function test_visitors_shown_other_prices_have_rows_of_their_own(): void {
 		$this->decks();
 		self::assertCount( 1, $this->rows( $this->deck ) );

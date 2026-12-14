@@ -41,6 +41,16 @@ function using(
 }
 
 /**
+ * Hand the chunk a pointer's move or lift where it is in or on its way, as a drag starts with a pointer down; where it
+ * fails to load, the move is lost, as a press is (the 1.10.0 audit's ALL-H-3).
+ *
+ * @param asked What to do with the chunk.
+ */
+function underway( asked: ( editor: Chunk ) => unknown ): void {
+	void loading?.then( asked, () => undefined );
+}
+
+/**
  * Move the graphic, once the chunk is in.
  *
  * @param move What the shopper asked.
@@ -212,7 +222,7 @@ export const graphicActions = {
 	 */
 	graphicDrag( event: PointerEvent ): void {
 		const pointer = pointed( event );
-		void loading?.then( ( editor ) => editor.drag( state, pointer ) );
+		underway( ( editor ) => editor.drag( state, pointer ) );
 	},
 	/**
 	 * A pointer lifted from the deck.
@@ -221,6 +231,6 @@ export const graphicActions = {
 	 */
 	graphicDrop( event: PointerEvent ): void {
 		const pointer = pointed( event );
-		void loading?.then( ( editor ) => editor.drop( state, pointer ) );
+		underway( ( editor ) => editor.drop( state, pointer ) );
 	},
 };

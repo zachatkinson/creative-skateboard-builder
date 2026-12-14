@@ -16,13 +16,16 @@ on:
   # It runs the job as a ready pull request's full run would, every project and leg, but no marker is left (D-188), and
   # `part` keeps only the legs or browser parts whose name holds it (tools/ci-pick.sh). Mutation testing takes the
   # branch's changes against main, as a pull request into main would.
+  # Every job at once, as a ready pull request's full run, leaves the marker once it passes, so the ready run and main's
+  # run skip the code it passed (#342, D-3223):
+  #   gh workflow run ci.yml --ref <branch> -f job=all
   workflow_dispatch:
     inputs:
       job:
-        description: The job to run
+        description: The job to run, or all of them, which leaves the passed-code marker
         type: choice
         required: true
-        options: [static, js, mutation, integration, suite, browsers]
+        options: [all, static, js, mutation, integration, suite, browsers]
       part:
         description: For integration or browsers, only the legs or parts whose name holds this
         type: string
@@ -227,24 +230,25 @@ jobs:
             echo "Pull request #${PR} is no longer open: this run started after it closed, and runs nothing heavy."
             heavy=false
           elif [ "${GITHUB_EVENT_NAME}" = workflow_dispatch ]; then
-            echo "A manual run: the job it names runs, whatever an earlier run passed (D-1082)."
+            echo "A manual run: the job it names, or every job, runs, whatever an earlier run passed (D-1082, D-3223)."
           elif passed="$(bash tools/ci-code-passed.sh "$code")"; then
             echo "This code (${code}) passed the full run ${passed}: the legs and mutation testing are not run again."
             heavy=false
           fi
           echo "heavy=$heavy" >> "$GITHUB_OUTPUT"
-          # A marker only from a run that does all of it: its run's conclusion says whether it passed.
-          if [ "$heavy" = true ] && [ "$full" = true ] && [ "$browsers" = every ] && [ "${GITHUB_EVENT_NAME}" != workflow_dispatch ]; then
-            echo "marker=true" >> "$GITHUB_OUTPUT"
-            mkdir -p tmp && echo "$code" > tmp/code-hash.txt
-          fi
-      # The legs and browser parts, narrowed to the part a manual run names (tools/ci-pick.sh). A step of its own,
-      # which holds no token: the step above holds one, for gh.
+          # The marker's file; the step below says whether this run leaves it (tools/ci-pick.sh, D-3223).
+          mkdir -p tmp && echo "$code" > tmp/code-hash.txt
+      # The legs and browser parts, narrowed to the part a manual run names, and whether the run leaves the marker: only
+      # one that does all of it, a manual run of every job among them, whose conclusion then says whether it passed
+      # (tools/ci-pick.sh, D-188, D-3223). A step of its own, which holds no token: the step above holds one, for gh.
       - id: pick
         env:
           EVENT: ${{ github.event_name }}
           JOB: ${{ inputs.job }}
           PART: ${{ inputs.part }}
+          FULL: ${{ steps.scope.outputs.full }}
+          BROWSERS: ${{ steps.scope.outputs.browsers }}
+          HEAVY: ${{ steps.scope.outputs.heavy }}
           LEGS: ${{ steps.scope.outputs.legs }}
           BROWSER_GROUPS: ${{ steps.scope.outputs.groups }}
           PARTS: ${{ steps.scope.outputs.parts }}
@@ -270,7 +274,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           echo "Browser shards: $(jq length <<< "$e2e"); Plugin Check, the zip and the update: $(jq length <<< "$checks")"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: steps.scope.outputs.marker == 'true'
+        if: steps.pick.outputs.marker == 'true'
         with:
           name: passed-code-${{ steps.scope.outputs.code }}
           path: tmp/code-hash.txt
@@ -292,7 +296,7 @@ jobs:
 
   static:
     name: Lint, analyse, architecture, gates, unit tests, API snapshot, audits, benchmarks, PHP 7.4 parse
-    if: github.event_name != 'workflow_dispatch' || inputs.job == 'static'
+    if: github.event_name != 'workflow_dispatch' || inputs.job == 'static' || inputs.job == 'all'
     # Pure CPU, measured on both in two runs: about 6 % faster on ARM, every step passing (D-569).
     runs-on: ubuntu-26.04-arm
     # The unit tests with Xdebug's path coverage take 9 to 11 minutes of the job here; 15 cut a green run short (D-2943).
@@ -361,7 +365,7 @@ jobs:
 
   js:
     name: TypeScript, JavaScript and CSS standards; generated types; the asset budgets
-    if: github.event_name != 'workflow_dispatch' || inputs.job == 'js'
+    if: github.event_name != 'workflow_dispatch' || inputs.job == 'js' || inputs.job == 'all'
     # Pure CPU, measured on both in two runs: about 6 % faster on ARM, every step passing (D-569).
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 15
@@ -389,7 +393,7 @@ jobs:
   mutation:
     name: Mutation testing (Infection and StrykerJS), and the release dry run
     needs: scope
-    if: needs.scope.outputs.full == 'true' && needs.scope.outputs.heavy == 'true' && (github.event_name != 'workflow_dispatch' || inputs.job == 'mutation')
+    if: needs.scope.outputs.full == 'true' && needs.scope.outputs.heavy == 'true' && (github.event_name != 'workflow_dispatch' || inputs.job == 'mutation' || inputs.job == 'all')
     runs-on: ubuntu-26.04
     # Everything on main takes Infection 11 to 14 minutes on this runner, and Stryker and the dry run two more. At
     # 15 the job was cancelled on 0.3.1's merge with nothing wrong, and the release waited on a second run (D-107).
@@ -481,7 +485,7 @@ jobs:
   integration:
     name: ${{ matrix.name }}
     needs: scope
-    if: github.event_name != 'workflow_dispatch' || inputs.job == 'integration'
+    if: github.event_name != 'workflow_dispatch' || inputs.job == 'integration' || inputs.job == 'all'
     runs-on: ubuntu-26.04
     # A matrix job always starts, so GitHub expands its names and a required check by one is found; on code that
     # passed the full run already (the scope job's heavy), every step is skipped and the job passes in seconds. A
@@ -583,7 +587,7 @@ jobs:
   suite:
     name: Integration (newest, shard ${{ matrix.shard }} of ${{ strategy.job-total }})
     needs: scope
-    if: needs.scope.outputs.heavy == 'true' && (github.event_name != 'workflow_dispatch' || inputs.job == 'suite')
+    if: needs.scope.outputs.heavy == 'true' && (github.event_name != 'workflow_dispatch' || inputs.job == 'suite' || inputs.job == 'all')
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     strategy:
@@ -634,7 +638,7 @@ jobs:
   suite-merge:
     name: Integration (newest)
     needs: [scope, suite]
-    if: ${{ !cancelled() && needs.scope.result == 'success' && needs.scope.outputs.heavy == 'true' && (github.event_name != 'workflow_dispatch' || inputs.job == 'suite') }}
+    if: ${{ !cancelled() && needs.scope.result == 'success' && needs.scope.outputs.heavy == 'true' && (github.event_name != 'workflow_dispatch' || inputs.job == 'suite' || inputs.job == 'all') }}
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
@@ -673,7 +677,7 @@ jobs:
   browser-checks:
     name: ${{ matrix.name }}
     needs: scope
-    if: needs.scope.outputs.heavy == 'true' && needs.scope.outputs.checks != '[]' && (github.event_name != 'workflow_dispatch' || inputs.job == 'browsers')
+    if: needs.scope.outputs.heavy == 'true' && needs.scope.outputs.checks != '[]' && (github.event_name != 'workflow_dispatch' || inputs.job == 'browsers' || inputs.job == 'all')
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     strategy:
@@ -754,7 +758,7 @@ jobs:
   e2e:
     name: ${{ matrix.name }}
     needs: scope
-    if: needs.scope.outputs.heavy == 'true' && needs.scope.outputs.e2e != '[]' && (github.event_name != 'workflow_dispatch' || inputs.job == 'browsers')
+    if: needs.scope.outputs.heavy == 'true' && needs.scope.outputs.e2e != '[]' && (github.event_name != 'workflow_dispatch' || inputs.job == 'browsers' || inputs.job == 'all')
     runs-on: ubuntu-26.04
     # Planned at 15 to 21 minutes of tests and three of setup; builder.spec.ts, a shard's smallest piece, took 20.5
     # on WebKit's slowest runner. 45 fits a runner twice as slow, and a hang stops well short of the old legs' 100.
@@ -851,7 +855,7 @@ jobs:
   e2e-merge:
     name: ${{ matrix.name }}
     needs: [scope, browser-checks, e2e]
-    if: ${{ !cancelled() && needs.scope.result == 'success' && needs.scope.outputs.groups != '[]' && (github.event_name != 'workflow_dispatch' || inputs.job == 'browsers') }}
+    if: ${{ !cancelled() && needs.scope.result == 'success' && needs.scope.outputs.groups != '[]' && (github.event_name != 'workflow_dispatch' || inputs.job == 'browsers' || inputs.job == 'all') }}
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     env:
@@ -907,7 +911,7 @@ jobs:
   browsers:
     name: Browser (${{ matrix.part }})
     needs: scope
-    if: needs.scope.outputs.full == 'true' && needs.scope.outputs.browsers == 'every' && needs.scope.outputs.parts != '[]' && (github.event_name != 'workflow_dispatch' || inputs.job == 'browsers')
+    if: needs.scope.outputs.full == 'true' && needs.scope.outputs.browsers == 'every' && needs.scope.outputs.parts != '[]' && (github.event_name != 'workflow_dispatch' || inputs.job == 'browsers' || inputs.job == 'all')
     runs-on: ubuntu-26.04
     # A matrix job always starts, so GitHub expands its names and a required check by one is found; on code that
     # passed the full run already (the scope job's heavy), every step is skipped and the job passes in seconds. A

@@ -197,4 +197,26 @@ final class WooKitOffersTest extends TestCase {
 		$this->offers->offered( 5, $deck );
 		self::assertCount( 3, $this->facts->asked );
 	}
+
+	/**
+	 * PERF-6 (D-3228): inside work done together, the kit is read once for its slots read together, whatever slots of
+	 * it are asked after; outside, it is not read for that at all.
+	 */
+	public function test_inside_work_a_kit_is_read_once_for_its_slots_together(): void {
+		$GLOBALS['cbuild_test_product_queries'] = array();
+		$deck                                   = self::slot( 'deck', array( 'products' => array( 20 ) ) );
+		$trucks                                 = self::slot( 'trucks', array( 'products' => array( 30 ) ) );
+		$this->offers->offered( 5, $deck );
+		self::assertSame( array(), $GLOBALS['cbuild_test_product_queries'], 'outside, no kit is read' );
+		$this->offers->together(
+			function () use ( $deck, $trucks ): void {
+				$this->offers->offered( 5, $deck );
+				$this->offers->offered( 5, $trucks );
+				self::assertCount( 1, $GLOBALS['cbuild_test_product_queries'], 'the kit once' );
+				$this->offers->offered( 6, $deck );
+				self::assertCount( 2, $GLOBALS['cbuild_test_product_queries'], 'and another kit once' );
+			}
+		);
+		unset( $GLOBALS['cbuild_test_product_queries'] );
+	}
 }

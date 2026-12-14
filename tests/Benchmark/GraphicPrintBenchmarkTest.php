@@ -167,6 +167,9 @@ final class GraphicPrintBenchmarkTest extends IntegrationTestCase {
 		$needs = $jobs->needs( $this->order, $this->item );
 		self::assertNotNull( $needs );
 		self::assertSame( $size, $needs['width'] . ' by ' . $needs['height'] );
+		// The graphic is not turned, so the job asks for the images GD holds to draw it straight onto the sheet, the
+		// lower figure, and no more (D-3177); the rise is held inside it below.
+		self::assertSame( (int) ceil( self::images( $needs['width'] * $needs['height'] ) ), $needs['megabytes'], 'an unturned graphic asks the lower figure' );
 		$limit = min( RunnerSpeed::limit( $budget ), RunnerSpeed::limit( self::CEILING ) );
 		self::say( RunnerSpeed::line( $budget ) );
 		if ( $gd ) {

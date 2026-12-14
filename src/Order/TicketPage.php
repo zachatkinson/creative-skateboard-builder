@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Inline;
 use CreativeBranding\SkateboardBuilder\Support\Sheets;
 use WC_Order;
+use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -204,6 +205,6 @@ final class TicketPage {
 	private static function mayOpen( WC_Order $order ): bool {
 		$type = get_post_type_object( $order->get_type() );
 		$cap  = null === $type ? 'edit_shop_orders' : Cast::str( $type->cap->edit_post ?? null, 'edit_shop_orders' );
-		return current_user_can( $cap, $order->get_id() ) || current_user_can( 'manage_woocommerce' ); // phpcs:ignore WordPress.WP.Capabilities.Undetermined -- The order type's own edit capability, as WooCommerce asks it (PageController.php:67).
+		return current_user_can( $cap, $order->get_id() ) || StaffCapability::held(); // phpcs:ignore WordPress.WP.Capabilities.Undetermined -- The order type's own edit capability, as WooCommerce asks it (PageController.php:67).
 	}
 }

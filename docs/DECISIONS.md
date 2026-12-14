@@ -1921,6 +1921,15 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3204 · The pick-timing test waits for each answer drawn before the next pick (#334) · 2026-12-14](#d-3204--the-pick-timing-test-waits-for-each-answer-drawn-before-the-next-pick-334--2026-12-14)
 - [D-3206 · Two WebKit phone tests wait for the pick's answer drawn before Next (#319) · 2026-12-14](#d-3206--two-webkit-phone-tests-wait-for-the-picks-answer-drawn-before-next-319--2026-12-14)
 - [D-3207 · The motion tests wait for their recorder's own end, not a 5 s poll (#277) · 2026-12-14](#d-3207--the-motion-tests-wait-for-their-recorders-own-end-not-a-5-s-poll-277--2026-12-14)
+- [D-3220 · css-what is held at 8.1 by an npm override, and svgo reads it as before · 2026-12-14](#d-3220--css-what-is-held-at-81-by-an-npm-override-and-svgo-reads-it-as-before--2026-12-14)
+- [D-3221 · The two sizes are registered not to inherit, and the graphic editor is given them where its room reads them · 2026-12-14](#d-3221--the-two-sizes-are-registered-not-to-inherit-and-the-graphic-editor-is-given-them-where-its-room-reads-them--2026-12-14)
+- [D-3222 · The width press's cost is the fold's own work; nothing in the script is cut for it · 2026-12-14](#d-3222--the-width-presss-cost-is-the-folds-own-work-nothing-in-the-script-is-cut-for-it--2026-12-14)
+- [D-3223 · A manual CI run of every job leaves the passed-code marker · 2026-12-14](#d-3223--a-manual-ci-run-of-every-job-leaves-the-passed-code-marker--2026-12-14)
+- [D-3224 · PrintMemory asks an unturned graphic's lower figure, said in the nine-byte pixels the room counts · 2026-12-14](#d-3224--printmemory-asks-an-unturned-graphics-lower-figure-said-in-the-nine-byte-pixels-the-room-counts--2026-12-14)
+- [D-3225 · The shop manager's capability is asked in one place, Support\StaffCapability · 2026-12-14](#d-3225--the-shop-managers-capability-is-asked-in-one-place-supportstaffcapability--2026-12-14)
+- [D-3226 · Site Health's verdicts are each a class of their own, and SiteHealth registers them · 2026-12-14](#d-3226--site-healths-verdicts-are-each-a-class-of-their-own-and-sitehealth-registers-them--2026-12-14)
+- [D-3227 · The purge's page reads its orders once: what ended is said from what held() read · 2026-12-14](#d-3227--the-purges-page-reads-its-orders-once-what-ended-is-said-from-what-held-read--2026-12-14)
+- [D-3228 · A build's state reads its slots' kept parts in one query, inside work done together · 2026-12-14](#d-3228--a-builds-state-reads-its-slots-kept-parts-in-one-query-inside-work-done-together--2026-12-14)
 - [D-3240 · The update keeps a graphic's file under the name the old release wrote, its token's or its stem's · 2026-12-14](#d-3240--the-update-keeps-a-graphics-file-under-the-name-the-old-release-wrote-its-tokens-or-its-stems--2026-12-14)
 
 ## The decisions
@@ -26898,6 +26907,100 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** `seen()` waits for the recorder's own end with `waitForFunction()` and no limit of its own, as the recorder ends itself by 8 s. No duration, no limit of a moment, and no test's timeout changes.
 
 **Tests.** A deliberate break: the builder held busy for 5.8 s after the press, so the recorder runs past 5 s: with the 5 s poll, 1 failed ("Timeout 5000ms exceeded while waiting on the predicate"); with the wait for the recorder's end, 1 passed. The four "fade of 150 ms or less" tests, chromium-desktop and chromium-phone, five times each under the same load: 59 of 60 passed, and none timed out in `seen()`. The one failure was another wait, `ride()`'s for the width's answer (`.cbuild[data-folded]` still there after 5 s), which the route took that long to answer with ten busy processes on ten cores: the machine's load, not this test's wait.
+
+**Status:** Accepted.
+
+### D-3220 · css-what is held at 8.1 by an npm override, and svgo reads it as before · 2026-12-14
+
+**Context.** D-3174: Dependabot alert 17, css-what before 8.1.0, reached in development only through `@wordpress/scripts` 37.2.0, `@svgr/webpack` 8.1.0, `@svgr/plugin-svgo` 8.1.0, `svgo` 3.3.5 and `css-select` 5.2.2, at 6.2.2. css-what 8 is an ES module alone (`"type": "module"`, one `exports` entry), where svgo 3.3.5 and css-select 5.2.2 load it with `require()`.
+
+**Decision.** `package.json`'s `overrides` pins `css-what` to `^8.1.0`; `npm ls css-what` shows 8.1.0 under both svgo and css-select, deduped. Node 24 (the pinned runtime, v24.22.2 here) loads an ES module through `require()`, so svgo runs on it. The plugin's build holds no SVG for svgo to read, so svgo was run on its own: an SVG whose `<style>` holds `.a > rect:not(.b), g[data-x="1"] circle:first-child` through `optimize()` with `preset-default` and `multipass` gave the same output, byte for byte, on 6.2.2 (the base checkout) and 8.1.0, the first rule matched and inlined on the rect, the second kept. `npm run build` (the one warning, postcss-calc's, as before), `npm run budget` (every line as before: the stylesheet 9,982 B, the script 14,985 B) and `npm run check` (Vitest 1,871 of 1,871) pass. The alert is met; nothing is dismissed.
+
+**Not chosen.** Dismissing the alert as code not used: svgo runs on 8.1.0, so D-3174's fallback is not needed.
+
+**Status:** Accepted.
+
+### D-3221 · The two sizes are registered not to inherit, and the graphic editor is given them where its room reads them · 2026-12-14
+
+**Context.** D-3173 (#338): `--cbuild-bar-size` and `--cbuild-stage-size` registered with `inherits: false`, and what reads them below the root changed to read them where they are set. Below the root only the graphic editor's `--cbuild-graphic-room` read them (`_graphic.scss`); the scroll padding reads them on `:root` (`_bar.scss`, `_focus.scss`).
+
+**Decision.** `_bar.scss` registers both with `@property` as a `<length>`, `inherits: false`, `initial-value: 0px`. `clearance.ts`'s one writer, `keepSize()`, writes each on the page's root and on `.cbuild-graphic__editor`, which the server renders once and the store binds only its `hidden` on, so the write is kept; the editor's room keeps its formula and its public default. A write now restyles the root and the editor, not the page.
+
+**Not chosen.** `--cbuild-graphic-room` worked out on `:root`: inherited, it would restyle the whole page again at each write. Each of the editor's ancestors set to `inherit` the two through a `:has()` rule: a selector matched against every element, and its chain is the theme's. The script writing the room itself on the editor: it would change the property's public default, which a theme may read.
+
+**Measured.** chromium-phone, the speed gate, six runs a side on lane 1 (load 4.6 to 9.0 on the base, 5.3 to 11.5 with the change, two other lanes running). The deck's trace: in the frame after the pick, the base restyled 257 elements in 25.2 and 26.2 ms (runs 2 and 4); with the change, 2 elements in 1.2 ms. The width press: median 78 ms (74 to 87) on the base, 71.5 (69 to 77) with it; the pick 44.5 (37 to 56) against 43 (40 to 48). The gate's interactions are measured before the frame after, so the restyle moved out of the next press's way, not out of this one's number.
+
+**Tests.** Red on the base build, builder.spec.ts "The bar's and the stage's sizes (#338) are kept on the page's root and the graphic editor, and inherited by nothing under them" (chromium-phone): the body read `121px` and `287px`, expected `0px`. store.test.ts "keeps both sizes on the graphic editor too, which reads them for its room": "once the script runs: expected [ '', '' ] to deeply equal [ '80px', '80px' ]". Break: the registration with `clearance.ts` as before, graphic-editor.spec.ts "keeps a turned graphic inside the deck, the deck beside its controls on one screen ..." on chromium-phone: "the deck and its first controls, together: Expected <= 450.36, Received 573.56". Budget: the stylesheet 9,982 to 10,026 B of 10,240; the script 14,985 to 15,011 B of 15,360.
+
+**Status:** Accepted.
+
+### D-3222 · The width press's cost is the fold's own work; nothing in the script is cut for it · 2026-12-14
+
+**Context.** #337, the press-cost handback's flag 3: after D-3170 the speed gate's deck moment is set by the width's press before the pick (median 96, worst 144, against 200).
+
+**Decision.** Measured, not changed. Chromium traces of the gate on chromium-phone (CPU slowed four times), base and with D-3221, and one with the script built unminified to name its functions: the press's task is about 21 to 28 ms, of which the builder's own script is about 9.6 ms (the submit's `formActions.submit` with `folding()`, `steady()` and the route's `go()` about 5 to 6 ms, the microtasks the Interactivity API renders in about 2, `reveal()`, `releaseEarly()` and the press-keeping handlers under 1 each), the fold's restyle of 62 elements 5 to 7 ms with its layout 1 ms, a jQuery delegated click handler of the page's (not the plugin's) about 3 ms, and Playwright's own hit-target listener about 1 ms. The frame after runs `steady()`'s `hold()` with the summary's focus, 4.4 to 5 ms with a restyle of 7 elements. The empty stretch of 33 to 53 ms that follows the press's task is the throttling's own spin (the task's thread time is busy, its samples all "(program)", no event inside it), so it grows with the work, not with any one step. No step of the builder's own is worth a change to the fold's behaviour: the fold is what the shopper sees at the press (D-356), and its restyle is of what changes. Measured in D-3221: median 71.5 ms, worst 77, with the change; 78 and 87 on the base.
+
+**Not chosen.** Splitting the gate's deck moment into a width moment and a pick moment: each interaction is already held to 200 ms, and the trace says which press set the number.
+
+**Status:** Accepted.
+
+### D-3223 · A manual CI run of every job leaves the passed-code marker · 2026-12-14
+
+**Context.** #342: a full set started by hand (`-f job=browsers -f form=full` and `-f job=integration`) left no passed-code marker (D-188, D-1082), so a pull request marked ready with only Markdown on top ran the whole set again on code that had passed. On 1.10.0 that cost about an hour (runs 49225533625 and 49225537191 green on facf67f2; the ready run on 69229966 ran the set again).
+
+**Decision.** `ci.yml`'s manual run offers `job=all`: every job runs, as a ready pull request's full run would, its legs, groups and parts whole. The marker's choice moves from the scope step's script to `tools/ci-pick.sh`, which the self-test reads: a run leaves it where it is full, runs every browser project and ran its legs, on a push, a pull request, or a manual run of every job with no `part` and in its full form. A manual run of one job, or of every job with `form=draft`, leaves none; `job=all` with a `part` fails. The marker's hash is unchanged (`tools/ci-code-hash.sh`, the code alone, as `paths-ignore` reads it), and `tools/ci-code-passed.sh` still takes a marker only from a ci.yml run that ended in success, so a hand-started run of every job counts once every job has passed. The secrets scan stays out of a manual run, as D-1082 has it: every later run on the code runs it, marker or not. The joined-parts form the issue offers (`browsers` and `integration` each leaving a part) is not chosen: two runs' conclusions would have to be read together, and a missed job (`static`, `js`, `mutation`, `suite`) would pass unseen.
+
+**Tests.** `tools/ci-pick-selftest.sh`: the marker from a pull request's full run, a push that runs everything and a manual run of every job; none from a manual run of one job, a draft's form, fewer browser projects, or a run that skipped the legs; `job=all` with a part fails; every job and its dependent jobs run on `job=all`; and ci.yml uploads by the pick step's answer. Red on the old workflow and script: 12 cases failed, among them "FAILED: a manual run of every job, whole and in full, leaves it" and "FAILED: and ci.yml uploads the marker by what this script says". Break: `ci-pick.sh` leaving the marker on any manual run, "FAILED: a manual run of one job leaves none". actionlint 1.7.12 and zizmor pass (`tools/workflow-lint.sh`), ShellCheck 0.11.0 clean, `tools/landing-selftest.sh` holds. Not run on GitHub: the first `gh workflow run ci.yml --ref <branch> -f job=all` proves it live.
+
+**Status:** Accepted.
+
+### D-3224 · PrintMemory asks an unturned graphic's lower figure, said in the nine-byte pixels the room counts · 2026-12-14
+
+**Context.** D-3177 has `PrintMemory` ask by the turn: the lower figure where the graphic is not turned, the turned figure where it is, held by a benchmark. The job compares the pixels `PrintMemory::pixels()` gives with `GdRoom::room()`, which counts the memory free at `GdMemory::BYTES_PER_PIXEL`, nine bytes a pixel, and `megabytes()` says the same pixels at nine bytes for the note.
+
+**Decision.** `pixels()` keeps its signature and unit. Where the turn is a whole number of turns (0 or 360), it gives D-3061's measured bound in bytes, the original and the sheet at five bytes a pixel or the sheet and the PNG writer's three more, whichever is more, divided by nine and rounded up; so the room's check and the note both read the lower figure with no new member. A turned graphic asks as before: the original, the placed copy, the turned box and the sheet at nine bytes each. The five and three are `PrintMemory`'s private constants, the figures `GraphicPrintBenchmarkTest` already held the rise to. For the benchmark's 30-megapixel photo on the 8.5 by 32.5 in deck it asks 267 MB at 300 DPI and 788 MB at 600 DPI, where it asked 693 MB and 1,998 MB; a 256 MB shop is still refused at both.
+
+**Tests.** `PrintMemoryTest`: an unturned graphic (none and a full turn) needs the original and the sheet, or the sheet and the writer's rows, each side of the `max`; the benchmark's files ask 267 MB and 788 MB. Red on the old code: "Failed asserting that 58795625 is identical to 25439237", "Failed asserting that 591 is identical to 267". Break: five bytes as four, "Failed asserting that 213 is identical to 267". `GraphicPrintBenchmarkTest` now holds the ask to the images GD holds, rounded up, and the rise inside it: on lane 1 on 14 December at a load of 5 to 7, the 300 DPI file rose 240.9 MB of the 267 asked in 3,137 ms, the 600 DPI file 768.1 MB of the 788 asked in 9,328 ms.
+
+**Status:** Accepted.
+
+### D-3225 · The shop manager's capability is asked in one place, Support\StaffCapability · 2026-12-14
+
+**Context.** The 1.10.0 audit's ALL-G-7: `current_user_can( 'manage_woocommerce' )` was written in nine places beside `Admin\Capability::held()`, which the Adapter, Install and Support layers may not reach (deptrac), and `Health\NameKeyAction` restated `Admin\PostedAction`'s capability and nonce checks.
+
+**Decision.** `Support\StaffCapability::held()` (@since 1.11.0) asks it, written out once, as Plugin Check reads the capability a call names (D-2346); every layer may reach Support. `Admin\Capability::held()` asks it, and the abilities, the state route, the builder page, the ticket page, the graphic owners' adapter, the inline migrations' rule and `NameKeyAction` ask it in place of the literal. The two places that hand WordPress the capability's name rather than ask it, the menu's `add_submenu_page()` and the private post types' capabilities, keep it written out for the same reason. `NameKeyAction` keeps its own nonce check: it is an `admin-post.php` action with no `cbuild_action` field, and its refusal sends the shop back to Site Health in its own words, where `PostedAction`'s `check_admin_referer()` would die with WordPress's generic message; what it restated, the capability, it now asks of the one place.
+
+**Tests.** `StaffCapabilityTest`: no file of `src/` or `templates/` but `StaffCapability` asks the capability by name. Red: the nine files listed. Break: the literal written back in `WooGraphicOwners::isStaff()`, "+ 0 => 'src/Adapter/WooGraphicOwners.php'". `PostedActionTest`'s list of the Admin files that name it is `BuilderHooks.php` alone now.
+
+**Status:** Accepted.
+
+### D-3226 · Site Health's verdicts are each a class of their own, and SiteHealth registers them · 2026-12-14
+
+**Context.** The 1.10.0 audit's ALL-G-3 (should-fix): `Health\SiteHealth` was the registrar of the plugin's Site Health tests, its REST routes and its Info section, and held the five tests' verdicts in the shop's words besides, 494 lines.
+
+**Decision.** Split to cohesion, one job a class (D-1458): `IndexVerdict`, `JobsVerdict`, `NetworkVerdict`, `PicturesVerdict` (with the parts it names) and `CatalogueVerdict` each say one test's result, and `CheckLink` gives the link to the Catalogue check four of them share; all `@since 1.11.0`. `SiteHealth` keeps its constants, its `with…()` copies, `register()`, `routes()`, `tests()` and `info()`, and its public `index()`, `jobs()`, `network()`, `pictures()` and `catalogue()`, which Site Health, the routes and the tests call, each now asking its verdict; so nothing registered or answered changes, and a request begun on 1.10.0 that holds its `SiteHealth` reaches only what that class has. 333 lines are left in it.
+
+**Tests.** The suites that read the tests, unchanged: `SiteHealthTest` (23), `GraphicsUsedTest`, `GripRenditionsTest`, `GraphicNamesTest` and `StateRouteTest`, 132 in all, pass. `CountsInWordsTest` reads each count in words from the verdict's file now. Break: the pictures' good verdict given `TEST_INDEX`'s ID, two of `SiteHealthTest` fail ("Failed asserting that two arrays are identical", "Failed asserting that two strings are identical").
+
+**Status:** Accepted.
+
+### D-3227 · The purge's page reads its orders once: what ended is said from what held() read · 2026-12-14
+
+**Context.** The 1.10.0 audit's PERF-7: `GraphicPurge` asks `GraphicOrders::held()` for a page's orders and then `EndedOrders::of()`, whose `WooGraphicOrders::ended()` asked WooCommerce for the same orders again; and the purge's benchmark held no orders, so neither read was measured.
+
+**Decision.** No port changes (D-1351 holds the shipped interfaces as they are). `WooGraphicOrders` keeps the orders its last `held()` asked for and the `WC_Order`s it found; an `ended()` for orders that were all among them answers from those, by `OrderEnd::is()` on each one's status and its modified date, as its own query would (`held()` reads every status and the bin's, a superset of the ended ones), and reads WooCommerce only for an order `held()` was not asked. Each `ended()` lets the kept orders go, so nothing is held past the page or answered stale later in the request.
+
+**Tests.** `GraphicReleaseTest::test_the_orders_a_page_holds_are_read_once_for_both_questions`: an open, a cancelled and a binned order; after `held()`, `ended()` makes no query, says what a fresh adapter's `ended()` says, the cancelled order alone, and an order `held()` wasn't asked is read. Red: "what ended is read from the orders just read. Failed asserting that 1 is identical to 0." Break: the kept orders not filtered by status, "and says what a read of its own says. Failed asserting that two arrays are equal." `GraphicPurgeBenchmarkTest::test_a_page_of_graphics_held_by_orders_reads_its_orders_once`, new: 200 graphics each held by an order, half cancelled; the orders are asked by `held()` alone. Red: "+ 1 => 'ended'". On lane 1 at a load of 9 to 11: 31 to 33 ms, 18 queries where it made 20.
+
+**Status:** Accepted.
+
+### D-3228 · A build's state reads its slots' kept parts in one query, inside work done together · 2026-12-14
+
+**Context.** The 1.10.0 audit's PERF-6: `BuildState::candidates()` asked `Kits::offered()` slot by slot, and `WooKitOffers` read each slot's kept parts from the parts table with a query of its own, seven for a kit whose seven slots find parts.
+
+**Decision.** No port changes (D-1351). `BuildState::candidates()` runs its slots inside `Kits::together()`, which `WooKits` has had since 1.8.0. Inside it, the first `offered()` for a kit reads every stored slot of that kit: each slot's finds as before, then the kept parts of them all in one `KeptPartFacts::fresh()`, so one parts-table read, and each slot's parts from it by `WooSlotParts::of()`, which chooses by the slot's own finds. A slot whose sources are not the stored ones, as a draft's, is read alone as before. The reading together is `Adapter\KitSlotOffers` (@since 1.11.0), so it is mutated apart from the kit's reading through WooCommerce (`WooKitOffers::kitNow()`, in Infection's global ignore with `PartsTableTest` named). What is read together is held for the work's length and let go with `drop()`, as the held slots are, so a part that moves inside is still seen.
+
+**Tests.** `PartsTableTest::test_a_builds_state_reads_its_slots_kept_parts_in_one_query`: a kit whose seven slots each find parts; a build's state reads the parts table once and offers what it did. Red: "the slots' kept parts are read once. Failed asserting that 7 is identical to 1." Break: no slot taken as the stored one, "Failed asserting that 8 is identical to 1." The parts and state suites (218 integration tests) pass. `StateRouteBenchmarkTest` on lane 1, 14 December: 38 queries cold and 14 warm at most where it asked 44 and 20; its times are the machine's load's (the cold p95 over its 80 ms with and without this change, 81.7 ms before it at a load of 7 to 11, and 68.0 ms with it at a load of 5 to 11).
 
 **Status:** Accepted.
 

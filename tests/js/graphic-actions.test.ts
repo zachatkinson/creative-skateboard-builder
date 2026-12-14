@@ -310,6 +310,36 @@ describe( 'a chunk that fails to load', () => {
 		vi.doUnmock( '../../assets/src/builder/graphic/index' );
 	} );
 
+	// The 1.10.0 audit's ALL-H-3: a pointer moving or lifted while the chunk is on its way, which then fails to load,
+	// is lost as a press is, and leaves no rejection unhandled.
+	it( 'loses a drag and a drop on a chunk that fails to load, with no rejection unhandled', async () => {
+		await chunk();
+		vi.resetModules();
+		vi.doMock( '../../assets/src/builder/graphic/index', () => {
+			throw new Error( 'The chunk did not load.' );
+		} );
+		const fresh =
+			await import( '../../assets/src/builder/graphic-actions' );
+		const unhandled: unknown[] = [];
+		const heard = ( reason: unknown ): void => {
+			unhandled.push( reason );
+		};
+		process.on( 'unhandledRejection', heard );
+		const pointer = {
+			pointerId: 1,
+			clientX: 0,
+			clientY: 0,
+		} as PointerEvent;
+		fresh.graphicActions.graphicGrab( pointer );
+		fresh.graphicActions.graphicDrag( pointer );
+		fresh.graphicActions.graphicDrop( pointer );
+		await expect( fresh.chunk() ).rejects.toThrow();
+		await new Promise( ( done ) => setTimeout( done, 0 ) );
+		process.off( 'unhandledRejection', heard );
+		expect( unhandled ).toEqual( [] );
+		vi.doUnmock( '../../assets/src/builder/graphic/index' );
+	} );
+
 	it( 'sends Remove graphic as its plain form, and nothing where its element is no form', async () => {
 		await chunk();
 		vi.resetModules();

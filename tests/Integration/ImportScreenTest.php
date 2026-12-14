@@ -449,6 +449,22 @@ final class ImportScreenTest extends IntegrationTestCase {
 		self::assertStringNotContainsString( 'value="confirm"', self::drawn( $screen ) );
 	}
 
+	/**
+	 * The 1.10.0 audit's ALL-I-6: each ID on the page once, its forms' nonces among them, while it asks for a file and
+	 * while a file waits.
+	 */
+	public function test_each_id_on_the_page_is_printed_once(): void {
+		$part = self::part( 'A' );
+		$this->as( 'shop_manager' );
+		$twice = static function ( string $page ): array {
+			preg_match_all( '/\sid="([^"]+)"/', $page, $ids );
+			return array_keys( array_filter( array_count_values( $ids[1] ), static fn( int $count ): bool => $count > 1 ) );
+		};
+		self::assertSame( array(), $twice( self::drawn( $this->screen() ) ), 'asking for a file' );
+		$this->read( "id,wheelbase\n{$part->get_id()},14\n" );
+		self::assertSame( array(), $twice( self::drawn( $this->screen() ) ), 'a file waiting' );
+	}
+
 	public function test_a_file_is_shown_before_anything_is_written_and_written_once_confirmed(): void {
 		$deck  = self::part( 'DK-7750', array( 'deck_width' => '7.7500' ) );
 		$other = self::part( 'DK-8000', array(), 'Indy & "Co" <b>' );
