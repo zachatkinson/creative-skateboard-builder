@@ -1969,6 +1969,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3412 · The editor's plain form is taken by GraphicFormAnswer, and GraphicForm's hook calls it · 2026-12-14](#d-3412--the-editors-plain-form-is-taken-by-graphicformanswer-and-graphicforms-hook-calls-it--2026-12-14)
 - [D-3413 · One call with PHP's warnings held off the page is Support\Quietly::run() · 2026-12-14](#d-3413--one-call-with-phps-warnings-held-off-the-page-is-supportquietlyrun--2026-12-14)
 - [D-3414 · The staff rule is asked with the order's own type everywhere, and the ticket reads the type's capability through it · 2026-12-14](#d-3414--the-staff-rule-is-asked-with-the-orders-own-type-everywhere-and-the-ticket-reads-the-types-capability-through-it--2026-12-14)
+- [D-3416 · The folder's print files are listed by PrintFile::of() · 2026-12-14](#d-3416--the-folders-print-files-are-listed-by-printfileof--2026-12-14)
 
 ## The decisions
 
@@ -27488,5 +27489,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** `Support\StaffSeesOrder`, new in 1.11.0 since `StaffSeesGraphic` is shipped (D-1351), asks `StaffSeesGraphic::may()` with the order's own type: `of()` from an order, `byId()` from an ID, false where there is no such order. The boxes, the decisions, the graphics' staff port and the ticket ask it; the ticket keeps `manage_woocommerce` beside it, as WooCommerce does (PageController.php:67).
 
 **Tests.** Two `OneReaderTest` cases: `get_post_type_object(` in `StaffSeesGraphic.php` alone, and `StaffSeesGraphic::may(` in `StaffSeesOrder.php` alone. Red before: "+'src/Order/TicketPage.php'" and "+'src/Adapter/WooGraphicStaff.php', +'src/Order/BuildBox.php', +'src/Order/GraphicReviewActions.php', +'src/Order/GraphicReviewBox.php'". `GraphicReviewTest`'s order clerk case and `WorkshopTest`'s hold the behaviour.
+
+**Status:** Accepted.
+
+### D-3416 · The folder's print files are listed by PrintFile::of() · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-E-6, graded minor. `GraphicPrintFiles::listed()` keyed each name by `substr( $name, 0, 32 )`, a second reading of a print file's name beside `PrintFile::of()` and `GraphicStem::DIGITS`.
+
+**Decision.** The listing is keyed by `PrintFile::of( $name ) ?? ''`; a name that is no print file's goes under the empty key, which no prefix reads. `prints()` checks each name by `PrintFile::of()` as before, so what it answers is unchanged.
+
+**Tests.** None new: a tidy with no change of what is answered, held by `GraphicPrintFilesTest` and the integration tests of the batch's listing (D-2729).
 
 **Status:** Accepted.
