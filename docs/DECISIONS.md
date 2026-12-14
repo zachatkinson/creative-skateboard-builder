@@ -1228,6 +1228,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2773 · The audit checks the plugin against replacements of what WordPress and WooCommerce provide · 2026-12-09](#d-2773--the-audit-checks-the-plugin-against-replacements-of-what-wordpress-and-woocommerce-provide--2026-12-09)
 - [D-2774 · 1.10.0 stays a minor release; 2.0.0 is the milestone before the first outside shop · 2026-12-09](#d-2774--1100-stays-a-minor-release-200-is-the-milestone-before-the-first-outside-shop--2026-12-09)
 - [D-2775 · What's left before the first outside shop is one list in the roadmap · 2026-12-09](#d-2775--whats-left-before-the-first-outside-shop-is-one-list-in-the-roadmap--2026-12-09)
+- [D-3464 · slevomat/coding-standard types every class constant, puts constants first and sorts the use lines · 2026-12-14](#d-3464--slevomatcoding-standard-types-every-class-constant-puts-constants-first-and-sorts-the-use-lines--2026-12-14)
 - [D-3468 · The duplication lists only shrink, but by a decision: the gate reads them at the merge base with main · 2026-12-14](#d-3468--the-duplication-lists-only-shrink-but-by-a-decision-the-gate-reads-them-at-the-merge-base-with-main--2026-12-14)
 - [D-3469 · The update's call reader hands both passes each token's neighbours, and the clone it left goes · 2026-12-14](#d-3469--the-updates-call-reader-hands-both-passes-each-tokens-neighbours-and-the-clone-it-left-goes--2026-12-14)
 - [D-3470 · A clone that lies wholly in two files' heads is no clone · 2026-12-14](#d-3470--a-clone-that-lies-wholly-in-two-files-heads-is-no-clone--2026-12-14)
@@ -27781,6 +27782,24 @@ And `tools/integration-shards.php` and `tools/e2e-shards.mjs` are the same greed
 **Decision.** `tools/upgrade/capture.mjs`'s `keepFailed()` keeps the picture, on CBUILD_CAPTURE_TIMEOUT, and the HTML, and says where, or that the picture was not kept and why. Both scripts call it. The splitters keep their own keys, a class's name and a spec's path, as each suite's reports name them; a self-test gives both the same eight files and weights, with ties, a file not weighed and a weight at the median, and compares their plans. Their name-order tie-break differs on mixed case (PHP's byte order against `localeCompare()`), which no class or spec name of the suites meets; the case uses names in one case.
 
 **Tests.** `tools/site-tools-selftest.sh`: screens.mjs on the busy page, with a 500 ms wait for its picture. Red before: "FAILED: screens.mjs says when the failed screen's picture was not kept, and still fails (ALL-I2-3)". And the two plans compared; with e2e-shards.mjs's name order reversed in a copy, its plan put EchoTest in shard 1 where the PHP plan puts DeltaTest, so the case fails on a drift.
+
+**Status:** Accepted.
+
+### D-3464 · slevomat/coding-standard types every class constant, puts constants first and sorts the use lines · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-C-11 (151 untyped class constants in 22 files against 68 typed), ALL-C-12 (properties declared after the constructor that sets them) and ALL-C-15 (use statements out of order, and one with no blank line before the guard). Each is a style the code mostly keeps and no tool holds. Zach approved slevomat/coding-standard as a dev tool on 14 December, with only the sniffs for those three turned on.
+
+**Decision.**
+
+- `slevomat/coding-standard` is a dev dependency, pinned at 8.22.1: the last release on PHP_CodeSniffer 3, which WordPress's standards need (8.23.0 and later need PHP_CodeSniffer 4).
+- `phpcs.xml` turns on three sniffs, and `composer lint` runs them with zero warnings:
+  - `TypeHints.ClassConstantTypeHint`, native types on. Every class constant in the lint's scope carries its type. The 26 files the main file and `uninstall.php` load are left out: they must parse on PHP 7.4, where gate 39 refuses a typed constant. `tests/Unit/LintScopeTest.php` holds the two lists to each other.
+  - `Classes.ClassStructure`, with three groups: the `use` lines of traits, then constants and enum cases, then every other member in any order. The order the project writes is constants, properties, the constructor and the methods, with one exception: a property a wither sets sits beside that wither with its version note (ArtPlacing, GraphicApproval and others). The sniff's groups are fixed member kinds and have no place for a property beside a method, so holding properties before the constructor would flag every wither's property (76 findings over 40 files). The sniff holds the part it can express. The rest stays the review's, and STANDARDS.md writes the whole order down.
+  - `Namespaces.AlphabeticallySortedUses`: the `use` statements in order, classes, then functions, then constants.
+- PHPCompatibility's `Keywords.ForbiddenNames.arrayFound` reads an enum's `const array NAME` as a constant named `array` (Unit, SpecKey, Severity, MessageCode), so it is excluded in `phpcs.xml`. A function or class named `array` is PHP's own parse error, so nothing is lost.
+- phpcbf typed 526 constants and sorted 160 `use` blocks. The 54 it could not type, each set from an expression, were typed by hand from their values. It moved three private constants and one enum's cases to the top. By hand: `SpecImport`'s `$reader` and `$planner` move above the constructor (ALL-C-12's two that no wither sets), and `SavedSources` gets its blank line. PresetCheck's `$at_` is `$found_at` (ALL-C-15).
+
+**Tests.** `LintScopeTest::test_the_constant_type_sniff_leaves_out_the_files_loaded_below_the_floor_and_no_other`. Red, with `src/Support/Tables.php` dropped from the sniff's exclusions: "phpcs.xml leaves out of the constant type sniff exactly the files gate 39 reads. Failed asserting that two arrays are identical." The rest is a tidy that `composer lint`, `composer analyse`, gate 39 and the unit suite (5,323 tests) hold.
 
 **Status:** Accepted.
 
