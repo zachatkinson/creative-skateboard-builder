@@ -26,7 +26,7 @@ final class CartPricingTest extends TestCase {
 
 	private const KIT = 77;
 
-	private const PICKS = BuildCartTest::PICKS;
+	private const PICKS = Shop::COMPLETE;
 
 	private const QUANTITIES = BuildCartTest::QUANTITIES;
 

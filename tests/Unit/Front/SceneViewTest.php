@@ -9,28 +9,24 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
-use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\PartColour;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\ImageFacts;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Renditions;
 use CreativeBranding\SkateboardBuilder\Front\SceneView;
-use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
 use CreativeBranding\SkateboardBuilder\Service\State;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeComposedLayers;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeBushingColours;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakePartColours;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeWheelFaces;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeWheelPacks;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerImages;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerRenditions;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -84,8 +80,8 @@ final class SceneViewTest extends TestCase {
 	 * @param array<string, int>        $picks    The picks.
 	 */
 	private function state( ?array $settings, array $picks = self::PICKS ): State {
-		$this->kits->add( self::KIT, Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, $settings ), Shop::parts() );
-		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, $picks, null, State::REVIEW );
+		$this->kits->add( self::KIT, KitDocuments::kit( settings: $settings ), Shop::parts() );
+		$state = ( Answers::buildState( $this->kits ) )->of( self::KIT, $picks, null, State::REVIEW );
 		self::assertNotNull( $state );
 		return $state;
 	}

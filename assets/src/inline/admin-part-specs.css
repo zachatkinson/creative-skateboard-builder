@@ -150,5 +150,5 @@
 /* What the last save refused, beside its field with no script, in WordPress's error red (D-2398). */
 .cbuild-part-problem {
 	display: block;
-	color: #d63638;
+	color: var(--cbuild-admin-error, #d63638);
 }

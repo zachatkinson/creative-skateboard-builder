@@ -14,6 +14,8 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PaidBack;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PlacedArt;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintFloor;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintBand;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtView;
@@ -24,6 +26,7 @@ use CreativeBranding\SkateboardBuilder\Port\PrintJobs;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
 use CreativeBranding\SkateboardBuilder\Service\PlacedGraphic;
+use CreativeBranding\SkateboardBuilder\Words\PaidBackWords;
 use CreativeBranding\SkateboardBuilder\Words\PrintsAtWords;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
 use CreativeBranding\SkateboardBuilder\Words\UnpaidWords;
@@ -69,7 +72,7 @@ final class GraphicReviewView {
 		$lines    = array();
 		foreach ( ( $this->reviews )()->lines( $order->get_id() ) as $item => $found ) {
 			// Whether white prints, so the proof shows the wood where it doesn't, as the shopper's did (D-2827).
-			$lines[] = array( 'white' => $settings->whitePrints() ) + $this->line( $order, $item, $found, $reasons, $settings->bleedMicrometres() );
+			$lines[] = array( 'white' => $settings->whitePrints() ) + $this->line( $order, $item, $found, $reasons, $settings->bleedMicrometres(), PrintFloor::of( $settings ) );
 		}
 		return $lines;
 	}
@@ -84,9 +87,11 @@ final class GraphicReviewView {
 	 * @param array<string, string>                                   $reasons The reasons to refuse it for, by key.
 	 * @param int                                                     $bleed   The shop's bleed, in micrometres, which
 	 *                                                                         the proof draws (D-2511).
+	 * @param int                                                     $floor   The shop's least DPI, which the art's
+	 *                                                                         band is worked out against (D-3329).
 	 * @return array<string, mixed>
 	 */
-	private function line( WC_Order $order, int $item, array $found, array $reasons, int $bleed ): array {
+	private function line( WC_Order $order, int $item, array $found, array $reasons, int $bleed, int $floor ): array {
 		[ 'line' => $line, 'review' => $review, 'print' => $file ] = $found;
 		$product = $order->get_item( $item );
 		$graphic = ( $this->store )()->find( $line->token );
@@ -94,7 +99,7 @@ final class GraphicReviewView {
 		if ( null !== $graphic ) {
 			// With its truck holes as sold, as the shopper's proof drew them (D-2827).
 			$size = $line->size( $bleed );
-			$art  = ArtView::of( new PlacedGraphic( $line->kit, $line->deck, $graphic, $size, PlacedArt::check( $size, new ArtSize( $graphic->width, $graphic->height ), $line->placement ) ) );
+			$art  = ArtView::of( new PlacedGraphic( $line->kit, $line->deck, $graphic, $size, PlacedArt::check( $size, new ArtSize( $graphic->width, $graphic->height ), $line->placement, $floor ) ) );
 		}
 		$approved = ReviewState::Approved === $review->state;
 		$decided  = $review->decided();
@@ -107,6 +112,8 @@ final class GraphicReviewView {
 			'state'     => ReviewWords::state( $review->state, $review->refunded, $review->byHand, PaidBackLine::day( $product ) ),
 			// The mark is offered while the shop owes the deck by hand (#330, D-3176).
 			'owed'      => PaidBack::owed( $review, PaidBackLine::of( $product ) ),
+			// Ticked before the mark is sent, as WooCommerce's own refund asks first (D-3295).
+			'confirm'   => PaidBackWords::confirm(),
 			'reason'    => ReviewWords::told( $review->reason ),
 			'decided'   => $decided,
 			// The refusal button says how the deck is paid back, asked only while it is offered (D-3161).
@@ -121,6 +128,9 @@ final class GraphicReviewView {
 			'shown'     => null === $graphic ? '' : GraphicShown::address( $line->token, $order->get_id() ),
 			'art'       => $art,
 			'dpi'       => $line->dpi,
+			// Under the sharp line, the cart ordered it once the shopper confirmed it may print a little soft, as one under
+			// the floor isn't ordered (#323, D-3182; the pre-audit walkthrough's defect 12, D-3293).
+			'soft'      => $line->dpi < PrintBand::SHARP,
 			'action'    => admin_url( 'admin-post.php' ),
 			'nonce'     => wp_create_nonce( GraphicReviewActions::nonce( $order->get_id(), $item ) ),
 			'download'  => $approved && '' !== $file ? GraphicReviewActions::download( $order->get_id(), $item ) : '',

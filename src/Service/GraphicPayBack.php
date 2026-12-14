@@ -74,14 +74,7 @@ final class GraphicPayBack {
 			return PayBackRefusal::Missing;
 		}
 		// Under the line's hold, so a double press records the refund once.
-		if ( ! $this->locks->lock( $order, $item, $this->clock->now()->getTimestamp() ) ) {
-			return PayBackRefusal::Busy;
-		}
-		try {
-			return $this->marked( $order, $item, $by, $note, $failed );
-		} finally {
-			$this->locks->unlock( $order, $item );
-		}
+		return ReviewHold::during( $this->locks, $this->clock, $order, $item, fn (): ?PayBackRefusal => $this->marked( $order, $item, $by, $note, $failed ), PayBackRefusal::Busy );
 	}
 
 	/**
@@ -120,12 +113,15 @@ final class GraphicPayBack {
 		if ( ! PaidBack::owed( $found['review'], $paid ) ) {
 			return null === $paid ? PayBackRefusal::Missing : PayBackRefusal::Paid;
 		}
+		// Marked before the refund is recorded: WooCommerce sends its refund email as it records it, and the email's deck
+		// line reads the mark, so it says the deck is refunded (the pre-audit walkthrough's defect 5, D-3290).
+		$this->lines->keep( $order, $item, new PaidBack( $by, $this->clock->now() ) );
 		$failure = $this->lines->record( $order, $item, $found['review']->reason );
 		if ( null !== $failure ) {
+			$this->lines->forget( $order, $item );
 			$this->notes->note( $order, sprintf( $failed, $failure ), false );
 			return PayBackRefusal::NotRecorded;
 		}
-		$this->lines->keep( $order, $item, new PaidBack( $by, $this->clock->now() ) );
 		$this->notes->note( $order, $note, false );
 		return null;
 	}

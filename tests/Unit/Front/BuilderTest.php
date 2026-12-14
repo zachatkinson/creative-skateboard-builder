@@ -20,29 +20,23 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\BoardPicture;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\LayerFile;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\DeckThumbnail;
-use CreativeBranding\SkateboardBuilder\Front\Delivery;
 use CreativeBranding\SkateboardBuilder\Front\GuidedStart;
-use CreativeBranding\SkateboardBuilder\Front\PageRenderer;
 use CreativeBranding\SkateboardBuilder\Front\SceneView;
-use CreativeBranding\SkateboardBuilder\Front\ShippingWords;
-use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 use CreativeBranding\SkateboardBuilder\Port\PartRanks;
-use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\BuildSwaps;
 use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
 use CreativeBranding\SkateboardBuilder\Service\State;
+use CreativeBranding\SkateboardBuilder\Service\ShopFit;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeComposedLayers;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeShippingZones;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerImages;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerRenditions;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use PHPUnit\Framework\TestCase;
 
 final class BuilderTest extends TestCase {
@@ -79,8 +73,8 @@ final class BuilderTest extends TestCase {
 
 	private function builder(): Builder {
 		return new Builder(
-			new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ),
-			( new StateAnswer( new InMemoryPartCards(), new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )->withArtwork( new LayerArtwork( $this->layers, $this->renditions ) ),
+			Answers::buildState( $this->kits ),
+			( Answers::state( $this->kits ) )->withArtwork( new LayerArtwork( $this->layers, $this->renditions ) ),
 			new BuilderView()
 		);
 	}
@@ -92,7 +86,7 @@ final class BuilderTest extends TestCase {
 		$link  = BuildLink::read( array( 'deck' => '102' ) );
 		self::assertArrayNotHasKey( 'scene', ( $this->builder()->withScene( $scene )->show( self::KIT, $link, self::BASE ) ?? array() )['view'] ?? array(), 'a kit saved before 1.4.0' );
 
-		$this->kits->add( self::KIT, Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, array( 'schema_version' => 1, 'view_3d' => true ) ), Shop::parts() );
+		$this->kits->add( self::KIT, KitDocuments::kit( settings: array( 'schema_version' => 1, 'view_3d' => true ) ), Shop::parts() );
 		$view = ( $this->builder()->withScene( $scene )->show( self::KIT, $link, self::BASE ) ?? array() )['view'] ?? array();
 		self::assertSame( 102, $view['scene']['deck']['part'] ?? null );
 		self::assertArrayNotHasKey( 'scene', $this->show( $link )['view'], 'a builder given no scene' );
@@ -105,6 +99,17 @@ final class BuilderTest extends TestCase {
 		$shown = $this->builder()->show( self::KIT, $link, $base );
 		self::assertNotNull( $shown );
 		return $shown;
+	}
+
+	/**
+	 * The build's steps, as its rail shows them, the review left off (ALL-K4-13: read through the view, not a private
+	 * method).
+	 *
+	 * @param BuildLink $link The address.
+	 * @return list<string>
+	 */
+	private function steps( BuildLink $link ): array {
+		return array_values( array_diff( array_column( $this->show( $link )['view']['progress'], 'key' ), array( 'review' ) ) );
 	}
 
 	/**
@@ -343,7 +348,7 @@ final class BuilderTest extends TestCase {
 	// Spec (configurator): Settings (D-255), the stage's side and the board's size on a desktop.
 	public function test_the_kits_layout_puts_the_stage_on_its_side_at_its_size(): void {
 		self::assertSame( array( 'stageRight' => false, 'balanced' => false, 'subtle' => false ), $this->show( new BuildLink() )['view']['layout'], 'left, large and playful unless the kit says' );
-		$kit = Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, array( 'schema_version' => 1, 'stage_side' => 'right', 'board_size' => 'balanced', 'motion' => 'subtle' ) );
+		$kit = KitDocuments::kit( layout: array( 'schema_version' => 1, 'stage_side' => 'right', 'board_size' => 'balanced', 'motion' => 'subtle' ) );
 		$this->kits->add( self::KIT, $kit, Shop::parts() );
 		self::assertSame( array( 'stageRight' => true, 'balanced' => true, 'subtle' => true ), $this->show( new BuildLink() )['view']['layout'] );
 	}
@@ -653,7 +658,6 @@ final class BuilderTest extends TestCase {
 		self::assertSame( array( false, 'https://shop.test/101.jpg' ), array( $card['drawn'], $card['src'] ) );
 
 		// An image with no pixels across or along has no shape to draw at, rather than dividing by nothing.
-		$drawn = new \ReflectionMethod( DeckThumbnail::class, 'drawn' );
 		$board = static fn( int $width, int $height ): array => array(
 			'layers' => array(
 				array(
@@ -666,13 +670,13 @@ final class BuilderTest extends TestCase {
 				),
 			),
 		);
-		self::assertNull( $drawn->invoke( null, $board( 420, 0 ) ) );
-		self::assertNull( $drawn->invoke( null, $board( 0, 1626 ) ) );
-		$sized = $drawn->invoke( null, $board( 420, 1626 ) );
+		self::assertNull( DeckThumbnail::drawn( $board( 420, 0 ) ) );
+		self::assertNull( DeckThumbnail::drawn( $board( 0, 1626 ) ) );
+		$sized = DeckThumbnail::drawn( $board( 420, 1626 ) );
 		self::assertIsArray( $sized );
 		self::assertSame( '29px', $sized['sizes'] );
 		// Rounded up, never down: 112 × 410 / 1626 is 28.24, and a card 28 pixels wide would be drawn short of its box.
-		$up = $drawn->invoke( null, $board( 410, 1626 ) );
+		$up = DeckThumbnail::drawn( $board( 410, 1626 ) );
 		self::assertIsArray( $up );
 		self::assertSame( '29px', $up['sizes'] );
 	}
@@ -708,8 +712,6 @@ final class BuilderTest extends TestCase {
 	// height, or an image with no file, preloads nothing, rather than dividing by nothing or asking for no address;
 	// and a source that is not a map is not read.
 	public function test_a_deck_cards_preload_and_small_picture_need_a_height_a_file_and_sources_that_are_maps(): void {
-		$preload = new \ReflectionMethod( DeckThumbnail::class, 'preload' );
-		$drawn   = new \ReflectionMethod( DeckThumbnail::class, 'drawn' );
 		$webp    = array(
 			'type'   => 'image/webp',
 			'srcset' => 'https://shop.test/deck.webp 105w',
@@ -721,37 +723,34 @@ final class BuilderTest extends TestCase {
 			'webp'  => '',
 			'sizes' => '',
 		);
-		self::assertSame( $none, $preload->invoke( null, self::deckBoard( 0, 'https://shop.test/deck.png', array( $webp ) ) ), 'no height' );
-		self::assertSame( $none, $preload->invoke( null, self::deckBoard( 8128000, '', array( $webp ) ) ), 'no file' );
-		$shown = $preload->invoke( null, self::deckBoard( 8128000, 'https://shop.test/deck.png', array( $webp ) ) );
+		self::assertSame( $none, DeckThumbnail::preload( self::deckBoard( 0, 'https://shop.test/deck.png', array( $webp ) ) ), 'no height' );
+		self::assertSame( $none, DeckThumbnail::preload( self::deckBoard( 8128000, '', array( $webp ) ) ), 'no file' );
+		$shown = DeckThumbnail::preload( self::deckBoard( 8128000, 'https://shop.test/deck.png', array( $webp ) ) );
 		self::assertTrue( $shown['shown'] );
 		self::assertSame( 'https://shop.test/deck.webp 105w', $shown['webp'] );
 
 		$object = (object) $webp;
-		self::assertSame( '', $preload->invoke( null, self::deckBoard( 8128000, 'https://shop.test/deck.png', array( $object ) ) )['webp'], 'an object is not a source' );
-		self::assertNull( $drawn->invoke( null, self::deckBoard( 8128000, 'https://shop.test/deck.png', array( $object ) ) ), 'nor one to draw small' );
+		self::assertSame( '', DeckThumbnail::preload( self::deckBoard( 8128000, 'https://shop.test/deck.png', array( $object ) ) )['webp'], 'an object is not a source' );
+		self::assertNull( DeckThumbnail::drawn( self::deckBoard( 8128000, 'https://shop.test/deck.png', array( $object ) ) ), 'nor one to draw small' );
 	}
 
 	// F18, #103: a grip's sheet is sized against the deck it covers, and a deck with no size across or along gives it no
 	// size, rather than dividing by nothing. A swatch, at most an eighth as wide as it is long, has none: it repeats.
 	public function test_a_grips_sheet_is_sized_against_a_deck_with_a_size_and_a_swatch_has_none(): void {
-		$sheet = new \ReflectionMethod( BoardPicture::class, 'sheet' );
-		$grip  = static fn( int $across, int $along ): array => array(
-			'width'  => 2286000,
-			'height' => 8382000,
-			'image'  => array(
-				'width'  => $across,
-				'height' => $along,
-			),
-		);
-		$deck  = static fn( int $across, int $along ): array => array(
-			'width'  => $across,
-			'height' => $along,
-		);
-		self::assertSame( '', $sheet->invoke( null, $grip( 900, 3300 ), $deck( 0, 8128000 ) ), 'no width across' );
-		self::assertSame( '', $sheet->invoke( null, $grip( 900, 3300 ), $deck( 2159000, 0 ) ), 'no length along' );
-		self::assertSame( '', $sheet->invoke( null, $grip( 100, 800 ), $deck( 2159000, 8128000 ) ), 'an eighth as wide as it is long: a swatch' );
-		self::assertNotSame( '', $sheet->invoke( null, $grip( 101, 800 ), $deck( 2159000, 8128000 ) ), 'a little wider: a sheet' );
+		// Through the top's public drawing, the grip's layer's style (ALL-K4-13: no private method asked).
+		$sheet = static function ( int $across, int $along, int $deck, int $length ): string {
+			$image = array( 'src' => 'https://shop.test/grip.png' );
+			$top   = array(
+				array( 'slot' => SlotKey::DECK, 'part' => 101, 'x' => 0, 'y' => 0, 'width' => $deck, 'height' => $length, 'image' => array( 'src' => 'https://shop.test/deck.png' ) ),
+				array( 'slot' => SlotKey::GRIP, 'part' => 701, 'x' => 0, 'y' => 0, 'width' => 2286000, 'height' => 8382000, 'image' => $image + array( 'width' => $across, 'height' => $along ) ),
+			);
+			$style = BoardPicture::top( array( 'width' => 2159000, 'height' => 8128000, 'top' => $top ), self::KIT )['layers'][1]['style'];
+			return 1 === preg_match( '/--cbuild-grip-size:[^;]*/', $style, $found ) ? $found[0] : '';
+		};
+		self::assertSame( '', $sheet( 900, 3300, 0, 8128000 ), 'no width across' );
+		self::assertSame( '', $sheet( 900, 3300, 2159000, 0 ), 'no length along' );
+		self::assertSame( '', $sheet( 100, 800, 2159000, 8128000 ), 'an eighth as wide as it is long: a swatch' );
+		self::assertNotSame( '', $sheet( 101, 800, 2159000, 8128000 ), 'a little wider: a sheet' );
 	}
 
 	public function test_a_deck_with_no_layer_image_has_no_top_to_turn_to_even_on_the_grip_step(): void {
@@ -768,7 +767,6 @@ final class BuilderTest extends TestCase {
 	 * nothing; the first deck layer's image is the outline; and a source that is not a map is not read.
 	 */
 	public function test_the_top_needs_a_size_takes_the_first_decks_outline_and_reads_only_sources_that_are_maps(): void {
-		$top    = new \ReflectionMethod( BoardPicture::class, 'top' );
 		$layer  = static fn( string $slot, string $src, array $sources = array() ): array => array(
 			'slot'   => $slot,
 			'part'   => 9,
@@ -783,21 +781,20 @@ final class BuilderTest extends TestCase {
 		);
 		$layers = array( $layer( SlotKey::DECK, 'https://shop.test/first.png' ), $layer( SlotKey::DECK, 'https://shop.test/second.png' ) );
 		foreach ( array( array( 216, 0 ), array( 0, 813 ) ) as list( $width, $height ) ) {
-			$drawn = $top->invoke( null, array( 'width' => $width, 'height' => $height, 'top' => $layers ), 77 );
+			$drawn = BoardPicture::top( array( 'width' => $width, 'height' => $height, 'top' => $layers ), 77 );
 			self::assertSame( array( false, '', array() ), array( $drawn['shown'], $drawn['style'], $drawn['layers'] ), "a board {$width} by {$height}" );
 		}
 
-		$drawn = $top->invoke( null, array( 'width' => 216, 'height' => 813, 'top' => $layers ), 77 );
+		$drawn = BoardPicture::top( array( 'width' => 216, 'height' => 813, 'top' => $layers ), 77 );
 		self::assertStringEndsWith( '--cbuild-mask:url("https://shop.test/first.png")', $drawn['layers'][1]['style'], 'the first deck\'s outline, for every layer' );
 
 		$object = (object) array( 'type' => 'image/webp', 'srcset' => 'https://shop.test/object.webp 216w' );
-		$drawn  = $top->invoke( null, array( 'width' => 216, 'height' => 813, 'top' => array( $layer( SlotKey::DECK, 'https://shop.test/own.png', array( $object ) ) ) ), 77 );
+		$drawn  = BoardPicture::top( array( 'width' => 216, 'height' => 813, 'top' => array( $layer( SlotKey::DECK, 'https://shop.test/own.png', array( $object ) ) ) ), 77 );
 		self::assertStringEndsWith( '--cbuild-mask:url("https://shop.test/own.png")', $drawn['layers'][0]['style'], 'the image\'s own file' );
 	}
 
 	public function test_an_address_is_written_into_a_style_as_a_quoted_url_that_nothing_in_it_can_close(): void {
-		$url = new \ReflectionMethod( LayerFile::class, 'url' );
-		self::assertSame( 'url("https://shop.test/a%20b%22c%5C)%0A.png?x=1&y=(2)")', $url->invoke( null, "https://shop.test/a b\"c\\)\n.png?x=1&y=(2)" ) );
+		self::assertSame( 'url("https://shop.test/a%20b%22c%5C)%0A.png?x=1&y=(2)")', LayerFile::style( array( 'src' => "https://shop.test/a b\"c\\)\n.png?x=1&y=(2)" ) ) );
 	}
 
 	public function test_a_picture_with_no_width_or_no_length_draws_no_board(): void {
@@ -816,7 +813,7 @@ final class BuilderTest extends TestCase {
 					),
 				),
 			);
-			$board   = ( new \ReflectionMethod( BoardPicture::class, 'board' ) )->invoke( null, $picture, self::KIT );
+			$board   = BoardPicture::board( $picture, self::KIT );
 			self::assertSame( array( 'shown' => false, 'style' => '', 'layers' => array() ), $board, $width . ' by ' . $length );
 		}
 	}
@@ -917,7 +914,8 @@ final class BuilderTest extends TestCase {
 		$panel = $this->show( new BuildLink( array( SlotKey::DECK => 103 ) + $was, $was, SlotKey::TRUCKS ) )['view']['bar'];
 		self::assertTrue( $panel['shown'] );
 		self::assertFalse( $panel['next']['shown'], 'the panel asks for Use these or Undo, in its own forms' );
-		self::assertFalse( $panel['next']['onStep'] || $panel['next']['onReview'], 'so neither of the bar\'s buttons is shown' );	}
+		self::assertFalse( $panel['next']['onStep'] || $panel['next']['onReview'], 'so neither of the bar\'s buttons is shown' );
+	}
 
 	public function test_a_kit_the_shop_does_not_have_shows_nothing(): void {
 		self::assertNull( $this->builder()->show( 5, new BuildLink(), self::BASE ) );
@@ -1210,8 +1208,7 @@ final class BuilderTest extends TestCase {
 	}
 
 	public function test_risers_are_a_step_once_the_build_holds_some_and_can_be_left_out(): void {
-		$state = $this->show( new BuildLink( array( SlotKey::DECK => 101 ) ) )['state'];
-		self::assertNotContains( SlotKey::RISERS, ( new \ReflectionMethod( Builder::class, 'steps' ) )->invoke( null, $state ) );
+		self::assertNotContains( SlotKey::RISERS, $this->steps( new BuildLink( array( SlotKey::DECK => 101 ) ) ) );
 
 		$view = $this->show( new BuildLink( array( SlotKey::DECK => 101, SlotKey::TRUCKS => 139, SlotKey::WHEELS => 301, SlotKey::RISERS => 401 ), null, SlotKey::RISERS ) )['view'];
 		self::assertSame( 'Choose your risers', $view['heading'] );
@@ -1225,7 +1222,7 @@ final class BuilderTest extends TestCase {
 		$kit                         = KitDocuments::slots();
 		$kit['slots'][3]['required'] = true;
 		$this->kits->add( self::KIT, KitDocuments::kit( $kit ), Shop::parts() );
-		self::assertContains( SlotKey::RISERS, ( new \ReflectionMethod( Builder::class, 'steps' ) )->invoke( null, $this->show( new BuildLink() )['state'] ), 'A kit that requires risers asks for them.' );
+		self::assertContains( SlotKey::RISERS, $this->steps( new BuildLink() ), 'A kit that requires risers asks for them.' );
 	}
 
 	/**
@@ -1527,12 +1524,11 @@ final class BuilderTest extends TestCase {
 		$parts[ SlotKey::WHEELS ][] = Shop::priced( Parts::of( array( 'wheel_diameter' => '52', 'set_size' => 4, 'bearings_included' => true ), 304 ), 4500 );
 		$this->kits->add( self::KIT, Shop::kit(), $parts );
 		$plain = array( SlotKey::DECK => 101, SlotKey::TRUCKS => 139, SlotKey::WHEELS => 301 );
-		self::assertContains( SlotKey::BEARINGS, ( new \ReflectionMethod( Builder::class, 'steps' ) )->invoke( null, $this->show( new BuildLink( $plain ) )['state'] ), 'plain wheels still ask' );
+		self::assertContains( SlotKey::BEARINGS, $this->steps( new BuildLink( $plain ) ), 'plain wheels still ask' );
 
 		$picks = array( SlotKey::WHEELS => 304 ) + $plain;
 		$shown = $this->show( new BuildLink( $picks, null, SlotKey::BEARINGS ) );
-		self::assertNotContains( SlotKey::BEARINGS, ( new \ReflectionMethod( Builder::class, 'steps' ) )->invoke( null, $shown['state'] ), 'the bearings step leaves the rail' );
-		self::assertNotContains( SlotKey::BEARINGS, array_column( $shown['view']['progress'], 'key' ), 'and the rail' );
+		self::assertNotContains( SlotKey::BEARINGS, array_column( $shown['view']['progress'], 'key' ), 'the bearings step leaves the rail' );
 		self::assertSame( 'Choose your hardware', $shown['view']['heading'], 'a link to it goes on to the next step' );
 		self::assertTrue( $shown['answer']['bearings_included'], 'the route says so (M10\'s route additions)' );
 		self::assertFalse( $this->show( new BuildLink( $plain ) )['answer']['bearings_included'] );
@@ -1613,8 +1609,7 @@ final class BuilderTest extends TestCase {
 			SlotKey::TRUCKS => 139,
 			SlotKey::WHEELS => 303,
 		);
-		$state = $this->show( new BuildLink( $picks, null, SlotKey::WHEELS ) )['state'];
-		self::assertContains( SlotKey::RISERS, ( new \ReflectionMethod( Builder::class, 'steps' ) )->invoke( null, $state ), '58 mm wheels want a riser under these trucks, so one is recommended.' );
+		self::assertContains( SlotKey::RISERS, $this->steps( new BuildLink( $picks, null, SlotKey::WHEELS ) ), '58 mm wheels want a riser under these trucks, so one is recommended.' );
 
 		$view = $this->show( new BuildLink( $picks, null, SlotKey::RISERS, none: array( SlotKey::RISERS ) ) )['view'];
 		self::assertSame( 'Choose your risers', $view['heading'], 'Left out, they are still asked about while the wheels need them.' );
@@ -1766,8 +1761,6 @@ final class BuilderTest extends TestCase {
 		}
 	}
 
-	// The options audit's B6 (D-651): who decides assembly. Always: no toggle, and the fee on whatever the link asks.
-	// Never: no toggle, no fee, no lead time and no returns notice, whatever the link asks. The shopper: as before.
 	// The options audit's C1 (D-652): a step's heading is its slot's own question where the kit gives one, and the
 	// builder's words otherwise; `cbuild_kit_text` answers it as `slot_question`, and an empty answer keeps the words.
 	public function test_a_steps_heading_is_its_slots_question_or_the_builders_words(): void {
@@ -1818,6 +1811,8 @@ final class BuilderTest extends TestCase {
 		);
 	}
 
+	// The options audit's B6 (D-651): who decides assembly. Always: no toggle, and the fee on whatever the link asks.
+	// Never: no toggle, no fee, no lead time and no returns notice, whatever the link asks. The shopper: as before.
 	public function test_the_review_follows_who_decides_assembly_whatever_the_link_asks(): void {
 		$kit = function ( string $choice ): void {
 			$this->kits->add(
@@ -2305,8 +2300,8 @@ final class BuilderTest extends TestCase {
 			}
 		};
 		return new Builder(
-			new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ),
-			( new StateAnswer( new InMemoryPartCards(), new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )->withSwaps( new BuildSwaps( $ranks, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) ),
+			Answers::buildState( $this->kits ),
+			( Answers::state( $this->kits ) )->withSwaps( new BuildSwaps( $ranks, new ShopFit() ) ),
 			new BuilderView()
 		);
 	}
@@ -2324,20 +2319,12 @@ final class BuilderTest extends TestCase {
 	/**
 	 * A complete of the shop's parts that fits: an 8.5 deck on 149s with 54 mm wheels.
 	 */
-	private const array COMPLETE = array(
-		SlotKey::DECK     => 103,
-		SlotKey::TRUCKS   => 149,
-		SlotKey::WHEELS   => 302,
-		SlotKey::BEARINGS => 501,
-		SlotKey::HARDWARE => 601,
-		SlotKey::GRIP     => 701,
-	);
 
 	// Issue #135 (D-397): each swap is a link, so it works without the script, to the build with the swap in place at
 	// the same step, carrying the picks before it; the swap's notice says what it swapped and holds Undo, a link back.
 	public function test_each_swap_is_a_link_to_the_build_swapped_and_its_notice_undoes_it_until_the_next_move(): void {
-		$view = $this->swapping()->show( self::KIT, new BuildLink( self::COMPLETE, null, State::REVIEW ), self::BASE )['view'] ?? array();
-		$undo = array_map( 'strval', self::COMPLETE );
+		$view = $this->swapping()->show( self::KIT, new BuildLink( Shop::COMPLETE, null, State::REVIEW ), self::BASE )['view'] ?? array();
+		$undo = array_map( 'strval', Shop::COMPLETE );
 		self::assertSame(
 			array(
 				'shown' => true,
@@ -2363,7 +2350,7 @@ final class BuilderTest extends TestCase {
 		// the swap is not heard twice (the auditor's 1.3.0 should-fix 3).
 		self::assertStringNotContainsString( 'Swapped', $swapped['status'], 'the status does not say the swap the focused notice says' );
 		self::assertStringContainsString( 'Part 301', $swapped['status'], 'the status says the build' );
-		self::assertSame( self::url( array_map( 'strval', self::COMPLETE ) + array( 'step' => 'review' ) ), $swapped['swapped']['undo']['url'], 'Undo: the picks before, and nothing to undo after it' );
+		self::assertSame( self::url( array_map( 'strval', Shop::COMPLETE ) + array( 'step' => 'review' ) ), $swapped['swapped']['undo']['url'], 'Undo: the picks before, and nothing to undo after it' );
 		self::assertSame( 'Undo swap', $swapped['swapped']['undo']['text'] );
 		self::assertFalse( $swapped['board']['shown'], 'nothing left for less on the board' );
 
@@ -2372,7 +2359,7 @@ final class BuilderTest extends TestCase {
 		self::assertFalse( $moved['swapped']['shown'] );
 
 		// On a step: the picked card alone has the pick's swaps, the plain cards none.
-		$step  = $this->swapping()->show( self::KIT, new BuildLink( self::COMPLETE, null, SlotKey::WHEELS ), self::BASE )['view'] ?? array();
+		$step  = $this->swapping()->show( self::KIT, new BuildLink( Shop::COMPLETE, null, SlotKey::WHEELS ), self::BASE )['view'] ?? array();
 		$cards = array_column( $step['step']['options'], null, 'id' );
 		self::assertSame( array( 'For less: Part 301, $2.00 less' ), array_column( $cards[302]['swaps'], 'text' ) );
 		self::assertSame( self::url( array_replace( $undo, array( SlotKey::WHEELS => '301' ) ) + array( 'step' => SlotKey::WHEELS, '_undo' => $undo ) ), $cards[302]['swaps'][0]['url'], 'at the same step' );
@@ -2385,7 +2372,7 @@ final class BuilderTest extends TestCase {
 	 * The builder with the guided start (#134).
 	 */
 	private function guided(): Builder {
-		return $this->builder()->withGuide( new GuidedStart( new InMemoryPartCards(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) );
+		return $this->builder()->withGuide( new GuidedStart( new InMemoryPartCards(), new FakeMoney(), new ShopFit() ) );
 	}
 
 	/**

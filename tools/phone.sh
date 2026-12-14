@@ -2,7 +2,7 @@
 # Phones reach the lane's browser site over HTTPS for the AR device passes (D-915, D-1036). Never in CI, never the
 # demo, never a tunnel or a public address.
 #
-#   bash tools/phone.sh                  the lane's site (CBUILD_PORT, 8898 by default) at https://<mac>.local:8920/
+#   bash tools/phone.sh                  the lane's site (CBUILD_PORT, tools/ports.sh's default) at https://<mac>.local:8920/
 #   bash tools/lane.sh 2 bash tools/phone.sh
 #
 # It checks mkcert and its root, makes a certificate for the Mac's .local name and LAN address in tmp/phone/
@@ -37,7 +37,9 @@ case "$address" in
 		exit 2 ;;
 esac
 port="${CBUILD_PHONE_PORT:-8920}"
-site="${CBUILD_PORT:-8898}"
+# shellcheck source=tools/ports.sh
+source tools/ports.sh
+site="${CBUILD_PORT}"
 dir="${CBUILD_PHONE_DIR:-tmp/phone}"
 mkdir -p "$dir"
 

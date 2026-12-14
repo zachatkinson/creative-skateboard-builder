@@ -37,6 +37,18 @@ use PHPUnit\Framework\TestCase;
 final class ShelfTest extends TestCase {
 
 	/**
+	 * A deck of the usual kind at 60.00, by its width (the 1.11.0 release audit's ALL-K3-11: six tests wrote it).
+	 *
+	 * @param string $width   Its width.
+	 * @param int    $id      Its id.
+	 * @param string $brand   Its brand.
+	 * @param bool   $inStock Whether it is in stock.
+	 */
+	private static function deck( string $width, int $id, string $brand = 'baker', bool $inStock = true ): Part {
+		return new Part( $id, $brand, Builds::deck( $width, $id )->specs, 6000, $inStock, null );
+	}
+
+	/**
 	 * A wheel.
 	 *
 	 * @param int    $id       Its ID.
@@ -263,10 +275,10 @@ final class ShelfTest extends TestCase {
 		self::assertSame( array( 1, 0, 2, 0 ), array_column( $sizes, 'count' ) );
 		self::assertSame( array( '20:3:0' ), array_keys( self::cards( self::list( SlotKey::WHEELS, $parts, $shelved, new ShelfAsk( null, array( 'brand' => array( 'bones' ) ) ) )->looks ) ), 'Retna\'s looks come first and are left off' );
 
-		$decks = array( Parts::of( array( 'deck_width' => '8.25', 'deck_length' => '32', 'hole_pattern' => 'new_school', 'set_size' => 1 ), 101, 6000, 'baker' ), Parts::of( array( 'deck_width' => '8.25', 'deck_length' => '32', 'hole_pattern' => 'new_school', 'set_size' => 1 ), 102, 6000, 'girl' ) );
+		$decks = array( self::deck( '8.25', 101 ), self::deck( '8.25', 102, 'girl' ) );
 		$names = array_map( static fn( ChipGroup $group ): string => $group->name, self::list( SlotKey::DECK, $decks, array( 101 => self::shelved( 1, 1 ), 102 => self::shelved( 2, 2 ) ), new ShelfAsk( Measure::inches( 82500 ) ), Picks::none() )->groups );
 		self::assertSame( array( 'brand' ), $names, 'the build decides a deck\'s width' );
-		$few   = array( ...$decks, ...array_map( static fn( int $id ): Part => Parts::of( array( 'deck_width' => '8.25', 'deck_length' => '32', 'hole_pattern' => 'new_school', 'set_size' => 1 ), $id ), array( 103, 104, 105 ) ) );
+		$few   = array( ...$decks, ...array_map( static fn( int $id ): Part => Builds::deck( '8.25', $id ), array( 103, 104, 105 ) ) );
 		$known = array();
 		foreach ( array( 101, 102, 103, 104, 105 ) as $id ) {
 			$known[ $id ] = self::shelved( $id, $id );
@@ -344,8 +356,7 @@ final class ShelfTest extends TestCase {
 	}
 
 	public function test_the_deck_step_asks_the_width_first_then_lists_the_decks_in_it(): void {
-		$deck    = static fn( string $width, int $id, bool $inStock = true ): Part => Parts::of( array( 'deck_width' => $width, 'deck_length' => '32', 'hole_pattern' => 'new_school', 'set_size' => 1 ), $id, 6000, 'baker', $inStock );
-		$parts   = array( $deck( '9', 105, false ), $deck( '8', 101 ), $deck( '8.25', 102 ), $deck( '8.25', 103, false ), $deck( '8.5', 104 ) );
+		$parts   = array( self::deck( '9', 105, 'baker', false ), self::deck( '8', 101 ), self::deck( '8.25', 102 ), self::deck( '8.25', 103, 'baker', false ), self::deck( '8.5', 104 ) );
 		// A deck with no width is hidden by the engine, so it is in no width.
 		$parts[] = Parts::of( array( 'deck_length' => '32', 'hole_pattern' => 'new_school', 'set_size' => 1 ), 106 );
 		$shelved = array(
@@ -370,8 +381,7 @@ final class ShelfTest extends TestCase {
 	}
 
 	public function test_the_width_question_lists_its_widths_narrowest_first_whatever_the_shop_s_order(): void {
-		$deck    = static fn( string $width, int $id ): Part => Parts::of( array( 'deck_width' => $width, 'deck_length' => '32', 'hole_pattern' => 'new_school', 'set_size' => 1 ), $id, 6000, 'baker' );
-		$parts   = array( $deck( '9', 201 ), $deck( '8.5', 202 ), $deck( '8', 203 ) );
+		$parts   = array( self::deck( '9', 201 ), self::deck( '8.5', 202 ), self::deck( '8', 203 ) );
 		$shelved = array(
 			201 => self::shelved( 1, 1 ),
 			202 => self::shelved( 2, 2 ),
@@ -391,8 +401,7 @@ final class ShelfTest extends TestCase {
 	 * the build holds.
 	 */
 	public function test_a_deck_picked_in_another_width_shows_its_look_in_the_width_asked_or_the_pick_where_the_look_is_not_made_in_it(): void {
-		$deck    = static fn( string $width, int $id ): Part => Parts::of( array( 'deck_width' => $width, 'deck_length' => '32', 'hole_pattern' => 'new_school', 'set_size' => 1 ), $id, 6000, 'baker' );
-		$parts   = array( $deck( '8', 101 ), $deck( '8.5', 102 ), $deck( '8', 103 ), $deck( '8.5', 104 ) );
+		$parts   = array( self::deck( '8', 101 ), self::deck( '8.5', 102 ), self::deck( '8', 103 ), self::deck( '8.5', 104 ) );
 		$shelved = array(
 			101 => self::shelved( 1, 1 ),
 			102 => self::shelved( 1, 1 ),
@@ -410,8 +419,7 @@ final class ShelfTest extends TestCase {
 	 * deck in another width is not on the step, so a brand's chip does not count it (found on the long step's page).
 	 */
 	public function test_a_deck_chip_counts_only_the_decks_in_the_width_asked(): void {
-		$deck    = static fn( string $width, int $id, string $brand, bool $inStock = true ): Part => Parts::of( array( 'deck_width' => $width, 'deck_length' => '32', 'hole_pattern' => 'new_school', 'set_size' => 1 ), $id, 6000, $brand, $inStock );
-		$parts   = array( $deck( '8.25', 101, 'baker' ), $deck( '8.25', 102, 'baker', false ), $deck( '8', 103, 'baker' ), $deck( '8.25', 104, 'zero' ), $deck( '8', 105, 'alien' ) );
+		$parts   = array( self::deck( '8.25', 101, 'baker' ), self::deck( '8.25', 102, 'baker', false ), self::deck( '8', 103, 'baker' ), self::deck( '8.25', 104, 'zero' ), self::deck( '8', 105, 'alien' ) );
 		$shelved = array();
 		foreach ( array( 101, 102, 103, 104, 105 ) as $id ) {
 			$shelved[ $id ] = self::shelved( $id, $id );
@@ -430,8 +438,7 @@ final class ShelfTest extends TestCase {
 
 	// Spec (configurator): Search, "When nothing is found": "No 8.25″ decks match Rascals. Rascals comes in 8.5″."
 	public function test_a_deck_search_with_nothing_in_the_width_asked_names_the_widths_it_comes_in(): void {
-		$deck    = static fn( string $width, int $id, bool $inStock = true ): Part => Parts::of( array( 'deck_width' => $width, 'deck_length' => '32', 'hole_pattern' => 'new_school', 'set_size' => 1 ), $id, 6000, 'baker', $inStock );
-		$parts   = array( $deck( '7.75', 100, false ), $deck( '8', 101 ), $deck( '8.25', 102 ), $deck( '8.5', 104 ), $deck( '9', 105, false ) );
+		$parts   = array( self::deck( '7.75', 100, 'baker', false ), self::deck( '8', 101 ), self::deck( '8.25', 102 ), self::deck( '8.5', 104 ), self::deck( '9', 105, 'baker', false ) );
 		$shelved = array(
 			100 => self::shelved( 0, 0, array( 'rascals' ) ),
 			101 => self::shelved( 1, 1, array( 'rascals' ) ),
@@ -466,14 +473,7 @@ final class ShelfTest extends TestCase {
 			801 => self::shelved( 81, 1 ),
 			802 => self::shelved( 82, 2 ),
 		);
-		$slots            = KitDocuments::slots();
-		$slots['slots'][] = array(
-			'key'      => 'tool',
-			'label'    => 'Skate tool',
-			'required' => false,
-			'units'    => 1,
-		);
-		$listing          = ( new Shelf( new SizePicker( FitEngine::standard() ), \CreativeBranding\SkateboardBuilder\Domain\Kit\RecommendedOrder::BestSelling->value ) )->of( KitDocuments::kit( $slots ), 'tool', Picks::none(), $tools, null, null, $shelved, new ShelfAsk() );
+		$listing          = ( new Shelf( new SizePicker( FitEngine::standard() ), \CreativeBranding\SkateboardBuilder\Domain\Kit\RecommendedOrder::BestSelling->value ) )->of( KitDocuments::kit( KitDocuments::withTool() ), 'tool', Picks::none(), $tools, null, null, $shelved, new ShelfAsk() );
 		self::assertSame( array( 'brand' ), array_map( static fn( ChipGroup $group ): string => $group->name, $listing->groups ) );
 		self::assertSame( array( array(), array() ), array_map( static fn( ShelfLook $look ): array => $look->sizes, $listing->looks ) );
 	}
@@ -493,14 +493,7 @@ final class ShelfTest extends TestCase {
 			802 => self::shelved( 82, 2 ),
 			803 => self::shelved( 83, 3 ),
 		);
-		$slots            = KitDocuments::slots();
-		$slots['slots'][] = array(
-			'key'      => 'tool',
-			'label'    => 'Skate tool',
-			'required' => false,
-			'units'    => 1,
-		);
-		$listing          = ( new Shelf( new SizePicker( FitEngine::standard() ), \CreativeBranding\SkateboardBuilder\Domain\Kit\RecommendedOrder::BestSelling->value ) )->of( KitDocuments::kit( $slots ), 'tool', Picks::none(), $tools, null, null, $shelved, new ShelfAsk() );
+		$listing          = ( new Shelf( new SizePicker( FitEngine::standard() ), \CreativeBranding\SkateboardBuilder\Domain\Kit\RecommendedOrder::BestSelling->value ) )->of( KitDocuments::kit( KitDocuments::withTool() ), 'tool', Picks::none(), $tools, null, null, $shelved, new ShelfAsk() );
 		self::assertSame( array( 'shorty', 'mob' ), array_map( static fn( Chip $chip ): string => $chip->value, $listing->groups[0]->chips ) );
 	}
 

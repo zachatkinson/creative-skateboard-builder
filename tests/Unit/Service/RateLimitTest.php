@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Service\MinuteCount;
 use CreativeBranding\SkateboardBuilder\Service\RateLimit;
+use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 use CreativeBranding\SkateboardBuilder\Service\UserRateLimit;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
@@ -46,8 +47,8 @@ final class RateLimitTest extends TestCase {
 	private function terms( int $rate, string $header = '' ): void {
 		$this->settings->terms = BuildTerms::read(
 			array(
-				BuildTerms::RATE  => $rate,
-				BuildTerms::PROXY => $header,
+				RouteTerms::RATE  => $rate,
+				RouteTerms::PROXY => $header,
 			)
 		);
 	}
@@ -105,7 +106,7 @@ final class RateLimitTest extends TestCase {
 	// docs/SECURITY.md, v1.7.0: a user's count is kept as an address's is, under a salted hash of `user|<ID>` and the minute.
 	public function test_a_users_count_is_kept_under_a_salted_hash_of_their_id_named_as_a_users(): void {
 		( new UserRateLimit( new MinuteCount( $this->tally, $this->clock, $this->settings ) ) )->wait( 7 );
-		self::assertSame( array( substr( hash_hmac( 'sha256', intdiv( self::START, 60 ) . '|user|7', 'a secret of the site' ), 0, 40 ) ), array_keys( $this->tally->counts ) );
+		self::assertSame( array( InMemoryTally::keyOf( intdiv( self::START, 60 ) . '|user|7' ) ), array_keys( $this->tally->counts ) );
 	}
 
 	public function test_what_is_kept_is_a_salted_hash_for_two_minutes_and_never_the_address(): void {
@@ -114,7 +115,7 @@ final class RateLimitTest extends TestCase {
 		self::assertMatchesRegularExpression( '/\A[0-9a-f]{40}\z/', $key );
 		self::assertStringNotContainsString( '203', $key );
 		self::assertNotSame( substr( hash( 'sha256', intdiv( self::START, 60 ) . '|' . bin2hex( (string) inet_pton( '203.0.113.7' ) ) ), 0, 40 ), $key, 'A hash anyone could make is no secret.' );
-		self::assertSame( substr( hash_hmac( 'sha256', intdiv( self::START, 60 ) . '|' . bin2hex( (string) inet_pton( '203.0.113.7' ) ), 'a secret of the site' ), 0, 40 ), $key );
+		self::assertSame( InMemoryTally::keyOf( intdiv( self::START, 60 ) . '|' . bin2hex( (string) inet_pton( '203.0.113.7' ) ) ), $key );
 		self::assertSame( array( $key => 120 ), $this->tally->kept );
 
 		// Another site's secret makes another key.

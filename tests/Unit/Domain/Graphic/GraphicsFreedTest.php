@@ -12,12 +12,12 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicsFreed;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
 use DateTimeImmutable;
 use DateTimeZone;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\KeptGraphics;
 
 /**
  * The lane audit's should-fix 7 and 10 (D-2745): an upload frees the oldest graphics that neither an order nor a saved
@@ -81,6 +81,6 @@ final class GraphicsFreedTest extends TestCase {
 	}
 
 	private static function graphic( string $token, int $minute, int $order = 0 ): Graphic {
-		return new Graphic( $token, 'user:5', GraphicType::Png, 10, 10, 10, new DateTimeImmutable( '2026-12-01 00:00:00', new DateTimeZone( 'UTC' ) )->modify( '+' . $minute . ' minutes' ), $order );
+		return KeptGraphics::png( $token, 'user:5', 10, 10, 10, uploaded: new DateTimeImmutable( '2026-12-01 00:00:00', new DateTimeZone( 'UTC' ) )->modify( '+' . $minute . ' minutes' ), order: $order );
 	}
 }

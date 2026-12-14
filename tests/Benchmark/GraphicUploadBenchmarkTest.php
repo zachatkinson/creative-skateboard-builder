@@ -21,7 +21,6 @@ use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicNameKey;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicKit;
-use CreativeBranding\SkateboardBuilder\Tests\Support\RunnerSpeed;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BenchmarkReport;
 use Imagick;
 use ImagickDraw;
@@ -33,7 +32,7 @@ use ImagickPixel;
  * `composer test:benchmark:integration`, with Xdebug off.
  *
  * The time is held near what each editor measured, the median of three uploads, scaled on a shared runner as the
- * other budgets are (D-124, D-171), and never past 10 seconds; and the queries everywhere (A4, D-2681). Under GD the request runs as a shop's would, in WordPress's own limit for image work,
+ * other budgets are (D-124, D-171), and never past `BUDGET`'s 15 seconds; and the queries everywhere (A4, D-2681). Under GD the request runs as a shop's would, in WordPress's own limit for image work,
  * `WP_MAX_MEMORY_LIMIT`'s 256 MB: there the cap is what that memory leaves room for (`GdMemory`, D-2238), an image at
  * the setting's 50 megapixels is refused with its own reason, and one at the held cap is saved with PHP's peak inside
  * the 256 MB (D-2236). Imagick's memory is ImageMagick's, outside PHP's count, so it takes the setting's full size and
@@ -122,9 +121,10 @@ final class GraphicUploadBenchmarkTest extends CartTestCase {
 	}
 
 	/**
-	 * Each editor, with its budget in milliseconds: measured on lane 2 on 9 December 2026 at a median of 590 ms under GD
-	 * (at the cap its memory holds, about 12 megapixels) and 2,870 ms under Imagick (30 megapixels), each held to about
-	 * twice that (D-2681).
+	 * Each editor, with its budget in milliseconds, each about twice its median (D-2681). Measured again at the 50
+	 * megapixels' default (D-3080) on lane 1 on 14 December 2026, with the images seeded: 749 ms under GD (at the cap its
+	 * memory holds, 11.4 megapixels) and 2,848 ms under Imagick (50 megapixels), where 9 December's were 590 ms and
+	 * 2,870 ms at 30; so each budget stands (the 1.11.0 release audit's ALL-K2-10, D-3388).
 	 *
 	 * @return iterable<string, array{string, float}>
 	 */
@@ -153,7 +153,6 @@ final class GraphicUploadBenchmarkTest extends CartTestCase {
 			// lifts (`WP_MAX_MEMORY_LIMIT` -1), so it is given back through WordPress's own filter.
 			add_filter( 'image_memory_limit', static fn(): string => '256M' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own filter.
 		}
-		$limit   = min( RunnerSpeed::limit( $budget ), RunnerSpeed::limit( self::BUDGET ) );
 		$uploads = $this->service( GraphicUploads::class );
 		$kit     = self::graphicKit();
 		$this->shops( $gd );
@@ -195,9 +194,8 @@ final class GraphicUploadBenchmarkTest extends CartTestCase {
 			$this->service( GraphicRemoval::class )->remove( $graphic );
 		}
 		$height = intdiv( min( $sizes ), self::WIDTH );
-		sort( $times );
-		$median = $times[ intdiv( self::UPLOADS, 2 ) ];
-		self::say( RunnerSpeed::line( $budget ) );
+		$median = self::median( $times );
+		$limit  = self::limit( min( $budget, self::BUDGET ) );
 		self::say( sprintf( 'An upload at %.1f megapixels or more, %s: median %.0f ms, slowest %.0f ms, PHP peak %.0f MB, at most %d queries', self::WIDTH * $height / UploadLimits::MEGAPIXEL, $editor, $median, max( $times ), max( $peaks ) / 1048576, max( $queries ) ) );
 		self::assertLessThanOrEqual( self::QUERIES, max( $queries ), 'an upload\'s queries' );
 		self::assertLessThanOrEqual( $limit, $median, sprintf( 'the median %.0f ms is over the %.0f ms budget', $median, $limit ) );
@@ -216,7 +214,6 @@ final class GraphicUploadBenchmarkTest extends CartTestCase {
 	 */
 	public function test_a_rotated_display_p3_photo_at_the_cap_is_saved_inside_the_budget(): void {
 		add_filter( 'wp_image_editors', static fn(): array => array( 'WP_Image_Editor_Imagick' ) );
-		$limit   = RunnerSpeed::limit( self::BUDGET );
 		$uploads = $this->service( GraphicUploads::class );
 		$kit     = self::graphicKit();
 		$times   = array();
@@ -234,9 +231,8 @@ final class GraphicUploadBenchmarkTest extends CartTestCase {
 			self::assertSame( array( self::HEIGHT, self::WIDTH ), array( $graphic->width, $graphic->height ), 'turned upright, at full size' );
 			$this->service( GraphicRemoval::class )->remove( $graphic );
 		}
-		sort( $times );
-		$median = $times[ intdiv( self::UPLOADS, 2 ) ];
-		self::say( RunnerSpeed::line( self::BUDGET ) );
+		$median = self::median( $times );
+		$limit  = self::limit( self::BUDGET );
 		self::say( sprintf( 'A rotated Display P3 JPEG at %.1f megapixels, WP_Image_Editor_Imagick: median %.0f ms, slowest %.0f ms, PHP peak %.0f MB, at most %d queries', self::WIDTH * self::HEIGHT / UploadLimits::MEGAPIXEL, $median, max( $times ), max( $peaks ) / 1048576, max( $queries ) ) );
 		self::assertLessThanOrEqual( self::QUERIES, max( $queries ), 'an upload\'s queries' );
 		self::assertLessThanOrEqual( $limit, $median, sprintf( 'the median %.0f ms is over the %.0f ms budget', $median, $limit ) );
@@ -293,6 +289,8 @@ final class GraphicUploadBenchmarkTest extends CartTestCase {
 		// D-2959): clouds of colour with grain over them, megabytes on disk. The grain is made an eighth of the size
 		// and enlarged: grain in every pixel of 30 megapixels, saved again at print quality, was past the size cap,
 		// and the upload refuses it as saved too large (D-2298), which is not what this test times.
+		// Seeded, so each run draws the same clouds and grain and the file weighs the same (ALL-K2-11).
+		Imagick::setSeed( 1 );
 		$image = new Imagick();
 		$image->newPseudoImage( intdiv( self::HEIGHT, 8 ), intdiv( self::WIDTH, 8 ), 'plasma:fractal' );
 		$image->addNoiseImage( Imagick::NOISE_GAUSSIAN );
@@ -382,6 +380,8 @@ final class GraphicUploadBenchmarkTest extends CartTestCase {
 	 * @param int $height Its height.
 	 */
 	private function noise( int $width, int $height ): Imagick {
+		// Seeded, as the photo's grain is (ALL-K2-11).
+		Imagick::setSeed( 2 );
 		$noise = new Imagick();
 		$noise->newPseudoImage( $width, $height, 'xc:gray50' );
 		$noise->addNoiseImage( Imagick::NOISE_RANDOM );

@@ -70,6 +70,31 @@ function cbuild_changelog_fragments_text( string $root ): string {
 }
 
 /**
+ * Why a release can't be assembled, or null where it can (the 1.11.0 audit's ALL-I2-12, D-3361): a version not
+ * `x.y.z`, a date not `YYYY-MM-DD`, or an [Unreleased] body whose headings Keep a Changelog doesn't name, whose bullets
+ * the assembly would turn into a preface above the known headings.
+ *
+ * @param string      $changelog The changelog.
+ * @param string|null $version   The release, or null to keep [Unreleased].
+ * @param string|null $date      Its date.
+ */
+function cbuild_changelog_refusal( string $changelog, ?string $version, ?string $date ): ?string {
+	if ( null !== $version && 1 !== preg_match( '/^\d+\.\d+\.\d+$/', $version ) ) {
+		return 'the version "' . $version . '" is not x.y.z';
+	}
+	if ( null !== $version && ( null === $date || 1 !== preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $date, $day ) || ! checkdate( (int) $day[2], (int) $day[3], (int) $day[1] ) ) ) {
+		return 'the date "' . (string) $date . '" is not a day written YYYY-MM-DD';
+	}
+	if ( 1 === preg_match( '/^## \[Unreleased\][^\n]*\n(.*?)(?=^## \[|^\[[^\]]+\]: |\z)/sm', $changelog, $found ) && str_contains( $found[1], '### ' ) ) {
+		$existing = cbuild_changelog_fragment( "\n" . $found[1] );
+		if ( is_string( $existing ) ) {
+			return 'CHANGELOG.md\'s [Unreleased] entry: ' . $existing;
+		}
+	}
+	return null;
+}
+
+/**
  * CHANGELOG.md with the fragments' bullets in its [Unreleased] entry.
  *
  * @param string                              $changelog The changelog.
@@ -138,10 +163,16 @@ if ( 'changelog.php' === basename( (string) ( $argv[0] ?? '' ) ) ) {
 		fwrite( STDERR, "Usage: php tools/changelog.php --check | --assemble [<version> <YYYY-MM-DD>]\n" );
 		exit( 0 !== $cbuild_status ? 1 : 2 );
 	}
-	$cbuild_path = $cbuild_root . '/CHANGELOG.md';
+	$cbuild_path      = $cbuild_root . '/CHANGELOG.md';
+	$cbuild_changelog = (string) file_get_contents( $cbuild_path );
+	$cbuild_refused   = cbuild_changelog_refusal( $cbuild_changelog, $argv[2] ?? null, $argv[3] ?? null );
+	if ( null !== $cbuild_refused ) {
+		fwrite( STDERR, 'Changelog: ' . $cbuild_refused . "; nothing assembled.\n" );
+		exit( 1 );
+	}
 	file_put_contents(
 		$cbuild_path,
-		cbuild_changelog_assemble( (string) file_get_contents( $cbuild_path ), $cbuild_fragments, $argv[2] ?? null, $argv[3] ?? null )
+		cbuild_changelog_assemble( $cbuild_changelog, $cbuild_fragments, $argv[2] ?? null, $argv[3] ?? null )
 	);
 	array_map( 'unlink', $cbuild_files );
 	echo 'Changelog: ' . count( $cbuild_files ) . " fragment(s) put into CHANGELOG.md.\n";

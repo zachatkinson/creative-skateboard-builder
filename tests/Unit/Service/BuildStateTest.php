@@ -24,6 +24,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Rule\Severity;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Service\StateStep;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Catalogue;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
@@ -58,7 +59,7 @@ final class BuildStateTest extends TestCase {
 		$this->kits     = new InMemoryKits();
 		$this->settings = new InMemoryShopSettings();
 		$this->logger   = new FakeLogger();
-		$this->state    = new BuildState( $this->kits, $this->settings, $this->logger, $this->money, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
+		$this->state    = Answers::buildState( $this->kits, $this->settings, logger: $this->logger, money: $this->money );
 		$this->kits->add( self::KIT, self::kit(), self::shop() );
 	}
 
@@ -149,25 +150,17 @@ final class BuildStateTest extends TestCase {
 	/**
 	 * A complete of the shop's parts that fits: an 8.5 deck on 149s with 54 mm wheels.
 	 */
-	private const array COMPLETE = array(
-		SlotKey::DECK     => 103,
-		SlotKey::TRUCKS   => 149,
-		SlotKey::WHEELS   => 302,
-		SlotKey::BEARINGS => 501,
-		SlotKey::HARDWARE => 601,
-		SlotKey::GRIP     => 701,
-	);
 
 	public function test_a_kit_the_shop_does_not_have_has_no_state(): void {
 		self::assertNull( $this->state->of( 78, array() ) );
-		self::assertNull( $this->state->of( 0, self::COMPLETE ) );
+		self::assertNull( $this->state->of( 0, Shop::COMPLETE ) );
 	}
 
 	// The auditor's should-fix 11, milestone 4: a published kit that stopped reading, and a build that could not be
 	// priced, said nothing to the owner anywhere.
 	public function test_a_kit_that_does_not_read_and_a_build_with_no_price_are_logged_once_with_the_kit_and_no_pick(): void {
-		$this->state->of( 78, self::COMPLETE );
-		$this->state->of( 78, self::COMPLETE );
+		$this->state->of( 78, Shop::COMPLETE );
+		$this->state->of( 78, Shop::COMPLETE );
 		$this->state->of( 79, array() );
 		self::assertSame(
 			array(
@@ -184,7 +177,7 @@ final class BuildStateTest extends TestCase {
 		$this->money->decimals = 99;
 		foreach ( array( 1, 2 ) as $time ) {
 			try {
-				$this->state->of( self::KIT, self::COMPLETE, null, null, true );
+				$this->state->of( self::KIT, Shop::COMPLETE, null, null, true );
 				self::fail( 'priced' );
 			} catch ( \CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney ) {
 				self::assertCount( 1, $this->logger->lines, 'time ' . $time );
@@ -269,11 +262,11 @@ final class BuildStateTest extends TestCase {
 
 	public function test_the_estimate_is_priced_as_the_total_is_and_given_only_while_a_recommendation_fills_a_slot(): void {
 		self::assertNull( $this->of()->estimate, 'nothing is recommended before the deck' );
-		self::assertNull( $this->of( self::COMPLETE )->estimate, 'every slot picked: the total says it all' );
+		self::assertNull( $this->of( Shop::COMPLETE )->estimate, 'every slot picked: the total says it all' );
 
 		$this->settings->terms = BuildTerms::read( array( 'build_discount' => '10' ) );
 		$state                 = $this->of( array( SlotKey::DECK => 103 ), null, null, true );
-		$whole                 = $this->of( self::COMPLETE, null, null, true );
+		$whole                 = $this->of( Shop::COMPLETE, null, null, true );
 		self::assertSame( $whole->quote->total, $state->estimate?->total, 'the same discount and fee as the build it estimates' );
 		self::assertSame( 1500, $state->estimate?->fee );
 		self::assertSame( $state->quote->fee, $state->estimate?->fee );
@@ -411,7 +404,7 @@ final class BuildStateTest extends TestCase {
 	}
 
 	public function test_a_pick_the_build_before_it_blocks_is_shown_with_its_reason_and_keeps_the_build_from_the_cart(): void {
-		$state  = $this->of( array( SlotKey::TRUCKS => 139 ) + self::COMPLETE );
+		$state  = $this->of( array( SlotKey::TRUCKS => 139 ) + Shop::COMPLETE );
 		$trucks = self::step( $state, SlotKey::TRUCKS );
 		self::assertSame( 139, $trucks->picked?->part->id, 'a hidden part that is picked is still the pick' );
 		self::assertSame( Severity::Block, $trucks->picked?->severity );
@@ -428,7 +421,7 @@ final class BuildStateTest extends TestCase {
 		$shop[ SlotKey::TRUCKS ][] = new Part( 150, 'independent', $single->specs, 2700, true, 1 );
 		$this->kits->add( self::KIT, self::kit(), $shop );
 
-		$state = $this->of( array( SlotKey::TRUCKS => 150 ) + self::COMPLETE );
+		$state = $this->of( array( SlotKey::TRUCKS => 150 ) + Shop::COMPLETE );
 		self::assertSame( array( array( 'part_short', 'trucks', 150 ), array( 'part_sold_out', 'wheels', 302 ) ), self::rows( $state->validation->problems ) );
 		self::assertFalse( $state->ready() );
 		self::assertSame( 2, self::step( $state, SlotKey::TRUCKS )->picked?->quantity, 'two of a truck sold singly' );
@@ -451,11 +444,11 @@ final class BuildStateTest extends TestCase {
 			'presets'        => array(
 				array(
 					'name'  => 'Street',
-					'picks' => self::COMPLETE,
+					'picks' => Shop::COMPLETE,
 				),
 				array(
 					'name'  => 'Gone',
-					'picks' => array( SlotKey::DECK => 999 ) + self::COMPLETE,
+					'picks' => array( SlotKey::DECK => 999 ) + Shop::COMPLETE,
 				),
 			),
 		);
@@ -474,7 +467,7 @@ final class BuildStateTest extends TestCase {
 		self::assertCount( 2, $state->presets );
 
 		$street = $state->presets[0];
-		$build  = $this->of( self::COMPLETE );
+		$build  = $this->of( Shop::COMPLETE );
 		self::assertSame( $build->quote->total, $street->quote->total, 'the same total as the build it starts' );
 		self::assertSame( array( array( 'part_sold_out', 'wheels', 302 ) ), self::rows( $street->validation->problems ) );
 		self::assertSame( array(), $street->refused );
@@ -530,10 +523,10 @@ final class BuildStateTest extends TestCase {
 
 	public function test_the_step_is_the_one_asked_for_when_the_kit_has_it(): void {
 		self::assertSame( SlotKey::GRIP, $this->of( array(), null, SlotKey::GRIP )->step );
-		self::assertSame( SlotKey::DECK, $this->of( self::COMPLETE, null, SlotKey::DECK )->step );
+		self::assertSame( SlotKey::DECK, $this->of( Shop::COMPLETE, null, SlotKey::DECK )->step );
 		self::assertSame( SlotKey::DECK, $this->of( array(), null, 'stickers' )->step, 'a slot the kit lacks is no step' );
 		self::assertSame( SlotKey::DECK, $this->of( array(), null, '' )->step );
-		self::assertSame( SlotKey::GRIP, $this->of( self::COMPLETE + array( SlotKey::RISERS => 401 ) )->step, 'with every slot picked, the last' );
+		self::assertSame( SlotKey::GRIP, $this->of( Shop::COMPLETE + array( SlotKey::RISERS => 401 ) )->step, 'with every slot picked, the last' );
 	}
 
 	public function test_a_slot_left_empty_by_choice_starts_on_no_part_unless_the_kit_requires_it(): void {
@@ -572,7 +565,7 @@ final class BuildStateTest extends TestCase {
 
 	public function test_the_review_is_a_step_whatever_the_build_holds(): void {
 		self::assertSame( 'review', State::REVIEW );
-		self::assertSame( State::REVIEW, $this->of( self::COMPLETE, null, State::REVIEW )->step );
+		self::assertSame( State::REVIEW, $this->of( Shop::COMPLETE, null, State::REVIEW )->step );
 		$blank = $this->of( array(), null, State::REVIEW );
 		self::assertSame( State::REVIEW, $blank->step, 'The review of a build that is not ready says what it lacks.' );
 		self::assertFalse( $blank->ready() );
@@ -581,27 +574,27 @@ final class BuildStateTest extends TestCase {
 
 	public function test_the_total_is_the_parts_the_fee_when_the_shop_assembles_and_the_build_discount(): void {
 		$parts = 7000 + 5400 + 3200 + 1500 + 400 + 800;
-		$state = $this->of( self::COMPLETE );
+		$state = $this->of( Shop::COMPLETE );
 		self::assertFalse( $state->quote->assembly, 'the kit\'s default: off' );
 		self::assertSame( 0, $state->quote->fee );
 		self::assertSame( $parts, $state->quote->total );
 
-		$state = $this->of( self::COMPLETE, null, null, true );
+		$state = $this->of( Shop::COMPLETE, null, null, true );
 		self::assertTrue( $state->quote->assembly );
 		self::assertSame( 1500, $state->quote->fee, '15.00 in a currency with two decimals' );
 		self::assertSame( $parts + 1500, $state->quote->total );
 
 		// A kit that starts with assembly on, a shopper who turns it off, and a currency with none.
 		$this->kits->add( self::KIT, self::kit( array(), true ), self::shop() );
-		self::assertTrue( $this->of( self::COMPLETE )->quote->assembly );
-		self::assertFalse( $this->of( self::COMPLETE, null, null, false )->quote->assembly );
+		self::assertTrue( $this->of( Shop::COMPLETE )->quote->assembly );
+		self::assertFalse( $this->of( Shop::COMPLETE, null, null, false )->quote->assembly );
 		$this->money->decimals = 0;
-		self::assertSame( 15, $this->of( self::COMPLETE )->quote->fee );
+		self::assertSame( 15, $this->of( Shop::COMPLETE )->quote->fee );
 		$this->money->decimals = 2;
 
 		// The shop's build discount comes off each part, and never off the fee.
 		$this->settings->terms = BuildTerms::read( array( 'build_discount' => '10' ) );
-		$state                 = $this->of( self::COMPLETE );
+		$state                 = $this->of( Shop::COMPLETE );
 		self::assertSame( 6300, $state->quote->lines[0]->charged );
 		self::assertSame( 1000, $state->discount, 'The state says what it was priced with, for a card to price a part the same way.' );
 		$this->settings->terms = BuildTerms::read( array() );
@@ -613,8 +606,8 @@ final class BuildStateTest extends TestCase {
 
 	public function test_a_changed_pick_that_breaks_later_picks_comes_with_its_change_list(): void {
 		// The deck goes from 8.5 to 8.0: the 149s no longer take it, and the 139s are the closest that do.
-		$before = self::COMPLETE;
-		$now    = array( SlotKey::DECK => 101 ) + self::COMPLETE;
+		$before = Shop::COMPLETE;
+		$now    = array( SlotKey::DECK => 101 ) + Shop::COMPLETE;
 		$list   = $this->of( $now, $before )->changes;
 		self::assertNotNull( $list );
 		self::assertSame( array( 'wheels', 'bearings', 'hardware', 'grip' ), $list->kept );
@@ -633,23 +626,23 @@ final class BuildStateTest extends TestCase {
 	}
 
 	public function test_no_change_list_without_the_picks_before_or_when_nothing_breaks(): void {
-		$now = array( SlotKey::DECK => 101 ) + self::COMPLETE;
+		$now = array( SlotKey::DECK => 101 ) + Shop::COMPLETE;
 		self::assertNull( $this->of( $now )->changes, 'the picks before were not sent' );
-		self::assertNull( $this->of( self::COMPLETE, self::COMPLETE )->changes, 'nothing changed' );
-		self::assertNull( $this->of( array( SlotKey::WHEELS => 301 ) + self::COMPLETE, self::COMPLETE )->changes, 'the change breaks nothing' );
-		self::assertNull( $this->of( array( SlotKey::DECK => 103 ), self::COMPLETE )->changes, 'picks taken away are no change to plan for' );
-		self::assertNull( $this->of( self::COMPLETE, array() )->changes, 'a first pick with nothing after it as it was' );
-		$blocked = array( SlotKey::TRUCKS => 139 ) + self::COMPLETE;
+		self::assertNull( $this->of( Shop::COMPLETE, Shop::COMPLETE )->changes, 'nothing changed' );
+		self::assertNull( $this->of( array( SlotKey::WHEELS => 301 ) + Shop::COMPLETE, Shop::COMPLETE )->changes, 'the change breaks nothing' );
+		self::assertNull( $this->of( array( SlotKey::DECK => 103 ), Shop::COMPLETE )->changes, 'picks taken away are no change to plan for' );
+		self::assertNull( $this->of( Shop::COMPLETE, array() )->changes, 'a first pick with nothing after it as it was' );
+		$blocked = array( SlotKey::TRUCKS => 139 ) + Shop::COMPLETE;
 		self::assertNull( $this->of( $blocked, $blocked )->changes, 'a build that did not fit before and was not changed' );
 	}
 
 	public function test_the_change_is_the_first_pick_that_differs_and_the_picks_before_are_looked_up_as_any_are(): void {
 		// The deck and the wheels both differ: the deck's change is the one planned for.
-		$list = $this->of( array( SlotKey::DECK => 101, SlotKey::WHEELS => 301 ) + self::COMPLETE, self::COMPLETE )->changes;
+		$list = $this->of( array( SlotKey::DECK => 101, SlotKey::WHEELS => 301 ) + Shop::COMPLETE, Shop::COMPLETE )->changes;
 		self::assertSame( SlotKey::TRUCKS, $list?->changes[0]->slot );
 
 		// A part before that is not its slot's is no part: nothing is planned around it, and nothing is said of it.
-		$state = $this->of( array( SlotKey::DECK => 101 ) + self::COMPLETE, array( SlotKey::TRUCKS => 999999, 'stickers' => 1 ) + self::COMPLETE );
+		$state = $this->of( array( SlotKey::DECK => 101 ) + Shop::COMPLETE, array( SlotKey::TRUCKS => 999999, 'stickers' => 1 ) + Shop::COMPLETE );
 		self::assertNull( $state->changes, 'with no trucks before, the deck\'s change breaks nothing' );
 		self::assertSame( array(), $state->refused, 'only the picks as they are can be refused' );
 	}

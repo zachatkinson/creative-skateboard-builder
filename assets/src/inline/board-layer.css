@@ -1,13 +1,47 @@
 /*
- * A board's layer, placed as a share of the board, in the builder's picture and on an order's board (COH-D-10,
- * D-2369): one rule, which the builder's stylesheet takes in (assets/src/builder/style/_board.scss) and the order's
- * screens print inline (Support\Sheets::BOARD_LAYER). The view gives each layer its edges and size as custom
- * properties.
+ * A layer placed as a share of its frame (COH-D-10, D-2369), in one rule for every one (the 1.11.0 audit's ALL-H-1,
+ * D-3340): the board's layers, in the builder's picture and on an order's board, and the shopper's graphic, on the
+ * board, in the deck's photo's place and on the editor's deck with its guides. The builder's stylesheet takes it in
+ * (assets/src/builder/style/_board.scss), and the order's screens and staff's Your own graphic box print it inline
+ * (Support\Sheets::BOARD_LAYER). The view gives each its edges and size as custom properties.
+ *
+ * Each frame is drawn the same way whatever the page's direction: its template gives it `dir="ltr"`, and its pieces are
+ * placed from its inline start, never a physical `left`, which the right-to-left stylesheet would turn into `right`
+ * and so mirror the graphic (D-203; 1.10.0's ALL-H-1, D-2828). Outside the builder a size may be unset, so each has
+ * `auto` as its fallback.
  */
-:where(.cbuild-board__layer, .cbuild-order__layer) {
+:where(
+	.cbuild-board__layer,
+	.cbuild-order__layer,
+	.cbuild-board__layer--graphic > .cbuild-board__image,
+	.cbuild-picture__art > img,
+	.cbuild-graphic__deck > *,
+	.cbuild-graphic__art
+) {
 	position: absolute;
 	inset-block-start: var(--cbuild-layer-y);
 	inset-inline-start: var(--cbuild-layer-x);
-	inline-size: var(--cbuild-layer-width);
-	block-size: var(--cbuild-layer-height);
+	inline-size: var(--cbuild-layer-width, auto);
+	block-size: var(--cbuild-layer-height, auto);
+	box-sizing: border-box;
+	max-inline-size: none;
+}
+
+/*
+ * A placed image keeps the size it is given on a theme that sizes every image. Kadence's
+ * `img{display:block;height:auto;max-width:100%}` and WooCommerce's `.woocommerce img{height:auto;max-width:100%}`
+ * outweigh the rule above, which `:where()` leaves at no weight so a theme may restyle the builder: a graphic filled to
+ * the edges, wider than its box, was drawn no wider than the box, at the offset of the wider one (D-2946), and on the
+ * board with its height dropped, outside the box, so the deck showed bare wood (the 1.10.0 walkthrough's N3, D-3130).
+ * The geometry alone is held, each selector a class more than WooCommerce's rule, and the image filled to its box over
+ * the board's own `contain`.
+ */
+.cbuild-graphic__deck img:is(.cbuild-graphic__outside, .cbuild-graphic__art),
+.cbuild-board__layer--graphic > img.cbuild-board__image,
+.cbuild.cbuild :where(.cbuild-picture__art > img) {
+	inline-size: var(--cbuild-layer-width, auto);
+	block-size: var(--cbuild-layer-height, auto);
+	max-inline-size: none;
+	max-block-size: none;
+	object-fit: fill;
 }

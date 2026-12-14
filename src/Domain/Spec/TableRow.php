@@ -13,7 +13,6 @@ use DateTimeImmutable;
 
 use function is_array;
 use function is_string;
-use function strlen;
 use function trim;
 
 /**
@@ -59,13 +58,13 @@ final readonly class TableRow {
 		}
 		$size = $row['size'] ?? null;
 		$size = is_string( $size ) ? trim( $size ) : '';
-		if ( '' === $size || strlen( $size ) > self::MAX_SIZE ) {
+		if ( '' === $size || TextLength::over( $size, self::MAX_SIZE ) ) {
 			return null;
 		}
 		// The row's values read as a part's own are (the 1.6.0 audit's S1-13).
 		$values = StoredSpecs::fields( $row['specs'] ?? null );
 		$source = $row['source'] ?? null;
-		$source = is_string( $source ) && strlen( trim( $source ) ) <= self::MAX_SOURCE ? trim( $source ) : '';
+		$source = is_string( $source ) && ! TextLength::over( trim( $source ), self::MAX_SOURCE ) ? trim( $source ) : '';
 		$readOn = $row['read_on'] ?? null;
 		$readOn = is_string( $readOn ) && self::isDay( $readOn ) ? $readOn : '';
 		return new self( $size, $values, $source, $readOn );

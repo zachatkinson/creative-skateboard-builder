@@ -101,7 +101,7 @@ final class GraphicPurge {
 				array(
 					'class' => $failed::class,
 					'code'  => $failed->getCode(),
-				) 
+				)
 			);
 			throw $failed;
 		}

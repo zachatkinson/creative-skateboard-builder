@@ -14,6 +14,8 @@ use CreativeBranding\SkateboardBuilder\Admin\Settings\PrintTermFields;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\ProblemWords;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
+use CreativeBranding\SkateboardBuilder\Service\UnitSigns;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -21,6 +23,24 @@ use PHPUnit\Framework\TestCase;
  * term, with its problem in words.
  */
 final class PrintTermFieldsTest extends TestCase {
+
+	protected function setUp(): void {
+		unset( $GLOBALS['cbuild_test_translated'] );
+	}
+
+	protected function tearDown(): void {
+		unset( $GLOBALS['cbuild_test_translated'] );
+	}
+
+	/**
+	 * ALL-K3-3 (the 1.11.0 release audit): the bleed's sign is the one every measure's field shows, translated in
+	 * its context, not a bare "in" a translator can't tell from the word.
+	 */
+	public function test_the_bleeds_sign_is_the_inch_every_field_shows(): void {
+		$GLOBALS['cbuild_test_translated'] = array( 'inches, in the label of a field' => array( 'in' => 'po' ) );
+		self::assertSame( 'po', UnitSigns::sign( Unit::Inch ) );
+		self::assertSame( UnitSigns::sign( Unit::Inch ), Terms::described()['graphic_print_bleed']['unit'] ?? null );
+	}
 
 	public function test_the_card_holds_the_seven_after_the_graphics(): void {
 		$cards = Cards::all();
@@ -101,5 +121,17 @@ final class PrintTermFieldsTest extends TestCase {
 		self::assertNull( PrintTermFields::problem( 'graphic_print_dpi' ) );
 		self::assertNull( PrintTermFields::problem( 'rate_invalid' ) );
 		self::assertSame( 'something_else', ProblemWords::of( 'something_else' ) );
+	}
+
+	// The 1.11.0 audit's ALL-A-11 (D-3318): a range is said in the one sentence the other settings use, its numbers
+	// formatted as the language writes them, so a translator meets it once.
+	public function test_a_whole_number_out_of_its_range_is_said_in_the_settings_one_sentence(): void {
+		$GLOBALS['cbuild_test_translations'] = array( 'Type a whole number from %1$s to %2$s.' => 'Tapez un nombre entier de %1$s à %2$s.' );
+		try {
+			self::assertSame( 'Tapez un nombre entier de 150 à 600.', PrintTermFields::problem( PrintSettings::DPI_KEY . PrintSettings::INVALID ) );
+		} finally {
+			unset( $GLOBALS['cbuild_test_translations'] );
+		}
+		self::assertDoesNotMatchRegularExpression( '/%\d\$d/', (string) file_get_contents( __DIR__ . '/../../../../src/Admin/Settings/PrintTermFields.php' ), 'a number for a sentence through number_format_i18n()' );
 	}
 }

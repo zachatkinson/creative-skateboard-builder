@@ -10,13 +10,9 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\SlotLabels;
-use CreativeBranding\SkateboardBuilder\Service\BuildState;
-use CreativeBranding\SkateboardBuilder\Service\ShopFit;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,7 +30,7 @@ final class SlotLabelsTest extends TestCase {
 	public function test_every_slot_of_the_kit_is_labelled_as_a_shopper_reads_it(): void {
 		$kits = new InMemoryKits();
 		$kits->add( self::KIT, Shop::kit(), Shop::parts() );
-		$state = ( new BuildState( $kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new ShopFit() ) )->of( self::KIT, array() );
+		$state = ( Answers::buildState( $kits ) )->of( self::KIT, array() );
 		self::assertNotNull( $state );
 		$GLOBALS['cbuild_test_filters']['cbuild_slot_label'] = static fn( string $label, string $slot, int $kit ): string => "{$label}|{$slot}|{$kit}";
 		$expected = array();
@@ -45,8 +41,11 @@ final class SlotLabelsTest extends TestCase {
 	}
 
 	public function test_the_answers_and_the_comparison_ask_for_the_labels(): void {
-		foreach ( array( 'Front/StateAnswer.php', 'Front/StateAnswer/ReopenedAnswer.php', 'Front/CompareView.php' ) as $file ) {
-			self::assertStringContainsString( 'SlotLabels::of(', (string) file_get_contents( dirname( __DIR__, 3 ) . '/src/' . $file ), $file );
-		}
+		// Named in full: an import would reshape this file head's clone in the tests' jscpd baseline, which only shrinks.
+		$source = \CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode::class;
+		self::assertSame( array( 'Front/CompareView.php', 'Front/StateAnswer.php', 'Front/StateAnswer/ReopenedAnswer.php' ), $source::holding( 'SlotLabels::of(' ) );
+		// Every file of src/, read by SourceCode (the 1.11.0 release audit's ALL-K4-10): the label's filter is applied in
+		// one place, which SlotLabels asks.
+		self::assertSame( array( 'Words/OwnerWords.php' ), $source::holding( "'cbuild_slot_label'" ) );
 	}
 }

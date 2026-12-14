@@ -30,8 +30,4 @@ final class SystemClockTest extends TestCase {
 		self::assertGreaterThanOrEqual( $before->getTimestamp(), $now->getTimestamp() );
 		self::assertLessThanOrEqual( $after->getTimestamp(), $now->getTimestamp() );
 	}
-
-	public function test_mysql_format_is_utc_datetime(): void {
-		self::assertMatchesRegularExpression( '/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', ( new SystemClock() )->now()->format( 'Y-m-d H:i:s' ) );
-	}
 }

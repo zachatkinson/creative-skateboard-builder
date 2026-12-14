@@ -556,10 +556,12 @@ final readonly class BuildLink {
 	 */
 	private static function number( mixed $value ): ?int {
 		$text = is_int( $value ) ? (string) $value : $value;
-		if ( ! is_string( $text ) || 1 !== preg_match( '/\A(?:0|[1-9][0-9]{0,17})\z/', $text ) ) {
-			return null;
+		if ( '0' === $text ) {
+			return 0;
 		}
-		return (int) $text;
+		// `PostId`'s rule, its one home (the 1.11.0 audit's ALL-C-2).
+		$id = PostId::of( $text );
+		return $id > 0 ? $id : null;
 	}
 
 	/**

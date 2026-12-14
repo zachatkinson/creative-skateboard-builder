@@ -9,27 +9,23 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service\Graphic;
 
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\OrderRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
-use CreativeBranding\SkateboardBuilder\Port\GraphicDecks;
-use CreativeBranding\SkateboardBuilder\Port\PlacedArts;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\GraphicCheckout;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
-use CreativeBranding\SkateboardBuilder\Service\ShopFit;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
+use CreativeBranding\SkateboardBuilder\Tests\Support\KeptGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
-use DateTimeImmutable;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPlacedArts;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -49,20 +45,17 @@ final class GraphicCheckoutTest extends TestCase {
 
 	private InMemoryGraphics $graphics;
 
-	/** @var array<int, array{token: string, at: string}> */
-	private array $placed = array();
-
-	/** @var list<int> */
-	private array $taking = array( 101, 102, 103 );
-
-	private bool $offered = true;
+	private InMemoryPlacedArts $placed;
 
 	protected function setUp(): void {
 		$this->kits = new InMemoryKits();
 		$this->kits->add( self::KIT, Shop::kit(), Shop::parts() );
-		$this->graphics = new InMemoryGraphics();
-		$this->graphics->add( new Graphic( self::TOKEN, GraphicOwner::signedIn( 1 )->key, GraphicType::Png, 2550, 9600, 5, new DateTimeImmutable( '@1800000000' ), 0 ) );
-		$this->placed[ self::KIT ] = array(
+		$this->graphics           = new InMemoryGraphics();
+		$this->graphics->offering = array( self::KIT );
+		$this->graphics->takers   = array( 101, 102, 103 );
+		$this->placed             = new InMemoryPlacedArts();
+		$this->graphics->add( KeptGraphics::png( self::TOKEN, GraphicOwner::signedIn( 1 )->key, 2550, 9600, 5 ) );
+		$this->placed->kept[ self::KIT ] = array(
 			'token' => self::TOKEN,
 			'at'    => '0,0,215900,0',
 		);
@@ -88,7 +81,7 @@ final class GraphicCheckoutTest extends TestCase {
 	// #323 (D-3171): a graphic in the soft band, 2,550 px over 12.75 in plus a micrometre, 199 DPI, goes with the third
 	// box ticked; a caller that sends none, as 1.10.0's did, is read as ticked.
 	public function test_a_soft_graphic_is_judged_on_the_third_box_and_one_not_sent_reads_as_ticked(): void {
-		$this->placed[ self::KIT ]['at'] = '0,0,323851,0';
+		$this->placed->kept[ self::KIT ]['at'] = '0,0,323851,0';
 		$checkout                        = $this->checkout();
 		$placed                          = $checkout->placed( self::KIT, array( SlotKey::DECK => self::DECK ) );
 		self::assertNotNull( $placed );
@@ -126,15 +119,15 @@ final class GraphicCheckoutTest extends TestCase {
 	}
 
 	public function test_nothing_goes_where_nothing_is_placed_the_kit_offers_none_or_the_deck_takes_none(): void {
-		$picks        = array( SlotKey::DECK => self::DECK );
-		$this->taking = array( 101, 102 );
+		$picks                  = array( SlotKey::DECK => self::DECK );
+		$this->graphics->takers = array( 101, 102 );
 		self::assertNull( $this->checkout()->placed( self::KIT, $picks ) );
-		$this->taking  = array( 101, 102, 103 );
-		$this->offered = false;
+		$this->graphics->takers   = array( 101, 102, 103 );
+		$this->graphics->offering = array();
 		self::assertNull( $this->checkout()->placed( self::KIT, $picks ) );
-		$this->offered = true;
-		$this->placed  = array();
-		$read          = $this->kits->read;
+		$this->graphics->offering = array( self::KIT );
+		$this->placed->kept       = array();
+		$read                     = $this->kits->read;
 		self::assertNull( $this->checkout()->placed( self::KIT, $picks ) );
 		self::assertSame( $read, $this->kits->read, 'with nothing kept for the kit, no kit is read' );
 	}
@@ -143,7 +136,7 @@ final class GraphicCheckoutTest extends TestCase {
 		$this->kits->add( self::KIT, Shop::kit( array(), true ), Shop::parts() );
 		$money           = new FakeMoney();
 		$money->decimals = 99;
-		$states          = new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), $money, new ShopFit() );
+		$states          = Answers::buildState( $this->kits, money: $money );
 		self::assertNull( $this->checkout( $states )->placed( self::KIT, array( SlotKey::DECK => self::DECK ) ) );
 	}
 
@@ -177,44 +170,8 @@ final class GraphicCheckoutTest extends TestCase {
 	 * @param BuildState|null $states The kit's states, or null for the shop's.
 	 */
 	private function checkout( ?BuildState $states = null ): GraphicCheckout {
-		$states ??= new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new ShopFit() );
+		$states ??= Answers::buildState( $this->kits );
 		$own      = new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ) );
-		$decks    = new class( $this->offered, $this->taking ) implements GraphicDecks {
-			/**
-			 * @param list<int> $taking
-			 */
-			public function __construct( private bool $offered, private array $taking ) {}
-
-			public function offered( int $kit ): bool {
-				return $this->offered;
-			}
-
-			public function takes( int $part ): bool {
-				return in_array( $part, $this->taking, true );
-			}
-
-			public function taking( int ...$decks ): array {
-				return array_values( array_intersect( $decks, $this->taking ) );
-			}
-		};
-		$placed   = new class( $this->placed ) implements PlacedArts {
-			/**
-			 * @param array<int, array{token: string, at: string}> $placed
-			 */
-			public function __construct( private array $placed ) {}
-
-			public function of( int $kit ): ?array {
-				return $this->placed[ $kit ] ?? null;
-			}
-
-			public function keep( int $kit, string $token, string $at ): void {
-				$this->placed[ $kit ] = compact( 'token', 'at' );
-			}
-
-			public function forget( int $kit ): void {
-				unset( $this->placed[ $kit ] );
-			}
-		};
-		return new GraphicCheckout( $states, new ArtPlacing( $states, $own, $decks, $placed ), $own, $placed );
+		return new GraphicCheckout( $states, new ArtPlacing( $states, $own, $this->graphics, $this->placed ), $own, $this->placed );
 	}
 }

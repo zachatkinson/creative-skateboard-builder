@@ -40,6 +40,7 @@ final class PrintFloor {
 	 * @param PrintSettings $settings The print settings, each read in its range.
 	 */
 	public static function of( PrintSettings $settings ): int {
-		return (int) $settings->values[ self::KEY ];
+		// 1.10.0's settings, loaded in the update's request, hold no floor: the band's own (the 1.11.0 audit's ALL-B-2).
+		return (int) ( $settings->values[ self::KEY ] ?? PrintBand::SOFT );
 	}
 }

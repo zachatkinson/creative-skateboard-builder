@@ -6,6 +6,10 @@
 
 <!-- A short list, against the roadmap's Builds. Name any gap. -->
 
+## Before ready
+
+- [ ] The milestone's `changelog.d/` fragments are assembled into `CHANGELOG.md` under the release's version and date (`php tools/changelog.php --assemble`, D-464).
+
 ## Gates
 
 | Gate | Result |

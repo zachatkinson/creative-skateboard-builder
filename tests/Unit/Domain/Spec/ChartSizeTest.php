@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Spec;
 
 use CreativeBranding\SkateboardBuilder\Domain\Spec\ChartSize;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,12 +34,22 @@ final class ChartSizeTest extends TestCase {
 		self::assertSame( PHP_INT_MAX, ChartSize::read( '-9223372036854775807' )['table'] );
 	}
 
+	/**
+	 * Every file of `src/`, read by `SourceCode`, where a hand list of three was (the 1.11.0 release audit's
+	 * ALL-K4-10): what else joins with a colon joins something that is no chart's size, each named.
+	 */
 	public function test_no_file_joins_or_splits_them_of_its_own(): void {
-		$root = dirname( __DIR__, 4 ) . '/src/';
-		foreach ( array( 'Adapter/TableSpecSource.php', 'Admin/PartSpecs/InUseWords.php', 'Admin/PartSpecs/Chart.php' ) as $file ) {
-			$code = (string) file_get_contents( $root . $file );
-			self::assertStringNotContainsString( "explode( ':'", $code, $file );
-			self::assertStringNotContainsString( ". ':' .", $code, $file );
-		}
+		self::assertSame( array( 'Domain/Spec/ChartSize.php', 'Repository/MigrationRepository.php' ), SourceCode::holding( "explode( ':'" ), 'the migration lock\'s time and token' );
+		self::assertSame(
+			array(
+				'Adapter/ImagickPrintSheet.php', // An ImageMagick coder and its file.
+				'Adapter/WpLayerFile.php', // The same.
+				'Domain/Look/LookKey.php', // A look's product, photo and layer.
+				'Domain/Spec/ChartSize.php',
+				'Front/BuilderView/StepRoom.php', // A custom property and its value.
+				'Repository/MigrationRepository.php', // The migration lock's time and token.
+			),
+			SourceCode::holding( ". ':' ." )
+		);
 	}
 }

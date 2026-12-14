@@ -68,7 +68,8 @@ final class UploadAdmissionTest extends TestCase {
 	}
 
 	private function kept( int $owner ): void {
-		$token                             = bin2hex( random_bytes( 16 ) );
+		// Counted, not random (the 1.11.0 release audit's ALL-K5-18): the same run names the same files.
+		$token                             = sprintf( '%032x', count( $this->graphics->records ) + 1 );
 		$this->graphics->records[ $token ] = new Graphic( $token, 'user:' . $owner, GraphicType::Png, 1, 1, 1, $this->clock->now(), 0 );
 	}
 

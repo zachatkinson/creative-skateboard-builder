@@ -75,13 +75,13 @@ final class OrderReadingTest extends TestCase {
 	/**
 	 * The mismatches as compared lists: code, build, slot, item, expected, found, name.
 	 *
-	 * @param OrderReading $reading The reading.
+	 * @param OrderReading|list<Mismatch> $reading The reading, or the mismatches it gave about one build.
 	 * @return list<list<int|string>>
 	 */
-	private static function told( OrderReading $reading ): array {
+	private static function told( OrderReading|array $reading ): array {
 		return array_map(
 			static fn( Mismatch $mismatch ): array => array( $mismatch->code, $mismatch->build, $mismatch->slot, $mismatch->item, $mismatch->expected, $mismatch->found, $mismatch->name ),
-			$reading->mismatches
+			$reading instanceof OrderReading ? $reading->mismatches : $reading
 		);
 	}
 
@@ -306,7 +306,7 @@ final class OrderReadingTest extends TestCase {
 		$reading = OrderReading::of( array( ...$second, ...self::order() ) );
 		self::assertSame( array( 'b', 'a' ), array_map( static fn( $build ): string => $build->id, $reading->builds ) );
 		self::assertSame( array( array( Mismatch::PART_REMOVED, 'b', 'wheels', 0, 0, 0, '' ) ), self::told( $reading ) );
-		self::assertSame( self::told( $reading ), array_map( static fn( Mismatch $m ): array => array( $m->code, $m->build, $m->slot, $m->item, $m->expected, $m->found, $m->name ), $reading->about( 'b' ) ) );
+		self::assertSame( self::told( $reading ), self::told( $reading->about( 'b' ) ) );
 		self::assertSame( array(), $reading->about( 'a' ) );
 		self::assertSame( 1, $reading->toAssemble(), 'b is not assembled' );
 	}
@@ -385,7 +385,7 @@ final class OrderReadingTest extends TestCase {
 		self::assertSame( array( '7', 'c', 'a', 'b' ), array_map( static fn( $build ): string => $build->id, $reading->builds ), 'those with a kit\'s line first, then those without, each read' );
 		self::assertSame( 13, $reading->builds[2]->picks['trucks']->item, 'with no snapshot, a slot is its first line' );
 		self::assertSame( 3, $reading->toAssemble(), 'two boards of "7" and one of "c"' );
-		self::assertSame( array( array( Mismatch::PART_REMOVED, '7', 'wheels', 0, 0, 0, '' ) ), array_map( static fn( Mismatch $m ): array => array( $m->code, $m->build, $m->slot, $m->item, $m->expected, $m->found, $m->name ), $reading->about( '7' ) ), 'a list, though the order\'s mismatches are not "7"\'s alone' );
+		self::assertSame( array( array( Mismatch::PART_REMOVED, '7', 'wheels', 0, 0, 0, '' ) ), self::told( $reading->about( '7' ) ), 'a list, though the order\'s mismatches are not "7"\'s alone' );
 	}
 
 	public function test_a_snapshot_of_part_one_reads(): void {

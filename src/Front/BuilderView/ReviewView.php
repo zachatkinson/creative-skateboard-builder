@@ -114,6 +114,9 @@ final class ReviewView {
 		$ready     = Cast::bool( $answer['ready'] ?? null );
 		return array(
 			'ready'      => $ready,
+			// From 1.11.0 Add to cart's own: ready, unless the shopper's own graphic can't be ordered as placed, which
+			// `GraphicHeld` holds (D-3300). Save build keeps `ready`.
+			'addable'    => $ready,
 			'action'     => $url( $link ),
 			// From Edit build: the add takes the place of the build in the cart it came from (D-157).
 			'fields'     => $replacing ? array_merge( $fields, array( FormFields::pair( BuildLink::PARAM . '[replace]', $link->replace ) ) ) : $fields,

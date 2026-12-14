@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Cart;
 
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -26,12 +27,10 @@ final class OneReaderTest extends TestCase {
 	 */
 	#[DataProvider( 'readers' )]
 	public function test_each_is_read_in_one_place( string $pattern, array $folders, string $home ): void {
-		$root  = dirname( __DIR__, 3 );
 		$found = array();
 		foreach ( $folders as $folder ) {
-			foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root . '/' . $folder, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-				$path = substr( (string) $file, strlen( $root ) + 1 );
-				if ( str_ends_with( $path, '.php' ) && 1 === preg_match( $pattern, (string) file_get_contents( (string) $file ) ) ) {
+			foreach ( SourceCode::files( $folder ) as $path ) {
+				if ( 1 === preg_match( $pattern, SourceCode::code( $path ) ) ) {
 					$found[] = $path;
 				}
 			}

@@ -89,7 +89,7 @@ final class UploadAdmission {
 	 * @param string $path  The file PHP received.
 	 * @param int    $bytes Its size.
 	 * @param int    $kit   The kit product's ID the shopper is building.
-	 * @param string $who   What the sender is counted as (`RateLimit::who()`).
+	 * @param string $who   What the sender is counted as (`Rest\Sender::who()`).
 	 * @return array{GraphicOwner, GraphicType, UploadLimits} Who owns it, the type its content is and the shop's limits.
 	 * @throws GraphicRefused Where it is refused, with the reason's code.
 	 */

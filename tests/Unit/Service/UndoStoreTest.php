@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopperSessio
 use DateTimeImmutable;
 use DateTimeZone;
 use PHPUnit\Framework\TestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryStoredSessions;
 
 /**
  * The 1.6.0 audit's S3-9 and the cohesion review's C-78 (D-1128): Undo's rules, out of the hook class. A build just
@@ -36,7 +37,7 @@ final class UndoStoreTest extends TestCase {
 
 	private FakeClock $clock;
 
-	private \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryStoredSessions $sessions;
+	private InMemoryStoredSessions $sessions;
 
 	private InMemorySavedBuilds $store;
 
@@ -45,7 +46,7 @@ final class UndoStoreTest extends TestCase {
 	protected function setUp(): void {
 		$this->session = new InMemoryShopperSession();
 		$this->clock   = new FakeClock();
-		$this->sessions = new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryStoredSessions();
+		$this->sessions = new InMemoryStoredSessions();
 		$this->store   = new InMemorySavedBuilds();
 		$erased        = new ErasedBuilds( $this->store, $this->store, $this->clock, $this->sessions );
 		$this->undo    = new UndoStore( $this->session, $this->clock, static fn(): ErasedBuilds => $erased );

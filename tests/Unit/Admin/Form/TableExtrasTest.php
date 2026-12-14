@@ -170,12 +170,12 @@ final class TableExtrasTest extends TestCase {
 	 */
 	public static function refused(): array {
 		return array(
-			'an asking action with no form'          => array( static fn( TableExtras $t ) => $t->asks( '', 'x', array(), self::words() ), 'form' ),
-			'an asking action with no field'         => array( static fn( TableExtras $t ) => $t->asks( 'f', '', array(), self::words() ), 'form' ),
-			'an offer with no link'                  => array( static fn( TableExtras $t ) => $t->offers( 'Add', '' ), 'offer' ),
-			'an offer with no words'                 => array( static fn( TableExtras $t ) => $t->offers( ' ', '#add' ), 'offer' ),
-			'a short heading on a column it has not' => array( static fn( TableExtras $t ) => $t->headed( 'b', 'B' ), 'no column' ),
-			'a sort on a column it has not'          => array( static fn( TableExtras $t ) => $t->sortedBy( 'b', array() ), 'no column' ),
+			'an asking action with no form'          => array( static fn( TableExtras $t ) => $t->asks( '', 'x', array(), self::words() ), 'needs the form and its field' ),
+			'an asking action with no field'         => array( static fn( TableExtras $t ) => $t->asks( 'f', '', array(), self::words() ), 'needs the form and its field' ),
+			'an offer with no link'                  => array( static fn( TableExtras $t ) => $t->offers( 'Add', '' ), 'needs words and a link for its offer' ),
+			'an offer with no words'                 => array( static fn( TableExtras $t ) => $t->offers( ' ', '#add' ), 'needs words and a link for its offer' ),
+			'a short heading on a column it has not' => array( static fn( TableExtras $t ) => $t->headed( 'b', 'B' ), 'has no column "b"' ),
+			'a sort on a column it has not'          => array( static fn( TableExtras $t ) => $t->sortedBy( 'b', array() ), 'has no column "b"' ),
 		);
 	}
 
@@ -188,7 +188,7 @@ final class TableExtrasTest extends TestCase {
 	#[DataProvider( 'refused' )]
 	public function test_a_step_that_cannot_be_drawn_is_refused( \Closure $step, string $mentions ): void {
 		$this->expectException( InvalidArgumentException::class );
-		$this->expectExceptionMessage( $mentions );
+		$this->expectExceptionMessage( esc_html( $mentions ) );
 		$step( TableExtras::of( self::charts() ) );
 	}
 }

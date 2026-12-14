@@ -65,7 +65,9 @@ final class GraphicLineSaid {
 		if ( in_array( Options::ORDER_ROLE, $keys, true ) ) {
 			return $listed;
 		}
-		$said                            = ProofWords::ordered( $review->state, $review->refunded, $this->days( $item ), $review->byHand, PaidBackLine::of( $item ) instanceof PaidBack );
+		// Whether the order is paid: an approved deck on one not paid goes to print once it is (D-3291).
+		$order                           = $item instanceof WC_Order_Item ? $item->get_order() : false;
+		$said                            = ProofWords::ordered( $review->state, $review->refunded, $this->days( $item ), $review->byHand, PaidBackLine::of( $item ) instanceof PaidBack, ! $order instanceof WC_Order || $order->is_paid() );
 		$listed[ GraphicLineKeys::LINE ] = (object) array(
 			'key'           => ProofWords::own(),
 			'value'         => $said,

@@ -2,8 +2,8 @@
 /**
  * Writes `tests/Fixtures/previous-release/reaches.json` from the previous release's files (D-1610, D-1611):
  *
- *   git archive v1.6.0 | tar -x -C <folder>
- *   php tests/Support/write-previous-reaches.php <folder> 1.6.0
+ *   git archive v<the previous release> | tar -x -C <folder>
+ *   php tests/Support/write-previous-reaches.php <folder> <the previous release>
  *
  * Made again with the release's other fixtures (`members.json`, `constructions.json`), each release.
  *
@@ -13,7 +13,6 @@
 declare( strict_types=1 );
 
 use CreativeBranding\SkateboardBuilder\Tests\Support\PreviousReaches;
-use CreativeBranding\SkateboardBuilder\Tests\Support\TemplateScopes;
 
 require_once dirname( __DIR__, 2 ) . '/vendor/autoload.php';
 

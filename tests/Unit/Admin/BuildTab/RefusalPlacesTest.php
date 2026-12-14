@@ -108,12 +108,7 @@ final class RefusalPlacesTest extends TestCase {
 	}
 
 	public function test_a_notice_leads_to_the_first_refused_field_and_each_settings_field_once(): void {
-		$problem = static fn( string $document, string $path ): array => array(
-			'document' => $document,
-			'code'     => 'x',
-			'path'     => $path,
-			'values'   => array(),
-		);
+		$problem = self::problem( ... );
 		$found   = array( $problem( Codes::RULES, 'over' ), $problem( Codes::SETTINGS, 'lead_days' ), $problem( Codes::SETTINGS, 'width_guide.rows.1' ), $problem( Codes::SETTINGS, 'width_guide.rows.2' ) );
 		self::assertSame( Cards::id( Codes::SETTINGS, 'lead_days' ), RefusalPlaces::first( Codes::SETTINGS, $found ) );
 		self::assertSame(
@@ -138,16 +133,27 @@ final class RefusalPlacesTest extends TestCase {
 	 * where they are on more than one, or none is said; another section's problems are not counted.
 	 */
 	public function test_the_settings_section_is_the_one_card_its_refused_fields_share_or_else_the_layout(): void {
-		$problem = static fn( string $document, string $path ): array => array(
-			'document' => $document,
-			'code'     => 'x',
-			'path'     => $path,
-			'values'   => array(),
-		);
+		$problem = self::problem( ... );
 		self::assertSame( Cards::IDS . '-' . Codes::RULES, RefusalPlaces::section( Codes::RULES, array( $problem( Codes::SETTINGS, 'lead_days' ) ) ) );
 		self::assertSame( 'cbuild-kit-assembly', RefusalPlaces::section( Codes::SETTINGS, array( $problem( Codes::RULES, 'over' ), $problem( Codes::SETTINGS, 'lead_days' ) ) ), 'the rules\' problem is not the settings\'' );
 		self::assertSame( 'cbuild-kit-assembly', RefusalPlaces::section( Codes::SETTINGS, array( $problem( Codes::SETTINGS, 'lead_days' ), $problem( Codes::SETTINGS, 'lead_days' ) ) ), 'one card, said twice' );
 		self::assertSame( 'cbuild-kit-layout', RefusalPlaces::section( Codes::SETTINGS, array( $problem( Codes::SETTINGS, 'lead_days' ), $problem( Codes::SETTINGS, 'width_guide.rows.1' ) ) ), 'two cards' );
 		self::assertSame( 'cbuild-kit-layout', RefusalPlaces::section( Codes::SETTINGS ), 'none said' );
+	}
+
+	/**
+	 * A problem a document's check found, at a path.
+	 *
+	 * @param string $document The document.
+	 * @param string $path     Where.
+	 * @return array{document: string, code: string, path: string, values: array<string, string>}
+	 */
+	private static function problem( string $document, string $path ): array {
+		return array(
+			'document' => $document,
+			'code'     => 'x',
+			'path'     => $path,
+			'values'   => array(),
+		);
 	}
 }

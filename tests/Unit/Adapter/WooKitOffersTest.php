@@ -13,7 +13,7 @@ use CreativeBranding\SkateboardBuilder\Adapter\KeptPartFacts;
 use CreativeBranding\SkateboardBuilder\Adapter\Products;
 use CreativeBranding\SkateboardBuilder\Adapter\WooKitOffers;
 use CreativeBranding\SkateboardBuilder\Port\DocumentSchemas;
-use CreativeBranding\SkateboardBuilder\Port\PriceContext;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakePriceContext;
 use CreativeBranding\SkateboardBuilder\Port\SpecIndex;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\SlotSources;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\AskedPartFacts;
@@ -37,31 +37,19 @@ final class WooKitOffersTest extends TestCase {
 	 */
 	private AskedPartFacts $facts;
 
-	/**
-	 * The price context, its key changed by a test.
-	 *
-	 * @var PriceContext&object{key: string}
-	 */
-	private PriceContext $prices;
+	private FakePriceContext $prices;
 
 	private WooKitOffers $offers;
 
 	protected function setUp(): void {
 		$this->facts  = new AskedPartFacts();
-		$this->prices = new class() implements PriceContext {
-			public string $key = 'retail';
-
-			public function key(): string {
-				return $this->key;
-			}
-		};
+		$this->prices = new FakePriceContext();
 		$this->offers = new WooKitOffers( new Products(), $this->createStub( DocumentSchemas::class ), $this->createStub( SpecIndex::class ), new KeptPartFacts( $this->facts ), new FakeClock(), $this->prices, null );
 	}
 
 	protected function tearDown(): void {
 		unset( $GLOBALS['cbuild_test_taxonomies'], $GLOBALS['cbuild_test_term_objects'], $GLOBALS['cbuild_test_objects_asked'], $GLOBALS['cbuild_test_product_queries'] );
 	}
-
 
 	public function test_a_slot_offers_what_it_finds_and_what_it_lists_each_read_once(): void {
 		$GLOBALS['cbuild_test_taxonomies']    = array( 'product_cat' => false );

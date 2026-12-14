@@ -9,10 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Support;
 
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
-use SplFileInfo;
 
 /**
  * The 1.10.0 audit's ALL-G-7: the shop manager's capability was asked by name in nine places beside
@@ -23,22 +21,18 @@ use SplFileInfo;
  */
 final class StaffCapabilityTest extends TestCase {
 
+	/**
+	 * Read by `SourceCode`, comments left out, over the code and the templates: the capability asked of the current
+	 * user or of any user, in either quotes (the 1.11.0 release audit's ALL-K5-3, ALL-K5-16).
+	 */
 	public function test_the_shop_managers_capability_is_asked_in_one_place(): void {
-		$root  = dirname( __DIR__, 3 ) . '/';
 		$asked = array();
-		foreach ( array( 'src', 'templates' ) as $folder ) {
-			foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $root . $folder ) ) as $file ) {
-				if ( ! $file instanceof SplFileInfo || 'php' !== $file->getExtension() ) {
-					continue;
-				}
-				$path = substr( $file->getPathname(), strlen( $root ) );
-				$code = (string) file_get_contents( $file->getPathname() );
-				if ( 'src/Support/StaffCapability.php' !== $path && 1 === preg_match( "/current_user_can\(\s*'manage_woocommerce'\s*\)/", $code ) ) {
-					$asked[] = $path;
-				}
+		foreach ( array_merge( SourceCode::files(), SourceCode::files( 'templates' ) ) as $file ) {
+			if ( 'src/Support/StaffCapability.php' !== $file && 1 === preg_match( '/\b(?:current_)?user_can\(\s*(?:[^,()]+,\s*)?[\'"]manage_woocommerce[\'"]/', SourceCode::code( $file ) ) ) {
+				$asked[] = $file;
 			}
 		}
-		sort( $asked );
 		self::assertSame( array(), $asked );
+		self::assertSame( array( 'Support/StaffCapability.php' ), SourceCode::matching( '/current_user_can\(\s*[\'"]manage_woocommerce/' ), 'the one place is read' );
 	}
 }

@@ -27,7 +27,6 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
-use CreativeBranding\SkateboardBuilder\Tests\Support\RunnerSpeed;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BenchmarkReport;
 
 /**
@@ -46,6 +45,14 @@ final class SpecsBenchmarkTest extends IntegrationTestCase {
 	 * What one request may take, in seconds, on the slowest machine this runs on (CI's runner).
 	 */
 	private const REQUEST = 10.0;
+
+	/**
+	 * A request's budget here, in seconds: scaled on a shared runner as every other budget is, where most of this
+	 * file's were held raw (the 1.11.0 release audit's ALL-K2-16). Asked after the series it holds (D-187).
+	 */
+	private static function request(): float {
+		return self::limit( self::REQUEST * 1000 ) / 1000;
+	}
 
 	public function tear_down(): void {
 		delete_option( Options::REINDEX );
@@ -125,7 +132,7 @@ final class SpecsBenchmarkTest extends IntegrationTestCase {
 		$asked = array_column( $batches, 1 );
 		self::say( sprintf( 'reindex: %d parts in %d batches, %.2f s in all; a batch %.0f ms at its slowest, %d queries at its most', $state->parts, count( $batches ), array_sum( $times ), 1000 * max( $times ), max( $asked ) ) );
 		self::assertGreaterThanOrEqual( self::PARTS / IndexJobs::BATCH, count( $batches ), 'in jobs of 100' );
-		self::assertLessThan( self::REQUEST, max( $times ), 'a batch is one request of the queue\'s' );
+		self::assertLessThan( self::request(), max( $times ), 'a batch is one request of the queue\'s' );
 		self::assertLessThan( IndexJobs::BATCH * 4, max( $asked ), 'a batch of 100 parts' );
 		// A batch late in the catalogue asks what an early one does: the walk is by ID, not by offset.
 		$full = array_values( array_filter( $batches, static fn( array $batch ): bool => $batch[1] > 100 ) );
@@ -136,14 +143,14 @@ final class SpecsBenchmarkTest extends IntegrationTestCase {
 		[ $took, $queries, $sheet ] = self::timed( fn() => $this->service( SpecExport::class )->text() );
 		self::say( sprintf( 'export: %d rows, %d kB, %.2f s, %d queries', substr_count( (string) $sheet, "\n" ) - 1, strlen( (string) $sheet ) / 1024, $took, $queries ) );
 		self::assertGreaterThanOrEqual( self::PARTS, substr_count( (string) $sheet, "\n" ) - 1 );
-		self::assertLessThan( self::REQUEST, $took, 'the export answers in one request' );
+		self::assertLessThan( self::request(), $took, 'the export answers in one request' );
 		self::assertLessThan( self::PARTS * 1.1 + 60, $queries, 'one query a product, which is WooCommerce reading its meta, and a page\'s own' );
 
 		// The Catalogue check, in the request that asks for it.
 		[ $took, $queries, $found ] = self::timed( fn() => $this->service( CatalogueCheck::class )->run() );
 		self::say( sprintf( 'check: %.2f s, %d queries, %d findings, peak memory %d MB', $took, $queries, count( (array) $found ), memory_get_peak_usage( true ) / 1048576 ) );
 		self::assertSame( array(), $found );
-		self::assertLessThan( self::REQUEST, $took, 'the check answers in one request (D-077)' );
+		self::assertLessThan( self::request(), $took, 'the check answers in one request (D-077)' );
 		self::assertLessThan( self::PARTS * 1.1 + 60, $queries );
 
 		// The check again with something to find (#19): one part in ten holds a width that cannot be read, so the
@@ -155,7 +162,7 @@ final class SpecsBenchmarkTest extends IntegrationTestCase {
 		[ $took, $queries, $found ] = self::timed( fn() => $this->service( CatalogueCheck::class )->run() );
 		self::say( sprintf( 'check with findings: %.2f s, %d queries, %d findings in %d parts', $took, $queries, count( (array) $found ), count( $wrong ) ) );
 		self::assertGreaterThanOrEqual( count( $wrong ), count( (array) $found ) );
-		self::assertLessThan( self::REQUEST, $took, 'the check answers in one request when it finds something too' );
+		self::assertLessThan( self::request(), $took, 'the check answers in one request when it finds something too' );
 		self::assertLessThan( self::PARTS * 1.1 + 60, $queries, 'a finding costs no query of its own' );
 		foreach ( $wrong as $id ) {
 			update_post_meta(
@@ -183,7 +190,7 @@ final class SpecsBenchmarkTest extends IntegrationTestCase {
 		self::say( sprintf( 'dry run by SKU: %d rows read in %.2f s (%d queries), planned in %.2f s (%d queries), %d would change', self::PARTS, $took, $queries, $planned, $asked2, count( $summary['changed'] ) ) );
 		self::assertSame( array(), $summary['refused'], 'every SKU names its part' );
 		self::assertSame( self::PARTS, count( $summary['changed'] ) + $summary['same'] );
-		self::assertLessThan( self::REQUEST, $took + $planned, 'a file matched by SKU is read and shown in one request' );
+		self::assertLessThan( self::request(), $took + $planned, 'a file matched by SKU is read and shown in one request' );
 		self::assertLessThan( self::PARTS / 10, $queries, 'the SKUs looked up a few dozen a query, not one a SKU (the 1.6.0 audit\'s S4-16)' );
 		self::assertLessThan( self::PARTS * 1.1 + 60, $asked2, 'and the plan asks for no SKU again' );
 		$import->discard();
@@ -200,7 +207,7 @@ final class SpecsBenchmarkTest extends IntegrationTestCase {
 		self::say( sprintf( 'export with a layer image a part: %.2f s, %d queries', $took, $queries ) );
 		self::assertStringContainsString( ',layer_image,', strtok( $sheet, "\n" ) );
 		self::assertStringContainsString( ',bench-layer-0.png,', $sheet );
-		self::assertLessThan( self::REQUEST, $took, 'the export answers in one request' );
+		self::assertLessThan( self::request(), $took, 'the export answers in one request' );
 		self::assertLessThan( self::PARTS * 1.1 + 60, $queries, 'no query a row for its image\'s name' );
 		[ $took, $queries ]          = self::timed( static fn() => $import->read( $sheet ) );
 		$state                       = $import->state();
@@ -210,7 +217,7 @@ final class SpecsBenchmarkTest extends IntegrationTestCase {
 		self::say( sprintf( 'dry run of an export with layer images: %d rows read in %.2f s (%d queries), planned in %.2f s (%d queries)', self::PARTS, $took, $queries, $planned, $asked2 ) );
 		self::assertSame( array(), $summary['refused'], 'every part keeps its own image' );
 		self::assertSame( array( SpecImport::KEEP_LAYER ), array_values( array_unique( array_column( (array) $plan, 'layer' ) ) ) );
-		self::assertLessThan( self::REQUEST, $took + $planned );
+		self::assertLessThan( self::request(), $took + $planned );
 		self::assertLessThan( self::PARTS * 1.1 + 60, $asked2, 'no query a row for its image' );
 		$import->discard();
 
@@ -229,7 +236,7 @@ final class SpecsBenchmarkTest extends IntegrationTestCase {
 		$changes              = count( array_filter( (array) $plan, static fn( array $row ): bool => array() !== $row['changes'] ) );
 		self::say( sprintf( 'dry run: 5,000 rows read in %.2f s (%d queries), planned in %.2f s (%d queries), %d would change; the waiting import is %d kB', $took, $queries, $planned, $asked2, $changes, strlen( (string) wp_json_encode( $this->service( ImportStore::class )->load() ) ) / 1024 ) );
 		self::assertGreaterThan( 0, $changes );
-		self::assertLessThan( self::REQUEST, $took + $planned, 'a file is read and shown in one request' );
+		self::assertLessThan( self::request(), $took + $planned, 'a file is read and shown in one request' );
 		self::assertLessThan( self::PARTS * 1.1 + 60, $asked2, 'a row that names no product costs no query of its own' );
 		self::assertSame( '', $this->service( ReindexStore::class )->load()['error'] ?? null, 'no batch failed' );
 
@@ -247,7 +254,7 @@ final class SpecsBenchmarkTest extends IntegrationTestCase {
 		$writing = array_slice( $batches, 0, (int) ceil( self::PARTS / SpecImport::BATCH ) );
 		$times   = array_column( $writing, 0 );
 		self::say( sprintf( 'import: %d parts written in %d jobs of %d, %.2f s in all; a job %.0f ms at its slowest and %d queries at its most; the place it saves is %d kB', $state->changed, count( $writing ), SpecImport::BATCH, array_sum( $times ), 1000 * max( $times ), max( array_column( $writing, 1 ) ), strlen( (string) wp_json_encode( get_option( Options::IMPORT ) ) ) / 1024 ) );
-		self::assertLessThan( self::REQUEST, max( $times ), 'a job of 100 writes is one request of the queue\'s' );
+		self::assertLessThan( self::request(), max( $times ), 'a job of 100 writes is one request of the queue\'s' );
 		self::say( "done\n" );
 	}
 
@@ -324,8 +331,7 @@ final class SpecsBenchmarkTest extends IntegrationTestCase {
 		self::say( sprintf( 'dry run of new layer images: %d rows read in %.2f s (%d queries), planned in %.2f s (%d queries), of which the images\' own reading is %.2f s (%d queries)', self::PARTS, $took, $queries, $planned, $asked, $decoded, $opened ) );
 		self::assertSame( array(), $summary['refused'], 'every name is one image, of the size a deck is drawn at' );
 		self::assertSame( $images, array_column( (array) $plan, 'layer' ), 'each part takes its own new image' );
-		self::say( RunnerSpeed::line( self::REQUEST ) );
-		self::assertLessThan( RunnerSpeed::limit( self::REQUEST ), $took + $planned - $decoded, 'the plan\'s own work on a sheet of new layer images fits in one request' );
+		self::assertLessThan( self::request(), $took + $planned - $decoded, 'the plan\'s own work on a sheet of new layer images fits in one request' );
 		self::assertLessThan( self::PARTS * 3, $asked, 'a name costs no query of its own, and a part\'s kits are read once' );
 		$import->discard();
 		self::say( "done\n" );
@@ -376,7 +382,7 @@ final class SpecsBenchmarkTest extends IntegrationTestCase {
 		self::say( sprintf( 'renditions update: %d parts queued in %d runs of %d, %.2f s in all; a run %.0f ms at its slowest and %d queries at its most', $queued, count( $batches ), RenditionsRunSize::PARTS, array_sum( $times ), 1000 * max( $times ), max( array_column( $batches, 1 ) ) ) );
 		self::assertSame( self::PARTS, $queued, 'each drawn part once' );
 		self::assertGreaterThanOrEqual( self::PARTS / RenditionsRunSize::PARTS, count( $batches ), 'a batch a run' );
-		self::assertLessThan( self::REQUEST, max( $times ), 'a run is one request of the update\'s' );
+		self::assertLessThan( self::request(), max( $times ), 'a run is one request of the update\'s' );
 		// The release audit's PERF-7 (D-1774): each run read every drawn part to choose its batch, so the update's work
 		// grew with the square of the catalogue. A full run past the first asks no more than the first.
 		$full = array_slice( array_column( $batches, 1 ), 0, -1 );

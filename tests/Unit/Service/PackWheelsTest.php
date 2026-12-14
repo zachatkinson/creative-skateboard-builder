@@ -19,7 +19,6 @@ use PHPUnit\Framework\TestCase;
  * shape is `array{ wheels: list<int>, mixed: bool }` in `_cbuild_pack`, agreed with lane 3.
  */
 #[CoversClass( PackWheels::class )]
-#[CoversClass( PackMeta::class )]
 final class PackWheelsTest extends TestCase {
 
 	public function test_the_wheels_asked_are_kept_in_order(): void {
@@ -89,44 +88,5 @@ final class PackWheelsTest extends TestCase {
 
 	public function test_a_refused_part_takes_no_place_of_the_four(): void {
 		self::assertSame( array( 1, 2, 3, 4 ), PackWheels::kept( array( 1, 7, 2, 3, 4 ), 9, array( 1, 2, 3, 4 ) )['wheels'] );
-	}
-
-	public function test_the_stored_shape_is_read_whatever_was_stored(): void {
-		self::assertSame( '_cbuild_pack', PackMeta::KEY );
-		self::assertSame(
-			array(
-				'wheels' => array(),
-				'mixed'  => false,
-			),
-			PackMeta::read( '' ),
-			'a product with none'
-		);
-		self::assertSame(
-			array(
-				'wheels' => array( 3, 1 ),
-				'mixed'  => true,
-			),
-			PackMeta::read(
-				array(
-					'wheels' => array( 3, '1', 0, -2, 'x', 3.5, 3 ),
-					'mixed'  => true,
-				)
-			),
-			'positive IDs, in order, once each'
-		);
-		self::assertSame( array( 3, 5 ), PackMeta::read( array( 'wheels' => array( 3, 'x', '5', 2.5, '0', -2, 3 ) ) )['wheels'], 'a word or a fraction is no ID' );
-		self::assertSame(
-			array( 1, 2, 3, 4 ),
-			PackMeta::read( array( 'wheels' => array( 1, 2, 3, 4, 5 ) ) )['wheels'],
-			'four at most'
-		);
-		self::assertFalse( PackMeta::read( array( 'mixed' => 'yes' ) )['mixed'], 'only true ticks it' );
-		self::assertSame( array(), PackMeta::read( array( 'wheels' => 'not a list' ) )['wheels'] );
-	}
-
-	public function test_a_pack_is_set_by_its_tick_or_its_list(): void {
-		self::assertFalse( PackMeta::holds( PackMeta::read( null ) ) );
-		self::assertTrue( PackMeta::holds( PackMeta::read( array( 'mixed' => true ) ) ) );
-		self::assertTrue( PackMeta::holds( PackMeta::read( array( 'wheels' => array( 4 ) ) ) ) );
 	}
 }

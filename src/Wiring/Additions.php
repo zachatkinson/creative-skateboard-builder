@@ -82,7 +82,7 @@ final class Additions {
 			// 1.7.0: the parts table's look and card columns left alone while their migration waits (S13-12, D-1126).
 			self::adds( Repository\PartFactsRepository::class, static fn( Repository\PartFactsRepository $repository, Container $c ): object => $repository->withSchema( $c->get( Port\MigrationStore::class ) ) ),
 			self::adds( Rest\StateRoute::class, static fn( Rest\StateRoute $route, Container $c ): object => $route->withAddress( $c->get( Front\BuilderAddress::class ) )->withPhases( $c->get( Service\Phases::class ) )->withLogger( $c->lazy( Port\Logger::class ) ) ),
-			self::adds( Admin\SettingsPage::class, static fn( Admin\SettingsPage $page, Container $c ): object => $page->withGraphics( $c->get( Port\GraphicTerms::class ) )->withSwitches( $c->get( Port\ShopDefaults::class ) )->withCount( $c->get( Service\GraphicCount::class ) )->withUsed( $c->get( Port\GraphicsUsed::class ) ) ),
+			self::adds( Admin\SettingsPage::class, static fn( Admin\SettingsPage $page, Container $c ): object => $page->withGraphics( $c->get( Port\GraphicTerms::class ) )->withSwitches( $c->get( Port\ShopDefaults::class ) )->withCount( $c->get( Service\GraphicCount::class ) )->withUsed( $c->get( Port\GraphicsUsed::class ) )->withPrinting( $c->get( Port\PrintTerms::class ) ) ),
 			// 1.10.0: beside Your own graphic, where no image editor of the site saves a type (#294, D-2731).
 			self::adds( Admin\BuildTab::class, static fn( Admin\BuildTab $tab, Container $c ): object => $tab->withPlace( $c->get( Front\BuilderPlace::class ) )->withEditors( $c->get( Service\UnsavedTypes::class ) ) ),
 			// 1.3.0: My builds' compare (#136, D-411).
@@ -123,6 +123,7 @@ final class Additions {
 			// 1.10.0: staff who may see an order see the graphics its lines hold (the release audit's SEC-4, D-2832).
 			self::adds( Rest\GraphicRoute::class, static fn( Rest\GraphicRoute $route, Container $c ): object => $route->withOrders( $c->lazy( Service\OrderGraphics::class ) )->withReads( $c->lazy( Service\GraphicReadRate::class ) ) ),
 			// 1.10.0: the export finds a guest's ordered graphics by the billing email (the release audit's SEC-6, D-2834).
+			self::adds( Service\BilledGraphics::class, static fn( Service\BilledGraphics $billed, Container $c ): object => $billed->withLogger( $c->get( Port\Logger::class ) ) ),
 			self::adds( Privacy\GraphicPrivacyHooks::class, static fn( Privacy\GraphicPrivacyHooks $hooks, Container $c ): object => $hooks->withBilled( $c->lazy( Service\BilledGraphics::class ) ) ),
 			self::adds( Hooks\GraphicHooks::class, static fn( Hooks\GraphicHooks $hooks, Container $c ): object => $hooks->withSignIn( $c->lazy( Service\SignInGraphics::class ) ) ),
 			// 1.10.0: a build with the shopper's own graphic shows the graphic, never the stock deck, on the order's page, in

@@ -22,7 +22,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * The block's sidebar links to the chosen kit's features on its Build tab and to the shop's defaults (D-2492), each at
  * its first switch. The controls' IDs are the server's, made where the two forms draw them, so they are handed to the
- * block's editor script before it runs rather than written in it again (the 1.10.0 cohesion review's COH-T-9, D-3105).
+ * block's editor script before it runs rather than written in it again (the 1.10.0 cohesion review's COH-T-9, D-3105),
+ * and from 1.11.0 the kits' product types with them, which the block's kit chooser searches for (ALL-H-2, D-3348).
  * `BuilderHooks` hooks it, so no hookable more is built at boot.
  *
  * @since 1.10.0
@@ -50,14 +51,16 @@ final class BlockLinks {
 	}
 
 	/**
-	 * The two controls' IDs: the kit's first feature on its Build tab, and the shop's default for it.
+	 * The two controls' IDs, the kit's first feature on its Build tab and the shop's default for it, and the kits'
+	 * product types, which the block's kit chooser searches the Store API for (ALL-H-2, D-3348).
 	 *
-	 * @return array{kit: string, shop: string}
+	 * @return array{kit: string, shop: string, types: list<string>}
 	 */
 	private static function ids(): array {
 		return array(
-			'kit'  => Cards::at( 'settings.' . SettingsKeys::START_BUTTON ),
-			'shop' => Controls::term( ShopSwitches::FIELD . SettingsKeys::START_BUTTON ),
+			'kit'   => Cards::at( 'settings.' . SettingsKeys::START_BUTTON ),
+			'shop'  => Controls::term( ShopSwitches::FIELD . SettingsKeys::START_BUTTON ),
+			'types' => Options::productTypes(),
 		);
 	}
 }

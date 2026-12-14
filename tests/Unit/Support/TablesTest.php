@@ -13,7 +13,7 @@ use CreativeBranding\SkateboardBuilder\Support\Tables;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The two tables, named with the site's prefix, so each site of a network has its own.
+ * The plugin's tables, specs, builds and parts, named with the site's prefix, so each site of a network has its own.
  */
 final class TablesTest extends TestCase {
 

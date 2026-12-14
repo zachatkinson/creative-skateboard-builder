@@ -79,9 +79,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	// The admin styling research's Should 1 (D-1063): one notice, the result with when it ran and, where the catalogue
 	// changed since, the stale run's sentence, not a notice each.
 	if ( $ran ) {
-		// What the run found is RunResult::of()'s to say, the screen's own; null, which 1.9.0's template declared, is
-		// worked out here as the screen would, the parts kept out on purpose left out of the notes (D-2311).
-		$cbuild_ran = $result ?? \CreativeBranding\SkateboardBuilder\Admin\Check\RunResult::of( $count, $others - count( $lists['out']['rows'] ?? array() ) );
+		// What the run found is the screen's to say; null, which 1.9.0's template declared, is worked out from the lists
+		// by the screen's own rule, every part kept out on purpose left out of the notes, listed or not (D-2311, the
+		// 1.11.0 release audit's ALL-K2-4).
+		$cbuild_ran = $result ?? \CreativeBranding\SkateboardBuilder\Admin\Check\FoundResult::of( $count, $others, $lists );
 		if ( \CreativeBranding\SkateboardBuilder\Admin\Check\RunResult::NOTHING === $cbuild_ran ) {
 			$cbuild_kind   = 'success';
 			$cbuild_result = __( 'The check found nothing to fix.', 'creative-skateboard-builder' );

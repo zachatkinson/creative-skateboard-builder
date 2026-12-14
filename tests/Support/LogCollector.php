@@ -60,29 +60,9 @@ final class LogCollector implements WC_Log_Handler_Interface {
 	 * @return list<string>
 	 */
 	public static function personal(): array {
-		$found         = array_values( array_filter( self::$lines, self::names( ... ) ) );
+		$found         = array_values( array_filter( self::$lines, PersonalText::names( ... ) ) );
 		self::$lines   = array();
 		self::$entries = array();
 		return $found;
-	}
-
-	/**
-	 * Whether a line holds an email address, an IPv4 address, or an IPv6 address of three groups or more.
-	 *
-	 * @param string $line The line.
-	 */
-	public static function names( string $line ): bool {
-		if ( 1 === preg_match( '/[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}/i', $line ) ) {
-			return true;
-		}
-		foreach ( preg_split( '/[^0-9a-f:.]+/i', $line ) ?: array() as $word ) {
-			$word = rtrim( $word, '.' );
-			$ipv4 = 1 === preg_match( '/\A\d{1,3}(\.\d{1,3}){3}\z/', $word );
-			$ipv6 = substr_count( $word, ':' ) >= 2 && preg_match_all( '/[0-9a-f]{1,4}/i', $word ) >= 3;
-			if ( ( $ipv4 || $ipv6 ) && false !== filter_var( $word, FILTER_VALIDATE_IP ) ) {
-				return true;
-			}
-		}
-		return false;
 	}
 }

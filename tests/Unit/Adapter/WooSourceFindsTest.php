@@ -23,6 +23,11 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass( WooSourceFinds::class )]
 final class WooSourceFindsTest extends TestCase {
 
+	// Cleared before as well as after, so a record a test reads exactly holds its own calls alone (ALL-K-5).
+	protected function setUp(): void {
+		unset( $GLOBALS['cbuild_test_taxonomies'], $GLOBALS['cbuild_test_term_children'], $GLOBALS['cbuild_test_term_objects'], $GLOBALS['cbuild_test_objects_asked'] );
+	}
+
 	protected function tearDown(): void {
 		unset( $GLOBALS['cbuild_test_taxonomies'], $GLOBALS['cbuild_test_term_children'], $GLOBALS['cbuild_test_term_objects'], $GLOBALS['cbuild_test_objects_asked'] );
 	}

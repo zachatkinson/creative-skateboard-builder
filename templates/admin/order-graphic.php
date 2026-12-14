@@ -62,6 +62,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 						// What it prints at once approved, what it would print at while it waits, and none once refused,
 						// as nothing prints (Cowork's 1.10.0 review, #348, D-3256), as the view words it (ALL-D-7, D-3409).
 						$cbuild_print = (string) ( $cbuild_line['prints'] ?? \CreativeBranding\SkateboardBuilder\Words\PrintsAtWords::of( (bool) $cbuild_line['approved'], (bool) $cbuild_line['decided'], (int) $cbuild_line['dpi'] ) );
+						// In the soft band, the shopper ticked the cart's third box: staff are told so (the pre-audit
+						// walkthrough's defect 12, D-3293).
+						if ( '' !== $cbuild_print && ! empty( $cbuild_line['soft'] ) ) {
+							$cbuild_print = \CreativeBranding\SkateboardBuilder\Words\ListWords::sentences( $cbuild_print, __( 'The shopper confirmed it may print a little soft, and wants it printed as it is.', 'creative-skateboard-builder' ) );
+						}
 						echo esc_html( $cbuild_print );
 						?>
 						<?php // Named with its deck, as the buttons are, and said to open a new tab (the 1.10.0 audit's UX-6, D-2922). ?>
@@ -90,6 +95,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<?php endif; ?>
 				<?php if ( in_array( 'paid_back', $cbuild_forms, true ) ) : ?>
 					<?php // Once staff have paid the shopper back, the refund is recorded (#330, #331, D-3176). ?>
+					<?php // Confirmed first, as WooCommerce's own refund asks before it records one, here with no script (D-2208, D-3295). ?>
+					<p>
+						<input type="checkbox" id="<?php echo esc_attr( $cbuild_id . '-paid' ); ?>" form="<?php echo esc_attr( $cbuild_id . '-paid_back' ); ?>" name="paid" value="1" required>
+						<label for="<?php echo esc_attr( $cbuild_id . '-paid' ); ?>"><?php echo esc_html( (string) $cbuild_line['confirm'] ); ?></label>
+					</p>
 					<p>
 						<button class="button" type="submit" form="<?php echo esc_attr( $cbuild_id . '-paid_back' ); ?>" id="<?php echo esc_attr( $cbuild_id . '-paid_back-button' ); ?>" aria-labelledby="<?php echo esc_attr( $cbuild_id . '-paid_back-button ' . $cbuild_id ); ?>" name="decision" value="paid_back"><?php esc_html_e( 'Mark as paid back', 'creative-skateboard-builder' ); ?></button>
 						<span class="description"><?php esc_html_e( 'Press it once you have paid the shopper back for the deck. It records the deck\'s refund in WooCommerce.', 'creative-skateboard-builder' ); ?></span>

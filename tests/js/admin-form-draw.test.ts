@@ -226,6 +226,47 @@ describe( 'mounting the forms on a page', () => {
 		all.forEach( ( one ) => one() );
 	} );
 
+	// ALL-H-7 (D-3345): one form that can't be read costs that form alone, left as the server drew it, and why is
+	// reported; the forms after it mount, as the variations' do (D-2425).
+	it( 'mounts the forms after one that throws, and reports why', () => {
+		const reported = vi.fn();
+		vi.stubGlobal( 'reportError', reported );
+		document.body.innerHTML = `${ kit( 'a' ).replace(
+			JSON.stringify( { ...description, id: 'a' } ),
+			'{'
+		) }${ kit( 'b' ) }`;
+		const back = mountAll();
+		expect( back ).toHaveLength( 1 );
+		expect(
+			Array.from(
+				document.querySelectorAll( '.cbuild-form__app' ),
+				( app ) =>
+					app.closest< HTMLElement >( '.cbuild-form' )!.dataset
+						.cbuildForm
+			)
+		).toEqual( [ 'b' ] );
+		expect( reported ).toHaveBeenCalledOnce();
+		back.forEach( ( one ) => one() );
+	} );
+
+	// ALL-H-7 (D-3345): a form whose drawing throws gives the page back, the server's controls shown, before it says why.
+	it( 'gives the server’s form back where DataForm can’t be drawn', () => {
+		const reported = vi.fn();
+		vi.stubGlobal( 'reportError', reported );
+		document.body.innerHTML = kit( 'a' );
+		const failing = vi.spyOn( roots, 'push' ).mockImplementation( () => {
+			throw new Error( 'not drawn' );
+		} );
+		expect( mountAll() ).toHaveLength( 0 );
+		failing.mockRestore();
+		expect( reported ).toHaveBeenCalledOnce();
+		expect( document.querySelector( '.cbuild-form__app' ) ).toBeNull();
+		expect(
+			document.querySelector< HTMLElement >( '.cbuild-form__server' )!
+				.hidden
+		).toBe( false );
+	} );
+
 	it( "watches the variations' panel and mounts each kit in it as it is ready", () => {
 		document.body.innerHTML = `<div class="woocommerce_variations">${ kit(
 			'v'

@@ -35,4 +35,9 @@ enum PayBackRefusal: string {
 	 * WooCommerce did not record the refund, so it is not marked.
 	 */
 	case NotRecorded = 'cbuild_graphic_payback_not_recorded';
+
+	/**
+	 * Staff didn't confirm they have paid the shopper back, so nothing is recorded (D-3295).
+	 */
+	case Unconfirmed = 'cbuild_graphic_payback_unconfirmed';
 }

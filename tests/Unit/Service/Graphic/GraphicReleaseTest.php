@@ -9,12 +9,12 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service\Graphic;
 
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRelease;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeGraphicHolds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphicReviews;
+use CreativeBranding\SkateboardBuilder\Tests\Support\KeptGraphics;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -120,23 +120,7 @@ final class GraphicReleaseTest extends TestCase {
 	}
 
 	private function line( int $item, string $token, Review $review ): void {
-		$line = GraphicLine::read(
-			array(
-				'token'  => $token,
-				'kit'    => 1,
-				'deck'   => 2,
-				'at'     => '0,0,215900,0',
-				'dpi'    => 300,
-				'width'  => 215900,
-				'length' => 812800,
-			)
-		);
-		self::assertNotNull( $line );
-		$this->reviews->orders[ self::ORDER ][ $item ] = array(
-			'line'   => $line,
-			'review' => $review,
-			'print'  => '',
-		);
+		$this->reviews->orders[ self::ORDER ][ $item ] = KeptGraphics::line( $token, 1, 2, 215900, 812800, $review );
 	}
 
 	private static function refused(): Review {

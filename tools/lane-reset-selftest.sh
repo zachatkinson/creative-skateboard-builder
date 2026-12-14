@@ -39,7 +39,7 @@ set -e
 check "a reset ends well" '[ "$code" = 0 ]'
 check "it runs the reset on the browser site" 'grep -q "^browser 8900 held run cli -- wp eval-file wp-content/plugins/creative-skateboard-builder/tools/lane-reset.php$" "$calls" 2> /dev/null'
 check "and on the integration site" 'grep -q "^integration 8900 held run cli --config=.wp-env.tests.json -- wp eval-file wp-content/plugins/creative-skateboard-builder/tools/lane-reset.php$" "$calls" 2> /dev/null'
-check "and on nothing else" '[ "$(wc -l < "$calls" 2> /dev/null | tr -d " ")" = 2 ]'
+check "and on nothing else" '[ "$(wc -l < "$calls" | tr -d " ")" = 2 ]'
 check "and frees the lane after" '[ ! -d "$work/cbuild-lane-2.lock" ]'
 
 rm -f "$calls"

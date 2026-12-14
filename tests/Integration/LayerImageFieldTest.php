@@ -174,11 +174,11 @@ final class LayerImageFieldTest extends IntegrationTestCase {
 		$page = self::factory()->post->create();
 
 		foreach ( array(
-			'abc'                                                       => 'Layer image was not saved: &quot;abc&quot; is not the ID of an image in the Media Library.',
-			(string) $page                                              => 'Layer image was not saved: &quot;' . $page . '&quot; is not the ID of an image in the Media Library.',
-			(string) LayerFiles::attachment( 420, 1626, true, 'jpeg' )  => 'Layer image was not saved: it is image/jpeg, and a layer must be a PNG, WebP or AVIF with a transparent background.',
+			'abc'                                                       => 'Layer image was not saved: &quot;abc&quot; is not the ID of an image in the Media Library. Use the ID or the file name of an image there.',
+			(string) $page                                              => 'Layer image was not saved: &quot;' . $page . '&quot; is not the ID of an image in the Media Library. Use the ID or the file name of an image there.',
+			(string) LayerFiles::attachment( 420, 1626, true, 'jpeg' )  => 'Layer image was not saved: it is image/jpeg, and a layer must be a PNG, WebP or AVIF with a transparent background. Export the cut-out as one of those.',
 			(string) LayerFiles::attachment( 420, 1626, false )         => 'Layer image was not saved: its corners are not transparent. Export the cut-out with a transparent background.',
-			(string) LayerFiles::attachment( 419, 1625 )                => 'Layer image was not saved: it is too small for the size the picture draws this part. It needs at least 420 pixels across or 1,626 along.',
+			(string) LayerFiles::attachment( 419, 1625 )                => 'Layer image was not saved: it is too small for the size the picture draws this part. It needs at least 420 pixels across or 1,626 along. Upload a larger cut-out.',
 		) as $sent => $notice ) {
 			\WC_Admin_Meta_Boxes::$meta_box_errors = array();
 			self::assertSame( (string) $kept, $this->send( $deck, (string) $sent )->get_meta( Options::META_LAYER, true ), (string) $sent );
@@ -199,7 +199,7 @@ final class LayerImageFieldTest extends IntegrationTestCase {
 		self::assertSame( array(), \WC_Admin_Meta_Boxes::$meta_box_errors );
 
 		self::assertSame( (string) $sheet, $this->send( $grip, (string) LayerFiles::attachment( 457, 1676, false, 'webp' ) )->get_meta( Options::META_LAYER, true ) );
-		self::assertSame( array( '<a href="#cbuild-spec-layer">Layer image was not saved: it is too small for the size the picture draws this part. It needs at least 458 pixels across or 1,677 along.</a>' ), \WC_Admin_Meta_Boxes::$meta_box_errors );
+		self::assertSame( array( '<a href="#cbuild-spec-layer">Layer image was not saved: it is too small for the size the picture draws this part. It needs at least 458 pixels across or 1,677 along. Upload a larger cut-out.</a>' ), \WC_Admin_Meta_Boxes::$meta_box_errors );
 
 		\WC_Admin_Meta_Boxes::$meta_box_errors = array();
 		$deck = self::part( 'deck', array( 'deck_width' => '8.2500' ) );
@@ -338,7 +338,7 @@ final class LayerImageFieldTest extends IntegrationTestCase {
 		$loaded->save();
 		self::assertSame( (string) $own, wc_get_product( $variation->get_id() )->get_meta( Options::META_LAYER, true ) );
 		self::assertSame(
-			array( '<a href="#cbuild_variation_' . $variation->get_id() . '">Variation #' . $variation->get_id() . ': Layer image was not saved: &quot;none&quot; is not the ID of an image in the Media Library.</a>' ),
+			array( '<a href="#cbuild_variation_' . $variation->get_id() . '">Variation #' . $variation->get_id() . ': Layer image was not saved: &quot;none&quot; is not the ID of an image in the Media Library. Use the ID or the file name of an image there.</a>' ),
 			\WC_Admin_Meta_Boxes::$meta_box_errors
 		);
 	}

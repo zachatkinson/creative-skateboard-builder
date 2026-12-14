@@ -2,13 +2,14 @@
 /**
  * The integration tests leave WordPress as they found it.
  *
- * @package CreativeSkateboardBuilder
+ * @package CreativeBranding\SkateboardBuilder\Tests
  */
 
 declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Tools;
 
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -34,14 +35,12 @@ final class IntegrationTestsTest extends TestCase {
 
 	#[DataProvider( 'calls' )]
 	public function test_no_integration_test_or_benchmark_writes_the_call_itself( string $pattern, string $instead ): void {
-		$root  = dirname( __DIR__, 3 );
 		$found = array();
-		foreach ( array( 'tests/Integration', 'tests/Benchmark' ) as $folder ) {
-			foreach ( (array) glob( $root . '/' . $folder . '/*.php' ) as $path ) {
-				foreach ( explode( "\n", (string) file_get_contents( (string) $path ) ) as $at => $line ) {
-					if ( 1 === preg_match( $pattern, $line ) ) {
-						$found[] = substr( (string) $path, strlen( $root ) + 1 ) . ':' . ( $at + 1 );
-					}
+		// Each folder at any depth, read by SourceCode, comments left out (the 1.11.0 release audit's ALL-K5-16).
+		foreach ( array_merge( SourceCode::files( 'tests/Integration' ), SourceCode::files( 'tests/Benchmark' ) ) as $path ) {
+			foreach ( explode( "\n", SourceCode::code( $path ) ) as $at => $line ) {
+				if ( 1 === preg_match( $pattern, $line ) ) {
+					$found[] = $path . ':' . ( $at + 1 );
 				}
 			}
 		}

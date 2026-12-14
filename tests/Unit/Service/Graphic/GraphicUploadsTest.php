@@ -21,7 +21,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
-use CreativeBranding\SkateboardBuilder\Port\GraphicPage;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
@@ -33,6 +32,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySavedBuilds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryTally;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\RacingGraphics;
 use DateTimeImmutable;
 use DateTimeZone;
 use PHPUnit\Framework\TestCase;
@@ -362,42 +362,7 @@ final class GraphicUploadsTest extends TestCase {
 	public function test_a_replaced_graphic_another_request_deleted_is_passed_over(): void {
 		$this->graphics->settings = array( 'graphic_count' => 1 );
 		$first                    = $this->upload( '/tmp/a', 10 );
-		$racing                   = new class( $this->graphics, $first->token ) implements GraphicStore {
-
-			public function __construct( private InMemoryGraphics $graphics, private string $gone ) {}
-
-			public function add( Graphic $graphic ): void {
-				$this->graphics->add( $graphic );
-			}
-
-			public function find( string $token ): ?Graphic {
-				return $this->gone === $token ? null : $this->graphics->find( $token );
-			}
-
-			public function ofOwner( string $owner ): array {
-				return $this->graphics->ofOwner( $owner );
-			}
-
-			public function unordered(): int {
-				return $this->graphics->unordered();
-			}
-
-			public function page( int $from, int $size ): GraphicPage {
-				return $this->graphics->page( $from, $size );
-			}
-
-			public function discard( int $id ): void {
-				$this->graphics->discard( $id );
-			}
-
-			public function recorded( array $tokens ): array {
-				return $this->graphics->recorded( $tokens );
-			}
-
-			public function remove( string $token ): void {
-				throw new \LogicException( 'Nothing gone is removed.' );
-			}
-		};
+		$racing                   = new RacingGraphics( $this->graphics, $first->token );
 		$second = $this->uploads( $racing )->upload( '/tmp/a', 10, self::KIT, self::WHO );
 		self::assertNotNull( $this->graphics->find( $second->token ) );
 		self::assertArrayHasKey( $first->fileName(), $this->graphics->files, 'nothing is deleted for a graphic already gone' );
@@ -448,44 +413,8 @@ final class GraphicUploadsTest extends TestCase {
 		for ( $i = 0; $i < 9; ++$i ) {
 			$this->graphics->add( new Graphic( sprintf( '%032x', $i + 1 ), 'user:' . ( 100 + $i ), GraphicType::Png, 1, 1, 1, $this->clock->now(), 0 ) );
 		}
-		$racing = new class( $this->graphics ) implements GraphicStore {
-
-			public function __construct( private InMemoryGraphics $graphics ) {}
-
-			public function add( Graphic $graphic ): void {
-				// Another request's upload, added while this one was saved.
-				$this->graphics->add( new Graphic( 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee', 'user:98', GraphicType::Png, 1, 1, 1, $graphic->uploaded, 0 ) );
-				$this->graphics->add( $graphic );
-			}
-
-			public function find( string $token ): ?Graphic {
-				return $this->graphics->find( $token );
-			}
-
-			public function ofOwner( string $owner ): array {
-				return $this->graphics->ofOwner( $owner );
-			}
-
-			public function unordered(): int {
-				return $this->graphics->unordered();
-			}
-
-			public function page( int $from, int $size ): GraphicPage {
-				return $this->graphics->page( $from, $size );
-			}
-
-			public function discard( int $id ): void {
-				$this->graphics->discard( $id );
-			}
-
-			public function recorded( array $tokens ): array {
-				return $this->graphics->recorded( $tokens );
-			}
-
-			public function remove( string $token ): void {
-				$this->graphics->remove( $token );
-			}
-		};
+		// Another request's upload, added while this one was saved.
+		$racing = new RacingGraphics( $this->graphics, before: new Graphic( 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee', 'user:98', GraphicType::Png, 1, 1, 1, $this->clock->now(), 0 ) );
 		try {
 			$this->uploads( $racing )->upload( '/tmp/a', 10, self::KIT, self::WHO );
 			self::fail( 'The upload was taken past the site\'s count.' );

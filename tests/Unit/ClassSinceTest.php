@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit;
 
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -24,8 +25,8 @@ final class ClassSinceTest extends TestCase {
 		$shipped = (array) json_decode( (string) file_get_contents( self::ROOT . 'tests/Fixtures/previous-release/members.json' ), true );
 		self::assertGreaterThan( 100, count( $shipped ) );
 		$missing = array();
-		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::ROOT . 'src', \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-			$code = (string) file_get_contents( (string) $file );
+		foreach ( SourceCode::files() as $file ) {
+			$code = (string) file_get_contents( SourceCode::path( $file ) ); // Whole: the class's docblock is read.
 			if ( 1 !== preg_match( '/^namespace ([\w\\\\]+);/m', $code, $space ) || 1 !== preg_match( '/^(?:(?:final|abstract|readonly) )*(?:class|interface|trait|enum) (\w+)/m', $code, $type, PREG_OFFSET_CAPTURE ) ) {
 				continue;
 			}
@@ -49,8 +50,8 @@ final class ClassSinceTest extends TestCase {
 		preg_match( "/define\\( 'CBUILD_VERSION', '([^']+)' \\);/", (string) file_get_contents( self::ROOT . 'creative-skateboard-builder.php' ), $version );
 		self::assertNotEmpty( $version[1] ?? '' );
 		$older = array();
-		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::ROOT . 'src', \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-			$code = (string) file_get_contents( (string) $file );
+		foreach ( SourceCode::files() as $file ) {
+			$code = (string) file_get_contents( SourceCode::path( $file ) ); // Whole: the class's docblock is read.
 			if ( 1 !== preg_match( '/^namespace ([\w\\\\]+);/m', $code, $space ) || 1 !== preg_match( '/^(?:(?:final|abstract|readonly) )*(?:class|interface|trait|enum) (\w+)/m', $code, $type, PREG_OFFSET_CAPTURE ) ) {
 				continue;
 			}

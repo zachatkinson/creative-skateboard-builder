@@ -11,12 +11,11 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service\Graphic;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
-use DateTimeImmutable;
+use CreativeBranding\SkateboardBuilder\Tests\Support\KeptGraphics;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -147,11 +146,10 @@ final class OwnGraphicsTest extends TestCase {
 	}
 
 	private function keep( Graphic $graphic ): void {
-		$this->graphics->records[ $graphic->token ]  = $graphic;
-		$this->graphics->files[ $graphic->fileName() ] = 'bytes';
+		KeptGraphics::keep( $this->graphics, $graphic );
 	}
 
 	private static function graphic( string $owner, int $order, string $token = self::TOKEN ): Graphic {
-		return new Graphic( $token, $owner, GraphicType::Png, 10, 10, 5, new DateTimeImmutable( '@1800000000' ), $order );
+		return KeptGraphics::png( $token, $owner, 10, 10, 5, order: $order );
 	}
 }

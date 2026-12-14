@@ -41,7 +41,10 @@ Don't start one until Zach approves the last. Milestones 1 to 9 are tagged `v0.1
 - [Milestone 11: The motion (1.1.0)](#milestone-11-the-motion-110)
   - [Tests that must pass](#tests-that-must-pass-9)
 - [After 1.0](#after-10)
+  - [Milestones 12 to 22, and 2.0.0](#milestones-12-to-22-and-200)
+  - [Before the first outside shop](#before-the-first-outside-shop)
   - [Companion releases](#companion-releases)
+  - [The siblings' admins, after milestone 15](#the-siblings-admins-after-milestone-15)
   - [Skatehouse's setup](#skatehouses-setup)
   - [Module A: your own graphic](#module-a-your-own-graphic)
   - [Module B: 3D on a tap](#module-b-3d-on-a-tap)
@@ -532,7 +535,7 @@ Planned as 1.0.0. On 18 November 2026 Zach moved 1.0.0 to milestone 10, the conf
 
 ## After 1.0
 
-### Milestones 12 to 19
+### Milestones 12 to 22, and 2.0.0
 
 Each has its plan and review in `docs/reviews/M<n>.md`, with no entry of its own here (Zach, 24 Nov 2026):
 

@@ -224,9 +224,10 @@ final class WordsTest extends TestCase {
 	public function test_every_code_has_a_sentence_of_its_own(): void {
 		$told = array();
 		foreach ( self::findings() as $case ) {
-			$told[ $case[0]->value ] = true;
+			$told[ $case[0]->value ] ??= $case[2];
 		}
 		self::assertSame( array(), array_values( array_diff( array_column( MessageCode::cases(), 'value' ), array_keys( $told ) ) ), 'A code with no case here has no sentence that is tested.' );
+		self::assertSame( array(), array_keys( array_diff_key( $told, array_unique( $told ) ) ), 'each code\'s sentence differs from every other\'s (ALL-K4-8)' );
 	}
 
 	// F14 (#99): a deck's compact card says the one width its look is made in, and nothing where it has no width.

@@ -1,4 +1,10 @@
 <?php
+/**
+ * Tests of ordering a build again.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
 declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;

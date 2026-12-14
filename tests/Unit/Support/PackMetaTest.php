@@ -58,6 +58,7 @@ final class PackMetaTest extends TestCase {
 	}
 
 	public function test_anything_else_stored_is_an_empty_pack(): void {
+		self::assertSame( '_cbuild_pack', PackMeta::KEY );
 		$empty = array(
 			'wheels' => array(),
 			'mixed'  => false,

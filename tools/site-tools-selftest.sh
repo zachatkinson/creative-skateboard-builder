@@ -227,9 +227,16 @@ kept=$?
 ( cd "$stall/short" && CBUILD_UPLOAD_TIMEOUT=2000 CBUILD_CAPTURE_TIMEOUT=500 node "$root/tools/upgrade/upload.mjs" "$stall/none.zip" "http://127.0.0.1:$(cat "$stall/port")" ) > "$stall/short/out" 2>&1
 # shellcheck disable=SC2034 # read by check's eval.
 short=$?
+# screens.mjs on the same busy page, with too short a wait for its picture: it says the picture was not kept, and does
+# not say it is in place (ALL-I2-3, D-3369).
+mkdir -p "$stall/screens"
+( cd "$stall/screens" && CBUILD_PORT="$(cat "$stall/port")" CBUILD_UPLOAD_TIMEOUT=2000 CBUILD_CAPTURE_TIMEOUT=500 node "$root/tools/upgrade/screens.mjs" plugins.php ) > "$stall/screens/out" 2>&1
+# shellcheck disable=SC2034 # read by check's eval.
+screens=$?
 set -e
 kill "$busy" 2> /dev/null || true
 wait "$busy" 2> /dev/null || true
+check "screens.mjs says when the failed screen's picture was not kept, and still fails (ALL-I2-3)" "[ \"\$screens\" != 0 ] && [ ! -e '$stall/screens/tmp/upgrade/screens-failure.png' ] && grep -q 'The failed page.s picture was not kept' '$stall/screens/out' && ! grep -q 'its picture and HTML are in' '$stall/screens/out'"
 check "upload.mjs keeps the picture of a page busy past the step's wait, on a wait of its own (#275)" "[ \"\$kept\" != 0 ] && [ -s '$stall/kept/tmp/upgrade/upload-failure.png' ] && grep -q 'A busy page' '$stall/kept/tmp/upgrade/upload-failure.html'"
 check "and says why when the picture's own wait runs out, and still fails (#275)" "[ \"\$short\" != 0 ] && [ ! -e '$stall/short/tmp/upgrade/upload-failure.png' ] && grep -q 'The failed page.s picture was not kept' '$stall/short/out'"
 fi
@@ -238,7 +245,7 @@ fi
 bz="$work/bz"
 git init -q -b main "$bz"
 mkdir -p "$bz/tools" "$bz/bin" "$bz/src" "$bz/build"
-cp tools/build-zip.sh "$bz/tools/"
+cp tools/build-zip.sh tools/plugin-version.sh "$bz/tools/"
 printf '<?php\n/**\n * Version: 1.0.0\n */\ndefine( '"'"'CBUILD_VERSION'"'"', '"'"'1.0.0'"'"' );\n' > "$bz/creative-skateboard-builder.php"
 printf 'Stable tag: 1.0.0\n' > "$bz/readme.txt"
 printf '{ "version": "1.0.0" }\n' > "$bz/package.json"
@@ -379,7 +386,7 @@ check "upgrade.sh draws the straddling page on a kit with a deck step, before th
 # stops at its first step and what it does on the way out is all there is to read.
 zl="$work/zl"
 mkdir -p "$zl/tools/upgrade" "$zl/bin" "$zl/src/Install/Migrations" "$zl/tmp"
-cp tools/zip-lifecycle.sh tools/docker-retry.sh "$zl/tools/"
+cp tools/zip-lifecycle.sh tools/docker-retry.sh tools/plugin-version.sh "$zl/tools/"
 cp tools/upgrade/wp.sh "$zl/tools/upgrade/"
 [ ! -f tools/site-kept.sh ] || cp tools/site-kept.sh "$zl/tools/"
 printf "<?php\nconst VERSION = '12';\n" > "$zl/src/Install/Migrations/MigrationRegistry.php"
@@ -410,6 +417,49 @@ check "it says so when what it kept is not all back (ALL-N-8)" "grep -q 'zip lif
 : > "$work/zl.log"
 ZL_KITS=0 zl_run || true
 check "a site with no kit that reads, as CI's, has no shop to set again" "grep -q 'keep.php save ' '$work/zl.log' && ! grep -q -e '^e2e-site\$' -e 'keep.php put ' '$work/zl.log'"
+# The 1.11.0 audit's ALL-I-1 (D-3349): a run that goes through every step, on a site with kits, ends green and puts
+# back the file it kept. Step 5 named the preferences it read `kept`, the name of that file, so the trap asked keep.php
+# for a file named "core/edit-post" and a passing run ended red with nothing put back. Stand-ins answer each step's
+# reads in turn, and Docker's for the PHP 7.4 uninstall.
+cp tools/ports.sh "$zl/tools/"
+cat > "$zl/bin/npx" << 'STUB'
+#!/usr/bin/env bash
+echo "$*" >> "$ZL_LOG"
+case "$*" in
+	*'keep.php save '*) echo 5 ;;
+	*'keep.php check '*) echo '0 5' ;;
+	*'test -d '*) exit 1 ;;
+	*'--field=status'*) echo active ;;
+	*'echo implode'*) echo core/edit-post ;;
+	*cbuild_db_version*)
+		n="$(wc -l < "$ZL_STATES")"
+		sed -n "$((n + 1))p" "$ZL_STEPS"
+		echo >> "$ZL_STATES"
+		;;
+esac
+STUB
+cat > "$zl/bin/docker" << 'STUB'
+#!/usr/bin/env bash
+case "$*" in
+	'ps -q --filter label=com.docker.compose.service=wordpress'*) echo site ;;
+	'ps -q --filter label=com.docker.compose.service=cli'*) echo cli ;;
+	*'.Mounts'*) echo "$ZL_HERE" ;;
+	*'com.docker.compose.project'*) echo project ;;
+	*'.NetworkSettings.Networks'*) echo network ;;
+	*'.Config.Env'*) echo WORDPRESS_DB_HOST=mysql ;;
+	*'.Config.User'*) echo 33 ;;
+	*'PHP_VERSION'*) echo 7.4.33 ;;
+	*'plugin uninstall'*) echo 'Success: Uninstalled 1 of 1 plugins.' ;;
+esac
+STUB
+chmod +x "$zl/bin/npx" "$zl/bin/docker"
+printf '%s\n' 'none|0|0|0|0' '12|3|3|2|0' '12|3|3|2|0' 'none|0|0|0|0' '12|3|3|2|0' 'none|0|0|0|0' > "$work/zl.steps"
+: > "$work/zl.log"
+: > "$work/zl.states"
+zl_whole=0
+( cd "$zl" && PATH="$zl/bin:$PATH" CBUILD_DOCKER=docker ZL_LOG="$work/zl.log" ZL_STEPS="$work/zl.steps" ZL_STATES="$work/zl.states" ZL_HERE="$(cd "$zl" && pwd)" bash tools/zip-lifecycle.sh ) > "$work/zl.out" 2>&1 || zl_whole=$?
+check "a run through every step on a site with kits ends green (ALL-I-1)" "[ '$zl_whole' = 0 ] && grep -q '^Zip lifecycle: ' '$work/zl.out'"
+check "and puts back the file it kept, not the preferences step 5 read (ALL-I-1)" "grep -qF 'keep.php put wp-content/plugins/creative-skateboard-builder/tmp/lifecycle-kept.txt' '$work/zl.log' && ! grep -qF 'keep.php put core/edit-post' '$work/zl.log'"
 check "upgrade.sh puts the site back through the same lines (ALL-N-8)" "grep -q '^source tools/site-kept.sh' tools/upgrade.sh && grep -q 'put_back ' tools/upgrade.sh && ! grep -q 'keep.php' tools/upgrade.sh tools/zip-lifecycle.sh"
 
 # The 1.9.0 audit's ALL-H-4 (D-2321): the SBOM tools are fetched at run time, after the zip is built and before it is
@@ -532,7 +582,7 @@ check "Playwright's config makes no Firefox home in \$TMPDIR (F10)" '[ "$made" =
 # G1: a throwaway repository with two checkouts; stand-ins for curl, npm, npx and composer note each lane's commands.
 fs="$work/fs"
 mkdir -p "$fs/main/tools" "$fs/bin"
-cp tools/full-set.sh tools/lane.sh tools/lock.sh tools/ports.sh "$fs/main/tools/"
+cp tools/full-set.sh tools/lane.sh tools/lock.sh tools/ports.sh tools/deps-digest.sh "$fs/main/tools/"
 echo '{}' > "$fs/main/composer.lock" && echo '{}' > "$fs/main/package-lock.json" && printf 'tmp/\n' > "$fs/main/.gitignore"
 for tool in npx npm composer; do
 	printf '#!/usr/bin/env bash\necho "%s $* :${CBUILD_PORT}:${CBUILD_BUILT:-}:$(basename "$PWD")" >> "%s/calls.log"\n[ "$*" != "${CBUILD_STUB_FAIL:-}" ]\n' "$tool" "$fs" > "$fs/bin/$tool"
@@ -599,6 +649,39 @@ junit 2 BTest=1
 cp "$sh9/tools/integration-shards.json" "$sh9/before.json"
 check "a part run's reports write nothing, naming the class with no time (S9)" \
 	'! php "$sh9/tools/integration-shards.php" weigh "$sh9/f" 2> "$sh9/err" && grep -q "tests/Integration/CTest.php" "$sh9/err" && cmp -s "$sh9/before.json" "$sh9/tools/integration-shards.json"'
+
+# The 1.11.0 audit's ALL-I2-1 (D-3350): the weights went stale for three weeks, 85 of 146 classes at the median, and
+# nothing said so. The plan, which CI's suite job runs, fails where more than a quarter of the classes have no time.
+sh10="$work/stale"
+cp -R "$sh9" "$sh10"
+printf '<?php\n' > "$sh10/tests/Integration/DTest.php"
+printf '{ "about": "old", "shards": 2, "seconds": { "ATest": 1, "BTest": 1 } }\n' > "$sh10/tools/integration-shards.json"
+check "the plan fails where more than a quarter of the classes have no time, saying to weigh a green run (ALL-I2-1)" \
+	'! php "$sh10/tools/integration-shards.php" plan > "$sh10/out" 2>&1 && grep -q "2 of 4 classes have no time" "$sh10/out" && grep -q "weigh" "$sh10/out"'
+printf '{ "about": "old", "shards": 2, "seconds": { "ATest": 1, "BTest": 1, "CTest": 1 } }\n' > "$sh10/tools/integration-shards.json"
+check "and passes with a quarter or fewer, naming those counted as the median (ALL-I2-1)" \
+	'php "$sh10/tools/integration-shards.php" plan > "$sh10/out" 2>&1 && grep -q "DTest" "$sh10/out"'
+
+# ALL-I2-6 (D-3369): the integration suite's splitter and the browser projects' are the same greedy split, written once
+# in PHP and once in JavaScript. Given the same files and the same weights, a class not weighed among them, ties in
+# weight and a weight that is the median, they place each file in the same shard, so one cannot drift from the other.
+xs="$work/cross"
+mkdir -p "$xs/tools" "$xs/tests/Integration" "$xs/tests/e2e"
+cp tools/integration-shards.php tools/e2e-shards.mjs "$xs/tools/"
+printf '<phpunit><testsuites><testsuite name="integration"><directory suffix="Test.php">tests/Integration</directory></testsuite></testsuites></phpunit>\n' > "$xs/phpunit-integration.xml.dist"
+weights='{"AlphaTest":30,"BravoTest":20,"CharlieTest":20,"DeltaTest":10,"EchoTest":10,"GolfTest":5,"HotelTest":15}'
+for class in AlphaTest BravoTest CharlieTest DeltaTest EchoTest FoxtrotTest GolfTest HotelTest; do
+	printf '<?php\n' > "$xs/tests/Integration/$class.php"
+	: > "$xs/tests/e2e/$class.spec.ts"
+done
+jq -n --argjson w "$weights" '{shards: 3, seconds: $w}' > "$xs/tools/integration-shards.json"
+jq -n --argjson w "$weights" '{shards: {p: 3}, elsewhere: [], seconds: {p: ($w | with_entries(.key = "tests/e2e/" + .key + ".spec.ts"))}}' > "$xs/tools/e2e-shards.json"
+# shellcheck disable=SC2034 # read by check's eval.
+php_plan="$(php "$xs/tools/integration-shards.php" plan | awk '/^Shard / { k = $2 } /^  / { sub( /.*\//, "" ); sub( /\.php$/, "" ); print k, $0 }')"
+# shellcheck disable=SC2034 # read by check's eval.
+js_plan="$(cd "$xs" && for k in 1 2 3; do node tools/e2e-shards.mjs filters p "$k" | sed -e 's|.*/||' -e 's|\\.*||' -e "s|^|$k |"; done)"
+check "the two shard splitters place the same files in the same shards on the same weights (ALL-I2-6)" \
+	'[ -n "$php_plan" ] && [ "$(sort <<< "$php_plan")" = "$(sort <<< "$js_plan")" ]'
 
 if [ "$fail" -ne 0 ]; then
 	echo "site-tools selftest: FAILED"

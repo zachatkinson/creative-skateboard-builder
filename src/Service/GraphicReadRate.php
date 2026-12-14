@@ -53,7 +53,6 @@ final class GraphicReadRate {
 	 * @param string $who What the sender is counted as (`Rest\Sender::who()`).
 	 */
 	public function wait( string $who ): int {
-		$most = max( PlacementRate::LEAST, PlacementRate::TIMES * RouteTerms::read( $this->settings->terms()->toArray() )->rateLimit );
-		return WindowCount::wait( $this->tally, $this->clock->now()->getTimestamp(), self::PREFIX, $who, RateLimit::WINDOW, $most, 2 * RateLimit::WINDOW );
+		return WindowCount::wait( $this->tally, $this->clock->now()->getTimestamp(), self::PREFIX, $who, RateLimit::WINDOW, PlacementCeiling::of( $this->settings ), 2 * RateLimit::WINDOW );
 	}
 }

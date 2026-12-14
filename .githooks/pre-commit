@@ -18,7 +18,10 @@ export GIT_LITERAL_PATHSPECS=1
 
 php_scope=()
 while IFS= read -r entry; do php_scope+=("$entry"); done < <(sed -n 's:.*<file>\(.*\)</file>.*:\1:p' phpcs.xml)
-format_scope=()
+# The scope is tools/js-scope.sh's list, and what the format script adds to it (ALL-I-10, D-3355).
+# shellcheck source=tools/js-scope.sh
+source tools/js-scope.sh
+format_scope=("${js_scope[@]}")
 while IFS= read -r entry; do format_scope+=("$entry"); done < <(node -e '
 	const words = require( "./package.json" ).scripts.format.split( /\s+/ );
 	for ( const word of words.slice( words.indexOf( "prettier" ) + 1 ) ) {
@@ -222,7 +225,7 @@ if [ ${#docs[@]} -gt 0 ]; then
 						esac
 					fi ;;
 			esac
-		done < <(grep -rnF --include='*.php' --include='*.sh' --include='*.mjs' --include='*.ts' -- "$needle" tests tools 2> /dev/null \
+		done < <({ grep -rnF --include='*.php' --include='*.sh' --include='*.mjs' --include='*.ts' -- "$needle" tests tools 2> /dev/null || true; } \
 			| grep -vE '^[^:]+:[0-9]+:[[:space:]]*(//|#|\*|/\*)' \
 			| grep -vE '^(tests/Fixtures/|\.githooks/|tools/pre-commit-selftest\.sh:)' \
 			| cut -d: -f1 | sort -u)

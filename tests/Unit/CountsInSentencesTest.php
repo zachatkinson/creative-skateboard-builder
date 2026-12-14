@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit;
 
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -18,17 +19,11 @@ use PHPUnit\Framework\TestCase;
  */
 final class CountsInSentencesTest extends TestCase {
 
-	private const ROOT = __DIR__ . '/../../';
-
 	public function test_no_count_in_a_sentence_is_translated_without_its_plural(): void {
 		$counted = array();
 		foreach ( array( 'src', 'templates' ) as $folder ) {
-			foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::ROOT . $folder, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-				$name = str_replace( '\\', '/', substr( (string) $file, strlen( self::ROOT ) ) );
-				if ( ! str_ends_with( $name, '.php' ) ) {
-					continue;
-				}
-				foreach ( (array) file( (string) $file ) as $number => $line ) {
+			foreach ( SourceCode::files( $folder ) as $name ) {
+				foreach ( (array) file( SourceCode::path( $name ) ) as $number => $line ) {
 					if ( 1 === preg_match( "/(?<![a-z_])(?:__|_x|esc_html__|esc_attr__|esc_html_e|_e)\\( '(?:[^'\\\\]|\\\\.)*%(?:\\d+\\$)?d (?!(?:of|to|and|or)\\b)[a-z]/", (string) $line ) ) {
 						$counted[] = $name . ':' . ( $number + 1 );
 					}

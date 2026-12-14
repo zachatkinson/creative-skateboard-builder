@@ -19,14 +19,11 @@ use CreativeBranding\SkateboardBuilder\Port\PartNames;
 use CreativeBranding\SkateboardBuilder\Service\BuildCart;
 use CreativeBranding\SkateboardBuilder\Service\BuildLines;
 use CreativeBranding\SkateboardBuilder\Service\CartRefusal;
-use CreativeBranding\SkateboardBuilder\Service\ShopFit;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\CountingUuids;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryCart;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartNames;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -60,7 +57,7 @@ final class HeldRefusalsTest extends TestCase {
 	protected function setUp(): void {
 		$this->kits   = new InMemoryKits();
 		$this->cart   = new InMemoryCart();
-		$this->builds = new BuildCart( $this->kits, $this->cart, new InMemoryShopSettings(), new CountingUuids(), new FakeMoney(), new ShopFit() );
+		$this->builds = Answers::buildCart( $this->kits, $this->cart );
 		$lines        = new BuildLines( $this->cart, $this->kits, $this->builds );
 		$this->kits->add( self::KIT, Shop::kit(), Shop::parts() );
 		$this->cart->hears = $lines;

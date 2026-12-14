@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Support;
 
 use CreativeBranding\SkateboardBuilder\Tests\Support\MachineSpeed;
+use CreativeBranding\SkateboardBuilder\Tests\Support\TimedFigures;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -17,31 +18,13 @@ use PHPUnit\Framework\TestCase;
  */
 final class MachineSpeedTest extends TestCase {
 
-	/**
-	 * What the timer gives, one figure a call, the last repeated.
-	 *
-	 * @var list<float>
-	 */
-	private array $figures = array();
+	use TimedFigures;
 
 	/**
 	 * A machine whose work takes the figures set with runs().
 	 */
 	private function machine(): MachineSpeed {
-		return new MachineSpeed(
-			function (): float {
-				return count( $this->figures ) > 1 ? (float) array_shift( $this->figures ) : (float) ( $this->figures[0] ?? 0.0 );
-			}
-		);
-	}
-
-	/**
-	 * Sets the work's time for the next timing: two warming runs and 21 timed.
-	 *
-	 * @param float $ms The work's time, in milliseconds.
-	 */
-	private function runs( float $ms ): void {
-		$this->figures = array_merge( $this->figures, array_fill( 0, 23, $ms ) );
+		return new MachineSpeed( $this->timer() );
 	}
 
 	public function test_a_machine_as_fast_as_the_mac_holds_the_budget_itself(): void {
