@@ -1968,6 +1968,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3332 · A line's print job is queued in one place · 2026-12-14](#d-3332--a-lines-print-job-is-queued-in-one-place--2026-12-14)
 - [D-3333 · A refusal's effects are LineRefusal's, and GraphicApproval decides · 2026-12-14](#d-3333--a-refusals-effects-are-linerefusals-and-graphicapproval-decides--2026-12-14)
 - [D-3334 · A line's hold is taken in one place · 2026-12-14](#d-3334--a-lines-hold-is-taken-in-one-place--2026-12-14)
+- [D-3335 · ComposedPictures hands what a build's pictures hold to BuildDrawings and the folder's upkeep to PictureUpkeep · 2026-12-14](#d-3335--composedpictures-hands-what-a-builds-pictures-hold-to-builddrawings-and-the-folders-upkeep-to-pictureupkeep--2026-12-14)
 
 ## The decisions
 
@@ -27461,5 +27462,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** A new `Service\ReviewHold::during( ReviewLocks, Clock, $order, $item, Closure $work, $busy )`, generic in the answer, is the one home; the approval's two decisions and the mark call it, and `GraphicApproval`'s private `held()` goes. A class of its own, as `GraphicApproval` is 1.10.0's (D-1351).
 
 **Tests.** `ReviewHoldTest`: the work runs held and the hold is let go after, even when it throws; a line another request holds is Busy and the work never runs; and no other service takes a line's hold. Red before: "Class "…\Service\ReviewHold" not found", and "+ 0 => 'GraphicApproval.php', + 1 => 'GraphicPayBack.php'". Break: the `finally` taken out: "let go after a failure. Failed asserting that two arrays are identical.". `GraphicApprovalTest`, `GraphicPayBackTest` and `GraphicReviewTest` pass unchanged.
+
+**Status:** Accepted.
+
+### D-3335 · ComposedPictures hands what a build's pictures hold to BuildDrawings and the folder's upkeep to PictureUpkeep · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-C-5 (should-fix, plausible). `ComposedPictures`, 560 lines, asked for a build's pictures, drew them, found them and kept the folder: 19 methods in four groups, with its health already `PictureHealth`'s (D-1353). A split ends at one job per class, not at the size gate's ceiling (Zach, 2 Dec).
+
+**Decision.** Two new classes, each built by `ComposedPictures` from its own collaborators as `health()` builds `PictureHealth`'s answer, so its constructor, `withLayers()` and the container are unchanged (D-1351, D-1352). `BuildDrawings` works out a build's drawings for every use (`of()`), on given canvases (`on()`), and how the filter answers for a part (`answer()`), which the job, the finding and `shown()` read. `PictureUpkeep` prunes the folder and says whether it is at its cap. `ComposedPictures` keeps asking, the job's loop over the files and the finding, and its public members, which older containers call. It is 481 lines.
+
+**Tests.** `BuildDrawingsTest`: a valid build has a drawing for each use, a part the filter leaves out of one use is not in it, and a pick of a slot the kit has not or a kit there is none of has none. `PictureUpkeepTest`: the prune keeps 30 days under 200 MB, and the folder is full at its cap or while no prune has counted it. Red before: "Class "…\Service\BuildDrawings" not found" and "…\Service\PictureUpkeep" not found". Break: `full()` saying an uncounted folder is not full: "- 0 => true, + 0 => false". `ComposedPicturesTest`, `ShareCardTest` and the cart picture and Site Health integration tests pass unchanged.
 
 **Status:** Accepted.
