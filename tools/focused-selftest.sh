@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # The cases of tools/focused.sh (D-324), in a throwaway repository laid out as the plugin is: each change, the commands
 # the dry run must print, and the ones it must not. A map that missed a test would let an early failure wait for the
-# full /verify; one that chose everything would make the focused run pointless. Part of composer gates.
+# full /verify; one that chose everything would make the focused run pointless. Last, tools/browser-map-refresh.sh, which
+# remakes the map focused.sh reads, finds the run it dispatched with a clock out of step with GitHub's (D-3364). Part of
+# composer gates.
 set -euo pipefail
 # A hook's git variables would point this at the checkout that runs it, not at its throwaway repository (D-1048).
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
 here="$(cd "$(dirname "$0")" && pwd)"
 work="$(mktemp -d)"
-trap 'rm -rf "$work" "$work.s4"' EXIT
+trap 'rm -rf "$work" "$work.s4" "$work.refresh"' EXIT
 
 ns='CreativeBranding\SkateboardBuilder'
 file() { mkdir -p "$(dirname "$work/$1")"; printf '%s\n' "$2" > "$work/$1"; }
@@ -415,6 +417,44 @@ focused --browser-only || true
 stamped "and --browser-only then runs the tests" '[ "$(npx_runs)" = 6 ]'
 git reset -q --hard
 git clean -qfd
+
+# tools/browser-map-refresh.sh finds the run its dispatch made by GitHub's numbers and the branch's head, not by this
+# Mac's clock against GitHub's (ALL-I2-14, D-3364): the stand-in gh dates every run in 2000, as a clock a minute ahead
+# of GitHub's saw a run made just now, and lists an older run and one on another commit beside it.
+refresh="$work.refresh"
+mkdir -p "$refresh/repo/tools" "$refresh/bin"
+cp "$here/browser-map-refresh.sh" "$refresh/repo/tools/"
+git -C "$refresh/repo" init -q -b coverage
+git -C "$refresh/repo" -c user.name=t -c user.email=t@example.com commit -q --allow-empty -m one
+git init -q --bare "$refresh/origin.git"
+git -C "$refresh/repo" remote add origin "$refresh/origin.git"
+git -C "$refresh/repo" push -q origin coverage
+head_sha="$(git -C "$refresh/repo" rev-parse HEAD)"
+printf '[{"databaseId":100,"headSha":"%s","createdAt":"2000-01-01T00:00:00Z"},{"databaseId":90,"headSha":"other","createdAt":"2000-01-01T00:00:00Z"}]' "$head_sha" > "$refresh/runs"
+cat > "$refresh/bin/gh" << 'STUB'
+#!/usr/bin/env bash
+case "$1 $2" in
+	'workflow run')
+		jq --arg head "$FAKE_HEAD" '[{databaseId: 101, headSha: "other", createdAt: "2000-01-01T00:00:00Z"}, {databaseId: 102, headSha: $head, createdAt: "2000-01-01T00:00:00Z"}] + .' "$FAKE_RUNS" > "$FAKE_RUNS.new"
+		mv "$FAKE_RUNS.new" "$FAKE_RUNS" ;;
+	'run list')
+		while [ "$1" != --jq ]; do shift; done
+		jq -r "$2" "$FAKE_RUNS" ;;
+	'run download')
+		while [ "$1" != -D ]; do shift; done
+		mkdir -p "$2/coverage-map-1" ;;
+esac
+STUB
+printf '#!/usr/bin/env bash\nexit 0\n' > "$refresh/bin/sleep"
+chmod +x "$refresh/bin/gh" "$refresh/bin/sleep"
+count=$((count + 1))
+refreshed=0
+( cd "$refresh/repo" && PATH="$refresh/bin:$PATH" CBUILD_GH="$refresh/bin/gh" CBUILD_REFRESH_WAIT=0 FAKE_RUNS="$refresh/runs" FAKE_HEAD="$head_sha" \
+	bash tools/browser-map-refresh.sh coverage ) > "$refresh/out" 2>&1 || refreshed=$?
+if [ "$refreshed" != 1 ] || ! grep -qxF 'Coverage run 102 on coverage.' "$refresh/out" || ! grep -qF "Run 102 uploaded 1 of the four parts" "$refresh/out"; then
+	echo "focused self-test: the coverage map's refresh did not take run 102, the one its dispatch made on the head:"
+	cat "$refresh/out"; status=1
+fi
 
 if [ "$status" -eq 0 ]; then echo "Focused tests self-test: ${count} cases."; fi
 exit "$status"

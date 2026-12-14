@@ -1963,6 +1963,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3361 · The changelog's assembly refuses a malformed version or date, and an [Unreleased] body under an unknown heading · 2026-12-14](#d-3361--the-changelogs-assembly-refuses-a-malformed-version-or-date-and-an-unreleased-body-under-an-unknown-heading--2026-12-14)
 - [D-3362 · The i18n check reads every printf placeholder · 2026-12-14](#d-3362--the-i18n-check-reads-every-printf-placeholder--2026-12-14)
 - [D-3363 · The inline stylesheets' minifier leaves a quoted string as written · 2026-12-14](#d-3363--the-inline-stylesheets-minifier-leaves-a-quoted-string-as-written--2026-12-14)
+- [D-3364 · The browser map follows every interface, and its refresh finds its run by GitHub's numbers · 2026-12-14](#d-3364--the-browser-map-follows-every-interface-and-its-refresh-finds-its-run-by-githubs-numbers--2026-12-14)
 
 ## The decisions
 
@@ -27421,5 +27422,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** The sheet is cut into quoted strings and the rest; comments go from the rest first, so the text either side of one is squeezed as one, and each string is put back as written. Every sheet in `assets/src/inline` builds to the same text as before.
 
 **Tests.** `tests/js/inline-assets.test.ts` "leaves a quoted string in a stylesheet as written". Red before: received `.a::before{content:",x";font-family:'A;B',serif}`.
+
+**Status:** Accepted.
+
+### D-3364 · The browser map follows every interface, and its refresh finds its run by GitHub's numbers · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-I2-14. `tools/browser-php.mjs` reached an adapter through the interface it implements only where that was `src/Port/<Name>.php`, so a change to a class implementing `Updates\ManifestSource`, a migration's interface or one at `src/`'s root mapped to no browser spec, and the sibling rule linked a same-folder interface the wrong way. `tools/browser-map-refresh.sh` found the run its dispatch made by comparing this Mac's `date -u` with GitHub's `createdAt`, so a clock ahead of GitHub's missed it.
+
+**Decision.** `usersOf()` reads each interface under `src/` by its short name, and gives a class that implements one that interface's users, a port or not. The refresh takes the newest manual run's number before it dispatches, then the newest run past it on the branch's pushed head; its `gh` is `CBUILD_GH` where set, as `canary-issue.sh`'s is, and its wait `CBUILD_REFRESH_WAIT`.
+
+**Tests.** `tests/js/browser-php.test.ts` "counts an interface outside src/Port as the user of each class that implements it" (red before: the adapter's users were empty). `tools/focused-selftest.sh`'s refresh case, with a stand-in gh that dates every run in 2000 and lists a newer run on another commit (red before: "No coverage run started on coverage within five minutes.").
 
 **Status:** Accepted.
