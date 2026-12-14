@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Port\LineRefunds;
+use CreativeBranding\SkateboardBuilder\Port\LineStock;
 use CreativeBranding\SkateboardBuilder\Port\OrderNotes;
 use CreativeBranding\SkateboardBuilder\Port\OrderStanding;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
@@ -27,6 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Nothing prints before staff approve it (spec: Proof, rights, approval and the print file (A3); D-2206). Approval
  * queues the print file; refusal refunds the deck's line first, and a line WooCommerce does not refund stays waiting.
+ * From 1.11.0 a refusal puts the blank deck back in stock (D-3251).
  * A refused line lets its graphic go, on the unordered clock from the refusal (D-2496).
  * Each line is decided once.
  *
@@ -57,6 +59,28 @@ final class GraphicApproval {
 	 * @param OrderNotes     $notes   The order's notes, for a refund that failed (D-2693, D-3021).
 	 */
 	public function __construct( private GraphicReviews $reviews, private Clock $clock, private Queue $queue, private GraphicRelease $release, private ReviewLocks $locks, private ReviewTold $told, private OrderStanding $orders, private LineRefunds $refunds, private OrderNotes $notes ) {}
+
+	/**
+	 * Puts a refused line's blank deck back in stock, from 1.11.0, given by the container through `withStock()`
+	 * (D-3251). Without it a refusal restocks nothing, as 1.10.0's did.
+	 *
+	 * @var LineStock|null
+	 */
+	private ?LineStock $stock = null;
+
+	/**
+	 * This approval, with each refusal putting the line's blank deck back in stock (Cowork's 1.10.0 review, F2, #345,
+	 * D-3251).
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param LineStock $stock Puts a line's stock back.
+	 */
+	public function withStock( LineStock $stock ): self {
+		$approval        = clone $this;
+		$approval->stock = $stock;
+		return $approval;
+	}
 
 	/**
 	 * Approve a line's graphic, and queue its print file; or say why not.
@@ -237,6 +261,9 @@ final class GraphicApproval {
 			return ReviewRefusal::NotRefunded;
 		}
 		$this->reviews->decide( $order, $item, $refused );
+		// Nothing printed, so the blank goes back on the shelf, whoever pays it back and whether or not the order is paid
+		// (D-3251): what the order took of the line, once.
+		$this->stock?->restock( $order, $item );
 		// The graphic goes on the unordered clock from the refusal, unless the order still holds it by another line.
 		$this->release->refused( $order, $item );
 		return null;

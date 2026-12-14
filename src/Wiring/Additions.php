@@ -72,6 +72,8 @@ final class Additions {
 			self::adds( Front\MyBuildsView::class, static fn( Front\MyBuildsView $view, Container $c ): object => $view->withAddress( $c->get( Front\BuilderAddress::class ) )->withMeta( $c->get( Port\ProductMeta::class ) )->withGraphics( $c->get( Service\OwnGraphics::class ) )->withKept( $c->get( Front\SavedGraphicLine::class ) ) ),
 			self::adds( Cart\ShowHooks::class, static fn( Cart\ShowHooks $hooks, Container $c ): object => $hooks->withAddress( $c->get( Front\BuilderAddress::class ) ) ),
 			self::adds( Cart\GraphicCartHooks::class, static fn( Cart\GraphicCartHooks $hooks, Container $c ): object => $hooks->withLead( $c->lazy( Service\GraphicLead::class ) ) ),
+			// 1.11.0: a refusal puts the blank deck back in stock (#345, D-3251).
+			self::adds( Service\GraphicApproval::class, static fn( Service\GraphicApproval $approval, Container $c ): object => $approval->withStock( $c->get( Port\LineStock::class ) ) ),
 			// 1.11.0: the deck's order line keeps the days its graphic adds (#344, D-3250).
 			self::adds( Order\GraphicOrderHooks::class, static fn( Order\GraphicOrderHooks $hooks, Container $c ): object => $hooks->withLead( $c->lazy( Service\GraphicLead::class ) ) ),
 			// 1.7.0: the parts table's look and card columns left alone while their migration waits (S13-12, D-1126).

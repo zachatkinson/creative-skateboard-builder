@@ -223,6 +223,9 @@
 			// Split from it by job (COH-P P-12, D-3021): a line's refund, the order's notes, whether it is paid or ended,
 			// and the one lookup of a line. GraphicReviewTest and PrintFileTest prove them in wp-env.
 			"Adapter/WooLineRefunds.php",
+			// 1.11.0: a refused line's stock put back through wc_restock_refunded_items() (#345, D-3251). GraphicReviewTest's
+			// "every refusal puts the blank deck back in stock" proves it in wp-env.
+			"Adapter/WooLineStock.php",
 			"Adapter/WooOrderNotes.php",
 			"Adapter/WooOrderStanding.php",
 			"Adapter/WooOrderLine.php",

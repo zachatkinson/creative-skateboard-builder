@@ -440,6 +440,30 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'Refused. Nothing was refunded, as the order isn\'t paid.', html_entity_decode( $this->box(), ENT_QUOTES ) );
 	}
 
+	// Cowork's 1.10.0 review, F2 (#345): nothing prints before approval, so a refused deck is still a blank on the shelf,
+	// and 1.10.0 never restocked it (D-2206). Every refusal puts the line's blank back, as WooCommerce's own refund
+	// does with "Restock refunded items" ticked: through a gateway that refunds, one the shop pays back by hand, and on
+	// an order not paid whose stock was taken on hold. Once, and noted as WooCommerce notes it.
+	public function test_every_refusal_puts_the_blank_deck_back_in_stock(): void {
+		foreach ( array( 'a gateway that refunds' => array( 'cbuild_refunding', true ), 'paid back by hand' => array( 'cheque', true ), 'an order not paid' => array( 'cheque', false ) ) as $case => [ $gateway, $paid ] ) {
+			$this->ordered( $gateway, false, $paid );
+			$deck = $this->stocked( 10 );
+			if ( ! $paid ) {
+				$this->order->update_status( 'on-hold' );
+			}
+			self::assertSame( 9, wc_get_product( $deck )?->get_stock_quantity(), $case . ': the order took one' );
+			$this->sent( 'refuse', 1 );
+			self::assertSame( 'refused', $this->review()['state'], $case );
+			self::assertSame( 10, wc_get_product( $deck )?->get_stock_quantity(), $case . ': the blank is back on the shelf' );
+			self::assertContains( 'Item #' . $deck . ' stock increased from 9 to 10.', $this->notes( false ), $case . ': noted for staff' );
+			$item = wc_get_order( $this->order->get_id() )?->get_item( $this->item );
+			self::assertInstanceOf( WC_Order_Item_Product::class, $item );
+			self::assertSame( 0, (int) $item->get_meta( '_reduced_stock', true ), $case . ': WooCommerce counts nothing left out, so taking the line off the order later adds none back' );
+			$this->sent( 'refuse', 1 );
+			self::assertSame( 10, wc_get_product( $deck )?->get_stock_quantity(), $case . ': once' );
+		}
+	}
+
 	public function test_a_cancelled_orders_graphic_is_not_approved_for_print(): void {
 		// A4's audit, F3 (D-2692): the order let its graphic go; nothing prints.
 		$this->order->update_status( 'cancelled' );
@@ -672,6 +696,23 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		if ( null === $this->service( GraphicStore::class )->find( self::TOKEN ) ) {
 			$this->service( GraphicStore::class )->add( new Graphic( self::TOKEN, GraphicOwner::signedIn( 1 )->key, GraphicType::Png, 2400, 9600, 1000, new DateTimeImmutable( '2026-12-06 12:00:00' ), $order->get_id() ) );
 		}
+	}
+
+	/**
+	 * The deck's stock kept by WooCommerce, then the order's stock taken, as a paid or held order takes it: the deck's ID.
+	 *
+	 * @param int $stock The deck's stock before the order.
+	 */
+	private function stocked( int $stock ): int {
+		$item = $this->order->get_item( $this->item );
+		self::assertInstanceOf( WC_Order_Item_Product::class, $item );
+		$deck = wc_get_product( $item->get_product_id() );
+		self::assertInstanceOf( \WC_Product::class, $deck );
+		$deck->set_manage_stock( true );
+		$deck->set_stock_quantity( $stock );
+		$deck->save();
+		wc_reduce_stock_levels( $this->order->get_id() );
+		return $deck->get_id();
 	}
 
 	/**

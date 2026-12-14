@@ -13,14 +13,15 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Port\LineRefunds;
+use CreativeBranding\SkateboardBuilder\Port\LineStock;
 use CreativeBranding\SkateboardBuilder\Port\OrderNotes;
 use CreativeBranding\SkateboardBuilder\Port\OrderStanding;
 use CreativeBranding\SkateboardBuilder\Port\ReviewLocks;
 
 /**
- * Each order's lines by ID, the refunds asked for, whether they are made, and the notes added.
+ * Each order's lines by ID, the refunds asked for, whether they are made, the lines restocked, and the notes added.
  */
-final class InMemoryGraphicReviews implements GraphicReviews, ReviewLocks, LineRefunds, OrderNotes, OrderStanding {
+final class InMemoryGraphicReviews implements GraphicReviews, ReviewLocks, LineRefunds, LineStock, OrderNotes, OrderStanding {
 
 	/**
 	 * Each order's graphic lines, by the line's ID.
@@ -28,6 +29,13 @@ final class InMemoryGraphicReviews implements GraphicReviews, ReviewLocks, LineR
 	 * @var array<int, array<int, array{line: GraphicLine, review: Review, print: string}>>
 	 */
 	public array $orders = array();
+
+	/**
+	 * Each line put back in stock: the order and the line.
+	 *
+	 * @var list<array{int, int}>
+	 */
+	public array $restocked = array();
 
 	/**
 	 * Each refund asked for: the order, the line, the reason and the note for staff where it goes by hand.
@@ -90,6 +98,10 @@ final class InMemoryGraphicReviews implements GraphicReviews, ReviewLocks, LineR
 	public function refund( int $order, int $item, string $reason, string $byHand ): ?string {
 		$this->refunds[] = array( $order, $item, $reason, $byHand );
 		return $this->refunding ? null : 'The gateway refused.';
+	}
+
+	public function restock( int $order, int $item ): void {
+		$this->restocked[] = array( $order, $item );
 	}
 
 	public function byHand( int $order, int $item ): bool {
