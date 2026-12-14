@@ -1892,6 +1892,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3120 · The update run's browser logs in only once the login page's own focus has landed · 2026-12-13](#d-3120--the-update-runs-browser-logs-in-only-once-the-login-pages-own-focus-has-landed--2026-12-13)
 - [D-3121 · The tests' wait for an answer's pictures leaves out a picture the browser is not rendering · 2026-12-13](#d-3121--the-tests-wait-for-an-answers-pictures-leaves-out-a-picture-the-browser-is-not-rendering--2026-12-13)
 - [D-3122 · gitleaks allows the tests' made-up hex tokens · 2026-12-13](#d-3122--gitleaks-allows-the-tests-made-up-hex-tokens--2026-12-13)
+- [D-3123 · The migrations write a kit's documents alone, never the whole product · 2026-12-13](#d-3123--the-migrations-write-a-kits-documents-alone-never-the-whole-product--2026-12-13)
 
 ## The decisions
 
@@ -26546,5 +26547,15 @@ Each module's state stays in the module that changes it, so nothing is shared by
 **Decision.** `.gitleaks.toml` extends gitleaks' default rules and allows a secret made only of the counting digits, forwards or backwards, repeated whole, and nothing else; gitleaks reads it from the repository's root. It is on `.distignore` and export-ignored, as every tracked dotfile is (D-346). A list of fingerprints was tried first and dropped: each new test using the value would have needed one.
 
 **Evidence.** gitleaks 8.24.3 over origin/main..HEAD: 3 findings without the file, none with it; a made-up `ghp_` token in a scratch folder is still found with it.
+
+**Status:** Accepted.
+
+### D-3123 · The migrations write a kit's documents alone, never the whole product · 2026-12-13
+
+**Context.** `npm run upgrade:all -- --release` failed on the update from 1.0.0: "0 kits read where 1.0.0 read 3". A probe after the update found 1.0.0's kits as `WC_Product_Simple`, their `product_type` term `simple`, every document still stored and a settings document added. A release before 1.9.0 is updated deactivated (D-2046), and activation runs the migrations (Install\Activator) in a request where the plugin's hooks never ran, so `woocommerce_product_class` has no answer and WooCommerce loads a kit as a simple product. 1.10.0's `KitSwitchesMigration` (D-2492) writes every kit's settings through `WooKitMeta::write()`, which saved the whole product, and WooCommerce's data store set the product type to the loaded class's. `ReservedSlotKeysMigration` had the same write, reached only by a kit with a reserved slot key.
+
+**Decision.** `WooKitMeta::write()`, which only the migrations call, saves the product's meta alone (`WC_Data::save_meta_data()`), so no migration can change a kit's type, price or status in any request. `ShopSwitchesTest` runs the migration with the class hook taken away, as activation has it.
+
+**Evidence.** The test failed before ("still a kit", `simple` for `cbuild_kit`) and passes after; `tools/upgrade.sh` from 1.0.0: "kits 3 of 10, presets 2 of 2 priced", Upgrade passes.
 
 **Status:** Accepted.

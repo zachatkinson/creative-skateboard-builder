@@ -86,7 +86,11 @@ final class WooKitMeta implements KitMeta {
 	}
 
 	/**
-	 * Store a kit's document.
+	 * Store a kit's document, and nothing else of the product.
+	 *
+	 * The migrations call it, and activation runs them in a request where the plugin's hooks never ran, after an update
+	 * made deactivated (from a release before 1.9.0, D-2046): WooCommerce then loads the kit as a simple product, and a
+	 * save of the whole product typed it "simple", so the shop lost every kit (D-3123). Only the meta is saved.
 	 *
 	 * @since 0.6.0
 	 *
@@ -98,7 +102,7 @@ final class WooKitMeta implements KitMeta {
 		$product = wc_get_product( $kit );
 		if ( $product instanceof WC_Product ) {
 			KitDocuments::write( $product, $key, $document );
-			$product->save();
+			$product->save_meta_data();
 		}
 	}
 }

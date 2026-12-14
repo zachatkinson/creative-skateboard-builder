@@ -169,6 +169,45 @@ final class ShopSwitchesTest extends IntegrationTestCase {
 		self::assertSame( array( true, 'both' ), array( self::stored( $custom )['guide'], self::stored( $custom )['board_view'] ) );
 	}
 
+	/**
+	 * An update from a release before 1.9.0 is made deactivated, and activation runs the migrations in a request where
+	 * the plugin's hooks never ran: WooCommerce loads a kit as a simple product. A save of that product typed each kit
+	 * "simple", and the shop lost every kit (1.10.0's release update from 1.0.0, D-3123). The migration writes the
+	 * documents alone.
+	 */
+	public function test_the_update_run_where_woocommerce_loads_a_kit_as_a_simple_product_leaves_it_a_kit(): void {
+		$kit = KitFactory::kit(
+			'Kit 1.0.0 saved',
+			array(
+				Options::META_KIT_SETTINGS => array(
+					'schema_version' => 1,
+					'ratings'        => false,
+				),
+			)
+		);
+		$id  = $kit->get_id();
+		global $wp_filter;
+		$mapped = $wp_filter['woocommerce_product_class'] ?? null;
+		unset( $wp_filter['woocommerce_product_class'] );
+		wp_cache_flush();
+		try {
+			self::assertInstanceOf( \WC_Product_Simple::class, wc_get_product( $id ), 'as activation loads it' );
+			$migration = $this->service( KitSwitchesMigration::class );
+			self::assertInstanceOf( KitSwitchesMigration::class, $migration );
+			$migration->run( Cursor::start() );
+		} finally {
+			if ( null !== $mapped ) {
+				$wp_filter['woocommerce_product_class'] = $mapped; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- The test puts back the hook it took away.
+			}
+			wp_cache_flush();
+		}
+		self::assertSame( array( Options::PRODUCT_TYPE_KIT ), wp_get_object_terms( $id, 'product_type', array( 'fields' => 'names' ) ), 'still a kit' );
+		$product = wc_get_product( $id );
+		self::assertInstanceOf( KitProduct::class, $product );
+		self::assertSame( array(), self::stored( $product )['shop_switches'], 'its switches written as its own' );
+		self::assertNotNull( $this->service( Kits::class )->kit( $id ), 'and read as a kit' );
+	}
+
 	public function test_the_settings_screen_saves_the_shops_defaults_and_writes_them_into_each_kit_that_follows_them(): void {
 		$follows = KitFactory::kit(
 			'Following kit',
