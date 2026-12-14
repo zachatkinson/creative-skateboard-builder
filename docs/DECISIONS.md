@@ -1973,6 +1973,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3433 · The AR tests wait for the models made from the answer, not for any model · 2026-12-14](#d-3433--the-ar-tests-wait-for-the-models-made-from-the-answer-not-for-any-model--2026-12-14)
 - [D-3434 · Contrast and layout shifts are worked out once, in the tests' support, with the maths in Node · 2026-12-14](#d-3434--contrast-and-layout-shifts-are-worked-out-once-in-the-tests-support-with-the-maths-in-node--2026-12-14)
 - [D-3435 · A read taken while the page may still be changing is polled · 2026-12-14](#d-3435--a-read-taken-while-the-page-may-still-be-changing-is-polled--2026-12-14)
+- [D-3436 · A test's skips, loads and assertions say what they mean · 2026-12-14](#d-3436--a-tests-skips-loads-and-assertions-say-what-they-mean--2026-12-14)
 - [D-3437 · The browser tests' copied plumbing has one home each under tests/e2e/support · 2026-12-14](#d-3437--the-browser-tests-copied-plumbing-has-one-home-each-under-testse2esupport--2026-12-14)
 - [D-3438 · The integration site's address is read from the lane, and a lane that sets only the browser port is refused · 2026-12-14](#d-3438--the-integration-sites-address-is-read-from-the-lane-and-a-lane-that-sets-only-the-browser-port-is-refused--2026-12-14)
 - [D-3439 · builder.spec.ts is split by job into eight specs, its shared helpers in support/builder.ts · 2026-12-14](#d-3439--builderspects-is-split-by-job-into-eight-specs-its-shared-helpers-in-supportbuilderts--2026-12-14)
@@ -27549,6 +27550,35 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Context.** The 1.11.0 release audit's ALL-J2-7. The radio's picked dot was read straight after `check()`, mid-transition. The drawing line was counted straight after `aria-busy` turned true, a frame before its animation starts. The 3D canvas's filter was read straight after Show, before the store's render.
 
 **Decision.** Each of the three is an `expect.poll`.
+
+**Status:** Accepted.
+
+### D-3436 · A test's skips, loads and assertions say what they mean · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-J2-15, with ALL-J-8, ALL-J-10, ALL-J-11, ALL-J2-2, ALL-J2-3, ALL-J2-5, ALL-J2-16 and ALL-J2-18.
+
+- The graphic editor's faint-copy test skipped only the no-js project, though its reason said one run was enough: nine page loads in each scripted project. Other loads did nothing: a width ridden before a `goto` that replaced the page, a test's `goto` of the page its hook had just loaded, and the Motion hook's load before tests that open builds of their own.
+- A swipe test skipped itself when a 2 s wait for its control scroll ran out, so a loaded runner skipped it where the swipe works.
+- Two shelf tests swallowed every error of the fixture's `goto` to step past its ready wait.
+- The shop fixture made the smoke parts only where missing, so a stopped run's rename stayed.
+- Assertions could not fail where what they read was missing: a page size read as 0, `arrayContaining` on a cart, and an editor check behind an `if` on a kit with no editor.
+- Chromium's internal FailureReason bit was hard-coded.
+- One test ran twice in the no-js project.
+- Titles and comments said more than the tests held.
+
+**Decision.**
+
+- The faint-copy test runs on chromium-desktop and webkit-phone, as #81's does; the dead loads go, and `atStart()` loads the Motion tests' start for the three that begin there.
+- The swipe test skips on Linux, where headless Chromium scrolls no page with a synthesised swipe, and asserts its control scroll elsewhere.
+- `gotoAsServed()` loads a page with no ready wait, and its own errors still fail the test.
+- `shop.php` writes the smoke parts whole on every run, and `fixtures/reset-check.php` dirties and reads their name, price and status.
+- Each assertion that could not fail now names what it reads. The cart lines are compared whole and sorted, and the size test opens the graphic kit, where the editor is.
+- The 2**17 bit is checked against the Chromium major it was read in (159), so a newer major fails until the bit is read again.
+- 'The review with JavaScript' skips no-js.
+- The graphic editor's next-step sentence is asserted in full, and the hidden-parts title no longer claims the reason.
+- The B1 and sweep comments sit where they are true.
+- The test logs go.
+- The sold-out dimming is read from `--cbuild-dim`.
 
 **Status:** Accepted.
 

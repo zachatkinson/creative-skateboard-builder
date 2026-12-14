@@ -96,6 +96,15 @@ if ( 'dirty' === ( $cbuild_args[0] ?? '' ) ) {
 	update_post_meta( $cbuild_part( 'cart-test-wheels' )->get_id(), '_cbuild_pack', array( 'wheels' => array(), 'mixed' => false ) );
 	update_post_meta( $cbuild_part( 'builder-test-deck-8-5' )->get_id(), '_cbuild_not_offered', 'yes' );
 	update_post_meta( $cbuild_part( 'smoke-test-deck' )->get_id(), '_cbuild_specs', array( 'deck_width' => '9.0000' ) );
+	// The smoke parts renamed, repriced and unpublished, as a stopped admin test leaves them (ALL-J-8).
+	$cbuild_smoke = $cbuild_part( 'smoke-test-deck' );
+	$cbuild_smoke->set_name( 'Smoke test deck renamed' );
+	$cbuild_smoke->set_regular_price( '61' );
+	$cbuild_smoke->set_status( 'draft' );
+	$cbuild_smoke->save();
+	$cbuild_panel = $cbuild_part( 'panel-test-trucks-149' );
+	$cbuild_panel->set_regular_price( '31' );
+	$cbuild_panel->save();
 	return;
 }
 
@@ -116,5 +125,11 @@ echo wp_json_encode( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEs
 		'pack'     => '' !== get_post_meta( $cbuild_part( 'cart-test-wheels' )->get_id(), '_cbuild_pack', true ),
 		'unlisted' => get_post_meta( $cbuild_part( 'builder-test-deck-8-5' )->get_id(), '_cbuild_not_offered', true ),
 		'smoke'    => get_post_meta( $cbuild_part( 'smoke-test-deck' )->get_id(), '_cbuild_specs', true ),
+		'parts'    => array(
+			$cbuild_part( 'smoke-test-deck' )->get_name(),
+			$cbuild_part( 'smoke-test-deck' )->get_regular_price(),
+			$cbuild_part( 'smoke-test-deck' )->get_status(),
+			$cbuild_part( 'panel-test-trucks-149' )->get_regular_price(),
+		),
 	)
 ), "\n";

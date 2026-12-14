@@ -879,7 +879,10 @@ test.describe( 'the graphic editor', () => {
 			/permission to print|permission de l’imprimer/
 		);
 		await upload( page );
-		await expect( page.locator( '.cbuild-graphic__next' ) ).toBeVisible();
+		// Its words, not only its box (ALL-J2-3): the sentence is asserted nowhere else.
+		await expect( page.locator( '.cbuild-graphic__next' ) ).toHaveText(
+			/^(You check the proof and confirm it at the review, before you add the build to your cart\.|Vous vérifiez l’épreuve et la confirmez au récapitulatif, avant d’ajouter le montage à votre panier\.)$/
+		);
 	} );
 
 	// A3 lifts A2's cart hold (D-2156), and the held line goes with it (D-2258, D-2505): with a graphic placed, the

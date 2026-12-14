@@ -1429,8 +1429,14 @@ test.describe( '3D view (milestone 14)', () => {
 				'chromium' !== page.context().browser()?.browserType().name(),
 			'A touch swipe is synthesised through Chromium’s protocol, on a touch screen.'
 		);
-		// A control first: the same swipe over the page's heading. Linux's headless Chromium, CI's, scrolls no page with a
-		// synthesised touch swipe, over the canvas or not, so there the test has nothing to show (#173, D-540).
+		// Linux's headless Chromium, CI's, scrolls no page with a synthesised touch swipe, over the canvas or not, so
+		// there the test has nothing to show (#173, D-540). Skipped by that engine and platform, not by a 2 s race that
+		// a loaded runner lost and skipped where the swipe works (the 1.11.0 audit's ALL-J-10).
+		test.skip(
+			'linux' === process.platform,
+			'Linux’s headless Chromium scrolls no page with a synthesised touch swipe.'
+		);
+		// A control first: the same swipe over the page's heading, which must scroll the page.
 		const swipes = await page.context().newCDPSession( page );
 		await page.evaluate( () => window.scrollTo( 0, 0 ) );
 		const heading = ( await page.locator( 'h1' ).first().boundingBox() )!;
@@ -1442,16 +1448,11 @@ test.describe( '3D view (milestone 14)', () => {
 			gestureSourceType: 'touch',
 			speed: 600,
 		} );
-		const scrolled = await page
-			.waitForFunction( () => window.scrollY >= 40, undefined, {
-				timeout: 2000,
+		await expect
+			.poll( () => page.evaluate( () => window.scrollY ), {
+				message: 'the control swipe scrolls the page',
 			} )
-			.then( () => true )
-			.catch( () => false );
-		test.skip(
-			! scrolled,
-			'This browser’s synthesised touch swipe scrolls no page, over the canvas or not.'
-		);
+			.toBeGreaterThanOrEqual( 40 );
 		await canvas.evaluate( ( shown ) =>
 			shown.scrollIntoView( { block: 'center' } )
 		);
@@ -2346,10 +2347,17 @@ test.describe( '3D view (milestone 14)', () => {
 		const document = ( measured: typeof on, address: string ) =>
 			measured.sizes.find( ( { url } ) => url === page_( address ) )
 				?.size ?? 0;
-		const grew =
-			document( on, fixture().three.page ) -
-			document( off, fixture().page );
+		const [ withView, without ] = [
+			document( on, fixture().three.page ),
+			document( off, fixture().page ),
+		];
+		// Each page's own size found (ALL-J2-5): a size not found read 0, and the difference passed whatever it was.
+		expect( withView, "the 3D page's own size" ).toBeGreaterThan( 0 );
+		expect( without, "the page's own size" ).toBeGreaterThan( 0 );
+		const grew = withView - without;
 		expect( grew ).toBeLessThan( 6 * 1024 );
+		// A largest paint named (ALL-J2-5): '' on both sides was equal too.
+		expect( off.lcp, 'the largest paint' ).not.toBe( '' );
 		expect( on.lcp ).toBe( off.lcp );
 		expect( on.cls ).toBeLessThanOrEqual( off.cls + 0.001 );
 	} );

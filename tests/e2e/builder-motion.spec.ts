@@ -1318,8 +1318,15 @@ test.describe( 'Motion', () => {
 		const moments = momentsOf( page );
 		const traces = path.join( process.cwd(), 'tmp', 'motion-traces' );
 		mkdirSync( traces, { recursive: true } );
-		// third_party/blink/renderer/core/animation/compositor_animations.h, FailureReason.
+		// third_party/blink/renderer/core/animation/compositor_animations.h, FailureReason, as read in the Chromium
+		// Playwright brings (159). The enum is Chromium's own, not a promise: a newer major fails here, so the bit is read
+		// again before the test trusts it, never silently misread (ALL-J2-16).
 		const NO_VISIBLE_CHANGE = 2 ** 17;
+		const major = Number( browser.version().split( '.' )[ 0 ] );
+		expect(
+			major,
+			"Chromium's FailureReason bits were read for major 159: check kAnimationHasNoVisibleChange's bit in compositor_animations.h, then move this"
+		).toBe( 159 );
 		const measured: string[] = [];
 		const devtools = await page.context().newCDPSession( page );
 		for ( const [ name, link, act ] of moments ) {

@@ -369,8 +369,9 @@ test.describe( 'The builder without JavaScript', () => {
 			await page.request.get( '/wp-json/wc/store/v1/cart' )
 		).json();
 		const names = cart.items.map( ( item: { name: string } ) => item.name );
-		expect( names ).toEqual(
-			expect.arrayContaining( [
+		// Every line, once, and nothing else (ALL-J2-5): a line twice or one more passed arrayContaining.
+		expect( [ ...names ].sort() ).toEqual(
+			[
 				'Builder test kit',
 				'Builder test deck 8.0',
 				'Builder test trucks 139',
@@ -379,7 +380,7 @@ test.describe( 'The builder without JavaScript', () => {
 				'Builder test bolts 1.25',
 				'Builder test bearings',
 				'Builder test grip',
-			] )
+			].sort()
 		);
 	} );
 
@@ -514,7 +515,8 @@ test.describe( 'The builder without JavaScript', () => {
 		).toHaveCount( 0 );
 	} );
 
-	test( 'parts that do not fit are named under a disclosure with the reason', async ( {
+	// Its reason is the hidden-parts test's, which reads "Needs ½″ risers…" (ALL-J2-3); this one, the disclosure.
+	test( 'parts that do not fit are named under a disclosure, each a link', async ( {
 		page,
 	} ) => {
 		await page.goto( linkTo( { deck: id( 'builder-test-deck-8-5' ) } ) );
@@ -1309,23 +1311,24 @@ test.describe( 'The builder with JavaScript', () => {
 		);
 		// The review's own, or the phone bar's where the review's is hidden: one at each width (P11). The add's own
 		// answer, then the cart, not a 5 s poll (#225).
-		expect(
-			await addedToCart( page, () =>
-				page
-					.locator( '.cbuild' )
-					.getByRole( 'button', { name: 'Add to cart' } )
-					.click()
-			)
-		).toEqual(
-			expect.arrayContaining( [
+		// Every line, once, and nothing else (ALL-J2-5): a line twice or one more passed arrayContaining.
+		const lines = await addedToCart( page, () =>
+			page
+				.locator( '.cbuild' )
+				.getByRole( 'button', { name: 'Add to cart' } )
+				.click()
+		);
+		expect( [ ...lines ].sort() ).toEqual(
+			[
 				'Builder test kit',
 				'Builder test deck 8.0',
 				'Builder test trucks 139',
 				'Builder test wheels 58',
 				'Builder test risers 1/4',
 				'Builder test bearings',
+				'Builder test bolts 1.25',
 				'Builder test grip',
-			] )
+			].sort()
 		);
 	} );
 
@@ -2424,6 +2427,11 @@ test.describe( 'The builder with JavaScript', () => {
 } );
 
 test.describe( 'The review with JavaScript', () => {
+	// Its title's promise: without a script the same links are 'The builder without JavaScript''s, above (ALL-J2-2).
+	test.beforeEach( ( { javaScriptEnabled } ) => {
+		test.skip( ! javaScriptEnabled, 'With JavaScript alone' );
+	} );
+
 	// Spec (configurator): The review and Risers (D-246). "Add risers" sits under the parts when the build has none,
 	// and opens the step though nothing asks for it.
 	test( 'Add risers at the review opens the risers step for a build that has none', ( {

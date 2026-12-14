@@ -1381,9 +1381,19 @@ test.describe( "The builder's styles", () => {
 				sizes.locator(
 					`input[value="${ wheels[ size ] }"] + .cbuild-chip`
 				);
-			expect( await dim( chip( '54' ) ), 'the sold-out size' ).toBe(
-				'0.55'
+			// The stylesheet's own dimming, read from the page, not a second copy of its number (ALL-J2-18).
+			const dimmed = await page.evaluate( () =>
+				getComputedStyle(
+					document.querySelector( '.cbuild' ) ?? document.body
+				)
+					.getPropertyValue( '--cbuild-dim' )
+					.trim()
 			);
+			expect( Number( dimmed ), '--cbuild-dim' ).toBeLessThan( 1 );
+			expect(
+				Number( await dim( chip( '54' ) ) ),
+				'the sold-out size'
+			).toBeCloseTo( Number( dimmed ), 5 );
 			expect( await dim( chip( '52' ) ), 'the size picked' ).toBe( '1' );
 			// Where the pointer meets a size: the sold-out one says it can't be picked, the other that it can.
 			const pointer = ( shown: Locator ) =>
@@ -2724,8 +2734,13 @@ test.describe( "The bar's and the stage's sizes (#338)", () => {
 			'The script keeps the sizes.'
 		);
 		await page.setViewportSize( { width: 390, height: 844 } );
+		// The kit that offers the shopper's own graphic, so the editor is on the page to read (ALL-J2-5): on the
+		// builder test kit, which offers none, the editor's half was never checked.
 		await page.goto(
-			linkTo( { deck: id( 'builder-test-deck-8-0' ), step: 'trucks' } )
+			linkTo(
+				{ deck: id( 'builder-test-deck-8-0' ), step: 'trucks' },
+				fixture().graphic.page
+			)
 		);
 		await expect( page.locator( '.cbuild' ) ).toHaveAttribute(
 			'data-ready',
@@ -2760,8 +2775,6 @@ test.describe( "The bar's and the stage's sizes (#338)", () => {
 		const kept = await read();
 		expect( kept.body, 'the body' ).toEqual( [ '0px', '0px' ] );
 		expect( kept.builder, 'the builder' ).toEqual( [ '0px', '0px' ] );
-		if ( kept.editor.length > 0 ) {
-			expect( kept.editor, 'the graphic editor' ).toEqual( kept.root );
-		}
+		expect( kept.editor, 'the graphic editor' ).toEqual( kept.root );
 	} );
 } );
