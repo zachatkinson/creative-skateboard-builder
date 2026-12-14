@@ -1948,6 +1948,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3292 · The notice after a refusal paid back by hand says only what was done, and the box's line says what to do · 2026-12-14](#d-3292--the-notice-after-a-refusal-paid-back-by-hand-says-only-what-was-done-and-the-boxs-line-says-what-to-do--2026-12-14)
 - [D-3293 · Staff's box says the shopper confirmed a graphic under 200 DPI may print a little soft · 2026-12-14](#d-3293--staffs-box-says-the-shopper-confirmed-a-graphic-under-200-dpi-may-print-a-little-soft--2026-12-14)
 - [D-3294 · A refused deck's Build box and assembly ticket say the deck waits for the shopper's choice · 2026-12-14](#d-3294--a-refused-decks-build-box-and-assembly-ticket-say-the-deck-waits-for-the-shoppers-choice--2026-12-14)
+- [D-3295 · Mark as paid back needs staff to tick that they have paid the shopper back · 2026-12-14](#d-3295--mark-as-paid-back-needs-staff-to-tick-that-they-have-paid-the-shopper-back--2026-12-14)
 
 ## The decisions
 
@@ -27248,3 +27249,17 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Tests.** `ReviewWordsTest::test_the_workshop_is_told_the_deck_is_custom_printed_and_where_its_review_stands`, each refused case; `GraphicBuildShownTest::test_a_refusal_the_shop_pays_back_by_hand_is_said_so_wherever_the_deck_is_named`, in the Build box and on the ticket. Red before: "Failed asserting that two strings are identical." (ReviewWordsTest.php:180). Break: the sentence said only where the deck was refunded: the same, at ReviewWordsTest.php:182, the unpaid case.
 
 **Status:** Accepted.
+
+### D-3295 · Mark as paid back needs staff to tick that they have paid the shopper back · 2026-12-14
+
+**Context.** The pre-audit walkthrough of milestone 21, defect 16. Mark as paid back recorded WooCommerce's refund, noted it and emailed the shopper "partially refunded" on one press. A mis-press says money moved that hasn't. WooCommerce's own Refund asks first ("Are you sure you wish to process this refund? This action cannot be undone.", a `window.confirm()` in its order screen's script). The walkthrough named it an owner call, as Approve and Refuse ask nothing either; the brief for the lane asks for the confirmation.
+
+**Decision.**
+
+- Beside the press, a box staff tick: "I have paid the shopper back for this deck.", named by its label, `required`, and tied to the press's form by `form` (D-2208), so the browser sends no mark without it, with no script, as the box works with none. It is the box's form of WooCommerce's confirm: it asks what the press records, not "are you sure".
+- The server reads it too: a mark sent without `paid` = 1 records nothing and says "Tick the box to say you have paid the shopper back, then press Mark as paid back." (`PayBackRefusal::Unconfirmed`, `cbuild_graphic_payback_unconfirmed`, both new in 1.11.0). Approve and Refuse are unchanged: neither records money, and a refusal says before the press how it pays back (D-3161).
+- The label is `Words\PaidBackWords::confirm()`, new on a 1.11.0 class. SPEC's Approval paragraph and SECURITY.md's v1.11.0 A01 line say it.
+
+**Tests.** `GraphicReviewTest::test_the_mark_asks_staff_to_confirm_they_have_paid_the_shopper_back`: the box before the press, labelled and required; a press without it records no refund and sends no email, and the line stays owed; ticked, the mark is taken. `PaidBackWordsTest`, `PaidBackTest`. Red before: "Failed asserting that '<div class="cbuild-review-graphics">…' contains "<input type="checkbox" id="cbuild-review-graphic-…-paid" …"" (GraphicReviewTest.php:285). Break: the server reading every mark as confirmed: "Failed asserting that '…cbuild_graphic_said=paid_back…' contains "cbuild_graphic_said=cbuild_graphic_payback_unconfirmed"." (GraphicReviewTest.php:290).
+
+**Status:** Accepted. Owner flag: the walkthrough called it an owner call; built on the lane's brief.

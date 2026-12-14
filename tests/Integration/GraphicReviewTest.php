@@ -57,6 +57,11 @@ final class GraphicReviewTest extends IntegrationTestCase {
 
 	private int $item;
 
+	/**
+	 * Whether a mark sent ticks the box's confirmation.
+	 */
+	private bool $ticked = true;
+
 	/** @var list<array{string, list<mixed>}> */
 	private array $fired = array();
 
@@ -268,6 +273,28 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertStringContainsString( GraphicReviewActions::SAID . '=cbuild_graphic_payback_paid', $this->sent( 'paid_back' ) );
 		self::assertCount( 1, wc_get_order( $this->order->get_id() )?->get_refunds() ?? array(), 'a second press records nothing' );
 		self::assertStringContainsString( 'This deck was marked as paid back already. Reload the order to see when.', $this->said( 'cbuild_graphic_payback_paid' ) );
+	}
+
+	// The pre-audit walkthrough's defect 16 (D-3295): one press recorded a refund and emailed the shopper. Staff confirm
+	// they have paid the shopper back, as WooCommerce's own refund asks before it records one: a box beside the press
+	// that the browser requires, and that the server reads too, so a press without it records nothing.
+	public function test_the_mark_asks_staff_to_confirm_they_have_paid_the_shopper_back(): void {
+		$this->sent( 'refuse', 1 );
+		$box = html_entity_decode( $this->box(), ENT_QUOTES );
+		$id  = 'cbuild-review-graphic-' . $this->item . '-paid';
+		self::assertStringContainsString( '<input type="checkbox" id="' . $id . '" form="cbuild-review-graphic-' . $this->item . '-paid_back" name="paid" value="1" required>', $box );
+		self::assertStringContainsString( '<label for="' . $id . '">I have paid the shopper back for this deck.</label>', $box );
+		self::assertLessThan( strpos( $box, 'value="paid_back"' ), strpos( $box, $id ), 'before the press' );
+		reset_phpmailer_instance();
+		$this->ticked = false;
+		self::assertStringContainsString( GraphicReviewActions::SAID . '=cbuild_graphic_payback_unconfirmed', $this->sent( 'paid_back' ) );
+		self::assertSame( array(), wc_get_order( $this->order->get_id() )?->get_refunds(), 'no refund recorded' );
+		self::assertSame( array(), $this->mails(), 'and no email' );
+		self::assertStringContainsString( 'value="paid_back"', $this->box(), 'still owed' );
+		self::assertStringContainsString( 'Tick the box to say you have paid the shopper back, then press Mark as paid back.', $this->said( 'cbuild_graphic_payback_unconfirmed' ) );
+		$this->ticked = true;
+		self::assertStringContainsString( GraphicReviewActions::SAID . '=paid_back', $this->sent( 'paid_back' ) );
+		self::assertCount( 1, wc_get_order( $this->order->get_id() )?->get_refunds() ?? array() );
 	}
 
 	// #330's resilience (D-3252): a press needs staff who may edit the order, the line's own nonce and a line the order
@@ -1034,6 +1061,10 @@ final class GraphicReviewTest extends IntegrationTestCase {
 			'decision' => $decision,
 			'_wpnonce' => $nonce,
 		);
+		if ( 'paid_back' === $decision && $this->ticked ) {
+			// The box's confirmation, ticked as the browser requires before it sends the mark (D-3295).
+			$_POST['paid'] = '1';
+		}
 		if ( null !== $reason ) {
 			// The key the box's form sends for the reason at that place, as the reasons stand now (D-2694).
 			$keys            = array_keys( ReviewWords::reasons( $this->service( PrintTerms::class )->settings() ) );

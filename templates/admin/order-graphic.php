@@ -100,6 +100,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<?php endif; ?>
 				<?php if ( ! empty( $cbuild_line['owed'] ) ) : ?>
 					<?php // Once staff have paid the shopper back, the refund is recorded (#330, #331, D-3176). ?>
+					<?php // Confirmed first, as WooCommerce's own refund asks before it records one, here with no script (D-2208, D-3295). ?>
+					<p>
+						<input type="checkbox" id="<?php echo esc_attr( $cbuild_id . '-paid' ); ?>" form="<?php echo esc_attr( $cbuild_id . '-paid_back' ); ?>" name="paid" value="1" required>
+						<label for="<?php echo esc_attr( $cbuild_id . '-paid' ); ?>"><?php echo esc_html( \CreativeBranding\SkateboardBuilder\Words\PaidBackWords::confirm() ); ?></label>
+					</p>
 					<p>
 						<button class="button" type="submit" form="<?php echo esc_attr( $cbuild_id . '-paid_back' ); ?>" id="<?php echo esc_attr( $cbuild_id . '-paid_back-button' ); ?>" aria-labelledby="<?php echo esc_attr( $cbuild_id . '-paid_back-button ' . $cbuild_id ); ?>" name="decision" value="paid_back"><?php esc_html_e( 'Mark as paid back', 'creative-skateboard-builder' ); ?></button>
 						<span class="description"><?php esc_html_e( 'Press it once you have paid the shopper back for the deck. It records the deck\'s refund in WooCommerce.', 'creative-skateboard-builder' ); ?></span>

@@ -29,6 +29,7 @@ final class PaidBackWordsTest extends TestCase {
 				'This deck was marked as paid back already. Reload the order to see when.',
 				'This deck is being marked or decided in another window. Reload the order in a moment to see how it went.',
 				'WooCommerce couldn\'t record the deck\'s refund, so it isn\'t marked as paid back. Check the order\'s notes, then try again.',
+				'Tick the box to say you have paid the shopper back, then press Mark as paid back.',
 			),
 			array_map( static fn( PayBackRefusal $refusal ): string => PaidBackWords::refused( $refusal ), PayBackRefusal::cases() )
 		);

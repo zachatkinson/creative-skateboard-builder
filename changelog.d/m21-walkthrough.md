@@ -6,3 +6,4 @@
 - The notice after a refusal staff pay back by hand says the refusal's sentence once: the box's line beneath it says what to do (D-3292).
 - The order's Your own graphic box says when the shopper confirmed the graphic may print a little soft, under 200 DPI (D-3293).
 - A refused deck's Build box and assembly ticket say the deck waits for the shopper to choose one of the shop's decks or order another graphic (D-3294).
+- Mark as paid back asks staff to tick "I have paid the shopper back for this deck." first, as WooCommerce's own refund asks before it records one; a press without it records nothing (D-3295).
