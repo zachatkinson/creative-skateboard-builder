@@ -1935,6 +1935,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3270 · One box on the Build tab puts every feature of a kit on the shop's defaults, and the settings screen says why a kit isn't on them · 2026-12-14](#d-3270--one-box-on-the-build-tab-puts-every-feature-of-a-kit-on-the-shops-defaults-and-the-settings-screen-says-why-a-kit-isnt-on-them--2026-12-14)
 - [D-3271 · A second file chosen while one uploads is refused in plain words · 2026-12-14](#d-3271--a-second-file-chosen-while-one-uploads-is-refused-in-plain-words--2026-12-14)
 - [D-3272 · The editor compares a file with the shop's byte limit before it sends it · 2026-12-14](#d-3272--the-editor-compares-a-file-with-the-shops-byte-limit-before-it-sends-it--2026-12-14)
+- [D-3273 · An order's email carries the graphic as its own type, PNG or JPEG, made as the mail is sent · 2026-12-14](#d-3273--an-orders-email-carries-the-graphic-as-its-own-type-png-or-jpeg-made-as-the-mail-is-sent--2026-12-14)
 
 ## The decisions
 
@@ -27051,5 +27052,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** The state route's private `view.graphic` gains `most`, the shop's byte limit (`graphic_max_mb` as `UploadLimits::$bytes` reads it, 0 off the deck step), and `over`, the route's own refusal for it (`GraphicWords::refused( UploadRefusal::Bytes )`), so the words are the server's once. The script compares `File.size` with `most` before it sends anything and says `over` at once; a file at the limit is sent. The server's check is unchanged: the browser never decides. A view without `most`, from a request begun before the update, compares with nothing and sends as before.
 
 **Tests.** Vitest, "refuses a file over the shop's limit before sending it, in the server's words": one byte over, nothing sent and `over` said; at the limit, sent. Red: "expected "vi.fn()" to not be called at all, but actually been called 1 times". Break: the size test taken out of `upload()`, the same line. The view's keys as D-3271. Browser: as D-3271, a 25 MB and 1 B file, no request sent, the alert in English or French.
+
+**Status:** Accepted.
+
+### D-3273 · An order's email carries the graphic as its own type, PNG or JPEG, made as the mail is sent · 2026-12-14
+
+**Context.** #336, from the 1.10.0 release audit's walkthrough: the order emails' inline graphic (`cid:`, D-2816) is the display copy as kept, WebP wherever the image editor writes it (D-2297), and Outlook for Windows desktop shows no WebP. Lane D changes the emails' words in the same wave, so this touches the attachment alone.
+
+**Decision.** `Order\GraphicMail::attach()` carries a WebP display copy as the graphic's own type, PNG or JPEG (the type the upload was saved as, so a PNG's transparency is kept and a photo stays a JPEG), made through a new port, `Port\MailImages` (@since 1.11.0), by `Adapter\WpMailImages`: `wp_get_image_editor()` on the display copy, no more than `MailImages::SIDE`, 600 px, on its longest side (twice the largest box an email draws, 300 CSS px), saved through `EditorSave` at the display copy's quality to a file of its own in `get_temp_dir()`, read through `WP_Filesystem_Direct` (`LocalDisk`) and deleted at once, the bytes given to PHPMailer's `addStringEmbeddedImage()`. Nothing more of the shopper's art is kept, so the eraser, the purge and uninstall have nothing new to find. Where no copy can be made the WebP goes as before, and a copy kept as PNG or JPEG goes as it is. Made at send time, not at upload: no stored file, and no work for a graphic no email carries. `GraphicMail` takes the port as an optional third argument, so 1.10.0's wiring, which passes two, still builds it (`constructions.json`); it gains no constant or static method (D-1351).
+
+**Tests.** `GraphicMailPartTest::test_the_email_carries_the_graphic_in_its_own_type_where_its_display_copy_is_webp`: a PNG and a JPEG graphic, each with a 425 by 1600 WebP display copy; the part is inline, named by its `cid`, a string said to be the graphic's type, decoded as that type at 159 by 600, its name ending in the type's ending, and the folder and the temporary folder hold nothing new. Red: "the part is said to be the graphic's own type, not WebP. Failed asserting that two strings are identical", `image/webp` for `image/png`. Break: the copy always made as PNG, "and is one. Failed asserting that two strings are identical." `::test_a_display_copy_already_in_the_graphics_own_type_is_carried_as_it_is` holds the PNG copy's path as before. `GraphicBuildShownTest`'s three email tests pass unchanged.
 
 **Status:** Accepted.

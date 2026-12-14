@@ -10,3 +10,4 @@
 
 - A second file chosen while one uploads is refused in plain words, "One image is uploading. Choose another once it is placed.", where it went unsent and unsaid; the first is placed as before (Cowork's 1.10.0 review, #350, D-3271).
 - A file over the shop's size limit is refused in the editor before it is sent, in the server's own words, where it was sent whole and then refused; the server still checks it. The state route's private `view.graphic` gains `busy`, `most` and `over` for it (Cowork's 1.10.0 review, #354, D-3272).
+- An order's emails carry the shopper's graphic as a PNG or JPEG, the graphic's own type, where its display copy is WebP, which Outlook for Windows desktop doesn't show. The email's copy is made as the mail is sent, no more than 600 px on its longest side, and kept nowhere (#336, D-3273).
