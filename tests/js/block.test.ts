@@ -55,6 +55,8 @@ function edit( kit: number, title = false ) {
 beforeEach( () => {
 	asked.length = 0;
 	answers.next = () => Promise.resolve( [] );
+	// What the server hands the block's editor script (`Admin\BlockLinks`), the kit's type with it (ALL-H-2, D-3348).
+	window.cbuildBlockLinks = { kit: '', shop: '', type: 'handed_kit' };
 } );
 
 describe( 'the Builder block', () => {
@@ -115,7 +117,7 @@ describe( 'the Builder block', () => {
 		let tree = block.render();
 		expect( asked ).toEqual( [
 			{
-				path: '/wc/store/v1/products?search=&per_page=20&type=cbuild_kit',
+				path: '/wc/store/v1/products?search=&per_page=20&type=handed_kit',
 			},
 		] );
 		await settle();
@@ -131,10 +133,17 @@ describe( 'the Builder block', () => {
 		typed( 'cru' );
 		tree = block.render();
 		expect( asked.at( -1 ) ).toEqual( {
-			path: '/wc/store/v1/products?search=cru&per_page=20&type=cbuild_kit',
+			path: '/wc/store/v1/products?search=cru&per_page=20&type=handed_kit',
 		} );
 		block.render();
 		expect( asked ).toHaveLength( 2 );
+	} );
+
+	// ALL-H-2 (D-3348): with no type handed, the search asks for nothing, rather than every product.
+	it( 'asks for nothing where the server handed no kit type', () => {
+		delete window.cbuildBlockLinks;
+		edit( 0 ).render();
+		expect( asked ).toEqual( [] );
 	} );
 
 	it( 'lists nothing when the search fails', async () => {
@@ -248,6 +257,7 @@ describe( "the chosen kit's features", () => {
 		window.cbuildBlockLinks = {
 			kit: 'cbuild-kit-settings-start_button',
 			shop: 'cbuild-terms-switch_start_button',
+			type: 'handed_kit',
 		};
 	} );
 
@@ -256,7 +266,11 @@ describe( "the chosen kit's features", () => {
 	} );
 
 	it( 'leads to the controls whose IDs the server hands it, and to each page’s top where it hands none', () => {
-		window.cbuildBlockLinks = { kit: 'kit-control', shop: 'shop-control' };
+		window.cbuildBlockLinks = {
+			kit: 'kit-control',
+			shop: 'shop-control',
+			type: 'handed_kit',
+		};
 		expect(
 			links( edit( 7 ).render() ).map( ( [ href ] ) => href )
 		).toEqual( [
@@ -270,7 +284,11 @@ describe( "the chosen kit's features", () => {
 			'post.php?post=7&action=edit',
 			'admin.php?page=wc-settings&tab=cbuild',
 		] );
-		window.cbuildBlockLinks = { kit: '', shop: 'shop-control' };
+		window.cbuildBlockLinks = {
+			kit: '',
+			shop: 'shop-control',
+			type: 'handed_kit',
+		};
 		expect( links( edit( 7 ).render() )[ 0 ]?.[ 0 ] ).toBe(
 			'post.php?post=7&action=edit'
 		);

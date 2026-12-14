@@ -1951,6 +1951,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3345 · Each admin form and table mounts by itself, and a form that can't be drawn is given back · 2026-12-14](#d-3345--each-admin-form-and-table-mounts-by-itself-and-a-form-that-cant-be-drawn-is-given-back--2026-12-14)
 - [D-3346 · A fault in what the editor's chunk was asked is reported · 2026-12-14](#d-3346--a-fault-in-what-the-editors-chunk-was-asked-is-reported--2026-12-14)
 - [D-3347 · Every texture is asked for anonymously, as it already was · 2026-12-14](#d-3347--every-texture-is-asked-for-anonymously-as-it-already-was--2026-12-14)
+- [D-3348 · The block's kit chooser takes the kit's type from the server · 2026-12-14](#d-3348--the-blocks-kit-chooser-takes-the-kits-type-from-the-server--2026-12-14)
 
 ## The decisions
 
@@ -27281,5 +27282,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** The loader is given `'anonymous'` once, where it is made, and the comment says every image is asked for in CORS mode, which a same-origin image passes. `source()` still says whether an address is another origin's, which the AR view reads (`ar-view.ts`).
 
 **Tests.** `three-open.test.ts` "loads the shop's textures, another host's anonymously, and draws once each arrives" asks `anonymous` of both. Red before: the shop's own received `""`.
+
+**Status:** Accepted.
+
+### D-3348 · The block's kit chooser takes the kit's type from the server · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-H-2. `kit-search.ts` wrote `const KIT = 'cbuild_kit'`, a copy of `Options::PRODUCT_TYPE_KIT`, and the block's tests repeated the literal, so a rename on the PHP side would pass every suite while the chooser found no kit. No browser test runs the block editor's chooser.
+
+**Decision.** `Admin\BlockLinks` hands the type in `cbuildBlockLinks`, the object it already prints before the block's editor script for the sidebar's links (D-3105), as `type`; the search reads it, and asks nothing where none was handed rather than every product. `ids()` is private, so the class gains no member. The global is not in HOOKS.md: it is the block's own, not offered to others. Lane G holds src/Admin this milestone; this touches `BlockLinks::ids()` alone.
+
+**Tests.** `block.test.ts` "searches the shop's published kits as the owner types" with a handed type and "asks for nothing where the server handed no kit type". Red before: the search asked `type=cbuild_kit` where `handed_kit` was handed. `BlockLinksTest` holds `Options::PRODUCT_TYPE_KIT` in the printed object.
 
 **Status:** Accepted.

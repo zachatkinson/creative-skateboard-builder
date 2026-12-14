@@ -1,13 +1,12 @@
 /**
  * Searches the shop's published kits for the Builder block's kit chooser, through WooCommerce's Store API, which can
- * ask for a product type: only a kit renders a builder (S5-12).
+ * ask for a product type: only a kit renders a builder (S5-12). The type is the server's, `Options::PRODUCT_TYPE_KIT`,
+ * handed with the sidebar's links (`Admin\BlockLinks`; ALL-H-2, D-3348), not written here again: with none handed,
+ * nothing is asked, rather than every product.
  */
 import { useEffect, useState } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 import { addQueryArgs } from '@wordpress/url';
-
-/** The kit's product type, as the plugin registers it (Options::PRODUCT_TYPE_KIT). */
-const KIT = 'cbuild_kit';
 
 /** A kit the search found: its ID, and its name as the Store API gives it, entities written out. */
 export interface Found {
@@ -24,12 +23,16 @@ export interface Found {
 export function useKits( search: string ): Found[] {
 	const [ found, setFound ] = useState< Found[] >( [] );
 	useEffect( () => {
+		const type = window.cbuildBlockLinks?.type;
+		if ( ! type ) {
+			return undefined;
+		}
 		let current = true;
 		apiFetch< Found[] >( {
 			path: addQueryArgs( '/wc/store/v1/products', {
 				search,
 				per_page: 20,
-				type: KIT,
+				type,
 			} ),
 		} )
 			.then( ( products ) => {
