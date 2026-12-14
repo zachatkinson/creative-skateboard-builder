@@ -1976,6 +1976,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3419 · The build's fields are described once, Rest\BuildFieldWords · 2026-12-14](#d-3419--the-builds-fields-are-described-once-restbuildfieldwords--2026-12-14)
 - [D-3420 · A lock kept as a row of the options table is taken by one rule, Repository\OptionLock · 2026-12-14](#d-3420--a-lock-kept-as-a-row-of-the-options-table-is-taken-by-one-rule-repositoryoptionlock--2026-12-14)
 - [D-3421 · A finding of the Catalogue check is one record for the command line and the ability · 2026-12-14](#d-3421--a-finding-of-the-catalogue-check-is-one-record-for-the-command-line-and-the-ability--2026-12-14)
+- [D-3422 · Hookables::of() and Bindings::of() are split by area · 2026-12-14](#d-3422--hookablesof-and-bindingsof-are-split-by-area--2026-12-14)
 
 ## The decisions
 
@@ -27565,5 +27566,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** `Admin\Check\FindingRecord`, new in 1.11.0, builds the record, and its `FIELDS` names the command's columns. The ability takes the record and adds the finding's values after the spec, as before, so its answer and its schema are unchanged.
 
 **Tests.** `FindingRecordTest`: the record's keys are `FIELDS`, in order, with the finding's fields and a sentence. `OneReaderTest`: `'message' => FindingSentence::of(` in `FindingRecord.php` alone. Red before: "+'src/Abilities/CatalogueCheckAbility.php', +'src/Cli/CheckCommand.php'". `CliTest` and `AbilitiesTest` hold both surfaces.
+
+**Status:** Accepted.
+
+### D-3422 · Hookables::of() and Bindings::of() are split by area · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-F-14, graded minor. `Hookables::of()` and `Bindings::of()` were 60 lines each, gate 27's ceiling, in files every lane touches: the next hookable or binding a lane added would fail the gate there.
+
+**Decision.** Each `of()` joins private lists by area, in the order they were: `Hookables` the store's (install, index, import, picture, kit, cart), the order's and wp-admin's (order, privacy, admin, WP-CLI, Site Health, REST), and the pages' (the shopper's pages and the abilities); `Bindings` the catalogue's and the shop's. The keys are unique, so `+` keeps the order. `Additions::of()`, 58 lines, is left as it is: lane F's work adds to it in this wave, and a split there now would only move its lines under theirs.
+
+**Tests.** None new: the lists and their order are unchanged, held by `ContainerTest` and the previous release's container tests (D-1450).
 
 **Status:** Accepted.
