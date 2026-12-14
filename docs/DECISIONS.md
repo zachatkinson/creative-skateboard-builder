@@ -1943,6 +1943,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3278 · The integration tests' eleven minors from the 1.10.0 audit, ALL-P-1 to ALL-P-11 · 2026-12-14](#d-3278--the-integration-tests-eleven-minors-from-the-1100-audit-all-p-1-to-all-p-11--2026-12-14)
 - [D-3279 · The editor's ghost check reads the editor's own ghost, and fails where none is drawn · 2026-12-14](#d-3279--the-editors-ghost-check-reads-the-editors-own-ghost-and-fails-where-none-is-drawn--2026-12-14)
 - [D-3280 · The import's running state is checked with the queue held · 2026-12-14](#d-3280--the-imports-running-state-is-checked-with-the-queue-held--2026-12-14)
+- [D-3281 · Staff's refusal of a graphic is driven in a browser, by keyboard, with its notice's focus and axe · 2026-12-14](#d-3281--staffs-refusal-of-a-graphic-is-driven-in-a-browser-by-keyboard-with-its-notices-focus-and-axe--2026-12-14)
 
 ## The decisions
 
@@ -27153,5 +27154,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** A test fixture, `tests/e2e/mu-plugins/cbuild-e2e-hold-queue.php`, keeps Action Scheduler's runner from running in any web request (`action_scheduler_queue_runner_concurrent_batches` at 0 and `action_scheduler_allow_async_request_runner` false, both read in WooCommerce 11.3.1's Action Scheduler, `classes/abstracts/ActionScheduler_Abstract_QueueRunner.php`:298 and `classes/ActionScheduler_AsyncRequest_QueueRunner.php`:84) while the option `cbuild_e2e_hold_queue` is set; WP-CLI's run is left alone, so `finish()` still runs the job. The test sets the option before confirming, asserts the running state with no `if`, and deletes the option in a `finally`.
 
 **Tests.** "the sheet is downloaded, and a file is refused, shown, confirmed and written" on chromium-desktop. Break: the progress bar without its `aria-labelledby`, "getByRole('progressbar', { name: /rows? done\./ }) … element(s) not found". The break needed lane 1's web PHP reloaded (`apache2ctl -k graceful`) to be served: its opcache kept the template as it was before the edit.
+
+**Status:** Accepted.
+
+### D-3281 · Staff's refusal of a graphic is driven in a browser, by keyboard, with its notice's focus and axe · 2026-12-14
+
+**Context.** #329, the 1.10.0 audit's TEST-11: the order screen's refusal was held only by integration tests; no browser test chose a reason, sent it, or checked the notice's focus or the box's accessibility after it.
+
+**Decision.** proof.spec.ts gains "refuses the graphic with a reason by keyboard, its notice in focus, passing axe", beside the approval's test and on the same fixture order: the reason chosen in its select, the refusal sent with Enter from its button, the notice that comes back saying it was refused and holding focus, no refuse button left on the line, and axe on the box.
+
+**Tests.** Green on chromium-desktop. Break: the redirect without its `#cbuild-graphic-said` fragment (`GraphicReviewActions`), "expect(locator).toBeFocused() failed" at the notice.
 
 **Status:** Accepted.

@@ -685,4 +685,53 @@ test.describe( 'the approval on the order', () => {
 			wp( `${ ORDER } gone ${ order } ${ deck }` );
 		}
 	} );
+
+	// The 1.10.0 audit's TEST-11 (D-3281): staff's refusal, driven by keyboard as the approval is by pointer. A reason is
+	// chosen, the refusal sent, and the notice that comes back takes focus and says it; the box after passes axe.
+	test( 'refuses the graphic with a reason by keyboard, its notice in focus, passing axe', async ( {
+		page,
+	} ) => {
+		const ORDER =
+			'eval-file wp-content/plugins/creative-skateboard-builder/tests/e2e/fixtures/graphic-order.php';
+		const [ order = 0, deck = 0 ] = wp( ORDER ).split( ' ' ).map( Number );
+		expect( order ).toBeGreaterThan( 0 );
+		try {
+			await login( page );
+			await page.goto(
+				`/wp-admin/admin.php?page=wc-orders&action=edit&id=${ order }`
+			);
+			const box = page.locator( '#cbuild-graphic-review' );
+			const reason = box.getByRole( 'combobox', {
+				name: /Reason to refuse|Raison du refus/,
+			} );
+			await reason.focus();
+			await reason.selectOption( { index: 1 } );
+			expect( await reason.inputValue() ).not.toBe( '' );
+			const refuse = box.getByRole( 'button', {
+				name: /^(Refuse|Refuser)\b.*\S$/,
+			} );
+			await refuse.focus();
+			await Promise.all( [
+				page.waitForURL( /cbuild_graphic_said=refuse/, {
+					waitUntil: 'load',
+				} ),
+				page.keyboard.press( 'Enter' ),
+			] );
+			const said = page.locator( '#cbuild-graphic-said' );
+			await expect( said ).toContainText( /^\s*(Refused|Refusée)/ );
+			await expect( said ).toBeFocused();
+			await expect(
+				page
+					.locator( '#cbuild-graphic-review' )
+					.getByRole( 'button', { name: /^(Refuse|Refuser)\b/ } )
+			).toHaveCount( 0 );
+			await axe(
+				page,
+				'the Your own graphic box, refused',
+				'#cbuild-graphic-review'
+			);
+		} finally {
+			wp( `${ ORDER } gone ${ order } ${ deck }` );
+		}
+	} );
 } );
