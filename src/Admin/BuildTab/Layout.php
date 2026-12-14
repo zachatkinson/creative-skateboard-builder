@@ -96,6 +96,8 @@ final class Layout {
 		);
 		return array(
 			Cards::group( $id . '-fields', $fields ),
+			// From 1.11.0 one box puts every feature on the shop's defaults (#347, D-3270).
+			Cards::group( $id . '-shop', array( FollowShop::box( $this->fields, $settings ) ), __( 'Kit features', 'creative-skateboard-builder' ) ),
 			Cards::group( $id . '-found', $found, __( 'Where shoppers find it', 'creative-skateboard-builder' ) ),
 			Cards::group( $id . '-shown', ( new Switches( $this->fields, $this->unsaved ) )->groups( $settings ), __( 'Shown in the builder', 'creative-skateboard-builder' ) ),
 			// From 1.8.0 the 3D view's controls, the admin kit's 3D view card (D-1904).
@@ -130,6 +132,8 @@ final class Layout {
 			$fields[] = $this->page->form( $settings, $kit );
 			$ids[]    = 'builder_page';
 		}
+		// From 1.11.0 one box puts every feature on the shop's defaults (#347, D-3270).
+		$fields[] = FollowShop::field( $settings );
 		$fields[] = ShopChoice::field( 'start_button', self::label( 'start_button' ), $settings )
 			->help( /* translators: A field's help, 140 characters at most. */ __( 'On the page of each part the kit\'s first slot offers.', 'creative-skateboard-builder' ) );
 		$fields[] = ShopChoice::field( 'swaps', self::label( 'swaps' ), $settings )
@@ -146,7 +150,7 @@ final class Layout {
 		);
 		return array(
 			'fields' => $fields,
-			'card'   => Card::of( 'layout_card', CardTitles::of( Codes::LAYOUT ), array( ...$ids, 'start_button', 'swaps', ...Switches::ids(), ...EditorLine::ids( $this->unsaved ) ) )->closed( 'layout_said' ),
+			'card'   => Card::of( 'layout_card', CardTitles::of( Codes::LAYOUT ), array( ...$ids, FollowShop::KEY, 'start_button', 'swaps', ...Switches::ids(), ...EditorLine::ids( $this->unsaved ) ) )->closed( 'layout_said' ),
 		);
 	}
 

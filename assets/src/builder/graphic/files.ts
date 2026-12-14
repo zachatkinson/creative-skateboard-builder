@@ -31,8 +31,12 @@ export async function upload(
 		form.reportValidity();
 		return;
 	}
-	// One file at a time: a second press while one is on its way sends nothing (D-2254).
-	if ( state.graphicSending ) {
+	// One file at a time: a second chosen while one is on its way is refused in words, not dropped (D-2254; #350,
+	// D-3271), and a file over the shop's limit before it is sent, in the server's words (#354, D-3272). The server
+	// checks the size again.
+	if ( state.graphicSending || file.size > graphic.most ) {
+		graphic.said = state.graphicSending ? graphic.busy : graphic.over;
+		clear( form );
 		return;
 	}
 	const body = new FormData();

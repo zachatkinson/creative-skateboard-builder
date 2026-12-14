@@ -15,7 +15,6 @@
  */
 
 :where(.cbuild-graphic) {
-	display: grid;
 	gap: var(--cbuild-gap-small);
 	margin-block-start: var(--cbuild-gap);
 }
@@ -39,6 +38,13 @@
 	.cbuild-graphic__next
 ) {
 	margin: 0;
+}
+
+/* A grid at the builder's weight: Storefront's reset, `section { display: block }`, outweighed the bare `:where()`, so
+   there alone the editor lost its gap and its pieces' margins collapsed, and the room held from the press, a grid, was
+   14 px taller than the editor the answer drew: the footer rose under the screen as it came (#335, D-3275). */
+.cbuild :where(.cbuild-graphic) {
+	display: grid;
 }
 
 /* The editor's room, kept from the press of a deck whose answer shows it: laid out with its words, unseen, so the answer

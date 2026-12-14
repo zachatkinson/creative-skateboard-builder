@@ -307,13 +307,16 @@ final class CartShowTest extends CartTestCase {
 
 		// The blocks keep the link as an entry of its own after the assembly's, which they print with no label.
 		$cart = rest_get_server()->dispatch( new WP_REST_Request( 'GET', '/wc/store/v1/cart' ) )->get_data();
+		$seen = 0;
 		foreach ( $cart['items'] as $item ) {
 			if ( $item['key'] === $this->lines()['kit'][0] ) {
 				$shown = array_values( array_filter( $item['item_data'], static fn( array $data ): bool => ! $data['hidden'] ) );
 				self::assertSame( array( 'Assembly', '' ), array_column( $shown, 'key' ) );
 				self::assertSame( array( 'not added', 'Edit build' ), array_column( $shown, 'value' ) );
+				++$seen;
 			}
 		}
+		self::assertSame( 1, $seen, 'the kit\'s line was found (the 1.10.0 audit\'s ALL-P-2, D-3278)' );
 	}
 
 	// Cowork's 1.5.0 review, F5 (#204): a kit that never assembles says nothing of assembly in any cart, as the review

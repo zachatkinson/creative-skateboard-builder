@@ -262,7 +262,12 @@ final class GraphicBuildShownTest extends CartTestCase {
 		$at    = new DateTimeImmutable( '2026-12-10 12:00:00', new DateTimeZone( 'UTC' ) );
 		$said  = static fn(): string => self::words( wc_display_item_meta( $deck, array( 'echo' => false ) ) );
 		$deck->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->approve( 1, $at )?->toArray() );
-		self::assertStringContainsString( 'Your own graphic: The shop approved it, and it goes to print. A one-off deck can\'t be returned unless it arrives faulty. Your own graphic adds 21 days, for the shop to check it and print the deck.', $said() );
+		// The pre-audit walkthrough's defects 6 and 14 (D-3291): on hold, the order isn't paid, so printing waits for it, as
+		// the approval email's lead says; and the days are the print's, as the check is done.
+		self::assertStringContainsString( 'Your own graphic: The shop approved it. It goes to print once your payment is received. A one-off deck can\'t be returned unless it arrives faulty. Your own graphic adds 21 days, for the shop to print the deck.', $said() );
+		$order->set_status( 'processing' );
+		$order->save();
+		self::assertStringContainsString( 'Your own graphic: The shop approved it, and it goes to print. A one-off deck can\'t be returned unless it arrives faulty. Your own graphic adds 21 days, for the shop to print the deck.', $said(), 'paid' );
 		$deck->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->refuse( 'Not ours.', 1, $at )?->toArray() );
 		self::assertStringContainsString( 'Your own graphic: The shop can\'t print it, and has refunded the deck.', $said() );
 		self::assertStringNotContainsString( 'adds 21 days', $said(), 'a deck that isn\'t printed adds no days' );
@@ -301,7 +306,8 @@ final class GraphicBuildShownTest extends CartTestCase {
 		$deck = self::line( $order, 'deck' );
 		$deck->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->refuse( 'Not ours.', 1, new DateTimeImmutable( '2026-12-10 12:00:00', new DateTimeZone( 'UTC' ) ), true, true )?->toArray() );
 		$deck->save();
-		$staff = 'The deck is custom printed with the shopper\'s own graphic. Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself, then mark it paid back.';
+		// The pre-audit walkthrough's defect 15 (D-3294): and the deck waits for the shopper's choice.
+		$staff = 'The deck is custom printed with the shopper\'s own graphic. Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself, then mark it paid back. The deck waits for the shopper to choose one of the shop\'s decks or order another graphic.';
 		foreach ( array( 'box' => $this->box( $order ), 'ticket' => $this->ticket( $order ) ) as $where => $html ) {
 			self::assertStringContainsString( $staff, self::words( $html ), 'the ' . $where );
 			self::assertStringNotContainsString( 'the deck refunded', self::words( $html ), 'the ' . $where );

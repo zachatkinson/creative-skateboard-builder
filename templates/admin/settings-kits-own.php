@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 ?>
 <section class="cbuild-kits-own" aria-labelledby="cbuild-kits-own-title">
 	<h2 id="cbuild-kits-own-title"><?php esc_html_e( 'Kits that set their own features', 'creative-skateboard-builder' ); ?></h2>
-	<p><?php esc_html_e( 'The shop\'s defaults do not reach these features. To have a kit follow them, choose Shop default on its Build tab.', 'creative-skateboard-builder' ); ?></p>
+	<p><?php esc_html_e( 'The shop\'s defaults do not reach these features. To put every feature of a kit on them, tick Use the shop\'s defaults in the Layout card of its Build tab, then update the kit. To put one feature on them, choose Shop default for it.', 'creative-skateboard-builder' ); ?></p>
 	<ul>
 		<?php foreach ( $rows as $cbuild_kit ) : ?>
 			<li>

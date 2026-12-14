@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fields;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\ShopChoice;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\ThreeCard;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewControls;
@@ -117,7 +118,9 @@ final class ThreeCardTest extends TestCase {
 			$when = (array) ( $fields[ $key ]['visibleWhen'] ?? array() );
 			self::assertSame( array( '3d', 'both', 'shop' ), $when['board_view'] ?? null, $key . ': the shop\'s default is both (D-2492)' );
 			self::assertSame( in_array( $key, self::TRICKS, true ) ? array( '1', 'shop' ) : null, $when['tricks'] ?? null, $key );
-			self::assertCount( in_array( $key, self::TRICKS, true ) ? 2 : 1, $when, $key );
+			// From 1.11.0 a switch the shop sets a default for gives way to Use the shop's defaults (#347, D-3270).
+			self::assertSame( ShopChoice::has( $key ) ? array( 'false' ) : null, $when['follow_shop'] ?? null, $key );
+			self::assertCount( ( in_array( $key, self::TRICKS, true ) ? 2 : 1 ) + ( ShopChoice::has( $key ) ? 1 : 0 ), $when, $key );
 		}
 	}
 

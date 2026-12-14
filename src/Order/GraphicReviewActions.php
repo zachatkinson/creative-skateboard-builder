@@ -140,13 +140,14 @@ final class GraphicReviewActions {
 		if ( false === wp_verify_nonce( $nonce, self::nonce( $order, $item ) ) ) {
 			self::expired();
 		}
-		[ $decision, $key ] = self::sent();
-		$found              = wc_get_order( $order );
-		$settings           = ( $this->terms )()->settings();
+		[ $decision, $key, $confirmed ] = self::sent();
+		$found                          = wc_get_order( $order );
+		$settings                       = ( $this->terms )()->settings();
 		// The reason as kept: the shop's own words, or the plugin's own in English, which each reader translates; a key
 		// from a form drawn before the shop changed its reasons names none (A4's audit, F4 and F9, D-2694).
-		$reason  = ReviewWords::chosen( $settings, $key );
-		$refusal = $this->taken( $decision, $order, $item, $reason, ReviewWords::kept( $settings ) );
+		$reason = ReviewWords::chosen( $settings, $key );
+		// A mark needs staff's confirmation that they paid the shopper back, as the box's required box asks (D-3295).
+		$refusal = 'paid_back' === $decision && ! $confirmed ? PayBackRefusal::Unconfirmed : $this->taken( $decision, $order, $item, $reason, ReviewWords::kept( $settings ) );
 		$said    = null === $refusal ? $this->told( $decision, $order, $item ) : $refusal->value;
 		$back    = $found instanceof WC_Order ? $found->get_edit_order_url() : admin_url();
 		wp_safe_redirect( add_query_arg( self::SAID, $said, $back ) . '#' . GraphicReviewBox::SAID_ID );
@@ -182,16 +183,18 @@ final class GraphicReviewActions {
 	}
 
 	/**
-	 * The decision sent, and the key of the reason chosen, or empty for none. Called once the nonce is checked.
+	 * The decision sent, the key of the reason chosen, or empty for none, and from 1.11.0 whether staff ticked that
+	 * they paid the shopper back (D-3295). Called once the nonce is checked.
 	 *
-	 * @return array{string, string}
+	 * @return array{string, string, bool}
 	 */
 	private static function sent(): array {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- decide() checks the line's nonce before it calls this.
 		$decision = isset( $_POST['decision'] ) && is_string( $_POST['decision'] ) ? sanitize_key( wp_unslash( $_POST['decision'] ) ) : '';
 		$key      = isset( $_POST['reason'] ) && is_string( $_POST['reason'] ) ? sanitize_key( wp_unslash( $_POST['reason'] ) ) : '';
+		$paid     = isset( $_POST['paid'] ) && '1' === $_POST['paid'];
 		// phpcs:enable
-		return array( $decision, $key );
+		return array( $decision, $key, $paid );
 	}
 
 	/**

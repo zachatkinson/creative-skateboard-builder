@@ -552,11 +552,14 @@ final class CartAddTest extends CartTestCase {
 		self::assertSame( 7000, $this->service( BuildState::class )->of( $this->kit, $this->picks() )?->quote->lines[0]->price, 'the builder still shows what is kept' );
 
 		self::assertSame( 201, $this->store( array( 'id' => $this->kit, 'cbuild' => array( 'picks' => $this->picks() ) ) )->get_status() );
+		$seen = 0;
 		foreach ( WC()->cart->get_cart() as $item ) {
 			if ( $deck === $item['product_id'] ) {
 				self::assertSame( '99', $item['data']->get_price(), 'the cart charges what the shop holds' );
+				++$seen;
 			}
 		}
+		self::assertSame( 1, $seen, 'the deck\'s line was found (the 1.10.0 audit\'s ALL-P-2, D-3278)' );
 	}
 
 	public function test_a_part_woocommerce_will_not_add_takes_the_whole_build_out_and_fails_the_add(): void {

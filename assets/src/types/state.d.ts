@@ -975,6 +975,10 @@ export interface CbuildState {
 			lead: string;
 			notice: string;
 			ready: boolean;
+			/**
+			 * From 1.11.0 (D-3300): whether Add to cart may be pressed: `ready`, unless the shopper's own graphic can't be ordered as placed. Save build keeps `ready`. Missing on a page a cache kept from 1.10.0.
+			 */
+			addable?: boolean;
 			replaces: string;
 			replacing: boolean;
 			save: string;
@@ -1214,6 +1218,18 @@ export interface CbuildState {
 			 * From 1.9.0 (D-2254): what the script shows and says politely while an upload is on its way, past a moment; empty where the editor is not shown.
 			 */
 			uploading: string;
+			/**
+			 * From 1.11.0 (#350, D-3271): what the script says where a second file is chosen while one is on its way, and sends nothing; empty where the editor is not shown.
+			 */
+			busy: string;
+			/**
+			 * From 1.11.0 (#354, D-3272): the most bytes a file may have, the shop's limit, which the script compares a file with before it sends it; the server checks again. 0 where the editor is not shown.
+			 */
+			most: number;
+			/**
+			 * From 1.11.0 (#354, D-3272): what the script says of a file over `most`, the server's own refusal; empty where the editor is not shown.
+			 */
+			over: string;
 			/**
 			 * From 1.9.0 (D-2254): the line the editor shows while an upload is on its way: empty from the server, `uploading` once the script has waited a moment.
 			 */
@@ -1473,6 +1489,10 @@ export interface CbuildState {
 			 * From 1.11.0 (#323, D-3171): whether the graphic is in the soft band, so the third confirmation, that it may print a little soft, is shown and required.
 			 */
 			soft: boolean;
+			/**
+			 * From 1.11.0 (D-3300): why the cart will refuse the graphic as placed, under the shop's floor, in the shopper's words, as the review's error summary says it; empty where it may be ordered. Missing on a page a cache kept from 1.10.0.
+			 */
+			refused?: string;
 			/**
 			 * How white prints, in words.
 			 */
