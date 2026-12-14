@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // The admin kit's mount, which the script starts first as the page loads; the kit's own tests mount it for real.
@@ -472,6 +474,10 @@ describe( 'move', () => {
 				'cbuild-kit-slots-1-label'
 			) as HTMLInputElement
 		 ).value = '';
+		// A row with no key, as the guide's are, is named by its legend.
+		document
+			.querySelector( '#cbuild-kit-slots-1 input[name$="[key]"]' )!
+			.remove();
 		document
 			.querySelector(
 				'#cbuild-kit-slots-1 button[data-cbuild-move="down"]'
@@ -484,21 +490,23 @@ describe( 'move', () => {
 		expect( order() ).toEqual( [ '', 'Deck', 'Wheels' ] );
 	} );
 
-	it( 'names a row with no label by its legend, and says nothing where the page gives no words', () => {
+	// ALL-L4-11: a row is named as its heading names it, by its label trimmed or else its key, so a label of spaces
+	// still says which slot moved.
+	it( 'names a row with no label by its key, as its heading does, and says nothing where the page gives no words', () => {
 		const { list } = screen();
 		const speak = vi.fn();
 		(
 			document.getElementById(
 				'cbuild-kit-slots-2-label'
 			) as HTMLInputElement
-		 ).value = '';
+		 ).value = '  ';
 		move( press( 2, 'up' ), speak );
-		expect( speak ).toHaveBeenCalledWith(
-			'Slot: Wheels is now slot 2 of 3.'
-		);
+		expect( speak ).toHaveBeenCalledWith( 'k2 is now slot 2 of 3.' );
 
 		document
-			.querySelectorAll( 'legend, input[id$="-label"]' )
+			.querySelectorAll(
+				'legend, input[id$="-label"], input[name$="[key]"]'
+			)
 			.forEach( ( named ) => named.remove() );
 		move( press( 2, 'up' ), speak );
 		expect( speak ).toHaveBeenLastCalledWith( ' is now slot 1 of 3.' );
@@ -1254,10 +1262,20 @@ describe( 'adds', () => {
 
 // M17's second pass, ADMIN-9 (D-1637): the headings copied the rows' two selectors.
 describe( 'the rows\u2019 selectors', () => {
+	// ALL-L4-9: the headings hold no copy of either selector, only build-rows' own.
 	it( 'are written once, in build-rows, for the headings too', () => {
-		expect( [ LIST, ROW ] ).toEqual( [
-			'.cbuild-kit-rows',
-			'.cbuild-kit-row',
-		] );
+		const source = readFileSync(
+			path.resolve(
+				__dirname,
+				'../../assets/src/admin/build-headings.ts'
+			),
+			'utf8'
+		);
+		expect( source ).toMatch(
+			/import \{[^}]*\bLIST\b[^}]*\bROW\b[^}]*\} from '\.\/build-rows';/
+		);
+		for ( const selector of [ LIST, ROW ] ) {
+			expect( source ).not.toContain( selector );
+		}
 	} );
 } );

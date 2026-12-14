@@ -1969,6 +1969,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3300 · The review says why a graphic under the floor can't go to the cart, and holds Add to cart · 2026-12-14](#d-3300--the-review-says-why-a-graphic-under-the-floor-cant-go-to-the-cart-and-holds-add-to-cart--2026-12-14)
 - [D-3450 · The builder's init listeners end at reset(), and the tests no longer step around them · 2026-12-14](#d-3450--the-builders-init-listeners-end-at-reset-and-the-tests-no-longer-step-around-them--2026-12-14)
 - [D-3451 · Vitest puts back each test's spies, globals and environment, and what it can't is put back in afterEach or finally · 2026-12-14](#d-3451--vitest-puts-back-each-tests-spies-globals-and-environment-and-what-it-cant-is-put-back-in-aftereach-or-finally--2026-12-14)
+- [D-3452 · A Build tab row is named one way, by its label trimmed or else its key, for its heading and its move · 2026-12-14](#d-3452--a-build-tab-row-is-named-one-way-by-its-label-trimmed-or-else-its-key-for-its-heading-and-its-move--2026-12-14)
 
 ## The decisions
 
@@ -27497,5 +27498,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** `vitest.config.mts` sets `restoreMocks`, `unstubGlobals` and `unstubEnvs`, so every `vi.spyOn`, `vi.stubGlobal` and `vi.stubEnv` is put back after each test, passed or not. What those can't reach is put back in an `afterEach` or a `finally`: a hand-swapped frame becomes a `vi.spyOn`, and the page's language, the document's own properties, the builder's custom properties, fake timers, a mocked chunk, a process listener, a Quick Look left open and temporary folders go in the file's `afterEach`. The end-of-body copies are gone.
 
 **Tests.** The suite, 118 files, passes in three shuffled orders. This moves clean-up; no assertion changes, so there is no red run.
+
+**Status:** Accepted.
+
+### D-3452 · A Build tab row is named one way, by its label trimmed or else its key, for its heading and its move · 2026-12-14
+
+**Context.** ALL-L4-11 (the 1.11.0 release audit): `build-rows.ts` named a moved row by its label if the label was not empty, then trimmed it, so a label of spaces gave " is now slot 2 of 3." with no name. Its heading, in `build-headings.ts`, named the same row by its label trimmed or else its key. Two rules for one row's name, and a test held the empty announcement as right.
+
+**Decision.** One exported `rowName( row )` in `build-rows.ts`: the label trimmed, or the key where the label is empty or only spaces. The heading and the announcement both use it. A row with no key, the guide's, is still named by its legend in the announcement, as before. The test that pinned the two selectors to literals now reads `build-headings.ts` and holds that it imports both from `build-rows` and copies neither (ALL-L4-9).
+
+**Tests.** `build-tab.test.ts`, "names a row with no label by its key, as its heading does, …". Red before the fix: `expected "vi.fn()" to be called with arguments: [ 'k2 is now slot 2 of 3.' ]`, received `" is now slot 2 of 3."`. Break for the selectors' test: `build-headings.ts` writing `'.cbuild-kit-row'` itself, "expected '/**…' not to contain '.cbuild-kit-row'".
 
 **Status:** Accepted.
