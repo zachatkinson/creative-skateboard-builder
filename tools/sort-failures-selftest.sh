@@ -5,7 +5,9 @@
 # - a Playwright JSON report and a PHPUnit JUnit file are each read;
 # - the exit code is non-zero whenever the report held a failure, load or not, and zero for a clean report;
 # - the report it read is left as it was;
-# - a PHPUnit data provider's case is run again by its class and method, and a rerun that ran no test fails (ALL-N-4).
+# - a PHPUnit data provider's case is run again by its class and method, and a rerun that ran no test fails (ALL-N-4);
+# - each row names the open issue labelled flaky that holds its test, by its title, method or file and line, or says
+#   there is none, or that GitHub was not asked (TEST-5, D-3203).
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 work="$(mktemp -d)"
@@ -40,7 +42,7 @@ chmod +x "$work/rerun.sh"
 cat > "$work/playwright.json" << 'EOF'
 {"suites":[{"title":"builder.spec.ts","file":"builder.spec.ts","specs":[
  {"title":"always","file":"tests/e2e/builder.spec.ts","line":10,"tests":[{"projectName":"chromium-desktop","results":[{"status":"failed","error":{"message":"Error: expect(locator).toBeVisible() failed\nmore"}}]}]},
- {"title":"alone","file":"tests/e2e/builder.spec.ts","line":20,"tests":[{"projectName":"firefox-phone","results":[{"status":"timedOut","errors":[{"message":"\u001b[31mTest timeout of 60000ms exceeded.\u001b[39m"}]}]}]},
+ {"title":"keeps its picture while picks land","file":"tests/e2e/builder.spec.ts","line":20,"tests":[{"projectName":"firefox-phone","results":[{"status":"timedOut","errors":[{"message":"\u001b[31mTest timeout of 60000ms exceeded.\u001b[39m"}]}]}]},
  {"title":"once","file":"tests/e2e/cart.spec.ts","line":30,"tests":[{"projectName":"webkit-tablet","results":[{"status":"failed","error":{"message":"Error: page closed"}}]}]},
  {"title":"fine","file":"tests/e2e/cart.spec.ts","line":40,"tests":[{"projectName":"chromium-desktop","results":[{"status":"failed"},{"status":"passed"}]}]}
 ]}]}
@@ -59,14 +61,25 @@ at CartTest.php:12</failure></testcase>
 </testsuite></testsuites>
 EOF
 echo '{"suites":[{"specs":[{"file":"a.spec.ts","line":1,"tests":[{"projectName":"chromium-desktop","results":[{"status":"passed"}]}]}]}]}' > "$work/clean.json"
+# The open flaky issues, as `gh issue list --label flaky --json number,title,body` gives them: one names a spec's title,
+# one a file and line, one a PHPUnit method, and one a line that only starts like the "always" test's.
+cat > "$work/issues.json" << 'EOF'
+[
+ {"number":901,"title":"Flaky: the cart","body":"`tests/e2e/cart.spec.ts:30` failed once in CI."},
+ {"number":902,"title":"Flaky: under load","body":"\"keeps its picture while picks land\" timed out beside other work."},
+ {"number":903,"title":"Flaky: a deadlock","body":"CartTest::test_alone met a deadlock."},
+ {"number":904,"title":"Flaky: builder.spec.ts:100","body":"Not the line 10 test."}
+]
+EOF
 
 sort_run() { # report, output file; echoes the exit code
 	set +e
-	WORK="$work" CBUILD_SORT_RERUN="$work/rerun.sh" bash "$here/sort-failures.sh" "$1" > "$2" 2>&1
+	WORK="$work" CBUILD_SORT_RERUN="$work/rerun.sh" CBUILD_SORT_ISSUES="${3:-$work/issues.json}" bash "$here/sort-failures.sh" "$1" > "$2" 2>&1
 	echo $?
 	set -e
 }
 row() { grep -F "$2" "$1" | cut -f1-3 | tr '\t' ' '; }
+issue() { grep -F "$2" "$1" | cut -f4; }
 
 # shellcheck disable=SC2034 # read by check's eval.
 code="$(sort_run "$work/playwright.json" "$work/pw.out")"
@@ -77,6 +90,10 @@ check "a test whose last result passed is not listed" '! grep -q ":40@" "$work/p
 check "each row keeps the first line of its failure" 'grep -q "Test timeout of 60000ms exceeded." "$work/pw.out" && ! grep -q "more" "$work/pw.out"'
 check "a report with a failure exits non-zero, load or not" '[ "$code" = 1 ]'
 check "the report is left as it was" 'cmp -s "$work/playwright.json" "$work/playwright.before"'
+check "a row names the flaky issue that holds its file and line" '[ "$(issue "$work/pw.out" ":30@")" = "#901" ]'
+check "a row names the flaky issue that holds its spec's title" '[ "$(issue "$work/pw.out" ":20@")" = "#902" ]'
+check "a line that only starts like the test's is not it, and no issue says there is none" '[ "$(issue "$work/pw.out" ":10@")" = "none: open one labelled flaky" ]'
+check "the header names the issue's column" '[[ "$(head -1 "$work/pw.out")" == *"Flaky issue"* ]]'
 
 rm -f "$work/once-count"
 # shellcheck disable=SC2034 # read by check's eval.
@@ -89,6 +106,12 @@ check "JUnit: its row keeps the data set's name, entities read" 'grep -qF "with 
 check "JUnit: a rerun that ran no test is a failure, never a pass (ALL-N-4)" '[ "$(row "$work/junit.out" "test_gone")" = "real FFFFF CartTest::test_gone" ]'
 check "JUnit: a passing case is not listed" '! grep -q test_fine "$work/junit.out"'
 check "JUnit: exits non-zero" '[ "$code" = 1 ]'
+check "JUnit: a row names the flaky issue that holds its method" '[ "$(issue "$work/junit.out" "test_alone")" = "#903" ]'
+
+: > "$work/none.json"
+rm -f "$work/once-count"
+sort_run "$work/playwright.json" "$work/unasked.out" "$work/none.json" > /dev/null
+check "where GitHub can't be asked, each row says so" '[ "$(issue "$work/unasked.out" ":30@")" = "unknown: GitHub not asked" ]'
 
 # shellcheck disable=SC2034 # read by check's eval.
 code="$(sort_run "$work/clean.json" "$work/clean.out")"

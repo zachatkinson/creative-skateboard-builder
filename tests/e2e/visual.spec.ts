@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { test, expect, Page, SITE } from './support/test';
-import { stateAnswered } from './support/state';
+import { answerDrawn, stateAnswered } from './support/state';
 
 /**
  * The builder's look on the three themes of the spec's Quality bar, light and dark (docs/AUDIT.md: visual snapshots):
@@ -355,21 +355,8 @@ test.describe( 'The end state of each moment, Twenty Twenty-Five, light, desktop
 	// a run under load took the trucks' picture with the pick ticked and the board and total still the deck's, and with
 	// each answer held a second the step and No risers were shot before theirs (D-2792). So each waits for the state
 	// route's answer and then for the `cbuild:rendered` the builder sends once it has drawn one.
-	const drawn = async ( on: Page, press: () => Promise< unknown > ) => {
-		await on.evaluate( () => {
-			const seen = window as Window & { cbuildDrawn?: number };
-			seen.cbuildDrawn = 0;
-			document.addEventListener( 'cbuild:rendered', () => {
-				seen.cbuildDrawn = ( seen.cbuildDrawn ?? 0 ) + 1;
-			} );
-		} );
-		await stateAnswered( on, press );
-		await on.waitForFunction(
-			() =>
-				( ( window as Window & { cbuildDrawn?: number } ).cbuildDrawn ??
-					0 ) > 0
-		);
-	};
+	const drawn = ( on: Page, press: () => Promise< unknown > ) =>
+		answerDrawn( on, () => stateAnswered( on, press ) );
 	const choose = ( on: Page, name: string ) =>
 		drawn( on, () =>
 			on.getByRole( 'radio', { name: `Choose ${ name }` } ).check()

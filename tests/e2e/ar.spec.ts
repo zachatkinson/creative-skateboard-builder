@@ -13,6 +13,7 @@ import { axe } from './support/axe';
 import { addedToCart } from './support/cart';
 import { wp } from './support/cli';
 import type { Browser, BrowserContextOptions, Route } from '@playwright/test';
+import { probing, still } from './support/probe';
 import { expect, test, Locator, Page, SITE } from './support/test';
 import { drawsWebGL } from './support/webgl';
 import { immersive, recorded, session } from './support/xr';
@@ -921,10 +922,13 @@ test.describe( 'See it at real size (milestone 16)', () => {
 	}, info ) => {
 		const use = info.project.use as BrowserContextOptions;
 		const without = await requested( browser, use, async ( page ) => {
+			await probing( page );
 			await open( page, fixture().three.page );
-			await page.waitForTimeout( 1000 );
+			// Every request the view makes is made once it is still: its textures in, the room lit (TEST-3, D-3201).
+			await still( page );
 		} );
 		const withAr = await requested( browser, use, async ( page ) => {
+			await probing( page );
 			await quickLooks( page );
 			await open( page, fixture().three.page );
 			await offered( page );

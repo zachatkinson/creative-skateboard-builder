@@ -11,8 +11,12 @@
 # `npx playwright test <file>:<line> --project=<project> --workers=1 --retries=0` or
 # `bash tools/integration.sh --filter '<class>::<method>( with data set .*)?$'`, in the lane the caller runs it in. A
 # rerun that ran no test counts as a failure.
+# Each row names the open issue labelled `flaky` that holds the test, by its title, its method or its file and line, or
+# says there is none to open (TEST-5, #327, D-3203): a flake is fixed or quarantined with an issue the same day.
 # CBUILD_SORT_RERUN names another command for the reruns, given the kind and the test's id; the self-test uses it.
 # CBUILD_SORT_TIMES sets how many runs, five by default.
+# CBUILD_SORT_ISSUES names a JSON file of issues (number, title, body) in place of `gh issue list --label flaky`; the
+# self-test uses it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -23,7 +27,7 @@ if [ -z "$report" ] || [ ! -f "$report" ]; then
 fi
 times="${CBUILD_SORT_TIMES:-5}"
 
-# One line a failed test: kind<TAB>id<TAB>its first failure line.
+# One line a failed test: kind<TAB>id<TAB>its first failure line<TAB>its name (a spec's title, or a method).
 # The reader, written out first: bash 3.2, macOS's, misreads a heredoc with quotes inside `$( )`.
 reader="$(mktemp)"
 trap 'rm -f "$reader"' EXIT
@@ -65,7 +69,7 @@ if ( text.trimStart().startsWith( '<' ) ) {
 		const id = `${ short }::${ method }`;
 		if ( seen.has( id ) ) continue;
 		seen.add( id );
-		out.push( [ 'phpunit', id, set + first( decoded( bad[ 2 ] || bad[ 5 ] || bad[ 3 ] ) ) ] );
+		out.push( [ 'phpunit', id, set + first( decoded( bad[ 2 ] || bad[ 5 ] || bad[ 3 ] ) ), method ] );
 	}
 } else {
 	// Playwright: every spec's test whose last result did not pass.
@@ -76,7 +80,7 @@ if ( text.trimStart().startsWith( '<' ) ) {
 				const last = results[ results.length - 1 ];
 				if ( ! last || [ 'passed', 'skipped' ].includes( last.status ) ) continue;
 				const error = ( last.errors && last.errors[ 0 ] ) || last.error || {};
-				out.push( [ 'playwright', `${ spec.file }:${ spec.line }@${ test.projectName }`, first( error.message ) ] );
+				out.push( [ 'playwright', `${ spec.file }:${ spec.line }@${ test.projectName }`, first( error.message ), spec.title || '' ] );
 			}
 		}
 		for ( const child of suite.suites || [] ) walk( child );
@@ -91,6 +95,37 @@ if [ -z "$failed" ]; then
 	echo "The report holds no failure."
 	exit 0
 fi
+
+# The open issues labelled flaky, as JSON, or nothing where GitHub can't be asked: each row then says so.
+issues="$(mktemp)"
+trap 'rm -f "$reader" "$issues"' EXIT
+if [ -n "${CBUILD_SORT_ISSUES:-}" ]; then
+	cp "$CBUILD_SORT_ISSUES" "$issues"
+elif ! gh issue list --label flaky --state open --limit 200 --json number,title,body > "$issues" 2> /dev/null; then
+	: > "$issues"
+fi
+# The issue a test's row names: by its spec's title or method, or its file and line, in an issue's title or body.
+finder="$(mktemp)"
+trap 'rm -f "$reader" "$issues" "$finder"' EXIT
+cat > "$finder" << 'EOF'
+const fs = require( 'node:fs' );
+const [ , , file, id, name ] = process.argv;
+const text = fs.readFileSync( file, 'utf8' ).trim();
+if ( text === '' ) {
+	console.log( 'unknown: GitHub not asked' );
+	process.exit( 0 );
+}
+// The file and line, or the class and method, as an issue writes it: `builder.spec.ts:20` is not `builder.spec.ts:2049`.
+const at = id.replace( /@.*$/, '' ).replace( /^.*\//, '' );
+const written = new RegExp( `${ at.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' ) }(?![\\w])` );
+const found = JSON.parse( text )
+	.filter( ( issue ) => {
+		const words = `${ issue.title }\n${ issue.body || '' }`;
+		return ( name !== '' && words.includes( name ) ) || written.test( words );
+	} )
+	.map( ( issue ) => `#${ issue.number }` );
+console.log( found.length ? found.join( ' ' ) : 'none: open one labelled flaky' );
+EOF
 
 rerun() { # kind, id
 	if [ -n "${CBUILD_SORT_RERUN:-}" ]; then
@@ -107,16 +142,16 @@ rerun() { # kind, id
 # A rerun passes when its command does and it ran a test: PHPUnit exits 0 on "No tests executed!" (the integration
 # suite sets no failOnEmptyTestSuite), which is a filter that matched nothing, never a pass (ALL-N-4, D-2863).
 said="$(mktemp)"
-trap 'rm -f "$reader" "$said"' EXIT
+trap 'rm -f "$reader" "$issues" "$finder" "$said"' EXIT
 passes() { # kind, id
 	rerun "$1" "$2" > "$said" 2>&1 < /dev/null || return 1
 	! grep -q 'No tests executed' "$said"
 }
 
-printf '%s\t%s\t%s\t%s\n' "Label" "Runs" "Test" "First failure line"
+printf '%s\t%s\t%s\t%s\t%s\n' "Label" "Runs" "Test" "Flaky issue" "First failure line"
 real=0
 load=0
-while IFS="$(printf '\t')" read -r kind id line; do
+while IFS="$(printf '\t')" read -r kind id line name; do
 	runs=""
 	passed=0
 	for _ in $(seq "$times"); do
@@ -128,7 +163,7 @@ while IFS="$(printf '\t')" read -r kind id line; do
 		fi
 	done
 	if [ "$passed" -eq "$times" ]; then label=load; load=$((load + 1)); else label=real; real=$((real + 1)); fi
-	printf '%s\t%s\t%s\t%s\n' "$label" "$runs" "$id" "$line"
+	printf '%s\t%s\t%s\t%s\t%s\n' "$label" "$runs" "$id" "$(node "$finder" "$issues" "$id" "${name:-}")" "$line"
 done <<< "$failed"
 echo "${real} real, ${load} load. A load failure still stands: the next step is a quiet rerun of the whole set, not a pass."
 exit 1

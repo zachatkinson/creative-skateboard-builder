@@ -1914,6 +1914,13 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3176 · A refusal paid back by hand records WooCommerce's refund only when staff mark it paid back · 2026-12-14](#d-3176--a-refusal-paid-back-by-hand-records-woocommerces-refund-only-when-staff-mark-it-paid-back--2026-12-14)
 - [D-3177 · The lanes' calls of 1.10.0 are kept, and PrintMemory asks by the turn · 2026-12-14](#d-3177--the-lanes-calls-of-1100-are-kept-and-printmemory-asks-by-the-turn--2026-12-14)
 - [D-3180 · The plugin moves to 1.11.0 on lane A's branch: the previous release's fixture is 1.10.0's, the removals wait for 1.12.0, and the release's documents are written as plans · 2026-12-14](#d-3180--the-plugin-moves-to-1110-on-lane-as-branch-the-previous-releases-fixture-is-1100s-the-removals-wait-for-1120-and-the-releases-documents-are-written-as-plans--2026-12-14)
+- [D-3200 · The 3D view says when it is still, and a press waits for the builder's own word that its answer is drawn (TEST-2) · 2026-12-14](#d-3200--the-3d-view-says-when-it-is-still-and-a-press-waits-for-the-builders-own-word-that-its-answer-is-drawn-test-2--2026-12-14)
+- [D-3201 · TEST-3's nine fixed waits each wait for the moment they stood for · 2026-12-14](#d-3201--test-3s-nine-fixed-waits-each-wait-for-the-moment-they-stood-for--2026-12-14)
+- [D-3202 · One tab() for the browser tests, Option-Tab in WebKit · 2026-12-14](#d-3202--one-tab-for-the-browser-tests-option-tab-in-webkit--2026-12-14)
+- [D-3203 · A `flaky` label on every open flake, and the flake sorter names it · 2026-12-14](#d-3203--a-flaky-label-on-every-open-flake-and-the-flake-sorter-names-it--2026-12-14)
+- [D-3204 · The pick-timing test waits for each answer drawn before the next pick (#334) · 2026-12-14](#d-3204--the-pick-timing-test-waits-for-each-answer-drawn-before-the-next-pick-334--2026-12-14)
+- [D-3206 · Two WebKit phone tests wait for the pick's answer drawn before Next (#319) · 2026-12-14](#d-3206--two-webkit-phone-tests-wait-for-the-picks-answer-drawn-before-next-319--2026-12-14)
+- [D-3207 · The motion tests wait for their recorder's own end, not a 5 s poll (#277) · 2026-12-14](#d-3207--the-motion-tests-wait-for-their-recorders-own-end-not-a-5-s-poll-277--2026-12-14)
 - [D-3240 · The update keeps a graphic's file under the name the old release wrote, its token's or its stem's · 2026-12-14](#d-3240--the-update-keeps-a-graphics-file-under-the-name-the-old-release-wrote-its-tokens-or-its-stems--2026-12-14)
 
 ## The decisions
@@ -26804,6 +26811,93 @@ This amends D-2774's row for 21.
 - **The removals wait for 1.12.0.** Each of the 40 notes is "goes in 1.11.0 if 1.10.0's list no longer names it" or alike. No lane of M21 does that removal work, so by D-2110's rule each member stays and its note names 1.12.0, as D-2201 moved them from 1.10.0 to 1.11.0. readme.txt's 1.11.0 entry says so.
 - **The release's documents are plans until its audit.** readme's Features gain a "from 1.11.0" bullet naming what M21 brings. SECURITY.md has a `v1.11.0` line under each of A01 to A10 naming what the check must hold, each "(planned; walked at the release audit)". A11Y.md has "What 1.11.0 draws" with the planned controls and a results row "not yet walked". BENCHMARK.md's `v1.11.0` names what changes and says its measurements are taken at the audit. No result is written before it is taken; the release audit replaces each.
 - **The rest:** the header, `CBUILD_VERSION`, `package.json`, `package-lock.json`, the block's `block.json` and readme.txt's stable tag, changelog and upgrade notice say 1.11.0; the French `.po` header's `Project-Id-Version` says 1.11.0, as A3's lane moved it (b8d2aac8); `tools/upgrade-releases.sh` lists `1.10.0:12`, the v1.10.0 tag's schema.
+
+**Status:** Accepted.
+
+### D-3200 · The 3D view says when it is still, and a press waits for the builder's own word that its answer is drawn (TEST-2) · 2026-12-14
+
+**Context.** The 1.10.0 release audit's TEST-2, a should-fix (#325). `still()` in `3d.spec.ts`, and its copy in `3d-visual.spec.ts`, read the view's frame count twice, 600 ms apart, and took two equal counts as still. A texture or the room's light that arrived later than that was read as still and the picture taken without it. `settled()` read `aria-busy`, which a watch sets, and which the navigator sets only once an answer has been awaited 300 ms (`navigate.ts`, `SLOW`): straight after a press, or for any answer quicker than 300 ms, it read "false" before the answer had begun.
+
+**Decision.**
+
+- **The stage's probe says `still`**, which a browser test alone turns on (`data-cbuild-probe`): the first frame drawn, the room's light on or failed, every texture asked for arrived or refused (`waiting()`, moved from AR's export to `materials.ts` so the stage and the export share it), and no frame or look owed (`Frames.idle`). A closed view is still. `lighting()` gains `lit()`.
+- **`tests/e2e/support/probe.ts`** holds `probing()`, `probe()`, `frames()` and `still()` for `3d.spec.ts`, `3d-visual.spec.ts` and `ar.spec.ts`; `still()` waits on the probe's word, within the 20 s the frame count's wait had.
+- **`answerDrawn( page, press )`** in `support/state.ts` arms a count of `cbuild:rendered`, the builder's public event once a view is drawn (#143, D-376), presses, and waits for it for as long as the test runs, as `stateAnswered()` waits for the route. `3d.spec.ts`'s `next()` and `onward()`, and its part change, wait on it; its `settled()` is gone. `visual.spec.ts`'s own copy uses it.
+- **Nothing in the builder's own script changes**: the probe is in the 3D chunk, whose budget has room (161,518 B of 204,800 B gzipped); `view.js` stays at 14,985 B.
+
+**Tests.** Vitest: nine cases in `three-stage.test.ts`, "the probe's still", each red without the probe's fields (10 failed, the probe's equality case among them). Browser, a red run: the texture of "a texture on another host is drawn where the host allows it" held 5 s by its route, with the frame-count `still()`, chromium-desktop `--repeat-each=3`: 3 failed, "the graphic, drawn" (`expect( b ).toBeGreaterThan( r + 60 )`); with the probe's `still()`, 3 passed. Break: the probe's still with the textures left out, 2 of 2 failed, "the graphic, drawn". `3d.spec.ts` and `ar.spec.ts` whole on chromium-desktop: 75 passed, 11 skipped.
+
+**Status:** Accepted.
+
+### D-3201 · TEST-3's nine fixed waits each wait for the moment they stood for · 2026-12-14
+
+**Context.** The 1.10.0 audit's TEST-3 (#326) left nine waits that D-3007 could not replace without a signal: `builder.spec.ts`'s busy reads after a pick (the Quality bar's pick test and the keyboard-only build) and its two 4.5 s waits for a page whose script never comes, `shelf.spec.ts`'s 3.5 s and 2 s waits after a width's late answer, `3d.spec.ts`'s 300 ms for the canvas to leave the screen, `ar.spec.ts`'s 1 s before the requests without AR are counted, and `focus.spec.ts`'s poll of the ring's width.
+
+**Decision.** Each waits on what the page says:
+
+- after a pick, the answer drawn (`answerDrawn()`, D-3200), where `aria-busy` read at once said nothing;
+- a page whose script never comes: the stylesheet's own timer, its `cbuild-unclip` and `cbuild-submit-back` animations finished (`lifted()`), which needs no script;
+- `shelf.spec.ts`: the row's frame recorder's own end, then `painted( page, from, 600 )` (D-3007);
+- `3d.spec.ts`: the probe's `seen`, the intersection observer's last word, which is what a frame asked for waits on (`Frames.heard`, `onScreen()`);
+- `ar.spec.ts`: the view still by its probe (D-3200), by which time every request it makes is made;
+- `focus.spec.ts`: the ring's element matching `:focus-visible`, then the width read once, as nothing moves on its way (#309).
+
+The builder's own script gains nothing: every signal was already there, or is the 3D chunk's probe.
+
+**Tests.** The changed tests on chromium-desktop (96 and 13 passed, 12 skipped) and webkit-phone; the keyboard walk and the pick test also through the lane's load. A red run for the busy read: `aria-busy` turns true only once an answer has been awaited 300 ms (`navigate.ts`'s `SLOW`), so with the lane's answers at about 100 ms it never turned true at all, and the wait after a pick passed before the answer had begun.
+
+**Status:** Accepted.
+
+### D-3202 · One tab() for the browser tests, Option-Tab in WebKit · 2026-12-14
+
+**Context.** #333, from the tests-e2e handback of 1.10.0 (D-3090). Eight specs wrote out `'webkit' === browserName ? 'Alt+Tab' : 'Tab'` for themselves; `name-key-health.spec.ts` had not, and walked focus out of the page in WebKit.
+
+**Decision.** `tests/e2e/support/keys.ts` gives `tab( page, back )` and `tabKey( page, back )`: Option-Tab where the page's browser is WebKit (D-408), Shift with it to move back. `3d`, `builder` (five places), `focus`, `guide`, `name-key-health` and `proof` use it. A plain Tab between text fields, which every engine reaches, is left as it is.
+
+**Tests.** The six specs on chromium-desktop and webkit-phone.
+
+**Status:** Accepted.
+
+### D-3203 · A `flaky` label on every open flake, and the flake sorter names it · 2026-12-14
+
+**Context.** The 1.10.0 audit's TEST-5 (#327): open flakes had no label to find them by, and the sorter's report said "load" or "real" with nothing about whether the test already had an issue, which CLAUDE.md asks for the same day.
+
+**Decision.**
+
+- **The label** `flaky` ("A test that fails and passes on the same code; fixed or quarantined with this issue (D-3203)") is on every open issue of a test that fails and passes on the same code: at the time of writing #93, #277, #317, #319, #334 and #340. An order dependency (#318) and a failure under one setup every time (#322) are not flakes: each fails every time it is run that way.
+- **`tools/sort-failures.sh`** gives each row a column, "Flaky issue": the open issues labelled `flaky` whose title or body names the test's title, its PHPUnit method, or its file and line on a word boundary (`builder.spec.ts:20` is not `:2049`); "none: open one labelled flaky" where none does; and "unknown: GitHub not asked" where `gh` can't answer. `CBUILD_SORT_ISSUES` gives the self-test its issues.
+
+**Tests.** `tools/sort-failures-selftest.sh`, six new cases, each red against the sorter before (FAILED: "a row names the flaky issue that holds its file and line", "…its spec's title", "a line that only starts like the test's is not it…", "the header names the issue's column", "JUnit: a row names the flaky issue that holds its method", "where GitHub can't be asked, each row says so").
+
+**Status:** Accepted.
+
+### D-3204 · The pick-timing test waits for each answer drawn before the next pick (#334) · 2026-12-14
+
+**Context.** #334: "paints a pick within 100 ms on a CPU slowed four times" read 104 ms with two lanes running. The loop picked a wheel, then read `aria-busy` as "false" and picked the next. `aria-busy` turns true only once an answer has been waited for 300 ms (D-3200), so the read passed at once, and the last pick's answer could draw inside the next pick's interaction, which Event Timing then counted as that pick's paint.
+
+**Decision.** Each pick waits for its answer drawn (`answerDrawn()`, D-3200) before the next pick. The 100 ms, its scale on shared runners (D-2489), and the four-times CPU stay as they are.
+
+**Tests.** Red, chromium-desktop `--repeat-each=15` with ten busy processes on the machine, the event timings and the drawn answers recorded: 2 failed, at 104 ms and 136 ms. The 136 ms interaction had an answer drawn inside it (at 1,575 ms, inside 1,492 to 1,628 ms). With the fix, under the same load: 15 passed, no answer drawn inside any interaction, the slowest pick 88 ms. The 104 ms failure was the first pick, with no answer near it: that is the machine's load on the pick itself, which a local run doesn't scale (D-2489 scales only on shared runners). It is left to the owner (see the lane's handback), not scaled here.
+
+**Status:** Accepted.
+
+### D-3206 · Two WebKit phone tests wait for the pick's answer drawn before Next (#319) · 2026-12-14
+
+**Context.** #319: on webkit-phone in CI, "draws no ring on the heading it moves focus to after a press, on a block theme" and the Privacy walk each pressed Next straight after a deck's pick, and the step did not move. Both traces (runs 49041260087 and 49004294358) show the same order: the pick's request; its answer in, and the address replaced with it; Next's click performed inside the same 100 ms; then only the request asked ahead for Trucks (D-355), and no move. So the press came to nothing, with the answer landing inside Playwright's click. Locally the press always went down before the answer (eight held delays from 0 to 200 ms, webkit-phone: each press sent its form and aborted the pick's request), and the answer moved Next by nothing once the pick had moved it at the press (the bar 610 to 534 px at the pick, 534 after the answer and a second later). So a press that lands off Next because Next moved between Playwright's last stable read and the press could not be reproduced here, and #251's recovery holds a press that went down on Next.
+
+**Decision.** Neither test is about a press across an answer, which #251's own test holds with its frames held. Each waits for the pick's answer drawn (`answerDrawn()`, D-3200) before Next, and the Privacy walk presses its width first, so the wait is the pick's. The note on `settled()` says which tests wait and why.
+
+**Tests.** Both tests, webkit-phone `--repeat-each=20`: 40 passed. No local red run: the failure came from CI's timing alone (see above).
+
+**Status:** Accepted.
+
+### D-3207 · The motion tests wait for their recorder's own end, not a 5 s poll (#277) · 2026-12-14
+
+**Context.** #277: "under reduced motion each moment in the table is a fade of 150 ms or less" failed under machine load and passed alone. Reproduced on lane 3, chromium-desktop and chromium-phone, `--repeat-each=3` with ten busy processes on the machine: 1 of 36 failed, `seen()` at `builder.spec.ts`, "Timeout 5000ms exceeded while waiting on the predicate". The motion tests' recorder (`watch()`) watches for 1.5 s, then until the page has been still for half a second, and stops by 8 s at most, as a slow runner once crossed a step over after a fixed 1.5 s (CI run 45356034288). `seen()` polled for its end with `expect.poll`'s 5 s, from after the press and the busy wait: under load the page stayed busy past it, and the test gave up on a recorder still running, as designed. Nothing the test holds failed.
+
+**Decision.** `seen()` waits for the recorder's own end with `waitForFunction()` and no limit of its own, as the recorder ends itself by 8 s. No duration, no limit of a moment, and no test's timeout changes.
+
+**Tests.** A deliberate break: the builder held busy for 5.8 s after the press, so the recorder runs past 5 s: with the 5 s poll, 1 failed ("Timeout 5000ms exceeded while waiting on the predicate"); with the wait for the recorder's end, 1 passed. The four "fade of 150 ms or less" tests, chromium-desktop and chromium-phone, five times each under the same load: 59 of 60 passed, and none timed out in `seen()`. The one failure was another wait, `ride()`'s for the width's answer (`.cbuild[data-folded]` still there after 5 s), which the route took that long to answer with ten busy processes on ten cores: the machine's load, not this test's wait.
 
 **Status:** Accepted.
 

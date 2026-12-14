@@ -107,6 +107,22 @@ export class Frames {
 		return this.seeing && ! this.away();
 	}
 
+	/**
+	 * Whether no frame is owed: none asked for, and no look at the canvas's box for a trick waiting to be seen. A test
+	 * reads it, with the first frame, the lighting and the textures, as the view's still (TEST-2, D-3200).
+	 */
+	get idle(): boolean {
+		return 0 === this.frame && 0 === this.looking;
+	}
+
+	/**
+	 * Whether the canvas is on the screen as the browser last said, which is what a frame asked for waits on: a test
+	 * reads it, where it once waited 300 ms for the browser to say (TEST-3, D-3201).
+	 */
+	get heard(): boolean {
+		return this.seeing;
+	}
+
 	/** Whether the canvas's box lies wholly off the screen now. */
 	private away(): boolean {
 		const { canvas, view } = this;

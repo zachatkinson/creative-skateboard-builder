@@ -8,6 +8,7 @@ import { stateAnswered } from './support/state';
 import {
 	holdAnswers,
 	now,
+	painted,
 	shiftsSince,
 	themeHeader,
 	watchShifts,
@@ -848,8 +849,12 @@ test.describe( 'A width pressed, its answer a second late (F30)', () => {
 			await watchShifts( page );
 			// The brands' row, as each frame draws it, for the four seconds after the press.
 			await page.evaluate( () => {
-				const seen = window as unknown as { rows: number[] };
+				const seen = window as unknown as {
+					rows: number[];
+					rowsDone: boolean;
+				};
 				seen.rows = [];
+				seen.rowsDone = false;
 				const from = performance.now();
 				const frame = () => {
 					const row = document.querySelector(
@@ -862,6 +867,8 @@ test.describe( 'A width pressed, its answer a second late (F30)', () => {
 					}
 					if ( performance.now() - from < 4000 ) {
 						requestAnimationFrame( frame );
+					} else {
+						seen.rowsDone = true;
 					}
 				};
 				requestAnimationFrame( frame );
@@ -891,8 +898,12 @@ test.describe( 'A width pressed, its answer a second late (F30)', () => {
 				.toContain( 'cbuild%5B_width%5D=8.25in' );
 			await expect( builder ).toHaveAttribute( 'aria-busy', 'false' );
 			await expect( cards( page ) ).toHaveCount( 30 );
-			// The answer drawn, its pictures painted, and the row's frames done.
-			await page.waitForTimeout( 3500 );
+			// The row's frames read for their four seconds, then the answer's pictures painted: a fixed 3.5 s stood here
+			// (TEST-3, D-3201).
+			await page.waitForFunction(
+				() => ( window as unknown as { rowsDone: boolean } ).rowsDone
+			);
+			await painted( page, from, 600 );
 			const { counted, said } = await shiftsSince( page, from );
 			const rows = await page.evaluate(
 				() => ( window as unknown as { rows: number[] } ).rows
@@ -989,7 +1000,9 @@ test.describe( 'An element added above the cards on cbuild:rendered (F39)', () =
 			),
 			'the cards drawn at each event: the start, then the width'
 		).toEqual( [ expect.any( Number ), drawn ] );
-		await page.waitForTimeout( 2000 );
+		// The notice and the answer's pictures painted, past the 500 ms after the press that CLS leaves out: a fixed 2 s
+		// stood here (TEST-3, D-3201).
+		await painted( page, from, 600 );
 		const { counted, said } = await shiftsSince( page, from );
 		// eslint-disable-next-line no-console
 		console.log( `${ info.project.name } F39: ${ said }` );

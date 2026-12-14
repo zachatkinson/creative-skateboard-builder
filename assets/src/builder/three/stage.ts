@@ -22,7 +22,7 @@
 import type { Group, PerspectiveCamera } from 'three';
 import type { Place, Renderer, Trick } from '../picture';
 import { Assembly } from './assembly';
-import { COLOURS } from './materials';
+import { COLOURS, waiting } from './materials';
 import type { Slot } from './scene';
 import { floor, type Floor } from './floor';
 import { Frames } from './frames';
@@ -49,6 +49,13 @@ export interface Probe {
 	camera: number[];
 	/** The deck's maple, as drawn (D-601). */
 	maple: string;
+	/**
+	 * Whether the view draws nothing more as it is: its first frame drawn, the room lit, every texture asked for
+	 * arrived or refused, and no frame owed, so no move or trick plays (TEST-2, D-3200). Closed, it is still.
+	 */
+	still: boolean;
+	/** Whether the canvas is on the screen, as the browser last said: off it, a change waits to be seen (D-3201). */
+	seen: boolean;
 }
 
 /** The stage as the 3D view's chunk, AR and the tests hold it: a renderer, with what each of them asks of it. */
@@ -321,6 +328,13 @@ class Stage {
 			closed: this.closed,
 			maple: this.maple,
 			playing: this.player.playing,
+			still:
+				this.closed ||
+				( renderer.info.render.frame > 0 &&
+					this.frames.idle &&
+					this.lights.lit() &&
+					! waiting( board ) ),
+			seen: this.frames.heard,
 			board: [
 				...board.position.toArray(),
 				board.rotation.x,
