@@ -1893,6 +1893,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3121 · The tests' wait for an answer's pictures leaves out a picture the browser is not rendering · 2026-12-13](#d-3121--the-tests-wait-for-an-answers-pictures-leaves-out-a-picture-the-browser-is-not-rendering--2026-12-13)
 - [D-3122 · gitleaks allows the tests' made-up hex tokens · 2026-12-13](#d-3122--gitleaks-allows-the-tests-made-up-hex-tokens--2026-12-13)
 - [D-3130 · The board picture's graphic keeps its given size on a theme that sizes every image · 2026-12-13](#d-3130--the-board-pictures-graphic-keeps-its-given-size-on-a-theme-that-sizes-every-image--2026-12-13)
+- [D-3131 · The graphic's picture after the review keeps its box's shape by aspect-ratio · 2026-12-13](#d-3131--the-graphics-picture-after-the-review-keeps-its-boxs-shape-by-aspect-ratio--2026-12-13)
 
 ## The decisions
 
@@ -26557,5 +26558,15 @@ Each module's state stays in the module that changes it, so nothing is shared by
 **Decision.** `.cbuild-board__layer--graphic > img.cbuild-board__image` holds `inline-size`, `block-size`, `max-inline-size: none` and `max-block-size: none`, at a class and an element more than WooCommerce's rule, as D-2946 holds the editor's. Only the geometry; the look stays at no weight. No `!important` (gate 34). The deck-photo variant (`.cbuild-picture__art > img`) already holds its size at two classes (D-2828).
 
 **Tests.** `graphic-editor.spec.ts` "draws the board picture's graphic at the size and place it is given on kadence, filled to the edges" and "on storefront": once the layer's width share is past 100 %, the image is laid out at the width, height and offset its percentages give against its box, within 1.5 px. Red without the rule, chromium-desktop: "the board's graphic's width: 129.719 drawn, 686.4298812919999 given" (Kadence), "122.188 drawn, 646.578329584 given" (Storefront).
+
+**Status:** Accepted.
+
+### D-3131 · The graphic's picture after the review keeps its box's shape by aspect-ratio · 2026-12-13
+
+**Context.** The 1.10.0 walkthrough's N1 (should-fix). On order received (Storefront) and My account's view-order (Twenty Twenty-Five) a deck-shaped graphic was drawn about 300 by 1150 px. `GraphicShown::img()` gives `width="300" height="300"` and `object-fit:contain`, and the theme's `img{height:auto}` makes the height follow the loaded image's own shape, so the box is as tall as the art. The same picture is the cart's, the Build box's and the ticket's.
+
+**Decision.** The picture's own style holds the box's shape: `aspect-ratio:<width>/<height>` beside `object-fit:contain`. With a theme's `height:auto` the height follows the box's width at that ratio, and a theme's `max-width:100%` still narrows it, keeping the shape; the art is drawn whole inside. An inline style, not a sheet: the picture is printed on the order's pages, the cart and the admin, under several handles, and the attribute sizes are the box. A theme that sets an image's height outright still can.
+
+**Tests.** `proof.spec.ts` "the order shows the graphic, its deck line says it, and the Build box says the deck is custom printed": the 1300 by 5000 graphic on order received is drawn no larger than its 300 px box. Red without the style, chromium-desktop: "the order's graphic drawn 300 by 1153.84375 in a 300 px box". `GraphicShownTest` holds the markup.
 
 **Status:** Accepted.

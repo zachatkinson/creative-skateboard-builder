@@ -340,6 +340,25 @@ test.describe( 'the proof at the review', () => {
 		await expect(
 			order.locator( 'img.cbuild-email-graphic' )
 		).toHaveAttribute( 'src', /graphics(\/|%2F)[0-9a-f]{32}/ );
+		// The walkthrough's N1 (D-3131): the theme's `img{height:auto}` drew the 1300 by 5000 graphic as tall as it is,
+		// about 300 by 1150, not in the 300 px box it is given.
+		const graphic = order.locator( 'img.cbuild-email-graphic' );
+		await expect
+			.poll( () =>
+				graphic.evaluate(
+					( image: HTMLImageElement ) =>
+						image.complete && image.naturalWidth > 0
+				)
+			)
+			.toBe( true );
+		const drawn = await graphic.boundingBox();
+		expect( drawn?.height ?? 0, 'the graphic is drawn' ).toBeGreaterThan(
+			0
+		);
+		expect(
+			Math.max( drawn?.width ?? 0, drawn?.height ?? 0 ),
+			`the order's graphic drawn ${ drawn?.width } by ${ drawn?.height } in a 300 px box`
+		).toBeLessThanOrEqual( 300.5 );
 		await expect( order ).toContainText(
 			/(Your own graphic|Votre propre image)\s*:/
 		);
