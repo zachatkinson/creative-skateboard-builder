@@ -68,4 +68,22 @@ describe( 'a rule of the stylesheets in one home', () => {
 			'builder/style/_tokens.scss': 1,
 		} );
 	} );
+
+	// ALL-H-9 (D-3343): a refusal in the admin in one red, WordPress's, by one property; the sheets printed inline carry
+	// the same value as its fallback.
+	it( 'colours every refusal in the admin in one red', () => {
+		expect( homes( /#cc1818/i ) ).toEqual( {} );
+		expect( homes( /#d63638/i ) ).toEqual( {
+			'admin/form/style.css': 1,
+			'inline/admin-build-tab.css': 1,
+			'inline/admin-part-specs.css': 1,
+		} );
+		expect( homes( /var\(--cbuild-admin-error(?:, #d63638)?\)/ ) ).toEqual(
+			{
+				'admin/form/style.css': 3,
+				'inline/admin-build-tab.css': 1,
+				'inline/admin-part-specs.css': 1,
+			}
+		);
+	} );
 } );

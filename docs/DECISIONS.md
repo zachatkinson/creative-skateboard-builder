@@ -1946,6 +1946,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3340 · One placement rule for every placed layer and graphic, and one held geometry for every placed image · 2026-12-14](#d-3340--one-placement-rule-for-every-placed-layer-and-graphic-and-one-held-geometry-for-every-placed-image--2026-12-14)
 - [D-3341 · Logical properties held in every stylesheet, insets included · 2026-12-14](#d-3341--logical-properties-held-in-every-stylesheet-insets-included--2026-12-14)
 - [D-3342 · A hint's wording by the pointer in one mixin · 2026-12-14](#d-3342--a-hints-wording-by-the-pointer-in-one-mixin--2026-12-14)
+- [D-3343 · A refusal in the admin in one red, by one property · 2026-12-14](#d-3343--a-refusal-in-the-admin-in-one-red-by-one-property--2026-12-14)
 
 ## The decisions
 
@@ -27223,5 +27224,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** One mixin, `cbuild-pointer-wording($touch, $fine)` in `_tokens.scss`, which both include with their classes. The built stylesheet is the same, rule for rule.
 
 **Tests.** `tests/js/style-one-home.test.ts` "picks a hint's wording by the pointer in one rule": `(pointer: coarse)` in `_tokens.scss` alone. Red before: received `_three.scss: 1` and `_graphic.scss: 1`.
+
+**Status:** Accepted.
+
+### D-3343 · A refusal in the admin in one red, by one property · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-H-9. A list's refusal in the admin kit was `#cc1818`, beside `#d63638` for a refused field, a part's last refusal and the Build tab's problems: one kind of message in two shades on the same screen, written four times.
+
+**Decision.** WordPress's `#d63638`, as `--cbuild-admin-error` on `:root` in the admin kit's sheet, read by its three refusals. The Part specs and Build tab sheets are printed inline on the product's screen, where the kit's sheet may not be, so each reads the property with the same value as its fallback; a sheet of tokens of their own would be a new `InlineStyles` constant, a new member on a class 1.10.0 shipped. The property is the admin's own, not one a theme is offered, so it is not in HOOKS.md.
+
+**Tests.** `tests/js/style-one-home.test.ts` "colours every refusal in the admin in one red". Red before: `#cc1818` found in `admin/form/style.css`.
 
 **Status:** Accepted.
