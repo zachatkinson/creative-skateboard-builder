@@ -135,11 +135,7 @@ final class SpecWriter {
 		if ( '' === $text ) {
 			return '';
 		}
-		$problems[] = array(
-			'key'  => BushingColour::KEY,
-			'code' => SpecError::UnknownChoice->value,
-			'text' => $text,
-		);
+		$problems[] = ImportProblem::of( BushingColour::KEY, SpecError::UnknownChoice->value, $text );
 		return $kept;
 	}
 
@@ -161,11 +157,7 @@ final class SpecWriter {
 		if ( $reading instanceof Reading ) {
 			return $reading->text;
 		}
-		$problems[] = array(
-			'key'  => $key->value,
-			'code' => $reading->reason,
-			'text' => $text,
-		);
+		$problems[] = ImportProblem::of( $key->value, $reading->reason, $text );
 		return $kept;
 	}
 
@@ -197,11 +189,7 @@ final class SpecWriter {
 		if ( ! self::reversed( $fields[ SpecKey::DeckMin->value ] ?? '', $fields[ SpecKey::DeckMax->value ] ?? '' ) ) {
 			return null;
 		}
-		$problem = array(
-			'key'  => SpecKey::DeckMin->value,
-			'code' => self::RANGE,
-			'text' => $fields[ SpecKey::DeckMin->value ] . "\t" . $fields[ SpecKey::DeckMax->value ],
-		);
+		$problem = ImportProblem::of( SpecKey::DeckMin->value, self::RANGE, $fields[ SpecKey::DeckMin->value ] . "\t" . $fields[ SpecKey::DeckMax->value ] );
 		foreach ( array( SpecKey::DeckMin->value, SpecKey::DeckMax->value ) as $end ) {
 			if ( '' === trim( $stored[ $end ] ?? '' ) ) {
 				unset( $fields[ $end ] );
@@ -228,11 +216,7 @@ final class SpecWriter {
 			return array(
 				$naming['table'],
 				$naming['size'],
-				array(
-					'key'  => self::TABLE,
-					'code' => $problem,
-					'text' => $asked,
-				),
+				ImportProblem::of( self::TABLE, $problem, $asked ),
 			);
 		}
 		// Under the chart's own name for the size: a spreadsheet writes Venture's 5.0 as 5 (D-091).

@@ -50,15 +50,15 @@ final class SpecRow {
 	public static function matched( ImportState $state, array $row, string $key, int $often, ?array $now ): array {
 		$problems = array();
 		if ( '' === $key ) {
-			$problems[] = self::problem( $state->key, SpecImport::KEY_MISSING, (string) self::cell( $state, $row, $state->key ) );
+			$problems[] = ImportProblem::of( $state->key, SpecImport::KEY_MISSING, (string) self::cell( $state, $row, $state->key ) );
 		} elseif ( $often > 1 ) {
-			$problems[] = self::problem( $state->key, SpecImport::KEY_TWICE, $key );
+			$problems[] = ImportProblem::of( $state->key, SpecImport::KEY_TWICE, $key );
 		} elseif ( null === $now ) {
-			$problems[] = self::problem( $state->key, SpecImport::PART_MISSING, $key );
+			$problems[] = ImportProblem::of( $state->key, SpecImport::PART_MISSING, $key );
 		}
 		$sku = self::cell( $state, $row, SpecSheet::SKU ) ?? '';
 		if ( null !== $now && SpecSheet::ID === $state->key && '' !== $sku && $sku !== $now['sku'] ) {
-			$problems[] = self::problem( SpecSheet::SKU, SpecImport::SKU_MISMATCH, $sku );
+			$problems[] = ImportProblem::of( SpecSheet::SKU, SpecImport::SKU_MISMATCH, $sku );
 		}
 		return $problems;
 	}
@@ -84,7 +84,7 @@ final class SpecRow {
 			$found = array_keys( array_filter( $charts, static fn( array $one ): bool => ChartNames::same( $one['name'], $chart ) ) );
 			$table = 1 === count( $found ) ? $found[0] : $now['table'];
 			if ( 1 !== count( $found ) ) {
-				$problems[] = self::problem( SpecSheet::TABLE, array() === $found ? SpecImport::TABLE_UNKNOWN : SpecImport::TABLE_TWICE, $chart );
+				$problems[] = ImportProblem::of( SpecSheet::TABLE, array() === $found ? SpecImport::TABLE_UNKNOWN : SpecImport::TABLE_TWICE, $chart );
 			}
 		} elseif ( '' === $chart ) {
 			$table = 0;
@@ -139,21 +139,6 @@ final class SpecRow {
 		return ctype_digit( $text ) ? ltrim( $text, '0' ) : '';
 	}
 
-	/**
-	 * A problem.
-	 *
-	 * @param string $key  The column.
-	 * @param string $code The code.
-	 * @param string $text What the cell held.
-	 * @return array{key: string, code: string, text: string}
-	 */
-	private static function problem( string $key, string $code, string $text ): array {
-		return array(
-			'key'  => $key,
-			'code' => $code,
-			'text' => $text,
-		);
-	}
 
 	/**
 	 * A change.

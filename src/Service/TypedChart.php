@@ -64,7 +64,7 @@ final readonly class TypedChart {
 			$problems = array_merge( $problems, $read['problems'] );
 		}
 		if ( count( $rows ) > SpecTableEditor::MAX_ROWS ) {
-			$problems[] = self::problem( 0, SpecTableEditor::SIZE, SpecTableEditor::TOO_MANY );
+			$problems[] = ChartProblem::of( 0, SpecTableEditor::SIZE, SpecTableEditor::TOO_MANY );
 		}
 		return new self( $rows, $problems );
 	}
@@ -91,7 +91,7 @@ final readonly class TypedChart {
 		// Only where both read: a figure that did not is named above, and is not a width to compare.
 		if ( ! in_array( SpecKey::DeckMin->value, $wrong, true ) && ! in_array( SpecKey::DeckMax->value, $wrong, true )
 			&& SpecWriter::reversed( $figures['values'][ SpecKey::DeckMin->value ] ?? '', $figures['values'][ SpecKey::DeckMax->value ] ?? '' ) ) {
-			$problems[] = self::problem( $line, SpecKey::DeckMin->value, SpecTableEditor::RANGE );
+			$problems[] = ChartProblem::of( $line, SpecKey::DeckMin->value, SpecTableEditor::RANGE );
 		}
 		$code = match ( true ) {
 			'' === $size => SpecTableEditor::SIZE_MISSING,
@@ -100,13 +100,13 @@ final readonly class TypedChart {
 			default => null,
 		};
 		if ( null !== $code ) {
-			$problems[] = self::problem( $line, SpecTableEditor::SIZE, $code );
+			$problems[] = ChartProblem::of( $line, SpecTableEditor::SIZE, $code );
 		}
 		if ( TextLength::over( $from, TableRow::MAX_SOURCE ) ) {
-			$problems[] = self::problem( $line, SpecTableEditor::SOURCE, SpecTableEditor::SOURCE_LONG );
+			$problems[] = ChartProblem::of( $line, SpecTableEditor::SOURCE, SpecTableEditor::SOURCE_LONG );
 		}
 		if ( '' !== $read && ! self::isDay( $read ) ) {
-			$problems[] = self::problem( $line, SpecTableEditor::READ, SpecTableEditor::DATE_INVALID );
+			$problems[] = ChartProblem::of( $line, SpecTableEditor::READ, SpecTableEditor::DATE_INVALID );
 		}
 		return array(
 			'row'      => array(
@@ -138,7 +138,7 @@ final readonly class TypedChart {
 			$reading               = Reading::typed( $key, UnitSigns::typed( $key, $typed ), Origin::Table, '', $separator );
 			$values[ $key->value ] = $reading instanceof Reading ? $reading->text : $typed;
 			if ( ! $reading instanceof Reading ) {
-				$problems[] = self::problem( $line, $key->value, $reading->reason );
+				$problems[] = ChartProblem::of( $line, $key->value, $reading->reason );
 			}
 		}
 		return array(
@@ -164,21 +164,5 @@ final readonly class TypedChart {
 	private static function isDay( string $text ): bool {
 		$day = DateTimeImmutable::createFromFormat( '!Y-m-d', $text );
 		return false !== $day && $day->format( 'Y-m-d' ) === $text;
-	}
-
-	/**
-	 * A problem.
-	 *
-	 * @param int    $row   The row, from 1; 0 for the table.
-	 * @param string $field The field.
-	 * @param string $code  The code.
-	 * @return Problem
-	 */
-	private static function problem( int $row, string $field, string $code ): array {
-		return array(
-			'row'   => $row,
-			'field' => $field,
-			'code'  => $code,
-		);
 	}
 }
