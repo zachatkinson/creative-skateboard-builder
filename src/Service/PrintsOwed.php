@@ -66,10 +66,15 @@ final class PrintsOwed {
 		$pages  = 0;
 		do {
 			$page = $this->store->page( $from, GraphicJobs::BATCH );
+			// The page's graphics by the orders holding them, so each order is read once (the 1.11.0 audit's ALL-C-18).
+			$held = array();
 			foreach ( $page->graphics as $graphic ) {
 				foreach ( HoldingOrders::of( $graphic ) as $order ) {
-					$queued += $this->owed( $order, $graphic->token );
+					$held[ $order ][ $graphic->token ] = true;
 				}
+			}
+			foreach ( $held as $order => $tokens ) {
+				$queued += $this->owed( $order, $tokens );
 			}
 			$from += $page->read();
 			$more  = GraphicJobs::BATCH === $page->read();
@@ -82,18 +87,18 @@ final class PrintsOwed {
 	}
 
 	/**
-	 * Queue the print job for an order's approved lines of one graphic that have no print file. How many.
+	 * Queue the print job for an order's approved lines of the graphics it holds that have no print file. How many.
 	 *
-	 * @param int    $order The order's ID.
-	 * @param string $token The graphic's token.
+	 * @param int                 $order  The order's ID.
+	 * @param array<string, true> $tokens The tokens of the graphics it holds, as keys.
 	 */
-	private function owed( int $order, string $token ): int {
+	private function owed( int $order, array $tokens ): int {
 		if ( $this->orders->ended( $order ) ) {
 			return 0;
 		}
 		$queued = 0;
 		foreach ( $this->reviews->lines( $order ) as $item => $line ) {
-			if ( $line['line']->token === $token && ReviewState::Approved === $line['review']->state && '' === $line['print'] ) {
+			if ( isset( $tokens[ $line['line']->token ] ) && ReviewState::Approved === $line['review']->state && '' === $line['print'] ) {
 				PrintJob::queue( $this->queue, $order, $item );
 				++$queued;
 			}

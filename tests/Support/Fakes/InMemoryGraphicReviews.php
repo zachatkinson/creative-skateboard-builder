@@ -87,7 +87,15 @@ final class InMemoryGraphicReviews implements GraphicReviews, ReviewLocks, LineR
 	 */
 	public string $leaves = '';
 
+	/**
+	 * Each order lines() read, in order (the 1.11.0 audit's ALL-C-18).
+	 *
+	 * @var list<int>
+	 */
+	public array $read = array();
+
 	public function lines( int $order ): array {
+		$this->read[] = $order;
 		return $this->orders[ $order ] ?? array();
 	}
 
