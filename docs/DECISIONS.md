@@ -1944,6 +1944,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3256 · The staff box gives the print resolution once approved, what it would be while waiting, and none once refused · 2026-12-14](#d-3256--the-staff-box-gives-the-print-resolution-once-approved-what-it-would-be-while-waiting-and-none-once-refused--2026-12-14)
 - [D-3257 · The deck's note in the cart sits in a span with a class of the builder's own, for Creative Checkout to style · 2026-12-14](#d-3257--the-decks-note-in-the-cart-sits-in-a-span-with-a-class-of-the-builders-own-for-creative-checkout-to-style--2026-12-14)
 - [D-3290 · Mark as paid back keeps its mark before WooCommerce records the refund, so the refund email says the deck is refunded · 2026-12-14](#d-3290--mark-as-paid-back-keeps-its-mark-before-woocommerce-records-the-refund-so-the-refund-email-says-the-deck-is-refunded--2026-12-14)
+- [D-3291 · An approved deck's line on an order not paid goes to print once the payment is received, and an approved line's days are the print's · 2026-12-14](#d-3291--an-approved-decks-line-on-an-order-not-paid-goes-to-print-once-the-payment-is-received-and-an-approved-lines-days-are-the-prints--2026-12-14)
 
 ## The decisions
 
@@ -27197,5 +27198,20 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** The mark is kept first, then the refund recorded. Where WooCommerce records none, the mark is taken back (`Port\PaidBackLines::forget()`, new in 1.11.0 as the port is), the failure is noted for staff as before, and the line is owed again. A refund made another way while the mark is held (`woocommerce_order_refunded` during the record) finds the line marked and marks nothing more. Nothing public changes.
 
 **Tests.** `GraphicReviewTest::test_marking_a_refusal_paid_back_records_its_refund_then_and_the_box_says_when` reads the refund email's deck line. Red before: "the refund email's deck line. Failed asserting that '…' contains "The shop can't print it, and has refunded the deck."" (the body held "will pay you back for the deck"). Unit: `GraphicPayBackTest` records whether the line held its mark when the refund was recorded; red before: "marked before the refund is recorded. Failed asserting that two arrays are identical." `ReviewAdaptersTest::test_a_lines_paid_back_mark_is_kept_and_taken_back`. Break: the mark left on where WooCommerce records no refund: "the mark kept for the refund is taken back. Failed asserting that an instance of class …PaidBack is null."
+
+**Status:** Accepted.
+
+### D-3291 · An approved deck's line on an order not paid goes to print once the payment is received, and an approved line's days are the print's · 2026-12-14
+
+**Context.** The pre-audit walkthrough of milestone 21, defects 6 and 14. On an on-hold cheque order, the approval email's lead said "Your deck goes to print once your payment is received." (D-3255) while the deck's line, in the same email and on My account, said "The shop approved it, and it goes to print." And once approved, the line still said the days were "for the shop to check it and print the deck", when the check is done.
+
+**Decision.**
+
+- `ProofWords::ordered()` takes the order's being paid as a last argument, true unless given, as D-3182 allows a 1.10.0 method. An approved deck on an order not paid reads "The shop approved it. It goes to print once your payment is received."; paid, as before. `Order\GraphicLineSaid` asks the line's order, `WC_Order::is_paid()`, as the approval email does, so the line changes to "goes to print" once WooCommerce takes the payment.
+- The approved line's days read "Your own graphic adds 21 days, for the shop to print the deck." Waiting, the line, the cart and the proof keep "for the shop to check it and print the deck".
+- The words are on a new class, `Words\ApprovedWords`, as `ProofWords` is 1.10.0's (D-1351).
+- Not changed: staff's own order note, "Your own graphic on … is approved and goes to print.", which staff read under the warning they pressed through (D-3255).
+
+**Tests.** `ProofWordsTest::test_an_approved_deck_on_an_order_not_paid_goes_to_print_once_paid`, `GraphicBuildShownTest::test_the_orders_deck_line_says_where_the_graphic_stands_once_staff_decide` (on hold, then processing), and `GraphicReviewTest`'s approval cases, in the email. Red before: the unit test, "Failed asserting that two strings are identical."; the approval email, "Failed asserting that '…' contains "Your own graphic adds 21 days, for the shop to print the deck."". Break: the line taking every order as paid: "Failed asserting that 'Your own graphic: The shop approved it, and it goes to print. …' contains "Your own graphic: The shop approved it. It goes to print once your payment is received. …"" (GraphicBuildShownTest.php:267), and `GraphicReviewTest.php:372`.
 
 **Status:** Accepted.

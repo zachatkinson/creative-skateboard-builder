@@ -76,8 +76,10 @@ final class ProofWords {
 	 * @param bool        $byHand   Whether a refusal's refund is the shop's to pay back by hand, as the payment method
 	 *                              can't send it (D-2826, walkthrough D-7, D-3133).
 	 * @param bool        $paidBack Whether staff marked it paid back, when its refund is recorded (#331, D-3252).
+	 * @param bool        $paid     From 1.11.0, whether the order is paid: an approved deck on one not paid goes to print
+	 *                              once it is (D-3291).
 	 */
-	public static function ordered( ReviewState $state, bool $refunded, int $days, bool $byHand = false, bool $paidBack = false ): string {
+	public static function ordered( ReviewState $state, bool $refunded, int $days, bool $byHand = false, bool $paidBack = false, bool $paid = true ): string {
 		if ( ReviewState::Refused === $state ) {
 			return match ( true ) {
 				$refunded && $byHand && ! $paidBack => __( 'The shop can\'t print it, and will pay you back for the deck.', 'creative-skateboard-builder' ),
@@ -86,8 +88,7 @@ final class ProofWords {
 			};
 		}
 		if ( ReviewState::Approved === $state ) {
-			/* translators: %s: the returns notice, "A one-off deck can't be returned unless it arrives faulty." */
-			return self::adding( sprintf( __( 'The shop approved it, and it goes to print. %s', 'creative-skateboard-builder' ), self::returns() ), $days );
+			return ApprovedWords::line( $paid, self::returns(), $days );
 		}
 		return self::line( $days );
 	}
