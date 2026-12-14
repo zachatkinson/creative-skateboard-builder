@@ -323,12 +323,13 @@ final class WorkshopTest extends CartTestCase {
 	public function test_the_tickets_note_prints_markup_as_text_and_keeps_its_lines(): void {
 		$this->signedInAs( 'shop_manager' );
 		$order = $this->ordered();
-		$order->set_customer_note( "Tight <b>trucks</b>\n<script>alert(1)</script>" );
+		// Markup WordPress keeps in a post's excerpt, where orders are posts (HPOS off): a script it takes out on save.
+		$order->set_customer_note( "Tight <b>trucks</b>\nNo <i>wax</i>" );
 		$order->save();
 		$page = self::tickets( array( $order->get_id() ) );
-		self::assertStringContainsString( 'Tight &lt;b&gt;trucks&lt;/b&gt;<br>' . "\n" . '&lt;script&gt;alert(1)&lt;/script&gt;', $page );
+		self::assertStringContainsString( 'Tight &lt;b&gt;trucks&lt;/b&gt;<br>' . "\n" . 'No &lt;i&gt;wax&lt;/i&gt;', $page );
 		self::assertStringNotContainsString( '<b>trucks</b>', $page );
-		self::assertStringNotContainsString( '<script>alert(1)', $page );
+		self::assertStringNotContainsString( '<i>wax</i>', $page );
 	}
 
 	public function test_the_ticket_filters_change_its_specs_and_steps(): void {
