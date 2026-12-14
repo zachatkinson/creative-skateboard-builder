@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Rule\Severity;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Source;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\RuleChecks;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -36,7 +37,7 @@ final class GripRuleTest extends TestCase {
 	 * @return list<Finding>
 	 */
 	private static function check( array $parts, ?RuleSettings $settings = null ): array {
-		return ( new GripRule() )->check( Parts::picks( array_filter( $parts ) ), $settings ?? RuleSettings::fromDocument( RuleSettings::DEFAULTS ) );
+		return RuleChecks::of( new GripRule(), $parts, $settings );
 	}
 
 	private static function deck( ?string $width, ?string $length = null ): Part {

@@ -21,6 +21,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Rule\Severity;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Source;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\RuleChecks;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -37,7 +38,7 @@ final class BearingRuleTest extends TestCase {
 	 * @return list<Finding>
 	 */
 	private static function check( array $parts, ?RuleSettings $settings = null ): array {
-		return ( new BearingRule() )->check( Parts::picks( array_filter( $parts ) ), $settings ?? RuleSettings::fromDocument( RuleSettings::DEFAULTS ) );
+		return RuleChecks::of( new BearingRule(), $parts, $settings );
 	}
 
 	private static function bearings( ?string $bore, bool $spacers = false ): Part {
