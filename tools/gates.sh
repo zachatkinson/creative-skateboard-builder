@@ -57,6 +57,7 @@
 #      line without its heading, or headings or an area's index lines out of number order (#314, D-2786).
 #  45. In tests/e2e, a test's own option named under the plugin's prefix, but a name tools/e2e-options-allowed.txt
 #      lists with its decision (ALL-M-8, D-2864).
+#  46. A test file under tests/ over 2,000 lines, the fixtures and snapshots left out (D-3467).
 # Gate 1 also covers the database's clock in a statement (1c), and gate 8 each shipped translation (8b); SQL built from
 # strings is PHPCS's (D-1561). Numbers 25 and 26 are not used. Every gate has snippets it
 # must reject in tests/Fixtures/gates/, run by tools/gates-selftest.sh.
@@ -919,6 +920,19 @@ if gate 45; then
 		done < <(grep -vE '^(#|$)' "$allowed")
 		if [ -n "$stale" ]; then
 			echo "Gate 45: tools/e2e-options-allowed.txt lists a name no test uses any more; take it off:"; printf '%s' "$stale"; status=1
+		fi
+	fi
+fi
+
+# 46. A test file over 2,000 lines (the 1.11.0 audit, D-3467): it holds more than one job, so it is split by what it
+# tests, one job a file, its helpers shared through tests/Support or tests/e2e/support (tools/gate-size-tests.php,
+# beside gate 27's scanner). The fixtures, the snapshots and installed packages are left out, and there is no list of
+# exceptions.
+if gate 46; then
+	if [ -d tests ]; then
+		scanned 46 php "$tools/gate-size-tests.php" tests || true
+		if [ -n "$hits" ]; then
+			echo "Gate 46: a test file over 2,000 lines; split it by what it tests, one job a file:"; echo "$hits"; status=1
 		fi
 	fi
 fi

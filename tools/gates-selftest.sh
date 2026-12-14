@@ -161,6 +161,24 @@ if [ "$code" -ne 0 ]; then
 fi
 count=$((count + 2))
 rm -rf "$root" "$gh_stub"
+# Gate 46 counts lines, so its snippets are made here, not kept as fixtures 2,000 lines long (D-3467): a spec and a
+# PHP test of 2,001 lines are refused, each named; one of 2,000 lines and a fixture of 2,001 are not.
+size_root="$(mktemp -d)"
+mkdir -p "$size_root/tests/e2e" "$size_root/tests/Unit" "$size_root/tests/Fixtures"
+seq 2001 > "$size_root/tests/e2e/long.spec.ts"
+seq 2001 > "$size_root/tests/Unit/LongTest.php"
+seq 2000 > "$size_root/tests/Unit/AtTheCeilingTest.php"
+seq 2001 > "$size_root/tests/Fixtures/long.php"
+code=0
+out="$(CBUILD_GATES_ROOT="$size_root" CBUILD_GATES_ONLY=46 bash "$tools/gates.sh" 2>&1)" || code=$?
+if [ "$code" -eq 0 ] || ! grep -q '^tests/e2e/long.spec.ts: 2001 lines, over 2000$' <<<"$out" || ! grep -q '^tests/Unit/LongTest.php: 2001 lines' <<<"$out"; then
+	echo "Gates self-test: gate 46 did not refuse a test file over 2,000 lines:"; echo "$out"; status=1
+fi
+if grep -qE 'AtTheCeilingTest|Fixtures' <<<"$out"; then
+	echo "Gates self-test: gate 46 refused a test of 2,000 lines or a fixture:"; echo "$out"; status=1
+fi
+count=$((count + 2))
+rm -rf "$size_root"
 # The runs that measure the domain, and the benchmark, must fail when there is nothing for them to measure (D-062).
 empty="$(mktemp -d)"
 for run in analyse-domain infection coverage; do

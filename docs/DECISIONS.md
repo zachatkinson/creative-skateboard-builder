@@ -1230,6 +1230,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2775 · What's left before the first outside shop is one list in the roadmap · 2026-12-09](#d-2775--whats-left-before-the-first-outside-shop-is-one-list-in-the-roadmap--2026-12-09)
 - [D-3464 · slevomat/coding-standard types every class constant, puts constants first and sorts the use lines · 2026-12-14](#d-3464--slevomatcoding-standard-types-every-class-constant-puts-constants-first-and-sorts-the-use-lines--2026-12-14)
 - [D-3466 · The six test files over 2,000 lines are split by what they test, each test keeping its name · 2026-12-14](#d-3466--the-six-test-files-over-2000-lines-are-split-by-what-they-test-each-test-keeping-its-name--2026-12-14)
+- [D-3467 · Gate 46 refuses a test file over 2,000 lines · 2026-12-14](#d-3467--gate-46-refuses-a-test-file-over-2000-lines--2026-12-14)
 - [D-3468 · The duplication lists only shrink, but by a decision: the gate reads them at the merge base with main · 2026-12-14](#d-3468--the-duplication-lists-only-shrink-but-by-a-decision-the-gate-reads-them-at-the-merge-base-with-main--2026-12-14)
 - [D-3469 · The update's call reader hands both passes each token's neighbours, and the clone it left goes · 2026-12-14](#d-3469--the-updates-call-reader-hands-both-passes-each-tokens-neighbours-and-the-clone-it-left-goes--2026-12-14)
 - [D-3470 · A clone that lies wholly in two files' heads is no clone · 2026-12-14](#d-3470--a-clone-that-lies-wholly-in-two-files-heads-is-no-clone--2026-12-14)
@@ -27819,6 +27820,16 @@ And `tools/integration-shards.php` and `tools/e2e-shards.mjs` are the same greed
 - A clone the old files held against another file is now held by the piece or the base it moved to. Those re-paired entries come onto the tests' list admitted by this decision (D-3468). The split adds no new copy: the pieces' own repeats are the old files' own, and the shared modules removed seven clones of the 3D fixture and the store's own repeats moved with their tests. Each file is its own commit, so each commit says its own counts.
 
 **Tests.** The counts before and after, from the runners' own lists: Vitest 1,906 and 1,906 for the whole suite (the store's file 228 and its 14 pieces 228, the stage's 126 and its 7 pieces 126, the same full names); Playwright on chromium-desktop 57 and 57 for the 3D spec, 513 and 513 over every project; PHPUnit's unit suite 81 and 81 for BuilderTest; the integration classes counted without a site, StateRouteTest 77 cases (51 methods, two data providers) and 77, BuildTabTest 49 and 49. `node tools/browser-map.mjs --check`, `node tools/e2e-shards.mjs plan`, `php tools/integration-shards.php plan` and `bash tools/focused-selftest.sh` pass.
+
+**Status:** Accepted.
+
+### D-3467 · Gate 46 refuses a test file over 2,000 lines · 2026-12-14
+
+**Context.** Gate 27 holds a class in `src/` to 600 lines and `tools/gate-size-ts.mjs` the TypeScript, but nothing held a test file, and six had passed 2,000 lines (D-3466), one past 15,000. Zach asked for a size gate on the tests beside the existing ones (14 December, the lead's item 8 for lane M). Milestone 22 lowers its ceiling to 1,000.
+
+**Decision.** Gate 46: `tools/gate-size-tests.php`, beside gate 27's scanner, names every file under `tests/` of PHP, TypeScript or JavaScript over 2,000 lines, counted as `wc -l` counts them. The fixtures, the snapshots and installed packages are data and left out. There is no list of exceptions: a file over the ceiling is split by what it tests. `tests/e2e/builder.spec.ts` (15,371 lines) fails it until lane J's split lands; this lane's three files are split in the same milestone (D-3466).
+
+**Tests.** `tools/gates-selftest.sh` makes its own tree, since a snippet 2,000 lines long is no fixture to keep: a spec and a PHP test of 2,001 lines are refused, each named; one of 2,000 lines and a fixture of 2,001 are not. Red, with the ceiling set to 3,000 in a copy: "Gates self-test: gate 46 did not refuse a test file over 2,000 lines:".
 
 **Status:** Accepted.
 
