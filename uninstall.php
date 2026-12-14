@@ -26,6 +26,7 @@ if ( null === \CreativeBranding\SkateboardBuilder\Support\Requirements::platform
 	require_once __DIR__ . '/vendor/autoload.php';
 } else {
 	require_once __DIR__ . '/src/Support/Options.php';
+	require_once __DIR__ . '/src/Support/DeckLineKeys.php';
 	require_once __DIR__ . '/src/Support/ReviewLockKey.php';
 	require_once __DIR__ . '/src/Support/StoredNames.php';
 	require_once __DIR__ . '/src/Support/PackMeta.php';
@@ -36,6 +37,7 @@ if ( null === \CreativeBranding\SkateboardBuilder\Support\Requirements::platform
 	require_once __DIR__ . '/src/Support/MyBuildsAddress.php';
 	require_once __DIR__ . '/src/Support/PhotoReadings.php';
 	require_once __DIR__ . '/src/Support/ThemeClasses.php';
+	require_once __DIR__ . '/src/Support/GraphicNoteClass.php';
 	require_once __DIR__ . '/src/Support/Tables.php';
 	require_once __DIR__ . '/src/Support/LocalDisk.php';
 	require_once __DIR__ . '/src/Port/ImportExpiry.php';
