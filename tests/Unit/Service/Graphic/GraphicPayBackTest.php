@@ -51,6 +51,9 @@ final class GraphicPayBackTest extends TestCase {
 		self::assertTrue( $this->payBack->owed( self::ORDER, self::ITEM ) );
 		self::assertNull( $this->payBack->mark( self::ORDER, self::ITEM, 4, self::NOTE, self::FAILED ) );
 		self::assertSame( array( array( self::ORDER, self::ITEM, 'Too soft.' ) ), $this->lines->recorded, 'the refund, with the refusal\'s reason' );
+		// The pre-audit walkthrough's defect 5 (D-3290): WooCommerce's refund email is sent as the refund is recorded, and
+		// its deck line reads the mark, so the mark is kept first.
+		self::assertSame( array( true ), $this->lines->markedAtRecord, 'marked before the refund is recorded' );
 		self::assertSame( array( 4, '2027-01-15 08:00:00' ), self::kept( $this->lines->paidBack( self::ORDER, self::ITEM ) ) );
 		self::assertSame( array( array( self::ORDER, self::NOTE, false ) ), $this->reviews->notes, 'staff\'s note, not the shopper\'s' );
 		self::assertSame( array( 'lock', 'unlock' ), $this->reviews->locks, 'under the line\'s hold' );
@@ -86,7 +89,7 @@ final class GraphicPayBackTest extends TestCase {
 	public function test_a_refund_woocommerce_does_not_record_leaves_the_line_owed_and_says_why(): void {
 		$this->lines->failure = 'The amount is too much.';
 		self::assertSame( PayBackRefusal::NotRecorded, $this->payBack->mark( self::ORDER, self::ITEM, 4, self::NOTE, self::FAILED ) );
-		self::assertNull( $this->lines->paidBack( self::ORDER, self::ITEM ) );
+		self::assertNull( $this->lines->paidBack( self::ORDER, self::ITEM ), 'the mark kept for the refund is taken back' );
 		self::assertSame( array( array( self::ORDER, 'Not recorded: The amount is too much.', false ) ), $this->reviews->notes );
 		self::assertTrue( $this->payBack->owed( self::ORDER, self::ITEM ), 'to try again' );
 		self::assertSame( array(), $this->reviews->locked );

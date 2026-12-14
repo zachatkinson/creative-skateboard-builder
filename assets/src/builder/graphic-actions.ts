@@ -28,7 +28,8 @@ export function chunk(): Promise< Chunk > {
 
 /**
  * Hand the chunk what the shopper asked, once it is in; where it fails to load, the fallback, else nothing: the press
- * is lost, and the next one loads the chunk again.
+ * is lost, and the next one loads the chunk again. A fault in what the chunk was asked is reported, not left as a
+ * rejection no one handles (ALL-H-8, D-3346).
  *
  * @param asked    What to do with the chunk.
  * @param fallback What to do without it.
@@ -37,17 +38,17 @@ function using(
 	asked: ( editor: Chunk ) => unknown,
 	fallback: () => void = () => undefined
 ): void {
-	chunk().then( asked, fallback );
+	chunk().then( asked, fallback ).catch( reportError );
 }
 
 /**
  * Hand the chunk a pointer's move or lift where it is in or on its way, as a drag starts with a pointer down; where it
- * fails to load, the move is lost, as a press is (the 1.10.0 audit's ALL-H-3).
+ * fails to load, the move is lost, as a press is (the 1.10.0 audit's ALL-H-3), and a fault in it reported (ALL-H-8).
  *
  * @param asked What to do with the chunk.
  */
 function underway( asked: ( editor: Chunk ) => unknown ): void {
-	void loading?.then( asked, () => undefined );
+	void loading?.then( asked, () => undefined ).catch( reportError );
 }
 
 /**

@@ -44,6 +44,33 @@ check "a lone shard downloaded straight into the folder is read" "verify '$work/
 cp -R "$work/pass/unit" "$work/pass/twice"
 check "a shard reported twice fails" "! verify '$work/pass' no-js && grep -qF 'are [1, 1], not 1 to 1' '$work/out'"
 
+# The 1.11.0 audit's ALL-I2-1 (D-3350): the times are weighed from a green run's shard reports, the longest leg kept, and
+# the plan fails once more than a quarter of the specs are listed by no project. A tree of its own, as the script reads
+# tools/e2e-shards.json and tests/e2e from where it runs.
+tree="$work/tree"
+mkdir -p "$tree/tools" "$tree/tests/e2e"
+for spec in a b c d; do : > "$tree/tests/e2e/$spec.spec.ts"; done
+printf '{"shards":{"no-js":1},"elsewhere":[],"seconds":{"no-js":{"tests/e2e/a.spec.ts":1}}}\n' > "$tree/tools/e2e-shards.json"
+e2e() { ( cd "$tree" && node "$OLDPWD/tools/e2e-shards.mjs" "$@" ) > "$work/out" 2>&1; }
+check "the plan fails where more than a quarter of the specs are listed by no project, saying to weigh (ALL-I2-1)" \
+	"! e2e plan && grep -qF '3 of 4 spec files are listed by no project' '$work/out' && grep -qF 'weigh' '$work/out'"
+# timed <dir> <ms of a> <ms of b>: one leg's shard of no-js, a.spec.ts's two tests and b.spec.ts's one.
+timed() {
+	mkdir -p "$1"
+	echo '{"project":"no-js","shard":1}' > "$1/meta.json"
+	jq -nc --argjson a "$2" --argjson b "$3" '{suites: [{title: "a.spec.ts", specs: [{title: "one", file: "a.spec.ts", tests: [{projectName: "no-js", results: [{duration: ($a - 500)}]}]}, {title: "two", file: "a.spec.ts", tests: [{projectName: "no-js", results: [{duration: 500}]}]}], suites: [{title: "b", specs: [{title: "three", file: "b.spec.ts", tests: [{projectName: "no-js", results: [{duration: $b}]}]}]}]}]}' > "$1/report.json"
+}
+timed "$work/run/unit-newest--no-js-1" 2500 1000
+timed "$work/run/unit-oldest--no-js-1" 4000 200
+check "weigh writes each file's seconds from the shard reports, the longest leg kept (ALL-I2-1)" \
+	"e2e weigh '$work/run' && [ \"\$(jq -c '.seconds' '$tree/tools/e2e-shards.json')\" = '{\"no-js\":{\"tests/e2e/a.spec.ts\":4,\"tests/e2e/b.spec.ts\":1}}' ] && [ \"\$(jq -c '.shards' '$tree/tools/e2e-shards.json')\" = '{\"no-js\":1}' ]"
+printf '{"shards":{"no-js":1,"rtl":1},"elsewhere":[],"seconds":{"no-js":{"tests/e2e/a.spec.ts":1},"rtl":{"tests/e2e/a.spec.ts":1}}}\n' > "$tree/tools/e2e-shards.json"
+cp "$tree/tools/e2e-shards.json" "$work/before.json"
+check "a run with a project missing writes nothing, naming it (ALL-I2-1)" \
+	"! e2e weigh '$work/run' && grep -qF 'No report in' '$work/out' && grep -qF 'rtl' '$work/out' && cmp -s '$work/before.json' '$tree/tools/e2e-shards.json'"
+printf '{"shards":{"no-js":1},"elsewhere":["tests/e2e/d.spec.ts"],"seconds":{"no-js":{"tests/e2e/a.spec.ts":1,"tests/e2e/b.spec.ts":2}}}\n' > "$tree/tools/e2e-shards.json"
+check "and passes with a quarter or fewer unlisted (ALL-I2-1)" "e2e plan"
+
 if [ "$fail" -ne 0 ]; then
 	echo "e2e-shards selftest: FAILED"
 	exit 1

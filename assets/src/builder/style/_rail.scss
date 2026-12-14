@@ -161,7 +161,7 @@
 		> [aria-hidden="true"] {
 		position: absolute;
 		inset-block-start: 100%;
-		left: 50%;
+		inset-inline-start: 50%;
 		padding-block-start: $gap-hair;
 		transform: translateX(-50%);
 		color: var(--cbuild-text);

@@ -98,18 +98,7 @@ fi
 # shellcheck source=tools/ports.sh
 source tools/ports.sh
 # The lane's own lock, as verify.sh takes it (D-567, D-918).
-case "$CBUILD_PORT" in
-	8898) lane=1 ;;
-	8900) lane=2 ;;
-	8902) lane=3 ;;
-	*) lane='' ;;
-esac
-if [ -n "$lane" ]; then
-	case " ${CBUILD_LANES_HELD:-} " in
-		*" $lane "*) ;;
-		*) exec bash tools/lane.sh "$lane" --no-wait bash tools/handback.sh "$@" ;;
-	esac
-fi
+in_own_lane tools/handback.sh "$@"
 
 read -r -a composer <<< "${CBUILD_COMPOSER:-composer}"
 read -r -a npm <<< "${CBUILD_NPM:-npm}"

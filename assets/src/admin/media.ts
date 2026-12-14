@@ -95,7 +95,7 @@ function takeOff( doc: Document, remove: HTMLButtonElement ): void {
 	}
 	remove.hidden = true;
 	doc.querySelector< HTMLElement >(
-		`${ CHOOSE }[data-cbuild-layer="${ input.id }"]`
+		`${ CHOOSE }[data-cbuild-layer="${ CSS.escape( input.id ) }"]`
 	)?.focus();
 }
 
@@ -145,7 +145,7 @@ function fill( doc: Document, input: HTMLInputElement, chosen: Chosen ): void {
 		image.hidden = false;
 	}
 	doc.querySelectorAll< HTMLButtonElement >(
-		`${ REMOVE }[data-cbuild-remove-layer="${ input.id }"]`
+		`${ REMOVE }[data-cbuild-remove-layer="${ CSS.escape( input.id ) }"]`
 	).forEach( ( shown ) => removable( doc, shown ) );
 }
 

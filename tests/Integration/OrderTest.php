@@ -481,7 +481,6 @@ final class OrderTest extends CartTestCase {
 	// The 1.6.0 audit's S10-5 (D-1177): the kit's line keeps its assembly and its build under keys that are codes, and
 	// words them as it is shown, so an order placed in French reads in English on a screen in English.
 	public function test_an_order_placed_under_french_reads_in_english_under_english(): void {
-		add_filter( 'get_available_languages', static fn( array $languages ): array => array_merge( $languages, array( 'fr_CA' ) ) );
 		$french = array(
 			'Assembly' => 'Assemblage',
 			'Build'    => 'Montage',
@@ -490,15 +489,8 @@ final class OrderTest extends CartTestCase {
 		);
 		$words  = static fn( string $translation, string $text ): string => 'fr_CA' === determine_locale() ? ( $french[ $text ] ?? $translation ) : $translation;
 		add_filter( 'gettext_creative-skateboard-builder', $words, 10, 2 );
-		$GLOBALS['wp_locale_switcher'] = new \WP_Locale_Switcher();
-		$GLOBALS['wp_locale_switcher']->init();
 		$this->added( true );
-		self::assertTrue( switch_to_locale( 'fr_CA' ) );
-		try {
-			$order = $this->classic();
-		} finally {
-			restore_previous_locale();
-		}
+		$order = \CreativeBranding\SkateboardBuilder\Tests\Support\InFrench::during( fn() => $this->classic() );
 		$item = self::told( wc_get_order( $order->get_id() ) )[0]['item'];
 		self::assertSame( 'en_US', determine_locale() );
 		$shown = self::screen( $item );

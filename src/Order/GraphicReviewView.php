@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PaidBack;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PlacedArt;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintFloor;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintBand;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtView;
@@ -25,6 +26,7 @@ use CreativeBranding\SkateboardBuilder\Port\PrintJobs;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
 use CreativeBranding\SkateboardBuilder\Service\PlacedGraphic;
+use CreativeBranding\SkateboardBuilder\Words\PaidBackWords;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
 use CreativeBranding\SkateboardBuilder\Words\UnpaidWords;
 use WC_Order;
@@ -109,6 +111,8 @@ final class GraphicReviewView {
 			'state'     => ReviewWords::state( $review->state, $review->refunded, $review->byHand, PaidBackLine::day( $product ) ),
 			// The mark is offered while the shop owes the deck by hand (#330, D-3176).
 			'owed'      => PaidBack::owed( $review, PaidBackLine::of( $product ) ),
+			// Ticked before the mark is sent, as WooCommerce's own refund asks first (D-3295).
+			'confirm'   => PaidBackWords::confirm(),
 			'reason'    => ReviewWords::told( $review->reason ),
 			'decided'   => $decided,
 			// The refusal button says how the deck is paid back, asked only while it is offered (D-3161).
@@ -123,6 +127,9 @@ final class GraphicReviewView {
 			'shown'     => null === $graphic ? '' : GraphicShown::address( $line->token, $order->get_id() ),
 			'art'       => $art,
 			'dpi'       => $line->dpi,
+			// Under the sharp line, the cart ordered it once the shopper confirmed it may print a little soft, as one under
+			// the floor isn't ordered (#323, D-3182; the pre-audit walkthrough's defect 12, D-3293).
+			'soft'      => $line->dpi < PrintBand::SHARP,
 			'action'    => admin_url( 'admin-post.php' ),
 			'nonce'     => wp_create_nonce( GraphicReviewActions::nonce( $order->get_id(), $item ) ),
 			'download'  => $approved && '' !== $file ? GraphicReviewActions::download( $order->get_id(), $item ) : '',

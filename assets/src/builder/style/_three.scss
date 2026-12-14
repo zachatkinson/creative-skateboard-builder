@@ -161,20 +161,11 @@
 	@include cbuild-pressed;
 }
 
-/* One wording of the hint: a phone's gestures where the pointer is coarse, the keys where it is fine (F49, D-589). */
-.cbuild-3d__keys-touch {
-	display: none;
-}
-
-@media (pointer: coarse) {
-	.cbuild-3d__keys-touch {
-		display: inline;
-	}
-
-	.cbuild-3d__keys-fine {
-		display: none;
-	}
-}
+// One wording of the hint, by the pointer (F49, D-589).
+@include cbuild-pointer-wording(
+	".cbuild-3d__keys-touch",
+	".cbuild-3d__keys-fine"
+);
 
 :where(.cbuild-3d__places, .cbuild-3d__moves, .cbuild-3d__tricks) {
 	display: flex;

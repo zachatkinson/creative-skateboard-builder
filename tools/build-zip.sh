@@ -6,7 +6,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 main=creative-skateboard-builder.php
 version="$(grep -E '^ \* Version:' "$main" | awk '{print $3}')"
-constant="$(grep -E "define\( 'CBUILD_VERSION'" "$main" | sed -E "s/.*'CBUILD_VERSION', '([^']+)'.*/\1/")"
+# shellcheck source=tools/plugin-version.sh
+. tools/plugin-version.sh
+constant="$(plugin_version "$main")"
 stable="$(grep -E '^Stable tag:' readme.txt | awk '{print $3}')"
 package="$(node -p "require('./package.json').version")"
 for other in "$constant" "$stable" "$package"; do

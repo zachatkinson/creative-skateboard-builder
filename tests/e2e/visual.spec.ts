@@ -68,7 +68,19 @@ async function still( on: Page, width: number, height: number ) {
 		),
 	} );
 	await on.evaluate( async () => {
-		await document.fonts.ready;
+		// #317 (D-3277): `document.fonts.ready` holds the faces loading when it is read, and a face the page first asks
+		// for at a later layout, as the screen grows to the page's height, is not among them: Storefront dark's start
+		// was shot with every word a shade off, then passed alone. The page is laid out and drawn, two frames, before
+		// the fonts are awaited, and again while a face is still loading.
+		const frames = () =>
+			new Promise( ( done ) =>
+				requestAnimationFrame( () => requestAnimationFrame( done ) )
+			);
+		do {
+			void document.documentElement.getBoundingClientRect();
+			await frames();
+			await document.fonts.ready;
+		} while ( 'loaded' !== document.fonts.status );
 		await Promise.all(
 			[
 				...document.querySelectorAll< HTMLImageElement >(

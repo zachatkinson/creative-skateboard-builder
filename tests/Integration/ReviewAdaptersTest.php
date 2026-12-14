@@ -17,6 +17,8 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Port\LineRefunds;
 use CreativeBranding\SkateboardBuilder\Port\OrderNotes;
 use CreativeBranding\SkateboardBuilder\Port\OrderStanding;
+use CreativeBranding\SkateboardBuilder\Port\PaidBackLines;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PaidBack;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use WC_Order;
 use WC_Product_Simple;
@@ -130,5 +132,20 @@ final class ReviewAdaptersTest extends IntegrationTestCase {
 		self::assertSame( '', $refunds->refund( $order->get_id() + 1000, $item, 'Not printable.', 'By hand.' ) );
 		self::assertSame( array(), $other->get_refunds() );
 		self::assertSame( array(), $order->get_refunds() );
+	}
+
+	// D-3290: the mark is kept before its refund is recorded, so WooCommerce's refund email reads it; where the refund
+	// isn't recorded, the mark is taken back, and the line is owed again.
+	public function test_a_lines_paid_back_mark_is_kept_and_taken_back(): void {
+		$lines            = $this->service( PaidBackLines::class );
+		[ $order, $item ] = self::ordered( '10' );
+		$id               = $order->get_id();
+		$lines->keep( $id, $item, new PaidBack( 3, new \DateTimeImmutable( '2026-12-14 10:00:00', new \DateTimeZone( 'UTC' ) ) ) );
+		self::assertSame( 3, $lines->paidBack( $id, $item )?->by );
+		$lines->forget( $id, $item );
+		self::assertNull( $lines->paidBack( $id, $item ) );
+		self::assertSame( '', wc_get_order( $id )?->get_item( $item )?->get_meta( '_cbuild_graphic_paid_back', true ), 'gone from the line' );
+		$lines->forget( $id, $item + 1000 );
+		self::assertNull( $lines->paidBack( $id, $item + 1000 ), 'a line the order hasn\'t: nothing to take back' );
 	}
 }

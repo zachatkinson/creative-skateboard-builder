@@ -64,6 +64,8 @@ final class Save {
 			$sent['picture']['layers'] = Picture::layers( $sent['picture']['layers'] ?? null );
 		}
 
+		// From 1.11.0 the Layout card's Use the shop's defaults sends every feature as Shop default (#347, D-3270).
+		$sent  = FollowShop::sent( $sent );
 		$whole = '1' === ( $sent[ BuildTab::END ] ?? '' );
 		unset( $sent[ BuildTab::END ] );
 

@@ -64,6 +64,15 @@ final class PaidBackWords {
 	}
 
 	/**
+	 * The box's confirmation beside Mark as paid back, which the press needs (D-3295).
+	 *
+	 * @since 1.11.0
+	 */
+	public static function confirm(): string {
+		return __( 'I have paid the shopper back for this deck.', 'creative-skateboard-builder' );
+	}
+
+	/**
 	 * Why a mark was not taken.
 	 *
 	 * @since 1.11.0
@@ -76,6 +85,7 @@ final class PaidBackWords {
 			PayBackRefusal::Paid        => __( 'This deck was marked as paid back already. Reload the order to see when.', 'creative-skateboard-builder' ),
 			PayBackRefusal::Busy        => __( 'This deck is being marked or decided in another window. Reload the order in a moment to see how it went.', 'creative-skateboard-builder' ),
 			PayBackRefusal::NotRecorded => __( 'WooCommerce couldn\'t record the deck\'s refund, so it isn\'t marked as paid back. Check the order\'s notes, then try again.', 'creative-skateboard-builder' ),
+			PayBackRefusal::Unconfirmed => __( 'Tick the box to say you have paid the shopper back, then press Mark as paid back.', 'creative-skateboard-builder' ),
 		};
 	}
 }

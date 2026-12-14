@@ -69,7 +69,7 @@ final class PaidBackTest extends TestCase {
 
 	public function test_why_a_mark_was_not_taken_has_a_code_of_its_own(): void {
 		self::assertSame(
-			array( 'cbuild_graphic_payback_missing', 'cbuild_graphic_payback_paid', 'cbuild_graphic_payback_busy', 'cbuild_graphic_payback_not_recorded' ),
+			array( 'cbuild_graphic_payback_missing', 'cbuild_graphic_payback_paid', 'cbuild_graphic_payback_busy', 'cbuild_graphic_payback_not_recorded', 'cbuild_graphic_payback_unconfirmed' ),
 			array_map( static fn( PayBackRefusal $refusal ): string => $refusal->value, PayBackRefusal::cases() )
 		);
 	}

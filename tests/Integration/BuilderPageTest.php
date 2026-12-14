@@ -239,11 +239,14 @@ final class BuilderPageTest extends IntegrationTestCase {
 		$radios = $dom->query( '//input[@type="radio" and @name="cbuild[deck]"]' );
 		self::assertSame( array( '0' ), array_map( static fn( $radio ) => $radio->getAttribute( 'value' ), iterator_to_array( $radios ) ), 'The width first (D-241): no deck until one is pressed, and None, which the deck step hides.' );
 
-		$dom    = self::dom( $this->kitPage( array( '_width' => '8in' ) ) );
+		// The 1.10.0 audit's ALL-P-1 (D-3278): the markup checked is this render's, which lists the deck, not the first.
+		$html   = $this->kitPage( array( '_width' => '8in' ) );
+		$dom    = self::dom( $html );
 		$radios = $dom->query( '//input[@type="radio" and @name="cbuild[deck]"]' );
 		self::assertSame( array( (string) $this->parts['deck 8.0'], '0' ), array_map( static fn( $radio ) => $radio->getAttribute( 'value' ), iterator_to_array( $radios ) ), 'The width’s deck, then None.' );
 		self::assertSame( 'Choose Deck 8.0 & co', $radios->item( 0 )->getAttribute( 'aria-label' ), 'A name is plain text, escaped as an attribute and read back.' );
 		self::assertStringNotContainsString( '<b>co</b>', $html, 'A part\'s name is text, never markup.' );
+		self::assertStringContainsString( 'Deck 8.0 &amp; co', $html, 'and is in this render, the one that lists the deck' );
 		self::assertSame( '$60.00', self::text( $dom, '//li[contains(@class,"cbuild-card")][1]//span[@class="cbuild-card__price"]' ), 'the full price (D-249)' );
 		self::assertNotNull( $dom->query( '//li[contains(@class,"cbuild-card")][1]//span[@class="cbuild-card__delta"][@hidden]' )->item( 0 ), 'and no change before the step has a pick' );
 		self::assertSame( 'Next: Trucks', self::text( $dom, '//button[@name="cbuild[step]"]' ) );

@@ -375,9 +375,22 @@ $cbuild_surface = array(
 		array_merge(
 			cbuild_api_matches( array_merge( cbuild_api_files( $cbuild_root . '/src/Rest', '.php' ), cbuild_api_files( $cbuild_root . '/src/Abilities', '.php' ) ), "/(?:new WP_Error\\(\\s*|'code'\\s*=>\\s*|LimitAnswer::refusal\\(\\s*|self::refusal\\(\\s*)'(cbuild_[a-z0-9_]+)'/" ),
 			cbuild_api_cases( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\UploadRefusal' ),
-			cbuild_api_source_const( $cbuild_root . '/src/Rest/GraphicAnswers.php', 'STALE' )
+			cbuild_api_source_const( $cbuild_root . '/src/Rest/GraphicAnswers.php', 'STALE' ),
+			// From 1.11.0 also the editor's refusal where the host has no image editor, a constant of the domain's (ALL-M-1).
+			cbuild_api_source_const( $cbuild_root . '/src/Domain/Graphic/EditorRefused.php', 'CODE' )
 		)
 	),
+	// The 1.11.0 audit's ALL-M-1 (D-3351): the graphic's codes HOOKS.md publishes that no group read. Why the Store API
+	// refuses a deck's graphic at the cart; why staff's review or Mark as paid back was refused, sent back as
+	// `cbuild_graphic_said`; and the emails' IDs, which WooCommerce's settings and a plugin's filters name.
+	'graphic_order_refusals'  => cbuild_api_cases( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\OrderRefusal' ),
+	'graphic_review_refusals' => cbuild_api_sorted(
+		array_merge(
+			cbuild_api_cases( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\ReviewRefusal' ),
+			cbuild_api_cases( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\PayBackRefusal' )
+		)
+	),
+	'emails'                  => cbuild_api_matches( cbuild_api_files( $cbuild_root . '/src/Order/Email', '.php' ), "/parent::__construct\\(\\s*'(cbuild_[a-z0-9_]+)'/" ),
 	'abilities'             => cbuild_api_abilities( $cbuild_php ),
 	'cli_commands'          => cbuild_api_matches( $cbuild_php, "/WP_CLI::add_command\\(\\s*'([^']+)'/" ),
 	'blocks'                => $cbuild_blocks,
@@ -420,8 +433,17 @@ $cbuild_surface = array(
 	),
 	'css_classes'           => cbuild_api_list( $cbuild_theme, 'all' ),
 	'dom_events'            => cbuild_api_matches( $cbuild_assets, "/'(cbuild:[a-z0-9-]+)'/" ),
-	// Defined in the stylesheets, read there with var(), or set by the script: a theme may set any of them.
-	'css_properties'        => cbuild_api_matches( array_merge( cbuild_api_files( $cbuild_root . '/assets/src', '.scss' ), $cbuild_assets ), '/(?:^\s*|var\(|Property\(\s*\')(--cbuild-[a-z0-9-]+)/m' ),
+	// Defined in the stylesheets, read there with var(), or set by the script: a theme may set any of them. The sheets
+	// printed inline that the builder's stylesheet takes in are its too: from 1.11.0 the layer's place is read there
+	// alone (ALL-H-1, D-3340).
+	'css_properties'        => cbuild_api_matches(
+		array_merge(
+			cbuild_api_files( $cbuild_root . '/assets/src', '.scss' ),
+			array_map( static fn( string $sheet ): string => $cbuild_root . '/assets/src/inline/' . $sheet . '.css', cbuild_api_matches( cbuild_api_files( $cbuild_root . '/assets/src/builder', '.scss' ), '/@use "\.\.\/\.\.\/inline\/([a-z-]+)"/' ) ),
+			$cbuild_assets
+		),
+		'/(?:^\s*|var\(|Property\(\s*\')(--cbuild-[a-z0-9-]+)/m'
+	),
 );
 
 // The kit's document schemas. The digest is of the decoded document with its keys sorted, so re-indenting a file
@@ -640,13 +662,17 @@ foreach ( $cbuild_import_files as $cbuild_import_file ) {
 $cbuild_surface['import_codes'] = cbuild_api_sorted( array_values( array_unique( $cbuild_import_codes ) ) );
 // When a group joined the snapshot, where its items shipped before it: the changelog is checked from then on.
 $cbuild_joined = array(
-	'check_codes'  => '1.7.0',
-	'import_codes' => '1.9.0',
+	'check_codes'             => '1.7.0',
+	'import_codes'            => '1.9.0',
+	'graphic_order_refusals'  => '1.11.0',
+	'graphic_review_refusals' => '1.11.0',
+	'emails'                  => '1.11.0',
 );
 // An item that shipped before the snapshot read it: its released entry is left as it was (D-2316).
 $cbuild_joined_items = array(
-	'pack_faces_fall_back' => '1.9.0',
-	'pack_on_size'         => '1.10.0',
+	'pack_faces_fall_back'     => '1.9.0',
+	'pack_on_size'             => '1.10.0',
+	'cbuild_graphic_no_editor' => '1.11.0',
 );
 
 // Groups that describe another group's items, or whose values are too plain a word to look for in the docs, and are

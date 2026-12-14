@@ -142,4 +142,13 @@ site wp-env-other-1a2b "$other" 8900 8901 8910
 CBUILD_DOCKER=false run 2
 check "no Docker answering lets it run" '[ "$code" = 0 ] && [ -e "$ran" ]'
 
+# The 1.11.0 audit's ALL-I-7 (D-3353): tools/ports.sh's lane_of_port, which verify.sh, handback.sh and full-set.sh read,
+# is lane.sh's table backwards, so the two cannot drift apart.
+: > "$work/docker/ps"
+for n in 1 2 3; do
+	check "lane_of_port names lane $n from the port lane.sh gives it (ALL-I-7)" \
+		"[ \"\$(bash tools/lane.sh $n bash -c 'source tools/ports.sh; lane_of_port \"\$CBUILD_PORT\"' 2> /dev/null)\" = $n ]"
+done
+check "and nothing for a port no lane's (ALL-I-7)" "[ -z \"\$(bash -c 'source tools/ports.sh; lane_of_port 8899')\" ]"
+
 [ "$fail" -eq 0 ] && echo "lane.sh's ports: every case holds." || exit 1

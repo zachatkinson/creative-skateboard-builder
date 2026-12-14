@@ -33,10 +33,10 @@ final class TermField {
 	 *
 	 * @since 1.11.0
 	 *
-	 * @param string                                                                                                                                                             $name  The term.
-	 * @param array{label: string, type: string, note: string, help: string, options?: array<array-key, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string} $term  Its description, as `Terms::described()` gives it.
-	 * @param string                                                                                                                                                             $value What it shows.
-	 * @param UploadCap|null                                                                                                                                                     $cap   The site's upload limit; null for none.
+	 * @param string                                                                                                                                                                                   $name  The term.
+	 * @param array{label: string, type: string, note: string, help: string, options?: array<array-key, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string, placeholder?: string} $term  Its description, as `Terms::described()` gives it.
+	 * @param string                                                                                                                                                                                   $value What it shows.
+	 * @param UploadCap|null                                                                                                                                                                           $cap   The site's upload limit; null for none.
 	 */
 	public static function of( string $name, array $term, string $value, ?UploadCap $cap = null ): Field {
 		$type = match ( true ) {
@@ -59,6 +59,10 @@ final class TermField {
 		}
 		if ( 'textarea' === $term['type'] ) {
 			$field = $field->control( 'textarea' );
+		}
+		// From 1.11.0 the reasons' field shows the plugin's three while it is empty (#353, D-3274).
+		if ( isset( $term['placeholder'] ) ) {
+			$field = $field->placeholder( $term['placeholder'] );
 		}
 		if ( isset( $term['most'] ) ) {
 			return $field->rules( required: true, min: $term['min'] ?? null, max: $term['most'] );

@@ -22,7 +22,8 @@ use PHPUnit\Framework\TestCase;
  * #343 (D-3172; spec: The editor (A2), The server decides): a placement is kept where the placed and turned graphic still
  * covers the deck's bleed, as the editor draws it, its ends round, so any part of a large or turned picture can be slid
  * onto the deck. A placement 1.10.0 kept, its middle on the bleed, is kept as it was. One that does neither goes to the
- * nearer of the two: the covering place nearest it, or its middle held on the bleed, as before.
+ * nearer of the two: the covering place nearest it, or its middle held on the bleed, as before; but not to the hold where
+ * it would move the middle along an axis the covering place keeps as released (D-3299).
  */
 final class CoveringTest extends TestCase {
 
@@ -55,7 +56,10 @@ final class CoveringTest extends TestCase {
 		yield 'two micrometres toward the tail past it' => array( new Placement( -599971, 90427, 1000000, 90 ), new Placement( -599971, 90425, 1000000, 90 ) );
 		yield 'two micrometres toward the nose past it' => array( new Placement( -599971, -90427, 1000000, 90 ), new Placement( -599971, -90425, 1000000, 90 ) );
 		yield 'its middle on the bleed, kept though an end is bare, as 1.10.0 kept it' => array( new Placement( 0, 200000, 1000000, 90 ), new Placement( 0, 200000, 1000000, 90 ) );
-		yield 'far off the nose, where the middle\'s hold is nearer than the covering place' => array( new Placement( -599971, -9999999, 1000000, 90 ), new Placement( -107950, -409575, 1000000, 90 ) );
+		// Its middle across where it covers, far off the nose: the hold is nearer, but would move it across too, which
+		// was not what broke cover. Only the nose's axis is brought back (the pre-audit walkthrough's defect 8, D-3299).
+		yield 'far off the nose, kept across where it covers, not moved to the middle\'s hold' => array( new Placement( -599971, -9999999, 1000000, 90 ), new Placement( -599971, -90425, 1000000, 90 ) );
+		yield 'dragged down past covering, kept across where it was released' => array( new Placement( -164042, 225048, 1000000, 90 ), new Placement( -164042, 90425, 1000000, 90 ) );
 		yield 'far off the rail, where the covering place is nearer' => array( new Placement( -9999999, 50000, 1000000, 90 ), new Placement( -599971, 50000, 1000000, 90 ) );
 	}
 
@@ -95,7 +99,8 @@ final class CoveringTest extends TestCase {
 		$art = new ArtSize( 1000, 9000 );
 		self::assertEquals( new Placement( 0, 500000, 215900, 0 ), Covering::kept( self::deck(), $art, new Placement( 10, 500000, 215900, 0 ) ), 'the covering place, ten from it, is nearer than the hold, 90,425 away' );
 		self::assertEquals( new Placement( 1, 500000, 215900, 0 ), Covering::kept( self::deck(), $art, new Placement( 1, 500000, 215900, 0 ) ), 'a micrometre off it' );
-		self::assertEquals( new Placement( 107950, 409575, 215900, 0 ), Covering::kept( self::deck(), $art, new Placement( 200000, 500000, 215900, 0 ) ), 'the hold, nearer' );
+		self::assertEquals( new Placement( 107950, 0, 215900, 0 ), Covering::kept( self::deck(), $art, new Placement( 200000, 0, 215900, 0 ) ), 'the hold, nearer, moving it only across' );
+		self::assertEquals( new Placement( 0, 500000, 215900, 0 ), Covering::kept( self::deck(), $art, new Placement( 200000, 500000, 215900, 0 ) ), 'along where it covers: only across brought back, not to the hold (D-3299)' );
 	}
 
 	public function test_where_the_two_are_as_near_the_middles_hold_is_kept(): void {
@@ -110,7 +115,8 @@ final class CoveringTest extends TestCase {
 		$tall = new ArtSize( 1000, 9000 );
 		self::assertEquals( new Placement( 0, 500000, 215900, 0 ), Covering::kept( self::deck(), $tall, new Placement( 10, 500000, 215900, 0 ) ), 'the covering place, ten away, is nearer than the hold, 90,425 away' );
 		self::assertEquals( new Placement( 1, 500000, 215900, 0 ), Covering::kept( self::deck(), $tall, new Placement( 1, 500000, 215900, 0 ) ), 'a micrometre off it' );
-		self::assertEquals( new Placement( 107950, 409575, 215900, 0 ), Covering::kept( self::deck(), $tall, new Placement( 200000, 500000, 215900, 0 ) ), 'the hold, nearer' );
+		self::assertEquals( new Placement( 107950, 0, 215900, 0 ), Covering::kept( self::deck(), $tall, new Placement( 200000, 0, 215900, 0 ) ), 'the hold, nearer, moving it only across' );
+		self::assertEquals( new Placement( 0, 500000, 215900, 0 ), Covering::kept( self::deck(), $tall, new Placement( 200000, 500000, 215900, 0 ) ), 'along where it covers: only across brought back (D-3299)' );
 		// Far past the tail, the covering place's end, 1,438,025 away, is nearer than the hold's, 1,590,425.
 		self::assertEquals( new Placement( 0, 561975, 215900, 0 ), Covering::kept( self::deck(), $tall, new Placement( 10, 2000000, 215900, 0 ) ) );
 		// 819,150 long is the bleed's length: along, its middle may be on the middle line alone.
@@ -154,6 +160,24 @@ final class CoveringTest extends TestCase {
 	#[DataProvider( 'bares' )]
 	public function test_the_edges_a_placement_leaves_bare( Placement $placement, array $edges ): void {
 		self::assertSame( $edges, Covering::bare( self::deck(), self::poster(), $placement ) );
+	}
+
+	// The pre-audit walkthrough's defect 9 (D-3298): at Fit to deck the editor said the same edges "may be cut off" and
+	// were left "blank". Where an edge is bare, its blank is what the shopper can put right, with Fill to edges; the
+	// safe area's line names only the edges the graphic passes it at and covers.
+	public function test_the_safe_areas_line_names_only_edges_the_graphic_covers(): void {
+		$all = SafeEdge::cases();
+		self::assertSame( array(), Covering::cutOff( $all, $all ), 'Fit to deck: every edge bare, none said cut off' );
+		self::assertSame( array( SafeEdge::Left, SafeEdge::Right ), Covering::cutOff( $all, array( SafeEdge::Nose, SafeEdge::Tail ) ) );
+		self::assertSame( $all, Covering::cutOff( $all, array() ), 'Fill to edges: covered, each edge may be cut off' );
+		self::assertSame( array( SafeEdge::Tail ), Covering::cutOff( array( SafeEdge::Tail ), array( SafeEdge::Nose ) ) );
+		self::assertSame( array(), Covering::cutOff( array(), $all ) );
+		// The poster at Fit to deck, as the editor places an upload: past the safe area at each edge, and each left bare.
+		$deck = self::deck();
+		$fit  = \CreativeBranding\SkateboardBuilder\Domain\Graphic\Framing::fit( $deck, self::poster(), 0 );
+		$past = PlacedArt::check( $deck, self::poster(), $fit )->edges;
+		self::assertNotSame( array(), $past );
+		self::assertSame( array(), Covering::cutOff( $past, Covering::bare( $deck, self::poster(), $fit ) ) );
 	}
 
 	public function test_a_graphic_smaller_than_the_deck_leaves_each_edge_it_doesnt_reach_bare(): void {

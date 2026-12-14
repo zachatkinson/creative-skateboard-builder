@@ -475,6 +475,10 @@ final class SettingsPageTest extends IntegrationTestCase {
 		self::assertMatchesRegularExpression( '/\smaxlength="3"\s/', $dpi[0] );
 		self::assertMatchesRegularExpression( '/\sinputmode="numeric"\s/', $dpi[0] );
 		self::assertStringNotContainsString( 'maxlength="0"', $defaults );
+		// Cowork's 1.10.0 review, #353 (D-3274): with no script the empty reasons show the plugin's three, one a line.
+		self::assertSame( 1, preg_match( '/<textarea[^>]*id="cbuild-terms-graphic_refusals"[^>]*>/s', $defaults, $reasons ) );
+		self::assertStringContainsString( 'placeholder="The graphic uses art you don&#039;t own or have permission to print.' . "\n" . 'The graphic is too low in resolution to print well on the deck.' . "\n" . 'The graphic shows something the shop doesn&#039;t print."', $reasons[0] );
+		self::assertSame( 1, substr_count( $defaults, 'placeholder=' ), 'the one field with a placeholder' );
 
 		$this->terms( 'shop_manager', $printing );
 		$stored = get_option( Options::SETTINGS );
@@ -846,6 +850,19 @@ final class SettingsPageTest extends IntegrationTestCase {
 		ob_start();
 		$this->page()->termsField( array( 'group' => 'printing' ) );
 		self::assertMatchesRegularExpression( '/id="cbuild-terms-graphic_print_dpi"[^>]*value="300"/', (string) ob_get_clean(), 'a page built without it reads the stored settings, as 1.10.0\'s container builds it' );
+	}
+
+	// Cowork's 1.10.0 review, #347 (D-3270): the settings screen says why a kit isn't on the shop's defaults, and where
+	// the box that puts it on them is.
+	public function test_the_settings_screen_says_why_a_kit_is_not_on_the_defaults_and_where_to_put_it_on_them(): void {
+		\CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory::kit( 'Kit of its own', array( Options::META_KIT_SETTINGS => array( 'shop_switches' => array() ) ) );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$page = $this->page()->withSwitches( $this->service( \CreativeBranding\SkateboardBuilder\Port\ShopDefaults::class ) );
+		ob_start();
+		$page->output();
+		$html = (string) ob_get_clean();
+		self::assertStringContainsString( 'The default for each kit feature that its Build tab sets to Shop default. A new kit starts on these. A kit set up before these defaults existed keeps its own features, and is listed under the cards.', $html, 'the card says which kits it reaches' );
+		self::assertStringContainsString( 'To put every feature of a kit on them, tick Use the shop&#039;s defaults in the Layout card of its Build tab, then update the kit. To put one feature on them, choose Shop default for it.', $html, 'and the list says how to put a kit on them' );
 	}
 }
 

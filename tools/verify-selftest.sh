@@ -169,14 +169,15 @@ stub_tree() { # <dir> <failing script…>
 	shift
 	fails="$(printf '%s\n' "$@" | jq -R . | jq -sc 'map(select(. != ""))')"
 	git worktree add -q --detach "$dir" HEAD
-	cp tools/verify.sh tools/browser-map.sh tools/ports.sh tools/lock.sh tools/lane.sh "$dir/tools/"
+	cp tools/verify.sh tools/browser-map.sh tools/ports.sh tools/lock.sh tools/lane.sh tools/deps-digest.sh "$dir/tools/"
 	for json in composer.json package.json; do
 		jq --argjson fails "$fails" '.scripts |= with_entries(.value = (if (.key | IN($fails[])) then "printf \u0027the %s: %s found a fault\\n\u0027 reason \(.key) >&2; exit 1" else "printf \u0027%s\\n\u0027 \(.key) >> \"${CBUILD_STUB_LOG:-/dev/null}\"" end))' \
 			"$dir/$json" > "$dir/$json.new"
 		mv "$dir/$json.new" "$dir/$json"
 	done
 	mkdir -p "$dir/tmp"
-	( cd "$dir" && cat composer.lock package-lock.json | shasum | cut -d' ' -f1 > tmp/verify-locks )
+	# shellcheck source=tools/deps-digest.sh
+	( cd "$dir" && source tools/deps-digest.sh && deps_digest > tmp/verify-locks )
 }
 stub_run() { # <dir> <log> <verify.sh's arguments…>; echoes the exit code
 	local dir="$1" log="$2"

@@ -71,6 +71,7 @@ final class GraphicWiring {
 			Port\GraphicStaff::class    => Adapter\WooGraphicStaff::class,
 			Port\BilledOrders::class    => Adapter\WooBilledOrders::class,
 			Port\PrintJobs::class       => Adapter\QueuedPrintJobs::class,
+			Port\MailImages::class      => Adapter\WpMailImages::class,
 		);
 	}
 

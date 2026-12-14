@@ -172,7 +172,7 @@ function cbuild_decision_merge( string $merged, array &$reasons = array() ): arr
 	return array( (string) $text, $left );
 }
 
-// Run only as git's driver, not when the selftest includes the functions.
+// Run only as git's driver, not when tests/Unit/Tools/MergeDriversTest.php includes the functions.
 if ( 'merge-decisions.php' === basename( (string) ( $argv[0] ?? '' ) ) ) {
 	if ( 4 !== $argc ) {
 		fwrite( STDERR, "Usage: php tools/merge-decisions.php <base> <ours> <theirs>\n" );

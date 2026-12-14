@@ -127,7 +127,9 @@ function swap( state: State, view: Shown, undo: boolean ): void {
 	const undone = undo && ! view.swapped.shown;
 	window.requestAnimationFrame( () => {
 		const control = undone
-			? root?.querySelector< HTMLElement >( `[id="${ swappedFrom }"]` )
+			? root?.querySelector< HTMLElement >(
+					`[id="${ CSS.escape( swappedFrom ) }"]`
+				)
 			: null;
 		( view.swapped.shown
 			? root?.querySelector< HTMLElement >( '.cbuild-swapped' )
