@@ -13,10 +13,12 @@ use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PaidBack;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\DeckLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Words\ProofWords;
 use WC_Order;
+use WC_Order_Item;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -26,8 +28,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The deck's order line carries the graphic (D-2205), but its keys are private, so the order received page, My
  * account's view-order and the emails read only "Deck: …" (the 1.10.0 walkthrough's D-2). Here the line says it, as
  * the cart's line did: that it is the shopper's own graphic, where the shop's review stands, the returns notice
- * (D-2202) and the days it adds; and an email's notes say those days after the assembly time (D-2817). The days are
- * the shop's setting as it is when the order is read, as the Graphic approved email reads it (D-2510).
+ * (D-2202) and the days it adds; and an email's notes say those days after the assembly time (D-2817). From 1.11.0
+ * the line's days are those its checkout promised and kept on it, the shop's setting only for an order placed before
+ * (`PromisedDays`, D-3424).
  *
  * @since 1.10.0
  */
@@ -62,7 +65,7 @@ final class GraphicLineSaid {
 		if ( in_array( Options::ORDER_ROLE, $keys, true ) ) {
 			return $listed;
 		}
-		$said                            = ProofWords::ordered( $review->state, $review->refunded, $this->days(), $review->byHand, PaidBackLine::of( $item ) instanceof PaidBack );
+		$said                            = ProofWords::ordered( $review->state, $review->refunded, $this->days( $item ), $review->byHand, PaidBackLine::of( $item ) instanceof PaidBack );
 		$listed[ GraphicLineKeys::LINE ] = (object) array(
 			'key'           => ProofWords::own(),
 			'value'         => $said,
@@ -93,9 +96,13 @@ final class GraphicLineSaid {
 	}
 
 	/**
-	 * The days a one-off deck adds, as the shop has them now.
+	 * The days a one-off deck adds: those the line's checkout promised, or the shop's setting as it is now where the
+	 * line keeps none, as an order placed before 1.11.0 does, and for `leads()` (the 1.11.0 audit's ALL-F-2, D-3424).
+	 *
+	 * @param mixed $item The deck's order line, or null for none.
 	 */
-	private function days(): int {
-		return ( $this->terms )()->settings()->leadDays();
+	private function days( mixed $item = null ): int {
+		$kept = $item instanceof WC_Order_Item ? $item->get_meta( DeckLineKeys::LEAD_DAYS, true ) : '';
+		return PromisedDays::of( $kept, ( $this->terms )()->settings()->leadDays() );
 	}
 }

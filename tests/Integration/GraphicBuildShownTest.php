@@ -22,6 +22,7 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\OrderGraphics;
+use CreativeBranding\SkateboardBuilder\Support\DeckLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -290,6 +291,24 @@ final class GraphicBuildShownTest extends CartTestCase {
 		$deck->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->refuse( 'Not ours.', 1, $at )?->toArray() );
 		self::assertStringContainsString( 'Your own graphic: The shop can\'t print it, and has refunded the deck.', $said() );
 		self::assertStringNotContainsString( 'adds 21 days', $said(), 'a deck that isn\'t printed adds no days' );
+	}
+
+	/**
+	 * The 1.11.0 audit's ALL-F-2 (D-3424): the deck's line says the days the checkout promised, kept on the line
+	 * (D-3250), not the shop's setting as it is when the order is read. An order placed before 1.11.0 keeps none, and
+	 * reads the setting.
+	 */
+	public function test_the_orders_deck_line_says_the_days_kept_at_checkout_after_the_setting_changes(): void {
+		$order  = $this->ordered();
+		$stored = get_option( Options::SETTINGS );
+		update_option( Options::SETTINGS, array( 'graphic_lead_days' => 5 ) + ( is_array( $stored ) ? $stored : array() ) );
+		$said = static fn( WC_Order_Item_Product $deck ): string => self::words( wc_display_item_meta( $deck, array( 'echo' => false ) ) );
+		$deck = self::line( $order, 'deck' );
+		self::assertSame( '21', $deck->get_meta( DeckLineKeys::LEAD_DAYS, true ), 'kept at checkout' );
+		self::assertStringContainsString( 'Your own graphic adds 21 days', $said( $deck ), 'the days the shopper was promised' );
+		self::assertStringNotContainsString( 'adds 5 days', $said( $deck ) );
+		$deck->delete_meta_data( DeckLineKeys::LEAD_DAYS );
+		self::assertStringContainsString( 'Your own graphic adds 5 days', $said( $deck ), 'an order placed before 1.11.0 reads the setting' );
 	}
 
 	// Cowork's 1.10.0 review, F9 (#351, D-3253): the days were said on the deck's line and again under the order's

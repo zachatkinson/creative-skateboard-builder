@@ -1979,6 +1979,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3421 · A finding of the Catalogue check is one record for the command line and the ability · 2026-12-14](#d-3421--a-finding-of-the-catalogue-check-is-one-record-for-the-command-line-and-the-ability--2026-12-14)
 - [D-3422 · Hookables::of() and Bindings::of() are split by area · 2026-12-14](#d-3422--hookablesof-and-bindingsof-are-split-by-area--2026-12-14)
 - [D-3423 · The cart kept before a REST answer is saved on any session handler WooCommerce is given · 2026-12-14](#d-3423--the-cart-kept-before-a-rest-answer-is-saved-on-any-session-handler-woocommerce-is-given--2026-12-14)
+- [D-3424 · The deck's order line says the days its checkout promised, and D-3250's "Not changed" is corrected · 2026-12-14](#d-3424--the-decks-order-line-says-the-days-its-checkout-promised-and-d-3250s-not-changed-is-corrected--2026-12-14)
 
 ## The decisions
 
@@ -27117,7 +27118,7 @@ The builder's own script gains nothing: every signal was already there, or is th
 
 - **The key.** The deck's order line that keeps `_cbuild_graphic_line` keeps `_cbuild_graphic_lead_days` too: the shop's `graphic_lead_days` as the checkout reads it when the line is made (`woocommerce_checkout_create_order_line_item`, `Order\GraphicLineLead`), a whole number from 0, 0 kept where the shop's decks add none, so a reader adds nothing. WooCommerce reads a number back as a numeric string, so HOOKS.md says to read it with `(int)`. A later change of the setting leaves an order's days as they were: they are the days the shopper was promised.
 - **A key of its own**, on a new class (`Support\DeckLineKeys`), not a field of `_cbuild_graphic_line`: a reader takes one scalar, and `GraphicLineKeys` is 1.10.0's, which a request that began on 1.10.0 still holds (D-1351). `GraphicOrderHooks` takes `GraphicLead` through `withLead()`, which only this release's container calls (D-208).
-- **Not changed.** The order's own words, the deck's line and the emails, still read the shop's setting as it is when the order is read (D-2510); only a reader after checkout needs the promise kept. Creative Checkout reads the key in its own repository: the issue text is in lane D's handback.
+- **Not changed.** The order's own words, the deck's line and the emails, still read the shop's setting as it is when the order is read (D-2510); only a reader after checkout needs the promise kept. Corrected by D-3424: this bullet contradicted the key's own reason, and from 1.11.0 the deck's line, which the order's pages and every email show, says the days kept on it, the setting only for an order placed before. Creative Checkout reads the key in its own repository: the issue text is in lane D's handback.
 - **Documented** in HOOKS.md (the key, how to read it, and an order placed before 1.11.0 that has none), PRIVACY.md (nothing about a person), `Options::orderItemKeys()` and the API snapshot.
 
 **Tests.** `GraphicCheckoutTest::test_the_decks_order_line_keeps_the_days_its_graphic_adds_as_promised_at_checkout`: 21 on the deck's line alone, 0 for a shop that adds none, and the first order's 21 kept after the setting changed; the key list of `test_the_order_keeps_the_graphic_on_the_decks_line_with_a_review_waiting_and_holds_it` gains it. Red before: "the shop's days at checkout, 21 unless it sets another. Failed asserting that '' is identical to 21." Break: the days written as 0, the same test red at the first assertion ("Failed asserting that two strings are identical").
@@ -27598,5 +27599,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** `keep()` saves any `WC_Session` that has `save_data()`, the method both of WooCommerce's handlers have and `WC_Session` itself does not declare. It sets no cookie, as before.
 
 **Tests.** `SessionKeptTest::test_a_kept_cart_saves_a_handler_of_another_class_and_sets_no_cookie`, with the suite's recording handler, which extends `WC_Session` alone, in WooCommerce's place: `keep()` saves it once and sets no cookie. Red before: "Failed asserting that two arrays are identical.", `SessionKeptTest.php:80`.
+
+**Status:** Accepted.
+
+### D-3424 · The deck's order line says the days its checkout promised, and D-3250's "Not changed" is corrected · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-F-2, a should-fix. D-3250 keeps `_cbuild_graphic_lead_days` on the deck's line because "a later change of the setting leaves an order's days as they were: they are the days the shopper was promised", yet its "Not changed" bullet left the order's own words reading the setting when the order is read (D-2510). `GraphicLineSaid` read `leadDays()` from the settings, so the order received page, My account and every email said the shop's days now: an order placed at 21 days said 5 once the shop changed the setting.
+
+**Decision.** `GraphicLineSaid::days()` reads the line's kept days through `Order\PromisedDays`, new in 1.11.0 (D-1351), and the setting only where the line keeps none, as an order placed before 1.11.0 does. `PromisedDays::of()` takes the number WooCommerce reads back, a numeric string, or the int a line not yet saved holds, from 0 to 999, and anything else as no promise. D-3250's bullet is corrected in place and points here. The Graphic approved email's days are lane F's in this wave (its `GraphicApprovedEmail`), so this decision changes only the line's words; both read the same key.
+
+**Tests.** `GraphicBuildShownTest::test_the_orders_deck_line_says_the_days_kept_at_checkout_after_the_setting_changes`: an order placed at 21, the setting changed to 5, the line still says 21, and with the key deleted it says 5. Red before: "Failed asserting that '… Your own graphic adds 5 days, …' contains "Your own graphic adds 21 days"", `GraphicBuildShownTest.php:308`. `PromisedDaysTest` holds what is read as a promise.
 
 **Status:** Accepted.
