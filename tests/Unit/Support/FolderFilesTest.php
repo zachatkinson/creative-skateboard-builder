@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Support;
 
 use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
 use CreativeBranding\SkateboardBuilder\Support\FolderFiles;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -57,16 +58,12 @@ final class FolderFilesTest extends TestCase {
 	}
 
 	public function test_no_file_of_the_plugins_calls_glob(): void {
-		$calls    = array();
-		$iterator = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( dirname( __DIR__, 3 ) . '/src', \FilesystemIterator::SKIP_DOTS ) );
-		foreach ( $iterator as $file ) {
-			if ( ! str_ends_with( (string) $file, '.php' ) ) {
-				continue;
-			}
-			// Code alone: a comment may name the function.
-			foreach ( token_get_all( (string) file_get_contents( (string) $file ) ) as $token ) {
-				if ( is_array( $token ) && T_STRING === $token[0] && 'glob' === strtolower( $token[1] ) ) {
-					$calls[] = basename( (string) $file );
+		$calls = array();
+		// Code alone, read by SourceCode: a comment may name the function (the 1.11.0 release audit's ALL-K5-3).
+		foreach ( SourceCode::files() as $file ) {
+			foreach ( \PhpToken::tokenize( SourceCode::code( $file ) ) as $token ) {
+				if ( $token->is( T_STRING ) && 'glob' === strtolower( $token->text ) ) {
+					$calls[] = basename( $file );
 				}
 			}
 		}

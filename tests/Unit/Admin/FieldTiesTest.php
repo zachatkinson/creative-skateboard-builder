@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin;
 
 use CreativeBranding\SkateboardBuilder\Admin\Described;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -20,18 +21,17 @@ use PHPUnit\Framework\TestCase;
  */
 final class FieldTiesTest extends TestCase {
 
-	private const ADMIN = __DIR__ . '/../../../templates/admin/';
-
 	/**
-	 * The admin's templates, each by its name, field.php left out.
+	 * The admin's templates, at any depth, each by its name and read by `SourceCode`, comments left out; field.php
+	 * left out (the 1.11.0 release audit's ALL-K2-26).
 	 *
 	 * @return array<string, string>
 	 */
 	private static function templates(): array {
 		$templates = array();
-		foreach ( glob( self::ADMIN . '*.php' ) ?: array() as $file ) {
+		foreach ( SourceCode::files( 'templates/admin' ) as $file ) {
 			if ( 'field.php' !== basename( $file ) ) {
-				$templates[ basename( $file ) ] = (string) file_get_contents( $file );
+				$templates[ basename( $file ) ] = SourceCode::code( $file );
 			}
 		}
 		self::assertNotSame( array(), $templates );
@@ -49,8 +49,12 @@ final class FieldTiesTest extends TestCase {
 	public function test_no_template_puts_the_ids_together_itself(): void {
 		$composed = array();
 		foreach ( self::templates() as $name => $code ) {
-			if ( 1 === preg_match( '/\$cbuild_describes\s*=\s*trim\(/', $code ) ) {
-				$composed[] = $name;
+			// Any join: a space written between two IDs, or a call that joins a list.
+			preg_match_all( '/\$cbuild_describes\s*=([^;]*);/', $code, $said );
+			foreach ( $said[1] as $value ) {
+				if ( 1 === preg_match( '/[\'"] [\'"]|\b(?:trim|implode|join|sprintf)\s*\(/', $value ) ) {
+					$composed[] = $name;
+				}
 			}
 		}
 		self::assertSame( array(), $composed );

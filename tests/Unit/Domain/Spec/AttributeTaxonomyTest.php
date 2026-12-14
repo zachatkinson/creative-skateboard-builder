@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Spec;
 
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeTaxonomy;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -27,13 +28,11 @@ final class AttributeTaxonomyTest extends TestCase {
 	}
 
 	public function test_no_file_writes_the_prefix_or_the_rule_of_its_own(): void {
-		$root = dirname( __DIR__, 4 ) . '/src/';
 		// The kits' cache is WooKitCache's from 1.10.0 (ALL-E4, D-2982), so the term's rule is asked there.
-		foreach ( array( 'Hooks/CardHooks.php', 'Adapter/WooKitCache.php' ) as $file ) {
-			self::assertStringContainsString( 'PartTerms::inRows(', (string) file_get_contents( $root . $file ), $file );
-		}
-		foreach ( array( 'Hooks/CardHooks.php', 'Adapter/WooKits.php', 'Adapter/WooKitCache.php', 'Adapter/WooPartSlots.php', 'Adapter/LookParts.php', 'Adapter/WooPartLooks.php', 'Adapter/Products.php', 'Service/SavedSources.php' ) as $file ) {
-			self::assertStringNotContainsString( "'pa_'", (string) file_get_contents( $root . $file ), $file );
-		}
+		self::assertSame( array( 'Adapter/WooKitCache.php', 'Hooks/CardHooks.php' ), SourceCode::holding( 'PartTerms::inRows(' ) );
+		// Every file of src/, read by SourceCode, where a hand list of eight was (the 1.11.0 release audit's ALL-K-1 and
+		// ALL-K4-10). PartTerms writes the prefix of its own on purpose: the support layer may not read the domain
+		// (deptrac), and PartTermsTest holds its copy to AttributeTaxonomy::is() (D-2347).
+		self::assertSame( array( 'Domain/Spec/AttributeTaxonomy.php', 'Support/PartTerms.php' ), SourceCode::holding( "'pa_'" ) );
 	}
 }

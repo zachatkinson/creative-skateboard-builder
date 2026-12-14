@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -37,18 +38,14 @@ final class LinkKeysTest extends TestCase {
 	public function test_no_view_or_the_link_spells_a_key_of_its_own(): void {
 		$keys  = array_values( ( new ReflectionClass( LinkKeys::class ) )->getConstants() );
 		$found = array();
-		$files = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( dirname( __DIR__, 3 ) . '/src/Front', \FilesystemIterator::SKIP_DOTS ) );
-		foreach ( $files as $file ) {
-			if ( 'LinkKeys.php' === $file->getFilename() || 'php' !== $file->getExtension() ) {
+		foreach ( SourceCode::files( 'src/Front' ) as $file ) {
+			if ( 'LinkKeys.php' === basename( $file ) ) {
 				continue;
 			}
-			$code = '';
-			foreach ( token_get_all( (string) file_get_contents( $file->getPathname() ) ) as $token ) {
-				$code .= is_array( $token ) && in_array( $token[0], array( T_COMMENT, T_DOC_COMMENT ), true ) ? '' : ( is_array( $token ) ? $token[1] : $token );
-			}
+			$code = SourceCode::code( $file );
 			foreach ( $keys as $key ) {
 				if ( str_contains( $code, "'" . $key . "'" ) || str_contains( $code, '[' . $key . ']' ) ) {
-					$found[] = $file->getFilename() . ': ' . $key;
+					$found[] = basename( $file ) . ': ' . $key;
 				}
 			}
 		}

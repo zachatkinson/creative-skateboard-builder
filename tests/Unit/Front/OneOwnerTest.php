@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\Amounts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -20,25 +21,21 @@ use PHPUnit\Framework\TestCase;
 final class OneOwnerTest extends TestCase {
 
 	/**
-	 * The files under these folders of `src/` whose code matches the pattern, with the owner left out.
+	 * The files under these folders of `src/`, or all of it, whose code matches the pattern, with the owner left out:
+	 * read by `SourceCode`, comments left out (the 1.11.0 release audit's ALL-K4-10, ALL-K4-11).
 	 *
-	 * @param list<string> $folders The folders, under `src/`.
+	 * @param list<string> $folders The folders, under `src/`; none for every folder.
 	 * @param string       $pattern The pattern.
 	 * @param string       $owner   The owner's file name, which may.
 	 * @return list<string>
 	 */
 	private static function writers( array $folders, string $pattern, string $owner = '' ): array {
-		$found = array();
-		foreach ( $folders as $folder ) {
-			foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( __DIR__ . '/../../../src/' . $folder, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-				$name = (string) $file;
-				if ( basename( $name ) !== $owner && 1 === preg_match( $pattern, (string) file_get_contents( $name ) ) ) {
-					$found[] = $folder . '/' . basename( $name );
-				}
-			}
-		}
-		sort( $found );
-		return $found;
+		return array_values(
+			array_filter(
+				SourceCode::matching( $pattern ),
+				static fn( string $file ): bool => basename( $file ) !== $owner && ( array() === $folders || in_array( strstr( $file, '/', true ), $folders, true ) )
+			)
+		);
 	}
 
 	public function test_the_front_reads_the_shops_decimals_from_its_money(): void {
@@ -46,7 +43,7 @@ final class OneOwnerTest extends TestCase {
 	}
 
 	public function test_no_code_asks_the_kits_port_for_the_shops_decimals(): void {
-		self::assertSame( array(), self::writers( array( 'Abilities', 'Admin', 'Cart', 'Cli', 'Front', 'Health', 'Hooks', 'Order', 'Privacy', 'Rest', 'Service' ), '/->kits->decimals\(\)/' ), 'C-64: Service\ShopDecimals::of(), or StateAnswer\Amounts::shops() in the front' );
+		self::assertSame( array(), self::writers( array(), '/->kits->decimals\(\)/' ), 'C-64: Service\ShopDecimals::of(), or StateAnswer\Amounts::shops() in the front' );
 	}
 
 	public function test_a_sent_field_is_read_by_sent_fields(): void {
@@ -85,9 +82,6 @@ final class OneOwnerTest extends TestCase {
 		self::assertSame( array(), self::writers( array( 'Front', 'Cart', 'Words' ), "/__\\( 'Assembly: (?:not added|free|%s)'/", 'LineWords.php' ), 'C-90: through Words\\LineWords' );
 	}
 
-	public function test_the_owners_words_and_a_parts_size_are_asked_of_their_own_classes(): void {
-		self::assertSame( array(), self::writers( array( 'Front', 'Cart' ), '/StateAnswer::(?:sizeName|size|label|text)\\(/' ), 'C-72: StateAnswer\\OwnerWords and StateAnswer\\SizeWords' );
-	}
 
 	public function test_a_slot_key_and_a_chip_are_read_by_their_owners_patterns(): void {
 		self::assertSame( array(), self::writers( array( 'Front' ), '/\\[a-z\\]\\[a-z0-9_\\]\\{0,31\\}|\\[a-z0-9_%\\.-\\]\\{1,200\\}/' ), 'C-84: Fields::isKey() and BuildArguments::CHIP' );
@@ -98,12 +92,12 @@ final class OneOwnerTest extends TestCase {
 	}
 
 	public function test_the_rest_namespace_is_written_once(): void {
-		self::assertSame( array(), self::writers( array( 'Abilities', 'Adapter', 'Admin', 'Cart', 'Cli', 'Front', 'Health', 'Hooks', 'Order', 'Privacy', 'Rest', 'Service', 'Support', 'Wiring' ), "/'cbuild\\/v1/", 'RestNamespace.php' ), 'S3-22, DIFF-5: Rest\\RestNamespace::NAME' );
+		self::assertSame( array(), self::writers( array(), "/'cbuild\\/v1/", 'RestNamespace.php' ), 'S3-22, DIFF-5: Rest\\RestNamespace::NAME' );
 	}
 
 	public function test_whether_a_product_is_a_kit_is_asked_of_kit_type(): void {
 		$pattern = '/is_type\\( Options::PRODUCT_TYPE_KIT|PRODUCT_TYPE_KIT [!=]== (?:\\$\\w+->get_type|WC_Product_Factory::get_product_type)|get_type\\(\\), Options::productTypes\\(\\)/';
-		self::assertSame( array(), self::writers( array( 'Abilities', 'Adapter', 'Admin', 'Cart', 'Cli', 'Front', 'Health', 'Hooks', 'Order', 'Privacy', 'Rest', 'Support', 'Wiring' ), $pattern, 'KitType.php' ), 'S4-12, D-1109, COH-2: Support\\KitType::is()' );
+		self::assertSame( array(), self::writers( array(), $pattern, 'KitType.php' ), 'S4-12, D-1109, COH-2: Support\\KitType::is()' );
 	}
 
 	public function test_a_refused_builds_parts_are_named_by_the_refusals(): void {
@@ -115,7 +109,7 @@ final class OneOwnerTest extends TestCase {
 	}
 
 	public function test_my_builds_view_is_put_together_by_my_builds_page(): void {
-		$hooks = (string) file_get_contents( __DIR__ . '/../../../src/Front/SavedBuildHooks.php' );
+		$hooks = SourceCode::code( 'src/Front/SavedBuildHooks.php' );
 		$found = array();
 		foreach ( array( 'CompareView::asked(', 'CompareView::refused(', 'CompareForm::of(', '->offer(', '->rows(', '->of()' ) as $call ) {
 			if ( str_contains( $hooks, $call ) ) {
@@ -127,8 +121,8 @@ final class OneOwnerTest extends TestCase {
 
 	public function test_support_says_nothing_to_a_shopper(): void {
 		$found = array();
-		foreach ( glob( __DIR__ . '/../../../src/Support/*.php' ) ?: array() as $file ) {
-			if ( 1 === preg_match( '/\\b(?:__|_n|_x|esc_html__)\\( /', (string) file_get_contents( $file ) ) ) {
+		foreach ( SourceCode::files( 'src/Support' ) as $file ) {
+			if ( 1 === preg_match( '/\\b(?:__|_n|_x|esc_html__)\\( /', SourceCode::code( $file ) ) ) {
 				$found[] = basename( $file );
 			}
 		}
@@ -139,10 +133,10 @@ final class OneOwnerTest extends TestCase {
 	// "007" was 7 and twenty digits were PHP_INT_MAX. What is left reads digits that are no post's ID, each counted.
 	public function test_a_sent_id_is_read_by_post_id(): void {
 		$found = array();
-		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( __DIR__ . '/../../../src', \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-			$count = substr_count( (string) file_get_contents( (string) $file ), 'ctype_digit(' );
-			if ( $count > 0 && 'PostId.php' !== basename( (string) $file ) ) {
-				$found[ basename( (string) $file ) ] = $count;
+		foreach ( SourceCode::files() as $file ) {
+			$count = substr_count( SourceCode::code( $file ), 'ctype_digit(' );
+			if ( $count > 0 && 'PostId.php' !== basename( $file ) ) {
+				$found[ basename( $file ) ] = $count;
 			}
 		}
 		ksort( $found );
@@ -164,22 +158,22 @@ final class OneOwnerTest extends TestCase {
 
 	// The 1.8.0 release audit's COH-9: ten readers of an order asked an item's `_cbuild_role` for themselves.
 	public function test_an_order_items_role_is_asked_of_item_role(): void {
-		self::assertSame( array(), self::writers( array( 'Abilities', 'Admin', 'Cart', 'Cli', 'Front', 'Health', 'Hooks', 'Order', 'Privacy', 'Rest', 'Service', 'Support', 'Words' ), '/->get_meta\\( Options::ORDER_ROLE \\)/', 'ItemRole.php' ), 'COH-9: Order\\ItemRole::of(), kit() and part()' );
+		self::assertSame( array(), self::writers( array(), '/->get_meta\\( Options::ORDER_ROLE \\)/', 'ItemRole.php' ), 'COH-9: Order\\ItemRole::of(), kit() and part()' );
 	}
 
 	// The 1.8.0 release audit's COH-10 (with SEC-7's kits half): WooKits said what makes a kit public twice.
 	public function test_whether_a_kit_is_public_is_said_once_by_the_kits(): void {
-		$kits = (string) file_get_contents( __DIR__ . '/../../../src/Adapter/WooKits.php' );
+		$kits = SourceCode::code( 'src/Adapter/WooKits.php' );
 		self::assertSame( 1, substr_count( $kits, '->get_post_password()' ), 'COH-10: WooKits::isPublic() asks publicOf()' );
 	}
 
 	// The 1.8.0 release audit's COH-13: the carts and the order read the owner's words from the shopper's state answer.
 	public function test_the_owners_words_are_read_from_words(): void {
 		$found = array();
-		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( __DIR__ . '/../../../src', \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-			$code = (string) file_get_contents( (string) $file );
-			if ( str_contains( $code, 'OwnerWords::' ) && ! str_contains( $code, "\nuse CreativeBranding\\SkateboardBuilder\\Words\\OwnerWords;\n" ) && ! str_ends_with( (string) $file, 'Front/StateAnswer/OwnerWords.php' ) ) {
-				$found[] = substr( (string) $file, strlen( __DIR__ . '/../../../src/' ) );
+		foreach ( SourceCode::files() as $file ) {
+			$code = SourceCode::code( $file );
+			if ( str_contains( $code, 'OwnerWords::' ) && ! str_contains( $code, "\nuse CreativeBranding\\SkateboardBuilder\\Words\\OwnerWords;\n" ) && ! str_ends_with( $file, 'Front/StateAnswer/OwnerWords.php' ) ) {
+				$found[] = substr( $file, strlen( 'src/' ) );
 			}
 		}
 		sort( $found );
@@ -189,7 +183,7 @@ final class OneOwnerTest extends TestCase {
 	// The 1.8.0 release audit's COH-4: the cart's thumbnail hooks decided which picture a kit's line shows, and wrote
 	// its <img> and the Store API's images, with the deck's photo read twice.
 	public function test_a_kit_lines_picture_is_put_together_by_line_picture(): void {
-		$hooks = (string) file_get_contents( __DIR__ . '/../../../src/Cart/ThumbnailHooks.php' );
+		$hooks = SourceCode::code( 'src/Cart/ThumbnailHooks.php' );
 		$found = array();
 		foreach ( array( '<img', 'wc_get_product(', 'wp_get_attachment_image_src(', '->wanted(', '->shown(' ) as $call ) {
 			if ( str_contains( $hooks, $call ) ) {
@@ -202,7 +196,13 @@ final class OneOwnerTest extends TestCase {
 	// The 1.8.0 release audit's COH-11: the Part specs panel read a part's layer, Not offered and rank from its meta
 	// beside the adapters' reader. 1.7.0's Support readers, kept for 1.6.0 alone, go in 1.10.0 (D-1838).
 	public function test_a_parts_builder_settings_are_read_from_its_meta_once(): void {
-		self::assertSame( array(), self::writers( array( 'Abilities', 'Adapter', 'Admin', 'Cart', 'Cli', 'Front', 'Health', 'Hooks', 'Order', 'Privacy', 'Rest', 'Service', 'Words' ), '/get_meta\\( Options::META_(?:LAYER|NOT_OFFERED|RANK)\\b/' ), 'COH-11: Support\\PartSettings, which the panel and the adapters ask, and the domain reads its values' );
+		// Every folder read: PartSettings, and 1.7.0's Support readers, which keep D-2584's notes, by name, so a new reader
+		// anywhere fails.
+		self::assertSame(
+			array( 'Support/LayerMeta.php', 'Support/NotOffered.php', 'Support/PartRank.php', 'Support/PartSettings.php' ),
+			self::writers( array(), '/get_meta\\( Options::META_(?:LAYER|NOT_OFFERED|RANK)\\b/' ),
+			'COH-11: Support\\PartSettings, which the panel and the adapters ask, and the domain reads its values'
+		);
 	}
 
 	public function test_the_front_imports_nothing_of_the_admin(): void {

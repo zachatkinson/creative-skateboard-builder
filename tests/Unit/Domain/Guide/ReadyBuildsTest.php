@@ -38,6 +38,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Rule\WheelClearanceRule;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -369,7 +370,8 @@ final class ReadyBuildsTest extends TestCase {
 	}
 
 	public function test_the_sizes_a_ready_build_decides_are_the_size_pickers_by_their_slots_size_spec(): void {
-		$code = (string) file_get_contents( __DIR__ . '/../../../../src/Domain/Guide/ReadyBuilds.php' );
+		// Code alone, read by SourceCode: a comment that names both calls is no call (the 1.11.0 release audit's ALL-K3-16).
+		$code = SourceCode::code( 'src/Domain/Guide/ReadyBuilds.php' );
 		self::assertSame( 0, preg_match_all( '/SpecKey::(?:AxleWidth|RiserThickness|BoltLength|GripWidth)\b/', $code ), 'S1-4: SizePicker::decides() and SlotSize::spec(), not a copy of their maps' );
 		self::assertMatchesRegularExpression( '/SizePicker::decides\(.*SlotSize::spec\(/s', $code );
 	}

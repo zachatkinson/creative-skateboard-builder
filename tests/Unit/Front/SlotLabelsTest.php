@@ -41,8 +41,11 @@ final class SlotLabelsTest extends TestCase {
 	}
 
 	public function test_the_answers_and_the_comparison_ask_for_the_labels(): void {
-		foreach ( array( 'Front/StateAnswer.php', 'Front/StateAnswer/ReopenedAnswer.php', 'Front/CompareView.php' ) as $file ) {
-			self::assertStringContainsString( 'SlotLabels::of(', (string) file_get_contents( dirname( __DIR__, 3 ) . '/src/' . $file ), $file );
-		}
+		// Named in full: an import would reshape this file head's clone in the tests' jscpd baseline, which only shrinks.
+		$source = \CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode::class;
+		self::assertSame( array( 'Front/CompareView.php', 'Front/StateAnswer.php', 'Front/StateAnswer/ReopenedAnswer.php' ), $source::holding( 'SlotLabels::of(' ) );
+		// Every file of src/, read by SourceCode (the 1.11.0 release audit's ALL-K4-10): the label's filter is applied in
+		// one place, which SlotLabels asks.
+		self::assertSame( array( 'Words/OwnerWords.php' ), $source::holding( "'cbuild_slot_label'" ) );
 	}
 }

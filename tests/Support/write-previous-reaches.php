@@ -13,7 +13,6 @@
 declare( strict_types=1 );
 
 use CreativeBranding\SkateboardBuilder\Tests\Support\PreviousReaches;
-use CreativeBranding\SkateboardBuilder\Tests\Support\TemplateScopes;
 
 require_once dirname( __DIR__, 2 ) . '/vendor/autoload.php';
 

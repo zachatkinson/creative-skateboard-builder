@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin;
 
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecsLayout;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -20,12 +21,8 @@ use PHPUnit\Framework\TestCase;
 final class PartSpecsLayoutTest extends TestCase {
 
 	public function test_nothing_of_this_release_reads_the_layout(): void {
-		$readers = array();
-		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( __DIR__ . '/../../../src', \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-			if ( 'PartSpecsLayout.php' !== basename( (string) $file ) && str_contains( (string) file_get_contents( (string) $file ), 'PartSpecsLayout' ) ) {
-				$readers[] = basename( (string) $file );
-			}
-		}
+		// Every file of src/, read by SourceCode, comments left out.
+		$readers = array_values( array_filter( SourceCode::holding( 'PartSpecsLayout' ), static fn( string $file ): bool => 'PartSpecsLayout.php' !== basename( $file ) ) );
 		self::assertSame( array(), $readers );
 	}
 

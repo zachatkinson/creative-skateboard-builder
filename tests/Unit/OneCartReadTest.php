@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit;
 
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -18,24 +19,9 @@ use PHPUnit\Framework\TestCase;
  */
 final class OneCartReadTest extends TestCase {
 
-	private const SRC = __DIR__ . '/../../src/';
-
 	public function test_no_class_but_shop_cart_reads_the_cart_from_woocommerce(): void {
-		$found = array();
-		$files = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::SRC, \FilesystemIterator::SKIP_DOTS ) );
-		foreach ( $files as $file ) {
-			if ( ! $file instanceof \SplFileInfo || 'php' !== $file->getExtension() || 'ShopCart.php' === $file->getFilename() ) {
-				continue;
-			}
-			// Code alone: a comment may name it.
-			$code = '';
-			foreach ( \PhpToken::tokenize( (string) file_get_contents( $file->getPathname() ) ) as $token ) {
-				$code .= $token->is( array( T_COMMENT, T_DOC_COMMENT ) ) ? '' : $token->text;
-			}
-			if ( 1 === preg_match( '/WC\(\)\s*->\s*cart\b/', $code ) ) {
-				$found[] = substr( $file->getPathname(), strlen( self::SRC ) );
-			}
-		}
+		// Code alone, read by SourceCode: a comment may name it.
+		$found = array_values( array_filter( SourceCode::matching( '/WC\(\)\s*->\s*cart\b/' ), static fn( string $file ): bool => 'ShopCart.php' !== basename( $file ) ) );
 		self::assertSame( array(), $found );
 	}
 

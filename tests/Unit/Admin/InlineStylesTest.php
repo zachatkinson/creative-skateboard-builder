@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin;
 
 use CreativeBranding\SkateboardBuilder\Admin\InlineStyles;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -23,9 +24,8 @@ final class InlineStylesTest extends TestCase {
 
 	public function test_no_admin_class_writes_its_styles_in_php(): void {
 		$written = array();
-		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::ROOT . 'src/Admin', \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-			$name = str_replace( '\\', '/', substr( (string) $file, strlen( self::ROOT ) ) );
-			$code = (string) file_get_contents( (string) $file );
+		foreach ( SourceCode::files( 'src/Admin' ) as $name ) {
+			$code = SourceCode::code( $name );
 			if ( 'src/Admin/InlineStyles.php' !== $name && str_contains( $code, 'wp_add_inline_style(' ) ) {
 				$written[] = $name . ' adds its own';
 			}
