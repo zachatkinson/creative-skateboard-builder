@@ -23,10 +23,10 @@ use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BenchmarkReport;
+use CreativeBranding\SkateboardBuilder\Tests\Support\DeckOrder;
 use DateTimeImmutable;
 use Imagick;
 use WC_Order_Item_Product;
-use WC_Product_Simple;
 
 /**
  * M20's item 6, A4 (D-2683): the print file's job, at 300 and 600 DPI, under ImageMagick and under GD, from a
@@ -239,24 +239,16 @@ final class GraphicPrintBenchmarkTest extends IntegrationTestCase {
 	 * private folder: a photo, so the file weighs what a shopper's does.
 	 */
 	private function ordered(): void {
-		$deck = new WC_Product_Simple();
-		$deck->set_name( 'Deck to print' );
-		$deck->set_regular_price( '80' );
-		$deck->save();
-		$order      = wc_create_order();
-		$this->item = (int) $order->add_product( $deck, 1 );
-		$order->set_billing_email( 'shopper+3@example.com' );
-		$order->save();
-		$this->order = $order->get_id();
-		$line        = $order->get_item( $this->item );
-		self::assertInstanceOf( WC_Order_Item_Product::class, $line );
+		[ $order, $line, $deck ] = DeckOrder::placed( 'shopper+3@example.com' );
+		$this->order             = $order->get_id();
+		$this->item              = $line->get_id();
 		// Fitted to the 8.5 in deck: its 10,714 pixels at 8.5 in wide are 32.52 in long.
 		$line->update_meta_data(
 			GraphicLineKeys::LINE,
 			array(
 				'token'  => self::TOKEN,
 				'kit'    => 1,
-				'deck'   => $deck->get_id(),
+				'deck'   => $deck,
 				'at'     => '0,0,215900,0',
 				'dpi'    => 329,
 				'width'  => 215900,
