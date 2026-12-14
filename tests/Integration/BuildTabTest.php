@@ -2059,9 +2059,15 @@ final class BuildTabTest extends IntegrationTestCase {
 		if ( 0 === wc_attribute_taxonomy_id_by_name( 'pa_cbuildply' ) ) {
 			unregister_taxonomy( 'pa_cbuildply' );
 			self::assertIsInt( wc_create_attribute( array( 'name' => 'Ply', 'slug' => 'cbuildply' ) ) );
+		}
+		if ( ! taxonomy_exists( 'pa_cbuildply' ) ) {
 			register_taxonomy( 'pa_cbuildply', 'product' );
 		}
-		$term  = static fn ( string $name, string $taxonomy ): int => (int) wp_insert_term( $name, $taxonomy )['term_id'];
+		$term  = static function ( string $name, string $taxonomy ): int {
+			$made = wp_insert_term( $name, $taxonomy );
+			self::assertIsArray( $made, $taxonomy . ': ' . ( $made instanceof \WP_Error ? $made->get_error_message() : '' ) );
+			return (int) $made['term_id'];
+		};
 		$slots = KitDocuments::slots();
 		$kit   = static function ( int $naming ) use ( $slots, $term ): \WC_Product {
 			foreach ( $slots['slots'] as $at => $slot ) {

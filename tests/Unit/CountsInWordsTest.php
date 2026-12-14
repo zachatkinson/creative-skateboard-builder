@@ -152,7 +152,7 @@ final class CountsInWordsTest extends TestCase {
 	 * @return iterable<string, array{0: string, 1: string, 2: int, 3: int}>
 	 */
 	private static function limits(): iterable {
-		yield 'the presets\' card' => array( 'src/Admin/BuildTab.php', 'Up to six builds a shopper can start from.', 6, Kit::MAX_PRESETS );
+		yield 'the presets\' card' => array( 'src/Admin/BuildTab/CardIntros.php', 'Up to six builds a shopper can start from.', 6, Kit::MAX_PRESETS );
 		yield 'the presets\' class' => array( 'src/Admin/BuildTab/Presets.php', 'Up to six builds a shopper can start from,', 6, Kit::MAX_PRESETS );
 		yield 'a mixed pack\'s photos' => array( 'src/Admin/PartSpecs/PackCard.php', 'faces come from the first four gallery photos, or from a product photo of all four', 4, PackFaces::WHEELS );
 		yield 'a pack with no faces' => array( 'src/Admin/Check/FindingSentence.php', 'add four photos to its gallery, one of each wheel, or give it a product photo of all four,', 4, PackFaces::WHEELS );

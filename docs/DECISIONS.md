@@ -1950,6 +1950,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3314 · The Part specs panel's template prints its ID from PanelPlaces · 2026-12-14](#d-3314--the-part-specs-panels-template-prints-its-id-from-panelplaces--2026-12-14)
 - [D-3315 · The Part specs panel asks for a part's slots once a draw, and a page of variations together · 2026-12-14](#d-3315--the-part-specs-panel-asks-for-a-parts-slots-once-a-draw-and-a-page-of-variations-together--2026-12-14)
 - [D-3316 · The settings tab describes its terms once and draws each field from its description · 2026-12-14](#d-3316--the-settings-tab-describes-its-terms-once-and-draws-each-field-from-its-description--2026-12-14)
+- [D-3317 · The Build tab's card introductions sit beside their titles · 2026-12-14](#d-3317--the-build-tabs-card-introductions-sit-beside-their-titles--2026-12-14)
 
 ## The decisions
 
@@ -27263,5 +27264,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** A new `Admin\Settings\TermField::of()` draws a field from a description it is given, with the range help (`ranged()`) that moved with it. `TabForm::of()` calls `Terms::described()` once and draws each field through it. `Terms::field()` stays, marked `@api`, as 1.10.0's tab reaches it (`reaches.json`), and draws through `TermField`. A memo of `described()` across the request was not chosen: its words follow the locale and the loaded translations, which a request may switch.
 
 **Tests.** `TermFieldTest`: every term drawn from its description is the field `Terms::field()` draws, with and without the site's upload cap, and the tab's source describes the terms once and calls no `Terms::field()`. Red before: "Class "…\TermField" not found" and "each Terms::field() describes every term again". Break: `TabForm` drawing through `Terms::field()` again: the second red.
+
+**Status:** Accepted.
+
+### D-3317 · The Build tab's card introductions sit beside their titles · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-9 (minor). `BuildTab::groups()` held every card's introduction beside `CardTitles::of()`, so the class both ordered the cards and worded them, and a card's words lived in two classes.
+
+**Decision.** A new `Admin\BuildTab\CardIntros::of()` says each card's introduction by the document it edits or the guide it shows, beside `CardTitles`; `groups()` only orders the cards. A class of its own, `CardTitles` being 1.7.0's (D-1351). The words are unchanged, so the POT gains nothing; `CountsInWordsTest`'s presets case reads the new file.
+
+**Tests.** A move with no change of behaviour: `CardIntrosTest` holds each card's own introduction, and `BuildTabTest` draws the tab as before. The integration test of D-3313 now asserts each term it makes, with WordPress's message, and registers the attribute's taxonomy wherever it is missing, after one run of the class in a random order stopped with an error that three runs since did not repeat.
 
 **Status:** Accepted.
