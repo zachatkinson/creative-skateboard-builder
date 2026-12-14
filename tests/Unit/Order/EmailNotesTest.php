@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Order;
 
 use CreativeBranding\SkateboardBuilder\Order\EmailNotes;
 use CreativeBranding\SkateboardBuilder\Order\EmailNotesText;
+use CreativeBranding\SkateboardBuilder\Order\NotesWithGraphic;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -43,6 +44,40 @@ final class EmailNotesTest extends TestCase {
 			),
 			'the notice left out of the shop\'s email leaves the notes after it in'
 		);
+	}
+
+	// The 1.10.0 walkthrough's D-2 (D-2817): "Assembly time: Two business days" said nothing of the 21 days a deck with
+	// the shopper's own graphic adds.
+	public function test_a_builds_own_graphic_says_the_days_it_adds_after_the_assembly_time(): void {
+		$days  = 'Your own graphic adds 21 days, for the shop to check it and print the deck.';
+		$notes = array(
+			'lead_time'      => 'Two business days',
+			'returns_notice' => 'An assembled board comes back as a whole.',
+		);
+		self::assertSame(
+			array(
+				'lead_time'      => 'Two business days',
+				'graphic_lead'   => $days,
+				'returns_notice' => 'An assembled board comes back as a whole.',
+			),
+			NotesWithGraphic::of( $notes, $days )
+		);
+		self::assertSame( array( 'graphic_lead' => $days ), NotesWithGraphic::of( array(), $days ), 'a build the shop doesn\'t assemble' );
+		self::assertSame(
+			array(
+				'graphic_lead'   => $days,
+				'returns_notice' => 'No returns.',
+			),
+			NotesWithGraphic::of( array( 'returns_notice' => 'No returns.' ), $days ),
+			'no assembly time: the days first'
+		);
+		self::assertSame( $notes, NotesWithGraphic::of( $notes, '' ), 'a build with no graphic, or one that adds no days' );
+		self::assertSame(
+			array( 'Assembly time: Two business days', $days, 'An assembled board comes back as a whole.' ),
+			EmailNotes::sentences( array( NotesWithGraphic::of( $notes, $days ), NotesWithGraphic::of( $notes, '' ) ), false ),
+			'each said once, the days after the time'
+		);
+		self::assertSame( array( 'Assembly time: Two business days', $days ), EmailNotes::sentences( array( NotesWithGraphic::of( $notes, $days ) ), true ), 'the shop is told the days too' );
 	}
 
 	public function test_the_notes_are_written_as_plain_text_or_a_paragraph_each_and_none_as_nothing(): void {

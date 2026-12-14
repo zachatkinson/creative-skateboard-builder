@@ -23,6 +23,7 @@ use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Layout;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Page;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Picture;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\PostedTab;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\NamedProducts;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Presets;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\RefusalPlaces;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Rules;
@@ -32,9 +33,11 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Mount;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
+use CreativeBranding\SkateboardBuilder\Service\UnsavedTypes;
 use CreativeBranding\SkateboardBuilder\Support\KitType;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Product;
@@ -152,6 +155,36 @@ final class BuildTab {
 	}
 
 	/**
+	 * The types the shop takes that no editor saves, for the Your own graphic switch (#294): none in a copy an earlier
+	 * release's container built, which says nothing of it (D-208).
+	 *
+	 * @var UnsavedTypes|null
+	 */
+	private ?UnsavedTypes $editors = null;
+
+	/**
+	 * The types `$editors` gave, once a panel: the Layout card is built for the page with no script and for the admin
+	 * kit, and the editors are asked once (#294's lane audit, 5, D-2733).
+	 *
+	 * @var list<GraphicType>|null
+	 */
+	private ?array $unsaved = null;
+
+	/**
+	 * The same tab, saying beside the Your own graphic switch where no image editor of the site can save a type the
+	 * shop takes (#294, D-2731). Only this release's container calls it (D-208).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param UnsavedTypes $editors The types the shop takes that no editor saves.
+	 */
+	public function withEditors( UnsavedTypes $editors ): self {
+		$tab          = clone $this;
+		$tab->editors = $editors;
+		return $tab;
+	}
+
+	/**
 	 * Style the tab and load its script.
 	 *
 	 * @since 0.4.0
@@ -250,6 +283,8 @@ final class BuildTab {
 		}
 		$this->shown = $shown;
 		$known       = array_column( Cards::rows( $stored[ Codes::SLOTS ] ?? null, 'slots' ), 'key' );
+		// Every product the Slots and Presets cards name, read together before they draw (ALL-A-2, D-2970).
+		_prime_post_caches( NamedProducts::ids( $shown[ Codes::SLOTS ], $shown[ Codes::PRESETS ] ), true, true );
 
 		$sections = array();
 		foreach ( $this->groups( $shown, $known, $product->get_id(), new Fields( $errors ) ) as $name => $section ) {
@@ -368,7 +403,8 @@ final class BuildTab {
 	 * @param Fields $fields Draws the fields, with what was not saved.
 	 */
 	private function layout( Fields $fields ): Layout {
-		return new Layout( $fields, null === $this->place ? null : new Page( $fields, $this->place ) );
+		$this->unsaved ??= $this->editors?->unsaved() ?? array();
+		return new Layout( $fields, null === $this->place ? null : new Page( $fields, $this->place ), $this->unsaved );
 	}
 
 	/**

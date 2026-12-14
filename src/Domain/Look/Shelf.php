@@ -301,10 +301,10 @@ final class Shelf {
 			$known = $first[ $key ];
 			$place = $ranked[ $key ] ?? $index[ $key ];
 			return match ( $ask->sort ) {
-				'price-asc'  => array( $card->option->part->price, $place ),
-				'price-desc' => array( -$card->option->part->price, $place ),
-				'newest'     => array( -$known->created, $place ),
-				default      => match ( true ) {
+				ShelfSort::PriceUp->value   => array( $card->option->part->price, $place ),
+				ShelfSort::PriceDown->value => array( -$card->option->part->price, $place ),
+				ShelfSort::Newest->value    => array( -$known->created, $place ),
+				default                     => match ( true ) {
 					null !== $ranked => array( $place ),
 					$own             => array(
 						null === $recommended || ! in_array( $recommended->part, $card->look->parts(), true ),

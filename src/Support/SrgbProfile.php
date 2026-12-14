@@ -31,16 +31,13 @@ final class SrgbProfile {
 	public const string FILE = 'data/sRGB-v4.icc';
 
 	/**
-	 * The profile's bytes, or null where the file is not there to read.
+	 * The shipped profile's bytes, or null where the file is not there to read.
 	 *
 	 * @since 1.9.0
+	 * @api 1.9.0's `GraphicImagickEditor` reaches it across an update (PreviousReachesTest); this release reads the
+	 *      profile through `SrgbFile` (D-2735).
 	 */
 	public static function bytes(): ?string {
-		$path = CBUILD_PATH . self::FILE;
-		if ( ! is_readable( $path ) ) {
-			return null;
-		}
-		$bytes = LocalDisk::open()->get_contents( $path );
-		return is_string( $bytes ) && '' !== $bytes ? $bytes : null;
+		return ( new SrgbFile() )->bytes();
 	}
 }

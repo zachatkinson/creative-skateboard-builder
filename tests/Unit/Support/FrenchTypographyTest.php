@@ -20,10 +20,13 @@ require_once dirname( __DIR__, 3 ) . '/tools/i18n-lib.php';
  */
 final class FrenchTypographyTest extends TestCase {
 
-	public function test_a_question_mark_or_a_semicolon_has_a_no_break_space_before_it_and_an_apostrophe_is_curly(): void {
-		self::assertSame( array(), cbuild_typography( 'fr_CA', "Quelle largeur roulez-vous\u{00A0}? Celle-ci\u{00A0}; l’autre." ) );
-		self::assertSame( array( 'has no no-break space before ? or ; (fr_CA wants U+00A0)' ), cbuild_typography( 'fr_CA', 'Votre largeur?' ) );
-		self::assertSame( array( 'has no no-break space before ? or ; (fr_CA wants U+00A0)' ), cbuild_typography( 'fr_CA', 'Ceci ; cela' ), 'a plain space can break the line before it' );
+	public function test_a_question_mark_a_semicolon_or_an_exclamation_mark_has_a_no_break_space_before_it_and_an_apostrophe_is_curly(): void {
+		self::assertSame( array(), cbuild_typography( 'fr_CA', "Quelle largeur roulez-vous\u{00A0}? Celle-ci\u{00A0}; l’autre\u{00A0}!" ) );
+		self::assertSame( array( 'has no no-break space before ?, ; or ! (fr_CA wants U+00A0)' ), cbuild_typography( 'fr_CA', 'Votre largeur?' ) );
+		self::assertSame( array( 'has no no-break space before ?, ; or ! (fr_CA wants U+00A0)' ), cbuild_typography( 'fr_CA', 'Ceci ; cela' ), 'a plain space can break the line before it' );
+		// A4 (D-2680): the exclamation mark takes the same space. The English copy has none, but a translator may add one.
+		self::assertSame( array( 'has no no-break space before ?, ; or ! (fr_CA wants U+00A0)' ), cbuild_typography( 'fr_CA', 'Votre image est prête!' ) );
+		self::assertSame( array( 'has no no-break space before ?, ; or ! (fr_CA wants U+00A0)' ), cbuild_typography( 'fr_CA', 'Votre image est prête !' ) );
 		self::assertSame( array( 'has a straight apostrophe (fr_CA wants ’, U+2019)' ), cbuild_typography( 'fr_CA', "Vous pouvez l'annuler." ) );
 		self::assertSame( array(), cbuild_typography( 'en_US', "Width? Can't; won't." ), 'only fr_CA is checked' );
 		self::assertSame( array(), cbuild_typography( 'fr_CA', "Lien\u{00A0}: https://example.com/?a=1;b=2" ), 'an address keeps its own ? and ;' );

@@ -12,5 +12,22 @@
 			"Bash(php tools/*)",
 			"Bash(bash tools/*)"
 		]
+	},
+	"hooks": {
+		"PreToolUse": [
+			{
+				"matcher": "Bash",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "bash \"$CLAUDE_PROJECT_DIR/tools/no-git-stash.sh\""
+					},
+					{
+						"type": "command",
+						"command": "bash \"$CLAUDE_PROJECT_DIR/tools/no-self-wait.sh\""
+					}
+				]
+			}
+		]
 	}
 }

@@ -21,7 +21,7 @@ trap 'rm -rf "$work"' EXIT
 tree="$work/tree"
 mkdir -p "$tree/tools"
 mkdir -p "$tree/tools/upgrade"
-cp tools/wp-env.sh tools/ports.sh tools/wp-env-oldest.sh tools/e2e-site.sh "$tree/tools/"
+cp tools/wp-env.sh tools/ports.sh tools/wp-env-oldest.sh tools/wp-env-newest.sh tools/wp-env-canary.sh tools/e2e-site.sh "$tree/tools/"
 cp tools/upgrade/wp.sh "$tree/tools/upgrade/"
 [ -f tools/docker-retry.sh ] && cp tools/docker-retry.sh "$tree/tools/"
 cp .wp-env.json .wp-env.tests.json "$tree/"
@@ -41,6 +41,16 @@ if [ "run" = "$1" ]; then
 	# FAKE_ERR: WP-CLI fails to boot, saying why on stderr only.
 	if [ -n "${FAKE_ERR:-}" ]; then echo "$FAKE_ERR" >&2; exit 1; fi
 	case "$*" in
+		*"core update-db"*)
+			echo "$*" >> "$FAKE_DIR/updates"
+			[ -n "${FAKE_DB_STUCK:-}" ] || touch "$FAKE_DIR/updated"
+			;;
+		# The database's version and the one WordPress's files want: FAKE_DB_OLD's site is behind until updated. Printed
+		# as `wp eval` prints an echo: a line end only where the PHP writes one, or wp-env's next line meets it.
+		*"wp_db_version"*)
+			if [ -n "${FAKE_DB_OLD:-}" ] && [ ! -e "$FAKE_DIR/updated" ]; then printf 61833.64486; else printf 64486.64486; fi
+			case "$*" in *'\n'*) echo ;; esac
+			;;
 		*"core version"*) echo "$FAKE_CORE" ;;
 		*"plugin get woocommerce"*)
 			# FAKE_WOO_LATE: the first ask prints no version, as on a site started fresh (D-1088).
@@ -65,7 +75,7 @@ chmod +x "$work/fake.sh"
 run() {
 	local name="$1" ci="$2"
 	shift 2
-	rm -f "$work/runs" "$work/asks"
+	rm -f "$work/runs" "$work/asks" "$work/updates" "$work/updated"
 	printf '%s\n' "$@" > "$work/script"
 	set +e
 	# shellcheck disable=SC2086 # START_ARGS is words.
@@ -88,6 +98,9 @@ check "a timeout is tried again, up to the third try" '[ "$code" = 0 ] && [ "$ru
 run pull true '1 Error response from daemon: failed to resolve reference "docker.io/library/mariadb:lts": failed to authorize: failed to fetch oauth token: Post "https://auth.docker.io/token": net/http: TLS handshake timeout' '0 Done!'
 check "an image pull that times out at Docker Hub is tried again (D-1479)" '[ "$code" = 0 ] && [ "$runs" = 2 ]'
 
+run socket true '1 Error [ERR_SOCKET_CLOSED_BEFORE_CONNECTION]: Socket closed before the connection was established' '0 Done!'
+check "a socket closed before its download connected is tried again (run 48376585627's integration shard 2)" '[ "$code" = 0 ] && [ "$runs" = 2 ]'
+
 run thrice true '1 HTTPError: Response code 503 (Service Unavailable)' '1 HTTPError: Response code 502 (Bad Gateway)' '1 RequestError' '0 Done!'
 check "three download failures fail, with no fourth try" '[ "$code" != 0 ] && [ "$runs" = 3 ]'
 
@@ -104,6 +117,27 @@ check "the log says why it tries again" 'grep -q "download failed; trying again"
 
 run pinned '' '0 Done!'
 check "a start on the pins succeeds" '[ "$code" = 0 ]'
+
+check "a start brings the site's database up to its WordPress (#283)" 'grep -q "^run cli wp core update-db$" "$work/updates" 2> /dev/null && [ "$(wc -l < "$work/updates" | tr -d " ")" = 1 ]'
+
+FAKE_DB_OLD=1 run behind '' '0 Done!'
+check "a site whose database is behind its WordPress is updated, and the start succeeds (#283)" '[ "$code" = 0 ] && [ -e "$work/updated" ]'
+
+FAKE_DB_OLD=1 FAKE_DB_STUCK=1 run stuck '' '0 Done!'
+check "a database the update leaves behind fails the start, naming both versions (#283)" '[ "$code" != 0 ] && grep -q "database is at 61833, and WordPress wants 64486" "$work/stuck.log"'
+
+FAKE_DB_OLD=1 START_ARGS=--config=.wp-env.tests.json run testsdb '' '0 Done!'
+check "the integration site's start updates its own database (#283)" '[ "$code" = 0 ] && grep -q "^run cli --config=.wp-env.tests.json wp core update-db$" "$work/updates"'
+
+# #270: WP-CLI's own PHP runs under the site's memory limit from its first line, before WordPress or wp-config.php is
+# read: wp-env's configure step loads WordPress, with WooCommerce active, before it writes WP_MEMORY_LIMIT.
+# shellcheck disable=SC2034 # read by check's eval.
+limit="$(jq -r '.config.WP_MEMORY_LIMIT' .wp-env.json)"
+check "both sites set one memory limit (#270)" '[ -n "$limit" ] && [ "$limit" != null ] && [ "$(jq -r ".config.WP_MEMORY_LIMIT" .wp-env.tests.json)" = "$limit" ]'
+check "both sites put the project's wp-cli.yml at WordPress's root (#270)" '[ "$(jq -r ".mappings[\"wp-cli.yml\"]" .wp-env.json)" = ./tools/wp-cli/wp-cli.yml ] && [ "$(jq -r ".mappings[\"wp-cli.yml\"]" .wp-env.tests.json)" = ./tools/wp-cli/wp-cli.yml ]'
+check "which keeps wp-env's own mod_rewrite and loads the memory file first (#270)" 'grep -q "^  - mod_rewrite$" tools/wp-cli/wp-cli.yml 2> /dev/null && grep -q "^  - wp-content/plugins/creative-skateboard-builder/tools/wp-cli/memory.php$" tools/wp-cli/wp-cli.yml'
+check "a WP-CLI at PHP's 128M runs at the site's limit (#270)" '[ "$(php -n -d memory_limit=128M -r "require \"tools/wp-cli/memory.php\"; echo ini_get(\"memory_limit\");" 2> /dev/null)" = "$limit" ]'
+check "one given more is never lowered (#270)" '[ "$(php -n -d memory_limit=512M -r "require \"tools/wp-cli/memory.php\"; echo ini_get(\"memory_limit\");" 2> /dev/null)" = 512M ] && [ "$(php -n -d memory_limit=-1 -r "require \"tools/wp-cli/memory.php\"; echo ini_get(\"memory_limit\");" 2> /dev/null)" = -1 ]'
 
 FAKE_CORE=7.0.8 run core '' '0 Done!'
 check "a WordPress off its pin fails the start" '[ "$code" != 0 ] && grep -q "WordPress 7.0.8, not $core" "$work/core.log"'
@@ -129,6 +163,26 @@ set -e
 # shellcheck disable=SC2034 # read by check's eval.
 runs="$(cat "$work/runs")"
 check "env:oldest --start starts both sites and checks each" '[ "$code" = 0 ] && [ "$runs" = 2 ]'
+
+# The canary's override (ALL-N-1, D-2861): WordPress trunk, which is a pre-release whatever its number, and
+# WooCommerce's pre-release as the override writes it. CBUILD_CANARY_WC stands for WordPress.org's answer.
+bash "$tree/tools/wp-env-newest.sh" > /dev/null
+FAKE_CORE=7.3-alpha-61234 run prerelease '' '0 Done!'
+check "off the canary, a pre-release of WordPress fails the start, named" '[ "$code" != 0 ] && grep -q "WordPress 7.3-alpha-61234, not $core" "$work/prerelease.log"'
+
+CBUILD_CANARY_WC=11.4.0-beta.1 bash "$tree/tools/wp-env-canary.sh" > /dev/null
+FAKE_CORE=7.3-alpha-61234 FAKE_WOO=11.4.0-beta.1 run canary '' '0 Done!'
+check "with the canary's override, WordPress trunk and WooCommerce's pre-release pass (ALL-N-1)" '[ "$code" = 0 ]'
+
+FAKE_CORE=7.3-RC2 FAKE_WOO=11.4.0-beta.1 START_ARGS=--config=.wp-env.tests.json run candidate '' '0 Done!'
+check "a release candidate of trunk passes on the integration site" '[ "$code" = 0 ]'
+
+FAKE_CORE="$core" FAKE_WOO=11.4.0-beta.1 run nottrunk '' '0 Done!'
+check "with the canary's override, a release of WordPress fails the start: the site is not on trunk" '[ "$code" != 0 ] && grep -q "WordPress $core, not a pre-release, which the override.s WordPress/WordPress#master is" "$work/nottrunk.log"'
+
+FAKE_CORE=7.3-alpha-61234 run notbeta '' '0 Done!'
+check "with the canary's override, a WooCommerce off the override's fails the start" '[ "$code" != 0 ] && grep -q "WooCommerce $woo, not 11.4.0-beta.1" "$work/notbeta.log"'
+bash "$tree/tools/wp-env-newest.sh" > /dev/null
 
 # F6: no version, and WP-CLI's reason with it.
 FAKE_ERR='Error: Error establishing a database connection.' run noversion '' '0 Done!'

@@ -3,6 +3,7 @@
  * removed, the board into the Mini-Cart.
  */
 import { play } from './motion';
+import { root } from './root';
 
 /**
  * Where each of the stage's photos is, so a part removed can be closed over once the view is drawn.
@@ -13,6 +14,20 @@ export function measured( items: Element[] ): Map< Element, DOMRect > {
 	return new Map(
 		items.map( ( item ) => [ item, item.getBoundingClientRect() ] )
 	);
+}
+
+/**
+ * Where each of the builder's stage photos is now, before a part comes off the stage, for an answer's view and No
+ * risers' press alike (D-2783); nothing outside a builder.
+ */
+export function photoBoxes(): Map< Element, DOMRect > | undefined {
+	return root
+		? measured( [
+				...root.querySelectorAll(
+					'.cbuild-picture .cbuild-picture__item'
+				),
+			] )
+		: undefined;
 }
 
 /**

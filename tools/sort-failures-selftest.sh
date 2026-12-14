@@ -4,7 +4,8 @@
 #   is real;
 # - a Playwright JSON report and a PHPUnit JUnit file are each read;
 # - the exit code is non-zero whenever the report held a failure, load or not, and zero for a clean report;
-# - the report it read is left as it was.
+# - the report it read is left as it was;
+# - a PHPUnit data provider's case is run again by its class and method, and a rerun that ran no test fails (ALL-N-4).
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 work="$(mktemp -d)"
@@ -27,6 +28,10 @@ case "$2" in
 		count=$(( $(cat "$count_file" 2> /dev/null || echo 0) + 1 ))
 		echo "$count" > "$count_file"
 		[ "$count" -ne 3 ] ;;
+	# A data provider's case (ALL-N-4): PHPUnit runs it by its class and method alone. Given the JUnit name whole, data
+	# set and entities and all, its filter matches nothing, and it says so and exits 0, as does a test that is gone.
+	CartTest::test_sets) exit 1 ;;
+	*test_sets* | *test_gone*) echo 'No tests executed!'; exit 0 ;;
 	*) exit 1 ;;
 esac
 EOF
@@ -47,6 +52,9 @@ cat > "$work/junit.xml" << 'EOF'
 <testcase name="test_always" class="CreativeBranding\SkateboardBuilder\Tests\Integration\CartTest" file="x"><failure type="x">Failed asserting that false is true.
 at CartTest.php:12</failure></testcase>
 <testcase name="test_alone" class="CreativeBranding\SkateboardBuilder\Tests\Integration\CartTest" file="x"><error type="y" message="Deadlock found"/></testcase>
+<testcase name="test_sets with data set &quot;a &amp; b&quot;" class="CreativeBranding\SkateboardBuilder\Tests\Integration\CartTest" file="x"><failure type="x">Failed asserting that 2 is identical to 1.</failure></testcase>
+<testcase name="test_sets with data set #1" class="CreativeBranding\SkateboardBuilder\Tests\Integration\CartTest" file="x"><failure type="x">Failed asserting that 3 is identical to 1.</failure></testcase>
+<testcase name="test_gone" class="CreativeBranding\SkateboardBuilder\Tests\Integration\CartTest" file="x"><failure type="x">Failed asserting that null is true.</failure></testcase>
 <testcase name="test_fine" class="CreativeBranding\SkateboardBuilder\Tests\Integration\CartTest" file="x"/>
 </testsuite></testsuites>
 EOF
@@ -76,6 +84,9 @@ code="$(sort_run "$work/junit.xml" "$work/junit.out")"
 check "JUnit: a failure every time is real" '[ "$(row "$work/junit.out" "test_always")" = "real FFFFF CartTest::test_always" ]'
 check "JUnit: an error that passes alone is load" '[ "$(row "$work/junit.out" "test_alone")" = "load PPPPP CartTest::test_alone" ]'
 check "JUnit: the failure's first line and the error's message" 'grep -q "Failed asserting that false is true." "$work/junit.out" && grep -q "Deadlock found" "$work/junit.out"'
+check "JUnit: a data provider's case is run again by its class and method, once for the method (ALL-N-4)" '[ "$(row "$work/junit.out" "test_sets")" = "real FFFFF CartTest::test_sets" ]'
+check "JUnit: its row keeps the data set's name, entities read" 'grep -qF "with data set \"a & b\": Failed asserting that 2 is identical to 1." "$work/junit.out"'
+check "JUnit: a rerun that ran no test is a failure, never a pass (ALL-N-4)" '[ "$(row "$work/junit.out" "test_gone")" = "real FFFFF CartTest::test_gone" ]'
 check "JUnit: a passing case is not listed" '! grep -q test_fine "$work/junit.out"'
 check "JUnit: exits non-zero" '[ "$code" = 1 ]'
 

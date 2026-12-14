@@ -31,11 +31,13 @@ final class SavedBuildActs {
 	 *
 	 * @since 1.9.0
 	 *
-	 * @param Closure(): SavedBuilds        $saved  The saved builds, built when a form is sent.
-	 * @param UndoStore|null                $undo   Undo's build, where the shop session runs.
-	 * @param Closure(string, string): void $notice Leaves a notice: its words, then `success` or `error`.
+	 * @param Closure(): SavedBuilds              $saved  The saved builds, built when a form is sent.
+	 * @param UndoStore|null                      $undo   Undo's build, where the shop session runs.
+	 * @param Closure(string, string): void       $notice Leaves a notice: its words, then `success` or `error`.
+	 * @param (Closure(int, string): string)|null $kept @since 1.10.0. What saving a build says of its graphic, by the
+	 *                                                  customer and the build's UUID, or none (#299, D-2738).
 	 */
-	public function __construct( private Closure $saved, private ?UndoStore $undo, private Closure $notice ) {}
+	public function __construct( private Closure $saved, private ?UndoStore $undo, private Closure $notice, private ?Closure $kept = null ) {}
 
 	/**
 	 * Do what the form sent.
@@ -138,6 +140,11 @@ final class SavedBuildActs {
 			SavedBuilds::FAILED, SavedBuilds::FULL => $this->refused( $saved['code'] ),
 			default                  => $this->said( __( 'This build could not be saved: a part is missing or no longer fits. Open it in the builder to check it.', 'creative-skateboard-builder' ), 'error' ),
 		};
+		// Until when its graphic is kept, after the save's own words (#299, D-2738).
+		$line = in_array( $saved['code'], array( SavedBuilds::SAVED, SavedBuilds::UPDATED ), true ) && null !== $this->kept ? ( $this->kept )( $user, $saved['uuid'] ) : '';
+		if ( '' !== $line ) {
+			$this->said( $line );
+		}
 	}
 
 	/**

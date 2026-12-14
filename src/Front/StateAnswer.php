@@ -9,6 +9,11 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front;
 
+// Above the imports: Plugin Check reads only a file's first 50 lines for the guard (gate 17, D-2942).
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildProblem;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
@@ -39,6 +44,7 @@ use CreativeBranding\SkateboardBuilder\Front\StateAnswer\TotalAnswer;
 use CreativeBranding\SkateboardBuilder\Port\Money;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Service\BuildSwaps;
+use CreativeBranding\SkateboardBuilder\Service\GraphicLead;
 use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
 use CreativeBranding\SkateboardBuilder\Service\Phases;
 use CreativeBranding\SkateboardBuilder\Service\Reopened;
@@ -47,10 +53,6 @@ use CreativeBranding\SkateboardBuilder\Service\ShelfView;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Service\StateStep;
 use CreativeBranding\SkateboardBuilder\Service\StepShelf;
-
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
 
 /**
  * Turns the state the service worked out into the document `schema/state.json` describes: the codes with their
@@ -71,6 +73,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * - **What others add under the total:** the delivery line's two filters, and `cbuild_summary_notes`.
  *
  * @since 0.4.0
+ *
+ * @phpstan-import-type Card from PartCards
  */
 final class StateAnswer {
 
@@ -132,6 +136,27 @@ final class StateAnswer {
 	 * @var BuildSwaps|null
 	 */
 	private ?BuildSwaps $swaps = null;
+
+	/**
+	 * Knows the days a shopper's own graphic adds to a build, since 1.10.0, given by the container through
+	 * `withLead()`. Without it the delivery filters are told 0.
+	 *
+	 * @var (Closure(): GraphicLead)|null
+	 */
+	private ?Closure $lead = null;
+
+	/**
+	 * The same answer, telling the delivery filters the days a shopper's own graphic adds (ALL-S-1, D-2904).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param Closure(): GraphicLead $lead Knows the days, asked only as an answer is made.
+	 */
+	public function withLead( Closure $lead ): self {
+		$answer       = clone $this;
+		$answer->lead = $lead;
+		return $answer;
+	}
 
 	/**
 	 * The same answer, with the swaps a build is offered (#135).
@@ -257,30 +282,46 @@ final class StateAnswer {
 		$options = new OptionAnswer( $state, $amounts, $cards, $boards );
 		$listed  = static fn( Option $shown ): array => $options->of( $shown, $state->step, $current );
 		return array(
-			'kit'      => $state->id,
-			'step'     => $state->step,
-			'ready'    => $state->ready(),
-			'texts'    => array(
+			'kit'        => $state->id,
+			'step'       => $state->step,
+			'ready'      => $state->ready(),
+			'texts'      => array(
 				'lead_time'      => self::text( $state->kit->assembly->leadTime, 'lead_time', $state->id ),
 				'returns_notice' => self::text( $state->kit->assembly->returnsNotice, 'returns_notice', $state->id ),
 			),
-			'presets'  => ( new PresetAnswers( $this->cards, $this->pictures ) )->of( $state, $labels, $cards, $amounts, $link ),
-			'steps'    => StepsAnswer::of( $state, $labels ),
-			'options'  => array_map( $listed, $offered ),
-			'hidden'   => array_map( $listed, $hidden ),
-			'filters'  => StepFilters::of( $state->step, $all, $brands, $link ),
-			'matching' => count( $matching ),
-			'more'     => OptionPage::more( count( $matching ), $page ),
+			'presets'    => ( new PresetAnswers( $this->cards, $this->pictures ) )->of( $state, $labels, $cards, $amounts, $link ),
+			'steps'      => StepsAnswer::of( $state, $labels ),
+			'options'    => array_map( $listed, $offered ),
+			'hidden'     => array_map( $listed, $hidden ),
+			'filters'    => StepFilters::of( $state->step, $all, $brands, $link ),
+			'matching'   => count( $matching ),
+			'more'       => OptionPage::more( count( $matching ), $page ),
+			// The step's dearest part, listed or not, which bounds the room its cards keep for a pick's answer, and how many
+			// parts it holds, as one part is swapped for none (D-2781).
+			'dearest'    => self::dearest( $current, $amounts ),
+			'step_parts' => null === $current ? 0 : count( $current->options->offered ) + count( $current->options->hidden ),
 		) + $this->rest( $state, $link, compact( 'view', 'current', 'counted', 'labels', 'cards', 'brands', 'amounts', 'swaps', 'listed', 'options' ) );
+	}
+
+	/**
+	 * The price of the step's dearest part, offered or hidden, listed or not, as the shop writes it; empty on the review
+	 * and where the step holds none (D-2781).
+	 *
+	 * @param StateStep|null $step    The step shown.
+	 * @param Amounts        $amounts Writes an amount as the shop does.
+	 */
+	private static function dearest( ?StateStep $step, Amounts $amounts ): string {
+		$prices = array_map( static fn( Option $option ): int => $option->part->price, null === $step ? array() : array( ...$step->options->offered, ...$step->options->hidden ) );
+		return array() === $prices ? '' : $amounts->text( max( $prices ) );
 	}
 
 	/**
 	 * The answer's second half: what keeps the build from the cart, its changes, swaps, total, picture and delivery,
 	 * and the step's shelf.
 	 *
-	 * @param State                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        $state The build's state.
-	 * @param BuildLink                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    $link  The address.
-	 * @param array{view: ShelfView|null, current: StateStep|null, counted: array<string, Part>, labels: array<string, string>, cards: array<int, array{name: string, url: string, price: string, stock: string, stock_class: string, image: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, photo: bool, large?: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, rating?: array{average: float, count: int}|null}>, brands: array<string, string>, amounts: Amounts, swaps: list<array{swap: Swap, change: int}>, listed: Closure(Option): array<string, mixed>, options: OptionAnswer} $made What the first half made.
+	 * @param State                                                                                                                                                                                                                                                                                                          $state The build's state.
+	 * @param BuildLink                                                                                                                                                                                                                                                                                                      $link  The address.
+	 * @param array{view: ShelfView|null, current: StateStep|null, counted: array<string, Part>, labels: array<string, string>, cards: array<int, Card>, brands: array<string, string>, amounts: Amounts, swaps: list<array{swap: Swap, change: int}>, listed: Closure(Option): array<string, mixed>, options: OptionAnswer} $made What the first half made.
 	 * @return array<string, mixed>
 	 */
 	private function rest( State $state, BuildLink $link, array $made ): array {
@@ -294,7 +335,8 @@ final class StateAnswer {
 			'swaps'             => SwapsAnswer::of( $made['swaps'], $made['cards'], $made['amounts'] ),
 			'total'             => TotalAnswer::of( $state, $made['cards'], $made['amounts'] ),
 			'picture'           => ( new PictureAnswer( $this->artwork, $this->renderer ) )->of( $state, $made['counted'], $labels, $made['brands'], $made['cards'] ),
-			'delivery'          => $this->delivery->said( $state->id, $state->quote->assembly, $state->quote->total, $made['amounts']->decimals, $state->quote->lines, $link->replace ),
+			// From 1.10.0 the days the shopper's own graphic adds go to the filters too (ALL-S-1, D-2904).
+			'delivery'          => $this->delivery->said( $state->id, $state->quote->assembly, $state->quote->total, $made['amounts']->decimals, $state->quote->lines, $link->replace, null === $this->lead ? 0 : ( $this->lead )()->of( $state ) ),
 			'notes'             => SummaryNotes::of( $state, $made['amounts']->decimals ),
 			// The shelf is the step's, so a view comes with the step it lists.
 			'shelf'             => null === $made['view'] || null === $made['current'] ? null : ShelfAnswer::of( $made['view'], $state->step, $made['listed'], $made['current'] ),

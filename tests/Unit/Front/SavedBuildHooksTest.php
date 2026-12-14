@@ -25,6 +25,7 @@ final class SavedBuildHooksTest extends TestCase {
 		$never = static fn(): never => throw new LogicException( 'nothing is read' );
 		$plain = new SavedBuildHooks( $never, $never, new FakeClock(), $never, $never );
 		self::assertNotSame( $plain, $plain->withSession( $never ) );
+		self::assertNotSame( $plain, $plain->withKept( $never ), 'and given the graphic\'s line (D-2738)' );
 	}
 
 	public function test_my_builds_query_variable_is_the_address_the_shop_set(): void {
@@ -33,7 +34,8 @@ final class SavedBuildHooksTest extends TestCase {
 		try {
 			self::assertSame( array( SavedBuildHooks::ENDPOINT => 'mes-montages' ), self::hooks()->vars( array() ) );
 		} finally {
-			unset( $GLOBALS['cbuild_test_options'] );
+			// ALL-R-4: its own key, where the whole store was unset.
+			unset( $GLOBALS['cbuild_test_options'][ MyBuildsAddress::OPTION ] );
 		}
 	}
 

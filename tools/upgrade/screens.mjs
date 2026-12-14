@@ -10,6 +10,7 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
+import { logIn } from './login.mjs';
 
 const FAILED = 'tmp/upgrade';
 const site = `http://localhost:${ process.env.CBUILD_PORT || '8898' }`;
@@ -27,10 +28,7 @@ try {
 	const context = await browser.newContext( { baseURL: site } );
 	page = await context.newPage();
 	page.setDefaultTimeout( Number( process.env.CBUILD_UPLOAD_TIMEOUT || 60_000 ) );
-	await page.goto( '/wp-login.php' );
-	await page.fill( '#user_login', process.env.WP_ADMIN_USER || 'admin' );
-	await page.fill( '#user_pass', process.env.WP_ADMIN_PASS || 'password' );
-	await Promise.all( [ page.waitForURL( /wp-admin/ ), page.click( '#wp-submit' ) ] );
+	await logIn( page );
 	const open = async ( address ) => {
 		const response = await page.goto( measured( address ) );
 		const text = await page.locator( 'body' ).innerText();

@@ -11,9 +11,16 @@ namespace CreativeBranding\SkateboardBuilder\Health;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\Cards;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\Choices;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\SwitchTermFields;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\SpaceMargin;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Port\MigrationStore;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\Health;
@@ -68,13 +75,13 @@ final class SiteInfo {
 					'label' => __( 'Database version', 'creative-skateboard-builder' ),
 					'value' => ( $this->migrations )()->schemaVersion(),
 				),
-			) + $this->settingsInfo() + self::graphicsInfo() + $this->stateInfo(),
+			) + $this->settingsInfo() + self::graphicsInfo() + self::printInfo() + $this->stateInfo(),
 		);
 		return $info;
 	}
 
 	/**
-	 * The graphics' seven settings as they are saved, and My builds' address (audit UPD-10, D-2279). Read from the
+	 * The graphics' eight settings as they are saved, and My builds' address (audit UPD-10, D-2279). Read from the
 	 * option, as the class shipped in 1.7.0 takes no new collaborator (D-1351).
 	 *
 	 * @return array<string, array{label: string, value: int|string}>
@@ -91,6 +98,7 @@ final class SiteInfo {
 			UploadLimits::SITE_KEY          => array( __( 'Graphics the site keeps', 'creative-skateboard-builder' ), $limits->site ),
 			GraphicRetention::UNORDERED_KEY => array( __( 'Days a graphic is kept', 'creative-skateboard-builder' ), $retention->unorderedDays ),
 			GraphicRetention::ORDERED_KEY   => array( __( 'Days an ordered graphic is kept', 'creative-skateboard-builder' ), $retention->orderedDays ),
+			SpaceMargin::KEY                => array( __( 'Free space to keep (MB)', 'creative-skateboard-builder' ), intdiv( SpaceMargin::read( $saved )->margin, UploadLimits::MEGABYTE ) ),
 			'myBuilds'                      => array( __( 'My builds endpoint', 'creative-skateboard-builder' ), MyBuildsAddress::slug() ),
 		);
 		return array_map(
@@ -99,6 +107,53 @@ final class SiteInfo {
 				'value' => $field[1],
 			),
 			$values
+		);
+	}
+
+	/**
+	 * The printing's six settings and the shop's defaults for the kits' features, as they are saved (ALL-G-5, D-2929,
+	 * after D-2279): a choice in the settings card's own words, with what is stored as the value that is copied.
+	 *
+	 * @return array<string, array{label: string, value: int|string, debug?: string}>
+	 */
+	private static function printInfo(): array {
+		$saved    = get_option( Options::SETTINGS, array() );
+		$print    = PrintSettings::read( $saved );
+		$switches = ShopSwitches::read( $saved );
+		$words    = Terms::described();
+		$chosen   = static function ( string $key ) use ( $print, $words ): array {
+			$stored = (string) $print->values[ $key ];
+			return array(
+				'label' => $words[ $key ]['label'],
+				'value' => $words[ $key ]['options'][ $stored ] ?? $stored,
+				'debug' => $stored,
+			);
+		};
+		return array(
+			PrintSettings::DPI_KEY     => array(
+				'label' => __( 'Print resolution (DPI)', 'creative-skateboard-builder' ),
+				'value' => $print->dpi(),
+			),
+			PrintSettings::LEAD_KEY    => array(
+				'label' => $words[ PrintSettings::LEAD_KEY ]['label'],
+				'value' => $print->leadDays(),
+			),
+			PrintSettings::WHITE_KEY   => $chosen( PrintSettings::WHITE_KEY ),
+			PrintSettings::TYPE_KEY    => $chosen( PrintSettings::TYPE_KEY ),
+			PrintSettings::BLEED_KEY   => array(
+				'label' => __( 'Print bleed (in)', 'creative-skateboard-builder' ),
+				'value' => (string) $print->values[ PrintSettings::BLEED_KEY ],
+			),
+			// How many, not the words: the tab is copied into support requests.
+			PrintSettings::REASONS_KEY => array(
+				'label' => __( 'Reasons to refuse a graphic, the shop\'s own', 'creative-skateboard-builder' ),
+				'value' => count( $print->reasons() ),
+			),
+			ShopSwitches::SETTING      => array(
+				'label' => Cards::all()[ SwitchTermFields::CARD ]['title'],
+				'value' => SwitchTermFields::summary( SwitchTermFields::shown( $switches ) ),
+				'debug' => (string) wp_json_encode( $switches->toArray() ),
+			),
 		);
 	}
 
@@ -117,38 +172,44 @@ final class SiteInfo {
 		$written = $terms->toArray();
 		$route   = RouteTerms::read( $written );
 		return array(
-			'order'    => array(
+			'order'       => array(
 				'label' => __( 'Which source wins', 'creative-skateboard-builder' ),
 				'value' => implode( ', ', $order ),
 				'debug' => implode( ', ', array_column( $settings->sourceOrder()->origins, 'value' ) ),
 			),
-			'mapping'  => array(
+			'mapping'     => array(
 				'label' => __( 'Attributes mapped to specs', 'creative-skateboard-builder' ),
 				'value' => count( $settings->attributeMapping() ),
 			),
-			'discount' => array(
+			'discount'    => array(
 				'label' => __( 'Build discount (%)', 'creative-skateboard-builder' ),
 				'value' => Cast::str( $written[ BuildTerms::DISCOUNT ] ),
 			),
-			'coupons'  => array(
+			'coupons'     => array(
 				'label' => __( 'A fixed product discount coupon applies to', 'creative-skateboard-builder' ),
 				'value' => BuildTerms::ON_PARTS === $terms->fixedCoupons ? __( 'The kit and every part', 'creative-skateboard-builder' ) : __( 'The kit alone', 'creative-skateboard-builder' ),
 				'debug' => $terms->fixedCoupons,
 			),
-			'rate'     => array(
+			'rate'        => array(
 				'label' => __( 'Requests a minute from one address', 'creative-skateboard-builder' ),
 				'value' => $route->rateLimit,
 			),
 			// A header's name, never an address.
-			'proxy'    => array(
+			'proxy'       => array(
 				'label' => __( 'Trusted proxy header', 'creative-skateboard-builder' ),
 				'value' => '' === $route->proxyHeader ? __( 'None', 'creative-skateboard-builder' ) : $route->proxyHeader,
 				'debug' => $route->proxyHeader,
 			),
-			'assembly' => array(
+			'assembly'    => array(
 				'label' => __( 'A new kit starts with assembly chosen', 'creative-skateboard-builder' ),
 				'value' => true === ( $terms->assembly['default_on'] ?? false ) ? __( 'Yes', 'creative-skateboard-builder' ) : __( 'No', 'creative-skateboard-builder' ),
 				'debug' => true === ( $terms->assembly['default_on'] ?? false ),
+			),
+			// The order each step lists its parts in, which 1.5.0 added and the tab left out (D-2929).
+			'recommended' => array(
+				'label' => __( 'Recommended order', 'creative-skateboard-builder' ),
+				'value' => Choices::orders()[ $terms->recommendedOrder ] ?? $terms->recommendedOrder,
+				'debug' => $terms->recommendedOrder,
 			),
 		);
 	}

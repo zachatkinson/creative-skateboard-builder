@@ -91,7 +91,7 @@ final class PressContractTest extends TestCase {
 		yield 'a deck' => array( array( '_width' => '8.25in' ), array( 'pick' => '102' ), array( '_on' => 'deck', '_width' => '8.25in', 'deck' => '102' ) );
 		yield 'next from the deck' => array( array( 'deck' => '102', 'step' => 'deck' ), array( 'next' => 'trucks' ), array( 'deck' => '102', 'step' => 'trucks' ) );
 		yield 'a truck' => array( array( 'deck' => '102', 'step' => 'trucks' ), array( 'pick' => '144' ), array( 'deck' => '102', 'trucks' => '144', 'step' => 'trucks' ) );
-		yield 'no risers' => array( array( 'deck' => '102', 'trucks' => '144', 'wheels' => '301', 'risers' => '401', 'step' => 'risers' ), array( 'pick' => '0' ), array( 'deck' => '102', 'trucks' => '144', 'wheels' => '301', 'risers' => '0', 'step' => 'risers' ) );
+		yield 'no risers' => array( array( 'deck' => '102', 'trucks' => '144', 'wheels' => '301', 'risers' => '401', 'step' => 'risers' ), array( 'pick' => '0' ), array( '_on' => 'risers', 'deck' => '102', 'trucks' => '144', 'wheels' => '301', 'risers' => '0', 'step' => 'risers' ) );
 	}
 
 	/**
@@ -137,6 +137,6 @@ final class PressContractTest extends TestCase {
 		self::assertNotNull( $shown );
 		$view = $shown['view'];
 		self::assertIsArray( $view );
-		return array_intersect_key( $view, array_flip( array( 'presets', 'guide', 'swapped', 'bar', 'step' ) ) );
+		return array_intersect_key( $view, array_flip( array( 'presets', 'guide', 'swapped', 'bar', 'step', 'picture' ) ) );
 	}
 }

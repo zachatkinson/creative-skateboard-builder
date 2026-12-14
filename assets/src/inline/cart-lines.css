@@ -49,3 +49,22 @@ table.wc-block-cart-items
 .woocommerce-mini-cart-item.cbuild-part .cbuild-part__slot {
 	display: none;
 }
+
+/*
+ * Each image of a build's lines keeps the block's square box, the art contained in it (the 1.10.0 walkthrough's third
+ * pass, D-3160). The Cart block gives the image a width of 100% and the attributes 80 by 80, and a theme's
+ * `img{height:auto}`, Twenty Twenty-Five's, Kadence's and Storefront's, lets the height follow the art: the shopper's
+ * own graphic, a deck's shape, was drawn 80 by 308 and each row about 300 px tall. A composed picture and a part's
+ * square thumbnail are drawn as they were; a part's photo of another shape is contained in the same box, so a build's
+ * column keeps one size.
+ */
+.wc-block-cart-items__row:is(.cbuild-kit, .cbuild-part)
+	.wc-block-cart-item__image
+	img,
+.wc-block-components-order-summary-item:is(.cbuild-kit, .cbuild-part)
+	.wc-block-components-order-summary-item__image
+	img {
+	aspect-ratio: 1;
+	height: auto;
+	object-fit: contain;
+}

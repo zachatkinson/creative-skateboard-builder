@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # The no-conflict landing's tools, held to what they promise (D-462 to D-464), in a throwaway repository:
 # - two branches that each add decisions and index lines merge with no conflict, in number order, and two that add the
-#   same number, or change an old line differently, still conflict;
+#   same number, side by side or apart, or change an old line differently, still conflict, the driver saying why;
 # - two branches that each add translations merge with no conflict, and one entry changed differently on both fails;
 # - two lane commits that each changed the .po cherry-pick with no conflict, and tools/land-i18n.sh commits the POT,
 #   .mo, .l10n.php and JSON made again from them, alone, in its i18n: commit, which gate 30 accepts (D-922);
 # - the changelog's fragments are checked, and assembled into [Unreleased] or a release with its compare link;
 # - tools/handback.sh runs every step on a lane's diff, red when one is, and runs or names each command CI's static, js
-#   and mutation jobs run (W0-2, D-1832), and focused.sh's landing mode runs it against origin/main (W0-3, D-1836).
+#   and mutation jobs run (W0-2, D-1832), and focused.sh's landing mode runs it against origin/main (W0-3, D-1836);
+#   among its steps, a decision on the wave base lost at HEAD fails it (#314, D-2787).
 set -euo pipefail
 # A hook's git variables would point this at the checkout that runs it, not at its throwaway repository (D-1048).
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
@@ -93,8 +94,19 @@ git switch -q three
 check "one entry translated differently on both sides still conflicts" "! git merge -q --no-edit four >/dev/null 2>&1"
 git merge --abort
 git switch -q one
-check "two lanes adding the same number still conflict" "! git merge -q --no-edit three >/dev/null 2>&1"
+check "two lanes adding the same number still conflict" "! git merge -q --no-edit three > '$work/merge-three.out' 2>&1"
+check "and the driver says why: two different entries share the number (#314)" "grep -q 'D-470 is two different entries' '$work/merge-three.out'"
 git merge --abort
+# Two lanes give one number to two entries in different places, which git's own merge joins with no conflict, as it
+# did on the A4 lane (#314, D-2788): the driver leaves a conflict, and says why.
+git switch -q main
+git switch -qc seven
+awk '/^### D-1 / { print "### D-470 · Seven"; print ""; print "From seven."; print "" } { print }' docs/DECISIONS.md > d.tmp && mv d.tmp docs/DECISIONS.md
+git commit -qam seven
+git switch -q one
+check "two entries sharing a number in different places conflict" "! git merge -q --no-edit seven > '$work/merge-seven.out' 2>&1"
+check "and the driver names the number and both entries" "grep -q 'D-470 is two different entries' '$work/merge-seven.out' && grep -q 'D-470 · Lane one' '$work/merge-seven.out' && grep -q 'D-470 · Seven' '$work/merge-seven.out'"
+git merge --abort 2>/dev/null || git reset -q --hard
 
 # Two lanes add entries in the middle, above an entry both already have: each side's blank line can come at its end, and
 # the entry after the settled ones must still have a blank line before it (lane 1's run on into D-490, M14).
@@ -291,11 +303,12 @@ hb_stub focused 'echo "focused $*" >> "$CBUILD_STUB_LOG"
 [ focused != "${CBUILD_STUB_FAIL:-}" ]'
 hb_stub verify 'echo "verify $*" | sed "s/ *$//" >> "$CBUILD_STUB_LOG"
 [ verify != "${CBUILD_STUB_FAIL:-}" ]'
+hb_stub workflow-lint 'echo "workflow-lint" >> "$CBUILD_STUB_LOG"'
 export CBUILD_STUB_LOG="$hb_log"
 handback() {
 	( cd "$hb" && CBUILD_PORT=9990 CBUILD_TESTS_PORT=9991 CBUILD_COMPOSER="bash $work/composer-stub.sh" \
 		CBUILD_NPM="bash $work/npm-stub.sh" CBUILD_FOCUSED="bash $work/focused-stub.sh" \
-		CBUILD_VERIFY="bash $work/verify-stub.sh" bash tools/handback.sh "$@" )
+		CBUILD_VERIFY="bash $work/verify-stub.sh" CBUILD_WORKFLOW_LINT="bash $work/workflow-lint-stub.sh" bash tools/handback.sh "$@" )
 }
 git init -q -b main "$hb"
 (
@@ -305,7 +318,7 @@ git init -q -b main "$hb"
 	git config commit.gpgsign false
 	mkdir -p tools src/Domain assets/src docs tests/Unit languages
 	printf 'msgid ""\n' > languages/plugin.pot
-	cp "$root/tools/handback.sh" "$root/tools/ports.sh" tools/
+	cp "$root/tools/handback.sh" "$root/tools/ports.sh" "$root/tools/decisions-kept.sh" "$root/tools/gate-decisions.php" tools/
 	printf '/tmp/\n' > .gitignore
 	printf '<?php\n' > src/Domain/Fit.php
 	printf '<?php\n' > src/Cart.php
@@ -325,12 +338,15 @@ check "it runs composer check, npm run check, the types, the build, the i18n che
 # made in the tree, as tools/land-i18n.sh makes them, and the tree is put back after (D-1837).
 check "the i18n check runs on the POT and compiled files made as the landing makes them, after i18n:pot, i18n:po and i18n:compile" "[ \"\$(grep -E '^composer i18n:' '$hb_log' | tr '\n' ' ')\" = 'composer i18n:pot composer i18n:po composer i18n:compile composer i18n:check ' ]"
 check "and leaves languages/ as the commit holds it" "[ -z \"\$(git -C '$hb' status --porcelain)\" ]"
-check "a docs change skips the domain's coverage, Infection, StrykerJS, the budget, the benchmarks and the audits, each with its reason" "! grep -qE 'test:coverage|infection|mutate:js|budget|test:benchmark|audit:deps' '$hb_log' && [ \"\$(grep -c '^  skipped ' '$work/hb-docs.out')\" = 6 ]"
+check "a docs change skips the domain's coverage, Infection, StrykerJS, the budget, the benchmarks, the audits and the workflows' lint, each with its reason" "! grep -qE 'test:coverage|infection|mutate:js|budget|test:benchmark|audit:deps|workflow-lint' '$hb_log' && [ \"\$(grep -c '^  skipped ' '$work/hb-docs.out')\" = 7 ]"
 (
 	cd "$hb"
 	printf '<?php // changed\n' > src/Domain/Fit.php
 	printf 'export const a = 2;\n' > assets/src/view.ts
-	git commit -qam "The domain and a script"
+	mkdir -p .github/workflows
+	printf 'name: CI\n' > .github/workflows/ci.yml
+	git add -A
+	git commit -qam "The domain, a script and a workflow"
 	git switch -q main
 	printf 'On main since.\n' >> docs/x.md
 	git commit -qam "Main moves on"
@@ -341,6 +357,7 @@ handback main > "$work/hb-code.out" 2>&1 && hb_code=0 || hb_code=$?
 check "a change to src/Domain runs the domain's coverage" "[ '$hb_code' = 0 ] && grep -qx 'composer test:coverage' '$hb_log'"
 check "Infection runs CI's diff run (composer infection:diff) on the lines changed since the lane's merge base, not the base's tip" "grep -qx 'composer infection:diff base=$hb_base' '$hb_log'"
 check "StrykerJS runs CI's diff run on the same lines" "grep -qx 'npm run mutate:js -- --diff $hb_base' '$hb_log'"
+check "a change to a workflow runs the workflows' lint, as CI's scope job does (CI-3)" "grep -qx 'workflow-lint' '$hb_log'"
 check "a change under assets/ runs the budget, after the build" "[ \"\$(grep -xE 'npm run (build|budget)' '$hb_log' | tr '\n' ' ')\" = 'npm run build npm run budget ' ]"
 : > "$hb_log"
 CBUILD_STUB_FAIL='composer infection:diff' handback main > "$work/hb-red.out" 2>&1 && hb_code=0 || hb_code=$?
@@ -363,21 +380,37 @@ CBUILD_STUB_LEAVE=1 handback main > "$work/hb-left.out" 2>&1 && hb_code=0 || hb_
 check "a step that leaves an untracked file under tests/ fails the handback, which names the file" "[ '$hb_code' = 1 ] && grep -qE '^  FAILED +nothing left in tests/ +tests/Support/left/inline.php' '$work/hb-left.out'"
 rm -rf "$hb/tests/Support/left"
 check "with nothing left behind, the block says so" "grep -qE '^  ok +nothing left in tests/' '$work/hb-docs.out'"
+# No decision lost (#314, D-2787): the handback holds every decision on its wave base to HEAD, so a lane that settles a
+# merge by dropping one is red before it reports.
+check "it checks every decision on the wave base is still here" "grep -qE '^  ok +bash tools/decisions-kept.sh' '$work/hb-docs.out'"
+(
+	cd "$hb"
+	git switch -q main
+	printf '### D-1 · The lead%ss\n' "'" > docs/DECISIONS.md
+	git add -A && git commit -qm "The lead's decision"
+	git switch -q lane
+	git merge -q -s ours --no-edit main
+)
+: > "$hb_log"
+handback main > "$work/hb-lost.out" 2>&1 && hb_code=0 || hb_code=$?
+check "a lane that lost a decision on the wave base fails the handback, which names it" "[ '$hb_code' = 1 ] && grep -qE '^  FAILED +bash tools/decisions-kept.sh ' '$work/hb-lost.out' && grep -q 'D-1, \"D-1 · The lead' '$work/hb-lost.out'"
 : > "$hb_log"
 check "with no base, it stops with its usage" "! handback > /dev/null 2>&1 && [ ! -s '$hb_log' ]"
 
-# The handback runs what CI's static, js and mutation jobs run, so the two can't drift: each command those jobs run
-# (a Composer or npm script, a tools/ script, php -l) is one the handback runs, or reaches through composer.json's or
-# package.json's scripts, or one it names as not run, with its reason.
-ci_commands() { # <ci.yml>: the commands the static, js and mutation jobs run
+# The handback runs what CI's scope, static, js and mutation jobs run, so the two can't drift: each command those jobs
+# run (a Composer or npm script, a tools/ script, php -l, the secrets scan) is one the handback runs, or reaches through
+# composer.json's or package.json's scripts, or one it names as not run, with its reason. The scope job was left out
+# until the 1.10.0 audit (CI-3, D-2865): its workflow lint and secrets scan were in neither list.
+ci_commands() { # <ci.yml>: the commands the scope, static, js and mutation jobs run, and the scope job's secrets scan
 	awk '
 		/^  [a-z][a-z-]*:$/ { job = $1; sub(/:$/, "", job); inrun = 0; next }
-		job != "static" && job != "js" && job != "mutation" { next }
+		job != "scope" && job != "static" && job != "js" && job != "mutation" { next }
 		inrun && match($0, /^ */) && RLENGTH > runindent { print; next }
 		{ inrun = 0 }
 		/^ *(- )?run: *\|/ { inrun = 1; match($0, /^ */); runindent = RLENGTH; next }
 		/^ *(- )?run: / { sub(/^ *(- )?run: */, ""); print }
-	' "$1" | sed 's/#.*//' | grep -oE 'composer [a-z][a-z0-9:-]*|npm (ci|run [a-z][a-z0-9:-]*)|bash tools/[A-Za-z0-9_-]+\.sh|php -l' | sort -u
+		/^ *- uses: gitleaks\// { print "gitleaks" }
+	' "$1" | sed 's/#.*//' | grep -oE 'composer [a-z][a-z0-9:-]*|npm (ci|run [a-z][a-z0-9:-]*)|bash tools/[A-Za-z0-9_-]+\.sh|php -l|^gitleaks$' | sort -u
 }
 expand_command() { # <command>: it, and what composer.json's or package.json's scripts run under it
 	local line name
@@ -420,7 +453,10 @@ drift() { # <ci.yml>: the commands CI's jobs run that the handback neither runs 
 check "CI's jobs run commands the selftest can read (composer check's parts, npm run check, Infection, StrykerJS)" "[ \"\$(ci_commands .github/workflows/ci.yml | grep -cE '^(composer (lint|gates|test:coverage)|npm run (check|budget|mutate:js)|bash tools/infection.sh)$')\" = 7 ]"
 # shellcheck disable=SC2034 # read by check's eval.
 drifted="$(drift .github/workflows/ci.yml)"
-check "every command CI's static, js and mutation jobs run, the handback runs or names as not run with its reason" "[ -z \"\$drifted\" ] || { echo \"\$drifted\"; false; }"
+# shellcheck disable=SC2034 # read by check's eval.
+read_commands="$(ci_commands .github/workflows/ci.yml)"
+check "the scope job's lint and scan are among them (CI-3)" "grep -qx 'bash tools/workflow-lint.sh' <<< \"\$read_commands\" && grep -qx gitleaks <<< \"\$read_commands\""
+check "every command CI's scope, static, js and mutation jobs run, the handback runs or names as not run with its reason" "[ -z \"\$drifted\" ] || { echo \"\$drifted\"; false; }"
 awk '{ print } /^      - run: composer api:check$/ { print "      - run: composer api:new" }' .github/workflows/ci.yml > "$work/ci-drifted.yml"
 check "a step added to CI's static job that the handback doesn't run is found" "[ \"\$(drift '$work/ci-drifted.yml')\" = 'composer api:new' ]"
 check "every command the handback names as not run has its reason" "bash tools/handback.sh --steps | awk -F '\t' '\$1 == \"not\" && \$3 == \"\" { bad = 1 } END { exit bad }'"

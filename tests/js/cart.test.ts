@@ -110,6 +110,26 @@ describe( 'the build as the Store API takes it', () => {
 			cbuild: { picks: {}, replace: 'abc-123' },
 		} );
 	} );
+
+	it( "carries the own graphic's confirmations as ticked, and only as ticked", () => {
+		expect(
+			body( [
+				[ 'add-to-cart', '7' ],
+				[ 'cbuild[proof]', '1' ],
+				[ 'cbuild[rights]', '1' ],
+			] ).cbuild
+		).toEqual( { picks: {}, proof: true, rights: true } );
+		expect(
+			body( [
+				[ 'cbuild[proof]', '0' ],
+				[ 'cbuild[rights]', 'yes' ],
+			] ).cbuild
+		).toEqual( { picks: {}, proof: false, rights: false } );
+		expect( body( [ [ 'cbuild[rights]', '1' ] ] ).cbuild ).toEqual( {
+			picks: {},
+			rights: true,
+		} );
+	} );
 } );
 
 describe( 'adding', () => {

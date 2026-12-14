@@ -36,10 +36,16 @@ final class WordsDelegatesTest extends TestCase {
 		return $names;
 	}
 
-	public function test_the_delegates_are_read_from_the_class(): void {
-		self::assertContains( 'joined', self::delegates() );
-		self::assertContains( 'problem', self::delegates() );
-		self::assertContains( 'measure', self::delegates(), 'a length is Words\\MeasureWords\'s (D-2001)' );
+	// M20's 1.10.0 removals (D-2583): the delegates are the nine 1.9.0's container lists for the class
+	// (`tests/Fixtures/previous-release/services.json`); the twenty it does not list, which no 1.9.0 code reaches, go.
+	public function test_the_delegates_are_the_ones_the_previous_releases_container_lists(): void {
+		$listed = (array) json_decode( (string) file_get_contents( self::ROOT . 'tests/Fixtures/previous-release/services.json' ), true );
+		$kept   = array_keys( (array) ( $listed[ Words::class ] ?? array() ) );
+		$have   = self::delegates();
+		sort( $kept );
+		sort( $have );
+		self::assertSame( array( 'either', 'hidden', 'measure', 'named', 'only', 'refusal', 'short', 'span', 'style' ), $kept );
+		self::assertSame( $kept, $have );
 	}
 
 	public function test_nothing_calls_the_kept_delegates(): void {

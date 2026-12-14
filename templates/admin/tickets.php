@@ -6,9 +6,11 @@
  *
  * @package CreativeBranding\SkateboardBuilder
  *
- * @var list<array{id: string, order: array{order: int, number: string, customer: string, note: string, problems: list<string>, builds: list<mixed>, assembles: bool}, build: array{id: string, title: string, boards: int, assembly: bool, assembled: string, rows: list<array{slot: string, label: string, name: string, sku: string, quantity: int, specs: list<array{label: string, value: string}>, ticket: list<array{label: string, value: string}>}>, problems: list<string>, board: array{style: string, layers: list<array{slot: string, style: string, src: string, width: int, height: int, sources: list<array{type: string, srcset: string}>}>}|null, description: string, steps: list<string>}, which: string, problems: list<string>}> $pages The tickets, one to a board.
+ * @var list<array{id: string, order: array{order: int, number: string, customer: string, note: string, problems: list<string>, builds: list<mixed>, assembles: bool}, build: array{id: string, title: string, boards: int, assembly: bool, assembled: string, rows: list<array{slot: string, label: string, name: string, sku: string, quantity: int, specs: list<array{label: string, value: string}>, ticket: list<array{label: string, value: string}>}>, problems: list<string>, board: array{style: string, layers: list<array{slot: string, style: string, src: string, width: int, height: int, sources: list<array{type: string, srcset: string}>}>}|null, graphic?: array{src: string, said: string}|null, description: string, steps: list<string>}, which: string, problems: list<string>}> $pages The tickets, one to a board.
  * @var list<string> $skipped The numbers of the orders with no build to print.
  * @var int          $more    How many more orders were picked than one page prints.
+ * @var int|null     $unprinted How many more boards the orders hold than one page prints tickets for, from 1.10.0;
+ *                              unset where 1.9.0's page draws it.
  * @var int          $most    How many orders one page prints.
  * @var string       $back    Where the link back goes.
  * @var string       $handle  The page's style and script handle.
@@ -47,6 +49,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 				?>
 			</p>
 		<?php endif; ?>
+		<?php $cbuild_unprinted = $unprinted ?? 0; ?>
+		<?php if ( $cbuild_unprinted > 0 ) : ?>
+			<p>
+				<?php
+				/* translators: 1: how many tickets one page prints, such as 500; 2: how many more boards the orders hold. */
+				echo esc_html( sprintf( _n( 'One page prints the first %1$s tickets. %2$s more board is on these orders: print fewer orders at a time.', 'One page prints the first %1$s tickets. %2$s more boards are on these orders: print fewer orders at a time.', $cbuild_unprinted, 'creative-skateboard-builder' ), number_format_i18n( \CreativeBranding\SkateboardBuilder\Order\TicketPages::MOST ), number_format_i18n( $cbuild_unprinted ) ) );
+				?>
+			</p>
+		<?php endif; ?>
 		<?php if ( $more > 0 ) : ?>
 			<p>
 				<?php
@@ -77,6 +88,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<?php endif; ?>
 					<dt><?php esc_html_e( 'Assembly', 'creative-skateboard-builder' ); ?></dt>
 					<dd><?php echo esc_html( $cbuild_build['assembled'] ); ?></dd>
+					<?php if ( null !== ( $cbuild_build['graphic'] ?? null ) ) : ?>
+						<dt><?php esc_html_e( 'Deck', 'creative-skateboard-builder' ); ?></dt>
+						<dd class="cbuild-ticket__custom"><strong><?php echo esc_html( $cbuild_build['graphic']['said'] ); ?></strong></dd>
+					<?php endif; ?>
 				</dl>
 				<?php if ( array() !== $cbuild_page['problems'] ) : ?>
 					<div class="cbuild-ticket__warning">
@@ -102,11 +117,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				require __DIR__ . '/parts-table.php';
 				?>
 				<?php
-				if ( null !== $cbuild_build['board'] ) {
-					$cbuild_board     = $cbuild_build['board'];
-					$cbuild_described = $cbuild_build['description'];
-					require __DIR__ . '/order-board.php';
-				}
+				require __DIR__ . '/order-picture.php';
 				?>
 				<?php if ( '' !== $cbuild_page['order']['note'] ) : ?>
 					<h3><?php esc_html_e( 'Notes', 'creative-skateboard-builder' ); ?></h3>

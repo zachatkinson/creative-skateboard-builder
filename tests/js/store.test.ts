@@ -12,6 +12,9 @@ import { reset } from '../../assets/src/builder/reset';
 import { reveal } from '../../assets/src/builder/clearance';
 import '../../assets/src/builder/view';
 import { HOLD, SLOW, WAIT } from '../../assets/src/builder/navigate';
+import { undoPress } from '../../assets/src/builder/press-undo';
+import { reserve, roomGone } from '../../assets/src/builder/held-room';
+import { rooted } from '../../assets/src/builder/root';
 
 interface Actions {
 	submit: ( event: SubmitEvent ) => void;
@@ -187,6 +190,7 @@ describe( 'the store', () => {
 			'add',
 			'follow',
 			'graphicKey',
+			'graphicOpen',
 			'graphicRemove',
 			'graphicUpload',
 			'submit',
@@ -196,6 +200,7 @@ describe( 'the store', () => {
 				[ 'add', true ],
 				[ 'follow', true ],
 				[ 'graphicKey', true ],
+				[ 'graphicOpen', true ],
 				[ 'graphicRemove', true ],
 				[ 'graphicUpload', true ],
 				[ 'submit', true ],
@@ -1189,6 +1194,111 @@ describe( 'the store', () => {
 		expect( step.leave.checked, 'No risers picked' ).toBe( true );
 	} );
 
+	// D-2617: No risers' press takes the risers off the stage at once; a part's press leaves the stage to its answer.
+	it( 'takes the risers off the stage at No risers’ press, and not at a part’s', () => {
+		const { radio } = form();
+		const stage = () => ( {
+			items: [ { key: 'wheels' }, { key: 'risers' } ],
+		} );
+		state.view = {
+			...START,
+			picture: stage(),
+			step: {
+				slot: 'risers',
+				options: [ { value: '31', checked: false } ],
+				leave: { checked: false, onward: false },
+			},
+		};
+		radio.value = '31';
+		actions.pick( { target: radio } as unknown as Event );
+		const keys = () =>
+			( state.view.picture as { items: { key: string }[] } ).items.map(
+				( item ) => item.key
+			);
+		expect( keys(), 'a part’s press' ).toEqual( [ 'wheels', 'risers' ] );
+
+		radio.value = '0';
+		actions.pick( { target: radio } as unknown as Event );
+		expect( keys(), 'No risers’ press' ).toEqual( [ 'wheels' ] );
+	} );
+
+	// COH-T-3 (D-3107): No risers' press measured the stage's photos after the room it keeps was written to the bar's
+	// estimate, so the browser laid the page out again inside the press to answer the read.
+	it( 'measures the stage’s photos at No risers’ press before it writes the room it keeps', () => {
+		const { radio } = form();
+		const div = document.createElement( 'div' );
+		div.className = 'cbuild';
+		div.innerHTML =
+			'<div class="cbuild-picture"><div class="cbuild-picture__item"></div></div><p class="cbuild-bar__estimate"></p>';
+		document.body.append( div );
+		rooted( div );
+		const done: string[] = [];
+		div.querySelector( '.cbuild-picture__item' )!.getBoundingClientRect =
+			() => {
+				done.push( 'read' );
+				return new DOMRect();
+			};
+		Object.defineProperty(
+			div.querySelector< HTMLElement >( '.cbuild-bar__estimate' )!.style,
+			'minBlockSize',
+			{
+				configurable: true,
+				get: () => '',
+				set: () => done.push( 'write' ),
+			}
+		);
+		state.view = {
+			...START,
+			picture: { items: [ { key: 'wheels' }, { key: 'risers' } ] },
+			step: {
+				slot: 'risers',
+				options: [ { value: '31', checked: false } ],
+				leave: { checked: false, onward: false },
+			},
+		};
+		radio.value = '0';
+		actions.pick( { target: radio } as unknown as Event );
+		rooted( null );
+		expect( done ).toEqual( [ 'read', 'write' ] );
+	} );
+
+	// The lane audit (D-2780): No risers that moves the builder on said the next step's Next, "Next: Hardware", while the
+	// button still went to Bearings, the step the answer shows; a press of it before the answer went where it did not say.
+	it( 'gives Next the next step’s words and step at No risers’ press, and both back at a limit', () => {
+		const { radio } = form();
+		type Next = {
+			text: string;
+			value: string;
+			ahead: { text: string; value: string };
+		};
+		const own: Next = {
+			text: 'Next: Bearings',
+			value: 'bearings',
+			ahead: { text: 'Next: Hardware', value: 'hardware' },
+		};
+		state.view = {
+			...START,
+			step: {
+				slot: 'risers',
+				options: [ { value: '31', checked: false } ],
+				leave: { checked: false, onward: true },
+			},
+			bar: { next: structuredClone( own ) },
+		};
+		const next = (): Next =>
+			( state.view as unknown as { bar: { next: Next } } ).bar.next;
+		radio.value = '0';
+		actions.pick( { target: radio } as unknown as Event );
+		// The pick readies Next too, which is its own test's.
+		expect( next() ).toMatchObject( {
+			...own,
+			text: 'Next: Hardware',
+			value: 'hardware',
+		} );
+		undoPress();
+		expect( next() ).toMatchObject( own );
+	} );
+
 	// D-279: a size picked after the card is a pick of the step, so its card stays picked and the size is marked.
 	it( 'marks a size picked after its card in the store, and keeps the card picked', () => {
 		const { radio } = form();
@@ -1669,6 +1779,49 @@ describe( 'the store', () => {
 		);
 		await settle();
 	}
+
+	// D-2782: a press keeps the estimate at the height last drawn, read in a frame once the builder starts and once each
+	// answer is drawn, so the press itself lays nothing out.
+	it( 'reads the estimate’s height once the builder starts and once an answer is drawn, for a press to keep', async () => {
+		document.body.innerHTML = `
+			<div class="cbuild">
+				<p class="cbuild-bar__estimate"></p>
+				<a href="/?cbuild%5Bstep%5D=trucks">Next</a>
+			</div>`;
+		const div = document.querySelector< HTMLElement >( '.cbuild' )!;
+		const estimate = div.querySelector< HTMLElement >(
+			'.cbuild-bar__estimate'
+		)!;
+		let height = 20;
+		estimate.getBoundingClientRect = () => ( { height } ) as DOMRect;
+		setElement( div );
+		(
+			defined.definition as { callbacks: { init: () => void } }
+		 ).callbacks.init();
+		setElement( document.querySelector( 'a' ) );
+		const shown = (): Parameters< typeof reserve >[ 0 ] =>
+			state.view as unknown as Parameters< typeof reserve >[ 0 ];
+		vi.advanceTimersToNextFrame();
+		height = 40;
+		reserve( shown(), '0' );
+		expect( estimate.style.minBlockSize, 'as the builder started' ).toBe(
+			'20px'
+		);
+		roomGone( shown() );
+		await move();
+		vi.advanceTimersToNextFrame();
+		height = 60;
+		reserve( shown(), '0' );
+		expect( estimate.style.minBlockSize, 'as the answer drew it' ).toBe(
+			'40px'
+		);
+		roomGone( shown() );
+		// A test's reset forgets it, as a new page has read none.
+		reset();
+		rooted( div );
+		reserve( shown(), '0' );
+		expect( estimate.style.minBlockSize, 'after a reset' ).toBe( '' );
+	} );
 
 	it( "puts focus on the new step's heading once the page shows it, and says the step in the title", async () => {
 		const div = builder();
@@ -3124,26 +3277,58 @@ describe( 'measuring the bar and the stage', () => {
 		return root;
 	}
 
-	it( 'measures the bar and the stage again whenever either changes size', () => {
-		const root = builder();
-		const watched: Array< { element: Element; again: () => void } > = [];
+	/**
+	 * A resize observer that keeps what it watches and its callback, which a test calls with the elements resized.
+	 */
+	function observed(): {
+		watched: Element[];
+		resized: ( ...elements: Element[] ) => void;
+		heard: ( ...elements: Element[] ) => void;
+	} {
+		const watched: Element[] = [];
+		let again: ( entries: Array< { target: Element } > ) => void = () =>
+			undefined;
+		let made = 0;
 		vi.stubGlobal(
 			'ResizeObserver',
 			class {
-				constructor( private again: () => void ) {}
+				constructor(
+					callback: ( entries: Array< { target: Element } > ) => void
+				) {
+					made++;
+					again = callback;
+				}
 				observe( element: Element ): void {
-					watched.push( { element, again: this.again } );
+					watched.push( element );
 				}
 			}
 		);
 		(
 			defined.definition as { callbacks: { init: () => void } }
 		 ).callbacks.init();
-		expect( watched.map( ( one ) => one.element.className ) ).toEqual( [
+		// One observer for the bar and the stage, so their sizes are read before either is written (D-3170).
+		expect( made, 'observers made' ).toBe( 1 );
+		return {
+			watched,
+			heard: ( ...elements ) =>
+				again( elements.map( ( target ) => ( { target } ) ) ),
+			resized: ( ...elements ) => {
+				again( elements.map( ( target ) => ( { target } ) ) );
+				vi.advanceTimersToNextFrame();
+			},
+		};
+	}
+
+	it( 'measures the bar and the stage again whenever either changes size, and only the one that did', () => {
+		const root = builder();
+		const { watched, resized } = observed();
+		expect( watched.map( ( one ) => one.className ) ).toEqual( [
 			'cbuild-bar',
 			'cbuild__stage',
 		] );
 		const page = document.documentElement.style;
+		page.removeProperty( '--cbuild-bar-size' );
+		page.removeProperty( '--cbuild-stage-size' );
 		const bar = root.querySelector< HTMLElement >( '.cbuild-bar' )!;
 		const stage = root.querySelector< HTMLElement >( '.cbuild__stage' )!;
 		for ( const element of [ bar, stage ] ) {
@@ -3154,11 +3339,143 @@ describe( 'measuring the bar and the stage', () => {
 		vi.spyOn( window, 'getComputedStyle' ).mockImplementation(
 			() => ( { position: 'sticky', top: '8px' } ) as CSSStyleDeclaration
 		);
-		watched[ 0 ]!.again();
-		expect( page.getPropertyValue( '--cbuild-bar-size' ) ).toBe( '121px' );
-		watched[ 1 ]!.again();
+		resized( stage );
 		expect( page.getPropertyValue( '--cbuild-stage-size' ) ).toBe(
 			'129px'
+		);
+		expect(
+			page.getPropertyValue( '--cbuild-bar-size' ),
+			'the bar untouched'
+		).toBe( '' );
+		page.removeProperty( '--cbuild-stage-size' );
+		resized( bar );
+		expect( page.getPropertyValue( '--cbuild-bar-size' ) ).toBe( '121px' );
+		expect(
+			page.getPropertyValue( '--cbuild-stage-size' ),
+			'the stage untouched'
+		).toBe( '' );
+		resized( bar, stage );
+		expect( page.getPropertyValue( '--cbuild-bar-size' ) ).toBe( '121px' );
+		page.removeProperty( '--cbuild-bar-size' );
+		page.removeProperty( '--cbuild-stage-size' );
+	} );
+
+	// D-3170: the sizes are kept in the frame after the one the resize is drawn in, so the press's own frame paints
+	// without the page's restyle, and resizes heard before that frame are kept once.
+	it( 'keeps the sizes in the next frame, once for every resize heard before it', () => {
+		const root = builder();
+		const { heard } = observed();
+		const bar = root.querySelector< HTMLElement >( '.cbuild-bar' )!;
+		const stage = root.querySelector< HTMLElement >( '.cbuild__stage' )!;
+		for ( const element of [ bar, stage ] ) {
+			element.getClientRects = () => [ {} ] as unknown as DOMRectList;
+			element.getBoundingClientRect = () =>
+				( { top: 0, bottom: 80, height: 80 } ) as DOMRect;
+		}
+		vi.spyOn( window, 'getComputedStyle' ).mockImplementation(
+			() => ( { position: 'sticky', top: '0px' } ) as CSSStyleDeclaration
+		);
+		vi.advanceTimersToNextFrame();
+		const page = document.documentElement.style;
+		page.removeProperty( '--cbuild-bar-size' );
+		page.removeProperty( '--cbuild-stage-size' );
+		const write = vi.spyOn( page, 'setProperty' );
+		const frames = vi.spyOn( window, 'requestAnimationFrame' );
+		heard( stage );
+		heard( bar );
+		expect( frames, 'one frame asked for' ).toHaveBeenCalledTimes( 1 );
+		expect(
+			write,
+			'nothing in the frame the resize is drawn in'
+		).not.toHaveBeenCalled();
+		vi.advanceTimersToNextFrame();
+		expect( page.getPropertyValue( '--cbuild-bar-size' ) ).toBe( '80px' );
+		expect( page.getPropertyValue( '--cbuild-stage-size' ) ).toBe( '80px' );
+		expect( write ).toHaveBeenCalledTimes( 2 );
+		vi.advanceTimersToNextFrame();
+		expect( write, 'nothing more without a resize' ).toHaveBeenCalledTimes(
+			2
+		);
+		heard( bar );
+		vi.advanceTimersToNextFrame();
+		expect( write, 'the bar alone, heard again' ).toHaveBeenCalledTimes(
+			3
+		);
+		page.removeProperty( '--cbuild-bar-size' );
+		page.removeProperty( '--cbuild-stage-size' );
+	} );
+
+	// D-3170: a focus that comes while the sizes wait for their frame is brought clear with them kept first, so the
+	// scroll honours the bar as it is drawn.
+	it( 'keeps the sizes waiting for their frame before it brings the control focus comes to clear', () => {
+		const root = builder();
+		const { heard } = observed();
+		vi.advanceTimersToNextFrame();
+		const bar = root.querySelector< HTMLElement >( '.cbuild-bar' )!;
+		bar.getClientRects = () => [ {} ] as unknown as DOMRectList;
+		bar.getBoundingClientRect = () =>
+			( { top: 700, bottom: 780, height: 80 } ) as DOMRect;
+		vi.spyOn( window, 'getComputedStyle' ).mockImplementation(
+			() => ( { position: 'sticky', top: '0px' } ) as CSSStyleDeclaration
+		);
+		const card = document.createElement( 'button' );
+		root.prepend( card );
+		card.getBoundingClientRect = () =>
+			( { top: 660, bottom: 740, height: 80 } ) as DOMRect;
+		const page = document.documentElement.style;
+		const kept: string[] = [];
+		card.scrollIntoView = () =>
+			kept.push( page.getPropertyValue( '--cbuild-bar-size' ) );
+		page.removeProperty( '--cbuild-bar-size' );
+		page.removeProperty( '--cbuild-stage-size' );
+		heard( bar );
+		reveal( { target: card } as unknown as FocusEvent );
+		expect( kept ).toEqual( [ '80px' ] );
+		expect(
+			page.getPropertyValue( '--cbuild-stage-size' ),
+			'the stage, which did not change size, untouched'
+		).toBe( '' );
+		// Kept once: the frame has nothing left to write.
+		const write = vi.spyOn( page, 'setProperty' );
+		vi.advanceTimersToNextFrame();
+		expect( write ).not.toHaveBeenCalled();
+		reveal( { target: card } as unknown as FocusEvent );
+		expect( write, 'nothing waits' ).not.toHaveBeenCalled();
+		page.removeProperty( '--cbuild-bar-size' );
+		page.removeProperty( '--cbuild-stage-size' );
+	} );
+
+	// D-3170: a part's first press grows a bare stage as the bar changes (D-3150). Each size written is a custom
+	// property on the page's root, which the browser restyles whole at the next read: two observers, each reading after
+	// the other's write, restyled the page twice inside the press, about 28 ms at a CPU slowed four times.
+	it( 'reads the bar and the stage before it writes either, when both change size at once', () => {
+		const root = builder();
+		const { resized } = observed();
+		const bar = root.querySelector< HTMLElement >( '.cbuild-bar' )!;
+		const stage = root.querySelector< HTMLElement >( '.cbuild__stage' )!;
+		const said: string[] = [];
+		for ( const element of [ bar, stage ] ) {
+			element.getClientRects = () => {
+				said.push( 'read' );
+				return [ {} ] as unknown as DOMRectList;
+			};
+			element.getBoundingClientRect = () => {
+				said.push( 'read' );
+				return { top: 0, bottom: 120, height: 120 } as DOMRect;
+			};
+		}
+		vi.spyOn( window, 'getComputedStyle' ).mockImplementation( () => {
+			said.push( 'read' );
+			return { position: 'sticky', top: '0px' } as CSSStyleDeclaration;
+		} );
+		const page = document.documentElement.style;
+		const write = vi
+			.spyOn( page, 'setProperty' )
+			.mockImplementation( () => said.push( 'write' ) );
+		resized( bar, stage );
+		expect( write ).toHaveBeenCalledTimes( 2 );
+		expect( said.indexOf( 'write' ), 'the first write' ).toBe(
+			said.lastIndexOf( 'read' ) + 1
 		);
 		page.removeProperty( '--cbuild-bar-size' );
 		page.removeProperty( '--cbuild-stage-size' );
@@ -3198,11 +3515,17 @@ describe( 'measuring the bar and the stage', () => {
 		const card = document.createElement( 'input' );
 		card.type = 'radio';
 		root.prepend( card );
-		const watched: Array< () => void > = [];
+		const watched: Array<
+			( entries: Array< { target: Element } > ) => void
+		> = [];
 		vi.stubGlobal(
 			'ResizeObserver',
 			class {
-				constructor( private again: () => void ) {}
+				constructor(
+					private again: (
+						entries: Array< { target: Element } >
+					) => void
+				) {}
 				observe(): void {
 					watched.push( this.again );
 				}
@@ -3220,29 +3543,48 @@ describe( 'measuring the bar and the stage', () => {
 		card.getBoundingClientRect = () =>
 			( { top: 560, bottom: 696, height: 136 } ) as DOMRect;
 		const scrolled: string[] = [];
-		card.scrollIntoView = ( options ) =>
+		// The bar sticks at the foot, as on a phone.
+		vi.spyOn( window, 'getComputedStyle' ).mockImplementation(
+			() => ( { position: 'sticky', top: '0px' } ) as CSSStyleDeclaration
+		);
+		const sizeAtScroll: string[] = [];
+		card.scrollIntoView = ( options ) => {
+			sizeAtScroll.push(
+				document.documentElement.style.getPropertyValue(
+					'--cbuild-bar-size'
+				)
+			);
 			scrolled.push( JSON.stringify( options ) );
+		};
 		// Focus said without a focus event, which another test's listener on the page could take.
 		let focused: Element = card;
 		Object.defineProperty( document, 'activeElement', {
 			get: () => focused,
 			configurable: true,
 		} );
-		watched[ 0 ]!();
+		watched[ 0 ]!( [ { target: line } ] );
+		vi.advanceTimersToNextFrame();
 		expect( scrolled, 'the line says nothing' ).toEqual( [] );
 		line.getBoundingClientRect = () =>
 			( { top: 630, bottom: 692, height: 62 } ) as DOMRect;
-		watched[ 0 ]!();
+		watched[ 0 ]!( [ { target: line } ] );
+		// At once, as the page is when the bar grew, and once the bar's size is kept for the scroll padding to honour
+		// (D-3170): a frame later the shopper may have scrolled the card away on purpose.
 		expect( scrolled ).toEqual( [ '{"block":"nearest"}' ] );
+		expect( sizeAtScroll ).toEqual( [ '150px' ] );
+		vi.advanceTimersToNextFrame();
+		expect( scrolled ).toHaveLength( 1 );
 		// Focus in the bar, or nowhere in the builder, is left where it is.
 		focused = bar.querySelector< HTMLElement >( '.in-bar' )!;
-		watched[ 0 ]!();
+		watched[ 0 ]!( [ { target: line } ] );
+		vi.advanceTimersToNextFrame();
 		const outside = document.createElement( 'button' );
 		document.body.append( outside );
 		outside.getBoundingClientRect = card.getBoundingClientRect;
 		outside.scrollIntoView = card.scrollIntoView;
 		focused = outside;
-		watched[ 0 ]!();
+		watched[ 0 ]!( [ { target: line } ] );
+		vi.advanceTimersToNextFrame();
 		expect( scrolled ).toHaveLength( 1 );
 		delete ( document as unknown as { activeElement?: Element } )
 			.activeElement;
@@ -4281,7 +4623,7 @@ describe( 'what a press foretells', () => {
 			next: { value: 'trucks' },
 		},
 		bar: {
-			next: { ready: true, missing: '' },
+			next: { ready: true, missing: '', ahead: { text: '', value: '' } },
 			back: {
 				shown: false,
 				url: '',
@@ -4314,6 +4656,52 @@ describe( 'what a press foretells', () => {
 		await vi.advanceTimersByTimeAsync( 50 );
 		expect( back() ).toEqual( FIRST.bar.back );
 		expect( state.limited ).toBe( 'Later.' );
+	} );
+
+	// #228 (D-2615): Next named the step after the next a second late, with the answer; on a phone, where some names
+	// take two lines, its words moved. The view gives the next step's Next, which the press shows; a limit puts it back.
+	it( 'says the next step’s Next at the press of Next, and its own again at a limit', async () => {
+		const { next } = builder();
+		const named = structuredClone( FIRST ) as unknown as {
+			bar: {
+				next: {
+					text?: string;
+					value?: string;
+					ahead?: { text: string; value: string };
+				};
+			};
+		};
+		named.bar.next.text = 'Next: Trucks';
+		named.bar.next.value = 'trucks';
+		named.bar.next.ahead = { text: 'Next: Wheels', value: 'wheels' };
+		state.view = named as unknown as typeof state.view;
+		reply = () =>
+			new Response( JSON.stringify( { message: 'Later.' } ), {
+				status: 429,
+				headers: { 'Content-Type': 'application/json' },
+			} );
+		const words = (): string | undefined =>
+			( state.view as unknown as typeof named ).bar.next.text;
+		const to = (): string | undefined =>
+			( state.view as unknown as typeof named ).bar.next.value;
+		actions.submit(
+			new SubmitEvent( 'submit', { submitter: next, cancelable: true } )
+		);
+		expect( words() ).toBe( 'Next: Wheels' );
+		expect( to(), 'where it says' ).toBe( 'wheels' );
+		await settle();
+		await vi.advanceTimersByTimeAsync( 50 );
+		expect( words() ).toBe( 'Next: Trucks' );
+		expect( to() ).toBe( 'trucks' );
+		// The last step's Next goes to the review, which has no Next of its own: its words stay.
+		const { next: last } = builder();
+		named.bar.next.ahead = { text: '', value: '' };
+		state.view = structuredClone( named ) as unknown as typeof state.view;
+		reply = () => new Promise< Response >( () => undefined );
+		actions.submit(
+			new SubmitEvent( 'submit', { submitter: last, cancelable: true } )
+		);
+		expect( words() ).toBe( 'Next: Trucks' );
 	} );
 
 	it( 'leaves Back as it is where the step has its own, the view gives none, or the press is no Next', () => {
@@ -4584,6 +4972,7 @@ describe( 'what a press foretells', () => {
 			step: {
 				slot: 'deck',
 				hasLead: true,
+				compact: true,
 				options: [
 					{ value: '11', hasDelta: false, recommended: true },
 					{ value: '12', hasDelta: false, recommended: false },
@@ -4601,7 +4990,8 @@ describe( 'what a press foretells', () => {
 			( state.view as { presets: { shown: boolean } } ).presets.shown
 		).toBe( false );
 		expect( step.hasLead ).toBe( false );
-		// No card has swaps, and as a deck is never swapped none keeps a line for them (#228, D-2213).
+		// No card has swaps, and as a deck is never swapped none keeps a line for them (#228, D-2213); a deck's
+		// compact card keeps no room for its change either (D-2616).
 		expect( step.options ).toEqual( [
 			{
 				value: '11',
@@ -4610,6 +5000,9 @@ describe( 'what a press foretells', () => {
 				checked: false,
 				hasSwaps: false,
 				swapsHeld: false,
+				hasUpload: false,
+				uploadHeld: false,
+				deltaHeld: false,
 			},
 			{
 				value: '12',
@@ -4618,6 +5011,9 @@ describe( 'what a press foretells', () => {
 				checked: true,
 				hasSwaps: false,
 				swapsHeld: false,
+				hasUpload: false,
+				uploadHeld: false,
+				deltaHeld: false,
 			},
 			null,
 		] );

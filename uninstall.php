@@ -26,9 +26,13 @@ if ( null === \CreativeBranding\SkateboardBuilder\Support\Requirements::platform
 	require_once __DIR__ . '/vendor/autoload.php';
 } else {
 	require_once __DIR__ . '/src/Support/Options.php';
+	require_once __DIR__ . '/src/Support/ReviewLockKey.php';
 	require_once __DIR__ . '/src/Support/StoredNames.php';
 	require_once __DIR__ . '/src/Support/PackMeta.php';
 	require_once __DIR__ . '/src/Support/GraphicKeys.php';
+	require_once __DIR__ . '/src/Support/GraphicLineKeys.php';
+	require_once __DIR__ . '/src/Support/GraphicNameKey.php';
+	require_once __DIR__ . '/src/Support/OptionCache.php';
 	require_once __DIR__ . '/src/Support/MyBuildsAddress.php';
 	require_once __DIR__ . '/src/Support/PhotoReadings.php';
 	require_once __DIR__ . '/src/Support/ThemeClasses.php';

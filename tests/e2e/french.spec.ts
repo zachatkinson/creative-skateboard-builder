@@ -4,6 +4,7 @@ import { test, expect, settled } from './support/test';
 import { axe } from './support/axe';
 import { immersive } from './support/xr';
 import { uploadsCleared } from './support/uploads';
+import { drawsWebGL } from './support/webgl';
 
 /*
  * Milestone 9 (D-233, D-234): the builder in the French it ships, in the fr-ca project alone. The other specs run there
@@ -57,6 +58,12 @@ test.describe( 'The builder in French', () => {
 		await expect( editor.getByRole( 'heading' ) ).toHaveText(
 			'Votre propre image'
 		);
+		// With a script the chosen file is sent at once and Upload is hidden, as graphic-editor.spec.ts's upload()
+		// has it (D-3010): the press on Téléverser landed only where it beat the upload, and on a loaded lane it
+		// waited the whole minute for a button that had gone. The answer is listened for before the file is chosen.
+		const fitted = page.waitForResponse( ( answer ) =>
+			( answer.request().postData() ?? '' ).includes( '"frame":"fit"' )
+		);
 		await editor
 			.locator( 'input[type=file]' )
 			.setInputFiles(
@@ -68,10 +75,6 @@ test.describe( 'The builder in French', () => {
 					'plain.png'
 				)
 			);
-		const fitted = page.waitForResponse( ( answer ) =>
-			( answer.request().postData() ?? '' ).includes( '"frame":"fit"' )
-		);
-		await editor.getByRole( 'button', { name: 'Téléverser' } ).click();
 		await fitted;
 		await expect(
 			editor.locator( '.cbuild-graphic__resolution' )
@@ -179,8 +182,10 @@ test.describe( 'The builder in French', () => {
 		);
 		expect( names.length ).toBeGreaterThan( 1 );
 		for ( const name of names ) {
+			// French counts none and one in the singular, and two or more in the plural (ALL-M-5): "1 pièces" is
+			// what a count written outside `_n()` would say.
 			expect( name ).toMatch(
-				/^\S.*, [01] pièce$|^\S.*, [0-9]+ pièces$/
+				/^\S.*, (?:[01] pièce|(?:[2-9]|[0-9]{2,}) pièces)$/
 			);
 		}
 		// The name a screen reader is given, the chips behind the filters' button among them.
@@ -329,11 +334,7 @@ test.describe( 'The builder in French', () => {
 		url.searchParams.set( 'cbuild[step]', 'wheels' );
 		await page.goto( url.toString() );
 		test.skip(
-			! ( await page.evaluate(
-				() =>
-					null !==
-					document.createElement( 'canvas' ).getContext( 'webgl2' )
-			) ),
+			! ( await drawsWebGL( page ) ),
 			'This browser has no WebGL 2 here.'
 		);
 		await page.getByRole( 'button', { name: 'Voir en 3D' } ).click();

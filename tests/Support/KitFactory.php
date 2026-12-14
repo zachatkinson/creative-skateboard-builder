@@ -43,4 +43,21 @@ final class KitFactory {
 		$kit->save();
 		return $kit;
 	}
+
+	/**
+	 * A published kit named Complete, each slot named taking the products given and the others the fixtures' own
+	 * (ALL-Q-6, D-2960).
+	 *
+	 * @param array<string, list<int>> $products The products, by the slot's key.
+	 * @return int The kit product's ID.
+	 */
+	public static function taking( array $products ): int {
+		$documents = KitDocuments::slots();
+		foreach ( $documents['slots'] as $index => $row ) {
+			if ( isset( $products[ $row['key'] ] ) ) {
+				$documents['slots'][ $index ]['sources'] = array( 'products' => $products[ $row['key'] ] );
+			}
+		}
+		return self::kit( 'Complete', array( Options::META_KIT_SLOTS => $documents ) )->get_id();
+	}
 }

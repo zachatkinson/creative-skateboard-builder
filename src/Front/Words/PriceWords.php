@@ -1,6 +1,6 @@
 <?php
 /**
- * `Words\PriceWords`, kept at its 1.7.0 name.
+ * `Words\PriceWords`, under the name 1.7.0 gave it.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -15,40 +15,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/**
- * `Words\PriceWords` at the name 1.7.0 gave it.
- *
- * @since 1.7.0
- *
- * @deprecated 1.8.0 Use `Words\PriceWords` (SPEC-12, D-2001). It stays, each method asking the moved class,
- *             for 1.7.0's callers (`tests/Fixtures/previous-release/reaches.json`): a request that began on
- *             1.7.0 can still reach it while the files are replaced (D-208). 1.10.0 removes it.
+/*
+ * The words have been `Words\PriceWords` since 1.8.0 (SPEC-12, D-2001), and this name is that class, with every public
+ * member it had here, each taking what it took. No code of this release or of 1.9.0 reaches it
+ * (`tests/Fixtures/previous-release/reaches.json`), but 1.9.0's container lists it (`services.json`), so the update
+ * checks, PreviousContainerTest and `tools/upgrade/graph.php`, build it from this release's files, as they built
+ * `Order\EmailHooks` (D-1613). It goes in 1.11.0, once the previous release's services list leaves out a name that only
+ * aliases a class (D-2581).
  */
-final class PriceWords {
-
-	/**
-	 * `Words\PriceWords::delta()`.
-	 *
-	 * @since 0.6.0
-	 * @api 1.7.0's classes reach it (reaches.json, D-2001).
-	 *
-	 * @param string $kind   Which: `more`, `less`, `free` or `included`. Anything else has no words.
-	 * @param string $amount How much, without a sign, as the shop writes money.
-	 */
-	public static function delta( string $kind, string $amount ): string {
-		return Moved::delta( $kind, $amount );
-	}
-
-	/**
-	 * `Words\PriceWords::change()`.
-	 *
-	 * @since 1.0.0
-	 * @api 1.7.0's classes reach it (reaches.json, D-2001).
-	 *
-	 * @param string $kind   `more`, `less`, `free` or `included`; any other kind says nothing.
-	 * @param string $amount The change as an amount of money, without a sign.
-	 */
-	public static function change( string $kind, string $amount ): string {
-		return Moved::change( $kind, $amount );
-	}
-}
+class_alias( Moved::class, __NAMESPACE__ . '\\PriceWords' );

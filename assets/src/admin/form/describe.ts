@@ -361,7 +361,11 @@ function plainField< Item extends Data >(
 			made[ key ] = value;
 		}
 	}
-	if ( field.readOnly ) {
+	if ( field.readOnly && undefined === field.source ) {
+		// A line the server only says (`Field::says()`), with nowhere it comes from: DataForm's own readOnly draws its
+		// words in full under its label, where a turned-off one-line input cut them off (the walkthrough's D-10, D-2822).
+		made.readOnly = true;
+	} else if ( field.readOnly ) {
 		// DataForm's own readOnly draws the value alone in the regular layout, with no description
 		// (dataform-layouts/regular/index.mjs:67), so where the value comes from would be lost. The control is drawn
 		// turned off instead, with it as its description (D-620).

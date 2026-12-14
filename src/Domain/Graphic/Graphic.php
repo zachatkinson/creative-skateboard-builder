@@ -25,16 +25,20 @@ final readonly class Graphic {
 	 *
 	 * @since 1.9.0
 	 *
-	 * @param string            $token    Its token (`GraphicToken`).
-	 * @param string            $owner    Its owner's key (`GraphicOwner`).
-	 * @param GraphicType       $type     The type it was saved as.
-	 * @param int               $width    Its width in pixels.
-	 * @param int               $height   Its height in pixels.
-	 * @param int               $bytes    The saved file's size.
-	 * @param DateTimeImmutable $uploaded When it came, in UTC.
-	 * @param int               $order    The order that holds it, or 0.
+	 * @param string             $token    Its token (`GraphicToken`).
+	 * @param string             $owner    Its owner's key (`GraphicOwner`).
+	 * @param GraphicType        $type     The type it was saved as.
+	 * @param int                $width    Its width in pixels.
+	 * @param int                $height   Its height in pixels.
+	 * @param int                $bytes    The saved file's size.
+	 * @param DateTimeImmutable  $uploaded When it came, in UTC.
+	 * @param int                $order    The order that holds it, or 0: from 1.10.0 the first of `$orders`.
+	 * @param list<int>          $orders   From 1.10.0, every order still going that holds it (D-2507); empty where none
+	 *                                     does, or where it was kept before 1.10.0, when `$order` alone was.
+	 * @param ?DateTimeImmutable $released From 1.10.0, when the last order holding it let it go, by its end or a refusal
+	 *                                    (D-2448, D-2496), in UTC; null where none has.
 	 */
-	public function __construct( public string $token, public string $owner, public GraphicType $type, public int $width, public int $height, public int $bytes, public DateTimeImmutable $uploaded, public int $order ) {}
+	public function __construct( public string $token, public string $owner, public GraphicType $type, public int $width, public int $height, public int $bytes, public DateTimeImmutable $uploaded, public int $order, public array $orders = array(), public ?DateTimeImmutable $released = null ) {}
 
 	/**
 	 * Whether an order holds it.

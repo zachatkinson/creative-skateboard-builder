@@ -1,0 +1,4 @@
+import { execSync } from 'node:child_process';
+
+// A test's own note, kept in an option under the plugin's prefix: the zip lifecycle counts it as the plugin's.
+execSync( 'npx wp-env run cli wp option update cbuild_e2e_probe 1' );

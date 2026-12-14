@@ -45,11 +45,11 @@ final class GraphicKeys {
 
 	/**
 	 * The shop's settings for shoppers' graphics in `cbuild_settings`, as `Domain\Graphic\GraphicSettings` reads them
-	 * (D-2112).
+	 * (D-2112). Their printing's are `GraphicLineKeys::PRINTING` (D-2200).
 	 *
 	 * @since 1.9.0
 	 */
-	public const SETTINGS = array( 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_hourly', 'graphic_site_count', 'graphic_unordered_days', 'graphic_ordered_days' );
+	public const SETTINGS = array( 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_hourly', 'graphic_site_count', 'graphic_unordered_days', 'graphic_ordered_days', 'graphic_space_margin' );
 
 	/**
 	 * The shop session's key for a guest's private token.

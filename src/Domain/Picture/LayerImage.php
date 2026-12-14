@@ -13,7 +13,7 @@ use function in_array;
 use function intdiv;
 
 /**
- * A layer image is a cut-out on a transparent background, a PNG or a WebP, holding at least two pixels to each
+ * A layer image is a cut-out on a transparent background, a PNG, a WebP or an AVIF (`TYPES`), holding at least two pixels to each
  * millimetre of the size the layout draws its part at (spec: Admin; D-190). The picture fits an image to its part's
  * box and never enlarges it, so one side reaching its share is enough.
  */

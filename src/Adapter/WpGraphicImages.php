@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Support\SrgbFile;
+use CreativeBranding\SkateboardBuilder\Support\ThrownCode;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicFile;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicHeader;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
@@ -33,19 +35,16 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   whose header claims too many pixels is refused before it is decoded. Its own type must agree.
  * - **`wp_get_image_editor()`** (wp-includes/media.php:4354), Imagick else GD, decodes the image and saves it again at
  *   full size: turned upright by its EXIF orientation, which is then dropped with every other profile. While it saves,
- *   the editors offered are `GraphicEditors`' list, the one `WpGdRoom` chooses under (D-2100, D-2291); the shop's output format for the type is set aside, so a JPEG is saved as a JPEG
- *   (as D-209 does for renditions). JPEG is saved at 92: print, not the page. Then a display copy, WebP
- *   where the editor writes it, 1,600 px on its longest side, for the page (D-2297). Each save is `EditorSave`'s, which
- *   deletes any other file the editor wrote (D-2299).
+ *   the editors offered are `GraphicEditors`' list, the one `WpGdRoom` chooses under (D-2100, D-2291); the shop's
+ *   output format for the type is set aside, so a JPEG is saved as a JPEG (as D-209 does for renditions). From 1.10.0
+ *   a JPEG is saved at its own quality, never above 92 nor below 70, where Imagick saves it, and at 92 under GD, which
+ *   reads none (`SourceQuality`, D-3081); a PNG loses nothing. Then a display copy, WebP where the editor writes it,
+ *   1,600 px on its longest side, for the page (D-2297). Each save is `EditorSave`'s, which deletes any other file the
+ *   editor wrote (D-2299).
  *
  * @since 1.9.0
  */
 final class WpGraphicImages implements GraphicImages {
-
-	/**
-	 * The quality a JPEG is saved at.
-	 */
-	private const int QUALITY = 92;
 
 	/**
 	 * The quality the display copy is saved at: the screen, not print (PERF-3, D-2297).
@@ -65,9 +64,12 @@ final class WpGraphicImages implements GraphicImages {
 	 *
 	 * @since 1.9.0
 	 *
-	 * @param Logger $logger Where the editor's failure is said, by its code alone (audit #6, D-2224).
+	 * @since 1.10.0 The sRGB profile, `$srgb` (D-2735).
+	 *
+	 * @param Logger   $logger Where the editor's failure is said, by its code alone (audit #6, D-2224).
+	 * @param SrgbFile $srgb   The sRGB profile a graphic with its own is turned into; the shipped one unless given.
 	 */
-	public function __construct( private Logger $logger ) {}
+	public function __construct( private Logger $logger, private SrgbFile $srgb = new SrgbFile() ) {}
 
 	/**
 	 * {@inheritDoc}
@@ -102,7 +104,7 @@ final class WpGraphicImages implements GraphicImages {
 			// The editors `WpGdRoom` worked the memory's room out under (COH-4, D-2291).
 			$saved = GraphicEditors::under( fn(): GraphicHeader|string => $this->saved( $from, $to, $type, $views ) );
 		} catch ( Throwable $thrown ) {
-			$saved = 'threw_' . basename( str_replace( '\\', '/', $thrown::class ) );
+			$saved = ThrownCode::of( $thrown );
 		}
 		if ( is_string( $saved ) ) {
 			// Why, by the editor's code or the class it threw, never the file or who sent it (audit #6, D-2224).
@@ -148,11 +150,12 @@ final class WpGraphicImages implements GraphicImages {
 			return is_wp_error( $editor ) ? Cast::str( $editor->get_error_code() ) : 'no_editor';
 		}
 		$editor->maybe_exif_rotate();
-		if ( $editor instanceof GraphicImagickEditor && ! $editor->forget() ) {
+		if ( $editor instanceof GraphicImagickEditor && ! $editor->forget( $this->srgb ) ) {
 			return 'not_stripped';
 		}
-		// No file but the ones asked for is kept: one the editor wrote elsewhere is deleted.
-		$failed = EditorSave::to( $editor, $to, $type->value, self::QUALITY, static fn(): bool => false );
+		// No file but the ones asked for is kept: one the editor wrote elsewhere is deleted. A JPEG at its own quality,
+		// at most 92 (D-3081).
+		$failed = EditorSave::to( $editor, $to, $type->value, SourceQuality::of( $from, $type, $editor ), static fn(): bool => false );
 		if ( null !== $failed ) {
 			return '' === $failed[1] || 'type' === $failed[0] ? 'not_saved' : $failed[1];
 		}

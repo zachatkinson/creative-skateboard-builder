@@ -47,7 +47,7 @@ final class ArtViewTest extends TestCase {
 				'kit'        => 7,
 				'deck'       => 101,
 				'token'      => self::TOKEN,
-				'src'        => 'https://shop.test/wp-json/cbuild/v1/graphics/' . self::TOKEN . '?size=view&_wpnonce=nonce-wp_rest',
+				'src'        => 'https://shop.test/wp-json/cbuild/v1/graphics/' . self::TOKEN . '?size=view&nonce=nonce-cbuild_graphic_read_' . self::TOKEN,
 				'at'         => '1000,-2000,203200,90',
 				'place'      => array(
 					'x'      => 1000,
@@ -219,6 +219,50 @@ final class ArtViewTest extends TestCase {
 	 * @param DeckSize  $deck The deck.
 	 * @param Placement $sent Where the shopper put it.
 	 */
+	/**
+	 * The 1.10.0 cohesion review's COH-T-4 (D-3106): the editor's script draws a move at once as the server will answer
+	 * it (`assets/src/builder/graphic/place.ts`), restating these styles and their rounding. Each case here, the
+	 * server's styles for a placement, is written to `tests/Fixtures/art-styles.json`, and `tests/js/graphic-place.test.ts`
+	 * holds the script's to them, so the two can't part. `CBUILD_WRITE_ART_STYLES=1` writes the file again, on purpose
+	 * only.
+	 */
+	public function test_the_styles_the_editors_script_draws_a_move_with_are_the_servers(): void {
+		$narrow = new DeckSize( 209550, 812800, array( array( -21000, 160000 ) ) );
+		$wide   = new DeckSize( 222250, 838200, array() );
+		$cases  = array(
+			'in the middle, square'               => array( $narrow, new Placement( 0, 0, 203200, 0 ) ),
+			'off the middle, turned a quarter'    => array( $narrow, new Placement( 1000, -2000, 203200, 90 ) ),
+			'an odd width, turned 1 degree'       => array( $wide, new Placement( -12345, 67891, 198437, 1 ) ),
+			'small, toward the tail, turned back' => array( $wide, new Placement( 30001, 300003, 50801, 359 ) ),
+			'past the bleed, larger than the deck' => array( $narrow, new Placement( -7, 5, 254001, 180 ) ),
+		);
+		$written = array();
+		foreach ( $cases as $name => [ $deck, $sent ] ) {
+			$view   = ArtView::of( $this->placed( $deck, $sent ) );
+			$bleed  = $view['guides']['bleed'];
+			$styles = $view['styles'];
+			self::assertIsArray( $bleed );
+			self::assertIsArray( $styles );
+			$written[ $name ] = array(
+				'box'     => $view['box'],
+				'bleed'   => array(
+					'width'  => $bleed['width'],
+					'height' => $bleed['height'],
+				),
+				'place'   => $view['place'],
+				'outside' => $styles['outside'],
+				'art'     => $styles['art'],
+			);
+		}
+		$file = __DIR__ . '/../../../Fixtures/art-styles.json';
+		$json = json_encode( $written, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR ) . "\n";
+		if ( '1' === getenv( 'CBUILD_WRITE_ART_STYLES' ) ) {
+			file_put_contents( $file, $json );
+		}
+		self::assertFileExists( $file, 'CBUILD_WRITE_ART_STYLES=1 writes it' );
+		self::assertSame( file_get_contents( $file ), $json, 'The server\'s styles changed: CBUILD_WRITE_ART_STYLES=1 writes the file again, and tests/js/graphic-place.test.ts holds the editor\'s script to it' );
+	}
+
 	private function placed( DeckSize $deck, Placement $sent ): PlacedGraphic {
 		$graphic = new Graphic( self::TOKEN, GraphicOwner::signedIn( 1 )->key, GraphicType::Png, 2400, 9600, 5, new DateTimeImmutable( '@1800000000' ), 0 );
 		return new PlacedGraphic( 7, 101, $graphic, $deck, PlacedArt::check( $deck, new ArtSize( 2400, 9600 ), $sent ) );

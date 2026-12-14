@@ -295,7 +295,8 @@ jobs:
     if: github.event_name != 'workflow_dispatch' || inputs.job == 'static'
     # Pure CPU, measured on both in two runs: about 6 % faster on ARM, every step passing (D-569).
     runs-on: ubuntu-26.04-arm
-    timeout-minutes: 15
+    # The unit tests with Xdebug's path coverage take 9 to 11 minutes of the job here; 15 cut a green run short (D-2943).
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -458,6 +459,11 @@ jobs:
       - name: Release dry run (zip, SBOMs, manifest)
         if: ${{ !cancelled() }}
         run: bash tools/release-dry-run.sh
+      # The zip is reproducible: built twice from nothing, the assets included, it is the same bytes both times
+      # (OpenSSF Best Practices' build_reproducible, D-2645).
+      - name: The zip builds the same twice
+        if: ${{ !cancelled() }}
+        run: bash tools/zip-reproducible.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:

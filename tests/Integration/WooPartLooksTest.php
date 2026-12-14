@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Port\PartLooks;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 use WC_Product_Attribute;
 use WC_Product_Simple;
 use WC_Product_Variable;
@@ -70,17 +71,10 @@ final class WooPartLooksTest extends IntegrationTestCase {
 		return $attribute;
 	}
 
-	/**
-	 * A photo in the media library.
-	 */
-	private static function photo(): int {
-		return self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
-	}
-
 	public function test_a_product_is_its_own_look_with_its_photo_layer_attributes_and_what_orders_it(): void {
 		$terms = self::attribute( 'hardness', '99A', '101A' );
-		$photo = self::photo();
-		$layer = self::photo();
+		$photo = LayerFiles::photo();
+		$layer = LayerFiles::photo();
 		$wheel = new WC_Product_Simple();
 		$wheel->set_name( 'Formula Four &amp; Classic' );
 		$wheel->set_regular_price( '60' );
@@ -104,9 +98,9 @@ final class WooPartLooksTest extends IntegrationTestCase {
 		$colours  = self::attribute( 'colour', 'Mint', 'Black' );
 		$sizes    = self::attribute( 'diameter', '52', '54' );
 		$hardness = self::attribute( 'hardness', '99A' );
-		$photo    = self::photo();
-		$own      = self::photo();
-		$layer    = self::photo();
+		$photo    = LayerFiles::photo();
+		$own      = LayerFiles::photo();
+		$layer    = LayerFiles::photo();
 
 		$parent = new WC_Product_Variable();
 		$parent->set_name( 'Retna Cruiser' );

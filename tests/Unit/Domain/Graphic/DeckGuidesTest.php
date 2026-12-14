@@ -33,6 +33,21 @@ final class DeckGuidesTest extends TestCase {
 		self::assertSame( 6350, DeckSize::SAFE );
 	}
 
+	// D-2511: the bleed is the shop's `graphic_print_bleed`, in micrometres, where it is given; 1/8 in where not.
+	public function test_the_bleed_is_the_one_given_and_an_eighth_of_an_inch_otherwise(): void {
+		self::assertEquals( new Outline( self::WIDTH + 12700, self::LENGTH + 12700 ), ( new DeckSize( self::WIDTH, self::LENGTH, array(), 6350 ) )->bleed() );
+		self::assertEquals( new Outline( self::WIDTH, self::LENGTH ), ( new DeckSize( self::WIDTH, self::LENGTH, array(), 0 ) )->bleed(), 'none: the cut line' );
+		self::assertEquals( new Outline( self::WIDTH + 6350, self::LENGTH + 6350 ), ( new DeckSize( self::WIDTH, self::LENGTH, array() ) )->bleed() );
+		$scene = array(
+			'width'  => self::WIDTH,
+			'length' => self::LENGTH,
+			'middle' => 0,
+			'holes'  => array( 'points' => array() ),
+		);
+		self::assertEquals( new DeckSize( self::WIDTH, self::LENGTH, array(), 6350 ), DeckSize::ofScene( $scene, 6350 ) );
+		self::assertEquals( new DeckSize( self::WIDTH, self::LENGTH, array() ), DeckSize::ofScene( $scene ) );
+	}
+
 	public function test_an_outlines_ends_are_round_as_the_3d_views_are(): void {
 		self::assertSame( 104775, ( new Outline( self::WIDTH, self::LENGTH ) )->round() );
 		self::assertSame( 50, ( new Outline( 300, 100 ) )->round(), 'a shape wider than it is long rounds by its length' );

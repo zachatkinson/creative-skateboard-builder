@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fresh;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Slots;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use PHPUnit\Framework\TestCase;
 
@@ -29,7 +30,7 @@ final class FreshTest extends TestCase {
 		self::assertSame( Fresh::slots(), Slots::fresh(), "the previous release's call (D-208)" );
 		self::assertSame( RuleSettings::DEFAULTS, Fresh::document( Codes::RULES, false, $assembly ) );
 		self::assertSame( $assembly, Fresh::document( Codes::ASSEMBLY, false, $assembly ) );
-		self::assertSame( array( 'schema_version' => 1, 'view_3d' => true ), Fresh::document( Codes::SETTINGS, true, $assembly ), 'a new kit: the 3D view on (D-476)' );
+		self::assertSame( ShopSwitches::read( null )->fresh(), Fresh::document( Codes::SETTINGS, true, $assembly ), 'a new kit: every switch following the shop, the 3D view both and Your own graphic on (D-476, D-2492, D-2495)' );
 		foreach ( array( Codes::SETTINGS, Codes::PICTURE, Codes::LAYOUT ) as $name ) {
 			self::assertSame( array( 'schema_version' => 1 ), Fresh::document( $name, false, $assembly ), $name );
 		}

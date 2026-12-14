@@ -483,6 +483,51 @@ final class BuildStateTest extends TestCase {
 		self::assertSame( array( array( 'part_not_in_slot', 'deck', 999 ) ), self::rows( $gone->refused ), 'a part the shop no longer offers there' );
 	}
 
+	// Walkthrough D-4 (D-2825): a kit with the deck required and the rest optional sells a deck alone, which has nothing to
+	// assemble: its total and its preset's tile carry no fee, though assembly is on by default; with trucks, they do.
+	public function test_a_deck_alone_is_priced_with_no_assembly_and_so_is_a_preset_of_one(): void {
+		$slots = KitDocuments::slots();
+		foreach ( $slots['slots'] as $at => $slot ) {
+			$slots['slots'][ $at ]['required'] = SlotKey::DECK === $slot['key'];
+		}
+		$presets  = array(
+			'schema_version' => 1,
+			'presets'        => array(
+				array(
+					'name'  => 'Deck',
+					'picks' => array( SlotKey::DECK => 103 ),
+				),
+				array(
+					'name'  => 'Deck and trucks',
+					'picks' => array(
+						SlotKey::DECK   => 103,
+						SlotKey::TRUCKS => 149,
+					),
+				),
+			),
+		);
+		$assembly = array(
+			'schema_version' => 1,
+			'default_on'     => true,
+			'fee'            => '15',
+			'lead_time'      => '',
+			'returns_notice' => '',
+		);
+		$this->kits->add( self::KIT, KitDocuments::kit( $slots, null, $presets, $assembly ), self::shop() );
+		$deck = $this->of( array( SlotKey::DECK => 103 ) );
+		self::assertSame( array( false, 0 ), array( $deck->quote->assembly, $deck->quote->fee ), 'the deck alone' );
+		$asked = $this->of( array( SlotKey::DECK => 103 ), null, null, true );
+		self::assertSame( array( false, 0 ), array( $asked->quote->assembly, $asked->quote->fee ), 'asked for, still none' );
+		$more = $this->of(
+			array(
+				SlotKey::DECK   => 103,
+				SlotKey::TRUCKS => 149,
+			)
+		);
+		self::assertSame( array( true, 1500 ), array( $more->quote->assembly, $more->quote->fee ), 'with trucks on it' );
+		self::assertSame( array( false, true ), array( $deck->presets[0]->quote->assembly, $deck->presets[1]->quote->assembly ), 'each preset as the build it starts' );
+	}
+
 	public function test_the_step_is_the_one_asked_for_when_the_kit_has_it(): void {
 		self::assertSame( SlotKey::GRIP, $this->of( array(), null, SlotKey::GRIP )->step );
 		self::assertSame( SlotKey::DECK, $this->of( self::COMPLETE, null, SlotKey::DECK )->step );

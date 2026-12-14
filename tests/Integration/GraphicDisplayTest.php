@@ -22,21 +22,25 @@ use CreativeBranding\SkateboardBuilder\Rest\PlacementRoute;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
+use CreativeBranding\SkateboardBuilder\Support\GraphicNameKey;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\ServesGraphics;
+use CreativeBranding\SkateboardBuilder\Tests\Support\StoredGraphics;
+use Imagick;
 use WP_Image_Editor_GD;
 use WP_REST_Request;
 use WP_REST_Response;
 
 /**
  * The 1.9.0 release audit's PERF-3 (the display copy, D-2297), SEC-4 (the bytes kept, D-2298), COH-B5-7 (one save,
- * D-2299) and PERF-9 (a graphic sent past the output buffers, D-2301).
+ * D-2299) and PERF-9 (a graphic sent past the output buffers, D-2301); and the quality a JPEG is saved at (D-3081).
  */
 final class GraphicDisplayTest extends CartTestCase {
 
 	use PlacesGraphics;
+	use StoredGraphics;
 	use ServesGraphics;
 
 	/** The visitor's session token. */
@@ -60,8 +64,7 @@ final class GraphicDisplayTest extends CartTestCase {
 		rest_get_server();
 		$this->service( GraphicRoute::class )->register();
 		$this->service( PlacementRoute::class )->register();
-		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, to build the routes.
-		do_action( 'rest_api_init', rest_get_server() );
+		$this->restRoutes();
 		add_filter( 'woocommerce_set_cookie_enabled', '__return_false' );
 		wp_set_current_user( 0 );
 		WC()->session->set( GraphicKeys::SESSION, self::VISITOR );
@@ -89,7 +92,7 @@ final class GraphicDisplayTest extends CartTestCase {
 	// 1,600 px on its longest side, whose bytes are a small part of the print file's.
 	public function test_the_builder_shows_a_small_webp_copy_and_keeps_the_full_file_for_print(): void {
 		$graphic = $this->uploaded( $this->photo( 5000, 4000 ) );
-		$copy    = self::folder() . '/' . $graphic->token . '-view.webp';
+		$copy    = self::stored( $graphic->token . '-view.webp' );
 		self::assertFileExists( $copy );
 		$size = wp_getimagesize( $copy );
 		self::assertIsArray( $size );
@@ -110,22 +113,27 @@ final class GraphicDisplayTest extends CartTestCase {
 	// PERF-3 (D-2297): the copy goes with the print file, however the graphic is deleted.
 	public function test_the_copy_is_deleted_with_the_graphic(): void {
 		$graphic = $this->uploaded( $this->photo( 400, 300 ) );
-		self::assertSame( array( $graphic->token . '-view.webp', $graphic->fileName() ), self::kept() );
+		self::assertSame( array( basename( self::stored( $graphic->token . '-view.webp' ) ), basename( self::stored( $graphic->fileName() ) ) ), self::kept() );
 		$this->service( GraphicRemoval::class )->remove( $graphic );
 		self::assertSame( array(), self::kept() );
 	}
 
 	// SEC-4 (D-2298): a JPEG sent under the shop's byte limit whose save at print quality is past it is refused, and
-	// nothing is kept.
+	// nothing is kept. Under GD, which saves every JPEG at 92: under Imagick one sent at 50 is saved at 70 from 1.10.0
+	// (D-3081), under the limit.
 	public function test_a_photo_whose_print_file_is_past_the_byte_limit_is_refused(): void {
 		update_option( Options::SETTINGS, array( 'graphic_megabytes' => 1 ) );
 		$noisy = $this->noise( 1500, 1240, 50 );
 		self::assertLessThan( 1048576, (int) filesize( $noisy ), 'sent under the limit' );
+		$gd = static fn(): array => array( WP_Image_Editor_GD::class );
+		add_filter( 'wp_image_editors', $gd );
 		try {
 			$this->uploaded( $noisy );
 			self::fail( 'The upload was taken.' );
 		} catch ( GraphicRefused $refused ) {
 			self::assertSame( UploadRefusal::Saved, $refused->reason );
+		} finally {
+			remove_filter( 'wp_image_editors', $gd );
 		}
 		self::assertSame( array(), self::kept() );
 		self::assertSame( 0, $this->service( GraphicStore::class )->unordered() );
@@ -156,7 +164,7 @@ final class GraphicDisplayTest extends CartTestCase {
 		};
 		self::assertTrue( $editor->load() );
 		$to = get_temp_dir() . 'cbuild-asked.png';
-		self::assertSame( array( 'type', '' ), EditorSave::to( $editor, $to, 'image/png', 90, static fn(): bool => false ) );
+		self::assertSame( array( 'type', '', '' ), EditorSave::to( $editor, $to, 'image/png', 90, static fn(): bool => false ) );
 		self::assertFileDoesNotExist( $stray, 'the other file is deleted' );
 		self::assertFileDoesNotExist( $to );
 		$kept = $stray . '.kept.png';
@@ -187,14 +195,14 @@ final class GraphicDisplayTest extends CartTestCase {
 	// COH-B5-7 (D-2299): an upload leaves no file in the folder but its print file and its copy.
 	public function test_an_upload_leaves_only_its_two_files(): void {
 		$graphic = $this->uploaded( $this->photo( 600, 400 ) );
-		self::assertSame( array( $graphic->token . '-view.webp', $graphic->fileName() ), self::kept() );
+		self::assertSame( array( basename( self::stored( $graphic->token . '-view.webp' ) ), basename( self::stored( $graphic->fileName() ) ) ), self::kept() );
 	}
 
 	// PERF-9 (D-2301): a graphic is sent past any output buffer a host or a plugin opened, so it is never held whole
 	// in PHP's memory on its way out.
 	public function test_a_graphic_is_sent_past_an_open_output_buffer(): void {
 		$graphic = $this->uploaded( $this->noise( 2600, 2000, 100 ) );
-		$size    = (int) filesize( self::folder() . '/' . $graphic->fileName() );
+		$size    = (int) filesize( self::stored( $graphic->fileName() ) );
 		self::assertGreaterThan( 4000000, $size );
 		$read = $this->read( $graphic->token, false );
 		// The test's capture, and above it a plugin's buffer opened around the answer, with no limit.
@@ -213,6 +221,50 @@ final class GraphicDisplayTest extends CartTestCase {
 		self::assertSame( 6 + $size, strlen( $sent ) );
 	}
 
+	// D-3081: a JPEG is saved again at its own quality under Imagick, as ImageMagick estimates it, so a phone's photo
+	// at 80 comes back at 80 and no larger than it was sent, where a fixed 92 made it larger with nothing gained.
+	public function test_a_jpeg_sent_at_80_is_saved_at_80_and_no_larger(): void {
+		$sent    = $this->photo( 2400, 1800, 80 );
+		$graphic = $this->uploaded( $sent );
+		$saved   = self::stored( $graphic->fileName() );
+		self::assertSame( array( 80, 80 ), array( self::quality( $sent ), self::quality( $saved ) ), 'saved at the quality it was sent at' );
+		// Decoded and encoded again with the same tables: within 2 % of what was sent, by a little either way.
+		self::assertLessThanOrEqual( (int) ( filesize( $sent ) * 1.02 ), (int) filesize( $saved ), sprintf( '%d bytes sent, %d saved', filesize( $sent ), filesize( $saved ) ) );
+	}
+
+	// D-3081: above 92 a print gains nothing, so a JPEG sent at 98 is saved at 92.
+	public function test_a_jpeg_sent_at_98_is_saved_at_92(): void {
+		$sent    = $this->photo( 1200, 900, 98 );
+		$graphic = $this->uploaded( $sent );
+		self::assertSame( array( 98, 92 ), array( self::quality( $sent ), self::quality( self::stored( $graphic->fileName() ) ) ) );
+	}
+
+	// D-3081: GD reads no quality, so under GD a JPEG is saved at 92 as before, whatever it was sent at.
+	public function test_under_gd_a_jpeg_is_saved_at_92(): void {
+		$gd = static fn(): array => array( WP_Image_Editor_GD::class );
+		add_filter( 'wp_image_editors', $gd );
+		try {
+			$graphic = $this->uploaded( $this->photo( 1200, 900, 80 ) );
+		} finally {
+			remove_filter( 'wp_image_editors', $gd );
+		}
+		self::assertSame( 92, self::quality( self::stored( $graphic->fileName() ) ) );
+	}
+
+	/**
+	 * A JPEG's quality, as ImageMagick estimates it from its tables.
+	 *
+	 * @param string $path The file.
+	 */
+	private static function quality( string $path ): int {
+		self::assertTrue( class_exists( Imagick::class ), 'the integration site has Imagick, which reads the quality' );
+		$probe = new Imagick();
+		$probe->pingImage( 'jpeg:' . $path );
+		$quality = $probe->getImageCompressionQuality();
+		$probe->clear();
+		return $quality;
+	}
+
 	/**
 	 * Upload a file as the visitor.
 	 *
@@ -225,10 +277,11 @@ final class GraphicDisplayTest extends CartTestCase {
 	/**
 	 * A photo-like JPEG: smooth colour with a little grain.
 	 *
-	 * @param int $width  Its width.
-	 * @param int $height Its height.
+	 * @param int $width   Its width.
+	 * @param int $height  Its height.
+	 * @param int $quality Its quality.
 	 */
-	private function photo( int $width, int $height ): string {
+	private function photo( int $width, int $height, int $quality = 85 ): string {
 		$image = imagecreatetruecolor( $width, $height );
 		self::assertNotFalse( $image );
 		for ( $y = 0; $y < $height; $y += 4 ) {
@@ -239,7 +292,7 @@ final class GraphicDisplayTest extends CartTestCase {
 			imagesetpixel( $image, wp_rand( 0, $width - 1 ), wp_rand( 0, $height - 1 ), (int) imagecolorallocate( $image, wp_rand( 0, 255 ), wp_rand( 0, 255 ), wp_rand( 0, 255 ) ) );
 		}
 		$path = (string) wp_tempnam( 'photo.jpg' );
-		imagejpeg( $image, $path, 85 );
+		imagejpeg( $image, $path, $quality );
 		$this->made[] = $path;
 		return $path;
 	}
@@ -328,20 +381,14 @@ final class GraphicDisplayTest extends CartTestCase {
 		return $response;
 	}
 
-	/**
-	 * The graphics' folder.
-	 */
-	private static function folder(): string {
-		return wp_get_upload_dir()['basedir'] . '/' . Options::UPLOADS_FOLDER . '/' . GraphicKeys::FOLDER;
-	}
 
 	/**
-	 * The graphics' files in the folder, by name, its rules left out.
+	 * The graphics' files in the folder, by name, its rules and its key's mark (D-2705) left out.
 	 *
 	 * @return list<string>
 	 */
 	private static function kept(): array {
-		$files = is_dir( self::folder() ) ? array_values( array_diff( (array) scandir( self::folder() ), array( '.', '..', '.htaccess', 'index.php', 'web.config' ) ) ) : array();
+		$files = is_dir( self::folder() ) ? array_values( array_diff( (array) scandir( self::folder() ), array( '.', '..', '.htaccess', 'index.php', 'web.config', GraphicNameKey::MARK ) ) ) : array();
 		sort( $files );
 		return array_map( 'strval', $files );
 	}

@@ -20,7 +20,7 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
-use WP_Locale_Switcher;
+use CreativeBranding\SkateboardBuilder\Tests\Support\PluginFrench;
 
 /**
  * M15's Build tab (#156, D-609; docs/research/admin-ux-2026.md, "2. The kit's Build tab"): the tab's server form, drawn
@@ -197,17 +197,7 @@ final class BuildTabFormTest extends IntegrationTestCase {
 	public function test_the_tab_draws_in_french_with_every_help_140_characters_at_most(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
 		$kit = KitFactory::kit();
-		add_filter( 'get_available_languages', static fn( array $languages ): array => array_merge( $languages, array( 'fr_CA' ) ) );
-		$GLOBALS['wp_locale_switcher'] = new WP_Locale_Switcher();
-		$GLOBALS['wp_locale_switcher']->init();
-		self::assertTrue( switch_to_locale( 'fr_CA' ) );
-		self::assertTrue( load_textdomain( 'creative-skateboard-builder', CBUILD_PATH . 'languages/creative-skateboard-builder-fr_CA.mo', 'fr_CA' ) );
-		try {
-			$described = self::described( $this->panel( $kit ) );
-		} finally {
-			unload_textdomain( 'creative-skateboard-builder' );
-			restore_previous_locale();
-		}
+		$described = PluginFrench::during( fn(): array => self::described( $this->panel( $kit ) ) );
 		self::assertStringStartsWith( 'La vue 3D', (string) self::field( $described, 'board_view' )['description'], 'in the plugin\'s French' );
 		// M15's audit: each unit after a field in the plugin's French, "po" for inches, never English's "in".
 		self::assertSame( 'po', self::field( $described, 'wheelbase' )['suffix'] ?? null, 'the wheelbase, in inches' );
@@ -343,7 +333,7 @@ final class BuildTabFormTest extends IntegrationTestCase {
 
 		self::assertMatchesRegularExpression( '#<p class="form-field" hidden>(?:(?!</p>).)*id="cbuild-kit-settings-tricks"#s', $panel, 'drawn, hidden, on a kit whose 3D view is off' );
 		$described = self::described( $panel );
-		self::assertSame( array( 'board_view' => array( '3d', 'both' ) ), self::field( $described, 'tricks' )['visibleWhen'], 'F53: shown the moment the board\'s view includes 3D (D-690)' );
+		self::assertSame( array( 'board_view' => array( '3d', 'both', 'shop' ) ), self::field( $described, 'tricks' )['visibleWhen'], 'F53: shown the moment the board\'s view includes 3D (D-690), the shop\'s default both among them (D-2543)' );
 		self::assertSame( 'The 2D picture', self::field( $described, 'layout_said' )['value'] );
 
 		foreach ( array(
@@ -371,9 +361,11 @@ final class BuildTabFormTest extends IntegrationTestCase {
 		self::assertSame( '3D view', self::card( $described, 'three_card' )['label'] );
 		foreach ( $keys as $key ) {
 			self::assertSame( '1', self::field( $described, $key )['value'] ?? null, $key . ': on for a kit that never set it' );
-			self::assertMatchesRegularExpression( '#<p class="form-field" hidden>(?:(?!</p>).)*id="cbuild-kit-settings-' . $key . '"[^>]*checked#s', $panel, $key . ': drawn hidden and ticked with no script on a 2D kit' );
+			// From 1.10.0 the close up is the shop's default or the kit's own, a list (D-2543).
+			$on = 'view_graphic' === $key ? '<select[^>]*id="cbuild-kit-settings-view_graphic"(?:(?!</select>).)*<option value="1"\s+selected' : 'id="cbuild-kit-settings-' . $key . '"[^>]*checked';
+			self::assertMatchesRegularExpression( '#<p class="form-field" hidden>(?:(?!</p>).)*' . $on . '#s', $panel, $key . ': drawn hidden and on with no script on a 2D kit' );
 		}
-		self::assertSame( array( 'board_view' => array( '3d', 'both' ), 'tricks' => array( 'true' ) ), self::field( $described, 'trick_ollie' )['visibleWhen'] );
+		self::assertSame( array( 'board_view' => array( '3d', 'both', 'shop' ), 'tricks' => array( '1', 'shop' ) ), self::field( $described, 'trick_ollie' )['visibleWhen'], 'the Trick buttons on, the kit\'s own or the shop\'s (D-2543)' );
 
 		$this->send( $kit, array( 'settings' => array( 'board_view' => '3d', 'trick_kickflip' => '0', 'view_pan' => '0', 'view_top' => '0', 'view_3d_opens' => 'top' ) ) );
 		$stored = self::settingsOf( $kit );
@@ -419,15 +411,15 @@ final class BuildTabFormTest extends IntegrationTestCase {
 		self::assertSame( 'See it at real size', $field['label'] );
 		self::assertSame( 'On phones that can, a button in the 3D view shows the board at real size. On a computer it shows a code to open it on a phone.', $field['description'] ?? null );
 		self::assertSame( '1', $field['value'] ?? null, 'on, for a kit saved before 1.6.0' );
-		self::assertSame( array( 'board_view' => array( '3d', 'both' ) ), $field['visibleWhen'] );
+		self::assertSame( array( 'board_view' => array( '3d', 'both', 'shop' ) ), $field['visibleWhen'] );
 		$three = self::card( $described, 'three_card' )['fields'];
 		self::assertSame( array_search( 'view_3d_opens', $three, true ) + 1, array_search( 'ar', $three, true ), 'after where the 3D view opens' );
-		self::assertMatchesRegularExpression( '#<p class="form-field" hidden>(?:(?!</p>).)*id="cbuild-kit-settings-ar"[^>]*checked#s', $panel, 'drawn hidden and ticked with no script, on a kit whose 3D view is off' );
+		self::assertMatchesRegularExpression( '#<p class="form-field" hidden>(?:(?!</p>).)*<select[^>]*id="cbuild-kit-settings-ar"(?:(?!</select>).)*<option value="1"\s+selected#s', $panel, 'drawn hidden and on with no script, on a kit whose 3D view is off; from 1.10.0 a list (D-2543)' );
 
 		$this->send( $kit, array( 'settings' => array( 'board_view' => '3d', 'ar' => '0' ) ) );
 		$panel = $this->panel( $kit );
 		self::assertMatchesRegularExpression( '#<p class="form-field">(?:(?!</p>).)*id="cbuild-kit-settings-ar"#s', $panel, 'shown with no script once 3D is saved' );
-		self::assertDoesNotMatchRegularExpression( '#id="cbuild-kit-settings-ar"[^>]*checked#', $panel, 'unticked as saved' );
+		self::assertMatchesRegularExpression( '#<select[^>]*id="cbuild-kit-settings-ar"(?:(?!</select>).)*<option value="0"\s+selected#s', $panel, 'off as saved' );
 		self::assertFalse( KitSettings::fromDocument( self::settingsOf( $kit ) )->ar );
 
 		$this->send( $kit, array( 'settings' => array( 'board_view' => '3d' ) ) );
@@ -450,6 +442,7 @@ final class BuildTabFormTest extends IntegrationTestCase {
 		self::assertSame( '2d', $field['value'] ?? null, 'the 2D picture, for a kit saved before 1.4.0' );
 		self::assertSame(
 			array(
+				array( 'value' => 'shop', 'label' => 'Shop default (Both: the 2D picture with View in 3D)' ),
 				array( 'value' => '2d', 'label' => '2D picture' ),
 				array( 'value' => '3d', 'label' => '3D view: the board opens in 3D' ),
 				array( 'value' => 'both', 'label' => 'Both: the 2D picture with View in 3D' ),
@@ -485,7 +478,7 @@ final class BuildTabFormTest extends IntegrationTestCase {
 			array( 'build', 'graphic', 'top' ),
 			array_column( $field['elements'], 'value' )
 		);
-		self::assertSame( array( 'board_view' => array( '3d', 'both' ) ), $field['visibleWhen'] );
+		self::assertSame( array( 'board_view' => array( '3d', 'both', 'shop' ) ), $field['visibleWhen'] );
 		$three = self::card( $described, 'three_card' )['fields'];
 		self::assertSame( array_search( 'view_graphic', $three, true ) + 1, array_search( 'view_3d_opens', $three, true ), 'after the view buttons it lists (D-1904)' );
 

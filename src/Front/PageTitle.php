@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front;
 
+use CreativeBranding\SkateboardBuilder\Support\PlainText;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -36,8 +38,9 @@ final class PageTitle {
 	 * Whether the builder's hook should leave the title alone, because the page's own is being asked for.
 	 *
 	 * @since 0.6.0
-	 * @api 1.6.0's `PageHooks` calls it statically, and 1.7.0's and 1.8.0's ask it beside `OwnTitle::asking()`, for a
-	 *      request that began on an earlier release (D-1352, D-1799). It goes in 1.10.0, with `base()` (D-1838).
+	 * @api 1.6.0's `PageHooks` called it statically, and 1.9.0's container still lists it (`services.json`), for a
+	 *      request that began on 1.9.0 (D-1352, D-1799). It goes in 1.11.0, with `base()`, if 1.10.0's list no longer
+	 *      names them (D-1838, D-2584).
 	 */
 	public static function asking(): bool {
 		return self::$asking;
@@ -47,8 +50,9 @@ final class PageTitle {
 	 * The title the page has without the builder's step, as plain text: what an SEO plugin or WordPress writes.
 	 *
 	 * @since 0.6.0
-	 * @api 1.6.0's `BuilderPage` calls it statically; 1.7.0 reads `OwnTitle::read()` (D-1352, D-1799). It goes in 1.10.0
-	 *      (D-1838).
+	 * @api 1.6.0's `BuilderPage` called it statically; 1.7.0 reads `OwnTitle::read()` (D-1352, D-1799), and 1.9.0's
+	 *      container still lists it (`services.json`). It goes in 1.11.0 if 1.10.0's list no longer names it (D-1838,
+	 *      D-2584).
 	 */
 	public static function base(): string {
 		self::$asking = true;
@@ -57,7 +61,7 @@ final class PageTitle {
 		} finally {
 			self::$asking = false;
 		}
-		return html_entity_decode( wp_strip_all_tags( $title ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		return PlainText::of( $title );
 	}
 
 	/**

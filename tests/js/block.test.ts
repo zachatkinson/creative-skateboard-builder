@@ -2,7 +2,7 @@
  * The Builder block in the editor (D-144): a kit chosen in the sidebar from the shop's products, searched as the owner
  * types, and the server's own render as the preview. The block is dynamic, so it saves nothing.
  */
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { mount, registered, type Element } from './support/editor';
 import { answers, asked } from './support/api-fetch';
 import { plain } from '../../assets/src/builder/index';
@@ -236,5 +236,148 @@ describe( "a product's title", () => {
 			'Complete & co <b>'
 		);
 		expect( plain( '' ) ).toBe( '' );
+	} );
+} );
+
+// D-2492: the sidebar names the chosen kit, with links to where its features are set: its Build tab, and the shop's
+// defaults a feature set to Shop default follows.
+describe( "the chosen kit's features", () => {
+	// The controls' IDs are the server's, handed before the script runs (COH-T-9, D-3105): the Build tab's and the
+	// settings' own, as Admin\BlockLinks gives them.
+	beforeEach( () => {
+		window.cbuildBlockLinks = {
+			kit: 'cbuild-kit-settings-start_button',
+			shop: 'cbuild-terms-switch_start_button',
+		};
+	} );
+
+	afterEach( () => {
+		delete window.cbuildBlockLinks;
+	} );
+
+	it( 'leads to the controls whose IDs the server hands it, and to each page’s top where it hands none', () => {
+		window.cbuildBlockLinks = { kit: 'kit-control', shop: 'shop-control' };
+		expect(
+			links( edit( 7 ).render() ).map( ( [ href ] ) => href )
+		).toEqual( [
+			'post.php?post=7&action=edit#kit-control',
+			'admin.php?page=wc-settings&tab=cbuild#shop-control',
+		] );
+		delete window.cbuildBlockLinks;
+		expect(
+			links( edit( 7 ).render() ).map( ( [ href ] ) => href )
+		).toEqual( [
+			'post.php?post=7&action=edit',
+			'admin.php?page=wc-settings&tab=cbuild',
+		] );
+		window.cbuildBlockLinks = { kit: '', shop: 'shop-control' };
+		expect( links( edit( 7 ).render() )[ 0 ]?.[ 0 ] ).toBe(
+			'post.php?post=7&action=edit'
+		);
+	} );
+
+	function links( tree: unknown ) {
+		return find( tree, 'a' ).map( ( link ) => [
+			link.props.href,
+			link.children.join( '' ),
+		] );
+	}
+
+	it( 'links to the kit and the shop defaults, the kit named once its name is known', async () => {
+		answers.next = ( options ) =>
+			Promise.resolve(
+				options.path === '/wc/store/v1/products/7'
+					? { id: 7, name: 'Complete &amp; co' }
+					: []
+			);
+		const block = edit( 7 );
+		expect( links( block.render() ) ).toEqual( [
+			[
+				'post.php?post=7&action=edit#cbuild-kit-settings-start_button',
+				"Edit the kit's features",
+			],
+			[
+				'admin.php?page=wc-settings&tab=cbuild#cbuild-terms-switch_start_button',
+				"Edit the shop's default features",
+			],
+		] );
+		expect( asked ).toContainEqual( { path: '/wc/store/v1/products/7' } );
+		await settle();
+		expect( links( block.render() )[ 0 ] ).toEqual( [
+			'post.php?post=7&action=edit#cbuild-kit-settings-start_button',
+			"Edit Complete & co's features",
+		] );
+	} );
+
+	it( 'draws the two links in one paragraph, a line apart, and asks again when another kit is chosen', async () => {
+		answers.next = ( options ) =>
+			Promise.resolve(
+				options.path.startsWith( '/wc/store/v1/products/' )
+					? {
+							id: 0,
+							name: options.path.endsWith( '/9' )
+								? 'Cruiser'
+								: 'Complete',
+						}
+					: []
+			);
+		const props: Props = {
+			attributes: { kit: 7, title: false },
+			setAttributes: () => undefined,
+		};
+		const block = mount( settings.edit, props );
+		block.render();
+		await settle();
+		const [ paragraph ] = find( block.render(), 'p' );
+		expect(
+			( paragraph?.children ?? [] ).map( ( child ) =>
+				typeof child === 'object' && child !== null && 'type' in child
+					? ( child as Element ).type
+					: child
+			)
+		).toEqual( [ 'a', 'br', 'a' ] );
+		props.attributes = { kit: 9, title: false };
+		block.render();
+		await settle();
+		expect( asked ).toContainEqual( { path: '/wc/store/v1/products/9' } );
+		expect( links( block.render() )[ 0 ]?.[ 1 ] ).toBe(
+			"Edit Cruiser's features"
+		);
+	} );
+
+	it( 'shows no links and asks for no name while no kit is chosen', () => {
+		expect( find( edit( 0 ).render(), 'a' ) ).toHaveLength( 0 );
+		expect( asked.map( ( one ) => one.path ) ).not.toContain(
+			'/wc/store/v1/products/0'
+		);
+	} );
+
+	it( 'keeps the name unknown where the asking fails, or answers for a kit the owner has left', async () => {
+		answers.next = ( options ) =>
+			options.path.startsWith( '/wc/store/v1/products/' )
+				? Promise.reject( new Error( 'offline' ) )
+				: Promise.resolve( [] );
+		const failed = edit( 7 );
+		failed.render();
+		await settle();
+		expect( links( failed.render() )[ 0 ]?.[ 1 ] ).toBe(
+			"Edit the kit's features"
+		);
+
+		let release: ( product: unknown ) => void = () => undefined;
+		answers.next = ( options ) =>
+			options.path.startsWith( '/wc/store/v1/products/' )
+				? new Promise( ( done ) => {
+						release = done;
+					} )
+				: Promise.resolve( [] );
+		const left = edit( 7 );
+		left.render();
+		left.unmount();
+		release( { id: 7, name: 'Gone' } );
+		await settle();
+		expect( links( left.render() )[ 0 ]?.[ 1 ] ).toBe(
+			"Edit the kit's features"
+		);
 	} );
 } );

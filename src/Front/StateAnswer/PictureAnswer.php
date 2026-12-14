@@ -26,6 +26,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * picture; S3-8).
  *
  * @since 1.7.0
+ *
+ * @phpstan-import-type Card from \CreativeBranding\SkateboardBuilder\Port\PartCards
  */
 final class PictureAnswer {
 	/**
@@ -46,11 +48,11 @@ final class PictureAnswer {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param State                                                                                                                                                                                                                                                                                                                                          $state   The build's state.
-	 * @param array<string, Part>                                                                                                                                                                                                                                                                                                                            $counted The part each slot counts, by slot.
-	 * @param array<string, string>                                                                                                                                                                                                                                                                                                                          $labels  The slots' labels.
-	 * @param array<string, string>                                                                                                                                                                                                                                                                                                                          $brands  Brands' names, by slug.
-	 * @param array<int, array{name: string, url: string, price: string, stock: string, stock_class: string, image: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, photo: bool, large?: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, rating?: array{average: float, count: int}|null}> $cards The cards.
+	 * @param State                 $state   The build's state.
+	 * @param array<string, Part>   $counted The part each slot counts, by slot.
+	 * @param array<string, string> $labels  The slots' labels.
+	 * @param array<string, string> $brands  Brands' names, by slug.
+	 * @param array<int, Card>      $cards The cards.
 	 * @return array{items: list<array<string, mixed>>, description: string, width: int, height: int, layers: list<array<string, mixed>>, top: list<array<string, mixed>>}
 	 */
 	public function of( State $state, array $counted, array $labels, array $brands, array $cards ): array {

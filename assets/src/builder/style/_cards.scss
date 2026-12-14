@@ -133,7 +133,7 @@ $-deck-block: 7rem;
 
 /* From a pick's press to its answer the line is kept, empty, for the server's words, so the answer moves nothing
    under it (F20, #118; D-356). */
-:where(.cbuild-card__delta:empty)::before {
+:where(.cbuild-card__delta:empty, .cbuild-card__delta > :empty)::before {
 	content: "\a0";
 }
 
@@ -195,8 +195,9 @@ $-deck-block: 7rem;
 }
 
 /* Smart swaps (#135, D-397): links under the picked card and under a review row, over the card's radio, which lies
-   over the whole card. Only the picked card has any, so a plain card is as tall as before. */
-:where(.cbuild-card__swaps, .cbuild-review__swaps) {
+   over the whole card. Only the picked card has any, so a plain card is as tall as before. The picked deck's link to
+   its upload has a line of its own, laid out as theirs (#295, D-2812). */
+:where(.cbuild-card__swaps, .cbuild-review__swaps, .cbuild-card__upload-line) {
 	position: relative;
 	z-index: 1;
 	display: flex;
@@ -208,34 +209,21 @@ $-deck-block: 7rem;
 	grid-column: 2 / -1;
 }
 
-:where(.cbuild-swap:not(.cbuild-button)) {
+:where(.cbuild-swap:not(.cbuild-button), .cbuild-card__upload) {
 	display: inline-flex;
 	align-items: center;
 	min-block-size: var(--cbuild-control);
 	font-size: var(--cbuild-small);
 }
 
-/* From a pick's press until the shopper's next press, the picked card keeps a line for the swaps its answer may bring,
-   out of sight where it brings none: on a host that answers past the 500 ms CLS leaves out, the line came in and moved
-   the cards under it (#228, D-2213). */
-.cbuild .cbuild-card__swaps--held[hidden] {
-	display: flex;
-	visibility: hidden;
-	min-block-size: var(--cbuild-control);
-}
-
-@include cbuild-at(phone) {
-	.cbuild .cbuild-card__swaps--held[hidden] {
-		min-block-size: var(--cbuild-target);
-	}
-}
-
 /* A list whose picked card has swaps, or keeps their line, keeps each card its own height, so the line they take makes
-   no plain card in its row taller (#135, D-397). */
+   no plain card in its row taller (#135, D-397); and so does the line of the deck's link to its upload (D-2812). */
 :where(
 	.cbuild-cards:has(
 			.cbuild-card__swaps:not([hidden]),
-			.cbuild-card__swaps--held
+			.cbuild-card__swaps--held,
+			.cbuild-card__upload-line:not([hidden]),
+			.cbuild-card__upload-line--held
 		)
 		> li
 ) {
@@ -262,11 +250,12 @@ $-deck-block: 7rem;
 }
 
 /* A link on its own line: a phone's 44 px target (spec: Targets), its words still small. A card's page, a swap and its
-   undo; and a part that does not fit, and See why (the 1.7.0 audit's UX-12, D-1806). */
+   undo, and a deck's link to its upload; and a part that does not fit, and See why (the 1.7.0 audit's UX-12, D-1806). */
 @include cbuild-at(phone) {
 	:where(
 		.cbuild-card__page,
 		.cbuild-swap:not(.cbuild-button),
+		.cbuild-card__upload,
 		.cbuild-swapped__undo,
 		.cbuild-hidden__name,
 		.cbuild-found__why
@@ -414,4 +403,90 @@ $-deck-block: 7rem;
 :where(.cbuild-hidden__reasons) {
 	color: var(--cbuild-muted);
 	font-size: var(--cbuild-small);
+}
+
+/* The room a pick's answer may need, from its press until the shopper's next press (#228, D-2213, D-2616): the step's
+   longest words, which its lists hold once as custom properties (D-2781), laid out unseen in the grid cells the
+   answer's own words take, so the box is as tall as the taller of the two and the answer, past the 500 ms CLS leaves
+   out, moves nothing. $stacked gives the second of the answer's own words, the items it names, their own row, as a
+   card's two swaps wrap to two in a narrow card. web.dev: reserve "the most likely size", and "Removing the space set aside for elements can cause just as much CLS
+   as inserting content" (https://web.dev/articles/optimize-cls). */
+@mixin -room($first, $second, $stacked: null) {
+	display: grid;
+
+	> *,
+	&::before,
+	&::after {
+		grid-area: 1 / 1;
+	}
+
+	&::before,
+	&::after {
+		visibility: hidden;
+	}
+
+	&::before {
+		content: $first;
+	}
+
+	&::after {
+		content: $second;
+	}
+
+	@if $stacked {
+		> #{$stacked},
+		&::after {
+			grid-area: 2 / 1;
+		}
+	}
+}
+
+/* The picked card's swaps: a swap down and one up, each on its own row, naming the step's longest name at its dearest
+   price, until the answer's own swaps fill the rows or the next press. One cell for both kept only the taller, and a
+   card offered both wraps them to two rows. A step that holds one part sets no words for them, and keeps no row
+   (D-2781). */
+.cbuild .cbuild-card__swaps--held {
+	@include -room(
+		var(--cbuild-room-down, none),
+		var(--cbuild-room-up, none),
+		// The second swap, after the first: the line holds swaps alone, the upload's link on a line of its own (D-2812).
+		$stacked: ".cbuild-swap ~ .cbuild-swap"
+	);
+
+	> * {
+		justify-self: start;
+	}
+
+	&::before,
+	&::after {
+		min-block-size: var(--cbuild-control);
+		font-size: var(--cbuild-small);
+	}
+}
+
+.cbuild .cbuild-card__swaps--held[hidden] {
+	visibility: hidden;
+}
+
+/* The line of a deck's link to its upload, kept from the deck's press: laid out with the link's own words, unseen, so
+   the answer that shows it moves nothing under the card (#228, D-2814). Over the builder's own `[hidden]`. */
+.cbuild .cbuild-card__upload-line--held[hidden] {
+	display: flex;
+	visibility: hidden;
+}
+
+/* A phone's swap is a 44 px target, so its room is too. */
+@include cbuild-at(phone) {
+	.cbuild .cbuild-card__swaps--held::before,
+	.cbuild .cbuild-card__swaps--held::after {
+		min-block-size: var(--cbuild-target);
+	}
+}
+
+/* The change under each price: the step's longest, a change up and one down at its dearest price, in the one cell the
+   answer's words take. A list of decks keeps its own (#228, D-2616, D-2781). */
+.cbuild
+	:where(.cbuild-cards:not(.cbuild-cards--compact))
+	.cbuild-card__delta--held:not([hidden]) {
+	@include -room(var(--cbuild-room-more, ""), var(--cbuild-room-less, ""));
 }

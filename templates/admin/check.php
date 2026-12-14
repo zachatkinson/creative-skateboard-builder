@@ -16,8 +16,8 @@
  * @var string                                                               $when  When the findings shown were made, as a sentence, or ''.
  * @var bool                                                                 $stale Whether they are the last run's and the catalogue changed since (D-790).
  * @var int                                                                  $others How many of the table's rows its Kind filter leaves out as it opens.
- * @var string|null                                                          $result What the run found, as `Check\RunResult::of()` says it; null as 1.8.0's template declared it, until the fixture moves to 1.9.0 (D-2057, D-2311).
- * @var string|int|null                                                      $offered What this request's press of "Offer in the builder again" did, in words, or ''; the count and null as 1.8.0's template declared them, until the fixture moves to 1.9.0 (D-2057, D-2311).
+ * @var string|null                                                          $result What the run found, as `Check\RunResult::of()` says it; null as 1.9.0's template declared it, which the update checks take for its caller's type (D-2057, D-2311, D-2584).
+ * @var string|int|null                                                      $offered What this request's press of "Offer in the builder again" did, in words, or ''; the count and null as 1.9.0's template declared them, which the update checks take for its caller's types (D-2057, D-2311, D-2584).
  * @var string                                                               $elsewhere The other host the 3D view's images are on, or ''.
  * @var string                                                               $offer The id of the button that offers the parts picked again.
  * @var \CreativeBranding\SkateboardBuilder\Admin\Form\Table|null             $table The kit's table of every finding, or null with none.
@@ -63,9 +63,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</div>
 	<?php endif; ?>
 	<?php
-	// The `@var` keeps the count and null 1.8.0's template declared (`PreviousTemplateScopesTest`), until the fixture
-	// moves to 1.9.0, in 1.10.0 (D-2110, D-2311); 1.8.0's CheckScreen and this release's give words, and either of the
-	// others says nothing.
+	// The `@var` keeps the count and null 1.9.0's template declared, which `PreviousTemplateScopesTest` takes for its
+	// caller's types (`reaches.json`), so it narrows only once the fixture reads the caller's own (D-2311, D-2584);
+	// 1.9.0's CheckScreen and this release's give words, and either of the others says nothing.
 	$cbuild_offered = is_string( $offered ) ? $offered : '';
 	?>
 	<?php if ( '' !== $cbuild_offered ) : ?>
@@ -79,7 +79,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	// The admin styling research's Should 1 (D-1063): one notice, the result with when it ran and, where the catalogue
 	// changed since, the stale run's sentence, not a notice each.
 	if ( $ran ) {
-		// What the run found is RunResult::of()'s to say, the screen's own; null, which 1.8.0's template declared, is
+		// What the run found is RunResult::of()'s to say, the screen's own; null, which 1.9.0's template declared, is
 		// worked out here as the screen would, the parts kept out on purpose left out of the notes (D-2311).
 		$cbuild_ran = $result ?? \CreativeBranding\SkateboardBuilder\Admin\Check\RunResult::of( $count, $others - count( $lists['out']['rows'] ?? array() ) );
 		if ( \CreativeBranding\SkateboardBuilder\Admin\Check\RunResult::NOTHING === $cbuild_ran ) {

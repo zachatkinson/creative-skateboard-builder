@@ -11,8 +11,8 @@
  * @var array{id: string, name: string, value: string, open: bool, label: string, note: string}|null $rank The part's rank in its slot (from 1.3.0), a group open where the part has one. None where the panel has no groups and the part has no rank.
  * @var list<string> $scripts The addresses of the admin kit's scripts for the panel, in the order they run, which the screen's script loads once the panel is opened (from 1.5.0, D-621): the script every screen on the kit shares, then the panel's own (D-681). None for a variation, or a build without them.
  * @var array{specs: \CreativeBranding\SkateboardBuilder\Admin\Form\Form|null, pack?: \CreativeBranding\SkateboardBuilder\Admin\Form\Form|null, builder: \CreativeBranding\SkateboardBuilder\Admin\Form\Form|null} $kit The admin kit's forms (from 1.5.0, D-621): the specs' groups, the Mixed pack card (from 1.8.0, D-1901), and "In the builder", which DataForm stands in front of. Each mount holds the server's own controls, which are the page with no script. None where the panel draws none of a form's fields.
- * @var array{id: string, name: string, checked: bool, label: string, note: string}|null $graphic "Takes your own graphic" (from 1.9.0, D-2111), on a deck product's tab. 1.8.0's panel sets none.
- * @var array<string, string> $problems What the last save refused, by spec key, each as a sentence (from 1.9.0, D-2398). 1.8.0's panel sets none.
+ * @var array{id: string, name: string, checked: bool, label: string, note: string}|null $graphic "Takes your own graphic" (from 1.9.0, D-2111), on a deck product's tab.
+ * @var array<string, string> $problems What the last save refused, by spec key, each as a sentence (from 1.9.0, D-2398).
  * @var array{id: string, name: string, marker: string, label: string, note: string, placeholder: string, own: int, open: bool, wheels: list<array{id: int, label: string}>, order: array{label: string, up: string, down: string, moved: string}, mixed: array{id: string, name: string, checked: bool, label: string, note: string}}|null $pack The Mixed pack card (from 1.8.0, D-1901): "Wheels in this pack" and the tick, on a wheel product's tab. 1.7.0's panel sets none.
  */
 
@@ -22,9 +22,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$cbuild_row = $whole ? 'form-field' : 'form-row form-row-full';
-// A request that began on 1.8.0 sets no $problems (D-1611).
-$cbuild_problems = $problems ?? array();
+$cbuild_row      = $whole ? 'form-field' : 'form-row form-row-full';
+$cbuild_problems = $problems;
 // The admin kit's mounts (D-621), which escape the forms' descriptions and their summaries.
 $cbuild_open  = static function ( ?\CreativeBranding\SkateboardBuilder\Admin\Form\Form $form ): void {
 	if ( null !== $form ) {
@@ -231,8 +230,8 @@ $cbuild_close = static function ( ?\CreativeBranding\SkateboardBuilder\Admin\For
 		require __DIR__ . '/checkbox-row.php';
 		?>
 	<?php endif; ?>
-	<?php // A deck's Takes your own graphic (D-2111). A request that began on 1.8.0 sets no $graphic. ?>
-	<?php $cbuild_graphic = $graphic ?? null; ?>
+	<?php // A deck's Takes your own graphic (D-2111). ?>
+	<?php $cbuild_graphic = $graphic; ?>
 	<?php if ( null !== $cbuild_graphic ) : ?>
 		<?php
 		$cbuild_class = 'cbuild-takes-graphic';

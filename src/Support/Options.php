@@ -330,7 +330,7 @@ final class Options {
 	 * @return string[]
 	 */
 	public static function names(): array {
-		return array( self::DB_VERSION, self::MIGRATIONS, self::MIGRATION_LOCK, self::SETTINGS, self::REINDEX, self::REINDEX_OWED, self::IMPORT, self::IMPORT_ROWS, self::ENDPOINTS, self::CHECK_RUN, self::CHECK_FRESH, StoredNames::PICTURE_FAILED, StoredNames::PICTURE_BYTES, MyBuildsAddress::OPTION );
+		return array( self::DB_VERSION, self::MIGRATIONS, self::MIGRATION_LOCK, self::SETTINGS, self::REINDEX, self::REINDEX_OWED, self::IMPORT, self::IMPORT_ROWS, self::ENDPOINTS, self::CHECK_RUN, self::CHECK_FRESH, StoredNames::PICTURE_FAILED, StoredNames::PICTURE_BYTES, MyBuildsAddress::OPTION, GraphicNameKey::OPTION );
 	}
 
 	/**
@@ -345,15 +345,17 @@ final class Options {
 	}
 
 	/**
-	 * Every Action Scheduler action the plugin schedules in its own group. The upkeep group's three, the import's
-	 * expiry and the parts table's refill and purge, are `Port\Upkeep::jobs()` (D-1767, D-1773).
+	 * Every Action Scheduler action the plugin schedules in its own group, and from 1.10.0 the print file's two, filed
+	 * in `GraphicLineKeys::PRINT_GROUP` (D-2835), which deactivation cancels by their names with these. The upkeep
+	 * group's three, the import's expiry and the parts table's refill and purge, are `Port\Upkeep::jobs()` (D-1767,
+	 * D-1773).
 	 *
 	 * @since 0.1.0
 	 *
 	 * @return string[]
 	 */
 	public static function jobs(): array {
-		return array( self::JOB_MIGRATE, self::JOB_INDEX_PART, self::JOB_REINDEX, self::JOB_IMPORT, self::JOB_COMPOSE_PICTURE, self::JOB_PRUNE_PICTURES );
+		return array( self::JOB_MIGRATE, self::JOB_INDEX_PART, self::JOB_REINDEX, self::JOB_IMPORT, self::JOB_COMPOSE_PICTURE, self::JOB_PRUNE_PICTURES, GraphicLineKeys::JOB, GraphicLineKeys::OWED );
 	}
 
 	/**
@@ -407,7 +409,7 @@ final class Options {
 	 * @return list<string>
 	 */
 	public static function cartKeys(): array {
-		return array( self::CART_BUILD, self::CART_CHILDREN, self::CART_PARENT, self::CART_SLOT );
+		return array( self::CART_BUILD, self::CART_CHILDREN, self::CART_PARENT, self::CART_SLOT, GraphicLineKeys::CART );
 	}
 
 	/**
@@ -418,7 +420,7 @@ final class Options {
 	 * @return list<string>
 	 */
 	public static function orderItemKeys(): array {
-		return array( self::ORDER_BUILD, self::ORDER_ROLE, self::ORDER_PARENT, self::ORDER_CHILDREN, self::ORDER_SLOT, self::ORDER_SNAPSHOT );
+		return array( self::ORDER_BUILD, self::ORDER_ROLE, self::ORDER_PARENT, self::ORDER_CHILDREN, self::ORDER_SLOT, self::ORDER_SNAPSHOT, GraphicLineKeys::LINE, GraphicLineKeys::REVIEW, GraphicLineKeys::PRINT );
 	}
 
 	/**
@@ -448,11 +450,13 @@ final class Options {
 	 *
 	 * @since 0.1.0
 	 * @since 1.9.0 The graphics' seven (D-2112).
+	 * @since 1.10.0 Their printing's six (D-2200, D-2503).
+	 * @since 1.10.0 The graphics' eight: the free space to keep (D-2546).
 	 * @api tools/api-surface.php:275 calls it by name for the API snapshot.
 	 *
 	 * @return string[]
 	 */
 	public static function settingsKeys(): array {
-		return array( self::SETTING_ATTRIBUTE_MAPPING, self::SETTING_SOURCE_ORDER, self::SETTING_BUILD_DISCOUNT, self::SETTING_FIXED_COUPONS, self::SETTING_RATE_LIMIT, self::SETTING_PROXY_HEADER, self::SETTING_KIT_DEFAULTS, self::SETTING_RECOMMENDED_ORDER, ...GraphicKeys::SETTINGS );
+		return array( self::SETTING_ATTRIBUTE_MAPPING, self::SETTING_SOURCE_ORDER, self::SETTING_BUILD_DISCOUNT, self::SETTING_FIXED_COUPONS, self::SETTING_RATE_LIMIT, self::SETTING_PROXY_HEADER, self::SETTING_KIT_DEFAULTS, self::SETTING_RECOMMENDED_ORDER, ...GraphicKeys::SETTINGS, ...GraphicLineKeys::PRINTING );
 	}
 }

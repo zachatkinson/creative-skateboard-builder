@@ -91,13 +91,15 @@ final class BoardPicture {
 
 	/**
 	 * A layer's `sizes` in the picture: its share of the board's height at most BOARD_MOST pixels or BOARD_SHARE of the
-	 * window's height.
+	 * window's height, and from 1.10.0 its share of the stacked board's length where the window is as narrow as the
+	 * stacked layout (`BoardSizes`, ALL-D-2, D-2977).
 	 *
 	 * @param float $share The layer's width over the board's height.
 	 */
 	public static function sizes( float $share ): string {
-		return sprintf( '(min-height: %1$dpx) %2$dpx, %3$svh', self::BOARD_TALL, (int) ceil( self::BOARD_MOST * $share ), LayerPlace::decimal( self::BOARD_SHARE * $share ) );
+		return BoardSizes::of( $share );
 	}
+
 	/**
 	 * The board's top (#46), placed as the underside is, each layer an element the stylesheet paints from its style:
 	 * the deck maple in its own outline, the deck's image as a mask; the grip's image repeated across the same

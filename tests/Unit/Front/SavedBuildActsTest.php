@@ -133,6 +133,32 @@ final class SavedBuildActsTest extends TestCase {
 		self::assertCount( 1, $this->store->rows );
 	}
 
+	// #299 (D-2738): a build saved or updated with the shopper's own graphic says until when it is kept, after the
+	// save's own words, asked by the customer and the build; one refused says nothing of it, nor one with none.
+	public function test_saving_says_until_when_the_graphic_is_kept_after_its_own_words(): void {
+		$asked = array();
+		$acts  = new SavedBuildActs(
+			fn(): SavedBuilds => $this->saved,
+			$this->undo,
+			function ( string $words, string $type ): void {
+				$this->notices[] = array( $words, $type );
+			},
+			static function ( int $user, string $uuid ) use ( &$asked ): string {
+				$asked[] = array( $user, $uuid );
+				return 1 === count( $asked ) ? 'Kept until then.' : '';
+			}
+		);
+		$acts->act( SavedBuildHooks::SAVE, self::ANA, '', 'Street', self::KIT, array( 'picks' => self::COMPLETE ) );
+		$uuid = array_values( $this->store->rows )[0]->uuid ?? '';
+		self::assertSame( array( array( 'The build is saved. It is listed below.', 'success' ), array( 'Kept until then.', 'success' ) ), $this->notices );
+		self::assertSame( array( array( self::ANA, $uuid ) ), $asked );
+		$acts->act( SavedBuildHooks::SAVE, self::ANA, $uuid, 'Street', self::KIT, array( 'picks' => self::COMPLETE ) );
+		self::assertSame( array( 'Your saved build is updated.', 'success' ), $this->last(), 'nothing said where it has none' );
+		self::assertCount( 2, $asked, 'asked on an update too' );
+		$acts->act( SavedBuildHooks::SAVE, self::ANA, '', 'Street', self::KIT, array( 'picks' => array( SlotKey::DECK => '103' ) ) );
+		self::assertCount( 2, $asked, 'not asked for a build not saved' );
+	}
+
 	/**
 	 * The 1.9.0 release audit's COH-B3-6 (D-2344): the saved build reads assembly as the build's link reads it, on
 	 * where the link says nothing of it, so a value that is neither on nor off is not taken for off.

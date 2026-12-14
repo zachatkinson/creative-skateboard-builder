@@ -216,8 +216,11 @@ mkdir -p "$logs"
 steps=0
 other=''
 if [ -n "$split_dir" ]; then
-	git -C "$split_dir" checkout -q --detach "$(git rev-parse HEAD)" || { echo "FAILED: --split could not move ${split_dir} to this commit"; exit 1; }
-	( cd "$split_dir" && exec bash tools/lane.sh "$split_lane" bash tools/verify.sh --half chromium-phone ) > "tmp/split-${split_lane}.log" 2>&1 &
+	# The partner checkout is moved to this commit inside its own lane, once that lane's lock is held: moved before,
+	# it changed the files under a run still going in that lane (ALL-N-9, D-2865). A move that fails fails that half,
+	# and so this run, with its reason in the half's log.
+	# shellcheck disable=SC2016 # expanded by the inner shell, in the partner's lane.
+	( cd "$split_dir" && exec bash tools/lane.sh "$split_lane" bash -c 'git checkout -q --detach "$1" || { echo "FAILED: --split could not move this checkout to $1"; exit 1; }; exec bash tools/verify.sh --half chromium-phone' split "$(git rev-parse HEAD)" ) > "tmp/split-${split_lane}.log" 2>&1 &
 	other=$!
 	echo "chromium-phone runs in ${split_dir}, lane ${split_lane} (tmp/split-${split_lane}.log)."
 fi

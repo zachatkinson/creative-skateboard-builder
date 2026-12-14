@@ -54,7 +54,7 @@ final class GraphicBox {
 			'name'    => $inputs->name( self::FIELD ),
 			'checked' => $checked,
 			'label'   => __( 'Takes your own graphic', 'creative-skateboard-builder' ),
-			'note'    => /* translators: A field's help, 140 characters at most. */ __( 'Ticked, a shopper may upload a graphic of their own for this deck, where the kit\'s Your own graphic switch is on.', 'creative-skateboard-builder' ),
+			'note'    => /* translators: A field's help, 140 characters at most. */ __( 'Tick for a blank deck. Where a kit\'s Your own graphic switch is on, a shopper\'s graphic is printed on it in place of this deck\'s picture.', 'creative-skateboard-builder' ),
 		);
 	}
 

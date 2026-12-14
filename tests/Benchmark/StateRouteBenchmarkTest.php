@@ -13,6 +13,8 @@ use CreativeBranding\SkateboardBuilder\Adapter\WooKits;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
+use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\PlacedArts;
@@ -29,6 +31,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 use CreativeBranding\SkateboardBuilder\Tests\Support\RunnerSpeed;
+use CreativeBranding\SkateboardBuilder\Tests\Support\BenchmarkReport;
 use DateTimeImmutable;
 use DateTimeZone;
 use WC_Product_Simple;
@@ -44,6 +47,8 @@ use WP_REST_Request;
  * one; warm is a request that finds the cache as the last left it. Both find a row kept of each part (D-116).
  */
 final class StateRouteBenchmarkTest extends IntegrationTestCase {
+
+	use BenchmarkReport;
 
 	/**
 	 * The budget, in milliseconds, and how many requests each run times.
@@ -107,6 +112,16 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 			'cold' => 47,
 			'warm' => 20,
 		),
+	);
+
+	/**
+	 * The queries a placement on the kit that offers a graphic may ask, the first with nothing kept and each after it
+	 * in a drag, each its measured count on lane 1, 12 Dec: 25 and 1, where working the build out asked 35 and 8
+	 * (PERF-4, D-3055).
+	 */
+	private const PLACING = array(
+		'cold' => 25,
+		'warm' => 1,
 	);
 
 	/**
@@ -183,33 +198,16 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 		}
 	}
 
-	private static function say( string $line ): void {
-		fwrite( STDERR, "\n[benchmark] " . $line ); // phpcs:ignore
-	}
-
 	/**
-	 * The 95th of a hundred, of times in milliseconds.
+	 * The shop's 2,000 parts, each indexed, and the kit's slots, each fed by its parts' category.
 	 *
-	 * @param list<float> $times The times.
+	 * @return array{0: array<string, mixed>, 1: array<string, list<int>>}
 	 */
-	private static function p95( array $times ): float {
-		sort( $times );
-		return $times[ (int) ceil( 0.95 * count( $times ) ) - 1 ];
-	}
-
-	public function test_the_state_route_answers_within_80_ms_at_p95_with_500_candidates_in_a_slot(): void {
-		self::say( RunnerSpeed::line( self::BUDGET ) );
-		$_SERVER['REMOTE_ADDR'] = '203.0.113.7';
-		rest_get_server();
-		$this->service( StateRoute::class )->register();
-		$this->service( \CreativeBranding\SkateboardBuilder\Hooks\CardHooks::class )->register();
-		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, to build the routes.
-		do_action( 'rest_api_init', rest_get_server() );
-
+	private function stocked(): array {
 		$slots = KitDocuments::slots();
 		$ids   = array();
 		foreach ( $slots['slots'] as $at => $slot ) {
-			$category                        = self::factory()->term->create( array( 'taxonomy' => 'product_cat' ) );
+			$category                         = self::factory()->term->create( array( 'taxonomy' => 'product_cat' ) );
 			$slots['slots'][ $at ]['sources'] = array( 'categories' => array( $category ) );
 			for ( $n = 0; $n < self::PARTS[ $slot['key'] ]; $n++ ) {
 				$product = new WC_Product_Simple();
@@ -225,6 +223,18 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 				$ids[ $slot['key'] ][] = $product->get_id();
 			}
 		}
+		return array( $slots, $ids );
+	}
+
+	public function test_the_state_route_answers_within_80_ms_at_p95_with_500_candidates_in_a_slot(): void {
+		self::say( RunnerSpeed::line( self::BUDGET ) );
+		$_SERVER['REMOTE_ADDR'] = '203.0.113.7';
+		rest_get_server();
+		$this->service( StateRoute::class )->register();
+		$this->service( \CreativeBranding\SkateboardBuilder\Hooks\CardHooks::class )->register();
+		$this->restRoutes();
+
+		[ $slots, $ids ] = $this->stocked();
 		// The most presets a kit has, six, each worked out as a build on every answer (D-151).
 		$presets = array();
 		for ( $n = 0; $n < 6; $n++ ) {
@@ -541,6 +551,19 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 		self::assertLessThanOrEqual( self::QUERIES['moved'], max( $moved ), 'The state route\'s queries, after one part moves.' );
 		self::assertLessThan( self::limit(), self::p95( $times ), 'The state route, after one part moves.' );
 
+		// Three requests, each with nothing in the object cache: the median's time and the most queries of the three.
+		$thrice = static function ( int $deck ) use ( $ask ): array {
+			$times = array();
+			$most  = 0;
+			for ( $n = 0; $n < 3; $n++ ) {
+				wp_cache_flush();
+				[ $times[], $asked ] = $ask( $deck );
+				$most                = max( $most, $asked );
+			}
+			sort( $times );
+			return array( $times[1], $most );
+		};
+
 		// The release audit's PERF-3 (D-1778): a row is believed for one to two hours (D-116), so on a quiet shop the
 		// first request into a step after two idle hours reads every candidate again. Not held to the budget, as the
 		// request with nothing kept below is not; printed so that it is known, and the request after it is held.
@@ -551,8 +574,9 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 		wp_cache_flush();
 		[ $took, $asked ] = $ask( $ids['deck'][0] );
 		self::say( sprintf( 'state route, the first request after two idle hours, every row aged: %.1f ms, %d queries', $took, $asked ) );
-		wp_cache_flush();
-		[ $took, $asked ] = $ask( $ids['deck'][0] );
+		// ALL-L-4 (Zach, 12 Dec, D-3057): the median of three cold requests, where one request was held to a budget
+		// set for a 95th percentile and one slow request on a busy runner failed it.
+		[ $took, $asked ] = $thrice( $ids['deck'][0] );
 		self::assertLessThanOrEqual( self::QUERIES['cold'], $asked, 'The state route\'s queries, the request after the aged rows were read again.' );
 		self::assertLessThan( self::limit(), $took, 'The state route, the request after the aged rows were read again.' );
 
@@ -562,8 +586,7 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 		wp_cache_flush();
 		[ $took, $asked ] = $ask( $ids['deck'][0] );
 		self::say( sprintf( 'state route, with nothing kept, 2,000 parts read from the shop: %.1f ms, %d queries', $took, $asked ) );
-		wp_cache_flush();
-		self::assertLessThan( self::limit(), $ask( $ids['deck'][0] )[0], 'The request after it.' );
+		self::assertLessThan( self::limit(), $thrice( $ids['deck'][0] )[0], 'The request after it.' );
 
 		// Issue #28: a reindex forgets every part's row, a batch at a time, and writes each batch's rows again itself.
 		// The first request after it is held as any other is: it reads rows, and loads no product for a slot's parts.
@@ -582,12 +605,60 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 		$kits = $this->service( Kits::class );
 		self::assertInstanceOf( WooKits::class, $kits );
 		$kits->settle();
-		wp_cache_flush();
-		[ $took, $asked ] = $ask( $ids['deck'][0] );
-		self::say( sprintf( 'state route, the first request after a reindex of 2,000 parts: %.1f ms, %d queries; the reindex wrote the rows in %d batches, %.2f s in all, a batch %.0f ms at its slowest', $took, $asked, count( $batches ), array_sum( $batches ) / 1000, max( $batches ) ) );
+		[ $took, $asked ] = $thrice( $ids['deck'][0] );
+		self::say( sprintf( 'state route, cold after a reindex of 2,000 parts, the median of three: %.1f ms, %d queries at most; the reindex wrote the rows in %d batches, %.2f s in all, a batch %.0f ms at its slowest', $took, $asked, count( $batches ), array_sum( $batches ) / 1000, max( $batches ) ) );
 		self::assertLessThanOrEqual( self::QUERIES['cold'], $asked, 'The state route\'s queries, first after a reindex.' );
 		self::assertLessThan( self::limit(), $took, 'The state route, first after a reindex.' );
-		self::assertLessThan( 1000, max( $batches ), 'a batch is one request of the queue\'s' );
+		// ALL-L-4 (D-2958): scaled on a shared runner as the route's budget is, where a bare second was held before.
+		self::assertLessThan( RunnerSpeed::limit( 1000 ), max( $batches ), 'a batch is one request of the queue\'s' );
 		unset( $_SERVER['REMOTE_ADDR'] );
+	}
+
+	// The release audit's PERF-4 (D-3055): a placement checks that the deck is one the kit's deck step offers, once
+	// for each of a drag's, one every 150 ms. It worked the whole build out to learn it, every slot's parts read and
+	// walked; it reads the one deck. Cold, as the first of a drag is, and the ones after it. Held by its queries,
+	// which do not move with the machine; the time is printed.
+	public function test_a_placement_on_a_kit_of_2000_parts_reads_the_one_deck(): void {
+		[ $slots, $ids ] = $this->stocked();
+		$own             = KitFactory::kit(
+			'Complete with your own graphic',
+			array(
+				Options::META_KIT_SLOTS    => $slots,
+				Options::META_KIT_SETTINGS => array(
+					'schema_version' => 1,
+					'own_graphic'    => true,
+				),
+			)
+		)->get_id();
+		$deck            = wc_get_product( $ids['deck'][0] );
+		$deck->update_meta_data( GraphicKeys::DECK, 'yes' );
+		$deck->save();
+		add_filter( 'woocommerce_set_cookie_enabled', '__return_false' );
+		WC()->initialize_session();
+		WC()->session->set( GraphicKeys::SESSION, '0123456789abcdef0123456789abcdef' );
+		$this->service( GraphicStore::class )->add( new Graphic( 'abcdefabcdefabcdefabcdefabcdef34', GraphicOwner::session( '0123456789abcdef0123456789abcdef' )->key, GraphicType::Png, 2550, 9600, 1000, new DateTimeImmutable( '2026-12-08 12:00:00', new DateTimeZone( 'UTC' ) ), 0 ) );
+		// The parts' rows as a shop's are between changes, kept by the answer the editor opened on.
+		self::assertNotNull( $this->service( \CreativeBranding\SkateboardBuilder\Service\BuildState::class )->of( $own, array( 'deck' => $ids['deck'][0] ) ) );
+		$placing = $this->service( ArtPlacing::class );
+		$place   = static function ( int $step ) use ( $placing, $own, $ids ): array {
+			$before  = get_num_queries();
+			$started = hrtime( true );
+			$placed  = $placing->place( $own, $ids['deck'][0], 'abcdefabcdefabcdefabcdefabcdef34', new Placement( 254 * $step, 2540 * $step, 215900 - 1270 * $step, $step ) );
+			$took    = ( hrtime( true ) - $started ) / 1e6;
+			self::assertSame( $ids['deck'][0], $placed?->deck, 'placed on the deck' );
+			return array( $took, get_num_queries() - $before );
+		};
+		wp_cache_flush();
+		[ $first, $cold ] = $place( 1 );
+		$times            = array();
+		$warm             = array();
+		for ( $step = 2; $step <= 31; ++$step ) {
+			[ $times[], $warm[] ] = $place( $step );
+		}
+		sort( $times );
+		self::say( sprintf( 'a placement on the kit of 2,000 parts, the first with nothing kept: %.1f ms, %d queries; the 30 after it: median %.1f ms, slowest %.1f ms, %d queries at most', $first, $cold, $times[15], max( $times ), max( $warm ) ) );
+		self::assertNull( $placing->place( $own, $ids['trucks'][0], 'abcdefabcdefabcdefabcdefabcdef34', new Placement( 0, 0, 215900, 0 ) ), 'a truck is no deck of the kit\'s' );
+		self::assertLessThanOrEqual( self::PLACING['cold'], $cold, 'A placement\'s queries, with nothing kept.' );
+		self::assertLessThanOrEqual( self::PLACING['warm'], max( $warm ), 'A placement\'s queries, in a drag.' );
 	}
 }

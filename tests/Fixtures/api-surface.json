@@ -9,6 +9,7 @@
         "cbuild_delivery_line",
         "cbuild_email_picture",
         "cbuild_graphic_limits",
+        "cbuild_graphic_reason",
         "cbuild_guided_start",
         "cbuild_help_me_choose",
         "cbuild_kit_text",
@@ -28,9 +29,13 @@
         "cbuild_width_guide"
     ],
     "actions": [
+        "cbuild_graphic_approved",
+        "cbuild_graphic_refused",
         "cbuild_parts_changed"
     ],
     "listened_actions": [
+        "cbuild_graphic_approved_notification",
+        "cbuild_graphic_refused_notification",
         "cbuild_parts_changed"
     ],
     "constants": [
@@ -45,6 +50,7 @@
         "cbuild_check_run",
         "cbuild_db_version",
         "cbuild_endpoints",
+        "cbuild_graphic_name_key",
         "cbuild_import_rows",
         "cbuild_import_state",
         "cbuild_migration_lock",
@@ -69,12 +75,14 @@
         "cbuild_import",
         "cbuild_import_expiry",
         "cbuild_index_part",
+        "cbuild_make_print_file",
         "cbuild_migrate",
         "cbuild_prune_pictures",
         "cbuild_purge_graphics",
         "cbuild_purge_parts",
         "cbuild_refill_parts",
-        "cbuild_reindex"
+        "cbuild_reindex",
+        "cbuild_requeue_print_files"
     ],
     "upkeep_group": "creative-skateboard-builder-upkeep",
     "queue_group": "creative-skateboard-builder",
@@ -108,11 +116,15 @@
     "cart_item_keys": [
         "cbuild",
         "cbuild_children",
+        "cbuild_graphic",
         "cbuild_parent",
         "cbuild_slot"
     ],
     "order_item_keys": [
         "_cbuild_children",
+        "_cbuild_graphic_line",
+        "_cbuild_graphic_print",
+        "_cbuild_graphic_review",
         "_cbuild_id",
         "_cbuild_parent",
         "_cbuild_role",
@@ -137,15 +149,23 @@
         "fixed_coupons",
         "graphic_count",
         "graphic_hourly",
+        "graphic_lead_days",
         "graphic_megabytes",
         "graphic_megapixels",
         "graphic_ordered_days",
+        "graphic_print_bleed",
+        "graphic_print_dpi",
+        "graphic_print_type",
+        "graphic_refusals",
         "graphic_site_count",
+        "graphic_space_margin",
         "graphic_unordered_days",
+        "graphic_white",
         "kit_defaults",
         "rate_limit",
         "recommended_order",
         "source_order",
+        "switch_defaults",
         "trusted_proxy_header"
     ],
     "rest_routes": [
@@ -223,6 +243,9 @@
         "my-builds"
     ],
     "admin_actions": [
+        "cbuild_graphic_name_key",
+        "cbuild_graphic_print",
+        "cbuild_graphic_review",
         "cbuild_print_tickets"
     ],
     "list_columns": [
@@ -350,6 +373,10 @@
         "--cbuild-panel-away",
         "--cbuild-panel-shift",
         "--cbuild-radius",
+        "--cbuild-room-down",
+        "--cbuild-room-less",
+        "--cbuild-room-more",
+        "--cbuild-room-up",
         "--cbuild-small",
         "--cbuild-stage-height",
         "--cbuild-stage-size",
@@ -363,7 +390,12 @@
     ],
     "site_health_tests": [
         "cbuild_catalogue",
+        "cbuild_graphic_count",
+        "cbuild_graphic_editor",
         "cbuild_graphic_memory",
+        "cbuild_graphic_name_key",
+        "cbuild_graphic_print",
+        "cbuild_graphic_space",
         "cbuild_index",
         "cbuild_jobs",
         "cbuild_network",
@@ -437,11 +469,11 @@
         "schema/kit-picture.json": "f5a644b1f0082bd93867dbc8ac74342730c47a8008128c32380a80485f9ef939",
         "schema/kit-presets.json": "fa1447fe7d550c544db2236d898f02ca63e5966023a875f73bbbd90dba4f66c3",
         "schema/kit-rules.json": "79f9a5c998a63c1ceee8ec7877096515dabd9e75c6116257874e1d4418242c45",
-        "schema/kit-settings.json": "da5cf514b4e41c95c5899012c2f9a77336dad6c312cea39e6a73779fec5e750b",
+        "schema/kit-settings.json": "09b8d8ff4a4c2c2f4daea72254ad5ad6a66a0f511125c22edecf631c79e2bf21",
         "schema/kit-slots.json": "7c383e3f551b517328d9d195c01e15f9f5dad1a1263a20fa4ff2188592bb820c",
         "schema/order-snapshot.json": "32ab5fe4e61cdc0914f53481967a2535f1f40e72d938ea9850a73c2d4058b744",
-        "schema/settings.json": "0dfd13dbeb248306cd988f7c4a64a5f223dbf7b5bb741583043c410f37ce9b6d",
-        "schema/state.json": "9a2b7fb46861d5312986e1d771abe4fbf695e7dedba4d0277bc7a250180e559b"
+        "schema/settings.json": "f6ac3d2d2fe1838c23f129827de6b5b41d27411bfee5d2908ee93672bb4bab57",
+        "schema/state.json": "2e1a45562625458334326b99cc1ac518fe2fbdfbdf33aa04962c341f312bba10"
     },
     "spec_keys": [
         "deck_width",
@@ -649,9 +681,17 @@
         "key_column_missing",
         "key_missing",
         "key_twice",
+        "layer_ambiguous",
+        "layer_not_found",
+        "layer_not_image",
+        "layer_opaque",
+        "layer_too_small",
+        "layer_unreadable",
+        "layer_wrong_type",
         "no_spec_columns",
         "pack_itself",
         "pack_not_wheel",
+        "pack_on_size",
         "pack_too_many",
         "part_missing",
         "rows_too_many",

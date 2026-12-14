@@ -34,22 +34,10 @@ final class WpGdRoom {
 	public static function pixels(): ?int {
 		// Chosen under the list the save uses, so a shop's own editor first, which the save leaves out, is not taken for
 		// the one that saves (COH-4, PERF-2, D-2291).
-		if ( WP_Image_Editor_GD::class !== GraphicEditors::under( static fn(): string|false => _wp_image_editor_choose( array( 'mime_type' => 'image/png' ) ) ) ) {
+		if ( WP_Image_Editor_GD::class !== ChosenEditor::of( 'image/png' ) ) {
 			return null;
 		}
 		// The memory PHP has taken from the system, which its limit is held against, not the part of it in use.
-		return GdMemory::pixels( self::limit(), memory_get_usage( true ) );
-	}
-
-	/**
-	 * The memory limit image work runs under, as `wp_raise_memory_limit( 'image' )` sets it, without setting it: the
-	 * higher of PHP's and WordPress's for images, -1 where either has none, or PHP's own where it can't be changed.
-	 */
-	private static function limit(): int {
-		$current = wp_convert_hr_to_bytes( (string) ini_get( 'memory_limit' ) );
-		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own filter, read as wp_raise_memory_limit() reads it.
-		$image = wp_convert_hr_to_bytes( (string) apply_filters( 'image_memory_limit', defined( 'WP_MAX_MEMORY_LIMIT' ) ? constant( 'WP_MAX_MEMORY_LIMIT' ) : '256M' ) );
-		// WordPress raises nothing where PHP's limit is pinned (wp-includes/functions.php:7972-7974; PERF-1, D-2290).
-		return GdMemory::limit( $current, $image, wp_is_ini_value_changeable( 'memory_limit' ) );
+		return GdMemory::pixels( WpImageMemory::limit(), memory_get_usage( true ) );
 	}
 }

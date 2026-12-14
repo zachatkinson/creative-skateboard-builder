@@ -145,6 +145,11 @@ pick_map_lines() {
 			pick e2e-map "$spec" "$who these tests (tools/browser-map.json)" "$title"
 		fi
 	done <<< "$tests"
+	# A builder spec the map counts no tests for was written after its coverage run, so no module's lines name it,
+	# whatever it reaches: it runs whole, as a spec that grew does, until the map is made again (ALL-J-1, D-2867).
+	for spec in $(builder_specs); do
+		[ -n "$(browser_map_count "$spec")" ] || pick e2e "$spec" "the browser map was made before $spec, which runs whole with a builder module"
+	done
 	[ -f tests/e2e/smoke.spec.ts ] && pick e2e tests/e2e/smoke.spec.ts "smoke loads the builder's bundle, $file's"
 	return 0
 }

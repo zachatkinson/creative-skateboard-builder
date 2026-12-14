@@ -1,0 +1,97 @@
+<?php
+/**
+ * The graphic's emails, given to WooCommerce's mailer.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Order;
+
+use Closure;
+use CreativeBranding\SkateboardBuilder\Hookable;
+use CreativeBranding\SkateboardBuilder\Order\Email\GraphicApprovedEmail;
+use CreativeBranding\SkateboardBuilder\Order\Email\GraphicRefusedEmail;
+use CreativeBranding\SkateboardBuilder\Order\Email\GraphicWaitingEmail;
+use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
+use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * The three emails join WooCommerce's on `woocommerce_email_classes` (`includes/class-wc-emails.php:339`, WooCommerce
+ * 11.3.1), so WooCommerce > Settings > Emails lists them; and the approval's and refusal's actions join its email
+ * actions on `woocommerce_email_actions` (`:98`), so its mailer loads when either fires and the emails hear them as
+ * `<action>_notification`, as its own hear an order's status. Nothing else of the plugin sends mail (D-2510).
+ *
+ * WooCommerce's block email editor lists a plugin's email only where the plugin adds it to
+ * `woocommerce_transactional_emails_for_block_editor` (`src/Internal/EmailEditor/WCTransactionalEmails/
+ * WCTransactionalEmails.php:92`); these keep WooCommerce's classic templates, whose header and footer the shop's email
+ * settings style, with the editor on or off.
+ *
+ * @since 1.10.0
+ */
+final class GraphicEmailHooks implements Hookable {
+
+	/**
+	 * The plugin's actions WooCommerce's mailer hears.
+	 *
+	 * @since 1.10.0
+	 */
+	public const array ACTIONS = array( 'cbuild_graphic_approved', 'cbuild_graphic_refused' );
+
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param Closure(): PrintTerms     $terms   The shop's printing settings, for the lead days.
+	 * @param Closure(): GraphicReviews $reviews The orders' graphic lines.
+	 */
+	public function __construct( private Closure $terms, private Closure $reviews ) {}
+
+	/**
+	 * Hook in.
+	 *
+	 * @since 1.10.0
+	 */
+	public function register(): void {
+		add_filter( 'woocommerce_email_classes', array( $this, 'emails' ) );
+		add_filter( 'woocommerce_email_actions', array( $this, 'actions' ) );
+	}
+
+	/**
+	 * WooCommerce's emails, with the graphic's three.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param mixed $emails The emails, by class.
+	 * @return mixed
+	 */
+	public function emails( mixed $emails ): mixed {
+		if ( ! is_array( $emails ) ) {
+			return $emails;
+		}
+		$terms                                 = $this->terms;
+		$reviews                               = $this->reviews;
+		$emails[ GraphicApprovedEmail::class ] = new GraphicApprovedEmail( static fn(): int => $terms()->settings()->leadDays() );
+		$emails[ GraphicRefusedEmail::class ]  = new GraphicRefusedEmail();
+		$emails[ GraphicWaitingEmail::class ]  = new GraphicWaitingEmail( static fn( int $order ): int => count( $reviews()->lines( $order ) ) );
+		return $emails;
+	}
+
+	/**
+	 * WooCommerce's email actions, with the approval's and the refusal's.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param mixed $actions The actions.
+	 * @return mixed
+	 */
+	public function actions( mixed $actions ): mixed {
+		return is_array( $actions ) ? array_merge( $actions, self::ACTIONS ) : $actions;
+	}
+}

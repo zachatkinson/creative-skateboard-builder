@@ -15,8 +15,10 @@ import {
 import type { BrowserContext } from '@playwright/test';
 import { axe } from './support/axe';
 import {
+	type Answer,
 	holdAnswers,
 	now as pageNow,
+	painted,
 	shiftsSince,
 	themeHeader,
 	watchShifts,
@@ -24,7 +26,7 @@ import {
 import { addedToCart } from './support/cart';
 import * as runnerSpeed from './support/runner-speed';
 import { uncovered } from './support/covers';
-import { stateAnswered } from './support/state';
+import { STATE, stateAnswered } from './support/state';
 import { wp } from './support/cli';
 import { login, signedIn } from './support/login';
 
@@ -42,6 +44,8 @@ interface Fixture {
 	parts: Record< string, number >;
 	/** The shelf kit (tests/e2e/shelf.spec.ts): 46 decks at 8.25″ in stock over four brands. */
 	shelf: { kit: number; page: string };
+	/** The kit that offers the shopper's own graphic (tests/e2e/graphic-editor.spec.ts): its 8.0 in deck takes one. */
+	graphic: { kit: number; page: string };
 }
 
 const fixture = (): Fixture =>
@@ -69,9 +73,13 @@ const id = ( sku: string ): number => {
  * The builder page's address with a build in it, written as the spec fixes it.
  *
  * @param build The build's parameters, by name under `cbuild`.
+ * @param base  The kit's page: the builder's test kit's, unless another is given.
  */
-const linkTo = ( build: Record< string, string | number > ): string => {
-	const url = new URL( fixture().page );
+const linkTo = (
+	build: Record< string, string | number >,
+	base = fixture().page
+): string => {
+	const url = new URL( base );
 	for ( const [ key, value ] of Object.entries( build ) ) {
 		url.searchParams.set( `cbuild[${ key }]`, String( value ) );
 	}
@@ -651,11 +659,17 @@ test.describe( 'The builder without JavaScript', () => {
 		await expect(
 			review.getByRole( 'button', { name: 'Copy link' } )
 		).toBeHidden();
-		// The link opens the same build for anyone, signed in or not (P12).
-		const other = await page.context().browser()!.newPage();
-		await other.goto( await link.inputValue() );
-		await expect( other.locator( '.cbuild-review' ) ).toBeVisible();
-		await other.close();
+		// The link opens the same build for anyone, signed in or not (P12): a page of this test's own context, so it
+		// has the project's options and the fixtures' watch (ALL-M-11), with the session's cookies gone.
+		const address = await link.inputValue();
+		await page.context().clearCookies();
+		const other = await page.context().newPage();
+		try {
+			await other.goto( address );
+			await expect( other.locator( '.cbuild-review' ) ).toBeVisible();
+		} finally {
+			await other.close();
+		}
 	} );
 
 	// Audit, spec review S4: the spec's browser test of "the SEO tags on the clean page and on a build link".
@@ -713,10 +727,7 @@ test.describe( 'The builder without JavaScript', () => {
  *
  * @param url The request's address.
  */
-const isRoute = ( url: URL | string ): boolean =>
-	/cbuild(%2F|\/)v1(%2F|\/)kits(%2F|\/)\d+(%2F|\/)state/.test(
-		String( url )
-	);
+const isRoute = ( url: URL | string ): boolean => STATE.test( String( url ) );
 
 /**
  * Marks the page, so that a test can tell whether it was loaded again.
@@ -1605,7 +1616,9 @@ test.describe( 'The builder with JavaScript', () => {
 	// answer folds the widths and brings the picture in at a phone's width, so the step's end, and the bar's Next with
 	// it, move; the browser sends the click to the ancestor the press and its release share, and the store gives Next
 	// its press. The page's frames are held from the press to its release, so the release lands in that window every
-	// run, and the browser's scroll anchoring, which WebKit's older versions lack, is off.
+	// run, and the browser's scroll anchoring, which WebKit's older versions lack, is off. From 1.10.0 the stage takes
+	// its strip at the pick's press (D-3150), so the answer no longer grows it: the answer here brings a lead of a few
+	// lines above the cards, which moves the step's end as the stage did.
 	test( "moves on with a Next pressed before the pick's answer moved it and let go after", async ( {
 		page,
 	} ) => {
@@ -1617,7 +1630,21 @@ test.describe( 'The builder with JavaScript', () => {
 		} );
 		await page.route( isRoute, async ( route ) => {
 			await held;
-			await route.continue().catch( () => undefined );
+			const answer = await route.fetch().catch( () => null );
+			if ( ! answer ) {
+				await route.abort( 'failed' ).catch( () => undefined );
+				return;
+			}
+			const json = ( await answer.json() ) as {
+				view?: { step?: { hasLead?: boolean; lead?: string } };
+			};
+			if ( json.view?.step ) {
+				json.view.step.hasLead = true;
+				json.view.step.lead = 'A lead the answer brings. '.repeat( 12 );
+			}
+			await route
+				.fulfill( { response: answer, json } )
+				.catch( () => undefined );
 		} );
 		await page
 			.getByRole( 'radio', { name: 'Choose Builder test deck 8.25' } )
@@ -1968,8 +1995,7 @@ test.describe( 'The builder with JavaScript', () => {
 		// hid the button the click was waiting for.
 		// The pick asks for the step it is on; Next, from the same form, for the next.
 		const picking = ( url: URL ) =>
-			url.pathname.endsWith( '/state' ) &&
-			url.searchParams.get( 'cbuild[step]' ) === 'deck';
+			isRoute( url ) && url.searchParams.get( 'cbuild[step]' ) === 'deck';
 		await page.route( picking, () => undefined );
 		await pickDeck( page, '8.5' );
 		await page.getByRole( 'button', { name: 'Next: Trucks' } ).click();
@@ -2191,7 +2217,7 @@ test.describe( 'The builder with JavaScript', () => {
 		await page.exposeFunction( 'cbuildPressed', () => release() );
 		await page.route(
 			( url ) =>
-				url.pathname.endsWith( '/state' ) &&
+				isRoute( url ) &&
 				url.searchParams.get( 'cbuild[step]' ) === 'deck',
 			async ( route ) => {
 				const answer = await route.fetch();
@@ -2623,8 +2649,7 @@ test.describe( 'The builder with JavaScript', () => {
 		// The pick's own answer opens the panel and hides the bar's Next (D-152): held, as the change panel's own test
 		// holds it, Next overtakes it (CI run 43520699158, webkit-phone).
 		const picking = ( url: URL ) =>
-			url.pathname.endsWith( '/state' ) &&
-			url.searchParams.get( 'cbuild[step]' ) === 'deck';
+			isRoute( url ) && url.searchParams.get( 'cbuild[step]' ) === 'deck';
 		await page.route( picking, () => undefined );
 		await pickDeck( page, '8.5' );
 		await page
@@ -3318,11 +3343,13 @@ test( 'the width question opens a guide by shoe size', async ( {
 test.describe( "A kit's own width guide", () => {
 	const layout = ( guide: string ) =>
 		settingKept(
-			'cbuild_e2e_layout',
+			'e2e_layout_for_cbuild',
 			'width_guide',
 			`json_decode( '${ guide }', true )`
 		);
-	test.afterAll( () => settingPutBack( 'cbuild_e2e_layout', 'width_guide' ) );
+	test.afterAll( () =>
+		settingPutBack( 'e2e_layout_for_cbuild', 'width_guide' )
+	);
 
 	test( "the guide shows the shop's rows, and a hidden one is not on the page", async ( {
 		page,
@@ -5010,7 +5037,7 @@ test.describe( "The builder's styles", () => {
 				? Promise.resolve()
 				: page.waitForResponse(
 						( response ) =>
-							response.url().includes( '/state' ) &&
+							isRoute( response.url() ) &&
 							response.url().includes( 'wheels' )
 					);
 		await cards.first().click();
@@ -6067,12 +6094,23 @@ test.describe( 'Motion', () => {
 				'false',
 				{ timeout: 10_000 }
 			);
+			// The outline seen, then gone, then every move of the builder's over (ALL-K-8, D-3007): a fixed second and a
+			// half stood for the three.
+			await expect
+				.poll( () =>
+					page.evaluate(
+						() =>
+							( window as unknown as { outlined: number } )
+								.outlined
+					)
+				)
+				.toBeGreaterThan( 0 );
 			await expect(
 				page.locator(
 					'#cbuild-picture .cbuild-board__layer[data-outlined]'
 				)
 			).toHaveCount( 0 );
-			await page.waitForTimeout( 1500 );
+			await painted( page );
 			const { boxes, outlined } = await page.evaluate( () => {
 				const record = window as unknown as {
 					boxes: Set< string >;
@@ -6451,10 +6489,12 @@ test.describe( 'Motion', () => {
 				const recorded = window as unknown as {
 					interactions: number[];
 					shifts: number[];
+					moved: string[];
 					frames: number[];
 				};
 				recorded.interactions = [];
 				recorded.shifts = [];
+				recorded.moved = [];
 				recorded.frames = [];
 				new PerformanceObserver( ( list ) => {
 					for ( const entry of list.getEntries() as PerformanceEventTiming[] ) {
@@ -6470,9 +6510,36 @@ test.describe( 'Motion', () => {
 					for ( const entry of list.getEntries() as unknown as {
 						value: number;
 						hadRecentInput: boolean;
+						startTime: number;
+						sources?: {
+							node?: Node | null;
+							previousRect: DOMRectReadOnly;
+							currentRect: DOMRectReadOnly;
+						}[];
 					}[] ) {
 						if ( ! entry.hadRecentInput ) {
 							recorded.shifts.push( entry.value );
+							// What moved, from where to where, for the failure's message (#278, #228, as #253's).
+							const rect = ( r: DOMRectReadOnly ) =>
+								[ r.x, r.y, r.width, r.height ]
+									.map( Math.round )
+									.join( ',' );
+							for ( const source of entry.sources ?? [] ) {
+								const node = source.node;
+								recorded.moved.push(
+									`${ entry.value.toFixed( 4 ) } at ${ Math.round(
+										entry.startTime
+									) } ms: ${
+										node instanceof Element
+											? `${ node.tagName.toLowerCase() }.${ String(
+													node.className
+												).replace( / /g, '.' ) }`
+											: String( node?.nodeName )
+									} ${ rect( source.previousRect ) } to ${ rect(
+										source.currentRect
+									) }`
+								);
+							}
 						}
 					}
 				} ).observe( { type: 'layout-shift' } );
@@ -6487,30 +6554,49 @@ test.describe( 'Motion', () => {
 				traces,
 				`${ info.project.name }-${ name }.json`
 			);
+			// The moment's answer, drawn, is what the trace must hold: Next's answer is asked ahead, so the press waits for
+			// it with the builder not yet busy, and under load it came after the trace had stopped (#278, D-2614). A
+			// moment the route answers is waited for until its view is drawn, however long the site takes; the turn
+			// and the cart ask it nothing.
+			const routed = ! [ 'turn', 'cart' ].includes( name );
+			if ( routed ) {
+				await page.evaluate( () => {
+					( window as unknown as { drawn: Promise< void > } ).drawn =
+						new Promise( ( done ) =>
+							document.addEventListener(
+								'cbuild:rendered',
+								() => done(),
+								{ once: true }
+							)
+						);
+				} );
+			}
 			await browser.startTracing( page, { path: trace } );
 			await act();
+			if ( routed ) {
+				await page.evaluate(
+					() =>
+						( window as unknown as { drawn: Promise< void > } )
+							.drawn
+				);
+			}
 			await expect( builder ).toHaveAttribute( 'aria-busy', 'false' );
-			// The longest moment is the cart's 400 ms; then two frames for the observers to report.
-			await page.waitForTimeout( 600 );
-			await page.evaluate(
-				() =>
-					new Promise( ( done ) =>
-						requestAnimationFrame( () =>
-							requestAnimationFrame( done )
-						)
-					)
-			);
+			// Every moment of the builder's over, the cart's 400 ms the longest, then two frames for the observers to
+			// report (TEST-3, D-3007).
+			await painted( page );
 			await browser.stopTracing();
-			const { interactions, shifts, frames } = await page.evaluate(
+			const { interactions, shifts, moved, frames } = await page.evaluate(
 				() => {
 					const recorded = window as unknown as {
 						interactions: number[];
 						shifts: number[];
+						moved: string[];
 						frames: number[];
 					};
 					return {
 						interactions: recorded.interactions,
 						shifts: recorded.shifts,
+						moved: recorded.moved,
 						frames: recorded.frames,
 					};
 				}
@@ -6578,7 +6664,12 @@ test.describe( 'Motion', () => {
 			expect
 				.soft( longest, `${ name }'s interaction` )
 				.toBeLessThan( 200 );
-			expect.soft( shifted, `${ name }'s layout shift` ).toBe( 0 );
+			expect
+				.soft(
+					shifted,
+					`${ name }'s layout shift: ${ moved.join( '; ' ) || 'none named' }`
+				)
+				.toBe( 0 );
 			expect
 				.soft( stuck, `${ name }'s animations off the compositor` )
 				.toEqual( [] );
@@ -6672,8 +6763,9 @@ test.describe( 'Motion', () => {
 				.poll( () => page.url(), { timeout: 10_000 } )
 				.toContain( shown );
 			await expect( builder ).toHaveAttribute( 'aria-busy', 'false' );
-			// The answer drawn and its pictures painted.
-			await page.waitForTimeout( 1000 );
+			// The answer drawn, its pictures painted and its moves over, past the 500 ms after a press that CLS leaves
+			// out (TEST-3, D-3007): a fixed second ended before a slow picture, whose shift went unread.
+			await painted( page, from, 600 );
 			const { counted, said } = await shiftsSince( page, from );
 			measured.push( `${ name }: ${ said }` );
 			if ( 0 === most ) {
@@ -6771,17 +6863,55 @@ test.describe( 'Motion', () => {
 			hardware: id( 'builder-test-bolts-1' ),
 		};
 		const phone = info.project.name.endsWith( '-phone' );
+		// The lane audit of D-2616 (D-2781): a card offered a swap down and one up wraps them to two rows, where the line
+		// kept one cell for both. The fixture offers no card both, so the answer here gives the picked card a second.
+		const both = ( answer: Answer ): void => {
+			const step = ( answer.view as { step?: { options?: Answer[] } } )
+				.step;
+			const card = step?.options?.find( ( option ) => option.hasSwaps );
+			const swaps = card?.swaps as Answer[] | undefined;
+			if ( swaps?.[ 0 ] ) {
+				swaps.push( {
+					...swaps[ 0 ],
+					id: `${ String( swaps[ 0 ].id ) }-up`,
+					text: 'Step up: Builder test wheels 52, $2.00 more',
+				} );
+			}
+		};
 		const picks: [
 			string,
 			Record< string, string | number >,
 			string,
 			number,
+			( ( ( answer: Answer ) => void ) | undefined )?,
+			string?,
 		][] = [
+			// COH-T-2 (D-2814): on a kit that offers the shopper's graphic, the deck's answer gives the picked card
+			// the line of its link to the upload (#295), 44 px on a phone, which moved every card under it: 0.137 on
+			// a phone. The builder's own cards now move by nothing. #320 (D-3100): the editor comes in under the list
+			// with the same answer, and where the list is short enough for the theme's footer to be in view, as this
+			// kit's one 8.0 in deck is on a phone or a tablet, it pushed the footer down (0.063 on a phone, 0.131 on a
+			// tablet); the press now keeps the editor's room too.
+			[
+				'a deck that takes a graphic',
+				{ _width: '8in', step: 'deck' },
+				'Choose Builder test deck 8.0',
+				phone ? 0 : 0.005,
+				undefined,
+				fixture().graphic.page,
+			],
 			[
 				'the wheels',
 				{ deck: parts.deck, trucks: parts.trucks, step: 'wheels' },
 				'Choose Builder test wheels 54',
 				phone ? 0 : 0.005,
+			],
+			[
+				'the wheels, offered both swaps',
+				{ deck: parts.deck, trucks: parts.trucks, step: 'wheels' },
+				'Choose Builder test wheels 54',
+				phone ? 0 : 0.005,
+				both,
 			],
 			[
 				'a swap',
@@ -6801,11 +6931,11 @@ test.describe( 'Motion', () => {
 			],
 		];
 		const measured: string[] = [];
-		for ( const [ name, link, radio, most ] of picks ) {
-			await page.goto( linkTo( link ) );
+		for ( const [ name, link, radio, most, edit, kit ] of picks ) {
+			await page.goto( linkTo( link, kit ) );
 			await expect( builder ).toHaveAttribute( 'data-ready', '' );
 			await emojiDone( page );
-			await holdAnswers( page );
+			await holdAnswers( page, edit ? { edit } : {} );
 			// Picked with its card in the middle of the screen, as a phone's shopper picks.
 			const picked = builder.getByRole( 'radio', { name: radio } );
 			await picked.evaluate( ( input ) =>
@@ -6817,14 +6947,47 @@ test.describe( 'Motion', () => {
 			const from = await pageNow( page );
 			await stateAnswered( page, () => picked.check() );
 			await expect( builder ).toHaveAttribute( 'aria-busy', 'false' );
-			// The answer drawn and its pictures painted.
-			await page.waitForTimeout( 1000 );
+			// The answer drawn, its pictures painted and its moves over, past the 500 ms after a press that CLS leaves
+			// out (TEST-3, D-3007): a fixed second ended before a slow picture, whose shift went unread.
+			await painted( page, from, 600 );
+			if ( kit ) {
+				await expect(
+					builder.locator( '.cbuild-card__upload:visible' ),
+					'the link to the upload shown'
+				).toHaveCount( 1 );
+			}
+			if ( edit ) {
+				await expect(
+					builder.locator(
+						'.cbuild-card__swaps:not([hidden]) .cbuild-swap'
+					),
+					'both swaps shown'
+				).toHaveCount( 2 );
+				// Each in its own row, the second under the first, not over it.
+				const [ down, up ] = await builder
+					.locator( '.cbuild-card__swaps:not([hidden]) .cbuild-swap' )
+					.evaluateAll( ( links ) =>
+						links.map( ( swap ) => swap.getBoundingClientRect() )
+					);
+				expect(
+					up!.top,
+					'the swap up under the swap down'
+				).toBeGreaterThanOrEqual( down!.bottom );
+			}
 			const { counted, outside, said } = await shiftsSince( page, from );
 			const all =
 				counted +
 				outside.reduce( ( sum, shift ) => sum + shift.value, 0 );
 			measured.push( `${ name }: ${ said }` );
-			if ( 0 === most ) {
+			if ( kit ) {
+				// The builder's own, held to the case's most; the page's, with the editor's push, to web.dev's good.
+				expect
+					.soft( counted, `${ name }'s layout shift: ${ said }` )
+					.toBeLessThanOrEqual( most );
+				expect
+					.soft( all, `${ name }'s layout shift: ${ said }` )
+					.toBeLessThan( 0.1 );
+			} else if ( 0 === most ) {
 				expect
 					.soft( all, `${ name }'s layout shift: ${ said }` )
 					.toBe( 0 );
@@ -6840,6 +7003,86 @@ test.describe( 'Motion', () => {
 			description: measured.join( '\n' ),
 		} );
 	} );
+
+	// N5, the 1.10.0 walkthrough (D-3150): on a tablet, where the stage is a strip on top, a bare stage scrolls with the
+	// page at the height of its outline (#82, D-303), and the first pick's answer made it the sticky strip, about 200 px
+	// taller. A late answer pushed the panel and the theme's footer down: 0.134 on Kadence, 0.100 on Storefront and
+	// 0.129 on Twenty Twenty-Five, on the kit with no graphic and on the one that offers it, wherever the stage was in
+	// view. The test above had the stage above the screen on Twenty Twenty-Five, whose scroll anchoring took the growth
+	// up. Each theme here, with the stage in view as a tablet's shopper sees it over a short deck list.
+	for ( const theme of [ 'kadence', 'storefront', 'twentytwentyfive' ] ) {
+		test( `a first deck’s answer a second late moves nothing on ${ theme }, the stage in view`, async ( {
+			page,
+			context,
+			baseURL,
+		}, info ) => {
+			test.skip(
+				! info.project.name.startsWith( 'chromium' ),
+				'Only Chromium reports layout shift (the Layout Instability API).'
+			);
+			await context.addCookies( [
+				{
+					name: 'cbuild_e2e_theme',
+					value: theme,
+					url: baseURL || SITE,
+				},
+			] );
+			const builder = page.locator( '.cbuild' );
+			const kits: [ string, string ][] = [
+				[ 'the kit with no graphic', fixture().page ],
+				[ 'the kit that offers a graphic', fixture().graphic.page ],
+			];
+			const measured: string[] = [];
+			for ( const [ name, kit ] of kits ) {
+				await page.goto(
+					linkTo( { _width: '8in', step: 'deck' }, kit )
+				);
+				await expect( builder ).toHaveAttribute( 'data-ready', '' );
+				await emojiDone( page );
+				await holdAnswers( page );
+				const picked = builder.getByRole( 'radio', {
+					name: 'Choose Builder test deck 8.0',
+				} );
+				// The card in the middle of the screen, then, where the stage is above it, the stage's top a little
+				// under the screen's, so the stage is in view.
+				await picked.evaluate( ( input ) =>
+					( input.closest( 'li' ) ?? input ).scrollIntoView( {
+						block: 'center',
+					} )
+				);
+				await page.evaluate( () => {
+					const stage = document.querySelector( '.cbuild__stage' );
+					const top = stage?.getBoundingClientRect().top ?? 0;
+					window.scrollBy( 0, Math.min( 0, top - 12 ) );
+				} );
+				await watchShifts( page );
+				const from = await pageNow( page );
+				await stateAnswered( page, () => picked.check() );
+				await expect( builder ).toHaveAttribute( 'aria-busy', 'false' );
+				// The answer drawn, its pictures painted and its moves over, past the 500 ms CLS leaves out.
+				await painted( page, from, 600 );
+				const { counted, outside, said } = await shiftsSince(
+					page,
+					from
+				);
+				const all =
+					counted +
+					outside.reduce( ( sum, shift ) => sum + shift.value, 0 );
+				measured.push( `${ name }: ${ said }` );
+				expect
+					.soft(
+						all,
+						`${ name }'s layout shift on ${ theme }: ${ said }`
+					)
+					.toBeLessThanOrEqual( 0.005 );
+				await page.unrouteAll( { behavior: 'ignoreErrors' } );
+			}
+			info.annotations.push( {
+				type: `layout shift, a first deck’s answer a second late on ${ theme }`,
+				description: measured.join( '\n' ),
+			} );
+		} );
+	}
 
 	// D-406 found the step's moment shifting with the answers held: Next pressed and its answer a second late, whether
 	// the press asked for it or took the answer asked ahead (D-355) still on its way, as a shopper who knows what they
@@ -6861,7 +7104,7 @@ test.describe( 'Motion', () => {
 		const trucks = ( request: { url: () => string } ) => {
 			const url = new URL( request.url() );
 			return (
-				url.pathname.endsWith( '/state' ) &&
+				isRoute( url ) &&
 				'trucks' === url.searchParams.get( 'cbuild[step]' )
 			);
 		};
@@ -6922,8 +7165,9 @@ test.describe( 'Motion', () => {
 				.toContain( 'cbuild%5Bstep%5D=trucks' );
 			await held.drained();
 			await expect( builder ).toHaveAttribute( 'aria-busy', 'false' );
-			// The answer drawn and its pictures painted.
-			await page.waitForTimeout( 1000 );
+			// The answer drawn, its pictures painted and its moves over, past the 500 ms after a press that CLS leaves
+			// out (TEST-3, D-3007): a fixed second ended before a slow picture, whose shift went unread.
+			await painted( page, from, 600 );
 			page.off( 'request', ask );
 			page.off( 'requestfinished', answer );
 			expect(
@@ -7089,7 +7333,7 @@ test.describe( 'The deck swap', () => {
 			let release: () => void = () => undefined;
 			const held = new Promise< void >( ( done ) => ( release = done ) );
 			await page.route(
-				( url ) => url.pathname.endsWith( '/state' ),
+				( url ) => isRoute( url ),
 				async ( route ) => {
 					const answer = await route.fetch();
 					await held;
@@ -7155,7 +7399,7 @@ test.describe( 'The deck swap', () => {
 		let release: () => void = () => undefined;
 		const held = new Promise< void >( ( done ) => ( release = done ) );
 		await page.route(
-			( url ) => url.pathname.endsWith( '/state' ),
+			( url ) => isRoute( url ),
 			async ( route ) => {
 				const answer = await route.fetch();
 				await held;
@@ -7356,7 +7600,7 @@ test.describe( 'The deck drawn at its press', () => {
 		let release: () => void = () => undefined;
 		const held = new Promise< void >( ( done ) => ( release = done ) );
 		await page.route(
-			( url ) => url.pathname.endsWith( '/state' ),
+			( url ) => isRoute( url ),
 			async ( route ) => {
 				const answer = await route
 					.fetch( {
@@ -7773,13 +8017,13 @@ test.describe( 'The board turned over', () => {
 		const sheets: Record< string, string > = {};
 		for ( const name of [ 'grip-sheet-printed', 'grip-sheet-plain' ] ) {
 			runPhp(
-				`require_once ABSPATH . 'wp-admin/includes/image.php'; $u = wp_upload_bits( '${ name }-e2e.png', null, (string) file_get_contents( WP_PLUGIN_DIR . '/creative-skateboard-builder/tests/e2e/fixtures/layers/${ name }.png' ) ); $a = wp_insert_attachment( array( 'post_mime_type' => 'image/png', 'post_title' => '${ name }', 'post_status' => 'inherit' ), $u['file'] ); wp_update_attachment_metadata( $a, wp_generate_attachment_metadata( $a, $u['file'] ) ); update_option( 'cbuild_e2e_${ name.replace(
+				`require_once ABSPATH . 'wp-admin/includes/image.php'; $u = wp_upload_bits( '${ name }-e2e.png', null, (string) file_get_contents( WP_PLUGIN_DIR . '/creative-skateboard-builder/tests/e2e/fixtures/layers/${ name }.png' ) ); $a = wp_insert_attachment( array( 'post_mime_type' => 'image/png', 'post_title' => '${ name }', 'post_status' => 'inherit' ), $u['file'] ); wp_update_attachment_metadata( $a, wp_generate_attachment_metadata( $a, $u['file'] ) ); update_option( 'e2e_${ name.replace(
 					/-/g,
 					'_'
-				) }', $a );`
+				) }_for_cbuild', $a );`
 			);
 			sheets[ name ] = wp(
-				`option get cbuild_e2e_${ name.replace( /-/g, '_' ) }`
+				`option get e2e_${ name.replace( /-/g, '_' ) }_for_cbuild`
 			);
 		}
 		const layer = ( attachment: string ) =>
@@ -8263,6 +8507,7 @@ test.describe( 'The board turned over', () => {
 				page,
 				context,
 				baseURL,
+				javaScriptEnabled,
 			} ) => {
 				await context.addCookies( [
 					{
@@ -8409,9 +8654,14 @@ test.describe( 'The board turned over', () => {
 				const turn = picture( page ).locator(
 					'.cbuild-picture__sides'
 				);
-				if ( ! ( await turn.isVisible() ) ) {
+				// With no script the picture has no turn button, and both sides are drawn (ALL-K-7, D-3008). With one
+				// it is seen at every size: where the test returned without it, a stylesheet that hid it skipped the
+				// top side's check and passed.
+				if ( ! javaScriptEnabled ) {
+					await expect( turn ).toBeHidden();
 					return;
 				}
+				await expect( turn ).toBeVisible();
 				await topSide( page ).click();
 				await expect( topSide( page ) ).toHaveAttribute(
 					'aria-pressed',
@@ -9990,9 +10240,9 @@ test.describe( 'Saved builds', () => {
 	// narrowest account column, and with its fresh-install widgets (D-519) it covered My builds' Open, which had run
 	// out of the column under it. Each build's controls stay in the column, and each takes its own press.
 	const columnNames = [ 'Column setup', 'Column setup two' ];
-	const clearColumn = () =>
+	const clearColumn = ( index?: number ) =>
 		runPhp(
-			`$u = get_user_by( 'login', 'e2e-saver' ); if ( $u ) { $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( $s->of( $u->ID ) as $b ) { if ( in_array( $b->name, ${ JSON.stringify(
+			`$u = get_user_by( 'login', '${ saver( index ) }' ); if ( $u ) { $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( $s->of( $u->ID ) as $b ) { if ( in_array( $b->name, ${ JSON.stringify(
 				columnNames
 			) }, true ) ) { $s->delete( $u->ID, $b->uuid ); } } }`
 		);
@@ -10023,7 +10273,7 @@ test.describe( 'Saved builds', () => {
 				};
 				// Two builds, so each row has its Compare box too: the row at its widest.
 				runPhp(
-					`$u = get_user_by( 'login', 'e2e-saver' ); $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( json_decode( '${ JSON.stringify(
+					`$u = get_user_by( 'login', '${ saver() }' ); $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( json_decode( '${ JSON.stringify(
 						columnNames
 					) }', true ) as $n ) { if ( 'saved' !== $s->save( $u->ID, ${
 						fixture().kit
@@ -10113,7 +10363,6 @@ test.describe( 'Saved builds', () => {
  * review the store draws from the state route; a build link, shared or not, still opens the build.
  */
 test.describe( "The review's Save build and link, each switched off (S1, S2)", () => {
-	test.describe.configure( { mode: 'serial' } );
 	test.afterAll( () => reviewSwitches( null, null ) );
 	const full = () =>
 		linkTo( {
@@ -10185,14 +10434,19 @@ test.describe( "The review's Save build and link, each switched off (S1, S2)", (
 				} )
 			).toBeVisible();
 		} );
-		// A link shared before the switch went off opens the build, for anyone.
-		const other = await page.context().browser()!.newPage();
-		await other.goto( full() );
-		await expect( other.locator( '.cbuild-review' ) ).toBeVisible();
-		await expect(
-			other.locator( '.cbuild-review__items > li' )
-		).toHaveCount( 6 );
-		await other.close();
+		// A link shared before the switch went off opens the build, for anyone: a page of this test's own context
+		// (ALL-M-11), with the session's cookies gone.
+		await page.context().clearCookies();
+		const other = await page.context().newPage();
+		try {
+			await other.goto( full() );
+			await expect( other.locator( '.cbuild-review' ) ).toBeVisible();
+			await expect(
+				other.locator( '.cbuild-review__items > li' )
+			).toHaveCount( 6 );
+		} finally {
+			await other.close();
+		}
 	} );
 } );
 
@@ -10202,7 +10456,6 @@ test.describe( "The review's Save build and link, each switched off (S1, S2)", (
  * assembly, its fee, its lead time or the returns notice. With the script, and as the store draws the review.
  */
 test.describe( 'Who decides assembly (B6)', () => {
-	test.describe.configure( { mode: 'serial' } );
 	test.afterAll( () => assemblyChoice( null ) );
 	const full = ( assembly: string ) =>
 		linkTo( {
@@ -10298,7 +10551,6 @@ test.describe( 'Who decides assembly (B6)', () => {
  * draws it and as the store draws the next step, and the builder's words where it gives none.
  */
 test.describe( "A slot's question (C1)", () => {
-	test.describe.configure( { mode: 'serial' } );
 	test.afterAll( () => slotQuestions( null ) );
 
 	test( "the step's heading asks the kit's question, and a slot with none asks in the builder's words", async ( {
@@ -10344,15 +10596,20 @@ test.describe( "A slot's question (C1)", () => {
 test.describe( 'Compare saved builds (#136)', () => {
 	const names = [ 'Street setup', 'Park setup', 'Bowl setup' ];
 
-	/** The test's own builds of the saved builds customer, taken away. */
-	const clear = () =>
+	/**
+	 * The test's own builds of the saved builds customer, taken away.
+	 *
+	 * @param index The worker's place, where no test runs: the running test's by default.
+	 */
+	const clear = ( index?: number ) =>
 		runPhp(
-			`$u = get_user_by( 'login', 'e2e-saver' ); if ( $u ) { $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( $s->of( $u->ID ) as $b ) { if ( in_array( $b->name, ${ JSON.stringify(
+			`$u = get_user_by( 'login', '${ saver( index ) }' ); if ( $u ) { $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( $s->of( $u->ID ) as $b ) { if ( in_array( $b->name, ${ JSON.stringify(
 				names
 			) }, true ) ) { $s->delete( $u->ID, $b->uuid ); } } }`
 		);
 
-	test.afterAll( clear );
+	// This worker's customer's: a hook runs outside a test, where test.info() has none.
+	test.afterAll( ( {}, worker ) => clear( worker.parallelIndex ) );
 
 	// The real-theme runs (Zach, 26 November; D-466): in 1.3.0 the compare's lost rules (D-450) and F32 and F33 all
 	// passed on Twenty Twenty-Five and broke on a real theme, so this runs on Kadence and Storefront too. And on each
@@ -10400,7 +10657,7 @@ test.describe( 'Compare saved builds (#136)', () => {
 				},
 			];
 			runPhp(
-				`$u = get_user_by( 'login', 'e2e-saver' ); $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( json_decode( '${ JSON.stringify(
+				`$u = get_user_by( 'login', '${ saver() }' ); $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( json_decode( '${ JSON.stringify(
 					builds.map( ( picks, at ) => ( {
 						name: names[ at ],
 						picks,
@@ -10598,7 +10855,7 @@ test.describe( 'Compare saved builds (#136)', () => {
 				},
 			];
 			runPhp(
-				`$u = get_user_by( 'login', 'e2e-saver' ); $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( json_decode( '${ JSON.stringify(
+				`$u = get_user_by( 'login', '${ saver() }' ); $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( json_decode( '${ JSON.stringify(
 					builds.map( ( picks, at ) => ( {
 						name: names[ at ],
 						picks,
@@ -10896,16 +11153,32 @@ function slotQuestions( questions: Record< string, string > | null ): void {
 }
 
 /**
- * Makes the page's browser the saved builds test's own customer, made on the first run, with a password set for this
- * run alone: no other test signs in as them, so their cart is theirs (#145).
+ * The saved builds customer of a worker: one each where workers run side by side on one site (#308, D-2800). Setting
+ * a customer's password signs out every other browser signed in as them, since WordPress's auth cookie holds a piece
+ * of the password's hash (`wp_validate_auth_cookie()`), and one worker's builds, cleared and saved by name, were
+ * another's to find or lose.
+ *
+ * @param index The worker's place among those running at once: the running test's by default.
+ * @return The customer's login.
+ */
+function saver( index = test.info().parallelIndex ): string {
+	return `e2e-saver-${ index }`;
+}
+
+/**
+ * Makes the page's browser the saved builds test's own customer, this worker's (saver()), made on the first run, with
+ * a password set for this run alone: no other test signs in as them, so their cart is theirs (#145).
  *
  * @param page The page.
  */
 async function customer( page: Page ): Promise< void > {
-	const user = 'e2e-saver';
+	const index = test.info().parallelIndex;
+	const user = saver( index );
 	const pass = randomUUID();
 	runPhp(
-		`$u = get_user_by( 'login', '${ user }' ); if ( ! $u ) { wp_insert_user( array( 'user_login' => '${ user }', 'user_email' => 'shopper+40@example.com', 'user_pass' => '${ pass }', 'role' => 'customer' ) ); } else { wp_set_password( '${ pass }', $u->ID ); }`
+		`$u = get_user_by( 'login', '${ user }' ); if ( ! $u ) { wp_insert_user( array( 'user_login' => '${ user }', 'user_email' => 'shopper+${
+			400 + index
+		}@example.com', 'user_pass' => '${ pass }', 'role' => 'customer' ) ); } else { wp_set_password( '${ pass }', $u->ID ); }`
 	);
 	expect(
 		await signedIn( page, user, pass ),
@@ -11435,6 +11708,14 @@ test.describe( 'The start button on a theme (#133)', () => {
 				"its colours are not Add to cart's"
 			).not.toBe( `${ theirs.background } | ${ theirs.color }` );
 			expect( ours.weight, "Add to cart's weight" ).toBe( theirs.weight );
+			// At a desktop's width each is on one line, so the heights below are compared there (ALL-M-12): a button
+			// that wrapped left the comparison out and the test green.
+			if ( ( page.viewportSize()?.width ?? 0 ) >= 1024 ) {
+				expect(
+					[ ours.lines, theirs.lines ],
+					'each on one line at a desktop width'
+				).toEqual( [ 1, 1 ] );
+			}
 			if ( 1 === ours.lines && 1 === theirs.lines ) {
 				expect(
 					Math.abs( ours.height - theirs.height ),
@@ -11477,10 +11758,12 @@ test.describe( 'The start button on a theme (#133)', () => {
 			} );
 			/**
 			 * What the two buttons differ by: weight, font size, line height, the block padding with the borders, and the
-			 * height where both are on one line.
+			 * height where both are on one line, as both must be at a desktop's width (ALL-M-12).
+			 *
+			 * @param wide Whether the width is a desktop's.
 			 */
-			const differ = () =>
-				start.evaluate( ( ours ) => {
+			const differ = ( wide: boolean ) =>
+				start.evaluate( ( ours, oneLine ) => {
 					const add = document.querySelector(
 						'form.cart .single_add_to_cart_button'
 					);
@@ -11537,6 +11820,9 @@ test.describe( 'The start button on a theme (#133)', () => {
 									a[ key as keyof typeof a ]
 								}`
 						);
+					if ( oneLine && ( 1 !== a.lines || 1 !== b.lines ) ) {
+						off.push( `lines: ${ b.lines } and ${ a.lines }` );
+					}
 					if (
 						1 === a.lines &&
 						1 === b.lines &&
@@ -11545,12 +11831,14 @@ test.describe( 'The start button on a theme (#133)', () => {
 						off.push( `height: ${ b.height } and ${ a.height }` );
 					}
 					return off;
-				} );
+				}, wide );
 			await expect
-				.poll( differ, { message: 'at 1280 px' } )
+				.poll( () => differ( true ), { message: 'at 1280 px' } )
 				.toEqual( [] );
 			await page.setViewportSize( { width: 390, height: 844 } );
-			await expect.poll( differ, { message: 'at 390 px' } ).toEqual( [] );
+			await expect
+				.poll( () => differ( false ), { message: 'at 390 px' } )
+				.toEqual( [] );
 		} );
 
 		// The auditor's third pass on M12, a minor: the outline pinned background and ring at `:focus` too, so a
@@ -11602,8 +11890,8 @@ test.describe( 'The start button on a light accent', () => {
 	const accent = ( colours: { fill: string; words: string } | null ): void =>
 		runPhp(
 			null === colours
-				? "$o = 'theme_mods_' . get_option( 'stylesheet' ); $b = get_option( 'cbuild_e2e_theme_mods', null ); delete_option( 'cbuild_e2e_theme_mods' ); if ( is_array( $b ) && is_array( $b['mods'] ?? null ) ) { update_option( $o, $b['mods'] ); } elseif ( is_array( $b ) ) { delete_option( $o ); }"
-				: `$o = 'theme_mods_' . get_option( 'stylesheet' ); if ( false === get_option( 'cbuild_e2e_theme_mods' ) ) { update_option( 'cbuild_e2e_theme_mods', array( 'mods' => get_option( $o, null ) ), false ); } $m = (array) get_option( $o, array() ); $m['buttons_background'] = array( 'color' => '${ colours.fill }', 'hover' => '${ colours.fill }' ); $m['buttons_color'] = array( 'color' => '${ colours.words }', 'hover' => '${ colours.words }' ); update_option( $o, $m );`
+				? "$o = 'theme_mods_' . get_option( 'stylesheet' ); $b = get_option( 'e2e_theme_mods_for_cbuild', null ); delete_option( 'e2e_theme_mods_for_cbuild' ); if ( is_array( $b ) && is_array( $b['mods'] ?? null ) ) { update_option( $o, $b['mods'] ); } elseif ( is_array( $b ) ) { delete_option( $o ); }"
+				: `$o = 'theme_mods_' . get_option( 'stylesheet' ); if ( false === get_option( 'e2e_theme_mods_for_cbuild' ) ) { update_option( 'e2e_theme_mods_for_cbuild', array( 'mods' => get_option( $o, null ) ), false ); } $m = (array) get_option( $o, array() ); $m['buttons_background'] = array( 'color' => '${ colours.fill }', 'hover' => '${ colours.fill }' ); $m['buttons_color'] = array( 'color' => '${ colours.words }', 'hover' => '${ colours.words }' ); update_option( $o, $m );`
 		);
 
 	test.beforeAll( () => accent( { fill: '#F7C948', words: '#1A202C' } ) );
@@ -13164,7 +13452,6 @@ test.describe( "Ready builds' picks and ratings on the cards (#137)", () => {
 	// off, no card has a star or a score. Each leaves the other, and the card keeps no room for what it no longer says:
 	// it is as tall as the same card with that line hidden by hand.
 	test.describe( "with the kit's switches off (D-409)", () => {
-		test.describe.configure( { mode: 'serial' } );
 		test.afterAll( () => cardSwitches( null, null ) );
 		const trucks = () =>
 			linkTo( { deck: id( 'builder-test-deck-8-0' ), step: 'trucks' } );
@@ -13522,7 +13809,7 @@ test.describe( 'What another plugin may rely on (#143)', () => {
 		const held = new Promise< void >( ( done ) => {
 			release = done;
 		} );
-		const state = ( url: URL ) => url.pathname.endsWith( '/state' );
+		const state = ( url: URL ) => isRoute( url );
 		await page.route( state, async ( route ) => {
 			await held;
 			// A request the store has given up on, as the one asked ahead for Next once a pick is made, is gone.
@@ -13906,7 +14193,6 @@ test.describe( 'Thumbnails in the review (#132)', () => {
  * to the notice that says the swap, then back to the control after Undo. A kit with its switch off shows none.
  */
 test.describe( 'Smart swaps (#135)', () => {
-	test.describe.configure( { mode: 'serial' } );
 	// A card's height in the step's list, the sold-out cards' closed list left out. It must be shown: a card not drawn
 	// measures 0, which would say nothing.
 	const height = async ( page: Page, name: string ): Promise< number > => {
@@ -13944,8 +14230,8 @@ test.describe( 'Smart swaps (#135)', () => {
 		} );
 	// The kit's Offer smart swaps alone, put back after, as the width guide's is (D-721).
 	const offerSwaps = ( on: boolean ) =>
-		settingKept( 'cbuild_e2e_swaps', 'swaps', on ? 'true' : 'false' );
-	test.afterAll( () => settingPutBack( 'cbuild_e2e_swaps', 'swaps' ) );
+		settingKept( 'e2e_swaps_for_cbuild', 'swaps', on ? 'true' : 'false' );
+	test.afterAll( () => settingPutBack( 'e2e_swaps_for_cbuild', 'swaps' ) );
 
 	test( 'the same board for less swaps the build, the total falls by what it said, and Undo puts it back', async ( {
 		page,
@@ -14544,9 +14830,9 @@ test.describe( 'A hostile theme', () => {
 		return url.toString();
 	};
 	const saved = [ 'Hostile street', 'Hostile park' ];
-	const unsave = () =>
+	const unsave = ( index?: number ) =>
 		runPhp(
-			`$u = get_user_by( 'login', 'e2e-saver' ); if ( $u ) { $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( $s->of( $u->ID ) as $b ) { if ( in_array( $b->name, ${ JSON.stringify(
+			`$u = get_user_by( 'login', '${ saver( index ) }' ); if ( $u ) { $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( $s->of( $u->ID ) as $b ) { if ( in_array( $b->name, ${ JSON.stringify(
 				saved
 			) }, true ) ) { $s->delete( $u->ID, $b->uuid ); } } }`
 		);
@@ -14826,7 +15112,7 @@ test.describe( 'A hostile theme', () => {
 			{ ...street, wheels: id( 'builder-test-wheels-52' ) },
 		];
 		runPhp(
-			`$u = get_user_by( 'login', 'e2e-saver' ); $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( json_decode( '${ JSON.stringify(
+			`$u = get_user_by( 'login', '${ saver() }' ); $s = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::class ); foreach ( json_decode( '${ JSON.stringify(
 				builds.map( ( picks, at ) => ( { name: saved[ at ], picks } ) )
 			) }', true ) as $b ) { if ( 'saved' !== $s->save( $u->ID, ${
 				fixture().kit

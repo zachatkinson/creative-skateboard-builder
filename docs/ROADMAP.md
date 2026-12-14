@@ -10,7 +10,7 @@ Don't start one until Zach approves the last. Milestones 1 to 9 are tagged `v0.1
 2. Build, test first where the spec gives cases. `/verify` before every commit.
 3. `/audit-milestone`: the two reviewer agents, every blocker and should-fix fixed with a test that fails without it, and the review written up.
 4. A draft pull request using the template, with a `CHANGELOG.md` entry, marked ready once the gates pass locally (D-041).
-5. Zach sends the summary to Claude in Cowork for the independent review. Its fixes land, Claude merges once the full CI run is green, and the next milestone's `/plan-milestone` tags the merge (`v0.<n>.0`; `v1.0.0` for milestone 10).
+5. Zach sends the summary to Claude in Cowork for the independent review. Its fixes land, Claude merges once the full CI run is green, and the next milestone's `/plan-milestone` tags the merge (`v0.<n>.0`; `v1.0.0` for milestone 10). From 17 November 2026, Claude merges and tags on the green run, Claude in Cowork reviews the release after it, and its fixes go into the next milestone (D-223).
 
 ## Contents
 
@@ -404,7 +404,7 @@ Planned as 1.0.0. On 18 November 2026 Zach moved 1.0.0 to milestone 10, the conf
 
 - **The layout:**
   - the kit page's full-screen configurator, with the stage, the panel, the step rail and the footer;
-  - the block theme's `single-product-cbuild-kit` template, and the classic themes' full-width placement (D-238);
+  - the block theme's `single-product-cbuild-kit` template, and the classic themes' full-width placement (D-238). As built, the template's slug is `cbuild-kit`, registered as `creative-skateboard-builder//cbuild-kit`, a name no product's own `single-product-<slug>` template can take (`Front\PageHooks::TEMPLATE`);
   - the tablet and phone layouts and the phone's sheet and bar;
   - the Builder block at any width;
   - "Back to the shop".
@@ -546,6 +546,24 @@ Each has its plan and review in `docs/reviews/M<n>.md`, with no entry of its own
 | 17 | 1.7.0 | The 1.6.0 release audit's should-fixes and minors (`AUDIT-1.6.0.md`), and nothing else; it ends with another whole-codebase audit (D-1091) |
 | 18 | 1.8.0 | 3D realism: the detailed truck, colours from photos, mixed wheel packs; Cowork's 1.6.0 and 1.7.0 reviews |
 | 19 | 1.9.0 | Module A's A1 and A2, the shopper's own graphic on settings with defaults (D-2074), and Cowork's 1.8.0 review |
+| 20 | 1.10.0 | A3, ordering a deck with the shopper's own graphic; shop-wide defaults for the kit switches; A4 and the 1.10.0 removals; Cowork's 1.9.0 review (D-2491 to D-2497) |
+| 21 and on | 1.11.0 and on | UX edits, a milestone or two, from Zach's own list and Cowork's reviews (D-2774) |
+| Last before the first outside shop | 2.0.0 | Every item deprecated in 1.x removed (hooks, settings and meta keys, CSS custom properties, aliases); migrations older than the new update floor dropped, and the floor set to 2.0.0's predecessor; an upgrade guide for code built on 1.x, the agency's plugins first (D-2774) |
+
+### Before the first outside shop
+
+Gathered on 9 December 2026, with Zach's word to knock out as much as can be done (D-2775). 2.0.0 closes the list.
+
+| Item | What it needs | Who |
+| --- | --- | --- |
+| Skatehouse's setup | The list under "Skatehouse's setup" below: the kit, the specs and a clean Catalogue check, the block on its page, the presets, the photos to `PICTURE.md`, Skatehouse's own build-and-checkout test, one build paid in Stripe's test mode | The shop and Zach; the plugin's part is already built |
+| The owner's seven answers for custom decks | A3 was built on defaults as settings (D-2074); the answers may change settings or copy | The owner; Zach asks him (9 December 2026) |
+| The signed update manifest | An Ed25519 key pair and its backup, then D-1100's signature, `release.yml`'s signing job and the updater's checks, still reading an unsigned manifest for one release | Considered for 2.0.0, not before: a finishing touch, Zach, 9 December 2026 (D-1831, D-2775) |
+| The older flakes still open | #93, #177, #197, #249, #253, #267 and #308: each found fixed with its run, or fixed | Milestone 20 |
+| Mature Content's companion release | Blur a flagged part through `cbuild_part_classes` and `mcw_image_selectors` | Claude in Cowork |
+| Creative Loyalty | Points per part line, and a points line through `cbuild_summary_notes` | Its own brief, Phase 3 |
+| The siblings' admins | Search, then Shipment Tracking, then Reviews, on DataForm and DataViews, as below | Each a sibling release Zach authorises; not yet (Zach, 9 December 2026) |
+| 2.0.0 | As in the table above | Last |
 
 ### Companion releases
 
@@ -593,7 +611,7 @@ One build is then paid for on the demo through Stripe's test mode, by card and b
 
 ### Module A: your own graphic
 
-A1 and A2 shipped in 1.9.0 (milestone 19), built on settings with defaults while the owner's seven answers (`UX-RESEARCH.md`) were out (D-2074); the kit's switch stays off by default until A3 ships (D-2076). A3 no longer waits on the answers either: it is built on defaults as settings, for milestone 20 (D-2194). The parts:
+A1 and A2 shipped in 1.9.0 (milestone 19), built on settings with defaults while the owner's seven answers (`UX-RESEARCH.md`) were out (D-2074); the kit's switch stayed off by default until A3 (D-2076). A3 and A4 ship in 1.10.0 (milestone 20), built on defaults as settings too (D-2194), and the switch is on for new kits from then (D-2495). The parts:
 
 - **A1. Uploads.** Private storage, re-encoding, limits, retention and the privacy tools.
 - **A2. The editor and its checks.**
@@ -604,7 +622,7 @@ A1 and A2 shipped in 1.9.0 (milestone 19), built on settings with defaults while
 - **A3. Proof, rights and approval.**
   - The proof, and the shopper's two confirmations.
   - The owner's approval or refusal (with a refund) in the admin.
-  - The print file at full resolution with bleed, in the supplier's format.
+  - The print file at full resolution: sRGB with its profile embedded, PNG or JPEG at the shop's resolution, with the bleed (D-2503).
 - **A4. Hardening.** As milestone 9, for the module.
 
 The deck layer of the picture took any image, so the graphic needed no new layer; the picture gained `ArtDrawn`, which draws it on the deck's underside in the 2D picture and the 3D view (D-2228).

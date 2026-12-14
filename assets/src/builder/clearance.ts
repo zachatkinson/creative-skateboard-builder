@@ -27,6 +27,60 @@ export function above( bar: Element ): number {
 	return rise;
 }
 
+/** The bar's room, as read: what the bar says over itself, and its height on the page, none where it covers nothing. */
+interface BarRoom {
+	rise: number;
+	height: string | null;
+}
+
+/**
+ * Read the bar's room: as tall as its lines make it, the total, the estimate, and Back and Next on a row of their own
+ * where they do not fit beside the total (D-272). Pinned under the panel on a desktop, it covers nothing. Reads only.
+ *
+ * @param builder The builder's element.
+ */
+function barRoom( builder: Element ): BarRoom {
+	const bar = builder.querySelector( '.cbuild-bar' );
+	const view = builder.ownerDocument.defaultView;
+	// The bar, where it is drawn on a page with a window.
+	const shown = view && bar && 0 !== bar.getClientRects().length ? bar : null;
+	// What a press of the dimmed Next says, and the limit's line (D-383), sit over the bar while they say something,
+	// and cover what is under them as the bar does (WCAG 2.4.11). Empty or hidden, each has no height.
+	const rise = shown ? above( shown ) : 0;
+	// A bar shown is on a page with a window.
+	if (
+		! shown ||
+		'sticky' !== ( view as Window ).getComputedStyle( shown ).position
+	) {
+		return { rise, height: null };
+	}
+	return {
+		rise,
+		height: `${ Math.ceil( shown.getBoundingClientRect().height + rise ) }px`,
+	};
+}
+
+/**
+ * Keep the bar's room read: its height on the page, for the page's scroll padding to keep focus clear of it. Writes
+ * only.
+ *
+ * @param builder The builder's element.
+ * @param room    The bar's room, as read.
+ */
+function keepBar( builder: Element, room: BarRoom ): void {
+	const page = builder.ownerDocument.documentElement;
+	// Under the panel on a desktop, the lines lie over the foot of the panel, which scrolls inside itself: its own
+	// scroll padding keeps focus clear of them, sticky or not (D-383).
+	const panel = builder.querySelector< HTMLElement >( '.cbuild__body' );
+	if ( panel && room.rise > 0 ) {
+		panel.style.scrollPaddingBlockEnd = `${ Math.ceil( room.rise ) }px`;
+	} else if ( panel ) {
+		panel.style.removeProperty( 'scroll-padding-block-end' );
+	}
+	// None takes it away: CSSOM's setProperty() removes a property given no value.
+	page.style.setProperty( '--cbuild-bar-size', room.height );
+}
+
 /**
  * Set the bar's own height on the page while it sticks over the page, for the page's scroll padding to keep focus
  * clear of it: it is as tall as its lines make it, the total, the estimate, and Back and Next on a row of their own
@@ -35,46 +89,18 @@ export function above( bar: Element ): number {
  * @param builder The builder's element.
  */
 export function size( builder: Element ): void {
-	const bar = builder.querySelector( '.cbuild-bar' );
-	const page = builder.ownerDocument.documentElement;
-	const view = builder.ownerDocument.defaultView;
-	// The bar, where it is drawn on a page with a window.
-	const shown = view && bar && 0 !== bar.getClientRects().length ? bar : null;
-	// What a press of the dimmed Next says, and the limit's line (D-383), sit over the bar while they say something,
-	// and cover what is under them as the bar does (WCAG 2.4.11). Empty or hidden, each has no height.
-	const rise = shown ? above( shown ) : 0;
-	// Under the panel on a desktop, the lines lie over the foot of the panel, which scrolls inside itself: its own
-	// scroll padding keeps focus clear of them, sticky or not (D-383).
-	const panel = builder.querySelector< HTMLElement >( '.cbuild__body' );
-	if ( panel && rise > 0 ) {
-		panel.style.scrollPaddingBlockEnd = `${ Math.ceil( rise ) }px`;
-	} else if ( panel ) {
-		panel.style.removeProperty( 'scroll-padding-block-end' );
-	}
-	// A bar shown is on a page with a window.
-	if (
-		! shown ||
-		'sticky' !== ( view as Window ).getComputedStyle( shown ).position
-	) {
-		page.style.removeProperty( '--cbuild-bar-size' );
-		return;
-	}
-	page.style.setProperty(
-		'--cbuild-bar-size',
-		`${ Math.ceil( shown.getBoundingClientRect().height + rise ) }px`
-	);
+	keepBar( builder, barRoom( builder ) );
 }
 
 /**
- * Keep where the stage's foot is on the page while it sticks at the top of the screen, narrower than 64rem, for the
+ * Read where the stage's foot is on the page while it sticks at the top of the screen, narrower than 64rem, for the
  * scroll padding that keeps focus clear of it (WCAG 2.4.11; the auditor's M10 review, 1). Nothing to clear, 0, where
- * it sits beside the panel or scrolls with the page.
+ * it sits beside the panel or scrolls with the page. Reads only.
  *
  * @param builder The builder's element.
  */
-export function stage( builder: Element ): void {
+function stageRoom( builder: Element ): string {
 	const shown = builder.querySelector( '.cbuild__stage' );
-	const page = builder.ownerDocument.documentElement;
 	const view = builder.ownerDocument.defaultView;
 	const sticks =
 		!! shown &&
@@ -83,16 +109,28 @@ export function stage( builder: Element ): void {
 		'sticky' === view.getComputedStyle( shown ).position;
 	// Where its foot is once it sticks: its sticky top and its height, not where it stands now, which before it
 	// sticks is further down the page.
-	page.style.setProperty(
+	return sticks && shown && view
+		? `${ Math.ceil(
+				( parseFloat( view.getComputedStyle( shown ).top ) || 0 ) +
+					shown.getBoundingClientRect().height
+			) }px`
+		: '0px';
+}
+
+/**
+ * Keep where the stage's foot is on the page while it sticks at the top of the screen (stageRoom).
+ *
+ * @param builder The builder's element.
+ */
+export function stage( builder: Element ): void {
+	builder.ownerDocument.documentElement.style.setProperty(
 		'--cbuild-stage-size',
-		sticks && shown && view
-			? `${ Math.ceil(
-					( parseFloat( view.getComputedStyle( shown ).top ) || 0 ) +
-						shown.getBoundingClientRect().height
-				) }px`
-			: '0px'
+		stageRoom( builder )
 	);
 }
+
+/** The sizes the builder's observer heard change and keeps at the next frame, while they wait for it (D-3170). */
+let keepNow: ( () => void ) | null = null;
 
 /**
  * Keep the bar's height on the page as its lines change, for the scroll padding that keeps focus clear of it (D-272).
@@ -108,13 +146,8 @@ export function measure( element: HTMLElement ): void {
 	}
 	const bar = element.querySelector( '.cbuild-bar' );
 	const shown = element.querySelector( '.cbuild__stage' );
+	const sized = new window.ResizeObserver( heard( element, shown ) );
 	if ( bar ) {
-		// The control in focus keeps it while the bar or a line over it grows: the limit's line comes 10 s after a
-		// press, over a card picked with Space just above the bar, and nothing else scrolls it clear (D-383).
-		const sized = new window.ResizeObserver( () => {
-			size( element );
-			clear( element.ownerDocument.activeElement );
-		} );
 		sized.observe( bar );
 		// What a press of the dimmed Next says, and the limit's line, sit over the bar, outside its box: their
 		// heights count as the bar's (D-383).
@@ -124,8 +157,63 @@ export function measure( element: HTMLElement ): void {
 	}
 	// The stage sticks on top, or stands beside the panel, as the builder's width changes its size.
 	if ( shown ) {
-		new window.ResizeObserver( () => stage( element ) ).observe( shown );
+		sized.observe( shown );
 	}
+}
+
+/**
+ * What the one observer of the bar, what it says over itself and the stage does as they resize. Each size is a custom
+ * property on the page's root, which the browser restyles whole once it is written: two observers, each reading after
+ * the other's write, restyled the page twice inside a part's first press, which grows a bare stage as the bar changes
+ * (D-3150), so every size is read before any is written. And they are kept in the frame after the one the resize is
+ * drawn in, so the press's own frame paints without the page's restyle (D-3170).
+ *
+ * @param element The builder's element.
+ * @param shown   The stage, where the builder has one.
+ */
+function heard(
+	element: HTMLElement,
+	shown: Element | null
+): ResizeObserverCallback {
+	let staged = false;
+	let barred = false;
+	let waiting = false;
+	const keep = (): void => {
+		waiting = false;
+		keepNow = null;
+		const barNow = barred ? barRoom( element ) : null;
+		const stageNow = staged ? stageRoom( element ) : null;
+		staged = false;
+		barred = false;
+		if ( null !== stageNow ) {
+			element.ownerDocument.documentElement.style.setProperty(
+				'--cbuild-stage-size',
+				stageNow
+			);
+		}
+		if ( barNow ) {
+			keepBar( element, barNow );
+		}
+	};
+	return ( entries ) => {
+		staged ||= entries.some( ( entry ) => entry.target === shown );
+		barred ||= entries.some( ( entry ) => entry.target !== shown );
+		// The control in focus keeps it while the bar or a line over it grows: the limit's line comes 10 s after a
+		// press, over a card picked with Space just above the bar, and nothing else scrolls it clear (D-383). Where
+		// the bar now covers it, the sizes are kept at once, for the scroll that honours them, as the page is now:
+		// a frame later the shopper may have scrolled it away on purpose.
+		const focused = element.ownerDocument.activeElement;
+		if ( barred && covered( focused ) ) {
+			keep();
+			focused.scrollIntoView( { block: 'nearest' } );
+			return;
+		}
+		if ( ! waiting ) {
+			waiting = true;
+			keepNow = keep;
+			window.requestAnimationFrame( keep );
+		}
+	};
 }
 
 /**
@@ -134,18 +222,31 @@ export function measure( element: HTMLElement ): void {
  * @param event The focus that came in.
  */
 export function reveal( event: FocusEvent ): void {
+	// Sizes still waiting for their frame are kept first, for the scroll padding the scroll honours.
+	keepNow?.();
 	clear( event.target );
 }
 
 /**
- * Bring a control clear of the bar and the stage where either covers it: the one focus comes to, or the one that keeps
- * it while the bar grows or says something over itself (D-383).
+ * Bring a control clear of the bar and the stage where either covers it: the one focus comes to (D-383).
  *
  * @param target The control.
  */
 function clear( target: EventTarget | null ): void {
+	if ( covered( target ) ) {
+		target.scrollIntoView( { block: 'nearest' } );
+	}
+}
+
+/**
+ * Whether the bar or the stage covers a control of the builder's: the one focus comes to, or the one that keeps it
+ * while the bar grows or says something over itself (D-383). Reads only.
+ *
+ * @param target The control.
+ */
+function covered( target: EventTarget | null ): target is HTMLElement {
 	if ( ! ( target instanceof HTMLElement ) || ! root?.contains( target ) ) {
-		return;
+		return false;
 	}
 	const bar = root.querySelector< HTMLElement >( '.cbuild-bar' );
 	const shown = root.querySelector< HTMLElement >( '.cbuild__stage' );
@@ -163,7 +264,5 @@ function clear( target: EventTarget | null ): void {
 		! shown.contains( target ) &&
 		'sticky' === window.getComputedStyle( shown ).position &&
 		place.top < shown.getBoundingClientRect().bottom;
-	if ( under || behind ) {
-		target.scrollIntoView( { block: 'nearest' } );
-	}
+	return under || behind;
 }

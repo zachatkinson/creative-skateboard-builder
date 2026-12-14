@@ -1,0 +1,8 @@
+<?php
+/**
+ * A fixture's own note, kept in an option under the plugin's prefix, named through a constant.
+ */
+
+declare( strict_types=1 );
+const CBUILD_E2E_PROBE = 'cbuild_e2e_probe';
+update_option( CBUILD_E2E_PROBE, array( 'seen' => 1 ) );

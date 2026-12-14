@@ -6,6 +6,24 @@ From the [Creative Skateboard Builder UX deep dive](https://claude.ai/artifact/4
 - **Failures W1 to W9** are what it must never do.
 - **The rest** is the evidence behind them, the 3D options, and the custom graphic module after 1.0.
 
+## Contents
+
+- [The answer](#the-answer)
+- [The patterns we build](#the-patterns-we-build)
+- [What the builder must never do](#what-the-builder-must-never-do)
+- [Skate shops' builders, hands-on](#skate-shops-builders-hands-on)
+- [The picture: 2D now, 3D later](#the-picture-2d-now-3d-later)
+  - [Why A first](#why-a-first)
+  - [How A works](#how-a-works)
+  - [The road to B](#the-road-to-b)
+- [Module A after 1.0: your own graphic](#module-a-after-10-your-own-graphic)
+  - [Print rules](#print-rules)
+  - [What the builder checks](#what-the-builder-checks)
+  - [Proof and approval](#proof-and-approval)
+  - [Rights, returns and files](#rights-returns-and-files)
+  - [Questions for the owner](#questions-for-the-owner)
+- [Sources](#sources)
+
 ## The answer
 
 **Skate Warehouse UK's** builder is the one to beat. It:
@@ -122,6 +140,7 @@ Whatever the picture is, the builder has to draw the board on the server first. 
 
 - **Decks need no 3D artist.** One mesh per shape family is generated from width, length, wheelbase, nose, tail and concave. The graphic is laid on from the flat photo, and the grip is the top's material.
 - **Trucks and wheels.** Trucks need one model per brand line, scaled to axle width. Wheels need one per shape, scaled from 52 to 58 mm.
+- *Note, 1.4.0:* the table's columns are the options as they stood before 1.0. The 3D view shipped in 1.4.0 as C, a three.js scene drawn to scale from the parts' sizes, with no model commissioned (D-470); B, model-viewer, was not built.
 - **Loading.** [model-viewer](https://github.com/google/model-viewer/releases) swaps textures as parts change and can load only when the shopper taps "See it in 3D", so it costs the page nothing until then.
 - **AR adds little:** Android's Scene Viewer shows the file as downloaded, not the shopper's build.
   - *Note, 1.6.0:* this is about a downloaded model file. The plugin's AR is the shopper's own build, made on the phone from the 3D view's scene, with no file hosted or downloaded (`docs/reviews/M16.md`, D-900).
@@ -141,7 +160,7 @@ Uploading a graphic changes what Skatehouse makes as well as how it sells, so it
 | Safe area | Text, faces and logos kept in from the edges and clear of the truck holes | Small text at an edge may be cut, and graphics can shift slightly in printing |
 | Templates | One per shape and width, with the truck holes marked | Both printers work from per-shape templates |
 | Files | JPEG or PNG, up to a size cap | What both printers accept; CustomSkateboards.com caps uploads at 10 MB |
-| Colour | Uploaded as sRGB, converted to the supplier's print profile in production | Print is darker and duller than a screen; the proof says so |
+| Colour | Uploaded as sRGB, converted to the supplier's print profile in production. *Note, 1.10.0:* the plugin's print file is sRGB alone, with the sRGB profile embedded, and applies no print profile; the supplier converts it (D-2491, D-2503) | Print is darker and duller than a screen; the proof says so |
 | Enlarging | Never blown up past its own size | Enlarged photos print blurred |
 
 ### What the builder checks

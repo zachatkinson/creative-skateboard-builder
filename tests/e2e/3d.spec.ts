@@ -4,6 +4,7 @@ import type { BrowserContext } from '@playwright/test';
 import { axe } from './support/axe';
 import { addedToCart } from './support/cart';
 import { wp } from './support/cli';
+import { STATE, stateAnswered } from './support/state';
 import { drawsWebGL } from './support/webgl';
 import { expect, test, Page, SITE } from './support/test';
 
@@ -154,8 +155,7 @@ async function open( page: Page ) {
  *
  * @param url A request's address.
  */
-const isRoute = ( url: string ): boolean =>
-	/cbuild(%2F|\/)v1(%2F|\/)kits(%2F|\/)\d+(%2F|\/)state/.test( url );
+const isRoute = ( url: string ): boolean => STATE.test( url );
 
 /**
  * Wait until the builder has done with a press: no answer awaited, so the next press lands on the step the shopper
@@ -374,10 +374,13 @@ test.describe( '3D view (milestone 14)', () => {
 		expect( Object.keys( was ).sort() ).toEqual(
 			[ 'deck', 'trucks', 'wheels' ].sort()
 		);
-		// Other wheels picked: the next answer's scene has their sizes, and the same deck and trucks.
-		await page
-			.getByRole( 'radio', { name: 'Choose Builder test wheels 54' } )
-			.check();
+		// Other wheels picked: the next answer's scene has their sizes, and the same deck and trucks. The answer is waited
+		// for however long the site takes to give it, then the scene it brings (#273, D-2614).
+		await stateAnswered( page, () =>
+			page
+				.getByRole( 'radio', { name: 'Choose Builder test wheels 54' } )
+				.check()
+		);
 		await expect
 			.poll( async () => ( await probe( page ) )?.groups.wheels )
 			.not.toBe( was.wheels );
@@ -691,14 +694,28 @@ test.describe( '3D view (milestone 14)', () => {
 	} ) => {
 		await page.emulateMedia( { reducedMotion: 'reduce' } );
 		await open( page );
+		// How far the camera stands to the side of what it looks at, for each unit it stands above it: near none
+		// from the top, and more than one from where the view opens.
+		const aside = async () => {
+			const [ x, y, z, tx, ty, tz ] = ( await probe( page ) )!.camera;
+			return Math.hypot( x! - tx!, z! - tz! ) / Math.abs( y! - ty! );
+		};
+		expect( await aside(), 'where the view opens' ).toBeGreaterThan( 0.5 );
 		const before = await frames( page );
 		await page
 			.getByRole( 'group', { name: 'Views of the board' } )
 			.getByRole( 'button', { name: 'Top', exact: true } )
 			.click();
+		// The camera is over the board (ALL-K-4): a press that did nothing drew no frame either, and passed the
+		// count below.
+		await expect
+			.poll( aside, { message: 'over the board' } )
+			.toBeLessThan( 0.1 );
 		await page.waitForTimeout( 1000 );
 		// One frame for the new place, where a move would draw some 30 over its 500 ms.
-		expect( ( await frames( page ) ) - before ).toBeLessThanOrEqual( 2 );
+		const drawn = ( await frames( page ) ) - before;
+		expect( drawn ).toBeGreaterThanOrEqual( 1 );
+		expect( drawn ).toBeLessThanOrEqual( 2 );
 		const after = await frames( page );
 		await page.waitForTimeout( 3000 );
 		expect( await frames( page ) ).toBe( after );

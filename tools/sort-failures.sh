@@ -9,7 +9,8 @@
 #
 # <report> is a Playwright JSON report (`--reporter=json`) or a PHPUnit JUnit file (`--log-junit`). Each rerun is
 # `npx playwright test <file>:<line> --project=<project> --workers=1 --retries=0` or
-# `bash tools/integration.sh --filter '<class>::<method>'`, in the lane the caller runs it in.
+# `bash tools/integration.sh --filter '<class>::<method>( with data set .*)?$'`, in the lane the caller runs it in. A
+# rerun that ran no test counts as a failure.
 # CBUILD_SORT_RERUN names another command for the reruns, given the kind and the test's id; the self-test uses it.
 # CBUILD_SORT_TIMES sets how many runs, five by default.
 set -euo pipefail
@@ -36,16 +37,35 @@ const first = ( message ) =>
 		.split( '\n' )
 		.map( ( line ) => line.trim() )
 		.find( ( line ) => line !== '' ) || '(no message)';
+// An attribute's or an element's text, its entities read: JUnit writes a data set's quotes as &quot;.
+const decoded = ( value ) =>
+	String( value || '' )
+		.replace( /&#x([0-9a-f]+);/gi, ( all, hex ) => String.fromCodePoint( parseInt( hex, 16 ) ) )
+		.replace( /&#([0-9]+);/g, ( all, number ) => String.fromCodePoint( Number( number ) ) )
+		.replace( /&quot;/g, '"' )
+		.replace( /&apos;/g, "'" )
+		.replace( /&lt;/g, '<' )
+		.replace( /&gt;/g, '>' )
+		.replace( /&amp;/g, '&' );
 if ( text.trimStart().startsWith( '<' ) ) {
-	// JUnit: a testcase holding a <failure> or an <error>.
+	// JUnit: a testcase holding a <failure> or an <error>. A data provider's case is named "method with data set …",
+	// which PHPUnit's --filter does not match as written (it reads # and quotes its own way), so the test is its
+	// class and method, listed once, and the data set's name goes with the failure's line (ALL-N-4, D-2863).
 	const cases = text.match( /<testcase\b[\s\S]*?(?:\/>|<\/testcase>)/g ) || [];
+	const seen = new Set();
 	for ( const item of cases ) {
 		const bad = item.match( /<(failure|error)\b[^>]*?(?:message="([^"]*)")?[^>]*>([\s\S]*?)<\/\1>|<(failure|error)\b[^>]*?message="([^"]*)"[^>]*\/>/ );
 		if ( ! bad ) continue;
-		const name = ( item.match( /\bname="([^"]*)"/ ) || [] )[ 1 ] || '';
+		const name = decoded( ( item.match( /\bname="([^"]*)"/ ) || [] )[ 1 ] );
 		const klass = ( item.match( /\bclass="([^"]*)"/ ) || [] )[ 1 ] || '';
 		const short = klass.split( '\\' ).pop();
-		out.push( [ 'phpunit', `${ short }::${ name }`, first( bad[ 2 ] || bad[ 5 ] || bad[ 3 ] ) ] );
+		const at = name.indexOf( ' with data set ' );
+		const method = at < 0 ? name : name.slice( 0, at );
+		const set = at < 0 ? '' : `${ name.slice( at + 1 ) }: `;
+		const id = `${ short }::${ method }`;
+		if ( seen.has( id ) ) continue;
+		seen.add( id );
+		out.push( [ 'phpunit', id, set + first( decoded( bad[ 2 ] || bad[ 5 ] || bad[ 3 ] ) ) ] );
 	}
 } else {
 	// Playwright: every spec's test whose last result did not pass.
@@ -80,8 +100,17 @@ rerun() { # kind, id
 	fi
 	case "$1" in
 		playwright) npx playwright test "${2%@*}" --project="${2##*@}" --workers=1 --retries=0 --reporter=line ;;
-		phpunit) bash tools/integration.sh --filter "$2" ;;
+		# The method alone or with any of its data sets, and no other method whose name starts with its name.
+		phpunit) bash tools/integration.sh --filter "${2}( with data set .*)?\$" ;;
 	esac
+}
+# A rerun passes when its command does and it ran a test: PHPUnit exits 0 on "No tests executed!" (the integration
+# suite sets no failOnEmptyTestSuite), which is a filter that matched nothing, never a pass (ALL-N-4, D-2863).
+said="$(mktemp)"
+trap 'rm -f "$reader" "$said"' EXIT
+passes() { # kind, id
+	rerun "$1" "$2" > "$said" 2>&1 < /dev/null || return 1
+	! grep -q 'No tests executed' "$said"
 }
 
 printf '%s\t%s\t%s\t%s\n' "Label" "Runs" "Test" "First failure line"
@@ -91,7 +120,7 @@ while IFS="$(printf '\t')" read -r kind id line; do
 	runs=""
 	passed=0
 	for _ in $(seq "$times"); do
-		if rerun "$kind" "$id" > /dev/null 2>&1 < /dev/null; then
+		if passes "$kind" "$id"; then
 			runs="${runs}P"
 			passed=$((passed + 1))
 		else

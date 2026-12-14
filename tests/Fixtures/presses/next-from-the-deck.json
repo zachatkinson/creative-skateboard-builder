@@ -340,10 +340,14 @@
             },
             "leave": {
                 "shown": false,
+                "onward": false,
                 "id": "cbuild-77-deck-none",
                 "label": "None",
                 "checked": false,
                 "delta": "−$65.00"
+            },
+            "room": {
+                "style": "--cbuild-room-more:\"+$70.00 over your pick\";--cbuild-room-less:\"$70.00 less\";--cbuild-room-down:\"For less: Part 102, $70.00 less\";--cbuild-room-up:\"Step up: Part 102, $70.00 more\""
             },
             "back": {
                 "shown": false,
@@ -353,6 +357,10 @@
             "next": {
                 "value": "trucks",
                 "text": "Next: Trucks",
+                "ahead": {
+                    "text": "Next: Wheels",
+                    "value": "wheels"
+                },
                 "ready": true,
                 "missing": "Choose your deck first."
             },
@@ -390,6 +398,10 @@
                 "onStep": true,
                 "onReview": false,
                 "text": "Next: Trucks",
+                "ahead": {
+                    "text": "Next: Wheels",
+                    "value": "wheels"
+                },
                 "form": "cbuild-step-form",
                 "name": "cbuild[step]",
                 "value": "trucks",
@@ -397,6 +409,55 @@
                 "ready": true,
                 "missing": "Choose your deck first."
             }
+        },
+        "picture": {
+            "heading": "Your board",
+            "description": "The build so far: Deck: Part 102.",
+            "captioned": true,
+            "empty": "Pick a deck to start",
+            "hero": false,
+            "board": {
+                "shown": false,
+                "style": "",
+                "layers": []
+            },
+            "top": {
+                "shown": false,
+                "style": "",
+                "layers": []
+            },
+            "turnable": false,
+            "turned": false,
+            "sides": {
+                "under": "Underside",
+                "top": "Top"
+            },
+            "sided": false,
+            "seen": {
+                "under": "Seen from underneath.",
+                "top": "Seen from the top."
+            },
+            "side": {
+                "under": "Seen from underneath",
+                "top": "Seen from the top"
+            },
+            "items": [
+                {
+                    "key": "deck",
+                    "classes": "cbuild-picture__item",
+                    "label": "Deck: 8.25″",
+                    "name": "Part 102",
+                    "drawn": false,
+                    "loading": "eager",
+                    "priority": "high",
+                    "hasImage": false,
+                    "src": "",
+                    "srcset": "",
+                    "sizes": "",
+                    "width": 0,
+                    "height": 0
+                }
+            ]
         }
     },
     "answer": {
@@ -734,10 +795,14 @@
             },
             "leave": {
                 "shown": false,
+                "onward": false,
                 "id": "cbuild-77-trucks-none",
                 "label": "None",
                 "checked": false,
                 "delta": "Included"
+            },
+            "room": {
+                "style": "--cbuild-room-more:\"+$56.00 over your pick\";--cbuild-room-less:\"$56.00 less\";--cbuild-room-down:\"For less: Part 144, $56.00 less\";--cbuild-room-up:\"Step up: Part 144, $56.00 more\""
             },
             "back": {
                 "shown": true,
@@ -747,6 +812,10 @@
             "next": {
                 "value": "wheels",
                 "text": "Next: Wheels",
+                "ahead": {
+                    "text": "Next: Bearings",
+                    "value": "bearings"
+                },
                 "ready": false,
                 "missing": "Choose your trucks first."
             },
@@ -784,6 +853,10 @@
                 "onStep": true,
                 "onReview": false,
                 "text": "Next: Wheels",
+                "ahead": {
+                    "text": "Next: Bearings",
+                    "value": "bearings"
+                },
                 "form": "cbuild-step-form",
                 "name": "cbuild[step]",
                 "value": "wheels",
@@ -791,6 +864,55 @@
                 "ready": false,
                 "missing": "Choose your trucks first."
             }
+        },
+        "picture": {
+            "heading": "Your board",
+            "description": "The build so far: Deck: Part 102.",
+            "captioned": true,
+            "empty": "Pick a deck to start",
+            "hero": false,
+            "board": {
+                "shown": false,
+                "style": "",
+                "layers": []
+            },
+            "top": {
+                "shown": false,
+                "style": "",
+                "layers": []
+            },
+            "turnable": false,
+            "turned": false,
+            "sides": {
+                "under": "Underside",
+                "top": "Top"
+            },
+            "sided": false,
+            "seen": {
+                "under": "Seen from underneath.",
+                "top": "Seen from the top."
+            },
+            "side": {
+                "under": "Seen from underneath",
+                "top": "Seen from the top"
+            },
+            "items": [
+                {
+                    "key": "deck",
+                    "classes": "cbuild-picture__item",
+                    "label": "Deck: 8.25″",
+                    "name": "Part 102",
+                    "drawn": false,
+                    "loading": "eager",
+                    "priority": "high",
+                    "hasImage": false,
+                    "src": "",
+                    "srcset": "",
+                    "sizes": "",
+                    "width": 0,
+                    "height": 0
+                }
+            ]
         }
     }
 }

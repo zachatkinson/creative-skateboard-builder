@@ -134,9 +134,10 @@ function cbuild_typography( string $locale, string $text ): array {
 	if ( 1 === preg_match( '/«(?!\\x{00A0})|(?<!\\x{00A0})»/u', $text ) ) {
 		$problems[] = 'has « » without a no-break space inside (fr_CA wants U+00A0 after « and before »)';
 	}
-	// A question mark or a semicolon with no space or a plain one before it; not in an address (?a=1;b=2).
-	if ( 1 === preg_match( '/(?<!\\x{00A0})[?;](?=\\s|$)/u', $text ) ) {
-		$problems[] = 'has no no-break space before ? or ; (fr_CA wants U+00A0)';
+	// A question mark, a semicolon or an exclamation mark with no space or a plain one before it; not in an address
+	// (?a=1;b=2).
+	if ( 1 === preg_match( '/(?<!\\x{00A0})[?;!](?=\\s|$)/u', $text ) ) {
+		$problems[] = 'has no no-break space before ?, ; or ! (fr_CA wants U+00A0)';
 	}
 	if ( str_contains( $text, "'" ) ) {
 		$problems[] = 'has a straight apostrophe (fr_CA wants ’, U+2019)';

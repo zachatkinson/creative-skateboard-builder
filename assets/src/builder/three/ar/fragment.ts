@@ -18,6 +18,13 @@ export interface Offer {
 }
 
 /**
+ * Half of a surrogate pair standing alone, which `encodeURIComponent()` refuses with a URIError: JSON can carry one
+ * (`"\ud800"`), so a build's name could take AR down with it. Each is written as U+FFFD, as UTF-8 writes it (D-2644).
+ */
+const LONE =
+	/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+
+/**
  * The fragment after the USDZ's address: no pinch off the real size, the link to share, and the banner where there is
  * one, each value escaped.
  *
@@ -41,7 +48,8 @@ export function fragment( offer: Offer ): string {
 	}
 	return pairs
 		.map(
-			( [ key, value ] ) => `${ key }=${ encodeURIComponent( value ) }`
+			( [ key, value ] ) =>
+				`${ key }=${ encodeURIComponent( value.replace( LONE, '\uFFFD' ) ) }`
 		)
 		.join( '&' );
 }

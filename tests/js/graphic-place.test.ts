@@ -1,6 +1,8 @@
 /**
  * The editor's moves and keys (spec: The editor (A2)): drawn at once as the server writes them, sent as numbers.
  */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { keyed, named } from '../../assets/src/builder/graphic/keys';
 import {
@@ -149,5 +151,38 @@ describe( 'the keys and the controls', () => {
 		}
 		expect( named( 'fit' ) ).toBeNull();
 		expect( named( undefined ) ).toBeNull();
+	} );
+} );
+
+// COH-T-4 (D-3106): the server's styles for each placement, written by ArtViewTest from `Front\BuilderView\ArtView`,
+// so the script's move, drawn before the server answers, is the server's to the character.
+describe( 'a move drawn before the answer', () => {
+	const cases = JSON.parse(
+		readFileSync( join( __dirname, '../Fixtures/art-styles.json' ), 'utf8' )
+	) as Record<
+		string,
+		{
+			box: string;
+			bleed: { width: number; height: number };
+			place: {
+				x: number;
+				y: number;
+				width: number;
+				height: number;
+				turn: number;
+			};
+			outside: string;
+			art: string;
+		}
+	>;
+
+	it( 'is drawn with the styles the server answers it with', () => {
+		expect( Object.keys( cases ).length ).toBeGreaterThan( 3 );
+		for ( const [ name, given ] of Object.entries( cases ) ) {
+			expect( {
+				name,
+				...styles( framed( given.box ), given.bleed, given.place ),
+			} ).toEqual( { name, outside: given.outside, art: given.art } );
+		}
 	} );
 } );

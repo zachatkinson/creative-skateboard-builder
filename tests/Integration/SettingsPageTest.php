@@ -23,6 +23,7 @@ use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Scope;
 use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PluginException;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
@@ -103,7 +104,7 @@ final class SettingsPageTest extends IntegrationTestCase {
 		self::assertSame( array( 'theirs' => 'x', 'cbuild' => 'Builder' ), $pages[1]->add_settings_page( array( 'theirs' => 'x' ) ) );
 		self::assertSame( 'not a list', $this->service( SettingsHooks::class )->add( 'not a list' ) );
 		self::assertSame(
-			array( 'title', 'cbuild_mapping', 'cbuild_order', 'sectionend', 'title', 'cbuild_terms', 'sectionend', 'title', 'cbuild_terms', 'sectionend', 'title', 'cbuild_terms', 'sectionend', 'title', 'cbuild_terms', 'sectionend' ),
+			array( 'title', 'cbuild_mapping', 'cbuild_order', 'sectionend', 'title', 'cbuild_terms', 'sectionend', 'title', 'cbuild_terms', 'sectionend', 'title', 'cbuild_terms', 'sectionend', 'title', 'cbuild_terms', 'sectionend', 'title', 'cbuild_terms', 'sectionend', 'title', 'cbuild_terms', 'sectionend' ),
 			array_column( $pages[1]->get_settings_for_section( '' ), 'type' )
 		);
 	}
@@ -436,6 +437,65 @@ final class SettingsPageTest extends IntegrationTestCase {
 		self::assertMatchesRegularExpression( '/id="cbuild-terms-graphic_megabytes"[^>]*value="20"/', (string) ob_get_clean(), 'drawn as stored' );
 	}
 
+	// The release audit's ALL-R-9 (D-3025): ten reasons of 200 characters with a blank line between each are 2,018
+	// characters, which the domain took and the schema's `maxLength` then refused with an exception nothing caught,
+	// after the shop's own settings were saved. The reasons are stored one a line, so they always fit.
+	public function test_the_most_reasons_with_blank_lines_between_are_saved_one_a_line(): void {
+		$reason = str_repeat( 'é', PrintSettings::REASON_LONGEST );
+		$this->terms( 'shop_manager', array( 'graphic_refusals' => '  ' . implode( "\r\n\r\n", array_fill( 0, PrintSettings::REASONS_MOST, $reason ) ) . "\n" ) );
+		$stored = get_option( Options::SETTINGS );
+		self::assertSame( implode( "\n", array_fill( 0, PrintSettings::REASONS_MOST, $reason ) ), $stored['graphic_refusals'] ?? null );
+		self::assertCount( PrintSettings::REASONS_MOST, PrintSettings::read( $stored )->reasons() );
+	}
+
+	// A3 (D-2200, D-2503): the printing's six settings are drawn in their own card, saved with the terms, the reasons with
+	// their lines; one sent wrong is said again beside its field and nothing is saved; a form without them keeps them.
+	public function test_the_printing_settings_are_drawn_saved_and_refused_on_their_fields(): void {
+		$printing = array(
+			'graphic_print_dpi'    => '600',
+			'graphic_lead_days'    => '14',
+			'graphic_white'        => 'white',
+			'graphic_print_type'   => 'jpeg',
+			'graphic_print_colour' => 'cmyk',
+			'graphic_print_bleed'  => '0,25',
+			'graphic_refusals'     => "It uses a logo you don't own.\r\nIt is too soft to print.",
+		);
+		ob_start();
+		$this->page()->termsField( array( 'group' => 'printing' ) );
+		$defaults = (string) ob_get_clean();
+		self::assertMatchesRegularExpression( '/id="cbuild-terms-graphic_print_dpi"[^>]*value="300"/', $defaults, 'drawn with its default' );
+		self::assertStringContainsString( '<option value="wood"  selected=\'selected\'>Shows the wood</option>', $defaults );
+		self::assertMatchesRegularExpression( '/id="cbuild-terms-graphic_print_bleed"[^>]*value="0.125"/', $defaults );
+		// ALL-I-8 (D-2924): with no script the bleed's keypad has its decimal point and no field takes more than
+		// its limit, as the admin kit's form has them. A comma, which a French keypad types, is read as the point.
+		self::assertSame( 1, preg_match( '/<input[^>]*id="cbuild-terms-graphic_print_bleed"[^>]*>/s', $defaults, $bleed ) );
+		self::assertMatchesRegularExpression( '/\smaxlength="5"\s/', $bleed[0] );
+		self::assertMatchesRegularExpression( '/\sinputmode="decimal"\s/', $bleed[0] );
+		self::assertSame( 1, preg_match( '/<input[^>]*id="cbuild-terms-graphic_print_dpi"[^>]*>/s', $defaults, $dpi ) );
+		self::assertMatchesRegularExpression( '/\smaxlength="3"\s/', $dpi[0] );
+		self::assertMatchesRegularExpression( '/\sinputmode="numeric"\s/', $dpi[0] );
+		self::assertStringNotContainsString( 'maxlength="0"', $defaults );
+
+		$this->terms( 'shop_manager', $printing );
+		$stored = get_option( Options::SETTINGS );
+		self::assertSame( array( 600, 14, 'white', 'jpeg', '0.25', "It uses a logo you don't own.\nIt is too soft to print." ), array_values( array_intersect_key( $stored, $printing ) ) );
+		self::assertArrayNotHasKey( 'graphic_print_colour', $stored, 'sRGB only: a colour sent is not kept (D-2503)' );
+		self::assertSame( array_values( array_intersect_key( $stored, $printing ) ), array_values( array_intersect_key( $this->service( \CreativeBranding\SkateboardBuilder\Port\PrintTerms::class )->settings()->values, $printing ) ), 'read back as stored' );
+
+		$page = $this->terms( 'shop_manager', array( 'graphic_print_bleed' => '1/8' ) + $printing );
+		self::assertSame( $stored, get_option( Options::SETTINGS ), 'nothing saved' );
+		ob_start();
+		$page->termsField( array( 'group' => 'printing' ) );
+		$drawn = (string) ob_get_clean();
+		self::assertSame( 1, substr_count( $drawn, 'aria-invalid="true"' ) );
+		self::assertStringContainsString( '<div class="notice notice-error inline" id="cbuild-terms-graphic_print_bleed-problem"><p>Type the bleed in inches, from 0 to 0.5, with up to three decimals, such as 0.125.</p></div>', $drawn );
+
+		$this->terms( 'shop_manager', array( 'discount' => '5' ) );
+		// ALL-T-4 (D-2965): all six stored, the reasons among them; the first six sent held the colour, which is never
+		// stored, so five were read.
+		self::assertSame( array( 600, 14, 'white', 'jpeg', '0.25', "It uses a logo you don't own.\nIt is too soft to print." ), array_values( array_intersect_key( get_option( Options::SETTINGS ), $printing ) ), 'a form without them keeps them' );
+	}
+
 	/**
 	 * The 1.9.0 release's multisite leg (D-2485, D-2486): a network holds uploads to its Max upload file size, 1,500 KB
 	 * by default, so the shop's 20 MB is kept as typed and a shopper's file is held to the network's. The Largest file
@@ -464,7 +524,7 @@ final class SettingsPageTest extends IntegrationTestCase {
 		ob_start();
 		$page->termsField( array( 'group' => 'graphics' ) );
 		self::assertStringNotContainsString( 'notice-warning', (string) ob_get_clean(), 'a network that takes the size says nothing' );
-		self::assertSame( 'A JPEG or PNG larger than this is refused before it is read. From 1 to 50 MB.', self::help( $page, 'graphic_megabytes' ) );
+		self::assertSame( 'A file larger than this is refused before it is read. From 1 to 50 MB.', self::help( $page, 'graphic_megabytes' ) );
 		self::assertSame( 20 * 1048576, $graphics->limits()->bytes );
 	}
 
@@ -502,6 +562,25 @@ final class SettingsPageTest extends IntegrationTestCase {
 			}
 		}
 		return null;
+	}
+
+	// Cowork's 1.9.0 review, #297 (D-2732): under Graphics the site keeps, the page with no script says how many
+	// graphics no order holds the site keeps now, read with the field; the page the container builds says it, and no
+	// other card does.
+	public function test_graphics_the_site_keeps_says_how_many_the_site_keeps_now_read_with_the_field(): void {
+		$page = $this->service( SettingsPage::class );
+		ob_start();
+		$page->termsField( array( 'group' => 'graphics' ) );
+		$drawn = (string) ob_get_clean();
+		self::assertStringContainsString( '<p class="description" id="cbuild-terms-graphic_site_count-kept">The site keeps 0 graphics no order holds, of the 200 it allows.</p>', $drawn );
+		self::assertMatchesRegularExpression( '/<input[^>]*id="cbuild-terms-graphic_site_count"[^>]*aria-describedby="[^"]*cbuild-terms-graphic_site_count-kept[^"]*"/', $drawn, 'read with the field' );
+		self::assertSame( 1, preg_match_all( '/ id="[^"]*-kept"/', $drawn ), 'under that field alone' );
+		ob_start();
+		$page->termsField( array( 'group' => 'printing' ) );
+		self::assertStringNotContainsString( '-kept', (string) ob_get_clean(), 'nor in another card' );
+		ob_start();
+		$this->page()->termsField( array( 'group' => 'graphics' ) );
+		self::assertStringNotContainsString( '-kept', (string) ob_get_clean(), 'a page built without the count, by 1.9.0\'s container, says nothing' );
 	}
 
 	/**

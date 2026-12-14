@@ -1,0 +1,7 @@
+# WP-CLI's configuration at the root of both wp-env sites (.wp-env.json's and .wp-env.tests.json's mappings, #270,
+# D-2602). wp-env writes this file only where there is none, with mod_rewrite alone, so ours keeps that line.
+apache_modules:
+  - mod_rewrite
+# Loaded before WordPress: WP-CLI runs at the site's memory limit from its first line.
+require:
+  - wp-content/plugins/creative-skateboard-builder/tools/wp-cli/memory.php

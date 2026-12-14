@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Wiring;
 
+use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
+use CreativeBranding\SkateboardBuilder\Cart\GraphicCartHooks;
 use CreativeBranding\SkateboardBuilder\Cart\AgainHooks;
 use CreativeBranding\SkateboardBuilder\Cart\CartHooks;
 use CreativeBranding\SkateboardBuilder\Cart\HeldSentences;
@@ -46,14 +48,16 @@ final class CartWiring {
 	 */
 	public static function of(): array {
 		return array(
-			CartHooks::class      => static fn( Container $c ): object => new CartHooks( $c->lazy( BuildCart::class ), $c->get( Refusals::class ) ),
-			LineHooks::class      => static fn( Container $c ): object => new LineHooks( $c->lazy( BuildLines::class ), $c->get( Refusals::class ) ),
-			StoreHeldHooks::class => static fn( Container $c ): object => new StoreHeldHooks( new HeldSentences( $c->get( Refusals::class ), $c->lazy( BuildLines::class ), $c->lazy( Cart::class ), $c->lazy( PartNames::class ) ) ),
-			ThumbnailHooks::class => static fn( Container $c ): object => new ThumbnailHooks( $c->lazy( ComposedPictures::class ) ),
-			AgainHooks::class     => static fn( Container $c ): object => new AgainHooks( $c->lazy( BuildCart::class ), $c->get( Refusals::class ) ),
-			PriceHooks::class     => static fn( Container $c ): object => new PriceHooks( $c->lazy( BuildCart::class ) ),
-			ShowHooks::class      => static fn( Container $c ): object => new ShowHooks( $c->lazy( Kits::class ) ),
-			Refusals::class       => static fn( Container $c ): object => new Refusals( $c->lazy( Kits::class ), $c->lazy( PartNames::class ) ),
+			CartHooks::class        => static fn( Container $c ): object => new CartHooks( $c->lazy( BuildCart::class ), $c->get( Refusals::class ) ),
+			LineHooks::class        => static fn( Container $c ): object => new LineHooks( $c->lazy( BuildLines::class ), $c->get( Refusals::class ) ),
+			StoreHeldHooks::class   => static fn( Container $c ): object => new StoreHeldHooks( new HeldSentences( $c->get( Refusals::class ), $c->lazy( BuildLines::class ), $c->lazy( Cart::class ), $c->lazy( PartNames::class ) ) ),
+			ThumbnailHooks::class   => static fn( Container $c ): object => new ThumbnailHooks( $c->lazy( ComposedPictures::class ) ),
+			AgainHooks::class       => static fn( Container $c ): object => new AgainHooks( $c->lazy( BuildCart::class ), $c->get( Refusals::class ) ),
+			PriceHooks::class       => static fn( Container $c ): object => new PriceHooks( $c->lazy( BuildCart::class ) ),
+			ShowHooks::class        => static fn( Container $c ): object => new ShowHooks( $c->lazy( Kits::class ) ),
+			Refusals::class         => static fn( Container $c ): object => new Refusals( $c->lazy( Kits::class ), $c->lazy( PartNames::class ) ),
+			// 1.9.0: a build whose deck holds the shopper's own graphic waits out of the cart (Module A).
+			GraphicCartHooks::class => static fn( Container $c ): object => new GraphicCartHooks( $c->lazy( ArtPlacing::class ) ),
 		);
 	}
 }

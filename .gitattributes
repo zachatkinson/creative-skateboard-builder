@@ -36,6 +36,7 @@ docs/** linguist-documentation
 .editorconfig export-ignore
 .gitattributes export-ignore
 .gitignore export-ignore
+.gitleaks.toml export-ignore
 .markdownlint-cli2.jsonc export-ignore
 .nvmrc export-ignore
 .prettierrc.js export-ignore
@@ -82,6 +83,7 @@ vendor export-ignore
 assets export-ignore
 CONTRIBUTING.md export-ignore
 CODE_OF_CONDUCT.md export-ignore
+GOVERNANCE.md export-ignore
 
 # Merge drivers (D-462, D-463), which `composer hooks` registers: lanes' decisions and translations join by entry, not
 # by line, so two lanes that each add some never conflict. A clone without the drivers merges these as git always has.

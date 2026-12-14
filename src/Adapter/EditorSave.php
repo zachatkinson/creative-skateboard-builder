@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Support\ThrownCode;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use Throwable;
 use WP_Image_Editor;
@@ -30,7 +31,9 @@ final class EditorSave {
 
 	/**
 	 * Save the editor's image to a file, as a type: null where it wrote that file in that type, else the step that
-	 * failed (`quality`, `save`, `type`) and the error a throw gave, if one did.
+	 * failed (`quality`, `save`, `type`), the editor's error code or, for a throw, `threw_` and the class it threw, and
+	 * what a throw said. The code names no file, so a shopper's graphic is logged by it alone; a layer image, the shop's
+	 * own, keeps what was said (A4's routes audit, F3, D-2709).
 	 *
 	 * @since 1.9.0
 	 *
@@ -39,7 +42,7 @@ final class EditorSave {
 	 * @param string                 $mime    The type it is saved as.
 	 * @param int                    $quality Its quality.
 	 * @param callable(string): bool $ours    Whether another file the editor wrote is one the caller keeps.
-	 * @return array{0: string, 1: string}|null
+	 * @return array{0: string, 1: string, 2: string}|null
 	 */
 	public static function to( WP_Image_Editor $editor, string $path, string $mime, int $quality, callable $ours ): ?array {
 		$aside = static function ( mixed $formats ) use ( $mime ): mixed {
@@ -58,7 +61,7 @@ final class EditorSave {
 			$step  = 'save';
 			$saved = $editor->save( $path, $mime );
 		} catch ( Throwable $failure ) {
-			return array( $step, $failure->getMessage() );
+			return array( $step, ThrownCode::of( $failure ), $failure->getMessage() );
 		} finally {
 			remove_filter( 'image_editor_output_format', $aside, PHP_INT_MAX );
 			remove_filter( 'wp_editor_set_quality', $fixed, PHP_INT_MAX );
@@ -70,6 +73,6 @@ final class EditorSave {
 		if ( '' !== $failed[1] && ! $ours( $failed[1] ) ) {
 			wp_delete_file( $failed[1] );
 		}
-		return array( $failed[0], is_wp_error( $saved ) ? Cast::str( $saved->get_error_code() ) : '' );
+		return array( $failed[0], is_wp_error( $saved ) ? Cast::str( $saved->get_error_code() ) : '', '' );
 	}
 }

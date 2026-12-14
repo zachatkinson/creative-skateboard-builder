@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\{Card, Field};
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewControls;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewOpens;
 use CreativeBranding\SkateboardBuilder\Words\ControlWords;
@@ -89,13 +90,7 @@ final class ThreeCard {
 					Cards::at( 'settings.' . $key ),
 					Cards::name( 'settings.' . $key ),
 					self::label( $key ),
-					'checkbox',
-					SwitchBox::value( $settings, $key ),
-					array(
-						'note'     => self::help( $key ),
-						'unticked' => '0',
-						'hidden'   => $hidden,
-					)
+					...self::control( $key, $settings, $hidden )
 				);
 		}
 		return Cards::group( Cards::IDS . '-' . self::GROUP, $fields, self::title() );
@@ -118,18 +113,20 @@ final class ThreeCard {
 				// a place whose button goes off gives way to the build (#260, D-2173).
 				$field = Field::of( $key, Cards::name( 'settings.' . $key ), self::label( $key ), 'text' )
 					->control( 'select' )
-					->choices( self::places( array() ), PlaceButtons::when() )
+					->choices( self::places( array() ), PlaceButtons::when( ShopChoice::on( ShopSwitches::CLOSE_UP ) ) )
 					->value( self::opening( $settings ) )
 					->at( Cards::at( 'settings.' . $key ) );
 			} else {
 				$value = SwitchBox::value( $settings, $key );
 				$off  += '' === $value ? 1 : 0;
-				$field = Cards::toggle( $key, 'settings.' . $key, self::label( $key ), $value );
+				// From 1.10.0 the Trick buttons, the close up and See it at real size are the shop's default or the kit's own
+				// (D-2492).
+				$field = ShopChoice::has( $key ) ? ShopChoice::field( $key, self::label( $key ), $settings ) : Cards::toggle( $key, 'settings.' . $key, self::label( $key ), $value );
 			}
 			$help  = self::help( $key );
-			$field = ( '' === $help ? $field : $field->help( $help ) )->visibleWhen( 'board_view', Cards::SOLID );
+			$field = ( '' === $help ? $field : $field->help( $help ) )->visibleWhen( 'board_view', ShopChoice::on( 'board_view' ) );
 			// A trick shows while the Trick buttons are on, as the builder offers it only then (D-1951).
-			$fields[] = self::trick( $key ) ? Cards::when( $field, 'tricks' ) : $field;
+			$fields[] = self::trick( $key ) ? $field->visibleWhen( 'tricks', ShopChoice::on( 'tricks' ) ) : $field;
 		}
 		$fields[] = Field::says( 'three_said', self::title(), self::said( $settings, $off ) );
 		return array(
@@ -166,6 +163,38 @@ final class ThreeCard {
 	 */
 	private static function title(): string {
 		return __( '3D view', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * A switch's control with no script, after its id, name and label: from 1.10.0 a list of the shop's default and the
+	 * kit's own for a switch the shop sets (D-2492), a box that sends 0 unticked for the rest.
+	 *
+	 * @param string       $key      The field's key in the settings.
+	 * @param array<mixed> $settings The settings document to show.
+	 * @param bool         $hidden   Whether it is drawn hidden.
+	 * @return array{0: string, 1: string, 2: array<string, mixed>}
+	 */
+	private static function control( string $key, array $settings, bool $hidden ): array {
+		if ( ShopChoice::has( $key ) ) {
+			return array(
+				'select',
+				ShopChoice::value( $settings, $key ),
+				array(
+					'options' => ShopChoice::choices( $key ),
+					'note'    => self::help( $key ),
+					'hidden'  => $hidden,
+				),
+			);
+		}
+		return array(
+			'checkbox',
+			SwitchBox::value( $settings, $key ),
+			array(
+				'note'     => self::help( $key ),
+				'unticked' => '0',
+				'hidden'   => $hidden,
+			),
+		);
 	}
 
 	/**

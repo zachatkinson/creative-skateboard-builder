@@ -25,6 +25,7 @@ final class UpkeepTest extends TestCase {
 	}
 
 	public function test_uninstall_clears_the_plugins_queue_group_and_the_upkeeps(): void {
-		self::assertSame( array( Options::QUEUE_GROUP, 'creative-skateboard-builder-upkeep' ), QueueGroups::all() );
+		// The print files' group too, from 1.10.0 (the release audit's UPD-6, D-2835).
+		self::assertSame( array( Options::QUEUE_GROUP, 'creative-skateboard-builder-upkeep', 'creative-skateboard-builder-print' ), QueueGroups::all() );
 	}
 }

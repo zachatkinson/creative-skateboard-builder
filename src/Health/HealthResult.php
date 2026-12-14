@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * The one shape of the plugin's Site Health results: its badge, coloured by the status, its paragraph and its actions
- * (the DRY/SOLID audit's COH-B4-9, D-2283). `SiteHealth` and `GraphicMemoryHealth` build theirs here.
+ * (the DRY/SOLID audit's COH-B4-9, D-2283). `SiteHealth`, `GraphicMemoryHealth`, `SpaceHealth`, `GraphicHealth` and `NameKeyHealth` build theirs here.
  *
  * @since 1.9.0
  */

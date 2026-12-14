@@ -237,6 +237,20 @@ final class ShelfTest extends TestCase {
 		self::assertSame( $order( 'recommended' ), $order( 'cheapest' ), 'anything else is the default' );
 	}
 
+	public function test_every_sort_the_enum_names_has_an_order_of_its_own_and_the_default_ask_is_the_recommended_one(): void {
+		[ $parts, $shelved ] = self::wheels();
+		$parts[2]            = self::wheel( 303, '54', 4500 );
+		$shelved[304]        = self::shelved( 20, 3, array(), array(), array( 'created' => 150 ) );
+		$shelved[301]        = self::shelved( 10, 1, array(), array( 'pa_colour' => 'mint' ), array( 'created' => 300 ) );
+		$shelved[303]        = self::shelved( 10, 2, array(), array( 'pa_colour' => 'black' ), array( 'created' => 100 ) );
+		$orders              = array();
+		foreach ( \CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort::cases() as $sort ) {
+			$orders[ $sort->value ] = implode( ' ', array_keys( self::cards( self::list( SlotKey::WHEELS, $parts, $shelved, new ShelfAsk( sort: $sort->value ) )->looks ) ) );
+		}
+		self::assertSame( $orders, array_unique( $orders ), 'a case the shelf does not know would fall to the default and repeat its order' );
+		self::assertSame( \CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort::Recommended->value, ( new ShelfAsk() )->sort );
+	}
+
 	public function test_chips_narrow_and_count_and_the_size_is_a_group_only_where_the_shopper_chooses_it(): void {
 		[ $parts, $shelved ] = self::wheels();
 		$listing             = self::list( SlotKey::WHEELS, $parts, $shelved, new ShelfAsk( null, array( 'brand' => array( 'spitfire' ) ) ) );

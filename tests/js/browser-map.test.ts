@@ -11,8 +11,17 @@ import * as tool from '../../tools/browser-map.mjs';
  * (W5-cov).
  */
 
-const { declarations, grown, mapOf, modules, records, ROOTS, stale, titles } =
-	tool;
+const {
+	declarations,
+	grown,
+	mapOf,
+	modules,
+	records,
+	ROOTS,
+	stale,
+	titles,
+	uncounted,
+} = tool;
 const B = 'assets/src/builder';
 let dir = '';
 
@@ -186,6 +195,23 @@ describe( 'a spec that grew', () => {
 			grown( map, [ more, same, path.join( dir, 'gone.spec.ts' ) ] )
 		).toEqual( [ more ] );
 		expect( grown( {}, [ more ] ) ).toEqual( [] );
+	} );
+
+	it( 'names the builder specs the map counts no tests for, the visual one and those of other screens left out (ALL-J-1)', () => {
+		dir = mkdtempSync( path.join( tmpdir(), 'cbuild-uncounted-' ) );
+		const spec = ( name: string ) => path.join( dir, name );
+		writeFileSync( spec( 'counted.spec.ts' ), "go( '.cbuild__bar' );\n" );
+		writeFileSync( spec( 'newer.spec.ts' ), "go( '.cbuild__bar' );\n" );
+		writeFileSync( spec( 'visual.spec.ts' ), "go( '.cbuild__bar' );\n" );
+		writeFileSync( spec( 'admin.spec.ts' ), "go( '.wrap' );\n" );
+		writeFileSync( spec( 'support.ts' ), "go( '.cbuild__bar' );\n" );
+		const map = { specs: { [ spec( 'counted.spec.ts' ) ]: 1 } };
+		expect( uncounted( map, dir ) ).toEqual( [ spec( 'newer.spec.ts' ) ] );
+		expect( uncounted( {}, dir ) ).toEqual( [
+			spec( 'counted.spec.ts' ),
+			spec( 'newer.spec.ts' ),
+		] );
+		expect( uncounted( map, path.join( dir, 'none' ) ) ).toEqual( [] );
 	} );
 
 	it( 'reads the titles a spec declares as written, describes included, steps and calls with no function left out', () => {

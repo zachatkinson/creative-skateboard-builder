@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * carts, the order and the builder all say them, so they are words of their own, not the state answer's (the 1.8.0
  * release audit's COH-13, D-2055).
  *
- * @since 1.8.0 Replaces `Front\StateAnswer\OwnerWords`, its 1.7.0 name, kept deprecated until 1.10.0 (D-2055).
+ * @since 1.8.0 Replaces `Front\StateAnswer\OwnerWords`, its 1.7.0 name, an alias of this class from 1.10.0 (D-2055, D-2581).
  */
 final class OwnerWords {
 	/**

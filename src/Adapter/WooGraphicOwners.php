@@ -13,7 +13,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOwners;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
-use WC_Session_Handler;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -45,8 +44,9 @@ final class WooGraphicOwners implements GraphicOwners {
 		if ( null === $session ) {
 			return null;
 		}
-		$token = $session->get( GraphicKeys::SESSION );
-		if ( is_string( $token ) && GraphicToken::is( $token ) ) {
+		// One rule for the session's token, which the sign-in reads too (D-2741).
+		$token = SessionGraphicToken::of( $session );
+		if ( null !== $token ) {
 			return GraphicOwner::session( $token );
 		}
 		if ( ! $start ) {
@@ -54,10 +54,8 @@ final class WooGraphicOwners implements GraphicOwners {
 		}
 		$token = GraphicToken::of( random_bytes( 16 ) );
 		$session->set( GraphicKeys::SESSION, $token );
-		if ( $session instanceof WC_Session_Handler ) {
-			$session->set_customer_session_cookie( true );
-			$session->save_data();
-		}
+		// The cookie and the save, where the session has them, whatever its class (ALL-E2, D-2976).
+		SessionKept::persist( $session );
 		return GraphicOwner::session( $token );
 	}
 

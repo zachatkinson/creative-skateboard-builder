@@ -2,6 +2,16 @@
 
 The whole picture, so the builder fits the shop it's built for and the plugins it sits beside. The builder knows skateboards (its rules and spec tables) but no one shop: nothing in its code knows about Skatehouse beyond what a kit's settings and other plugins' hooks tell it. Everything here is context. The rules for the code are in `SPEC.md`, `STANDARDS.md` and `AUDIT.md`.
 
+## Contents
+
+- [Who](#who)
+- [The shop](#the-shop)
+- [The phases](#the-phases)
+- [The agency's plugins on the shop](#the-agencys-plugins-on-the-shop)
+- [How the work runs](#how-the-work-runs)
+- [Standing rules that reach the repository](#standing-rules-that-reach-the-repository)
+- [The documents](#the-documents)
+
 ## Who
 
 - **Creative Branding** is Zach Atkinson's agency in Canada. It builds WooCommerce shops and the plugins they run on, and ships those plugins on every shop it builds. Zach approves each milestone, installs releases on the demo, and makes any test payment himself.
@@ -57,12 +67,12 @@ The builder calls none of these directly. Where they meet, the builder offers a 
 | Creative Hardening (Cowork) | Security headers, login limits | The builder works under its headers (checked on the demo) |
 | Creative Forms, Creative Media, Creative Rail (Cowork) | Form validation, image handling, the Rail block | Nothing |
 | Kadence Interim Fixes, Interim Fixes for WooCommerce (Cowork) | Workarounds for Kadence's and WooCommerce's bugs, each until fixed upstream | Nothing; if the builder trips on one of those bugs, the fix goes there, not into the builder |
-| Skatehouse Core 2.x (Cowork) | The site's own settings and copy | Places "Make it a complete" on deck pages; answers the builder's hooks for anything only Skatehouse wants |
+| Skatehouse Core 2.x (Cowork) | The site's own settings and copy | Answers the builder's hooks for anything only Skatehouse wants. The deck pages' button, "Build a complete with this deck", is the builder's own from 1.0.0, not Skatehouse Core's (D-253) |
 | Skatehouse French (Cowork) | The French site, switched off | Answers `cbuild_slot_label`, `cbuild_preset_label` and `cbuild_kit_text` when French goes live |
 
 ## How the work runs
 
-- **Repository:** `~/web-projects/creative-skateboard-builder`, private on GitHub as `zachatkinson/creative-skateboard-builder`, GPL-2.0-or-later (D-003).
+- **Repository:** `~/web-projects/creative-skateboard-builder`, public on GitHub as `zachatkinson/creative-skateboard-builder` from 18 November 2026 (D-237), GPL-2.0-or-later (D-003).
 - **Local:** wp-env on ports 8898 and 8899 (8888 to 8897 belong to the other projects). Docker runs through OrbStack.
 - **CI:** GitHub Actions, as in Creative Search.
 - **Releases:** a version tag publishes the zip and its manifest to `zachatkinson/creative-releases`. Shops update from there through the plugin's updater. Zach installs releases on the demo himself.

@@ -132,9 +132,18 @@ declare module '@wordpress/url' {
 }
 declare module '@wordpress/i18n' {
 	export function __( text: string, domain: string ): string;
+	export function sprintf( format: string, ...args: unknown[] ): string;
 }
 
 /**
  * A stylesheet imported for its side effect: the build extracts it to its own file (block.json's `style`).
  */
 declare module '*.scss';
+
+/**
+ * What the server hands the block's editor script before it runs (`Admin\BlockLinks`, COH-T-9, D-3105): the IDs of
+ * the controls the sidebar's links lead to.
+ */
+interface Window {
+	cbuildBlockLinks?: { kit: string; shop: string };
+}

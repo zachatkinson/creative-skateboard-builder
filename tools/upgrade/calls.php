@@ -64,6 +64,34 @@ function cbuild_calls_files( string $root ): array {
 }
 
 /**
+ * Whether a file only aliases a class: it calls `class_alias()` and declares no class, interface, trait or enum of its
+ * own (D-2581, D-2608). Its name is the class it aliases, so graph.php's services pass, which builds each file's name
+ * from the container, would list it under its own name, and the list would keep the alias's file alive into the next
+ * release. A `::class` is a name, not a declaration.
+ *
+ * @param string $code The file's code.
+ */
+function cbuild_calls_alias_only( string $code ): bool {
+	$tokens  = PhpToken::tokenize( $code );
+	$aliases = false;
+	foreach ( $tokens as $at => $token ) {
+		if ( $token->is( array( T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM ) ) ) {
+			$before = $at - 1;
+			while ( $before >= 0 && $tokens[ $before ]->isIgnorable() ) {
+				--$before;
+			}
+			if ( $before < 0 || ! $tokens[ $before ]->is( T_DOUBLE_COLON ) ) {
+				return false;
+			}
+		}
+		if ( $token->is( array( T_STRING, T_NAME_FULLY_QUALIFIED ) ) && 'class_alias' === strtolower( ltrim( $token->text, '\\' ) ) ) {
+			$aliases = true;
+		}
+	}
+	return $aliases;
+}
+
+/**
  * A class name as written, resolved as PHP resolves it in that file.
  *
  * @param PhpToken              $name      The name's token.

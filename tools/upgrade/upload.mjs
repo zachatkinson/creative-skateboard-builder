@@ -12,6 +12,7 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
+import { logIn } from './login.mjs';
 
 // Where a failed update's page is kept.
 const FAILED = 'tmp/upgrade';
@@ -32,11 +33,7 @@ try {
 	page = await context.newPage();
 	page.setDefaultTimeout( Number( process.env.CBUILD_UPLOAD_TIMEOUT || 60_000 ) );
 
-	// WordPress refuses a login from a client that did not take its test cookie, which the form's own page sets.
-	await page.goto( '/wp-login.php' );
-	await page.fill( '#user_login', process.env.WP_ADMIN_USER || 'admin' );
-	await page.fill( '#user_pass', process.env.WP_ADMIN_PASS || 'password' );
-	await Promise.all( [ page.waitForURL( /wp-admin/ ), page.click( '#wp-submit' ) ] );
+	await logIn( page );
 
 	await page.goto( '/wp-admin/plugin-install.php?tab=upload' );
 	await page.setInputFiles( '#pluginzip', zip );

@@ -48,6 +48,25 @@ function ratio( a: string, b: string ): number {
 	return ( Math.max( one, two ) + 0.05 ) / ( Math.min( one, two ) + 0.05 );
 }
 
+// The ring is the same at every width, so it is read at a desktop's, in each engine.
+const DESKTOPS = [ 'chromium-desktop', 'firefox-desktop', 'webkit-desktop' ];
+const ONE_WIDTH = 'A desktop width: the ring is the same at every width.';
+
+/**
+ * Open the deck step with a width in the link, so the step lists a deck to focus (D-241), and wait for it.
+ *
+ * @param on The page.
+ */
+async function decks( on: Page ) {
+	const url = new URL( page() );
+	url.searchParams.set( 'cbuild[_width]', '8in' );
+	await on.goto( url.toString() );
+	await expect( on.locator( '.cbuild' ) ).toHaveAttribute(
+		'aria-busy',
+		'false'
+	);
+}
+
 /**
  * Press Tab until the element `selector` matches has focus, or the focus ring's element does.
  *
@@ -55,8 +74,14 @@ function ratio( a: string, b: string ): number {
  * @param selector What should come to have focus.
  */
 async function tabTo( on: Page, selector: string ) {
+	// Safari's Tab reaches only text fields and the like, the rest with Option-Tab, and Playwright's WebKit keeps
+	// that default (D-408), as guide.spec.ts and builder.spec.ts press it (ALL-M-18, D-3008).
+	const tab =
+		'webkit' === on.context().browser()?.browserType().name()
+			? 'Alt+Tab'
+			: 'Tab';
 	for ( let i = 0; i < 120; i++ ) {
-		await on.keyboard.press( 'Tab' );
+		await on.keyboard.press( tab );
 		if (
 			await on.evaluate(
 				( s ) =>
@@ -108,19 +133,8 @@ test.describe( 'Focus on a dark theme whose contrast colour is dark', () => {
 	test( 'a deck card and the footer’s Next each show a ring that stands out from the page', async ( {
 		page: on,
 	}, info ) => {
-		test.skip(
-			info.project.name !== 'chromium-desktop' &&
-				info.project.name !== 'firefox-desktop',
-			'Chromium and Firefox at a desktop width: the ring is the same at every width, and WebKit moves Tab past radios unless the system says otherwise.'
-		);
-		// A width in the link, so the step lists a deck to focus (D-241).
-		const url = new URL( page() );
-		url.searchParams.set( 'cbuild[_width]', '8in' );
-		await on.goto( url.toString() );
-		await expect( on.locator( '.cbuild' ) ).toHaveAttribute(
-			'aria-busy',
-			'false'
-		);
+		test.skip( ! DESKTOPS.includes( info.project.name ), ONE_WIDTH );
+		await decks( on );
 		// The page is the demo's: near-black behind a dark "contrast" preset.
 		expect(
 			await on.evaluate( () =>
@@ -145,8 +159,25 @@ test.describe( 'Focus on a dark theme whose contrast colour is dark', () => {
 		];
 		for ( const check of checks ) {
 			await tabTo( on, check.focus );
-			// A theme's button can carry a transition on every property, Kadence's does, so the ring is read once
-			// it has settled.
+			// The ring comes whole, with no transition of a theme's on its way (#309, D-2791): Kadence's button
+			// carries one on every property, and under load the footer's Next ring was read at 1.51:1 between its
+			// two tones while the colours moved, which a shopper sees as much as a test.
+			expect(
+				await on
+					.locator( check.drawn )
+					.evaluate( ( drawn ) =>
+						drawn
+							.getAnimations()
+							.map(
+								( one ) =>
+									( one as CSSTransition )
+										.transitionProperty ??
+									one.constructor.name
+							)
+					),
+				`${ check.name }: what moves as focus comes`
+			).toEqual( [] );
+			// The width is read as before, once the ring is drawn.
 			await expect
 				.poll( async () => ( await ring( on, check.drawn ) ).width, {
 					message: check.name,
@@ -178,18 +209,8 @@ test.describe( "The step's heading, given focus by Next", () => {
 	test( 'is ringed after Enter on Next, and not after a click on it', async ( {
 		page: on,
 	}, info ) => {
-		test.skip(
-			info.project.name !== 'chromium-desktop' &&
-				info.project.name !== 'firefox-desktop',
-			'Chromium and Firefox at a desktop width: WebKit moves Tab past radios unless the system says otherwise.'
-		);
-		const url = new URL( page() );
-		url.searchParams.set( 'cbuild[_width]', '8in' );
-		await on.goto( url.toString() );
-		await expect( on.locator( '.cbuild' ) ).toHaveAttribute(
-			'aria-busy',
-			'false'
-		);
+		test.skip( ! DESKTOPS.includes( info.project.name ), ONE_WIDTH );
+		await decks( on );
 		await tabTo( on, '.cbuild-card__control' );
 		await on.keyboard.press( 'Space' );
 		await expect( on.locator( '.cbuild-card--chosen' ) ).toHaveCount( 1 );

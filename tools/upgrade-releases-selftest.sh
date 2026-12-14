@@ -120,5 +120,34 @@ if [ -n "$newest" ]; then
 		*) echo "readme.txt's $build upgrade notice does not say: From a release before $newest, deactivate the plugin before updating, then activate it again."; status=1 ;;
 	esac
 fi
+# ALL-N-11 (D-2866): one list of the published releases, read in one place. The repository holds every plugin's
+# releases, and a list cut at 100 lost this plugin's older ones in upgrade.sh while upgrade-all.sh asked for 1000. A
+# stand-in for gh holds 130 releases of another plugin, newer than this one's three.
+stand_in="$(mktemp -d)"
+cat > "$stand_in/gh" << 'STUB'
+#!/usr/bin/env bash
+echo "$*" >> "$(dirname "$0")/gh.log"
+limit=30
+while [ $# -gt 0 ]; do
+	case "$1" in --limit) limit="$2"; shift ;; esac
+	shift
+done
+{
+	for n in $(seq 1 130); do echo "creative-search-9.$n.0"; done
+	printf 'creative-skateboard-builder-%s\n' 1.2.0 1.1.0 1.0.0
+} | sed -n "1,${limit}p"
+STUB
+chmod +x "$stand_in/gh"
+count=$((count + 1))
+got="$(CBUILD_GH="$stand_in/gh" bash upgrade-releases.sh --published 2> /dev/null | tr '\n' ' ' || true)"
+if [ "$got" != '1.2.0 1.1.0 1.0.0 ' ]; then
+	echo "upgrade-releases, --published past 100 releases of other plugins: got '${got}', want '1.2.0 1.1.0 1.0.0 ' (ALL-N-11)"; status=1
+fi
+count=$((count + 1))
+asked="$(grep -l 'gh release list' upgrade.sh upgrade-all.sh | tr '\n' ' ' || true)"
+if [ -n "$asked" ]; then
+	echo "The published releases are listed outside upgrade-releases.sh --published, in: ${asked}(ALL-N-11)"; status=1
+fi
+rm -rf "$stand_in"
 if [ "$status" -eq 0 ]; then echo "Upgrade releases self-test: ${count} cases."; fi
 exit "$status"

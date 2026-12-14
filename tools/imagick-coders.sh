@@ -7,13 +7,6 @@
 set -euo pipefail
 # shellcheck source=tools/wp-env-site.sh
 source "$(dirname "$0")/wp-env-site.sh"
-project=""
-for container in $(docker ps -q --filter label=com.docker.compose.service=wordpress --filter "publish=$CBUILD_TESTS_PORT"); do
-	if docker inspect "$container" --format '{{range .Mounts}}{{println .Source}}{{end}}' | grep -x "$here" >/dev/null; then
-		project="$(docker inspect "$container" --format '{{index .Config.Labels "com.docker.compose.project"}}')"
-	fi
-done
-cli="$(docker ps -q --filter "label=com.docker.compose.project=$project" --filter label=com.docker.compose.service=cli | sed -n 1p)"
 if [ -z "$cli" ]; then
 	echo "The integration site's cli container was not found." >&2
 	exit 1

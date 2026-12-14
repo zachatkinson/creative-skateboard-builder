@@ -46,6 +46,13 @@
 			margin-block-end: calc(var(--cbuild-target) * -1 + 2.25rem);
 			margin-inline-end: 0;
 		}
+
+		/* The overhang leans on the drawn board's slack in its row. A deck's photo has none: it fills its row from the
+		   top, as wide as it is, and the button lay 8 px over it (#287). Over a photo the two lines' rows hold the
+		   button whole. */
+		:where(.cbuild__stage .cbuild-picture--hero .cbuild-3d__open) {
+			margin-block-end: 0;
+		}
 	}
 }
 

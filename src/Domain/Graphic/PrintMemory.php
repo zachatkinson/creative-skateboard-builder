@@ -1,0 +1,62 @@
+<?php
+/**
+ * The memory GD needs to make a print file.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Domain\Graphic;
+
+use function ceil;
+
+/**
+ * The print file and memory (M20's plan, D-2504): GD holds every image it draws the file from at once, the original
+ * decoded, the graphic scaled to its placed size, the same turned where it is turned, and the sheet, each at the bytes
+ * a pixel `GdMemory` measured (D-2238). An 8.5 by 32.5 in deck with its 1/8 in bleed at 300 DPI is about 25.8
+ * megapixels, so a 30-megapixel original placed across it at about 21.7 megapixels needs 30 + 21.7 + 25.8 megapixels
+ * at 9 bytes each, about 700 million bytes, past a 256 MB `WP_MAX_MEMORY_LIMIT`. The job asks first, and makes nothing where the memory has no room.
+ *
+ * @since 1.10.0
+ */
+final class PrintMemory {
+
+	/**
+	 * The pixels GD holds at once to make the file.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param PrintLayout $layout The file's layout.
+	 * @param ArtSize     $art    The original's own pixels.
+	 */
+	public static function pixels( PrintLayout $layout, ArtSize $art ): int {
+		$placed = $layout->artWidth * $layout->artHeight;
+		return $art->width * $art->height + $placed + self::turned( $layout ) + $layout->width * $layout->height;
+	}
+
+	/**
+	 * The memory those pixels take, in whole megabytes, rounded up.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param int $pixels The pixels.
+	 */
+	public static function megabytes( int $pixels ): int {
+		return (int) ceil( $pixels * GdMemory::BYTES_PER_PIXEL / UploadLimits::MEGABYTE );
+	}
+
+	/**
+	 * The turned copy GD's `imagerotate()` makes, the turned graphic's box (`PrintLayout::box()`); none where the
+	 * graphic is not turned.
+	 *
+	 * @param PrintLayout $layout The file's layout.
+	 */
+	private static function turned( PrintLayout $layout ): int {
+		if ( 0 === $layout->turn % 360 ) {
+			return 0;
+		}
+		[ $across, $down ] = $layout->box();
+		return $across * $down;
+	}
+}

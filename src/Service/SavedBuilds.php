@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildAssembly;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedPrices;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
@@ -152,9 +153,10 @@ final class SavedBuilds {
 			// A kit whose review offers no Save build takes none, whatever is sent; the builds kept already stay (D-650).
 			return self::said( self::NOT_OFFERED );
 		}
-		// As the kit decides it, where it says always or never (B6, D-651).
-		$assembly = $state->kit->assembled( $assembly );
+		// As the kit decides it, where it says always or never (B6, D-651), and never for a build with nothing to put on
+		// the deck (walkthrough D-4, D-2825).
 		$kept     = array_map( static fn( $part ): int => $part->id, $state->counted() );
+		$assembly = BuildAssembly::of( $state->kit, $assembly, $kept );
 		$prices   = $this->prices( $state );
 		$name     = self::name( $name );
 		$now      = $this->clock->now();

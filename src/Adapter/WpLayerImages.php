@@ -33,7 +33,7 @@ final class WpLayerImages implements LayerImages {
 	/**
 	 * The libraries that may read the corners: `gd` and `imagick`, in the order tried.
 	 */
-	public const LIBRARIES = array( 'gd', 'imagick' );
+	public const LIBRARIES = PictureRaster::LIBRARIES;
 
 	/**
 	 * Constructor.

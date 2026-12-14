@@ -60,13 +60,6 @@ final class WooPartCardsTest extends IntegrationTestCase {
 	}
 
 	/**
-	 * A photo in the media library.
-	 */
-	private static function photo(): int {
-		return self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
-	}
-
-	/**
 	 * Change a price behind WooCommerce's back, as nothing in a shop should: no hook fires, and no post is saved.
 	 */
 	private static function quietly( int $id, string $price ): void {
@@ -76,7 +69,7 @@ final class WooPartCardsTest extends IntegrationTestCase {
 
 	public function test_a_card_is_the_parts_name_page_price_stock_and_photo_as_the_shop_shows_them(): void {
 		update_option( 'woocommerce_stock_format', '' );
-		$photo = self::photo();
+		$photo = LayerFiles::photo();
 		$deck  = self::product(
 			'Rascals "8.25" & deck',
 			array(
@@ -133,7 +126,7 @@ final class WooPartCardsTest extends IntegrationTestCase {
 	}
 
 	public function test_a_variation_has_its_own_name_and_price_and_its_parents_photo_where_it_has_none(): void {
-		$photo  = self::photo();
+		$photo  = LayerFiles::photo();
 		$parent = new WC_Product_Variable();
 		$parent->set_name( 'Team deck' );
 		$parent->set_image_id( $photo );
@@ -171,7 +164,7 @@ final class WooPartCardsTest extends IntegrationTestCase {
 		self::assertSame( wp_get_attachment_image_src( $layer, 'medium' )[0], $card['src'] ?? null, 'uncropped: the shop\'s thumbnail size may be a square crop, which showed a deck\'s middle alone' );
 		self::assertGreaterThan( $card['width'] ?? 0, $card['height'] ?? 0, 'the whole deck, upright' );
 
-		$photo = self::photo();
+		$photo = LayerFiles::photo();
 		$both  = self::product( 'Both', array( 'set_image_id' => $photo ) );
 		update_post_meta( $both, Options::META_LAYER, $layer );
 		self::assertSame( wp_get_attachment_image_src( $photo, 'woocommerce_thumbnail' )[0], $this->cards()->cards( array( $both ) )[ $both ]['image']['src'] ?? null, 'a photo comes first' );

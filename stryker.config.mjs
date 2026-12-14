@@ -29,6 +29,8 @@ export default {
 		// The fixtures but the presses, which tests/js/press-contract.test.ts reads (S5-2, D-1207, D-1208).
 		'tests/Fixtures/*',
 		'!tests/Fixtures/presses',
+		// And the art's styles, which tests/js/graphic-place.test.ts reads with the server's tests (COH-T-4, D-3106, D-3164).
+		'!tests/Fixtures/art-styles.json',
 		'tests/Support',
 		// The browser tests but their lock, which tests/js/e2e-lock.test.ts imports and runs (D-422, D-426).
 		'tests/e2e/*',
@@ -45,6 +47,10 @@ export default {
 		'!tests/e2e/support/loopback.ts',
 		// And the runner's speed, which tests/js/e2e-runner-speed.test.ts imports (#268, D-2489).
 		'!tests/e2e/support/runner-speed.ts',
+		// And Firefox's scratch homes, which tests/js/e2e-firefox-home.test.ts imports (D-2720, D-2747).
+		'!tests/e2e/support/firefox-home.ts',
+		// And the note of the page a failed test was last served, which tests/js/e2e-served.test.ts imports (#292, D-2790).
+		'!tests/e2e/support/served.ts',
 	],
 	thresholds: { high: 100, low: 98, break: 98 },
 	coverageAnalysis: 'perTest',

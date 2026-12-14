@@ -12,8 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\DeckSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Outline;
-use CreativeBranding\SkateboardBuilder\Rest\GraphicRoute;
-use CreativeBranding\SkateboardBuilder\Rest\RestNamespace;
 use CreativeBranding\SkateboardBuilder\Service\PlacedGraphic;
 use CreativeBranding\SkateboardBuilder\Support\LayerPlace;
 use CreativeBranding\SkateboardBuilder\Words\ArtWords;
@@ -113,13 +111,7 @@ final class ArtView {
 	 * @param string $token The graphic's token.
 	 */
 	private static function shown( string $token ): string {
-		return add_query_arg(
-			array(
-				'size'     => GraphicRoute::VIEW,
-				'_wpnonce' => wp_create_nonce( 'wp_rest' ),
-			),
-			rest_url( RestNamespace::NAME . '/graphics/' . $token )
-		);
+		return GraphicShown::address( $token );
 	}
 
 	/**

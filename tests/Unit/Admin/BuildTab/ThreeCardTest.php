@@ -90,16 +90,24 @@ final class ThreeCardTest extends TestCase {
 		$fields   = self::form( array() );
 		$drawn    = self::drawn( array() );
 		foreach ( $switches as $key ) {
-			self::assertSame( 'boolean', $fields[ $key ]['type'], $key );
-			self::assertSame( 'toggle', $fields[ $key ]['control'] ?? null, $key );
+			// From 1.10.0 the Trick buttons, the close up and See it at real size are the shop's default or the kit's own,
+			// a list; the rest stay boxes (D-2492).
+			$shop = in_array( $key, array( 'tricks', 'view_graphic', 'ar' ), true );
+			$off  = $shop ? '0' : '';
+			self::assertSame( $shop ? 'text' : 'boolean', $fields[ $key ]['type'], $key );
+			self::assertSame( $shop ? 'select' : 'toggle', $fields[ $key ]['control'] ?? null, $key );
 			self::assertSame( '1', $fields[ $key ]['value'], $key );
-			self::assertSame( 'checkbox', $drawn[ $key ]['type'], $key );
+			self::assertSame( $shop ? 'select' : 'checkbox', $drawn[ $key ]['type'], $key );
 			self::assertSame( '1', $drawn[ $key ]['value'], $key );
-			self::assertSame( '0', $drawn[ $key ]['unticked'] ?? null, $key . ' sends 0 unticked, so a form that sends none keeps the kit\'s' );
-			$off = self::form( array( $key => false ) );
-			self::assertSame( '', $off[ $key ]['value'], $key );
+			self::assertSame( $shop ? null : '0', $drawn[ $key ]['unticked'] ?? null, $key . ': a box sends 0 unticked, so a form that sends none keeps the kit\'s; a list always sends one' );
+			self::assertSame( $off, self::form( array( $key => false ) )[ $key ]['value'], $key );
 			self::assertSame( '1', self::form( array( $key => 0 ) )[ $key ]['value'], $key . ': only false is off' );
-			self::assertSame( '', self::drawn( array( $key => false ) )[ $key ]['value'], $key );
+			self::assertSame( $off, self::drawn( array( $key => false ) )[ $key ]['value'], $key );
+			if ( $shop ) {
+				self::assertSame( array( 'shop' => 'Shop default (On)', '1' => 'On', '0' => 'Off' ), $drawn[ $key ]['options'] ?? null, $key );
+				self::assertSame( 'shop', self::form( array( 'shop_switches' => array( $key ) ) )[ $key ]['value'], $key . ' following the shop' );
+				self::assertSame( 'shop', self::drawn( array( 'shop_switches' => array( $key ) ) )[ $key ]['value'], $key . ' following the shop, with no script' );
+			}
 		}
 	}
 
@@ -107,8 +115,8 @@ final class ThreeCardTest extends TestCase {
 		$fields = self::form( array() );
 		foreach ( ThreeCard::ids() as $key ) {
 			$when = (array) ( $fields[ $key ]['visibleWhen'] ?? array() );
-			self::assertSame( array( '3d', 'both' ), $when['board_view'] ?? null, $key );
-			self::assertSame( in_array( $key, self::TRICKS, true ) ? array( 'true' ) : null, $when['tricks'] ?? null, $key );
+			self::assertSame( array( '3d', 'both', 'shop' ), $when['board_view'] ?? null, $key . ': the shop\'s default is both (D-2492)' );
+			self::assertSame( in_array( $key, self::TRICKS, true ) ? array( '1', 'shop' ) : null, $when['tricks'] ?? null, $key );
 			self::assertCount( in_array( $key, self::TRICKS, true ) ? 2 : 1, $when, $key );
 		}
 	}
@@ -136,7 +144,7 @@ final class ThreeCardTest extends TestCase {
 		self::assertSame(
 			array(
 				'build'   => null,
-				'graphic' => array( 'view_graphic' => array( 'true' ) ),
+				'graphic' => array( 'view_graphic' => array( '1', 'shop' ) ),
 				'top'     => array( 'view_top' => array( 'true' ) ),
 			),
 			array_column( array_map( static fn( array $one ): array => $one + array( 'when' => null ), (array) ( self::form( array() )['view_3d_opens']['elements'] ?? array() ) ), 'when', 'value' ),

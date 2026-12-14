@@ -92,6 +92,11 @@ export function __( text: string, domain: string ): string {
 	return domain === 'creative-skateboard-builder' ? text : 'wrong domain';
 }
 
+export function sprintf( format: string, ...args: unknown[] ): string {
+	let next = 0;
+	return format.replace( /%s/g, () => String( args[ next++ ] ) );
+}
+
 interface Effect {
 	deps: unknown[];
 	cleanup: void | ( () => void );

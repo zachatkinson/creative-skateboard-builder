@@ -46,6 +46,10 @@ final class ArtDrawn {
 			$picture['board'] = self::layered( $picture['board'], $art ?? ArtView::none() );
 			$view['picture']  = self::described( self::photo( $picture, $art ?? ArtView::none() ), null !== $art );
 		}
+		// The review's deck line shows the graphic too, as the review's picture beside it does (#288, D-2502).
+		if ( null !== $art ) {
+			$view = GraphicShown::reviewed( $view, $art );
+		}
 		$scene = $view['scene'] ?? null;
 		if ( null !== $art && is_array( $scene ) && is_array( $scene['deck'] ?? null ) ) {
 			$scene['deck']['texture'] = array( 'bottom' => $art['src'] ?? null ) + Cast::map( $scene['deck']['texture'] ?? null );

@@ -34,6 +34,8 @@ use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments;
  */
 final class SavedBuildsPageTest extends CartTestCase {
 
+	use \CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
+
 	private int $ana;
 
 	private int $ben;
@@ -93,6 +95,28 @@ final class SavedBuildsPageTest extends CartTestCase {
 	 */
 	private static function notices( string $type = 'success' ): array {
 		return array_map( static fn( array $notice ): string => wp_strip_all_tags( (string) $notice['notice'] ), wc_get_notices( $type ) );
+	}
+
+	// #299 (D-2738): saving a build with the shopper's own graphic says until when the shop keeps the graphic, My builds
+	// gives the same date beside the build, and once the graphic is gone says so in place of "With your own graphic".
+	public function test_saving_a_build_with_a_graphic_says_until_when_it_is_kept_and_my_builds_says_once_it_is_gone(): void {
+		update_option( 'date_format', 'j F Y' );
+		$token = 'cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd';
+		wp_set_current_user( $this->ana );
+		$this->offer( true );
+		$this->takes( $this->parts['deck'] );
+		// Uploaded 6 December 2026 at noon, UTC: on the unordered clock's 7 days, kept until the 13th.
+		$this->graphic( $token, \CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner::signedIn( $this->ana )->key, 2550, 9600 );
+		WC()->session->set( \CreativeBranding\SkateboardBuilder\Support\GraphicKeys::PLACED, array( $this->kit => array( 'token' => $token, 'at' => '0,0,150000,0' ) ) );
+		$this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ), 'Mine' ) );
+		self::assertSame( array( 'The build is saved. It is listed below.', 'Your graphic is kept until 13 December 2026 unless you order this build.' ), self::notices(), implode( ' | ', self::notices( 'error' ) ) );
+		$view = $this->service( \CreativeBranding\SkateboardBuilder\Front\MyBuildsView::class );
+		self::assertSame( array( 'Your graphic is kept until 13 December 2026 unless you order this build.' ), array_column( $view->rows( $this->ana ), 'graphic' ), 'beside the build' );
+		$this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicStore::class )->remove( $token );
+		self::assertSame( array( 'The shop no longer keeps this build\'s graphic. Open the build to upload it again.' ), array_column( $view->rows( $this->ana ), 'graphic' ), 'once it is gone' );
+		WC()->session->set( \CreativeBranding\SkateboardBuilder\Support\GraphicKeys::PLACED, null );
+		$this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ), 'Plain' ) );
+		self::assertSame( array( 'The build is saved. It is listed below.' ), self::notices(), 'a build with no graphic says nothing of one' );
 	}
 
 	public function test_my_builds_is_an_account_endpoint_with_its_menu_item_before_log_out(): void {
@@ -189,11 +213,6 @@ final class SavedBuildsPageTest extends CartTestCase {
 	}
 
 	/**
-	 * CI run 44119225891: each Save build in the browser test put the build in the cart as well, seven lines a save. The
-	 * review's Save build fields carried the kit as `add-to-cart`, which WooCommerce's form handler adds to the cart on
-	 * any request (includes/class-wc-form-handler.php, add_to_cart_action on `wp_loaded`).
-	 */
-	/**
 	 * A renderer of its own, as a request has: the container's draws once.
 	 */
 	private function builder(): BuilderPage {
@@ -224,6 +243,11 @@ final class SavedBuildsPageTest extends CartTestCase {
 		self::assertStringNotContainsString( 'Your build has changed', $this->builder()->render( $this->kit, $link, $base ), 'checked only for its own customer' );
 	}
 
+	/**
+	 * CI run 44119225891: each Save build in the browser test put the build in the cart as well, seven lines a save. The
+	 * review's Save build fields carried the kit as `add-to-cart`, which WooCommerce's form handler adds to the cart on
+	 * any request (includes/class-wc-form-handler.php, add_to_cart_action on `wp_loaded`).
+	 */
 	public function test_save_build_sends_the_review_as_the_page_draws_it_and_leaves_the_cart_alone(): void {
 		wp_set_current_user( $this->ana );
 		$_GET[ BuildLink::PARAM ] = array_map( 'strval', $this->picks() ) + array( 'step' => 'review' );
@@ -381,11 +405,6 @@ final class SavedBuildsPageTest extends CartTestCase {
 	}
 
 	/**
-	 * Cowork's 0.8.0 review, F3 (#55; D-231): Delete has an Undo, a form under its notice that saves the build back,
-	 * with its name, picks and assembly, checked and priced again as any save. It is offered once, the session keeps
-	 * the build only until then, and its nonce is the deleted build's.
-	 */
-	/**
 	 * Delete Ana's one build and give back the Undo form's fields, as the page after the delete draws them.
 	 *
 	 * @param string $name The build's name.
@@ -415,6 +434,11 @@ final class SavedBuildsPageTest extends CartTestCase {
 		return array( $build, $fields, $page );
 	}
 
+	/**
+	 * Cowork's 0.8.0 review, F3 (#55; D-231): Delete has an Undo, a form under its notice that saves the build back,
+	 * with its name, picks and assembly, checked and priced again as any save. It is offered once, the session keeps
+	 * the build only until then, and its nonce is the deleted build's.
+	 */
 	public function test_a_deleted_build_comes_back_with_undo_as_it_was_once_and_by_its_own_nonce(): void {
 		[ $build, $fields, $page ] = $this->deleteAndOfferUndo( 'Street setup' );
 		self::assertStringContainsString( 'aria-label="Undo deleting Street setup">Undo</button>', $page );
@@ -711,6 +735,25 @@ final class SavedBuildsPageTest extends CartTestCase {
 	}
 
 	/**
+	 * ALL-Q-5 (a), D-2962: a constant can't be taken back, and `ShareHooks` defines the same one, so in the suite's
+	 * process the test above passes with `SaveBuildState`'s own define removed once a share card's test has run. Here
+	 * the page's state is read in a process of its own, where nothing has said it before.
+	 */
+	public function test_the_page_itself_says_it_in_a_process_where_nothing_else_has(): void {
+		if ( ! self::hasWpCli() ) {
+			self::markTestSkipped( 'Needs wp on the path (wp-env).' );
+		}
+		$said = self::wpEval(
+			'$before = defined( "DONOTCACHEPAGE" );' .
+			'$state = ( new \\' . SaveBuildState::class . '( \\' . \CreativeBranding\SkateboardBuilder\Plugin::class . '::container()->get( \\' . SavedBuilds::class . '::class ) ) )->of();' .
+			'echo wp_json_encode( array( $before, "" !== $state["nonce"], defined( "DONOTCACHEPAGE" ) && true === DONOTCACHEPAGE ) );',
+			array( '--user=1' )
+		);
+		self::assertSame( 0, $said['code'], $said['err'] );
+		self::assertSame( '[false,true,true]', $said['out'], 'not said before, a nonce held, said after' );
+	}
+
+	/**
 	 * Audit 5: "distinct accessible names on every control". Each row's Open, Rename, Delete and name field are named
 	 * for their build, so a list of the page's buttons is not twenty "Delete"s.
 	 */
@@ -750,6 +793,23 @@ final class SavedBuildsPageTest extends CartTestCase {
 	}
 
 	/**
+	 * The site as a cold request to My builds meets it, the same before each count (D-3070): the page drawn once, for
+	 * what a PHP process does only the first time, then nothing cached. Two things outlive `wp_cache_flush()` unevenly
+	 * and are put right here. WooCommerce's term counts are a transient, `wc_term_counts`, which the flush empties
+	 * under a persistent object cache and leaves in the options table without one, so one count paid for making them
+	 * again and the next did not. And the terms whose meta WordPress has yet to read wait in a queue the process keeps,
+	 * so the first count read every term's meta in one query and the next read them a part's categories at a time, as a
+	 * request in a process of its own does.
+	 */
+	private function cold(): void {
+		$this->page();
+		wp_cache_flush();
+		delete_transient( 'wc_term_counts' );
+		wp_metadata_lazyloader()->reset_queue( 'term' );
+		$this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->forget();
+	}
+
+	/**
 	 * Audit 2 and 8: My builds' queries do not grow with the builds on it.
 	 */
 	public function test_my_builds_makes_as_many_queries_for_twenty_builds_as_for_one(): void {
@@ -757,18 +817,14 @@ final class SavedBuildsPageTest extends CartTestCase {
 		update_option( 'woocommerce_placeholder_image', 0 );
 		wp_set_current_user( $this->ana );
 		$this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ), 'Build 1' ) );
-		$this->page();
-		wp_cache_flush();
-		$this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->forget();
+		$this->cold();
 		$before = get_num_queries();
 		$this->page();
 		$one = get_num_queries() - $before;
 		for ( $i = 2; $i <= 20; $i++ ) {
 			$this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ), 'Build ' . $i ) );
 		}
-		$this->page();
-		wp_cache_flush();
-		$this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->forget();
+		$this->cold();
 		$before = get_num_queries();
 		$this->page();
 		$twenty = get_num_queries() - $before;
@@ -784,6 +840,38 @@ final class SavedBuildsPageTest extends CartTestCase {
 		$document->loadHTML( '<?xml encoding="utf-8"?><div>' . $html . '</div>' );
 		libxml_clear_errors();
 		return $document;
+	}
+
+	// The release audit's ALL-D-1 (D-2978): each build with the shopper's graphic found the graphic by its token, twice,
+	// and read its orders, a query or more a build. The page's graphics and their orders are read together now.
+	public function test_my_builds_makes_as_many_queries_for_twenty_builds_with_a_graphic_as_for_one(): void {
+		update_option( 'woocommerce_placeholder_image', 0 );
+		wp_set_current_user( $this->ana );
+		$this->offer( true );
+		$this->takes( $this->parts['deck'] );
+		$owner = \CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner::signedIn( $this->ana )->key;
+		$save  = function ( int $n ) use ( $owner ): void {
+			$token = sprintf( '%032x', 0xab00 + $n );
+			$this->graphic( $token, $owner, 2550, 9600 );
+			WC()->session->set( \CreativeBranding\SkateboardBuilder\Support\GraphicKeys::PLACED, array( $this->kit => array( 'token' => $token, 'at' => '0,0,150000,0' ) ) );
+			$this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ), 'Build ' . $n ) );
+		};
+		$count = function (): int {
+			$this->cold();
+			$before = get_num_queries();
+			$html   = $this->page();
+			self::assertStringContainsString( 'Your graphic is kept until', $html );
+			return get_num_queries() - $before;
+		};
+		$save( 1 );
+		$one = $count();
+		for ( $n = 2; $n <= 20; $n++ ) {
+			$save( $n );
+		}
+		$twenty = $count();
+		WC()->session->set( \CreativeBranding\SkateboardBuilder\Support\GraphicKeys::PLACED, null );
+		self::assertSame( 20, substr_count( $this->page(), 'Your graphic is kept until' ), 'each build says until when' );
+		self::assertLessThanOrEqual( $one + 2, $twenty, sprintf( '%d queries for one build with a graphic, %d for twenty', $one, $twenty ) );
 	}
 
 	// Cowork's review of 1.0.0, F19 (#105; D-309): a deck another plugin blurs in the cart's picture, which My builds

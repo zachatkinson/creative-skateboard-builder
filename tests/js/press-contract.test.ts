@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { chosen, foretell } from '../../assets/src/builder/pick-mark';
 import { folding } from '../../assets/src/builder/press-fold';
+import { leave } from '../../assets/src/builder/press-leave';
 import { onward } from '../../assets/src/builder/press-onward';
 import { forgetUndo } from '../../assets/src/builder/press-undo';
 import type { Shown } from '../../assets/src/builder/shape';
@@ -104,7 +105,8 @@ function widthed( view: Shown ) {
 }
 
 /**
- * What Next's press makes: the width line gone, and the bar's Back as the next step's.
+ * What Next's press makes: the width line gone, the bar's Back as the next step's, and Next's words as the next step's
+ * Next's (#228, D-2615).
  *
  * @param view The view.
  */
@@ -112,11 +114,28 @@ function onwards( view: Shown ) {
 	const known = view as Loose;
 	return {
 		width: known.step.shelf?.width?.shown,
+		next: known.bar?.next?.text,
 		back: {
 			shown: known.bar?.back?.shown,
 			url: known.bar?.back?.url,
 			label: known.bar?.back?.label,
 		},
+	};
+}
+
+/**
+ * What No risers' press makes where it moves the builder on: the risers off the stage, and Next's words as the next
+ * step's Next's (#228, D-2617). The cards are the next step's, which only the answer brings.
+ *
+ * @param view The view.
+ */
+function left( view: Shown ) {
+	const known = view as Loose;
+	return {
+		next: known.bar?.next?.text,
+		pictured: ( ( known.picture?.items ?? [] ) as Loose[] ).map(
+			( item ) => item.key
+		),
 	};
 }
 
@@ -130,7 +149,11 @@ function press( fixture: Fixture ): ( view: Shown ) => unknown {
 	if ( undefined !== made.pick ) {
 		chosen( view, made.pick );
 		foretell( view, made.pick );
-		return picked;
+		if ( '0' !== made.pick ) {
+			return picked;
+		}
+		leave( view );
+		return ( view as Loose ).step.leave?.onward ? left : picked;
 	}
 	if ( undefined !== made.width ) {
 		const name = ( view as Loose ).step.shelf.width.name;

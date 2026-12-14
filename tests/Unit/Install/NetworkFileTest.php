@@ -9,7 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Install;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicStem;
 use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
+use CreativeBranding\SkateboardBuilder\Support\GraphicNameKey;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -29,5 +31,16 @@ final class NetworkFileTest extends TestCase {
 		self::assertNotFalse( token_get_all( $content, TOKEN_PARSE ) );
 		self::assertStringContainsString( "foreach ( array( 'cbuild_specs', 'cbuild_builds', 'cbuild_parts' ) as \$table ) {", $content );
 		self::assertStringStartsWith( "<?php\n/**\n * Plugin Name: Creative Skateboard Builder, network deletions\n", $content );
+	}
+
+	public function test_the_file_names_a_graphic_by_the_stem_the_plugin_stores_it_under(): void {
+		// A4's lane audit, F6 (D-2703): the key's pattern, the HMAC and its length are the plugin's own, interpolated.
+		$content = NetworkFile::content();
+		self::assertSame( '[0-9a-f]{64}', GraphicNameKey::PATTERN );
+		// Mirrored in Support, which uninstall.php loads below the floor (gate 39), and held to the domain's here.
+		self::assertSame( GraphicStem::ALGO, GraphicNameKey::ALGO );
+		self::assertSame( GraphicStem::DIGITS, GraphicNameKey::DIGITS );
+		self::assertStringContainsString( "preg_match( '/\\A" . GraphicNameKey::PATTERN . "\\z/', \$key )", $content );
+		self::assertStringContainsString( "substr( hash_hmac( '" . GraphicStem::ALGO . "', \$post->post_name, \$key ), 0, " . GraphicStem::DIGITS . ' )', $content );
 	}
 }

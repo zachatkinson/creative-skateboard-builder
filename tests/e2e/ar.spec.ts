@@ -14,6 +14,7 @@ import { addedToCart } from './support/cart';
 import { wp } from './support/cli';
 import type { Browser, BrowserContextOptions, Route } from '@playwright/test';
 import { expect, test, Locator, Page, SITE } from './support/test';
+import { drawsWebGL } from './support/webgl';
 import { immersive, recorded, session } from './support/xr';
 
 interface Fixture {
@@ -146,6 +147,34 @@ const hold = ( page: Page, on: boolean | null ): Promise< number > =>
 		return made.calls;
 	}, on );
 
+/**
+ * Wait until the page has made this many models, however long the device takes (#276, D-2612): the button shows once
+ * the model is made, and three's exporter on a loaded machine took longer than an expect's 5 s. A make that never
+ * comes still fails, at the test's own limit.
+ *
+ * @param page  The page, with quickLooks()' count.
+ * @param count The models made.
+ */
+const madeModels = ( page: Page, count: number ) =>
+	page.waitForFunction(
+		( least ) =>
+			( ( window as Window & { cbuildAr?: { made: number } } ).cbuildAr
+				?.made ?? 0 ) >= least,
+		count
+	);
+
+/**
+ * The button, shown on a device that takes Quick Look: waited for by the model's making, then looked for. Each test
+ * that looked for the button alone gave the model an expect's 5 s, which a loaded machine's export ran past (the
+ * 1.10.0 audit's TEST-1, D-3002; #276, #310 and #316 were each one of these).
+ *
+ * @param page The page, with quickLooks()' count.
+ */
+async function offered( page: Page ) {
+	await madeModels( page, 1 );
+	await expect( button( page ) ).toBeVisible();
+}
+
 const seen = ( page: Page ) =>
 	page.evaluate(
 		() =>
@@ -165,12 +194,7 @@ const seen = ( page: Page ) =>
 async function open( page: Page, at: string ) {
 	await page.goto( build( at ) );
 	test.skip(
-		null ===
-			( await page.evaluate( () =>
-				document.createElement( 'canvas' ).getContext( 'webgl2' )
-					? 1
-					: null
-			) ),
+		! ( await drawsWebGL( page ) ),
 		'This browser has no WebGL 2 here; the 3D fallback tests cover it.'
 	);
 	await page.getByRole( 'button', { name: 'View in 3D' } ).click();
@@ -251,7 +275,7 @@ test.describe( 'See it at real size (milestone 16)', () => {
 	} ) => {
 		await quickLooks( page );
 		await open( page, fixture().three.page );
-		await expect( button( page ) ).toBeVisible();
+		await offered( page );
 		// As shown: the desktop's line is there too, unseen, holding the same place. Where no pointer is coarse, as on a
 		// Mac, Quick Look opens no camera, so the note says what it does open (the options audit's W6, D-1074).
 		const coarse = await page.evaluate(
@@ -296,7 +320,7 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		await quickLooks( page );
 		await makings( page );
 		await open( page, fixture().three.page );
-		await expect( button( page ) ).toBeVisible();
+		await offered( page );
 		await expect( button( page ) ).toHaveAttribute(
 			'aria-disabled',
 			'false'
@@ -423,16 +447,11 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		at.searchParams.set( 'cbuild[step]', 'review' );
 		await page.goto( at.toString() );
 		test.skip(
-			null ===
-				( await page.evaluate( () =>
-					document.createElement( 'canvas' ).getContext( 'webgl2' )
-						? 1
-						: null
-				) ),
+			! ( await drawsWebGL( page ) ),
 			'This browser has no WebGL 2 here; the 3D fallback tests cover it.'
 		);
 		await page.getByRole( 'button', { name: 'View in 3D' } ).click();
-		await expect( button( page ) ).toBeVisible();
+		await offered( page );
 		const anchor = page.locator( '.cbuild-3d__ar-anchor' );
 		await expect( anchor ).toHaveAttribute(
 			'href',
@@ -531,12 +550,7 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		at.searchParams.set( 'cbuild[step]', 'trucks' );
 		await page.goto( at.toString() );
 		test.skip(
-			null ===
-				( await page.evaluate( () =>
-					document.createElement( 'canvas' ).getContext( 'webgl2' )
-						? 1
-						: null
-				) ) ||
+			! ( await drawsWebGL( page ) ) ||
 				! ( await page.evaluate(
 					() => window.matchMedia( '(pointer: fine)' ).matches
 				) ),
@@ -702,7 +716,7 @@ test.describe( 'See it at real size (milestone 16)', () => {
 	test( 'hides with the view when it closes', async ( { page } ) => {
 		await quickLooks( page );
 		await open( page, fixture().three.page );
-		await expect( button( page ) ).toBeVisible();
+		await offered( page );
 		await page.getByRole( 'button', { name: 'View in 3D' } ).click();
 		await expect( button( page ) ).toBeHidden();
 	} );
@@ -752,7 +766,9 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		await page.evaluate( () => document.fonts.ready );
 		const at = await page.evaluate( () => performance.now() );
 		await page.getByRole( 'button', { name: 'View in 3D' } ).click();
-		await expect( button( page ) ).toBeVisible();
+		// The button shows once its model is made, on the page's main thread, which a loaded machine slows past an
+		// expect's 5 s (#310, D-2784, as D-2612 found for the banner's test): wait for the model, then look.
+		await offered( page );
 		await page.waitForTimeout( 500 );
 		const shifts = await page.evaluate(
 			() =>
@@ -770,7 +786,7 @@ test.describe( 'See it at real size (milestone 16)', () => {
 	} ) => {
 		await quickLooks( page );
 		await open( page, fixture().three.page );
-		await expect( button( page ) ).toBeVisible();
+		await offered( page );
 		await page.evaluate( () =>
 			document
 				.querySelector< HTMLCanvasElement >( '.cbuild-3d__canvas' )
@@ -792,7 +808,7 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		);
 		await quickLooks( page );
 		await open( page, fixture().three.page );
-		await expect( button( page ) ).toBeVisible();
+		await offered( page );
 		const box = await button( page ).boundingBox();
 		expect( box?.height ).toBeGreaterThanOrEqual( 44 );
 		expect( box?.width ).toBeGreaterThanOrEqual( 44 );
@@ -811,7 +827,7 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		);
 		await quickLooks( page );
 		await open( page, fixture().three.page );
-		await expect( button( page ) ).toBeVisible();
+		await offered( page );
 		const canvas = page.locator( '.cbuild-3d__canvas' );
 		await canvas.evaluate( ( element ) =>
 			window.scrollBy( 0, element.getBoundingClientRect().top )
@@ -853,10 +869,7 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		);
 		await page.goto( build( fixture().three.page ) );
 		test.skip(
-			! ( await page.evaluate(
-				() =>
-					!! document.createElement( 'canvas' ).getContext( 'webgl2' )
-			) ),
+			! ( await drawsWebGL( page ) ),
 			'This browser has no WebGL 2 here; the 3D fallback tests cover it.'
 		);
 		await page.locator( '.cbuild-3d__open' ).click();
@@ -914,7 +927,7 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		const withAr = await requested( browser, use, async ( page ) => {
 			await quickLooks( page );
 			await open( page, fixture().three.page );
-			await expect( button( page ) ).toBeVisible();
+			await offered( page );
 			await button( page ).click();
 			expect( ( await seen( page ) ).clicked ).toBe( 1 );
 		} );

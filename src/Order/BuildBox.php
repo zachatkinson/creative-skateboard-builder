@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Order;
 
-use WC_Order;
+use CreativeBranding\SkateboardBuilder\Support\StaffSeesGraphic;
 use CreativeBranding\SkateboardBuilder\Support\Inline;
 use CreativeBranding\SkateboardBuilder\Support\Sheets;
 
@@ -70,11 +70,11 @@ final class BuildBox {
 	 * @param mixed $subject The order, or its post.
 	 */
 	public function add( mixed $screen, mixed $subject = null ): void {
-		if ( wc_get_page_screen_id( 'shop-order' ) !== $screen || ! current_user_can( 'edit_shop_orders' ) ) {
+		if ( wc_get_page_screen_id( 'shop-order' ) !== $screen ) {
 			return;
 		}
-		$order = self::order( $subject );
-		if ( null === $order ) {
+		$order = ScreenOrder::of( $subject );
+		if ( null === $order || ! StaffSeesGraphic::may( $order->get_id(), $order->get_type() ) ) {
 			return;
 		}
 		$view = $this->view->of( $order );
@@ -96,8 +96,8 @@ final class BuildBox {
 	 * @param mixed $subject The order, or its post.
 	 */
 	public function render( mixed $subject = null ): void {
-		$order = self::order( $subject );
-		if ( null === $order || ! current_user_can( 'edit_shop_orders' ) ) {
+		$order = ScreenOrder::of( $subject );
+		if ( null === $order || ! StaffSeesGraphic::may( $order->get_id(), $order->get_type() ) ) {
 			return;
 		}
 		$view     = $this->shown[ $order->get_id() ] ?? $this->view->of( $order );
@@ -105,15 +105,5 @@ final class BuildBox {
 		$print    = array() === $view['builds'] ? '' : TicketPage::url( array( $order->get_id() ) );
 		$refund   = $view['assembles'] ? WorkshopWords::refund() : '';
 		include CBUILD_PATH . 'templates/admin/order-build.php';
-	}
-
-	/**
-	 * The order a screen hands over: the order itself, or the post that holds it.
-	 *
-	 * @param mixed $subject The order, or its post.
-	 */
-	private static function order( mixed $subject ): ?WC_Order {
-		$order = $subject instanceof WC_Order ? $subject : ( is_object( $subject ) && isset( $subject->ID ) ? wc_get_order( $subject->ID ) : false );
-		return $order instanceof WC_Order ? $order : null;
 	}
 }

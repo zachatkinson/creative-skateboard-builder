@@ -11,10 +11,19 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTabHooks;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
+use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
+use CreativeBranding\SkateboardBuilder\Port\ShopDefaults;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor;
+use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 
@@ -30,9 +39,10 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 final class RollbackTest extends IntegrationTestCase {
 
 	/**
-	 * The kit documents of the release before, 1.8.0: each meta key and its schema's file in the fixtures, each taken
-	 * with `git show v1.8.0:schema/<file>` and held to it by PreviousSchemasTest (UPD-1, D-2034; UPD-7, D-2281).
-	 * 1.8.0's `_cbuild_settings` lets through a key it does not know at its top, and closes the objects it has.
+	 * The kit documents of the release before, 1.9.0: each meta key and its schema's file in the fixtures, each taken
+	 * with `git show v1.9.0:schema/<file>` and held to it by PreviousSchemasTest, which reads the release from
+	 * `tests/Fixtures/previous-release/reaches.json` (UPD-1, D-2034; UPD-7, D-2281; ALL-Q-1, D-2901).
+	 * 1.9.0's `_cbuild_settings` lets through a key it does not know at its top, and closes the objects it has.
 	 */
 	private const array PREVIOUS = array(
 		'_cbuild_slots'    => 'kit-slots.json',
@@ -119,7 +129,8 @@ final class RollbackTest extends IntegrationTestCase {
 	// chooses assembly and a slot's question are sent too; from 1.6.0 the release before is 1.5.0, and See it at real
 	// size is sent too (D-909); from 1.8.0 the release before is 1.7.0, and the 3D view's eleven switches, each trick
 	// and each view control, are sent too (UPD-1, D-2034); from 1.9.0 the release before is 1.8.0, and Your own graphic
-	// is sent, ticked (UPD-7, D-2281).
+	// is sent, ticked (UPD-7, D-2281); from 1.10.0 the release before is 1.9.0, and each switch here is the kit's own,
+	// so no list of those that follow the shop is stored. The test after this one sends Shop default (ALL-Q-1, D-2901).
 	public function test_a_kit_saved_with_every_setting_of_this_release_passes_the_schemas_of_the_release_before(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
 		$kit  = KitFactory::kit();
@@ -204,25 +215,7 @@ final class RollbackTest extends IntegrationTestCase {
 		);
 		// 1.5.0's question for the deck's slot (C1, D-652), sent with every slot's row as the panel draws it.
 		$fields = array_merge( self::slotFields( $panel ), array( self::named( $panel, 'Question' ) => 'Which deck do you ride?' ), $fields );
-		parse_str( http_build_query( $fields ), $sent );
-		$_POST[ BuildTab::FIELD ] = wp_slash( $sent[ BuildTab::FIELD ] );
-		$this->hooks()->save( $kit );
-		$kit->save();
-		self::assertSame( array(), array_values( \WC_Admin_Meta_Boxes::$meta_box_errors ), 'saved with no notice' );
-
-		clean_post_cache( $kit->get_id() );
-		foreach ( self::PREVIOUS as $key => $file ) {
-			$stored = get_post_meta( $kit->get_id(), $key, true );
-			if ( in_array( $key, array( '_cbuild_picture', '_cbuild_layout' ), true ) && '' === $stored ) {
-				// The release before reads a kit with no picture or layout, with the defaults.
-				continue;
-			}
-			$schema = wp_json_file_decode( dirname( __DIR__ ) . '/Fixtures/previous-schemas/' . $file, array( 'associative' => true ) );
-			self::assertIsArray( $schema, $file );
-			self::assertIsString( $stored, $key );
-			$valid = rest_validate_value_from_schema( json_decode( $stored, true ), $schema, $key );
-			self::assertTrue( $valid, $key . ' fails the release before\'s schema: ' . ( is_wp_error( $valid ) ? $valid->get_error_message() : '' ) );
-		}
+		$this->savedAndRead( $kit, $fields );
 
 		// And this release keeps each setting.
 		$read = $this->service( Kits::class )->kit( $kit->get_id() );
@@ -251,19 +244,132 @@ final class RollbackTest extends IntegrationTestCase {
 		self::assertSame( array_fill_keys( $switches, false ), array_intersect_key( $document, array_flip( $switches ) ), '1.8.0\'s eleven switches, stored off in _cbuild_settings, keys 1.7.0 lets through' );
 		self::assertSame( array( array(), false, false, array() ), array( $read?->settings->controls->tricks(), $read?->settings->controls->zoom, $read?->settings->controls->pan, $read?->settings->controls->views() ), 'and read off' );
 		self::assertTrue( $document['own_graphic'] ?? null, '1.9.0\'s Your own graphic, stored on in _cbuild_settings, a key 1.8.0 lets through' );
+		self::assertArrayNotHasKey( ShopSwitches::FOLLOWS, $document, '1.10.0\'s list: a kit that had none gains none while each switch is sent as its own' );
 	}
 
-	// The release audit's UPD-7 (D-2281): the shop's settings with each of 1.9.0's seven graphics settings at its most
-	// still pass the release before's `cbuild_settings` schema, so 1.8.0's settings page reads and saves them.
-	public function test_the_shops_settings_with_every_graphics_setting_pass_the_schema_of_the_release_before(): void {
-		$sent = \CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms::read( null )->toArray();
-		foreach ( \CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings::RANGES as $key => [ , $most ] ) {
-			$sent[ $key ] = $most;
+	// The release audit's ALL-Q-1 (D-2901): 1.10.0's one new kit setting is the list of the switches that follow the
+	// shop, and the kit test above never stored one that was not empty. Here the shop's defaults are each off, the
+	// board's view the 2D picture, none of them the plugin's, and each of the twelve switches is sent as Shop default,
+	// as the Build tab's choices send it. 1.9.0 passes the list over and closes each switch to a boolean, and the
+	// board's view to a string, so what is stored beside the list must be a value, never the word the tab sent.
+	public function test_a_kit_that_follows_the_shop_on_every_switch_passes_the_schemas_of_the_release_before(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$defaults = ShopSwitches::read( null );
+		foreach ( ShopSwitches::SWITCHES as $key ) {
+			$defaults = $defaults->with( $key, ShopSwitches::BOARD === $key ? BoardView::Flat->value : false );
 		}
-		update_option( \CreativeBranding\SkateboardBuilder\Support\Options::SETTINGS, $sent );
-		$stored = get_option( \CreativeBranding\SkateboardBuilder\Support\Options::SETTINGS );
+		self::assertSame( array(), array_intersect_assoc( $defaults->toArray(), ShopSwitches::read( null )->toArray() ), 'no default is left as the plugin\'s' );
+		$this->service( ShopDefaults::class )->save( $defaults );
+
+		$kit                       = KitFactory::kit();
+		$GLOBALS['product_object'] = wc_get_product( $kit->get_id() );
+		ob_start();
+		$this->hooks()->panel();
+		$panel = (string) ob_get_clean();
+
+		// Each switch's control is named as Help me choose's is, by its key, and offers Shop default.
+		$guide = self::named( $panel, 'Help me choose' );
+		self::assertStringEndsWith( '[guide]', $guide );
+		$fields = array( BuildTab::FIELD . '[' . BuildTab::END . ']' => '1' );
+		foreach ( ShopSwitches::SWITCHES as $key ) {
+			$name = substr( $guide, 0, -strlen( '[guide]' ) ) . '[' . $key . ']';
+			self::assertMatchesRegularExpression( '#<(?:select|input)\b[^>]*\bname="' . preg_quote( esc_attr( $name ), '#' ) . '"#', $panel, 'the tab draws ' . $key );
+			$fields[ $name ] = ShopSwitches::SHOP;
+		}
+		$fields = array_merge( self::slotFields( $panel ), $fields );
+		$this->savedAndRead( $kit, $fields );
+		$document = json_decode( (string) get_post_meta( $kit->get_id(), '_cbuild_settings', true ), true );
+		self::assertIsArray( $document );
+		self::assertSame( ShopSwitches::SWITCHES, $document[ ShopSwitches::FOLLOWS ] ?? null, 'every switch follows the shop, in a list 1.9.0 passes over' );
+		self::assertSame( array(), array_filter( array_intersect_key( $document, array_flip( ShopSwitches::SWITCHES ) ), static fn( mixed $value ): bool => ShopSwitches::SHOP === $value ), 'and none is stored as the word the tab sent' );
+		$read = $this->service( Kits::class )->kit( $kit->get_id() );
+		self::assertSame( array( false, false, false, BoardView::Flat ), array( $read?->settings->guided, $read?->settings->swaps, $read?->settings->saves, $read?->settings->board ), 'this release reads the shop\'s values' );
+		// 1.9.0 reads the values beside the list, so the tab's save writes the shop's there (ALL-A-1, D-2902).
+		$before = KitSettings::fromDocument( $document );
+		self::assertSame( array( false, false, false, BoardView::Flat ), array( $before->guided, $before->swaps, $before->saves, $before->board ), 'and so does 1.9.0, which passes the list over' );
+		self::assertSame( array_fill_keys( array( 'view_graphic', 'own_graphic' ), false ), array_intersect_key( $document, array_flip( array( 'view_graphic', 'own_graphic' ) ) ), 'the two KitSettings does not read, stored off too' );
+	}
+
+	/**
+	 * Sends the Build tab's fields for a kit, which saves with no notice and is read by the release before.
+	 *
+	 * @param \WC_Product          $kit    The kit.
+	 * @param array<string, mixed> $fields The tab's fields, by name.
+	 */
+	private function savedAndRead( \WC_Product $kit, array $fields ): void {
+		parse_str( http_build_query( $fields ), $sent );
+		$_POST[ BuildTab::FIELD ] = wp_slash( $sent[ BuildTab::FIELD ] );
+		$this->hooks()->save( $kit );
+		$kit->save();
+		self::assertSame( array(), array_values( \WC_Admin_Meta_Boxes::$meta_box_errors ), 'saved with no notice' );
+
+		self::assertReadByTheReleaseBefore( $kit->get_id() );
+	}
+
+	/**
+	 * Each of a kit's documents, as stored, passes the release before's schema for it.
+	 *
+	 * @param int $kit The kit's ID.
+	 */
+	private static function assertReadByTheReleaseBefore( int $kit ): void {
+		clean_post_cache( $kit );
+		foreach ( self::PREVIOUS as $key => $file ) {
+			$stored = get_post_meta( $kit, $key, true );
+			if ( in_array( $key, array( '_cbuild_picture', '_cbuild_layout' ), true ) && '' === $stored ) {
+				// The release before reads a kit with no picture or layout, with the defaults.
+				continue;
+			}
+			$schema = wp_json_file_decode( dirname( __DIR__ ) . '/Fixtures/previous-schemas/' . $file, array( 'associative' => true ) );
+			self::assertIsArray( $schema, $file );
+			self::assertIsString( $stored, $key );
+			$valid = rest_validate_value_from_schema( json_decode( $stored, true ), $schema, $key );
+			self::assertTrue( $valid, $key . ' fails the release before\'s schema: ' . ( is_wp_error( $valid ) ? $valid->get_error_message() : '' ) );
+		}
+	}
+
+	// The release audit's UPD-7 (D-2281), carried to 1.10.0 (ALL-Q-1, D-2901): the shop's settings as this release
+	// writes them, every one of its settings at its most or at a choice that is not the default, still pass the
+	// release before's `cbuild_settings` schema, so 1.9.0's settings page reads and saves them. Each is saved through
+	// its own port, as the settings page saves it: the uploads' ranges (1.9.0's seven and 1.10.0's free space to keep),
+	// the print settings (1.10.0's six) and the kit switches' defaults (1.10.0's twelve).
+	public function test_the_shops_settings_with_every_setting_of_this_release_pass_the_schema_of_the_release_before(): void {
+		$uploads = array();
+		foreach ( GraphicSettings::RANGES as $key => [ , $most ] ) {
+			$uploads[ $key ] = (string) $most;
+		}
+		$graphics = GraphicSettings::sent( $uploads, GraphicSettings::read( null ) );
+		self::assertSame( array(), $graphics['wrong'] );
+		self::assertNotNull( $graphics['settings'] );
+		$this->service( GraphicTerms::class )->save( $graphics['settings'] );
+
+		$printing = array(
+			PrintSettings::BLEED_KEY   => '0.' . PrintSettings::BLEED_MOST,
+			PrintSettings::REASONS_KEY => implode( "\n", array_fill( 0, PrintSettings::REASONS_MOST, str_repeat( 'r', PrintSettings::REASON_LONGEST ) ) ),
+		);
+		foreach ( PrintSettings::WHOLE as $key => [ , $most ] ) {
+			$printing[ $key ] = (string) $most;
+		}
+		foreach ( PrintSettings::CHOICES as $key => $choices ) {
+			$printing[ $key ] = (string) end( $choices );
+		}
+		self::assertEqualsCanonicalizing( PrintSettings::keys(), array_keys( $printing ), 'every print setting is sent' );
+		$print = PrintSettings::sent( $printing, PrintSettings::read( null ) );
+		self::assertSame( array(), $print['wrong'] );
+		self::assertNotNull( $print['settings'] );
+		self::assertSame( array(), array_intersect_assoc( $print['settings']->values, PrintSettings::read( null )->values ), 'and none at its default' );
+		$this->service( PrintTerms::class )->save( $print['settings'] );
+
+		$defaults = ShopSwitches::read( null );
+		foreach ( ShopSwitches::SWITCHES as $key ) {
+			$defaults = $defaults->with( $key, ShopSwitches::BOARD === $key ? BoardView::Flat->value : false );
+		}
+		$this->service( ShopDefaults::class )->save( $defaults );
+
+		$stored = get_option( Options::SETTINGS );
 		self::assertIsArray( $stored );
 		self::assertSame( 3650, $stored['graphic_ordered_days'] ?? null, 'stored as sent' );
+		self::assertSame( $print['settings']->values, array_intersect_key( $stored, $print['settings']->values ), 'the print settings, stored as sent' );
+		self::assertSame( $defaults->toArray(), $stored[ ShopSwitches::SETTING ] ?? null, 'the switches\' defaults, whole' );
 		$schema = wp_json_file_decode( dirname( __DIR__ ) . '/Fixtures/previous-schemas/settings.json', array( 'associative' => true ) );
 		self::assertIsArray( $schema );
 		$valid = rest_validate_value_from_schema( $stored, $schema, 'cbuild_settings' );

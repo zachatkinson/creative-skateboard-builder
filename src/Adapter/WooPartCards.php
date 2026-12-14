@@ -16,7 +16,6 @@ use CreativeBranding\SkateboardBuilder\Support\BrandTaxonomy;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\PlainText;
 use WC_Product;
-use WP_Post;
 use WP_Term;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -35,6 +34,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The posts are primed in one query (`PartPosts`), and the products that missed in one more.
  *
  * @since 0.4.0
+ *
+ * @phpstan-import-type Card from PartCards
  */
 final class WooPartCards implements PartCards {
 
@@ -108,7 +109,7 @@ final class WooPartCards implements PartCards {
 	 * @since 0.4.0
 	 *
 	 * @param list<int> $ids Parts' IDs.
-	 * @return array<int, array{name: string, url: string, price: string, stock: string, stock_class: string, image: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, photo: bool, large?: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, rating?: array{average: float, count: int}|null}>
+	 * @return array<int, Card>
 	 */
 	public function cards( array $ids ): array {
 		if ( array() === array_filter( $ids, static fn( int $id ): bool => $id > 0 ) ) {
@@ -240,36 +241,15 @@ final class WooPartCards implements PartCards {
 	}
 
 	/**
-	 * When the part and its parent were last saved (`PartPosts::stamp()`), kept for a 1.6.0 container (D-208).
-	 *
-	 * @since 1.0.0
-	 * @api
-	 *
-	 * @param WP_Post $post The part's post.
-	 */
-	public static function stamp( WP_Post $post ): string {
-		return PartPosts::stamp( $post );
-	}
-
-	/**
-	 * Whether a price the shop shows can depend on where the shopper is (`WooPriceContext::byAddress()`), kept for a
-	 * 1.6.0 container and for `WooCart` until X-1 moves it to the `PriceContext` port.
+	 * Whether a price the shop shows can depend on where the shopper is (`WooPriceContext::byAddress()`).
 	 *
 	 * @since 0.5.0
-	 * @api
+	 * @api Nothing of this release calls it: `WooCart` asks `WooPriceContext` itself (the 1.10.0 audit's ALL-E12,
+	 *      D-2979). 1.9.0's `WooCart` does (`tests/Fixtures/previous-release/reaches.json`), and a request that began
+	 *      on 1.9.0 still runs it (D-208). It goes in 1.11.0, with 1.9.0's other removals (D-2584).
 	 */
 	public static function byAddress(): bool {
 		return ( new WooPriceContext() )->byAddress();
-	}
-
-	/**
-	 * What a price and its words depend on beside the part (`WooPriceContext::key()`), kept for a 1.6.0 container (D-208).
-	 *
-	 * @since 0.4.0
-	 * @api
-	 */
-	public static function context(): string {
-		return ( new WooPriceContext() )->key();
 	}
 
 	/**
@@ -312,7 +292,7 @@ final class WooPartCards implements PartCards {
 	 * @param WC_Product $product  The part.
 	 * @param int        $layer    Its layer image, its own or its parent's, or 0.
 	 * @param WC_Product $reviewed The product its reviews are of: itself, or a variation's parent.
-	 * @return array{name: string, url: string, price: string, stock: string, stock_class: string, image: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, photo: bool, large?: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, rating?: array{average: float, count: int}|null}
+	 * @return Card
 	 */
 	private static function card( WC_Product $product, int $layer, WC_Product $reviewed ): array {
 		$availability = $product->get_availability();
@@ -385,7 +365,7 @@ final class WooPartCards implements PartCards {
 	 * A kept card, when it is one: a cache can hand back anything.
 	 *
 	 * @param mixed $kept What the entry holds for a context.
-	 * @return array{name: string, url: string, price: string, stock: string, stock_class: string, image: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, photo: bool, large?: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, rating?: array{average: float, count: int}|null}|null
+	 * @return Card|null
 	 */
 	private static function read( mixed $kept ): ?array {
 		if ( ! is_array( $kept ) ) {

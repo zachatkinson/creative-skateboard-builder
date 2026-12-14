@@ -11,6 +11,7 @@ import { forgetSide } from './turn';
 import { rooted } from './root';
 import { forgetUndo } from './press-undo';
 import { forgetFold } from './press-fold';
+import { forgetEstimate } from './held-room';
 import { forgetAdding } from './cart-actions';
 import { forgetTyping } from './form-actions';
 import { forgetSwapped } from './say';
@@ -37,6 +38,7 @@ export function reset(): void {
 	resetCards();
 	forgetUndo();
 	forgetFold();
+	forgetEstimate();
 	forgetAdding();
 	forgetTyping();
 	forgetSwapped();

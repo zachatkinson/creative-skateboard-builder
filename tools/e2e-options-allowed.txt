@@ -1,0 +1,6 @@
+# The options the browser tests keep under the plugin's own prefix (gate 45 in tools/gates.sh, ALL-M-8). One a line:
+# the name as the test writes it, the decision, and what it is. tools/zip-lifecycle.sh counts every `cbuild_` option as
+# the plugin's, so each of these fails it on a lane site the tests have used until it is renamed outside the prefix
+# (as fixtures/shop.php's e2e_classic_pages_for_cbuild). The list only shrinks: a new name fails the gate, and a name
+# no test uses any more is taken off.
+# Empty since D-3009: every option and transient the tests keep is named e2e_…_for_cbuild.

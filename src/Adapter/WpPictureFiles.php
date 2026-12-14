@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Picture\Composition;
 use CreativeBranding\SkateboardBuilder\Port\PictureBytes;
 use CreativeBranding\SkateboardBuilder\Port\PictureFailure;
 use CreativeBranding\SkateboardBuilder\Port\PictureFiles;
+use CreativeBranding\SkateboardBuilder\Support\FolderFiles;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\StoredNames;
 
@@ -158,8 +159,8 @@ final class WpPictureFiles implements PictureFiles, PictureFailure, PictureBytes
 			return 0;
 		}
 		$files = array();
-		foreach ( (array) glob( $folder['dir'] . '/*' ) as $path ) {
-			$path = (string) $path;
+		// Listed, not matched by a pattern, which the uploads path itself could break (ALL-E8, D-2836).
+		foreach ( FolderFiles::starting( $folder['dir'], '' ) as $path ) {
 			$then = is_file( $path ) ? filemtime( $path ) : false;
 			if ( false !== $then ) {
 				$files[] = array( $then, $path, (int) filesize( $path ) );

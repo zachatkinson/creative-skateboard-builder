@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\TypedWhole;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -83,6 +84,6 @@ final readonly class UploadCap {
 	 * @param string $shown What the field shows.
 	 */
 	private function holds( string $shown ): bool {
-		return $this->bytes > 0 && 1 === preg_match( '/\A\d{1,5}\z/', $shown ) && $this->bytes < (int) $shown * UploadLimits::MEGABYTE;
+		return $this->bytes > 0 && TypedWhole::is( $shown ) && $this->bytes < (int) $shown * UploadLimits::MEGABYTE;
 	}
 }

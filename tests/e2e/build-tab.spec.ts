@@ -1,6 +1,13 @@
-import { test, expect, inLocale, Locator, Page } from './support/test';
+import {
+	test,
+	expect,
+	answered,
+	inLocale,
+	Locator,
+	Page,
+} from './support/test';
 import { axe } from './support/axe';
-import { openProductBoxes } from './support/cli';
+import { openProductBoxes, wp } from './support/cli';
 import { login } from './support/login';
 
 /**
@@ -30,11 +37,10 @@ async function edit( page: Page ) {
 	} );
 }
 
+// The page that answers the save is waited for (TEST-4, D-3001): after a test's first Update the address already says
+// `message=`, so a wait for it was over at once, and what followed read the page the form was on.
 async function update( page: Page ) {
-	await Promise.all( [
-		page.waitForURL( /message=/ ),
-		page.locator( '#publish' ).click(),
-	] );
+	await answered( page, () => page.locator( '#publish' ).click() );
 }
 
 // WooCommerce binds its tabs when its script has run, which at phone width can be after the first click. A click that
@@ -155,9 +161,11 @@ async function slots( page: Page ) {
 	).filter( ( label ) => label !== '' );
 }
 
-// Every box of the product editor open, whatever a test before left (#282, D-2454).
+// Every box of the product editor open, whatever a test before left (#282, D-2454), and the kit written again as the
+// fixture makes it (ALL-K-3, D-3000): each test saves the kit and puts it back as its last step, so one that failed in
+// between left its change for every test after it.
 test.beforeEach( () => {
-	openProductBoxes();
+	openProductBoxes( 'build-tab-kit' );
 } );
 
 // With no script, WooCommerce's product data box shows no tab, and the Build tab's form is posted as the server drew it:
@@ -997,8 +1005,13 @@ test.describe( 'The Build tab', () => {
 		} );
 		const both = board.getByRole( 'radio', {
 			name: 'Both: the 2D picture with View in 3D',
+			exact: true,
 		} );
-		await expect( board.getByRole( 'radio' ) ).toHaveCount( 3 );
+		// From 1.10.0 Shop default first, naming the shop's view (D-2543).
+		await expect( board.getByRole( 'radio' ) ).toHaveCount( 4 );
+		await expect( board.getByRole( 'radio' ).first() ).toHaveAccessibleName(
+			'Shop default (Both: the 2D picture with View in 3D)'
+		);
 		await expect( flat ).toBeChecked();
 		await expect(
 			kit( page ).getByLabel( '3D view', { exact: true } )
@@ -1010,7 +1023,10 @@ test.describe( 'The Build tab', () => {
 		await expect( opens ).toHaveCount( 0 );
 		await solid.check();
 		await expect( tricks ).toBeVisible();
-		await expect( tricks ).toBeChecked();
+		await expect(
+			tricks,
+			"the kit's own On, as the update wrote it (D-2542)"
+		).toHaveValue( '1' );
 		await expect( opens ).toBeVisible();
 		await expect( opens ).toHaveValue( 'build' );
 		await expect( opens.locator( 'option' ) ).toHaveText( [
@@ -1074,22 +1090,24 @@ test.describe( 'The Build tab', () => {
 		await expect( ar ).toHaveCount( 0 );
 		await solid.check();
 		await expect( ar ).toBeVisible();
-		await expect( ar ).toBeChecked();
-		await ar.click();
-		await expect( ar ).not.toBeChecked();
+		// From 1.10.0 the shop's default or the kit's own On or Off (D-2543).
+		await expect( ar ).toHaveValue( '1' );
+		await ar.selectOption( '0' );
+		await expect( ar ).toHaveValue( '0' );
 		await update( page );
 		await expect( page.locator( '#woocommerce_errors' ) ).toHaveCount( 0 );
 		await tab( page );
 		await card( page, 'Layout' );
 		await card( page, '3D view' );
 		await expect( solid ).toBeChecked();
-		await expect( ar ).not.toBeChecked();
-		await ar.click();
+		await expect( ar ).toHaveValue( '0' );
+		await ar.selectOption( 'shop' );
 		await update( page );
 		await tab( page );
 		await card( page, 'Layout' );
 		await card( page, '3D view' );
-		await expect( ar ).toBeChecked();
+		await expect( ar, 'Shop default, kept as saved' ).toHaveValue( 'shop' );
+		await ar.selectOption( '1' );
 		// Back as the kit's other tests find it: the 2D picture.
 		await flat.check();
 		await update( page );
@@ -1136,15 +1154,23 @@ test.describe( 'The Build tab', () => {
 			'Top',
 			'Underside',
 			'Side',
-			'Close up',
 		] ) {
 			await expect(
 				kit( page ).getByLabel( name, { exact: true } )
 			).toBeChecked();
 		}
-		await tricks.click();
+		// From 1.10.0 Close up and the Trick buttons are the shop's default or the kit's own (D-2543).
+		await expect(
+			kit( page ).getByLabel( 'Close up', { exact: true } )
+		).toHaveValue( '1' );
+		await tricks.selectOption( '0' );
 		await expect( ollie ).toHaveCount( 0 );
-		await tricks.click();
+		await tricks.selectOption( 'shop' );
+		await expect(
+			ollie,
+			"the shop's default is on, so the tricks show"
+		).toBeVisible();
+		await tricks.selectOption( '1' );
 		await expect( ollie ).toBeVisible();
 		await axe( page, 'the Build tab, the 3D view card', PANEL );
 		await top.click();
@@ -1200,7 +1226,7 @@ test.describe( 'The Build tab', () => {
 			'build'
 		);
 		await expect( posted ).toHaveValue( 'build' );
-		await graphic.click();
+		await graphic.selectOption( '0' );
 		await expect( opens.locator( 'option' ) ).toHaveText( [
 			'The build, as Reset view shows it',
 		] );
@@ -1229,26 +1255,27 @@ test.describe( 'The Build tab', () => {
 		const share = kit( page ).getByLabel( 'Link to this build', {
 			exact: true,
 		} );
-		await expect( save ).toBeChecked();
-		await expect( share ).toBeChecked();
+		// From 1.10.0 the shop's default or the kit's own On or Off (D-2543).
+		await expect( save ).toHaveValue( '1' );
+		await expect( share ).toHaveValue( '1' );
 		await expect( save ).toHaveAccessibleDescription(
 			/My builds, or offers a way to sign in/
 		);
 		await expect( share ).toHaveAccessibleDescription(
 			/a link shared before still opens/
 		);
-		await save.click();
+		await save.selectOption( '0' );
 		await update( page );
 		await expect( page.locator( '#woocommerce_errors' ) ).toHaveCount( 0 );
 		await tab( page );
 		await card( page, 'Layout' );
-		await expect( save ).not.toBeChecked();
-		await expect( share ).toBeChecked();
-		await save.click();
+		await expect( save ).toHaveValue( '0' );
+		await expect( share ).toHaveValue( '1' );
+		await save.selectOption( '1' );
 		await update( page );
 		await tab( page );
 		await card( page, 'Layout' );
-		await expect( save ).toBeChecked();
+		await expect( save ).toHaveValue( '1' );
 	} );
 
 	// The options audit's B6 (D-651): who chooses assembly, first in the Assembly card, the shopper's for a kit saved
@@ -1406,4 +1433,26 @@ test.describe( 'The Build tab', () => {
 			page.locator( '#post [name^="cbuild_kit"]' )
 		).toHaveCount( 0 );
 	} );
+} );
+
+// Last in the file, so it meets what the tests above saved (ALL-K-3, D-3000): the kit's slots in order, its fee, and
+// the documents it holds, read from the site.
+const stored = (): string =>
+	wp(
+		`eval '$p = get_page_by_path( "build-tab-test-kit", OBJECT, "product" ); $k = new CreativeBranding\\SkateboardBuilder\\Adapter\\KitProduct( $p->ID ); $d = array_filter( $k->documents() ); echo implode( ",", array_column( $d["_cbuild_slots"]["slots"], "key" ) ), " fee ", $d["_cbuild_assembly"]["fee"], " ", implode( ",", array_keys( $d ) );'`
+	);
+
+test( 'the kit is the fixture’s again before each test, whatever the one before it saved', () => {
+	const made =
+		'deck,trucks,wheels,risers,bearings,hardware,grip,extras fee 0 _cbuild_slots,_cbuild_rules,_cbuild_presets,_cbuild_assembly';
+	expect( stored() ).toBe( made );
+	// As a test that failed after its save leaves it: the slots in another order, a fee, and the settings saved.
+	wp(
+		`eval '$p = get_page_by_path( "build-tab-test-kit", OBJECT, "product" ); $k = new CreativeBranding\\SkateboardBuilder\\Adapter\\KitProduct( $p->ID ); $s = $k->document( "_cbuild_slots" ); $s["slots"] = array_reverse( $s["slots"] ); $a = $k->document( "_cbuild_assembly" ); $a["fee"] = "12"; foreach ( array( "_cbuild_slots" => $s, "_cbuild_assembly" => $a, "_cbuild_settings" => array( "schema_version" => 1, "view_3d" => true ) ) as $key => $document ) { CreativeBranding\\SkateboardBuilder\\Adapter\\KitDocuments::write( $k, $key, $document ); } $k->save();'`
+	);
+	expect( stored() ).toBe(
+		'extras,grip,hardware,bearings,risers,wheels,trucks,deck fee 12 _cbuild_slots,_cbuild_rules,_cbuild_presets,_cbuild_assembly,_cbuild_settings'
+	);
+	openProductBoxes( 'build-tab-kit' );
+	expect( stored() ).toBe( made );
 } );

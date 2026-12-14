@@ -1,0 +1,9 @@
+# gitleaks' default rules, with the tests' made-up hex values allowed (D-3122): the counting digits, forwards or
+# backwards, repeated whole, which open nothing. Nothing else is allowed; every other finding still fails the scan.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "The tests' made-up hex tokens"
+regexTarget = "secret"
+regexes = [ '^(0123456789abcdef)+$', '^(fedcba9876543210)+$' ]

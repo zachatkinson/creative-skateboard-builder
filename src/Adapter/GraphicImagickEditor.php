@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
-use CreativeBranding\SkateboardBuilder\Support\SrgbProfile;
+use CreativeBranding\SkateboardBuilder\Support\SrgbFile;
 use Exception;
 use Imagick;
 use WP_Image_Editor_Imagick;
@@ -32,12 +32,15 @@ final class GraphicImagickEditor extends WP_Image_Editor_Imagick {
 
 	/**
 	 * Turn the image to sRGB and drop everything but its pixels. Whether it could. An image with an ICC profile is
-	 * converted from it to the shipped sRGB profile (`SrgbProfile`) before the profile goes, since stripping it alone would read a wide
+	 * converted from it to the shipped sRGB profile (`SrgbFile`) before the profile goes, since stripping it alone would read a wide
 	 * gamut's numbers as sRGB's and dull them (spec review S4, D-2237).
 	 *
 	 * @since 1.9.0
+	 * @since 1.10.0 Given the profile, `$srgb` (D-2735).
+	 *
+	 * @param SrgbFile $srgb The sRGB profile; the shipped one unless given, as 1.9.0's caller gives none.
 	 */
-	public function forget(): bool {
+	public function forget( SrgbFile $srgb = new SrgbFile() ): bool {
 		$image = $this->image;
 		if ( ! $image instanceof Imagick ) {
 			return false;
@@ -45,11 +48,11 @@ final class GraphicImagickEditor extends WP_Image_Editor_Imagick {
 		try {
 			if ( array() !== $image->getImageProfiles( 'icc', false ) ) {
 				// Without the shipped profile the colours cannot be turned, so the graphic is not saved (logged, D-2224).
-				$srgb = SrgbProfile::bytes();
-				if ( null === $srgb ) {
+				$bytes = $srgb->bytes();
+				if ( null === $bytes ) {
 					return false;
 				}
-				$image->profileImage( 'icc', $srgb );
+				$image->profileImage( 'icc', $bytes );
 			} elseif ( Imagick::COLORSPACE_CMYK === $image->getImageColorspace() ) {
 				$image->transformImageColorspace( Imagick::COLORSPACE_SRGB );
 			}

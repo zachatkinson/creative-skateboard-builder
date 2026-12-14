@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front;
 
+use CreativeBranding\SkateboardBuilder\Port\GraphicDecks;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Cart\CartAssets;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
@@ -110,6 +111,28 @@ final class BuilderPage {
 	}
 
 	/**
+	 * Whether a kit offers the shopper's own graphic, asked as the page is drawn (#304); null in a container that
+	 * predates it, which draws the editor's markup as 1.9.0 did (D-208).
+	 *
+	 * @var GraphicDecks|null
+	 */
+	private ?GraphicDecks $decks = null;
+
+	/**
+	 * The same page, its editor of the shopper's own graphic drawn only for a kit whose Your own graphic switch is on
+	 * (#304). Only this release's container calls it (D-208).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param GraphicDecks $decks Whether a kit offers the graphic.
+	 */
+	public function withDecks( GraphicDecks $decks ): self {
+		$page        = clone $this;
+		$page->decks = $decks;
+		return $page;
+	}
+
+	/**
 	 * The builder's markup for a kit, or an empty string where there is none to show.
 	 *
 	 * @since 0.6.0
@@ -144,6 +167,9 @@ final class BuilderPage {
 			);
 			// The root's classes, from the kit's layout (S6-18).
 			$root = self::root( $shown['view'] );
+			// The editor's markup, about 8 KB, only for a kit that offers the graphic (#304). Asked here, as the page is
+			// drawn, not in the view the state route answers too (D-2160).
+			$graphic = $this->decks?->offered( $kit ) ?? true;
 			ob_start();
 			require CBUILD_PATH . 'templates/builder/builder.php';
 			$html = (string) ob_get_clean();
@@ -342,8 +368,8 @@ final class BuilderPage {
 	}
 
 	/**
-	 * What this request sent under `cbuild`, as `RequestedBuild::sent()` reads it. 1.7.0's code reaches it, so it stays
-	 * until 1.10.0 (D-1838).
+	 * What this request sent under `cbuild`, as `RequestedBuild::sent()` reads it. 1.9.0's container lists it
+	 * (`services.json`), so it stays; it goes in 1.11.0 if 1.10.0's list no longer names it (D-1838, D-2584).
 	 *
 	 * @since 0.6.0
 	 * @api 1.6.0's hooks call it while an update runs (PreviousContainerTest, D-208).

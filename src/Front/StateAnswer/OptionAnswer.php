@@ -25,6 +25,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * builds that pick it (S3-8).
  *
  * @since 1.7.0
+ *
+ * @phpstan-import-type Card from \CreativeBranding\SkateboardBuilder\Port\PartCards
  */
 final class OptionAnswer {
 	/**
@@ -40,10 +42,10 @@ final class OptionAnswer {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param State                                                                                                                                                                                                                                                                                                                                          $state   The build's state.
-	 * @param Amounts                                                                                                                                                                                                                                                                                                                                        $amounts Writes an amount as the shop does.
-	 * @param array<int, array{name: string, url: string, price: string, stock: string, stock_class: string, image: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, photo: bool, large?: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, rating?: array{average: float, count: int}|null}> $cards The cards.
-	 * @param array<int, array{width: int, height: int, layers: list<array<string, mixed>>}>                                                                                                                                                                                                                                                                 $boards Each deck drawn alone, by ID.
+	 * @param State                                                                          $state   The build's state.
+	 * @param Amounts                                                                        $amounts Writes an amount as the shop does.
+	 * @param array<int, Card>                                                               $cards The cards.
+	 * @param array<int, array{width: int, height: int, layers: list<array<string, mixed>>}> $boards Each deck drawn alone, by ID.
 	 */
 	public function __construct( private State $state, private Amounts $amounts, private array $cards, private array $boards ) {
 		foreach ( $state->shownPresets() as $at ) {
@@ -118,7 +120,7 @@ final class OptionAnswer {
 	 * A card as an option lists it: without the large photo, which is the picture's alone (#82), and with its rating,
 	 * from 1.3.0, in words beside its numbers, or null (#137, D-392).
 	 *
-	 * @param array{name: string, url: string, price: string, stock: string, stock_class: string, image: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, photo: bool, large?: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, rating?: array{average: float, count: int}|null} $card The part's card.
+	 * @param Card $card The part's card.
 	 * @return array<string, mixed>
 	 */
 	private static function listed( array $card ): array {

@@ -18,8 +18,8 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
+use CreativeBranding\SkateboardBuilder\Tests\Support\PluginFrench;
 use WC_Product_Simple;
-use WP_Locale_Switcher;
 
 /**
  * The 3D view's switch, its view and its template.
@@ -199,18 +199,9 @@ final class ThreeViewTest extends IntegrationTestCase {
 	public function test_the_qr_dialog_says_the_same_in_french_in_both_switch_states(): void {
 		$settings = array( 'view_3d' => true, 'board_view' => '3d' );
 		$sent     = array( 'deck' => (string) $this->deck );
-		add_filter( 'get_available_languages', static fn( array $languages ): array => array_merge( $languages, array( 'fr_CA' ) ) );
-		$GLOBALS['wp_locale_switcher'] = new WP_Locale_Switcher();
-		$GLOBALS['wp_locale_switcher']->init();
-		self::assertTrue( switch_to_locale( 'fr_CA' ) );
-		self::assertTrue( load_textdomain( 'creative-skateboard-builder', CBUILD_PATH . 'languages/creative-skateboard-builder-fr_CA.mo', 'fr_CA' ) );
-		try {
-			$shared = self::rendered( $this->view( $settings, $sent ) );
-			$alone  = self::rendered( $this->view( $settings + array( 'build_link' => false ), $sent ) );
-		} finally {
-			unload_textdomain( 'creative-skateboard-builder' );
-			restore_previous_locale();
-		}
+		[ $shared, $alone ] = PluginFrench::during(
+			fn(): array => array( self::rendered( $this->view( $settings, $sent ) ), self::rendered( $this->view( $settings + array( 'build_link' => false ), $sent ) ) )
+		);
 		foreach ( array( 'Affiche un code pour ouvrir ce montage sur votre téléphone.', 'Balayez le code avec votre téléphone pour voir cette planche en vraie grandeur.', '>Lien vers ce montage</label>', 'alt="Un code QR pour le lien de ce montage"' ) as $said ) {
 			self::assertStringContainsString( $said, $shared, 'with the link: ' . $said );
 		}

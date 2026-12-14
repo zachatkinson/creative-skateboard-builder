@@ -18,6 +18,16 @@ export function uploadsCleared(): void {
 	wp(
 		`eval 'for ( $i = 0; $i < CreativeBranding\\SkateboardBuilder\\Adapter\\CacheTally::BUCKETS; $i++ ) { delete_transient( CreativeBranding\\SkateboardBuilder\\Support\\Options::TRANSIENT_PREFIX . "rate_" . $i ); }'`
 	);
+	graphicsRemoved();
+}
+
+/**
+ * Deletes the shoppers' graphics no order holds, with their posts, whose deletion takes their files: after each test
+ * of a spec that uploads (ALL-M-6, UX-9, D-3005). The editor's Remove button did it before, pressed only where it was
+ * seen and never waited for, and by a French name the plugin does not say, so a test that ended on another page, or in
+ * French, left its graphic on the site.
+ */
+export function graphicsRemoved(): void {
 	cli(
 		`sh -c 'ids="$(wp post list --post_type=cbuild_graphic --post_status=private --post_parent=0 --format=ids)"; [ -z "$ids" ] || wp post delete --force $ids > /dev/null'`
 	);

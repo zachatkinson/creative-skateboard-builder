@@ -10,7 +10,10 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\DeckSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\EditorRefused;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\SpaceRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
@@ -19,12 +22,16 @@ use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 use CreativeBranding\SkateboardBuilder\Front\OverflowedUpload;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Rest\BuildArguments;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
 use CreativeBranding\SkateboardBuilder\Rest\RestNamespace;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\State;
+use CreativeBranding\SkateboardBuilder\Service\UnsavedTypes;
+use CreativeBranding\SkateboardBuilder\Words\EditorWords;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
+use CreativeBranding\SkateboardBuilder\Words\SpaceWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -65,10 +72,14 @@ final class GraphicView {
 	 *
 	 * @since 1.9.0
 	 *
-	 * @param Closure(): ArtPlacing   $placing Places graphics on decks.
-	 * @param Closure(): GraphicTerms $terms   The shop's limits, for the words.
+	 * @param Closure(): ArtPlacing          $placing Places graphics on decks.
+	 * @param Closure(): GraphicTerms        $terms   The shop's limits, for the words.
+	 * @param (Closure(): PrintTerms)|null   $printing From 1.10.0, the shop's printing settings, whose bleed the legend
+	 *                                        names (D-2511); none, 1/8 in.
+	 * @param (Closure(): UnsavedTypes)|null $editors From 1.10.0, the types the shop takes that no editor saves: where
+	 *                                      none is saved, no upload is offered (D-2734); none, it is offered.
 	 */
-	public function __construct( private Closure $placing, private Closure $terms ) {}
+	public function __construct( private Closure $placing, private Closure $terms, private ?Closure $printing = null, private ?Closure $editors = null ) {}
 
 	/**
 	 * The editor's part of the view.
@@ -90,7 +101,8 @@ final class GraphicView {
 		$said    = $shown ? self::said() : '';
 		// The limits the words name, without GD's room, which only the memory refusal names (PERF-5, D-2292).
 		$limits = $shown ? ( $this->terms )()->shown() : null;
-		$words  = self::words( $limits );
+		$words  = self::words( $limits, $shown && null !== $this->printing ? ( $this->printing )()->settings()->bleedMicrometres() : DeckSize::BLEED );
+		$lead   = $this->lead( null !== $placing, $words['lead'] );
 		return array(
 			'shown'     => $shown,
 			'kit'       => $state->id,
@@ -104,7 +116,7 @@ final class GraphicView {
 			'unsaved'   => $words['unsaved'],
 			'uploading' => $words['uploading'],
 			'sending'   => '',
-			'lead'      => $words['lead'],
+			'lead'      => $lead,
 			'accept'    => $words['accept'],
 			'bleed'     => $words['bleed'],
 			'safe'      => $words['safe'],
@@ -119,9 +131,11 @@ final class GraphicView {
 			'removed'   => $words['removed'],
 			// On the deck step, where the deck picked takes no graphic and the shopper's waits for one that does (D-2267).
 			'kept'      => null !== $placing && ! $shown && $placing->waiting( $state ) ? GraphicWords::kept() : '',
-			// On every step, the review's above all: a graphic placed holds the build out of the cart (UX-7, D-2258).
-			'held'      => null === $art ? '' : GraphicWords::held(),
 			'said'      => null === $limits ? '' : $this->spoken( $said, $limits ),
+			// From 1.10.0, where no editor saves any type the shop takes: no upload is offered, which every deck would
+			// refuse, and the template says why (#294's lane audit, 6, D-2734). Asked only where the editor is shown. A
+			// boolean, as a bound `hidden` takes an empty string as present.
+			'closed'    => $shown && null !== $this->editors && ( $this->editors )()->none(),
 			'art'       => $shown && null !== $art ? $art : ArtView::none(),
 			// The editor's addresses, only where it is shown.
 			'routes'    => $shown ? self::routes() : array(
@@ -130,6 +144,18 @@ final class GraphicView {
 				'remove' => '',
 			),
 		);
+	}
+
+	/**
+	 * The editor's lead, from 1.10.0 on the deck step whether or not the editor shows: a deck's press keeps the editor's
+	 * room with its words, so the answer that shows it moves nothing under it (#320, D-3100). The limits are an option
+	 * the site loads with every page, so the step asks the database nothing more.
+	 *
+	 * @param bool   $deck  Whether the build is on the deck step.
+	 * @param string $shown The lead the editor's words have, empty where it is not shown.
+	 */
+	private function lead( bool $deck, string $shown ): string {
+		return '' === $shown && $deck ? GraphicWords::lead( ( $this->terms )()->shown() ) : $shown;
 	}
 
 	/**
@@ -148,8 +174,11 @@ final class GraphicView {
 		}
 		$cards = Cast::items( $step['options'] ?? null );
 		$ids   = array_map( static fn( mixed $card ): int => Cast::int( Cast::map( $card )['id'] ?? null ), $cards );
-		// The kit asked once for the step's decks, not once for each card (D-2451).
-		$taking  = array_flip( ( $this->placing )()->taking( $state->id, ...$ids ) );
+		// The kit asked once for the step's decks, not once for each card (D-2451). Where no editor saves any type the
+		// shop takes, no upload is offered (D-2734), so no card claims one (the walkthrough's D-6, D-2821): the editors
+		// asked only where a deck takes one.
+		$taking  = ( $this->placing )()->taking( $state->id, ...$ids );
+		$taking  = array() !== $taking && null !== $this->editors && ( $this->editors )()->none() ? array() : array_flip( $taking );
 		$options = array();
 		foreach ( $cards as $at => $option ) {
 			$options[] = array( 'graphic' => isset( $taking[ $ids[ $at ] ] ) ? GraphicWords::takes() : '' ) + Cast::map( $option );
@@ -162,9 +191,10 @@ final class GraphicView {
 	 * The editor's fixed words, from the shop's limits, or none where it is not shown and the limits are not read.
 	 *
 	 * @param UploadLimits|null $limits The shop's limits, where the editor is shown.
+	 * @param int               $bleed  The bleed the legend names, in micrometres (D-2511).
 	 * @return array{failed: string, unsaved: string, uploading: string, lead: string, accept: string, bleed: string, safe: string, removed: string}
 	 */
-	private static function words( ?UploadLimits $limits ): array {
+	private static function words( ?UploadLimits $limits, int $bleed ): array {
 		if ( null === $limits ) {
 			return array(
 				'failed'    => '',
@@ -187,7 +217,7 @@ final class GraphicView {
 			'lead'      => GraphicWords::lead( $limits ),
 			'accept'    => implode( ',', array_map( static fn( GraphicType $type ): string => $type->value, $limits->types ) ),
 			// The legend's bleed and safe area, their lengths through the inch's pattern (D-2232).
-			'bleed'     => GraphicWords::bleed(),
+			'bleed'     => GraphicWords::bleed( $bleed ),
 			'safe'      => GraphicWords::safe(),
 			// Said once as Remove graphic takes it off the deck, the file field focused (D-2226).
 			'removed'   => GraphicWords::removed(),
@@ -209,6 +239,8 @@ final class GraphicView {
 			GraphicForm::LIMITED === $said => BuildArguments::tooMany( self::wait() ),
 			GraphicAnswers::STALE === $said => GraphicWords::stale(),
 			GraphicForm::NO_DECK === $said => GraphicWords::noDeck(),
+			SpaceRefused::CODE === $said   => SpaceWords::refused(),
+			EditorRefused::CODE === $said  => EditorWords::refused(),
 			default                        => '',
 		};
 	}

@@ -391,7 +391,8 @@ final class BuilderTest extends TestCase {
 		self::assertSame( '--cbuild-layer-x:2.9412%;--cbuild-layer-y:0%;--cbuild-layer-width:94.1176%;--cbuild-layer-height:100%', $board['layers'][0]['style'], 'an 8 in deck centred on a board as wide as the 8.5 in axle, end to end' );
 		self::assertSame( 'cbuild-board__layer cbuild-board__layer--deck', $board['layers'][0]['classes'] );
 		self::assertSame( array( 'high', 'auto', 'auto' ), array_column( $board['layers'], 'priority' ), 'the deck is fetched first' );
-		self::assertStringStartsWith( '(min-height: 960px) ', $board['layers'][0]['sizes'] );
+		self::assertStringContainsString( ', (min-height: 960px) ', $board['layers'][0]['sizes'] );
+		self::assertStringStartsWith( '(max-width: 560px) calc(', $board['layers'][0]['sizes'], 'the stacked board first (ALL-D-2, D-2977)' );
 		self::assertSame( array( 'image/webp' ), array_column( $board['layers'][0]['sources'], 'type' ) );
 		self::assertSame( $board['layers'][0]['sizes'], $board['layers'][0]['sources'][0]['sizes'] );
 		self::assertSame( array(), $board['layers'][1]['sources'], 'the trucks\' renditions are not made yet' );
@@ -425,16 +426,16 @@ final class BuilderTest extends TestCase {
 		self::assertSame( '--cbuild-board-ratio:2095500 / 8128000', $board['style'], 'an 8.25 in deck, wider than the axle' );
 		self::assertSame(
 			array(
-				'(min-height: 960px) 149px, 15.4688vh',
-				'(min-height: 960px) 144px, 15vh',
-				'(min-height: 960px) 144px, 15vh',
-				'(min-height: 960px) 23px, 2.3031vh',
-				'(min-height: 960px) 23px, 2.3031vh',
-				'(min-height: 960px) 23px, 2.3031vh',
-				'(min-height: 960px) 23px, 2.3031vh',
+				'(max-width: 560px) calc(25.7812vw - 12.375px), (max-width: 1023px) 132px, (min-height: 960px) 149px, 15.4688vh',
+				'(max-width: 560px) calc(25vw - 12px), (max-width: 1023px) 128px, (min-height: 960px) 144px, 15vh',
+				'(max-width: 560px) calc(25vw - 12px), (max-width: 1023px) 128px, (min-height: 960px) 144px, 15vh',
+				'(max-width: 560px) calc(3.8386vw - 1.8425px), (max-width: 1023px) 20px, (min-height: 960px) 23px, 2.3031vh',
+				'(max-width: 560px) calc(3.8386vw - 1.8425px), (max-width: 1023px) 20px, (min-height: 960px) 23px, 2.3031vh',
+				'(max-width: 560px) calc(3.8386vw - 1.8425px), (max-width: 1023px) 20px, (min-height: 960px) 23px, 2.3031vh',
+				'(max-width: 560px) calc(3.8386vw - 1.8425px), (max-width: 1023px) 20px, (min-height: 960px) 23px, 2.3031vh',
 			),
 			array_column( $board['layers'], 'sizes' ),
-			'576 pixels at most, and 60 % of the screen\'s height, times each layer\'s width over the board\'s length: 148.5 and 22.1 are 149 and 23'
+			'576 pixels at most, and 60 % of the screen\'s height, times each layer\'s width over the board\'s length: 148.5 and 22.1 are 149 and 23; and stacked, 512 pixels at most and the window\'s width less 48 (ALL-D-2, D-2977): 19.7 is 20'
 		);
 		self::assertSame(
 			array(
@@ -870,6 +871,11 @@ final class BuilderTest extends TestCase {
 					'onStep'   => true,
 					'onReview' => false,
 					'text'     => 'Next: Wheels',
+					// What the wheels step's Next will say, shown at this one's press (#228, D-2615).
+					'ahead'    => array(
+						'text'  => 'Next: Bearings',
+						'value' => 'bearings',
+					),
 					'form'     => 'cbuild-step-form',
 					'name'     => 'cbuild[step]',
 					'value'    => 'wheels',
@@ -891,6 +897,10 @@ final class BuilderTest extends TestCase {
 				'onStep'   => false,
 				'onReview' => true,
 				'text'     => 'Add to cart',
+				'ahead'    => array(
+					'text'  => '',
+					'value' => '',
+				),
 				'form'     => 'cbuild-review-form',
 				'name'     => '',
 				'value'    => '',
@@ -991,6 +1001,10 @@ final class BuilderTest extends TestCase {
 			array(
 				'value'   => 'trucks',
 				'text'    => 'Next: Trucks',
+				'ahead'   => array(
+					'text'  => 'Next: Wheels',
+					'value' => 'wheels',
+				),
 				'ready'   => false,
 				'missing' => 'Choose your deck first.',
 			),
@@ -1331,11 +1345,13 @@ final class BuilderTest extends TestCase {
 				),
 				'leave'     => array(
 					'shown'   => false,
+					'onward'  => false,
 					'id'      => '',
 					'label'   => '',
 					'checked' => false,
 					'delta'   => '',
 				),
+				'room'      => array( 'style' => '' ),
 				'back'      => array(
 					'shown' => false,
 					'url'   => '',
@@ -1344,6 +1360,10 @@ final class BuilderTest extends TestCase {
 				'next'      => array(
 					'value'   => '',
 					'text'    => '',
+					'ahead'   => array(
+						'text'  => '',
+						'value' => '',
+					),
 					'ready'   => true,
 					'missing' => '',
 				),

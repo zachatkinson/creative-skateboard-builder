@@ -9,14 +9,13 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin;
 
-use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\SpecsForm;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecsLayout;
 use PHPUnit\Framework\TestCase;
 
 /**
  * C-37: PartSpecsLayout was a methodless class carved out for the size gate. Each constant moves to what reads it, the
- * styles to their stylesheet (D-1313) and the pairs to SpecsForm; the class stays, unread by this release, for 1.6.0's
- * PartSpecsPanel, which reads both in the update's request (D-208, D-1450).
+ * styles to their stylesheet (D-1313) and the pairs to SpecsForm. From 1.10.0 the class is empty, kept only because
+ * 1.9.0's container lists it (D-2582).
  */
 final class PartSpecsLayoutTest extends TestCase {
 
@@ -30,8 +29,11 @@ final class PartSpecsLayoutTest extends TestCase {
 		self::assertSame( array(), $readers );
 	}
 
-	public function test_the_previous_releases_pairs_are_the_forms(): void {
-		self::assertSame( PartSpecsLayout::PAIRS, SpecsForm::PAIRS );
-		self::assertContains( array( 'deck_width', 'deck_length' ), SpecsForm::PAIRS );
+	// D-2582: 1.9.0's code reads neither constant (reaches.json), so both go; 1.9.0's container still lists the class
+	// (services.json), with no member, so it stays, empty.
+	public function test_the_class_keeps_no_member(): void {
+		$class = new \ReflectionClass( PartSpecsLayout::class );
+		self::assertSame( array(), $class->getConstants() );
+		self::assertSame( array(), $class->getMethods() );
 	}
 }

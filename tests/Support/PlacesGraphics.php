@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Support;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
@@ -70,6 +71,23 @@ trait PlacesGraphics {
 		$product->save();
 		$this->service( SpecIndexer::class )->index( $product->get_id() );
 		return $product->get_id();
+	}
+
+	/**
+	 * A visitor with a graphic of their own, an 8.5 by 32 in deck's art at 300 DPI, 2,550 by 9,600 pixels, nothing
+	 * placed yet, on the kit offering one and its deck taking it.
+	 *
+	 * @param string $visitor The visitor's session token.
+	 * @param string $token   The graphic's token.
+	 */
+	protected function visitorWith( string $visitor, string $token ): void {
+		add_filter( 'woocommerce_set_cookie_enabled', '__return_false' );
+		wp_set_current_user( 0 );
+		WC()->session->set( GraphicKeys::SESSION, $visitor );
+		WC()->session->set( GraphicKeys::PLACED, null );
+		$this->offer( true );
+		$this->takes( $this->parts['deck'] );
+		$this->graphic( $token, GraphicOwner::session( $visitor )->key, 2550, 9600 );
 	}
 
 	/**

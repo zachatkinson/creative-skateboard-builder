@@ -9,10 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Domain\Graphic;
 
-use function count;
-use function strcmp;
-use function usort;
-
 /**
  * A session keeps at most the shop's count of graphics, five by default; another replaces the oldest no order holds
  * (spec: Your own graphic, Rate). Where an order holds every one, the upload is refused.
@@ -29,23 +25,12 @@ final class GraphicRoom {
 	 * @param list<Graphic> $kept The session's graphics, in the order they were kept: two of the same second go by it.
 	 * @param int           $most How many a session may keep.
 	 * @throws GraphicRefused Where there is no room and an order holds each.
+	 *
+	 * @api Nothing of this release calls it: an upload frees through `GraphicsFreed`, which a build the shopper saved
+	 *      holds from too (D-2745). 1.9.0's GraphicUploads calls it (`src/Service/GraphicUploads.php:109` at v1.9.0),
+	 *      and its code may run on this class in the update's request (D-208).
 	 */
 	public static function replaced( array $kept, int $most ): ?string {
-		if ( count( $kept ) < $most ) {
-			return null;
-		}
-		$free = array();
-		foreach ( $kept as $graphic ) {
-			if ( ! $graphic->ordered() ) {
-				$free[] = $graphic;
-			}
-		}
-		if ( array() === $free ) {
-			$refused = GraphicRefused::because( UploadRefusal::Full );
-			throw $refused;
-		}
-		// A stable sort: two uploaded in the same second keep the order the store kept them in.
-		usort( $free, static fn( Graphic $a, Graphic $b ): int => $a->uploaded <=> $b->uploaded );
-		return $free[0]->token;
+		return GraphicsFreed::of( $kept, $most, array() )[0] ?? null;
 	}
 }

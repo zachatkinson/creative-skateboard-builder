@@ -203,6 +203,12 @@ $-settle: 4s;
 	cursor: pointer;
 }
 
+/* A chip the script hides stays hidden: Upload, once a chosen file is sent at once (D-2749). The chip's own `display`
+   comes after the builder's `[hidden]` and outweighs it. */
+.cbuild .cbuild-chip[hidden] {
+	display: none;
+}
+
 .cbuild .cbuild-chip:hover,
 .cbuild .cbuild-chips__control:hover + .cbuild-chip,
 .cbuild .cbuild-graphic__file:hover::file-selector-button {

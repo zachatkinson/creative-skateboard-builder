@@ -64,9 +64,10 @@ final class WordPressAddress {
 	/**
 	 * An address for HTML: `esc_url()` in its display context.
 	 *
-	 * @param string $url The address.
+	 * @param string            $url       The address.
+	 * @param list<string>|null $protocols The schemes it may have, or null for WordPress's own.
 	 */
-	public static function url( string $url ): string {
+	public static function url( string $url, ?array $protocols = null ): string {
 		if ( '' === $url ) {
 			return '';
 		}
@@ -95,7 +96,7 @@ final class WordPressAddress {
 		}
 		$colon = strpos( $url, ':' );
 		$slash = strcspn( $url, '/?#' );
-		if ( false !== $colon && $colon < $slash && ! in_array( strtolower( substr( $url, 0, $colon ) ), self::PROTOCOLS, true ) ) {
+		if ( false !== $colon && $colon < $slash && ! in_array( strtolower( substr( $url, 0, $colon ) ), $protocols ?? self::PROTOCOLS, true ) ) {
 			return '';
 		}
 		return $url;

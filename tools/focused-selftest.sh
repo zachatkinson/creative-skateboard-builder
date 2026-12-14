@@ -214,6 +214,14 @@ check 'edit assets/src/builder/three/stage.ts "// changed"' \
 	'+ npm run build' "$pw tests/e2e/3d.spec.ts tests/e2e/smoke.spec.ts" '!builder.spec.ts' '!cart.spec.ts'
 check 'edit assets/src/builder/ar-view.ts "// changed"' \
 	"$pw tests/e2e/3d.spec.ts tests/e2e/smoke.spec.ts" '!builder.spec.ts'
+# ALL-J-1 (D-2867): a builder spec written since the map was made is in none of its lists, so no module's line names
+# it. It runs whole with any mapped module, as a spec that grew does: here the map counts no cart.spec.ts.
+jq 'del(.specs["tests/e2e/cart.spec.ts"])' tools/browser-map.json > "$work.older-map.json"
+check 'export CBUILD_BROWSER_MAP="$work.older-map.json"; edit assets/src/builder/three/stage.ts "// changed"' \
+	"$pw tests/e2e/3d.spec.ts tests/e2e/cart.spec.ts tests/e2e/smoke.spec.ts" \
+	'  browser tests/e2e/cart.spec.ts  (the browser map was made before tests/e2e/cart.spec.ts, which runs whole with a builder module)' '!builder.spec.ts'
+unset CBUILD_BROWSER_MAP
+rm -f "$work.older-map.json"
 # S8: the specs run whole and the map's tests are one Playwright run, each whole spec its file's name between spaces.
 check 'edit assets/src/builder/nav.ts "// changed"' \
 	"$pw tests/e2e/builder.spec.ts tests/e2e/cart.spec.ts tests/e2e/smoke.spec.ts -g "\'' builder\.spec\.ts (?:Steps (?:> )?picks a deck|opens the builder)$| cart\.spec\.ts | smoke\.spec\.ts '\' \

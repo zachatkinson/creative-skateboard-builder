@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildAssembly;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Service\State;
@@ -42,7 +43,8 @@ final class PictureView {
 		$board = BoardPicture::board( $picture, $state->id );
 		$top   = BoardPicture::top( $picture, $state->id );
 		return array(
-			'heading'     => __( 'Your board', 'creative-skateboard-builder' ),
+			// A deck's words where the build is a deck alone (walkthrough D-4, D-2825).
+			'heading'     => BuildAssembly::needed( $state->kit, $state->counted() ) ? __( 'Your board', 'creative-skateboard-builder' ) : __( 'Your deck', 'creative-skateboard-builder' ),
 			'description' => Cast::str( $picture['description'] ?? null ),
 			// With nothing picked, the stage says what to do where the board will be; the caption waits for a part.
 			'captioned'   => array() !== Cast::items( $picture['items'] ?? null ),

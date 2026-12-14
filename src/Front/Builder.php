@@ -17,12 +17,13 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\BearingRule;
-use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\UploadLink;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GuideView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangesView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtDrawn;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ProofView;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
@@ -31,6 +32,7 @@ use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Service\StepStop;
+use CreativeBranding\SkateboardBuilder\Service\RiserNeed;
 use CreativeBranding\SkateboardBuilder\Service\StateStep;
 use CreativeBranding\SkateboardBuilder\Service\StepShelf;
 
@@ -96,6 +98,13 @@ final class Builder {
 	 * @var GraphicView|null
 	 */
 	private ?GraphicView $graphic = null;
+
+	/**
+	 * The review's proof of a shopper's own graphic (from 1.10.0, A3).
+	 *
+	 * @var ProofView|null
+	 */
+	private ?ProofView $proof = null;
 
 	/**
 	 * Constructor.
@@ -182,6 +191,20 @@ final class Builder {
 	}
 
 	/**
+	 * The builder with the review's proof of a shopper's own graphic, which the view carries at the review where one
+	 * is placed (A3). Only this release's container calls it (D-208).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param ProofView $proof The proof's view.
+	 */
+	public function withProof( ProofView $proof ): self {
+		$builder        = clone $this;
+		$builder->proof = $proof;
+		return $builder;
+	}
+
+	/**
 	 * What the builder shows at an address, or null when the shop has no such kit.
 	 *
 	 * @since 0.6.0
@@ -233,12 +256,18 @@ final class Builder {
 			$editor          = $this->graphic->of( $state, Cast::str( $view['url'] ?? null ), $art );
 			$view['graphic'] = $editor;
 			$view            = ArtDrawn::onto( $view, $art, true === $editor['shown'] );
-			$view['step']    = $this->graphic->marked( $state, Cast::map( $view['step'] ?? null ) );
+			$view['step']    = UploadLink::onto( $this->graphic->marked( $state, Cast::map( $view['step'] ?? null ) ), $editor );
+			// Where the picked deck's upload is, said after the build on the deck's pick (#295, D-2736, D-2743).
+			$view['status'] = UploadLink::said( Cast::str( $view['status'] ?? null ), $editor, $link );
 			// What the plain form was refused for is an error, said first in the title as the rail's are: without the
 			// script the new page's title is what is announced (UX-5, D-2257).
 			if ( '' !== $editor['said'] ) {
 				$view['title'] = TitleWords::erred( Cast::str( $view['title'] ?? null ) );
 			}
+		}
+		// The proof of the shopper's own graphic, at the review where one is placed (A3, D-2203).
+		if ( null !== $this->proof ) {
+			$view['proof'] = $this->proof->of( $state );
 		}
 		return array(
 			'state'  => $state,
@@ -349,7 +378,7 @@ final class Builder {
 		if ( State::REVIEW !== $step && ! in_array( $step, $steps, true ) ) {
 			$step = array_values( array_intersect( $state->kit->slots->after( $step ), $steps ) )[0] ?? State::REVIEW;
 		}
-		$unseen = self::risersNeeded( $state ) && ! isset( $link->picks[ SlotKey::RISERS ] ) && ! in_array( SlotKey::RISERS, $link->none, true );
+		$unseen = RiserNeed::of( $state ) && ! isset( $link->picks[ SlotKey::RISERS ] ) && ! in_array( SlotKey::RISERS, $link->none, true );
 		foreach ( $state->steps as $about ) {
 			if ( $about->slot->key === $step ) {
 				break;
@@ -439,7 +468,7 @@ final class Builder {
 	 */
 	private static function steps( State $state ): array {
 		$steps    = array();
-		$needed   = self::risersNeeded( $state );
+		$needed   = RiserNeed::of( $state );
 		$included = self::bearingsIncluded( $state );
 		foreach ( $state->steps as $step ) {
 			if ( ( $needed || ! self::skipped( $step ) ) && ! ( $included && SlotKey::BEARINGS === $step->slot->key && null === $step->counted() ) ) {
@@ -459,22 +488,6 @@ final class Builder {
 	 */
 	public static function bearingsIncluded( State $state ): bool {
 		return BearingRule::comesWith( $state->counted()[ SlotKey::WHEELS ] ?? null );
-	}
-
-	/**
-	 * Whether a part the build counts says the wheels need a riser under its trucks.
-	 *
-	 * @param State $state The build's state.
-	 */
-	private static function risersNeeded( State $state ): bool {
-		foreach ( $state->steps as $step ) {
-			foreach ( $step->counted()->findings ?? array() as $finding ) {
-				if ( MessageCode::WheelNeedsRiser === $finding->code ) {
-					return true;
-				}
-			}
-		}
-		return false;
 	}
 
 	/**

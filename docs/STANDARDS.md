@@ -55,7 +55,9 @@ src/
   Install/                Schema, migrations, activation, uninstall
   Hooks/                  Hookables: attach WordPress and WooCommerce hooks to services. No logic
   Rest/  Abilities/  Cli/ The state route, the abilities, wp cbuild
-  Block/  Front/          The Builder block; the builder's markup, its SEO tags
+  Front/                  The Builder block's render; the builder's markup, its SEO tags
+  Words/                  The sentences the builder, the cart, the order and the admin say, through the text domain
+  Wiring/                 What the container builds each class with, one file an area
   Cart/  Order/           Cart lines (Store API, blocks, classic); order items, emails, the Build box, the ticket
   Admin/                  The Build tab, Part specs, Spec tables, the Catalogue check, settings
   Privacy/  Health/       Exporter, eraser and policy text; Site Health
@@ -77,7 +79,7 @@ tools/                    gates.sh, integration/ (PHPUnit 9.6), build, release, 
 - `Front` and `Admin` are layers of their own, and `Front` reads nothing of `Admin`'s (D-1743).
 - The words are a layer of their own, `Words` (`src/Words/`): `Front`, `Admin`, the other presentation layers and `Core` may read them, and they read only `Domain` and `Service`, nothing of `Admin`'s or `Front`'s (SPEC-12, D-2001).
 
-**No template overrides in 1.0.** A template a theme copies becomes an API we would have to version. Themes restyle the builder through its documented classes and custom properties; plugins change its content through filters.
+**No template overrides in 1.0.** A template a theme copies becomes an API we would have to version. Themes restyle the builder through its documented classes and custom properties; plugins change its content through filters. From 1.10.0 there is one exception, outside the builder: the graphic's two email templates, which a theme overrides under `creative-skateboard-builder/emails/`, as it overrides WooCommerce's own emails. They are public and listed in `docs/HOOKS.md` (D-2510).
 
 ## PHP
 
@@ -183,7 +185,7 @@ tools/                    gates.sh, integration/ (PHPUnit 9.6), build, release, 
   - `fieldset` and `legend` per slot;
   - real `<button>`s for actions and links for navigation;
   - images with `alt`, `width`, `height`, `decoding` and the right `loading`.
-- No inline event handlers. Inline `style` is used only to set the builder's custom properties.
+- No inline event handlers. Inline `style` is used only to set the builder's custom properties and, in the graphic editor, the picked deck's own shape, which no stylesheet can know: its frame's `aspect-ratio` and `inline-size` and its outline's `border-radius` (`Front\BuilderView\ArtView`).
 
 ### CSS
 
@@ -229,6 +231,7 @@ tools/                    gates.sh, integration/ (PHPUnit 9.6), build, release, 
 | Integration | PHPUnit 9.6 with the Yoast polyfills in `tools/integration/`, its own Composer project | The WordPress core test suite still calls an API PHPUnit 10 removed (Creative Search D-021; WordPress core ticket [#62004](https://core.trac.wordpress.org/ticket/62004) is open). Integration tests use `set_up()`/`tear_down()` and no PHPUnit 10+ attributes. Register the plugin's Composer loader behind PHPUnit 9.6's (Search D-023) |
 | PHP mutation | Infection 0.35 | `infection-domain.json5` at 100 %, `infection.json5` at 98 % |
 | JavaScript unit | Vitest, jsdom | The store's actions and derived state |
+| JavaScript properties | fast-check in Vitest: `tests/js/property-*.test.ts`, and a block in `graphic-editor.test.ts` and `import-progress.test.ts` (D-2643) | Each decoder of input the page does not control: for any input, a known shape or a refusal, never a throw that escapes |
 | JavaScript mutation | StrykerJS with the Vitest runner | 98 % on the builder's and the admin's scripts |
 | Browser | Playwright, `@axe-core/playwright` | Chromium, WebKit and Firefox at phone, tablet and desktop widths; projects for JavaScript off, fr_CA, right to left and visual snapshots. Firefox on macOS 27 needs the `CFFIXED_USER_HOME` workaround (Search D-022) |
 | Lab performance | Lighthouse CI | The builder page on wp-env, median of five (D-344) |
@@ -242,7 +245,17 @@ tools/                    gates.sh, integration/ (PHPUnit 9.6), build, release, 
 ## Git, versions and releases
 
 - **Branches:** `main` is protected. Each milestone works on its own branch (`m6-builder`) and lands through one pull request, using the template in `.github/`.
+- **Lanes and their landing (D-2720):** a milestone's work runs in lanes, each a worktree on its own branch with its own pair of sites (`tools/lane.sh`). The lead lands them on the milestone's branch in the landing tree, in this order:
+  1. for a big lane, before it lands: `php tools/unit-map.php --out tmp/unit-map.txt` on the landing tree, then the `auditor` agent's lane audit on that lane's diff alone with the map, which names what already does each new unit's job (D-2778). The lane fixes its findings in the lane, and lands after;
+  2. the lanes' commits, cherry-picked or merged;
+  3. `bash tools/land-i18n.sh`, the translations made again once (D-922);
+  4. `bash tools/lane.sh <n> bash tools/focused.sh --landing`, the handback on the landing tree (D-1836), which also holds every decision on the base to the landing tree, title and number (`tools/decisions-kept.sh`, D-2787);
+  5. the push;
+  6. `bash tools/land-done.sh <milestone branch> <worktree>...`, which fetches the branch, refuses while the landing isn't pushed, and removes each lane's worktree, branch and sites whose commits are all on it, naming and keeping any that aren't.
+
+  A landing never stops a lane (D-2779). Steps 3 and 4 run in the lane's checkout and on its sites. So when the lead lands from there, the lane moves at once to a fresh worktree at the same commit and keeps working on whatever needs no site, then takes its lane's sites back once step 4 is done. Every lane brief says the lead removes the lane's worktree after landing, so a lane leaves nothing there it hasn't committed. After the release's tag, `bash tools/release-tidy.sh <tag>` closes out (D-2721), and each milestone's plan starts with `bash tools/tidy.sh --report` (D-2722).
 - **Commits:** an area and an imperative summary (`Cart: keep a build's parts with their parent`), with D-numbers where a decision is involved, as the family's repositories do. Small, each green.
+- **A fix's commit message** carries its test's red run and the deliberate break (D-065), and names what the test covers and what it doesn't: the case it holds, and the inputs, paths, engines or widths it leaves out. A sentence that says more than the test shows overstates the fix, as 12e35d2a's did (D-2426, D-2641).
 - **Versions:**
   - Milestones tag `v0.<n>.0`; milestone 10 tags `v1.0.0` (D-236).
   - Semantic Versioning from 1.0, with the public API rules in `AUDIT.md`.

@@ -6,7 +6,8 @@
 		"wp-content/plugins/woocommerce": "https://downloads.wordpress.org/plugin/woocommerce.11.3.1.zip",
 		"wp-content/plugins/plugin-check": "https://downloads.wordpress.org/plugin/plugin-check.2.2.0.zip",
 		"wp-content/plugins/creative-skateboard-builder": ".",
-		"wp-content/mu-plugins": "./tests/e2e/mu-plugins"
+		"wp-content/mu-plugins": "./tests/e2e/mu-plugins",
+		"wp-cli.yml": "./tools/wp-cli/wp-cli.yml"
 	},
 	"port": 8898,
 	"testsEnvironment": false,

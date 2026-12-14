@@ -19,9 +19,10 @@
 #   bash tools/lane.sh 2 composer test:integration -- --filter PictureFilesTest
 #   bash tools/lane.sh 2 npx playwright test --project=chromium-desktop
 #   bash tools/lane.sh 2 npm run env:stop
+#   bash tools/lane.sh 2 reset          (the sites' leftover graphics and rate counts emptied, tools/lane-reset.sh)
 set -euo pipefail
 usage() {
-	echo "Usage: bash tools/lane.sh <1|2|3> [--no-wait] <command…>" >&2
+	echo "Usage: bash tools/lane.sh <1|2|3> [--no-wait] <command…|reset>" >&2
 	exit 2
 }
 [ $# -ge 2 ] || usage
@@ -54,10 +55,63 @@ if [ "${1:-}" = --no-wait ]; then
 	shift
 fi
 [ $# -ge 1 ] || usage
+# `lane.sh <n> reset`: the lane's sites emptied of the graphics and rate counts the suites pile up (D-2601), in the lane
+# like any command.
+if [ $# -eq 1 ] && [ "$1" = reset ]; then
+	set -- bash "$(dirname "$0")/lane-reset.sh"
+fi
 
 case " ${CBUILD_LANES_HELD:-} " in
 	*" $lane "*) exec "$@" ;; # already ours: the caller's lock covers it
 esac
+
+# The lane's ports in other hands (pipeline item 1, D-2600). A checkout's sites left up after its work landed hold the
+# lane's ports with no lock at all, and the next checkout's start failed on "port is already allocated", or someone
+# stopped them with a bare `docker stop`. So a command is refused while a container publishes one of the lane's ports
+# (its two sites', and its MySQL's where the lane sets them) and is not this checkout's own site. The refusal names the
+# checkout those sites mount, read from the container's plugin folder, and its own stop; a checkout that is gone is
+# named with a stop by its compose project. It is asked before waiting on the lock, so a command never queues behind a
+# lane another checkout's sites hold, and again once the lock is taken, for sites started while it waited. Docker
+# not answering is taken as no containers. CBUILD_DOCKER is tools/lane-ports-selftest.sh's fake.
+checkout="$(cd "$(dirname "$0")/.." && pwd -P)"
+lane_ports=("$CBUILD_PORT" "$CBUILD_TESTS_PORT")
+[ -z "${CBUILD_MYSQL_PORT:-}" ] || lane_ports+=("$CBUILD_MYSQL_PORT" "$CBUILD_TESTS_MYSQL_PORT")
+plugin_folder=/var/www/html/wp-content/plugins/creative-skateboard-builder
+# Docker's answer is split on |, which no name, project or port holds; a tab would collapse an empty project.
+# held_elsewhere: says why, and succeeds, when another checkout's container, or no checkout's, holds one of the ports.
+held_elsewhere() {
+	local rows port id name project ports ids mount real seen=' ' held=1
+	rows="$("${CBUILD_DOCKER:-docker}" ps --format '{{.ID}}|{{.Names}}|{{.Label "com.docker.compose.project"}}|{{.Ports}}' 2> /dev/null)" || return 1
+	for port in "${lane_ports[@]}"; do
+		while IFS='|' read -r id name project ports; do
+			[ -n "$id" ] || continue
+			case "$ports" in *":${port}->"*) ;; *) continue ;; esac
+			case "$seen" in *" ${project:-$id} "*) continue ;; esac
+			seen="${seen}${project:-$id} "
+			mount=''
+			if [ -n "$project" ]; then
+				ids="$(awk -F'|' -v p="$project" '$3 == p { print $1 }' <<< "$rows")"
+				# shellcheck disable=SC2086 # one container ID a word.
+				mount="$("${CBUILD_DOCKER:-docker}" inspect --format "{{range .Mounts}}{{if eq .Destination \"${plugin_folder}\"}}{{println .Source}}{{end}}{{end}}" $ids 2> /dev/null | sed -n '/./{p;q;}')" || true
+			fi
+			if [ -z "$mount" ]; then
+				echo "lane ${lane}: :${port} is held by container ${name}, which is no checkout's site. Stop it, or free the port, before using this lane." >&2
+				held=0
+				continue
+			fi
+			real="$(cd "$mount" 2> /dev/null && pwd -P || true)"
+			[ "$real" != "$checkout" ] || continue
+			if [ -n "$real" ]; then
+				echo "lane ${lane}: :${port} is held by the sites of another checkout, ${real}. Stop them from there: (cd ${real} && bash tools/lane.sh ${lane} npm run env:stop)" >&2
+			else
+				echo "lane ${lane}: :${port} is held by the sites of ${mount}, a checkout that is gone. Stop its containers: docker stop \$(docker ps -q --filter label=com.docker.compose.project=${project})" >&2
+			fi
+			held=0
+		done <<< "$rows"
+	done
+	return "$held"
+}
+if held_elsewhere; then exit 69; fi # EX_UNAVAILABLE
 
 # shellcheck source=tools/lock.sh
 source "$(dirname "$0")/lock.sh"
@@ -88,6 +142,9 @@ until mkdir "$lock" 2> /dev/null; do
 	[ -z "${CBUILD_LOCK_PAUSE:-}" ] || sleep "$CBUILD_LOCK_PAUSE"
 	lock_clear "$lock" "$holder"
 done
+# Only tools/lane-selftest.sh sets this: it holds the script between making its lock and writing its pid, the window in
+# which a waiter that had seen an older lock with no pid used to remove this one (ALL-N-10).
+[ -z "${CBUILD_LOCK_PID_PAUSE:-}" ] || sleep "$CBUILD_LOCK_PID_PAUSE"
 echo "$$" > "$lock/pid"
 printf '%s\n' "$*" > "$lock/command"
 export CBUILD_LANES_HELD="${CBUILD_LANES_HELD:-} $lane"
@@ -115,6 +172,8 @@ forward() {
 }
 trap forward INT TERM
 trap release EXIT
+# Sites another checkout started while this command waited for the lock.
+if held_elsewhere; then exit 69; fi
 # A stop before the command starts: it never starts.
 [ "$stopping" -eq 0 ] || stop
 # In the background so a TERM to this script reaches the command and still releases the lane; `<&0` keeps the

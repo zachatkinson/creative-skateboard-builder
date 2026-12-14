@@ -268,6 +268,34 @@ function cbuild_api_source_const( string $file, string $name ): array {
 	return 1 === preg_match( '/const string ' . preg_quote( $name, '/' ) . " = '([^']+)';/", $source, $found ) ? array( $found[1] ) : array();
 }
 
+/**
+ * Every admin-post action hooked in these files: the name after `admin_post_`, a literal, or a class's constant read
+ * from the file that declares the class (the 1.10.0 audit's DOCS-1, D-2927).
+ *
+ * @param string[] $files PHP files.
+ * @return string[]
+ */
+function cbuild_api_admin_actions( array $files ): array {
+	$actions = array();
+	foreach ( $files as $file ) {
+		if ( ! preg_match_all( "/add_action\\(\\s*'admin_post_(?:(cbuild_[a-z0-9_]+)'|'\\s*\\.\\s*([A-Za-z]+)::([A-Z_]+))/", (string) file_get_contents( $file ), $hooks, PREG_SET_ORDER ) ) {
+			continue;
+		}
+		foreach ( $hooks as $hook ) {
+			if ( '' !== $hook[1] ) {
+				$actions[] = $hook[1];
+				continue;
+			}
+			foreach ( $files as $declares ) {
+				if ( basename( $declares ) === $hook[2] . '.php' ) {
+					$actions = array_merge( $actions, cbuild_api_source_const( $declares, $hook[3] ) );
+				}
+			}
+		}
+	}
+	return cbuild_api_sorted( $actions );
+}
+
 $cbuild_php = cbuild_api_php_files( $cbuild_root );
 // Options::names() lists an option this release added, whose name is on StoredNames (D-1351): loaded first, as no
 // autoloader runs here.
@@ -276,8 +304,12 @@ cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\S
 cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\PackMeta' );
 // Options::postTypes() and ::metaKeys() list the shoppers' graphics' post type and meta, on GraphicKeys from 1.9.0.
 cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\GraphicKeys' );
+// Options::cartKeys() and ::orderItemKeys() list a deck's graphic's keys, on GraphicLineKeys from 1.10.0 (D-2205).
+cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\GraphicLineKeys' );
 // Options::names() lists My builds' address, on MyBuildsAddress from 1.9.0 (#208, D-2192).
 cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\MyBuildsAddress' );
+// Options::names() lists the key graphics' stored names are made with, on GraphicNameKey from 1.10.0 (D-2700).
+cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\GraphicNameKey' );
 $cbuild_options = cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\Options' );
 // The upkeep jobs' group and names (D-1773): the ports it names are loaded first, as there is no autoloader here.
 cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Port\\ImportExpiry' );
@@ -330,7 +362,8 @@ $cbuild_surface = array(
 	// hides above (S10-5, D-1177, D-1705).
 	'shown_order_item_keys' => cbuild_api_sorted( array_values( array_map( 'strval', cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Order\\LineKeys' )?->getConstants() ?? array() ) ) ),
 	'cart_item_fields'      => cbuild_api_list( cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Cart\\CartLineExtension' ), 'fields' ),
-	'settings_keys'         => cbuild_api_list( $cbuild_options, 'settingsKeys' ),
+	// With the shop's switch defaults, the one key kept on a domain class, which Options cannot name (D-2927).
+	'settings_keys'         => cbuild_api_sorted( array_merge( cbuild_api_list( $cbuild_options, 'settingsKeys' ), cbuild_api_source_const( $cbuild_root . '/src/Domain/Kit/ShopSwitches.php', 'SETTING' ) ) ),
 	'rest_routes'           => array_map( static fn( string $r ): string => 'cbuild/v1/' . ltrim( $r, '/' ), cbuild_api_matches( $cbuild_php, "/register_rest_route\\(\\s*(?:self::NAMESPACE|RestNamespace::NAME|'cbuild\\/v1')\\s*,\\s*'([^']+)'/" ) ),
 	// From 1.9.0 also the upload's refusals, an enum of the domain's, and the graphics' stale nonce, a constant the
 	// answers are made from (the 1.9.0 release audit's DOCS-1, D-2316).
@@ -359,7 +392,7 @@ $cbuild_surface = array(
 		cbuild_api_source_const( $cbuild_root . '/src/Front/OverflowedUpload.php', 'SENT' )
 	),
 	'account_endpoints'     => cbuild_api_source_const( $cbuild_root . '/src/Front/SavedBuildHooks.php', 'ENDPOINT' ),
-	'admin_actions'         => cbuild_api_source_const( $cbuild_root . '/src/Order/TicketPage.php', 'ACTION' ),
+	'admin_actions'         => cbuild_api_admin_actions( $cbuild_php ),
 	'list_columns'          => cbuild_api_source_const( $cbuild_root . '/src/Order/OrdersList.php', 'COLUMN' ),
 	'privacy_tools'         => array_merge( cbuild_api_source_const( $cbuild_root . '/src/Privacy/PrivacyHooks.php', 'ID' ), cbuild_api_source_const( $cbuild_root . '/src/Privacy/GraphicPrivacyHooks.php', 'ID' ) ),
 	// The admin screens' script and style handles, which another plugin may load after or take off a screen (M15's
@@ -413,7 +446,7 @@ foreach ( glob( $cbuild_root . '/schema/*.json' ) ?: array() as $cbuild_schema_f
 	$cbuild_digests[ $cbuild_name ] = hash( 'sha256', json_encode( $cbuild_schema, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR ) );
 }
 // Site Health's test ids, which a site's monitoring keys on.
-$cbuild_surface['site_health_tests'] = cbuild_api_matches( (array) glob( $cbuild_root . '/src/Health/*.php' ), "/const (?:string )?TEST_[A-Z_]+\\s*=\\s*'([^']+)'/" ); // Every Site Health test's ID, the graphics' memory note's too (D-2238).
+$cbuild_surface['site_health_tests'] = cbuild_api_matches( (array) glob( $cbuild_root . '/src/Health/*.php' ), "/const (?:string )?TEST(?:_[A-Z_]+)?\\s*=\\s*'([^']+)'/" ); // Every Site Health test's ID, the graphics' memory note's too (D-2238), and one named TEST alone (D-2927).
 
 // Each command's arguments and flags, as its OPTIONS section gives them: `Class::method` to the synopsis.
 $cbuild_synopses = array();
@@ -581,8 +614,10 @@ $cbuild_surface['check_codes'] = cbuild_api_sorted( $cbuild_check_codes );
 // The spec import's codes, which HOOKS.md lists as public: why a file is not read and why a row is not written, each a
 // string constant of the import's, the upload's, the writer's, the stored specs' or the pack's, read from its source
 // (the 1.9.0 audit's ALL-A2-5, D-2441). The import's job and the writer's key for a table's problem are names, not codes.
+// From 1.10.0 also a pack on a size's row and a layer image's, the check's constants and the domain's enum, which the
+// list had left out (the 1.10.0 audit's ALL-S-2, D-2887).
 $cbuild_import_codes = array();
-$cbuild_import_files = array( 'Port/UploadRefused', 'Service/SpecImport', 'Service/SpecWriter', 'Domain/Spec/StoredSpecs', 'Service/PackWheels' );
+$cbuild_import_files = array( 'Port/UploadRefused', 'Service/SpecImport', 'Service/SpecWriter', 'Domain/Spec/StoredSpecs', 'Service/PackWheels', 'Service/PackOnSize', 'Service/LayerCheck', 'Domain/Picture/LayerError' );
 foreach ( $cbuild_import_files as $cbuild_import_file ) {
 	$cbuild_import_path   = $cbuild_root . '/src/' . $cbuild_import_file . '.php';
 	$cbuild_import_source = is_readable( $cbuild_import_path ) ? (string) file_get_contents( $cbuild_import_path ) : '';
@@ -593,6 +628,10 @@ foreach ( $cbuild_import_files as $cbuild_import_file ) {
 			}
 		}
 	}
+	// An enum's cases, as the layer image's errors are written.
+	if ( preg_match_all( "/^\\tcase [A-Za-z]+\\s*=\\s*'([a-z_0-9]+)';/m", $cbuild_import_source, $cbuild_found ) > 0 ) {
+		$cbuild_import_codes = array_merge( $cbuild_import_codes, $cbuild_found[1] );
+	}
 }
 $cbuild_surface['import_codes'] = cbuild_api_sorted( array_values( array_unique( $cbuild_import_codes ) ) );
 // When a group joined the snapshot, where its items shipped before it: the changelog is checked from then on.
@@ -601,7 +640,10 @@ $cbuild_joined = array(
 	'import_codes' => '1.9.0',
 );
 // An item that shipped before the snapshot read it: its released entry is left as it was (D-2316).
-$cbuild_joined_items = array( 'pack_faces_fall_back' => '1.9.0' );
+$cbuild_joined_items = array(
+	'pack_faces_fall_back' => '1.9.0',
+	'pack_on_size'         => '1.10.0',
+);
 
 // Groups that describe another group's items, or whose values are too plain a word to look for in the docs, and are
 // held by the snapshot alone.
