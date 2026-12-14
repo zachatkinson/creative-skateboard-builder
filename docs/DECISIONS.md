@@ -2024,6 +2024,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3368 · The update's seed gives a part its photo in one function, and the update's call reader walks the tokens once · 2026-12-14](#d-3368--the-updates-seed-gives-a-part-its-photo-in-one-function-and-the-updates-call-reader-walks-the-tokens-once--2026-12-14)
 - [D-3369 · The update's admin screens keep a failed page as the upload does, and the two shard splitters are held to one plan · 2026-12-14](#d-3369--the-updates-admin-screens-keep-a-failed-page-as-the-upload-does-and-the-two-shard-splitters-are-held-to-one-plan--2026-12-14)
 - [D-3471 · A workflow step or a script under pipefail pipes on no command whose failure is expected · 2026-12-14](#d-3471--a-workflow-step-or-a-script-under-pipefail-pipes-on-no-command-whose-failure-is-expected--2026-12-14)
+- [D-3510 · SavedBuildsPageTest is split by job, and its customers are one trait CompareBuildsTest shares · 2026-12-14](#d-3510--savedbuildspagetest-is-split-by-job-and-its-customers-are-one-trait-comparebuildstest-shares--2026-12-14)
 
 ## The decisions
 
@@ -28123,5 +28124,23 @@ And `tools/integration-shards.php` and `tools/e2e-shards.mjs` are the same greed
 - **The gate.** Gate 24 also refuses, in a workflow step or a script under pipefail, a command whose errors go to `/dev/null` and whose output is piped on, unless the pipeline ends in `|| true` or `|| :` or the line says why in a `# pipe-safe:` comment. Sending the errors away is the sign the writer is expected to fail; it is the shape of both failed steps and of every one the sweep found.
 
 **Tests.** `tools/gates-selftest.sh`: a script and a step each counting a silenced find are refused, and a clean snippet with the folder looked for first, a silenced `docker port` ended `|| true` and a silenced find read whole passes. Red, with gate 24 as it was: "Gates self-test: gate 24 did not reject 24-a-silenced-find-into-a-count.sh." and "… 24-a-step-silenced-find.yml.". Gate 24 on the tree is clean; ShellCheck, the workflows' lint and the self-tests of the scripts changed (gates, lane-reset, apt-mirror, pre-commit, site-tools, canary-issue, tidy, wp-env-retry, upgrade-releases) pass.
+
+**Status:** Accepted.
+
+### D-3510 · SavedBuildsPageTest is split by job, and its customers are one trait CompareBuildsTest shares · 2026-12-14
+
+**Context.** `tools/focused.sh` picks integration tests by whole class: a change to a class runs every test class that names it, or names a helper that does. `SavedBuildsPageTest` held 32 tests of five jobs, 71.9 s in CI, so a change to My builds' list, its account address or Undo ran all of them (`work/m21/SPLIT-CANDIDATES.md`, item 1).
+
+**Decision.** It is split by what each test proves, every test kept with its name and body:
+
+- `SaveBuildTest` (8): Save build on the review, its nonce, a kit that saves none, and the page holding a nonce kept out of page caches.
+- `SavedBuildOpenTest` (3): a saved build opened in the builder, checked again for its owner, and an address that names no UUID.
+- `SavedBuildChangesTest` (8): Rename, Delete and Undo, each by its own nonce, and another customer's or a guessed UUID.
+- `MyBuildsListTest` (10): the list's rows, controls, pictures, styles and queries.
+- `MyBuildsEndpointTest` (3): the account endpoint and its address in Account endpoints.
+
+What they share, the two customers, My builds' hooks, the posted form and the page read back, is one trait, `Tests\Support\PostsSavedBuildForms`. `CompareBuildsTest` set its customers up with a copy of the same lines, a clone the duplication gate listed; it now uses the trait, aliasing its `set_up()` under its own, and the clone is gone from the baseline. Each new class names only the plugin's classes its own tests use, so `focused.sh` picks it for those alone. `tools/integration-shards.json` gives each its share of the old 71.9 s by its count of tests; the next weighing (D-1539) measures them.
+
+**Tests.** 32 tests before and after (8 + 3 + 8 + 10 + 3), and `CompareBuildsTest` 10 before and after. The citations in `docs/SECURITY.md`, `docs/A11Y.md`, `docs/PRIVACY.md`, `infection.json5` and two unit tests' docblocks name the class that now holds each test.
 
 **Status:** Accepted.

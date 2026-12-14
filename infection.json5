@@ -185,7 +185,7 @@
 			// PlacementRouteTest prove a draft, private or no kit takes nothing (SEC-6, D-2282).
 			"Adapter/WooGraphicDecks.php",
 			"Adapter/WooGraphicOwners.php",
-			// WooCommerce's session: SavedBuildsPageTest opens a saved build without a graphic, which must set no cookie
+			// WooCommerce's session: SavedBuildOpenTest opens a saved build without a graphic, which must set no cookie
 			// while the page draws, and GraphicEditorTest places and removes (D-2150).
 			"Adapter/WooPlacedArts.php",
 			// WC() and its session, started where a REST request has none (D-2108): ShopperTest starts it where WooCommerce
@@ -435,10 +435,11 @@
 			// The builder block's root: WP_HTML_Tag_Processor and get_block_wrapper_attributes(). BuilderPageTest (TEST-1,
 			// D-2140).
 			"Front/BlockWrapper.php",
-			// My builds' save: the nonce, the signed-in customer and DONOTCACHEPAGE. SavedBuildsPageTest (TEST-1, D-2140).
+			// My builds' save: the nonce, the signed-in customer and DONOTCACHEPAGE. SaveBuildTest, SavedBuildOpenTest and
+			// MyBuildsListTest (TEST-1, D-2140).
 			"Front/SaveBuildState.php",
 			// My builds' rename, delete and undo forms: the request, each build's nonce and wc_add_notice(); what they do is
-			// SavedBuildActs', which is mutated. SavedBuildsPageTest (TEST-1, D-2140, D-2141).
+			// SavedBuildActs', which is mutated. SavedBuildChangesTest (TEST-1, D-2140, D-2141).
 			"Front/SavedBuildForms.php",
 			// The editor's plain form: the request, the graphics' nonce, $_FILES and wp_safe_redirect(). What it decides is
 			// GraphicUploads', ArtPlacing's and OverflowedUpload's, each mutated. GraphicEditorTest (D-2155, D-2222).
@@ -552,7 +553,8 @@
 			// branch is whether WooCommerce answered with a product. CheckScreenTest (D-2141).
 			"CreativeBranding\\SkateboardBuilder\\Admin\\Check\\FindingRows::about",
 			// My builds' hooks: the account endpoint's rewrite and page, its styles, and the request's forms and Undo.
-			// SavedBuildsPageTest; vars(), menu() and title() are mutated.
+			// SaveBuildTest, SavedBuildChangesTest, MyBuildsListTest and MyBuildsEndpointTest; vars(), menu() and title() are
+			// mutated.
 			"CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildHooks::register",
 			"CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildHooks::page",
 			"CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildHooks::styles",
@@ -561,7 +563,7 @@
 			"CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildHooks::answer",
 			"CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildHooks::undo",
 			"CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildHooks::url",
-			// My builds' rows: WC_DateTime, wc_get_product() and the deck's product image. SavedBuildsPageTest; open(), name(),
+			// My builds' rows: WC_DateTime, wc_get_product() and the deck's product image. MyBuildsListTest; open(), name(),
 			// named() and entry() are mutated.
 			"CreativeBranding\\SkateboardBuilder\\Front\\MyBuildsView::rows",
 			"CreativeBranding\\SkateboardBuilder\\Front\\MyBuildsView::row",

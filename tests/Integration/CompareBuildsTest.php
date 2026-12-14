@@ -20,7 +20,6 @@ use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use CreativeBranding\SkateboardBuilder\Support\Tables;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use DOMElement;
 use DOMXPath;
@@ -32,9 +31,9 @@ use DOMXPath;
  */
 final class CompareBuildsTest extends CartTestCase {
 
-	private int $ana;
-
-	private int $ben;
+	use \CreativeBranding\SkateboardBuilder\Tests\Support\PostsSavedBuildForms {
+		set_up as private customersSetUp;
+	}
 
 	/**
 	 * A second set of wheels that fits, dearer than the first.
@@ -42,13 +41,7 @@ final class CompareBuildsTest extends CartTestCase {
 	private int $wheels;
 
 	public function set_up(): void {
-		parent::set_up();
-		global $wpdb;
-		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i', Tables::builds() ) );
-		$this->ana = self::factory()->user->create( array( 'role' => 'customer', 'user_email' => 'shopper+1@example.com' ) );
-		$this->ben = self::factory()->user->create( array( 'role' => 'customer', 'user_email' => 'shopper+2@example.com' ) );
-		$this->service( SavedBuildHooks::class )->register();
-
+		$this->customersSetUp();
 		$first   = wc_get_product( $this->parts['wheels'] );
 		$product = new \WC_Product_Simple();
 		$product->set_name( 'Other wheels' );
@@ -60,12 +53,6 @@ final class CompareBuildsTest extends CartTestCase {
 		$this->service( SpecIndexer::class )->index( $product->get_id() );
 		$this->wheels = $product->get_id();
 		$this->service( Kits::class )->forget();
-	}
-
-	public function tear_down(): void {
-		$_GET = array();
-		wp_set_current_user( 0 );
-		parent::tear_down();
 	}
 
 	/**

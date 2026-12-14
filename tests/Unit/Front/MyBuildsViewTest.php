@@ -52,7 +52,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * TEST-1 (D-2140): what My builds' view decides with no WordPress. Its rows read WooCommerce's dates and products, and
- * SavedBuildsPageTest draws them in wp-env.
+ * MyBuildsListTest draws them in wp-env.
  */
 final class MyBuildsViewTest extends TestCase {
 
