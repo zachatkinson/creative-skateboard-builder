@@ -36,7 +36,7 @@ final class GraphicReadRateTest extends TestCase {
 	 */
 	public static function limits(): array {
 		return array(
-			'the least, whatever the shop set' => array( BuildTerms::RATE_MIN, 600 ),
+			'the least, whatever the shop set' => array( \CreativeBranding\SkateboardBuilder\Service\RouteTerms::RATE_MIN, 600 ),
 			'five times a higher limit'        => array( 300, 1500 ),
 		);
 	}
@@ -44,7 +44,7 @@ final class GraphicReadRateTest extends TestCase {
 	#[DataProvider( 'limits' )]
 	public function test_the_read_past_the_most_waits_out_the_minute_and_the_next_minute_counts_again( int $limit, int $most ): void {
 		$settings        = new InMemoryShopSettings();
-		$settings->terms = BuildTerms::read( array( BuildTerms::RATE => $limit ) );
+		$settings->terms = BuildTerms::read( array( \CreativeBranding\SkateboardBuilder\Service\RouteTerms::RATE => $limit ) );
 		$clock           = new FakeClock( self::NOW );
 		$rate            = new GraphicReadRate( new InMemoryTally(), $clock, $settings );
 		$waits           = array();

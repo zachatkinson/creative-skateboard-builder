@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Service\PlacementRate;
+use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryTally;
@@ -43,7 +44,7 @@ final class PlacementRateTest extends TestCase {
 	}
 
 	public function test_five_times_the_shops_limit_are_taken_and_the_next_waits_out_the_minute(): void {
-		$this->settings->terms = BuildTerms::read( array( BuildTerms::RATE => 200 ) );
+		$this->settings->terms = BuildTerms::read( array( RouteTerms::RATE => 200 ) );
 		$this->clock->advance( 17 );
 		self::assertSame( 1000, $this->taken( 'cb007109', 1001 ) );
 		self::assertSame( 43, $this->rate->wait( 'cb007109' ) );
@@ -53,7 +54,7 @@ final class PlacementRateTest extends TestCase {
 	}
 
 	public function test_never_fewer_than_a_drag_sends_in_a_minute(): void {
-		$this->settings->terms = BuildTerms::read( array( BuildTerms::RATE => BuildTerms::RATE_MIN ) );
+		$this->settings->terms = BuildTerms::read( array( RouteTerms::RATE => RouteTerms::RATE_MIN ) );
 		self::assertSame( 600, $this->taken( 'cb007109', 601 ) );
 		self::assertSame( 600, PlacementRate::LEAST );
 		self::assertSame( 5, PlacementRate::TIMES );
