@@ -73,12 +73,16 @@ final class ProofWords {
 	 * @param ReviewState $state    Where staff's review stands.
 	 * @param bool        $refunded Whether a refusal refunded the deck: not on an order not paid (D-2692).
 	 * @param int         $days     The days a one-off deck adds.
+	 * @param bool        $byHand   Whether a refusal's refund is recorded but the payment method can't send it, so the
+	 *                              shop pays it back (D-2826, walkthrough D-7, D-3133).
 	 */
-	public static function ordered( ReviewState $state, bool $refunded, int $days ): string {
+	public static function ordered( ReviewState $state, bool $refunded, int $days, bool $byHand = false ): string {
 		if ( ReviewState::Refused === $state ) {
-			return $refunded
-				? __( 'The shop can\'t print it, and has refunded the deck.', 'creative-skateboard-builder' )
-				: __( 'The shop can\'t print it. Nothing was taken for the deck, so there is nothing to refund.', 'creative-skateboard-builder' );
+			return match ( true ) {
+				$refunded && $byHand => __( 'The shop can\'t print it, and will pay you back for the deck.', 'creative-skateboard-builder' ),
+				$refunded            => __( 'The shop can\'t print it, and has refunded the deck.', 'creative-skateboard-builder' ),
+				default              => __( 'The shop can\'t print it. Nothing was taken for the deck, so there is nothing to refund.', 'creative-skateboard-builder' ),
+			};
 		}
 		if ( ReviewState::Approved === $state ) {
 			/* translators: %s: the returns notice, "A one-off deck can't be returned unless it arrives faulty." */

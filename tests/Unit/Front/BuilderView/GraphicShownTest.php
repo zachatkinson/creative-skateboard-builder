@@ -111,7 +111,7 @@ final class GraphicShownTest extends TestCase {
 	// address or, in an email, its inline part.
 	public function test_the_picture_is_the_graphic_whole_in_its_box_from_an_address_or_an_inline_part(): void {
 		self::assertSame(
-			'<img src="https://shop.test/graphic.webp" width="480" height="300" alt="Your own graphic" class="a b" style="object-fit:contain" loading="lazy" decoding="async" />',
+			'<img src="https://shop.test/graphic.webp" width="480" height="300" alt="Your own graphic" class="a b" style="aspect-ratio:480/300;object-fit:contain" loading="lazy" decoding="async" />',
 			GraphicShown::img( 'https://shop.test/graphic.webp', 'Your own graphic', 'a b', 480, 300 )
 		);
 		self::assertStringStartsWith( '<img src="cid:cbuild-graphic-aaaa" width="48" height="48" alt=""', GraphicShown::img( 'cid:cbuild-graphic-aaaa', '', '', 48, 48 ) );

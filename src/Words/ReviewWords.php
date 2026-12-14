@@ -155,9 +155,11 @@ final class ReviewWords {
 	 * @param ReviewState $state    Where the review stands.
 	 * @param bool        $refunded Whether a refusal refunded the deck (D-2692).
 	 * @param bool        $printed  Whether the line has a print file.
+	 * @param bool        $byHand   Whether a refusal's refund is recorded but not sent, for staff to pay back (D-2826):
+	 *                              then it says so, as the Your own graphic box does (walkthrough D-7, D-3133).
 	 */
-	public static function workshop( ReviewState $state, bool $refunded, bool $printed ): string {
-		$said = array( __( 'The deck is custom printed with the shopper\'s own graphic.', 'creative-skateboard-builder' ), self::state( $state, $refunded ) );
+	public static function workshop( ReviewState $state, bool $refunded, bool $printed, bool $byHand = false ): string {
+		$said = array( __( 'The deck is custom printed with the shopper\'s own graphic.', 'creative-skateboard-builder' ), self::state( $state, $refunded, $byHand ) );
 		if ( ReviewState::Approved === $state ) {
 			$said[] = $printed
 				? __( 'Its print file is made.', 'creative-skateboard-builder' )

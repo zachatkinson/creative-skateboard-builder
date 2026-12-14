@@ -1893,6 +1893,12 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3121 · The tests' wait for an answer's pictures leaves out a picture the browser is not rendering · 2026-12-13](#d-3121--the-tests-wait-for-an-answers-pictures-leaves-out-a-picture-the-browser-is-not-rendering--2026-12-13)
 - [D-3122 · gitleaks allows the tests' made-up hex tokens · 2026-12-13](#d-3122--gitleaks-allows-the-tests-made-up-hex-tokens--2026-12-13)
 - [D-3123 · The migrations write a kit's documents alone, never the whole product · 2026-12-13](#d-3123--the-migrations-write-a-kits-documents-alone-never-the-whole-product--2026-12-13)
+- [D-3130 · The board picture's graphic keeps its given size on a theme that sizes every image · 2026-12-13](#d-3130--the-board-pictures-graphic-keeps-its-given-size-on-a-theme-that-sizes-every-image--2026-12-13)
+- [D-3131 · The graphic's picture after the review keeps its box's shape by aspect-ratio · 2026-12-13](#d-3131--the-graphics-picture-after-the-review-keeps-its-boxs-shape-by-aspect-ratio--2026-12-13)
+- [D-3132 · An email's pictures of the graphic keep their `cid:` and the art's shape · 2026-12-13](#d-3132--an-emails-pictures-of-the-graphic-keep-their-cid-and-the-arts-shape--2026-12-13)
+- [D-3133 · A refusal the shop pays back by hand says so in the Build box, the ticket and the deck's order line · 2026-12-13](#d-3133--a-refusal-the-shop-pays-back-by-hand-says-so-in-the-build-box-the-ticket-and-the-decks-order-line--2026-12-13)
+- [D-3134 · The deck's order line is written without an entity a plain-text email drops · 2026-12-13](#d-3134--the-decks-order-line-is-written-without-an-entity-a-plain-text-email-drops--2026-12-13)
+- [D-3135 · The Build box and the ticket say a deck sold alone is a deck · 2026-12-13](#d-3135--the-build-box-and-the-ticket-say-a-deck-sold-alone-is-a-deck--2026-12-13)
 - [D-3150 · A part's first press gives a bare stage the strip its answer makes it · 2026-12-13](#d-3150--a-parts-first-press-gives-a-bare-stage-the-strip-its-answer-makes-it--2026-12-13)
 
 ## The decisions
@@ -26558,6 +26564,70 @@ Each module's state stays in the module that changes it, so nothing is shared by
 **Decision.** `WooKitMeta::write()`, which only the migrations call, saves the product's meta alone (`WC_Data::save_meta_data()`), so no migration can change a kit's type, price or status in any request. `ShopSwitchesTest` runs the migration with the class hook taken away, as activation has it.
 
 **Evidence.** The test failed before ("still a kit", `simple` for `cbuild_kit`) and passes after; `tools/upgrade.sh` from 1.0.0: "kits 3 of 10, presets 2 of 2 priced", Upgrade passes.
+
+**Status:** Accepted.
+
+### D-3130 · The board picture's graphic keeps its given size on a theme that sizes every image · 2026-12-13
+
+**Context.** The 1.10.0 walkthrough's N3 (blocker, the demo runs Kadence). After Fill to edges the stage's 2D board showed bare wood on Kadence and Storefront, while the editor showed the art. The board's graphic layer image (`.cbuild-board__layer--graphic > .cbuild-board__image`) is placed by `cbuild-placed-art` in a `:where()` rule at no weight. Kadence's `img{height:auto;max-width:100%}` and WooCommerce's `.woocommerce img` rule outweigh it, so a graphic wider than the deck's box was drawn no wider than the box with its height dropped, off the box: on Kadence at 1280 px 161 by 108 at -399 in a box 161 wide. D-2946 fixed the editor's two images and the proof, not this one.
+
+**Decision.** `.cbuild-board__layer--graphic > img.cbuild-board__image` holds `inline-size`, `block-size`, `max-inline-size: none` and `max-block-size: none`, at a class and an element more than WooCommerce's rule, as D-2946 holds the editor's. Only the geometry; the look stays at no weight. No `!important` (gate 34). The deck-photo variant (`.cbuild-picture__art > img`) already holds its size at two classes (D-2828).
+
+**Tests.** `graphic-editor.spec.ts` "draws the board picture's graphic at the size and place it is given on kadence, filled to the edges" and "on storefront": once the layer's width share is past 100 %, the image is laid out at the width, height and offset its percentages give against its box, within 1.5 px. Red without the rule, chromium-desktop: "the board's graphic's width: 129.719 drawn, 686.4298812919999 given" (Kadence), "122.188 drawn, 646.578329584 given" (Storefront).
+
+**Status:** Accepted.
+
+### D-3131 · The graphic's picture after the review keeps its box's shape by aspect-ratio · 2026-12-13
+
+**Context.** The 1.10.0 walkthrough's N1 (should-fix). On order received (Storefront) and My account's view-order (Twenty Twenty-Five) a deck-shaped graphic was drawn about 300 by 1150 px. `GraphicShown::img()` gives `width="300" height="300"` and `object-fit:contain`, and the theme's `img{height:auto}` makes the height follow the loaded image's own shape, so the box is as tall as the art. The same picture is the cart's, the Build box's and the ticket's.
+
+**Decision.** The picture's own style holds the box's shape: `aspect-ratio:<width>/<height>` beside `object-fit:contain`. With a theme's `height:auto` the height follows the box's width at that ratio, and a theme's `max-width:100%` still narrows it, keeping the shape; the art is drawn whole inside. An inline style, not a sheet: the picture is printed on the order's pages, the cart and the admin, under several handles, and the attribute sizes are the box. A theme that sets an image's height outright still can.
+
+**Tests.** `proof.spec.ts` "the order shows the graphic, its deck line says it, and the Build box says the deck is custom printed": the 1300 by 5000 graphic on order received is drawn no larger than its 300 px box. Red without the style, chromium-desktop: "the order's graphic drawn 300 by 1153.84375 in a 300 px box". `GraphicShownTest` holds the markup.
+
+**Status:** Accepted.
+
+### D-3132 · An email's pictures of the graphic keep their `cid:` and the art's shape · 2026-12-13
+
+**Context.** The 1.10.0 walkthrough's N2 (should-fix), on every order email of an order with the shopper's own graphic. (a) The deck line's 48 px thumbnail had `src="cbuild-graphic-<token>"`, its `cid:` gone, so every mail app showed a broken image. WooCommerce prints a line's thumbnail through `wp_kses_post()` (templates/emails/email-order-items.php:80 and :166, WooCommerce 11.3.1), which strips a scheme not in `wp_allowed_protocols()`; that list takes the `kses_allowed_protocols` filter only until `wp_loaded` has run (wp-includes/functions.php:7482, WordPress 7.2), and an order's email is written after it. The kit line's 300 px picture is printed by an action, unfiltered, and kept it. (b) WooCommerce's inliner gives every image `height:auto` and `max-width:100%`, so the kit line's square box became 262 by 1008 and the thumbnail 48 by 96, as tall as the art.
+
+**Decision.**
+
+- `GraphicMail::img()` replaces `cid()`: it names the inline part and draws the picture at the art's own shape inside a square box of the side given, from the graphic's width and height, the longer side the box's. With the inliner's `height:auto` the height follows that shape, and a mail app that reads no `object-fit` or `aspect-ratio` (Gmail, Outlook) draws it unstretched.
+- At `phpmailer_init`, where the mail's parts are added, the scheme goes back on the attribute `src="<part name>"` for each part this email named, and on nothing else. The part's name holds the graphic's 32-digit token, so it matches no other attribute.
+- Considered and not taken: adding `cid` to `kses_allowed_protocols` for the whole site, which would change every `wp_kses()` call of every plugin to fix one email; dropping the thumbnail, which D-2815 shows; and a template override, which the plugin keeps none of.
+
+**Tests.** `GraphicBuildShownTest::test_the_emails_pictures_name_their_inline_part_and_keep_the_graphics_shape`: the on-hold email, sent with line images shown, has two pictures of the graphic, each `src="cid:cbuild-graphic-<token>"`, each at the 2550 by 9600 graphic's shape, 300 and 48 tall. Red without the fix: "each named by its inline part", the second `'cbuild-graphic-cccc…'`; with the scheme put back but the square box: "300 by 300, Failed asserting that 1 matches expected 0.265625". Each is a deliberate break of its half.
+
+**Status:** Accepted.
+
+### D-3133 · A refusal the shop pays back by hand says so in the Build box, the ticket and the deck's order line · 2026-12-13
+
+**Context.** The 1.10.0 walkthrough's D-7, not fixed by D-2826. Order 241, paid by cheque, whose gateway sends no refunds, then refused: the Your own graphic box, its notice and the refusal email's lead said nothing was paid back and the shop pays the shopper, but four places said the deck was refunded. The Build box and the assembly ticket ("Refused, and the deck refunded.") read `ReviewWords::workshop()`, which called `state()` without `byHand`; the shopper's view-order and every email's deck line ("The shop can't print it, and has refunded the deck.") read `ProofWords::ordered()`, which had no `byHand` at all.
+
+**Decision.** `workshop()` and `ordered()` take the review's `byHand` and say what happened: to staff, the box's own words, "Refused. Nothing was paid back, as the payment method can't send refunds. Pay the shopper back yourself."; to the shopper, "The shop can't print it, and will pay you back for the deck.", as the refusal email's lead says it. `WorkshopView` and `GraphicLineSaid` pass it. A refusal that took nothing still says there is nothing to refund.
+
+**Tests.** `GraphicBuildShownTest::test_a_refusal_the_shop_pays_back_by_hand_is_said_so_wherever_the_deck_is_named`: the Build box, the ticket, the order details table (order received and view-order) and the on-hold, processing, completed and new order emails, HTML and plain text. Red: "the box", the box's words holding "Refused, and the deck refunded."; break of the shopper's half (`GraphicLineSaid` as it was): "the order received page and My account's view-order", "has refunded the deck". Unit: `ProofWordsTest`, `ReviewWordsTest`.
+
+**Status:** Accepted.
+
+### D-3134 · The deck's order line is written without an entity a plain-text email drops · 2026-12-13
+
+**Context.** The 1.10.0 walkthrough's N4 (minor): the plain-text emails read "A one-off deck cant be returned unless it arrives faulty." `GraphicLineSaid` gave the line's `display_value` as `wpautop( esc_html( $said ) )`, and `esc_html()` writes the apostrophe as `&#039;`. WooCommerce's plain-text clean-up turns the entities it knows into characters and drops any other (`WC_Email::$plain_search`, class-wc-email.php:216, applied at :914); `&#039;` is not on its list. The HTML email and the pages decode it and were right. D-222's precedent: `EmailPicture` writes a plain-text email's build through `wp_kses()` for the same reason.
+
+**Decision.** The line's `display_value` is `wpautop( wp_kses( $said, array() ) )`: no tag survives, a stray `<` is written as `&lt;`, which the clean-up knows, and an apostrophe stays a character.
+
+**Tests.** `GraphicBuildShownTest::test_the_plain_text_emails_deck_line_keeps_its_apostrophes`, on the on-hold email's content as sent, after the clean-up. Red without the fix: "Your own graphic: Printed once the shop approves it. A one-off deck cant be".
+
+**Status:** Accepted.
+
+### D-3135 · The Build box and the ticket say a deck sold alone is a deck · 2026-12-13
+
+**Context.** The rest of the 1.10.0 walkthrough's D-4, after D-2825 (minor). For a deck sold alone (order 245, kit 236), the shopper's pages said "Your deck" and named no assembly, but the Build box and the assembly ticket still said "1 board, not assembled. The parts ship as they are.": a deck alone has no parts besides itself.
+
+**Decision.** `WorkshopWords::assembled()` takes whether the build is a deck sold alone and then says "1 deck, sold on its own, with nothing to assemble." (plural: decks). `WorkshopView` says a build is one when it is not assembled and the deck is the only slot sold with a part, which D-2825's `BuildAssembly` leaves unassembled whatever the kit says. The ticket page's heading, "Assembly tickets", names the page for every order and stays.
+
+**Tests.** `GraphicBuildShownTest::test_the_build_box_and_the_ticket_say_a_deck_sold_alone_is_a_deck`, a kit with the deck required and the rest optional, its deck ordered alone. Red: "the box", the words "Complete 1 board, not assembled. The parts ship as they are. …". Unit: `WorkshopWordsTest`.
 
 **Status:** Accepted.
 

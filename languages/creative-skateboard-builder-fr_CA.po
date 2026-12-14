@@ -8377,3 +8377,15 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#. translators: %s: a number of decks, each sold alone, with no other part.
+#: src/Order/WorkshopWords.php:237
+#, php-format
+msgid "%s deck, sold on its own, with nothing to assemble."
+msgid_plural "%s decks, sold on their own, with nothing to assemble."
+msgstr[0] "%s planche, vendue seule, sans rien à assembler."
+msgstr[1] "%s planches, vendues seules, sans rien à assembler."
+
+#: src/Words/ProofWords.php:82
+msgid "The shop can't print it, and will pay you back for the deck."
+msgstr "La boutique ne peut pas l’imprimer, et vous remboursera la planche."

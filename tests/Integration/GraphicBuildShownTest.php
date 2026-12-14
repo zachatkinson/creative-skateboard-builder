@@ -152,6 +152,50 @@ final class GraphicBuildShownTest extends CartTestCase {
 		self::assertStringNotContainsString( 'cid:', $email->get_content_plain() );
 	}
 
+	/**
+	 * The 1.10.0 walkthrough's N2 (D-3132): the deck line's thumbnail passes through WooCommerce's `wp_kses_post()`,
+	 * which took its `cid:` scheme off, so every mail app showed a broken image; and the inliner's `height:auto` with
+	 * `max-width:100%` drew the kit line's 300 px graphic 262 by 1008, as tall as the art is, past its box. Each picture
+	 * of the graphic is named by its inline part and given the art's own shape inside its box, so a mail app that sizes
+	 * images by their width draws it in the box, and one that reads no `object-fit` draws it unstretched.
+	 */
+	public function test_the_emails_pictures_name_their_inline_part_and_keep_the_graphics_shape(): void {
+		$order = $this->ordered();
+		$this->file();
+		reset_phpmailer_instance();
+		$shown = static fn( array $args ): array => array( 'show_image' => true ) + $args;
+		add_filter( 'woocommerce_email_order_items_args', $shown );
+		$email = WC()->mailer()->get_emails()['WC_Email_Customer_On_Hold_Order'] ?? null;
+		self::assertInstanceOf( WC_Email::class, $email );
+		try {
+			$email->trigger( $order->get_id(), $order );
+		} finally {
+			remove_filter( 'woocommerce_email_order_items_args', $shown );
+		}
+		$sent = tests_retrieve_phpmailer_instance()->get_sent();
+		self::assertNotFalse( $sent );
+		$tags   = new \WP_HTML_Tag_Processor( (string) $sent->body );
+		$images = array();
+		while ( $tags->next_tag(
+			array(
+				'tag_name'   => 'IMG',
+				'class_name' => 'cbuild-email-graphic',
+			)
+		) ) {
+			$images[] = array( (string) $tags->get_attribute( 'src' ), (int) $tags->get_attribute( 'width' ), (int) $tags->get_attribute( 'height' ) );
+		}
+		self::assertCount( 2, $images, 'the kit line\'s picture and the deck line\'s thumbnail' );
+		self::assertSame( array_fill( 0, 2, 'cid:cbuild-graphic-' . self::TOKEN ), array_column( $images, 0 ), 'each named by its inline part' );
+		$boxes = array();
+		foreach ( $images as [ , $width, $height ] ) {
+			// The graphic is 2550 by 9600: in a square box, as tall as the box and as wide as its shape gives.
+			self::assertEqualsWithDelta( 2550 / 9600, $width / $height, 0.02, $width . ' by ' . $height );
+			$boxes[] = $height;
+		}
+		sort( $boxes );
+		self::assertSame( array( 48, 300 ), $boxes );
+	}
+
 	public function test_an_email_after_one_with_a_graphic_carries_none_of_it(): void {
 		$order = $this->ordered();
 		$this->file();
@@ -192,6 +236,26 @@ final class GraphicBuildShownTest extends CartTestCase {
 		self::assertSame( array(), array_filter( $deck->get_all_formatted_meta_data( '' ), static fn( object $meta ): bool => 'Your own graphic' === $meta->display_key ) );
 	}
 
+	/**
+	 * The 1.10.0 walkthrough's N4 (D-3134): the plain-text email read "A one-off deck cant be returned". WooCommerce's
+	 * clean-up of a plain-text email drops an entity it does not know (class-wc-email.php:216, :914), and the deck's
+	 * line was escaped to `&#039;`. The email as it is sent, after the clean-up, keeps the apostrophe.
+	 */
+	public function test_the_plain_text_emails_deck_line_keeps_its_apostrophes(): void {
+		$order = $this->ordered();
+		$email = WC()->mailer()->get_emails()['WC_Email_Customer_On_Hold_Order'] ?? null;
+		self::assertInstanceOf( WC_Email::class, $email );
+		$type              = $email->email_type;
+		$email->email_type = 'plain';
+		$email->object     = $order;
+		try {
+			$sent = trim( (string) preg_replace( '/\s+/', ' ', $email->get_content() ) );
+		} finally {
+			$email->email_type = $type;
+		}
+		self::assertStringContainsString( 'Your own graphic: Printed once the shop approves it. A one-off deck can\'t be returned unless it arrives faulty.', $sent );
+	}
+
 	public function test_the_orders_deck_line_says_where_the_graphic_stands_once_staff_decide(): void {
 		$order = $this->ordered();
 		$deck  = self::line( $order, 'deck' );
@@ -222,6 +286,67 @@ final class GraphicBuildShownTest extends CartTestCase {
 		self::assertStringContainsString( 'Assembly time: Two business days An assembled board comes back as parts.', $after );
 	}
 
+	/**
+	 * The 1.10.0 walkthrough's D-7 (D-3133): order 241, paid by cheque, a gateway that sends no refunds, then refused.
+	 * The Your own graphic box said nothing was paid back and the shop pays the shopper, but the Build box, the ticket,
+	 * the shopper's view-order and every email's deck line said the deck was refunded. Each says what happened.
+	 */
+	public function test_a_refusal_the_shop_pays_back_by_hand_is_said_so_wherever_the_deck_is_named(): void {
+		$order = $this->ordered();
+		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$deck = self::line( $order, 'deck' );
+		$deck->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->refuse( 'Not ours.', 1, new DateTimeImmutable( '2026-12-10 12:00:00', new DateTimeZone( 'UTC' ) ), true, true )?->toArray() );
+		$deck->save();
+		$staff = 'The deck is custom printed with the shopper\'s own graphic. Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself.';
+		foreach ( array( 'box' => $this->box( $order ), 'ticket' => $this->ticket( $order ) ) as $where => $html ) {
+			self::assertStringContainsString( $staff, self::words( $html ), 'the ' . $where );
+			self::assertStringNotContainsString( 'the deck refunded', self::words( $html ), 'the ' . $where );
+		}
+		$fresh = wc_get_order( $order->get_id() );
+		self::assertInstanceOf( WC_Order::class, $fresh );
+		$shopper = 'Your own graphic: The shop can\'t print it, and will pay you back for the deck.';
+		ob_start();
+		woocommerce_order_details_table( $fresh->get_id() );
+		$said = array( 'the order received page and My account\'s view-order' => self::words( (string) ob_get_clean() ) );
+		foreach ( array( 'WC_Email_Customer_On_Hold_Order', 'WC_Email_Customer_Processing_Order', 'WC_Email_Customer_Completed_Order', 'WC_Email_New_Order' ) as $class ) {
+			$email = WC()->mailer()->get_emails()[ $class ] ?? null;
+			self::assertInstanceOf( WC_Email::class, $email );
+			$email->object                = $fresh;
+			$said[ $class . ' as HTML' ]  = self::words( $email->get_content_html() );
+			$said[ $class . ' as text' ]  = self::words( $email->get_content_plain() );
+		}
+		foreach ( $said as $where => $words ) {
+			self::assertStringContainsString( $shopper, $words, $where );
+			self::assertStringNotContainsString( 'has refunded the deck', $words, $where );
+		}
+	}
+
+	/**
+	 * The 1.10.0 walkthrough's D-4 remainder (D-3135): a deck sold alone, from a kit with the deck required and the rest
+	 * optional, was "1 board, not assembled. The parts ship as they are." in the Build box and on the ticket. It is a
+	 * deck, as the shopper read it (D-2825), with nothing to assemble.
+	 */
+	public function test_the_build_box_and_the_ticket_say_a_deck_sold_alone_is_a_deck(): void {
+		$kit   = wc_get_product( $this->kit );
+		self::assertNotFalse( $kit );
+		$slots = KitDocuments::read( $kit, Options::META_KIT_SLOTS );
+		self::assertIsArray( $slots );
+		self::assertIsArray( $slots['slots'] );
+		foreach ( $slots['slots'] as $at => $slot ) {
+			self::assertIsArray( $slot );
+			$slots['slots'][ $at ]['required'] = 'deck' === $slot['key'];
+		}
+		KitDocuments::write( $kit, Options::META_KIT_SLOTS, $slots );
+		$kit->save();
+		$order = $this->ordered( array( 'deck' => $this->picks()['deck'] ) );
+		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		foreach ( array( 'box' => $this->box( $order ), 'ticket' => $this->ticket( $order ) ) as $where => $html ) {
+			$words = self::words( $html );
+			self::assertStringContainsString( '1 deck, sold on its own, with nothing to assemble.', $words, 'the ' . $where );
+			self::assertStringNotContainsString( 'The parts ship as they are.', $words, 'the ' . $where );
+		}
+	}
+
 	public function test_the_build_box_and_the_ticket_say_the_deck_is_custom_printed_and_where_its_review_stands(): void {
 		$order = $this->ordered();
 		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
@@ -250,14 +375,16 @@ final class GraphicBuildShownTest extends CartTestCase {
 
 	/**
 	 * The usual build, its graphic placed and confirmed, in the cart.
+	 *
+	 * @param array<string, int>|null $picks The picks, or null for the whole build.
 	 */
-	private function carted(): void {
+	private function carted( ?array $picks = null ): void {
 		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
 		$added = $this->store(
 			array(
 				'id'     => $this->kit,
 				'cbuild' => array(
-					'picks'  => $this->picks(),
+					'picks'  => $picks ?? $this->picks(),
 					'proof'  => true,
 					'rights' => true,
 				),
@@ -268,9 +395,11 @@ final class GraphicBuildShownTest extends CartTestCase {
 
 	/**
 	 * The build ordered by the classic checkout.
+	 *
+	 * @param array<string, int>|null $picks The picks, or null for the whole build.
 	 */
-	private function ordered(): WC_Order {
-		$this->carted();
+	private function ordered( ?array $picks = null ): WC_Order {
+		$this->carted( $picks );
 		$id = WC()->checkout()->create_order(
 			array(
 				'billing_first_name' => 'Sam',

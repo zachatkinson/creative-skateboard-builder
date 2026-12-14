@@ -78,7 +78,8 @@ final class GraphicShown {
 	 * A picture of a build with the shopper's graphic, wherever it is shown after the review: its display copy whole,
 	 * in a box of the size given, never the stock deck (#288, D-2815). The cart's lines, the order's own page, the
 	 * emails, the Build box and the assembly ticket each draw it here, from `address()` or, in an email, its inline
-	 * part (D-2816).
+	 * part (D-2816). The box keeps its shape by `aspect-ratio`: a theme's `img{height:auto}` drew a deck-shaped graphic
+	 * as tall as it is, about 300 by 1150 on the order's page, as wide as the box (the 1.10.0 walkthrough's N1, D-3131).
 	 *
 	 * @since 1.10.0
 	 *
@@ -90,7 +91,7 @@ final class GraphicShown {
 	 */
 	public static function img( string $src, string $alt, string $classes, int $width, int $height ): string {
 		return sprintf(
-			'<img src="%1$s" width="%2$d" height="%3$d" alt="%4$s" class="%5$s" style="object-fit:contain" loading="lazy" decoding="async" />',
+			'<img src="%1$s" width="%2$d" height="%3$d" alt="%4$s" class="%5$s" style="aspect-ratio:%2$d/%3$d;object-fit:contain" loading="lazy" decoding="async" />',
 			esc_url( $src, array( 'http', 'https', 'cid' ) ),
 			$width,
 			$height,
