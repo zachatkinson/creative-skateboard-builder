@@ -2902,7 +2902,7 @@ describe( 'keeping focus clear of the phone bar', () => {
 		 ).callbacks.init();
 		const scrolled: string[] = [];
 		const box = ( top: number, bottom: number ) => () =>
-			( { top, bottom } ) as DOMRect;
+			( { top, bottom, width: 320, height: bottom - top } ) as DOMRect;
 		const bar = document.querySelector< HTMLElement >( '.cbuild-bar' )!;
 		bar.getBoundingClientRect = box( barTop, barTop + 68 );
 		bar.getClientRects = () =>
@@ -2918,6 +2918,38 @@ describe( 'keeping focus clear of the phone bar', () => {
 		const { below, scrolled } = page( 632 );
 		reveal( { target: below } as unknown as FocusEvent );
 		expect( scrolled ).toEqual( [ '{"block":"nearest"}' ] );
+	} );
+
+	// #355: WebKit at 320 by 180, the stage and the bar static, left a card's radio reached by Tab wholly below the
+	// screen. Focus that lands on a control no pixel of which is on the screen brings it in; one partly seen, as a
+	// press lands on, is left where the shopper put it.
+	it( 'brings a control wholly off the screen into view where the browser has not, and leaves one partly seen', () => {
+		let { below, scrolled } = page( -1 );
+		const height = Object.getOwnPropertyDescriptor( window, 'innerHeight' );
+		Object.defineProperty( window, 'innerHeight', {
+			value: 180,
+			configurable: true,
+		} );
+		try {
+			reveal( { target: below } as unknown as FocusEvent );
+			expect( scrolled ).toEqual( [ '{"block":"nearest"}' ] );
+			( { below, scrolled } = page( -1 ) );
+			below.getBoundingClientRect = () =>
+				( {
+					top: 150,
+					bottom: 194,
+					width: 320,
+					height: 44,
+				} ) as DOMRect;
+			reveal( { target: below } as unknown as FocusEvent );
+			expect( scrolled, 'a control partly seen' ).toEqual( [] );
+		} finally {
+			if ( height ) {
+				Object.defineProperty( window, 'innerHeight', height );
+			} else {
+				Reflect.deleteProperty( window, 'innerHeight' );
+			}
+		}
 	} );
 
 	it( 'leaves a control the bar does not cover, the bar itself, and a page with no bar alone', () => {
