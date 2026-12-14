@@ -13,7 +13,6 @@ use CreativeBranding\SkateboardBuilder\Privacy\GraphicArchive;
 use CreativeBranding\SkateboardBuilder\Privacy\GraphicPrivacyAnswers;
 use CreativeBranding\SkateboardBuilder\Privacy\RunningSites;
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KeptGraphics;
 use PHPUnit\Framework\TestCase;
