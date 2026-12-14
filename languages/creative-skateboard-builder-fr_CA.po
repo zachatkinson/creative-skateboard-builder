@@ -7807,9 +7807,17 @@ msgstr "Raison du refus"
 msgid "Choose a reason"
 msgstr "Choisir une raison"
 
-#: templates/admin/order-graphic.php:78
+#: src/Words/ReviewWords.php:185
 msgid "Refuse and refund the deck"
 msgstr "Refuser et rembourser la planche"
+
+#: src/Words/ReviewWords.php:184
+msgid "Refuse; pay the shopper back by hand"
+msgstr "Refuser ; remboursez le client vous-même"
+
+#: src/Words/ReviewWords.php:183
+msgid "Refuse; nothing to refund, as the order isn't paid"
+msgstr "Refuser ; rien à rembourser, car la commande n’est pas payée"
 
 #: templates/admin/order-graphic.php:83
 msgid "Download the print file"
