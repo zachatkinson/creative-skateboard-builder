@@ -144,10 +144,8 @@ final class Sentences {
 			/* translators: %s: a file's name. */
 			LayerCheck::NOT_FOUND => sprintf( __( 'Layer image was not saved: no image in the Media Library has the file name "%s". Upload the image first, or check its file name.', 'creative-skateboard-builder' ), $parts[0] ),
 			LayerCheck::AMBIGUOUS => '' === IdList::of( $parts[1] ?? '' )
-				/* translators: %s: a file's name. */
-				? sprintf( __( 'Layer image was not saved: more than one image in the Media Library has the file name "%s". Use the ID of the one you mean.', 'creative-skateboard-builder' ), $parts[0] )
-				/* translators: 1: a file's name. 2: the attachment IDs of the images with that name, such as 12, 40. */
-				: sprintf( __( 'Layer image was not saved: more than one image in the Media Library has the file name "%1$s" (IDs %2$s). Use the ID of the one you mean.', 'creative-skateboard-builder' ), $parts[0], IdList::of( $parts[1] ?? '' ) ),
+				? /* translators: %s: a file's name. */ sprintf( __( 'Layer image was not saved: more than one image in the Media Library has the file name "%s". Use the ID of the one you mean.', 'creative-skateboard-builder' ), $parts[0] )
+				: /* translators: 1: a file's name. 2: the attachment IDs of the images with that name, such as 12, 40. */ sprintf( __( 'Layer image was not saved: more than one image in the Media Library has the file name "%1$s" (IDs %2$s). Use the ID of the one you mean.', 'creative-skateboard-builder' ), $parts[0], IdList::of( $parts[1] ?? '' ) ),
 			/* translators: %s: a file's media type, such as image/jpeg. */
 			LayerError::WrongType->value => sprintf( __( 'Layer image was not saved: it is %s, and a layer must be a PNG, WebP or AVIF with a transparent background. Export the cut-out as one of those.', 'creative-skateboard-builder' ), $parts[0] ),
 			/* translators: %s: a file's media type, such as image/avif. */
@@ -240,15 +238,11 @@ final class Sentences {
 	private static function blocked( string $field, string $part, string $rule, string $preset, string $message ): string {
 		if ( MessageCode::SpecMissing->value === $message ) {
 			return in_array( '', array( $part, $rule ), true )
-				/* translators: %s: a field's name. */
-				? sprintf( __( '%s: the part chosen lacks a spec that one of the kit\'s rules reads, so the builder does not offer it. Fill it in on its Part specs.', 'creative-skateboard-builder' ), $field )
-				/* translators: 1: a field's name. 2: a product's name. 3: a rule's name, such as Wheels clear the trucks. */
-				: sprintf( __( '%1$s: %2$s lacks a spec that the rule "%3$s" reads, so the builder does not offer it. Fill it in on its Part specs.', 'creative-skateboard-builder' ), $field, $part, $rule );
+				? /* translators: %s: a field's name. */ sprintf( __( '%s: the part chosen lacks a spec that one of the kit\'s rules reads, so the builder does not offer it. Fill it in on its Part specs.', 'creative-skateboard-builder' ), $field )
+				: /* translators: 1: a field's name. 2: a product's name. 3: a rule's name, such as Wheels clear the trucks. */ sprintf( __( '%1$s: %2$s lacks a spec that the rule "%3$s" reads, so the builder does not offer it. Fill it in on its Part specs.', 'creative-skateboard-builder' ), $field, $part, $rule );
 		}
 		return in_array( '', array( $part, $rule, $preset ), true )
-			/* translators: %s: a field's name. */
-			? sprintf( __( '%s: the part chosen does not fit the preset\'s other parts. One of the kit\'s rules does not let them go together.', 'creative-skateboard-builder' ), $field )
-			/* translators: 1: a field's name. 2: a product's name. 3: a rule's name, such as Wheels clear the trucks. 4: a preset's name. */
-			: sprintf( __( '%1$s: %2$s does not fit the other parts of "%4$s". The rule "%3$s" does not let them go together.', 'creative-skateboard-builder' ), $field, $part, $rule, $preset );
+			? /* translators: %s: a field's name. */ sprintf( __( '%s: the part chosen does not fit the preset\'s other parts. One of the kit\'s rules does not let them go together.', 'creative-skateboard-builder' ), $field )
+			: /* translators: 1: a field's name. 2: a product's name. 3: a rule's name, such as Wheels clear the trucks. 4: a preset's name. */ sprintf( __( '%1$s: %2$s does not fit the other parts of "%4$s". The rule "%3$s" does not let them go together.', 'creative-skateboard-builder' ), $field, $part, $rule, $preset );
 	}
 }
