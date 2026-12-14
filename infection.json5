@@ -420,7 +420,8 @@
 			"Adapter/WpUuids.php",
 			"Front/Delivery.php",
 			// The builder's page (Zach, 12 November 2026, D-146): the Interactivity API and the template, the block's
-			// registration and template_redirect, and wp_validate_redirect(). Each is proven by BuilderPageTest in wp-env.
+			// registration and template_redirect, and wp_validate_redirect(). Each is proven in wp-env: the page by
+			// BuilderPageTest and BuilderFailureTest, the block and the redirect by BuilderKitPageTest.
 			// What the builder shows is decided in Front\Builder and BuilderView, which are mutated.
 			"Front/BuilderPage.php",
 			"Front/PageHooks.php",
@@ -432,8 +433,8 @@
 			// Front\BuilderPlace's. Proven by
 			// BuilderSeoTest and BuilderYoastTest (Zach, 12 November 2026, D-147).
 			"Front/SeoHooks.php",
-			// The builder block's root: WP_HTML_Tag_Processor and get_block_wrapper_attributes(). BuilderPageTest (TEST-1,
-			// D-2140).
+			// The builder block's root: WP_HTML_Tag_Processor and get_block_wrapper_attributes(). BuilderKitPageTest
+			// (TEST-1, D-2140).
 			"Front/BlockWrapper.php",
 			// My builds' save: the nonce, the signed-in customer and DONOTCACHEPAGE. SaveBuildTest, SavedBuildOpenTest and
 			// MyBuildsListTest (TEST-1, D-2140).

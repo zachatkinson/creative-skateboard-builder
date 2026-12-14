@@ -2026,6 +2026,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3471 · A workflow step or a script under pipefail pipes on no command whose failure is expected · 2026-12-14](#d-3471--a-workflow-step-or-a-script-under-pipefail-pipes-on-no-command-whose-failure-is-expected--2026-12-14)
 - [D-3510 · SavedBuildsPageTest is split by job, and its customers are one trait CompareBuildsTest shares · 2026-12-14](#d-3510--savedbuildspagetest-is-split-by-job-and-its-customers-are-one-trait-comparebuildstest-shares--2026-12-14)
 - [D-3511 · WheelPackTest is split by job, and the clones it held are shared helpers · 2026-12-14](#d-3511--wheelpacktest-is-split-by-job-and-the-clones-it-held-are-shared-helpers--2026-12-14)
+- [D-3512 · BuilderPageTest is split by job, and the builder's parts are one trait four tests share · 2026-12-14](#d-3512--builderpagetest-is-split-by-job-and-the-builders-parts-are-one-trait-four-tests-share--2026-12-14)
 
 ## The decisions
 
@@ -28157,5 +28158,20 @@ What they share, the two customers, My builds' hooks, the posted form and the pa
 - `tools/integration-shards.json` gives each new class its share of the old 63.0 s by its count of tests.
 
 **Tests.** 9 tests before and after (4 + 3 + 1 + 1); `WheelFaceCheckTest` 2 and `BushingColourTest` 1, before and after. `docs/SECURITY.md`, `docs/PRIVACY.md`, `infection.json5` and `PackFormTest`'s docblock name the class that now holds each test.
+
+**Status:** Accepted.
+
+### D-3512 · BuilderPageTest is split by job, and the builder's parts are one trait four tests share · 2026-12-14
+
+**Context.** `BuilderPageTest` held 49 tests, 81.4 s in CI, the suite's longest class: the page as a whole, the step, the picture, the review and phone bar, the title, a failed render and where the builder is drawn (`work/m21/SPLIT-CANDIDATES.md`, item 3). `focused.sh` ran all 49 for a change to any class one of them named. Seven clones the duplication baseline listed against it, its kit's decks and trucks, its slots and its `part()`, were copies `StateRouteTest`, `BuildAbilitiesTest` and `StartButtonTest` also held, and `CartTestCase` made its parts with the same lines.
+
+**Decision.**
+
+- **Seven classes by job**, each test kept with its name and body: `BuilderPageTest` (6: regions, the store's state and nonce, queries, text printed as text, nofollow), `BuilderStepTest` (15), `BuilderPictureTest` (5), `BuilderReviewTest` (7), `BuilderTitleTest` (3), `BuilderFailureTest` (6) and `BuilderKitPageTest` (7: a hidden kit, the kit's page, its template, the redirect and the block). `BuilderPageTest` keeps its name for the page as a whole, so `tools/focused-selftest.sh`'s case for `Front\BuilderPage` still names a class that exists.
+- **What they share is one trait**, `Tests\Support\RendersTheBuilder`: the kit, its parts, the page and its reading.
+- **The parts are one trait the others share too**, `Tests\Support\StocksDecksAndTrucks`: `part()`, the two categories, the two decks and two trucks, and the slots that offer them. `RendersTheBuilder`, `StateRouteTest`, `BuildAbilitiesTest`, `StartButtonTest` (its `part()` at 50 now calls the trait's) and `CartTestCase` use it. Twelve baseline clones are gone and none is added; no fixture's value changes.
+- `tools/integration-shards.json` gives each new class its share of the old 81.4 s by its count of tests.
+
+**Tests.** 49 tests before and after (6 + 15 + 5 + 7 + 3 + 6 + 7); `StateRouteTest` 49, `StartButtonTest` 12 and `BuildAbilitiesTest` 9 test methods, before and after. `docs/A11Y.md`, `docs/PRIVACY.md`, `docs/SECURITY.md`, `infection.json5` and `RequestAddressesTest`'s docblock name the class that now holds each test.
 
 **Status:** Accepted.
