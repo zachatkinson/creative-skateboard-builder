@@ -24,7 +24,9 @@ use function sqrt;
 /**
  * The covering rule (#343, D-3172; spec: The editor (A2), The server decides). A moved graphic is kept where 1.10.0 kept
  * it, its middle on the bleed, or past that anywhere the placed and turned graphic still covers the bleed, so any part
- * of a large or turned picture can be slid onto the deck. Sent where it does neither, it goes to the nearer of the two.
+ * of a large or turned picture can be slid onto the deck. Sent where it does neither, it goes to the nearer of the two,
+ * but not to the hold where that would move it along an axis the covering place keeps: only the axis that broke cover is
+ * brought back (D-3299).
  * And the edges of the bleed a placement leaves bare, which the editor says.
  *
  * The graphic is read along its own sides, turned clockwise as it is drawn, not by its upright box, which covers more
@@ -73,13 +75,16 @@ final class Covering {
 		if ( abs( $along ) <= $wide + self::SLACK && abs( $below ) <= $high + self::SLACK ) {
 			return new Placement( $sent->x, $sent->y, $held->width, $held->turn );
 		}
-		$along = max( -$wide, min( $wide, $along ) );
-		$below = max( -$high, min( $high, $below ) );
-		$x     = $along * $side[0] + $below * $down[0];
-		$y     = $along * $side[1] + $below * $down[1];
-		$there = ( $x - $sent->x ) ** 2 + ( $y - $sent->y ) ** 2;
-		return $there < ( $held->x - $sent->x ) ** 2 + ( $held->y - $sent->y ) ** 2
-			? new Placement( self::written( $x ), self::written( $y ), $held->width, $held->turn )
+		$along   = max( -$wide, min( $wide, $along ) );
+		$below   = max( -$high, min( $high, $below ) );
+		$x       = $along * $side[0] + $below * $down[0];
+		$y       = $along * $side[1] + $below * $down[1];
+		$there   = new Placement( self::written( $x ), self::written( $y ), $held->width, $held->turn );
+		$sideway = ( $held->x !== $sent->x && $there->x === $sent->x ) || ( $held->y !== $sent->y && $there->y === $sent->y );
+		// The hold would move the middle along an axis the covering place keeps as released: a drag down would jump
+		// sideways (the pre-audit walkthrough's defect 8, D-3299). Only the axis that broke cover is brought back.
+		return $sideway || ( $x - $sent->x ) ** 2 + ( $y - $sent->y ) ** 2 < ( $held->x - $sent->x ) ** 2 + ( $held->y - $sent->y ) ** 2
+			? $there
 			: $held;
 	}
 

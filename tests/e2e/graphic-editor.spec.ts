@@ -692,6 +692,44 @@ test.describe( 'the graphic editor', () => {
 			turn: 90,
 		} );
 		expect( tidy( await placed( page ) ) ).toBe( after.styles.art );
+		// The pre-audit walkthrough's defect 8 (D-3299): then dragged straight down, past where it covers the deck along,
+		// by a real pointer's press, move and release. The hold, 104,775 across, was nearer than the covering place, so
+		// the server moved it sideways too, an axis the drag didn't touch; now only the axis that broke cover comes back.
+		await deck.scrollIntoViewIfNeeded();
+		const frame = await deck.boundingBox();
+		expect( frame ).not.toBeNull();
+		if ( null === frame ) {
+			return;
+		}
+		const down = page.waitForResponse(
+			( reply ) =>
+				reply.url().includes( '/placement' ) &&
+				'PUT' === reply.request().method() &&
+				( reply.request().postData() ?? '' ).includes( '"at"' )
+		);
+		const across = frame.x + frame.width / 2;
+		await page.mouse.move( across, frame.y + frame.height * 0.3 );
+		await page.mouse.down();
+		await page.mouse.move( across, frame.y + frame.height * 0.7, {
+			steps: 8,
+		} );
+		await page.mouse.up();
+		const dropped = await down;
+		expect( dropped.status() ).toBe( 200 );
+		const [ sentX, sentY ] = (
+			JSON.parse( dropped.request().postData() ?? '{}' ) as { at: string }
+		 ).at.split( ',' );
+		expect( Number( sentX ) ).toBe( after.place.x );
+		expect( Number( sentY ) ).toBeGreaterThan( 150000 );
+		const below = ( await dropped.json() ) as {
+			place: { x: number; y: number };
+			styles: { art: string };
+		};
+		expect( below.place.x ).toBe( after.place.x );
+		expect( below.place.y ).toBeLessThan( Number( sentY ) );
+		await expect
+			.poll( async () => tidy( await placed( page ) ) )
+			.toBe( below.styles.art );
 	} );
 
 	test( "draws the graphic over the picture's deck and on the 3D deck's underside, as each placement is kept (D-2162)", async ( {
