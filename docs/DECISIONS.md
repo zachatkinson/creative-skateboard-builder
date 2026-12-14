@@ -1947,6 +1947,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3341 · Logical properties held in every stylesheet, insets included · 2026-12-14](#d-3341--logical-properties-held-in-every-stylesheet-insets-included--2026-12-14)
 - [D-3342 · A hint's wording by the pointer in one mixin · 2026-12-14](#d-3342--a-hints-wording-by-the-pointer-in-one-mixin--2026-12-14)
 - [D-3343 · A refusal in the admin in one red, by one property · 2026-12-14](#d-3343--a-refusal-in-the-admin-in-one-red-by-one-property--2026-12-14)
+- [D-3344 · A value put into a selector is escaped at every site · 2026-12-14](#d-3344--a-value-put-into-a-selector-is-escaped-at-every-site--2026-12-14)
 
 ## The decisions
 
@@ -27234,5 +27235,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** WordPress's `#d63638`, as `--cbuild-admin-error` on `:root` in the admin kit's sheet, read by its three refusals. The Part specs and Build tab sheets are printed inline on the product's screen, where the kit's sheet may not be, so each reads the property with the same value as its fallback; a sheet of tokens of their own would be a new `InlineStyles` constant, a new member on a class 1.10.0 shipped. The property is the admin's own, not one a theme is offered, so it is not in HOOKS.md.
 
 **Tests.** `tests/js/style-one-home.test.ts` "colours every refusal in the admin in one red". Red before: `#cc1818` found in `admin/form/style.css`.
+
+**Status:** Accepted.
+
+### D-3344 · A value put into a selector is escaped at every site · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-H-6 (Resilience, as the verifier filed it). Four selectors took a value from the page unescaped: the swap pressed in `say.ts`, the wheel moved in `pack-order.ts`, and the layer field's Choose and Remove in `media.ts`. The values are the server's, so nothing could run, but a quote or a backslash in one made `querySelector` throw: inside the frame after a swap's Undo, focus was lost; on a wheel's move, focus was left nowhere; on a layer, Remove stayed hidden.
+
+**Decision.** `CSS.escape()` on the value at each, as `inputs.ts`, `offered.ts` and `drawn.ts` already do. The swap keeps its selector inside the builder's root, which `getElementById` would not.
+
+**Tests.** One Vitest a site with a value holding `"` and `\`: `store.test.ts` "puts focus back on the swap pressed after its Undo, whatever its ID holds" (red before: "expected [Function] to not throw an error but DOMException{ stack: 'SyntaxError: I…' } was thrown"), `pack-order.test.ts` "keeps focus on the wheel moved, whatever its value holds" (red: "SyntaxError: Invalid selector"), `part-specs.test.ts` "finds Choose and Remove by the field, whatever its ID holds" (red: "expected true to be false").
 
 **Status:** Accepted.
