@@ -9,9 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Support;
 
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
 
 /**
  * S4-12 (D-1733) made `KitType::is()` and `Options::productTypes()` the one answer, so a second kit type is a kit
@@ -22,18 +21,13 @@ use RecursiveIteratorIterator;
 final class KitTypeAnswersTest extends TestCase {
 
 	/**
-	 * The files that hold a text, by name.
+	 * The files whose code holds a text, by name, read by `SourceCode` (the 1.11.0 release audit's ALL-K5-3).
 	 *
 	 * @param string $text The text.
 	 * @return list<string>
 	 */
 	private static function holding( string $text ): array {
-		$found = array();
-		foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( dirname( __DIR__, 3 ) . '/src', RecursiveDirectoryIterator::SKIP_DOTS ) ) as $file ) {
-			if ( $file instanceof \SplFileInfo && 'php' === $file->getExtension() && str_contains( (string) file_get_contents( $file->getPathname() ), $text ) ) {
-				$found[] = $file->getFilename();
-			}
-		}
+		$found = array_map( 'basename', SourceCode::holding( $text ) );
 		sort( $found );
 		return $found;
 	}
@@ -47,7 +41,11 @@ final class KitTypeAnswersTest extends TestCase {
 		self::assertSame( array( 'WooKitReading.php' ), self::holding( 'instanceof KitProduct' ) );
 	}
 
-	public function test_paypals_express_buttons_are_refused_with_the_others(): void {
+	/**
+	 * What it checks is where the filters are hooked; the refusal itself is the integration suite's (the 1.11.0
+	 * release audit's ALL-K5-13).
+	 */
+	public function test_the_express_button_filters_are_hooked_in_one_class(): void {
 		self::assertSame( array( 'ExpressHooks.php' ), self::holding( 'payment_request_button' ) );
 	}
 }
