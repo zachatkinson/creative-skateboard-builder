@@ -54,12 +54,6 @@ final class PartSpecsFormTest extends IntegrationTestCase {
 		return $this->hooks;
 	}
 
-	private function as( string $role ): int {
-		$user = self::factory()->user->create( array( 'role' => $role ) );
-		wp_set_current_user( $user );
-		return $user;
-	}
-
 	/**
 	 * A simple product with these fields of its own.
 	 *
@@ -375,7 +369,7 @@ final class PartSpecsFormTest extends IntegrationTestCase {
 	}
 
 	public function test_a_refusal_is_shown_on_its_field_when_the_panel_is_next_drawn_for_who_sent_it_once(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$deck                  = self::simple( array( 'deck_width' => '8.2500' ) );
 		$_POST['cbuild_specs'] = wp_slash( array( 'deck_length' => '<b>long</b>' ) );
 		$product               = wc_get_product( $deck->get_id() );
@@ -394,7 +388,7 @@ final class PartSpecsFormTest extends IntegrationTestCase {
 
 		// Kept for who sent it alone.
 		$this->hooks()->saveProduct( wc_get_product( $deck->get_id() ) );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		self::assertSame( array(), self::forms( $this->panel( $deck ) )['cbuild-part-specs']['errors'] );
 
 		// A chart that is gone is refused on the chart's field, and a save that refuses nothing keeps nothing.
@@ -417,7 +411,7 @@ final class PartSpecsFormTest extends IntegrationTestCase {
 	}
 
 	public function test_a_hostile_post_saves_nothing_it_should_not_and_keeps_only_words_it_wrote(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$deck                       = self::simple( array( 'deck_width' => '8.2500' ) );
 		$_POST['product-type']      = 'simple';
 		$_POST['cbuild_specs']      = wp_slash(
@@ -450,7 +444,7 @@ final class PartSpecsFormTest extends IntegrationTestCase {
 		self::assertSame( array(), self::forms( $this->panel( $deck ) )['cbuild-part-specs']['errors'] );
 
 		// Who cannot edit products saves nothing, and has nothing kept.
-		$this->as( 'customer' );
+		$this->signedInAs( 'customer' );
 		$_POST['cbuild_specs'] = wp_slash( array( 'deck_width' => 'wide' ) );
 		$product               = wc_get_product( $deck->get_id() );
 		$this->hooks()->saveProduct( $product );
@@ -462,7 +456,7 @@ final class PartSpecsFormTest extends IntegrationTestCase {
 	// The kit turns on only the control it writes into (D-620), so a chart chosen in a closed group is sent alone, with
 	// none of its group's fields beside it, as the server's form never sent it.
 	public function test_a_chart_sent_without_its_groups_fields_is_saved_for_a_part_and_a_variation(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$chart                      = $this->chart();
 		$deck                       = self::simple( array( 'deck_width' => '8.2500' ) );
 		$_POST['cbuild_spec_table'] = $chart . ':149';

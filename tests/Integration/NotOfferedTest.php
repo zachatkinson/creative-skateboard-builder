@@ -70,10 +70,6 @@ final class NotOfferedTest extends IntegrationTestCase {
 		return new PartSpecsHooks( static fn(): PartSpecsPanel => $panel );
 	}
 
-	private function as( string $role ): void {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => $role ) ) );
-	}
-
 	/**
 	 * A published deck in the kit's deck slot, indexed.
 	 *
@@ -187,7 +183,7 @@ final class NotOfferedTest extends IntegrationTestCase {
 		[ $parent, $first, $second ] = $this->variable();
 		self::assertSame( array( $first, $second ), $this->offered() );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$_POST['cbuild_variation_not_offered'] = array( 3 => '1' );
 		$variation                             = wc_get_product( $first );
 		$this->hooks()->saveVariation( $variation, 3 );
@@ -212,11 +208,11 @@ final class NotOfferedTest extends IntegrationTestCase {
 		$deck    = $this->deck();
 		$changed = did_action( 'cbuild_parts_changed' );
 
-		$this->as( 'subscriber' );
+		$this->signedInAs( 'subscriber' );
 		$this->send( $deck, '1' );
 		self::assertSame( '', self::stored( $deck ), 'who may not edit products changes nothing' );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		foreach ( array( 'yes', 'on', '2', '' ) as $other ) {
 			$this->send( $deck, $other );
 			self::assertSame( '', self::stored( $deck ), $other . ' is not a tick' );
@@ -261,7 +257,7 @@ final class NotOfferedTest extends IntegrationTestCase {
 	}
 
 	public function test_the_panel_draws_the_box_on_a_product_and_on_each_variation(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$deck = $this->deck( true );
 		$GLOBALS['product_object'] = wc_get_product( $deck );
 		ob_start();

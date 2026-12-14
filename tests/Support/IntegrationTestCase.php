@@ -246,6 +246,30 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A new user with this role, signed in (the 1.11.0 audit's ALL-L-2: eleven tests each wrote it).
+	 *
+	 * @param string $role The role.
+	 * @return int The user's ID.
+	 */
+	protected function signedInAs( string $role ): int {
+		$user = (int) self::factory()->user->create( array( 'role' => $role ) );
+		wp_set_current_user( $user );
+		return $user;
+	}
+
+	/**
+	 * Dispatch a request as the server would, its headers added (ALL-L-2: written in five tests).
+	 *
+	 * @param \WP_REST_Request<array<string, mixed>> $request The request.
+	 */
+	protected static function dispatched( \WP_REST_Request $request ): \WP_REST_Response {
+		$server   = rest_get_server();
+		$response = apply_filters( 'rest_post_dispatch', rest_ensure_response( $server->dispatch( $request ) ), $server, $request );
+		self::assertInstanceOf( \WP_REST_Response::class, $response );
+		return $response;
+	}
+
+	/**
 	 * A form's summary notice in this markup, at its opening tag, or a failure where there is none. Its attributes are
 	 * read, not matched as text: WordPress 7.2's `wp_get_admin_notice()` writes them through the HTML API, in another
 	 * order than 7.1's (wp-includes/functions.php:9403, D-2400).

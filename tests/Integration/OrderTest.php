@@ -116,7 +116,7 @@ final class OrderTest extends CartTestCase {
 				)
 			)
 		);
-		$response = self::dispatched( $request );
+		$response = self::dispatchedThroughStore( $request );
 		self::assertSame( 'cheque' === $gateway ? 200 : 400, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
 		$order = wc_get_order( 'cheque' === $gateway ? $response->get_data()['order_id'] : WC()->session->get( 'store_api_draft_order' ) );
 		self::assertInstanceOf( WC_Order::class, $order );
@@ -131,7 +131,7 @@ final class OrderTest extends CartTestCase {
 	 *
 	 * @param WP_REST_Request<array<string, mixed>> $request The request.
 	 */
-	private static function dispatched( WP_REST_Request $request ): WP_REST_Response {
+	private static function dispatchedThroughStore( WP_REST_Request $request ): WP_REST_Response {
 		$previous = null;
 		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- one upstream deprecation, for one request (D-332).
 		$previous = set_error_handler(

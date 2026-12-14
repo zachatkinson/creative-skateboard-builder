@@ -59,10 +59,6 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		return $this->hooks;
 	}
 
-	private function as( string $role ): void {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => $role ) ) );
-	}
-
 	/**
 	 * A simple product with these fields of its own.
 	 *
@@ -291,7 +287,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		self::assertSame( 10, preg_match_all( '/<option value="(black|white|grey|red|orange|yellow|green|blue|purple|pink)"/', $panel ) );
 		self::assertLessThan( strpos( $panel, 'cbuild-spec-bushing-colour' ), strpos( $panel, 'cbuild-spec-axle-diameter' ), 'the trucks\' last field' );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$saved = $this->send( $product, array( 'bushing_colour' => ' Blue ' ) );
 		self::assertSame( array( 'bushing_colour' => 'blue' ), $saved->get_meta( Options::META_SPECS, true ) );
 		$saved = $this->send( $product, array( 'bushing_colour' => 'teal' ) );
@@ -472,7 +468,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 
 	public function test_who_can_edit_products_saves_the_fields_as_the_index_writes_them_and_the_part_is_queued(): void {
 		update_option( 'woocommerce_price_decimal_sep', ',' );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$chart   = $this->chart();
 		$product = self::simple( array( 'wheelbase' => '14.0000' ) );
 		self::work();
@@ -516,7 +512,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 	}
 
 	public function test_a_value_that_is_wrong_is_not_saved_what_was_there_is_kept_and_the_notice_says_which(): void {
-		$this->as( 'administrator' );
+		$this->signedInAs( 'administrator' );
 		$chart   = $this->chart();
 		$product = self::simple( array( 'deck_width' => '8.2500' ) );
 		$saved   = $this->send(
@@ -552,7 +548,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 	// controls say it: the refused field is aria-invalid, tied to its problem, and the problem is printed beside it.
 	// The refusals are read once, for both the admin kit's form and these fields.
 	public function test_a_refused_field_with_no_script_is_marked_invalid_and_tied_to_its_problem(): void {
-		$this->as( 'administrator' );
+		$this->signedInAs( 'administrator' );
 		$product = self::simple( array( 'deck_width' => '8.2500' ) );
 		$this->send( $product, array( 'deck_width' => 'wide' ) );
 		$html = $this->panel( $product );
@@ -582,7 +578,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 
 	// Claude in Cowork's review of milestone 3, minor 1.
 	public function test_a_narrowest_deck_wider_than_the_widest_is_not_saved_and_the_notice_names_both(): void {
-		$this->as( 'administrator' );
+		$this->signedInAs( 'administrator' );
 		$product = self::simple( array( 'deck_min' => '8.0000' ) );
 		$saved   = $this->send(
 			$product,
@@ -606,7 +602,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 	}
 
 	public function test_the_chart_field_leaves_what_it_cannot_show_and_a_chart_that_is_gone_is_refused(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$chart   = $this->chart();
 		$product = self::simple();
 		$product->update_meta_data(
@@ -635,12 +631,12 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 
 	public function test_who_cannot_edit_products_saves_nothing_and_a_save_without_the_fields_changes_nothing(): void {
 		$product = self::simple( array( 'deck_width' => '8.2500' ) );
-		$this->as( 'subscriber' );
+		$this->signedInAs( 'subscriber' );
 		$same = $this->send( $product, array( 'deck_width' => '9' ), '' );
 		self::assertSame( array( 'deck_width' => '8.2500' ), $same->get_meta( Options::META_SPECS, true ) );
 
 		// A quick edit, or another plugin's save: the hook fires and the panel's fields are not in the request.
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		unset( $_POST['cbuild_specs'], $_POST['cbuild_spec_table'] );
 		$quick = wc_get_product( $product->get_id() );
 		$this->hooks()->saveProduct( $quick );
@@ -685,7 +681,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 	 */
 	public function test_the_tab_and_each_variations_row_read_only_their_own_names(): void {
 		[ $parent, $variation ] = self::variable();
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$_POST = array(
 			'product-type'                  => 'variable',
 			'cbuild_specs'                  => array( 'deck_width' => '8.25' ),
@@ -733,13 +729,13 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		);
 		$_POST['cbuild_variation_spec_table'] = array( 2 => $chart . ':159' );
 
-		$this->as( 'subscriber' );
+		$this->signedInAs( 'subscriber' );
 		$loaded = wc_get_product( $variation->get_id() );
 		$this->hooks()->saveVariation( $loaded, 2 );
 		$loaded->save();
 		self::assertSame( '', wc_get_product( $variation->get_id() )->get_meta( Options::META_SPECS, true ), 'WooCommerce checks no nonce here, so the plugin checks the capability' );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$loaded = wc_get_product( $variation->get_id() );
 		$this->hooks()->saveVariation( $loaded, 2 );
 		$this->hooks()->saveVariation( $loaded, 7 );
@@ -877,7 +873,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 	}
 
 	public function test_a_save_that_sends_no_field_of_a_group_keeps_what_the_part_has(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$deck = self::simple(
 			array(
 				'deck_width'   => '8.2500',

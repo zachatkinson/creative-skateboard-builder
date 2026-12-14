@@ -88,7 +88,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		// which builds the mailer where none is, and a second built after would hear each graphic action twice (D-2699).
 		self::freshMailer();
 		$this->ordered( 'cheque' );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		reset_phpmailer_instance();
 	}
 
@@ -167,7 +167,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertStringNotContainsString( 'Download the print file', $box );
 		$plain = wc_create_order();
 		self::assertFalse( $this->added( $plain ), 'an order with no graphic has no box' );
-		$this->as( 'customer' );
+		$this->signedInAs( 'customer' );
 		self::assertFalse( $this->added( $this->order ), 'nor does a shopper see one' );
 	}
 
@@ -304,9 +304,9 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		$this->sent( 'refuse', 1 );
 		self::assertSame( 403, $this->stopped( 'paid_back', null, 'stale' ) );
 		self::assertSame( 403, $this->stopped( 'paid_back', null, wp_create_nonce( GraphicReviewActions::nonce( $this->order->get_id(), $this->item + 1 ) ) ), 'another line\'s nonce' );
-		$this->as( 'customer' );
+		$this->signedInAs( 'customer' );
 		self::assertSame( 403, $this->stopped( 'paid_back' ) );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		self::assertSame( array(), wc_get_order( $this->order->get_id() )?->get_refunds() );
 		self::assertSame( '', (string) wc_get_order( $this->order->get_id() )?->get_item( $this->item )?->get_meta( '_cbuild_graphic_paid_back', true ) );
 		self::assertStringContainsString( 'This deck isn\'t one the shop pays back by hand. Reload the order to see where it stands.', $this->said( 'cbuild_graphic_payback_missing' ) );
@@ -514,7 +514,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 	public function test_a_stale_nonce_another_lines_nonce_or_a_user_who_cannot_edit_orders_is_refused(): void {
 		self::assertSame( 403, $this->stopped( 'approve', null, 'stale' ) );
 		self::assertSame( 403, $this->stopped( 'approve', null, wp_create_nonce( GraphicReviewActions::nonce( $this->order->get_id(), $this->item + 1 ) ) ) );
-		$this->as( 'customer' );
+		$this->signedInAs( 'customer' );
 		self::assertSame( 403, $this->stopped( 'approve' ) );
 		self::assertSame( 'pending', $this->review()['state'] );
 		self::assertSame( array(), $this->fired );
@@ -527,7 +527,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 	public function test_a_role_that_edits_orders_without_managing_woocommerce_gets_one_answer_everywhere(): void {
 		add_role( 'cbuild_order_clerk', 'Order clerk', array_fill_keys( array( 'read', 'edit_shop_orders', 'edit_others_shop_orders', 'edit_published_shop_orders', 'edit_private_shop_orders', 'read_shop_order', 'read_private_shop_orders' ), true ) );
 		try {
-			$this->as( 'cbuild_order_clerk' );
+			$this->signedInAs( 'cbuild_order_clerk' );
 			$id  = $this->order->get_id();
 			$own = $this->service( OrderGraphics::class );
 			self::assertFalse( current_user_can( 'manage_woocommerce' ) );
@@ -750,7 +750,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertFalse( $this->added( $this->order ), 'nor see the box' );
 		remove_filter( 'map_meta_cap', $deny, 10 );
 		self::assertSame( 404, $this->fetched( wp_create_nonce( GraphicReviewActions::nonce( $this->order->get_id(), $this->item ) ) ), 'staff reach the file, here not on disk' );
-		$this->as( 'customer' );
+		$this->signedInAs( 'customer' );
 		self::assertSame( 403, $this->fetched( wp_create_nonce( GraphicReviewActions::nonce( $this->order->get_id(), $this->item ) ) ), 'a shopper' );
 	}
 
@@ -967,15 +967,6 @@ final class GraphicReviewTest extends IntegrationTestCase {
 			}
 		}
 		return $mails;
-	}
-
-	/**
-	 * Sign in as a new user with a role.
-	 *
-	 * @param string $role The role.
-	 */
-	private function as( string $role ): void {
-		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => $role ) ) );
 	}
 
 	/**

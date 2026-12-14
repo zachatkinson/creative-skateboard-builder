@@ -266,10 +266,7 @@ final class StateRouteTest extends IntegrationTestCase {
 		foreach ( $headers as $name => $value ) {
 			$request->set_header( $name, $value );
 		}
-		$server   = rest_get_server();
-		$response = apply_filters( 'rest_post_dispatch', rest_ensure_response( $server->dispatch( $request ) ), $server, $request );
-		self::assertInstanceOf( WP_REST_Response::class, $response );
-		return $response;
+		return self::dispatched( $request );
 	}
 
 	/**
@@ -890,7 +887,7 @@ final class StateRouteTest extends IntegrationTestCase {
 		}
 		foreach ( array( '/wp/v2/types', '/cbuild/v1/site-health/catalogue-check' ) as $route ) {
 			$request  = new WP_REST_Request( 'GET', $route );
-			$response = apply_filters( 'rest_post_dispatch', rest_ensure_response( rest_get_server()->dispatch( $request ) ), rest_get_server(), $request );
+			$response = self::dispatched( $request );
 			self::assertSame( 200, $response->get_status() );
 			self::assertArrayNotHasKey( 'Cache-Control', $response->get_headers(), $route );
 		}
