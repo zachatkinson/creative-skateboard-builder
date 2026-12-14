@@ -24,6 +24,8 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryMigrationStore;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\StridingClock;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\TakenOverMigration;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\ThrowingMigration;
 use PHPUnit\Framework\TestCase;
 
@@ -40,6 +42,13 @@ final class MigrationRunnerTest extends TestCase {
 	private FakeQueue $queue;
 
 	protected function setUp(): void {
+		$this->fresh();
+	}
+
+	/**
+	 * Every fake new, as before a test: for a test that runs a second case on a clean store (ALL-K4-14).
+	 */
+	private function fresh(): void {
 		$this->store  = new InMemoryMigrationStore();
 		$this->clock  = new FakeClock();
 		$this->logger = new FakeLogger();
@@ -122,7 +131,7 @@ final class MigrationRunnerTest extends TestCase {
 		self::assertSame( RunResult::Finished, $this->runner( $whole )->run() );
 		self::assertSame( 4, $whole->batches );
 
-		$this->setUp();
+		$this->fresh();
 		$stopped = new BatchMigration( 10, 3 );
 		$runner  = $this->runner( $stopped );
 		// A budget of zero seconds: one batch, then the rest is queued.
@@ -155,12 +164,7 @@ final class MigrationRunnerTest extends TestCase {
 	public function test_the_budget_is_measured_by_the_clock(): void {
 		$m = new BatchMigration( 9, 3 );
 		// Each batch takes 15 seconds; the budget is 20, so two batches run before the rest is queued.
-		$clock = new class() extends FakeClock {
-			public function now(): \DateTimeImmutable {
-				$this->advance( 15 );
-				return parent::now();
-			}
-		};
+		$clock = new StridingClock( 15 );
 		$runner = new MigrationRunner( new MigrationRegistry( $m ), $this->store, $clock, $this->logger, $this->queue );
 		self::assertSame( RunResult::Continued, $runner->run( 20 ) );
 		self::assertSame( 2, $m->batches );
@@ -211,23 +215,7 @@ final class MigrationRunnerTest extends TestCase {
 	}
 
 	public function test_a_run_whose_lock_was_taken_over_stops_and_leaves_the_new_holders_lock(): void {
-		$store = $this->store;
-		$slow  = new class( $store ) implements Migration {
-			public int $batches = 0;
-			public function __construct( private InMemoryMigrationStore $store ) {}
-			public function key(): string {
-				return 'slow_1';
-			}
-			public function run( Cursor $cursor ): Cursor {
-				unset( $cursor );
-				++$this->batches;
-				// The batch took longer than the lock lives: another request took the lock over meanwhile, and has
-				// already run further.
-				$this->store->takenOver( 1_900_000_000 );
-				$this->store->saved['slow_1'] = ( new MigrationState( 'slow_1', MigrationStatus::Pending, Cursor::start() ) )->started( 1_900_000_000 )->advanced( Cursor::at( 9 ) )->toArray();
-				return Cursor::at( $this->batches );
-			}
-		};
+		$slow = new TakenOverMigration( $this->store, 'slow_1', TakenOverMigration::GOES_ON );
 		self::assertSame( RunResult::Locked, $this->runner( $slow )->run() );
 		self::assertSame( 1, $slow->batches, 'it stops at once' );
 		self::assertSame( 9, $this->store->stateOf( 'slow_1' )?->cursor->position, 'and writes nothing over the new holder\'s state' );
@@ -237,19 +225,7 @@ final class MigrationRunnerTest extends TestCase {
 	}
 
 	public function test_a_failure_after_the_lock_was_taken_over_records_nothing(): void {
-		$store   = $this->store;
-		$failing = new class( $store ) implements Migration {
-			public function __construct( private InMemoryMigrationStore $store ) {}
-			public function key(): string {
-				return 'failing_1';
-			}
-			public function run( Cursor $cursor ): Cursor {
-				unset( $cursor );
-				$this->store->takenOver( 1_900_000_000 );
-				$this->store->saved['failing_1'] = ( new MigrationState( 'failing_1', MigrationStatus::Pending, Cursor::start() ) )->started( 1_900_000_000 )->advanced( Cursor::at( 9 ) )->toArray();
-				throw new \RuntimeException( 'too late' );
-			}
-		};
+		$failing = new TakenOverMigration( $this->store, 'failing_1', TakenOverMigration::FAILS );
 		self::assertSame( RunResult::Locked, $this->runner( $failing )->run() );
 		self::assertSame( MigrationStatus::Running, $this->store->stateOf( 'failing_1' )?->status, 'the new holder\'s state stands' );
 		self::assertSame( 9, $this->store->stateOf( 'failing_1' )?->cursor->position );
@@ -307,7 +283,7 @@ final class MigrationRunnerTest extends TestCase {
 		self::assertSame( array(), $this->queue->plain, 'a request never adds a second job beside a pending one' );
 		self::assertSame( 1, $this->queue->calls[ Options::JOB_MIGRATE ] );
 
-		$this->setUp();
+		$this->fresh();
 		$start = $this->clock->timestamp();
 		self::assertSame( RunResult::Failed, $this->runner( new ThrowingMigration() )->run() );
 		self::assertSame( $start + 60, $this->queue->scheduled[ Options::JOB_MIGRATE ] ?? null, 'the retry is scheduled' );
@@ -315,18 +291,7 @@ final class MigrationRunnerTest extends TestCase {
 	}
 
 	public function test_a_lock_lost_during_the_last_batch_records_no_version(): void {
-		$store = $this->store;
-		$last  = new class( $store ) implements Migration {
-			public function __construct( private InMemoryMigrationStore $store ) {}
-			public function key(): string {
-				return 'last_1';
-			}
-			public function run( Cursor $cursor ): Cursor {
-				unset( $cursor );
-				$this->store->takenOver( 1_900_000_000 );
-				return Cursor::done();
-			}
-		};
+		$last = new TakenOverMigration( $this->store, 'last_1', TakenOverMigration::ENDS, false );
 		self::assertSame( RunResult::Locked, $this->runner( $last )->run() );
 		self::assertSame( '0', $this->store->version, 'the new holder records it' );
 		self::assertSame( 1_900_000_000, $this->store->lock );
@@ -336,12 +301,7 @@ final class MigrationRunnerTest extends TestCase {
 		$first  = new CountingMigration( 'first' );
 		$second = new CountingMigration( 'second' );
 		// Every reading of the clock is 25 seconds on, so the first migration alone uses up a budget of 20.
-		$clock = new class() extends FakeClock {
-			public function now(): \DateTimeImmutable {
-				$this->advance( 25 );
-				return parent::now();
-			}
-		};
+		$clock = new StridingClock( 25 );
 		$runner = new MigrationRunner( new MigrationRegistry( $first, $second ), $this->store, $clock, $this->logger, $this->queue );
 		self::assertSame( RunResult::Continued, $runner->run( 20 ) );
 		self::assertSame( 1, $first->runs );
