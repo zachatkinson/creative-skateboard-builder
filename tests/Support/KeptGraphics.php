@@ -14,25 +14,65 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
+use CreativeBranding\SkateboardBuilder\Service\GraphicPrivacy;
+use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use DateTimeImmutable;
 
 /**
- * One home for what the tests of an order's graphics build the same way (the duplication gate on the tests, D-2882).
+ * One home for what the tests of an order's graphics build the same way (the duplication gate on the tests, D-2882),
+ * where the tests built a `Graphic`, kept it or read its privacy each in their own words (the 1.11.0 release audit's
+ * ALL-K5-2, ALL-K4-4 and ALL-K3-11).
  */
 final class KeptGraphics {
 
 	/**
-	 * A PNG as kept, uploaded at one fixed moment, held by the orders given.
+	 * A PNG as kept, uploaded at one fixed moment unless a test gives its own, held by the orders given.
 	 *
-	 * @param string    $token  Its token.
-	 * @param string    $owner  Its owner's key.
-	 * @param int       $width  Its width in pixels.
-	 * @param int       $height Its height in pixels.
-	 * @param int       $bytes  Its file's size.
-	 * @param list<int> $held   The orders that hold it.
+	 * @param string                 $token    Its token.
+	 * @param string                 $owner    Its owner's key.
+	 * @param int                    $width    Its width in pixels.
+	 * @param int                    $height   Its height in pixels.
+	 * @param int                    $bytes    Its file's size.
+	 * @param list<int>              $held     The orders that hold it.
+	 * @param DateTimeImmutable|null $uploaded When it was uploaded, or the fixed moment.
+	 * @param int|null               $order    The order it is kept for, or the first that holds it.
 	 */
-	public static function png( string $token, string $owner, int $width, int $height, int $bytes, array $held = array() ): Graphic {
-		return new Graphic( $token, $owner, GraphicType::Png, $width, $height, $bytes, new DateTimeImmutable( '@1800000000' ), $held[0] ?? 0, $held );
+	public static function png( string $token, string $owner, int $width, int $height, int $bytes, array $held = array(), ?DateTimeImmutable $uploaded = null, ?int $order = null ): Graphic {
+		return new Graphic( $token, $owner, GraphicType::Png, $width, $height, $bytes, $uploaded ?? new DateTimeImmutable( '@1800000000' ), $order ?? $held[0] ?? 0, $held );
+	}
+
+	/**
+	 * A graphic kept in the fake store, with its file.
+	 *
+	 * @param InMemoryGraphics $graphics The store.
+	 * @param Graphic          $graphic  The graphic.
+	 */
+	public static function keep( InMemoryGraphics $graphics, Graphic $graphic ): void {
+		$graphics->records[ $graphic->token ]    = $graphic;
+		$graphics->files[ $graphic->fileName() ] = 'bytes';
+	}
+
+	/**
+	 * The graphics' privacy over the fake store, made when it is asked for, as the hook's closure builds it.
+	 *
+	 * @param InMemoryGraphics $graphics The store.
+	 * @return \Closure(): GraphicPrivacy
+	 */
+	public static function privacy( InMemoryGraphics $graphics ): \Closure {
+		return static fn(): GraphicPrivacy => new GraphicPrivacy( $graphics, new GraphicRemoval( $graphics, $graphics, new FakeLogger() ), $graphics );
+	}
+
+	/**
+	 * A deck's line as staff review it: a graphic placed at its centre, 8.5 inches wide and unturned, at 300 pixels an
+	 * inch, on the deck given.
+	 *
+	 * @param int $width  The deck's width in micrometres.
+	 * @param int $length Its length.
+	 */
+	public static function deckLine( int $width = 215900, int $length = 812800 ): GraphicLine {
+		return new GraphicLine( str_repeat( 'a', 32 ), 1, 2, new Placement( 0, 0, 215900, 0 ), 300, $width, $length );
 	}
 
 	/**

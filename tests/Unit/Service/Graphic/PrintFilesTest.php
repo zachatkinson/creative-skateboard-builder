@@ -25,6 +25,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakePrintImages;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphicReviews;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPrintTerms;
+use CreativeBranding\SkateboardBuilder\Tests\Support\KeptGraphics;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 
@@ -50,7 +51,7 @@ final class PrintFilesTest extends TestCase {
 	protected function setUp(): void {
 		$this->reviews                 = new InMemoryGraphicReviews();
 		$this->reviews->orders[40][7]  = array(
-			'line'   => GraphicApprovalTest::line(),
+			'line'   => KeptGraphics::deckLine(),
 			'review' => Review::pending()->approve( 3, new DateTimeImmutable( '@1800000000' ) ) ?? Review::pending(),
 			'print'  => '',
 		);
@@ -120,7 +121,7 @@ final class PrintFilesTest extends TestCase {
 		);
 		self::assertSame( PrintOutcome::Made, $this->files()->make( 40, 7 ), 'an 8.5 by 32 in deck at the most is about 113 megapixels' );
 		$this->images->made                   = array();
-		$this->reviews->orders[40][7]['line'] = GraphicApprovalTest::line( 254000, 1066800 );
+		$this->reviews->orders[40][7]['line'] = KeptGraphics::deckLine( 254000, 1066800 );
 		self::assertSame( PrintOutcome::TooLarge, $this->files()->make( 40, 7 ), 'a 10 by 42 in longboard\'s is about 163' );
 		self::assertSame( array(), $this->images->made );
 		$this->terms->settings = array();
@@ -151,7 +152,7 @@ final class PrintFilesTest extends TestCase {
 	// The print file and memory (D-2504): where GD makes the file, the job asks first how many pixels the memory leaves
 	// room for, and where they are fewer than it needs, makes nothing and says the file's size and the memory it needs.
 	public function test_where_gd_has_no_room_for_the_file_nothing_is_made_and_its_size_is_said(): void {
-		$layout = PrintLayout::of( GraphicApprovalTest::line(), new ArtSize( 2550, 9600 ), 300, 125 );
+		$layout = PrintLayout::of( KeptGraphics::deckLine(), new ArtSize( 2550, 9600 ), 300, 125 );
 		self::assertNotNull( $layout );
 		$needed = PrintMemory::pixels( $layout, new ArtSize( 2550, 9600 ) );
 		$this->images->room = $needed - 1;
@@ -191,7 +192,7 @@ final class PrintFilesTest extends TestCase {
 	}
 
 	public function test_the_largest_a_print_file_may_be(): void {
-		$layout = PrintLayout::of( GraphicApprovalTest::line(), new ArtSize( 2550, 9600 ), 300, 125 );
+		$layout = PrintLayout::of( KeptGraphics::deckLine(), new ArtSize( 2550, 9600 ), 300, 125 );
 		self::assertNotNull( $layout );
 		self::assertSame( 2625 * 9675 * 4 + 65536, PrintFile::most( $layout ) );
 	}
@@ -225,7 +226,7 @@ final class PrintFilesTest extends TestCase {
 	// drawing, which `PrintFileTest` (integration) covers.
 	public function test_two_lines_holding_one_graphic_each_have_their_own_file(): void {
 		$this->reviews->orders[41][9] = array(
-			'line'   => GraphicApprovalTest::line( 203200, 787400 ),
+			'line'   => KeptGraphics::deckLine( 203200, 787400 ),
 			'review' => Review::pending()->approve( 3, new DateTimeImmutable( '@1800000000' ) ) ?? Review::pending(),
 			'print'  => '',
 		);

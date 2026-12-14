@@ -9,23 +9,18 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Privacy;
 
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Port\BilledOrders;
 use CreativeBranding\SkateboardBuilder\Privacy\BilledGraphicAnswers;
 use CreativeBranding\SkateboardBuilder\Privacy\GraphicPrivacyAnswers;
 use CreativeBranding\SkateboardBuilder\Service\BilledGraphics;
-use CreativeBranding\SkateboardBuilder\Service\GraphicPrivacy;
-use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphicReviews;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KeptGraphics;
-use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -79,7 +74,7 @@ final class BilledGraphicsTest extends TestCase {
 		$this->keep( self::GUEST, GraphicOwner::session( 'theirs' )->key );
 		$this->line( 31, 1, self::GUEST );
 		$this->orders->orders['shopper+1@example.com'] = array( 31 );
-		$answer                                        = BilledGraphicAnswers::with( GraphicPrivacyAnswers::exported( $this->privacy( ... ), null, 1 ), $this->billed(), 'shopper+1@example.com', 0, 1 );
+		$answer                                        = BilledGraphicAnswers::with( GraphicPrivacyAnswers::exported( KeptGraphics::privacy( $this->graphics ), null, 1 ), $this->billed(), 'shopper+1@example.com', 0, 1 );
 		self::assertTrue( $answer['done'] );
 		self::assertCount( 1, $answer['data'], 'the guest\'s graphic, which no account owns' );
 		$item = $answer['data'][0];
@@ -106,7 +101,7 @@ final class BilledGraphicsTest extends TestCase {
 		$this->line( 32, 4, self::GUEST );
 		$this->line( 33, 5, 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee' );
 		$this->orders->orders['shopper+1@example.com'] = array( 31, 32, 33 );
-		$answer                                        = BilledGraphicAnswers::with( GraphicPrivacyAnswers::exported( $this->privacy( ... ), 5, 1 ), $this->billed(), 'shopper+1@example.com', 5, 1 );
+		$answer                                        = BilledGraphicAnswers::with( GraphicPrivacyAnswers::exported( KeptGraphics::privacy( $this->graphics ), 5, 1 ), $this->billed(), 'shopper+1@example.com', 5, 1 );
 		self::assertSame(
 			array( 'cbuild-graphic-' . self::OWN, 'cbuild-graphic-' . self::GUEST . '-order-31', 'cbuild-graphic-' . self::GUEST . '-order-32' ),
 			array_column( $answer['data'], 'item_id' ),
@@ -114,7 +109,7 @@ final class BilledGraphicsTest extends TestCase {
 		);
 		self::assertCount( 5, $answer['data'][0]['data'], 'the account\'s own names no order' );
 		unset( $this->graphics->files[ self::GUEST . '.png' ] );
-		$missing = BilledGraphicAnswers::with( GraphicPrivacyAnswers::exported( $this->privacy( ... ), null, 1 ), $this->billed(), 'shopper+1@example.com', 0, 1 );
+		$missing = BilledGraphicAnswers::with( GraphicPrivacyAnswers::exported( KeptGraphics::privacy( $this->graphics ), null, 1 ), $this->billed(), 'shopper+1@example.com', 0, 1 );
 		self::assertSame( 'Missing from the site, so it is not in this export', $missing['data'][1]['data'][0]['value'] );
 		self::assertSame( array( self::OWN . '.png' => '/private/' . self::OWN . '.png' ), $this->billed()->files( 'shopper+1@example.com', 0 ), 'a file that is gone is not put in the archive' );
 	}
@@ -140,10 +135,10 @@ final class BilledGraphicsTest extends TestCase {
 		$this->keep( self::GUEST, GraphicOwner::session( 'theirs' )->key );
 		$this->orders->orders['shopper+1@example.com'] = range( 1, BilledGraphics::PAGE + 1 );
 		$this->line( BilledGraphics::PAGE + 1, 1, self::GUEST );
-		$first = BilledGraphicAnswers::with( GraphicPrivacyAnswers::exported( $this->privacy( ... ), null, 1 ), $this->billed(), 'shopper+1@example.com', 0, 1 );
+		$first = BilledGraphicAnswers::with( GraphicPrivacyAnswers::exported( KeptGraphics::privacy( $this->graphics ), null, 1 ), $this->billed(), 'shopper+1@example.com', 0, 1 );
 		self::assertFalse( $first['done'], 'a full page: another is asked for' );
 		self::assertSame( array(), $first['data'] );
-		$second = BilledGraphicAnswers::with( GraphicPrivacyAnswers::exported( $this->privacy( ... ), null, 2 ), $this->billed(), 'shopper+1@example.com', 0, 2 );
+		$second = BilledGraphicAnswers::with( GraphicPrivacyAnswers::exported( KeptGraphics::privacy( $this->graphics ), null, 2 ), $this->billed(), 'shopper+1@example.com', 0, 2 );
 		self::assertTrue( $second['done'] );
 		self::assertCount( 1, $second['data'] );
 		$this->orders->asked = array();
@@ -153,7 +148,7 @@ final class BilledGraphicsTest extends TestCase {
 		$this->orders->asked                           = array();
 		$this->billed()->files( 'shopper+1@example.com', 0 );
 		self::assertCount( BilledGraphics::PAGES, $this->orders->asked, 'the archive reads 1,000 orders at most' );
-		self::assertTrue( BilledGraphicAnswers::with( GraphicPrivacyAnswers::exported( $this->privacy( ... ), null, 0 ), $this->billed(), 'nobody@example.com', 0, 0 )['done'], 'a page below 1 is the first' );
+		self::assertTrue( BilledGraphicAnswers::with( GraphicPrivacyAnswers::exported( KeptGraphics::privacy( $this->graphics ), null, 0 ), $this->billed(), 'nobody@example.com', 0, 0 )['done'], 'a page below 1 is the first' );
 		self::assertSame( array( 'nobody@example.com', 1, BilledGraphics::PAGE ), end( $this->orders->asked ) );
 	}
 
@@ -161,14 +156,8 @@ final class BilledGraphicsTest extends TestCase {
 		return new BilledGraphics( $this->orders, $this->reviews, $this->graphics, $this->graphics );
 	}
 
-	private function privacy(): GraphicPrivacy {
-		return new GraphicPrivacy( $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ), $this->graphics );
-	}
-
 	private function keep( string $token, string $owner ): void {
-		$graphic                                       = new Graphic( $token, $owner, GraphicType::Png, 2700, 9900, 2048, new DateTimeImmutable( '@1800000000' ), 31, array( 31 ) );
-		$this->graphics->records[ $graphic->token ]    = $graphic;
-		$this->graphics->files[ $graphic->fileName() ] = 'bytes';
+		KeptGraphics::keep( $this->graphics, KeptGraphics::png( $token, $owner, 2700, 9900, 2048, array( 31 ) ) );
 	}
 
 	private function line( int $order, int $item, string $token ): void {
