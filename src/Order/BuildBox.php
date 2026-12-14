@@ -20,8 +20,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * The order's builds by slot, as sold, with the picture's layers, the mismatch said before anyone prints, the refund
  * help and a link to the assembly ticket (spec: Admin, On orders). Registered for `wc_get_page_screen_id( 'shop-order' )`
- * so it shows with HPOS on or off, for users with `edit_shop_orders`, and only on an order with a build or a line that
- * should have been one. It reads the order and changes nothing.
+ * so it shows with HPOS on or off, for users who may edit that order, `StaffSeesGraphic::may()` (the order type's own
+ * `edit_post`, `edit_shop_order`, for the order; D-2832), and only on an order with a build or a line that should have
+ * been one. It reads the order and changes nothing.
  *
  * @since 0.8.0
  *

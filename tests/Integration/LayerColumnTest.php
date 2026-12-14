@@ -25,12 +25,24 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
  */
 final class LayerColumnTest extends IntegrationTestCase {
 
+	/**
+	 * The files a test moved into an older month's folder, which a rollback does not take back (the 1.10.0 audit's
+	 * ALL-P-9, D-3278).
+	 *
+	 * @var list<string>
+	 */
+	private array $moved = array();
+
 	public function set_up(): void {
 		parent::set_up();
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
 	}
 
 	public function tear_down(): void {
+		foreach ( $this->moved as $file ) {
+			wp_delete_file( $file );
+		}
+		$this->moved = array();
 		delete_option( Options::IMPORT );
 		parent::tear_down();
 	}
@@ -132,6 +144,7 @@ final class LayerColumnTest extends IntegrationTestCase {
 		$older = wp_upload_dir()['basedir'] . '/2025/01/' . $name;
 		wp_mkdir_p( dirname( $older ) );
 		rename( (string) get_attached_file( $twin ), $older );
+		$this->moved[] = $older;
 		update_attached_file( $twin, $older );
 		self::assertSame( array( $first, $twin ), $this->service( PartLayers::class )->named( $name ), 'two images uploaded with one name' );
 		$small = LayerFiles::attachment( 419, 1625 );
@@ -171,6 +184,7 @@ final class LayerColumnTest extends IntegrationTestCase {
 		$named = wp_upload_dir()['basedir'] . '/2025/04/cbuild-crowded.png';
 		wp_mkdir_p( dirname( $named ) );
 		rename( (string) get_attached_file( $image ), $named );
+		$this->moved[] = $named;
 		update_attached_file( $image, $named );
 		self::assertSame( array( $image ), $this->service( PartLayers::class )->named( 'cbuild-crowded.png' ) );
 		self::assertSame( array(), $this->service( PartLayers::class )->named( 'crowded.png' ), 'a name is the whole name' );
@@ -190,6 +204,7 @@ final class LayerColumnTest extends IntegrationTestCase {
 		$older = wp_upload_dir()['basedir'] . '/2025/02/' . $name;
 		wp_mkdir_p( dirname( $older ) );
 		rename( (string) get_attached_file( $twin ), $older );
+		$this->moved[] = $older;
 		update_attached_file( $twin, $older );
 		self::assertCount( 2, $this->service( PartLayers::class )->named( $name ) );
 

@@ -33,9 +33,20 @@ final class ArtWords {
 	 * @since 1.9.0
 	 *
 	 * @param PlacedArt $placed The placement, checked.
+	 * @param bool      $fit    From 1.11.0, whether Fit to deck would make it sharper: not where it is at Fit to deck or
+	 *                          smaller, when the advice names Smaller alone (the pre-audit walkthrough's defect 10,
+	 *                          D-3297). True unless given.
 	 */
-	public static function resolution( PlacedArt $placed ): string {
+	public static function resolution( PlacedArt $placed, bool $fit = true ): string {
 		$dpi = number_format_i18n( $placed->dpi );
+		if ( ! $fit && PrintBand::Soft === $placed->band ) {
+			/* translators: %s: dots an inch, such as 150. "Smaller" is the editor's button. */
+			return sprintf( __( 'It may print a little soft: %s DPI at print size. Smaller makes it sharper, or you can order it as it is.', 'creative-skateboard-builder' ), $dpi );
+		}
+		if ( ! $fit && PrintBand::Low === $placed->band ) {
+			/* translators: %s: dots an inch, such as 80. "Smaller" is the editor's button. */
+			return sprintf( __( 'It is too low in resolution to print: %s DPI at print size. Make it smaller with Smaller.', 'creative-skateboard-builder' ), $dpi );
+		}
 		return match ( $placed->band ) {
 			/* translators: %s: dots an inch, such as 309. */
 			PrintBand::Sharp => sprintf( __( 'It will print sharp: %s DPI at print size.', 'creative-skateboard-builder' ), $dpi ),

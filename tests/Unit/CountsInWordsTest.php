@@ -130,13 +130,14 @@ final class CountsInWordsTest extends TestCase {
 	 */
 	private static function printing(): iterable {
 		$file    = 'src/Admin/Settings/PrintTermFields.php';
+		// From 1.11.0 the reasons' note is ReasonsShown's (#353, D-3274).
 		$reasons = array(
-			'the reasons\' note'   => 'up to 10 lines of 200 characters.',
-			'the reasons refused' => 'Type up to 10 reasons, one a line, each 200 characters or fewer.',
+			'the reasons\' note'   => array( 'src/Admin/Settings/ReasonsShown.php', 'up to 10 lines of 200 characters.' ),
+			'the reasons refused' => array( $file, 'Type up to 10 reasons, one a line, each 200 characters or fewer.' ),
 		);
-		foreach ( $reasons as $name => $words ) {
-			yield $name . ', its lines' => array( $file, $words, 10, PrintSettings::REASONS_MOST );
-			yield $name . ', a line\'s length' => array( $file, $words, 200, PrintSettings::REASON_LONGEST );
+		foreach ( $reasons as $name => [ $in, $words ] ) {
+			yield $name . ', its lines' => array( $in, $words, 10, PrintSettings::REASONS_MOST );
+			yield $name . ', a line\'s length' => array( $in, $words, 200, PrintSettings::REASON_LONGEST );
 		}
 		yield 'the bleed\'s note' => array( $file, 'From 0 to 0.5, with up to three decimals.', 500, PrintSettings::BLEED_MOST );
 		yield 'the bleed refused' => array( $file, 'Type the bleed in inches, from 0 to 0.5, with up to three decimals', 500, PrintSettings::BLEED_MOST );

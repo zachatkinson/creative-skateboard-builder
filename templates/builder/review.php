@@ -80,7 +80,7 @@ defined( 'ABSPATH' ) || exit;
 			<?php // From 1.11.0 the third, only where the graphic may print a little soft: shut, so neither sent nor required, where it prints sharp (#323, D-3171, D-3182). ?>
 			<label class="cbuild-proof__check" data-wp-bind--hidden="!state.view.proof.soft"><input type="checkbox" value="1" required data-wp-bind--disabled="!state.view.proof.soft" data-wp-bind--name="state.view.proof.fields.soft"> <?php esc_html_e( 'I have seen that this image may print a little soft, and I want it printed as it is.', 'creative-skateboard-builder' ); ?></label>
 		</fieldset>
-		<button class="cbuild-button cbuild-button--primary" type="submit" data-wp-bind--disabled="!state.view.review.ready" data-wp-text="state.view.review.add"></button>
+		<button class="cbuild-button cbuild-button--primary" type="submit" data-wp-bind--disabled="!state.view.review.addable" data-wp-text="state.view.review.add"></button>
 	</form>
 	<?php // From 1.5.0 the kit may leave the build's link out (the options audit's S2, D-650). ?>
 	<div class="cbuild-share" data-wp-bind--hidden="!state.view.review.shares">

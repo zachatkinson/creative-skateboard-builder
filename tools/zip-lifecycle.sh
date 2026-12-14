@@ -17,7 +17,7 @@ copy=cbuild-zip
 # A PHP below the plugin's floor that WordPress and WooCommerce still run on.
 old_php=7.4
 # The schema version a fresh install ends at: the registry's, read from the source so a new migration needs no edit here.
-schema="$(sed -n "s/.*const VERSION = '\([0-9]*\)';.*/\1/p" src/Install/Migrations/MigrationRegistry.php)"
+schema="$(. tools/plugin-version.sh && plugin_schema)"
 [ -n "$schema" ] || { echo "zip lifecycle: the schema version was not found in MigrationRegistry.php" >&2; exit 1; }
 zip="$(bash tools/build-zip.sh)"
 stage="$(mktemp -d)"
@@ -132,8 +132,10 @@ if ! old_wp plugin uninstall "$copy" > tmp/old-php-uninstall.log 2>&1; then
 fi
 tail -n 2 tmp/old-php-uninstall.log
 below="$(read_state)"
-kept="$(wp eval "$prefs"' echo implode( ",", array_keys( (array) get_user_meta( 1, $k, true ) ) );' | tail -n 1)"
-[ "$kept" = "core/edit-post" ] || fail "after the uninstall on PHP $ran_on, the preferences hold: $kept"
+# Not `kept`, the file the trap puts back from: reusing that name made the trap ask for a file named after these
+# preferences, and a passing run end red with nothing put back (ALL-I-1, D-3349).
+prefs_left="$(wp eval "$prefs"' echo implode( ",", array_keys( (array) get_user_meta( 1, $k, true ) ) );' | tail -n 1)"
+[ "$prefs_left" = "core/edit-post" ] || fail "after the uninstall on PHP $ran_on, the preferences hold: $prefs_left"
 wp eval "$prefs"' delete_user_meta( 1, $k );' >/dev/null
 [ "$below" = "none|0|0|0|$errors" ] || fail "after the uninstall on PHP $ran_on: $below (version|tables|options|actions|errors)"
 if npx wp-env run cli -- test -d "wp-content/plugins/$copy" >/dev/null 2>&1; then fail "the plugin's folder is still there"; fi

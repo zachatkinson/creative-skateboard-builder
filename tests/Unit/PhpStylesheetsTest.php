@@ -42,7 +42,7 @@ final class PhpStylesheetsTest extends TestCase {
 
 	public function test_the_order_board_lays_its_layers_out_by_the_builders_rule(): void {
 		$shared = (string) file_get_contents( self::ROOT . 'assets/src/inline/board-layer.css' );
-		self::assertMatchesRegularExpression( '/:where\(\s*\.cbuild-board__layer,\s*\.cbuild-order__layer\s*\)\s*\{[^}]*--cbuild-layer-x/', $shared );
+		self::assertMatchesRegularExpression( '/:where\(\s*\.cbuild-board__layer,\s*\.cbuild-order__layer,[^)]*\)\s*\{[^}]*--cbuild-layer-x/', $shared );
 		self::assertStringContainsString( '@use "../../inline/board-layer"', (string) file_get_contents( self::ROOT . 'assets/src/builder/style/_board.scss' ) );
 		self::assertDoesNotMatchRegularExpression( '/:where\(\.cbuild-board__layer\)\s*\{/', (string) file_get_contents( self::ROOT . 'assets/src/builder/style/_board.scss' ) );
 	}

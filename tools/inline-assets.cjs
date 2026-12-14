@@ -12,7 +12,7 @@
  *   for a tag and turns the script's "&&" into entities (#133, D-377). The build fails on one.
  * - **A stylesheet** (`.css`) loses its comments and the spaces a browser does not need: none around braces, semicolons
  *   and commas, none after a colon, and no semicolon before a closing brace. A space before a colon stays, as a
- *   selector's descendant needs it.
+ *   selector's descendant needs it. A quoted string is kept as written (D-3363).
  */
 const fs = require( 'node:fs' );
 const path = require( 'node:path' );
@@ -63,11 +63,26 @@ function script( source, file ) {
  * @return {string} The stylesheet.
  */
 function style( source ) {
-	return source
-		.replace( /\/\*[\s\S]*?\*\//g, '' )
-		.replace( /\s+/g, ' ' )
-		.replace( /\s*([{};,])\s*/g, '$1' )
-		.replace( /:\s+/g, ':' )
+	// A quoted string is a value, kept as written; a comment goes; the rest is squeezed (ALL-I2-15, D-3363). The
+	// comments go first, so the text either side of one is squeezed as one.
+	const pieces = source
+		.split(
+			/(\/\*[\s\S]*?\*\/|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*')/
+		)
+		.filter( ( piece ) => ! piece.startsWith( '/*' ) )
+		.join( '\0' )
+		.split( /(\0(?:"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*')\0)/ );
+	return pieces
+		.map( ( piece, at ) =>
+			0 === at % 2
+				? piece
+						.replaceAll( '\0', '' )
+						.replace( /\s+/g, ' ' )
+						.replace( /\s*([{};,])\s*/g, '$1' )
+						.replace( /:\s+/g, ':' )
+				: piece.slice( 1, -1 )
+		)
+		.join( '' )
 		.replace( /;}/g, '}' )
 		.trim();
 }

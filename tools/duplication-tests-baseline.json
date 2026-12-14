@@ -49,7 +49,6 @@
 		"tests/Integration/CheckScreenTest.php <-> tests/Integration/CheckScreenTest.php (6 lines)",
 		"tests/Integration/CheckScreenTest.php <-> tests/Integration/SiteHealthTest.php (16 lines)",
 		"tests/Integration/CompareBuildsTest.php <-> tests/Integration/SavedBuildsPageTest.php (9 lines)",
-		"tests/Integration/GraphicBuildShownTest.php <-> tests/Integration/OrderEmailTest.php (10 lines)",
 		"tests/Integration/GraphicBuildShownTest.php <-> tests/Integration/WorkshopTest.php (17 lines)",
 		"tests/Integration/GraphicDisplayTest.php <-> tests/Integration/GraphicSignedInTest.php (18 lines)",
 		"tests/Integration/GraphicEditorTest.php <-> tests/Integration/GraphicEditorTest.php (9 lines)",
@@ -111,7 +110,6 @@
 		"tests/Support/Domain/Shop.php <-> tests/Unit/Domain/Fit/RecommenderTest.php (9 lines)",
 		"tests/Support/Fakes/InMemoryPartSlotKits.php <-> tests/Support/Fakes/VanishingKits.php (16 lines)",
 		"tests/Support/Fakes/InMemoryPartSlotKits.php <-> tests/Support/Fakes/VanishingKits.php (20 lines)",
-		"tests/Support/LayerFiles.php <-> tools/upgrade/seed.php (7 lines)",
 		"tests/Support/LayerFiles.php <-> tools/upgrade/seed.php (7 lines)",
 		"tests/Unit/Adapter/PictureRasterTest.php <-> tests/Unit/Adapter/PictureRasterTest.php (7 lines)",
 		"tests/Unit/Admin/Form/FormTest.php <-> tests/Unit/Admin/Form/RowsTest.php (16 lines)",
@@ -215,10 +213,7 @@
 		"tools/gate-domain-declares.php <-> tools/gate-domain-strings.php (27 lines)",
 		"tools/landing-selftest.sh <-> tools/mutate-js-selftest.sh (15 lines)",
 		"tools/mutate-js-selftest.sh <-> tools/worktree-done-selftest.sh (18 lines)",
-		"tools/upgrade/calls.php <-> tools/upgrade/calls.php (13 lines)",
-		"tools/upgrade/calls.php <-> tools/upgrade/calls.php (7 lines)",
-		"tools/upgrade/calls.php <-> tools/upgrade/calls.php (9 lines)",
-		"tools/upgrade/graph.php <-> tools/upgrade/straddle.php (15 lines)",
-		"tools/upgrade/seed.php <-> tools/upgrade/seed.php (10 lines)"
+		"tools/upgrade/calls.php <-> tools/upgrade/calls.php (10 lines)",
+		"tools/upgrade/graph.php <-> tools/upgrade/straddle.php (15 lines)"
 	]
 }

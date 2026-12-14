@@ -319,6 +319,12 @@ final class BuilderShelfTest extends TestCase {
 		self::assertSame( 'nonce-cbuild_graphic', $editor['nonce'] );
 		self::assertSame( GraphicWords::removed(), $editor['removed'], 'said once as Remove graphic takes it off (D-2226)' );
 		self::assertSame( array( GraphicWords::unsaved(), GraphicWords::uploading(), '' ), array( $editor['unsaved'], $editor['uploading'], $editor['sending'] ), 'a change lost, and an upload on its way (D-2253, D-2254)' );
+		// Cowork's 1.10.0 review: a second file chosen while one is on its way is said (#350, D-3271), and a file over the
+		// shop's limit refused before it is sent, in the server's words (#354, D-3272).
+		self::assertSame(
+			array( 'One image is uploading. Choose another once it is placed.', $graphics->limits()->bytes, GraphicWords::refused( UploadRefusal::Bytes, $graphics->limits() ) ),
+			array( $editor['busy'] ?? null, $editor['most'] ?? null, $editor['over'] ?? null )
+		);
 		self::assertSame( GraphicWords::lead( $graphics->limits() ), $editor['lead'], 'the types the shop takes (D-2232)' );
 		self::assertSame( 'image/jpeg,image/png', $editor['accept'] );
 		self::assertSame( array( GraphicWords::bleed(), GraphicWords::safe() ), array( $editor['bleed'], $editor['safe'] ) );
@@ -366,7 +372,7 @@ final class BuilderShelfTest extends TestCase {
 		}
 		$read   = 0;
 		$editor = $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'trucks' ) ), null, null, $view )['view']['graphic'];
-		self::assertSame( array( false, '', '', '', '', '', '', '', '', '', '' ), array( $editor['shown'], $editor['action'], $editor['failed'], $editor['removed'], $editor['lead'], $editor['accept'], $editor['bleed'], $editor['safe'], $editor['unsaved'], $editor['uploading'], $editor['sending'] ) );
+		self::assertSame( array( false, '', '', '', '', '', '', '', '', '', '', '', 0, '' ), array( $editor['shown'], $editor['action'], $editor['failed'], $editor['removed'], $editor['lead'], $editor['accept'], $editor['bleed'], $editor['safe'], $editor['unsaved'], $editor['uploading'], $editor['sending'], $editor['busy'] ?? null, $editor['most'] ?? null, $editor['over'] ?? null ) );
 		self::assertSame( 0, $editor['deck'] );
 		self::assertSame(
 			array(

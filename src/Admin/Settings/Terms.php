@@ -46,7 +46,7 @@ final class Terms {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<array-key, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}>
+	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<array-key, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string, placeholder?: string}>
 	 */
 	public static function described(): array {
 		$each      = array(
@@ -193,7 +193,7 @@ final class Terms {
 				'capped' => self::capped( $name, $shown[ $name ] ?? '', $cap ),
 				'kept'   => UploadLimits::SITE_KEY === $name && null !== $kept ? CountWords::kept( $kept ) : '',
 			);
-			foreach ( array( 'options', 'max', 'mode' ) as $key ) {
+			foreach ( array( 'options', 'max', 'mode', 'placeholder' ) as $key ) {
 				if ( isset( $term[ $key ] ) ) {
 					$row[ $key ] = $term[ $key ];
 				}
@@ -236,6 +236,10 @@ final class Terms {
 		}
 		if ( 'textarea' === $term['type'] ) {
 			$field = $field->control( 'textarea' );
+		}
+		// From 1.11.0 the reasons' field shows the plugin's three while it is empty (#353, D-3274).
+		if ( isset( $term['placeholder'] ) ) {
+			$field = $field->placeholder( $term['placeholder'] );
 		}
 		if ( isset( $term['most'] ) ) {
 			return $field->rules( required: true, min: $term['min'] ?? null, max: $term['most'] );

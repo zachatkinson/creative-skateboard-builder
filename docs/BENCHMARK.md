@@ -44,6 +44,7 @@ The spec's budgets are tests: a build fails when one is missed. The numbers from
 - [v1.10.0](#v1100)
   - [Module A's budgets](#module-as-budgets)
   - [What the measures changed](#what-the-measures-changed)
+- [v1.11.0](#v1110)
 
 ## Budgets (spec: Quality bar, Performance)
 
@@ -839,7 +840,7 @@ The release audit's performance findings (PERF-1 to PERF-5) and the owner's thre
 | --- | --- | --- | --- | --- | --- |
 | An upload under GD, at the cap its 256 MB holds (11.9 MP), heavy art (D-2959) | `GraphicUploadBenchmarkTest` | median 590 to 612 ms on flat bands, 753 ms on heavy art, PHP peak 215 MB; 13 Dec with the setting at 50 MP (D-3080), held to 11.6 to 11.9 MP: median 777 to 895 ms, PHP peak 225 MB (789 to 1,262 ms at 30 MP the same hour) | 1,200 ms | 19 (24) | D-2681, D-2696, D-2727, D-2959 |
 | An upload under Imagick, at the setting's 50 MP from 1.10.0 (30 before, D-3080), heavy art | `GraphicUploadBenchmarkTest` | at 30 MP median 2,819 to 2,911 ms, PHP peak 123 MB (3,168 to 3,333 ms on 13 Dec); at 50 MP, 13 Dec, median 3,213, 4,101 and 5,068 ms, PHP peak 125 MB | 6,000 ms | 22 (24) | D-2681, D-2696, D-2727, D-2959 |
-| A rotated Display P3 JPEG at the setting's pixels, a photo, under Imagick | `GraphicUploadBenchmarkTest` | at 30 MP median 5,947 to 6,312 ms (6,533 to 7,100 ms on 13 Dec); at 50 MP, 13 Dec, median 9,915, 11,485 and 11,315 ms, two of three over the budget, which is the owner's call (D-3082) | 10,000 ms | 22 (24) | D-2681, D-2696, D-2727, D-2959 |
+| A rotated Display P3 JPEG at the setting's pixels, a photo, under Imagick | `GraphicUploadBenchmarkTest` | at 30 MP median 5,947 to 6,312 ms (6,533 to 7,100 ms on 13 Dec); at 50 MP, 13 Dec, median 9,915, 11,485 and 11,315 ms, each inside the 15 s the owner set for 50 MP (D-3082) | 15,000 ms (10,000 ms before 1.10.0, D-3082) | 22 (24) | D-2681, D-2696, D-2727, D-2959 |
 | A shop's first upload, which makes the graphics' name key | `GraphicUploadBenchmarkTest` | not timed | none | 24 or 25 (26), 2 of them the key's | D-2813 |
 | A placement by the route, 30 in a drag, on a kit of seven parts | `GraphicPlacementBenchmarkTest` | p95 5.7 to 6.6 ms, median 4.2 to 5.2 ms (4.1 to 5.0 and 3.9 to 4.3 ms on 9 Dec, quiet) | p95 10 ms | 3 (3); 10 (10) until the one deck was read | D-2682, D-3055 |
 | A placement on a kit of 2,000 parts, the first cold and 30 after it | `StateRouteBenchmarkTest` | the first 15 to 44 ms, the rest 2.2 to 6.1 ms at the median; before, 70 to 127 ms, then 53 to 81 ms | recorded | 25 and 1 (25 and 1); before, 35 and 8 | D-3055 |
@@ -871,4 +872,16 @@ The print file's art is a 30-megapixel original (2,800 by 10,714 px) fitted to a
 
 ## v1.11.0
 
-Milestone 21. The release's measurements are taken at its audit and written here then; none is taken yet. What changes, and so what the audit measures: `PrintMemory` asks for the memory a graphic needs by its turn, the unturned figure where it isn't turned (D-3177), held by a benchmark; and the placement's check, which keeps a moved graphic covering the deck (D-3172), costs each placement a few more sums, against the placement route's budget.
+Milestone 21. No budget moved. Each measure below was taken on lane 1 on 14 December with `composer test:benchmark:integration`, at the load it names; the times are the machine's as much as the code's.
+
+| What | Where | Measured | Budget | Queries (budget) | Decision |
+| --- | --- | --- | --- | --- | --- |
+| The state route on a kit whose seven slots each find parts, cold and warm | `StateRouteBenchmarkTest` | 38 queries cold and 14 warm at most, where it made 44 and 20: a build's state reads its slots' kept parts in one query. The cold p95 is the load's: 81.7 ms before the change at a load of 7 to 11, 68.0 ms with it at a load of 5 to 11 | p95 80 ms | 38 (45) cold, 14 (20) warm | D-3228 |
+| The graphics' purge, a page of 200 graphics each held by an order, half cancelled, HPOS on | `GraphicPurgeBenchmarkTest` | 31 to 33 ms, 18 queries, at a load of 9 to 11, where it made 20: the page's orders are read once, by `held()` | the orders read once | 18 | D-3227 |
+| A print file from a photo, 300 DPI, GD with the memory it asks | `GraphicPrintBenchmarkTest` | 3,137 ms and PHP's memory up 240.9 MB at a load of 5 to 7; it asks 267 MB, where it asked 693 MB before | 4 s; memory up 266 MB and no more than it asks | 17 (17) | D-3177, D-3224 |
+| A print file from a photo, 600 DPI, GD with the memory it asks | `GraphicPrintBenchmarkTest` | 9,328 ms and PHP's memory up 768.1 MB at a load of 5 to 7; it asks 788 MB, where it asked 1,998 MB before | 12 s; memory up 787 MB and no more than it asks | 17 (17) | D-3177, D-3224 |
+
+- **GD's print job asks for what it uses** (D-3177, D-3224): an unturned graphic asks the measured bound, the original and the sheet or the sheet and the PNG writer's rows, where it asked for a turned graphic's four images.
+- **A build's state reads the parts table once** (PERF-6, D-3228): seven reads became one on a kit whose seven slots find parts. The query budgets stand as they were; lowering them is the owner's call.
+- **The purge's page reads its orders once** (PERF-7, D-3227): two queries fewer a page of 200 held graphics.
+- **The placement keeps a moved graphic covering the deck** (D-3172): a few sums more a placement, inside the placement route's p95 of 10 ms, which `GraphicPlacementBenchmarkTest` holds.

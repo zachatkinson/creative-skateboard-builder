@@ -59,6 +59,22 @@ final class WooPaidBackLines implements PaidBackLines {
 	}
 
 	/**
+	 * Take a line's mark back.
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param int $order The order's ID.
+	 * @param int $item  The line's ID.
+	 */
+	public function forget( int $order, int $item ): void {
+		$line = WooOrderLine::of( $order, $item );
+		if ( null !== $line ) {
+			$line->delete_meta_data( DeckLineKeys::PAID_BACK );
+			$line->save();
+		}
+	}
+
+	/**
 	 * {@inheritDoc}
 	 *
 	 * @since 1.11.0

@@ -6,13 +6,13 @@
  *
  *   node tools/upgrade/screens.mjs <address>… (CBUILD_PORT's site, else 8898)
  *
- * When a screen fails, its picture and HTML are kept in tmp/upgrade/screens-failure.png and .html.
+ * When a screen fails, its picture and HTML are kept in tmp/upgrade/screens-failure.png and .html, the picture on a
+ * wait of its own, and a picture not kept is said, with why (capture.mjs).
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
+import { keepFailed } from './capture.mjs';
 import { logIn } from './login.mjs';
 
-const FAILED = 'tmp/upgrade';
 const site = `http://localhost:${ process.env.CBUILD_PORT || '8898' }`;
 const addresses = process.argv.slice( 2 );
 if ( ! addresses.length ) {
@@ -49,10 +49,7 @@ try {
 	}
 } catch ( error ) {
 	if ( page ) {
-		mkdirSync( FAILED, { recursive: true } );
-		await page.screenshot( { path: `${ FAILED }/screens-failure.png`, fullPage: true } ).catch( () => {} );
-		writeFileSync( `${ FAILED }/screens-failure.html`, await page.content().catch( () => '' ) );
-		process.stderr.write( `An admin screen failed at ${ page.url() }: its picture and HTML are in ${ FAILED }/screens-failure.png and .html.\n` );
+		await keepFailed( page, 'screens', 'An admin screen' );
 	}
 	throw error;
 } finally {

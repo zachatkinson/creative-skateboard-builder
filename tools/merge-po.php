@@ -29,7 +29,7 @@ declare( strict_types=1 );
  * @param string $po The file.
  * @return array<string, string>
  */
-function cbuild_po_entries( string $po ): array {
+function cbuild_merge_po_entries( string $po ): array {
 	$entries = array();
 	foreach ( preg_split( "/\n\s*\n/", trim( $po ) ) ?: array() as $block ) {
 		$block = trim( $block );
@@ -82,9 +82,9 @@ function cbuild_po_key( string $block ): string {
  * @return array{0: string, 1: list<string>} The file, and the keys both sides changed differently.
  */
 function cbuild_po_merge( string $base, string $ours, string $theirs ): array {
-	$was     = cbuild_po_entries( $base );
-	$mine    = cbuild_po_entries( $ours );
-	$other   = cbuild_po_entries( $theirs );
+	$was     = cbuild_merge_po_entries( $base );
+	$mine    = cbuild_merge_po_entries( $ours );
+	$other   = cbuild_merge_po_entries( $theirs );
 	$out     = array();
 	$clashes = array();
 	foreach ( $mine as $key => $block ) {
@@ -122,7 +122,7 @@ function cbuild_po_merge( string $base, string $ours, string $theirs ): array {
 	return array( implode( "\n\n", $out ) . "\n", $clashes );
 }
 
-// Run only as git's driver, not when the selftest includes the functions.
+// Run only as git's driver, not when tests/Unit/Tools/MergeDriversTest.php includes the functions.
 if ( 'merge-po.php' === basename( (string) ( $argv[0] ?? '' ) ) ) {
 	if ( 4 !== $argc ) {
 		fwrite( STDERR, "Usage: php tools/merge-po.php <base> <ours> <theirs>\n" );

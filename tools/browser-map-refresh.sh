@@ -26,26 +26,32 @@ if [ "$(git rev-parse HEAD)" != "$head" ]; then
 	exit 1
 fi
 
-since="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-gh workflow run ci.yml --ref "$branch" -f job=browsers -f part='coverage map'
-# The run the dispatch made: the newest manual run on the branch since it was asked for.
+# The run the dispatch made: the newest manual run on the branch's head numbered past the newest before it. GitHub's
+# own numbers, not this Mac's clock against GitHub's (the 1.11.0 audit's ALL-I2-14, D-3364): a clock ahead of GitHub's
+# by a minute missed the run and waited out its five minutes.
+gh="${CBUILD_GH:-gh}"
+newest() { # the jq filter's answer on the branch's newest manual runs
+	"$gh" run list --workflow ci.yml --branch "$branch" --event workflow_dispatch --limit 5 \
+		--json databaseId,headSha --jq "$1"
+}
+before="$(newest '[.[].databaseId] | max // 0')"
+"$gh" workflow run ci.yml --ref "$branch" -f job=browsers -f part='coverage map'
 run=''
 for _ in $(seq 1 30); do
-	run="$(gh run list --workflow ci.yml --branch "$branch" --event workflow_dispatch --limit 5 \
-		--json databaseId,createdAt --jq "[.[] | select(.createdAt >= \"${since}\")][0].databaseId // empty")"
+	run="$(newest "[.[] | select(.databaseId > ${before} and .headSha == \"${head}\")][0].databaseId // empty")"
 	[ -z "$run" ] || break
-	sleep 10
+	sleep "${CBUILD_REFRESH_WAIT:-10}"
 done
 if [ -z "$run" ]; then
 	echo "No coverage run started on ${branch} within five minutes." >&2
 	exit 1
 fi
 echo "Coverage run ${run} on ${branch}."
-gh run watch "$run" --exit-status > /dev/null || echo "Run ${run} ended red; its records are read if every part uploaded them."
+"$gh" run watch "$run" --exit-status > /dev/null || echo "Run ${run} ended red; its records are read if every part uploaded them."
 
 records="tmp/coverage-runs-${run}"
 rm -rf "$records"
-gh run download "$run" -p 'coverage-map-*' -D "$records"
+"$gh" run download "$run" -p 'coverage-map-*' -D "$records"
 parts="$(find "$records" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
 if [ "$parts" -ne 4 ]; then
 	echo "Run ${run} uploaded ${parts} of the four parts' records; the map is left as it was." >&2

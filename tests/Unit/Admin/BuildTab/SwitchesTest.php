@@ -111,7 +111,8 @@ final class SwitchesTest extends TestCase {
 		self::assertSame( '2d', self::form( array() )['board_view']['value'] );
 
 		foreach ( Switches::ids() as $key ) {
-			self::assertArrayNotHasKey( 'visibleWhen', $fields[ $key ], $key );
+			// From 1.11.0 each waits only for Use the shop's defaults to be unticked (#347, D-3270).
+			self::assertSame( array( 'follow_shop' => array( 'false' ) ), $fields[ $key ]['visibleWhen'] ?? null, $key );
 		}
 	}
 

@@ -2,9 +2,12 @@
 # workflow's file name comes in as `workflow`.
 #
 # Gate 9. A job that holds a secret runs gh and nothing of the repository's or of any package. It is an allow-list:
-# such a job may use actions/download-artifact and no other action, may not name a shell, and every command its
-# scripts run must be one of: gh, test, echo, printf, base64, jq, exit, true. A secret named outside a job (a
-# workflow-level env) reaches every job, so it fails too.
+# such a job may use actions/download-artifact, and actions/attest to sign, and no other action, may not name a shell,
+# and every command its scripts run must be one of: gh, test, echo, printf, base64, jq, exit, true. A secret named
+# outside a job (a workflow-level env) reaches every job, so it fails too. A job holds a secret where it names one, where
+# its own `permissions:` grant a write scope, or where it names `github.token` and the workflow's permissions grant one:
+# the token GitHub gives the run can then write (the 1.11.0 audit's ALL-I2-9, D-3366). `github.token` under read
+# scopes alone, as release.yml's ci job has it to read CI's runs, is not held to the list.
 #
 # Gate 10. The job that runs tools/release-dry-run.sh installs Composer's and npm's packages first, as the CI job
 # that runs the same script does: the script loads the plugin's autoloader. And where the dry run runs whatever an
@@ -104,11 +107,28 @@ function start_script() {
 	word = ""
 }
 
-/^jobs:/ { injobs = 1; next }
+/^jobs:/ { injobs = 1; permindent = -1; next }
 
-# Above the jobs: a secret here is in every job's reach.
+# A permissions block's write scope: `permissions: write-all`, or a line under the block granting `: write`.
+function permits( line ) {
+	if ( line ~ /^[[:space:]]*#/ ) return 0
+	if ( line ~ /^[[:space:]]*permissions:[[:space:]]*write-all/ ) return 1
+	if ( permindent >= 0 && indent_of( line ) > permindent && line ~ /:[[:space:]]*write([[:space:]]|$)/ ) return 1
+	return 0
+}
+
+function perms_block( line ) {
+	if ( line ~ /^[[:space:]]*permissions:/ ) permindent = indent_of( line )
+	else if ( line !~ /^[[:space:]]*(#.*)?$/ && indent_of( line ) <= permindent ) permindent = -1
+}
+
+BEGIN { permindent = -1 }
+
+# Above the jobs: a secret here is in every job's reach, and a write scope is every token's.
 ! injobs {
 	if ( $0 !~ /^[[:space:]]*#/ && $0 ~ /secrets[.\[]/ ) outside = outside "\n  " $0
+	perms_block( $0 )
+	if ( permits( $0 ) ) wfwrite = 1
 	next
 }
 
@@ -116,6 +136,7 @@ function start_script() {
 	finish_step()
 	job = $1
 	sub( /:.*$/, "", job )
+	permindent = -1
 	inrun     = 0
 	insteps   = 0
 	stepindent = -1
@@ -134,6 +155,7 @@ job == "" { next }
 	if ( inrun && indent_of( $0 ) > runindent ) {
 		scan( $0 )
 		if ( $0 ~ /secrets[.\[]/ ) secret[job] = 1
+		if ( $0 ~ /github\.token/ ) token[job] = 1
 		if ( $0 ~ /^[[:space:]]*npm ci[[:space:]]*$/ ) { npm[job] = 1; kind( "install" ) }
 		if ( $0 ~ /release-dry-run\.sh/ ) { dryrun( job ); kind( "dry" ) }
 		next
@@ -164,7 +186,9 @@ job == "" { next }
 	else if ( $0 ~ /^[[:space:]]*(-[[:space:]]+)?(uses|run):/ ) kind( "work" )
 
 	if ( $0 ~ /secrets[.\[]/ ) secret[job] = 1
-	if ( $0 ~ /uses:/ && $0 !~ /uses:[[:space:]]*actions\/download-artifact@/ ) bad[job] = bad[job] "\n  " $0
+	if ( ! insteps ) { perms_block( $0 ); if ( permits( $0 ) ) secret[job] = 1 }
+	if ( $0 ~ /github\.token/ ) token[job] = 1
+	if ( $0 ~ /uses:/ && $0 !~ /uses:[[:space:]]*actions\/(download-artifact|attest)@/ ) bad[job] = bad[job] "\n  " $0
 	if ( $0 ~ /^[[:space:]]*(-[[:space:]]+)?shell:/ ) bad[job] = bad[job] "\n  " $0
 
 	# Gate 10.
@@ -211,6 +235,7 @@ END {
 	if ( workflow == "" ) workflow = "release.yml"
 	if ( workflow == "release.yml" ) {
 		if ( outside != "" ) print "Gate 9: a secret is named outside a job of release.yml, where every job can read it:" outside
+		if ( wfwrite ) for ( j in token ) secret[j] = 1
 		for ( j in secret ) if ( bad[j] != "" ) print "Gate 9: job " j " of release.yml holds a secret and runs more than gh:" bad[j]
 	}
 	if ( ten != "" ) print "Gate 10: " workflow " runs tools/release-dry-run.sh without installing Composer's and npm's packages first:" ten

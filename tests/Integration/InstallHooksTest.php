@@ -219,21 +219,28 @@ final class InstallHooksTest extends IntegrationTestCase {
 				$refuse = static fn( string $query ): string => str_contains( $query, 'CREATE TABLE ' . $specs ) ? 'CREATE TABLE ' . $specs . ' (broken' : $query;
 				add_filter( 'query', $refuse );
 				$wpdb->suppress_errors( true );
-				$before = time(); // phpcs:ignore -- the test's own clock
-				\ActionScheduler_QueueRunner::instance()->process_action( $job[0], 'test' );
-				$wpdb->suppress_errors( false );
-				remove_filter( 'query', $refuse );
+				// The 1.10.0 audit's ALL-P-8 (D-3278): the table is put back whatever fails here, since its DROP is
+				// committed and a later test's TRUNCATE would fail on it and bury this test's failure.
+				try {
+					$before = time(); // phpcs:ignore -- the test's own clock
+					\ActionScheduler_QueueRunner::instance()->process_action( $job[0], 'test' );
+					$wpdb->suppress_errors( false );
+					remove_filter( 'query', $refuse );
 
-				self::assertSame( 'failed', get_option( Options::MIGRATIONS )['schema_1']['status'] );
-				$retry = self::pendingJobs( Options::JOB_MIGRATE );
-				self::assertCount( 1, $retry, 'the job scheduled its own retry, past its own running action' );
-				$when = as_next_scheduled_action( Options::JOB_MIGRATE, array(), Options::QUEUE_GROUP );
-				self::assertIsInt( $when );
-				self::assertGreaterThanOrEqual( $before + 60, $when, 'for after the first wait' );
-
-				// Put the table back for the tests that follow.
-				delete_option( Options::MIGRATIONS );
-				self::assertSame( MigrationRegistry::VERSION, $this->service( MigrationRunner::class )->run()->value === 'finished' ? MigrationRegistry::VERSION : '' );
+					self::assertSame( 'failed', get_option( Options::MIGRATIONS )['schema_1']['status'] );
+					$retry = self::pendingJobs( Options::JOB_MIGRATE );
+					self::assertCount( 1, $retry, 'the job scheduled its own retry, past its own running action' );
+					$when = as_next_scheduled_action( Options::JOB_MIGRATE, array(), Options::QUEUE_GROUP );
+					self::assertIsInt( $when );
+					self::assertGreaterThanOrEqual( $before + 60, $when, 'for after the first wait' );
+				} finally {
+					$wpdb->suppress_errors( false );
+					remove_filter( 'query', $refuse );
+					// Put the table back for the tests that follow.
+					delete_option( Options::MIGRATIONS );
+					$put = $this->service( MigrationRunner::class )->run()->value;
+				}
+				self::assertSame( 'finished', $put, 'the table put back' );
 			}
 		);
 	}

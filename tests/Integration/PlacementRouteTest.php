@@ -144,7 +144,13 @@ final class PlacementRouteTest extends CartTestCase {
 	public function test_art_past_the_safe_area_is_named_in_words_by_its_edges(): void {
 		$view = $this->placed( array( 'frame' => 'fit' ) );
 		self::assertSame( array( 'nose', 'tail', 'left', 'right' ), $view['edges'] );
-		self::assertSame( 'Part of your graphic is outside the safe area at the nose, the tail, the left rail and the right rail. It may be cut off there.', $view['safe'] );
+		// The pre-audit walkthrough's defect 9 (D-3298): at Fit to deck each edge is left bare, which is said alone, not
+		// that the same edges may be cut off.
+		self::assertSame( '', $view['safe'] );
+		self::assertSame( 'Your graphic leaves the nose, the tail, the left rail and the right rail blank. Fill to edges covers the whole deck.', $view['bare'] );
+		$filled = $this->placed( array( 'frame' => 'fill' ) );
+		self::assertSame( 'Part of your graphic is outside the safe area at the nose, the tail, the left rail and the right rail. It may be cut off there.', $filled['safe'] );
+		self::assertSame( '', $filled['bare'] );
 		$small = $this->placed( array( 'at' => '0,-300000,25400,0' ) );
 		self::assertSame( array(), $small['edges'] );
 		self::assertSame( '', $small['safe'] );

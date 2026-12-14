@@ -163,6 +163,11 @@ final class ReviewWords {
 	 */
 	public static function workshop( ReviewState $state, bool $refunded, bool $printed, bool $byHand = false, string $paidBack = '' ): string {
 		$said = array( __( 'The deck is custom printed with the shopper\'s own graphic.', 'creative-skateboard-builder' ), self::state( $state, $refunded, $byHand, $paidBack ) );
+		// A refused deck isn't printed, and the shopper is asked to choose another (D-3254): the build's deck waits for it
+		// (the pre-audit walkthrough's defect 15, D-3294).
+		if ( ReviewState::Refused === $state ) {
+			$said[] = __( 'The deck waits for the shopper to choose one of the shop\'s decks or order another graphic.', 'creative-skateboard-builder' );
+		}
 		if ( ReviewState::Approved === $state ) {
 			$said[] = $printed
 				? __( 'Its print file is made.', 'creative-skateboard-builder' )

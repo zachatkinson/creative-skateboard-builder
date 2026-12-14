@@ -18,6 +18,13 @@ concurrency:
   group: canary
   cancel-in-progress: false
 
+# Every step's script runs in bash with -e and -o pipefail: GitHub's default for a step without a shell is bash -e
+# alone, so a failing command piped into tee or grep left the step green (the 1.11.0 audit's ALL-I-2 and ALL-I-3,
+# D-3352). Gate 24 reads the workflows as running so.
+defaults:
+  run:
+    shell: bash
+
 jobs:
   canary:
     name: WordPress trunk and WooCommerce's pre-release
@@ -44,9 +51,8 @@ jobs:
       - run: npm run build
       - id: pins
         run: |
-          # Without pipefail a failed script hides behind tee, wp-env starts on the usual pins and the canary is
-          # green without having tested anything new.
-          set -o pipefail
+          # The workflow's pipefail matters here: without it a failed script hides behind tee, wp-env starts on the
+          # usual pins and the canary is green without having tested anything new.
           bash tools/wp-env-canary.sh | tee tmp-canary.txt
           test -f .wp-env.override.json && test -f .wp-env.tests.override.json
           echo "pins=$(cat tmp-canary.txt)" >> "$GITHUB_OUTPUT"

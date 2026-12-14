@@ -22,6 +22,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderView\UploadLink;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GuideView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangesView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtDrawn;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicHeld;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ProofView;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
@@ -265,9 +266,10 @@ final class Builder {
 				$view['title'] = TitleWords::erred( Cast::str( $view['title'] ?? null ) );
 			}
 		}
-		// The proof of the shopper's own graphic, at the review where one is placed (A3, D-2203).
+		// The proof of the shopper's own graphic (A3, D-2203); under the shop's floor it holds Add to cart, saying why (D-3300).
 		if ( null !== $this->proof ) {
 			$view['proof'] = $this->proof->of( $state );
+			$view          = GraphicHeld::onto( $view, $link->at( SlotKey::DECK )->address( $base, $state->kit->slots ) );
 		}
 		return array(
 			'state'  => $state,

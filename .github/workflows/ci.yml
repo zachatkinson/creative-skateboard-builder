@@ -50,6 +50,13 @@ concurrency:
   group: ci-${{ github.event_name == 'workflow_dispatch' && format('dispatch-{0}', github.run_id) || github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# Every step's script runs in bash with -e and -o pipefail: GitHub's default for a step without a shell is bash -e
+# alone, so a failing command piped into tee or grep left the step green (the 1.11.0 audit's ALL-I-2 and ALL-I-3,
+# D-3352). Gate 24 reads the workflows as running so.
+defaults:
+  run:
+    shell: bash
+
 jobs:
   # A draft pull request, and one that touches only the browser tests, runs the standards, the unit tests and the
   # newest leg, not the other legs, mutation testing or the release dry run. A change to a workflow takes the full
@@ -893,8 +900,6 @@ jobs:
           PROJECTS: ${{ matrix.projects }}
           MOTION: ${{ matrix.motion }}
         run: |
-          # The verify's own exit, not tee's: the default shell runs without pipefail.
-          set -o pipefail
           read -r -a projects <<<"$PROJECTS"
           # A leg's Chromium projects keep the motion traces; only Chromium can slow its CPU and keep a trace.
           motion=()

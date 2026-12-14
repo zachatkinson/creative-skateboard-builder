@@ -9,6 +9,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Tools;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\EditorRefused;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\OrderRefusal;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PayBackRefusal;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
 use CreativeBranding\SkateboardBuilder\Front\OverflowedUpload;
@@ -137,6 +141,13 @@ final class ApiSurfaceTest extends TestCase {
 			'Site Health\'s 1.10.0 tests'    => array( 'site_health_tests', array( SpaceHealth::TEST, NameKeyHealth::TEST ) ),
 			'the admin-post actions'         => array( 'admin_actions', array( TicketPage::ACTION, GraphicReviewActions::ACTION, GraphicReviewActions::FILE, NameKeyAction::ADOPT ) ),
 			'the shop\'s switch defaults'    => array( 'settings_keys', array( ShopSwitches::SETTING ) ),
+			// The 1.11.0 audit's ALL-M-1 (D-3351): the graphic's codes HOOKS.md publishes that no group read, and the
+			// emails' IDs, which a shop's settings and a plugin's filters name.
+			'the editor\'s refusal'          => array( 'rest_error_codes', array( EditorRefused::CODE ) ),
+			'the graphic\'s order refusals'  => array( 'graphic_order_refusals', array_column( OrderRefusal::cases(), 'value' ) ),
+			'the review\'s refusals'         => array( 'graphic_review_refusals', array_column( ReviewRefusal::cases(), 'value' ) ),
+			'the pay-back\'s refusals'       => array( 'graphic_review_refusals', array_column( PayBackRefusal::cases(), 'value' ) ),
+			'the graphic\'s emails'          => array( 'emails', array( 'cbuild_graphic_waiting', 'cbuild_graphic_approved', 'cbuild_graphic_refused' ) ),
 		);
 	}
 

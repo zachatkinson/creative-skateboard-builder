@@ -57,6 +57,11 @@ final class GraphicReviewTest extends IntegrationTestCase {
 
 	private int $item;
 
+	/**
+	 * Whether a mark sent ticks the box's confirmation.
+	 */
+	private bool $ticked = true;
+
 	/** @var list<array{string, list<mixed>}> */
 	private array $fired = array();
 
@@ -136,6 +141,16 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertStringNotContainsString( 'cbuild-proof--wood', $this->box(), 'where the shop prints white' );
 	}
 
+	// ALL-H-1 (D-3340): the proof's art and guides are placed by the one placement rule, which the box prints before the
+	// deck's own sheet, as the builder's stylesheet takes it in before the editor's.
+	public function test_the_proofs_sheet_places_its_pieces_by_the_one_placement_rule(): void {
+		$this->box();
+		$after  = implode( '', (array) wp_styles()->get_data( GraphicReviewBox::STYLE, 'after' ) );
+		$placed = strpos( $after, 'inset-inline-start:var(--cbuild-layer-x)' );
+		self::assertNotFalse( $placed, 'the placement rule is printed' );
+		self::assertLessThan( (int) strpos( $after, '.cbuild-graphic__bleed' ), $placed, 'before the deck\'s own sheet' );
+	}
+
 	public function test_the_box_shows_the_proof_and_the_forms_to_staff_on_an_order_with_a_graphic_alone(): void {
 		$box = $this->box();
 		self::assertStringContainsString( 'Waiting for approval. Nothing prints until you approve it.', $box );
@@ -183,7 +198,8 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'The shop approved your graphic, and your deck goes to print.', $body );
 		self::assertSame( 1, substr_count( $body, 'Deck to print' ), 'the deck named once, in the order\'s details' );
 		self::assertSame( 1, substr_count( $body, '21 days' ), 'the shop\'s lead days, said once' );
-		self::assertStringContainsString( 'Your own graphic adds 21 days, for the shop to check it and print the deck.', $body );
+		self::assertStringContainsString( 'Your own graphic adds 21 days, for the shop to print the deck.', $body, 'the check is done (D-3291)' );
+		self::assertStringNotContainsString( 'to check it', $body );
 		self::assertSame( array( array( 'cbuild_graphic_approved', array( $this->order->get_id(), $this->item ) ) ), $this->fired );
 		self::assertStringContainsString( 'Approved for print.', $this->box() );
 		self::assertStringNotContainsString( 'value="approve"', $this->box(), 'decided once' );
@@ -223,7 +239,12 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertStringNotContainsString( 'deck refunded', $box );
 		self::assertStringContainsString( 'value="paid_back">Mark as paid back</button>', $box, 'the box offers the mark' );
 		self::assertStringContainsString( '<form id="cbuild-review-graphic-' . $this->item . '-paid_back" method="post"', $this->forms(), 'its form, outside the order\'s form' );
-		self::assertStringContainsString( self::OWED . ' The shopper is emailed why.', $this->said( 'refuse_by_hand' ) );
+		// The pre-audit walkthrough's defect 13 (D-3292): the notice and the box's line beneath it each said the refusal's
+		// sentence. The line says it, as it stays; the notice says what was done.
+		$said = $this->said( 'refuse_by_hand' );
+		self::assertStringContainsString( 'Refused. The shopper is emailed why.<', $said );
+		self::assertSame( 1, substr_count( $said, 'Nothing was paid back' ), 'the refusal said once' );
+		self::assertStringContainsString( self::OWED, $said );
 	}
 
 	// #330 and #331 (Zach, D-3176): once staff have paid the shopper back, Mark as paid back records WooCommerce's refund
@@ -244,6 +265,11 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		$mails = $this->mails();
 		self::assertCount( 1, $mails, 'WooCommerce\'s refund email, now the money has moved' );
 		self::assertStringContainsString( 'refunded', strtolower( $mails[0]['subject'] ) );
+		// The pre-audit walkthrough's defect 5 (D-3290): the refund's email reads the mark, so its deck line says the deck
+		// is refunded, not that the shop will pay it back.
+		$refunded = html_entity_decode( $mails[0]['body'], ENT_QUOTES );
+		self::assertStringContainsString( 'The shop can\'t print it, and has refunded the deck.', $refunded, 'the refund email\'s deck line' );
+		self::assertStringNotContainsString( 'will pay you back', $refunded );
 		self::assertContains( 'The shopper was paid back for the deck by hand, and its refund is recorded.', $this->notes( false ) );
 		$kept = wc_get_order( $this->order->get_id() )?->get_item( $this->item )?->get_meta( '_cbuild_graphic_paid_back', true );
 		self::assertIsArray( $kept );
@@ -257,6 +283,28 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertStringContainsString( GraphicReviewActions::SAID . '=cbuild_graphic_payback_paid', $this->sent( 'paid_back' ) );
 		self::assertCount( 1, wc_get_order( $this->order->get_id() )?->get_refunds() ?? array(), 'a second press records nothing' );
 		self::assertStringContainsString( 'This deck was marked as paid back already. Reload the order to see when.', $this->said( 'cbuild_graphic_payback_paid' ) );
+	}
+
+	// The pre-audit walkthrough's defect 16 (D-3295): one press recorded a refund and emailed the shopper. Staff confirm
+	// they have paid the shopper back, as WooCommerce's own refund asks before it records one: a box beside the press
+	// that the browser requires, and that the server reads too, so a press without it records nothing.
+	public function test_the_mark_asks_staff_to_confirm_they_have_paid_the_shopper_back(): void {
+		$this->sent( 'refuse', 1 );
+		$box = html_entity_decode( $this->box(), ENT_QUOTES );
+		$id  = 'cbuild-review-graphic-' . $this->item . '-paid';
+		self::assertStringContainsString( '<input type="checkbox" id="' . $id . '" form="cbuild-review-graphic-' . $this->item . '-paid_back" name="paid" value="1" required>', $box );
+		self::assertStringContainsString( '<label for="' . $id . '">I have paid the shopper back for this deck.</label>', $box );
+		self::assertLessThan( strpos( $box, 'value="paid_back"' ), strpos( $box, $id ), 'before the press' );
+		reset_phpmailer_instance();
+		$this->ticked = false;
+		self::assertStringContainsString( GraphicReviewActions::SAID . '=cbuild_graphic_payback_unconfirmed', $this->sent( 'paid_back' ) );
+		self::assertSame( array(), wc_get_order( $this->order->get_id() )?->get_refunds(), 'no refund recorded' );
+		self::assertSame( array(), $this->mails(), 'and no email' );
+		self::assertStringContainsString( 'value="paid_back"', $this->box(), 'still owed' );
+		self::assertStringContainsString( 'Tick the box to say you have paid the shopper back, then press Mark as paid back.', $this->said( 'cbuild_graphic_payback_unconfirmed' ) );
+		$this->ticked = true;
+		self::assertStringContainsString( GraphicReviewActions::SAID . '=paid_back', $this->sent( 'paid_back' ) );
+		self::assertCount( 1, wc_get_order( $this->order->get_id() )?->get_refunds() ?? array() );
 	}
 
 	// #330's resilience (D-3252): a press needs staff who may edit the order, the line's own nonce and a line the order
@@ -342,6 +390,23 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'Open the original', $box, 'the original still opens' );
 	}
 
+	// The pre-audit walkthrough's defect 12 (D-3293): staff deciding a graphic in the soft band, under 200 DPI, are told
+	// the shopper confirmed it may print a little soft and wants it printed as it is, which the cart asked of them.
+	public function test_the_box_says_the_shopper_confirmed_a_graphic_that_may_print_a_little_soft(): void {
+		$confirmed = 'The shopper confirmed it may print a little soft, and wants it printed as it is.';
+		self::assertStringNotContainsString( $confirmed, html_entity_decode( $this->box(), ENT_QUOTES ), 'at 300 DPI, sharp' );
+		foreach ( array( 199 => true, 200 => false, 126 => true ) as $dpi => $soft ) {
+			$item = wc_get_order( $this->order->get_id() )?->get_item( $this->item );
+			self::assertInstanceOf( WC_Order_Item_Product::class, $item );
+			$item->update_meta_data( GraphicLineKeys::LINE, array( 'dpi' => $dpi ) + (array) $item->get_meta( GraphicLineKeys::LINE, true ) );
+			$item->save();
+			$box = html_entity_decode( $this->box(), ENT_QUOTES );
+			self::assertSame( $soft, str_contains( $box, 'Would print at ' . $dpi . ' DPI at its placed size, once approved. ' . $confirmed ), $dpi . ' DPI' );
+		}
+		$this->sent( 'approve' );
+		self::assertStringContainsString( 'Prints at 126 DPI at its placed size. ' . $confirmed, html_entity_decode( $this->box(), ENT_QUOTES ), 'approved' );
+	}
+
 	// Cowork's 1.10.0 review (#349, D-3255): Approve for print stays on an order not paid, but staff are warned first,
 	// on the button as the refusal's says it (D-3161), and the shopper's email says printing starts once payment is
 	// received.
@@ -362,6 +427,9 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		$body = html_entity_decode( $mails[0]['body'], ENT_QUOTES );
 		self::assertStringContainsString( 'The shop approved your graphic. Your deck goes to print once your payment is received.', $body );
 		self::assertStringNotContainsString( 'your deck goes to print.', $body );
+		// The pre-audit walkthrough's defect 6 (D-3291): the deck's line, in the same email, says the same.
+		self::assertStringContainsString( 'The shop approved it. It goes to print once your payment is received.', $body );
+		self::assertStringNotContainsString( 'and it goes to print', $body );
 		self::assertStringNotContainsString( $warning, html_entity_decode( $this->box(), ENT_QUOTES ), 'decided' );
 	}
 
@@ -723,7 +791,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'Approved. The print file is being made.<', $this->said( 'approve' ) );
 		self::assertStringContainsString( 'Refused. The deck is refunded.<', $this->said( 'refuse' ) );
 		self::assertStringContainsString( 'Refused. Nothing was refunded, as the order isn\'t paid.<', $this->said( 'refuse_unpaid' ) );
-		self::assertStringContainsString( self::OWED . '<', $this->said( 'refuse_by_hand' ) );
+		self::assertStringContainsString( '>Refused.<', $this->said( 'refuse_by_hand' ) );
 	}
 
 	public function test_each_lines_buttons_are_named_by_its_deck_and_the_notice_takes_focus(): void {
@@ -1003,6 +1071,10 @@ final class GraphicReviewTest extends IntegrationTestCase {
 			'decision' => $decision,
 			'_wpnonce' => $nonce,
 		);
+		if ( 'paid_back' === $decision && $this->ticked ) {
+			// The box's confirmation, ticked as the browser requires before it sends the mark (D-3295).
+			$_POST['paid'] = '1';
+		}
 		if ( null !== $reason ) {
 			// The key the box's form sends for the reason at that place, as the reasons stand now (D-2694).
 			$keys            = array_keys( ReviewWords::reasons( $this->service( PrintTerms::class )->settings() ) );

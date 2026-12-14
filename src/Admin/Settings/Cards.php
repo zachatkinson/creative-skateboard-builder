@@ -80,7 +80,7 @@ final class Cards {
 			),
 			SwitchTermFields::CARD  => array(
 				'title' => __( 'Kit features', 'creative-skateboard-builder' ),
-				'desc'  => __( 'What each kit shows where its Build tab says Shop default. A new kit starts on these. A kit that sets a feature of its own keeps it.', 'creative-skateboard-builder' ),
+				'desc'  => __( 'The default for each kit feature that its Build tab sets to Shop default. A new kit starts on these. A kit set up before these defaults existed keeps its own features, and is listed under the cards.', 'creative-skateboard-builder' ),
 				'terms' => SwitchTermFields::names(),
 			),
 			GraphicTermFields::CARD => array(

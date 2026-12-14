@@ -29,12 +29,11 @@ if [ "${1:-}" = --dry-run ]; then
 	dry=1
 	shift
 fi
-case "$CBUILD_PORT" in
-	8898) here=1 ;;
-	8900) here=2 ;;
-	8902) here=3 ;;
-	*) echo "full-set: CBUILD_PORT ${CBUILD_PORT} is no lane's. Run it in one: bash tools/lane.sh <n> bash tools/full-set.sh …" >&2; exit 2 ;;
-esac
+here="$(lane_of_port "$CBUILD_PORT")"
+if [ -z "$here" ]; then
+	echo "full-set: CBUILD_PORT ${CBUILD_PORT} is no lane's. Run it in one: bash tools/lane.sh <n> bash tools/full-set.sh …" >&2
+	exit 2
+fi
 lanes=("$here")
 dirs=("$PWD")
 for arg in "$@"; do
@@ -100,7 +99,8 @@ for i in "${!lanes[@]}"; do
 		cd "${dirs[i]}" && exec bash tools/lane.sh "${lanes[i]}" bash -c '
 			set -euo pipefail
 			curl -sf "http://localhost:${CBUILD_PORT}/" > /dev/null || { echo "FAILED: the browser site on :${CBUILD_PORT} is down. Start it (npm run env:start, in this lane)."; exit 1; }
-			locks="$(cat composer.lock package-lock.json | shasum | cut -d" " -f1)"
+			source tools/deps-digest.sh
+			locks="$(deps_digest)"
 			if [ "$(cat tmp/verify-locks 2> /dev/null)" != "$locks" ]; then
 				composer install --no-interaction
 				npm ci

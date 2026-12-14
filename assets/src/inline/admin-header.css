@@ -12,7 +12,8 @@
 	margin-block: -10px 16px;
 	margin-inline: -22px -20px;
 	background: var(--wpds-color-background-surface-neutral-strong, #fff);
-	border-bottom: 1px solid var(--wpds-color-stroke-surface-neutral, #dcdcde);
+	border-block-end: 1px solid
+		var(--wpds-color-stroke-surface-neutral, #dcdcde);
 }
 
 .cbuild-header__bar {
@@ -63,7 +64,7 @@
 	color: var(--wpds-color-foreground-content-neutral, #1e1e1e);
 	font-weight: 500;
 	text-decoration: none;
-	border-bottom: 2px solid transparent;
+	border-block-end: 2px solid transparent;
 }
 
 .cbuild-tabs [aria-current] {

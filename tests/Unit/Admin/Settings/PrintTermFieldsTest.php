@@ -83,6 +83,21 @@ final class PrintTermFieldsTest extends TestCase {
 		}
 	}
 
+	// Cowork's 1.10.0 review, #353 (D-3274): the reasons fall back to the plugin's three, which the screen never showed,
+	// so a shop adding a fourth had to find them elsewhere to keep them.
+	public function test_the_reasons_show_the_plugins_three_that_an_empty_field_keeps(): void {
+		$three = array(
+			'The graphic uses art you don\'t own or have permission to print.',
+			'The graphic is too low in resolution to print well on the deck.',
+			'The graphic shows something the shop doesn\'t print.',
+		);
+		$note  = Terms::described()['graphic_refusals']['note'];
+		self::assertStringContainsString( 'Left empty, staff choose from the plugin\'s own three: "' . $three[0] . '", "' . $three[1] . '" and "' . $three[2] . '".', $note, 'listed under the field, to copy' );
+		self::assertStringContainsString( 'A reason typed here takes the place of all three, so type in any of them you want to keep.', $note );
+		self::assertSame( implode( "\n", $three ), Terms::field( 'graphic_refusals', '' )->toArray()['placeholder'] ?? null, 'and shown in the empty field, one a line' );
+		self::assertArrayNotHasKey( 'placeholder', Terms::field( 'graphic_print_bleed', '' )->toArray(), 'no other term has one' );
+	}
+
 	public function test_the_shut_card_says_the_resolution_and_the_days_or_nothing(): void {
 		self::assertSame( 'Printed at 300 DPI, 21 days more', PrintTermFields::summary( array( 'graphic_print_dpi' => '300', 'graphic_lead_days' => '21' ) ) );
 		self::assertSame( 'Printed at 600 DPI, 1 day more', PrintTermFields::summary( array( 'graphic_print_dpi' => '600', 'graphic_lead_days' => '1' ) ) );
