@@ -11,10 +11,10 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildAssembly;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
-use CreativeBranding\SkateboardBuilder\Words\PriceWords;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Words\LineWords;
+use CreativeBranding\SkateboardBuilder\Words\PriceWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

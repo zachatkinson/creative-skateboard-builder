@@ -10,12 +10,12 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 
 use Closure;
-use CreativeBranding\SkateboardBuilder\Words\OwnerWords;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildProblem;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\BuildStart;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Service\State;
+use CreativeBranding\SkateboardBuilder\Words\OwnerWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

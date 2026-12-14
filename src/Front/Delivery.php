@@ -11,11 +11,11 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\Line;
-use CreativeBranding\SkateboardBuilder\Words\OwnerWords;
 use CreativeBranding\SkateboardBuilder\Port\Cart;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\ShippingZones;
 use CreativeBranding\SkateboardBuilder\Service\Build;
+use CreativeBranding\SkateboardBuilder\Words\OwnerWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

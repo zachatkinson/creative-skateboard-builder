@@ -11,8 +11,8 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layer;
-use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerArt;
+use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

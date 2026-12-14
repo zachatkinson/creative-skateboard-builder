@@ -44,7 +44,7 @@ final class ShareHooks implements Hookable {
 	 *
 	 * @since 0.7.0
 	 */
-	public const OTHERS = array( 'RANK_MATH_VERSION', 'SEOPRESS_VERSION', 'AIOSEO_FILE' );
+	public const array OTHERS = array( 'RANK_MATH_VERSION', 'SEOPRESS_VERSION', 'AIOSEO_FILE' );
 
 	/**
 	 * The cards worked out in this request, by page and build: an array, or false for none.

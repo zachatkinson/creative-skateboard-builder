@@ -12,11 +12,11 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\SizeWords;
-use CreativeBranding\SkateboardBuilder\Words\NameWords;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Words\NameWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -36,7 +36,7 @@ final class ShareCard {
 	/**
 	 * The slots a card names, in the order it names them: the parts a complete is known by.
 	 */
-	private const NAMED = array( SlotKey::DECK, SlotKey::TRUCKS, SlotKey::WHEELS );
+	private const array NAMED = array( SlotKey::DECK, SlotKey::TRUCKS, SlotKey::WHEELS );
 
 	/**
 	 * Constructor.
