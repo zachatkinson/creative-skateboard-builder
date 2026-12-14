@@ -56,45 +56,38 @@ final class ArtView {
 		$size   = $placed->size;
 		$bleed  = $size->bleed();
 		$frame  = array( $bleed->width + 2 * self::MARGIN, $bleed->length + 2 * self::MARGIN );
-		$bare   = Covering::bare( $size, $art, $at );
 		return array(
-			'shown'      => true,
-			'kit'        => $placed->kit,
-			'deck'       => $placed->deck,
-			'token'      => $placed->graphic->token,
-			'src'        => self::shown( $placed->graphic->token ),
-			'at'         => $at->written(),
-			'place'      => array(
+			'shown'     => true,
+			'kit'       => $placed->kit,
+			'deck'      => $placed->deck,
+			'token'     => $placed->graphic->token,
+			'src'       => self::shown( $placed->graphic->token ),
+			'at'        => $at->written(),
+			'place'     => array(
 				'x'      => $at->x,
 				'y'      => $at->y,
 				'width'  => $at->width,
 				'height' => $height,
 				'turn'   => $at->turn,
 			),
-			'pixels'     => array(
+			'pixels'    => array(
 				'width'  => $art->width,
 				'height' => $art->height,
 			),
-			'dpi'        => $placed->placed->dpi,
-			'band'       => $placed->placed->band->value,
-			'orderable'  => $placed->placed->band->orderable(),
-			// Fit to deck named only where it makes the graphic smaller, and so sharper (D-3297).
-			'resolution' => ArtWords::resolution( $placed->placed, Framing::fit( $size, $art, $at->turn )->width < $at->width ),
-			'edges'      => array_map( static fn( $edge ): string => $edge->value, $placed->placed->edges ),
-			// The safe area's edges it covers: at one it leaves bare, the blank is said alone (D-3298).
-			'safe'       => ArtWords::safe( new PlacedArt( $at, $placed->placed->dpi, $placed->placed->band, Covering::cutOff( $placed->placed->edges, $bare ) ) ),
-			// From 1.11.0, the edges the graphic leaves bare, which the covering rule may now leave (#343, D-3181).
-			'bare'       => BareWords::of( $bare ),
-			'box'        => sprintf( '%d %d %d %d', -intdiv( $frame[0], 2 ), -intdiv( $frame[1], 2 ), $frame[0], $frame[1] ),
-			'image'      => array(
+			'dpi'       => $placed->placed->dpi,
+			'band'      => $placed->placed->band->value,
+			'orderable' => $placed->placed->band->orderable(),
+		) + self::said( $placed, $art ) + array(
+			'box'    => sprintf( '%d %d %d %d', -intdiv( $frame[0], 2 ), -intdiv( $frame[1], 2 ), $frame[0], $frame[1] ),
+			'image'  => array(
 				'x'         => -intdiv( $at->width, 2 ),
 				'y'         => -intdiv( $height, 2 ),
 				'width'     => $at->width,
 				'height'    => $height,
 				'transform' => sprintf( 'translate(%d %d) rotate(%d)', $at->x, $at->y, $at->turn ),
 			),
-			'styles'     => self::styles( $frame, $size, $at->x, $at->y, $at->width, $height, $at->turn ),
-			'guides'     => array(
+			'styles' => self::styles( $frame, $size, $at->x, $at->y, $at->width, $height, $at->turn ),
+			'guides' => array(
 				'cut'   => self::rect( $size->cut() ),
 				'bleed' => self::rect( $bleed ),
 				'safe'  => self::rect( $size->safe() ),
@@ -108,6 +101,28 @@ final class ArtView {
 					array_keys( $size->holes )
 				),
 			),
+		);
+	}
+
+	/**
+	 * What the editor says of a placed graphic: its resolution and the advice that would help, and of the deck's edges,
+	 * those past the safe area, those it may be cut off at and those it leaves bare.
+	 *
+	 * @param PlacedGraphic $placed The graphic on its deck.
+	 * @param ArtSize       $art    Its size.
+	 * @return array{resolution: string, edges: list<string>, safe: string, bare: string}
+	 */
+	private static function said( PlacedGraphic $placed, ArtSize $art ): array {
+		$at   = $placed->placed->placement;
+		$bare = Covering::bare( $placed->size, $art, $at );
+		return array(
+			// Fit to deck named only where it makes the graphic smaller, and so sharper (D-3297).
+			'resolution' => ArtWords::resolution( $placed->placed, Framing::fit( $placed->size, $art, $at->turn )->width < $at->width ),
+			'edges'      => array_map( static fn( $edge ): string => $edge->value, $placed->placed->edges ),
+			// The safe area's edges it covers: at one it leaves bare, the blank is said alone (D-3298).
+			'safe'       => ArtWords::safe( new PlacedArt( $at, $placed->placed->dpi, $placed->placed->band, Covering::cutOff( $placed->placed->edges, $bare ) ) ),
+			// From 1.11.0, the edges the graphic leaves bare, which the covering rule may now leave (#343, D-3181).
+			'bare'       => BareWords::of( $bare ),
 		);
 	}
 
