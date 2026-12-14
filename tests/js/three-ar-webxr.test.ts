@@ -318,14 +318,19 @@ describe( 'WebXR', () => {
 	// The milestone 16 review, A5: a shopper who declines the camera was told the device can't show the board.
 	describe( 'where the shopper declines the camera', () => {
 		/**
+		 * A permission as the browser gives it: an event target with its name and state, so the doubles are typed as
+		 * the API is, with no cast (ALL-L5-9).
+		 *
+		 * @param name  The permission's name.
+		 * @param state Its state.
+		 */
+		const status = ( name: string, state: PermissionState ) =>
+			Object.assign( new EventTarget(), { name, state, onchange: null } );
+		/**
 		 * The browser's Permissions API, answering the camera's state.
 		 *
 		 * @param state What it answers, or a throw.
 		 */
-		// A camera permission as the browser gives it: an event target with its name and state, so the doubles are
-		// typed as the API is, with no cast (ALL-L5-9).
-		const status = ( name: string, state: PermissionState ) =>
-			Object.assign( new EventTarget(), { name, state, onchange: null } );
 		const permissions = ( state: PermissionState | Error ) => ( {
 			query: vi.fn( async ( asked: PermissionDescriptor ) => {
 				if ( state instanceof Error ) {
