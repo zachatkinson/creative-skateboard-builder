@@ -3360,6 +3360,64 @@ describe( 'measuring the bar and the stage', () => {
 		page.removeProperty( '--cbuild-stage-size' );
 	} );
 
+	// #338 (D-3173, D-3221): the two sizes are registered not to inherit, so the graphic editor, whose room reads both
+	// (--cbuild-graphic-room), is given them where it reads them, as the page's root is, and loses them as it does.
+	it( 'keeps both sizes on the graphic editor too, which reads them for its room', () => {
+		document.body.innerHTML = `
+			<div class="cbuild">
+				<div class="cbuild__stage"></div>
+				<div class="cbuild-graphic__editor" hidden></div>
+				<div class="cbuild-bar"></div>
+			</div>`;
+		const root = document.querySelector< HTMLElement >( '.cbuild' )!;
+		setElement( root );
+		const bar = root.querySelector< HTMLElement >( '.cbuild-bar' )!;
+		const stage = root.querySelector< HTMLElement >( '.cbuild__stage' )!;
+		const editor = root.querySelector< HTMLElement >(
+			'.cbuild-graphic__editor'
+		)!;
+		let height = 80;
+		for ( const element of [ bar, stage ] ) {
+			element.getClientRects = () => [ {} ] as unknown as DOMRectList;
+			element.getBoundingClientRect = () =>
+				( { top: 0, bottom: height, height } ) as DOMRect;
+		}
+		Object.defineProperty( document, 'elementsFromPoint', {
+			value: () => [],
+			configurable: true,
+		} );
+		let position = 'sticky';
+		vi.spyOn( window, 'getComputedStyle' ).mockImplementation(
+			() => ( { position, top: '0px' } ) as CSSStyleDeclaration
+		);
+		const { resized } = observed();
+		const page = document.documentElement.style;
+		const kept = ( style: CSSStyleDeclaration ): string[] => [
+			style.getPropertyValue( '--cbuild-bar-size' ),
+			style.getPropertyValue( '--cbuild-stage-size' ),
+		];
+		expect( kept( editor.style ), 'once the script runs' ).toEqual( [
+			'80px',
+			'80px',
+		] );
+		height = 100;
+		resized( bar, stage );
+		expect( kept( editor.style ), 'after a resize' ).toEqual( [
+			'100px',
+			'100px',
+		] );
+		expect( kept( page ) ).toEqual( [ '100px', '100px' ] );
+		position = 'static';
+		resized( bar, stage );
+		expect( kept( editor.style ), 'with nothing sticking' ).toEqual( [
+			'',
+			'0px',
+		] );
+		expect( kept( page ) ).toEqual( [ '', '0px' ] );
+		page.removeProperty( '--cbuild-bar-size' );
+		page.removeProperty( '--cbuild-stage-size' );
+	} );
+
 	// D-3170: the sizes are kept in the frame after the one the resize is drawn in, so the press's own frame paints
 	// without the page's restyle, and resizes heard before that frame are kept once.
 	it( 'keeps the sizes in the next frame, once for every resize heard before it', () => {

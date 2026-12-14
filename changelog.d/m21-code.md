@@ -1,3 +1,7 @@
+### Changed
+
+- `--cbuild-bar-size` and `--cbuild-stage-size` are registered with `@property` as lengths that do not inherit, so the script's write after a press restyles the page's root alone, not every element under it: the frame after a deck's first pick restyled 257 elements in 25 ms on a phone with its CPU slowed four times, and now restyles two, the root and the graphic editor, in about 1 ms. A theme that read either below the page's root reads it on `:root` now; under it each is `0px`. The graphic editor is given both where its room reads them (#338, D-3173, D-3221).
+
 ### Security
 
 - The development build's css-what, which svgo reads through `@wordpress/scripts`, is pinned to 8.1 by an npm override (Dependabot alert 17). Nothing the plugin ships carries it (D-3174, D-3220).

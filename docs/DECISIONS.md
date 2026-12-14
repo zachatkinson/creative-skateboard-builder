@@ -1915,6 +1915,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3177 · The lanes' calls of 1.10.0 are kept, and PrintMemory asks by the turn · 2026-12-14](#d-3177--the-lanes-calls-of-1100-are-kept-and-printmemory-asks-by-the-turn--2026-12-14)
 - [D-3180 · The plugin moves to 1.11.0 on lane A's branch: the previous release's fixture is 1.10.0's, the removals wait for 1.12.0, and the release's documents are written as plans · 2026-12-14](#d-3180--the-plugin-moves-to-1110-on-lane-as-branch-the-previous-releases-fixture-is-1100s-the-removals-wait-for-1120-and-the-releases-documents-are-written-as-plans--2026-12-14)
 - [D-3220 · css-what is held at 8.1 by an npm override, and svgo reads it as before · 2026-12-14](#d-3220--css-what-is-held-at-81-by-an-npm-override-and-svgo-reads-it-as-before--2026-12-14)
+- [D-3221 · The two sizes are registered not to inherit, and the graphic editor is given them where its room reads them · 2026-12-14](#d-3221--the-two-sizes-are-registered-not-to-inherit-and-the-graphic-editor-is-given-them-where-its-room-reads-them--2026-12-14)
+- [D-3222 · The width press's cost is the fold's own work; nothing in the script is cut for it · 2026-12-14](#d-3222--the-width-presss-cost-is-the-folds-own-work-nothing-in-the-script-is-cut-for-it--2026-12-14)
 
 ## The decisions
 
@@ -26814,5 +26816,29 @@ This amends D-2774's row for 21.
 **Decision.** `package.json`'s `overrides` pins `css-what` to `^8.1.0`; `npm ls css-what` shows 8.1.0 under both svgo and css-select, deduped. Node 24 (the pinned runtime, v24.22.2 here) loads an ES module through `require()`, so svgo runs on it. The plugin's build holds no SVG for svgo to read, so svgo was run on its own: an SVG whose `<style>` holds `.a > rect:not(.b), g[data-x="1"] circle:first-child` through `optimize()` with `preset-default` and `multipass` gave the same output, byte for byte, on 6.2.2 (the base checkout) and 8.1.0, the first rule matched and inlined on the rect, the second kept. `npm run build` (the one warning, postcss-calc's, as before), `npm run budget` (every line as before: the stylesheet 9,982 B, the script 14,985 B) and `npm run check` (Vitest 1,871 of 1,871) pass. The alert is met; nothing is dismissed.
 
 **Not chosen.** Dismissing the alert as code not used: svgo runs on 8.1.0, so D-3174's fallback is not needed.
+
+**Status:** Accepted.
+
+### D-3221 · The two sizes are registered not to inherit, and the graphic editor is given them where its room reads them · 2026-12-14
+
+**Context.** D-3173 (#338): `--cbuild-bar-size` and `--cbuild-stage-size` registered with `inherits: false`, and what reads them below the root changed to read them where they are set. Below the root only the graphic editor's `--cbuild-graphic-room` read them (`_graphic.scss`); the scroll padding reads them on `:root` (`_bar.scss`, `_focus.scss`).
+
+**Decision.** `_bar.scss` registers both with `@property` as a `<length>`, `inherits: false`, `initial-value: 0px`. `clearance.ts`'s one writer, `keepSize()`, writes each on the page's root and on `.cbuild-graphic__editor`, which the server renders once and the store binds only its `hidden` on, so the write is kept; the editor's room keeps its formula and its public default. A write now restyles the root and the editor, not the page.
+
+**Not chosen.** `--cbuild-graphic-room` worked out on `:root`: inherited, it would restyle the whole page again at each write. Each of the editor's ancestors set to `inherit` the two through a `:has()` rule: a selector matched against every element, and its chain is the theme's. The script writing the room itself on the editor: it would change the property's public default, which a theme may read.
+
+**Measured.** chromium-phone, the speed gate, six runs a side on lane 1 (load 4.6 to 9.0 on the base, 5.3 to 11.5 with the change, two other lanes running). The deck's trace: in the frame after the pick, the base restyled 257 elements in 25.2 and 26.2 ms (runs 2 and 4); with the change, 2 elements in 1.2 ms. The width press: median 78 ms (74 to 87) on the base, 71.5 (69 to 77) with it; the pick 44.5 (37 to 56) against 43 (40 to 48). The gate's interactions are measured before the frame after, so the restyle moved out of the next press's way, not out of this one's number.
+
+**Tests.** Red on the base build, builder.spec.ts "The bar's and the stage's sizes (#338) are kept on the page's root and the graphic editor, and inherited by nothing under them" (chromium-phone): the body read `121px` and `287px`, expected `0px`. store.test.ts "keeps both sizes on the graphic editor too, which reads them for its room": "once the script runs: expected [ '', '' ] to deeply equal [ '80px', '80px' ]". Break: the registration with `clearance.ts` as before, graphic-editor.spec.ts "keeps a turned graphic inside the deck, the deck beside its controls on one screen ..." on chromium-phone: "the deck and its first controls, together: Expected <= 450.36, Received 573.56". Budget: the stylesheet 9,982 to 10,026 B of 10,240; the script 14,985 to 15,011 B of 15,360.
+
+**Status:** Accepted.
+
+### D-3222 · The width press's cost is the fold's own work; nothing in the script is cut for it · 2026-12-14
+
+**Context.** #337, the press-cost handback's flag 3: after D-3170 the speed gate's deck moment is set by the width's press before the pick (median 96, worst 144, against 200).
+
+**Decision.** Measured, not changed. Chromium traces of the gate on chromium-phone (CPU slowed four times), base and with D-3221, and one with the script built unminified to name its functions: the press's task is about 21 to 28 ms, of which the builder's own script is about 9.6 ms (the submit's `formActions.submit` with `folding()`, `steady()` and the route's `go()` about 5 to 6 ms, the microtasks the Interactivity API renders in about 2, `reveal()`, `releaseEarly()` and the press-keeping handlers under 1 each), the fold's restyle of 62 elements 5 to 7 ms with its layout 1 ms, a jQuery delegated click handler of the page's (not the plugin's) about 3 ms, and Playwright's own hit-target listener about 1 ms. The frame after runs `steady()`'s `hold()` with the summary's focus, 4.4 to 5 ms with a restyle of 7 elements. The empty stretch of 33 to 53 ms that follows the press's task is the throttling's own spin (the task's thread time is busy, its samples all "(program)", no event inside it), so it grows with the work, not with any one step. No step of the builder's own is worth a change to the fold's behaviour: the fold is what the shopper sees at the press (D-356), and its restyle is of what changes. Measured in D-3221: median 71.5 ms, worst 77, with the change; 78 and 87 on the base.
+
+**Not chosen.** Splitting the gate's deck moment into a width moment and a pick moment: each interaction is already held to 200 ms, and the trace says which press set the number.
 
 **Status:** Accepted.
