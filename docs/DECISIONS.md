@@ -1961,6 +1961,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3403 · What is left of a line to refund is added up in LineRefund::owed() alone · 2026-12-14](#d-3403--what-is-left-of-a-line-to-refund-is-added-up-in-linerefundowed-alone--2026-12-14)
 - [D-3404 · The graphics' walk asks GraphicFileNames for the folder, and one class says which of its files are old · 2026-12-14](#d-3404--the-graphics-walk-asks-graphicfilenames-for-the-folder-and-one-class-says-which-of-its-files-are-old--2026-12-14)
 - [D-3406 · A step's search box is named by the step's label, as its legend and the review's Change are · 2026-12-14](#d-3406--a-steps-search-box-is-named-by-the-steps-label-as-its-legend-and-the-reviews-change-are--2026-12-14)
+- [D-3407 · The list's separator, the brand facet's legend and the mapping's described-by list each have one home · 2026-12-14](#d-3407--the-lists-separator-the-brand-facets-legend-and-the-mappings-described-by-list-each-have-one-home--2026-12-14)
 
 ## The decisions
 
@@ -27400,5 +27401,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** "Search %s", with the step's label through `NameWords::inSentence()`, as "Change %s" is; "Search parts" where there is no step. The plugin's own plural wording per kind goes: a deck step labelled Deck searches "deck", as its review line says "Change deck". `ShelfView::shelf()` takes the label as a sixth argument with a default, so 1.10.0's `StepView`, which a request begun on it still runs, calls it as before and gets "Search parts" for that request alone (D-1614). The press fixtures are written again (`CBUILD_WRITE_PRESSES=1`), and the store's test reads them green.
 
 **Tests.** `BuilderViewTest::test_each_step_asks_and_searches_in_its_own_words`: the trucks step labelled "Truck set" searches "truck set", Grip "grip", Stickers "stickers". Red before: "-'Search truck set' +'Search trucks'".
+
+**Status:** Accepted.
+
+### D-3407 · The list's separator, the brand facet's legend and the mapping's described-by list each have one home · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-D-4 and ALL-D-5. `PartCard` wrote the list's separator, `_x( ', ', 'between values in a list' )`, again from `ListWords`; `FiltersView` and `ShelfAnswer` each wrote the brand facet's legend `__( 'Brand' )`; and `settings-mapping.php` joined its `aria-describedby` IDs by hand, where the other admin templates call `Admin\Described::by()`.
+
+**Decision.** `Words\Listed::of()` holds the separator and `Words\BrandWords::legend()` the legend, each a class new in 1.11.0, since `ListWords` is a shipped class and may gain no static member (D-1351). `ListWords`, `PartCard`, `FiltersView` and `ShelfAnswer` call them. The mapping template builds both its described-by lists through `Described::by()`, whose `@api` note names it.
+
+**Tests.** Two `OneReaderTest` cases: the separator in `src/Words/Listed.php` alone, and `__( 'Brand',` in `src/Words/BrandWords.php` alone, across `src` and `templates`. Red before: "+'src/Front/BuilderView/PartCard.php', +'src/Words/ListWords.php'" and "+'src/Front/BuilderView/FiltersView.php', +'src/Front/StateAnswer/ShelfAnswer.php'". `MappingWordsTest` holds the mapping's described-by lists as they were.
 
 **Status:** Accepted.

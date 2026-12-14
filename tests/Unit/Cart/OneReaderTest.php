@@ -51,6 +51,9 @@ final class OneReaderTest extends TestCase {
 		// ALL-E-3 (D-3404): the graphics' folder is found, and a file of it judged old, in one place each.
 		yield 'the graphics\' folder' => array( '/UploadsFolder::of\(\s*Options::UPLOADS_FOLDER \. \'\/\' \. GraphicKeys::FOLDER/', array( 'src' ), 'src/Adapter/GraphicFileNames.php' );
 		yield 'an old file of the graphics\' folder' => array( '/getMTime\(\)/', array( 'src/Adapter' ), 'src/Adapter/OldGraphicFile.php' );
+		// ALL-D-4 and ALL-D-5 (D-3407): the list's separator and the brand facet's legend are each written once.
+		yield 'the list\'s separator' => array( "/_x\\( ', ', 'between values in a list'/", array( 'src', 'templates' ), 'src/Words/Listed.php' );
+		yield 'the brand facet\'s legend' => array( "/__\\( 'Brand', /", array( 'src', 'templates' ), 'src/Words/BrandWords.php' );
 		yield 'what is left of a line to refund' => array( '/array_sum\(\s*\$left\s*\)/', array( 'src' ), 'src/Adapter/LineRefund.php' );
 	}
 }
