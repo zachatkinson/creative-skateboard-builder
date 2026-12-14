@@ -332,6 +332,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2151 · The placement route takes the graphics' nonce and is not rate limited · 2026-12-07](#d-2151--the-placement-route-takes-the-graphics-nonce-and-is-not-rate-limited--2026-12-07)
 - [D-2312 · The placement route's documented answer names `styles`, and a unit test holds the row to the editor's view · 2026-12-08](#d-2312--the-placement-routes-documented-answer-names-styles-and-a-unit-test-holds-the-row-to-the-editors-view--2026-12-08)
 - [D-2316 · The API snapshot reads the upload's refusals, the graphics' privacy tools, the check's wheel-face codes and the builder address's graphic parameters · 2026-12-08](#d-2316--the-api-snapshot-reads-the-uploads-refusals-the-graphics-privacy-tools-the-checks-wheel-face-codes-and-the-builder-addresss-graphic-parameters--2026-12-08)
+- [D-3502 · The graphic's lead days are calendar days, and the docs say so beside the kit's business days · 2026-12-14](#d-3502--the-graphics-lead-days-are-calendar-days-and-the-docs-say-so-beside-the-kits-business-days--2026-12-14)
 
 ### The builder page
 
@@ -28149,5 +28150,17 @@ And `tools/integration-shards.php` and `tools/e2e-shards.mjs` are the same greed
 **Decision.** `Admin\PartSpecs\StockPlace::ANCHOR` is the anchor's one home in PHP, and `FindingPlace` builds the link from it. It is a class of its own beside `PanelPlaces`, not a third constant there: a release adds no constant to a class the previous release shipped (D-1351), and `PreviousMembersTest` refused `PanelPlaces::STOCK` as 'admin\check\findingplace reaches admin\partspecs\panelplaces::STOCK'. The script keeps its own constant, since TypeScript can't read PHP's, and `FindingPlaceTest` holds it to `StockPlace::ANCHOR`, as it holds `part-kit.ts`' `PANEL`. The sweep of the admin's PHP refuses `'#cbuild_stock'` written again. The anchor names no element: the script reads it from the address alone, so no template prints it.
 
 **Tests.** `FindingPlaceTest::test_each_anchor_is_the_place_its_screen_draws`. Red before: "Check/FindingPlace.php writes the stock's anchor. Failed asserting that '<?php …' does not contain "'#cbuild_stock'"." (FindingPlaceTest.php:167). Breaks: the literal written back into `FindingPlace` gives the same red, and `part-link.ts`' constant changed to `cbuild_stocks` fails the pin at FindingPlaceTest.php:170. `tests/js/part-specs.test.ts` and the address properties still open `#cbuild_stock` as before.
+
+**Status:** Accepted.
+
+### D-3502 · The graphic's lead days are calendar days, and the docs say so beside the kit's business days · 2026-12-14
+
+**Context.** Cowork's check of Creative Checkout 1.8.2 against 1.11.0. A plugin that dates a delivery is given two counts: a kit's `lead_days`, which `docs/HOOKS.md` and the Build tab call business days (D-375), and the shop's `graphic_lead_days`, in the `cbuild_arrival_estimate` filter's `$context` and kept on the deck's order line as `_cbuild_graphic_lead_days` (D-2904, D-3250). Only the filter's row said "Days, not business days". The setting's row, the order item key's and SETTINGS.md said "days", which a reader could take for either.
+
+**Checked first.** The plugin never adds `graphic_lead_days` to a date. `Service\GraphicLead` hands the setting on as a number (`PrintSettings::leadDays()`), `GraphicLineLead` keeps it on the line, and the shopper reads it as "Your own graphic adds 21 days" (`ProofWords`) and the settings screen as "Printed at 300 DPI, 21 days more" (`PrintTermFields::summary()`). No code counts business days for it: the only business days in `src/` are `Domain\Kit\LeadDays` and the Build tab's assembly time. So the days are plain calendar days, as D-2904 already said in the filter's row.
+
+**Decision.** Docs only. Each place in `docs/HOOKS.md` and `docs/SETTINGS.md` that describes `graphic_lead_days` or `_cbuild_graphic_lead_days` says calendar days, not business days, and the places that describe `lead_days` beside it say business days, where `graphic_lead_days` is calendar days. The note on dating a delivery counts `lead_days` business days and adds `graphic_lead_days` calendar days. No item's name, type or version changes, so the API snapshot doesn't move.
+
+**Tests.** None, a docs change. `composer api:check` and gate 31 pass.
 
 **Status:** Accepted.
