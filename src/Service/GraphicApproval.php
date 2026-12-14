@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
@@ -93,11 +94,8 @@ final class GraphicApproval {
 	 * @param int $by    Who approves it.
 	 */
 	public function approve( int $order, int $item, int $by ): ?ReviewRefusal {
-		if ( null === ( $this->reviews->lines( $order )[ $item ] ?? null ) ) {
-			return ReviewRefusal::Missing;
-		}
 		// Under the line's hold, as a refusal is, so an approval and a refusal at once don't both decide it (D-2830).
-		$refusal = ReviewHold::during( $this->locks, $this->clock, $order, $item, fn (): ?ReviewRefusal => $this->approved( $order, $item, $by ), ReviewRefusal::Busy );
+		$refusal = $this->held( $order, $item, fn (): ?ReviewRefusal => $this->approved( $order, $item, $by ) );
 		if ( null === $refusal ) {
 			// Said here, once the hold is let go, so every caller leaves the note and sends the email (P-9, D-2837).
 			$this->told->approved( $order, $item );
@@ -164,11 +162,8 @@ final class GraphicApproval {
 	 * @param string       $failed  The note for staff where WooCommerce didn't refund it: `%s` is what it said (D-2693).
 	 */
 	public function refuse( int $order, int $item, string $reason, array $reasons, int $by, string $byHand, string $failed ): ?ReviewRefusal {
-		if ( null === ( $this->reviews->lines( $order )[ $item ] ?? null ) ) {
-			return ReviewRefusal::Missing;
-		}
 		// One decision on a line at a time, so two requests at once refund it once (A4's audit, F2, D-2691, D-2830).
-		$refusal = ReviewHold::during( $this->locks, $this->clock, $order, $item, fn (): ?ReviewRefusal => $this->refused( $order, $item, $reason, $reasons, $by, $byHand, $failed ), ReviewRefusal::Busy );
+		$refusal = $this->held( $order, $item, fn (): ?ReviewRefusal => $this->refused( $order, $item, $reason, $reasons, $by, $byHand, $failed ) );
 		if ( null === $refusal ) {
 			// Said as an approval is, once the hold is let go (P-9, D-2837).
 			$this->told->refused( $order, $item, $reason, $this->refunded( $order, $item ) );
@@ -205,6 +200,21 @@ final class GraphicApproval {
 		return null === $line || $line['review']->refunded;
 	}
 
+
+	/**
+	 * A decision on a line the order has, taken with the line held (`ReviewHold`, D-3334): Missing for a line it has not,
+	 * which takes no hold, and Busy where another request holds it.
+	 *
+	 * @param int                       $order  The order's ID.
+	 * @param int                       $item   The line's ID.
+	 * @param Closure(): ?ReviewRefusal $decide The decision.
+	 */
+	private function held( int $order, int $item, Closure $decide ): ?ReviewRefusal {
+		if ( null === ( $this->reviews->lines( $order )[ $item ] ?? null ) ) {
+			return ReviewRefusal::Missing;
+		}
+		return ReviewHold::during( $this->locks, $this->clock, $order, $item, $decide, ReviewRefusal::Busy );
+	}
 
 	/**
 	 * Refuse a line held for it, read again now it is held.
