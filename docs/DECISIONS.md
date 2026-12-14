@@ -1943,6 +1943,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3255 · Approve for print stays on an order not paid, with a warning first, and the email says printing waits for payment · 2026-12-14](#d-3255--approve-for-print-stays-on-an-order-not-paid-with-a-warning-first-and-the-email-says-printing-waits-for-payment--2026-12-14)
 - [D-3256 · The staff box gives the print resolution once approved, what it would be while waiting, and none once refused · 2026-12-14](#d-3256--the-staff-box-gives-the-print-resolution-once-approved-what-it-would-be-while-waiting-and-none-once-refused--2026-12-14)
 - [D-3257 · The deck's note in the cart sits in a span with a class of the builder's own, for Creative Checkout to style · 2026-12-14](#d-3257--the-decks-note-in-the-cart-sits-in-a-span-with-a-class-of-the-builders-own-for-creative-checkout-to-style--2026-12-14)
+- [D-3370 · The selftest's split case commits every tool it copies, new ones too · 2026-12-14](#d-3370--the-selftests-split-case-commits-every-tool-it-copies-new-ones-too--2026-12-14)
 - [D-3387 · The static job loads Imagick too, so the unit tests of Imagick's branch run on every push · 2026-12-14](#d-3387--the-static-job-loads-imagick-too-so-the-unit-tests-of-imagicks-branch-run-on-every-push--2026-12-14)
 - [D-3388 · The upload benchmark's budgets stand at 50 megapixels, measured again, and its images are seeded · 2026-12-14](#d-3388--the-upload-benchmarks-budgets-stand-at-50-megapixels-measured-again-and-its-images-are-seeded--2026-12-14)
 
@@ -27188,6 +27189,16 @@ The builder's own script gains nothing: every signal was already there, or is th
 - **Creative Checkout** styles it in its own repository; the issue text is in lane D's handback.
 
 **Tests.** `GraphicCheckoutTest::test_the_store_api_refuses_the_build_in_words_until_both_are_confirmed`: the span in the classic cart's item data and in the Store API's `item_data[].display`. Red before: "the classic cart. Failed asserting that '`<dl class="variation">`…' contains '`<span class="cbuild-graphic-note">`Printed once the shop approves it.'". Break: the display left out, the same red.
+
+**Status:** Accepted.
+
+### D-3370 · The selftest's split case commits every tool it copies, new ones too · 2026-12-14
+
+**Context.** Lane K's merge of `m21-ux` (lanes E, F and I) was refused by its own pre-commit hook: `tools/verify-selftest.sh` failed its ALL-N-9 case on the merge's tree, three runs in three, and passed on each parent. The case's stand-in tree is a worktree of HEAD with the checkout's tools copied in, committed with `commit -a`. Lane I added `tools/deps-digest.sh`, which the copy names. Before the merge is committed it is no file of HEAD's, so `commit -a` left it untracked, and `verify.sh --split` refused the stand-in tree ("FAILED: --split needs a clean tree") before it reached its split. The case leaned on every copied tool being committed already, which a merge, or any change that adds a tool, breaks.
+
+**Decision.** The case runs `git add -A` in the stand-in tree before its commit, so the tools copied in, new or changed, are all committed.
+
+**Tests.** The red run, on the merge's staged tree: "FAILED: --split leaves the partner checkout where it stands while its lane is held (ALL-N-9)", its run's log ending "FAILED: --split needs a clean tree: the other checkout can only stand on a commit. Commit, or run --full alone." The same tree with the fix passes the case (the merge's commit, after this one).
 
 **Status:** Accepted.
 
