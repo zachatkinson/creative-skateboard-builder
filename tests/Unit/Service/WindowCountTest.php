@@ -25,7 +25,7 @@ final class WindowCountTest extends TestCase {
 		self::assertSame( 0, WindowCount::wait( $tally, $now, 'placement|', 'who', 60, 2, 120 ) );
 		self::assertSame( 0, WindowCount::wait( $tally, $now, 'placement|', 'who', 60, 2, 120 ), 'the most itself is taken' );
 		self::assertSame( 15, WindowCount::wait( $tally, $now, 'placement|', 'who', 60, 2, 120 ), 'the rest of the minute' );
-		$key = substr( hash_hmac( 'sha256', 'placement|' . intdiv( $now, 60 ) . '|who', $tally->salt() ), 0, 40 );
+		$key = InMemoryTally::keyOf( 'placement|' . intdiv( $now, 60 ) . '|who', $tally->salt() );
 		self::assertSame( array( $key ), array_keys( $tally->counts ), 'the key PlacementRate kept' );
 		self::assertSame( 120, $tally->kept[ $key ] ?? null, 'kept as long as asked' );
 		self::assertSame( 0, WindowCount::wait( $tally, $now, '', 'who', 60, 2, 120 ), 'another name is another count' );

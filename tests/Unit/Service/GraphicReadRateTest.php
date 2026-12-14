@@ -63,7 +63,7 @@ final class GraphicReadRateTest extends TestCase {
 		$clock    = new FakeClock( self::NOW );
 		( new GraphicReadRate( $tally, $clock, $settings ) )->wait( 'an address' );
 		$read = (string) array_key_first( $tally->counts );
-		self::assertSame( substr( hash_hmac( 'sha256', 'graphic-read|' . intdiv( self::NOW, 60 ) . '|an address', 'a secret of the site' ), 0, 40 ), $read );
+		self::assertSame( InMemoryTally::keyOf( 'graphic-read|' . intdiv( self::NOW, 60 ) . '|an address' ), $read );
 		self::assertSame( array( $read => 120 ), $tally->kept );
 		( new PlacementRate( $tally, $clock, $settings ) )->wait( 'an address' );
 		self::assertCount( 2, $tally->counts, 'a placement is another count' );

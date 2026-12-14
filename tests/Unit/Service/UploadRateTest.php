@@ -49,7 +49,7 @@ final class UploadRateTest extends TestCase {
 	public function test_what_is_kept_is_a_salted_hash_for_the_hour_and_never_the_address(): void {
 		$this->rate->wait( 'cb007109', 5 );
 		$key = (string) array_key_first( $this->tally->counts );
-		self::assertSame( substr( hash_hmac( 'sha256', 'graphic|' . intdiv( self::START, 3600 ) . '|cb007109', 'a secret of the site' ), 0, 40 ), $key );
+		self::assertSame( InMemoryTally::keyOf( 'graphic|' . intdiv( self::START, 3600 ) . '|cb007109' ), $key );
 		self::assertSame( array( $key => 3600 ), $this->tally->kept );
 		self::assertSame( 3600, UploadRate::WINDOW );
 	}

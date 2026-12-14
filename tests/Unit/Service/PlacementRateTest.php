@@ -63,7 +63,7 @@ final class PlacementRateTest extends TestCase {
 	public function test_what_is_kept_is_a_salted_hash_for_the_minute_apart_from_the_builders_count(): void {
 		$this->rate->wait( 'cb007109' );
 		$key = (string) array_key_first( $this->tally->counts );
-		self::assertSame( substr( hash_hmac( 'sha256', 'placement|' . intdiv( self::START, 60 ) . '|cb007109', 'a secret of the site' ), 0, 40 ), $key );
+		self::assertSame( InMemoryTally::keyOf( 'placement|' . intdiv( self::START, 60 ) . '|cb007109' ), $key );
 		self::assertSame( array( $key => 120 ), $this->tally->kept );
 	}
 
