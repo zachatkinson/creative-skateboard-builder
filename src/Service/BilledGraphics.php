@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Port\BilledOrders;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -57,6 +58,27 @@ final class BilledGraphics {
 	public function __construct( private BilledOrders $orders, private GraphicReviews $reviews, private GraphicStore $store, private GraphicFiles $files ) {}
 
 	/**
+	 * Where the archive says it stopped at its most pages, from 1.11.0, given by the container through `withLogger()`
+	 * (D-3339). Without it nothing is said, as 1.10.0 said nothing.
+	 *
+	 * @var Logger|null
+	 */
+	private ?Logger $logger = null;
+
+	/**
+	 * These graphics, saying where the archive stops at its most pages (the 1.11.0 audit's ALL-C-17, D-3339).
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param Logger $logger Where it is said.
+	 */
+	public function withLogger( Logger $logger ): self {
+		$billed         = clone $this;
+		$billed->logger = $logger;
+		return $billed;
+	}
+
+	/**
 	 * A page of the graphics on the orders billed to an address: each with its order and where its file is, or null
 	 * where the file is gone; and whether a later page may hold more.
 	 *
@@ -76,9 +98,10 @@ final class BilledGraphics {
 			foreach ( $this->reviews->lines( $order ) as $line ) {
 				$token   = $line['line']->token;
 				$graphic = isset( $seen[ $token ] ) ? null : $this->store->find( $token );
+				// Seen once found, whoever owns it, so a graphic on two lines is found once (the 1.11.0 audit's ALL-C-16).
+				$seen[ $token ] = true;
 				if ( null !== $graphic && $graphic->owner !== $own ) {
-					$seen[ $token ] = true;
-					$found[]        = array(
+					$found[] = array(
 						'order'   => $order,
 						'graphic' => $graphic,
 						'path'    => $this->files->found( $graphic->fileName() ),
@@ -112,6 +135,11 @@ final class BilledGraphics {
 				}
 			}
 		} while ( $read['more'] && $page < self::PAGES );
+		if ( $read['more'] && null !== $this->logger && array() !== $this->orders->billedTo( $email, self::PAGE * self::PAGES + 1, 1 ) ) {
+			// The archive stops at 1,000 orders (D-2834); said once, with the orders read and no address (ALL-C-17).
+			// Asked of the next order alone, at the cap only, as a full last page may be the last.
+			$this->logger->log( Logger::WARNING, 'A personal data export\'s archive left out the graphics of the orders past the first 1,000 billed to the address.', array( 'orders' => self::PAGE * self::PAGES ) );
+		}
 		return $files;
 	}
 }

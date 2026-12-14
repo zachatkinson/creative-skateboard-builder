@@ -1199,6 +1199,24 @@ describe( 'the Picture card', () => {
 		);
 	} );
 
+	// ALL-H-6 (D-3344): Choose and Remove are found by the field's ID, whatever the ID holds: a quote in it made the
+	// selector throw, so Remove stayed hidden and focus was lost.
+	it( 'finds Choose and Remove by the field, whatever its ID holds', () => {
+		document.body.innerHTML = markup( '' ).replaceAll(
+			'cbuild-spec-layer',
+			'cbuild-spec-&quot;layer\\'
+		);
+		layers( document, media );
+		expect( () =>
+			one< HTMLButtonElement >( '.cbuild-layer__choose' ).click()
+		).not.toThrow();
+		expect( one( '.cbuild-layer__remove' ).hidden ).toBe( false );
+		expect( () =>
+			one< HTMLButtonElement >( '.cbuild-layer__remove' ).click()
+		).not.toThrow();
+		expect( focus() ).toBe( one( '.cbuild-layer__choose' ) );
+	} );
+
 	it( 'hears a click on what is not an element, and does nothing', () => {
 		document.body.innerHTML = markup();
 		layers( document, media );

@@ -140,6 +140,18 @@ describe( "the Mixed pack's order", () => {
 		);
 	} );
 
+	// ALL-H-6 (D-3344): the wheel moved is found again by its value, whatever the value holds: a quote in it made the
+	// selector throw, and the press left focus nowhere.
+	it( 'keeps focus on the wheel moved, whatever its value holds', () => {
+		field( [ 'Retna 52', 'Retna 54' ] );
+		document
+			.querySelectorAll< HTMLOptionElement >( '#pack option' )
+			.forEach( ( option ) => ( option.value = `"${ option.value }\\` ) );
+		order( document, undefined, vi.fn() );
+		expect( () => button( 0, 'down' ).click() ).not.toThrow();
+		expect( list().ownerDocument.activeElement ).toBe( button( 1, 'up' ) );
+	} );
+
 	it( 'moves without jQuery, telling the form of the change', () => {
 		field( [ 'Retna 52', 'Retna 54' ] );
 		const changed = vi.fn();

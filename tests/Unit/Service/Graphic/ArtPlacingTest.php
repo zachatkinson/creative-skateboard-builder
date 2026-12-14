@@ -10,21 +10,18 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service\Graphic;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Frame;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintBand;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
-use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Service\OfferedDeck;
 use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
 use CreativeBranding\SkateboardBuilder\Service\RemovedGraphics;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySavedBuilds;
-use CreativeBranding\SkateboardBuilder\Service\ShopFit;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
@@ -35,6 +32,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPlacedArts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
+use CreativeBranding\SkateboardBuilder\Tests\Support\KeptGraphics;
 use DateTimeImmutable;
 use DateTimeZone;
 use PHPUnit\Framework\TestCase;
@@ -73,7 +71,7 @@ final class ArtPlacingTest extends TestCase {
 		$this->graphics           = new InMemoryGraphics();
 		$this->graphics->takers   = array( self::DECK );
 		$this->graphics->asking   = GraphicOwner::session( 'mine' );
-		$this->graphics->records[ self::TOKEN ] = new Graphic( self::TOKEN, GraphicOwner::session( 'mine' )->key, GraphicType::Png, 2550, 9600, 1000, new DateTimeImmutable( '2026-12-06', new DateTimeZone( 'UTC' ) ), 0 );
+		$this->graphics->records[ self::TOKEN ] = KeptGraphics::png( self::TOKEN, GraphicOwner::session( 'mine' )->key, 2550, 9600, 1000, uploaded: self::uploaded() );
 		$this->kits  = new InMemoryKits();
 		$this->money = new FakeMoney();
 		$kits        = $this->kits;
@@ -91,7 +89,7 @@ final class ArtPlacingTest extends TestCase {
 		$this->placed  = new InMemoryPlacedArts();
 		$placed        = $this->placed;
 		$own           = new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ) );
-		$this->earlier = new ArtPlacing( new BuildState( $kits, new InMemoryShopSettings(), new FakeLogger(), $this->money, new ShopFit() ), $own, $this->graphics, $placed );
+		$this->earlier = new ArtPlacing( Answers::buildState( $kits, money: $this->money ), $own, $this->graphics, $placed );
 		// As the container builds it: a placement's deck read alone (PERF-4, D-3055).
 		$this->placing = $this->earlier->withOffered( new OfferedDeck( $kits, new InMemoryShopSettings(), $this->money ) );
 		$placed->keep( self::KIT, self::TOKEN, '0,0,215900,0' );
@@ -121,7 +119,12 @@ final class ArtPlacingTest extends TestCase {
 
 	public function test_a_graphic_deleted_or_replaced_holds_nothing(): void {
 		unset( $this->graphics->records[ self::TOKEN ] );
-		self::assertFalse( $this->placing->holds( self::KIT, array( 'deck' => self::DECK ) ) );
+		self::assertFalse( $this->placing->holds( self::KIT, array( 'deck' => self::DECK ) ), 'deleted' );
+		// Replaced: the placement names a file that is now another shopper's (the 1.11.0 release audit's ALL-K5-11).
+		$this->graphics->records[ self::TOKEN ] = KeptGraphics::png( self::TOKEN, GraphicOwner::session( 'theirs' )->key, 2550, 9600, 1000, uploaded: self::uploaded() );
+		self::assertFalse( $this->placing->holds( self::KIT, array( 'deck' => self::DECK ) ), 'replaced' );
+		$this->graphics->records[ self::TOKEN ] = KeptGraphics::png( self::TOKEN, GraphicOwner::session( 'mine' )->key, 2550, 9600, 1000, uploaded: self::uploaded() );
+		self::assertTrue( $this->placing->holds( self::KIT, array( 'deck' => self::DECK ) ), 'and the shopper\'s own again holds' );
 	}
 
 	public function test_a_shopper_who_signed_in_mid_build_is_not_held_by_their_visits_graphic(): void {
@@ -201,7 +204,7 @@ final class ArtPlacingTest extends TestCase {
 		$this->placed->keep( self::KIT, self::TOKEN, '0,0,215900,90' );
 		$fit = $this->placing->place( self::KIT, self::DECK, self::TOKEN, Frame::Fit );
 		self::assertSame( 90, $fit?->placed->placement->turn, 'Fit keeps the turn of the graphic as it was placed' );
-		$this->graphics->records[ self::OTHER ] = new Graphic( self::OTHER, GraphicOwner::session( 'mine' )->key, GraphicType::Png, 2550, 9600, 1000, new DateTimeImmutable( '2026-12-06', new DateTimeZone( 'UTC' ) ), 0 );
+		$this->graphics->records[ self::OTHER ] = KeptGraphics::png( self::OTHER, GraphicOwner::session( 'mine' )->key, 2550, 9600, 1000, uploaded: self::uploaded() );
 		$this->placed->keep( self::KIT, self::TOKEN, '0,0,215900,90' );
 		$other = $this->placing->place( self::KIT, self::DECK, self::OTHER, Frame::Fit );
 		self::assertSame( 0, $other?->placed->placement->turn, 'another graphic is placed as it is first placed, unturned' );
@@ -289,19 +292,19 @@ final class ArtPlacingTest extends TestCase {
 		self::assertArrayHasKey( self::TOKEN, $this->graphics->records, 'a line of the cart holds it' );
 		$this->graphics->carted = array();
 		$this->graphics->asking = GraphicOwner::signedIn( 5 );
-		$this->graphics->records[ self::TOKEN ] = new Graphic( self::TOKEN, GraphicOwner::signedIn( 5 )->key, GraphicType::Png, 2550, 9600, 1000, new DateTimeImmutable( '2026-12-06', new DateTimeZone( 'UTC' ) ), 0 );
-		$at = new DateTimeImmutable( '2026-12-06', new DateTimeZone( 'UTC' ) );
+		$this->graphics->records[ self::TOKEN ] = KeptGraphics::png( self::TOKEN, GraphicOwner::signedIn( 5 )->key, 2550, 9600, 1000, uploaded: self::uploaded() );
+		$at = self::uploaded();
 		$saved->put( new SavedBuild( '0b6a9c3e-0f5d-4c1e-9a2b-3c4d5e6f7a8b', 5, self::KIT, array(), false, 'Other', $at, $at ) );
 		$saved->put( new SavedBuild( '1b6a9c3e-0f5d-4c1e-9a2b-3c4d5e6f7a8b', 5, self::KIT, array(), false, 'Mine', $at, $at, null, new SavedArt( self::TOKEN, '0,0,215900,0' ) ) );
 		$this->placed->keep( self::KIT, self::TOKEN, '0,0,215900,0' );
 		$placing->remove( self::KIT );
 		self::assertArrayHasKey( self::TOKEN, $this->graphics->records, 'a build they saved holds it' );
 		$saved->delete( 5, '1b6a9c3e-0f5d-4c1e-9a2b-3c4d5e6f7a8b' );
-		$this->graphics->records[ self::TOKEN ] = new Graphic( self::TOKEN, GraphicOwner::signedIn( 5 )->key, GraphicType::Png, 2550, 9600, 1000, $at, 7, array( 7 ) );
+		$this->graphics->records[ self::TOKEN ] = KeptGraphics::png( self::TOKEN, GraphicOwner::signedIn( 5 )->key, 2550, 9600, 1000, array( 7 ), $at );
 		$this->placed->keep( self::KIT, self::TOKEN, '0,0,215900,0' );
 		$placing->remove( self::KIT );
 		self::assertArrayHasKey( self::TOKEN, $this->graphics->records, 'an order holds it' );
-		$this->graphics->records[ self::TOKEN ] = new Graphic( self::TOKEN, GraphicOwner::signedIn( 5 )->key, GraphicType::Png, 2550, 9600, 1000, $at, 0 );
+		$this->graphics->records[ self::TOKEN ] = KeptGraphics::png( self::TOKEN, GraphicOwner::signedIn( 5 )->key, 2550, 9600, 1000, uploaded: $at );
 		$placing->remove( self::KIT );
 		self::assertArrayHasKey( self::TOKEN, $this->graphics->records, 'nothing on the deck, nothing deleted' );
 		$this->placed->keep( self::KIT, self::TOKEN, '0,0,215900,0' );
@@ -314,10 +317,10 @@ final class ArtPlacingTest extends TestCase {
 	// first is let go under Remove's holds: deleted where nothing holds it, kept where the cart does.
 	public function test_another_graphic_placed_lets_go_of_the_one_it_replaces(): void {
 		$placing = $this->placing->withRemoved( new RemovedGraphics( new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ) ), new InMemorySavedBuilds(), $this->graphics, $this->graphics ) );
-		$at      = new DateTimeImmutable( '2026-12-06', new DateTimeZone( 'UTC' ) );
+		$at      = self::uploaded();
 		$third   = 'cccccccccccccccccccccccccccccccc';
 		foreach ( array( self::OTHER, $third ) as $token ) {
-			$this->graphics->records[ $token ] = new Graphic( $token, GraphicOwner::session( 'mine' )->key, GraphicType::Png, 2550, 9600, 1000, $at, 0 );
+			$this->graphics->records[ $token ] = KeptGraphics::png( $token, GraphicOwner::session( 'mine' )->key, 2550, 9600, 1000, uploaded: $at );
 		}
 		self::assertNotNull( $placing->place( self::KIT, self::DECK, self::TOKEN, Frame::Fill ) );
 		self::assertArrayHasKey( self::TOKEN, $this->graphics->records, 'the same graphic placed again stays' );
@@ -369,8 +372,15 @@ final class ArtPlacingTest extends TestCase {
 	}
 
 	private function state( int $deck ): State {
-		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), $this->money, new ShopFit() ) )->of( self::KIT, array( 'deck' => $deck ) );
+		$state = ( Answers::buildState( $this->kits, money: $this->money ) )->of( self::KIT, array( 'deck' => $deck ) );
 		self::assertNotNull( $state );
 		return $state;
+	}
+
+	/**
+	 * When the tests' graphics were uploaded.
+	 */
+	private static function uploaded(): DateTimeImmutable {
+		return new DateTimeImmutable( '2026-12-06', new DateTimeZone( 'UTC' ) );
 	}
 }

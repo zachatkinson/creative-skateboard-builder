@@ -30,12 +30,13 @@
 	},
 	"overrides": [
 		{
-			"files": [ "assets/src/builder/**/*.scss" ],
+			"files": [ "assets/src/**/*.scss", "assets/src/**/*.css" ],
 			"rules": {
 				"property-disallowed-list": [
 					[
 						"/^(margin|padding|scroll-margin|scroll-padding)-(left|right|top|bottom)$/",
-						"/^border-(left|right|top|bottom)(-|$)/"
+						"/^border-(left|right|top|bottom)(-|$)/",
+						"/^(left|right|top|bottom)$/"
 					],
 					{
 						"message": "Logical properties throughout (docs/STANDARDS.md: CSS; ALL-G-10, D-2421)"

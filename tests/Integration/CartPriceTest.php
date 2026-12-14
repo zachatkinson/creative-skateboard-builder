@@ -13,7 +13,6 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use WC_Coupon;
 use WC_Product;
-use WC_Product_Simple;
 use WC_Customer;
 use WC_Tax;
 use WP_REST_Request;

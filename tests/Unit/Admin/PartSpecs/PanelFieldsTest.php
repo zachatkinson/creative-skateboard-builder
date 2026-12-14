@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Chart;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Inputs;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelFields;
 use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,10 +29,14 @@ final class PanelFieldsTest extends TestCase {
 	}
 
 	public function test_no_file_writes_a_fields_key_of_its_own(): void {
-		$root  = dirname( __DIR__, 4 ) . '/src/Admin/';
 		$found = array();
-		foreach ( array( 'PartSpecsPanel.php', 'PartSpecs/Groups.php', 'PartSpecs/InBuilderFields.php', 'PartSpecs/LayerSave.php', 'PartSpecs/Inputs.php', 'Check/FindingPlace.php' ) as $file ) {
-			$code = (string) file_get_contents( $root . $file );
+		// Every file of the panel, read by SourceCode, where a hand list of six was (the 1.11.0 release audit's
+		// ALL-K3-12): the keys' homes, PanelFields and Chart::KEY, left out.
+		foreach ( array_merge( SourceCode::files( 'src/Admin/PartSpecs' ), array( 'src/Admin/PartSpecsPanel.php', 'src/Admin/Check/FindingPlace.php' ) ) as $file ) {
+			if ( in_array( $file, array( 'src/Admin/PartSpecs/PanelFields.php', 'src/Admin/PartSpecs/Chart.php' ), true ) ) {
+				continue;
+			}
+			$code = SourceCode::code( $file );
 			foreach ( array( "'specs'", "'spec_table'", "'layer'", "'not_offered'", "'rank'", "'chart'" ) as $key ) {
 				if ( str_contains( $code, $key ) ) {
 					$found[] = $file . ': ' . $key;

@@ -17,6 +17,56 @@ declare( strict_types=1 );
 // phpcs:ignoreFile -- a test tool outside the plugin, run by WP-CLI.
 
 $cbuild_args = $args ?? array();
+
+if ( ! function_exists( 'cbuild_seed_photo' ) ) {
+	/**
+	 * Gives one part of the first preset of the first kit with the 3D view on a photo from tests/Fixtures/photos/, as
+	 * the plugin samples it, keeping the part's own image ID in `_upgrade_<name>_had` for `clean`. `bolts` and `wheel`
+	 * each run it (the 1.11.0 audit's ALL-I-12, D-3368).
+	 *
+	 * @param object $kits    The release's kits.
+	 * @param string $role    The part's role in a preset's picks.
+	 * @param string $fixture The photo's fixture, without `.rgba.b64`.
+	 * @param string $name    The name the upload and its meta key take.
+	 * @return array{0: int, 1: WC_Product, 2: object}|string The kit's ID, the part and the preset, or `none`, or why
+	 *                                                         the upload was refused.
+	 */
+	function cbuild_seed_photo( object $kits, string $role, string $fixture, string $name ) {
+		foreach ( wc_get_products( array( 'type' => 'cbuild_kit', 'limit' => 50, 'return' => 'ids', 'status' => 'publish' ) ) as $id ) {
+			$kit = $kits->kit( (int) $id );
+			if ( null === $kit || ! $kit->settings->view3d ) {
+				continue;
+			}
+			foreach ( $kit->presets as $preset ) {
+				$part = wc_get_product( (int) ( $preset->picks[ $role ] ?? 0 ) );
+				if ( ! $part instanceof WC_Product ) {
+					continue;
+				}
+				$bytes = base64_decode( (string) file_get_contents( dirname( __DIR__, 2 ) . '/tests/Fixtures/photos/' . $fixture . '.rgba.b64' ), true );
+				$image = imagecreatetruecolor( 64, 64 );
+				imagealphablending( $image, false );
+				imagesavealpha( $image, true );
+				foreach ( str_split( (string) $bytes, 4 ) as $at => $pixel ) {
+					imagesetpixel( $image, $at % 64, intdiv( $at, 64 ), (int) imagecolorallocatealpha( $image, ord( $pixel[0] ), ord( $pixel[1] ), ord( $pixel[2] ), 127 - intdiv( ord( $pixel[3] ) * 127, 255 ) ) );
+				}
+				ob_start();
+				imagepng( $image );
+				$upload = wp_upload_bits( 'cbuild-upgrade-' . $name . '.png', null, (string) ob_get_clean() );
+				if ( ! empty( $upload['error'] ) ) {
+					return 'refused ' . $upload['error'];
+				}
+				require_once ABSPATH . 'wp-admin/includes/image.php';
+				$attachment = wp_insert_attachment( array( 'post_mime_type' => 'image/png', 'post_title' => 'cbuild-upgrade-' . $name, 'post_status' => 'inherit' ), $upload['file'] );
+				wp_update_attachment_metadata( $attachment, wp_generate_attachment_metadata( $attachment, $upload['file'] ) );
+				$part->update_meta_data( '_upgrade_' . $name . '_had', (string) $part->get_image_id() );
+				$part->set_image_id( $attachment );
+				$part->save();
+				return array( (int) $id, $part, $preset );
+			}
+		}
+		return 'none';
+	}
+}
 if ( 'read' === ( $cbuild_args[0] ?? '' ) ) {
 	$order = wc_get_order( (int) ( $cbuild_args[1] ?? 0 ) );
 	if ( ! $order instanceof WC_Order ) {
@@ -274,41 +324,13 @@ if ( 'bolts' === ( $cbuild_args[0] ?? '' ) || 'bolts-read' === ( $cbuild_args[0]
 		echo "bolts:none\n";
 		return;
 	}
-	foreach ( wc_get_products( array( 'type' => 'cbuild_kit', 'limit' => 50, 'return' => 'ids', 'status' => 'publish' ) ) as $id ) {
-		$kit = $kits->kit( (int) $id );
-		if ( null === $kit || ! $kit->settings->view3d ) {
-			continue;
-		}
-		foreach ( $kit->presets as $preset ) {
-			$hardware = wc_get_product( (int) ( $preset->picks['hardware'] ?? 0 ) );
-			if ( ! $hardware instanceof WC_Product ) {
-				continue;
-			}
-			$bytes = base64_decode( (string) file_get_contents( dirname( __DIR__, 2 ) . '/tests/Fixtures/photos/hardware-brass.rgba.b64' ), true );
-			$image = imagecreatetruecolor( 64, 64 );
-			imagealphablending( $image, false );
-			imagesavealpha( $image, true );
-			foreach ( str_split( (string) $bytes, 4 ) as $at => $pixel ) {
-				imagesetpixel( $image, $at % 64, intdiv( $at, 64 ), (int) imagecolorallocatealpha( $image, ord( $pixel[0] ), ord( $pixel[1] ), ord( $pixel[2] ), 127 - intdiv( ord( $pixel[3] ) * 127, 255 ) ) );
-			}
-			ob_start();
-			imagepng( $image );
-			$upload = wp_upload_bits( 'cbuild-upgrade-bolts.png', null, (string) ob_get_clean() );
-			if ( ! empty( $upload['error'] ) ) {
-				echo "bolts:refused {$upload['error']}\n";
-				return;
-			}
-			require_once ABSPATH . 'wp-admin/includes/image.php';
-			$attachment = wp_insert_attachment( array( 'post_mime_type' => 'image/png', 'post_title' => 'cbuild-upgrade-bolts', 'post_status' => 'inherit' ), $upload['file'] );
-			wp_update_attachment_metadata( $attachment, wp_generate_attachment_metadata( $attachment, $upload['file'] ) );
-			$hardware->update_meta_data( '_upgrade_bolts_had', (string) $hardware->get_image_id() );
-			$hardware->set_image_id( $attachment );
-			$hardware->save();
-			echo 'bolts:' . $id . ' ' . $hardware->get_id() . ' ' . $colour( (int) $id, $preset->picks ) . "\n";
-			return;
-		}
+	$found = cbuild_seed_photo( $kits, 'hardware', 'hardware-brass', 'bolts' );
+	if ( is_string( $found ) ) {
+		echo "bolts:{$found}\n";
+		return;
 	}
-	echo "bolts:none\n";
+	[ $id, $hardware, $preset ] = $found;
+	echo 'bolts:' . $id . ' ' . $hardware->get_id() . ' ' . $colour( $id, $preset->picks ) . "\n";
 	return;
 }
 
@@ -406,41 +428,13 @@ if ( 'wheel' === ( $cbuild_args[0] ?? '' ) || 'wheel-read' === ( $cbuild_args[0]
 		echo "wheel:none\n";
 		return;
 	}
-	foreach ( wc_get_products( array( 'type' => 'cbuild_kit', 'limit' => 50, 'return' => 'ids', 'status' => 'publish' ) ) as $id ) {
-		$kit = $kits->kit( (int) $id );
-		if ( null === $kit || ! $kit->settings->view3d ) {
-			continue;
-		}
-		foreach ( $kit->presets as $preset ) {
-			$wheels = wc_get_product( (int) ( $preset->picks['wheels'] ?? 0 ) );
-			if ( ! $wheels instanceof WC_Product ) {
-				continue;
-			}
-			$bytes = base64_decode( (string) file_get_contents( dirname( __DIR__, 2 ) . '/tests/Fixtures/photos/wheel-white-53.rgba.b64' ), true );
-			$image = imagecreatetruecolor( 64, 64 );
-			imagealphablending( $image, false );
-			imagesavealpha( $image, true );
-			foreach ( str_split( (string) $bytes, 4 ) as $at => $pixel ) {
-				imagesetpixel( $image, $at % 64, intdiv( $at, 64 ), (int) imagecolorallocatealpha( $image, ord( $pixel[0] ), ord( $pixel[1] ), ord( $pixel[2] ), 127 - intdiv( ord( $pixel[3] ) * 127, 255 ) ) );
-			}
-			ob_start();
-			imagepng( $image );
-			$upload = wp_upload_bits( 'cbuild-upgrade-wheel.png', null, (string) ob_get_clean() );
-			if ( ! empty( $upload['error'] ) ) {
-				echo "wheel:refused {$upload['error']}\n";
-				return;
-			}
-			require_once ABSPATH . 'wp-admin/includes/image.php';
-			$attachment = wp_insert_attachment( array( 'post_mime_type' => 'image/png', 'post_title' => 'cbuild-upgrade-wheel', 'post_status' => 'inherit' ), $upload['file'] );
-			wp_update_attachment_metadata( $attachment, wp_generate_attachment_metadata( $attachment, $upload['file'] ) );
-			$wheels->update_meta_data( '_upgrade_wheel_had', (string) $wheels->get_image_id() );
-			$wheels->set_image_id( $attachment );
-			$wheels->save();
-			echo 'wheel:' . $id . ' ' . $wheels->get_id() . ' ' . $face( (int) $id, $preset->picks ) . "\n";
-			return;
-		}
+	$found = cbuild_seed_photo( $kits, 'wheels', 'wheel-white-53', 'wheel' );
+	if ( is_string( $found ) ) {
+		echo "wheel:{$found}\n";
+		return;
 	}
-	echo "wheel:none\n";
+	[ $id, $wheels, $preset ] = $found;
+	echo 'wheel:' . $id . ' ' . $wheels->get_id() . ' ' . $face( $id, $preset->picks ) . "\n";
 	return;
 }
 

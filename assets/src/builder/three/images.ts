@@ -48,21 +48,25 @@ type Load = {
  * Loads each address once, however many ask for it: an image that arrives is handed to each at once, as it arrives,
  * not a frame later; one that fails is told to each, and asked for again by the next (PERF-4, D-2012).
  *
+ * Every image is asked for in CORS mode with no credentials, the shop's own and another host's alike: three's loader
+ * sets the image's `crossOrigin` whenever it is given one, and HTML takes an empty value as anonymous too, so the
+ * branch that gave the shop's own `''` asked the same (F54; the 1.11.0 audit's ALL-H-10, D-3347). A same-origin image
+ * passes a CORS check whatever its host sends.
+ *
  * @param loader The loader.
- * @return What loads an address: its address, whether it is another origin's, and what to call when it arrives or fails.
+ * @return What loads an address: its address, and what to call when it arrives or fails.
  */
 function shared(
 	loader: ImageLoader
 ): (
 	url: string,
-	foreign: boolean,
 	arrived: ( image: HTMLImageElement ) => void,
 	refused: () => void
 ) => void {
 	const loads = new Map< string, Load >();
+	loader.setCrossOrigin( 'anonymous' );
 	return (
 		url: string,
-		foreign: boolean,
 		arrived: ( image: HTMLImageElement ) => void,
 		refused: () => void
 	): void => {
@@ -80,8 +84,6 @@ function shared(
 		}
 		const one: Load = { image: null, waiting: [ { arrived, refused } ] };
 		loads.set( url, one );
-		// An image of the shop's own origin is asked for as before; another host's anonymously (F54).
-		loader.setCrossOrigin( foreign ? 'anonymous' : '' );
 		loader.load(
 			url,
 			( image ) => {
@@ -178,7 +180,6 @@ export function images(
 		texture.anisotropy = 4;
 		load(
 			from.url,
-			from.foreign,
 			( image ) => {
 				const drawn = sheet();
 				const pen = drawn?.getContext( '2d' ) ?? null;

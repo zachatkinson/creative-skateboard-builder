@@ -96,20 +96,7 @@ final class OrderBoardTest extends TestCase {
 				)
 			)
 		);
-		$layer = array(
-			'slot'   => 'deck',
-			'part'   => 103,
-			'x'      => 0,
-			'y'      => 0,
-			'width'  => 1,
-			'height' => 1,
-			'image'  => array(
-				'src'     => 'https://shop.test/deck.png',
-				'width'   => 1,
-				'height'  => 1,
-				'sources' => array(),
-			),
-		);
+		$layer = self::layer( 1 );
 		self::assertNull(
 			OrderBoard::placed(
 				array(
@@ -131,7 +118,20 @@ final class OrderBoardTest extends TestCase {
 	}
 
 	public function test_a_board_one_millimetre_wide_or_long_is_drawn(): void {
-		$layer = array(
+		$layer = self::layer( 2 );
+		self::assertSame( '--cbuild-board-ratio:1 / 813', OrderBoard::placed( array( 'width' => 1, 'height' => 813, 'layers' => array( $layer ) ) )['style'] ?? null );
+		self::assertSame( '--cbuild-board-ratio:216 / 1', OrderBoard::placed( array( 'width' => 216, 'height' => 1, 'layers' => array( $layer ) ) )['style'] ?? null );
+	}
+
+	/**
+	 * The deck's layer, one unit square, with an image of the size given; once for the two cases that wrote it (the
+	 * 1.11.0 release audit's ALL-K4-14).
+	 *
+	 * @param int $size The image's width and height.
+	 * @return array<string, mixed>
+	 */
+	private static function layer( int $size ): array {
+		return array(
 			'slot'   => 'deck',
 			'part'   => 103,
 			'x'      => 0,
@@ -140,12 +140,10 @@ final class OrderBoardTest extends TestCase {
 			'height' => 1,
 			'image'  => array(
 				'src'     => 'https://shop.test/deck.png',
-				'width'   => 2,
-				'height'  => 2,
+				'width'   => $size,
+				'height'  => $size,
 				'sources' => array(),
 			),
 		);
-		self::assertSame( '--cbuild-board-ratio:1 / 813', OrderBoard::placed( array( 'width' => 1, 'height' => 813, 'layers' => array( $layer ) ) )['style'] ?? null );
-		self::assertSame( '--cbuild-board-ratio:216 / 1', OrderBoard::placed( array( 'width' => 216, 'height' => 1, 'layers' => array( $layer ) ) )['style'] ?? null );
 	}
 }

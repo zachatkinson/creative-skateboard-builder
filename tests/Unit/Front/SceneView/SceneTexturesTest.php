@@ -64,8 +64,7 @@ final class SceneTexturesTest extends TestCase {
 			),
 			$colours
 		);
-		self::assertSame( array( array( 144, 501 ) ), $colours->primed, 'PERF-1 (D-2038): one prime, the parts with an ID alone' );
-		self::assertSame( array( 144, 501 ), $colours->asked );
+		self::assertSame( array( array( 'prime', array( 144, 501 ) ), array( 'of', 144 ), array( 'of', 501 ) ), $colours->calls, 'PERF-1 (D-2038): one prime, the parts with an ID alone, before any is asked for' );
 	}
 
 	public function test_trucks_with_no_baseplate_are_given_none(): void {

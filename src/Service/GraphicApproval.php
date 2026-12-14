@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
@@ -31,7 +32,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * From 1.11.0 a refusal puts the blank deck back in stock (D-3251), and one whose refund the payment method can't send
  * records none until staff mark it paid back (`GraphicPayBack`, D-3176).
  * A refused line lets its graphic go, on the unordered clock from the refusal (D-2496).
- * Each line is decided once.
+ * Each line is decided once. From 1.11.0 a refusal's effects, once decided, are `LineRefusal`'s (D-3333).
  *
  * @since 1.10.0
  */
@@ -93,9 +94,6 @@ final class GraphicApproval {
 	 * @param int $by    Who approves it.
 	 */
 	public function approve( int $order, int $item, int $by ): ?ReviewRefusal {
-		if ( null === ( $this->reviews->lines( $order )[ $item ] ?? null ) ) {
-			return ReviewRefusal::Missing;
-		}
 		// Under the line's hold, as a refusal is, so an approval and a refusal at once don't both decide it (D-2830).
 		$refusal = $this->held( $order, $item, fn (): ?ReviewRefusal => $this->approved( $order, $item, $by ) );
 		if ( null === $refusal ) {
@@ -125,13 +123,7 @@ final class GraphicApproval {
 			return ReviewRefusal::Decided;
 		}
 		$this->reviews->decide( $order, $item, $approved );
-		$this->queue->enqueueDistinct(
-			self::PRINT_JOB,
-			array(
-				'order' => $order,
-				'item'  => $item,
-			) 
-		);
+		PrintJob::queue( $this->queue, $order, $item );
 		return null;
 	}
 
@@ -151,13 +143,7 @@ final class GraphicApproval {
 		if ( ReviewState::Approved !== $found['review']->state ) {
 			return ReviewRefusal::NotApproved;
 		}
-		$this->queue->enqueueDistinct(
-			self::PRINT_JOB,
-			array(
-				'order' => $order,
-				'item'  => $item,
-			) 
-		);
+		PrintJob::queue( $this->queue, $order, $item );
 		return null;
 	}
 
@@ -176,9 +162,6 @@ final class GraphicApproval {
 	 * @param string       $failed  The note for staff where WooCommerce didn't refund it: `%s` is what it said (D-2693).
 	 */
 	public function refuse( int $order, int $item, string $reason, array $reasons, int $by, string $byHand, string $failed ): ?ReviewRefusal {
-		if ( null === ( $this->reviews->lines( $order )[ $item ] ?? null ) ) {
-			return ReviewRefusal::Missing;
-		}
 		// One decision on a line at a time, so two requests at once refund it once (A4's audit, F2, D-2691, D-2830).
 		$refusal = $this->held( $order, $item, fn (): ?ReviewRefusal => $this->refused( $order, $item, $reason, $reasons, $by, $byHand, $failed ) );
 		if ( null === $refusal ) {
@@ -217,22 +200,20 @@ final class GraphicApproval {
 		return null === $line || $line['review']->refunded;
 	}
 
+
 	/**
-	 * Take a decision with the line held, and let go of it after: Busy where another request holds it.
+	 * A decision on a line the order has, taken with the line held (`ReviewHold`, D-3334): Missing for a line it has not,
+	 * which takes no hold, and Busy where another request holds it.
 	 *
-	 * @param int                        $order  The order's ID.
-	 * @param int                        $item   The line's ID.
-	 * @param callable(): ?ReviewRefusal $decide The decision.
+	 * @param int                       $order  The order's ID.
+	 * @param int                       $item   The line's ID.
+	 * @param Closure(): ?ReviewRefusal $decide The decision.
 	 */
-	private function held( int $order, int $item, callable $decide ): ?ReviewRefusal {
-		if ( ! $this->locks->lock( $order, $item, $this->clock->now()->getTimestamp() ) ) {
-			return ReviewRefusal::Busy;
+	private function held( int $order, int $item, Closure $decide ): ?ReviewRefusal {
+		if ( null === ( $this->reviews->lines( $order )[ $item ] ?? null ) ) {
+			return ReviewRefusal::Missing;
 		}
-		try {
-			return $decide();
-		} finally {
-			$this->locks->unlock( $order, $item );
-		}
+		return ReviewHold::during( $this->locks, $this->clock, $order, $item, $decide, ReviewRefusal::Busy );
 	}
 
 	/**
@@ -256,24 +237,7 @@ final class GraphicApproval {
 		if ( null === $refused ) {
 			return $found['review']->decided() ? ReviewRefusal::Decided : ReviewRefusal::NoReason;
 		}
-		// Where the payment method can't send it, no refund is recorded now: staff pay the shopper back, then mark it,
-		// and WooCommerce's refund is recorded then, so its row and its email follow the money (#330, D-3176).
-		$failure = $paid && ! $byHandRefund ? $this->refunds->refund( $order, $item, $reason, $byHand ) : null;
-		if ( null !== $failure ) {
-			// What WooCommerce or the gateway said, for staff, whom the refusal's words send to the notes (F5, D-2693).
-			$this->notes->note( $order, sprintf( $failed, $failure ), false );
-			return ReviewRefusal::NotRefunded;
-		}
-		$this->reviews->decide( $order, $item, $refused );
-		if ( $byHandRefund ) {
-			// Staff are told to pay it back and mark it, in the box's words (D-3252).
-			$this->notes->note( $order, $byHand, false );
-		}
-		// Nothing printed, so the blank goes back on the shelf, whoever pays it back and whether or not the order is paid
-		// (D-3251): what the order took of the line, once.
-		$this->stock?->restock( $order, $item );
-		// The graphic goes on the unordered clock from the refusal, unless the order still holds it by another line.
-		$this->release->refused( $order, $item );
-		return null;
+		// Its effects, the refund ahead of the refusal kept, so a refund that fails keeps nothing (D-3333).
+		return ( new LineRefusal( $this->reviews, $this->refunds, $this->notes, $this->release, $this->stock ) )->carry( $order, $item, $refused, $byHand, $failed );
 	}
 }

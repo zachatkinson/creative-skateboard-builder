@@ -2,7 +2,7 @@
 /**
  * A template without strict types.
  *
- * @package CreativeBranding\SkateboardBuilder
+ * @package CreativeBranding\SkateboardBuilder\Tests
  */
 
 defined( 'ABSPATH' ) || exit;

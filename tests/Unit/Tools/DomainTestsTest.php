@@ -2,13 +2,14 @@
 /**
  * The domain's tests load the domain alone.
  *
- * @package CreativeSkateboardBuilder
+ * @package CreativeBranding\SkateboardBuilder\Tests
  */
 
 declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Tools;
 
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -19,18 +20,12 @@ use PHPUnit\Framework\TestCase;
 final class DomainTestsTest extends TestCase {
 
 	public function test_no_domain_test_imports_a_class_outside_the_domain(): void {
-		$root  = dirname( __DIR__, 3 );
 		$found = array();
-		$files = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root . '/tests/Unit/Domain', \FilesystemIterator::SKIP_DOTS ) );
-		foreach ( $files as $file ) {
-			$path = (string) $file;
-			if ( ! str_ends_with( $path, '.php' ) ) {
-				continue;
-			}
-			$matched = preg_match_all( '/^use\s+(?:function\s+)?CreativeBranding\\\\SkateboardBuilder\\\\(?!Domain\\\\|Tests\\\\)([\w\\\\]+);/m', (string) file_get_contents( $path ), $uses );
+		foreach ( SourceCode::files( 'tests/Unit/Domain' ) as $path ) {
+			$matched = preg_match_all( '/^use\s+(?:function\s+)?CreativeBranding\\\\SkateboardBuilder\\\\(?!Domain\\\\|Tests\\\\)([\w\\\\]+);/m', SourceCode::code( $path ), $uses );
 			if ( $matched > 0 ) {
 				foreach ( $uses[1] as $class ) {
-					$found[] = substr( $path, strlen( $root ) + 1 ) . ': ' . $class;
+					$found[] = $path . ': ' . $class;
 				}
 			}
 		}

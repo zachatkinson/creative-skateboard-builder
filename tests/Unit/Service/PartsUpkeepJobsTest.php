@@ -11,7 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 
 use CreativeBranding\SkateboardBuilder\Port\PartRows;
 use CreativeBranding\SkateboardBuilder\Port\PartsUpkeep;
-use CreativeBranding\SkateboardBuilder\Port\PriceContext;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakePriceContext;
 use CreativeBranding\SkateboardBuilder\Service\PartsUpkeepJobs;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
@@ -72,13 +72,9 @@ final class PartsUpkeepJobsTest extends TestCase {
 			}
 		};
 		$this->kits            = new InMemoryKits();
-		$this->kits->forgotten = array( array( 0 ) );
+		$this->kits->warmsForgotten = false;
 		$this->queue           = new FakeQueue();
-		$prices                = new class() implements PriceContext {
-			public function key(): string {
-				return 'ctx';
-			}
-		};
+		$prices                = new FakePriceContext( 'ctx' );
 		$this->jobs            = new PartsUpkeepJobs( $this->kits, $this->rows, $prices, $this->queue, new FakeClock( self::NOW ) );
 	}
 

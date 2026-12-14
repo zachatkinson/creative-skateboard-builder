@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Adapter\PhotoReading;
 use CreativeBranding\SkateboardBuilder\Adapter\WpPartColours;
 use CreativeBranding\SkateboardBuilder\Adapter\WpWheelFaces;
 use CreativeBranding\SkateboardBuilder\Adapter\WpWheelPacks;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -73,6 +74,8 @@ final class PhotoReadingTest extends TestCase {
 		$log = new FakeLogger();
 
 		self::assertSame( array( 'refused' => WpWheelFaces::TOO_LARGE ), self::decoded( $kind, $owner, $method, 199, $log ), 'over the cap' );
+		self::assertSame( 'A part photo was not read for the 3D view: it holds more pixels than the cap.', $log->lines[0]['message'] );
+		self::assertSame( Logger::WARNING, $log->lines[0]['level'] );
 		self::assertSame(
 			array(
 				'refused'    => 'too_large',

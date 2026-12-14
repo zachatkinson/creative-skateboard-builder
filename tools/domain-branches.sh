@@ -4,7 +4,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p tmp
-php -d pcov.enabled=0 -d xdebug.mode=coverage vendor/bin/phpunit -c phpunit-domain.xml.dist --exclude-group benchmark --exclude-group invariant --path-coverage --coverage-php tmp/coverage-domain.cov --no-output
+# The floor's own run (ALL-I-11, D-3355).
+# shellcheck source=tools/domain-phpunit.sh
+source tools/domain-phpunit.sh
+"${domain_phpunit[@]}" --path-coverage --coverage-php tmp/coverage-domain.cov --no-output
 php -r '
 require "vendor/autoload.php";
 $report = include "tmp/coverage-domain.cov";

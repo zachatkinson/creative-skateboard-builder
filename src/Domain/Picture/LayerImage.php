@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Domain\Picture;
 
 use function in_array;
-use function intdiv;
 
 /**
  * A layer image is a cut-out on a transparent background, a PNG, a WebP or an AVIF (`TYPES`), holding at least two pixels to each
@@ -39,7 +38,7 @@ final class LayerImage {
 	 * @return array{int, int}
 	 */
 	public static function needs( array $size ): array {
-		return array( self::pixels( $size[0] ), self::pixels( $size[1] ) );
+		return array( PixelsAt::of( $size[0], 2 * self::DENSITY ), PixelsAt::of( $size[1], 2 * self::DENSITY ) );
 	}
 
 	/**
@@ -72,14 +71,5 @@ final class LayerImage {
 			}
 		}
 		return $problems;
-	}
-
-	/**
-	 * The pixels for a length, rounded up.
-	 *
-	 * @param int $length Ten-thousandths of a millimetre.
-	 */
-	private static function pixels( int $length ): int {
-		return (int) ceil( $length * self::DENSITY / 10000 );
 	}
 }

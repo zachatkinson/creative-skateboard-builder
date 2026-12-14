@@ -2,7 +2,7 @@
 /**
  * The kit's line in the cart shows the build's composed picture, and the deck's photo until it is made.
  *
- * @package CreativeBranding\SkateboardBuilder
+ * @package CreativeBranding\SkateboardBuilder\Tests
  */
 
 declare( strict_types=1 );

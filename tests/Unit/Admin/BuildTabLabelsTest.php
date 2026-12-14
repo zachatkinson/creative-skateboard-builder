@@ -44,6 +44,19 @@ final class BuildTabLabelsTest extends TestCase {
 		self::assertSame( Switches::label( 'view_3d' ), self::named( Codes::SETTINGS, 'view_3d', $shown ) );
 	}
 
+	// The 1.11.0 audit's ALL-A-13 (D-3320): each field of a preset the schema holds is named in a notice by its own label,
+	// so a refused photo is not named "Preset 2" alone. A pick is named by its slot.
+	public function test_each_field_of_a_preset_is_named_in_a_notice(): void {
+		$schema = json_decode( (string) file_get_contents( __DIR__ . '/../../../schema/kit-presets.json' ), true );
+		self::assertIsArray( $schema );
+		$fields = array_diff( array_keys( $schema['properties']['presets']['items']['properties'] ), array( 'picks' ) );
+		self::assertNotSame( array(), $fields );
+		foreach ( $fields as $field ) {
+			self::assertNotSame( 'Preset 2', self::named( Codes::PRESETS, 'presets[1].' . $field, array() ), $field );
+		}
+		self::assertSame( 'Preset 2, ' . ControlLabels::preset( 'photo' ), self::named( Codes::PRESETS, 'presets[1].image', array() ) );
+	}
+
 	public function test_each_card_gives_each_of_its_fields_a_label_of_its_own(): void {
 		$cards = array(
 			array( 'slot', array( 'key', 'label', 'question', 'help', 'required', 'units', 'default', 'sources.categories', 'sources.brands', 'sources.products', 'sources.attributes' ) ),

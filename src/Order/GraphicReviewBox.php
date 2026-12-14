@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Support\StaffSeesGraphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PayBackRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewRefusal;
 use CreativeBranding\SkateboardBuilder\Support\Inline;
+use CreativeBranding\SkateboardBuilder\Support\Sheets;
 use CreativeBranding\SkateboardBuilder\Words\PaidBackWords;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
 use CreativeBranding\SkateboardBuilder\Order\Email\GraphicApprovedEmail;
@@ -62,7 +63,8 @@ final class GraphicReviewBox {
 	private const string SHEET = 'order-graphic.css';
 
 	/**
-	 * The proof's deck and guides, the shopper's own sheet, which the builder's stylesheet takes in (D-2827).
+	 * The proof's deck and guides, the shopper's own sheet, which the builder's stylesheet takes in (D-2827). Its pieces
+	 * are placed by the one placement rule, `Sheets::BOARD_LAYER`, printed before it (ALL-H-1, D-3340).
 	 */
 	private const string DECK = 'graphic-deck.css';
 
@@ -109,7 +111,7 @@ final class GraphicReviewBox {
 		$this->shown[ $order->get_id() ] = $lines;
 		add_meta_box( self::ID, __( 'Your own graphic', 'creative-skateboard-builder' ), array( $this, 'render' ), $screen, 'normal', 'high' );
 		wp_register_style( self::STYLE, false, array(), CBUILD_VERSION );
-		wp_add_inline_style( self::STYLE, Inline::text( self::DECK ) . Inline::text( self::SHEET ) );
+		wp_add_inline_style( self::STYLE, Inline::text( Sheets::BOARD_LAYER ) . Inline::text( self::DECK ) . Inline::text( self::SHEET ) );
 		wp_enqueue_style( self::STYLE );
 	}
 

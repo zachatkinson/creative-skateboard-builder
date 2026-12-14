@@ -187,6 +187,7 @@
         "cbuild_graphic_memory",
         "cbuild_graphic_memory_short",
         "cbuild_graphic_missing",
+        "cbuild_graphic_no_editor",
         "cbuild_graphic_no_session",
         "cbuild_graphic_nonce",
         "cbuild_graphic_off",
@@ -201,6 +202,30 @@
         "cbuild_no_price",
         "cbuild_rate_limited",
         "cbuild_unavailable"
+    ],
+    "graphic_order_refusals": [
+        "cbuild_graphic_not_on_deck",
+        "cbuild_graphic_too_soft",
+        "cbuild_graphic_unconfirmed"
+    ],
+    "graphic_review_refusals": [
+        "cbuild_graphic_payback_busy",
+        "cbuild_graphic_payback_missing",
+        "cbuild_graphic_payback_not_recorded",
+        "cbuild_graphic_payback_paid",
+        "cbuild_graphic_payback_unconfirmed",
+        "cbuild_graphic_review_busy",
+        "cbuild_graphic_review_decided",
+        "cbuild_graphic_review_ended",
+        "cbuild_graphic_review_missing",
+        "cbuild_graphic_review_no_reason",
+        "cbuild_graphic_review_not_approved",
+        "cbuild_graphic_review_not_refunded"
+    ],
+    "emails": [
+        "cbuild_graphic_approved",
+        "cbuild_graphic_refused",
+        "cbuild_graphic_waiting"
     ],
     "abilities": [
         "creative-skateboard-builder/catalogue-check",
@@ -471,9 +496,9 @@
         "schema/kit-assembly.json": "bb1b0dd6abb55ba95679de5d5fe4b7dfee4e92c6e0209777039dbcb9fb14e9ae",
         "schema/kit-layout.json": "f26c9b6d852bd55a7433186ed2859de98d1e0e160ac7f4bb4f64dcb31be56035",
         "schema/kit-picture.json": "f5a644b1f0082bd93867dbc8ac74342730c47a8008128c32380a80485f9ef939",
-        "schema/kit-presets.json": "fa1447fe7d550c544db2236d898f02ca63e5966023a875f73bbbd90dba4f66c3",
+        "schema/kit-presets.json": "87b1f606fee81812b25d7b9a3f6500ce93eca83cf38b4e404e44f6ee9e02a7c7",
         "schema/kit-rules.json": "79f9a5c998a63c1ceee8ec7877096515dabd9e75c6116257874e1d4418242c45",
-        "schema/kit-settings.json": "09b8d8ff4a4c2c2f4daea72254ad5ad6a66a0f511125c22edecf631c79e2bf21",
+        "schema/kit-settings.json": "8d2ac7023d4af6d025641eefa5380eb6c7dcfb38ce1b4f0304f314827bd8fab5",
         "schema/kit-slots.json": "7c383e3f551b517328d9d195c01e15f9f5dad1a1263a20fa4ff2188592bb820c",
         "schema/order-snapshot.json": "32ab5fe4e61cdc0914f53481967a2535f1f40e72d938ea9850a73c2d4058b744",
         "schema/settings.json": "c1ea4720c8f79d3d9535ead8d2d5ffaca9d0877d4957929cdfd866c82fcbc4ad",

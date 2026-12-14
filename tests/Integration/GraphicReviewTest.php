@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Time\Moment;
 use CreativeBranding\SkateboardBuilder\Order\GraphicOrderHooks;
 use CreativeBranding\SkateboardBuilder\Order\GraphicReviewActions;
 use CreativeBranding\SkateboardBuilder\Order\GraphicReviewBox;
+use CreativeBranding\SkateboardBuilder\Order\GraphicReviewView;
 use CreativeBranding\SkateboardBuilder\Order\GraphicReviewHooks;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
@@ -144,6 +145,16 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertSame( 4, substr_count( $box, 'cbuild-graphic__guide--hole' ), 'the truck holes drawn, as sold' );
 		update_option( 'cbuild_settings', array( 'graphic_white' => 'white' ) + (array) get_option( 'cbuild_settings', array() ) );
 		self::assertStringNotContainsString( 'cbuild-proof--wood', $this->box(), 'where the shop prints white' );
+	}
+
+	// ALL-H-1 (D-3340): the proof's art and guides are placed by the one placement rule, which the box prints before the
+	// deck's own sheet, as the builder's stylesheet takes it in before the editor's.
+	public function test_the_proofs_sheet_places_its_pieces_by_the_one_placement_rule(): void {
+		$this->box();
+		$after  = implode( '', (array) wp_styles()->get_data( GraphicReviewBox::STYLE, 'after' ) );
+		$placed = strpos( $after, 'inset-inline-start:var(--cbuild-layer-x)' );
+		self::assertNotFalse( $placed, 'the placement rule is printed' );
+		self::assertLessThan( (int) strpos( $after, '.cbuild-graphic__bleed' ), $placed, 'before the deck\'s own sheet' );
 	}
 
 	public function test_the_box_shows_the_proof_and_the_forms_to_staff_on_an_order_with_a_graphic_alone(): void {
@@ -389,6 +400,21 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		$box = html_entity_decode( $this->box(), ENT_QUOTES );
 		self::assertSame( 0, $dpi( $box ), 'refused: no resolution' );
 		self::assertStringContainsString( 'Open the original', $box, 'the original still opens' );
+	}
+
+	// The 1.11.0 audit's ALL-B-1 (D-3329): the staff box's art is worked out against the shop's floor, not the plugin's
+	// own, so a graphic at 120 DPI under a floor of 150 is low there as it was in the builder.
+	public function test_the_staff_boxs_art_is_banded_against_the_shops_floor(): void {
+		$item = $this->order->get_item( $this->item );
+		self::assertInstanceOf( WC_Order_Item_Product::class, $item );
+		$item->update_meta_data( GraphicLineKeys::LINE, array( 'at' => '0,0,508000,0', 'dpi' => 120 ) + (array) $item->get_meta( GraphicLineKeys::LINE, true ) );
+		$item->save();
+		$order = wc_get_order( $this->order->get_id() );
+		self::assertInstanceOf( WC_Order::class, $order );
+		$art = fn(): array => (array) ( $this->service( GraphicReviewView::class )->of( $order )[0]['art'] ?? array() );
+		self::assertSame( array( 120, 'soft' ), array( $art()['dpi'] ?? null, $art()['band'] ?? null ), 'against the plugin\'s floor of 100' );
+		update_option( 'cbuild_settings', array( 'graphic_least_dpi' => 150 ) + (array) get_option( 'cbuild_settings', array() ) );
+		self::assertSame( array( 120, 'low' ), array( $art()['dpi'] ?? null, $art()['band'] ?? null ), 'against the shop\'s floor of 150' );
 	}
 
 	// The pre-audit walkthrough's defect 12 (D-3293): staff deciding a graphic in the soft band, under 200 DPI, are told

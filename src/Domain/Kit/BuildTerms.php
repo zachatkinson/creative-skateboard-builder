@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Domain\Kit;
 
-use function in_array;
 use function intdiv;
 use function is_array;
 use function is_int;

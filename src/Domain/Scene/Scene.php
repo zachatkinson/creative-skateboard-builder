@@ -94,9 +94,9 @@ final class Scene {
 	 * micrometres (D-473).
 	 */
 	private const array HEIGHTS = array(
-		'low'  => 49000,
-		'mid'  => 52000,
-		'high' => 55000,
+		HeightClass::Low->value  => 49000,
+		HeightClass::Mid->value  => 52000,
+		HeightClass::High->value => 55000,
 	);
 
 	/**

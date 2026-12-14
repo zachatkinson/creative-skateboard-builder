@@ -14,6 +14,8 @@
 # the newest release below this one is downloaded from the releases repository with gh.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# shellcheck source=tools/ports.sh
+source tools/ports.sh
 slug=creative-skateboard-builder
 # Every queue group the plugin files jobs in, as Install\QueueGroups::all() names them: its own and, from 1.7.0, the
 # upkeep jobs' (D-1767), and from 1.10.0 the print files' (D-2835). The update runs and checks each; it read the
@@ -21,8 +23,10 @@ slug=creative-skateboard-builder
 groups=(creative-skateboard-builder creative-skateboard-builder-upkeep creative-skateboard-builder-print)
 copy=cbuild-zip
 releases=zachatkinson/creative-releases
-version="$(sed -n "s/^define( 'CBUILD_VERSION', '\([^']*\)' );/\1/p" "$slug.php")"
-schema="$(sed -n "s/.*const VERSION = '\([0-9]*\)';.*/\1/p" src/Install/Migrations/MigrationRegistry.php)"
+# shellcheck source=tools/plugin-version.sh
+. tools/plugin-version.sh
+version="$(plugin_version "$slug.php")"
+schema="$(plugin_schema)"
 [ -n "$version" ] && [ -n "$schema" ] || { echo "upgrade: the version or the schema was not found" >&2; exit 1; }
 
 previous="${1:-}"
@@ -53,7 +57,7 @@ unzip -q "$zip" -d tmp/upgrade/new
 mv "tmp/upgrade/new/$slug" "tmp/upgrade/new/$copy"
 upload="$copy-$version.zip"
 ( cd tmp/upgrade/new && zip -qr "../$upload" "$copy" )
-from="$(sed -n "s/^define( 'CBUILD_VERSION', '\([^']*\)' );/\1/p" "tmp/upgrade/old/$copy/$slug.php")"
+from="$(plugin_version "tmp/upgrade/old/$copy/$slug.php")"
 
 here=wp-content/plugins/$slug
 noise_file="tmp/upgrade-noise.txt"
@@ -202,7 +206,8 @@ case "$said" in *Success:*) ;; *) fail "the services were not listed" ;; esac
 same_wiring() {
 	local old="tmp/upgrade/old/$copy/src/Wiring" kept=tests/Fixtures/previous-release/Wiring file
 	[ -d "$old" ] || { [ ! -d "$kept" ] && return 0; return 1; }
-	[ "$(find "$old" -name '*.php' | wc -l)" -eq "$(find "$kept" -name '*.php.txt' 2>/dev/null | wc -l)" ] || return 1
+	[ -d "$kept" ] || return 1
+	[ "$(find "$old" -name '*.php' | wc -l)" -eq "$(find "$kept" -name '*.php.txt' | wc -l)" ] || return 1
 	for file in "$old"/*.php; do
 		cmp -s "$file" "$kept/$(basename "$file").txt" || return 1
 	done
@@ -324,7 +329,7 @@ if [ "$clean" = 1 ]; then
 	case "$kit_ids" in kit-ids:*) kit_ids="${kit_ids#kit-ids:}" ;; *) fail "the kits $from reads could not be listed: '$kit_ids'" ;; esac
 	[ -n "$kit_ids" ] || fail "$from reads no published kit to ask its state route of"
 	for kit in $kit_ids; do
-		curl -sf -o /dev/null "http://localhost:${CBUILD_PORT:-8898}/?rest_route=/cbuild/v1/kits/$kit/state" || fail "$from's state route did not answer for the kit $kit"
+		curl -sf -o /dev/null "http://localhost:${CBUILD_PORT}/?rest_route=/cbuild/v1/kits/$kit/state" || fail "$from's state route did not answer for the kit $kit"
 	done
 	# The admin screens that build the admin's form on the old release, opened as the shop's admin while the recorder
 	# hears them (B11, D-1540): the Builder page's tabs (Spec tables and a table's own page, Import and export, the

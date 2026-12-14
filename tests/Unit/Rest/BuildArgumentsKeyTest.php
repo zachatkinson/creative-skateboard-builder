@@ -2,7 +2,7 @@
 /**
  * The REST arguments take a slot's key by the domain's pattern (COH-8, D-1740).
  *
- * @package CreativeSkateboardBuilder
+ * @package CreativeBranding\SkateboardBuilder\Tests
  */
 
 declare( strict_types=1 );

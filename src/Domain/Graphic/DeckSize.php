@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Domain\Graphic;
 
 use CreativeBranding\SkateboardBuilder\Domain\Scene\SceneShape;
 
-use function array_column;
 use function array_map;
 
 /**

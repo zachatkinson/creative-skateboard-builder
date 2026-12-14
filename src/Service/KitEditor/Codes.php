@@ -28,12 +28,12 @@ final class Codes {
 	 *
 	 * @since 0.4.0
 	 */
-	public const SLOTS    = 'slots';
-	public const RULES    = 'rules';
-	public const PRESETS  = 'presets';
-	public const ASSEMBLY = 'assembly';
-	public const PICTURE  = 'picture';
-	public const LAYOUT   = 'layout';
+	public const string SLOTS    = 'slots';
+	public const string RULES    = 'rules';
+	public const string PRESETS  = 'presets';
+	public const string ASSEMBLY = 'assembly';
+	public const string PICTURE  = 'picture';
+	public const string LAYOUT   = 'layout';
 
 	/**
 	 * The kit's settings from 1.2.0 on: the Builder page, the start button and the width guide (D-354). A new kit
@@ -41,70 +41,70 @@ final class Codes {
 	 *
 	 * @since 1.2.0
 	 */
-	public const SETTINGS = 'settings';
+	public const string SETTINGS = 'settings';
 
 	/**
 	 * The picture's wheelbase anchor is outside what a deck has: 10 to 20 in.
 	 *
 	 * @since 0.7.0
 	 */
-	public const WHEELBASE_RANGE = 'picture_wheelbase_range';
+	public const string WHEELBASE_RANGE = 'picture_wheelbase_range';
 
 	/**
 	 * A slot's units per build are not a whole number from 1 to `Slot::MAX_UNITS` (the 1.6.0 audit's S11-2, D-1193).
 	 *
 	 * @since 1.7.0
 	 */
-	public const UNITS_RANGE = 'slot_units_range';
+	public const string UNITS_RANGE = 'slot_units_range';
 
 	/**
 	 * A kit has no slots, or more than `Slots::MAX` (the 1.6.0 audit's S11-2, D-1193).
 	 *
 	 * @since 1.7.0
 	 */
-	public const SLOTS_COUNT = 'kit_slots_count';
+	public const string SLOTS_COUNT = 'kit_slots_count';
 
 	/**
 	 * A kit has more presets than `Kit::MAX_PRESETS` (the 1.6.0 audit's S11-2, D-1193).
 	 *
 	 * @since 1.7.0
 	 */
-	public const PRESETS_COUNT = 'kit_presets_count';
+	public const string PRESETS_COUNT = 'kit_presets_count';
 
 	/**
 	 * A width guide's row names a deck width outside 5 to 12 in (#114).
 	 *
 	 * @since 1.2.0
 	 */
-	public const GUIDE_WIDTH = 'width_guide_width_range';
+	public const string GUIDE_WIDTH = 'width_guide_width_range';
 
 	/**
 	 * A width guide names a shoe size twice (#114).
 	 *
 	 * @since 1.2.0
 	 */
-	public const GUIDE_SHOE_TWICE = 'width_guide_shoe_twice';
+	public const string GUIDE_SHOE_TWICE = 'width_guide_shoe_twice';
 
 	/**
 	 * A wheel guide's row names a wheel size outside 40 to 90 mm (#134).
 	 *
 	 * @since 1.3.0
 	 */
-	public const WHEEL_SIZE = 'wheel_guide_size_range';
+	public const string WHEEL_SIZE = 'wheel_guide_size_range';
 
 	/**
 	 * The assembly time is not a count of business days or a range of them, the fewer first (#142).
 	 *
 	 * @since 1.2.0
 	 */
-	public const LEAD_DAYS_FORM = 'settings_lead_days_form';
+	public const string LEAD_DAYS_FORM = 'settings_lead_days_form';
 
 	/**
 	 * The assembly time names more than 60 business days (#142).
 	 *
 	 * @since 1.2.0
 	 */
-	public const LEAD_DAYS_RANGE = 'settings_lead_days_range';
+	public const string LEAD_DAYS_RANGE = 'settings_lead_days_range';
 
 	/**
 	 * A document the domain read and its schema still refused. The schemas and the domain agree
@@ -112,14 +112,14 @@ final class Codes {
 	 *
 	 * @since 0.4.0
 	 */
-	public const SCHEMA = 'document_schema';
+	public const string SCHEMA = 'document_schema';
 
 	/**
 	 * Presets were sent for a kit that has no slots that read, stored or sent.
 	 *
 	 * @since 0.4.0
 	 */
-	public const NO_SLOTS = 'presets_without_slots';
+	public const string NO_SLOTS = 'presets_without_slots';
 
 	/**
 	 * The slots sent would be saved beside presets that are not being saved with them, and a stored preset names
@@ -127,15 +127,15 @@ final class Codes {
 	 *
 	 * @since 0.4.0
 	 */
-	public const LEAVE_PRESETS = 'slots_leave_presets';
+	public const string LEAVE_PRESETS = 'slots_leave_presets';
 
 	/**
 	 * A preset names a part its slot does not take, or one the rules block beside the preset's other parts.
 	 *
 	 * @since 0.4.0
 	 */
-	public const NOT_IN_SLOT = 'preset_part_not_in_slot';
-	public const BLOCKED     = 'preset_part_blocked';
+	public const string NOT_IN_SLOT = 'preset_part_not_in_slot';
+	public const string BLOCKED     = 'preset_part_blocked';
 
 	/**
 	 * A note, not a refusal: parts in a slot that takes more than one unit have no set size, so R7 cannot say how
@@ -143,7 +143,7 @@ final class Codes {
 	 *
 	 * @since 0.4.0
 	 */
-	public const SET_SIZE = 'set_size_missing';
+	public const string SET_SIZE = 'set_size_missing';
 
 	/**
 	 * The settings name a Builder page the tab does not offer: not a published page that holds the kit's Builder
@@ -151,7 +151,7 @@ final class Codes {
 	 *
 	 * @since 1.2.0
 	 */
-	public const BUILDER_PAGE = 'layout_builder_page_not_offered';
+	public const string BUILDER_PAGE = 'layout_builder_page_not_offered';
 
 	/**
 	 * The settings field a problem's path is in: its key before the first "." or "[", "width_guide" for

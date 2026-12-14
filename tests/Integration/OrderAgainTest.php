@@ -2,7 +2,7 @@
 /**
  * Order again, on an order with a build.
  *
- * @package CreativeBranding\SkateboardBuilder
+ * @package CreativeBranding\SkateboardBuilder\Tests
  */
 
 declare( strict_types=1 );

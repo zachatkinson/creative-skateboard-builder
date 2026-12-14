@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\BushingColour;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKind;
@@ -34,13 +35,13 @@ final class Groups {
 	 * The slot whose parts need each group, by the group's first spec. Sets are any part's.
 	 */
 	private const array SLOTS = array(
-		'deck_width'      => 'deck',
-		'axle_width'      => 'trucks',
-		'wheel_diameter'  => 'wheels',
-		'riser_thickness' => 'risers',
-		'bolt_length'     => 'hardware',
-		'bearing_bore'    => 'bearings',
-		'grip_width'      => 'grip',
+		SpecKey::DeckWidth->value      => SlotKey::DECK,
+		SpecKey::AxleWidth->value      => SlotKey::TRUCKS,
+		SpecKey::WheelDiameter->value  => SlotKey::WHEELS,
+		SpecKey::RiserThickness->value => SlotKey::RISERS,
+		SpecKey::BoltLength->value     => SlotKey::HARDWARE,
+		SpecKey::BearingBore->value    => SlotKey::BEARINGS,
+		SpecKey::GripWidth->value      => SlotKey::GRIP,
 	);
 
 	/**

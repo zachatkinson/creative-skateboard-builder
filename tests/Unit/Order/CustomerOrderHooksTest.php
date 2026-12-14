@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Order;
 
 use CreativeBranding\SkateboardBuilder\Order\CustomerOrderHooks;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -18,8 +19,10 @@ use PHPUnit\Framework\TestCase;
  */
 final class CustomerOrderHooksTest extends TestCase {
 
-	public function test_the_hooks_call_and_hold_no_logic(): void {
-		$code  = (string) file_get_contents( __DIR__ . '/../../../src/Order/CustomerOrderHooks.php' );
+	// Named for what it reads (the 1.11.0 release audit's ALL-K4-8): the writing, the loop, the order lines and the indent.
+	public function test_the_hooks_write_no_markup_loop_over_no_lines_and_keep_no_indent_rule(): void {
+		// Read by SourceCode, comments left out, so a docblock may name what the code may not hold (ALL-K4-10).
+		$code  = SourceCode::code( 'src/Order/CustomerOrderHooks.php' );
 		$found = array();
 		foreach ( array( 'echo ', 'printf(', 'foreach', 'OrderLines::', 'first-child' ) as $logic ) {
 			if ( str_contains( $code, $logic ) ) {

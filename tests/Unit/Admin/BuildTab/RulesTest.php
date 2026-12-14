@@ -11,7 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fields;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Rules;
-use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
+use CreativeBranding\SkateboardBuilder\Tests\Support\FormFields;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -67,21 +67,6 @@ final class RulesTest extends TestCase {
 		);
 	}
 
-	/**
-	 * The form's fields as the script reads them, by ID.
-	 *
-	 * @param array{fields: list<Field>} $form The card's form.
-	 * @return array<string, array<string, mixed>>
-	 */
-	private static function byId( array $form ): array {
-		$fields = array();
-		foreach ( $form['fields'] as $field ) {
-			// Where a refusal sends focus, which the description carries apart from what the script reads.
-			$fields[ (string) $field->toArray()['id'] ] = $field->toArray() + array( 'at' => $field->controlId() );
-		}
-		return $fields;
-	}
-
 	public function test_each_rule_is_named_by_what_it_checks(): void {
 		self::assertSame(
 			array(
@@ -106,17 +91,17 @@ final class RulesTest extends TestCase {
 		self::assertSame( 'rules_said', $card['summary'] );
 		self::assertSame( 'Quantities are always checked. Wheelbase and deck length change how a board turns, not whether it fits, so no rule checks them.', $card['description'] );
 
-		$fields = self::byId( $form );
+		$fields = FormFields::byId( $form['fields'] );
 		self::assertSame( array( 'r1_on', 'r1_range', 'r1_fit', 'r1_warn', 'r2_on', 'r3_on', 'r3_low', 'r3_mid', 'r3_high', 'r3_risers', 'r4_on', 'r5_on', 'r6_on', 'r6_length', 'rules_said' ), array_keys( $fields ) );
 		self::assertSame( '3 of 6 rules checked', $fields['rules_said']['value'] );
-		self::assertSame( '0 of 6 rules checked', self::byId( Rules::form( array() ) )['rules_said']['value'] );
+		self::assertSame( '0 of 6 rules checked', FormFields::byId( Rules::form( array() )['fields'] )['rules_said']['value'] );
 		// The plural is the count said, not the six there are: a language whose 1 is singular wrote "1 règles" (the 1.10.0
 		// audit's ALL-A-4, D-2984).
-		self::assertSame( '1 of 6 rule checked', self::byId( Rules::form( array( 'r4' => array( 'enabled' => true ) ) ) )['rules_said']['value'] );
+		self::assertSame( '1 of 6 rule checked', FormFields::byId( Rules::form( array( 'r4' => array( 'enabled' => true ) ) )['fields'] )['rules_said']['value'] );
 	}
 
 	public function test_each_rule_is_a_switch_on_its_path_ticked_as_the_kit_has_it(): void {
-		$fields = self::byId( Rules::form( self::document() ) );
+		$fields = FormFields::byId( Rules::form( self::document() )['fields'] );
 		$on     = array();
 		foreach ( array( 'r1', 'r2', 'r3', 'r4', 'r5', 'r6' ) as $key ) {
 			$field = $fields[ $key . '_on' ];
@@ -139,7 +124,7 @@ final class RulesTest extends TestCase {
 	}
 
 	public function test_a_rules_settings_show_while_it_is_on_with_the_units_after_them(): void {
-		$fields = self::byId( Rules::form( self::document() ) );
+		$fields = FormFields::byId( Rules::form( self::document() )['fields'] );
 		foreach ( array( 'r1_range', 'r1_fit', 'r1_warn' ) as $id ) {
 			self::assertSame( 'in', $fields[ $id ]['suffix'] ?? null, $id );
 			self::assertArrayHasKey( 'description', $fields[ $id ], $id );
@@ -165,11 +150,11 @@ final class RulesTest extends TestCase {
 		self::assertSame( array( 'r6_on' => array( 'true' ) ), $fields['r6_length']['visibleWhen'] ?? null );
 		self::assertSame( 'cbuild_kit[rules][r6][check_length]', $fields['r6_length']['name'] );
 		self::assertSame( '1', $fields['r6_length']['value'] );
-		self::assertSame( '', self::byId( Rules::form( array() ) )['r6_length']['value'] );
+		self::assertSame( '', FormFields::byId( Rules::form( array() )['fields'] )['r6_length']['value'] );
 	}
 
 	public function test_the_riser_suggestions_are_a_list_of_the_rows_that_say_something(): void {
-		$risers = self::byId( Rules::form( self::document() ) )['r3_risers'];
+		$risers = FormFields::byId( Rules::form( self::document() )['fields'] )['r3_risers'];
 		self::assertSame( 'cbuild_kit[rules][r3][risers]', $risers['name'] );
 		self::assertSame( 'Riser suggestions', $risers['label'] );
 		self::assertSame(
@@ -294,7 +279,7 @@ final class RulesTest extends TestCase {
 			}
 		}
 		$seen = 0;
-		foreach ( self::byId( Rules::form( self::document() ) ) as $id => $kit ) {
+		foreach ( FormFields::byId( Rules::form( self::document() )['fields'] ) as $id => $kit ) {
 			$row = $drawn[ $kit['at'] ?? '' ] ?? null;
 			// The riser suggestions are one list in the kit and a field a row on the page; their test is above.
 			if ( null === $row || 'text' !== $row['type'] || 'r3_risers' === $id ) {

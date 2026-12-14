@@ -2,7 +2,7 @@
 /**
  * The IDs the Builder block's sidebar links lead to, handed to its editor script (COH-T-9, D-3105).
  *
- * @package CreativeBranding\SkateboardBuilder
+ * @package CreativeBranding\SkateboardBuilder\Tests
  */
 
 declare( strict_types=1 );
@@ -19,6 +19,11 @@ final class BlockLinksTest extends TestCase {
 
 	private const string HANDLE = 'creative-skateboard-builder-builder-editor-script';
 
+	// Cleared before as well as after, so a record a test reads exactly holds its own calls alone (ALL-K-5).
+	protected function setUp(): void {
+		unset( $GLOBALS['cbuild_test_scripts'], $GLOBALS['cbuild_test_script_calls'] );
+	}
+
 	protected function tearDown(): void {
 		unset( $GLOBALS['cbuild_test_scripts'], $GLOBALS['cbuild_test_script_calls'] );
 	}
@@ -27,7 +32,7 @@ final class BlockLinksTest extends TestCase {
 		$GLOBALS['cbuild_test_scripts'] = array( self::HANDLE );
 		BlockLinks::hand();
 		self::assertSame(
-			array( array( self::HANDLE, 'var cbuildBlockLinks = {"kit":"cbuild-kit-settings-start_button","shop":"cbuild-terms-switch_start_button"};', 'before' ) ),
+			array( array( self::HANDLE, 'var cbuildBlockLinks = {"kit":"cbuild-kit-settings-start_button","shop":"cbuild-terms-switch_start_button","types":["cbuild_kit"]};', 'before' ) ),
 			$GLOBALS['cbuild_test_script_calls'] ?? array()
 		);
 	}

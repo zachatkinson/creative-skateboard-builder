@@ -47,7 +47,7 @@ final class PostGraphicHandover implements GraphicHandover {
 			array(
 				'title'          => $from,
 				'posts_per_page' => self::MOST,
-			) 
+			)
 		) as $post ) {
 			// As PostGraphics writes it: slashed, which wp_update_post() unslashes.
 			$updated = wp_update_post(

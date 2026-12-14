@@ -19,25 +19,19 @@ use CreativeBranding\SkateboardBuilder\Domain\Guide\Tier;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
-use CreativeBranding\SkateboardBuilder\Domain\Rule\BearingRule;
-use CreativeBranding\SkateboardBuilder\Domain\Rule\BoltLengthRule;
-use CreativeBranding\SkateboardBuilder\Domain\Rule\DeckWidthRule;
-use CreativeBranding\SkateboardBuilder\Domain\Rule\Finding;
-use CreativeBranding\SkateboardBuilder\Domain\Rule\GripRule;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
-use CreativeBranding\SkateboardBuilder\Domain\Rule\MountingRule;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Rule;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\RuleId;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\RuleSet;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Severity;
-use CreativeBranding\SkateboardBuilder\Domain\Rule\Source;
-use CreativeBranding\SkateboardBuilder\Domain\Rule\WheelClearanceRule;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\OwnRule;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -89,6 +83,18 @@ final class ReadyBuildsTest extends TestCase {
 	 */
 	private static function builds( array $parts, ?Measure $width, ?Span $wheels = null, ?FitEngine $engine = null, ?Kit $kit = null ): array {
 		return ( new ReadyBuilds( $engine ?? FitEngine::standard() ) )->choose( $kit ?? Shop::kit(), $parts, $width, $wheels );
+	}
+
+	/**
+	 * The engine on R1 to R6, as `RuleSet::standard()` lists them, and one rule more (the 1.11.0 release audit's
+	 * ALL-K3-11: three tests listed the six by hand, so a seventh standard rule would have passed them by).
+	 *
+	 * @param Rule $more The rule after them.
+	 */
+	private static function standardWith( Rule $more ): FitEngine {
+		$rules = ( new \ReflectionProperty( RuleSet::class, 'rules' ) )->getValue( RuleSet::standard() );
+		self::assertIsArray( $rules );
+		return new FitEngine( new RuleSet( array( ...array_values( $rules ), $more ) ) );
 	}
 
 	/**
@@ -159,7 +165,7 @@ final class ReadyBuildsTest extends TestCase {
 		$parts[ SlotKey::WHEELS ] = array(
 			Shop::priced( Builds::wheel( '52', 331 ), 3000 ),
 			// Sold singly, four cost 4000: dearer than a set of four at 3000.
-			new Part( 330, $single->brand, $single->specs->with( \CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey::SetSize, 1 ), 1000, true, null ),
+			new Part( 330, $single->brand, $single->specs->with( SpecKey::SetSize, 1 ), 1000, true, null ),
 		);
 		$ids = self::ids( self::builds( $parts, Measure::inches( 82500 ), self::street() ) );
 		self::assertSame( 111, $ids['mid']['deck'] ?? null, 'of 5000, 6000, 7000 and 9000, the 6000' );
@@ -203,7 +209,7 @@ final class ReadyBuildsTest extends TestCase {
 		$parts[ SlotKey::WHEELS ] = array(
 			Shop::priced( Builds::wheel( '52', 310 ), 1000, false ),
 			// Sold singly, three in stock: a build takes four.
-			new Part( 311, '', Builds::wheel( '52' )->specs->with( \CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey::SetSize, 1 ), 500, true, 3 ),
+			new Part( 311, '', Builds::wheel( '52' )->specs->with( SpecKey::SetSize, 1 ), 500, true, 3 ),
 			Shop::priced( Builds::wheel( '52', 312 ), 3000 ),
 		);
 		$parts[ SlotKey::DECK ]   = array( Shop::priced( Builds::deck( '8.25', 110 ), 1000, false ), Shop::priced( Builds::deck( '8.25', 111 ), 6000 ) );
@@ -250,7 +256,7 @@ final class ReadyBuildsTest extends TestCase {
 	public function test_wheels_with_their_bearings_take_no_others(): void {
 		$parts                    = self::stocked();
 		$with                     = Builds::wheel( '52', 340 );
-		$parts[ SlotKey::WHEELS ] = array( new Part( 340, $with->brand, $with->specs->with( \CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey::BearingsIncluded, true ), 4000, true, null ) );
+		$parts[ SlotKey::WHEELS ] = array( new Part( 340, $with->brand, $with->specs->with( SpecKey::BearingsIncluded, true ), 4000, true, null ) );
 		foreach ( self::ids( self::builds( $parts, Measure::inches( 82500 ), self::street() ) ) as $tier => $ids ) {
 			self::assertArrayNotHasKey( 'bearings', $ids, $tier );
 			self::assertSame( 340, $ids['wheels'], $tier );
@@ -271,68 +277,23 @@ final class ReadyBuildsTest extends TestCase {
 	public function test_a_build_whose_parts_only_fit_with_a_warning_is_never_offered(): void {
 		// A rule of the test's own that warns of the grip once the wheels are picked: each step offers the grip, and the
 		// whole build is not one that fits.
-		$warns  = new class() implements Rule {
-			public function id(): RuleId {
-				return RuleId::R6;
-			}
-
-			/**
-			 * @return list<string>
-			 */
-			public function slots(): array {
-				return array( SlotKey::WHEELS, SlotKey::GRIP );
-			}
-
-			public function check( Picks $picks, RuleSettings $settings ): array {
-				return null === $picks->part( SlotKey::GRIP ) || null === $picks->part( SlotKey::WHEELS ) ? array() : array( new Finding( RuleId::R6, Severity::Warn, MessageCode::GripTooNarrow, Source::Kit, array( SlotKey::GRIP ), array() ) );
-			}
-		};
-		$engine = new FitEngine( new RuleSet( array( new DeckWidthRule(), new MountingRule(), new WheelClearanceRule(), new BoltLengthRule(), new BearingRule(), new GripRule(), $warns ) ) );
+		$warns  = new OwnRule( RuleId::R6, array( SlotKey::WHEELS, SlotKey::GRIP ), Severity::Warn, MessageCode::GripTooNarrow, array( SlotKey::GRIP ), static fn( Picks $picks ): bool => null !== $picks->part( SlotKey::GRIP ) && null !== $picks->part( SlotKey::WHEELS ) );
+		$engine = self::standardWith( $warns );
 		self::assertSame( array(), self::builds( self::stocked(), Measure::inches( 82500 ), self::street(), $engine ) );
 	}
 
 	public function test_a_tier_whose_whole_build_does_not_fit_is_left_out_and_the_others_kept(): void {
 		// A rule of the test's own that warns of the wheels once the cheapest grip is on: each step takes it, as the
 		// grip fits, and only the whole budget build does not.
-		$warns  = new class() implements Rule {
-			public function id(): RuleId {
-				return RuleId::R6;
-			}
-
-			/**
-			 * @return list<string>
-			 */
-			public function slots(): array {
-				return array( SlotKey::WHEELS, SlotKey::GRIP );
-			}
-
-			public function check( Picks $picks, RuleSettings $settings ): array {
-				return 710 === $picks->part( SlotKey::GRIP )?->id && null !== $picks->part( SlotKey::WHEELS ) ? array( new Finding( RuleId::R6, Severity::Warn, MessageCode::GripTooNarrow, Source::Kit, array( SlotKey::WHEELS ), array() ) ) : array();
-			}
-		};
-		$engine = new FitEngine( new RuleSet( array( new DeckWidthRule(), new MountingRule(), new WheelClearanceRule(), new BoltLengthRule(), new BearingRule(), new GripRule(), $warns ) ) );
+		$warns  = new OwnRule( RuleId::R6, array( SlotKey::WHEELS, SlotKey::GRIP ), Severity::Warn, MessageCode::GripTooNarrow, array( SlotKey::WHEELS ), static fn( Picks $picks ): bool => 710 === $picks->part( SlotKey::GRIP )?->id && null !== $picks->part( SlotKey::WHEELS ) );
+		$engine = self::standardWith( $warns );
 		self::assertSame( array( 'mid', 'premium' ), array_keys( self::ids( self::builds( self::stocked(), Measure::inches( 82500 ), self::street(), $engine ) ) ) );
 	}
 
 	public function test_a_slot_the_kit_does_not_require_that_the_build_asks_for_and_the_shop_cannot_fill_is_left_empty_and_the_rest_filled(): void {
 		// A rule of the test's own that notes the risers once the wheels are on, as fitting: asked for, and not needed.
-		$notes  = new class() implements Rule {
-			public function id(): RuleId {
-				return RuleId::R3;
-			}
-
-			/**
-			 * @return list<string>
-			 */
-			public function slots(): array {
-				return array( SlotKey::WHEELS, SlotKey::RISERS );
-			}
-
-			public function check( Picks $picks, RuleSettings $settings ): array {
-				return null === $picks->part( SlotKey::WHEELS ) ? array() : array( new Finding( RuleId::R3, Severity::Fits, MessageCode::LimitFromClass, Source::Kit, array( SlotKey::WHEELS, SlotKey::RISERS ), array() ) );
-			}
-		};
-		$engine = new FitEngine( new RuleSet( array( new DeckWidthRule(), new MountingRule(), new WheelClearanceRule(), new BoltLengthRule(), new BearingRule(), new GripRule(), $notes ) ) );
+		$notes  = new OwnRule( RuleId::R3, array( SlotKey::WHEELS, SlotKey::RISERS ), Severity::Fits, MessageCode::LimitFromClass, array( SlotKey::WHEELS, SlotKey::RISERS ), static fn( Picks $picks ): bool => null !== $picks->part( SlotKey::WHEELS ) );
+		$engine = self::standardWith( $notes );
 		$parts  = self::stocked();
 		$parts[ SlotKey::RISERS ] = array( Shop::priced( Builds::riser( '0.125', 401 ), 500, false ) );
 		$ids    = self::ids( self::builds( $parts, Measure::inches( 82500 ), self::street(), $engine ) );
@@ -369,7 +330,8 @@ final class ReadyBuildsTest extends TestCase {
 	}
 
 	public function test_the_sizes_a_ready_build_decides_are_the_size_pickers_by_their_slots_size_spec(): void {
-		$code = (string) file_get_contents( __DIR__ . '/../../../../src/Domain/Guide/ReadyBuilds.php' );
+		// Code alone, read by SourceCode: a comment that names both calls is no call (the 1.11.0 release audit's ALL-K3-16).
+		$code = SourceCode::code( 'src/Domain/Guide/ReadyBuilds.php' );
 		self::assertSame( 0, preg_match_all( '/SpecKey::(?:AxleWidth|RiserThickness|BoltLength|GripWidth)\b/', $code ), 'S1-4: SizePicker::decides() and SlotSize::spec(), not a copy of their maps' );
 		self::assertMatchesRegularExpression( '/SizePicker::decides\(.*SlotSize::spec\(/s', $code );
 	}

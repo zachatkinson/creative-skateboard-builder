@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+motion=0
+[ ! -d tmp/motion-traces ] || motion="$(find tmp/motion-traces -type f | wc -l)"
+seen="$({ docker port probe 80/tcp 2>/dev/null || true; } | sed -n 1p)"
+quiet="$(find . -name x 2>/dev/null || true)"
+echo "$motion $seen $quiet"

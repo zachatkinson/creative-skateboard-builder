@@ -1,4 +1,10 @@
 <?php
+/**
+ * Kits that answer for many parts at once, in memory.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
 declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Support\Fakes;

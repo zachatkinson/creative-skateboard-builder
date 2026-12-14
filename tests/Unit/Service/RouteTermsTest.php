@@ -52,7 +52,8 @@ final class RouteTermsTest extends TestCase {
 		}
 	}
 
-	// Until 1.8.0 the build terms read the same two settings for 1.6.0's callers; both give the same answer.
+	// Until 1.12.0 the build terms read the same two settings for 1.9.0's copy of the route terms (D-1956, D-2584);
+	// both give the same answer.
 	public function test_the_build_terms_read_them_the_same_way(): void {
 		foreach ( array( array(), array( 'rate_limit' => 9, 'trusted_proxy_header' => 'X-A' ), array( 'rate_limit' => 6000, 'trusted_proxy_header' => '1' ) ) as $stored ) {
 			$route = RouteTerms::read( $stored );

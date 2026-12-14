@@ -75,7 +75,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						autocomplete="off"
 						<?php
 						$cbuild_invalid   = array() !== $cbuild_wrong;
-						$cbuild_describes = $cbuild_invalid ? $cbuild_note . ' ' . $cbuild_mapping_words : $cbuild_mapping_words;
+						$cbuild_describes = \CreativeBranding\SkateboardBuilder\Admin\Described::by( $cbuild_invalid ? $cbuild_note : '', $cbuild_mapping_words );
 						require __DIR__ . '/field.php';
 						?>
 					/>

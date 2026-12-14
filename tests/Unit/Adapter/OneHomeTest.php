@@ -9,10 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
 
 /**
  * A4's audit, Routes F8 (D-2698): copies too small for jscpd, each written once. Read from the code's tokens, so a
@@ -70,13 +69,8 @@ final class OneHomeTest extends TestCase {
 	#[DataProvider( 'homes' )]
 	public function test_it_is_written_in_one_place( string $code, string $home ): void {
 		$found = array();
-		$root  = dirname( __DIR__, 3 ) . '/';
-		foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $root . 'src' ) ) as $file ) {
-			if ( ! str_ends_with( (string) $file, '.php' ) ) {
-				continue;
-			}
-			$path = substr( (string) $file, strlen( $root ) );
-			if ( self::written( $code, (string) file_get_contents( (string) $file ) ) ) {
+		foreach ( SourceCode::files() as $path ) {
+			if ( self::written( $code, (string) file_get_contents( SourceCode::path( $path ) ) ) ) {
 				$found[ $path ] = true;
 			}
 		}

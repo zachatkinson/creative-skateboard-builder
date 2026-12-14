@@ -10,11 +10,15 @@ import { describe, expect, it } from 'vitest';
 const ROOT = join( __dirname, '../..' );
 const read = ( file: string ): string =>
 	readFileSync( join( ROOT, file ), 'utf8' );
-const RULE = /\[aria-invalid="true"\]:not\(:focus\)\s*\{[^}]*#d63638/;
+// The red is the kit's token, said once as WordPress's error red (ALL-H-9, D-3343).
+const RULE =
+	/\[aria-invalid="true"\]:not\(:focus\)\s*\{[^}]*var\(--cbuild-admin-error\)/;
+const TOKEN = /--cbuild-admin-error:\s*#d63638;/;
 
 describe( 'a refused field in the admin', () => {
 	it( "is marked by the kit's stylesheet, once", () => {
 		expect( read( 'assets/src/admin/form/style.css' ) ).toMatch( RULE );
+		expect( read( 'assets/src/admin/form/style.css' ) ).toMatch( TOKEN );
 		expect( read( 'assets/src/inline/admin-build-tab.css' ) ).not.toMatch(
 			/aria-invalid/
 		);

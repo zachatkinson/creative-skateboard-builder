@@ -29,18 +29,18 @@ final class SpecSheet {
 	/**
 	 * The columns that are not spec keys.
 	 */
-	public const ID    = 'id';
-	public const SKU   = 'sku';
-	public const NAME  = 'name';
-	public const TABLE = 'spec_table';
-	public const SIZE  = 'spec_size';
+	public const string ID    = 'id';
+	public const string SKU   = 'sku';
+	public const string NAME  = 'name';
+	public const string TABLE = 'spec_table';
+	public const string SIZE  = 'spec_size';
 
 	/**
 	 * A part's own Layer image: an attachment's ID or an image's file name (D-287).
 	 *
 	 * @since 1.0.0
 	 */
-	public const LAYER = 'layer_image';
+	public const string LAYER = 'layer_image';
 
 	/**
 	 * Every column, in the order an export writes them: `pack_wheels` last, from 1.8.0 (D-1902).

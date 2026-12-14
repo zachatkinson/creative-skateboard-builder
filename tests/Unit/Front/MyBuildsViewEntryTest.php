@@ -9,11 +9,13 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\ImageFacts;
@@ -22,15 +24,11 @@ use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Front\MyBuildsView;
 use CreativeBranding\SkateboardBuilder\Front\ShareCard;
 use CreativeBranding\SkateboardBuilder\Port\ComposedLayers;
-use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuildCheck;
-use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
-use CreativeBranding\SkateboardBuilder\Service\ShopFit;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\CountingUuids;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeComposedLayers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
@@ -40,10 +38,8 @@ use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerImages;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerRenditions;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPictureFiles;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySavedBuilds;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 
@@ -54,15 +50,6 @@ use PHPUnit\Framework\TestCase;
 final class MyBuildsViewEntryTest extends TestCase {
 
 	private const int KIT = 900;
-
-	private const array COMPLETE = array(
-		SlotKey::DECK     => 103,
-		SlotKey::TRUCKS   => 149,
-		SlotKey::WHEELS   => 302,
-		SlotKey::BEARINGS => 501,
-		SlotKey::HARDWARE => 601,
-		SlotKey::GRIP     => 701,
-	);
 
 	private ComposedPictures $pictures;
 
@@ -85,10 +72,10 @@ final class MyBuildsViewEntryTest extends TestCase {
 			30 => new ImageFacts( 'image/png', 130, 216, true ),
 		);
 		$files               = new InMemoryPictureFiles();
-		$state               = new BuildState( $kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new ShopFit() );
+		$state               = Answers::buildState( $kits );
 		$this->answers       = new FakeComposedLayers();
 		$this->pictures      = ( new ComposedPictures( $kits, $state, new LayerArtwork( $layers, new InMemoryLayerRenditions() ), $files, new FakeQueue(), new FakeClock(), new FakeLogger() ) )->withLayers( $this->answers, $files );
-		$saved               = new SavedBuilds( new InMemorySavedBuilds(), $state, new CountingUuids(), new FakeClock(), new FakeLogger(), new FakeMoney(), $kits );
+		$saved               = Answers::savedBuilds( new InMemorySavedBuilds(), $kits, new FakeMoney(), state: $state );
 		$this->view          = new MyBuildsView( $saved, $state, $kits, new FakeMoney(), new ShareCard( $this->pictures, new InMemoryPartCards() ), $this->pictures );
 		$this->check         = new SavedBuildCheck( $state, new FakeMoney() );
 	}
@@ -98,7 +85,7 @@ final class MyBuildsViewEntryTest extends TestCase {
 	 *
 	 * @param array<string, int> $picks Its picks.
 	 */
-	private static function build( array $picks = self::COMPLETE, string $name = 'Street' ): SavedBuild {
+	private static function build( array $picks = Shop::COMPLETE, string $name = 'Street' ): SavedBuild {
 		$at = new DateTimeImmutable( '2026-11-01' );
 		return new SavedBuild( 'a0000000-0000-4000-8000-000000000001', 7, self::KIT, $picks, true, $name, $at, $at );
 	}
@@ -132,9 +119,9 @@ final class MyBuildsViewEntryTest extends TestCase {
 			$row
 		);
 		self::assertNotSame( '', $row['total'] );
-		$this->pictures->compose( self::KIT, self::COMPLETE );
+		$this->pictures->compose( self::KIT, Shop::COMPLETE );
 		$row = $this->entry( $build, $state );
-		self::assertSame( $this->pictures->url( self::KIT, self::COMPLETE, ComposedPictures::CART ), $row['picture'] );
+		self::assertSame( $this->pictures->url( self::KIT, Shop::COMPLETE, ComposedPictures::CART ), $row['picture'] );
 		self::assertNotNull( $row['picture'] );
 		self::assertSame( '', $row['photo'] );
 	}
@@ -144,7 +131,7 @@ final class MyBuildsViewEntryTest extends TestCase {
 	public function test_a_build_that_keeps_a_graphic_says_so(): void {
 		$at    = new DateTimeImmutable( '2026-11-01' );
 		$plain = self::build();
-		$art   = new SavedBuild( $plain->uuid, 7, self::KIT, self::COMPLETE, true, 'Street', $at, $at, null, new SavedArt( str_repeat( 'a', 32 ), '0,0,150000,0' ) );
+		$art   = new SavedBuild( $plain->uuid, 7, self::KIT, Shop::COMPLETE, true, 'Street', $at, $at, null, new SavedArt( str_repeat( 'a', 32 ), '0,0,150000,0' ) );
 		self::assertSame( '', $this->entry( $plain, null )['graphic'] );
 		self::assertSame( GraphicWords::saved(), $this->entry( $art, null )['graphic'] );
 	}
@@ -161,7 +148,7 @@ final class MyBuildsViewEntryTest extends TestCase {
 		$view  = $this->view->withGraphics( new OwnGraphics( $graphics, $graphics, $graphics, new GraphicRemoval( $graphics, $graphics, new FakeLogger() ) ) );
 		$at    = new DateTimeImmutable( '2026-11-01' );
 		$photo = static fn( int $deck ): string => '<img deck=' . $deck . '>';
-		$kept  = static fn( string $kept ): SavedBuild => new SavedBuild( 'a0000000-0000-4000-8000-000000000001', 7, self::KIT, self::COMPLETE, true, 'Street', $at, $at, null, new SavedArt( $kept, '0,0,150000,0' ) );
+		$kept  = static fn( string $kept ): SavedBuild => new SavedBuild( 'a0000000-0000-4000-8000-000000000001', 7, self::KIT, Shop::COMPLETE, true, 'Street', $at, $at, null, new SavedArt( $kept, '0,0,150000,0' ) );
 		$row   = $view->entry( $kept( $token ), null, '1 November 2026', $photo );
 		self::assertSame( array( 'https://shop.test/wp-json/cbuild/v1/graphics/' . $token . '?size=view&nonce=nonce-cbuild_graphic_read_' . $token, '' ), array( $row['picture'], $row['photo'] ) );
 		self::assertSame( GraphicWords::saved(), $row['graphic'] );
@@ -172,9 +159,9 @@ final class MyBuildsViewEntryTest extends TestCase {
 		$row = $this->view->entry( $kept( $token ), null, '1 November 2026', $photo );
 		self::assertSame( array( null, '<img deck=103>' ), array( $row['picture'], $row['photo'] ), 'a view an earlier release\'s container built has no graphics to read' );
 		// A ready build whose picture is made shows the graphic still, not the picture without it.
-		$state = $this->check->priced( self::KIT, self::COMPLETE, true );
+		$state = $this->check->priced( self::KIT, Shop::COMPLETE, true );
 		self::assertNotNull( $state );
-		$this->pictures->compose( self::KIT, self::COMPLETE );
+		$this->pictures->compose( self::KIT, Shop::COMPLETE );
 		$row = $view->entry( $kept( $token ), $state, '1 November 2026', $photo );
 		self::assertTrue( $row['ready'] );
 		self::assertSame( 'https://shop.test/wp-json/cbuild/v1/graphics/' . $token . '?size=view&nonce=nonce-cbuild_graphic_read_' . $token, $row['picture'] );

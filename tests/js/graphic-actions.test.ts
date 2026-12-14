@@ -322,6 +322,39 @@ describe( 'a chunk that fails to load', () => {
 
 	// The 1.10.0 audit's ALL-H-3: a pointer moving or lifted while the chunk is on its way, which then fails to load,
 	// is lost as a press is, and leaves no rejection unhandled.
+	// ALL-H-8 (D-3346): a fault inside the chunk's own work, not its load, is reported, not left as a rejection no one
+	// handles: a press or a drag the chunk fails on says why in the console's report.
+	it( 'reports a fault in what the chunk was asked, a press or a drag, with no rejection unhandled', async () => {
+		await chunk();
+		const reported = vi.fn();
+		vi.stubGlobal( 'reportError', reported );
+		const unhandled: unknown[] = [];
+		const heard = ( reason: unknown ): void => {
+			unhandled.push( reason );
+		};
+		process.on( 'unhandledRejection', heard );
+		vi.mocked( editor.upload ).mockRejectedValueOnce(
+			new Error( 'The upload broke.' )
+		);
+		vi.mocked( editor.drag ).mockImplementationOnce( () => {
+			throw new Error( 'The drag broke.' );
+		} );
+		element( '<form></form>' );
+		graphicActions.graphicUpload(
+			new SubmitEvent( 'submit', { cancelable: true } )
+		);
+		graphicActions.graphicDrag( {
+			pointerId: 1,
+			clientX: 0,
+			clientY: 0,
+		} as PointerEvent );
+		await vi.waitFor( () => expect( reported ).toHaveBeenCalledTimes( 2 ) );
+		await new Promise( ( done ) => setTimeout( done, 0 ) );
+		process.off( 'unhandledRejection', heard );
+		vi.unstubAllGlobals();
+		expect( unhandled ).toEqual( [] );
+	} );
+
 	it( 'loses a drag and a drop on a chunk that fails to load, with no rejection unhandled', async () => {
 		await chunk();
 		vi.resetModules();

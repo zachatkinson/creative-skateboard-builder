@@ -48,7 +48,7 @@ final class UploadRate {
 	 *
 	 * @since 1.9.0
 	 *
-	 * @param string $who  What the sender is counted as (`RateLimit::who()`).
+	 * @param string $who  What the sender is counted as (`Rest\Sender::who()`).
 	 * @param int    $most How many uploads an hour the shop takes from one address.
 	 */
 	public function wait( string $who, int $most ): int {

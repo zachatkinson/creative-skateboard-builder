@@ -57,9 +57,10 @@ final class InMemoryGraphicReviews implements GraphicReviews, ReviewLocks, LineR
 	public array $notes = array();
 
 	/**
-	 * The lines a refusal holds, as `order:item` (D-2691).
+	 * The lines a refusal holds, as `order:item` (D-2691): when it was taken, or true for a hold another request keeps
+	 * whatever its age.
 	 *
-	 * @var array<string, true>
+	 * @var array<string, int|true>
 	 */
 	public array $locked = array();
 
@@ -87,7 +88,15 @@ final class InMemoryGraphicReviews implements GraphicReviews, ReviewLocks, LineR
 	 */
 	public string $leaves = '';
 
+	/**
+	 * Each order lines() read, in order (the 1.11.0 audit's ALL-C-18).
+	 *
+	 * @var list<int>
+	 */
+	public array $read = array();
+
 	public function lines( int $order ): array {
+		$this->read[] = $order;
 		return $this->orders[ $order ] ?? array();
 	}
 
@@ -110,10 +119,13 @@ final class InMemoryGraphicReviews implements GraphicReviews, ReviewLocks, LineR
 
 	public function lock( int $order, int $item, int $now ): bool {
 		$this->locks[] = 'lock';
-		if ( isset( $this->locked[ $order . ':' . $item ] ) ) {
+		$held          = $this->locked[ $order . ':' . $item ] ?? null;
+		// A hold older than ReviewLockRepository's five minutes was left by a request that stopped, and is taken over
+		// (the 1.11.0 release audit's ALL-K2-20).
+		if ( true === $held || ( is_int( $held ) && $now - $held < 300 ) ) {
 			return false;
 		}
-		$this->locked[ $order . ':' . $item ] = true;
+		$this->locked[ $order . ':' . $item ] = $now;
 		if ( $order . ':' . $item === $this->leaves ) {
 			unset( $this->orders[ $order ][ $item ] );
 		}

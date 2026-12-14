@@ -50,6 +50,13 @@ concurrency:
   group: ci-${{ github.event_name == 'workflow_dispatch' && format('dispatch-{0}', github.run_id) || github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# Every step's script runs in bash with -e and -o pipefail: GitHub's default for a step without a shell is bash -e
+# alone, so a failing command piped into tee or grep left the step green (the 1.11.0 audit's ALL-I-2 and ALL-I-3,
+# D-3352). Gate 24 reads the workflows as running so.
+defaults:
+  run:
+    shell: bash
+
 jobs:
   # A draft pull request, and one that touches only the browser tests, runs the standards, the unit tests and the
   # newest leg, not the other legs, mutation testing or the release dry run. A change to a workflow takes the full
@@ -311,6 +318,9 @@ jobs:
         with:
           php-version: '8.5'
           coverage: xdebug
+          # Imagick with its PNG coder, as the mutation job has it (D-1666): the unit tests of the branch most hosts
+          # take run here too, where they skipped (the 1.11.0 release audit's ALL-K-6, D-3387).
+          extensions: imagick
           tools: composer:v2
       - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
       # composer gates runs tools/focused-selftest.sh, whose browser map reads a module's imports through TypeScript
@@ -815,7 +825,9 @@ jobs:
           SHARD: ${{ matrix.shard }}
         run: |
           PLAYWRIGHT_JSON_OUTPUT_FILE=tmp/e2e-unit/list.json npx playwright test --list "--project=${PROJECT}" --reporter=json > /dev/null
-          motion="$(find tmp/motion-traces -type f 2>/dev/null | wc -l)"
+          # A shard that drew no trace has no folder: look first, as find's failure on it fails the step under pipefail (D-3471).
+          motion=0
+          [ ! -d tmp/motion-traces ] || motion="$(find tmp/motion-traces -type f | wc -l)"
           jq -nc --arg project "$PROJECT" --argjson shard "$SHARD" --argjson motion "$motion" '$ARGS.named' > tmp/e2e-unit/meta.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: ${{ !cancelled() && hashFiles('tmp/e2e-unit/meta.json') != '' }}
@@ -880,8 +892,9 @@ jobs:
         env:
           SLUG: ${{ matrix.slug }}
         run: |
-          # In the artifact's folder, or straight in tmp/units where it was the lone match.
-          if ! cat "tmp/units/unit-${SLUG}--checks/checks.txt" tmp/units/checks.txt 2>/dev/null | grep -x passed > /dev/null; then
+          # In the artifact's folder, or straight in tmp/units where it was the lone match. One of the two is always missing,
+          # so grep reads both itself: -s keeps the missing one quiet and -q answers on the match (D-3471).
+          if ! grep -qsx passed "tmp/units/unit-${SLUG}--checks/checks.txt" tmp/units/checks.txt; then
             echo "Plugin Check, the zip's lifecycle or the update did not pass, or did not finish."; exit 1
           fi
       # Whatever the step above found, so a failed update still shows what the shards ran.
@@ -891,8 +904,6 @@ jobs:
           PROJECTS: ${{ matrix.projects }}
           MOTION: ${{ matrix.motion }}
         run: |
-          # The verify's own exit, not tee's: the default shell runs without pipefail.
-          set -o pipefail
           read -r -a projects <<<"$PROJECTS"
           # A leg's Chromium projects keep the motion traces; only Chromium can slow its CPU and keep a trace.
           motion=()

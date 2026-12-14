@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Install;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\ImageFacts;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\IndexedSpec;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
@@ -122,20 +123,35 @@ final class RenditionsMigrationTest extends TestCase {
 		self::assertSame( array(), $silent->lines );
 	}
 
-	// The 1.6.0 audit's S14-2 (O6): the step reads a batch a run and keeps its place, so a run cut short starts again
-	// where the last one stopped, and each part's job is asked for once.
-	public function test_the_update_queues_the_jobs_a_batch_at_a_time_from_where_the_last_run_stopped(): void {
-		$kits  = new InMemoryKits();
+	/**
+	 * The 8.25 decks from 101 to the last, each in the deck slot, with its layer image and its width indexed; once for
+	 * the two cases that each wrote the loop (the 1.11.0 release audit's ALL-K4-14).
+	 *
+	 * @param InMemoryKits        $kits   The kits, told each deck's slot.
+	 * @param InMemorySpecIndex   $index  The index, given each deck's width.
+	 * @param InMemoryLayerImages $layers The layer images, given each deck's.
+	 * @param int                 $last   The last deck's ID.
+	 * @return list<Part>
+	 */
+	private static function decks( InMemoryKits $kits, InMemorySpecIndex $index, InMemoryLayerImages $layers, int $last ): array {
 		$decks = array();
-		$index = new InMemorySpecIndex();
-		$layers = new InMemoryLayerImages();
-		foreach ( range( 101, 105 ) as $at => $id ) {
+		foreach ( range( 101, $last ) as $at => $id ) {
 			$decks[]                    = Builds::deck( '8.25', $id );
 			$kits->slotsOf[ $id ]       = array( 'deck' );
 			$layers->attachments[ $id ] = 10 + $at;
 			$layers->images[ 10 + $at ] = new ImageFacts( 'image/png', 420, 1626, true );
 			$index->replace( $id, array( new IndexedSpec( SpecKey::DeckWidth, '8.2500', Origin::Field ) ), new \DateTimeImmutable( '2026-12-02' ) );
 		}
+		return $decks;
+	}
+
+	// The 1.6.0 audit's S14-2 (O6): the step reads a batch a run and keeps its place, so a run cut short starts again
+	// where the last one stopped, and each part's job is asked for once.
+	public function test_the_update_queues_the_jobs_a_batch_at_a_time_from_where_the_last_run_stopped(): void {
+		$kits   = new InMemoryKits();
+		$index  = new InMemorySpecIndex();
+		$layers = new InMemoryLayerImages();
+		$decks = self::decks( $kits, $index, $layers, 105 );
 		$kits->add( 7, KitDocuments::kit(), array( 'deck' => array_reverse( $decks ) ) );
 		$parts     = new PartRenditions( $kits, $index, $layers, new InMemoryLayerRenditions() );
 		$queue     = new FakeQueue();
@@ -155,21 +171,13 @@ final class RenditionsMigrationTest extends TestCase {
 		self::assertSame( array( 101, 102, 103, 104, 105 ), $queued() );
 		self::assertSame( array( 2, 2, 2, 1 ), array_column( array_column( $logger->lines, 'context' ), 'parts' ), 'each run logs the batch it read, the one run again too' );
 		self::assertSame( 200, RenditionsRunSize::PARTS );
-
 	}
 
 	public function test_a_batch_reads_as_many_parts_as_it_is_asked_for_and_at_least_one(): void {
 		$kits   = new InMemoryKits();
 		$index  = new InMemorySpecIndex();
 		$layers = new InMemoryLayerImages();
-		$decks  = array();
-		foreach ( range( 101, 103 ) as $at => $id ) {
-			$decks[]                    = Builds::deck( '8.25', $id );
-			$kits->slotsOf[ $id ]       = array( 'deck' );
-			$layers->attachments[ $id ] = 10 + $at;
-			$layers->images[ 10 + $at ] = new ImageFacts( 'image/png', 420, 1626, true );
-			$index->replace( $id, array( new IndexedSpec( SpecKey::DeckWidth, '8.2500', Origin::Field ) ), new \DateTimeImmutable( '2026-12-02' ) );
-		}
+		$decks = self::decks( $kits, $index, $layers, 103 );
 		$kits->add( 7, KitDocuments::kit(), array( 'deck' => $decks ) );
 		$batch = new RenditionBatch( $kits, new PartRenditions( $kits, $index, $layers, new InMemoryLayerRenditions() ), new FakeQueue(), new FakeClock() );
 

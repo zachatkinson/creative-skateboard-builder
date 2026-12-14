@@ -30,7 +30,7 @@ final class ScratchKit {
 	/**
 	 * An assembly document that reads.
 	 */
-	private const ASSEMBLY = array(
+	private const array ASSEMBLY = array(
 		'schema_version' => 1,
 		'default_on'     => false,
 		'fee'            => '0',

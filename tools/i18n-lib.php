@@ -198,3 +198,19 @@ function cbuild_po_script_only( array $entry ): bool {
 	}
 	return true;
 }
+
+/**
+ * The placeholders of a string, as a sorted list (`%s`, `%1$s`, `%d`, `%.1f`, `%05d`; `%%` is not one). Each printf
+ * conversion is read with its argument number, flags, padding, width and precision, so a translation that drops a
+ * precision or changes a conversion is caught (the 1.11.0 audit's ALL-I2-8, D-3362). A space is not read as a flag:
+ * a translation's "10 % sur" would otherwise read as a placeholder.
+ *
+ * @param string $text The text.
+ * @return string[]
+ */
+function cbuild_placeholders( string $text ): array {
+	preg_match_all( '/%(?:\d+\$)?[-+0#]*(?:\'.)?\d*(?:\.\d+)?[bcdeEfFgGosuxX]/', str_replace( '%%', '', $text ), $m );
+	$found = $m[0];
+	sort( $found );
+	return $found;
+}

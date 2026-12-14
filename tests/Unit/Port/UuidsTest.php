@@ -2,7 +2,7 @@
 /**
  * The saved builds' and the cart's UUIDs read alike (S3-15).
  *
- * @package CreativeBranding\SkateboardBuilder
+ * @package CreativeBranding\SkateboardBuilder\Tests
  */
 
 declare( strict_types=1 );

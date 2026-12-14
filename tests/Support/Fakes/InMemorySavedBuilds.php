@@ -26,9 +26,12 @@ final class InMemorySavedBuilds implements SavedBuildStore, ErasureMarks {
 	public array $rows = array();
 
 	public function of( int $user ): array {
-		$mine = array_values( array_filter( $this->rows, static fn( SavedBuild $build ): bool => $build->user === $user ) );
-		usort( $mine, static fn( SavedBuild $a, SavedBuild $b ): int => $b->updated <=> $a->updated );
-		return array_slice( $mine, 0, self::MOST );
+		// Newest first, and of two saved at one moment the one written last, as the table orders them (`updated_at
+		// DESC, id DESC`, the 1.11.0 release audit's ALL-K-4): a row's place in the list stands for its id.
+		$mine = array_filter( $this->rows, static fn( SavedBuild $build ): bool => $build->user === $user );
+		$ids  = array_flip( array_keys( $this->rows ) );
+		uksort( $mine, static fn( string $a, string $b ): int => array( $mine[ $b ]->updated, $ids[ $b ] ) <=> array( $mine[ $a ]->updated, $ids[ $a ] ) );
+		return array_slice( array_values( $mine ), 0, self::MOST );
 	}
 
 	public function find( int $user, string $uuid ): ?SavedBuild {

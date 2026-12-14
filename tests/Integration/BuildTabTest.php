@@ -2062,4 +2062,56 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertSame( $queries( $one ), $queries( $six ), 'six presets of four parts ask what one asks' );
 		self::assertSame( $queries( $one ), $queries( $five ), 'five slots\' defaults ask what one asks' );
 	}
+
+	// The 1.11.0 release audit's ALL-A-6 (D-3313): a slot's category, brand or attribute value is often one term, which
+	// Cards::terms() read alone, so the tab's queries grew with its slots. Every term the Slots card names is read in
+	// one go before it draws: seven slots naming three terms each ask what one slot naming one asks.
+	public function test_the_terms_every_slot_names_are_read_together_however_many_slots_name_one(): void {
+		$this->as( 'shop_manager' );
+		if ( 0 === wc_attribute_taxonomy_id_by_name( 'pa_cbuildply' ) ) {
+			unregister_taxonomy( 'pa_cbuildply' );
+			self::assertIsInt( wc_create_attribute( array( 'name' => 'Ply', 'slug' => 'cbuildply' ) ) );
+		}
+		if ( ! taxonomy_exists( 'pa_cbuildply' ) ) {
+			register_taxonomy( 'pa_cbuildply', 'product' );
+		}
+		$term  = static function ( string $name, string $taxonomy ): int {
+			$made = wp_insert_term( $name, $taxonomy );
+			self::assertIsArray( $made, $taxonomy . ': ' . ( $made instanceof \WP_Error ? $made->get_error_message() : '' ) );
+			return (int) $made['term_id'];
+		};
+		$slots = KitDocuments::slots();
+		$kit   = static function ( int $naming ) use ( $slots, $term ): \WC_Product {
+			foreach ( $slots['slots'] as $at => $slot ) {
+				if ( $at >= $naming ) {
+					break;
+				}
+				$sources = array( 'categories' => array( $term( 'Category ' . $naming . '-' . $at, 'product_cat' ) ) );
+				if ( $naming > 1 ) {
+					$sources['brands']     = array( $term( 'Brand ' . $at, 'product_brand' ) );
+					$sources['attributes'] = array(
+						array(
+							'taxonomy' => 'pa_cbuildply',
+							'terms'    => array( $term( 'Ply ' . $at, 'pa_cbuildply' ) ),
+						),
+					);
+				}
+				$slots['slots'][ $at ]['sources'] = $sources;
+			}
+			return KitFactory::kit( 'Naming ' . $naming, array( Options::META_KIT_SLOTS => $slots ) );
+		};
+		$queries = function ( \WC_Product $product, string $named ): int {
+			global $wpdb;
+			wp_cache_flush();
+			$before = $wpdb->num_queries;
+			self::assertStringContainsString( $named, $this->panel( $product ) );
+			return $wpdb->num_queries - $before;
+		};
+		$one   = $kit( 1 );
+		$seven = $kit( count( $slots['slots'] ) );
+		// The first draw in the process reads what later draws keep in memory, whichever kit it is.
+		$this->panel( KitFactory::kit( 'Warm' ) );
+		self::assertSame( $queries( $one, 'Category 1-0' ), $queries( $seven, 'Ply 6' ), 'twenty-one terms ask what one asks' );
+	}
 }
+

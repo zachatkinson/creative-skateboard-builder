@@ -39,10 +39,10 @@ final class SpecRow {
 	 * What is wrong with the part a row names: no key, a key twice, no such part, or another SKU than the ID's.
 	 *
 	 * @param ImportState                                                                                    $state The import.
-	 * @param list<string>                                                                                   $row  The row.
+	 * @param list<string>                                                                                   $row   The row.
 	 * @param string                                                                                         $key   Its key.
 	 * @param int                                                                                            $often How many rows have the key.
-	 * @param array{sku: string, name: string, fields: array<string, string>, table: int, size: string}|null $now What the part holds, null for none.
+	 * @param array{sku: string, name: string, fields: array<string, string>, table: int, size: string}|null $now   What the part holds, null for none.
 	 * @return list<array{key: string, code: string, text: string}>
 	 *
 	 * @since 1.7.0
@@ -50,15 +50,15 @@ final class SpecRow {
 	public static function matched( ImportState $state, array $row, string $key, int $often, ?array $now ): array {
 		$problems = array();
 		if ( '' === $key ) {
-			$problems[] = self::problem( $state->key, SpecImport::KEY_MISSING, (string) self::cell( $state, $row, $state->key ) );
+			$problems[] = ImportProblem::of( $state->key, SpecImport::KEY_MISSING, (string) self::cell( $state, $row, $state->key ) );
 		} elseif ( $often > 1 ) {
-			$problems[] = self::problem( $state->key, SpecImport::KEY_TWICE, $key );
+			$problems[] = ImportProblem::of( $state->key, SpecImport::KEY_TWICE, $key );
 		} elseif ( null === $now ) {
-			$problems[] = self::problem( $state->key, SpecImport::PART_MISSING, $key );
+			$problems[] = ImportProblem::of( $state->key, SpecImport::PART_MISSING, $key );
 		}
 		$sku = self::cell( $state, $row, SpecSheet::SKU ) ?? '';
 		if ( null !== $now && SpecSheet::ID === $state->key && '' !== $sku && $sku !== $now['sku'] ) {
-			$problems[] = self::problem( SpecSheet::SKU, SpecImport::SKU_MISMATCH, $sku );
+			$problems[] = ImportProblem::of( SpecSheet::SKU, SpecImport::SKU_MISMATCH, $sku );
 		}
 		return $problems;
 	}
@@ -69,7 +69,7 @@ final class SpecRow {
 	 *
 	 * @param ImportState                                                                               $state  The import.
 	 * @param list<string>                                                                              $row    The row.
-	 * @param array{sku: string, name: string, fields: array<string, string>, table: int, size: string} $now What the part holds.
+	 * @param array{sku: string, name: string, fields: array<string, string>, table: int, size: string} $now    What the part holds.
 	 * @param array<int, array{name: string, table: mixed}>                                             $charts The charts, by ID.
 	 * @return array{0: array{table: int, size: string}|null, 1: list<array{key: string, code: string, text: string}>}
 	 *
@@ -84,7 +84,7 @@ final class SpecRow {
 			$found = array_keys( array_filter( $charts, static fn( array $one ): bool => ChartNames::same( $one['name'], $chart ) ) );
 			$table = 1 === count( $found ) ? $found[0] : $now['table'];
 			if ( 1 !== count( $found ) ) {
-				$problems[] = self::problem( SpecSheet::TABLE, array() === $found ? SpecImport::TABLE_UNKNOWN : SpecImport::TABLE_TWICE, $chart );
+				$problems[] = ImportProblem::of( SpecSheet::TABLE, array() === $found ? SpecImport::TABLE_UNKNOWN : SpecImport::TABLE_TWICE, $chart );
 			}
 		} elseif ( '' === $chart ) {
 			$table = 0;
@@ -99,7 +99,7 @@ final class SpecRow {
 	/**
 	 * What a draft changes of a part: each spec, the chart and the size.
 	 *
-	 * @param array{sku: string, name: string, fields: array<string, string>, table: int, size: string} $now What the part holds.
+	 * @param array{sku: string, name: string, fields: array<string, string>, table: int, size: string} $now    What the part holds.
 	 * @param SpecDraft                                                                                 $draft  The draft.
 	 * @param array<int, array{name: string, table: mixed}>                                             $charts The charts, by ID.
 	 * @return list<array{key: string, from: string, to: string}>
@@ -139,21 +139,6 @@ final class SpecRow {
 		return ctype_digit( $text ) ? ltrim( $text, '0' ) : '';
 	}
 
-	/**
-	 * A problem.
-	 *
-	 * @param string $key  The column.
-	 * @param string $code The code.
-	 * @param string $text What the cell held.
-	 * @return array{key: string, code: string, text: string}
-	 */
-	private static function problem( string $key, string $code, string $text ): array {
-		return array(
-			'key'  => $key,
-			'code' => $code,
-			'text' => $text,
-		);
-	}
 
 	/**
 	 * A change.

@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\Check;
 
 use CreativeBranding\SkateboardBuilder\Admin\Check\FindingSentence;
 use CreativeBranding\SkateboardBuilder\Admin\IdList;
+use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -51,7 +52,7 @@ final class FindingSentenceTest extends TestCase {
 			),
 			'they disagree, the sources not said'    => array(
 				$finding( 'sources_disagree', '', 'deck_width', array( 'kept' => '8.25' ) ),
-				'Deck width: two sources disagree. The part\'s own field says 8.25 in, which is used. The part\'s own field says . Correct the one that is wrong, or clear it.',
+				'Deck width: two sources disagree. Correct the one that is wrong, or clear it.',
 			),
 			'they disagree over a spec not known'    => array(
 				$finding(
@@ -93,7 +94,7 @@ final class FindingSentenceTest extends TestCase {
 			),
 			'a size missing, the size not said'      => array(
 				$finding( 'value_unread', '', '', array( 'reason' => 'size_missing' ) ),
-				'It names the size "", which its maker\'s chart does not have. Choose another size on its Part specs, or add this one to the chart under Spec tables.',
+				'It names a size its maker\'s chart does not have. Choose another size on its Part specs, or add the size to the chart under Spec tables.',
 			),
 			'a value that cannot be read'            => array(
 				$finding(
@@ -110,7 +111,7 @@ final class FindingSentenceTest extends TestCase {
 			),
 			'unread, with nothing said'              => array(
 				$finding( 'value_unread', '', 'wheel_diameter' ),
-				'Wheel diameter: The part\'s own field holds "", which cannot be read as a value. Correct it there.',
+				'Wheel diameter: The part\'s own field holds a value that cannot be read. Correct it there.',
 			),
 			'the reindex failed'                     => array(
 				$finding( 'reindex_failed' ),
@@ -130,7 +131,7 @@ final class FindingSentenceTest extends TestCase {
 			),
 			'jobs failed, the number not said'       => array(
 				$finding( 'jobs_failed' ),
-				'0 background jobs of the builder have failed. Find the reason in WooCommerce > Status > Logs, then use "Read every part again" on this page.',
+				'Background jobs of the builder have failed. Find the reason in WooCommerce > Status > Logs, then use "Read every part again" on this page.',
 			),
 			'a slot with no parts'                   => array( $finding( 'slot_empty', 'trucks' ), 'The slot "trucks" has no parts. Give it a category with parts in it, on the kit\'s Build tab under Slots.' ),
 			'a kit that does not read'               => array( new CheckFinding( 'kit_unread', kit: 9 ), 'The builder cannot read this kit\'s settings, so no shopper can open it. Open its Build tab, put right what it names, and save.' ),
@@ -207,9 +208,18 @@ final class FindingSentenceTest extends TestCase {
 				),
 				'The preset "Street" names it for the slot "decks", and it no longer fits the preset\'s other parts. Choose parts that fit on the kit\'s Build tab under Presets.',
 			),
+			// The 1.11.0 release audit's ALL-K2-8: a preset with no name has each problem's own sentence, unnamed.
+			'an unnamed preset names a part not in the slot' => array(
+				$finding( 'preset_broken', 'decks', '', array( 'problem' => 'part_not_in_slot' ) ),
+				'A preset names it for the slot "decks", and it is not one of that slot\'s parts now. Choose another on the kit\'s Build tab under Presets.',
+			),
+			'an unnamed preset names a part sold out' => array(
+				$finding( 'preset_broken', 'decks', '', array( 'problem' => 'part_sold_out' ) ),
+				'A preset names it for the slot "decks", and it is sold out. Restock it, or choose another on the kit\'s Build tab under Presets.',
+			),
 			'a preset, with nothing said'            => array(
 				$finding( 'preset_broken', 'decks' ),
-				'The preset "" names it for the slot "decks", and it no longer fits the preset\'s other parts. Choose parts that fit on the kit\'s Build tab under Presets.',
+				'A preset names it for the slot "decks", and it no longer fits the preset\'s other parts. Choose parts that fit on the kit\'s Build tab under Presets.',
 			),
 			'a part the shop keeps out'              => array(
 				new CheckFinding( 'part_not_offered', 10, values: array( 'from' => 'part' ) ),
@@ -270,5 +280,30 @@ final class FindingSentenceTest extends TestCase {
 				)
 			)
 		);
+	}
+
+	/**
+	 * The 1.11.0 release audit's ALL-A-3 (D-3311): the fit engine's problem codes have one home, `Problem`. The Catalogue
+	 * check's preset sentences and links key by its cases' values, so a renamed value fails here, not as the wrong
+	 * sentence and link on the page.
+	 */
+	public function test_no_admin_file_writes_a_fit_problems_code_of_its_own(): void {
+		$copies = array();
+		$root   = __DIR__ . '/../../../../src/Admin';
+		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
+			$source = (string) file_get_contents( (string) $file );
+			foreach ( Problem::cases() as $problem ) {
+				if ( str_contains( $source, "'" . $problem->value . "'" ) ) {
+					$copies[] = substr( (string) $file, strlen( $root ) + 1 ) . ': ' . $problem->value;
+				}
+			}
+		}
+		self::assertSame( array(), $copies, 'read it as Problem::' . 'Case->value' );
+	}
+
+	public function test_a_preset_sold_out_or_out_of_its_slot_is_said_by_its_problem(): void {
+		foreach ( array( Problem::PartNotInSlot->value => 'is not one of that slot\'s parts now', Problem::PartSoldOut->value => 'it is sold out' ) as $problem => $words ) {
+			self::assertStringContainsString( $words, FindingSentence::of( new CheckFinding( CatalogueCheck::PRESET, 12, 3, 'deck', '', array( 'problem' => $problem, 'preset' => 'Street' ) ) ) );
+		}
 	}
 }

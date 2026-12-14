@@ -10,17 +10,12 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Service;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildParts;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotPicks;
-use CreativeBranding\SkateboardBuilder\Domain\Picture\Canvas;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Composition;
-use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\ComposedLayers;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
-use CreativeBranding\SkateboardBuilder\Port\PictureBytes;
 use CreativeBranding\SkateboardBuilder\Port\PictureFailure;
 use CreativeBranding\SkateboardBuilder\Port\PictureFiles;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
@@ -37,7 +32,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * holds QUEUED_MOST builds, nothing more is asked for and the deck's photo stands in, so a stream of made-up builds
  * costs one count each. A part with no layer image is left out of the drawing, as it is in the page's. From 1.1.0
  * another plugin answers for each part's layer in each use's picture, drawn as it is, blurred or left out, and the
- * answer is in the picture's name, so a flag set after a picture was drawn draws another (D-309).
+ * answer is in the picture's name, so a flag set after a picture was drawn draws another (D-309). From 1.11.0 what a
+ * build's pictures hold is `BuildDrawings`' and the folder's upkeep `PictureUpkeep`'s, as its health is
+ * `PictureHealth`'s (D-3335).
  *
  * @since 0.7.0
  */
@@ -229,7 +226,7 @@ final class ComposedPictures {
 			array(
 				'kit'   => $kit,
 				'picks' => $picks,
-			) 
+			)
 		);
 		return true;
 	}
@@ -248,7 +245,7 @@ final class ComposedPictures {
 			return;
 		}
 		$counted = $state->counted();
-		$card    = $this->drawings( $state->id, $state->kit, $counted, array( self::SHARE => self::CANVASES[ self::SHARE ] ) )[ self::SHARE ] ?? null;
+		$card    = $this->drawings()->on( $state->id, $state->kit, $counted, array( self::SHARE => self::CANVASES[ self::SHARE ] ) )[ self::SHARE ] ?? null;
 		if ( null === $card || null !== $this->files->url( $card->name() ) ) {
 			// Nothing of the build is drawn, or its picture is made.
 			return;
@@ -269,8 +266,8 @@ final class ComposedPictures {
 	 *                                                                         shop's currency settings.
 	 */
 	public function compose( int $kit, array $picks ): int {
-		$compositions = $this->compositions( $kit, $picks );
-		if ( array() !== $compositions && $this->full() ) {
+		$compositions = $this->drawings()->of( $kit, $picks );
+		if ( array() !== $compositions && $this->upkeep()->full() ) {
 			// The folder's cap holds before each job draws, not only once a day (the audit of milestone 7, D-205); the
 			// folder is listed only when its count says it is at the cap, or no prune has counted it (S12-11, D-1777).
 			$this->prune();
@@ -291,7 +288,7 @@ final class ComposedPictures {
 				array(
 					'kit'    => $kit,
 					'reason' => $failed,
-				) 
+				)
 			);
 		}
 		// Site Health reports the last failure until a job draws every picture it has (S12-2).
@@ -393,12 +390,13 @@ final class ComposedPictures {
 	 * @param string $purpose One of CART, SHARE and EMAIL.
 	 */
 	public function shown( int $kit, string $slot, int $part, string $purpose ): bool {
-		return ComposedLayers::AS_IS === $this->answer( $part, $slot, $kit, $purpose );
+		return ComposedLayers::AS_IS === $this->drawings()->answer( $part, $slot, $kit, $purpose );
 	}
 
 	/**
 	 * Whether a build's picture for this use can be drawn on this host: it has something to draw, and a library reads
-	 * the layers and writes the canvas. A page whose picture cannot be is not waiting for one (the audit of the fixes; D-212).
+	 * the layers and writes the canvas. A page whose picture cannot be is not waiting for one (the audit of the fixes;
+	 * D-212).
 	 *
 	 * @since 0.7.0
 	 *
@@ -436,7 +434,7 @@ final class ComposedPictures {
 			}
 			$parts[ $slot ] = $read[ $slot ];
 		}
-		return $this->drawings( $kit, $found, $parts, array( $purpose => self::CANVASES[ $purpose ] ) )[ $purpose ] ?? null;
+		return $this->drawings()->on( $kit, $found, $parts, array( $purpose => self::CANVASES[ $purpose ] ) )[ $purpose ] ?? null;
 	}
 
 	/**
@@ -447,25 +445,10 @@ final class ComposedPictures {
 	 * @return int How many files were deleted.
 	 */
 	public function prune(): int {
-		return $this->files->prune( $this->clock->now()->getTimestamp() - self::KEPT_DAYS * self::DAY, self::MOST_BYTES );
+		return $this->upkeep()->prune();
 	}
 
-	/**
-	 * Whether the folder is at its cap, by the count its files keep, or no prune has counted it yet; files that keep no
-	 * count, as 1.6.0's, are listed before every job, as they were (D-1777).
-	 */
-	private function full(): bool {
-		$counted = $this->counted();
-		$bytes   = null === $counted ? null : $counted->bytes();
-		return null === $bytes || $bytes >= self::MOST_BYTES;
-	}
 
-	/**
-	 * The pictures' files as what counts the folder's bytes, where they do.
-	 */
-	private function counted(): ?PictureBytes {
-		return $this->files instanceof PictureBytes ? $this->files : null;
-	}
 
 	/**
 	 * Whether this host can make pictures, for Site Health: `PictureHealth`'s verdict on these files (C-103).
@@ -480,81 +463,17 @@ final class ComposedPictures {
 	}
 
 	/**
-	 * A build's drawings, by use: none for a build that does not pass validation, one with a pick that is not its
-	 * slot's, or one with nothing to draw.
-	 *
-	 * @param int          $kit   The kit product's ID.
-	 * @param array<mixed> $picks The part's ID for each slot filled.
-	 * @return array<string, Composition>
-	 *
-	 * @throws \CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney When the build cannot be priced.
+	 * What a build's pictures hold, worked out by `BuildDrawings` from this service's kits, states, art and answers
+	 * (the 1.11.0 audit's ALL-C-5, D-3335).
 	 */
-	private function compositions( int $kit, array $picks ): array {
-		$found = $this->kits->kit( $kit );
-		if ( null === $found ) {
-			return array();
-		}
-		// Every slot it does not pick was left: a pick is read whatever the slots left say.
-		$state = $this->states->of( $kit, $picks, null, State::REVIEW, null, $found->slots->keys() );
-		if ( null === $state || ! $state->ready() || array() !== $state->refused ) {
-			return array();
-		}
-		$counted = $state->counted();
-		if ( BuildParts::ids( $counted ) !== $picks ) {
-			// The build counted is the picks alone (D-213), in step order; picks sent in another order, or for a part the
-			// state holds otherwise, are no build this picture is named for.
-			return array();
-		}
-		return $this->drawings( $kit, $state->kit, $counted, self::CANVASES );
+	private function drawings(): BuildDrawings {
+		return new BuildDrawings( $this->kits, $this->states, $this->artwork, $this->layers );
 	}
 
 	/**
-	 * A build's drawings on some canvases, leaving out an empty one.
-	 *
-	 * @param int                                    $id       The kit product's ID.
-	 * @param Kit                                    $kit      The kit.
-	 * @param array<string, Part>                    $parts    The build's parts, by slot in step order.
-	 * @param array<string, array{int, int, string}> $canvases By use, as CANVASES.
-	 * @return array<string, Composition>
+	 * The folder's upkeep, `PictureUpkeep`'s on these files (the 1.11.0 audit's ALL-C-5, D-3335).
 	 */
-	private function drawings( int $id, Kit $kit, array $parts, array $canvases ): array {
-		$layout = Layout::of( BuildParts::picks( $parts ), $kit->picture );
-		$art    = $this->artwork->of( $layout, $parts );
-		$drawn  = array();
-		foreach ( $canvases as $use => [ $width, $height, $type ] ) {
-			// Each use's own answers: a part left out has no art in it, and one blurred is marked (D-309).
-			$shown   = $art;
-			$blurred = array();
-			foreach ( $parts as $slot => $part ) {
-				if ( ! isset( $art[ $part->id ] ) ) {
-					continue;
-				}
-				$answer = $this->answer( $part->id, $slot, $id, $use );
-				if ( ComposedLayers::LEFT_OUT === $answer ) {
-					unset( $shown[ $part->id ] );
-				} elseif ( ComposedLayers::BLURRED === $answer ) {
-					$blurred[ $part->id ] = true;
-				}
-			}
-			$composition = Composition::of( new Canvas( $width, $height, $type ), $layout, $shown, $blurred );
-			if ( ! $composition->isEmpty() ) {
-				$drawn[ $use ] = $composition;
-			}
-		}
-		return $drawn;
-	}
-
-	/**
-	 * How a part is drawn in a use's picture: AS_IS, BLURRED or LEFT_OUT, and AS_IS for any other answer. The one place
-	 * the port's answer is read (the auditor's 1.1.0 minor 5).
-	 *
-	 * @param int    $part The part's ID.
-	 * @param string $slot The slot's key.
-	 * @param int    $kit  The kit product's ID.
-	 * @param string $purpose The use.
-	 */
-	private function answer( int $part, string $slot, int $kit, string $purpose ): string {
-		$answer = $this->layers?->answer( $part, $slot, $kit, $purpose );
-		return ComposedLayers::BLURRED === $answer || ComposedLayers::LEFT_OUT === $answer ? $answer : ComposedLayers::AS_IS;
+	private function upkeep(): PictureUpkeep {
+		return new PictureUpkeep( $this->files, $this->clock );
 	}
 }

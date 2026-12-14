@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit;
 
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -40,7 +41,7 @@ final class PreviousMembersTest extends TestCase {
 	 * tests (D-1482, D-1503) are folded into this one.
 	 */
 	public function test_no_class_reaches_a_constant_or_static_method_the_previous_releases_class_lacks(): void {
-		self::assertSame( array(), self::missing( array( __DIR__ . '/../../src', __DIR__ . '/../../templates' ) ), self::RULE . ' Put each member on a new class, or prove the class reaching it is one the previous release loads at boot in every request.' );
+		self::assertSame( array(), self::missing( array_merge( SourceCode::files(), SourceCode::files( 'templates' ) ) ), self::RULE . ' Put each member on a new class, or prove the class reaching it is one the previous release loads at boot in every request.' );
 	}
 
 	public function test_a_class_exempt_as_never_loaded_is_the_previous_releases_and_none_of_what_it_loaded(): void {
@@ -94,7 +95,7 @@ final class PreviousMembersTest extends TestCase {
 		$folder = sys_get_temp_dir() . '/cbuild-templates-' . uniqid();
 		mkdir( $folder );
 		file_put_contents( $folder . '/probe.php', '<?php use CreativeBranding\\SkateboardBuilder\\Front\\BuildLink; ?><a data-w="<?php echo (int) BuildLink::NOT_IN_ONE_SIX; ?>" data-p="<?php echo esc_attr( BuildLink::PARAM ); ?>"></a>' );
-		$missing = self::missing( array( $folder ) );
+		$missing = self::missing( array( $folder . '/probe.php' ) );
 		unlink( $folder . '/probe.php' );
 		rmdir( $folder );
 		self::assertSame( array( 'probe.php reaches front\\buildlink::NOT_IN_ONE_SIX' ), $missing, 'a template is read as the classes are, as the previous release\'s scan reads it (D-1559)' );
@@ -104,10 +105,11 @@ final class PreviousMembersTest extends TestCase {
 	 * Each reach in the folders of a member the previous release's class lacks, from a class not loaded at boot, without
 	 * the plugin's namespace, lower case but for the member.
 	 *
-	 * @param list<string> $folders The folders read: `src/` unless others are given.
+	 * @param list<string> $files The files read, by their paths from the plugin's root as `SourceCode` lists them, or
+	 *                            whole: `src/` unless others are given (the 1.11.0 release audit's ALL-K4-11).
 	 * @return list<string>
 	 */
-	private static function missing( array $folders = array( __DIR__ . '/../../src' ) ): array {
+	private static function missing( array $files = array() ): array {
 		require_once __DIR__ . '/../../tools/upgrade/calls.php';
 		$previous = array();
 		foreach ( (array) json_decode( (string) file_get_contents( self::FIXTURE ), true ) as $class => $members ) {
@@ -116,23 +118,16 @@ final class PreviousMembersTest extends TestCase {
 		self::assertNotSame( array(), $previous, 'the previous release\'s classes' );
 		$boot    = array_change_key_case( (array) json_decode( (string) file_get_contents( self::BOOT_ONLY ), true ) );
 		$missing = array();
-		$files = array();
-		foreach ( $folders as $folder ) {
-			foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $folder, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-				if ( $file instanceof \SplFileInfo && 'php' === $file->getExtension() ) {
-					$files[] = $file;
-				}
-			}
-		}
-		foreach ( $files as $file ) {
-			foreach ( cbuild_calls_members_in( (string) file_get_contents( $file->getPathname() ) )['reached'] as $reach ) {
+		foreach ( array() === $files ? SourceCode::files() : $files as $file ) {
+			$path = is_file( $file ) ? $file : SourceCode::path( $file );
+			foreach ( cbuild_calls_members_in( (string) file_get_contents( $path ) )['reached'] as $reach ) {
 				$was = $previous[ $reach['class'] ] ?? null;
 				if ( null === $was || $reach['from'] === $reach['class'] || isset( $boot[ $reach['from'] ] ) ) {
 					continue;
 				}
 				$has = $reach['method'] ? in_array( strtolower( $reach['member'] ), (array) $was['methods'], true ) : in_array( $reach['member'], (array) $was['constants'], true );
 				if ( ! $has ) {
-					$missing[] = str_replace( 'creativebranding\\skateboardbuilder\\', '', sprintf( '%s reaches %s::%s', '' === $reach['from'] ? $file->getFilename() : $reach['from'], $reach['class'], $reach['member'] . ( $reach['method'] ? '()' : '' ) ) );
+					$missing[] = str_replace( 'creativebranding\\skateboardbuilder\\', '', sprintf( '%s reaches %s::%s', '' === $reach['from'] ? basename( $file ) : $reach['from'], $reach['class'], $reach['member'] . ( $reach['method'] ? '()' : '' ) ) );
 				}
 			}
 		}

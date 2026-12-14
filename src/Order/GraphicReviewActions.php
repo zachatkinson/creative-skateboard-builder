@@ -28,9 +28,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Each action is a form or a link to admin-post.php, with a nonce for the order's line and `edit_shop_orders` checked
- * (D-2206); from 1.11.0 Mark as paid back is one more, on the same terms (D-3252). A decision taken is noted on the order for staff, and announced to other plugins, whose actions the
- * graphic's emails tell the shopper by (D-2510):
+ * Each action is a form or a link to admin-post.php, with a nonce for the order's line and the staff rule checked:
+ * `StaffSeesGraphic::may()`, the order type's own `edit_post` (`edit_shop_order`) for that order (D-2206, D-2832);
+ * from 1.11.0 Mark as paid back is one more, on the same terms (D-3252). A decision taken is noted on the order for
+ * staff, and announced to other plugins, whose actions the graphic's emails tell the shopper by (D-2510):
  * `cbuild_graphic_approved` and `cbuild_graphic_refused`. The answer goes back to the order, which says how it went.
  *
  * @since 1.10.0

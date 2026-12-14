@@ -272,8 +272,9 @@ describe( 'open', () => {
 			'https://cdn.example/top.png',
 			window.location.origin + '/graphic.png',
 		] );
-		// F54 (D-592): another host's as a CORS request with no credentials, the shop's own as an image of the page.
-		expect( made.crossOrigins ).toEqual( [ 'anonymous', '' ] );
+		// F54 (D-592): each as a CORS request with no credentials, which the shop's own passes; three's loader and HTML
+		// took the empty value the shop's own was given as the same (ALL-H-10, D-3347).
+		expect( made.crossOrigins ).toEqual( [ 'anonymous', 'anonymous' ] );
 		vi.advanceTimersToNextFrame();
 		const [ renderer ] = made.renderers as unknown as {
 			info: { render: { frame: number } };

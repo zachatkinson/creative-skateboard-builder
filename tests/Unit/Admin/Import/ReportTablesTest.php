@@ -11,25 +11,16 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\Import;
 
 use CreativeBranding\SkateboardBuilder\Admin\Import\Cells;
 use CreativeBranding\SkateboardBuilder\Admin\Import\ImportReport;
+use CreativeBranding\SkateboardBuilder\Admin\Import\LabelOrder;
 use CreativeBranding\SkateboardBuilder\Admin\Import\ReportTables;
 use CreativeBranding\SkateboardBuilder\Service\ImportState;
-use CreativeBranding\SkateboardBuilder\Service\LayerNeeds;
 use CreativeBranding\SkateboardBuilder\Service\PackColumn;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
-use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Service\SpecSheet;
-use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryImportStore;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartSpecs;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecIndex;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecSource;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecTables;
 use PHPUnit\Framework\Attributes\CoversClass;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SpecImports;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -46,7 +37,7 @@ final class ReportTablesTest extends TestCase {
 	protected function setUp(): void {
 		$parts        = new InMemoryPartSpecs();
 		$tables       = new InMemorySpecTables();
-		$this->import = new SpecImport( $parts, $tables, new SpecWriter( $tables ), new InMemoryImportStore(), new FakeQueue(), new FakeClock(), new FakeLogger(), new LayerNeeds( new SpecIndexer( new InMemorySpecIndex(), new InMemoryShopSettings(), new FakeClock(), new InMemorySpecSource( array() ) ), new InMemoryKits() ) );
+		$this->import = SpecImports::of( $parts, $tables );
 		$parts->add( 7, 'DK-7750', array( 'deck_width' => '7.7500' ), 0, '', 'Katie 7.75' );
 		$parts->add( 9, 'TR-149', array(), 0, '', 'Stage 11' );
 		$parts->add( 8, 'TR-8', array( 'wheelbase' => '14.0000' ), 0, '', '' );
@@ -215,6 +206,32 @@ final class ReportTablesTest extends TestCase {
 		self::assertSame( 'No change matches.', $changes['empty'] );
 	}
 
+	public function test_a_spec_two_rows_change_is_in_the_filter_once(): void {
+		$this->import->read( "id,deck_width\n7,8\n8,8.5\n" );
+		$changes = ReportTables::of( ImportReport::of( $this->import->state(), $this->import ) )['changes']->toArray();
+		self::assertCount( 2, $changes['rows'] );
+		self::assertSame( array( 'Deck width' ), array_column( $changes['columns'][2]['elements'], 'value' ) );
+	}
+
+	// The 1.11.0 audit's ALL-A-12 (D-3319): the filter's specs are in the reader's alphabet, an accented label among the
+	// others, not after Z as bytes would put it.
+	public function test_the_filters_specs_are_in_the_readers_alphabetical_order(): void {
+		$GLOBALS['cbuild_test_translations'] = array(
+			'Deck width' => 'Largeur du plateau',
+			'Wheelbase'  => 'Écartement',
+		);
+		try {
+			$this->import->read( "id,wheelbase,deck_width\n7,14 1/4,7.75\n8,14,8\n" );
+			$changes = ReportTables::of( ImportReport::of( $this->import->state(), $this->import ) )['changes']->toArray();
+			self::assertSame( array( 'Écartement', 'Largeur du plateau' ), array_column( $changes['columns'][2]['elements'], 'value' ) );
+		} finally {
+			unset( $GLOBALS['cbuild_test_translations'] );
+		}
+		self::assertSame( array( 'apple', 'Écart', 'zone' ), LabelOrder::sorted( array( 'zone', 'Écart', 'apple' ) ), 'the locale\'s collator' );
+		self::assertSame( array( 'apple', 'Écart', 'zone' ), LabelOrder::by( null, array( 'zone', 'Écart', 'apple' ) ), 'without the intl extension, by the letters without their accents' );
+		self::assertSame( array(), LabelOrder::by( null, array() ) );
+	}
+
 	public function test_the_rows_that_cannot_be_read_are_a_table_by_row_and_column_in_the_columns_order(): void {
 		$state = new ImportState(
 			ImportState::DONE,
@@ -256,7 +273,7 @@ final class ReportTablesTest extends TestCase {
 				'row'     => '4',
 				'part'    => '',
 				'column'  => 'ID',
-				'problem' => 'No product is "5".',
+				'problem' => 'No product is "5". Check the id or sku in the row.',
 			),
 			$wrong['rows'][1]
 		);

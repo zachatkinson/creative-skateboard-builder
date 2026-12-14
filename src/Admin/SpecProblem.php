@@ -43,11 +43,11 @@ final class SpecProblem {
 			/* translators: %s: what was sent for a spec. */
 			MeasureError::Negative->value => sprintf( __( '"%s" is below zero. Use 0 or more.', 'creative-skateboard-builder' ), $text ),
 			/* translators: %s: what was sent for a spec. */
-			SpecError::NotPositive->value => sprintf( __( '"%s" must be more than 0.', 'creative-skateboard-builder' ), $text ),
+			SpecError::NotPositive->value => sprintf( __( '"%s" must be more than 0. Use a number above 0.', 'creative-skateboard-builder' ), $text ),
 			/* translators: %s: what was sent for a spec. */
 			SpecError::TooMany->value => sprintf( __( '"%s" is too large a number. Use a smaller one.', 'creative-skateboard-builder' ), $text ),
 			/* translators: %s: what was sent for a spec. */
-			default => sprintf( __( '"%s" is not a value this field takes.', 'creative-skateboard-builder' ), $text ),
+			default => sprintf( __( '"%s" is not a value this field takes. Use one of the choices it offers.', 'creative-skateboard-builder' ), $text ),
 		};
 	}
 }

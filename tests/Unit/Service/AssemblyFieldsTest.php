@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Service\AssemblyFields;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
+use CreativeBranding\SkateboardBuilder\Service\ShopFit;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -84,7 +85,7 @@ final class AssemblyFieldsTest extends TestCase {
 				return null;
 			}
 		};
-		$kit     = ( new KitEditor( new InMemoryKits(), $schemas, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->draft( array( 'assembly' => $sent ), array(), $separator );
+		$kit     = ( new KitEditor( new InMemoryKits(), $schemas, new ShopFit() ) )->draft( array( 'assembly' => $sent ), array(), $separator );
 		$shop    = ( new SettingsEditor( new InMemoryShopSettings() ) )->submit( array(), array( 'table', 'field', 'attribute' ), $sent + self::OTHER_TERMS, $separator );
 
 		self::assertSame( $document, $kit->documents[ Codes::ASSEMBLY ] ?? $kit->refused[ Codes::ASSEMBLY ] ?? null, 'the kit\'s document is the reader\'s' );

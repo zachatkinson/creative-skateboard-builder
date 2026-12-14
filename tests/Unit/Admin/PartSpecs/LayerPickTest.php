@@ -71,7 +71,7 @@ final class LayerPickTest extends TestCase {
 	}
 
 	public function test_text_that_is_no_id_is_refused_unchecked_whatever_the_part_has(): void {
-		$said = 'Layer image was not saved: "deck.png" is not the ID of an image in the Media Library.';
+		$said = 'Layer image was not saved: "deck.png" is not the ID of an image in the Media Library. Use the ID or the file name of an image there.';
 		self::assertSame(
 			array(
 				'write'   => null,
@@ -79,7 +79,7 @@ final class LayerPickTest extends TestCase {
 			),
 			LayerPick::of( 'deck.png', 0, self::unasked( ... ) )
 		);
-		self::assertSame( array( 'Layer image was not saved: "0" is not the ID of an image in the Media Library.' ), LayerPick::of( '0', 0, self::unasked( ... ) )['refused'] );
+		self::assertSame( array( 'Layer image was not saved: "0" is not the ID of an image in the Media Library. Use the ID or the file name of an image there.' ), LayerPick::of( '0', 0, self::unasked( ... ) )['refused'] );
 	}
 
 	public function test_each_problem_is_said_and_nothing_is_put(): void {
@@ -105,8 +105,8 @@ final class LayerPickTest extends TestCase {
 		self::assertSame(
 			array(
 				'Layer image was not saved: its corners are not transparent. Export the cut-out with a transparent background.',
-				'Layer image was not saved: "13" is not the ID of an image in the Media Library.',
-				'',
+				'Layer image was not saved: "13" is not the ID of an image in the Media Library. Use the ID or the file name of an image there.',
+				'Layer image was not saved. Choose the image again.',
 			),
 			$pick['refused']
 		);

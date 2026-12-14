@@ -11,9 +11,8 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 
 use CreativeBranding\SkateboardBuilder\Service\ShopDecimals;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
 
 /**
  * D-1581: the services read the shop's decimals through `ShopDecimals::of()`, so a change to where they come from is
@@ -25,13 +24,10 @@ final class ShopDecimalsTest extends TestCase {
 		self::assertSame( ( new FakeMoney() )->settings()['decimals'], ShopDecimals::of( new FakeMoney() ) );
 	}
 
+	/**
+	 * Read by `SourceCode`, comments left out, in any spacing or quotes (the 1.11.0 release audit's ALL-K5-16).
+	 */
 	public function test_no_other_class_reads_the_decimals_from_the_moneys_settings(): void {
-		$readers = array();
-		foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( dirname( __DIR__, 3 ) . '/src', RecursiveDirectoryIterator::SKIP_DOTS ) ) as $file ) {
-			if ( $file instanceof \SplFileInfo && 'php' === $file->getExtension() && str_contains( (string) file_get_contents( $file->getPathname() ), "settings()['decimals']" ) ) {
-				$readers[] = $file->getFilename();
-			}
-		}
-		self::assertSame( array( 'ShopDecimals.php' ), $readers );
+		self::assertSame( array( 'Service/ShopDecimals.php' ), SourceCode::matching( '/settings\(\s*\)\s*\[\s*[\'"]decimals[\'"]\s*\]/' ) );
 	}
 }

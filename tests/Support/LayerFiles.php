@@ -11,9 +11,18 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Support;
 
 /**
  * A layer fixture is a block of one known colour on a transparent background, or on a white one, so a test can say
- * what the picture should show where. The files go in the system's temporary folder and an attachment copies them.
+ * what the picture should show where. The files go in the system's temporary folder and an attachment copies them
+ * into the uploads folder, from which `removeMade()` deletes them once the test ends: the attachments' rows go with
+ * the test's transaction, and the files stayed behind (the 1.11.0 release audit's ALL-K2-12).
  */
 final class LayerFiles {
+
+	/**
+	 * The files the attachments made in the uploads folder, each size of each.
+	 *
+	 * @var list<string>
+	 */
+	private static array $made = array();
 
 	/**
 	 * Draw an image and return its path.
@@ -51,10 +60,7 @@ final class LayerFiles {
 	 * @return int The attachment's ID.
 	 */
 	public static function attachment( int $width, int $height, bool $clear = true, string $type = 'png' ): int {
-		$path = self::draw( $width, $height, $clear, $type );
-		$id   = ( new \WP_UnitTest_Factory_For_Attachment() )->create_upload_object( $path );
-		unlink( $path );
-		return (int) $id;
+		return self::upload( self::draw( $width, $height, $clear, $type ) );
 	}
 
 	/**
@@ -63,7 +69,7 @@ final class LayerFiles {
 	 * @return int The attachment's ID.
 	 */
 	public static function photo(): int {
-		return (int) ( new \WP_UnitTest_Factory_For_Attachment() )->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
+		return self::upload( DIR_TESTDATA . '/images/canola.jpg', false );
 	}
 
 	/**
@@ -82,9 +88,7 @@ final class LayerFiles {
 		imagefilledellipse( $image, 400, 400, intdiv( $across, 5 ), intdiv( $down, 5 ), (int) imagecolorallocate( $image, 255, 255, 255 ) );
 		$path = sys_get_temp_dir() . '/cbuild-wheel-' . wp_generate_password( 8, false ) . '.jpeg';
 		imagejpeg( $image, $path, 90 );
-		$id = ( new \WP_UnitTest_Factory_For_Attachment() )->create_upload_object( $path );
-		unlink( $path );
-		return (int) $id;
+		return self::upload( $path );
 	}
 
 	/**
@@ -109,9 +113,7 @@ final class LayerFiles {
 		}
 		$path = sys_get_temp_dir() . '/cbuild-pack-' . wp_generate_password( 8, false ) . '.png';
 		imagepng( $image, $path );
-		$id = ( new \WP_UnitTest_Factory_For_Attachment() )->create_upload_object( $path );
-		unlink( $path );
-		return (int) $id;
+		return self::upload( $path );
 	}
 
 	/**
@@ -131,8 +133,43 @@ final class LayerFiles {
 		}
 		$path = sys_get_temp_dir() . '/cbuild-' . $name . '-' . wp_generate_password( 8, false ) . '.png';
 		imagepng( $image, $path );
-		$id = ( new \WP_UnitTest_Factory_For_Attachment() )->create_upload_object( $path );
-		unlink( $path );
-		return (int) $id;
+		return self::upload( $path );
+	}
+
+	/**
+	 * Delete every file the attachments made since the last call. `IntegrationTestCase::tear_down()` calls it.
+	 */
+	public static function removeMade(): void {
+		foreach ( self::$made as $file ) {
+			if ( is_file( $file ) ) {
+				wp_delete_file( $file );
+			}
+		}
+		self::$made = array();
+	}
+
+	/**
+	 * Put a file in the Media Library, and note what it made in the uploads folder.
+	 *
+	 * @param string $path The file.
+	 * @param bool   $temp Whether it is the test's own temporary file, deleted once copied.
+	 * @return int The attachment's ID.
+	 */
+	private static function upload( string $path, bool $temp = true ): int {
+		$id = (int) ( new \WP_UnitTest_Factory_For_Attachment() )->create_upload_object( $path );
+		if ( $temp ) {
+			unlink( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- The test's own file.
+		}
+		$file = (string) get_attached_file( $id );
+		$meta = wp_get_attachment_metadata( $id );
+		$made = array( $file );
+		foreach ( is_array( $meta ) ? (array) ( $meta['sizes'] ?? array() ) : array() as $size ) {
+			$made[] = dirname( $file ) . '/' . (string) ( $size['file'] ?? '' );
+		}
+		if ( is_array( $meta ) && isset( $meta['original_image'] ) ) {
+			$made[] = dirname( $file ) . '/' . (string) $meta['original_image'];
+		}
+		self::$made = array_merge( self::$made, $made );
+		return $id;
 	}
 }

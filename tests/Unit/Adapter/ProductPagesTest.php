@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Adapter\ProductPages;
 use CreativeBranding\SkateboardBuilder\Adapter\Products;
 use CreativeBranding\SkateboardBuilder\Adapter\WooPartCatalogue;
 use CreativeBranding\SkateboardBuilder\Adapter\WooPartSpecs;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -73,9 +74,7 @@ final class ProductPagesTest extends TestCase {
 	}
 
 	public function test_the_query_is_written_once(): void {
-		foreach ( array( 'WooPartCatalogue', 'WooPartSpecs', 'Products' ) as $class ) {
-			$source = (string) file_get_contents( dirname( __DIR__, 3 ) . '/src/Adapter/' . $class . '.php' );
-			self::assertStringNotContainsString( 'wc_get_product_types()', $source, $class . ' lists the product types itself' );
-		}
+		// Every file of src/, read by SourceCode, where a hand list of three was (the 1.11.0 release audit's ALL-K2-26).
+		self::assertSame( array( 'Adapter/ProductPages.php' ), SourceCode::matching( '/\bwc_get_product_types\s*\(/' ), 'a class lists the product types itself' );
 	}
 }

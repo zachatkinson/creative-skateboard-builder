@@ -9,9 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Port;
 
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
 
 /**
  * The release audit's ALL-D-6 (D-3026): the card's array shape was written 13 times in 10 files, so a key added to it
@@ -20,12 +19,12 @@ use RecursiveIteratorIterator;
 final class CardShapeTest extends TestCase {
 
 	public function test_the_cards_shape_is_written_on_the_port_alone(): void {
-		$src   = dirname( __DIR__, 3 ) . '/src';
 		$homes = array();
-		foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $src, RecursiveDirectoryIterator::SKIP_DOTS ) ) as $file ) {
-			$written = substr_count( (string) file_get_contents( (string) $file ), 'stock_class: string, image: array{' );
+		// The files by SourceCode (the 1.11.0 release audit's ALL-K4-11), read whole: the shape is a docblock's type.
+		foreach ( SourceCode::files() as $file ) {
+			$written = substr_count( (string) file_get_contents( SourceCode::path( $file ) ), 'stock_class: string, image: array{' );
 			if ( $written > 0 ) {
-				$homes[ substr( (string) $file, strlen( $src ) + 1 ) ] = $written;
+				$homes[ substr( $file, strlen( 'src/' ) ) ] = $written;
 			}
 		}
 		self::assertSame( array( 'Port/PartCards.php' => 1 ), $homes );

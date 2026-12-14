@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Domain\Graphic;
 
+use CreativeBranding\SkateboardBuilder\Domain\Time\Day;
 use DateTimeImmutable;
 
 /**
@@ -23,11 +24,6 @@ use DateTimeImmutable;
 final class UnorderedDays {
 
 	/**
-	 * Seconds in a day.
-	 */
-	private const int DAY = 86400;
-
-	/**
 	 * When a graphic no order holds is to be deleted.
 	 *
 	 * @since 1.10.0
@@ -36,7 +32,7 @@ final class UnorderedDays {
 	 * @param DateTimeImmutable $from      When it came, or when its orders let it go.
 	 */
 	public static function end( GraphicRetention $retention, DateTimeImmutable $from ): DateTimeImmutable {
-		return $from->setTimestamp( $from->getTimestamp() + $retention->unorderedDays * self::DAY );
+		return $from->setTimestamp( $from->getTimestamp() + $retention->unorderedDays * Day::SECONDS );
 	}
 
 	/**
@@ -48,6 +44,6 @@ final class UnorderedDays {
 	 * @param DateTimeImmutable $now       The Clock's now.
 	 */
 	public static function began( GraphicRetention $retention, DateTimeImmutable $now ): DateTimeImmutable {
-		return $now->setTimestamp( $now->getTimestamp() - $retention->unorderedDays * self::DAY );
+		return $now->setTimestamp( $now->getTimestamp() - $retention->unorderedDays * Day::SECONDS );
 	}
 }

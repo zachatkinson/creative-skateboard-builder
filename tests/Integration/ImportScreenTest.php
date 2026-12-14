@@ -345,7 +345,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 				'row'     => '3',
 				'part'    => '',
 				'column'  => 'ID',
-				'problem' => 'No product is "999999".',
+				'problem' => 'No product is "999999". Check the id or sku in the row.',
 			),
 			$wrong['rows'][0] ?? null
 		);
@@ -482,7 +482,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 		self::assertMatchesRegularExpression( '#<td>2</td>\s*<td>Katie 7\.75</td>\s*<td>Deck width</td>\s*<td>7\.75 in</td>\s*<td>8\.25 in</td>#', $page );
 		self::assertMatchesRegularExpression( '#<td>2</td>\s*<td>Katie 7\.75</td>\s*<td>Wheelbase</td>\s*<td>Nothing</td>\s*<td>14\.25 in</td>#', $page );
 		self::assertMatchesRegularExpression( '#<td>3</td>\s*<td>Indy &amp; &quot;Co&quot; &lt;b&gt;</td>\s*<td>Deck width</td>\s*<td>&quot;wide&quot; is not a measurement\. Use a number, or a fraction such as 8 1/4\.</td>#', $page );
-		self::assertMatchesRegularExpression( '#<td>4</td>\s*<td></td>\s*<td>ID</td>\s*<td>No product is &quot;999999&quot;\.</td>#', $page );
+		self::assertMatchesRegularExpression( '#<td>4</td>\s*<td></td>\s*<td>ID</td>\s*<td>No product is &quot;999999&quot;\. Check the id or sku in the row\.</td>#', $page );
 		self::assertStringContainsString( 'role="region" aria-labelledby="cbuild-wrong" tabindex="0"', $page );
 		self::assertStringContainsString( 'role="region" aria-labelledby="cbuild-changes" tabindex="0"', $page );
 		// The check alone, with no second file form under it (the M15 walkthrough's #16, D-795): its own form and the export's.
@@ -564,7 +564,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 		$page       = self::drawn( $screen );
 		self::assertMatchesRegularExpression( '#<td>Maker&\#039;s chart</td>\s*<td>Nothing</td>\s*<td>Independent</td>#', $page );
 		self::assertMatchesRegularExpression( '#<td>Size in the chart</td>\s*<td>Nothing</td>\s*<td>149</td>#', $page );
-		self::assertMatchesRegularExpression( '#<td>3</td>\s*<td></td>\s*<td>SKU</td>\s*<td>No product is &quot;TR-000&quot;\.</td>#', $page );
+		self::assertMatchesRegularExpression( '#<td>3</td>\s*<td></td>\s*<td>SKU</td>\s*<td>No product is &quot;TR-000&quot;\. Check the id or sku in the row\.</td>#', $page );
 
 		$import = $this->service( SpecImport::class );
 		self::assertTrue( $import->confirm( (string) $import->state()?->token, get_current_user_id() ) );
@@ -629,10 +629,10 @@ final class ImportScreenTest extends IntegrationTestCase {
 		self::assertNull( $next );
 		self::assertNull( $this->service( ImportStore::class )->load() );
 		$page = self::drawn( $screen );
-		self::assertStringContainsString( '<div class="notice notice-error" role="status"><p>The file was not read. Nothing has changed.</p></div>', $page );
+		self::assertStringContainsString( '<div class="notice notice-error" role="status"><p>The file was not read. Nothing was changed.</p></div>', $page );
 		self::assertStringContainsString( 'id="cbuild-file-problem"', $page );
 		self::assertStringContainsString( 'The file has no column for what parts are matched by.', $page );
-		self::assertStringContainsString( 'The file has no spec columns, so there is nothing to import.', $page );
+		self::assertStringContainsString( 'The file has no spec columns, so there is nothing to import. Add a column for each spec, and choose the file again.', $page );
 		self::assertMatchesRegularExpression( '#<input\s+type="file"\s+class="cbuild-import__file"\s+id="cbuild-file"\s+name="cbuild_file"\s+accept="\.csv,text/csv"\s+aria-describedby="cbuild-file-problem"\s+aria-invalid="true"#', $page );
 		self::assertStringContainsString( '<label for="cbuild-file">', $page );
 		self::assertStringContainsString( '<label for="cbuild-key">', $page );

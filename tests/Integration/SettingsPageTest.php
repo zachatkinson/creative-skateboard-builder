@@ -871,6 +871,20 @@ final class SettingsPageTest extends IntegrationTestCase {
 		}
 	}
 
+	// The 1.11.0 audit's ALL-A-2 (D-3322): the printing card shows the print terms as `Port\PrintTerms` reads them, the
+	// port the save goes through, not a second read of the stored option.
+	public function test_the_printing_card_shows_the_print_terms_as_their_port_reads_them(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$port           = new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPrintTerms();
+		$port->settings = array( 'graphic_print_dpi' => 450 );
+		ob_start();
+		$this->page()->withPrinting( $port )->termsField( array( 'group' => 'printing' ) );
+		self::assertMatchesRegularExpression( '/id="cbuild-terms-graphic_print_dpi"[^>]*value="450"/', (string) ob_get_clean() );
+		ob_start();
+		$this->page()->termsField( array( 'group' => 'printing' ) );
+		self::assertMatchesRegularExpression( '/id="cbuild-terms-graphic_print_dpi"[^>]*value="300"/', (string) ob_get_clean(), 'a page built without it reads the stored settings, as 1.10.0\'s container builds it' );
+	}
+
 	// Cowork's 1.10.0 review, #347 (D-3270): the settings screen says why a kit isn't on the shop's defaults, and where
 	// the box that puts it on them is.
 	public function test_the_settings_screen_says_why_a_kit_is_not_on_the_defaults_and_where_to_put_it_on_them(): void {
@@ -884,3 +898,4 @@ final class SettingsPageTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'To put every feature of a kit on them, tick Use the shop&#039;s defaults in the Layout card of its Build tab, then update the kit. To put one feature on them, choose Shop default for it.', $html, 'and the list says how to put a kit on them' );
 	}
 }
+

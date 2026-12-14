@@ -14,18 +14,17 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
-use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\GuidedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\State;
+use CreativeBranding\SkateboardBuilder\Service\ShopFit;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -56,7 +55,7 @@ final class GuidedBuildsTest extends TestCase {
 	 * @param array<string, int> $picks The picks.
 	 */
 	private function state( array $picks = array(), string $step = SlotKey::DECK ): State {
-		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), $this->money, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, $picks, null, $step );
+		$state = ( Answers::buildState( $this->kits, money: $this->money ) )->of( self::KIT, $picks, null, $step );
 		self::assertNotNull( $state );
 		return $state;
 	}
@@ -68,7 +67,7 @@ final class GuidedBuildsTest extends TestCase {
 	 * @return array{budget: int|null, over: bool, builds: list<array<string, mixed>>}
 	 */
 	private function builds( ?Measure $width = null, ?int $budget = null, ?PartCards $cards = null ): array {
-		return ( new GuidedBuilds( null, $cards ?? $this->cards, $this->money, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( $this->state(), $width, null, $budget );
+		return ( new GuidedBuilds( null, $cards ?? $this->cards, $this->money, new ShopFit() ) )->of( $this->state(), $width, null, $budget );
 	}
 
 	/**

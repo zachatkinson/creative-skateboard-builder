@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Scene;
 
-use CreativeBranding\SkateboardBuilder\Domain\Scene\GridSplit;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\PackFaces;
 use PHPUnit\Framework\TestCase;
 
@@ -101,6 +100,5 @@ final class PackFacesTest extends TestCase {
 		$calls = 0;
 		self::assertSame( array( 'c1', 'c2', 'c3', 'c4' ), PackFaces::of( array(), false, array(), self::faces( array() ), self::faces( array() ), self::split( array( 'c1', 'c2', 'c3', 'c4' ), $calls ) ) );
 		self::assertSame( 1, $calls );
-		self::assertSame( GridSplit::CELL, 64, 'each cell read at the wheel face\'s 64 samples a side' );
 	}
 }

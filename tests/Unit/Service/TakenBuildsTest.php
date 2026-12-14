@@ -70,7 +70,7 @@ final class TakenBuildsTest extends TestCase {
 		$check  = new BuildCheck( $kits, $cart, new InMemoryShopSettings(), new CountingUuids(), $taken, new FakeMoney(), new ShopFit() );
 		$attach = new BuildAttach( $cart, $taken );
 
-		$build = $check->consider( 77, array( 'picks' => BuildCartTest::PICKS ), 1 )->build;
+		$build = $check->consider( 77, array( 'picks' => Shop::COMPLETE ), 1 )->build;
 		self::assertNotNull( $build );
 		self::assertTrue( $taken->admits( 77 ) );
 		$key = $cart->put( 77, 1, $build->toArray() );

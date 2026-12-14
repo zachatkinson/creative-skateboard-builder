@@ -220,6 +220,53 @@ function afterEdit(
 }
 
 /**
+ * The stand-in shown over the server's form, which it hides, and what gives the page back: each list released, the
+ * server's form shown and the warning before leaving taken off.
+ *
+ * @param kit    The mount.
+ * @param server The server's form.
+ * @param lists  The form's lists.
+ * @param unhold What takes off the warning before leaving.
+ */
+function standInHeld(
+	kit: HTMLElement,
+	server: HTMLElement,
+	lists: ReturnType< typeof listsOf >,
+	unhold: () => void
+): { app: HTMLElement; back: () => void } {
+	const { app, giveBack } = standIn(
+		kit,
+		server,
+		'cbuild-form__app cbuild-views'
+	);
+	return {
+		app,
+		back: () => {
+			for ( const list of lists.values() ) {
+				release( server, list );
+			}
+			giveBack();
+			unhold();
+		},
+	};
+}
+
+/**
+ * What a run gives, or, where it throws, the page given back before the throw goes on (ALL-H-7, D-3345).
+ *
+ * @param back What gives the page back.
+ * @param run  The run.
+ */
+function orBack< T >( back: () => void, run: () => T ): T {
+	try {
+		return run();
+	} catch ( error ) {
+		back();
+		throw error;
+	}
+}
+
+/**
  * Mounts DataForm over a described form.
  *
  * @param kit      The mount: `.cbuild-form`.
@@ -250,17 +297,16 @@ export function mount(
 	const edited = new Set< string >();
 	const take = writer( server, description, lists, edited );
 
-	const unhold = held(
-		kit,
-		description,
-		() => touched || JSON.stringify( data ) !== loaded
-	);
-	const { app, giveBack } = standIn(
+	const { app, back } = standInHeld(
 		kit,
 		server,
-		'cbuild-form__app cbuild-views'
+		lists,
+		held(
+			kit,
+			description,
+			() => touched || JSON.stringify( data ) !== loaded
+		)
 	);
-	prepare( server, description, lists, data );
 
 	const props = (): Drawn => ( {
 		data,
@@ -269,19 +315,22 @@ export function mount(
 		validity: validityOf( description, edited ),
 		onChange: ( edits ) => {
 			data = afterEdit( data, edits, take, description );
-			drawing.update( props() );
+			shown.drawing.update( props() );
 		},
 	} );
-	const drawing = draw( app, props() );
-	const unname = named( kit, app, description );
+	// The server's form given back, which works alone (principle 1), before why is reported: the stand-in had hidden
+	// it, and a throw here left the form hidden and undrawn (ALL-H-7, D-3345).
+	const shown = orBack( back, () => {
+		prepare( server, description, lists, data );
+		return {
+			drawing: draw( app, props() ),
+			unname: named( kit, app, description ),
+		};
+	} );
 
 	return () => {
-		unname();
-		drawing.unmount();
-		for ( const list of lists.values() ) {
-			release( server, list );
-		}
-		giveBack();
-		unhold();
+		shown.unname();
+		shown.drawing.unmount();
+		back();
 	};
 }
