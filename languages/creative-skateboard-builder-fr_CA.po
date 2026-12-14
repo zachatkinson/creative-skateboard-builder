@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-14T12:21:59+00:00\n"
+"PO-Revision-Date: 2026-12-14T15:10:01+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.11.0\n"
@@ -504,6 +504,19 @@ msgstr "Page du configurateur"
 msgid "Image editor"
 msgstr "Éditeur d’images"
 
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/BuildTab/FollowShop.php:69
+msgid "Every feature in this card and the 3D view card follows the shop's defaults, set under WooCommerce > Settings > Builder."
+msgstr "Chaque fonction de cette carte et de la carte Vue 3D suit les valeurs de la boutique, réglées dans WooCommerce > Réglages > Configurateur."
+
+#: src/Admin/BuildTab/FollowShop.php:99
+msgid "Ticked, every feature in this card and the 3D view card follows the shop's defaults, whatever its own list says. The defaults are set under WooCommerce > Settings > Builder, in Kit features."
+msgstr "Cochée, chaque fonction de cette carte et de la carte Vue 3D suit les valeurs de la boutique, quoi qu’indique sa propre liste. Ces valeurs se règlent dans WooCommerce > Réglages > Configurateur, sous Fonctions des ensembles."
+
+#: src/Admin/BuildTab/FollowShop.php:107
+msgid "Use the shop's defaults"
+msgstr "Utiliser les valeurs de la boutique"
+
 #: src/Admin/BuildTab/Layout.php:82
 msgid "Puts \"Build a complete with this deck\" on the page of each part the kit's first slot offers. Where several kits offer a part, the one with the lowest menu order shows it, and the Products screen's Sorting sets that order. Off, the next of them shows it."
 msgstr "Place « Monter une planche complète à partir de celle-ci » sur la page de chaque pièce que propose le premier emplacement de l’ensemble. Quand plusieurs ensembles proposent une pièce, celui dont l’ordre du menu est le plus bas l’affiche, et le Tri de l’écran Produits règle cet ordre. Décoché, le suivant l’affiche."
@@ -512,104 +525,109 @@ msgstr "Place « Monter une planche complète à partir de celle-ci » sur la 
 msgid "On the review and on the chosen card, offers the same board for less and a part for less or a better one in each slot, each checked to fit the build. Off, the builder offers none."
 msgstr "Sur le récapitulatif et sur la carte choisie, propose la même planche pour moins cher et, dans chaque emplacement, une pièce moins chère ou une meilleure, chacune vérifiée pour convenir au montage. Désactivé, le configurateur n’en propose aucun."
 
-#: src/Admin/BuildTab/Layout.php:99
+#: src/Admin/BuildTab/Layout.php:100
+#: src/Admin/Settings/Cards.php:82
+msgid "Kit features"
+msgstr "Fonctions des ensembles"
+
+#: src/Admin/BuildTab/Layout.php:101
 msgid "Where shoppers find it"
 msgstr "Où les clients le trouvent"
 
-#: src/Admin/BuildTab/Layout.php:100
+#: src/Admin/BuildTab/Layout.php:102
 msgid "Shown in the builder"
 msgstr "Affiché dans le configurateur"
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Layout.php:134
+#: src/Admin/BuildTab/Layout.php:138
 msgid "On the page of each part the kit's first slot offers."
 msgstr "Sur la page de chaque pièce que le premier emplacement de l’ensemble offre."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Layout.php:136
+#: src/Admin/BuildTab/Layout.php:140
 msgid "Offers the same board for less, and a part for less or a better one, each checked to fit the build."
 msgstr "Offre la même planche pour moins, et une pièce pour moins ou une meilleure, chacune vérifiée pour convenir au montage."
 
-#: src/Admin/BuildTab/Layout.php:142
+#: src/Admin/BuildTab/Layout.php:146
 msgid "The 2D picture"
 msgstr "L’image 2D"
 
-#: src/Admin/BuildTab/Layout.php:143
+#: src/Admin/BuildTab/Layout.php:147
 msgid "Opens in 3D"
 msgstr "S’ouvre en 3D"
 
-#: src/Admin/BuildTab/Layout.php:144
+#: src/Admin/BuildTab/Layout.php:148
 msgid "The 2D picture and View in 3D"
 msgstr "L’image 2D et Voir en 3D"
 
-#: src/Admin/BuildTab/Layout.php:162
+#: src/Admin/BuildTab/Layout.php:166
 msgid "Stage side on a desktop"
 msgstr "Côté de la scène sur un ordinateur"
 
-#: src/Admin/BuildTab/Layout.php:163
+#: src/Admin/BuildTab/Layout.php:167
 msgid "Board size on a desktop"
 msgstr "Taille de la planche sur un ordinateur"
 
-#: src/Admin/BuildTab/Layout.php:164
+#: src/Admin/BuildTab/Layout.php:168
 msgid "Search in the steps"
 msgstr "Recherche dans les étapes"
 
-#: src/Admin/BuildTab/Layout.php:165
+#: src/Admin/BuildTab/Layout.php:169
 msgid "Motion"
 msgstr "Animation"
 
-#: src/Admin/BuildTab/Layout.php:166
+#: src/Admin/BuildTab/Layout.php:170
 msgid "Show \"Build a complete with this deck\" on its parts' pages"
 msgstr "Afficher « Monter une planche complète à partir de celle-ci » sur les pages de ses pièces"
 
-#: src/Admin/BuildTab/Layout.php:167
+#: src/Admin/BuildTab/Layout.php:171
 msgid "Offer smart swaps"
 msgstr "Proposer des remplacements futés"
 
-#: src/Admin/BuildTab/Layout.php:195
+#: src/Admin/BuildTab/Layout.php:199
 msgid "Left"
 msgstr "Gauche"
 
-#: src/Admin/BuildTab/Layout.php:196
+#: src/Admin/BuildTab/Layout.php:200
 msgid "Right"
 msgstr "Droite"
 
-#: src/Admin/BuildTab/Layout.php:199
+#: src/Admin/BuildTab/Layout.php:203
 msgid "Large, 60% of the width"
 msgstr "Grande, 60 % de la largeur"
 
-#: src/Admin/BuildTab/Layout.php:200
+#: src/Admin/BuildTab/Layout.php:204
 msgid "Balanced, 50% of the width"
 msgstr "Équilibrée, 50 % de la largeur"
 
-#: src/Admin/BuildTab/Layout.php:203
+#: src/Admin/BuildTab/Layout.php:207
 msgid "Creative Search where it is active, the builder's own otherwise"
 msgstr "Creative Search s’il est actif, sinon celle du configurateur"
 
-#: src/Admin/BuildTab/Layout.php:204
+#: src/Admin/BuildTab/Layout.php:208
 msgid "The builder's own always"
 msgstr "Toujours celle du configurateur"
 
-#: src/Admin/BuildTab/Layout.php:207
+#: src/Admin/BuildTab/Layout.php:211
 msgid "Playful: parts move onto the board"
 msgstr "Ludique : les pièces se posent sur la planche"
 
-#: src/Admin/BuildTab/Layout.php:208
+#: src/Admin/BuildTab/Layout.php:212
 msgid "Subtle: parts fade in, for every shopper"
 msgstr "Discrète : les pièces apparaissent en fondu, pour chaque client"
 
-#: src/Admin/BuildTab/Layout.php:222
+#: src/Admin/BuildTab/Layout.php:226
 msgid "Creative Search corrects typing errors and ranks matches by how well they match. The builder's own search matches the words as typed."
 msgstr "Creative Search corrige les fautes de frappe et classe les résultats selon leur pertinence. La recherche du configurateur cherche les mots tels qu’ils sont tapés."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Layout.php:223
-#: src/Admin/BuildTab/Layout.php:237
+#: src/Admin/BuildTab/Layout.php:227
+#: src/Admin/BuildTab/Layout.php:241
 msgid "A shopper whose device asks for less motion always sees fades."
 msgstr "Un client dont l’appareil demande moins d’animation voit toujours des fondus."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Layout.php:236
+#: src/Admin/BuildTab/Layout.php:240
 msgid "Creative Search corrects typing errors and ranks matches. The builder's own matches the words as typed."
 msgstr "Creative Search corrige les fautes de frappe et classe les résultats. Celle du configurateur trouve les mots tels que tapés."
 
@@ -961,7 +979,7 @@ msgstr[1] "La règle contient au plus %s suggestions."
 msgid "The suggestion for %1$s is now %2$d of %3$d."
 msgstr "La suggestion pour %1$s est maintenant en position %2$d sur %3$d."
 
-#: src/Admin/BuildTab/Save.php:122
+#: src/Admin/BuildTab/Save.php:124
 msgid "The Build tab was not saved, since only part of this product's form reached the server. PHP's max_input_vars setting caps how many fields one save may send. Ask the host to raise it, then save again."
 msgstr "L’onglet Montage n’a pas été enregistré, car une partie seulement du formulaire de ce produit a atteint le serveur. Le réglage max_input_vars de PHP limite le nombre de champs qu’un enregistrement peut envoyer. Demandez à l’hébergeur de l’augmenter, puis enregistrez de nouveau."
 
@@ -989,12 +1007,12 @@ msgstr[1] "%1$d pièces que prend l’emplacement %2$s n’ont pas de taille de 
 msgid "Shop default (%s)"
 msgstr "Valeur de la boutique (%s)"
 
-#: src/Admin/BuildTab/ShopChoice.php:152
+#: src/Admin/BuildTab/ShopChoice.php:154
 msgctxt "a kit switch, the kit's own choice"
 msgid "On"
 msgstr "Activé"
 
-#: src/Admin/BuildTab/ShopChoice.php:153
+#: src/Admin/BuildTab/ShopChoice.php:155
 msgctxt "a kit switch, the kit's own choice"
 msgid "Off"
 msgstr "Désactivé"
@@ -1085,111 +1103,111 @@ msgstr "Valeurs de l’attribut %s"
 msgid "Search for a value"
 msgstr "Rechercher une valeur"
 
-#: src/Admin/BuildTab/Switches.php:132
+#: src/Admin/BuildTab/Switches.php:134
 #: src/Front/BuilderView/GuideView.php:66
 msgid "Help me choose"
 msgstr "Aidez-moi à choisir"
 
-#: src/Admin/BuildTab/Switches.php:133
+#: src/Admin/BuildTab/Switches.php:135
 msgid "Ready-build picks on cards"
 msgstr "Choix des modèles prêts sur les fiches"
 
-#: src/Admin/BuildTab/Switches.php:134
+#: src/Admin/BuildTab/Switches.php:136
 msgid "Ratings on cards"
 msgstr "Évaluations sur les fiches"
 
-#: src/Admin/BuildTab/Switches.php:135
+#: src/Admin/BuildTab/Switches.php:137
 msgid "Trick buttons"
 msgstr "Boutons de figures"
 
-#: src/Admin/BuildTab/Switches.php:136
+#: src/Admin/BuildTab/Switches.php:138
 #: src/Front/BuilderView/ReviewView.php:164
 msgid "Save build"
 msgstr "Enregistrer le montage"
 
-#: src/Admin/BuildTab/Switches.php:137
+#: src/Admin/BuildTab/Switches.php:139
 #: src/Front/BuilderView/ReviewView.php:158
 #: templates/builder/three-ar.php:46
 msgid "Link to this build"
 msgstr "Lien vers ce montage"
 
-#: src/Admin/BuildTab/Switches.php:138
+#: src/Admin/BuildTab/Switches.php:140
 #: src/Order/GraphicReviewBox.php:110
 #: src/Words/ProofWords.php:43
 #: templates/builder/graphic.php:26
 msgid "Your own graphic"
 msgstr "Votre propre image"
 
-#: src/Admin/BuildTab/Switches.php:140
+#: src/Admin/BuildTab/Switches.php:142
 msgid "The 3D view opens on"
 msgstr "La vue 3D s’ouvre sur"
 
-#: src/Admin/BuildTab/Switches.php:141
+#: src/Admin/BuildTab/Switches.php:143
 #: src/Admin/BuildTab/ThreeCard.php:165
 msgid "3D view"
 msgstr "Vue 3D"
 
-#: src/Admin/BuildTab/Switches.php:142
+#: src/Admin/BuildTab/Switches.php:144
 #: templates/builder/three-ar.php:37
 msgid "See it at real size"
 msgstr "La voir en vraie grandeur"
 
-#: src/Admin/BuildTab/Switches.php:186
+#: src/Admin/BuildTab/Switches.php:188
 msgid "To choose its trick buttons and where it opens, choose 3D view or Both under Board view, then save."
 msgstr "Pour choisir ses boutons de figures et l’endroit où elle s’ouvre, choisissez Vue 3D ou Les deux sous Vue de la planche, puis enregistrez."
 
-#: src/Admin/BuildTab/Switches.php:208
+#: src/Admin/BuildTab/Switches.php:210
 msgid "At the builder's start, offers a few optional questions that lead to suggested builds. Off, the builder starts at its first step with no questions."
 msgstr "Au début du configurateur, propose quelques questions facultatives qui mènent à des montages suggérés. Désactivé, le configurateur commence à sa première étape, sans questions."
 
-#: src/Admin/BuildTab/Switches.php:209
+#: src/Admin/BuildTab/Switches.php:211
 msgid "A card whose part a suggested build uses says which, such as \"Picked for Street\". Off, no card says it."
 msgstr "Une fiche dont la pièce sert à un montage suggéré l’indique, par exemple « Choisi pour Rue ». Désactivé, aucune fiche ne l’indique."
 
-#: src/Admin/BuildTab/Switches.php:210
+#: src/Admin/BuildTab/Switches.php:212
 msgid "A card whose part has reviews shows its star and score. Off, no card shows them. They are never shown while WooCommerce's star ratings are off."
 msgstr "Une fiche dont la pièce a des avis affiche son étoile et sa note. Désactivé, aucune fiche ne les affiche. Elles ne sont jamais affichées tant que les évaluations par étoiles de WooCommerce sont désactivées."
 
-#: src/Admin/BuildTab/Switches.php:211
+#: src/Admin/BuildTab/Switches.php:213
 msgid "A deck whose Part specs take your own graphic lets the shopper upload an image of their own and order it printed on that deck, once they confirm its proof."
 msgstr "Une planche dont les caractéristiques acceptent votre propre image permet au client de téléverser sa propre image et de la commander imprimée sur cette planche, une fois son épreuve confirmée."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Switches.php:223
+#: src/Admin/BuildTab/Switches.php:225
 msgid "A few optional questions at the builder's start that lead to suggested builds."
 msgstr "Quelques questions facultatives au début du configurateur, qui mènent à des montages suggérés."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Switches.php:224
+#: src/Admin/BuildTab/Switches.php:226
 msgid "A card whose part a suggested build uses says which, such as \"Picked for Street\"."
 msgstr "Une carte dont un montage suggéré utilise la pièce le dit, par exemple « Choisi pour Rue »."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Switches.php:225
+#: src/Admin/BuildTab/Switches.php:227
 msgid "A card whose part has reviews shows its star and score, while WooCommerce's star ratings are on."
 msgstr "Une carte dont la pièce a des avis montre son étoile et sa note, tant que les notes par étoiles de WooCommerce sont activées."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Switches.php:226
+#: src/Admin/BuildTab/Switches.php:228
 msgid "A deck that takes one lets the shopper upload an image of their own, printed on the deck once they confirm its proof."
 msgstr "Le client peut téléverser sa propre image sur une planche qui l’accepte, imprimée une fois son épreuve confirmée."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Switches.php:227
+#: src/Admin/BuildTab/Switches.php:229
 msgid "At the review, saves the build to the shopper's My builds, or offers a way to sign in. Off, builds saved before stay."
 msgstr "Au récapitulatif, enregistre le montage dans Mes montages du client, ou propose de se connecter. Décoché, les montages enregistrés restent."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Switches.php:228
+#: src/Admin/BuildTab/Switches.php:230
 msgid "At the review, the build's link with Copy link, to share it. Off, a link shared before still opens, and the QR code opens the builder."
 msgstr "Au récapitulatif, le lien du montage avec Copier le lien. Décoché, un lien déjà partagé s’ouvre encore et le code QR ouvre le configurateur."
 
-#: src/Admin/BuildTab/Switches.php:236
+#: src/Admin/BuildTab/Switches.php:238
 msgid "Board view"
 msgstr "Vue de la planche"
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Switches.php:243
+#: src/Admin/BuildTab/Switches.php:245
 msgid "The 3D view is drawn from the parts' sizes, true to scale with shapes simplified. Where a browser can't show it, the 2D picture stays."
 msgstr "La vue 3D suit les tailles des pièces, à l’échelle et aux formes simplifiées. Si un navigateur ne peut pas l’afficher, l’image 2D reste."
 
@@ -2587,13 +2605,9 @@ msgstr "Nouveaux ensembles"
 msgid "What the assembly settings of a new kit start from. A kit that is already set up keeps its own."
 msgstr "Le point de départ des réglages d’assemblage d’un nouvel ensemble. Un ensemble déjà configuré garde les siens."
 
-#: src/Admin/Settings/Cards.php:82
-msgid "Kit features"
-msgstr "Fonctions des ensembles"
-
 #: src/Admin/Settings/Cards.php:83
-msgid "What each kit shows where its Build tab says Shop default. A new kit starts on these. A kit that sets a feature of its own keeps it."
-msgstr "Ce que montre chaque ensemble là où son onglet Montage indique Valeur de la boutique. Un nouvel ensemble part de ces valeurs. Un ensemble qui règle lui-même une fonction la garde."
+msgid "The default for each kit feature that its Build tab sets to Shop default. A new kit starts on these. A kit set up before these defaults existed keeps its own features, and is listed under the cards."
+msgstr "La valeur de chaque fonction qu’un ensemble règle sur Valeur de la boutique dans son onglet Montage. Un nouvel ensemble part de ces valeurs. Un ensemble configuré avant ces valeurs garde ses propres fonctions et figure sous les cartes."
 
 #: src/Admin/Settings/Cards.php:87
 msgid "Shoppers' own graphics"
@@ -2817,6 +2831,21 @@ msgstr "Les pixels par pouce du fichier d’impression, comme le demande l’imp
 msgid "DPI"
 msgstr "PPP"
 
+#: src/Admin/Settings/PrintTermFields.php:84
+msgid "Least resolution to order"
+msgstr "Résolution minimale pour commander"
+
+#. translators: 1: the least the setting may be, such as 50. 2: the most it may be, such as 200.
+#: src/Admin/Settings/PrintTermFields.php:87
+#, php-format
+msgid "The fewest dots an inch a shopper's graphic may have at its printed size. Under it the cart refuses the graphic; from it to 199 the shopper confirms that it may print a little soft. A whole number from %1$d to %2$d."
+msgstr "Le moins de points par pouce qu’une image de client peut avoir à sa taille d’impression. En dessous, le panier refuse l’image ; de ce nombre à 199, le client confirme qu’elle pourrait s’imprimer un peu floue. Un nombre entier de %1$d à %2$d."
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/Settings/PrintTermFields.php:88
+msgid "Under it the cart refuses a graphic; from it to 199 the shopper confirms it may print a little soft."
+msgstr "En dessous, le panier refuse l’image ; de ce nombre à 199, le client confirme qu’elle pourrait être un peu floue."
+
 #: src/Admin/Settings/PrintTermFields.php:97
 msgid "Days a one-off deck adds"
 msgstr "Jours ajoutés pour une planche unique"
@@ -2896,17 +2925,13 @@ msgstr "po"
 msgid "Reasons to refuse a graphic"
 msgstr "Raisons de refuser une image"
 
-#: src/Admin/Settings/PrintTermFields.php:161
-msgid "One reason a line, up to 10 lines of 200 characters. Staff choose one when they refuse a graphic, and the shopper is told it. Left empty, staff choose from the plugin's own: the shopper doesn't own the art, it is too soft to print, or it shows something the shop doesn't print."
-msgstr "Une raison par ligne, jusqu’à 10 lignes de 200 caractères. L’équipe en choisit une quand elle refuse une image, et le client en est informé. Laissé vide, l’équipe choisit parmi celles de l’extension : le client ne possède pas l’œuvre, elle est trop floue pour l’impression, ou elle montre quelque chose que la boutique n’imprime pas."
-
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/PrintTermFields.php:162
+#: src/Admin/Settings/PrintTermFields.php:163
 msgid "One a line. Staff choose one when they refuse a graphic, and the shopper is told it. Empty keeps the plugin's own."
 msgstr "Une par ligne. L’équipe en choisit une pour refuser une image, et le client en est informé. Vide, celles de l’extension."
 
 #. translators: 1: the print file's dots an inch, such as 300. 2: the days a one-off deck adds to the lead time, such as 21.
-#: src/Admin/Settings/PrintTermFields.php:184
+#: src/Admin/Settings/PrintTermFields.php:186
 #, php-format
 msgid "Printed at %1$s DPI, %2$s day more"
 msgid_plural "Printed at %1$s DPI, %2$s days more"
@@ -2914,20 +2939,20 @@ msgstr[0] "Imprimé à %1$s PPP, %2$s jour de plus"
 msgstr[1] "Imprimé à %1$s PPP, %2$s jours de plus"
 
 #. translators: 1: the least the number may be, such as 1. 2: the most it may be, such as 6000.
-#: src/Admin/Settings/PrintTermFields.php:201
+#: src/Admin/Settings/PrintTermFields.php:203
 #, php-format
 msgid "Type a whole number from %1$d to %2$d."
 msgstr "Tapez un nombre entier de %1$d à %2$d."
 
-#: src/Admin/Settings/PrintTermFields.php:206
+#: src/Admin/Settings/PrintTermFields.php:208
 msgid "Choose one from the list."
 msgstr "Choisissez-en un dans la liste."
 
-#: src/Admin/Settings/PrintTermFields.php:210
+#: src/Admin/Settings/PrintTermFields.php:212
 msgid "Type the bleed in inches, from 0 to 0.5, with up to three decimals, such as 0.125."
 msgstr "Tapez le fond perdu en pouces, de 0 à 0.5, avec jusqu’à trois décimales, par exemple 0.125."
 
-#: src/Admin/Settings/PrintTermFields.php:211
+#: src/Admin/Settings/PrintTermFields.php:213
 msgid "Type up to 10 reasons, one a line, each 200 characters or fewer."
 msgstr "Tapez jusqu’à 10 raisons, une par ligne, de 200 caractères ou moins chacune."
 
@@ -3001,6 +3026,19 @@ msgstr "Le délai d’assemblage est trop long. Utilisez 200 caractères ou moin
 #: src/Admin/Settings/ProblemWords.php:53
 msgid "The returns notice is too long. Use 1,000 characters or fewer."
 msgstr "L’avis sur les retours est trop long. Utilisez 1 000 caractères ou moins."
+
+#. translators: %s: a reason to refuse a graphic, quoted in the field's note, such as "The graphic shows something the shop doesn't print."
+#: src/Admin/Settings/ReasonsShown.php:39
+#, php-format
+msgctxt "a reason quoted"
+msgid "\"%s\""
+msgstr "« %s »"
+
+#. translators: %s: the plugin's own three reasons to refuse a graphic, each quoted, joined as a list.
+#: src/Admin/Settings/ReasonsShown.php:44
+#, php-format
+msgid "One reason a line, up to 10 lines of 200 characters. Staff choose one when they refuse a graphic, and the shopper is told it. Left empty, staff choose from the plugin's own three: %s. A reason typed here takes the place of all three, so type in any of them you want to keep."
+msgstr "Une raison par ligne, jusqu’à 10 lignes de 200 caractères. L’équipe en choisit une pour refuser une image, et le client en est informé. Vide, l’équipe choisit parmi les trois de l’extension : %s. Une raison saisie ici remplace les trois, alors saisissez aussi celles que vous voulez garder."
 
 #. translators: 1: the line's number in the attribute mapping, 2: what is wrong with it.
 #: src/Admin/Settings/Refused.php:127
@@ -3182,13 +3220,13 @@ msgid "Only behind a proxy that names the visitor's address, such as X-Forwarded
 msgstr "Seulement derrière un proxy qui donne l’adresse du visiteur, comme X-Forwarded-For. Un visiteur qui peut l’envoyer contourne la limite."
 
 #. translators: 1: a field's help, a sentence. 2: the least the setting may be, such as 1. 3: the most, such as 50.
-#: src/Admin/Settings/Terms.php:269
+#: src/Admin/Settings/Terms.php:273
 #, php-format
 msgid "%1$s From %2$s to %3$s."
 msgstr "%1$s De %2$s à %3$s."
 
 #. translators: 1: a field's help, a sentence. 2: the least the setting may be, such as 1. 3: the most, such as 50. 4: its unit, such as MB or days.
-#: src/Admin/Settings/Terms.php:272
+#: src/Admin/Settings/Terms.php:276
 #, php-format
 msgid "%1$s From %2$s to %3$s %4$s."
 msgstr "%1$s De %2$s à %3$s %4$s."
@@ -5422,6 +5460,10 @@ msgstr "Refusée. La planche est remboursée, et le client reçoit un courriel q
 msgid "Refused. The deck is refunded."
 msgstr "Refusée. La planche est remboursée."
 
+#: src/Order/GraphicReviewBox.php:162
+msgid "Refused. Nothing was paid back, as the payment method can't send refunds. Pay the shopper back yourself, then mark it paid back. The shopper is emailed why."
+msgstr "Refusée. Rien n’a été remboursé, car le mode de paiement ne peut pas envoyer de remboursement. Remboursez le client vous-même, puis marquez-la comme remboursée. Le client reçoit un courriel qui dit pourquoi."
+
 #: src/Order/GraphicReviewBox.php:163
 msgid "Refused. Nothing was refunded, as the order isn't paid, and the shopper is emailed why."
 msgstr "Refusée. Rien n’a été remboursé, car la commande n’est pas payée, et le client reçoit un courriel qui dit pourquoi."
@@ -5856,6 +5898,24 @@ msgstr "Cette mise à jour de Creative Skateboard Builder n’a pas pu être vé
 msgid "The Creative Skateboard Builder update did not match its published checksum, so it was not installed. Check for updates again, then update."
 msgstr "La mise à jour de Creative Skateboard Builder ne correspondait pas à sa somme de contrôle publiée, alors elle n’a pas été installée. Vérifiez de nouveau les mises à jour, puis mettez à jour."
 
+#. translators: %s: dots an inch, such as 309.
+#: src/Words/ArtWords.php:41
+#, php-format
+msgid "It will print sharp: %s DPI at print size."
+msgstr "L’impression sera nette : %s PPP à la taille d’impression."
+
+#. translators: %s: dots an inch, such as 150. "Smaller" and "Fit to deck" are the editor's buttons.
+#: src/Words/ArtWords.php:43
+#, php-format
+msgid "It may print a little soft: %s DPI at print size. Smaller or Fit to deck makes it sharper, or you can order it as it is."
+msgstr "L’impression pourrait être un peu floue : %s PPP à la taille d’impression. Plus petit ou Ajuster à la planche la rend plus nette, ou vous pouvez la commander telle quelle."
+
+#. translators: %s: dots an inch, such as 80. "Smaller" and "Fit to deck" are the editor's buttons.
+#: src/Words/ArtWords.php:45
+#, php-format
+msgid "It is too low in resolution to print: %s DPI at print size. Make it smaller with Smaller or Fit to deck."
+msgstr "C’est trop peu pour l’imprimer : %s PPP à la taille d’impression. Réduisez-la avec Plus petit ou Ajuster à la planche."
+
 #. translators: %s: the edges of the deck, such as "the nose and the left rail".
 #: src/Words/ArtWords.php:62
 #, php-format
@@ -5891,6 +5951,36 @@ msgstr "au rail droit"
 #, php-format
 msgid "Assembly time: %s"
 msgstr "Délai d’assemblage : %s"
+
+#. translators: %s: the edges of the deck, such as "the nose and the left rail". "Fill to edges" is the editor's button of that name.
+#: src/Words/BareWords.php:40
+#, php-format
+msgid "Your graphic leaves %s blank. Fill to edges covers the whole deck."
+msgstr "Votre image laisse %s en blanc. Remplir jusqu’aux bords couvre toute la planche."
+
+#. translators: An edge of the deck, completing "Your graphic leaves %s blank".
+#: src/Words/BareWords.php:54
+msgctxt "an edge of the deck, in \"Your graphic leaves %s blank\""
+msgid "the nose"
+msgstr "le nez"
+
+#. translators: An edge of the deck, completing "Your graphic leaves %s blank".
+#: src/Words/BareWords.php:56
+msgctxt "an edge of the deck, in \"Your graphic leaves %s blank\""
+msgid "the tail"
+msgstr "la queue"
+
+#. translators: An edge of the deck, completing "Your graphic leaves %s blank".
+#: src/Words/BareWords.php:58
+msgctxt "an edge of the deck, in \"Your graphic leaves %s blank\""
+msgid "the left rail"
+msgstr "le rail gauche"
+
+#. translators: An edge of the deck, completing "Your graphic leaves %s blank".
+#: src/Words/BareWords.php:60
+msgctxt "an edge of the deck, in \"Your graphic leaves %s blank\""
+msgid "the right rail"
+msgstr "le rail droit"
 
 #: src/Words/BushingWords.php:32
 msgid "Bushing colour"
@@ -6381,6 +6471,36 @@ msgid_plural "%s parts hidden: they do not fit the rest of the build."
 msgstr[0] "%s pièce masquée : elle n’est pas compatible avec le reste du montage."
 msgstr[1] "%s pièces masquées : elles ne sont pas compatibles avec le reste du montage."
 
+#: src/Words/GraphicEmailLines.php:32
+msgid "The shop approved your graphic, and your deck goes to print."
+msgstr "La boutique a approuvé votre image, et votre planche part à l’impression."
+
+#. translators: %s: why the shop refused the graphic, a sentence.
+#: src/Words/GraphicEmailLines.php:47
+#, php-format
+msgid "The shop can't print your graphic. Nothing was taken for the deck, so there is nothing to refund. %s"
+msgstr "La boutique ne peut pas imprimer votre image. Rien n’a été prélevé pour la planche, il n’y a donc rien à rembourser. %s"
+
+#. translators: %s: why the shop refused the graphic, a sentence.
+#: src/Words/GraphicEmailLines.php:51
+#, php-format
+msgid "The shop can't print your graphic, and will pay you back for the deck. %s"
+msgstr "La boutique ne peut pas imprimer votre image, et vous remboursera la planche. %s"
+
+#. translators: %s: why the shop refused the graphic, a sentence.
+#: src/Words/GraphicEmailLines.php:54
+#, php-format
+msgid "The shop can't print your graphic, and has refunded the deck. %s"
+msgstr "La boutique ne peut pas imprimer votre image, et a remboursé la planche. %s"
+
+#: src/Words/GraphicEmailLines.php:67
+msgid "To get a deck, reply to this email to choose one of the shop's decks, or upload another graphic in the builder and order the deck again."
+msgstr "Pour obtenir une planche, répondez à ce courriel pour choisir l’une des planches de la boutique, ou téléversez une autre image dans le configurateur et commandez la planche de nouveau."
+
+#: src/Words/GraphicEmailLines.php:68
+msgid "The rest of your order goes ahead as ordered."
+msgstr "Le reste de votre commande suit son cours comme commandé."
+
 #: src/Words/GraphicEmailWords.php:33
 msgid "Graphic approved"
 msgstr "Image approuvée"
@@ -6814,6 +6934,42 @@ msgstr "lowercase"
 msgid "No deck takes a shopper's own graphic yet. Tick Takes your own graphic in a blank deck's Part specs to offer one."
 msgstr "Aucune planche n’accepte encore l’image d’un client. Cochez Accepte votre propre image dans les Caractéristiques de la pièce d’une planche vierge pour l’offrir."
 
+#. translators: %s: the day staff marked the deck paid back, as the shop writes a date.
+#: src/Words/PaidBackWords.php:35
+#, php-format
+msgid "Refused. Paid back on %s."
+msgstr "Refusée. Remboursée le %s."
+
+#: src/Words/PaidBackWords.php:44
+msgid "The shopper was paid back for the deck by hand, and its refund is recorded."
+msgstr "Le client a été remboursé de la planche à la main, et son remboursement est enregistré."
+
+#. translators: %s: what WooCommerce said, which may be empty.
+#: src/Words/PaidBackWords.php:54
+#, php-format
+msgid "WooCommerce couldn't record the deck's refund, so it isn't marked as paid back. It said: %s"
+msgstr "WooCommerce n’a pas pu enregistrer le remboursement de la planche, qui n’est donc pas marquée comme remboursée. Son message : %s"
+
+#: src/Words/PaidBackWords.php:63
+msgid "Marked as paid back. The deck's refund is recorded in WooCommerce."
+msgstr "Marquée comme remboursée. Le remboursement de la planche est enregistré dans WooCommerce."
+
+#: src/Words/PaidBackWords.php:75
+msgid "This deck isn't one the shop pays back by hand. Reload the order to see where it stands."
+msgstr "Cette planche n’est pas à rembourser à la main par la boutique. Rechargez la commande pour voir où elle en est."
+
+#: src/Words/PaidBackWords.php:76
+msgid "This deck was marked as paid back already. Reload the order to see when."
+msgstr "Cette planche est déjà marquée comme remboursée. Rechargez la commande pour voir quand."
+
+#: src/Words/PaidBackWords.php:77
+msgid "This deck is being marked or decided in another window. Reload the order in a moment to see how it went."
+msgstr "Cette planche est en train d’être marquée ou décidée dans une autre fenêtre. Rechargez la commande dans un instant pour voir le résultat."
+
+#: src/Words/PaidBackWords.php:78
+msgid "WooCommerce couldn't record the deck's refund, so it isn't marked as paid back. Check the order's notes, then try again."
+msgstr "WooCommerce n’a pas pu enregistrer le remboursement de la planche, qui n’est donc pas marquée comme remboursée. Consultez les notes de la commande, puis réessayez."
+
 #. translators: %s: an amount of money, such as $12.00. The plus sign says it is added to the total.
 #: src/Words/PriceWords.php:36
 #, php-format
@@ -6897,6 +7053,14 @@ msgstr "Le blanc de votre image n’est pas imprimé, donc le bois paraît, comm
 #: src/Words/ProofWords.php:146
 msgid "Your graphic isn't on this deck any more. Place it again on the deck step, or remove it."
 msgstr "Votre image n’est plus sur cette planche. Placez-la de nouveau à l’étape de la planche, ou retirez-la."
+
+#: src/Words/ProofWords.php:147
+msgid "Your graphic is too low in resolution to print at this size. Make it smaller on the deck step, with Smaller or Fit to deck."
+msgstr "La résolution de votre image est trop basse pour l’imprimer à cette taille. Réduisez-la à l’étape de la planche, avec Plus petit ou Ajuster à la planche."
+
+#: src/Words/ProofWords.php:148
+msgid "Check the proof, then tick each box under it to add this build to your cart."
+msgstr "Vérifiez l’épreuve, puis cochez chaque case en dessous pour ajouter ce montage à votre panier."
 
 #. translators: 1: the smaller of a range, such as a deck width of 7″ or a US shoe size of 7. 2: the larger, such as 7.75″ or 8.5.
 #: src/Words/RangeWords.php:35
@@ -7101,6 +7265,14 @@ msgstr "Rien n’a été remboursé, car la commande n’est pas payée. Retirez
 #, php-format
 msgid "WooCommerce couldn't refund the deck, so the graphic is still waiting. It said: %s"
 msgstr "WooCommerce n’a pas pu rembourser la planche, l’image attend donc toujours. Son message : %s"
+
+#: src/Words/ReviewWords.php:272
+msgid "Refused. Nothing was paid back, as the payment method can't send refunds. Pay the shopper back yourself, then mark it paid back."
+msgstr "Refusée. Rien n’a été remboursé, car le mode de paiement ne peut pas envoyer de remboursement. Remboursez le client vous-même, puis marquez-la comme remboursée."
+
+#: src/Words/ReviewWords.php:282
+msgid "The deck isn't refunded yet, as the payment method can't send refunds. Pay the shopper back yourself, then press Mark as paid back in the Your own graphic box, which records the refund."
+msgstr "La planche n’est pas encore remboursée, car le mode de paiement ne peut pas envoyer de remboursement. Remboursez le client vous-même, puis appuyez sur Marquer comme remboursée dans la boîte Votre propre image, ce qui enregistre le remboursement."
 
 #. translators: %s: the deck's name.
 #: src/Words/ReviewWords.php:296
@@ -7363,6 +7535,27 @@ msgstr "Remplacement : %s."
 #, php-format
 msgid "Error: %s"
 msgstr "Erreur : %s"
+
+#: src/Words/UnpaidWords.php:32
+#: templates/admin/order-graphic.php:82
+msgid "Approve for print"
+msgstr "Approuver pour l’impression"
+
+#: src/Words/UnpaidWords.php:32
+msgid "Approve for print; the order isn't paid yet"
+msgstr "Approuver pour l’impression ; la commande n’est pas encore payée"
+
+#: src/Words/UnpaidWords.php:43
+msgid "This order isn't paid yet. A deck printed for an order that is never paid can't be sold to anyone else."
+msgstr "Cette commande n’est pas encore payée. Une planche imprimée pour une commande jamais payée ne peut être vendue à personne d’autre."
+
+#: src/Words/UnpaidWords.php:52
+msgid "The shop approved your graphic. Your deck goes to print once your payment is received."
+msgstr "La boutique a approuvé votre image. Votre planche part à l’impression une fois votre paiement reçu."
+
+#: src/Words/UploadBusyWords.php:32
+msgid "One image is uploading. Choose another once it is placed."
+msgstr "Une image est en cours de téléversement. Choisissez-en une autre une fois la première placée."
 
 #: src/Words/UploadWords.php:29
 msgid "Upload your graphic"
@@ -7760,14 +7953,21 @@ msgstr "Épreuve : l’image du client telle qu’elle s’imprime sur la planc
 msgid "The shopper's graphic is gone from the server."
 msgstr "L’image du client n’est plus sur le serveur."
 
+#. translators: %s: the graphic's resolution at its printed size, such as 300.
+#: templates/admin/order-graphic.php:64
+#, php-format
+msgid "Prints at %s DPI at its placed size."
+msgstr "S’imprime à %s PPP à la taille où elle est placée."
+
+#. translators: %s: the graphic's resolution at its printed size, such as 300.
+#: templates/admin/order-graphic.php:67
+#, php-format
+msgid "Would print at %s DPI at its placed size, once approved."
+msgstr "S’imprimerait à %s PPP à la taille où elle est placée, une fois approuvée."
+
 #: templates/admin/order-graphic.php:72
 msgid "Open the original"
 msgstr "Ouvrir l’original"
-
-#: src/Words/UnpaidWords.php:32
-#: templates/admin/order-graphic.php:82
-msgid "Approve for print"
-msgstr "Approuver pour l’impression"
 
 #: templates/admin/order-graphic.php:84
 msgid "Reason to refuse"
@@ -7776,6 +7976,14 @@ msgstr "Raison du refus"
 #: templates/admin/order-graphic.php:86
 msgid "Choose a reason"
 msgstr "Choisir une raison"
+
+#: templates/admin/order-graphic.php:97
+msgid "Mark as paid back"
+msgstr "Marquer comme remboursée"
+
+#: templates/admin/order-graphic.php:98
+msgid "Press it once you have paid the shopper back for the deck. It records the deck's refund in WooCommerce."
+msgstr "Appuyez une fois que vous avez remboursé la planche au client. Le remboursement de la planche est alors enregistré dans WooCommerce."
 
 #: templates/admin/order-graphic.php:103
 msgid "Download the print file"
@@ -7830,8 +8038,8 @@ msgid "Kits that set their own features"
 msgstr "Ensembles qui règlent leurs propres fonctions"
 
 #: templates/admin/settings-kits-own.php:20
-msgid "The shop's defaults do not reach these features. To have a kit follow them, choose Shop default on its Build tab."
-msgstr "Les valeurs de la boutique ne s’appliquent pas à ces fonctions. Pour qu’un ensemble les suive, choisissez Valeur de la boutique dans son onglet Montage."
+msgid "The shop's defaults do not reach these features. To put every feature of a kit on them, tick Use the shop's defaults in the Layout card of its Build tab, then update the kit. To put one feature on them, choose Shop default for it."
+msgstr "Les valeurs de la boutique ne s’appliquent pas à ces fonctions. Pour y mettre toutes les fonctions d’un ensemble, cochez Utiliser les valeurs de la boutique dans la carte Disposition de son onglet Montage, puis mettez l’ensemble à jour. Pour y mettre une seule fonction, choisissez Valeur de la boutique pour elle."
 
 #. translators: 1: a kit's name, linked to its Build tab. 2: the features the kit sets itself, such as Help me choose and See it at real size.
 #: templates/admin/settings-kits-own.php:27
@@ -8106,6 +8314,10 @@ msgstr "J’ai vérifié l’épreuve : où se trouve mon image, ce que la lign
 msgid "I own this graphic, or I have permission to print it."
 msgstr "Cette image m’appartient, ou j’ai la permission de l’imprimer."
 
+#: templates/builder/review.php:81
+msgid "I have seen that this image may print a little soft, and I want it printed as it is."
+msgstr "J’ai vu que cette image pourrait s’imprimer un peu floue, et je veux qu’elle soit imprimée telle quelle."
+
 #: templates/builder/review.php:111
 msgid "View cart"
 msgstr "Voir le panier"
@@ -8355,226 +8567,3 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
-
-#: src/Admin/BuildTab/FollowShop.php:107
-msgid "Use the shop's defaults"
-msgstr "Utiliser les valeurs de la boutique"
-
-#. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/FollowShop.php:69
-msgid "Every feature in this card and the 3D view card follows the shop's defaults, set under WooCommerce > Settings > Builder."
-msgstr "Chaque fonction de cette carte et de la carte Vue 3D suit les valeurs de la boutique, réglées dans WooCommerce > Réglages > Configurateur."
-
-#: src/Admin/BuildTab/FollowShop.php:99
-msgid "Ticked, every feature in this card and the 3D view card follows the shop's defaults, whatever its own list says. The defaults are set under WooCommerce > Settings > Builder, in Kit features."
-msgstr "Cochée, chaque fonction de cette carte et de la carte Vue 3D suit les valeurs de la boutique, quoi qu’indique sa propre liste. Ces valeurs se règlent dans WooCommerce > Réglages > Configurateur, sous Fonctions des ensembles."
-
-#: src/Words/UploadBusyWords.php:32
-msgid "One image is uploading. Choose another once it is placed."
-msgstr "Une image est en cours de téléversement. Choisissez-en une autre une fois la première placée."
-
-#. translators: %s: a reason to refuse a graphic, quoted in the field's note, such as "The graphic shows something the shop doesn't print."
-#: src/Admin/Settings/ReasonsShown.php:39
-#, php-format
-msgctxt "a reason quoted"
-msgid "\"%s\""
-msgstr "« %s »"
-
-#. translators: %s: the plugin's own three reasons to refuse a graphic, each quoted, joined as a list.
-#: src/Admin/Settings/ReasonsShown.php:44
-#, php-format
-msgid "One reason a line, up to 10 lines of 200 characters. Staff choose one when they refuse a graphic, and the shopper is told it. Left empty, staff choose from the plugin's own three: %s. A reason typed here takes the place of all three, so type in any of them you want to keep."
-msgstr "Une raison par ligne, jusqu’à 10 lignes de 200 caractères. L’équipe en choisit une pour refuser une image, et le client en est informé. Vide, l’équipe choisit parmi les trois de l’extension : %s. Une raison saisie ici remplace les trois, alors saisissez aussi celles que vous voulez garder."
-
-#: src/Admin/Settings/Cards.php:83
-msgid "The default for each kit feature that its Build tab sets to Shop default. A new kit starts on these. A kit set up before these defaults existed keeps its own features, and is listed under the cards."
-msgstr "La valeur de chaque fonction qu’un ensemble règle sur Valeur de la boutique dans son onglet Montage. Un nouvel ensemble part de ces valeurs. Un ensemble configuré avant ces valeurs garde ses propres fonctions et figure sous les cartes."
-
-#: templates/admin/settings-kits-own.php:20
-msgid "The shop's defaults do not reach these features. To put every feature of a kit on them, tick Use the shop's defaults in the Layout card of its Build tab, then update the kit. To put one feature on them, choose Shop default for it."
-msgstr "Les valeurs de la boutique ne s’appliquent pas à ces fonctions. Pour y mettre toutes les fonctions d’un ensemble, cochez Utiliser les valeurs de la boutique dans la carte Disposition de son onglet Montage, puis mettez l’ensemble à jour. Pour y mettre une seule fonction, choisissez Valeur de la boutique pour elle."
-
-#: src/Admin/Settings/PrintTermFields.php:84
-msgid "Least resolution to order"
-msgstr "Résolution minimale pour commander"
-
-#. translators: 1: the least the setting may be, such as 50. 2: the most it may be, such as 200.
-#: src/Admin/Settings/PrintTermFields.php:87
-#, php-format
-msgid "The fewest dots an inch a shopper's graphic may have at its printed size. Under it the cart refuses the graphic; from it to 199 the shopper confirms that it may print a little soft. A whole number from %1$d to %2$d."
-msgstr "Le moins de points par pouce qu’une image de client peut avoir à sa taille d’impression. En dessous, le panier refuse l’image ; de ce nombre à 199, le client confirme qu’elle pourrait s’imprimer un peu floue. Un nombre entier de %1$d à %2$d."
-
-#. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/PrintTermFields.php:88
-msgid "Under it the cart refuses a graphic; from it to 199 the shopper confirms it may print a little soft."
-msgstr "En dessous, le panier refuse l’image ; de ce nombre à 199, le client confirme qu’elle pourrait être un peu floue."
-
-#: src/Order/GraphicReviewBox.php:162
-msgid "Refused. Nothing was paid back, as the payment method can't send refunds. Pay the shopper back yourself, then mark it paid back. The shopper is emailed why."
-msgstr "Refusée. Rien n’a été remboursé, car le mode de paiement ne peut pas envoyer de remboursement. Remboursez le client vous-même, puis marquez-la comme remboursée. Le client reçoit un courriel qui dit pourquoi."
-
-#. translators: %s: dots an inch, such as 309.
-#: src/Words/ArtWords.php:41
-#, php-format
-msgid "It will print sharp: %s DPI at print size."
-msgstr "L’impression sera nette : %s PPP à la taille d’impression."
-
-#. translators: %s: dots an inch, such as 150. "Smaller" and "Fit to deck" are the editor's buttons.
-#: src/Words/ArtWords.php:43
-#, php-format
-msgid "It may print a little soft: %s DPI at print size. Smaller or Fit to deck makes it sharper, or you can order it as it is."
-msgstr "L’impression pourrait être un peu floue : %s PPP à la taille d’impression. Plus petit ou Ajuster à la planche la rend plus nette, ou vous pouvez la commander telle quelle."
-
-#. translators: %s: dots an inch, such as 80. "Smaller" and "Fit to deck" are the editor's buttons.
-#: src/Words/ArtWords.php:45
-#, php-format
-msgid "It is too low in resolution to print: %s DPI at print size. Make it smaller with Smaller or Fit to deck."
-msgstr "C’est trop peu pour l’imprimer : %s PPP à la taille d’impression. Réduisez-la avec Plus petit ou Ajuster à la planche."
-
-#. translators: %s: the edges of the deck, such as "the nose and the left rail". "Fill to edges" is the editor's button of that name.
-#: src/Words/BareWords.php:40
-#, php-format
-msgid "Your graphic leaves %s blank. Fill to edges covers the whole deck."
-msgstr "Votre image laisse %s en blanc. Remplir jusqu’aux bords couvre toute la planche."
-
-#. translators: An edge of the deck, completing "Your graphic leaves %s blank".
-#: src/Words/BareWords.php:54
-msgctxt "an edge of the deck, in \"Your graphic leaves %s blank\""
-msgid "the nose"
-msgstr "le nez"
-
-#. translators: An edge of the deck, completing "Your graphic leaves %s blank".
-#: src/Words/BareWords.php:56
-msgctxt "an edge of the deck, in \"Your graphic leaves %s blank\""
-msgid "the tail"
-msgstr "la queue"
-
-#. translators: An edge of the deck, completing "Your graphic leaves %s blank".
-#: src/Words/BareWords.php:58
-msgctxt "an edge of the deck, in \"Your graphic leaves %s blank\""
-msgid "the left rail"
-msgstr "le rail gauche"
-
-#. translators: An edge of the deck, completing "Your graphic leaves %s blank".
-#: src/Words/BareWords.php:60
-msgctxt "an edge of the deck, in \"Your graphic leaves %s blank\""
-msgid "the right rail"
-msgstr "le rail droit"
-
-#: src/Words/GraphicEmailLines.php:32
-msgid "The shop approved your graphic, and your deck goes to print."
-msgstr "La boutique a approuvé votre image, et votre planche part à l’impression."
-
-#. translators: %s: why the shop refused the graphic, a sentence.
-#: src/Words/GraphicEmailLines.php:47
-#, php-format
-msgid "The shop can't print your graphic. Nothing was taken for the deck, so there is nothing to refund. %s"
-msgstr "La boutique ne peut pas imprimer votre image. Rien n’a été prélevé pour la planche, il n’y a donc rien à rembourser. %s"
-
-#. translators: %s: why the shop refused the graphic, a sentence.
-#: src/Words/GraphicEmailLines.php:51
-#, php-format
-msgid "The shop can't print your graphic, and will pay you back for the deck. %s"
-msgstr "La boutique ne peut pas imprimer votre image, et vous remboursera la planche. %s"
-
-#. translators: %s: why the shop refused the graphic, a sentence.
-#: src/Words/GraphicEmailLines.php:54
-#, php-format
-msgid "The shop can't print your graphic, and has refunded the deck. %s"
-msgstr "La boutique ne peut pas imprimer votre image, et a remboursé la planche. %s"
-
-#: src/Words/GraphicEmailLines.php:67
-msgid "To get a deck, reply to this email to choose one of the shop's decks, or upload another graphic in the builder and order the deck again."
-msgstr "Pour obtenir une planche, répondez à ce courriel pour choisir l’une des planches de la boutique, ou téléversez une autre image dans le configurateur et commandez la planche de nouveau."
-
-#: src/Words/GraphicEmailLines.php:68
-msgid "The rest of your order goes ahead as ordered."
-msgstr "Le reste de votre commande suit son cours comme commandé."
-
-#. translators: %s: the day staff marked the deck paid back, as the shop writes a date.
-#: src/Words/PaidBackWords.php:35
-#, php-format
-msgid "Refused. Paid back on %s."
-msgstr "Refusée. Remboursée le %s."
-
-#: src/Words/PaidBackWords.php:44
-msgid "The shopper was paid back for the deck by hand, and its refund is recorded."
-msgstr "Le client a été remboursé de la planche à la main, et son remboursement est enregistré."
-
-#. translators: %s: what WooCommerce said, which may be empty.
-#: src/Words/PaidBackWords.php:54
-#, php-format
-msgid "WooCommerce couldn't record the deck's refund, so it isn't marked as paid back. It said: %s"
-msgstr "WooCommerce n’a pas pu enregistrer le remboursement de la planche, qui n’est donc pas marquée comme remboursée. Son message : %s"
-
-#: src/Words/PaidBackWords.php:63
-msgid "Marked as paid back. The deck's refund is recorded in WooCommerce."
-msgstr "Marquée comme remboursée. Le remboursement de la planche est enregistré dans WooCommerce."
-
-#: src/Words/PaidBackWords.php:75
-msgid "This deck isn't one the shop pays back by hand. Reload the order to see where it stands."
-msgstr "Cette planche n’est pas à rembourser à la main par la boutique. Rechargez la commande pour voir où elle en est."
-
-#: src/Words/PaidBackWords.php:76
-msgid "This deck was marked as paid back already. Reload the order to see when."
-msgstr "Cette planche est déjà marquée comme remboursée. Rechargez la commande pour voir quand."
-
-#: src/Words/PaidBackWords.php:77
-msgid "This deck is being marked or decided in another window. Reload the order in a moment to see how it went."
-msgstr "Cette planche est en train d’être marquée ou décidée dans une autre fenêtre. Rechargez la commande dans un instant pour voir le résultat."
-
-#: src/Words/PaidBackWords.php:78
-msgid "WooCommerce couldn't record the deck's refund, so it isn't marked as paid back. Check the order's notes, then try again."
-msgstr "WooCommerce n’a pas pu enregistrer le remboursement de la planche, qui n’est donc pas marquée comme remboursée. Consultez les notes de la commande, puis réessayez."
-
-#: src/Words/ProofWords.php:147
-msgid "Your graphic is too low in resolution to print at this size. Make it smaller on the deck step, with Smaller or Fit to deck."
-msgstr "La résolution de votre image est trop basse pour l’imprimer à cette taille. Réduisez-la à l’étape de la planche, avec Plus petit ou Ajuster à la planche."
-
-#: src/Words/ProofWords.php:148
-msgid "Check the proof, then tick each box under it to add this build to your cart."
-msgstr "Vérifiez l’épreuve, puis cochez chaque case en dessous pour ajouter ce montage à votre panier."
-
-#: src/Words/ReviewWords.php:272
-msgid "Refused. Nothing was paid back, as the payment method can't send refunds. Pay the shopper back yourself, then mark it paid back."
-msgstr "Refusée. Rien n’a été remboursé, car le mode de paiement ne peut pas envoyer de remboursement. Remboursez le client vous-même, puis marquez-la comme remboursée."
-
-#: src/Words/ReviewWords.php:282
-msgid "The deck isn't refunded yet, as the payment method can't send refunds. Pay the shopper back yourself, then press Mark as paid back in the Your own graphic box, which records the refund."
-msgstr "La planche n’est pas encore remboursée, car le mode de paiement ne peut pas envoyer de remboursement. Remboursez le client vous-même, puis appuyez sur Marquer comme remboursée dans la boîte Votre propre image, ce qui enregistre le remboursement."
-
-#: src/Words/UnpaidWords.php:32
-msgid "Approve for print; the order isn't paid yet"
-msgstr "Approuver pour l’impression ; la commande n’est pas encore payée"
-
-#: src/Words/UnpaidWords.php:43
-msgid "This order isn't paid yet. A deck printed for an order that is never paid can't be sold to anyone else."
-msgstr "Cette commande n’est pas encore payée. Une planche imprimée pour une commande jamais payée ne peut être vendue à personne d’autre."
-
-#: src/Words/UnpaidWords.php:52
-msgid "The shop approved your graphic. Your deck goes to print once your payment is received."
-msgstr "La boutique a approuvé votre image. Votre planche part à l’impression une fois votre paiement reçu."
-
-#. translators: %s: the graphic's resolution at its printed size, such as 300.
-#: templates/admin/order-graphic.php:64
-#, php-format
-msgid "Prints at %s DPI at its placed size."
-msgstr "S’imprime à %s PPP à la taille où elle est placée."
-
-#. translators: %s: the graphic's resolution at its printed size, such as 300.
-#: templates/admin/order-graphic.php:67
-#, php-format
-msgid "Would print at %s DPI at its placed size, once approved."
-msgstr "S’imprimerait à %s PPP à la taille où elle est placée, une fois approuvée."
-
-#: templates/admin/order-graphic.php:97
-msgid "Mark as paid back"
-msgstr "Marquer comme remboursée"
-
-#: templates/admin/order-graphic.php:98
-msgid "Press it once you have paid the shopper back for the deck. It records the deck's refund in WooCommerce."
-msgstr "Appuyez une fois que vous avez remboursé la planche au client. Le remboursement de la planche est alors enregistré dans WooCommerce."
-
-#: templates/builder/review.php:81
-msgid "I have seen that this image may print a little soft, and I want it printed as it is."
-msgstr "J’ai vu que cette image pourrait s’imprimer un peu floue, et je veux qu’elle soit imprimée telle quelle."
