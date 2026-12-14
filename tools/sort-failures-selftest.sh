@@ -93,7 +93,7 @@ check "the report is left as it was" 'cmp -s "$work/playwright.json" "$work/play
 check "a row names the flaky issue that holds its file and line" '[ "$(issue "$work/pw.out" ":30@")" = "#901" ]'
 check "a row names the flaky issue that holds its spec's title" '[ "$(issue "$work/pw.out" ":20@")" = "#902" ]'
 check "a line that only starts like the test's is not it, and no issue says there is none" '[ "$(issue "$work/pw.out" ":10@")" = "none: open one labelled flaky" ]'
-check "the header names the issue's column" 'head -1 "$work/pw.out" | grep -q "Flaky issue"'
+check "the header names the issue's column" '[[ "$(head -1 "$work/pw.out")" == *"Flaky issue"* ]]'
 
 rm -f "$work/once-count"
 # shellcheck disable=SC2034 # read by check's eval.
