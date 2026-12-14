@@ -6,7 +6,7 @@
  *
  * @package CreativeBranding\SkateboardBuilder
  *
- * @var list<array{uuid: string, name: string, picture: string|null, photo: string, total: string, ready: bool, saved: string, open: string|null}> $rows
+ * @var list<array{uuid: string, name: string, picture: string|null, photo: string, total: string, ready: bool, saved: string, open: string|null, graphic?: string}> $rows
  * @var string $action Where the forms post: this page.
  * @var array{uuid: string, name: string}|null $undo The build just deleted, which Undo puts back from the server's copy (D-231).
  * @var array{action: string, fields: array<string, string>}|null $compare Where the compare's form is sent, by GET so it works without JavaScript, with the fields that keep its address's query; null where there is no compare or fewer than two builds (#136, D-411).
@@ -83,9 +83,12 @@ use CreativeBranding\SkateboardBuilder\Service\UndoStore;
 					<?php echo wp_kses_post( $cbuild_row['photo'] ); ?>
 				<?php endif; ?>
 				<span class="cbuild-my-builds__name" id="<?php echo esc_attr( $cbuild_id ); ?>"><?php echo esc_html( $cbuild_row['name'] ); ?></span>
-				<?php if ( '' !== $cbuild_row['graphic'] ) : ?>
-					<?php // The shopper's own graphic, kept with the build (D-2268). ?>
-					<span class="cbuild-my-builds__graphic"><?php echo esc_html( $cbuild_row['graphic'] ); ?></span>
+				<?php
+				// The shopper's own graphic, kept with the build (D-2268): from 1.10.0, so none from a row 1.9.0 passes (D-1611).
+				$cbuild_graphic = $cbuild_row['graphic'] ?? '';
+				?>
+				<?php if ( '' !== $cbuild_graphic ) : ?>
+					<span class="cbuild-my-builds__graphic"><?php echo esc_html( $cbuild_graphic ); ?></span>
 				<?php endif; ?>
 			</th>
 			<td data-title="<?php esc_attr_e( 'Total today', 'creative-skateboard-builder' ); ?>">

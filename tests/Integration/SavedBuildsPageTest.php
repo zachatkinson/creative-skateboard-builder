@@ -119,6 +119,35 @@ final class SavedBuildsPageTest extends CartTestCase {
 		self::assertSame( array( 'The build is saved. It is listed below.' ), self::notices(), 'a build with no graphic says nothing of one' );
 	}
 
+	/**
+	 * The 1.10.0 audit's ALL-I-9: My builds' template says each key of a row it reads. A row as 1.9.0's caller passes
+	 * it, with no graphic, as a request begun before the update includes this template (D-1611), draws without one.
+	 */
+	public function test_a_row_as_the_previous_release_passes_it_draws_with_no_graphic(): void {
+		$rows    = array(
+			array(
+				'uuid'    => '5f0c6a5e-0000-4000-8000-000000000001',
+				'name'    => 'Street setup',
+				'picture' => null,
+				'photo'   => '',
+				'total'   => '',
+				'ready'   => false,
+				'saved'   => 'Saved today',
+				'open'    => null,
+			),
+		);
+		$action  = 'https://example.org/my-account/my-builds/';
+		$undo    = null;
+		$compare = null;
+		$said    = null;
+		$start   = null;
+		ob_start();
+		require CBUILD_PATH . 'templates/account/my-builds.php';
+		$page = (string) ob_get_clean();
+		self::assertStringContainsString( 'Street setup', $page );
+		self::assertStringNotContainsString( 'cbuild-my-builds__graphic', $page );
+	}
+
 	public function test_my_builds_is_an_account_endpoint_with_its_menu_item_before_log_out(): void {
 		self::assertSame( SavedBuildHooks::ENDPOINT, WC()->query->get_query_vars()['my-builds'] ?? null );
 		$items = wc_get_account_menu_items();

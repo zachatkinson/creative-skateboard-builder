@@ -12,3 +12,4 @@
 - An admin table's row action finds the form's field by its name, not by a selector built from it, so a name with quotes or brackets in it no longer stops the action (the 1.10.0 audit's ALL-I-12, #328).
 - A link to a part's stock on a product screen with no Inventory panel leaves the screen as it is, where it stopped the page's script (the 1.10.0 audit's ALL-I-13, #328).
 - The import screen prints each ID once: the export card's nonce and button no longer repeat the file form's `_wpnonce` and `submit` (the 1.10.0 audit's ALL-I-6, #328).
+- My builds draws a row without its graphic's line where a request begun on 1.9.0 gives it none, where it warned of a missing key during an update (the 1.10.0 audit's ALL-I-9, #328).
