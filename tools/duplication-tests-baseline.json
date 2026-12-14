@@ -166,7 +166,7 @@
 		"tests/e2e/builder-layout.spec.ts <-> tests/e2e/builder-layout.spec.ts (13 lines)",
 		"tests/e2e/builder-layout.spec.ts <-> tests/e2e/builder-layout.spec.ts (23 lines)",
 		"tests/e2e/builder-layout.spec.ts <-> tests/e2e/graphic-editor.spec.ts (13 lines)",
-		"tests/e2e/builder-store.spec.ts <-> tests/e2e/builder.spec.ts (14 lines)",
+		"tests/e2e/builder-store.spec.ts <-> tests/e2e/builder.spec.ts (18 lines)",
 		"tests/e2e/cart.spec.ts <-> tests/e2e/cart.spec.ts (13 lines)",
 		"tests/js/navigate.test.ts <-> tests/js/navigate.test.ts (7 lines)",
 		"tools/gate-domain-declares.php <-> tools/gate-domain-strings.php (27 lines)",
