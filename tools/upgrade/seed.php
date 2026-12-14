@@ -335,23 +335,30 @@ if ( 'graphic' === ( $cbuild_args[0] ?? '' ) || 'graphic-read' === ( $cbuild_arg
 		$token   = bin2hex( random_bytes( 16 ) );
 		$admin   = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
 		$graphic = new CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic( $token, 'user:' . (int) ( $admin[0] ?? 1 ), CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType::Png, 40, 30, (int) filesize( $plain ), new DateTimeImmutable( 'now', new DateTimeZone( 'UTC' ) ), 0 );
-		copy( $plain, (string) $files->path( $graphic->fileName() ) );
+		$path    = (string) $files->path( $graphic->fileName() );
+		copy( $plain, $path );
 		$store->add( $graphic );
-		echo is_file( $folder . $token . '.png' ) ? 'graphic:' . $token . "\n" : "graphic:not written by its token\n";
+		// Up to 1.9.0 the file is named by its token; from 1.10.0 by its stem, the token keyed by the site's name key
+		// (D-2807), so the name the old release wrote is what the update must keep (D-3240).
+		$name = basename( $path );
+		echo is_file( $folder . $name ) && str_starts_with( $path, $folder ) ? 'graphic:' . $token . ' ' . $name . "\n" : "graphic:not written in the folder\n";
 		return;
 	}
 	$token   = (string) ( $cbuild_args[1] ?? '' );
+	$name    = (string) ( $cbuild_args[2] ?? $token . '.png' );
 	$graphic = $store->find( $token );
 	if ( null === $graphic ) {
 		echo "graphic-read:no record\n";
 		return;
 	}
 	$said = array();
-	$said[] = $files->found( $graphic->fileName() ) === $folder . $token . '.png' ? 'found by its token' : 'not found by its token';
+	$said[] = $files->found( $graphic->fileName() ) === $folder . $name ? 'found by its name' : 'not found by its name';
 	$key    = CreativeBranding\SkateboardBuilder\Support\GraphicNameKey::current();
 	$stem   = null === $key ? null : CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicStem::of( $token, $key );
-	// From D-2807 the update makes no key; one is made by the first file stored, so none is here yet, and no new name.
-	$said[] = null === $stem || ! is_file( $folder . $stem . '.png' ) ? 'no new name' : 'renamed';
+	// From D-2807 the update makes no key and renames no file: a 1.9.0 file keeps its token's name, a 1.10.0 file the
+	// stem it was written under, and no copy under another name appears (D-3240).
+	$other  = array_filter( array( $token . '.png', null === $stem ? null : $stem . '.png' ), static fn ( ?string $one ): bool => null !== $one && $one !== $name );
+	$said[] = array() === array_filter( $other, static fn ( string $one ): bool => is_file( $folder . $one ) ) ? 'no new name' : 'renamed';
 	wp_set_current_user( (int) ( get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) )[0] ?? 0 ) );
 	$own    = $container->get( CreativeBranding\SkateboardBuilder\Service\OwnGraphics::class );
 	$served = $own->served( $token );
@@ -369,7 +376,7 @@ if ( 'graphic' === ( $cbuild_args[0] ?? '' ) || 'graphic-read' === ( $cbuild_arg
 	$gmt    = gmdate( 'Y-m-d H:i:s', time() - 8 * DAY_IN_SECONDS );
 	wp_update_post( array( 'ID' => (int) ( $posts[0] ?? 0 ), 'post_date_gmt' => $gmt, 'post_date' => get_date_from_gmt( $gmt ) ) );
 	$container->get( CreativeBranding\SkateboardBuilder\Service\GraphicPurge::class )->run( 0 );
-	$said[] = null === $store->find( $token ) && ! is_file( $folder . $token . '.png' ) ? 'expired' : 'not expired';
+	$said[] = null === $store->find( $token ) && ! is_file( $folder . $name ) ? 'expired' : 'not expired';
 	echo 'graphic-read:' . implode( ', ', $said ) . "\n";
 	return;
 }

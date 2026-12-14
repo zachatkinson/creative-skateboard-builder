@@ -402,10 +402,12 @@ if [ "$wheel" != none ]; then
 	[ "$again" = "wheel-read:781,1250,8281,#e2dcd9" ] || fail "after the update, the pale wheel $from read as ${wheel#* * } is $again, not its face: a refusal an older reader kept was used (#266)"
 	echo "   pale wheel: ${wheel#* * } on $from, ${again#wheel-read:} after the update."
 fi
-# The old release's graphic is read and served by its token's name, and expires with its file (D-2700).
+# The old release's graphic is read and served by the name it wrote it under, its token's up to 1.9.0 and its stem's from
+# 1.10.0, and expires with its file (D-2700, D-3240).
 if [ "$graphic" != none ]; then
-	again="$(wp eval-file "$here/tools/upgrade/seed.php" graphic-read "$graphic" | tail -n 1)"
-	[ "$again" = "graphic-read:found by its token, no new name, served, expired" ] || fail "after the update, $from's graphic $graphic was not read, served and expired by its name: $again"
+	read -r graphic_token graphic_name <<< "$graphic"
+	again="$(wp eval-file "$here/tools/upgrade/seed.php" graphic-read "$graphic_token" "$graphic_name" | tail -n 1)"
+	[ "$again" = "graphic-read:found by its name, no new name, served, expired" ] || fail "after the update, $from's graphic $graphic was not read, served and expired by the name $from wrote: $again"
 	echo "   graphic: $graphic, ${again#graphic-read:}."
 fi
 # My builds keeps its address: a shop that never saved the 1.9.0 field is at /my-builds/, its rules in place (#208,
