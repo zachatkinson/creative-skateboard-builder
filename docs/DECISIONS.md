@@ -1966,6 +1966,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3364 · The browser map follows every interface, and its refresh finds its run by GitHub's numbers · 2026-12-14](#d-3364--the-browser-map-follows-every-interface-and-its-refresh-finds-its-run-by-githubs-numbers--2026-12-14)
 - [D-3366 · Gate 9 holds a job whose token can write, not only one that names a secret · 2026-12-14](#d-3366--gate-9-holds-a-job-whose-token-can-write-not-only-one-that-names-a-secret--2026-12-14)
 - [D-3367 · A gate whose scanner dies says so, and the gates after it still run · 2026-12-14](#d-3367--a-gate-whose-scanner-dies-says-so-and-the-gates-after-it-still-run--2026-12-14)
+- [D-3368 · The update's seed gives a part its photo in one function, and the update's call reader walks the tokens once · 2026-12-14](#d-3368--the-updates-seed-gives-a-part-its-photo-in-one-function-and-the-updates-call-reader-walks-the-tokens-once--2026-12-14)
 
 ## The decisions
 
@@ -27454,5 +27455,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** One function, `scanned <gate> <command…>`, runs a scanner into `$hits`. Each scanner prints its findings and exits 0, so any other exit is a check that did not run: the gate says "could not be checked: php gate-….php exited N", fails, and the run goes on to the next gate. The five gates call it.
 
 **Tests.** `tools/gates-selftest.sh`: for each of the five, a php that exits 255, with gate 44 after it. Red before: "Gates self-test: gate 11's dead php did not name the gate and go on to gate 44:" and the same for 13, 27, 31 and 32.
+
+**Status:** Accepted.
+
+### D-3368 · The update's seed gives a part its photo in one function, and the update's call reader walks the tokens once · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-I-12 and ALL-I2-7. `tools/upgrade/seed.php`'s `bolts` and `wheel` each found the first preset of a 3D kit, drew a fixture photo, uploaded it and gave it to a part, in two copies 30 lines long; `tools/upgrade/calls.php`'s `cbuild_calls_in()` and `cbuild_calls_members_in()` each kept the namespace, the `use` lines, the braces and the classes they were inside, in two copies of the same walk. tools/duplication-tests-baseline.json held both, nine clones between them.
+
+**Decision.** `cbuild_seed_photo()` does the seed's step once, the part's role, the fixture and the name its arguments; `bolts` and `wheel` print what it returns as before. `cbuild_calls_walk()`, a generator over `cbuild_calls_tokens()`, keeps the walk's state and yields every other token with where it stands, a declaration with the class it declares; the two passes read only what each records. The baseline loses the clones that are gone (`--update`); one stays, `tests/Support/LayerFiles.php` and the seed drawing the same fixture photo, since the integration tests' support and a script `wp eval-file` runs on an old release share no file.
+
+**Tests.** No test, a tidy. The two call readers give the same result as before on all 1,302 PHP files of the tree (each compared against the previous copy), and PreviousCallsTest, PreviousReachesTest, PreviousMembersTest and PreviousContainerTest pass. The seed is run by `npm run upgrade`, in CI's update leg.
 
 **Status:** Accepted.

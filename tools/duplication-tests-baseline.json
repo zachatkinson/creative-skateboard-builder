@@ -115,7 +115,6 @@
 		"tests/Support/Fakes/InMemoryPartSlotKits.php <-> tests/Support/Fakes/VanishingKits.php (16 lines)",
 		"tests/Support/Fakes/InMemoryPartSlotKits.php <-> tests/Support/Fakes/VanishingKits.php (20 lines)",
 		"tests/Support/LayerFiles.php <-> tools/upgrade/seed.php (7 lines)",
-		"tests/Support/LayerFiles.php <-> tools/upgrade/seed.php (7 lines)",
 		"tests/Support/PreviousReaches.php <-> tools/upgrade/calls.php (6 lines)",
 		"tests/Support/PreviousReaches.php <-> tools/upgrade/calls.php (7 lines)",
 		"tests/Unit/Adapter/PictureRasterTest.php <-> tests/Unit/Adapter/PictureRasterTest.php (7 lines)",
@@ -280,7 +279,6 @@
 		"tools/upgrade/calls.php <-> tools/upgrade/calls.php (7 lines)",
 		"tools/upgrade/calls.php <-> tools/upgrade/calls.php (8 lines)",
 		"tools/upgrade/calls.php <-> tools/upgrade/calls.php (9 lines)",
-		"tools/upgrade/graph.php <-> tools/upgrade/straddle.php (15 lines)",
-		"tools/upgrade/seed.php <-> tools/upgrade/seed.php (10 lines)"
+		"tools/upgrade/graph.php <-> tools/upgrade/straddle.php (15 lines)"
 	]
 }
