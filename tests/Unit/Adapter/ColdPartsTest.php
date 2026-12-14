@@ -19,6 +19,11 @@ use PHPUnit\Framework\TestCase;
  */
 final class ColdPartsTest extends TestCase {
 
+	// Cleared before as well as after, so a record a test reads exactly holds its own calls alone (ALL-K-5).
+	protected function setUp(): void {
+		unset( $GLOBALS['cbuild_test_cache'], $GLOBALS['cbuild_test_primed'] );
+	}
+
 	protected function tearDown(): void {
 		unset( $GLOBALS['cbuild_test_cache'], $GLOBALS['cbuild_test_primed'] );
 	}

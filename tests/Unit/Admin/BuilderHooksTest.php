@@ -19,6 +19,11 @@ use PHPUnit\Framework\TestCase;
  */
 final class BuilderHooksTest extends TestCase {
 
+	// Cleared before as well as after, so a record a test reads exactly holds its own calls alone (ALL-K-5).
+	protected function setUp(): void {
+		unset( $GLOBALS['cbuild_test_styles'], $GLOBALS['cbuild_test_style_calls'] );
+	}
+
 	protected function tearDown(): void {
 		unset( $GLOBALS['cbuild_test_styles'], $GLOBALS['cbuild_test_style_calls'] );
 	}
