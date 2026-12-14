@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 use CreativeBranding\SkateboardBuilder\Admin\SettingsHooks;
 use CreativeBranding\SkateboardBuilder\Admin\SettingsPage;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintBand;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
@@ -448,11 +449,13 @@ final class SettingsPageTest extends IntegrationTestCase {
 		self::assertCount( PrintSettings::REASONS_MOST, PrintSettings::read( $stored )->reasons() );
 	}
 
-	// A3 (D-2200, D-2503): the printing's six settings are drawn in their own card, saved with the terms, the reasons with
-	// their lines; one sent wrong is said again beside its field and nothing is saved; a form without them keeps them.
+	// A3 (D-2200, D-2503): the printing's seven settings are drawn in their own card, saved with the terms, the reasons
+	// with their lines; one sent wrong is said again beside its field and nothing is saved; a form without them keeps
+	// them. From 1.11.0 the least resolution to order is among them (#323, D-3182; the 1.11.0 audit's ALL-L3-18).
 	public function test_the_printing_settings_are_drawn_saved_and_refused_on_their_fields(): void {
 		$printing = array(
 			'graphic_print_dpi'    => '600',
+			'graphic_least_dpi'    => '75',
 			'graphic_lead_days'    => '14',
 			'graphic_white'        => 'white',
 			'graphic_print_type'   => 'jpeg',
@@ -464,6 +467,7 @@ final class SettingsPageTest extends IntegrationTestCase {
 		$this->page()->termsField( array( 'group' => 'printing' ) );
 		$defaults = (string) ob_get_clean();
 		self::assertMatchesRegularExpression( '/id="cbuild-terms-graphic_print_dpi"[^>]*value="300"/', $defaults, 'drawn with its default' );
+		self::assertMatchesRegularExpression( '/id="cbuild-terms-graphic_least_dpi"[^>]*value="' . PrintBand::SOFT . '"/', $defaults, 'the floor drawn with its default' );
 		self::assertStringContainsString( '<option value="wood"  selected=\'selected\'>Shows the wood</option>', $defaults );
 		self::assertMatchesRegularExpression( '/id="cbuild-terms-graphic_print_bleed"[^>]*value="0.125"/', $defaults );
 		// ALL-I-8 (D-2924): with no script the bleed's keypad has its decimal point and no field takes more than
@@ -480,11 +484,26 @@ final class SettingsPageTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'placeholder="The graphic uses art you don&#039;t own or have permission to print.' . "\n" . 'The graphic is too low in resolution to print well on the deck.' . "\n" . 'The graphic shows something the shop doesn&#039;t print."', $reasons[0] );
 		self::assertSame( 1, substr_count( $defaults, 'placeholder=' ), 'the one field with a placeholder' );
 
+		// What is kept of the printing's settings, by key, whatever order the option holds them in.
+		$kept     = static function ( array $from ) use ( $printing ): array {
+			$kept = array_intersect_key( $from, $printing );
+			ksort( $kept );
+			return $kept;
+		};
+		$expected = array(
+			'graphic_lead_days'   => 14,
+			'graphic_least_dpi'   => 75,
+			'graphic_print_bleed' => '0.25',
+			'graphic_print_dpi'   => 600,
+			'graphic_print_type'  => 'jpeg',
+			'graphic_refusals'    => "It uses a logo you don't own.\nIt is too soft to print.",
+			'graphic_white'       => 'white',
+		);
 		$this->terms( 'shop_manager', $printing );
 		$stored = get_option( Options::SETTINGS );
-		self::assertSame( array( 600, 14, 'white', 'jpeg', '0.25', "It uses a logo you don't own.\nIt is too soft to print." ), array_values( array_intersect_key( $stored, $printing ) ) );
+		self::assertSame( $expected, $kept( $stored ) );
 		self::assertArrayNotHasKey( 'graphic_print_colour', $stored, 'sRGB only: a colour sent is not kept (D-2503)' );
-		self::assertSame( array_values( array_intersect_key( $stored, $printing ) ), array_values( array_intersect_key( $this->service( \CreativeBranding\SkateboardBuilder\Port\PrintTerms::class )->settings()->values, $printing ) ), 'read back as stored' );
+		self::assertSame( $expected, $kept( $this->service( \CreativeBranding\SkateboardBuilder\Port\PrintTerms::class )->settings()->values ), 'read back as stored' );
 
 		$page = $this->terms( 'shop_manager', array( 'graphic_print_bleed' => '1/8' ) + $printing );
 		self::assertSame( $stored, get_option( Options::SETTINGS ), 'nothing saved' );
@@ -494,10 +513,18 @@ final class SettingsPageTest extends IntegrationTestCase {
 		self::assertSame( 1, substr_count( $drawn, 'aria-invalid="true"' ) );
 		self::assertStringContainsString( '<div class="notice notice-error inline" id="cbuild-terms-graphic_print_bleed-problem"><p>Type the bleed in inches, from 0 to 0.5, with up to three decimals, such as 0.125.</p></div>', $drawn );
 
+		// The floor past its most: refused on its own field, nothing saved.
+		$page = $this->terms( 'shop_manager', array( 'graphic_least_dpi' => (string) ( PrintBand::SHARP + 1 ) ) + $printing );
+		self::assertSame( $stored, get_option( Options::SETTINGS ), 'nothing saved: the floor' );
+		ob_start();
+		$page->termsField( array( 'group' => 'printing' ) );
+		$drawn = (string) ob_get_clean();
+		self::assertSame( 1, substr_count( $drawn, 'aria-invalid="true"' ) );
+		self::assertStringContainsString( '<div class="notice notice-error inline" id="cbuild-terms-graphic_least_dpi-problem"><p>Type a whole number from 50 to 200.</p></div>', $drawn );
+
 		$this->terms( 'shop_manager', array( 'discount' => '5' ) );
-		// ALL-T-4 (D-2965): all six stored, the reasons among them; the first six sent held the colour, which is never
-		// stored, so five were read.
-		self::assertSame( array( 600, 14, 'white', 'jpeg', '0.25', "It uses a logo you don't own.\nIt is too soft to print." ), array_values( array_intersect_key( get_option( Options::SETTINGS ), $printing ) ), 'a form without them keeps them' );
+		// ALL-T-4 (D-2965): all seven stored, the reasons and the floor among them, read by key.
+		self::assertSame( $expected, $kept( get_option( Options::SETTINGS ) ), 'a form without them keeps them' );
 	}
 
 	/**
