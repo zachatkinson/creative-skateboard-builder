@@ -598,13 +598,15 @@ test.describe( 'The builder with JavaScript', () => {
 		await page.route( isRoute, async ( route ) => {
 			await held;
 			const answer = await route.fetch().catch( () => null );
-			if ( ! answer ) {
+			// A request the page has given up on by now, Next's form having moved it on, has no answer to change: its
+			// fetch fails, or in Firefox its body is already disposed of when read.
+			const json = ( await answer?.json().catch( () => null ) ) as {
+				view?: { step?: { hasLead?: boolean; lead?: string } };
+			} | null;
+			if ( ! answer || ! json ) {
 				await route.abort( 'failed' ).catch( () => undefined );
 				return;
 			}
-			const json = ( await answer.json() ) as {
-				view?: { step?: { hasLead?: boolean; lead?: string } };
-			};
 			if ( json.view?.step ) {
 				json.view.step.hasLead = true;
 				json.view.step.lead = 'A lead the answer brings. '.repeat( 12 );
