@@ -92,3 +92,22 @@ export function movesFrom( page: Page ): {
 		count: () => moved,
 	};
 }
+
+/**
+ * Hold every state request until the test lets them go, then pass each on; a request the page gave up on meanwhile
+ * has no one to answer. Nine tests held the route the same way (D-3439).
+ *
+ * @param page The page.
+ * @return What lets the held requests go.
+ */
+export async function holdState( page: Page ): Promise< () => void > {
+	let release: () => void = () => undefined;
+	const held = new Promise< void >( ( done ) => {
+		release = done;
+	} );
+	await page.route( STATE, async ( route ) => {
+		await held;
+		await route.continue().catch( () => undefined );
+	} );
+	return () => release();
+}

@@ -1970,6 +1970,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3434 · Contrast and layout shifts are worked out once, in the tests' support, with the maths in Node · 2026-12-14](#d-3434--contrast-and-layout-shifts-are-worked-out-once-in-the-tests-support-with-the-maths-in-node--2026-12-14)
 - [D-3437 · The browser tests' copied plumbing has one home each under tests/e2e/support · 2026-12-14](#d-3437--the-browser-tests-copied-plumbing-has-one-home-each-under-testse2esupport--2026-12-14)
 - [D-3438 · The integration site's address is read from the lane, and a lane that sets only the browser port is refused · 2026-12-14](#d-3438--the-integration-sites-address-is-read-from-the-lane-and-a-lane-that-sets-only-the-browser-port-is-refused--2026-12-14)
+- [D-3439 · builder.spec.ts is split by job into eight specs, its shared helpers in support/builder.ts · 2026-12-14](#d-3439--builderspects-is-split-by-job-into-eight-specs-its-shared-helpers-in-supportbuilderts--2026-12-14)
 
 ## The decisions
 
@@ -27535,5 +27536,24 @@ The admin kit fixture's guide limit and message are held once. jscpd's tests bas
 **Context.** The 1.11.0 release audit's ALL-J2-13. Two specs wrote `localhost:8898` as a fallback, and the 3D spec reached the integration site at a fixed `:8899`. In lane 2 or 3 they reached lane 1's sites.
 
 **Decision.** `testsSite()` in `support/site.ts` reads `CBUILD_TESTS_PORT`, or 8899 where neither port is set. It throws where `CBUILD_PORT` names another lane and the tests port is unset. The `localhost:8898` fallbacks go, as Playwright's `baseURL` is always set.
+
+**Status:** Accepted.
+
+### D-3439 · builder.spec.ts is split by job into eight specs, its shared helpers in support/builder.ts · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-J-12. builder.spec.ts had grown to some 15,300 lines and 204 tests. The focused runner and the browser map read a spec as one unit, so a change to one step ran the whole file. No reader could hold it whole, and the audit's own reader could not either.
+
+**Decision.** The file's describes go by job into eight specs:
+
+- `builder.spec.ts` keeps the steps from a shopper's side.
+- `builder-hydration.spec.ts` holds the store before and while it hydrates, and the keyboard.
+- `builder-theme.spec.ts` holds the builder on a shop's theme.
+- `builder-layout.spec.ts` holds the layout and styles.
+- `builder-motion.spec.ts` holds motion and timing, and keeps the motion traces CI uploads.
+- `builder-board.spec.ts` holds the board picture.
+- `builder-saved.spec.ts` holds saved builds.
+- `builder-kit.spec.ts` holds a kit's own settings.
+
+A helper two specs use goes to `support/builder.ts`; one spec's own helper stays in it. The split is a script's, which moves every line and test title unchanged. The state route held until a test lets it go, which the split showed as a clone across two files, has one home in `support/state.ts`'s `holdState()`, and jscpd's tests baseline drops to 259. The browser map's titles and the shards' seconds follow each describe to its file until the next coverage run makes the map again.
 
 **Status:** Accepted.
