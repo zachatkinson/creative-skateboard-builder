@@ -30,6 +30,20 @@ final class WordPressText {
 	}
 
 	/**
+	 * Markup as a post may hold it, so far as a test can see: `wp_kses_post()`'s taking out of a script's, a style's or a
+	 * frame's tags (their text kept, as WordPress keeps it), of every `on…` attribute, and of a `javascript:` address's
+	 * protocol (the 1.11.0 release audit's ALL-K2-21). Its limit: any other tag a post does not allow (a form, say) is
+	 * kept, where WordPress takes it out; TextShimsTest holds the cases it answers to WordPress's own.
+	 *
+	 * @param string $html The markup.
+	 */
+	public static function posted( string $html ): string {
+		$html = (string) preg_replace( '#</?(script|style|iframe|object|embed)\b[^>]*>#i', '', $html );
+		$html = (string) preg_replace( '#\s+on[a-z]+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)#i', '', $html );
+		return (string) preg_replace( '#((?:href|src)\s*=\s*["\']?)\s*javascript:#i', '$1', $html );
+	}
+
+	/**
 	 * Text with its tags taken out, and a script's or a style's body with them: `wp_strip_all_tags()`.
 	 *
 	 * @param string $text   The text.

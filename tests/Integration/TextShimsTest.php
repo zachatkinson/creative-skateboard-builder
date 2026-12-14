@@ -51,6 +51,27 @@ final class TextShimsTest extends IntegrationTestCase {
 	}
 
 	/**
+	 * Markup the unit suite's `wp_kses_post()` answers for (ALL-K2-21).
+	 *
+	 * @return iterable<string, array{string}>
+	 */
+	public static function posts(): iterable {
+		yield 'markup a post allows' => array( '<p><b>Wax</b> the <a href="#rails">rails</a></p>' );
+		yield 'a script' => array( "<script>alert('x')</script>Grip" );
+		yield 'a handler' => array( '<b onclick="steal()">Wax</b>' );
+		yield 'a handler in single quotes' => array( "<a href=\"#\" onmouseover='steal()'>Rails</a>" );
+		yield 'a script address' => array( '<a href="javascript:steal()">Rails</a>' );
+		yield 'plain' => array( 'Deck: 8.25 in' );
+	}
+
+	/**
+	 * @dataProvider posts
+	 */
+	public function test_wp_kses_post_answers_as_wordpress_for_what_a_test_can_see( string $html ): void {
+		self::assertSame( wp_kses_post( $html ), WordPressText::posted( $html ) );
+	}
+
+	/**
 	 * @dataProvider texts
 	 */
 	public function test_wp_strip_all_tags_answers_as_wordpress( string $text ): void {

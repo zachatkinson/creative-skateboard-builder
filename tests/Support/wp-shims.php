@@ -18,9 +18,10 @@ if ( ! function_exists( 'esc_html' ) ) {
 		return \CreativeBranding\SkateboardBuilder\Tests\Support\WordPressText::escaped( $text );
 	}
 }
+// As WordPress's for what a test can see (WordPressText::posted(), ALL-K2-21).
 if ( ! function_exists( 'wp_kses_post' ) ) {
 	function wp_kses_post( string $html ): string {
-		return $html;
+		return \CreativeBranding\SkateboardBuilder\Tests\Support\WordPressText::posted( $html );
 	}
 }
 if ( ! function_exists( '__' ) ) {
@@ -182,7 +183,7 @@ if ( ! function_exists( 'sanitize_html_class' ) ) {
 }
 if ( ! function_exists( 'wp_login_url' ) ) {
 	function wp_login_url( string $redirect = '', bool $force_reauth = false ): string {
-		return 'https://shop.test/wp-login.php' . ( '' === $redirect ? '' : '?redirect_to=' . rawurlencode( $redirect ) );
+		return \CreativeBranding\SkateboardBuilder\Tests\Support\WordPressAddress::HOME . '/wp-login.php' . ( '' === $redirect ? '' : '?redirect_to=' . rawurlencode( $redirect ) );
 	}
 }
 
@@ -335,7 +336,7 @@ if ( ! function_exists( 'wc_get_page_id' ) ) {
 if ( ! function_exists( 'home_url' ) ) {
 	function home_url( string $path = '' ): string {
 		// A test names the site's address; the unit suite's shop otherwise.
-		return ( $GLOBALS['cbuild_test_home_url'] ?? 'https://shop.test' ) . $path;
+		return ( $GLOBALS['cbuild_test_home_url'] ?? \CreativeBranding\SkateboardBuilder\Tests\Support\WordPressAddress::HOME ) . $path;
 	}
 }
 if ( ! function_exists( 'rest_url' ) ) {
@@ -543,7 +544,7 @@ if ( ! function_exists( 'get_permalink' ) ) {
 	// A test names a post's address under its ID; any other is WordPress's plain one.
 	function get_permalink( mixed $post = 0 ): string|false {
 		$id = is_object( $post ) && isset( $post->ID ) ? (int) $post->ID : (int) $post;
-		return $GLOBALS['cbuild_test_permalinks'][ $id ] ?? 'https://shop.test/?p=' . $id;
+		return $GLOBALS['cbuild_test_permalinks'][ $id ] ?? \CreativeBranding\SkateboardBuilder\Tests\Support\WordPressAddress::HOME . '/?p=' . $id;
 	}
 }
 if ( ! function_exists( 'wp_validate_redirect' ) ) {
@@ -596,7 +597,7 @@ if ( ! function_exists( 'wp_date' ) ) {
 // (Admin\BuilderHooks, Check\ImageHost, FindingsTable, BuildTab\KeptRefusal and Form\Mount; TEST-1, D-2140).
 if ( ! function_exists( 'admin_url' ) ) {
 	function admin_url( string $path = '' ): string {
-		return 'https://shop.test/wp-admin/' . ltrim( $path, '/' );
+		return \CreativeBranding\SkateboardBuilder\Tests\Support\WordPressAddress::HOME . '/wp-admin/' . ltrim( $path, '/' );
 	}
 }
 if ( ! function_exists( 'get_edit_post_link' ) ) {
@@ -605,13 +606,13 @@ if ( ! function_exists( 'get_edit_post_link' ) ) {
 		if ( in_array( $post, $GLOBALS['cbuild_test_gone_posts'] ?? array(), true ) ) {
 			return null;
 		}
-		return 'https://shop.test/wp-admin/post.php?post=' . $post . ( 'display' === $context ? '&amp;' : '&' ) . 'action=edit';
+		return \CreativeBranding\SkateboardBuilder\Tests\Support\WordPressAddress::HOME . '/wp-admin/post.php?post=' . $post . ( 'display' === $context ? '&amp;' : '&' ) . 'action=edit';
 	}
 }
 if ( ! function_exists( 'wp_get_upload_dir' ) ) {
 	// A test names the uploads' address; WordPress's usual one otherwise.
 	function wp_get_upload_dir(): array {
-		return array( 'baseurl' => $GLOBALS['cbuild_test_uploads_url'] ?? 'https://shop.test/wp-content/uploads' );
+		return array( 'baseurl' => $GLOBALS['cbuild_test_uploads_url'] ?? \CreativeBranding\SkateboardBuilder\Tests\Support\WordPressAddress::HOME . '/wp-content/uploads' );
 	}
 }
 if ( ! function_exists( 'delete_transient' ) ) {
