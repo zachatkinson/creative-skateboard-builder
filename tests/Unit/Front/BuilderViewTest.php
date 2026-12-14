@@ -61,7 +61,7 @@ final class BuilderViewTest extends TestCase {
 	}
 
 	protected function tearDown(): void {
-		unset( $GLOBALS['cbuild_test_filters'] );
+		unset( $GLOBALS['cbuild_test_filters'], $GLOBALS['cbuild_test_titles'] );
 	}
 
 	/**
@@ -1361,7 +1361,6 @@ final class BuilderViewTest extends TestCase {
 			'none where the kit offers no AR'
 		);
 		self::assertNull( $banner( array( 'view_3d' => false ), $ready ), 'none without the 3D view' );
-		unset( $GLOBALS['cbuild_test_titles'] );
 	}
 
 	// Walkthrough D-4 (D-2771, D-2825): a deck sold from a kit with the deck required and the rest optional is a deck
