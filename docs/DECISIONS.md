@@ -1949,6 +1949,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3343 · A refusal in the admin in one red, by one property · 2026-12-14](#d-3343--a-refusal-in-the-admin-in-one-red-by-one-property--2026-12-14)
 - [D-3344 · A value put into a selector is escaped at every site · 2026-12-14](#d-3344--a-value-put-into-a-selector-is-escaped-at-every-site--2026-12-14)
 - [D-3345 · Each admin form and table mounts by itself, and a form that can't be drawn is given back · 2026-12-14](#d-3345--each-admin-form-and-table-mounts-by-itself-and-a-form-that-cant-be-drawn-is-given-back--2026-12-14)
+- [D-3346 · A fault in what the editor's chunk was asked is reported · 2026-12-14](#d-3346--a-fault-in-what-the-editors-chunk-was-asked-is-reported--2026-12-14)
 
 ## The decisions
 
@@ -27259,5 +27260,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 - **`mount()` gives the page back** where preparing or drawing throws: the lists released, the server's controls shown, the warning before leaving taken off, then the throw goes on to be reported. The stand-in and the give-back moved to `standInHeld()`, so `mount()` stays under gate 27's 60 lines.
 
 **Tests.** `admin-form-draw.test.ts`: "mounts the forms after one that throws, and reports why" (red before: "Error: The form a has no description the script can read.") and "gives the server's form back where DataForm can't be drawn" (red: "Error: not drawn"); `admin-form-table-view.test.ts` "mounts the tables after one that throws, and reports why" (red: "Error: The table a has no description the script can read.").
+
+**Status:** Accepted.
+
+### D-3346 · A fault in what the editor's chunk was asked is reported · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-H-8. `graphic-actions.ts` handled the chunk's failure to load (the 1.10.0 audit's ALL-H-3) but not a throw or rejection inside what it was asked: the upload, Remove and a drag returned promises nothing caught, so a fault there was an unhandled rejection with no report and the press lost silently.
+
+**Decision.** `.catch( reportError )` after both hand-overs, `using()` and `underway()`. A refusal is still the editor's to say; only a fault reaches the report.
+
+**Tests.** `graphic-actions.test.ts` "reports a fault in what the chunk was asked, a press or a drag, with no rejection unhandled". Red before: "expected "vi.fn()" to be called 2 times, but got 0 times".
 
 **Status:** Accepted.
