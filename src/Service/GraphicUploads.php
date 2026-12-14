@@ -161,7 +161,7 @@ final class GraphicUploads {
 	 * @param string $path  The file PHP received.
 	 * @param int    $bytes Its size.
 	 * @param int    $kit   The kit product's ID the shopper is building.
-	 * @param string $who   What the sender is counted as (`RateLimit::who()`).
+	 * @param string $who   What the sender is counted as (`Rest\Sender::who()`).
 	 * @throws GraphicRefused Where it is refused, with the reason's code.
 	 * @throws SpaceRefused Where the disk would keep less than the shop's margin free after it (D-2493).
 	 * @throws EditorRefused Where no image editor of the site can save its type (#294, D-2731).
