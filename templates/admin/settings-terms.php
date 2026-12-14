@@ -65,7 +65,9 @@ foreach ( $rows as $cbuild_row ) :
 					name="<?php echo esc_attr( $cbuild_name ); ?>"
 					class="large-text"
 					rows="4"
-					maxlength="<?php echo esc_attr( (string) $cbuild_max ); ?>"
+					<?php if ( $cbuild_max > 0 ) : ?>
+						maxlength="<?php echo esc_attr( (string) $cbuild_max ); ?>"
+					<?php endif; ?>
 					<?php if ( '' !== $cbuild_holder ) : ?>
 						placeholder="<?php echo esc_attr( $cbuild_holder ); ?>"
 					<?php endif; ?>

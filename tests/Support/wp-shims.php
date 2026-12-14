@@ -18,6 +18,11 @@ if ( ! function_exists( 'esc_html' ) ) {
 		return \CreativeBranding\SkateboardBuilder\Tests\Support\WordPressText::escaped( $text );
 	}
 }
+if ( ! function_exists( 'esc_textarea' ) ) {
+	function esc_textarea( string $text ): string {
+		return htmlspecialchars( $text, ENT_QUOTES, 'UTF-8' );
+	}
+}
 if ( ! function_exists( 'wp_kses_post' ) ) {
 	function wp_kses_post( string $html ): string {
 		return $html;
