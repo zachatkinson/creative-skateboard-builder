@@ -20,6 +20,8 @@
 	<arg name="encoding" value="utf-8"/>
 	<arg name="extensions" value="php"/>
 	<arg name="parallel" value="8"/>
+	<!-- The cache, read and written again whole, outgrew PHP's default 128 MB in 1.11.0 (D-3241). -->
+	<ini name="memory_limit" value="512M"/>
 	<!-- Zero warnings: a warning fails the run. -->
 	<arg name="warning-severity" value="1"/>
 	<arg name="error-severity" value="1"/>

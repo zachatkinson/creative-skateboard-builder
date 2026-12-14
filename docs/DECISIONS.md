@@ -1931,6 +1931,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3227 · The purge's page reads its orders once: what ended is said from what held() read · 2026-12-14](#d-3227--the-purges-page-reads-its-orders-once-what-ended-is-said-from-what-held-read--2026-12-14)
 - [D-3228 · A build's state reads its slots' kept parts in one query, inside work done together · 2026-12-14](#d-3228--a-builds-state-reads-its-slots-kept-parts-in-one-query-inside-work-done-together--2026-12-14)
 - [D-3240 · The update keeps a graphic's file under the name the old release wrote, its token's or its stem's · 2026-12-14](#d-3240--the-update-keeps-a-graphics-file-under-the-name-the-old-release-wrote-its-tokens-or-its-stems--2026-12-14)
+- [D-3241 · PHPCS runs with 512 MB, since its cache outgrew PHP's default · 2026-12-14](#d-3241--phpcs-runs-with-512-mb-since-its-cache-outgrew-phps-default--2026-12-14)
 
 ## The decisions
 
@@ -27009,5 +27010,13 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Context.** 1.11.0's first update run from 1.10.0, on CI (run 49260382755): "upgrade: the graphic was not recorded on 1.10.0: graphic:not written by its token". `tools/upgrade/seed.php` recorded a graphic on the old release and looked for its file under the token's name, as 1.9.0 wrote it (D-2700). From 1.10.0 a file is written under its stem, the token keyed by the site's name key (D-2807), so the seed's check, not the release, was wrong.
 
 **Decision.** The seed reports the name the old release wrote the file under (`graphic:<token> <name>`), and the read after the update holds that name: found by it, no copy under another name, served, and gone with the record when the retention runs. A 1.9.0 file keeps its token's name and a 1.10.0 file its stem's, and no update renames either.
+
+**Status:** Accepted.
+
+### D-3241 · PHPCS runs with 512 MB, since its cache outgrew PHP's default · 2026-12-14
+
+**Context.** On the landing tree with lane C's work, `composer lint` died in `PHP_CodeSniffer\Util\Cache::save()` with "Allowed memory size of 134217728 bytes exhausted" whenever `tmp/cache/phpcs.json` (10.7 MB) was there to read: a cold run passed and every warm run failed. CI starts cold, so only the lanes, the landing tree and the pre-commit hook met it.
+
+**Decision.** `phpcs.xml` sets `memory_limit` to 512M through its `<ini>` element, which PHPCS applies to its own run; the rules and what they find are unchanged. Plugin Check doesn't read `phpcs.xml` and is unaffected.
 
 **Status:** Accepted.
