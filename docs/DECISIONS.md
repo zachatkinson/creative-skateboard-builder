@@ -1969,6 +1969,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3412 · The editor's plain form is taken by GraphicFormAnswer, and GraphicForm's hook calls it · 2026-12-14](#d-3412--the-editors-plain-form-is-taken-by-graphicformanswer-and-graphicforms-hook-calls-it--2026-12-14)
 - [D-3413 · One call with PHP's warnings held off the page is Support\Quietly::run() · 2026-12-14](#d-3413--one-call-with-phps-warnings-held-off-the-page-is-supportquietlyrun--2026-12-14)
 - [D-3414 · The staff rule is asked with the order's own type everywhere, and the ticket reads the type's capability through it · 2026-12-14](#d-3414--the-staff-rule-is-asked-with-the-orders-own-type-everywhere-and-the-ticket-reads-the-types-capability-through-it--2026-12-14)
+- [D-3415 · The suite's mailer made again takes the old mailer's hooks off first · 2026-12-14](#d-3415--the-suites-mailer-made-again-takes-the-old-mailers-hooks-off-first--2026-12-14)
 - [D-3416 · The folder's print files are listed by PrintFile::of() · 2026-12-14](#d-3416--the-folders-print-files-are-listed-by-printfileof--2026-12-14)
 - [D-3417 · A deck line's review is read from its meta in one place, Support\ReviewMeta · 2026-12-14](#d-3417--a-deck-lines-review-is-read-from-its-meta-in-one-place-supportreviewmeta--2026-12-14)
 - [D-3418 · Site Health's graphics section reads the settings card's labels · 2026-12-14](#d-3418--site-healths-graphics-section-reads-the-settings-cards-labels--2026-12-14)
@@ -27494,6 +27495,16 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** `Support\StaffSeesOrder`, new in 1.11.0 since `StaffSeesGraphic` is shipped (D-1351), asks `StaffSeesGraphic::may()` with the order's own type: `of()` from an order, `byId()` from an ID, false where there is no such order. The boxes, the decisions, the graphics' staff port and the ticket ask it; the ticket keeps `manage_woocommerce` beside it, as WooCommerce does (PageController.php:67).
 
 **Tests.** Two `OneReaderTest` cases: `get_post_type_object(` in `StaffSeesGraphic.php` alone, and `StaffSeesGraphic::may(` in `StaffSeesOrder.php` alone. Red before: "+'src/Order/TicketPage.php'" and "+'src/Adapter/WooGraphicStaff.php', +'src/Order/BuildBox.php', +'src/Order/GraphicReviewActions.php', +'src/Order/GraphicReviewBox.php'". `GraphicReviewTest`'s order clerk case and `WorkshopTest`'s hold the behaviour.
+
+**Status:** Accepted.
+
+### D-3415 · The suite's mailer made again takes the old mailer's hooks off first · 2026-12-14
+
+**Context.** CI's HPOS sync leg on f7f23ac9 failed `OrderEmailTest::test_a_plain_text_email_says_the_build_in_words_and_its_lead_time_and_notice_once` at :112, "Failed asserting that 2 is identical to 1": the lead time said twice. Lane E's ALL-P-10 (D-3278) made `OrderEmailTest` build the mailer with `IntegrationTestCase::freshMailer()`, which empties `WC_Emails::$instance` and builds a new one, but left the old instance's hooks on (`WC_Emails::__construct()`, includes/class-wc-emails.php:243-266, WooCommerce 11.3.1). Where the mailer the suite began with was built before the suite saved its hooks, its hooks are put back before every test, and the new mailer's are added beside them: `order_details` ran twice, and the build's notes after the table with it. On the legs where the first mailer was built inside a test, its hooks were lost at that test's end, so the second set never met the first.
+
+**Decision.** `freshMailer()` takes every callback of a `WC_Emails` or `WC_Email` object off `$wp_filter` before it empties the instance, so the new mailer's are the only ones, on every leg. The test's count is not changed.
+
+**Tests.** `OrderEmailTest::test_the_mailer_made_again_hooks_the_orders_details_once`: a mailer made again within a test, as the first one kept its hooks, has `order_details` once. Red before, on the HPOS sync leg: "Failed asserting that 2 is identical to 1", OrderEmailTest.php:121. Green with `OrderEmailTest`, `GraphicReviewTest` and `GraphicEmailsTest`, the three classes that call it, on the sync and the plain legs.
 
 **Status:** Accepted.
 
