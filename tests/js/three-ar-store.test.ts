@@ -3,12 +3,21 @@
  * own test says Quick Look, AR's chunk is loaded and its model made before the button shows (D-903, D-908, D-1038);
  * the press opens it; the view's close gives everything back; a chunk that fails says so (D-912).
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+	afterEach,
+	beforeEach,
+	describe,
+	expect,
+	it,
+	onTestFinished,
+	vi,
+} from 'vitest';
 import { setConfig, setElement, stores } from './support/interactivity';
 import { NAME } from '../../assets/src/builder/name';
 import { reset } from '../../assets/src/builder/reset';
 import '../../assets/src/builder/view';
 import { scene } from './support/scene';
+import { putBack } from './support/put-back';
 
 const quick = {
 	changed: vi.fn(),
@@ -33,8 +42,13 @@ const back = vi.fn();
  */
 function hear(): unknown[] {
 	const heard: unknown[] = [];
-	document.addEventListener( 'cbuild:ar', ( event ) =>
-		heard.push( ( event as CustomEvent ).detail )
+	// Taken off once the test has finished, so a later test hears only its own (ALL-L5-6).
+	const listening = new AbortController();
+	onTestFinished( () => listening.abort() );
+	document.addEventListener(
+		'cbuild:ar',
+		( event ) => heard.push( ( event as CustomEvent ).detail ),
+		{ signal: listening.signal }
 	);
 	return heard;
 }
@@ -214,6 +228,8 @@ beforeEach( () => {
 		said: '',
 	};
 	coder.qr.mockReturnValue( 'data:image/svg+xml;base64,QR' );
+	putBack( window, 'matchMedia' );
+	putBack( HTMLDialogElement.prototype, 'showModal' );
 	window.matchMedia = vi.fn( ( query: string ) => ( {
 		matches: '(pointer: fine)' === query && fine,
 	} ) ) as never;
@@ -943,6 +959,7 @@ describe( 'See it at real size', () => {
 			page();
 			state.ar.link = 'https://shop.test/b/';
 			const written = vi.fn( () => Promise.resolve() );
+			putBack( window.navigator, 'clipboard' );
 			Object.defineProperty( window.navigator, 'clipboard', {
 				configurable: true,
 				value: { writeText: written },
@@ -1194,6 +1211,7 @@ describe( 'See it at real size', () => {
 			const heard = hear();
 			page();
 			const permissions = { query: vi.fn() };
+			putBack( window.navigator, 'permissions' );
 			Object.defineProperty( window.navigator, 'permissions', {
 				configurable: true,
 				value: permissions,
@@ -1224,8 +1242,6 @@ describe( 'See it at real size', () => {
 			xrNeeds().denied();
 			await actions.three();
 			expect( state.ar.denied ).toBe( false );
-			delete ( window.navigator as { permissions?: unknown } )
-				.permissions;
 		} );
 
 		it( 'says nothing where the page has no line for a declined camera', async () => {

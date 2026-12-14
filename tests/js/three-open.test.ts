@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NeutralToneMapping, SRGBColorSpace, Texture } from 'three';
 import { scene } from './support/scene';
 import { COLOURS } from '../../assets/src/builder/three/materials';
+import { putBack } from './support/put-back';
 
 const made = vi.hoisted( () => ( {
 	renderers: [] as Record< string, unknown >[],
@@ -154,6 +155,8 @@ afterEach( () => {
 	document.documentElement.removeAttribute( 'data-cbuild-probe' );
 	delete ( window as Window & { cbuildProbe?: unknown } ).cbuildProbe;
 	Reflect.deleteProperty( window.navigator, 'deviceMemory' );
+	// The canvases a test put on the page go with it (ALL-L5-6).
+	document.body.innerHTML = '';
 } );
 
 /** The WebGL 2 context the canvas gives, a stand-in. */
@@ -362,6 +365,7 @@ describe( 'open', () => {
 	} );
 
 	it( 'caps the pixel ratio on a device with little memory', () => {
+		putBack( window, 'devicePixelRatio' );
 		Object.defineProperty( window, 'devicePixelRatio', {
 			configurable: true,
 			value: 3,
@@ -374,10 +378,6 @@ describe( 'open', () => {
 		} );
 		opened();
 		expect( made.ratios.at( -1 ) ).toBe( 1.5 );
-		Object.defineProperty( window, 'devicePixelRatio', {
-			configurable: true,
-			value: 1,
-		} );
 	} );
 
 	// The options audit's T2 (D-660): the place the store names is the stage's first.

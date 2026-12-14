@@ -10,6 +10,7 @@ import { NAME } from '../../assets/src/builder/name';
 import { reset } from '../../assets/src/builder/reset';
 import '../../assets/src/builder/view';
 import { scene } from './support/scene';
+import { putBack } from './support/put-back';
 
 const drawn = {
 	show: vi.fn(),
@@ -117,6 +118,8 @@ beforeEach( () => {
 	(
 		window as unknown as { requestIdleCallback?: Idle }
 	 ).requestIdleCallback = idle;
+	putBack( window, 'matchMedia' );
+	putBack( Element.prototype, 'scrollIntoView' );
 	window.matchMedia = vi.fn( () => ( { matches: false } ) ) as never;
 	Element.prototype.scrollIntoView = vi.fn();
 } );

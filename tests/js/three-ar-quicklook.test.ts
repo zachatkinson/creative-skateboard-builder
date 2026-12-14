@@ -22,6 +22,7 @@ import {
 	type Offer,
 } from '../../assets/src/builder/three/ar/fragment';
 import { MOVE } from '../../assets/src/builder/three/director';
+import { putBack } from './support/put-back';
 
 const LINK = 'https://shop.example/build/?cbuild%5Bdeck%5D=11';
 
@@ -690,6 +691,8 @@ describe( 'quickLook', () => {
 
 		beforeEach( () => {
 			created = [];
+			putBack( URL, 'createObjectURL' );
+			putBack( URL, 'revokeObjectURL' );
 			URL.createObjectURL = vi.fn( ( blob: Blob ) => {
 				created.push( blob );
 				return `blob:https://shop.example/${ created.length }`;

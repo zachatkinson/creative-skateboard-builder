@@ -1970,6 +1970,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3450 · The builder's init listeners end at reset(), and the tests no longer step around them · 2026-12-14](#d-3450--the-builders-init-listeners-end-at-reset-and-the-tests-no-longer-step-around-them--2026-12-14)
 - [D-3451 · Vitest puts back each test's spies, globals and environment, and what it can't is put back in afterEach or finally · 2026-12-14](#d-3451--vitest-puts-back-each-tests-spies-globals-and-environment-and-what-it-cant-is-put-back-in-aftereach-or-finally--2026-12-14)
 - [D-3452 · A Build tab row is named one way, by its label trimmed or else its key, for its heading and its move · 2026-12-14](#d-3452--a-build-tab-row-is-named-one-way-by-its-label-trimmed-or-else-its-key-for-its-heading-and-its-move--2026-12-14)
+- [D-3453 · A property a Vitest test gives the page is put back by its own descriptor, and the store's state starts each test from its first values · 2026-12-14](#d-3453--a-property-a-vitest-test-gives-the-page-is-put-back-by-its-own-descriptor-and-the-stores-state-starts-each-test-from-its-first-values--2026-12-14)
 
 ## The decisions
 
@@ -27508,5 +27509,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** One exported `rowName( row )` in `build-rows.ts`: the label trimmed, or the key where the label is empty or only spaces. The heading and the announcement both use it. A row with no key, the guide's, is still named by its legend in the announcement, as before. The test that pinned the two selectors to literals now reads `build-headings.ts` and holds that it imports both from `build-rows` and copies neither (ALL-L4-9).
 
 **Tests.** `build-tab.test.ts`, "names a row with no label by its key, as its heading does, …". Red before the fix: `expected "vi.fn()" to be called with arguments: [ 'k2 is now slot 2 of 3.' ]`, received `" is now slot 2 of 3."`. Break for the selectors' test: `build-headings.ts` writing `'.cbuild-kit-row'` itself, "expected '/**…' not to contain '.cbuild-kit-row'".
+
+**Status:** Accepted.
+
+### D-3453 · A property a Vitest test gives the page is put back by its own descriptor, and the store's state starts each test from its first values · 2026-12-14
+
+**Context.** ALL-L5-5 and ALL-L5-6 (the 1.11.0 release audit): the 3D, AR and start tests set `devicePixelRatio`, `matchMedia`, `scrollIntoView`, `toBlob`, `showModal`, `URL.createObjectURL`, the navigator's `clipboard` and `permissions` and the document's `currentScript` by hand, and put few of them back, some at the end of the body. `store.test.ts` reset five of the state's fields, so the rest carried from test to test under the shuffle, and `store-start.test.ts` handed every test one `START` the store changes in place.
+
+**Decision.** `tests/js/support/put-back.ts`'s `putBack( target, key )` keeps the property's own descriptor, or its absence, and puts it back with `onTestFinished`, from a test or its `beforeEach`. Each site above calls it before it writes. `start-match` deletes the document's own `currentScript`, so the browser's answers again, where it defined a second one. The AR tests' `cbuild:ar` listener and three-stage's stages end with their test, and three-open's canvases go in its `afterEach`. `store.test.ts` keeps the state's writable fields as the store starts them, before any test, and every test starts from a copy; `store-start.test.ts` gives each test its own copy of `START`.
+
+**Tests.** The suite passes in two shuffled runs. This puts state back and changes no assertion, so there is no red run.
 
 **Status:** Accepted.

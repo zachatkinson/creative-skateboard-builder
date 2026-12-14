@@ -83,10 +83,8 @@ beforeEach( () => {
 afterEach( () => {
 	vi.unstubAllGlobals();
 	document.body.innerHTML = '';
-	Object.defineProperty( document, 'currentScript', {
-		configurable: true,
-		get: () => null,
-	} );
+	// The document's own currentScript goes, so the browser's answers again (ALL-L5-6).
+	Reflect.deleteProperty( document, 'currentScript' );
 } );
 
 it( "copies Add to cart's font, and its padding with the borders' difference made up", async () => {

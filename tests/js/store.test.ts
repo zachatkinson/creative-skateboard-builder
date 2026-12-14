@@ -136,6 +136,18 @@ function wrapped(): HTMLElement {
 	return root;
 }
 
+/**
+ * The state's own fields as the store starts them, before any test: each test starts from them, not from what the
+ * tests before it left (ALL-L5-5). A field read through a getter is the store's to work out, and is left alone.
+ */
+const INITIAL = Object.entries(
+	Object.getOwnPropertyDescriptors( state )
+).flatMap( ( [ key, field ] ) =>
+	'value' in field && field.writable
+		? [ [ key, structuredClone( field.value ) ] as const ]
+		: []
+);
+
 beforeEach( () => {
 	vi.useFakeTimers();
 	reset();
@@ -146,11 +158,11 @@ beforeEach( () => {
 		locale: 'fr_CA',
 		title: TITLE,
 	} );
+	for ( const [ key, value ] of INITIAL ) {
+		( state as unknown as Record< string, unknown > )[ key ] =
+			structuredClone( value );
+	}
 	state.view = START;
-	state.pending = false;
-	state.status = '';
-	state.added = false;
-	state.missing = '';
 	document.title = 'Build a complete - Shop';
 	fetched = [];
 	reply = () => answer( NEXT );

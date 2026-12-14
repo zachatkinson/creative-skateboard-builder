@@ -18,6 +18,7 @@ import {
 	trickOf,
 } from '../../assets/src/builder/picture';
 import { scene } from './support/scene';
+import { putBack } from './support/put-back';
 
 const drawn = {
 	show: vi.fn(),
@@ -105,6 +106,8 @@ beforeEach( () => {
 		picture: { turnable: true, turned: false },
 		scene: scene(),
 	};
+	putBack( window, 'matchMedia' );
+	putBack( Element.prototype, 'scrollIntoView' );
 	window.matchMedia = vi.fn( () => ( { matches: false } ) ) as never;
 	// jsdom has no scrolling: the open view's canvas is brought on to the screen a frame after it opens (D-523).
 	Element.prototype.scrollIntoView = vi.fn();

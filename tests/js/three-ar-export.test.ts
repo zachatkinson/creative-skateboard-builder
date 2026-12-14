@@ -28,6 +28,7 @@ import {
 import { SLOTS } from '../../assets/src/builder/three/scene';
 import { scene } from './support/scene';
 import { readUsdz } from './support/usdz';
+import { putBack } from './support/put-back';
 
 const none: Textures = { load: () => null };
 
@@ -161,6 +162,7 @@ beforeEach( () => {
 			return pen( this, kind );
 		} as unknown as typeof HTMLCanvasElement.prototype.getContext
 	);
+	putBack( HTMLCanvasElement.prototype, 'toBlob' );
 	HTMLCanvasElement.prototype.toBlob = function (
 		done: BlobCallback,
 		type?: string

@@ -44,7 +44,8 @@ async function fresh( more = '' ) {
 	} );
 	const { state, actions, callbacks } = support.stores.get( NAME )!
 		.definition as Defined;
-	state.view = START;
+	// A copy each test: the store changes a view in place, which would change START for the next (ALL-L5-6).
+	state.view = structuredClone( START );
 	document.body.innerHTML = `<div class="cbuild"><h2 class="cbuild__heading" tabindex="-1">Step</h2>${ more }<a class="cbuild-plain" href="/?cbuild%5Bstep%5D=deck&w=1">Width</a></div>`;
 	support.setElement( document.querySelector< HTMLElement >( '.cbuild' ) );
 	callbacks.init();

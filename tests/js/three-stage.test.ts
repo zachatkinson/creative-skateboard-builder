@@ -35,6 +35,7 @@ import type { Drawing, Needs } from '../../assets/src/builder/three/needs';
 import { stage } from '../../assets/src/builder/three/stage';
 import { COLOURS } from '../../assets/src/builder/three/materials';
 import { scene } from './support/scene';
+import { putBack } from './support/put-back';
 
 type Seen = ( entries: { isIntersecting: boolean }[] ) => void;
 
@@ -118,6 +119,11 @@ function pointer(
  *
  * @param more What the test changes.
  */
+/**
+ * Each stage a test opened, closed after it, so its listener on the page goes with it (ALL-L5-6).
+ */
+const stages: Array< { close: () => void } > = [];
+
 function open( more: Partial< Needs > = {} ) {
 	const renderer = drawing();
 	const failed = vi.fn();
@@ -130,6 +136,7 @@ function open( more: Partial< Needs > = {} ) {
 		failed,
 		...more,
 	} );
+	stages.push( shown );
 	return {
 		shown,
 		renderer,
@@ -190,6 +197,7 @@ beforeEach( () => {
 } );
 
 afterEach( () => {
+	stages.splice( 0 ).forEach( ( shown ) => shown.close() );
 	vi.useRealTimers();
 	document.body.innerHTML = '';
 	Object.defineProperty( document, 'hidden', {
@@ -572,6 +580,7 @@ describe( 'stage', () => {
 		Object.defineProperty( renderer.domElement, 'clientHeight', {
 			value: 300,
 		} );
+		putBack( window, 'devicePixelRatio' );
 		Object.defineProperty( window, 'devicePixelRatio', {
 			configurable: true,
 			value: 3,
@@ -579,10 +588,6 @@ describe( 'stage', () => {
 		resized!();
 		expect( renderer.sizes.at( -1 ) ).toEqual( [ 400, 300, false ] );
 		expect( renderer.ratios.at( -1 ) ).toBe( 1.5 );
-		Object.defineProperty( window, 'devicePixelRatio', {
-			configurable: true,
-			value: 1,
-		} );
 	} );
 
 	it( 'sizes nothing again for a size that has not changed', () => {
@@ -1153,6 +1158,8 @@ describe( 'stage', () => {
 			other.shown.close();
 			expect( cancelled ).toEqual( [ 7 ] );
 		} finally {
+			// Closed while the window still has its idle callbacks, which the stage hands back.
+			stages.splice( 0 ).forEach( ( shown ) => shown.close() );
 			window.requestIdleCallback = was.request;
 			window.cancelIdleCallback = was.cancel;
 		}
@@ -2559,8 +2566,6 @@ describe( 'stage, to the letter', () => {
 		const off = controls.mock.calls.map( ( [ type ] ) => type );
 		expect( off ).toContain( 'start' );
 		expect( off ).toContain( 'change' );
-		page.mockRestore();
-		controls.mockRestore();
 	} );
 
 	it( 'keeps no part once closed, an empty slot among them, and draws none after', () => {
