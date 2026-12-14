@@ -1956,6 +1956,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3350 · The shard times are weighed again, the browser's by a tool of their own, and a plan fails once they are a quarter stale · 2026-12-14](#d-3350--the-shard-times-are-weighed-again-the-browsers-by-a-tool-of-their-own-and-a-plan-fails-once-they-are-a-quarter-stale--2026-12-14)
 - [D-3351 · The API snapshot reads the graphic's refusal codes and emails, and the layer's place where it is now written · 2026-12-14](#d-3351--the-api-snapshot-reads-the-graphics-refusal-codes-and-emails-and-the-layers-place-where-it-is-now-written--2026-12-14)
 - [D-3352 · Every workflow runs its steps in bash with pipefail, Dependabot reads the composite actions, Infection's excludes exist, and the pull request asks for the changelog · 2026-12-14](#d-3352--every-workflow-runs-its-steps-in-bash-with-pipefail-dependabot-reads-the-composite-actions-infections-excludes-exist-and-the-pull-request-asks-for-the-changelog--2026-12-14)
+- [D-3353 · A port's lane and the lane's own lock are read from tools/ports.sh alone · 2026-12-14](#d-3353--a-ports-lane-and-the-lanes-own-lock-are-read-from-toolsportssh-alone--2026-12-14)
 
 ## The decisions
 
@@ -27344,5 +27345,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** `defaults: run: shell: bash` in all five workflows (`bash --noprofile --norc -eo pipefail`), which makes gate 24's reading true; the two steps that set pipefail by hand drop it. `sed -n 1p` in wp-env-site.sh reads the whole stream. Dependabot's entry takes `directories: ["/", "/.github/actions/*"]`. The three stale excludes go. The template gains a "Before ready" checkbox for the assembled changelog. A unit test, `tests/Unit/Tools/RepositoryConfigTest.php`, holds each of them, the excludes against `src/` so a stale one cannot later hide a new file of its name.
 
 **Tests.** `RepositoryConfigTest`: red before with eight failures, the first "test_every_file_infection_leaves_out_exists: Failed asserting that two arrays are identical" (`Admin/Settings/Said.php`, `Admin/PartSpecs/Part.php`, `Admin/PartSpecs/InBuilder.php`), then dependabot's, each workflow's and the template's. `tools/workflow-lint.sh` (actionlint, zizmor): no findings.
+
+**Status:** Accepted.
+
+### D-3353 · A port's lane and the lane's own lock are read from tools/ports.sh alone · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-I-7 (minor). The port-to-lane table was written out in verify.sh, handback.sh and full-set.sh beside lane.sh's own, and the browser site's `:-8898` default again in upgrade.sh, phone.sh and lighthouserc.cjs, beside ports.sh's. A fourth lane or a moved port would have to find every copy.
+
+**Decision.** `tools/ports.sh`, which each of those scripts sources, gains `lane_of_port <port>` (lane.sh's table read backwards) and `in_own_lane <script> <args…>`, the run made again inside its lane unless it holds it, which verify.sh and handback.sh each wrote out. full-set.sh reads `lane_of_port`. upgrade.sh and phone.sh source ports.sh for the default; lighthouserc.cjs reads `CBUILD_LHCI_URL` alone, which `npm run lhci` always sets to the fixture's page on the lane's site. Playwright's config keeps its own default, as the TypeScript cannot source a shell file, and names it only for Firefox's home folder.
+
+**Tests.** `lane-ports-selftest.sh`: `lane_of_port` names each lane from the port `lane.sh` gives it, and nothing for 8899. Red before: "FAILED: lane_of_port names lane 1 from the port lane.sh gives it (ALL-I-7)". The rest is a move: `verify-selftest.sh`, `lane-selftest.sh`, `landing-selftest.sh` and `phone-selftest.sh` pass unchanged.
 
 **Status:** Accepted.

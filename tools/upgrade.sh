@@ -14,6 +14,8 @@
 # the newest release below this one is downloaded from the releases repository with gh.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# shellcheck source=tools/ports.sh
+source tools/ports.sh
 slug=creative-skateboard-builder
 # Every queue group the plugin files jobs in, as Install\QueueGroups::all() names them: its own and, from 1.7.0, the
 # upkeep jobs' (D-1767), and from 1.10.0 the print files' (D-2835). The update runs and checks each; it read the
@@ -324,7 +326,7 @@ if [ "$clean" = 1 ]; then
 	case "$kit_ids" in kit-ids:*) kit_ids="${kit_ids#kit-ids:}" ;; *) fail "the kits $from reads could not be listed: '$kit_ids'" ;; esac
 	[ -n "$kit_ids" ] || fail "$from reads no published kit to ask its state route of"
 	for kit in $kit_ids; do
-		curl -sf -o /dev/null "http://localhost:${CBUILD_PORT:-8898}/?rest_route=/cbuild/v1/kits/$kit/state" || fail "$from's state route did not answer for the kit $kit"
+		curl -sf -o /dev/null "http://localhost:${CBUILD_PORT}/?rest_route=/cbuild/v1/kits/$kit/state" || fail "$from's state route did not answer for the kit $kit"
 	done
 	# The admin screens that build the admin's form on the old release, opened as the shop's admin while the recorder
 	# hears them (B11, D-1540): the Builder page's tabs (Spec tables and a table's own page, Import and export, the
