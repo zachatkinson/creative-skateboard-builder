@@ -21,6 +21,7 @@ import {
 } from '../../assets/src/admin/form/table-view';
 import { post } from '../../assets/src/admin/form/table-actions';
 import { mount, roots, type Element } from './support/editor';
+import { FINDINGS, FINDINGS_TABLE } from './support/findings';
 
 const picked = {
 	name: 'cbuild_parts[]',
@@ -36,28 +37,10 @@ const picked = {
 	},
 };
 
-const rows: Record_[] = [
-	{ id: '1', part: 'Katie (DK-1)', link: '/a', kind: 'out', says: 'A' },
-	{ id: '2', part: 'Indy (TR-2)', link: '/b', kind: 'kept', says: 'B' },
-	{ id: '3', part: 'Spitfire', link: '', kind: 'out', says: 'C' },
-];
+const rows: Record_[] = FINDINGS;
 
 const table: TableDescription = {
-	id: 'cbuild-findings',
-	label: 'What the check found',
-	columns: [
-		{ id: 'part', label: 'Part', search: true, link: 'link' },
-		{
-			id: 'kind',
-			label: 'Kind',
-			search: false,
-			elements: [
-				{ value: 'out', label: 'Keeps a part out' },
-				{ value: 'kept', label: 'Kept out on purpose' },
-			],
-		},
-		{ id: 'says', label: 'What to fix', search: false },
-	],
+	...FINDINGS_TABLE,
 	rows,
 	perPage: 2,
 	search: 'Search by name or SKU',

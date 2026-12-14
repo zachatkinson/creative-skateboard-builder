@@ -800,6 +800,25 @@ describe( 'a closed group', () => {
 
 // Issue #23, seen once: the page moved after the jump, and the focused summary ended up above the viewport.
 describe( 'what was scrolled to', () => {
+	/**
+	 * The screen, with one element above the window, and the frames it waits on held to run by hand.
+	 *
+	 * @param id The element's id.
+	 */
+	const above = ( id: string ) => {
+		screen();
+		const frames: Array< () => void > = [];
+		const shown = document.getElementById( id ) as HTMLElement;
+		shown.getBoundingClientRect = () =>
+			( { top: -300, bottom: -270 } ) as DOMRect;
+		vi.spyOn(
+			document.defaultView as Window,
+			'requestAnimationFrame'
+		).mockImplementation( ( run: FrameRequestCallback ) =>
+			frames.push( () => run( 0 ) )
+		);
+		return { frames, shown };
+	};
 	const view = ( height: number ) => {
 		const frames: Array< () => void > = [];
 		return {
@@ -846,19 +865,7 @@ describe( 'what was scrolled to', () => {
 	} );
 
 	it( 'is the field, when the address names one', () => {
-		screen();
-		const frames: Array< () => void > = [];
-		const own = document.getElementById(
-			'cbuild-spec-deck-width'
-		) as HTMLElement;
-		own.getBoundingClientRect = () =>
-			( { top: -300, bottom: -270 } ) as DOMRect;
-		vi.spyOn(
-			document.defaultView as Window,
-			'requestAnimationFrame'
-		).mockImplementation( ( run: FrameRequestCallback ) =>
-			frames.push( () => run( 0 ) )
-		);
+		const { frames, shown: own } = above( 'cbuild-spec-deck-width' );
 		const { $ } = jQuery();
 		open( document, '#cbuild-spec-deck-width', $ );
 		scrolled.length = 0;
@@ -874,17 +881,7 @@ describe( 'what was scrolled to', () => {
 	} );
 
 	it( 'is the control focus moved to, when the address names the panel', () => {
-		screen();
-		const frames: Array< () => void > = [];
-		const first = document.getElementById( 'panel-first' ) as HTMLElement;
-		first.getBoundingClientRect = () =>
-			( { top: -300, bottom: -270 } ) as DOMRect;
-		vi.spyOn(
-			document.defaultView as Window,
-			'requestAnimationFrame'
-		).mockImplementation( ( run: FrameRequestCallback ) =>
-			frames.push( () => run( 0 ) )
-		);
+		const { frames, shown: first } = above( 'panel-first' );
 		const { $ } = jQuery();
 		open( document, '#cbuild_part_specs', $ );
 		scrolled.length = 0;
@@ -1255,6 +1252,19 @@ describe( 'the admin kit', () => {
 		listening.abort();
 	} );
 
+	/**
+	 * Each field handed on as the one the address names, heard on the page until the test ends.
+	 */
+	const reached = (): Element[] => {
+		const handed: Element[] = [];
+		document.addEventListener(
+			REACH,
+			( event ) => handed.push( event.target as Element ),
+			{ signal: listening.signal }
+		);
+		return handed;
+	};
+
 	// A window of its own, whose document is a copy of the page, with frames run at once: each loads the kit once.
 	function host(): Window {
 		const page = document.implementation.createHTMLDocument( '' );
@@ -1401,12 +1411,7 @@ describe( 'the admin kit', () => {
 	it( 'is handed a field the address names that it stands in front of, once drawn', async () => {
 		drawn();
 		const seen = clicks();
-		const handed: Element[] = [];
-		document.addEventListener(
-			REACH,
-			( event ) => handed.push( event.target as Element ),
-			{ signal: listening.signal }
-		);
+		const handed = reached();
 		const { $ } = jQuery();
 		open( document, '#cbuild-spec-deck-length', $, () =>
 			Promise.resolve( true )
@@ -1426,12 +1431,7 @@ describe( 'the admin kit', () => {
 				'afterbegin',
 				'<div class="cbuild-form__app"><input id="cbuild-spec-layer"></div>'
 			);
-		const handed: Element[] = [];
-		document.addEventListener(
-			REACH,
-			( event ) => handed.push( event.target as Element ),
-			{ signal: listening.signal }
-		);
+		const handed = reached();
 		const { $ } = jQuery();
 		open( document, '#cbuild-spec-layer', $, () =>
 			Promise.resolve( true )
@@ -1482,12 +1482,7 @@ describe( 'the admin kit', () => {
 	it( "that did not load leaves the field to the server's control, as before", async () => {
 		drawn();
 		const { $ } = jQuery();
-		const handed: Element[] = [];
-		document.addEventListener(
-			REACH,
-			( event ) => handed.push( event.target as Element ),
-			{ signal: listening.signal }
-		);
+		const handed = reached();
 		open( document, '#cbuild-spec-deck-length', $, () =>
 			Promise.resolve( false )
 		);
@@ -1598,12 +1593,7 @@ describe( 'the admin kit', () => {
 		vi.stubGlobal( 'requestAnimationFrame', ( run: FrameRequestCallback ) =>
 			frames.push( run )
 		);
-		const handed: Element[] = [];
-		document.addEventListener(
-			REACH,
-			( event ) => handed.push( event.target as Element ),
-			{ signal: listening.signal }
-		);
+		const handed = reached();
 		const { $ } = jQuery();
 		open( document, '#cbuild-spec-deck-length', $, () =>
 			Promise.resolve( true )

@@ -55,6 +55,20 @@ function hear(): unknown[] {
 
 const board = { name: 'board' };
 
+/**
+ * The page, its review offering Quick Look's banner to add the build to the cart (ALL-L-1).
+ */
+function bannered(): { action: string; title: string; price: string } {
+	page();
+	const banner = {
+		action: 'Add to cart',
+		title: 'Complete',
+		price: '$184.00',
+	};
+	( state.view.review as Record< string, unknown > ).banner = banner;
+	return banner;
+}
+
 /** Whether the device's pointer is fine, as a mouse is: a desktop's. */
 let fine = false;
 
@@ -660,13 +674,7 @@ describe( 'See it at real size', () => {
 	} );
 
 	it( 'offers Quick Look’s banner where the build can go to the cart, and each new view’s offer (D-1044)', async () => {
-		page();
-		const banner = {
-			action: 'Add to cart',
-			title: 'Complete',
-			price: '$184.00',
-		};
-		( state.view.review as Record< string, unknown > ).banner = banner;
+		const banner = bannered();
 		await actions.three();
 		await settle();
 		expect( needs().offer.banner ).toBe( banner );
@@ -685,13 +693,7 @@ describe( 'See it at real size', () => {
 	// F4 (#214, D-1853): once the build is in the cart, the banner's Add to cart would add a second; it goes until the
 	// build changes, whose new view brings it back.
 	it( 'leaves the banner off once the build is in the cart, until a new view', async () => {
-		page();
-		const banner = {
-			action: 'Add to cart',
-			title: 'Complete',
-			price: '$184.00',
-		};
-		( state.view.review as Record< string, unknown > ).banner = banner;
+		const banner = bannered();
 		( state as unknown as { added: boolean } ).added = true;
 		await actions.three();
 		await settle();
@@ -709,13 +711,7 @@ describe( 'See it at real size', () => {
 
 	// TEST-2 (the 1.8.0 release audit): F4 was held only by the browser test; this one adds as the review's form does.
 	it( 'offers Quick Look the build again once the add answers, its banner off', async () => {
-		page();
-		const banner = {
-			action: 'Add to cart',
-			title: 'Complete',
-			price: '$184.00',
-		};
-		( state.view.review as Record< string, unknown > ).banner = banner;
+		const banner = bannered();
 		await actions.three();
 		await settle();
 		expect( needs().offer.banner ).toBe( banner );

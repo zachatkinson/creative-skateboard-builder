@@ -19,14 +19,9 @@ import {
 } from '../../assets/src/builder/picture';
 import { scene } from './support/scene';
 import { putBack } from './support/put-back';
+import { drawnView } from './support/drawn';
 
-const drawn = {
-	show: vi.fn(),
-	look: vi.fn(),
-	nudge: vi.fn(),
-	play: vi.fn( () => Promise.resolve( true ) ),
-	close: vi.fn(),
-};
+const drawn = drawnView();
 
 const opened = vi.hoisted( () => ( {
 	open: vi.fn(),

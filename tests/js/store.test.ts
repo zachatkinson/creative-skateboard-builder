@@ -149,6 +149,24 @@ function limited( message: string ): Response {
 }
 
 /**
+ * The phone bar shown, 70 pixels tall and stuck to the top, with nothing over it (ALL-L-1).
+ *
+ * @param root The builder.
+ */
+function stuck( root: HTMLElement ): void {
+	const bar = root.querySelector< HTMLElement >( '.cbuild-bar' )!;
+	bar.getClientRects = () => [ {} ] as unknown as DOMRectList;
+	bar.getBoundingClientRect = () => ( { height: 70 } ) as DOMRect;
+	Object.defineProperty( document, 'elementsFromPoint', {
+		value: () => [],
+		configurable: true,
+	} );
+	vi.spyOn( window, 'getComputedStyle' ).mockImplementation(
+		() => ( { position: 'sticky', top: '0px' } ) as CSSStyleDeclaration
+	);
+}
+
+/**
  * The state's own fields as the store starts them, before any test: each test starts from them, not from what the
  * tests before it left (ALL-L5-5). A field read through a getter is the store's to work out, and is left alone.
  */
@@ -3676,16 +3694,7 @@ describe( 'measuring the bar and the stage', () => {
 	it( "measures the bar's height once the script runs", () => {
 		const root = builder();
 		vi.stubGlobal( 'ResizeObserver', undefined );
-		const bar = root.querySelector< HTMLElement >( '.cbuild-bar' )!;
-		bar.getClientRects = () => [ {} ] as unknown as DOMRectList;
-		bar.getBoundingClientRect = () => ( { height: 70 } ) as DOMRect;
-		Object.defineProperty( document, 'elementsFromPoint', {
-			value: () => [],
-			configurable: true,
-		} );
-		vi.spyOn( window, 'getComputedStyle' ).mockImplementation(
-			() => ( { position: 'sticky', top: '0px' } ) as CSSStyleDeclaration
-		);
+		stuck( root );
 		(
 			defined.definition as { callbacks: { init: () => void } }
 		 ).callbacks.init();
@@ -3751,16 +3760,7 @@ describe( 'measuring the bar and the stage', () => {
 		(
 			defined.definition as { callbacks: { init: () => void } }
 		 ).callbacks.init();
-		const bar = root.querySelector< HTMLElement >( '.cbuild-bar' )!;
-		bar.getClientRects = () => [ {} ] as unknown as DOMRectList;
-		bar.getBoundingClientRect = () => ( { height: 70 } ) as DOMRect;
-		Object.defineProperty( document, 'elementsFromPoint', {
-			value: () => [],
-			configurable: true,
-		} );
-		vi.spyOn( window, 'getComputedStyle' ).mockImplementation(
-			() => ( { position: 'sticky', top: '0px' } ) as CSSStyleDeclaration
-		);
+		stuck( root );
 		actions.fit();
 		expect(
 			document.documentElement.style.getPropertyValue(
@@ -4385,6 +4385,22 @@ describe( 'what a press foretells', () => {
 	/**
 	 * A builder with the step's form and the bar's Next, started, the form the element its directives run on.
 	 */
+	/**
+	 * A search typed into the step's box, its answer drawn, with nothing fetched before it (ALL-L-1).
+	 */
+	async function searched(): Promise< void > {
+		const { sheet } = builder();
+		fetched = [];
+		reply = () => answer( READY );
+		const box = document.createElement( 'input' );
+		box.type = 'search';
+		box.name = 'cbuild[_q]';
+		sheet.append( box );
+		actions.narrow( { target: box } as unknown as Event );
+		await settle();
+		vi.advanceTimersToNextFrame();
+	}
+
 	function builder(): {
 		root: HTMLElement;
 		sheet: HTMLFormElement;
@@ -5294,31 +5310,13 @@ describe( 'what a press foretells', () => {
 			expect( [ what, fetched.length ] ).toEqual( [ what, 1 ] );
 		}
 
-		const { sheet } = builder();
-		fetched = [];
-		reply = () => answer( READY );
-		const box = document.createElement( 'input' );
-		box.type = 'search';
-		box.name = 'cbuild[_q]';
-		sheet.append( box );
-		actions.narrow( { target: box } as unknown as Event );
-		await settle();
-		vi.advanceTimersToNextFrame();
+		await searched();
 		expect( fetched, 'a search asks nothing ahead' ).toHaveLength( 1 );
 	} );
 
 	it( 'asks ahead again after a link, Back or a form sent, once a search went before', async () => {
 		for ( const move of [ 'follow', 'back', 'submit' ] as const ) {
-			const { sheet } = builder();
-			fetched = [];
-			reply = () => answer( READY );
-			const box = document.createElement( 'input' );
-			box.type = 'search';
-			box.name = 'cbuild[_q]';
-			sheet.append( box );
-			actions.narrow( { target: box } as unknown as Event );
-			await settle();
-			vi.advanceTimersToNextFrame();
+			await searched();
 			expect( fetched ).toHaveLength( 1 );
 			if ( 'follow' === move ) {
 				const link = document.createElement( 'a' );

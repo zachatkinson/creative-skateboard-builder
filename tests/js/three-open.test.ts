@@ -173,6 +173,33 @@ function opened() {
 	return { canvas, failed, view };
 }
 
+/**
+ * The view opened on a canvas of its own, telling this of each change (ALL-L-1).
+ *
+ * @param changed What the view tells of a change.
+ */
+function watched( changed: () => void ): ReturnType< typeof open > {
+	const canvas = document.createElement( 'canvas' );
+	document.body.append( canvas );
+	return open( {
+		canvas,
+		reduced: () => false,
+		failed: vi.fn(),
+		changed,
+	} );
+}
+
+/**
+ * Show a build whose deck carries the shopper's graphic underneath (ALL-L-1).
+ *
+ * @param view The open view.
+ */
+function withGraphic( view: ReturnType< typeof open > ): void {
+	const textured = scene();
+	textured.deck.texture = { top: null, bottom: '/graphic.png' };
+	view.show( textured, false );
+}
+
 describe( 'open', () => {
 	// The 1.9.0 audit's TEST-2 (D-2260): no WebGL 2 context, no renderer, so three logs no error of its own.
 	it( 'asks the canvas for WebGL 2 first, and makes no renderer where it gives none', () => {
@@ -260,18 +287,9 @@ describe( 'open', () => {
 	// F2 (D-1852): an image that fails is marked refused, so AR's export waits for it no longer, and the view is told
 	// of a change, so Quick Look makes the model it waited to make.
 	it( 'marks an image that fails as refused and tells the view of a change, and draws nothing', () => {
-		const canvas = document.createElement( 'canvas' );
-		document.body.append( canvas );
 		const changed = vi.fn();
-		const view = open( {
-			canvas,
-			reduced: () => false,
-			failed: vi.fn(),
-			changed,
-		} );
-		const textured = scene();
-		textured.deck.texture = { top: null, bottom: '/graphic.png' };
-		view.show( textured, false );
+		const view = watched( changed );
+		withGraphic( view );
 		changed.mockClear();
 		const [ texture ] = made.textures;
 		expect( texture!.userData.refused ).toBeUndefined();
@@ -285,18 +303,9 @@ describe( 'open', () => {
 	// time after the close, and the loader has already let go of its waiting textures, so the view is never asked.
 	// Here the view closes before the image's first refusal.
 	it( 'tells a closed view of no change when an image it asked for fails', () => {
-		const canvas = document.createElement( 'canvas' );
-		document.body.append( canvas );
 		const changed = vi.fn();
-		const view = open( {
-			canvas,
-			reduced: () => false,
-			failed: vi.fn(),
-			changed,
-		} );
-		const textured = scene();
-		textured.deck.texture = { top: null, bottom: '/graphic.png' };
-		view.show( textured, false );
+		const view = watched( changed );
+		withGraphic( view );
 		view.close();
 		changed.mockClear();
 		made.refusals[ 0 ]!();
@@ -310,9 +319,7 @@ describe( 'open', () => {
 		const canvas = document.createElement( 'canvas' );
 		document.body.append( canvas );
 		const view = open( { canvas, reduced: () => false, failed: vi.fn() } );
-		const textured = scene();
-		textured.deck.texture = { top: null, bottom: '/graphic.png' };
-		view.show( textured, false );
+		withGraphic( view );
 		expect( () => made.refusals[ 0 ]!() ).not.toThrow();
 		expect( made.textures[ 0 ]!.userData.refused ).toBe( true );
 		view.close();
@@ -333,9 +340,7 @@ describe( 'open', () => {
 
 	it( 'gives a texture its colour space and a sharper angle', () => {
 		const { view } = opened();
-		const textured = scene();
-		textured.deck.texture = { top: null, bottom: '/graphic.png' };
-		view.show( textured, false );
+		withGraphic( view );
 		const [ texture ] = made.textures;
 		expect( texture!.colorSpace ).toBe( SRGBColorSpace );
 		expect( texture!.anisotropy ).toBe( 4 );
@@ -484,9 +489,7 @@ describe( 'open, to the letter', () => {
 		document.body.append( canvas );
 		const make = vi.spyOn( document, 'createElement' );
 		const view = open( { canvas, reduced: () => false, failed: vi.fn() } );
-		const textured = scene();
-		textured.deck.texture = { top: null, bottom: '/graphic.png' };
-		view.show( textured, false );
+		withGraphic( view );
 		const image = new Image( 4, 2 );
 		made.loads[ 0 ]![ 1 ]( image );
 		expect( make ).not.toHaveBeenCalled();
@@ -497,9 +500,7 @@ describe( 'open, to the letter', () => {
 		vi.stubGlobal( 'OffscreenCanvas', undefined );
 		document.documentElement.setAttribute( 'data-cbuild-probe', '' );
 		const { view } = opened();
-		const textured = scene();
-		textured.deck.texture = { top: null, bottom: '/graphic.png' };
-		view.show( textured, false );
+		withGraphic( view );
 		const image = new Image( 4, 2 );
 		made.loads[ 0 ]![ 1 ]( image );
 		expect( made.textures[ 0 ]!.image ).toBe( image );
@@ -512,9 +513,7 @@ describe( 'open, to the letter', () => {
 	it( "draws each image that arrives over its part's colour, on a sheet of the image's own size", () => {
 		const drawn = pens();
 		const { view } = opened();
-		const textured = scene();
-		textured.deck.texture = { top: null, bottom: '/graphic.png' };
-		view.show( textured, false );
+		withGraphic( view );
 		const [ texture ] = made.textures;
 		const before = texture!.version;
 		const image = document.createElement( 'img' );
@@ -538,9 +537,7 @@ describe( 'open, to the letter', () => {
 	it( "sizes the sheet by an image's own width and height where it has no natural size", () => {
 		pens();
 		const { view } = opened();
-		const textured = scene();
-		textured.deck.texture = { top: null, bottom: '/graphic.png' };
-		view.show( textured, false );
+		withGraphic( view );
 		const image = document.createElement( 'img' );
 		image.width = 12;
 		image.height = 6;
@@ -551,9 +548,7 @@ describe( 'open, to the letter', () => {
 
 	it( 'puts the image itself on its part where no sheet can be drawn', () => {
 		const { view } = opened();
-		const textured = scene();
-		textured.deck.texture = { top: null, bottom: '/graphic.png' };
-		view.show( textured, false );
+		withGraphic( view );
 		const image = document.createElement( 'img' );
 		made.loads[ 0 ]![ 1 ]( image );
 		expect( made.textures[ 0 ]!.image ).toBe( image );
@@ -575,9 +570,7 @@ describe( 'open, to the letter', () => {
 			}
 		);
 		const { view } = opened();
-		const textured = scene();
-		textured.deck.texture = { top: null, bottom: '/graphic.png' };
-		view.show( textured, false );
+		withGraphic( view );
 		const image = document.createElement( 'img' );
 		made.loads[ 0 ]![ 1 ]( image );
 		expect( made.textures[ 0 ]!.image ).toBe( image );
@@ -585,9 +578,7 @@ describe( 'open, to the letter', () => {
 
 	it( 'draws again once an image arrives', () => {
 		const { view } = opened();
-		const textured = scene();
-		textured.deck.texture = { top: null, bottom: '/graphic.png' };
-		view.show( textured, false );
+		withGraphic( view );
 		const [ renderer ] = made.renderers as unknown as {
 			info: { render: { frame: number } };
 		}[];
