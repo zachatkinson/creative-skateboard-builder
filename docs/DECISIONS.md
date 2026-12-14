@@ -1239,6 +1239,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3468 · The duplication lists only shrink, but by a decision: the gate reads them at the merge base with main · 2026-12-14](#d-3468--the-duplication-lists-only-shrink-but-by-a-decision-the-gate-reads-them-at-the-merge-base-with-main--2026-12-14)
 - [D-3469 · The update's call reader hands both passes each token's neighbours, and the clone it left goes · 2026-12-14](#d-3469--the-updates-call-reader-hands-both-passes-each-tokens-neighbours-and-the-clone-it-left-goes--2026-12-14)
 - [D-3470 · A clone that lies wholly in two files' heads is no clone · 2026-12-14](#d-3470--a-clone-that-lies-wholly-in-two-files-heads-is-no-clone--2026-12-14)
+- [D-3472 · The kses shim answers as WordPress 7.2, and the test holds 7.0 and 7.1 to their own answer · 2026-12-14](#d-3472--the-kses-shim-answers-as-wordpress-72-and-the-test-holds-70-and-71-to-their-own-answer--2026-12-14)
 
 ### Releases and the repository
 
@@ -28300,5 +28301,22 @@ And `tools/integration-shards.php` and `tools/e2e-shards.mjs` are the same greed
 - **The gate.** Gate 24 also refuses, in a workflow step or a script under pipefail, a command whose errors go to `/dev/null` and whose output is piped on, unless the pipeline ends in `|| true` or `|| :` or the line says why in a `# pipe-safe:` comment. Sending the errors away is the sign the writer is expected to fail; it is the shape of both failed steps and of every one the sweep found.
 
 **Tests.** `tools/gates-selftest.sh`: a script and a step each counting a silenced find are refused, and a clean snippet with the folder looked for first, a silenced `docker port` ended `|| true` and a silenced find read whole passes. Red, with gate 24 as it was: "Gates self-test: gate 24 did not reject 24-a-silenced-find-into-a-count.sh." and "… 24-a-step-silenced-find.yml.". Gate 24 on the tree is clean; ShellCheck, the workflows' lint and the self-tests of the scripts changed (gates, lane-reset, apt-mirror, pre-commit, site-tools, canary-issue, tidy, wp-env-retry, upgrade-releases) pass.
+
+**Status:** Accepted.
+
+### D-3472 · The kses shim answers as WordPress 7.2, and the test holds 7.0 and 7.1 to their own answer · 2026-12-14
+
+**Context.** CI's "Integration (oldest)" leg, on WordPress 7.0.8 with WooCommerce 11.2.0, failed `TextShimsTest::test_wp_kses_post_answers_as_wordpress_for_what_a_test_can_see` on m21-ux 9ebc8616 (run 49384168268) for two data sets. On "a script", WordPress gave `alert('x')Grip` and the shim gave `Grip`. On "a style", WordPress gave `b { color: red; }<b>Wax</b>` and the shim gave `<b>Wax</b>`. Lane K's 70366411 had made the unit suite's `wp_kses_post()` shim (`WordPressText::posted()`) take a script or a style out with its body, as WordPress 7.2 does. The two versions differ, so one test cannot hold the shim to both.
+
+Checked in the source wp-env installed:
+
+- **WordPress 7.0.8.** `wp-includes/kses.php:958-968`: `wp_kses()` runs the `pre_kses` hook, then `wp_kses_split()`. `wp_kses_split()` (`kses.php:1192`) is a regular expression over tag-like spans alone. A tag that is not allowed is dropped, and the text between the tags, a script's or a style's body among it, stays as text.
+- **WordPress 7.2.** `wp-includes/kses.php:967` says "@since 7.2.0 Rewritten with the HTML API". At `kses.php:990`, `wp_kses()` hands the markup to `wp_sanitize_html_kses()` (`kses.php:1033`) unless `wp_kses_force_legacy_parser` answers true, and `wp-includes/default-filters.php:309` adds `__return_false` to that filter. There, SCRIPT and STYLE are atomic elements whose text is their own (`kses.php:1595-1600`), so a script or a style that is not allowed goes with its body.
+
+**Decision.** The shim stays at 7.2's answer, the newest WordPress the plugin is tested on, which is the safer of the two. No unit test feeds it a script or a style whose body it needs kept.
+
+The test's data sets now carry two more answers for the two cases where the versions differ: 7.2's answer, and the answer before 7.2. The shim is held to 7.2's answer on every version. Where `wp_kses()` takes the HTML API path (the test asks `wp_sanitize_html_kses()` and the filter, as `kses.php:990` does), WordPress's answer is held equal to the shim's. On the legacy path, WordPress is held to its own answer before 7.2. Both checks run on the oldest leg; neither is skipped. Every other case compares WordPress's answer with the shim's, as before.
+
+**Tests.** Red, on lane 3 at 7.0.8 with the old test, the two failures CI's run shows (`TextShimsTest.php:72`). Green: `TextShimsTest` on lane 3 at 7.0.8 and at 7.2.
 
 **Status:** Accepted.
