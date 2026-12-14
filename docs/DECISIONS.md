@@ -1950,6 +1950,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3344 · A value put into a selector is escaped at every site · 2026-12-14](#d-3344--a-value-put-into-a-selector-is-escaped-at-every-site--2026-12-14)
 - [D-3345 · Each admin form and table mounts by itself, and a form that can't be drawn is given back · 2026-12-14](#d-3345--each-admin-form-and-table-mounts-by-itself-and-a-form-that-cant-be-drawn-is-given-back--2026-12-14)
 - [D-3346 · A fault in what the editor's chunk was asked is reported · 2026-12-14](#d-3346--a-fault-in-what-the-editors-chunk-was-asked-is-reported--2026-12-14)
+- [D-3347 · Every texture is asked for anonymously, as it already was · 2026-12-14](#d-3347--every-texture-is-asked-for-anonymously-as-it-already-was--2026-12-14)
 
 ## The decisions
 
@@ -27270,5 +27271,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** `.catch( reportError )` after both hand-overs, `using()` and `underway()`. A refusal is still the editor's to say; only a fault reaches the report.
 
 **Tests.** `graphic-actions.test.ts` "reports a fault in what the chunk was asked, a press or a drag, with no rejection unhandled". Red before: "expected "vi.fn()" to be called 2 times, but got 0 times".
+
+**Status:** Accepted.
+
+### D-3347 · Every texture is asked for anonymously, as it already was · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-H-10. `images.ts` gave the loader `'anonymous'` for another host's image and `''` for the shop's own, with a comment saying the shop's own was asked for "as before". three's `ImageLoader` sets `image.crossOrigin` whenever it is defined (ImageLoader.js:152), and HTML maps the empty value to the Anonymous state, so both branches made the same CORS request: a branch that did nothing, and a comment a reader might "fix" the wrong way.
+
+**Decision.** The loader is given `'anonymous'` once, where it is made, and the comment says every image is asked for in CORS mode, which a same-origin image passes. `source()` still says whether an address is another origin's, which the AR view reads (`ar-view.ts`).
+
+**Tests.** `three-open.test.ts` "loads the shop's textures, another host's anonymously, and draws once each arrives" asks `anonymous` of both. Red before: the shop's own received `""`.
 
 **Status:** Accepted.
