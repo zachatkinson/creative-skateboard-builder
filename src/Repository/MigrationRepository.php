@@ -143,29 +143,17 @@ final class MigrationRepository implements MigrationStore {
 	 * @param int $ttl Seconds after which a held lock counts as abandoned.
 	 */
 	public function acquireLock( int $now, int $ttl ): bool {
-		global $wpdb;
-		$mine     = $this->lockFor( $now );
-		$inserted = $wpdb->query( $wpdb->prepare( 'INSERT IGNORE INTO %i (option_name, option_value, autoload) VALUES (%s, %s, %s)', $wpdb->options, Options::MIGRATION_LOCK, $mine, 'off' ) );
-		if ( 1 === $inserted ) {
-			$this->forgetLockCache();
-			$this->held = $mine;
-			return true;
-		}
-		$held = self::read( Options::MIGRATION_LOCK );
-		if ( null === $held ) {
+		$mine = $this->lockFor( $now );
+		// Taken over once the holder's time is more than the TTL ago, by the one rule (ALL-F-11, D-3420).
+		$stale = static function ( string $held ) use ( $now, $ttl ): bool {
+			$since = explode( ':', $held, 2 )[0];
+			return ctype_digit( $since ) && $now - (int) $since > $ttl;
+		};
+		if ( ! OptionLock::take( Options::MIGRATION_LOCK, $mine, $stale ) ) {
 			return false;
 		}
-		$since = explode( ':', $held, 2 )[0];
-		if ( ! ctype_digit( $since ) || $now - (int) $since <= $ttl ) {
-			return false;
-		}
-		$taken = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET option_value = %s WHERE option_name = %s AND option_value = %s', $wpdb->options, $mine, Options::MIGRATION_LOCK, $held ) );
-		if ( 1 === $taken ) {
-			$this->forgetLockCache();
-			$this->held = $mine;
-			return true;
-		}
-		return false;
+		$this->held = $mine;
+		return true;
 	}
 
 	/**

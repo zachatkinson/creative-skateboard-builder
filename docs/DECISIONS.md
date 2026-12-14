@@ -1973,6 +1973,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3417 · A deck line's review is read from its meta in one place, Support\ReviewMeta · 2026-12-14](#d-3417--a-deck-lines-review-is-read-from-its-meta-in-one-place-supportreviewmeta--2026-12-14)
 - [D-3418 · Site Health's graphics section reads the settings card's labels · 2026-12-14](#d-3418--site-healths-graphics-section-reads-the-settings-cards-labels--2026-12-14)
 - [D-3419 · The build's fields are described once, Rest\BuildFieldWords · 2026-12-14](#d-3419--the-builds-fields-are-described-once-restbuildfieldwords--2026-12-14)
+- [D-3420 · A lock kept as a row of the options table is taken by one rule, Repository\OptionLock · 2026-12-14](#d-3420--a-lock-kept-as-a-row-of-the-options-table-is-taken-by-one-rule-repositoryoptionlock--2026-12-14)
 
 ## The decisions
 
@@ -27532,5 +27533,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** `Rest\BuildFieldWords`, new in 1.11.0 since both are shipped classes (D-1351), holds the three; both read it. The strings are unchanged, so no translation changes.
 
 **Tests.** Three `OneReaderTest` cases, each string in `src/Rest/BuildFieldWords.php` alone. Red before: "+'src/Abilities/BuildAbility.php', +'src/Rest/BuildArguments.php'" for each.
+
+**Status:** Accepted.
+
+### D-3420 · A lock kept as a row of the options table is taken by one rule, Repository\OptionLock · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-F-11, graded minor (plausible). `ReviewLockRepository::lock()` and `MigrationRepository::acquireLock()` each wrote the same concurrency rule: `INSERT IGNORE`, the holder's value read past the cache, a compare-and-set `UPDATE` from that value where it is stale, the option's cache dropped. A fix to one could miss the other.
+
+**Decision.** `Repository\OptionLock::take()`, new in 1.11.0, holds the rule; each caller passes its key, the value it writes and when a holder is stale. Each keeps its own age test as it was: a review's hold is stale at 300 seconds or more (`>=`, as `< HELD` held before), the migration's past the TTL (`>`, as `<= $ttl` held before). Releasing and refreshing stay each repository's own.
+
+**Tests.** `OneReaderTest`: `INSERT IGNORE INTO %i (option_name` in `src/Repository/OptionLock.php` alone. Red before: "+'src/Repository/MigrationRepository.php', +'src/Repository/ReviewLockRepository.php'". The integration suite's lock tests (`MigrationLockTest`, `GraphicReviewTest`'s holds) hold the behaviour.
 
 **Status:** Accepted.

@@ -64,6 +64,8 @@ final class OneReaderTest extends TestCase {
 		yield 'the kit\'s field described' => array( '/The kit product\\\\\'s ID\./', array( 'src' ), 'src/Rest/BuildFieldWords.php' );
 		yield 'the picks\' field described' => array( '/The picks: each of the kit/', array( 'src' ), 'src/Rest/BuildFieldWords.php' );
 		yield 'assembly\'s field described' => array( '/Whether the shop assembles the build\. Left out/', array( 'src' ), 'src/Rest/BuildFieldWords.php' );
+		// ALL-F-11 (D-3420): an options row is taken as a lock, or a stale one taken over, in one place.
+		yield 'an options row taken as a lock' => array( '/INSERT IGNORE INTO %i \(option_name/', array( 'src' ), 'src/Repository/OptionLock.php' );
 		yield 'what is left of a line to refund' => array( '/array_sum\(\s*\$left\s*\)/', array( 'src' ), 'src/Adapter/LineRefund.php' );
 	}
 }
