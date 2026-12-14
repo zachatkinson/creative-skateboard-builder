@@ -18,6 +18,6 @@
 		"WP_MEMORY_LIMIT": "256M"
 	},
 	"lifecycleScripts": {
-		"afterStart": "wp-env run cli --config=.wp-env.tests.json wp plugin activate woocommerce creative-skateboard-builder && bash tools/imagick-coders.sh"
+		"afterStart": "wp-env run cli --config=.wp-env.tests.json wp plugin activate woocommerce creative-skateboard-builder && bash tools/imagick-coders.sh && bash tools/opcache-revalidate.sh tests"
 	}
 }

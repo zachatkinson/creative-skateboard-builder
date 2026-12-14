@@ -1231,6 +1231,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2774 · 1.10.0 stays a minor release; 2.0.0 is the milestone before the first outside shop · 2026-12-09](#d-2774--1100-stays-a-minor-release-200-is-the-milestone-before-the-first-outside-shop--2026-12-09)
 - [D-2775 · What's left before the first outside shop is one list in the roadmap · 2026-12-09](#d-2775--whats-left-before-the-first-outside-shop-is-one-list-in-the-roadmap--2026-12-09)
 - [D-3464 · slevomat/coding-standard types every class constant, puts constants first and sorts the use lines · 2026-12-14](#d-3464--slevomatcoding-standard-types-every-class-constant-puts-constants-first-and-sorts-the-use-lines--2026-12-14)
+- [D-3465 · Each wp-env site checks its PHP files on every request · 2026-12-14](#d-3465--each-wp-env-site-checks-its-php-files-on-every-request--2026-12-14)
 - [D-3466 · The six test files over 2,000 lines are split by what they test, each test keeping its name · 2026-12-14](#d-3466--the-six-test-files-over-2000-lines-are-split-by-what-they-test-each-test-keeping-its-name--2026-12-14)
 - [D-3467 · Gate 46 refuses a test file over 2,000 lines · 2026-12-14](#d-3467--gate-46-refuses-a-test-file-over-2000-lines--2026-12-14)
 - [D-3468 · The duplication lists only shrink, but by a decision: the gate reads them at the merge base with main · 2026-12-14](#d-3468--the-duplication-lists-only-shrink-but-by-a-decision-the-gate-reads-them-at-the-merge-base-with-main--2026-12-14)
@@ -28155,6 +28156,16 @@ And `tools/integration-shards.php` and `tools/e2e-shards.mjs` are the same greed
 - phpcbf typed 526 constants and sorted 160 `use` blocks. The 54 it could not type, each set from an expression, were typed by hand from their values. It moved three private constants and one enum's cases to the top. By hand: `SpecImport`'s `$reader` and `$planner` move above the constructor (ALL-C-12's two that no wither sets), and `SavedSources` gets its blank line. PresetCheck's `$at_` became `$found_at` (ALL-C-15); lane G named it `$place` in the same milestone (5b4f73ac), and the merge keeps lane G's name. Lane G typed the services' constants too (D-3337); where both typed one, the merge keeps lane G's value with the type.
 
 **Tests.** `LintScopeTest::test_the_constant_type_sniff_leaves_out_the_files_loaded_below_the_floor_and_no_other`. Red, with `src/Support/Tables.php` dropped from the sniff's exclusions: "phpcs.xml leaves out of the constant type sniff exactly the files gate 39 reads. Failed asserting that two arrays are identical." The rest is a tidy that `composer lint`, `composer analyse`, gate 39 and the unit suite (5,323 tests) hold.
+
+**Status:** Accepted.
+
+### D-3465 · Each wp-env site checks its PHP files on every request · 2026-12-14
+
+**Context.** A lane's site served an edited PHP file as it was before the edit: D-3165's break needed lane 1's Apache reloaded by hand before the browser saw the changed template, and the fix lanes' brief tells each lane to reload when a browser run tests old code. The wordpress image's `opcache-recommended.ini` sets `opcache.revalidate_freq=2`, so for up to two seconds after it last looked, and longer where a sync keeps a file's time, opcache serves its cached copy. Zach asked for every site this project starts to check its PHP files on every request (14 December, the lead's item 6 for lane M).
+
+**Decision.** `tools/opcache-revalidate.sh browser|tests`, run by each `.wp-env*.json`'s `afterStart`, finds this checkout's own wordpress container on its lane's port (`CBUILD_PORT` or `CBUILD_TESTS_PORT`), writes `opcache.validate_timestamps=1` and `opcache.revalidate_freq=0` as root into `conf.d/zz-cbuild-revalidate.ini`, read after the image's own, and reloads Apache. wp-env's `run` works as the host's user and cannot write there, so the script uses `docker exec -u root`, as `tools/imagick-coders.sh` does. The sites are development sites alone, so the cost, a stat of each file a request includes, is nothing to weigh. `--check` is the proof on a running site: a probe under `tmp/` written, requested once opcache will keep it (after the two seconds of `opcache.file_update_protection`, in which opcache leaves a new file uncached and a first proof passed on a stale site), written again with other text, and requested at once.
+
+**Tests.** `tools/site-tools-selftest.sh`, with docker stood in for: lane 2's browser site and integration site each get the ini and the reload in their own container, a container that is not this checkout's is left alone, and both configs' starts run the script. On a site, `bash tools/opcache-revalidate.sh --check browser` (the run is in the commit): red on lane 3 before the fix, both sites serving "before" after the edit, and green after it.
 
 **Status:** Accepted.
 

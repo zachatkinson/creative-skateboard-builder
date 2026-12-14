@@ -17,7 +17,8 @@
 # - tools/full-set.sh splits the release's project set over the lanes given, runs each lane's share in its checkout at
 #   this commit, and fails with the failed lane's reason (G1);
 # - tools/integration-shards.php weighs each class from the shards' JUnit reports, and writes nothing from a part run
-#   (S9).
+#   (S9);
+# - tools/opcache-revalidate.sh makes each of the lane's own sites check its PHP files on every request (D-3465).
 set -euo pipefail
 # A hook's git variables would point this at the checkout that runs it, not at its throwaway repository (D-1048).
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
@@ -90,6 +91,26 @@ chmod +x "$sc/bin/docker"
 sc_run() { ( cd "$sc" && PATH="$sc/bin:$PATH" SC_LOG="$work/sc.log" CBUILD_TESTS_PORT=8901 bash "tools/$1" ) > /dev/null 2>&1; }
 check "imagick-coders.sh adds the coders to lane 2's cli container (ALL-J-4)" "sc_run imagick-coders.sh && grep -qx 'exec -u root cli-8901 apk add --no-cache --quiet imagemagick imagemagick-webp imagemagick-jpeg' '$work/sc.log'"
 check "pcov.sh loads pcov in lane 2's cli container (ALL-J-4)" "sc_run pcov.sh && grep -q '^exec cli-8901 php -d extension=pcov.so ' '$work/sc.log'"
+
+# D-3465: a start makes each site's web PHP check its files on every request, in that lane's own container, as root,
+# and reloads Apache; a site that is not this checkout's is left alone.
+oq="$work/oq"
+mkdir -p "$oq/tools" "$oq/bin"
+cp tools/opcache-revalidate.sh tools/ports.sh "$oq/tools/"
+cat > "$oq/bin/docker" << 'STUB'
+#!/usr/bin/env bash
+echo "$*" >> "$OQ_LOG"
+case "$1 $2" in
+	'ps -q') case "$*" in *"publish=8900"*) printf 'other-8900\nsite-8900\n' ;; *"publish=8901"*) echo site-8901 ;; esac ;;
+	'inspect site-'*) pwd ;;
+	'inspect other-'*) echo /somewhere/else ;;
+esac
+STUB
+chmod +x "$oq/bin/docker"
+oq_run() { ( cd "$oq" && PATH="$oq/bin:$PATH" OQ_LOG="$work/oq.log" CBUILD_PORT=8900 CBUILD_TESTS_PORT=8901 bash tools/opcache-revalidate.sh "$1" ) > /dev/null 2>&1; }
+check "opcache-revalidate.sh sets lane 2's browser site to check its PHP on every request, and reloads it (D-3465)" "oq_run browser && grep -q '^exec -u root site-8900 sh -c .*opcache.validate_timestamps=1.*opcache.revalidate_freq=0.*conf.d/zz-cbuild-revalidate.ini' '$work/oq.log' && grep -qx 'exec -u root site-8900 apache2ctl -k graceful' '$work/oq.log' && ! grep -q 'exec .*other-8900' '$work/oq.log'"
+check "and lane 2's integration site, by its own port (D-3465)" "oq_run tests && grep -qx 'exec -u root site-8901 apache2ctl -k graceful' '$work/oq.log'"
+check "and both sites' starts run it (D-3465)" "grep -q 'opcache-revalidate.sh browser\"' .wp-env.json && grep -q 'opcache-revalidate.sh tests\"' .wp-env.tests.json"
 check "the integration site is looked for in wp-env-site.sh alone (ALL-J-4)" "[ \"\$(grep -l 'com.docker.compose.service=wordpress --filter \"publish=\$CBUILD_TESTS_PORT\"' tools/*.sh | tr '\n' ' ')\" = 'tools/wp-env-site.sh ' ]"
 
 # ALL-N-12 (D-2867): the Lighthouse summary's gates are lighthouserc.cjs's own, read from it, not a second copy: with
