@@ -819,8 +819,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 	}
 
 	/**
-	 * Ask for the print file, and why it was stopped: 403 for a refusal of who asks or of the nonce, 404 for anything
-	 * else, as a file not made.
+	 * Ask for the print file, and the status it was stopped with (refusal()).
 	 *
 	 * @param string $nonce The nonce sent.
 	 */
@@ -834,8 +833,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, as admin-post.php fires it.
 			do_action( 'admin_post_' . GraphicReviewActions::FILE );
 		} catch ( WPDieException $stopped ) {
-			$said = html_entity_decode( $stopped->getMessage(), ENT_QUOTES );
-			return str_contains( $said, 'not allowed to review' ) || str_contains( $said, 'This form has expired' ) ? 403 : 404;
+			return self::refusal( $stopped );
 		} finally {
 			$_GET = array();
 		}
@@ -1018,6 +1016,24 @@ final class GraphicReviewTest extends IntegrationTestCase {
 	}
 
 	/**
+	 * The status a stop answered, held to its words: 403 says who may review or that the form expired, 404 that the
+	 * print file isn't made yet. Any other stop, WordPress's own denial among them, fails here rather than passing as
+	 * a refusal or as a file not made (the 1.11.0 audit's ALL-L-4 and ALL-L2-4).
+	 *
+	 * @param WPDieException $stopped The stop.
+	 */
+	private static function refusal( WPDieException $stopped ): int {
+		$said  = html_entity_decode( $stopped->getMessage(), ENT_QUOTES );
+		$words = array(
+			403 => array( 'You are not allowed to review shoppers\' graphics.', 'This form has expired. Go back to the order and try again.' ),
+			404 => array( 'This print file isn\'t made yet, or is gone. Make it again from the order.' ),
+		);
+		$code  = (int) $stopped->getCode();
+		self::assertContains( $said, $words[ $code ] ?? array(), 'It was stopped with ' . $code . ': ' . $said );
+		return $code;
+	}
+
+	/**
 	 * Send a decision and the status it was stopped with.
 	 *
 	 * @param string      $decision The decision.
@@ -1030,7 +1046,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, as admin-post.php fires it.
 			do_action( 'admin_post_' . GraphicReviewActions::ACTION );
 		} catch ( WPDieException $stopped ) {
-			return 403;
+			return self::refusal( $stopped );
 		} finally {
 			$_POST = array();
 		}
