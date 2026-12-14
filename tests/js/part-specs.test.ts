@@ -1212,7 +1212,7 @@ describe( 'the Picture card', () => {
 		expect( () =>
 			one< HTMLButtonElement >( '.cbuild-layer__remove' ).click()
 		).not.toThrow();
-		expect( document.activeElement ).toBe( one( '.cbuild-layer__choose' ) );
+		expect( focus() ).toBe( one( '.cbuild-layer__choose' ) );
 	} );
 
 	it( 'hears a click on what is not an element, and does nothing', () => {
