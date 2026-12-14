@@ -617,7 +617,12 @@ test.describe( 'the proof at the review', () => {
 	} ) => {
 		await page.goto( at( 'deck' ) );
 		const editor = page.locator( '#cbuild-graphic' );
-		await editor.locator( 'input[type=file]' ).setInputFiles( IMAGE );
+		// One that prints sharp: under the floor, Add to cart is held, and never sent to be refused (D-3300).
+		await editor.locator( 'input[type=file]' ).setInputFiles( {
+			name: 'sharp.png',
+			mimeType: 'image/png',
+			buffer: png( 1800, 7200 ),
+		} );
 		if ( false === javaScriptEnabled ) {
 			await editor
 				.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
