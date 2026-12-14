@@ -2,7 +2,7 @@ import { builderFixture } from './support/fixture';
 import { STATE } from './support/state';
 import { withLook } from './support/look';
 import path from 'node:path';
-import { test, expect, settled } from './support/test';
+import { test, expect, expectedWarnings, settled } from './support/test';
 import { axe } from './support/axe';
 import { immersive } from './support/xr';
 import { uploadsCleared } from './support/uploads';
@@ -256,8 +256,10 @@ test.describe( 'The builder in French', () => {
 		page,
 		context,
 		javaScriptEnabled,
-	} ) => {
+	}, info ) => {
 		test.skip( ! javaScriptEnabled, 'The 3D view is the store’s.' );
+		// The view gives up on a page with no WebGL, as this test makes it, and says so (D-3430).
+		expectedWarnings( info, /The 3D view stopped \(webgl\)/ );
 		await withLook( context, { scene: 'fixture' } );
 		await page.addInitScript( () => {
 			const made = HTMLCanvasElement.prototype.getContext;
