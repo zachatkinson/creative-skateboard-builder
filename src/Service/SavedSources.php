@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Service;
 
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeTaxonomy;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
