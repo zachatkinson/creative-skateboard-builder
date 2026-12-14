@@ -1911,6 +1911,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3173 · The bar's and the stage's sizes are registered with inherits: false · 2026-12-14](#d-3173--the-bars-and-the-stages-sizes-are-registered-with-inherits-false--2026-12-14)
 - [D-3174 · Dependabot's css-what alert is met by an override, or dismissed with its reason · 2026-12-14](#d-3174--dependabots-css-what-alert-is-met-by-an-override-or-dismissed-with-its-reason--2026-12-14)
 - [D-3175 · Milestone 21 is the graphic's polish and 1.10.0's open findings; the owner's UX list is milestone 22 · 2026-12-14](#d-3175--milestone-21-is-the-graphics-polish-and-1100s-open-findings-the-owners-ux-list-is-milestone-22--2026-12-14)
+- [D-3176 · A refusal paid back by hand records WooCommerce's refund only when staff mark it paid back · 2026-12-14](#d-3176--a-refusal-paid-back-by-hand-records-woocommerces-refund-only-when-staff-mark-it-paid-back--2026-12-14)
+- [D-3177 · The lanes' calls of 1.10.0 are kept, and PrintMemory asks by the turn · 2026-12-14](#d-3177--the-lanes-calls-of-1100-are-kept-and-printmemory-asks-by-the-turn--2026-12-14)
 
 ## The decisions
 
@@ -26770,5 +26772,21 @@ This amends D-2079's lines and the spec's The editor (A2) and A3's confirmations
 - The roadmap's row is split to say so when M21's wave 0 lands.
 
 This amends D-2774's row for 21.
+
+**Status:** Accepted.
+
+### D-3176 · A refusal paid back by hand records WooCommerce's refund only when staff mark it paid back · 2026-12-14
+
+**Context.** #330 and #331. On a refused graphic whose gateway can't send refunds, WooCommerce records a manual refund at the refusal: a "Refund" row in the totals and its "partially refunded" email, though no money has moved; and the ticket says "Pay the shopper back yourself" with no way to say it was done.
+
+**Decision.** Zach, 14 December 2026: no WooCommerce refund is recorded at such a refusal. The order's Your own graphic box offers "Mark as paid back"; the press records WooCommerce's refund for the deck's line then, so its row and email follow the money, and the ticket and the box read "Paid back on" with the date. Where the gateway refunds, nothing changes.
+
+**Status:** Accepted.
+
+### D-3177 · The lanes' calls of 1.10.0 are kept, and PrintMemory asks by the turn · 2026-12-14
+
+**Context.** #341 listed ten calls 1.10.0's lanes made and recorded without the owner's word: D-3024, D-2900, D-3160, D-3170, SEC-10 (D-2876), ALL-E13, DOCS-9 (D-2928), D-3081, D-3150 and D-3061.
+
+**Decision.** Zach, 14 December 2026: the first nine stay as built and documented. `PrintMemory` (D-3061) asks for the memory the graphic needs by its turn: an unturned graphic's lower figure (241 MB and 768 MB at 300 and 600 DPI, as 1.10.0's benchmarks measured) where it isn't turned, the turned figure where it is, held by a benchmark.
 
 **Status:** Accepted.
