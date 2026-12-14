@@ -14,6 +14,8 @@ use CreativeBranding\SkateboardBuilder\Admin\Settings\PrintTermFields;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\ProblemWords;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
+use CreativeBranding\SkateboardBuilder\Service\UnitSigns;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -21,6 +23,24 @@ use PHPUnit\Framework\TestCase;
  * term, with its problem in words.
  */
 final class PrintTermFieldsTest extends TestCase {
+
+	protected function setUp(): void {
+		unset( $GLOBALS['cbuild_test_translated'] );
+	}
+
+	protected function tearDown(): void {
+		unset( $GLOBALS['cbuild_test_translated'] );
+	}
+
+	/**
+	 * ALL-K3-3 (the 1.11.0 release audit): the bleed's sign is the one every measure's field shows, translated in
+	 * its context, not a bare "in" a translator can't tell from the word.
+	 */
+	public function test_the_bleeds_sign_is_the_inch_every_field_shows(): void {
+		$GLOBALS['cbuild_test_translated'] = array( 'inches, in the label of a field' => array( 'in' => 'po' ) );
+		self::assertSame( 'po', UnitSigns::sign( Unit::Inch ) );
+		self::assertSame( UnitSigns::sign( Unit::Inch ), Terms::described()['graphic_print_bleed']['unit'] ?? null );
+	}
 
 	public function test_the_card_holds_the_seven_after_the_graphics(): void {
 		$cards = Cards::all();

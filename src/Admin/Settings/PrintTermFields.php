@@ -9,9 +9,11 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
+use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintFloor;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\TypedWhole;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -152,8 +154,7 @@ final class PrintTermFields {
 				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'How far the print file runs past the cut line on every side, such as 0.125 for 1/8 in.', 'creative-skateboard-builder' ),
 				'max'   => 5,
 				'mode'  => 'decimal',
-				/* translators: Inches, shown after a number: 0.125 in. */
-				'unit'  => __( 'in', 'creative-skateboard-builder' ),
+				'unit'  => Labels::sign( Unit::Inch ),
 			),
 			PrintSettings::REASONS_KEY => array(
 				'label' => __( 'Reasons to refuse a graphic', 'creative-skateboard-builder' ),
