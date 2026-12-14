@@ -48,6 +48,9 @@ final class OneReaderTest extends TestCase {
 		yield 'the form\'s build' => array( '/\$_POST\[\s*(CartHooks|self)::REQUEST/', array( 'src' ), 'src/Cart/PostedBuild.php' );
 		yield 'the shop\'s session' => array( '/initialize_session\(/', array( 'src' ), 'src/Adapter/ShopSession.php' );
 		// The 1.11.0 audit's ALL-E-2 (D-3403): what is left of a line to refund is added up in LineRefund::owed() alone.
+		// ALL-E-3 (D-3404): the graphics' folder is found, and a file of it judged old, in one place each.
+		yield 'the graphics\' folder' => array( '/UploadsFolder::of\(\s*Options::UPLOADS_FOLDER \. \'\/\' \. GraphicKeys::FOLDER/', array( 'src' ), 'src/Adapter/GraphicFileNames.php' );
+		yield 'an old file of the graphics\' folder' => array( '/getMTime\(\)/', array( 'src/Adapter' ), 'src/Adapter/OldGraphicFile.php' );
 		yield 'what is left of a line to refund' => array( '/array_sum\(\s*\$left\s*\)/', array( 'src' ), 'src/Adapter/LineRefund.php' );
 	}
 }

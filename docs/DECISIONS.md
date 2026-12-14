@@ -1959,6 +1959,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3400 · A link made from another is built in one place, BuildLink::with(), which leaves the request's own fields behind · 2026-12-14](#d-3400--a-link-made-from-another-is-built-in-one-place-buildlinkwith-which-leaves-the-requests-own-fields-behind--2026-12-14)
 - [D-3402 · The upload's sentence after the status, and the specs command's summaries, are joined as the language joins sentences · 2026-12-14](#d-3402--the-uploads-sentence-after-the-status-and-the-specs-commands-summaries-are-joined-as-the-language-joins-sentences--2026-12-14)
 - [D-3403 · What is left of a line to refund is added up in LineRefund::owed() alone · 2026-12-14](#d-3403--what-is-left-of-a-line-to-refund-is-added-up-in-linerefundowed-alone--2026-12-14)
+- [D-3404 · The graphics' walk asks GraphicFileNames for the folder, and one class says which of its files are old · 2026-12-14](#d-3404--the-graphics-walk-asks-graphicfilenames-for-the-folder-and-one-class-says-which-of-its-files-are-old--2026-12-14)
 
 ## The decisions
 
@@ -27378,5 +27379,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** `LineRefund::owed()` returns the sum, and the four callers compare it with 0. `LineRefund` is new in 1.11.0, so a static member may still be added to it (D-1351). `make()` still reads `left()` for the refund's own line items.
 
 **Tests.** `OneReaderTest`'s new case, "what is left of a line to refund": `array_sum( $left )` in `src/Adapter/LineRefund.php` alone. Red before: "+'src/Adapter/WooLineRefunds.php', +'src/Adapter/WooPaidBackLines.php'" at `OneReaderTest.php:40`. The refusals' and the paid-back marks' integration tests (`GraphicReviewTest`, `ReviewAdaptersTest`) hold the behaviour.
+
+**Status:** Accepted.
+
+### D-3404 · The graphics' walk asks GraphicFileNames for the folder, and one class says which of its files are old · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-E-3. `GraphicFolderWalk::each()` wrote the graphics folder's path again, word for word `GraphicFileNames::folder()`'s, and its test of an old file was the negation of `GraphicFolder::older()`'s. The walk and the store could come to disagree on which folder, or which files, are the graphics'; the copies were short and negated, so jscpd missed them.
+
+**Decision.** The walk takes `GraphicFileNames` in its constructor and calls `folder()`, which 1.10.0's copy of that class has too. The old-file test is `Adapter\OldGraphicFile::is()`, a class of its own new in 1.11.0, since `GraphicFolder` and `GraphicFolderWalk` are shipped classes and may gain no static member (D-1351); both ask it. `PreviousContainerTest` holds that 1.10.0's container still builds the walk with its new constructor (D-1450).
+
+**Tests.** Two `OneReaderTest` cases: the folder found by `UploadsFolder::of( Options::UPLOADS_FOLDER . '/' . GraphicKeys::FOLDER` in `GraphicFileNames.php` alone (the must-use file `NetworkFile` writes is code as text, and is left out by the pattern), and `getMTime()` in `src/Adapter` in `OldGraphicFile.php` alone. Red before: "+'src/Adapter/GraphicFolderWalk.php'" and "+'src/Adapter/GraphicFolder.php', +'src/Adapter/GraphicFolderWalk.php'" at `OneReaderTest.php:40`. `GraphicKeepingTest` holds the purge's behaviour.
 
 **Status:** Accepted.
