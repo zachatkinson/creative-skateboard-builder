@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Benchmark;
 
+use CreativeBranding\SkateboardBuilder\Adapter\WooGraphicOrders;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
@@ -81,5 +82,54 @@ final class GraphicPurgeBenchmarkTest extends IntegrationTestCase {
 		self::assertFalse( as_has_scheduled_action( GraphicJobs::PURGE, null, Options::QUEUE_GROUP ), 'nothing is left for a run after' );
 		self::assertLessThanOrEqual( self::QUERIES, $asked, 'the run\'s queries' );
 		self::assertLessThanOrEqual( $limit, $took, sprintf( 'the run took %.0f ms, over the %.0f ms budget', $took, $limit ) );
+	}
+
+	/**
+	 * The 1.10.0 audit's PERF-7: the run above holds no orders, and the purge's page asked WooCommerce for its orders
+	 * twice, for what holds the graphics and for those that ended (D-2690). A page of 200 graphics, each held by an order
+	 * of its own, half of them cancelled, reads its orders once, and its time and queries are said.
+	 */
+	public function test_a_page_of_graphics_held_by_orders_reads_its_orders_once(): void {
+		$store  = $this->service( GraphicStore::class );
+		$old    = new DateTimeImmutable( '2026-01-01 12:00:00', new DateTimeZone( 'UTC' ) );
+		$owner  = GraphicOwner::session( '0123456789abcdef0123456789abcdef' )->key;
+		$tokens = array();
+		for ( $n = 0; $n < GraphicJobs::BATCH; ++$n ) {
+			$order = wc_create_order();
+			$order->set_billing_email( 'shopper+4@example.com' );
+			$order->save();
+			if ( 0 === $n % 2 ) {
+				$order->update_status( 'cancelled' );
+			}
+			$tokens[] = sprintf( '%032x', 0xbeef0000 + $n );
+			$store->add( new Graphic( end( $tokens ), $owner, GraphicType::Png, 10, 10, 100, $old, $order->get_id() ) );
+		}
+		// Who asked WooCommerce for orders: its query applies the filter more than once a read, so it is the asker
+		// that is counted.
+		$asked = array();
+		add_filter(
+			'woocommerce_order_query_args',
+			static function ( mixed $args ) use ( &$asked ): mixed {
+				foreach ( debug_backtrace( DEBUG_BACKTRACE_IGNORE_ARGS ) as $frame ) { // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_debug_backtrace -- The test's own count of who asks.
+					if ( WooGraphicOrders::class === ( $frame['class'] ?? '' ) ) {
+						$asked[ $frame['function'] ] = true;
+						break;
+					}
+				}
+				return $args;
+			}
+		);
+		wp_cache_flush();
+		$queries = get_num_queries();
+		$started = hrtime( true );
+		$deleted = $this->service( GraphicPurge::class )->run( 0 );
+		$took    = ( hrtime( true ) - $started ) / 1e6;
+		$queries = get_num_queries() - $queries;
+		self::say( sprintf( 'The graphics\' purge, a page of %d graphics each held by an order, half cancelled today: %.0f ms, %s queries, its orders read by %s', GraphicJobs::BATCH, $took, number_format( $queries ), implode( ' and ', array_keys( $asked ) ) ) );
+		self::assertSame( 0, $deleted, 'an open order holds its graphic, and one cancelled today keeps it the unordered days' );
+		self::assertSame( array( 'held' ), array_keys( $asked ), 'the page\'s orders are read once, for what holds them, and what ended is said from that read' );
+		foreach ( $tokens as $token ) {
+			$store->remove( $token );
+		}
 	}
 }

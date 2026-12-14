@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Adapter\WooGraphicOrders;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
@@ -189,6 +190,37 @@ final class GraphicReleaseTest extends IntegrationTestCase {
 		self::assertSame( array( $order->get_id() ), $this->meta()['orders'] ?? null, 'the plugin never heard' );
 		self::assertSame( 0, $this->purge( time() + 6 * self::DAY ), 'kept the unordered days from its last change' );
 		self::assertSame( 1, $this->purge( time() + 8 * self::DAY ) );
+	}
+
+	/**
+	 * The 1.10.0 audit's PERF-7: the purge's page asked WooCommerce for its orders twice, once for what holds the
+	 * graphics and once again for those that ended (D-2690). The orders `held()` read answer `ended()` for the same
+	 * orders, with no query of their own, and say the same as a read of their own.
+	 */
+	public function test_the_orders_a_page_holds_are_read_once_for_both_questions(): void {
+		$open  = $this->ordered()->get_id();
+		$ended = $this->ordered();
+		$ended->update_status( 'cancelled' );
+		$binned = $this->ordered();
+		$bin    = $binned->get_id();
+		$binned->delete( false );
+		$asked = array( $open, $ended->get_id(), $bin );
+		$fresh = new WooGraphicOrders();
+		$alone = $fresh->ended( $asked );
+		$read  = new WooGraphicOrders();
+		wp_cache_flush();
+		$held = $read->held( $asked );
+		$found = array_keys( $held );
+		sort( $found );
+		self::assertSame( $asked, $found, 'each order is found, the bin\'s too' );
+		$before = get_num_queries();
+		$said   = $read->ended( $asked );
+		self::assertSame( 0, get_num_queries() - $before, 'what ended is read from the orders just read' );
+		self::assertEquals( $alone, $said, 'and says what a read of its own says' );
+		self::assertSame( array( $ended->get_id() ), array_keys( $said ), 'the cancelled order alone, not the bin\'s' );
+		$before = get_num_queries();
+		$read->ended( array( $open, $ended->get_id(), PHP_INT_MAX ) );
+		self::assertGreaterThan( 0, get_num_queries() - $before, 'an order held() was not asked is read' );
 	}
 
 	public function test_a_refused_line_lets_its_graphic_go_from_the_refusal(): void {

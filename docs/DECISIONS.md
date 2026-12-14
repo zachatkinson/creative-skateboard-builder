@@ -1921,6 +1921,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3224 · PrintMemory asks an unturned graphic's lower figure, said in the nine-byte pixels the room counts · 2026-12-14](#d-3224--printmemory-asks-an-unturned-graphics-lower-figure-said-in-the-nine-byte-pixels-the-room-counts--2026-12-14)
 - [D-3225 · The shop manager's capability is asked in one place, Support\StaffCapability · 2026-12-14](#d-3225--the-shop-managers-capability-is-asked-in-one-place-supportstaffcapability--2026-12-14)
 - [D-3226 · Site Health's verdicts are each a class of their own, and SiteHealth registers them · 2026-12-14](#d-3226--site-healths-verdicts-are-each-a-class-of-their-own-and-sitehealth-registers-them--2026-12-14)
+- [D-3227 · The purge's page reads its orders once: what ended is said from what held() read · 2026-12-14](#d-3227--the-purges-page-reads-its-orders-once-what-ended-is-said-from-what-held-read--2026-12-14)
 
 ## The decisions
 
@@ -26884,5 +26885,15 @@ This amends D-2774's row for 21.
 **Decision.** Split to cohesion, one job a class (D-1458): `IndexVerdict`, `JobsVerdict`, `NetworkVerdict`, `PicturesVerdict` (with the parts it names) and `CatalogueVerdict` each say one test's result, and `CheckLink` gives the link to the Catalogue check four of them share; all `@since 1.11.0`. `SiteHealth` keeps its constants, its `with…()` copies, `register()`, `routes()`, `tests()` and `info()`, and its public `index()`, `jobs()`, `network()`, `pictures()` and `catalogue()`, which Site Health, the routes and the tests call, each now asking its verdict; so nothing registered or answered changes, and a request begun on 1.10.0 that holds its `SiteHealth` reaches only what that class has. 333 lines are left in it.
 
 **Tests.** The suites that read the tests, unchanged: `SiteHealthTest` (23), `GraphicsUsedTest`, `GripRenditionsTest`, `GraphicNamesTest` and `StateRouteTest`, 132 in all, pass. `CountsInWordsTest` reads each count in words from the verdict's file now. Break: the pictures' good verdict given `TEST_INDEX`'s ID, two of `SiteHealthTest` fail ("Failed asserting that two arrays are identical", "Failed asserting that two strings are identical").
+
+**Status:** Accepted.
+
+### D-3227 · The purge's page reads its orders once: what ended is said from what held() read · 2026-12-14
+
+**Context.** The 1.10.0 audit's PERF-7: `GraphicPurge` asks `GraphicOrders::held()` for a page's orders and then `EndedOrders::of()`, whose `WooGraphicOrders::ended()` asked WooCommerce for the same orders again; and the purge's benchmark held no orders, so neither read was measured.
+
+**Decision.** No port changes (D-1351 holds the shipped interfaces as they are). `WooGraphicOrders` keeps the orders its last `held()` asked for and the `WC_Order`s it found; an `ended()` for orders that were all among them answers from those, by `OrderEnd::is()` on each one's status and its modified date, as its own query would (`held()` reads every status and the bin's, a superset of the ended ones), and reads WooCommerce only for an order `held()` was not asked. Each `ended()` lets the kept orders go, so nothing is held past the page or answered stale later in the request.
+
+**Tests.** `GraphicReleaseTest::test_the_orders_a_page_holds_are_read_once_for_both_questions`: an open, a cancelled and a binned order; after `held()`, `ended()` makes no query, says what a fresh adapter's `ended()` says, the cancelled order alone, and an order `held()` wasn't asked is read. Red: "what ended is read from the orders just read. Failed asserting that 1 is identical to 0." Break: the kept orders not filtered by status, "and says what a read of its own says. Failed asserting that two arrays are equal." `GraphicPurgeBenchmarkTest::test_a_page_of_graphics_held_by_orders_reads_its_orders_once`, new: 200 graphics each held by an order, half cancelled; the orders are asked by `held()` alone. Red: "+ 1 => 'ended'". On lane 1 at a load of 9 to 11: 31 to 33 ms, 18 queries where it made 20.
 
 **Status:** Accepted.
