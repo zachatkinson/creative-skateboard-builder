@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLayout;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintMemory;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Decks;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -27,10 +28,14 @@ use PHPUnit\Framework\TestCase;
  */
 final class PrintMemoryTest extends TestCase {
 
-	private static function layout( int $turn, int $dpi = 300, int $width = 215900, int $length = 825500, int $placed = 215900 ): PrintLayout {
-		$layout = PrintLayout::of( new GraphicLine( str_repeat( 'a', 32 ), 1, 2, new Placement( 0, 0, $placed, $turn ), 300, $width, $length ), new ArtSize( 2000, 4000 ), $dpi, 125 );
-		self::assertNotNull( $layout );
-		return $layout;
+	/**
+	 * A layout of the graphic placed the deck's full width.
+	 *
+	 * @param int $turn Its turn.
+	 * @param int $dpi  The print's DPI.
+	 */
+	private static function layout( int $turn, int $dpi = 300 ): PrintLayout {
+		return Decks::layout( 215900, $turn, $dpi );
 	}
 
 	/**
