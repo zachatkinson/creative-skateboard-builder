@@ -66,6 +66,8 @@ final class ArtViewTest extends TestCase {
 				'resolution' => ArtWords::resolution( $placed->placed ),
 				'edges'      => array( 'left', 'right' ),
 				'safe'       => ArtWords::safe( $placed->placed ),
+				// Turned a quarter, 8 in along the deck: short of the ends and, near them, of the rails (#343, D-3181).
+				'bare'       => 'Your graphic leaves the nose, the tail, the left rail and the right rail blank. Fill to edges covers the whole deck.',
 				'box'        => '-120650 -422275 241300 844550',
 				'image'      => array(
 					'x'         => -101600,
@@ -183,6 +185,7 @@ final class ArtViewTest extends TestCase {
 				'resolution' => '',
 				'edges'      => array(),
 				'safe'       => '',
+				'bare'       => '',
 				'box'        => '0 0 0 0',
 				'image'      => array(
 					'x'         => 0,

@@ -10,11 +10,13 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Covering;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\DeckSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Outline;
 use CreativeBranding\SkateboardBuilder\Service\PlacedGraphic;
 use CreativeBranding\SkateboardBuilder\Support\LayerPlace;
 use CreativeBranding\SkateboardBuilder\Words\ArtWords;
+use CreativeBranding\SkateboardBuilder\Words\BareWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -76,6 +78,8 @@ final class ArtView {
 			'resolution' => ArtWords::resolution( $placed->placed ),
 			'edges'      => array_map( static fn( $edge ): string => $edge->value, $placed->placed->edges ),
 			'safe'       => ArtWords::safe( $placed->placed ),
+			// From 1.11.0, the edges the graphic leaves bare, which the covering rule may now leave (#343, D-3181).
+			'bare'       => BareWords::of( Covering::bare( $size, $art, $at ) ),
 			'box'        => sprintf( '%d %d %d %d', -intdiv( $frame[0], 2 ), -intdiv( $frame[1], 2 ), $frame[0], $frame[1] ),
 			'image'      => array(
 				'x'         => -intdiv( $at->width, 2 ),
@@ -153,6 +157,7 @@ final class ArtView {
 			'resolution' => '',
 			'edges'      => array(),
 			'safe'       => '',
+			'bare'       => '',
 			'box'        => '0 0 0 0',
 			'image'      => array(
 				'x'         => 0,

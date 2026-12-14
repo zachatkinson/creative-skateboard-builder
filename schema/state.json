@@ -1340,7 +1340,7 @@
 						"art": {
 							"description": "The placed graphic as the server checked it, or the same fields empty (`shown` false) where none is placed. Lengths are whole micrometres round the deck's middle, nose up: x across to the right, y along to the tail.",
 							"type": "object",
-							"required": [ "shown", "kit", "deck", "token", "src", "at", "place", "pixels", "dpi", "band", "orderable", "resolution", "edges", "safe", "box", "image", "styles", "guides" ],
+							"required": [ "shown", "kit", "deck", "token", "src", "at", "place", "pixels", "dpi", "band", "orderable", "resolution", "edges", "safe", "bare", "box", "image", "styles", "guides" ],
 							"properties": {
 								"shown": { "description": "Whether a graphic is placed on the deck.", "type": "boolean" },
 								"kit": { "description": "The kit product's ID.", "type": "integer" },
@@ -1375,6 +1375,7 @@
 								"resolution": { "description": "The resolution in the shopper's words.", "type": "string" },
 								"edges": { "description": "The safe area's edges the graphic crosses.", "type": "array", "items": { "type": "string", "enum": [ "nose", "tail", "left", "right" ] } },
 								"safe": { "description": "The safe area's warning in words, or empty.", "type": "string" },
+								"bare": { "description": "From 1.11.0 (#343, D-3181): the edges of the bleed the graphic leaves blank in words, with the control that covers them, or empty.", "type": "string" },
 								"box": { "description": "The editor's viewBox: the bleed with a 1/2 in margin.", "type": "string" },
 								"image": {
 									"description": "The graphic's image: its box round its middle, and the transform that places and turns it.",

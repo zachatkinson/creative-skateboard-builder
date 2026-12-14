@@ -99,6 +99,7 @@ use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 			</div>
 			<p class="cbuild-graphic__resolution" data-wp-bind--data-band="state.view.graphic.art.band" data-wp-text="state.view.graphic.art.resolution"></p>
 			<p class="cbuild-graphic__safe" data-wp-bind--hidden="!state.view.graphic.art.safe" data-wp-text="state.view.graphic.art.safe"></p>
+			<p class="cbuild-graphic__bare" data-wp-bind--hidden="!state.view.graphic.art.bare" data-wp-text="state.view.graphic.art.bare"></p>
 			<ul class="cbuild-graphic__legend">
 				<li class="cbuild-graphic__key cbuild-graphic__key--cut"><?php esc_html_e( 'Solid line: the cut line, where the deck is cut', 'creative-skateboard-builder' ); ?></li>
 				<li class="cbuild-graphic__key cbuild-graphic__key--bleed" data-wp-text="state.view.graphic.bleed"></li>

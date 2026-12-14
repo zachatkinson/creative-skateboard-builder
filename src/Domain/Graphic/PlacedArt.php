@@ -45,7 +45,7 @@ final readonly class PlacedArt {
 	 * @param Placement $sent The placement sent.
 	 */
 	public static function check( DeckSize $deck, ArtSize $art, Placement $sent ): self {
-		$placement = $sent->within( $deck );
+		$placement = Covering::kept( $deck, $art, $sent );
 		$dpi       = $art->dpi( $placement->width );
 		return new self( $placement, $dpi, PrintBand::of( $dpi ), self::edges( $deck, $art, $placement ) );
 	}

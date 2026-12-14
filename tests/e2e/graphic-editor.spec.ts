@@ -601,6 +601,99 @@ test.describe( 'the graphic editor', () => {
 		await expect.poll( () => placed( page ) ).not.toBe( first );
 	} );
 
+	// #343 (D-3172): a large graphic turned a quarter is dragged so its far end lies over the deck, by a real pointer's
+	// press, move and release. 1.10.0 held its middle on the bleed, so the editor followed the drag and jumped back; the
+	// server now keeps it where it still covers the deck, and the editor, the picture and the 3D board draw that.
+	test( 'keeps a large turned graphic where a drag leaves it covering the deck, with no jump back', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip( false === javaScriptEnabled, 'Drag needs the script.' );
+		await upload( page, true, TALL );
+		const turned = page.waitForResponse(
+			( answer ) =>
+				answer.url().includes( '/placement' ) &&
+				/,90"/.test( answer.request().postData() ?? '' )
+		);
+		await page
+			.getByRole( 'button', {
+				name: /^(Turn right 90°|Tourner à droite de 90°)$/,
+			} )
+			.click();
+		expect( ( await turned ).status() ).toBe( 200 );
+		const filled = page.waitForResponse(
+			( answer ) =>
+				answer.url().includes( '/placement' ) &&
+				( answer.request().postData() ?? '' ).includes(
+					'"frame":"fill"'
+				)
+		);
+		await page
+			.getByRole( 'button', {
+				name: /^(Fill to edges|Remplir jusqu’aux bords)$/,
+			} )
+			.click();
+		const before = ( await ( await filled ).json() ) as {
+			place: { x: number; width: number; turn: number };
+		};
+		expect( before.place.turn ).toBe( 90 );
+		const deck = page.locator( '.cbuild-graphic .cbuild-graphic__deck' );
+		await deck.scrollIntoViewIfNeeded();
+		const box = await deck.boundingBox();
+		expect( box ).not.toBeNull();
+		if ( null === box ) {
+			return;
+		}
+		// Across nine tenths of the frame, which is the bleed and half an inch each way: about 210,000 µm, twice the
+		// 104,775 the middle's hold allowed on the 8.0 in deck.
+		const kept = page.waitForResponse(
+			( answer ) =>
+				answer.url().includes( '/placement' ) &&
+				'PUT' === answer.request().method() &&
+				( answer.request().postData() ?? '' ).includes( '"at"' )
+		);
+		const y = box.y + box.height / 2;
+		await page.mouse.move( box.x + box.width * 0.05, y );
+		await page.mouse.down();
+		await page.mouse.move( box.x + box.width * 0.95, y, { steps: 8 } );
+		await page.mouse.up();
+		const answer = await kept;
+		expect( answer.status() ).toBe( 200 );
+		const sent = JSON.parse( answer.request().postData() ?? '{}' ) as {
+			at: string;
+		};
+		const after = ( await answer.json() ) as {
+			at: string;
+			place: { x: number };
+			styles: { art: string };
+		};
+		// Kept as sent, past the middle's old hold: no jump back.
+		expect( after.at ).toBe( sent.at );
+		expect( after.place.x ).toBeGreaterThan( 150000 );
+		// The editor draws what was kept, and stays there: its style as the browser writes it back, spaced.
+		const tidy = ( style: string | null ) =>
+			( style ?? '' ).replace( /\s+/g, '' ).replace( /;$/, '' );
+		await expect
+			.poll( async () => tidy( await placed( page ) ) )
+			.toBe( after.styles.art );
+		// What the server kept is what the next page draws, in the editor and on the 3D board.
+		await page.reload();
+		const view = await page.evaluate( () => {
+			const data = document.getElementById(
+				'wp-script-module-data-@wordpress/interactivity'
+			)?.textContent;
+			return JSON.parse( data ?? '{}' ).state?.[
+				'creative-skateboard-builder'
+			]?.view;
+		} );
+		expect( view?.graphic?.art?.at ).toBe( after.at );
+		expect( view?.scene?.deck?.art ).toMatchObject( {
+			x: after.place.x,
+			turn: 90,
+		} );
+		expect( tidy( await placed( page ) ) ).toBe( after.styles.art );
+	} );
+
 	test( "draws the graphic over the picture's deck and on the 3D deck's underside, as each placement is kept (D-2162)", async ( {
 		page,
 		javaScriptEnabled,

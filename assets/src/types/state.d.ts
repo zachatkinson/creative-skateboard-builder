@@ -1339,6 +1339,10 @@ export interface CbuildState {
 				 */
 				safe: string;
 				/**
+				 * From 1.11.0 (#343, D-3181): the edges of the bleed the graphic leaves blank in words, with the control that covers them, or empty.
+				 */
+				bare: string;
+				/**
 				 * The editor's viewBox: the bleed with a 1/2 in margin.
 				 */
 				box: string;

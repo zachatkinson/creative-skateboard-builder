@@ -88,6 +88,7 @@ function art(
 		resolution: words,
 		edges: [] as string[],
 		safe: '',
+		bare: '',
 		box: '-123825 -422275 247650 844550',
 		image: { x: 0, y: 0, width: 0, height: 0, transform: '' },
 		styles: {
@@ -389,6 +390,22 @@ describe( 'what the editor says', () => {
 		await vi.advanceTimersByTimeAsync( 0 );
 		expect( shop.graphicSaid ).toBe(
 			'300 DPI at print size. It will print sharp.'
+		);
+	} );
+
+	it( 'says the edges the graphic leaves blank after the safe area (#343, D-3181)', async () => {
+		const shop = state();
+		sent.mockResolvedValue(
+			answer( 200, {
+				...art( '0,0,203200,0' ),
+				safe: 'Part of your graphic is outside the safe area at the nose.',
+				bare: 'Your graphic leaves the tail blank. Fill to edges covers the whole deck.',
+			} )
+		);
+		await frame( shop, 'fit' );
+		await vi.advanceTimersByTimeAsync( 0 );
+		expect( shop.graphicSaid ).toBe(
+			'300 DPI at print size. It will print sharp. Part of your graphic is outside the safe area at the nose. Your graphic leaves the tail blank. Fill to edges covers the whole deck.'
 		);
 	} );
 
