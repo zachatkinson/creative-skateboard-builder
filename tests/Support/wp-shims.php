@@ -406,6 +406,12 @@ if ( ! function_exists( 'sanitize_key' ) ) {
 		return is_scalar( $key ) ? (string) preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $key ) ) : '';
 	}
 }
+// Accents gone as WordPressAddress takes them, by Unicode decomposition (WpTextFoldingTest, the 1.11.0 audit's ALL-K-3).
+if ( ! function_exists( 'remove_accents' ) ) {
+	function remove_accents( string $text, string $locale = '' ): string {
+		return 1 === preg_match( '//u', $text ) ? (string) preg_replace( '/\p{Mn}+/u', '', (string) \Normalizer::normalize( $text, \Normalizer::FORM_D ) ) : $text;
+	}
+}
 // A slug as WordPress makes one (Support\MyBuildsAddress, #208).
 if ( ! function_exists( 'sanitize_title' ) ) {
 	// As WordPress's in its save context (WordPressAddress, ALL-H4-8, D-2440).
