@@ -71,8 +71,8 @@ final class SpecWriter {
 	 *                                                        not know is passed over.
 	 * @param array<string, string>                $stored    The part's own values now.
 	 * @param string                               $separator The shop's decimal separator.
-	 * @param array{table: int, size: string}|null $named    The table and the size sent, null to leave them as they
-	 *                                                       are.
+	 * @param array{table: int, size: string}|null $named     The table and the size sent, null to leave them as they
+	 *                                                        are.
 	 * @param array{table: int, size: string}      $naming    The table and the size the part names now.
 	 */
 	public function draft( array $sent, array $stored, string $separator = '.', ?array $named = null, array $naming = array(

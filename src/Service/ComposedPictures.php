@@ -395,7 +395,8 @@ final class ComposedPictures {
 
 	/**
 	 * Whether a build's picture for this use can be drawn on this host: it has something to draw, and a library reads
-	 * the layers and writes the canvas. A page whose picture cannot be is not waiting for one (the audit of the fixes; D-212).
+	 * the layers and writes the canvas. A page whose picture cannot be is not waiting for one (the audit of the fixes;
+	 * D-212).
 	 *
 	 * @since 0.7.0
 	 *

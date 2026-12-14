@@ -30,9 +30,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * What a person sends from WooCommerce > Settings > Builder is checked here, line by line and field by field, and
- * saved only when nothing is wrong with any of it: a mapping half saved would index every part against settings nobody chose. The
- * screen, and anything else that edits the settings, calls this one service.
+ * What a person sends from WooCommerce > Settings > Builder is checked here, line by line and field by field, and saved
+ * only when nothing is wrong with any of it: a mapping half saved would index every part against settings nobody chose.
+ * The screen, and anything else that edits the settings, calls this one service.
  *
  * @since 0.3.0
  */

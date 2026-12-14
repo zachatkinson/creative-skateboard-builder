@@ -42,9 +42,10 @@ final class LayerNeeds {
 	public function __construct( private SpecIndexer $indexer, private Kits $kits ) {}
 
 	/**
-	 * What the picture needs of each part's layer image: the size it draws the part at, as `LayerCheck::size()` says, and whether
-	 * the image must be a cut-out, as `LayerCheck::cutOut()` says. The kits are read once and each part's slots worked out once,
-	 * so an import's sheet of 2,000 new images asks no kit a row (the 1.6.0 audit's S2-4, D-1178).
+	 * What the picture needs of each part's layer image: the size it draws the part at, as `LayerCheck::size()` says,
+	 * and whether the image must be a cut-out, as `LayerCheck::cutOut()` says. The kits are read once and each part's
+	 * slots worked out once, so an import's sheet of 2,000 new images asks no kit a row (the 1.6.0 audit's S2-4,
+	 * D-1178).
 	 *
 	 * @since 1.7.0
 	 *
