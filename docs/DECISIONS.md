@@ -1957,6 +1957,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3321 · The settings' docblocks name all seven cards, and the Layout card and chart page build their IDs and form once · 2026-12-14](#d-3321--the-settings-docblocks-name-all-seven-cards-and-the-layout-card-and-chart-page-build-their-ids-and-form-once--2026-12-14)
 - [D-3322 · The settings page reads the printing's settings through PrintTerms, the port its save goes through · 2026-12-14](#d-3322--the-settings-page-reads-the-printings-settings-through-printterms-the-port-its-save-goes-through--2026-12-14)
 - [D-3323 · A day's seconds and an inch's micrometres each have one home in the domain · 2026-12-14](#d-3323--a-days-seconds-and-an-inchs-micrometres-each-have-one-home-in-the-domain--2026-12-14)
+- [D-3324 · The floor read from settings that hold none is the band's own, and a plain size ends at the end of its text · 2026-12-14](#d-3324--the-floor-read-from-settings-that-hold-none-is-the-bands-own-and-a-plain-size-ends-at-the-end-of-its-text--2026-12-14)
 
 ## The decisions
 
@@ -27340,5 +27341,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** A new `Domain\Time\Day::SECONDS`, beside `Moment`, which both read; a class of its own, as `Moment` is 1.7.0's (D-1351), and not WordPress's `DAY_IN_SECONDS`, which the domain may not reach. `GraphicLine::LEAST` is `ArtSize::INCH`. The values are unchanged.
 
 **Tests.** `Tests\Unit\Domain\Time\DayTest`: no domain file but its home writes 86400 or 25400. Red before: "Class "…\Domain\Time\Day" not found". Break: `GraphicLine::LEAST` written as 25400 again: "Graphic/GraphicLine.php: 25400".
+
+**Status:** Accepted.
+
+### D-3324 · The floor read from settings that hold none is the band's own, and a plain size ends at the end of its text · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-B-2 and ALL-B-6 (minors). `PrintFloor::of()` read `$settings->values[ self::KEY ]` with no fallback. In the request that runs the update, 1.10.0's `PrintSettings`, whose `WHOLE` lacks the floor, may already be loaded when this release's `PrintFloor` is (D-1351's hazard), and the read then warned and gave 0, which takes every graphic. `SpecTable::number()` matched `'/^(\d+)(?:\.(\d+))?$/'`, whose `$` also matches before a last line break; both callers trim first, so nothing reached it.
+
+**Decision.** The floor falls back to `PrintBand::SOFT`, the band's own floor. The pattern is anchored with `\A` and `\z`, as the domain's others are.
+
+**Tests.** `PrintFloorTest::test_settings_that_hold_no_floor_read_as_the_bands_own`, the settings built without the key. Red before: "Failed asserting that 0 is identical to 100." with "Undefined array key "graphic_least_dpi"". `SpecTableTest::test_a_size_with_a_line_break_after_it_is_no_plain_number`. Red before: "Failed asserting that '8.25' is null.". Break: the fallback left out: the first red.
 
 **Status:** Accepted.

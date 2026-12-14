@@ -137,4 +137,12 @@ final class SpecTableTest extends TestCase {
 		self::assertSame( '8.5000', $table->row( '149' )?->values['axle_width'], 'of two rows with one size the first is kept' );
 		self::assertNotNull( $table->row( '159' ) );
 	}
+
+	// The 1.11.0 audit's ALL-B-6 (D-3324): a plain number ends at the end of the text, not before a last line break.
+	public function test_a_size_with_a_line_break_after_it_is_no_plain_number(): void {
+		$number = new \ReflectionMethod( SpecTable::class, 'number' );
+		self::assertSame( '8.25', $number->invoke( null, '8.25' ) );
+		self::assertNull( $number->invoke( null, "8.25\n" ) );
+	}
 }
+
