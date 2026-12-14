@@ -60,6 +60,26 @@ final class KitDocuments {
 	}
 
 	/**
+	 * A slots' document of the keys given alone, each labelled by its key, whatever the key: the reserved slot keys'
+	 * tests each wrote it (the 1.11.0 release audit's ALL-K4-14).
+	 *
+	 * @param string ...$keys The slots' keys, in order.
+	 * @return array{schema_version: int, slots: list<array{key: string, label: string}>}
+	 */
+	public static function slotsKeyed( string ...$keys ): array {
+		return array(
+			'schema_version' => 1,
+			'slots'          => array_map(
+				static fn( string $key ): array => array(
+					'key'   => $key,
+					'label' => ucfirst( $key ),
+				),
+				$keys
+			),
+		);
+	}
+
+	/**
 	 * The slots' document with its rows in the order given, by key (the 1.11.0 release audit's ALL-K3-11).
 	 *
 	 * @param string ...$keys The slots' keys, in order.

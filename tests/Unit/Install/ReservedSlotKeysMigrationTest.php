@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Install\Migrations\Cursor;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\ReservedSlotKeysMigration;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKitMeta;
 use PHPUnit\Framework\TestCase;
@@ -22,28 +23,16 @@ use PHPUnit\Framework\TestCase;
  */
 final class ReservedSlotKeysMigrationTest extends TestCase {
 
-	/**
-	 * A slots document with these keys.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function slots( string ...$keys ): array {
-		return array(
-			'schema_version' => 1,
-			'slots'          => array_map( static fn( string $key ): array => array( 'key' => $key, 'label' => ucfirst( $key ) ), $keys ),
-		);
-	}
-
 	public function test_each_kit_with_a_reserved_key_is_renamed_and_logged_and_the_others_are_not_written(): void {
 		$presets = array( 'presets' => array( array( 'picks' => array( 'deck' => 1, 'review' => 2 ) ) ) );
 		$meta    = new InMemoryKitMeta(
 			array(
-				7 => array( Options::META_KIT_SLOTS => self::slots( 'deck', 'trucks' ) ),
+				7 => array( Options::META_KIT_SLOTS => KitDocuments::slotsKeyed( 'deck', 'trucks' ) ),
 				8 => array(
-					Options::META_KIT_SLOTS   => self::slots( 'deck', 'review' ),
+					Options::META_KIT_SLOTS   => KitDocuments::slotsKeyed( 'deck', 'review' ),
 					Options::META_KIT_PRESETS => $presets,
 				),
-				9 => array( Options::META_KIT_SLOTS => self::slots( 'step' ) ),
+				9 => array( Options::META_KIT_SLOTS => KitDocuments::slotsKeyed( 'step' ) ),
 			)
 		);
 		$logger    = new FakeLogger();
