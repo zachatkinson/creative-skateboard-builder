@@ -477,12 +477,17 @@ final class SpecSourcesTest extends IntegrationTestCase {
 		for ( $i = 0; $i < 20; $i++ ) {
 			$ids[] = self::simple( array( 'deck_width' => '8.0000' ) )->get_id();
 		}
-		wp_cache_flush();
-		$before = get_num_queries();
-		$loaded = $this->service( Products::class )->load( ...$ids );
-		self::assertCount( 20, $loaded );
-		self::assertEqualsCanonicalizing( $ids, array_keys( $loaded ) );
-		self::assertLessThan( 20, get_num_queries() - $before, 'fewer queries than parts: the posts, their meta and their terms come a batch at a time' );
-		self::assertSame( array(), $this->service( Products::class )->parentsOf( $loaded ) );
+		$queries = function ( array $some ): int {
+			wp_cache_flush();
+			$before = get_num_queries();
+			$loaded = $this->service( Products::class )->load( ...$some );
+			self::assertCount( count( $some ), $loaded );
+			self::assertEqualsCanonicalizing( $some, array_keys( $loaded ) );
+			self::assertSame( array(), $this->service( Products::class )->parentsOf( $loaded ) );
+			return get_num_queries() - $before;
+		};
+		// As many for twenty as for ten: a ceiling of twenty let a query for each part but one through (ALL-L3-3). The
+		// posts, their meta and their terms come a batch at a time.
+		self::assertSame( $queries( array_slice( $ids, 0, 10 ) ), $queries( $ids ), 'ten parts ask what twenty ask' );
 	}
 }
