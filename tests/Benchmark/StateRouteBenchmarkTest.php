@@ -53,6 +53,29 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 	use BenchmarkReport;
 
 	/**
+	 * The visitor's address before a test gave its own, restored after it (the 1.11.0 release audit's ALL-K2-13).
+	 */
+	private ?string $address = null;
+
+	public function set_up(): void {
+		parent::set_up();
+		$this->address = isset( $_SERVER['REMOTE_ADDR'] ) ? (string) $_SERVER['REMOTE_ADDR'] : null; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Kept to be put back as it was.
+	}
+
+	public function tear_down(): void {
+		if ( null === $this->address ) {
+			unset( $_SERVER['REMOTE_ADDR'] );
+		} else {
+			$_SERVER['REMOTE_ADDR'] = $this->address;
+		}
+		// The graphic tests' visitor, as the cart's and the placement's benchmarks forget it.
+		if ( null !== WC()->session ) {
+			WC()->session->set( GraphicKeys::SESSION, null );
+		}
+		parent::tear_down();
+	}
+
+	/**
 	 * The budget, in milliseconds, and how many requests each run times.
 	 */
 	private const BUDGET   = 80.0;
@@ -575,7 +598,9 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 		wp_cache_flush();
 		[ $took, $asked ] = $ask( $ids['deck'][0] );
 		self::say( sprintf( 'state route, with nothing kept, 2,000 parts read from the shop: %.1f ms, %d queries', $took, $asked ) );
-		self::assertLessThan( self::limit( self::BUDGET ), $thrice( $ids['deck'][0] )[0], 'The request after it.' );
+		[ $took, $asked ] = $thrice( $ids['deck'][0] );
+		self::assertLessThanOrEqual( self::QUERIES['cold'], $asked, 'The state route\'s queries, the request after it.' );
+		self::assertLessThan( self::limit( self::BUDGET ), $took, 'The request after it.' );
 
 		// Issue #28: a reindex forgets every part's row, a batch at a time, and writes each batch's rows again itself.
 		// The first request after it is held as any other is: it reads rows, and loads no product for a slot's parts.
@@ -600,7 +625,6 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 		self::assertLessThan( self::limit( self::BUDGET ), $took, 'The state route, first after a reindex.' );
 		// ALL-L-4 (D-2958): scaled on a shared runner as the route's budget is, where a bare second was held before.
 		self::assertLessThan( self::limit( 1000 ), max( $batches ), 'a batch is one request of the queue\'s' );
-		unset( $_SERVER['REMOTE_ADDR'] );
 	}
 
 	// The release audit's PERF-4 (D-3055): a placement checks that the deck is one the kit's deck step offers, once
