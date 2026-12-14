@@ -39,12 +39,13 @@ final class ArtWords {
 	 */
 	public static function resolution( PlacedArt $placed, bool $fit = true ): string {
 		$dpi = number_format_i18n( $placed->dpi );
-		if ( ! $fit && PrintBand::Sharp !== $placed->band ) {
-			return PrintBand::Soft === $placed->band
-				/* translators: %s: dots an inch, such as 150. "Smaller" is the editor's button. */
-				? sprintf( __( 'It may print a little soft: %s DPI at print size. Smaller makes it sharper, or you can order it as it is.', 'creative-skateboard-builder' ), $dpi )
-				/* translators: %s: dots an inch, such as 80. "Smaller" is the editor's button. */
-				: sprintf( __( 'It is too low in resolution to print: %s DPI at print size. Make it smaller with Smaller.', 'creative-skateboard-builder' ), $dpi );
+		if ( ! $fit && PrintBand::Soft === $placed->band ) {
+			/* translators: %s: dots an inch, such as 150. "Smaller" is the editor's button. */
+			return sprintf( __( 'It may print a little soft: %s DPI at print size. Smaller makes it sharper, or you can order it as it is.', 'creative-skateboard-builder' ), $dpi );
+		}
+		if ( ! $fit && PrintBand::Low === $placed->band ) {
+			/* translators: %s: dots an inch, such as 80. "Smaller" is the editor's button. */
+			return sprintf( __( 'It is too low in resolution to print: %s DPI at print size. Make it smaller with Smaller.', 'creative-skateboard-builder' ), $dpi );
 		}
 		return match ( $placed->band ) {
 			/* translators: %s: dots an inch, such as 309. */
