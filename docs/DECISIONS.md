@@ -1944,6 +1944,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3256 · The staff box gives the print resolution once approved, what it would be while waiting, and none once refused · 2026-12-14](#d-3256--the-staff-box-gives-the-print-resolution-once-approved-what-it-would-be-while-waiting-and-none-once-refused--2026-12-14)
 - [D-3257 · The deck's note in the cart sits in a span with a class of the builder's own, for Creative Checkout to style · 2026-12-14](#d-3257--the-decks-note-in-the-cart-sits-in-a-span-with-a-class-of-the-builders-own-for-creative-checkout-to-style--2026-12-14)
 - [D-3340 · One placement rule for every placed layer and graphic, and one held geometry for every placed image · 2026-12-14](#d-3340--one-placement-rule-for-every-placed-layer-and-graphic-and-one-held-geometry-for-every-placed-image--2026-12-14)
+- [D-3341 · Logical properties held in every stylesheet, insets included · 2026-12-14](#d-3341--logical-properties-held-in-every-stylesheet-insets-included--2026-12-14)
 
 ## The decisions
 
@@ -27201,5 +27202,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 - **Staff's box prints `Sheets::BOARD_LAYER` before the deck's sheet**, as the builder's stylesheet takes it in (`_board.scss`) before the editor's (`_graphic.scss`), so later rules still win as they did.
 
 **Tests.** `tests/js/style-one-home.test.ts`: `inset-inline-start: var(--cbuild-layer-x)` in one sheet, and the held geometry there. Red before: "places a layer from --cbuild-layer-x in one rule" received `builder/style/_tokens.scss: 1, inline/graphic-deck.css: 1` beside board-layer.css. `GraphicReviewTest::test_the_proofs_sheet_places_its_pieces_by_the_one_placement_rule` holds the box's sheet. The visual set is unchanged (`tools/visual.sh`).
+
+**Status:** Accepted.
+
+### D-3341 · Logical properties held in every stylesheet, insets included · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-H-5. `_rail.scss` placed the step's name with `left: 50%`, under a header that says "Logical properties throughout": Stylelint's list refused physical margins, paddings, scroll sides and borders, but not `left`, `right`, `top` or `bottom`, and only in the builder's SCSS. The admin header and the import screen, printed inline, said "logical properties" and used `border-bottom` and `margin-top`.
+
+**Decision.** The rail's name is placed at `inset-inline-start: 50%` with its `translateX(-50%)`, which rtlcss turns to `50%` in the right-to-left sheet as it turned `left` to `right`, so it is centred as before in both. Auto margins in a box of `inset-inline: 0` would not centre a name wider than its pill, which it is. The list refuses the four insets by their physical names, and covers every stylesheet under `assets/src`, the inline and admin sheets with the builder's; the two admin sheets take `border-block-end` and `margin-block-start`.
+
+**Tests.** `tests/js/stylelint-rules.test.ts`: `left: 50%` and `bottom: 0` refused, and `border-bottom` refused in an inline and an admin sheet. Red before: "refuses a physical side in a sheet printed inline or in the admin" received `[ [], [] ]`.
 
 **Status:** Accepted.
