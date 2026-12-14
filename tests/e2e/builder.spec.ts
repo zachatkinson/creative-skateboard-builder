@@ -5474,13 +5474,13 @@ test.describe( 'Motion', () => {
 		} );
 
 	const seen = async ( page: Page ) => {
-		await expect
-			.poll( () =>
-				page.evaluate(
-					() => ( window as unknown as { watched: boolean } ).watched
-				)
-			)
-			.toBe( true );
+		// The recorder's own end, which it reaches by 8 s at most (watch()): a poll's 5 s ran out while a page kept busy
+		// by load was still being watched (#277, D-3207).
+		await page.waitForFunction(
+			() => ( window as unknown as { watched: boolean } ).watched,
+			undefined,
+			{ timeout: 0 }
+		);
 		return page.evaluate( () => {
 			const record = window as unknown as {
 				seen: Map< Animation, Seen >;

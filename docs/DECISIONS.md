@@ -1920,6 +1920,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3203 · A `flaky` label on every open flake, and the flake sorter names it · 2026-12-14](#d-3203--a-flaky-label-on-every-open-flake-and-the-flake-sorter-names-it--2026-12-14)
 - [D-3204 · The pick-timing test waits for each answer drawn before the next pick (#334) · 2026-12-14](#d-3204--the-pick-timing-test-waits-for-each-answer-drawn-before-the-next-pick-334--2026-12-14)
 - [D-3206 · Two WebKit phone tests wait for the pick's answer drawn before Next (#319) · 2026-12-14](#d-3206--two-webkit-phone-tests-wait-for-the-picks-answer-drawn-before-next-319--2026-12-14)
+- [D-3207 · The motion tests wait for their recorder's own end, not a 5 s poll (#277) · 2026-12-14](#d-3207--the-motion-tests-wait-for-their-recorders-own-end-not-a-5-s-poll-277--2026-12-14)
 
 ## The decisions
 
@@ -26886,5 +26887,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** Neither test is about a press across an answer, which #251's own test holds with its frames held. Each waits for the pick's answer drawn (`answerDrawn()`, D-3200) before Next, and the Privacy walk presses its width first, so the wait is the pick's. The note on `settled()` says which tests wait and why.
 
 **Tests.** Both tests, webkit-phone `--repeat-each=20`: 40 passed. No local red run: the failure came from CI's timing alone (see above).
+
+**Status:** Accepted.
+
+### D-3207 · The motion tests wait for their recorder's own end, not a 5 s poll (#277) · 2026-12-14
+
+**Context.** #277: "under reduced motion each moment in the table is a fade of 150 ms or less" failed under machine load and passed alone. Reproduced on lane 3, chromium-desktop and chromium-phone, `--repeat-each=3` with ten busy processes on the machine: 1 of 36 failed, `seen()` at `builder.spec.ts`, "Timeout 5000ms exceeded while waiting on the predicate". The motion tests' recorder (`watch()`) watches for 1.5 s, then until the page has been still for half a second, and stops by 8 s at most, as a slow runner once crossed a step over after a fixed 1.5 s (CI run 45356034288). `seen()` polled for its end with `expect.poll`'s 5 s, from after the press and the busy wait: under load the page stayed busy past it, and the test gave up on a recorder still running, as designed. Nothing the test holds failed.
+
+**Decision.** `seen()` waits for the recorder's own end with `waitForFunction()` and no limit of its own, as the recorder ends itself by 8 s. No duration, no limit of a moment, and no test's timeout changes.
+
+**Tests.** A deliberate break: the builder held busy for 5.8 s after the press, so the recorder runs past 5 s: with the 5 s poll, 1 failed ("Timeout 5000ms exceeded while waiting on the predicate"); with the wait for the recorder's end, 1 passed. The four "fade of 150 ms or less" tests, chromium-desktop and chromium-phone, five times each under the same load: 59 of 60 passed, and none timed out in `seen()`. The one failure was another wait, `ride()`'s for the width's answer (`.cbuild[data-folded]` still there after 5 s), which the route took that long to answer with ten busy processes on ten cores: the machine's load, not this test's wait.
 
 **Status:** Accepted.
