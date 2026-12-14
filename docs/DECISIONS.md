@@ -1959,6 +1959,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3353 · A port's lane and the lane's own lock are read from tools/ports.sh alone · 2026-12-14](#d-3353--a-ports-lane-and-the-lanes-own-lock-are-read-from-toolsportssh-alone--2026-12-14)
 - [D-3354 · One digest of the lock files, which verify.sh, full-set.sh and linux-lane.sh each keep · 2026-12-14](#d-3354--one-digest-of-the-lock-files-which-verifysh-full-setsh-and-linux-lanesh-each-keep--2026-12-14)
 - [D-3355 · The make-pot command, the JavaScript's scope and the domain's PHPUnit run are each written once · 2026-12-14](#d-3355--the-make-pot-command-the-javascripts-scope-and-the-domains-phpunit-run-are-each-written-once--2026-12-14)
+- [D-3360 · The merge drivers' functions under unit tests, and the .po driver's reader named its own · 2026-12-14](#d-3360--the-merge-drivers-functions-under-unit-tests-and-the-po-drivers-reader-named-its-own--2026-12-14)
 
 ## The decisions
 
@@ -27377,5 +27378,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** `tools/make-pot.sh <pot> [options…]` holds the command and what it leaves out; the three scripts call it, `i18n:pot` adding its header. `tools/js-scope.sh` holds the file list: run, it appends it to a command (the three npm scripts, the format scripts adding `.prettierrc.js`, which ESLint does not read); sourced, it gives `.githooks/pre-commit` the list for its format scope. `tools/domain-phpunit.sh` gives `domain_phpunit`, the floor's run, which coverage.sh (with its preload) and domain-branches.sh both run.
 
 **Tests.** `RepositoryConfigTest::test_the_domains_branch_report_runs_the_floors_own_tests`, red before: "tools/domain-branches.sh Failed asserting that … contains \"source tools/domain-phpunit.sh\"". The npm and composer halves are a move, held by `npm run lint:js` and `format:check` reading the same files and `pre-commit-selftest.sh` passing with the hook's scope read from the new file.
+
+**Status:** Accepted.
+
+### D-3360 · The merge drivers' functions under unit tests, and the .po driver's reader named its own · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-I2-4 and ALL-I2-11. `tools/merge-po.php` and `tools/i18n-lib.php` both declared a global `cbuild_po_entries()`, with different signatures, so a script that took in both died with "Cannot redeclare". Both drivers guard their main with a comment naming "the selftest" that includes the functions, and none did: `tools/landing-selftest.sh` runs them whole as git's drivers.
+
+**Decision.** merge-po.php's reader is `cbuild_merge_po_entries()`. `tests/Unit/Tools/MergeDriversTest.php` takes in both drivers beside i18n-lib.php and drives their functions: a .po entry changed on one side and on both, an obsolete entry kept apart, two decisions added on each side settled in number order, a number given twice left with its reason, and one twice in the merged text named. The guards' comments name that test.
+
+**Tests.** `MergeDriversTest`. Red before: "PHP Fatal error: Cannot redeclare function cbuild_po_entries() (previously declared in tools/i18n-lib.php:17) in tools/merge-po.php on line 32".
 
 **Status:** Accepted.
