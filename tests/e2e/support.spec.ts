@@ -98,7 +98,14 @@ test.describe( "The suites' net for the plugin's own failures (D-3430)", () => {
 
 	test( 'lets the same warning through once the test declares it', async ( {
 		page,
+		browserName,
 	}, info ) => {
+		// Skipped where the test above is, and for its reason: WebKit gives no sourceURL in a stack, so the injected
+		// warning is never the plugin's there, and a declared warning that can never arrive fails the test.
+		test.skip(
+			'webkit' === browserName,
+			'WebKit names no sourceURL in a stack, so the declared warning can never arrive.'
+		);
 		expectedWarnings( info, /^console: The 3D view stopped/ );
 		await warnFromPlugin( page );
 	} );
