@@ -72,7 +72,7 @@ const table: TableDescription = {
 	perPage: 20,
 	search: 'Search by name or SKU',
 	picked,
-	kept: 'check',
+	kept: 'creative-skateboard-builder/check',
 };
 
 describe( 'the view and fields of a table', () => {
@@ -266,7 +266,10 @@ describe( 'the mount of a table', () => {
 		expect( server.previousElementSibling?.className ).toBe(
 			'cbuild-table__app cbuild-views'
 		);
-		expect( keep ).toHaveBeenCalledWith( 'check', viewOf( table ) );
+		expect( keep ).toHaveBeenCalledWith(
+			'creative-skateboard-builder/check',
+			viewOf( table )
+		);
 		unmount();
 		expect( undrawn ).toHaveBeenCalledOnce();
 		expect( server.hidden ).toBe( false );

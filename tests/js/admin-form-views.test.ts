@@ -66,15 +66,25 @@ const fallback: View = { type: 'table', page: 1, perPage: 20 };
 describe( 'a saved view', () => {
 	it( "is the screen's default until the user changes it", () => {
 		const data = registry( {} );
-		expect( savedView( 'check', fallback, data ).load() ).toEqual(
-			fallback
-		);
+		expect(
+			savedView(
+				'creative-skateboard-builder/check',
+				fallback,
+				data
+			).load()
+		).toEqual( fallback );
 		expect( data.asked ).toEqual( [ 'core/preferences' ] );
 	} );
 
-	it( "keeps the user's choices in the screen's own scope, without the page or the search", () => {
+	// The 1.10.0 audit's ALL-I-10: the scope is the server's, in full (Table::kept()), so the script keeps no copy of
+	// the plugin's, which the uninstaller takes out.
+	it( "keeps the user's choices in the screen's own scope, as the server names it, without the page or the search", () => {
 		const held: Record< string, Record< string, unknown > > = {};
-		const view = savedView( 'check', fallback, registry( held ) );
+		const view = savedView(
+			'creative-skateboard-builder/check',
+			fallback,
+			registry( held )
+		);
 		view.save( {
 			type: 'table',
 			page: 4,
@@ -101,7 +111,7 @@ describe( 'a saved view', () => {
 
 	it( "takes a saved view of another shape for the screen's default", () => {
 		const view = savedView(
-			'check',
+			'creative-skateboard-builder/check',
 			fallback,
 			registry( {
 				'creative-skateboard-builder/check': { view: 'table' },
@@ -116,7 +126,9 @@ describe( 'a saved view', () => {
 			select: () => ( { get: () => null } ),
 			dispatch: () => ( { set: () => {} } ),
 		};
-		expect( savedView( 'check', third, data ).load() ).toBe( third );
+		expect(
+			savedView( 'creative-skateboard-builder/check', third, data ).load()
+		).toBe( third );
 	} );
 
 	it( "is kept in core's preferences through `@wordpress/data` where no registry is given", () => {
@@ -124,7 +136,10 @@ describe( 'a saved view', () => {
 		wp.held = {
 			'creative-skateboard-builder/import view': { perPage: 5 },
 		};
-		const view = savedView( 'import', fallback );
+		const view = savedView(
+			'creative-skateboard-builder/import',
+			fallback
+		);
 		expect( view.load() ).toEqual( { ...fallback, perPage: 5, page: 1 } );
 		const calls: unknown[][] = [];
 		const actions = {
@@ -151,11 +166,15 @@ describe( 'a saved view', () => {
 	it( 'says so where the store keeps no preference', () => {
 		wp.actions = undefined;
 		expect( () =>
-			savedView( 'import', fallback ).save( { type: 'list' } )
+			savedView( 'creative-skateboard-builder/import', fallback ).save( {
+				type: 'list',
+			} )
 		).toThrow( 'The store core/preferences keeps no preference.' );
 		wp.actions = { set: 'not an action' };
 		expect( () =>
-			savedView( 'import', fallback ).save( { type: 'list' } )
+			savedView( 'creative-skateboard-builder/import', fallback ).save( {
+				type: 'list',
+			} )
 		).toThrow( 'The store core/preferences keeps no preference.' );
 	} );
 } );

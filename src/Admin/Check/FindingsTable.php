@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\Check;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\Table;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
+use CreativeBranding\SkateboardBuilder\Support\Options;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -188,7 +189,7 @@ final class FindingsTable {
 				'cancel'  => __( 'Cancel', 'creative-skateboard-builder' ),
 			)
 		)
-			->kept( 'check' )
+			->kept( Options::PREFERENCES_SCOPE . '/check' )
 			->paged( 50 )
 			->empty( __( 'No finding matches. Change the filters to see the others.', 'creative-skateboard-builder' ) );
 	}
