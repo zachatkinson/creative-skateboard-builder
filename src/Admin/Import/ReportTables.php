@@ -44,8 +44,9 @@ final class ReportTables {
 	 * @param list<array{row: int, part: string, column: string, from: string, to: string}> $changes The changes.
 	 */
 	private static function changes( array $changes ): Table {
-		// In the reader's alphabet, not by bytes (the 1.11.0 audit's ALL-A-12, D-3319).
-		$specs = LabelOrder::sorted( array_values( array_unique( array_column( $changes, 'column' ) ) ) );
+		// In the reader's alphabet, not by bytes (the 1.11.0 audit's ALL-A-12, D-3319). The filter's choices, keyed by
+		// spec, hold each once.
+		$specs = LabelOrder::sorted( array_column( $changes, 'column' ) );
 		$rows  = array();
 		foreach ( $changes as $at => $change ) {
 			$rows[] = array(
@@ -95,7 +96,7 @@ final class ReportTables {
 				'row' => (string) $entry['row'],
 			) + $entry;
 		}
-		$columns = LabelOrder::sorted( array_values( $columns ) );
+		$columns = LabelOrder::sorted( $columns );
 		$columns = array_combine( $columns, $columns );
 		return Table::of(
 			'cbuild-wrong',

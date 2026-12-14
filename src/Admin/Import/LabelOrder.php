@@ -29,7 +29,7 @@ final class LabelOrder {
 	 *
 	 * @since 1.11.0
 	 *
-	 * @param list<string> $labels The labels.
+	 * @param array<string> $labels The labels, by any keys.
 	 * @return list<string>
 	 */
 	public static function sorted( array $labels ): array {
@@ -42,12 +42,12 @@ final class LabelOrder {
 	 * @since 1.11.0
 	 *
 	 * @param Collator|null $collator The locale's collator, or null without the intl extension.
-	 * @param list<string>  $labels   The labels.
+	 * @param array<string> $labels   The labels, by any keys.
 	 * @return list<string>
 	 */
 	public static function by( ?Collator $collator, array $labels ): array {
 		if ( null !== $collator ) {
-			$collator->sort( $labels );
+			$collator->asort( $labels );
 			return array_values( $labels );
 		}
 		usort( $labels, static fn( string $one, string $other ): int => strcasecmp( remove_accents( $one ), remove_accents( $other ) ) );

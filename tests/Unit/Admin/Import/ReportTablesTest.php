@@ -216,6 +216,13 @@ final class ReportTablesTest extends TestCase {
 		self::assertSame( 'No change matches.', $changes['empty'] );
 	}
 
+	public function test_a_spec_two_rows_change_is_in_the_filter_once(): void {
+		$this->import->read( "id,deck_width\n7,8\n8,8.5\n" );
+		$changes = ReportTables::of( ImportReport::of( $this->import->state(), $this->import ) )['changes']->toArray();
+		self::assertCount( 2, $changes['rows'] );
+		self::assertSame( array( 'Deck width' ), array_column( $changes['columns'][2]['elements'], 'value' ) );
+	}
+
 	// The 1.11.0 audit's ALL-A-12 (D-3319): the filter's specs are in the reader's alphabet, an accented label among the
 	// others, not after Z as bytes would put it.
 	public function test_the_filters_specs_are_in_the_readers_alphabetical_order(): void {
