@@ -151,18 +151,8 @@
 	color: var(--cbuild-text);
 }
 
-/* One wording of the hint: a phone's gestures where the pointer is coarse, the keys where it is fine (UX-12, D-2266),
-   as the 3D view's (D-589). */
-.cbuild-graphic__hint-touch {
-	display: none;
-}
-
-@media (pointer: coarse) {
-	.cbuild-graphic__hint-touch {
-		display: inline;
-	}
-
-	.cbuild-graphic__hint-fine {
-		display: none;
-	}
-}
+// One wording of the hint, by the pointer, as the 3D view's (UX-12, D-2266).
+@include cbuild-pointer-wording(
+	".cbuild-graphic__hint-touch",
+	".cbuild-graphic__hint-fine"
+);

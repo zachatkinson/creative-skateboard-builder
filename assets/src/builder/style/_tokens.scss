@@ -101,6 +101,25 @@ $button-inline: 0.625rem;
 	border-radius: calc(var(--cbuild-radius) / 2);
 }
 
+// One wording of a hint: a phone's gestures where the pointer is coarse, the keys where it is fine (F49, D-589). The 3D
+// view's and the graphic editor's (UX-12, D-2266) take it, so a change to how a hint picks its wording reaches both
+// (ALL-H-4, D-3342).
+@mixin cbuild-pointer-wording($touch, $fine) {
+	#{$touch} {
+		display: none;
+	}
+
+	@media (pointer: coarse) {
+		#{$touch} {
+			display: inline;
+		}
+
+		#{$fine} {
+			display: none;
+		}
+	}
+}
+
 @mixin cbuild-focus-ring {
 	outline: 2px solid var(--cbuild-focus);
 	outline-offset: 2px;

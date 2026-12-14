@@ -61,4 +61,11 @@ describe( 'a rule of the stylesheets in one home', () => {
 			Object.keys( homes( /block-size:\s*var\(--cbuild-layer-height/ ) )
 		).toEqual( [ 'inline/board-layer.css' ] );
 	} );
+
+	// ALL-H-4 (D-3342): which wording of a hint shows, by the pointer, decided once for the 3D view's and the editor's.
+	it( 'picks a hint’s wording by the pointer in one rule', () => {
+		expect( homes( /\(pointer:\s*coarse\)/ ) ).toEqual( {
+			'builder/style/_tokens.scss': 1,
+		} );
+	} );
 } );

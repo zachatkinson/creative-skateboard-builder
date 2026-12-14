@@ -1945,6 +1945,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3257 · The deck's note in the cart sits in a span with a class of the builder's own, for Creative Checkout to style · 2026-12-14](#d-3257--the-decks-note-in-the-cart-sits-in-a-span-with-a-class-of-the-builders-own-for-creative-checkout-to-style--2026-12-14)
 - [D-3340 · One placement rule for every placed layer and graphic, and one held geometry for every placed image · 2026-12-14](#d-3340--one-placement-rule-for-every-placed-layer-and-graphic-and-one-held-geometry-for-every-placed-image--2026-12-14)
 - [D-3341 · Logical properties held in every stylesheet, insets included · 2026-12-14](#d-3341--logical-properties-held-in-every-stylesheet-insets-included--2026-12-14)
+- [D-3342 · A hint's wording by the pointer in one mixin · 2026-12-14](#d-3342--a-hints-wording-by-the-pointer-in-one-mixin--2026-12-14)
 
 ## The decisions
 
@@ -27212,5 +27213,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** The rail's name is placed at `inset-inline-start: 50%` with its `translateX(-50%)`, which rtlcss turns to `50%` in the right-to-left sheet as it turned `left` to `right`, so it is centred as before in both. Auto margins in a box of `inset-inline: 0` would not centre a name wider than its pill, which it is. The list refuses the four insets by their physical names, and covers every stylesheet under `assets/src`, the inline and admin sheets with the builder's; the two admin sheets take `border-block-end` and `margin-block-start`.
 
 **Tests.** `tests/js/stylelint-rules.test.ts`: `left: 50%` and `bottom: 0` refused, and `border-bottom` refused in an inline and an admin sheet. Red before: "refuses a physical side in a sheet printed inline or in the admin" received `[ [], [] ]`.
+
+**Status:** Accepted.
+
+### D-3342 · A hint's wording by the pointer in one mixin · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-H-4. The rule that shows a hint's touch wording where the pointer is coarse and its keys' wording where it is fine was written twice, in `_three.scss` (D-589) and `_graphic.scss` (D-2266), with only the classes changed.
+
+**Decision.** One mixin, `cbuild-pointer-wording($touch, $fine)` in `_tokens.scss`, which both include with their classes. The built stylesheet is the same, rule for rule.
+
+**Tests.** `tests/js/style-one-home.test.ts` "picks a hint's wording by the pointer in one rule": `(pointer: coarse)` in `_tokens.scss` alone. Red before: received `_three.scss: 1` and `_graphic.scss: 1`.
 
 **Status:** Accepted.
