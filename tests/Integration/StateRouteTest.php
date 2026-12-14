@@ -896,8 +896,6 @@ final class StateRouteTest extends IntegrationTestCase {
 		}
 	}
 
-	// Spec review of milestone 7, should-fix: the picture's written description had no test in French. Spec, The
-	// picture: "a written description of the build"; Internationalisation: no sentence is built by joining words.
 	/**
 	 * #90: the route's own time and queries, in a Server-Timing header, to a signed-in user who can manage WooCommerce
 	 * alone, so the priming work can be measured on a real host (Zach, 22 November: shop managers only, no filter).
@@ -947,6 +945,8 @@ final class StateRouteTest extends IntegrationTestCase {
 		wp_set_current_user( 0 );
 	}
 
+	// Spec review of milestone 7, should-fix: the picture's written description had no test in French. Spec, The
+	// picture: "a written description of the build"; Internationalisation: no sentence is built by joining words.
 	public function test_the_pictures_description_and_the_status_after_it_are_in_the_language_asked_for(): void {
 		add_filter( 'get_available_languages', static fn( array $languages ): array => array_merge( $languages, array( 'fr_CA' ) ) );
 		$GLOBALS['wp_locale_switcher'] = new WP_Locale_Switcher();
@@ -1462,11 +1462,10 @@ final class StateRouteTest extends IntegrationTestCase {
 			WC()->customer = null;
 			WC()->session  = null;
 		};
-		$timed = function () use ( $fresh ): float {
+		// Timed no more: the three timings went to STDERR on every run and held nothing (the 1.11.0 audit's ALL-L3-20).
+		$timed = function () use ( $fresh ): void {
 			$fresh();
-			$started = hrtime( true );
 			self::assertSame( 200, $this->ask()->get_status() );
-			return ( hrtime( true ) - $started ) / 1e6;
 		};
 		$services = array( 'api64.ipify.org', 'ipecho.net', 'ident.me', 'tnedi.me' );
 		try {
@@ -1478,22 +1477,21 @@ final class StateRouteTest extends IntegrationTestCase {
 			// Shown with tax, and no MaxMind database: the first request asks one service, as any page would.
 			update_option( 'woocommerce_tax_display_shop', 'incl' );
 			delete_transient( 'external_ip_address_203.0.113.7' );
-			$first = $timed();
+			$timed();
 			self::assertCount( 1, $asked );
 			self::assertContains( $asked[0], $services );
 
 			$asked = array();
-			$next  = $timed();
+			$timed();
 			self::assertSame( array(), $asked, "the next: the address WooCommerce kept for this guest's" );
 
 			// With MaxMind's database, which answers WooCommerce's own filter: nothing goes out.
 			delete_transient( 'external_ip_address_203.0.113.7' );
 			$maxmind = static fn (): string => 'CA';
 			add_filter( 'woocommerce_geolocate_ip', $maxmind );
-			$local = $timed();
+			$timed();
 			remove_filter( 'woocommerce_geolocate_ip', $maxmind );
 			self::assertSame( array(), $asked, 'MaxMind: no request' );
-			fwrite( STDERR, sprintf( "\nGeolocation: a guest's first request %.1f ms with the service answering at once, the next %.1f ms, with MaxMind %.1f ms.\n", $first, $next, $local ) );
 		} finally {
 			remove_filter( 'pre_http_request', $answer, 10 );
 			delete_transient( 'external_ip_address_203.0.113.7' );

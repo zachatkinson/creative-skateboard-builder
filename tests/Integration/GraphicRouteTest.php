@@ -650,10 +650,11 @@ final class GraphicRouteTest extends IntegrationTestCase {
 	/**
 	 * Upload a file through the route.
 	 *
-	 * @param string $path  The file.
-	 * @param string $name  The name sent with it.
-	 * @param string $nonce The nonce sent, a fresh one by default.
-	 * @param int    $kit   The kit named, the test's own by default.
+	 * @param string          $path  The file.
+	 * @param string          $name  The name sent with it.
+	 * @param string|null     $nonce The nonce sent, a fresh one by default.
+	 * @param int|string|null $kit   The kit named, the test's own by default.
+	 * @param bool            $noKit Whether the request names no kit at all.
 	 */
 	private function upload( string $path, string $name = 'graphic.png', ?string $nonce = null, int|string|null $kit = null, bool $noKit = false ): WP_REST_Response {
 		$request = new WP_REST_Request( 'POST', '/cbuild/v1/graphics' );

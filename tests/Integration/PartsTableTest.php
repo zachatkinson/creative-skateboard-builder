@@ -642,7 +642,6 @@ final class PartsTableTest extends IntegrationTestCase {
 		$before = $wpdb->num_queries;
 		$kits->forget( ...$ids );
 		$queries = $wpdb->num_queries - $before;
-		remove_action( 'shutdown', array( $kits, 'settle' ) );
 		self::assertLessThanOrEqual( 1, $queries, 'one query for six posts' );
 	}
 }

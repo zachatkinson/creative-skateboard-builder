@@ -101,7 +101,7 @@ final class SiteHealthTest extends IntegrationTestCase {
 		$deck->save();
 	}
 
-	public function test_site_health_gains_three_direct_tests_and_two_async_ones_and_keeps_its_own(): void {
+	public function test_site_health_gains_its_direct_tests_and_two_async_ones_and_keeps_its_own(): void {
 		self::offersGraphics();
 		$tests = $this->tests();
 		$ids = array_keys( $tests['direct'] );
@@ -296,7 +296,7 @@ final class SiteHealthTest extends IntegrationTestCase {
 			remove_filter( 'upload_dir', $uploads );
 		}
 		self::assertSame( array( 'recommended', 'The skateboard builder cannot save composed pictures' ), array( $locked['status'], $locked['label'] ) );
-		// Cowork's M7 review, M4: emails come in milestone 8, so Site Health does not speak of them yet.
+		// Cowork's M7 review, M4: Site Health speaks of the pictures alone, never of the emails, which it does not check.
 		foreach ( array( $result, $none, $locked ) as $said ) {
 			self::assertStringNotContainsStringIgnoringCase( 'email', $said['description'] );
 		}
@@ -653,7 +653,7 @@ final class SiteHealthTest extends IntegrationTestCase {
 		self::assertSame( 'Creative Skateboard Builder', $section['label'] );
 		self::assertArrayNotHasKey( 'private', $section );
 		self::assertSame( array( 'version', 'schema', 'order', 'mapping', 'discount', 'coupons', 'rate', 'proxy', 'assembly', 'recommended', 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_hourly', 'graphic_site_count', 'graphic_unordered_days', 'graphic_ordered_days', 'graphic_space_margin', 'myBuilds', 'graphic_print_dpi', 'graphic_least_dpi', 'graphic_lead_days', 'graphic_white', 'graphic_print_type', 'graphic_print_bleed', 'graphic_refusals', 'switch_defaults', 'index', 'failedJobs', 'freeSpace' ), array_keys( $section['fields'] ) );
-		// The release audit's UPD-10 (D-2279): the graphics' seven settings and My builds' address, at their defaults.
+		// The release audit's UPD-10 (D-2279): the graphics' eight settings and My builds' address, at their defaults.
 		self::assertSame(
 			array( 25, 50, 5, 30, 200, 7, 90, 500, 'my-builds' ),
 			array_map( static fn( string $key ): mixed => $section['fields'][ $key ]['value'], array( 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_hourly', 'graphic_site_count', 'graphic_unordered_days', 'graphic_ordered_days', 'graphic_space_margin', 'myBuilds' ) )

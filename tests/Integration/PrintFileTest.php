@@ -277,7 +277,7 @@ final class PrintFileTest extends IntegrationTestCase {
 	}
 
 	// Where ImageMagick is the image library it makes the file instead, under its own limits, which it leaves as they
-	// were (D-2686): the 222 MB file GD has no room for above is made.
+	// were (D-2686): the 194 MB file GD has no room for above is made.
 	public function test_imagemagick_makes_the_file_gd_has_no_room_for_and_puts_its_limits_back(): void {
 		self::assertTrue( class_exists( Imagick::class ), 'the integration site has ImageMagick' );
 		update_option( 'cbuild_settings', array() );
