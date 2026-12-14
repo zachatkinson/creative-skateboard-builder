@@ -31,7 +31,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * From 1.11.0 a refusal puts the blank deck back in stock (D-3251), and one whose refund the payment method can't send
  * records none until staff mark it paid back (`GraphicPayBack`, D-3176).
  * A refused line lets its graphic go, on the unordered clock from the refusal (D-2496).
- * Each line is decided once.
+ * Each line is decided once. From 1.11.0 a refusal's effects, once decided, are `LineRefusal`'s (D-3333).
  *
  * @since 1.10.0
  */
@@ -244,24 +244,7 @@ final class GraphicApproval {
 		if ( null === $refused ) {
 			return $found['review']->decided() ? ReviewRefusal::Decided : ReviewRefusal::NoReason;
 		}
-		// Where the payment method can't send it, no refund is recorded now: staff pay the shopper back, then mark it,
-		// and WooCommerce's refund is recorded then, so its row and its email follow the money (#330, D-3176).
-		$failure = $paid && ! $byHandRefund ? $this->refunds->refund( $order, $item, $reason, $byHand ) : null;
-		if ( null !== $failure ) {
-			// What WooCommerce or the gateway said, for staff, whom the refusal's words send to the notes (F5, D-2693).
-			$this->notes->note( $order, sprintf( $failed, $failure ), false );
-			return ReviewRefusal::NotRefunded;
-		}
-		$this->reviews->decide( $order, $item, $refused );
-		if ( $byHandRefund ) {
-			// Staff are told to pay it back and mark it, in the box's words (D-3252).
-			$this->notes->note( $order, $byHand, false );
-		}
-		// Nothing printed, so the blank goes back on the shelf, whoever pays it back and whether or not the order is paid
-		// (D-3251): what the order took of the line, once.
-		$this->stock?->restock( $order, $item );
-		// The graphic goes on the unordered clock from the refusal, unless the order still holds it by another line.
-		$this->release->refused( $order, $item );
-		return null;
+		// Its effects, the refund ahead of the refusal kept, so a refund that fails keeps nothing (D-3333).
+		return ( new LineRefusal( $this->reviews, $this->refunds, $this->notes, $this->release, $this->stock ) )->carry( $order, $item, $refused, $byHand, $failed );
 	}
 }

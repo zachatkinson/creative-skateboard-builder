@@ -1966,6 +1966,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3330 · The placement route's ceiling is worked out once · 2026-12-14](#d-3330--the-placement-routes-ceiling-is-worked-out-once--2026-12-14)
 - [D-3331 · A positive ID is read by PostId alone, and its sweep reads all of src/ · 2026-12-14](#d-3331--a-positive-id-is-read-by-postid-alone-and-its-sweep-reads-all-of-src--2026-12-14)
 - [D-3332 · A line's print job is queued in one place · 2026-12-14](#d-3332--a-lines-print-job-is-queued-in-one-place--2026-12-14)
+- [D-3333 · A refusal's effects are LineRefusal's, and GraphicApproval decides · 2026-12-14](#d-3333--a-refusals-effects-are-linerefusals-and-graphicapproval-decides--2026-12-14)
 
 ## The decisions
 
@@ -27439,5 +27440,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** A new `Service\PrintJob::queue( Queue, $order, $item )` holds the arguments, and the three call it. A class of its own, as `GraphicApproval` is 1.10.0's (D-1351); `PRINT_JOB` stays where it is, public since 1.10.0. The two calls in `GraphicApproval` also lose the trailing spaces ALL-C-10 counted.
 
 **Tests.** `PrintJobTest`: a line queued twice is queued once with its order and line, and no other file queues `PRINT_JOB`. Red before: "Class "…\Service\PrintJob" not found", and "+ 0 => 'GraphicApproval.php', + 1 => 'PrintsOwed.php'". Break: `PrintsOwed` queuing it itself again: "+ 0 => 'PrintsOwed.php'".
+
+**Status:** Accepted.
+
+### D-3333 · A refusal's effects are LineRefusal's, and GraphicApproval decides · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-C-4 (should-fix, plausible). `GraphicApproval` decided a line under its hold and said the decision, and `refused()` also carried out the refusal's effects: the refund or the by-hand note, keeping the decision, the restock (D-3251) and the release (D-2496). Each milestone has added one (D-2497, D-2693, D-3176, D-3251, D-3252), and a test of the decision had to fake them all. The refund's failure aborts the decision, so it must stay ahead of `decide()`.
+
+**Decision.** A new `Service\LineRefusal::carry( $order, $item, Review $refused, $byHand, $failed )` carries the effects out in that order, reading whether the order was paid and whether the refund goes by hand from the refusal itself. `GraphicApproval::refused()`, under the hold, builds it from its own collaborators and returns what it says; its constructor, `withStock()` and the container are unchanged, as the class is 1.10.0's (D-1351, D-1352). Lane F changes the refusal's words in the same class; this change keeps to `refused()`'s body after the decision and one docblock line.
+
+**Tests.** `LineRefusalTest`, without the approval: a paid line refunded, then kept, restocked and let go; one paid back by hand noted and not refunded; one not paid refunded nothing; a refund that fails keeps nothing. Red before: "Class "…\Service\LineRefusal" not found". Break: the refusal kept before the refund: "the line still waits. Failed asserting that two variables reference the same object.". `GraphicApprovalTest` and `GraphicReviewTest` pass unchanged.
 
 **Status:** Accepted.
