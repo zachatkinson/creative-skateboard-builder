@@ -2,7 +2,7 @@
 /**
  * The state route's and the abilities' factories.
  *
- * @package CreativeBranding\SkateboardBuilder\Tests
+ * @package CreativeBranding\SkateboardBuilder
  */
 
 declare( strict_types=1 );

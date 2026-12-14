@@ -2,7 +2,7 @@
 /**
  * What later releases add to the services an earlier release built.
  *
- * @package CreativeBranding\SkateboardBuilder\Tests
+ * @package CreativeBranding\SkateboardBuilder
  */
 
 declare( strict_types=1 );
