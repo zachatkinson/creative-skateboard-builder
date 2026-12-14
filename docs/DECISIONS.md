@@ -1946,6 +1946,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3290 · Mark as paid back keeps its mark before WooCommerce records the refund, so the refund email says the deck is refunded · 2026-12-14](#d-3290--mark-as-paid-back-keeps-its-mark-before-woocommerce-records-the-refund-so-the-refund-email-says-the-deck-is-refunded--2026-12-14)
 - [D-3291 · An approved deck's line on an order not paid goes to print once the payment is received, and an approved line's days are the print's · 2026-12-14](#d-3291--an-approved-decks-line-on-an-order-not-paid-goes-to-print-once-the-payment-is-received-and-an-approved-lines-days-are-the-prints--2026-12-14)
 - [D-3292 · The notice after a refusal paid back by hand says only what was done, and the box's line says what to do · 2026-12-14](#d-3292--the-notice-after-a-refusal-paid-back-by-hand-says-only-what-was-done-and-the-boxs-line-says-what-to-do--2026-12-14)
+- [D-3293 · Staff's box says the shopper confirmed a graphic under 200 DPI may print a little soft · 2026-12-14](#d-3293--staffs-box-says-the-shopper-confirmed-a-graphic-under-200-dpi-may-print-a-little-soft--2026-12-14)
 
 ## The decisions
 
@@ -27224,5 +27225,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** The box's line keeps the sentence, as it stays after the notice goes and on every later visit. The notice says what the press did: "Refused. The shopper is emailed why.", or "Refused." where the shop sends no refusal email (D-2695). The notice still takes focus and is announced, and the line is the next thing read.
 
 **Tests.** `GraphicReviewTest::test_a_refusal_the_gateway_cannot_refund_records_no_refund_until_marked_then_tells_the_shopper_why` counts the sentence in the box with the notice; `test_the_notices_say_the_shopper_is_emailed_only_where_the_email_is_sent` the notice without the email. Red before: "Failed asserting that '…' contains "Refused. The shopper is emailed why.<"" (GraphicReviewTest.php:230). Break: the sentence put back in the notice: "the refusal said once. Failed asserting that 2 is identical to 1." (GraphicReviewTest.php:231).
+
+**Status:** Accepted.
+
+### D-3293 · Staff's box says the shopper confirmed a graphic under 200 DPI may print a little soft · 2026-12-14
+
+**Context.** The pre-audit walkthrough of milestone 21, defect 12. Order 186's graphic, at 126 DPI, was ordered with the soft band's third box ticked (D-3182), but the Your own graphic box said only "Would print at 126 DPI at its placed size, once approved." Staff deciding it did not see that the shopper took a soft print knowingly.
+
+**Decision.** Under the sharp line, 200 DPI, the box's resolution line goes on: "The shopper confirmed it may print a little soft, and wants it printed as it is.", waiting and approved; refused, the box gives no resolution (D-3256) and so no confirmation. The line's kept resolution says it: from 1.11.0 the cart takes a graphic under the sharp line only with the box ticked, and refuses one under the floor, so no key is added. A deck ordered on 1.10.0 at 150 to 199 DPI was warned of but not asked the box; only the demo holds such orders (no outside shop runs the plugin), and it is said the same.
+
+**Tests.** `GraphicReviewTest::test_the_box_says_the_shopper_confirmed_a_graphic_that_may_print_a_little_soft`: 300 and 200 DPI say nothing, 199 and 126 say it waiting, 126 approved. Red before: "199 DPI. Failed asserting that false is identical to true." (GraphicReviewTest.php:367). Break: the band read to 200 inclusive: "200 DPI. Failed asserting that true is identical to false.".
 
 **Status:** Accepted.

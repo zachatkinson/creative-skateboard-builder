@@ -353,6 +353,23 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'Open the original', $box, 'the original still opens' );
 	}
 
+	// The pre-audit walkthrough's defect 12 (D-3293): staff deciding a graphic in the soft band, under 200 DPI, are told
+	// the shopper confirmed it may print a little soft and wants it printed as it is, which the cart asked of them.
+	public function test_the_box_says_the_shopper_confirmed_a_graphic_that_may_print_a_little_soft(): void {
+		$confirmed = 'The shopper confirmed it may print a little soft, and wants it printed as it is.';
+		self::assertStringNotContainsString( $confirmed, html_entity_decode( $this->box(), ENT_QUOTES ), 'at 300 DPI, sharp' );
+		foreach ( array( 199 => true, 200 => false, 126 => true ) as $dpi => $soft ) {
+			$item = wc_get_order( $this->order->get_id() )?->get_item( $this->item );
+			self::assertInstanceOf( WC_Order_Item_Product::class, $item );
+			$item->update_meta_data( GraphicLineKeys::LINE, array( 'dpi' => $dpi ) + (array) $item->get_meta( GraphicLineKeys::LINE, true ) );
+			$item->save();
+			$box = html_entity_decode( $this->box(), ENT_QUOTES );
+			self::assertSame( $soft, str_contains( $box, 'Would print at ' . $dpi . ' DPI at its placed size, once approved. ' . $confirmed ), $dpi . ' DPI' );
+		}
+		$this->sent( 'approve' );
+		self::assertStringContainsString( 'Prints at 126 DPI at its placed size. ' . $confirmed, html_entity_decode( $this->box(), ENT_QUOTES ), 'approved' );
+	}
+
 	// Cowork's 1.10.0 review (#349, D-3255): Approve for print stays on an order not paid, but staff are warned first,
 	// on the button as the refusal's says it (D-3161), and the shopper's email says printing starts once payment is
 	// received.

@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PaidBack;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PlacedArt;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintBand;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtView;
@@ -120,6 +121,9 @@ final class GraphicReviewView {
 			'shown'     => null === $graphic ? '' : GraphicShown::address( $line->token, $order->get_id() ),
 			'art'       => $art,
 			'dpi'       => $line->dpi,
+			// Under the sharp line, the cart ordered it once the shopper confirmed it may print a little soft, as one under
+			// the floor isn't ordered (#323, D-3182; the pre-audit walkthrough's defect 12, D-3293).
+			'soft'      => $line->dpi < PrintBand::SHARP,
 			'action'    => admin_url( 'admin-post.php' ),
 			'nonce'     => wp_create_nonce( GraphicReviewActions::nonce( $order->get_id(), $item ) ),
 			'download'  => $approved && '' !== $file ? GraphicReviewActions::download( $order->get_id(), $item ) : '',

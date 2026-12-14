@@ -58,14 +58,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 						<?php
 						// What it prints at once approved, what it would print at while it waits, and none once refused,
 						// as nothing prints (Cowork's 1.10.0 review, #348, D-3256).
-						$cbuild_dpi = number_format_i18n( (int) $cbuild_line['dpi'] );
+						$cbuild_dpi   = number_format_i18n( (int) $cbuild_line['dpi'] );
+						$cbuild_print = '';
 						if ( $cbuild_line['approved'] ) {
 							/* translators: %s: the graphic's resolution at its printed size, such as 300. */
-							echo esc_html( sprintf( __( 'Prints at %s DPI at its placed size.', 'creative-skateboard-builder' ), $cbuild_dpi ) );
+							$cbuild_print = sprintf( __( 'Prints at %s DPI at its placed size.', 'creative-skateboard-builder' ), $cbuild_dpi );
 						} elseif ( ! $cbuild_line['decided'] ) {
 							/* translators: %s: the graphic's resolution at its printed size, such as 300. */
-							echo esc_html( sprintf( __( 'Would print at %s DPI at its placed size, once approved.', 'creative-skateboard-builder' ), $cbuild_dpi ) );
+							$cbuild_print = sprintf( __( 'Would print at %s DPI at its placed size, once approved.', 'creative-skateboard-builder' ), $cbuild_dpi );
 						}
+						// In the soft band, the shopper ticked the cart's third box: staff are told so (the pre-audit
+						// walkthrough's defect 12, D-3293).
+						if ( '' !== $cbuild_print && ! empty( $cbuild_line['soft'] ) ) {
+							$cbuild_print = \CreativeBranding\SkateboardBuilder\Words\ListWords::sentences( $cbuild_print, __( 'The shopper confirmed it may print a little soft, and wants it printed as it is.', 'creative-skateboard-builder' ) );
+						}
+						echo esc_html( $cbuild_print );
 						?>
 						<?php // Named with its deck, as the buttons are, and said to open a new tab (the 1.10.0 audit's UX-6, D-2922). ?>
 						<a id="<?php echo esc_attr( $cbuild_id . '-original' ); ?>" aria-labelledby="<?php echo esc_attr( $cbuild_id . '-original ' . $cbuild_id ); ?>" href="<?php echo esc_url( (string) $cbuild_line['original'] ); ?>" target="_blank" rel="noopener">
