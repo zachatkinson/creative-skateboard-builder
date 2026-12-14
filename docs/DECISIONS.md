@@ -1955,6 +1955,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3319 · The import's filters sort translated labels in the reader's alphabet, and the discount's unit is translated · 2026-12-14](#d-3319--the-imports-filters-sort-translated-labels-in-the-readers-alphabet-and-the-discounts-unit-is-translated--2026-12-14)
 - [D-3320 · A refused preset photo is named by its field, and the import says "Nothing was changed." both times · 2026-12-14](#d-3320--a-refused-preset-photo-is-named-by-its-field-and-the-import-says-nothing-was-changed-both-times--2026-12-14)
 - [D-3321 · The settings' docblocks name all seven cards, and the Layout card and chart page build their IDs and form once · 2026-12-14](#d-3321--the-settings-docblocks-name-all-seven-cards-and-the-layout-card-and-chart-page-build-their-ids-and-form-once--2026-12-14)
+- [D-3322 · The settings page reads the printing's settings through PrintTerms, the port its save goes through · 2026-12-14](#d-3322--the-settings-page-reads-the-printings-settings-through-printterms-the-port-its-save-goes-through--2026-12-14)
 
 ## The decisions
 
@@ -27318,5 +27319,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** The three docblocks name the seven cards, and `CountsInWordsTest` holds "The tab's seven cards" to `count( Cards::all() )`. Layout calls `Cards::at()` and `Cards::name()` with the setting's path. A private `chartForm()` builds the chart's form once for both. The IDs and names are unchanged.
 
 **Tests.** A tidy with no change of behaviour: `BuildTabTest` and `SpecTablesScreenTest` draw the same controls and form as before, and the new `CountsInWordsTest` case holds the count; no red run.
+
+**Status:** Accepted.
+
+### D-3322 · The settings page reads the printing's settings through PrintTerms, the port its save goes through · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-2, confirmed in part and graded minor. The `ShopChoice` half is decided (D-2985 P-4: the admin's static readers may not reach an adapter, so the two homes stay). What stood: `SettingsPage::graphicsShown()` read the printing's settings with `PrintSettings::read()` of the stored option, beside `Port\PrintTerms`, which `SettingsEditor` saves through (`withPrinting()`, D-2200). A filter on the port, or a change to the stored shape, would reach the save and not the page.
+
+**Decision.** `SettingsPage::withPrinting( PrintTerms )`, new in 1.11.0, is called only from the container's additions, as `withGraphics()` is (D-208); `src/Wiring` is boot-only (D-1352). The page reads the printing's settings through it, and a page built by 1.10.0's container, which has no such call, reads the stored settings as before.
+
+**Tests.** `SettingsPageTest::test_the_printing_card_shows_the_print_terms_as_their_port_reads_them`: a port reading 450 DPI draws 450; a page without it draws the stored default, 300. Red before: "Call to undefined method …\SettingsPage::withPrinting()". Break: `graphicsShown()` reading the stored settings again: "Failed asserting that '`<tr>`…' matches PCRE pattern".
 
 **Status:** Accepted.

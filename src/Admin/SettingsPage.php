@@ -34,6 +34,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Port\ShopDefaults;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
@@ -113,6 +114,14 @@ final class SettingsPage extends WC_Settings_Page {
 	 * @var GraphicsUsed|null
 	 */
 	private ?GraphicsUsed $used = null;
+
+	/**
+	 * Where the printing's settings are read, from 1.11.0 (the 1.11.0 audit's ALL-A-2, D-3322); null where the page
+	 * was built by 1.10.0's container, which reads the stored settings.
+	 *
+	 * @var PrintTerms|null
+	 */
+	private ?PrintTerms $printing = null;
 
 	/**
 	 * Whether no deck takes a graphic and none is stored, read once a request.
@@ -412,6 +421,19 @@ final class SettingsPage extends WC_Settings_Page {
 	}
 
 	/**
+	 * This page, reading the printing's settings through `PrintTerms`, the port the save goes through (the 1.11.0
+	 * audit's ALL-A-2, D-3322). Called only from the container's additions (D-208), as `withGraphics()`.
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param PrintTerms $printing Where the printing's settings are read.
+	 */
+	public function withPrinting( PrintTerms $printing ): self {
+		$this->printing = $printing;
+		return $this;
+	}
+
+	/**
 	 * Whether no deck takes a graphic and none is stored; false where the page was built without the answer.
 	 */
 	private function unused(): bool {
@@ -433,13 +455,14 @@ final class SettingsPage extends WC_Settings_Page {
 	 * The graphics' settings as their fields show them (1.9.0, D-2112): as `GraphicTerms` reads them, the port their
 	 * save goes through (COH-B2-12, D-2341). A page built without it, by 1.8.0's container during an update, reads
 	 * the stored settings, so a save from it never writes the defaults over the shop's. From 1.10.0 the printing's
-	 * settings follow, as stored or each one's default (D-2200).
+	 * settings follow, as stored or each one's default (D-2200), and from 1.11.0 through `PrintTerms` where the container
+	 * gave it (D-3322).
 	 *
 	 * @return array<string, string>
 	 */
 	private function graphicsShown(): array {
 		$stored = get_option( Options::SETTINGS, array() );
-		return array_map( 'strval', ( $this->graphics?->settings() ?? GraphicSettings::read( $stored ) )->values + PrintSettings::read( $stored )->values );
+		return array_map( 'strval', ( $this->graphics?->settings() ?? GraphicSettings::read( $stored ) )->values + ( $this->printing?->settings() ?? PrintSettings::read( $stored ) )->values );
 	}
 
 	/**
