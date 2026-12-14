@@ -15,6 +15,8 @@ use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationRegistry;
 use CreativeBranding\SkateboardBuilder\Install\QueueGroups;
 use CreativeBranding\SkateboardBuilder\Install\Schema;
 use CreativeBranding\SkateboardBuilder\Plugin;
+use CreativeBranding\SkateboardBuilder\Port\Upkeep;
+use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 use WP_UnitTestCase;
@@ -186,6 +188,7 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 		// The test's server goes with it, and its routes with the server (#274, D-2603).
 		$GLOBALS['wp_rest_server'] = null;
 		$this->leftoversRemoved();
+		LayerFiles::removeMade();
 		// WooCommerce's mark that a product's boxes were saved is a static, kept for the process: a save by a later test
 		// would do nothing and say nothing (ALL-T-9, D-2968).
 		if ( class_exists( \WC_Admin_Meta_Boxes::class, false ) ) {
@@ -268,7 +271,7 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 		$actions = as_get_scheduled_actions(
 			array(
 				'hook'     => $hook,
-				'group'    => Options::QUEUE_GROUP,
+				'group'    => self::queueGroup( $hook ),
 				'status'   => \ActionScheduler_Store::STATUS_PENDING,
 				'per_page' => -1,
 				'orderby'  => 'action_id',
@@ -565,7 +568,7 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Pending actions of one hook in the plugin's group.
+	 * Pending actions of one hook in the group the queue files it under.
 	 *
 	 * @param string $hook Hook.
 	 * @return int[]
@@ -576,12 +579,28 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 			as_get_scheduled_actions(
 				array(
 					'hook'     => $hook,
-					'group'    => in_array( $hook, \CreativeBranding\SkateboardBuilder\Port\Upkeep::jobs(), true ) ? \CreativeBranding\SkateboardBuilder\Port\Upkeep::GROUP : Options::QUEUE_GROUP,
+					'group'    => self::queueGroup( $hook ),
 					'status'   => \ActionScheduler_Store::STATUS_PENDING,
 					'per_page' => 50,
 				),
 				'ids'
 			)
 		);
+	}
+
+	/**
+	 * The group `ActionSchedulerQueue` files a hook under: the print file's jobs in theirs, the upkeep's in its own,
+	 * every other in the plugin's. The helpers that ask for one hook read it from here, where each wrote the plugin's
+	 * group and could not see an upkeep job (the 1.11.0 release audit's ALL-K2-1, ALL-K2-30);
+	 * `QueueGroupHelperTest` holds it to the queue's own. `work()` and `workAll()` run the plugin's group alone, as a
+	 * test that runs the upkeep or a print file asks for that job by its hook.
+	 *
+	 * @param string $hook The action.
+	 */
+	protected static function queueGroup( string $hook ): string {
+		if ( in_array( $hook, array( GraphicLineKeys::JOB, GraphicLineKeys::OWED ), true ) ) {
+			return GraphicLineKeys::PRINT_GROUP;
+		}
+		return in_array( $hook, Upkeep::jobs(), true ) ? Upkeep::GROUP : Options::QUEUE_GROUP;
 	}
 }

@@ -1943,6 +1943,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3255 · Approve for print stays on an order not paid, with a warning first, and the email says printing waits for payment · 2026-12-14](#d-3255--approve-for-print-stays-on-an-order-not-paid-with-a-warning-first-and-the-email-says-printing-waits-for-payment--2026-12-14)
 - [D-3256 · The staff box gives the print resolution once approved, what it would be while waiting, and none once refused · 2026-12-14](#d-3256--the-staff-box-gives-the-print-resolution-once-approved-what-it-would-be-while-waiting-and-none-once-refused--2026-12-14)
 - [D-3257 · The deck's note in the cart sits in a span with a class of the builder's own, for Creative Checkout to style · 2026-12-14](#d-3257--the-decks-note-in-the-cart-sits-in-a-span-with-a-class-of-the-builders-own-for-creative-checkout-to-style--2026-12-14)
+- [D-3387 · The static job loads Imagick too, so the unit tests of Imagick's branch run on every push · 2026-12-14](#d-3387--the-static-job-loads-imagick-too-so-the-unit-tests-of-imagicks-branch-run-on-every-push--2026-12-14)
+- [D-3388 · The upload benchmark's budgets stand at 50 megapixels, measured again, and its images are seeded · 2026-12-14](#d-3388--the-upload-benchmarks-budgets-stand-at-50-megapixels-measured-again-and-its-images-are-seeded--2026-12-14)
 
 ## The decisions
 
@@ -27186,5 +27188,24 @@ The builder's own script gains nothing: every signal was already there, or is th
 - **Creative Checkout** styles it in its own repository; the issue text is in lane D's handback.
 
 **Tests.** `GraphicCheckoutTest::test_the_store_api_refuses_the_build_in_words_until_both_are_confirmed`: the span in the classic cart's item data and in the Store API's `item_data[].display`. Red before: "the classic cart. Failed asserting that '`<dl class="variation">`…' contains '`<span class="cbuild-graphic-note">`Printed once the shop approves it.'". Break: the display left out, the same red.
+
+**Status:** Accepted.
+
+### D-3387 · The static job loads Imagick too, so the unit tests of Imagick's branch run on every push · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-K-6: the unit tests of the Imagick branch (`PictureRasterTest`, three in `PhotoGridTest`, `PixelCapTest`'s) skip without Imagick. D-1666 gave Imagick to the mutation job alone, which runs only on a full and heavy run, so a draft, the static job and every `/verify` on the Macs skipped them, though D-1666's own reason, "the branch the shops take", is the unit run's as much.
+
+**Decision.** The static job's setup-php step adds `extensions: imagick`, as the mutation job's does. It is an extension of the PHP the job already sets up, not a new tool. The Macs still skip the tests, as they have no Imagick; CI now runs them on every push.
+
+**Status:** Accepted.
+
+### D-3388 · The upload benchmark's budgets stand at 50 megapixels, measured again, and its images are seeded · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-K2-10 and ALL-K2-11: Imagick's 6,000 ms budget in `GraphicUploadBenchmarkTest` came from a 30-megapixel measurement (D-2681), and the image has been 50 megapixels since D-3080, which listed no new measurement. And the images ImageMagick draws for the upload's and the print file's benchmarks, `plasma:fractal` and its noise, were unseeded, so a file's weight and the time to save it moved from run to run.
+
+**Decision.**
+
+- Each image is drawn after `Imagick::setSeed()`, a seed of its own. On the integration site's ImageMagick 7.1.2, two processes seeded alike give the same pixel signature, and two unseeded give different ones.
+- Measured on lane 1 on 14 December 2026 with the seeded images, the median of three: 2,848 ms under Imagick at 50 megapixels (2,870 ms at 30 on 9 December) and 749 ms under GD at the 11.4 megapixels its memory holds (590 ms). Imagick's is 47 % of its 6,000 ms and GD's 62 % of its 1,200 ms, so neither budget moves; the docblock gives the new figures.
 
 **Status:** Accepted.

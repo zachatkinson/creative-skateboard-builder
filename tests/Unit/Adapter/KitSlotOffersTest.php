@@ -43,7 +43,6 @@ final class KitSlotOffersTest extends TestCase {
 		$this->offers = new KitSlotOffers( new KeptPartFacts( $this->facts ), new FakeClock(), $prices, static fn( array $ids ): array => array() );
 	}
 
-
 	public function test_the_slots_kept_parts_are_read_once_and_each_slot_offers_its_own(): void {
 		$deck   = SlotSources::slot( 'deck', array( 'products' => array( 20, 10 ) ) );
 		$trucks = SlotSources::slot( 'trucks', array( 'products' => array( 30, 20 ) ) );

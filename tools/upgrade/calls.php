@@ -154,6 +154,17 @@ function cbuild_calls_uses( array $tokens, int $at ): array {
 }
 
 /**
+ * A file's code as the readers walk it: its tokens without whitespace, comments, the open and close tags or the HTML
+ * between them. Each reader here and `Tests\Support\PreviousReaches` asks it (the 1.11.0 release audit's ALL-K-9).
+ *
+ * @param string $code The file's code.
+ * @return list<PhpToken>
+ */
+function cbuild_calls_tokens( string $code ): array {
+	return array_values( array_filter( PhpToken::tokenize( $code ), static fn( PhpToken $t ): bool => ! $t->isIgnorable() && ! $t->is( array( T_OPEN_TAG, T_OPEN_TAG_WITH_ECHO, T_CLOSE_TAG, T_INLINE_HTML ) ) ) );
+}
+
+/**
  * What one file's code reaches from outside each class.
  *
  * @param string $code The file's code.
@@ -167,7 +178,7 @@ function cbuild_calls_in( string $code ): array {
 	$statics  = array();
 	$news     = array();
 	$declared = array();
-	$tokens  = array_values( array_filter( PhpToken::tokenize( $code ), static fn( PhpToken $t ): bool => ! $t->isIgnorable() && ! $t->is( array( T_OPEN_TAG, T_OPEN_TAG_WITH_ECHO, T_CLOSE_TAG, T_INLINE_HTML ) ) ) );
+	$tokens  = cbuild_calls_tokens( $code );
 	$count   = count( $tokens );
 	$space   = '';
 	$uses    = array();
@@ -338,7 +349,7 @@ function cbuild_calls_narrow( array $services, string $root ): array {
  *     outside any class.
  */
 function cbuild_calls_members_in( string $code ): array {
-	$tokens   = array_values( array_filter( PhpToken::tokenize( $code ), static fn( PhpToken $t ): bool => ! $t->isIgnorable() && ! $t->is( array( T_OPEN_TAG, T_OPEN_TAG_WITH_ECHO, T_CLOSE_TAG, T_INLINE_HTML ) ) ) );
+	$tokens   = cbuild_calls_tokens( $code );
 	$count    = count( $tokens );
 	$space    = '';
 	$uses     = array();
