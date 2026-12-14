@@ -348,6 +348,13 @@ final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, Graphi
 	public ?array $takers = null;
 
 	/**
+	 * Each batch of decks asked which take a graphic, in order (D-2451).
+	 *
+	 * @var list<list<int>>
+	 */
+	public array $decksAsked = array();
+
+	/**
 	 * What was encoded: from, to, type and the display copy's paths by type.
 	 *
 	 * @var list<array{string, string, GraphicType, array<string, string>}>
@@ -591,6 +598,7 @@ final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, Graphi
 	}
 
 	public function taking( int ...$decks ): array {
+		$this->decksAsked[] = $decks;
 		return array_values( array_filter( $decks, $this->takes( ... ) ) );
 	}
 

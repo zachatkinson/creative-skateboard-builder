@@ -10,9 +10,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
@@ -25,8 +23,6 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
 use CreativeBranding\SkateboardBuilder\Front\SceneView;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
-use CreativeBranding\SkateboardBuilder\Port\GraphicDecks;
-use CreativeBranding\SkateboardBuilder\Port\PlacedArts;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
@@ -43,7 +39,8 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerImages;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerRenditions;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPrintTerms;
-use DateTimeImmutable;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPlacedArts;
+use CreativeBranding\SkateboardBuilder\Tests\Support\KeptGraphics;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -73,49 +70,31 @@ final class BuilderGraphicTest extends TestCase {
 	private InMemoryGraphics $graphics;
 
 	/**
-	 * Whether the kit offers a graphic.
-	 */
-	private bool $offered = true;
-
-	/**
 	 * What the session keeps placed, by kit.
-	 *
-	 * @var array<int, array{token: string, at: string}>
 	 */
-	private array $kept = array();
-
-	/**
-	 * The parts that take a graphic, for the fake.
-	 *
-	 * @var list<int>
-	 */
-	private array $taking = array( 101 );
-
-	/**
-	 * The batches the fake was asked which decks take a graphic, for D-2451.
-	 *
-	 * @var list<list<int>>
-	 */
-	public array $batches = array();
+	private InMemoryPlacedArts $placed;
 
 	protected function setUp(): void {
-		$this->kits       = new InMemoryKits();
-		$this->layers     = new InMemoryLayerImages();
-		$this->renditions = new InMemoryLayerRenditions();
-		$this->graphics   = new InMemoryGraphics();
+		$this->kits               = new InMemoryKits();
+		$this->layers             = new InMemoryLayerImages();
+		$this->renditions         = new InMemoryLayerRenditions();
+		$this->graphics           = new InMemoryGraphics();
+		$this->placed             = new InMemoryPlacedArts();
+		$this->graphics->offering = array( self::KIT );
+		$this->graphics->takers   = array( 101 );
 		$this->kits->add( self::KIT, Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, array( 'schema_version' => 1, 'view_3d' => true ) ), Shop::parts() );
 		// The 8.0 in deck, drawn by its layer image.
 		$this->layers->attachments = array( 101 => 11 );
 		$this->layers->images      = array( 11 => new ImageFacts( 'image/png', 420, 1626, true ) );
 		$this->renditions->make( 11, Renditions::drawn( SlotKey::DECK, Shop::parts()[ SlotKey::DECK ][0]->specs, 420, 1626 ) );
-		$this->graphics->add( new Graphic( self::TOKEN, GraphicOwner::signedIn( 1 )->key, GraphicType::Png, 2400, 9600, 5, new DateTimeImmutable( '@1800000000' ), 0 ) );
+		$this->graphics->add( KeptGraphics::png( self::TOKEN, GraphicOwner::signedIn( 1 )->key, 2400, 9600, 5 ) );
 	}
 
 	// The 1.9.0 audit's D-6 (D-2267): a deck that takes no graphic hides the editor, and says the graphic is kept for a
 	// deck that takes one, on the deck step alone.
 	public function test_a_deck_that_takes_no_graphic_says_the_graphic_is_kept_for_one_that_does(): void {
 		self::assertSame( '', $this->view( SlotKey::DECK, true, 102 )['graphic']['kept'], 'nothing placed, nothing kept' );
-		$this->kept[ self::KIT ] = array(
+		$this->placed->kept[ self::KIT ] = array(
 			'token' => self::TOKEN,
 			'at'    => '0,0,203200,0',
 		);
@@ -132,12 +111,12 @@ final class BuilderGraphicTest extends TestCase {
 		$cards = array_column( $this->view( SlotKey::DECK, true, 102 )['step']['options'], 'graphic', 'id' );
 		self::assertSame( array( 101 => GraphicWords::takes(), 102 => '', 103 => '' ), $cards );
 		// One batch of the step's decks, not a question for each card (D-2451); none where the kit offers no graphic.
-		self::assertSame( array( array( 101, 102, 103 ) ), $this->batches );
-		$this->batches = array();
+		self::assertSame( array( array( 101, 102, 103 ) ), $this->graphics->decksAsked );
+		$this->graphics->decksAsked = array();
 		self::assertSame( array( '' ), array_values( array_unique( array_column( $this->view( SlotKey::DECK, false, 102 )['step']['options'], 'graphic' ) ) ), 'a kit that offers none says none' );
-		self::assertSame( array(), $this->batches, 'a kit that offers none reads no deck' );
+		self::assertSame( array(), $this->graphics->decksAsked, 'a kit that offers none reads no deck' );
 		$trucks       = array_column( $this->view( SlotKey::TRUCKS )['step']['options'], 'id' );
-		$this->taking = array_merge( array( 101 ), array_map( 'intval', $trucks ) );
+		$this->graphics->takers = array_merge( array( 101 ), array_map( 'intval', $trucks ) );
 		self::assertSame( array( '' ), array_values( array_unique( array_column( $this->view( SlotKey::TRUCKS )['step']['options'], 'graphic' ) ) ), 'the deck step\'s cards alone' );
 	}
 
@@ -226,7 +205,7 @@ final class BuilderGraphicTest extends TestCase {
 
 	// D-2511: the legend names the shop's bleed, and the guides draw it, on the deck step; off it, the legend is empty.
 	public function test_the_legend_and_the_guides_take_the_shops_bleed(): void {
-		$this->kept[ self::KIT ] = array(
+		$this->placed->kept[ self::KIT ] = array(
 			'token' => self::TOKEN,
 			'at'    => '0,0,203200,0',
 		);
@@ -240,7 +219,7 @@ final class BuilderGraphicTest extends TestCase {
 	}
 
 	public function test_a_placed_graphic_is_drawn_over_the_deck_and_on_the_3d_underside_on_every_step(): void {
-		$this->kept[ self::KIT ] = array(
+		$this->placed->kept[ self::KIT ] = array(
 			'token' => self::TOKEN,
 			'at'    => '1000,-2000,203200,90',
 		);
@@ -282,7 +261,7 @@ final class BuilderGraphicTest extends TestCase {
 		$plain = self::row( $this->view( BuildLink::REVIEW ), SlotKey::DECK );
 		self::assertTrue( $plain['hasImage'] );
 		self::assertStringNotContainsString( '/graphics/', $plain['src'], 'nothing placed, the deck\'s own' );
-		$this->kept[ self::KIT ] = array(
+		$this->placed->kept[ self::KIT ] = array(
 			'token' => self::TOKEN,
 			'at'    => '1000,-2000,203200,90',
 		);
@@ -310,7 +289,7 @@ final class BuilderGraphicTest extends TestCase {
 			'on the deck step the graphic waits with no image, for the editor\'s script to fill'
 		);
 		self::assertArrayNotHasKey( 'art', $this->view( SlotKey::TRUCKS )['picture']['items'][0], 'nothing placed, nothing over the photo' );
-		$this->kept[ self::KIT ] = array(
+		$this->placed->kept[ self::KIT ] = array(
 			'token' => self::TOKEN,
 			'at'    => '1000,-2000,203200,90',
 		);
@@ -345,7 +324,7 @@ final class BuilderGraphicTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function view( string $step, bool $offered = true, int $deck = 101 ): array {
-		$this->offered = $offered;
+		$this->graphics->offering = $offered ? array( self::KIT ) : array();
 		$shown         = $this->builder()->show( self::KIT, new BuildLink( array( SlotKey::DECK => $deck ), null, $step ), self::BASE );
 		self::assertNotNull( $shown );
 		return $shown['view'];
@@ -369,29 +348,8 @@ final class BuilderGraphicTest extends TestCase {
 
 	private function builder(): Builder {
 		$states  = Answers::buildState( $this->kits );
-		$decks   = new class( $this ) implements GraphicDecks {
-			public function __construct( private BuilderGraphicTest $test ) {}
-			public function offered( int $kit ): bool {
-				return $this->test->offers( $kit );
-			}
-			public function takes( int $part ): bool {
-				return $this->test->taking( $part );
-			}
-			public function taking( int ...$decks ): array {
-				$this->test->batches[] = $decks;
-				return array_values( array_filter( $decks, $this->test->taking( ... ) ) );
-			}
-		};
-		$placed  = new class( $this ) implements PlacedArts {
-			public function __construct( private BuilderGraphicTest $test ) {}
-			public function of( int $kit ): ?array {
-				return $this->test->keeps( $kit );
-			}
-			public function keep( int $kit, string $token, string $at ): void {}
-			public function forget( int $kit ): void {}
-		};
 		$own     = new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ) );
-		$placing  = new ArtPlacing( $states, $own, $decks, $placed );
+		$placing  = new ArtPlacing( $states, $own, $this->graphics, $this->placed );
 		$printing = $this->printing;
 		$placing  = null === $printing ? $placing : $placing->withPrinting( $printing );
 		$artwork = new LayerArtwork( $this->layers, $this->renditions );
@@ -400,33 +358,5 @@ final class BuilderGraphicTest extends TestCase {
 			( Answers::state( $this->kits ) )->withArtwork( $artwork ),
 			new BuilderView()
 		) )->withScene( new SceneView( $artwork, new FakeComposedLayers() ) )->withGraphic( new GraphicView( static fn(): ArtPlacing => $placing, fn(): InMemoryGraphics => $this->graphics, null === $printing ? null : static fn(): InMemoryPrintTerms => $printing ) );
-	}
-
-	/**
-	 * Whether the kit offers a graphic, for the fake.
-	 *
-	 * @param int $kit The kit.
-	 */
-	public function offers( int $kit ): bool {
-		return self::KIT === $kit && $this->offered;
-	}
-
-	/**
-	 * Whether a part takes a graphic, for the fake.
-	 *
-	 * @param int $part The part.
-	 */
-	public function taking( int $part ): bool {
-		return in_array( $part, $this->taking, true );
-	}
-
-	/**
-	 * What the session keeps placed, for the fake.
-	 *
-	 * @param int $kit The kit.
-	 * @return array{token: string, at: string}|null
-	 */
-	public function keeps( int $kit ): ?array {
-		return $this->kept[ $kit ] ?? null;
 	}
 }
