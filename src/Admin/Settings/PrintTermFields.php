@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintBand;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintFloor;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\TypedWhole;
@@ -65,6 +66,7 @@ final class PrintTermFields {
 		[ $dpi_least, $dpi_most ]     = PrintSettings::WHOLE[ PrintSettings::DPI_KEY ];
 		[ $floor_least, $floor_most ] = PrintSettings::WHOLE[ PrintFloor::KEY ];
 		[ $lead_least, $lead_most ]   = PrintSettings::WHOLE[ PrintSettings::LEAD_KEY ];
+		$soft_most                    = number_format_i18n( PrintBand::SHARP - 1 );
 		return array(
 			PrintSettings::DPI_KEY  => array(
 				'label' => __( 'Print resolution', 'creative-skateboard-builder' ),
@@ -83,9 +85,10 @@ final class PrintTermFields {
 			PrintFloor::KEY         => array(
 				'label' => __( 'Least resolution to order', 'creative-skateboard-builder' ),
 				'type'  => 'text',
-				/* translators: 1: the least the setting may be, such as 50. 2: the most it may be, such as 200. */
-				'note'  => sprintf( __( 'The fewest dots an inch a shopper\'s graphic may have at its printed size. Under it the cart refuses the graphic; from it to 199 the shopper confirms that it may print a little soft. A whole number from %1$d to %2$d.', 'creative-skateboard-builder' ), $floor_least, $floor_most ),
-				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'Under it the cart refuses a graphic; from it to 199 the shopper confirms it may print a little soft.', 'creative-skateboard-builder' ),
+				/* translators: 1: the least the setting may be, such as 50. 2: the most it may be, such as 200. 3: the most a graphic that may print a little soft has, such as 199. */
+				'note'  => sprintf( __( 'The fewest dots an inch a shopper\'s graphic may have at its printed size. Under it the cart refuses the graphic; from it to %3$s the shopper confirms that it may print a little soft. A whole number from %1$d to %2$d.', 'creative-skateboard-builder' ), $floor_least, $floor_most, $soft_most ),
+				/* translators: A field's help, 140 characters at most. %s: the most a graphic that may print a little soft has, such as 199. */
+				'help'  => sprintf( __( 'Under it the cart refuses a graphic; from it to %s the shopper confirms it may print a little soft.', 'creative-skateboard-builder' ), $soft_most ),
 				'max'   => strlen( (string) $floor_most ),
 				'min'   => $floor_least,
 				'most'  => $floor_most,
