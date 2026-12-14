@@ -7,3 +7,7 @@
 - The order's Your own graphic box says when the shopper confirmed the graphic may print a little soft, under 200 DPI (D-3293).
 - A refused deck's Build box and assembly ticket say the deck waits for the shopper to choose one of the shop's decks or order another graphic (D-3294).
 - Mark as paid back asks staff to tick "I have paid the shopper back for this deck." first, as WooCommerce's own refund asks before it records one; a press without it records nothing (D-3295).
+
+### Changed
+
+- A whole number on the settings tab, or on any screen the admin kit draws, is sent as typed: past its range it is refused on its field with the server's words, where the field brought it within its range as it was left and the save said nothing of it (D-3296).

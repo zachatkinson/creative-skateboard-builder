@@ -212,6 +212,44 @@ test.describe( 'WooCommerce > Settings > Builder', () => {
 		await expect( rate ).toHaveValue( '60' );
 	} );
 
+	// The pre-audit walkthrough's defect 11 (D-3296): DataForm's number control brought 250 down to 200 as it was left,
+	// and the save said only "Your settings have been saved.". A whole number past its range is now sent as typed, and
+	// the server refuses it on its field, as the form with no script has it.
+	test( 'a whole number past its range is refused on its field, not brought within it unsaid', async ( {
+		page,
+	} ) => {
+		await login( page );
+		await page.goto( TAB );
+		const kit = page.locator( '.cbuild-form__app' );
+		await kit
+			.getByRole( 'button', { name: 'Proofs, approval and printing' } )
+			.click();
+		const least = kit.getByLabel( 'Least resolution to order' );
+		await least.fill( '250' );
+		await least.blur();
+		await expect( least, 'kept as typed' ).toHaveValue( '250' );
+		await save( page );
+		const refusal = 'Type a whole number from 50 to 200.';
+		const summary = page.locator( '.cbuild-form__summary' );
+		await expect( summary ).toBeFocused();
+		await expect( summary ).toContainText(
+			'1 field needs a change before the form can be saved.'
+		);
+		await expect( kit.getByText( refusal ) ).toBeVisible();
+		await expect( least ).toHaveValue( '250' );
+		expect(
+			wp( 'option list --search=cbuild_settings --format=count' ).trim()
+		).toBe( '0' );
+		await least.fill( '120' );
+		await expect( kit.getByText( refusal ) ).toHaveCount( 0 );
+		await save( page );
+		await expect( page.locator( '#message.updated' ) ).toBeVisible();
+		expect(
+			JSON.parse( wp( 'option get cbuild_settings --format=json' ) )
+				.graphic_least_dpi
+		).toBe( 120 );
+	} );
+
 	// ALL-M-3 (D-2930): the three cards 1.10.0 added had no browser test, so axe never read them open, nothing saved
 	// a field of theirs through the kit, and no refusal was seen to open its card and land on its field.
 	test( "the kits' features, the graphics and the printing open, pass axe, save by keyboard and name a refusal on its field", async ( {

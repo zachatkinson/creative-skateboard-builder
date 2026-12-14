@@ -224,21 +224,17 @@ export function rowsOf( list: ListDescription ): Row[] {
 }
 
 /**
- * The limits DataForm applies to a field of its type.
+ * The limits DataForm applies to a field of its type. A number's least and most are left to the server, as a text
+ * field's are: DataForm's number control brings a number past them within them as it is left, and the save then said
+ * nothing of it (the pre-audit walkthrough's defect 11, D-3296). Sent as typed, the server refuses it on its field
+ * with its own words, as the form with no script has it; the field's help gives the range.
  *
  * @param field The field.
  */
 function rulesOf( field: FieldDescription ): Field< Data >[ 'isValid' ] {
-	const { min, max, ...rest } = field.rules ?? {};
-	const rules: Record< string, unknown > = { ...rest };
-	if ( NUMERIC.has( field.type ) ) {
-		if ( undefined !== min ) {
-			rules.min = min;
-		}
-		if ( undefined !== max ) {
-			rules.max = max;
-		}
-	}
+	const rules: Record< string, unknown > = { ...field.rules };
+	delete rules.min;
+	delete rules.max;
 	return Object.keys( rules ).length > 0
 		? ( rules as Field< Data >[ 'isValid' ] )
 		: undefined;
