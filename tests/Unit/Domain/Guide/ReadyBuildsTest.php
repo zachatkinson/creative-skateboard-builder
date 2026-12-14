@@ -19,18 +19,16 @@ use CreativeBranding\SkateboardBuilder\Domain\Guide\Tier;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
-use CreativeBranding\SkateboardBuilder\Domain\Rule\Finding;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Rule;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\RuleId;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\RuleSet;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Severity;
-use CreativeBranding\SkateboardBuilder\Domain\Rule\Source;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\OwnRule;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use PHPUnit\Framework\TestCase;
@@ -278,22 +276,7 @@ final class ReadyBuildsTest extends TestCase {
 	public function test_a_build_whose_parts_only_fit_with_a_warning_is_never_offered(): void {
 		// A rule of the test's own that warns of the grip once the wheels are picked: each step offers the grip, and the
 		// whole build is not one that fits.
-		$warns  = new class() implements Rule {
-			public function id(): RuleId {
-				return RuleId::R6;
-			}
-
-			/**
-			 * @return list<string>
-			 */
-			public function slots(): array {
-				return array( SlotKey::WHEELS, SlotKey::GRIP );
-			}
-
-			public function check( Picks $picks, RuleSettings $settings ): array {
-				return null === $picks->part( SlotKey::GRIP ) || null === $picks->part( SlotKey::WHEELS ) ? array() : array( new Finding( RuleId::R6, Severity::Warn, MessageCode::GripTooNarrow, Source::Kit, array( SlotKey::GRIP ), array() ) );
-			}
-		};
+		$warns  = new OwnRule( RuleId::R6, array( SlotKey::WHEELS, SlotKey::GRIP ), Severity::Warn, MessageCode::GripTooNarrow, array( SlotKey::GRIP ), static fn( Picks $picks ): bool => null !== $picks->part( SlotKey::GRIP ) && null !== $picks->part( SlotKey::WHEELS ) );
 		$engine = self::standardWith( $warns );
 		self::assertSame( array(), self::builds( self::stocked(), Measure::inches( 82500 ), self::street(), $engine ) );
 	}
@@ -301,44 +284,14 @@ final class ReadyBuildsTest extends TestCase {
 	public function test_a_tier_whose_whole_build_does_not_fit_is_left_out_and_the_others_kept(): void {
 		// A rule of the test's own that warns of the wheels once the cheapest grip is on: each step takes it, as the
 		// grip fits, and only the whole budget build does not.
-		$warns  = new class() implements Rule {
-			public function id(): RuleId {
-				return RuleId::R6;
-			}
-
-			/**
-			 * @return list<string>
-			 */
-			public function slots(): array {
-				return array( SlotKey::WHEELS, SlotKey::GRIP );
-			}
-
-			public function check( Picks $picks, RuleSettings $settings ): array {
-				return 710 === $picks->part( SlotKey::GRIP )?->id && null !== $picks->part( SlotKey::WHEELS ) ? array( new Finding( RuleId::R6, Severity::Warn, MessageCode::GripTooNarrow, Source::Kit, array( SlotKey::WHEELS ), array() ) ) : array();
-			}
-		};
+		$warns  = new OwnRule( RuleId::R6, array( SlotKey::WHEELS, SlotKey::GRIP ), Severity::Warn, MessageCode::GripTooNarrow, array( SlotKey::WHEELS ), static fn( Picks $picks ): bool => 710 === $picks->part( SlotKey::GRIP )?->id && null !== $picks->part( SlotKey::WHEELS ) );
 		$engine = self::standardWith( $warns );
 		self::assertSame( array( 'mid', 'premium' ), array_keys( self::ids( self::builds( self::stocked(), Measure::inches( 82500 ), self::street(), $engine ) ) ) );
 	}
 
 	public function test_a_slot_the_kit_does_not_require_that_the_build_asks_for_and_the_shop_cannot_fill_is_left_empty_and_the_rest_filled(): void {
 		// A rule of the test's own that notes the risers once the wheels are on, as fitting: asked for, and not needed.
-		$notes  = new class() implements Rule {
-			public function id(): RuleId {
-				return RuleId::R3;
-			}
-
-			/**
-			 * @return list<string>
-			 */
-			public function slots(): array {
-				return array( SlotKey::WHEELS, SlotKey::RISERS );
-			}
-
-			public function check( Picks $picks, RuleSettings $settings ): array {
-				return null === $picks->part( SlotKey::WHEELS ) ? array() : array( new Finding( RuleId::R3, Severity::Fits, MessageCode::LimitFromClass, Source::Kit, array( SlotKey::WHEELS, SlotKey::RISERS ), array() ) );
-			}
-		};
+		$notes  = new OwnRule( RuleId::R3, array( SlotKey::WHEELS, SlotKey::RISERS ), Severity::Fits, MessageCode::LimitFromClass, array( SlotKey::WHEELS, SlotKey::RISERS ), static fn( Picks $picks ): bool => null !== $picks->part( SlotKey::WHEELS ) );
 		$engine = self::standardWith( $notes );
 		$parts  = self::stocked();
 		$parts[ SlotKey::RISERS ] = array( Shop::priced( Builds::riser( '0.125', 401 ), 500, false ) );
