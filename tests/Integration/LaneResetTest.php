@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Adapter\CacheTally;
+use CreativeBranding\SkateboardBuilder\Adapter\PostGraphics;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
@@ -77,7 +78,13 @@ final class LaneResetTest extends IntegrationTestCase {
 			self::assertGreaterThan( 0, self::countRows() );
 		}
 
+		// ALL-I2-10 (D-3369): the reset's own query and the plugin's count of graphics no order holds are one condition,
+		// so the reset takes exactly what Site Health and the purge call unordered.
+		self::assertSame( 3, ( new PostGraphics() )->unordered(), 'the plugin counts the three the reset will take' );
+
 		$said = cbuild_lane_reset();
+
+		self::assertSame( 0, ( new PostGraphics() )->unordered(), 'and none is left by the plugin\'s count' );
 
 		self::assertSame( 3, $said['graphics'], 'the three graphics no order holds' );
 		self::assertSame( wp_using_ext_object_cache() ? 2 : 3, $said['held'], 'the log lines and the renditions\' wait, each counted once' );
