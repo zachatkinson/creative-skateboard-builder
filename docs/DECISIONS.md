@@ -1970,6 +1970,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3334 · A line's hold is taken in one place · 2026-12-14](#d-3334--a-lines-hold-is-taken-in-one-place--2026-12-14)
 - [D-3335 · ComposedPictures hands what a build's pictures hold to BuildDrawings and the folder's upkeep to PictureUpkeep · 2026-12-14](#d-3335--composedpictures-hands-what-a-builds-pictures-hold-to-builddrawings-and-the-folders-upkeep-to-pictureupkeep--2026-12-14)
 - [D-3336 · A chart's problem and an import's problem are each built in one place · 2026-12-14](#d-3336--a-charts-problem-and-an-imports-problem-are-each-built-in-one-place--2026-12-14)
+- [D-3338 · No line of the plugin's PHP ends in a space, and a unit test holds it · 2026-12-14](#d-3338--no-line-of-the-plugins-php-ends-in-a-space-and-a-unit-test-holds-it--2026-12-14)
 
 ## The decisions
 
@@ -27483,5 +27484,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** Two new classes: `Service\ChartProblem::of( $row, $field, $code )`, which the editor and the typed chart call, and `Service\ImportProblem::of( $key, $code, $text )`, which `SpecWriter`, `SpecRow`, `PackColumn` and `LayerColumn` call. Classes of their own, as the callers are older than 1.11.0 (D-1351). `ImportState`'s refused row, which also holds the row and the part, is another shape and stays.
 
 **Tests.** `ProblemShapesTest`: each is built with its shape's keys, and no other service writes either shape out. Red before: "Class "…\Service\ChartProblem" not found", and the six files listed. Break: `LayerColumn` building its own again: "+ 0 => 'LayerColumn.php: ImportProblem.php'".
+
+**Status:** Accepted.
+
+### D-3338 · No line of the plugin's PHP ends in a space, and a unit test holds it · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-C-10 (minor). Nine lines in `src/` ended in a space after a closing parenthesis, and `composer lint` passed them. The report's sniff (`Squiz.WhiteSpace.SuperfluousWhitespace`) would change the ruleset this lane does not own.
+
+**Decision.** The lines are stripped: two went with `PrintJob` (D-3332), and the seven left in `PrivacyHooks`, `BuilderHooks`, `PostGraphicHandover`, `GraphicPurge` and `ComposedPictures` here. A unit test reads every PHP file under `src/` and `templates/`, as `UnusedImportsTest` does, so `composer check`, the pre-commit hook and CI each hold it.
+
+**Tests.** `Tests\Unit\TrailingSpaceTest::test_no_line_ends_in_a_space_or_a_tab`. Red before: the seven, "src/Privacy/PrivacyHooks.php:187" first. Break: a space put back after `GraphicPurge.php:104`: "+ 0 => 'src/Service/GraphicPurge.php:104'".
 
 **Status:** Accepted.

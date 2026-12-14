@@ -226,7 +226,7 @@ final class ComposedPictures {
 			array(
 				'kit'   => $kit,
 				'picks' => $picks,
-			) 
+			)
 		);
 		return true;
 	}
@@ -288,7 +288,7 @@ final class ComposedPictures {
 				array(
 					'kit'    => $kit,
 					'reason' => $failed,
-				) 
+				)
 			);
 		}
 		// Site Health reports the last failure until a job draws every picture it has (S12-2).

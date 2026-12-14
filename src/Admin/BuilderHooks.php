@@ -95,9 +95,9 @@ final class BuilderHooks implements Hookable {
 						array(
 							'page' => self::PAGE,
 							'tab'  => $tab,
-						) 
+						)
 					),
-					admin_url( 'admin.php' ) 
+					admin_url( 'admin.php' )
 				),
 				'current' => $tab === $current,
 			);
