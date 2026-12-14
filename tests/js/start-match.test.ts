@@ -391,9 +391,12 @@ it( 'matches every button where the script is not after one', async () => {
 		get: () => script,
 	} );
 	await run();
-	for ( const link of document.querySelectorAll< HTMLElement >(
+	const links = document.querySelectorAll< HTMLElement >(
 		'.cbuild-start__link'
-	) ) {
+	);
+	// Both buttons, the page's and the one added after it (ALL-L5-3).
+	expect( links ).toHaveLength( 2 );
+	for ( const link of links ) {
 		expect( link.style.fontFamily ).toBe( 'Theme Sans' );
 	}
 } );
