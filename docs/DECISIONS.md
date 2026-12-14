@@ -1971,6 +1971,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3414 · The staff rule is asked with the order's own type everywhere, and the ticket reads the type's capability through it · 2026-12-14](#d-3414--the-staff-rule-is-asked-with-the-orders-own-type-everywhere-and-the-ticket-reads-the-types-capability-through-it--2026-12-14)
 - [D-3416 · The folder's print files are listed by PrintFile::of() · 2026-12-14](#d-3416--the-folders-print-files-are-listed-by-printfileof--2026-12-14)
 - [D-3417 · A deck line's review is read from its meta in one place, Support\ReviewMeta · 2026-12-14](#d-3417--a-deck-lines-review-is-read-from-its-meta-in-one-place-supportreviewmeta--2026-12-14)
+- [D-3418 · Site Health's graphics section reads the settings card's labels · 2026-12-14](#d-3418--site-healths-graphics-section-reads-the-settings-cards-labels--2026-12-14)
 
 ## The decisions
 
@@ -27510,5 +27511,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** `Support\ReviewMeta::of()`, new in 1.11.0, reads the key; the three call it and judge what it answers with `Review::read()`, as before. The report's other route, `Port\GraphicReviews`, is not taken: the refusal email is built by WooCommerce, not the container, and `BuildGraphic::review()` is static. Support may not read the domain (deptrac), so `Review::read()` stays with each caller.
 
 **Tests.** `OneReaderTest`: `get_meta( GraphicLineKeys::REVIEW` in `src/Support/ReviewMeta.php` alone. Red before: "+'src/Adapter/WooGraphicReviews.php', +'src/Order/BuildGraphic.php', +'src/Order/Email/GraphicRefusedEmail.php'".
+
+**Status:** Accepted.
+
+### D-3418 · Site Health's graphics section reads the settings card's labels · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-F-6, graded minor. `SiteInfo::graphicsInfo()` wrote again five labels `GraphicTermFields` holds ("Graphics a shopper keeps", "Uploads an hour from one address", "Graphics the site keeps", "Days a graphic is kept", "Days an ordered graphic is kept"), while `printInfo()` already reads the card's through `Terms::described()`.
+
+**Decision.** The five read `Terms::described()`'s label. The four whose Site Health label adds a unit the card says apart ("Largest upload (MB)", "Most pixels (megapixels)", "Free space to keep (MB)") or that no card holds ("My builds endpoint") keep their own. What Site Health shows is unchanged.
+
+**Tests.** `SiteInfoLabelsTest`: no label of `GraphicTermFields.php` is written in `SiteInfo.php`. Red before: "+0 => 'Graphics a shopper keeps', … +4 => 'Days an ordered graphic is kept'". `SiteHealthTest` holds what is shown.
 
 **Status:** Accepted.
