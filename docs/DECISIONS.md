@@ -2029,6 +2029,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3512 · BuilderPageTest is split by job, and the builder's parts are one trait four tests share · 2026-12-14](#d-3512--builderpagetest-is-split-by-job-and-the-builders-parts-are-one-trait-four-tests-share--2026-12-14)
 - [D-3513 · GraphicEditorTest is split by job, and a visitor with a graphic is set up in one place · 2026-12-14](#d-3513--graphiceditortest-is-split-by-job-and-a-visitor-with-a-graphic-is-set-up-in-one-place--2026-12-14)
 - [D-3514 · CheckScreenTest is split by job, and the check's screen is built in one place · 2026-12-14](#d-3514--checkscreentest-is-split-by-job-and-the-checks-screen-is-built-in-one-place--2026-12-14)
+- [D-3515 · GraphicRouteTest and PlacementRouteTest are split by job, and the graphics routes' tests send and stream in one place · 2026-12-14](#d-3515--graphicroutetest-and-placementroutetest-are-split-by-job-and-the-graphics-routes-tests-send-and-stream-in-one-place--2026-12-14)
 
 ## The decisions
 
@@ -28204,5 +28205,21 @@ What they share, the two customers, My builds' hooks, the posted form and the pa
 - `tools/integration-shards.json` gives each new class its share of the old 37.8 s by its count of tests.
 
 **Tests.** 27 tests before and after (5 + 16 + 5 + 1); `SiteHealthTest`'s methods unchanged. `infection.json5`, `FindingRowsTest`'s and `RunResultTest`'s docblocks and `docs/SECURITY.md` name the class that now holds each test.
+
+**Status:** Accepted.
+
+### D-3515 · GraphicRouteTest and PlacementRouteTest are split by job, and the graphics routes' tests send and stream in one place · 2026-12-14
+
+**Context.** `GraphicRouteTest` held 21 tests, 35.6 s in CI: the cleaning of hostile files under four editors, who may read a graphic, what an upload needs, and the rate, memory and disk limits (`work/m21/SPLIT-CANDIDATES.md`, item 6). `focused.sh` ran all 21 for a change to any one of them. `PlacementRouteTest`, named beside it, held 20 in 32.2 s.
+
+**Decision.**
+
+- **Three classes by job**, each test kept with its name and body: `GraphicRouteTest` (8: who reads, the nonce, a sixth upload, a file PHP did not receive, a site with no editor, the editor's log, a kit switched off and an unexpected failure), `GraphicCleaningTest` (6, with the four-editor provider: hostile files, colour profiles, the file's name and the folder's web rules) and `GraphicLimitsTest` (7: the rate limits, GD's memory room, a full site and a full disk).
+- **What they share is one trait**, `Tests\Support\UploadsGraphics`: the route on a REST server of the test's own, the visitor, the kit, a fixture copied as an upload and sent, and what was answered, kept and recorded.
+- **The clones are shared.** `streamed()`, written out in `GraphicRouteTest` and `GraphicSignedInTest`, is `ServesGraphics::streamed()`; `dispatched()`, in `GraphicDisplayTest`, `GraphicSignedInTest` and `PlacementRouteTest`, is `PlacesGraphics::dispatched()`; `GraphicLimitsTest`'s wide PNG and its new visitors past a count are one helper each. Four baseline entries are gone and none is added.
+- **`PlacementRouteTest` is split the same way**, 32.2 s in CI: `PlacementRouteTest` (8: whose graphic, which kit, the nonce, the rate limits and the caches), `PlacementResolutionTest` (7: the resolution against the shop's floor, a forged placement, the frames, the safe area and the guides) and `PlacementKeepingTest` (5: the placement with the visit, and a graphic removed or replaced unless something holds it), sharing the trait `Tests\Support\SendsPlacements`: the route, the visitor and their graphic, and a placement sent.
+- `tools/integration-shards.json` gives each new class its share of the old class's time by its count of tests.
+
+**Tests.** 21 tests before and after (8 + 6 + 7), with the provider's four rows in `GraphicCleaningTest` as before; `PlacementRouteTest`'s 20 before and after (8 + 7 + 5); `GraphicSignedInTest` 2 and `GraphicDisplayTest` 9, unchanged. `infection.json5`, `docs/ASSURANCE.md`, `docs/PRIVACY.md` and `docs/SECURITY.md` name the class that now holds each test.
 
 **Status:** Accepted.
