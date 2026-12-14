@@ -77,7 +77,7 @@ Fresh verifiers checked them on 11 December in VERIFIED-ALL-A-F.md, VERIFIED-ALL
 
 The lead's own fixes for what CI found are D-2940 to D-2946 and D-3120 to D-3123. Between `origin/main` and facf67f2 the branch took 478 commits, 66 of them merges; `docs/DECISIONS.md` gained 328 headings from D-2490 to D-3170, with `m20-a3`'s D-2200 to D-2209 before them.
 
-**CI.** Earlier full runs: integration green; the benchmark job once read 46 queries against 45, green on a rerun, the job queue's timing; the browsers green but the phone timing test, which D-3170 addressed, and WebKit's #319 pair. Final CI: pending (runs 49225533625 and 49225537191 on facf67f2). The quiet local benchmark run: pending.
+**CI.** Earlier full runs: integration green; the benchmark job once read 46 queries against 45, green on a rerun, the job queue's timing; the browsers green but the phone timing test, which D-3170 addressed, and WebKit's #319 pair. Final CI on facf67f2 green: integration 16 of 16 jobs (run 49225537191) and browsers 52 of 52 (run 49225533625). The benchmarks: a local run could not be made quiet (load 6 to 7, `fseventsd` holding a core), and there the state route read 172 ms where CI read 89, with ImageMagick's 300 and 600 DPI files at 9.0 and 30.9 s against 8 and 30, and GD's refusals at 13 ms against 10. CI's runner, on facf67f2, measured them well inside: ImageMagick 4.8 s and 14.7 s, GD's refusals 2.8 and 3.5 ms, GD's files 3.2 and 9.4 s. CI's numbers stand (D-3163).
 
 ## Scores
 
@@ -109,7 +109,7 @@ The rubric (Zach, 8 December): **10** no finding; **9** minors only; **7 to 8** 
 | 5 | Accessibility | 9 | Both should-fixes fixed (D-2885, D-2930), and the walkthrough's D-9 and D-11 (275b28fe, D-2823). Open minor: ALL-I-6, `import.php` prints `id="_wpnonce"` two or three times on one page (`:82`, `:185`, `:229`). The screen reader passes are owed, as before |
 | 6 | Internationalisation | 10 | No finding open: UX-3 and ALL-H-1 (D-2827, D-2828), UX-4 and every minor (D-2888, D-2920, D-2923, D-2924) |
 | 7 | SEO | 10 | COH-T-8 fixed (D-3103) |
-| 8 | Performance | 9 | All seven should-fixes fixed (D-3050 to D-3061, D-2970, D-2977, D-2978, D-2959). Open: PERF-6 (`WooKitOffers` reads parts per slot) and PERF-7 (the purge's page loads orders twice), which no commit or decision names; walk2's kept JPEG 140 B larger than its source; and the speed gate's width press, now its longest moment (press-cost flag 3). The quiet benchmark run is pending |
+| 8 | Performance | 9 | All seven should-fixes fixed (D-3050 to D-3061, D-2970, D-2977, D-2978, D-2959). Open: PERF-6 (`WooKitOffers` reads parts per slot) and PERF-7 (the purge's page loads orders twice), which no commit or decision names; walk2's kept JPEG 140 B larger than its source; and the speed gate's width press, now its longest moment (press-cost flag 3). CI's runner measured the print files well inside their budgets (D-3163) |
 | 9 | Testing | 6 | TEST-1, TEST-4, TEST-6, ALL-K-3, ALL-M-1 to ALL-M-3, ALL-N-4 fixed (D-3002, D-3001, D-2830, D-3000, D-3004, D-3003, D-2930, D-2863). Open, and one gap: TEST-2, which no lane took (`3d.spec.ts:119`'s `still()` still polls the frame count), and TEST-3's nine waits D-3007 left because the page gives no signal for them. TEST-5 in part: the flakes it named are fixed but #277, and the repository still has no "flaky" label. Minors open: TEST-10 to TEST-12, ALL-M-7, ALL-M-15 (D-3008's "Not done"), ALL-L-3, and ALL-P's integration-test minors, which no lane was given (tests-PHP handback). Real issues: #319, #318, #322's local Redis drops, the pick-timing test under load, and `GraphicBuildShownTest`'s one failure in eight runs |
 | 10 | Upgrades and compatibility | 9 | All eight should-fixes fixed (D-2900 to D-2904, D-2885, D-2927, D-2835, D-2861, D-2886), and D-3123's retyped kits on the update from 1.0.0. Open minor: the emails' WebP graphic, which Outlook desktop doesn't show (walk3) |
 | 11 | Resilience and error handling | 9 | All three should-fixes fixed (D-2860, D-2976). Open minor: ALL-H-3, the editor's drag and drop call `void loading?.then( … )` with no rejection handler (`graphic-actions.ts:215`, `:224`) |
@@ -400,7 +400,7 @@ Decided by a lane and flagged, with no answer recorded:
 
 **The update tool's login raced WordPress 7.2's focus script** under load and failed the landing's `npm run upgrade` twice (D-3120). The race couldn't be forced on a quiet machine.
 
-**Load.** Lanes measured at load averages of 5 to 25 (design-PHP, perf, gd-print and tests-PHP handbacks). Time budgets went red locally and passed alone: the pick-timing test, ImageMagick's 600 DPI file at 24 to 37 s against 30 s, and the integration benchmarks. The quiet run is still pending.
+**Load.** Lanes measured at load averages of 5 to 25 (design-PHP, perf, gd-print and tests-PHP handbacks). Time budgets went red locally and passed alone: the pick-timing test, ImageMagick's 600 DPI file at 24 to 37 s against 30 s, and the integration benchmarks. CI's run on facf67f2 measured the print files well inside their budgets (D-3163).
 
 **Commits.**
 
@@ -442,7 +442,7 @@ The rest were not amended. No handback reports a `git stash`.
 ## For Zach
 
 1. **Scores after fixes**: 9, 9, 9, 10, 9, 10, 10, 9, 6, 9, 9, 9. Testing is the low one: TEST-2 was never taken, TEST-3's nine waits need signals from the builder's script, and #319 is open.
-2. **Final CI: pending** on facf67f2 (runs 49225533625 and 49225537191). The quiet local benchmark run: pending.
+2. **Final CI on facf67f2 green**: integration 16 of 16 jobs (run 49225537191) and browsers 52 of 52 (run 49225533625). The benchmarks: a local run could not be made quiet (load 6 to 7, `fseventsd` holding a core), and there the state route read 172 ms where CI read 89, with ImageMagick's 300 and 600 DPI files at 9.0 and 30.9 s against 8 and 30, and GD's refusals at 13 ms against 10. CI's runner, on facf67f2, measured them well inside: ImageMagick 4.8 s and 14.7 s, GD's refusals 2.8 and 3.5 ms, GD's files 3.2 and 9.4 s. CI's numbers stand (D-3163).
 3. **The flags under [Owner calls](#owner-calls)** are lanes' decisions with no answer from you. The public ones: the 409 (D-3024), the two schemas' enums (D-2900), the square line images (D-3160), and whether to register the two size properties with `inherits: false`.
 4. **`PrintMemory`** asks far more than a print now takes (D-3061). Lowering it is your call.
 5. **CLAUDE.md** is in step for step 5 and gate 44, not for gates 39 to 43 or the chunk budgets (DOCS-8).
