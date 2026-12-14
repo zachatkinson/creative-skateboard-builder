@@ -1961,6 +1961,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3325 · The domain imports no function it doesn't call, and UnusedImportsTest reads function imports too · 2026-12-14](#d-3325--the-domain-imports-no-function-it-doesnt-call-and-unusedimportstest-reads-function-imports-too--2026-12-14)
 - [D-3326 · A length's pixels at a density are worked out once, in whole numbers · 2026-12-14](#d-3326--a-lengths-pixels-at-a-density-are-worked-out-once-in-whole-numbers--2026-12-14)
 - [D-3327 · A chart's size and source are held to characters, not bytes · 2026-12-14](#d-3327--a-charts-size-and-source-are-held-to-characters-not-bytes--2026-12-14)
+- [D-3328 · The domain's tables keyed by an enum read the enum's values · 2026-12-14](#d-3328--the-domains-tables-keyed-by-an-enum-read-the-enums-values--2026-12-14)
 
 ## The decisions
 
@@ -27384,5 +27385,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** A new `Domain\Spec\TextLength::over( $text, $most )` counts characters by a `/su` pattern, as `Fields` does, so the domain needs no mbstring, and text that is not UTF-8 is never short enough. The five checks call it. A class of its own, as `TableRow` is 0.3.0's (D-1351).
 
 **Tests.** `SpecTableTest::test_a_size_and_a_source_are_held_to_characters_not_bytes`: 30 Cyrillic letters and 150 Japanese characters are kept, 41 letters are not, and none of the three files compares `strlen()` with the two limits. Red before: "30 letters in 60 bytes. Failed asserting that null is identical to 'ЖЖЖ…'.". Break: `TableRow` counting the size with `strlen()` again: the same red.
+
+**Status:** Accepted.
+
+### D-3328 · The domain's tables keyed by an enum read the enum's values · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-B-7 (minor). Six tables keyed each row by an enum's value written again as text: `MessageCode::VALUES`, `SpecKey::UNITS` and `KINDS`, `Severity::RANKS`, `Scene::HEIGHTS` (by `HeightClass`) and `WheelGuide::DEFAULTS` (by `RidingStyle`). A case renamed left an orphan key, and the lookup missed at run time with nothing in static analysis to say so.
+
+**Decision.** Each key is `Case->value`, a constant expression since PHP 8.2, so a renamed case fails analysis. The values do not change, and `WheelGuide::DEFAULTS`, which is public, keeps its keys. The tables in a class were typed already; the four in an enum stay untyped, as PHPCompatibility 9's ForbiddenNames sniff reads `const array` inside an enum as a constant named `array`, while `const string` passes (`BushingColour::KEY`).
+
+**Tests.** `Tests\Unit\Domain\EnumTablesTest`: no table writes any of its enum's values as a string. Red before: all six. Break: `WheelGuide::DEFAULTS` keyed `'bowl'` again: "+ 0 => 'bowl'".
 
 **Status:** Accepted.
