@@ -26,6 +26,11 @@ use WC_Product_Variation;
  */
 final class WooPartCardsTest extends IntegrationTestCase {
 
+	/**
+	 * What a whole-cache cold read of a step's cards asks, however many parts the step has (ALL-L4-4, D-3500).
+	 */
+	private const int COLD_QUERIES = 8;
+
 	public function tear_down(): void {
 		foreach ( array( 'woocommerce_stock_format', 'woocommerce_calc_taxes', 'woocommerce_tax_display_shop', 'woocommerce_prices_include_tax' ) as $option ) {
 			delete_option( $option );
@@ -367,14 +372,24 @@ final class WooPartCardsTest extends IntegrationTestCase {
 		for ( $n = 1; $n <= 24; $n++ ) {
 			$ids[] = self::product( 'Part ' . $n );
 		}
-		wp_cache_flush_group( Options::CACHE_GROUP );
-		foreach ( $ids as $id ) {
-			clean_post_cache( $id );
-		}
-		$before = $wpdb->num_queries;
-		self::assertCount( 24, $this->cards()->cards( $ids ) );
-		$cold = $wpdb->num_queries - $before;
-		self::assertLessThan( 24, $cold, 'not a query a part' );
+		// A whole-cache cold read: the plugin's cards, WordPress's posts and their meta, and WooCommerce's products' meta.
+		$cold = function ( array $some ) use ( $wpdb ): int {
+			wp_cache_flush_group( Options::CACHE_GROUP );
+			wp_cache_flush_group( 'products' );
+			foreach ( $some as $id ) {
+				clean_post_cache( $id );
+			}
+			$before = $wpdb->num_queries;
+			self::assertCount( count( $some ), $this->cards()->cards( $some ) );
+			return $wpdb->num_queries - $before;
+		};
+		// Four parts ask what twenty-four ask. Until 1.11.0 WooCommerce read each part's meta with a query of its own,
+		// 16 queries for four parts and 36 for twenty-four (the 1.11.0 audit's ALL-L4-4, D-3500).
+		// A first read warms what any card asks once a request, whatever the parts (two queries); each read after it
+		// starts with the parts' own caches empty again.
+		$cold( array( $ids[23] ) );
+		$counts = array( $cold( array_slice( $ids, 0, 4 ) ), $cold( $ids ) );
+		self::assertSame( array( self::COLD_QUERIES, self::COLD_QUERIES ), $counts, sprintf( 'not a query a part: %d queries for four parts and %d for twenty-four', ...$counts ) );
 
 		$before = $wpdb->num_queries;
 		self::assertCount( 24, $this->cards()->cards( $ids ) );
