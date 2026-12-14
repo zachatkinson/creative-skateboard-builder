@@ -1999,7 +1999,9 @@ final class BuildTabTest extends IntegrationTestCase {
 	}
 
 	// ALL-A-2: a preset's picks and a slot's default are each one product, so Cards::products() never read them together.
-	// The tab reads every one it will name in one go, before it draws: six presets ask what one asks.
+	// The tab reads every one it will name in one go, before it draws: six presets ask what one asks, and five slots'
+	// defaults what one slot's asks. The fixture's slots had no default, so a query for each went unseen (the 1.11.0
+	// audit's ALL-L2-1).
 	public function test_the_presets_picks_and_the_slots_defaults_are_read_together_however_many_there_are(): void {
 		$this->signedInAs( 'shop_manager' );
 		$parts = array();
@@ -2008,8 +2010,14 @@ final class BuildTabTest extends IntegrationTestCase {
 			$product->set_name( 'Part ' . $n );
 			$parts[] = $product->save();
 		}
+		$defaults = array();
+		for ( $n = 0; $n < 5; $n++ ) {
+			$product = new \WC_Product_Simple();
+			$product->set_name( 'Default ' . $n );
+			$defaults[] = $product->save();
+		}
 		$slots   = array_column( KitDocuments::slots()['slots'], 'key' );
-		$kit     = static function ( int $presets ) use ( $parts, $slots ): \WC_Product {
+		$kit     = static function ( int $presets, int $defaulted ) use ( $parts, $defaults, $slots ): \WC_Product {
 			$rows = array();
 			for ( $n = 0; $n < $presets; $n++ ) {
 				$picks = array();
@@ -2021,9 +2029,14 @@ final class BuildTabTest extends IntegrationTestCase {
 					'picks' => $picks,
 				);
 			}
+			$document = KitDocuments::slots();
+			for ( $n = 0; $n < $defaulted; $n++ ) {
+				$document['slots'][ $n ]['default'] = $defaults[ $n ];
+			}
 			return KitFactory::kit(
-				'Complete ' . $presets,
+				'Complete ' . $presets . ' ' . $defaulted,
 				array(
+					Options::META_KIT_SLOTS   => $document,
 					Options::META_KIT_PRESETS => array(
 						'schema_version' => 1,
 						'presets'        => $rows,
@@ -2037,11 +2050,15 @@ final class BuildTabTest extends IntegrationTestCase {
 			$before = $wpdb->num_queries;
 			$panel  = $this->panel( $product );
 			self::assertStringContainsString( 'Part 0', $panel );
+			self::assertStringContainsString( 'Default 0', $panel );
 			return $wpdb->num_queries - $before;
 		};
-		$one = $kit( 1 );
-		$six = $kit( 6 );
+		$one  = $kit( 1, 1 );
+		$six  = $kit( 6, 1 );
+		$five = $kit( 1, 5 );
 		self::assertStringContainsString( 'Part 23', $this->panel( $six ), 'the sixth preset names its parts' );
+		self::assertStringContainsString( 'Default 4', $this->panel( $five ), 'the fifth slot names its default' );
 		self::assertSame( $queries( $one ), $queries( $six ), 'six presets of four parts ask what one asks' );
+		self::assertSame( $queries( $one ), $queries( $five ), 'five slots\' defaults ask what one asks' );
 	}
 }
