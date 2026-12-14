@@ -129,7 +129,7 @@
 			"Admin/PartSpecs/GraphicBox.php",
 			"Support/TakesGraphic.php",
 			// Adapters: WooCommerce's products, WordPress's options, posts, uploads, filesystem and the queue.
-			// PHP's is_uploaded_file(), true only for a real upload: GraphicRouteTest and GraphicEditorTest, each refusing a
+			// PHP's is_uploaded_file(), true only for a real upload: GraphicRouteTest and GraphicPlainFormTest, each refusing a
 			// file PHP did not receive (D-2230).
 			"Adapter/PhpSentFiles.php",
 			// WordPress's image editor choice and memory limit for image work: GraphicRouteTest under GD with the limit
@@ -221,7 +221,7 @@
 			// GraphicReviewView), and add_meta_box(), admin-post.php, nonces and capabilities (GraphicReviewBox,
 			// GraphicReviewActions, GraphicReviewHooks, PrintFileHooks), and WooCommerce's WC_Email, its mailer and its email
 			// filters (Order/Email, GraphicEmailHooks; D-2510), whose classes the unit suite can't load. GraphicCheckoutTest,
-			// GraphicEditorTest, GraphicEmailsTest, GraphicReviewTest and PrintFileTest prove them in wp-env; what they decide is Service\GraphicCheckout's,
+			// GraphicCartHoldTest, GraphicEmailsTest, GraphicReviewTest and PrintFileTest prove them in wp-env; what they decide is Service\GraphicCheckout's,
 			// GraphicApproval's and PrintFiles', Domain\Graphic's, and Words\ProofWords' and ReviewWords', which are mutated.
 			"Cart/GraphicCartHooks.php",
 			"Front/BuilderView/ProofView.php",
@@ -443,7 +443,8 @@
 			// SavedBuildActs', which is mutated. SavedBuildChangesTest (TEST-1, D-2140, D-2141).
 			"Front/SavedBuildForms.php",
 			// The editor's plain form: the request, the graphics' nonce, $_FILES and wp_safe_redirect(). What it decides is
-			// GraphicUploads', ArtPlacing's and OverflowedUpload's, each mutated. GraphicEditorTest (D-2155, D-2222).
+			// GraphicUploads', ArtPlacing's and OverflowedUpload's, each mutated. GraphicPlainFormTest (D-2155,
+			// D-2222).
 			"Front/GraphicForm.php",
 			// The share card's tags on the page and in Yoast: is_singular(), the queried WP_Post and wp_head. ShareCardTest and
 			// ShareCardYoastTest; the card and its tags are ShareCard's and ShareTags', mutated (TEST-1, D-2140, D-2141).

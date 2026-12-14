@@ -2027,6 +2027,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3510 · SavedBuildsPageTest is split by job, and its customers are one trait CompareBuildsTest shares · 2026-12-14](#d-3510--savedbuildspagetest-is-split-by-job-and-its-customers-are-one-trait-comparebuildstest-shares--2026-12-14)
 - [D-3511 · WheelPackTest is split by job, and the clones it held are shared helpers · 2026-12-14](#d-3511--wheelpacktest-is-split-by-job-and-the-clones-it-held-are-shared-helpers--2026-12-14)
 - [D-3512 · BuilderPageTest is split by job, and the builder's parts are one trait four tests share · 2026-12-14](#d-3512--builderpagetest-is-split-by-job-and-the-builders-parts-are-one-trait-four-tests-share--2026-12-14)
+- [D-3513 · GraphicEditorTest is split by job, and a visitor with a graphic is set up in one place · 2026-12-14](#d-3513--graphiceditortest-is-split-by-job-and-a-visitor-with-a-graphic-is-set-up-in-one-place--2026-12-14)
 
 ## The decisions
 
@@ -28173,5 +28174,19 @@ What they share, the two customers, My builds' hooks, the posted form and the pa
 - `tools/integration-shards.json` gives each new class its share of the old 81.4 s by its count of tests.
 
 **Tests.** 49 tests before and after (6 + 15 + 5 + 7 + 3 + 6 + 7); `StateRouteTest` 49, `StartButtonTest` 12 and `BuildAbilitiesTest` 9 test methods, before and after. `docs/A11Y.md`, `docs/PRIVACY.md`, `docs/SECURITY.md`, `infection.json5` and `RequestAddressesTest`'s docblock name the class that now holds each test.
+
+**Status:** Accepted.
+
+### D-3513 · GraphicEditorTest is split by job, and a visitor with a graphic is set up in one place · 2026-12-14
+
+**Context.** `GraphicEditorTest` held 26 test methods, 28 tests with its data provider's rows, of four jobs, 46.9 s in CI: the editor's markup, the plain form's upload without the script, the build held out of the cart, and a saved build's graphic (`work/m21/SPLIT-CANDIDATES.md`, item 4). Its set-up, a visitor with a graphic on a kit offering one, was a clone the duplication baseline listed against `GraphicPlacementBenchmarkTest`, which `PlacementRouteTest`, `GraphicBuildShownTest`, `GraphicCheckoutTest` and `GraphicDisplayTest` wrote out too, though `PlacesGraphics::visitorWith()` already said it.
+
+**Decision.**
+
+- **Four classes by job**, each test kept with its name and body: `GraphicEditorTest` (9: where the editor shows, its markup and a placed graphic), `GraphicPlainFormTest` (11: the upload without the script and each refusal), `GraphicCartHoldTest` (5 methods, 7 tests: the build held out of the cart until confirmed) and `GraphicSavedBuildTest` (1). What they share, the visitor, the kit's switch, the deck, the graphic and the editor's view, is one trait, `Tests\Support\EditsAGraphic`, which uses `PlacesGraphics`.
+- **The visitor's set-up is said once.** `PlacesGraphics::visitorOnTheKit()` holds the visitor's session and the kit's offer, and `visitorWith()` calls it and keeps the graphic. `EditsAGraphic`, `GraphicPlacementBenchmarkTest`, `PlacementRouteTest` and `GraphicBuildShownTest` call `visitorWith()`; `GraphicCheckoutTest` and `GraphicDisplayTest`, which keep graphics of their own or none, call `visitorOnTheKit()`. Six baseline clones are gone and none is added; no fixture's value changes.
+- `tools/integration-shards.json` gives each new class its share of the old 46.9 s by its count of test methods.
+
+**Tests.** 26 test methods before and after (9 + 11 + 5 + 1), 28 tests with `unheld`'s three rows; the six other classes' methods are unchanged. `docs/A11Y.md`, `docs/PRIVACY.md`, `docs/SECURITY.md` and `infection.json5` name the class that now holds each test.
 
 **Status:** Accepted.

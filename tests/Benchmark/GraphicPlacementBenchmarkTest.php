@@ -9,15 +9,14 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Benchmark;
 
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
 use CreativeBranding\SkateboardBuilder\Rest\PlacementRoute;
 use CreativeBranding\SkateboardBuilder\Rest\PrivateAnswers;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
+use CreativeBranding\SkateboardBuilder\Tests\Support\BenchmarkReport;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\RunnerSpeed;
-use CreativeBranding\SkateboardBuilder\Tests\Support\BenchmarkReport;
 use WP_REST_Request;
 use WP_REST_Response;
 
@@ -66,13 +65,7 @@ final class GraphicPlacementBenchmarkTest extends CartTestCase {
 		$this->service( PlacementRoute::class )->register();
 		$this->service( PrivateAnswers::class )->register();
 		$this->restRoutes();
-		add_filter( 'woocommerce_set_cookie_enabled', '__return_false' );
-		wp_set_current_user( 0 );
-		WC()->session->set( GraphicKeys::SESSION, self::VISITOR );
-		WC()->session->set( GraphicKeys::PLACED, null );
-		$this->offer( true );
-		$this->takes( $this->parts['deck'] );
-		$this->graphic( self::TOKEN, GraphicOwner::session( self::VISITOR )->key, 2550, 9600 );
+		$this->visitorWith( self::VISITOR, self::TOKEN );
 	}
 
 	public function tear_down(): void {
