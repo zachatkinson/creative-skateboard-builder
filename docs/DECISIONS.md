@@ -1967,6 +1967,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3298 · Where the graphic leaves an edge bare, the editor says it is blank, not also that it may be cut off · 2026-12-14](#d-3298--where-the-graphic-leaves-an-edge-bare-the-editor-says-it-is-blank-not-also-that-it-may-be-cut-off--2026-12-14)
 - [D-3299 · A placement past covering is brought back only along the axis that broke cover, not to the old hold sideways · 2026-12-14](#d-3299--a-placement-past-covering-is-brought-back-only-along-the-axis-that-broke-cover-not-to-the-old-hold-sideways--2026-12-14)
 - [D-3300 · The review says why a graphic under the floor can't go to the cart, and holds Add to cart · 2026-12-14](#d-3300--the-review-says-why-a-graphic-under-the-floor-cant-go-to-the-cart-and-holds-add-to-cart--2026-12-14)
+- [D-3430 · The browser tests fail on the plugin's own failed requests and console warnings, and a test declares each one it expects · 2026-12-14](#d-3430--the-browser-tests-fail-on-the-plugins-own-failed-requests-and-console-warnings-and-a-test-declares-each-one-it-expects--2026-12-14)
+- [D-3431 · answerDrawn waits for the drawing of the last state answer asked since the press, not for any drawing · 2026-12-14](#d-3431--answerdrawn-waits-for-the-drawing-of-the-last-state-answer-asked-since-the-press-not-for-any-drawing--2026-12-14)
 - [D-3434 · Contrast and layout shifts are worked out once, in the tests' support, with the maths in Node · 2026-12-14](#d-3434--contrast-and-layout-shifts-are-worked-out-once-in-the-tests-support-with-the-maths-in-node--2026-12-14)
 - [D-3437 · The browser tests' copied plumbing has one home each under tests/e2e/support · 2026-12-14](#d-3437--the-browser-tests-copied-plumbing-has-one-home-each-under-testse2esupport--2026-12-14)
 - [D-3438 · The integration site's address is read from the lane, and a lane that sets only the browser port is refused · 2026-12-14](#d-3438--the-integration-sites-address-is-read-from-the-lane-and-a-lane-that-sets-only-the-browser-port-is-refused--2026-12-14)
@@ -27486,6 +27488,27 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Tests.** `GraphicCheckoutTest::test_the_review_says_why_a_graphic_under_the_floor_cant_go_to_the_cart_and_holds_add_to_cart`; `GraphicHeldTest`'s two; `proof.spec.ts`, "says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart", on chromium-desktop, chromium-phone and no-js. Red before: `Undefined array key "refused"` (GraphicCheckoutTest.php:219); the spec, with the template and the builder as they were, "expect(locator).toBeVisible() failed … Received: hidden" at the error summary (proof.spec.ts:586, chromium-desktop). Break: `onto()` leaving every view as it was: `GraphicHeldTest`'s first test red.
 
 **Status:** Accepted. Owner flag: the brief asked that the cart say it too "if they get there". With Add to cart held they no longer get there with it; a notice WooCommerce keeps from a crafted add is printed where the theme prints WooCommerce's notices, which the lane's block cart doesn't. Nothing was added there.
+
+### D-3430 · The browser tests fail on the plugin's own failed requests and console warnings, and a test declares each one it expects · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-J-1. The `pluginErrors` fixture (TEST-2, D-2260) failed a test on a page error and on `console.error` from the plugin's scripts. A 4xx or 5xx from the plugin's own files or routes, a request of theirs that failed, and a `console.warn` passed unheard, so a test could pass with the state route refusing every pick.
+
+**Decision.** `tests/e2e/support/net.ts` holds the net:
+
+- A response of 400 or more, or a failed request that wasn't aborted, counts against the test, but only for the plugin's own files and routes (`isOurs()`) and only for a request that passed through the fixture's context route (`sentOn()`). A test's own route that fulfils or aborts never reaches it.
+- `console.warn` is heard as `console.error` is.
+- A test that expects a failure declares it with `expectedFailures( info, { url, status } )` or `expectedWarnings( info, pattern )`. A declaration nothing answers fails a test that otherwise passed, so a declaration can't outlive its cause.
+- `support.spec.ts` holds the net's own cases. Each is a `test.fail()` that passed against the old fixture.
+
+**Status:** Accepted.
+
+### D-3431 · answerDrawn waits for the drawing of the last state answer asked since the press, not for any drawing · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-J-9. `answerDrawn()` resolved on the first `cbuild:rendered` after a press. A render already on its way when the press came, an earlier step's or the hydration's, ended the wait before the press's own answer was drawn.
+
+**Decision.** The helper notes each state request sent from the press on and waits for each to finish. It then waits for a drawing whose time is at or after the end of the last answer that came back 200. Refused and failed requests are not waited for; where every request failed or was refused, it returns. The `support.spec.ts` case sends a stale `cbuild:rendered` 50 ms after a click whose answer takes 400 ms, and checks the press's own drawing came first.
+
+**Status:** Accepted.
 
 ### D-3434 · Contrast and layout shifts are worked out once, in the tests' support, with the maths in Node · 2026-12-14
 

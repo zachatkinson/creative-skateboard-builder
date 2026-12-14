@@ -18,7 +18,14 @@ import { addedToCart } from './support/cart';
 import { wp } from './support/cli';
 import type { Browser, BrowserContextOptions, Route } from '@playwright/test';
 import { probing, still } from './support/probe';
-import { expect, test, Locator, Page, SITE } from './support/test';
+import {
+	expect,
+	expectedWarnings,
+	test,
+	Locator,
+	Page,
+	SITE,
+} from './support/test';
 import { drawsWebGL } from './support/webgl';
 import { immersive, recorded, session } from './support/xr';
 
@@ -649,7 +656,9 @@ test.describe( 'See it at real size (milestone 16)', () => {
 
 	test( 'says so, and shows no button, where its code does not load', async ( {
 		page,
-	} ) => {
+	}, info ) => {
+		// The suite's net holds the warning to have come (D-3430).
+		expectedWarnings( info, /See it at real size failed \(quick-look\)\./ );
 		await quickLooks( page );
 		await page.route( '**/build/builder/ar.js*', ( route ) =>
 			route.abort()
@@ -722,7 +731,9 @@ test.describe( 'See it at real size (milestone 16)', () => {
 
 	test( 'hides with the view where the view falls back to the board', async ( {
 		page,
-	} ) => {
+	}, info ) => {
+		// The suite's net holds the warning to have come (D-3430).
+		expectedWarnings( info, /The 3D view stopped \(lost\)\./ );
 		await quickLooks( page );
 		await open( page, fixture().three.page );
 		await offered( page );
@@ -998,7 +1009,9 @@ test.describe( 'See it at real size (milestone 16)', () => {
 
 		test( 'ends the session on a lost context, falls back to the board and gives the focus to View in 3D', async ( {
 			page,
-		} ) => {
+		}, info ) => {
+			// The suite's net holds the warning to have come (D-3430).
+			expectedWarnings( info, /The 3D view stopped \(lost\)\./ );
 			await immersive( page );
 			await open( page, fixture().three.page );
 			await button( page ).focus();
@@ -1116,7 +1129,12 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		for ( const refused of [ 'refuse', 'no-overlay' ] as const ) {
 			test( `says so, hides the button and tells the page where the session is ${
 				'refuse' === refused ? 'refused' : 'granted without its overlay'
-			}`, async ( { page } ) => {
+			}`, async ( { page }, info ) => {
+				// The suite's net holds the warning to have come (D-3430).
+				expectedWarnings(
+					info,
+					/See it at real size failed \(webxr\)\./
+				);
 				await immersive( page, {
 					supported: 'yes',
 					session: refused,

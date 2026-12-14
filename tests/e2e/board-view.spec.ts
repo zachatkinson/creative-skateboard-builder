@@ -1,7 +1,7 @@
 import { builderFixture } from './support/fixture';
 import { atWheels } from './support/builds';
 import { axe } from './support/axe';
-import { expect, test, Page } from './support/test';
+import { expect, expectedWarnings, test, Page } from './support/test';
 import { drawsWebGL } from './support/webgl';
 import { shiftsOf, movedSaid, recordShifts } from './support/shifts';
 
@@ -139,7 +139,9 @@ test.describe( 'Board view (1.5.0)', () => {
 
 	test( 'the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)', async ( {
 		page,
-	} ) => {
+	}, info ) => {
+		// The suite's net lets the lost context's warning through (D-3430); this test holds it to once.
+		expectedWarnings( info, /The 3D view stopped \(lost\)/ );
 		const stopped: string[] = [];
 		page.on( 'console', ( message ) => {
 			if ( message.text().startsWith( 'The 3D view stopped' ) ) {
@@ -199,7 +201,9 @@ test.describe( 'Board view (1.5.0)', () => {
 
 	test( 'the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on', async ( {
 		page,
-	} ) => {
+	}, info ) => {
+		// The suite's net holds the warning to have come (D-3430).
+		expectedWarnings( info, /The 3D view stopped \(webgl\)\./ );
 		await page.addInitScript( () => {
 			const made = HTMLCanvasElement.prototype.getContext;
 			HTMLCanvasElement.prototype.getContext = function (

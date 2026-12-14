@@ -9,6 +9,7 @@ import { STATE } from './support/state';
 import {
 	test,
 	expect,
+	gotoAsServed,
 	inLocale,
 	Page,
 	type Locator,
@@ -197,8 +198,8 @@ test.describe( 'The brand chips in one row', () => {
 		await page.route( /\/build\/builder\/view\.js/, ( route ) =>
 			route.abort()
 		);
-		// Not the fixture's goto, which waits for the ready mark the store never sets here.
-		await page.goto( shelfAt(), { waitUntil: 'load' } ).catch( () => null );
+		// As the server sends it: the fixture's goto waits for the ready mark the store never sets here.
+		await gotoAsServed( page, shelfAt(), { waitUntil: 'load' } );
 		const chips = page
 			.locator( '.cbuild-chips__group' )
 			.first()
@@ -258,7 +259,7 @@ test.describe( 'The brand chips in one row', () => {
 		await page.route( /\/build\/builder\/view\.js/, ( route ) =>
 			route.abort()
 		);
-		await page.goto( shelfAt(), { waitUntil: 'load' } ).catch( () => null );
+		await gotoAsServed( page, shelfAt(), { waitUntil: 'load' } );
 		await lifted( page, 'cbuild-submit-back' );
 		await expect(
 			page.locator( '.cbuild-chips__apply' ),

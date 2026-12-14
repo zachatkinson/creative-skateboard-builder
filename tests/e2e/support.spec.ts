@@ -1,0 +1,148 @@
+import {
+	test,
+	expect,
+	expectedFailures,
+	expectedWarnings,
+	SITE,
+	type Page,
+} from './support/test';
+import { PLUGIN } from './support/net';
+import { answerDrawn } from './support/state';
+
+/**
+ * The suites' own support, tested where a test leans on it to be right.
+ *
+ * - The net for the plugin's failures (support/net.ts, D-3430): what it must fail, and what it lets through. A test
+ *   the net fails is marked `test.fail()`, so it passes only where the net threw.
+ * - `answerDrawn` (support/state.ts, D-3431): the press's own answer drawn, not a drawing still due before it.
+ */
+
+/** A file under the plugin's folder that the server doesn't have. */
+const MISSING = `${ SITE }/wp-content${ PLUGIN }build/no-such-file-for-the-net.js`;
+
+/**
+ * Ask for the missing file from a page of the shop, and read the status the page got.
+ *
+ * @param page The page.
+ */
+async function askMissing( page: Page ): Promise< number > {
+	await page.goto( `${ SITE }/` );
+	return page.evaluate(
+		async ( url ) => ( await fetch( url ) ).status,
+		MISSING
+	);
+}
+
+/**
+ * Log a warning from a script whose address is the plugin's, as the builder warns where it gives up (failure.ts).
+ *
+ * @param page The page.
+ */
+async function warnFromPlugin( page: Page ): Promise< void > {
+	await page.goto( `${ SITE }/` );
+	await page.addScriptTag( {
+		content: `console.warn( 'The 3D view stopped: a test of the net.' );\n//# sourceURL=${ SITE }/wp-content${ PLUGIN }build/net-test.js`,
+	} );
+}
+
+test.describe( "The suites' net for the plugin's own failures (D-3430)", () => {
+	test.beforeEach( ( { javaScriptEnabled } ) => {
+		test.skip( ! javaScriptEnabled, 'The page asks with its own script.' );
+	} );
+
+	test( 'fails a test whose page got a 404 for one of the plugin’s files', async ( {
+		page,
+	} ) => {
+		test.fail(
+			true,
+			'The net throws once the test is done: the server’s 404 on the plugin’s file.'
+		);
+		expect( await askMissing( page ) ).toBe( 404 );
+	} );
+
+	test( 'lets the same 404 through once the test declares it', async ( {
+		page,
+	}, info ) => {
+		expectedFailures( info, {
+			url: /no-such-file-for-the-net\.js$/,
+			status: 404,
+		} );
+		expect( await askMissing( page ) ).toBe( 404 );
+	} );
+
+	test( 'lets a 404 through that the test’s own route answered', async ( {
+		page,
+	} ) => {
+		await page.route( MISSING, ( route ) =>
+			route.fulfill( { status: 404, body: '' } )
+		);
+		expect( await askMissing( page ) ).toBe( 404 );
+	} );
+
+	test( 'fails a test whose page heard a warning from the plugin’s script', async ( {
+		page,
+		browserName,
+	} ) => {
+		test.skip(
+			'webkit' === browserName,
+			'WebKit names no sourceURL in a stack: the builder’s own warnings are its real files.'
+		);
+		test.fail(
+			true,
+			'The net throws once the test is done: the plugin’s console warning.'
+		);
+		await warnFromPlugin( page );
+	} );
+
+	test( 'lets the same warning through once the test declares it', async ( {
+		page,
+	}, info ) => {
+		expectedWarnings( info, /^console: The 3D view stopped/ );
+		await warnFromPlugin( page );
+	} );
+} );
+
+test.describe( 'Waiting for the answer a press asked for (D-3431)', () => {
+	test.beforeEach( ( { javaScriptEnabled } ) => {
+		test.skip( ! javaScriptEnabled, 'The builder draws with its script.' );
+	} );
+
+	test( 'lets a drawing still due from before the press come first, and then waits for the press’s own', async ( {
+		page,
+	} ) => {
+		const route = `${ SITE }/wp-json/cbuild/v1/kits/1/state?cbuild%5Bstep%5D=deck`;
+		await page.route( route, async ( held ) => {
+			await new Promise( ( done ) => setTimeout( done, 400 ) );
+			await held.fulfill( {
+				status: 200,
+				contentType: 'application/json',
+				body: '{}',
+				headers: { 'access-control-allow-origin': '*' },
+			} );
+		} );
+		await page.goto( `${ SITE }/` );
+		await page.setContent( '<button type="button">Pick</button>' );
+		await page.evaluate( ( url ) => {
+			const drawn = () =>
+				document.dispatchEvent( new CustomEvent( 'cbuild:rendered' ) );
+			// An earlier pick's answer, still on its way at the press, drawn when it comes.
+			void fetch( url ).then( drawn );
+			// The press's own answer, drawn well after the earlier one.
+			document
+				.querySelector( 'button' )!
+				.addEventListener( 'click', () => {
+					setTimeout( () => {
+						( window as Window & { own?: boolean } ).own = true;
+						drawn();
+					}, 800 );
+				} );
+		}, route );
+		await answerDrawn( page, () => page.getByRole( 'button' ).click() );
+		expect(
+			await page.evaluate(
+				() => ( window as Window & { own?: boolean } ).own
+			),
+			'the press’s own answer was drawn'
+		).toBe( true );
+	} );
+} );

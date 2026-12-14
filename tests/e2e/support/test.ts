@@ -2,12 +2,22 @@ import { test as base } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { SITE } from './site';
 import { recordCoverage, recording } from './coverage';
-import { STATE } from './state';
+import { STATE, trackState } from './state';
 import { servedNote, watchServed } from './served';
+import {
+	type Heard,
+	PLUGIN,
+	isAbort,
+	isOurs,
+	sentOn,
+	unexpected,
+	wasSentOn,
+} from './net';
 
 export { expect } from '@playwright/test';
 export type { Locator, Page } from '@playwright/test';
 export { SITE } from './site';
+export { expectedFailures, expectedWarnings } from './net';
 
 /**
  * Playwright's test, with every request to the shop under test marked `X-Creative-Test: 1`, as the agency's other
@@ -18,50 +28,91 @@ export const test = base.extend< {
 	coverage: void;
 	pluginErrors: void;
 } >( {
-	// The suites fail on the plugin's own errors (AUDIT.md, Testing): an exception thrown from one of its scripts, or a
-	// console error one of them logs, on any page of the test's (the 1.9.0 audit's TEST-2, D-2260).
+	// The suites fail on the plugin's own errors (AUDIT.md, Resilience): an exception thrown from one of its scripts, a
+	// console error or warning one of them logs, a response of 400 or more or a failed request on its files or routes,
+	// on any page of the test's (the 1.9.0 audit's TEST-2, D-2260; the 1.11.0 audit's ALL-J-1, D-3430). A test that
+	// makes one on purpose declares it (support/net.ts).
 	pluginErrors: [
-		async ( { context }, provide ) => {
-			const seen: string[] = [];
+		async ( { context }, provide, info ) => {
+			const heard: Heard[] = [];
 			// A console error is told by the stack that logs it: the browser gives a module script's message no
 			// address, and a file that didn't load is the browser's own word, which a test that blocks one expects.
 			await context.exposeFunction(
 				'cbuildPluginError',
-				( said: string ) => {
-					seen.push( `console: ${ said }` );
+				( said: string, kind: 'error' | 'warning' ) => {
+					heard.push( { kind, said: `console: ${ said }` } );
 				}
 			);
 			await context.addInitScript( ( plugin: string ) => {
-				// eslint-disable-next-line no-console -- the page's own console.error, wrapped to read its stack.
-				const logged = console.error.bind( console );
-				// eslint-disable-next-line no-console -- as above.
-				console.error = ( ...said: unknown[] ) => {
-					const stack = new Error().stack ?? '';
-					if ( stack.includes( plugin ) ) {
-						(
-							window as unknown as {
-								cbuildPluginError: ( said: string ) => void;
-							}
-						 ).cbuildPluginError(
-							`${ said.map( String ).join( ' ' ) }\n${ stack }`
-						);
-					}
-					logged( ...said );
-				};
+				for ( const kind of [ 'error', 'warn' ] as const ) {
+					// eslint-disable-next-line no-console -- the page's own console, wrapped to read its stack.
+					const logged = console[ kind ].bind( console );
+					// eslint-disable-next-line no-console -- as above.
+					console[ kind ] = ( ...said: unknown[] ) => {
+						const stack = new Error().stack ?? '';
+						if ( stack.includes( plugin ) ) {
+							(
+								window as unknown as {
+									cbuildPluginError: (
+										said: string,
+										kind: string
+									) => void;
+								}
+							 ).cbuildPluginError(
+								`${ said.map( String ).join( ' ' ) }\n${ stack }`,
+								'warn' === kind ? 'warning' : 'error'
+							);
+						}
+						logged( ...said );
+					};
+				}
 			}, PLUGIN );
 			const watch = ( watched: Page ) => {
 				watched.on( 'pageerror', ( error ) => {
 					if ( ( error.stack ?? '' ).includes( PLUGIN ) ) {
-						seen.push( `${ error.message }\n${ error.stack }` );
+						heard.push( {
+							kind: 'error',
+							said: `${ error.message }\n${ error.stack }`,
+						} );
+					}
+				} );
+				watched.on( 'response', ( response ) => {
+					const request = response.request();
+					if (
+						response.status() >= 400 &&
+						wasSentOn( request ) &&
+						isOurs( request.url() )
+					) {
+						heard.push( {
+							kind: 'response',
+							url: request.url(),
+							status: response.status(),
+							said: '',
+						} );
+					}
+				} );
+				watched.on( 'requestfailed', ( request ) => {
+					const error = request.failure()?.errorText ?? '';
+					if (
+						! isAbort( error ) &&
+						wasSentOn( request ) &&
+						isOurs( request.url() )
+					) {
+						heard.push( {
+							kind: 'request',
+							url: request.url(),
+							said: error,
+						} );
 					}
 				} );
 			};
 			context.pages().forEach( watch );
 			context.on( 'page', watch );
 			await provide( undefined );
-			if ( seen.length > 0 ) {
+			const left = unexpected( info, heard );
+			if ( left.length > 0 ) {
 				throw new Error(
-					`The plugin's own scripts threw or logged an error (TEST-2, D-2260):\n${ seen.join(
+					`The plugin's own scripts or routes failed, or a failure the test declared never came (TEST-2, D-2260, D-3430):\n${ left.join(
 						'\n'
 					) }`
 				);
@@ -92,6 +143,7 @@ export const test = base.extend< {
 			( url ) => url.origin === origin,
 			async ( route ) => {
 				const request = route.request();
+				sentOn( request );
 				const go = () =>
 					route.continue( {
 						headers: {
@@ -124,6 +176,7 @@ export const test = base.extend< {
 			).send( 'Emulation.setCPUThrottlingRate', { rate: slow } );
 		}
 		if ( false !== javaScriptEnabled ) {
+			trackState( page );
 			await page.addInitScript( countStart );
 			const ready = () => builderReady( page );
 			for ( const name of [
@@ -135,6 +188,9 @@ export const test = base.extend< {
 				const move = page[ name ].bind( page ) as (
 					...args: unknown[]
 				) => Promise< unknown >;
+				if ( 'goto' === name ) {
+					asServed.set( page, page.goto.bind( page ) );
+				}
 				( page as unknown as Record< string, unknown > )[ name ] =
 					async ( ...args: unknown[] ) => {
 						const answer = await move( ...args );
@@ -159,8 +215,27 @@ export const test = base.extend< {
 	},
 } );
 
-/** The plugin's own files' path, as a script's stack names them. */
-const PLUGIN = '/plugins/creative-skateboard-builder/';
+/** Each page's own goto, before the fixture made it wait for the ready mark. */
+const asServed = new WeakMap< Page, Page[ 'goto' ] >();
+
+/**
+ * Load a page as the server sends it, with no wait for the builder's ready mark: for a test whose store never runs, as
+ * one that stops the builder's script, where the fixture's goto would wait and then fail. Its own failures, a 500 or a
+ * timeout, still fail the test: two tests that swallowed any error of the fixture's goto to step past the wait hid
+ * them (the 1.11.0 audit's ALL-J-11).
+ *
+ * @param page    The page.
+ * @param url     The address.
+ * @param options Playwright's goto options.
+ */
+export function gotoAsServed(
+	page: Page,
+	url: string,
+	options?: Parameters< Page[ 'goto' ] >[ 1 ]
+): ReturnType< Page[ 'goto' ] > {
+	const own = asServed.get( page );
+	return own ? own( url, options ) : page.goto( url, options );
+}
 
 /**
  * Waits for the builder's ready mark, set once its last region is hydrated (D-296). A page with no builder has nothing

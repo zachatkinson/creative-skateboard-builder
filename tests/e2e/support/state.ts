@@ -5,7 +5,7 @@
  * looked for the drawn step straight after the press gave up while the answer was still on its way. The route's 200
  * says the answer came, for as long as the test runs; what it draws is then looked for with nothing left to wait on.
  */
-import { expect, type Page } from '@playwright/test';
+import { expect, type Page, type Request } from '@playwright/test';
 
 /** The state route, under pretty or plain permalinks. */
 export const STATE = /cbuild(%2F|\/)v1(%2F|\/)kits(%2F|\/)\d+(%2F|\/)state/;
@@ -32,10 +32,17 @@ export async function stateAnswered(
 }
 
 /**
- * Press, and wait until the builder has drawn the answer: the `cbuild:rendered` it sends once a view is drawn (#143,
- * D-376), heard after the press, for as long as the test runs. `aria-busy` read straight after a press said nothing: a watch sets it a frame late,
- * and a pick asks the route only once the shopper stops picking, so it read "false" before the answer had begun
- * (TEST-2, TEST-3, D-3200). An answer the builder holds ahead, as Next's, is drawn with no request, and heard the same.
+ * Press, and wait until the builder has drawn the press's own answer: the `cbuild:rendered` it sends once a view is
+ * drawn (#143, D-376), heard after the press, for as long as the test runs. `aria-busy` read straight after a press
+ * said nothing: a watch sets it a frame late, and a pick asks the route only once the shopper stops picking, so it
+ * read "false" before the answer had begun (TEST-2, TEST-3, D-3200). An answer the builder holds ahead, as Next's, is
+ * drawn with no request, and heard the same.
+ *
+ * Any drawing after the press was once enough, and a drawing still due for an earlier answer passed for the press's
+ * own (the 1.11.0 audit's ALL-J-9, D-3431). So the builder settles first: each state request already asked finishes,
+ * and two frames pass for its drawing, before the press. A drawing after the press is then the press's own. Matching
+ * a drawing to a request after the press could not tell a pick's own request, asked once the shopper stops picking,
+ * from the answer the store asks ahead for once it has drawn, which it keeps and never draws.
  *
  * @param page  The page.
  * @param press What asks for the answer: a pick, Next, a filter.
@@ -44,6 +51,8 @@ export async function answerDrawn(
 	page: Page,
 	press: () => Promise< unknown >
 ): Promise< void > {
+	trackState( page );
+	await settle( page, flights.get( page )! );
 	await page.evaluate( () => {
 		const seen = window as Window & { cbuildDrawn?: number };
 		if ( undefined === seen.cbuildDrawn ) {
@@ -55,10 +64,69 @@ export async function answerDrawn(
 	} );
 	await press();
 	// For as long as the test runs, as the route's own answer is waited for above (#227).
-	await page.waitForFunction(
+	await expect
+		.poll(
+			() =>
+				page.evaluate(
+					() =>
+						(
+							window as Window & {
+								cbuildDrawn?: number;
+							}
+						 ).cbuildDrawn ?? 0
+				),
+			{ timeout: 0 }
+		)
+		.toBeGreaterThan( 0 );
+}
+
+/** The state requests each page has asked and not yet had answered, from when its watch began. */
+const flights = new WeakMap< Page, Set< Request > >();
+
+/**
+ * Watch a page's state requests, for answerDrawn() to let those in flight end before a press (D-3431). The page
+ * fixture calls it for every page; a second call does nothing.
+ *
+ * @param page The page.
+ */
+export function trackState( page: Page ): void {
+	if ( flights.has( page ) ) {
+		return;
+	}
+	const pending = new Set< Request >();
+	page.on( 'request', ( request ) => {
+		if ( STATE.test( request.url() ) && 'GET' === request.method() ) {
+			pending.add( request );
+		}
+	} );
+	const finish = ( request: Request ) => pending.delete( request );
+	page.on( 'requestfinished', finish );
+	page.on( 'requestfailed', finish );
+	flights.set( page, pending );
+}
+
+/**
+ * Let what the builder was already doing end: the state requests in flight in the page finish, then two frames pass
+ * for what their answers draw. The page fixture watches from the page's start; a page a test opens itself is
+ * watched from its first call here.
+ *
+ * @param page    The page.
+ * @param pending The state requests heard and not yet finished.
+ */
+async function settle( page: Page, pending: Set< Request > ): Promise< void > {
+	await expect
+		.poll( () => pending.size, {
+			message: 'the state requests already asked',
+			timeout: 0,
+		} )
+		.toBe( 0 );
+	await page.evaluate(
 		() =>
-			( ( window as Window & { cbuildDrawn?: number } ).cbuildDrawn ??
-				0 ) > 0
+			new Promise< void >( ( done ) =>
+				requestAnimationFrame( () =>
+					requestAnimationFrame( () => done() )
+				)
+			)
 	);
 }
 
