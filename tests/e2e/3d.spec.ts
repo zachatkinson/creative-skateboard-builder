@@ -1617,11 +1617,12 @@ test.describe( '3D view (milestone 14)', () => {
 			)
 		).toContain( 'blur' );
 		await page.getByRole( 'button', { name: 'Show', exact: true } ).click();
-		expect(
-			await canvas.evaluate(
-				( shown ) => getComputedStyle( shown ).filter
+		// Polled (ALL-J2-7): the class reaches the root in the store's next render, not in the click's own task.
+		await expect
+			.poll( () =>
+				canvas.evaluate( ( shown ) => getComputedStyle( shown ).filter )
 			)
-		).toBe( 'none' );
+			.toBe( 'none' );
 	} );
 
 	test( 'meets WCAG 2.2 AA open', async ( { page } ) => {

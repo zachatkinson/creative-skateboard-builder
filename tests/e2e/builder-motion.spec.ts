@@ -2269,7 +2269,11 @@ test.describe( 'The deck swap', () => {
 								'running' === one.playState
 						).length
 			);
-		expect( await running(), 'the line runs at first' ).toBe( 1 );
+		// Polled (ALL-J2-7): the animation starts a frame after aria-busy turns true, so a read straight after it can
+		// come too soon.
+		await expect
+			.poll( running, { message: 'the line runs at first' } )
+			.toBe( 1 );
 		await page.waitForTimeout( 5000 );
 		expect( await running(), 'the line has stopped' ).toBe( 0 );
 		await expect( picture ).toHaveAttribute( 'aria-busy', 'true' );

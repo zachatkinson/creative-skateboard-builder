@@ -1972,6 +1972,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3432 · The builder spec's shared picks wait for their drawn answer, and three tests that hold the answer on purpose pick without it · 2026-12-14](#d-3432--the-builder-specs-shared-picks-wait-for-their-drawn-answer-and-three-tests-that-hold-the-answer-on-purpose-pick-without-it--2026-12-14)
 - [D-3433 · The AR tests wait for the models made from the answer, not for any model · 2026-12-14](#d-3433--the-ar-tests-wait-for-the-models-made-from-the-answer-not-for-any-model--2026-12-14)
 - [D-3434 · Contrast and layout shifts are worked out once, in the tests' support, with the maths in Node · 2026-12-14](#d-3434--contrast-and-layout-shifts-are-worked-out-once-in-the-tests-support-with-the-maths-in-node--2026-12-14)
+- [D-3435 · A read taken while the page may still be changing is polled · 2026-12-14](#d-3435--a-read-taken-while-the-page-may-still-be-changing-is-polled--2026-12-14)
 - [D-3437 · The browser tests' copied plumbing has one home each under tests/e2e/support · 2026-12-14](#d-3437--the-browser-tests-copied-plumbing-has-one-home-each-under-testse2esupport--2026-12-14)
 - [D-3438 · The integration site's address is read from the lane, and a lane that sets only the browser port is refused · 2026-12-14](#d-3438--the-integration-sites-address-is-read-from-the-lane-and-a-lane-that-sets-only-the-browser-port-is-refused--2026-12-14)
 - [D-3439 · builder.spec.ts is split by job into eight specs, its shared helpers in support/builder.ts · 2026-12-14](#d-3439--builderspects-is-split-by-job-into-eight-specs-its-shared-helpers-in-supportbuilderts--2026-12-14)
@@ -27540,6 +27541,14 @@ The builder's own script gains nothing: every signal was already there, or is th
 - `tests/e2e/support/contrast.ts` holds contrast. The page returns its colour strings (`paintOf()`), and Node parses them, lays the grounds from the root down over white with their alpha, and gives the WCAG ratio.
 - `tests/e2e/support/shifts.ts` holds shifts. `recordShifts()` is one buffered observer installed once, and each entry keeps its time, its input flag and the scopes its sources lie in. `shiftsOf()` filters by time, scope and input in Node.
 - `tests/js/e2e-contrast.test.ts` holds the maths: the see-through ground, half alpha, 21 and 1, and every colour form the browsers write. It also has a guard that no spec carries a threshold or a `layout-shift` observer of its own.
+
+**Status:** Accepted.
+
+### D-3435 · A read taken while the page may still be changing is polled · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-J2-7. The radio's picked dot was read straight after `check()`, mid-transition. The drawing line was counted straight after `aria-busy` turned true, a frame before its animation starts. The 3D canvas's filter was read straight after Show, before the store's render.
+
+**Decision.** Each of the three is an `expect.poll`.
 
 **Status:** Accepted.
 
