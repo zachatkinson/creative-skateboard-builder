@@ -23,8 +23,10 @@ slug=creative-skateboard-builder
 groups=(creative-skateboard-builder creative-skateboard-builder-upkeep creative-skateboard-builder-print)
 copy=cbuild-zip
 releases=zachatkinson/creative-releases
-version="$(sed -n "s/^define( 'CBUILD_VERSION', '\([^']*\)' );/\1/p" "$slug.php")"
-schema="$(sed -n "s/.*const VERSION = '\([0-9]*\)';.*/\1/p" src/Install/Migrations/MigrationRegistry.php)"
+# shellcheck source=tools/plugin-version.sh
+. tools/plugin-version.sh
+version="$(plugin_version "$slug.php")"
+schema="$(plugin_schema)"
 [ -n "$version" ] && [ -n "$schema" ] || { echo "upgrade: the version or the schema was not found" >&2; exit 1; }
 
 previous="${1:-}"
@@ -55,7 +57,7 @@ unzip -q "$zip" -d tmp/upgrade/new
 mv "tmp/upgrade/new/$slug" "tmp/upgrade/new/$copy"
 upload="$copy-$version.zip"
 ( cd tmp/upgrade/new && zip -qr "../$upload" "$copy" )
-from="$(sed -n "s/^define( 'CBUILD_VERSION', '\([^']*\)' );/\1/p" "tmp/upgrade/old/$copy/$slug.php")"
+from="$(plugin_version "tmp/upgrade/old/$copy/$slug.php")"
 
 here=wp-content/plugins/$slug
 noise_file="tmp/upgrade-noise.txt"

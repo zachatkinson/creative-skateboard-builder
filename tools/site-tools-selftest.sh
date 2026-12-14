@@ -238,7 +238,7 @@ fi
 bz="$work/bz"
 git init -q -b main "$bz"
 mkdir -p "$bz/tools" "$bz/bin" "$bz/src" "$bz/build"
-cp tools/build-zip.sh "$bz/tools/"
+cp tools/build-zip.sh tools/plugin-version.sh "$bz/tools/"
 printf '<?php\n/**\n * Version: 1.0.0\n */\ndefine( '"'"'CBUILD_VERSION'"'"', '"'"'1.0.0'"'"' );\n' > "$bz/creative-skateboard-builder.php"
 printf 'Stable tag: 1.0.0\n' > "$bz/readme.txt"
 printf '{ "version": "1.0.0" }\n' > "$bz/package.json"
@@ -379,7 +379,7 @@ check "upgrade.sh draws the straddling page on a kit with a deck step, before th
 # stops at its first step and what it does on the way out is all there is to read.
 zl="$work/zl"
 mkdir -p "$zl/tools/upgrade" "$zl/bin" "$zl/src/Install/Migrations" "$zl/tmp"
-cp tools/zip-lifecycle.sh tools/docker-retry.sh "$zl/tools/"
+cp tools/zip-lifecycle.sh tools/docker-retry.sh tools/plugin-version.sh "$zl/tools/"
 cp tools/upgrade/wp.sh "$zl/tools/upgrade/"
 [ ! -f tools/site-kept.sh ] || cp tools/site-kept.sh "$zl/tools/"
 printf "<?php\nconst VERSION = '12';\n" > "$zl/src/Install/Migrations/MigrationRegistry.php"

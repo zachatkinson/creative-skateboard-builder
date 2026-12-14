@@ -14,7 +14,9 @@ case "$mode" in
 esac
 slug=creative-skateboard-builder
 releases=zachatkinson/creative-releases
-version="$(sed -n "s/^define( 'CBUILD_VERSION', '\([^']*\)' );/\1/p" "$slug.php")"
+# shellcheck source=tools/plugin-version.sh
+. tools/plugin-version.sh
+version="$(plugin_version "$slug.php")"
 mkdir -p tmp/releases
 published="$(bash tools/upgrade-releases.sh --published)"
 # shellcheck disable=SC2086 # The mode is one word or none.

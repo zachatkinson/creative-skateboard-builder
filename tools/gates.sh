@@ -71,6 +71,8 @@ php_files=(src "$main" uninstall.php)
 # Gates 1 to 3, 5, 7 and 18 read the templates too: a template runs PHP as a class does (S8-4; the 1.9.0 audit's ALL-H-6,
 # D-2433). A comment there can follow `<?php`.
 gate_files=(src templates "$main" uninstall.php)
+# shellcheck source=tools/plugin-version.sh
+. "$tools/plugin-version.sh"
 comment='^[^:]+:[0-9]+:\s*(<\?php\s+)?(\*|//|#)'
 # A grep hit on a line of TypeScript or a stylesheet that is a comment. Each gate's grep reads its hits past the one of
 # its language, said here once (the 1.11.0 audit's ALL-I-9, D-3365).
@@ -323,7 +325,7 @@ fi
 # and script as their `ver` where SCRIPT_DEBUG is off (wp-includes/blocks.php:410), so a block.json left behind serves
 # a cached stylesheet of an earlier release against this one's markup (the auditor's M10 review, 5).
 if gate 16; then
-	plugin="$(sed -nE "s/.*define\( 'CBUILD_VERSION', '([^']+)'.*/\1/p" creative-skateboard-builder.php | sed -n 1p)"
+	plugin="$(plugin_version "$main")"
 	for block in assets/src/*/block.json; do
 		[ -f "$block" ] || continue
 		said="$(sed -nE 's/^[[:space:]]*"version": "([^"]+)".*/\1/p' "$block" | sed -n 1p)"
@@ -770,7 +772,7 @@ fi
 # written in the commit that moves the version, or before it. A tree with no SECURITY.md or no version, as most of the
 # self-test's, has nothing to hold.
 if gate 40; then
-	version="$(sed -nE "s/^define\( 'CBUILD_VERSION', '([0-9]+\.[0-9]+\.[0-9]+)' \);$/\1/p" "$main" 2> /dev/null | sed -n 1p)"
+	version="$(plugin_release "$main")"
 	if [ -n "$version" ] && [ -f docs/SECURITY.md ]; then
 		walked="$(grep -cF -- "- **v${version}:**" docs/SECURITY.md || true)"
 		if [ "$walked" -lt 10 ]; then
@@ -849,7 +851,7 @@ fi
 # before 1.0.0 made the pass a release's (D-236). A tree without either document, as most of the self-test's, has
 # nothing to hold there.
 if gate 43; then
-	releases="$(sed -nE "s/^define\( 'CBUILD_VERSION', '([0-9]+\.[0-9]+\.[0-9]+)' \);$/\1/p" "$main" 2> /dev/null | sed -n 1p)"
+	releases="$(plugin_release "$main")"
 	if [ -f CHANGELOG.md ]; then
 		releases+=$'\n'"$(sed -nE 's/^## \[([0-9]+\.[0-9]+\.0)\].*/\1/p' CHANGELOG.md)"
 	fi

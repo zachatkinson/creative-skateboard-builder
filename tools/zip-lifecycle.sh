@@ -17,7 +17,7 @@ copy=cbuild-zip
 # A PHP below the plugin's floor that WordPress and WooCommerce still run on.
 old_php=7.4
 # The schema version a fresh install ends at: the registry's, read from the source so a new migration needs no edit here.
-schema="$(sed -n "s/.*const VERSION = '\([0-9]*\)';.*/\1/p" src/Install/Migrations/MigrationRegistry.php)"
+schema="$(. tools/plugin-version.sh && plugin_schema)"
 [ -n "$schema" ] || { echo "zip lifecycle: the schema version was not found in MigrationRegistry.php" >&2; exit 1; }
 zip="$(bash tools/build-zip.sh)"
 stage="$(mktemp -d)"
