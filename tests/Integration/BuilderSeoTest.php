@@ -174,7 +174,12 @@ final class BuilderSeoTest extends IntegrationTestCase {
 			)
 		);
 		$this->visit( $plain, array( 'deck' => '12' ) );
-		self::assertStringNotContainsString( 'noindex', self::robots() );
+		$robots = self::robots();
+		self::assertStringNotContainsString( 'noindex', $robots );
+		// What WordPress says of any public page is still said: with nothing printed, the line above passed too (ALL-L-7).
+		self::assertStringContainsString( 'max-image-preview:large', $robots );
+		self::assertSame( '<link rel="canonical" href="' . get_permalink( $plain ) . '" />' . "
+", self::canonical() );
 	}
 
 	public function test_the_hooks_say_the_same_to_another_seo_plugins_canonical_through_wordpress(): void {
