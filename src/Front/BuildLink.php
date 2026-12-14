@@ -348,7 +348,12 @@ final readonly class BuildLink {
 		if ( null !== $part ) {
 			$picks[ $slot ] = $part;
 		}
-		return new self( $picks, $this->was, $this->step, $this->assembly, $this->preset, $this->brand, $this->size, $this->shown, $this->replace, array_values( array_diff( $this->none, array( $slot ) ) ), $this->shelf );
+		return $this->with(
+			array(
+				'picks' => $picks,
+				'none'  => array_values( array_diff( $this->none, array( $slot ) ) ),
+			)
+		);
 	}
 
 	/**
@@ -359,7 +364,16 @@ final readonly class BuildLink {
 	 * @param string $step The step: a slot's key or the review.
 	 */
 	public function at( string $step ): self {
-		return new self( $this->picks, null, $step, $this->assembly, $this->preset, '', '', 0, $this->replace, $this->none, new ShelfQuery( $this->shelf->width ) );
+		return $this->with(
+			array(
+				'was'   => null,
+				'step'  => $step,
+				'brand' => '',
+				'size'  => '',
+				'shown' => 0,
+				'shelf' => new ShelfQuery( $this->shelf->width ),
+			)
+		);
 	}
 
 	/**
@@ -371,7 +385,13 @@ final readonly class BuildLink {
 	 * @param string $size  The size, or empty.
 	 */
 	public function filtered( string $brand, string $size ): self {
-		return new self( $this->picks, $this->was, $this->step, $this->assembly, $this->preset, $brand, $size, 0, $this->replace, $this->none, $this->shelf );
+		return $this->with(
+			array(
+				'brand' => $brand,
+				'size'  => $size,
+				'shown' => 0,
+			)
+		);
 	}
 
 	/**
@@ -382,7 +402,7 @@ final readonly class BuildLink {
 	 * @param int $shown How many.
 	 */
 	public function showing( int $shown ): self {
-		return new self( $this->picks, $this->was, $this->step, $this->assembly, $this->preset, $this->brand, $this->size, $shown, $this->replace, $this->none, $this->shelf );
+		return $this->with( array( 'shown' => $shown ) );
 	}
 
 	/**
@@ -393,7 +413,7 @@ final readonly class BuildLink {
 	 * @param bool $assembly Whether the shop assembles the build.
 	 */
 	public function assembled( bool $assembly ): self {
-		return new self( $this->picks, $this->was, $this->step, $assembly, $this->preset, $this->brand, $this->size, $this->shown, $this->replace, $this->none, $this->shelf );
+		return $this->with( array( 'assembly' => $assembly ) );
 	}
 
 	/**
@@ -404,7 +424,7 @@ final readonly class BuildLink {
 	 * @param array<string, int> $was The picks before the change.
 	 */
 	public function after( array $was ): self {
-		return new self( $this->picks, $was, $this->step, $this->assembly, $this->preset, $this->brand, $this->size, $this->shown, $this->replace, $this->none, $this->shelf );
+		return $this->with( array( 'was' => $was ) );
 	}
 
 	/**
@@ -415,7 +435,12 @@ final readonly class BuildLink {
 	 * @param ShelfQuery $shelf The width, chips, search and sort.
 	 */
 	public function shelved( ShelfQuery $shelf ): self {
-		return new self( $this->picks, $this->was, $this->step, $this->assembly, $this->preset, $this->brand, $this->size, 0, $this->replace, $this->none, $shelf );
+		return $this->with(
+			array(
+				'shown' => 0,
+				'shelf' => $shelf,
+			)
+		);
 	}
 
 	/**
@@ -426,7 +451,7 @@ final readonly class BuildLink {
 	 * @param GuideAnswers $guide The answers.
 	 */
 	public function guided( GuideAnswers $guide ): self {
-		return new self( $this->picks, $this->was, $this->step, $this->assembly, $this->preset, $this->brand, $this->size, $this->shown, $this->replace, $this->none, $this->shelf, $this->asked, $this->saved, $guide );
+		return $this->with( array( 'guide' => $guide ) );
 	}
 
 	/**
@@ -437,7 +462,32 @@ final readonly class BuildLink {
 	 * @param array<string, int> $undo The picks before the swap.
 	 */
 	public function undoing( array $undo ): self {
-		return new self( $this->picks, $this->was, $this->step, $this->assembly, $this->preset, $this->brand, $this->size, $this->shown, $this->replace, $this->none, $this->shelf, $this->asked, $this->saved, undo: $undo );
+		return $this->with( array( 'undo' => $undo ) );
+	}
+
+	/**
+	 * A copy of the link with the fields named changed: the one place a link made from this one is built (ALL-D-1,
+	 * D-3400). What belongs to the request that sent it, the step asked by name, the saved build, the guided start's
+	 * answers and a swap's Undo, is left behind unless named.
+	 *
+	 * @param array{picks?: array<string, int>, was?: array<string, int>|null, step?: string, assembly?: bool, brand?: string, size?: string, shown?: int, none?: list<string>, shelf?: ShelfQuery, guide?: GuideAnswers, undo?: array<string, int>} $changes The fields changed.
+	 */
+	private function with( array $changes ): self {
+		return new self(
+			$changes['picks'] ?? $this->picks,
+			array_key_exists( 'was', $changes ) ? $changes['was'] : $this->was,
+			$changes['step'] ?? $this->step,
+			$changes['assembly'] ?? $this->assembly,
+			$this->preset,
+			$changes['brand'] ?? $this->brand,
+			$changes['size'] ?? $this->size,
+			$changes['shown'] ?? $this->shown,
+			$this->replace,
+			$changes['none'] ?? $this->none,
+			$changes['shelf'] ?? $this->shelf,
+			guide: $changes['guide'] ?? new GuideAnswers(),
+			undo: $changes['undo'] ?? array()
+		);
 	}
 
 	/**

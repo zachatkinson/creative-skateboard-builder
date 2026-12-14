@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\GuideAnswers;
+use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use PHPUnit\Framework\Attributes\DataProvider;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
@@ -619,5 +620,29 @@ final class BuildLinkTest extends TestCase {
 		$code = (string) file_get_contents( dirname( __DIR__, 3 ) . '/src/Front/GuidedStart.php' );
 		self::assertStringContainsString( 'SizeName::read(', $code );
 		self::assertStringNotContainsString( '(in|mm)', $code );
+	}
+
+	/**
+	 * The saved build's UUID and the step asked by name belong to the request that sent them: no wither carries them
+	 * (ALL-D-1, D-3400).
+	 */
+	public function test_no_link_made_from_another_carries_the_saved_build_or_the_asked_step(): void {
+		$link  = new BuildLink( array( 'deck' => 12 ), step: 'trucks', asked: true, saved: '0f8fad5b-d9cb-469f-a165-70867728950e' );
+		$made  = array(
+			'pick'      => $link->pick( 'deck', 13 ),
+			'at'        => $link->at( 'wheels' ),
+			'filtered'  => $link->filtered( 'acme', '' ),
+			'showing'   => $link->showing( 24 ),
+			'assembled' => $link->assembled( true ),
+			'after'     => $link->after( array( 'deck' => 11 ) ),
+			'shelved'   => $link->shelved( new ShelfQuery( '8.25' ) ),
+			'guided'    => $link->guided( new GuideAnswers( asked: true ) ),
+			'undoing'   => $link->undoing( array( 'deck' => 11 ) ),
+			'shared'    => $link->shared(),
+		);
+		foreach ( $made as $wither => $copy ) {
+			self::assertSame( '', $copy->saved, $wither );
+			self::assertFalse( $copy->asked, $wither );
+		}
 	}
 }

@@ -1956,6 +1956,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3280 · The import's running state is checked with the queue held · 2026-12-14](#d-3280--the-imports-running-state-is-checked-with-the-queue-held--2026-12-14)
 - [D-3281 · Staff's refusal of a graphic is driven in a browser, by keyboard, with its notice's focus and axe · 2026-12-14](#d-3281--staffs-refusal-of-a-graphic-is-driven-in-a-browser-by-keyboard-with-its-notices-focus-and-axe--2026-12-14)
 - [D-3282 · A first deck's answer is checked on every engine by where the theme's footer stands · 2026-12-14](#d-3282--a-first-decks-answer-is-checked-on-every-engine-by-where-the-themes-footer-stands--2026-12-14)
+- [D-3400 · A link made from another is built in one place, BuildLink::with(), which leaves the request's own fields behind · 2026-12-14](#d-3400--a-link-made-from-another-is-built-in-one-place-buildlinkwith-which-leaves-the-requests-own-fields-behind--2026-12-14)
 
 ## The decisions
 
@@ -27345,5 +27346,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Not done.** The other layout-shift tests in builder.spec.ts and shelf.spec.ts still run on Chromium alone. Each measures a move inside the screen, which a sampled position would read only for the boxes a test names. They want a sampler of their own, which this lane did not write.
 
 **Tests.** Green on webkit-desktop, firefox-desktop, firefox-tablet and chromium-tablet, for the three themes. Break: the editor's grid back at no weight (D-3275 undone), "the kit that offers a graphic's footer on storefront, from the press to the answer", 1728 expected and 1714 received, on webkit-desktop and firefox-desktop.
+
+**Status:** Accepted.
+
+### D-3400 · A link made from another is built in one place, BuildLink::with(), which leaves the request's own fields behind · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-D-1. `BuildLink`'s nine withers each called its fifteen-field constructor by hand, and the copies had drifted: the constructor's doc says of `$saved` that no link made from this one carries it, but `guided()` and `undoing()` passed `$this->asked` and `$this->saved` on, and the other seven dropped both. Nothing broke on the page, since `Builder::shownAt()` calls `at()` first, but a caller that guided a link read from a request would have carried the saved build's UUID into the next address.
+
+**Decision.** One private `with()` builds every copy. It keeps the picks, `_was`, the step, assembly, the preset, the filters, Show more, `_replace`, the slots left empty and the shelf unless the wither names them, and leaves behind what belongs to the request that sent the link: the step asked by name, the saved build, the guided start's answers and a swap's Undo, unless the wither names the last two. Each wither names only what it changes. `with()` is an instance method and private, so D-1351's rule on a shipped class's constants and static methods is kept. `shared()` and `read()` still call the constructor, as each builds a link from nothing.
+
+**Tests.** `BuildLinkTest::test_no_link_made_from_another_carries_the_saved_build_or_the_asked_step`. Red before: "guided. Failed asserting that two strings are identical. -'' +'0f8fad5b-d9cb-469f-a165-70867728950e'" at `BuildLinkTest.php:644`.
 
 **Status:** Accepted.
