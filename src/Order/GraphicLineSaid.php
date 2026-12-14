@@ -66,7 +66,10 @@ final class GraphicLineSaid {
 			'key'           => ProofWords::own(),
 			'value'         => $said,
 			'display_key'   => ProofWords::own(),
-			'display_value' => wpautop( esc_html( $said ) ),
+			// Not esc_html(): its `&#039;` is an entity WooCommerce's plain-text clean-up drops, and the plain-text email read
+			// "cant" (class-wc-email.php:216, :914; walkthrough N4, D-3134). wp_kses() with no tags allowed keeps the text
+			// safe and its apostrophes as they are, as EmailPicture writes a plain-text email's build.
+			'display_value' => wpautop( wp_kses( $said, array() ) ),
 		);
 		return $listed;
 	}

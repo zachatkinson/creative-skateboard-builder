@@ -1896,6 +1896,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3131 · The graphic's picture after the review keeps its box's shape by aspect-ratio · 2026-12-13](#d-3131--the-graphics-picture-after-the-review-keeps-its-boxs-shape-by-aspect-ratio--2026-12-13)
 - [D-3132 · An email's pictures of the graphic keep their `cid:` and the art's shape · 2026-12-13](#d-3132--an-emails-pictures-of-the-graphic-keep-their-cid-and-the-arts-shape--2026-12-13)
 - [D-3133 · A refusal the shop pays back by hand says so in the Build box, the ticket and the deck's order line · 2026-12-13](#d-3133--a-refusal-the-shop-pays-back-by-hand-says-so-in-the-build-box-the-ticket-and-the-decks-order-line--2026-12-13)
+- [D-3134 · The deck's order line is written without an entity a plain-text email drops · 2026-12-13](#d-3134--the-decks-order-line-is-written-without-an-entity-a-plain-text-email-drops--2026-12-13)
 
 ## The decisions
 
@@ -26594,5 +26595,15 @@ Each module's state stays in the module that changes it, so nothing is shared by
 **Decision.** `workshop()` and `ordered()` take the review's `byHand` and say what happened: to staff, the box's own words, "Refused. Nothing was paid back, as the payment method can't send refunds. Pay the shopper back yourself."; to the shopper, "The shop can't print it, and will pay you back for the deck.", as the refusal email's lead says it. `WorkshopView` and `GraphicLineSaid` pass it. A refusal that took nothing still says there is nothing to refund.
 
 **Tests.** `GraphicBuildShownTest::test_a_refusal_the_shop_pays_back_by_hand_is_said_so_wherever_the_deck_is_named`: the Build box, the ticket, the order details table (order received and view-order) and the on-hold, processing, completed and new order emails, HTML and plain text. Red: "the box", the box's words holding "Refused, and the deck refunded."; break of the shopper's half (`GraphicLineSaid` as it was): "the order received page and My account's view-order", "has refunded the deck". Unit: `ProofWordsTest`, `ReviewWordsTest`.
+
+**Status:** Accepted.
+
+### D-3134 · The deck's order line is written without an entity a plain-text email drops · 2026-12-13
+
+**Context.** The 1.10.0 walkthrough's N4 (minor): the plain-text emails read "A one-off deck cant be returned unless it arrives faulty." `GraphicLineSaid` gave the line's `display_value` as `wpautop( esc_html( $said ) )`, and `esc_html()` writes the apostrophe as `&#039;`. WooCommerce's plain-text clean-up turns the entities it knows into characters and drops any other (`WC_Email::$plain_search`, class-wc-email.php:216, applied at :914); `&#039;` is not on its list. The HTML email and the pages decode it and were right. D-1288's precedent: `EmailPicture` writes a plain-text email's build through `wp_kses()` for the same reason.
+
+**Decision.** The line's `display_value` is `wpautop( wp_kses( $said, array() ) )`: no tag survives, a stray `<` is written as `&lt;`, which the clean-up knows, and an apostrophe stays a character.
+
+**Tests.** `GraphicBuildShownTest::test_the_plain_text_emails_deck_line_keeps_its_apostrophes`, on the on-hold email's content as sent, after the clean-up. Red without the fix: "Your own graphic: Printed once the shop approves it. A one-off deck cant be".
 
 **Status:** Accepted.

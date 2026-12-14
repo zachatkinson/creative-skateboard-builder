@@ -236,6 +236,26 @@ final class GraphicBuildShownTest extends CartTestCase {
 		self::assertSame( array(), array_filter( $deck->get_all_formatted_meta_data( '' ), static fn( object $meta ): bool => 'Your own graphic' === $meta->display_key ) );
 	}
 
+	/**
+	 * The 1.10.0 walkthrough's N4 (D-3134): the plain-text email read "A one-off deck cant be returned". WooCommerce's
+	 * clean-up of a plain-text email drops an entity it does not know (class-wc-email.php:216, :914), and the deck's
+	 * line was escaped to `&#039;`. The email as it is sent, after the clean-up, keeps the apostrophe.
+	 */
+	public function test_the_plain_text_emails_deck_line_keeps_its_apostrophes(): void {
+		$order = $this->ordered();
+		$email = WC()->mailer()->get_emails()['WC_Email_Customer_On_Hold_Order'] ?? null;
+		self::assertInstanceOf( WC_Email::class, $email );
+		$type              = $email->email_type;
+		$email->email_type = 'plain';
+		$email->object     = $order;
+		try {
+			$sent = trim( (string) preg_replace( '/\s+/', ' ', $email->get_content() ) );
+		} finally {
+			$email->email_type = $type;
+		}
+		self::assertStringContainsString( 'Your own graphic: Printed once the shop approves it. A one-off deck can\'t be returned unless it arrives faulty.', $sent );
+	}
+
 	public function test_the_orders_deck_line_says_where_the_graphic_stands_once_staff_decide(): void {
 		$order = $this->ordered();
 		$deck  = self::line( $order, 'deck' );
