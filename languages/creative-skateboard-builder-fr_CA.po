@@ -8444,7 +8444,7 @@ msgstr "Le client a été remboursé de la planche à la main, et son remboursem
 #: src/Words/PaidBackWords.php
 #, php-format
 msgid "WooCommerce couldn't record the deck's refund, so it isn't marked as paid back. It said: %s"
-msgstr "WooCommerce n’a pas pu enregistrer le remboursement de la planche, qui n’est donc pas marquée comme remboursée. Son message : %s"
+msgstr "WooCommerce n’a pas pu enregistrer le remboursement de la planche, qui n’est donc pas marquée comme remboursée. Son message : %s"
 
 #: src/Words/PaidBackWords.php
 msgid "Marked as paid back. The deck's refund is recorded in WooCommerce."
@@ -8498,7 +8498,7 @@ msgstr "Le reste de votre commande suit son cours comme commandé."
 
 #: src/Words/UnpaidWords.php
 msgid "Approve for print; the order isn't paid yet"
-msgstr "Approuver pour l’impression ; la commande n’est pas encore payée"
+msgstr "Approuver pour l’impression ; la commande n’est pas encore payée"
 
 #: src/Words/UnpaidWords.php
 msgid "This order isn't paid yet. A deck printed for an order that is never paid can't be sold to anyone else."
