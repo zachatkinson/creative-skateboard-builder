@@ -56,7 +56,7 @@ if git rev-parse --verify --quiet HEAD > /dev/null 2>&1; then
 		git rev-parse HEAD
 		git diff HEAD --binary
 		git ls-files --others --exclude-standard -z | xargs -0 shasum 2> /dev/null
-		find build -type f -print0 2> /dev/null | sort -z | xargs -0 shasum 2> /dev/null
+		[ ! -d build ] || find build -type f -print0 | sort -z | xargs -0 shasum 2> /dev/null
 	} | shasum | cut -d' ' -f1)"
 fi
 if [ -n "$key" ] && [ -s "$zip" ] && [ "$(cat "$zip.key" 2> /dev/null || true)" = "$key" ]; then

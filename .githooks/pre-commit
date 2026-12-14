@@ -225,7 +225,7 @@ if [ ${#docs[@]} -gt 0 ]; then
 						esac
 					fi ;;
 			esac
-		done < <(grep -rnF --include='*.php' --include='*.sh' --include='*.mjs' --include='*.ts' -- "$needle" tests tools 2> /dev/null \
+		done < <({ grep -rnF --include='*.php' --include='*.sh' --include='*.mjs' --include='*.ts' -- "$needle" tests tools 2> /dev/null || true; } \
 			| grep -vE '^[^:]+:[0-9]+:[[:space:]]*(//|#|\*|/\*)' \
 			| grep -vE '^(tests/Fixtures/|\.githooks/|tools/pre-commit-selftest\.sh:)' \
 			| cut -d: -f1 | sort -u)

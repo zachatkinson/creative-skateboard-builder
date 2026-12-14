@@ -61,7 +61,8 @@ jobs:
       - name: The site is running WordPress trunk
         id: trunk
         run: |
-          version="$(npx wp-env run cli --config=.wp-env.tests.json wp core version 2>/dev/null | tr -d '\r' | tail -n 1)"
+          # A site that gives no version is said below, not ended by pipefail (D-3471).
+          version="$({ npx wp-env run cli --config=.wp-env.tests.json wp core version 2>/dev/null || true; } | tr -d '\r' | tail -n 1)"
           echo "WordPress ${version}"
           case "$version" in
             *-alpha*|*-beta*|*-RC*) ;;

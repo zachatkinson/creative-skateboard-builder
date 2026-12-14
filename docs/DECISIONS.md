@@ -1993,6 +1993,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3367 · A gate whose scanner dies says so, and the gates after it still run · 2026-12-14](#d-3367--a-gate-whose-scanner-dies-says-so-and-the-gates-after-it-still-run--2026-12-14)
 - [D-3368 · The update's seed gives a part its photo in one function, and the update's call reader walks the tokens once · 2026-12-14](#d-3368--the-updates-seed-gives-a-part-its-photo-in-one-function-and-the-updates-call-reader-walks-the-tokens-once--2026-12-14)
 - [D-3369 · The update's admin screens keep a failed page as the upload does, and the two shard splitters are held to one plan · 2026-12-14](#d-3369--the-updates-admin-screens-keep-a-failed-page-as-the-upload-does-and-the-two-shard-splitters-are-held-to-one-plan--2026-12-14)
+- [D-3471 · A workflow step or a script under pipefail pipes on no command whose failure is expected · 2026-12-14](#d-3471--a-workflow-step-or-a-script-under-pipefail-pipes-on-no-command-whose-failure-is-expected--2026-12-14)
 
 ## The decisions
 
@@ -27778,5 +27779,19 @@ And `tools/integration-shards.php` and `tools/e2e-shards.mjs` are the same greed
 **Decision.** `tools/upgrade/capture.mjs`'s `keepFailed()` keeps the picture, on CBUILD_CAPTURE_TIMEOUT, and the HTML, and says where, or that the picture was not kept and why. Both scripts call it. The splitters keep their own keys, a class's name and a spec's path, as each suite's reports name them; a self-test gives both the same eight files and weights, with ties, a file not weighed and a weight at the median, and compares their plans. Their name-order tie-break differs on mixed case (PHP's byte order against `localeCompare()`), which no class or spec name of the suites meets; the case uses names in one case.
 
 **Tests.** `tools/site-tools-selftest.sh`: screens.mjs on the busy page, with a 500 ms wait for its picture. Red before: "FAILED: screens.mjs says when the failed screen's picture was not kept, and still fails (ALL-I2-3)". And the two plans compared; with e2e-shards.mjs's name order reversed in a copy, its plan put EchoTest in shard 1 where the PHP plan puts DeltaTest, so the case fails on a drift.
+
+**Status:** Accepted.
+
+### D-3471 · A workflow step or a script under pipefail pipes on no command whose failure is expected · 2026-12-14
+
+**Context.** Lane I's change ran every workflow step in bash with `-o pipefail`. On 440c9d13, run 49356444133, twelve browser shards failed after their tests had passed: "The project's list of tests" counted the motion traces with `find tmp/motion-traces -type f 2>/dev/null | wc -l`, a shard that drew none has no folder, find exits 1, and pipefail fails the step though `2>/dev/null` said the failure was expected. The check that every shard passed has the same flaw: `cat` of two files of which one is always missing, piped into grep, read as "did not pass". Gate 24 (D-1035) only looked for an early reader. Found and reproduced by the coordinator: `bash -eo pipefail -c 'm="$(find /nonexistent -type f 2>/dev/null | wc -l)"'` exits 1.
+
+**Decision.**
+
+- **The two steps.** The motion count looks for the folder first and is 0 without it. The checks' answer is `grep -qsx passed` on both paths, so grep reads them itself, `-s` keeps the missing one quiet and `-q` answers on the match.
+- **The sweep.** Every pipe in the five workflows and in every tracked script under pipefail whose left side can fail without meaning failure: the canary's WordPress version (said by the step after, not ended by pipefail), `apt-mirror.sh`'s list of the files it read, `build-zip.sh`'s key without `build/` (the script ended with no word), `wp-env.sh`'s port of a container that publishes none (which ended `env:start`), `zip-lifecycle.sh`'s PHP probe (whose own message never showed), `tidy.sh`'s ps, `linux-lane-setup.sh`'s Composer version, `upgrade.sh`'s count of kept wiring, the pre-commit hook's search for a doc's readers, and a self-test's count. Each looks first (`[ ! -d dir ] || …`) or says the failure is no answer (`{ cmd 2>/dev/null || true; } | …`). The grep-led pipes left either must match (the version line of the main file, the files `uninstall.php` loads) or sit where a failure is not read (a `for` list, a process substitution).
+- **The gate.** Gate 24 also refuses, in a workflow step or a script under pipefail, a command whose errors go to `/dev/null` and whose output is piped on, unless the pipeline ends in `|| true` or `|| :` or the line says why in a `# pipe-safe:` comment. Sending the errors away is the sign the writer is expected to fail; it is the shape of both failed steps and of every one the sweep found.
+
+**Tests.** `tools/gates-selftest.sh`: a script and a step each counting a silenced find are refused, and a clean snippet with the folder looked for first, a silenced `docker port` ended `|| true` and a silenced find read whole passes. Red, with gate 24 as it was: "Gates self-test: gate 24 did not reject 24-a-silenced-find-into-a-count.sh." and "… 24-a-step-silenced-find.yml.". Gate 24 on the tree is clean; ShellCheck, the workflows' lint and the self-tests of the scripts changed (gates, lane-reset, apt-mirror, pre-commit, site-tools, canary-issue, tidy, wp-env-retry, upgrade-releases) pass.
 
 **Status:** Accepted.

@@ -1,0 +1,6 @@
+jobs:
+  probe:
+    steps:
+      # A step runs under pipefail too: no trace drawn, no folder, and the step failed.
+      - run: |
+          motion="$(find tmp/motion-traces -type f 2> /dev/null | wc -l)"

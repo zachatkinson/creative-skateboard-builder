@@ -821,7 +821,9 @@ jobs:
           SHARD: ${{ matrix.shard }}
         run: |
           PLAYWRIGHT_JSON_OUTPUT_FILE=tmp/e2e-unit/list.json npx playwright test --list "--project=${PROJECT}" --reporter=json > /dev/null
-          motion="$(find tmp/motion-traces -type f 2>/dev/null | wc -l)"
+          # A shard that drew no trace has no folder: look first, as find's failure on it fails the step under pipefail (D-3471).
+          motion=0
+          [ ! -d tmp/motion-traces ] || motion="$(find tmp/motion-traces -type f | wc -l)"
           jq -nc --arg project "$PROJECT" --argjson shard "$SHARD" --argjson motion "$motion" '$ARGS.named' > tmp/e2e-unit/meta.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: ${{ !cancelled() && hashFiles('tmp/e2e-unit/meta.json') != '' }}
@@ -886,8 +888,9 @@ jobs:
         env:
           SLUG: ${{ matrix.slug }}
         run: |
-          # In the artifact's folder, or straight in tmp/units where it was the lone match.
-          if ! cat "tmp/units/unit-${SLUG}--checks/checks.txt" tmp/units/checks.txt 2>/dev/null | grep -x passed > /dev/null; then
+          # In the artifact's folder, or straight in tmp/units where it was the lone match. One of the two is always missing,
+          # so grep reads both itself: -s keeps the missing one quiet and -q answers on the match (D-3471).
+          if ! grep -qsx passed "tmp/units/unit-${SLUG}--checks/checks.txt" tmp/units/checks.txt; then
             echo "Plugin Check, the zip's lifecycle or the update did not pass, or did not finish."; exit 1
           fi
       # Whatever the step above found, so a failed update still shows what the shards ran.

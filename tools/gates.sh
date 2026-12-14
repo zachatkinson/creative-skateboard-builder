@@ -457,6 +457,10 @@ fi
 # the output whole first (`out="$(cmd)"; grep -q … <<< "$out"`), let the reader read to the end (`| grep … > /dev/null`,
 # `| sed -n 1p`), or use the writer's own stop (`find … -print -quit`). A line that is safe all the same (one write:
 # printf of one line, tail -n 1) says why in a `# pipe-safe:` comment.
+# A command whose errors are sent to /dev/null and whose output is piped on is one whose failure is expected (find on a
+# folder that may not be there, a probe of a site that may be down), and pipefail fails the line all the same: twelve
+# browser shards that had passed failed on `find tmp/motion-traces … 2>/dev/null | wc -l` when no shard drew a trace
+# (D-3471). Look first (`[ ! -d dir ] || …`), or say the failure is no answer (`{ cmd 2>/dev/null || true; } | …`).
 if gate 24; then
 	if git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
 		shells="$(git ls-files -- '*.sh' '.githooks/*' '.github/*.yml' ':!tests/Fixtures/' 2> /dev/null || true)"
@@ -464,6 +468,7 @@ if gate 24; then
 		shells="$(find . \( -name '*.sh' -o -path './.github/*.yml' \) -not -path './tests/Fixtures/*' 2> /dev/null || true)"
 	fi
 	reader='[|][[:space:]]*(grep[[:space:]]+(-[a-zA-Z0-9]*[qm][a-zA-Z0-9]*|--quiet|--max-count)|head)([[:space:]]|$|[)])' # pipe-safe: the reader's pattern, not a pipe
+	silenced='2>[[:space:]]*/dev/null[[:space:]]*[|]([^|]|$)' # pipe-safe: the silenced writer's pattern, not a pipe
 	hits=""
 	while IFS= read -r script; do
 		[ -n "$script" ] && [ -f "$script" ] || continue
@@ -473,18 +478,18 @@ if gate 24; then
 		esac
 		# Each command whole: a line continued with a backslash is joined to the next, and a comment after the code is
 		# left out, so a writer at the start of the line, or on the line before, is seen (D-1558).
-		hits+="$(awk -v reader="$reader" -v file="${script#./}" '
+		hits+="$(awk -v reader="$reader" -v silenced="$silenced" -v file="${script#./}" '
 			/\\$/ && !/^[[:space:]]*#/ { if (start == 0) start = FNR; text = text substr($0, 1, length($0) - 1) " "; next }
 			{ line = text $0; at = start ? start : FNR; text = ""; start = 0 }
 			line ~ /^[[:space:]]*#/ || line ~ /# pipe-safe:/ { next }
 			{ code = line; sub(/[[:space:]]#.*$/, "", code) }
-			code ~ reader { print file ":" at ":" line }
+			code ~ reader || (code ~ silenced && code !~ /[|][|][[:space:]]*(true|:)([^[:alnum:]_]|$)/) { print file ":" at ":" line }
 		' "$script")"
 		hits+=$'\n'
 	done <<<"$shells"
 	hits="$(grep -v '^$' <<<"$hits" || true)"
 	if [ -n "$hits" ]; then
-		echo "Gate 24: a command piped into grep -q, grep -m or head under pipefail; read its output whole first, or say why it is safe in a '# pipe-safe:' comment:"; echo "$hits"; status=1
+		echo "Gate 24: under pipefail, a command piped into grep -q, grep -m or head, or one whose errors go to /dev/null piped on; read the output whole first, look before the command or end it with '|| true', or say why it is safe in a '# pipe-safe:' comment:"; echo "$hits"; status=1
 	fi
 fi
 

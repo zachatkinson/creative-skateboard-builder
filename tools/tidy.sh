@@ -117,7 +117,7 @@ echo "== This user's shells sleeping in a loop for over an hour"
 # A shell (bash, zsh, sh, dash or ksh, a login shell's -zsh among them) whose command line holds an until, while or
 # for loop with a sleep in it, older than an hour by ps's etime ([[dd-]hh:]mm:ss): the age, and the line from the
 # loop on, cut to 100 characters. ps is only asked to list; nothing is stopped (D-2777).
-"${CBUILD_PS:-ps}" -U "$(id -u)" -o pid=,etime=,command= 2> /dev/null | awk '
+{ "${CBUILD_PS:-ps}" -U "$(id -u)" -o pid=,etime=,command= 2> /dev/null || true; } | awk '
 	{
 		pid = $1; t = $2; cmd = $0
 		sub(/^[ \t]*[0-9]+[ \t]+[0-9:-]+[ \t]+/, "", cmd)
