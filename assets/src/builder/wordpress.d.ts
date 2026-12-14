@@ -142,8 +142,8 @@ declare module '*.scss';
 
 /**
  * What the server hands the block's editor script before it runs (`Admin\BlockLinks`, COH-T-9, D-3105): the IDs of
- * the controls the sidebar's links lead to, and the kit's product type the chooser searches for (ALL-H-2, D-3348).
+ * the controls the sidebar's links lead to, and the kits' product types the chooser searches for (ALL-H-2, D-3348).
  */
 interface Window {
-	cbuildBlockLinks?: { kit: string; shop: string; type: string };
+	cbuildBlockLinks?: { kit: string; shop: string; types: string[] };
 }

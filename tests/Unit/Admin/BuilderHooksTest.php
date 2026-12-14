@@ -55,7 +55,7 @@ final class BuilderHooksTest extends TestCase {
 		$source = (string) file_get_contents( __DIR__ . '/../../../assets/src/inline/' . InlineStyles::HEADER );
 		$rules  = (string) preg_replace( array( '#/\*.*?\*/#s', '/\s*([{};:,])\s*/', '/;}/', '/\s+/' ), array( '', '$1', '}', ' ' ), $source );
 		foreach ( array(
-			'.cbuild-header{margin-block:-10px 16px;margin-inline:-22px -20px;background:var(--wpds-color-background-surface-neutral-strong,#fff);border-bottom:1px solid var(--wpds-color-stroke-surface-neutral,#dcdcde)}',
+			'.cbuild-header{margin-block:-10px 16px;margin-inline:-22px -20px;background:var(--wpds-color-background-surface-neutral-strong,#fff);border-block-end:1px solid var(--wpds-color-stroke-surface-neutral,#dcdcde)}',
 			'.cbuild-header__bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:16px 24px}',
 			'.wrap .cbuild-header__title{padding:0;font-size:var(--wpds-typography-font-size-lg,15px);font-weight:600;line-height:20px}',
 			'.cbuild-header__subtitle{margin:4px 0 0;color:var(--wpds-color-foreground-content-neutral-weak,#707070)}',

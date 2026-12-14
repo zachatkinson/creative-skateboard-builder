@@ -56,7 +56,7 @@ beforeEach( () => {
 	asked.length = 0;
 	answers.next = () => Promise.resolve( [] );
 	// What the server hands the block's editor script (`Admin\BlockLinks`), the kit's type with it (ALL-H-2, D-3348).
-	window.cbuildBlockLinks = { kit: '', shop: '', type: 'handed_kit' };
+	window.cbuildBlockLinks = { kit: '', shop: '', types: [ 'handed_kit' ] };
 } );
 
 describe( 'the Builder block', () => {
@@ -137,6 +137,30 @@ describe( 'the Builder block', () => {
 		} );
 		block.render();
 		expect( asked ).toHaveLength( 2 );
+	} );
+
+	// ALL-H-2 (D-3348): each type the server hands is asked for, as the Store API takes one a request.
+	it( 'asks for each kit type the server hands, and lists what each finds', async () => {
+		window.cbuildBlockLinks = {
+			kit: '',
+			shop: '',
+			types: [ 'handed_kit', 'other_kit' ],
+		};
+		answers.next = () => Promise.resolve( [ { id: 7, name: 'Complete' } ] );
+		const block = edit( 0 );
+		block.render();
+		await settle();
+		expect( asked ).toEqual( [
+			{
+				path: '/wc/store/v1/products?search=&per_page=20&type=handed_kit',
+			},
+			{
+				path: '/wc/store/v1/products?search=&per_page=20&type=other_kit',
+			},
+		] );
+		expect(
+			find( block.render(), 'ComboboxControl' )[ 0 ]?.props.options
+		).toHaveLength( 2 );
 	} );
 
 	// ALL-H-2 (D-3348): with no type handed, the search asks for nothing, rather than every product.
@@ -257,7 +281,7 @@ describe( "the chosen kit's features", () => {
 		window.cbuildBlockLinks = {
 			kit: 'cbuild-kit-settings-start_button',
 			shop: 'cbuild-terms-switch_start_button',
-			type: 'handed_kit',
+			types: [ 'handed_kit' ],
 		};
 	} );
 
@@ -269,7 +293,7 @@ describe( "the chosen kit's features", () => {
 		window.cbuildBlockLinks = {
 			kit: 'kit-control',
 			shop: 'shop-control',
-			type: 'handed_kit',
+			types: [ 'handed_kit' ],
 		};
 		expect(
 			links( edit( 7 ).render() ).map( ( [ href ] ) => href )
@@ -287,7 +311,7 @@ describe( "the chosen kit's features", () => {
 		window.cbuildBlockLinks = {
 			kit: '',
 			shop: 'shop-control',
-			type: 'handed_kit',
+			types: [ 'handed_kit' ],
 		};
 		expect( links( edit( 7 ).render() )[ 0 ]?.[ 0 ] ).toBe(
 			'post.php?post=7&action=edit'

@@ -1,8 +1,8 @@
 /**
  * Searches the shop's published kits for the Builder block's kit chooser, through WooCommerce's Store API, which can
- * ask for a product type: only a kit renders a builder (S5-12). The type is the server's, `Options::PRODUCT_TYPE_KIT`,
- * handed with the sidebar's links (`Admin\BlockLinks`; ALL-H-2, D-3348), not written here again: with none handed,
- * nothing is asked, rather than every product.
+ * ask for a product type: only a kit renders a builder (S5-12). The types are the server's, `Options::productTypes()`,
+ * handed with the sidebar's links (`Admin\BlockLinks`; ALL-H-2, D-3348), not written here again: each is asked for, as
+ * the Store API takes one type a request, and with none handed nothing is asked, rather than every product.
  */
 import { useEffect, useState } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
@@ -23,21 +23,25 @@ export interface Found {
 export function useKits( search: string ): Found[] {
 	const [ found, setFound ] = useState< Found[] >( [] );
 	useEffect( () => {
-		const type = window.cbuildBlockLinks?.type;
-		if ( ! type ) {
+		const types = window.cbuildBlockLinks?.types ?? [];
+		if ( types.length === 0 ) {
 			return undefined;
 		}
 		let current = true;
-		apiFetch< Found[] >( {
-			path: addQueryArgs( '/wc/store/v1/products', {
-				search,
-				per_page: 20,
-				type,
-			} ),
-		} )
-			.then( ( products ) => {
+		Promise.all(
+			types.map( ( type ) =>
+				apiFetch< Found[] >( {
+					path: addQueryArgs( '/wc/store/v1/products', {
+						search,
+						per_page: 20,
+						type,
+					} ),
+				} )
+			)
+		)
+			.then( ( lists ) => {
 				if ( current ) {
-					setFound( products );
+					setFound( lists.flat() );
 				}
 			} )
 			.catch( () => {

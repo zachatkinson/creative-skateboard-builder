@@ -30,7 +30,7 @@ final class BlockLinksTest extends IntegrationTestCase {
 			self::assertSame( 10, has_action( 'enqueue_block_editor_assets', array( BlockLinks::class, 'hand' ) ), 'handed as the block editor\'s assets are enqueued, by the builder\'s admin hooks' );
 			BlockLinks::hand();
 			$before = implode( "\n", array_filter( (array) wp_scripts()->get_data( $handle, 'before' ), 'is_string' ) );
-			self::assertStringContainsString( 'var ' . BlockLinks::GLOBAL . ' = {"kit":"cbuild-kit-settings-start_button","shop":"cbuild-terms-switch_start_button","type":"' . Options::PRODUCT_TYPE_KIT . '"};', $before, 'the Build tab\'s Show "Build a complete" control and the settings\' default for it, and the kit\'s type the chooser searches for (ALL-H-2, D-3348)' );
+			self::assertStringContainsString( 'var ' . BlockLinks::GLOBAL . ' = {"kit":"cbuild-kit-settings-start_button","shop":"cbuild-terms-switch_start_button","types":["' . Options::PRODUCT_TYPE_KIT . '"]};', $before, 'the Build tab\'s Show "Build a complete" control and the settings\' default for it, and the kits\' types the chooser searches for (ALL-H-2, D-3348)' );
 		} finally {
 			remove_action( 'enqueue_block_editor_assets', array( BlockLinks::class, 'hand' ) );
 			remove_action( 'admin_menu', array( $hooks, 'menu' ), 60 );

@@ -1951,7 +1951,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3345 · Each admin form and table mounts by itself, and a form that can't be drawn is given back · 2026-12-14](#d-3345--each-admin-form-and-table-mounts-by-itself-and-a-form-that-cant-be-drawn-is-given-back--2026-12-14)
 - [D-3346 · A fault in what the editor's chunk was asked is reported · 2026-12-14](#d-3346--a-fault-in-what-the-editors-chunk-was-asked-is-reported--2026-12-14)
 - [D-3347 · Every texture is asked for anonymously, as it already was · 2026-12-14](#d-3347--every-texture-is-asked-for-anonymously-as-it-already-was--2026-12-14)
-- [D-3348 · The block's kit chooser takes the kit's type from the server · 2026-12-14](#d-3348--the-blocks-kit-chooser-takes-the-kits-type-from-the-server--2026-12-14)
+- [D-3348 · The block's kit chooser takes the kits' types from the server · 2026-12-14](#d-3348--the-blocks-kit-chooser-takes-the-kits-types-from-the-server--2026-12-14)
 - [D-3349 · The zip lifecycle's last step no longer takes the name of the file the run puts back · 2026-12-14](#d-3349--the-zip-lifecycles-last-step-no-longer-takes-the-name-of-the-file-the-run-puts-back--2026-12-14)
 - [D-3350 · The shard times are weighed again, the browser's by a tool of their own, and a plan fails once they are a quarter stale · 2026-12-14](#d-3350--the-shard-times-are-weighed-again-the-browsers-by-a-tool-of-their-own-and-a-plan-fails-once-they-are-a-quarter-stale--2026-12-14)
 - [D-3351 · The API snapshot reads the graphic's refusal codes and emails, and the layer's place where it is now written · 2026-12-14](#d-3351--the-api-snapshot-reads-the-graphics-refusal-codes-and-emails-and-the-layers-place-where-it-is-now-written--2026-12-14)
@@ -27292,13 +27292,13 @@ The builder's own script gains nothing: every signal was already there, or is th
 
 **Status:** Accepted.
 
-### D-3348 · The block's kit chooser takes the kit's type from the server · 2026-12-14
+### D-3348 · The block's kit chooser takes the kits' types from the server · 2026-12-14
 
 **Context.** The 1.11.0 release audit's ALL-H-2. `kit-search.ts` wrote `const KIT = 'cbuild_kit'`, a copy of `Options::PRODUCT_TYPE_KIT`, and the block's tests repeated the literal, so a rename on the PHP side would pass every suite while the chooser found no kit. No browser test runs the block editor's chooser.
 
-**Decision.** `Admin\BlockLinks` hands the type in `cbuildBlockLinks`, the object it already prints before the block's editor script for the sidebar's links (D-3105), as `type`; the search reads it, and asks nothing where none was handed rather than every product. `ids()` is private, so the class gains no member. The global is not in HOOKS.md: it is the block's own, not offered to others. Lane G holds src/Admin this milestone; this touches `BlockLinks::ids()` alone.
+**Decision.** `Admin\BlockLinks` hands the type in `cbuildBlockLinks`, the object it already prints before the block's editor script for the sidebar's links (D-3105), as `types`, `Options::productTypes()`, the one answer to what a kit is (S4-12, D-1733), whose name `KitTypeAnswersTest` lets only the files that make the type read; the search asks the Store API for each, as it takes one type a request, and asks nothing where none was handed rather than every product. `ids()` is private, so the class gains no member. The global is not in HOOKS.md: it is the block's own, not offered to others. Lane G holds src/Admin this milestone; this touches `BlockLinks::ids()` alone.
 
-**Tests.** `block.test.ts` "searches the shop's published kits as the owner types" with a handed type and "asks for nothing where the server handed no kit type". Red before: the search asked `type=cbuild_kit` where `handed_kit` was handed. `BlockLinksTest` holds `Options::PRODUCT_TYPE_KIT` in the printed object.
+**Tests.** `block.test.ts` "searches the shop's published kits as the owner types" with a handed type and "asks for nothing where the server handed no kit type". Red before: the search asked `type=cbuild_kit` where `handed_kit` was handed. A third, "asks for each kit type the server hands, and lists what each finds". `BlockLinksTest` (unit and integration) holds the printed object; the first form, which named `PRODUCT_TYPE_KIT` in `BlockLinks`, failed `KitTypeAnswersTest`: "Failed asserting that two arrays are identical", `BlockLinks.php` among the readers.
 
 **Status:** Accepted.
 

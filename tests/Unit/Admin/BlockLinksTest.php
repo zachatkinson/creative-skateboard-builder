@@ -27,7 +27,7 @@ final class BlockLinksTest extends TestCase {
 		$GLOBALS['cbuild_test_scripts'] = array( self::HANDLE );
 		BlockLinks::hand();
 		self::assertSame(
-			array( array( self::HANDLE, 'var cbuildBlockLinks = {"kit":"cbuild-kit-settings-start_button","shop":"cbuild-terms-switch_start_button"};', 'before' ) ),
+			array( array( self::HANDLE, 'var cbuildBlockLinks = {"kit":"cbuild-kit-settings-start_button","shop":"cbuild-terms-switch_start_button","types":["cbuild_kit"]};', 'before' ) ),
 			$GLOBALS['cbuild_test_script_calls'] ?? array()
 		);
 	}
