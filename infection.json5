@@ -313,6 +313,10 @@
 			"Adapter/WooBilledOrders.php",
 			"Adapter/QueuedPrintJobs.php",
 			"Support/StaffSeesGraphic.php",
+			// The staff rule asked with the order's own type: wc_get_order() and the order's type (ALL-F-3, ALL-F-4, D-3414), and a
+			// deck line's review read from its meta (ALL-F-5, D-3417). GraphicReviewTest and GraphicBuildShownTest prove them.
+			"Support/StaffSeesOrder.php",
+			"Support/ReviewMeta.php",
 			"Order/ReviewDecisions.php",
 			"Order/Email",
 			"Order/GraphicEmailHooks.php",
@@ -446,6 +450,8 @@
 			// The editor's plain form: the request, the graphics' nonce, $_FILES and wp_safe_redirect(). What it decides is
 			// GraphicUploads', ArtPlacing's and OverflowedUpload's, each mutated. GraphicEditorTest (D-2155, D-2222).
 			"Front/GraphicForm.php",
+			// From 1.11.0 the form's taking is GraphicFormAnswer's, moved from GraphicForm unchanged (ALL-D-8, D-3412).
+			"Front/GraphicFormAnswer.php",
 			// The share card's tags on the page and in Yoast: is_singular(), the queried WP_Post and wp_head. ShareCardTest and
 			// ShareCardYoastTest; the card and its tags are ShareCard's and ShareTags', mutated (TEST-1, D-2140, D-2141).
 			"Front/ShareHooks.php",

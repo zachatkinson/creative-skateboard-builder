@@ -51,7 +51,7 @@ final class SameOrigin {
 	 * is the same as none (the 1.11.0 audit's ALL-D-10, D-3411).
 	 *
 	 * @param string $address The address.
-	 * @return array{string, string, int}|null
+	 * @return array{string, string, int|null}|null
 	 */
 	private static function host( string $address ): ?array {
 		$parts = wp_parse_url( $address );
@@ -64,15 +64,15 @@ final class SameOrigin {
 	}
 
 	/**
-	 * A web scheme's own port, which an address may leave out, or 0 for another scheme.
+	 * A web scheme's own port, which an address may leave out, or null for another scheme, which has none.
 	 *
 	 * @param string $scheme The scheme, lower case.
 	 */
-	private static function port( string $scheme ): int {
+	private static function port( string $scheme ): ?int {
 		return match ( $scheme ) {
 			'http'  => 80,
 			'https' => 443,
-			default => 0,
+			default => null,
 		};
 	}
 

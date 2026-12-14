@@ -100,4 +100,17 @@ final class SameOriginTest extends TestCase {
 		$_SERVER['HTTP_ORIGIN'] = 'https://shop.test:80';
 		self::assertFalse( SameOrigin::is() );
 	}
+
+	// The scheme is read whatever its case, and a scheme with no port of its own is none, not a port 0 or 1.
+	public function test_the_scheme_is_read_in_any_case_and_another_scheme_has_no_port_of_its_own(): void {
+		$GLOBALS['cbuild_test_home_url'] = 'https://shop.test';
+		$_SERVER['HTTP_ORIGIN']          = 'HTTPS://shop.test';
+		self::assertTrue( SameOrigin::is(), 'the scheme in capitals' );
+		$_SERVER['HTTP_ORIGIN'] = 'ftp://shop.test';
+		self::assertFalse( SameOrigin::is(), 'another scheme, with no port of its own' );
+		$GLOBALS['cbuild_test_home_url'] = 'ftp://shop.test:1';
+		self::assertFalse( SameOrigin::is(), 'port 1 is not one left out' );
+		$GLOBALS['cbuild_test_home_url'] = 'ftp://shop.test';
+		self::assertTrue( SameOrigin::is(), 'both leave it out' );
+	}
 }
