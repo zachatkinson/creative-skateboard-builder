@@ -68,7 +68,7 @@ final class DeprecatedWordsTest extends TestCase {
 
 	/**
 	 * M20's 1.10.0 removals (D-2581): each 1.7.0 name is its moved class, a `class_alias()`, whose public methods take
-	 * what the copy's took, so 1.9.0's container, which lists each name (`services.json`), builds it, and 1.11.0 can
+	 * what the copy's took, so 1.9.0's container, which lists each name (`services.json`), builds it, and 1.12.0 can
 	 * delete the file, as `Order\EmailHooks` went (D-1613).
 	 *
 	 * @param string $old The 1.7.0 name.

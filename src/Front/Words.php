@@ -39,7 +39,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @deprecated 1.8.0 Use the classes of `Words\` (SPEC-12, D-2001). Nothing of 1.9.0's or of this release's calls it
  *             (`tests/Fixtures/previous-release/reaches.json`), but 1.9.0's container lists it with nine methods, by
  *             the names its code calls on other classes (`services.json`), so those nine stay and the rest went in
- *             1.10.0 (D-2583). It goes in 1.11.0 if the previous release's services list no longer names it.
+ *             1.10.0 (D-2583). It goes in 1.12.0 if the previous release's services list no longer names it.
  */
 final class Words {
 

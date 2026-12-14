@@ -109,15 +109,23 @@ final class PreviousReaches {
 	 * call on a method no longer static. A class this release removed is reported where it is named with `::`; with
 	 * `->`, only the previous release's own copy of it can be the object, so the call runs its own code.
 	 *
-	 * @param array<string, list<string>> $reaches The previous release's reaches, as `of()` gives them.
+	 * @param array<string, list<string>>                                        $reaches  The previous release's reaches, as `of()` gives them.
+	 * @param array<string, array{constants?: list<string>, methods?: list<string>}> $previous The previous release's members (`members.json`), by class.
 	 * @return list<string> Each, with what reaches it.
 	 */
-	public static function unanswered( array $reaches ): array {
+	public static function unanswered( array $reaches, array $previous = array() ): array {
 		$missing = array();
 		foreach ( $reaches as $reach => $from ) {
 			preg_match( '/^(.+?)(::|->)(\w+)(\(\))?$/', $reach, $parts );
 			$class  = 'CreativeBranding\\SkateboardBuilder\\' . $parts[1];
 			$method = isset( $parts[4] );
+			// A call on an object whose type, in the previous release itself, had no such method: that release's code
+			// narrowed the object first (`$files instanceof GraphicStems && $files->adopt()`), which the scan does not
+			// follow, and PHPStan held, so the call is on the narrower type's method, not this one's (D-3180).
+			$was = $previous[ $class ] ?? null;
+			if ( $method && '->' === $parts[2] && is_array( $was ) && ! in_array( strtolower( $parts[3] ), (array) ( $was['methods'] ?? array() ), true ) ) {
+				continue;
+			}
 			$answer = self::answers( $class, $parts[3], $method, '::' === $parts[2] );
 			if ( null === $answer && '::' === $parts[2] ) {
 				$missing[] = $reach . ': the class is gone (' . implode( ', ', $from ) . ')';

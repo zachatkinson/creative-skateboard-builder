@@ -219,7 +219,7 @@ final readonly class BuildLink {
 	 *
 	 * @since 0.6.0
 	 * @api Nothing of this release calls it, but 1.9.0's container lists it (`tests/Fixtures/previous-release/services.json`),
-	 *      and a request that began on 1.9.0 still runs its classes (D-208, D-1445). It goes in 1.11.0 if 1.10.0's list
+	 *      and a request that began on 1.9.0 still runs its classes (D-208, D-1445). It goes in 1.12.0 if 1.10.0's list
 	 *      no longer names it (C-85, D-2110, D-2584).
 	 */
 	public function isClean(): bool {

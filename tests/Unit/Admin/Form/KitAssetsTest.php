@@ -30,7 +30,7 @@ final class KitAssetsTest extends TestCase {
 	}
 
 	// M20's 1.10.0 removals (D-2581): the old name is KitAssets itself, a `class_alias()`, so 1.9.0's container, which
-	// lists `Form\Assets` (`services.json`), builds it, and 1.11.0 can delete the file, as `Order\EmailHooks` went (D-1613).
+	// lists `Form\Assets` (`services.json`), builds it, and 1.12.0 can delete the file, as `Order\EmailHooks` went (D-1613).
 	public function test_the_old_name_is_kit_assets_itself(): void {
 		self::assertSame( KitAssets::class, ( new \ReflectionClass( Assets::class ) )->getName() );
 		self::assertSame( array( KitAssets::STYLE, KitAssets::SCRIPT ), array( Assets::STYLE, Assets::SCRIPT ) );

@@ -4,7 +4,7 @@ Tags: woocommerce, skateboard, product builder, configurator, bundle
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.5
-Stable tag: 1.10.0
+Stable tag: 1.11.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,7 +16,7 @@ Creative Skateboard Builder lets a shopper put a complete skateboard together fr
 
 = Features =
 
-This is version 1.10.0.
+This is version 1.11.0.
 
 * **The builder page.** A kit's page is the builder: the board on one side, the steps on the other, and the total at the foot. The Builder block puts it on any other page.
 * **One step a slot.** The shopper goes one step a slot, picks a deck by the width they ride, and sees one card a look with only the parts that fit what they picked.
@@ -41,6 +41,7 @@ This is version 1.10.0.
 * **The 3D view's controls, from 1.8.0.** A kit's Build tab turns each trick, zoom, pan and each view button on or off, every one on to start. The 3D view draws the trucks in detail, and the hanger, the bolts and the bearings in the colours their photos show.
 * **Your own graphic, from 1.9.0.** A shopper can upload a JPEG or PNG of their own, kept private to them and the shop's staff, checked and saved again on the server, and deleted on the shop's schedule. In 1.9.0 it was off until a kit's Build tab turned it on. From 1.10.0 a new kit offers it, a kit set up before keeps it off until its Build tab turns it on, and a build with one goes to the cart once its proof is confirmed.
 * **Proofs, approval and the print file, from 1.10.0.** A shopper sees their own graphic's proof at the review and confirms it and their right to print it before the build goes to the cart. Staff approve it on the order, or refuse it with a reason and refund the deck, and the print file is made in the background at the shop's resolution and bleed. The shop sets the print file's resolution, bleed and type, whether white prints white or shows the wood, the reasons to refuse one, and the days a one-off deck adds.
+* **A graphic's print and placement, from 1.11.0.** A graphic that may print a little soft can be ordered once the shopper confirms it, and only one under the shop's own floor is refused. A graphic can be slid anywhere on the deck so long as it still covers it. A refusal paid back by hand is recorded when staff mark it paid back.
 * **Mixed wheel packs, from 1.8.0.** A wheel product sold as a pack of different wheels can list the wheels in it, or read them from its gallery, so the 3D view gives each wheel its own face. The Catalogue check lists a pack it can't.
 
 = Accessibility and languages =
@@ -143,6 +144,11 @@ Kadence can't pick products by type, so add each new kit the same way, or give y
 Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, CSS custom properties and DOM events are listed with the version each arrived in. From 1.0.0 they follow Semantic Versioning: no minor or patch release removes or renames one, and a deprecation comes first. Until a shop other than the demo runs the plugin, a minor release may still remove or change one; the list and the changelog name each.
 
 == Changelog ==
+
+= 1.11.0 =
+* A graphic that may print a little soft is ordered once the shopper confirms it, a graphic can be slid anywhere it still covers the deck, and a refusal paid back by hand is recorded when staff mark it paid back.
+* Fixes from the 1.10.0 review, listed in CHANGELOG.md.
+* For developers: what 1.9.0's code still reaches stays until 1.12.0.
 
 = 1.10.0 =
 * A3 of a shopper's own graphic: the proof and two confirmations at the review, the graphic on the deck's own cart and order lines, approval or refusal with a refund on the order, and the print file, made in the background. Each value the print supplier decides is a setting, with a default from published custom deck printers' specs.
@@ -275,6 +281,9 @@ Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, C
 Releases before 1.0.0 are listed in CHANGELOG.md.
 
 == Upgrade Notice ==
+
+= 1.11.0 =
+From 1.10.0 no step is needed. From a release before 1.10.0, deactivate the plugin before updating, then activate it again.
 
 = 1.10.0 =
 From 1.9.0 no step is needed. From a release before 1.9.0, deactivate the plugin before updating, then activate it again. Before rolling back to 1.9.0, download or print every ordered graphic: 1.9.0 deletes their files once they pass the retention.

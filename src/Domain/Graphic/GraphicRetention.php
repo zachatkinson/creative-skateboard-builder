@@ -95,7 +95,7 @@ final readonly class GraphicRetention {
 	 * @param DateTimeImmutable      $now       The Clock's now.
 	 * @api Nothing of this release calls it: the purge asks `GraphicKept`, which counts every order holding a graphic
 	 *      and when they let it go (D-2507). 1.9.0's `Service\GraphicPurge` does (`tests/Fixtures/previous-release/
-	 *      reaches.json`), and a request that began on 1.9.0 still runs it (D-208). It goes in 1.11.0, with 1.9.0's
+	 *      reaches.json`), and a request that began on 1.9.0 still runs it (D-208). It goes in 1.12.0, with 1.9.0's
 	 *      other removals (D-2201).
 	 */
 	public function due( DateTimeImmutable $uploaded, bool $ordered, ?DateTimeImmutable $completed, DateTimeImmutable $now ): bool {

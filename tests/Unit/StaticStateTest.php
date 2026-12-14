@@ -22,7 +22,7 @@ final class StaticStateTest extends TestCase {
 
 	/**
 	 * The files that may: the bootstrap, which holds whether it booted and the container, and the title's guard for
-	 * 1.6.0's static callers, which 1.9.0's container still lists and which goes in 1.11.0 (D-1799, D-2584).
+	 * 1.6.0's static callers, which 1.9.0's container still lists and which goes in 1.12.0 (D-1799, D-2584).
 	 */
 	private const MAY = array( 'Front/PageTitle.php', 'Plugin.php' );
 
