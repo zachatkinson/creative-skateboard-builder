@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Service\MinuteCount;
 use CreativeBranding\SkateboardBuilder\Service\RateLimit;
+use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 use CreativeBranding\SkateboardBuilder\Service\UserRateLimit;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
@@ -46,8 +47,8 @@ final class RateLimitTest extends TestCase {
 	private function terms( int $rate, string $header = '' ): void {
 		$this->settings->terms = BuildTerms::read(
 			array(
-				BuildTerms::RATE  => $rate,
-				BuildTerms::PROXY => $header,
+				RouteTerms::RATE  => $rate,
+				RouteTerms::PROXY => $header,
 			)
 		);
 	}
