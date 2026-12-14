@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Kit;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\RankLimit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\RankText;
 use PHPUnit\Framework\TestCase;
 
@@ -43,9 +44,9 @@ final class RankTextTest extends TestCase {
 	 * admin kit's rule read, and the pattern takes it and nothing over it.
 	 */
 	public function test_the_most_a_rank_can_be_is_the_most_the_pattern_takes(): void {
-		self::assertSame( 999999999, RankText::MOST );
-		self::assertSame( RankText::MOST, RankText::read( (string) RankText::MOST ) );
-		self::assertNull( RankText::read( (string) ( RankText::MOST + 1 ) ) );
+		self::assertSame( 999999999, RankLimit::MOST );
+		self::assertSame( RankLimit::MOST, RankText::read( (string) RankLimit::MOST ) );
+		self::assertNull( RankText::read( (string) ( RankLimit::MOST + 1 ) ) );
 	}
 
 	public function test_a_part_with_no_rank_takes_its_products(): void {

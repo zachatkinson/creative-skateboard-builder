@@ -13,7 +13,7 @@ use Closure;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\RankText;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\RankLimit;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -60,7 +60,7 @@ final class InBuilderFields {
 		if ( null !== $rank ) {
 			$made     = Field::of( PanelFields::RANK, $rank['name'], $rank['label'], 'integer' )
 				->value( $rank['value'] )
-				->rules( min: 0, max: RankText::MOST )
+				->rules( min: 0, max: RankLimit::MOST )
 				->help( $rank['help'] )
 				->at( $rank['id'] );
 			$whole    = $ranked();
