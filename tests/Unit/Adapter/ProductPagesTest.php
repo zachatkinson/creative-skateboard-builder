@@ -22,6 +22,11 @@ use PHPUnit\Framework\TestCase;
  */
 final class ProductPagesTest extends TestCase {
 
+	protected function setUp(): void {
+		// The shim notes every wc_get_products() call, so a test that ran earlier may have left its own (seed 1797250160).
+		$GLOBALS['cbuild_test_product_queries'] = array();
+	}
+
 	protected function tearDown(): void {
 		unset( $GLOBALS['cbuild_test_product_queries'], $GLOBALS['cbuild_test_product_ids'] );
 	}

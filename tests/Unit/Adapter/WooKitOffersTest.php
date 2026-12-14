@@ -59,7 +59,7 @@ final class WooKitOffersTest extends TestCase {
 	}
 
 	protected function tearDown(): void {
-		unset( $GLOBALS['cbuild_test_taxonomies'], $GLOBALS['cbuild_test_term_objects'], $GLOBALS['cbuild_test_objects_asked'] );
+		unset( $GLOBALS['cbuild_test_taxonomies'], $GLOBALS['cbuild_test_term_objects'], $GLOBALS['cbuild_test_objects_asked'], $GLOBALS['cbuild_test_product_queries'] );
 	}
 
 
