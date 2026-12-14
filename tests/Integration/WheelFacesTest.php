@@ -12,8 +12,8 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 use CreativeBranding\SkateboardBuilder\Adapter\WpWheelFaces;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
+use CreativeBranding\SkateboardBuilder\Tests\Support\ImageMagick;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
-use Imagick;
 use WC_Product_Simple;
 use WC_Product_Variable;
 use WC_Product_Variation;
@@ -291,9 +291,7 @@ final class WheelFacesTest extends IntegrationTestCase {
 	}
 
 	public function test_imagick_reads_it_where_gd_does_not(): void {
-		if ( ! class_exists( Imagick::class ) || array() === Imagick::queryFormats( 'JPEG' ) ) {
-			self::markTestSkipped( 'This site\'s Imagick has no JPEG coder (D-191).' );
-		}
+		ImageMagick::required();
 		self::assertRedWheel( ( new WpWheelFaces( array( 'imagick' ) ) )->of( self::wheel() ) );
 	}
 }

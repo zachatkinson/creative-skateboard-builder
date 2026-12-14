@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
+use CreativeBranding\SkateboardBuilder\Tests\Support\ImageMagick;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\OwnGdEditor;
 use CreativeBranding\SkateboardBuilder\Tests\Support\OwnImagickEditor;
@@ -279,7 +280,7 @@ final class PrintFileTest extends IntegrationTestCase {
 	// Where ImageMagick is the image library it makes the file instead, under its own limits, which it leaves as they
 	// were (D-2686): the 194 MB file GD has no room for above is made.
 	public function test_imagemagick_makes_the_file_gd_has_no_room_for_and_puts_its_limits_back(): void {
-		self::assertTrue( class_exists( Imagick::class ), 'the integration site has ImageMagick' );
+		ImageMagick::required();
 		update_option( 'cbuild_settings', array() );
 		$this->with_memory( 64 );
 		$memory = Imagick::getResourceLimit( Imagick::RESOURCETYPE_MEMORY );

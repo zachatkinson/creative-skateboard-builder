@@ -1967,6 +1967,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3298 · Where the graphic leaves an edge bare, the editor says it is blank, not also that it may be cut off · 2026-12-14](#d-3298--where-the-graphic-leaves-an-edge-bare-the-editor-says-it-is-blank-not-also-that-it-may-be-cut-off--2026-12-14)
 - [D-3299 · A placement past covering is brought back only along the axis that broke cover, not to the old hold sideways · 2026-12-14](#d-3299--a-placement-past-covering-is-brought-back-only-along-the-axis-that-broke-cover-not-to-the-old-hold-sideways--2026-12-14)
 - [D-3300 · The review says why a graphic under the floor can't go to the cart, and holds Add to cart · 2026-12-14](#d-3300--the-review-says-why-a-graphic-under-the-floor-cant-go-to-the-cart-and-holds-add-to-cart--2026-12-14)
+- [D-3440 · The integration suite has one rule for ImageMagick: a test that needs it fails where it is missing · 2026-12-14](#d-3440--the-integration-suite-has-one-rule-for-imagemagick-a-test-that-needs-it-fails-where-it-is-missing--2026-12-14)
 
 ## The decisions
 
@@ -27477,3 +27478,11 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Tests.** `GraphicCheckoutTest::test_the_review_says_why_a_graphic_under_the_floor_cant_go_to_the_cart_and_holds_add_to_cart`; `GraphicHeldTest`'s two; `proof.spec.ts`, "says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart", on chromium-desktop, chromium-phone and no-js. Red before: `Undefined array key "refused"` (GraphicCheckoutTest.php:219); the spec, with the template and the builder as they were, "expect(locator).toBeVisible() failed … Received: hidden" at the error summary (proof.spec.ts:586, chromium-desktop). Break: `onto()` leaving every view as it was: `GraphicHeldTest`'s first test red.
 
 **Status:** Accepted. Owner flag: the brief asked that the cart say it too "if they get there". With Add to cart held they no longer get there with it; a notice WooCommerce keeps from a crafted add is printed where the theme prints WooCommerce's notices, which the lane's block cart doesn't. Nothing was added there.
+
+### D-3440 · The integration suite has one rule for ImageMagick: a test that needs it fails where it is missing · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-L3-8. Two rules stood: `PrintFileTest` asserted that the site has ImageMagick and failed without it, while `PrintOriginalTest` passed over its ImageMagick half with an `if` and `WheelFacesTest` skipped. A site that lost ImageMagick, or its JPEG coder, ran half of two tests' checks and said nothing.
+
+**Decision.** wp-env's integration site and CI's have ImageMagick with its JPEG coder (D-191), so a test that needs it fails where it is missing. One helper holds the rule, `Tests\Support\ImageMagick::required()`, and the three tests call it; the `if` and the skip are gone. A host without ImageMagick fails these tests by name, which is what it should learn.
+
+**Status:** Accepted.
