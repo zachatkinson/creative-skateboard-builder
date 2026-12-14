@@ -1945,6 +1945,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3257 · The deck's note in the cart sits in a span with a class of the builder's own, for Creative Checkout to style · 2026-12-14](#d-3257--the-decks-note-in-the-cart-sits-in-a-span-with-a-class-of-the-builders-own-for-creative-checkout-to-style--2026-12-14)
 - [D-3290 · Mark as paid back keeps its mark before WooCommerce records the refund, so the refund email says the deck is refunded · 2026-12-14](#d-3290--mark-as-paid-back-keeps-its-mark-before-woocommerce-records-the-refund-so-the-refund-email-says-the-deck-is-refunded--2026-12-14)
 - [D-3291 · An approved deck's line on an order not paid goes to print once the payment is received, and an approved line's days are the print's · 2026-12-14](#d-3291--an-approved-decks-line-on-an-order-not-paid-goes-to-print-once-the-payment-is-received-and-an-approved-lines-days-are-the-prints--2026-12-14)
+- [D-3292 · The notice after a refusal paid back by hand says only what was done, and the box's line says what to do · 2026-12-14](#d-3292--the-notice-after-a-refusal-paid-back-by-hand-says-only-what-was-done-and-the-boxs-line-says-what-to-do--2026-12-14)
 
 ## The decisions
 
@@ -27213,5 +27214,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 - Not changed: staff's own order note, "Your own graphic on … is approved and goes to print.", which staff read under the warning they pressed through (D-3255).
 
 **Tests.** `ProofWordsTest::test_an_approved_deck_on_an_order_not_paid_goes_to_print_once_paid`, `GraphicBuildShownTest::test_the_orders_deck_line_says_where_the_graphic_stands_once_staff_decide` (on hold, then processing), and `GraphicReviewTest`'s approval cases, in the email. Red before: the unit test, "Failed asserting that two strings are identical."; the approval email, "Failed asserting that '…' contains "Your own graphic adds 21 days, for the shop to print the deck."". Break: the line taking every order as paid: "Failed asserting that 'Your own graphic: The shop approved it, and it goes to print. …' contains "Your own graphic: The shop approved it. It goes to print once your payment is received. …"" (GraphicBuildShownTest.php:267), and `GraphicReviewTest.php:372`.
+
+**Status:** Accepted.
+
+### D-3292 · The notice after a refusal paid back by hand says only what was done, and the box's line says what to do · 2026-12-14
+
+**Context.** The pre-audit walkthrough of milestone 21, defect 13. After Refuse on a paid cheque order the notice read "Refused. Nothing was paid back, as the payment method can't send refunds. Pay the shopper back yourself, then mark it paid back. The shopper is emailed why.", and the box's line beneath it, its state, said the same sentence again.
+
+**Decision.** The box's line keeps the sentence, as it stays after the notice goes and on every later visit. The notice says what the press did: "Refused. The shopper is emailed why.", or "Refused." where the shop sends no refusal email (D-2695). The notice still takes focus and is announced, and the line is the next thing read.
+
+**Tests.** `GraphicReviewTest::test_a_refusal_the_gateway_cannot_refund_records_no_refund_until_marked_then_tells_the_shopper_why` counts the sentence in the box with the notice; `test_the_notices_say_the_shopper_is_emailed_only_where_the_email_is_sent` the notice without the email. Red before: "Failed asserting that '…' contains "Refused. The shopper is emailed why.<"" (GraphicReviewTest.php:230). Break: the sentence put back in the notice: "the refusal said once. Failed asserting that 2 is identical to 1." (GraphicReviewTest.php:231).
 
 **Status:** Accepted.

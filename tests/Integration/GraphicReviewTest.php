@@ -224,7 +224,12 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertStringNotContainsString( 'deck refunded', $box );
 		self::assertStringContainsString( 'value="paid_back">Mark as paid back</button>', $box, 'the box offers the mark' );
 		self::assertStringContainsString( '<form id="cbuild-review-graphic-' . $this->item . '-paid_back" method="post"', $this->forms(), 'its form, outside the order\'s form' );
-		self::assertStringContainsString( self::OWED . ' The shopper is emailed why.', $this->said( 'refuse_by_hand' ) );
+		// The pre-audit walkthrough's defect 13 (D-3292): the notice and the box's line beneath it each said the refusal's
+		// sentence. The line says it, as it stays; the notice says what was done.
+		$said = $this->said( 'refuse_by_hand' );
+		self::assertStringContainsString( 'Refused. The shopper is emailed why.<', $said );
+		self::assertSame( 1, substr_count( $said, 'Nothing was paid back' ), 'the refusal said once' );
+		self::assertStringContainsString( self::OWED, $said );
 	}
 
 	// #330 and #331 (Zach, D-3176): once staff have paid the shopper back, Mark as paid back records WooCommerce's refund
@@ -732,7 +737,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'Approved. The print file is being made.<', $this->said( 'approve' ) );
 		self::assertStringContainsString( 'Refused. The deck is refunded.<', $this->said( 'refuse' ) );
 		self::assertStringContainsString( 'Refused. Nothing was refunded, as the order isn\'t paid.<', $this->said( 'refuse_unpaid' ) );
-		self::assertStringContainsString( self::OWED . '<', $this->said( 'refuse_by_hand' ) );
+		self::assertStringContainsString( '>Refused.<', $this->said( 'refuse_by_hand' ) );
 	}
 
 	public function test_each_lines_buttons_are_named_by_its_deck_and_the_notice_takes_focus(): void {

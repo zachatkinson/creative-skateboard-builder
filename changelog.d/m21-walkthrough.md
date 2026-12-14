@@ -3,3 +3,4 @@
 - WooCommerce's "partially refunded" email sent by Mark as paid back says the deck is refunded, where it said the shop will pay the shopper back: the mark is kept before the refund is recorded (D-3290).
 - An approved deck on an order not paid says on its line, on the order's page and in its emails, that it goes to print once the payment is received, as the approval email's lead does, where it said it goes to print (D-3291).
 - An approved deck's line says the days it adds are for the shop to print the deck, where it still said they were to check it (D-3291).
+- The notice after a refusal staff pay back by hand says the refusal's sentence once: the box's line beneath it says what to do (D-3292).
