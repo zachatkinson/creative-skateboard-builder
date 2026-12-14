@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\FormFields;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\CompareForm;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -72,9 +73,12 @@ final class FormFieldsTest extends TestCase {
 	}
 
 	public function test_the_compare_form_parses_no_address_of_its_own(): void {
-		$code = (string) file_get_contents( dirname( __DIR__, 4 ) . '/src/Front/CompareForm.php' );
+		$code = SourceCode::code( 'src/Front/CompareForm.php' );
 		self::assertStringNotContainsString( 'parse_', $code );
 		self::assertStringContainsString( 'FormFields::form(', $code );
+		// Every file of src/, read by SourceCode (the 1.11.0 release audit's ALL-K4-10): a form's fields are read from an
+		// address by FormFields alone; the others read the request's own query and a sign-in's return.
+		self::assertSame( array( 'Front/BuilderView/FormFields.php', 'Front/KitRedirect.php', 'Front/SignInReturn.php' ), SourceCode::holding( 'parse_str(' ) );
 	}
 
 	public function test_a_steps_form_carries_the_picks_as_they_are_and_last_the_build_in_the_cart_it_replaces(): void {

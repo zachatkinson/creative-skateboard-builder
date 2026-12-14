@@ -11,12 +11,13 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
 use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\GuideAnswers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\Attributes\DataProvider;
-use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
-use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -616,8 +617,8 @@ final class BuildLinkTest extends TestCase {
 	 * The 1.9.0 release audit's COH-B3-2 (D-2344): the guided start reads a width by `SizeName`, not a pattern of its own.
 	 */
 	public function test_the_guided_start_reads_a_size_by_its_name(): void {
-		$code = (string) file_get_contents( dirname( __DIR__, 3 ) . '/src/Front/GuidedStart.php' );
-		self::assertStringContainsString( 'SizeName::read(', $code );
-		self::assertStringNotContainsString( '(in|mm)', $code );
+		self::assertStringContainsString( 'SizeName::read(', SourceCode::code( 'src/Front/GuidedStart.php' ) );
+		// Every file of src/, read by SourceCode (the 1.11.0 release audit's ALL-K4-10).
+		self::assertSame( array( 'Domain/Measure/SizeName.php' ), SourceCode::holding( '(in|mm)' ) );
 	}
 }
