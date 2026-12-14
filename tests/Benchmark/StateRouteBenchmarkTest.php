@@ -14,7 +14,9 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
+use CreativeBranding\SkateboardBuilder\Hooks\CardHooks;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
+use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\PlacedArts;
@@ -26,6 +28,7 @@ use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PackMeta;
+use CreativeBranding\SkateboardBuilder\Support\Tables;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
@@ -220,7 +223,7 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 		$_SERVER['REMOTE_ADDR'] = '203.0.113.7';
 		rest_get_server();
 		$this->service( StateRoute::class )->register();
-		$this->service( \CreativeBranding\SkateboardBuilder\Hooks\CardHooks::class )->register();
+		$this->service( CardHooks::class )->register();
 		$this->restRoutes();
 
 		[ $slots, $ids ] = $this->stocked();
@@ -556,7 +559,7 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 		$_SERVER['REMOTE_ADDR'] = '203.0.113.21';
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The benchmark ages every row by two hours, as an idle spell would.
-		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET read_at = read_at - %d', \CreativeBranding\SkateboardBuilder\Support\Tables::parts(), 2 * HOUR_IN_SECONDS ) );
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET read_at = read_at - %d', Tables::parts(), 2 * HOUR_IN_SECONDS ) );
 		wp_cache_flush();
 		[ $took, $asked ] = $ask( $ids['deck'][0] );
 		self::say( sprintf( 'state route, the first request after two idle hours, every row aged: %.1f ms, %d queries', $took, $asked ) );
@@ -624,7 +627,7 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 		WC()->session->set( GraphicKeys::SESSION, '0123456789abcdef0123456789abcdef' );
 		$this->service( GraphicStore::class )->add( new Graphic( 'abcdefabcdefabcdefabcdefabcdef34', GraphicOwner::session( '0123456789abcdef0123456789abcdef' )->key, GraphicType::Png, 2550, 9600, 1000, new DateTimeImmutable( '2026-12-08 12:00:00', new DateTimeZone( 'UTC' ) ), 0 ) );
 		// The parts' rows as a shop's are between changes, kept by the answer the editor opened on.
-		self::assertNotNull( $this->service( \CreativeBranding\SkateboardBuilder\Service\BuildState::class )->of( $own, array( 'deck' => $ids['deck'][0] ) ) );
+		self::assertNotNull( $this->service( BuildState::class )->of( $own, array( 'deck' => $ids['deck'][0] ) ) );
 		$placing = $this->service( ArtPlacing::class );
 		$place   = static function ( int $step ) use ( $placing, $own, $ids ): array {
 			$before  = get_num_queries();

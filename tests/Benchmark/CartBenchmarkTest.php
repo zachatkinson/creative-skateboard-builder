@@ -243,7 +243,7 @@ final class CartBenchmarkTest extends CartTestCase {
 				$bare[] = self::timed( $state(), 200 );
 			}
 			self::assertSame( $read, did_action( 'woocommerce_cart_loaded_from_session' ), 'the cart in the session is never read: the route asks for the shopper alone' );
-				self::assertNull( WC()->cart, 'no cart is made, so none is read when the request shuts down' );
+			self::assertNull( WC()->cart, 'no cart is made, so none is read when the request shuts down' );
 		} finally {
 			unset( $_COOKIE[ $cookie ] );
 			[ WC()->customer, WC()->cart, WC()->session ] = $kept;

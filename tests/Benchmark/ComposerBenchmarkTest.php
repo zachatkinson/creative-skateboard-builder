@@ -44,6 +44,8 @@ final class ComposerBenchmarkTest extends CartTestCase {
 		foreach ( (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpPictureFiles::FOLDER . '/*' ) as $file ) {
 			wp_delete_file( (string) $file );
 		}
+		// The layers' grain seeded PHP's generator; the tests after these draw from an unseeded one again (ALL-K2-28).
+		mt_srand();
 		parent::tear_down();
 	}
 
@@ -86,21 +88,26 @@ final class ComposerBenchmarkTest extends CartTestCase {
 	 * across is grain in every pixel of the picture: the most detail, so the largest files, it can hold. Finer grain
 	 * averages out as the layer is scaled down. A photograph has less detail than either, so these bound its files.
 	 *
-	 * @return array<string, array{int}>
+	 * @return array<string, array{int, string}>
 	 */
 	public function grains(): array {
-		return array(
-			'grain the size of the picture\'s pixels' => array( 4 ),
-			'grain finer than the picture\'s pixels'  => array( 1 ),
-		);
+		$grains = array();
+		foreach ( array(
+			'grain the size of the picture\'s pixels' => 4,
+			'grain finer than the picture\'s pixels'  => 1,
+		) as $label => $grain ) {
+			$grains[ $label ] = array( $grain, $label );
+		}
+		return $grains;
 	}
 
 	/**
 	 * @dataProvider grains
 	 *
-	 * @param int $grain How many pixels each grain spans.
+	 * @param int    $grain How many pixels each grain spans.
+	 * @param string $label The grain, as the report says it.
 	 */
-	public function test_a_builds_three_pictures_are_drawn_within_the_budgets_and_their_files_measured( int $grain ): void {
+	public function test_a_builds_three_pictures_are_drawn_within_the_budgets_and_their_files_measured( int $grain, string $label ): void {
 		$layers = array(
 			'deck'   => self::photo( 215.9, 812.8, 1, $grain ),
 			'grip'   => self::photo( 25.4, 812.8, 2, $grain ),
@@ -136,7 +143,7 @@ final class ComposerBenchmarkTest extends CartTestCase {
 		self::say(
 			sprintf(
 				'composer, GD, %s, layers shot at %.1f px/mm (the deck kept at %d by %d): %.2f s, %.1f MB above the start; files %s; %d kB a build, so 200 MB holds %d builds',
-				1 === $grain ? 'grain finer than the picture\'s pixels' : 'grain the size of the picture\'s pixels',
+				$label,
 				self::SCALE,
 				$deck[0],
 				$deck[1],

@@ -62,7 +62,6 @@ final class WooKitOffersTest extends TestCase {
 		unset( $GLOBALS['cbuild_test_taxonomies'], $GLOBALS['cbuild_test_term_objects'], $GLOBALS['cbuild_test_objects_asked'], $GLOBALS['cbuild_test_product_queries'] );
 	}
 
-
 	public function test_a_slot_offers_what_it_finds_and_what_it_lists_each_read_once(): void {
 		$GLOBALS['cbuild_test_taxonomies']    = array( 'product_cat' => false );
 		$GLOBALS['cbuild_test_term_objects'] = array( 'product_cat' => array( 3 => array( 10, 20 ) ) );

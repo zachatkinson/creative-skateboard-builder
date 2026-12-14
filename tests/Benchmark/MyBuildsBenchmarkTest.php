@@ -77,7 +77,7 @@ final class MyBuildsBenchmarkTest extends CartTestCase {
 		$p95   = self::p95( $times );
 		$limit = self::limit( self::BUDGET );
 		self::say( sprintf( 'My builds, %d builds: p95 %.0f ms, median %.0f ms, %d queries at most', SavedBuilds::MOST, $p95, self::median( $times ), max( $queries ) ) );
-		self::assertLessThan( $limit, $p95 );
-		self::assertLessThanOrEqual( self::QUERIES, max( $queries ) );
+		self::assertLessThan( $limit, $p95, sprintf( 'My builds\' p95 %.0f ms is over the %.0f ms budget', $p95, $limit ) );
+		self::assertLessThanOrEqual( self::QUERIES, max( $queries ), 'My builds\' queries' );
 	}
 }
