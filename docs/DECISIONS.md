@@ -1959,6 +1959,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3323 · A day's seconds and an inch's micrometres each have one home in the domain · 2026-12-14](#d-3323--a-days-seconds-and-an-inchs-micrometres-each-have-one-home-in-the-domain--2026-12-14)
 - [D-3324 · The floor read from settings that hold none is the band's own, and a plain size ends at the end of its text · 2026-12-14](#d-3324--the-floor-read-from-settings-that-hold-none-is-the-bands-own-and-a-plain-size-ends-at-the-end-of-its-text--2026-12-14)
 - [D-3325 · The domain imports no function it doesn't call, and UnusedImportsTest reads function imports too · 2026-12-14](#d-3325--the-domain-imports-no-function-it-doesnt-call-and-unusedimportstest-reads-function-imports-too--2026-12-14)
+- [D-3326 · A length's pixels at a density are worked out once, in whole numbers · 2026-12-14](#d-3326--a-lengths-pixels-at-a-density-are-worked-out-once-in-whole-numbers--2026-12-14)
 
 ## The decisions
 
@@ -27362,5 +27363,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** The seven go. `UnusedImportsTest` gains a case for function imports: a name called nowhere else in its file (not as a method or a static call) fails. Both cases share one walk of `src/` and `templates/`, and the Part specs panel's integration tests share one page of variations, so jscpd's baseline of the tests' clones is not passed.
 
 **Tests.** `UnusedImportsTest::test_each_imported_function_is_called_in_its_file`. Red before: the seven, "src/Domain/Guide/ReadyBuilds.php: array_keys" first. Break: `use function intdiv;` put back in `LayerImage`: "src/Domain/Picture/LayerImage.php: intdiv".
+
+**Status:** Accepted.
+
+### D-3326 · A length's pixels at a density are worked out once, in whole numbers · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-B-11 (minor). `LayerImage::pixels()` worked out `(int) ceil( $length * self::DENSITY / 10000 )` and `Renditions::pixels()` `(int) ceil( $length * $halves / 20000 )`: one rule in two homes, in floats, in a domain that otherwise keeps to whole numbers.
+
+**Decision.** A new `Domain\Picture\PixelsAt::of( $length, $halves )` is `intdiv( $length * $halves + 19999, 20000 )`, which rounds up as `ceil()` did for any length of 0 or more. `LayerImage` calls it with `2 * DENSITY`, and `Renditions` with each of its `HALVES`; their private `pixels()` go, as they would only name it again (ALL-B-10). A class of its own, as both are older than 1.11.0 (D-1351).
+
+**Tests.** `PixelsAtTest`: every length up to 2 m in steps that cross each pixel's edge, at five densities, equals `ceil()` of the float. Red before: "Class "…\Domain\Picture\PixelsAt" not found". Break: the rounding up left out: "Failed asserting that 1 is identical to 0.".
 
 **Status:** Accepted.

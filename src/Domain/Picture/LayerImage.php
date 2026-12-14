@@ -38,7 +38,7 @@ final class LayerImage {
 	 * @return array{int, int}
 	 */
 	public static function needs( array $size ): array {
-		return array( self::pixels( $size[0] ), self::pixels( $size[1] ) );
+		return array( PixelsAt::of( $size[0], 2 * self::DENSITY ), PixelsAt::of( $size[1], 2 * self::DENSITY ) );
 	}
 
 	/**
@@ -71,14 +71,5 @@ final class LayerImage {
 			}
 		}
 		return $problems;
-	}
-
-	/**
-	 * The pixels for a length, rounded up.
-	 *
-	 * @param int $length Ten-thousandths of a millimetre.
-	 */
-	private static function pixels( int $length ): int {
-		return (int) ceil( $length * self::DENSITY / 10000 );
 	}
 }
