@@ -40,14 +40,7 @@ final class BuildCartTest extends TestCase {
 	/**
 	 * A build of the usual kit that fits: an 8.5 deck on 149s with 54 mm wheels.
 	 */
-	public const PICKS = array(
-		'deck'     => 103,
-		'trucks'   => 149,
-		'wheels'   => 302,
-		'bearings' => 501,
-		'hardware' => 601,
-		'grip'     => 701,
-	);
+	public const PICKS = Shop::COMPLETE;
 
 	/**
 	 * How many of each one build takes: every part here is sold as the set a build needs.

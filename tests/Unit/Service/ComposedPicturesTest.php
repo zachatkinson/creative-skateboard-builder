@@ -223,11 +223,7 @@ final class ComposedPicturesTest extends TestCase {
 	 * @param BuildState $states The states.
 	 */
 	private function unready( BuildState $states ): State {
-		$parts                     = Shop::parts();
-		$parts[ SlotKey::TRUCKS ]  = array();
-		$this->kits->add( self::KIT, Shop::kit(), $parts );
-		$short = self::STREET;
-		unset( $short[ SlotKey::TRUCKS ] );
+		$short   = $this->trucksGone();
 		$unready = $states->of( self::KIT, $short, null, State::REVIEW, null );
 		self::assertNotNull( $unready );
 		self::assertFalse( $unready->ready() );
@@ -237,12 +233,22 @@ final class ComposedPicturesTest extends TestCase {
 		return $unready;
 	}
 
-	public function test_no_picture_is_drawn_for_a_review_that_cannot_go_to_the_cart(): void {
+	/**
+	 * The kit with every truck gone, once for the two cases that need it (the 1.11.0 release audit's ALL-K5-24).
+	 *
+	 * @return array<string, int> The street build's picks without its trucks.
+	 */
+	private function trucksGone(): array {
 		$parts                    = Shop::parts();
 		$parts[ SlotKey::TRUCKS ] = array();
 		$this->kits->add( self::KIT, Shop::kit(), $parts );
 		$short = self::STREET;
 		unset( $short[ SlotKey::TRUCKS ] );
+		return $short;
+	}
+
+	public function test_no_picture_is_drawn_for_a_review_that_cannot_go_to_the_cart(): void {
+		$short = $this->trucksGone();
 		self::assertSame( 0, $this->pictures->compose( self::KIT, $short ) );
 		self::assertSame( 0, $this->files->asked, 'nothing is drawn of a build with no trucks to be had' );
 	}

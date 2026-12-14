@@ -370,29 +370,30 @@ final class SavedBuildsTest extends TestCase {
 
 	// The 1.6.0 audit's S9-1 (D-1105): an erasure is noted, so a build deleted before it is not brought back.
 	public function test_an_erasure_deletes_the_builds_and_notes_when_for_undo(): void {
+		$erasure = new ErasedBuilds( $this->store, $this->store, $this->clock, $this->sessions );
 		$this->builds->save( self::ANA, self::KIT, Shop::COMPLETE, true, 'Street' );
 		$this->builds->save( self::BEN, self::KIT, Shop::COMPLETE, true, 'Ben' );
 		$deleted = $this->clock->now()->getTimestamp();
 		$this->clock->advance( 60 );
-		self::assertSame( 1, ( new ErasedBuilds( $this->store, $this->store, $this->clock, $this->sessions ) )->erase( self::ANA ) );
+		self::assertSame( 1, $erasure->erase( self::ANA ) );
 		self::assertSame( array(), $this->builds->of( self::ANA ) );
 		self::assertCount( 1, $this->builds->of( self::BEN ), 'no one else\'s' );
 		$erased = $this->clock->now()->getTimestamp();
 		self::assertSame( $erased, $this->store->erased( self::ANA ) );
 
-		self::assertTrue( ( new ErasedBuilds( $this->store, $this->store, $this->clock, $this->sessions ) )->since( self::ANA, $deleted ), 'deleted before the erasure' );
-		self::assertTrue( ( new ErasedBuilds( $this->store, $this->store, $this->clock, $this->sessions ) )->since( self::ANA, $erased ), 'in the same second' );
-		self::assertFalse( ( new ErasedBuilds( $this->store, $this->store, $this->clock, $this->sessions ) )->since( self::BEN, $deleted ), 'never erased' );
+		self::assertTrue( $erasure->since( self::ANA, $deleted ), 'deleted before the erasure' );
+		self::assertTrue( $erasure->since( self::ANA, $erased ), 'in the same second' );
+		self::assertFalse( $erasure->since( self::BEN, $deleted ), 'never erased' );
 		self::assertSame( $erased, $this->store->erased( self::ANA ), 'kept while a copy may predate it' );
-		self::assertFalse( ( new ErasedBuilds( $this->store, $this->store, $this->clock, $this->sessions ) )->since( self::ANA, $erased + 1 ), 'deleted after it' );
+		self::assertFalse( $erasure->since( self::ANA, $erased + 1 ), 'deleted after it' );
 		self::assertNull( $this->store->erased( self::ANA ), 'and forgotten then' );
 
-		self::assertSame( 0, ( new ErasedBuilds( $this->store, $this->store, $this->clock, $this->sessions ) )->erase( 0 ), 'no one signed in' );
-		( new ErasedBuilds( $this->store, $this->store, $this->clock, $this->sessions ) )->erase( 1 );
+		self::assertSame( 0, $erasure->erase( 0 ), 'no one signed in' );
+		$erasure->erase( 1 );
 		self::assertNotNull( $this->store->erased( 1 ), 'the first user is a customer too' );
 		self::assertNull( $this->store->erased( 0 ) );
 		$this->store->markErased( 0, 5 );
-		self::assertFalse( ( new ErasedBuilds( $this->store, $this->store, $this->clock, $this->sessions ) )->since( 0, 0 ), 'user 0 owns nothing' );
+		self::assertFalse( $erasure->since( 0, 0 ), 'user 0 owns nothing' );
 	}
 
 	public function test_a_deleted_builds_copy_kept_in_the_customers_session_is_reported(): void {
