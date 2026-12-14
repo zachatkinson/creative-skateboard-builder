@@ -455,7 +455,7 @@ describe( 'See it at real size', () => {
 		expect(
 			state.status,
 			'made: the press opens it, and says nothing of waiting'
-		).not.toBe( 'Getting the board ready.' );
+		).toBe( '' );
 	} );
 
 	it( 'gives everything back and hides the button when the view closes', async () => {

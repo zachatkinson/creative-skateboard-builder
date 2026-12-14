@@ -748,7 +748,9 @@ describe( 'quickLook', () => {
 				tapped: vi.fn(),
 				make,
 			} );
-			view?.close();
+			// ALL-L5-2: a view there to close, or the test closes nothing.
+			expect( view ).not.toBeNull();
+			view!.close();
 			vi.advanceTimersByTime( QUIET * 2 );
 			expect( make ).not.toHaveBeenCalled();
 		} );

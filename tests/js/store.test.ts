@@ -6275,15 +6275,11 @@ describe( 'Show builds overtaken', () => {
 		// Skip where the questions are gone already: the step's heading all the same.
 		ask.remove();
 		document.body.focus();
-		await expect(
-			( async () => {
-				actions.follow(
-					new MouseEvent( 'click', { cancelable: true, button: 0 } )
-				);
-				await settle();
-				vi.advanceTimersToNextFrame();
-			} )()
-		).resolves.toBeUndefined();
+		actions.follow(
+			new MouseEvent( 'click', { cancelable: true, button: 0 } )
+		);
+		await settle();
+		vi.advanceTimersToNextFrame();
 		expect( guide.ownerDocument.activeElement ).toBe(
 			document.querySelector( '.cbuild__heading' )
 		);

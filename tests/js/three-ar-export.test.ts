@@ -312,7 +312,17 @@ describe( "AR's export root", () => {
 	it( 'gives back what it made where the browser has no OffscreenCanvas, with no canvas among it', () => {
 		vi.stubGlobal( 'OffscreenCanvas', undefined );
 		const made = exportRoot( stageBoard().board );
+		// ALL-L5-2: its own copies are each given back once, and none is a canvas's texture.
+		const out = materials( made.root );
+		expect( out.length ).toBeGreaterThan( 0 );
+		expect(
+			out.filter( ( one ) => one.map instanceof CanvasTexture )
+		).toEqual( [] );
+		const given = out.map( ( one ) => vi.spyOn( one, 'dispose' ) );
 		expect( () => made.dispose() ).not.toThrow();
+		for ( const one of given ) {
+			expect( one ).toHaveBeenCalledTimes( 1 );
+		}
 	} );
 
 	it( 'leaves the edge in its maple where the browser has no OffscreenCanvas, and does not throw', async () => {

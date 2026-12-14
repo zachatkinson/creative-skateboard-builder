@@ -639,7 +639,7 @@ describe( 'open, to the letter', () => {
 			failed: vi.fn(),
 		} ) as ReturnType< typeof open > & { probe: () => { maple: string } };
 		plain.show( scene(), false );
-		expect( plain.probe().maple ).not.toBe( '#102030' );
+		expect( plain.probe().maple ).toBe( COLOURS.maple );
 	} );
 
 	it( "opens on a canvas of a page with no window of its own, in the page's window", () => {

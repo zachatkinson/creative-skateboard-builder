@@ -144,7 +144,10 @@ it( 'does nothing where the button or Add to cart is missing', async () => {
 	).toBe( '' );
 	document.body.innerHTML =
 		'<button class="single_add_to_cart_button">Add</button><p class="cbuild-start"><span>Build</span></p>';
-	await expect( run() ).resolves.toBeUndefined();
+	const before = document.body.innerHTML;
+	await run();
+	// ALL-L5-2: Add to cart and the start are left as they were, not only nothing thrown.
+	expect( document.body.innerHTML ).toBe( before );
 } );
 
 it( 'finds Add to cart outside a product too', async () => {
