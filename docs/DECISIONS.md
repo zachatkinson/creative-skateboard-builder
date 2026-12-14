@@ -1956,6 +1956,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3320 · A refused preset photo is named by its field, and the import says "Nothing was changed." both times · 2026-12-14](#d-3320--a-refused-preset-photo-is-named-by-its-field-and-the-import-says-nothing-was-changed-both-times--2026-12-14)
 - [D-3321 · The settings' docblocks name all seven cards, and the Layout card and chart page build their IDs and form once · 2026-12-14](#d-3321--the-settings-docblocks-name-all-seven-cards-and-the-layout-card-and-chart-page-build-their-ids-and-form-once--2026-12-14)
 - [D-3322 · The settings page reads the printing's settings through PrintTerms, the port its save goes through · 2026-12-14](#d-3322--the-settings-page-reads-the-printings-settings-through-printterms-the-port-its-save-goes-through--2026-12-14)
+- [D-3323 · A day's seconds and an inch's micrometres each have one home in the domain · 2026-12-14](#d-3323--a-days-seconds-and-an-inchs-micrometres-each-have-one-home-in-the-domain--2026-12-14)
 
 ## The decisions
 
@@ -27329,5 +27330,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** `SettingsPage::withPrinting( PrintTerms )`, new in 1.11.0, is called only from the container's additions, as `withGraphics()` is (D-208); `src/Wiring` is boot-only (D-1352). The page reads the printing's settings through it, and a page built by 1.10.0's container, which has no such call, reads the stored settings as before.
 
 **Tests.** `SettingsPageTest::test_the_printing_card_shows_the_print_terms_as_their_port_reads_them`: a port reading 450 DPI draws 450; a page without it draws the stored default, 300. Red before: "Call to undefined method …\SettingsPage::withPrinting()". Break: `graphicsShown()` reading the stored settings again: "Failed asserting that '`<tr>`…' matches PCRE pattern".
+
+**Status:** Accepted.
+
+### D-3323 · A day's seconds and an inch's micrometres each have one home in the domain · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-B-3 and ALL-B-4 (minors). `UnorderedDays` and `GraphicRetention` each held `private const int DAY = 86400`, and `GraphicLine::LEAST` wrote 25400, "1 in", beside `ArtSize::INCH`.
+
+**Decision.** A new `Domain\Time\Day::SECONDS`, beside `Moment`, which both read; a class of its own, as `Moment` is 1.7.0's (D-1351), and not WordPress's `DAY_IN_SECONDS`, which the domain may not reach. `GraphicLine::LEAST` is `ArtSize::INCH`. The values are unchanged.
+
+**Tests.** `Tests\Unit\Domain\Time\DayTest`: no domain file but its home writes 86400 or 25400. Red before: "Class "…\Domain\Time\Day" not found". Break: `GraphicLine::LEAST` written as 25400 again: "Graphic/GraphicLine.php: 25400".
 
 **Status:** Accepted.

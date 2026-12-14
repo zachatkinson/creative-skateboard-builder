@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Domain\Graphic;
 
+use CreativeBranding\SkateboardBuilder\Domain\Time\Day;
 use DateTimeImmutable;
 
 use function is_array;
@@ -40,11 +41,6 @@ final readonly class GraphicRetention {
 	public const int ORDERED_DEFAULT   = 90;
 	public const int ORDERED_MAX       = 3650;
 	public const int DAYS_MIN          = 1;
-
-	/**
-	 * Seconds in a day.
-	 */
-	private const int DAY = 86400;
 
 	/**
 	 * Constructor.
@@ -81,7 +77,7 @@ final readonly class GraphicRetention {
 			// The unordered clock, worked out in its one place (ALL-C-2, D-2973).
 			return UnorderedDays::end( $this, $uploaded );
 		}
-		return $completed?->setTimestamp( $completed->getTimestamp() + $this->orderedDays * self::DAY );
+		return $completed?->setTimestamp( $completed->getTimestamp() + $this->orderedDays * Day::SECONDS );
 	}
 
 	/**
