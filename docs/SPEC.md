@@ -648,7 +648,8 @@ Everything sits in WooCommerce's own screens, built from WordPress's admin marku
 | --- | --- |
 | `manage_woocommerce` (administrators and shop managers) | Set up kits, spec tables and settings; import specs; run the Catalogue check |
 | `edit_products` | Fill in part specs |
-| `edit_shop_orders` | See a build on an order; print assembly tickets |
+| `edit_shop_order` for that order (the order type's own `edit_post`, `StaffSeesGraphic::may()`, D-2832) | See a build on an order, in its Build box, and review its own graphic |
+| `edit_shop_orders` | Print assembly tickets; see the orders list's build column |
 
 **The kit's Build tab.** A product data tab on kit products (`woocommerce_product_data_tabs`, `woocommerce_product_data_panels`), saved in `woocommerce_admin_process_product_object` so the settings go through the product's own CRUD.
 
