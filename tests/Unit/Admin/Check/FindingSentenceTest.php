@@ -207,6 +207,15 @@ final class FindingSentenceTest extends TestCase {
 				),
 				'The preset "Street" names it for the slot "decks", and it no longer fits the preset\'s other parts. Choose parts that fit on the kit\'s Build tab under Presets.',
 			),
+			// The 1.11.0 release audit's ALL-K2-8: a preset with no name has each problem's own sentence, unnamed.
+			'an unnamed preset names a part not in the slot' => array(
+				$finding( 'preset_broken', 'decks', '', array( 'problem' => 'part_not_in_slot' ) ),
+				'A preset names it for the slot "decks", and it is not one of that slot\'s parts now. Choose another on the kit\'s Build tab under Presets.',
+			),
+			'an unnamed preset names a part sold out' => array(
+				$finding( 'preset_broken', 'decks', '', array( 'problem' => 'part_sold_out' ) ),
+				'A preset names it for the slot "decks", and it is sold out. Restock it, or choose another on the kit\'s Build tab under Presets.',
+			),
 			'a preset, with nothing said'            => array(
 				$finding( 'preset_broken', 'decks' ),
 				'A preset names it for the slot "decks", and it no longer fits the preset\'s other parts. Choose parts that fit on the kit\'s Build tab under Presets.',

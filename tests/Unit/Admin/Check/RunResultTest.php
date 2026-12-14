@@ -52,6 +52,7 @@ final class RunResultTest extends TestCase {
 		self::assertSame( RunResult::NOTHING, FoundResult::of( count( $found->fixes ), $found->others(), $lists ) );
 		self::assertSame( RunResult::NOTES, FoundResult::of( 0, $found->others() + 1, $lists ), 'a note beside them' );
 		self::assertSame( RunResult::NOTHING, FoundResult::of( 0, 0, array() ), 'no lists' );
+		self::assertSame( RunResult::NOTES, FoundResult::of( 0, 1, array() ), 'no lists: a note is a note, with none kept out' );
 	}
 
 	/**
