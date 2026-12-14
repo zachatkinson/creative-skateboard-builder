@@ -29,7 +29,7 @@ import {
 	TRUCK,
 	type TruckLooks,
 } from './hardware';
-import { barrel, boss, nut, pin, turned } from './turned';
+import { barrel, boss, nut, pin, stood, turned } from './turned';
 import type { Scene, Trucks } from './scene';
 
 export { HARDWARE, STACK, TRUCK, type TruckLooks } from './hardware';
@@ -203,14 +203,14 @@ function standing(
 	span: readonly [ number, number ],
 	shaped: ( height: number ) => BufferGeometry
 ): Mesh {
-	const mesh = piece( name, shaped( tall( span ) ), material, [
-		along,
-		y,
-		( span[ 0 ] + span[ 1 ] ) / 2,
-	] );
 	// A lathe stands on its y; the truck's stack stands on the scene's z.
-	mesh.rotation.x = Math.PI / 2;
-	return mesh;
+	return stood(
+		piece( name, shaped( tall( span ) ), material, [
+			along,
+			y,
+			( span[ 0 ] + span[ 1 ] ) / 2,
+		] )
+	);
 }
 
 /**

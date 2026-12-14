@@ -13,7 +13,6 @@ import {
 	type Material,
 	Mesh,
 	type MeshStandardMaterial,
-	Vector2,
 } from 'three';
 import {
 	edge,
@@ -30,7 +29,7 @@ import {
 } from './shapes';
 import type { Scene, Slot, Spot, Wheels } from './scene';
 import { sized, TRUCK, truckMeshes } from './truck';
-import { barrel, nut, turned } from './turned';
+import { barrel, lathed, nut, stood, turned } from './turned';
 import {
 	COLOURS,
 	finished,
@@ -236,10 +235,7 @@ export function wheels( scene: Scene, textures: Textures ): Group | null {
  * @param points The profile's points, radius and y.
  */
 function lathe( points: [ number, number ][] ): LatheGeometry {
-	return new LatheGeometry(
-		points.map( ( [ r, y ] ) => new Vector2( r, y ) ),
-		48
-	);
+	return lathed( points, 48 );
 }
 
 /**
@@ -354,13 +350,8 @@ function bearings(
 	wheel: Wheels,
 	given: NonNullable< Scene[ 'bearings' ] >
 ): Mesh[] {
-	const lathed = ( points: [ number, number ][] ) =>
-		new LatheGeometry(
-			points.map( ( [ r, y ] ) => new Vector2( r, y ) ),
-			24
-		);
-	const shield = lathed( bearingRing( wheel ) );
-	const race = lathed( bearingRaces( wheel ) );
+	const shield = lathed( bearingRing( wheel ), 24 );
+	const race = lathed( bearingRaces( wheel ), 24 );
 	const look = finished( given.color, given.finish, COLOURS.steel );
 	const steel = material( null, COLOURS.steel, 0.25, 0.9 );
 	return wheel.places.flatMap( ( place ) =>
@@ -426,9 +417,8 @@ function hung(
 	look: Material,
 	at: [ number, number, number ]
 ): Mesh {
-	const made = new Mesh( shape, look );
+	const made = stood( new Mesh( shape, look ) );
 	made.name = name;
-	made.rotation.x = Math.PI / 2;
 	made.position.set( ...at );
 	return made;
 }
@@ -464,11 +454,9 @@ export function bolts( scene: Scene ): Group | null {
 		const [ x, y ] = spot( point );
 		const z = surface( scene.deck, x, y );
 		// A cylinder stands on its y; the bolt stands on the scene's z.
-		const top = new Mesh( head, steel );
-		top.rotation.x = Math.PI / 2;
+		const top = stood( new Mesh( head, steel ) );
 		top.position.set( x, y, z + BOLT.rise / 2 );
-		const down = new Mesh( shank, steel );
-		down.rotation.x = Math.PI / 2;
+		const down = stood( new Mesh( shank, steel ) );
 		down.position.set( x, y, z - length / 2 );
 		made.add( top, down );
 		// A nut only where the bolt reaches through to hold one.
