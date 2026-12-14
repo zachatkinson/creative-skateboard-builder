@@ -518,11 +518,7 @@ test.describe( 'The Part specs panel', () => {
 		page,
 	} ) => {
 		await login( page );
-		await edit(
-			page,
-			encodeURIComponent( 'Builder test deck 8.0' ),
-			'Builder test deck 8.0'
-		);
+		await edit( page, 'Builder test deck 8.0', 'Builder test deck 8.0' );
 		await tab( page, '#cbuild_part_specs' );
 		const app = kit( page, '#cbuild_part_specs' );
 		await open( page, '#cbuild_part_specs', 'Deck' );
