@@ -30,6 +30,7 @@ final class LabelOrderTest extends TestCase {
 		);
 		self::assertSame( array( 'a', 'A', 'b', 'B', 'Écart' ), LabelOrder::sorted( $labels ), 'lower case first, as the locale writes it' );
 		self::assertSame( array( 'a', 'A', 'b', 'B', 'Écart' ), LabelOrder::by( Collator::create( 'en_US' ), $labels ) );
+		self::assertSame( array( 'Æsir', 'Af' ), LabelOrder::by( Collator::create( 'en_US' ), array( 'Af', 'Æsir' ) ), 'Æ as the locale reads it, AE, and not after Z' );
 	}
 
 	public function test_without_a_collator_the_letters_without_accents_ignoring_case_decide(): void {
